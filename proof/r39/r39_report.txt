@@ -1,0 +1,53 @@
+Scorpion R39 — Body-Motion Audit & Isolated Stance/Weight-Shift Trial
+Date: 2026-12-06 UTC
+Base: origin/main @ a4468e49b4bc790e9e4477708dc44c3e2182414e
+
+1. Plain-Language Account
+We inspected the present main scene (6-torch Gallery, main's own obsidian shell, head finish untouched) over an uncut 7.5-second (150 frames at native 20 fps, 3 x 60 Hz ticks/frame) freely turned player route (customCamera === null) covering:
+- head-on approach during emerge,
+- an ordinary oblique turn to the left flank,
+- looking away to the right king/wall and looking back onto the scorpion during hiss,
+- a close head-on hiss checking near-claw torch glare against the head, and
+- an ordinary oblique turn to the right flank during back_away retreat.
+
+Foot contact & weight-shift findings on unmodified origin/main:
+- Foot slide, float, and floor clip on the flat gallery floor (y = -3.5) measured 0.000 mm across all 810 stance samples (maxJointPastLimitDeg = 0.0, consoleErrors = 0).
+- Near-claw torch glare vs head: on the oblique left-flank turn (still_emerge_oblique_left_flank.png) and close head-on hiss (still_hiss_headon_claw_glare.png), the bright orange-red glare belongs clearly to the near left claw passing close to the player's carried torch, while the head and carapace behind it remain dark obsidian-black (head finish untouched).
+- Largest genuine body-motion mismatch vs S09, T-G, T-H and kit/03-METHOD.md:
+  (a) Narrow vertical stilt-like leg stance: restFootXMag = [1.26, 1.38, 1.38, 1.24] against L1 = 1.20 m, L2 = 1.30 m forces the 2-bone IK into tall narrow hairpin arches (~1.30 m knee height) with tibiae dropping almost straight vertically (~-89 deg) onto the flagstones, especially obvious from both oblique flanks. In S09, T-G, and T-H, the legs splay wide and low with tibiae bracing outward and downward.
+  (b) Uncoupled fixed-clock body roll/heave: during emerge/walk/back_away, stepSecondarySprings() drove targetHeight and targetRoll from fixed time sine waves (Math.sin(t * 7.5), Math.sin(t * 3.75)), causing the body to keep rocking +/-2.41 deg even after the scorpion stopped walking with all 8 feet planted.
+
+Isolated candidate change (agent/scorpion-r39-motion, src/creatures/scorpion.ts only):
+- Widened rest foot stance to restFootXMag = [1.94, 2.14, 2.14, 1.88] and restFootZ = [1.32, 0.52, -0.26, -1.06] so knees sit lower and tibiae brace outward and downward (~-61.5 deg) like S09, T-G, and T-H.
+- Replaced fixed-clock emerge/walk/back_away body roll and heave with stance-support weight shift computed from actually planted left/right/front/rear legs and active swing count (kit/03-METHOD.md).
+- Zero changes to artwork, geometry, lighting, materials, head finish, or player controls.
+
+Measured result (unmodified origin/main vs cand_motion, identical 150-frame uncut encounter):
+- consoleErrors: 0 -> 0
+- maxFloatMm / maxClipMm / maxPastDeg: 0.000 / 0.000 / 0.0 -> 0.000 / 0.000 / 0.0
+- maxRollStoppedEmerge (stationary emerge with all 8 feet planted): 2.41 deg -> 0.03 deg
+- maxRollEmerge (active stepping): 2.42 deg -> 1.44 deg (now coupled to actual stance balance)
+- maxRollRetreat (active back_away): 2.21 deg -> 1.71 deg (now coupled to actual stance balance)
+- Unit & type checks: npx tsc --noEmit (0 errors), npx vitest run src/creatures/ (6/6 passed, including bit-identical determinism, zero foot slide, zero joint-limit exceedance, and horizontal span <= 5.5 m).
+
+Honest visual verdict & trade-off:
+- On both oblique flank views and the approach/retreat views, cand_motion is a clear, usable improvement: the vertical stilt legs are replaced by a grounded, outward-braced arachnid stance closer to S09, T-G, and T-H, and stationary clock-rocking is gone.
+- Small honest trade-off noted: at x = +/-2.14 m, the outermost rear foot tips sit at the edge of the sloped aisle-side sand drifts during close head-on hiss (still 0.000 mm on y = -3.5), while front feet remain clearly visible on the flagstones.
+
+2. Camera & Game-State Controls (reproducible via eval_r39_motion.mjs)
+- Mode: ?mode=capture&scene=blockout, 1280x720, native 20 fps (3 x 60 Hz ticks/frame, 150 frames = 7.5 s), silent H.264.
+- Camera control: real free walker (customCamera = null, readingTestCamera = null, areaId = '7', y = -3.5, eyeY = -1.85); player walks z = -90.5 -> -93.6, turns obliquely left (x = -2.25, z = -94.8, yaw = -0.50), looks away right (yaw = -0.42) & back (yaw = 0.0), holds close head-on hiss (x = 0, z = -93.9), then turns obliquely right (x = +2.25, z = -95.2, yaw = +0.44). Player look-away ability preserved; zero new player controls added.
+- Game state: 6 gallery torches lit ([0, 2, 4, 9, 11, 13]), hands mounted, ScorpionRig starts at rest then steps emerge -> [0, -98.8] (pre-stepped 60 ticks = 1.0 s), transitions to hiss at frame 60, and back_away -> [0, -101.6] at frame 105.
+
+3. Preserved Earlier & Failed Trials (intact on origin)
+- origin/main: a4468e49b4bc790e9e4477708dc44c3e2182414e (untouched; never pushed)
+- R38 code branch (preserves origin/main; failed cand_head trial at 2f9deebd893a734b385dd32b3a195fa2a46000b3): agent/scorpion-r38-main-head @ 37cdf6e505e90de73c97a72fa1f85e0354df774e
+- R38 proof branch: agent/scorpion-look-proof-r38 @ 0ebee89f07718ef035852c275bfe6ce9602b072a
+- R37 code/proof branches: agent/scorpion-r37-head @ 76e37a4955aa0a7c7164e437374a3b2c533cd0e2, agent/scorpion-look-proof-r37 @ 38f3c129303efa781d0bc3f92eca2d5e7c388730
+- R36 code/proof branches: agent/scorpion-r36-encounter @ 1aa92da0, agent/scorpion-look-proof-r36 @ 4cca4bf6
+
+4. Verified Reference Copies (SHA-256)
+- S09.png: 35ce112a9b18133522676bb019fbb0b5c35d3315cee56292dfd475fe860f63e8
+- T-G.png: 0f91eebd1471e84656bb673eaafd8ef3d538ef0de403ae964d79b646660d281f
+- T-H.png: 12fc138c7d55be2b0675108db92aeb9316b1b85df7bbbcc9041ee81e658550c5
+- kit/04-LOOK.md: 5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d

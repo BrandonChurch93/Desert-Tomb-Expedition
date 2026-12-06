@@ -1,0 +1,9944 @@
+{
+  "label": "main_orig",
+  "consoleErrors": [],
+  "frameCount": 150,
+  "initInfo": {
+    "scorpInv": [
+      {
+        "unit": "scorpion",
+        "resolvedPartId": "scorpion.giant-scorpion",
+        "rawLabel": "scorpion.giant-scorpion",
+        "parentName": "scorpion_body",
+        "isStandIn": true,
+        "meshCount": 34,
+        "visibleCount": 34
+      },
+      {
+        "unit": "treasury",
+        "resolvedPartId": "hands.in-the-hand-gold-scorpion-jewel",
+        "rawLabel": "hands.in-the-hand-gold-scorpion-jewel",
+        "parentName": "area_4a_treasury",
+        "isStandIn": true,
+        "meshCount": 2,
+        "visibleCount": 2
+      },
+      {
+        "unit": "treasury",
+        "resolvedPartId": "treasury.small-scorpions",
+        "rawLabel": "treasury.small-scorpions",
+        "parentName": "area_4a_treasury",
+        "isStandIn": true,
+        "meshCount": 1,
+        "visibleCount": 1
+      }
+    ],
+    "stats": {
+      "triangles": 242382,
+      "meshes": 483,
+      "textureMb": 50.755,
+      "lights": 42
+    }
+  },
+  "frameLogs": [
+    {
+      "f": 0,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.79,
+        -2.869,
+        -102.385
+      ],
+      "bodyRollDeg": -0.05,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -90.5,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 1,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.753,
+        -2.865,
+        -102.311
+      ],
+      "bodyRollDeg": -0.5,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -90.51,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 2,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.716,
+        -2.862,
+        -102.237
+      ],
+      "bodyRollDeg": -0.93,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -90.54,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3021,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 3,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.679,
+        -2.861,
+        -102.163
+      ],
+      "bodyRollDeg": -1.33,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -90.59,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2761,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.4289,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 4,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.642,
+        -2.862,
+        -102.089
+      ],
+      "bodyRollDeg": -1.68,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -90.65,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4447,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.276,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 5,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.606,
+        -2.864,
+        -102.016
+      ],
+      "bodyRollDeg": -1.98,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -90.73,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4238,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2936,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 6,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.569,
+        -2.869,
+        -101.942
+      ],
+      "bodyRollDeg": -2.2,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -90.82,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2692,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.4683,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 7,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.532,
+        -2.874,
+        -101.868
+      ],
+      "bodyRollDeg": -2.35,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -90.93,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3152,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 8,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.495,
+        -2.88,
+        -101.794
+      ],
+      "bodyRollDeg": -2.42,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -91.04,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 9,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.458,
+        -2.886,
+        -101.72
+      ],
+      "bodyRollDeg": -2.4,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -91.17,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3641,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 10,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.421,
+        -2.891,
+        -101.647
+      ],
+      "bodyRollDeg": -2.29,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -91.3,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4238,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2605,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 11,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.385,
+        -2.895,
+        -101.573
+      ],
+      "bodyRollDeg": -2.11,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -91.44,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2692,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3392,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 12,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.348,
+        -2.897,
+        -101.499
+      ],
+      "bodyRollDeg": -1.85,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -91.59,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3152,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 13,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.311,
+        -2.897,
+        -101.425
+      ],
+      "bodyRollDeg": -1.53,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -91.74,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 14,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.274,
+        -2.895,
+        -101.351
+      ],
+      "bodyRollDeg": -1.15,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -91.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3641,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 15,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.237,
+        -2.892,
+        -101.278
+      ],
+      "bodyRollDeg": -0.74,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -92.05,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2605,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 16,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.2,
+        -2.888,
+        -101.204
+      ],
+      "bodyRollDeg": -0.29,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -92.2,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3392,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 17,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.163,
+        -2.884,
+        -101.13
+      ],
+      "bodyRollDeg": 0.16,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -92.36,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3554,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 18,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.127,
+        -2.88,
+        -101.056
+      ],
+      "bodyRollDeg": 0.61,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -92.51,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2602,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3641,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 19,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.09,
+        -2.877,
+        -100.982
+      ],
+      "bodyRollDeg": 1.03,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -92.66,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3733,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2605,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 20,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.053,
+        -2.876,
+        -100.909
+      ],
+      "bodyRollDeg": 1.42,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -92.8,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3392,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 21,
+      "action": "emerge",
+      "bodyWorld": [
+        -1.016,
+        -2.876,
+        -100.835
+      ],
+      "bodyRollDeg": 1.76,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -92.93,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 22,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.979,
+        -2.879,
+        -100.761
+      ],
+      "bodyRollDeg": 2.04,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -93.06,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 23,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.942,
+        -2.883,
+        -100.687
+      ],
+      "bodyRollDeg": 2.25,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -93.17,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3021,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 24,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.905,
+        -2.888,
+        -100.613
+      ],
+      "bodyRollDeg": 2.38,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -93.28,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2761,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3641,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 25,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.869,
+        -2.893,
+        -100.539
+      ],
+      "bodyRollDeg": 2.42,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -93.37,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4447,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2605,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 26,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.832,
+        -2.898,
+        -100.466
+      ],
+      "bodyRollDeg": 2.38,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -93.45,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3392,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 27,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.795,
+        -2.901,
+        -100.392
+      ],
+      "bodyRollDeg": 2.26,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -93.51,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4238,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 28,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.758,
+        -2.904,
+        -100.318
+      ],
+      "bodyRollDeg": 2.05,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -93.56,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2692,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 29,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.721,
+        -2.904,
+        -100.244
+      ],
+      "bodyRollDeg": 1.78,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -93.59,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3152,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 30,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.684,
+        -2.902,
+        -100.17
+      ],
+      "bodyRollDeg": 1.44,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": 0,
+        "z": -93.6,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 31,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.647,
+        -2.899,
+        -100.097
+      ],
+      "bodyRollDeg": 1.05,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -0.01,
+        "z": -93.6,
+        "yaw": -0.002
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3641,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 32,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.611,
+        -2.894,
+        -100.023
+      ],
+      "bodyRollDeg": 0.63,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -0.03,
+        "z": -93.62,
+        "yaw": -0.007
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2605,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 33,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.574,
+        -2.888,
+        -99.949
+      ],
+      "bodyRollDeg": 0.18,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -0.07,
+        "z": -93.64,
+        "yaw": -0.016
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3392,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 34,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.537,
+        -2.882,
+        -99.875
+      ],
+      "bodyRollDeg": -0.27,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -0.12,
+        "z": -93.67,
+        "yaw": -0.028
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4238,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 35,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.5,
+        -2.877,
+        -99.801
+      ],
+      "bodyRollDeg": -0.72,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -0.19,
+        "z": -93.7,
+        "yaw": -0.042
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2692,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 36,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.463,
+        -2.873,
+        -99.728
+      ],
+      "bodyRollDeg": -1.13,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -0.27,
+        "z": -93.74,
+        "yaw": -0.059
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3152,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 37,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.426,
+        -2.871,
+        -99.654
+      ],
+      "bodyRollDeg": -1.51,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -0.35,
+        "z": -93.79,
+        "yaw": -0.078
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 38,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.389,
+        -2.871,
+        -99.58
+      ],
+      "bodyRollDeg": -1.84,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -0.45,
+        "z": -93.84,
+        "yaw": -0.099
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3116,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 39,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.353,
+        -2.872,
+        -99.506
+      ],
+      "bodyRollDeg": -2.1,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -0.55,
+        "z": -93.89,
+        "yaw": -0.122
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2666,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 40,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.316,
+        -2.875,
+        -99.432
+      ],
+      "bodyRollDeg": -2.29,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -0.66,
+        "z": -93.95,
+        "yaw": -0.146
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3992,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 41,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.279,
+        -2.879,
+        -99.358
+      ],
+      "bodyRollDeg": -2.4,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -0.77,
+        "z": -94.01,
+        "yaw": -0.171
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4238,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 42,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.242,
+        -2.883,
+        -99.285
+      ],
+      "bodyRollDeg": -2.42,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -0.89,
+        "z": -94.07,
+        "yaw": -0.197
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2692,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 43,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.205,
+        -2.887,
+        -99.211
+      ],
+      "bodyRollDeg": -2.36,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -1,
+        "z": -94.14,
+        "yaw": -0.223
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3152,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 44,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.168,
+        -2.889,
+        -99.137
+      ],
+      "bodyRollDeg": -2.21,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -1.13,
+        "z": -94.2,
+        "yaw": -0.25
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 45,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.131,
+        -2.891,
+        -99.063
+      ],
+      "bodyRollDeg": -1.99,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -1.25,
+        "z": -94.26,
+        "yaw": -0.277
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3116,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 46,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.098,
+        -2.89,
+        -98.995
+      ],
+      "bodyRollDeg": -1.7,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -1.36,
+        "z": -94.33,
+        "yaw": -0.303
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2666,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 47,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.073,
+        -2.887,
+        -98.94
+      ],
+      "bodyRollDeg": -1.35,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -1.48,
+        "z": -94.39,
+        "yaw": -0.329
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3992,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 48,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.055,
+        -2.883,
+        -98.899
+      ],
+      "bodyRollDeg": -0.95,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -1.59,
+        "z": -94.45,
+        "yaw": -0.354
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3554,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 49,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.041,
+        -2.878,
+        -98.872
+      ],
+      "bodyRollDeg": -0.52,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -1.7,
+        "z": -94.51,
+        "yaw": -0.378
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2602,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 50,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.031,
+        -2.873,
+        -98.853
+      ],
+      "bodyRollDeg": -0.07,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -1.8,
+        "z": -94.56,
+        "yaw": -0.401
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3733,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 51,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.023,
+        -2.867,
+        -98.84
+      ],
+      "bodyRollDeg": 0.38,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -1.9,
+        "z": -94.61,
+        "yaw": -0.422
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 52,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.017,
+        -2.863,
+        -98.83
+      ],
+      "bodyRollDeg": 0.82,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -1.98,
+        "z": -94.66,
+        "yaw": -0.441
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 53,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.013,
+        -2.86,
+        -98.822
+      ],
+      "bodyRollDeg": 1.23,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -2.06,
+        "z": -94.7,
+        "yaw": -0.458
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 54,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.01,
+        -2.859,
+        -98.817
+      ],
+      "bodyRollDeg": 1.6,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -2.13,
+        "z": -94.73,
+        "yaw": -0.472
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 55,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.007,
+        -2.859,
+        -98.813
+      ],
+      "bodyRollDeg": 1.91,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -2.18,
+        "z": -94.76,
+        "yaw": -0.484
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 56,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.006,
+        -2.862,
+        -98.811
+      ],
+      "bodyRollDeg": 2.15,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -2.22,
+        "z": -94.78,
+        "yaw": -0.493
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 57,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.006,
+        -2.865,
+        -98.81
+      ],
+      "bodyRollDeg": 2.32,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -2.24,
+        "z": -94.8,
+        "yaw": -0.498
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 58,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.005,
+        -2.87,
+        -98.809
+      ],
+      "bodyRollDeg": 2.41,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -2.25,
+        "z": -94.8,
+        "yaw": -0.5
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 59,
+      "action": "emerge",
+      "bodyWorld": [
+        -0.005,
+        -2.875,
+        -98.809
+      ],
+      "bodyRollDeg": 2.41,
+      "bodyPitchDeg": 1.72,
+      "walker": {
+        "x": -2.24,
+        "z": -94.79,
+        "yaw": -0.499
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 60,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.87,
+        -98.808
+      ],
+      "bodyRollDeg": 2.27,
+      "bodyPitchDeg": 1.44,
+      "walker": {
+        "x": -2.2,
+        "z": -94.77,
+        "yaw": -0.498
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3021,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 61,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.857,
+        -98.808
+      ],
+      "bodyRollDeg": 2.03,
+      "bodyPitchDeg": 0.9,
+      "walker": {
+        "x": -2.14,
+        "z": -94.75,
+        "yaw": -0.495
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2761,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3641,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 62,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.842,
+        -98.808
+      ],
+      "bodyRollDeg": 1.77,
+      "bodyPitchDeg": 0.23,
+      "walker": {
+        "x": -2.06,
+        "z": -94.71,
+        "yaw": -0.492
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4447,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2605,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 63,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.828,
+        -98.808
+      ],
+      "bodyRollDeg": 1.53,
+      "bodyPitchDeg": -0.48,
+      "walker": {
+        "x": -1.96,
+        "z": -94.66,
+        "yaw": -0.487
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3392,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 64,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.815,
+        -98.808
+      ],
+      "bodyRollDeg": 1.33,
+      "bodyPitchDeg": -1.18,
+      "walker": {
+        "x": -1.85,
+        "z": -94.61,
+        "yaw": -0.483
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 65,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.805,
+        -98.808
+      ],
+      "bodyRollDeg": 1.18,
+      "bodyPitchDeg": -1.84,
+      "walker": {
+        "x": -1.73,
+        "z": -94.55,
+        "yaw": -0.477
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 66,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.797,
+        -98.808
+      ],
+      "bodyRollDeg": 1.08,
+      "bodyPitchDeg": -2.45,
+      "walker": {
+        "x": -1.6,
+        "z": -94.48,
+        "yaw": -0.472
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 67,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.792,
+        -98.808
+      ],
+      "bodyRollDeg": 1.03,
+      "bodyPitchDeg": -2.99,
+      "walker": {
+        "x": -1.46,
+        "z": -94.42,
+        "yaw": -0.466
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 68,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.789,
+        -98.808
+      ],
+      "bodyRollDeg": 1,
+      "bodyPitchDeg": -3.47,
+      "walker": {
+        "x": -1.32,
+        "z": -94.35,
+        "yaw": -0.46
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 69,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.788,
+        -98.808
+      ],
+      "bodyRollDeg": 1.02,
+      "bodyPitchDeg": -3.88,
+      "walker": {
+        "x": -1.19,
+        "z": -94.28,
+        "yaw": -0.454
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 70,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.788,
+        -98.808
+      ],
+      "bodyRollDeg": 1.05,
+      "bodyPitchDeg": -4.22,
+      "walker": {
+        "x": -1.05,
+        "z": -94.22,
+        "yaw": -0.448
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 71,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.789,
+        -98.808
+      ],
+      "bodyRollDeg": 1.11,
+      "bodyPitchDeg": -4.47,
+      "walker": {
+        "x": -0.92,
+        "z": -94.15,
+        "yaw": -0.443
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 72,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.791,
+        -98.808
+      ],
+      "bodyRollDeg": 1.18,
+      "bodyPitchDeg": -4.64,
+      "walker": {
+        "x": -0.8,
+        "z": -94.09,
+        "yaw": -0.437
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 73,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.794,
+        -98.808
+      ],
+      "bodyRollDeg": 1.24,
+      "bodyPitchDeg": -4.73,
+      "walker": {
+        "x": -0.69,
+        "z": -94.04,
+        "yaw": -0.432
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 74,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.797,
+        -98.808
+      ],
+      "bodyRollDeg": 1.25,
+      "bodyPitchDeg": -4.73,
+      "walker": {
+        "x": -0.59,
+        "z": -93.99,
+        "yaw": -0.428
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 75,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.8,
+        -98.808
+      ],
+      "bodyRollDeg": 1.18,
+      "bodyPitchDeg": -4.65,
+      "walker": {
+        "x": -0.51,
+        "z": -93.95,
+        "yaw": -0.425
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 76,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.803,
+        -98.808
+      ],
+      "bodyRollDeg": 0.99,
+      "bodyPitchDeg": -4.49,
+      "walker": {
+        "x": -0.45,
+        "z": -93.93,
+        "yaw": -0.422
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 77,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.807,
+        -98.808
+      ],
+      "bodyRollDeg": 0.68,
+      "bodyPitchDeg": -4.27,
+      "walker": {
+        "x": -0.41,
+        "z": -93.91,
+        "yaw": -0.421
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 78,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.81,
+        -98.808
+      ],
+      "bodyRollDeg": 0.26,
+      "bodyPitchDeg": -3.99,
+      "walker": {
+        "x": -0.4,
+        "z": -93.9,
+        "yaw": -0.42
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 79,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.813,
+        -98.808
+      ],
+      "bodyRollDeg": -0.22,
+      "bodyPitchDeg": -3.69,
+      "walker": {
+        "x": -0.39,
+        "z": -93.9,
+        "yaw": -0.414
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 80,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.815,
+        -98.808
+      ],
+      "bodyRollDeg": -0.69,
+      "bodyPitchDeg": -3.37,
+      "walker": {
+        "x": -0.38,
+        "z": -93.9,
+        "yaw": -0.397
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 81,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.817,
+        -98.808
+      ],
+      "bodyRollDeg": -1.09,
+      "bodyPitchDeg": -3.06,
+      "walker": {
+        "x": -0.35,
+        "z": -93.9,
+        "yaw": -0.37
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 82,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.819,
+        -98.808
+      ],
+      "bodyRollDeg": -1.35,
+      "bodyPitchDeg": -2.77,
+      "walker": {
+        "x": -0.32,
+        "z": -93.9,
+        "yaw": -0.337
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 83,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.821,
+        -98.808
+      ],
+      "bodyRollDeg": -1.45,
+      "bodyPitchDeg": -2.53,
+      "walker": {
+        "x": -0.28,
+        "z": -93.9,
+        "yaw": -0.298
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 84,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.822,
+        -98.808
+      ],
+      "bodyRollDeg": -1.36,
+      "bodyPitchDeg": -2.36,
+      "walker": {
+        "x": -0.24,
+        "z": -93.9,
+        "yaw": -0.255
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 85,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.823,
+        -98.808
+      ],
+      "bodyRollDeg": -1.11,
+      "bodyPitchDeg": -2.25,
+      "walker": {
+        "x": -0.2,
+        "z": -93.9,
+        "yaw": -0.21
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 86,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.824,
+        -98.808
+      ],
+      "bodyRollDeg": -0.76,
+      "bodyPitchDeg": -2.23,
+      "walker": {
+        "x": -0.16,
+        "z": -93.9,
+        "yaw": -0.165
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.3303,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 87,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.825,
+        -98.808
+      ],
+      "bodyRollDeg": -0.36,
+      "bodyPitchDeg": -2.29,
+      "walker": {
+        "x": -0.12,
+        "z": -93.9,
+        "yaw": -0.122
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.26,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 88,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.825,
+        -98.808
+      ],
+      "bodyRollDeg": 0.03,
+      "bodyPitchDeg": -2.42,
+      "walker": {
+        "x": -0.08,
+        "z": -93.9,
+        "yaw": -0.083
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.3303,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 89,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.826,
+        -98.808
+      ],
+      "bodyRollDeg": 0.34,
+      "bodyPitchDeg": -2.62,
+      "walker": {
+        "x": -0.05,
+        "z": -93.9,
+        "yaw": -0.05
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 90,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.826,
+        -98.808
+      ],
+      "bodyRollDeg": 0.57,
+      "bodyPitchDeg": -2.88,
+      "walker": {
+        "x": -0.02,
+        "z": -93.9,
+        "yaw": -0.023
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 91,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.826,
+        -98.808
+      ],
+      "bodyRollDeg": 0.71,
+      "bodyPitchDeg": -3.18,
+      "walker": {
+        "x": -0.01,
+        "z": -93.9,
+        "yaw": -0.006
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.4379,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 92,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.826,
+        -98.808
+      ],
+      "bodyRollDeg": 0.76,
+      "bodyPitchDeg": -3.49,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 93,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.825,
+        -98.808
+      ],
+      "bodyRollDeg": 0.74,
+      "bodyPitchDeg": -3.8,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2682,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 94,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.824,
+        -98.808
+      ],
+      "bodyRollDeg": 0.67,
+      "bodyPitchDeg": -4.08,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.38,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 95,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.823,
+        -98.808
+      ],
+      "bodyRollDeg": 0.59,
+      "bodyPitchDeg": -4.32,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 96,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.822,
+        -98.808
+      ],
+      "bodyRollDeg": 0.54,
+      "bodyPitchDeg": -4.5,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 97,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.821,
+        -98.808
+      ],
+      "bodyRollDeg": 0.53,
+      "bodyPitchDeg": -4.61,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.38,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 98,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.819,
+        -98.808
+      ],
+      "bodyRollDeg": 0.58,
+      "bodyPitchDeg": -4.65,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2682,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 99,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.817,
+        -98.808
+      ],
+      "bodyRollDeg": 0.69,
+      "bodyPitchDeg": -4.6,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 100,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.814,
+        -98.808
+      ],
+      "bodyRollDeg": 0.85,
+      "bodyPitchDeg": -4.47,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4379,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 101,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.811,
+        -98.808
+      ],
+      "bodyRollDeg": 1.03,
+      "bodyPitchDeg": -4.27,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 102,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.808,
+        -98.808
+      ],
+      "bodyRollDeg": 1.2,
+      "bodyPitchDeg": -4.02,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 103,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.805,
+        -98.808
+      ],
+      "bodyRollDeg": 1.36,
+      "bodyPitchDeg": -3.72,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.3303,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 104,
+      "action": "hiss",
+      "bodyWorld": [
+        -0.005,
+        -2.802,
+        -98.808
+      ],
+      "bodyRollDeg": 1.48,
+      "bodyPitchDeg": -3.41,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.26,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 105,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.005,
+        -2.802,
+        -98.817
+      ],
+      "bodyRollDeg": 1.55,
+      "bodyPitchDeg": -3.4,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.3303,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 106,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.005,
+        -2.805,
+        -98.84
+      ],
+      "bodyRollDeg": 1.59,
+      "bodyPitchDeg": -3.68,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 107,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.004,
+        -2.81,
+        -98.877
+      ],
+      "bodyRollDeg": 1.63,
+      "bodyPitchDeg": -4.11,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3554,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 108,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.004,
+        -2.815,
+        -98.927
+      ],
+      "bodyRollDeg": 1.69,
+      "bodyPitchDeg": -4.58,
+      "walker": {
+        "x": 0,
+        "z": -93.9,
+        "yaw": 0
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2602,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.4289,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 109,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.004,
+        -2.82,
+        -98.991
+      ],
+      "bodyRollDeg": 1.77,
+      "bodyPitchDeg": -5.02,
+      "walker": {
+        "x": 0.01,
+        "z": -93.9,
+        "yaw": 0.001
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3733,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.276,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 110,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.004,
+        -2.825,
+        -99.059
+      ],
+      "bodyRollDeg": 1.86,
+      "bodyPitchDeg": -5.4,
+      "walker": {
+        "x": 0.03,
+        "z": -93.92,
+        "yaw": 0.006
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2936,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 111,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.004,
+        -2.83,
+        -99.126
+      ],
+      "bodyRollDeg": 1.95,
+      "bodyPitchDeg": -5.72,
+      "walker": {
+        "x": 0.06,
+        "z": -93.94,
+        "yaw": 0.012
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3021,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.4683,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 112,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.004,
+        -2.835,
+        -99.194
+      ],
+      "bodyRollDeg": 2.04,
+      "bodyPitchDeg": -5.96,
+      "walker": {
+        "x": 0.11,
+        "z": -93.96,
+        "yaw": 0.021
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2761,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 113,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.004,
+        -2.84,
+        -99.261
+      ],
+      "bodyRollDeg": 2.11,
+      "bodyPitchDeg": -6.13,
+      "walker": {
+        "x": 0.17,
+        "z": -94,
+        "yaw": 0.033
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4447,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 114,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.004,
+        -2.846,
+        -99.329
+      ],
+      "bodyRollDeg": 2.15,
+      "bodyPitchDeg": -6.25,
+      "walker": {
+        "x": 0.23,
+        "z": -94.04,
+        "yaw": 0.046
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3641,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 115,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.004,
+        -2.851,
+        -99.396
+      ],
+      "bodyRollDeg": 2.15,
+      "bodyPitchDeg": -6.32,
+      "walker": {
+        "x": 0.31,
+        "z": -94.08,
+        "yaw": 0.061
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2605,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 116,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.003,
+        -2.856,
+        -99.464
+      ],
+      "bodyRollDeg": 2.11,
+      "bodyPitchDeg": -6.36,
+      "walker": {
+        "x": 0.39,
+        "z": -94.13,
+        "yaw": 0.077
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3392,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 117,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.003,
+        -2.86,
+        -99.531
+      ],
+      "bodyRollDeg": 2.03,
+      "bodyPitchDeg": -6.38,
+      "walker": {
+        "x": 0.49,
+        "z": -94.18,
+        "yaw": 0.095
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 118,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.003,
+        -2.863,
+        -99.599
+      ],
+      "bodyRollDeg": 1.9,
+      "bodyPitchDeg": -6.38,
+      "walker": {
+        "x": 0.58,
+        "z": -94.24,
+        "yaw": 0.114
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3021,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 119,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.003,
+        -2.864,
+        -99.666
+      ],
+      "bodyRollDeg": 1.72,
+      "bodyPitchDeg": -6.38,
+      "walker": {
+        "x": 0.69,
+        "z": -94.3,
+        "yaw": 0.134
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2761,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 120,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.003,
+        -2.864,
+        -99.734
+      ],
+      "bodyRollDeg": 1.51,
+      "bodyPitchDeg": -6.36,
+      "walker": {
+        "x": 0.79,
+        "z": -94.36,
+        "yaw": 0.155
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4447,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 121,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.003,
+        -2.863,
+        -99.801
+      ],
+      "bodyRollDeg": 1.25,
+      "bodyPitchDeg": -6.35,
+      "walker": {
+        "x": 0.9,
+        "z": -94.42,
+        "yaw": 0.176
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3641,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 122,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.003,
+        -2.861,
+        -99.869
+      ],
+      "bodyRollDeg": 0.96,
+      "bodyPitchDeg": -6.34,
+      "walker": {
+        "x": 1.01,
+        "z": -94.49,
+        "yaw": 0.198
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2605,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 123,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.003,
+        -2.858,
+        -99.936
+      ],
+      "bodyRollDeg": 0.65,
+      "bodyPitchDeg": -6.33,
+      "walker": {
+        "x": 1.13,
+        "z": -94.55,
+        "yaw": 0.22
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3392,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 124,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.003,
+        -2.853,
+        -100.004
+      ],
+      "bodyRollDeg": 0.32,
+      "bodyPitchDeg": -6.32,
+      "walker": {
+        "x": 1.24,
+        "z": -94.61,
+        "yaw": 0.242
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 125,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.002,
+        -2.849,
+        -100.071
+      ],
+      "bodyRollDeg": -0.02,
+      "bodyPitchDeg": -6.31,
+      "walker": {
+        "x": 1.35,
+        "z": -94.68,
+        "yaw": 0.264
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3021,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 126,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.002,
+        -2.845,
+        -100.139
+      ],
+      "bodyRollDeg": -0.36,
+      "bodyPitchDeg": -6.31,
+      "walker": {
+        "x": 1.46,
+        "z": -94.74,
+        "yaw": 0.285
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2761,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 127,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.002,
+        -2.841,
+        -100.206
+      ],
+      "bodyRollDeg": -0.69,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 1.56,
+        "z": -94.8,
+        "yaw": 0.306
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4447,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 128,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.002,
+        -2.838,
+        -100.274
+      ],
+      "bodyRollDeg": -1,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 1.67,
+        "z": -94.86,
+        "yaw": 0.326
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3641,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 129,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.002,
+        -2.836,
+        -100.341
+      ],
+      "bodyRollDeg": -1.3,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 1.76,
+        "z": -94.92,
+        "yaw": 0.345
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2605,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 130,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.002,
+        -2.836,
+        -100.409
+      ],
+      "bodyRollDeg": -1.56,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 1.86,
+        "z": -94.97,
+        "yaw": 0.363
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3392,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 131,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.002,
+        -2.837,
+        -100.476
+      ],
+      "bodyRollDeg": -1.78,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 1.94,
+        "z": -95.02,
+        "yaw": 0.379
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 132,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.002,
+        -2.839,
+        -100.544
+      ],
+      "bodyRollDeg": -1.96,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.02,
+        "z": -95.06,
+        "yaw": 0.394
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3021,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 133,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.002,
+        -2.842,
+        -100.611
+      ],
+      "bodyRollDeg": -2.1,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.08,
+        "z": -95.1,
+        "yaw": 0.407
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2761,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 134,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.001,
+        -2.846,
+        -100.679
+      ],
+      "bodyRollDeg": -2.18,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.14,
+        "z": -95.14,
+        "yaw": 0.419
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4447,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 135,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.001,
+        -2.851,
+        -100.746
+      ],
+      "bodyRollDeg": -2.21,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.19,
+        "z": -95.16,
+        "yaw": 0.428
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3641,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 136,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.001,
+        -2.855,
+        -100.814
+      ],
+      "bodyRollDeg": -2.19,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.22,
+        "z": -95.18,
+        "yaw": 0.434
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2605,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 137,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.001,
+        -2.859,
+        -100.881
+      ],
+      "bodyRollDeg": -2.12,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.24,
+        "z": -95.2,
+        "yaw": 0.439
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3392,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 138,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.001,
+        -2.862,
+        -100.949
+      ],
+      "bodyRollDeg": -1.99,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.25,
+        "z": -95.2,
+        "yaw": 0.44
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4238,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 139,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.001,
+        -2.864,
+        -101.016
+      ],
+      "bodyRollDeg": -1.82,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.25,
+        "z": -95.2,
+        "yaw": 0.44
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2692,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 140,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.001,
+        -2.864,
+        -101.084
+      ],
+      "bodyRollDeg": -1.6,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.25,
+        "z": -95.2,
+        "yaw": 0.44
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3152,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 141,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.001,
+        -2.864,
+        -101.151
+      ],
+      "bodyRollDeg": -1.35,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.25,
+        "z": -95.2,
+        "yaw": 0.44
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 142,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.001,
+        -2.861,
+        -101.219
+      ],
+      "bodyRollDeg": -1.06,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.25,
+        "z": -95.2,
+        "yaw": 0.44
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3641,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 143,
+      "action": "back_away",
+      "bodyWorld": [
+        -0.001,
+        -2.858,
+        -101.286
+      ],
+      "bodyRollDeg": -0.75,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.25,
+        "z": -95.2,
+        "yaw": 0.44
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.2605,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 144,
+      "action": "back_away",
+      "bodyWorld": [
+        0,
+        -2.854,
+        -101.354
+      ],
+      "bodyRollDeg": -0.42,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.25,
+        "z": -95.2,
+        "yaw": 0.44
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": false,
+          "y": -3.3392,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 145,
+      "action": "back_away",
+      "bodyWorld": [
+        0,
+        -2.85,
+        -101.417
+      ],
+      "bodyRollDeg": -0.08,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.25,
+        "z": -95.2,
+        "yaw": 0.44
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.4238,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 146,
+      "action": "back_away",
+      "bodyWorld": [
+        0,
+        -2.846,
+        -101.466
+      ],
+      "bodyRollDeg": 0.27,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.25,
+        "z": -95.2,
+        "yaw": 0.44
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.2692,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 147,
+      "action": "back_away",
+      "bodyWorld": [
+        0,
+        -2.842,
+        -101.501
+      ],
+      "bodyRollDeg": 0.6,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.25,
+        "z": -95.2,
+        "yaw": 0.44
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": false,
+          "y": -3.3152,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": false,
+          "y": -3.3457,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": false,
+          "y": -3.2922,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.2636,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 148,
+      "action": "back_away",
+      "bodyWorld": [
+        0,
+        -2.839,
+        -101.526
+      ],
+      "bodyRollDeg": 0.92,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.25,
+        "z": -95.2,
+        "yaw": 0.44
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": false,
+          "y": -3.4179,
+          "pastDeg": 0
+        }
+      ]
+    },
+    {
+      "f": 149,
+      "action": "back_away",
+      "bodyWorld": [
+        0,
+        -2.837,
+        -101.545
+      ],
+      "bodyRollDeg": 1.22,
+      "bodyPitchDeg": -6.3,
+      "walker": {
+        "x": 2.25,
+        "z": -95.2,
+        "yaw": 0.44
+      },
+      "feetY": [
+        {
+          "id": "L0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "L3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R0",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R1",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R2",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        },
+        {
+          "id": "R3",
+          "stance": true,
+          "y": -3.5,
+          "pastDeg": 0
+        }
+      ]
+    }
+  ]
+}
