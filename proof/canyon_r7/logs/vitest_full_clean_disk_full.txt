@@ -1,0 +1,513 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+Switched to a new branch 'feat/burial-mask'
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+Switched to a new branch 'feat/other'
+Switched to branch 'main'
+✗ Build failed in 24.56s
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+[vite:prepare-out-dir] ENOSPC: no space left on device, copyfile '/home/user/workspace/dte/public/assets/gallery/bay1/maps/king_left1_orm.png' -> '/home/user/workspace/dte/dist/assets/gallery/bay1/maps/king_left1_orm.png'
+    at Object.copyFileSync (node:fs:3047:11)
+    at copyDir (file:///home/user/workspace/dte/node_modules/vite/dist/node/chunks/config.js:2180:11)
+    at copyDir (file:///home/user/workspace/dte/node_modules/vite/dist/node/chunks/config.js:2179:43)
+    at copyDir (file:///home/user/workspace/dte/node_modules/vite/dist/node/chunks/config.js:2179:43)
+    at copyDir (file:///home/user/workspace/dte/node_modules/vite/dist/node/chunks/config.js:2179:43)
+    at copyDir (file:///home/user/workspace/dte/node_modules/vite/dist/node/chunks/config.js:2179:43)
+    at prepareOutDir (file:///home/user/workspace/dte/node_modules/vite/dist/node/chunks/config.js:33332:4)
+    at Object.handler (file:///home/user/workspace/dte/node_modules/vite/dist/node/chunks/config.js:33315:6)
+    at Object.handler (file:///home/user/workspace/dte/node_modules/vite/dist/node/chunks/config.js:33743:13)
+    at file:///home/user/workspace/dte/node_modules/rollup/dist/es/shared/node-entry.js:24651:40 {
+  errno: -28,
+  code: 'PLUGIN_ERROR',
+  syscall: 'copyfile',
+  path: '/home/user/workspace/dte/public/assets/gallery/bay1/maps/king_left1_orm.png',
+  dest: '/home/user/workspace/dte/dist/assets/gallery/bay1/maps/king_left1_orm.png',
+  pluginCode: 'ENOSPC',
+  plugin: 'vite:prepare-out-dir',
+  hook: 'renderStart'
+}
+
+Node.js v20.20.2
+stdout | tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+free disk: 0.2 GB; work.freeDiskGb asks 10 GB -- SHORT
+
+ ❯ tools/still-fresh.test.mjs (1 test | 1 failed) 27666ms
+   × Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel 27664ms
+     → Command failed: node tools/build.mjs
+ ✓ tools/phase3-gate.test.mjs (13 tests) 31075ms
+   ✓ tools/gates/phase-3.mjs > exports default function phase3 and runs cleanly without throwing  8476ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 1. checks every unit in parts/PARTS.json (fails on bad non-gallery built row, passes when valid)  1107ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 2. reads every built row regardless of method; fails non-rule-55 particle-fx/sky-dome/world-text without assets and passes valid rule-55 code row while surfacing its id  789ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 3. requires files to be tracked by git, not git-ignored, non-empty, and within repo.maxFileMb  1606ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 4. requires asset names in the unit loader/manifest (fails when only in a comment, passes when in active string literal)  1396ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 5. checks sourceCommit lies on sourceBranch in git (fails on wrong branch, warns when branch unfetched, passes when ancestor)  1577ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 6. requires every non-code file of a built row to be named in ASSETS.md (fails when omitted, passes when listed)  1104ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > causes phase3() gate to emit FAIL when any unit has a built part without real assets  474ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > emits LOOK when rendered standins in frame > 0 and PASS only when 0  14534ms
+stdout | src/scene/roomCulling.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/scenes/blockout.test.ts (6 tests) 31261ms
+   ✓ src/scenes/blockout.ts > wires all 10 world units plus scorpion and hands with all code staging flagged as stand-ins and supports the standins diagnostic  6684ms
+   ✓ src/scenes/blockout.ts > keeps both drawn key-room doors on their moving solids, lowering and reopening  5434ms
+   ✓ src/scenes/blockout.ts > builds deterministically for the same seed  9640ms
+   ✓ src/scenes/blockout.ts > resolves horizontal collisions, steps all units, and syncs all dynamic mechanisms cleanly  5116ms
+   ✓ src/scenes/blockout.ts > holds the walker at the shut tomb door and lets him through when the slab is down: the socket ring's solid goes with the slab's  4384ms
+stdout | src/scene/roomCulling.test.ts > room culling: counts before and after (code-built scene) > fewer meshes, triangles and draw calls are sent wherever a room is left out, and all come back
+[room culling] code-built scene, before -> after
+camp exit [camp,front,ramp]: meshes 286 -> 88, triangles 156684 -> 37979, draw calls 286 -> 88
+front, doors shut [camp,front,ramp]: meshes 286 -> 88, triangles 156684 -> 37979, draw calls 286 -> 88
+ramp, doors open [camp,front,ramp,pillars,treasury,bridge,keyroom,gallery,burial]: meshes 286 -> 286, triangles 156684 -> 156684, draw calls 286 -> 286
+ramp, far door shut [camp,front,ramp,pillars,treasury,bridge]: meshes 286 -> 177, triangles 156684 -> 92944, draw calls 286 -> 177
+pillars, doors open [front,ramp,pillars,treasury,bridge,keyroom,gallery,burial]: meshes 286 -> 260, triangles 156684 -> 145085, draw calls 286 -> 260
+pillars, far door shut [front,ramp,pillars,treasury,bridge]: meshes 286 -> 151, triangles 156684 -> 81345, draw calls 286 -> 151
+gallery [ramp,pillars,bridge,keyroom,gallery,burial]: meshes 286 -> 213, triangles 156684 -> 121434, draw calls 286 -> 213
+burial [ramp,pillars,bridge,keyroom,gallery,burial]: meshes 286 -> 213, triangles 156684 -> 121434, draw calls 286 -> 213
+
+stdout | src/world/camp/rockContact.test.ts > canyon mouth: the cut corner of rock 6, one local adjustment > the body keeps out of the drawn rock along the cut, comes no deeper into drawn rock anywhere than the installed boxes let it, and is never left overlapping a box
+[rock-contact] deepest in drawn rock: installed -0.0462 m, adjusted -0.0462 m; least air touching the cut 0.0004 m over 1954 ticks
+
+ ✓ src/core/performer-prop-placement.test.ts (3 tests) 13682ms
+   ✓ performer inventory, mount space and visible world props > leaves the held torch at its local grip over repeated updates, not at a world-space offset  5345ms
+   ✓ performer inventory, mount space and visible world props > shows a parked torch at the iron ring, picks up the same prop, then drops it in world space  4274ms
+   ✓ performer inventory, mount space and visible world props > keeps the right-hand pry bar visible in its grip, hidden on the belt, and the untouched brush in place  4059ms
+ ✓ src/scene/roomCulling.test.ts (30 tests) 18780ms
+   ✓ room culling: nothing a film or still camera sees is left out > no camera stands in the fallback zone, and with the two doors open or shut no left-out room has a point in open sight  509ms
+   ✓ room culling: counts before and after (code-built scene) > mounts the distant terrain outside and restores its draw layer on the open return ramp  5260ms
+   ✓ room culling: counts before and after (code-built scene) > fewer meshes, triangles and draw calls are sent wherever a room is left out, and all come back  4444ms
+   ✓ room culling: counts before and after (code-built scene) > no light is taken out  4129ms
+   ✓ room culling: counts before and after (code-built scene) > restores the outer camera room culling after a nested inner camera render (e.g. CubeCamera mid-frame)  4413ms
+ ✓ src/world/camp/rockContact.test.ts (9 tests) 19019ms
+   ✓ canyon mouth: the cut corner of rock 6, one local adjustment > the body keeps out of the drawn rock along the cut, comes no deeper into drawn rock anywhere than the installed boxes let it, and is never left overlapping a box  14620ms
+   ✓ canyon mouth: the cut corner of rock 6, one local adjustment > the opposite side and the middle are untouched: every sweep there is the installed sweep, tick for tick  1025ms
+   ✓ canyon mouth: the cut corner of rock 6, one local adjustment > no way through rock 6: pressed at its middle from every free side, walking and running, the walker never gets inside the cut box  2927ms
+stderr | src/world/treasury/fallenFigureAsset.test.ts > treasury fallen figure drop-in > can show the separate figure when the room shell fails without hiding fallback walls or the working chest
+[treasury] Blender asset "treasury" not loaded; the code-built unit stays. Error: missing shell
+
+stderr | src/world/treasury/fallenFigureAsset.test.ts > treasury fallen figure drop-in > loads the rough-only GLB on tier rough while keeping film on the full-detail GLB, with safe fallback
+[treasury] Fallen figure asset not loaded; stand-in stays visible. Error: missing rough figure glb
+
+ ❯ tools/sound-package.test.mjs (7 tests | 2 failed) 5211ms
+   ✓ sound-package > formats filenames and timestamps per config/showcase.json and Addendum 002 Part C 3ms
+   ✓ sound-package > rejects model names in model_test labels or titles 14ms
+   × sound-package > generates 1280x720 AAC 48kHz part videos, peak-normalizes review audio to -3 dBFS without touching source WAVs, writes zero-newline drawtext files, and writes a clean Time List 1472ms
+     → ENOSPC: no space left on device, write
+   × sound-package > skips omitted parts without adding silence and notes them in the Time List 1259ms
+     → Command failed: ffmpeg -y -v error -i /tmp/dte-sound-pkg-vTRna1/compilation.wav -c:a libmp3lame -b:a 320k -ar 48000 /tmp/dte-sound-pkg-test-ka6ONU/out-omitted/Desert Tomb Expedition - Sound Test Compilation 02 - 48kHz.mp3
+[out#0/mp3 @ 0x5581a9651dc0] Error writing trailer: No space left on device
+[out#0/mp3 @ 0x5581a9651dc0] Error closing file: No space left on device
+
+   ✓ sound-package > validates the committed sound-test-02.json manifest structure 4ms
+   ✓ sound-package > fails machine checks when a part is silent or audio is clipped  1576ms
+   ✓ sound-package > parses CLI arguments and runs end-to-end via CLI  883ms
+ ✓ src/world/treasury/fallenFigureAsset.test.ts (7 tests) 8302ms
+   ✓ treasury fallen figure drop-in > loads and disposes the GLB exactly once, replaces only treasury_toppled_statue, and keeps chest/jewel working  2142ms
+   ✓ treasury fallen figure drop-in > keeps the original safe fallback when the fallen-figure GLB is missing while the room shell still loads  586ms
+   ✓ treasury fallen figure drop-in > keeps the original safe fallback when the GLB has no mesh or blenderAssets is disabled  1221ms
+   ✓ treasury fallen figure drop-in > does not attach a stale high-detail result after a tier switch, or a late result after disposal  613ms
+   ✓ treasury fallen figure drop-in > can show the separate figure when the room shell fails without hiding fallback walls or the working chest  651ms
+   ✓ treasury fallen figure drop-in > loads the rough-only GLB on tier rough while keeping film on the full-detail GLB, with safe fallback  3080ms
+ ✓ src/world/gallery/gallery.test.ts (6 tests) 6913ms
+   ✓ src/world/gallery (Phase 3 look sample) > builds deterministically for the same seed with identical geometry, textures, and lights  851ms
+   ✓ src/world/gallery (Phase 3 look sample) > stays well within budgets.rough (triangles, draw calls, texture MB) from config/showcase.json  333ms
+   ✓ src/world/gallery (Phase 3 look sample) > matches world/layout.json Area 7 bounding boxes for floor, ceiling, walls, pillars, and kings  321ms
+   ✓ src/world/gallery (Phase 3 look sample) > tags all code-staged gallery meshes as stand-ins (both standalone and wired into BlockoutScene)  5058ms
+   ✓ src/world/gallery (Phase 3 look sample) > defaults to the 6-torch LOOK/S08 state and never places identical kings adjacent or opposite  347ms
+ ✓ src/world/treasury/treasury.test.ts (5 tests) 6107ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  1361ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  3105ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > matches world/layout.json Area 4a bounding boxes for floor, ceiling, walls, and interior props  589ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > tags group and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = treasury)  504ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > animates the flickering wall sconce via update(t) and supports SP5/SP8 interactive controls  545ms
+ ✓ src/world/bridge/bridge.test.ts (6 tests) 6187ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > builds deterministically for the same seed and tier with identical geometry, stats, and update(t)  982ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > stays well within unit ceilings and budgets.rough across rough, preview, and film tiers  2195ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > matches world/layout.json Area 5 bounds, ledges, shaft floor, ceiling, bridge deck, and fire positions  372ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > animates swinging pendulum blades deterministically and supports breakable deck + escape controls  405ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > tags every code-staged mesh as a stand-in with unit = bridge & areaId = 5, and disposes cleanly  349ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > R29 portable deck: verifies 1.60 m bounds (1.12 m paving + 2x0.24 m shoulders), rough/film agreement, 4 foot positions, and collapse  1881ms
+ ✓ src/creatures/scorpion.test.ts (5 tests) 5044ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > flags code-staged scorpion meshes as stand-ins (userData.isStandIn === true, unit === scorpion) and builds all anatomical hero parts  837ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > meets Phase 3 performance budgets (tris <= 25,000, draw calls <= 35, textures <= 4 MB) and ~2.5-3.5 m body dimensions  654ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > supports all deterministic motion states and subtle idle breathing/tail sway while resting  730ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > supports every action, walks to striking reach without entering walker space, and passes all creature checks at every tick  805ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > is bit-identical when stepping two fresh rigs to the same tick with the same seed  2011ms
+ ✓ src/world/burial/burial.test.ts (6 tests) 5315ms
+   ✓ src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus) > keeps drifting dust fine and fire-dependent without reducing the film particle count  2051ms
+   ✓ src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  323ms
+   ✓ src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus) > stays well within unit budgets and budgets.rough across rough, preview, and film tiers  2464ms
+ ✓ src/world/camp/crate-tools.test.ts (3 tests) 4723ms
+   ✓ camp foreground open crate tools — single interactive tool per item, inside footprint, zero crossings > places each tool pickup inside the crate footprint with zero tool-tool or tool-board crossings  419ms
+   ✓ camp foreground open crate tools — single interactive tool per item, inside footprint, zero crossings > has one shape per tool (no duplicate static tools in camp geometry) and hides each tool when taken  4300ms
+ ✓ src/world/escape/sandAnchors.test.ts (4 tests) 5501ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > rough fallback stays under all three streams while widening and rising above the same floor  494ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > film fallback stays under all three streams while widening and rising above the same floor  1696ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > shipped GLB stays under all three streams while widening and rising above the same floor  1599ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > all shipped gallery peaks protrude above the actual moving sheet of sand  1710ms
+ ✓ src/scenes/burial/sample/sightlines.test.ts (17 tests) 3704ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildBurialSample (Area 8 · burial) > is deterministic for the same seed and varies procedural textures across seeds  696ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildKeyroomSample (Area 6 · keyroom) > is deterministic for the same seed and varies procedural textures across seeds  393ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildPillarsSample (Area 4 · pillars) > is deterministic for the same seed and varies procedural textures across seeds  316ms
+   ✓ Phase 3 Review stop 1 sightline samples > keeps combined triangle and draw-call totals well inside rough-tier budgets  529ms
+ ✓ src/parts/register.test.ts (4 tests) 4638ms
+   ✓ parts/register — single source of truth for isStandIn from parts/PARTS.json > keeps every mesh in BlockoutScene in exact agreement with its row state in parts/PARTS.json  4628ms
+ ✓ src/world/escape/escape.test.ts (5 tests) 4729ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > builds deterministically for the same seed and tier with identical geometry, stats, and update(t)  1043ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > stays well within unit caps (<= 30k tris, <= 30 draw calls, <= 24 MB textures) and budgets.rough across rough, preview, and film tiers  2322ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > matches world/layout.json Area 9 bounds across Areas 8..2/1 exit  428ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > animates rising sand, toppling king, doorway seal, and rescue daylight across setEscapeProgress(0..1) and setActive()  432ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > tags all code staging meshes (including escape.sand-streams) as stand-ins and disposes cleanly  498ms
+ ✓ src/world/ramp/ramp.test.ts (5 tests) 3506ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > builds deterministically for the same seed and tier with identical geometry, stats, and update(t)  787ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > stays well within budgets.rough (triangles, draw calls, texture MB) across rough, preview, and film tiers  1752ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > tags every code-staged mesh as a stand-in with unit = ramp and isStandIn = true  310ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > implements daylight-to-torchlight gradient, flicker animation, and SP5/SP14 dark-start control  360ms
+ ✓ src/world/pillars/pillars.test.ts (6 tests) 4003ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  777ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  1878ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > matches world/layout.json Area 4 bounding boxes for floor, ceiling, columns, and interior props  325ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > tags group and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = pillars, areaId = 4)  315ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > fits a split one-metre seal to its leaves and drops the solar highlight as the beam loses contact  344ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > animates trough fire flicker via update(t) and supports SP5/SP17 interactive controls and dispose()  361ms
+ ✓ src/world/keyroom/keyroom.test.ts (5 tests) 3144ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  661ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  1597ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > matches world/layout.json Area 6 bounds for floor, fixed ceiling, spiked slab, and key pedestal  301ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > tags group, sub-groups, and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = keyroom, areaId = 6)  301ms
+ ✓ src/world/pillarsTreasury/blenderAssets.test.ts (8 tests) 2427ms
+   ✓ Blender-built Hall of Pillars + Treasury assets > has no browser reads under node, so both units keep their code-built form by default  1050ms
+   ✓ Blender-built Hall of Pillars + Treasury assets > wires into both units: with reads given, the asset stands in the group and its stand-ins are hidden  1020ms
+stderr | src/world/mechanisms/mechanismLoader.test.ts > loadAndAttachHeroMechanisms runtime integration > keeps primitive stand-in meshes visible when a GLB fails to load
+[mechanisms] Failed to load /assets/mechanisms/gilded_tomb_door.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:246:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:433:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:430:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:242:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+[mechanisms] Failed to load /assets/mechanisms/keyroom_gears.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:246:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:433:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:430:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:242:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+[mechanisms] Failed to load /assets/mechanisms/tomb_key.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:246:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:433:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:430:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:242:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+[mechanisms] Failed to load /assets/mechanisms/standing_brazier.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:246:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:433:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:430:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:242:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+
+ ✓ src/world/mechanisms/mechanismLoader.test.ts (4 tests) 2513ms
+   ✓ loadAndAttachHeroMechanisms runtime integration > mounts all 4 hero GLBs, hides stand-ins, zeroes emissive, and preserves animations  1409ms
+   ✓ loadAndAttachHeroMechanisms runtime integration > keeps the asymmetric gilded entry and the carved stone exit sealed and recessed through travel  456ms
+   ✓ loadAndAttachHeroMechanisms runtime integration > keeps primitive stand-in meshes visible when a GLB fails to load  644ms
+ ✓ src/world/bridge_keyroom/bridge_keyroom.test.ts (18 tests) 2664ms
+   ✓ bridge_keyroom: putting the parts on the bridge > in Node the unit stays as built in code  500ms
+   ✓ bridge_keyroom: putting the parts on the bridge > hides the stand-ins, swaps planks and blades, adds the shell, and undoes it all  437ms
+   ✓ bridge_keyroom: putting the parts on the bridge > a model with a node missing changes nothing  352ms
+   ✓ bridge_keyroom: putting the parts on the key room > in Node the unit stays as built in code  324ms
+   ✓ bridge_keyroom: round 2 > takes the pale unlit web planes off the bridge while the Blender parts are on  388ms
+ ✓ src/world/shared/softVfx.test.ts (6 tests) 2107ms
+   ✓ src/world/shared soft effects > draws a hanging dust sheet as streaks that fade out before every edge  418ms
+   ✓ src/world/shared soft effects > leaves no cone flame, no solid mote and no plain web film in the ramp, treasury, bridge and key room  1673ms
+ ✓ src/world/treasury/chestArt.test.ts (2 tests) 2461ms
+   ✓ the openable treasury exhibit > keeps the gold and blue pieces under the closed lid and leaves its woven lining after pickup  1101ms
+   ✓ the openable treasury exhibit > verifies scorpion contact against the square-corner-folded cloth and triangle clearance at closed, halfway, and open states  1358ms
+ ✓ src/world/camp/camp.test.ts (6 tests) 2531ms
+   ✓ src/world/camp (Phase 4 · Area 1 Expedition Camp) > builds 100% deterministically for the same seed and tier  539ms
+   ✓ src/world/camp (Phase 4 · Area 1 Expedition Camp) > stays well within rough and film triangle, draw-call, and texture budgets  1380ms
+ ✓ src/world/front/front.test.ts (5 tests) 1800ms
+   ✓ src/world/front (Phase 4 · Area 2 Tomb Entrance / Front) > builds deterministically for the same seed and tier across geometry, stats, and update(t)  318ms
+   ✓ src/world/front (Phase 4 · Area 2 Tomb Entrance / Front) > stays well within budgets.rough (triangles, draw calls, texture MB) across all tiers  1275ms
+ ✓ src/walk/simulation.test.ts (21 tests) 1604ms
+   ✓ door-seal way-forward gate in WalkSimulation > passes all 28 Phase 4 step 2 escape input lists (6 rooms x 3 walkers, bridge span x 2, 5 doorways, near-ledge shaft fall, outside stop, 0.10x slow walker)  989ms
+ ✓ src/world/gallery/kings/surface.test.ts (10 tests) 2180ms
+   ✓ src/world/gallery/kings/spec (King 3, round 4 lean) > paints the rubble grey-tan limestone, darker at the contact, unlit and without emissive  2108ms
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > meets both visible faces at one body radius at seven stations, running=false
+Canyon face centre distances (m) {
+  run: [33mfalse[39m,
+  stations: [33m14[39m,
+  corrected: [ [33m0.1999999999999993[39m, [33m0.2000000000000064[39m ],
+  oldMin: [33m-3.7947721755453108[39m
+}
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > meets both visible faces at one body radius at seven stations, running=true
+Canyon face centre distances (m) {
+  run: [33mtrue[39m,
+  stations: [33m14[39m,
+  corrected: [ [33m0.1999999999999993[39m, [33m0.20000000000000995[39m ],
+  oldMin: [33m-1.9326249375708784[39m
+}
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > reaches the court and returns to camp on exactly the old centreline, running=false
+Canyon centreline identical ticks { run: [33mfalse[39m, ticks: [33m4916[39m }
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > reaches the court and returns to camp on exactly the old centreline, running=true
+Canyon centreline identical ticks { run: [33mtrue[39m, ticks: [33m2458[39m }
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > leaves collision answers unchanged away from the rocks, including the camp
+Canyon sample field { tested: [33m60000[39m, changed: [33m12702[39m, unchangedCamp: [33m7306[39m }
+
+ ✓ src/scenes/canyon-walls.test.ts (6 tests) 1218ms
+   ✓ drawn canyon and live walking contacts > leaves collision answers unchanged away from the rocks, including the camp  817ms
+ ✓ src/hands/hands.test.ts (5 tests) 1589ms
+   ✓ src/hands/ procedural PBR models > builds all 5 hero tools, brush, explorer hands, and iron torch holders as code-staged stand-ins with finite bounding boxes  380ms
+   ✓ src/hands/ procedural PBR models > supports standalone disposal for every individual builder  707ms
+ ✓ src/world/escape/movingBounds.test.ts (3 tests) 1444ms
+   ✓ bounds used for escape culling and transparent draw order > tracks the actual instance matrices of escape_falling_ceiling_chunks after forward, backward and repeated seeks  532ms
+   ✓ bounds used for escape culling and transparent draw order > tracks the actual instance matrices of escape_falling_rubble_blocks after forward, backward and repeated seeks  470ms
+   ✓ bounds used for escape culling and transparent draw order > tracks the actual instance matrices of escape_debris_sparks after forward, backward and repeated seeks  440ms
+ ❯ tools/sound.test.mjs (20 tests | 2 failed) 371ms
+   ✓ sound guards > verifies elevenlabs.cap and elevenlabs.heldForNotes are valid numbers 1ms
+   ✓ sound guards > verifies kit/PROGRESS.md Opener hold reads "none" 6ms
+   × sound guards > verifies private sound repo exists and has no unpushed commits (addendum 001 Part B) 163ms
+     → Command failed: git clone /tmp/dte-sound-repo-2G1sZ2/remote.git /tmp/dte-sound-repo-2G1sZ2/private
+   ✓ sound guards > blocks rows 2 to 5 until elevenlabs.soundTest.approvedWords holds Brandon words 1ms
+   ✓ sound guards > tracks audio/LEDGER.csv and refuses any call exceeding cap - heldForNotes (or cap for row 7) 3ms
+   ✓ prompts and totals > verifies whole-list totals match sound/cues.json totals 0ms
+   ✓ prompts and totals > validates audio/prompts/row1-prompts.json against sound/cues.json and config/showcase.json 1ms
+   ✓ prompts and totals > builds exact row 1 call plan starting with price test P09 on eleven_text_to_sound_v3 1ms
+   ✓ WAV machine checks (kit/12-SOUND.md section 6) > passes a clean shot WAV buffer 47ms
+   ✓ WAV machine checks (kit/12-SOUND.md section 6) > fails a silent WAV buffer 20ms
+   ✓ WAV machine checks (kit/12-SOUND.md section 6) > fails a clipped WAV buffer (>= 3 consecutive full-scale samples) 9ms
+   ✓ WAV machine checks (kit/12-SOUND.md section 6) > flags needsTurnDown without failing when unclipped peak exceeds truePeakMaxDb (-1.0 dBFS) 11ms
+   ✓ WAV machine checks (kit/12-SOUND.md section 6) > fails a shot with internal silence longer than 0.75s between two sounding parts 12ms
+   ✓ WAV machine checks (kit/12-SOUND.md section 6) > fails when duration differs from spec by more than lengthToleranceFraction (10%) 6ms
+   ✓ WAV machine checks (kit/12-SOUND.md section 6) > passes a seamless loop and fails loops with boundary click or uneven ends loudness 63ms
+   × WAV machine checks (kit/12-SOUND.md section 6) > checks a WAV file on disk via checkAudioFile and sound.mjs runCheck 6ms
+     → ENOSPC: no space left on device, write
+   ✓ sound.mjs CLI helpers > runs --dry-run and --plan row1 with zero network calls 10ms
+   ✓ sound.mjs CLI helpers > validates outbound text and prompt rules (kit/12-SOUND.md line 70 & manager item 3) 4ms
+   ✓ sound.mjs CLI helpers > tracks cost source (header/account/plan) and enforces maxTurnUpDb (manager Parts A3 & B3d) 2ms
+   ✓ sound.mjs CLI helpers > fails checkAudioFile when a written WAV length differs from asked length beyond lengthToleranceFraction (half-speed header bug) 2ms
+ ✓ src/world/ramp/loader.test.ts (7 tests) 1104ms
+   ✓ src/world/ramp/loader (entry ramp made in Blender, baked light) > keeps the staging in code in Node: nothing loads, nothing is hidden, the lights stay  772ms
+   ✓ src/world/ramp/loader (entry ramp made in Blender, baked light) > hides only the staging the loaded ramp replaces and keeps the flames, embers and dust  302ms
+ ✓ src/walk/treasury-chest.test.ts (9 tests) 1198ms
+   ✓ Area 4a optional treasury chest live & scripted interaction (SP8, R3) > hides the single gold scorpion jewel and its lapis inlay cleanly via setJewelTaken with no duplicate jewel mesh  728ms
+ ✓ src/core/config.test.ts (38 tests) 850ms
+   ✓ the config as it stands > passes with the disk checks (pictures of keys, world/layout.json, world/inventory.json)  535ms
+ ✓ src/creatures/scorpionLoader.test.ts (1 test) 937ms
+   ✓ Hero Giant Scorpion Blender asset contract > maps every runtime ScorpionRig mesh to a canonical part in scorpion.glb and satisfies budgets  935ms
+ ✓ tools/torch-collar-pixels.test.mjs (1 test) 6458ms
+   ✓ carried torch: pixel-level brass isolation > uses the original knee when out or stowed; only lit torch pixels react to the collar metal mask  6457ms
+ ✓ src/core/clayMode.test.ts (1 test) 6ms
+ ✓ src/world/exterior/horizonLoader.test.ts (2 tests) 7ms
+ ✓ src/world/props/dressWorld.test.ts (3 tests) 5ms
+ ✓ src/world/gallery/lighting.test.ts (3 tests) 8ms
+ ✓ tools/scorpion-camera.test.mjs (4 tests) 7ms
+ ✓ src/world/gallery/mirrorRetake.test.ts (3 tests) 4ms
+ ✓ src/world/camp/loader.test.ts (1 test) 5ms
+ ✓ src/world/escape/floodNormal.test.ts (3 tests) 4ms
+ ✓ src/core/hint-contrast.test.ts (1 test) 3ms
+ ✓ tools/dist-record.test.mjs (2 tests) 4ms
+stdout | src/core/phase3-views.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/core/phase3-views.test.ts (2 tests) 5ms
+stdout | src/core/fov.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/core/fov.test.ts (3 tests) 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 46 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  parts/parts.test.ts [ parts/parts.test.ts ]
+ FAIL  tests/quality-clock.test.mjs [ tests/quality-clock.test.mjs ]
+ FAIL  tools/animatic.test.mjs [ tools/animatic.test.mjs ]
+ FAIL  tools/dist-check.test.mjs [ tools/dist-check.test.mjs ]
+ FAIL  tools/gallery-output-manifest.test.mjs [ tools/gallery-output-manifest.test.mjs ]
+ FAIL  tools/gate-run.test.mjs [ tools/gate-run.test.mjs ]
+ FAIL  tools/hand-output-manifest.test.mjs [ tools/hand-output-manifest.test.mjs ]
+ FAIL  tools/network-hosts.test.mjs [ tools/network-hosts.test.mjs ]
+ FAIL  tools/notices.test.mjs [ tools/notices.test.mjs ]
+ FAIL  tools/patch-compare.test.mjs [ tools/patch-compare.test.mjs ]
+ FAIL  tools/phase3-capture.test.mjs [ tools/phase3-capture.test.mjs ]
+ FAIL  tools/still-rebuild.test.mjs [ tools/still-rebuild.test.mjs ]
+ FAIL  src/capture/filmShots.test.ts [ src/capture/filmShots.test.ts ]
+ FAIL  src/capture/take.test.ts [ src/capture/take.test.ts ]
+ FAIL  src/core/clock.test.ts [ src/core/clock.test.ts ]
+ FAIL  src/core/config-pick.test.ts [ src/core/config-pick.test.ts ]
+ FAIL  src/core/config-strict.test.ts [ src/core/config-strict.test.ts ]
+ FAIL  src/core/fitViews.test.ts [ src/core/fitViews.test.ts ]
+ FAIL  src/core/nowallclock.test.ts [ src/core/nowallclock.test.ts ]
+ FAIL  src/core/random.test.ts [ src/core/random.test.ts ]
+ FAIL  src/hands/heroLoader.test.ts [ src/hands/heroLoader.test.ts ]
+ FAIL  src/hands/heroToolPartId.test.ts [ src/hands/heroToolPartId.test.ts ]
+ FAIL  src/hands/nearLightKnee.test.ts [ src/hands/nearLightKnee.test.ts ]
+ FAIL  src/hands/tools.test.ts [ src/hands/tools.test.ts ]
+ FAIL  src/perform/performer.test.ts [ src/perform/performer.test.ts ]
+ FAIL  src/scene/carriedTorchByPlace.test.ts [ src/scene/carriedTorchByPlace.test.ts ]
+ FAIL  src/walk/out-of-reach.test.ts [ src/walk/out-of-reach.test.ts ]
+ FAIL  src/walk/session-input.test.ts [ src/walk/session-input.test.ts ]
+ FAIL  src/walk/state-table.test.ts [ src/walk/state-table.test.ts ]
+ FAIL  src/world/burial/mummyLoader.test.ts [ src/world/burial/mummyLoader.test.ts ]
+ FAIL  src/world/camp/ground.test.ts [ src/world/camp/ground.test.ts ]
+ FAIL  src/world/camp/groundBendFill.test.ts [ src/world/camp/groundBendFill.test.ts ]
+ FAIL  src/world/camp/groundSurface.test.ts [ src/world/camp/groundSurface.test.ts ]
+ FAIL  src/world/camp/route.test.ts [ src/world/camp/route.test.ts ]
+ FAIL  src/world/corridors/corridors.test.ts [ src/world/corridors/corridors.test.ts ]
+ FAIL  src/world/escape/heroLoader.test.ts [ src/world/escape/heroLoader.test.ts ]
+ FAIL  src/world/gallery/lightingProgramCache.test.ts [ src/world/gallery/lightingProgramCache.test.ts ]
+ FAIL  src/world/gallery/polish.test.ts [ src/world/gallery/polish.test.ts ]
+ FAIL  src/world/props/loader.test.ts [ src/world/props/loader.test.ts ]
+ FAIL  src/world/ramp/flame.test.ts [ src/world/ramp/flame.test.ts ]
+ FAIL  src/world/burial/chamber/chamber.test.ts [ src/world/burial/chamber/chamber.test.ts ]
+ FAIL  src/world/burial/chamber/fire.test.ts [ src/world/burial/chamber/fire.test.ts ]
+ FAIL  src/world/burial/mask/mask.test.ts [ src/world/burial/mask/mask.test.ts ]
+ FAIL  src/world/gallery/architecture/architecture.test.ts [ src/world/gallery/architecture/architecture.test.ts ]
+ FAIL  src/world/gallery/bay1/bay1.test.ts [ src/world/gallery/bay1/bay1.test.ts ]
+ FAIL  src/world/gallery/fire/fire.test.ts [ src/world/gallery/fire/fire.test.ts ]
+Error: ENOSPC: no space left on device, write
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/51]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tools/sound-package.test.mjs > sound-package > generates 1280x720 AAC 48kHz part videos, peak-normalizes review audio to -3 dBFS without touching source WAVs, writes zero-newline drawtext files, and writes a clean Time List
+Error: ENOSPC: no space left on device, write
+ ❯ packageSoundTest tools/sound-package.mjs:1159:20
+    1157|       const partPcm = includedPartPcms[i];
+    1158|       const partWavPath = join(workDir, `part_${i}.wav`);
+    1159|       writeFileSync(partWavPath, encodeWav16Buffer(partPcm.channelData…
+       |                    ^
+    1160| 
+    1161|       const drawtextFiles = renderPartVideo({
+ ❯ tools/sound-package.test.mjs:227:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/51]⎯
+
+ FAIL  tools/sound-package.test.mjs > sound-package > skips omitted parts without adding silence and notes them in the Time List
+Error: Command failed: ffmpeg -y -v error -i /tmp/dte-sound-pkg-vTRna1/compilation.wav -c:a libmp3lame -b:a 320k -ar 48000 /tmp/dte-sound-pkg-test-ka6ONU/out-omitted/Desert Tomb Expedition - Sound Test Compilation 02 - 48kHz.mp3
+[out#0/mp3 @ 0x5581a9651dc0] Error writing trailer: No space left on device
+[out#0/mp3 @ 0x5581a9651dc0] Error closing file: No space left on device
+
+ ❯ packageSoundTest tools/sound-package.mjs:1188:17
+    1186|     writeFileSync(compilationWavPath, encodeWav16Buffer(compilationPcm…
+    1187| 
+    1188|     execFileSync(
+       |                 ^
+    1189|       'ffmpeg',
+    1190|       [
+ ❯ tools/sound-package.test.mjs:362:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/51]⎯
+
+ FAIL  tools/sound.test.mjs > sound guards > verifies private sound repo exists and has no unpushed commits (addendum 001 Part B)
+Error: Command failed: git clone /tmp/dte-sound-repo-2G1sZ2/remote.git /tmp/dte-sound-repo-2G1sZ2/private
+ ❯ tools/sound.test.mjs:76:19
+     74|       const local = join(base, 'private');
+     75|       execFileSync('git', ['init', '--bare', bare], { stdio: 'ignore' …
+     76|       execFileSync('git', ['clone', bare, local], { stdio: 'ignore' });
+       |                   ^
+     77|       execFileSync('git', ['config', 'user.email', 'test@example.com']…
+     78|       execFileSync('git', ['config', 'user.name', 'Test'], { cwd: loca…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/51]⎯
+
+ FAIL  tools/sound.test.mjs > WAV machine checks (kit/12-SOUND.md section 6) > checks a WAV file on disk via checkAudioFile and sound.mjs runCheck
+Error: ENOSPC: no space left on device, write
+ ❯ tools/sound.test.mjs:314:20
+    312|     try {
+    313|       const wavPath = join(dir, 'clean.wav');
+    314|       writeFileSync(wavPath, encodeWav16Buffer([makeSine(1.5, 48000, 4…
+       |                    ^
+    315|       const r1 = checkAudioFile(wavPath, { type: 'shot', seconds: 1.5 …
+    316|       expect(r1.ok).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/51]⎯
+
+ FAIL  tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+Error: Command failed: node tools/build.mjs
+ ❯ ensureBuilt tools/lib/serve.mjs:36:17
+     34|     runBuild();
+     35|   } else {
+     36|     execFileSync('node', ['tools/build.mjs'], { cwd: root, stdio: quie…
+       |                 ^
+     37|   }
+     38|   return true;
+ ❯ openSession tools/lib/session.mjs:30:30
+ ❯ tools/still-fresh.test.mjs:22:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/51]⎯
+
+
+ Test Files  49 failed | 48 passed (97)
+      Tests  5 failed | 346 passed (351)
+   Start at  20:18:45
+   Duration  99.14s (transform 2.98s, setup 0ms, collect 16.39s, tests 254.02s, environment 17ms, prepare 6.36s)
+

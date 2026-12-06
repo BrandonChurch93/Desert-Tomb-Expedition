@@ -1,0 +1,21 @@
+NUM installed in left start x -0.4 stop at -0.400 11.800 air 0.186
+NUM installed in right start x 0.65 stop at 0.650 11.200 air 0.044
+NUM installed out left start x -0.4 stop at -0.400 10.600 air 0.111
+NUM installed out right start x 0.65 stop at 0.650 10.400 air 0.078
+NUM adjusted in left start x -0.85 stop at -0.850 11.920 air 0.061
+NUM adjusted in right start x 0.65 stop at 0.650 11.200 air 0.044
+NUM adjusted out left start x -0.4 stop at -0.400 10.600 air 0.111
+NUM adjusted out right start x 0.65 stop at 0.650 10.400 air 0.078
+NUM installed in start -0.5 stop air 0.133
+NUM installed in start -0.6 stop air 0.086
+NUM installed in start -0.7 stop air 0.053
+NUM installed in start -0.8 stop air 0.053
+NUM installed walk in : starts passing 104 of 211, from -0.39 to 0.64
+NUM installed walk out : starts passing 104 of 211, from -0.39 to 0.64
+NUM installed run in : starts passing 104 of 211, from -0.39 to 0.64
+NUM installed run out : starts passing 104 of 211, from -0.39 to 0.64
+NUM adjusted walk in : starts passing 149 of 211, from -0.84 to 0.64
+NUM adjusted walk out : starts passing 104 of 211, from -0.39 to 0.64
+NUM adjusted run in : starts passing 149 of 211, from -0.84 to 0.64
+NUM adjusted run out : starts passing 104 of 211, from -0.39 to 0.64
+      Tests  1 passed (1)

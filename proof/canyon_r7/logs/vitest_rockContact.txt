@@ -1,0 +1,26 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | src/world/camp/rockContact.test.ts > canyon mouth: nearest stop off the middle, installed contact against the authored rock > reads the authored finished rocks where the body can meet them
+[rock-contact] drawn points kept: 26355
+
+stdout | src/world/camp/rockContact.test.ts > canyon mouth: the cut corner of rock 6, one local adjustment > the body keeps out of the drawn rock along the cut, comes no deeper into drawn rock anywhere than the installed boxes let it, and is never left overlapping a box
+[rock-contact] deepest in drawn rock: installed -0.0462 m, adjusted -0.0462 m; least air touching the cut 0.0004 m over 1954 ticks
+
+stdout | src/world/camp/rockContact.test.ts > canyon mouth: the cut corner of rock 6, one local adjustment > every place the cut newly opens to the body lies beside the cut and outside the drawn rock; no place is closed
+[rock-contact] places newly open 934 (each 1 cm square), least air to drawn rock there 0.0055 m, farthest from the old corner 0.330 m; places closed 0
+
+stdout | src/world/camp/rockContact.test.ts > canyon mouth: the cut corner of rock 6, one local adjustment > no way out of the route or through rock is made: what the body can reach from the middle is what it reached before, and the opened places
+[rock-contact] places reached from the middle: 42577 installed, 43511 adjusted; newly reached and newly open 934; newly reached but open before 0; lost 0; widest |x| reached in the slot 1.05 (installed 1.05)
+
+ ✓ src/world/camp/rockContact.test.ts (11 tests) 5654ms
+   ✓ canyon mouth: the cut corner of rock 6, one local adjustment > the body keeps out of the drawn rock along the cut, comes no deeper into drawn rock anywhere than the installed boxes let it, and is never left overlapping a box  2601ms
+   ✓ canyon mouth: the cut corner of rock 6, one local adjustment > no way out of the route or through rock is made: what the body can reach from the middle is what it reached before, and the opened places  769ms
+   ✓ canyon mouth: the cut corner of rock 6, one local adjustment > the opposite side and the middle are untouched: every sweep there is the installed sweep, tick for tick  1047ms
+   ✓ canyon mouth: the cut corner of rock 6, one local adjustment > no way through rock 6: pressed at its middle from every free side, walking and running, the walker never gets inside the cut box  575ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  20:29:04
+   Duration  6.38s (transform 301ms, setup 0ms, collect 445ms, tests 5.65s, environment 0ms, prepare 62ms)
+

@@ -1,0 +1,9 @@
+# canyon round 7: every file of this round on agent/front-quality-r1-proof: sha256, bytes, path
+75bec0758fb10dc4f57b4082ff96cc34d515ffee31822b47bc9082d8cc7bdd3c      47417  proof/canyon_r7/logs/vitest_full_clean_disk_full.txt
+f1d571352399704e202483be6e60db74c633c6db04228693dafa76404225069f       2596  proof/canyon_r7/logs/vitest_rockContact.txt
+69d1af47f485655484478082302b4161160cedd5742dc49e162901cfe9780f12      36813  proof/canyon_r7/logs/vitest_src_clean.txt
+2b50435f62ca4cab79fdce0e2bbb93ceab8ac1f913af66f6f0c2d3a307b1d565      36514  proof/canyon_r7/logs/vitest_src_wired.txt
+bbc7d1f7dcc863c0cb3e69ab6045a7a76c8954fe9f5bc3a26950d9e78ea6ddf3       1291  proof/canyon_r7/measures/numbers.txt
+9b83b1c7225ffe6943180076e54fd6749c0454be1a060eeb95fdcb7329279e68       2766  proof/canyon_r7/measures/outline_rock6.txt
+951cbd1b03436b08d1351ebc35237667990c10564a562415134bd2973a67925c       1967  proof/canyon_r7/patch/wire-cut-corner.patch
+f729bfbfdcab1785b0305edfc62f9f63a5efce61a1eb39eed4bdcf060099775f       1800  proof/canyon_r7/records/brief-canyon_r7-01.md

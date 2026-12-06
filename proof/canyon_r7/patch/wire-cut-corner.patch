@@ -1,0 +1,37 @@
+diff --git a/src/scenes/blockout.test.ts b/src/scenes/blockout.test.ts
+index 5ccfcc5e..5c97d121 100644
+--- a/src/scenes/blockout.test.ts
++++ b/src/scenes/blockout.test.ts
+@@ -72,7 +72,9 @@ describe('src/scenes/blockout.ts', () => {
+     expect(blockout.stats.triangles).toBeGreaterThan(0);
+     expect(blockout.stats.meshes).toBeGreaterThan(0);
+     expect(blockout.stats.textureMb).toBeGreaterThan(0);
+-    expect(blockout.colliders.length).toBe(totalLayoutSolids);
++    // one layout solid, one solid in the scene; rock 6 at the canyon mouth is three boxes of the one solid (ids `…#part`)
++    expect(new Set(blockout.colliders.map((c) => c.id.split('#')[0])).size).toBe(totalLayoutSolids);
++    expect(blockout.colliders.length).toBe(totalLayoutSolids + 2);
+ 
+     blockout.dispose();
+   });
+diff --git a/src/scenes/blockout.ts b/src/scenes/blockout.ts
+index a5e3cd1f..eaebd050 100644
+--- a/src/scenes/blockout.ts
++++ b/src/scenes/blockout.ts
+@@ -57,6 +57,7 @@ import {
+   type WorldMessagePlacement,
+ } from '../hands';
+ import { buildCampUnit, type CampUnitResult } from '../world/camp';
++import { cutRockCorner } from '../world/camp/rockContact';
+ import { buildFrontUnit, type FrontUnitResult } from '../world/front';
+ import { buildRampUnit, type RampUnitResult } from '../world/ramp';
+ import { hideCorridorsStaging, loadCorridors, type LoadedCorridors } from '../world/corridors/corridorsLoader';
+@@ -258,7 +259,8 @@ export class BlockoutScene {
+   constructor(seed = 1, private readonly figureTier: 'rough' | 'preview' | 'film' = 'rough') {
+     this.seed = seed >>> 0;
+     this.root.name = 'desert-tomb-blockout';
+-    this.colliders = buildLayoutColliders();
++    // Canyon R7: rock 6's box loses the one corner that holds no drawn rock (src/world/camp/rockContact.ts).
++    this.colliders = cutRockCorner(buildLayoutColliders());
+     this.handsMaterials = new HandsMaterialLibrary(this.seed, 128);
+     this.disposables.push(this.handsMaterials);
+ 
