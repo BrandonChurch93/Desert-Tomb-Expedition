@@ -7,6 +7,7 @@ import { buildGalleryArchitecture } from './architecture';
 import { countGeometryTriangles, makeTransform, mergeGeometryParts, type GeometryPart } from './geometry';
 import { buildGalleryKings } from './kings';
 import { createGalleryMaterials } from './materials';
+import { setGalleryNearContactTier } from './polish';
 import {
   GALLERY_AREA_ID,
   GALLERY_BOUNDS,
@@ -341,7 +342,10 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     stats,
     setLitTorches,
     setLookSampleLighting: () => setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
-    setTier: (tier: string) => envCapture?.setTier(tier),
+    setTier: (tier: string) => {
+      setGalleryNearContactTier(tier);
+      envCapture?.setTier(tier);
+    },
     getEnvCaptureStats: () => envCapture?.getStats() ?? null,
     bay1Ready,
     preloadAllLightLayers: async () => {
