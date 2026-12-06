@@ -1020,6 +1020,30 @@ export class ScorpionRig {
     return this.sampleGroundY(x, z);
   }
 
+  /** Public read-only per-leg stance/swing & ground state for independent foot audits. */
+  getLegFootStates(): Array<{
+    id: string;
+    inSwing: boolean;
+    swingU: number;
+    plantedWorld: [number, number, number];
+    groundY: number;
+    liftM: number;
+    jointPastLimitDeg: number;
+  }> {
+    return this.legs.map((leg) => {
+      const groundY = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
+      return {
+        id: leg.id,
+        inSwing: leg.inSwing,
+        swingU: leg.inSwing ? clamp(leg.swingElapsedS / Math.max(1e-4, leg.swingDurationS), 0, 1) : 0,
+        plantedWorld: [leg.plantedWorld.x, leg.plantedWorld.y, leg.plantedWorld.z],
+        groundY,
+        liftM: Math.max(0, leg.plantedWorld.y - groundY),
+        jointPastLimitDeg: leg.jointPastLimitDeg,
+      };
+    });
+  }
+
   /**
    * Lazily build and automatically refresh a lightweight 0.50 m spatial triangle index
    * over the actual gallery arch_floor + arch_sand meshes whenever the room mounts after
@@ -1117,10 +1141,14 @@ export class ScorpionRig {
       if (leg.inSwing) {
         leg.swingElapsedS += dt;
         const u = clamp(leg.swingElapsedS / leg.swingDurationS, 0, 1);
-        const smooth = u * u * (3 - 2 * u);
-        leg.plantedWorld.lerpVectors(leg.swingStartWorld, leg.swingEndWorld, smooth);
+        // Vertical-first liftoff / vertical-last touchdown (C2 quintic smootherstep on XZ)
+        // so the tarsus lifts cleanly out of sand and plants straight down with zero horizontal skid.
+        const uXZ = clamp((u - 0.14) / 0.72, 0, 1);
+        const smoothXZ = uXZ * uXZ * uXZ * (uXZ * (uXZ * 6 - 15) + 10);
+        const smoothY = u * u * (3 - 2 * u);
+        leg.plantedWorld.lerpVectors(leg.swingStartWorld, leg.swingEndWorld, smoothXZ);
         const groundY = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
-        const baseY = leg.swingStartWorld.y + (leg.swingEndWorld.y - leg.swingStartWorld.y) * smooth;
+        const baseY = leg.swingStartWorld.y + (leg.swingEndWorld.y - leg.swingStartWorld.y) * smoothY;
         const lift = Math.sin(Math.PI * u) * 0.24;
         leg.plantedWorld.y = Math.max(baseY, groundY) + lift;
 
@@ -1132,7 +1160,7 @@ export class ScorpionRig {
           leg.replantCooldownS = 0.08;
         }
       } else {
-        // Stance leg: NEVER slide XZ while in stance (0.000 mm slide!); conform Y to actual floor/sand height.
+        // Stance leg: NEVER slide XZ while in stance (0.000 mm slide!); conform Y to exact floor/sand height.
         leg.plantedWorld.y = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
         const ideal = this.computeIdealFootWorld(leg, this.velX * leadTime, this.velZ * leadTime, this.tmpV1);
         const errXZ = Math.hypot(ideal.x - leg.plantedWorld.x, ideal.z - leg.plantedWorld.z);
