@@ -1366,6 +1366,15 @@ def k7_displace_robe(obj, me):
             E_LID = ev("K7_O_EYE_LID", "0.0015")
             Q_BALL, Q_BALL_R, Q_FWD = ev("K7_Q_EYE_BALL", "0"), ev("K7_Q_EYE_BALL_R", "0.85"), ev("K7_Q_EYE_FWD", "0")
             V_EYE = ev("K7_V_EYE", "0")
+            V_FLAT = ev("K7_V_EYE_FLAT", "0")
+            _vplane = {}
+            def v_eye_tgt(c_, lat, zl):  # pass V: the eye's own surface at a place inside the opening (metres before the axis)
+                r_ = e_r(lat, zl)
+                _u = (lat - EL_) / EA
+                _t = max(-1.0, min(1.0, (zl - EZ_) / max(1e-6, EB * (1.0 - min(0.999, _u * _u)))))
+                _edge = 1.0 - sm(ev("K7_V_EYE_EDGE", "0.70"), 1.0, r_)
+                _low = ev("K7_V_EYE_LOW", "0.45")
+                return float(c_[0] + c_[1] * (lat - EL_) + c_[2] * (zl - EZ_)) - V_EYE * H * _edge * (_low + (1.0 - _low) * 0.5 * (_t + 1.0)) + ev("K7_V_EYE_BALL", "0") * H * _edge * (1.0 - min(1.0, _u * _u)) * (1.0 - 0.5 * _t * _t)
             def e_r(lat, zl):
                 return abs(zl - EZ_) / EB + ((lat - EL_) / EA) ** 2
             neye = 0
@@ -1384,6 +1393,7 @@ def k7_displace_robe(obj, me):
                         _M = np.c_[np.ones(len(_rp)), _rp[:, 0] - EL_, _rp[:, 1] - EZ_]
                         _c = np.linalg.lstsq(_M, _rp[:, 2], rcond=None)[0]
                         _rp = _rp[(_rp[:, 2] - _M @ _c) > -0.003 * H]
+                    _vplane[sgn] = _c
                     print("[king7] pass V: eye's plane (m; per H beside; per H up)", sgn, [round(float(x), 4) for x in _c], "from", len(_rp), "vertices; level plane was", round(fsk, 4))
                 for v in side:
                     zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
@@ -1418,10 +1428,20 @@ def k7_displace_robe(obj, me):
                             _pl = float(_c[0] + _c[1] * (lat - EL_) + _c[2] * (zl - EZ_))
                             if fw < _pl - 0.006 * H:
                                 fw2 = fw - V_EYE * H  # the lid's inner pocket (the base's second layer) stays behind the plane
+                            elif V_FLAT > 0.0:
+                                fw2 = v_eye_tgt(_c, lat, zl)  # pass V, take 9 on: the lids' own unevenness left out (see K7_V_EYE_FLAT)
                             else:
                                 fw2 = _pl * _edge + fw * (1.0 - _edge) - V_EYE * H * _edge * (_low + (1.0 - _low) * 0.5 * (_t + 1.0)) + ev("K7_V_EYE_BALL", "0") * H * _edge * (1.0 - _u * _u) * (1.0 - 0.5 * _t * _t)
                     else:
                         fw2 = fw + E_LID * H * (1.0 - sm(1.0, 1.6, r_)) * (1.0 if zl > EZ_ else 0.35)
+                        # pass V, take 9 on: K7_V_EYE_FLAT (share of the outline, 0 off): the lids from the outline out to 1 + that
+                        # are laid onto the eye's plane, fading into the skin as it stands, so the step at the outline is drawn by
+                        # the outline alone and not by the base's lid loops (they stood as ragged wrinkles at the upper edge).
+                        if V_EYE > 0.0 and V_FLAT > 0.0 and r_ < 1.0 + V_FLAT:
+                            _pl = float(_c[0] + _c[1] * (lat - EL_) + _c[2] * (zl - EZ_))
+                            if fw > _pl - 0.006 * H:
+                                _s = sm(1.0, 1.0 + V_FLAT, r_)
+                                fw2 = (_pl + E_LID * H * (1.0 if zl > EZ_ else 0.35)) * (1.0 - _s) + fw2 * _s
                         # pass S: T-E's lid has a crease above it: one shallow groove round the upper outline, K7_S_LIDCREASE of H deep
                         if ev("K7_S_LIDCREASE", "0") > 0.0 and zl > EZ_:
                             fw2 -= ev("K7_S_LIDCREASE", "0") * H * math.exp(-((r_ - 1.28) / 0.11) ** 2)
@@ -1445,10 +1465,31 @@ def k7_displace_robe(obj, me):
                     d2_ = (B_[:, None, 0] - B_[None, :, 0]) ** 2 + (B_[:, None, 1] - B_[None, :, 1]) ** 2
                     lmax = np.where(d2_ < _br * _br, B_[None, :, 2], -1e9).max(1)
                     for v, b_, m_ in zip(bv, B_, lmax):
-                        if b_[2] < m_ - 0.004 * H and e_r(b_[0], b_[1]) < 1.9:
-                            v.co.x = axx + FDIR * float(m_ - 0.0006 * H - 0.05 * (m_ - b_[2]))
+                        rr_ = e_r(b_[0], b_[1])
+                        if rr_ >= 1.9:
+                            continue
+                        # inside the opening the eye's own plane lies behind the lids: there the pocket goes behind whichever is deeper
+                        ref_ = min(float(m_), v_eye_tgt(_vplane[sgn], b_[0], b_[1])) if (rr_ < 1.0 and sgn in _vplane) else float(m_)
+                        if b_[2] < ref_ - 0.003 * H:
+                            v.co.x = axx + FDIR * (ref_ - 0.0006 * H - 0.05 * (ref_ - float(b_[2])))
                             nbag += 1
                 print("[king7] pass V: eyes' pockets pressed flat behind the skin on", nbag, "vertices")
+            # pass V, take 9 on: K7_V_EYE_DEASE times the eye's depth alone is eased (each vertex's depth toward the mean of its
+            # neighbours'; breadth and height stay, so the outline does not shrink), whole inside 1.2 of the outline, none past 1.5
+            V_DE = int(ev("K7_V_EYE_DEASE", "0"))
+            if V_DE > 0:
+                dv_ = [v for v in hv if front[v.index] > 0.0 and e_r(abs(v.co.y - cy) / H, (v.co.z + 2.8) / H) < 1.5]
+                wd_ = {v.index: 1.0 - sm(1.2, 1.5, e_r(abs(v.co.y - cy) / H, (v.co.z + 2.8) / H)) for v in dv_}
+                for _ in range(V_DE):
+                    nx_ = {}
+                    for v in dv_:
+                        nb = [e.other_vert(v).co.x for e in v.link_edges]
+                        if nb:
+                            nx_[v.index] = v.co.x + 0.5 * wd_[v.index] * (sum(nb) / len(nb) - v.co.x)
+                    for v in dv_:
+                        if v.index in nx_:
+                            v.co.x = nx_[v.index]
+                print("[king7] pass V: eyes' depth eased", len(dv_), V_DE)
             EYE_EASE = int(ev("K7_O_EYE_EASE", "0"))  # the carved opening's edge eased (it stood ragged on the base's lid loops)
             if EYE_EASE > 0:
                 ev_ = [v for v in hv if front[v.index] > 0.0 and e_r(abs(v.co.y - cy) / H, (v.co.z + 2.8) / H) < 2.2]
@@ -1755,15 +1796,29 @@ def k7_displace_robe(obj, me):
                 ear_ = [v for v in bm.verts if (v.co.y - cy) * sgn > 0.048 * H and abs(v.co.y - cy) < 0.095 * H and 0.824 < (v.co.z + 2.8) / H < 0.902 and 0.050 < (_tipv - (v.co.x - axx) * FDIR) / H < 0.100]
                 if len(ear_) < 8:
                     continue
-                A_ = np.array([[(v.co.z + 2.8) / H, abs(v.co.y - cy) / H, v.co.x] for v in ear_])
-                d2_ = (A_[:, None, 0] - A_[None, :, 0]) ** 2 + (A_[:, None, 1] - A_[None, :, 1]) ** 2
-                Wt_ = np.exp(-d2_ / (2.0 * _es * _es))
-                xm_ = (Wt_ @ A_[:, 2]) / Wt_.sum(1)
-                for v, a_, m_ in zip(ear_, A_, xm_):
-                    w_ = V_ET * sm(_el0, _el1, a_[1]) * sm(0.826, 0.836, a_[0]) * (1.0 - sm(0.892, 0.900, a_[0]))
+                # the plate's own frame: its normal is the direction in which the ear's outer part is thinnest (so the ear keeps its
+                # breadth seen from the side and its reach seen from the front; thinning front to back made it a narrow leaf)
+                P_ = np.array([[v.co.x, v.co.y, v.co.z] for v in ear_])
+                lat_ = np.abs(P_[:, 1] - cy) / H
+                zl_ = (P_[:, 2] + 2.8) / H
+                out_ = lat_ > _el0 + 0.002
+                if out_.sum() < 8:
+                    continue
+                c0_ = P_[out_].mean(0)
+                _, _, vt_ = np.linalg.svd(P_[out_] - c0_, full_matrices=False)
+                e1_, e2_, n_ = vt_[0], vt_[1], vt_[2]
+                Q_ = P_ - c0_
+                a_, b_, t_ = Q_ @ e1_, Q_ @ e2_, Q_ @ n_
+                d2_ = (a_[:, None] - a_[None, :]) ** 2 + (b_[:, None] - b_[None, :]) ** 2
+                Wt_ = np.exp(-d2_ / (2.0 * (_es * H) ** 2))
+                tm_ = (Wt_ @ t_) / Wt_.sum(1)
+                for i_, v in enumerate(ear_):
+                    w_ = V_ET * sm(_el0, _el1, lat_[i_]) * sm(0.826, 0.836, zl_[i_]) * (1.0 - sm(0.892, 0.900, zl_[i_]))
                     if w_ > 0.0:
-                        v.co.x = float(m_ + (v.co.x - m_) * (1.0 - w_))
+                        dn_ = float((tm_[i_] - t_[i_]) * w_)
+                        v.co.x += dn_ * float(n_[0]); v.co.y += dn_ * float(n_[1]); v.co.z += dn_ * float(n_[2])
                         net += 1
+                print("[king7] pass V: ear's plate normal", sgn, [round(float(x), 2) for x in n_], "thickness before (m, 5th to 95th)", round(float(np.percentile(t_[out_], 95) - np.percentile(t_[out_], 5)), 4))
             print("[king7] pass V: ears' outer rim thinned", V_ET, "on", net, "vertices")
         if ev("K7_FJ_EASE_N", "0") > 0.0:  # the nose's base (its nostrils stood ragged)
             def w_nose(v):

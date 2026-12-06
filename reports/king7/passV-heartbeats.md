@@ -21,7 +21,7 @@ MEASURED = read from disk or by code this pass. STATED = said by a brief or an e
 
 Not touched: `surface.ts`, the room, other kings, placement, `ASSETS.md`, `CREDITS.md`, `parts/PARTS.json`, rows; the gold compromise stays U22's. Sheets 0, paid calls 0.
 
-## Heartbeat 2, 21:35 MST
+## Heartbeat 2, 21:34 MST (pushed in `7702998d`)
 
 Lead's note of 21:22 saved word for word (`out/work/king7_V/lead-note-pass-V-2122-keep-all-recovery-inventory.md`) and followed: nothing more is deleted; no repack, prune, clean or reset; no film on this disk; every Blender job through the two-slot gate.
 
@@ -40,3 +40,18 @@ Lead's note of 21:22 saved word for word (`out/work/king7_V/lead-note-pass-V-212
 - Ear (`K7_V_EAR_THIN` 0.5, `K7_V_CONCHA_SOFT` 1): picture reading of V3: the dark crack along the ear's front edge is gone; the plate is thinner toward its edge; from the side the ear now reads as a narrow leaf, shallower than T-E's (not settled).
 
 Disk: 760 to 820 MB free; a clay take overwrites its own scratch. Sheets 0, paid calls 0, no still, no film.
+
+## Heartbeat 3, 21:45 MST
+
+In work; rows stay `stand-in`. No still, no film, nothing deleted, no repack/prune/clean/reset. Every Blender job through the one gate (`rule16/passV/rgate.sh`; at most two at once by its lock files, checked by process list at 21:37: two Blender processes).
+
+**Clay takes V7 to V10 (from U18's values; U18 stays the comparison and stays clay-only):**
+- MEASURED (`head_<tag>.txt`, orbit region 0.874 to 0.890 H, 0.008 to 0.036 beside): share of the surface facing up (the shelves of the stacked bands) U18 31.1 % -> V8 6.2 % -> V10 4.6 %; share turned less than half to the front U18 39.4 % -> V10 16.2 %. Dome, jaw, mid line rows: equal to U18 to the last digit except the eye rows (not touched).
+- MEASURED (`eyecheck.py` V8): inside the opening the front layer lies 21 to 24 thousandths of H behind the nose's tip across the whole opening, the second layer within 0.3 to 3 thousandths behind it (U18: 10 to 17).
+- MEASURED (new `lidloop.py`, U18 mesh): the base's own lid fold (where the surface turns under into the pocket) lies at 1.03 to 1.31 of my outline above and 1.25 to 1.9 below: the step of takes V7 to V10 was drawn right on the upper fold.
+- Picture reading (mine, clay, unmarked, U18 above the takes): V9/V10: each eye is one smooth almond plane under an upper edge; the stacked bands are gone; left over are small dark notches along the upper edge and a thin dark line at the outer lower corner in the three-quarter view. Mouth: line runs out toward its ends. Ear: no dark crack at its front edge; with the thinning now along the plate's own normal the ear keeps its side-view breadth better than V1 to V6 but is still slimmer than U18's (half breadth of the head at ear height 0.064 to 0.065 against 0.065 to 0.068, MEASURED).
+- Running now: V11, V12 with the outline drawn inside the base's fold (so the step is cut in the pocket's back wall alone), lids out to 1.45 / 1.6 of the outline laid on the eye's plane (`K7_V_EYE_FLAT`), depth-only ease (`K7_V_EYE_DEASE`).
+
+**Recipe:** `rule16/passV/chainV.sh` written (build -> bake -> head mask, maps' finish -> light -> triangle count; every Blender job through the gate; refuses under 2000 MB free). NOT run here. The recipe file with revisions, env files, sha256 and the film commands for an isolated machine comes with the final.
+
+Disk:   611 MB free. Sheets 0, paid calls 0.
