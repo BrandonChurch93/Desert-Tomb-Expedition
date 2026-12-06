@@ -104,4 +104,45 @@ describe('nearBaseContact (R56B Bay 1 windward sand tongues + worn stone edges)'
     expect(maxLowerWear).toBeGreaterThan(0.01);
     expect(maxLowerWear).toBeLessThan(0.06);
   });
+
+  it('builds lean rough-tier merged plinth and sand geometries with far fewer triangles than film', () => {
+    const sandBase = makeFlatSandPlane(-3.42);
+    const sampler = createSandSurfaceSampler(sandBase, [0, 0, 0]);
+    const box = new THREE.BoxGeometry(1.6, 0.7, 1.2);
+    box.setAttribute('uv1', box.getAttribute('uv').clone());
+
+    const filmTongues = buildNearBaseSandTonguesGeometry(sampler, [0, 0, 0], undefined, 1.0, 'film');
+    const roughTongues = buildNearBaseSandTonguesGeometry(sampler, [0, 0, 0], undefined, 1.0, 'rough');
+    const cheapTongues = buildNearBaseSandTonguesGeometry(sampler, [0, 0, 0], undefined, 1.0, 'too_cheap');
+
+    const triCount = (g: THREE.BufferGeometry) =>
+      (g.getIndex()?.count ?? g.getAttribute('position').count) / 3;
+
+    expect(triCount(roughTongues)).toBeLessThan(triCount(filmTongues) * 0.25);
+    expect(triCount(cheapTongues)).toBeLessThan(triCount(roughTongues) * 0.25);
+
+    const mergedSand = mergeSandWithNearTonguesGeometry(sandBase, roughTongues);
+    expect(triCount(mergedSand)).toBe(triCount(sandBase) + triCount(roughTongues));
+
+    const mergedPlinths = buildMergedAllPlinthsGeometry(
+      box,
+      [
+        { id: 'Plinth, left 1', part: 'plinth', position: [-3.45, -3.15, -75.4], turnYDeg: 0, lightmapRect: [0, 0, 1, 1] },
+        { id: 'Plinth, left 2', part: 'plinth', position: [-3.45, -3.15, -78.9], turnYDeg: 0, lightmapRect: [0, 0, 1, 1] },
+      ],
+      sampler,
+      'rough',
+    );
+    expect(mergedPlinths.getAttribute('aLmRect').itemSize).toBe(4);
+    expect(mergedPlinths.getAttribute('aUvOff').itemSize).toBe(2);
+    expect(triCount(mergedPlinths)).toBeGreaterThan(triCount(box) * 2);
+
+    filmTongues.dispose();
+    roughTongues.dispose();
+    cheapTongues.dispose();
+    mergedSand.dispose();
+    mergedPlinths.dispose();
+    box.dispose();
+    sandBase.dispose();
+  });
 });
