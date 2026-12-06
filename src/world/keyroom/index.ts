@@ -25,9 +25,11 @@ import { createKeyroomTextureAtlas } from './textures';
 import { applyKeyroomBlender, loadBridgeKeyroom, BK_KEYROOM_NODES, type BkApplied } from '../bridge_keyroom/loader';
 import {
   addFarJambShade,
+  addFireShare,
   addSlabShade,
   applyPatinaLookUnder,
   createSlabShade,
+  createFireShare,
   createFarDoorReliefTexture,
   addBronzeShade,
   KEYROOM_LOOK,
@@ -170,9 +172,34 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     const a = lights[0];
     const b = lights[1];
     // a fire that is not drawn gives no light: nothing of it is taken away
-    if (a) slabShade.krFireA.value.set(a.position.x, a.position.y, a.position.z, a.visible ? a.intensity : 0);
-    if (b) slabShade.krFireB.value.set(b.position.x, b.position.y, b.position.z, b.visible ? b.intensity : 0);
+    if (a) slabShade.krFireA.value.set(a.position.x, a.position.y, a.position.z, a.visible ? fireFull[0] : 0);
+    if (b) slabShade.krFireB.value.set(b.position.x, b.position.y, b.position.z, b.visible ? fireFull[1] : 0);
     if (a) slabShade.krFireColor.value.copy(a.color);
+    // round 24 (a trial): what the renderer's two lights no longer carry (KEYROOM_LOOK.outsideFire), for the room's own things
+    if (a) {
+      a.getWorldPosition(firePlace);
+      fireShare.krAddA.value.set(firePlace.x, firePlace.y, firePlace.z, a.visible ? Math.max(0, fireFull[0] - a.intensity) : 0);
+      fireShare.krAddColor.value.copy(a.color);
+    }
+    if (b) {
+      b.getWorldPosition(firePlace);
+      fireShare.krAddB.value.set(firePlace.x, firePlace.y, firePlace.z, b.visible ? Math.max(0, fireFull[1] - b.intensity) : 0);
+    }
+    shareFires();
+  };
+  // round 24 (a trial): the two fires' full strength (as the room's own stone works them out), and the room's own
+  // lit materials, each made to add back what the renderer's lights lack. Asked each frame: the model and the look
+  // lay materials on after the room is built; one that already adds it back is passed over.
+  const fireFull: [number, number] = [0, 0];
+  const fireShare = createFireShare();
+  const firePlace = new THREE.Vector3();
+  const shareFires = (): void => {
+    if (!KEYROOM_LOOK.outsideFire.on) return;
+    group.traverse((o) => {
+      const of = (o as THREE.Mesh).material;
+      if (!(o as THREE.Mesh).isMesh || !of) return;
+      for (const one of Array.isArray(of) ? of : [of]) addFireShare(one, fireShare);
+    });
   };
   let lastTime = 0;
   const tmpMatrix = new THREE.Matrix4();
@@ -209,13 +236,16 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
       if (!areTorchesLit) {
         light.intensity = 0;
+        fireFull[i] = 0;
         continue;
       }
 
       const n1 = smoothNoise(seed, FLICKER_STREAM, i * 2, t * KEYROOM_TORCH_LIGHT.primaryFlickerHz);
       const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * KEYROOM_TORCH_LIGHT.secondaryFlickerHz);
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * KEYROOM_TORCH_LIGHT.flickerAmplitude;
-      light.intensity = KEYROOM_TORCH_LIGHT.baseIntensity * KEYROOM_LOOK.torchLift * (KEYROOM_FORMS.torch.lightShare[i] ?? 1) * Math.max(0.65, flicker);
+      fireFull[i] = KEYROOM_TORCH_LIGHT.baseIntensity * KEYROOM_LOOK.torchLift * (KEYROOM_FORMS.torch.lightShare[i] ?? 1) * Math.max(0.65, flicker);
+      // round 24 (a trial): things that are not the key room's take the sheet's plain torch (no lift, no share)
+      light.intensity = KEYROOM_LOOK.outsideFire.on ? KEYROOM_TORCH_LIGHT.baseIntensity * Math.max(0.65, flicker) : fireFull[i];
 
       const swayX = n2 * 0.012;
       const swayZ = n1 * 0.012;

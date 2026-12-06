@@ -468,6 +468,20 @@ export const KEYROOM_LOOK = {
    *    the wall torches, the recess's side beside it within a tenth).
    * No light is added; the far room's fires, the right wall torch, the carried torch and the exposure are untouched.
    */
+  /**
+   * Round 24 (a trial, on its own branch): the two wall torches' light on things that are NOT the key room's.
+   * The room's own stone and bronze work the two fires out for themselves (`torchLift`, `fireDecay`, `fireReachM`),
+   * but the renderer's two point lights carried that lifted strength to every other thing within their reach as
+   * well: the escape unit's doorway frame, 0.4 to 0.7 m past the far doorway on the gallery side, drew bleached
+   * posts on the way back (MEASURED, round 23 and 24, by drawing with each light dark). With `on` the renderer's
+   * two lights carry the sheet's plain torch strength (base x flicker, no lift, no share) and every lit material
+   * of the key room adds the rest back itself by the renderer's own sum (addFireShare), so the room's own things
+   * draw as before. No light is added or moved; decay, reach, colour, the far room's fires, the carried torch and
+   * the exposure are untouched.
+   */
+  outsideFire: {
+    on: true,
+  },
   farJamb: {
     on: true,
     roomZ: -69.9,
@@ -787,6 +801,73 @@ export function createSlabShade(): KeyroomSlabShade {
     krFireColor: { value: new THREE.Color(1, 1, 1) },
     krKeyOn: { value: 1 },
   };
+}
+
+/** Round 24 (a trial): the share of the two fires that the renderer's own lights no longer carry (KEYROOM_LOOK.outsideFire). */
+export interface KeyroomFireShare {
+  /** The far wall torch's place (world) and, in w, the strength its renderer light lacks. */
+  readonly krAddA: { value: THREE.Vector4 };
+  /** The right wall torch's, the same. */
+  readonly krAddB: { value: THREE.Vector4 };
+  /** The fires' colour (linear), as their lights carry it. */
+  readonly krAddColor: { value: THREE.Color };
+}
+
+export function createFireShare(): KeyroomFireShare {
+  return {
+    krAddA: { value: new THREE.Vector4() },
+    krAddB: { value: new THREE.Vector4() },
+    krAddColor: { value: new THREE.Color(1, 1, 1) },
+  };
+}
+
+const FIRE_SHARE_OPEN = '/*krFireShare<*/';
+const FIRE_SHARE_SHUT = '/*>krFireShare*/';
+const FIRE_SHARE_GLSL = (): string => `${FIRE_SHARE_OPEN}
+	{
+		// round 24: the two fires' light that the renderer's own point lights no longer carry, added by the renderer's own sum
+		for (int krI = 0; krI < 2; krI++) {
+			vec4 krF = krI == 0 ? krAddA : krAddB;
+			vec3 krL = (viewMatrix * vec4(krF.xyz, 1.0)).xyz - geometryPosition;
+			IncidentLight krInc;
+			krInc.direction = normalize(krL);
+			krInc.color = krAddColor * (krF.w * getDistanceAttenuation(length(krL), ${KEYROOM_LOOK.fireReachM.toFixed(3)}, ${KEYROOM_LOOK.fireDecay.toFixed(3)}));
+			krInc.visible = krF.w > 0.0;
+			RE_Direct(krInc, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+		}
+	}
+${FIRE_SHARE_SHUT}`;
+
+/**
+ * Round 24 (a trial): a lit material of the key room adds back, straight after the renderer's own lights and before
+ * any of the room's own shading, the two fires' share that the renderer's lights no longer carry. Laid on top of
+ * whatever the material already does at compile; safe to call again after another shade was laid on (the share is
+ * moved back to stand first). Returns true when it changed the material.
+ */
+export function addFireShare(material: THREE.Material, u: KeyroomFireShare): boolean {
+  const lit = material as THREE.Material & { isMeshStandardMaterial?: boolean; isMeshLambertMaterial?: boolean; isMeshPhongMaterial?: boolean };
+  if (!lit.isMeshStandardMaterial && !lit.isMeshLambertMaterial && !lit.isMeshPhongMaterial) return false;
+  if (material.userData.krFireShare !== undefined && material.userData.krFireShare === material.onBeforeCompile) return false;
+  const before = material.onBeforeCompile;
+  const beforeKey = material.customProgramCacheKey;
+  const laid = (shader: Parameters<THREE.Material['onBeforeCompile']>[0], renderer: Parameters<THREE.Material['onBeforeCompile']>[1]): void => {
+    before.call(material, shader, renderer);
+    const mark = '#include <lights_fragment_end>';
+    if (shader.fragmentShader.indexOf(mark) < 0) return;
+    shader.uniforms.krAddA = u.krAddA;
+    shader.uniforms.krAddB = u.krAddB;
+    shader.uniforms.krAddColor = u.krAddColor;
+    let glsl = shader.fragmentShader;
+    const from = glsl.indexOf(FIRE_SHARE_OPEN);
+    if (from >= 0) glsl = glsl.slice(0, from) + glsl.slice(glsl.indexOf(FIRE_SHARE_SHUT) + FIRE_SHARE_SHUT.length);
+    if (glsl.indexOf('uniform vec4 krAddA;') < 0) glsl = glsl.replace('#include <common>', '#include <common>\nuniform vec4 krAddA;\nuniform vec4 krAddB;\nuniform vec3 krAddColor;');
+    shader.fragmentShader = glsl.replace(mark, `${mark}\n${FIRE_SHARE_GLSL()}`);
+  };
+  material.onBeforeCompile = laid;
+  material.userData.krFireShare = laid;
+  material.customProgramCacheKey = (): string => `${beforeKey.call(material)}|keyroom_fire_share_1`;
+  material.needsUpdate = true;
+  return true;
 }
 
 /**
