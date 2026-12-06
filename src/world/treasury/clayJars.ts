@@ -1281,6 +1281,10 @@ function buildTiedJarClothAndCordR7(
   const colors: number[] = [];
   const indices: number[] = [];
   const localGrid: Array<[number, number, number]> = [];
+  // Track true physical surface arc-length along each radial column so planar linen UVs stay
+  // 1:1 isotropic across the mouth cap, rim rollover, neck, and skirt (eliminating pole UV pinch).
+  const colArcLen = new Float64Array(cols + 1);
+  const clothSpanM = 0.86;
   let minClearanceM = Number.POSITIVE_INFINITY;
 
   for (let row = 0; row <= totalRows; row++) {
@@ -1408,8 +1412,12 @@ function buildTiedJarClothAndCordR7(
       }
 
       localGrid.push([lx, ly, lz]);
-      const uvRad = s * 0.95;
-      uvs.push(0.5 + Math.cos(theta) * uvRad * 0.5, 0.5 + Math.sin(theta) * uvRad * 0.5);
+      if (row > 0) {
+        const prev = localGrid[(row - 1) * (cols + 1) + col];
+        colArcLen[col] += Math.hypot(lx - prev[0], ly - prev[1], lz - prev[2]);
+      }
+      const uvDist = colArcLen[col] / clothSpanM;
+      uvs.push(0.5 + Math.cos(theta) * uvDist, 0.5 + Math.sin(theta) * uvDist);
 
       const shade = clamp01(creaseAO);
       colors.push(

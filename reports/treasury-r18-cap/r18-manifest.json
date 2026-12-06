@@ -1,0 +1,66 @@
+{
+  "reports/treasury-r18-cap/media/r17_baseline_film/r18_base_film_approach_glance_down.png": {
+    "bytes": 1144773,
+    "sha256": "2f836866bc65879a88e92ff22f2d4649aa175a12aa8ecd13060d7f5a317f4d1e"
+  },
+  "reports/treasury-r18-cap/media/r17_baseline_film/r18_base_film_entry_natural.png": {
+    "bytes": 1051088,
+    "sha256": "7e0292917dd0c2f1346717350b641f8295108b481f3b4652923c92d78ec921c3"
+  },
+  "reports/treasury-r18-cap/media/r17_baseline_film/r18_base_film_outside_door.png": {
+    "bytes": 1066832,
+    "sha256": "a29cea99d084b964f46e6b5d2bb9698c21f1506610be57fe952acda19fa58a9f"
+  },
+  "reports/treasury-r18-cap/media/r17_baseline_film/r18_base_film_return_glance_down.png": {
+    "bytes": 1185594,
+    "sha256": "0a3e69f69ae9ccf9562a5986745252373c1822d594e0b575967b764584e73ca8"
+  },
+  "reports/treasury-r18-cap/media/r17_baseline_rough/r18_base_rough_approach_glance_down.png": {
+    "bytes": 963196,
+    "sha256": "2fa6219949c391325f3d8778379840c6e89e0f68110731eb99ff6c9bbbc68af7"
+  },
+  "reports/treasury-r18-cap/media/r17_baseline_rough/r18_base_rough_entry_natural.png": {
+    "bytes": 914041,
+    "sha256": "8735e4cd0a2c8ac3cdd5b635c74d10251e1729a3649fb05c4e02ebd5b08de68d"
+  },
+  "reports/treasury-r18-cap/media/r17_baseline_rough/r18_base_rough_outside_door.png": {
+    "bytes": 1042860,
+    "sha256": "6d73f358ea2a688357e7965048355f9901d06dad725545b4cf490c3b8270405c"
+  },
+  "reports/treasury-r18-cap/media/r17_baseline_rough/r18_base_rough_return_glance_down.png": {
+    "bytes": 1019794,
+    "sha256": "bcc45e8c0be69680cb3c515135a30025855ed1c37f0d2c03c347ae252a279825"
+  },
+  "reports/treasury-r18-cap/media/uv_fix_film/r18_uv_film_approach_glance_down.png": {
+    "bytes": 1145045,
+    "sha256": "dd70c7a2d73c92ceb72926fa0ce8e1c02ababb551df625eadc1e6634c5fa5f9a"
+  },
+  "reports/treasury-r18-cap/media/uv_fix_film/r18_uv_film_entry_natural.png": {
+    "bytes": 1051088,
+    "sha256": "7e0292917dd0c2f1346717350b641f8295108b481f3b4652923c92d78ec921c3"
+  },
+  "reports/treasury-r18-cap/media/uv_fix_film/r18_uv_film_outside_door.png": {
+    "bytes": 1066785,
+    "sha256": "0d07a4ab87838ffbd6023c998ae1bad9ff0735feb71b68c4fd27653f7b21b9b2"
+  },
+  "reports/treasury-r18-cap/media/uv_fix_film/r18_uv_film_return_glance_down.png": {
+    "bytes": 1185825,
+    "sha256": "153a472146efce2fba0c60969256e0808f36fa9886be466fd8738b8de3e16909"
+  },
+  "reports/treasury-r18-cap/media/uv_fix_rough/r18_uv_rough_approach_glance_down.png": {
+    "bytes": 963546,
+    "sha256": "5906222b70aaa0a46b5f43e78a38581a85e78e65d29f41f62a292fa8ec4c7765"
+  },
+  "reports/treasury-r18-cap/media/uv_fix_rough/r18_uv_rough_entry_natural.png": {
+    "bytes": 914041,
+    "sha256": "8735e4cd0a2c8ac3cdd5b635c74d10251e1729a3649fb05c4e02ebd5b08de68d"
+  },
+  "reports/treasury-r18-cap/media/uv_fix_rough/r18_uv_rough_outside_door.png": {
+    "bytes": 1042791,
+    "sha256": "90ff318245cb064acfcdc0191db3394217682871fe9fb17996f8fa08401bda0d"
+  },
+  "reports/treasury-r18-cap/media/uv_fix_rough/r18_uv_rough_return_glance_down.png": {
+    "bytes": 1019990,
+    "sha256": "0ba3c456d8bd27404fa70ca5cbf78f8f673e1bfda4f30488bf2fd121a3184bf9"
+  }
+}
