@@ -1,7 +1,8 @@
 // The live tick of the walk (kit/05-ARCHITECTURE.md, The state): one code path for the desktop's keys and mouse
 // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
 // No wall clock and no chance: the state changes from the inputs alone.
-import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
+import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, LAYOUT_AREAS, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
+import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
@@ -68,9 +69,13 @@ export interface LiveHand {
 export const HAND_REACH_M = 0.35;
 /** Where the things that ride on the walker ride, above the floor under him (src/hands/tools.ts, syncCarriedPositions). */
 const RIDE_HEIGHT_M = 0.9;
-/** Optional Area 4a hero chest interaction centre (world/layout.json Area 4a, SP8: chest [10.85, -2.825, -39.962], jewel top ~ -2.63). */
-export const TREASURY_CHEST_INTERACT_POS: Vec3 = [10.85, -2.63, -39.962];
-/** Maximum horizontal reach for desktop press at the optional treasury chest (walker stop [10.0, -3.5, -40.162] is 0.87 m away). */
+const heroChest = TREASURY_CHESTS.find((chest) => chest.isHeroOpenable)!;
+const chestRoom = LAYOUT_AREAS.find((area) => area.id === TREASURY_AREA_ID)!.bounds;
+/** Aim at the rim of the same chest the renderer builds, in world space. */
+export const TREASURY_CHEST_INTERACT_POS: Vec3 = [
+  heroChest.centre[0], heroChest.centre[1] + heroChest.size[1] / 2, heroChest.centre[2],
+];
+/** Reach from the walker's carry height for a desktop press. */
 export const TREASURY_CHEST_DESKTOP_REACH_M = 1.8;
 /** Maximum 3D reach from a tracked hand to the hero chest rim/jewel centre (0.25 m half-depth + 0.35 m HAND_REACH_M). */
 export const TREASURY_CHEST_HAND_REACH_M = 0.6;
@@ -215,9 +220,16 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
         TREASURY_CHEST_INTERACT_POS[1] - by.at[1],
         TREASURY_CHEST_INTERACT_POS[2] - by.at[2],
       )
-    : Math.hypot(TREASURY_CHEST_INTERACT_POS[0] - pos[0], TREASURY_CHEST_INTERACT_POS[2] - pos[2]);
+    : Math.hypot(
+        TREASURY_CHEST_INTERACT_POS[0] - pos[0],
+        TREASURY_CHEST_INTERACT_POS[1] - (pos[1] + RIDE_HEIGHT_M),
+        TREASURY_CHEST_INTERACT_POS[2] - pos[2],
+      );
   const chestReach = by ? TREASURY_CHEST_HAND_REACH_M : TREASURY_CHEST_DESKTOP_REACH_M;
-  if (chestDist <= chestReach) {
+  // The hero chest backs onto a solid wall. Proximity on its own would also
+  // let a press from outside the room (or a tracked hand through that wall) act.
+  const insideChestRoom = pos.every((v, axis) => v >= chestRoom.min[axis] && v <= chestRoom.max[axis]);
+  if (insideChestRoom && chestDist <= chestReach) {
     const m = s.mechanisms;
     if (!m.treasuryChestOpened) {
       const req = checkTransitionTools('treasury_entry', 'pry_treasury_chest', s.tools.inventory, false);
