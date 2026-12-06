@@ -1,0 +1,349 @@
+Light arriving on the face the ray from the walking eye meets (engine units: intensity x falloff x N.L, summed; no shadow maps are drawn).
+A code measurement, not a picture and not a brightness. H = as the walk holds the torch; C = deliberately carried (hands mount); K = set in holder_keyroom.
+"torch" = the share from the one torch's own flame light. "frame" = whether the aim point lies inside the walking camera's frame at that tick.
+
+inward W
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           in    keyroom_wall_blocks           816.00 1079.76   263.76  816.00     0.00
+  door side +x, eye height           in    keyroom_walls_sandstone        24.36   30.00     5.64   24.36     0.00
+  door side -x, knee height          OUT   keyroom_wall_blocks           173.95  177.37     3.41  173.95     0.00
+  door side +x, knee height          in    keyroom_walls_sandstone        16.54   19.79     3.25   16.54     0.00
+  door head, 0.06 above the opening  in    keyroom_wall_blocks            48.05   92.95    44.90   48.05     0.00
+  in the opening, 1.9 up             in    keyroom_wall_blocks             8.13    8.13     0.00    8.13     0.00
+  in the opening, 1.0 up             in    keyroom_wall_blocks           121.50  813.79     0.00  121.50     0.00  (C meets finger_left_thumb_dist)
+  floor at the sill                  OUT   keyroom_wall_blocks             6.97    6.97     0.00    6.97     0.00
+  gallery floor z -71                OUT   keyroom_wall_blocks           166.24  169.54     3.30  166.24     0.00
+  gallery floor z -72.5              OUT   keyroom_walls_sandstone       183.07  204.16    21.09  183.07     0.00
+  gallery floor z -75                OUT   keyroom_walls_sandstone       374.94  402.56    27.62  374.94     0.00
+  gallery floor z -80                OUT   keyroom_torch_brackets_iron   861.08  882.05    20.97  861.08     0.00
+  gallery, level ahead z -90         OUT   keyroom_walls_sandstone       475.12  498.55    23.43  475.12     0.00
+  gallery near pillar -x (holder)    OUT   keyroom_wall_blocks           635.02  655.90    20.88  635.02     0.00
+  gallery near pillar +x             in    keyroom_wall_blocks           967.59    7.22     0.00  967.59     0.00  (C meets torch_oil_linen_head)
+  key room floor z -68               OUT   keyroom_pedestal_stone         72.87   83.67    10.80   72.87     0.00
+  way in from the bridge, side -x    OUT   keyroom_wall_blocks            15.67   17.07     1.40   15.67     0.00
+  way in from the bridge, side +x    OUT   keyroom_wall_blocks            35.06   36.09     1.03   35.06     0.00
+  way in, floor at the sill          OUT   keyroom_pedestal_stone         15.19   16.94     1.75   15.19     0.00
+  bridge far ledge floor z -64.5     OUT   bridge_ledges_stone             6.38    6.55     0.00    6.38     0.00
+
+inward X
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           OUT   keyroom_wall_blocks             8.74    8.74     0.00    9.87     1.13
+  door side +x, eye height           in    keyroom_walls_sandstone        24.41   49.17    24.75   24.41     0.00
+  door side -x, knee height          OUT   keyroom_wall_joints             8.37    8.37     0.00    9.46     1.10
+  door side +x, knee height          OUT   keyroom_walls_sandstone        16.79   21.86     5.08   16.79     0.00
+  door head, 0.06 above the opening  OUT   keyroom_walls_sandstone        25.76   64.75    39.00   26.97     1.22
+  in the opening, 1.9 up             in    gallery_carved_beams_and_doo    5.75   13.65     7.90    5.82     0.07
+  in the opening, 1.0 up             OUT   gallery_floor_sandstone         5.78  102.86     0.00    6.06     0.28  (C meets torch_leather_grip)
+  floor at the sill                  OUT   keyroom_wall_joints            18.73   24.46     5.73   19.22     0.49
+  gallery floor z -71                OUT   keyroom_wall_joints             8.62    8.62     0.00    9.74     1.12
+  gallery floor z -72.5              OUT   keyroom_wall_blocks            10.12   10.12     0.00   11.44     1.32
+  gallery floor z -75                OUT   keyroom_wall_blocks             8.59    8.59     0.00    9.70     1.12
+  gallery floor z -80                OUT   keyroom_wall_blocks             8.54    8.54     0.00    9.65     1.11
+  gallery, level ahead z -90         OUT   keyroom_wall_blocks             8.52    8.52     0.00    9.63     1.11
+  gallery near pillar -x (holder)    OUT   keyroom_wall_blocks             7.72    7.72     0.00    8.74     1.01
+  gallery near pillar +x             in    gallery_carved_beams_and_doo   18.85   75.46     0.00   18.85     0.00  (C meets torch_iron_cage)
+  key room floor z -68               OUT   keyroom_pedestal_stone         37.93   45.47     7.53   38.34     0.41
+  way in from the bridge, side -x    OUT   keyroom_wall_blocks            15.71   16.91     1.20   17.00     1.28
+  way in from the bridge, side +x    OUT   keyroom_wall_blocks            35.10   36.21     1.11   42.72     7.62
+  way in, floor at the sill          OUT   keyroom_pedestal_stone         23.73   25.36     1.63   24.69     0.96
+  bridge far ledge floor z -64.5     OUT   bridge_ledges_stone             6.38    6.54     0.00    7.22     0.00
+
+inward A
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           OUT   keyroom_walls_sandstone         5.19   19.02    13.82    5.78     0.58
+  door side +x, eye height           in    keyroom_walls_sandstone        24.62   25.98     0.00   24.62     0.00  (C meets torch_oil_linen_head)
+  door side -x, knee height          OUT   keyroom_walls_sandstone         4.60    9.54     4.94    5.11     0.51
+  door side +x, knee height          OUT   keyroom_walls_sandstone        17.68   17.68     0.00   17.68     0.00
+  door head, 0.06 above the opening  OUT   keyroom_walls_sandstone        12.68   32.73    20.05   12.76     0.08
+  in the opening, 1.9 up             OUT   keyroom_door_exit               9.98   27.25    17.27   10.04     0.07
+  in the opening, 1.0 up             OUT   gallery_floor_sandstone        12.19   15.69     3.50   12.52     0.32
+  floor at the sill                  OUT   keyroom_wall_joints            18.70   23.37     4.67   19.19     0.49
+  gallery floor z -71                OUT   gallery_floor_sandstone        10.69   13.65     2.95   10.98     0.29
+  gallery floor z -72.5              OUT   gallery_floor_sandstone         4.76    5.59     0.83    4.91     0.14
+  gallery floor z -75                OUT   gallery_floor_gold_reliefs      1.37    1.66     0.29    1.52     0.14
+  gallery floor z -80                OUT   gallery_floor_sandstone         2.51    2.51     0.00    2.51     0.01
+  gallery, level ahead z -90         OUT   gallery_sand_drifts_and_cone    0.53    0.53     0.00    0.53     0.00
+  gallery near pillar -x (holder)    OUT   keyroom_walls_sandstone         4.99   18.80    13.80    5.55     0.56
+  gallery near pillar +x             in    keyroom_walls_sandstone        23.61   23.61     0.00   23.61     0.00
+  key room floor z -68               OUT   keyroom_pedestal_stone          4.74    9.32     4.59    4.93     0.19
+  way in from the bridge, side -x    OUT   keyroom_wall_blocks            17.05   17.87     0.82   19.00     1.95
+  way in from the bridge, side +x    OUT   keyroom_wall_blocks            35.13   36.02     0.90   42.79     7.66
+  way in, floor at the sill          OUT   keyroom_pedestal_stone         31.89   33.52     1.63   34.02     2.13
+  bridge far ledge floor z -64.5     OUT   bridge_ledges_stone             6.38    6.49     0.00    7.22     0.00
+
+inward B
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           OUT   keyroom_walls_sandstone         5.19   20.79    15.60    5.77     0.58
+  door side +x, eye height           in    keyroom_walls_sandstone        24.62   24.62     0.00   24.62     0.00
+  door side -x, knee height          OUT   keyroom_walls_sandstone         4.59   10.23     5.63    5.11     0.51
+  door side +x, knee height          OUT   keyroom_walls_sandstone        17.71   17.71     0.00   17.71     0.00
+  door head, 0.06 above the opening  OUT   keyroom_walls_sandstone        12.64   34.96    22.32   12.72     0.08
+  in the opening, 1.9 up             OUT   keyroom_door_exit              10.05   29.15    19.11   10.11     0.07
+  in the opening, 1.0 up             OUT   gallery_floor_sandstone        12.33   16.33     4.00   12.65     0.32
+  floor at the sill                  OUT   keyroom_wall_joints            18.70   24.04     5.34   19.19     0.49
+  gallery floor z -71                OUT   gallery_floor_sandstone        10.69   14.08     3.39   10.98     0.29
+  gallery floor z -72.5              OUT   gallery_floor_sandstone         4.76    5.71     0.95    4.91     0.14
+  gallery floor z -75                OUT   gallery_floor_gold_reliefs      1.37    1.70     0.33    1.52     0.14
+  gallery floor z -80                OUT   gallery_floor_sandstone         2.51    2.51     0.00    2.51     0.01
+  gallery, level ahead z -90         OUT   gallery_sand_drifts_and_cone    2.23    2.23     0.00    2.23     0.00
+  gallery near pillar -x (holder)    OUT   keyroom_walls_sandstone         4.96   20.53    15.56    5.52     0.55
+  gallery near pillar +x             in    keyroom_walls_sandstone        23.68   23.68     0.00   23.68     0.00
+  key room floor z -68               OUT   keyroom_pedestal_stone          4.74    9.97     5.23    4.93     0.19
+  way in from the bridge, side -x    OUT   keyroom_wall_blocks            17.05   17.99     0.94   19.00     1.95
+  way in from the bridge, side +x    OUT   keyroom_wall_blocks            35.13   36.16     1.03   42.79     7.66
+  way in, floor at the sill          OUT   keyroom_pedestal_stone         32.17   34.03     1.85   34.31     2.14
+  bridge far ledge floor z -64.5     OUT   bridge_ledges_stone             6.38    6.51     0.00    7.22     0.00
+
+inward T
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           OUT   keyroom_walls_sandstone         5.16   62.04    56.89    5.74     0.58
+  door side +x, eye height           OUT   keyroom_walls_sandstone        24.49   44.42    19.93   24.49     0.00
+  door side -x, knee height          OUT   keyroom_walls_sandstone         4.57    7.23     2.66    5.08     0.51
+  door side +x, knee height          OUT   keyroom_walls_sandstone        17.63   22.64     5.01   17.63     0.00
+  door head, 0.06 above the opening  OUT   keyroom_walls_sandstone        12.50   43.36    30.86   12.58     0.08
+  in the opening, 1.9 up             OUT   keyroom_walls_sandstone        10.46   64.44    53.98   10.53     0.07
+  in the opening, 1.0 up             OUT   gallery_floor_sandstone        13.63   18.62     4.99   13.98     0.35
+  floor at the sill                  OUT   keyroom_wall_joints            18.70   23.80     5.10   19.19     0.49
+  gallery floor z -71                OUT   gallery_floor_sandstone        10.69   14.76     4.07   10.98     0.29
+  gallery floor z -72.5              OUT   gallery_floor_sandstone         4.76    5.89     1.13    4.91     0.14
+  gallery floor z -75                in    gallery_floor_gold_reliefs      1.37    1.77     0.39    1.52     0.14
+  gallery floor z -80                in    gallery_floor_sandstone         2.51    2.51     0.01    2.51     0.01
+  gallery, level ahead z -90         in    gallery_sand_drifts_and_cone    2.23    2.23     0.00    2.23     0.00
+  gallery near pillar -x (holder)    OUT   keyroom_walls_sandstone         4.74  163.97   159.22    5.27     0.52
+  gallery near pillar +x             OUT   keyroom_walls_sandstone        22.53   46.34    23.80   22.53     0.00
+  key room floor z -68               OUT   keyroom_pedestal_stone          6.70   10.12     3.42    6.70     0.00
+  way in from the bridge, side -x    OUT   keyroom_wall_blocks            17.05   17.81     0.76   19.00     1.95
+  way in from the bridge, side +x    OUT   keyroom_wall_blocks            35.13   35.86     0.74   42.79     7.67
+  way in, floor at the sill          OUT   keyroom_pedestal_stone         29.66   30.45     0.78   31.66     2.00
+  bridge far ledge floor z -64.5     OUT   bridge_ledges_stone             6.38    6.48     0.00    7.22     0.00
+
+inward U
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           OUT   keyroom_walls_sandstone         5.10   27.56    22.46    5.67     0.57
+  door side +x, eye height           OUT   keyroom_walls_sandstone        24.25   39.95    15.70   24.25     0.00
+  door side -x, knee height          OUT   keyroom_walls_sandstone         4.54    6.88     2.34    5.04     0.50
+  door side +x, knee height          OUT   keyroom_walls_sandstone        17.49   22.13     4.64   17.49     0.00
+  door head, 0.06 above the opening  OUT   keyroom_walls_sandstone        12.23   30.69    18.46   12.31     0.08
+  in the opening, 1.9 up             OUT   keyroom_walls_sandstone        11.21   37.67    26.46   11.28     0.07
+  in the opening, 1.0 up             OUT   gallery_floor_gold_reliefs     16.28   21.82     5.54   16.70     0.41
+  floor at the sill                  OUT   keyroom_wall_joints            18.69   23.62     4.93   19.18     0.49
+  gallery floor z -71                OUT   gallery_floor_sandstone        10.69   15.45     4.76   10.98     0.29
+  gallery floor z -72.5              OUT   gallery_floor_sandstone         4.76    6.16     1.39    4.91     0.14
+  gallery floor z -75                in    gallery_floor_gold_reliefs      1.37    1.82     0.45    1.52     0.14
+  gallery floor z -80                in    gallery_floor_sandstone         2.51    2.51     0.01    2.51     0.01
+  gallery, level ahead z -90         in    gallery_sand_drifts_and_cone    2.23    2.23     0.00    2.23     0.00
+  gallery near pillar -x (holder)    OUT   gallery_carved_beams_and_doo    4.41  142.98   138.57    4.88     0.47
+  gallery near pillar +x             OUT   gallery_carved_beams_and_doo   20.36   44.55    24.19   20.36     0.00
+  key room floor z -68               OUT   keyroom_pedestal_stone         12.59   15.86     3.26   12.59     0.00
+  way in from the bridge, side -x    OUT   keyroom_wall_blocks            17.05   17.77     0.72   19.00     1.95
+  way in from the bridge, side +x    OUT   keyroom_wall_blocks            35.13   35.83     0.70   42.80     7.67
+  way in, floor at the sill          OUT   keyroom_pedestal_stone         19.30   20.50     1.20   20.56     1.26
+  bridge far ledge floor z -64.5     OUT   keyroom_pedestal_stone         41.33   41.75     0.42   43.31     1.98
+
+inward C
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           OUT   keyroom_walls_sandstone         5.04   15.18    10.14    5.60     0.56
+  door side +x, eye height           OUT   keyroom_walls_sandstone        23.98   35.57    11.59   23.98     0.00
+  door side -x, knee height          OUT   keyroom_walls_sandstone         4.49    6.46     1.96    4.99     0.49
+  door side +x, knee height          OUT   keyroom_walls_sandstone        17.33   21.48     4.15   17.33     0.00
+  door head, 0.06 above the opening  OUT   keyroom_walls_sandstone        11.93   22.73    10.80   12.01     0.08
+  in the opening, 1.9 up             OUT   keyroom_walls_sandstone        12.04   22.48    10.44   12.11     0.08
+  in the opening, 1.0 up             OUT   keyroom_floor_flags            18.57   23.15     4.58   19.06     0.49
+  floor at the sill                  OUT   keyroom_floor_sandstone        18.66   23.27     4.62   19.15     0.49
+  gallery floor z -71                OUT   gallery_floor_sandstone        10.69   16.24     5.55   10.98     0.29
+  gallery floor z -72.5              OUT   gallery_floor_sandstone         4.76    6.56     1.80    4.91     0.14
+  gallery floor z -75                in    gallery_floor_gold_reliefs      1.37    1.89     0.52    1.52     0.14
+  gallery floor z -80                in    gallery_floor_sandstone         2.51    2.52     0.01    2.51     0.01
+  gallery, level ahead z -90         in    gallery_sand_drifts_and_cone    2.23    2.23     0.00    2.23     0.00
+  gallery near pillar -x (holder)    OUT   torch_holder_wall_iron          4.58    5.46     0.89    4.76     0.19
+  gallery near pillar +x             OUT   gallery_gilded_pillars          1.69    2.14     0.45    2.05     0.36
+  key room floor z -68               OUT   keyroom_pedestal_stone          9.81   12.51     2.70    9.81     0.00
+  way in from the bridge, side -x    OUT   keyroom_wall_blocks            17.05   17.73     0.69   19.00     1.95
+  way in from the bridge, side +x    OUT   keyroom_wall_blocks            35.13   35.80     0.67   42.80     7.67
+  way in, floor at the sill          OUT   keyroom_pedestal_stone         24.70   25.34     0.64   26.46     1.76
+  bridge far ledge floor z -64.5     OUT   keyroom_pedestal_stone         37.82   38.25     0.43   39.53     1.72
+
+inward D
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           OUT   keyroom_walls_sandstone         4.99   11.10     6.11    5.55     0.56
+  door side +x, eye height           OUT   keyroom_walls_sandstone        23.76   32.79     9.03   23.76     0.00
+  door side -x, knee height          OUT   keyroom_walls_sandstone         4.46    6.14     1.68    4.95     0.49
+  door side +x, knee height          OUT   keyroom_walls_sandstone        17.20   20.92     3.73   17.20     0.00
+  door head, 0.06 above the opening  OUT   keyroom_walls_sandstone        11.69   19.06     7.37   11.77     0.07
+  in the opening, 1.9 up             OUT   keyroom_walls_sandstone        12.68   18.22     5.54   12.76     0.08
+  in the opening, 1.0 up             OUT   keyroom_floor_flags            20.75   24.20     3.44   21.33     0.58
+  floor at the sill                  OUT   keyroom_floor_sandstone        18.66   22.97     4.32   19.15     0.49
+  gallery floor z -71                OUT   gallery_floor_sandstone        10.69   16.79     6.09   10.98     0.29
+  gallery floor z -72.5              OUT   gallery_floor_sandstone         4.76    6.98     2.22    4.91     0.14
+  gallery floor z -75                in    gallery_floor_sandstone         2.69    3.00     0.30    2.74     0.05
+  gallery floor z -80                in    gallery_floor_sandstone         2.51    2.52     0.01    2.51     0.01
+  gallery, level ahead z -90         in    gallery_sand_drifts_and_cone    2.23    2.23     0.00    2.23     0.00
+  gallery near pillar -x (holder)    OUT   torch_holder_wall_iron          4.57    5.59     1.02    4.76     0.19
+  gallery near pillar +x             OUT   gallery_gilded_pillars          1.68    2.16     0.47    2.04     0.35
+  key room floor z -68               OUT   keyroom_pedestal_stone          9.43   11.91     2.49    9.43     0.00
+  way in from the bridge, side -x    OUT   keyroom_wall_blocks            17.05   17.71     0.67   18.99     1.95
+  way in from the bridge, side +x    OUT   keyroom_wall_blocks            35.13   35.78     0.66   42.80     7.67
+  way in, floor at the sill          OUT   keyroom_pedestal_stone         24.03   24.31     0.29   25.87     1.85
+  bridge far ledge floor z -64.5     OUT   keyroom_pedestal_stone         35.02   35.69     0.68   36.37     1.35
+
+inward E
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           OUT   gallery_carved_beams_and_doo    0.53    6.42     5.89    0.53     0.00
+  door side +x, eye height           OUT   keyroom_walls_sandstone        22.95   24.62     1.67   22.95     0.00
+  door side -x, knee height          OUT   gallery_carved_beams_and_doo    0.53    4.80     4.28    0.53     0.00
+  door side +x, knee height          OUT   keyroom_walls_sandstone        16.13   17.40     1.28   16.13     0.00
+  door head, 0.06 above the opening  OUT   keyroom_door_exit              11.03   11.71     0.69   11.09     0.06
+  in the opening, 1.9 up             OUT   keyroom_wall_blocks            20.89   21.19     0.30   26.94     6.05
+  in the opening, 1.0 up             OUT   keyroom_floor_flags            22.86   23.07     0.00   25.43     2.57
+  floor at the sill                  OUT   keyroom_floor_sandstone        18.66   19.91     1.25   19.15     0.49
+  gallery floor z -71                OUT   gallery_floor_sandstone        10.69   13.38     2.69   10.98     0.29
+  gallery floor z -72.5              OUT   gallery_floor_sandstone         4.76    8.42     3.66    4.91     0.14
+  gallery floor z -75                OUT   gallery_floor_gold_reliefs      1.37   40.23    33.73    1.52     0.14  (C meets explorer_cuff_right)
+  gallery floor z -80                in    gallery_floor_sandstone         2.51   15.92     3.65    2.51     0.01  (C meets prybar_forged_iron)
+  gallery, level ahead z -90         in    burial_walls_gold               1.33    7.21     0.00    1.33     0.00  (C meets prybar_forged_iron)
+  gallery near pillar -x (holder)    OUT   torch_holder_wall_iron          4.57    6.98     2.41    4.75     0.19
+  gallery near pillar +x             OUT   gallery_painted_walls           0.77    1.24     0.47    0.92     0.14
+  key room floor z -68               OUT   keyroom_pedestal_stone          9.52   10.59     1.07    9.52     0.00
+  way in from the bridge, side -x    OUT   gallery_carved_beams_and_doo    0.53    6.35     5.82    0.53     0.00
+  way in from the bridge, side +x    OUT   keyroom_wall_blocks            35.12   35.47     0.35   42.78     7.66
+  way in, floor at the sill          OUT   keyroom_pedestal_stone         19.44   20.69     1.25   19.44     0.00
+  bridge far ledge floor z -64.5     OUT   keyroom_pedestal_stone         28.82   30.06     1.24   28.82     0.00
+
+return A
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           in    gallery_carved_beams_and_doo    0.59    1.17     0.58       -        -
+  door side +x, eye height           in    gallery_carved_beams_and_doo    0.59    1.18     0.60       -        -
+  door side -x, knee height          in    gallery_carved_beams_and_doo    0.58    1.12     0.54       -        -
+  door side +x, knee height          in    gallery_carved_beams_and_doo    0.58    1.13     0.55       -        -
+  door head, 0.06 above the opening  in    gallery_carved_beams_and_doo    0.59    1.19     0.60       -        -
+  in the opening, 1.9 up             in    keyroom_entry_gilt_lining       9.68    9.70     0.02       -        -
+  in the opening, 1.0 up             in    keyroom_pedestal_stone          0.42    0.65     0.22       -        -
+  floor at the sill                  in    keyroom_floor_sandstone        19.35   19.48     0.00       -        -
+  gallery floor z -71                in    gallery_floor_sandstone        11.39   11.64     0.00       -        -
+  gallery floor z -72.5              in    gallery_floor_sandstone         5.49    6.21     0.72       -        -
+  gallery floor z -75                OUT   escape_sand_flood_interior      3.54    9.16     5.62       -        -
+  gallery floor z -80                OUT   escape_sand_flood_interior      3.34    3.51     0.17       -        -
+  gallery, level ahead z -90         OUT   burial_sun_discs                3.72    2.47     0.00       -        -
+  gallery near pillar -x (holder)    OUT   torch_holder_wall_iron          4.60    5.30     0.70       -        -
+  gallery near pillar +x             OUT   gallery_painted_walls           1.36    1.74     0.38       -        -
+  key room floor z -68               in    keyroom_pedestal_stone          5.96    6.21     0.24       -        -
+  way in from the bridge, side -x    in    keyroom_wall_blocks            17.04   17.10     0.06       -        -
+  way in from the bridge, side +x    in    keyroom_wall_blocks            35.15   35.20     0.06       -        -
+  way in, floor at the sill          in    keyroom_pedestal_stone          9.37    9.63     0.26       -        -
+  bridge far ledge floor z -64.5     in    keyroom_pedestal_stone          7.76    8.01     0.25       -        -
+
+return B
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           in    gallery_carved_beams_and_doo    4.49    5.92     1.44       -        -
+  door side +x, eye height           in    gallery_carved_beams_and_doo   20.21   20.78     0.57       -        -
+  door side -x, knee height          in    gallery_carved_beams_and_doo    4.16    5.21     1.05       -        -
+  door side +x, knee height          in    gallery_carved_beams_and_doo   14.98   15.38     0.40       -        -
+  door head, 0.06 above the opening  in    gallery_carved_beams_and_doo    8.03    8.94     0.92       -        -
+  in the opening, 1.9 up             in    keyroom_wall_blocks            24.04   24.41     0.36       -        -
+  in the opening, 1.0 up             in    keyroom_pedestal_stone          9.31    9.91     0.59       -        -
+  floor at the sill                  OUT   keyroom_floor_sandstone        19.35   20.63     1.28       -        -
+  gallery floor z -71                OUT   gallery_floor_sandstone        11.39   14.52     3.13       -        -
+  gallery floor z -72.5              OUT   gallery_floor_sandstone         5.49   11.67     6.18       -        -
+  gallery floor z -75                OUT   escape_sand_flood_interior      3.57    4.60     1.02       -        -
+  gallery floor z -80                OUT   escape_sand_flood_interior      3.33    3.37     0.00       -        -
+  gallery, level ahead z -90         OUT   gallery_sand_drifts_and_cone    1.21    1.21     0.00       -        -
+  gallery near pillar -x (holder)    OUT   torch_holder_wall_iron          5.90    7.37     1.47       -        -
+  gallery near pillar +x             OUT   gallery_painted_walls           0.92    1.86     0.94       -        -
+  key room floor z -68               in    keyroom_pedestal_stone          7.48    8.55     1.07       -        -
+  way in from the bridge, side -x    in    keyroom_wall_blocks            17.05   17.40     0.36       -        -
+  way in from the bridge, side +x    in    keyroom_wall_blocks            35.14   35.51     0.37       -        -
+  way in, floor at the sill          in    keyroom_pedestal_stone         13.01   14.23     1.22       -        -
+  bridge far ledge floor z -64.5     in    keyroom_pedestal_stone         17.27   18.45     1.18       -        -
+
+return C
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           in    keyroom_walls_sandstone         4.81   67.22    63.08       -        -  (C meets prybar_forged_iron)
+  door side +x, eye height           in    keyroom_walls_sandstone        22.06    3.10     0.00       -        -  (C meets torch_oil_linen_head)
+  door side -x, knee height          OUT   keyroom_walls_sandstone         4.39    8.86     4.48       -        -
+  door side +x, knee height          OUT   keyroom_walls_sandstone        16.14   18.28     2.14       -        -
+  door head, 0.06 above the opening  in    keyroom_door_exit               9.88   23.64    13.76       -        -
+  in the opening, 1.9 up             in    keyroom_wall_blocks            17.11   17.73     0.62       -        -
+  in the opening, 1.0 up             in    keyroom_pedestal_stone          8.84   11.32     2.48       -        -
+  floor at the sill                  OUT   keyroom_floor_sandstone        19.35   23.79     4.44       -        -
+  gallery floor z -71                OUT   gallery_floor_sandstone        11.39   17.64     6.25       -        -
+  gallery floor z -72.5              OUT   gallery_floor_sandstone         5.49    7.75     2.26       -        -
+  gallery floor z -75                OUT   escape_sand_flood_interior      3.60    3.97     0.38       -        -
+  gallery floor z -80                OUT   escape_sand_flood_interior      3.37    3.39     0.00       -        -
+  gallery, level ahead z -90         OUT   gallery_sand_drifts_and_cone    1.21    1.21     0.00       -        -
+  gallery near pillar -x (holder)    OUT   torch_holder_wall_iron          4.76    5.62     0.86       -        -
+  gallery near pillar +x             OUT   gallery_painted_walls           0.80    1.38     0.58       -        -
+  key room floor z -68               in    keyroom_pedestal_stone          8.18   10.51     2.33       -        -
+  way in from the bridge, side -x    in    keyroom_wall_blocks            17.05   17.72     0.68       -        -
+  way in from the bridge, side +x    in    keyroom_wall_blocks            35.14   35.84     0.70       -        -
+  way in, floor at the sill          in    keyroom_pedestal_stone          9.40   11.85     2.45       -        -
+  bridge far ledge floor z -64.5     in    keyroom_pedestal_stone         19.34   20.43     1.09       -        -
+
+return D
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           OUT   keyroom_walls_sandstone         5.21   16.43    11.23       -        -
+  door side +x, eye height           OUT   keyroom_walls_sandstone        24.02   34.11    10.09       -        -
+  door side -x, knee height          OUT   keyroom_walls_sandstone         4.66    8.63     3.97       -        -
+  door side +x, knee height          OUT   keyroom_walls_sandstone        17.36   19.19     1.83       -        -
+  door head, 0.06 above the opening  OUT   keyroom_walls_sandstone        11.96   22.63    10.66       -        -
+  in the opening, 1.9 up             OUT   keyroom_walls_sandstone        11.96   22.63    10.66       -        -
+  in the opening, 1.0 up             OUT   escape_sand_flood_interior     21.93   27.27     5.34       -        -
+  floor at the sill                  OUT   escape_sand_flood_interior     21.93   27.27     5.34       -        -
+  gallery floor z -71                OUT   gallery_floor_sandstone        11.39   13.32     1.93       -        -
+  gallery floor z -72.5              OUT   escape_sand_flood_interior      5.71    6.28     0.58       -        -
+  gallery floor z -75                OUT   escape_sand_flood_interior      3.62    3.76     0.14       -        -
+  gallery floor z -80                OUT   escape_sand_flood_interior      3.48    3.48     0.00       -        -
+  gallery, level ahead z -90         OUT   gallery_sand_drifts_and_cone    2.90    2.90     0.00       -        -
+  gallery near pillar -x (holder)    OUT   torch_holder_wall_iron          4.77    5.16     0.39       -        -
+  gallery near pillar +x             OUT   gallery_gilded_pillars          2.14    2.55     0.41       -        -
+  key room floor z -68               OUT   keyroom_pedestal_stone          9.89   14.79     4.91       -        -
+  way in from the bridge, side -x    in    keyroom_wall_blocks            17.05   18.32     1.27       -        -
+  way in from the bridge, side +x    in    keyroom_wall_blocks            35.13   36.48     1.35       -        -
+  way in, floor at the sill          in    keyroom_pedestal_stone         25.64   30.91     5.27       -        -
+  bridge far ledge floor z -64.5     in    keyroom_pedestal_stone         38.80   41.02     2.22       -        -
+
+return E
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           OUT   keyroom_walls_sandstone        69.17   71.21     2.03       -        -
+  door side +x, eye height           OUT   keyroom_walls_sandstone        16.32   18.61     2.30       -        -
+  door side -x, knee height          OUT   keyroom_walls_sandstone        26.07   27.68     1.61       -        -
+  door side +x, knee height          OUT   keyroom_walls_sandstone        12.07   13.87     1.79       -        -
+  door head, 0.06 above the opening  OUT   keyroom_walls_sandstone        23.10   25.35     2.25       -        -
+  in the opening, 1.9 up             OUT   gallery_sand_drifts_and_cone    2.90    2.90     0.00       -        -
+  in the opening, 1.0 up             OUT   escape_sand_flood_interior      4.91    5.04     0.12       -        -
+  floor at the sill                  OUT   escape_sand_flood_interior     23.71   24.77     1.05       -        -
+  gallery floor z -71                OUT   gallery_floor_sandstone        11.39   11.78     0.00       -        -
+  gallery floor z -72.5              OUT   escape_sand_flood_interior      5.73    5.89     0.00       -        -
+  gallery floor z -75                OUT   escape_sand_flood_interior      3.65    3.70     0.00       -        -
+  gallery floor z -80                OUT   escape_sand_flood_interior      3.37    3.37     0.00       -        -
+  gallery, level ahead z -90         OUT   gallery_sand_drifts_and_cone    2.90    2.90     0.00       -        -
+  gallery near pillar -x (holder)    OUT   keyroom_wall_blocks             8.12   10.52     2.40       -        -
+  gallery near pillar +x             OUT   keyroom_wall_blocks            16.36   19.59     3.24       -        -
+  key room floor z -68               OUT   keyroom_pedestal_stone         32.98   41.39     8.41       -        -
+  way in from the bridge, side -x    in    keyroom_wall_blocks            17.07   22.89     5.82       -        -
+  way in from the bridge, side +x    in    keyroom_wall_blocks            35.12   10.01     0.00       -        -  (C meets torch_iron_cage)
+  way in, floor at the sill          OUT   escape_sand_flood_interior     11.16   13.63     2.47       -        -
+  bridge far ledge floor z -64.5     in    escape_sand_flood_interior      7.23    8.07     0.84       -        -
+
+return F
+  aim point                          frame first opaque thing                 H       C  C torch       K  K torch
+  door side -x, eye height           OUT   keyroom_walls_sandstone        70.99   71.80     0.81       -        -
+  door side +x, eye height           OUT   keyroom_walls_sandstone        16.22   17.07     0.84       -        -
+  door side -x, knee height          OUT   keyroom_pedestal_stone         27.68   28.11     0.00       -        -
+  door side +x, knee height          OUT   keyroom_walls_sandstone        11.90   12.67     0.76       -        -
+  door head, 0.06 above the opening  OUT   keyroom_walls_sandstone        23.00   23.85     0.84       -        -
+  in the opening, 1.9 up             OUT   gallery_sand_drifts_and_cone    2.91    2.91     0.00       -        -
+  in the opening, 1.0 up             OUT   escape_sand_flood_interior      3.53    3.54     0.00       -        -
+  floor at the sill                  OUT   keyroom_pedestal_stone         41.18   42.11     0.93       -        -
+  gallery floor z -71                OUT   keyroom_pedestal_stone         24.78   25.51     0.72       -        -
+  gallery floor z -72.5              OUT   escape_sand_flood_interior      5.79    5.86     0.00       -        -
+  gallery floor z -75                OUT   escape_sand_flood_interior      3.63    3.65     0.00       -        -
+  gallery floor z -80                OUT   escape_sand_flood_interior      3.48    3.48     0.00       -        -
+  gallery, level ahead z -90         OUT   gallery_sand_drifts_and_cone    2.90    2.90     0.00       -        -
+  gallery near pillar -x (holder)    OUT   keyroom_walls_sandstone       281.00  281.59     0.59       -        -
+  gallery near pillar +x             OUT   keyroom_wall_blocks            16.62   16.99     0.37       -        -
+  key room floor z -68               OUT   keyroom_pedestal_stone          7.83   10.28     2.45       -        -
+  way in from the bridge, side -x    OUT   keyroom_wall_blocks            13.76   29.71    15.96       -        -
+  way in from the bridge, side +x    OUT   keyroom_wall_blocks             4.09   39.23    35.14       -        -
+  way in, floor at the sill          OUT   escape_sand_flood_interior     11.07   16.52     5.45       -        -
+  bridge far ledge floor z -64.5     OUT   escape_sand_flood_interior      7.03   11.05     4.02       -        -
+

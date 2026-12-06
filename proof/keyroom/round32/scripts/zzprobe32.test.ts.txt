@@ -1,0 +1,325 @@
+import { afterAll, describe, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
+import cfg from '../../../config/showcase.json';
+import { BlockoutScene } from '../../scenes/blockout';
+import { Engine } from '../../core/engine';
+import { ALL_TOOL_IDS, IRON_TORCH_HOLDERS, placeTorchInHolder } from '../../hands/tools';
+import { recordEscapeWalkTake } from '../../walk/simulation';
+import { CARRIED_TORCH_COLOR, CARRIED_TORCH_DECAY, CARRIED_TORCH_DISTANCE } from '../../scene/carriedTorchByPlace';
+
+// The SDK's World is only asked for in Engine.init(), which is the GPU boundary and is not called.
+vi.mock('@iwsdk/core', () => ({ World: class {} }));
+
+const SEED = 1922;
+const SARCOPHAGUS_HOLDER = IRON_TORCH_HOLDERS.find((h) => h.id === 'holder_sarcophagus')!.position;
+
+/** What stands in the scene at the place a picture would be made. */
+interface Seen {
+  tick: number;
+  areaId: string;
+  z: number;
+  inventory: Record<string, string>;
+  torchLit: boolean;
+  torchHolderId: string | null;
+  inAHand: string[];
+  mounted: boolean;
+  handsDrawn: boolean;
+  /** Tool meshes hanging from a hand's mount, by tool id. */
+  onAHandMount: string[];
+  torchParent: 'left hand mount' | 'right hand mount' | 'world tools' | 'other';
+  torchDrawn: boolean;
+  torchWorld: [number, number, number];
+  eyeToTorchM: number;
+  torchToHolderM: number;
+  flameLightOn: boolean;
+  flameLightIntensity: number;
+  /** The flame light's colour, range and decay as they stand on the light. */
+  flameColor: string;
+  flameRangeM: number;
+  flameDecay: number;
+  /** From the torch to its flame light, world metres: the light is where the torch is. */
+  flameToTorchM: number;
+  standInLightOn: boolean;
+  maskMeshDrawn: boolean;
+  holderMeshDrawn: boolean;
+}
+
+interface Headless {
+  engine: Engine;
+  /** Every reading taken at the place a picture would be made, in order. */
+  seen: Seen[];
+  /** The reading of the last drawing asked for. */
+  last: () => Seen;
+  /** How often the stand-in renderer was asked to draw: stays 0. */
+  gpuDraws: () => number;
+}
+
+function headlessEngine(): Headless {
+  const engine = new Engine(cfg, { seed: SEED, preset: 'escape.walk', mode: 'capture', tier: 'rough', scene: 'blockout' });
+  const e = engine as any;
+  const seen: Seen[] = [];
+  let gpuDraws = 0;
+  // The GPU boundary: a renderer that draws nothing, a sampler that makes no picture.
+  e.renderer = {
+    info: { autoReset: true, render: { calls: 0, triangles: 0 } },
+    shadowMap: { enabled: false },
+    domElement: { style: {} },
+    setSize: () => undefined,
+    setRenderTarget: () => undefined,
+    render: () => { gpuDraws += 1; },
+  };
+  e.sampler = {
+    exposure: 1,
+    setSize: () => undefined,
+    draw: () => {
+      // The renderer asks for the room culling of the drawing camera before it draws (Engine.init wires it so).
+      e.cullRoomsFor(engine.camera);
+      seen.push(look(engine));
+      return new Uint8Array(0);
+    },
+  };
+  // Engine.init()'s lines that need no GPU, in its order.
+  const scene = new BlockoutScene(SEED, 'rough');
+  engine.blockout = scene;
+  engine.scene.background = new THREE.Color(0xdca56c);
+  engine.scene.add(scene.root);
+  engine.camera.near = 0.05;
+  engine.camera.far = 360;
+  engine.setTier('rough');
+  engine.setFormat(engine.format.width, engine.format.height, engine.format.fps);
+  engine.reset();
+  return { engine, seen, last: () => seen[seen.length - 1], gpuDraws: () => gpuDraws };
+}
+
+function drawn(engine: Engine, obj: THREE.Object3D): boolean {
+  for (let o: THREE.Object3D | null = obj; o; o = o.parent) {
+    if (!o.visible) return false;
+    if (o === engine.scene) return true;
+  }
+  return false;
+}
+
+function look(engine: Engine): Seen {
+  const e = engine as any;
+  const scene = engine.blockout!;
+  const s = engine.walkSim!.state;
+  const tools = s.tools;
+  const { left, right } = scene.handsPair;
+  const torch = scene.toolMeshes.get('torch')!;
+  const torchWorld = new THREE.Vector3();
+  engine.scene.updateMatrixWorld(true);
+  torch.getWorldPosition(torchWorld);
+  const eye = new THREE.Vector3().setFromMatrixPosition(engine.camera.matrixWorld);
+  const holder = new THREE.Vector3(...SARCOPHAGUS_HOLDER);
+  const flame = scene.torchAsset.light;
+  const flameWorld = new THREE.Vector3();
+  flame.getWorldPosition(flameWorld);
+  const standIn: THREE.PointLight | null = e.carriedTorchLight;
+  const holderMesh = scene.root.getObjectByName('holder_sarcophagus')!;
+  return {
+    tick: s.tick,
+    areaId: s.areaId,
+    z: s.walker.z,
+    inventory: Object.fromEntries(ALL_TOOL_IDS.map((id) => [id, tools.inventory[id].location])),
+    torchLit: tools.inventory.torch.lit,
+    torchHolderId: tools.torchHolderId,
+    inAHand: ALL_TOOL_IDS.filter((id) => /_hand$/.test(tools.inventory[id].location)).map((id) => `${id}:${tools.inventory[id].location}`),
+    mounted: e.mountedToolsInHands,
+    handsDrawn: drawn(engine, scene.handsPair.root),
+    onAHandMount: ALL_TOOL_IDS.filter((id) => {
+      const p = scene.toolMeshes.get(id)?.parent;
+      return p === left.toolMount || p === right.toolMount;
+    }),
+    torchParent: torch.parent === left.toolMount ? 'left hand mount' : torch.parent === right.toolMount ? 'right hand mount' : torch.parent === scene.toolsGroup ? 'world tools' : 'other',
+    torchDrawn: drawn(engine, torch),
+    torchWorld: [torchWorld.x, torchWorld.y, torchWorld.z],
+    eyeToTorchM: eye.distanceTo(torchWorld),
+    torchToHolderM: torchWorld.distanceTo(holder),
+    flameLightOn: drawn(engine, flame) && flame.intensity > 0,
+    flameLightIntensity: flame.intensity,
+    flameColor: `#${flame.color.getHexString()}`,
+    flameRangeM: flame.distance,
+    flameDecay: flame.decay,
+    flameToTorchM: flameWorld.distanceTo(torchWorld),
+    standInLightOn: Boolean(standIn && drawn(engine, standIn) && standIn.intensity > 0),
+    maskMeshDrawn: drawn(engine, scene.toolMeshes.get('mask')!),
+    holderMeshDrawn: drawn(engine, holderMesh),
+  };
+}
+
+
+import { writeFileSync } from 'node:fs';
+const out: string[] = [];
+const f2 = (n: number) => n.toFixed(2);
+const v3 = (v: THREE.Vector3) => `[${f2(v.x)}, ${f2(v.y)}, ${f2(v.z)}]`;
+
+/** three's point light falloff (physically based path): 1 / max(d^decay, 0.01), cut smoothly to 0 at the range. */
+function falloff(d: number, range: number, decay: number): number {
+  let f = 1 / Math.max(Math.pow(d, decay), 0.01);
+  if (range > 0) { const c = Math.min(1, Math.max(0, 1 - Math.pow(d / range, 4))); f *= c * c; }
+  return f;
+}
+interface Lit { name: string; kind: string; pos: THREE.Vector3; intensity: number; color: string; range: number; decay: number; light: THREE.Light }
+function lightsOn(engine: Engine): Lit[] {
+  const r: Lit[] = [];
+  engine.scene.updateMatrixWorld(true);
+  engine.scene.traverse((o) => {
+    const l = o as THREE.Light;
+    if (!(l as any).isLight || !drawn(engine, l) || l.intensity <= 0) return;
+    const p = new THREE.Vector3(); l.getWorldPosition(p);
+    const kind = (l as any).isPointLight ? 'point' : (l as any).isSpotLight ? 'spot' : (l as any).isDirectionalLight ? 'directional' : (l as any).isHemisphereLight ? 'hemisphere' : (l as any).isAmbientLight ? 'ambient' : l.type;
+    let name = l.name || '(unnamed)';
+    if (!l.name) { let q: THREE.Object3D | null = l.parent; while (q && !q.name) q = q.parent; name = `(unnamed in ${q?.name ?? '?'})`; }
+    r.push({ name, kind, pos: p, intensity: l.intensity, color: `#${l.color.getHexString()}`, range: (l as any).distance ?? 0, decay: (l as any).decay ?? 0, light: l });
+  });
+  return r;
+}
+/** Light arriving on a face from each light, unshadowed (the blockout renderer draws no shadow maps): intensity x falloff x N.L. */
+function arriving(ls: Lit[], p: THREE.Vector3, n: THREE.Vector3): { total: number; parts: Array<[string, number]> } {
+  const parts: Array<[string, number]> = [];
+  for (const l of ls) {
+    let e = 0;
+    if (l.kind === 'point' || l.kind === 'spot') {
+      const d = l.pos.distanceTo(p); const dir = l.pos.clone().sub(p).normalize();
+      e = l.intensity * falloff(d, l.range, l.decay) * Math.max(0, n.dot(dir));
+      if (l.kind === 'spot') { const sl = l.light as THREE.SpotLight; const tp = new THREE.Vector3(); sl.target.getWorldPosition(tp); const ax = tp.sub(l.pos).normalize(); const c = ax.dot(dir.clone().negate()); const co = Math.cos(sl.angle), ci = Math.cos(sl.angle * (1 - sl.penumbra)); e *= THREE.MathUtils.smoothstep(c, co, ci); }
+    } else if (l.kind === 'directional') {
+      const dl = l.light as THREE.DirectionalLight; const tp = new THREE.Vector3(); dl.target.getWorldPosition(tp);
+      const dir = l.pos.clone().sub(tp).normalize(); e = l.intensity * Math.max(0, n.dot(dir));
+    } else if (l.kind === 'ambient') { e = l.intensity; }
+    else if (l.kind === 'hemisphere') { e = l.intensity * (0.5 + 0.5 * n.y); }
+    if (e > 0.0005) parts.push([`${l.name}`, e]);
+  }
+  parts.sort((a, b) => b[1] - a[1]);
+  return { total: parts.reduce((s, x) => s + x[1], 0), parts };
+}
+const ray = new THREE.Raycaster();
+function meshes(engine: Engine): THREE.Object3D[] {
+  const r: THREE.Object3D[] = [];
+  engine.scene.traverse((o) => { if ((o as any).isMesh && drawn(engine, o) && !(o as any).isSkinnedMesh) r.push(o); });
+  return r;
+}
+function nameOf(o: THREE.Object3D): string {
+  const parts: string[] = []; let q: THREE.Object3D | null = o; let n = 0;
+  while (q && n < 4) { if (q.name) { parts.push(q.name); n++; } q = q.parent; }
+  return parts.join(' < ') || '(unnamed)';
+}
+function sight(engine: Engine, ms: THREE.Object3D[], ls: Lit[], label: string, target: THREE.Vector3): string {
+  const eye = new THREE.Vector3().setFromMatrixPosition(engine.camera.matrixWorld);
+  const dir = target.clone().sub(eye).normalize();
+  // In the picture? The engine camera's own frustum.
+  const ndc = target.clone().project(engine.camera);
+  const inFrame = Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1 && ndc.z < 1 && dir.dot(new THREE.Vector3(0, 0, -1).applyQuaternion(engine.camera.getWorldQuaternion(new THREE.Quaternion()))) > 0;
+  ray.set(eye, dir); ray.near = 0.05; ray.far = 120;
+  const hits = ray.intersectObjects(ms, false);
+  const through: string[] = [];
+  for (const h of hits) {
+    const m = (h.object as THREE.Mesh).material as THREE.Material | THREE.Material[];
+    const mat = Array.isArray(m) ? m[h.face?.materialIndex ?? 0] : m;
+    const seeThrough = mat.transparent || (mat as any).opacity < 1 || mat.visible === false || (mat as any).blending === THREE.AdditiveBlending;
+    if (seeThrough) { if (through.length < 3) through.push(nameOf(h.object).split(' < ')[0]); continue; }
+    const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : dir.clone().negate();
+    if (n.dot(dir) > 0 && mat.side !== THREE.FrontSide) n.negate();
+    if (n.dot(dir) > 0 && mat.side === THREE.FrontSide) continue; // a back face that is not drawn
+    const a = arriving(ls, h.point, n);
+    return `    ${label.padEnd(34)} frame ${inFrame ? 'in ' : 'OUT'} ray meets ${nameOf(h.object)} at ${v3(h.point)} ${f2(h.distance)} m, face normal ${v3(n)}${through.length ? ` (through ${through.join(', ')})` : ''}\n${''.padEnd(39)}light arriving ${a.total.toFixed(3)}: ${a.parts.slice(0, 5).map(([k, e]) => `${k} ${e.toFixed(3)}`).join('; ') || 'none'}`;
+  }
+  return `    ${label.padEnd(34)} frame ${inFrame ? 'in ' : 'OUT'} ray meets nothing drawn${through.length ? ` (through ${through.join(', ')})` : ''}`;
+}
+const DOOR = new THREE.Vector3(0, -2.5, -70);
+const EYE_Y = -3.5 + 1.65;
+const TARGETS: Array<[string, THREE.Vector3]> = [
+  ['door side -x, eye height', new THREE.Vector3(-0.56, EYE_Y, -70.0)],
+  ['door side +x, eye height', new THREE.Vector3(0.56, EYE_Y, -70.0)],
+  ['door side -x, knee height', new THREE.Vector3(-0.56, -3.0, -70.0)],
+  ['door side +x, knee height', new THREE.Vector3(0.56, -3.0, -70.0)],
+  ['door head, 0.06 above the opening', new THREE.Vector3(0, -1.44, -70.0)],
+  ['in the opening, 1.9 up', new THREE.Vector3(0, -1.6, -70.0)],
+  ['in the opening, 1.0 up', new THREE.Vector3(0, -2.5, -70.0)],
+  ['floor at the sill', new THREE.Vector3(0, -3.5, -70.0)],
+  ['gallery floor z -71', new THREE.Vector3(0, -3.5, -71)],
+  ['gallery floor z -72.5', new THREE.Vector3(0, -3.5, -72.5)],
+  ['gallery floor z -75', new THREE.Vector3(0, -3.5, -75)],
+  ['gallery floor z -80', new THREE.Vector3(0, -3.5, -80)],
+  ['gallery, level ahead z -90', new THREE.Vector3(0, EYE_Y, -90)],
+  ['gallery near pillar -x (holder)', new THREE.Vector3(-3.3, -2.0, -73.0)],
+  ['gallery near pillar +x', new THREE.Vector3(3.3, -2.0, -73.0)],
+  ['key room floor z -68', new THREE.Vector3(0, -3.5, -68)],
+  ['way in from the bridge, side -x', new THREE.Vector3(-0.66, EYE_Y, -66.0)],
+  ['way in from the bridge, side +x', new THREE.Vector3(0.66, EYE_Y, -66.0)],
+  ['way in, floor at the sill', new THREE.Vector3(0, -3.5, -66.0)],
+  ['bridge far ledge floor z -64.5', new THREE.Vector3(0, -3.5, -64.5)],
+];
+function stand(label: string, page: Headless, lookAt?: THREE.Vector3): void {
+  const engine = page.engine; const e = engine as any;
+  engine.drawLive(true);
+  const s = page.last(); const w = engine.walkSim!.state.walker;
+  const eye = new THREE.Vector3().setFromMatrixPosition(engine.camera.matrixWorld);
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(engine.camera.getWorldQuaternion(new THREE.Quaternion()));
+  const ls = lightsOn(engine); const ms = meshes(engine);
+  const fl = engine.blockout!.torchAsset.light; const fp = new THREE.Vector3(); fl.getWorldPosition(fp);
+  out.push(`-- ${label}`);
+  out.push(`    tick ${s.tick} state ${engine.walkSim!.state.stateId ?? '?'} area ${s.areaId} walker [${f2(w.x)}, ${f2(w.z)}] eye ${v3(eye)} (${f2(eye.y + 3.5)} m above the floor) looks ${v3(fwd)} fov ${engine.camera.fov.toFixed(2)} customCamera ${e.customCamera ? 'yes' : 'no'}`);
+  out.push(`    torch: inventory ${s.inventory.torch} lit ${s.torchLit} holder ${s.torchHolderId}; mesh ${s.torchParent} drawn ${s.torchDrawn} at ${v3(new THREE.Vector3(...s.torchWorld))}; mounted ${s.mounted} hands drawn ${s.handsDrawn}`);
+  out.push(`    flame light: ${s.flameLightOn ? `on ${f2(s.flameLightIntensity)} ${s.flameColor} range ${s.flameRangeM} decay ${s.flameDecay} at ${v3(fp)}, ${f2(fp.distanceTo(DOOR))} m from the far door, ${f2(fp.distanceTo(eye))} m from the eye` : 'off'}; stand-in (inspection) light: ${s.standInLightOn ? 'ON' : e.carriedTorchLight ? 'off' : 'not made'}`);
+  const near = ls.filter((l) => (l.kind !== 'point' && l.kind !== 'spot') || l.range === 0 || l.pos.distanceTo(DOOR) < l.range);
+  out.push(`    lights drawn ${ls.length}; reaching the far door (range not passed) ${near.length}:`);
+  for (const l of near.sort((a, b) => a.pos.distanceTo(DOOR) - b.pos.distanceTo(DOOR))) out.push(`      ${l.kind.padEnd(11)} ${l.name.padEnd(44)} ${l.intensity.toFixed(2).padStart(7)} ${l.color} range ${l.range} decay ${l.decay} at ${v3(l.pos)} ${f2(l.pos.distanceTo(DOOR))} m from the door`);
+  for (const [name, t] of TARGETS) out.push(sight(engine, ms, ls, name, t));
+  void lookAt;
+}
+const idle = { forward: 0, right: 0, turn: 0, run: false };
+function walkTo(page: Headless, until: (s: any) => boolean, max = 40000): boolean {
+  let n = 0; const st = () => page.engine.walkSim!.state as any;
+  while (!until(st()) && n < max) { page.engine.step(1); n++; }
+  return until(st());
+}
+describe('probe 32', () => {
+  it('traces the far door of the key room, both ways', () => {
+    const inward: Array<[string, (s: any) => boolean]> = [
+      ['inward W: on the leg from the gears to the far door, x -1.6', (s) => s.areaId === '6' && s.walker.z <= -68.85 && s.walker.x >= -1.6],
+      ['inward X: same leg, x -0.8', (s) => s.areaId === '6' && s.walker.z <= -68.85 && s.walker.x >= -0.8],
+      ['inward A: at the far door stop, the wait begun', (s) => s.areaId === '6' && s.walker.z <= -69.49],
+      ['inward B: same stop, 2.9 s on (door up)', (s) => false],
+      ['inward T: turning into the opening, z -69.6', (s) => s.walker.z <= -69.6],
+      ['inward U: z -69.8', (s) => s.walker.z <= -69.8],
+      ['inward C: in the opening, z -70.0', (s) => s.walker.z <= -70.0],
+      ['inward D: gallery entry, z -70.2', (s) => s.walker.z <= -70.19],
+      ['inward E: in the gallery, z -71.5', (s) => s.walker.z <= -71.5],
+    ];
+    const ret: Array<[string, (s: any) => boolean]> = [
+      ['return A: approach z -75.98', (s) => s.tools.torchHolderId === 'holder_sarcophagus' && s.walker.z >= -75.98],
+      ['return B: approach z -72.99', (s) => s.tools.torchHolderId === 'holder_sarcophagus' && s.walker.z >= -72.99],
+      ['return C: z -71.56', (s) => s.tools.torchHolderId === 'holder_sarcophagus' && s.walker.z >= -71.56],
+      ['return D: in the opening z -70.0', (s) => s.tools.torchHolderId === 'holder_sarcophagus' && s.walker.z >= -70.0],
+      ['return E: in the key room z -68.0', (s) => s.tools.torchHolderId === 'holder_sarcophagus' && s.walker.z >= -68.0],
+      ['return F: leaving by the way in, z -66.3', (s) => s.tools.torchHolderId === 'holder_sarcophagus' && s.walker.z >= -66.3],
+    ];
+    for (const mode of ['H as the walk holds the torch (no mount, no inspection light)', 'C deliberately carried: setHandsMounted(true) at each stand', 'K the torch set in holder_keyroom on leaving the gears (placeTorchInHolder, the session hand control\'s own call); inward only'] as const) {
+      const page = headlessEngine();
+      out.push(`\n==================== ${mode}`);
+      const k = mode[0];
+      let tickA = 0;
+      for (const [label, until] of inward) {
+        if (label.startsWith('inward B')) { const t0 = page.engine.walkSim!.state.tick; walkTo(page, (s) => s.tick >= t0 + 174); }
+        else if (!walkTo(page, until)) { out.push(`-- ${label}: NOT REACHED`); continue; }
+        if (label.startsWith('inward W')) { tickA = page.engine.walkSim!.state.tick; if (k === 'K') placeTorchInHolder(page.engine.walkSim!.state.tools, 'holder_keyroom'); }
+        if (k === 'C') page.engine.setHandsMounted(true);
+        stand(label, page);
+        if (k === 'C') { page.engine.setHandsMounted(false); }
+      }
+      if (k === 'K') { page.engine.blockout?.dispose(); continue; }
+      for (const [label, until] of ret) {
+        if (!walkTo(page, until)) { out.push(`-- ${label}: NOT REACHED`); continue; }
+        if (k === 'C') page.engine.setHandsMounted(true);
+        stand(label, page);
+        if (k === 'C') { page.engine.setHandsMounted(false); }
+      }
+      out.push(`gpu draws ${page.gpuDraws()}`);
+      page.engine.blockout?.dispose();
+      void tickA; void idle;
+    }
+    writeFileSync(process.env.PROBE_OUT!, out.join('\n') + '\n');
+    expect(out.length).toBeGreaterThan(5);
+  }, 900000);
+});
