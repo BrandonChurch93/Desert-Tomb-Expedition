@@ -1,0 +1,65 @@
+{
+  "prefix": "r11_rear",
+  "views": {
+    "hall_control": {
+      "file": "r11_rear_hall_control.png",
+      "bytes": 638081,
+      "sha256": "abdd31fe89ac751c371f4fb10f0b16e4ab172b017141826dfda98db62c64b5fe",
+      "view": "pillars.s04"
+    },
+    "walk_in": {
+      "file": "r11_rear_walk_in.png",
+      "bytes": 271621,
+      "sha256": "ea4a7c841459dec26e617b035c9e566b825ed0b1c58542e724a10d0ebb6aca8a",
+      "tick": 9462,
+      "x": 10,
+      "z": -40.162,
+      "yaw": -1.483
+    },
+    "motion_relief": {
+      "file": "r11_rear_motion_relief.png",
+      "bytes": 1205272,
+      "sha256": "8c52e5d490f28469f1c1bbebe2fee4f3fa22a1c0977f7e2b082748ddd50cd695",
+      "tick": 10200,
+      "x": 8.492,
+      "z": -40.971,
+      "yaw": 1.078
+    },
+    "walk_out": {
+      "file": "r11_rear_walk_out.png",
+      "bytes": 942256,
+      "sha256": "0470f9199ae630d9ab84fd5237912afa6efd5f08b1baa5a440642a3438156721",
+      "tick": 10650,
+      "x": 6.868,
+      "z": -40.909,
+      "yaw": 2.207
+    },
+    "s05": {
+      "file": "r11_rear_s05.png",
+      "bytes": 1107358,
+      "sha256": "a274532f483b7794b8c34e264edcc7f2c282cb16e8f6899ad13656e8d385162f",
+      "tick": 10650,
+      "opened": true,
+      "jewelTaken": true,
+      "wallBrushed": true
+    },
+    "near_pots": {
+      "file": "r11_rear_near_pots.png",
+      "bytes": 928776,
+      "sha256": "0ab340d43d77a5a44930c3becbf20862d337d50e87fbc1a8436faf75f020de98",
+      "tick": 10650,
+      "opened": true,
+      "jewelTaken": true,
+      "wallBrushed": true
+    },
+    "empty_chest": {
+      "file": "r11_rear_empty_chest.png",
+      "bytes": 792459,
+      "sha256": "20d931826f114c4a766eb1176056ccb83e9e47d72f2fb67b93e437b507039513",
+      "tick": 10650,
+      "opened": true,
+      "jewelTaken": true,
+      "wallBrushed": true
+    }
+  }
+}
