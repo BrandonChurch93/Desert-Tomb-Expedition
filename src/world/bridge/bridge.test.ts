@@ -252,4 +252,28 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
     roughBridge.dispose();
     filmBridge.dispose();
   });
+
+  it('R29 portable door sync: smooth approach rise, standing/reversing, key-room trap states, and zero-snap unobstructed return', async () => {
+    const { bridgeFarDoorShutFraction } = await import('../../scenes/blockout');
+    const travelM = 2.2;
+    const walkStepM = 1.3 / 60;
+    expect(bridgeFarDoorShutFraction(-55.0, false, false, 0)).toBe(1);
+    expect(bridgeFarDoorShutFraction(-61.8, false, false, 0)).toBe(1);
+    let prev = 1;
+    let maxStep = 0;
+    for (let z = -61.8; z >= -63.4; z -= walkStepM) {
+      const f = bridgeFarDoorShutFraction(z, false, false, 0);
+      expect(f).toBeLessThanOrEqual(prev + 1e-9);
+      maxStep = Math.max(maxStep, prev - f);
+      prev = f;
+    }
+    expect(maxStep * travelM).toBeCloseTo(0.04469, 3);
+    expect(bridgeFarDoorShutFraction(-62.6, false, false, 0)).toBe(bridgeFarDoorShutFraction(-62.6, false, false, 0));
+    expect(bridgeFarDoorShutFraction(-67.2, true, false, 0.5)).toBeCloseTo(0.5, 6);
+    expect(bridgeFarDoorShutFraction(-67.2, false, false, 0)).toBe(bridgeFarDoorShutFraction(-67.2, true, false, 0));
+    for (const z of [-65.0, -63.5, -62.6, -61.8, -55.0]) {
+      expect(bridgeFarDoorShutFraction(z, true, false, 0)).toBe(0);
+      expect(bridgeFarDoorShutFraction(z, true, true, 0)).toBe(0);
+    }
+  });
 });

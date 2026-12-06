@@ -69,6 +69,7 @@ import {
 import { buildBridgeUnit, type BridgeUnitResult } from '../world/bridge';
 import {
   buildKeyroomUnit,
+  KEYROOM_DOORS,
   KEYROOM_SPIKED_CEILING,
   type KeyroomUnitResult,
 } from '../world/keyroom';
@@ -253,6 +254,7 @@ export class BlockoutScene {
   private hemiBaseIntensity = 0.65;
   private sunBaseIntensity = 1.15;
   private simTimeS = 0;
+  private lastWalkerZ = 0;
   private lastTorchLit = false;
 
   constructor(seed = 1) {
@@ -1238,14 +1240,22 @@ export class BlockoutScene {
     messages?: readonly WorldMessagePlacement[],
   ): void {
     this.simTimeS = state.elapsedSeconds;
+    this.lastWalkerZ = state.walker.z;
     const msgs = messages ?? [...state.tools.activeMessages, ...state.tools.doorSealMessages];
-    this.syncFromMechanisms(state.mechanisms, msgs);
+    this.syncFromMechanisms(state.mechanisms, msgs, state.walker.z);
     this.syncTools(state.tools);
     this.step(state.tick, 1 / (state.tickHz || 60));
   }
 
   /** Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state. */
-  syncFromMechanisms(m: MechanismState, messages: readonly WorldMessagePlacement[] = []): void {
+  syncFromMechanisms(
+    m: MechanismState,
+    messages: readonly WorldMessagePlacement[] = [],
+    walkerZ?: number,
+  ): void {
+    if (walkerZ !== undefined) {
+      this.lastWalkerZ = walkerZ;
+    }
     // Area 2 (front): tomb door slab (and parented sealSocket) grinds 3.2 m down into floor
     if (this.refs.tombDoorSlab) {
       this.refs.tombDoorSlab.position.y = this.refs.tombDoorBaseY - m.tombDoorOpenProgress * 3.2;
@@ -1300,6 +1310,18 @@ export class BlockoutScene {
     );
     const keyDoorsShut = m.keyRoomDoorDropProgress > 0.35;
     this.keyroomUnit.setDoorsShut(keyDoorsShut, keyDoorsShut);
+    const entryShutFrac = bridgeFarDoorShutFraction(
+      this.lastWalkerZ,
+      m.keyTaken,
+      m.escapeActive,
+      m.keyRoomDoorDropProgress,
+    );
+    const entryDoorObj = this.keyroomUnit.group.getObjectByName('keyroom_door_entry');
+    if (entryDoorObj) {
+      entryDoorObj.position.y =
+        KEYROOM_DOORS.entry.openCenterY +
+        (KEYROOM_DOORS.entry.shutCenterY - KEYROOM_DOORS.entry.openCenterY) * entryShutFrac;
+    }
     this.keyroomUnit.setKeyTaken(m.keyTaken);
     this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
     this.mechanismsSync();
@@ -1441,4 +1463,31 @@ export class BlockoutScene {
     for (const d of this.disposables) d.dispose();
     this.disposables = [];
   }
+}
+
+/**
+ * Smooth shut fraction [0 = fully raised/open, 1 = fully dropped/shut] for the
+ * key-room entry door facing the bridge. Before the key is taken, the door stays
+ * shut at bridge distance and smoothly rises open via cubic smoothstep as the
+ * walker approaches from z = -61.8 to z = -63.4. Once inside or on return after
+ * the key is taken (and not trapped), the door stays unobstructed at 0.
+ */
+export function bridgeFarDoorShutFraction(
+  walkerZ: number,
+  keyTaken: boolean,
+  escapeActive: boolean,
+  keyRoomDoorDropProgress: number,
+): number {
+  if (keyRoomDoorDropProgress > 0) {
+    return Math.min(1, Math.max(0, keyRoomDoorDropProgress));
+  }
+  if (keyTaken || escapeActive) {
+    return 0;
+  }
+  const shutZ = -61.8;
+  const openZ = -63.4;
+  if (walkerZ >= shutZ) return 1;
+  if (walkerZ <= openZ) return 0;
+  const u = (walkerZ - openZ) / (shutZ - openZ);
+  return u * u * (3 - 2 * u);
 }
