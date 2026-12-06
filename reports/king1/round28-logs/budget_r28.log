@@ -5,3 +5,7 @@
 02:39:40 head U (head) started: free 1327 MB, peak allowed 30 MB, left at the worst 1297 MB (reserve 1050 MB)
 02:41:42 head U ended: free 1322 MB
 02:41:42 walk U started: free 1322 MB, peak allowed 45 MB, left at the worst 1277 MB (reserve 1050 MB)
+02:52:47 walk U ended: free 1262 MB
+02:53:07 walk S started: free 1262 MB, peak allowed 45 MB, left at the worst 1217 MB (reserve 1050 MB)
+03:04:12 walk S ended: free 1230 MB
+03:04:12 look S started: free 1230 MB, peak allowed 15 MB, left at the worst 1215 MB (reserve 1050 MB)

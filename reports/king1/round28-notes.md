@@ -45,3 +45,9 @@ Branch `agent/king1-round28` (from round 27's `agent/king1-robe-crown` at `b34c8
 - Cost: glb 2,808,912 to 2,808,916 bytes (4 more: the box's numbers in the header); maps untouched.
 - The model's box: its front grows 3.4 mm (the front fist's top fingers come down and forward along the leaning rod); other sides equal.
 - Outline, C against W (MEASURED): gallery camera 4,396 pixels at twice the still's size (about 1,100 at the still's size, 0.4 per cent of the figure), all at the front fist; head camera 0.
+
+## Upper lip, S against U: the walk under the engine's own flicker (MEASURED, `walkan28.py`, 20 frames of 1360 x 765, 9.9 to 7.7 mm a pixel)
+- The upper lip's place is 12 to 21 pixels in these frames. Between S and U, a frame has on average 4.8 pixels over 4 levels and 1.9 over 12; the largest difference in any frame 26 levels (8.9 L*; the frames' largest average 5.8 L*).
+- The place's brightest L* runs 69.5 to 83.5 over the walk in S and the same in U; its change from frame to frame is 1.90 L* on average, 5.10 at the most, in S and the same in U. Strongest row step, average 28.6 (S), 28.8 (U); largest 33.6, 34.0.
+- STATED: the flicker and the walk move the lip's light by far more (14 L* over the walk, up to 5 a frame) than U differs from S (2 pixels of a frame over 12 levels). In my own enlargement of the frames I cannot tell the two apart.
+- The gate: the upper-lip change is NOT visible at the intended viewing distance (STATED from the stills and frames; the numbers above MEASURED). It is not pursued further. The thin light line on the upper lip's rim stays in C, S and U alike.

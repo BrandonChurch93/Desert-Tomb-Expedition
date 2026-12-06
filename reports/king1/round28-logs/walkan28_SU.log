@@ -1,0 +1,6 @@
+S_vs_U_upper           px 12..21  mm/px 9.9..7.7  over4: mean 4.8 max 8  over12: mean 1.9 max 4  largest 26  dL* max: mean 5.78 max 8.93  outside over12: max 2
+S_vs_U_mouth           px 31..59  mm/px 9.9..7.7  over4: mean 4.8 max 8  over12: mean 1.9 max 4  largest 26  dL* max: mean 5.78 max 8.93  outside over12: max 2
+S        upper  brightest L*: 69.5..83.5, frame to frame: mean 1.90, largest 5.10; strongest row step: mean 28.6, largest 33.6
+U        upper  brightest L*: 69.5..83.5, frame to frame: mean 1.90, largest 5.10; strongest row step: mean 28.8, largest 34.0
+S        mouth  brightest L*: 75.4..83.5, frame to frame: mean 1.15, largest 3.00; strongest row step: mean 28.6, largest 33.6
+U        mouth  brightest L*: 75.4..83.5, frame to frame: mean 1.15, largest 3.00; strongest row step: mean 28.8, largest 34.0
