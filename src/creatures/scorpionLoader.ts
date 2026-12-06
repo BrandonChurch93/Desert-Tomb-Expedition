@@ -44,6 +44,14 @@ const LEG_FEMUR_RE = /^scorpion_leg_[LR][0-3]_femur_mesh$/;
 const LEG_TIBIA_RE = /^scorpion_leg_[LR][0-3]_tibia_mesh$/;
 
 /**
+ * Independent part-aware chitin finish trial (R28 Trial 2 / preserved in R29):
+ * separates firelit foreground pincers, sculpted dorsal carapace plates, and darker recessed
+ * shoulders/legs with zero extra draw calls and zero emissive. Set false to revert to uniform
+ * dorsal obsidian finish without affecting curved-sole settling or depth-tested contact shadows.
+ */
+export const SCORPION_PART_AWARE_FINISH = true;
+
+/**
  * Maps a ScorpionRig mesh name (34 runtime meshes) to its canonical mesh name
  * inside public/assets/creatures/scorpion/scorpion.glb (20 canonical meshes,
  * with femur and tibia instanced across the 8 articulated legs).
@@ -103,10 +111,466 @@ function loadGltf(loader: GLTFLoader, url: string): Promise<THREE.Group> {
   });
 }
 
+function createFootDustTexture(): THREE.DataTexture {
+  // 2-region packed 256x128 atlas (1 draw call for both contact shade & billowing foot dust):
+  // - Left half  (u in [0.0, 0.5]): smooth velvety Gaussian oval for grounded floor contact shade
+  // - Right half (u in [0.5, 1.0]): sculpted multi-lobe billowing desert-sand dust plume with internal
+  //   top-lit/shadow-underneath cloud volume and scattered airborne sand grains (matching S09)
+  const width = 256;
+  const height = 128;
+  const halfH = (height - 1) * 0.5;
+  const data = new Uint8Array(width * height * 4);
+  const lobes: ReadonlyArray<readonly [number, number, number, number]> = [
+    [ 0.00, -0.22, 0.48, 1.00],
+    [-0.34, -0.18, 0.38, 0.92],
+    [ 0.34, -0.16, 0.38, 0.92],
+    [-0.20,  0.10, 0.36, 0.86],
+    [ 0.20,  0.08, 0.35, 0.84],
+    [ 0.00,  0.28, 0.32, 0.78],
+    [-0.48, -0.28, 0.28, 0.70],
+    [ 0.48, -0.26, 0.28, 0.70],
+  ];
+
+  // Fast deterministic 2D value noise for organic wispy cloud edges & internal billowing puffs
+  const hash2 = (ix: number, iy: number): number => {
+    const h = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453;
+    return h - Math.floor(h);
+  };
+  const vnoise = (px: number, py: number): number => {
+    const ix = Math.floor(px);
+    const iy = Math.floor(py);
+    const fx = px - ix;
+    const fy = py - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy);
+    const b = hash2(ix + 1, iy);
+    const c = hash2(ix, iy + 1);
+    const d = hash2(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  };
+  const fbm = (px: number, py: number): number =>
+    0.55 * vnoise(px, py) + 0.30 * vnoise(px * 2.1 + 5.3, py * 2.1 + 1.7) + 0.15 * vnoise(px * 4.3 + 9.1, py * 4.3 + 3.4);
+
+  for (let y = 0; y < height; y++) {
+    const ny = (y - halfH) / halfH; // -1 bottom, +1 top
+    for (let x = 0; x < width; x++) {
+      let r = 255;
+      let g = 255;
+      let b = 255;
+      let a = 0;
+      if (x < height) {
+        // Left half: dense, crisp Gaussian contact shadow mask
+        const nx = (x - halfH) / halfH;
+        const r2 = nx * nx + ny * ny;
+        if (r2 < 1.0) {
+          const edgeFade = Math.pow(1 - r2, 1.15);
+          a = Math.exp(-0.95 * r2) * edgeFade;
+        }
+      } else {
+        // Right half: soft velvety multi-lobe billowing desert-sand cloud thinning smoothly upward (Round 17 S09, NO speckled static!)
+        const nx = (x - height - halfH) / halfH;
+        const nVal = fbm(nx * 3.2 + 4.0, ny * 3.2 + 4.0);
+        const warpX = nx + (nVal - 0.5) * 0.34;
+        const warpY = ny + (fbm(nx * 2.8 + 11.0, ny * 2.8 + 7.0) - 0.5) * 0.30;
+
+        let d = 0;
+        let topWeight = 0;
+        for (const [lx, ly, lr, lw] of lobes) {
+          const dx = (warpX - lx) / lr;
+          const dy = (warpY - ly) / lr;
+          const r2 = dx * dx + dy * dy;
+          if (r2 < 1) {
+            const contrib = lw * Math.exp(-1.85 * r2) * Math.pow(1 - r2, 1.75);
+            d += contrib;
+            topWeight += contrib * Math.max(0, Math.min(1, 0.52 + dy * 0.48));
+          }
+        }
+        const edgeR2 = nx * nx + ny * ny;
+        const edgeFade = edgeR2 >= 0.96 ? 0 : Math.pow(1 - edgeR2 / 0.96, 1.85);
+        const botFade = Math.min(1, Math.max(0, (ny + 0.98) / 0.18));
+        const topFade = Math.pow(Math.min(1, Math.max(0, (0.90 - ny) / 1.52)), 1.55);
+        const rawCloud = Math.min(0.78, d * 1.38 * (0.76 + 0.44 * nVal)) * edgeFade * botFade * topFade;
+
+        // Crisp dark sand clods & kicked-up grains low near the ground (Round 21 S09 — high contrast against bright stone floor)
+        let clodAlpha = 0;
+        const cxCell = Math.floor((x - height) * 0.18);
+        const cyCell = Math.floor(y * 0.18);
+        const clodRand = hash2(cxCell * 19 + 5, cyCell * 37 + 11);
+        if (clodRand > 0.92 && edgeR2 < 0.80 && ny > -0.86 && ny < 0.16) {
+          const jx = (hash2(cxCell * 41 + 3, cyCell * 17 + 9) - 0.5) * 0.42;
+          const jy = (hash2(cxCell * 23 + 7, cyCell * 53 + 2) - 0.5) * 0.42;
+          const rMax = 0.09 + 0.11 * hash2(cxCell * 11 + 13, cyCell * 29 + 4);
+          const subX = ((x - height) * 0.18) - cxCell - 0.5 - jx;
+          const subY = (y * 0.18) - cyCell - 0.5 - jy;
+          const cr2 = subX * subX * 1.15 + subY * subY * 0.85;
+          if (cr2 < rMax) {
+            clodAlpha = (1 - cr2 / rMax) * 0.86 * Math.min(1, Math.max(0, (0.24 - ny) / 0.48));
+          }
+        }
+
+        a = Math.min(0.90, rawCloud + clodAlpha);
+        const lit = d > 0.001 ? topWeight / d : 0.50;
+        const shade = Math.max(0, Math.min(1, 0.22 + 0.64 * lit + (nVal - 0.5) * 0.24));
+        if (clodAlpha > 0.18) {
+          r = Math.round(255 * (0.18 + 0.10 * shade));
+          g = Math.round(255 * (0.12 + 0.07 * shade));
+          b = Math.round(255 * (0.07 + 0.04 * shade));
+        } else {
+          // Grounded, high-contrast umber-ochre shadowed base rising to warm desert-sand billow (reads clearly over bright floor)
+          r = Math.round(255 * Math.min(1, 0.34 + 0.46 * shade));
+          g = Math.round(255 * Math.min(1, 0.24 + 0.37 * shade));
+          b = Math.round(255 * Math.min(1, 0.14 + 0.24 * shade));
+        }
+      }
+      const idx = (y * width + x) * 4;
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
+      data[idx + 3] = Math.round(Math.max(0, Math.min(1, a)) * 255);
+    }
+  }
+  const tex = new THREE.DataTexture(data, width, height, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat: THREE.MeshBasicMaterial; tex: THREE.DataTexture; memoryBytes: number } {
+  // Round 23 S09/T-G/T-H: Synced to exact aisle-cleared foot positions, with crisp foot-stone contact shadows
+  const footZones: ReadonlyArray<readonly [number, number]> = [
+    [-1.78,  1.20], [1.78,  1.20],
+    [-2.16,  0.50], [2.16,  0.50],
+    [-2.38, -0.05], [2.38, -0.05],
+    [-2.44, -0.35], [2.44, -0.35],
+  ];
+
+  // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)
+  const bodyOvals: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
+    [0.0,   0.04, 1.42, 1.52, 0.005, 0.70], // grounded core AO shadow under raised thorax (slope-conformed each tick)
+    [-2.15, 1.80, 1.05, 0.80, 0.006, 0.42], // left claw shade
+    [ 2.15, 1.80, 1.05, 0.80, 0.006, 0.42], // right claw shade
+  ];
+  const shadowOvals: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
+    ...bodyOvals,
+    ...footZones.map(([fx, fz]) => [fx, fz, 0.48, 0.48, 0.005, 0.72] as const),
+    ...footZones.map(([fx, fz]) => [fx, fz, 0.19, 0.19, 0.008, 0.98] as const),
+  ];
+
+  // 4 local soft billowing puffs + grains per planted foot (NO spanning rear haze sheet!)
+  const dustQuadsPerFoot = 4;
+  const totalDustQuads = footZones.length * dustQuadsPerFoot;
+  // Subdivide each grounded contact shadow oval into a 3x3 surface-conformed grid (16 verts, 18 tris)
+  // so shadows hug curved sand drifts seamlessly with depthTest: true (never dipping under sand mounds
+  // or floating over slopes, and NEVER bleeding through intervening plinths, pillars, body, or nearer feet!).
+  const GRID_N = 3;
+  const VERTS_PER_SHADOW = (GRID_N + 1) * (GRID_N + 1); // 16
+  const INDICES_PER_SHADOW = GRID_N * GRID_N * 6;       // 54
+  const totalShadowVerts = shadowOvals.length * VERTS_PER_SHADOW;
+  const totalShadowIndices = shadowOvals.length * INDICES_PER_SHADOW;
+  const totalVerts = totalShadowVerts + totalDustQuads * 4;
+  const totalIndices = totalShadowIndices + totalDustQuads * 6;
+
+  const positions = new Float32Array(totalVerts * 3);
+  const normals = new Float32Array(totalVerts * 3);
+  const uvs = new Float32Array(totalVerts * 2);
+  const colors = new Float32Array(totalVerts * 4);
+  const indices = new Uint16Array(totalIndices);
+
+  let sIdx = 0;
+
+  // 1. Horizontal floor-contact shade 3x3 grids (left half of atlas: u in [0.01, 0.49])
+  for (const [cx, cz, rx, rz, yLift, alpha] of shadowOvals) {
+    const vBase = sIdx * VERTS_PER_SHADOW;
+    for (let gy = 0; gy <= GRID_N; gy++) {
+      const fy = gy / GRID_N;
+      const lz = (fy * 2 - 1) * rz;
+      const v = 0.01 + fy * 0.98;
+      for (let gx = 0; gx <= GRID_N; gx++) {
+        const fx = gx / GRID_N;
+        const lx = (fx * 2 - 1) * rx;
+        const u = 0.01 + fx * 0.48;
+        const vi = vBase + gy * (GRID_N + 1) + gx;
+        positions[vi * 3] = cx + lx;
+        positions[vi * 3 + 1] = yLift;
+        positions[vi * 3 + 2] = cz + lz;
+        normals[vi * 3] = 0;
+        normals[vi * 3 + 1] = 1;
+        normals[vi * 3 + 2] = 0;
+        uvs[vi * 2] = u;
+        uvs[vi * 2 + 1] = v;
+        colors[vi * 4] = 0.0;
+        colors[vi * 4 + 1] = 0.0;
+        colors[vi * 4 + 2] = 0.0;
+        colors[vi * 4 + 3] = alpha;
+      }
+    }
+    let iPtr = sIdx * INDICES_PER_SHADOW;
+    for (let gy = 0; gy < GRID_N; gy++) {
+      for (let gx = 0; gx < GRID_N; gx++) {
+        const a = vBase + gy * (GRID_N + 1) + gx;
+        const b = a + 1;
+        const c = a + (GRID_N + 1);
+        const d = c + 1;
+        indices[iPtr++] = a;
+        indices[iPtr++] = b;
+        indices[iPtr++] = d;
+        indices[iPtr++] = a;
+        indices[iPtr++] = d;
+        indices[iPtr++] = c;
+      }
+    }
+    sIdx++;
+  }
+
+  // 2. Grounded moving desert-sand dust plumes & clods kicked up at each planted foot (right half: u in [0.51, 0.99])
+  const dustStartVert = totalShadowVerts;
+  const dustStartIndex = totalShadowIndices;
+  const writeDustQuadsForFoot = (
+    posArr: Float32Array,
+    colArr: Float32Array,
+    footIdx: number,
+    fx: number,
+    fz: number,
+    initAttrs: boolean,
+    timeSec = 0,
+    kickBoost = 0,
+    groundOffsetY = 0,
+  ) => {
+    const sideSign = fx < 0 ? -1 : 1;
+    const clampedBoost = Math.max(0, Math.min(1, kickBoost));
+    const active = clampedBoost > 0.005;
+    const specs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
+      // (dx, dz, halfW, height, yawRad, alpha) — soft low sand puffs offset slightly outward so leg tip stays crisp
+      [ sideSign * 0.24,  0.14, 0.84, 0.52,  sideSign * 0.18, 0.48],
+      [ sideSign * 0.36, -0.08, 0.78, 0.46, -sideSign * 0.40, 0.44],
+      [-sideSign * 0.30,  0.10, 0.76, 0.42,  sideSign * 0.34, 0.40],
+      [ sideSign * 0.14,  0.26, 0.72, 0.48,  sideSign * 0.68, 0.38],
+    ];
+    for (let k = 0; k < specs.length; k++) {
+      const [dx, dz, halfW, h, yaw, alpha] = specs[k];
+      const dustQ = footIdx * dustQuadsPerFoot + k;
+      const vBase = dustStartVert + dustQ * 4;
+      // Continuous organic drift + outward kick-up expansion when foot steps/lands; collapses to 0 when idle
+      const phase = timeSec * (1.8 + k * 0.45) + footIdx * 1.37 + k * 1.91;
+      const heightFactor = active ? Math.pow(clampedBoost, 0.68) : 0;
+      const widthFactor = active ? (0.45 + 0.55 * heightFactor) : 0;
+      const driftX = sideSign * (0.04 + 0.12 * clampedBoost) * Math.sin(phase);
+      const driftZ = (0.04 + 0.09 * clampedBoost) * Math.cos(phase * 0.85);
+      const scaleW = halfW * widthFactor * (1.0 + 0.08 * Math.sin(phase * 1.1));
+      const scaleH = h * heightFactor * (1.0 + 0.10 * Math.cos(phase * 0.9));
+      const dynAlpha = active ? alpha * clampedBoost : 0;
+      const cx = fx + dx + driftX;
+      const cz = fz + dz + driftZ;
+      const dynYaw = yaw + 0.14 * Math.sin(phase * 0.7);
+      const cosY = Math.cos(dynYaw);
+      const sinY = Math.sin(dynYaw);
+      const baseY = groundOffsetY - 0.015;
+      const corners: ReadonlyArray<readonly [number, number, number, number]> = [
+        [-scaleW, baseY, 0.51, 0.01],
+        [ scaleW, baseY, 0.99, 0.01],
+        [ scaleW, baseY + scaleH, 0.99, 0.99],
+        [-scaleW, baseY + scaleH, 0.51, 0.99],
+      ];
+      for (let c = 0; c < 4; c++) {
+        const [lx, ly, u, v] = corners[c];
+        const vi = vBase + c;
+        posArr[vi * 3] = cx + lx * cosY;
+        posArr[vi * 3 + 1] = ly;
+        posArr[vi * 3 + 2] = cz + lx * sinY;
+        colArr[vi * 4 + 3] = dynAlpha;
+        if (initAttrs) {
+          normals[vi * 3] = 0;
+          normals[vi * 3 + 1] = 0.92;
+          normals[vi * 3 + 2] = 0.39;
+          uvs[vi * 2] = u;
+          uvs[vi * 2 + 1] = v;
+          colArr[vi * 4] = 1.0;
+          colArr[vi * 4 + 1] = 0.94;
+          colArr[vi * 4 + 2] = 0.84;
+        }
+      }
+      if (initAttrs) {
+        const iBase = dustStartIndex + dustQ * 6;
+        indices[iBase] = vBase;
+        indices[iBase + 1] = vBase + 1;
+        indices[iBase + 2] = vBase + 2;
+        indices[iBase + 3] = vBase;
+        indices[iBase + 4] = vBase + 2;
+        indices[iBase + 5] = vBase + 3;
+      }
+    }
+  };
+  for (let i = 0; i < footZones.length; i++) {
+    writeDustQuadsForFoot(positions, colors, i, footZones[i][0], footZones[i][1], true, 0, 0);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 4));
+  geo.setIndex(new THREE.BufferAttribute(indices, 1));
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+
+  const tex = createFootDustTexture();
+  // Unlit MeshBasicMaterial + NormalBlending so hall torchlight NEVER turns the pale sand dust orange
+  // and NO additive blending is used (Round 11 Point 7).
+  const mat = new THREE.MeshBasicMaterial({
+    name: 'scorpion_foot_dust_fx_mat',
+    map: tex,
+    vertexColors: true,
+    transparent: true,
+    opacity: 1.0,
+    blending: THREE.NormalBlending,
+    // Keep depthTest: true so intervening plinths, pillars, statues, walls, and stone floor
+    // ALWAYS occlude foot/body shadows. Render order:
+    //   0: arch_floor, plinths, pillars, walls (opaque, depthWrite: true)
+    //   2: arch_sand (transparent, depthWrite: false)
+    //   3: scorpion_foot_dust_fx (depthTest: true, depthWrite: false, 3x3 sand-conformed)
+    //   4: scorpion body & plated legs (opaque, depthTest: true, depthWrite: true)
+    // Thus intervening plinths/pillars occlude shadows via depth test, arch_sand never punches
+    // pale cutouts into shadows, and scorpion body/nearer plated legs always draw cleanly in front!
+    depthTest: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+    fog: false,
+    side: THREE.DoubleSide,
+  });
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'scorpion_foot_dust_fx';
+  mesh.renderOrder = 3;
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  mesh.frustumCulled = false;
+  const dustStandIn = isPartStandIn('scorpion.giant-scorpion-dust-fx');
+  mesh.userData.unit = 'scorpion';
+  mesh.userData.partId = 'scorpion.giant-scorpion-dust-fx';
+  mesh.userData.isStandIn = dustStandIn;
+  mesh.userData.standin = dustStandIn;
+  // Allow ScorpionRig to snap the 8 per-foot contact shadows to exact planted foot XZ positions at every tick
+  const bodyQuadCount = bodyOvals.length;
+  const footCount = footZones.length;
+  const writeConformedGrid = (
+    arr: Float32Array,
+    colArr: Float32Array,
+    patchIdx: number,
+    cxCenter: number,
+    czCenter: number,
+    rx: number,
+    rz: number,
+    yBias: number,
+    alpha: number | null,
+    fallbackGOff: number,
+    sampleFn?: (lx: number, lz: number) => number,
+  ) => {
+    const vBase = patchIdx * VERTS_PER_SHADOW;
+    for (let gy = 0; gy <= GRID_N; gy++) {
+      const fy = gy / GRID_N;
+      const lz = (fy * 2 - 1) * rz;
+      for (let gx = 0; gx <= GRID_N; gx++) {
+        const fx = gx / GRID_N;
+        const lx = (fx * 2 - 1) * rx;
+        const vi = vBase + gy * (GRID_N + 1) + gx;
+        const wx = cxCenter + lx;
+        const wz = czCenter + lz;
+        const gOff = sampleFn ? Math.max(0, sampleFn(wx, wz)) : fallbackGOff;
+        arr[vi * 3] = wx;
+        arr[vi * 3 + 1] = gOff + yBias;
+        arr[vi * 3 + 2] = wz;
+        if (alpha !== null) {
+          colArr[vi * 4 + 3] = alpha;
+        }
+      }
+    }
+  };
+  mesh.userData.updateFootShadows = (
+    feetLocalXZ: ReadonlyArray<readonly [number, number]>,
+    timeSec = 0,
+    footKickBoosts?: ReadonlyArray<number>,
+    footLifts?: ReadonlyArray<number>,
+    footGroundOffsets?: ReadonlyArray<number>,
+    sampleGroundOffsetAtLocalXZ?: (lx: number, lz: number) => number,
+  ) => {
+    const posAttr = geo.getAttribute('position') as THREE.BufferAttribute;
+    const colAttr = geo.getAttribute('color') as THREE.BufferAttribute;
+    const arr = posAttr.array as Float32Array;
+    const colArr = colAttr.array as Float32Array;
+    const count = Math.min(footCount, feetLocalXZ.length);
+    // Conform thorax & claw shadow 3x3 grids to exact floor/sand slope so no flat quad cuts into side sand banks
+    if (sampleGroundOffsetAtLocalXZ) {
+      for (let b = 0; b < bodyQuadCount; b++) {
+        const [bcx, bcz, brx, brz, byLift] = bodyOvals[b];
+        writeConformedGrid(arr, colArr, b, bcx, bcz, brx, brz, byLift, null, 0, sampleGroundOffsetAtLocalXZ);
+      }
+    }
+    for (let i = 0; i < count; i++) {
+      const [fx, fz] = feetLocalXZ[i];
+      const lift = footLifts ? Math.max(0, footLifts[i] ?? 0) : 0;
+      const gOff = footGroundOffsets ? Math.max(0, footGroundOffsets[i] ?? 0) : 0;
+      // Lift-responsive shadows: tight contact core fades out by 10 cm lift; cast halo widens & softens
+      const coreFade = Math.pow(Math.max(0, 1 - lift / 0.10), 2.4);
+      const haloFrac = Math.min(1, lift / 0.28);
+      const haloR = 0.48 + 0.22 * haloFrac;
+      const haloAlpha = 0.72 * (1 - 0.74 * haloFrac);
+      const coreR = 0.24 + 0.05 * (1 - coreFade);
+      const coreAlpha = 0.96 * coreFade;
+
+      writeConformedGrid(
+        arr,
+        colArr,
+        bodyQuadCount + i,
+        fx,
+        fz,
+        haloR,
+        haloR,
+        0.008,
+        haloAlpha,
+        gOff,
+        sampleGroundOffsetAtLocalXZ,
+      );
+      writeConformedGrid(
+        arr,
+        colArr,
+        bodyQuadCount + footCount + i,
+        fx,
+        fz,
+        coreR,
+        coreR,
+        0.008,
+        coreAlpha,
+        gOff,
+        sampleGroundOffsetAtLocalXZ,
+      );
+      const boost = footKickBoosts ? (footKickBoosts[i] ?? 0) : 0;
+      writeDustQuadsForFoot(arr, colArr, i, fx, fz, false, timeSec, boost, gOff);
+    }
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
+  };
+  const memoryBytes =
+    positions.byteLength +
+    normals.byteLength +
+    uvs.byteLength +
+    colors.byteLength +
+    indices.byteLength +
+    (tex.image?.data?.byteLength ?? 256 * 128 * 4);
+  return { mesh, geo, mat, tex, memoryBytes };
+}
+
 /**
- * Loads the Blender-built hero scorpion GLB and baked 1024x1024 PBR maps,
+ * Loads the Blender-built hero scorpion GLB and baked PBR maps,
  * then swaps every matching mesh in `root` to the sculpted hero geometry and
- * obsidian-black chitin PBR material (zero emissive, isStandIn = false).
+ * obsidian-black chitin PBR material (zero emissive; stand-in flag from parts register).
  */
 export async function loadScorpionHeroIntoRig(
   root: THREE.Object3D,
@@ -121,6 +585,27 @@ export async function loadScorpionHeroIntoRig(
     loadTexture(texLoader, SCORPION_MAP_URLS.orm, THREE.NoColorSpace),
   ]);
 
+  const resolvePartWeights = (meshName: string): readonly [number, number, number] => {
+    if (!SCORPION_PART_AWARE_FINISH) {
+      return [0.0, 1.0, 0.0];
+    }
+    // [pincerHeroWeight, carapaceDorsalWeight, darkRecessLegWeight]
+    if (meshName.includes('claw_palm') || meshName.includes('claw_movable')) {
+      return [1.0, 0.0, 0.0];
+    }
+    if (meshName.includes('claw_forearm')) {
+      return [0.42, 0.0, 0.58];
+    }
+    if (meshName.includes('claw_upper')) {
+      return [0.0, 0.0, 0.95];
+    }
+    if (meshName.includes('leg_')) {
+      return [0.0, 0.0, 0.78];
+    }
+    // Carapace, chelicerae, dorsal tail rings & telson
+    return [0.0, 1.0, 0.0];
+  };
+
   const geometries = new Map<string, THREE.BufferGeometry>();
   gltfScene.traverse((obj) => {
     if (obj instanceof THREE.Mesh && obj.geometry instanceof THREE.BufferGeometry) {
@@ -130,6 +615,39 @@ export async function loadScorpionHeroIntoRig(
       const uv = geo.getAttribute('uv');
       if (uv && !geo.getAttribute('uv1')) {
         geo.setAttribute('uv1', uv);
+      }
+      // Tag per-vertex part weights so a single zero-extra-draw-call material separates
+      // firelit foreground pincers, sculpted dorsal armor plates, darker recessed shoulders/legs,
+      // and the isolated R30 head/pincer junction response (eyes, chelicerae, anterior brow & dusty forearm crest).
+      const posAttr = geo.getAttribute('position');
+      if (posAttr) {
+        const [pw, dw, rw] = resolvePartWeights(key);
+        const partArr = new Float32Array(posAttr.count * 3);
+        const headJuncArr = new Float32Array(posAttr.count * 2);
+        const isEyesOrChelicera =
+          key === 'scorpion_eyes' ||
+          key === 'scorpion_chelicera_jaw_L' ||
+          key === 'scorpion_chelicera_jaw_R';
+        const isCarapace = key === 'scorpion_carapace';
+        const armJuncW = key.includes('claw_forearm')
+          ? 1.0
+          : key.includes('claw_upper')
+            ? 0.55
+            : 0.0;
+        const smooth = (e0: number, e1: number, x: number) => {
+          const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+          return t * t * (3 - 2 * t);
+        };
+        for (let i = 0; i < posAttr.count; i++) {
+          partArr[i * 3] = pw;
+          partArr[i * 3 + 1] = dw;
+          partArr[i * 3 + 2] = rw;
+          const headW = 0.0; // R31 Trial 2: untreated head (only pincer-arm separation active)
+          headJuncArr[i * 2] = headW;
+          headJuncArr[i * 2 + 1] = armJuncW;
+        }
+        geo.setAttribute('aScorpPart', new THREE.BufferAttribute(partArr, 3));
+        geo.setAttribute('aScorpHeadJunc', new THREE.BufferAttribute(headJuncArr, 2));
       }
       geo.computeBoundingBox();
       geo.computeBoundingSphere();
@@ -148,32 +666,301 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive glossy obsidian-brown chitin (kit/04-LOOK.md). The world has no environment map, so every
-  // highlight must come from the torches themselves: a dielectric base whose gloss is wide enough to hold a
-  // streak along each plate, a hard clear coat for the crisp glint on top of it, and an amber sheen that
-  // lifts the edges turned away from the light, so legs, pincers and the stinger part from the dark.
+  // Zero-emissive Round 25 weathered obsidian-black chitin finish (S09 / T-G / T-H / kit/04-LOOK.md):
+  // Broad broken highlights, smooth anti-aliased pebbled chitin relief, and worn mineral-ash ridges
+  // across head, back plates, and pincers while keeping deep crevices and undersides true dark obsidian.
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
+    color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.25, 1.25),
+    normalScale: new THREE.Vector2(1.05, 1.05),
     aoMap: orm,
-    aoMapIntensity: 0.6,
+    aoMapIntensity: 0.94,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,
-    metalness: 1.0,
-    ior: 1.6,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.07,
-    sheen: 0.12,
-    sheenColor: new THREE.Color(0xff9a3c),
-    sheenRoughness: 0.30,
-    specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xffd2a0),
+    metalness: 0.0,
+    ior: 1.50,
+    clearcoat: 0.42,
+    clearcoatRoughness: 0.28,
+    sheen: 0.0,
+    specularIntensity: 0.90,
+    specularColor: new THREE.Color(0xf0ece4),
+    envMapIntensity: 0.74,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
+
+  // Reversible 3D object-space chitin micro-relief (analytical anti-aliased gradient, zero Nyquist sparkle),
+  // part-aware pincer/carapace/recess definition, and directional fire-edge bevels under unchanged gallery fires.
+  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r30_head_junc_v1';
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+attribute vec3 aScorpPart;
+attribute vec2 aScorpHeadJunc;
+varying vec3 vScorpObjPos;
+varying vec3 vScorpWorldNormal;
+varying vec3 vScorpWorldPos;
+varying vec3 vScorpPart;
+varying vec2 vScorpHeadJunc;
+varying mat3 vScorpNormalMat;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vScorpObjPos = position;
+vScorpWorldNormal = normalize(mat3(modelMatrix) * objectNormal);
+vScorpWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
+vScorpPart = aScorpPart;
+vScorpHeadJunc = aScorpHeadJunc;
+vScorpNormalMat = normalMatrix;`,
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vScorpObjPos;
+varying vec3 vScorpWorldNormal;
+varying vec3 vScorpWorldPos;
+varying vec3 vScorpPart;
+varying vec2 vScorpHeadJunc;
+varying mat3 vScorpNormalMat;
+
+float scorpHash31(vec3 p) {
+  p = fract(p * 0.1031);
+  p += dot(p, p.yzx + 33.33);
+  return fract((p.x + p.y) * p.z);
+}
+
+float scorpNoise3(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float n000 = scorpHash31(i + vec3(0.0, 0.0, 0.0));
+  float n100 = scorpHash31(i + vec3(1.0, 0.0, 0.0));
+  float n010 = scorpHash31(i + vec3(0.0, 1.0, 0.0));
+  float n110 = scorpHash31(i + vec3(1.0, 1.0, 0.0));
+  float n001 = scorpHash31(i + vec3(0.0, 0.0, 1.0));
+  float n101 = scorpHash31(i + vec3(1.0, 0.0, 1.0));
+  float n011 = scorpHash31(i + vec3(0.0, 1.0, 1.0));
+  float n111 = scorpHash31(i + vec3(1.0, 1.0, 1.0));
+  float nx00 = mix(n000, n100, f.x);
+  float nx10 = mix(n010, n110, f.x);
+  float nx01 = mix(n001, n101, f.x);
+  float nx11 = mix(n011, n111, f.x);
+  float nxy0 = mix(nx00, nx10, f.y);
+  float nxy1 = mix(nx01, nx11, f.y);
+  return mix(nxy0, nxy1, f.z);
+}
+
+float scorpFbm3(vec3 p) {
+  float sum = 0.0;
+  float amp = 0.55;
+  for (int i = 0; i < 3; i++) {
+    sum += amp * scorpNoise3(p);
+    p = p * 2.05 + vec3(13.7, 7.3, 19.1);
+    amp *= 0.46;
+  }
+  return sum;
+}
+
+float scorpBumpField(vec3 p, float wBroad, float wMed) {
+  float h = 0.0;
+  // Tighter biological chitin granulation + subtle longitudinal ridge striations (not blobby)
+  if (wBroad > 0.001) h += scorpNoise3(p * 11.0) * 0.56 * wBroad;
+  if (wMed > 0.001) h += (scorpNoise3(p * 24.0) * 0.30 + scorpNoise3(p * vec3(9.0, 32.0, 9.0)) * 0.14) * wMed;
+  return h;
+}`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+vec3 scorpN = normalize(vScorpWorldNormal);
+vec3 scorpV = normalize(cameraPosition - vScorpWorldPos);
+float scorpPx = length(fwidth(vScorpObjPos));
+float scorpWBroad = smoothstep(0.065, 0.012, scorpPx);
+float scorpWMed = smoothstep(0.026, 0.005, scorpPx);
+
+// Smooth broad mottling + medium organic chitin grain (no high-frequency pixel noise)
+float scorpMacro = scorpFbm3(vScorpObjPos * 3.8);
+float scorpGrain = scorpNoise3(vScorpObjPos * 12.0) * 0.62 + scorpNoise3(vScorpObjPos * 24.0) * 0.38 * scorpWMed;
+
+// Part-aware weights: x = foreground pincer palm/jaws, y = dorsal carapace/chelicerae/tail, z = recessed shoulder & legs
+float scorpPincerW = vScorpPart.x;
+float scorpDorsalW = vScorpPart.y;
+float scorpRecessW = vScorpPart.z;
+
+// Curvature-driven plate-lip & brow-ridge mask (keeps flat carapace plates deep dark obsidian, NO uniform grey wash)
+float scorpUp = pow(clamp(scorpN.y, 0.0, 1.0), 1.85);
+float scorpCurv = smoothstep(0.014, 0.088, length(fwidth(scorpN))) * smoothstep(-0.04, 0.36, scorpN.y);
+float scorpWearBreak = smoothstep(0.26, 0.72, scorpMacro * 0.68 + scorpGrain * 0.32);
+
+// Directional fire-side grazing rim strictly on flame-facing upper/outer silhouettes (zero underside glow)
+float scorpRim = pow(1.0 - clamp(dot(scorpN, scorpV), 0.0, 1.0), 2.8) * smoothstep(-0.02, 0.48, scorpN.y);
+float scorpSideFire = smoothstep(0.18, 0.78, abs(scorpN.x)) * smoothstep(-0.05, 0.55, scorpN.y);
+
+// Cool obsidian-charcoal shift on upper chitin + crisp weathered bevels on carapace plates & pincer crests
+float scorpLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(scorpLuma * 0.94, scorpLuma * 0.92, scorpLuma * 0.90), 0.42 * smoothstep(0.0, 0.6, scorpN.y));
+
+// Deepen recessed shoulder sockets & lower legs so torso, shoulders, legs, and pincers separate in silhouette
+diffuseColor.rgb *= (1.0 - 0.44 * scorpRecessW);
+
+// Carapace & tail: keep flat centers true obsidian, lift sculpted plate bevels & lateral armor rims
+float scorpDorsalBevel = clamp((scorpCurv * 1.10 + scorpRim * 0.72 + scorpUp * 0.14) * (0.35 + 0.65 * scorpWearBreak), 0.0, 1.0) * scorpDorsalW;
+vec3 scorpDorsalTint = mix(vec3(0.068, 0.058, 0.050), vec3(0.165, 0.128, 0.092), scorpCurv * 0.50 + scorpSideFire * 0.50);
+diffuseColor.rgb = mix(diffuseColor.rgb, scorpDorsalTint, scorpDorsalBevel * 0.88);
+
+// Foreground pincers: bold fire-kissed bronze-obsidian bevels along curved outer domes, front knuckles & inner jaw crests
+float scorpPincerFront = smoothstep(0.15, 0.75, scorpN.z) * smoothstep(-0.15, 0.55, scorpN.y);
+float scorpPincerBevel = clamp((scorpCurv * 0.90 + scorpRim * 0.95 + scorpPincerFront * 0.45 + scorpUp * 0.35) * (0.50 + 0.50 * scorpWearBreak), 0.0, 1.0) * scorpPincerW;
+vec3 scorpPincerTint = mix(vec3(0.105, 0.078, 0.054), vec3(0.225, 0.156, 0.092), scorpRim * 0.45 + scorpSideFire * 0.35 + scorpPincerFront * 0.20);
+diffuseColor.rgb = mix(diffuseColor.rgb, scorpPincerTint, scorpPincerBevel * 0.86);
+
+// Subtle worn ridge on upper legs only (dampened toward grounded dark tarsus)
+float scorpWornRidge = clamp((scorpCurv * 0.42 + scorpUp * 0.14) * scorpWearBreak, 0.0, 1.0) * scorpRecessW;
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.052, 0.046, 0.042), scorpWornRidge * 0.40);
+
+// Isolated R30 head/pincer junction response (ZERO whole-creature or room brightness shift, ZERO emissive):
+// 1. Anterior brow, ocular tubercle & chelicerae: clean sculpted jet-obsidian with crisp grazing brow/fang bevels
+float scorpHeadW = vScorpHeadJunc.x;
+float scorpArmJuncW = vScorpHeadJunc.y;
+if (scorpHeadW > 0.001) {
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.022, 0.020, 0.020), 0.65 * scorpHeadW);
+  float scorpHeadEdge = clamp((scorpCurv * 1.25 + scorpRim * 1.10) * smoothstep(-0.08, 0.42, scorpN.y), 0.0, 1.0);
+  vec3 scorpHeadBevelTint = mix(vec3(0.24, 0.20, 0.16), vec3(0.42, 0.34, 0.24), scorpRim);
+  diffuseColor.rgb = mix(diffuseColor.rgb, scorpHeadBevelTint, scorpHeadEdge * 0.80 * scorpHeadW);
+}
+// 2. Flanking upper-arm / forearm dorsal crest (S09 & T-H): matte desert-sand mineral band separating head from glossy pincers
+float scorpArmDust = 0.0;
+if (scorpArmJuncW > 0.001) {
+  scorpArmDust = smoothstep(0.30, 0.76, scorpN.y) * (0.50 + 0.50 * scorpWearBreak) * scorpArmJuncW;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.52, 0.44), scorpArmDust * 0.85);
+}`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+// Part-aware broken satin roughness: crisp fire-catching satin on pincers (0.14..0.29),
+// sculpted obsidian on dorsal plates (0.22..0.44), deeper matte-satin on recessed shoulders & legs (0.40..0.62)
+float scorpNoiseR = scorpMacro * 0.68 + scorpGrain * 0.32;
+float scorpBaseRough = mix(0.22, 0.44, scorpNoiseR);
+float scorpPincerRough = mix(0.14, 0.29, scorpNoiseR);
+float scorpRecessRough = mix(0.40, 0.62, scorpNoiseR);
+float scorpPartRough = mix(scorpBaseRough, scorpPincerRough, vScorpPart.x);
+scorpPartRough = mix(scorpPartRough, scorpRecessRough, vScorpPart.z);
+// Isolated R30 head/pincer junction roughness: wet obsidian gleam on eyes/chelicerae/brow, dry matte sand on forearm crest
+scorpPartRough = mix(scorpPartRough, mix(0.08, 0.15, scorpNoiseR), vScorpHeadJunc.x * 0.92);
+scorpPartRough = mix(scorpPartRough, mix(0.72, 0.86, scorpNoiseR), scorpArmDust * 0.92);
+roughnessFactor = clamp(mix(roughnessFactor, scorpPartRough, 0.86), 0.08, 0.88);`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+float scorpEps = 0.012;
+float scorpH0 = scorpBumpField(vScorpObjPos, scorpWBroad, scorpWMed);
+vec3 scorpObjGrad = vec3(
+  scorpBumpField(vScorpObjPos + vec3(scorpEps, 0.0, 0.0), scorpWBroad, scorpWMed) - scorpH0,
+  scorpBumpField(vScorpObjPos + vec3(0.0, scorpEps, 0.0), scorpWBroad, scorpWMed) - scorpH0,
+  scorpBumpField(vScorpObjPos + vec3(0.0, 0.0, scorpEps), scorpWBroad, scorpWMed) - scorpH0
+) / scorpEps;
+// Dampen micro-bump noise on eyes/chelicerae/anterior brow so specular catchlights read cleanly (not orange-speckled)
+scorpObjGrad *= (1.0 - 0.78 * vScorpHeadJunc.x);
+vec3 scorpViewGrad = vScorpNormalMat * scorpObjGrad;
+scorpViewGrad -= normal * dot(scorpViewGrad, normal);
+normal = normalize(normal - scorpViewGrad * 0.024);`,
+      )
+      .replace(
+        '#include <clearcoat_normal_fragment_maps>',
+        `#include <clearcoat_normal_fragment_maps>
+vec3 scorpCcGrad = vScorpNormalMat * scorpObjGrad;
+scorpCcGrad -= clearcoatNormal * dot(scorpCcGrad, clearcoatNormal);
+clearcoatNormal = normalize(clearcoatNormal - scorpCcGrad * 0.018);`,
+      );
+  };
+
+  // Dedicated weathered obsidian chitin equirectangular envMap (Round 25 S09 / T-G / T-H / kit/04-LOOK.md):
+  // Deep dark cavern sides & undersides (NO uniform rim outline), broader neutral-cool upper-front vault catchlight
+  // that paints broad broken highlights across head, back plates and pincers, plus directional gallery flame streaks.
+  const buildWarmFirelitEnvTexture = (): THREE.DataTexture => {
+    const w = 128;
+    const h = 64;
+    const data = new Uint16Array(w * h * 4);
+    const toHalf = THREE.DataUtils.toHalfFloat;
+
+    const lobes: ReadonlyArray<{
+      dx: number;
+      dy: number;
+      dz: number;
+      power: number;
+      rgb: readonly [number, number, number];
+    }> = [
+      // Focused upper-front gallery vault catchlight (tighter so carapace dome stays true obsidian, not grey)
+      { dx:  0.00, dy:  0.76, dz:  0.65, power:  8.5, rgb: [1.18, 1.16, 1.14] },
+      // Overhead dorsal spine catchlight separating overlapping tergite plate lips
+      { dx:  0.00, dy:  0.96, dz:  0.28, power:  9.0, rgb: [1.45, 1.40, 1.34] },
+      // Directional gallery torch streaks (warm amber-gold fire reflections separating pincers & carapace bevels)
+      { dx: -0.78, dy:  0.40, dz:  0.48, power: 18.0, rgb: [1.95, 1.04, 0.40] },
+      { dx:  0.76, dy:  0.36, dz:  0.54, power: 20.0, rgb: [1.82, 0.96, 0.36] },
+      // Subtle upper-rear torch streak for curved metasoma tail segments
+      { dx: -0.44, dy:  0.62, dz: -0.65, power: 24.0, rgb: [1.35, 0.72, 0.28] },
+      // Soft low sandstone floor bounce so undersides remain dark obsidian without crushing
+      { dx:  0.00, dy: -0.48, dz:  0.88, power: 16.0, rgb: [0.22, 0.15, 0.08] },
+    ];
+
+    for (let y = 0; y < h; y++) {
+      const v = (y + 0.5) / h;
+      const phi = (1.0 - v) * Math.PI;
+      const sinPhi = Math.sin(phi);
+      const dy = Math.cos(phi);
+
+      for (let x = 0; x < w; x++) {
+        const u = (x + 0.5) / w;
+        const theta = (u - 0.5) * Math.PI * 2.0;
+        const dx = sinPhi * Math.sin(theta);
+        const dz = sinPhi * Math.cos(theta);
+
+        const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
+        let r = 0.018 * (1 - floorT) + 0.028 * floorT;
+        let g = 0.019 * (1 - floorT) + 0.024 * floorT;
+        let b = 0.022 * (1 - floorT) + 0.018 * floorT;
+
+        for (let i = 0; i < lobes.length; i++) {
+          const lb = lobes[i];
+          const dot = dx * lb.dx + dy * lb.dy + dz * lb.dz;
+          if (dot > 0) {
+            const wgt = Math.pow(dot, lb.power);
+            r += lb.rgb[0] * wgt;
+            g += lb.rgb[1] * wgt;
+            b += lb.rgb[2] * wgt;
+          }
+        }
+
+        const idx = (y * w + x) * 4;
+        data[idx] = toHalf(r);
+        data[idx + 1] = toHalf(g);
+        data[idx + 2] = toHalf(b);
+        data[idx + 3] = toHalf(1.0);
+      }
+    }
+
+    const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.LinearSRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    return tex;
+  };
+
+  const localEnvTex = buildWarmFirelitEnvTexture();
+  material.envMap = localEnvTex;
 
   let swappedMeshes = 0;
   root.traverse((obj) => {
@@ -185,17 +972,35 @@ export async function loadScorpionHeroIntoRig(
 
     obj.geometry = heroGeo;
     obj.material = material;
+    // Render opaque scorpion meshes at renderOrder = 4 (AFTER arch_sand=2 and depth-tested
+    // scorpion_foot_dust_fx=3) so the body and nearer plated feet ALWAYS draw in front of
+    // every foot/body shadow, while intervening plinths/pillars (renderOrder=0) occlude both!
+    obj.renderOrder = 4;
     obj.castShadow = true;
     obj.receiveShadow = true;
     const standin = isPartStandIn('scorpion.giant-scorpion');
     obj.userData.partId = 'scorpion.giant-scorpion';
     obj.userData.isStandIn = standin;
     obj.userData.standin = standin;
-    obj.userData.heroAsset = 'blender_scorpion_r1';
+    obj.userData.heroAsset = 'blender_scorpion_r10';
     swappedMeshes += 1;
   });
 
-  const textures = [albedo, normal, orm] as const;
+  // Attach single-draw-call soft sand-coloured foot dust puffs (total draw calls = 35 <= 35)
+  const existingDust = root.getObjectByName('scorpion_foot_dust_fx');
+  if (existingDust) {
+    root.remove(existingDust);
+  }
+  const footDust = buildFootDustMesh();
+  const bodyObj = root.getObjectByName('scorpion_body');
+  if (bodyObj) {
+    // Anchor immediately to the scorpion's current floor XZ and yaw (y = GALLERY_FLOOR_Y = -3.5)
+    footDust.mesh.position.set(bodyObj.position.x, -3.5, bodyObj.position.z);
+    footDust.mesh.rotation.set(0, bodyObj.rotation.y, 0);
+  }
+  root.add(footDust.mesh);
+
+  const textures = [albedo, normal, orm, footDust.tex, localEnvTex] as const;
 
   return {
     geometries,
@@ -203,6 +1008,9 @@ export async function loadScorpionHeroIntoRig(
     textures,
     swappedMeshes,
     dispose: () => {
+      root.remove(footDust.mesh);
+      footDust.geo.dispose();
+      footDust.mat.dispose();
       for (const geo of geometries.values()) {
         geo.dispose();
       }
