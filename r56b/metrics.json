@@ -1,0 +1,56 @@
+{
+  "film_look_full_installed_vs_r56b": {
+    "mean_abs": 1.56952,
+    "pct_gt_2": 13.3726,
+    "pct_gt_8": 8.5725,
+    "max_abs": 125
+  },
+  "film_look_full_r54b_vs_r56b": {
+    "mean_abs": 0.26797,
+    "pct_gt_2": 2.9881,
+    "pct_gt_8": 1.8436,
+    "max_abs": 104
+  },
+  "film_look_upper_kings_ceiling_dust_control": {
+    "mean_abs": 0.01611,
+    "pct_gt_2": 0.0677,
+    "pct_gt_8": 0.0,
+    "max_abs": 8
+  },
+  "film_look_far_center_bay_control": {
+    "mean_abs": 0.13141,
+    "pct_gt_2": 2.0883,
+    "pct_gt_8": 0.3145,
+    "max_abs": 13
+  },
+  "film_look_near_left_base_roi": {
+    "mean_abs": 10.26522,
+    "pct_gt_2": 81.5735,
+    "pct_gt_8": 56.5618,
+    "max_abs": 106
+  },
+  "film_look_near_right_base_roi": {
+    "mean_abs": 9.57478,
+    "pct_gt_2": 80.3029,
+    "pct_gt_8": 56.5059,
+    "max_abs": 125
+  },
+  "control_bay2_far_full_installed_vs_r56b": {
+    "mean_abs": 0.00262,
+    "pct_gt_2": 0.0012,
+    "pct_gt_8": 0.0,
+    "max_abs": 4
+  },
+  "traverse_left_r54b_vs_r56b": {
+    "mean_abs": 0.67917,
+    "pct_gt_2": 6.8307,
+    "pct_gt_8": 4.3056,
+    "max_abs": 153
+  },
+  "traverse_right_r54b_vs_r56b": {
+    "mean_abs": 0.41187,
+    "pct_gt_2": 4.7378,
+    "pct_gt_8": 3.1128,
+    "max_abs": 152
+  }
+}
