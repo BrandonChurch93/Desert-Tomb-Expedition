@@ -1,0 +1,40 @@
+36d08c788c846a4c7e0221d588eaa0d1114015b061c4990d2843f1303cd73ed7  r47b_3way_look.png
+f2566c0cfe35a4b9325dfec7fac3aab775b5839fb5b185a426d316403890b477  r47b_3way_near_left_1.png
+6be7614ec4e00a8c24794df1d8d70ac0e8d8e5fd903559e4b78078ac3b338d7e  r47b_3way_near_left_2.png
+78f1cb2dfe1fd59e302f4903f92809ffa265c278152dc9cf024a27ccdbfaac89  r47b_3way_near_right_1.png
+aec4318185688a42c77261406fb7a1b220b43126190b3fedebd39fc8d005a6d8  r47b_3way_near_right_2.png
+c106ceb5825aea600be10f0201cb7edb770a1cdc552e3425a5dda988bdc8817e  r47b_main_look.png
+450616bb916e2816510abfa3eb5cdca5e111f9fc1b0c0af4e73c5a452453b5b3  r47b_main_near_left_1.png
+29df3c3853edd391c4c2ebaa8a81174f127365ca1cd03ff2e636d478783b8ff7  r47b_main_near_left_2.png
+9b1db2c955b2f422151612169a3b4e6a0645a1e7f315114f8f7d94772a0763a3  r47b_main_near_right_1.png
+9ad82b2469e153004f37a907d7292888a5f5be29ca6f789712a554af1de43c93  r47b_main_near_right_2.png
+c8a675e1542b84f48fc3b67e7026134b344b8004db9631f85d76a84fbe918ebb  r47b_rough_look.png
+14f8677c2cb74491c6c7fee2b4a90fec0a5fee96e9122e7120d733a83ecb2d8a  r47b_rough_near_left_1.png
+7af9f2b01e159c002359d9a237614dc3eeef9cfaffd98a9bb2f4e592044cfea6  r47b_rough_near_left_2.png
+55def3f51b3de7cc2a154a950758d730fdcf7a7c7dacf8bb031353af95345624  r47b_rough_near_right_1.png
+15cf203befff604debfb577202538cd5d8bd0ec209f68809440d1a93e279570e  r47b_rough_near_right_2.png
+ff8046cffb75988c3e7c7e8661352df6dc495140602e61aa0e302bba2319162c  r47b_trial5_film_look.png
+ccd4151e06bec2a3a76597e4ca0abf12f7f6b82f4db51db9c84ce12ca2234176  r47b_trial5_film_near_left_1.png
+90b0e6a196ad8ce6c41997a6188a99a8494cce8aaac9045a59874fe5bb3a3c5f  r47b_trial5_film_near_left_2.png
+b4a648193859da8444351217f29db94e54ad93ad12689b4764e88c749b052852  r47b_trial5_film_near_right_1.png
+18fe1c2641f06f8da3182db6de9f04baa1aedf5e4e6f850d8d7d9fa1dfeb3f18  r47b_trial5_film_near_right_2.png
+-rw-r--r-- 1 user user 3423400 Dec  6 07:17 r47b_3way_look.png
+-rw-r--r-- 1 user user 3245847 Dec  6 07:17 r47b_3way_near_left_1.png
+-rw-r--r-- 1 user user 3129545 Dec  6 07:17 r47b_3way_near_left_2.png
+-rw-r--r-- 1 user user 3181533 Dec  6 07:17 r47b_3way_near_right_1.png
+-rw-r--r-- 1 user user 3076131 Dec  6 07:17 r47b_3way_near_right_2.png
+-rw-r--r-- 1 user user 1446456 Dec  6 07:17 r47b_main_look.png
+-rw-r--r-- 1 user user 1422747 Dec  6 07:17 r47b_main_near_left_1.png
+-rw-r--r-- 1 user user 1341010 Dec  6 07:17 r47b_main_near_left_2.png
+-rw-r--r-- 1 user user 1365352 Dec  6 07:17 r47b_main_near_right_1.png
+-rw-r--r-- 1 user user 1317612 Dec  6 07:17 r47b_main_near_right_2.png
+-rw-r--r-- 1 user user 1416353 Dec  6 07:17 r47b_rough_look.png
+-rw-r--r-- 1 user user 1291592 Dec  6 07:17 r47b_rough_near_left_1.png
+-rw-r--r-- 1 user user 1278585 Dec  6 07:17 r47b_rough_near_left_2.png
+-rw-r--r-- 1 user user 1291129 Dec  6 07:17 r47b_rough_near_right_1.png
+-rw-r--r-- 1 user user 1279928 Dec  6 07:17 r47b_rough_near_right_2.png
+-rw-r--r-- 1 user user 1358514 Dec  6 07:17 r47b_trial5_film_look.png
+-rw-r--r-- 1 user user 1222222 Dec  6 07:17 r47b_trial5_film_near_left_1.png
+-rw-r--r-- 1 user user 1200894 Dec  6 07:17 r47b_trial5_film_near_left_2.png
+-rw-r--r-- 1 user user 1205474 Dec  6 07:17 r47b_trial5_film_near_right_1.png
+-rw-r--r-- 1 user user 1202462 Dec  6 07:17 r47b_trial5_film_near_right_2.png
