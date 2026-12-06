@@ -17,3 +17,6 @@ shadow34.py (his own body only, to torch left_2 1.83 m): up-tilted far-fist poin
 Slips: see r34_slips.txt.
 TE 44.7/52.1 (+6.5/+5.0): R32 with R25's even occlusion (R25's fist occlusion is 0.804 everywhere) stands at R25's level 43.7/52.9 within 1 L*: R32's darkening against R25 = round 32's occlusion written into the finger gaps.
 FLENMA 67.9/64.4 (fist - forearm +3.6/+0.8): all four set to the forearm's -> fist at forearm level; no remainder over 4 L* in the median.
+TLENMA 67.6/64.9: R32 = F within 0.5 with all four equal. FC 50.4/59.9 (colour alone +10.2/+10.0; roughness adds +0.3/+0.8). Far fist hue 64 (T, F, R25 65) against forearm 72, near fist 72 (R25 66).
+FLENM 58.5/54.7 (fist - forearm -5.8/-8.9): the three named causes together leave this remainder; the colour map closes it (FLENMA +3.6/+0.8).
+TNM 55.1/54.5 (+16.9/+7.4).
