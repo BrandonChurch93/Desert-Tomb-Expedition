@@ -264,4 +264,62 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
     roughBridge.dispose();
     filmBridge.dispose();
   });
+
+  it('R3 sunburst direction: confirms all 13 sculpted relief ribs on both faces radiate outward from the sun hub', () => {
+    const bridge = buildBridgeUnit({ seed: 1, tier: 'film' });
+    const bladeMesh = bridge.blades[0].bladeMesh;
+    expect(bladeMesh).toBeDefined();
+
+    // Blade local coordinates match buildSingleBladeGeometry:
+    // depth = spec.depth * 1.12, thick = spec.thickness * 1.1, topY = depth * 0.46, hub at (0, topY - 0.08).
+    const spec = BRIDGE_BLADES[0];
+    const depth = spec.depth * 1.12;
+    const thick = spec.thickness * 1.1;
+    const topY = depth * 0.46;
+    const hubX = 0;
+    const hubY = topY - 0.08;
+    const ribLen = depth * 0.56;
+    const halfLen = ribLen * 0.5;
+    const midDist = 0.21 + ribLen * 0.46;
+
+    const pos = bladeMesh.geometry.attributes.position as THREE.BufferAttribute;
+    const ribCount = 13;
+
+    // For both faces (-1 rear, +1 front) and every rib, verify vertices exist near both
+    // the inner hub-side end and outer rim-side end along the true radial ray (+cos(a), -sin(a)),
+    // proving the rib long axis is collinear with the radial ray rather than inverted.
+    for (const face of [-1, 1]) {
+      const zExpected = face * (thick * 0.48);
+      for (let r = 0; r < ribCount; r++) {
+        const frac = (r + 0.5) / ribCount;
+        const a = Math.PI * 0.09 + frac * Math.PI * 0.82;
+        const dx = Math.cos(a);
+        const dy = -Math.sin(a);
+        const innerX = hubX + dx * (midDist - halfLen);
+        const innerY = hubY + dy * (midDist - halfLen);
+        const outerX = hubX + dx * (midDist + halfLen);
+        const outerY = hubY + dy * (midDist + halfLen);
+
+        let minInnerDist = Infinity;
+        let minOuterDist = Infinity;
+        for (let i = 0; i < pos.count; i++) {
+          const vz = pos.getZ(i);
+          if (Math.abs(vz - zExpected) > 0.025) continue;
+          const vx = pos.getX(i);
+          const vy = pos.getY(i);
+          const di = Math.hypot(vx - innerX, vy - innerY);
+          const do_ = Math.hypot(vx - outerX, vy - outerY);
+          if (di < minInnerDist) minInnerDist = di;
+          if (do_ < minOuterDist) minOuterDist = do_;
+        }
+
+        // BoxGeometry half-width is 0.014 m, so true radial endpoints have vertices within 0.02 m.
+        // Inverted ribs (a - PI/2) miss outer/inner endpoints by >0.15 m on all non-center ribs.
+        expect(minInnerDist).toBeLessThan(0.025);
+        expect(minOuterDist).toBeLessThan(0.025);
+      }
+    }
+
+    bridge.dispose();
+  });
 });
