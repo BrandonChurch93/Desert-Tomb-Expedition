@@ -14,7 +14,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { normalise, tick, report, scoresFromProgress } from './lib/clock-core.mjs';
+import { normalise, tick, report, formatQualityHours, scoresFromProgress } from './lib/clock-core.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const config = JSON.parse(readFileSync(join(root, 'config/showcase.json'), 'utf8'));
@@ -54,14 +54,7 @@ const r = report(clock, config, now);
 const s = scoresFromProgress(readFileSync(join(root, 'kit/PROGRESS.md'), 'utf8'));
 const out = [];
 out.push(`Quality clock of ${config.name}, ${mt(new Date(now))}`);
-let state;
-if (!r.started) state = 'not started: it starts when the first unit has no stand-in left in it';
-else if (r.usedUp) state = 'used up';
-else if (r.waitingForBrandon) state = 'standing: the build waits for Brandon';
-else state = r.running ? 'running: the quality team is working' : 'standing: the quality team is not working';
-out.push(`- Quality hours: ${h(r.usedHours)} used of ${r.limitHours}, ${h(r.leftHours)} left. The clock is ${state}.`);
-if (r.leftBeforeBuildDoneHours !== null) out.push(`- Half is held back for the finished film: until the build team has finished, ${h(r.halfHours)} hours may be used, and ${h(r.leftBeforeBuildDoneHours)} of those are left${r.halfReached ? '. That half is used: quality work rests until the build team has finished' : ''}.`);
-else out.push('- The build team has finished: the half held back is in use for the finished film.');
+out.push(`- ${formatQualityHours(r)}`);
 if (s.lowest) {
   const notJudged = s.units.length - s.judged.length;
   out.push(`- Project's score: ${s.lowest.score} of 10, the lowest unit${notJudged ? ` judged so far (${notJudged} of ${s.units.length} units not judged yet)` : ''}. The aim is ${config.quality.aim}, the minimum ${config.quality.minimum}.`);
