@@ -211,25 +211,25 @@ def main() -> None:
     best_score = -1e9
     for rx in (-0.28, -0.26, -0.24, -0.22):
         for ry in (-0.18, -0.15, -0.12):
-            for rz in (0.36, 0.38, 0.40, 0.42):
-                for px in (9.24, 9.26, 9.28, 9.30, 9.32, 9.34, 9.36):
+            for rz in (0.28, 0.30, 0.32, 0.34, 0.36):
+                for px in (9.68, 9.72, 9.76, 9.80, 9.84):
                     res = evaluate_pose(verts, px, (rx, ry, rz))
                     if res["back_shoulder_wall_gap_m"] > 0.002:
                         continue
                     if res["right_sole_floor_gap_m"] > 0.002:
                         continue
-                    if res["wheel_min_clearance_m"] < 0.025:
+                    if res["wheel_min_clearance_m"] < 0.035:
                         continue
                     if res["crown_wall_gap_m"] < 0.012:
                         continue
-                    # Reward broad planted sole span, broad back/shoulder wall contact, and keeping close to S05 lean (rx=-0.26, rz=0.40, px=9.28)
+                    # Reward broad planted sole span, broad back/shoulder wall contact, and keeping close to S05 wheel pocket
                     wall_n = sum(res["wall_contact_verts_within_3mm"].values())
                     score = (
                         res["right_sole_planted_span_m"] * 25.0
                         + min(res["right_sole_planted_verts_within_6mm"], 80) * 0.05
                         + min(wall_n, 40) * 0.08
-                        - abs(px - 9.28) * 14.0
-                        - abs(rz - 0.40) * 6.0
+                        - abs(px - 9.74) * 18.0
+                        - abs(rz - 0.34) * 6.0
                     )
                     if score > best_score:
                         best_score = score
