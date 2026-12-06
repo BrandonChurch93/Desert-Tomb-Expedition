@@ -3,6 +3,7 @@ import { LAYOUT_AREAS } from '../scenes/colliders';
 import {
   FILM_SHOTS,
   auditAllFilmShots,
+  auditBurialMaskSightline,
   auditFilmShot,
   getFilmShotById,
   rayLayoutSolidHit,
@@ -112,5 +113,55 @@ describe('src/capture/filmShots — Full-world 13-shot film camera & framing aud
       expect(b.lookAt).toEqual([...shot.endLookAt]);
       expect(m1).toEqual(m2);
     }
+  });
+
+  it('separates camera_facing_stone from lid_hiding_mask in the burial chamber sightline audit', () => {
+    // 1. Original autopilot eye on open -x side facing the North gold wall (yaw=0, pitch=-0.1) -> camera_facing_stone
+    const origWallEye = auditBurialMaskSightline({
+      pos: [-1.312, -1.35, -110.25],
+      forward: [0, Math.sin(-0.1), -Math.cos(-0.1)],
+      vfovDeg: 60,
+      lidOpenProgress: 1.0,
+    });
+    expect(origWallEye.status).toBe('camera_facing_stone');
+    expect(origWallEye.maskInFrustum).toBe(false);
+    expect(origWallEye.lidBlocksCenter).toBe(false);
+
+    // 2. Original S11 film shot on +x side with lid 100% open -> lid_hiding_mask (mask in frustum, blocked by +x lid)
+    const origS11End = sampleFilmShotCamera(getFilmShotById('S11'), 1);
+    const origS11Audit = auditBurialMaskSightline({
+      pos: origS11End.pos,
+      forward: [
+        origS11End.lookAt[0] - origS11End.pos[0],
+        origS11End.lookAt[1] - origS11End.pos[1],
+        origS11End.lookAt[2] - origS11End.pos[2],
+      ],
+      vfovDeg: origS11End.vfovDeg,
+      lidOpenProgress: 1.0,
+    });
+    expect(origS11Audit.status).toBe('lid_hiding_mask');
+    expect(origS11Audit.maskInFrustum).toBe(true);
+    expect(origS11Audit.lidBlocksCenter).toBe(true);
+
+    // 3. Eye-level autopilot aimed at mask: blocked by lid during early slide (0.25), clear when lid open (1.0)
+    const eyeAimDir: [number, number, number] = [0 - -1.312, -2.475 - -1.35, -111.188 - -110.25];
+    const earlyLid = auditBurialMaskSightline({
+      pos: [-1.312, -1.35, -110.25],
+      forward: eyeAimDir,
+      vfovDeg: 60,
+      lidOpenProgress: 0.25,
+    });
+    expect(earlyLid.status).toBe('lid_hiding_mask');
+    expect(earlyLid.maskInFrustum).toBe(true);
+
+    const openLid = auditBurialMaskSightline({
+      pos: [-1.312, -1.35, -110.25],
+      forward: eyeAimDir,
+      vfovDeg: 60,
+      lidOpenProgress: 1.0,
+    });
+    expect(openLid.status).toBe('clear');
+    expect(openLid.lidBlocksCenter).toBe(false);
+    expect(openLid.rimBlocksCenter).toBe(false);
   });
 });

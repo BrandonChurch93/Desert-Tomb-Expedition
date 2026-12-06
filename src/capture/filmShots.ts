@@ -4,6 +4,7 @@
 
 import { LAYOUT_AREAS, floorHeightAt, type LayoutSolid } from '../scenes/colliders';
 import type { Vec3 } from '../walk/state-table';
+import { BURIAL_MASK, BURIAL_SARCOPHAGUS } from '../world/burial/spec';
 
 export type FilmShotId =
   | 'S01'
@@ -554,4 +555,130 @@ export function auditFilmShot(shot: FilmShotSpec, samples = 25): FilmShotAuditRe
 /** Audit all 14 canonical showcase film shots (S01 through S13b). */
 export function auditAllFilmShots(samples = 25): FilmShotAuditResult[] {
   return FILM_SHOTS.map((shot) => auditFilmShot(shot, samples));
+}
+
+export type BurialSightlineStatus =
+  | 'clear'
+  | 'camera_facing_stone'
+  | 'lid_hiding_mask'
+  | 'rim_occluding_mask';
+
+export interface BurialSightlineAuditResult {
+  readonly status: BurialSightlineStatus;
+  readonly maskInFrustum: boolean;
+  readonly offAxisDeg: number;
+  readonly lidBlocksCenter: boolean;
+  readonly rimBlocksCenter: boolean;
+  readonly wallBlocksCenter: boolean;
+  readonly lidOpenProgress: number;
+}
+
+function rayAabbHit(
+  origin: readonly [number, number, number],
+  dir: readonly [number, number, number],
+  center: readonly [number, number, number],
+  size: readonly [number, number, number],
+): number | null {
+  let tMin = -Infinity;
+  let tMax = Infinity;
+  for (let i = 0; i < 3; i++) {
+    const bMin = center[i] - size[i] / 2;
+    const bMax = center[i] + size[i] / 2;
+    if (Math.abs(dir[i]) < 1e-8) {
+      if (origin[i] < bMin || origin[i] > bMax) return null;
+    } else {
+      let t1 = (bMin - origin[i]) / dir[i];
+      let t2 = (bMax - origin[i]) / dir[i];
+      if (t1 > t2) [t1, t2] = [t2, t1];
+      tMin = Math.max(tMin, t1);
+      tMax = Math.min(tMax, t2);
+      if (tMin > tMax) return null;
+    }
+  }
+  return tMax >= 0.005 ? Math.max(0.005, tMin) : null;
+}
+
+/**
+ * Audit a burial-chamber camera pose against the resting gold burial mask,
+ * separating a camera facing stone/wall (mask outside frustum or behind an architectural wall)
+ * from the sliding black granite sarcophagus lid hiding the mask.
+ */
+export function auditBurialMaskSightline(opts: {
+  readonly pos: readonly [number, number, number];
+  readonly forward: readonly [number, number, number];
+  readonly vfovDeg: number;
+  readonly aspect?: number;
+  readonly lidOpenProgress: number;
+}): BurialSightlineAuditResult {
+  const aspect = opts.aspect ?? 16 / 9;
+  const lidFrac = Math.max(0, Math.min(1, opts.lidOpenProgress));
+  const target = BURIAL_MASK.centre;
+
+  const dx = target[0] - opts.pos[0];
+  const dy = target[1] - opts.pos[1];
+  const dz = target[2] - opts.pos[2];
+  const dist = Math.hypot(dx, dy, dz);
+  const rd: [number, number, number] = dist > 1e-6 ? [dx / dist, dy / dist, dz / dist] : [0, 0, -1];
+
+  const flen = Math.hypot(opts.forward[0], opts.forward[1], opts.forward[2]) || 1;
+  const fwd: [number, number, number] = [opts.forward[0] / flen, opts.forward[1] / flen, opts.forward[2] / flen];
+  const cosAngle = Math.max(-1, Math.min(1, fwd[0] * rd[0] + fwd[1] * rd[1] + fwd[2] * rd[2]));
+  const offAxisDeg = (Math.acos(cosAngle) * 180) / Math.PI;
+  const halfVfovRad = (opts.vfovDeg * Math.PI) / 360;
+  const halfDiagDeg = (Math.atan(Math.hypot(Math.tan(halfVfovRad) * aspect, Math.tan(halfVfovRad))) * 180) / Math.PI;
+  const maskInFrustum = offAxisDeg <= halfDiagDeg;
+
+  // Check architectural walls in Area 8
+  const area8 = LAYOUT_AREAS.find((a) => a.id === '8');
+  let wallBlocksCenter = false;
+  if (area8) {
+    for (const solid of area8.solids) {
+      if (solid.kind !== 'wall' && solid.kind !== 'pillar' && solid.kind !== 'rock') continue;
+      if (solid.moves) continue;
+      const hit = rayLayoutSolidHit(opts.pos, rd, solid);
+      if (hit !== null && hit < dist - 0.08) {
+        wallBlocksCenter = true;
+        break;
+      }
+    }
+  }
+
+  // Check moving sarcophagus lid at exact lidOpenProgress
+  const lidCentre: [number, number, number] = [
+    BURIAL_SARCOPHAGUS.lidRestCentre[0] + lidFrac * BURIAL_SARCOPHAGUS.lidMaxSlideX,
+    BURIAL_SARCOPHAGUS.lidRestCentre[1],
+    BURIAL_SARCOPHAGUS.lidRestCentre[2],
+  ];
+  const lidHit = rayAabbHit(opts.pos, rd, lidCentre, BURIAL_SARCOPHAGUS.lidSize);
+  const lidBlocksCenter = lidHit !== null && lidHit < dist - 0.02;
+
+  // Check west trough rim (open-side rim clearance)
+  const wThick = BURIAL_SARCOPHAGUS.wallThickness;
+  const westRimCentre: [number, number, number] = [
+    BURIAL_SARCOPHAGUS.boxCentre[0] - BURIAL_SARCOPHAGUS.boxSize[0] / 2 + wThick / 2,
+    BURIAL_SARCOPHAGUS.boxCentre[1],
+    BURIAL_SARCOPHAGUS.boxCentre[2],
+  ];
+  const westRimSize: [number, number, number] = [wThick, BURIAL_SARCOPHAGUS.boxSize[1], BURIAL_SARCOPHAGUS.boxSize[2]];
+  const rimHit = rayAabbHit(opts.pos, rd, westRimCentre, westRimSize);
+  const rimBlocksCenter = rimHit !== null && rimHit < dist - 0.02;
+
+  let status: BurialSightlineStatus = 'clear';
+  if (!maskInFrustum || wallBlocksCenter) {
+    status = 'camera_facing_stone';
+  } else if (lidBlocksCenter) {
+    status = 'lid_hiding_mask';
+  } else if (rimBlocksCenter) {
+    status = 'rim_occluding_mask';
+  }
+
+  return {
+    status,
+    maskInFrustum,
+    offAxisDeg: Number(offAxisDeg.toFixed(2)),
+    lidBlocksCenter,
+    rimBlocksCenter,
+    wallBlocksCenter,
+    lidOpenProgress: lidFrac,
+  };
 }
