@@ -12,7 +12,7 @@
   "triangles": 20668,
   "drawCalls": 2,
   "glbMb": 0.645,
-  "textureMb": 20.163
+  "textureMb": 21.461
  },
  "assets": [
   {
@@ -29,9 +29,9 @@
     "albedo": {
      "file": "hall_pillars_albedo.png",
      "px": 2048,
-     "bytes": 2485892,
-     "mb": 2.486,
-     "sha256": "c82c5e293a42160fd59e93424d826df8396271c79383e089589c86b6ea00c48d"
+     "bytes": 3165491,
+     "mb": 3.165,
+     "sha256": "5a68aa599beffe0c3c6e3f8f7749faf031865272fb3f30102ad8aa6126151416"
     },
     "normal": {
      "file": "hall_pillars_normal.png",
@@ -43,12 +43,12 @@
     "orm": {
      "file": "hall_pillars_orm.png",
      "px": 2048,
-     "bytes": 1815018,
-     "mb": 1.815,
-     "sha256": "8007897b8e45bc087ab162114fc109bf544d0d8300abe8d0df06da2efe9b338e"
+     "bytes": 2433952,
+     "mb": 2.434,
+     "sha256": "319e31101f2fca5e8c4ad6c1cb8e7d15582d32ee702986831f9007224653d464"
     }
    },
-   "textureMb": 8.98,
+   "textureMb": 10.278,
    "emissive": false,
    "emissiveNote": "matte sandstone, pigment and gold leaf: no emissive map, nothing glows of itself",
    "replaces": [

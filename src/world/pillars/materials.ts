@@ -10,6 +10,7 @@ export interface PillarsMaterials {
   readonly sandstoneFloor: THREE.MeshStandardMaterial;
   readonly sandstoneWallRelief: THREE.MeshStandardMaterial;
   readonly carvedSandstone: THREE.MeshStandardMaterial;
+  readonly troughSandstone: THREE.MeshStandardMaterial;
   readonly farDoorSurround: THREE.MeshStandardMaterial;
   readonly ceilingStone: THREE.MeshStandardMaterial;
   readonly gildedColumn: THREE.MeshStandardMaterial;
@@ -58,6 +59,18 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     color: 0xa69072,
     roughness: 0.88,
     metalness: 0.03,
+  });
+
+  // Weathered buff sandstone masonry for the oil trough curbs (world-scale ashlar UVs; zero emissive)
+  const troughSandstone = new THREE.MeshStandardMaterial({
+    name: 'pillars_trough_sandstone',
+    map: atlas.sandstoneFloor.map,
+    roughnessMap: atlas.sandstoneFloor.roughnessMap,
+    bumpMap: atlas.sandstoneFloor.bumpMap,
+    bumpScale: 0.055,
+    color: 0xd8c39e,
+    roughness: 0.86,
+    metalness: 0.02,
   });
 
   // Dedicated pale carved limestone for the monumental far door surround (zero emissive; catches existing fire & torch light)
@@ -227,6 +240,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     sandstoneFloor,
     sandstoneWallRelief,
     carvedSandstone,
+    troughSandstone,
     farDoorSurround,
     ceilingStone,
     gildedColumn,
@@ -248,6 +262,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     sandstoneFloor,
     sandstoneWallRelief,
     carvedSandstone,
+    troughSandstone,
     farDoorSurround,
     ceilingStone,
     gildedColumn,

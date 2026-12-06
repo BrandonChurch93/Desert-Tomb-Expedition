@@ -545,40 +545,64 @@ export function buildPillarsGeometry(
     matrix: makeTransform(4.9, -1.33, -39.75),
   });
 
-  // Carved sandstone oil trough walls + coping rims (hollow top channel)
+  const stoneworkGeom = mergeGeometryParts(stoneParts);
+  disposables.push(stoneworkGeom);
+  meshes.push(tagMesh(new THREE.Mesh(stoneworkGeom, materials.carvedSandstone), 'pillars_carved_stonework', 'architecture'));
+
+  // Carved sandstone oil trough walls + coping rims (hollow top channel, world-scale ashlar masonry UVs)
+  const troughParts: GeometryPart[] = [];
   for (const trough of PILLARS_OIL_TROUGHS) {
     const [tx, ty, tz] = trough.centre;
     const [tw, th, tl] = trough.size;
     // Lower solid sandstone trough base
-    stoneParts.push({
+    troughParts.push({
       geometry: new THREE.BoxGeometry(tw, th * 0.78, tl),
       matrix: makeTransform(tx, ty - th * 0.11, tz),
     });
     // Left & right raised coping curbs forming the recessed oil channel
     const curbW = 0.11;
     const curbH = th * 0.24;
-    stoneParts.push({
+    troughParts.push({
       geometry: new THREE.BoxGeometry(curbW, curbH, tl),
       matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
     });
-    stoneParts.push({
+    troughParts.push({
       geometry: new THREE.BoxGeometry(curbW, curbH, tl),
       matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
     });
     // End caps
-    stoneParts.push({
+    troughParts.push({
       geometry: new THREE.BoxGeometry(tw, curbH, 0.12),
       matrix: makeTransform(tx, ty + th * 0.38, tz - tl * 0.5 + 0.06),
     });
-    stoneParts.push({
+    troughParts.push({
       geometry: new THREE.BoxGeometry(tw, curbH, 0.12),
       matrix: makeTransform(tx, ty + th * 0.38, tz + tl * 0.5 - 0.06),
     });
   }
-
-  const stoneworkGeom = mergeGeometryParts(stoneParts);
-  disposables.push(stoneworkGeom);
-  meshes.push(tagMesh(new THREE.Mesh(stoneworkGeom, materials.carvedSandstone), 'pillars_carved_stonework', 'architecture'));
+  const troughGeom = mergeGeometryParts(troughParts);
+  const troughPos = troughGeom.getAttribute('position');
+  const troughNorm = troughGeom.getAttribute('normal');
+  const troughUv = troughGeom.getAttribute('uv');
+  if (troughPos && troughNorm && troughUv) {
+    for (let i = 0; i < troughPos.count; i++) {
+      const px = troughPos.getX(i);
+      const py = troughPos.getY(i);
+      const pz = troughPos.getZ(i);
+      const nx = Math.abs(troughNorm.getX(i));
+      const ny = Math.abs(troughNorm.getY(i));
+      if (nx > 0.5) {
+        troughUv.setXY(i, pz / 10.0, py / 25.0);
+      } else if (ny > 0.5) {
+        troughUv.setXY(i, px / 10.0, pz / 25.0);
+      } else {
+        troughUv.setXY(i, px / 10.0, py / 25.0);
+      }
+    }
+    troughUv.needsUpdate = true;
+  }
+  disposables.push(troughGeom);
+  meshes.push(tagMesh(new THREE.Mesh(troughGeom, materials.troughSandstone), 'pillars_trough_masonry', 'architecture'));
 
   // -------------------------------------------------------------------------
   // 5. Eight monumental gilded & painted columns
