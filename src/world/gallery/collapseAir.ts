@@ -175,6 +175,11 @@ const VERT = /* glsl */ `
     #endif
     vColor = uAlbedo * irradiance * RECIPROCAL_PI;
 
+    // Air that no fire reaches is not drawn as dark smoke over a room whose walls carry baked fire light the
+    // sprites cannot read: it is seen where light reaches it and thins to almost nothing elsewhere
+    float reached = dot(irradiance, vec3(0.2126, 0.7152, 0.0722));
+    alpha *= mix(0.1, 1.0, smoothstep(0.0, 0.12, reached));
+
     vAlpha = alpha;
     vUv = aCorner;
     vGrain = aSeed.x * 37.0 + aSeed.w * 11.0;
