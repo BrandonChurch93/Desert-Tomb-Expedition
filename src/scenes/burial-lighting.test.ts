@@ -24,4 +24,14 @@ describe('Burial R5 Cause 1 — near-field carried torch pre-ignition pool', () 
       [0.812, -2.86, -106.5],
     ]);
   });
+
+  it('restores post-ignition shadow pockets with asymmetric channels and bounded reach', () => {
+    const [backL, backR, troughL, troughR] = BURIAL_FIRE_LIGHTS;
+    expect(backL.baseIntensity).not.toBe(backR.baseIntensity);
+    expect(troughL.baseIntensity).not.toBe(troughR.baseIntensity);
+    expect(troughL.distance).toBeLessThanOrEqual(4.0);
+    expect(troughR.distance).toBeLessThanOrEqual(4.0);
+    expect(backL.distance).toBeLessThanOrEqual(6.0);
+    expect(backR.distance).toBeLessThanOrEqual(6.0);
+  });
 });

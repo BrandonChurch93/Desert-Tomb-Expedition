@@ -14,9 +14,9 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 export const BURIAL_CHAMBER_BASE_URL = '/assets/burial/chamber';
 
 /** CHOSEN: how strongly the baked firelight is shown (times the sheet's own scale, times pi for irradiance). */
-export const BURIAL_CHAMBER_LIGHT_GAIN = 1.0;
+export const BURIAL_CHAMBER_LIGHT_GAIN = 0.72;
 /** CHOSEN: share of the baked firelight that polished metal throws back (the gold walls). */
-export const BURIAL_CHAMBER_METAL_SHARE = 1.0;
+export const BURIAL_CHAMBER_METAL_SHARE = 0.78;
 
 /** The staging meshes in code that the loaded hall and sarcophagus stand in for (src/world/burial/geometry.ts). */
 export const BURIAL_CHAMBER_STAGING_MESH_NAMES: readonly string[] = [
