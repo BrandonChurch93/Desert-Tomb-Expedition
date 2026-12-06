@@ -1244,7 +1244,14 @@ export class BlockoutScene {
   }
 
   /** Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state. */
-  syncFromMechanisms(m: MechanismState, messages: readonly WorldMessagePlacement[] = []): void {
+  syncFromMechanisms(
+    m: MechanismState,
+    messages: readonly WorldMessagePlacement[] = [],
+    walkerZ?: number,
+  ): void {
+    if (walkerZ !== undefined) {
+      this.lastWalkerZ = walkerZ;
+    }
     // Area 2 (front): tomb door slab (and parented sealSocket) grinds 3.2 m down into floor
     if (this.refs.tombDoorSlab) {
       this.refs.tombDoorSlab.position.y = this.refs.tombDoorBaseY - m.tombDoorOpenProgress * 3.2;

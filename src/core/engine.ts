@@ -481,7 +481,7 @@ export class Engine {
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
-    this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
+    this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs, s.walker.z);
     this.blockout.syncTools(s.tools);
     if (!this.readingTestView) {
       const outside = s.walker.z > 0;
