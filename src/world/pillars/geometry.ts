@@ -507,6 +507,16 @@ export function buildPillarsGeometry(
     // Grounding base plinth blocks at foot of both pylon piers
     { geometry: new THREE.BoxGeometry(1.52, 0.44, 0.34), matrix: makeTransform(-2.14, -3.28, -52.82) },
     { geometry: new THREE.BoxGeometry(1.52, 0.44, 0.34), matrix: makeTransform(2.14, -3.28, -52.82) },
+    // Stepped outer stone return wings feathering the pocket piers cleanly into the existing far wall (x = ±2.94)
+    { geometry: new THREE.BoxGeometry(0.24, 5.72, 0.14), matrix: makeTransform(-2.96, -0.64, -52.93) },
+    { geometry: new THREE.BoxGeometry(0.24, 5.72, 0.14), matrix: makeTransform(2.96, -0.64, -52.93) },
+    { geometry: new THREE.BoxGeometry(0.32, 0.4, 0.2), matrix: makeTransform(-2.98, -3.3, -52.9) },
+    { geometry: new THREE.BoxGeometry(0.32, 0.4, 0.2), matrix: makeTransform(2.98, -3.3, -52.9) },
+    // Flush chamfered stone threshold sill bridging the z = -53.0 floor seam into the adjoining passage (aperture untouched)
+    { geometry: new THREE.BoxGeometry(2.86, 0.028, 0.22), matrix: makeTransform(0.0, -3.497, -52.96) },
+    // Inner reveal seam collars bridging the vertical joint between the pocket piers and the adjoining portal sleeve (outside x = ±1.40)
+    { geometry: new THREE.BoxGeometry(0.08, 4.92, 0.18), matrix: makeTransform(-1.44, -1.04, -52.97) },
+    { geometry: new THREE.BoxGeometry(0.08, 4.92, 0.18), matrix: makeTransform(1.44, -1.04, -52.97) },
     // Stepped architrave band across the full pylon lintel face
     { geometry: new THREE.BoxGeometry(5.84, 0.28, 0.3), matrix: makeTransform(0.0, 1.54, -52.8) },
     // Egyptian torus roll moulding beneath the cavetto cornice
@@ -520,11 +530,29 @@ export function buildPillarsGeometry(
     { geometry: new THREE.BoxGeometry(6.16, 0.26, 0.38), matrix: makeTransform(0.0, 2.54, -52.64, -0.46, 0, 0) },
   ];
   const farSurroundGeom = mergeGeometryParts(farSurroundParts);
-  // Scale UVs so the shared floor sandstone repeat (tiled for a 25 m floor) reads as monumental ashlar blocks on the pylon piers
+  // World-space box-projected monolithic ashlar UVs so pylon piers, outer return wings, base plinths,
+  // reveal pilasters, and the threshold sill all match the adjoining portal limestone scale with zero UV stretching
+  const sPos = farSurroundGeom.getAttribute('position');
+  const sNorm = farSurroundGeom.getAttribute('normal');
   const surroundUv = farSurroundGeom.getAttribute('uv');
-  if (surroundUv) {
-    for (let i = 0; i < surroundUv.count; i++) {
-      surroundUv.setXY(i, surroundUv.getX(i) * 0.25, surroundUv.getY(i) * 0.25);
+  if (sPos && sNorm && surroundUv) {
+    const scaleU = 0.048;
+    const scaleV = 0.056;
+    const floorRefY = PILLARS_BOUNDS.floorLevel;
+    for (let i = 0; i < sPos.count; i++) {
+      const px = sPos.getX(i);
+      const py = sPos.getY(i);
+      const pz = sPos.getZ(i);
+      const nx = Math.abs(sNorm.getX(i));
+      const ny = Math.abs(sNorm.getY(i));
+      const nz = Math.abs(sNorm.getZ(i));
+      if (ny >= nx && ny >= nz) {
+        surroundUv.setXY(i, px * scaleU, pz * scaleV);
+      } else if (nx >= nz) {
+        surroundUv.setXY(i, pz * scaleU, (py - floorRefY) * scaleV);
+      } else {
+        surroundUv.setXY(i, px * scaleU, (py - floorRefY) * scaleV);
+      }
     }
     surroundUv.needsUpdate = true;
   }

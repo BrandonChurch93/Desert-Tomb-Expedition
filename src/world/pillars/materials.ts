@@ -60,16 +60,16 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.03,
   });
 
-  // Dedicated pale carved limestone for the monumental far door surround (zero emissive; catches existing fire & torch light)
+  // Dedicated weathered carved limestone for the monumental far door surround (zero emissive; matches adjoining portal stone)
   const farDoorSurround = new THREE.MeshStandardMaterial({
     name: 'pillars_far_door_surround_mat',
     map: atlas.sandstoneFloor.map,
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.055,
-    color: 0xe8cfa2,
-    roughness: 0.76,
-    metalness: 0.04,
+    bumpScale: 0.045,
+    color: 0xd8be94,
+    roughness: 0.84,
+    metalness: 0.03,
   });
 
   const ceilingStone = new THREE.MeshStandardMaterial({
