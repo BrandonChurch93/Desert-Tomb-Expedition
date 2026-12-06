@@ -1,0 +1,6 @@
+ ✓ tools/still-fresh.test.mjs (1 test) 284834ms
+ Test Files  98 passed (98)
+      Tests  654 passed (654)
+   Start at  17:58:50
+   Duration  286.10s (transform 4.00s, setup 0ms, collect 26.05s, tests 545.15s, environment 17ms, prepare 8.35s)
+exit 0 11:03:36

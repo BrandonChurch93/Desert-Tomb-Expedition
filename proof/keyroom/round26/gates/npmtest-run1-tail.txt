@@ -1,0 +1,60 @@
+ ✓ src/core/random.test.ts (5 tests) 10ms
+ ✓ tools/scorpion-camera.test.mjs (4 tests) 6ms
+ ✓ src/scene/carriedTorchByPlace.test.ts (4 tests) 6ms
+ ✓ tools/hand-output-manifest.test.mjs (2 tests) 33ms
+ ✓ tools/phase3-capture.test.mjs (5 tests) 7ms
+ ✓ src/world/exterior/horizonLoader.test.ts (2 tests) 6ms
+ ✓ src/core/clayMode.test.ts (1 test) 6ms
+ ✓ src/world/props/dressWorld.test.ts (3 tests) 5ms
+ ✓ src/world/camp/loader.test.ts (1 test) 4ms
+ ✓ tools/dist-record.test.mjs (2 tests) 12ms
+ ✓ src/world/escape/floodNormal.test.ts (3 tests) 4ms
+ ✓ src/world/gallery/mirrorRetake.test.ts (3 tests) 7ms
+ ✓ src/world/gallery/mirrorOrder.test.ts (3 tests) 4ms
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+ ✓ src/core/phase3-views.test.ts (2 tests) 6ms
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+ ✓ src/core/fov.test.ts (3 tests) 2ms
+ ❯ tools/still-fresh.test.mjs (1 test | 1 failed) 300016ms
+   × Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel 300015ms
+     → Test timed out in 300000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+Error: Test timed out in 300000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tools/still-fresh.test.mjs:18:5
+     16| 
+     17| describe('Engine.still() freshness across views (Task 80)', () => {
+     18|   it('gallery.look after gallery.look.clay (and after other views) in …
+       |     ^
+     19|     const W = 128;
+     20|     const H = 72;
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed | 97 passed (98)
+      Tests  1 failed | 653 passed (654)
+   Start at  17:53:24
+   Duration  303.49s (transform 5.05s, setup 0ms, collect 32.85s, tests 601.74s, environment 18ms, prepare 9.04s)
+exit 1 10:58:28
