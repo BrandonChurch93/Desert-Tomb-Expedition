@@ -251,23 +251,23 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     fog: false,
   });
 
-  // Soft fire plumes (no cone): distinct flickering tongues along the oil troughs
+  // Soft fire plumes (no cone): luminous pale-gold cores with compact amber tips & dark pauses (less unbroken orange)
   const flameCore = createPlumeMaterial({
     name: 'pillars_flame_core',
-    core: 0xfffbe6,
-    mid: 0xffcc54,
-    tip: 0xff7818,
-    opacity: 0.64,
-    tongues: 4.2,
+    core: 0xfffef2,
+    mid: 0xffe08a,
+    tip: 0xd97d22,
+    opacity: 0.72,
+    tongues: 3.4,
   });
 
   const flameOuter = createPlumeMaterial({
     name: 'pillars_flame_outer',
-    core: 0xffb038,
-    mid: 0xe85a0c,
-    tip: 0x741602,
-    opacity: 0.36,
-    tongues: 5.0,
+    core: 0xffd874,
+    mid: 0xc86416,
+    tip: 0x3e1504,
+    opacity: 0.22,
+    tongues: 4.2,
   });
 
   // Light in dusty air: fades to nothing at the rim, so no tube edge is drawn

@@ -189,17 +189,17 @@ export function createPillarsTextureAtlas(
   const hGold = hashString('pillars.hammeredGold');
   const hBronze = hashString('pillars.patinatedBronze');
 
-  // 1. Pale buff sandstone flagstones with sand-filled recessed joints and grit
+  // 1. Natural irregular pale-buff sandstone flagstones with narrower dust-filled joints and grit
   const sandstoneFloor = buildPbrSet(size, size, 6, 14, (u, v, out) => {
-    const cols = 4;
-    const rows = 6;
+    const rows = 5;
     const rowIdx = Math.floor(v * rows);
-    const stagger = (rowIdx % 2) * 0.5;
+    const cols = rowIdx % 3 === 0 ? 3 : rowIdx % 3 === 1 ? 4 : 5;
+    const stagger = toUnit(hashInts(seed, hFloor ^ 0x31a7, rowIdx, 7)) * 0.65;
     const fu = (u * cols + stagger) % 1;
     const fv = (v * rows) % 1;
 
-    const jointW = 0.036;
-    const jointH = 0.044;
+    const jointW = 0.015;
+    const jointH = 0.019;
     const inJoint = fu < jointW || fu > 1 - jointW || fv < jointH || fv > 1 - jointH;
 
     const n = fbmTiled(seed, hFloor, u, v, 8);

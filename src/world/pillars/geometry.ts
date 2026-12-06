@@ -532,33 +532,33 @@ export function buildPillarsGeometry(
     matrix: makeTransform(4.9, -1.33, -39.75),
   });
 
-  // Carved sandstone oil trough walls + coping rims (world-scale UVs so 23m curbs show crisp stone blocks)
+  // Carved sandstone oil trough walls + coping rims (large weathered ashlar curb blocks like S04)
   for (const trough of PILLARS_OIL_TROUGHS) {
     const [tx, ty, tz] = trough.centre;
     const [tw, th, tl] = trough.size;
     // Lower solid sandstone trough base
     stoneParts.push({
-      geometry: makeWorldUvBox(tw, th * 0.78, tl, 1.45),
+      geometry: makeWorldUvBox(tw, th * 0.78, tl, 0.24),
       matrix: makeTransform(tx, ty - th * 0.11, tz),
     });
     // Left & right raised coping curbs forming the recessed oil channel
     const curbW = 0.12;
     const curbH = th * 0.24;
     stoneParts.push({
-      geometry: makeWorldUvBox(curbW, curbH, tl, 1.45),
+      geometry: makeWorldUvBox(curbW, curbH, tl, 0.24),
       matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
     });
     stoneParts.push({
-      geometry: makeWorldUvBox(curbW, curbH, tl, 1.45),
+      geometry: makeWorldUvBox(curbW, curbH, tl, 0.24),
       matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
     });
     // End caps
     stoneParts.push({
-      geometry: makeWorldUvBox(tw, curbH, 0.12, 1.45),
+      geometry: makeWorldUvBox(tw, curbH, 0.12, 0.24),
       matrix: makeTransform(tx, ty + th * 0.38, tz - tl * 0.5 + 0.06),
     });
     stoneParts.push({
-      geometry: makeWorldUvBox(tw, curbH, 0.12, 1.45),
+      geometry: makeWorldUvBox(tw, curbH, 0.12, 0.24),
       matrix: makeTransform(tx, ty + th * 0.38, tz + tl * 0.5 - 0.06),
     });
   }
@@ -869,50 +869,51 @@ export function buildPillarsGeometry(
 
   // -------------------------------------------------------------------------
   // 10. Animated dual-layer flames along oil troughs, wall sconces, and braziers
+  //     Clustered in natural bays between columns (z = -31.5, -37.0, -42.5, -48.0)
+  //     with dark charred pauses beside column bases so neither trough is an unbroken orange strip.
   // -------------------------------------------------------------------------
   const flameSeeds: FlameInstanceSeed[] = [];
 
-  // Left oil trough flames (z ∈ [-51.6, -29.4])
-  for (let i = 0; i < cfg.flameCountPerSide; i++) {
-    const frac = (i + 0.5) / cfg.flameCountPerSide;
-    flameSeeds.push({
-      x: -2.55 + (stream.next() - 0.5) * 0.16,
-      y: -2.68,
-      z: -29.4 - frac * 22.2,
-      phase: stream.next() * Math.PI * 2,
-      scaleX: 0.85 + stream.next() * 0.45,
-      scaleY: 0.85 + stream.next() * 0.65,
-      isTrough: true,
-    });
-  }
+  const pushBayFlames = (sideX: number, bays: readonly (readonly [number, number, number])[]): void => {
+    for (const [zNear, zFar, weight] of bays) {
+      const n = Math.max(2, Math.round(cfg.flameCountPerSide * weight));
+      const span = zFar - zNear;
+      for (let i = 0; i < n; i++) {
+        const u = (i + 0.5) / n;
+        // Arch the flame height higher in the middle of each bay and lower near column bases
+        const bayArch = Math.sin(u * Math.PI);
+        const jitterZ = (stream.next() - 0.5) * (Math.abs(span) / n) * 0.45;
+        flameSeeds.push({
+          x: sideX + (stream.next() - 0.5) * 0.14,
+          y: -2.70,
+          z: zNear + u * span + jitterZ,
+          phase: stream.next() * Math.PI * 2,
+          scaleX: 0.58 + stream.next() * 0.38,
+          scaleY: (0.42 + bayArch * 0.55) * (0.72 + stream.next() * 0.52),
+          isTrough: true,
+        });
+      }
+    }
+  };
 
-  // Right oil trough flames (split around the 1.4 m Treasury doorway gap z ∈ [-40.45, -39.05])
-  const nearRightCount = Math.floor(cfg.flameCountPerSide * 0.46);
-  const farRightCount = cfg.flameCountPerSide - nearRightCount;
-  for (let i = 0; i < nearRightCount; i++) {
-    const frac = (i + 0.5) / nearRightCount;
-    flameSeeds.push({
-      x: 2.55 + (stream.next() - 0.5) * 0.16,
-      y: -2.68,
-      z: -29.3 - frac * 9.4,
-      phase: stream.next() * Math.PI * 2,
-      scaleX: 0.85 + stream.next() * 0.45,
-      scaleY: 0.85 + stream.next() * 0.65,
-      isTrough: true,
-    });
-  }
-  for (let i = 0; i < farRightCount; i++) {
-    const frac = (i + 0.5) / farRightCount;
-    flameSeeds.push({
-      x: 2.55 + (stream.next() - 0.5) * 0.16,
-      y: -2.68,
-      z: -40.75 - frac * 10.9,
-      phase: stream.next() * Math.PI * 2,
-      scaleX: 0.85 + stream.next() * 0.45,
-      scaleY: 0.85 + stream.next() * 0.65,
-      isTrough: true,
-    });
-  }
+  // Left oil trough: 5 segmented fire bays with dark pauses beside the 4 column plinths
+  pushBayFlames(-2.55, [
+    [-29.4, -30.55, 0.14],
+    [-32.65, -35.85, 0.25],
+    [-38.15, -41.35, 0.23],
+    [-43.65, -46.85, 0.22],
+    [-49.2, -51.1, 0.16],
+  ]);
+
+  // Right oil trough: segmented bays respecting both column plinths and the Treasury doorway gap [-40.45, -39.05]
+  pushBayFlames(2.55, [
+    [-29.4, -30.55, 0.14],
+    [-32.65, -35.85, 0.26],
+    [-37.9, -38.65, 0.10],
+    [-40.85, -41.55, 0.10],
+    [-43.65, -46.85, 0.24],
+    [-49.2, -51.1, 0.16],
+  ]);
 
   // Sconce and brazier flames
   for (const sc of PILLARS_SCONCES) {

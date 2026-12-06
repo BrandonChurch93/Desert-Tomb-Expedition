@@ -297,7 +297,7 @@ export const PILLARS_LIGHTING = {
     { id: 'trough_light_right_near', pos: [2.45, -1.85, -33.8] as const },
     { id: 'trough_light_right_far', pos: [1.95, -1.35, -50.2] as const },
   ],
-  troughLightColor: 0xffa64a,
+  troughLightColor: 0xffc278,
   troughBaseIntensity: 8.2,
   troughDistance: 24.0,
   troughDecay: 1.32,

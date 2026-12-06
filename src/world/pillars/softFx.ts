@@ -64,13 +64,13 @@ const PLUME_FRAGMENT = /* glsl */ `
     float n2 = fbm(vec2((vUv.x + curl) * uTongues * 4.1 - vPhase, y * 5.2 - t * 3.1));
     // Height of the fire across the card: sharper distinct flickering tongues with dark troughs between them
     float tongueNoise = fbm(vec2((vUv.x + curl) * uTongues * 1.55 + vPhase * 1.7, t * 0.62));
-    float crest = 0.14 + 0.78 * pow(clamp(tongueNoise, 0.0, 1.0), 1.45);
-    float side = 1.0 - smoothstep(0.38, 0.96, abs(x));
+    float crest = 0.12 + 0.80 * pow(clamp(tongueNoise, 0.0, 1.0), 1.55);
+    float side = 1.0 - smoothstep(0.28, 0.90, abs(x));
     float body = side * crest - y * 1.12 + (n1 - 0.5) * 0.44 + (n2 - 0.5) * 0.18;
-    float alpha = smoothstep(0.03, 0.34, body) * smoothstep(0.0, 0.09, y) * side;
-    float heat = clamp(body * 2.1 + (n1 - 0.5) * 0.32, 0.0, 1.0);
-    vec3 col = mix(uColorTip, uColorMid, smoothstep(0.0, 0.46, heat));
-    col = mix(col, uColorCore, smoothstep(0.56, 1.0, heat));
+    float alpha = smoothstep(0.05, 0.34, body) * smoothstep(0.0, 0.09, y) * side;
+    float heat = clamp(body * 2.25 + (n1 - 0.5) * 0.30, 0.0, 1.0);
+    vec3 col = mix(uColorTip, uColorMid, smoothstep(0.0, 0.38, heat));
+    col = mix(col, uColorCore, smoothstep(0.42, 0.88, heat));
     alpha *= uOpacity;
     if (alpha < 0.005) discard;
     gl_FragColor = vec4(col, alpha);
