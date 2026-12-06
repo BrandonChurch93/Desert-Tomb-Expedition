@@ -421,6 +421,40 @@ function estimatePmremBytes(target: THREE.WebGLRenderTarget | null): number {
   return target.width * target.height * 8;
 }
 
+/**
+ * Capture and probe pages draw frames that must not depend on the frames drawn before them (still(), frame(n)).
+ * Live play and the headset keep one room capture for each set of lit fires.
+ */
+export function mirrorExactFramesFor(search: string): boolean {
+  try {
+    const mode = new URLSearchParams(search).get('mode');
+    return mode === 'capture' || mode === 'probe';
+  } catch {
+    return false;
+  }
+}
+
+function detectExactFrames(): boolean {
+  if (typeof window === 'undefined') return false;
+  return mirrorExactFramesFor(window.location.search);
+}
+
+/**
+ * What a new tick asks to be captured again (the set of lit fires unchanged).
+ * - Live and headset: the room mirror stays; on the film tier the near gold is retaken while a fire burns.
+ * - Capture and probe: the room mirror is retaken as well, so frame n looks the same whichever frame was drawn before
+ *   it. The mirror sees the whole room (flames, sand, falling stone), all of which move with the tick.
+ */
+export function mirrorRetakeOnTick(state: {
+  readonly exactFrames: boolean;
+  readonly tier: string;
+  readonly perGoldAllowed: boolean;
+  readonly anyLit: boolean;
+}): { readonly zone: boolean; readonly perGold: boolean } {
+  const perGold = state.tier === 'film' && state.perGoldAllowed && state.anyLit;
+  return { zone: state.exactFrames, perGold };
+}
+
 function detectInitialTier(): string {
   if (typeof window === 'undefined') return 'rough';
   try {
@@ -474,6 +508,7 @@ export function createGalleryEnvCapture(
   let perGoldDirty = mirror > 0;
   let capturing = false;
   let tier = detectInitialTier();
+  const exactFrames = detectExactFrames();
   let perGoldAllowed = look.filmPerGoldCapture;
   let lastLitKey = '';
   let lastTick = -1;
@@ -540,8 +575,10 @@ export function createGalleryEnvCapture(
       lastLitKey = litKey;
       zoneDirty = mirror > 0;
       perGoldDirty = mirror > 0;
-    } else if (tier === 'film' && perGoldAllowed && tick !== lastTick && litKey.includes('1')) {
-      perGoldDirty = mirror > 0;
+    } else if (tick !== lastTick) {
+      const retake = mirrorRetakeOnTick({ exactFrames, tier, perGoldAllowed, anyLit: litKey.includes('1') });
+      if (retake.zone) zoneDirty = mirror > 0;
+      if (retake.perGold) perGoldDirty = mirror > 0;
     }
     lastTick = tick;
   };
