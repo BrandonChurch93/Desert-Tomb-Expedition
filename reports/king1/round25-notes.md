@@ -27,7 +27,7 @@ Two causes, same camera and gallery light, before (33c32fe9). MEASURED, regions 
 - Share of pixels with a hard edge (over 6 L* per pixel), clay against left_1 gold: forehead 0.00 against 5.3 percent; nose 0.00 against 13.6; mouth 0.00 against 18.8. Edge strength in gold: 6.6, 4.7 and 5.6 times clay's.
 - So forehead and nose are soft in clay and stamped only in gold: the finish, not the sculpt. The mouth is both.
 
-Trial B, the one controlled face-normal trial (9e33d26c): MEASURED 0 points moved, all six parts. Clay: the row of teeth under the parting is gone. Gold: finer teeth remain; STATED cause: the recess darkening is painted per point on 6 to 9 mm lip triangles. Forehead and nose numbers unchanged to the digit.
+Trial B, the one controlled face-normal trial (9e33d26c): MEASURED 0 points moved, all six parts. STATED from the strips: in clay the row of teeth under the parting is gone; in gold finer teeth remain, cause: the recess darkening is painted per point on 6 to 9 mm lip triangles. Forehead and nose numbers unchanged to the digit.
 
 Step C, facial planes, installed (482707b3), rendering now. MEASURED: upper lip edges over 30 degrees 52 to 9, over 60 degrees 6 to 0; slivers 6 to 0. Cheek's turn 60 to 70 mm off the middle line: 9 to 23 degrees. Nose's middle line moved 0.00 mm, neck 0.04, below it 0.01. A higher jaw fall was dropped: it moved neck and shoulders.
 
