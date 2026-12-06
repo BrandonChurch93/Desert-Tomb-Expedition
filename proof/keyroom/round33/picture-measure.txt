@@ -1,0 +1,18 @@
+MEASURED in existing round 24 pictures (main a4468e49 + reader, return approach, walker z -72.992, tick 21963, 1360x765 preview, canned mount: hands and tools drawn).
+Pixel sets: sight lines of the same tick on this tree (probe-sun-sky-pixels.json), inside the far door's opening only (picture x 535 to 824); nothing drawn on a picture.
+L = Rec.709 luma of 8-bit values, 0-255. 'code' = mean light arriving by class at the same sight lines (this tree, as walked).
+
+picture                    whole frame   entry wall, inner face (faces the    floor and sand in the room (faces     pedestal, side toward the gallery
+as built (all lights)            127.1                          122.0 (n 427)                          153.8 (n 657)                          144.0 (n 281)
+camp sun and sky dark             99.1                           91.7 (n 427)                          107.5 (n 657)                          105.0 (n 281)
+camp sun alone                    57.3                           45.7 (n 427)                           83.2 (n 657)                           62.0 (n 281)
+camp sky alone                    66.1                           92.1 (n 427)                           74.1 (n 657)                           81.2 (n 281)
+far wall torch alone              37.5                           53.9 (n 427)                           30.1 (n 657)                           39.2 (n 281)
+right wall torch alone            35.1                           72.0 (n 427)                           25.5 (n 657)                           31.4 (n 281)
+bridge fires alone                50.5                           45.3 (n 427)                           44.1 (n 657)                           50.0 (n 281)
+carried torch alone               58.6                           61.4 (n 427)                           39.9 (n 657)                           50.5 (n 281)
+every light dark                  26.9                           45.2 (n 427)                           12.8 (n 657)                           24.3 (n 281)
+
+code, entry wall, inner face (faces the gallery): sun direct 0.00, sky ambient 0.52, far wall torch 2.58, right wall torch 10.54, carried torch 0.00, bridge fires 0.00, other 0.00
+code, floor and sand in the room (faces up): sun direct 0.91, sky ambient 0.84, far wall torch 9.78, right wall torch 4.19, carried torch 0.00, bridge fires 0.17, other 0.40
+code, pedestal, side toward the gallery: sun direct 0.01, sky ambient 0.53, far wall torch 11.00, right wall torch 0.00, carried torch 0.00, bridge fires 0.00, other 0.01

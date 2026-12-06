@@ -1,0 +1,373 @@
+import { afterAll, describe, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
+import cfg from '../../../config/showcase.json';
+import { BlockoutScene } from '../../scenes/blockout';
+import { Engine } from '../../core/engine';
+import { ALL_TOOL_IDS, IRON_TORCH_HOLDERS, placeTorchInHolder } from '../../hands/tools';
+import { recordEscapeWalkTake } from '../../walk/simulation';
+import { CARRIED_TORCH_COLOR, CARRIED_TORCH_DECAY, CARRIED_TORCH_DISTANCE } from '../../scene/carriedTorchByPlace';
+
+// The SDK's World is only asked for in Engine.init(), which is the GPU boundary and is not called.
+vi.mock('@iwsdk/core', () => ({ World: class {} }));
+
+const SEED = 1922;
+const SARCOPHAGUS_HOLDER = IRON_TORCH_HOLDERS.find((h) => h.id === 'holder_sarcophagus')!.position;
+
+/** What stands in the scene at the place a picture would be made. */
+interface Seen {
+  tick: number;
+  areaId: string;
+  z: number;
+  inventory: Record<string, string>;
+  torchLit: boolean;
+  torchHolderId: string | null;
+  inAHand: string[];
+  mounted: boolean;
+  handsDrawn: boolean;
+  /** Tool meshes hanging from a hand's mount, by tool id. */
+  onAHandMount: string[];
+  torchParent: 'left hand mount' | 'right hand mount' | 'world tools' | 'other';
+  torchDrawn: boolean;
+  torchWorld: [number, number, number];
+  eyeToTorchM: number;
+  torchToHolderM: number;
+  flameLightOn: boolean;
+  flameLightIntensity: number;
+  /** The flame light's colour, range and decay as they stand on the light. */
+  flameColor: string;
+  flameRangeM: number;
+  flameDecay: number;
+  /** From the torch to its flame light, world metres: the light is where the torch is. */
+  flameToTorchM: number;
+  standInLightOn: boolean;
+  maskMeshDrawn: boolean;
+  holderMeshDrawn: boolean;
+}
+
+interface Headless {
+  engine: Engine;
+  /** Every reading taken at the place a picture would be made, in order. */
+  seen: Seen[];
+  /** The reading of the last drawing asked for. */
+  last: () => Seen;
+  /** How often the stand-in renderer was asked to draw: stays 0. */
+  gpuDraws: () => number;
+}
+
+function headlessEngine(): Headless {
+  const engine = new Engine(cfg, { seed: SEED, preset: 'escape.walk', mode: 'capture', tier: 'rough', scene: 'blockout' });
+  const e = engine as any;
+  const seen: Seen[] = [];
+  let gpuDraws = 0;
+  // The GPU boundary: a renderer that draws nothing, a sampler that makes no picture.
+  e.renderer = {
+    info: { autoReset: true, render: { calls: 0, triangles: 0 } },
+    shadowMap: { enabled: false },
+    domElement: { style: {} },
+    setSize: () => undefined,
+    setRenderTarget: () => undefined,
+    render: () => { gpuDraws += 1; },
+  };
+  e.sampler = {
+    exposure: 1,
+    setSize: () => undefined,
+    draw: () => {
+      // The renderer asks for the room culling of the drawing camera before it draws (Engine.init wires it so).
+      e.cullRoomsFor(engine.camera);
+      seen.push(look(engine));
+      return new Uint8Array(0);
+    },
+  };
+  // Engine.init()'s lines that need no GPU, in its order.
+  const scene = new BlockoutScene(SEED, 'rough');
+  engine.blockout = scene;
+  engine.scene.background = new THREE.Color(0xdca56c);
+  engine.scene.add(scene.root);
+  engine.camera.near = 0.05;
+  engine.camera.far = 360;
+  engine.setTier('rough');
+  engine.setFormat(engine.format.width, engine.format.height, engine.format.fps);
+  engine.reset();
+  return { engine, seen, last: () => seen[seen.length - 1], gpuDraws: () => gpuDraws };
+}
+
+function drawn(engine: Engine, obj: THREE.Object3D): boolean {
+  for (let o: THREE.Object3D | null = obj; o; o = o.parent) {
+    if (!o.visible) return false;
+    if (o === engine.scene) return true;
+  }
+  return false;
+}
+
+function look(engine: Engine): Seen {
+  const e = engine as any;
+  const scene = engine.blockout!;
+  const s = engine.walkSim!.state;
+  const tools = s.tools;
+  const { left, right } = scene.handsPair;
+  const torch = scene.toolMeshes.get('torch')!;
+  const torchWorld = new THREE.Vector3();
+  engine.scene.updateMatrixWorld(true);
+  torch.getWorldPosition(torchWorld);
+  const eye = new THREE.Vector3().setFromMatrixPosition(engine.camera.matrixWorld);
+  const holder = new THREE.Vector3(...SARCOPHAGUS_HOLDER);
+  const flame = scene.torchAsset.light;
+  const flameWorld = new THREE.Vector3();
+  flame.getWorldPosition(flameWorld);
+  const standIn: THREE.PointLight | null = e.carriedTorchLight;
+  const holderMesh = scene.root.getObjectByName('holder_sarcophagus')!;
+  return {
+    tick: s.tick,
+    areaId: s.areaId,
+    z: s.walker.z,
+    inventory: Object.fromEntries(ALL_TOOL_IDS.map((id) => [id, tools.inventory[id].location])),
+    torchLit: tools.inventory.torch.lit,
+    torchHolderId: tools.torchHolderId,
+    inAHand: ALL_TOOL_IDS.filter((id) => /_hand$/.test(tools.inventory[id].location)).map((id) => `${id}:${tools.inventory[id].location}`),
+    mounted: e.mountedToolsInHands,
+    handsDrawn: drawn(engine, scene.handsPair.root),
+    onAHandMount: ALL_TOOL_IDS.filter((id) => {
+      const p = scene.toolMeshes.get(id)?.parent;
+      return p === left.toolMount || p === right.toolMount;
+    }),
+    torchParent: torch.parent === left.toolMount ? 'left hand mount' : torch.parent === right.toolMount ? 'right hand mount' : torch.parent === scene.toolsGroup ? 'world tools' : 'other',
+    torchDrawn: drawn(engine, torch),
+    torchWorld: [torchWorld.x, torchWorld.y, torchWorld.z],
+    eyeToTorchM: eye.distanceTo(torchWorld),
+    torchToHolderM: torchWorld.distanceTo(holder),
+    flameLightOn: drawn(engine, flame) && flame.intensity > 0,
+    flameLightIntensity: flame.intensity,
+    flameColor: `#${flame.color.getHexString()}`,
+    flameRangeM: flame.distance,
+    flameDecay: flame.decay,
+    flameToTorchM: flameWorld.distanceTo(torchWorld),
+    standInLightOn: Boolean(standIn && drawn(engine, standIn) && standIn.intensity > 0),
+    maskMeshDrawn: drawn(engine, scene.toolMeshes.get('mask')!),
+    holderMeshDrawn: drawn(engine, holderMesh),
+  };
+}
+
+
+import { writeFileSync } from 'node:fs';
+const out: string[] = [];
+const f2 = (n: number) => n.toFixed(2);
+const v3 = (v: THREE.Vector3) => `[${f2(v.x)}, ${f2(v.y)}, ${f2(v.z)}]`;
+
+/** three's point light falloff (physically based path): 1 / max(d^decay, 0.01), cut smoothly to 0 at the range. */
+function falloff(d: number, range: number, decay: number): number {
+  let f = 1 / Math.max(Math.pow(d, decay), 0.01);
+  if (range > 0) { const c = Math.min(1, Math.max(0, 1 - Math.pow(d / range, 4))); f *= c * c; }
+  return f;
+}
+interface Lit { name: string; kind: string; pos: THREE.Vector3; intensity: number; color: string; range: number; decay: number; light: THREE.Light }
+function lightsOn(engine: Engine): Lit[] {
+  const r: Lit[] = [];
+  engine.scene.updateMatrixWorld(true);
+  engine.scene.traverse((o) => {
+    const l = o as THREE.Light;
+    if (!(l as any).isLight || !drawn(engine, l) || l.intensity <= 0) return;
+    const p = new THREE.Vector3(); l.getWorldPosition(p);
+    const kind = (l as any).isPointLight ? 'point' : (l as any).isSpotLight ? 'spot' : (l as any).isDirectionalLight ? 'directional' : (l as any).isHemisphereLight ? 'hemisphere' : (l as any).isAmbientLight ? 'ambient' : l.type;
+    let name = l.name || '(unnamed)';
+    if (!l.name) { let q: THREE.Object3D | null = l.parent; while (q && !q.name) q = q.parent; name = `(unnamed in ${q?.name ?? '?'})`; }
+    r.push({ name, kind, pos: p, intensity: l.intensity, color: `#${l.color.getHexString()}`, range: (l as any).distance ?? 0, decay: (l as any).decay ?? 0, light: l });
+  });
+  return r;
+}
+/** Light arriving on a face from each light, unshadowed (the blockout renderer draws no shadow maps): intensity x falloff x N.L. */
+function arriving(ls: Lit[], p: THREE.Vector3, n: THREE.Vector3): { total: number; parts: Array<[string, number]> } {
+  const parts: Array<[string, number]> = [];
+  for (const l of ls) {
+    let e = 0;
+    if (l.kind === 'point' || l.kind === 'spot') {
+      const d = l.pos.distanceTo(p); const dir = l.pos.clone().sub(p).normalize();
+      e = l.intensity * falloff(d, l.range, l.decay) * Math.max(0, n.dot(dir));
+      if (l.kind === 'spot') { const sl = l.light as THREE.SpotLight; const tp = new THREE.Vector3(); sl.target.getWorldPosition(tp); const ax = tp.sub(l.pos).normalize(); const c = ax.dot(dir.clone().negate()); const co = Math.cos(sl.angle), ci = Math.cos(sl.angle * (1 - sl.penumbra)); e *= THREE.MathUtils.smoothstep(c, co, ci); }
+    } else if (l.kind === 'directional') {
+      const dl = l.light as THREE.DirectionalLight; const tp = new THREE.Vector3(); dl.target.getWorldPosition(tp);
+      const dir = l.pos.clone().sub(tp).normalize(); e = l.intensity * Math.max(0, n.dot(dir));
+    } else if (l.kind === 'ambient') { e = l.intensity; }
+    else if (l.kind === 'hemisphere') { e = l.intensity * (0.5 + 0.5 * n.y); }
+    if (e > 0.0005) parts.push([`${l.name}`, e]);
+  }
+  parts.sort((a, b) => b[1] - a[1]);
+  return { total: parts.reduce((s, x) => s + x[1], 0), parts };
+}
+const ray = new THREE.Raycaster();
+function meshes(engine: Engine): THREE.Object3D[] {
+  const r: THREE.Object3D[] = [];
+  engine.scene.traverse((o) => { if ((o as any).isMesh && drawn(engine, o) && !(o as any).isSkinnedMesh) r.push(o); });
+  return r;
+}
+function nameOf(o: THREE.Object3D): string {
+  const parts: string[] = []; let q: THREE.Object3D | null = o; let n = 0;
+  while (q && n < 4) { if (q.name) { parts.push(q.name); n++; } q = q.parent; }
+  return parts.join(' < ') || '(unnamed)';
+}
+function sight(engine: Engine, ms: THREE.Object3D[], ls: Lit[], label: string, target: THREE.Vector3): string {
+  const eye = new THREE.Vector3().setFromMatrixPosition(engine.camera.matrixWorld);
+  const dir = target.clone().sub(eye).normalize();
+  // In the picture? The engine camera's own frustum.
+  const ndc = target.clone().project(engine.camera);
+  const inFrame = Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1 && ndc.z < 1 && dir.dot(new THREE.Vector3(0, 0, -1).applyQuaternion(engine.camera.getWorldQuaternion(new THREE.Quaternion()))) > 0;
+  ray.set(eye, dir); ray.near = 0.05; ray.far = 120;
+  const hits = ray.intersectObjects(ms, false);
+  const through: string[] = [];
+  for (const h of hits) {
+    const m = (h.object as THREE.Mesh).material as THREE.Material | THREE.Material[];
+    const mat = Array.isArray(m) ? m[h.face?.materialIndex ?? 0] : m;
+    const seeThrough = mat.transparent || (mat as any).opacity < 1 || mat.visible === false || (mat as any).blending === THREE.AdditiveBlending;
+    if (seeThrough) { if (through.length < 3) through.push(nameOf(h.object).split(' < ')[0]); continue; }
+    const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : dir.clone().negate();
+    if (n.dot(dir) > 0 && mat.side !== THREE.FrontSide) n.negate();
+    if (n.dot(dir) > 0 && mat.side === THREE.FrontSide) continue; // a back face that is not drawn
+    const a = arriving(ls, h.point, n);
+    return `    ${label.padEnd(34)} frame ${inFrame ? 'in ' : 'OUT'} ray meets ${nameOf(h.object)} at ${v3(h.point)} ${f2(h.distance)} m, face normal ${v3(n)}${through.length ? ` (through ${through.join(', ')})` : ''}\n${''.padEnd(39)}light arriving ${a.total.toFixed(3)}: ${a.parts.slice(0, 5).map(([k, e]) => `${k} ${e.toFixed(3)}`).join('; ') || 'none'}`;
+  }
+  return `    ${label.padEnd(34)} frame ${inFrame ? 'in ' : 'OUT'} ray meets nothing drawn${through.length ? ` (through ${through.join(', ')})` : ''}`;
+}
+
+// ---- round 33: where the camp's sun and sky reach the key room (a code measurement, not a picture)
+const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+const KR = { min: new THREE.Vector3(-3.45, -3.56, -70.45), max: new THREE.Vector3(1.46, -0.35, -65.55) };
+const inKeyRoom = (p: THREE.Vector3) => p.x >= KR.min.x && p.x <= KR.max.x && p.y >= KR.min.y && p.y <= KR.max.y && p.z >= KR.min.z && p.z <= KR.max.z;
+const CLASSES = ['sun direct', 'sky ambient', 'far wall torch', 'right wall torch', 'carried torch', 'bridge fires', 'gallery fires', 'night moon', 'other'] as const;
+type Cls = typeof CLASSES[number];
+function classOf(engine: Engine, l: Lit): Cls {
+  const e = engine as any;
+  if (l.name === 'camp_sunset_sun') return 'sun direct';
+  if (l.name === 'camp_open_sky') return 'sky ambient';
+  if (l.name === 'torch_far_wall_light') return 'far wall torch';
+  if (l.name === 'torch_right_wall_light') return 'right wall torch';
+  if (l.light === engine.blockout!.torchAsset.light || l.light === e.carriedTorchLight) return 'carried torch';
+  if ((l.light.userData?.areaId === '5') || /bridge|bowl|basin|gutter/i.test(l.name)) return 'bridge fires';
+  if (l.name === 'escape_night_moon') return 'night moon';
+  if (l.light.userData?.areaId === '7' || /gallery/i.test(l.name)) return 'gallery fires';
+  return 'other';
+}
+/** Irradiance (luminance of linear colour x intensity) on a face from one light, as three's lit materials add it, with no shadow test. */
+function irr(l: Lit, p: THREE.Vector3, n: THREE.Vector3): number {
+  if (l.kind === 'point') { const d = l.pos.distanceTo(p); const dir = l.pos.clone().sub(p).normalize(); return lum(l.light.color) * l.intensity * falloff(d, l.range, l.decay) * Math.max(0, n.dot(dir)); }
+  if (l.kind === 'spot') { const sl = l.light as THREE.SpotLight; const d = l.pos.distanceTo(p); const dir = l.pos.clone().sub(p).normalize(); const tp = new THREE.Vector3(); sl.target.getWorldPosition(tp); const ax = tp.sub(l.pos).normalize(); const c = ax.dot(dir.clone().negate()); const co = Math.cos(sl.angle), ci = Math.cos(sl.angle * (1 - sl.penumbra)); return lum(sl.color) * l.intensity * falloff(d, l.range, l.decay) * Math.max(0, n.dot(dir)) * THREE.MathUtils.smoothstep(c, co, ci); }
+  if (l.kind === 'directional') { const dl = l.light as THREE.DirectionalLight; const tp = new THREE.Vector3(); dl.target.getWorldPosition(tp); const dir = l.pos.clone().sub(tp).normalize(); return lum(dl.color) * l.intensity * Math.max(0, n.dot(dir)); }
+  if (l.kind === 'hemisphere') { const hl = l.light as THREE.HemisphereLight; const w = 0.5 * n.y + 0.5; return l.intensity * (lum(hl.groundColor) * (1 - w) + lum(hl.color) * w); }
+  if (l.kind === 'ambient') return lum(l.light.color) * l.intensity;
+  return 0;
+}
+function matOf(h: THREE.Intersection): THREE.Material { const m = (h.object as THREE.Mesh).material as THREE.Material | THREE.Material[]; return Array.isArray(m) ? m[h.face?.materialIndex ?? 0] : m; }
+function firstSolid(ms: THREE.Object3D[], o: THREE.Vector3, dir: THREE.Vector3, far = 500): THREE.Intersection | null {
+  ray.set(o, dir); ray.near = 0.02; ray.far = far;
+  for (const h of ray.intersectObjects(ms, false)) { const mat = matOf(h); if (mat.transparent || (mat as any).opacity < 1 || mat.visible === false) continue; return h; }
+  return null;
+}
+const facing = (n: THREE.Vector3) => { const a = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)]; const i = a.indexOf(Math.max(...a)); return i === 1 ? (n.y > 0 ? 'faces up (floor, tops)' : 'faces down (ceiling)') : i === 0 ? (n.x > 0 ? 'faces +x (left wall, recess)' : 'faces -x (right wall)') : (n.z > 0 ? 'faces +z (far wall)' : 'faces -z (entry wall)'); };
+const pix: Record<string, any> = {};
+function trace(label: string, page: Headless, opts: { occl?: boolean; pixels?: [number, number, number] } = {}): void {
+  const engine = page.engine; const e = engine as any;
+  engine.drawLive(true);
+  const st = engine.walkSim!.state as any; const w = st.walker; const m = st.mechanisms;
+  const cam = engine.camera; const eye = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()));
+  const ls = lightsOn(engine); const ms = meshes(engine);
+  out.push(`\n-- ${label}`);
+  out.push(`   tick ${st.tick} state ${st.stateId ?? '?'} area ${st.areaId} walker [${f2(w.x)}, ${f2(w.z)}] eye ${v3(eye)} looks ${v3(fwd)}; wall torches lit ${JSON.stringify(m.keyRoomWallTorchesLit)} escape ${m.escapeActive}; torch ${st.tools.inventory.torch.location} lit ${st.tools.inventory.torch.lit} holder ${st.tools.torchHolderId}`);
+  out.push(`   rooms drawn (culler): ${e.lastRoomVisibility?.visible?.join(', ')}; shadow maps ${e.renderer.shadowMap.enabled}; scene.environment ${engine.scene.environment ? 'set' : 'null'}; fog ${engine.scene.fog ? 'set' : 'null'}`);
+  const nonLocal = ls.filter((l) => l.kind !== 'point' && l.kind !== 'spot');
+  for (const l of nonLocal) { const hl = l.light as any; out.push(`   light with no range: ${l.kind} ${l.name} intensity ${l.intensity.toFixed(3)} colour ${l.color}${hl.groundColor ? ` ground #${hl.groundColor.getHexString()}` : ''} group ${l.light.userData?.lightGroup} area ${l.light.userData?.areaId} layers ${l.light.layers.mask} castShadow ${hl.castShadow ?? '-'}${l.kind === 'directional' ? ` toward the light ${v3(l.pos.clone().sub((() => { const t = new THREE.Vector3(); hl.target.getWorldPosition(t); return t; })()).normalize())}` : ''}`); }
+  const centre = new THREE.Vector3(-0.6, -2.0, -68);
+  const local = ls.filter((l) => (l.kind === 'point' || l.kind === 'spot') && (l.range === 0 || l.pos.distanceTo(centre) < l.range + 3.5));
+  out.push(`   lights drawn ${ls.length}; with a range, within reach of the room ${local.length}: ${local.map((l) => `${l.name} ${l.intensity.toFixed(2)} r${l.range} d${l.decay} at ${v3(l.pos)} [${classOf(engine, l)}]`).join('; ')}`);
+  // what the walking camera sees: a lattice of sight lines through its own frustum (nothing is drawn)
+  const [GW, GH, PW] = opts.pixels ?? [80, 45, 0];
+  const sums: Record<string, Record<Cls, number> & { n: number }> = {}; const things: Record<string, number> = {}; const kinds: Record<string, number> = {};
+  const add = (key: string, parts: Record<Cls, number>) => { const s = (sums[key] ??= Object.assign({ n: 0 }, Object.fromEntries(CLASSES.map((c) => [c, 0]))) as any); s.n += 1; for (const c of CLASSES) s[c] += parts[c]; };
+  const hits: Array<{ p: THREE.Vector3; n: THREE.Vector3 }> = []; const px: any[] = [];
+  let lines = 0, none = 0, elsewhere = 0; const maj = { n: 0, half: 0, overTorches: 0, quarter: 0 };
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    lines++;
+    const ndc = new THREE.Vector2(((i + 0.5) / GW) * 2 - 1, 1 - ((j + 0.5) / GH) * 2);
+    ray.setFromCamera(ndc, cam); ray.near = 0.05; ray.far = 300;
+    let h: THREE.Intersection | null = null;
+    for (const c of ray.intersectObjects(ms, false)) { const mat = matOf(c); if (mat.transparent || (mat as any).opacity < 1 || mat.visible === false) continue; h = c; break; }
+    if (!h) { none++; continue; }
+    if (!inKeyRoom(h.point)) { elsewhere++; continue; }
+    const mat = matOf(h) as any; const dir = ray.ray.direction;
+    const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : dir.clone().negate();
+    if (n.dot(dir) > 0) n.negate();
+    const kind = mat.isMeshStandardMaterial ? 'lit (standard)' : mat.isMeshLambertMaterial || mat.isMeshPhongMaterial ? 'lit (lambert or phong)' : mat.isMeshBasicMaterial ? 'unlit (basic)' : `other (${mat.type}, lights ${mat.lights})`;
+    const patched = mat.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile;
+    const nm = nameOf(h.object).split(' < ')[0];
+    things[`${nm} / ${mat.name || '(no name)'} / ${kind}${patched ? ' / shader patched' : ''}${mat.lightMap ? ' / light map' : ''}${mat.envMap || (engine.scene.environment && mat.isMeshStandardMaterial) ? ` / env ${mat.envMapIntensity}` : ''}`] = (things[`${nm} / ${mat.name || '(no name)'} / ${kind}${patched ? ' / shader patched' : ''}${mat.lightMap ? ' / light map' : ''}${mat.envMap || (engine.scene.environment && mat.isMeshStandardMaterial) ? ` / env ${mat.envMapIntensity}` : ''}`] ?? 0) + 1;
+    kinds[kind] = (kinds[kind] ?? 0) + 1;
+    if (!kind.startsWith('lit')) continue;
+    const parts = Object.fromEntries(CLASSES.map((c) => [c, 0])) as Record<Cls, number>;
+    for (const l of ls) parts[classOf(engine, l)] += irr(l, h.point, n);
+    const where = h.point.z <= -69.95 ? 'far door sides and the far wall toward the gallery' : h.point.z >= -65.95 ? 'way in: sides and the wall toward the bridge' : 'inside the room';
+    add('all key room faces in the frame', parts); add(where, parts); if (where === 'inside the room') add('  inside, ' + facing(n), parts);
+    { const ext = parts['sun direct'] + parts['sky ambient']; const tot = CLASSES.reduce((a, c) => a + parts[c], 0); const wt = parts['far wall torch'] + parts['right wall torch']; maj.n++; if (ext > 0.5 * tot) maj.half++; if (ext > wt) maj.overTorches++; if (ext > 0.25 * tot) maj.quarter++; }
+    hits.push({ p: h.point.clone(), n });
+    if (PW) px.push([Math.round(((i + 0.5) / GW) * PW - 0.5), Math.round(((j + 0.5) / GH) * (PW * GH / GW) - 0.5), nm, facing(n) + ' / ' + where, ...CLASSES.map((c) => +parts[c].toFixed(4))]);
+  }
+  out.push(`   sight lines ${lines}: ${hits.length} meet a lit key room face, ${Object.entries(kinds).filter(([k]) => !k.startsWith('lit')).map(([k, v]) => `${v} ${k}`).join(', ') || '0 unlit'} in the key room, ${elsewhere} meet things elsewhere, ${none} meet nothing drawn`);
+  out.push(`   mean light arriving on those faces (luminance of colour x intensity x falloff x N.L; no shadow test, as drawn):`);
+  out.push(`     ${'faces'.padEnd(52)} ${'n'.padStart(5)} ${CLASSES.map((c) => c.padStart(16)).join('')} ${'sun+sky share'.padStart(14)}`);
+  for (const [k, s] of Object.entries(sums)) { const tot = CLASSES.reduce((a, c) => a + (s as any)[c], 0); out.push(`     ${k.padEnd(52)} ${String(s.n).padStart(5)} ${CLASSES.map((c) => ((s as any)[c] / s.n).toFixed(3).padStart(16)).join('')} ${(tot > 0 ? (100 * (s['sun direct'] + s['sky ambient']) / tot).toFixed(1) + ' %' : '-').padStart(14)}`); }
+  out.push(`   of those ${maj.n} faces: sun and sky give more than half of all light arriving on ${(100 * maj.half / Math.max(1, maj.n)).toFixed(1)} %, more than a quarter on ${(100 * maj.quarter / Math.max(1, maj.n)).toFixed(1)} %, more than the two wall torches together on ${(100 * maj.overTorches / Math.max(1, maj.n)).toFixed(1)} %`);
+  out.push(`   things met in the key room: ${Object.entries(things).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => `${v} ${k}`).join('; ')}`);
+  if (PW) pix[label] = { tick: st.tick, walker: [w.x, w.z], w: PW, h: PW * GH / GW, classes: CLASSES, px };
+  if (opts.occl) {
+    // would a real sun or sky reach these faces? every room back in the drawing for the test, then the culler as it was
+    engine.roomCullingEnabled = false; e.cullRoomsFor(cam); const all = meshes(engine);
+    const sun = ls.find((l) => l.name === 'camp_sunset_sun');
+    let sunDir: THREE.Vector3 | null = null; if (sun) { const t = new THREE.Vector3(); (sun.light as THREE.DirectionalLight).target.getWorldPosition(t); sunDir = sun.pos.clone().sub(t).normalize(); }
+    const sub = hits.filter((_, i) => i % Math.max(1, Math.floor(hits.length / 160)) === 0);
+    let sunFacing = 0, sunBlocked = 0, skyRays = 0, skyOpen = 0; const blockers: Record<string, number> = {}; const skyThrough: Record<string, number> = {};
+    for (const hh of sub) {
+      const o = hh.p.clone().addScaledVector(hh.n, 0.02);
+      if (sunDir && hh.n.dot(sunDir) > 0) { sunFacing++; const b = firstSolid(all, o, sunDir); if (b) { sunBlocked++; const k = `${nameOf(b.object).split(' < ')[0]} at ${f2(b.distance)} m`.replace(/ at .*/, ''); blockers[k] = (blockers[k] ?? 0) + 1; } }
+      for (let k = 0; k < 24; k++) { // 24 directions over the upper half, cosine spread, fixed
+        const u = (k + 0.5) / 24, ph = k * 2.399963; const r = Math.sqrt(u); const d = new THREE.Vector3(r * Math.cos(ph), Math.sqrt(1 - u), r * Math.sin(ph));
+        skyRays++; const b = firstSolid(all, o, d); if (!b) { skyOpen++; const kk = `toward [${d.x.toFixed(1)}, ${d.y.toFixed(1)}, ${d.z.toFixed(1)}]`; skyThrough[kk] = (skyThrough[kk] ?? 0) + 1; }
+      }
+    }
+    engine.roomCullingEnabled = true; e.cullRoomsFor(cam);
+    out.push(`   reach test with every room drawn (${all.length} meshes), ${sub.length} of those faces: ${sunFacing} face the sun, a built thing stands between ${sunBlocked} of them and the sun (${Object.entries(blockers).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${v} ${k}`).join(', ')}); sky: ${skyRays} lines upward, ${skyOpen} meet nothing built${skyOpen ? ` (${Object.entries(skyThrough).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${v} ${k}`).join(', ')})` : ''}`);
+  }
+}
+function walkTo(page: Headless, until: (s: any) => boolean, max = 40000): boolean {
+  let n = 0; const st = () => page.engine.walkSim!.state as any;
+  while (!until(st()) && n < max) { page.engine.step(1); n++; }
+  return until(st());
+}
+describe('probe 33', () => {
+  it('traces the camp sun and sky in the key room through ordinary play', async () => {
+    const page = headlessEngine();
+    const lit = (s: any) => s.mechanisms.keyRoomWallTorchesLit?.[0] === true;
+    const stops: Array<[string, (s: any) => boolean, any?]> = [
+      ['inward P: on the far ledge, z -64.0, wall torches unlit', (s) => s.walker.z <= -64.0 && s.walker.z > -70, {}],
+      ['inward Q: at the way in, z -65.0, wall torches unlit (the dark look)', (s) => s.walker.z <= -65.0 && s.walker.z > -70, { occl: true, carried: true }],
+      ['inward R: z -65.9, the last of the dark look', (s) => (s.walker.z <= -65.9 && s.walker.z > -70) || lit(s), {}],
+      ['inward S: wall torches lit, 30 ticks on', (s) => lit(s), { wait: 30 }],
+      ['inward T: key taken', (s) => s.mechanisms.keyTaken === true, {}],
+      ['inward W: leg from the gears to the far door, x -1.6', (s) => s.areaId === '6' && s.walker.z <= -68.85 && s.walker.x >= -1.6 && s.mechanisms.keyRoomGearsJammed, { occl: true }],
+      ['inward A: at the far door stop', (s) => s.areaId === '6' && s.walker.z <= -69.49, {}],
+      ['return B: gallery, z -72.99, looking into the key room (the place of the round 24 pictures)', (s) => s.mechanisms.escapeActive && s.tools.torchHolderId === 'holder_sarcophagus' && s.walker.z >= -72.995, { pixels: [136, 76.5, 1360] }],
+      ['return D: in the far door, z -70.0', (s) => s.mechanisms.escapeActive && s.walker.z >= -70.0, {}],
+      ['return E: in the key room, z -68.0', (s) => s.mechanisms.escapeActive && s.walker.z >= -68.0, { occl: true }],
+      ['return F: leaving by the way in, z -66.3', (s) => s.mechanisms.escapeActive && s.walker.z >= -66.3, {}],
+    ];
+    for (const [label, until, o] of stops) {
+      const ok = walkTo(page, until);
+      if (o?.wait) for (let k = 0; k < o.wait; k++) page.engine.step(1);
+      if (!ok) { out.push(`\n-- ${label}: NOT REACHED`); continue; }
+      const oo = { ...o }; if (oo.pixels) oo.pixels = [136, 77, 1360];
+      trace(label, page, oo);
+      if (o?.carried) { page.engine.setHandsMounted(true); trace(label.replace(/^inward (\w)/, 'inward $1c') + ' -- same tick, the torch deliberately carried: setHandsMounted(true)', page, {}); page.engine.setHandsMounted(false); page.engine.drawLive(true); }
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    out.push(`\nGPU draws: ${page.gpuDraws()}`);
+    writeFileSync(process.env.PROBE_OUT!, out.join('\n') + '\n');
+    writeFileSync(process.env.PROBE_OUT!.replace(/\.txt$/, '-pixels.json'), JSON.stringify(pix));
+    expect(page.gpuDraws()).toBe(0);
+  }, 900000);
+});
