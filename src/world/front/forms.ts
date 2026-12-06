@@ -677,8 +677,12 @@ export function rockBed(s: number, y: number, seed: number, rough: number): read
   const own = hash3(bi, 5, ci, seed) > 0.84 ? ci : 0; // some beds break their own way in a strip
   const bedBack = SETBACKS[Math.floor(hash3(bi, 6, own, seed) * 6)];
   const under = hash3(bi, 7, 0, seed) > 0.55 ? 0.045 * sstep(0.3, 0.0, bf) : 0;
-  const [mi] = cellOf((s + lean) / 0.8, 9, seed, 0.3);
-  const lost = hash3(bi, 8, mi, seed + ci) > 0.9 - rough * 0.05 ? 0.1 + 0.14 * hash3(bi, 9, mi, seed) : 0;
+  const [mi, m0, m1] = cellOf((s + lean) / 0.8, 9, seed, 0.3);
+  // round 3: a lost block is a weathered hollow, eased in over a hand's breadth from its four edges, not a square notch
+  const mf = ((s + lean) / 0.8 - m0) / (m1 - m0);
+  const lostEase =
+    sstep(0, 0.22, Math.min(mf, 1 - mf) * (m1 - m0) * 0.8) * sstep(0, 0.16, Math.min(bf, 1 - bf) * (b1 - b0) * BED);
+  const lost = hash3(bi, 8, mi, seed + ci) > 0.9 - rough * 0.05 ? (0.1 + 0.14 * hash3(bi, 9, mi, seed)) * lostEase : 0;
 
   const swell = (0.5 + 0.5 * fbm(s * 0.16, y * 0.11, 0.7, seed + 3, 3)) * 0.07;
   const fine = (0.5 + 0.5 * fbm(s * 1.9, y * 3.4, 4.2, seed + 13, 3)) * 0.016;
