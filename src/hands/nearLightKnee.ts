@@ -35,8 +35,8 @@ const FRAG_MARK = '#include <opaque_fragment>';
  */
 export const HANDS_UNDER_BASKET_SHARE = 0.46;
 
-/** The same for the tools carried beside the flame (basket, shaft, blade), re-tuned at 16 cd / 11.5 m / decay 2.0. */
-export const TOOLS_BESIDE_FLAME_SHARE = 0.26;
+/** The same for the tools carried beside the flame (basket, shaft, cord wrap, blade), raised in R19 (0.26 -> 0.52) so the torch shaft and pry bar cord wrap do not crush near black when turned away and lowered. */
+export const TOOLS_BESIDE_FLAME_SHARE = 0.52;
 
 /** Ruling B ceiling: sleeve & floor bounce must stay at or under 0.25 of the single light on the lit side. */
 export const TORCH_BOUNCE_MAX_SHARE = 0.25;

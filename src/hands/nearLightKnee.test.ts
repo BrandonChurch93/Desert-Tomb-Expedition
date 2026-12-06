@@ -134,6 +134,8 @@ describe('near-light knee for hands and held tools', () => {
     expect(sTorch.uniforms.uTorchBurning.value).toBe(1);
     expect(sPrybar.uniforms.uTorchBurning.value).toBe(1);
     expect(sHand.uniforms.uTorchBurning.value).toBe(1);
+    expect(sTorch.uniforms.uNearLightShare.value).toBeGreaterThanOrEqual(0.5);
+    expect(sPrybar.uniforms.uNearLightShare.value).toBeGreaterThanOrEqual(0.5);
 
     // Zero again immediately when extinguished or set in holder
     setCarriedFlameBurning(false);
