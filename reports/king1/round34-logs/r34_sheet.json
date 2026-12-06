@@ -1,0 +1,224 @@
+{
+ "R25": {
+  "far fist": {
+   "footprint_texels": 3439,
+   "colour_linear_Y_q10_50_90": [
+    0.254,
+    0.272,
+    0.315
+   ],
+   "mean_linear_rgb": [
+    0.395,
+    0.267,
+    0.07
+   ],
+   "hue_deg_of_mean": 36.4,
+   "roughness_q10_50_90": [
+    0.341,
+    0.365,
+    0.42
+   ],
+   "occlusion_q10_50_90": [
+    0.804,
+    0.804,
+    0.804
+   ]
+  },
+  "near fist": {
+   "footprint_texels": 3448,
+   "colour_linear_Y_q10_50_90": [
+    0.25,
+    0.279,
+    0.315
+   ],
+   "mean_linear_rgb": [
+    0.399,
+    0.27,
+    0.071
+   ],
+   "hue_deg_of_mean": 36.4,
+   "roughness_q10_50_90": [
+    0.357,
+    0.443,
+    0.475
+   ],
+   "occlusion_q10_50_90": [
+    0.804,
+    0.804,
+    0.804
+   ]
+  },
+  "far forearm ring": {
+   "footprint_texels": 4278,
+   "colour_linear_Y_q10_50_90": [
+    0.223,
+    0.348,
+    0.398
+   ],
+   "mean_linear_rgb": [
+    0.466,
+    0.313,
+    0.081
+   ],
+   "hue_deg_of_mean": 36.1,
+   "roughness_q10_50_90": [
+    0.263,
+    0.314,
+    0.455
+   ],
+   "occlusion_q10_50_90": [
+    0.305,
+    0.357,
+    0.463
+   ]
+  }
+ },
+ "R32": {
+  "far fist": {
+   "footprint_texels": 29752,
+   "colour_linear_Y_q10_50_90": [
+    0.223,
+    0.286,
+    0.364
+   ],
+   "mean_linear_rgb": [
+    0.417,
+    0.275,
+    0.07
+   ],
+   "hue_deg_of_mean": 35.4,
+   "roughness_q10_50_90": [
+    0.282,
+    0.329,
+    0.376
+   ],
+   "occlusion_q10_50_90": [
+    0.165,
+    0.788,
+    0.812
+   ]
+  },
+  "near fist": {
+   "footprint_texels": 29403,
+   "colour_linear_Y_q10_50_90": [
+    0.229,
+    0.3,
+    0.386
+   ],
+   "mean_linear_rgb": [
+    0.439,
+    0.289,
+    0.073
+   ],
+   "hue_deg_of_mean": 35.4,
+   "roughness_q10_50_90": [
+    0.271,
+    0.322,
+    0.369
+   ],
+   "occlusion_q10_50_90": [
+    0.165,
+    0.788,
+    0.812
+   ]
+  },
+  "far forearm ring": {
+   "footprint_texels": 3005,
+   "colour_linear_Y_q10_50_90": [
+    0.206,
+    0.341,
+    0.409
+   ],
+   "mean_linear_rgb": [
+    0.457,
+    0.304,
+    0.078
+   ],
+   "hue_deg_of_mean": 35.8,
+   "roughness_q10_50_90": [
+    0.247,
+    0.318,
+    0.471
+   ],
+   "occlusion_q10_50_90": [
+    0.298,
+    0.357,
+    0.686
+   ]
+  }
+ },
+ "F": {
+  "far fist": {
+   "footprint_texels": 29752,
+   "colour_linear_Y_q10_50_90": [
+    0.223,
+    0.286,
+    0.364
+   ],
+   "mean_linear_rgb": [
+    0.417,
+    0.275,
+    0.07
+   ],
+   "hue_deg_of_mean": 35.4,
+   "roughness_q10_50_90": [
+    0.282,
+    0.329,
+    0.376
+   ],
+   "occlusion_q10_50_90": [
+    0.161,
+    0.784,
+    0.812
+   ]
+  },
+  "near fist": {
+   "footprint_texels": 29403,
+   "colour_linear_Y_q10_50_90": [
+    0.229,
+    0.3,
+    0.386
+   ],
+   "mean_linear_rgb": [
+    0.439,
+    0.289,
+    0.073
+   ],
+   "hue_deg_of_mean": 35.4,
+   "roughness_q10_50_90": [
+    0.271,
+    0.322,
+    0.369
+   ],
+   "occlusion_q10_50_90": [
+    0.165,
+    0.788,
+    0.812
+   ]
+  },
+  "far forearm ring": {
+   "footprint_texels": 2137,
+   "colour_linear_Y_q10_50_90": [
+    0.186,
+    0.353,
+    0.421
+   ],
+   "mean_linear_rgb": [
+    0.46,
+    0.306,
+    0.079
+   ],
+   "hue_deg_of_mean": 35.8,
+   "roughness_q10_50_90": [
+    0.231,
+    0.318,
+    0.478
+   ],
+   "occlusion_q10_50_90": [
+    0.31,
+    0.357,
+    0.7
+   ]
+  }
+ }
+}

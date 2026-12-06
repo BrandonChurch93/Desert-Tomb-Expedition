@@ -20,3 +20,6 @@ FLENMA 67.9/64.4 (fist - forearm +3.6/+0.8): all four set to the forearm's -> fi
 TLENMA 67.6/64.9: R32 = F within 0.5 with all four equal. FC 50.4/59.9 (colour alone +10.2/+10.0; roughness adds +0.3/+0.8). Far fist hue 64 (T, F, R25 65) against forearm 72, near fist 72 (R25 66).
 FLENM 58.5/54.7 (fist - forearm -5.8/-8.9): the three named causes together leave this remainder; the colour map closes it (FLENMA +3.6/+0.8).
 TNM 55.1/54.5 (+16.9/+7.4).
+sheet34.py (whole footprints): colour linear Y q50 R25 far fist 0.272, near 0.279, forearm ring 0.348; R32/F far fist 0.286, near 0.300, forearm ring 0.341/0.353; map hue equal (35.4-36.4 deg everywhere): the map is darker under the fists, not browner; so it is in the approved sheet too.
+TA 48.3/57.5 (+10.1/+10.4). FN 56.0/54.2; FM 40.2/49.7 (0.0/-0.2): the stored normals, not the relief map.
+TLENM 58.5/55.4 (fist - forearm -5.8/-8.2). FEA, TEA queued 11:55 (even occlusion and the forearm's colour together: the two map-side causes).
