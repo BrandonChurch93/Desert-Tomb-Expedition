@@ -1289,11 +1289,27 @@ function buildTiedJarClothAndCordR7(
       const u = col / cols;
       const theta = u * Math.PI * 2;
 
-      // Natural irregular radial gathers caused by cinching thin linen around a narrow neck
-      const p1 = Math.sin(theta * 9 + ph * 1.2);
-      const p2 = Math.sin(theta * 15 - ph * 1.9 + 0.7) * 0.52;
-      const p3 = Math.cos(theta * 6 + ph * 0.4) * 0.36;
-      const pleat = p1 * 0.52 + p2 * 0.30 + p3 * 0.18;
+      // Single phase-warped pinched-ridge field modulated multiplicatively by cloth corner
+      // proximity: guarantees true 0.0 tucked valleys between sharp asymmetric linen crests
+      // (8 organic gathers resolved cleanly at both rough cols=26 and film cols=64) so live
+      // torchlight catches bright ridge flanks against deep shadowed tuck valleys on entry & return.
+      const warpedTheta =
+        theta + Math.sin(theta * 2 + ph) * 0.24 + Math.cos(theta * 3 - ph * 0.7) * 0.14;
+      const basePleat = Math.pow(1 - Math.abs(Math.sin(warpedTheta * 4.0 + ph * 0.5)), 2.1);
+      let cornerWeight = 0.62;
+      for (let k = 0; k < 4; k++) {
+        let dc = theta - hem.angles[k];
+        dc = Math.atan2(Math.sin(dc), Math.cos(dc));
+        const lobe =
+          Math.exp(-dc * dc * 3.6) * (0.55 + 0.45 * ((hem.drops[k] - hem.baseDrop) / 0.13));
+        cornerWeight = Math.max(cornerWeight, 0.62 + lobe * 0.52);
+      }
+      // Suppress ridge right inside the irregular tucked-up pinch so that tuck reads as a deep crease
+      let dtuck = theta - hem.tuckAngle;
+      dtuck = Math.atan2(Math.sin(dtuck), Math.cos(dtuck));
+      const tuckSuppress = 1 - Math.exp(-dtuck * dtuck * 7.5) * 0.76;
+      const ridgePleat = clamp01(basePleat * cornerWeight * tuckSuppress);
+      const pleat = ridgePleat * 2 - 1; // signed [-1, +1] for cap & neck gather continuity
 
       let lx: number;
       let ly: number;
@@ -1302,10 +1318,10 @@ function buildTiedJarClothAndCordR7(
 
       if (row <= capRows) {
         // Continuous rounded mouth-to-neck rollover with concave central gravity sag:
-        // - Inside the hollow jar mouth (r < innerMouthR), thin linen sags gently downward (-12 mm).
+        // - Inside the hollow jar mouth (r < innerMouthR), thin linen sags gently downward (-16 mm).
         // - Over the clay rim (v = 0.978..1.00), the cloth crests cleanly +5 mm ABOVE the clay lip
         //   and rolls smoothly around a rounded arc OUTSIDE the lip (+4 mm radial clearance)
-        //   down into v = 0.946 — ZERO clay poke-through, ZERO dark rim ring, NO flat-topped hat!
+        //   with radial tension gathers that break up the rigid drumhead highlight.
         const t = row / capRows;
         const rimPt = evalJarSurface(theta, 0.978, height, maxR, profile, 'hand_turned_ovoid_r7', jarIndex);
         const topOffX = rimPt.x - Math.cos(theta) * rimPt.r;
@@ -1322,18 +1338,18 @@ function buildTiedJarClothAndCordR7(
           // Concave gravity sag inside the open hollow mouth, rising smoothly to the rounded lip crest
           const f = t / 0.48;
           rCap = arcCenterR * f;
-          const sag = -(1 - f * f) * 0.013; // 13 mm hollow mouth sag inside open neck
-          const radialFlute = f * (1 - f * 0.25) * pleat * 0.0020;
+          const sag = -(1 - f * f) * 0.016; // 16 mm hollow mouth sag inside open neck
+          const radialFlute = f * (1 - f * 0.20) * pleat * 0.0042;
           yCap = height + 0.005 + sag + radialFlute;
-          creaseAO = lerp(0.84, 0.99, smoothstep(0.0, 0.85, f)) + pleat * 0.03;
+          creaseAO = lerp(0.70, 0.98, smoothstep(0.0, 0.90, f)) + (ridgePleat - 0.35) * 0.14;
         } else {
           // Smooth rounded rollover over the clay rim down into upper neck (0° -> 108°)
           const f = (t - 0.48) / 0.52;
           const arcAngle = f * (Math.PI * 0.60);
-          rCap = arcCenterR + Math.sin(arcAngle) * rollRadius + f * Math.max(0, pleat) * 0.0022;
-          yCap = arcCenterY + Math.cos(arcAngle) * rollRadius * rollVertScale + pleat * 0.0014 * f;
-          // Warmly lit over the rounded lip crest, easing smoothly toward neck cinch shadow
-          creaseAO = lerp(0.99, 0.90, smoothstep(0.35, 1.0, f)) + pleat * 0.05;
+          rCap = arcCenterR + Math.sin(arcAngle) * rollRadius + f * ridgePleat * 0.0062;
+          yCap = arcCenterY + Math.cos(arcAngle) * rollRadius * rollVertScale + pleat * 0.0028 * f;
+          // Warmly lit over the rounded lip crest, easing into deeper gather shadow toward the neck cinch
+          creaseAO = lerp(0.99, 0.78, smoothstep(0.28, 1.0, f)) * lerp(0.76, 1.06, ridgePleat);
         }
 
         lx = topOffX + Math.cos(theta) * rCap;
@@ -1348,17 +1364,18 @@ function buildTiedJarClothAndCordR7(
         const jOffZ = jarPt.z - Math.sin(theta) * jarPt.r;
         // Soft gather fullness just above the cord, then tight inward pinch directly under the twine
         const neckSagitta = jarPt.r * (1 - Math.cos(Math.PI / cols));
-        const aboveCordGather = Math.sin(nt * Math.PI) * 0.0032;
+        const aboveCordGather = Math.sin(nt * Math.PI) * 0.0038;
         const cinchClearance =
-          neckSagitta + lerp(0.0038, 0.0026, nt) + aboveCordGather + Math.max(0, pleat) * lerp(0.0042, 0.0020, nt);
+          neckSagitta + lerp(0.0038, 0.0026, nt) + aboveCordGather + ridgePleat * lerp(0.0072, 0.0034, nt);
         const rCloth = jarPt.r + cinchClearance;
         lx = jOffX + Math.cos(theta) * rCloth;
         lz = jOffZ + Math.sin(theta) * rCloth;
         ly = jarPt.y;
-        // Legible cord-cinch crease AO right under the twine
-        creaseAO = lerp(0.90, 0.56, nt * nt) + pleat * 0.10;
+        // Legible cord-cinch crease AO right under the twine with deep valley contrast
+        creaseAO = lerp(0.84, 0.42, nt * nt) * lerp(0.58, 1.12, ridgePleat);
       } else {
-        // Softened gravity-hugging neck-to-shoulder drape with thin visible perimeter & broken hem
+        // Pinched gravity-draped linen skirt: tucked valleys hug the clay shoulder tightly while
+        // crisp corner-aligned ridges flare cleanly outward to catch warm torchlight against shadow.
         const st = (row - capRows - neckRows) / skirtRows;
         const maxDropV = evalHemDropV(theta);
         const vJar = vCord - st * maxDropV;
@@ -1366,14 +1383,14 @@ function buildTiedJarClothAndCordR7(
         const jOffX = jarPt.x - Math.cos(theta) * jarPt.r;
         const jOffZ = jarPt.z - Math.sin(theta) * jarPt.r;
 
-        // Thin fabric hugs the curved shoulder closely under gravity with sagitta compensation
-        // so straight triangle edges never dip into the convex clay shoulder at rough or film.
+        // Valleys stay tightly seated with sagitta compensation so straight triangle chords never
+        // dip into the convex clay shoulder; pinched ridges flare cleanly into the draped hem corners.
         const chordSagitta = jarPt.r * (1 - Math.cos(Math.PI / cols));
-        const belowCordRelease = Math.sin(Math.min(1, st * 2.4) * Math.PI) * 0.0034;
-        const hemTaper = 1 - smoothstep(0.68, 1.0, st) * 0.36;
-        const baseClearance = chordSagitta + (0.0040 + belowCordRelease + st * 0.0014) * hemTaper;
-        const foldAmp = (0.0022 + st * 0.0042) * hemTaper * (0.78 + 0.22 * (maxDropV / 0.18));
-        const clearance = baseClearance + (pleat * 0.5 + 0.5) * foldAmp;
+        const belowCordRelease = Math.sin(Math.min(1, st * 2.1) * Math.PI) * 0.0044;
+        const hemTaper = 1 - smoothstep(0.78, 1.0, st) * 0.16;
+        const baseClearance = chordSagitta + (0.0044 + belowCordRelease + st * 0.0012) * hemTaper;
+        const foldAmp = (0.0075 + st * 0.0175) * hemTaper * (0.76 + 0.30 * (maxDropV / 0.18));
+        const clearance = baseClearance + ridgePleat * foldAmp;
 
         if (clearance < minClearanceM) minClearanceM = clearance;
 
@@ -1383,9 +1400,11 @@ function buildTiedJarClothAndCordR7(
         // Keep ly locked to the evaluated jar surface height so sloped shoulders never poke through
         ly = jarPt.y;
 
-        const underCordAO = lerp(0.58, 0.96, smoothstep(0.0, 0.30, st));
-        const hemSoftness = lerp(1.0, 0.91, smoothstep(0.76, 1.0, st));
-        creaseAO = underCordAO * hemSoftness * (0.92 + pleat * 0.12);
+        // Deep under-cord tuck occlusion in valleys; warm torch-catching flax along pinched crests
+        const underCordAO = lerp(0.36, 0.94, smoothstep(0.0, 0.38, st));
+        const valleyContrast = lerp(0.38, 1.14, Math.pow(ridgePleat, 0.72));
+        const hemSoftness = lerp(1.0, 0.90, smoothstep(0.82, 1.0, st));
+        creaseAO = underCordAO * valleyContrast * hemSoftness;
       }
 
       localGrid.push([lx, ly, lz]);
@@ -1452,6 +1471,12 @@ function buildTiedJarClothAndCordR7(
           [(pa[0] + pc[0]) * 0.5, (pa[1] + pc[1]) * 0.5, (pa[2] + pc[2]) * 0.5, [ia, ic]],
           [(pb[0] + pd[0]) * 0.5, (pb[1] + pd[1]) * 0.5, (pb[2] + pd[2]) * 0.5, [ib, id]],
           [(pb[0] + pc[0]) * 0.5, (pb[1] + pc[1]) * 0.5, (pb[2] + pc[2]) * 0.5, [ib, ic]],
+          [
+            (pa[0] + pb[0] + pc[0] + pd[0]) * 0.25,
+            (pa[1] + pb[1] + pc[1] + pd[1]) * 0.25,
+            (pa[2] + pb[2] + pc[2] + pd[2]) * 0.25,
+            [ia, ib, ic, id],
+          ],
         ];
         for (const [mx, my, mz, verts] of checks) {
           const gap = evalLocalClearance(mx, my, mz);

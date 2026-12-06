@@ -1,0 +1,222 @@
+{
+  "reports/treasury-r17-linen/media/base_film/r17_base_film_chest_empty.png": {
+    "bytes": 969462,
+    "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3"
+  },
+  "reports/treasury-r17-linen/media/base_film/r17_base_film_chest_reveal.png": {
+    "bytes": 980010,
+    "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227"
+  },
+  "reports/treasury-r17-linen/media/base_film/r17_base_film_entry_near_fold.png": {
+    "bytes": 1055346,
+    "sha256": "3c4ba0d08e7446bd844170dd481c8edc016e49efb3924f33e715ae6ea35d2ab6"
+  },
+  "reports/treasury-r17-linen/media/base_film/r17_base_film_entry_pass.png": {
+    "bytes": 1128054,
+    "sha256": "f76765952e2224f0088eec28f2966d9c79cf83fa67be15ae3d68771007bb356f"
+  },
+  "reports/treasury-r17-linen/media/base_film/r17_base_film_floor_contact.png": {
+    "bytes": 740384,
+    "sha256": "184ce5c33c8d977c1a10f38edc7cc2a4ce8e78e3bdbecb3e6de315bd53161a40"
+  },
+  "reports/treasury-r17-linen/media/base_film/r17_base_film_hall_control.png": {
+    "bytes": 633513,
+    "sha256": "fa1a6b68597f4aab7844d744c23d97ac9b7324f2e4351155b195473adbc2bbed"
+  },
+  "reports/treasury-r17-linen/media/base_film/r17_base_film_return_near_fold.png": {
+    "bytes": 1064661,
+    "sha256": "41c68bd31ff97d1238e944b2fd55386ae59c3814552587984792ef5f3d764d7c"
+  },
+  "reports/treasury-r17-linen/media/base_film/r17_base_film_return_pass.png": {
+    "bytes": 1105068,
+    "sha256": "125ba3ee1598210220f2204677ba9a674d41bc0d250a9f31241fdb122c0b8c85"
+  },
+  "reports/treasury-r17-linen/media/base_film/r17_base_film_s05.png": {
+    "bytes": 858573,
+    "sha256": "6788c5adc164ccb963ad44246094fdcf89953cfc52eb3db7e83fa6f5ce8cdd7e"
+  },
+  "reports/treasury-r17-linen/media/base_rough/r17_base_rough_chest_empty.png": {
+    "bytes": 822639,
+    "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063"
+  },
+  "reports/treasury-r17-linen/media/base_rough/r17_base_rough_chest_reveal.png": {
+    "bytes": 829979,
+    "sha256": "358e18f3068c192157b553f5c9a1c297bd729df3d00be8b9cfe0717c2ee2a098"
+  },
+  "reports/treasury-r17-linen/media/base_rough/r17_base_rough_entry_near_fold.png": {
+    "bytes": 882382,
+    "sha256": "9772953cd840059bbb0e63df149e9dbc27b0b977ebbf1b67a36c1cb83cdaead6"
+  },
+  "reports/treasury-r17-linen/media/base_rough/r17_base_rough_entry_pass.png": {
+    "bytes": 977459,
+    "sha256": "6f75a5a1d46d5c674fb7af0e79025f13bfbf196a0028d34e06eec06697b4a8f7"
+  },
+  "reports/treasury-r17-linen/media/base_rough/r17_base_rough_floor_contact.png": {
+    "bytes": 575933,
+    "sha256": "203c89d33261a11d915aff86d92262a7f5166732ecb7192d8a75b3d5a815dfb5"
+  },
+  "reports/treasury-r17-linen/media/base_rough/r17_base_rough_hall_control.png": {
+    "bytes": 640332,
+    "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca"
+  },
+  "reports/treasury-r17-linen/media/base_rough/r17_base_rough_return_near_fold.png": {
+    "bytes": 868088,
+    "sha256": "29890ffc2717ba5cfa4fbf1d6a265a7c1d1314678c52a332ec0d75e833d02854"
+  },
+  "reports/treasury-r17-linen/media/base_rough/r17_base_rough_return_pass.png": {
+    "bytes": 915033,
+    "sha256": "21bc8aaa1a9de43c75eb570a338733f4546d29453ecb08a4a6d26183151ba31e"
+  },
+  "reports/treasury-r17-linen/media/base_rough/r17_base_rough_s05.png": {
+    "bytes": 762392,
+    "sha256": "c3056e449a922d8307667e7ac4098d7cc2d8c21e0aa41413ec6892ce9a6740f9"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_film/r17_failed_trial1_film_chest_empty.png": {
+    "bytes": 969462,
+    "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_film/r17_failed_trial1_film_chest_reveal.png": {
+    "bytes": 980010,
+    "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_film/r17_failed_trial1_film_entry_near_fold.png": {
+    "bytes": 1054838,
+    "sha256": "3870bc8e0ac43aa94e519db4b5e081ce2a451d3ade4742017e47019c0d7a3d1c"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_film/r17_failed_trial1_film_entry_pass.png": {
+    "bytes": 1128398,
+    "sha256": "7ea518de6025ce5c49d4aa54974217cf1cf077b2d05b117dd3d43ef6fa163331"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_film/r17_failed_trial1_film_floor_contact.png": {
+    "bytes": 740100,
+    "sha256": "2eb0d09adf57ae94206e5a91decd66cb027c2deda451cb99ebbde057a15e3616"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_film/r17_failed_trial1_film_hall_control.png": {
+    "bytes": 633513,
+    "sha256": "fa1a6b68597f4aab7844d744c23d97ac9b7324f2e4351155b195473adbc2bbed"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_film/r17_failed_trial1_film_return_near_fold.png": {
+    "bytes": 1064360,
+    "sha256": "37b633583cedb7f704229ec5fc7183e60f21578b63e9166eeabe7cc3a7ee2e33"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_film/r17_failed_trial1_film_return_pass.png": {
+    "bytes": 1104476,
+    "sha256": "451c00ffc386cfa71b68b520ddd7ff4208922187ab438dc4e1d7ebcfc5252a4b"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_film/r17_failed_trial1_film_s05.png": {
+    "bytes": 858500,
+    "sha256": "2f296da441f0e4bfa87ae482cb646d85bd940f603213d7b7850cbf1f88cb7847"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_rough/r17_failed_trial1_rough_chest_empty.png": {
+    "bytes": 822639,
+    "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_rough/r17_failed_trial1_rough_chest_reveal.png": {
+    "bytes": 829979,
+    "sha256": "358e18f3068c192157b553f5c9a1c297bd729df3d00be8b9cfe0717c2ee2a098"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_rough/r17_failed_trial1_rough_entry_near_fold.png": {
+    "bytes": 882137,
+    "sha256": "e54487e145524a8405b7f237329998a2d98165acec0c9522d7350214f8c80b86"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_rough/r17_failed_trial1_rough_entry_pass.png": {
+    "bytes": 977816,
+    "sha256": "a050e39617e85dbc7c5866e962266a7bbd5954f5a094d22c5501b348ebfc2b88"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_rough/r17_failed_trial1_rough_floor_contact.png": {
+    "bytes": 575679,
+    "sha256": "265931aa75b84642e6a6a8bbc03761133b0591fb7d10d5d6956fddda85a5ba0e"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_rough/r17_failed_trial1_rough_hall_control.png": {
+    "bytes": 640332,
+    "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_rough/r17_failed_trial1_rough_return_near_fold.png": {
+    "bytes": 868049,
+    "sha256": "b43225bd03ae95ef051e3f3e232720c598196a35598ba94c521546bb5073dc60"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_rough/r17_failed_trial1_rough_return_pass.png": {
+    "bytes": 914591,
+    "sha256": "037e9417e1c9bfd2248512763508f4394b1ac2ae1681cc242d8689feafa74c8b"
+  },
+  "reports/treasury-r17-linen/media/failed_trial1_rough/r17_failed_trial1_rough_s05.png": {
+    "bytes": 762304,
+    "sha256": "52ca94248597e4cb4679ff03b49d4c632368686662c85856b6cc0f074c4a0522"
+  },
+  "reports/treasury-r17-linen/media/failed_trial2_rough_pinhole/r17_failed_trial2_rough_entry_near_fold_pinhole.png": {
+    "bytes": 883925,
+    "sha256": "824769a1dbddc1b6d1fe8d7444fff7ed827f9e98bd5a6b12b2355fca2b0998eb"
+  },
+  "reports/treasury-r17-linen/media/fold_film/r17_fold_film_chest_empty.png": {
+    "bytes": 969462,
+    "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3"
+  },
+  "reports/treasury-r17-linen/media/fold_film/r17_fold_film_chest_reveal.png": {
+    "bytes": 980010,
+    "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227"
+  },
+  "reports/treasury-r17-linen/media/fold_film/r17_fold_film_entry_near_fold.png": {
+    "bytes": 1057356,
+    "sha256": "3cb178cbf487054961552cb6560fd2d64f007bbdda962f469f7943bcedc24f74"
+  },
+  "reports/treasury-r17-linen/media/fold_film/r17_fold_film_entry_pass.png": {
+    "bytes": 1129685,
+    "sha256": "d3cdfb3b6c73eec1b983e339198d8bef1bc085b12366685e107fb9d04db09643"
+  },
+  "reports/treasury-r17-linen/media/fold_film/r17_fold_film_floor_contact.png": {
+    "bytes": 740406,
+    "sha256": "9c60d28f5d15fd5ef62962e0fd7fe2093c86b6687a649683d1da8d56cf79e473"
+  },
+  "reports/treasury-r17-linen/media/fold_film/r17_fold_film_hall_control.png": {
+    "bytes": 819042,
+    "sha256": "a9e4454146464e848ebe3058a5425234bfb9a226bb4fdde76e872cf56de07c18"
+  },
+  "reports/treasury-r17-linen/media/fold_film/r17_fold_film_return_near_fold.png": {
+    "bytes": 1068322,
+    "sha256": "a8faaa3c4f6da7fd0f9f22e72dd422bfff09a5c7df6e4276ce5d04a55dd1a5d6"
+  },
+  "reports/treasury-r17-linen/media/fold_film/r17_fold_film_return_pass.png": {
+    "bytes": 1107275,
+    "sha256": "08576fc24e891792c19de04b4992c1b82d46a0b5a9a3d6e054522084d8ee6732"
+  },
+  "reports/treasury-r17-linen/media/fold_film/r17_fold_film_s05.png": {
+    "bytes": 858460,
+    "sha256": "509f1b830d60c295cc6a3bac9e8a9be83ea813a5be3b83b8a9032a83f5153764"
+  },
+  "reports/treasury-r17-linen/media/fold_rough/r17_fold_rough_chest_empty.png": {
+    "bytes": 822639,
+    "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063"
+  },
+  "reports/treasury-r17-linen/media/fold_rough/r17_fold_rough_chest_reveal.png": {
+    "bytes": 829979,
+    "sha256": "358e18f3068c192157b553f5c9a1c297bd729df3d00be8b9cfe0717c2ee2a098"
+  },
+  "reports/treasury-r17-linen/media/fold_rough/r17_fold_rough_entry_near_fold.png": {
+    "bytes": 883802,
+    "sha256": "1fdca4b531389cdba27b043fe6b212274e282c4cddbe3a9a5d53faed108d3c82"
+  },
+  "reports/treasury-r17-linen/media/fold_rough/r17_fold_rough_entry_pass.png": {
+    "bytes": 979166,
+    "sha256": "8294702d4da8626672ee8ca324b29a77ae30ca95bbf996dace80297e6fd0683f"
+  },
+  "reports/treasury-r17-linen/media/fold_rough/r17_fold_rough_floor_contact.png": {
+    "bytes": 575715,
+    "sha256": "9b8b3aca9930c63dde20f02dc401dc97f401ee4f38c406a6d4c1613e6c3a5fb6"
+  },
+  "reports/treasury-r17-linen/media/fold_rough/r17_fold_rough_hall_control.png": {
+    "bytes": 640332,
+    "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca"
+  },
+  "reports/treasury-r17-linen/media/fold_rough/r17_fold_rough_return_near_fold.png": {
+    "bytes": 871679,
+    "sha256": "7878f0b0d93eaaad2e76668b7f1c5abaa4135772ecce73e6c923ada2ca3b7543"
+  },
+  "reports/treasury-r17-linen/media/fold_rough/r17_fold_rough_return_pass.png": {
+    "bytes": 916122,
+    "sha256": "0155785563b016e6763daf8162c9a07818cf64fb6810206238b28fc745e89547"
+  },
+  "reports/treasury-r17-linen/media/fold_rough/r17_fold_rough_s05.png": {
+    "bytes": 762272,
+    "sha256": "834d93a0e364a47dc8eac853cfef00817ffbe64ed9b3c3656587a7c096c49496"
+  }
+}

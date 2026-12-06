@@ -1,0 +1,69 @@
+{
+  "prefix": "r17_fold_film",
+  "tier": "film",
+  "stills": {
+    "hall_control": {
+      "file": "r17_fold_film_hall_control.png",
+      "bytes": 819042,
+      "sha256": "a9e4454146464e848ebe3058a5425234bfb9a226bb4fdde76e872cf56de07c18",
+      "view": "pillars.s04"
+    },
+    "s05": {
+      "file": "r17_fold_film_s05.png",
+      "bytes": 858460,
+      "sha256": "509f1b830d60c295cc6a3bac9e8a9be83ea813a5be3b83b8a9032a83f5153764",
+      "view": "treasury.s05"
+    },
+    "entry_pass": {
+      "file": "r17_fold_film_entry_pass.png",
+      "bytes": 1129685,
+      "sha256": "d3cdfb3b6c73eec1b983e339198d8bef1bc085b12366685e107fb9d04db09643",
+      "tick": 9290,
+      "phase": "entry_torch"
+    },
+    "entry_near_fold": {
+      "file": "r17_fold_film_entry_near_fold.png",
+      "bytes": 1057356,
+      "sha256": "3cb178cbf487054961552cb6560fd2d64f007bbdda962f469f7943bcedc24f74",
+      "tick": 9335,
+      "phase": "entry_torch_near"
+    },
+    "floor_contact": {
+      "file": "r17_fold_film_floor_contact.png",
+      "bytes": 740406,
+      "sha256": "9c60d28f5d15fd5ef62962e0fd7fe2093c86b6687a649683d1da8d56cf79e473",
+      "tick": 9335,
+      "phase": "floor_contact_control"
+    },
+    "chest_reveal": {
+      "file": "r17_fold_film_chest_reveal.png",
+      "bytes": 980010,
+      "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227",
+      "tick": 9461,
+      "opened": true,
+      "jewelTaken": false
+    },
+    "chest_empty": {
+      "file": "r17_fold_film_chest_empty.png",
+      "bytes": 969462,
+      "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3",
+      "tick": 9767,
+      "opened": true,
+      "jewelTaken": true
+    },
+    "return_pass": {
+      "file": "r17_fold_film_return_pass.png",
+      "bytes": 1107275,
+      "sha256": "08576fc24e891792c19de04b4992c1b82d46a0b5a9a3d6e054522084d8ee6732",
+      "tick": 9857,
+      "phase": "return_torch"
+    },
+    "return_near_fold": {
+      "file": "r17_fold_film_return_near_fold.png",
+      "bytes": 1068322,
+      "sha256": "a8faaa3c4f6da7fd0f9f22e72dd422bfff09a5c7df6e4276ce5d04a55dd1a5d6",
+      "tick": 9902,
+      "phase": "return_torch_near"
+    }
+  }
+}

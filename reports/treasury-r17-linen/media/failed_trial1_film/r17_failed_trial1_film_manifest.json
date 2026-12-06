@@ -1,0 +1,69 @@
+{
+  "prefix": "r17_failed_trial1_film",
+  "tier": "film",
+  "stills": {
+    "hall_control": {
+      "file": "r17_failed_trial1_film_hall_control.png",
+      "bytes": 633513,
+      "sha256": "fa1a6b68597f4aab7844d744c23d97ac9b7324f2e4351155b195473adbc2bbed",
+      "view": "pillars.s04"
+    },
+    "s05": {
+      "file": "r17_failed_trial1_film_s05.png",
+      "bytes": 858500,
+      "sha256": "2f296da441f0e4bfa87ae482cb646d85bd940f603213d7b7850cbf1f88cb7847",
+      "view": "treasury.s05"
+    },
+    "entry_pass": {
+      "file": "r17_failed_trial1_film_entry_pass.png",
+      "bytes": 1128398,
+      "sha256": "7ea518de6025ce5c49d4aa54974217cf1cf077b2d05b117dd3d43ef6fa163331",
+      "tick": 9290,
+      "phase": "entry_torch"
+    },
+    "entry_near_fold": {
+      "file": "r17_failed_trial1_film_entry_near_fold.png",
+      "bytes": 1054838,
+      "sha256": "3870bc8e0ac43aa94e519db4b5e081ce2a451d3ade4742017e47019c0d7a3d1c",
+      "tick": 9335,
+      "phase": "entry_torch_near"
+    },
+    "floor_contact": {
+      "file": "r17_failed_trial1_film_floor_contact.png",
+      "bytes": 740100,
+      "sha256": "2eb0d09adf57ae94206e5a91decd66cb027c2deda451cb99ebbde057a15e3616",
+      "tick": 9335,
+      "phase": "floor_contact_control"
+    },
+    "chest_reveal": {
+      "file": "r17_failed_trial1_film_chest_reveal.png",
+      "bytes": 980010,
+      "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227",
+      "tick": 9461,
+      "opened": true,
+      "jewelTaken": false
+    },
+    "chest_empty": {
+      "file": "r17_failed_trial1_film_chest_empty.png",
+      "bytes": 969462,
+      "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3",
+      "tick": 9767,
+      "opened": true,
+      "jewelTaken": true
+    },
+    "return_pass": {
+      "file": "r17_failed_trial1_film_return_pass.png",
+      "bytes": 1104476,
+      "sha256": "451c00ffc386cfa71b68b520ddd7ff4208922187ab438dc4e1d7ebcfc5252a4b",
+      "tick": 9857,
+      "phase": "return_torch"
+    },
+    "return_near_fold": {
+      "file": "r17_failed_trial1_film_return_near_fold.png",
+      "bytes": 1064360,
+      "sha256": "37b633583cedb7f704229ec5fc7183e60f21578b63e9166eeabe7cc3a7ee2e33",
+      "tick": 9902,
+      "phase": "return_torch_near"
+    }
+  }
+}

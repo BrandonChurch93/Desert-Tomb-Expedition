@@ -1,0 +1,69 @@
+{
+  "prefix": "r17_fold_rough",
+  "tier": "rough",
+  "stills": {
+    "hall_control": {
+      "file": "r17_fold_rough_hall_control.png",
+      "bytes": 640332,
+      "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca",
+      "view": "pillars.s04"
+    },
+    "s05": {
+      "file": "r17_fold_rough_s05.png",
+      "bytes": 762272,
+      "sha256": "834d93a0e364a47dc8eac853cfef00817ffbe64ed9b3c3656587a7c096c49496",
+      "view": "treasury.s05"
+    },
+    "entry_pass": {
+      "file": "r17_fold_rough_entry_pass.png",
+      "bytes": 979166,
+      "sha256": "8294702d4da8626672ee8ca324b29a77ae30ca95bbf996dace80297e6fd0683f",
+      "tick": 9290,
+      "phase": "entry_torch"
+    },
+    "entry_near_fold": {
+      "file": "r17_fold_rough_entry_near_fold.png",
+      "bytes": 883802,
+      "sha256": "1fdca4b531389cdba27b043fe6b212274e282c4cddbe3a9a5d53faed108d3c82",
+      "tick": 9335,
+      "phase": "entry_torch_near"
+    },
+    "floor_contact": {
+      "file": "r17_fold_rough_floor_contact.png",
+      "bytes": 575715,
+      "sha256": "9b8b3aca9930c63dde20f02dc401dc97f401ee4f38c406a6d4c1613e6c3a5fb6",
+      "tick": 9335,
+      "phase": "floor_contact_control"
+    },
+    "chest_reveal": {
+      "file": "r17_fold_rough_chest_reveal.png",
+      "bytes": 829979,
+      "sha256": "358e18f3068c192157b553f5c9a1c297bd729df3d00be8b9cfe0717c2ee2a098",
+      "tick": 9461,
+      "opened": true,
+      "jewelTaken": false
+    },
+    "chest_empty": {
+      "file": "r17_fold_rough_chest_empty.png",
+      "bytes": 822639,
+      "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063",
+      "tick": 9767,
+      "opened": true,
+      "jewelTaken": true
+    },
+    "return_pass": {
+      "file": "r17_fold_rough_return_pass.png",
+      "bytes": 916122,
+      "sha256": "0155785563b016e6763daf8162c9a07818cf64fb6810206238b28fc745e89547",
+      "tick": 9857,
+      "phase": "return_torch"
+    },
+    "return_near_fold": {
+      "file": "r17_fold_rough_return_near_fold.png",
+      "bytes": 871679,
+      "sha256": "7878f0b0d93eaaad2e76668b7f1c5abaa4135772ecce73e6c923ada2ca3b7543",
+      "tick": 9902,
+      "phase": "return_torch_near"
+    }
+  }
+}
