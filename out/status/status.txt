@@ -1,18 +1,18 @@
 Decision needed: None
 The build keeps running.
 
-Status 158 (Dec 6, 2026, 1:17 AM MT): The canyon walking fix, the revised treasury jewel and the carved key-room exit are in the shared build. Phase 3 graphics work continues across the world; the private playable copy has not been redeployed.
+Status 160 (Dec 6, 2026, 2:01 AM MT): The pillar-hall door now shows the difference between solving the mirror puzzle and opening the door. I installed the split gold seal, not the brighter mirror trial. We’re still in Phase 3 graphics refinement; the private playable copy has not been redeployed.
 
 What landed:
-- MEASURED: both canyon walls stopped the player at visible rock in all 28 walking and running checks. The centre route was unchanged.
-- The treasury jewel now has jointed legs, curved claws and a plated tail. Sampled lid clearance was 23 mm shut and 70 mm halfway.
-- The key-room exit lowers as one carved stone slab. Its travel and seal stayed intact; the entry-door picture matched the original pixel for pixel.
+- The one-metre gold sun now sits on the gilded door itself. Its domed centre catches the reflected beam when the puzzle is solved.
+- MEASURED: the halves lose their highlight as the doors part. Closing them reproduced the lit picture exactly; the reverse view was unchanged.
+- The visibility check now follows each falling stone. Four matched doorway pictures stayed identical; the bug was not shown to hide stones.
 
 Attached:
-- Key room: 1196 shows the closed door before and after; 1197 shows it halfway down under the same wall torches. The carved ring is visible but faint. In 1217, from the separate walking trial, the side of the open doorway washes out.
-- Treasury: 1177 shows the gold plates and linen folds close up. Clip 1188 shows the lid opening, the jewel being taken and the cloth left behind.
-- Gallery and kings: clip 1176 compares the same walk past the plinths. The revised paving is easier to read, but its sand edge is still dark. In 1189, the first change under King 1’s lip softens the bright line without removing it.
-- Canyon: 1136 shows the wall contact; 1195 compares the new cliff art with its reference. The rock above the door is still too soft and warm. Preview 03 — Unified Nine-Area World Walk remains the latest full preview and predates these changes.
+- Pillar Hall: start with 1550 for the door before solving, lit and half open. In 1548 and 1549 the brighter trial is on the left and the installed seal on the right. The door surround is still too dark beside the Pillar Hall Reference.
+- Gallery: 1525 puts the Look Pick on the left and the latest gallery trial on the right. In walk comparison 1518, sand now banks against the bases instead of stopping at a straight edge. The stone is still too warm and the nearest corners too square.
+- Figures and canyon: 1504 compares King 1’s gold finishes; the lower lip still catches the brightest band. In 1546 the fallen figure’s robe has folds but its lean is still stiff. In 1513 rock blocks the actual player view, not just the inspection camera.
+- Preview 03 — Unified Nine-Area World Walk remains the latest full preview. It predates the seal; the new door views use the loaded pillar room without neighbouring rooms.
 
 Phases remaining:
 
@@ -25,15 +25,15 @@ Phases remaining:
 | 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus the review page and live experience. |
 
 Open items:
-- Trace the white doorway edge seen while leaving the key room. Check the installed relief with the carried torch during the full walk.
-- Keep the clearer aisle joints, soften the dark sand edge at the plinths, and verify the same paving appears in the shared build.
-- Keep refining King 1’s lip highlight, the scorpion’s foot shadows, the treasury figure’s weight and the red canyon rock. None is approved.
-- Completion date: UNKNOWN. Final rendering waits for your review and choice of render host. Next status due by 1:47 AM MT.
+- Bring out the stone around the far door without making the bronze mirrors look self-lit. Check the installed seal on the full walking route.
+- Clear the camp rock blocking three canyon views. Check both directions at walking and running speed, without moving the cameras to hide it.
+- Refine the kings, scorpion feet, torch hand and key-room glare. Reduce playable treasury texture cost without blurring the film version.
+- Completion date: UNKNOWN. Final rendering waits for your review and choice of render host. Next status due by 2:31 AM MT.
 
 Score: project and lowest-scoring scene UNKNOWN. No unit has been judged, marked clear, parked or Accepted by Brandon. The gallery, hands and scorpion still contain stand-ins. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 26.62 used of 36; 9.38 left until your graphics review, not a hard deadline. About 2.9 earlier hours are ESTIMATED and excluded.
+Quality hours: MEASURED 27.34 used of 36; 8.66 left until your graphics review, not a hard deadline. About 2.9 earlier hours are ESTIMATED and excluded.
 
-Renders / ElevenLabs credits: new player-height door and chest checks; no new full-walk preview or final render. MEASURED: 2,085 of 3,000 credits used, none this turn. Sound remains stopped.
+Renders / ElevenLabs credits: new door comparisons and gallery walk tests; no new full-walk preview or final render. MEASURED: 2,085 of 3,000 credits used, none this turn. Sound remains stopped.
 
-Links: [Carved exit](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/a55b91850a9b9e29a5a15bb88a9805f55b322713) · [Treasury jewel and linen](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/0c5b9aa06ca78658089dc48635fb49599a70e073) · [Canyon wall correction](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/0f1156a788d50ab5fbd78d2a71ef2a335f5ea11d) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/cab150f1937e10e04f3f5431d4e486927fbe5d1b) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Split gold seal](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/4d9ae3eec654ed3334a62b640581f7db38e89d6b) · [Moving stone fix](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/f67fbcf8263a1b4b5d92238fcbc74e8e535ec360) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/6081cefe0c03b5910b740e3e22e26de86a1a91bb) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)

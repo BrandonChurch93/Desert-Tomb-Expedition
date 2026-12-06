@@ -230,37 +230,46 @@ function buildSunSealHalfParts(side: -1 | 1): GeometryPart[] {
   const parts: GeometryPart[] = [];
   const radius = PILLARS_FAR_DOOR.sealDiameter * 0.5;
 
-  // Half central sun disc dome
-  const disc = new THREE.CylinderGeometry(
-    radius * 0.42,
-    radius * 0.46,
-    0.07,
-    12,
-    1,
-    false,
-    side === 1 ? 0 : Math.PI,
-    Math.PI,
-  );
+  // Turned gold boss: a narrow undercut, a rolled shoulder, and a domed face.
+  // Lathe Y is depth toward the approaching player; no vertex crosses the seam.
+  const profile = [
+    [0, 0.012], [radius * 0.38, 0.012], [radius * 0.40, 0.026],
+    [radius * 0.37, 0.037], [radius * 0.35, 0.055], [radius * 0.29, 0.079],
+    [radius * 0.19, 0.096], [radius * 0.09, 0.105], [0, 0.108],
+  ].map(([r, z]) => new THREE.Vector2(r, z));
+  const disc = new THREE.LatheGeometry(profile, 18, side === 1 ? 0 : Math.PI, Math.PI);
   parts.push({
     geometry: disc,
-    matrix: makeTransform(0, 0, 0.035, Math.PI / 2, 0, 0),
+    matrix: makeTransform(0, 0, 0, Math.PI / 2, 0, 0),
   });
 
-  // 8 sculpted sun rays per half (16 total around the sun disc)
-  const rayCount = 8;
+  // Close the exposed cut face of the boss when the leaves slide apart.
+  const cut = new THREE.Shape();
+  cut.moveTo(side * profile[0].y, 0);
+  for (const q of profile.slice(1)) cut.lineTo(side * q.y, q.x);
+  for (const q of profile.slice(1, -1).reverse()) cut.lineTo(side * q.y, -q.x);
+  cut.closePath();
+  parts.push({ geometry: new THREE.ShapeGeometry(cut), matrix: makeTransform(0, 0, 0, 0, -side * Math.PI / 2, 0) });
+  parts.push({
+    geometry: new THREE.TorusGeometry(radius * 0.415, 0.014, 6, 18, Math.PI),
+    matrix: makeTransform(0, 0, 0.032, 0, 0, -side * Math.PI / 2),
+  });
+
+  // The R5 24-ray design, fitted to the layout's diameter rather than enlarged.
+  const rayCount = 12;
   for (let i = 0; i < rayCount; i++) {
     const frac = (i + 0.5) / rayCount;
     const angle = (side === 1 ? -Math.PI / 2 : Math.PI / 2) + frac * Math.PI;
     const isLong = i % 2 === 0;
-    const rayLen = isLong ? radius * 0.76 : radius * 0.54;
-    const rayW = isLong ? 0.055 : 0.04;
-    const dist = radius * 0.44 + rayLen * 0.5;
+    const rayLen = radius * (isLong ? 0.60 : 0.44);
+    const rayW = isLong ? 0.024 : 0.019;
+    const dist = radius * 0.40 + rayLen * 0.5;
     const rx = Math.cos(angle) * dist;
     const ry = Math.sin(angle) * dist;
 
     parts.push({
       geometry: new THREE.ConeGeometry(rayW, rayLen, 4),
-      matrix: makeTransform(rx, ry, 0.03, 0, 0, angle - Math.PI / 2),
+      matrix: makeTransform(rx, ry, 0.028, 0, 0, angle - Math.PI / 2, 1, 1, 0.52),
     });
   }
 
@@ -606,10 +615,12 @@ export function buildPillarsGeometry(
   disposables.push(sealLeftGeom, sealRightGeom);
 
   const sealLeftMesh = tagMesh(new THREE.Mesh(sealLeftGeom, materials.sunSealGold), 'pillars_sun_seal_left', 'prop', true);
+  sealLeftMesh.castShadow = sealLeftMesh.receiveShadow = true;
   sealLeftMesh.position.set(PILLARS_FAR_DOOR.leafSize[0] * 0.5, sealRelY, sealRelZ);
   farDoorLeftPivot.add(sealLeftMesh);
 
   const sealRightMesh = tagMesh(new THREE.Mesh(sealRightGeom, materials.sunSealGold), 'pillars_sun_seal_right', 'prop', true);
+  sealRightMesh.castShadow = sealRightMesh.receiveShadow = true;
   sealRightMesh.position.set(-PILLARS_FAR_DOOR.leafSize[0] * 0.5, sealRelY, sealRelZ);
   farDoorRightPivot.add(sealRightMesh);
   meshes.push(sealLeftMesh, sealRightMesh);
