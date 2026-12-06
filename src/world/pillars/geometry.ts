@@ -536,29 +536,29 @@ export function buildPillarsGeometry(
   for (const trough of PILLARS_OIL_TROUGHS) {
     const [tx, ty, tz] = trough.centre;
     const [tw, th, tl] = trough.size;
-    // Lower solid sandstone trough base
+    // Lower solid sandstone trough base (tileSize 8.0 cancels atlas repeat 6x14 -> ~1.3m stone blocks)
     stoneParts.push({
-      geometry: makeWorldUvBox(tw, th * 0.78, tl, 0.24),
+      geometry: makeWorldUvBox(tw, th * 0.78, tl, 8.0),
       matrix: makeTransform(tx, ty - th * 0.11, tz),
     });
     // Left & right raised coping curbs forming the recessed oil channel
     const curbW = 0.12;
     const curbH = th * 0.24;
     stoneParts.push({
-      geometry: makeWorldUvBox(curbW, curbH, tl, 0.24),
+      geometry: makeWorldUvBox(curbW, curbH, tl, 8.0),
       matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
     });
     stoneParts.push({
-      geometry: makeWorldUvBox(curbW, curbH, tl, 0.24),
+      geometry: makeWorldUvBox(curbW, curbH, tl, 8.0),
       matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
     });
     // End caps
     stoneParts.push({
-      geometry: makeWorldUvBox(tw, curbH, 0.12, 0.24),
+      geometry: makeWorldUvBox(tw, curbH, 0.12, 8.0),
       matrix: makeTransform(tx, ty + th * 0.38, tz - tl * 0.5 + 0.06),
     });
     stoneParts.push({
-      geometry: makeWorldUvBox(tw, curbH, 0.12, 0.24),
+      geometry: makeWorldUvBox(tw, curbH, 0.12, 8.0),
       matrix: makeTransform(tx, ty + th * 0.38, tz + tl * 0.5 - 0.06),
     });
   }
@@ -885,11 +885,11 @@ export function buildPillarsGeometry(
         const jitterZ = (stream.next() - 0.5) * (Math.abs(span) / n) * 0.45;
         flameSeeds.push({
           x: sideX + (stream.next() - 0.5) * 0.14,
-          y: -2.70,
+          y: -2.72,
           z: zNear + u * span + jitterZ,
           phase: stream.next() * Math.PI * 2,
-          scaleX: 0.58 + stream.next() * 0.38,
-          scaleY: (0.42 + bayArch * 0.55) * (0.72 + stream.next() * 0.52),
+          scaleX: 0.62 + stream.next() * 0.38,
+          scaleY: (0.58 + bayArch * 0.72) * (0.76 + stream.next() * 0.46),
           isTrough: true,
         });
       }
@@ -939,9 +939,9 @@ export function buildPillarsGeometry(
     });
   }
 
-  // Upright cards for the plume shader (softFx.ts); lower, distinct flickering tongues tucked inside the stone troughs
-  const flameCoreGeom = createPlumeCardGeometry(0.22, 0.72, 0.34, 0.06);
-  const flameOuterGeom = createPlumeCardGeometry(0.36, 1.06, 0.54, 0.10);
+  // Upright cards for the plume shader (softFx.ts); bay-clustered flickering tongues rising visibly above the stone rims
+  const flameCoreGeom = createPlumeCardGeometry(0.24, 0.72, 0.56, 0.08);
+  const flameOuterGeom = createPlumeCardGeometry(0.36, 1.02, 0.74, 0.10);
   disposables.push(flameCoreGeom, flameOuterGeom);
 
   const flameCoreMesh = new THREE.InstancedMesh(flameCoreGeom, materials.flameCore, flameSeeds.length);
