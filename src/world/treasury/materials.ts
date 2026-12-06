@@ -85,12 +85,12 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
 
   const chestWood = new THREE.MeshStandardMaterial({
     name: 'treasury_chest_wood',
-    color: 0xc89a74,
+    color: 0xe6c8a2,
     map: atlas.chestWood.map,
     roughnessMap: atlas.chestWood.roughnessMap,
     bumpMap: atlas.chestWood.bumpMap,
-    bumpScale: 0.035,
-    roughness: 0.86,
+    bumpScale: 0.042,
+    roughness: 0.80,
     metalness: 0.04,
   });
 
@@ -110,10 +110,10 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     map: atlas.patinatedBronze.map,
     roughnessMap: atlas.patinatedBronze.roughnessMap,
     bumpMap: atlas.patinatedBronze.bumpMap,
-    bumpScale: 0.024,
-    color: 0x8f7552,
-    roughness: 0.48,
-    metalness: 0.36,
+    bumpScale: 0.028,
+    color: 0xdcb782,
+    roughness: 0.38,
+    metalness: 0.44,
   });
 
   const forgedIron = new THREE.MeshStandardMaterial({
@@ -140,10 +140,10 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.018,
-    color: 0xffd35e,
-    roughness: 0.22,
-    metalness: 0.42,
+    bumpScale: 0.015,
+    color: 0xffe885,
+    roughness: 0.16,
+    metalness: 0.46,
   });
 
   const dustyGold = new THREE.MeshStandardMaterial({
@@ -159,9 +159,9 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
 
   const lapisInlay = new THREE.MeshStandardMaterial({
     name: 'treasury_lapis_inlay',
-    color: 0x2052b8,
-    roughness: 0.28,
-    metalness: 0.12,
+    color: 0x1e58e0,
+    roughness: 0.22,
+    metalness: 0.14,
   });
 
   const clayAmphora = new THREE.MeshStandardMaterial({
@@ -187,10 +187,12 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
 
   const tornChestCloth = new THREE.MeshStandardMaterial({
     name: 'treasury_torn_chest_cloth',
-    roughnessMap: atlas.roughRockCeiling.roughnessMap,
-    bumpMap: atlas.roughRockCeiling.bumpMap,
-    bumpScale: 0.014,
-    color: 0x9e8c70,
+    color: 0xffffff,
+    map: atlas.chestCloth.map,
+    roughnessMap: atlas.chestCloth.roughnessMap,
+    bumpMap: atlas.chestCloth.bumpMap,
+    bumpScale: 0.034,
+    vertexColors: true,
     roughness: 0.95,
     metalness: 0.0,
     side: THREE.DoubleSide,

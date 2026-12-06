@@ -711,31 +711,53 @@ export function buildTreasuryGeometry(
     }
   }
 
-  // Sculpted rumpled cloth cushion draped across the hero chest rim (visible above y = -2.670, enclosed when lid shuts)
+  // Sculpted rumpled dark burlap/linen cushion tucked softly inside the hero chest rim (S05)
   const heroChest = TREASURY_CHESTS.find((c) => c.isHeroOpenable)!;
-  const clothW = 0.48;
-  const clothD = 0.96;
-  const clothSegX = 12;
-  const clothSegZ = 18;
+  const clothW = 0.45;
+  const clothD = 0.92;
+  const clothSegX = 16;
+  const clothSegZ = 24;
   const clothGeom = new THREE.PlaneGeometry(clothW, clothD, clothSegX, clothSegZ);
   clothGeom.rotateX(-Math.PI / 2);
   const cPos = clothGeom.attributes.position as THREE.BufferAttribute;
+  const cColors = new Float32Array(cPos.count * 3);
   for (let i = 0; i < cPos.count; i++) {
     const lx = cPos.getX(i); // [-clothW/2, +clothW/2]
     const lz = cPos.getZ(i); // [-clothD/2, +clothD/2]
     const nx = lx / (clothW * 0.5); // [-1, 1]
     const nz = lz / (clothD * 0.5); // [-1, 1]
-    const edgeFall = Math.max(0, 1 - nx * nx * 0.78) * Math.max(0, 1 - nz * nz * 0.72);
-    const pillow = Math.pow(edgeFall, 0.65) * 0.095;
+    // Smoothly pull square corners inward and downward into the chest cavity so no hard corners stick out
+    const cornerMag = Math.max(0, nx * nx * nz * nz - 0.18);
+    if (cornerMag > 0) {
+      const pull = 1 - cornerMag * 0.16;
+      cPos.setX(i, lx * pull);
+      cPos.setZ(i, lz * pull);
+    }
+    const edgeDist = Math.max(Math.abs(nx), Math.abs(nz));
+    const edgeFall = Math.max(0, 1 - nx * nx * 0.86) * Math.max(0, 1 - nz * nz * 0.80);
+    const pillow = Math.pow(edgeFall, 0.72) * 0.088;
     const folds =
-      (Math.sin(lx * 24 + lz * 9.5) * 0.014 +
-        Math.cos(lz * 17 - lx * 14) * 0.011 +
-        Math.sin((lx + lz) * 32) * 0.005) *
-      (0.35 + 0.65 * edgeFall);
-    // Tuck outer perimeter slightly down into the chest cavity so no hard edge floats
-    const tuck = (nx * nx + nz * nz > 0.85 ? -0.025 : 0);
-    cPos.setY(i, pillow + folds + tuck);
+      (Math.sin(lx * 26 + lz * 10.5) * 0.016 +
+        Math.cos(lz * 19 - lx * 15) * 0.012 +
+        Math.sin((lx - lz) * 34) * 0.006) *
+      (0.25 + 0.75 * edgeFall);
+    // Gentle concave nest under the scorpion + soft drop into the chest cavity around the rim
+    const rCenter = Math.hypot(lx / 0.16, lz / 0.24);
+    const nestDip = Math.exp(-rCenter * rCenter * 1.4) * -0.014;
+    const rimTuck = edgeDist > 0.76 ? -Math.pow((edgeDist - 0.76) / 0.24, 1.5) * 0.055 : 0;
+    const yVal = pillow + folds + nestDip + rimTuck;
+    cPos.setY(i, yVal);
+
+    // Vertex-colored crease AO & dark contact shadow pool under the scorpion for strong jewel separation
+    const creaseShade = Math.max(0.55, Math.min(1.0, 0.86 + folds * 8.0));
+    const pocketAO = 1.0 - Math.exp(-rCenter * rCenter * 1.25) * 0.44;
+    const rimAO = edgeDist > 0.78 ? 1.0 - ((edgeDist - 0.78) / 0.22) * 0.35 : 1.0;
+    const shade = Math.max(0.32, Math.min(1.0, creaseShade * pocketAO * rimAO));
+    cColors[i * 3] = shade;
+    cColors[i * 3 + 1] = shade * 0.97;
+    cColors[i * 3 + 2] = shade * 0.92;
   }
+  clothGeom.setAttribute('color', new THREE.BufferAttribute(cColors, 3));
   clothGeom.computeVertexNormals();
   disposables.push(clothGeom);
   const clothMesh = tagMesh(
@@ -743,18 +765,19 @@ export function buildTreasuryGeometry(
     'treasury_chest_lining_cloth',
     'prop',
   );
-  clothMesh.position.set(10.86, -2.70, heroChest.centre[2]);
+  clothMesh.position.set(10.86, -2.696, heroChest.centre[2]);
   meshes.push(clothMesh);
 
-  // Sculpted hero gold scorpion jewel (~0.34 m long) with lapis-blue dorsal inlay resting atop the cloth cushion (S05)
+  // Sculpted hero gold scorpion jewel (~0.38 m long) with bold lapis-blue dorsal inlay resting atop dark cloth (S05)
   const jewelGoldParts: GeometryPart[] = [];
   const jewelLapisParts: GeometryPart[] = [];
   const lapisParts: GeometryPart[] = [];
-  const jx = 10.85;
-  const jy = -2.605;
+  const jx = 10.875;
+  const jy = -2.616;
   const jz = heroChest.centre[2];
-  const jYaw = -0.42; // 3/4 presentation toward treasury.s05 and walker cameras
-  const jewelRootMat = makeTransform(jx, jy, jz, 0, jYaw, 0);
+  const jYaw = -0.34; // 3/4 presentation toward treasury.s05 and walker cameras
+  const jScale = 1.12;
+  const jewelRootMat = makeTransform(jx, jy, jz, 0, jYaw, 0, jScale, jScale, jScale);
   const jTransform = (
     x: number,
     y: number,
