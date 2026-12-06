@@ -1,0 +1,40 @@
+{
+  "pillars.s04": {
+    "path": "/home/user/workspace/repo/out/work/r5-art/baseline-pillars.s04-rough.png",
+    "bytes": 822082,
+    "fileSha256": "ecb809efd981b3a08859240a82e9fc654b15cf368acb17ee98f4a08eabf729dd",
+    "pixelsSha256": "768a1801e7f5f3d91b92edfb322f3fb92e5e0a718b176f539cb6782eb9a01cb9",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "samples": 1,
+    "drawCalls": 929
+  },
+  "walker-solved": {
+    "path": "/home/user/workspace/repo/out/work/r5-art/baseline-walker-solved-rough.png",
+    "bytes": 810071,
+    "fileSha256": "13745dfbb6c7caa53d48c6fbd291f9ed20c4a79dcdb9856eb6e8082d1e7a6ae9",
+    "pixelsSha256": "82717540bf44a20836258e2cad18dde10d4f7ccdabd71a6005c6111854b3a11f",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "drawCalls": 103
+  },
+  "walker-unsolved-dark": {
+    "path": "/home/user/workspace/repo/out/work/r5-art/baseline-walker-unsolved-dark-rough.png",
+    "bytes": 659721,
+    "fileSha256": "0decd2035be9d871d01a961c68bb3898c8b4088c9409dac51c0866bc45b0ef28",
+    "pixelsSha256": "14010bacce1e7253d256f0f170269fd4de77c87abd553b8421493ad30bb3d25a",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "drawCalls": 100
+  },
+  "darkMaterialCheck": {
+    "pillars_sun_seal_gold": {
+      "emissiveIntensity": 0,
+      "visible": false
+    },
+    "pillars_polished_mirror_bronze": {
+      "emissiveIntensity": 1,
+      "visible": true
+    },
+    "pillars_mirror_beams": {
+      "visible": false
+    }
+  }
+}
