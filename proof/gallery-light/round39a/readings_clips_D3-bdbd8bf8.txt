@@ -1,0 +1,26 @@
+/usr/local/lib/python3.14/site-packages/numpy/_core/fromnumeric.py:3862: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/usr/local/lib/python3.14/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+== fixed eye: 30 frames, 0.00..4.83 s; builds present: {'D3-bdbd8bf8': 30, 'nolayer': 30, 'hid': 30, 'nospark': 30, 'drift-bed1355a': 30, 'main-bc11f3d0': 2}
+  layer alone (trial - A): px median 816 (min 746, max 858); top third 0, bottom third 737; motion frame to frame median 22; against the second frame median 117; L* added median 5.9 thousand, taken 1.4
+  dust alone, trial: px median 4197 (min 3880, max 4365); top third 0, bottom third 757; motion frame to frame median 111; against the second frame median 1033; L* added median 26.7 thousand, taken 1.2
+  dust alone, A: px median 3454 (min 3154, max 3539); top third 0, bottom third 5; motion frame to frame median 86; against the second frame median 891; L* added median 21.2 thousand, taken 0.0
+  dust alone, 38A drift: px median 1310 (min 1263, max 1344); top third 0, bottom third 476; motion frame to frame median 52; against the second frame median 602; L* added median 11.3 thousand, taken 0.0
+  sparks alone: px median 2825 (min 2159, max 3484); top third 110, bottom third 600; motion frame to frame median 2976; against the second frame median 4534; L* added median 80.6 thousand, taken 0.0
+  trial against main: px median 4789 (min 4782, max 4796); top third 56, bottom third 1280; motion frame to frame median 562; against the second frame median None; L* added median 18.5 thousand, taken 18.1
+  L* flags near       main  43.66 (nan>43.7) | no dust  43.45 (43.5>43.4) | A  43.45 (43.5>43.4) | drift  43.45 (43.5>43.4) | trial  43.44 (43.5>43.4)   (mean; first third > last third of the clip)
+  L* flags by heap    main  63.30 (nan>63.3) | no dust  63.03 (63.2>63.0) | A  63.03 (63.2>63.0) | drift  63.26 (63.4>63.2) | trial  63.50 (63.6>63.5)   (mean; first third > last third of the clip)
+  L* right low        main  45.18 (nan>45.2) | no dust  44.96 (44.1>45.4) | A  45.93 (45.1>46.3) | drift  47.60 (46.6>48.1) | trial  48.59 (47.6>49.1)   (mean; first third > last third of the clip)
+  L* left low         main  46.56 (nan>46.6) | no dust  46.18 (46.2>46.8) | A  47.00 (46.9>47.7) | drift  46.18 (46.2>46.8) | trial  49.90 (49.5>50.8)   (mean; first third > last third of the clip)
+  L* far pillars air  main   5.38 (nan>5.4) | no dust   3.94 (3.3>4.7) | A   7.33 (6.7>8.1) | drift   4.45 (3.9>5.1) | trial   7.33 (6.7>8.1)   (mean; first third > last third of the clip)
+  L* over heap        main   8.67 (nan>8.7) | no dust   5.16 (4.7>5.0) | A  10.14 (9.7>9.9) | drift   5.55 (5.2>5.3) | trial  10.14 (9.7>9.9)   (mean; first third > last third of the clip)
+== walk eye: 36 frames, 0.00..8.75 s; builds present: {'D3-bdbd8bf8': 36, 'nolayer': 36, 'hid': 36, 'nospark': 36, 'drift-bed1355a': 36, 'main-bc11f3d0': 6}
+  layer alone (trial - A): px median 964 (min 506, max 2739); top third 0, bottom third 696; motion frame to frame median 1139; against the second frame median 1684; L* added median 6.9 thousand, taken 3.1
+  dust alone, trial: px median 5559 (min 786, max 37277); top third 42, bottom third 869; motion frame to frame median 2754; against the second frame median 7821; L* added median 35.4 thousand, taken 2.1
+  dust alone, A: px median 4688 (min 0, max 38012); top third 42, bottom third 0; motion frame to frame median 1192; against the second frame median 6410; L* added median 29.5 thousand, taken 0.0
+  dust alone, 38A drift: px median 1497 (min 0, max 7542); top third 1, bottom third 43; motion frame to frame median 638; against the second frame median 1624; L* added median 14.1 thousand, taken 0.0
+  sparks alone: px median 2648 (min 1115, max 4659); top third 163, bottom third 394; motion frame to frame median 4716; against the second frame median 5042; L* added median 69.1 thousand, taken 0.0
+  trial against main: px median 5167 (min 4581, max 6034); top third 336, bottom third 0; motion frame to frame median 1122; against the second frame median 1877; L* added median 19.7 thousand, taken 19.8
+  L* bottom third of the picture, nolayer: mean 53.47
+  L* bottom third of the picture, D3-bdbd8bf8: mean 53.50
