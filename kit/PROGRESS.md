@@ -3746,7 +3746,9 @@ Status 182: `out/status/status.txt`. 36.16/36 hours; next graphics interval requ
 
   - 4:07 PM MT: compaction, the six-hundred-and-eighth; four picture checks passed. Exits 0/0/0; 38,271 folded bytes; 22,245/24,000. Prior entry, fetch, score reading and checkpoint drafting preceded reading. Auxiliary append failed: no space.
 
-  - 4:09 PM MT: compaction, the six-hundred-and-ninth; four picture checks passed. Exits 0/0/0; 38,398 folded bytes; 22,372/24,000. Reading first after this cut. Auxiliary append failed: no space.
+  - 4:09 PM MT: compaction, the six-hundred-and-ninth; four picture checks passed. Exits 0/0/0; 38,398 folded bytes; 22,372/24,000. The 608 entry, fetch, score reading, checkpoint edits and sync request preceded reading. Auxiliary append failed: no space.
+
+  - 4:10 PM MT: compaction, the six-hundred-and-tenth; four picture checks passed. Exits 0/0/0; 38,346 folded bytes; 22,320/24,000. The 609 entry, sync, score reading, checkpoint edits, commit and push preceded reading. Auxiliary append failed: no space.
 
 ## From planning (Dec 1, 2026)
 
