@@ -1,0 +1,60 @@
+{
+  "round": "burial-r3",
+  "files": [
+    {
+      "path": "proofs/burial/r3/burial.main.eeb5648e.close.png",
+      "bytes": 4727669,
+      "sha256": "eb25fc4aac43801ccfe44cd305c9a8d4a26818b548a1414cac70e92a1b4fe94b"
+    },
+    {
+      "path": "proofs/burial/r3/burial.main.eeb5648e.walker.png",
+      "bytes": 4755886,
+      "sha256": "3be4fe3f757a7071a520e35fc8ee068e3af83a0765aa15128e5fc4d6688d8e69"
+    },
+    {
+      "path": "proofs/burial/r3/burial.r2.final.close.png",
+      "bytes": 4366348,
+      "sha256": "c608099991705575e01ecafb9b561ff37a82a75c48ef16ecfaba9000c9d0f459"
+    },
+    {
+      "path": "proofs/burial/r3/burial.r2.pass2.walker.png",
+      "bytes": 4522593,
+      "sha256": "657c95663de557e70a522b256d083dbe4f6adfce163aff66950bd2b16898bd16"
+    },
+    {
+      "path": "proofs/burial/r3/burial.r3.final.close.png",
+      "bytes": 4368280,
+      "sha256": "c9b124694fac26728b817a858c5071887097bc3a2092eda5d4ad12f568df3059"
+    },
+    {
+      "path": "proofs/burial/r3/burial.r3.final.test.png",
+      "bytes": 1856454,
+      "sha256": "bdd506ef785eda3b221b7a7779458ede9b31ab8fafbcfbdb989175f0648fb879"
+    },
+    {
+      "path": "proofs/burial/r3/burial.r3.final.walker.png",
+      "bytes": 4519124,
+      "sha256": "e7656a57e5b9f0907c4ed59d5f997f4ef9bf2dd28df9ecc2ace0097bdb9417af"
+    },
+    {
+      "path": "proofs/burial/r3/burial.r3.pair.installed_vs_r3.close.2720x1530.png",
+      "bytes": 2515279,
+      "sha256": "b3c9a837992544ebc7b7b87dfa2a802eba2dadddc7320817d50b25b6ce54fd04"
+    },
+    {
+      "path": "proofs/burial/r3/burial.r3.pair.installed_vs_r3.walker.2720x1530.png",
+      "bytes": 2178708,
+      "sha256": "fa5a5e8bc2455bac4b050bbbd94fc8cb87a4d4d33cef6b0e1af8a6012b81a54f"
+    },
+    {
+      "path": "proofs/burial/r3/burial.r3.triptych.installed_r2_r3.close.2720x1530.png",
+      "bytes": 1757749,
+      "sha256": "46a9df2613e5c809c5e69fec8675c09d2708ceeef7a1623f3aa317ecf607c2cf"
+    },
+    {
+      "path": "proofs/burial/r3/burial.r3.triptych.installed_r2_r3.walker.2720x1530.png",
+      "bytes": 1443053,
+      "sha256": "5ddd406015ddd9cf04494246b442206b54c2172c9b2e040898be32d54f2cb8fc"
+    }
+  ]
+}
