@@ -1,0 +1,15 @@
+shape27/C/king_left1.glb
+   z+ {"seen_cells": 63485, "disc_mm": 60.0, "share_over_1mm": 0.296, "share_over_3mm": 0.206, "depth_mm_median_of_grooved": 5.26, "q90": 8.24, "deepest": 145.94, "eye_distance_m": 5.44}
+   z- {"seen_cells": 73144, "disc_mm": 60.0, "share_over_1mm": 0.204, "share_over_3mm": 0.121, "depth_mm_median_of_grooved": 3.75, "q90": 3.83, "deepest": 105.47, "eye_distance_m": 5.7}
+shape28/W/king_left1.glb
+   z+ {"seen_cells": 41743, "disc_mm": 60.0, "share_over_1mm": 0.364, "share_over_3mm": 0.266, "depth_mm_median_of_grooved": 5.68, "q90": 10.05, "deepest": 148.9, "eye_distance_m": 5.44}
+   z- {"seen_cells": 57268, "disc_mm": 60.0, "share_over_1mm": 0.236, "share_over_3mm": 0.144, "depth_mm_median_of_grooved": 3.92, "q90": 4.69, "deepest": 86.69, "eye_distance_m": 5.7}
+shape29/WA/king_left1.glb
+   z+ {"seen_cells": 40344, "disc_mm": 60.0, "share_over_1mm": 0.372, "share_over_3mm": 0.263, "depth_mm_median_of_grooved": 5.47, "q90": 10.5, "deepest": 113.3, "eye_distance_m": 5.44}
+   z- {"seen_cells": 53852, "disc_mm": 60.0, "share_over_1mm": 0.256, "share_over_3mm": 0.167, "depth_mm_median_of_grooved": 4.47, "q90": 6.22, "deepest": 112.04, "eye_distance_m": 5.7}
+shape30/WE4/king_left1.glb
+   z+ {"seen_cells": 42692, "disc_mm": 60.0, "share_over_1mm": 0.277, "share_over_3mm": 0.162, "depth_mm_median_of_grooved": 3.81, "q90": 5.77, "deepest": 114.12, "eye_distance_m": 5.44}
+   z- {"seen_cells": 56936, "disc_mm": 60.0, "share_over_1mm": 0.204, "share_over_3mm": 0.122, "depth_mm_median_of_grooved": 4.0, "q90": 4.1, "deepest": 78.16, "eye_distance_m": 5.7}
+shape30/WE5/king_left1.glb
+   z+ {"seen_cells": 43020, "disc_mm": 60.0, "share_over_1mm": 0.177, "share_over_3mm": 0.103, "depth_mm_median_of_grooved": 3.77, "q90": 3.17, "deepest": 109.99, "eye_distance_m": 5.44}
+   z- {"seen_cells": 56118, "disc_mm": 60.0, "share_over_1mm": 0.204, "share_over_3mm": 0.129, "depth_mm_median_of_grooved": 4.24, "q90": 4.36, "deepest": 64.5, "eye_distance_m": 5.7}
