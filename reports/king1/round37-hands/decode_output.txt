@@ -1,0 +1,20 @@
+ok   model bytes: 2264724
+ok   model sha256: cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd
+ok   model git blob: 9acc3a6a23abad469be03cc9f9b29e53fd22a702
+ok   mesh name: king_left1
+ok   primitive 0 vertices: 28577
+ok   primitive 0 triangles: 37248
+ok   far hand: indices rise and none repeats: True
+ok   far hand: vertices: 2906
+ok   far hand: sha256 of the indices (uint32, little-endian, rising): eda38090e6fd4e44b839c835257abf77fe36f80d343989dae10e2f5ed6ab5bce
+ok   far hand: sha256 of those vertices' second UV as the file holds it: b1268dded4c47946529efecb43c2d03ba691412e9e8d62be9416887a79c0a60c
+ok   far hand: triangles wholly inside: 3069
+ok   far hand: sha256 of those triangles' numbers: fdde447fa041af62571d999fd95a9efc04b839459c95e87cf3253feaef0f9853
+ok   near hand: indices rise and none repeats: True
+ok   near hand: vertices: 2921
+ok   near hand: sha256 of the indices (uint32, little-endian, rising): ca48d66ba1d00bb66153196402f50cfa9f86843e189a0fc7abaf63b7209f6844
+ok   near hand: sha256 of those vertices' second UV as the file holds it: ef8c2b631db7d5c8c726df1d2637138996dd2a0b39096afb0b996be7c62e5a4e
+ok   near hand: triangles wholly inside: 3064
+ok   near hand: sha256 of those triangles' numbers: e58aee9c0e976d63aa2d8b27983d697b574a7d060ab9ffd12ae39a6fd3799ea2
+ok   vertices in both sets: 0
+every check held
