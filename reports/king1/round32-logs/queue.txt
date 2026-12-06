@@ -9,4 +9,6 @@ WH3eM2P out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps30/M2_20
 Tcclay out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Tcclay walk
 TcF out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Tc front
 TcP out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Tc pass18
+T1F out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/T1 front
 TcclayP out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Tcclay pass18
+END

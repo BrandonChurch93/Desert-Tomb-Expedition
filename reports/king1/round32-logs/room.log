@@ -6,3 +6,4 @@ Free after: 875 MB at 07:52:04
 07:59:01 queue: three tuning walk views (T1, Ta, Tb) put before the two untreated passes not yet begun (file replaced whole, by mv)
 08:11:24 queue: one more tuning walk view (Tc: Ta without the seams between blocks) put before the untreated gold pass, which had not begun
 08:19:25 queue: the four jobs after the untreated gold pass (none begun) changed from Ta to Tc: Tc keeps more of the far fist's line measure (0.097 against 0.026; untreated 0.129) and fewer pixels under L* 25 (15.6 against 17.6 %), the chest fist the same
+08:31:29 queue: the gentlest strength's front still (T1F) put before the treated clay pass, which had not begun: at the front still's size Tc's gaps read as drawn dark lines (my reading), so the gentlest is drawn there too for comparison
