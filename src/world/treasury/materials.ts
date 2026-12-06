@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { threadCobwebMaterial } from '../shared/softWebs';
 import { softenMoteMaterial } from '../shared/softMotes';
 import { createTorchPlumeMaterials } from '../shared/softFlames';
+import { ACTIVE_CLAY_JAR_ISOLATION, createClayJarMaterials } from './clayJars';
 import type { TreasuryTextureAtlas } from './textures';
 
 export interface TreasuryMaterials {
@@ -25,6 +26,7 @@ export interface TreasuryMaterials {
   readonly lapisInlay: THREE.MeshStandardMaterial;
   readonly clayAmphora: THREE.MeshStandardMaterial;
   readonly linenCloth: THREE.MeshStandardMaterial;
+  readonly jarDustDrift: THREE.MeshStandardMaterial;
   readonly tornChestCloth: THREE.MeshStandardMaterial;
   readonly wallDustVeil: THREE.MeshStandardMaterial;
   readonly cobweb: THREE.MeshStandardMaterial;
@@ -141,22 +143,41 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     metalness: 0.14,
   });
 
-  const clayAmphora = new THREE.MeshStandardMaterial({
-    name: 'treasury_clay_amphora',
-    map: atlas.clayAmphora.map,
-    roughnessMap: atlas.clayAmphora.roughnessMap,
-    bumpMap: atlas.clayAmphora.bumpMap,
-    bumpScale: 0.04,
-    roughness: 0.86,
-    metalness: 0.02,
+  const jarMats = createClayJarMaterials({
+    clay: atlas.clayAmphora,
+    linen: atlas.jarLinen,
   });
+  const useUpgradedClayMat = ACTIVE_CLAY_JAR_ISOLATION !== 'cloth_only';
+  const useUpgradedClothMat = ACTIVE_CLAY_JAR_ISOLATION !== 'form_only';
 
-  const linenCloth = new THREE.MeshStandardMaterial({
-    name: 'treasury_linen_cloth',
-    color: 0xb8a484,
-    roughness: 0.94,
-    metalness: 0.0,
-  });
+  const clayAmphora = useUpgradedClayMat
+    ? jarMats.clayMaterial
+    : new THREE.MeshStandardMaterial({
+        name: 'treasury_clay_amphora',
+        map: atlas.clayAmphora.map,
+        roughnessMap: atlas.clayAmphora.roughnessMap,
+        bumpMap: atlas.clayAmphora.bumpMap,
+        bumpScale: 0.04,
+        roughness: 0.86,
+        metalness: 0.02,
+      });
+  if (!useUpgradedClayMat) {
+    jarMats.clayMaterial.dispose();
+  }
+
+  const linenCloth = useUpgradedClothMat
+    ? jarMats.clothMaterial
+    : new THREE.MeshStandardMaterial({
+        name: 'treasury_linen_cloth',
+        color: 0xb8a484,
+        roughness: 0.94,
+        metalness: 0.0,
+      });
+  if (!useUpgradedClothMat) {
+    jarMats.clothMaterial.dispose();
+  }
+
+  const jarDustDrift = jarMats.contactShadowMaterial;
 
   const tornChestCloth = new THREE.MeshStandardMaterial({
     name: 'treasury_torn_chest_cloth',
@@ -282,6 +303,7 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     lapisInlay,
     clayAmphora,
     linenCloth,
+    jarDustDrift,
     tornChestCloth,
     wallDustVeil,
     cobweb,
@@ -310,6 +332,7 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     lapisInlay,
     clayAmphora,
     linenCloth,
+    jarDustDrift,
     tornChestCloth,
     wallDustVeil,
     cobweb,

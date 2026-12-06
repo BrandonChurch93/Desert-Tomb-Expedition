@@ -6,6 +6,11 @@
 import * as THREE from 'three';
 import { hashInts, hashString, toUnit } from '../../core/random';
 import { TREASURY_TIER_CONFIG, type TreasuryTier } from './spec';
+import {
+  ACTIVE_CLAY_JAR_ISOLATION,
+  ACTIVE_CLAY_JAR_TREATMENT,
+  createClayJarTextures,
+} from './clayJars';
 
 export interface PbrTextureSet {
   readonly map: THREE.Texture;
@@ -20,6 +25,7 @@ export interface TreasuryTextureAtlas {
   readonly roughRockCeiling: PbrTextureSet;
   readonly chestWood: PbrTextureSet;
   readonly clayAmphora: PbrTextureSet;
+  readonly jarLinen: PbrTextureSet;
   readonly hammeredGold: PbrTextureSet;
   readonly patinatedBronze: PbrTextureSet;
   readonly chestCloth: PbrTextureSet;
@@ -337,23 +343,34 @@ export function createTreasuryTextureAtlas(
     return { roughness: 0.84 + dust * 0.1, height: 0.45 + grain * 0.35 };
   });
 
-  // 5. Cracked orange-brown clay amphorae
-  const clayAmphora = buildPbrSet(size, size, 2, 1, (u, v, out) => {
-    const n = fbmTiled(seed, hClay, u, v, 8);
-    const band = Math.sin(v * Math.PI * 10) * 6;
-    const crack = Math.abs(fbmTiled(seed, hClay ^ 0x5555, u, v, 5) - 0.5) < 0.011;
-    const topDust = v > 0.65 ? (v - 0.65) * 90 : 0;
-    if (crack) {
-      out[0] = 62;
-      out[1] = 36;
-      out[2] = 24;
-      return { roughness: 0.96, height: 0.12 };
-    }
-    out[0] = 148 + n * 28 + band + topDust * 0.6;
-    out[1] = 84 + n * 20 + band * 0.6 + topDust * 0.55;
-    out[2] = 52 + n * 14 + topDust * 0.45;
-    return { roughness: 0.84 + n * 0.1, height: 0.5 + n * 0.3 };
-  });
+  // 5. Earthenware amphorae & linen textures (R14 isolation-aware: form_only | cloth_only | combined)
+  const jarTex = createClayJarTextures(seed, tier, ACTIVE_CLAY_JAR_TREATMENT);
+  jarTex.contactShadowMap.dispose();
+  const useUpgradedClay = ACTIVE_CLAY_JAR_ISOLATION !== 'cloth_only';
+  const clayAmphora = useUpgradedClay
+    ? jarTex.clay
+    : buildPbrSet(size, size, 2, 1, (u, v, out) => {
+        const n = fbmTiled(seed, hClay, u, v, 8);
+        const band = Math.sin(v * Math.PI * 10) * 6;
+        const crack = Math.abs(fbmTiled(seed, hClay ^ 0x5555, u, v, 5) - 0.5) < 0.011;
+        const topDust = v > 0.65 ? (v - 0.65) * 90 : 0;
+        if (crack) {
+          out[0] = 62;
+          out[1] = 36;
+          out[2] = 24;
+          return { roughness: 0.96, height: 0.12 };
+        }
+        out[0] = 148 + n * 28 + band + topDust * 0.6;
+        out[1] = 84 + n * 20 + band * 0.6 + topDust * 0.55;
+        out[2] = 52 + n * 14 + topDust * 0.45;
+        return { roughness: 0.84 + n * 0.1, height: 0.5 + n * 0.3 };
+      });
+  if (!useUpgradedClay) {
+    jarTex.clay.map.dispose();
+    jarTex.clay.roughnessMap.dispose();
+    jarTex.clay.bumpMap.dispose();
+  }
+  const jarLinen = jarTex.linen;
 
   // 6. Hammered polished yellow gold (config/look.json gold recipe)
   const hammeredGold = buildPbrSet(size, size, 2, 2, (u, v, out) => {
@@ -412,6 +429,7 @@ export function createTreasuryTextureAtlas(
     roughRockCeiling,
     chestWood,
     clayAmphora,
+    jarLinen,
     hammeredGold,
     patinatedBronze,
     chestCloth,
@@ -424,6 +442,7 @@ export function createTreasuryTextureAtlas(
     roughRockCeiling,
     chestWood,
     clayAmphora,
+    jarLinen,
     hammeredGold,
     patinatedBronze,
     chestCloth,

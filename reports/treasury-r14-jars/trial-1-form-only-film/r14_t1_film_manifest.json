@@ -1,0 +1,69 @@
+{
+  "prefix": "r14_t1_film",
+  "tier": "film",
+  "views": {
+    "hall_control": {
+      "file": "r14_t1_film_hall_control.png",
+      "bytes": 640852,
+      "sha256": "edea3ec5a86ac8f551eb762bcf6807a2a242de255a2273dc8f110173d09101aa",
+      "view": "pillars.s04"
+    },
+    "s05": {
+      "file": "r14_t1_film_s05.png",
+      "bytes": 928719,
+      "sha256": "d8a626f96a545ed245d2776da47c0600b7cd8906a4ace9b62d52a37603f105f1",
+      "view": "treasury.s05"
+    },
+    "entry_turn": {
+      "file": "r14_t1_film_entry_turn.png",
+      "bytes": 1123483,
+      "sha256": "d63893133f0befbc69375a36dce0ca2fff6add4fa110d7ec698882d5bfebd75f",
+      "tick": 9246,
+      "x": 5.386,
+      "z": -39.758,
+      "yaw": -1.483
+    },
+    "pass_eye_height": {
+      "file": "r14_t1_film_pass_eye_height.png",
+      "bytes": 1087638,
+      "sha256": "b0230ea3388fc1946d02d79f1fa839b7fd075af82c87090aa7a15e386228388c",
+      "tick": 9296,
+      "x": 6.466,
+      "z": -39.852,
+      "yaw": -1.483
+    },
+    "pass_mid": {
+      "file": "r14_t1_film_pass_mid.png",
+      "bytes": 1069157,
+      "sha256": "488ab54926dcbf3c1901a48fe45fa33ca05677ed405aaeffedc3880f8afa5e37",
+      "tick": 9352,
+      "x": 7.674,
+      "z": -39.958,
+      "yaw": -1.483
+    },
+    "near_jars": {
+      "file": "r14_t1_film_near_jars.png",
+      "bytes": 1128055,
+      "sha256": "34d6dec8e1d7155000c4110cbf0287ff325150eb28baa996d2226df373e735ac",
+      "tick": 9356,
+      "walkerX": 7.761,
+      "walkerZ": -39.966
+    },
+    "chest_revealed": {
+      "file": "r14_t1_film_chest_revealed.png",
+      "bytes": 1011266,
+      "sha256": "3e5aec44e8397509b60e212015af48f692e7f76a96d118409b9768200642f2b8",
+      "tick": 9464,
+      "opened": true,
+      "jewelTaken": false
+    },
+    "chest_empty": {
+      "file": "r14_t1_film_chest_empty.png",
+      "bytes": 1000572,
+      "sha256": "ad126ee682c7b8060d167e24754d46b62356c0de3e81554509c03a8b43f3bab7",
+      "tick": 9764,
+      "opened": true,
+      "jewelTaken": true
+    }
+  }
+}

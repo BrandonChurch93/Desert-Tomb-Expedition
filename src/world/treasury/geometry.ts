@@ -5,6 +5,13 @@ import * as THREE from 'three';
 import { createSoftMoteGeometry } from '../shared/softMotes';
 import { createTorchPlumeGeometry } from '../shared/softFlames';
 import { SeededRandom } from '../../core/random';
+import {
+  ACTIVE_CLAY_JAR_ISOLATION,
+  ACTIVE_CLAY_JAR_TREATMENT,
+  buildClayOfferingJars,
+  buildDrapedClothForLegacyAmphorae,
+  getOvoidJarMouthTransforms,
+} from './clayJars';
 import type { TreasuryMaterials } from './materials';
 import {
   TREASURY_AMPHORAE,
@@ -1337,61 +1344,120 @@ export function buildTreasuryGeometry(
   statueMesh.rotation.x = TREASURY_TOPPLED_STATUE.tiltXDeg * DEG2RAD;
   meshes.push(statueMesh);
 
-  // 10. Three large cracked clay amphorae with tied linen cloth mouths
-  const amphoraParts: GeometryPart[] = [];
-  const clothParts: GeometryPart[] = [];
-  const amphoraProfile = [
-    new THREE.Vector2(0.13, 0.0),
-    new THREE.Vector2(0.22, 0.18),
-    new THREE.Vector2(0.275, 0.44),
-    new THREE.Vector2(0.24, 0.66),
-    new THREE.Vector2(0.135, 0.78),
-    new THREE.Vector2(0.15, 0.87),
-    new THREE.Vector2(0.125, 0.9),
-  ];
-  for (const jar of TREASURY_AMPHORAE) {
-    const [ax, ay, az] = jar.centre;
-    const baseY = ay - jar.height / 2;
-    const ry = jar.turnYDeg * DEG2RAD;
-    amphoraParts.push({
-      geometry: new THREE.LatheGeometry(amphoraProfile, seg),
-      matrix: makeTransform(ax, baseY, az, 0, ry, 0),
-    });
-    // Twin amphora handles
-    for (const s of [-1, 1]) {
+  // 10. Three earthenware jars with tied linen cloth mouths (R14 isolation: form_only | cloth_only | combined)
+  if (ACTIVE_CLAY_JAR_ISOLATION === 'cloth_only') {
+    // Trial 2 (cloth_only): keep exact origin/main 7-point LatheGeometry vessel & torus handles unchanged;
+    // upgrade ONLY the draped woven flax linen cloth cover + braided hemp cord/knot.
+    const amphoraParts: GeometryPart[] = [];
+    const amphoraProfile = [
+      new THREE.Vector2(0.13, 0.0),
+      new THREE.Vector2(0.22, 0.18),
+      new THREE.Vector2(0.275, 0.44),
+      new THREE.Vector2(0.24, 0.66),
+      new THREE.Vector2(0.135, 0.78),
+      new THREE.Vector2(0.15, 0.87),
+      new THREE.Vector2(0.125, 0.9),
+    ];
+    for (const jar of TREASURY_AMPHORAE) {
+      const [ax, ay, az] = jar.centre;
+      const baseY = ay - jar.height / 2;
+      const ry = jar.turnYDeg * DEG2RAD;
       amphoraParts.push({
-        geometry: new THREE.TorusGeometry(0.1, 0.022, 6, 10, Math.PI),
-        matrix: makeTransform(
-          ax + Math.cos(ry) * s * 0.18,
-          baseY + 0.68,
-          az - Math.sin(ry) * s * 0.18,
-          0,
-          ry,
-          s * -Math.PI / 2,
-        ),
+        geometry: new THREE.LatheGeometry(amphoraProfile, seg),
+        matrix: makeTransform(ax, baseY, az, 0, ry, 0),
+      });
+      for (const s of [-1, 1]) {
+        amphoraParts.push({
+          geometry: new THREE.TorusGeometry(0.1, 0.022, 6, 10, Math.PI),
+          matrix: makeTransform(
+            ax + Math.cos(ry) * s * 0.18,
+            baseY + 0.68,
+            az - Math.sin(ry) * s * 0.18,
+            0,
+            ry,
+            s * -Math.PI / 2,
+          ),
+        });
+      }
+    }
+    const amphoraGeom = mergeGeometryParts(amphoraParts);
+    const amphoraClothGeom = buildDrapedClothForLegacyAmphorae(TREASURY_AMPHORAE, floorLevel, tier);
+    disposables.push(amphoraGeom, amphoraClothGeom);
+    meshes.push(
+      tagMesh(new THREE.Mesh(amphoraGeom, materials.clayAmphora), 'treasury_clay_amphorae', 'prop'),
+      tagMesh(
+        new THREE.Mesh(amphoraClothGeom, materials.linenCloth),
+        'treasury_amphora_cloths',
+        'prop',
+      ),
+    );
+  } else if (ACTIVE_CLAY_JAR_ISOLATION === 'form_only') {
+    // Trial 1 (form_only): upgrade ONLY the hand-turned ovoid vessel silhouette/form, clay PBR & foot collar;
+    // keep the exact origin/main rigid CylinderGeometry linen cap & torus cord unchanged.
+    const jarBundle = buildClayOfferingJars({
+      specs: TREASURY_AMPHORAE,
+      floorLevel,
+      tier,
+      seed: Math.floor(rng.fresh('treasury.jars').next() * 0x7fffffff),
+      treatment: ACTIVE_CLAY_JAR_TREATMENT,
+    });
+    jarBundle.clothsGeometry.dispose();
+    const clothParts: GeometryPart[] = [];
+    const mouths = getOvoidJarMouthTransforms(TREASURY_AMPHORAE, floorLevel);
+    for (const m of mouths) {
+      clothParts.push({
+        geometry: new THREE.CylinderGeometry(0.145, 0.17, 0.12, seg),
+        matrix: makeTransform(m.x, m.y - 0.05, m.z, 0, m.ry, 0),
+      });
+      clothParts.push({
+        geometry: new THREE.TorusGeometry(0.142, 0.014, 6, seg),
+        matrix: makeTransform(m.x, m.y - 0.09, m.z, Math.PI / 2, 0, 0),
       });
     }
-    // Tied linen cloth cap draped over amphora mouth
-    clothParts.push({
-      geometry: new THREE.CylinderGeometry(0.145, 0.17, 0.12, seg),
-      matrix: makeTransform(ax, baseY + 0.85, az, 0, ry, 0),
+    const amphoraGeom = jarBundle.jarsGeometry;
+    const amphoraClothGeom = mergeGeometryParts(clothParts);
+    const amphoraDriftGeom = jarBundle.contactShadowGeometry;
+    disposables.push(amphoraGeom, amphoraClothGeom, amphoraDriftGeom);
+    meshes.push(
+      tagMesh(new THREE.Mesh(amphoraGeom, materials.clayAmphora), 'treasury_clay_amphorae', 'prop'),
+      tagMesh(
+        new THREE.Mesh(amphoraClothGeom, materials.linenCloth),
+        'treasury_amphora_cloths',
+        'prop',
+      ),
+      tagMesh(
+        new THREE.Mesh(amphoraDriftGeom, materials.jarDustDrift),
+        'treasury_amphora_dust_drift',
+        'prop',
+      ),
+    );
+  } else {
+    // Trial 3 (combined): hand-turned ovoid vessel silhouette/form + draped flax-linen cloth & braided cord.
+    const jarBundle = buildClayOfferingJars({
+      specs: TREASURY_AMPHORAE,
+      floorLevel,
+      tier,
+      seed: Math.floor(rng.fresh('treasury.jars').next() * 0x7fffffff),
+      treatment: ACTIVE_CLAY_JAR_TREATMENT,
     });
-    clothParts.push({
-      geometry: new THREE.TorusGeometry(0.142, 0.014, 6, seg),
-      matrix: makeTransform(ax, baseY + 0.81, az, Math.PI / 2, 0, 0),
-    });
+    const amphoraGeom = jarBundle.jarsGeometry;
+    const amphoraClothGeom = jarBundle.clothsGeometry;
+    const amphoraDriftGeom = jarBundle.contactShadowGeometry;
+    disposables.push(amphoraGeom, amphoraClothGeom, amphoraDriftGeom);
+    meshes.push(
+      tagMesh(new THREE.Mesh(amphoraGeom, materials.clayAmphora), 'treasury_clay_amphorae', 'prop'),
+      tagMesh(
+        new THREE.Mesh(amphoraClothGeom, materials.linenCloth),
+        'treasury_amphora_cloths',
+        'prop',
+      ),
+      tagMesh(
+        new THREE.Mesh(amphoraDriftGeom, materials.jarDustDrift),
+        'treasury_amphora_dust_drift',
+        'prop',
+      ),
+    );
   }
-  const amphoraGeom = mergeGeometryParts(amphoraParts);
-  const amphoraClothGeom = mergeGeometryParts(clothParts);
-  disposables.push(amphoraGeom, amphoraClothGeom);
-  meshes.push(
-    tagMesh(new THREE.Mesh(amphoraGeom, materials.clayAmphora), 'treasury_clay_amphorae', 'prop'),
-    tagMesh(
-      new THREE.Mesh(amphoraClothGeom, materials.linenCloth),
-      'treasury_amphora_cloths',
-      'prop',
-    ),
-  );
 
   // 11. Heavy cobwebs in upper room corners, across chests, and between amphorae
   const webParts: GeometryPart[] = [];
