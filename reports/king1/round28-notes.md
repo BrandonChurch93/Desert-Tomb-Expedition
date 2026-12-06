@@ -62,3 +62,9 @@ Branch `agent/king1-round28` (from round 27's `agent/king1-robe-crown` at `b34c8
 - Upper lip, pixels a frame differing by over 12 levels (mean): C against S 4.5, C against U 6.8, S against U 1.9. Whole mouth: C against S 8.3, S against U 1.9.
 - Brightest L* in the mouth over the walk: C 76.2 to 85.3; S and U 75.4 to 83.5. Strongest row step (mean, largest): C 33.6, 40.3; S 28.6, 33.6; U 28.8, 34.0.
 - STATED: what measures in the walk is round 27's lower-lip change (the step falls by about 5 of 34). The upper-lip change adds nothing that measures there. The gate stands: not pursued.
+
+## W against C: stills (MEASURED, `wan28.py`, whole-frame difference; each pair drawn by this tree with the original finish)
+- Gallery camera: 9,275 pixels differ by over 12 levels (0.22% of the frame), all within columns 212 to 428, rows 422 to 564 (the fists); in the rest of the frame 3 pixels over 12 (largest 21).
+- Whole figure at T-D's framing: 16,296 pixels over 12 levels, all within columns 1252 to 1474, rows 543 to 700 (the fists).
+- Head camera: the fists' tops enter the frame's lowest 62 rows and differ there; above row 1400 no pixel differs by more than 1 level: the face is the same picture.
+- STATED (own reading of the unmarked pairs): W's fists are near the sheet's hands in length and read as hands gripping the rods; in C they read as blocks that hide the collar's lower edge. W's finger ridges sit closer together (squashed along the rod), and the fists stay paler than the arms: neither is addressed. Round 23 enlarged the fists at the lead's word; W shortens them along the rod only and keeps their width, so this is a trial for the lead's eye.
