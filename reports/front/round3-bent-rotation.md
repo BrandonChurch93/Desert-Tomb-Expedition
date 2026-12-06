@@ -29,7 +29,7 @@ Both bent cliffs are turned 35 degrees and are 32 m long.
 
 ## What it means
 
-- STATED: the route itself is not stopped, which is why it went unseen. The bent canyon's drawn walls do not hold a walker, and about 380 m2 of open ground elsewhere is blocked by rock that is not drawn there.
+- STATED: the route itself is not stopped, which is why it went unseen. The bent canyon's drawn walls do not hold a walker. About 380 m2 that lies outside these two boxes as drawn is blocked by them; whether another solid is drawn over that ground was not tested.
 - STATED: the same sign applies to every turned solid in the layout (area 1 sand floor and camp props, area 2 bent floor, area 7 scorpion at 90, area 9 fallen king at -155.5, a boulder at 20). Only the two bent cliffs are tested here.
 - UNKNOWN: which side is meant to be right. With `+turn` the layout is self-consistent (bent floor centre and both cliff centres fit one canyon toward the mouth), which points at the collision test's sign. I did not change it.
 
