@@ -1,6 +1,6 @@
 # final
 
-Canyon R8: rock 6's clipped corner as one collider with a convex outline. Over ~250 words (about 700). Unit state: **staging in code**, not wired. Rows stay `stand-in`; nothing promoted.
+Canyon R8: rock 6's clipped corner as one collider with a convex outline. Over ~250 words (about 900). Unit state: **staging in code**, not wired. Rows stay `stand-in`; nothing promoted.
 
 ## Answer
 
