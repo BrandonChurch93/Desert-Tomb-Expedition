@@ -1,0 +1,161 @@
+{
+  "tag": "r8-candidate-relief-only",
+  "timestampUtc": "2026-12-06T15:37:25.420Z",
+  "resolution": [
+    1280,
+    720
+  ],
+  "startTick": 0,
+  "playerEyeViews": {
+    "entry-dark": {
+      "kind": "player-eye",
+      "name": "entry-dark",
+      "file": "r8-candidate-relief-only-player-entry-dark.png",
+      "tick": 13629,
+      "simTimeS": 227.15,
+      "walkerPos": [
+        0,
+        -3.5,
+        -55
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "4",
+      "escapeActive": false,
+      "drawCalls": 667,
+      "bytes": 720157,
+      "sha256": "17f39ff776d355960ec04a1156fe566e6f72fcc014593198ff6e62d0a223fe62"
+    },
+    "entry-lit": {
+      "kind": "player-eye",
+      "name": "entry-lit",
+      "file": "r8-candidate-relief-only-player-entry-lit.png",
+      "tick": 15060,
+      "simTimeS": 251,
+      "walkerPos": [
+        0,
+        -3.5,
+        -56.3033
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 190,
+      "bytes": 1088779,
+      "sha256": "b8fe088836a04d6185034fa50bd8ecb85a4fe0b56e30a8362ae50657ee055203"
+    },
+    "mid-span-front": {
+      "kind": "player-eye",
+      "name": "mid-span-front",
+      "file": "r8-candidate-relief-only-player-mid-span-front.png",
+      "tick": 15245,
+      "simTimeS": 254.0833,
+      "walkerPos": [
+        0,
+        -3.5,
+        -59
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 185,
+      "bytes": 1091151,
+      "sha256": "d158d0f145ae006d777df2f580944a78e772225ecf3ee0a72cbb0b86aee444bc"
+    },
+    "crossing": {
+      "kind": "player-eye",
+      "name": "crossing",
+      "file": "r8-candidate-relief-only-player-crossing.png",
+      "tick": 15420,
+      "simTimeS": 257,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.4917
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 177,
+      "bytes": 758759,
+      "sha256": "06de14e00cadc6fb03ed90d2b0bca5141549189c6e133e1f0cff70ceed8b2f51"
+    },
+    "return-back": {
+      "kind": "player-eye",
+      "name": "return-back",
+      "file": "r8-candidate-relief-only-player-return-back.png",
+      "tick": 22240,
+      "simTimeS": 370.6667,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.14
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "areaId": "9",
+      "escapeActive": true,
+      "drawCalls": 1086,
+      "bytes": 1032554,
+      "sha256": "37d735d62e7843b7bd913e869a6fc412b8a3ef4b2ab97fa79f11d7f6569ba7e2"
+    }
+  },
+  "filmShot": {
+    "kind": "film-camera-bridge.test",
+    "file": "r8-candidate-relief-only-film-s06.png",
+    "drawCalls": 207,
+    "bytes": 1156304,
+    "sha256": "6982c7053b135127922f80f585226256c6550a2decee397bd4e62c24dd077c6b"
+  },
+  "filmFitShot": {
+    "kind": "film-camera-bridge.fit",
+    "file": "r8-candidate-relief-only-film-s06-fit.png",
+    "drawCalls": 203,
+    "bytes": 1186593,
+    "sha256": "09a2a48d1c96a86247982b09766879c35fca9e2cda6db4e454b6a841551d77e9"
+  },
+  "passes": {
+    "pass-return-1x": {
+      "passName": "pass-return-1x",
+      "file": "r8-candidate-relief-only-pass-return-1x.mp4",
+      "frames": 20,
+      "fps": 10,
+      "ticksPerFrame": 6,
+      "playbackSpeed": 1,
+      "durationS": 2,
+      "zRange": [
+        -61.14,
+        -56.2067
+      ],
+      "tickRange": [
+        22240,
+        22354
+      ],
+      "bytes": 854255,
+      "sha256": "2a57e7071d20c4bd484c190b7e071c2659e3979953ce24598dc5d2c7dd1e42d1"
+    },
+    "pass-crossing-1x": {
+      "passName": "pass-crossing-1x",
+      "file": "r8-candidate-relief-only-pass-crossing-1x.mp4",
+      "frames": 40,
+      "fps": 10,
+      "ticksPerFrame": 6,
+      "playbackSpeed": 1,
+      "durationS": 4,
+      "zRange": [
+        -56.3033,
+        -59
+      ],
+      "tickRange": [
+        15060,
+        15294
+      ],
+      "bytes": 1059035,
+      "sha256": "64756c28e5279415efae5133971961cf7ec3a5e315b968db6f3b79d2066f2224"
+    }
+  },
+  "errors": []
+}
