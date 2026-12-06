@@ -32,6 +32,7 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
     roughness: 0.92,
     metalness: 0.0,
   });
+  guardFloodBumpNormal(desertSandFlood);
 
   const desertSandCone = new THREE.MeshStandardMaterial({
     name: 'escape_desert_sand_cone',
@@ -180,4 +181,41 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
       for (const m of allMaterials) m.dispose();
     },
   };
+}
+
+/** The bump line of three's `normal_fragment_maps` chunk, as three ships it. */
+const BUMP_NORMAL_LINE = 'normal = perturbNormalArb( - vViewPosition, normal, dHdxy_fwd(), faceDirection );';
+
+export const FLOOD_NORMAL_KEY = 'escape_flood_finite_normal_v1';
+
+/**
+ * The same bump line, kept for every ordinary fragment. Three normalizes the screen derivatives and the bumped normal;
+ * on an edge-on fragment of the flood that is a zero vector and the result is not a number, which a mirror capture then
+ * spreads over a whole room. Only where the bumped normal is not a finite unit vector, the unperturbed surface normal is
+ * used instead, and the view-facing normal if that one is degenerate as well.
+ */
+const FLOOD_NORMAL_LINES = [
+  'vec3 escFloodBumped = perturbNormalArb( - vViewPosition, normal, dHdxy_fwd(), faceDirection );',
+  'float escFloodBumpedSq = dot( escFloodBumped, escFloodBumped );',
+  'float escFloodPlainSq = dot( nonPerturbedNormal, nonPerturbedNormal );',
+  'vec3 escFloodPlain = ( escFloodPlainSq > 0.25 && escFloodPlainSq < 4.0 ) ? nonPerturbedNormal : vec3( 0.0, 0.0, 1.0 );',
+  'normal = ( escFloodBumpedSq > 0.25 && escFloodBumpedSq < 4.0 ) ? escFloodBumped : escFloodPlain;',
+].join('\n\t');
+
+/** The fragment shader with the flood's bump line guarded; unchanged if three's chunk no longer holds that line. */
+export function floodFiniteNormalFragment(fragmentShader: string): string {
+  const chunk = THREE.ShaderChunk.normal_fragment_maps;
+  if (!chunk.includes(BUMP_NORMAL_LINE)) return fragmentShader;
+  return fragmentShader.replace(
+    '#include <normal_fragment_maps>',
+    chunk.replace(BUMP_NORMAL_LINE, FLOOD_NORMAL_LINES),
+  );
+}
+
+/** For the sand flood material alone: no other material, no shared chunk and no renderer setting is touched. */
+export function guardFloodBumpNormal(material: THREE.MeshStandardMaterial): void {
+  material.onBeforeCompile = (shader): void => {
+    shader.fragmentShader = floodFiniteNormalFragment(shader.fragmentShader);
+  };
+  material.customProgramCacheKey = (): string => FLOOD_NORMAL_KEY;
 }
