@@ -97,10 +97,10 @@ export function createBridgeMaterials(
 
   const bridgeDeck = new THREE.MeshStandardMaterial({
     name: 'bridge_deck_stone',
-    map: atlas.bridgeDeck.map,
-    roughnessMap: atlas.bridgeDeck.roughnessMap,
-    bumpMap: atlas.bridgeDeck.bumpMap,
-    bumpScale: 0.056,
+    map: atlas.deckPaving.map,
+    roughnessMap: atlas.deckPaving.roughnessMap,
+    bumpMap: atlas.deckPaving.bumpMap,
+    bumpScale: 0.15,
     color: 0xd0c8ba,
     roughness: 0.86,
     metalness: 0.02,
