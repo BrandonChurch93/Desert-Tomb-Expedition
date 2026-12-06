@@ -127,73 +127,73 @@ def create_and_pose_mpfb_variant(variant: str) -> tuple[bpy.types.Object, dict[s
 
     if variant == "r6_slump":
         # Silhouette A: lower shoulder/back against wall + pelvis slipped farther out.
-        # Gentle gravitational lumbar curve (+X pitches upper torso forward into room -Y)
-        # and subtle downhill settle (-Y roll in Blender Z-up tilts upper body toward -X).
-        rot_bone_world(rig, "spine05", 3.5, -1.0, 0.0)
-        rot_bone_world(rig, "spine04", 3.0, -1.5, 0.0)
-        rot_bone_world(rig, "spine03", 2.5, -1.5, 0.0)
-        rot_bone_world(rig, "spine02", 2.0, -1.0, 0.0)
-        rot_bone_world(rig, "spine01", 1.0, 0.0, 0.0)
+        # Subtle, sculptural lumbar ease (+4 deg total) so the belt-to-torso join stays seamless
+        # while the deeper diagonal lean (~27.5 deg roll, ~19 deg back pitch) settles the shoulder
+        # noticeably lower against the wall and slips the pelvis/heels farther out into the room.
+        rot_bone_world(rig, "spine05", 1.5, -0.5, 0.0)
+        rot_bone_world(rig, "spine04", 1.5, -1.0, 0.0)
+        rot_bone_world(rig, "spine03", 1.0, -0.8, 0.0)
+        rot_bone_world(rig, "spine02", 0.5, -0.5, 0.0)
 
         # Calm resting head/neck nod so upper back / left scapula takes flush wall contact
-        rot_local("neck01", 5.5, 0.0, 0.0)
-        rot_local("head", 7.5, 0.0, -3.0)
+        rot_local("neck01", 6.0, 0.0, 0.0)
+        rot_local("head", 8.0, 0.0, -2.5)
 
-        # Gravity-heavy shoulders & arms (downhill .R drops heavier, uphill .L rests against wall-side drape)
-        rot_local("clavicle.R", 2.5, 0.0, 10.5)
-        rot_local("upperarm01.R", 5.0, 6.0, 27.0)
-        rot_local("lowerarm01.R", -16.0, -7.0, 6.0)
-        rot_local("wrist.R", -11.0, -8.0, 11.0)
+        # Gravity-heavy shoulders & arms, cleanly OUTSIDE the pleated hip/wrap (full hands visible!)
+        rot_local("clavicle.R", 1.5, 0.0, 8.5)
+        rot_local("upperarm01.R", 2.0, 5.0, 35.0)
+        rot_local("lowerarm01.R", -14.0, -7.0, 5.0)
+        rot_local("wrist.R", -9.0, -9.0, 12.0)
 
-        rot_local("clavicle.L", -1.0, 0.0, -6.5)
-        rot_local("upperarm01.L", 10.5, -6.0, -36.0)
-        rot_local("lowerarm01.L", -20.0, 11.0, -4.0)
-        rot_local("wrist.L", -7.0, 13.0, -9.0)
+        rot_local("clavicle.L", -1.5, 0.0, -5.5)
+        rot_local("upperarm01.L", 8.0, -6.0, -40.0)
+        rot_local("lowerarm01.L", -20.0, 12.0, -4.0)
+        rot_local("wrist.L", -6.0, 14.0, -9.0)
 
-        # Soft bilateral knee flexion so pelvis settles/slips out and weight loads grounded heels
-        rot_bone_world(rig, "upperleg01.R", -7.5, -2.0, -2.0)
-        rot_bone_world(rig, "lowerleg01.R", 8.5, 0.0, 0.0)
-        rot_bone_world(rig, "upperleg01.L", -6.5, 1.5, 2.0)
-        rot_bone_world(rig, "lowerleg01.L", 7.5, 0.0, 0.0)
+        # Subtle bilateral knee ease so pelvis settles naturally and weight loads grounded heels
+        rot_bone_world(rig, "upperleg01.R", -3.5, -1.0, -1.5)
+        rot_bone_world(rig, "lowerleg01.R", 4.0, 0.0, 0.0)
+        rot_bone_world(rig, "upperleg01.L", -3.0, 1.0, 1.5)
+        rot_bone_world(rig, "lowerleg01.L", 3.5, 0.0, 0.0)
 
-        # Grounded heels under deeper ~27 deg roll / ~18 deg back pitch
-        rot_local("foot.R", 17.0, -9.0, -25.0)
-        rot_local("foot.L", 14.0, 5.0, -18.0)
+        # Planted grounded heel under deeper ~27.5 deg roll / ~19 deg back pitch
+        rot_local("foot.R", 18.0, -9.0, -26.0)
+        rot_local("foot.L", 14.0, 5.0, -16.0)
 
     elif variant == "r6_twist":
         # Silhouette B: quiet axial contrapposto twist + uneven knee/foot loading.
-        # Ribcage turns gently (~11 deg) toward room/chest while left scapula anchors against wall.
-        rot_bone_world(rig, "spine05", 2.0, -0.5, 2.5)
-        rot_bone_world(rig, "spine04", 2.0, -1.5, 3.0)
-        rot_bone_world(rig, "spine03", 1.5, -1.5, 3.0)
-        rot_bone_world(rig, "spine02", 1.0, -1.0, 2.5)
-        rot_bone_world(rig, "spine01", 0.5, 0.0, 1.0)
+        # Ribcage turns gently (~9 deg) toward room/chest while left scapula anchors against wall,
+        # keeping belt-to-torso geometry continuous and sculptural.
+        rot_bone_world(rig, "spine05", 0.8, -0.4, 2.0)
+        rot_bone_world(rig, "spine04", 0.8, -0.8, 2.5)
+        rot_bone_world(rig, "spine03", 0.6, -0.8, 2.5)
+        rot_bone_world(rig, "spine02", 0.4, -0.5, 2.0)
 
         # Subtle counter-turn of head toward chest/viewer + natural forward nod
-        rot_local("neck01", 5.5, -2.0, 0.0)
-        rot_local("head", 7.5, -4.5, -2.0)
+        rot_local("neck01", 6.0, -1.5, 0.0)
+        rot_local("head", 8.0, -4.0, -2.0)
 
-        # Asymmetric gravity-weighted shoulders & arms following quiet twist
-        rot_local("clavicle.R", 2.0, 0.0, 9.0)
-        rot_local("upperarm01.R", 6.5, 7.0, 29.0)
-        rot_local("lowerarm01.R", -17.0, -8.0, 6.0)
+        # Asymmetric gravity-weighted shoulders & arms following quiet twist (hands cleanly outside wrap!)
+        rot_local("clavicle.R", 1.5, 0.0, 8.0)
+        rot_local("upperarm01.R", 3.5, 6.0, 36.0)
+        rot_local("lowerarm01.R", -15.0, -8.0, 6.0)
         rot_local("wrist.R", -10.0, -9.0, 12.0)
 
-        rot_local("clavicle.L", -2.0, 0.0, -4.5)
-        rot_local("upperarm01.L", 9.0, -7.0, -38.0)
-        rot_local("lowerarm01.L", -22.0, 12.0, -4.0)
+        rot_local("clavicle.L", -1.5, 0.0, -5.0)
+        rot_local("upperarm01.L", 8.5, -6.5, -41.0)
+        rot_local("lowerarm01.L", -21.0, 12.0, -4.0)
         rot_local("wrist.L", -6.0, 14.0, -9.0)
 
         # Uneven knee/foot loading:
-        # Right leg braced & weight-bearing on grounded heel; left leg softly unloaded/bent forward
-        rot_bone_world(rig, "upperleg01.R", -3.0, -1.5, -1.5)
-        rot_bone_world(rig, "lowerleg01.R", 4.0, 0.0, 0.0)
-        rot_bone_world(rig, "upperleg01.L", -12.5, 2.5, 6.0)
-        rot_bone_world(rig, "lowerleg01.L", 14.5, 0.0, 0.0)
+        # Right leg braced weight-bearing on grounded heel; left leg softly bent/unloaded
+        rot_bone_world(rig, "upperleg01.R", -1.5, -0.8, -1.0)
+        rot_bone_world(rig, "lowerleg01.R", 2.0, 0.0, 0.0)
+        rot_bone_world(rig, "upperleg01.L", -6.5, 1.5, 4.0)
+        rot_bone_world(rig, "lowerleg01.L", 7.5, 0.0, 0.0)
 
         # Right heel firmly grounded; left foot relaxed slightly forward & turned gently outward
-        rot_local("foot.R", 15.0, -9.0, -23.0)
-        rot_local("foot.L", 10.0, 6.0, -12.0)
+        rot_local("foot.R", 16.0, -9.0, -24.0)
+        rot_local("foot.L", 10.0, 6.0, -11.0)
     else:
         raise ValueError(f"Unknown variant: {variant}")
 
@@ -481,11 +481,13 @@ def build_variant(variant: str, target_rot: tuple[float, float, float], target_x
     robe = r4.build_gravity_draped_robe_and_collar(basemesh, lm)
 
     clay_mat = r4.create_clay_material()
+    clearances = r4.measure_clearances(basemesh, robe, lm)
     statue = r4.join_and_finalize([basemesh, crown, beard, robe], clay_mat)
     statue.name = f"treasury_fallen_figure_{variant}"
 
     room_bvh = load_room_bvh_gltf_space()
     world_mat, metrics = solve_world_pose_and_verify(statue, room_bvh, target_rot, target_x)
+    metrics["hand_robe_clearances_m"] = {k: round(v, 4) for k, v in clearances.items()}
 
     out_glb = TRIALS_DIR / f"treasury_fallen_figure_{variant}_film.glb"
     file_info = bake_compatible_and_export(statue, world_mat, out_glb)
@@ -499,9 +501,9 @@ def main() -> None:
     TRIALS_DIR.mkdir(parents=True, exist_ok=True)
     results = []
     # Silhouette A: shoulder/back lower against wall, pelvis slipped farther out into room (+Z/+X)
-    results.append(build_variant("r6_slump", target_rot=(-0.315, -0.10, 0.475), target_x=9.88))
+    results.append(build_variant("r6_slump", target_rot=(-0.330, -0.10, 0.480), target_x=9.90))
     # Silhouette B: quiet axial twist + uneven knee/foot loading (braced right heel, relaxed left knee)
-    results.append(build_variant("r6_twist", target_rot=(-0.285, -0.06, 0.430), target_x=9.84))
+    results.append(build_variant("r6_twist", target_rot=(-0.295, -0.06, 0.440), target_x=9.86))
 
     out_json = TRIALS_DIR / "r6_film_silhouettes_metrics.json"
     out_json.write_text(json.dumps(results, indent=2), encoding="utf-8")
