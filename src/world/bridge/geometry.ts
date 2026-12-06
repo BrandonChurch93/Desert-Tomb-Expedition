@@ -745,9 +745,9 @@ export function buildBridgeGeometry(
             : vy >= 2.50
               ? 0.10
               : 0.10 + 0.90 * Math.pow((2.50 - vy) / 3.00, 1.50);
-        // Strong firelight falloff toward the eye: bright near the far fire bowls (z ~ -64), falling off into dark toward camera (z ~ -54) (R28 Item 3, S06)
+        // Strong natural firelight falloff toward the eye: bright near the fires (W_far ~48 L*), falling off toward camera (~30-34 L*) (R28 Item 3, S06)
         const nearT = Math.max(0, Math.min(1, (vz + 63.4) / 9.2));
-        const nearFactor = 1.65 * Math.pow(1.0 - nearT * 0.68, 1.45);
+        const nearFactor = 1.78 * Math.pow(1.0 - nearT * 0.44, 1.15);
         const farLeftYMask = vy <= -0.46 ? 1.0 : vy >= -0.16 ? 0.0 : (-0.16 - vy) / 0.30;
         const farLeftDamp =
           vx < -2.40 && vz < -58.0 ? 1.0 - 0.28 * farLeftYMask * Math.min(1, (-58.0 - vz) / 2.2) : 1.0;
@@ -908,7 +908,7 @@ export function buildBridgeGeometry(
       for (let i = 0; i < pPos.count; i++) {
         const py = pPos.getY(i);
         const depthT = Math.max(0, Math.min(1, (-3.48 - py) / 4.80));
-        const f = 0.015 + 0.56 * Math.pow(1.0 - depthT, 2.35);
+        const f = 0.065 + 0.66 * Math.pow(1.0 - depthT, 2.15);
         pCol[i * 3] = f * 0.94;
         pCol[i * 3 + 1] = f * 0.90;
         pCol[i * 3 + 2] = f * 0.86;
@@ -1034,7 +1034,7 @@ export function buildBridgeGeometry(
             ? 1.0 - 0.64 * Math.min(1, Math.abs(vx) / 2.5)
             : 1.0 - 0.20 * Math.min(1, Math.abs(vx) / 2.5)
           : 1.0;
-        const f = inGap ? 0.10 : isNear ? 0.92 * cornerDark : 0.88;
+        const f = inGap ? 0.12 : isNear ? 1.38 * cornerDark : 1.02;
         // Darker worn dusty stone near ledge with chipped edges & dark crevices (R28 Item 5, S06)
         lCol[i * 3] = f * (isNear ? 0.94 : 1.00);
         lCol[i * 3 + 1] = f * (isNear ? 0.93 : 0.95);
@@ -1531,19 +1531,12 @@ export function buildBridgeGeometry(
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      // Lower-left and lower-right corner cobwebs by the pits, clearly visible in BRIDGE_FIT_R25_CAMERA (R28 Item 6, S06)
-      { pos: [-1.42, -3.22, -55.75], rot: [0.10, 0.50, -0.16], size: [1.06, 0.88] },
-      { pos: [1.42, -3.22, -55.75], rot: [0.10, -0.50, 0.16], size: [1.06, 0.88] },
-      { pos: [-1.82, -3.14, -56.65], rot: [0.12, 0.62, -0.22], size: [1.18, 0.94] },
-      { pos: [1.82, -3.14, -56.65], rot: [0.12, -0.62, 0.22], size: [1.18, 0.94] },
-      { pos: [-2.18, -3.08, -57.85], rot: [0.08, 0.68, -0.18], size: [1.10, 0.90] },
-      { pos: [2.18, -3.08, -57.85], rot: [0.08, -0.68, 0.18], size: [1.10, 0.90] },
-      // Fine cobweb wisps anchored on the near blade chains & side wall corners (S06)
-      { pos: [-1.92, -1.62, -57.35], rot: [0.04, 0.42, -0.22], size: [0.76, 0.68] },
-      { pos: [1.92, -1.68, -57.35], rot: [0.04, -0.42, 0.22], size: [0.76, 0.68] },
+      // Delicate corner cobwebs tucked cleanly into both lower corners by the pits (R28 Item 6, S06)
+      { pos: [-1.48, -3.26, -55.85], rot: [0.10, 0.50, -0.16], size: [0.92, 0.74] },
+      { pos: [1.48, -3.26, -55.85], rot: [0.10, -0.50, 0.16], size: [0.92, 0.74] },
       // Sparse upper far-corner veils near the painted columns
-      { pos: [-2.18, 0.36, -62.4], rot: [-0.12, 0.58, 0.14], size: [0.88, 0.78] },
-      { pos: [2.18, 0.36, -62.4], rot: [-0.12, -0.58, -0.14], size: [0.88, 0.78] },
+      { pos: [-2.18, 0.36, -62.4], rot: [-0.12, 0.58, 0.14], size: [0.84, 0.74] },
+      { pos: [2.18, 0.36, -62.4], rot: [-0.12, -0.58, -0.14], size: [0.84, 0.74] },
     ];
     for (const w of webConfigs) {
       parts.push({
@@ -1654,7 +1647,7 @@ export function buildBridgeGeometry(
     if (dPos) {
       const dCol = new Float32Array(dPos.count * 3);
       const tFar = plank.index / Math.max(1, BRIDGE_PLANKS.length - 1); // 0 = near, 1 = far
-      const slabGrad = 1.04 + tFar * 0.76;
+      const slabGrad = 1.48 + tFar * 0.88;
       const rTint = 1.00 + tFar * 0.04;
       const gTint = 0.94 + tFar * 0.02;
       const bTint = 0.90 - tFar * 0.03;
@@ -1664,9 +1657,9 @@ export function buildBridgeGeometry(
         // Causeway pit side walls lit softly at the top brink and fading smoothly into black going down (R28 Item 4, S06)
         const sideShade =
           vy < -plank.thickness * 0.52
-            ? 0.02 + 0.54 * Math.pow(Math.max(0, 1 - (-vy - 0.20) / 2.80), 2.15)
+            ? 0.08 + 0.62 * Math.pow(Math.max(0, 1 - (-vy - 0.20) / 2.80), 2.05)
             : vy < 0
-              ? 0.52
+              ? 0.56
               : 1.0 - Math.max(0, Math.abs(vx) - plank.width * 0.34) * 0.24;
         const f = slabGrad * sideShade;
         dCol[i * 3] = Math.min(2.85, f * rTint);

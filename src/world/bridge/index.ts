@@ -159,7 +159,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   );
 
   // Soft overhead daylight shaft from S06's ceiling slot: illuminates gold relief door & sun disc without blowing out to yellow (R28 Item 2)
-  const shaftOverheadLight = new THREE.SpotLight(0xfff4e4, 24.0, 22.0, 0.72, 0.92, 1.35);
+  const shaftOverheadLight = new THREE.SpotLight(0xfff4e4, 34.0, 22.0, 0.72, 0.92, 1.32);
   shaftOverheadLight.name = 'bridge_shaft_overhead_light';
   shaftOverheadLight.position.set(0.0, 4.35, -64.1);
   shaftOverheadLight.target.position.set(0.0, -3.45, -61.2);
@@ -403,11 +403,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
       const s = spec.flameScale;
       const isBowl = spec.kind === 'fireBowl';
-      // Full bright blazing fires seated cleanly in the bronze bowls on stands (R28 Item 6, S06)
-      const yLift = isBowl ? 0.44 : spec.kind === 'oilGutter' ? 0.02 : -0.02;
-      const widthMul = isBowl ? 1.18 : 0.62;
-      const heightMul = isBowl ? 1.08 : 0.60;
-      const coreBoost = isBowl ? 1.04 : 0.72;
+      // Full bright blazing hearth-sized fires seated cleanly in the bronze bowls on stands (R28 Item 6, S06)
+      const yLift = isBowl ? 0.34 : spec.kind === 'oilGutter' ? 0.02 : -0.02;
+      const widthMul = isBowl ? 0.96 : 0.62;
+      const heightMul = isBowl ? 0.72 : 0.60;
+      const coreBoost = isBowl ? 0.98 : 0.72;
       tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift, spec.firePoint[2]);
       tmpScale.set(
         (1.0 + n2 * 0.08) * s * widthMul * coreBoost,

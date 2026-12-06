@@ -69,6 +69,7 @@ import {
 import { buildBridgeUnit, type BridgeUnitResult } from '../world/bridge';
 import {
   buildKeyroomUnit,
+  KEYROOM_DOORS,
   KEYROOM_SPIKED_CEILING,
   type KeyroomUnitResult,
 } from '../world/keyroom';
@@ -1297,10 +1298,21 @@ export class BlockoutScene {
       KEYROOM_SPIKED_CEILING.restUndersideY - m.keyRoomCeilingDropM,
     );
     const keyDoorsShut = m.keyRoomDoorDropProgress > 0.35;
-    // Trial 2 (R26): keep Area 6 entry slab shut while walker crosses bridge (z > -62.5), rising as walker approaches far ledge so walk passes through
-    const bridgeFarDoorShut =
-      !m.keyTaken && !m.escapeActive && this.lastWalkerZ > -62.5;
-    this.keyroomUnit.setDoorsShut(keyDoorsShut || bridgeFarDoorShut, keyDoorsShut);
+    this.keyroomUnit.setDoorsShut(keyDoorsShut, keyDoorsShut);
+    // R28 ruling: Area 6 entry slab stays shut in the crossing view (z >= -61.8), rises smoothly via cubic smoothstep
+    // across approach (z in [-63.4, -61.8], zero jump), and stays open on unobstructed return (keyTaken || escapeActive).
+    const entryShutFrac = bridgeFarDoorShutFraction(
+      this.lastWalkerZ,
+      m.keyTaken,
+      m.escapeActive,
+      m.keyRoomDoorDropProgress,
+    );
+    const entryDoorObj = this.keyroomUnit.group.getObjectByName('keyroom_door_entry');
+    if (entryDoorObj) {
+      entryDoorObj.position.y =
+        KEYROOM_DOORS.entry.openCenterY +
+        (KEYROOM_DOORS.entry.shutCenterY - KEYROOM_DOORS.entry.openCenterY) * entryShutFrac;
+    }
     this.keyroomUnit.setKeyTaken(m.keyTaken);
     this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
     this.mechanismsSync();
@@ -1443,3 +1455,26 @@ export class BlockoutScene {
     this.disposables = [];
   }
 }
+
+/**
+ * Smooth [0..1] shut fraction (1 = fully shut at shutCenterY, 0 = fully open at openCenterY)
+ * for the Area 6 entry slab seen from Area 5:
+ * - Fully shut (1.0) in the crossing view (walkerZ >= -61.8) before the key is taken.
+ * - Rises smoothly via cubic smoothstep over approach (walkerZ in [-63.4, -61.8], zero jump).
+ * - Fully open (0.0) by walkerZ <= -63.4 (clear passage) and on unobstructed return (keyTaken || escapeActive),
+ *   unless the key room's own trap drops the doors (keyRoomDoorDropProgress).
+ */
+export function bridgeFarDoorShutFraction(
+  walkerZ: number,
+  keyTaken: boolean,
+  escapeActive: boolean,
+  keyRoomDoorDropProgress: number,
+): number {
+  const trapDrop = Math.max(0, Math.min(1, keyRoomDoorDropProgress));
+  if (keyTaken || escapeActive) return trapDrop;
+  const raw = (walkerZ - -63.4) / (-61.8 - -63.4);
+  const clamped = Math.max(0, Math.min(1, raw));
+  const smooth = clamped * clamped * (3 - 2 * clamped);
+  return Math.max(trapDrop, smooth);
+}
+

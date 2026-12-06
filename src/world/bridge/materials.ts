@@ -90,7 +90,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
     normalScale: new THREE.Vector2(0.72, 0.72),
-    color: 0x9c9488,
+    color: 0xb6ae9f,
     roughness: 0.93,
     metalness: 0.0,
     vertexColors: true,
@@ -104,7 +104,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
     normalScale: new THREE.Vector2(0.72, 0.72),
-    color: 0xa8a094,
+    color: 0xc8c0b2,
     roughness: 0.93,
     metalness: 0.0,
     vertexColors: true,
@@ -343,8 +343,8 @@ export function createBridgeMaterials(
     fireBowlBronze.envMapIntensity = 0.85 * f;
     forgedIron.envMapIntensity = 0.46 * f;
     dustMote.opacity = 0.88 * Math.min(1, f);
-    dustShaft.opacity = 0.068 * Math.min(1, Math.max(0.45, f));
-    cobweb.opacity = 0.72 * Math.min(1, Math.max(0.45, f));
+    dustShaft.opacity = 0.082 * Math.min(1, Math.max(0.45, f));
+    cobweb.opacity = 0.42 * Math.min(1, Math.max(0.45, f));
   };
 
   const allMaterials: THREE.Material[] = [

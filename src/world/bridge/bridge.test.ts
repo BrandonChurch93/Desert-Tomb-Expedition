@@ -16,6 +16,7 @@ import {
   BRIDGE_UNIT,
   type BridgeTier,
 } from './index';
+import { BRIDGE_DECK_SPEC } from './spec';
 
 interface LayoutAreaJson {
   id: string;
@@ -212,5 +213,48 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
     expect(meshCount).toBe(bridge.meshes.length);
     expect(meshCount).toBeGreaterThanOrEqual(20);
     expect(() => bridge.dispose()).not.toThrow();
+  });
+
+  it('R28 ruling: reports exact visible vs simulated causeway edge bounds and verifies smooth far-door rise on approach and unobstructed return', async () => {
+    const { BRIDGE_SHAFT, fallsIntoBridgeShaft } = await import('../../scenes/colliders');
+    const { bridgeFarDoorShutFraction } = await import('../../scenes/blockout');
+
+    // 1. Visible stone causeway edge vs simulated support plane (from world/layout.json Area 5 "Bridge")
+    const visibleHalfW = BRIDGE_DECK_SPEC.width / 2; // 0.56 m
+    const simHalfW = BRIDGE_SHAFT.deckHalfWidthM; // 0.80 m (from world/layout.json)
+    expect(visibleHalfW).toBeCloseTo(0.56, 4);
+    expect(simHalfW).toBeCloseTo(0.80, 4);
+    // Both edges inside visible stone are supported; outside layout support (|x| > 0.80) falls
+    expect(fallsIntoBridgeShaft(-0.55, -60, 1)).toBe(false);
+    expect(fallsIntoBridgeShaft(0.55, -60, 1)).toBe(false);
+    expect(fallsIntoBridgeShaft(-0.81, -60, 1)).toBe(true);
+    expect(fallsIntoBridgeShaft(0.81, -60, 1)).toBe(true);
+    // Conflicting 0.24 m strip per side between visible stone (0.56 m) and layout collider (0.80 m):
+    expect(fallsIntoBridgeShaft(-0.68, -60, 1)).toBe(false);
+    expect(fallsIntoBridgeShaft(0.68, -60, 1)).toBe(false);
+
+    // 2. Smooth far-door rise on approach (zero jump) and unobstructed return
+    // Shut in the crossing view (z = -55..-61.8)
+    expect(bridgeFarDoorShutFraction(-55.0, false, false, 0)).toBe(1);
+    expect(bridgeFarDoorShutFraction(-61.8, false, false, 0)).toBe(1);
+    // Smoothly rises across [-61.8, -63.4] at walker step dz = -0.025 m/tick (~1.5 m/s at 60 Hz)
+    let prev = 1;
+    let maxStep = 0;
+    for (let z = -61.8; z >= -63.4; z -= 0.025) {
+      const f = bridgeFarDoorShutFraction(z, false, false, 0);
+      expect(f).toBeLessThanOrEqual(prev + 1e-9);
+      maxStep = Math.max(maxStep, prev - f);
+      prev = f;
+    }
+    // Max single-tick change < 0.025 (i.e. < 0.055 m of the 2.2 m travel — smooth rise, zero jump)
+    expect(maxStep).toBeLessThan(0.025);
+    // Fully open by z = -63.4 and across far ledge / doorway
+    expect(bridgeFarDoorShutFraction(-63.4, false, false, 0)).toBe(0);
+    expect(bridgeFarDoorShutFraction(-65.0, false, false, 0)).toBe(0);
+    // Unobstructed return after key taken or during escape (across all z)
+    for (const z of [-65.0, -63.5, -62.0, -59.5, -55.0]) {
+      expect(bridgeFarDoorShutFraction(z, true, false, 0)).toBe(0);
+      expect(bridgeFarDoorShutFraction(z, true, true, 0)).toBe(0);
+    }
   });
 });
