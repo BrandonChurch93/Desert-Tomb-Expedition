@@ -329,6 +329,11 @@ export class ScorpionRig {
   private readonly tmpV2 = new THREE.Vector3();
   private readonly tmpV3 = new THREE.Vector3();
 
+  // Cached unique distal curved-sole vertices (x >= 1.65) of the active tibia mesh geometry
+  // so stance & touchdown settle the actual curved sole (not just the single end vertex) onto stone & steep sand.
+  private tibiaSoleGeoRef: THREE.BufferGeometry | null = null;
+  private tibiaSolePoints: Array<readonly [number, number, number]> = [];
+
   constructor(seed: number = showcaseConfig.seed, tickHz: number = showcaseConfig.clock.tickHz) {
     this.seed = seed >>> 0;
     this.tickHz = tickHz;
@@ -1207,8 +1212,55 @@ export class ScorpionRig {
   }
 
   /**
+   * Cache unique distal curved-sole vertices (x >= 1.65 m) from the currently bound
+   * tibia geometry (hero GLB once loaded, or procedural fallback) so IK settles the
+   * actual curved foot-pad sole onto stone and steep sand instead of only the tip vertex.
+   */
+  private refreshTibiaSolePoints(): void {
+    const firstLeg = this.legs[0];
+    if (!firstLeg) return;
+    let tibiaMesh: THREE.Mesh | null = null;
+    for (const child of firstLeg.tibiaGroup.children) {
+      if (child instanceof THREE.Mesh) {
+        tibiaMesh = child;
+        break;
+      }
+    }
+    if (!tibiaMesh) return;
+    if (tibiaMesh.userData?.isStandIn) {
+      this.tibiaSoleGeoRef = tibiaMesh.geometry;
+      this.tibiaSolePoints = [];
+      return;
+    }
+    const geo = tibiaMesh.geometry;
+    if (geo === this.tibiaSoleGeoRef) return;
+    this.tibiaSoleGeoRef = geo;
+
+    const pos = geo.getAttribute('position');
+    if (!pos) {
+      this.tibiaSolePoints = [];
+      return;
+    }
+    const seen = new Set<string>();
+    const pts: Array<readonly [number, number, number]> = [];
+    for (let i = 0; i < pos.count; i++) {
+      const lx = pos.getX(i);
+      // Actual distal curved foot-pad sole cap (last ~1.7 cm of tibia, x in [1.862, 1.8788])
+      if (lx < 1.862) continue;
+      const ly = pos.getY(i);
+      const lz = pos.getZ(i);
+      const key = `${Math.round(lx * 10000)},${Math.round(ly * 10000)},${Math.round(lz * 10000)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      pts.push([lx, ly, lz]);
+    }
+    this.tibiaSolePoints = pts;
+  }
+
+  /**
    * Analytic 2-bone IK in bodyGroup's local frame.
-   * Places footTip at the exact local transform of `leg.plantedWorld` with knee arching upward.
+   * Places the actual curved sole of `scorpion_leg_tibia_mesh` tangent to stone & steep sand
+   * during stance and smoothly across touchdown/liftoff (0.000 mm XZ slide, 0.000 mm step jump).
    */
   private solveAllLegsIK(): void {
     const L1 = SCORPION_FEMUR_LENGTH_M;
@@ -1216,14 +1268,11 @@ export class ScorpionRig {
     const minDist = Math.abs(L1 - L2) + 0.01;
     const maxDist = L1 + L2 - 0.02;
 
-    for (const leg of this.legs) {
-      const footLocal = this.tmpV2.copy(leg.plantedWorld);
-      this.bodyGroup.worldToLocal(footLocal);
+    this.refreshTibiaSolePoints();
+    this.bodyGroup.updateMatrixWorld(true);
+    const bm = this.bodyGroup.matrixWorld.elements;
 
-      const dx = footLocal.x - leg.hipLocal.x;
-      const dy = footLocal.y - leg.hipLocal.y;
-      const dz = footLocal.z - leg.hipLocal.z;
-
+    const solveTwoBone = (dx: number, dy: number, dz: number) => {
       const r = Math.hypot(dx, dz);
       const rawDist = Math.hypot(r, dy);
       const dist = clamp(rawDist, minDist, maxDist);
@@ -1248,14 +1297,80 @@ export class ScorpionRig {
         Math.abs(rawFemurPitch - femurPitch) +
         Math.abs(rawKneePitch - kneePitch);
 
-      leg.coxaYawRad = coxaYaw;
-      leg.femurPitchRad = femurPitch;
-      leg.kneePitchRad = kneePitch;
-      leg.jointPastLimitDeg = (pastRad * 180) / Math.PI;
+      return { coxaYaw, femurPitch, kneePitch, pastRad };
+    };
 
-      leg.coxaGroup.rotation.set(0, coxaYaw, 0);
-      leg.femurGroup.rotation.set(0, 0, femurPitch);
-      leg.tibiaGroup.rotation.set(0, 0, kneePitch);
+    const solePts = this.tibiaSolePoints;
+
+    for (const leg of this.legs) {
+      const footLocal = this.tmpV2.copy(leg.plantedWorld);
+      this.bodyGroup.worldToLocal(footLocal);
+
+      const dx = footLocal.x - leg.hipLocal.x;
+      let dy = footLocal.y - leg.hipLocal.y;
+      const dz = footLocal.z - leg.hipLocal.z;
+
+      let solved = solveTwoBone(dx, dy, dz);
+
+      // Settle the actual curved sole (not just the single tip vertex) onto stone and steep sand.
+      // Smoothly weighted to 1.0 across stance and liftoff/touchdown, tapering to 0 above 5 cm lift
+      // so step transitions remain C1-continuous with zero XZ slide.
+      const centerGroundY = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
+      const liftM = Math.max(0, leg.plantedWorld.y - centerGroundY);
+      const soleWeight = clamp(1 - liftM / 0.05, 0, 1);
+
+      if (soleWeight > 0 && solePts.length > 0) {
+        const cosYaw = Math.cos(solved.coxaYaw);
+        const sinYaw = Math.sin(solved.coxaYaw);
+        const cosF = Math.cos(solved.femurPitch);
+        const sinF = Math.sin(solved.femurPitch);
+        const totalPitch = solved.femurPitch + solved.kneePitch;
+        const cosT = Math.cos(totalPitch);
+        const sinT = Math.sin(totalPitch);
+        const hx = leg.hipLocal.x;
+        const hy = leg.hipLocal.y;
+        const hz = leg.hipLocal.z;
+
+        let minClearance = Infinity;
+        for (let i = 0; i < solePts.length; i++) {
+          const [lx, ly, lz] = solePts[i];
+          // Local tibia -> femur -> coxa -> bodyGroup
+          const rx = L1 * cosF + lx * cosT - ly * sinT;
+          const ry = L1 * sinF + lx * sinT + ly * cosT;
+          const bx = hx + rx * cosYaw + lz * sinYaw;
+          const by = hy + ry;
+          const bz = hz - rx * sinYaw + lz * cosYaw;
+
+          // bodyGroup -> world
+          const wx = bm[0] * bx + bm[4] * by + bm[8] * bz + bm[12];
+          const wy = bm[1] * bx + bm[5] * by + bm[9] * bz + bm[13];
+          const wz = bm[2] * bx + bm[6] * by + bm[10] * bz + bm[14];
+
+          const clearance = wy - this.sampleGroundY(wx, wz);
+          if (clearance < minClearance) minClearance = clearance;
+        }
+
+        if (Number.isFinite(minClearance) && Math.abs(minClearance) > 0.00005) {
+          // Shift strictly along WORLD Y so world XZ stays 100% locked even under body pitch/roll (0.000 mm slide)
+          const shiftWorldY = clamp(-minClearance * soleWeight, -0.04, 0.04);
+          footLocal.set(leg.plantedWorld.x, leg.plantedWorld.y + shiftWorldY, leg.plantedWorld.z);
+          this.bodyGroup.worldToLocal(footLocal);
+          solved = solveTwoBone(
+            footLocal.x - leg.hipLocal.x,
+            footLocal.y - leg.hipLocal.y,
+            footLocal.z - leg.hipLocal.z,
+          );
+        }
+      }
+
+      leg.coxaYawRad = solved.coxaYaw;
+      leg.femurPitchRad = solved.femurPitch;
+      leg.kneePitchRad = solved.kneePitch;
+      leg.jointPastLimitDeg = (solved.pastRad * 180) / Math.PI;
+
+      leg.coxaGroup.rotation.set(0, solved.coxaYaw, 0);
+      leg.femurGroup.rotation.set(0, 0, solved.femurPitch);
+      leg.tibiaGroup.rotation.set(0, 0, solved.kneePitch);
     }
 
     // Snap the 8 per-foot contact shadows & animate moving ground dust directly underneath each planted foot

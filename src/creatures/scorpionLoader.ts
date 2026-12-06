@@ -257,52 +257,72 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   // 4 local soft billowing puffs + grains per planted foot (NO spanning rear haze sheet!)
   const dustQuadsPerFoot = 4;
   const totalDustQuads = footZones.length * dustQuadsPerFoot;
-  const totalQuads = shadowOvals.length + totalDustQuads;
-  const positions = new Float32Array(totalQuads * 4 * 3);
-  const normals = new Float32Array(totalQuads * 4 * 3);
-  const uvs = new Float32Array(totalQuads * 4 * 2);
-  const colors = new Float32Array(totalQuads * 4 * 4);
-  const indices = new Uint16Array(totalQuads * 6);
+  // Subdivide each grounded contact shadow oval into a 3x3 surface-conformed grid (16 verts, 18 tris)
+  // so shadows hug curved sand drifts seamlessly with depthTest: true (never dipping under sand mounds
+  // or floating over slopes, and NEVER bleeding through intervening plinths, pillars, body, or nearer feet!).
+  const GRID_N = 3;
+  const VERTS_PER_SHADOW = (GRID_N + 1) * (GRID_N + 1); // 16
+  const INDICES_PER_SHADOW = GRID_N * GRID_N * 6;       // 54
+  const totalShadowVerts = shadowOvals.length * VERTS_PER_SHADOW;
+  const totalShadowIndices = shadowOvals.length * INDICES_PER_SHADOW;
+  const totalVerts = totalShadowVerts + totalDustQuads * 4;
+  const totalIndices = totalShadowIndices + totalDustQuads * 6;
 
-  let q = 0;
+  const positions = new Float32Array(totalVerts * 3);
+  const normals = new Float32Array(totalVerts * 3);
+  const uvs = new Float32Array(totalVerts * 2);
+  const colors = new Float32Array(totalVerts * 4);
+  const indices = new Uint16Array(totalIndices);
 
-  // 1. Horizontal floor-contact shade quads (left half of atlas: u in [0.01, 0.49])
+  let sIdx = 0;
+
+  // 1. Horizontal floor-contact shade 3x3 grids (left half of atlas: u in [0.01, 0.49])
   for (const [cx, cz, rx, rz, yLift, alpha] of shadowOvals) {
-    const vBase = q * 4;
-    const corners: ReadonlyArray<readonly [number, number, number, number]> = [
-      [-rx, -rz, 0.01, 0.01],
-      [ rx, -rz, 0.49, 0.01],
-      [ rx,  rz, 0.49, 0.99],
-      [-rx,  rz, 0.01, 0.99],
-    ];
-    for (let c = 0; c < 4; c++) {
-      const [lx, lz, u, v] = corners[c];
-      const vi = vBase + c;
-      positions[vi * 3] = cx + lx;
-      positions[vi * 3 + 1] = yLift;
-      positions[vi * 3 + 2] = cz + lz;
-      normals[vi * 3] = 0;
-      normals[vi * 3 + 1] = 1;
-      normals[vi * 3 + 2] = 0;
-      uvs[vi * 2] = u;
-      uvs[vi * 2 + 1] = v;
-      colors[vi * 4] = 0.0;
-      colors[vi * 4 + 1] = 0.0;
-      colors[vi * 4 + 2] = 0.0;
-      colors[vi * 4 + 3] = alpha;
+    const vBase = sIdx * VERTS_PER_SHADOW;
+    for (let gy = 0; gy <= GRID_N; gy++) {
+      const fy = gy / GRID_N;
+      const lz = (fy * 2 - 1) * rz;
+      const v = 0.01 + fy * 0.98;
+      for (let gx = 0; gx <= GRID_N; gx++) {
+        const fx = gx / GRID_N;
+        const lx = (fx * 2 - 1) * rx;
+        const u = 0.01 + fx * 0.48;
+        const vi = vBase + gy * (GRID_N + 1) + gx;
+        positions[vi * 3] = cx + lx;
+        positions[vi * 3 + 1] = yLift;
+        positions[vi * 3 + 2] = cz + lz;
+        normals[vi * 3] = 0;
+        normals[vi * 3 + 1] = 1;
+        normals[vi * 3 + 2] = 0;
+        uvs[vi * 2] = u;
+        uvs[vi * 2 + 1] = v;
+        colors[vi * 4] = 0.0;
+        colors[vi * 4 + 1] = 0.0;
+        colors[vi * 4 + 2] = 0.0;
+        colors[vi * 4 + 3] = alpha;
+      }
     }
-    const iBase = q * 6;
-    indices[iBase] = vBase;
-    indices[iBase + 1] = vBase + 1;
-    indices[iBase + 2] = vBase + 2;
-    indices[iBase + 3] = vBase;
-    indices[iBase + 4] = vBase + 2;
-    indices[iBase + 5] = vBase + 3;
-    q++;
+    let iPtr = sIdx * INDICES_PER_SHADOW;
+    for (let gy = 0; gy < GRID_N; gy++) {
+      for (let gx = 0; gx < GRID_N; gx++) {
+        const a = vBase + gy * (GRID_N + 1) + gx;
+        const b = a + 1;
+        const c = a + (GRID_N + 1);
+        const d = c + 1;
+        indices[iPtr++] = a;
+        indices[iPtr++] = b;
+        indices[iPtr++] = d;
+        indices[iPtr++] = a;
+        indices[iPtr++] = d;
+        indices[iPtr++] = c;
+      }
+    }
+    sIdx++;
   }
 
   // 2. Grounded moving desert-sand dust plumes & clods kicked up at each planted foot (right half: u in [0.51, 0.99])
-  const dustStartQuad = q;
+  const dustStartVert = totalShadowVerts;
+  const dustStartIndex = totalShadowIndices;
   const writeDustQuadsForFoot = (
     posArr: Float32Array,
     colArr: Float32Array,
@@ -326,8 +346,8 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     ];
     for (let k = 0; k < specs.length; k++) {
       const [dx, dz, halfW, h, yaw, alpha] = specs[k];
-      const qIdx = dustStartQuad + footIdx * dustQuadsPerFoot + k;
-      const vBase = qIdx * 4;
+      const dustQ = footIdx * dustQuadsPerFoot + k;
+      const vBase = dustStartVert + dustQ * 4;
       // Continuous organic drift + outward kick-up expansion when foot steps/lands; collapses to 0 when idle
       const phase = timeSec * (1.8 + k * 0.45) + footIdx * 1.37 + k * 1.91;
       const heightFactor = active ? Math.pow(clampedBoost, 0.68) : 0;
@@ -368,7 +388,7 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
         }
       }
       if (initAttrs) {
-        const iBase = qIdx * 6;
+        const iBase = dustStartIndex + dustQ * 6;
         indices[iBase] = vBase;
         indices[iBase + 1] = vBase + 1;
         indices[iBase + 2] = vBase + 2;
@@ -401,20 +421,26 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     transparent: true,
     opacity: 1.0,
     blending: THREE.NormalBlending,
-    // Depth-test disabled on the grounded floor contact shadow/dust pass (renderOrder = 4, AFTER
-    // transparent depthWrite:false arch_sand) so a foot tip occluded by foreground arch_sand never
-    // punches an unshadowed bright pale cutout hole inside its own contact shadow.
-    depthTest: false,
+    // Keep depthTest: true so intervening plinths, pillars, statues, walls, and stone floor
+    // ALWAYS occlude foot/body shadows. Render order:
+    //   0: arch_floor, plinths, pillars, walls (opaque, depthWrite: true)
+    //   2: arch_sand (transparent, depthWrite: false)
+    //   3: scorpion_foot_dust_fx (depthTest: true, depthWrite: false, 3x3 sand-conformed)
+    //   4: scorpion body & plated legs (opaque, depthTest: true, depthWrite: true)
+    // Thus intervening plinths/pillars occlude shadows via depth test, arch_sand never punches
+    // pale cutouts into shadows, and scorpion body/nearer plated legs always draw cleanly in front!
+    depthTest: true,
     depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
     fog: false,
     side: THREE.DoubleSide,
   });
 
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'scorpion_foot_dust_fx';
-  // Render AFTER gallery arch_sand (renderOrder = 2, transparent + depthWrite: false) so arch_sand
-  // never overwrites foot dust on the floor or stencils dust onto the rear legs (Round 11 Points 2 & 7).
-  mesh.renderOrder = 4;
+  mesh.renderOrder = 3;
   mesh.castShadow = false;
   mesh.receiveShadow = false;
   mesh.frustumCulled = false;
@@ -426,6 +452,39 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   // Allow ScorpionRig to snap the 8 per-foot contact shadows to exact planted foot XZ positions at every tick
   const bodyQuadCount = bodyOvals.length;
   const footCount = footZones.length;
+  const writeConformedGrid = (
+    arr: Float32Array,
+    colArr: Float32Array,
+    patchIdx: number,
+    cxCenter: number,
+    czCenter: number,
+    rx: number,
+    rz: number,
+    yBias: number,
+    alpha: number | null,
+    fallbackGOff: number,
+    sampleFn?: (lx: number, lz: number) => number,
+  ) => {
+    const vBase = patchIdx * VERTS_PER_SHADOW;
+    for (let gy = 0; gy <= GRID_N; gy++) {
+      const fy = gy / GRID_N;
+      const lz = (fy * 2 - 1) * rz;
+      for (let gx = 0; gx <= GRID_N; gx++) {
+        const fx = gx / GRID_N;
+        const lx = (fx * 2 - 1) * rx;
+        const vi = vBase + gy * (GRID_N + 1) + gx;
+        const wx = cxCenter + lx;
+        const wz = czCenter + lz;
+        const gOff = sampleFn ? Math.max(0, sampleFn(wx, wz)) : fallbackGOff;
+        arr[vi * 3] = wx;
+        arr[vi * 3 + 1] = gOff + yBias;
+        arr[vi * 3 + 2] = wz;
+        if (alpha !== null) {
+          colArr[vi * 4 + 3] = alpha;
+        }
+      }
+    }
+  };
   mesh.userData.updateFootShadows = (
     feetLocalXZ: ReadonlyArray<readonly [number, number]>,
     timeSec = 0,
@@ -439,26 +498,11 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     const arr = posAttr.array as Float32Array;
     const colArr = colAttr.array as Float32Array;
     const count = Math.min(footCount, feetLocalXZ.length);
-    // Conform thorax & claw shadow quads to exact floor/sand slope so no flat quad cuts into side sand banks
+    // Conform thorax & claw shadow 3x3 grids to exact floor/sand slope so no flat quad cuts into side sand banks
     if (sampleGroundOffsetAtLocalXZ) {
       for (let b = 0; b < bodyQuadCount; b++) {
         const [bcx, bcz, brx, brz, byLift] = bodyOvals[b];
-        const vBase = b * 4;
-        const bCorners: ReadonlyArray<readonly [number, number]> = [
-          [-brx, -brz],
-          [ brx, -brz],
-          [ brx,  brz],
-          [-brx,  brz],
-        ];
-        for (let c = 0; c < 4; c++) {
-          const vi = vBase + c;
-          const cx = bcx + bCorners[c][0];
-          const cz = bcz + bCorners[c][1];
-          const cgOff = Math.max(0, sampleGroundOffsetAtLocalXZ(cx, cz));
-          arr[vi * 3] = cx;
-          arr[vi * 3 + 1] = cgOff + byLift;
-          arr[vi * 3 + 2] = cz;
-        }
+        writeConformedGrid(arr, colArr, b, bcx, bcz, brx, brz, byLift, null, 0, sampleGroundOffsetAtLocalXZ);
       }
     }
     for (let i = 0; i < count; i++) {
@@ -473,30 +517,32 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
       const coreR = 0.24 + 0.05 * (1 - coreFade);
       const coreAlpha = 0.96 * coreFade;
 
-      for (const [qIdx, r, yBias, alpha] of [
-        [bodyQuadCount + i, haloR, 0.014, haloAlpha],
-        [bodyQuadCount + footCount + i, coreR, 0.030, coreAlpha],
-      ] as const) {
-        const vBase = qIdx * 4;
-        const corners: ReadonlyArray<readonly [number, number]> = [
-          [-r, -r],
-          [ r, -r],
-          [ r,  r],
-          [-r,  r],
-        ];
-        for (let c = 0; c < 4; c++) {
-          const vi = vBase + c;
-          const cx = fx + corners[c][0];
-          const cz = fz + corners[c][1];
-          const cornerGOff = sampleGroundOffsetAtLocalXZ
-            ? Math.max(0, sampleGroundOffsetAtLocalXZ(cx, cz))
-            : gOff;
-          arr[vi * 3] = cx;
-          arr[vi * 3 + 1] = cornerGOff + yBias;
-          arr[vi * 3 + 2] = cz;
-          colArr[vi * 4 + 3] = alpha;
-        }
-      }
+      writeConformedGrid(
+        arr,
+        colArr,
+        bodyQuadCount + i,
+        fx,
+        fz,
+        haloR,
+        haloR,
+        0.008,
+        haloAlpha,
+        gOff,
+        sampleGroundOffsetAtLocalXZ,
+      );
+      writeConformedGrid(
+        arr,
+        colArr,
+        bodyQuadCount + footCount + i,
+        fx,
+        fz,
+        coreR,
+        coreR,
+        0.008,
+        coreAlpha,
+        gOff,
+        sampleGroundOffsetAtLocalXZ,
+      );
       const boost = footKickBoosts ? (footKickBoosts[i] ?? 0) : 0;
       writeDustQuadsForFoot(arr, colArr, i, fx, fz, false, timeSec, boost, gOff);
     }
@@ -862,6 +908,10 @@ clearcoatNormal = normalize(clearcoatNormal - scorpCcGrad * 0.018);`,
 
     obj.geometry = heroGeo;
     obj.material = material;
+    // Render opaque scorpion meshes at renderOrder = 4 (AFTER arch_sand=2 and depth-tested
+    // scorpion_foot_dust_fx=3) so the body and nearer plated feet ALWAYS draw in front of
+    // every foot/body shadow, while intervening plinths/pillars (renderOrder=0) occlude both!
+    obj.renderOrder = 4;
     obj.castShadow = true;
     obj.receiveShadow = true;
     const standin = isPartStandIn('scorpion.giant-scorpion');

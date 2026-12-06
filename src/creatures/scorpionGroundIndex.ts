@@ -20,6 +20,25 @@ export interface ScorpionGroundIndexStats {
   buildTimeMs: number;
 }
 
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Mirror the GPU sand-edge feather displacement in gallery/architecture/loader.ts
+ * (applySandEdgeFeather) so CPU foot settling and contact shadows match the actual
+ * rendered sand-lip surface instead of burying the bottom ~1.5 cm of planted claws
+ * beneath the semi-transparent displaced sand apron.
+ */
+function applyArchSandLipDisplacement(v: THREE.Vector3): void {
+  const sandLipT = smoothstep(0.048, 0.0, v.y) * smoothstep(0.30, 0.85, Math.abs(v.x));
+  if (sandLipT > 0) {
+    v.x -= Math.sign(v.x) * 0.52 * sandLipT;
+    if (v.y < 0.005 * sandLipT) v.y = 0.005 * sandLipT;
+  }
+}
+
 export class ScorpionGroundIndex {
   private readonly xMin: number;
   private readonly zMin: number;
@@ -69,6 +88,9 @@ export class ScorpionGroundIndex {
     let gZMin = Infinity;
     let gZMax = -Infinity;
 
+    const instMat = new THREE.Matrix4();
+    const worldMat = new THREE.Matrix4();
+
     for (const mesh of meshes) {
       const geo = mesh.geometry;
       if (!(geo instanceof THREE.BufferGeometry)) continue;
@@ -76,40 +98,62 @@ export class ScorpionGroundIndex {
       if (!pos) continue;
       const idx = geo.index;
       const triCount = idx ? Math.floor(idx.count / 3) : Math.floor(pos.count / 3);
-      const mat = mesh.matrixWorld;
+      const isInstanced = mesh instanceof THREE.InstancedMesh;
+      const instanceCount = isInstanced ? mesh.count : 1;
+      const isFeatheredArchSand =
+        mesh.name.toLowerCase().includes('arch_sand') &&
+        !Array.isArray(mesh.material) &&
+        Boolean((mesh.material as THREE.Material | undefined)?.transparent);
 
-      for (let t = 0; t < triCount; t++) {
-        const i0 = idx ? idx.getX(t * 3) : t * 3;
-        const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
-        const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+      for (let inst = 0; inst < instanceCount; inst++) {
+        if (isInstanced) {
+          mesh.getMatrixAt(inst, instMat);
+          worldMat.multiplyMatrices(mesh.matrixWorld, instMat);
+        } else {
+          worldMat.copy(mesh.matrixWorld);
+        }
 
-        v0.fromBufferAttribute(pos, i0).applyMatrix4(mat);
-        v1.fromBufferAttribute(pos, i1).applyMatrix4(mat);
-        v2.fromBufferAttribute(pos, i2).applyMatrix4(mat);
+        for (let t = 0; t < triCount; t++) {
+          const i0 = idx ? idx.getX(t * 3) : t * 3;
+          const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+          const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
 
-        const e1x = v1.x - v0.x;
-        const e1y = v1.y - v0.y;
-        const e1z = v1.z - v0.z;
-        const e2x = v2.x - v0.x;
-        const e2y = v2.y - v0.y;
-        const e2z = v2.z - v0.z;
+          v0.fromBufferAttribute(pos, i0);
+          v1.fromBufferAttribute(pos, i1);
+          v2.fromBufferAttribute(pos, i2);
+          if (isFeatheredArchSand) {
+            applyArchSandLipDisplacement(v0);
+            applyArchSandLipDisplacement(v1);
+            applyArchSandLipDisplacement(v2);
+          }
+          v0.applyMatrix4(worldMat);
+          v1.applyMatrix4(worldMat);
+          v2.applyMatrix4(worldMat);
 
-        // 2D XZ determinant (double-sided so winding order never drops a valid floor/sand triangle)
-        const denom = e1x * e2z - e1z * e2x;
-        if (Math.abs(denom) < 1e-9) continue;
+          const e1x = v1.x - v0.x;
+          const e1y = v1.y - v0.y;
+          const e1z = v1.z - v0.z;
+          const e2x = v2.x - v0.x;
+          const e2y = v2.y - v0.y;
+          const e2z = v2.z - v0.z;
 
-        const minX = Math.min(v0.x, v1.x, v2.x);
-        const maxX = Math.max(v0.x, v1.x, v2.x);
-        const minZ = Math.min(v0.z, v1.z, v2.z);
-        const maxZ = Math.max(v0.z, v1.z, v2.z);
+          // 2D XZ determinant (double-sided so winding order never drops a valid floor/sand triangle)
+          const denom = e1x * e2z - e1z * e2x;
+          if (Math.abs(denom) < 1e-9) continue;
 
-        if (minX < gXMin) gXMin = minX;
-        if (maxX > gXMax) gXMax = maxX;
-        if (minZ < gZMin) gZMin = minZ;
-        if (maxZ > gZMax) gZMax = maxZ;
+          const minX = Math.min(v0.x, v1.x, v2.x);
+          const maxX = Math.max(v0.x, v1.x, v2.x);
+          const minZ = Math.min(v0.z, v1.z, v2.z);
+          const maxZ = Math.max(v0.z, v1.z, v2.z);
 
-        rawTris.push(v0.x, v0.y, v0.z, e1x, e1y, e1z, e2x, e2y, e2z, 1 / denom);
-        triBounds.push(minX, maxX, minZ, maxZ);
+          if (minX < gXMin) gXMin = minX;
+          if (maxX > gXMax) gXMax = maxX;
+          if (minZ < gZMin) gZMin = minZ;
+          if (maxZ > gZMax) gZMax = maxZ;
+
+          rawTris.push(v0.x, v0.y, v0.z, e1x, e1y, e1z, e2x, e2y, e2z, 1 / denom);
+          triBounds.push(minX, maxX, minZ, maxZ);
+        }
       }
     }
 
