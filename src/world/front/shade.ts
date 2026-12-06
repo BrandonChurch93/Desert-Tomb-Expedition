@@ -261,7 +261,7 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
     float raw = 1.0 - frontDressed(vFrontWorld);
     ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.1, 1.0, 0.9), 0.5 * closed * raw);
     // a face that is only turned from the sun, in the open court, keeps more of the warm light off the sand
-    ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.2, 0.97, 0.75), 0.25 * shade * (1.0 - closed) * raw);
+    ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.2, 0.95, 0.72), 0.55 * shade * (1.0 - closed) * raw);
     // in the slot the rock has the sky alone (S02: slot walls near black and near neutral, about rgb 15, 10, 12)
     ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.15, 0.8, 0.85), 0.8 * deep * raw);
     // the dusted foot in the slot stays under the sand beside it, and warmer
