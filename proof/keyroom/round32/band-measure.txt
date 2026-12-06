@@ -1,0 +1,36 @@
+MEASURED from existing R24 pictures (jamb branch proof, 1360x765 preview); pixel sets projected by code (regions.json) on the R31 candidate tree, same camera tick; not drawn on any picture.
+L = Rec.709 luma of 8-bit values, 0-255; clipped = share of pixels with any channel >= 250; sd = std of luma inside the set (stone detail).
+
+tick 16308 leave: as walked (no hands, no flame light); size (1360, 765); whole frame L 56.0
+  far wall beside the door, +x (plane z -69.9): n 270  L mean 77.6 sd 17.8 min 36 max 123  mean RGB [112.0, 71.0, 44.0]  clipped 0.0%
+  door side +x (plane x 0.5): n 1924  L mean 76.5 sd 19.7 min 18 max 150  mean RGB [112.0, 69.0, 45.0]  clipped 0.0%
+
+tick 16308 leave-hands: canned mount (hands + carried flame light); size (1360, 765); whole frame L 61.4
+  far wall beside the door, +x (plane z -69.9): n 270  L mean 87.8 sd 17.1 min 45 max 134  mean RGB [131.0, 79.0, 46.0]  clipped 0.0%
+  door side +x (plane x 0.5): n 1924  L mean 93.0 sd 20.1 min 20 max 158  mean RGB [139.0, 84.0, 50.0]  clipped 0.0%
+
+tick 16340 atdoor: as walked (no hands, no flame light); size (1360, 765); whole frame L 50.1
+  far wall beside the door, +x (plane z -69.9): n 198  L mean 67.8 sd 13.6 min 35 max 105  mean RGB [101.0, 61.0, 36.0]  clipped 0.0%
+  door side +x (plane x 0.5): n 2262  L mean 66.6 sd 24.8 min 9 max 206  mean RGB [101.0, 60.0, 32.0]  clipped 0.0%
+  through the opening (things past z -70.3): n 1233  L mean 49.9 sd 33.1 min 3 max 178  mean RGB [77.0, 45.0, 21.0]  clipped 0.0%
+
+tick 16340 atdoor-hands: canned mount (hands + carried flame light); size (1360, 765); whole frame L 71.9
+  far wall beside the door, +x (plane z -69.9): n 198  L mean 100.9 sd 16.4 min 62 max 146  mean RGB [157.0, 90.0, 40.0]  clipped 0.0%
+  door side +x (plane x 0.5): n 2262  L mean 105.2 sd 41.7 min 9 max 252  mean RGB [151.0, 97.0, 52.0]  clipped 0.8%
+  through the opening (things past z -70.3): n 1233  L mean 53.2 sd 35.5 min 5 max 178  mean RGB [83.0, 47.0, 23.0]  clipped 0.0%
+
+Door side +x at tick 16340, by picture column (60 px bins), row-to-row sd = mean over columns of the luma sd down each column (surface detail):
+ atdoor
+   x 180-239: n 305 L mean 67.5 sd 36.1; local 9x9 sd 14.43; mean RGB [105.0, 61.0, 24.0]
+   x 240-299: n 500 L mean 58.7 sd 29.2; local 9x9 sd 13.36; mean RGB [92.0, 53.0, 21.0]
+   x 300-359: n 466 L mean 61.3 sd 14.4; local 9x9 sd 4.39; mean RGB [94.0, 54.0, 32.0]
+   x 360-419: n 433 L mean 68.6 sd 6.4; local 9x9 sd 0.83; mean RGB [104.0, 61.0, 38.0]
+   x 420-479: n 405 L mean 82.1 sd 26.9; local 9x9 sd 8.47; mean RGB [118.0, 75.0, 46.0]
+   x 480-539: n 153 L mean 60.8 sd 7.3; local 9x9 sd 1.66; mean RGB [91.0, 55.0, 32.0]
+ atdoor-hands
+   x 180-239: n 305 L mean 88.1 sd 46.9; local 9x9 sd 13.34; mean RGB [129.0, 81.0, 41.0]
+   x 240-299: n 500 L mean 91.1 sd 48.1; local 9x9 sd 9.89; mean RGB [124.0, 85.0, 54.0]
+   x 300-359: n 466 L mean 101.3 sd 39.6; local 9x9 sd 10.98; mean RGB [145.0, 93.0, 53.0]
+   x 360-419: n 433 L mean 138.8 sd 12.4; local 9x9 sd 1.67; mean RGB [200.0, 128.0, 61.0]
+   x 420-479: n 405 L mean 114.8 sd 33.7; local 9x9 sd 7.32; mean RGB [167.0, 105.0, 53.0]
+   x 480-539: n 153 L mean 77.2 sd 9.1; local 9x9 sd 2.92; mean RGB [121.0, 68.0, 34.0]
