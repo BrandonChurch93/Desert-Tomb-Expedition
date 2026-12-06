@@ -1175,18 +1175,18 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 - `/root/gallery_bay1_blender_builder`: R68B: recess the full-thickness slab. Check both rooms open, halfway and shut. Preserve the 0.30 m slab and 0.20 m wall.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
-- `/root/ruling_audit_and_gate_builder`: R31: verify the right-hand pry bar through pickup, independent drop and retake alongside the lit left torch. No left pose change or render.
+- `/root/ruling_audit_and_gate_builder`: R32 originals reported on agent/hands-r32-desktop-visual-proofs at 095d5139. Retained for ordinary desktop carry proof. Lit torch, held pry bar and drop transition remain unverified in pixels.
 - `/root/walk_cue_rows_builder`: ordinary desktop mirror walk from camp on the integrated branch. Keep the cue-row branch and its ten open points untouched.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
 - `/root/treasury_unit_builder`: Treasury R20 audit complete; retain for review, do not repeat or reassign R20. The worker reports no R19-only change applies directly to main.
-- `/root/king2_mpfb_figure_builder`: R28: verify filmed tool inventory across the mask lift and return after removing the forced torch state. Keep the ordinary return distinct from seeded views.
+- `/root/king2_mpfb_figure_builder`: R29: exercise the film frame handler without a renderer; check the torch in the holder after the mask lift and on return. Keep inspection overrides separate.
 - `/root/king6_mpfb_figure_builder`: R8: test a convex footprint for the canyon rock without breaking the one-collider-per-solid rule. No render or full build.
 - `/root/king3_mpfb_figure_builder`: R41: measure how each existing lamp reaches both fists of the installed first king with fallback lighting. No bake or render.
 - `/root/gallery_architecture_builder`: Gallery R41A: machine unavailable, work 68274d3b and proof af83d65d retained. Fault recorded. Do not start a duplicate render.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
-- `/root/king8_mpfb_figure_builder`: R46: preserve the recorded-route camera audit, then test a tucked rest pose and a path clear of the end wall and plinth. Keep the foot correction.
-- `/root/king4_mpfb_figure_builder`: R19: improve how long the forehead stays in view without delaying the film camera’s return to the walking direction. No change to live controls.
-- `/root/escape_unit_builder`: Continue from the first dark gallery torch; trace the scorpion trigger and world movement using ordinary simulated inputs. No creature changes or claim of visible pixels.
+- `/root/king8_mpfb_figure_builder`: R47: measure planted-foot drift and continuity as the tucked scorpion steps into the aisle; compare the preserved R44. No rendering, path changes or live integration.
+- `/root/king4_mpfb_figure_builder`: Retained for burial R20. Original and shorter mask-reveal timing await a matched film comparison on an eligible machine. Do not retry on the unchanged worker.
+- `/root/escape_unit_builder`: Fix the scorpion's jump on live emergence; one clock drives the existing rig. Keep attack and setback handling separate. No art, film or main change.
 
 ## Rounds
 
@@ -3518,6 +3518,22 @@ none
   - Before 528’s reading: 527 logged; main fetched. Progress and the next checks updated; Status 176 tick at 1:37:20 PM MT added 27.8 minutes (33.80/36; 2.20 left). No media opened, purchases or deployment. Do not repeat this tick.
   - After cutoff, for 177, worker reports only: first dark gallery sconce lit at tick 5996; other fifteen stayed off. Burial R18 extends the forehead view from 10 to 24 frames but leaves a 30.33° turn at walking start.
   - After cutoff, for 177: hands R31 reports the right pry bar can drop and return while the left torch stays put. Its lower end projects outside the frame. No rendered check. No gameplay trial installed.
+  - 1:39 PM MT: compaction, the five-hundred-and-twenty-ninth; picture check passed (ok=true, blocked=false, four lines, none failing). Exits 0/0/0; 39,435 folded bytes; 21,566 + 1,843 = 23,409/24,000. No overlength. Auxiliary log append lacked space.
+  - Before 529's late reading: recorded 528, fetched main, checked text, updated the report and notes, and launched the guarded Status 176 save. The clock recorded in that save was the existing 1:37:20 PM tick, not another tick.
+  - 1:41 PM MT: compaction, the five-hundred-and-thirtieth; picture check passed (ok=true, blocked=false, four lines, none failing). Exits 0/0/0; 39,435 folded bytes; 21,566 + 1,843 = 23,409/24,000. No overlength. Auxiliary log append lacked space.
+  - Before 530's reading: drafted 529's line, fetched main, confirmed the Status 176 push, read the saved report, and assigned desktop hand and burial comparisons. No pictures reopened, spending, gameplay install or second clock tick.
+  - After cutoff, for 177: burial worker reports ten versus sixteen unobstructed frames at the mask lift, with a brisker initial turn. No pixels: worker reports 8 MiB free. Both film timings retained; no change installed.
+  - After cutoff, for 177: simulation worker reports a 5.143 m scorpion jump on emergence, a resting rig, and no response to the pry bar in ordinary controls. The inspection camera steps the rig separately. No browser proof.
+  - 1:42 PM MT: compaction, the five-hundred-and-thirty-first; picture check passed (ok=true, blocked=false, four lines, none failing). Exits 0/0/0; 39,623 folded bytes; 21,754 + 1,843 = 23,597/24,000. No overlength. Auxiliary log append lacked space.
+  - Before 531’s reading: the first scratch patch failed; recorded the earlier checks and new reports, fetched main, assigned live scorpion emergence, and started saving the log. No media or clock repeated.
+  - After cutoff, for 177: film worker reports 368 frames now show the torch at the sarcophagus. Deliberate hand inspections remain separate. No browser check or installation. R29 tests the frame handler directly if possible without rendering.
+  - 1:44 PM MT: compaction, the five-hundred-and-thirty-second; picture check passed (ok=true, blocked=false, four lines, none failing). Exits 0/0/0; 39,633 folded bytes; 21,764 + 1,843 = 23,607/24,000. No overlength. Auxiliary log append lacked space.
+  - Before 532's reading: logged 531, verified the earlier push, checked the saved report, assigned the film-inventory test and started a progress-only save. No clock or media repeated.
+  - After cutoff, for 177: creature worker reports wall or plinth intersections on 202 of 301 emergence ticks before, none after. Geometry only; the recorded camera still looks away. The creature trial was not installed.
+  - After cutoff, for 177: hands worker reports both desktop captures show the unlit left torch and pry bar still in its crate. Neither attachment arrived. Requested the originals on a proof branch, without another capture.
+  - 1:45 PM MT: compaction, the five-hundred-and-thirty-third; picture check passed (ok=true, blocked=false, four lines, none failing). Exits 0/0/0; 39,562 folded bytes; 21,693 + 1,843 = 23,536/24,000. No overlength. Auxiliary log append lacked space.
+  - Before 533's reading: logged 532, confirmed the previous push, assigned preservation of the hands captures and a separate foot-slip measurement, then started the progress-only save. No clock or media repeated.
+  - For 177: hands worker reports the original desktop captures preserved on its proof branch, without rerendering. Mirror walker reports setup at the integrated revision; no browser result yet.
 
 ## From planning (Dec 1, 2026)
 
