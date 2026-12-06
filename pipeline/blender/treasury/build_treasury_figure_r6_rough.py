@@ -170,10 +170,13 @@ def main() -> None:
             w = max(w, 1.0)
         # Protect head, face, beard, crown (upper region y >= -2.42)
         if wp.y >= -2.42:
-            w = max(w, 0.85)
+            w = max(w, 0.75)
         # Protect articulated hands/fingers (mid-height outer flanks)
         if -2.95 <= wp.y <= -2.55 and (wp.x <= 9.38 or wp.x >= 9.75):
-            w = max(w, 0.80)
+            w = max(w, 0.70)
+        # Protect sculpted front vertical skirt pleats & hem lip so pleats stay crisp!
+        if -3.46 <= wp.y <= -2.72 and wp.z >= -42.10:
+            w = max(w, 0.60)
         if w > 0.0:
             vg.add([v.index], w, "REPLACE")
 
@@ -184,7 +187,7 @@ def main() -> None:
     mod.ratio = ratio
     mod.vertex_group = vg.name
     mod.invert_vertex_group = True
-    mod.vertex_group_factor = 0.65
+    mod.vertex_group_factor = 0.32
     mod.use_collapse_triangulate = True
     bpy.ops.object.modifier_apply(modifier=mod.name)
 
