@@ -1,0 +1,729 @@
+{
+ "what": "select42.py (King 1, round 42): does the package hold, for each fist and each of the five fires, a sheet that is\nindexed to that fire and carries his own shadow; what the runtime's own path keeps of it; and whether the other\nsheet set in the package (baked on an earlier model) could be used. By code only: nothing is drawn, no picture made.",
+ "model": {
+  "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+  "bytes": 2264724
+ },
+ "package": {
+  "bay1": {
+   "dir": "public/assets/gallery/bay1",
+   "sheetsJsonModelSha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+   "statedModelIsInstalledModel": true,
+   "sheets": [
+    {
+     "file": "fires_left2_king1.png",
+     "bytes": 828872,
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789",
+     "px": 1024,
+     "fireId": "left_2",
+     "torchIndex": 0,
+     "range": 8.681815147399902,
+     "layoutLampAtThatIndex": "left_2",
+     "layoutLampPlace": [
+      -3.4,
+      -1.0,
+      -77.35
+     ],
+     "ownNotes": {
+      "fireIndex": 0,
+      "fireId": "left_2",
+      "firePosition": [
+       -3.4,
+       -1.0,
+       -77.35
+      ],
+      "target": "king_left1",
+      "range": 8.681815147399902,
+      "cyclesSamples": 64,
+      "diffuseBounces": 4,
+      "statesAModelDigest": false
+     },
+     "indexAgrees": true,
+     "inManifestWithSameSha": true
+    },
+    {
+     "file": "fires_left3_king1.png",
+     "bytes": 746615,
+     "sha256": "b5749d70685b3c3e76aca996b8887fa0e4472ea08dc98571f98a26c336f575c1",
+     "px": 1024,
+     "fireId": "left_3",
+     "torchIndex": 1,
+     "range": 0.4156120717525482,
+     "layoutLampAtThatIndex": "left_3",
+     "layoutLampPlace": [
+      -3.4,
+      -1.0,
+      -80.85
+     ],
+     "ownNotes": {
+      "fireIndex": 1,
+      "fireId": "left_3",
+      "firePosition": [
+       -3.4,
+       -1.0,
+       -80.85
+      ],
+      "target": "king_left1",
+      "range": 0.4156120717525482,
+      "cyclesSamples": 64,
+      "diffuseBounces": 4,
+      "statesAModelDigest": false
+     },
+     "indexAgrees": true,
+     "inManifestWithSameSha": true
+    },
+    {
+     "file": "fires_left4_king1.png",
+     "bytes": 711987,
+     "sha256": "7a287342911c344ff2687db5467b8239096e1c000285d4a05f23bf2767643e9b",
+     "px": 1024,
+     "fireId": "left_4",
+     "torchIndex": 2,
+     "range": 0.03258127346634865,
+     "layoutLampAtThatIndex": "left_4",
+     "layoutLampPlace": [
+      -3.4,
+      -1.0,
+      -84.35
+     ],
+     "ownNotes": {
+      "fireIndex": 2,
+      "fireId": "left_4",
+      "firePosition": [
+       -3.4,
+       -1.0,
+       -84.35
+      ],
+      "target": "king_left1",
+      "range": 0.03258127346634865,
+      "cyclesSamples": 64,
+      "diffuseBounces": 4,
+      "statesAModelDigest": false
+     },
+     "indexAgrees": true,
+     "inManifestWithSameSha": true
+    },
+    {
+     "file": "fires_right2_king1.png",
+     "bytes": 809194,
+     "sha256": "a334f4e4f1fa241c927eae2f152c5bbc927ae9508ce293c17c7f1d4ff4d30ff6",
+     "px": 1024,
+     "fireId": "right_2",
+     "torchIndex": 8,
+     "range": 0.20927976071834564,
+     "layoutLampAtThatIndex": "right_2",
+     "layoutLampPlace": [
+      3.4,
+      -1.0,
+      -77.35
+     ],
+     "ownNotes": {
+      "fireIndex": 8,
+      "fireId": "right_2",
+      "firePosition": [
+       3.4,
+       -1.0,
+       -77.35
+      ],
+      "target": "king_left1",
+      "range": 0.20927976071834564,
+      "cyclesSamples": 64,
+      "diffuseBounces": 4,
+      "statesAModelDigest": false
+     },
+     "indexAgrees": true,
+     "inManifestWithSameSha": true
+    },
+    {
+     "file": "fires_right3_king1.png",
+     "bytes": 839997,
+     "sha256": "76750b39ec8e212839c98622bd68583ce3da3391d22afbfd20a93a28d3b84848",
+     "px": 1024,
+     "fireId": "right_3",
+     "torchIndex": 9,
+     "range": 0.08133363723754883,
+     "layoutLampAtThatIndex": "right_3",
+     "layoutLampPlace": [
+      3.4,
+      -1.0,
+      -80.85
+     ],
+     "ownNotes": {
+      "fireIndex": 9,
+      "fireId": "right_3",
+      "firePosition": [
+       3.4,
+       -1.0,
+       -80.85
+      ],
+      "target": "king_left1",
+      "range": 0.08133363723754883,
+      "cyclesSamples": 64,
+      "diffuseBounces": 4,
+      "statesAModelDigest": false
+     },
+     "indexAgrees": true,
+     "inManifestWithSameSha": true
+    }
+   ],
+   "lampsOfTheSixteenWithNoSheet": [
+    "left_5",
+    "left_6",
+    "left_7",
+    "left_8",
+    "left_9",
+    "right_4",
+    "right_5",
+    "right_6",
+    "right_7",
+    "right_8",
+    "right_9"
+   ]
+  },
+  "architectureKing1": {
+   "dir": "public/assets/gallery/architecture/king1",
+   "model": "public/assets/gallery/bay1/king_left1.glb at 9dd1e3a",
+   "sheetsJsonModelSha256": "875b58af6cdf586d7878dca840305de0590d00c6988233d63a22e910054ec28e",
+   "statedModelIsInstalledModel": false,
+   "loaderAsksForCommit": "e3f9fe8",
+   "passesLoaderCommitTest": false,
+   "sheets": [
+    {
+     "file": "fires_left2_king1.png",
+     "bytes": 267846,
+     "sha256": "cefdbb4595e9fb1f2a6a65111f5787f3f1133f456697a292ef16bd43545342ec",
+     "px": 1024,
+     "torchIndex": 0,
+     "range": 8.397279739379883
+    },
+    {
+     "file": "fires_left3_king1.png",
+     "bytes": 276528,
+     "sha256": "d81f33b0966b64b7ff0a274729c52e77fea562cb06f0b94b01c11fe28a95062a",
+     "px": 1024,
+     "torchIndex": 1,
+     "range": 1.0311501026153564
+    },
+    {
+     "file": "fires_left4_king1.png",
+     "bytes": 279202,
+     "sha256": "4ee98f347e6ae60ce8491a1b00e34a596f03d53662e6ee853608dc843c2c05c8",
+     "px": 1024,
+     "torchIndex": 2,
+     "range": 1.1418706178665161
+    },
+    {
+     "file": "fires_right2_king1.png",
+     "bytes": 280421,
+     "sha256": "382b53ef36191d7037f2fe8946ab7d7f8d636a7d149e96a654c768986523d172",
+     "px": 1024,
+     "torchIndex": 8,
+     "range": 2.404442548751831
+    },
+    {
+     "file": "fires_right3_king1.png",
+     "bytes": 287103,
+     "sha256": "d7b3596d77b015699bf4282015c6193780d0be1b540265bc48983a7307bdef16",
+     "px": 1024,
+     "torchIndex": 9,
+     "range": 1.7780165672302246
+    }
+   ]
+  }
+ },
+ "fists": {
+  "far hand": {
+   "points": 2906,
+   "fires": {
+    "left_2": {
+     "torchIndex": 0,
+     "sheetAtTheSkin": {
+      "mean": 0.33961,
+      "max": 2.57719,
+      "shareOfSkinWithLight": 0.83
+     },
+     "selfShadow": {
+      "shareFacing": 0.48,
+      "shareFacingClear": 0.235,
+      "meanOnFacingClear": 1.10866,
+      "meanOnFacingCut": 0.1761,
+      "meanOnTurnedAway": 0.06842,
+      "cutOverClear": 0.159
+     },
+     "whichLampItFollows": {
+      "left_2": 0.816,
+      "left_3": 0.776,
+      "left_4": 0.687,
+      "right_2": -0.091,
+      "right_3": 0.101
+     },
+     "runtime": {
+      "sumPass512": {
+       "mean": 0.31157,
+       "max": 2.28387,
+       "meanOverSheet": 0.9174,
+       "maxOverSheet": 0.8862,
+       "meanAbsDifferenceOverMean": 0.1716
+      },
+      "singleSheetSampler1024": {
+       "mean": 0.31136,
+       "meanOverSheet": 0.9168
+      }
+     },
+     "architectureSetSameFire": {
+      "mean": 0.01106,
+      "max": 1.23431,
+      "shareOfSkinWithLight": 0.106,
+      "followsOwnSheet": -0.068,
+      "followsThisLamp": -0.086,
+      "meanOverOwnSheet": 0.033
+     }
+    },
+    "left_3": {
+     "torchIndex": 1,
+     "sheetAtTheSkin": {
+      "mean": 0.03779,
+      "max": 0.24578,
+      "shareOfSkinWithLight": 0.831
+     },
+     "selfShadow": {
+      "shareFacing": 0.472,
+      "shareFacingClear": 0.213,
+      "meanOnFacingClear": 0.12576,
+      "meanOnFacingCut": 0.02715,
+      "meanOnTurnedAway": 0.00757,
+      "cutOverClear": 0.216
+     },
+     "whichLampItFollows": {
+      "left_2": 0.812,
+      "left_3": 0.772,
+      "left_4": 0.674,
+      "right_2": -0.079,
+      "right_3": 0.111
+     },
+     "runtime": {
+      "sumPass512": {
+       "mean": 0.03477,
+       "max": 0.23931,
+       "meanOverSheet": 0.9202,
+       "maxOverSheet": 0.9737,
+       "meanAbsDifferenceOverMean": 0.1661
+      },
+      "singleSheetSampler1024": {
+       "mean": 0.03457,
+       "meanOverSheet": 0.9149
+      }
+     },
+     "architectureSetSameFire": {
+      "mean": 0.00043,
+      "max": 0.02895,
+      "shareOfSkinWithLight": 0.096,
+      "followsOwnSheet": -0.096,
+      "followsThisLamp": -0.086,
+      "meanOverOwnSheet": 0.011
+     }
+    },
+    "left_4": {
+     "torchIndex": 2,
+     "sheetAtTheSkin": {
+      "mean": 0.00246,
+      "max": 0.01702,
+      "shareOfSkinWithLight": 0.821
+     },
+     "selfShadow": {
+      "shareFacing": 0.471,
+      "shareFacingClear": 0.165,
+      "meanOnFacingClear": 0.00856,
+      "meanOnFacingCut": 0.00258,
+      "meanOnTurnedAway": 0.00048,
+      "cutOverClear": 0.302
+     },
+     "whichLampItFollows": {
+      "left_2": 0.817,
+      "left_3": 0.782,
+      "left_4": 0.698,
+      "right_2": -0.077,
+      "right_3": 0.117
+     },
+     "runtime": {
+      "sumPass512": {
+       "mean": 0.00226,
+       "max": 0.0166,
+       "meanOverSheet": 0.9194,
+       "maxOverSheet": 0.975,
+       "meanAbsDifferenceOverMean": 0.165
+      },
+      "singleSheetSampler1024": {
+       "mean": 0.00225,
+       "meanOverSheet": 0.9139
+      }
+     },
+     "architectureSetSameFire": {
+      "mean": 0.00045,
+      "max": 0.03549,
+      "shareOfSkinWithLight": 0.092,
+      "followsOwnSheet": -0.076,
+      "followsThisLamp": -0.062,
+      "meanOverOwnSheet": 0.181
+     }
+    },
+    "right_2": {
+     "torchIndex": 8,
+     "sheetAtTheSkin": {
+      "mean": 0.01856,
+      "max": 0.11444,
+      "shareOfSkinWithLight": 0.811
+     },
+     "selfShadow": {
+      "shareFacing": 0.492,
+      "shareFacingClear": 0.237,
+      "meanOnFacingClear": 0.05401,
+      "meanOnFacingCut": 0.00837,
+      "meanOnTurnedAway": 0.00711,
+      "cutOverClear": 0.155
+     },
+     "whichLampItFollows": {
+      "left_2": 0.015,
+      "left_3": 0.038,
+      "left_4": 0.084,
+      "right_2": 0.85,
+      "right_3": 0.718
+     },
+     "runtime": {
+      "sumPass512": {
+       "mean": 0.01731,
+       "max": 0.11091,
+       "meanOverSheet": 0.9326,
+       "maxOverSheet": 0.9691,
+       "meanAbsDifferenceOverMean": 0.1453
+      },
+      "singleSheetSampler1024": {
+       "mean": 0.01731,
+       "meanOverSheet": 0.9327
+      }
+     },
+     "architectureSetSameFire": {
+      "mean": 0.00167,
+      "max": 0.15861,
+      "shareOfSkinWithLight": 0.102,
+      "followsOwnSheet": 0.036,
+      "followsThisLamp": 0.019,
+      "meanOverOwnSheet": 0.09
+     }
+    },
+    "right_3": {
+     "torchIndex": 9,
+     "sheetAtTheSkin": {
+      "mean": 0.00377,
+      "max": 0.02548,
+      "shareOfSkinWithLight": 0.827
+     },
+     "selfShadow": {
+      "shareFacing": 0.533,
+      "shareFacingClear": 0.26,
+      "meanOnFacingClear": 0.00984,
+      "meanOnFacingCut": 0.00182,
+      "meanOnTurnedAway": 0.00153,
+      "cutOverClear": 0.185
+     },
+     "whichLampItFollows": {
+      "left_2": 0.217,
+      "left_3": 0.232,
+      "left_4": 0.289,
+      "right_2": 0.703,
+      "right_3": 0.802
+     },
+     "runtime": {
+      "sumPass512": {
+       "mean": 0.00354,
+       "max": 0.02354,
+       "meanOverSheet": 0.9388,
+       "maxOverSheet": 0.9241,
+       "meanAbsDifferenceOverMean": 0.1574
+      },
+      "singleSheetSampler1024": {
+       "mean": 0.0035,
+       "meanOverSheet": 0.9271
+      }
+     },
+     "architectureSetSameFire": {
+      "mean": 0.00147,
+      "max": 0.05378,
+      "shareOfSkinWithLight": 0.096,
+      "followsOwnSheet": -0.052,
+      "followsThisLamp": -0.054,
+      "meanOverOwnSheet": 0.39
+     }
+    }
+   }
+  },
+  "near hand": {
+   "points": 2921,
+   "fires": {
+    "left_2": {
+     "torchIndex": 0,
+     "sheetAtTheSkin": {
+      "mean": 0.01858,
+      "max": 0.72607,
+      "shareOfSkinWithLight": 0.517
+     },
+     "selfShadow": {
+      "shareFacing": 0.513,
+      "shareFacingClear": 0.028,
+      "meanOnFacingClear": 0.11482,
+      "meanOnFacingCut": 0.02372,
+      "meanOnTurnedAway": 0.00786,
+      "cutOverClear": 0.207
+     },
+     "whichLampItFollows": {
+      "left_2": 0.252,
+      "left_3": 0.325,
+      "left_4": 0.114,
+      "right_2": 0.08,
+      "right_3": 0.045
+     },
+     "runtime": {
+      "sumPass512": {
+       "mean": 0.01498,
+       "max": 0.67863,
+       "meanOverSheet": 0.806,
+       "maxOverSheet": 0.9347,
+       "meanAbsDifferenceOverMean": 0.3734
+      },
+      "singleSheetSampler1024": {
+       "mean": 0.01521,
+       "meanOverSheet": 0.8184
+      }
+     },
+     "architectureSetSameFire": {
+      "mean": 0.04645,
+      "max": 2.5502,
+      "shareOfSkinWithLight": 0.19,
+      "followsOwnSheet": -0.015,
+      "followsThisLamp": 0.035,
+      "meanOverOwnSheet": 2.5
+     }
+    },
+    "left_3": {
+     "torchIndex": 1,
+     "sheetAtTheSkin": {
+      "mean": 0.00201,
+      "max": 0.1014,
+      "shareOfSkinWithLight": 0.483
+     },
+     "selfShadow": {
+      "shareFacing": 0.518,
+      "shareFacingClear": 0.016,
+      "meanOnFacingClear": 0.02646,
+      "meanOnFacingCut": 0.00247,
+      "meanOnTurnedAway": 0.00072,
+      "cutOverClear": 0.093
+     },
+     "whichLampItFollows": {
+      "left_2": 0.269,
+      "left_3": 0.418,
+      "left_4": 0.117,
+      "right_2": 0.098,
+      "right_3": 0.076
+     },
+     "runtime": {
+      "sumPass512": {
+       "mean": 0.00154,
+       "max": 0.06839,
+       "meanOverSheet": 0.7651,
+       "maxOverSheet": 0.6745,
+       "meanAbsDifferenceOverMean": 0.4385
+      },
+      "singleSheetSampler1024": {
+       "mean": 0.00157,
+       "meanOverSheet": 0.7828
+      }
+     },
+     "architectureSetSameFire": {
+      "mean": 0.00232,
+      "max": 0.13518,
+      "shareOfSkinWithLight": 0.166,
+      "followsOwnSheet": -0.026,
+      "followsThisLamp": -0.002,
+      "meanOverOwnSheet": 1.152
+     }
+    },
+    "left_4": {
+     "torchIndex": 2,
+     "sheetAtTheSkin": {
+      "mean": 0.0001,
+      "max": 0.00534,
+      "shareOfSkinWithLight": 0.399
+     },
+     "selfShadow": {
+      "shareFacing": 0.523,
+      "shareFacingClear": 0.009,
+      "meanOnFacingClear": 0.00067,
+      "meanOnFacingCut": 0.00014,
+      "meanOnTurnedAway": 3e-05,
+      "cutOverClear": 0.213
+     },
+     "whichLampItFollows": {
+      "left_2": 0.296,
+      "left_3": 0.463,
+      "left_4": 0.118,
+      "right_2": 0.145,
+      "right_3": 0.13
+     },
+     "runtime": {
+      "sumPass512": {
+       "mean": 6e-05,
+       "max": 0.00383,
+       "meanOverSheet": 0.6551,
+       "maxOverSheet": 0.7166,
+       "meanAbsDifferenceOverMean": 0.5386
+      },
+      "singleSheetSampler1024": {
+       "mean": 7e-05,
+       "meanOverSheet": 0.7018
+      }
+     },
+     "architectureSetSameFire": {
+      "mean": 0.00039,
+      "max": 0.07365,
+      "shareOfSkinWithLight": 0.162,
+      "followsOwnSheet": 0.016,
+      "followsThisLamp": -0.011,
+      "meanOverOwnSheet": 4.119
+     }
+    },
+    "right_2": {
+     "torchIndex": 8,
+     "sheetAtTheSkin": {
+      "mean": 0.01336,
+      "max": 0.10294,
+      "shareOfSkinWithLight": 0.582
+     },
+     "selfShadow": {
+      "shareFacing": 0.497,
+      "shareFacingClear": 0.209,
+      "meanOnFacingClear": 0.05187,
+      "meanOnFacingCut": 0.00464,
+      "meanOnTurnedAway": 0.00236,
+      "cutOverClear": 0.09
+     },
+     "whichLampItFollows": {
+      "left_2": 0.186,
+      "left_3": 0.107,
+      "left_4": 0.169,
+      "right_2": 0.865,
+      "right_3": 0.808
+     },
+     "runtime": {
+      "sumPass512": {
+       "mean": 0.0122,
+       "max": 0.10101,
+       "meanOverSheet": 0.9137,
+       "maxOverSheet": 0.9813,
+       "meanAbsDifferenceOverMean": 0.1623
+      },
+      "singleSheetSampler1024": {
+       "mean": 0.01228,
+       "meanOverSheet": 0.9195
+      }
+     },
+     "architectureSetSameFire": {
+      "mean": 0.00676,
+      "max": 0.23426,
+      "shareOfSkinWithLight": 0.188,
+      "followsOwnSheet": 0.123,
+      "followsThisLamp": 0.098,
+      "meanOverOwnSheet": 0.506
+     }
+    },
+    "right_3": {
+     "torchIndex": 9,
+     "sheetAtTheSkin": {
+      "mean": 0.00198,
+      "max": 0.01971,
+      "shareOfSkinWithLight": 0.568
+     },
+     "selfShadow": {
+      "shareFacing": 0.465,
+      "shareFacingClear": 0.157,
+      "meanOnFacingClear": 0.00993,
+      "meanOnFacingCut": 0.00078,
+      "meanOnTurnedAway": 0.00034,
+      "cutOverClear": 0.078
+     },
+     "whichLampItFollows": {
+      "left_2": 0.184,
+      "left_3": 0.111,
+      "left_4": 0.187,
+      "right_2": 0.823,
+      "right_3": 0.871
+     },
+     "runtime": {
+      "sumPass512": {
+       "mean": 0.00176,
+       "max": 0.0194,
+       "meanOverSheet": 0.8908,
+       "maxOverSheet": 0.9841,
+       "meanAbsDifferenceOverMean": 0.2028
+      },
+      "singleSheetSampler1024": {
+       "mean": 0.00179,
+       "meanOverSheet": 0.9063
+      }
+     },
+     "architectureSetSameFire": {
+      "mean": 0.00244,
+      "max": 0.25648,
+      "shareOfSkinWithLight": 0.174,
+      "followsOwnSheet": 0.012,
+      "followsThisLamp": 0.011,
+      "meanOverOwnSheet": 1.235
+     }
+    }
+   }
+  }
+ },
+ "otherModels": {
+  "architectureSetsModel": {
+   "sha256": "875b58af6cdf586d7878dca840305de0590d00c6988233d63a22e910054ec28e",
+   "bytes": 2210628,
+   "points": 28711,
+   "triangles": 44740,
+   "far hand": {
+    "points": 2906,
+    "sameSecondUv": 0,
+    "sameSecondUvAndPlace": 0
+   },
+   "near hand": {
+    "points": 2921,
+    "sameSecondUv": 0,
+    "sameSecondUvAndPlace": 0
+   }
+  },
+  "branchTreeModel": {
+   "sha256": "314eb5e40f0553b2bed1f6b814ea43939e1e4934d8ab089eba4ceec15cc3c30a",
+   "bytes": 2808912,
+   "points": 36061,
+   "triangles": 66456,
+   "far hand": {
+    "points": 2906,
+    "sameSecondUv": 162,
+    "sameSecondUvAndPlace": 0
+   },
+   "near hand": {
+    "points": 2921,
+    "sameSecondUv": 196,
+    "sameSecondUvAndPlace": 0
+   }
+  }
+ },
+ "cost": {
+  "sheetFilesBytes": 3936665,
+  "sheetsOnGpuBytes": 20971520,
+  "singleSheetAlsoLoadedGpuBytes": 4194304,
+  "sumTargetGpuBytes": 2097152,
+  "sumPassPerFrame": "up to 5 additive quads over 512 x 512 = 262144 pixels each, when a lit flag or flicker changed",
+  "perSheetNotesBytes": 3576,
+  "sheetsJsonBytes": 1371
+ }
+}
