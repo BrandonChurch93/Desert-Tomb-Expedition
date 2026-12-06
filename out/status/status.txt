@@ -1,37 +1,43 @@
 Decision needed: None
 The build keeps running.
 
-Status 146 (Dec 5, 2026, 8:51 PM MT): Graphics quality work continues in Phase 3, the look sample. Phases 0–2 are complete; Phase 4 is underway alongside it.
+Status 147 (Dec 5, 2026, 9:15 PM MT): Graphics quality work continues in Phase 3, with rooms and props underway in Phase 4. Phases 0–2 are complete. Picture 462 shows what changed in the shared gallery; the other unit revisions are still trials.
 
 What landed:
-- MEASURED: Both overhead beams in the shared gallery now use the carved stone model. The kings, columns, camera and lighting are unchanged.
-- MEASURED: The shared hall architecture uses 86,972 triangles. The full trial uses 325,577, above the 200,000 limit for the rough interactive view.
-- MEASURED: 25 selected gallery checks and all 43 walk checks passed. A same-camera before-and-after of the installed beams is still pending.
-- King 1’s cheeks look rounder, but his neck still looks narrow. The scorpion’s hooked sting reads clearly; its feet appear to float.
+- Matched gallery frames show carved recesses where the blue borders were. The new overhead stone still looks redder and more repetitive than the reference.
+- MEASURED: The corrected scorpion camera matches seven landmarks within 0.001 pixel. Its pincers still span less of the picture than in the reference.
+- At walker height, the burial trial shows floor before the fire channels and a curved blue vault. The high test camera hits the lintel.
+- King 7’s crossed arms and patterned robe read clearly in gold. His newer head is shown in clay only, not in the film stills.
 
-Attached: 448 Round 44B Gallery Clay; 457 Round 43B Gallery Before Lighting Join; 434 Round 43B Joined Gallery Look; and the separate Look Pick. These show the trials and the approved reference, not the beam-only shared build.
-Also attached: 447 Burial Round 1 Baseline Clay; 449 Scorpion Fit Round 20 with its reference, plus the fitted film, side and test views (451–453); 450 King 1 Round 23 Second Clay Comparison, plus front, three-quarter and profile views (454–456).
+Attached:
+- Gallery: 462 Beams Before and After; 460 Installed Carved Beams; 461 Before Carved Beams; separate Look Pick.
+- Scorpion: 485–486 Corrected Camera Clay and Side; 458–459 Earlier Clay Comparison and Side. Look targets: what this was made from.
+- Camp: 463–466 Fitted Film, Fitted Clay, Test View and Crate at Walker Height; separate Dig Camp Reference.
+- Bridge: 467–469 Reference Comparison, Fitted Film and Blade Detail; 470–473 Door Shut, Low, High and Open. These are spaced samples.
+- King 7: 474–477 Front, Reference Comparison, Gallery View and Close; 478 Film-Version Clay Head; 479 Later Clay Head Only.
+- Burial: 480–481 Film and Clay beside the Reference; 482 Walker Before and After; 483 Lid Closed and Open; 484 Obstructed Test Camera.
+- Preview 03 — Unified Nine-Area World Walk. This is the last finished whole-walk preview, unchanged; it predates these stills.
 
 Phases remaining:
 
 | Phase | Work | What you receive |
 | --- | --- | --- |
 | 3 · Look sample | Refine the gallery, hands and scorpion stand-ins. | Two stills and two clips for your first visual review. |
-| 4 · Rooms and props | Underway alongside Phase 3. | Each scene beside its reference. |
+| 4 · Rooms and props | Refine the remaining rooms alongside Phase 3. | Each scene beside its reference. |
 | 5 · Sound | Stopped unless you reopen it. | Samplers and a credit count if work resumes. |
-| 6 · Full walk | Assemble the walk for review. | The full preview and a private working experience. |
-| 7 · Delivery | After your review and render-host choice. | Both 4K cuts (with and without the prompt), the review page and the live experience. |
+| 6 · Full walk | Assemble and check the whole walk. | Full preview and private working experience. |
+| 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus the review page and live experience. |
 
 Open items:
-- The trial columns are missing the surface coordinates our firelight uses, so they stayed out. In the unpainted gallery, floor seams barely show.
-- Burial chamber: reshape the straight oil troughs and sharp-edged platform. The original test camera hits the lintel; compare progress at walker eye height.
-- The shared hands need a film check. The bridge must support the walker only on visible stone, and its far door must open smoothly.
-- Entrance, ramp, pillar hall, treasury, mask and escape finish still need dedicated work. Completion time: UNKNOWN. Next status due by 9:21 PM MT.
+- Bridge: widen visible stone from 1.12 to 1.60 metres without changing walkable width. The door samples show positions, not smooth motion.
+- King 7’s eyelids still look stacked. The installed hands need a film check; the scorpion needs a low view of its feet in motion.
+- Camp: break up the rock bands, weather the crate and revisit the small disc. A dedicated tomb entrance pass has started.
+- Ramp, pillar hall, treasury, mask and escape finish still need work. Completion time: UNKNOWN. Next status by 9:45 PM MT.
 
 Score: no scene has been judged, so there is no project score or lowest-scoring scene. No unit is marked clear, parked or Accepted by Brandon. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 22.18 used of 36; 13.82 left to your review point. About 2.9 earlier hours remain ESTIMATED and are not included. The 36-hour mark is a review, not a deadline.
+Quality hours: MEASURED 22.59 used of 36; 13.41 left to your review point. About 2.9 earlier hours are ESTIMATED and excluded. The 36-hour mark is a review, not a deadline.
 
 Renders / ElevenLabs credits: no new whole-film preview or final render. MEASURED: 2,085 of 3,000 credits used; none spent this turn. Sound remains stopped.
 
-Links: [Gallery beam change](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/70abc357) · [Shared build record (46c0a7b7)](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/46c0a7b7) · [Working experience — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review page — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Gallery comparison and camera check](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/e4d96928) · [Shared build record (b564eb75)](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/b564eb75) · [Working experience — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review page — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
