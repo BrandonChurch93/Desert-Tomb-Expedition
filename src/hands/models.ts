@@ -496,11 +496,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 0.76 },
+      uHeightScale: { value: 0.62 },
       uColBase: { value: new THREE.Color('#ffe070') },
       uColMid: { value: new THREE.Color('#ff6e0c') },
       uColTip: { value: new THREE.Color('#b82a04') },
-      uStrength: { value: 3.45 },
+      uStrength: { value: 3.55 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -524,7 +524,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 0.72 },
+      uHeightScale: { value: 0.60 },
       uColBase: { value: new THREE.Color('#fffbe4') },
       uColMid: { value: new THREE.Color('#ffd04e') },
       uColTip: { value: new THREE.Color('#f0640c') },
@@ -586,17 +586,17 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       }
       void main() {
         float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
-        float edge = pow(smoothstep(0.14, 0.88, ndotv), 1.35);
-        vec3 p = vLocalPos * vec3(28.0, 15.0, 28.0) - vec3(0.0, uTimeS * 1.1, 0.0) + vec3(vPhase * 2.3);
+        float edge = pow(smoothstep(0.20, 0.92, ndotv), 1.85);
+        vec3 p = vLocalPos * vec3(32.0, 17.0, 32.0) - vec3(0.0, uTimeS * 1.1, 0.0) + vec3(vPhase * 2.3);
         float w1 = vnoise(p);
         float w2 = vnoise(p * 2.3 + vec3(2.4, -1.7, 3.1));
         float w3 = vnoise(p * 4.5 + vec3(-1.3, 2.8, -0.9));
-        float curl = smoothstep(0.24, 0.72, w1 * 0.50 + w2 * 0.34 + w3 * 0.16);
-        float fade = smoothstep(0.04, 0.18, vH) * pow(1.0 - smoothstep(0.45, 0.98, vH), 1.15);
-        float a = edge * curl * fade * 0.68;
+        float curl = pow(smoothstep(0.32, 0.78, w1 * 0.48 + w2 * 0.34 + w3 * 0.18), 1.65);
+        float fade = smoothstep(0.06, 0.22, vH) * pow(1.0 - smoothstep(0.40, 0.96, vH), 1.35);
+        float a = edge * curl * fade * 0.34;
         if (a < 0.003) discard;
-        // Denser curling smoky-grey wisp clearly readable above the flame over the dark studio backdrop (T-A!)
-        vec3 col = mix(vec3(0.24, 0.23, 0.225), vec3(0.135, 0.138, 0.145), smoothstep(0.0, 0.78, vH));
+        // Translucent dark-charcoal curling smoke wisp: visible over studio backdrop without turning cotton-white in the dark hall
+        vec3 col = mix(vec3(0.068, 0.064, 0.062), vec3(0.038, 0.040, 0.044), smoothstep(0.0, 0.78, vH));
         gl_FragColor = vec4(col, a);
       }
     `,
