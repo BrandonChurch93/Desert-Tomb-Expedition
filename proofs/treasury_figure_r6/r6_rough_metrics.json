@@ -1,0 +1,18 @@
+{
+  "triangles": 13000,
+  "vertices": 11504,
+  "bvh_shell_overlaps": 0,
+  "floor_gap_mm": 0.079,
+  "floor_verts_le_3mm": 21,
+  "wall_gap_mm": 0.08,
+  "wall_verts_le_3mm": 20,
+  "crown_wall_gap_cm": 12.809,
+  "wheel_clearance_cm": 9.979,
+  "projected_loaded_room_tris": 30951,
+  "headroom_vs_35k": 4049,
+  "file": "out/work/treasury_figure_r6/trials/treasury_fallen_figure_r6_slump_rough_13k.glb",
+  "bytes": 569528,
+  "sha256": "6d94304d1db729739da542dd0288ec8d206914d1d03753e167ae1135bffce450",
+  "source_film_tris": 31822,
+  "reduction_pct": 59.15
+}

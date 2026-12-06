@@ -1,0 +1,18 @@
+[
+  {
+    "id": "r5_rough_ctrl",
+    "figureTris": 13000,
+    "room": {
+      "triangles": 30093,
+      "batches": 19
+    }
+  },
+  {
+    "id": "r6_slump_rough",
+    "figureTris": 13000,
+    "room": {
+      "triangles": 30093,
+      "batches": 19
+    }
+  }
+]
