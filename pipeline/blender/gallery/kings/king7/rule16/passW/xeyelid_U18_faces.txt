@@ -1,0 +1,50 @@
+U18 open rim near the eye, plus y side: 214 vertices, height 0.8688 to 0.8998 H, beside 0.0065 to 0.0352 H, front to back 395.8 mm, moved by the take 0.0 to 0.0 mm (median 0.0)
+U18 open rim near the eye, minus y side: 214 vertices, height 0.8688 to 0.8998 H, beside 0.0065 to 0.0352 H, front to back 395.6 mm, moved by the take 0.0 to 0.0 mm (median 0.0)
+U18 front, plus y eye, middle third, tooth: 1 faces
+   tri  21707 verts    205    177    180 | beside 0.0168 height 0.8822 depth 0.0178 H | area  83.71 mm2 | 12 samples | toward viewer +0.92 | moved 0.0 to 0.0 mm | turned to the viewer in U18 (0.92) | on the open rim: 0 of 3 vertices
+U18 front, plus y eye, outer third, back: 4 faces
+   tri 201919 verts  10176 100206  10208 | beside 0.0349 height 0.8760 depth 0.0307 H | area   4.49 mm2 | 4 samples | toward viewer -0.03 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 0 of 3 vertices
+   tri  32440 verts  10464  10495  10496 | beside 0.0300 height 0.8796 depth 0.0229 H | area   7.13 mm2 | 3 samples | toward viewer -0.01 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 2 of 3 vertices
+   tri  32184 verts  10208  10239  10240 | beside 0.0346 height 0.8765 depth 0.0306 H | area   5.05 mm2 | 2 samples | toward viewer -0.02 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 1 of 3 vertices
+   tri  10632 verts  10240  10239  10271 | beside 0.0344 height 0.8768 depth 0.0310 H | area   5.03 mm2 | 1 samples | toward viewer -0.01 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 2 of 3 vertices
+U18 front, plus y eye, outer third, tooth: 2 faces
+   tri 205939 verts 100353  99471  98753 | beside 0.0330 height 0.8835 depth 0.0274 H | area  20.73 mm2 | 4 samples | toward viewer +0.67 | moved 0.0 to 0.0 mm | turned to the viewer in U18 (0.67) | on the open rim: 0 of 3 vertices
+   tri 205938 verts 100353  98753    206 | beside 0.0312 height 0.8833 depth 0.0260 H | area  32.47 mm2 | 1 samples | toward viewer +0.59 | moved 0.0 to 0.0 mm | turned to the viewer in U18 (0.59) | on the open rim: 0 of 3 vertices
+U18 front, minus y eye, middle third, tooth: 1 faces
+   tri   5106 verts   5048   5024   5021 | beside 0.0169 height 0.8822 depth 0.0178 H | area  83.92 mm2 | 13 samples | toward viewer +0.92 | moved 0.0 to 0.0 mm | turned to the viewer in U18 (0.92) | on the open rim: 0 of 3 vertices
+U18 front, minus y eye, outer third, back: 3 faces
+   tri 206098 verts  11280  11312 100238 | beside 0.0349 height 0.8760 depth 0.0307 H | area   4.49 mm2 | 4 samples | toward viewer -0.03 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 0 of 3 vertices
+   tri  11696 verts  11312  11344  11345 | beside 0.0346 height 0.8765 depth 0.0306 H | area   5.04 mm2 | 2 samples | toward viewer -0.02 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 1 of 3 vertices
+   tri  11952 verts  11568  11600  11601 | beside 0.0301 height 0.8796 depth 0.0229 H | area   7.15 mm2 | 1 samples | toward viewer -0.01 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 2 of 3 vertices
+U18 front, minus y eye, outer third, tooth: 1 faces
+   tri 208115 verts  99114 101142  98387 | beside 0.0330 height 0.8835 depth 0.0274 H | area  21.29 mm2 | 6 samples | toward viewer +0.67 | moved 0.0 to 0.0 mm | turned to the viewer in U18 (0.67) | on the open rim: 0 of 3 vertices
+U18 three-quarter, minus y eye, outer third, back: 13 faces
+   tri 206098 verts  11280  11312 100238 | beside 0.0349 height 0.8760 depth 0.0307 H | area   4.49 mm2 | 86 samples | toward viewer -0.63 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 0 of 3 vertices
+   tri  11696 verts  11312  11344  11345 | beside 0.0346 height 0.8765 depth 0.0306 H | area   5.04 mm2 | 60 samples | toward viewer -0.61 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 1 of 3 vertices
+   tri 206102 verts  11248  11280 100236 | beside 0.0351 height 0.8756 depth 0.0308 H | area   3.70 mm2 | 57 samples | toward viewer -0.67 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 0 of 3 vertices
+   tri 201875 verts  11280 101936 100236 | beside 0.0350 height 0.8758 depth 0.0312 H | area   1.83 mm2 | 37 samples | toward viewer -0.65 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 0 of 3 vertices
+   tri 206103 verts  11248 100236 101934 | beside 0.0352 height 0.8755 depth 0.0312 H | area   1.93 mm2 | 25 samples | toward viewer -0.67 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 0 of 3 vertices
+   tri  33305 verts  11312  11345  11313 | beside 0.0347 height 0.8763 depth 0.0313 H | area   6.05 mm2 | 24 samples | toward viewer -0.62 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 2 of 3 vertices
+   tri 206099 verts  11280 100238 101936 | beside 0.0350 height 0.8759 depth 0.0312 H | area   1.53 mm2 | 22 samples | toward viewer -0.64 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 0 of 3 vertices
+   tri  11952 verts  11568  11600  11601 | beside 0.0301 height 0.8796 depth 0.0229 H | area   7.15 mm2 | 16 samples | toward viewer -0.25 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 2 of 3 vertices
+   tri  11728 verts  11344  11376  11377 | beside 0.0343 height 0.8770 depth 0.0305 H | area   5.27 mm2 | 6 samples | toward viewer -0.57 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 1 of 3 vertices
+   tri  33306 verts  11312  11313 100238 | beside 0.0348 height 0.8762 depth 0.0313 H | area   0.73 mm2 | 3 samples | toward viewer -0.21 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 1 of 3 vertices
+   tri  11632 verts 101934 100236  11281 | beside 0.0351 height 0.8756 depth 0.0318 H | area   1.10 mm2 | 2 samples | toward viewer -0.62 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 1 of 3 vertices
+   tri  33338 verts  11344  11377  11345 | beside 0.0344 height 0.8768 depth 0.0310 H | area   5.03 mm2 | 2 samples | toward viewer -0.57 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 2 of 3 vertices
+   tri  33237 verts 101934  11281  11249 | beside 0.0351 height 0.8754 depth 0.0321 H | area   2.02 mm2 | 1 samples | toward viewer -0.61 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 2 of 3 vertices
+U18 profile, minus y eye, outer third, back: 14 faces
+   tri 206098 verts  11280  11312 100238 | beside 0.0349 height 0.8760 depth 0.0307 H | area   4.49 mm2 | 117 samples | toward viewer -0.86 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 0 of 3 vertices
+   tri  11696 verts  11312  11344  11345 | beside 0.0346 height 0.8765 depth 0.0306 H | area   5.04 mm2 | 85 samples | toward viewer -0.85 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 1 of 3 vertices
+   tri 206102 verts  11248  11280 100236 | beside 0.0351 height 0.8756 depth 0.0308 H | area   3.70 mm2 | 83 samples | toward viewer -0.96 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 0 of 3 vertices
+   tri 201875 verts  11280 101936 100236 | beside 0.0350 height 0.8758 depth 0.0312 H | area   1.83 mm2 | 55 samples | toward viewer -0.93 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 0 of 3 vertices
+   tri 206103 verts  11248 100236 101934 | beside 0.0352 height 0.8755 depth 0.0312 H | area   1.93 mm2 | 34 samples | toward viewer -0.96 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 0 of 3 vertices
+   tri  33305 verts  11312  11345  11313 | beside 0.0347 height 0.8763 depth 0.0313 H | area   6.05 mm2 | 33 samples | toward viewer -0.87 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 2 of 3 vertices
+   tri 206099 verts  11280 100238 101936 | beside 0.0350 height 0.8759 depth 0.0312 H | area   1.53 mm2 | 30 samples | toward viewer -0.89 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 0 of 3 vertices
+   tri  11952 verts  11568  11600  11601 | beside 0.0301 height 0.8796 depth 0.0229 H | area   7.15 mm2 | 21 samples | toward viewer -0.35 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 2 of 3 vertices
+   tri  11728 verts  11344  11376  11377 | beside 0.0343 height 0.8770 depth 0.0305 H | area   5.27 mm2 | 8 samples | toward viewer -0.78 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 1 of 3 vertices
+   tri  11632 verts 101934 100236  11281 | beside 0.0351 height 0.8756 depth 0.0318 H | area   1.10 mm2 | 5 samples | toward viewer -0.95 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 1 of 3 vertices
+   tri  33306 verts  11312  11313 100238 | beside 0.0348 height 0.8762 depth 0.0313 H | area   0.73 mm2 | 4 samples | toward viewer -0.32 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 1 of 3 vertices
+   tri  33338 verts  11344  11377  11345 | beside 0.0344 height 0.8768 depth 0.0310 H | area   5.03 mm2 | 3 samples | toward viewer -0.80 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 2 of 3 vertices
+   tri  33237 verts 101934  11281  11249 | beside 0.0351 height 0.8754 depth 0.0321 H | area   2.02 mm2 | 1 samples | toward viewer -0.97 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 2 of 3 vertices
+   tri  33719 verts  11725  11726  11758 | beside 0.0263 height 0.8804 depth 0.0181 H | area   0.15 mm2 | 1 samples | toward viewer -0.12 | moved 0.0 to 0.0 mm | back in U18 too | on the open rim: 1 of 3 vertices
+U18: distinct faces named 23; named in more than one reading: 13

@@ -1,0 +1,7 @@
+U18: open-rim edges near the eyes 418 in 6 chains
+   minus y: 100 edges, 100 vertices, closed loop, length  286.4 mm | beside 0.0117 to 0.0352 H | height 0.8688 to 0.8806 H | depth 0.0159 to 0.0323 H | moved from U18 0.0 to 0.0 mm (median 0.0) | vertex numbers 10673 to 11789
+   minus y:  60 edges,  60 vertices, closed loop, length  320.7 mm | beside 0.0113 to 0.0281 H | height 0.8690 to 0.8805 H | depth 0.0169 to 0.0353 H | moved from U18 0.0 to 0.0 mm (median 0.0) | vertex numbers 5852 to 9078
+   minus y:  49 edges,  49 vertices, closed loop, length  254.3 mm | beside 0.0121 to 0.0345 H | height 0.8691 to 0.8802 H | depth 0.0152 to 0.0308 H | moved from U18 0.0 to 0.0 mm (median 0.0) | vertex numbers 4883 to 99095
+   plus y: 100 edges, 100 vertices, closed loop, length  286.6 mm | beside 0.0117 to 0.0352 H | height 0.8688 to 0.8806 H | depth 0.0159 to 0.0323 H | moved from U18 0.0 to 0.0 mm (median 0.0) | vertex numbers 9553 to 10667
+   plus y:  60 edges,  60 vertices, closed loop, length  320.9 mm | beside 0.0113 to 0.0281 H | height 0.8690 to 0.8805 H | depth 0.0169 to 0.0353 H | moved from U18 0.0 to 0.0 mm (median 0.0) | vertex numbers 1092 to 4370
+   plus y:  49 edges,  49 vertices, closed loop, length  255.1 mm | beside 0.0120 to 0.0345 H | height 0.8691 to 0.8802 H | depth 0.0152 to 0.0308 H | moved from U18 0.0 to 0.0 mm (median 0.0) | vertex numbers 31 to 99446

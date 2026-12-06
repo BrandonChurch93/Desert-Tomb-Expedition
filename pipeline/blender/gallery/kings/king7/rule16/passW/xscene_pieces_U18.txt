@@ -1,0 +1,8 @@
+SCENE king7: vertices 22883 edges 65872 polygons 43178 | modifiers [] | shape keys 0 | vertex groups 0
+SCENE material slots [(0, 'king7_gold'), (1, 'king7_robe'), (2, 'king7_red'), (3, 'king7_black')]
+SCENE connected pieces 118 | figure height 3.4986
+PIECE 1 : vertices 8686 (numbers 31 to 9550 ) polygons 17228 (numbers 20 to 30624 ) | height 0.5125 to 0.9404 H | side to side 1066 mm at y 75.3986 | front to back 805 mm | material slots {(0, 'king7_gold'): 17228}
+PIECE 2 : vertices 213 (numbers 1092 to 4370 ) polygons 364 (numbers 832 to 25318 ) | height 0.8655 to 0.8817 H | side to side 77 mm at y 75.473 | front to back 58 mm | material slots {(0, 'king7_gold'): 364}
+PIECE 3 : vertices 213 (numbers 5852 to 9078 ) polygons 364 (numbers 5587 to 30064 ) | height 0.8655 to 0.8817 H | side to side 77 mm at y 75.327 | front to back 58 mm | material slots {(0, 'king7_gold'): 364}
+PIECE 4 : vertices 638 (numbers 9552 to 10667 ) polygons 1174 (numbers 9524 to 31741 ) | height 0.8688 to 0.8805 H | side to side 87 mm at y 75.4894 | front to back 39 mm | material slots {(0, 'king7_gold'): 1174}
+PIECE 5 : vertices 638 (numbers 10672 to 11789 ) polygons 1174 (numbers 10614 to 32859 ) | height 0.8688 to 0.8805 H | side to side 87 mm at y 75.3106 | front to back 39 mm | material slots {(0, 'king7_gold'): 1174}

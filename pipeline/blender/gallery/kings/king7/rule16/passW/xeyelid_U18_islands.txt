@@ -1,0 +1,9 @@
+U18: vertices 106541, triangles 210264, connected pieces (with faces) 118
+   open-rim vertices at eye height: 98 in a piece of 26587 vertices, 53024 triangles, vertex numbers 31 to 106540, height 0.5127 to 0.9404 H, side to side 998 mm
+   open-rim vertices at eye height: 60 in a piece of 267 vertices, 472 triangles, vertex numbers 1092 to 100865, height 0.8660 to 0.8813 H, side to side 75 mm
+   open-rim vertices at eye height: 60 in a piece of 266 vertices, 470 triangles, vertex numbers 5852 to 101637, height 0.8660 to 0.8813 H, side to side 75 mm
+   open-rim vertices at eye height: 100 in a piece of 697 vertices, 1292 triangles, vertex numbers 9552 to 101909, height 0.8688 to 0.8806 H, side to side 83 mm
+   open-rim vertices at eye height: 100 in a piece of 697 vertices, 1292 triangles, vertex numbers 10672 to 101936, height 0.8688 to 0.8806 H, side to side 83 mm
+   open-rim vertices at eye height: 23 in a piece of 829 vertices, 1600 triangles, vertex numbers 16972 to 101952, height 0.8953 to 0.9634 H, side to side 411 mm
+   back-showing faces named: 4 (samples 10) in a piece of 697 vertices, 1292 triangles, vertex numbers 9552 to 101909, height 0.8688 to 0.8806 H, side to side 83 mm
+   back-showing faces named: 30 (samples 828) in a piece of 697 vertices, 1292 triangles, vertex numbers 10672 to 101936, height 0.8688 to 0.8806 H, side to side 83 mm
