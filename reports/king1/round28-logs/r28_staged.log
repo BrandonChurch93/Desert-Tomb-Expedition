@@ -1,0 +1,70 @@
+== 02:33:21 staged for: King 1 round 28: upper lip rim trial script (separate glb, not installed), notes, tools
+A 8895 pipeline/kings/king1/upperlip_king1.py
+A 1622 reports/king1/round28-logs/flick28.mjs
+A 1633 reports/king1/round28-logs/gitpush28.sh
+A 2754 reports/king1/round28-logs/r28chain.sh
+A 2815 reports/king1/round28-logs/shape_U.json
+A 2304 reports/king1/round28-logs/walk28.mjs
+A 2613 reports/king1/round28-notes.md
+merged main 247f7687
+pushed 2548fc37; remote 2548fc37; main 247f7687 02:33:24
+== 02:34:59 staged for: King 1 round 28: first return (text)
+A 1528 reports/king1/round28-hb1.md
+A 103 reports/king1/round28-logs/budget_r28.log
+M 2112 reports/king1/round28-logs/gitpush28.sh
+merged main b48adca2
+pushed 29f29fab; remote 29f29fab; main b48adca2 02:35:04
+== 02:41:38 staged for: King 1 round 28: fists shorter along their rods, trial script (separate glb, not installed)
+A 7847 pipeline/kings/king1/fists_king1.py
+A 2514 reports/king1/round28-logs/r28seq.sh
+A 2267 reports/king1/round28-logs/shape_W.json
+A 3676 reports/king1/round28-logs/ulip28.py
+pushed dcdfb58f; remote dcdfb58f; main b48adca2 02:41:42
+== 02:44:59 staged for: King 1 round 28: heartbeat 2 (text), notes, measuring tools
+A 1508 reports/king1/round28-hb2.md
+M 527 reports/king1/round28-logs/budget_r28.log
+A 959 reports/king1/round28-logs/comp28.py
+A 983 reports/king1/round28-logs/proofs28_raw.txt
+A 811 reports/king1/round28-logs/push28.sh
+A 443 reports/king1/round28-logs/r28_sil_C_W.txt
+A 383 reports/king1/round28-logs/r28_sil_S_U.txt
+A 2431 reports/king1/round28-logs/ulip28.jsonl
+A 2958 reports/king1/round28-logs/walkan28.py
+A 959 reports/king1/round28-logs/walkpic28.py
+M 6476 reports/king1/round28-notes.md
+pushed 01313640; remote 01313640; main b48adca2 02:45:03
+== 02:45:10 staged for: King 1 round 28: heartbeat 2, its clock time read
+M 1508 reports/king1/round28-hb2.md
+pushed f42dfb45; remote f42dfb45; main b48adca2 02:45:14
+== 03:05:55 staged for: King 1 round 28: heartbeat 3 (text), the walk's numbers, notes
+A 1442 reports/king1/round28-hb3.md
+M 805 reports/king1/round28-logs/budget_r28.log
+A 1880 reports/king1/round28-logs/clayprev28.py
+M 1570 reports/king1/round28-logs/proofs28_raw.txt
+A 828 reports/king1/round28-logs/walkan28_SU.log
+A 16523 reports/king1/round28-logs/walkan28_S_U.json
+A 1166 reports/king1/round28-logs/walkmp4_28.sh
+M 7574 reports/king1/round28-notes.md
+main moved to 30b4333f with 10 files under src, public, config or tools while a render chain runs: merge held until the chain ends, so every state is drawn by one tree
+pushed 5daa072b; remote 5daa072b; main 30b4333f 03:06:00
+== 03:06:17 staged for: King 1 round 28: heartbeat 3, main's held merge said
+M 1488 reports/king1/round28-hb3.md
+main moved to 30b4333f with 10 files under src, public, config or tools while a render chain runs: merge held until the chain ends, so every state is drawn by one tree
+pushed e3b5cd44; remote e3b5cd44; main 30b4333f 03:06:21
+== 03:26:32 staged for: King 1 round 28: heartbeat 4 (C, S, U by one tree; walk with the control)
+A 1431 reports/king1/round28-hb4.md
+A 2429 reports/king1/round28-logs/stills28_SU.log
+A 1739 reports/king1/round28-logs/walkan28.log
+A 2742 reports/king1/round28-logs/wan28.py
+M 9125 reports/king1/round28-notes.md
+main moved to 85b93670 with 16 files under src, public, config or tools while a render chain runs: merge held until the chain ends, so every state is drawn by one tree
+pushed dd3bdc36; remote dd3bdc36; main 85b93670 03:26:37
+== 03:26:44 staged for: King 1 round 28: heartbeat 4, main's hash as fetched
+M 1435 reports/king1/round28-hb4.md
+main moved to 85b93670 with 16 files under src, public, config or tools while a render chain runs: merge held until the chain ends, so every state is drawn by one tree
+pushed d1ddb43c; remote d1ddb43c; main 85b93670 03:26:47
+== 03:34:22 staged for: King 1 round 28: heartbeat 5 (W against C, stills)
+A 1555 reports/king1/round28-hb5.md
+M 10197 reports/king1/round28-notes.md
+main moved to b80da819 with 16 files under src, public, config or tools while a render chain runs: merge held until the chain ends, so every state is drawn by one tree
+pushed f858ce20; remote f858ce20; main b80da819 03:34:26

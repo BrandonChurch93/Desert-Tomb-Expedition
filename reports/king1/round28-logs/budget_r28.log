@@ -9,3 +9,26 @@
 02:53:07 walk S started: free 1262 MB, peak allowed 45 MB, left at the worst 1217 MB (reserve 1050 MB)
 03:04:12 walk S ended: free 1230 MB
 03:04:12 look S started: free 1230 MB, peak allowed 15 MB, left at the worst 1215 MB (reserve 1050 MB)
+03:07:26 look S ended: free 1212 MB
+03:07:26 head S (head) started: free 1212 MB, peak allowed 30 MB, left at the worst 1182 MB (reserve 1050 MB)
+03:09:23 head S ended: free 1208 MB
+03:09:44 walk C started: free 1207 MB, peak allowed 45 MB, left at the worst 1162 MB (reserve 1050 MB)
+03:20:53 walk C ended: free 1173 MB
+03:20:53 head C (head) started: free 1173 MB, peak allowed 30 MB, left at the worst 1143 MB (reserve 1050 MB)
+03:22:50 head C ended: free 1169 MB
+03:22:53 still C (front) started: free 1169 MB, peak allowed 30 MB, left at the worst 1139 MB (reserve 1050 MB)
+03:25:03 still C (front) ended: free 1163 MB
+03:25:25 look W started: free 1163 MB, peak allowed 15 MB, left at the worst 1148 MB (reserve 1050 MB)
+03:28:34 look W ended: free 1142 MB
+03:28:34 still W (front) started: free 1142 MB, peak allowed 30 MB, left at the worst 1112 MB (reserve 1050 MB)
+03:30:38 still W (front) ended: free 1135 MB
+03:30:38 still W (head) started: free 1135 MB, peak allowed 30 MB, left at the worst 1105 MB (reserve 1050 MB)
+03:32:35 still W (head) ended: free 1131 MB
+03:32:35 walk W started: free 1131 MB, peak allowed 45 MB, left at the worst 1086 MB (reserve 1050 MB)
+03:43:38 walk W ended: free 1079 MB
+03:43:40 preview walk W (6 frames) started: free 1079 MB, peak allowed 12 MB, left at the worst 1067 MB (reserve 1050 MB)
+03:45:22 preview walk W ended: free 1070 MB
+03:45:41 preview walk C (6 frames) started: free 1070 MB, peak allowed 12 MB, left at the worst 1058 MB (reserve 1050 MB)
+03:47:04 preview walk C ended: free 1061 MB
+03:47:53 preview walk W (6 frames, W in place) started: free 1080 MB, peak allowed 12 MB, left at the worst 1068 MB (reserve 1050 MB)
+03:49:37 preview walk W ended: free 1071 MB

@@ -1,0 +1,19 @@
+free disk: 1.1 GB; work.freeDiskGb asks 10 GB -- SHORT
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+/home/user/workspace/dte/out/work/stills/k1_r28p_W_00.png fa365d36b70fc3fb3734ebeb5bdd69ec7fc97904deaf0766ed9fbb6e616761c7 4 120 10.2
+/home/user/workspace/dte/out/work/stills/k1_r28p_W_01.png 1edcb928d6d5ff90106cefd0974b53da72c94956ff94b3488236f449a6ebfa11 4 125 8.3
+/home/user/workspace/dte/out/work/stills/k1_r28p_W_02.png b9f273ed216732b1aceadbfdebe2284c3dd2f5fa533fe6755519081dba413cd5 4 130 8.2
+/home/user/workspace/dte/out/work/stills/k1_r28p_W_03.png ba67fba0aff5598d93ea785cc44aeb90c19ec12b15632ae669695a0dbed8b8e2 4 135 8.1
+/home/user/workspace/dte/out/work/stills/k1_r28p_W_04.png 539a095fa2f93da96a9c6d39efc9ad455687752aa20bfa80a7979df8c60157f5 4 140 8.2
+/home/user/workspace/dte/out/work/stills/k1_r28p_W_05.png ea52ac84524fdf37eb1249464792614202859abc3010cc3123d7c3447b1b0eac 4 145 7.9

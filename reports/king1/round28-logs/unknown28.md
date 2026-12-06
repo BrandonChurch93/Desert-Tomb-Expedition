@@ -1,0 +1,7 @@
+- UNKNOWN: whether the lead's eye finds the lip's thin light line distracting in the film itself; this round only shows that the upper-lip easing does not change it at the gallery camera or in the walk, and that close it is slightly brighter, not dimmer.
+- UNKNOWN: whether a wholly re-cut upper lip (more rows of mesh, a rolled rim) would lessen the line; this mesh has three rows there, and the hall's lights are all below the mouth.
+- STATED, not MEASURED by code: the sheet's hand sizes (read from the unmarked sheet by eye: about 65 of 1,294 rows along the rod, about 75 across).
+- UNKNOWN: whether the shorter fists agree with the lead's word of round 23 ("hands larger"); W keeps the fists' width and depth and shortens them along the rod only. It is a trial for the lead's eye.
+- NOT done this round: the fists' pale, ridged look (their finish and finger form), the forearms' depth before the chest, the flat shoulder, the face's height against the sheet. Each is a separate change.
+- UNKNOWN: the frame rate on a player's machine. At the preview tier the harness draws one frame of the walk in 8.50 s (C) and 8.48 s (W) (MEASURED), and the counts that set the cost are equal; no frame was timed in a live player.
+- The freshness test has failed once under load in an earlier round by one pixel (cause UNKNOWN); it is run here only after every render has ended.

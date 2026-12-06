@@ -1,0 +1,25 @@
+Commit `57da49c9a81de93836b2725bed10479a2e54c2ce`. Each file's sha256 is read back from git (`git cat-file`):
+
+| File under `proofs/king1/round28/` | sha256 | bytes |
+|---|---|---|
+| `r28_fists_close_C_W.png` | `ff630a15aa54aadc655d6ef5dc787f5cf9e773eb8cafc0acefe560ef1f966576` | 826685 |
+| `r28_front_TD_C_W.png` | `b9937a37f5516e99ca1e24dea87698d7405c066b10dc9cb582d1e0b89604f761` | 3825638 |
+| `r28_gallery_C_S27tree_U.png` | `6424926c79fed5fc1de5231f33cf172e848532ceb37f635fe7ffae67a5895073` | 1835057 |
+| `r28_gallery_C_S_U.png` | `a8c31245936483da1dcc197bee4127b816ff820414daa168b22473823857ae3e` | 1779092 |
+| `r28_gallery_C_W.png` | `0e30b79641e5cf4c8c553523100ce11412183677f29939366072edd030ab29c3` | 2447061 |
+| `r28_gallery_full_C.png` | `1a72c2aecbf9e938d04b3c3a7497db1d5489f767d8e85d14e7eb076e6dcd4bf8` | 5403378 |
+| `r28_gallery_full_U.png` | `6e068ce8e87aeef21bb94ed94060175d2e501d7b5c5c8b48018f255c5bb3727f` | 5403362 |
+| `r28_head_C_W.png` | `aef7ccef3757dee8377d27a157291795a571d5a44766328cfeaa9db00f71a5a9` | 2021721 |
+| `r28_head_S27tree_U.png` | `905f179e6494fb2896237a29d256ccbbad950394e0a8658c6b83ce7788142258` | 2051304 |
+| `r28_head_S_U.png` | `6519f55e2a61cec9b0427d1e40c0bcf70cec54386adabdc0da9edfa6f6ddaec0` | 2006500 |
+| `r28_walk_fists_x3_C_W.mp4` | `2c5bf7732af0fd6856ff8d82dfc560325b6f9dd88b4a5f655a4798f322f2cc1e` | 3736577 |
+| `r28_walk_frames_C_S_U.png` | `7630574a4b2f2bfe237f6b10b1cd682952e8a62c3c231bd2b8928f97f834d17d` | 4571903 |
+| `r28_walk_frames_C_W.png` | `230ef72d190ca401cad03433bd6a2fcbb8c8d696bc8ea19ec989ab33fca0143a` | 3048368 |
+| `r28_walk_frames_S_U.png` | `24bb5419fc17934d097245a6884a2ff6ced5bff6ec48b9a3ec16cf2c2294f163` | 3047971 |
+| `r28_walk_head_x4_C_S_U.mp4` | `c9060e8aefa65739f6d9f2d65923305fa1e73ef2b504d54f95db353ee81092b1` | 3718615 |
+| `r28_walk_head_x4_S_U.mp4` | `fe53865487afbad8a854a2d6440202bd40c17080cbf1d7b2132e20000e8fa8af` | 2483117 |
+| `r28_walk_whole_C_W.mp4` | `3ee473bbafdc94899b9ab7d083a731e2303f3da2d5d08a7ba2240f563cc4d7f8` | 5272326 |
+
+C = the installed king; S = round 27's lower-lip-only trial; U = S with the upper lip's rim eased; W = C with the fists shorter along their rods. Original finish in all. Strips are native cuts side by side in the order of the file's name, no marks. `*_full_*` are whole frames as rendered. `S27tree` = S as round 27's tree drew it (the first looks, before this tree's S was drawn). The mp4 files have no audio stream; `x4` in a name = enlarged four times (lanczos), otherwise native.
+
+`r28_front_TD_C_W.png`: the approved sheet's King 1 (T-D), then C and W at that framing. `r28_fists_close_C_W.png`: a native cut of the same whole-figure stills. `r28_walk_whole_C_W.mp4`, `r28_walk_fists_x3_C_W.mp4` (enlarged three times): the 20 walk frames at 12 a second, played three times, no audio stream. The working copies of these pictures under `out/work/king1/pic28/` were removed after their bytes were compared with this ref (disk); the ref holds them.

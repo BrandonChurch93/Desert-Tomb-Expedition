@@ -68,3 +68,17 @@ Branch `agent/king1-round28` (from round 27's `agent/king1-robe-crown` at `b34c8
 - Whole figure at T-D's framing: 16,296 pixels over 12 levels, all within columns 1252 to 1474, rows 543 to 700 (the fists).
 - Head camera: the fists' tops enter the frame's lowest 62 rows and differ there; above row 1400 no pixel differs by more than 1 level: the face is the same picture.
 - STATED (own reading of the unmarked pairs): W's fists are near the sheet's hands in length and read as hands gripping the rods; in C they read as blocks that hide the collar's lower edge. W's finger ridges sit closer together (squashed along the rod), and the fists stay paler than the arms: neither is addressed. Round 23 enlarged the fists at the lead's word; W shortens them along the rod only and keeps their width, so this is a trial for the lead's eye.
+
+## W against C: the walk under flicker, and the cost (MEASURED, `wan28.py`, `round28-logs/wan28.json`)
+- Film tier, the same 20 frames: a frame has on average 1,119 pixels differing by over 12 levels (0.108% of the frame; most 1,448), all within columns 649 to 830, rows 309 to 451 of the 1360 x 765 frame (the fists). Nothing else in the frame differs by that much.
+- Film tier, seconds a frame (mean; least; most), each walk alone on the machine: C 30.55; 29.4; 33.1. W 30.24; 29.3; 32.9. S 30.36; 29.6; 32.3. U 30.29; 28.7; 33.3. No state costs more than another beyond the spread between frames.
+- Counts that set the cost at any tier: triangles 58,096, points 36,061, pieces, UVs, maps and material equal in C and W; file 2,808,912 (C), 2,808,916 bytes (W).
+
+## W against C at the lighter tier (MEASURED; `round28-logs/r28play.sh`, `r28play2.sh`)
+- The engine's tiers are rough, preview and film. I read "playable" as the preview tier (STATED). The same walk, 6 frames of 1360 x 765, each run alone on the machine.
+- Seconds a frame (mean of 6): C 8.50; C drawn a second time 8.48; W 8.48. Pixels a frame over 12 levels: C against C again 0 to 2 (the tier's own noise); C against W 821 to 944 (the fists).
+- My error, corrected: the first "W" run at this tier was started after `public/assets` had been restored, so the session built C again (its code hash equals C's). It is kept under the name `k1_r28p_C2` as the second C above. W was then drawn with its glb in place (code hash `fbff34ff`, the film walk's W) and the installed file restored (sha256 read back: `314eb5e4…`).
+- This is the time to draw and read back one frame in the capture harness, not a frame rate on a player's machine: that stays UNKNOWN. The counts are equal.
+
+## Disk (MEASURED)
+- Reserve 1,050 MB for every render job (each counted before it started, `budget_r28.log`; lowest while a job ran: see that log). After the last render had ended, the last proof push took free disk to 1,039 MB; the working copies of pictures already in the pushed proof ref (bytes compared by sha256 against the ref first, `round28-logs/r28_removed_copies.log`) were then removed: 1,069 MB. No original, still, scene or unpushed file was removed.

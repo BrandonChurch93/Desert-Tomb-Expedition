@@ -1,0 +1,22 @@
+- Work branch `agent/king1-round28` (never merged into main), made from round 27's branch `agent/king1-robe-crown` at `b34c8341`, which stays where it was (remote `b34c8341`). Round 28's commits, oldest first:
+  - `88350284` Merge remote-tracking branch 'origin/main' into agent/king1-round28 (round 28, first step)
+  - `169d0344` King 1 round 28: upper lip rim trial script (separate glb, not installed), notes, tools
+  - `2548fc37` Merge remote-tracking branch 'origin/main' into agent/king1-round28
+  - `74bf2506` King 1 round 28: first return (text)
+  - `29f29fab` Merge remote-tracking branch 'origin/main' into agent/king1-round28
+  - `dcdfb58f` King 1 round 28: fists shorter along their rods, trial script (separate glb, not installed)
+  - `01313640` King 1 round 28: heartbeat 2 (text), notes, measuring tools
+  - `f42dfb45` King 1 round 28: heartbeat 2, its clock time read
+  - `5daa072b` King 1 round 28: heartbeat 3 (text), the walk's numbers, notes
+  - `e3b5cd44` King 1 round 28: heartbeat 3, main's held merge said
+  - `dd3bdc36` King 1 round 28: heartbeat 4 (C, S, U by one tree; walk with the control)
+  - `d1ddb43c` King 1 round 28: heartbeat 4, main's hash as fetched
+  - `f858ce20` King 1 round 28: heartbeat 5 (W against C, stills)
+  - `b1ae53f8` Merge remote-tracking branch 'origin/main' into agent/king1-round28
+- Main merged first, by merge (no rebase): `88350284` (main `bcfa363d`); later merges of main as it moved are in the list. Only `main` is fetched (a fetch of every branch does not fit this disk).
+- Proof branch `agent/king1-proofs`; this round's own ref `agent/king1-proofs-round28` = `57da49c9a81de93836b2725bed10479a2e54c2ce`. Earlier rounds' refs untouched: round 27 `36769c5f`, round 26 `5670b6cb`, round 25 `0c9759e8`.
+- Installed king (untouched, C): glb sha256 `314eb5e40f0553b2bed1f6b814ea43939e1e4934d8ab089eba4ceec15cc3c30a`; maps orm `4751237252aafaba9ddf6cbd71cf55e43bd0834e909d3b2596666d14c1d1025f`.
+- Files under `public/assets` and `src` changed by this round's own commits (first parent, merges of main aside): 0.
+- S (round 27's lower-lip-only trial, not installed): glb sha256 `46469161a4cee7c5fb5ea3e9104f171910cdb082eb943eca30a371675b2f60a3`.
+- U (S with the upper lip's rim eased, not installed): `pipeline/kings/king1/upperlip_king1.py` (blob `38b6a1713618`) writes glb sha256 `5c556f43e7b93f55bc9215b83b765ac3c6dbdf63c18913e37c505852ede269c4`, 2808912 bytes.
+- W (C with the fists shorter along their rods, not installed): `pipeline/kings/king1/fists_king1.py` (blob `9099a1a39d78`) writes glb sha256 `795e0d41c198c542c3efcfb402b8b1f7ec7c16b4ee4ead5e340f1cb9a54e1387`, 2808916 bytes.
