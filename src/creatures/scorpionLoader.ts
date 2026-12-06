@@ -618,14 +618,16 @@ export async function loadScorpionHeroIntoRig(
       }
       // Tag per-vertex part weights so a single zero-extra-draw-call material separates
       // firelit foreground pincers, sculpted dorsal armor plates, darker recessed shoulders/legs,
-      // and the isolated R30 head/pincer junction response (eyes, chelicerae, anterior brow & dusty forearm crest).
+      // the R31 pincer-arm matte sandstone crest, and the isolated R33 4-zone head chitin treatment
+      // (forehead dome, glossy obsidian eyes, dark polished chelicerae, and articulated joint recesses).
       const posAttr = geo.getAttribute('position');
       if (posAttr) {
         const [pw, dw, rw] = resolvePartWeights(key);
         const partArr = new Float32Array(posAttr.count * 3);
         const headJuncArr = new Float32Array(posAttr.count * 2);
-        const isEyesOrChelicera =
-          key === 'scorpion_eyes' ||
+        const headZonesArr = new Float32Array(posAttr.count * 4);
+        const isEyes = key === 'scorpion_eyes';
+        const isChelicera =
           key === 'scorpion_chelicera_jaw_L' ||
           key === 'scorpion_chelicera_jaw_R';
         const isCarapace = key === 'scorpion_carapace';
@@ -639,15 +641,43 @@ export async function loadScorpionHeroIntoRig(
           return t * t * (3 - 2 * t);
         };
         for (let i = 0; i < posAttr.count; i++) {
+          const vx = posAttr.getX(i);
+          const vy = posAttr.getY(i);
+          const vz = posAttr.getZ(i);
           partArr[i * 3] = pw;
           partArr[i * 3 + 1] = dw;
           partArr[i * 3 + 2] = rw;
-          const headW = 0.0; // R31 Trial 2: untreated head (only pincer-arm separation active)
-          headJuncArr[i * 2] = headW;
+          headJuncArr[i * 2] = 0.0; // kept zero; R33 uses aScorpHeadZones for isolated 4-zone chitin
           headJuncArr[i * 2 + 1] = armJuncW;
+
+          let foreheadW = 0.0;
+          let eyeW = 0.0;
+          let mouthW = 0.0;
+          let recessW = 0.0;
+          if (isEyes) {
+            eyeW = 1.0;
+          } else if (isChelicera) {
+            mouthW = smooth(0.0, 0.14, vz);
+            recessW = 1.0 - smooth(-0.04, 0.10, vz);
+          } else if (isCarapace) {
+            const frontBand = smooth(0.52, 0.92, vz);
+            foreheadW = frontBand * smooth(0.06, 0.24, vy);
+            const oralRecess = smooth(0.86, 1.18, vz) * (1.0 - smooth(0.06, 0.26, vy));
+            const collarRecess =
+              smooth(0.48, 0.80, vz) *
+              (1.0 - smooth(1.18, 1.42, vz)) *
+              smooth(0.68, 0.98, Math.abs(vx)) *
+              (1.0 - smooth(0.28, 0.58, vy));
+            recessW = Math.min(1.0, oralRecess + collarRecess * 0.85);
+          }
+          headZonesArr[i * 4] = foreheadW;
+          headZonesArr[i * 4 + 1] = eyeW;
+          headZonesArr[i * 4 + 2] = mouthW;
+          headZonesArr[i * 4 + 3] = recessW;
         }
         geo.setAttribute('aScorpPart', new THREE.BufferAttribute(partArr, 3));
         geo.setAttribute('aScorpHeadJunc', new THREE.BufferAttribute(headJuncArr, 2));
+        geo.setAttribute('aScorpHeadZones', new THREE.BufferAttribute(headZonesArr, 4));
       }
       geo.computeBoundingBox();
       geo.computeBoundingSphere();
@@ -693,20 +723,25 @@ export async function loadScorpionHeroIntoRig(
   });
 
   // Reversible 3D object-space chitin micro-relief (analytical anti-aliased gradient, zero Nyquist sparkle),
-  // part-aware pincer/carapace/recess definition, and directional fire-edge bevels under unchanged gallery fires.
-  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r30_head_junc_v1';
+  // part-aware pincer/carapace/recess definition, and isolated R33 4-zone articulated chitin head finish.
+  const r33HeadChitinUniform = { value: 1.0 };
+  material.userData.r33HeadChitinUniform = r33HeadChitinUniform;
+  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r33_head_chitin_v1';
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.uR33HeadChitin = r33HeadChitinUniform;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
 attribute vec3 aScorpPart;
 attribute vec2 aScorpHeadJunc;
+attribute vec4 aScorpHeadZones;
 varying vec3 vScorpObjPos;
 varying vec3 vScorpWorldNormal;
 varying vec3 vScorpWorldPos;
 varying vec3 vScorpPart;
 varying vec2 vScorpHeadJunc;
+varying vec4 vScorpHeadZones;
 varying mat3 vScorpNormalMat;`,
       )
       .replace(
@@ -717,6 +752,7 @@ vScorpWorldNormal = normalize(mat3(modelMatrix) * objectNormal);
 vScorpWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
 vScorpPart = aScorpPart;
 vScorpHeadJunc = aScorpHeadJunc;
+vScorpHeadZones = aScorpHeadZones;
 vScorpNormalMat = normalMatrix;`,
       );
 
@@ -724,11 +760,13 @@ vScorpNormalMat = normalMatrix;`,
       .replace(
         '#include <common>',
         `#include <common>
+uniform float uR33HeadChitin;
 varying vec3 vScorpObjPos;
 varying vec3 vScorpWorldNormal;
 varying vec3 vScorpWorldPos;
 varying vec3 vScorpPart;
 varying vec2 vScorpHeadJunc;
+varying vec4 vScorpHeadZones;
 varying mat3 vScorpNormalMat;
 
 float scorpHash31(vec3 p) {
@@ -841,6 +879,36 @@ float scorpArmDust = 0.0;
 if (scorpArmJuncW > 0.001) {
   scorpArmDust = smoothstep(0.30, 0.76, scorpN.y) * (0.50 + 0.50 * scorpWearBreak) * scorpArmJuncW;
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.52, 0.44), scorpArmDust * 0.85);
+}
+// 3. Isolated R33 4-zone articulated chitin finish (ZERO emissive, ZERO shift on claws/legs/tail/back):
+//    x = anterior forehead dome, y = glossy obsidian eye beads, z = dark polished chelicerae, w = oral/collar joint recesses
+float r33On = clamp(uR33HeadChitin, 0.0, 1.0);
+float r33Forehead = vScorpHeadZones.x * r33On;
+float r33Eye = vScorpHeadZones.y * r33On;
+float r33Mouth = vScorpHeadZones.z * r33On;
+float r33Recess = vScorpHeadZones.w * r33On;
+float r33Any = clamp(r33Forehead + r33Eye + r33Mouth + r33Recess, 0.0, 1.0);
+if (r33Forehead > 0.001) {
+  // Cool deep obsidian-charcoal chitin shield (eliminating warm grey-brown rock wash) with crisp articulated plate lips
+  vec3 scorpObsidianDome = mix(vec3(0.010, 0.011, 0.014), vec3(0.019, 0.019, 0.022), scorpWearBreak * 0.40);
+  diffuseColor.rgb = mix(diffuseColor.rgb, scorpObsidianDome, 0.88 * r33Forehead);
+  float scorpBrowEdge = clamp((scorpCurv * 0.95 + scorpRim * 0.48) * smoothstep(-0.04, 0.46, scorpN.y), 0.0, 1.0);
+  vec3 scorpBrowTint = mix(vec3(0.058, 0.056, 0.062), vec3(0.118, 0.088, 0.064), scorpSideFire * 0.65 + scorpRim * 0.35);
+  diffuseColor.rgb = mix(diffuseColor.rgb, scorpBrowTint, scorpBrowEdge * 0.44 * r33Forehead);
+}
+if (r33Mouth > 0.001) {
+  // Articulated dark mahogany-obsidian chelicerae with crisp chitin rim along curved inner pincer blades
+  float scorpJawEdge = clamp(scorpCurv * 1.05 + scorpRim * 0.72, 0.0, 1.0);
+  vec3 scorpJawCol = mix(vec3(0.018, 0.012, 0.010), vec3(0.125, 0.078, 0.048), scorpJawEdge * 0.78);
+  diffuseColor.rgb = mix(diffuseColor.rgb, scorpJawCol, 0.94 * r33Mouth);
+}
+if (r33Eye > 0.001) {
+  // Pure jet-black obsidian glass-chitin eye beads (ZERO emissive, never glowing)
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.003, 0.003, 0.005), 0.98 * r33Eye);
+}
+if (r33Recess > 0.001) {
+  // Deep dark oral cavity & lateral collar joint recesses separating forehead overhang, eyes, jaws, and shoulders
+  diffuseColor.rgb *= mix(1.0, 0.18, r33Recess);
 }`,
       )
       .replace(
@@ -854,14 +922,31 @@ float scorpPincerRough = mix(0.14, 0.29, scorpNoiseR);
 float scorpRecessRough = mix(0.40, 0.62, scorpNoiseR);
 float scorpPartRough = mix(scorpBaseRough, scorpPincerRough, vScorpPart.x);
 scorpPartRough = mix(scorpPartRough, scorpRecessRough, vScorpPart.z);
-// Isolated R30 head/pincer junction roughness: wet obsidian gleam on eyes/chelicerae/brow, dry matte sand on forearm crest
+// Isolated R30/R31 pincer-arm matte sand roughness
 scorpPartRough = mix(scorpPartRough, mix(0.08, 0.15, scorpNoiseR), vScorpHeadJunc.x * 0.92);
 scorpPartRough = mix(scorpPartRough, mix(0.72, 0.86, scorpNoiseR), scorpArmDust * 0.92);
-roughnessFactor = clamp(mix(roughnessFactor, scorpPartRough, 0.86), 0.08, 0.88);`,
+// Exact R32 roughness outside R33 head zones (0.000% leak on claws/legs/tail/back)
+float r32BaseRoughness = clamp(mix(roughnessFactor, scorpPartRough, 0.86), 0.08, 0.88);
+if (r33Any > 0.001) {
+  float r33TargetRough = r32BaseRoughness;
+  r33TargetRough = mix(r33TargetRough, mix(0.19, 0.27, scorpNoiseR), r33Forehead * 0.92);
+  r33TargetRough = mix(r33TargetRough, mix(0.14, 0.22, scorpNoiseR), r33Mouth * 0.92);
+  r33TargetRough = mix(r33TargetRough, mix(0.52, 0.66, scorpNoiseR), r33Recess * 0.88);
+  r33TargetRough = mix(r33TargetRough, 0.045, r33Eye * 0.96);
+  roughnessFactor = clamp(mix(r32BaseRoughness, r33TargetRough, r33Any), 0.045, 0.88);
+} else {
+  roughnessFactor = r32BaseRoughness;
+}`,
       )
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
+// Soften rocky baked normal-map wrinkles on smooth forehead chitin & glassy eye beads (zero effect outside head)
+if (r33Any > 0.001) {
+  vec3 r33SmoothGeomN = normalize(vNormal) * (float(gl_FrontFacing) * 2.0 - 1.0);
+  float r33NormSoft = clamp(r33Forehead * 0.42 + r33Mouth * 0.48 + r33Eye * 0.85, 0.0, 0.85);
+  normal = normalize(mix(normal, r33SmoothGeomN, r33NormSoft));
+}
 float scorpEps = 0.012;
 float scorpH0 = scorpBumpField(vScorpObjPos, scorpWBroad, scorpWMed);
 vec3 scorpObjGrad = vec3(
@@ -869,8 +954,9 @@ vec3 scorpObjGrad = vec3(
   scorpBumpField(vScorpObjPos + vec3(0.0, scorpEps, 0.0), scorpWBroad, scorpWMed) - scorpH0,
   scorpBumpField(vScorpObjPos + vec3(0.0, 0.0, scorpEps), scorpWBroad, scorpWMed) - scorpH0
 ) / scorpEps;
-// Dampen micro-bump noise on eyes/chelicerae/anterior brow so specular catchlights read cleanly (not orange-speckled)
-scorpObjGrad *= (1.0 - 0.78 * vScorpHeadJunc.x);
+// Dampen stone-pebble micro-bump on R33 articulated chitin zones (forehead dome, polished chelicerae, smooth glassy eye beads)
+float r33BumpDamp = clamp(vScorpHeadJunc.x * 0.78 + r33Forehead * 0.72 + r33Mouth * 0.76 + r33Eye * 0.96, 0.0, 0.96);
+scorpObjGrad *= (1.0 - r33BumpDamp);
 vec3 scorpViewGrad = vScorpNormalMat * scorpObjGrad;
 scorpViewGrad -= normal * dot(scorpViewGrad, normal);
 normal = normalize(normal - scorpViewGrad * 0.024);`,
