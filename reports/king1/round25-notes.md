@@ -2,7 +2,7 @@
 
 ## Heartbeat 1
 
-King 1, round 25, heartbeat 1 (10:57 PM Mountain Time). Rows stay stand-in. Merged main first (616e16ea).
+King 1, round 25, heartbeat 1 (10:55 PM Mountain Time). Rows stay stand-in. Merged main first (616e16ea).
 
 MEASURED, by code on the shipped mesh (33c32fe9), no picture read:
 - Upper lip, 350 triangles: 0 face backward, 0 wound against their shading normals. The split is not flipped triangles.
