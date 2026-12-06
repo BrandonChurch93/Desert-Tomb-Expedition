@@ -313,7 +313,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
     const spec = MPFB_GRIP_SPECS[pose];
     // Distinct natural finger parting on torch & prybar shafts so each finger silhouette separates cleanly
     const splay = pose === 'torch' ? [0.095, 0.025, -0.025, -0.090] : pose === 'prybar' ? [0.068, 0.014, -0.018, -0.052] : [0.04, 0.01, -0.015, -0.04];
-    const prybarCurlWeights = [0.55, 1.0, 0.90, 0.25] as const;
+    const prybarCurlWeights = [0.55, 1.0, 0.875, 0.25] as const;
     for (let i = 0; i < FINGER_NAMES.length; i++) {
       const f = FINGER_NAMES[i];
       const fingerBias = pose === 'prybar' ? curlBias * prybarCurlWeights[i] : 0;
