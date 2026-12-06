@@ -4,6 +4,7 @@ import {
   TREASURY_FALLEN_FIGURE_ID,
   TREASURY_FALLEN_FIGURE_PART_ID,
   TREASURY_FALLEN_FIGURE_REPLACES,
+  TREASURY_FALLEN_FIGURE_ROUGH_URL,
   TREASURY_FALLEN_FIGURE_URL,
   attachTreasuryFallenFigure,
 } from './fallenFigureAsset';
@@ -21,7 +22,7 @@ function makeFakeFigureRoot(): { root: THREE.Group; geom: THREE.BufferGeometry }
   return { root, geom };
 }
 
-function makeTrackingIo(opts: { failFigure?: boolean; emptyFigure?: boolean } = {}): {
+function makeTrackingIo(opts: { failFigure?: boolean; failRough?: boolean; emptyFigure?: boolean } = {}): {
   io: BlenderAssetIo;
   glbCalls: string[];
   figureGeoms: THREE.BufferGeometry[];
@@ -31,6 +32,13 @@ function makeTrackingIo(opts: { failFigure?: boolean; emptyFigure?: boolean } = 
   const io: BlenderAssetIo = {
     async loadGlb(url) {
       glbCalls.push(url);
+      if (url === TREASURY_FALLEN_FIGURE_ROUGH_URL) {
+        if (opts.failRough || opts.failFigure) throw new Error('missing rough figure glb');
+        if (opts.emptyFigure) return new THREE.Group();
+        const { root, geom } = makeFakeFigureRoot();
+        figureGeoms.push(geom);
+        return root;
+      }
       if (url === TREASURY_FALLEN_FIGURE_URL) {
         if (opts.failFigure) throw new Error('missing figure glb');
         if (opts.emptyFigure) return new THREE.Group();
@@ -60,7 +68,7 @@ function makeTrackingIo(opts: { failFigure?: boolean; emptyFigure?: boolean } = 
 describe('treasury fallen figure drop-in', () => {
   it('loads and disposes the GLB exactly once, replaces only treasury_toppled_statue, and keeps chest/jewel working', async () => {
     const { io, glbCalls, figureGeoms } = makeTrackingIo();
-    const treasury = buildTreasuryUnit({ seed: 404, blenderAssets: io });
+    const treasury = buildTreasuryUnit({ seed: 404, tier: 'film', blenderAssets: io });
     expect(await treasury.blenderReady).toBe(true);
 
     // GLB requested exactly once
@@ -157,5 +165,35 @@ describe('treasury fallen figure drop-in', () => {
     loaded!.dispose();
     loaded!.dispose();
     expect(geomDispose).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads the rough-only GLB on tier rough while keeping film on the full-detail GLB, with safe fallback', async () => {
+    const roughTrack = makeTrackingIo();
+    const roughUnit = buildTreasuryUnit({ seed: 404, tier: 'rough', blenderAssets: roughTrack.io });
+    expect(await roughUnit.blenderReady).toBe(true);
+    expect(roughTrack.glbCalls.filter((u) => u.includes('fallen_figure'))).toEqual([
+      TREASURY_FALLEN_FIGURE_ROUGH_URL,
+    ]);
+    expect(roughUnit.getFallenFigureAsset()?.url).toBe(TREASURY_FALLEN_FIGURE_ROUGH_URL);
+    roughUnit.dispose();
+
+    const fallbackTrack = makeTrackingIo({ failRough: true });
+    const fallbackUnit = buildTreasuryUnit({ seed: 404, tier: 'rough', blenderAssets: fallbackTrack.io });
+    expect(await fallbackUnit.blenderReady).toBe(true);
+    expect(fallbackTrack.glbCalls.filter((u) => u.includes('fallen_figure'))).toEqual([
+      TREASURY_FALLEN_FIGURE_ROUGH_URL,
+      TREASURY_FALLEN_FIGURE_URL,
+    ]);
+    expect(fallbackUnit.getFallenFigureAsset()?.url).toBe(TREASURY_FALLEN_FIGURE_URL);
+    fallbackUnit.dispose();
+
+    const filmTrack = makeTrackingIo();
+    const filmUnit = buildTreasuryUnit({ seed: 404, tier: 'film', blenderAssets: filmTrack.io });
+    expect(await filmUnit.blenderReady).toBe(true);
+    expect(filmTrack.glbCalls.filter((u) => u.includes('fallen_figure'))).toEqual([
+      TREASURY_FALLEN_FIGURE_URL,
+    ]);
+    expect(filmUnit.getFallenFigureAsset()?.url).toBe(TREASURY_FALLEN_FIGURE_URL);
+    filmUnit.dispose();
   });
 });

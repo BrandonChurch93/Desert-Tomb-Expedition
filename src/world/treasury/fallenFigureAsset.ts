@@ -5,10 +5,12 @@
 
 import * as THREE from 'three';
 import { PILLARS_TREASURY_BASE_URL, type BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
+import type { TreasuryTier } from './spec';
 import type { TreasuryTextureAtlas } from './textures';
 
 export const TREASURY_FALLEN_FIGURE_ID = 'treasury_fallen_figure';
 export const TREASURY_FALLEN_FIGURE_URL = `${PILLARS_TREASURY_BASE_URL}/${TREASURY_FALLEN_FIGURE_ID}.glb`;
+export const TREASURY_FALLEN_FIGURE_ROUGH_URL = `${PILLARS_TREASURY_BASE_URL}/${TREASURY_FALLEN_FIGURE_ID}_rough.glb`;
 export const TREASURY_FALLEN_FIGURE_REPLACES = 'treasury_toppled_statue';
 export const TREASURY_FALLEN_FIGURE_PART_ID = 'treasury.small-gold-statue-with-a-rayed-crown-toppled-aga';
 
@@ -44,23 +46,39 @@ function triangleCount(g: THREE.BufferGeometry): number {
 }
 
 /**
- * Loads `treasury_fallen_figure.glb` exactly once via `io.loadGlb`, configures its localized
- * antique yellow-gold PBR material using the existing treasury hammered-gold maps (no lighting,
- * exposure, or global material changes), and hides only `treasury_toppled_statue` after a clean load.
+ * Loads the fallen-figure GLB exactly once via `io.loadGlb` (`treasury_fallen_figure_rough.glb`
+ * for `tier === 'rough'` so the loaded Area 4a room stays within `TREASURY_BUDGET.unitMaxTriangles`,
+ * or the byte-identical full-detail `treasury_fallen_figure.glb` for `preview`/`film`).
+ * Configures its localized antique yellow-gold PBR material using the existing treasury
+ * hammered-gold maps (no lighting, exposure, or global material changes), and hides only
+ * `treasury_toppled_statue` after a clean load.
  */
 export async function attachTreasuryFallenFigure(
   group: THREE.Group,
   atlas: TreasuryTextureAtlas,
   io: BlenderAssetIo | null,
+  tier: TreasuryTier = 'film',
 ): Promise<LoadedTreasuryFallenFigure | null> {
   if (!io) return null;
 
+  const preferredUrl = tier === 'rough' ? TREASURY_FALLEN_FIGURE_ROUGH_URL : TREASURY_FALLEN_FIGURE_URL;
+  let loadedUrl = preferredUrl;
   let root: THREE.Object3D;
   try {
-    root = await io.loadGlb(TREASURY_FALLEN_FIGURE_URL);
+    root = await io.loadGlb(preferredUrl);
   } catch (err) {
-    console.warn(`[treasury] Fallen figure asset not loaded; stand-in stays visible. ${String(err)}`);
-    return null;
+    if (tier === 'rough') {
+      try {
+        loadedUrl = TREASURY_FALLEN_FIGURE_URL;
+        root = await io.loadGlb(TREASURY_FALLEN_FIGURE_URL);
+      } catch (fallbackErr) {
+        console.warn(`[treasury] Fallen figure asset not loaded; stand-in stays visible. ${String(fallbackErr)}`);
+        return null;
+      }
+    } else {
+      console.warn(`[treasury] Fallen figure asset not loaded; stand-in stays visible. ${String(err)}`);
+      return null;
+    }
   }
 
   let hasVertexColors = false;
@@ -140,7 +158,7 @@ export async function attachTreasuryFallenFigure(
 
   return {
     id: TREASURY_FALLEN_FIGURE_ID,
-    url: TREASURY_FALLEN_FIGURE_URL,
+    url: loadedUrl,
     object: root,
     material,
     triangles,

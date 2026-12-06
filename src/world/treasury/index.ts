@@ -271,7 +271,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
       blenderAsset = disposed ? null : asset;
       return blenderAsset !== null;
     }),
-    attachTreasuryFallenFigure(group, atlas, blenderIo).then((figure) => {
+    attachTreasuryFallenFigure(group, atlas, blenderIo, tier).then((figure) => {
       if (figure && disposed) figure.dispose();
       fallenFigureAsset = disposed ? null : figure;
       return fallenFigureAsset !== null;
