@@ -404,3 +404,86 @@ export function resolveHorizontalCollision(
 
   return { x: rx, z: rz, collidedWith };
 }
+
+/**
+ * Checks whether the horizontal line segment (ax, az) -> (bx, bz) intersects any active wall or
+ * obstacle collider overlapping the vertical band [yMin, yMax]. Returns the blocking collider's
+ * name or null if unobstructed.
+ */
+export function findSegmentObstructionXZ(
+  ax: number,
+  az: number,
+  bx: number,
+  bz: number,
+  yMin: number,
+  yMax: number,
+  colliders: readonly BoxCollider[],
+  excludeNames?: ReadonlySet<string>,
+): string | null {
+  for (const c of colliders) {
+    if (!c.active) continue;
+    if (c.category !== 'wall' && c.category !== 'obstacle') continue;
+    if (excludeNames && excludeNames.has(c.name)) continue;
+
+    const cMinY = c.centre[1] - c.size[1] / 2;
+    const cMaxY = c.centre[1] + c.size[1] / 2;
+    if (cMaxY <= yMin || cMinY >= yMax) continue;
+
+    const turn = c.canyonDrawnYaw ? -c.turnYRad : c.turnYRad;
+    const cos = Math.cos(-turn);
+    const sin = Math.sin(-turn);
+
+    const dax = ax - c.centre[0];
+    const daz = az - c.centre[2];
+    const lax = dax * cos - daz * sin;
+    const laz = dax * sin + daz * cos;
+
+    const dbx = bx - c.centre[0];
+    const dbz = bz - c.centre[2];
+    const lbx = dbx * cos - dbz * sin;
+    const lbz = dbx * sin + dbz * cos;
+
+    const hx = c.size[0] / 2;
+    const hz = c.size[2] / 2;
+
+    // Slab intersection in collider local XZ against [-hx, hx] x [-hz, hz]
+    const dx = lbx - lax;
+    const dz = lbz - laz;
+    let t0 = 0;
+    let t1 = 1;
+    let hit = true;
+    const slabs: readonly [number, number][] = [
+      [-dx, lax + hx],
+      [dx, hx - lax],
+      [-dz, laz + hz],
+      [dz, hz - laz],
+    ];
+    for (const [p, q] of slabs) {
+      if (Math.abs(p) < 1e-9) {
+        if (q < 0) {
+          hit = false;
+          break;
+        }
+      } else {
+        const r = q / p;
+        if (p < 0) {
+          if (r > t1) {
+            hit = false;
+            break;
+          }
+          if (r > t0) t0 = r;
+        } else {
+          if (r < t0) {
+            hit = false;
+            break;
+          }
+          if (r < t1) t1 = r;
+        }
+      }
+    }
+    if (hit && t0 <= t1) {
+      return c.name;
+    }
+  }
+  return null;
+}

@@ -4,7 +4,9 @@
 import {
   areaIdAtPosition,
   BRIDGE_SHAFT,
+  buildLayoutColliders,
   fallsIntoBridgeShaft,
+  findSegmentObstructionXZ,
   floorHeightAt,
   hitBridgeBladeIndex,
   LAYOUT_AREAS,
@@ -14,7 +16,7 @@ import {
 } from '../scenes/colliders';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import { PILLARS_BOUNDS, PILLARS_MIRRORS } from '../world/pillars/spec';
-import { areAllMirrorsAligned } from '../scenes/mechanisms';
+import { areAllMirrorsAligned, SCORPION_PLAYER_STRIKE_COOLDOWN_S } from '../scenes/mechanisms';
 import { BRIDGE_BOUNDS, BRIDGE_SOLIDS } from '../world/bridge/spec';
 import { KEYROOM_BOUNDS, KEYROOM_GEAR_RECESS } from '../world/keyroom/spec';
 import { GALLERY_BOUNDS, GALLERY_TORCHES } from '../world/gallery/spec';
@@ -126,6 +128,13 @@ export const SCORPION_STRIKE_MIN_FACING_COS = 0.5;
 export const SCORPION_DANGER_RADIUS_M = 2.0;
 /** Gallery z threshold past which a walker attempting to bypass the undefeated scorpion triggers sb_gallery_scorpion. */
 export const SCORPION_BYPASS_Z = -98.0;
+
+const SCORPION_LOS_EXCLUDE = new Set(['Giant scorpion']);
+let cachedDefaultLayoutColliders: readonly BoxCollider[] | null = null;
+function defaultLayoutColliders(): readonly BoxCollider[] {
+  if (!cachedDefaultLayoutColliders) cachedDefaultLayoutColliders = buildLayoutColliders();
+  return cachedDefaultLayoutColliders;
+}
 
 function checkGalleryScorpionStrike(sim: WalkSimulation): boolean {
   const m = sim.state.mechanisms;
@@ -246,7 +255,12 @@ function isBrightArea(areaId: string): boolean {
  * A press that picks up or uses: the nearest thing in reach is taken, or the torch is lit at the camp's lamp,
  * or the door seal is tried. With a hand, reach is measured from the hand and the thing goes to that hand.
  */
-export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand): { action: string; detail: string } {
+export function interactLive(
+  sim: WalkSimulation,
+  n: LiveNumbers,
+  by?: LiveHand,
+  colliders?: readonly BoxCollider[],
+): { action: string; detail: string } {
   const s = sim.state;
   const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
   const isBright = isBrightArea(s.areaId);
@@ -542,8 +556,10 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
     }
 
     // 8. Area 7 Giant Scorpion encounter: strike emerged undefeated scorpion with carried pry bar at permitted range.
-    //    Follows STATE-TABLE.md (defeat_scorpion requires prybar; 3 or 4 seeded hits; no repeated awards after defeat).
-    if (m.scorpionEmerged && !m.scorpionDefeated) {
+    //    Requires the animated rig body (`m.scorpionPosition`, synced from ScorpionRig) to have begun emerging
+    //    (`scorpionEmergeTicks > 0`), be physically within reach, unobstructed by any plinth/pillar/wall collider,
+    //    in front of the player, and outside the swing recovery cooldown.
+    if (m.scorpionEmerged && !m.scorpionDefeated && m.scorpionEmergeTicks > 0) {
       const sp = m.scorpionPosition;
       let inStrikeRange = false;
       if (by) {
@@ -557,27 +573,49 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
         inStrikeRange = d2 <= SCORPION_STRIKE_DESKTOP_REACH_M && facingCos >= SCORPION_STRIKE_MIN_FACING_COS;
       }
       if (inStrikeRange) {
-        const req = checkTransitionTools('gallery_scorpion_fight', 'defeat_scorpion', s.tools.inventory, false);
-        if (!req.allowed) {
+        const activeColliders = colliders ?? defaultLayoutColliders();
+        const originX = by ? by.at[0] : pos[0];
+        const originZ = by ? by.at[2] : pos[2];
+        const blockedBy = findSegmentObstructionXZ(
+          originX,
+          originZ,
+          sp[0],
+          sp[2],
+          pos[1] + 0.1,
+          pos[1] + n.eyeHeightM,
+          activeColliders,
+          SCORPION_LOS_EXCLUDE,
+        );
+        if (!blockedBy) {
+          const req = checkTransitionTools('gallery_scorpion_fight', 'defeat_scorpion', s.tools.inventory, false);
+          if (!req.allowed) {
+            return {
+              action: 'strike_scorpion_blocked',
+              detail: `Missing: ${req.missingTools.join(', ')}`,
+            };
+          }
+          if (m.scorpionPlayerStrikeCooldownS > 0) {
+            return {
+              action: 'strike_scorpion_cooldown',
+              detail: 'Pry bar swing recovering',
+            };
+          }
+          m.scorpionPlayerStrikeCooldownS = SCORPION_PLAYER_STRIKE_COOLDOWN_S;
+          m.scorpionHitsTaken += 1;
+          if (m.scorpionHitsTaken >= m.scorpionHitsRequired) {
+            m.scorpionDefeated = true;
+            s.stateId = 'gallery_scorpion_defeated';
+            return {
+              action: 'defeat_scorpion',
+              detail: `Scorpion defeated after ${m.scorpionHitsTaken}/${m.scorpionHitsRequired} pry bar hits`,
+            };
+          }
+          s.stateId = 'gallery_scorpion_fight';
           return {
-            action: 'strike_scorpion_blocked',
-            detail: `Missing: ${req.missingTools.join(', ')}`,
+            action: 'strike_scorpion',
+            detail: `Struck scorpion with pry bar (${m.scorpionHitsTaken}/${m.scorpionHitsRequired})`,
           };
         }
-        m.scorpionHitsTaken += 1;
-        if (m.scorpionHitsTaken >= m.scorpionHitsRequired) {
-          m.scorpionDefeated = true;
-          s.stateId = 'gallery_scorpion_defeated';
-          return {
-            action: 'defeat_scorpion',
-            detail: `Scorpion defeated after ${m.scorpionHitsTaken}/${m.scorpionHitsRequired} pry bar hits`,
-          };
-        }
-        s.stateId = 'gallery_scorpion_fight';
-        return {
-          action: 'strike_scorpion',
-          detail: `Struck scorpion with pry bar (${m.scorpionHitsTaken}/${m.scorpionHitsRequired})`,
-        };
       }
     }
   }

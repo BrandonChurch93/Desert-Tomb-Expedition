@@ -565,7 +565,12 @@ export class Engine {
   /** Interactive E / click pick-up, camp lamp light, or door-seal check in blockout mode. A session gives the hand. */
   interactBlockout(by?: LiveHand): { action: string; detail: string } {
     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
-    const r = interactLive(this.walkSim, liveNumbers(this.config), by);
+    const r = interactLive(
+      this.walkSim,
+      liveNumbers(this.config),
+      by,
+      this.blockout ? this.blockout.colliders : undefined,
+    );
     if (r.action !== 'none') this.syncBlockoutVisuals();
     return r;
   }

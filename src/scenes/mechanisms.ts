@@ -76,6 +76,7 @@ export interface MechanismState {
   scorpionPosition: Vec3;
   scorpionTailRaised: boolean;
   scorpionStrikeCooldownS: number;
+  scorpionPlayerStrikeCooldownS: number;
 
   // Area 8: Burial chamber
   burialOilLit: boolean;
@@ -352,6 +353,8 @@ export const SCORPION_REST_POS: Vec3 = [-2.3, -2.9, -103.4];
 export const SCORPION_FIGHT_POS: Vec3 = [0.0, -2.9, -98.8];
 /** Fixed 60 Hz tick count after emergence when ScorpionRig finishes 'emerge' at SCORPION_FIGHT_POS facing +Z and enters 'hiss'. */
 export const SCORPION_EMERGE_HISS_TICK = 240;
+/** Minimum seconds between consecutive desktop pry bar strikes on the Area 7 scorpion (prevents 0-tick spam kills). */
+export const SCORPION_PLAYER_STRIKE_COOLDOWN_S = 0.45;
 
 /** Escape room entry Z thresholds going outward (+z direction). */
 export const ESCAPE_ROOM_THRESHOLDS: Record<Exclude<EscapeRoomId, 'burial'>, number> = {
@@ -445,6 +448,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
     scorpionPosition: [...SCORPION_REST_POS],
     scorpionTailRaised: false,
     scorpionStrikeCooldownS: 0,
+    scorpionPlayerStrikeCooldownS: 0,
 
     burialOilLit: false,
     sarcophagusUnlocked: false,
@@ -561,11 +565,13 @@ export function stepMechanisms(
   if (m.scorpionEmerged && !m.scorpionDefeated) {
     m.scorpionEmergeTicks += 1;
     m.scorpionStrikeCooldownS = Math.max(0, m.scorpionStrikeCooldownS - dtSeconds);
+    m.scorpionPlayerStrikeCooldownS = Math.max(0, m.scorpionPlayerStrikeCooldownS - dtSeconds);
     // Deterministic telegraph: tail lifts periodically before striking
     const cycle = elapsedSeconds % 3.0;
     m.scorpionTailRaised = cycle >= 1.5 && cycle < 2.4;
   } else {
     m.scorpionTailRaised = false;
+    m.scorpionPlayerStrikeCooldownS = Math.max(0, m.scorpionPlayerStrikeCooldownS - dtSeconds);
   }
 
   // Area 8: Sarcophagus lid slides aside
@@ -679,6 +685,7 @@ export function resetScorpionAfterSetBack(m: MechanismState): void {
   m.scorpionPosition = [...SCORPION_REST_POS];
   m.scorpionTailRaised = false;
   m.scorpionStrikeCooldownS = 0;
+  m.scorpionPlayerStrikeCooldownS = 0;
 }
 
 /** Reset an escape room to how it stood when the walker entered it on the way out. */

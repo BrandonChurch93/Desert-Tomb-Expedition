@@ -232,13 +232,15 @@ describe('Area 7 Giant Scorpion ordinary desktop encounter (simulation only)', (
       const hitsRequired = sim.state.mechanisms.scorpionHitsRequired;
       expect(hitsRequired === 3 || hitsRequired === 4).toBe(true);
       for (let h = 1; h < hitsRequired; h++) {
-        const res = interactLive(sim, LIVE);
+        const res = interactLive(sim, LIVE, undefined, scene.colliders);
         expect(res.action).toBe('strike_scorpion');
         expect(sim.state.mechanisms.scorpionHitsTaken).toBe(h);
         expect(sim.state.mechanisms.scorpionDefeated).toBe(false);
         expect(sim.state.stateId).toBe('gallery_scorpion_fight');
+        stepLiveTicks(sim, scene.colliders, LIVE, STILL, 30);
+        scene.syncFromMechanisms(sim.state.mechanisms);
       }
-      const killRes = interactLive(sim, LIVE);
+      const killRes = interactLive(sim, LIVE, undefined, scene.colliders);
       expect(killRes.action).toBe('defeat_scorpion');
       expect(sim.state.mechanisms.scorpionHitsTaken).toBe(hitsRequired);
       expect(sim.state.mechanisms.scorpionDefeated).toBe(true);
