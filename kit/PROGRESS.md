@@ -2739,6 +2739,8 @@ none
   - 9:55 PM MT: Gallery 44B: six pictures checked, both sides of join pair match originals. Relief clearer, red sill conspicuous, new floor darker than target, distant slanting light absent. Full tree not installed; 45B supplied.
   - 9:55 PM MT: Entrance clay: rock gives the front more depth, but tube figures bury lower legs. Builder disabled that override. Sand mismatch remains; key room distinguishes normal slab setback from deeper diagnostic movement.
   - 9:55 PM MT: the hundred-and-forty-ninth status: tick at 9:55 PM MT; next by 10:25 PM MT. Bridge paving and gallery cache installed. No new score, approval, paid sound, deployment or finished whole-film render.
+  - 9:57 PM MT: compaction, the hundred-and-eighty-eighth; the picture check passed. Job polls, status edits, staging, checks and the progress commit preceded the card; 2 mails waited.
+  - 9:59 PM MT: Status 149: all 45 attachments acknowledged. Compared decoded images and video frames before releasing temporary copies; summed free-space change 221,511,680 bytes. Originals kept. No publication.
 
 ## From planning (Dec 1, 2026)
 
