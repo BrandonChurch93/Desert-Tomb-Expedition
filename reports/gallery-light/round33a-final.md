@@ -16,7 +16,7 @@ Parts 2 to 6 read A; part 7 reads D. Not joined, not drawn: the floor's `3f10d0c
 
 Why C: MEASURED, the floor's `f66a0ba8` darkened the paving and the beams while my code for the floor stood still. Front paving 44.2 in C, 29.5 in A, 26.4 in D (LOOK 43.3). In its maps: `floor_orm` occlusion, linear mean 0.80 to 0.20; `floor_albedo` red 0.39 to 0.28; `beam_albedo` red 0.048 to 0.011. I did not light against the paving.
 
-SEEN in C, A and D, cause UNKNOWN: a thin straight white line at each top corner beside the first capitals, since the floor's `5bbd016a`. STATED: my code does not draw it.
+SEEN in C, A and D, cause UNKNOWN: a thin straight white line at each top corner beside the first capitals, since the floor's `5bbd016a`. STATED: it was not in my checks on the floor's `5ef18d47` minutes before C, with nearly the same light code.
 
 No paid call. No blocked-turn notice. Nothing published.
 
