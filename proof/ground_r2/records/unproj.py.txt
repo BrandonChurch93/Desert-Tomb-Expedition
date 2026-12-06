@@ -1,0 +1,14 @@
+# unproj.py <run> <in|out> <W> <H> <px,py> ... : where the ray through a pixel meets a level (default the floor, -1.2); nothing is drawn
+import sys, math, numpy as np
+T=math.radians(35); S,C=math.sin(T),math.cos(T)
+def at(run): return (0,run) if run<=22 else ((run-22)*S, 22+(run-22)*C)
+def heading(run,inward):
+    k=min(1,max(0,(run-21)/2)); a=k*T; d=(math.sin(a),math.cos(a)); return (-d[0],-d[1]) if inward else d
+run=float(sys.argv[1]); inward=sys.argv[2]=='in'; W,H=int(sys.argv[3]),int(sys.argv[4]); pitch=-0.1; vfov=43
+e=at(run); h=heading(run,inward); eye=np.array([e[0],0.45,e[1]]); f=np.array([h[0]*math.cos(pitch),math.sin(pitch),h[1]*math.cos(pitch)]); f/=np.linalg.norm(f)
+r=np.cross(f,[0,1,0]); r/=np.linalg.norm(r); u=np.cross(r,f); t=math.tan(math.radians(vfov)/2)
+for a in sys.argv[5:]:
+    v=[float(q) for q in a.split(',')]; px,py=v[0],v[1]; lvl=v[2] if len(v)>2 else -1.2
+    d=f+r*((px/W*2-1)*t*W/H)+u*((1-py/H*2)*t); k=(lvl-eye[1])/d[1]; p=eye+d*k
+    al=(p[0])*S+(p[2]-22)*C; si=(p[0])*C-(p[2]-22)*S
+    print('%s -> x %.2f z %.2f | past the bend %.2f m, right of the bent middle %.2f m | %.1f m away'%(a,p[0],p[2],al,si,k*np.linalg.norm(d)))

@@ -1,0 +1,8 @@
+#!/bin/bash
+# chain2.sh: after chain.sh has ended (still one render process at a time): looks of the edge-lap trial and the same looks of the better surface
+cd /home/user/workspace/dte; G=out/work/ground_r2
+until [ -e $G/chain.done ]; do sleep 4; done
+step() { local name=$1; shift; local dist=$1 tag=$2 parts=$3; OUT_NAME=$name node $G/gprobe2.mjs $dist $tag $parts > $G/g_${tag}_$name.log 2>&1; echo "exit $?" >> $G/g_${tag}_$name.log; echo "$(TZ=America/Boise date +%H:%M:%S) $tag $name $(tail -1 $G/g_${tag}_$name.log)" >> $G/chain.progress; }
+step looks $G/dist_rl rl look:25:in,look:29:in,look:22:out,look:11:in
+step looks2 $G/dist_rs rs look:25:in,look:29:in
+echo done > $G/chain2.done

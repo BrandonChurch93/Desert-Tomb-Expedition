@@ -1,0 +1,39 @@
+diff --git a/src/world/camp/groundSurface.ts b/src/world/camp/groundSurface.ts
+index 3922886f..8dc98ce2 100644
+--- a/src/world/camp/groundSurface.ts
++++ b/src/world/camp/groundSurface.ts
+@@ -127,6 +127,16 @@ const COURT_END = 14.0; // m off the slab: the surface ends here, on the bank's
+ export const courtOff = (x: number, z: number): number =>
+   Math.hypot(Math.max(0, Math.abs(x) - STRAIGHT_HALF), Math.max(0, -z));
+ 
++/** Trial (edge lap): how deep a place lies inside either slab, 0 at a rim and outside. */
++const insideSlab = (x: number, z: number): number => {
++  const p = campGroundPlace(x, z);
++  const court = Math.min(STRAIGHT_HALF - Math.abs(x), STRAIGHT_LEN - z, z);
++  const bent = Math.min(BENT_HALF - Math.abs(p.side), p.along - BENT_FROM, BENT_FROM + BENT_LEN - p.along);
++  return Math.max(0, court, bent);
++};
++/** Trial (edge lap): the sand lies 1.5 cm over the slabs' rim and goes under their top 0.1 m further in. */
++const edgeLap = (x: number, z: number): number => 0.045 * (1 - smooth(0.02, 0.3, insideSlab(x, z)));
++
+ /** Height of the court's ground: just under the slab, level sand for a couple of metres, a bank, its far side. */
+ export function campCourtHeight(x: number, z: number): number {
+   const d = courtOff(x, z);
+@@ -134,7 +144,7 @@ export function campCourtHeight(x: number, z: number): number {
+   const base = FLOOR_Y - 0.03 + 0.22 * (1 - Math.exp(-d / 1.6));
+   const rise = (COURT_CREST_Y - (FLOOR_Y + 0.19)) * smooth(2.2, 8.0, d);
+   const fall = (COURT_CREST_Y - COURT_OUTER_Y) * smooth(9.5, COURT_END, d);
+-  const y = base + rise - fall + Math.min(1, d / 0.8) * swell;
++  const y = base + rise - fall + Math.min(1, d / 0.8) * swell + edgeLap(x, z);
+   // toward the canyon the cliffs stand on this ground: it sinks under the floor there
+   const k = smooth(11, 13, z);
+   return y * (1 - k) + (FLOOR_Y - 0.5) * k;
+@@ -283,7 +293,7 @@ export function campSurfaceHeight(x: number, z: number, campSand: HeightAt | nul
+   const sand = campSand(x, z);
+   if (sand !== null) return sand + lay;
+   const p = campGroundPlace(x, z);
+-  const local = campGroundLocalHeight(x, z);
++  const local = campGroundLocalHeight(x, z) + edgeLap(x, z);
+   const edge = campSand(...worldOf(EDGE_ALONG, p.side));
+   if (edge === null) return p.along > 8.4 ? campGroundHeight(x, z) : local;
+   const k = smooth(8.0, EDGE_ALONG - 0.08, p.along);
