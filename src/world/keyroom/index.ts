@@ -149,7 +149,23 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
         picks.push({ x, y, hits: hits.map((i) => ({ path: path(i.object), id: i.object.id, material: Array.isArray((i.object as THREE.Mesh).material) ? 'many' : `${((i.object as THREE.Mesh).material as unknown as { id: number })?.id}:${((i.object as THREE.Mesh).material as THREE.Material)?.name}`, renderOrder: i.object.renderOrder, d: i.distance, p: [i.point.x, i.point.y, i.point.z] })) });
       }
     }
-    return { objects, meshes, rootChildren, lightsOrder, idOrder, picks, mirrors };
+    // what is drawn after the solid things (see-through), with what decides its turn: renderOrder, depth of its own origin in the gallery.look camera, then its number
+    const lookCam = new THREE.PerspectiveCamera(61.84, w / h, 0.05, 400);
+    lookCam.position.set(0.0, -2.014, -71.277);
+    lookCam.lookAt(0.0, -0.918, -81.217);
+    lookCam.updateMatrixWorld(true);
+    const viewProj = new THREE.Matrix4().multiplyMatrices(lookCam.projectionMatrix, lookCam.matrixWorldInverse);
+    const seeThrough: unknown[] = [];
+    const solidTurn: unknown[] = [];
+    root.traverse((o) => {
+      const m = (o as THREE.Mesh).material as unknown as { id: number; name: string; transparent: boolean; blending: number; depthWrite: boolean; visible: boolean } | undefined;
+      if (!m || Array.isArray(m) || !shown(o) || !o.name.length || o.name.indexOf('gallery') < 0 && path(o).indexOf('gallery') < 0) return;
+      const z = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).applyMatrix4(viewProj).z;
+      const row = { path: path(o), id: o.id, material: m.id, materialShown: m.visible, renderOrder: o.renderOrder, z, blending: m.blending, depthWrite: m.depthWrite };
+      if (m.transparent) seeThrough.push(row);
+      else solidTurn.push(row);
+    });
+    return { objects, meshes, rootChildren, lightsOrder, idOrder, picks, mirrors, seeThrough, solidTurn };
   };
   group.name = `area_${KEYROOM_AREA_ID}_${KEYROOM_UNIT}`;
   group.userData = {
