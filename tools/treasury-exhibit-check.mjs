@@ -12,12 +12,16 @@ const output = resolve(process.argv[2] || 'out/work/chest-fit');
 assert(relative(root,output).startsWith('out/work/'), 'Use an ignored out/work directory.');
 await mkdir(output, { recursive: true });
 const files = new Map(
-  ['treasury.glb','treasury_albedo.png','treasury_normal.png','treasury_orm.png'].map(n =>
+  ['treasury.glb','treasury_fallen_figure.glb','treasury_fallen_figure_rough.glb','treasury_albedo.png','treasury_normal.png','treasury_orm.png',
+    'hall_pillars.glb','hall_pillars_albedo.png','hall_pillars_normal.png','hall_pillars_orm.png'].map(n =>
     ['/assets/pillars_treasury/'+n, join(root,'public/assets/pillars_treasury',n)]),
 );
 const entry = `
 import * as THREE from 'three';
 import cfg from './config/showcase.json';
+import look from './config/look.json';
+import { PILLARS_TREASURY_STILL_CAMERAS } from './src/world/pillarsTreasury/blenderAssets';
+import { buildPillarsUnit } from './src/world/pillars';
 import { buildTreasuryUnit } from './src/world/treasury/index';
 import { WalkSimulation } from './src/walk/simulation';
 import { interactLive, liveNumbers } from './src/walk/live-step';
@@ -26,11 +30,32 @@ const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:tru
 renderer.setSize(960,540);renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x171415);
-const treasury=buildTreasuryUnit({seed:cfg.seed,tier:'rough'});scene.add(treasury.group);
+const variant=new URLSearchParams(location.search).get('figure');
+const treasury=buildTreasuryUnit({seed:cfg.seed,tier:'rough',figureTier:variant==='control'?false:variant?.endsWith('film')?'film':'rough'});scene.add(treasury.group);
 const loaded=await treasury.blenderReady;if(!loaded)throw Error('Missing production treasury shell or maps');
+// Recreate the brighter pre-installation material for exactly the original controls.
+if(['rough','film','aged','bronze'].includes(variant)){
+ const m=treasury.getFallenFigureAsset().material;
+ m.onBeforeCompile=THREE.Material.prototype.onBeforeCompile;
+ m.customProgramCacheKey=THREE.Material.prototype.customProgramCacheKey;
+ m.color.set('#f2ff9e');m.roughness=.48;m.metalness=.56;m.needsUpdate=true;
+}
+if(variant==='aged'||variant==='bronze'){
+ const m=treasury.getFallenFigureAsset().material;
+ // Independent surface brackets; no map, geometry, lighting or transform changes.
+ if(variant==='aged'){m.roughness=.68;m.metalness=.59;m.color.set('#d7dcaa');}
+ else{m.roughness=.76;m.metalness=.68;m.color.set('#c6bc99');}
+}
 // Fixed fill and a lamp at the player for a repeatable clearance inspection, not a look judgement.
-scene.add(new THREE.HemisphereLight(0xffefd7,0x89745e,0.66));
-const lamp=new THREE.PointLight(0xffd5a5,8,7,2);lamp.position.set(9.90,-1.62,-40.62);scene.add(lamp);
+if(!variant)scene.add(new THREE.HemisphereLight(0xffefd7,0x89745e,0.66));
+const lamp=variant?new THREE.PointLight('#ffae54',10.5,16,1.65):new THREE.PointLight(0xffd5a5,8,7,2);
+lamp.position.set(9.90,-1.62,-40.62);scene.add(lamp);
+let hall=null;
+if(variant){
+ hall=buildPillarsUnit({seed:cfg.seed,tier:'rough'});scene.add(hall.group);
+ if(!await hall.blenderReady)throw Error('Missing neighbouring hall');hall.update(1);
+ renderer.toneMappingExposure=look.exposure.byArea.treasury;
+}
 const sim=new WalkSimulation(cfg.seed),live=liveNumbers(cfg);
 Object.assign(sim.state.walker,{x:10,y:-3.5,z:-40.162,eyeY:-3.5+live.eyeHeightM});
 sim.state.areaId='4a';pickUpTool(sim.state.tools,'prybar','main');holsterTool(sim.state.tools,'prybar');
@@ -71,12 +96,51 @@ window.jarFrame=view=>{
    parts[o.name]=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3;});
  return {view,eye,target,shell:loaded,parts,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
    png:renderer.domElement.toDataURL('image/png').split(',')[1]};
+};
+// These compare two loaded production units, not the full film or the animated hand.
+// The point source uses the carried torch's base colour, intensity, distance and decay.
+// Position is prescribed and identical between variants; there is no ambient fill.
+window.figureFrame=view=>{
+ const fixed=PILLARS_TREASURY_STILL_CAMERAS['treasury.s05'];
+ const camset={fixed:[fixed.p,fixed.lookAt,fixed.vfovDeg],walk:[[8.10,-3.5+live.eyeHeightM,-40.16],[9.51,-2.70,-41.98],53],
+  shoulder:[[9.91,-2.03,-40.99],[9.39,-2.41,-42.08],43],
+  sole:[[9.98,-3.00,-40.94],[9.63,-3.36,-41.91],42],
+  chest:[[10,-3.5+live.eyeHeightM,-40.162],[10.85,-2.62,-39.962],55],
+  neighbour:[[0,-3.5+live.eyeHeightM,-36.0],[0,-1.25,-44],53]};
+ const [eye,target,fov]=camset[view];cam.position.fromArray(eye);cam.lookAt(...target);
+ cam.fov=fov;cam.updateProjectionMatrix();lamp.position.fromArray(view==='neighbour'?eye:view==='chest'?[9.90,-1.62,-40.62]:[8.1,-1.96,-40.24]);
+ treasury.update(1);renderer.render(scene,cam);
+ const f=treasury.getFallenFigureAsset(),mesh=treasury.group.getObjectByName('treasury_toppled_statue');
+ return {view,eye,target,fov,room:roomCost(),figure:f?{url:f.url,triangles:f.triangles}:null,
+  standInVisible:mesh.visible,drawn:renderer.info.render.triangles,calls:renderer.info.render.calls,
+  jewel:treasury.group.getObjectByName('treasury_gold_scorpion_jewel').visible,
+  png:renderer.domElement.toDataURL('image/png').split(',')[1]};
+};
+window.figureContact=()=>{
+ const f=treasury.getFallenFigureAsset();if(!f)return null;
+ const shell=treasury.getBlenderAsset().object;treasury.group.updateMatrixWorld(true);
+ const v=new THREE.Vector3(),low=new THREE.Vector3(0,Infinity,0),back=new THREE.Vector3(0,0,Infinity);
+ const pts=[];let top=-Infinity,nearestWheelVertex=Infinity;
+ f.object.traverse(o=>{if(!o.isMesh)return;const pos=o.geometry.getAttribute('position');
+  for(let i=0;i<pos.count;i++){
+   v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);pts.push(v.toArray());top=Math.max(top,v.y);
+   if(v.y<low.y)low.copy(v);if(v.z<back.z)back.copy(v);
+   const w=v.clone().sub(new THREE.Vector3(8.832,-3,-41.95)).applyAxisAngle(new THREE.Vector3(1,0,0),0.18);
+   nearestWheelVertex=Math.min(nearestWheelVertex,Math.hypot(Math.hypot(w.x,w.y)-.455,w.z)-.045);
+  }});
+ const ray=(from,dir)=>new THREE.Raycaster(from,dir).intersectObject(shell,true)[0]?.point.toArray();
+ const floor=ray(low.clone().add(new THREE.Vector3(0,.15,0)),new THREE.Vector3(0,-1,0));
+ const wall=ray(back.clone().add(new THREE.Vector3(0,0,.15)),new THREE.Vector3(0,0,-1));
+ const soles=pts.filter(p=>p[1]-low.y<.002),xs=soles.map(p=>p[0]);
+ return {low:low.toArray(),back:back.toArray(),floor,wall,soleGap:floor?low.y-floor[1]:null,
+  backGap:wall?back.z-wall[2]:null,soleContactXSpan:Math.max(...xs)-Math.min(...xs),
+  crownClearance:wall?Math.min(...pts.filter(p=>p[1]>top-.10).map(p=>p[2]))-wall[2]:null,nearestWheelVertex};
 };`;
 const {outputFiles} = await build({stdin:{contents:entry,resolveDir:root,loader:'ts'},bundle:true,format:'esm',target:'es2022',loader:{'.woff2':'dataurl'},write:false,logLevel:'silent'});
 const misses=[];
 const server=createServer(async(req,res)=>{
   try {
-    if(req.url==='/') {res.setHeader('content-type','text/html');res.end('<!doctype html><meta charset="utf-8"><script type="module" src="/app.js"></script>');}
+    if(req.url==='/'||req.url.startsWith('/?figure=')) {res.setHeader('content-type','text/html');res.end('<!doctype html><meta charset="utf-8"><script type="module" src="/app.js"></script>');}
     else if(req.url==='/app.js'){res.setHeader('content-type','text/javascript');res.end(outputFiles[0].contents);}
     else if(files.has(req.url)){res.setHeader('content-type',req.url.endsWith('.glb')?'model/gltf-binary':'image/png');res.end(await readFile(files.get(req.url)));}
     else if(req.url==='/favicon.ico')res.writeHead(204).end();
@@ -89,7 +153,34 @@ try {
   const b=await launch({width:960,height:540});browser=b.browser;
   const errors=[];b.page.on('pageerror',e=>errors.push(e.message));
   b.page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-  await b.page.goto('http://127.0.0.1:'+server.address().port+'/');
+  const uri='http://127.0.0.1:'+server.address().port+'/';
+  if(['--figures','--finishes','--patina','--installed'].some(flag=>process.argv.includes(flag))){
+    const records=[];
+    const patina=process.argv.includes('--patina'), finishes=process.argv.includes('--finishes')||patina;
+    const installed=process.argv.includes('--installed');
+    for(const mode of installed?['installed-rough','installed-film']:patina?['patina']:finishes?['aged','bronze']:['control','rough','film']){
+      await b.page.goto(uri+'?figure='+mode);
+      await b.page.waitForFunction(()=>typeof window.figureFrame==='function',undefined,{timeout:60000});
+      const snap=async (view,suffix=view)=>{
+        const {png,...data}=await b.page.evaluate(v=>window.figureFrame(v),view);
+        assert.equal(data.standInVisible,mode==='control');assert.equal(!!data.figure,mode!=='control');
+        await writeFile(join(output,mode+'-'+suffix+'.png'),Buffer.from(png,'base64'));
+        return data;
+      };
+      const poses={};for(const v of ['fixed','walk','shoulder','sole','neighbour'])poses[v]=await snap(v);
+      const contact=await b.page.evaluate(()=>window.figureContact());const actions=[];
+      if(finishes){records.push({mode,poses,contact}); continue;}
+      for(const [name,act] of [['closed','none'],['open','pry_treasury_chest'],['taken','take_treasury_jewel']]){
+        const state=await b.page.evaluate(press=>{const {png,...s}=window.exhibitFrame(press);return s},name!=='closed');
+        assert.equal(state.action,act);assert.equal(state.open,name!=='closed');assert.equal(state.taken,name==='taken');
+        const frame=await snap('chest','chest-'+name);assert.equal(frame.jewel,name!=='taken');actions.push({name,state,frame});
+      }
+      records.push({mode,poses,contact,actions});console.log(mode,poses.walk.room,contact);
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(misses,[]);
+    await writeFile(join(output,installed?'installed.json':patina?'patina.json':finishes?'finishes.json':'figures.json'),JSON.stringify(records,null,2)+'\n');
+  } else {
+  await b.page.goto(uri);
   await b.page.waitForFunction(()=>typeof window.exhibitFrame==='function',undefined,{timeout:35000});
   const records=[];
   for(const [stage,open,taken] of [['closed',false,false],['open',true,false],['taken',true,true]]){
@@ -111,4 +202,5 @@ try {
   assert.deepEqual(misses,[]);assert.deepEqual(errors,[]);
   await writeFile(join(output,'records.json'),JSON.stringify(records,null,2)+'\n');
   console.log(records);
+  }
 } finally {if(browser)await browser.close();await new Promise(r=>server.close(r));}
