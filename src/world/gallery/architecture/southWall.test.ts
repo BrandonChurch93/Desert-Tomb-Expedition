@@ -3,6 +3,14 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import showcaseConfig from '../../../../config/showcase.json';
+import {
+  buildLayoutColliders,
+  KEY_ROOM_SLABS,
+  keyRoomSlabCentreY,
+  keyRoomSlabStopsWalker,
+  resolveHorizontalCollision,
+} from '../../../scenes/colliders';
 import { buildGallerySouthWallGeometry, GALLERY_SOUTH_WALL_SPEC } from './southWall';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -47,12 +55,12 @@ describe('Gallery south wall geometry (world/layout.json anchor and doorway clea
     const mesh = new THREE.Mesh(geom, mat);
     mesh.updateMatrixWorld(true);
 
-    // 6 quads = 12 triangles
-    expect(geom.index!.count).toBe(36);
+    // 17 quads (3 painted faces + 2 deep jambs + 2 soffit lips + 10 portal/pocket faces) = 34 triangles = 102 indices
+    expect(geom.index!.count).toBe(102);
 
     const raycaster = new THREE.Raycaster();
 
-    // Rays from inside Gallery (z = -75) looking +Z through the playable doorway must NOT hit the wall
+    // Rays from inside Gallery (z = -75) looking +Z through the playable doorway must NOT hit the wall or surround
     for (const x of [-0.45, -0.25, 0.0, 0.25, 0.45]) {
       for (const y of [-3.4, -2.5, -1.85, -1.55]) {
         raycaster.set(new THREE.Vector3(x, y, -75), new THREE.Vector3(0, 0, 1));
@@ -61,23 +69,38 @@ describe('Gallery south wall geometry (world/layout.json anchor and doorway clea
       }
     }
 
-    // Rays from inside Gallery (z = -75) looking +Z at left wing, right wing, and over-opening wall MUST hit at z = -70.2
-    const solidTargets: Array<[number, number]> = [
+    // Rays from inside Gallery (z = -75) looking +Z at painted wings and upper wall MUST hit at z = -70.2
+    const paintedTargets: Array<[number, number]> = [
       [-4.2, -3.0],
       [-3.0, 0.0],
       [-1.0, -2.0],
-      [-0.6, -2.0],
-      [0.0, -1.0],
       [0.0, 2.5],
-      [0.6, -2.0],
       [2.5, 0.0],
       [4.2, 2.5],
     ];
-    for (const [x, y] of solidTargets) {
+    for (const [x, y] of paintedTargets) {
       raycaster.set(new THREE.Vector3(x, y, -75), new THREE.Vector3(0, 0, 1));
       const hits = raycaster.intersectObject(mesh, false);
-      expect(hits.length, `solid wall hit at (${x}, ${y})`).toBe(1);
+      expect(hits.length, `painted wall hit at (${x}, ${y})`).toBe(1);
       expect(hits[0]!.point.z).toBeCloseTo(-70.2, 4);
+    }
+
+    // Rays from inside Gallery (z = -75) looking +Z at pilasters and overhead portcullis pocket MUST hit
+    // the stone pocket front at z = -70.40 (hiding the raised 0.30 m slab at z in [-70.36, -70.06])
+    const pocketTargets: Array<[number, number]> = [
+      [-0.6, -2.0],
+      [0.6, -2.0],
+      [-0.5, -1.0],
+      [0.0, -1.0],
+      [0.0, 0.0],
+      [0.0, 0.5],
+      [0.5, -1.0],
+    ];
+    for (const [x, y] of pocketTargets) {
+      raycaster.set(new THREE.Vector3(x, y, -75), new THREE.Vector3(0, 0, 1));
+      const hits = raycaster.intersectObject(mesh, false);
+      expect(hits.length, `pocket front hit at (${x}, ${y})`).toBeGreaterThanOrEqual(1);
+      expect(hits[0]!.point.z).toBeCloseTo(-70.4, 4);
     }
 
     // Rays from inside Key Room (z = -68) looking -Z toward Gallery must NOT hit the FrontSide Gallery face
@@ -94,5 +117,42 @@ describe('Gallery south wall geometry (world/layout.json anchor and doorway clea
 
     geom.dispose();
     mat.dispose();
+  });
+
+  it('preserves traveller clearance when open and blocks cleanly at mid (0.5) and shut (1.0) travel', () => {
+    const bodyRadius = showcaseConfig.walk.bodyWidthM / 2; // 0.20 m
+    const eyeHeight = showcaseConfig.walk.eyeHeightM; // 1.65 m
+    const floorY = GALLERY_SOUTH_WALL_SPEC.yMin; // -3.50 m
+    const farSlab = KEY_ROOM_SLABS.find((s) => s.name.test('Far door slab'))!;
+    const colliders = buildLayoutColliders();
+    const farCollider = colliders.find((c) => c.areaId === '6' && /^Far door slab/i.test(c.name))!;
+
+    // Layout specifies a 0.30 m slab; pocket hides it at z in [-70.40, -70.00]
+    expect(farCollider.size[2]).toBeCloseTo(0.3, 4);
+    expect(GALLERY_SOUTH_WALL_SPEC.doorXMax - GALLERY_SOUTH_WALL_SPEC.doorXMin).toBeGreaterThan(
+      showcaseConfig.walk.bodyWidthM,
+    );
+    expect(GALLERY_SOUTH_WALL_SPEC.doorYMax - floorY).toBeGreaterThan(eyeHeight);
+
+    // 1. Open (dropProgress = 0): traveller walks cleanly through z = -69.2 .. -72.0
+    farCollider.centre[1] = keyRoomSlabCentreY(farSlab, 0);
+    expect(keyRoomSlabStopsWalker(farSlab, 0, eyeHeight)).toBe(false);
+    for (const z of [-69.2, -69.8, -70.0, -70.15, -70.2, -70.35, -70.6, -71.5]) {
+      const res = resolveHorizontalCollision(0, floorY, z, bodyRadius, eyeHeight, colliders);
+      expect(res.collidedWith, `open clear at z=${z}`).toEqual([]);
+      expect(res.z).toBeCloseTo(z, 6);
+    }
+
+    // 2. Mid (dropProgress = 0.5) and Shut (dropProgress = 1.0): traveller is blocked from both sides
+    for (const progress of [0.5, 1.0]) {
+      farCollider.centre[1] = keyRoomSlabCentreY(farSlab, progress);
+      expect(keyRoomSlabStopsWalker(farSlab, progress, eyeHeight)).toBe(true);
+      const fromGallery = resolveHorizontalCollision(0, floorY, -70.35, bodyRadius, eyeHeight, colliders);
+      expect(fromGallery.collidedWith.some((n) => /^Far door slab/i.test(n))).toBe(true);
+      expect(fromGallery.z).toBeLessThanOrEqual(-70.499);
+      const fromKeyroom = resolveHorizontalCollision(0, floorY, -69.95, bodyRadius, eyeHeight, colliders);
+      expect(fromKeyroom.collidedWith.some((n) => /^Far door slab/i.test(n))).toBe(true);
+      expect(fromKeyroom.z).toBeGreaterThanOrEqual(-69.801);
+    }
   });
 });
