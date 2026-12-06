@@ -1449,7 +1449,6 @@ export class Engine {
       handsPair.left.setGrip('relaxed');
       toolsGroup.add(torchAsset.root);
       torchAsset.root.rotation.set(0, 0, 0);
-      this.blockout.syncTools(this.walkSim.state.tools);
     }
     const prybarRoot = toolMeshes.get('prybar');
     if (prybarRoot) {
@@ -1458,12 +1457,14 @@ export class Engine {
         handsPair.right.toolMount.add(prybarRoot);
         prybarRoot.position.set(0, 0, 0);
         prybarRoot.rotation.set(-0.24, -0.35, -0.1);
+        prybarRoot.visible = true;
       } else if (!prybarHeld && prybarRoot.parent === handsPair.right.toolMount) {
         handsPair.right.setGrip('relaxed');
         toolsGroup.add(prybarRoot);
         prybarRoot.rotation.set(0, 0, 0);
       }
     }
+    this.blockout.syncTools(this.walkSim.state.tools);
 
     // Position hands directly in world space from the performer's evaluated hand trajectories
     handsPair.root.visible = true;
