@@ -93,3 +93,6 @@ OLD CONTROLS (round 38A, the same walker's eye and indexes, no time fed: frozen)
 SIDE STILLS with the approved originals, unmarked: live-play_side_approved-LOOK_main-idle-8s_trial-idle-8s_640x360.png;
   fixed-test_escape.s12_side_approved-S12_main-4a7719c4_trial-66fda4b1_rough_640x360.png (a control between builds only; the S12 look was
   not this round's subject).
+MAIN MOVED during the round: 4a7719c4 (the unmodified shared build tested) -> a4468e49 (notes; merged into the work head ac1094dc) -> a1322716
+  (notes) -> f83ab78e (src/world/bridge/geometry.ts and its test, notes). The last two are NOT joined; `git merge-tree` of ac1094dc with
+  f83ab78e computes clean; not built, not tested.
