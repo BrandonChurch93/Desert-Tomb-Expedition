@@ -1,0 +1,81 @@
+{
+  "phase": "baseline_unchanged",
+  "initializer": "http://127.0.0.1:4177/?mode=live&tier=rough&scene=blockout&seed=1922&liveStart=burial_open",
+  "viewport": "960x540",
+  "before": {
+    "tick": 8,
+    "areaId": "8",
+    "stateId": "camp_arrival",
+    "eye": [
+      -1.312,
+      -1.35,
+      -110.25
+    ],
+    "feetY": -3,
+    "yaw": -0.95,
+    "pitch": -0.58,
+    "burialOilLit": true,
+    "sarcophagusUnlocked": true,
+    "lidProgress": 1,
+    "maskLifted": false,
+    "maskLoc": "sarcophagus",
+    "escapeActive": false,
+    "sandBurialM": 0,
+    "setBacks": 0
+  },
+  "afterDrag": {
+    "tick": 122,
+    "areaId": "8",
+    "stateId": "escape_burial_start",
+    "eye": [
+      -1.312,
+      -1.35,
+      -110.25
+    ],
+    "feetY": -3,
+    "yaw": 0.1,
+    "pitch": -0.38,
+    "burialOilLit": true,
+    "sarcophagusUnlocked": true,
+    "lidProgress": 1,
+    "maskLifted": true,
+    "maskLoc": "main_hand",
+    "escapeActive": true,
+    "sandBurialM": 0.0057,
+    "setBacks": 0
+  },
+  "afterHold": {
+    "tick": 126,
+    "areaId": "8",
+    "stateId": "escape_burial_start",
+    "eye": [
+      -1.312,
+      -1.35,
+      -110.25
+    ],
+    "feetY": -3,
+    "yaw": 0.1,
+    "pitch": -0.38,
+    "burialOilLit": true,
+    "sarcophagusUnlocked": true,
+    "lidProgress": 1,
+    "maskLifted": true,
+    "maskLoc": "main_hand",
+    "escapeActive": true,
+    "sandBurialM": 0.0115,
+    "setBacks": 0
+  },
+  "yawDelta": 1.05,
+  "pitchDelta": 0.2,
+  "yawHoldDrift": 0,
+  "pitchHoldDrift": 0,
+  "lidChanged": false,
+  "bugReproduced_maskPickedUpOnDrag": true,
+  "eventCounts": {
+    "mousedown": 1,
+    "mousemove_drag": 24,
+    "mouseup": 1,
+    "click": 1
+  },
+  "consoleErrors": []
+}

@@ -1,0 +1,52 @@
+{
+  "case": "C_fixed_deliberate_keyE",
+  "initializer": "http://127.0.0.1:4177/?mode=live&tier=rough&scene=blockout&seed=1922&liveStart=burial_open",
+  "viewport": "960x540",
+  "before": {
+    "tick": 4,
+    "areaId": "8",
+    "stateId": "camp_arrival",
+    "eye": [
+      -1.312,
+      -1.35,
+      -110.25
+    ],
+    "feetY": -3,
+    "yaw": -0.95,
+    "pitch": -0.58,
+    "burialOilLit": true,
+    "sarcophagusUnlocked": true,
+    "lidProgress": 1,
+    "maskLifted": false,
+    "maskLoc": "sarcophagus",
+    "escapeActive": false,
+    "sandBurialM": 0,
+    "setBacks": 0
+  },
+  "afterKeyE": {
+    "tick": 4,
+    "areaId": "8",
+    "stateId": "escape_burial_start",
+    "eye": [
+      -1.312,
+      -1.35,
+      -110.25
+    ],
+    "feetY": -3,
+    "yaw": -0.95,
+    "pitch": -0.58,
+    "burialOilLit": true,
+    "sarcophagusUnlocked": true,
+    "lidProgress": 1,
+    "maskLifted": true,
+    "maskLoc": "main_hand",
+    "escapeActive": true,
+    "sandBurialM": 0,
+    "setBacks": 0
+  },
+  "maskPickedUpOnKeyE": true,
+  "eventCounts": {
+    "keydown": 1
+  },
+  "consoleErrors": []
+}

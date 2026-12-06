@@ -11,6 +11,7 @@ import { DIAGNOSTICS } from './testscene/scene';
 import { HEAVY_TAKE } from './testscene/take';
 import type { Input } from './walk/state';
 import { readSessionSample } from './walk/session-read';
+import { createDragClickGuard } from './ui/drag-click-guard';
 
 const MODES = ['live', 'autopilot', 'capture', 'probe'] as const;
 const SCENES = ['blockout', 'heavy-test'] as const;
@@ -224,7 +225,7 @@ async function start() {
   const held = new Set<string>();
   let yawDelta = 0;
   let pitchDelta = 0;
-  let dragging = false;
+  const dragGuard = createDragClickGuard();
 
   if (mode === 'live') {
     void attachWebXRButton(engine);
@@ -235,6 +236,7 @@ async function start() {
     const canvas = engine.renderer.domElement;
     canvas.addEventListener('click', () => {
       if (noteUp) { noteUp = false; say(''); }
+      if (dragGuard.consumeClickSuppression()) return;
       if (document.pointerLockElement === canvas) {
         engine.interactBlockout();
       } else {
@@ -244,10 +246,12 @@ async function start() {
         }
       }
     });
-    canvas.addEventListener('mousedown', () => { dragging = true; });
-    addEventListener('mouseup', () => { dragging = false; });
+    canvas.addEventListener('mousedown', () => { dragGuard.onMouseDown(); });
+    addEventListener('mouseup', () => { dragGuard.onMouseUp(); });
     addEventListener('mousemove', (e) => {
-      if (document.pointerLockElement === canvas || dragging) {
+      const locked = document.pointerLockElement === canvas;
+      dragGuard.onMouseMove(e.movementX, e.movementY, locked);
+      if (locked || dragGuard.isDragging()) {
         yawDelta -= e.movementX * 0.0025;
         pitchDelta -= e.movementY * 0.0025;
       }
