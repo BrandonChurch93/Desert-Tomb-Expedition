@@ -1,0 +1,448 @@
+{
+  "tag": "r9-control-orig-paving",
+  "codeHash": "11ae2e17087a",
+  "timestampUtc": "2026-12-06T16:18:12.516Z",
+  "resolution": [
+    1280,
+    720
+  ],
+  "liveRealtime": {
+    "kind": "live-realtime-keyboard-mouse",
+    "reachStartMethod": "Opened ?mode=live&tier=rough&scene=blockout, stepped scripted autopilot to tick 15055 (Area 5 threshold x=0.000, z=-56.022, yaw=0.000, carried lit torch active, bridgeSwingProgress=1), then released FixedClock to real-time rAF loop. Initialized room, NOT a full manual playthrough from Dig Camp (Hall of Pillars sunbeam door and Bridge chain have no live hand/keyboard interactable yet).",
+    "liveColliderFinding": "Live KeyW walking onto the bridge stops at z=-57.16 due to static BoxCollider for 'Bronze blade 1' at rest z=-57.4 (colliders.ts does not animate moving blade colliders).",
+    "wallDurationS": 187.401,
+    "rafFrames": 110,
+    "measuredFps": 0.59,
+    "ticksAdvanced": 414,
+    "measuredTicksPerSec": 2.21,
+    "realtimeRatio": 0.037,
+    "keptRealTime": false,
+    "startState": {
+      "tick": 15055,
+      "simTimeS": 250.9167,
+      "areaId": "5",
+      "pos": [
+        0,
+        -3.5,
+        -56.0217
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "pitch": -0.1,
+      "bridgeSwingProgress": 1,
+      "bridgeOilBasinLit": true,
+      "bridgeFarBowlsLit": true,
+      "escapeActive": false
+    },
+    "endState": {
+      "tick": 15469,
+      "simTimeS": 257.8167,
+      "areaId": "5",
+      "pos": [
+        0.1268,
+        -3.5,
+        -55.7683
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.0369,
+      "pitch": 0.3,
+      "bridgeSwingProgress": 1,
+      "bridgeOilBasinLit": true,
+      "bridgeFarBowlsLit": true,
+      "escapeActive": false
+    },
+    "shots": {
+      "01-start-threshold": {
+        "file": "r9-control-orig-paving-live-01-start-threshold.png",
+        "wallS": 9.013,
+        "tick": 15074,
+        "simTimeS": 251.2333,
+        "areaId": "5",
+        "pos": [
+          0,
+          -3.5,
+          -56.0217
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "bridgeSwingProgress": 1,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "escapeActive": false,
+        "bytes": 928853,
+        "sha256": "72c464e22dfa4872e18d0614e1c8bd81bda621d3081a74ca71b9da0229e1f1f1"
+      },
+      "02-deck-pause": {
+        "file": "r9-control-orig-paving-live-02-deck-pause.png",
+        "wallS": 43.112,
+        "tick": 15138,
+        "simTimeS": 252.3,
+        "areaId": "5",
+        "pos": [
+          0,
+          -3.5,
+          -56.975
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "bridgeSwingProgress": 1,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "escapeActive": false,
+        "bytes": 915548,
+        "sha256": "a13eeb44617fd197011c69c082f6c236089d1eaa1639920c1ef5ab3a6bc97b4f"
+      },
+      "03-deck-look-down": {
+        "file": "r9-control-orig-paving-live-03-deck-look-down.png",
+        "wallS": 75.033,
+        "tick": 15206,
+        "simTimeS": 253.4333,
+        "areaId": "5",
+        "pos": [
+          0,
+          -3.5,
+          -56.975
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.6,
+        "bridgeSwingProgress": 1,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "escapeActive": false,
+        "bytes": 535113,
+        "sha256": "4fcf2dea84bd1adceeb246bd78ad3e3d3562dedef1b4574c72d510899d742e53"
+      },
+      "04-deck-look-up": {
+        "file": "r9-control-orig-paving-live-04-deck-look-up.png",
+        "wallS": 104.714,
+        "tick": 15269,
+        "simTimeS": 254.4833,
+        "areaId": "5",
+        "pos": [
+          0,
+          -3.5,
+          -56.975
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": 0.3,
+        "bridgeSwingProgress": 1,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "escapeActive": false,
+        "bytes": 899978,
+        "sha256": "662bcf2dc62111dbd4b1e9dc040c2d3c1e0ddda6c848d7367f35418d994339b9"
+      },
+      "05-turn-back": {
+        "file": "r9-control-orig-paving-live-05-turn-back.png",
+        "wallS": 149.058,
+        "tick": 15401,
+        "simTimeS": 256.6833,
+        "areaId": "5",
+        "pos": [
+          0,
+          -3.5,
+          -56.975
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.0369,
+        "pitch": 0.3,
+        "bridgeSwingProgress": 1,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "escapeActive": false,
+        "bytes": 871716,
+        "sha256": "a2e6d169d0cff6efbe4d694dd024308a1e9fcb406a7f1ef76053249109964e48"
+      },
+      "06-returned-threshold": {
+        "file": "r9-control-orig-paving-live-06-returned-threshold.png",
+        "wallS": 187.398,
+        "tick": 15469,
+        "simTimeS": 257.8167,
+        "areaId": "5",
+        "pos": [
+          0.1268,
+          -3.5,
+          -55.7683
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.0369,
+        "pitch": 0.3,
+        "bridgeSwingProgress": 1,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "escapeActive": false,
+        "bytes": 928027,
+        "sha256": "dcd5d542d58558fa61a55bc0c2238dd7731eac872429bf852ea737b184c68d7e"
+      }
+    }
+  },
+  "offlineFixedTick": {
+    "note": "Deterministic 60 Hz fixed-tick playback of the exact same live-step input sequence (separated from real-time play; NOT ordinary live play).",
+    "threshold": {
+      "seqName": "threshold",
+      "initState": {
+        "tick": 15048,
+        "simTimeS": 250.8,
+        "areaId": "5",
+        "pos": [
+          0,
+          -3.5,
+          -56.0433
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "bridgeSwingProgress": 1,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "escapeActive": false
+      },
+      "clip": {
+        "file": "r9-control-orig-paving-offline-threshold-1x.mp4",
+        "frames": 66,
+        "fps": 10,
+        "ticksPerFrame": 6,
+        "playbackSpeed": 1,
+        "durationS": 6.6,
+        "bytes": 2407753,
+        "sha256": "b5a4c40c4f07fb798c98510155b83769923948c65f5102f163a4d0913131cd84"
+      },
+      "stills": {
+        "thresh-01-entry": {
+          "file": "r9-control-orig-paving-thresh-01-entry.png",
+          "offsetTick": 0,
+          "tick": 15048,
+          "simTimeS": 250.8,
+          "areaId": "5",
+          "pos": [
+            0,
+            -3.5,
+            -56.0433
+          ],
+          "eyeY": -1.85,
+          "yaw": 0,
+          "pitch": -0.1,
+          "bridgeSwingProgress": 1,
+          "bridgeOilBasinLit": true,
+          "bridgeFarBowlsLit": true,
+          "escapeActive": false,
+          "drawCalls": 681,
+          "bytes": 1071340,
+          "sha256": "aab69767f1dd8b209b8f28b169a88cb21597adc105dfc11aa360baa15a129910"
+        },
+        "thresh-02-look-down": {
+          "file": "r9-control-orig-paving-thresh-02-look-down.png",
+          "offsetTick": 126,
+          "tick": 15174,
+          "simTimeS": 252.9,
+          "areaId": "5",
+          "pos": [
+            0,
+            -3.5,
+            -57.16
+          ],
+          "eyeY": -1.85,
+          "yaw": 0,
+          "pitch": -0.94,
+          "bridgeSwingProgress": 1,
+          "bridgeOilBasinLit": true,
+          "bridgeFarBowlsLit": true,
+          "escapeActive": false,
+          "drawCalls": 56,
+          "bytes": 360285,
+          "sha256": "294a4652bfba2a01ed44d6899ca476cc4d10bd49e9ad5c8c0c7e6f8bbbcefd15"
+        },
+        "thresh-03-look-up": {
+          "file": "r9-control-orig-paving-thresh-03-look-up.png",
+          "offsetTick": 174,
+          "tick": 15222,
+          "simTimeS": 253.7,
+          "areaId": "5",
+          "pos": [
+            0,
+            -3.5,
+            -57.16
+          ],
+          "eyeY": -1.85,
+          "yaw": -0.1571,
+          "pitch": -0.1,
+          "bridgeSwingProgress": 1,
+          "bridgeOilBasinLit": true,
+          "bridgeFarBowlsLit": true,
+          "escapeActive": false,
+          "drawCalls": 189,
+          "bytes": 1089986,
+          "sha256": "628b3fa5ccf418049d0cdcb3984aa4fd62f375919b4ae7d5a22019661d7f4b65"
+        },
+        "thresh-04-returned": {
+          "file": "r9-control-orig-paving-thresh-04-returned.png",
+          "offsetTick": 378,
+          "tick": 15426,
+          "simTimeS": 257.1,
+          "areaId": "5",
+          "pos": [
+            0,
+            -3.5,
+            -55.21
+          ],
+          "eyeY": -1.85,
+          "yaw": -3.1416,
+          "pitch": -0.1,
+          "bridgeSwingProgress": 1,
+          "bridgeOilBasinLit": true,
+          "bridgeFarBowlsLit": true,
+          "escapeActive": false,
+          "drawCalls": 106,
+          "bytes": 1002750,
+          "sha256": "4ee10401a7cd7e6a1e262373a4434bb59524a97095434f2047330d12f0c7482f"
+        }
+      }
+    },
+    "midspan": {
+      "seqName": "midspan",
+      "initState": {
+        "tick": 15255,
+        "simTimeS": 254.25,
+        "areaId": "5",
+        "pos": [
+          0,
+          -3.5,
+          -59
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "bridgeSwingProgress": 1,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "escapeActive": false
+      },
+      "clip": {
+        "file": "r9-control-orig-paving-offline-midspan-1x.mp4",
+        "frames": 72,
+        "fps": 10,
+        "ticksPerFrame": 6,
+        "playbackSpeed": 1,
+        "durationS": 7.2,
+        "bytes": 2274924,
+        "sha256": "6647a1974e3c42725804d975796a95491e39c8dd79a6536f4b04a1258b7a05db"
+      },
+      "stills": {
+        "mid-01-walk": {
+          "file": "r9-control-orig-paving-mid-01-walk.png",
+          "offsetTick": 0,
+          "tick": 15255,
+          "simTimeS": 254.25,
+          "areaId": "5",
+          "pos": [
+            0,
+            -3.5,
+            -59
+          ],
+          "eyeY": -1.85,
+          "yaw": 0,
+          "pitch": -0.1,
+          "bridgeSwingProgress": 1,
+          "bridgeOilBasinLit": true,
+          "bridgeFarBowlsLit": true,
+          "escapeActive": false,
+          "drawCalls": 676,
+          "bytes": 1050020,
+          "sha256": "0b65c0eb89ba32d6d880914f6d28b0f35556a2a42c58bd13aad85a53f5b595cb"
+        },
+        "mid-02-look-down": {
+          "file": "r9-control-orig-paving-mid-02-look-down.png",
+          "offsetTick": 114,
+          "tick": 15369,
+          "simTimeS": 256.15,
+          "areaId": "5",
+          "pos": [
+            0,
+            -3.5,
+            -60.1583
+          ],
+          "eyeY": -1.85,
+          "yaw": 0,
+          "pitch": -0.94,
+          "bridgeSwingProgress": 1,
+          "bridgeOilBasinLit": true,
+          "bridgeFarBowlsLit": true,
+          "escapeActive": false,
+          "drawCalls": 57,
+          "bytes": 525941,
+          "sha256": "f8e3d5f91f10e1bee7439669eb5f46b732217d71429cbebe06b7ab910b5bf474"
+        },
+        "mid-03-look-up": {
+          "file": "r9-control-orig-paving-mid-03-look-up.png",
+          "offsetTick": 174,
+          "tick": 15429,
+          "simTimeS": 257.15,
+          "areaId": "5",
+          "pos": [
+            0,
+            -3.5,
+            -60.1583
+          ],
+          "eyeY": -1.85,
+          "yaw": 0,
+          "pitch": -0.1,
+          "bridgeSwingProgress": 1,
+          "bridgeOilBasinLit": true,
+          "bridgeFarBowlsLit": true,
+          "escapeActive": false,
+          "drawCalls": 184,
+          "bytes": 847977,
+          "sha256": "df524cfaff3320bab21baf94a2b2d6b79c6c595542bfc99cebf668aa35c8fc31"
+        },
+        "mid-04-look-back-blades": {
+          "file": "r9-control-orig-paving-mid-04-look-back-blades.png",
+          "offsetTick": 330,
+          "tick": 15585,
+          "simTimeS": 259.75,
+          "areaId": "5",
+          "pos": [
+            0,
+            -3.5,
+            -60.1583
+          ],
+          "eyeY": -1.85,
+          "yaw": -3.1416,
+          "pitch": -0.1,
+          "bridgeSwingProgress": 1,
+          "bridgeOilBasinLit": true,
+          "bridgeFarBowlsLit": true,
+          "escapeActive": false,
+          "drawCalls": 120,
+          "bytes": 1021393,
+          "sha256": "750a3e34e70b9a146da20b2fea26485214fb045731be3cd52c6bfb36eb3f98d8"
+        },
+        "mid-05-return-midspan": {
+          "file": "r9-control-orig-paving-mid-05-return-midspan.png",
+          "offsetTick": 408,
+          "tick": 15663,
+          "simTimeS": 261.05,
+          "areaId": "5",
+          "pos": [
+            0,
+            -3.5,
+            -59.14
+          ],
+          "eyeY": -1.85,
+          "yaw": -3.1416,
+          "pitch": -0.1,
+          "bridgeSwingProgress": 1,
+          "bridgeOilBasinLit": true,
+          "bridgeFarBowlsLit": true,
+          "escapeActive": false,
+          "drawCalls": 116,
+          "bytes": 1032798,
+          "sha256": "55cca7a7e075ad0828a631efae1d0862799d0c1cf72b0ca9e098ea577044ffd2"
+        }
+      }
+    }
+  }
+}
