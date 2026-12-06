@@ -984,7 +984,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; 101 MiB free. Keep project media, notes and stock Blender archive. No large local builds, captures or King 7 bake.
+- The lead's disk: 20 GB; 99 MiB free. Keep project media, notes and stock Blender archive. No large local builds, captures or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -2840,6 +2840,10 @@ none
   - 1:01 AM MT: Player-height study loaded the actual treasury shell and used both live actions. Jewel removal changed 6,571 pixels; the lining stayed. The prior walking trial changed 11,508 pixels at its own walker camera.
   - 1:01 AM MT: Inspected moving paving: the first pass has stronger joints, orange stone and a dark comb beside the plinth. The static escape hall is too dark above; all fires lit wash out the stone.
   - 1:01 AM MT: Compared King 1 under gallery light, the canyon, far door, leaning figure and moving torch. The under-lip line persists; revised figure still lacks weight. All ten builders supplied. No visual acceptance or publication.
+  - 1:03 AM MT: compaction, the two-hundred-and-second; the picture check passed. Reflection and treasury art pushed; revised lid clearance tested; clock ticked; pictures verified and staged, delivery pending.
+  - 1:03 AM MT: Status 157: all 73 attachments acknowledged. Compared decoded delivery copies before releasing scratch; summed free-space change 188,854,272 bytes. Confirmed all 184 original records remain. Older duplicates already delivered. No publication.
+  - 1:03 AM MT: Delivery began before this card was reread; some copies were decoded before the reading. No paid call, publication or loss of originals. The checked originals remain available.
+  - 1:03 AM MT: After tick: torch fingertips, key-room jam, escape playback, exterior controls and pillar doorway trials returned. Unmarked comparisons queued for the next update. Treasury builder received the corrected lid and clearance test.
 
 ## From planning (Dec 1, 2026)
 
