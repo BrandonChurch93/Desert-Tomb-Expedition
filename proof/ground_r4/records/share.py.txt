@@ -1,0 +1,34 @@
+# share.py: files under out/work (and dist) that are byte for byte the same are made to share one copy by hard links.
+# No content changes, no file is removed from its place. Only files of 64 KB and more are looked at.
+import os, hashlib, collections, sys
+roots=['/home/user/workspace/dte/out/work','/home/user/workspace/dte/dist']
+by=collections.defaultdict(list)
+for r in roots:
+    for root,ds,fs in os.walk(r):
+        for f in fs:
+            p=os.path.join(root,f)
+            try:
+                st=os.lstat(p)
+            except OSError: continue
+            if os.path.islink(p) or st.st_size<65536: continue
+            by[st.st_size].append((p,st.st_ino))
+freed=0; n=0
+def h(p):
+    m=hashlib.sha256()
+    with open(p,'rb') as f:
+        for c in iter(lambda: f.read(1<<20),b''): m.update(c)
+    return m.hexdigest()
+for size,ps in by.items():
+    inos={}
+    for p,i in ps: inos.setdefault(i,[]).append(p)
+    if len(inos)<2: continue
+    hs={}
+    for i,pl in inos.items():
+        k=h(pl[0])
+        if k in hs:
+            keep=hs[k]
+            for p in pl:
+                t=p+'.sharetmp'; os.link(keep,t); os.replace(t,p)
+            freed+=size; n+=1
+        else: hs[k]=pl[0]
+print('copies made to share: %d, freed MB %d'%(n,freed//2**20))

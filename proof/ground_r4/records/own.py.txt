@@ -1,0 +1,34 @@
+# own.py <record json> [<frames dir> <tag>]: which mesh a picture point belongs to (the first surface a ray from the eye meets), with the
+# picture's own colour there (mean of 5x5 pixels). "Orange" = red over 120 and green under 0.66 of red (the strip's sand
+# is 0.44 to 0.58, the pale drift and camp sand 0.74 to 0.78). Ground = met lower than 0.25 m over the floor (-1.2).
+# Nothing is drawn on any picture.
+import sys, json, collections, numpy as np
+from PIL import Image
+rec=json.load(open(sys.argv[1])); FD=sys.argv[2] if len(sys.argv)>2 else '/home/user/workspace/dte/out/work/ground_r4/frames'; tag=sys.argv[3] if len(sys.argv)>3 else rec['tag']
+names=rec['names']; tot=collections.defaultdict(lambda: [0,0,np.zeros(3),np.zeros(3)])
+print('build',rec['build'])
+for v in rec['views']:
+    if v['part']!='own': continue
+    im=np.asarray(Image.open('%s/%s_own_%s.png'%(FD,tag,v['name'])).convert('RGB')).astype(float); H,W=im.shape[:2]; nx,ny,m=v['net']
+    by=collections.defaultdict(lambda: [0,0,np.zeros(3),np.zeros(3),[]]); n=0; orange=0; og=0
+    for i,j,mi,d,hy,hx,hz in v['rays']:
+        px=int((1+(-m+2*m*i/(nx-1)))/2*W); py=int((1-(-m+2*m*j/(ny-1)))/2*H); px=min(W-3,max(2,px)); py=min(H-3,max(2,py))
+        c=im[py-2:py+3,px-2:px+3].reshape(-1,3).mean(0); n+=1
+        isor = c[0]>120 and c[1]<0.66*c[0]
+        if mi<0: continue
+        ground = hy is not None and hy < -0.95
+        if isor: orange+=1
+        if not ground: continue
+        b=by[names[mi]]; b[0]+=1; b[2]+=c
+        if isor: b[1]+=1; b[3]+=c; b[4].append(d); og+=1
+    print('\n## %s  (eye %s): %d points; orange %d (%.1f %% of the picture), of them on the ground %d (%.1f %%)'%(v['name'],[round(x,2) for x in v['eye']],n,orange,100*orange/n,og,100*og/n))
+    print('| mesh (ground only) | points | %% of picture | mean colour | orange points | %% of the ground\'s orange | mean colour of its orange | its orange is this far off (m) |\n|---|---|---|---|---|---|---|---|')
+    for k,b in sorted(by.items(),key=lambda kv:-kv[1][1]):
+        if b[0]<5: continue
+        print('| %s | %d | %.1f | %s | %d | %.1f | %s | %s |'%(k,b[0],100*b[0]/n,np.round(b[2]/b[0]).astype(int).tolist(),b[1],100*b[1]/max(1,og),(np.round(b[3]/b[1]).astype(int).tolist() if b[1] else '-'),('%.1f to %.1f'%(min(b[4]),max(b[4])) if b[1] else '-')))
+        t=tot[k]; t[0]+=b[0]; t[1]+=b[1]
+mats=rec['views'][0].get('mats',{})
+print('\n## the meshes named above, as the page holds them')
+for k in sorted(tot):
+    q=mats.get(k); 
+    if q: print('- %s: unit %s, part %s, parent %s, colour per point %s; material %s'%(k,q['unit'],q['partId'],q['parent'],q['hasColorAttr'],json.dumps(q['materials'])))

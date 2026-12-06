@@ -1,0 +1,14 @@
+#!/bin/bash
+# film4.sh: round 4's matched moving comparison from the probe's path pictures, two panels in one row, unmarked, no sound,
+# each 640x360 (the probe's own size) with a thin black gap: R3 candidate (unaltered) | R4 trial.
+# The same camera in each, carried along the route's middle every 0.25 m: walking in from the bend to the court's
+# mouth (pictures 40 to 96, run 24 to 10), then walking out again (pictures 97 to 161, run 10 to 26). 5.2 pictures a second: 0.25 m a picture at the walking speed of 1.3 m/s, so the walk plays at its own speed.
+cd /home/user/workspace/dte; G=out/work/ground_r4; R=out/work/ground_r3
+part() { # <first> <count> <out>
+  ffmpeg -y -loglevel error -framerate 26/5 -start_number $1 -i $R/path_rf/rf_%04d.png -framerate 26/5 -start_number $1 -i $G/path_rg/rg_%04d.png \
+   -filter_complex "[0:v]pad=646:360:0:0:black[a];[a][1:v]hstack=inputs=2[v]" -map "[v]" -frames:v $2 -an -c:v libx264 -crf 14 -preset medium -pix_fmt yuv420p $3
+}
+part 40 57 $G/tmp/film_in.mp4; part 97 65 $G/tmp/film_out.mp4
+printf "file 'film_in.mp4'\nfile 'film_out.mp4'\n" > $G/tmp/film_list.txt
+ffmpeg -y -loglevel error -f concat -safe 0 -i $G/tmp/film_list.txt -c copy -movflags +faststart $G/ev/ground_r4_path_r3candidate_trial.mp4
+ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,nb_frames,codec_type -of default=nw=1 $G/ev/ground_r4_path_r3candidate_trial.mp4

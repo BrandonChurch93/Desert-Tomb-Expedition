@@ -1,0 +1,17 @@
+# where.py: of the picture points that differ between the R3 candidate and the trial (any channel by more than 2), which mesh
+# the nearest point of the trial's ray net first meets. No picture is made.
+import json, numpy as np, collections
+from PIL import Image
+G='/home/user/workspace/dte/out/work/ground_r4/'
+rec=json.load(open(G+'g_rg_own.json')); names=rec['names']
+for v in rec['views']:
+    a=np.asarray(Image.open(G+'frames/rf_own_%s.png'%v['name']).convert('RGB')).astype(int); b=np.asarray(Image.open(G+'frames/rg_own_%s.png'%v['name']).convert('RGB')).astype(int)
+    d=np.abs(a-b).max(2)>2
+    if not d.any(): print('%s: no picture point differs'%v['name']); continue
+    H,W=d.shape; nx,ny,m=v['net']; net=-np.ones((ny,nx),int)
+    for i,j,mi,*_ in v['rays']: net[j,i]=mi
+    ys,xs=np.nonzero(d)
+    ii=np.clip(np.rint(((xs+0.5)/W*2-1+m)/(2*m)*(nx-1)).astype(int),0,nx-1); jj=np.clip(np.rint((1-(ys+0.5)/H*2+m)/(2*m)*(ny-1)).astype(int),0,ny-1)
+    c=collections.Counter(names[k] if k>=0 else 'nothing' for k in net[jj,ii])
+    big=np.abs(a-b).max(2)>8; cb=collections.Counter(names[k] if k>=0 else 'nothing' for k in net[jj,ii][big[ys,xs]])
+    print('%s: %d points differ; by first mesh: %s; of those more than 8 apart (%d): %s'%(v['name'],d.sum(),dict(c.most_common(4)),big.sum(),dict(cb.most_common(4))))

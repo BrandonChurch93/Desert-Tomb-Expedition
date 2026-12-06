@@ -1,0 +1,12 @@
+run11_in: 20151 points differ; by first mesh: {'camp_sand_terrain_court': 19358, 'front_sand_drifts_hero': 793}; of those more than 8 apart (14759): {'camp_sand_terrain_court': 14172, 'front_sand_drifts_hero': 587}
+run16_in: 15728 points differ; by first mesh: {'camp_sand_terrain_court': 15117, 'front_loose_rocks_hero': 264, 'front_sand_drifts_hero': 218, 'camp_canyon_cliffs_hero': 120}; of those more than 8 apart (12796): {'camp_sand_terrain_court': 12246, 'front_loose_rocks_hero': 262, 'front_sand_drifts_hero': 195, 'camp_canyon_cliffs_hero': 93}
+run25_in: 541 points differ; by first mesh: {'camp_sand_terrain_court': 489, 'front_loose_rocks_hero': 37, 'camp_canyon_cliffs_hero': 9, 'front_sand_drifts_hero': 6}; of those more than 8 apart (220): {'camp_sand_terrain_court': 173, 'front_loose_rocks_hero': 37, 'camp_canyon_cliffs_hero': 9, 'front_sand_drifts_hero': 1}
+run10_out: no picture point differs
+run14_out: no picture point differs
+run18_out: no picture point differs
+view_front_test: 17555 points differ; by first mesh: {'camp_sand_terrain_court': 16936, 'front_sand_drifts_hero': 619}; of those more than 8 apart (11571): {'camp_sand_terrain_court': 11127, 'front_sand_drifts_hero': 444}
+run8_in: 1390 points differ; by first mesh: {'camp_sand_terrain_court': 1199, 'front_sand_drifts_hero': 191}; of those more than 8 apart (158): {'camp_sand_terrain_court': 108, 'front_sand_drifts_hero': 50}
+run20_in: 406 points differ; by first mesh: {'camp_sand_terrain_court': 302, 'camp_canyon_cliffs_hero': 53, 'front_sand_drifts_hero': 51}; of those more than 8 apart (196): {'camp_sand_terrain_court': 121, 'front_sand_drifts_hero': 40, 'camp_canyon_cliffs_hero': 35}
+run4_out: 5122 points differ; by first mesh: {'camp_sand_terrain_court': 4953, 'camp_canyon_cliffs_hero': 107, 'front_canyon_court_ground': 44, 'front_sand_drifts_hero': 14}; of those more than 8 apart (4768): {'camp_sand_terrain_court': 4618, 'camp_canyon_cliffs_hero': 107, 'front_canyon_court_ground': 27, 'front_sand_drifts_hero': 13}
+view_camp_test: no picture point differs
+view_exterior_camp: no picture point differs

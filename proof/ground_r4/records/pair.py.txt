@@ -1,0 +1,27 @@
+# pair.py: the passage by keys in two builds, picture pairs for a side-by-side clip. For each recorded moment of the
+# R3 candidate's passage in the legs that cross the court, the trial's moment of the same leg nearest in z is put
+# beside it (the two passages' ticks differ a little run to run, so moments are matched by place, not by number).
+# Pictures are joined unmarked, 960x540 each with a thin black gap. Writes tmp/pair_<part>_%04d.png and a list.
+import json, sys, os
+from PIL import Image
+R='/home/user/workspace/dte/out/work/'; G=R+'ground_r4/'
+a=json.load(open(R+'route_r1/probe_rf_full.json')); b=json.load(open(R+'route_r1/probe_rg_full.json'))
+legs=sorted({f['leg'] for f in a['moving']}); print('legs with moving pictures:',legs)
+want={'in':['walk_in_z20','walk_in_z18','walk_in_z11','walk_court_z7'],'out':['walk_out_z11','walk_out_z18','walk_out_z20','walk_out_bend']}  # the walked legs through the court, in the order walked
+os.makedirs(G+'tmp/pairs',exist_ok=True); rows=[]
+for part,ls in want.items():
+    k=0
+    for f in a['moving']:
+        if f['leg'] not in ls: continue
+        cand=[g for g in b['moving'] if g['leg']==f['leg']]
+        if not cand: continue
+        g=min(cand,key=lambda g:(g['z']-f['z'])**2+(g.get('x',0)-f.get('x',0))**2)
+        pa=R+'ground_r3/full_rf/rf_full_%s.png'%f['n']; pb=G+'full_rg/rg_full_%s.png'%g['n']
+        if not (os.path.exists(pa) and os.path.exists(pb)): continue
+        A=Image.open(pa).convert('RGB'); B=Image.open(pb).convert('RGB'); o=Image.new('RGB',(A.width+6+B.width,A.height)); o.paste(A,(0,0)); o.paste(B,(A.width+6,0))
+        o.save(G+'tmp/pairs/pair_%s_%04d.png'%(part,k)); rows.append((part,k,f['leg'],f['n'],f['z'],g['n'],g['z'])); k+=1
+    print(part,k,'pairs')
+with open(G+'ev/passage_pairs.txt','w') as f:
+    f.write('# part | pair | leg | R3 candidate picture, z | trial picture, z\n')
+    for r in rows: f.write('%s | %04d | %s | rf_full_%s.png, %.2f | rg_full_%s.png, %.2f\n'%r)
+print('largest z gap in a pair: %.2f m'%max(abs(r[4]-r[6]) for r in rows))

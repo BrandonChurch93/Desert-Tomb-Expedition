@@ -1,0 +1,8 @@
+07:00:14 rf own exit 0
+07:02:31 rf rough-tier own exit 0
+07:17:57 rf own2 exit 0
+07:20:11 rg own exit 0
+07:28:33 rg stations exit 0
+07:33:44 rf own3 exit 0
+07:34:17 rg path exit 0
+07:43:27 rg passage exit 0

@@ -1,0 +1,10 @@
+{
+  "project": "Desert Tomb Expedition",
+  "madeAtMountainTime": "Dec 6, 2026, 7:44:04 AM MST",
+  "commit": "482655f3762ab41e4da981f6e10b30b022730257",
+  "branch": "agent/camp-ground-court-r2",
+  "workingTreeClean": true,
+  "codeHash": "d5e2649b7792c74d1dd14e8d72171a94c4319543dd4f3dd91f6160234bc385d5",
+  "what": "npm run build",
+  "buildSeconds": 20.2
+}

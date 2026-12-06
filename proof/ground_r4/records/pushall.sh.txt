@@ -1,0 +1,22 @@
+#!/bin/bash
+# pushall.sh: round 4's pictures, films, records and scripts to the proof branch (copies; the manifest lists every file)
+cd /home/user/workspace/dte; G=out/work/ground_r4; P=proof/ground_r4
+args=()
+for v in run11_in run16_in run25_in run10_out run14_out run18_out view_front_test run8_in run20_in run4_out view_camp_test view_exterior_camp; do
+  args+=("$P/own/rf_own_$v.png=$G/frames/rf_own_$v.png" "$P/own/rg_own_$v.png=$G/frames/rg_own_$v.png"); done
+for v in run11_in run14_out run18_out; do args+=("$P/own_rough_tier/rfrough_own_$v.png=$G/frames/rfrough_own_$v.png"); done
+for v in run8_in run20_in run4_out view_camp_test view_exterior_camp; do args+=("$P/void/rf_own2_$v.png=$G/keep/rf_own2_$v.png"); done
+for v in run11_in run16_in run8_in run4_out run14_out view_front_test; do args+=("$P/compare/${v}_r3candidate_then_trial.png=$G/ev/${v}_r3candidate_then_trial.png"); done
+args+=("$P/compare/passage_live_walk_in_z14_z10_z7_r3candidate_then_trial.png=$G/ev/passage_live_walk_in_z14_z10_z7_r3candidate_then_trial.png" "$P/compare/passage_live_walk_out_r3candidate_then_trial.png=$G/ev/passage_live_walk_out_r3candidate_then_trial.png")
+args+=("$P/film/ground_r4_path_r3candidate_trial.mp4=$G/ev/ground_r4_path_r3candidate_trial.mp4" "$P/film/ground_r4_passage_walk_r3candidate_trial.mp4=$G/ev/ground_r4_passage_walk_r3candidate_trial.mp4")
+for f in cmp_rf_rg.md own_rf.md own_rfrough.md drift_rf.txt where.txt counts.md walk.txt passage_rg.txt passage_pairs.txt; do args+=("$P/records/$f=$G/ev/$f"); done
+args+=("$P/records/g_rf_own3.json.gz=$G/g_rf_own3.json.gz" "$P/records/g_rg_own.json.gz=$G/g_rg_own.json.gz" "$P/records/g_rfrough_own_rough.json.gz=$G/g_rfrough_own_rough.json.gz" "$P/records/g_rf_own2_void.json.gz=$G/g_rf_own2.json.gz")
+args+=("$P/records/g_rg_stations.json=$G/g_rg_stations.json" "$P/records/g_rg_path.json=$G/g_rg_path.json" "$P/records/probe_rg_full.json=out/work/route_r1/probe_rg_full.json" "$P/records/full_rg.log.txt=$G/full_rg.log")
+args+=("$P/records/build_rg.log.txt=$G/build_rg.log" "$P/records/build_record_rg.json=$G/dist_rg/build-record.json" "$P/records/build_record_gate.json=$G/dist_gate/build-record.json" "$P/records/build_record_r3candidate.json=out/work/ground_r3/dist_rf/build-record.json")
+args+=("$P/records/gate_typecheck.log.txt=$G/gates/typecheck.log" "$P/records/gate_vitest.log.txt=$G/gates/vitest.log" "$P/records/gate_build.log.txt=$G/gates/build.log" "$P/records/gate_dist_check.log.txt=$G/gates/dist-check.log")
+for f in gprobe4.mjs step.sh own.py cmp4.py where.py drift.py dump_front.mjs an4.py pair.py film4.sh build.sh share.py push4.py pushall.sh; do args+=("$P/records/$f.txt=$G/$f"); done
+args+=("$P/records/progress.txt=$G/progress.txt")
+for a in "${args[@]}"; do s="${a#*=}"; [ -f "$s" ] || echo "MISSING $s"; done
+[ "$1" = "check" ] && { echo "${#args[@]} files"; exit 0; }
+python3 $G/push4.py "Ground round 4: who owns the orange band, the one colour trial beside the R3 candidate, controls, coverage, passage, films, records" "${args[@]}"
+git ls-remote origin agent/front-quality-r1-proof

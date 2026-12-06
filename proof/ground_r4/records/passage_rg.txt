@@ -1,0 +1,40 @@
+build None frames 334 wall s 545.506
+frames in the canyon (z<29): 203 | eye inside a mesh: 0 | first drawn surface nearer than 0.6 m: 0
+least first-drawn distance in the canyon: (2.7234, '0139', 'run_out_bend')
+ leg run_in_z20 reached 0.004 20.067 tick 1063
+ leg run_in_z18 reached 0.001 17.987 tick 1147
+ leg run_in_z11 reached 0 10.88 tick 1343
+ leg run_court_z7 reached 0 6.893 tick 1472
+ leg run_out_z11 reached 0 11.053 tick 1568
+ leg run_out_z18 reached 0 17.987 tick 1753
+ leg run_out_z20 reached 0.001 20.067 tick 1822
+ leg run_out_bend reached 0 22.147 tick 1894
+ leg walk_in_z20 reached 0 20.002 tick 1993
+ leg walk_in_z18 reached 0 17.943 tick 2112
+ leg walk_in_z11 reached 0 11.075 tick 2461
+ leg walk_court_z7 reached 0.001 7.175 tick 2667
+ leg walk_out_z11 reached 0 10.923 tick 2840
+ leg walk_out_z18 reached 0.001 18.008 tick 3188
+ leg walk_out_z20 reached 0 20.11 tick 3318
+ leg walk_out_bend reached 0 21.952 tick 3436
+ leg out_bent_2m reached 1.17 23.671 tick 3484
+ leg out_bent_5m reached 2.785 25.979 tick 3549
+ leg out_mouth reached 4.576 28.534 tick 3625
+ leg out_10m_outside_mouth reached 11.042 36.345 tick 3859
+ leg out_camp_2 reached 25.723 50.209 tick 4329
+ leg out_camp_start reached 25.549 55.189 tick 4444
+ key {'tick': 1894, 'key': 'ShiftLeft up (walking)'}
+ key {'tick': 3436, 'key': 'ShiftLeft down (running)'}
+ station run_in_z20 at 0.004 20.067 eye y 0.44999999999999996 first drawn (13.9927, 'front_sand_drifts_hero') inside []
+ station run_in_z18 at 0.001 17.987 eye y 0.44999999999999996 first drawn (13.1363, 'front_sand_drifts_hero') inside []
+ station run_in_z11 at 0.0 10.88 eye y 0.44999999999999996 first drawn (9.1208, 'front_sand_drifts_hero') inside []
+ station run_out_z11 at 0.0 11.053 eye y 0.44999999999999996 first drawn (13.9376, 'camp_canyon_cliffs_hero') inside []
+ station run_out_z18 at -0.0 17.987 eye y 0.44999999999999996 first drawn (6.9427, 'camp_canyon_cliffs_hero') inside []
+ station run_out_z20 at 0.001 20.067 eye y 0.44999999999999996 first drawn (4.8364, 'camp_canyon_cliffs_hero') inside []
+ station walk_in_z20 at -0.0 20.002 eye y 0.44999999999999996 first drawn (13.9538, 'front_sand_drifts_hero') inside []
+ station walk_in_z18 at 0.0 17.943 eye y 0.44999999999999996 first drawn (13.1118, 'front_sand_drifts_hero') inside []
+ station walk_in_z11 at -0.0 11.075 eye y 0.44999999999999996 first drawn (9.2435, 'front_sand_drifts_hero') inside []
+ station walk_out_z11 at -0.0 10.923 eye y 0.44999999999999996 first drawn (14.0942, 'camp_canyon_cliffs_hero') inside []
+ station walk_out_z18 at 0.001 18.008 eye y 0.44999999999999996 first drawn (6.9074, 'camp_canyon_cliffs_hero') inside []
+ station walk_out_z20 at 0.0 20.11 eye y 0.44999999999999996 first drawn (4.7824, 'camp_canyon_cliffs_hero') inside []
+console errors []

@@ -1,0 +1,33 @@
+legs 22 22 reached 22 22
+same leg names in the same order: True
+tick at which each leg is reached, b minus a: from -16 to 33; place where it is reached, largest distance apart 0.331 m
+last leg out_camp_start tick 4455 4444
+  run_in_z20             a:    0.002   20.058 tick  1060 | b:    0.004   20.067 tick  1063
+  run_in_z18             a:   -0.001   17.978 tick  1136 | b:    0.001   17.987 tick  1147
+  run_in_z11             a:    0.004   10.698 tick  1332 | b:    0.000   10.880 tick  1343
+  run_court_z7           a:   -0.001    7.188 tick  1439 | b:    0.000    6.893 tick  1472
+  run_out_z11            a:    0.002   11.348 tick  1535 | b:    0.000   11.053 tick  1568
+  run_out_z18            a:    0.001   18.108 tick  1723 | b:    0.000   17.987 tick  1753
+  run_out_z20            a:    0.000   20.232 tick  1798 | b:    0.001   20.067 tick  1822
+  run_out_bend           a:    0.000   22.312 tick  1870 | b:    0.000   22.147 tick  1894
+  walk_in_z20            a:    0.000   20.015 tick  1976 | b:    0.000   20.002 tick  1993
+  walk_in_z18            a:    0.000   17.913 tick  2109 | b:    0.000   17.943 tick  2112
+  walk_in_z11            a:    0.000   10.980 tick  2458 | b:    0.000   11.075 tick  2461
+  walk_court_z7          a:    0.000    7.015 tick  2666 | b:    0.001    7.175 tick  2667
+  walk_out_z11           a:    0.000   11.002 tick  2850 | b:    0.000   10.923 tick  2840
+  walk_out_z18           a:   -0.001   17.957 tick  3195 | b:    0.001   18.008 tick  3188
+  walk_out_z20           a:    0.000   20.080 tick  3334 | b:    0.000   20.110 tick  3318
+  walk_out_bend          a:    0.000   21.900 tick  3442 | b:    0.000   21.952 tick  3436
+  out_bent_2m            a:    1.289   23.853 tick  3500 | b:    1.170   23.671 tick  3484
+  out_bent_5m            a:    2.760   25.944 tick  3563 | b:    2.785   25.979 tick  3549
+  out_mouth              a:    4.576   28.534 tick  3636 | b:    4.576   28.534 tick  3625
+  out_10m_outside_mouth  a:   11.069   36.379 tick  3875 | b:   11.042   36.345 tick  3859
+  out_camp_2             a:   25.691   50.180 tick  4343 | b:   25.723   50.209 tick  4329
+  out_camp_start         a:   25.561   54.858 tick  4455 | b:   25.549   55.189 tick  4444
+walker height at the 12 and 12 stops: a [-1.2], b [-1.2]
+recorded moments 333 334
+a moments with the eye inside a solid: 0 ; nearest drawn surface 2.56 m ; moments whose nearest drawn surface is the fill: 0
+b moments with the eye inside a solid: 0 ; nearest drawn surface 2.72 m ; moments whose nearest drawn surface is the fill: 0
+keys [{'tick': 1870, 'key': 'ShiftLeft up (walking)'}, {'tick': 3442, 'key': 'ShiftLeft down (running)'}] [{'tick': 1894, 'key': 'ShiftLeft up (walking)'}, {'tick': 3436, 'key': 'ShiftLeft down (running)'}]
+start same False
+console 0 0

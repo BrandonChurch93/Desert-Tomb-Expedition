@@ -1,0 +1,22 @@
+// dump_front.mjs <dist> <out json>: the front unit's drift and floor meshes as the page holds them (world places), read only
+import { launch } from '../../../tools/lib/browser.mjs';
+import { serveDist } from '../../../tools/lib/serve.mjs';
+import { join } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+const [distDir, out] = process.argv.slice(2); const ROOT = process.cwd();
+const server = await serveDist({ dir: join(ROOT, distDir), ensureFresh: false, code: 'x' });
+const b = await launch({ width: 960, height: 540 }); const page = b.page;
+await page.addInitScript(readFileSync(join(ROOT, 'out/work/ground_r3', 'gray.js'), 'utf8'));
+await page.goto(`${server.url}?mode=capture&tier=film&scene=blockout`);
+await page.evaluate(() => window.__DTE__.ready);
+await page.evaluate(() => { window.__DTE__.draw(); });
+const r = await page.evaluate(() => {
+  const scene = window.__G__.cap.last.scene; const res = {};
+  scene.updateMatrixWorld(true);
+  scene.traverse((o) => { if (!o.isMesh || !/^front_(sand_drifts_hero|canyon_court_ground)$/.test(o.name)) return;
+    const p = o.geometry.attributes.position; const e = o.matrixWorld.elements; const pts = [];
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); pts.push(+(e[0]*x+e[4]*y+e[8]*z+e[12]).toFixed(4), +(e[1]*x+e[5]*y+e[9]*z+e[13]).toFixed(4), +(e[2]*x+e[6]*y+e[10]*z+e[14]).toFixed(4)); }
+    res[o.name] = { pts, index: o.geometry.index ? Array.from(o.geometry.index.array) : null, visible: o.visible };
+  }); return res; });
+writeFileSync(join(ROOT, out), JSON.stringify(r)); for (const k in r) console.log(k, r[k].pts.length / 3, r[k].index ? r[k].index.length / 3 : null, r[k].visible);
+await b.close?.(); await server.close?.(); console.log("exit-ok"); process.exit(0);
