@@ -1,0 +1,336 @@
+{
+  "original": [
+    {
+      "name": "original",
+      "tier": "rough",
+      "key": "close",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/original-play-close.png",
+      "bytes": 582017,
+      "sha256": "01100b0a15785a521d9b0294fef0cec405df4c58690a34b98ad146ebb66b588d"
+    },
+    {
+      "name": "original",
+      "tier": "rough",
+      "key": "pass_00",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/original-play-pass_00.png",
+      "bytes": 626979,
+      "sha256": "90225cc1661e3c9f29472d219f26749ebc687d5246df3ba7609f59cb5828efaf"
+    },
+    {
+      "name": "original",
+      "tier": "rough",
+      "key": "pass_05",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/original-play-pass_05.png",
+      "bytes": 572185,
+      "sha256": "81350657f279189723bfd98aaa9ab3f81c3be24836df36c696719e98b61fea0c"
+    },
+    {
+      "name": "original",
+      "tier": "rough",
+      "key": "pass_10",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/original-play-pass_10.png",
+      "bytes": 486774,
+      "sha256": "07566c5fa12ce7e762e7241f7e8012570d212773568349d49d9f6adc317ea4e6"
+    },
+    {
+      "name": "original",
+      "tier": "rough",
+      "key": "room_walker",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/original-play-room_walker.png",
+      "bytes": 719574,
+      "sha256": "f5d038984c88dd78c99570c86e5679a67f485c3056b906859953b67972914521"
+    },
+    {
+      "name": "original",
+      "tier": "rough",
+      "key": "walk_approach",
+      "tick": 20450,
+      "stateId": "burial_unlocked",
+      "cameraPos": [
+        0,
+        -1.35,
+        -108.438
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        0,
+        0
+      ],
+      "lidSlide": 0,
+      "maskLifted": false,
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/original-play-walk_approach.png",
+      "bytes": 910432,
+      "sha256": "75e2076295845aacdf7af328d60fbba4b319cb856b70ad7f3b5f35355d2cc626"
+    },
+    {
+      "name": "original",
+      "tier": "rough",
+      "key": "walk_open_lid",
+      "tick": 20750,
+      "stateId": "burial_lid_open",
+      "cameraPos": [
+        -1.312,
+        -1.35,
+        -110.25
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        0.6266929636340112,
+        0
+      ],
+      "lidSlide": 0.44611111111111007,
+      "maskLifted": false,
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/original-play-walk_open_lid.png",
+      "bytes": 1092332,
+      "sha256": "4d8146a793ea2ef38ec7d28fe2161ca33282ec20cbe23e6ee08de34cdc5e0309"
+    },
+    {
+      "name": "original",
+      "tier": "rough",
+      "key": "walk_pickup",
+      "tick": 20994,
+      "stateId": "burial_lid_open",
+      "cameraPos": [
+        -1.312,
+        -1.35,
+        -111.11666666666645
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        0,
+        0
+      ],
+      "lidSlide": 1,
+      "maskLifted": false,
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/original-play-walk_pickup.png",
+      "bytes": 1187940,
+      "sha256": "3d7a1902eb1d6b2465e1ccfd1d2a9da188f7c92cff3f9da4171ebdec6ed52a58"
+    },
+    {
+      "name": "original",
+      "tier": "rough",
+      "key": "walk_after",
+      "tick": 21030,
+      "stateId": "escape_burial_start",
+      "cameraPos": [
+        -1.312,
+        -1.35,
+        -111.125
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        0,
+        0
+      ],
+      "lidSlide": 1,
+      "maskLifted": true,
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/original-play-walk_after.png",
+      "bytes": 1257098,
+      "sha256": "09ae1a17fac07a381bfdf068ba7e61fdc1f12d66cc11487bfece2041f0b31916"
+    },
+    {
+      "name": "original",
+      "tier": "film",
+      "key": "close",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/original-film-close.png",
+      "bytes": 562932,
+      "sha256": "a37e6c83b85cdf3d9bfbd8b4c6ee965181d139a254e18f310e78af216da32fe4"
+    },
+    {
+      "name": "original",
+      "tier": "film",
+      "key": "pass_05",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/original-film-pass_05.png",
+      "bytes": 554792,
+      "sha256": "00b2e93400941b03a0fa9d12f541d938cb62c63dbc8e49b243d973c1eb90df7b"
+    }
+  ],
+  "trial_a": [
+    {
+      "name": "trial_a",
+      "tier": "rough",
+      "key": "close",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_a-play-close.png",
+      "bytes": 583082,
+      "sha256": "a074bb7c2e0fd28dc967c5d3e99f851914557a4b72423ca3a2cc06a7eaa49dee"
+    },
+    {
+      "name": "trial_a",
+      "tier": "rough",
+      "key": "pass_00",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_a-play-pass_00.png",
+      "bytes": 626979,
+      "sha256": "90225cc1661e3c9f29472d219f26749ebc687d5246df3ba7609f59cb5828efaf"
+    },
+    {
+      "name": "trial_a",
+      "tier": "rough",
+      "key": "pass_05",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_a-play-pass_05.png",
+      "bytes": 572177,
+      "sha256": "245641506d5e54a7b50009b0804894661b640adb7f854febf99c6b8c23599e30"
+    },
+    {
+      "name": "trial_a",
+      "tier": "rough",
+      "key": "pass_10",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_a-play-pass_10.png",
+      "bytes": 486775,
+      "sha256": "e22a7eecada4c532a8237b954edca95b485e43e13f04950a2ab12da57faff07d"
+    },
+    {
+      "name": "trial_a",
+      "tier": "rough",
+      "key": "room_walker",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_a-play-room_walker.png",
+      "bytes": 719574,
+      "sha256": "f5d038984c88dd78c99570c86e5679a67f485c3056b906859953b67972914521"
+    }
+  ],
+  "trial_b": [
+    {
+      "name": "trial_b",
+      "tier": "rough",
+      "key": "close",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_b-play-close.png",
+      "bytes": 583719,
+      "sha256": "e19d7041873ae0a6363e68820694aa02f6c12bcc133b2415c1982ec7d0124f1c"
+    },
+    {
+      "name": "trial_b",
+      "tier": "rough",
+      "key": "pass_00",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_b-play-pass_00.png",
+      "bytes": 626979,
+      "sha256": "90225cc1661e3c9f29472d219f26749ebc687d5246df3ba7609f59cb5828efaf"
+    },
+    {
+      "name": "trial_b",
+      "tier": "rough",
+      "key": "pass_05",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_b-play-pass_05.png",
+      "bytes": 572185,
+      "sha256": "81350657f279189723bfd98aaa9ab3f81c3be24836df36c696719e98b61fea0c"
+    },
+    {
+      "name": "trial_b",
+      "tier": "rough",
+      "key": "pass_10",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_b-play-pass_10.png",
+      "bytes": 486775,
+      "sha256": "bce5d02824e9e294963315f48acbad69d33b28121206301a2b7cb85bbd05b37f"
+    },
+    {
+      "name": "trial_b",
+      "tier": "rough",
+      "key": "room_walker",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_b-play-room_walker.png",
+      "bytes": 719577,
+      "sha256": "f2d7ea9c795262ca27d61b053aaedadf6ed145be4d028c3b4cee815e4a3012cf"
+    },
+    {
+      "name": "trial_b",
+      "tier": "rough",
+      "key": "walk_approach",
+      "tick": 20450,
+      "stateId": "burial_unlocked",
+      "cameraPos": [
+        0,
+        -1.35,
+        -108.438
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        0,
+        0
+      ],
+      "lidSlide": 0,
+      "maskLifted": false,
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_b-play-walk_approach.png",
+      "bytes": 910432,
+      "sha256": "75e2076295845aacdf7af328d60fbba4b319cb856b70ad7f3b5f35355d2cc626"
+    },
+    {
+      "name": "trial_b",
+      "tier": "rough",
+      "key": "walk_open_lid",
+      "tick": 20750,
+      "stateId": "burial_lid_open",
+      "cameraPos": [
+        -1.312,
+        -1.35,
+        -110.25
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        0.6266929636340112,
+        0
+      ],
+      "lidSlide": 0.44611111111111007,
+      "maskLifted": false,
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_b-play-walk_open_lid.png",
+      "bytes": 1092332,
+      "sha256": "4d8146a793ea2ef38ec7d28fe2161ca33282ec20cbe23e6ee08de34cdc5e0309"
+    },
+    {
+      "name": "trial_b",
+      "tier": "rough",
+      "key": "walk_pickup",
+      "tick": 20994,
+      "stateId": "burial_lid_open",
+      "cameraPos": [
+        -1.312,
+        -1.35,
+        -111.11666666666645
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        0,
+        0
+      ],
+      "lidSlide": 1,
+      "maskLifted": false,
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_b-play-walk_pickup.png",
+      "bytes": 1187940,
+      "sha256": "3d7a1902eb1d6b2465e1ccfd1d2a9da188f7c92cff3f9da4171ebdec6ed52a58"
+    },
+    {
+      "name": "trial_b",
+      "tier": "rough",
+      "key": "walk_after",
+      "tick": 21030,
+      "stateId": "escape_burial_start",
+      "cameraPos": [
+        -1.312,
+        -1.35,
+        -111.125
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        0,
+        0
+      ],
+      "lidSlide": 1,
+      "maskLifted": true,
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_b-play-walk_after.png",
+      "bytes": 1257098,
+      "sha256": "09ae1a17fac07a381bfdf068ba7e61fdc1f12d66cc11487bfece2041f0b31916"
+    },
+    {
+      "name": "trial_b",
+      "tier": "film",
+      "key": "close",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_b-film-close.png",
+      "bytes": 564140,
+      "sha256": "d8a82d127ecb86b7c27a5d497163d56539ee8eeb8d6870087b3e91a34aa32b5b"
+    },
+    {
+      "name": "trial_b",
+      "tier": "film",
+      "key": "pass_05",
+      "file": "/home/user/workspace/repo/out/work/burial_mask_r1/renders/trial_b-film-pass_05.png",
+      "bytes": 554793,
+      "sha256": "674622d7dc547cb36e96d7aa549e002b7aa27f290b8a6ca82c74582b0a578119"
+    }
+  ]
+}

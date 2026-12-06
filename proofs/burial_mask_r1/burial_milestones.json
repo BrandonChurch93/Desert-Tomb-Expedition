@@ -1,0 +1,69 @@
+{
+  "endTick": 769276,
+  "milestones": [
+    {
+      "tick": 19622,
+      "areaId": "8",
+      "stateId": "burial_lit",
+      "pos": [
+        -0.25,
+        -1.85,
+        -105.375
+      ],
+      "pitch": -0.1,
+      "yaw": 0.2783,
+      "lid": 0,
+      "maskTaken": false,
+      "oilLit": true,
+      "heldTool": null
+    },
+    {
+      "tick": 20247,
+      "areaId": "8",
+      "stateId": "burial_unlocked",
+      "pos": [
+        0,
+        -1.35,
+        -108.438
+      ],
+      "pitch": -0.1,
+      "yaw": 0,
+      "lid": 0,
+      "maskTaken": false,
+      "oilLit": true,
+      "heldTool": null
+    },
+    {
+      "tick": 20594,
+      "areaId": "8",
+      "stateId": "burial_lid_open",
+      "pos": [
+        -1.312,
+        -1.35,
+        -110.25
+      ],
+      "pitch": -0.1,
+      "yaw": 0.6267,
+      "lid": 0,
+      "maskTaken": false,
+      "oilLit": true,
+      "heldTool": null
+    },
+    {
+      "tick": 20996,
+      "areaId": "9",
+      "stateId": "escape_burial_start",
+      "pos": [
+        -1.312,
+        -1.35,
+        -111.125
+      ],
+      "pitch": -0.1,
+      "yaw": 0,
+      "lid": 0,
+      "maskTaken": false,
+      "oilLit": true,
+      "heldTool": null
+    }
+  ]
+}
