@@ -8,7 +8,7 @@ Reference copies (ignored, byte for byte the tracked files): out/work/r41/ref/Lo
 out/work/r41/ref/04-LOOK.md (sha256 5c907eba...). STATED: no byte-exact ignored copy lay in the workspace before this round (only
 scaled ones); these were made at 07:45 from the tracked files and compared by sha256.
 
-Heartbeat 1 (07:55 Boise). Fix 68274d3b on agent/gallery-clock-r41a-work (from main f83ab78e): engine.ts +14, blockout.ts +11;
+Heartbeat 1 (07:53 Boise). Fix 68274d3b on agent/gallery-clock-r41a-work (from main f83ab78e): engine.ts +14, blockout.ts +11;
 Engine.stepBlockoutLive keeps the walk's tick in seconds (only when whole ticks stepped), syncBlockoutVisuals hands it to
 BlockoutScene.syncFromMechanisms, which gives it to the gallery unit alone. Null from every reset; unused while the clock is
 stepped or a session presents. No scene step in play. (The two live runs below were drawn from that tree less one doc comment.)
