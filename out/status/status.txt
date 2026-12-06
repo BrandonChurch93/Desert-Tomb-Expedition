@@ -1,16 +1,16 @@
-Decision needed: None
+Decision needed: How many more hours of graphics work would you like before the next review?
 The build keeps running.
 
-Status 181 · December 6, 3:37 PM MT · Phase 3: Look sample. The desktop walk reached camp with the mask, but the escape never started. MEASURED: 35.80 of 36 quality hours used; at cutoff, about 12 minutes remained until the graphics review, not project completion. Next status due by 4:07 PM MT.
+Status 182 · December 6 · 36-hour graphics review. MEASURED at 3:58 PM MT: 36.16 hours used, 0.00 left in this interval. Phase 3 is still in progress. No hours have been added and the gallery is not approved. I recommend keeping the foreground gold and painted columns, then making each lit torch reveal the next stretch of aisle.
 
 ## What landed
 
-- MEASURED: Pressing E from 3.05 metres away put the mask in inventory through a locked lid. The before-and-after pictures are identical.
-- MEASURED: The player returned to camp without a setback. The oil and gallery torches stayed unlit, the scorpion remained undefeated, and no sand rose.
-- MEASURED: The return crossed all four blades using their simulated angles. It did not test whether a player can time them by eye.
-- STATED: The lid stays shut beneath the gold sunburst in both burial pictures. No carried mask is visible. The camp view faces sunlit rock.
+- STATED: In the standing gallery view, the gilded kings and painted columns are clear up front, but the far bays disappear into black.
+- MEASURED: 0 of 16 gallery torches were lit. STATED: the rough player view shows an evenly lit aisle and the scorpion before it emerges.
+- STATED: The burial chamber looks warm before ignition. The mirror beam on the return belongs to ordinary play: the escape never started.
+- MEASURED: Burial passed 1 of 5 checks; gallery passed 4 of 9. A missing bridge function stopped the other nine. Neither repair was installed.
 
-Attached: Desert Tomb Expedition - Work in Progress 3821 - Burial - Before the Mask Pickup - 1280x720.png; Desert Tomb Expedition - Work in Progress 3822 - Burial - After the Mask Pickup - 1280x720.png; Desert Tomb Expedition - Work in Progress 3823 - Blade Bridge - Back at the Near Ledge - 1280x720.png; Desert Tomb Expedition - Work in Progress 3824 - Dig Camp - Return Without Escape - 1280x720.png
+Attached: Desert Tomb Expedition - Work in Progress 3815 - Gallery of Kings - Standing View - 1280x720.png; Desert Tomb Expedition - Look Pick - 2720x1530.png; Desert Tomb Expedition - Work in Progress 3825 - Gallery Before the Scorpion Emerges - 1280x720.png; Desert Tomb Expedition - Work in Progress 3826 - Burial Chamber Before the Oil Is Lit - 1280x720.png; Desert Tomb Expedition - Work in Progress 3827 - Hall of Pillars on the Return - 1280x720.png; Desert Tomb Expedition - Preview 03 - Unified Nine-Area World Walk - 1280x720.mp4
 
 ## Phases remaining
 
@@ -27,11 +27,11 @@ Attached: Desert Tomb Expedition - Work in Progress 3821 - Burial - Before the M
 
 ## Open items
 
-- STATED: Five focused burial tests passed in development. Still to verify in play: light the oil, unlock and open the lid, lift once to escape.
-- MEASURED: Gallery controls passed 52 of 53 independent checks. The scorpion test timed out at 120 seconds without a failed assertion. Neither repair is installed.
-- UNKNOWN: Normal-speed blade timing by eye, reliable use and dropping of both tools, and play in a physical headset.
-- MEASURED: 0 clear, 0 parked, 0 Accepted by Brandon. Stand-ins remain. UNKNOWN: project score, lowest scene and completion date. Aim 9; minimum 7.
+- MEASURED: The player took the mask through a locked lid from 3.05 m and reached camp without escaping. No hands or carried mask were visible.
+- Next: repair the test setup, then verify torch use, scorpion defeat, oil, key, open lid and one deliberate mask lift that starts the escape.
+- UNKNOWN: Whether the bridge blades can be timed by eye at normal speed. The recorded crossing used their simulated angles.
+- MEASURED: 0 clear, 0 parked, 0 Accepted by Brandon. Stand-ins remain. UNKNOWN: project score, lowest scene and completion ETA. Aim 9; minimum 7.
 
-Renders / ElevenLabs credits: MEASURED: 720p walk stills; no new clip, production render or deployment. STATED: 2,085 of 3,000 credits last recorded; zero spent since your audio stop.
+Renders / ElevenLabs credits: No new render or deployment. Look Pick is the approved target; Preview 03 is the earlier silent 33-second overview, not a repaired run. STATED: 2,085 of 3,000 credits last recorded; zero spent since your stop. The pictures were attached first; saving and verifying the record delayed this message past 4:07 PM MT. Next status due by 4:28 PM MT.
 
-Links: [Walk report and pictures](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Burial repair under test](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/fc32a8d685016015b11d334997a09e99ef215f77) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private review page](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Desktop walk and pictures](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private review page](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)

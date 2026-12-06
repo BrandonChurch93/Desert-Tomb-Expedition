@@ -11,17 +11,17 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 2 (the sound test, from Phase 2; holds every further paid ElevenLabs call, except the remakes his notes on the test ask for): waiting (delivered Dec 2, 2026, 11:53 PM MT, Package 02, sound repo `c756c1c`, commit `b1dd92e`)
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
-- Quality check: not reached
-- Quality run: the clock runs since Dec 4, 2026, 2:21 PM MT, on Brandon's words of 2:16 PM MT; 36 hours, then a review of everything with him; not a hard budget.
+- Quality check: waiting
+- Quality run: 36.16 of 36 hours at the Dec 6 graphics review. The clock is running on Brandon's direction; the checkpoint is not a hard cap. No new interval has been entered.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Prepare the 36-hour graphics review. Normal-speed blade timing by eye, older blind comparisons, King 6 and pass F remain open. The completed return to camp is not an escape.
+  - (1) Graphics review at 36.16 hours; Brandon sets the next interval. No extension entered. Normal-speed blade timing by eye, older blind comparisons, King 6 and pass F remain open.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Verify the separate gallery and burial repairs before installation. Require oil, key, open lid and a deliberate lift that starts escape once. Preserve the drag guard; check grips, drop, dark aisle, defeated silhouette and slab.
+  - (11) Restore the missing bridge function in the test setup. Verify both repairs before installation: gallery lighting, grips, drop, scorpion and slab; burial oil, key, open lid, deliberate lift and one escape. Preserve the drag guard.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -652,18 +652,22 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
   - 3823: Blade Bridge, back at the near ledge. The bridge is intact and lit. The driver read blade angles to choose when to cross; no human timing claim.
   - 3824: Dig Camp on return. The view looks out over daylit sand and rock. The event log, not a landmark in the picture, identifies the camp. No new clip or deployment.
 
+- Dec 6, Status 182: WIP 3815 standing gallery and approved Look Pick are separate from the rough walk. WIP 3825–3827 show gallery before emergence, burial before ignition, and ordinary return through the pillar hall. All attachment copies verified; six shares succeeded.
+  - The standing artwork shows gilded kings and painted columns near the camera; far bays fall into black. Rough gallery: broadly lit with 0/16 wall torches and a visible scorpion before emergence. Rough burial: amber before oil ignition. Return: a mirror beam, not an escape-render fault.
+  - Preview 03 is the earlier silent 33-second nine-area overview (720p, 30 fps), not a repaired walk or a new rendering. No previous status's walk pictures were resent.
+
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 6, 2026, 3:37 PM MT
-- Quality hours: 35.80 used of 36, 0.20 left until review. The clock is running. This is the graphics review checkpoint, not a completion deadline.
+Quality clock of Desert Tomb Expedition, Dec 6, 2026, 3:58 PM MT
+- Quality hours: 36.16 used of 36, 0.00 left until review. The clock is running; review due, no interval added.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
-- Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 69.96 h.
-- Status 181 cutoff: 3:37:17 PM MT. Next status due by 4:07 PM MT.
-- This tick added 26.5 minutes. The earlier unmeasured gap remains excluded; no hours backfilled.
+- Lowest unit: none yet. Quality check: waiting.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 70.31 h.
+- Status 182 cutoff: 3:58:30 PM MT. Next status due by 4:28 PM MT.
+- This tick added 21.2 minutes. The earlier unmeasured gap remains excluded; no hours backfilled.
 ```
 
 ## Phases
@@ -1180,6 +1184,8 @@ none
 
 ## For Brandon to decide
 
+- Status 182: How many more hours of graphics work before the next review? The 36-hour checkpoint was reached. No extension entered, no scene accepted and no build pause.
+
 Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows for the build; `kit/06-ASSETS.md`, Terms of the tools). None holds work. Each went to the manager in one line on Dec 2, 2026, 6:38 PM MT.
 
 - Vercel, by plan. Its terms say: "You shall only use the Services under a Hobby plan for your personal or non-commercial use." Whether the public world and the page with the film are that, or go on a paid plan, is his. Which plan his account is on is not written here.
@@ -1209,7 +1215,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: R50 completed its front and side projections. Keep the candidate for a player-height comparison on a suitable machine; no visual acceptance.
 - `/root/king4_mpfb_figure_builder`: Retained for burial R20. Original and shorter mask-reveal timing await a matched film comparison on an eligible machine. Do not retry on the unchanged worker.
-- `/root/escape_unit_builder`: Burial candidate fc32a8d6 follows gallery b7f745f3. Reported: typecheck and five focused burial tests passed. No independent burial playthrough. Gallery independently passed 52 checks; one timed out. Neither installed.
+- `/root/escape_unit_builder`: Retain burial fc32a8d6 and gallery b7f745f3. Local tests: burial 1/5, gallery 4/9; nine errors in bridge setup. Earlier gallery: 52/53, scorpion timeout. No independent repaired walk. Neither installed.
 
 ## Rounds
 
@@ -1229,7 +1235,7 @@ none
 
 ## Last report block
 
-Status 181: `out/status/status.txt`. Walk reached camp through a broken mask pickup; no escape. WIP 3821–3824 show burial, bridge and return. Burial candidate reported after cutoff; five focused tests, no independent playthrough. Neither repair installed. Next cutoff by 4:07 PM MT.
+Status 182: `out/status/status.txt`. 36.16/36 hours; next graphics interval requested. Standing artwork, target, rough walk and earlier silent overview attached. Nine local test errors prevented verification; neither repair installed. Next cutoff by 4:28 PM MT.
 
 ## Push log
 
@@ -3722,6 +3728,25 @@ Status 181: `out/status/status.txt`. Walk reached camp through a broken mask pic
   - 3:42 PM MT: compaction, the six-hundredth; picture check passed, four lines, none blocked. Exits 0/0/0; 38,636 folded bytes; 22,610/24,000. Status 181 push verified; burial candidate reported separately. Auxiliary log append failed: no space.
 
   - 3:43 PM MT: compaction, the six-hundred-and-first; four picture checks passed, none blocked. Exits 0/0/0; 38,429 folded bytes; 22,403/24,000. The 600 entry, records push and attachment requests preceded reading. Auxiliary log append failed: no space.
+
+  - 3:58 PM MT: compaction, the six-hundred-and-second; four picture checks passed. Exits 0/0/0; 38,408 folded bytes; 22,382/24,000. Gate, fetch, rule reads and clock request preceded reading. Auxiliary append failed: no space.
+
+  - 3:59 PM MT: compaction, the six-hundred-and-third; four picture checks passed, none blocked. Exits 0/0/0; 38,411 folded bytes; 22,385/24,000. Prior entry, fetch, clock confirmation and candidate and picture requests preceded reading. Auxiliary append failed: no space.
+
+  - 4:01 PM MT: compaction, the six-hundred-and-fourth; four picture checks passed, none blocked. Exits 0/0/0; 38,413 folded bytes; 22,387/24,000. The 603 entry and focused test and picture-copy requests preceded reading. Auxiliary append failed: no space.
+
+  - 4:03 PM MT: compaction, the six-hundred-and-fifth; four picture checks passed, none blocked. Exits 0/0/0; 38,243 folded bytes; 22,217/24,000. Prior entry, fetch, test results and picture opens preceded reading. Auxiliary append failed: no space.
+
+  - 4:04 PM MT: compaction, the six-hundred-and-sixth; four picture checks passed, none blocked. Exits 0/0/0; 38,239 folded bytes; 22,213/24,000. Prior entry, fetch, standing-view open and attachment requests preceded reading. Auxiliary append failed: no space.
+
+  - 4:06 PM MT: compaction, the six-hundred-and-seventh; four picture checks passed, none blocked. Exits 0/0/0; 38,261 folded bytes; 22,235/24,000. Prior entry, fetch, standing-view receipt and checks preceded reading. Auxiliary append failed: no space.
+
+  - Status 182: start check 10 PASS/1 NOTE; picture check 4 PASS. One tick at 3:58:30 PM MT: 36.16/36 hours, none left until review. Six attachments succeeded. No render, walk, deployment, paid call or extension.
+  - Local burial tests: 1 passed, 4 errors; local gallery: 4 passed, 5 errors. All nine called missing syncBridgeBladeColliders in live-step. Development reported five burial passes. Earlier independent gallery: 52/53, scorpion timeout. Neither repair installed.
+
+  - 4:07 PM MT: compaction, the six-hundred-and-eighth; four picture checks passed. Exits 0/0/0; 38,271 folded bytes; 22,245/24,000. Prior entry, fetch, score reading and checkpoint drafting preceded reading. Auxiliary append failed: no space.
+
+  - 4:09 PM MT: compaction, the six-hundred-and-ninth; four picture checks passed. Exits 0/0/0; 38,398 folded bytes; 22,372/24,000. Reading first after this cut. Auxiliary append failed: no space.
 
 ## From planning (Dec 1, 2026)
 
