@@ -90,7 +90,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
     normalScale: new THREE.Vector2(0.56, 0.56),
-    color: 0xd6c4a8,
+    color: 0xc2beb8,
     roughness: 0.92,
     metalness: 0.0,
     vertexColors: true,
@@ -104,7 +104,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
     normalScale: new THREE.Vector2(0.56, 0.56),
-    color: 0xdcccb2,
+    color: 0xdad6ce,
     roughness: 0.92,
     metalness: 0.0,
     vertexColors: true,
@@ -302,13 +302,13 @@ export function createBridgeMaterials(
     }),
   );
 
-  // Pale volumetric light-shaft sheets falling from ceiling slot above golden door (R26 Item 5, S06)
+  // Pale volumetric light-shaft sheets falling from ceiling slot above golden door (R27 Item 3, S06: less yellow, Top_middle L* ~58.8, h ~65)
   const dustShaft = softenDustSheetMaterial(
     new THREE.MeshBasicMaterial({
       name: 'bridge_dust_shaft',
-      color: 0xfff0d4,
+      color: 0xe6c8a8,
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.10,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
       depthWrite: false,
@@ -343,7 +343,7 @@ export function createBridgeMaterials(
     fireBowlBronze.envMapIntensity = 0.85 * f;
     forgedIron.envMapIntensity = 0.46 * f;
     dustMote.opacity = 0.88 * Math.min(1, f);
-    dustShaft.opacity = 0.16 * Math.min(1, Math.max(0.45, f));
+    dustShaft.opacity = 0.10 * Math.min(1, Math.max(0.45, f));
     cobweb.opacity = 0.54 * Math.min(1, Math.max(0.45, f));
   };
 
