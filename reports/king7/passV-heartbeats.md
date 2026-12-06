@@ -55,3 +55,18 @@ In work; rows stay `stand-in`. No still, no film, nothing deleted, no repack/pru
 **Recipe:** `rule16/passV/chainV.sh` written (build -> bake -> head mask, maps' finish -> light -> triangle count; every Blender job through the gate; refuses under 2000 MB free). NOT run here. The recipe file with revisions, env files, sha256 and the film commands for an isolated machine comes with the final.
 
 Disk:   611 MB free. Sheets 0, paid calls 0.
+
+## Heartbeat 4, 22:02 MST
+
+In work; rows stay `stand-in`. No still, no film, nothing deleted, no repack/prune/clean/reset. Every Blender job through the one gate.
+
+**Clay takes V11 to V18 (U18 the comparison; clay-only):**
+- MEASURED (new `eyevis.py`: the eye sampled every 0.5 mm along the front axis, front-most face at each sample): in every take from V10 on, samples showing a back 5 to 10 of 43 769 (0.01 to 0.02 %); no neighbouring samples more than 4 thousandths of H apart in depth. So the thin dark arcs I read in the clay pictures at the eye's upper inner and lower outer edge were not a hole and not a cliff.
+- Found: they are shading. The pressed pocket lies folded under the lids; at the fold's edge a smooth vertex normal is the mean of a face turned to the front and one turned away. New field `K7_V_EYE_SHARP` makes those edges sharp (MEASURED V17: 199 edges of 7240). Picture reading of V17 against V15 (same shape without it): the dark line at the outer lower corner is gone in the three-quarter view; a shorter dark arc is left at the upper inner edge (there the base's fold lies inside my step; V19, V20 with a smaller outline are running).
+- MEASURED V17 orbit region: up-facing share 2.8 % (U18 31.1 %), turned less than half to the front 15.4 % (U18 39.4 %).
+- MEASURED ear (new `earcheck.py`, +y side, along the plate's own normal): rim thickness U18 19.4 mm -> V17 13.7 mm; whole ear 27.7 -> 20.6 mm; breadth front to back 86.9 mm and height 218.1 mm unchanged; stands out 0.0677 -> 0.0654 H. (V6, thinned front to back, had lost breadth: 80.9 mm; that way is dropped.)
+- Picture reading at head size (U18 above V17, V18, unmarked): open almond eyes of one plane each where U18 has stacked bands; mouth line runs out toward its ends; ear without the dark crack. Not solved: in the profile view a small dark ragged spot stands at the eye (U18 has it too); the eye's plane reads as a soft full almond, not yet as a plane clearly set back under the upper lid as T-E's.
+
+**Recipe written:** `reports/king7/passV-recipe.md` (revisions, the nine files' sha256, env files for U22 / U18 / V takes, gate, clay, chain, films for an isolated machine, gates) and `rule16/passV/layoutV.sh` (lays the scripts out on another machine from git alone; dry run MEASURED: 465 files mapped, all equal to the branch except the bake script before this push). `chainV.sh` not run.
+
+Disk:   529 MB free. Sheets 0, paid calls 0.
