@@ -1,5 +1,5 @@
-# R49B Incremental Proofs Manifest (Heartbeat #2 — 2026-12-06 01:43 AM MST)
-# Base commit: 016fa8c5 | Treatment A (Material/UV only) commit: ffc9c2cf
+# R49B Final Proofs Manifest (2026-12-06 01:55 AM MST)
+# Base: 016fa8c5 | Treat A (Mat/UV): ffc9c2cf | Treat B Mat/UV: 3da857f9 | Treat B Geo: f57fa66f
 # Format: <sha256>  <bytes>  <path>
 4aee1acc088b2a9508b9735ebdce7fa783d489f1e928569a45a4c43ac4314938     1327563  base/f_0000.png
 d5a03c0752de96d69b387069f8b83e5ab2dbeb976ccd72993ffd28cae8e8ee64     1329286  base/f_0023.png
@@ -10,12 +10,30 @@ bba5566cbac265edffe3b80469a7cfdc024bbda817d1decb888dbbbd1a4d1e1f     1363270  ba
 39f8e21ce281fe239bac7ac2db02dc518e580ec82dc30a2a12c69e58562fac0a     1345269  base/r49b_base_plinth_right_2.png
 02bafac5c79a735b59083f8a84145c849fc719f52f31afc186160e6a3c15a3e2     1411412  base/r49b_base_test.png
 e0e00eccbea338207c9547db7b6bd5e5bff8edf83a459f6df39c845eac01633a     1749648  base/r49b_base_traverse.mp4
+a1c56e2b3e40be51377092c0cab60900215639829ee5328f84af9a336afa3d59     1853973  comparisons/r49b_base_vs_treatB_traverse.mp4
+2cd9b05d8179921b57731d00cb6c6147f3d9e0406e2d6966906627f7a439b586     2341701  comparisons/r49b_cmp_3way_look.png
+19c101699c4f798c5c314879e21a2d383ed62ab11575b80364eef7428f8a8aff     2400385  comparisons/r49b_cmp_3way_plinth_left_1.png
+784df2552fd192188707b922428b3db833408f4a39e31d4fa91376bf89b57687     2356032  comparisons/r49b_cmp_3way_plinth_right_1.png
+9bdd90bc349b76f60fa1af094815b7f360d182942a8797b9c2718cf4dc1ed309     2497665  comparisons/r49b_cmp_3way_plinth_right_2.png
+bc19ac7fcb4c10edea90433614bdc2e870096ff591c423344251ccba4a8c6649     2402214  comparisons/r49b_cmp_3way_test.png
+b4473c00a9ad6f8b22473c7daaae45d61cc6bdeb5e2ae004d996392ca1155f9c     2340574  comparisons/r49b_cmp_3way_traverse_mid.png
+7cc7f02e23c342c9fafd984d347f64548b4eda0ca2e32add7464b752dd6680e0     2773183  comparisons/r49b_cmp_LOOK_vs_treatB_look.png
 cfcfb1acfbd160dce1884fbdc59264a598fcc92e42e8c03d2f6efca149518c79     1938519  comparisons/r49b_cmp_base_vs_treatA_look.png
 6fa22cebbc99ca4a241c9a2709e9d8d22e08bc8c3d6a19e31b3ae98bf5e642e3     1948911  comparisons/r49b_cmp_base_vs_treatA_plinth_left_1.png
 bfc98f977f664ffe7d68b7d73dc9cd6d94c9dfd4b5143a47836d1d96d06ca00e     1916264  comparisons/r49b_cmp_base_vs_treatA_plinth_right_1.png
 ad4b879e1c824ea15a53bc517b0ac88c9689ecba576b84876d8d8ff32ea632ff     1965617  comparisons/r49b_cmp_base_vs_treatA_plinth_right_2.png
 f07ce73460d72cfcb18d4af1f307728edf0929339d98c900823a5503a59ac4a3     1960364  comparisons/r49b_cmp_base_vs_treatA_test.png
 8183ea9dbfea748cca846c5b3cbb9bf5a4b1377927bd3dd0e2c2680cf91254b9     1913997  comparisons/r49b_cmp_base_vs_treatA_traverse_mid.png
+ed0f854068ae7cd44eeca78ea2c1f1608f4bbf17d735e2bbd5f5c9147a185617     1965248  comparisons/r49b_cmp_base_vs_treatB_look.png
+0533a1ce06713a227832d95662144b280dd3fabd647053471d8260f96e4d52b7     1953827  comparisons/r49b_cmp_base_vs_treatB_plinth_left_1.png
+03f5f712bc422ad8c1da7f4fb16b99063de546b7be5eaf668c293a5135ed6431     1923392  comparisons/r49b_cmp_base_vs_treatB_plinth_right_1.png
+446f26acfa58132d92cd7fec8325524ea40640f24289eb564d53ce5049787d3d     1962309  comparisons/r49b_cmp_base_vs_treatB_plinth_right_2.png
+2c6392fedd4f7024b32c094c7fd1b4865ca8cd6305789e40a65949be24372507     1983152  comparisons/r49b_cmp_base_vs_treatB_test.png
+8ce4def325b732ae66e3e9cc63d7549033d69c1a91a6d2cecbb511d938a001eb     1906840  comparisons/r49b_cmp_base_vs_treatB_traverse_mid.png
+d4d9bf37518a842f2c78a149f9e9797b5750e2aa40844b3f3f3c1b32f43c0fbd      509456  guards/r49b_treatB_burial_test.png
+4911b5e7c0ee3810a59aeb996062327102cf955dfb63505e614a01c7bcbbc304      721095  guards/r49b_treatB_end_wall_sill.png
+fc09e78e4f482f489307838be8956e6d8390c13f118ff0b2dd063df282888cac     1133940  guards/r49b_treatB_keyroom_test.png
+44a1ed9dd2c3aaae7e34d73178fe700fabd9f1c08099b60f16325f4814c51c27     1440320  guards/r49b_treatB_rough_look.png
 afc06cec5f78ac3a54a47bdfe9f48546dc1c51140e1c8c5d59be5ccf2118ea9c     1322003  treatA/f_0000.png
 1c0ca4c154694e0652c65fef36919e730739ee5864e2991c87b430da2fd677af     1335914  treatA/f_0023.png
 ff1a67f8d0365eddc1fbf07f499dabc604c15ea91fbfaa414a91d7085d1d907d     1360315  treatA/f_0047.png
@@ -25,3 +43,12 @@ d01406782b994c151d5140f5b0b53e1ac2a05cfd357fd031429a9a4323297203     1312286  tr
 7361df28dcd8b468bf7955b0afd97dcf9bc6c9a4927cd018c2c1c65af8362049     1347105  treatA/r49b_treatA_plinth_right_2.png
 91f5e020b2f0cc8bcb69762f9f19a78e44f473f89619d11dd45f787a9162ff20     1404776  treatA/r49b_treatA_test.png
 65da548cd2de31266fd038e7c3519df7c8a8b4987680c8e318ba7d025d64d043     1740403  treatA/r49b_treatA_traverse.mp4
+9ec1286576f6194b5cf48133abbce29bfcb7f5abb76d36114f39beefaab1b68a     1327809  treatB/f_0000.png
+bdc57a839ee38a1220120079f3fecaf20658cf08421b4522be1d17dd9913889e     1330049  treatB/f_0023.png
+90c0d84dece0b4dc9707fa27a97eb07bbcd099483d8e1472fbfa9e160d3df4fb     1365705  treatB/f_0047.png
+f9021dc9abe68ca2f26985b6084bd5063d52e3f07657dc188d9efdda1add46bb     1440306  treatB/r49b_treatB_look.png
+88a0f280cb807a0e8d86ae6130e0575cb6646ebc13d68764c8d8b621cd661ef0     1363002  treatB/r49b_treatB_plinth_left_1.png
+ec382ad1a05061e0e49e869d61fe7dd59501570d29ec2d95d9dae780d2c85256     1320163  treatB/r49b_treatB_plinth_right_1.png
+ef6d3a1d2aa752e6ab6b2f57a80094c3ca23da2c70d84b43e01acb5ad1f06f47     1344265  treatB/r49b_treatB_plinth_right_2.png
+82f4bebe48fbe97ae235dc1e92e4d3fc4bebf209ce77f29eefc1f8291655101c     1411555  treatB/r49b_treatB_test.png
+c27beec195df44e8269eb2d122656304f95b32205b608e96dc3888a2a8d9965b     1753862  treatB/r49b_treatB_traverse.mp4
