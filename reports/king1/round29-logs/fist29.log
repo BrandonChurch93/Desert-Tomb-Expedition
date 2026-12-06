@@ -1,0 +1,79 @@
+== gallery look camera ==
+k1_r28_C_look.png
+   fist  {"px": 7049, "L10": 34.0, "L50": 49.8, "L90": 63.1, "span": 29.0, "chroma": 42.5, "hue": 66.1, "over85_pct": 0.0, "under30_pct": 5.6, "grain": 4.34}
+   wrist {"px": 6014, "L10": 14.3, "L50": 60.7, "L90": 78.4, "span": 64.1, "chroma": 39.1, "hue": 71.2, "over85_pct": 4.5, "under30_pct": 24.2, "grain": 2.87}
+k1_r28_W_look.png
+   fist  {"px": 7049, "L10": 35.8, "L50": 49.5, "L90": 62.8, "span": 27.0, "chroma": 43.1, "hue": 66.1, "over85_pct": 0.0, "under30_pct": 2.3, "grain": 5.03}
+   wrist {"px": 6014, "L10": 14.1, "L50": 60.7, "L90": 78.4, "span": 64.3, "chroma": 39.1, "hue": 71.2, "over85_pct": 4.5, "under30_pct": 24.5, "grain": 2.86}
+k1_r29_WA_look.png
+   fist  {"px": 7049, "L10": 32.8, "L50": 47.8, "L90": 63.0, "span": 30.2, "chroma": 41.4, "hue": 65.5, "over85_pct": 0.0, "under30_pct": 7.3, "grain": 5.77}
+   wrist {"px": 6014, "L10": 14.1, "L50": 60.7, "L90": 78.4, "span": 64.3, "chroma": 39.1, "hue": 71.2, "over85_pct": 4.5, "under30_pct": 24.5, "grain": 2.86}
+k1_r29_WB2_look.png
+   fist  {"px": 7049, "L10": 37.2, "L50": 53.9, "L90": 69.9, "span": 32.7, "chroma": 44.0, "hue": 68.5, "over85_pct": 0.8, "under30_pct": 4.1, "grain": 6.3}
+   wrist {"px": 6014, "L10": 14.1, "L50": 60.7, "L90": 78.4, "span": 64.3, "chroma": 39.1, "hue": 71.2, "over85_pct": 4.5, "under30_pct": 24.5, "grain": 2.89}
+k1_r29_Bt145_look.png
+   fist  {"px": 7049, "L10": 33.1, "L50": 47.0, "L90": 63.6, "span": 30.5, "chroma": 43.3, "hue": 65.1, "over85_pct": 0.3, "under30_pct": 6.7, "grain": 5.66}
+   wrist {"px": 6014, "L10": 14.1, "L50": 60.7, "L90": 78.4, "span": 64.3, "chroma": 39.1, "hue": 71.2, "over85_pct": 4.5, "under30_pct": 24.5, "grain": 2.84}
+k1_r29_WAB_look.png
+   fist  {"px": 7049, "L10": 29.8, "L50": 51.6, "L90": 68.6, "span": 38.8, "chroma": 42.1, "hue": 67.4, "over85_pct": 0.8, "under30_pct": 10.1, "grain": 6.7}
+   wrist {"px": 6014, "L10": 14.1, "L50": 60.7, "L90": 78.4, "span": 64.3, "chroma": 39.1, "hue": 71.2, "over85_pct": 4.5, "under30_pct": 24.5, "grain": 2.88}
+k1_r29_WB_look.png
+   fist  {"px": 7049, "L10": 6.2, "L50": 12.1, "L90": 29.0, "span": 22.8, "chroma": 22.9, "hue": 51.8, "over85_pct": 0.0, "under30_pct": 90.9, "grain": 3.44}
+   wrist {"px": 6014, "L10": 14.1, "L50": 60.7, "L90": 78.4, "span": 64.3, "chroma": 39.1, "hue": 71.2, "over85_pct": 4.5, "under30_pct": 24.5, "grain": 2.76}
+
+== front camera ==
+k1_r28_W_front.png
+   fist  {"px": 12510, "L10": 37.1, "L50": 52.5, "L90": 65.7, "span": 28.6, "chroma": 44.2, "hue": 67.2, "over85_pct": 0.1, "under30_pct": 1.1, "grain": 4.12}
+   wrist {"px": 13862, "L10": 26.3, "L50": 57.0, "L90": 80.1, "span": 53.9, "chroma": 43.0, "hue": 70.6, "over85_pct": 5.3, "under30_pct": 12.9, "grain": 2.66}
+k1_r29_WA_front.png
+   fist  {"px": 12510, "L10": 35.9, "L50": 52.4, "L90": 65.2, "span": 29.3, "chroma": 43.8, "hue": 66.9, "over85_pct": 0.1, "under30_pct": 3.0, "grain": 4.23}
+   wrist {"px": 13862, "L10": 26.3, "L50": 57.0, "L90": 80.1, "span": 53.9, "chroma": 43.0, "hue": 70.6, "over85_pct": 5.3, "under30_pct": 12.9, "grain": 2.65}
+k1_r29_Bt145_front.png
+   fist  {"px": 12510, "L10": 35.4, "L50": 49.6, "L90": 67.0, "span": 31.7, "chroma": 44.6, "hue": 66.1, "over85_pct": 0.3, "under30_pct": 4.5, "grain": 4.77}
+   wrist {"px": 13862, "L10": 26.3, "L50": 57.0, "L90": 80.1, "span": 53.9, "chroma": 43.0, "hue": 70.6, "over85_pct": 5.3, "under30_pct": 12.9, "grain": 2.66}
+k1_r29_Bt175_front.png
+   fist  {"px": 12510, "L10": 39.9, "L50": 57.3, "L90": 72.8, "span": 32.9, "chroma": 44.9, "hue": 69.8, "over85_pct": 0.7, "under30_pct": 2.0, "grain": 5.06}
+   wrist {"px": 13862, "L10": 26.3, "L50": 57.1, "L90": 80.1, "span": 53.9, "chroma": 43.0, "hue": 70.6, "over85_pct": 5.3, "under30_pct": 12.9, "grain": 2.66}
+k1_r29_Bt192_front.png
+   fist  {"px": 12510, "L10": 42.3, "L50": 60.9, "L90": 75.9, "span": 33.6, "chroma": 44.8, "hue": 71.6, "over85_pct": 1.0, "under30_pct": 1.4, "grain": 5.08}
+   wrist {"px": 13862, "L10": 26.3, "L50": 57.1, "L90": 80.1, "span": 53.9, "chroma": 43.0, "hue": 70.6, "over85_pct": 5.3, "under30_pct": 12.9, "grain": 2.66}
+k1_r29_WA16_front.png
+   fist  {"px": 12510, "L10": 35.5, "L50": 52.3, "L90": 65.7, "span": 30.2, "chroma": 43.7, "hue": 66.9, "over85_pct": 0.1, "under30_pct": 3.8, "grain": 4.28}
+   wrist {"px": 13862, "L10": 26.3, "L50": 57.0, "L90": 80.1, "span": 53.9, "chroma": 43.0, "hue": 70.6, "over85_pct": 5.3, "under30_pct": 12.9, "grain": 2.65}
+k1_r29_WAB_front.png
+   fist  {"px": 12510, "L10": 36.8, "L50": 56.2, "L90": 71.8, "span": 35.0, "chroma": 44.5, "hue": 69.0, "over85_pct": 0.5, "under30_pct": 4.4, "grain": 5.11}
+   wrist {"px": 13862, "L10": 26.3, "L50": 57.1, "L90": 80.1, "span": 53.9, "chroma": 43.0, "hue": 70.6, "over85_pct": 5.3, "under30_pct": 12.9, "grain": 2.66}
+k1_r29_WB_front.png
+   fist  {"px": 12510, "L10": 8.5, "L50": 14.4, "L90": 33.3, "span": 24.9, "chroma": 26.1, "hue": 52.8, "over85_pct": 0.0, "under30_pct": 86.5, "grain": 3.93}
+   wrist {"px": 13862, "L10": 26.3, "L50": 57.0, "L90": 80.1, "span": 53.9, "chroma": 43.0, "hue": 70.6, "over85_pct": 5.3, "under30_pct": 12.9, "grain": 2.71}
+
+== walker's eye (1.65 m), one frame a state ==
+k1_r29e_C.png
+   fist  {"px": 762, "L10": 35.0, "L50": 47.2, "L90": 58.4, "span": 23.4, "chroma": 43.3, "hue": 64.6, "over85_pct": 0.0, "under30_pct": 3.5, "grain": 5.96}
+   wrist {"px": 579, "L10": 16.4, "L50": 62.0, "L90": 81.0, "span": 64.6, "chroma": 39.9, "hue": 71.2, "over85_pct": 5.7, "under30_pct": 23.7, "grain": 5.35}
+k1_r29e_W.png
+   fist  {"px": 762, "L10": 34.8, "L50": 45.8, "L90": 57.5, "span": 22.7, "chroma": 43.3, "hue": 64.2, "over85_pct": 0.0, "under30_pct": 0.8, "grain": 6.56}
+   wrist {"px": 579, "L10": 16.4, "L50": 62.0, "L90": 81.0, "span": 64.6, "chroma": 39.9, "hue": 71.2, "over85_pct": 5.7, "under30_pct": 23.7, "grain": 5.35}
+k1_r29e_WA.png
+   fist  {"px": 762, "L10": 32.7, "L50": 45.0, "L90": 57.8, "span": 25.2, "chroma": 42.3, "hue": 63.4, "over85_pct": 0.0, "under30_pct": 4.9, "grain": 6.82}
+   wrist {"px": 579, "L10": 16.4, "L50": 62.0, "L90": 81.0, "span": 64.6, "chroma": 39.9, "hue": 71.2, "over85_pct": 5.7, "under30_pct": 23.7, "grain": 5.35}
+k1_r29e_WAB.png
+   fist  {"px": 762, "L10": 36.0, "L50": 50.7, "L90": 65.6, "span": 29.6, "chroma": 44.3, "hue": 66.4, "over85_pct": 0.0, "under30_pct": 4.9, "grain": 7.92}
+   wrist {"px": 579, "L10": 16.4, "L50": 62.0, "L90": 81.0, "span": 64.6, "chroma": 39.9, "hue": 71.2, "over85_pct": 5.7, "under30_pct": 23.7, "grain": 5.35}
+k1_r29e_WB2.png
+   fist  {"px": 762, "L10": 40.2, "L50": 53.1, "L90": 66.5, "span": 26.3, "chroma": 45.5, "hue": 67.7, "over85_pct": 0.0, "under30_pct": 1.0, "grain": 8.13}
+   wrist {"px": 579, "L10": 16.4, "L50": 62.0, "L90": 81.0, "span": 64.6, "chroma": 39.9, "hue": 71.2, "over85_pct": 5.7, "under30_pct": 23.7, "grain": 5.35}
+
+== walk frames 0, 6, 12, 19: per hand, fist against wrist (fistlum29.py) ==
+k1_r28w_W_00.png {"fist_z+": {"px": 280, "rgb": [147.8, 88.9, 39.2], "L": 44.51}, "wrist_z+": {"px": 27, "rgb": [135.7, 75.8, 27.3], "L": 39.16}, "fist_z-": {"px": 272, "rgb": [147.9, 92.8, 41.7], "L": 45.84}, "wrist_z-": {"px": 391, "rgb": [164.7, 119.7, 65.7], "L": 60.67}, "fist_minus_wrist_L_z-": -14.83}
+k1_r29w_WA_00.png {"fist_z+": {"px": 280, "rgb": [146.5, 88.0, 38.9], "L": 44.2}, "wrist_z+": {"px": 27, "rgb": [135.7, 75.8, 27.3], "L": 39.16}, "fist_z-": {"px": 272, "rgb": [142.8, 89.0, 40.0], "L": 44.96}, "wrist_z-": {"px": 391, "rgb": [164.7, 119.7, 65.7], "L": 60.67}, "fist_minus_wrist_L_z-": -15.71}
+k1_r29w_WB2_00.png {"fist_z+": {"px": 280, "rgb": [170.7, 111.4, 52.0], "L": 53.44}, "wrist_z+": {"px": 27, "rgb": [135.7, 75.8, 27.3], "L": 39.16}, "fist_z-": {"px": 272, "rgb": [164.3, 108.3, 50.4], "L": 52.09}, "wrist_z-": {"px": 391, "rgb": [164.7, 119.7, 65.7], "L": 60.67}, "fist_minus_wrist_L_z-": -8.58}
+k1_r28w_W_06.png {"fist_z+": {"px": 332, "rgb": [151.1, 91.5, 40.5], "L": 45.56}, "wrist_z+": {"px": 36, "rgb": [157.4, 92.6, 34.2], "L": 46.25}, "fist_z-": {"px": 350, "rgb": [151.9, 96.3, 43.7], "L": 47.3}, "wrist_z-": {"px": 497, "rgb": [168.5, 122.7, 67.1], "L": 61.23}, "fist_minus_wrist_L_z+": -0.69, "fist_minus_wrist_L_z-": -13.93}
+k1_r29w_WA_06.png {"fist_z+": {"px": 332, "rgb": [149.4, 90.2, 40.1], "L": 45.12}, "wrist_z+": {"px": 36, "rgb": [157.4, 92.6, 34.2], "L": 46.25}, "fist_z-": {"px": 350, "rgb": [143.6, 90.9, 42.0], "L": 46.03}, "wrist_z-": {"px": 497, "rgb": [168.5, 122.7, 67.1], "L": 61.23}, "fist_minus_wrist_L_z+": -1.13, "fist_minus_wrist_L_z-": -15.2}
+k1_r29w_WB2_06.png {"fist_z+": {"px": 332, "rgb": [173.8, 114.3, 53.6], "L": 54.51}, "wrist_z+": {"px": 36, "rgb": [157.4, 92.6, 34.2], "L": 46.25}, "fist_z-": {"px": 350, "rgb": [167.5, 111.4, 52.2], "L": 53.26}, "wrist_z-": {"px": 497, "rgb": [168.5, 122.7, 67.1], "L": 61.23}, "fist_minus_wrist_L_z+": 8.26, "fist_minus_wrist_L_z-": -7.97}
+k1_r28w_W_12.png {"fist_z+": {"px": 411, "rgb": [154.3, 94.0, 41.8], "L": 46.61}, "wrist_z+": {"px": 40, "rgb": [190.6, 125.1, 49.3], "L": 58.29}, "fist_z-": {"px": 448, "rgb": [157.5, 101.4, 46.6], "L": 49.37}, "wrist_z-": {"px": 646, "rgb": [169.4, 122.8, 66.4], "L": 60.95}, "fist_minus_wrist_L_z+": -11.68, "fist_minus_wrist_L_z-": -11.58}
+k1_r29w_WA_12.png {"fist_z+": {"px": 411, "rgb": [152.1, 92.5, 41.2], "L": 46.06}, "wrist_z+": {"px": 40, "rgb": [190.6, 125.1, 49.3], "L": 58.29}, "fist_z-": {"px": 448, "rgb": [151.1, 97.9, 48.4], "L": 48.41}, "wrist_z-": {"px": 646, "rgb": [169.4, 122.8, 66.4], "L": 60.95}, "fist_minus_wrist_L_z+": -12.23, "fist_minus_wrist_L_z-": -12.54}
+k1_r29w_WB2_12.png {"fist_z+": {"px": 411, "rgb": [175.6, 115.8, 54.5], "L": 55.18}, "wrist_z+": {"px": 40, "rgb": [190.6, 125.1, 49.3], "L": 58.29}, "fist_z-": {"px": 448, "rgb": [172.5, 116.2, 55.2], "L": 55.13}, "wrist_z-": {"px": 646, "rgb": [169.4, 122.8, 66.4], "L": 60.95}, "fist_minus_wrist_L_z+": -3.11, "fist_minus_wrist_L_z-": -5.82}
+k1_r28w_W_19.png {"fist_z+": {"px": 521, "rgb": [158.3, 97.1, 43.3], "L": 47.76}, "wrist_z+": {"px": 65, "rgb": [217.0, 161.1, 70.3], "L": 70.13}, "fist_z-": {"px": 591, "rgb": [163.4, 106.8, 49.7], "L": 51.49}, "wrist_z-": {"px": 863, "rgb": [171.8, 123.6, 65.7], "L": 60.54}, "fist_minus_wrist_L_z+": -22.37, "fist_minus_wrist_L_z-": -9.05}
+k1_r29w_WA_19.png {"fist_z+": {"px": 521, "rgb": [155.1, 94.9, 42.5], "L": 47.16}, "wrist_z+": {"px": 65, "rgb": [217.0, 161.1, 70.3], "L": 70.13}, "fist_z-": {"px": 591, "rgb": [155.8, 102.0, 49.4], "L": 50.29}, "wrist_z-": {"px": 863, "rgb": [171.8, 123.6, 65.7], "L": 60.54}, "fist_minus_wrist_L_z+": -22.97, "fist_minus_wrist_L_z-": -10.25}
+k1_r29w_WB2_19.png {"fist_z+": {"px": 521, "rgb": [178.0, 117.9, 55.5], "L": 55.99}, "wrist_z+": {"px": 65, "rgb": [217.0, 161.1, 70.3], "L": 70.13}, "fist_z-": {"px": 591, "rgb": [177.5, 121.0, 58.1], "L": 56.93}, "wrist_z-": {"px": 863, "rgb": [171.8, 123.6, 65.7], "L": 60.54}, "fist_minus_wrist_L_z+": -14.14, "fist_minus_wrist_L_z-": -3.61}

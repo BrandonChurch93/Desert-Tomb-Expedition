@@ -1,0 +1,48 @@
+== 04:26:13 staged for: King 1 round 29: heartbeat 1, trial A (fingers) and first trial B
+A 15643 pipeline/kings/king1/fingers_king1.py
+A 13860 pipeline/kings/king1/fistgold_king1.py
+A 1640 reports/king1/round29-hb1.md
+A 21090 reports/king1/round29-logs/WA_king_left1.fingers.json
+A 3101 reports/king1/round29-logs/WB1_first_try_king_left1.gold.json
+A 1350 reports/king1/round29-logs/budget_r29.log
+A 2615 reports/king1/round29-logs/bvis29.py
+A 892 reports/king1/round29-logs/clay29.py
+A 11798 reports/king1/round29-logs/fistgold_first_try.py
+A 4460 reports/king1/round29-logs/fistlum29.py
+A 2729 reports/king1/round29-logs/r29chain.sh
+A 2283 reports/king1/round29-notes.md
+main moved to fc16811d with 4 files under src, public, config or tools while a render chain runs: merge held until the chain ends, so every state is drawn by one tree
+pushed 84856754; remote 84856754; main fc16811d 04:26:17
+== 04:45:42 staged for: King 1 round 29: heartbeat 2, trial B second version and its three probes
+A 1625 reports/king1/round29-hb2.md
+A 2758 reports/king1/round29-logs/WAB_king_left1.gold.json
+A 2760 reports/king1/round29-logs/WB_king_left1.gold.json
+M 2892 reports/king1/round29-logs/budget_r29.log
+A 1659 reports/king1/round29-logs/eye29.mjs
+A 2119 reports/king1/round29-logs/fistdist29.py
+A 13474 reports/king1/round29-logs/r29_removed_copies.log
+A 2977 reports/king1/round29-logs/r29chain2.sh
+A 268 reports/king1/round29-logs/r29launch2.sh
+A 962 reports/king1/round29-logs/refdetail29.py
+A 1304 reports/king1/round29-logs/rmcopies29.sh
+A 3583 reports/king1/round29-logs/wan29.py
+M 6664 reports/king1/round29-notes.md
+main moved to fc16811d with 4 files under src, public, config or tools while a render chain runs: merge held until the chain ends, so every state is drawn by one tree
+pushed 4a61fcc6; remote 4a61fcc6; main fc16811d 04:45:46
+== 04:56:01 staged for: King 1 round 29: heartbeat 3, W+B at the gallery camera, walker's-eye frames
+A 1470 reports/king1/round29-hb3.md
+M 3689 reports/king1/round29-logs/budget_r29.log
+A 2061 reports/king1/round29-logs/details29.py
+M 4458 reports/king1/round29-logs/fistlum29.py
+A 2381 reports/king1/round29-logs/measure29.sh
+M 8245 reports/king1/round29-notes.md
+main moved to 1baf9144 with 8 files under src, public, config or tools while a render chain runs: merge held until the chain ends, so every state is drawn by one tree
+pushed 0c48585a; remote 0c48585a; main 1baf9144 04:56:05
+== 05:12:14 staged for: King 1 round 29: heartbeat 4, W+B in the walk, A+B at the gallery camera, speckle probe
+A 1576 reports/king1/round29-hb4.md
+A 4066 reports/king1/round29-logs/b3probe.py
+M 4114 reports/king1/round29-logs/budget_r29.log
+A 841 reports/king1/round29-logs/walkfist29.log
+M 11130 reports/king1/round29-notes.md
+main moved to c9dd9c93 with 11 files under src, public, config or tools while a render chain runs: merge held until the chain ends, so every state is drawn by one tree
+pushed be1ac244; remote be1ac244; main c9dd9c93 05:12:18
