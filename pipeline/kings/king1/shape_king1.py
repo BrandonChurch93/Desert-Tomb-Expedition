@@ -159,6 +159,20 @@ COLLAR_LIFT, COLLAR_FLATTEST, COLLAR_STEEPEST = 0.010, 2.0, 68.0   # metres it c
 COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.255, 0.0, 0.75   # T-D (round 10): a round collar, the same breadth all round: to 0.11 of the height at the shoulders and 0.335 of the height down at the front; no V
 # round 22: the face, part by part (see the round-22 block)
 FACE22 = True
+# round 23: the face as one smooth relief (see the round-23 block). Metres, the base's frame: y up, the lips' line near -0.117, the eyes at 0.058
+FACE23 = not os.environ.get('K1_NO23')
+JAW23_FROM, JAW23_TO, JAW23_IN, JAW23_POWER, JAW23_NECK = -0.06, -0.235, 0.32, 2.6, (-0.30, -0.225)   # the lower face drawn in to an oval: from this height to this, by this share at the most; faded out down the neck
+GROUND23_SIGMA = 0.030                                # the reach over which the ground is evened
+NOSE23_ROOT_Y, NOSE23_TIP_Y, NOSE23_ROOT_H, NOSE23_TIP_H, NOSE23_UNDER = 0.085, -0.042, 0.003, 0.046, 0.012
+NOSE23_HALF, NOSE23_SQUARE, NOSE23_BALL, NOSE23_WING, NOSE23_WING_AT, NOSE23_NOSTRIL = (0.0115, 0.0215), 2.4, 0.008, 0.014, 0.032, 0.004
+MOUTH23_Y, MOUTH23_HALF, MOUTH23_CORNER_UP, MOUTH23_MUZZLE, MOUTH23_UNDER = -0.115, 0.060, 0.002, 0.013, 0.0035
+LIPS23, MOUTH23_LINE = (0.0090, 0.0105, 0.020, 0.027, 0.20, 0.75), (0.0030, 0.0030)   # the upper and lower lip: metres proud, their heights at the middle, the bow's dip, how round they swell; the line: its depth and half height
+CHIN23, CHEEK23, SOCKET23, EYE23_RELIEF = (0.016, -0.180), (0.012, -0.05, 0.090), 0.004, 1.25
+EYE23_ZONE = (0.010, 0.047, 0.060)                      # the eyes' fine relief is kept within this oval: metres over the eye's middle, its half height and half width
+FACE23_EDGE_EASE = 30
+FACE23_UNFOLD = 8
+ROUND23, BALL23_WIDER, BALL23_OUT = 0.030, 1.10, 0.003   # metres the face's front falls back toward the temples and the jaw's sides (an oval in plan, not a block); the balls across, and metres outward
+FACE23_TOP = (0.120, 0.146)
 BAND22_SEAT, BAND22_SEAT_REACH, BAND22_OUTER = 0.972, 0.060, (-3.796, 0.273, 0.211)        # round 22: the skull under the band's rim, of the band's own half widths; metres under the rim over which that fades
 WAIST22_OUT, WAIST22_UNDER, WAIST22_FALL = True, 0.002, 0.30   # round 22: the body runs out to the cloth's top edge: metres under the cloth it stays, and how fast it falls away above the edge (metres in per metre up)
 RIM22_INSIDE = 0.035                                # round 22: metres the wrap's top rim lies inside the cloth (0: it stands on it as before)
@@ -169,7 +183,7 @@ LOWER_LIP22_FORWARD, LOWER_LIP22_UP, LIPS22_FULL, INNER22_BACK, UPPER_LIP22_DOWN
 MOUTH22_NARROW, MOUTH22_UP, UPPER_LIP22_BACK, SLOT22_EASE, FOLD22_EASE = 0.85, 0.008, 0.007, 2, 24
 NOSE22_NARROW, NOSE22_DOWN, NOSE22_ROOT, BRIDGE22_WIDER = 0.66, 0.010, 0.006, 1.08
 SOCKET22_FILL, BALL22_DOME, BALL22_BACK = 0.007, 0.0045, 0.0005
-EYE22_OPEN = (0.016, 0.038)
+EYE22_OPEN = (0.0125, 0.038)                          # round 23: 0.016 high before (T-D: the lids half lowered)
 LID22_EDGE, LID22_TALL, LID22_PROUD, CREASE22_IN, LOWER_LID22_PROUD = 0.55, 1.25, 0.0050, 0.0035, 0.0012   # the lid's edge over the ball's middle, in half heights; the lid's height in half heights; metres proud; the crease; the lower rim
 BROW22_OVER, BROW22_FALL, BROW22_HALF, BROW22_PROUD, BROW22_UNDER = 0.044, 0.012, 0.0055, 0.0050, 0.0025   # metres over the eye's middle; the arc's fall toward the temple; the band's half height; proud; the line cut under it
 EAR22_ROOT, EAR22_TURN_DEG, EAR22_DEPTH, EAR22_TALL, EAR22_UP = 0.200, 28.0, 0.80, 0.92, 0.030
@@ -1743,6 +1757,117 @@ if FACE22:
     G[:, 0] = _bmx + (G[:, 0] - _bmx) * _k
     G[:, 2] = cz + (G[:, 2] - cz) * _k
     print('face r22', log.get('eyes_r22'), log.get('ears_r22'), log['band_seat_r22'])
+# round 23 (the lead: the face is a hard mask; T-D's is a full oval with a straight narrow nose, a small full closed mouth, almond eyes under clear lids):
+# the face's front is laid as one smooth relief. Its ground is the face's own skin, evened across the nose, the eyes and the mouth from the skin around
+# them (so no hollow, no fold and no slot of the old face is left in it); on that ground the nose, the lips, the chin and the cheeks are set as soft
+# swells, and the eyes keep their own lids and brows as fine relief. The lower face is drawn in to an oval first.
+if FACE23:
+    _hs = main & head_sel
+    _t23 = np.clip((JAW23_FROM - G[:, 1]) / (JAW23_FROM - JAW23_TO), 0, 1.15)
+    _k23 = 1 - JAW23_IN * _t23 ** JAW23_POWER * ss(JAW23_NECK[0], JAW23_NECK[1], G[:, 1])
+    G[:, 2] = np.where(_hs, cz + (G[:, 2] - cz) * _k23, G[:, 2])
+    _f23 = _hs & ~ear_v & (G[:, 0] - front_x > -0.14)
+    _i23 = np.nonzero(_f23)[0]
+    Y_, S_, X_ = G[_i23, 1].copy(), G[_i23, 2] - cz, G[_i23, 0] - front_x
+    A_ = np.abs(S_)
+    _ey, _ea = float(np.mean([e_['middle'][1] for e_ in log['eyes_r22']])), float(np.mean([abs(e_['middle'][2] - cz) for e_ in log['eyes_r22']]))
+
+    def _kreg(Yq, Sq, Ys, Ss, Vs, sig):
+        Ys2, Ss2, Vs2 = np.concatenate([Ys, Ys]), np.concatenate([Ss, -Ss]), np.concatenate([Vs, Vs])     # both sides alike
+        W_ = np.exp(-0.5 * ((Yq[:, None] - Ys2[None]) ** 2 + (Sq[:, None] - Ss2[None]) ** 2) / sig ** 2)
+        return (W_ @ Vs2) / np.maximum(W_.sum(1), 1e-12)
+
+    def _g(dy, sy, da, sa):
+        return np.exp(-0.5 * ((dy / sy) ** 2 + (da / sa) ** 2))
+
+    _K0 = _kreg(Y_, S_, Y_, S_, X_, 0.016)
+    _deep = X_ < _K0 - 0.012                                               # the mouth's pocket, the sockets' backs, the nostrils' insides
+    _zone = ((A_ < 0.050) & (Y_ > -0.090) & (Y_ < 0.090)) | (np.hypot((Y_ - _ey) / 0.045, (A_ - _ea) / 0.062) < 1) | ((A_ < 0.075) & (Y_ > -0.165) & (Y_ < -0.075))
+    _src = ~_deep & ~_zone
+    _yr, _yt, _ym = NOSE23_ROOT_Y, NOSE23_TIP_Y, MOUTH23_Y
+
+    def _fine(Yq, Sq):                                                     # the outer skin as it was, evened finely (what the lids and brows stand on)
+        return _kreg(Yq, Sq, Y_[~_deep], S_[~_deep], X_[~_deep], 0.016)
+
+    def _line(Aq):                                                         # the lips' line: the corners a little up
+        return _ym + MOUTH23_CORNER_UP * (np.minimum(Aq, 1.07 * MOUTH23_HALF) / MOUTH23_HALF) ** 2
+
+    def _surf(Yq, Sq):                                                     # the new face without the eyes' fine relief
+        Aq = np.abs(Sq)
+        B_ = _kreg(Yq, Sq, Y_[_src], S_[_src], X_[_src], GROUND23_SIGMA)  # the ground: the face without its nose, eyes and mouth
+        # the nose: a straight narrow ridge from between the brows to a round tip, its wings small
+        t_ = np.clip((_yr - Yq) / (_yr - _yt), 0, 1)
+        h_ = (NOSE23_ROOT_H + (NOSE23_TIP_H - NOSE23_ROOT_H) * t_ ** 1.1) * np.where(Yq < _yt, np.exp(-0.5 * ((_yt - Yq) / NOSE23_UNDER) ** 2), 1.0) * np.where(Yq > _yr, np.exp(-0.5 * ((Yq - _yr) / 0.016) ** 2), 1.0)
+        w_ = NOSE23_HALF[0] + (NOSE23_HALF[1] - NOSE23_HALF[0]) * t_
+        F_ = h_ * np.exp(-0.5 * (Aq / w_) ** NOSE23_SQUARE)
+        F_ += NOSE23_BALL * _g(Yq - (_yt + 0.004), 0.014, Aq, 0.017) + NOSE23_WING * _g(Yq - (_yt + 0.002), 0.011, Aq - NOSE23_WING_AT, 0.010)
+        F_ -= NOSE23_NOSTRIL * _g(Yq - (_yt - 0.012), 0.005, Aq - 0.014, 0.007)
+        # the mouth: small, closed and full
+        yp_ = _line(Aq)
+        F_ += MOUTH23_MUZZLE * _g(Yq - (_ym + 0.008), 0.036, Aq, 0.055)
+        hu_ = LIPS23[2] * np.clip(1 - (Aq / MOUTH23_HALF) ** 2, 0, 1) ** 0.6 * (1 - LIPS23[4] * np.exp(-(Aq / 0.009) ** 2))     # the upper lip's height, with its bow
+        hl_ = LIPS23[3] * np.clip(1 - (Aq / (0.90 * MOUTH23_HALF)) ** 2, 0, 1) ** 0.6
+        qu_, ql_ = np.clip((Yq - yp_) / np.maximum(hu_, 1e-6), 0, 1), np.clip((yp_ - Yq) / np.maximum(hl_, 1e-6), 0, 1)
+        F_ += LIPS23[0] * np.minimum(hu_ / LIPS23[2], 1) ** 0.5 * np.sin(np.pi * qu_ ** 0.8) ** LIPS23[5] + LIPS23[1] * np.minimum(hl_ / LIPS23[3], 1) ** 0.5 * np.sin(np.pi * ql_ ** 0.9) ** LIPS23[5]
+        F_ -= MOUTH23_LINE[0] * np.clip(1 - (Aq / (1.07 * MOUTH23_HALF)) ** 2, 0, 1) ** 0.5 * np.exp(-0.5 * ((Yq - yp_) / MOUTH23_LINE[1]) ** 2)
+        F_ -= 0.0018 * _g(Yq - (_ym + 0.030), 0.012, Aq, 0.007) + 0.0025 * _g(Yq - (_ym + 0.004), 0.008, Aq - 1.07 * MOUTH23_HALF, 0.008) + MOUTH23_UNDER * _g(Yq - (_ym - 0.034), 0.009, Aq, 0.030)
+        F_ += CHIN23[0] * _g(Yq - CHIN23[1], 0.028, Aq, 0.042) + CHEEK23[0] * _g(Yq - CHEEK23[1], 0.045, Aq - CHEEK23[2], 0.040)
+        F_ -= SOCKET23 * _g(Yq - _ey, 0.028, Aq - _ea, 0.045)
+        return B_ + F_ - ROUND23 * ss(0.06, 0.18, Aq) ** 2
+
+    # the pockets: the mouth's is laid shut along the lips' line; each nostril's is drawn to one point of the skin; the sockets' backs keep their depth
+    _pm = _deep & (A_ < 0.080) & (Y_ > _ym - 0.045) & (Y_ < _ym + 0.030)
+    _dw = np.zeros(len(first0), bool); _dw[wid0[_i23[_pm]]] = True          # the pocket's rim: the lips' own edges, which meet on the line
+    _tw = wid0[gold['I']]
+    _rw = np.zeros(len(first0), bool); _rw[_tw[_dw[_tw].any(1)].ravel()] = True
+    _rim = _rw[wid0[_i23]] & ~_pm & (A_ < 0.080) & (np.abs(Y_ - _ym) < 0.03)
+    _pn = _deep & ~_pm & (A_ < 0.055) & (Y_ > _yt - 0.045) & (Y_ < _yt + 0.035)      # the nostrils' insides: each opening is drawn shut to one point under its wing
+    _me = (1 - ss(0.75, 1.0, np.hypot((Y_ - (_ey + EYE23_ZONE[0])) / EYE23_ZONE[1], (A_ - (_ea + 0.006)) / EYE23_ZONE[2]))) * ss(0.020, 0.032, A_)
+    _rel0 = np.where(_deep, 1.0, EYE23_RELIEF * _me) * (X_ - _fine(Y_, S_))
+    _wf0 = ss(-0.14, -0.085, X_) * (1 - ss(0.150, 0.185, A_)) * (1 - ss(FACE23_TOP[0], FACE23_TOP[1], Y_)) * ss(-0.240, -0.212, Y_)
+    _loc = -np.ones(len(G), np.int64); _loc[_i23] = np.arange(len(_i23))
+    _T23 = _loc[gold['I']]; _T23 = _T23[(_T23 >= 0).all(1)]                # the triangles that lie wholly on the face's front
+    _wl = wid0[_i23]
+    _tol, _ton = _pm | _rim, np.zeros(len(Y_), bool)
+    # the lips roll inward at their parting and the nostrils' walls turn inward: laid on one relief, that skin would lie folded over the lips and the
+    # nose's foot. Whatever still faces backward there is drawn onto the lips' line (the mouth) or to the nostril's point, until nothing does
+    for _it in range(FACE23_UNFOLD):
+        Yn_, Sn_ = Y_.copy(), S_.copy()
+        Sn_[_tol] = np.clip(S_[_tol], -1.05 * MOUTH23_HALF, 1.05 * MOUTH23_HALF); Yn_[_tol] = _line(np.abs(Sn_[_tol]))
+        for _sg in (-1, 1):
+            _q = _ton & (np.sign(S_) == _sg)
+            _qs = _q & ~_deep if (_q & ~_deep).any() else _q
+            if _q.any(): Yn_[_q], Sn_[_q] = float(Y_[_qs].mean()), float(S_[_qs].mean())
+        _rel = _rel0.copy(); _rel[_tol | _ton] = 0.0
+        _wf = _wf0.copy(); _wf[_tol | _ton] = 1.0
+        _Xn = _surf(Yn_, Sn_) + _rel
+        _P = np.stack([X_ + _wf * (_Xn - X_), Y_ + _wf * (Yn_ - Y_), S_ + _wf * (Sn_ - S_)], 1)
+        _n = np.cross(_P[_T23[:, 1]] - _P[_T23[:, 0]], _P[_T23[:, 2]] - _P[_T23[:, 0]])
+        _c = _P[_T23].mean(1)
+        _bad = (_n[:, 0] < -2e-8) & (np.abs(_c[:, 2]) < 0.090) & (_c[:, 1] > _ym - 0.050) & (_c[:, 1] < _yt + 0.030) & (_c[:, 0] > _surf(_c[:, 1], _c[:, 2]) - 0.006)
+        if not _bad.any(): break
+        _bv = np.isin(_wl, _wl[np.unique(_T23[_bad])])
+        _tol |= _bv & (Y_ < _ym + 0.030) & (~_deep | _pm)
+        _ton |= _bv & (Y_ >= _ym + 0.030) & ~_deep
+    G[_i23, 0] = front_x + _P[:, 0]
+    G[_i23, 1] = _P[:, 1]
+    G[_i23, 2] = cz + _P[:, 2]
+    for _mb in EYE_BALLS:                                                  # each ball goes with the skin about it, point by point
+        _yb, _sb = G[_mb, 1], G[_mb, 2] - cz
+        G[_mb, 0] += _surf(_yb, _sb) - _fine(_yb, _sb)
+        _c = (G[_mb, 2].min() + G[_mb, 2].max()) / 2
+        G[_mb, 2] = _c + BALL23_WIDER * (G[_mb, 2] - _c) + BALL23_OUT * np.sign(_c - cz)
+    _line23 = _i23[_tol]
+    _dead = np.isin(gold['I'], _i23[_tol | _ton | _deep]).all(1) & np.isin(gold['I'], _i23[_tol | _ton]).any(1)   # the slivers left on the lips' line and at the nostrils' points go, and the pocket's walls that hung from them
+    gold['I'] = gold['I'][~_dead]
+    _we = np.zeros(len(G)); _we[_i23] = np.clip(6 * _wf0 * (1 - _wf0), 0, 1) * ~(_tol | _ton)
+    ease22(_we, FACE23_EDGE_EASE)                                          # where the new front meets the head's sides
+    log['face_r23'] = {'vertices': int((_wf > 0.5).sum()), 'pocket_vertices': int(_deep.sum()), 'mouth_pocket': int(_pm.sum()), 'lip_edge_vertices': int(_rim.sum()), 'on_lips_line': int(_tol.sum()), 'at_nostril_points': int(_ton.sum()), 'unfold_rounds': _it + 1, 'slivers_taken_out': int(_dead.sum()), 'still_backward': int(_bad.sum()), 'ground_from': int(_src.sum()),
+                       'largest_move_m': float(np.abs(_wf * (_Xn - X_))[~_deep].max()),
+                       'nose_tip_before_after_m': [float(X_[(A_ < 0.01) & (np.abs(Y_ - _yt) < 0.02)].max()), float((G[_i23, 0] - front_x)[(A_ < 0.01) & (np.abs(Y_ - _yt) < 0.02)].max())]}
+    print('face r23', log['face_r23'])
+if os.environ.get('K1_DUMP23'):
+    np.savez(os.environ['K1_DUMP23'], G=G, hs=main & head_sel, ear=ear_v, front_x=front_x, cz=cz, I=gold['I'], wid0=wid0, first0=first0, balls=np.array([m.astype(bool) if m.dtype == bool else np.isin(np.arange(len(G)), m) for m in EYE_BALLS]), face_v=face_v, **({'i23': _i23, 'deep': _deep, 'pm': _tol, 'pn': _ton, 'rim': _rim, 'dep': _K0 - X_, 'X0': X_, 'Y0': Y_, 'S0': S_} if FACE23 else {}))
 if os.environ.get('K1_DBG20'):
     assert G.shape == G_SNAP20.shape
     _d20 = G - G_SNAP20
@@ -2244,6 +2369,9 @@ if BASE_FACE and not LIP_LINE_NORMALS19: _ml = _ml & False      # round 19: on f
 _nl = np.stack([np.full(_ml.sum(), 0.93), np.full(_ml.sum(), -0.12), 0.35 * (G[_ml, 2] - cz) / 0.075], 1)
 gold['NORMAL'][_ml] = _nl / np.linalg.norm(_nl, axis=1, keepdims=True)
 log['lip_line_normals'] = int(_ml.sum())
+if FACE23:                                             # round 23: the lips' shut line looks straight out of the face (the shut pocket's slivers lie on it)
+    _nl = np.stack([np.full(len(_line23), 0.93), np.full(len(_line23), -0.12), 0.35 * (G[_line23, 2] - cz) / 0.075], 1)
+    gold['NORMAL'][_line23] = _nl / np.linalg.norm(_nl, axis=1, keepdims=True)
 tg = np.cross(up, gold['NORMAL'][moved])
 tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-9)
 gold['TANGENT'][moved, :3] = tg
