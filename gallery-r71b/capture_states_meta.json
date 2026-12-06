@@ -1,0 +1,154 @@
+{
+  "engineMeta": {
+    "name": "Desert Tomb Expedition",
+    "sceneKind": "blockout",
+    "mode": "capture",
+    "frameRate": 30,
+    "format": {
+      "width": 1280,
+      "height": 720,
+      "fps": 30
+    },
+    "tier": "preview",
+    "samples": 4,
+    "tickRate": 60,
+    "preset": "heavy-test",
+    "seed": 1922,
+    "hashes": {
+      "codeHash": "3dd300b488aa8419f5858b802affda0410d2c2bfb4b9ca261e16b6f2dd9bfa0f",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+    },
+    "versions": {
+      "@iwsdk/core": "1.1.0",
+      "three": "super-three 0.185.0",
+      "vite": "7.3.1",
+      "typescript": "5.9.3",
+      "threeRevision": "185"
+    },
+    "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+    "extensionsUsed": [
+      "EXT_color_buffer_float"
+    ],
+    "gl": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "maxTextureSize": 8192
+    },
+    "readingTestView": null,
+    "activePhase3View": null,
+    "views": [
+      "msg-bright",
+      "msg-dark",
+      "gallery.look",
+      "gallery.test",
+      "hands.test",
+      "scorpion.test"
+    ],
+    "messages": [
+      {
+        "thing": "torch",
+        "kind": "take",
+        "text": "Take the torch.",
+        "distanceM": 3.633,
+        "worldLineHeightM": 0.14,
+        "projectedSpriteHeightPx": 35.22,
+        "projectedLetterHeightPx": 10.81,
+        "strongShadow": true,
+        "color": "#F6EFE0",
+        "fixedToScreen": false,
+        "hasPanel": false,
+        "sound": "none"
+      },
+      {
+        "thing": "prybar",
+        "kind": "take",
+        "text": "Take the pry bar.",
+        "distanceM": 3.6641,
+        "worldLineHeightM": 0.14,
+        "projectedSpriteHeightPx": 34.92,
+        "projectedLetterHeightPx": 10.72,
+        "strongShadow": true,
+        "color": "#F6EFE0",
+        "fixedToScreen": false,
+        "hasPanel": false,
+        "sound": "none"
+      },
+      {
+        "thing": "disc",
+        "kind": "take",
+        "text": "Take the sun disc.",
+        "distanceM": 3.0981,
+        "worldLineHeightM": 0.14,
+        "projectedSpriteHeightPx": 41.3,
+        "projectedLetterHeightPx": 12.67,
+        "strongShadow": true,
+        "color": "#F6EFE0",
+        "fixedToScreen": false,
+        "hasPanel": false,
+        "sound": "none"
+      }
+    ],
+    "state": {
+      "tick": 0,
+      "areaId": "1",
+      "stateId": "camp_arrival",
+      "walker": {
+        "x": 25.556,
+        "y": -1.2,
+        "z": 55.011,
+        "yaw": 1.383871891315091,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      }
+    },
+    "stats": {
+      "triangles": 242798,
+      "meshes": 483,
+      "textureMb": 50.755,
+      "lights": 42
+    }
+  },
+  "diagRows": [
+    {
+      "name": "r71b_keyroom_open",
+      "drop": 0,
+      "pivotY": -0.5,
+      "hasHeroExit": true
+    },
+    {
+      "name": "r71b_keyroom_half",
+      "drop": 0.5,
+      "pivotY": -1.5,
+      "hasHeroExit": true
+    },
+    {
+      "name": "r71b_keyroom_shut",
+      "drop": 1,
+      "pivotY": -2.5,
+      "hasHeroExit": true
+    },
+    {
+      "name": "r71b_gallery_open",
+      "drop": 0,
+      "pivotY": -0.5,
+      "hasHeroExit": true
+    },
+    {
+      "name": "r71b_gallery_half",
+      "drop": 0.5,
+      "pivotY": -1.5,
+      "hasHeroExit": true
+    },
+    {
+      "name": "r71b_gallery_shut",
+      "drop": 1,
+      "pivotY": -2.5,
+      "hasHeroExit": true
+    }
+  ],
+  "consoleErrors": []
+}

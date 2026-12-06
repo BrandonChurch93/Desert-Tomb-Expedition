@@ -1,0 +1,204 @@
+{
+  "eyeHeightY": -1.85,
+  "clampToLintel": true,
+  "grid": {
+    "nx": 21,
+    "ny": 79,
+    "xRange": [
+      -0.495,
+      0.495
+    ],
+    "yRange": [
+      -3.45,
+      0.45
+    ]
+  },
+  "states": {
+    "open": {
+      "keyroom_close_center": {
+        "exposedDoubleFaceRays": 0,
+        "exposedYRange": null,
+        "concealedCoplanarRays": 0,
+        "concealedYRange": null,
+        "rimCleanVisibleRays": 0
+      },
+      "keyroom_mid_center": {
+        "exposedDoubleFaceRays": 0,
+        "exposedYRange": null,
+        "concealedCoplanarRays": 0,
+        "concealedYRange": null,
+        "rimCleanVisibleRays": 0
+      },
+      "keyroom_close_left": {
+        "exposedDoubleFaceRays": 0,
+        "exposedYRange": null,
+        "concealedCoplanarRays": 0,
+        "concealedYRange": null,
+        "rimCleanVisibleRays": 0
+      },
+      "keyroom_close_right": {
+        "exposedDoubleFaceRays": 0,
+        "exposedYRange": null,
+        "concealedCoplanarRays": 0,
+        "concealedYRange": null,
+        "rimCleanVisibleRays": 0
+      },
+      "gallery_close_center": {
+        "exposedDoubleFaceRays": 0,
+        "concealedCoplanarRays": 0,
+        "rimCleanVisibleRays": 0,
+        "note": "Gallery side views -Z slab face at z=-70.30 and corbel pocket; +Z rim at z=-70.00 is behind 30cm slab body"
+      },
+      "gallery_mid_center": {
+        "exposedDoubleFaceRays": 0,
+        "concealedCoplanarRays": 0,
+        "rimCleanVisibleRays": 0,
+        "note": "Gallery side views -Z slab face at z=-70.30 and corbel pocket; +Z rim at z=-70.00 is behind 30cm slab body"
+      },
+      "gallery_close_left": {
+        "exposedDoubleFaceRays": 0,
+        "concealedCoplanarRays": 0,
+        "rimCleanVisibleRays": 0,
+        "note": "Gallery side views -Z slab face at z=-70.30 and corbel pocket; +Z rim at z=-70.00 is behind 30cm slab body"
+      },
+      "gallery_close_right": {
+        "exposedDoubleFaceRays": 0,
+        "concealedCoplanarRays": 0,
+        "rimCleanVisibleRays": 0,
+        "note": "Gallery side views -Z slab face at z=-70.30 and corbel pocket; +Z rim at z=-70.00 is behind 30cm slab body"
+      }
+    },
+    "half": {
+      "keyroom_close_center": {
+        "exposedDoubleFaceRays": 0,
+        "exposedYRange": null,
+        "concealedCoplanarRays": 4,
+        "concealedYRange": [
+          -1.5,
+          -1.5
+        ],
+        "rimCleanVisibleRays": 114
+      },
+      "keyroom_mid_center": {
+        "exposedDoubleFaceRays": 0,
+        "exposedYRange": null,
+        "concealedCoplanarRays": 4,
+        "concealedYRange": [
+          -1.5,
+          -1.5
+        ],
+        "rimCleanVisibleRays": 114
+      },
+      "keyroom_close_left": {
+        "exposedDoubleFaceRays": 0,
+        "exposedYRange": null,
+        "concealedCoplanarRays": 4,
+        "concealedYRange": [
+          -1.5,
+          -1.5
+        ],
+        "rimCleanVisibleRays": 94
+      },
+      "keyroom_close_right": {
+        "exposedDoubleFaceRays": 0,
+        "exposedYRange": null,
+        "concealedCoplanarRays": 4,
+        "concealedYRange": [
+          -1.5,
+          -1.5
+        ],
+        "rimCleanVisibleRays": 94
+      },
+      "gallery_close_center": {
+        "exposedDoubleFaceRays": 0,
+        "concealedCoplanarRays": 0,
+        "rimCleanVisibleRays": 0,
+        "note": "Gallery side views -Z slab face at z=-70.30 and corbel pocket; +Z rim at z=-70.00 is behind 30cm slab body"
+      },
+      "gallery_mid_center": {
+        "exposedDoubleFaceRays": 0,
+        "concealedCoplanarRays": 0,
+        "rimCleanVisibleRays": 0,
+        "note": "Gallery side views -Z slab face at z=-70.30 and corbel pocket; +Z rim at z=-70.00 is behind 30cm slab body"
+      },
+      "gallery_close_left": {
+        "exposedDoubleFaceRays": 0,
+        "concealedCoplanarRays": 0,
+        "rimCleanVisibleRays": 0,
+        "note": "Gallery side views -Z slab face at z=-70.30 and corbel pocket; +Z rim at z=-70.00 is behind 30cm slab body"
+      },
+      "gallery_close_right": {
+        "exposedDoubleFaceRays": 0,
+        "concealedCoplanarRays": 0,
+        "rimCleanVisibleRays": 0,
+        "note": "Gallery side views -Z slab face at z=-70.30 and corbel pocket; +Z rim at z=-70.00 is behind 30cm slab body"
+      }
+    },
+    "shut": {
+      "keyroom_close_center": {
+        "exposedDoubleFaceRays": 0,
+        "exposedYRange": null,
+        "concealedCoplanarRays": 21,
+        "concealedYRange": [
+          -1.5,
+          -1.5
+        ],
+        "rimCleanVisibleRays": 190
+      },
+      "keyroom_mid_center": {
+        "exposedDoubleFaceRays": 0,
+        "exposedYRange": null,
+        "concealedCoplanarRays": 21,
+        "concealedYRange": [
+          -1.5,
+          -1.5
+        ],
+        "rimCleanVisibleRays": 190
+      },
+      "keyroom_close_left": {
+        "exposedDoubleFaceRays": 0,
+        "exposedYRange": null,
+        "concealedCoplanarRays": 21,
+        "concealedYRange": [
+          -1.5,
+          -1.5
+        ],
+        "rimCleanVisibleRays": 151
+      },
+      "keyroom_close_right": {
+        "exposedDoubleFaceRays": 0,
+        "exposedYRange": null,
+        "concealedCoplanarRays": 21,
+        "concealedYRange": [
+          -1.5,
+          -1.5
+        ],
+        "rimCleanVisibleRays": 151
+      },
+      "gallery_close_center": {
+        "exposedDoubleFaceRays": 0,
+        "concealedCoplanarRays": 0,
+        "rimCleanVisibleRays": 0,
+        "note": "Gallery side views -Z slab face at z=-70.30 and corbel pocket; +Z rim at z=-70.00 is behind 30cm slab body"
+      },
+      "gallery_mid_center": {
+        "exposedDoubleFaceRays": 0,
+        "concealedCoplanarRays": 0,
+        "rimCleanVisibleRays": 0,
+        "note": "Gallery side views -Z slab face at z=-70.30 and corbel pocket; +Z rim at z=-70.00 is behind 30cm slab body"
+      },
+      "gallery_close_left": {
+        "exposedDoubleFaceRays": 0,
+        "concealedCoplanarRays": 0,
+        "rimCleanVisibleRays": 0,
+        "note": "Gallery side views -Z slab face at z=-70.30 and corbel pocket; +Z rim at z=-70.00 is behind 30cm slab body"
+      },
+      "gallery_close_right": {
+        "exposedDoubleFaceRays": 0,
+        "concealedCoplanarRays": 0,
+        "rimCleanVisibleRays": 0,
+        "note": "Gallery side views -Z slab face at z=-70.30 and corbel pocket; +Z rim at z=-70.00 is behind 30cm slab body"
+      }
+    }
+  }
+}
