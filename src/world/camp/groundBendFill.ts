@@ -4,7 +4,7 @@
 // slabs' top at their rim and let it climb from there, so beside the slab's end there was a narrow trough and, at its
 // back, the top 3 cm of the slab's end face: a dark line seen walking in on the bent leg.
 //
-// This is a small level sheet of the same sand that fills that trough: it starts on the end face's own line, half a
+// This is a small level sheet of the same sand that fills that trough: it starts on the end face's own line, a fifth of a
 // millimetre under the slab's top, and runs out under the apron, which is higher than it within a hand or two. What
 // shows is the part the apron does not cover, so its outline is the apron's own uneven line, not a straight one.
 //
@@ -29,9 +29,9 @@ const STRAIGHT_HALF = 3.5;
 const BENT_HALF = 1.25;
 
 /** Under the slabs' top by this much, everywhere: never level with a walked surface, never over one. */
-export const BEND_FILL_UNDER = 0.0005;
+export const BEND_FILL_UNDER = 0.0002;
 /** Clear of the bent slab's side by this much. */
-export const BEND_FILL_CLEAR = 0.002;
+export const BEND_FILL_CLEAR = 0.0002;
 /** Past the slab's corner by this much, going down. */
 const PAST_CORNER = 0.25;
 /** Down by this much at its outer edges, which is under the apron everywhere (the apron's lowest is 3 cm under). */
