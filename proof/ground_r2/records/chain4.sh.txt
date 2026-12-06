@@ -1,0 +1,9 @@
+#!/bin/bash
+# chain4.sh: after chain3.sh: the passage by keys on the edge-lap trial (dist swapped to the trial's copy), then dist put back to the
+# committed code's build (the better surface).
+cd /home/user/workspace/dte; G=out/work/ground_r2
+until [ -e $G/chain3.done ]; do sleep 1; done
+rm -rf dist; cp -al $G/dist_rl dist
+RAYS=1 node out/work/route_r1/probe2.mjs dist full rl_full $G/full_rl 10 > $G/full_rl.log 2>&1; echo "exit $?" >> $G/full_rl.log; echo "$(TZ=America/Boise date +%H:%M:%S) passage on the edge-lap trial $(tail -1 $G/full_rl.log)" >> $G/chain.progress
+rm -rf dist; cp -al $G/dist_rs dist; echo "$(TZ=America/Boise date +%H:%M:%S) dist put back to the better surface" >> $G/chain.progress
+echo done > $G/chain4.done
