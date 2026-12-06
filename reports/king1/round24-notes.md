@@ -51,7 +51,7 @@ King 1, round 24, heartbeat (10:14 PM MT).
 Final clay, git-addressable, no attachment. Branch agent/king1-proofs, commit 5ce7002d0e355f0d33b9f7688c87a441dcb1aed9 (stills from work commit 33c32fe9):
 - proofs/king1/round24/k1_r24_final_clay_TD_front_profile.png, 2720x1530, 3,526,162 bytes, sha256 61c19b8e41d81b5d12cd772b9b8bcf3ca8c742a0acc299880e00ae5049971b99
 - proofs/king1/round24/k1_r24_final_clay_hands.png, 2720x1530, 1,325,352 bytes, sha256 d262870d7278c97b13eb205dcceda8168f2924e1455acafc4a61b9d806e0e7b1
-Both MEASURED: read back from git, equal to the files in place.
+Both MEASURED equal to the files in place.
 
 My reading (STATED):
 - Neck: a column as wide as T-D's, straight into the collar.
@@ -60,6 +60,6 @@ My reading (STATED):
 - Eyes calm, lidded; smaller than T-D's. Mouth small; a dark band stays over the upper lip from the low eye.
 - Hands: each fist closed, fingers against one another, the rod running out of its top. Pose and rods untouched. A ragged edge shows where the wrists cross.
 
-Disk, MEASURED each second: the clay job (build, four stills) took free space from 2,129 to 2,109 MB at the lowest. Budget per film still: 150 MB allowed, 1,500 MB kept; each start is logged. Front is made (free 2,082 MB after); head, profile and hands follow one at a time. No look still, no 4K.
+Disk, MEASURED each second: the clay job (build, four stills) took free space from 2,129 to 2,109 MB. Budget per film still: 150 MB allowed, 1,500 MB kept; each start is logged. Front is made (free 2,082 MB after); head, profile and hands follow one at a time.
 
 Next: the freshness check alone, then the full suite alone, measures, final. left_1 unchanged: exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grainRoughness 0.02, grainColour 0.02, paintContrast 0.
