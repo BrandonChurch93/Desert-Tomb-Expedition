@@ -1,0 +1,95 @@
+{
+  "schema": "treasury-fallen-figure-repro-manifest/v1",
+  "purpose": "Exact two GLBs and shared-build transforms needed to reproduce R9 (unchanged control) and R10 (cloth-only pass on R9) on the shared Treasury build without editing room/loader code.",
+  "shared_build": {
+    "base_commit": "30b4333f",
+    "loader_file": "src/world/treasury/fallenFigureAsset.ts",
+    "target_slot_paths": {
+      "film": "public/assets/pillars_treasury/treasury_fallen_figure.glb",
+      "rough": "public/assets/pillars_treasury/treasury_fallen_figure_rough.glb"
+    },
+    "loader_transform": {
+      "footPivot_m": [9.76, -3.4629, -41.8606],
+      "rotationOrder": "XYZ",
+      "rotRad_intrinsic_xyz": [-0.22, -0.12, 0.32],
+      "scale": [1.0, 1.0, 1.0],
+      "note": "Both R9 and R10 GLBs are inverse-rebaked in Blender against this exact Three.js intrinsic-XYZ loader matrix so dropping the two GLBs into the target slots reproduces the exact settled world pose with zero loader changes."
+    },
+    "baked_world_pose_after_loader": {
+      "world_translation_m": [9.82, -3.52604, -41.77054],
+      "world_rot_intrinsic_xyz_rad": [-0.34, -0.09, 0.34],
+      "world_rot_intrinsic_xyz_deg": [-19.48, -5.16, 19.48],
+      "floor_y_m": -3.5,
+      "north_wall_z_m": -42.25
+    }
+  },
+  "reproduce_r9": {
+    "status": "preserved_untouched",
+    "art_branch": "agent/treasury-figure-r9-art",
+    "art_commit": "fbfca385",
+    "art_script": "pipeline/blender/treasury/build_treasury_figure_r9.py",
+    "proofs_branch": "agent/treasury-figure-r9-proofs",
+    "proofs_commit": "bbf313e6",
+    "glbs": {
+      "film": {
+        "source_path": "proofs/treasury_figure_r9/treasury_fallen_figure_r9_collapsed_film.glb",
+        "install_as": "public/assets/pillars_treasury/treasury_fallen_figure.glb",
+        "triangles": 31822,
+        "bytes": 1143748,
+        "sha256": "a43d2e037a9c0d5d58e73f4b64820b3d08824fef698f7a4b9fd99b8597a2660d"
+      },
+      "rough": {
+        "source_path": "proofs/treasury_figure_r9/treasury_fallen_figure_r9_collapsed_rough_13k.glb",
+        "install_as": "public/assets/pillars_treasury/treasury_fallen_figure_rough.glb",
+        "triangles": 12999,
+        "room_triangles": 30950,
+        "bytes": 570500,
+        "sha256": "41d5c0f774795d8a416f932b0cdaba7e07631fa847eb8dc1e1b9ac0352a42e1d"
+      }
+    },
+    "loader_transform_changes_required": "none (uses exact shared_build.loader_transform above)"
+  },
+  "reproduce_r10": {
+    "status": "isolated_art_not_merged",
+    "art_branch": "agent/treasury-figure-r10-art",
+    "art_script": "pipeline/blender/treasury/build_treasury_figure_r10.py",
+    "proofs_branch": "agent/treasury-figure-r10-proofs",
+    "glbs": {
+      "film": {
+        "source_path": "proofs/treasury_figure_r10/treasury_fallen_figure_r10_cloth_film.glb",
+        "install_as": "public/assets/pillars_treasury/treasury_fallen_figure.glb",
+        "triangles": 32158,
+        "bytes": 1130636,
+        "sha256": "57f6e74bcc6afa79d55a62d0c4c9c31a4e6a207a4361e9be8098ddd6336aec45"
+      },
+      "rough": {
+        "source_path": "proofs/treasury_figure_r10/treasury_fallen_figure_r10_cloth_rough_13k.glb",
+        "install_as": "public/assets/pillars_treasury/treasury_fallen_figure_rough.glb",
+        "triangles": 12999,
+        "room_triangles": 30950,
+        "bytes": 545500,
+        "sha256": "f1ef5bce56e17f935c3c499d14385c1dcacad5b9cdb4b24bd01b04a5e54d4b1e"
+      }
+    },
+    "loader_transform_changes_required": "none (uses exact shared_build.loader_transform above)"
+  },
+  "preserved_failed_trials": [
+    {
+      "id": "r10_t1_rough_13k",
+      "reason_kept": "First rough_13k decimation pass had minor upper-thigh quadric faceting before skirt-fold protection (w=0.90) was added in final R10 rough_13k.",
+      "source_path": "proofs/treasury_figure_r10/trials/t1_r10_cloth_rough_13k.glb",
+      "render_path": "proofs/treasury_figure_r10/trials/t1_r10_cloth_rough_knee.png",
+      "triangles": 13000,
+      "bytes": 548496,
+      "sha256": "d74d39d6b2486ba637c127abf4fb7e4454d19abffa823a19a51329bf79bd62fc"
+    }
+  ],
+  "provenance": {
+    "blender_version": "4.5.17 LTS",
+    "mpfb_cc0_archive": "mpfb2-v2.0.18.tar.gz",
+    "mpfb_cc0_sha256": "2909fdf3de140d7ba13b024f3316e8c9862b312d80b39469dfeaba25af30d1c8",
+    "reference_s05": "references/approved/Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+    "reference_s05_sha256": "12e265ee3aa920b6f2beb6c162be66a9c7701579450b0d3688117ed499661ef6",
+    "external_packs": "none"
+  }
+}

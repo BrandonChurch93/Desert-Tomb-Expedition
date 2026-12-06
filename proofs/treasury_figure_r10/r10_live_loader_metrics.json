@@ -1,0 +1,189 @@
+{
+  "r9_control_film": {
+    "triangles": 31822,
+    "room": {
+      "triangles": 49773,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "backGap_mm": 0.079,
+    "wallVerts_le_3mm": 14,
+    "wallArea_3mm_cm2": 4.87,
+    "wallVerts_le_10mm": 46,
+    "wallArea_10mm_cm2": 83.46,
+    "crownClearance_top10cm_cm": 17.34,
+    "crownClearance_top25cm_cm": 6.818,
+    "nearestWheelVertex_cm": 12.222,
+    "chest": null,
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 60548
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 63488
+      },
+      "knee": {
+        "calls": 32,
+        "drawnTris": 62010
+      },
+      "sole": {
+        "calls": 28,
+        "drawnTris": 60458
+      },
+      "fixed": {
+        "calls": 36,
+        "drawnTris": 69096
+      }
+    }
+  },
+  "r9_control_rough": {
+    "triangles": 12999,
+    "room": {
+      "triangles": 30950,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "backGap_mm": 0.079,
+    "wallVerts_le_3mm": 14,
+    "wallArea_3mm_cm2": 4.87,
+    "wallVerts_le_10mm": 46,
+    "wallArea_10mm_cm2": 83.46,
+    "crownClearance_top10cm_cm": 17.136,
+    "crownClearance_top25cm_cm": 6.818,
+    "nearestWheelVertex_cm": 12.245,
+    "chest": null,
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 41725
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 44665
+      },
+      "knee": {
+        "calls": 32,
+        "drawnTris": 43187
+      },
+      "sole": {
+        "calls": 28,
+        "drawnTris": 41635
+      },
+      "fixed": {
+        "calls": 36,
+        "drawnTris": 50273
+      }
+    }
+  },
+  "r10_cloth_film": {
+    "triangles": 32158,
+    "room": {
+      "triangles": 50109,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "backGap_mm": 0.081,
+    "wallVerts_le_3mm": 5,
+    "wallArea_3mm_cm2": 16.47,
+    "wallVerts_le_10mm": 17,
+    "wallArea_10mm_cm2": 81.72,
+    "crownClearance_top10cm_cm": 17.442,
+    "crownClearance_top25cm_cm": 6.92,
+    "nearestWheelVertex_cm": 12.22,
+    "chest": null,
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 60884
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 63824
+      },
+      "knee": {
+        "calls": 32,
+        "drawnTris": 62346
+      },
+      "sole": {
+        "calls": 28,
+        "drawnTris": 60794
+      },
+      "fixed": {
+        "calls": 36,
+        "drawnTris": 69432
+      }
+    }
+  },
+  "r10_cloth_rough": {
+    "triangles": 12999,
+    "room": {
+      "triangles": 30950,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "backGap_mm": 0.081,
+    "wallVerts_le_3mm": 5,
+    "wallArea_3mm_cm2": 16.47,
+    "wallVerts_le_10mm": 17,
+    "wallArea_10mm_cm2": 81.72,
+    "crownClearance_top10cm_cm": 17.238,
+    "crownClearance_top25cm_cm": 6.92,
+    "nearestWheelVertex_cm": 12.24,
+    "chest": [
+      {
+        "action": "none",
+        "open": false,
+        "taken": false,
+        "roomTris": 30950
+      },
+      {
+        "action": "pry_treasury_chest",
+        "open": true,
+        "taken": false,
+        "roomTris": 30950
+      },
+      {
+        "action": "take_treasury_jewel",
+        "open": true,
+        "taken": true,
+        "roomTris": 28890
+      }
+    ],
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 41725
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 44665
+      },
+      "knee": {
+        "calls": 32,
+        "drawnTris": 43187
+      },
+      "sole": {
+        "calls": 28,
+        "drawnTris": 41635
+      },
+      "fixed": {
+        "calls": 36,
+        "drawnTris": 50273
+      }
+    }
+  }
+}
