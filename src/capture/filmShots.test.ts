@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { LAYOUT_AREAS } from '../scenes/colliders';
+import { LAYOUT_AREAS, type LayoutSolid } from '../scenes/colliders';
+import { BURIAL_MASK, BURIAL_SARCOPHAGUS } from '../world/burial/spec';
 import {
   FILM_SHOTS,
   auditAllFilmShots,
@@ -77,6 +78,28 @@ describe('src/capture/filmShots — Full-world 13-shot film camera & framing aud
             expect(blocked, `${id} (t=${t}) ray to guardian ${JSON.stringify(target)} blocked by ${flank.name}`).toBe(false);
           }
         }
+      }
+    }
+  });
+
+  it('sees the resting mask past the fully slid lid throughout the S11 move', () => {
+    const { lidRestCentre: [x, y, z], lidMaxSlideX, lidSize } = BURIAL_SARCOPHAGUS;
+    const openLid: LayoutSolid = {
+      name: 'fully open lid', kind: 'stone', shape: 'box',
+      centre: [x + lidMaxSlideX, y, z], size: [...lidSize],
+    };
+    const [mx, my, mz] = BURIAL_MASK.centre;
+    const [width, , depth] = BURIAL_MASK.boundsSize;
+    const shot = getFilmShotById('S11');
+    for (let frame = 0; frame <= 24; frame++) {
+      const { pos: eye } = sampleFilmShotCamera(shot, frame / 24);
+      // Check the face and both sides of the collar at the mask's resting plane.
+      // Static layout clearance alone cannot catch an occluder in its moved pose.
+      for (const [u, v] of [[0, 0], [0, -.35], [-.35, .35], [.35, .35]]) {
+        const dx = mx + u * width - eye[0], dy = my - eye[1], dz = mz + v * depth - eye[2];
+        const distance = Math.hypot(dx, dy, dz);
+        const hit = rayLayoutSolidHit(eye, [dx / distance, dy / distance, dz / distance], openLid);
+        expect(hit === null || hit >= distance, `S11 sample ${frame}: lid hides mask point (${u}, ${v})`).toBe(true);
       }
     }
   });
