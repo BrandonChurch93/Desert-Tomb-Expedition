@@ -276,21 +276,58 @@ describe('canyon mouth, round 9: carrying, letting go and taking back at rock 6 
     }
     say(`hand over the rock's top: ${high} places, box and outline the same; ${highGround} let the thing fall to the floor (the others are in the canyon's bank: out of reach, back on the belt); ${highUnder} of them leave it lying under drawn rock (as installed)`);
     // the desktop press from one standing place both allow, facing 16 ways
+    // Round 11 reconciles this with its let-go (reports/camp/canyon-rock-r11-desk-landing-in-let-go.patch, unapplied).
+    // As installed the bar lies 0.75 m ahead whatever is there, so box and outline must agree place for place: that
+    // is still required here. With round 11's let-go on the tree the bar stops short of the first solid on its way,
+    // so where the outline has cut rock 6's corner away it may lie further on than under the box. Then, and only
+    // then, a difference is allowed, and it has to be that one: the same line, the outline's bar further ahead, the
+    // box's rock 6 in the bar's way between the two places and nothing in its way under the outline.
+    // Which let-go is on the tree is read from the let-go itself: facing the canyon's left bank from beside it, the
+    // installed rule leaves the bar inside the bank.
+    const probe = walkerAt(-0.95, 12.3, Math.PI / 2);
+    dropHeldLive(probe, installed as BoxCollider[], live);
+    const nearSide = probe.state.tools.positions.prybar[0] > -1.5;
+    const bar = DROPPED_THING_REACH.prybar;
+    const barTouches = (solids: readonly BoxCollider[], x: number, z: number, clearM: number): string[] =>
+      resolveHorizontalCollision(x, LIES_AT - 0.15, z, bar.side + clearM, bar.up + 0.15, solids as BoxCollider[]).collidedWith;
     let same = 0;
+    let further = 0;
     let under = 0;
+    let underOutline = 0;
     for (let k = 0; k < 16; k++) {
+      const yaw = (k * Math.PI) / 8;
       const res = [installed, outlined].map((solids) => {
-        const sim = walkerAt(stand[0], stand[1], (k * Math.PI) / 8);
+        const sim = walkerAt(stand[0], stand[1], yaw);
         const action = dropHeldLive(sim, solids as BoxCollider[], live).action;
         const p = sim.state.tools.positions.prybar;
         return { action, x: p[0], z: p[2], back: interactLive(sim, live).action };
       });
-      expect(res[1]).toEqual(res[0]);
       expect(res[0].back).toBe('pickup');
-      same++;
+      expect(res[1].back).toBe('pickup');
+      expect(res[1].action).toBe(res[0].action);
+      if (!nearSide || (res[1].x === res[0].x && res[1].z === res[0].z)) {
+        expect(res[1]).toEqual(res[0]);
+        same++;
+      } else {
+        const ahead = res.map((r) => (stand[0] - r.x) * Math.sin(yaw) + (stand[1] - r.z) * Math.cos(yaw));
+        for (const [i, r] of res.entries()) expect(Math.hypot(r.x - (stand[0] - Math.sin(yaw) * ahead[i]), r.z - (stand[1] - Math.cos(yaw) * ahead[i]))).toBeLessThan(1e-9);
+        expect(ahead[1]).toBeGreaterThan(ahead[0]);
+        let boxInTheWay = false;
+        for (let d = ahead[0] + 0.01; d <= ahead[1] + 1e-9; d += 0.01) {
+          const [x, z] = [stand[0] - Math.sin(yaw) * d, stand[1] - Math.cos(yaw) * d];
+          if (barTouches(installed, x, z, 0.05).includes(CUT_ROCK_NAME)) boxInTheWay = true;
+          expect(barTouches(outlined, x, z, 0)).toEqual([]);
+        }
+        expect(boxInTheWay).toBe(true);
+        further++;
+      }
       if (underRock(res[0].x, res[0].z)) under++;
+      if (underRock(res[1].x, res[1].z)) underOutline++;
     }
+    expect(same + further).toBe(16);
+    if (!nearSide) expect(further).toBe(0);
     say(`desktop press from (${stand[0]}, ${stand[1]}) facing 16 ways: ${same} the same under box and outline; ${under} land under drawn rock; all taken back by one press`);
+    say(`  the let-go on the tree: ${nearSide ? 'round 11 (stops short of the first solid)' : 'installed (0.75 m ahead whatever is there)'}; ${further} of 16 lie further on under the outline, each with the box's cut-away corner in the bar's way; under drawn rock: box ${under}, outline ${underOutline}`);
   });
 
   it('the desktop walker with W held from the camp side: where the thing lands when let go on the way, box against outline', () => {
