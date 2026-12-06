@@ -238,7 +238,8 @@ uniform float uTorchFlameZ;
 uniform float uTorchFlameActive;
 varying vec3 vTorchSelfLocalPos;
 varying vec3 vTorchSelfWorldNormal;
-void main() {`,
+void main() {
+float handMicroRelief = 1.0;`,
       )
       .replace(
         '#include <normal_fragment_maps>',
@@ -251,7 +252,8 @@ if (uIsHandRole > 0.5 && uTorchBurning > 0.5 && uTorchFlameActive > 0.5) {
   float dFlame_n = length(toFlame_n);
   vec3 lFlameW_n = dFlame_n > 1e-4 ? toFlame_n / dFlame_n : vec3(0.0, 1.0, 0.0);
   float geoNdL_n = dot(normalize(vTorchSelfWorldNormal), lFlameW_n);
-  float nmKeep = mix(0.10, 1.0, smoothstep(-0.05, 0.45, geoNdL_n));
+  float nmKeep = mix(0.22, 1.0, smoothstep(-0.10, 0.22, geoNdL_n));
+  handMicroRelief = 1.0 - min(0.28, length(normal - nonPerturbedNormal) * 0.55);
   normal = normalize(mix(nonPerturbedNormal, normal, nmKeep));
 }`,
       )
@@ -333,7 +335,7 @@ if (uIsHandRole > 0.5 && uTorchBurning > 0.5 && uTorchFlameActive > 0.5) {
         ? smoothstep(0.156, 0.168, vTorchSelfLocalPos.y) * smoothstep(0.22, 0.52, metalnessFactor)
         : 0.0;
       float cKeep = uIsHandRole > 0.5
-        ? uChromaKeep * mix(0.82, 1.0, smoothstep(0.04, 0.24, lum)) * mix(1.0, 0.86, smoothstep(0.28, 0.65, lum))
+        ? uChromaKeep * mix(0.90, 1.0, smoothstep(0.04, 0.24, lum)) * mix(1.0, 0.90, smoothstep(0.28, 0.65, lum))
         : mix(mix(uChromaKeep, 1.0, collarPreserve), 0.35, ironDesat);
       outgoingLight = mix(vec3(lum), outgoingLight, cKeep);
     }
@@ -341,23 +343,23 @@ if (uIsHandRole > 0.5 && uTorchBurning > 0.5 && uTorchFlameActive > 0.5) {
   float kneeMax = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);
   outgoingLight *= 1.0 / (1.0 + kneeMax / localKnee);
   if (uIsHandRole > 0.5 && uTorchBurning > 0.5 && uTorchFlameActive > 0.5) {
-    // Local post-knee cylindrical roll-off + finite-radius flame penumbra:
+    // Local post-knee cylindrical roll-off + finite-radius flame penumbra with micro-normal skin retention:
     // A 16 cd point light at ~0.22 m (~326 lux) compressed through localKnee=0.58 turns N.L > 0 into
-    // a near-vertical step cliff. Restoring smooth cylindrical shading after the knee plus the ~8 cm
-    // flame-head penumbra removes the sharply cut black bands while keeping peak lit skin unchanged
-    // and leaving unlit states (uTorchBurning == 0) bit-for-bit untouched.
+    // a near-vertical step cliff. Restoring smooth cylindrical shading after the knee plus warm
+    // micro-normal-modulated flame penumbra removes the sharply cut black bands and underside crescent
+    // while keeping skin pores/creases tactile rather than waxy and leaving unlit states untouched.
     vec3 flamePos = vec3(uTorchFlameX, uTorchFlameY, uTorchFlameZ);
     vec3 toFlame = flamePos - vTorchSelfLocalPos;
     float dFlame = length(toFlame);
     vec3 lFlameW = dFlame > 1e-4 ? toFlame / dFlame : vec3(0.0, 1.0, 0.0);
     float geoNdL = dot(normalize(vTorchSelfWorldNormal), lFlameW);
     float nearTorch = smoothstep(0.75, 0.30, dFlame);
-    float cylShade = mix(0.18, 1.0, pow(smoothstep(-0.02, 0.85, geoNdL), 0.75));
+    float cylShade = mix(0.24, 1.0, pow(smoothstep(-0.16, 0.86, geoNdL), 0.72));
     outgoingLight *= mix(1.0, cylShade, nearTorch);
     float wrap = smoothstep(-0.62, 0.28, geoNdL);
     float penumbraMask = wrap * (1.0 - smoothstep(0.02, 0.65, geoNdL));
-    float backSoft = smoothstep(-0.92, -0.25, geoNdL) * 0.045;
-    outgoingLight += diffuseColor.rgb * vec3(1.0, 0.66, 0.36) * nearTorch * (penumbraMask * 0.14 + backSoft);
+    float backSoft = smoothstep(-0.92, -0.25, geoNdL) * 0.05;
+    outgoingLight += diffuseColor.rgb * vec3(0.95, 0.50, 0.26) * nearTorch * handMicroRelief * (penumbraMask * 0.14 + backSoft);
   }
 }
 ${FRAG_MARK}`,
