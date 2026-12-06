@@ -187,22 +187,22 @@ interface StoneChip {
 
 const LEFT1_CHIPS: readonly StoneChip[] = [
   // Exposed mid-front lower stone edge (between L1 corner tongue and L2 outer drift)
-  { x: 0.22, z: 0.60, dyAboveSand: 0.045, rx: 0.11, ry: 0.065, depth: 0.024 },
-  { x: -0.08, z: 0.60, dyAboveSand: 0.028, rx: 0.085, ry: 0.052, depth: 0.019 },
+  { x: 0.16, z: 0.60, dyAboveSand: 0.062, rx: 0.14, ry: 0.075, depth: 0.034 },
+  { x: -0.14, z: 0.60, dyAboveSand: 0.042, rx: 0.10, ry: 0.060, depth: 0.025 },
   // Exposed aisle-side front-mid lower stone edge (ahead of L3 rear-aisle lap)
-  { x: 0.80, z: 0.18, dyAboveSand: 0.042, rx: 0.12, ry: 0.068, depth: 0.025 },
+  { x: 0.80, z: 0.16, dyAboveSand: 0.058, rx: 0.145, ry: 0.078, depth: 0.035 },
   // Subtle lower wear near rear-aisle corner
-  { x: 0.80, z: -0.46, dyAboveSand: 0.036, rx: 0.095, ry: 0.055, depth: 0.018 },
+  { x: 0.80, z: -0.46, dyAboveSand: 0.045, rx: 0.105, ry: 0.060, depth: 0.024 },
 ];
 
 const RIGHT1_CHIPS: readonly StoneChip[] = [
   // Exposed inner-mid front lower edge (between R1 inner sweep and R2 outer-mid drift)
-  { x: -0.42, z: 0.60, dyAboveSand: 0.048, rx: 0.115, ry: 0.065, depth: 0.024 },
+  { x: -0.36, z: 0.60, dyAboveSand: 0.065, rx: 0.145, ry: 0.078, depth: 0.035 },
   // Exposed front-outer lower edge notch
-  { x: 0.44, z: 0.60, dyAboveSand: 0.032, rx: 0.09, ry: 0.052, depth: 0.018 },
+  { x: 0.42, z: 0.60, dyAboveSand: 0.044, rx: 0.105, ry: 0.060, depth: 0.024 },
   // Exposed aisle-side mid-rear lower stone edge (R54B handles the shaded rear pocket)
-  { x: -0.80, z: -0.14, dyAboveSand: 0.044, rx: 0.125, ry: 0.068, depth: 0.026 },
-  { x: -0.80, z: -0.48, dyAboveSand: 0.035, rx: 0.085, ry: 0.052, depth: 0.017 },
+  { x: -0.80, z: -0.12, dyAboveSand: 0.060, rx: 0.15, ry: 0.078, depth: 0.036 },
+  { x: -0.80, z: -0.48, dyAboveSand: 0.044, rx: 0.10, ry: 0.058, depth: 0.022 },
 ];
 
 /**
@@ -409,73 +409,74 @@ export interface SandTongueSpec {
  */
 export const BAY1_SAND_TONGUE_SPECS: readonly SandTongueSpec[] = [
   // Left 1 (x in [-4.25, -2.65], z in [-76.00, -74.80]):
-  // L1: Windward front-aisle corner sweep — breaks the sharp exposed V-notch corner
+  // L1: Windward front-aisle corner sweep — low, wide drift cleanly wrapping the exposed V-corner
   {
     id: 'L1_front_aisle_corner',
-    anchorX: -2.67,
-    anchorZ: -74.82,
-    outX: 0.66,
-    outZ: 0.75,
-    spanM: 0.64,
-    reachM: 0.56,
-    peakRiseM: 0.095,
-    windSkewM: -0.14,
-    tuckInM: 0.08,
+    anchorX: -2.65,
+    anchorZ: -74.80,
+    outX: 0.62,
+    outZ: 0.78,
+    spanM: 0.86,
+    reachM: 0.44,
+    peakRiseM: 0.108,
+    windSkewM: -0.09,
+    tuckInM: 0.14,
   },
-  // L2: Asymmetric front-outer windward drift — laps softly up the outer-left front face,
-  // leaving the center-right front edge open for worn/chipped stone relief
+  // L2: Asymmetric front-outer windward drift — low, broad apron lapping softly onto the outer-left
+  // front face, leaving the center-right front edge open for worn/chipped stone relief
   {
     id: 'L2_front_outer_drift',
-    anchorX: -3.72,
+    anchorX: -3.76,
     anchorZ: -74.80,
-    outX: 0.14,
+    outX: 0.12,
     outZ: 0.99,
-    spanM: 0.66,
-    reachM: 0.48,
-    peakRiseM: 0.072,
-    windSkewM: 0.12,
-    tuckInM: 0.07,
+    spanM: 0.82,
+    reachM: 0.46,
+    peakRiseM: 0.080,
+    windSkewM: 0.09,
+    tuckInM: 0.12,
   },
   // L3: Shallow aisle-side mid-rear lap — breaks the blunt 2-segment zigzag on the aisle face
   {
     id: 'L3_aisle_mid_rear_lap',
     anchorX: -2.65,
-    anchorZ: -75.56,
+    anchorZ: -75.54,
     outX: 0.97,
     outZ: 0.24,
-    spanM: 0.58,
-    reachM: 0.36,
-    peakRiseM: 0.062,
-    windSkewM: 0.11,
-    tuckInM: 0.07,
+    spanM: 0.72,
+    reachM: 0.35,
+    peakRiseM: 0.072,
+    windSkewM: 0.07,
+    tuckInM: 0.11,
   },
   // Right 1 (x in [+2.65, +4.25], z in [-76.00, -74.80]):
-  // R1: Low graceful windward sweep wrapping the very-low front-aisle corner (+2.65, -74.80)
+  // R1: Low graceful windward sweep wrapping the very-low front-aisle corner (+2.65, -74.80),
+  // kept within the opaque sand bank (reachM=0.41) so zero edge shows on bare flagstones
   {
     id: 'R1_front_aisle_sweep',
-    anchorX: 2.67,
-    anchorZ: -74.85,
-    outX: -0.72,
-    outZ: 0.69,
-    spanM: 0.68,
-    reachM: 0.58,
-    peakRiseM: 0.088,
-    windSkewM: 0.16,
-    tuckInM: 0.08,
+    anchorX: 2.65,
+    anchorZ: -74.80,
+    outX: -0.58,
+    outZ: 0.81,
+    spanM: 0.88,
+    reachM: 0.41,
+    peakRiseM: 0.102,
+    windSkewM: 0.10,
+    tuckInM: 0.14,
   },
   // R2: Asymmetric front-outer-mid drift (offset vs Left 1), leaving inner-mid front and
   // rear-aisle edges open for worn stone chips & untouched R54B rear contact shade
   {
     id: 'R2_front_mid_outer_drift',
-    anchorX: 3.58,
+    anchorX: 3.60,
     anchorZ: -74.80,
-    outX: -0.18,
-    outZ: 0.98,
-    spanM: 0.64,
-    reachM: 0.46,
-    peakRiseM: 0.066,
-    windSkewM: -0.13,
-    tuckInM: 0.07,
+    outX: -0.15,
+    outZ: 0.99,
+    spanM: 0.80,
+    reachM: 0.44,
+    peakRiseM: 0.076,
+    windSkewM: -0.09,
+    tuckInM: 0.12,
   },
 ];
 
@@ -525,12 +526,13 @@ export function buildNearBaseSandTonguesGeometry(
         const wz = sp.anchorZ + nz * distOut + tz * along;
         const base = sandSampler.sample(wx, wz);
 
-        // Smooth bell profile across width (0 at edges so skirt tucks cleanly under sand.glb)
-        const acrossBell = Math.pow(Math.max(0, 1 - uNorm * uNorm), 1.35);
+        // Smooth broad bell profile across width (0 at edges so skirt tucks cleanly under sand.glb)
+        const acrossBell = Math.pow(Math.max(0, 1 - uNorm * uNorm), 1.10);
         // Banked concave wind-drift profile:
-        // HIGHEST right against the plinth's stone face (v = 0..0.15, tucked slightly inside),
-        // then sweeping smoothly down into a natural windward sand apron that feathers to 0 at v = 1.
-        const crestT = Math.pow(Math.max(0, 1 - v), 1.75);
+        // stays at full crest across the plinth intersection and corner tip (v <= 0.28), then sweeps
+        // smoothly down in a natural concave windward sand apron that feathers to 0 at v = 1.
+        const outT = clamp01((v - 0.28) / 0.72);
+        const crestT = Math.pow(1 - outT, 1.55);
         // Subtle wind-ripple undulation
         const ripple =
           (noise2(wx * 4.2 + sIdx * 3.7, wz * 4.2 + 1.9) - 0.5) * 0.011 +
