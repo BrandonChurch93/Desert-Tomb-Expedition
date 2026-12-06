@@ -1846,7 +1846,7 @@
           "name": "Chests",
           "state": "stand-in",
           "method": "mesh",
-          "notes": "count: about 14: 7 in area 4a (one of them open), about 7 in area 8; areas: 4a, 8; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+          "notes": "count: about 14: 7 in area 4a (one of them open), about 7 in area 8; areas: 4a, 8; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png. Openable chest lid, rim and cloth only: agent/treasury-r4 at fcb15e34, with corrected vault shoulders on main. Other chests remain unchanged.",
           "files": [
             {
               "path": "src/world/treasury/geometry.ts",
@@ -3931,7 +3931,7 @@
           "name": "In the hand: gold scorpion jewel (outline: gold scarab)",
           "state": "stand-in",
           "method": "mesh",
-          "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+          "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png. World pickup only: gold and lapis from agent/treasury-r4 at fcb15e34. The carried item is not replaced.",
           "files": [
             {
               "path": "src/hands/geometry.ts",

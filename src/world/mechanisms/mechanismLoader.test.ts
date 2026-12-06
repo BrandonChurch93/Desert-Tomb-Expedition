@@ -153,9 +153,11 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
     keyroom.dispose();
   });
 
-  it('centers asymmetric gilded_tomb_door.glb and recesses Key Room exit door inside doorframe jambs', async () => {
+  it('keeps the asymmetric gilded entry and the carved stone exit sealed and recessed through travel', async () => {
     const keyroom = buildKeyroomUnit({ tier: 'preview', seed: 1 });
     keyroom.setDoorsShut(true, true);
+    const exitPivot = keyroom.group.getObjectByName('keyroom_door_exit') as THREE.Mesh;
+    const fallbackMaterial = exitPivot.material;
 
     const result = await loadAndAttachHeroMechanisms(
       { keyroomRoot: keyroom.group },
@@ -203,7 +205,33 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
     // Recessed behind the inner Key Room entry doorframe plane at z = -66.00
     expect(entryBox.min.z).toBeGreaterThan(-65.95);
 
+    expect(entryDoor.getObjectByName('gilded_tomb_door_mesh')).toBeTruthy();
+    expect(exitDoor.parent).toBe(exitPivot);
+    expect(exitDoor.getObjectByName('gilded_tomb_door_mesh')).toBeUndefined();
+    const mesh = exitDoor as THREE.Mesh<THREE.BoxGeometry,THREE.MeshStandardMaterial[]>;
+    const [edge,face] = mesh.material;
+    expect(edge.map).toBeNull();
+    expect(face.name).toBe('keyroom_carved_exit_face');
+    expect(face.map?.name).toBe('keyroom_far_door_relief');
+    expect(mesh.geometry.groups.map(g=>g.count)).toEqual([30,6]);
+    for (const p of [0,0.2,0.4,0.5167,0.6,0.8,1,0.8,0.4,0.2,0]) {
+      keyroom.setDoorDrop(1,p);
+      keyroom.group.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(mesh);
+      expect(box.min.y).toBeCloseTo(-1.5 - 2*p,5);
+      expect(box.max.z).toBeCloseTo(exitBox.max.z,5);
+      expect(box.min.x).toBeLessThanOrEqual(-0.5);
+      expect(box.max.x).toBeGreaterThanOrEqual(0.5);
+      expect(entryDoor.parent!.position.y).toBeCloseTo(-2.4);
+    }
+    let disposed = 0;
+    for (const resource of [mesh.geometry,edge,face,face.map!]) {
+      resource.addEventListener('dispose',()=>{disposed++;});
+    }
     result.dispose();
+    expect(disposed).toBe(4);
+    expect(exitPivot.material).toBe(fallbackMaterial);
+    expect(mesh.parent).toBeNull();
     keyroom.dispose();
   });
 

@@ -22,6 +22,7 @@ export interface TreasuryTextureAtlas {
   readonly clayAmphora: PbrTextureSet;
   readonly hammeredGold: PbrTextureSet;
   readonly patinatedBronze: PbrTextureSet;
+  readonly chestCloth: PbrTextureSet;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -381,6 +382,30 @@ export function createTreasuryTextureAtlas(
     };
   });
 
+  // 8. Fine woven ancient linen lining cloth for hero chest interior (scaled ~1.8 mm thread pitch, S05)
+  const hCloth = hashString('chestCloth');
+  const chestCloth = buildPbrSet(size, size, 8, 16, (u, v, out) => {
+    const warpPhase = u * Math.PI * 16;
+    const weftPhase = v * Math.PI * 16;
+    const warp = Math.sin(warpPhase) * 0.5 + 0.5;
+    const weft = Math.sin(weftPhase) * 0.5 + 0.5;
+    const slubU = tiledNoise2D(seed, hCloth ^ 0x1357, u * 0.5, v * 4, 8);
+    const slubV = tiledNoise2D(seed, hCloth ^ 0x2468, u * 4, v * 0.5, 8);
+    const overUnder = Math.sin(warpPhase) * Math.sin(weftPhase) * 0.14;
+    const weave = (warp * 0.48 + weft * 0.52) * 0.22 + overUnder + (slubU + slubV - 1.0) * 0.06;
+    const mottle = fbmTiled(seed, hCloth, u, v, 4);
+    const stain = Math.max(0, mottle - 0.54) * 1.3;
+    // Aged muted olive-umber linen (#5a4f3f..#7d6f59) matching S05 shadowed chest lining
+    const base = 0.72 + mottle * 0.22 + weave * 0.24 - stain * 0.24;
+    out[0] = 112 * base;
+    out[1] = 99 * base;
+    out[2] = 78 * base;
+    return {
+      roughness: Math.min(0.99, 0.91 + (1 - weave) * 0.05 + stain * 0.04),
+      height: 0.40 + weave * 0.46 - stain * 0.08,
+    };
+  });
+
   const sets = [
     limestoneFloor,
     carvedReliefWall,
@@ -389,6 +414,7 @@ export function createTreasuryTextureAtlas(
     clayAmphora,
     hammeredGold,
     patinatedBronze,
+    chestCloth,
   ];
   const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0);
 
@@ -400,6 +426,7 @@ export function createTreasuryTextureAtlas(
     clayAmphora,
     hammeredGold,
     patinatedBronze,
+    chestCloth,
     totalBytes,
     dispose: () => {
       for (const s of sets) {

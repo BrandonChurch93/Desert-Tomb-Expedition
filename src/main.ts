@@ -250,8 +250,8 @@ async function start() {
     addEventListener('keydown', (e) => {
       if (noteUp) { noteUp = false; say(''); }
       held.add(e.code);
-      if (e.code === 'KeyE') engine.interactBlockout();
-      if (e.code === 'KeyQ') engine.dropHeldBlockout();
+      if (e.code === 'KeyE' && !e.repeat) engine.interactBlockout();
+      if (e.code === 'KeyQ' && !e.repeat) engine.dropHeldBlockout();
     });
     addEventListener('keyup', (e) => { held.delete(e.code); });
   }
