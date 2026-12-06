@@ -1,0 +1,3 @@
+d71789c56d6be7c851266ff01bd815bc651e7db7ba90207b27314fef030ea0aa  proofs/pillars-r1-baseline-regular-film.png
+b263ede411c7a4d5356f530b6c935381cd1bf135ac04c3ab0f1a6bb104054f51  proofs/pillars-r1-baseline-s04-film.png
+0bb42b0a290015320bf82996d58a71713401894f08df55a50e5beab008fa83f0  proofs/pillars-r1-pass1-s04-film-1360.png
