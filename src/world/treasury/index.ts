@@ -249,7 +249,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
 
   const setJewelTaken = (taken: boolean): void => {
-    for (const m of built.jewelMeshes) m.visible = !taken;
+    built.jewelGoldMesh.visible = !taken;
+    built.jewelLapisMesh.visible = !taken;
   };
 
   const setWallBrushed = (brushed: boolean): void => {

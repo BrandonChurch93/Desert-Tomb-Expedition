@@ -221,7 +221,7 @@ describe('Area 4a optional treasury chest live & scripted interaction (SP8, R3)'
     const jewelMeshes = unit.meshes.filter((m) => /treasury_gold_scorpion_jewel/.test(m.name));
     expect(jewelMeshes.map((m) => m.name).sort()).toEqual([
       'treasury_gold_scorpion_jewel',
-      'treasury_gold_scorpion_jewel_inlay',
+      'treasury_gold_scorpion_jewel_lapis',
     ]);
     for (const m of jewelMeshes) expect(m.visible).toBe(true);
 

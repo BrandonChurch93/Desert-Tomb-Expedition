@@ -22,6 +22,7 @@ export interface TreasuryTextureAtlas {
   readonly clayAmphora: PbrTextureSet;
   readonly hammeredGold: PbrTextureSet;
   readonly patinatedBronze: PbrTextureSet;
+  readonly chestCloth: PbrTextureSet;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -336,22 +337,59 @@ export function createTreasuryTextureAtlas(
     return { roughness: 0.84 + dust * 0.1, height: 0.45 + grain * 0.35 };
   });
 
-  // 5. Cracked orange-brown clay amphorae
-  const clayAmphora = buildPbrSet(size, size, 2, 1, (u, v, out) => {
-    const n = fbmTiled(seed, hClay, u, v, 8);
-    const band = Math.sin(v * Math.PI * 10) * 6;
-    const crack = Math.abs(fbmTiled(seed, hClay ^ 0x5555, u, v, 5) - 0.5) < 0.011;
-    const topDust = v > 0.65 ? (v - 0.65) * 90 : 0;
-    if (crack) {
-      out[0] = 62;
-      out[1] = 36;
-      out[2] = 24;
-      return { roughness: 0.96, height: 0.12 };
+  // 5. Hand-made weathered ochre/terracotta clay amphorae with fine hairline cracks & shoulder dust (S05)
+  const clayAmphora = buildPbrSet(size, size, 1, 1, (u, v, out) => {
+    const nBroad = fbmTiled(seed, hClay, u, v, 4);
+    const nMed = fbmTiled(seed, hClay ^ 0x1234, u, v, 10);
+    const nFine = tiledNoise2D(seed, hClay ^ 0x2468, u, v, 24);
+    // Subtle hand-thrown potter's wheel horizontal striations
+    const wheelRing = Math.sin(v * Math.PI * 36 + nBroad * 2.2) * 0.5 + 0.5;
+    // Localized kiln-fired warm sienna / soot mottling on belly
+    const kilnBlush = Math.max(0, Math.min(1, (nBroad - 0.42) * 2.1)) * (1 - Math.abs(v - 0.48) * 1.4);
+    const sootPatch = Math.max(0, (fbmTiled(seed, hClay ^ 0x6789, u, v, 3) - 0.62) * 2.2);
+    // Powdery pale desert dust settled on upper shoulders and creases
+    const shoulderDust = Math.max(0, (v - 0.56) * 2.2) * (0.55 + nMed * 0.45);
+    const footDust = Math.max(0, (0.16 - v) * 4.0) * (0.5 + nFine * 0.5);
+
+    // Fine branching hairline cracks restricted to weathered belly patches (no thick cartoon black lines)
+    const crackMask = Math.max(0, (fbmTiled(seed, hClay ^ 0x9999, u, v, 3) - 0.46) * 3.0);
+    const warpU = u + (nMed - 0.5) * 0.04;
+    const warpV = v + (nBroad - 0.5) * 0.04;
+    const c1 = Math.abs(fbmTiled(seed, hClay ^ 0x5555, warpU, warpV, 9) - 0.5);
+    const c2 = Math.abs(fbmTiled(seed, hClay ^ 0x55aa, warpU + 0.37, warpV + 0.19, 14) - 0.5);
+    const crackLine = Math.min(c1, c2 * 1.15);
+    const crackStrength = crackMask > 0.05 ? Math.max(0, 1 - crackLine / 0.0055) * Math.min(1, crackMask) : 0;
+
+    // Base weathered buff-ochre earthen clay (muted so warm sconce light reads natural, never neon orange)
+    let r = 134 + nBroad * 22 + nMed * 12 + wheelRing * 5 + kilnBlush * 22 - sootPatch * 32;
+    let g = 109 + nBroad * 18 + nMed * 10 + wheelRing * 4 + kilnBlush * 8 - sootPatch * 28;
+    let b = 82 + nBroad * 14 + nMed * 8 + wheelRing * 3 - kilnBlush * 4 - sootPatch * 22;
+
+    // Blend pale dusty shoulder & floor-contact grit
+    const dustMix = Math.min(0.65, shoulderDust * 0.55 + footDust * 0.45);
+    r = r * (1 - dustMix) + 168 * dustMix;
+    g = g * (1 - dustMix) + 150 * dustMix;
+    b = b * (1 - dustMix) + 124 * dustMix;
+
+    // Blend fine dark-umber hairline cracks
+    if (crackStrength > 0.01) {
+      const cm = Math.min(0.88, crackStrength);
+      r = r * (1 - cm) + 52 * cm;
+      g = g * (1 - cm) + 40 * cm;
+      b = b * (1 - cm) + 30 * cm;
     }
-    out[0] = 148 + n * 28 + band + topDust * 0.6;
-    out[1] = 84 + n * 20 + band * 0.6 + topDust * 0.55;
-    out[2] = 52 + n * 14 + topDust * 0.45;
-    return { roughness: 0.84 + n * 0.1, height: 0.5 + n * 0.3 };
+
+    out[0] = r;
+    out[1] = g;
+    out[2] = b;
+    const height =
+      0.5 +
+      nMed * 0.18 +
+      nFine * 0.08 +
+      (wheelRing - 0.5) * 0.09 -
+      crackStrength * 0.36;
+    const roughness = Math.min(0.98, 0.85 + nMed * 0.08 + dustMix * 0.06 + crackStrength * 0.06);
+    return { roughness, height };
   });
 
   // 6. Hammered polished yellow gold (config/look.json gold recipe)
@@ -381,6 +419,26 @@ export function createTreasuryTextureAtlas(
     };
   });
 
+  // 8. Coarse aged burlap/linen lining cloth for hero chest interior (dark olive-umber weave so gold-lapis jewel pops, S05)
+  const hCloth = hashString('chestCloth');
+  const chestCloth = buildPbrSet(size, size, 2, 2, (u, v, out) => {
+    const warp = Math.sin(u * Math.PI * 56) * 0.5 + 0.5;
+    const weft = Math.sin(v * Math.PI * 56) * 0.5 + 0.5;
+    const weave = (warp * 0.52 + weft * 0.48) * 0.24 + (warp * weft) * 0.14;
+    const mottle = fbmTiled(seed, hCloth, u, v, 5);
+    const fine = fbmTiled(seed, hCloth ^ 0x51a3, u, v, 14);
+    const stain = Math.max(0, mottle - 0.56) * 1.4;
+    // Aged olive-taupe/umber burlap (#5c5140..#7e7058) matching S05 shadowed chest lining
+    const base = 0.70 + mottle * 0.24 + weave * 0.20 + fine * 0.08 - stain * 0.26;
+    out[0] = 114 * base;
+    out[1] = 101 * base;
+    out[2] = 79 * base;
+    return {
+      roughness: Math.min(0.99, 0.90 + (1 - weave) * 0.06 + stain * 0.04),
+      height: 0.35 + weave * 0.42 + fine * 0.18 - stain * 0.12,
+    };
+  });
+
   const sets = [
     limestoneFloor,
     carvedReliefWall,
@@ -389,6 +447,7 @@ export function createTreasuryTextureAtlas(
     clayAmphora,
     hammeredGold,
     patinatedBronze,
+    chestCloth,
   ];
   const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0);
 
@@ -400,6 +459,7 @@ export function createTreasuryTextureAtlas(
     clayAmphora,
     hammeredGold,
     patinatedBronze,
+    chestCloth,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
