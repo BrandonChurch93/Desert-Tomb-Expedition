@@ -1,0 +1,164 @@
+{
+  "fingerWeightsLive": [
+    0.55,
+    1,
+    0.875,
+    0.25
+  ],
+  "r27Mount": {
+    "pos": [
+      -0.0005,
+      0.0008,
+      0.002
+    ],
+    "euler": [
+      -0.1926,
+      -0.3573,
+      0.1118
+    ]
+  },
+  "r28Mount": {
+    "pos": [
+      -0.00072,
+      0.00078,
+      0.00203
+    ],
+    "euler": [
+      -0.1875,
+      -0.3567,
+      0.1235
+    ]
+  },
+  "r27Unchanged": {
+    "totalHandTrisChecked": 14656,
+    "totalPryTrisChecked": 4176,
+    "totalHandPiercingTris": 12,
+    "totalHandTriPairs": 36,
+    "maxCrossingDepthMm": 0.3546,
+    "regions": {
+      "palm": {
+        "minSigned3dMm": 0.189,
+        "insideVerts": 0,
+        "w05mm": 4,
+        "w1mm": 13,
+        "w2mm": 31,
+        "piercingTris": 12,
+        "triPairs": 36
+      },
+      "ring": {
+        "minSigned3dMm": 0.205,
+        "insideVerts": 0,
+        "w05mm": 4,
+        "w1mm": 8,
+        "w2mm": 14,
+        "piercingTris": 0,
+        "triPairs": 0
+      },
+      "pinky": {
+        "minSigned3dMm": 0.483,
+        "insideVerts": 0,
+        "w05mm": 1,
+        "w1mm": 3,
+        "w2mm": 21,
+        "piercingTris": 0,
+        "triPairs": 0
+      },
+      "thumb": {
+        "minSigned3dMm": 0.329,
+        "insideVerts": 0,
+        "w05mm": 2,
+        "w1mm": 5,
+        "w2mm": 20,
+        "piercingTris": 0,
+        "triPairs": 0
+      },
+      "index": {
+        "minSigned3dMm": 1.035,
+        "insideVerts": 0,
+        "w05mm": 0,
+        "w1mm": 0,
+        "w2mm": 10,
+        "piercingTris": 0,
+        "triPairs": 0
+      },
+      "middle": {
+        "minSigned3dMm": 1.199,
+        "insideVerts": 0,
+        "w05mm": 0,
+        "w1mm": 0,
+        "w2mm": 3,
+        "piercingTris": 0,
+        "triPairs": 0
+      }
+    }
+  },
+  "r28PalmCleared": {
+    "totalHandTrisChecked": 14656,
+    "totalPryTrisChecked": 4176,
+    "totalHandPiercingTris": 0,
+    "totalHandTriPairs": 0,
+    "maxCrossingDepthMm": 0,
+    "regions": {
+      "palm": {
+        "minSigned3dMm": 0.629,
+        "insideVerts": 0,
+        "w05mm": 0,
+        "w1mm": 7,
+        "w2mm": 27,
+        "piercingTris": 0,
+        "triPairs": 0
+      },
+      "ring": {
+        "minSigned3dMm": 0.084,
+        "insideVerts": 0,
+        "w05mm": 5,
+        "w1mm": 8,
+        "w2mm": 14,
+        "piercingTris": 0,
+        "triPairs": 0
+      },
+      "pinky": {
+        "minSigned3dMm": 0.476,
+        "insideVerts": 0,
+        "w05mm": 1,
+        "w1mm": 3,
+        "w2mm": 18,
+        "piercingTris": 0,
+        "triPairs": 0
+      },
+      "thumb": {
+        "minSigned3dMm": 0.639,
+        "insideVerts": 0,
+        "w05mm": 0,
+        "w1mm": 3,
+        "w2mm": 9,
+        "piercingTris": 0,
+        "triPairs": 0
+      },
+      "index": {
+        "minSigned3dMm": 1.273,
+        "insideVerts": 0,
+        "w05mm": 0,
+        "w1mm": 0,
+        "w2mm": 6,
+        "piercingTris": 0,
+        "triPairs": 0
+      },
+      "middle": {
+        "minSigned3dMm": 1.023,
+        "insideVerts": 0,
+        "w05mm": 0,
+        "w1mm": 0,
+        "w2mm": 3,
+        "piercingTris": 0,
+        "triPairs": 0
+      }
+    }
+  },
+  "scopeIsolation": {
+    "loaderTsModified": false,
+    "otherToolsModified": false,
+    "xrAndPerformerModified": false,
+    "note": "Change is restricted solely to toolId === \"prybar\" restPos/restQuat inside syncDesktopHeldHands() in src/core/engine.ts; torch, disc, brush, relaxed, working finger poses, and XR/performer prybar have 0.000000 mm delta."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "branch": "agent/hands-r28-palm-cord-clear-proofs",
+  "r27_commit": "c9142b08d552744a5a967a199ce1f7dd40bdb6fd",
+  "r28_commit": "549ab96fd81dbf29e5517b1aa6de3d653cd86694",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 3544,
+      "sha256": "d86374e846fd3259853fd5de197664141505277c743fce8d35de7bd8e750d948"
+    },
+    {
+      "path": "r28_palm_regression_report.json",
+      "bytes": 3448,
+      "sha256": "996b679f25c9a0ddf24b885a0aa2c55b1f2dcac804958ae76e419c1c2768ee3f"
+    },
+    {
+      "path": "verify-r28-independent-regression.mjs",
+      "bytes": 13102,
+      "sha256": "8e0a9341ca8f085c5cbb56ba084aeb12e423c5b6e7a901fe1a5be850c1db91d7"
+    }
+  ]
+}
