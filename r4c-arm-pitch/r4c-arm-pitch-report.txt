@@ -1,0 +1,47 @@
+R4c Report: Deepest Real Camp-Crate Grasp — Arm-to-Shoulder Pitch vs. Preserved R4b Forearm-Reach Control
+
+1. Arrival Checks & Constraints
+- Disk space checked first: /dev/root had 317 MB free on arrival; reused /tmp/plinth-key-wt with 1 Chromium process.
+- S10 reverified: 05bcbb30c773e383530938b451daf0611aa96e46b0db5ab9b1cf84cb6f142764 (exact match).
+- T-A reverified: 5a2ac249fc2d60682c2ab25777758d61dae9f1a808847c21b5e91b14adcb8755 (exact match).
+- Base shared build: origin/main @ 85b93670.
+- Rigid sleeve NOT extended beyond R4b forearm-reach (z = 0.825 m preserved identically in src/hands/loader.ts).
+- Preserved unchanged: recorded wrist positions (leftHandWorld/rightHandWorld), tool mounts (explorer_tool_mount_left/right), grab point and event, route, timing, light, and camera.
+- Earlier synthetic burial arm-override captures from R4 remain labelled diagnostic only; all R4c views below are real performer simulation or ordinary first-person views.
+- Zero sound, zero paid calls, zero deployment, zero merge, zero grids/overlays.
+
+2. Finding: Pitch Alone Cannot Solve Tick 305 Without Breaking Contact and Silhouette
+At the deepest real camp-crate grasp (human_motion_take_torch, tick 305):
+- Performer stands upright at eyePosition = [22.987, 0.453, 54.946] (left shoulder ~ [22.82, 0.23, 55.02]).
+- Recorded leftHandWorld = [22.075, -0.985, 54.461] (dy = +1.218 m below shoulder; 3D wrist-to-shoulder distance = 1.43 m — more than 2.1x the 0.675 m anatomical wrist-to-shoulder reach).
+- When applyPerformerFrame applies an anatomically reasonable arm-to-shoulder pitch (blending smoothly from +0.14 rad at carry height up to -0.78 rad / -45 deg in YXZ order as dy > 0.35 m):
+  a) Sleeve cap rises directly into the -52.1 deg camera line of sight instead of exiting off-screen:
+     - 01_real_pickup_grasp (tick 305): capMaxY_ndc worsens from -0.790 (control, bottom-left edge) to +0.120 (arm-pitch, dead-center left), and sleeveVertsInsideCrate rises from 264 to 362.
+     - 02_real_weight_dip (tick 332): capVertsInFrustum regresses from 0 (control, clean exit off bottom-left) to 34 at capMaxY_ndc = +0.044 (arm-pitch, large dark rounded end hovering left of crate).
+     - 04_real_prybar_reach_carry (tick 396, right arm): capVertsInFrustum regresses from 0 (control) to 34 at capMaxY_ndc = -0.761 (arm-pitch).
+  b) Rigid wrist-to-torch coupling breaks the visual upright torch grasp:
+     - Although torchParentName ("explorer_tool_mount_left") and mountToTorchM (0.020 m) remain rigidly locked, pitching handsPair.left.root by -0.78 rad pitches the torch forward by -45 deg into the crate straw bed (01_real_pickup_grasp.png: torch shaft buried under straw, only top cap visible).
+  c) Recovery and ordinary first-person controls are unaffected:
+     - 03_real_recovery (tick 358): capVertsInFrustum = 0, sleeveVertsInsideCrate = 0, mountToTorchM = 0.020 m on both control and arm-pitch.
+     - 05_fp_ordinary_carry and 06_fp_burial_lookdown_control (-44.6 deg): capVertsInFrustum = 0 on both sides, hands firmly on handles (mountToTorchM = 0.080 m) on both control and arm-pitch.
+
+3. Conclusion (Showing the Limit Rather Than Forcing a Fix)
+- Arm-to-shoulder pitch alone on the rigid hand+tool root cannot satisfy both physical arm length (<= 0.825 m) and upright wrist/torch contact while the recorded performer stands upright 1.43 m above the crate grasp point.
+- Resolving tick 305 physically requires torso crouch / eye-height dip in src/perform/performer.ts (bringing the shoulder within ~0.65 m of the crate) plus an articulated wrist joint separating forearm pitch from palm/torch pitch — both outside R4c's preserve-camera/route/mount boundary.
+- The preserved R4b forearm-reach control remains clearly superior on real pickup, weight-dip, and pry-bar reach.
+
+4. Checked Originals & Silent Motion Pair (In-Place SHA-256, Dimensions, Byte Lengths)
+- control/01_real_pickup_grasp.png | 960x540 | 250784 B | 2914fc9da9a53b4c685eb5e701cf223afb355ff9ae50aaefabc1433bf4449bb5
+- control/02_real_weight_dip.png | 960x540 | 244347 B | dadf3856c7a0ad6262e36d25bcadb97acf693b1d8beb2309219add50d036f740
+- control/03_real_recovery.png | 960x540 | 316172 B | b7dc2251ebbd8f094564ed6faaf7d108264443e88e15b44edbd4e2a6c4173aa1
+- control/04_real_prybar_reach_carry.png | 960x540 | 325757 B | e4354c879fcdda63a52961586770ca0f0239af3613df2ff885f052b49a35984f
+- control/05_fp_ordinary_carry.png | 960x540 | 779459 B | b46b0c175844acacb44221f1c84c352421bc6451a1fd75eb1e682d4184ed8262
+- control/06_fp_burial_lookdown_control.png | 960x540 | 982563 B | 5c68b116d9ad3007fffd8952b5905b0a0a62c1925894a5b569101bd6996a7b9d
+- arm-pitch/01_real_pickup_grasp.png | 960x540 | 248662 B | 65d006ac34886b06a1e52c3d00365ae788ac5ce32c78ed742633b7c1898b4c0a
+- arm-pitch/02_real_weight_dip.png | 960x540 | 247382 B | 9c231e38f41219d1c8194d1735477001a8c80ce671558f3094c2a00ba2d885d5
+- arm-pitch/03_real_recovery.png | 960x540 | 313627 B | 912faf272b3ee189037ab4cb04d3683f7e7eda7208f93807932668f2e8715e20
+- arm-pitch/04_real_prybar_reach_carry.png | 960x540 | 333267 B | 2f1027d4ae060b3ece61fa5a50155f9702375d89eac157edc36cc28755169767
+- arm-pitch/05_fp_ordinary_carry.png | 960x540 | 780564 B | 6a5832275e396ebb85ec733daffb12dc8263b680fea9c0eb0353bfeb24bb4205
+- arm-pitch/06_fp_burial_lookdown_control.png | 960x540 | 982089 B | 7b93e260c0534764a01b07ae9964baade000f5487cb7497a060958848d39b9b6
+- control/control_pickup_dip_recovery.mp4 | 960x540 @ 15fps (51f, 3.4s, silent) | 377079 B | 5ffa75bf199fde56e9bd000b12af1259c9a91b644623d617e0955776cbb1281d
+- arm-pitch/arm-pitch_pickup_dip_recovery.mp4 | 960x540 @ 15fps (51f, 3.4s, silent) | 382040 B | 88b84016ae1f1e91db5385f443bb4e38ec40740956a9c3b91127701d8ee1e74b

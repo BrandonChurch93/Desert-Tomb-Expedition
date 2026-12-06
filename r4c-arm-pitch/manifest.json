@@ -1,0 +1,132 @@
+{
+  "task": "R4c deepest real camp-crate grasp: arm-to-shoulder pitch vs preserved R4b forearm-reach control",
+  "baseSharedBuild": "85b93670",
+  "referencesVerified": {
+    "S10": "05bcbb30c773e383530938b451daf0611aa96e46b0db5ab9b1cf84cb6f142764",
+    "T-A": "5a2ac249fc2d60682c2ab25777758d61dae9f1a808847c21b5e91b14adcb8755"
+  },
+  "images": [
+    {
+      "variant": "control",
+      "relPath": "control/01_real_pickup_grasp.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 250784,
+      "sha256": "2914fc9da9a53b4c685eb5e701cf223afb355ff9ae50aaefabc1433bf4449bb5"
+    },
+    {
+      "variant": "control",
+      "relPath": "control/02_real_weight_dip.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 244347,
+      "sha256": "dadf3856c7a0ad6262e36d25bcadb97acf693b1d8beb2309219add50d036f740"
+    },
+    {
+      "variant": "control",
+      "relPath": "control/03_real_recovery.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 316172,
+      "sha256": "b7dc2251ebbd8f094564ed6faaf7d108264443e88e15b44edbd4e2a6c4173aa1"
+    },
+    {
+      "variant": "control",
+      "relPath": "control/04_real_prybar_reach_carry.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 325757,
+      "sha256": "e4354c879fcdda63a52961586770ca0f0239af3613df2ff885f052b49a35984f"
+    },
+    {
+      "variant": "control",
+      "relPath": "control/05_fp_ordinary_carry.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 779459,
+      "sha256": "b46b0c175844acacb44221f1c84c352421bc6451a1fd75eb1e682d4184ed8262"
+    },
+    {
+      "variant": "control",
+      "relPath": "control/06_fp_burial_lookdown_control.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 982563,
+      "sha256": "5c68b116d9ad3007fffd8952b5905b0a0a62c1925894a5b569101bd6996a7b9d"
+    },
+    {
+      "variant": "arm-pitch",
+      "relPath": "arm-pitch/01_real_pickup_grasp.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 248662,
+      "sha256": "65d006ac34886b06a1e52c3d00365ae788ac5ce32c78ed742633b7c1898b4c0a"
+    },
+    {
+      "variant": "arm-pitch",
+      "relPath": "arm-pitch/02_real_weight_dip.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 247382,
+      "sha256": "9c231e38f41219d1c8194d1735477001a8c80ce671558f3094c2a00ba2d885d5"
+    },
+    {
+      "variant": "arm-pitch",
+      "relPath": "arm-pitch/03_real_recovery.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 313627,
+      "sha256": "912faf272b3ee189037ab4cb04d3683f7e7eda7208f93807932668f2e8715e20"
+    },
+    {
+      "variant": "arm-pitch",
+      "relPath": "arm-pitch/04_real_prybar_reach_carry.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 333267,
+      "sha256": "2f1027d4ae060b3ece61fa5a50155f9702375d89eac157edc36cc28755169767"
+    },
+    {
+      "variant": "arm-pitch",
+      "relPath": "arm-pitch/05_fp_ordinary_carry.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 780564,
+      "sha256": "6a5832275e396ebb85ec733daffb12dc8263b680fea9c0eb0353bfeb24bb4205"
+    },
+    {
+      "variant": "arm-pitch",
+      "relPath": "arm-pitch/06_fp_burial_lookdown_control.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 982089,
+      "sha256": "7b93e260c0534764a01b07ae9964baade000f5487cb7497a060958848d39b9b6"
+    }
+  ],
+  "videos": [
+    {
+      "variant": "control",
+      "relPath": "control/control_pickup_dip_recovery.mp4",
+      "width": 960,
+      "height": 540,
+      "fps": 15,
+      "frames": 51,
+      "durationS": 3.4,
+      "audio": false,
+      "bytes": 377079,
+      "sha256": "5ffa75bf199fde56e9bd000b12af1259c9a91b644623d617e0955776cbb1281d"
+    },
+    {
+      "variant": "arm-pitch",
+      "relPath": "arm-pitch/arm-pitch_pickup_dip_recovery.mp4",
+      "width": 960,
+      "height": 540,
+      "fps": 15,
+      "frames": 51,
+      "durationS": 3.4,
+      "audio": false,
+      "bytes": 382040,
+      "sha256": "88b84016ae1f1e91db5385f443bb4e38ec40740956a9c3b91127701d8ee1e74b"
+    }
+  ]
+}
