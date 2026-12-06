@@ -516,6 +516,8 @@ export class Engine {
       this.mountedToolsInHands = false;
       handsPair.left.setGrip('relaxed');
       handsPair.right.setGrip('relaxed');
+      handsPair.left.root.visible = true;
+      handsPair.right.root.visible = true;
       handsPair.root.visible = false;
       this.carriedTorchActive = false;
       return;
@@ -668,6 +670,11 @@ export class Engine {
   /** A session opens: the eye hangs in the session's floor space, and that space stands where the walker stands. */
   beginSession(): boolean {
     if (!this.blockout || !this.walkSim || this.sessionRig) return false;
+    this.carriedTorchActive = false;
+    if (this.carriedTorchLight) {
+      this.carriedTorchLight.intensity = 0;
+      this.carriedTorchLight.visible = false;
+    }
     this.unmountToolsFromHands();
     const rig = new THREE.Group();
     rig.name = 'session-floor-space';
@@ -1238,21 +1245,19 @@ export class Engine {
     if (!this.blockout) return;
     const { handsPair, torchAsset, toolMeshes, toolsGroup } = this.blockout;
     if (this.mountedToolsInHands) {
-      toolsGroup.add(torchAsset.root);
-      torchAsset.root.rotation.set(0, 0, 0);
+      for (const id of ALL_TOOL_IDS) {
+        const obj = toolMeshes.get(id);
+        if (!obj) continue;
+        if (obj.parent === handsPair.left.toolMount || obj.parent === handsPair.right.toolMount) {
+          toolsGroup.add(obj);
+          obj.rotation.set(0, 0, 0);
+        }
+      }
       torchAsset.update(0, false);
-      const prybarRoot = toolMeshes.get('prybar');
-      if (prybarRoot) {
-        toolsGroup.add(prybarRoot);
-        prybarRoot.rotation.set(0, 0, 0);
-      }
-      const brushRoot = toolMeshes.get('brush');
-      if (brushRoot) {
-        toolsGroup.add(brushRoot);
-        brushRoot.rotation.set(0, 0, 0);
-      }
       this.mountedToolsInHands = false;
     }
+    handsPair.left.root.visible = true;
+    handsPair.right.root.visible = true;
     handsPair.root.visible = false;
     handsPair.left.root.position.set(-0.24, -0.22, -0.36);
     handsPair.left.root.rotation.set(0.18, 0.22, -0.12);
