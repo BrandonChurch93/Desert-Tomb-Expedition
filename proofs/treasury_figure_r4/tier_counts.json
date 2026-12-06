@@ -1,0 +1,53 @@
+{
+  "codeHash": "f94c5f5b53dc3bd6e764af44e4e7478327750d7dfa26cfef69fb9ddace4035cb",
+  "rough": {
+    "tier": "rough",
+    "stillSamples": 1,
+    "drawCallsTotal": 878,
+    "drawCallsPerSample": 48,
+    "trianglesPerSample": 98425,
+    "sceneStats": {
+      "triangles": 241242,
+      "meshes": 488,
+      "textureMb": 50.755,
+      "lights": 42
+    },
+    "standinStatueInView": false,
+    "pillarsTreasuryLoadOrder": [
+      "/assets/pillars_treasury/hall_pillars.glb (200)",
+      "/assets/pillars_treasury/treasury.glb (200)",
+      "/assets/pillars_treasury/treasury_fallen_figure.glb (200)",
+      "/assets/pillars_treasury/hall_pillars_albedo.png (200)",
+      "/assets/pillars_treasury/hall_pillars_normal.png (200)",
+      "/assets/pillars_treasury/hall_pillars_orm.png (200)",
+      "/assets/pillars_treasury/treasury_albedo.png (200)",
+      "/assets/pillars_treasury/treasury_orm.png (200)",
+      "/assets/pillars_treasury/treasury_normal.png (200)"
+    ]
+  },
+  "film": {
+    "tier": "film",
+    "stillSamples": 16,
+    "drawCallsTotal": 1613,
+    "drawCallsPerSample": 48,
+    "trianglesPerSample": 98425,
+    "sceneStats": {
+      "triangles": 241242,
+      "meshes": 488,
+      "textureMb": 50.755,
+      "lights": 42
+    },
+    "standinStatueInView": false,
+    "pillarsTreasuryLoadOrder": [
+      "/assets/pillars_treasury/hall_pillars.glb (200)",
+      "/assets/pillars_treasury/treasury.glb (200)",
+      "/assets/pillars_treasury/treasury_fallen_figure.glb (200)",
+      "/assets/pillars_treasury/hall_pillars_albedo.png (200)",
+      "/assets/pillars_treasury/hall_pillars_orm.png (200)",
+      "/assets/pillars_treasury/hall_pillars_normal.png (200)",
+      "/assets/pillars_treasury/treasury_albedo.png (200)",
+      "/assets/pillars_treasury/treasury_normal.png (200)",
+      "/assets/pillars_treasury/treasury_orm.png (200)"
+    ]
+  }
+}

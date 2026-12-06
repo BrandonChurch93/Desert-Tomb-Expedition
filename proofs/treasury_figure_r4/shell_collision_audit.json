@@ -1,0 +1,75 @@
+{
+  "figure_mesh": "treasury_fallen_figure_r4",
+  "figure_verts": 23612,
+  "figure_tris": 31822,
+  "pose_three_world": {
+    "footPivot": [
+      9.76,
+      -3.4629,
+      -41.8606
+    ],
+    "rotationOrder": "XYZ",
+    "rotRad": [
+      -0.22,
+      -0.12,
+      0.32
+    ]
+  },
+  "figure_bounds_three_m": {
+    "min": [
+      9.1391,
+      -3.4999,
+      -42.25
+    ],
+    "max": [
+      9.9478,
+      -1.9706,
+      -41.6977
+    ]
+  },
+  "planes_and_wheel": {
+    "floor_y_m": -3.5,
+    "figure_min_y_m": -3.49992,
+    "floor_gap_m": 8e-05,
+    "floor_contact_verts_le_3mm": 25,
+    "floor_contact_verts_le_6mm": 40,
+    "north_wall_z_m": -42.25,
+    "figure_min_z_m": -42.24995,
+    "north_wall_gap_m": 5e-05,
+    "wall_contact_verts_le_3mm": 24,
+    "crown_wall_gap_m": 0.02028,
+    "spoked_wheel_torus_clearance_m": 0.03938
+  },
+  "shell_mesh_count": 1,
+  "overlapping_shell_meshes": [],
+  "nearest_shell_meshes": [
+    {
+      "name": "treasury",
+      "tris": 6938,
+      "tri_overlaps": 0,
+      "min_dist_m": 5e-05,
+      "bounds_three_m": {
+        "min": [
+          4.86,
+          -3.5,
+          -42.25
+        ],
+        "max": [
+          11.6,
+          -0.9,
+          -37.25
+        ]
+      },
+      "nearest_fig_pt": [
+        9.3973,
+        -2.4373,
+        -42.25
+      ],
+      "nearest_shell_pt": [
+        9.3973,
+        -2.4373,
+        -42.25
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "stage": "closed",
+    "action": "none",
+    "open": false,
+    "taken": false,
+    "shell": true,
+    "calls": 14,
+    "room": {
+      "triangles": 49773,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 54263808
+    }
+  },
+  {
+    "stage": "open",
+    "action": "pry_treasury_chest",
+    "open": true,
+    "taken": false,
+    "shell": true,
+    "calls": 14,
+    "room": {
+      "triangles": 49773,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 54263808
+    }
+  },
+  {
+    "stage": "taken",
+    "action": "take_treasury_jewel",
+    "open": true,
+    "taken": true,
+    "shell": true,
+    "calls": 12,
+    "room": {
+      "triangles": 47713,
+      "batches": 17,
+      "images": 18,
+      "baseTextureBytes": 54263808
+    }
+  }
+]
