@@ -137,6 +137,15 @@ C. Not a code fault, a question for the walk's owner: whether the walker takes t
 
 ## Withdrawn from round 26's final
 
-"The main-hand item hangs with no hand": withdrawn. By code a held mask is not drawn (MEASURED at scene level). What the
-object in those pictures was: UNKNOWN. A candidate, not proven: one of the escape unit's falling painted ceiling
-chunks (src/world/escape/index.ts 244, instanced).
+"The main-hand item hangs with no hand": withdrawn. By code a held mask is not drawn (MEASURED at scene level).
+
+What the object in that picture was (round 26's own unmarked hands picture, frame 13, live as played; object about
+130 pixels wide, centre near pixel 1143, 163, right of the +x post): one of the escape unit's falling rubble blocks,
+`escape_falling_rubble_blocks` (src/world/escape/index.ts 244). MEASURED by projection from the scene, nothing drawn
+(`object-rubble.txt`): with the mechanisms of tick 19310 (the picture's tick), block 16 (x -1.52, z -72.39, 3.86 m
+from the eye, scale 0.49) and block 22 (x -2.33, z -70.79, 5.64 m, scale 0.48) fall through that part of the picture
+at unit times of ticks 19286 to 19296: at 19289, block 16 at pixel 1097, 97 and block 22 at pixel 1124, 133. Which of
+the two, and the unit time the picture had: UNKNOWN (the live loop does not advance unit time; round 26's harness
+did, by an amount not recorded for this picture). Not confirmed by a new picture (none drawn this round). In the one
+other hands picture opened (frame 76) nothing stands at that place. It is the escape
+unit's part, not a held item and not this unit's geometry.

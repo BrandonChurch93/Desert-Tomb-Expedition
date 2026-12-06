@@ -1,0 +1,51 @@
+escape_falling_rubble_blocks #16 x -1.52 z -72.39 dist 4.09 m scale 0.49 
+    19258:(1108,-155)y-0.32
+escape_falling_rubble_blocks #22 x -2.33 z -70.79 dist 5.98 m scale 0.48 
+    19258:(1137,-136)y0.29
+escape_falling_rubble_blocks #16 x -1.52 z -72.39 dist 3.86 m scale 0.49 
+    19289:(1097,97)y-1.17
+escape_falling_rubble_blocks #22 x -2.33 z -70.79 dist 5.64 m scale 0.48 
+    19289:(1124,133)y-1.05
+escape_falling_rubble_blocks #16 x -1.52 z -72.39 dist 3.80 m scale 0.49 
+    19310:(1090,276)y-1.81
+escape_falling_rubble_blocks #22 x -2.33 z -70.79 dist 5.59 m scale 0.48 
+    19310:(1115,337)y-2.12
+escape_falling_ceiling_chunks count 12; escape_falling_rubble_blocks count 24; escape_debris_sparks count 72
+--- sweep over unit time, mechanisms of tick 19310 ---
+escape_falling_rubble_blocks #22 x -2.33 z -70.79 dist 5.70 m scale 0.48 
+    19282:(1127,68)y-0.72
+escape_falling_rubble_blocks #22 x -2.33 z -70.79 dist 5.68 m scale 0.48 
+    19284:(1126,86)y-0.81
+escape_falling_rubble_blocks #16 x -1.52 z -72.39 dist 3.87 m scale 0.49 
+    19286:(1098,72)y-1.09
+escape_falling_rubble_blocks #22 x -2.33 z -70.79 dist 5.67 m scale 0.48 
+    19286:(1126,105)y-0.91
+escape_falling_rubble_blocks #16 x -1.52 z -72.39 dist 3.86 m scale 0.49 
+    19288:(1098,88)y-1.14
+escape_falling_rubble_blocks #22 x -2.33 z -70.79 dist 5.65 m scale 0.48 
+    19288:(1125,123)y-1.00
+escape_falling_rubble_blocks #16 x -1.52 z -72.39 dist 3.85 m scale 0.49 
+    19290:(1097,105)y-1.20
+escape_falling_rubble_blocks #22 x -2.33 z -70.79 dist 5.64 m scale 0.48 
+    19290:(1124,142)y-1.10
+escape_falling_rubble_blocks #16 x -1.52 z -72.39 dist 3.84 m scale 0.49 
+    19292:(1096,122)y-1.26
+escape_falling_rubble_blocks #22 x -2.33 z -70.79 dist 5.63 m scale 0.48 
+    19292:(1123,161)y-1.19
+escape_falling_rubble_blocks #16 x -1.52 z -72.39 dist 3.83 m scale 0.49 
+    19294:(1096,139)y-1.32
+escape_falling_rubble_blocks #22 x -2.33 z -70.79 dist 5.62 m scale 0.48 
+    19294:(1122,180)y-1.29
+escape_falling_rubble_blocks #16 x -1.52 z -72.39 dist 3.82 m scale 0.49 
+    19296:(1095,156)y-1.38 19298:(1094,173)y-1.44
+escape_falling_rubble_blocks #22 x -2.33 z -70.79 dist 5.61 m scale 0.48 
+    19296:(1121,199)y-1.39
+escape_falling_rubble_blocks #22 x -2.33 z -70.79 dist 5.60 m scale 0.48 
+    19298:(1120,218)y-1.49
+escape_falling_rubble_blocks #16 x -1.52 z -72.39 dist 3.81 m scale 0.49 
+    19300:(1093,190)y-1.50 19302:(1093,207)y-1.56
+escape_falling_rubble_blocks #22 x -2.33 z -70.79 dist 5.59 m scale 0.48 
+    19300:(1120,238)y-1.59 19302:(1119,257)y-1.69 19304:(1118,277)y-1.80 19306:(1117,297)y-1.90
+escape_falling_rubble_blocks #16 x -1.52 z -72.39 dist 3.80 m scale 0.49 
+    19304:(1092,224)y-1.62 19306:(1091,241)y-1.69 19308:(1090,259)y-1.75 19310:(1090,276)y-1.81 19312:(1089,293)y-1.87
+escape_falling_ceiling_chunks count 12; escape_falling_rubble_blocks count 24; escape_debris_sparks count 72
