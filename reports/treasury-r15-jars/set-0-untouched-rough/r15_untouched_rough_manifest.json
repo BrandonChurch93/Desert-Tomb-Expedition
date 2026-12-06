@@ -1,0 +1,77 @@
+{
+  "prefix": "r15_untouched_rough",
+  "tier": "rough",
+  "views": {
+    "hall_control": {
+      "file": "r15_untouched_rough_hall_control.png",
+      "bytes": 640332,
+      "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca",
+      "view": "pillars.s04"
+    },
+    "s05": {
+      "file": "r15_untouched_rough_s05.png",
+      "bytes": 761503,
+      "sha256": "0a06ab5fdbca6b5a145e387581c1bfd6dd0a358c70ef32cd7fb40ee5e203c3d3",
+      "view": "treasury.s05"
+    },
+    "entry": {
+      "file": "r15_untouched_rough_entry.png",
+      "bytes": 994983,
+      "sha256": "22ab1ced3131fec915e57dc907abbcb0e5441212447d93828715b00d34d21686",
+      "tick": 9246,
+      "x": 5.386,
+      "z": -39.758,
+      "yaw": -1.483
+    },
+    "pass_first": {
+      "file": "r15_untouched_rough_pass_first.png",
+      "bytes": 953651,
+      "sha256": "3ab34e86f7e8da83aa1422df73951913d53b91c38289fbf23e8d85ac2fdc7146",
+      "tick": 9296,
+      "x": 6.466,
+      "z": -39.852,
+      "yaw": -1.483
+    },
+    "turn_away": {
+      "file": "r15_untouched_rough_turn_away.png",
+      "bytes": 607961,
+      "sha256": "93a023594fd7f3fd13d2471d0a7d476a84f57552b765654fb0546da61de4e220",
+      "tick": 10196,
+      "x": 8.568,
+      "z": -40.93,
+      "yaw": 1.078
+    },
+    "approach_look": {
+      "file": "r15_untouched_rough_approach_look.png",
+      "bytes": 1009674,
+      "sha256": "afa28cbcab2f1ca69272ae17f1f53fa7c593c6ec9a08ef52a444745f93b6b711",
+      "tick": 9332,
+      "walkerX": 7.243,
+      "walkerZ": -39.92
+    },
+    "near_jars": {
+      "file": "r15_untouched_rough_near_jars.png",
+      "bytes": 862048,
+      "sha256": "0c99fb968d322d2f64c9b2a81efe9bc0e57d0175c6c0b4a5d7c28e74b0f997db",
+      "tick": 9352,
+      "walkerX": 7.674,
+      "walkerZ": -39.958
+    },
+    "chest_revealed": {
+      "file": "r15_untouched_rough_chest_revealed.png",
+      "bytes": 829979,
+      "sha256": "358e18f3068c192157b553f5c9a1c297bd729df3d00be8b9cfe0717c2ee2a098",
+      "tick": 9464,
+      "opened": true,
+      "jewelTaken": false
+    },
+    "chest_empty": {
+      "file": "r15_untouched_rough_chest_empty.png",
+      "bytes": 822639,
+      "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063",
+      "tick": 9764,
+      "opened": true,
+      "jewelTaken": true
+    }
+  }
+}
