@@ -1847,7 +1847,11 @@ export class Engine {
     const m = this.walkSim?.state.mechanisms;
     const gates =
       m && !m.escapeActive
-        ? { tombDoorShut: m.tombDoorOpenProgress <= 0, pillarsFarDoorShut: m.pillarsFarDoorOpenProgress <= 0 }
+        ? {
+            tombDoorShut: m.tombDoorOpenProgress <= 0,
+            pillarsFarDoorShut: m.pillarsFarDoorOpenProgress <= 0,
+            pillarsFarDoorOpenProgress: m.pillarsFarDoorOpenProgress,
+          }
         : {};
     this.lastRoomVisibility = this.blockout.applyRoomCulling(
       [this.cullEye.x, this.cullEye.y, this.cullEye.z],

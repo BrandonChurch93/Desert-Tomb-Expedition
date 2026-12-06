@@ -88,7 +88,18 @@ import {
   type LoadedExteriorHorizonAsset,
 } from '../world/exterior/horizonLoader';
 import { ScorpionRig } from '../creatures/scorpion';
-import { applyRoomVisibility, CULL_ROOM_AREA_ID, CULL_ROOM_IDS, type CullGates, type CullRoomId, type RoomVisibility } from '../scene/roomCulling';
+import {
+  aabbPassesDoorwayPortal,
+  applyRoomVisibility,
+  CULL_ROOM_AREA_ID,
+  CULL_ROOM_BOUNDS,
+  CULL_ROOM_IDS,
+  resolveActivePortals,
+  roomSeparatedByPortals,
+  type CullGates,
+  type CullRoomId,
+  type RoomVisibility,
+} from '../scene/roomCulling';
 
 export type WorldUnitId =
   | 'camp'
@@ -746,17 +757,111 @@ export class BlockoutScene {
           });
   }
 
+  private readonly portalCulledMasks = new Map<THREE.Object3D, number>();
+  private readonly portalBox = new THREE.Box3();
+  /** Allows A/B verification of doorway-portal culling while room-level culling stays on. */
+  doorwayPortalCullingEnabled = true;
+
   /**
-   * Draws only the rooms that can be seen from the eye position (src/scene/roomCulling.ts).  Lights are never
-   * switched; with `enabled` false every room is drawn.
+   * Draws only the rooms that can be seen from the eye position (src/scene/roomCulling.ts), and within
+   * rooms separated from the eye by interior doorway portals, skips individual drawables whose world-space
+   * AABB lies completely outside the 3D doorway frustum. Lights are never switched; with `enabled` false
+   * every room and mesh is drawn.
    */
   applyRoomCulling(eye: readonly [number, number, number], enabled = true, gates: CullGates = {}): RoomVisibility {
+    if (this.portalCulledMasks.size > 0) {
+      for (const [node, mask] of this.portalCulledMasks) {
+        node.layers.mask = mask;
+      }
+      this.portalCulledMasks.clear();
+    }
+
     const groups: Partial<Record<CullRoomId, THREE.Object3D>> = {};
     for (const id of CULL_ROOM_IDS) {
       const area = this.areas.get(CULL_ROOM_AREA_ID[id]);
       if (area) groups[id] = area.group;
     }
-    return applyRoomVisibility(groups, eye, enabled, gates);
+    const result = applyRoomVisibility(groups, eye, enabled, gates);
+    if (!enabled || !this.doorwayPortalCullingEnabled || result.zone === 'fallback') return result;
+
+    const portals = resolveActivePortals(gates);
+    const box = this.portalBox;
+    const stack: THREE.Object3D[] = [];
+
+    for (const id of result.visible) {
+      const group = groups[id];
+      if (!group) continue;
+      const activePortals = roomSeparatedByPortals(eye, CULL_ROOM_BOUNDS[id], portals);
+      if (activePortals.length === 0) continue;
+
+      stack.push(group);
+      while (stack.length > 0) {
+        const node = stack.pop()!;
+        if (!node.visible) continue;
+        for (let i = 0; i < node.children.length; i++) {
+          stack.push(node.children[i]!);
+        }
+        if ((node as THREE.Light).isLight) continue;
+        if ((node as THREE.SkinnedMesh).isSkinnedMesh) continue;
+        // Conservatively keep Points (vertex-shader particles can animate outside static boundingBox).
+        const isDrawable =
+          (node as THREE.Mesh).isMesh ||
+          (node as THREE.Line).isLine;
+        if (!isDrawable) continue;
+        if (node.layers.mask === 0) continue;
+
+        const mesh = node as THREE.Mesh;
+        const geom = mesh.geometry;
+        if (!geom) continue;
+        if ((node as THREE.InstancedMesh).isInstancedMesh) {
+          const inst = node as THREE.InstancedMesh;
+          if (!inst.boundingBox) inst.computeBoundingBox();
+          if (!inst.boundingBox) continue;
+          box.copy(inst.boundingBox);
+        } else {
+          if (!geom.boundingBox) geom.computeBoundingBox();
+          if (!geom.boundingBox) continue;
+          box.copy(geom.boundingBox);
+        }
+        box.applyMatrix4(node.matrixWorld);
+        if (
+          box.isEmpty() ||
+          !Number.isFinite(box.min.x) ||
+          !Number.isFinite(box.max.x) ||
+          !Number.isFinite(box.min.y) ||
+          !Number.isFinite(box.max.y) ||
+          !Number.isFinite(box.min.z) ||
+          !Number.isFinite(box.max.z)
+        ) {
+          continue;
+        }
+
+        let visibleThroughPortals = true;
+        for (let i = 0; i < activePortals.length; i++) {
+          if (
+            !aabbPassesDoorwayPortal(
+              eye,
+              activePortals[i]!,
+              box.min.x,
+              box.max.x,
+              box.min.y,
+              box.max.y,
+              box.min.z,
+              box.max.z,
+            )
+          ) {
+            visibleThroughPortals = false;
+            break;
+          }
+        }
+        if (!visibleThroughPortals) {
+          this.portalCulledMasks.set(node, node.layers.mask);
+          node.layers.mask = 0;
+        }
+      }
+    }
+
+    return result;
   }
 
   syncHeroMechanisms(): void {

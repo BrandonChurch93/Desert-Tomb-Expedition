@@ -2,13 +2,16 @@ import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import * as exterior from '../world/exterior/horizonLoader';
 import {
+  aabbPassesDoorwayPortal,
   applyRoomVisibility,
+  AXIS_DOORWAY_PORTALS,
   computeRoomVisibility,
   createRoomCullStack,
   CULL_ROOM_AREA_ID,
   CULL_ROOM_BOUNDS,
   CULL_ROOM_IDS,
   OUTDOOR_VISIBILITY,
+  resolveActivePortals,
   ROOM_MARGIN_M,
   passesGates,
   ROOM_VISIBILITY,
@@ -401,7 +404,7 @@ describe('room culling: counts before and after (code-built scene)', () => {
   const places: Array<{ name: string; eye: CullVec3; mustDrop: boolean; gates?: CullGates }> = [
     { name: 'camp exit', eye: [21.5, 0.4, 51.0], mustDrop: true },
     { name: 'front, doors shut', eye: [0, 0.5, 10], mustDrop: true, gates: shut },
-    { name: 'ramp, doors open', eye: [0, 0.4, -14], mustDrop: false },
+    { name: 'ramp, doors open', eye: [0, 0.4, -14], mustDrop: true },
     { name: 'ramp, far door shut', eye: [0, 0.4, -14], mustDrop: true, gates: { pillarsFarDoorShut: true } },
     { name: 'pillars, doors open', eye: [0, -1.85, -40], mustDrop: true },
     { name: 'pillars, far door shut', eye: [0, -1.85, -40], mustDrop: true, gates: { pillarsFarDoorShut: true } },
@@ -498,6 +501,79 @@ describe('room culling: counts before and after (code-built scene)', () => {
     expect(stack.depth()).toBe(0);
     expect(campMesh.layers.mask).toBe(1);
 
+    scene.dispose();
+  });
+
+  it('derives interior Z-axis doorway portals from world/layout.json and culls only geometrically occluded AABBs', () => {
+    expect(AXIS_DOORWAY_PORTALS.map((p) => p.id)).toEqual([
+      'pillars_bridge',
+      'bridge_keyroom',
+      'keyroom_gallery',
+      'gallery_burial',
+    ]);
+    const pKeyGallery = AXIS_DOORWAY_PORTALS.find((p) => p.id === 'keyroom_gallery')!;
+    const pPillarsBridge = AXIS_DOORWAY_PORTALS.find((p) => p.id === 'pillars_bridge')!;
+
+    // Forward (-Z) from pillars.s04 eye: center-axis gallery box passes; far side-wall gallery statue is culled.
+    const pillarsEye: CullVec3 = [0, -2.11, -27.07];
+    expect(aabbPassesDoorwayPortal(pillarsEye, pKeyGallery, -0.4, 0.4, -3.4, -1.6, -85, -83)).toBe(true);
+    expect(aabbPassesDoorwayPortal(pillarsEye, pKeyGallery, 3.0, 4.2, -3.4, -0.5, -85, -83)).toBe(false);
+
+    // Backward (+Z) from bridge eye through pillars_bridge: center-axis pillars box passes; far side-aisle box is culled.
+    const bridgeEye: CullVec3 = [0, -2.0, -60];
+    expect(aabbPassesDoorwayPortal(bridgeEye, pPillarsBridge, -0.4, 0.4, -3.4, -1.6, -42, -40)).toBe(true);
+    expect(aabbPassesDoorwayPortal(bridgeEye, pPillarsBridge, 6.5, 7.5, -3.4, 0.0, -42, -40)).toBe(false);
+    // Gallery near wall has an open side gap on main, so keyroom_gallery conservatively never clips backward.
+    expect(aabbPassesDoorwayPortal([0, -2.0, -86], pKeyGallery, 3.8, 4.8, -3.4, 0.0, -42, -40)).toBe(true);
+
+    // Threshold safety: eye just on either side of pillars_bridge (-52.5, -53.5) never clips through that portal.
+    expect(aabbPassesDoorwayPortal([0, -2.0, -52.5], pPillarsBridge, 3.5, 4.5, -3.4, 0.0, -60, -58)).toBe(true);
+    expect(aabbPassesDoorwayPortal([0, -2.0, -53.5], pPillarsBridge, 3.5, 4.5, -3.4, 0.0, -60, -58)).toBe(true);
+
+    // Continuous pillar far-door progress narrows pillars_bridge aperture smoothly from 0 to 1.
+    const w0 = resolveActivePortals({ pillarsFarDoorOpenProgress: 0 })[0]!.halfWidth;
+    const w25 = resolveActivePortals({ pillarsFarDoorOpenProgress: 0.25 })[0]!.halfWidth;
+    const w50 = resolveActivePortals({ pillarsFarDoorOpenProgress: 0.5 })[0]!.halfWidth;
+    const w100 = resolveActivePortals({ pillarsFarDoorOpenProgress: 1 })[0]!.halfWidth;
+    expect(w0).toBe(0);
+    expect(w25).toBeCloseTo(0.35, 5);
+    expect(w50).toBeCloseTo(0.7, 5);
+    expect(w100).toBeCloseTo(1.4, 5);
+  });
+
+  it('restores portal-culled gallery meshes for a nested gallery CubeCamera render and re-culls on return', () => {
+    const scene = new BlockoutScene(42);
+    const galleryGroup = scene.areas.get(CULL_ROOM_AREA_ID.gallery)!.group;
+    const sideMesh = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.2, 0.6), new THREE.MeshBasicMaterial());
+    sideMesh.position.set(3.8, -2.2, -85);
+    galleryGroup.add(sideMesh);
+    scene.root.updateMatrixWorld(true);
+
+    const pillarsCam = new THREE.PerspectiveCamera();
+    pillarsCam.position.set(0, -2.11, -27.07);
+    pillarsCam.updateMatrixWorld(true);
+
+    const galleryCubeCam = new THREE.PerspectiveCamera();
+    const galCenter = centreOf('gallery');
+    galleryCubeCam.position.set(galCenter[0], galCenter[1], galCenter[2]);
+    galleryCubeCam.updateMatrixWorld(true);
+
+    const pos = new THREE.Vector3();
+    const stack = createRoomCullStack<THREE.Camera>((cam) => {
+      cam.getWorldPosition(pos);
+      scene.applyRoomCulling([pos.x, pos.y, pos.z], true, { pillarsFarDoorOpenProgress: 1 });
+    });
+
+    stack.onBeforeRender(pillarsCam);
+    expect(sideMesh.layers.mask).toBe(0);
+
+    stack.onBeforeRender(galleryCubeCam);
+    expect(sideMesh.layers.mask).toBe(1);
+
+    stack.onAfterRender();
+    expect(sideMesh.layers.mask).toBe(0);
+
+    stack.onAfterRender();
     scene.dispose();
   });
 });

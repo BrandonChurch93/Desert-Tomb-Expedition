@@ -142,6 +142,8 @@ export interface CullGates {
   readonly tombDoorShut?: boolean;
   /** Both leaves of the far door of the hall of pillars stand fully shut. */
   readonly pillarsFarDoorShut?: boolean;
+  /** Continuous opening fraction [0, 1] of the sliding far door of the hall of pillars (undefined = fully open). */
+  readonly pillarsFarDoorOpenProgress?: number;
 }
 
 const OUTSIDE_TOMB_DOOR: readonly CullRoomId[] = ['camp', 'front'];
@@ -286,4 +288,173 @@ export function createRoomCullStack<TCamera>(apply: (camera: TCamera) => void): 
     },
     depth: () => stack.length,
   };
+}
+
+/**
+ * Axis-aligned doorway portal on a Z-normal wall read from world/layout.json.
+ * `zFront` is the +Z face of the wall, `zBack` is the -Z face of the wall (`zBack <= zFront`).
+ */
+export interface DoorwayPortal {
+  readonly id: string;
+  readonly frontAreaId: string;
+  readonly backAreaId: string;
+  readonly zFront: number;
+  readonly zBack: number;
+  readonly centreX: number;
+  readonly centreY: number;
+  readonly halfWidth: number;
+  readonly halfHeight: number;
+  /** Whether the -Z face of this doorway wall is sealed enough to clip looking +Z (default true). */
+  readonly clipBackward?: boolean;
+}
+
+/** Safety margin around each doorway edge (metres) so jambs, bevels and sub-pixel edges never clip. */
+export const PORTAL_EDGE_PAD_M = 0.5;
+
+/** Distance from either doorway face within which that portal is not used to clip (metres). */
+export const PORTAL_THRESHOLD_MARGIN_M = 1.0;
+
+function readDoorwayPortal(id: string, frontAreaId: string, backAreaId: string): DoorwayPortal {
+  const frontArea = LAYOUT_AREAS.find((a) => a.id === frontAreaId);
+  const backArea = LAYOUT_AREAS.find((a) => a.id === backAreaId);
+  if (!frontArea || !backArea) {
+    throw new Error(`world/layout.json missing area for portal ${id} (${frontAreaId} -> ${backAreaId})`);
+  }
+  const frontDoor = frontArea.doors.find((d) => d.leads_to === backAreaId);
+  const backDoor = backArea.doors.find((d) => d.leads_to === frontAreaId);
+  if (!frontDoor) {
+    throw new Error(`world/layout.json area ${frontAreaId} missing door to ${backAreaId}`);
+  }
+  const zA = frontDoor.centre[2];
+  const zB = backDoor ? backDoor.centre[2] : zA;
+  return {
+    id,
+    frontAreaId,
+    backAreaId,
+    zFront: Math.max(zA, zB),
+    zBack: Math.min(zA, zB),
+    centreX: frontDoor.centre[0],
+    centreY: frontDoor.centre[1],
+    halfWidth: frontDoor.width * 0.5,
+    halfHeight: frontDoor.height * 0.5,
+  };
+}
+
+/**
+ * The four interior Z-axis doorways from the hall of pillars to the burial chamber,
+ * read directly from world/layout.json.
+ */
+export const AXIS_DOORWAY_PORTALS: readonly DoorwayPortal[] = [
+  readDoorwayPortal('pillars_bridge', '4', '5'),
+  // Gallery's near wall at z = -70.2 currently leaves open side gaps around keyroom on main,
+  // so bridge_keyroom and keyroom_gallery only clip forward (+Z -> -Z), never backward (-Z -> +Z).
+  { ...readDoorwayPortal('bridge_keyroom', '5', '6'), clipBackward: false },
+  { ...readDoorwayPortal('keyroom_gallery', '6', '7'), clipBackward: false },
+  readDoorwayPortal('gallery_burial', '7', '8'),
+] as const;
+
+/**
+ * Returns the active doorway portals with the sliding pillar far-door aperture narrowed
+ * smoothly by `gates.pillarsFarDoorOpenProgress` (while always keeping `PORTAL_EDGE_PAD_M`).
+ */
+export function resolveActivePortals(gates: CullGates = {}): DoorwayPortal[] {
+  return AXIS_DOORWAY_PORTALS.map((portal) => {
+    if (portal.id === 'pillars_bridge') {
+      const progress =
+        gates.pillarsFarDoorOpenProgress !== undefined
+          ? Math.max(0, Math.min(1, gates.pillarsFarDoorOpenProgress))
+          : gates.pillarsFarDoorShut
+            ? 0
+            : 1;
+      return {
+        ...portal,
+        halfWidth: portal.halfWidth * progress,
+      };
+    }
+    return portal;
+  });
+}
+
+/**
+ * Pure 3D geometric visibility test of a world-space AABB through a rectangular Z-plane doorway portal.
+ * Returns `false` only when no sight ray from `eye` through the padded portal can intersect the AABB.
+ * Conservative on thick walls (uses the closer face of the wall) and disabled within
+ * `PORTAL_THRESHOLD_MARGIN_M` of either doorway face.
+ */
+export function aabbPassesDoorwayPortal(
+  eye: CullVec3,
+  portal: DoorwayPortal,
+  minX: number,
+  maxX: number,
+  minY: number,
+  maxY: number,
+  minZ: number,
+  maxZ: number,
+  edgePad = PORTAL_EDGE_PAD_M,
+  thresholdMargin = PORTAL_THRESHOLD_MARGIN_M,
+): boolean {
+  const ex = eye[0];
+  const ey = eye[1];
+  const ez = eye[2];
+  const pxMin = portal.centreX - portal.halfWidth - edgePad;
+  const pxMax = portal.centreX + portal.halfWidth + edgePad;
+  const pyMin = portal.centreY - portal.halfHeight - edgePad;
+  const pyMax = portal.centreY + portal.halfHeight + edgePad;
+
+  // Forward (-Z): eye strictly on +Z side of doorway, AABB strictly on -Z side of wall.
+  if (ez > portal.zFront + thresholdMargin && maxZ < portal.zBack) {
+    const dz = ez - portal.zFront;
+    const tNear = (ez - maxZ) / dz;
+    const tFar = (ez - minZ) / dz;
+    const x1 = ex + (pxMin - ex) * tNear;
+    const x2 = ex + (pxMin - ex) * tFar;
+    const x3 = ex + (pxMax - ex) * tNear;
+    const x4 = ex + (pxMax - ex) * tFar;
+    if (maxX < Math.min(x1, x2) || minX > Math.max(x3, x4)) return false;
+    const y1 = ey + (pyMin - ey) * tNear;
+    const y2 = ey + (pyMin - ey) * tFar;
+    const y3 = ey + (pyMax - ey) * tNear;
+    const y4 = ey + (pyMax - ey) * tFar;
+    if (maxY < Math.min(y1, y2) || minY > Math.max(y3, y4)) return false;
+    return true;
+  }
+
+  // Backward (+Z): eye strictly on -Z side of doorway, AABB strictly on +Z side of wall.
+  if (portal.clipBackward !== false && ez < portal.zBack - thresholdMargin && minZ > portal.zFront) {
+    const dz = portal.zBack - ez;
+    const tNear = (minZ - ez) / dz;
+    const tFar = (maxZ - ez) / dz;
+    const x1 = ex + (pxMin - ex) * tNear;
+    const x2 = ex + (pxMin - ex) * tFar;
+    const x3 = ex + (pxMax - ex) * tNear;
+    const x4 = ex + (pxMax - ex) * tFar;
+    if (maxX < Math.min(x1, x2) || minX > Math.max(x3, x4)) return false;
+    const y1 = ey + (pyMin - ey) * tNear;
+    const y2 = ey + (pyMin - ey) * tFar;
+    const y3 = ey + (pyMax - ey) * tNear;
+    const y4 = ey + (pyMax - ey) * tFar;
+    if (maxY < Math.min(y1, y2) || minY > Math.max(y3, y4)) return false;
+    return true;
+  }
+
+  return true;
+}
+
+/** Returns true if a room's bounds lie strictly across at least one portal from `eye`. */
+export function roomSeparatedByPortals(
+  eye: CullVec3,
+  roomBounds: CullBounds,
+  portals: readonly DoorwayPortal[],
+  thresholdMargin = PORTAL_THRESHOLD_MARGIN_M,
+): DoorwayPortal[] {
+  const ez = eye[2];
+  const active: DoorwayPortal[] = [];
+  for (const p of portals) {
+    if (ez > p.zFront + thresholdMargin && roomBounds.max[2] <= p.zFront + 0.05) {
+      active.push(p);
+    } else if (ez < p.zBack - thresholdMargin && roomBounds.min[2] >= p.zBack - 0.05) {
+      active.push(p);
+    }
+  }
+  return active;
 }
