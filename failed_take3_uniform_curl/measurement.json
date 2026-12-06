@@ -1,0 +1,155 @@
+{
+  "errors": [],
+  "rest": {
+    "ready": true,
+    "boneCount": 17,
+    "walkerYawRad": -0.0822,
+    "prybarParent": "explorer_tool_mount_right",
+    "prybarLocalPos": [
+      -0.0004,
+      -0.0015,
+      -0.0075
+    ],
+    "prybarLocalRot": [
+      -0.1315,
+      -0.3532,
+      0.2283
+    ],
+    "meshes": [
+      {
+        "name": "hero_prybar",
+        "localYRangeMm": [
+          -236.4,
+          219
+        ],
+        "meanRadiusAtGripMm": 12.9
+      }
+    ],
+    "bonesInPrybarLocalMm": {
+      "hand_r": [
+        66.9,
+        -32.5,
+        65,
+        93.3
+      ],
+      "thumb_01_r": [
+        52.2,
+        3.1,
+        42.6,
+        67.4
+      ],
+      "thumb_02_r": [
+        40.9,
+        27,
+        26.7,
+        48.9
+      ],
+      "thumb_03_r": [
+        18.8,
+        38,
+        0.2,
+        18.8
+      ],
+      "index_01_r": [
+        21.7,
+        26.9,
+        -10.8,
+        24.2
+      ],
+      "index_02_r": [
+        -4,
+        29.1,
+        -12.8,
+        13.4
+      ],
+      "index_03_r": [
+        -9.1,
+        17.1,
+        6.3,
+        11
+      ],
+      "middle_01_r": [
+        20.6,
+        1.9,
+        -19.4,
+        28.3
+      ],
+      "middle_02_r": [
+        -13.1,
+        1.9,
+        -16.1,
+        20.8
+      ],
+      "middle_03_r": [
+        -15.4,
+        -5,
+        10.5,
+        18.7
+      ],
+      "ring_01_r": [
+        19.3,
+        -18.3,
+        -20,
+        27.8
+      ],
+      "ring_02_r": [
+        -10.4,
+        -19.1,
+        -18.8,
+        21.5
+      ],
+      "ring_03_r": [
+        -14.6,
+        -21.1,
+        5.5,
+        15.6
+      ],
+      "pinky_01_r": [
+        15.4,
+        -38.5,
+        -14.6,
+        21.2
+      ],
+      "pinky_02_r": [
+        -5.8,
+        -37.3,
+        -13.3,
+        14.5
+      ],
+      "pinky_03_r": [
+        -8.6,
+        -35,
+        1.9,
+        8.8
+      ]
+    }
+  },
+  "midTurn": {
+    "walkerYawRad": 0.5461,
+    "prybarParent": "explorer_tool_mount_right",
+    "prybarLocalPos": [
+      -0.0004,
+      -0.0015,
+      -0.0075
+    ],
+    "prybarLocalRot": [
+      -0.1315,
+      -0.3532,
+      0.2283
+    ]
+  },
+  "afterTurn": {
+    "walkerYawRad": 1.4886,
+    "prybarParent": "explorer_tool_mount_right",
+    "prybarLocalPos": [
+      -0.0004,
+      -0.0015,
+      -0.0075
+    ],
+    "prybarLocalRot": [
+      -0.1315,
+      -0.3532,
+      0.2283
+    ]
+  }
+}

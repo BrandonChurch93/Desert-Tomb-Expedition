@@ -1,0 +1,118 @@
+{
+  "branch": "agent/hands-r24-prybar-grip-proofs",
+  "code_branch": "agent/hands-r24-prybar-grip",
+  "code_commit": "b1958254ba291ad36e629f730a2a67e6079342d1",
+  "base_r22_commit": "827b62da15b705a7ea6b5e87d988c47b9cb93ede",
+  "files": [
+    {
+      "path": "baseline_r22_control/01_rest_whole_frame.png",
+      "bytes": 522457,
+      "sha256": "d57f0a00aa2123a508fd82a693914d7ba0bfb5121a840e553d4643d2bbe30d4c"
+    },
+    {
+      "path": "baseline_r22_control/02_mid_turn_left_whole_frame.png",
+      "bytes": 610145,
+      "sha256": "a1d20c608fe81aee0c05378a23dc0d1d4c0bda5081706869259acb7aaf488e6d"
+    },
+    {
+      "path": "baseline_r22_control/03_after_turn_left_whole_frame.png",
+      "bytes": 644881,
+      "sha256": "97d134a86a8585b01f4b237b73fc4fedfdb536c479831d57766f826e27df7511"
+    },
+    {
+      "path": "baseline_r22_control/measurement.json",
+      "bytes": 2362,
+      "sha256": "959793e7340d80e12583a2fabfa631f4eddf3d06ffcfd1e93bdc48fa79524a15"
+    },
+    {
+      "path": "failed_take1_zero_offset/01_rest_whole_frame.png",
+      "bytes": 522348,
+      "sha256": "6d5b3b5fb0178b43289cc0bc9c7738f8f6468a2451fcb6ac809dcef6e28ce7b6"
+    },
+    {
+      "path": "failed_take1_zero_offset/02_mid_turn_left_whole_frame.png",
+      "bytes": 607007,
+      "sha256": "69b904c1f2826f309608383da722fa72ace32c4e183889ce0fd5b4f4bad0459b"
+    },
+    {
+      "path": "failed_take1_zero_offset/03_after_turn_left_whole_frame.png",
+      "bytes": 642498,
+      "sha256": "ea43b0108a490680745e290e48f4f35ff40d1ee9a2a9d6b8f457f4008a52af10"
+    },
+    {
+      "path": "failed_take1_zero_offset/measurement.json",
+      "bytes": 2329,
+      "sha256": "23a5fc250f158dd7b5df4b5c723787220552b0d23c880646035f5ac35db1e28d"
+    },
+    {
+      "path": "failed_take2_mount_only/01_rest_whole_frame.png",
+      "bytes": 521995,
+      "sha256": "b23ed1d0741f941dc144982a711a4e368453c98cc31190c60ac6d162f8332cc4"
+    },
+    {
+      "path": "failed_take2_mount_only/02_mid_turn_left_whole_frame.png",
+      "bytes": 606163,
+      "sha256": "bfd60d0b4a861c92ea223360e8f591e730cf85d0e66d57acc6e2248ddabfbc3c"
+    },
+    {
+      "path": "failed_take2_mount_only/03_after_turn_left_whole_frame.png",
+      "bytes": 645533,
+      "sha256": "2b135c7017a205b5bc9ed058c0b09097fd349ac9489d7cc23b2ed09e4ce1b211"
+    },
+    {
+      "path": "failed_take2_mount_only/measurement.json",
+      "bytes": 2377,
+      "sha256": "16cf10d99b0ec2b5e1f578178f80f15d199566ac34dc37ceb63420e73000b9ca"
+    },
+    {
+      "path": "failed_take3_uniform_curl/01_rest_whole_frame.png",
+      "bytes": 517878,
+      "sha256": "94969a6ca7558022811cb2bfcaf247e58d70df65d6066258c1591c6fa72f3c90"
+    },
+    {
+      "path": "failed_take3_uniform_curl/02_mid_turn_left_whole_frame.png",
+      "bytes": 602832,
+      "sha256": "6e26ed9d71a575fd56a76be326e52fd02d0506b37604e3840b9d246c6e588653"
+    },
+    {
+      "path": "failed_take3_uniform_curl/03_after_turn_left_whole_frame.png",
+      "bytes": 646878,
+      "sha256": "e964cda0e7bc4b9784dcbea10b60fcc1945d3ff91a83d214a9b1e1e46d706ff4"
+    },
+    {
+      "path": "failed_take3_uniform_curl/measurement.json",
+      "bytes": 2372,
+      "sha256": "c857ada5905f313d8cc3bc3f219f72ff0fbd2dbeba0d65fb032444a524534f02"
+    },
+    {
+      "path": "measure-and-capture.mjs",
+      "bytes": 7892,
+      "sha256": "03b4c2dc828dae75d322ee6e379291f90d00e97cbc9933903f1453afebf49ced"
+    },
+    {
+      "path": "passing_take4_refined_grip/01_rest_whole_frame.png",
+      "bytes": 525541,
+      "sha256": "e5b8132cdcca8f74b6593c4ee7af75a17b904a32378e0f72224682109a8052fc"
+    },
+    {
+      "path": "passing_take4_refined_grip/02_mid_turn_left_whole_frame.png",
+      "bytes": 582133,
+      "sha256": "c2e7f4c6c0dfdffe4834148717bc4a29e6d1fdc1aefc3384560a5c7b70b84cfe"
+    },
+    {
+      "path": "passing_take4_refined_grip/03_after_turn_left_whole_frame.png",
+      "bytes": 647460,
+      "sha256": "682d2cbb02d256d726f2a21efb20e41aaaac849f8ce699f704722da42b906b3d"
+    },
+    {
+      "path": "passing_take4_refined_grip/measurement.json",
+      "bytes": 2380,
+      "sha256": "8eb1c233fd1857cce0be8132f052f6730cfa24e83e5299e358dadc0389db9bbe"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3378,
+      "sha256": "7d2e9687221664e0bcc52a603d5842771dadb6bc804323d6b1d728cc44b78292"
+    }
+  ]
+}
