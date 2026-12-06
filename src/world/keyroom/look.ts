@@ -482,15 +482,18 @@ export const KEYROOM_LOOK = {
      * drew its sides as flat strips and, with the carried torch a step away, the face beside the opening near white
      * (MEASURED on the return, half size: L 88 within 0.15 m of the opening on the torch's side).
      *  - `widthM`: how far the worn band reaches from the opening's edge at its widest (it is broken by the stone's
-     *    grain: between 0.4 and 1.6 of this);
+     *    grain: between 0.2 and 1.8 of this);
      *  - `share`: the stone's colour kept in the band at the edge itself, `tint` the grime's colour;
      *  - `chipShare`: the colour taken from the nicks along the edge;
      *  - `mottle`: the unevenness given to the doorway's sides (0 = flat);
      *  - `inwardM`: the treatment ends this far into the doorway from the gallery's edge, so the sides as the
      *    doorway camera sees them from the room stand as round 21 left them.
-     * No light is added or removed, no geometry changes, and nothing beyond `widthM` x 1.6 of the opening changes.
+     * No light is added or removed, no geometry changes, and nothing beyond `widthM` x 1.8 of the opening changes.
+     * First strength tried: widthM 0.12, share 0.42, chipShare 0.5, mottle 0.3 (MEASURED on the return at z -72.0,
+     * half size, carried torch: the face within 0.15 m of the opening drew L 56.5 and 53.0 where round 21 drew 63.6
+     * and 57.3; by eye the band hardly read against the torch-lit face). This is the second, stronger strength.
      */
-    agedEdge: { on: true, widthM: 0.12, share: 0.42, tint: [1.0, 0.86, 0.7], chipShare: 0.5, mottle: 0.3, inwardM: [0.1, 0.17] },
+    agedEdge: { on: true, widthM: 0.17, share: 0.24, tint: [1.0, 0.84, 0.66], chipShare: 0.65, mottle: 0.45, inwardM: [0.1, 0.17] },
   },
 } as const;
 
@@ -894,8 +897,8 @@ float krAgeNoise(vec3 p) {
 		float krNear = 1.0 - smoothstep(${KEYROOM_LOOK.farJamb.agedEdge.inwardM[0].toFixed(3)}, ${KEYROOM_LOOK.farJamb.agedEdge.inwardM[1].toFixed(3)}, krIn);
 		float krBroad = krAgeNoise(vKrJambW * 5.0 + 1.7);
 		float krFine = krAgeNoise(vKrJambW * 37.0 + 11.0);
-		float krWear = krNear * (1.0 - smoothstep(0.0, ${KEYROOM_LOOK.farJamb.agedEdge.widthM.toFixed(3)} * (0.4 + 1.2 * krBroad), krD + 0.02 * (krFine - 0.5)));
-		float krChip = krNear * smoothstep(0.58, 0.72, krFine) * (1.0 - smoothstep(0.0, ${(KEYROOM_LOOK.farJamb.agedEdge.widthM * 0.5).toFixed(3)}, krD));
+		float krWear = krNear * (1.0 - smoothstep(0.0, ${KEYROOM_LOOK.farJamb.agedEdge.widthM.toFixed(3)} * (0.2 + 1.6 * krBroad), krD + 0.03 * (krFine - 0.5)));
+		float krChip = krNear * smoothstep(0.52, 0.68, krAgeNoise(vKrJambW * 21.0 + 4.0)) * (1.0 - smoothstep(0.0, ${(KEYROOM_LOOK.farJamb.agedEdge.widthM * 0.6).toFixed(3)}, krD));
 		float krSide = krNear * krFarJamb(vKrJambW, normalize(cross(dFdx(vKrJambW), dFdy(vKrJambW))));
 		diffuseColor.rgb *= mix(vec3(1.0), vec3(${KEYROOM_LOOK.farJamb.agedEdge.tint.map((v) => v.toFixed(3)).join(', ')}) * ${KEYROOM_LOOK.farJamb.agedEdge.share.toFixed(3)}, krWear) * (1.0 - ${KEYROOM_LOOK.farJamb.agedEdge.chipShare.toFixed(3)} * krChip);
 		diffuseColor.rgb *= mix(1.0, ${(1 - KEYROOM_LOOK.farJamb.agedEdge.mottle).toFixed(3)} + ${(2 * KEYROOM_LOOK.farJamb.agedEdge.mottle).toFixed(3)} * krAgeNoise(vKrJambW * 13.0 + 3.0), krSide);
@@ -916,7 +919,7 @@ float krAgeNoise(vec3 p) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => `${beforeKey.call(material)}|keyroom_far_jamb_1${KEYROOM_LOOK.farJamb.agedEdge.on ? '|aged_edge_1' : ''}`;
+  material.customProgramCacheKey = (): string => `${beforeKey.call(material)}|keyroom_far_jamb_1${KEYROOM_LOOK.farJamb.agedEdge.on ? '|aged_edge_2' : ''}`;
   material.needsUpdate = true;
 }
 
