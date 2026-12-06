@@ -1,6 +1,6 @@
-# Ground round 4, check-in 1 (07:09 sandbox clock, Dec 6, 2026)
+# Ground round 4, check-in 1 (07:08 sandbox clock, Dec 6, 2026)
 
-Under 250 words. Brief saved word for word at `out/work/ground_r4/brief-ground_r4-01.md` (git ignores it). Same tree, same branch; no second copy.
+Over 250 words (314 by `wc -w`, the table counted). Brief saved word for word at `out/work/ground_r4/brief-ground_r4-01.md` (git ignores it). Same tree, same branch; no second copy.
 
 ## Who owns the orange band (MEASURED, R3 candidate, build `72110c660bd0`, unaltered)
 
