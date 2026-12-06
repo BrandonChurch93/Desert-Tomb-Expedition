@@ -39,6 +39,7 @@ import {
   createSandSurfaceSampler,
 } from './nearBaseContact';
 import { createGalleryRoughFrustumController } from './roughFrustum';
+import { buildRight1SandEdgeGeometry } from './right1SandEdge';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
 /** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
@@ -233,7 +234,7 @@ export interface LoadedGalleryArchitecture {
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
   /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
   readonly preloadAllLayers: () => Promise<void>;
-  /** Switches local near-base contact between zero-extra-draw-call rough tier and full film control. */
+  /** Switches local near-base contact + Right 1 sand-edge refinement between rough tier and full film control. */
   readonly setTier: (tier: string) => void;
   /** Per-instance frustum culling for distributed architecture InstancedMeshes in rough tier only. */
   readonly updateRoughFrustum: (camera: THREE.Camera, tier: string) => void;
@@ -248,8 +249,15 @@ export interface LoadedGalleryArchitecture {
  * a hard 1-pixel z-buffer intersection seam, then fades fragment alpha across `y in [0, 0.075m]`
  * modulated by multi-octave wind-drift and sand-grain noise while keeping thicker outer drifts
  * (`y > 0.085m`, where floor lightmaps are dark) 100% opaque.
+ *
+ * In non-film tiers, vertices in the isolated Right 1 zone (`aSandLip >= 0`, `uRight1SandFix > 0.5`)
+ * use the fold-free monotonic lip weight computed by `buildRight1SandEdgeGeometry` and a slightly
+ * softer wind-feathered alpha falloff; Left 1, Bays 2–8, and the `film` tier run the untouched math.
  */
-function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
+function applySandEdgeFeather(
+  material: THREE.MeshStandardMaterial,
+  right1SandFixUniform: { value: number },
+): void {
   material.transparent = true;
   material.depthWrite = false;
   material.polygonOffset = true;
@@ -257,14 +265,18 @@ function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
   material.polygonOffsetUnits = -2;
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r9`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r64b`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
+    shader.uniforms.uRight1SandFix = right1SandFixUniform;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vSandLocalPos;`,
+attribute float aSandLip;
+uniform float uRight1SandFix;
+varying vec3 vSandLocalPos;
+varying float vRight1Mask;`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -273,15 +285,19 @@ vSandLocalPos = position;
 // Slide the thin inner sand lip (y < 0.048m) smoothly inward over the unoccluded lit flagstones
 // and float it slightly above y=0 so the feathered alpha apron blends over bright stone
 // while thicker drifts (y >= 0.048m) stay 100% opaque over the dark baked floor shadow.
-float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
+float useRight1 = step(0.5, uRight1SandFix) * step(-0.5, aSandLip);
+float legacyLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
+float sandLipT = mix(legacyLipT, max(aSandLip, 0.0), useRight1);
 transformed.x -= sign(position.x) * 0.52 * sandLipT;
-transformed.y = max(transformed.y, 0.005 * sandLipT);`,
+transformed.y = max(transformed.y, 0.005 * sandLipT);
+vRight1Mask = useRight1;`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
 varying vec3 vSandLocalPos;
+varying float vRight1Mask;
 float sandHash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -553,6 +569,8 @@ export async function loadGalleryArchitecture(
     byPart.set(p.part, list);
   }
 
+  const right1SandFixUniform = { value: 1.0 };
+
   await Promise.all(
     [...byPart.entries()].map(async ([partName, placings]) => {
       const def = placement.parts[partName];
@@ -622,7 +640,7 @@ export async function loadGalleryArchitecture(
         material.color.setRGB(tint[0], tint[1], tint[2]);
         applyGalleryGrounding(material, polishUniforms, 'floor');
         if (partName === 'sand') {
-          applySandEdgeFeather(material);
+          applySandEdgeFeather(material, right1SandFixUniform);
         }
       } else if (partName === 'plinth' || partName === 'plinth_broken') {
         applyGalleryGrounding(material, polishUniforms, 'plinth');
@@ -677,6 +695,11 @@ export async function loadGalleryArchitecture(
       });
       geom.setAttribute('aLmRect', new THREE.InstancedBufferAttribute(rects, 4));
       geom.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(offs, 2));
+      if (partName === 'sand') {
+        const filmLip = new Float32Array(geom.getAttribute('position').count);
+        filmLip.fill(-1.0);
+        geom.setAttribute('aSandLip', new THREE.BufferAttribute(filmLip, 1));
+      }
       mesh.instanceMatrix.needsUpdate = true;
       mesh.frustumCulled = false;
       mesh.castShadow = false;
@@ -747,9 +770,12 @@ export async function loadGalleryArchitecture(
     sandPlacement &&
     !Array.isArray(plinthMesh.material)
   ) {
-    // 1. Rough-tier single-surface deformed Bay 1 sand geometry (deforms sand.glb in-place:
-    // zero overlay patches, zero depthWrite=false overdraw seam, 0 extra draw calls, 0 extra tris)
-    sandRoughMergedGeom = buildDeformedBay1SandGeometry(baseSand, sandPlacement.position, 1.0);
+    // 1. Rough-tier single-surface deformed Bay 1 sand geometry (D's Bay 1 contact deformation
+    // composed with R64B v2's Right 1 conformal local subdivision + fold-free aSandLip;
+    // Left 1 and Bays 2-8 stay bit-for-bit identical to D, and film stays untouched native sand.glb)
+    const deformedBay1Sand = buildDeformedBay1SandGeometry(baseSand, sandPlacement.position, 1.0);
+    sandRoughMergedGeom = buildRight1SandEdgeGeometry(deformedBay1Sand, sandPlacement.position);
+    deformedBay1Sand.dispose();
     sandRoughMergedGeom.setAttribute(
       'aLmRect',
       new THREE.InstancedBufferAttribute(new Float32Array(sandPlacement.lightmapRect), 4),
@@ -788,6 +814,7 @@ export async function loadGalleryArchitecture(
   const roughFrustum = createGalleryRoughFrustumController(meshes);
   const applyArchTier = (tier: string): void => {
     const isFilm = tier === 'film';
+    right1SandFixUniform.value = isFilm ? 0.0 : 1.0;
     if (isFilm) roughFrustum.restoreAll();
     if (plinthMesh) plinthMesh.visible = isFilm;
     if (roughPlinthMesh) roughPlinthMesh.visible = !isFilm;
