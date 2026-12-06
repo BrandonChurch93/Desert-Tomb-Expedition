@@ -79,9 +79,8 @@
     "phase": "strike1_60",
     "ticksChecked": 60,
     "broadLayoutHits": 0,
-    "re
-Saved out/work/scorpion_r23/triangle_audit.json
-,
+    "realLayoutTriHits": 0,
+    "broadStatueGlbHits": 47,
     "realStatueGlbTriHits": 0,
     "earliestBroadLayout": null,
     "earliestRealLayoutTri": null,

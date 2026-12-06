@@ -64,7 +64,7 @@
     {
       "path": "proof/scorpion-r23/triangle_audit.json",
       "bytes": 3325,
-      "sha256": "26faf432072ab4d71cbbb8ae055af3dc3ffea9550162655715fbd8618be747ed"
+      "sha256": "2add84ddad515a51845b4c049d6f57ef132b020a7138abd5bdd46198a023b5d8"
     },
     {
       "path": "proof/scorpion-r23/triangle_audit_r22_prefixed.json",
