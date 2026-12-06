@@ -314,7 +314,7 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
         }
 
         // BoxGeometry half-width is 0.014 m, so true radial endpoints have vertices within 0.02 m.
-        // Inverted ribs (a - PI/2) miss outer/inner endpoints by >0.15 m on all non-center ribs.
+        // The former rotation misses this tolerance on an off-centre rib.
         expect(minInnerDist).toBeLessThan(0.025);
         expect(minOuterDist).toBeLessThan(0.025);
       }

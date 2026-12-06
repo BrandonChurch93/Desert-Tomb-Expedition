@@ -1,38 +1,38 @@
 Decision needed: None
 The build keeps running.
 
-Status 170 · Dec 6, 2026, 6:50 AM MT. Phase 3 graphics work continues. At the 6:25:59 AM MT clock reading, 4.24 measured hours remained until your 36-hour review, not until project completion. Checking and sending the originals delayed this update past 6:29 AM MT. None of these trials changed the private playable version.
+Status 171 · Dec 6, 2026 · Phase 3 graphics work. At 6:53:56 AM MT, 3.78 measured hours remained until your 36-hour graphics review, not until project completion. This update missed 6:55 AM MT: the picture transfer ran out of disk space, and I took too long finishing the report after it resumed.
 
 What landed:
-- MEASURED: The bronze ribs cross near the bridge’s centre on both crossings. The darker trial fans them out but changes the finish too.
-- I kept the original. The next comparison changes only rib direction so we can judge the pattern without losing the warm bronze.
-- The scorpion’s snout shows less orange glare up close but looks much the same down the aisle. This compares trials, not the playable build.
+- MEASURED: The raised bronze ribs on the Blade Bridge now fan out from the hub. Only their direction changed; the finish and chains stayed put.
+- The correction is in the build source. Neither the private playable walk nor the earlier full preview has been updated.
 
 Attached:
-- Blade Bridge — The Bronze Sunburst: start with Work in Progress 3389 and 3390 (original, outward and back), then 3375 and 3376 (darker trial). Compare the bronze at mid-span.
-- Gallery: Latest Sand Trial — Gallery Look, Film and Playable (3336–3337); Walking Past Both Bases and Looking Back (3319); Failed Dark Ring and Overbuilt Sand (3306). Latest Dust Trial, Gallery Look (3451) has a narrower dust trail and weaker diagonal light than the separate Look Pick.
-- First King — Fingers in Clay and Gold (3371 and 3373): the fingers around the rods are still hard to distinguish at walking height. Scorpion — Uncut Player Turn, Approach and Hiss (3342) shows the near and far comparison in motion.
-- Hands — Desktop Torch and Pry Bar Pickup in Motion (3426) and Player Turning Away During the Pickup (3427). Preview 03 — Unified Nine-Area World Walk is the latest full preview; it predates these trials.
+- Blade Bridge — Original Bronze: watch Corrected Sunburst — Outward Crossing (3459) and Return Crossing (3460). Compare Corrected Sunburst — Midspan (3464) against the separate Blade Bridge Reference. Rejected Hub Mapping — Midspan (3470) is not the selected change.
+- Gallery — Sand at the Near Bases: Standing Gallery View — Film Control (3485) is unchanged; Standing Gallery View — Playable Trial (3486) tests how sand meets the near bases. See Passing Right (3488) for the angular cut. Look Pick and Gallery of Kings Reference are separate targets, not build pictures.
+- Hands — Folded Sleeves in Play: Picking Up and Carrying Both Tools (3504), then Turning Away With Both Tools (3505). The torch cup remains dark; this trial is not installed.
+- First King — Fingers Around the Rods (3591) shows the fists at walking height. Burial — First View of the Mask (3506, 3508–3513) shows film timing; Earlier Live Look-Away (3507) is in camp, not beside the sarcophagus.
+- Preview 03 — Unified Nine-Area World Walk is the latest full preview. It predates the bridge correction.
 
 Phases remaining:
 
 | Phase | Work | What you receive |
 | --- | --- | --- |
-| 3 · Look sample | Refine the gallery, statues, hands and scorpion. | Reference comparisons, a gallery clip and a human-motion clip for your first visual review. |
-| 4 · Rooms and props | Refine the remaining rooms alongside Phase 3. | Each scene shown beside its reference. |
+| 3 · Look sample | Refine gallery, statues, hands and scorpion. | Reference comparisons, a gallery clip and a human-motion clip for your first visual review. |
+| 4 · Rooms and props | Refine the other rooms alongside Phase 3. | Each scene shown beside its reference. |
 | 5 · Sound | Stopped unless you reopen it. | Samplers and a credit count if work resumes. |
 | 6 · Full walk | Assemble and check the whole expedition. | Full preview and private playable walk for review. |
-| 7 · Delivery | Confirm render host after your review. | Both 4K cuts, with and without the prompt, plus portfolio files, review page and live experience. |
+| 7 · Delivery | Confirm render host with you before final rendering. | Both 4K cuts, with and without the prompt, plus portfolio files and the live experience. |
 
 Open items:
-- Check the mask reveal at normal speed and the torch grasp during play. Neither should pull the camera back when the player looks away.
-- Compare the scorpion directly against the shared build. Refine the gallery light, sand against the bases and first king’s fingers from walking height.
-- Check the treasury, return doorway and canyon against their references. Final ETA: UNKNOWN. Next status due by 6:55 AM MT.
+- Refine the first king’s fingers, the gallery sand edge and the bridge hub at walking height. The statues remain under refinement, not approved.
+- Check free turns during tool pickup and the burial reveal, scorpion feet on sloping sand, live dust, treasury cloth, canyon ground and the return doorway.
+- The next clock-based status was due at 7:23 AM MT. Later findings belong there. Final ETA: UNKNOWN.
 
 Quality: project score UNKNOWN; lowest-scoring scene UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon. The gallery is staging in code; it, the hands and the scorpion still contain stand-ins. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 31.76 of 36 used; 4.24 left at the clock reading. This interval added 26.5 minutes. About 2.9 earlier hours are ESTIMATED and excluded.
+Quality hours: MEASURED 32.22 of 36 used; 3.78 left at the 6:53:56 AM MT reading. This interval added 27.9 minutes. About 2.9 earlier hours are ESTIMATED and excluded.
 
-Renders / ElevenLabs credits: stills and short motion trials only; no new full preview or final render. Last recorded spend: 2,085 of 3,000 credits; none this interval. Sound remains stopped.
+Renders / ElevenLabs credits: stills and short motion trials only; no new full render or deployment. Last recorded spend: 2,085 of 3,000 credits; none this interval. Sound remains stopped.
 
-Links: [Bridge trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/02a86c527122d9bbe8b0547d65a5d63b45e4770d) · [Build record and picture guide](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Build record and picture guide](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
