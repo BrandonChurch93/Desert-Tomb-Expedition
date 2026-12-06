@@ -11,8 +11,9 @@
 //      + `syncTools`). A tool in a hand is drawn only when a still view has parented it to a hand mount; the
 //      live path never does, so the control loses its torch mesh and hands as well. It is not the key room.
 //   3. Room culling switches room groups only. The tools and the hands hang from the scene root.
-//   4. Known defect, kept as `it.fails`: the `escape.walk` take's `frame()` pins the torch into the other
-//      hand, against the walk's own inventory. With that pin the torch is drawn nowhere.
+//   4. Corrected in Round 28: the `escape.walk` take's `frame()` pinned the torch into the other hand,
+//      against the walk's own inventory. With that pin the torch was drawn nowhere. The take now holds the
+//      walk's own tools (`takeInventory.test.ts`); here it is held that the pin is gone.
 
 import { readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -141,7 +142,7 @@ describe('key room return: carried light and hands (Round 27)', () => {
     expect(drawnUnderRoot(scene, mask)).toBe(false);
     expect(drawnUnderRoot(scene, scene.handsPair.root)).toBe(false);
 
-    // key return as the `escape.walk` take's frame() pins it: the torch is drawn nowhere
+    // key return as the `escape.walk` take's frame() pinned it before Round 28: the torch is drawn nowhere
     const pinned = structuredClone(walk.keyReturn);
     pinned.tools.inventory.torch.location = 'other_hand';
     pinned.tools.inventory.torch.lit = true;
@@ -167,12 +168,13 @@ describe('key room return: carried light and hands (Round 27)', () => {
     scene.applyRoomCulling(eye, false, {});
   });
 
-  // Known defect, not corrected here (the engine is not this unit's to change). When `Engine.frame()` pins the
-  // walk's own inventory this test starts passing, `it.fails` turns red, and the `.fails` is to be taken off.
-  it.fails('the escape.walk take pins the torch where the walk has it at the key return', () => {
+  // Round 27 kept this as `it.fails` (a known defect). Round 28 corrected `Engine.frame()`: it writes the
+  // snapshot's own tools. Only under a deliberate hands mount is the torch still put in a hand
+  // (`takeInventory.test.ts` holds that).
+  it('the escape.walk take no longer pins the torch into a hand', () => {
     const engineSource = readFileSync('src/core/engine.ts', 'utf8');
-    const pin = /inv\.torch\.location = '([a-z_]+)';/.exec(engineSource);
-    expect(pin).not.toBeNull();
-    expect(pin![1]).toBe(walk.keyReturn.tools.inventory.torch.location);
+    expect(/\n      inv\.torch\.location = '([a-z_]+)';/.exec(engineSource)).toBeNull();
+    expect(engineSource).toContain('applyTakeSnapshotTools(this.walkSim.state.tools, snap);');
+    expect(walk.keyReturn.tools.inventory.torch.location).toBe('rides_at');
   });
 });

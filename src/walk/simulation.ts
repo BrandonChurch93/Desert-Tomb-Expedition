@@ -1570,6 +1570,9 @@ export function runEscapeStep2Suite(seed = 1922): EscapeStep2SuiteReport {
   };
 }
 
+/** The tools of one recorded tick: what is held, where each thing stands, and the holder the torch is set in. */
+export type RecordedTakeTools = Pick<ToolSystemState, 'inventory' | 'positions' | 'torchHolderId'>;
+
 export interface EscapeTakeSnapshot {
   tick: number;
   x: number;
@@ -1579,6 +1582,38 @@ export interface EscapeTakeSnapshot {
   yaw: number;
   areaId: string;
   mechanisms: MechanismState;
+  /** The tools as the walk had them at this tick. A frame of the take draws these and forces nothing into a hand. */
+  tools: RecordedTakeTools;
+}
+
+/** One tick of the recorded walk as a take holds it: the walker, the mechanisms and the tools, each copied. */
+export function takeSnapshotOf(s: FullWalkState): EscapeTakeSnapshot {
+  const tools = cloneToolSystemState(s.tools);
+  return {
+    tick: s.tick,
+    x: s.walker.x,
+    y: s.walker.y,
+    z: s.walker.z,
+    eyeY: s.walker.eyeY,
+    yaw: s.walker.yaw,
+    areaId: s.areaId,
+    mechanisms: cloneMechanismState(s.mechanisms),
+    tools: { inventory: tools.inventory, positions: tools.positions, torchHolderId: tools.torchHolderId },
+  };
+}
+
+/**
+ * Writes a snapshot's recorded tools over a tool state, so that a frame of the take is independent of the
+ * frames before it: the inventory, each thing's place and the torch's holder. The record is copied, not shared.
+ * Messages are left as they stand.
+ */
+export function applyTakeSnapshotTools(target: ToolSystemState, snap: Pick<EscapeTakeSnapshot, 'tools'>): void {
+  for (const id of ALL_TOOL_IDS) {
+    target.inventory[id] = { ...snap.tools.inventory[id] };
+    const p = snap.tools.positions[id];
+    target.positions[id] = [p[0], p[1], p[2]];
+  }
+  target.torchHolderId = snap.tools.torchHolderId;
 }
 
 /**
@@ -1590,16 +1625,7 @@ export function recordEscapeWalkTake(seed = 1922, tickHz = 60): EscapeTakeSnapsh
   const snapshots: EscapeTakeSnapshot[] = [];
   sim.onTick = (s) => {
     if (!s.mechanisms.escapeActive) return;
-    snapshots.push({
-      tick: s.tick,
-      x: s.walker.x,
-      y: s.walker.y,
-      z: s.walker.z,
-      eyeY: s.walker.eyeY,
-      yaw: s.walker.yaw,
-      areaId: s.areaId,
-      mechanisms: cloneMechanismState(s.mechanisms),
-    });
+    snapshots.push(takeSnapshotOf(s));
   };
   sim.runScript(buildFullRouteScript({ includeTreasury: false, escapeRun: true }));
   return snapshots;

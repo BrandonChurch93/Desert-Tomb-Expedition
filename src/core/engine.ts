@@ -33,6 +33,7 @@ import { scorpionFitCamera } from '../capture/filmShots';
 import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import {
   WalkSimulation,
+  applyTakeSnapshotTools,
   buildFullRouteScript,
   recordEscapeWalkTake,
   type EscapeTakeSnapshot,
@@ -2122,14 +2123,17 @@ export class Engine {
       this.walkSim.state.areaId = snap.areaId;
       this.walkSim.state.tick = snap.tick;
       this.walkSim.state.mechanisms = cloneMechanismState(snap.mechanisms);
-      // Pin post-mask-lifted tool inventory so frame(index) is 100% independent of prior frames
-      const inv = this.walkSim.state.tools.inventory;
-      inv.torch.location = 'other_hand';
-      inv.torch.lit = true;
-      inv.mask.location = 'main_hand';
-      inv.prybar.location = 'rides_at';
-      inv.disc.location = 'door_slab_embedded';
-      inv.key.location = 'sarcophagus';
+      // The tools stand as the walk recorded them at this tick (the torch in its holder, the mask in the main hand),
+      // so frame(index) is independent of prior frames and nothing is forced into a hand.
+      applyTakeSnapshotTools(this.walkSim.state.tools, snap);
+      if (this.mountedToolsInHands) {
+        // A deliberate inspection (setHandsMounted, the hands.test view) has put the lit torch in the left hand:
+        // it stays there, as before. Without such a mount nothing is held that the walk did not hold.
+        const tools = this.walkSim.state.tools;
+        tools.inventory.torch.location = 'other_hand';
+        tools.inventory.torch.lit = true;
+        tools.torchHolderId = null;
+      }
       this.syncBlockoutVisuals();
       this.blockout.step(snap.tick, 1 / this.config.clock.tickHz);
       this.syncBlockoutVisuals();
