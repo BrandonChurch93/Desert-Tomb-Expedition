@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { build } from 'esbuild';
 import { launch } from './lib/browser.mjs';
@@ -15,6 +16,7 @@ for(const folder of ['pillars_treasury','mechanisms']){
     if(/\.(json|png|glb)$/.test(name)) files.set('/assets/'+folder+'/'+name,join(root,'public/assets',folder,name));
   }
 }
+const pocketRun=process.argv.includes('--pockets');
 const entry=`
 import * as T from 'three';
 import cfg from './config/showcase.json';
@@ -50,20 +52,30 @@ window.sunPose=({p,solved,night,view})=>{
       box:[...b.min.toArray(),...b.max.toArray()],front:hits[0]?.object===o,shadow:[o.castShadow,o.receiveShadow],
       gold:o.material.emissiveIntensity,heroVisible:leaves[i].visible};
   });
+  // What can actually be seen from in front of the open doorway? Collect the
+  // nearest rendered surface, not a hidden fallback mesh or a bounding box.
+  const visible=o=>o.visible&&(!o.parent||visible(o.parent));
+  const surface=(x,y)=>{
+    const ray=new T.Raycaster(new T.Vector3(x,y,-49.75),new T.Vector3(0,0,-1),0,3.8);
+    const hit=ray.intersectObject(room.group,true).find(h=>h.object.isMesh&&visible(h.object)&&!h.object.material.transparent);
+    return hit?{name:hit.object.name,z:hit.point.z}:null;
+  };
+  const pockets=[-2.53,-2.16,-1.78,1.78,2.16,2.53].map(x=>({x,hit:surface(x,-1.74)}));
+  const passage=[-0.8,0,0.8].map(x=>({x,hit:surface(x,-1.74)}));
   const glow=get('pillars_seal_hit_glow'), beam=get('pillars_mirror_beam')||room.meshes.find(m=>m.name.includes('mirror_beam'));
   const mirrors=room.meshes.filter(m=>m.name.includes('face')&&m.name.includes('mirror')).map(m=>({name:m.name,emit:m.material.emissiveIntensity}));
-  return {shell,phys,mirrors,glow:glow?.visible??false,beam:beam?.visible??null,calls:renderer.info.render.calls,
+  return {shell,phys,mirrors,pockets,passage,glow:glow?.visible??false,beam:beam?.visible??null,calls:renderer.info.render.calls,
     triangles:renderer.info.render.triangles,lights:room.lights.length,frame:renderer.domElement.toDataURL('image/png').split(',')[1]};
 };`;
 // A trial can read verified copies of these four modules without changing the
 // worktree. Resolve imports against their real location in the production tree.
-const trial=process.argv[4], plugins=[];
+const trial=process.argv[4]?.startsWith('--')?null:process.argv[4], plugins=[];
 if(trial){
   assert.equal(mode,'trial');
-  const allowed=new Set(['src/world/pillars/geometry.ts','src/world/pillars/materials.ts','src/world/pillars/index.ts','src/world/mechanisms/mechanismLoader.ts']);
+  const allowed=new Set(['src/world/pillars/geometry.ts','src/world/pillars/materials.ts','src/world/pillars/index.ts','src/world/pillars/spec.ts','src/world/pillars/textures.ts','src/world/mechanisms/mechanismLoader.ts']);
   plugins.push({name:'hall-trial',setup(b){
     b.onLoad({filter:/\.ts$/},async a=>{
-      const rel=relative(root,a.path);if(!allowed.has(rel))return;
+      const rel=relative(root,a.path);if(!allowed.has(rel)||!existsSync(join(trial,rel)))return;
       return {contents:await readFile(join(trial,rel),'utf8'),loader:'ts',resolveDir:dirname(a.path)};
     });
   }});
@@ -90,8 +102,14 @@ try{
     ['fitted-solved',0,true,false,'fit'],['walker-unsolved',0,false,false,'walker'],['near-unsolved',0,false,false,'near'],
     ['near-lit',0,true,false,'near'],['near-half',0.5,true,false,'near'],['near-open',1,true,false,'near'],
     ['near-night',0,true,true,'near'],['return-control',1,true,false,'control'],['near-reclosed',0,true,false,'near']]){
+    if(pocketRun&&!['fitted-solved','near-lit','near-half','near-open','near-night','near-reclosed','return-control'].includes(name))continue;
     const {frame,...s}=await b.page.evaluate(a=>window.sunPose(a),{p,solved,night,view});
-    assert(s.shell&&s.calls>1&&s.phys.length===2);
+    assert(s.shell&&s.calls>1&&s.phys.length===2&&s.lights===5);
+    if(pocketRun&&mode==='installed'){
+      assert(s.pockets.length===6&&s.pockets.every(r=>r.hit?.name==='pillars_far_door_surround'),name+': a moving leaf is exposed beside the opening');
+      assert.deepEqual(s.passage.map(r=>Boolean(r.hit)),p===1?[false,false,false]:p===0.5?[true,false,true]:[true,true,true],name+': centre clearance');
+      if(night)assert(!s.beam&&!s.glow,name+': daylight effect visible at night');
+    }
     for(const [i,h] of s.phys.entries()){
       assert(h.heroVisible&&h.pivot==='pillars_far_door_'+(i?'right':'left')+'_pivot'&&Math.abs(h.centreX-(i?1:-1)*1.4*p)<1e-6);
       if(mode!=='trial')assert.equal(h.visible,mode==='installed',name);
@@ -107,5 +125,5 @@ try{
   }
   assert.deepEqual(errors,[]);assert.deepEqual(misses,[]);
   await writeFile(join(output,'records.json'),JSON.stringify({mode,records,errors,misses},null,2)+'\n');
-  console.log(mode+': production shell, two gilt leaves, nine poses; no missing assets or browser errors.');
+  console.log(mode+': production shell, two gilt leaves, '+records.length+' poses; no missing assets or browser errors.');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
