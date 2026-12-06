@@ -747,28 +747,30 @@ export function buildTreasuryGeometry(
     const nz = Math.max(-1, Math.min(1, lz / (clothD * 0.5)));
     const ax = Math.abs(nx);
     const az = Math.abs(nz);
-    // Natural shallow concave gravity drape hanging from the inner rim walls (never a convex balloon cushion)
-    const wallRise = Math.pow(Math.max(ax, az), 2.4) * 0.016;
-    const centerSag = -(1 - nx * nx * 0.65) * (1 - nz * nz * 0.55) * 0.022;
-    // Square-corner mitered tucks: cloth folds & hangs straight down into all 4 rectangular corners
-    const wallDropX = ax > 0.84 ? -Math.pow((ax - 0.84) / 0.16, 1.8) * 0.042 : 0;
-    const wallDropZ = az > 0.86 ? -Math.pow((az - 0.86) / 0.14, 1.8) * 0.042 : 0;
-    const cornerTuck = ax > 0.72 && az > 0.72 ? -((ax - 0.72) / 0.28) * ((az - 0.72) / 0.28) * 0.024 : 0;
-    // Sharp-creased diagonal & transverse folded linen pleats (real draped cloth, no round dents)
-    const diag1 = Math.sin(lx * 18.0 + lz * 9.5 + 0.4);
-    const diag2 = Math.sin(lz * 14.5 - lx * 13.0 - 0.7);
-    const pleatRidge = (1 - Math.abs(diag1)) * 0.011 + (1 - Math.abs(diag2)) * 0.008;
-    const softWave = Math.cos(lz * 7.2 + lx * 5.0) * 0.0065 + Math.sin(lx * 11.5 - lz * 6.5) * 0.0045;
-    const edgeDamp = Math.max(0.18, 1 - Math.pow(Math.max(ax, az), 4) * 0.72);
-    const foldH = (pleatRidge + softWave) * edgeDamp;
-    // Gentle linear weight impression under the scorpion body (subtle, not a round dimple)
-    const rx = lx * Math.cos(0.60) - lz * Math.sin(0.60);
-    const rz = lx * Math.sin(0.60) + lz * Math.cos(0.60);
-    const bedPress = Math.exp(-((rx * rx) / 0.022 + (rz * rz) / 0.009)) * -0.009;
-    const y = wallRise + centerSag + wallDropX + wallDropZ + cornerTuck + foldH + bedPress;
-    const crease = Math.max(0.50, Math.min(1.0, 0.82 + foldH * 11.0));
-    const wallAO = 1.0 - Math.max(0, Math.max(ax, az) - 0.74) / 0.26 * 0.42;
-    const cornerAO = Math.max(0.30, wallAO * (1.0 - (ax > 0.7 && az > 0.7 ? 0.22 : 0)));
+    // Concave draped cloth basin: hangs down in the interior and rises/tucks cleanly up the 4 inner walls
+    // into all 4 square corners (reads as draped cloth inside a wooden box, never a convex padded cushion)
+    const wallClimbX = ax > 0.72 ? Math.pow((ax - 0.72) / 0.28, 1.55) * 0.024 : 0;
+    const wallClimbZ = az > 0.78 ? Math.pow((az - 0.78) / 0.22, 1.55) * 0.024 : 0;
+    const wallClimb = Math.max(wallClimbX, wallClimbZ);
+    // Mitered corner crease: sharp diagonal fold tucking straight into each square corner
+    const cornerDist = Math.abs(ax - az);
+    const inCorner = ax > 0.62 && az > 0.62 ? ((ax - 0.62) / 0.38) * ((az - 0.62) / 0.38) : 0;
+    const miterCrease = inCorner * (Math.exp(-cornerDist * 14.0) * -0.015 + 0.008);
+    // Gravity sag across the open chest floor
+    const basinSag = -(1 - ax * ax * 0.75) * (1 - az * az * 0.65) * 0.026;
+    // Crisp organic diagonal & transverse folded linen pleats running into the corners (no round dents)
+    const diag1 = Math.sin(lx * 19.5 + lz * 10.5 + 0.35);
+    const diag2 = Math.sin(lz * 15.5 - lx * 14.0 - 0.65);
+    const cornerRad = Math.sin((ax - az) * 14.0) * inCorner * 0.006;
+    const pleatRidge = (1 - Math.abs(diag1)) * 0.012 + (1 - Math.abs(diag2)) * 0.009;
+    const softWave = Math.cos(lz * 6.8 + lx * 4.6) * 0.0055;
+    const edgeDamp = Math.max(0.22, 1 - Math.pow(Math.max(ax, az), 5) * 0.65);
+    const foldH = (pleatRidge + softWave) * edgeDamp + cornerRad;
+    const y = wallClimb + miterCrease + basinSag + foldH;
+    // Deep AO along the inner wall crease and inside the 4 square mitered corners
+    const crease = Math.max(0.46, Math.min(1.0, 0.78 + foldH * 12.0));
+    const rimShade = 1.0 - Math.max(0, Math.max(ax, az) - 0.70) / 0.30 * 0.32;
+    const cornerAO = Math.max(0.32, rimShade * (1.0 - inCorner * 0.30));
     return { y, crease, cornerAO };
   };
 
@@ -806,7 +808,15 @@ export function buildTreasuryGeometry(
 
   const jx = rimCx + 0.012;
   const jz = rimCz;
-  const jy = clothBaseY + clothSurfaceY(jx - rimCx, jz - rimCz).y + 0.004;
+  // Seat jewel base cleanly on the highest cloth fold directly beneath the body footprint
+  let maxBodyClothY = -Infinity;
+  for (let ox = -0.09; ox <= 0.09; ox += 0.03) {
+    for (let oz = -0.05; oz <= 0.05; oz += 0.025) {
+      const cySample = clothBaseY + clothSurfaceY(jx - rimCx + ox, jz - rimCz + oz).y;
+      if (cySample > maxBodyClothY) maxBodyClothY = cySample;
+    }
+  }
+  const jy = maxBodyClothY + 0.001;
   const jYaw = -0.60; // 3/4 presentation toward walker and S05
   const jScale = 0.98;
   const jewelRootMat = makeTransform(jx, jy, jz, 0, jYaw, 0, jScale, jScale, jScale);
@@ -824,6 +834,11 @@ export function buildTreasuryGeometry(
   const localToWorld = (x: number, y: number, z: number): [number, number, number] => {
     const v = new THREE.Vector3(x, y, z).applyMatrix4(jewelRootMat);
     return [v.x, v.y, v.z];
+  };
+  const clothLocalYAt = (lx: number, lz: number, offset = 0): number => {
+    const [wx, , wz] = localToWorld(lx, 0, lz);
+    const wy = clothBaseY + clothSurfaceY(wx - rimCx, wz - rimCz).y + offset;
+    return (wy - jy) / jScale;
   };
 
   // Helper: beveled trapezoidal carapace/tail armor plate (overlapping hammered goldwork, never beads)
@@ -938,10 +953,13 @@ export function buildTreasuryGeometry(
   };
 
   for (const side of [-1, 1]) {
-    const sh: [number, number, number] = [-0.088, 0.016, side * 0.026];
-    const el: [number, number, number] = [-0.116, 0.020, side * 0.070];
-    const wr: [number, number, number] = [-0.146, 0.018, side * 0.086];
-    const pm: [number, number, number] = [-0.168, 0.018, side * 0.088];
+    const sh: [number, number, number] = [-0.088, 0.017, side * 0.026];
+    const elY = Math.max(0.020, clothLocalYAt(-0.116, side * 0.070, 0.016));
+    const wrY = Math.max(0.018, clothLocalYAt(-0.146, side * 0.086, 0.016));
+    const pmY = Math.max(0.018, clothLocalYAt(-0.168, side * 0.088, 0.016));
+    const el: [number, number, number] = [-0.116, elY, side * 0.070];
+    const wr: [number, number, number] = [-0.146, wrY, side * 0.086];
+    const pm: [number, number, number] = [-0.168, pmY, side * 0.088];
     // Linked femur + elbow joint collar + patella
     jewelGoldParts.push(
       linkSegment(sh, el, 0.011, 0.012, 7),
@@ -963,41 +981,49 @@ export function buildTreasuryGeometry(
     inlayCentersWorld.push(localToWorld(pm[0], pm[1] + 0.011, pm[2]));
 
     // Two curved multi-segment pincer fingers (outer fixed finger + inner movable finger curving inward)
-    const outMid: [number, number, number] = [-0.198, 0.016, side * 0.098];
-    const outTip: [number, number, number] = [-0.218, 0.013, side * 0.080];
-    const inMid: [number, number, number] = [-0.194, 0.015, side * 0.068];
-    const inTip: [number, number, number] = [-0.213, 0.013, side * 0.074];
+    const outMid: [number, number, number] = [-0.198, Math.max(pmY - 0.002, clothLocalYAt(-0.198, side * 0.098, 0.012)), side * 0.098];
+    const outTip: [number, number, number] = [-0.218, Math.max(pmY - 0.004, clothLocalYAt(-0.218, side * 0.080, 0.008)), side * 0.080];
+    const inMid: [number, number, number] = [-0.194, Math.max(pmY - 0.002, clothLocalYAt(-0.194, side * 0.068, 0.012)), side * 0.068];
+    const inTip: [number, number, number] = [-0.213, Math.max(pmY - 0.004, clothLocalYAt(-0.213, side * 0.074, 0.008)), side * 0.074];
     jewelGoldParts.push(
-      linkSegment([-0.178, 0.017, side * 0.095], outMid, 0.0085, 0.0062, 6),
+      linkSegment([-0.178, pmY, side * 0.095], outMid, 0.0085, 0.0062, 6),
       linkSegment(outMid, outTip, 0.0062, 0.0022, 6),
-      linkSegment([-0.176, 0.016, side * 0.075], inMid, 0.0075, 0.0054, 6),
+      linkSegment([-0.176, pmY, side * 0.075], inMid, 0.0075, 0.0054, 6),
       linkSegment(inMid, inTip, 0.0054, 0.0020, 6),
     );
   }
 
-  // 4. Four pairs of 3-jointed bent-knee legs (femur -> raised knee -> angled tibia -> tarsus touching exact cloth surface)
-  for (let l = 0; l < 4; l++) {
-    const hipX = -0.048 + l * 0.036;
-    const sweep = (l - 1.5) * 0.022;
+  // 4. Four pairs of articulated 3-jointed bent-knee legs (distinct X-Z elbow/knee bends + hooked tarsus touching cloth)
+  const legPresets: Array<{ hipX: number; kneeDx: number; kneeZ: number; ankleDx: number; ankleZ: number; footDx: number; footZ: number }> = [
+    { hipX: -0.048, kneeDx: -0.026, kneeZ: 0.072, ankleDx: -0.008, ankleZ: 0.106, footDx: -0.028, footZ: 0.126 },
+    { hipX: -0.012, kneeDx: -0.014, kneeZ: 0.078, ankleDx: 0.012, ankleZ: 0.114, footDx: 0.002, footZ: 0.134 },
+    { hipX: 0.024, kneeDx: 0.006, kneeZ: 0.078, ankleDx: 0.036, ankleZ: 0.114, footDx: 0.030, footZ: 0.134 },
+    { hipX: 0.058, kneeDx: 0.024, kneeZ: 0.074, ankleDx: 0.060, ankleZ: 0.108, footDx: 0.068, footZ: 0.128 },
+  ];
+  for (const leg of legPresets) {
     for (const side of [-1, 1]) {
-      const hip: [number, number, number] = [hipX, 0.015, side * 0.036];
-      const knee: [number, number, number] = [hipX + sweep * 0.7, 0.030, side * 0.076];
-      const ankle: [number, number, number] = [hipX + sweep * 1.5, 0.010, side * 0.112];
-      // Compute exact cloth surface Y under each tarsus foot so feet rest cleanly on the folded linen
-      const footLocalX = hipX + sweep * 1.95;
-      const footLocalZ = side * 0.132;
-      const [fwx, , fwz] = localToWorld(footLocalX, 0, footLocalZ);
-      const clothYAtFoot = clothBaseY + clothSurfaceY(fwx - rimCx, fwz - rimCz).y;
-      const footLocalY = (clothYAtFoot - jy + 0.0025) / jScale;
-      const foot: [number, number, number] = [footLocalX, footLocalY, footLocalZ];
+      const hip: [number, number, number] = [leg.hipX, 0.016, side * 0.036];
+      const kneeX = leg.hipX + leg.kneeDx;
+      const kneeZ = side * leg.kneeZ;
+      const ankleX = leg.hipX + leg.ankleDx;
+      const ankleZ = side * leg.ankleZ;
+      const footLocalX = leg.hipX + leg.footDx;
+      const footLocalZ = side * leg.footZ;
+      const knee: [number, number, number] = [kneeX, Math.max(0.031, clothLocalYAt(kneeX, kneeZ, 0.026)), kneeZ];
+      const ankle: [number, number, number] = [ankleX, Math.max(0.012, clothLocalYAt(ankleX, ankleZ, 0.013)), ankleZ];
+      const foot: [number, number, number] = [footLocalX, clothLocalYAt(footLocalX, footLocalZ, 0.003), footLocalZ];
       jewelGoldParts.push(
-        linkSegment(hip, knee, 0.0062, 0.0054, 6),
+        linkSegment(hip, knee, 0.0062, 0.0052, 6),
         {
           geometry: new THREE.SphereGeometry(0.0058, 6, 4),
           matrix: jTransform(knee[0], knee[1], knee[2]),
         },
-        linkSegment(knee, ankle, 0.0052, 0.0040, 6),
-        linkSegment(ankle, foot, 0.0038, 0.0020, 5),
+        linkSegment(knee, ankle, 0.0050, 0.0038, 6),
+        {
+          geometry: new THREE.SphereGeometry(0.0042, 6, 4),
+          matrix: jTransform(ankle[0], ankle[1], ankle[2]),
+        },
+        linkSegment(ankle, foot, 0.0036, 0.0018, 5),
       );
     }
   }
@@ -1017,13 +1043,13 @@ export function buildTreasuryGeometry(
       const d = Math.hypot(vx - ix, vy - iy, vz - iz);
       if (d < minD) minD = d;
     }
-    // Subtle dark patina right around the gold-to-lapis bezel rim + slight underside occlusion
-    const bezelWear = minD < 0.026 ? 0.78 + (minD / 0.026) * 0.22 : 1.0;
-    const heightAO = Math.max(0.72, Math.min(1.0, 0.80 + (vy - jy) * 2.4));
-    const s = Math.max(0.62, Math.min(1.0, bezelWear * heightAO));
+    // Subtle dark antique patina right around the gold-to-lapis bezel rim + slight underside occlusion
+    const bezelWear = minD < 0.028 ? 0.68 + (minD / 0.028) * 0.32 : 1.0;
+    const heightAO = Math.max(0.70, Math.min(1.0, 0.80 + (vy - jy) * 2.4));
+    const s = Math.max(0.56, Math.min(1.0, bezelWear * heightAO));
     gColors[i * 3] = s;
-    gColors[i * 3 + 1] = s * 0.96;
-    gColors[i * 3 + 2] = s * 0.88;
+    gColors[i * 3 + 1] = s * 0.94;
+    gColors[i * 3 + 2] = s * 0.84;
   }
   jewelGeom.setAttribute('color', new THREE.BufferAttribute(gColors, 3));
 
@@ -1038,11 +1064,11 @@ export function buildTreasuryGeometry(
       const d = Math.hypot(vx - ix, vy - iy, vz - iz);
       if (d < minD) minD = d;
     }
-    // Rich deep royal lapis center fading subtly to worn dusty patina where stone meets gold bezel
-    const edgeWear = Math.max(0, Math.min(1, (minD - 0.008) / 0.018));
-    lColors[i * 3] = 0.11 + edgeWear * 0.14; // warm dust hint at gold seam
-    lColors[i * 3 + 1] = 0.30 - edgeWear * 0.08;
-    lColors[i * 3 + 2] = 0.82 - edgeWear * 0.36;
+    // Deep royal lapis center fading subtly to worn dusty patina where stone meets gold bezel
+    const edgeWear = Math.max(0, Math.min(1, (minD - 0.007) / 0.016));
+    lColors[i * 3] = 0.08 + edgeWear * 0.14;
+    lColors[i * 3 + 1] = 0.22 - edgeWear * 0.07;
+    lColors[i * 3 + 2] = 0.74 - edgeWear * 0.36;
   }
   jewelLapisGeom.setAttribute('color', new THREE.BufferAttribute(lColors, 3));
 

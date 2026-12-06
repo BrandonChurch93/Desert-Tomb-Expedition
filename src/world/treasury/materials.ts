@@ -197,8 +197,8 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     name: 'treasury_jewel_lapis',
     color: 0xffffff,
     vertexColors: true,
-    roughness: 0.24,
-    metalness: 0.14,
+    roughness: 0.42,
+    metalness: 0.06,
   });
 
   const tornChestCloth = new THREE.MeshStandardMaterial({
