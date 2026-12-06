@@ -494,8 +494,12 @@ export const KEYROOM_LOOK = {
      * First strength tried: widthM 0.12, share 0.42, chipShare 0.5, mottle 0.3 (MEASURED on the return at z -72.0,
      * half size, carried torch: the face within 0.15 m of the opening drew L 56.5 and 53.0 where round 21 drew 63.6
      * and 57.3; by eye the band hardly read against the torch-lit face). This is the second, stronger strength.
+     * Third form (the second strength's colour unchanged): `reliefM`, a worked relief within the band and on the
+     * doorway's two sides and head, the surface's slope taken from a height as the room's own walls take theirs
+     * (the far wall's stone toward the gallery had none: at full size the second strength read as soft smudges on
+     * a flat face, by eye); `lip` is the share of that height by which the worn band lies below the face. 0 = off.
      */
-    agedEdge: { on: true, widthM: 0.17, share: 0.24, tint: [1.0, 0.84, 0.66], chipShare: 0.65, mottle: 0.45, inwardM: [0.1, 0.17] },
+    agedEdge: { on: true, widthM: 0.17, share: 0.24, tint: [1.0, 0.84, 0.66], chipShare: 0.65, mottle: 0.45, inwardM: [0.1, 0.17], reliefM: 0.012, lip: 0.5 },
   },
 } as const;
 
@@ -878,6 +882,23 @@ float krAgeNoise(vec3 p) {
     mix(mix(krAgeHash(i), krAgeHash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(krAgeHash(i + vec3(0.0, 1.0, 0.0)), krAgeHash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
     mix(mix(krAgeHash(i + vec3(0.0, 0.0, 1.0)), krAgeHash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(krAgeHash(i + vec3(0.0, 1.0, 1.0)), krAgeHash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
     f.z);
+}
+// look round 23: metres from the far doorway's edge, on the face toward the gallery
+float krAgeOut(vec3 p) {
+  return length(max(vec2(abs(p.x - ${KEYROOM_DOORS.exit.x.toFixed(3)}) - ${(KEYROOM_DOORS.exit.width / 2).toFixed(3)}, p.y - ${(KEYROOM_BOUNDS.floorLevel + KEYROOM_DOORS.exit.height).toFixed(3)}), 0.0));
+}
+// the worn band (0..1), as the colour takes it
+float krAgeWear(vec3 p) {
+  float o = krAgeOut(p);
+  float i = max(p.z - ${KEYROOM_LOOK.farJamb.galleryZ.toFixed(3)}, 0.0);
+  float nearG = 1.0 - smoothstep(${KEYROOM_LOOK.farJamb.agedEdge.inwardM[0].toFixed(3)}, ${KEYROOM_LOOK.farJamb.agedEdge.inwardM[1].toFixed(3)}, i);
+  return nearG * (1.0 - smoothstep(0.0, ${KEYROOM_LOOK.farJamb.agedEdge.widthM.toFixed(3)} * (0.2 + 1.6 * krAgeNoise(p * 5.0 + 1.7)), sqrt(o * o + i * i) + 0.03 * (krAgeNoise(p * 37.0 + 11.0) - 0.5)));
+}
+// the worked height there (about 0..1): rough where worn and on the doorway's sides (side), the worn band a lip lower
+float krAgeHeight(vec3 p, float side) {
+  float rough = 0.5 * krAgeNoise(p * 9.0 + 2.0) + 0.3 * krAgeNoise(p * 23.0 + 7.3) + 0.2 * krAgeNoise(p * 61.0 - 3.1);
+  float w = krAgeWear(p);
+  return max(w, side) * rough - ${KEYROOM_LOOK.farJamb.agedEdge.lip.toFixed(2)} * w;
 }`,
       )
       .replace(
@@ -909,6 +930,24 @@ float krAgeNoise(vec3 p) {
         }`,
       )
       .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>${
+          KEYROOM_LOOK.farJamb.agedEdge.on && KEYROOM_LOOK.farJamb.agedEdge.reliefM > 0
+            ? `
+	if (krAgeOut(vKrJambW) < ${(KEYROOM_LOOK.farJamb.agedEdge.widthM * 1.8 + 0.05).toFixed(3)}) {
+		// look round 23 (a trial, third form): the stone is worked within the aged edge and on the doorway's sides (slope from a height, world space)
+		vec3 krAgeN = inverseTransformDirection(normal, viewMatrix);
+		float krAgeSide = (1.0 - smoothstep(${KEYROOM_LOOK.farJamb.agedEdge.inwardM[0].toFixed(3)}, ${KEYROOM_LOOK.farJamb.agedEdge.inwardM[1].toFixed(3)}, max(vKrJambW.z - ${KEYROOM_LOOK.farJamb.galleryZ.toFixed(3)}, 0.0))) * krFarJamb(vKrJambW, normalize(cross(dFdx(vKrJambW), dFdy(vKrJambW))));
+		float krAgeE = 0.004;
+		float krAge0 = krAgeHeight(vKrJambW, krAgeSide);
+		vec3 krAgeG = vec3(krAgeHeight(vKrJambW + vec3(krAgeE, 0.0, 0.0), krAgeSide) - krAge0, krAgeHeight(vKrJambW + vec3(0.0, krAgeE, 0.0), krAgeSide) - krAge0, krAgeHeight(vKrJambW + vec3(0.0, 0.0, krAgeE), krAgeSide) - krAge0) / krAgeE;
+		krAgeG -= dot(krAgeG, krAgeN) * krAgeN;
+		normal = normalize((viewMatrix * vec4(normalize(krAgeN - ${KEYROOM_LOOK.farJamb.agedEdge.reliefM.toFixed(4)} * krAgeG), 0.0)).xyz);
+	}`
+            : ''
+        }`,
+      )
+      .replace(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
 	{
@@ -921,7 +960,7 @@ float krAgeNoise(vec3 p) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => `${beforeKey.call(material)}|keyroom_far_jamb_1${KEYROOM_LOOK.farJamb.agedEdge.on ? '|aged_edge_2' : ''}`;
+  material.customProgramCacheKey = (): string => `${beforeKey.call(material)}|keyroom_far_jamb_1${KEYROOM_LOOK.farJamb.agedEdge.on ? '|aged_edge_3' : ''}`;
   material.needsUpdate = true;
 }
 
