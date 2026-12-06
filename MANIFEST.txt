@@ -1,0 +1,38 @@
+a2b78f6b02c5c9ba4d6cf884965af923d19e23585dc443adf8cb06b6c4710223  r48b_2way_look.png
+7b1d8e1b0c511c37c305420fc8ef3b370e02de2db6c4abccf922eaef0e3f3ca9  r48b_2way_near_left_1.png
+75af09567c51981a659175a3734c8dbbf5a9b02e4e95a17aec44699e8f68156b  r48b_2way_near_right_1.png
+f596d1bb48a5a25125d4b54c1afbda399d691c299fe6af05fcec5e6cd47d0c72  r48b_2way_traverse_mid.png
+02bafac5c79a735b59083f8a84145c849fc719f52f31afc186160e6a3c15a3e2  r48b_after_gallery_test.png
+293df243df9774f75fa9e688fd721252a341056563a52f6a1e97599492bb8bd7  r48b_after_look.png
+9739dbcb30d1da885f474b710aa349d97c746602554ea58d9a516d1862a38a08  r48b_after_near_left_1.png
+3acee5411a8107e4b54ba6d32e9c37d87e7875ac6f6149b5f412b219bc0647b4  r48b_after_near_right_1.png
+48a0d4106cc5b255ed8b70974987377a83d3fcfb8d40ba802106fa0582e534e7  r48b_before_gallery_test.png
+b14e068655254765ec8056507ab4e05f32f0ecb353f21da4258eb02fac0d0b5e  r48b_before_look.png
+bac59bc98e185d11459824305f6d8c04c22999bc89bb9a80ef83802dab70b7fc  r48b_before_near_left_1.png
+2ef24370e6ca4454e72f7b35c5a681d3a102abe9faee76722f5eec2bb5082df9  r48b_before_near_right_1.png
+d4d9bf37518a842f2c78a149f9e9797b5750e2aa40844b3f3f3c1b32f43c0fbd  r48b_before_neighbor_burial.png
+af17e065813099d2dea9460c6ddb9215b664cc65ebc4214c3bb3d38d4da731dd  r48b_before_neighbor_keyroom.png
+d55b603bf6b8feeb935ec6c10680fad56ffbfe31cc505815d1262c1eec9d311c  r48b_before_sill_threshold.png
+6c1cc95cb894eb91376b89d52d94cfdacccaa931baac8decfbcdd9120fcbfbf5  r48b_after_traverse.mp4
+17fbdbf0f20113fb679bd2fe89bffada1b09a8965c193ff1a8c5e0ebe65df172  r48b_before_after_traverse.mp4
+944e778546f24d906673196e9ce50026374c603c851c52cd25cbee559b0b98e0  r48b_before_traverse.mp4
+432343b835a2fb42156b549e2421ec4a17a553a6a2f71389a14660227573ff9f  temporal_comparison_final.json
+-rw-r--r-- 1 user user 1390921 Dec  6 08:07 r48b_2way_look.png
+-rw-r--r-- 1 user user 1293533 Dec  6 08:07 r48b_2way_near_left_1.png
+-rw-r--r-- 1 user user 1295731 Dec  6 08:07 r48b_2way_near_right_1.png
+-rw-r--r-- 1 user user 1342277 Dec  6 08:07 r48b_2way_traverse_mid.png
+-rw-r--r-- 1 user user 1411412 Dec  6 08:07 r48b_after_gallery_test.png
+-rw-r--r-- 1 user user 1440968 Dec  6 08:07 r48b_after_look.png
+-rw-r--r-- 1 user user 1330846 Dec  6 08:07 r48b_after_near_left_1.png
+-rw-r--r-- 1 user user 1330147 Dec  6 08:07 r48b_after_near_right_1.png
+-rw-r--r-- 1 user user 1906487 Dec  6 08:07 r48b_after_traverse.mp4
+-rw-r--r-- 1 user user 1968718 Dec  6 08:07 r48b_before_after_traverse.mp4
+-rw-r--r-- 1 user user 1385075 Dec  6 08:07 r48b_before_gallery_test.png
+-rw-r--r-- 1 user user 1418471 Dec  6 08:07 r48b_before_look.png
+-rw-r--r-- 1 user user 1293428 Dec  6 08:07 r48b_before_near_left_1.png
+-rw-r--r-- 1 user user 1293452 Dec  6 08:07 r48b_before_near_right_1.png
+-rw-r--r-- 1 user user  509456 Dec  6 08:07 r48b_before_neighbor_burial.png
+-rw-r--r-- 1 user user 1133298 Dec  6 08:07 r48b_before_neighbor_keyroom.png
+-rw-r--r-- 1 user user  533979 Dec  6 08:07 r48b_before_sill_threshold.png
+-rw-r--r-- 1 user user 1855197 Dec  6 08:07 r48b_before_traverse.mp4
+-rw-r--r-- 1 user user     975 Dec  6 08:07 temporal_comparison_final.json
