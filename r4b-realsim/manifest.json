@@ -1,0 +1,143 @@
+{
+  "task": "R4b real-sim distinction and physical sleeve/arm silhouette check",
+  "referencesVerified": {
+    "S10": {
+      "sha256": "05bcbb30c773e383530938b451daf0611aa96e46b0db5ab9b1cf84cb6f142764",
+      "matchesConfigKey": true
+    },
+    "T-A": {
+      "sha256": "5a2ac249fc2d60682c2ab25777758d61dae9f1a808847c21b5e91b14adcb8755",
+      "matchesConfigKey": true
+    }
+  },
+  "control": {
+    "branch": "agent/hands-r4-cuff-tapered-hem",
+    "commit": "f823fc0a6ed834e3c22410e49d58980df4e24de1"
+  },
+  "repair": {
+    "branch": "agent/hands-r4-cuff-forearm-reach",
+    "commit": "3cc94dcc7f077db7e5795837ced340a009a2e52d"
+  },
+  "images": [
+    {
+      "variant": "tapered-control",
+      "branch": "agent/hands-r4-cuff-tapered-hem",
+      "commit": "f823fc0a6ed834e3c22410e49d58980df4e24de1",
+      "relPath": "tapered-control/01_sim_performer_pickup_grasp.png",
+      "sha256": "f27b95ca19bc6cb50d3261a982f879ad897640036c6384c1dc6f311065a97a25",
+      "width": 960,
+      "height": 540,
+      "bytes": 244433
+    },
+    {
+      "variant": "tapered-control",
+      "branch": "agent/hands-r4-cuff-tapered-hem",
+      "commit": "f823fc0a6ed834e3c22410e49d58980df4e24de1",
+      "relPath": "tapered-control/02_sim_performer_weight_dip.png",
+      "sha256": "f58e1d78dc93260f7ce205793807124572b94cb1045a3379b5b60abb16638661",
+      "width": 960,
+      "height": 540,
+      "bytes": 234623
+    },
+    {
+      "variant": "tapered-control",
+      "branch": "agent/hands-r4-cuff-tapered-hem",
+      "commit": "f823fc0a6ed834e3c22410e49d58980df4e24de1",
+      "relPath": "tapered-control/03_sim_performer_carry_after.png",
+      "sha256": "b7aa5b29c0f34e4fd991ba5e0d33df16da4dbcd40803d476c38b6d3bbe538a18",
+      "width": 960,
+      "height": 540,
+      "bytes": 326789
+    },
+    {
+      "variant": "tapered-control",
+      "branch": "agent/hands-r4-cuff-tapered-hem",
+      "commit": "f823fc0a6ed834e3c22410e49d58980df4e24de1",
+      "relPath": "tapered-control/04_fp_burial_level_carry.png",
+      "sha256": "5a7cbf20d8e56c938ae88065976f431e9cb33983fc9c20e92a47145c4242892b",
+      "width": 960,
+      "height": 540,
+      "bytes": 780621
+    },
+    {
+      "variant": "tapered-control",
+      "branch": "agent/hands-r4-cuff-tapered-hem",
+      "commit": "f823fc0a6ed834e3c22410e49d58980df4e24de1",
+      "relPath": "tapered-control/05_fp_burial_oil_lookdown.png",
+      "sha256": "732bc5c9fbd3dfda10cb127e174a6bdcc4fe63ad1664ca4dd4bc8a2205f17580",
+      "width": 960,
+      "height": 540,
+      "bytes": 986112
+    },
+    {
+      "variant": "tapered-control",
+      "branch": "agent/hands-r4-cuff-tapered-hem",
+      "commit": "f823fc0a6ed834e3c22410e49d58980df4e24de1",
+      "relPath": "tapered-control/06_fp_keyroom_exit_carry.png",
+      "sha256": "8b5433122d6bf464eea1aadd531cf920e8992f001154f992a8162226d317be3e",
+      "width": 960,
+      "height": 540,
+      "bytes": 712345
+    },
+    {
+      "variant": "forearm-reach",
+      "branch": "agent/hands-r4-cuff-forearm-reach",
+      "commit": "3cc94dcc7f077db7e5795837ced340a009a2e52d",
+      "relPath": "forearm-reach/01_sim_performer_pickup_grasp.png",
+      "sha256": "2914fc9da9a53b4c685eb5e701cf223afb355ff9ae50aaefabc1433bf4449bb5",
+      "width": 960,
+      "height": 540,
+      "bytes": 250784
+    },
+    {
+      "variant": "forearm-reach",
+      "branch": "agent/hands-r4-cuff-forearm-reach",
+      "commit": "3cc94dcc7f077db7e5795837ced340a009a2e52d",
+      "relPath": "forearm-reach/02_sim_performer_weight_dip.png",
+      "sha256": "dadf3856c7a0ad6262e36d25bcadb97acf693b1d8beb2309219add50d036f740",
+      "width": 960,
+      "height": 540,
+      "bytes": 244347
+    },
+    {
+      "variant": "forearm-reach",
+      "branch": "agent/hands-r4-cuff-forearm-reach",
+      "commit": "3cc94dcc7f077db7e5795837ced340a009a2e52d",
+      "relPath": "forearm-reach/03_sim_performer_carry_after.png",
+      "sha256": "e4354c879fcdda63a52961586770ca0f0239af3613df2ff885f052b49a35984f",
+      "width": 960,
+      "height": 540,
+      "bytes": 325757
+    },
+    {
+      "variant": "forearm-reach",
+      "branch": "agent/hands-r4-cuff-forearm-reach",
+      "commit": "3cc94dcc7f077db7e5795837ced340a009a2e52d",
+      "relPath": "forearm-reach/04_fp_burial_level_carry.png",
+      "sha256": "b46b0c175844acacb44221f1c84c352421bc6451a1fd75eb1e682d4184ed8262",
+      "width": 960,
+      "height": 540,
+      "bytes": 779459
+    },
+    {
+      "variant": "forearm-reach",
+      "branch": "agent/hands-r4-cuff-forearm-reach",
+      "commit": "3cc94dcc7f077db7e5795837ced340a009a2e52d",
+      "relPath": "forearm-reach/05_fp_burial_oil_lookdown.png",
+      "sha256": "5c68b116d9ad3007fffd8952b5905b0a0a62c1925894a5b569101bd6996a7b9d",
+      "width": 960,
+      "height": 540,
+      "bytes": 982563
+    },
+    {
+      "variant": "forearm-reach",
+      "branch": "agent/hands-r4-cuff-forearm-reach",
+      "commit": "3cc94dcc7f077db7e5795837ced340a009a2e52d",
+      "relPath": "forearm-reach/06_fp_keyroom_exit_carry.png",
+      "sha256": "838b4309e3d5031e7d3e7e966c36e8c3f7c33bd608e8c0fa80617529e6a50cbd",
+      "width": 960,
+      "height": 540,
+      "bytes": 718339
+    }
+  ]
+}

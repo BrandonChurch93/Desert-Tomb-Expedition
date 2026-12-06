@@ -1,0 +1,189 @@
+{
+  "cues": {
+    "human_motion_arrive_glance": {
+      "start": 0,
+      "end": 53
+    },
+    "human_motion_walk_to_crate": {
+      "start": 54,
+      "end": 187
+    },
+    "human_motion_look_around_camp": {
+      "start": 188,
+      "end": 247
+    },
+    "human_motion_take_torch": {
+      "start": 248,
+      "end": 361
+    },
+    "human_motion_take_prybar": {
+      "start": 362,
+      "end": 479
+    }
+  },
+  "views": {
+    "01_sim_performer_pickup_grasp": {
+      "mode": "real_performer_clip",
+      "tick": 305,
+      "cue": "human_motion_take_torch",
+      "headPitchDeg": -52.1,
+      "heldTools": [
+        "torch"
+      ],
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.02,
+      "camPitchDeg": -52.1,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 7834,
+          "sleeveVertsInFrustum": 3756,
+          "capVertsInFrustum": 34,
+          "sleeveMaxY_ndc": -0.101,
+          "capMaxY_ndc": -0.79,
+          "localRotX": 0.14
+        },
+        "right": {
+          "handVertsInFrustum": 6278,
+          "sleeveVertsInFrustum": 0,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": null,
+          "capMaxY_ndc": null,
+          "localRotX": 0.14
+        }
+      }
+    },
+    "02_sim_performer_weight_dip": {
+      "mode": "real_performer_clip",
+      "tick": 332,
+      "cue": "human_motion_take_torch",
+      "headPitchDeg": -53.7,
+      "heldTools": [
+        "torch"
+      ],
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.02,
+      "camPitchDeg": -53.7,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 7834,
+          "sleeveVertsInFrustum": 3689,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.069,
+          "capMaxY_ndc": null,
+          "localRotX": 0.14
+        },
+        "right": {
+          "handVertsInFrustum": 7218,
+          "sleeveVertsInFrustum": 901,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.798,
+          "capMaxY_ndc": null,
+          "localRotX": 0.14
+        }
+      }
+    },
+    "03_sim_performer_carry_after": {
+      "mode": "real_performer_clip",
+      "tick": 396,
+      "cue": "human_motion_take_prybar",
+      "headPitchDeg": -58.4,
+      "heldTools": [
+        "torch",
+        "prybar"
+      ],
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.02,
+      "camPitchDeg": -58.4,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 7801,
+          "sleeveVertsInFrustum": 3527,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.161,
+          "capMaxY_ndc": null,
+          "localRotX": 0.14
+        },
+        "right": {
+          "handVertsInFrustum": 7834,
+          "sleeveVertsInFrustum": 3680,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.048,
+          "capMaxY_ndc": null,
+          "localRotX": 0.14
+        }
+      }
+    },
+    "04_fp_burial_level_carry": {
+      "mode": "normal_first_person",
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.08,
+      "camPitchDeg": -1.6,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 7706,
+          "sleeveVertsInFrustum": 3309,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.439,
+          "capMaxY_ndc": null,
+          "localRotX": 0.098
+        },
+        "right": {
+          "handVertsInFrustum": 7574,
+          "sleeveVertsInFrustum": 3146,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.399,
+          "capMaxY_ndc": null,
+          "localRotX": 0.194
+        }
+      }
+    },
+    "05_fp_burial_oil_lookdown": {
+      "mode": "normal_first_person",
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.08,
+      "camPitchDeg": -44.6,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 7662,
+          "sleeveVertsInFrustum": 3118,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.519,
+          "capMaxY_ndc": null,
+          "localRotX": 0.18
+        },
+        "right": {
+          "handVertsInFrustum": 7566,
+          "sleeveVertsInFrustum": 3132,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.416,
+          "capMaxY_ndc": null,
+          "localRotX": 0.097
+        }
+      }
+    },
+    "06_fp_keyroom_exit_carry": {
+      "mode": "normal_first_person",
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.08,
+      "camPitchDeg": -11.9,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 7655,
+          "sleeveVertsInFrustum": 3117,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.51,
+          "capMaxY_ndc": null,
+          "localRotX": 0.137
+        },
+        "right": {
+          "handVertsInFrustum": 7535,
+          "sleeveVertsInFrustum": 3042,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.44,
+          "capMaxY_ndc": null,
+          "localRotX": 0.155
+        }
+      }
+    }
+  }
+}
