@@ -1,0 +1,215 @@
+{
+  "label": "r8-main",
+  "strawTopY": -0.9438,
+  "crateRimTopY": -0.9,
+  "plantedPos": [
+    22.3992,
+    -0.935,
+    54.3937
+  ],
+  "plantedUp": [
+    -0.4664,
+    0,
+    0.8846
+  ],
+  "plantedShaftCenter": [
+    22.4085,
+    -0.935,
+    54.376
+  ],
+  "firstMotionTick": 308,
+  "maxPreContactDriftM": 0,
+  "maxPreContactRotDeg": 0,
+  "maxStepJumpM": 0.0394,
+  "maxStepJumpTick": 342,
+  "maxStepRotDeg": 4.5,
+  "maxStepRotTick": 321,
+  "maxTransferStepJumpM": 0.0394,
+  "maxTransferStepRotDeg": 4.5,
+  "views": {
+    "01_fp_before_reach": {
+      "mode": "normal_eye_fp",
+      "tick": 240,
+      "cue": "human_motion_look_around_camp",
+      "torchVisible": true,
+      "torchParent": "hands-tools",
+      "torchWorldPos": [
+        22.3992,
+        -0.935,
+        54.3937
+      ],
+      "torchDriftFromPlantedM": 0,
+      "torchRotFromPlantedDeg": 0,
+      "torchShaftUpDot": 0,
+      "torchTiltFromVerticalDeg": 90,
+      "mountToTorchM": 0.974,
+      "fingerToShaftM": 0.92,
+      "handToStrawClearanceM": 0.86,
+      "handToRimClearanceM": 0.8162,
+      "handVisibleAboveStrawRatio": 1,
+      "shoulderToLeftHandM": 0.428,
+      "capVertsInFrustum": 0
+    },
+    "02_fp_mid_approach": {
+      "mode": "normal_eye_fp",
+      "tick": 278,
+      "cue": "human_motion_take_torch",
+      "torchVisible": true,
+      "torchParent": "hands-tools",
+      "torchWorldPos": [
+        22.3992,
+        -0.935,
+        54.3937
+      ],
+      "torchDriftFromPlantedM": 0,
+      "torchRotFromPlantedDeg": 0,
+      "torchShaftUpDot": 0,
+      "torchTiltFromVerticalDeg": 90,
+      "mountToTorchM": 0.3447,
+      "fingerToShaftM": 0.3191,
+      "handToStrawClearanceM": 0.2971,
+      "handToRimClearanceM": 0.2533,
+      "handVisibleAboveStrawRatio": 1,
+      "shoulderToLeftHandM": 0.59,
+      "capVertsInFrustum": 0
+    },
+    "03_fp_just_before_contact": {
+      "mode": "normal_eye_fp",
+      "tick": 298,
+      "cue": "human_motion_take_torch",
+      "torchVisible": true,
+      "torchParent": "hands-tools",
+      "torchWorldPos": [
+        22.3992,
+        -0.935,
+        54.3937
+      ],
+      "torchDriftFromPlantedM": 0,
+      "torchRotFromPlantedDeg": 0,
+      "torchShaftUpDot": 0,
+      "torchTiltFromVerticalDeg": 90,
+      "mountToTorchM": 0.1232,
+      "fingerToShaftM": 0.095,
+      "handToStrawClearanceM": 0.0734,
+      "handToRimClearanceM": 0.0296,
+      "handVisibleAboveStrawRatio": 1,
+      "shoulderToLeftHandM": 0.551,
+      "capVertsInFrustum": 0
+    },
+    "04_fp_on_contact": {
+      "mode": "normal_eye_fp",
+      "tick": 305,
+      "cue": "human_motion_take_torch",
+      "torchVisible": true,
+      "torchParent": "hands-tools",
+      "torchWorldPos": [
+        22.3992,
+        -0.935,
+        54.3937
+      ],
+      "torchDriftFromPlantedM": 0,
+      "torchRotFromPlantedDeg": 0,
+      "torchShaftUpDot": 0,
+      "torchTiltFromVerticalDeg": 90,
+      "mountToTorchM": 0.1028,
+      "fingerToShaftM": 0.0226,
+      "handToStrawClearanceM": 0.0042,
+      "handToRimClearanceM": -0.0396,
+      "handVisibleAboveStrawRatio": 1,
+      "shoulderToLeftHandM": 0.563,
+      "capVertsInFrustum": 0
+    },
+    "05_fp_after_contact_lift": {
+      "mode": "normal_eye_fp",
+      "tick": 322,
+      "cue": "human_motion_take_torch",
+      "torchVisible": true,
+      "torchParent": "hands-tools",
+      "torchWorldPos": [
+        22.3945,
+        -0.8799,
+        54.3921
+      ],
+      "torchDriftFromPlantedM": 0.0553,
+      "torchRotFromPlantedDeg": 53.8,
+      "torchShaftUpDot": 0.7622,
+      "torchTiltFromVerticalDeg": 40.3,
+      "mountToTorchM": 0.0612,
+      "fingerToShaftM": 0.0013,
+      "handToStrawClearanceM": 0.0201,
+      "handToRimClearanceM": -0.0237,
+      "handVisibleAboveStrawRatio": 1,
+      "shoulderToLeftHandM": 0.584,
+      "capVertsInFrustum": 0
+    },
+    "06_fp_recovery": {
+      "mode": "normal_eye_fp",
+      "tick": 358,
+      "cue": "human_motion_take_torch",
+      "torchVisible": true,
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.5096,
+        -0.0748,
+        54.8214
+      ],
+      "torchDriftFromPlantedM": 0.967,
+      "torchRotFromPlantedDeg": 89.9,
+      "torchShaftUpDot": 0.9356,
+      "torchTiltFromVerticalDeg": 20.7,
+      "mountToTorchM": 0.02,
+      "fingerToShaftM": 0.0011,
+      "handToStrawClearanceM": 0.7829,
+      "handToRimClearanceM": 0.7391,
+      "handVisibleAboveStrawRatio": 1,
+      "shoulderToLeftHandM": 0.432,
+      "capVertsInFrustum": 0
+    },
+    "07_fp_prybar_control": {
+      "mode": "normal_eye_fp_prybar",
+      "tick": 396,
+      "cue": "human_motion_take_prybar",
+      "torchVisible": true,
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.3294,
+        -0.3865,
+        54.6809
+      ],
+      "torchDriftFromPlantedM": 0.623,
+      "torchRotFromPlantedDeg": 88.7,
+      "torchShaftUpDot": 0.9321,
+      "torchTiltFromVerticalDeg": 21.2,
+      "mountToTorchM": 0.02,
+      "fingerToShaftM": 0.0011,
+      "handToStrawClearanceM": 0.4707,
+      "handToRimClearanceM": 0.4269,
+      "handVisibleAboveStrawRatio": 1,
+      "shoulderToLeftHandM": 0.375,
+      "capVertsInFrustum": 0
+    },
+    "08_fp_ordinary_carry": {
+      "mode": "normal_fp_carry",
+      "tick": null,
+      "cue": null,
+      "torchVisible": true,
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        -0.237,
+        -2.0927,
+        -105.2766
+      ],
+      "torchDriftFromPlantedM": 161.271,
+      "torchRotFromPlantedDeg": 105.7,
+      "torchShaftUpDot": 0.951,
+      "torchTiltFromVerticalDeg": 18,
+      "mountToTorchM": 0.08,
+      "fingerToShaftM": 0.0016,
+      "handToStrawClearanceM": -1.173,
+      "handToRimClearanceM": -1.2168,
+      "handVisibleAboveStrawRatio": 0,
+      "shoulderToLeftHandM": null,
+      "capVertsInFrustum": 0
+    }
+  }
+}
