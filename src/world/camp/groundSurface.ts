@@ -27,6 +27,14 @@ export const CAMP_GROUND_SURFACE_MESH = 'camp_sand_terrain_apron';
 export const CAMP_GROUND_SURFACE_MATERIAL = 'camp_ground_rippled_sand';
 /** The front unit's floor mesh, whose material the surface copies when it is first drawn (read only). */
 export const FRONT_FLOOR_MESH = 'front_canyon_court_ground';
+/**
+ * Round 4 (trial): the court's sand beside the slab follows what lies on the slab's rim there. Where the front unit's
+ * pale drift covers the rim the sand is pale from the rim on; where the slab is bare it keeps the strip's colour, as
+ * before. Colour only: no point of the court's ground moves. Off, the court is round 3's.
+ */
+export const CAMP_GROUND_COURT_FOLLOWS_DRIFT = true;
+/** The front unit's drift, read (never written) for where it covers the court slab's rim. */
+export const FRONT_DRIFT_MESH = 'front_sand_drifts_hero';
 
 const FLOOR_Y = -1.2;
 const BEND_Z = 22.0;
@@ -140,11 +148,115 @@ export function campCourtHeight(x: number, z: number): number {
   return y * (1 - k) + (FLOOR_Y - 0.5) * k;
 }
 
-/** The colour multiple at a place of the court's ground (B): the strip's colour at the slab, pale sand beyond. */
-export function campCourtTone(x: number, z: number): [number, number, number] {
+/** How far pale drift covers the court slab's rim beside a place: 0 bare slab, 1 covered. Side -1 is x < 0. */
+export type RimCover = (side: -1 | 1, z: number) => number;
+
+const RIM_INSIDE = 0.15; // m inside the slab's side: where the rim is read
+const RIM_STEP = 0.25;
+const RIM_REACH = 1.0; // m each way along the rim that a place's cover is averaged over
+const RIM_OVER = 0.005; // the drift counts once it stands this far over the floor
+
+/**
+ * Reads, from the drift's own points as the page holds them, where it lies over the slab's rim on each side (round 4).
+ * The mesh is only read. A place's cover is the covered share of the rim within 1 m along it, sharpened, so that the
+ * sand's colour changes over a metre or so and not at a line.
+ */
+export function driftRimCover(drift: THREE.Mesh): RimCover {
+  const pos = drift.geometry.getAttribute('position');
+  const idx = drift.geometry.getIndex();
+  const m = drift.matrixWorld;
+  const v = new THREE.Vector3();
+  const pts = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(m);
+    pts[i * 3] = v.x;
+    pts[i * 3 + 1] = v.y;
+    pts[i * 3 + 2] = v.z;
+  }
+  const count = idx ? idx.count / 3 : pos.count / 3;
+  const corner = (t: number, c: number): number => (idx ? idx.getX(t * 3 + c) : t * 3 + c);
+  const covered = (x: number, z: number): boolean => {
+    for (let t = 0; t < count; t++) {
+      const a = corner(t, 0) * 3;
+      const b = corner(t, 1) * 3;
+      const c = corner(t, 2) * 3;
+      const d = (pts[b + 2] - pts[c + 2]) * (pts[a] - pts[c]) + (pts[c] - pts[b]) * (pts[a + 2] - pts[c + 2]);
+      if (Math.abs(d) < 1e-12) continue;
+      const w0 = ((pts[b + 2] - pts[c + 2]) * (x - pts[c]) + (pts[c] - pts[b]) * (z - pts[c + 2])) / d;
+      const w1 = ((pts[c + 2] - pts[a + 2]) * (x - pts[c]) + (pts[a] - pts[c]) * (z - pts[c + 2])) / d;
+      const w2 = 1 - w0 - w1;
+      if (w0 < -1e-6 || w1 < -1e-6 || w2 < -1e-6) continue;
+      if (w0 * pts[a + 1] + w1 * pts[b + 1] + w2 * pts[c + 1] > FLOOR_Y + RIM_OVER) return true;
+    }
+    return false;
+  };
+  const n = Math.round(COURT_Z1 / RIM_STEP) + 1;
+  const table: [Uint8Array, Uint8Array] = [new Uint8Array(n), new Uint8Array(n)];
+  for (let i = 0; i < n; i++) {
+    const z = Math.max(RIM_STEP, i * RIM_STEP);
+    table[0][i] = covered(-(STRAIGHT_HALF - RIM_INSIDE), z) ? 1 : 0;
+    table[1][i] = covered(STRAIGHT_HALF - RIM_INSIDE, z) ? 1 : 0;
+  }
+  const reach = Math.round(RIM_REACH / RIM_STEP);
+  return (side, z) => {
+    const row = table[side < 0 ? 0 : 1];
+    const at = Math.round(Math.max(0, z) / RIM_STEP);
+    let sum = 0;
+    let of = 0;
+    for (let i = at - reach; i <= at + reach; i++) {
+      if (i < 0 || i >= n) continue;
+      sum += row[i];
+      of++;
+    }
+    return of ? smooth(0.35, 0.85, sum / of) : 0;
+  };
+}
+
+/**
+ * The colour multiple at a place of the court's ground (B): the strip's colour at the slab, pale sand beyond. With
+ * `rim` (round 4) the sand is pale from the slab on wherever pale drift covers the slab's rim beside it.
+ */
+export function campCourtTone(x: number, z: number, rim?: RimCover | null): [number, number, number] {
   const d = courtOff(x, z);
-  const t = CAMP_GROUND_SURFACE_FEATHER ? smooth(0.3, 2.8, d + 0.8 * groundNoise(x, z)) : d > 1.2 ? 1 : 0;
+  let t = CAMP_GROUND_SURFACE_FEATHER ? smooth(0.3, 2.8, d + 0.8 * groundNoise(x, z)) : d > 1.2 ? 1 : 0;
+  if (rim && t < 1) {
+    // beside the slab: that side's rim; behind the slab's end (z < 0, between its sides): both rims' ends
+    const beside = z >= 0 || Math.abs(x) > STRAIGHT_HALF;
+    const c = beside ? rim(x < 0 ? -1 : 1, z) : 0.5 * (rim(-1, 0) + rim(1, 0));
+    if (c > 0) t = 1 - (1 - t) * (1 - c);
+  }
   return mix3(STRIP_TONE, PALE_TONE, t);
+}
+
+/** Round 4: gives the court's ground its colours again from the drift's cover. Colours only; returns how many changed. */
+export function recolourCourtGround(geometry: THREE.BufferGeometry, rim: RimCover): number {
+  const pos = geometry.getAttribute('position');
+  const col = geometry.getAttribute('color');
+  if (!(col instanceof THREE.BufferAttribute)) return 0;
+  let changed = 0;
+  for (let i = 0; i < pos.count; i++) {
+    const tone = campCourtTone(pos.getX(i), pos.getZ(i), rim);
+    if (Math.abs(col.getX(i) - tone[0]) + Math.abs(col.getY(i) - tone[1]) + Math.abs(col.getZ(i) - tone[2]) > 1e-6) changed++;
+    col.setXYZ(i, tone[0], tone[1], tone[2]);
+  }
+  col.needsUpdate = true;
+  return changed;
+}
+
+/** Makes the court's ground look for the front unit's drift when drawn, a bounded number of times, and follow it. */
+export function followFrontDrift(court: THREE.Mesh): void {
+  const before = court.onBeforeRender;
+  let tries = 0;
+  let done = false;
+  court.onBeforeRender = (renderer, scene, camera, geometry, material, group) => {
+    before.call(court, renderer, scene, camera, geometry, material, group);
+    if (done || tries > 4000) return;
+    if (tries++ % 20 !== 0) return;
+    const drift = scene.getObjectByName(FRONT_DRIFT_MESH);
+    if (!(drift instanceof THREE.Mesh)) return;
+    court.userData.rimFollowed = recolourCourtGround(court.geometry, driftRimCover(drift));
+    done = true;
+  };
 }
 
 /** The court's ground. With `surface` it carries the strip's mapping and colours; without, the camp sand's place. */
@@ -412,6 +524,7 @@ export function buildCampGroundRound2(matte: THREE.Material, campSandMesh: THREE
     const court = new THREE.Mesh(buildCampCourtGround(surface !== null), surface ?? matte);
     court.name = CAMP_GROUND_COURT_MESH;
     if (surface) adoptStripLook(court, surface);
+    if (surface && CAMP_GROUND_COURT_FOLLOWS_DRIFT) followFrontDrift(court);
     meshes.push(court);
   }
   for (const mesh of meshes) {

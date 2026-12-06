@@ -17,7 +17,9 @@ import {
   campSandHeightSampler,
   campSurfaceHeight,
   courtOff,
+  driftRimCover,
   nearerBentSlab,
+  recolourCourtGround,
   straightStripUv,
 } from './groundSurface';
 
@@ -165,6 +167,90 @@ describe('camp ground round 2: the better surface (trial)', () => {
       expect(m.castShadow).toBe(false);
       expect((m.material as THREE.Material).name).toBe('camp_ground_rippled_sand');
     }
+    dispose();
+  });
+});
+
+describe('camp ground round 4: the court’s sand follows the drift on the slab’s rim (trial)', () => {
+  // a stand-in for the front unit's drift: sand 6 cm over the floor on the slab's left half from z 1 to 6, and a
+  // skirt lying under the floor on the right, which must not count
+  const drift = (): THREE.Mesh => {
+    const over = new THREE.PlaneGeometry(3.6, 5, 2, 2).rotateX(-Math.PI / 2).translate(-1.8, FLOOR + 0.06, 3.5);
+    const under = new THREE.PlaneGeometry(3.6, 5, 2, 2).rotateX(-Math.PI / 2).translate(1.8, FLOOR - 0.05, 3.5);
+    const g = new THREE.BufferGeometry();
+    const a = over.toNonIndexed().getAttribute('position');
+    const b = under.toNonIndexed().getAttribute('position');
+    const pts = new Float32Array((a.count + b.count) * 3);
+    pts.set(a.array as Float32Array, 0);
+    pts.set(b.array as Float32Array, a.count * 3);
+    g.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+    const mesh = new THREE.Mesh(g);
+    mesh.updateMatrixWorld(true);
+    return mesh;
+  };
+
+  it('reads from the drift’s own points where it stands over the slab’s rim, side by side', () => {
+    const rim = driftRimCover(drift());
+    expect(rim(-1, 3.5)).toBe(1);
+    expect(rim(-1, 10)).toBe(0);
+    expect(rim(1, 3.5)).toBe(0); // sand lying under the floor covers nothing
+    // along the rim the cover changes over about a metre, not at a line
+    const steps = [5.0, 5.5, 6.0, 6.5, 7.0, 7.5].map((z) => rim(-1, z));
+    for (let i = 1; i < steps.length; i++) expect(steps[i]).toBeLessThanOrEqual(steps[i - 1]);
+    expect(steps[0]).toBe(1);
+    expect(steps[steps.length - 1]).toBe(0);
+    expect(steps.some((c) => c > 0 && c < 1)).toBe(true);
+  });
+
+  it('is pale from the rim on where the rim is covered, and round 3’s colour where the slab is bare', () => {
+    const rim = driftRimCover(drift());
+    for (const z of [2, 3.5, 5]) {
+      expect(campCourtTone(-3.5, z, rim)[2]).toBeGreaterThan(9); // covered side: pale at the slab's edge
+      expect(campCourtTone(3.5, z, rim)).toEqual(campCourtTone(3.5, z)); // bare side: as it was
+    }
+    for (const x of [-3.5, -4.5, -6, 3.5, 5]) expect(campCourtTone(x, 10, rim)).toEqual(campCourtTone(x, 10));
+    // no place is less pale than it was
+    for (let z = -4; z <= 12; z += 0.5) {
+      for (let x = -9; x <= 9; x += 0.5) expect(campCourtTone(x, z, rim)[2]).toBeGreaterThanOrEqual(campCourtTone(x, z)[2] - 1e-9);
+    }
+    // without a drift to read, the court is round 3's
+    expect(campCourtTone(-3.5, 3.5, null)).toEqual(campCourtTone(-3.5, 3.5));
+  });
+
+  it('changes colours only: every point and triangle of the court’s ground stays', () => {
+    const was = buildCampCourtGround(true);
+    const now = buildCampCourtGround(true);
+    const changed = recolourCourtGround(now, driftRimCover(drift()));
+    expect(changed).toBeGreaterThan(20);
+    expect(changed).toBeLessThan(400);
+    expect(Array.from(now.getAttribute('position').array)).toEqual(Array.from(was.getAttribute('position').array));
+    expect(Array.from(now.getAttribute('uv').array)).toEqual(Array.from(was.getAttribute('uv').array));
+    expect(Array.from(now.getIndex()!.array)).toEqual(Array.from(was.getIndex()!.array));
+    // and only beside the covered rim: nothing changes right of the slab's middle or past z 8
+    const pos = now.getAttribute('position');
+    const a = was.getAttribute('color');
+    const b = now.getAttribute('color');
+    for (let i = 0; i < pos.count; i++) {
+      if (pos.getX(i) > 3.5 || pos.getZ(i) > 8) expect(b.getZ(i)).toBeCloseTo(a.getZ(i), 6);
+    }
+  });
+
+  it('follows the drift once it is in the scene, and is round 3’s court until then', () => {
+    const { meshes, dispose } = buildCampGroundRound2(new THREE.MeshStandardMaterial(), null);
+    const court = meshes.find((m) => m.name === CAMP_GROUND_COURT_MESH)!;
+    const first = Array.from(court.geometry.getAttribute('color').array);
+    const scene = new THREE.Scene();
+    const draw = (): void =>
+      (court.onBeforeRender as unknown as (r: unknown, s: THREE.Scene) => void).call(court, null, scene);
+    draw();
+    expect(court.userData.rimFollowed).toBeUndefined();
+    expect(Array.from(court.geometry.getAttribute('color').array)).toEqual(first);
+    const d = drift();
+    d.name = 'front_sand_drifts_hero';
+    scene.add(d);
+    for (let i = 0; i < 25; i++) draw();
+    expect(court.userData.rimFollowed).toBeGreaterThan(20);
+    expect(Array.from(court.geometry.getAttribute('color').array)).not.toEqual(first);
     dispose();
   });
 });
