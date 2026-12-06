@@ -78,6 +78,58 @@ function latticeNormals(pts: readonly (readonly number[][])[], sign: number): nu
 }
 
 /** Collects flat-shaded triangles (position, normal, colour) into one geometry. */
+/**
+ * Round 17: normals that keep the rock's edges. Each quad of the lattice has its own normal; at a corner a quad takes the
+ * mean of those neighbouring quads' normals that lie within the crease angle of its own (a flat face shades evenly, a step
+ * or a crack's wall keeps a sharp edge). Before, every corner took one smooth normal: beds drew as cushions.
+ */
+function creaseNormals(pts: readonly (readonly number[][])[], sign: number, cosMax: number, smooth: readonly (readonly number[][])[]): (i: number, j: number, ci: number, cj: number) => number[] {
+  const qn: number[][][] = [];
+  for (let i = 0; i + 1 < pts.length; i++) {
+    qn.push([]);
+    for (let j = 0; j + 1 < pts[i].length; j++) {
+      const a = pts[i][j];
+      const b = pts[i + 1][j];
+      const c = pts[i + 1][j + 1];
+      const d = pts[i][j + 1];
+      const sx = b[0] + c[0] - a[0] - d[0];
+      const sy = b[1] + c[1] - a[1] - d[1];
+      const sz = b[2] + c[2] - a[2] - d[2];
+      const hx = d[0] + c[0] - a[0] - b[0];
+      const hy = d[1] + c[1] - a[1] - b[1];
+      const hz = d[2] + c[2] - a[2] - b[2];
+      const nx = sy * hz - sz * hy;
+      const ny = sz * hx - sx * hz;
+      const nz = sx * hy - sy * hx;
+      const l = Math.hypot(nx, ny, nz);
+      qn[i].push(l < 1e-9 ? [0, 0, 0] : [(sign * nx) / l, (sign * ny) / l, (sign * nz) / l]);
+    }
+  }
+  return (i, j, ci, cj) => {
+    const own = qn[i][j];
+    if (own[0] === 0 && own[1] === 0 && own[2] === 0) return smooth[ci][cj] as number[];
+    let nx = 0;
+    let ny = 0;
+    let nz = 0;
+    for (let qi = ci - 1; qi <= ci; qi++) {
+      if (qi < 0 || qi >= qn.length) continue;
+      for (let qj = cj - 1; qj <= cj; qj++) {
+        if (qj < 0 || qj >= qn[qi].length) continue;
+        const o = qn[qi][qj];
+        if (o[0] * own[0] + o[1] * own[1] + o[2] * own[2] < cosMax) continue;
+        nx += o[0];
+        ny += o[1];
+        nz += o[2];
+      }
+    }
+    const l = Math.hypot(nx, ny, nz) || 1;
+    return [nx / l, ny / l, nz / l];
+  };
+}
+
+/** round 17: where the cliff's masses meet the sand (written by buildCampCliffMasses, read by buildCampSandBanks) */
+const cliffToeLines = new Map<number, { side: number; x: number; z: number; ox: number; oz: number; s: number }[]>();
+
 class TriSoup {
   readonly pos: number[] = [];
   readonly nor: number[] = [];
@@ -187,7 +239,7 @@ export const CAMP_CLIFF_FORM = {
   endFoldBackM: 3.0,
   fallenBlocks: 90,
   // round 16: 0.2 -> 0.24 (the beds need the rows; the unit's rough bound is 200,000 triangles)
-  colStepM: 0.24,
+  colStepM: 0.2,
   /** rows inside a bed stand no farther apart than this */
   rowStepM: 0.8,
   /** round 4, the strata: share of thick beds, thicknesses, the step from block to block, the joints */
@@ -254,7 +306,7 @@ export const CAMP_CLIFF_FORM = {
   skinM: [0.07, 0.0] as const,
   /** rows of the surface: fine up to a height, coarser above it */
   rowFineM: 0.15,
-  rowFineToM: 15.6,
+  rowFineToM: 12.0,
   rowCoarseM: 0.55,
   /** right of the slot the wall comes forward over this length (was 5.5: the slot read as a wide smooth hollow) */
   rightWallRampM: 0.8,
@@ -310,7 +362,7 @@ export const CAMP_CLIFF_FORM = {
   wallEdgeLean: 0.07,
   wallEdgeWanderM: 0.9,
   /** the radius of a mass's round shoulder (m) */
-  wallShoulderM: [0.6, 1.5] as const,
+  wallShoulderM: [0.2, 0.5] as const,
   /** a face stands farther out toward its foot: m per m below `wallBatterToM` */
   wallBatter: [0.02, 0.06] as const,
   wallBatterToM: 20,
@@ -319,28 +371,49 @@ export const CAMP_CLIFF_FORM = {
   wallButtressOutM: [1.0, 2.2] as const,
   wallButtressTopM: [7, 20] as const,
   wallFissureEveryM: 7,
-  wallFissureHalfM: [0.4, 0.85] as const,
+  wallFissureHalfM: [0.25, 0.5] as const,
   wallFissureDeepM: [0.7, 1.9] as const,
   /** ledges: metres from one to the next, how far the rock steps back above one, over what rise, and how far its height differs from mass to mass */
   wallLedgeEveryM: [1.5, 3.8] as const,
-  wallLedgeBackM: [0.1, 0.34] as const,
-  wallLedgeRiseM: 0.35,
+  wallLedgeBackM: [0.15, 0.5] as const,
+  wallLedgeRiseM: 0.1,
+  wallLedgeStretchM: 2.7,
   // round 16 (the lead on the clay: "smooth with upright folds, like hanging cloth, and carry no beds"): the rock lies in
   // level beds of unequal thickness (packs of thin beds between thick ones). Each bed's face stands out or back by its
   // own measure, which changes along the wall; along its bedding plane the rock is weathered back into a recess that
   // comes and goes; here and there a block has broken out of a bed (a step with upright sides)
   wallBedThinM: [0.3, 0.6] as const,
   wallBedThickM: [0.9, 2.3] as const,
-  wallBedOutM: 0.16,
-  wallBedRecessM: 0.2,
+  wallBedOutM: 0.07,
+  wallBedRecessM: 0.075,
   wallBedRecessHighM: 0.13,
-  wallBedBreakM: [0.25, 0.6] as const,
+  wallBedBreakM: [0.3, 0.75] as const,
+  // round 17 (the lead: "the faces went too smooth ... the beds read as stacked cushions. Crisp broken beds with ledges
+  // and fallen blocks, upright cracks, no soft folds"): each bed is broken along the wall by joints into blocks of unequal
+  // length; a block's face is flat and upright and stands out or back by its own measure, so that beds and blocks meet in
+  // sharp steps (the normals keep those edges, see creaseNormals). Upright cracks run through many beds: narrow V grooves,
+  // unevenly spaced, each over a part of the height, jogging a little at the bedding planes
+  wallBlockM: 3.1,
+  wallBlockOutM: 0.085,
+  wallBlockTurn: 0.05,
+  wallBlockLean: 0.1,
+  wallBedRecessShare: 0.2,
+  wallBlockBreakShare: 0.13,
+  wallJointM: 0.09,
+  wallCrackEveryM: [1.2, 3.8] as const,
+  /** the strip of rock between two cracks stands out or back by up to this, in lengths of 4 to 9 m of height (m) */
+  wallStripOutM: 0.3,
+  wallCrackHalfM: [0.18, 0.4] as const,
+  wallCrackDeepM: [0.4, 1.05] as const,
+  wallCrackLenM: [7, 22] as const,
+  /** two faces whose normals differ by more than this keep a sharp edge between them (cosine of the angle) */
+  wallCreaseCos: 0.84,
   wallBedWarpM: 0.3,
   wallCleftKeep: 0.8,
   wallLedgeLiftM: 1.6,
-  wallSwellM: 0.5,
-  wallSkinM: 0.1,
-  wallHollowM: 0.15,
+  wallSwellM: 0.14,
+  wallSkinM: 0.025,
+  wallHollowM: 0.06,
   wallMinM: 0.3,
   /** fallen rock lies higher in the clefts between the masses (share of `talusHeightM`) */
   wallCleftTalus: 0.9,
@@ -369,32 +442,34 @@ export const CAMP_CLIFF_FORM = {
  * [metres right of the gap's middle along the face, metres over the sand]. The layout's box runs on to 33.25 m.
  */
 export const CAMP_CLIFF_END = {
+  // round 17 (ruled: "shape its top line so that sky shows over it where S01 shows sky"): the whole line stands 1.5 m
+  // farther right than before (through `camp.fit` the sky began about 65 px left of where S01's begins, at 1360)
   profile: [
     // above the frame of `camp.test` (free of the picture): the shoulder steps up and back to the cliff's full height
-    [15.0, 30.0],
-    [15.7, 24.5],
-    [17.0, 22.6],
-    [17.6, 17.4],
-    [18.8, 15.6],
-    [19.55, 12.2],
+    [16.5, 30.0],
+    [17.2, 24.5],
+    [18.5, 22.6],
+    [19.1, 17.4],
+    [20.3, 15.6],
+    [21.05, 12.2],
     // inside the frame: S01's edge
-    [19.85, 10.4],
-    [20.3, 8.1],
-    [20.8, 6.1],
-    [21.8, 5.0],
-    [22.7, 3.5],
-    [23.6, 3.1],
-    [24.7, 3.5],
-    [25.7, 2.4],
-    [26.6, 1.1],
-    [27.4, 0.0],
+    [21.35, 10.4],
+    [21.8, 8.1],
+    [22.3, 6.1],
+    [23.3, 5.0],
+    [24.2, 3.5],
+    [25.1, 3.1],
+    [26.2, 3.5],
+    [27.2, 2.4],
+    [28.1, 1.1],
+    [28.9, 0.0],
   ] as readonly (readonly [number, number])[],
   boxEndM: 33.25,
-  drawnEndM: 27.4,
+  drawnEndM: 28.9,
   /** the loaded cliff's own triangles are left undrawn from here on (the masses stand before all of it) */
   loadedCutFromM: 13.8,
   /** from here to the end the masses stand this far before the loaded cliff's line and no farther (their front then lies 5 m out of the face, where the top line was cast) */
-  shallowFromM: [12.5, 16.0] as const,
+  shallowFromM: [14.0, 17.5] as const,
   shallowDepthM: 1.3,
 } as const;
 
@@ -460,6 +535,37 @@ interface WallFissure {
   readonly len: number;
   readonly ph: number;
 }
+/**
+ * Round 17: rubble heaps at the cliffs' feet. Each: [side (-1 left of the gap, 1 right), metres from the gap's middle
+ * along the face, the heap's radius (m), its height (m), its count of blocks]. The first is the block pile at the slot's
+ * left edge; the last lies at the right cliff's right foot, where S01 has its heap of large boulders.
+ */
+export const CAMP_RUBBLE_HEAPS = {
+  heaps: [
+    [-1, 2.9, 2.3, 1.9, 22],
+    [-1, 9.4, 2.0, 1.1, 14],
+    [-1, 15.0, 2.6, 1.5, 18],
+    [-1, 22.5, 2.2, 1.2, 14],
+    [1, 6.9, 2.3, 1.5, 16],
+    [1, 14.2, 2.6, 1.6, 18],
+    [1, 20.6, 2.9, 1.9, 24],
+  ] as readonly (readonly [number, number, number, number, number])[],
+  /** a block's size (m): its longest half measure before the squash */
+  sizeM: [0.55, 2.1] as const,
+  /** the heaps' middle line, metres out of the layout's face (the masses' feet stand 6..8.6 m out) */
+  outM: 8.9,
+  loose: 0.35,
+} as const;
+
+interface WallCrack {
+  readonly a: number;
+  readonly lean: number;
+  readonly halfM: number;
+  readonly deepM: number;
+  readonly h0: number;
+  readonly len: number;
+  readonly id: number;
+}
 interface WallMass {
   readonly slant: number;
   readonly batter: number;
@@ -519,6 +625,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
   const C = CAMP_CLIFF_FORM;
   const floorY = CAMP_BOUNDS.floorLevel;
   const soup = new TriSoup();
+  cliffToeLines.delete(seed);
   let n = 0;
   const rnd = () => h2(n++, 3, seed + 907);
   const range = (a: number, b: number) => a + (b - a) * rnd();
@@ -703,6 +810,11 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       const thin = 1 + Math.floor(rnd() * 4);
       for (let n = 0; n < thin; n++) beds.push(beds[beds.length - 1] + range(C.wallBedThinM[0], C.wallBedThinM[1]));
     }
+    // round 17: upright cracks through many beds, unevenly spaced along the whole wall
+    const cracks: WallCrack[] = [];
+    for (let a = (side < 0 ? C.gapWallLeftM : C.gapWallRightM) + range(1.2, 3); a < sEnd; a += range(C.wallCrackEveryM[0], C.wallCrackEveryM[1])) {
+      cracks.push({ a, lean: range(-0.035, 0.035), halfM: range(C.wallCrackHalfM[0], C.wallCrackHalfM[1]), deepM: range(C.wallCrackDeepM[0], C.wallCrackDeepM[1]), h0: rnd() < 0.35 ? -1 : range(0.5, 12), len: range(C.wallCrackLenM[0], C.wallCrackLenM[1]), id: cracks.length });
+    }
     const shape = (sAbs: number, hy: number): { p: number; open: number; tone: number } => {
       let k = 0;
       while (k + 2 < bounds.length && sAbs >= edgeAt(k + 1, hy)) k++;
@@ -718,32 +830,50 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       let body = depths[k] * (1 + t.slant * (u - 0.5)) + t.batter * Math.max(0, C.wallBatterToM - hy);
       // ledges: broken along the wall, at their own height and dip in each mass
       for (let j = 0; j < ledges.length; j++) {
-        const mask = sstep(0.44, 0.62, vnoise(sAbs * 0.33 + j * 5.1, side * 1.7 + j * 0.9, seed + 305));
+        // round 17: a ledge is level over a stretch of the wall and holds or fails stretch by stretch (slanting and
+        // wandering it crossed the lattice's rows in a stair of small jogs)
+        const cell = Math.floor(sAbs / C.wallLedgeStretchM + 0.37 * j + 0.61 * k);
+        const mask = h2(cell, j * 7 + side, seed + 305) < 0.5 ? 1 : 0;
         if (mask <= 0) continue;
-        const H = ledges[j] + C.wallLedgeLiftM * 2 * (h2(k * 17 + j, side + 5, seed + 303) - 0.5) + t.dip * (dl - 0.5 * w) + 1.2 * (vnoise(sAbs * 0.11, j * 3.3 + side, seed + 304) - 0.5) + 0.7 * (vnoise(sAbs * 0.45, j * 1.9 + side, seed + 311) - 0.5);
+        const H = ledges[j] + C.wallLedgeLiftM * 2 * (h2(k * 17 + j, side + 5, seed + 303) - 0.5) + 0.9 * (h2(cell, j * 7 + side, seed + 304) - 0.5);
         const back = C.wallLedgeBackM[0] + (C.wallLedgeBackM[1] - C.wallLedgeBackM[0]) * h2(k * 23 + j, side + 6, seed + 306);
-        // a ledge's own rise: short and crisp here, long and worn there
-        body -= back * mask * sstep(H, H + C.wallLedgeRiseM * (0.6 + 2.4 * vnoise(sAbs * 0.3 + j * 2.3, side * 4.1, seed + 312)), hy);
+        // a ledge's own rise: short and crisp
+        body -= back * sstep(0, 0.12, mask) * sstep(H, H + C.wallLedgeRiseM, hy);
       }
       // beds (see wallBed*): the planes dip with their mass and warp a little along the wall
       let bedShade = 0;
+      let bedJ = 0;
       const bodyPlain = body;
       {
-        const yw = hy - 1.6 * t.dip * (dl - 0.5 * w) + C.wallBedWarpM * 2 * (vnoise(sAbs * 0.09, side * 3.3 + k, seed + 320) - 0.5);
+        // round 17: the bedding planes lie level (dipping and warped they crossed the lattice's rows in a stair of small jogs)
+        const yw = hy;
         if (yw > beds[0]) {
           let j = 0;
           while (j + 2 < beds.length && yw >= beds[j + 1]) j++;
-          const along = vnoise(sAbs * 0.23 + j * 7.7, side * 2.1, seed + 321);
-          body += C.wallBedOutM * 2 * (h2(j, side + 9, seed + 322) - 0.5) * (0.35 + 0.65 * along);
-          // a block broken out of the bed: a step back with upright sides
-          const brk = sstep(0.7, 0.72, vnoise(sAbs * 0.42 + j * 9.1, side * 5.3, seed + 323));
-          body -= brk * (C.wallBedBreakM[0] + (C.wallBedBreakM[1] - C.wallBedBreakM[0]) * h2(j, Math.floor(sAbs * 0.42), seed + 324));
-          // the recess along the bedding plane under the bed and the worn round at its top
-          const dn = yw - beds[j];
+          bedJ = j;
+          // round 17: the bed's joints (each bed has its own, so no column runs up the wall) and the block between two of them
+          const g = sAbs / C.wallBlockM + 17.3 * h2(j, side + 11, seed + 326);
+          const gi = Math.floor(g);
+          const jointAt = (c: number): number => c + 0.15 + 0.7 * h2(c, j * 3 + side, seed + 327);
+          const blk = g >= jointAt(gi) ? gi : gi - 1;
+          const dj = C.wallBlockM * Math.min(Math.abs(g - jointAt(gi - 1)), Math.abs(g - jointAt(gi)), Math.abs(g - jointAt(gi + 1)));
+          // the bed's own measure and the block's: flat upright faces that meet in sharp steps
+          body += C.wallBedOutM * 2 * (h2(j, side + 9, seed + 322) - 0.5) + C.wallBlockOutM * 2 * (h2(j * 131 + blk, side + 9, seed + 328) - 0.5);
+          // each block's face is turned and leans a little by its own measure (no two faces take the light alike)
+          body +=
+            C.wallBlockTurn * 2 * (h2(j * 131 + blk, side + 16, seed + 333) - 0.5) * (g - blk - 1) * C.wallBlockM +
+            C.wallBlockLean * 2 * (h2(j * 131 + blk, side + 17, seed + 334) - 0.5) * (yw - 0.5 * (beds[j] + beds[j + 1]));
+          // a block fallen out of its bed: a step back with upright sides
+          if (h2(j * 57 + blk, side + 12, seed + 323) < C.wallBlockBreakShare) body -= C.wallBedBreakM[0] + (C.wallBedBreakM[1] - C.wallBedBreakM[0]) * h2(j, blk, seed + 324);
+          // the joint itself: a narrow dark groove where it gapes
+          const gape = h2(j * 13 + (g >= jointAt(gi) ? gi : gi - 1), side + 14, seed + 329) < 0.55 ? 1 : 0;
+          body -= C.wallJointM * gape * (1 - sstep(0, 0.16, dj));
+          // the bedding plane: the top of the bed is weathered back into a narrow recess, in stretches
           const up = beds[j + 1] - yw;
-          const rec = (1 - sstep(0.02, hy < C.rowFineToM ? 0.2 : 0.5, Math.min(dn, up))) * sstep(0.3, 0.55, vnoise(sAbs * 0.31 + (dn < up ? j : j + 1) * 3.3, side * 1.9, seed + 325));
-          body -= (hy < C.rowFineToM ? C.wallBedRecessM : C.wallBedRecessHighM) * rec;
-          bedShade = rec;
+          const fine = hy < C.rowFineToM;
+          const rec = (up < (fine ? 0.14 : 0.5) ? 1 : 0) * (h2(j * 29 + blk, side + 15, seed + 325) < C.wallBedRecessShare ? 1 : 0);
+          body -= (fine ? C.wallBedRecessM : C.wallBedRecessHighM) * rec;
+          bedShade = Math.max(rec, 0.7 * gape * (1 - sstep(0, 0.16, dj)));
         }
       }
       const bedOff = body - bodyPlain;
@@ -760,10 +890,26 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       // narrow fissures that wander, each over a part of the height
       let fis = 0;
       for (const f of t.fis) {
-        const sf = f.a + f.lean * hy + 0.3 * Math.sin(hy * 0.3 + f.ph) + 0.4 * (vnoise(hy * 0.28, f.ph, seed + 307) - 0.5);
+        const sf = f.a + f.lean * hy + 0.12 * Math.sin(hy * 0.3 + f.ph) + 0.3 * (vnoise(hy * 0.28, f.ph, seed + 307) - 0.5);
         const dd = Math.abs(sAbs - sf);
         if (dd >= f.halfM) continue;
-        fis = Math.max(fis, f.deepM * (1 - sstep(0.1 * f.halfM, f.halfM, dd)) * sstep(f.h0, f.h0 + 1.5, hy) * (1 - sstep(f.h0 + f.len - 3, f.h0 + f.len, hy)));
+        fis = Math.max(fis, f.deepM * (1 - dd / f.halfM) * sstep(f.h0, f.h0 + 1.5, hy) * (1 - sstep(f.h0 + f.len - 3, f.h0 + f.len, hy)));
+      }
+      // round 17: upright cracks (V grooves); each jogs by its own measure at every bedding plane. The strip between two
+      // cracks stands out or back by its own measure, which changes slowly with height (no pipe runs up the wall)
+      {
+        let id = 0;
+        while (id < cracks.length && cracks[id].a + cracks[id].lean * hy < sAbs) id++;
+        // (each strip in lengths of 4 to 9 m of height, stepping at its own heights: flat faces, no slow slope)
+        const len = 4 + 5 * h2(id, side + 21, seed + 336);
+        body += C.wallStripOutM * 2 * (h2(id, Math.floor((hy + 9 * h2(id, side + 22, seed + 337)) / len) + 40 * side, seed + 335) - 0.5);
+      }
+      for (const c of cracks) {
+        if (hy < c.h0 || hy > c.h0 + c.len) continue;
+        const sc = c.a + c.lean * hy + 0.22 * (h2(bedJ, c.id, seed + 331) - 0.5) + 0.25 * (vnoise(hy * 0.2, c.id * 1.7, seed + 332) - 0.5);
+        const dd = Math.abs(sAbs - sc);
+        if (dd >= c.halfM) continue;
+        fis = Math.max(fis, c.deepM * (1 - dd / c.halfM) * sstep(c.h0, c.h0 + 0.8, hy) * (1 - sstep(c.h0 + c.len - 1.2, c.h0 + c.len, hy)));
       }
       body -= fis;
       // wind and weather: broad swells, a soft skin, a few shallow hollows
@@ -833,8 +979,22 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         tns[i].push(r.tone);
       }
     }
+    // round 17: the foot's line, for the sand banked against it
+    {
+      const toes = cliffToeLines.get(seed) ?? [];
+      cliffToeLines.set(seed, toes);
+      for (let i = 0; i < cols.length; i += 2) {
+        if (side > 0 && tops[i] < 0.8) continue;
+        if (cols[i] < (side < 0 ? C.gapWallLeftM : C.gapWallRightM) + 0.9) continue;
+        const p = shape(cols[i], 0.05).p;
+        const sx = side * cols[i];
+        toes.push({ side, x: F.gap[0] + F.along[0] * sx + F.out[0] * p, z: F.gap[1] + F.along[1] * sx + F.out[1] * p, ox: F.out[0], oz: F.out[1], s: cols[i] });
+      }
+    }
     // round 8: smooth normals over the lattice (see latticeNormals)
     const nrm = latticeNormals(pts, side > 0 ? 1 : -1);
+    // round 17: the edges stay sharp (see creaseNormals)
+    const crease = creaseNormals(pts, side > 0 ? 1 : -1, C.wallCreaseCos, nrm);
     for (let i = 0; i + 1 < cols.length; i++) {
       const topHere = Math.max(tops[i], tops[i + 1]);
       if (topHere <= 0.01) continue;
@@ -853,14 +1013,14 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         const order = side > 0 ? (turnSplit ? [A, D, Cc, B] : [B, A, D, Cc]) : turnSplit ? [B, Cc, D, A] : [A, B, Cc, D];
         const o = order.map(([x, y]) => pts[x][y]);
         const c = order.map(([x, y]) => opn[x][y]);
-        soup.quadN(o, order.map(([x, y]) => nrm[x][y]), c);
+        soup.quadN(o, order.map(([x, y]) => crease(i, j, x, y)), c);
       }
     }
     // Round 5: scree. Loose stones lie heaped at the walls' feet, on the aprons' slopes and out on the sand before them.
     soup.flip = false;
     soup.loose = 0.55;
     {
-      const ico = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(); // round 8: rounded stones (20 flat faces read as crystals)
+      const ico = new THREE.IcosahedronGeometry(1, 0).toNonIndexed(); // round 17: broken stones of 20 flat faces (the rounded ones of 80 gave their triangles to the wall's finer columns and the rubble heaps)
       const ip = ico.getAttribute('position');
       const m4 = new THREE.Matrix4();
       const w = new THREE.Vector3();
@@ -981,6 +1141,49 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     }
   }
   box.dispose();
+
+  // Round 17 (the lead: "rubble heaps at the cliffs' foot, the block pile at the slot's left edge"): heaps of broken rock
+  // piled against the foot, large blocks low and outside, lesser ones on top
+  {
+    const H = CAMP_RUBBLE_HEAPS;
+    const ico = new THREE.IcosahedronGeometry(1, 1).toNonIndexed();
+    const ip = ico.getAttribute('position');
+    const m4 = new THREE.Matrix4();
+    const w = new THREE.Vector3();
+    soup.loose = H.loose;
+    H.heaps.forEach(([side, sAbs, radiusM, heightM, count], hi) => {
+      for (let i = 0; i < count; i++) {
+        const r = Math.pow(h2(i, hi, seed + 401), 0.75);
+        const ang = 6.2832 * h2(i, hi, seed + 402);
+        const sHere = sAbs + radiusM * r * Math.cos(ang);
+        const size = (H.sizeM[0] + (H.sizeM[1] - H.sizeM[0]) * Math.pow(h2(i, hi, seed + 403), 2.2)) * (1 - 0.45 * r);
+        // the heap leans against the foot: no stone stands inside the rock
+        const outHere = H.outM + 0.75 * radiusM * r * Math.sin(ang);
+        const lift = heightM * Math.pow(1 - r, 1.25) * (0.75 + 0.25 * h2(i, hi, seed + 404));
+        soup.tone = h2(i, hi, seed + 405);
+        const sx = side * sHere;
+        m4.compose(
+          new THREE.Vector3(F.gap[0] + F.along[0] * sx + F.out[0] * outHere, floorY + lift + size * 0.22, F.gap[1] + F.along[1] * sx + F.out[1] * outHere),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(1.2 * (h2(i, hi, seed + 406) - 0.5), 6.2832 * h2(i, hi, seed + 407), 1.2 * (h2(i, hi, seed + 408) - 0.5))),
+          new THREE.Vector3(size * (0.55 + 0.35 * h2(i, hi, seed + 409)), size * (0.32 + 0.22 * h2(i, hi, seed + 410)), size * (0.45 + 0.3 * h2(i, hi, seed + 411))),
+        );
+        const tri: number[][] = [];
+        for (let k = 0; k < ip.count; k++) {
+          w.fromBufferAttribute(ip, k);
+          // broken rock: each corner pushed in or out by its own measure, flat faces
+          const key = Math.round(w.x * 7) * 31 + Math.round(w.y * 7) * 17 + Math.round(w.z * 7);
+          w.multiplyScalar(0.72 + 0.5 * h2(key, i * 7 + hi, seed + 412)).applyMatrix4(m4);
+          tri.push([w.x, w.y, w.z]);
+          if (tri.length === 3) {
+            soup.tri(tri[0], tri[1], tri[2], 0.9, 0.9, 0.9);
+            tri.length = 0;
+          }
+        }
+      }
+    });
+    soup.loose = 0;
+    ico.dispose();
+  }
 
   // round 9: what stands before here is all the sky capture draws of this geometry (rock, far rock, fallen blocks);
   // the scree and the small stones follow
@@ -1489,6 +1692,8 @@ export const CAMP_SAND_BANKS = {
   // the boards, even all round, and runs out farther
   // round 16: sand heaped against the foot (0.14 -> 0.19 m, less even along the boards)
   crate: { heightM: 0.19, reachM: 1.6, underM: 0.45, even: 0.8 },
+  /** round 17: the drift along the cliffs' feet (its height varies along the wall between 0.3 and 1.7 of this) */
+  cliff: { heightM: 0.45, reachM: 3.2, underM: 0.9 },
   /** the tent's door: no bank across the opening (tent's own frame, x across the gable) */
   doorHalfWidthM: 0.95,
 } as const;
@@ -1570,6 +1775,56 @@ export function buildCampSandBanks(seed: number): THREE.BufferGeometry {
     const h = CAMP_OPEN_CRATE.size[1];
     const [w, , d] = CAMP_OPEN_CRATE_DRAWN_SIZE;
     ring(cx, cz, cy - h * 0.5, w * 0.5, d * 0.5, CAMP_OPEN_CRATE.turnYDeg * DEG2RAD, B.crate.heightM, B.crate.reachM, () => 1, 31, B.crate.underM, B.crate.even);
+  }
+  // Round 17 (the lead: "sand banked against the foot"): a drift lies along each cliff's foot, highest against the rock,
+  // running out concave to nothing, higher and longer here, lower there
+  {
+    const K = B.cliff;
+    if (!cliffToeLines.has(seed)) buildCampCliffMasses(seed).dispose();
+    const all = cliffToeLines.get(seed) ?? [];
+    const floorY = CAMP_BOUNDS.floorLevel;
+    for (const side of [-1, 1]) {
+      const line = all.filter((t) => t.side === side);
+      if (line.length < 4) continue;
+      const base = pos.length / 3;
+      const outs = [-K.underM, 0, 0.12, 0.27, 0.45, 0.68, 1];
+      for (let i = 0; i < line.length; i++) {
+        // the foot's line, evened out over a few metres (the fallen rock's lumps stand through the sand)
+        let x = 0;
+        let z = 0;
+        let n = 0;
+        for (let d = -4; d <= 4; d++) {
+          const q = line[Math.min(line.length - 1, Math.max(0, i + d))];
+          x += q.x;
+          z += q.z;
+          n++;
+        }
+        x /= n;
+        z /= n;
+        const t = line[i];
+        const ends = sstep(0, 3, i) * sstep(0, 3, line.length - 1 - i);
+        const h = K.heightM * (0.3 + 1.4 * fbm(t.s * 0.21 + side * 7.3, 2.9, seed + 151)) * ends;
+        const reach = K.reachM * (0.6 + 0.9 * vnoise(t.s * 0.17 + side * 3.1, 5.3, seed + 152));
+        for (let j = 0; j < outs.length; j++) {
+          const o = j === 0 ? outs[0] : outs[j] * reach;
+          const u = Math.max(0, outs[j]);
+          const y = floorY + 0.003 + h * (j === 0 ? 1.12 : Math.pow(1 - u, 2.1)) - 0.03 * sstep(0.86, 1, u);
+          pos.push(x + t.ox * o, y, z + t.oz * o);
+        }
+      }
+      const rows = outs.length - 1;
+      // wound like the other banks (whichever way those face, this strip faces with them)
+      const upY = (a: number, b: number, c: number): number => (pos[b * 3 + 2] - pos[a * 3 + 2]) * (pos[c * 3] - pos[a * 3]) - (pos[b * 3] - pos[a * 3]) * (pos[c * 3 + 2] - pos[a * 3 + 2]);
+      const same = upY(idx[0], idx[1], idx[2]) * upY(base + 1, base + 2, base + rows + 2) > 0;
+      for (let i = 0; i + 1 < line.length; i++) {
+        for (let j = 0; j < rows; j++) {
+          const p0 = base + i * (rows + 1) + j;
+          const p1 = p0 + rows + 1;
+          if (same) idx.push(p0, p0 + 1, p1, p1, p0 + 1, p1 + 1);
+          else idx.push(p0, p1, p0 + 1, p1, p1 + 1, p0 + 1);
+        }
+      }
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
