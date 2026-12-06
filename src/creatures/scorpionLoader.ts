@@ -628,6 +628,7 @@ export async function loadScorpionHeroIntoRig(
         const headZonesArr = new Float32Array(posAttr.count * 4);
         const transArr = new Float32Array(posAttr.count * 4);
         const rearPlateArr = new Float32Array(posAttr.count * 2);
+        const headSnoutArr = new Float32Array(posAttr.count * 2);
         const isEyes = key === 'scorpion_eyes';
         const isChelicera =
           key === 'scorpion_chelicera_jaw_L' ||
@@ -737,12 +738,29 @@ export async function loadScorpionHeroIntoRig(
           }
           rearPlateArr[i * 2] = rearPlateW;
           rearPlateArr[i * 2 + 1] = rearGrooveW;
+
+          // R37 isolated anterior head/snout & chelicerae mask (ZERO bleed to eyes, collar seam, rear shell, pincers, legs, tail):
+          // x = snoutFrontW (anterior forehead dome + lower nose/snout rim, z >= 0.72, y >= -0.22, |x| <= 1.15)
+          // y = jawW (chelicera jaws only)
+          let snoutFrontW = 0.0;
+          let jawW = 0.0;
+          if (isChelicera) {
+            jawW = 1.0;
+          } else if (isCarapace) {
+            const zFront = smooth(0.72, 1.02, vz);
+            const ySnout = smooth(-0.24, -0.04, vy);
+            const xCenter = 1.0 - smooth(0.88, 1.18, Math.abs(vx));
+            snoutFrontW = zFront * ySnout * xCenter;
+          }
+          headSnoutArr[i * 2] = snoutFrontW;
+          headSnoutArr[i * 2 + 1] = jawW;
         }
         geo.setAttribute('aScorpPart', new THREE.BufferAttribute(partArr, 3));
         geo.setAttribute('aScorpHeadJunc', new THREE.BufferAttribute(headJuncArr, 2));
         geo.setAttribute('aScorpHeadZones', new THREE.BufferAttribute(headZonesArr, 4));
         geo.setAttribute('aScorpTrans', new THREE.BufferAttribute(transArr, 4));
         geo.setAttribute('aScorpRearPlate', new THREE.BufferAttribute(rearPlateArr, 2));
+        geo.setAttribute('aScorpHeadSnout', new THREE.BufferAttribute(headSnoutArr, 2));
       }
       geo.computeBoundingBox();
       geo.computeBoundingSphere();
@@ -794,16 +812,19 @@ export async function loadScorpionHeroIntoRig(
   const r34TransModeUniform = { value: 3.0 };
   const r35RearPlateUniform = { value: 1.0 };
   const r36RearBreakupUniform = { value: 1.0 };
+  const r37HeadSnoutUniform = { value: 1.0 };
   material.userData.r33HeadChitinUniform = r33HeadChitinUniform;
   material.userData.r34TransModeUniform = r34TransModeUniform;
   material.userData.r35RearPlateUniform = r35RearPlateUniform;
   material.userData.r36RearBreakupUniform = r36RearBreakupUniform;
-  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r36_rear_breakup_v1';
+  material.userData.r37HeadSnoutUniform = r37HeadSnoutUniform;
+  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r37_head_snout_v1';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uR33HeadChitin = r33HeadChitinUniform;
     shader.uniforms.uR34TransMode = r34TransModeUniform;
     shader.uniforms.uR35RearPlate = r35RearPlateUniform;
     shader.uniforms.uR36RearBreakup = r36RearBreakupUniform;
+    shader.uniforms.uR37HeadSnout = r37HeadSnoutUniform;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -813,6 +834,7 @@ attribute vec2 aScorpHeadJunc;
 attribute vec4 aScorpHeadZones;
 attribute vec4 aScorpTrans;
 attribute vec2 aScorpRearPlate;
+attribute vec2 aScorpHeadSnout;
 varying vec3 vScorpObjPos;
 varying vec3 vScorpWorldNormal;
 varying vec3 vScorpWorldPos;
@@ -821,6 +843,7 @@ varying vec2 vScorpHeadJunc;
 varying vec4 vScorpHeadZones;
 varying vec4 vScorpTrans;
 varying vec2 vScorpRearPlate;
+varying vec2 vScorpHeadSnout;
 varying mat3 vScorpNormalMat;`,
       )
       .replace(
@@ -834,6 +857,7 @@ vScorpHeadJunc = aScorpHeadJunc;
 vScorpHeadZones = aScorpHeadZones;
 vScorpTrans = aScorpTrans;
 vScorpRearPlate = aScorpRearPlate;
+vScorpHeadSnout = aScorpHeadSnout;
 vScorpNormalMat = normalMatrix;`,
       );
 
@@ -845,6 +869,7 @@ uniform float uR33HeadChitin;
 uniform float uR34TransMode;
 uniform float uR35RearPlate;
 uniform float uR36RearBreakup;
+uniform float uR37HeadSnout;
 varying vec3 vScorpObjPos;
 varying vec3 vScorpWorldNormal;
 varying vec3 vScorpWorldPos;
@@ -853,6 +878,7 @@ varying vec2 vScorpHeadJunc;
 varying vec4 vScorpHeadZones;
 varying vec4 vScorpTrans;
 varying vec2 vScorpRearPlate;
+varying vec2 vScorpHeadSnout;
 varying mat3 vScorpNormalMat;
 
 float scorpHash31(vec3 p) {
@@ -1093,6 +1119,25 @@ if (r35Plate > 0.001) {
   if (effGroove > 0.001) {
     diffuseColor.rgb *= mix(1.0, mix(0.18, 0.14, r36On), effGroove);
   }
+}
+// 6. Isolated R37 head/snout & chelicerae material fix (ZERO change when uR37HeadSnout < 0.5;
+//    ZERO bleed to eyes, collar seam, rear shell, pincers, legs, or tail; preserves exact silhouette):
+//    Removes painted warm-orange diffuse on chelicerae/brow/lower-snout rim and tames head-on
+//    torchlight specular blowout so front head reads as true dark obsidian chitin (S09/T-G/T-H).
+float r37On = clamp(uR37HeadSnout, 0.0, 1.0);
+float r37Snout = vScorpHeadSnout.x * r37On;
+float r37Jaw = vScorpHeadSnout.y * r37On;
+float r37Any = clamp(r37Snout + r37Jaw, 0.0, 1.0);
+if (r37Snout > 0.001) {
+  vec3 r37Obsidian = mix(vec3(0.007, 0.008, 0.010), vec3(0.015, 0.015, 0.018), scorpWearBreak * 0.40);
+  diffuseColor.rgb = mix(diffuseColor.rgb, r37Obsidian, 0.94 * r37Snout);
+  float r37Edge = clamp(scorpCurv * 0.90 + scorpRim * 0.35, 0.0, 1.0) * smoothstep(-0.10, 0.45, scorpN.y);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.036, 0.035, 0.039), r37Edge * 0.36 * r37Snout);
+}
+if (r37Jaw > 0.001) {
+  float r37JawEdge = clamp(scorpCurv * 0.95 + scorpRim * 0.50, 0.0, 1.0);
+  vec3 r37JawObs = mix(vec3(0.008, 0.008, 0.010), vec3(0.038, 0.035, 0.038), r37JawEdge * 0.55);
+  diffuseColor.rgb = mix(diffuseColor.rgb, r37JawObs, 0.96 * r37Jaw);
 }`,
       )
       .replace(
@@ -1143,6 +1188,13 @@ if (r35Plate > 0.001) {
   float r35Rough = mix(roughnessFactor, rearR, r35Plate * 0.90);
   r35Rough = mix(r35Rough, mix(0.64, 0.78, scorpNoiseR), effGrooveR * 0.92);
   roughnessFactor = clamp(r35Rough, 0.045, 0.88);
+}
+if (r37Any > 0.001) {
+  float r37SnoutR = mix(0.36, 0.54, scorpNoiseR);
+  float r37JawR = mix(0.28, 0.42, scorpNoiseR);
+  float r37TargetR = mix(roughnessFactor, r37SnoutR, r37Snout * 0.92);
+  r37TargetR = mix(r37TargetR, r37JawR, r37Jaw * 0.92);
+  roughnessFactor = clamp(r37TargetR, 0.045, 0.88);
 }`,
       )
       .replace(
@@ -1153,7 +1205,7 @@ if (r33Any > 0.001 || (r34Mode > 1.5 && r34Active > 0.001) || r35Plate > 0.001) 
   vec3 r33SmoothGeomN = normalize(vNormal) * (float(gl_FrontFacing) * 2.0 - 1.0);
   float r34NormSoft = (r34Mode > 2.5) ? (r34Hood * 0.42 + r34Brow * 0.35) : ((r34Mode > 1.5) ? (r34Lip * 0.38) : 0.0);
   float r35NormSoft = r35Plate * mix(0.42, 0.26, r36On);
-  float r33NormSoft = clamp(r33Forehead * 0.42 + r33Mouth * 0.48 + r33Eye * 0.85 + r34NormSoft + r35NormSoft, 0.0, 0.85);
+  float r33NormSoft = clamp(r33Forehead * mix(0.42, 0.14, r37On) + r33Mouth * mix(0.48, 0.18, r37On) + r33Eye * 0.85 + r34NormSoft + r35NormSoft, 0.0, 0.85);
   normal = normalize(mix(normal, r33SmoothGeomN, r33NormSoft));
 }
 float scorpEps = 0.012;
@@ -1222,6 +1274,16 @@ if (r35EffGroove > 0.001) {
   #endif
   material.specularColor *= (1.0 - 0.88 * r35EffGroove);
   material.specularColorBlended *= (1.0 - 0.88 * r35EffGroove);
+}
+if (r37Any > 0.001) {
+  // Tame head-on Hero Torch mirror hotspot on front snout/jaws while preserving lateral fire-side reflections
+  float r37Front = clamp(r37Snout * smoothstep(-0.10, 0.55, scorpN.z) + r37Jaw * 0.85, 0.0, 1.0);
+  #ifdef USE_CLEARCOAT
+    material.clearcoat *= (1.0 - 0.72 * r37Front);
+    material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.42, 0.75 * r37Front);
+  #endif
+  material.specularColor *= (1.0 - 0.46 * r37Front);
+  material.specularColorBlended *= (1.0 - 0.46 * r37Front);
 }`,
       )
       .replace(
