@@ -24,9 +24,9 @@ export const GALLERY_POLISH = {
   /** Colour over the floor's and the sand's maps: warmer and deeper than the pale stone as painted. */
   floorTint: [0.8, 0.6, 0.42] as readonly [number, number, number],
   sandTint: [0.86, 0.66, 0.46] as readonly [number, number, number],
-  /** Contact shade round a plinth: darkest share of light kept at the foot, and its reach (m). */
-  plinthContactKeep: 0.22,
-  plinthContactReachM: 0.34,
+  /** Contact shade round a plinth: soft weighted ambient occlusion (no harsh black outline). */
+  plinthContactKeep: 0.46,
+  plinthContactReachM: 0.42,
   /** Contact shade on a plinth's top round the king's base: half-size of the base (m), keep, reach. */
   kingBaseHalfM: [0.47, 0.4] as readonly [number, number],
   kingContactKeep: 0.25,
@@ -213,7 +213,9 @@ export function applyGalleryGrounding(
         for ( int i = 0; i < 16; i ++ ) {
           vec2 gq = abs( vGalleryPoolPos.xz - uPoolPlinth[ i ].xy ) - uPoolPlinth[ i ].zw;
           float gd = length( max( gq, 0.0 ) );
-          galleryContact = min( galleryContact, mix( uPoolContact.x, 1.0, 1.0 - exp( - gd / uPoolContact.y ) ) );
+          float gBroad = mix( 0.72, 1.0, 1.0 - exp( - gd / 0.54 ) );
+          float gCrease = mix( uPoolContact.x, 1.0, 1.0 - exp( - gd / 0.12 ) );
+          galleryContact = min( galleryContact, min( gBroad, gCrease ) );
         }
         float galleryFore = mix( ${GALLERY_POLISH.foreKeep.toFixed(3)}, 1.0, smoothstep( ${(-GALLERY_POLISH.foreFromZ).toFixed(3)}, ${(-GALLERY_POLISH.foreToZ).toFixed(3)}, - vGalleryPoolPos.z ) );
         float galleryLive = uPoolShape.w * galleryContact * galleryFore;
@@ -227,6 +229,9 @@ export function applyGalleryGrounding(
           galleryNear = min( galleryNear, length( max( gq, 0.0 ) ) );
         }
         galleryGround = mix( 1.0, mix( uPoolContact.z, 1.0, 1.0 - exp( - galleryNear / uPoolContact.w ) ), galleryTop );
+        // Soft bottom-edge weight grounding where heavy plinth stone meets sand (never a black outline)
+        float plinthBotT = 1.0 - smoothstep( 0.0, 0.16, max( 0.0, vGalleryPoolPos.y + 3.45 ) );
+        galleryGround *= mix( 1.0, 0.74, plinthBotT * plinthBotT );
         float galleryFore = 1.0;
         float galleryLive = galleryGround;`;
     shader.fragmentShader = shader.fragmentShader
