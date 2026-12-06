@@ -125,8 +125,6 @@ final 7/7. Still D: the same light on the floor's `20f39f29` (its pillars' secon
 
 - top third: 19.8, under 10: 30% | 17.5, 46% | 17.3, 47%
 - its sides: 22.9 | 19.6 | 19.4
-- its middle: 11.9 | 12.1 | 12.1
-- middle third: 27.9 | 26.3 | 26.8
 - bottom third: 31.6 | 22.6 | 21.9
 - patches beside the fires: 74.3 | 65.4 | 64.9
 - gaps between them: 57.7 | 37.6 | 37.6
@@ -135,12 +133,11 @@ final 7/7. Still D: the same light on the floor's `20f39f29` (its pillars' secon
 - soffits: 24.8, 24.1 | 24.0, 21.6 | 24.4, 21.8
 - first upper bands: 20.4, 20.5 | 19.1, 20.7 | 16.6, 18.2
 - first flaring tops: 18.4, 17.7 | 28.4, 24.5 | 31.4, 31.6
-- second pillars: 22.7, 22.6 | tops 16.5, 19.9, bands 24.4, 24.1 | tops 17.4, 20.2, bands 21.6, 22.8
+- second pillars' bands: 22.7, 22.6 | 24.4, 24.1 | 21.6, 22.8
 - pale threads: 0.063 | 0.052 | 0.060
-- whole: 26.4 | 22.1 | 22.0
 - in D as in A: plinths 16.6, 16.0; front corners 12.4, 13.9; flame rule 0.65; far end 0.8; kings within 0.2
 
-Reading. The floor's mended pillars moved my capitals' values again: the first tops stand further over LOOK's, the first bands under. The paving fell further. The speckles I saw on the first pillars' foot bands in A are gone in D. I made no retune after D: the round's time is up.
+Reading. The floor's mended pillars moved my capitals' values again: the first tops stand further over LOOK's, the first bands under. The speckles I saw on the first pillars' foot bands in A are gone in D. I made no retune after D: the round's time is up.
 
 The gallery's tests on the join with `20f39f29`: 50 of 51, the same one failing. The gates stand at `f2369fc7`.
 
