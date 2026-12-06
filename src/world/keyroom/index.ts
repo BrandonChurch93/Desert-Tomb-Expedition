@@ -103,6 +103,55 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const codeSlabGeometry = (built.meshes.find((m) => m.name === 'keyroom_spiked_slab') as THREE.Mesh).geometry;
 
   const group = new THREE.Group();
+  // ROUND 22 DIAGNOSTIC (work branch agent/keyroom-diag-r22 only, never merged): what the page holds, read from the
+  // key room's own group upward. Nothing is drawn or changed. Asked by out/work/keyroom_r22 tools through the page.
+  (globalThis as unknown as { __KR_DIAG__?: unknown }).__KR_DIAG__ = (pixels?: Array<[number, number]>, w = 128, h = 72) => {
+    let root: THREE.Object3D = group;
+    while (root.parent) root = root.parent;
+    const path = (o: THREE.Object3D): string => {
+      const names: string[] = [];
+      let q: THREE.Object3D | null = o;
+      while (q && names.length < 4) { names.push(q.name || q.type); q = q.parent; }
+      return names.join(' < ');
+    };
+    const shown = (o: THREE.Object3D): boolean => { let q: THREE.Object3D | null = o; while (q) { if (!q.visible) return false; q = q.parent; } return true; };
+    const lightsOrder: unknown[] = [];
+    let objects = 0;
+    let meshes = 0;
+    const idOrder: number[] = [];
+    root.traverse((o) => {
+      objects++;
+      if ((o as THREE.Mesh).isMesh) meshes++;
+      if (objects <= 4000) idOrder.push(o.id);
+      const l = o as THREE.Light;
+      if (l.isLight) lightsOrder.push({ type: l.type, path: path(l), id: l.id, shown: shown(l), intensity: l.intensity, color: l.color.getHex(), distance: (l as THREE.PointLight).distance ?? null, p: [l.position.x, l.position.y, l.position.z] });
+    });
+    const rootChildren = root.children.map((c) => `${c.id}:${c.name || c.type}`);
+    // the gold things' mirrors: each material's reflection picture, by its number (numbers rise in the order the pictures were made)
+    const mirrorsSeen = new Set<number>();
+    const mirrors: Array<{ path: string; picture: number; share: number }> = [];
+    root.traverse((o) => {
+      const m = (o as THREE.Mesh).material as unknown as { id: number; envMap?: { id: number } | null; envMapIntensity?: number } | undefined;
+      if (!(o as THREE.Mesh).isMesh || !m || Array.isArray(m) || !m.envMap || mirrorsSeen.has(m.id)) return;
+      mirrorsSeen.add(m.id);
+      mirrors.push({ path: path(o), picture: m.envMap.id, share: m.envMapIntensity ?? 0 });
+    });
+    mirrors.sort((a, b) => a.picture - b.picture);
+    const picks: unknown[] = [];
+    if (pixels && pixels.length) {
+      const cam = new THREE.PerspectiveCamera(61.84, w / h, 0.05, 400);
+      cam.position.set(0.0, -2.014, -71.277);
+      cam.lookAt(0.0, -0.918, -81.217);
+      cam.updateMatrixWorld(true);
+      const ray = new THREE.Raycaster();
+      for (const [x, y] of pixels) {
+        ray.setFromCamera(new THREE.Vector2(((x + 0.5) / w) * 2 - 1, 1 - ((y + 0.5) / h) * 2), cam);
+        const hits = ray.intersectObject(root, true).filter((i) => shown(i.object) && (i.object as THREE.Mesh).isMesh).slice(0, 3);
+        picks.push({ x, y, hits: hits.map((i) => ({ path: path(i.object), id: i.object.id, material: Array.isArray((i.object as THREE.Mesh).material) ? 'many' : `${((i.object as THREE.Mesh).material as unknown as { id: number })?.id}:${((i.object as THREE.Mesh).material as THREE.Material)?.name}`, renderOrder: i.object.renderOrder, d: i.distance, p: [i.point.x, i.point.y, i.point.z] })) });
+      }
+    }
+    return { objects, meshes, rootChildren, lightsOrder, idOrder, picks, mirrors };
+  };
   group.name = `area_${KEYROOM_AREA_ID}_${KEYROOM_UNIT}`;
   group.userData = {
     isStandIn: true,
