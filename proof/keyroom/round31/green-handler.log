@@ -1,0 +1,17 @@
+# Round 31, with the fix: the handler test file. 14:22:35 MT
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+ ✓ src/world/keyroom/takeFrameHandler.test.ts (24 tests) 22035ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the key room going in: the inventory holds the lit torch in the other hand; recorded as it stands, the engine mounts and lights nothing  3097ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the burial chamber just before the lift: the torch stands in the sarcophagus holder and both hands are free  1387ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > Round 30, cold against previously walked: after the lift by step() and in the take's frames the walked page reads as a cold page does  4252ms
+   ✓ the known edge, recorded as it stands and not fixed in this patch (Round 29) > a hands mount after a take frame, then a live tick: the inventory says holder while the torch mesh hangs from the hand mount, placed by world numbers  4343ms
+   ✓ Round 31: the stand-in light at the eye is a staged view's own; it does not pass into ordinary play, and one torch has one light > from a fresh walk into holder use, and the same walk after a view and a reset: never two lights, one in each holder, and both pages read alike  8014ms
+   ✓ Round 31: the stand-in light at the eye is a staged view's own; it does not pass into ordinary play, and one torch has one light > recorded as it stands: a staged view held while the walk runs on unseen keeps its own lamp when the unseen torch is set in a holder far off  529ms
+
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+   Start at  21:22:36
+   Duration  53.82s (transform 1.39s, setup 0ms, collect 31.43s, tests 22.04s, environment 0ms, prepare 64ms)
+

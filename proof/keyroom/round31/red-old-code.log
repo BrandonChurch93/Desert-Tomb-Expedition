@@ -1,0 +1,239 @@
+# Round 31 control, old code fails: the same test file against src/core/engine.ts as Round 30 left it (047993e7). 14:23:38 MT
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts (24 tests | 5 failed) 21889ms
+   ✓ normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > the page loads the take without a GPU and holds a frame for every second tick of the record 2ms
+   ✓ normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > frame 0, the burial chamber after the mask is lifted: inventory, hand mount and holder agree on the torch 4ms
+   ✓ normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > frame 450, the key room on the way back: the mask alone is held, nothing is mounted, the torch stays at its holder 3ms
+   ✓ normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > every sampled frame leaves the walk's own tools in the engine, in any order, and a frame reads the same again 23ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the key room going in: the inventory holds the lit torch in the other hand; recorded as it stands, the engine mounts and lights nothing  3116ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the burial chamber just before the lift: the torch stands in the sarcophagus holder and both hands are free  1218ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > Round 30: the walk sets the torch in the holder and its flame light burns there from that drawing on 0ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > Round 30, cold against previously walked: after the lift by step() and in the take's frames the walked page reads as a cold page does  4233ms
+   ✓ deliberate inspection, apart from normal film playback (Round 29) > setHandsMounted(true) puts the lit torch in the left hand for a take frame; taken off, the frame reads as it did before 7ms
+   × deliberate inspection, apart from normal film playback (Round 29) > an inspection still drawn earlier on the page: its stand-in light does not follow into a take frame (Round 31); recorded as it stands, the hands still's mount does 14ms
+     → expected true to be false // Object.is equality
+   ✓ the known edge, recorded as it stands and not fixed in this patch (Round 29) > a hands mount after a take frame, then a live tick: the inventory says holder while the torch mesh hangs from the hand mount, placed by world numbers  4035ms
+   ✓ Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > the cold page: frame 0 and the later return both hold the flame light on, as built, at the torch in its holder 1ms
+   ✓ Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > an earlier drawing with the torch elsewhere (the camp, a still, a seek between them) leaves nothing on the light 15ms
+   × Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > an earlier hands inspection: its look stays on the mounted torch only; mount off, the holder's light is as built again 24ms
+     → expected { tick: 19258, areaId: '9', …(25) } to deeply equal { tick: 19258, areaId: '9', …(25) }
+   ✓ Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > the holder after a reset: the light goes out with the torch back in the crate and burns again in the next frame of the take 7ms
+   ✓ Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > the holder with the torch put out: the light is off while the torch in the holder is unlit, and on again with the take's next frame 5ms
+   ✓ Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > the hands after a reset: a mount dropped by reset() leaves no hand, no mounted mesh and no carried look in the take's frames 9ms
+   ✓ Round 31: the stand-in light at the eye is a staged view's own; it does not pass into ordinary play, and one torch has one light > inside the view, as asked: each still that asks for it holds the stand-in at its own camera, as config/look.json gives it, and it is the only light of the torch 110ms
+   × Round 31: the stand-in light at the eye is a staged view's own; it does not pass into ordinary play, and one torch has one light > out of the view into the film: after every such still the take's frames read as on a cold page, the holder's flame alone 5ms
+     → gallery.look, frame 0: expected { tick: 18358, areaId: '9', …(25) } to deeply equal { tick: 18358, areaId: '9', …(25) }
+   × Round 31: the stand-in light at the eye is a staged view's own; it does not pass into ordinary play, and one torch has one light > a film frame, then a camera set by hand beside the holder: no stand-in comes back from a still drawn before 7ms
+     → expected { tick: 18358, areaId: '9', …(25) } to deeply equal { tick: 18358, areaId: '9', …(25) }
+   ✓ Round 31: the stand-in light at the eye is a staged view's own; it does not pass into ordinary play, and one torch has one light > the deliberate inspection stays: the stand-ins audit's own sequence (a still, hands off and on, a camera set) holds one light each time 4ms
+   × Round 31: the stand-in light at the eye is a staged view's own; it does not pass into ordinary play, and one torch has one light > a mount taken off at the walker's own eye leaves no lamp there: the page that drew a view before reads as the cold page 8ms
+     → expected [ …(3) ] to deeply equal [ …(3) ]
+   ✓ Round 31: the stand-in light at the eye is a staged view's own; it does not pass into ordinary play, and one torch has one light > from a fresh walk into holder use, and the same walk after a view and a reset: never two lights, one in each holder, and both pages read alike  8449ms
+   ✓ Round 31: the stand-in light at the eye is a staged view's own; it does not pass into ordinary play, and one torch has one light > recorded as it stands: a staged view held while the walk runs on unseen keeps its own lamp when the unseen torch is set in a holder far off  576ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > deliberate inspection, apart from normal film playback (Round 29) > an inspection still drawn earlier on the page: its stand-in light does not follow into a take frame (Round 31); recorded as it stands, the hands still's mount does
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:425:38
+    423|     expect(afterLook.torchHolderId).toBe('holder_sarcophagus');
+    424|     expect(afterLook.mounted).toBe(false);
+    425|     expect(afterLook.standInLightOn).toBe(false);
+       |                                      ^
+    426|     expect(afterLook.lightsForTheTorch).toBe(1);
+    427|     // the hands inspection still leaves its mount: the take frame the…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > an earlier hands inspection: its look stays on the mounted torch only; mount off, the holder's light is as built again
+AssertionError: expected { tick: 19258, areaId: '9', …(25) } to deeply equal { tick: 19258, areaId: '9', …(25) }
+
+- Expected
++ Received
+
+@@ -18,17 +18,23 @@
+      "key": "rides_at",
+      "mask": "main_hand",
+      "prybar": "rides_at",
+      "torch": "rides_at",
+    },
+-   "lightsForTheTorch": 1,
++   "lightsForTheTorch": 2,
+    "maskMeshDrawn": false,
+    "mounted": false,
+    "onAHandMount": [],
+    "stagedCamera": false,
+-   "standIn": null,
+-   "standInLightOn": false,
++   "standIn": {
++     "color": "#ff9838",
++     "decay": 2,
++     "eyeToLightM": 0.7074914927916827,
++     "intensity": 16.430908937737577,
++     "rangeM": 11.5,
++   },
++   "standInLightOn": true,
+    "tick": 19258,
+    "torchDrawn": true,
+    "torchHolderId": "holder_sarcophagus",
+    "torchLit": true,
+    "torchParent": "world tools",
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:543:25
+    541|     // The holder's own light is as on a cold page, and (Round 31) the…
+    542|     // the frame reads as on a cold page in every field.
+    543|     expect(page.last()).toEqual(coldReturn);
+       |                         ^
+    544|     expect(page.last()).toMatchObject({ flameLightOn: true, ...FLAME_A…
+    545|     expect(page.gpuDraws()).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > Round 31: the stand-in light at the eye is a staged view's own; it does not pass into ordinary play, and one torch has one light > out of the view into the film: after every such still the take's frames read as on a cold page, the holder's flame alone
+AssertionError: gallery.look, frame 0: expected { tick: 18358, areaId: '9', …(25) } to deeply equal { tick: 18358, areaId: '9', …(25) }
+
+- Expected
++ Received
+
+@@ -18,17 +18,23 @@
+      "key": "rides_at",
+      "mask": "main_hand",
+      "prybar": "rides_at",
+      "torch": "rides_at",
+    },
+-   "lightsForTheTorch": 1,
++   "lightsForTheTorch": 2,
+    "maskMeshDrawn": false,
+    "mounted": false,
+    "onAHandMount": [],
+    "stagedCamera": false,
+-   "standIn": null,
+-   "standInLightOn": false,
++   "standIn": {
++     "color": "#ff9838",
++     "decay": 2,
++     "eyeToLightM": 0.70749149279167,
++     "intensity": 15.148713334345988,
++     "rangeM": 11.5,
++   },
++   "standInLightOn": true,
+    "tick": 18358,
+    "torchDrawn": true,
+    "torchHolderId": "holder_sarcophagus",
+    "torchLit": true,
+    "torchParent": "world tools",
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:650:52
+    648|       [AFTER_LIFT_FRAME, KEY_RETURN_FRAME, LAST_FRAME].forEach((i, k) …
+    649|         page.engine.frame(i);
+    650|         expect(page.last(), `${view}, frame ${i}`).toEqual(coldFrames[…
+       |                                                    ^
+    651|       });
+    652|     }
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:648:56
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > Round 31: the stand-in light at the eye is a staged view's own; it does not pass into ordinary play, and one torch has one light > a film frame, then a camera set by hand beside the holder: no stand-in comes back from a still drawn before
+AssertionError: expected { tick: 18358, areaId: '9', …(25) } to deeply equal { tick: 18358, areaId: '9', …(25) }
+
+- Expected
++ Received
+
+@@ -18,17 +18,23 @@
+      "key": "rides_at",
+      "mask": "main_hand",
+      "prybar": "rides_at",
+      "torch": "rides_at",
+    },
+-   "lightsForTheTorch": 1,
++   "lightsForTheTorch": 2,
+    "maskMeshDrawn": false,
+    "mounted": false,
+    "onAHandMount": [],
+    "stagedCamera": true,
+-   "standIn": null,
+-   "standInLightOn": false,
++   "standIn": {
++     "color": "#ff9838",
++     "decay": 2,
++     "eyeToLightM": 0.7242071482943966,
++     "intensity": 15.148713334345988,
++     "rangeM": 11.5,
++   },
++   "standInLightOn": true,
+    "tick": 18358,
+    "torchDrawn": true,
+    "torchHolderId": "holder_sarcophagus",
+    "torchLit": true,
+    "torchParent": "world tools",
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:665:25
+    663|     cold.engine.frame(AFTER_LIFT_FRAME); cold.engine.setCamera(beside,…
+    664|     page.engine.still('gallery.look'); page.engine.frame(AFTER_LIFT_FR…
+    665|     expect(page.last()).toEqual(cold.last());
+       |                         ^
+    666|     expect(page.last()).toMatchObject({ stagedCamera: true, flameLight…
+    667|     expect(page.last().eyeToTorchM).toBeLessThan(1.5);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > Round 31: the stand-in light at the eye is a staged view's own; it does not pass into ordinary play, and one torch has one light > a mount taken off at the walker's own eye leaves no lamp there: the page that drew a view before reads as the cold page
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+@@ -100,17 +100,23 @@
+        "key": "pedestal",
+        "mask": "sarcophagus",
+        "prybar": "camp_crate",
+        "torch": "camp_crate",
+      },
+-     "lightsForTheTorch": 0,
++     "lightsForTheTorch": 1,
+      "maskMeshDrawn": false,
+      "mounted": false,
+      "onAHandMount": [],
+      "stagedCamera": false,
+-     "standIn": null,
+-     "standInLightOn": false,
++     "standIn": {
++       "color": "#ff9838",
++       "decay": 2,
++       "eyeToLightM": 0.7074914927916787,
++       "intensity": 15.489083901941292,
++       "rangeM": 11.5,
++     },
++     "standInLightOn": true,
+      "tick": 1,
+      "torchDrawn": true,
+      "torchHolderId": null,
+      "torchLit": false,
+      "torchParent": "world tools",
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:699:29
+    697|     const used = mountOnOff(page);
+    698|     const fresh = mountOnOff(cold);
+    699|     expect(used.map(shown)).toEqual(fresh.map(shown));
+       |                             ^
+    700|     expect(used[1]).toMatchObject({ stagedCamera: false, mounted: true…
+    701|     // the torch lies unlit in its crate: no light burns for it
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 19 passed (24)
+   Start at  21:23:40
+   Duration  52.86s (transform 1.38s, setup 0ms, collect 30.66s, tests 21.89s, environment 0ms, prepare 62ms)
+

@@ -1,0 +1,498 @@
+== T1 the page path: ?view=gallery.look (setDiagnostic), then the live loop (stepBlockoutLive + drawLive)
+T1a view gallery.look set, drawn
+    tick 120 area 7 walker [25.56, 0.45, 55.01] eye [0.00, -2.01, -71.28] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.93, 54.66] eye-to-light 127.89 m
+    stand-in light: exists on true 16.53 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 0.77 m
+    lights burning for the one torch: 1
+T1b one idle live tick, drawn
+    tick 121 area 7 walker [25.56, 0.45, 55.01] eye [0.00, -2.01, -71.28] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.93, 54.66] eye-to-light 127.89 m
+    stand-in light: exists on true 17.42 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 0.77 m
+    lights burning for the one torch: 1
+T1c 120 live ticks forward, drawn
+    tick 241 area 1 walker [23.00, 0.45, 54.53] eye [0.00, -2.01, -71.28] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.93, 54.66] eye-to-light 127.89 m
+    stand-in light: exists on true 17.39 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 0.77 m
+    lights burning for the one torch: 1
+== T2 the capture path: still(gallery.look), then the film frames
+T2a still gallery.look
+    tick 120 area 7 walker [25.56, 0.45, 55.01] eye [0.00, -2.01, -71.28] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.93, 54.66] eye-to-light 127.89 m
+    stand-in light: exists on true 16.53 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 0.77 m
+    lights burning for the one torch: 1
+T2b frame 0
+    tick 18358 area 9 walker [-1.31, -1.35, -111.13] eye [-1.31, -1.35, -111.13] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.00 #ffae54 16 m decay 1.65 at [-1.86, -1.50, -110.25] eye-to-light 1.04 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 39.24 m
+    lights burning for the one torch: 1
+T2c frame 450
+    tick 19258 area 9 walker [-0.07, -1.85, -75.89] eye [-0.07, -1.85, -75.89] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.54 #ffae54 16 m decay 1.65 at [-1.84, -1.50, -110.25] eye-to-light 34.40 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 4.00 m
+    lights burning for the one torch: 1
+T2d frame 1768
+    tick 21894 area 9 walker [4.59, 0.45, 28.55] eye [4.59, 0.45, 28.55] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.57 #ffae54 16 m decay 1.65 at [-1.86, -1.49, -110.25] eye-to-light 138.97 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 100.60 m
+    lights burning for the one torch: 1
+== T2x other stills, then frame 0
+T2x still gallery.test
+    tick 120 area 7 walker [25.56, 0.45, 55.01] eye [-0.02, -1.48, -70.31] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.25, -0.94, 54.66] eye-to-light 126.94 m
+    stand-in light: exists on true 16.53 #ff9838 11.5 m decay 2 at [-0.28, -1.65, -70.94] eye-to-light 0.70 m
+    lights burning for the one torch: 1
+T2x   then frame 0
+    tick 18358 area 9 walker [-1.31, -1.35, -111.13] eye [-1.31, -1.35, -111.13] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.00 #ffae54 16 m decay 1.65 at [-1.86, -1.50, -110.25] eye-to-light 1.04 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.28, -1.65, -70.94] eye-to-light 40.20 m
+    lights burning for the one torch: 1
+T2x still scorpion.test
+    tick 120 area 7 walker [25.56, 0.45, 55.01] eye [0.00, -1.85, -91.31] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.94, 54.66] eye-to-light 147.66 m
+    stand-in light: exists on true 16.53 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -91.94] eye-to-light 0.71 m
+    lights burning for the one torch: 1
+T2x   then frame 0
+    tick 18358 area 9 walker [-1.31, -1.35, -111.13] eye [-1.31, -1.35, -111.13] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.00 #ffae54 16 m decay 1.65 at [-1.86, -1.50, -110.25] eye-to-light 1.04 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -91.94] eye-to-light 19.22 m
+    lights burning for the one torch: 1
+T2x still burial.mask.close
+    tick 120 area 7 walker [25.56, 0.45, 55.01] eye [-0.34, -2.02, -110.93] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.94, 54.66] eye-to-light 167.13 m
+    stand-in light: exists on true 16.53 #ff9838 11.5 m decay 2 at [-0.15, -1.15, -111.40] eye-to-light 1.01 m
+    lights burning for the one torch: 1
+T2x   then frame 0
+    tick 18358 area 9 walker [-1.31, -1.35, -111.13] eye [-1.31, -1.35, -111.13] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.00 #ffae54 16 m decay 1.65 at [-1.86, -1.50, -110.25] eye-to-light 1.04 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.15, -1.15, -111.40] eye-to-light 1.21 m
+    lights burning for the one torch: 1
+T2x still gallery.king2.face
+    tick 120 area 7 walker [25.56, 0.45, 55.01] eye [0.00, -1.90, -78.30] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.94, 54.66] eye-to-light 134.81 m
+    stand-in light: exists on true 16.53 #ff9838 11.5 m decay 2 at [0.51, -1.65, -78.64] eye-to-light 0.66 m
+    lights burning for the one torch: 1
+T2x   then frame 0
+    tick 18358 area 9 walker [-1.31, -1.35, -111.13] eye [-1.31, -1.35, -111.13] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.00 #ffae54 16 m decay 1.65 at [-1.86, -1.50, -110.25] eye-to-light 1.04 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.51, -1.65, -78.64] eye-to-light 32.53 m
+    lights burning for the one torch: 1
+T2x still mechanisms.keyroom
+    tick 120 area 7 walker [25.56, 0.45, 55.01] eye [1.15, -1.72, -66.75] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.94, 54.66] eye-to-light 123.23 m
+    stand-in light: exists on true 16.53 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 0.68 m
+    lights burning for the one torch: 1
+T2x   then frame 0
+    tick 18358 area 9 walker [-1.31, -1.35, -111.13] eye [-1.31, -1.35, -111.13] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.00 #ffae54 16 m decay 1.65 at [-1.86, -1.50, -110.25] eye-to-light 1.04 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 44.17 m
+    lights burning for the one torch: 1
+T2x still keyroom.test
+    tick 120 area 6 walker [25.56, 0.45, 55.01] eye [-0.08, -1.97, -65.75] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.94, 54.66] eye-to-light 122.47 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 1.43 m
+    lights burning for the one torch: 0
+T2x   then frame 0
+    tick 18358 area 9 walker [-1.31, -1.35, -111.13] eye [-1.31, -1.35, -111.13] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.00 #ffae54 16 m decay 1.65 at [-1.86, -1.50, -110.25] eye-to-light 1.04 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 44.17 m
+    lights burning for the one torch: 1
+T2x still burial.test
+    tick 120 area 8 walker [25.56, 0.45, 55.01] eye [-0.01, -0.42, -102.84] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.94, 54.66] eye-to-light 159.07 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 35.87 m
+    lights burning for the one torch: 0
+T2x   then frame 0
+    tick 18358 area 9 walker [-1.31, -1.35, -111.13] eye [-1.31, -1.35, -111.13] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.00 #ffae54 16 m decay 1.65 at [-1.86, -1.50, -110.25] eye-to-light 1.04 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 44.17 m
+    lights burning for the one torch: 1
+T2x still exterior.camp
+    tick 0 area 1 walker [25.56, 0.45, 55.01] eye [24.50, 0.15, 56.12] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.94, 54.66] eye-to-light 2.89 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 125.44 m
+    lights burning for the one torch: 0
+T2x   then frame 0
+    tick 18358 area 9 walker [-1.31, -1.35, -111.13] eye [-1.31, -1.35, -111.13] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.00 #ffae54 16 m decay 1.65 at [-1.86, -1.50, -110.25] eye-to-light 1.04 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 44.17 m
+    lights burning for the one torch: 1
+== T4 hands inspection, then off, then film / live
+T4a still hands.test
+    tick 120 area 7 walker [25.56, 0.45, 55.01] eye [0.00, -1.85, -78.20] customCamera yes
+    torch camp_crate lit false holder null mesh left hand mount drawn true at [-0.24, -2.09, -78.78]
+    carriedTorchActive true mounted true handsDrawn true
+    flame light: on true 16.53 #ff9838 11.5 m decay 2 at [-0.27, -1.80, -78.86] eye-to-light 0.72 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 11.21 m
+    lights burning for the one torch: 1
+T4b setHandsMounted(false), drawn (still the view camera)
+    tick 120 area 7 walker [25.56, 0.45, 55.01] eye [0.00, -1.85, -78.20] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [0.00, -0.08, 0.00]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ff9838 11.5 m decay 2 at [0.00, 0.22, -0.00] eye-to-light 78.23 m
+    stand-in light: exists on true 16.53 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -78.83] eye-to-light 0.71 m
+    lights burning for the one torch: 1
+T4c frame 0
+    tick 18358 area 9 walker [-1.31, -1.35, -111.13] eye [-1.31, -1.35, -111.13] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.00 #ffae54 16 m decay 1.65 at [-1.86, -1.50, -110.25] eye-to-light 1.04 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -78.83] eye-to-light 32.31 m
+    lights burning for the one torch: 1
+T4d reset, drawn
+    tick 0 area 1 walker [25.56, 0.45, 55.01] eye [25.56, 0.45, 55.01] customCamera no
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.94, 54.66] eye-to-light 3.59 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -78.83] eye-to-light 136.32 m
+    lights burning for the one torch: 0
+T4e frame 0 after reset
+    tick 18358 area 9 walker [-1.31, -1.35, -111.13] eye [-1.31, -1.35, -111.13] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.00 #ffae54 16 m decay 1.65 at [-1.86, -1.50, -110.25] eye-to-light 1.04 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -78.83] eye-to-light 32.31 m
+    lights burning for the one torch: 1
+== T3 still(gallery.look), then the walk by step() (autopilot), no reset between
+T3a still gallery.look
+    tick 120 area 7 walker [25.56, 0.45, 55.01] eye [0.00, -2.01, -71.28] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.93, 54.66] eye-to-light 127.89 m
+    stand-in light: exists on true 16.53 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 0.77 m
+    lights burning for the one torch: 1
+T3 step to tick 121: torch camp_crate/false holder null
+    tick 121 area 7 walker [25.54, 0.45, 54.99] eye [0.00, -2.01, -71.28] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.93, 54.66] eye-to-light 127.89 m
+    stand-in light: exists on true 17.42 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 0.77 m
+    lights burning for the one torch: 1
+T3 step to tick 799: torch other_hand/false holder null
+    tick 799 area 7 walker [22.99, 0.45, 54.95] eye [0.00, -2.01, -71.28] customCamera yes
+    torch other_hand lit false holder null mesh world tools drawn false at [22.74, -0.05, 54.65]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.75, 0.25, 54.65] eye-to-light 127.98 m
+    stand-in light: exists on true 15.71 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 0.77 m
+    lights burning for the one torch: 1
+T3 step to tick 1468: torch other_hand/true holder null
+    tick 1468 area 1 walker [24.80, 0.45, 52.95] eye [0.00, -2.01, -71.28] customCamera yes
+    torch other_hand lit true holder null mesh world tools drawn false at [24.55, -0.05, 52.65]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [24.55, 0.25, 52.65] eye-to-light 126.36 m
+    stand-in light: exists on true 17.09 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 0.77 m
+    lights burning for the one torch: 1
+T3 step to tick 4508: torch door_seal_holder/true holder holder_door_seal
+    tick 4508 area 1 walker [0.00, 1.55, 1.10] eye [0.00, -2.01, -71.28] customCamera yes
+    torch door_seal_holder lit true holder holder_door_seal mesh world tools drawn true at [0.85, 0.85, 1.10]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on true 10.03 #ffae54 16 m decay 1.65 at [0.86, 1.15, 1.10] eye-to-light 72.45 m
+    stand-in light: exists on true 16.51 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 0.77 m
+    lights burning for the one torch: 2
+T3 step to tick 5652: torch other_hand/true holder null
+    tick 5652 area 2 walker [0.00, 1.55, 1.10] eye [0.00, -2.01, -71.28] customCamera yes
+    torch other_hand lit true holder null mesh world tools drawn false at [-0.25, 1.05, 0.80]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [-0.24, 1.35, 0.80] eye-to-light 72.16 m
+    stand-in light: exists on true 15.80 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 0.77 m
+    lights burning for the one torch: 1
+T3 step to tick 15693: torch other_hand/true holder null
+    tick 15693 area 5 walker [0.00, -1.85, -64.80] eye [0.00, -2.01, -71.28] customCamera yes
+    torch other_hand lit true holder null mesh world tools drawn false at [-0.25, -2.35, -65.10]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [-0.24, -2.05, -65.10] eye-to-light 6.19 m
+    stand-in light: exists on true 14.71 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 0.77 m
+    lights burning for the one torch: 1
+T3 step to tick 20712: torch rides_at/true holder holder_sarcophagus
+    tick 20712 area 8 walker [-1.31, -1.35, -110.25] eye [0.00, -2.01, -71.28] customCamera yes
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on true 10.03 #ffae54 16 m decay 1.65 at [-1.84, -1.50, -110.25] eye-to-light 39.02 m
+    stand-in light: exists on true 14.34 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 0.77 m
+    lights burning for the one torch: 2
+== T6 fresh page, the walk by step() into holder use
+T6a fresh page drawn
+    tick 0 area 1 walker [25.56, 0.45, 55.01] eye [25.56, 0.45, 55.01] customCamera no
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.93, 54.66] eye-to-light 3.59 m
+    stand-in light: not made
+    lights burning for the one torch: 0
+T6 step to tick 1: torch camp_crate/false holder null
+    tick 1 area 1 walker [25.54, 0.45, 54.99] eye [25.54, 0.45, 54.99] customCamera no
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.93, 54.66] eye-to-light 3.57 m
+    stand-in light: not made
+    lights burning for the one torch: 0
+T6 step to tick 679: torch other_hand/false holder null
+    tick 679 area 1 walker [22.99, 0.45, 54.95] eye [22.99, 0.45, 54.95] customCamera no
+    torch other_hand lit false holder null mesh world tools drawn false at [22.74, -0.05, 54.65]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.75, 0.25, 54.65] eye-to-light 0.43 m
+    stand-in light: not made
+    lights burning for the one torch: 0
+T6 step to tick 1348: torch other_hand/true holder null
+    tick 1348 area 1 walker [24.80, 0.45, 52.95] eye [24.80, 0.45, 52.95] customCamera no
+    torch other_hand lit true holder null mesh world tools drawn false at [24.55, -0.05, 52.65]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [24.55, 0.25, 52.65] eye-to-light 0.43 m
+    stand-in light: not made
+    lights burning for the one torch: 0
+T6 step to tick 4388: torch door_seal_holder/true holder holder_door_seal
+    tick 4388 area 1 walker [0.00, 1.55, 1.10] eye [0.00, 1.55, 1.10] customCamera no
+    torch door_seal_holder lit true holder holder_door_seal mesh world tools drawn true at [0.85, 0.85, 1.10]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.03 #ffae54 16 m decay 1.65 at [0.86, 1.15, 1.10] eye-to-light 0.95 m
+    stand-in light: not made
+    lights burning for the one torch: 1
+T6 step to tick 5532: torch other_hand/true holder null
+    tick 5532 area 2 walker [0.00, 1.55, 1.10] eye [0.00, 1.55, 1.10] customCamera no
+    torch other_hand lit true holder null mesh world tools drawn false at [-0.25, 1.05, 0.80]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [-0.24, 1.35, 0.80] eye-to-light 0.43 m
+    stand-in light: not made
+    lights burning for the one torch: 0
+T6 step to tick 15693: torch other_hand/true holder null
+    tick 15693 area 6 walker [-0.50, -1.85, -67.20] eye [-0.50, -1.85, -67.20] customCamera no
+    torch other_hand lit true holder null mesh world tools drawn false at [-0.75, -2.35, -67.50]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [-0.74, -2.05, -67.50] eye-to-light 0.43 m
+    stand-in light: not made
+    lights burning for the one torch: 0
+T6 step to tick 20592: torch rides_at/true holder holder_sarcophagus
+    tick 20592 area 8 walker [-1.31, -1.35, -110.25] eye [-1.31, -1.35, -110.25] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.03 #ffae54 16 m decay 1.65 at [-1.84, -1.50, -110.25] eye-to-light 0.55 m
+    stand-in light: not made
+    lights burning for the one torch: 1
+== T6m the same page: mount asked for, taken off, with the torch in the holder
+T6m setHandsMounted(true), drawn
+    tick 21100 area 9 walker [-0.68, -1.35, -109.33] eye [-0.68, -1.35, -109.33] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh left hand mount drawn true at [-0.27, -1.63, -108.88]
+    carriedTorchActive true mounted true handsDrawn true
+    flame light: on true 14.93 #ff9838 11.5 m decay 2 at [-0.21, -1.36, -108.78] eye-to-light 0.72 m
+    stand-in light: not made
+    lights burning for the one torch: 1
+T6m setHandsMounted(false), drawn
+    tick 21100 area 9 walker [-0.68, -1.35, -109.33] eye [-0.68, -1.35, -109.33] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [0.00, -0.08, 0.00]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [0.00, 0.22, -0.00] eye-to-light 109.34 m
+    stand-in light: not made
+    lights burning for the one torch: 0
+== T7 every still that can be asked for: what it sets, and what frame 0 then holds
+T7 gallery.look           in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 gallery.test           in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 hands.test             in the view: asked true custom camera yes torch camp_crate/false/null mounted true flame on 16.53 #ff9838 11.5 2 stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 scorpion.test          in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 camp.test              in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 front.test             in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 ramp.test              in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 bridge.test            in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 keyroom.test           in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 ramp.s03               in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 burial.test            in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 burial.walker          in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 burial.mask.close      in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 burial.mummy.close     in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 bridge.fit             in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 camp.fit               in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 keyroom.fit            in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 scorpion.fit           in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 escape.s12             in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 escape.s13a            in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 escape.s13b            in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 exterior.camp          in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 exterior.front         in the view: asked false custom camera yes torch camp_crate/false/null mounted false flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 gallery.king1.close    in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 gallery.king2.close    in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 gallery.king2.face     in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 gallery.king3.close    in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 gallery.king3.feet     in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 gallery.king4.close    in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 gallery.king5.close    in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 gallery.king6.close    in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 gallery.king7.close    in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 gallery.king7.front    in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 gallery.king8.close    in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 mechanisms.keyroom     in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 pillars.s04            in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 props.brush            in the view: asked false custom camera yes torch camp_crate/false/null mounted true flame off stand-in off
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 treasury.s05           in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 corridors.pillars      in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+T7 corridors.gallery      in the view: asked true custom camera yes torch camp_crate/false/null mounted false flame off stand-in on 16.53 #ff9838 11.5 2
+                          then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+== T8 a still earlier on the page, reset, then a mount asked for and taken off at the walker's own eye (no staged camera)
+T8a still gallery.look, reset, drawn
+    tick 0 area 1 walker [25.56, 0.45, 55.01] eye [25.56, 0.45, 55.01] customCamera no
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [22.26, -0.94, 54.66] eye-to-light 3.59 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 129.53 m
+    lights burning for the one torch: 0
+T8b setHandsMounted(true), drawn
+    tick 0 area 1 walker [25.56, 0.45, 55.01] eye [25.56, 0.45, 55.01] customCamera no
+    torch camp_crate lit false holder null mesh left hand mount drawn true at [24.96, 0.17, 55.14]
+    carriedTorchActive true mounted true handsDrawn true
+    flame light: on true 16.39 #ff9838 11.5 m decay 2 at [24.85, 0.44, 55.15] eye-to-light 0.72 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 129.53 m
+    lights burning for the one torch: 1
+T8c setHandsMounted(false), one idle tick, drawn
+    tick 1 area 1 walker [25.56, 0.45, 55.01] eye [25.56, 0.45, 55.01] customCamera no
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ff9838 11.5 m decay 2 at [22.26, -0.93, 54.66] eye-to-light 3.59 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 129.53 m
+    lights burning for the one torch: 0
+== T9 the stand-ins audit's own sequence (tools/standins-audit-stop1.mjs): still gallery.look, hands off/on, setCamera
+T9a hands off, camera at the gallery holder, drawn
+    tick 120 area 7 walker [25.56, 0.45, 55.01] eye [-2.20, -1.85, -73.00] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [22.40, -0.94, 54.39]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ff9838 11.5 m decay 2 at [22.26, -0.93, 54.66] eye-to-light 129.98 m
+    stand-in light: exists on true 16.53 #ff9838 11.5 m decay 2 at [-2.82, -1.65, -72.74] eye-to-light 0.71 m
+    lights burning for the one torch: 1
+T9b hands on, drawn
+    tick 120 area 7 walker [25.56, 0.45, 55.01] eye [-2.20, -1.85, -73.00] customCamera yes
+    torch camp_crate lit false holder null mesh left hand mount drawn true at [-2.75, -2.15, -72.76]
+    carriedTorchActive true mounted true handsDrawn true
+    flame light: on true 16.53 #ff9838 11.5 m decay 2 at [-2.87, -1.88, -72.73] eye-to-light 0.72 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-2.82, -1.65, -72.74] eye-to-light 0.71 m
+    lights burning for the one torch: 1
+T9c hands off again, drawn
+    tick 120 area 7 walker [25.56, 0.45, 55.01] eye [0.00, -1.85, -80.00] customCamera yes
+    torch camp_crate lit false holder null mesh world tools drawn true at [0.00, -0.08, 0.00]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ff9838 11.5 m decay 2 at [0.00, 0.22, -0.00] eye-to-light 80.03 m
+    stand-in light: exists on true 16.53 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -80.63] eye-to-light 0.71 m
+    lights burning for the one torch: 1
+== T10 fresh walk to the holder, mount asked for and taken off, then one live tick
+T10a walked, drawn
+    tick 20700 area 8 walker [-1.31, -1.35, -110.25] eye [-1.31, -1.35, -110.25] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.03 #ffae54 16 m decay 1.65 at [-1.84, -1.50, -110.25] eye-to-light 0.55 m
+    stand-in light: not made
+    lights burning for the one torch: 1
+T10b setHandsMounted(true), drawn
+    tick 20700 area 8 walker [-1.31, -1.35, -110.25] eye [-1.31, -1.35, -110.25] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh left hand mount drawn true at [-1.83, -1.63, -110.56]
+    carriedTorchActive true mounted true handsDrawn true
+    flame light: on true 17.39 #ff9838 11.5 m decay 2 at [-1.92, -1.36, -110.63] eye-to-light 0.72 m
+    stand-in light: not made
+    lights burning for the one torch: 1
+T10c setHandsMounted(false), drawn
+    tick 20700 area 8 walker [-1.31, -1.35, -110.25] eye [-1.31, -1.35, -110.25] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [0.00, -0.08, 0.00]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on false 0.00 #ffae54 16 m decay 1.65 at [0.00, 0.22, -0.00] eye-to-light 110.27 m
+    stand-in light: not made
+    lights burning for the one torch: 0
+T10d one idle live tick, drawn
+    tick 20701 area 8 walker [-1.31, -1.35, -110.25] eye [-1.31, -1.35, -110.25] customCamera no
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive true mounted false handsDrawn false
+    flame light: on true 10.03 #ffae54 16 m decay 1.65 at [-1.84, -1.50, -110.25] eye-to-light 0.55 m
+    stand-in light: not made
+    lights burning for the one torch: 1
+== T11 a film frame, then a camera set by hand beside the sarcophagus holder: a cold page against a page that drew a still first
+T11a cold page: frame 0, setCamera, drawn
+    tick 18358 area 9 walker [-1.31, -1.35, -111.13] eye [-0.60, -1.40, -110.25] customCamera yes
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.00 #ffae54 16 m decay 1.65 at [-1.86, -1.50, -110.25] eye-to-light 1.26 m
+    stand-in light: not made
+    lights burning for the one torch: 1
+T11b after still gallery.look: frame 0, setCamera, drawn
+    tick 18358 area 9 walker [-1.31, -1.35, -111.13] eye [-0.60, -1.40, -110.25] customCamera yes
+    torch rides_at lit true holder holder_sarcophagus mesh world tools drawn true at [-1.85, -1.80, -110.25]
+    carriedTorchActive false mounted false handsDrawn false
+    flame light: on true 10.00 #ffae54 16 m decay 1.65 at [-1.86, -1.50, -110.25] eye-to-light 1.26 m
+    stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 38.35 m
+    lights burning for the one torch: 1

@@ -1,0 +1,234 @@
+34c34
+<     carriedTorchActive true mounted false handsDrawn false
+---
+>     carriedTorchActive false mounted false handsDrawn false
+36,37c36,37
+<     stand-in light: exists on true 15.15 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 0.71 m
+<     lights burning for the one torch: 2
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 39.24 m
+>     lights burning for the one torch: 1
+41c41
+<     carriedTorchActive true mounted false handsDrawn false
+---
+>     carriedTorchActive false mounted false handsDrawn false
+43,44c43,44
+<     stand-in light: exists on true 16.43 #ff9838 11.5 m decay 2 at [0.20, -1.65, -75.27] eye-to-light 0.71 m
+<     lights burning for the one torch: 2
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 4.00 m
+>     lights burning for the one torch: 1
+48c48
+<     carriedTorchActive true mounted false handsDrawn false
+---
+>     carriedTorchActive false mounted false handsDrawn false
+50,51c50,51
+<     stand-in light: exists on true 14.47 #ff9838 11.5 m decay 2 at [5.16, 0.65, 28.92] eye-to-light 0.71 m
+<     lights burning for the one torch: 2
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 100.60 m
+>     lights burning for the one torch: 1
+63c63
+<     carriedTorchActive true mounted false handsDrawn false
+---
+>     carriedTorchActive false mounted false handsDrawn false
+65,66c65,66
+<     stand-in light: exists on true 15.15 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 0.71 m
+<     lights burning for the one torch: 2
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.28, -1.65, -70.94] eye-to-light 40.20 m
+>     lights burning for the one torch: 1
+77c77
+<     carriedTorchActive true mounted false handsDrawn false
+---
+>     carriedTorchActive false mounted false handsDrawn false
+79,80c79,80
+<     stand-in light: exists on true 15.15 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 0.71 m
+<     lights burning for the one torch: 2
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -91.94] eye-to-light 19.22 m
+>     lights burning for the one torch: 1
+91c91
+<     carriedTorchActive true mounted false handsDrawn false
+---
+>     carriedTorchActive false mounted false handsDrawn false
+93,94c93,94
+<     stand-in light: exists on true 15.15 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 0.71 m
+<     lights burning for the one torch: 2
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.15, -1.15, -111.40] eye-to-light 1.21 m
+>     lights burning for the one torch: 1
+105c105
+<     carriedTorchActive true mounted false handsDrawn false
+---
+>     carriedTorchActive false mounted false handsDrawn false
+107,108c107,108
+<     stand-in light: exists on true 15.15 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 0.71 m
+<     lights burning for the one torch: 2
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.51, -1.65, -78.64] eye-to-light 32.53 m
+>     lights burning for the one torch: 1
+119c119
+<     carriedTorchActive true mounted false handsDrawn false
+---
+>     carriedTorchActive false mounted false handsDrawn false
+121,122c121,122
+<     stand-in light: exists on true 15.15 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 0.71 m
+<     lights burning for the one torch: 2
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 44.17 m
+>     lights burning for the one torch: 1
+128c128
+<     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 46.03 m
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 1.43 m
+135c135
+<     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 0.71 m
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 44.17 m
+142c142
+<     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 9.08 m
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 35.87 m
+149c149
+<     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 0.71 m
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 44.17 m
+156c156
+<     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 169.89 m
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 125.44 m
+163c163
+<     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 0.71 m
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 44.17 m
+171c171
+<     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 33.60 m
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [0.52, -1.65, -67.00] eye-to-light 11.21 m
+183c183
+<     carriedTorchActive true mounted false handsDrawn false
+---
+>     carriedTorchActive false mounted false handsDrawn false
+185,186c185,186
+<     stand-in light: exists on true 15.15 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 0.71 m
+<     lights burning for the one torch: 2
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -78.83] eye-to-light 32.31 m
+>     lights burning for the one torch: 1
+192c192
+<     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 168.96 m
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -78.83] eye-to-light 136.32 m
+199c199
+<     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-1.57, -1.15, -111.75] eye-to-light 0.71 m
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -78.83] eye-to-light 32.31 m
+332c332
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+334c334
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+336c336
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+338c338
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+356c356
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+358c358
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+366c366
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+378c378
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+380c380
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+382c382
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+384c384
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+386c386
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+388c388
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+390c390
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+392c392
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+394c394
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+396c396
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+398c398
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+400c400
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+402c402
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+406c406
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+408c408
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+410c410
+<                           then frame 0: asked true flame on #ffae54 stand-in on -> lights for the one torch 2
+---
+>                           then frame 0: asked false flame on #ffae54 stand-in off -> lights for the one torch 1
+431,432c431,432
+<     stand-in light: exists on true 15.49 #ff9838 11.5 m decay 2 at [24.89, 0.65, 55.15] eye-to-light 0.71 m
+<     lights burning for the one torch: 1
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 129.53 m
+>     lights burning for the one torch: 0
+495c495
+<     carriedTorchActive true mounted false handsDrawn false
+---
+>     carriedTorchActive false mounted false handsDrawn false
+497,498c497,498
+<     stand-in light: exists on true 15.15 #ff9838 11.5 m decay 2 at [-1.23, -1.15, -109.99] eye-to-light 0.72 m
+<     lights burning for the one torch: 2
+---
+>     stand-in light: exists on false 0.00 #ff9838 11.5 m decay 2 at [-0.26, -1.65, -71.90] eye-to-light 38.35 m
+>     lights burning for the one torch: 1

@@ -1,0 +1,26 @@
+diff --git a/src/core/engine.ts b/src/core/engine.ts
+index cbb1f664..5b2c17bd 100644
+--- a/src/core/engine.ts
++++ b/src/core/engine.ts
+@@ -1225,7 +1225,10 @@ export class Engine {
+         this.carriedTorchLight.visible = false;
+       }
+       setCarriedFlameBurning(torchIntensity > 0);
+-    } else if (this.carriedTorchActive && this.carriedTorchLight) {
++    } else if (this.carriedTorchActive && this.carriedTorchLight && this.customCamera !== null) {
++      // The stand-in light at the eye belongs to a staged view (a camera set for it), where no hand is drawn. At the
++      // walker's own eye it does not burn: there the one torch lights from where it is, in a holder or in a mounted
++      // hand, so a view drawn earlier on the page leaves no second light in ordinary play.
+       computeStandInTorchPosition(this.camera, this.carriedTorchLight.position);
+       this.carriedTorchLight.color.setHex(CARRIED_TORCH_COLOR);
+       this.carriedTorchLight.intensity = torchIntensity;
+@@ -2132,6 +2135,9 @@ export class Engine {
+       this.customCamera = null;
+       this.readingTestView = null;
+       this.readingTestCamera = null;
++      // The film's own frame ends a staged view's request for the stand-in light, as reset() and the other views
++      // end it: a camera set by hand afterwards does not bring that light back. A deliberate hands mount stays.
++      if (!this.mountedToolsInHands) this.carriedTorchActive = false;
+       const w = this.walkSim.state.walker;
+       w.x = snap.x;
+       w.y = snap.y;

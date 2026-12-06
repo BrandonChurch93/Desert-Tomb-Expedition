@@ -1,0 +1,260 @@
+import { afterAll, describe, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
+import cfg from '../../../config/showcase.json';
+import { BlockoutScene } from '../../scenes/blockout';
+import { Engine } from '../../core/engine';
+import { ALL_TOOL_IDS, IRON_TORCH_HOLDERS } from '../../hands/tools';
+import { recordEscapeWalkTake } from '../../walk/simulation';
+import { CARRIED_TORCH_COLOR, CARRIED_TORCH_DECAY, CARRIED_TORCH_DISTANCE } from '../../scene/carriedTorchByPlace';
+
+// The SDK's World is only asked for in Engine.init(), which is the GPU boundary and is not called.
+vi.mock('@iwsdk/core', () => ({ World: class {} }));
+
+const SEED = 1922;
+const SARCOPHAGUS_HOLDER = IRON_TORCH_HOLDERS.find((h) => h.id === 'holder_sarcophagus')!.position;
+
+/** What stands in the scene at the place a picture would be made. */
+interface Seen {
+  tick: number;
+  areaId: string;
+  z: number;
+  inventory: Record<string, string>;
+  torchLit: boolean;
+  torchHolderId: string | null;
+  inAHand: string[];
+  mounted: boolean;
+  handsDrawn: boolean;
+  /** Tool meshes hanging from a hand's mount, by tool id. */
+  onAHandMount: string[];
+  torchParent: 'left hand mount' | 'right hand mount' | 'world tools' | 'other';
+  torchDrawn: boolean;
+  torchWorld: [number, number, number];
+  eyeToTorchM: number;
+  torchToHolderM: number;
+  flameLightOn: boolean;
+  flameLightIntensity: number;
+  /** The flame light's colour, range and decay as they stand on the light. */
+  flameColor: string;
+  flameRangeM: number;
+  flameDecay: number;
+  /** From the torch to its flame light, world metres: the light is where the torch is. */
+  flameToTorchM: number;
+  standInLightOn: boolean;
+  maskMeshDrawn: boolean;
+  holderMeshDrawn: boolean;
+}
+
+interface Headless {
+  engine: Engine;
+  /** Every reading taken at the place a picture would be made, in order. */
+  seen: Seen[];
+  /** The reading of the last drawing asked for. */
+  last: () => Seen;
+  /** How often the stand-in renderer was asked to draw: stays 0. */
+  gpuDraws: () => number;
+}
+
+function headlessEngine(): Headless {
+  const engine = new Engine(cfg, { seed: SEED, preset: 'escape.walk', mode: 'capture', tier: 'rough', scene: 'blockout' });
+  const e = engine as any;
+  const seen: Seen[] = [];
+  let gpuDraws = 0;
+  // The GPU boundary: a renderer that draws nothing, a sampler that makes no picture.
+  e.renderer = {
+    info: { autoReset: true, render: { calls: 0, triangles: 0 } },
+    shadowMap: { enabled: false },
+    domElement: { style: {} },
+    setSize: () => undefined,
+    setRenderTarget: () => undefined,
+    render: () => { gpuDraws += 1; },
+  };
+  e.sampler = {
+    exposure: 1,
+    setSize: () => undefined,
+    draw: () => {
+      // The renderer asks for the room culling of the drawing camera before it draws (Engine.init wires it so).
+      e.cullRoomsFor(engine.camera);
+      seen.push(look(engine));
+      return new Uint8Array(0);
+    },
+  };
+  // Engine.init()'s lines that need no GPU, in its order.
+  const scene = new BlockoutScene(SEED, 'rough');
+  engine.blockout = scene;
+  engine.scene.background = new THREE.Color(0xdca56c);
+  engine.scene.add(scene.root);
+  engine.camera.near = 0.05;
+  engine.camera.far = 360;
+  engine.setTier('rough');
+  engine.setFormat(engine.format.width, engine.format.height, engine.format.fps);
+  engine.reset();
+  return { engine, seen, last: () => seen[seen.length - 1], gpuDraws: () => gpuDraws };
+}
+
+function drawn(engine: Engine, obj: THREE.Object3D): boolean {
+  for (let o: THREE.Object3D | null = obj; o; o = o.parent) {
+    if (!o.visible) return false;
+    if (o === engine.scene) return true;
+  }
+  return false;
+}
+
+function look(engine: Engine): Seen {
+  const e = engine as any;
+  const scene = engine.blockout!;
+  const s = engine.walkSim!.state;
+  const tools = s.tools;
+  const { left, right } = scene.handsPair;
+  const torch = scene.toolMeshes.get('torch')!;
+  const torchWorld = new THREE.Vector3();
+  engine.scene.updateMatrixWorld(true);
+  torch.getWorldPosition(torchWorld);
+  const eye = new THREE.Vector3().setFromMatrixPosition(engine.camera.matrixWorld);
+  const holder = new THREE.Vector3(...SARCOPHAGUS_HOLDER);
+  const flame = scene.torchAsset.light;
+  const flameWorld = new THREE.Vector3();
+  flame.getWorldPosition(flameWorld);
+  const standIn: THREE.PointLight | null = e.carriedTorchLight;
+  const holderMesh = scene.root.getObjectByName('holder_sarcophagus')!;
+  return {
+    tick: s.tick,
+    areaId: s.areaId,
+    z: s.walker.z,
+    inventory: Object.fromEntries(ALL_TOOL_IDS.map((id) => [id, tools.inventory[id].location])),
+    torchLit: tools.inventory.torch.lit,
+    torchHolderId: tools.torchHolderId,
+    inAHand: ALL_TOOL_IDS.filter((id) => /_hand$/.test(tools.inventory[id].location)).map((id) => `${id}:${tools.inventory[id].location}`),
+    mounted: e.mountedToolsInHands,
+    handsDrawn: drawn(engine, scene.handsPair.root),
+    onAHandMount: ALL_TOOL_IDS.filter((id) => {
+      const p = scene.toolMeshes.get(id)?.parent;
+      return p === left.toolMount || p === right.toolMount;
+    }),
+    torchParent: torch.parent === left.toolMount ? 'left hand mount' : torch.parent === right.toolMount ? 'right hand mount' : torch.parent === scene.toolsGroup ? 'world tools' : 'other',
+    torchDrawn: drawn(engine, torch),
+    torchWorld: [torchWorld.x, torchWorld.y, torchWorld.z],
+    eyeToTorchM: eye.distanceTo(torchWorld),
+    torchToHolderM: torchWorld.distanceTo(holder),
+    flameLightOn: drawn(engine, flame) && flame.intensity > 0,
+    flameLightIntensity: flame.intensity,
+    flameColor: `#${flame.color.getHexString()}`,
+    flameRangeM: flame.distance,
+    flameDecay: flame.decay,
+    flameToTorchM: flameWorld.distanceTo(torchWorld),
+    standInLightOn: Boolean(standIn && drawn(engine, standIn) && standIn.intensity > 0),
+    maskMeshDrawn: drawn(engine, scene.toolMeshes.get('mask')!),
+    holderMeshDrawn: drawn(engine, holderMesh),
+  };
+}
+
+
+import { writeFileSync } from 'node:fs';
+const out: string[] = [];
+const v3 = (v: THREE.Vector3) => `[${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)}]`;
+function row(label: string, page: Headless): void {
+  const e = page.engine as any; const s = page.last();
+  const eye = new THREE.Vector3().setFromMatrixPosition(page.engine.camera.matrixWorld);
+  const st: THREE.PointLight | null = e.carriedTorchLight; const sp = new THREE.Vector3(); if (st) st.getWorldPosition(sp);
+  const fl = page.engine.blockout!.torchAsset.light; const fp = new THREE.Vector3(); fl.getWorldPosition(fp);
+  const w = page.engine.walkSim!.state.walker;
+  out.push(`${label}\n    tick ${s.tick} area ${s.areaId} walker ${v3(new THREE.Vector3(w.x, w.eyeY, w.z))} eye ${v3(eye)} customCamera ${e.customCamera ? 'yes' : 'no'}\n    torch ${s.inventory.torch} lit ${s.torchLit} holder ${s.torchHolderId} mesh ${s.torchParent} drawn ${s.torchDrawn} at ${v3(new THREE.Vector3(...s.torchWorld))}\n    carriedTorchActive ${e.carriedTorchActive} mounted ${s.mounted} handsDrawn ${s.handsDrawn}\n    flame light: on ${s.flameLightOn} ${s.flameLightIntensity.toFixed(2)} ${s.flameColor} ${s.flameRangeM} m decay ${s.flameDecay} at ${v3(fp)} eye-to-light ${eye.distanceTo(fp).toFixed(2)} m\n    stand-in light: ${st ? `exists on ${s.standInLightOn} ${st.intensity.toFixed(2)} #${st.color.getHexString()} ${st.distance} m decay ${st.decay} at ${v3(sp)} eye-to-light ${eye.distanceTo(sp).toFixed(2)} m` : 'not made'}\n    lights burning for the one torch: ${(s.flameLightOn ? 1 : 0) + (s.standInLightOn ? 1 : 0)}`);
+}
+const idle = { forward: 0, right: 0, turn: 0, run: false };
+const fwd = { forward: 1, right: 0, turn: 0, run: false };
+describe('probe 31', () => {
+  it('traces', async () => {
+    let page = headlessEngine();
+    out.push('== T1 the page path: ?view=gallery.look (setDiagnostic), then the live loop (stepBlockoutLive + drawLive)');
+    page.engine.setDiagnostic('gallery.look'); page.engine.drawLive(true); row('T1a view gallery.look set, drawn', page);
+    page.engine.stepBlockoutLive(idle, 1); page.engine.drawLive(true); row('T1b one idle live tick, drawn', page);
+    page.engine.stepBlockoutLive(fwd, 120); page.engine.drawLive(true); row('T1c 120 live ticks forward, drawn', page);
+    page.engine.blockout?.dispose();
+
+    page = headlessEngine(); page.engine.loadTake('escape.walk');
+    out.push('== T2 the capture path: still(gallery.look), then the film frames');
+    page.engine.still('gallery.look'); row('T2a still gallery.look', page);
+    page.engine.frame(0); row('T2b frame 0', page);
+    page.engine.frame(450); row('T2c frame 450', page);
+    page.engine.frame(1768); row('T2d frame 1768', page);
+    out.push('== T2x other stills, then frame 0');
+    for (const v of ['gallery.test', 'scorpion.test', 'burial.mask.close', 'gallery.king2.face', 'mechanisms.keyroom', 'keyroom.test', 'burial.test', 'exterior.camp']) {
+      try { page.engine.still(v); row(`T2x still ${v}`, page); page.engine.frame(0); row(`T2x   then frame 0`, page); } catch (err) { out.push(`T2x still ${v}: threw ${(err as Error).message}`); }
+    }
+    out.push('== T4 hands inspection, then off, then film / live');
+    page.engine.still('hands.test'); row('T4a still hands.test', page);
+    page.engine.setHandsMounted(false); page.engine.drawLive(true); row('T4b setHandsMounted(false), drawn (still the view camera)', page);
+    page.engine.frame(0); row('T4c frame 0', page);
+    page.engine.reset(); page.engine.drawLive(true); row('T4d reset, drawn', page);
+    page.engine.frame(0); row('T4e frame 0 after reset', page);
+    page.engine.blockout?.dispose();
+
+    page = headlessEngine();
+    out.push('== T3 still(gallery.look), then the walk by step() (autopilot), no reset between');
+    page.engine.still('gallery.look'); row('T3a still gallery.look', page);
+    const st = () => page.engine.walkSim!.state;
+    let lastLoc = ''; let lastHolder: string | null = null; let n = 0;
+    while (st().tick < 21100 && n < 30000) {
+      page.engine.step(1); n++;
+      const t = st().tools; const loc = `${t.inventory.torch.location}/${t.inventory.torch.lit}`;
+      if (loc !== lastLoc || t.torchHolderId !== lastHolder || st().tick === 15693) { lastLoc = loc; lastHolder = t.torchHolderId; page.engine.drawLive(true); row(`T3 step to tick ${st().tick}: torch ${loc} holder ${t.torchHolderId}`, page); }
+    }
+    page.engine.blockout?.dispose();
+
+    page = headlessEngine();
+    out.push('== T6 fresh page, the walk by step() into holder use');
+    page.engine.drawLive(true); row('T6a fresh page drawn', page);
+    lastLoc = ''; lastHolder = null; n = 0;
+    const st6 = () => page.engine.walkSim!.state;
+    while (st6().tick < 21100 && n < 30000) {
+      page.engine.step(1); n++;
+      const t = st6().tools; const loc = `${t.inventory.torch.location}/${t.inventory.torch.lit}`;
+      if (loc !== lastLoc || t.torchHolderId !== lastHolder || st6().tick === 15693) { lastLoc = loc; lastHolder = t.torchHolderId; page.engine.drawLive(true); row(`T6 step to tick ${st6().tick}: torch ${loc} holder ${t.torchHolderId}`, page); }
+    }
+    out.push('== T6m the same page: mount asked for, taken off, with the torch in the holder');
+    page.engine.setHandsMounted(true); page.engine.drawLive(true); row('T6m setHandsMounted(true), drawn', page);
+    page.engine.setHandsMounted(false); page.engine.drawLive(true); row('T6m setHandsMounted(false), drawn', page);
+    page.engine.blockout?.dispose();
+    page = headlessEngine(); page.engine.loadTake('escape.walk');
+    out.push('== T7 every still that can be asked for: what it sets, and what frame 0 then holds');
+    const views = ['gallery.look', 'gallery.test', 'hands.test', 'scorpion.test', 'camp.test', 'front.test', 'ramp.test', 'bridge.test', 'keyroom.test', 'ramp.s03', 'burial.test', 'burial.walker',
+      'burial.mask.close', 'burial.mummy.close', 'bridge.fit', 'camp.fit', 'keyroom.fit', 'scorpion.fit', 'escape.s12', 'escape.s13a', 'escape.s13b', 'exterior.camp', 'exterior.front',
+      'gallery.king1.close', 'gallery.king2.close', 'gallery.king2.face', 'gallery.king3.close', 'gallery.king3.feet', 'gallery.king4.close', 'gallery.king5.close', 'gallery.king6.close', 'gallery.king7.close', 'gallery.king7.front', 'gallery.king8.close',
+      'mechanisms.keyroom', 'pillars.s04', 'props.brush', 'treasury.s05', ...Object.keys((await import('../../core/engine')).CORRIDORS_VIEWS ?? {})];
+    for (const v of views) {
+      try {
+        page.engine.still(v); const a = page.last(); const ea = page.engine as any;
+        const st: THREE.PointLight | null = ea.carriedTorchLight;
+        const inView = `asked ${ea.carriedTorchActive} custom camera ${ea.customCamera ? 'yes' : 'no'} torch ${a.inventory.torch}/${a.torchLit}/${a.torchHolderId} mounted ${a.mounted} flame ${a.flameLightOn ? `on ${a.flameLightIntensity.toFixed(2)} ${a.flameColor} ${a.flameRangeM} ${a.flameDecay}` : 'off'} stand-in ${a.standInLightOn ? `on ${st!.intensity.toFixed(2)} #${st!.color.getHexString()} ${st!.distance} ${st!.decay}` : 'off'}`;
+        if (ea.mountedToolsInHands) page.engine.setHandsMounted(false);
+        page.engine.frame(0); const b = page.last();
+        out.push(`T7 ${v.padEnd(22)} in the view: ${inView}\n   ${''.padEnd(22)} then frame 0: asked ${ea.carriedTorchActive} flame ${b.flameLightOn ? 'on' : 'off'} ${b.flameColor} stand-in ${b.standInLightOn ? 'on' : 'off'} -> lights for the one torch ${(b.flameLightOn ? 1 : 0) + (b.standInLightOn ? 1 : 0)}`);
+      } catch (err) { out.push(`T7 ${v.padEnd(22)} threw: ${(err as Error).message.slice(0, 90)}`); }
+    }
+    out.push('== T8 a still earlier on the page, reset, then a mount asked for and taken off at the walker\'s own eye (no staged camera)');
+    page.engine.still('gallery.look'); page.engine.reset(); page.engine.drawLive(true); row('T8a still gallery.look, reset, drawn', page);
+    page.engine.setHandsMounted(true); page.engine.drawLive(true); row('T8b setHandsMounted(true), drawn', page);
+    page.engine.setHandsMounted(false); page.engine.stepBlockoutLive(idle, 1); page.engine.drawLive(true); row('T8c setHandsMounted(false), one idle tick, drawn', page);
+    out.push('== T9 the stand-ins audit\'s own sequence (tools/standins-audit-stop1.mjs): still gallery.look, hands off/on, setCamera');
+    page.engine.still('gallery.look');
+    page.engine.setHandsMounted(false); page.engine.setCamera([-2.2, -1.85, -73.0], [-3.3, -2.0, -73.0], 50); page.engine.drawLive(true); row('T9a hands off, camera at the gallery holder, drawn', page);
+    page.engine.setHandsMounted(true, 1.0); page.engine.setCamera([-2.2, -1.85, -73.0], [-3.3, -2.0, -73.0], 50); page.engine.drawLive(true); row('T9b hands on, drawn', page);
+    page.engine.setHandsMounted(false); page.engine.setCamera([0, -1.85, -80], [0, -1.9, -90], 50); page.engine.drawLive(true); row('T9c hands off again, drawn', page);
+    page.engine.blockout?.dispose();
+
+    page = headlessEngine();
+    out.push('== T10 fresh walk to the holder, mount asked for and taken off, then one live tick');
+    while (page.engine.walkSim!.state.tick < 20700) page.engine.step(100);
+    page.engine.drawLive(true); row('T10a walked, drawn', page);
+    page.engine.setHandsMounted(true); page.engine.drawLive(true); row('T10b setHandsMounted(true), drawn', page);
+    page.engine.setHandsMounted(false); page.engine.drawLive(true); row('T10c setHandsMounted(false), drawn', page);
+    page.engine.stepBlockoutLive(idle, 1); page.engine.drawLive(true); row('T10d one idle live tick, drawn', page);
+    page.engine.blockout?.dispose();
+    out.push('== T11 a film frame, then a camera set by hand beside the sarcophagus holder: a cold page against a page that drew a still first');
+    page = headlessEngine(); page.engine.loadTake('escape.walk');
+    page.engine.frame(0); page.engine.setCamera([-0.6, -1.4, -110.25], [-1.85, -1.5, -110.25], 50); page.engine.drawLive(true); row('T11a cold page: frame 0, setCamera, drawn', page);
+    page.engine.still('gallery.look'); page.engine.frame(0); page.engine.setCamera([-0.6, -1.4, -110.25], [-1.85, -1.5, -110.25], 50); page.engine.drawLive(true); row('T11b after still gallery.look: frame 0, setCamera, drawn', page);
+    page.engine.blockout?.dispose();
+    writeFileSync(process.env.PROBE_OUT!, out.join('\n') + '\n');
+    expect(out.length).toBeGreaterThan(5);
+  }, 120000);
+});
