@@ -1,0 +1,447 @@
+
+> desert-tomb-expedition@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+free disk: 0.1 GB; work.freeDiskGb asks 10 GB -- SHORT
+
+Switched to a new branch 'feat/burial-mask'
+Switched to a new branch 'feat/other'
+Switched to branch 'main'
+ ✓ tools/phase3-gate.test.mjs (13 tests) 34460ms
+   ✓ tools/gates/phase-3.mjs > exports default function phase3 and runs cleanly without throwing  8920ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 1. checks every unit in parts/PARTS.json (fails on bad non-gallery built row, passes when valid)  1855ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 2. reads every built row regardless of method; fails non-rule-55 particle-fx/sky-dome/world-text without assets and passes valid rule-55 code row while surfacing its id  1161ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 3. requires files to be tracked by git, not git-ignored, non-empty, and within repo.maxFileMb  1825ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 4. requires asset names in the unit loader/manifest (fails when only in a comment, passes when in active string literal)  1873ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 5. checks sourceCommit lies on sourceBranch in git (fails on wrong branch, warns when branch unfetched, passes when ancestor)  2120ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 6. requires every non-code file of a built row to be named in ASSETS.md (fails when omitted, passes when listed)  1184ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > causes phase3() gate to emit FAIL when any unit has a built part without real assets  461ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > emits LOOK when rendered standins in frame > 0 and PASS only when 0  15048ms
+stdout | src/scene/roomCulling.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/scenes/blockout.test.ts (7 tests) 38886ms
+   ✓ src/scenes/blockout.ts > wires all 10 world units plus scorpion and hands with all code staging flagged as stand-ins and supports the standins diagnostic  7789ms
+   ✓ src/scenes/blockout.ts > keeps both drawn key-room doors on their moving solids, lowering and reopening  6174ms
+   ✓ src/scenes/blockout.ts > clears the drawn pillar door and the collision world on both recorded crossings, but blocks a shut door  5285ms
+   ✓ src/scenes/blockout.ts > builds deterministically for the same seed  10115ms
+   ✓ src/scenes/blockout.ts > resolves horizontal collisions, steps all units, and syncs all dynamic mechanisms cleanly  4972ms
+   ✓ src/scenes/blockout.ts > holds the walker at the shut tomb door and lets him through when the slab is down: the socket ring's solid goes with the slab's  4545ms
+stdout | src/scene/roomCulling.test.ts > room culling: counts before and after (code-built scene) > fewer meshes, triangles and draw calls are sent wherever a room is left out, and all come back
+[room culling] code-built scene, before -> after
+camp exit [camp,front,ramp]: meshes 290 -> 88, triangles 177309 -> 37979, draw calls 290 -> 88
+front, doors shut [camp,front,ramp]: meshes 290 -> 88, triangles 177309 -> 37979, draw calls 290 -> 88
+ramp, doors open [camp,front,ramp,pillars,treasury,bridge,keyroom,gallery,burial]: meshes 290 -> 290, triangles 177309 -> 177309, draw calls 290 -> 290
+ramp, far door shut [camp,front,ramp,pillars,treasury,bridge]: meshes 290 -> 172, triangles 177309 -> 93080, draw calls 290 -> 172
+pillars, doors open [front,ramp,pillars,treasury,bridge,keyroom,gallery,burial]: meshes 290 -> 264, triangles 177309 -> 165710, draw calls 290 -> 264
+pillars, far door shut [front,ramp,pillars,treasury,bridge]: meshes 290 -> 146, triangles 177309 -> 81481, draw calls 290 -> 146
+gallery [ramp,pillars,bridge,keyroom,gallery,burial]: meshes 290 -> 217, triangles 177309 -> 142059, draw calls 290 -> 217
+burial [ramp,pillars,bridge,keyroom,gallery,burial]: meshes 290 -> 217, triangles 177309 -> 142059, draw calls 290 -> 217
+
+ ✓ src/core/performer-prop-placement.test.ts (3 tests) 14251ms
+   ✓ performer inventory, mount space and visible world props > leaves the held torch at its local grip over repeated updates, not at a world-space offset  5164ms
+   ✓ performer inventory, mount space and visible world props > shows a parked torch at the iron ring, picks up the same prop, then drops it in world space  4589ms
+   ✓ performer inventory, mount space and visible world props > keeps the right-hand pry bar visible in its grip, hidden on the belt, and the untouched brush in place  4495ms
+ ✓ src/scene/roomCulling.test.ts (30 tests) 20052ms
+   ✓ room culling: nothing a film or still camera sees is left out > no camera stands in the fallback zone, and with the two doors open or shut no left-out room has a point in open sight  464ms
+   ✓ room culling: counts before and after (code-built scene) > mounts the distant terrain outside and restores its draw layer on the open return ramp  5225ms
+   ✓ room culling: counts before and after (code-built scene) > fewer meshes, triangles and draw calls are sent wherever a room is left out, and all come back  4665ms
+   ✓ room culling: counts before and after (code-built scene) > no light is taken out  4257ms
+   ✓ room culling: counts before and after (code-built scene) > restores the outer camera room culling after a nested inner camera render (e.g. CubeCamera mid-frame)  5407ms
+stderr | src/world/treasury/fallenFigureAsset.test.ts > treasury fallen figure drop-in > can show the separate figure when the room shell fails without hiding fallback walls or the working chest
+[treasury] Shell read failed; leaving the visible room intact. Error: missing shell
+    at Object.loadGlb [90m(/home/user/workspace/dte/[39msrc/world/treasury/fallenFigureAsset.test.ts:195:52[90m)[39m
+    at loadBlenderAsset [90m(/home/user/workspace/dte/[39msrc/world/pillarsTreasury/blenderAssets.ts:141:54[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/treasury/index.ts:286:31
+    at setShellTier [90m(/home/user/workspace/dte/[39msrc/world/treasury/index.ts:295:5[90m)[39m
+    at buildTreasuryUnit [90m(/home/user/workspace/dte/[39msrc/world/treasury/index.ts:298:8[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/treasury/fallenFigureAsset.test.ts:196:13
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+
+stderr | src/world/treasury/fallenFigureAsset.test.ts > treasury fallen figure drop-in > loads the rough-only GLB on tier rough while keeping film on the full-detail GLB, with safe fallback
+[treasury] Fallen figure asset not loaded; stand-in stays visible. Error: missing rough figure glb
+
+ ✓ src/world/treasury/fallenFigureAsset.test.ts (7 tests) 9142ms
+   ✓ treasury fallen figure drop-in > loads and disposes the GLB exactly once, replaces only treasury_toppled_statue, and keeps chest/jewel working  2063ms
+   ✓ treasury fallen figure drop-in > keeps the original safe fallback when the fallen-figure GLB is missing while the room shell still loads  615ms
+   ✓ treasury fallen figure drop-in > keeps the original safe fallback when the GLB has no mesh or blenderAssets is disabled  1153ms
+   ✓ treasury fallen figure drop-in > does not attach a stale high-detail result after a tier switch, or a late result after disposal  502ms
+   ✓ treasury fallen figure drop-in > can show the separate figure when the room shell fails without hiding fallback walls or the working chest  582ms
+   ✓ treasury fallen figure drop-in > loads the rough-only GLB on tier rough while keeping film on the full-detail GLB, with safe fallback  4222ms
+ ✓ src/world/gallery/gallery.test.ts (6 tests) 8479ms
+   ✓ src/world/gallery (Phase 3 look sample) > builds deterministically for the same seed with identical geometry, textures, and lights  942ms
+   ✓ src/world/gallery (Phase 3 look sample) > stays well within budgets.rough (triangles, draw calls, texture MB) from config/showcase.json  369ms
+   ✓ src/world/gallery (Phase 3 look sample) > matches world/layout.json Area 7 bounding boxes for floor, ceiling, walls, pillars, and kings  406ms
+   ✓ src/world/gallery (Phase 3 look sample) > tags all code-staged gallery meshes as stand-ins (both standalone and wired into BlockoutScene)  6410ms
+   ✓ src/world/gallery (Phase 3 look sample) > defaults to the 6-torch LOOK/S08 state and never places identical kings adjacent or opposite  345ms
+ ✓ tools/sound-package.test.mjs (7 tests) 9735ms
+   ✓ sound-package > generates 1280x720 AAC 48kHz part videos, peak-normalizes review audio to -3 dBFS without touching source WAVs, writes zero-newline drawtext files, and writes a clean Time List  4383ms
+   ✓ sound-package > skips omitted parts without adding silence and notes them in the Time List  2118ms
+   ✓ sound-package > fails machine checks when a part is silent or audio is clipped  2056ms
+   ✓ sound-package > parses CLI arguments and runs end-to-end via CLI  1142ms
+ ✓ src/world/bridge/bridge.test.ts (7 tests) 9258ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > builds deterministically for the same seed and tier with identical geometry, stats, and update(t)  1556ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > stays well within unit ceilings and budgets.rough across rough, preview, and film tiers  2244ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > matches world/layout.json Area 5 bounds, ledges, shaft floor, ceiling, bridge deck, and fire positions  444ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > animates swinging pendulum blades deterministically and supports breakable deck + escape controls  462ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > tags every code-staged mesh as a stand-in with unit = bridge & areaId = 5, and disposes cleanly  634ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > R29 portable deck: verifies 1.60 m bounds (1.12 m paving + 2x0.24 m shoulders), rough/film agreement, 4 foot positions, and collapse  2207ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > R3 sunburst direction: confirms all 13 sculpted relief ribs on both faces radiate outward from the sun hub  1708ms
+ ✓ src/world/treasury/treasury.test.ts (5 tests) 7518ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  1377ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  3367ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > matches world/layout.json Area 4a bounding boxes for floor, ceiling, walls, and interior props  835ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > tags group and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = treasury)  1003ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > animates the flickering wall sconce via update(t) and supports SP5/SP8 interactive controls  933ms
+ ✓ src/world/keyroom/keyroom.test.ts (9 tests) 9526ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  1589ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  2231ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > matches world/layout.json Area 6 bounds for floor, fixed ceiling, spiked slab, and key pedestal  522ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > controls spiked ceiling descent via setCeilingHeight(y), counter-rotates gears, moves counterweights, and supports key/door/torch states  366ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > the fires' light thrown back by the way-in wall is nothing with both fires out, and its share is 0.45 at most  392ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > tags group, sub-groups, and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = keyroom, areaId = 6)  430ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > the flames stand taller and begin at the torch head, the outer body blue at its root, on this unit's own copies (look round 5)  448ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > at the kit's keyroom.test camera the far torch's flame stands clear of the spikes (look round 6)  2020ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > keeps the slab and its spikes clear of the back lining and of the far flame through the whole travel  1525ms
+ ✓ src/world/burial/burial.test.ts (6 tests) 6707ms
+   ✓ src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus) > keeps drifting dust fine and fire-dependent without reducing the film particle count  3153ms
+   ✓ src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  393ms
+   ✓ src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus) > stays well within unit budgets and budgets.rough across rough, preview, and film tiers  2663ms
+ ✓ src/world/treasury/sconceReach.test.ts (4 tests) 6845ms
+   ✓ treasury wall torch on rough > lights the near offerings without reaching the far relief corner  713ms
+   ✓ treasury wall torch on rough > restores the same light after pickup, extinguishing and revisiting  1133ms
+   ✓ treasury wall torch on film > lights the near offerings without reaching the far relief corner  2694ms
+   ✓ treasury wall torch on film > restores the same light after pickup, extinguishing and revisiting  2302ms
+ ✓ src/world/escape/sandAnchors.test.ts (4 tests) 6009ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > rough fallback stays under all three streams while widening and rising above the same floor  585ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > film fallback stays under all three streams while widening and rising above the same floor  1894ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > shipped GLB stays under all three streams while widening and rising above the same floor  1795ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > all shipped gallery peaks protrude above the actual moving sheet of sand  1732ms
+ ✓ src/world/camp/crate-tools.test.ts (3 tests) 5346ms
+   ✓ camp foreground open crate tools — single interactive tool per item, inside footprint, zero crossings > places each tool pickup inside the crate footprint with zero tool-tool or tool-board crossings  483ms
+   ✓ camp foreground open crate tools — single interactive tool per item, inside footprint, zero crossings > has one shape per tool (no duplicate static tools in camp geometry) and hides each tool when taken  4858ms
+stdout | tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+free disk: 0.1 GB; work.freeDiskGb asks 10 GB -- SHORT
+
+ ✓ src/parts/register.test.ts (4 tests) 5401ms
+   ✓ parts/register — single source of truth for isStandIn from parts/PARTS.json > keeps every mesh in BlockoutScene in exact agreement with its row state in parts/PARTS.json  5390ms
+ ✓ src/creatures/scorpion.test.ts (5 tests) 5388ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > flags code-staged scorpion meshes as stand-ins (userData.isStandIn === true, unit === scorpion) and builds all anatomical hero parts  777ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > meets Phase 3 performance budgets (tris <= 25,000, draw calls <= 35, textures <= 4 MB) and ~2.5-3.5 m body dimensions  920ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > supports all deterministic motion states and subtle idle breathing/tail sway while resting  719ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > supports every action, walks to striking reach without entering walker space, and passes all creature checks at every tick  886ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > is bit-identical when stepping two fresh rigs to the same tick with the same seed  2084ms
+ ✓ src/world/pillars/pillars.test.ts (7 tests) 5212ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  929ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  1967ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > matches world/layout.json Area 4 bounding boxes for floor, ceiling, columns, and interior props  701ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > tags group and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = pillars, areaId = 4)  330ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > fits a split one-metre seal to its leaves and drops the solar highlight as the beam loses contact  536ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > keeps four independently turning mirror heads at their authored sizes and the two far lights at the bowls  379ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > animates trough fire flicker via update(t) and supports SP5/SP17 interactive controls and dispose()  366ms
+ ✓ src/world/escape/escape.test.ts (5 tests) 5718ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > builds deterministically for the same seed and tier with identical geometry, stats, and update(t)  1110ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > stays well within unit caps (<= 30k tris, <= 30 draw calls, <= 24 MB textures) and budgets.rough across rough, preview, and film tiers  3109ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > matches world/layout.json Area 9 bounds across Areas 8..2/1 exit  590ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > animates rising sand, toppling king, doorway seal, and rescue daylight across setEscapeProgress(0..1) and setActive()  494ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > tags all code staging meshes (including escape.sand-streams) as stand-ins and disposes cleanly  408ms
+ ✓ src/world/ramp/ramp.test.ts (5 tests) 3600ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > builds deterministically for the same seed and tier with identical geometry, stats, and update(t)  802ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > stays well within budgets.rough (triangles, draw calls, texture MB) across rough, preview, and film tiers  1846ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > matches world/layout.json Area 3 bounds, slope, trap stone, brazier, and torch coordinates  349ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > implements daylight-to-torchlight gradient, flicker animation, and SP5/SP14 dark-start control  301ms
+ ✓ src/scenes/burial/sample/sightlines.test.ts (17 tests) 3909ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildBurialSample (Area 8 · burial) > is deterministic for the same seed and varies procedural textures across seeds  665ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildKeyroomSample (Area 6 · keyroom) > is deterministic for the same seed and varies procedural textures across seeds  424ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildBridgeSample (Area 5 · bridge) > is deterministic for the same seed and varies procedural textures across seeds  356ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildPillarsSample (Area 4 · pillars) > is deterministic for the same seed and varies procedural textures across seeds  340ms
+   ✓ Phase 3 Review stop 1 sightline samples > keeps combined triangle and draw-call totals well inside rough-tier budgets  570ms
+ ✓ src/world/bridge_keyroom/bridge_keyroom.test.ts (18 tests) 3174ms
+   ✓ bridge_keyroom: putting the parts on the bridge > in Node the unit stays as built in code  501ms
+   ✓ bridge_keyroom: putting the parts on the bridge > hides the stand-ins, swaps planks and blades, adds the shell, and undoes it all  484ms
+   ✓ bridge_keyroom: putting the parts on the bridge > a model with a node missing changes nothing  371ms
+   ✓ bridge_keyroom: putting the parts on the key room > in Node the unit stays as built in code  537ms
+   ✓ bridge_keyroom: putting the parts on the key room > hides the stand-ins, swaps slab and spikes, adds shell, frames and pedestal, and undoes it all  337ms
+   ✓ bridge_keyroom: putting the parts on the key room > a model with a node missing changes nothing  454ms
+   ✓ bridge_keyroom: round 2 > takes the pale unlit web planes off the bridge while the Blender parts are on  430ms
+stderr | src/world/mechanisms/mechanismLoader.test.ts > loadAndAttachHeroMechanisms runtime integration > keeps primitive stand-in meshes visible when a GLB fails to load
+[mechanisms] Failed to load /assets/mechanisms/gilded_tomb_door.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:246:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:433:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:430:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:242:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+[mechanisms] Failed to load /assets/mechanisms/keyroom_gears.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:246:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:433:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:430:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:242:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+[mechanisms] Failed to load /assets/mechanisms/tomb_key.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:246:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:433:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:430:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:242:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+[mechanisms] Failed to load /assets/mechanisms/standing_brazier.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:246:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:433:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:430:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:242:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+
+ ✓ src/world/mechanisms/mechanismLoader.test.ts (4 tests) 3262ms
+   ✓ loadAndAttachHeroMechanisms runtime integration > mounts all 4 hero GLBs, hides stand-ins, zeroes emissive, and preserves animations  1760ms
+   ✓ loadAndAttachHeroMechanisms runtime integration > keeps the asymmetric gilded entry and the carved stone exit sealed and recessed through travel  593ms
+   ✓ loadAndAttachHeroMechanisms runtime integration > keeps primitive stand-in meshes visible when a GLB fails to load  903ms
+ ✓ src/world/treasury/chestArt.test.ts (2 tests) 2798ms
+   ✓ the openable treasury exhibit > keeps the gold and blue pieces under the closed lid and leaves its woven lining after pickup  1101ms
+   ✓ the openable treasury exhibit > verifies scorpion contact against the square-corner-folded cloth and triangle clearance at closed, halfway, and open states  1695ms
+stderr | src/world/treasury/shellTier.test.ts > treasury shell detail, ownership and fallback > releases successful siblings on a partial initial failure, showing the fallback wall
+[treasury] Shell read failed; leaving the visible room intact. Error: missing normal
+    at Object.loadTexture [90m(/home/user/workspace/dte/[39msrc/world/treasury/shellTier.test.ts:65:52[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/pillarsTreasury/blenderAssets.ts:117:84
+    at Array.map (<anonymous>)
+    at readMaps [90m(/home/user/workspace/dte/[39msrc/world/pillarsTreasury/blenderAssets.ts:117:70[90m)[39m
+    at loadBlenderAsset [90m(/home/user/workspace/dte/[39msrc/world/pillarsTreasury/blenderAssets.ts:141:70[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/treasury/index.ts:286:31
+    at setShellTier [90m(/home/user/workspace/dte/[39msrc/world/treasury/index.ts:295:5[90m)[39m
+    at buildTreasuryUnit [90m(/home/user/workspace/dte/[39msrc/world/treasury/index.ts:298:8[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/treasury/shellTier.test.ts:64:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+
+stderr | src/world/treasury/shellTier.test.ts > treasury shell detail, ownership and fallback > keeps installed maps on a failed upgrade and discards a late upgrade after disposal
+[treasury] Shell read failed; leaving the visible room intact. Error: missing normal
+    at Object.loadTexture [90m(/home/user/workspace/dte/[39msrc/world/treasury/shellTier.test.ts:75:23[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/pillarsTreasury/blenderAssets.ts:117:84
+    at Array.map (<anonymous>)
+    at readMaps [90m(/home/user/workspace/dte/[39msrc/world/pillarsTreasury/blenderAssets.ts:117:70[90m)[39m
+    at Object.replaceMaps [90m(/home/user/workspace/dte/[39msrc/world/pillarsTreasury/blenderAssets.ts:202:30[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/treasury/index.ts:284:35
+    at Object.setShellTier [90m(/home/user/workspace/dte/[39msrc/world/treasury/index.ts:295:5[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/treasury/shellTier.test.ts:81:20
+[90m    at processTicksAndRejections (node:internal/process/task_queues:95:5)[39m
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+ ✓ src/world/treasury/shellTier.test.ts (4 tests) 2918ms
+   ✓ treasury shell detail, ownership and fallback > only reads small maps in play; switches without reloading geometry, and preview shares full detail with film  787ms
+   ✓ treasury shell detail, ownership and fallback > cancels a pending film switch when play is requested again, keeping its current maps  848ms
+   ✓ treasury shell detail, ownership and fallback > releases successful siblings on a partial initial failure, showing the fallback wall  678ms
+   ✓ treasury shell detail, ownership and fallback > keeps installed maps on a failed upgrade and discards a late upgrade after disposal  590ms
+ ✓ src/world/camp/camp.test.ts (6 tests) 2652ms
+   ✓ src/world/camp (Phase 4 · Area 1 Expedition Camp) > builds 100% deterministically for the same seed and tier  414ms
+   ✓ src/world/camp (Phase 4 · Area 1 Expedition Camp) > stays well within rough and film triangle, draw-call, and texture budgets  1560ms
+ ✓ src/world/pillarsTreasury/blenderAssets.test.ts (8 tests) 2504ms
+   ✓ Blender-built Hall of Pillars + Treasury assets > has no browser reads under node, so both units keep their code-built form by default  1114ms
+   ✓ Blender-built Hall of Pillars + Treasury assets > wires into both units: with reads given, the asset stands in the group and its stand-ins are hidden  1002ms
+   ✓ Blender-built Hall of Pillars + Treasury assets > keeps the code-built unit when the reads fail inside a unit build  322ms
+ ✓ src/world/shared/softVfx.test.ts (6 tests) 2733ms
+   ✓ src/world/shared soft effects > draws a hanging dust sheet as streaks that fade out before every edge  619ms
+   ✓ src/world/shared soft effects > leaves no cone flame, no solid mote and no plain web film in the ramp, treasury, bridge and key room  2105ms
+ ✓ src/world/gallery/kings/surface.test.ts (10 tests) 2432ms
+   ✓ src/world/gallery/kings/spec (King 3, round 4 lean) > paints the rubble grey-tan limestone, darker at the contact, unlit and without emissive  2288ms
+ ✓ src/world/front/front.test.ts (5 tests) 2121ms
+   ✓ src/world/front (Phase 4 · Area 2 Tomb Entrance / Front) > builds deterministically for the same seed and tier across geometry, stats, and update(t)  451ms
+   ✓ src/world/front (Phase 4 · Area 2 Tomb Entrance / Front) > stays well within budgets.rough (triangles, draw calls, texture MB) across all tiers  1432ms
+ ✓ src/walk/simulation.test.ts (21 tests) 1953ms
+   ✓ door-seal way-forward gate in WalkSimulation > passes all 28 Phase 4 step 2 escape input lists (6 rooms x 3 walkers, bridge span x 2, 5 doorways, near-ledge shaft fall, outside stop, 0.10x slow walker)  1200ms
+ ✓ src/hands/hands.test.ts (5 tests) 1710ms
+   ✓ src/hands/ procedural PBR models > builds all 5 hero tools, brush, explorer hands, and iron torch holders as code-staged stand-ins with finite bounding boxes  484ms
+   ✓ src/hands/ procedural PBR models > is 100% deterministic with seed for geometry vertices, procedural PBR textures, and torch flame animation  331ms
+   ✓ src/hands/ procedural PBR models > supports standalone disposal for every individual builder  650ms
+ ✓ src/world/ramp/loader.test.ts (7 tests) 1300ms
+   ✓ src/world/ramp/loader (entry ramp made in Blender, baked light) > keeps the staging in code in Node: nothing loads, nothing is hidden, the lights stay  739ms
+   ✓ src/world/ramp/loader (entry ramp made in Blender, baked light) > hides only the staging the loaded ramp replaces and keeps the flames, embers and dust  505ms
+ ✓ src/world/escape/movingBounds.test.ts (3 tests) 1739ms
+   ✓ bounds used for escape culling and transparent draw order > tracks the actual instance matrices of escape_falling_ceiling_chunks after forward, backward and repeated seeks  686ms
+   ✓ bounds used for escape culling and transparent draw order > tracks the actual instance matrices of escape_falling_rubble_blocks after forward, backward and repeated seeks  563ms
+   ✓ bounds used for escape culling and transparent draw order > tracks the actual instance matrices of escape_debris_sparks after forward, backward and repeated seeks  488ms
+ ✓ tools/sound.test.mjs (20 tests) 1571ms
+   ✓ sound guards > verifies private sound repo exists and has no unpushed commits (addendum 001 Part B)  1201ms
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > meets both visible faces at one body radius at seven stations, running=false
+Canyon face centre distances (m) {
+  run: [33mfalse[39m,
+  stations: [33m14[39m,
+  corrected: [ [33m0.1999999999999993[39m, [33m0.2000000000000064[39m ],
+  oldMin: [33m-3.7947721755453108[39m
+}
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > meets both visible faces at one body radius at seven stations, running=true
+Canyon face centre distances (m) {
+  run: [33mtrue[39m,
+  stations: [33m14[39m,
+  corrected: [ [33m0.1999999999999993[39m, [33m0.20000000000000995[39m ],
+  oldMin: [33m-1.9326249375708784[39m
+}
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > reaches the court and returns to camp on exactly the old centreline, running=false
+Canyon centreline identical ticks { run: [33mfalse[39m, ticks: [33m4916[39m }
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > reaches the court and returns to camp on exactly the old centreline, running=true
+Canyon centreline identical ticks { run: [33mtrue[39m, ticks: [33m2458[39m }
+
+ ✓ src/walk/treasury-chest.test.ts (9 tests) 1008ms
+   ✓ Area 4a optional treasury chest live & scripted interaction (SP8, R3) > hides the single gold scorpion jewel and its lapis inlay cleanly via setJewelTaken with no duplicate jewel mesh  611ms
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > leaves collision answers unchanged away from the rocks, including the camp
+Canyon sample field { tested: [33m60000[39m, changed: [33m12702[39m, unchangedCamp: [33m7306[39m }
+
+ ✓ src/scenes/canyon-walls.test.ts (6 tests) 1131ms
+   ✓ drawn canyon and live walking contacts > leaves collision answers unchanged away from the rocks, including the camp  756ms
+ ✓ src/core/config.test.ts (38 tests) 1064ms
+   ✓ the config as it stands > passes with the disk checks (pictures of keys, world/layout.json, world/inventory.json)  668ms
+   ✓ startup fails loudly, naming the key > lists every failure at once, each naming its key  312ms
+ ✓ tools/torch-collar-pixels.test.mjs (1 test) 1062ms
+   ✓ carried torch: pixel-level brass isolation > uses the original knee when out or stowed; only lit torch pixels react to the collar metal mask  1061ms
+ ✓ src/creatures/scorpionLoader.test.ts (1 test) 831ms
+   ✓ Hero Giant Scorpion Blender asset contract > maps every runtime ScorpionRig mesh to a canonical part in scorpion.glb and satisfies budgets  830ms
+ ✓ src/world/treasury/fallenFigureContact.test.ts (4 tests) 654ms
+ ✓ src/perform/performer.test.ts (4 tests) 561ms
+   ✓ human-motion performer (Phase 2, step 6) > runs whole_take through WalkSimulation across Areas 1..9 (including 4a), applies named fallback when short of 600 s, and never slows walkSpeedMps  318ms
+ ✓ src/world/escape/heroLoader.test.ts (3 tests) 532ms
+   ✓ src/world/escape/heroLoader.ts — Escape Sequence Blender hero GLBs & manifest > upgrades target meshes while preserving setEscapeProgress(0..1) animation and headless Node safety  499ms
+ ✓ src/world/corridors/corridors.test.ts (4 tests) 456ms
+   ✓ corridors kit (public/assets/corridors) > hides only the staging it stands in for and leaves the colliders alone  441ms
+ ✓ src/world/burial/chamber/chamber.test.ts (6 tests) 547ms
+ ✓ src/hands/heroLoader.test.ts (3 tests) 463ms
+   ✓ src/hands/heroLoader.ts — Hero Interactive Tools manifests & browser upgrade > upgrades each procedural tool root while preserving dynamic flame/light/anchor children  456ms
+ ✓ tools/gate-run.test.mjs (5 tests) 377ms
+ ✓ tools/gallery-output-manifest.test.mjs (3 tests) 197ms
+ ✓ tools/network-hosts.test.mjs (3 tests) 106ms
+ ✓ src/world/gallery/architecture/architecture.test.ts (12 tests) 138ms
+ ✓ src/world/ramp/flame.test.ts (2 tests) 99ms
+ ✓ src/walk/session-input.test.ts (11 tests) 174ms
+ ✓ src/walk/state-table.test.ts (39 tests) 68ms
+ ✓ src/world/burial/mummyLoader.test.ts (8 tests) 79ms
+ ✓ src/world/gallery/polish.test.ts (5 tests) 73ms
+ ✓ tools/still-rebuild.test.mjs (2 tests) 79ms
+ ✓ parts/parts.test.ts (4 tests) 87ms
+ ✓ src/core/config-pick.test.ts (11 tests) 56ms
+ ✓ src/capture/filmShots.test.ts (6 tests) 130ms
+ ✓ src/world/gallery/fire/fire.test.ts (5 tests) 95ms
+ ✓ src/hands/nearLightKnee.test.ts (7 tests) 11ms
+ ✓ src/walk/out-of-reach.test.ts (12 tests) 59ms
+ ✓ tools/dist-check.test.mjs (8 tests) 26ms
+ ✓ tests/quality-clock.test.mjs (31 tests) 28ms
+ ✓ src/core/nowallclock.test.ts (3 tests) 45ms
+ ✓ src/world/burial/chamber/fire.test.ts (3 tests) 34ms
+ ✓ src/capture/take.test.ts (5 tests) 25ms
+ ✓ src/world/gallery/bay1/bay1.test.ts (3 tests) 52ms
+ ✓ src/world/gallery/architecture/plinthContact.test.ts (6 tests) 29ms
+ ✓ src/world/burial/mask/mask.test.ts (7 tests) 32ms
+ ✓ src/world/gallery/mirrorRetake.test.ts (3 tests) 4ms
+ ✓ tools/notices.test.mjs (5 tests) 20ms
+ ✓ tools/animatic.test.mjs (11 tests) 18ms
+ ✓ src/hands/heroToolPartId.test.ts (1 test) 7ms
+ ✓ src/hands/tools.test.ts (7 tests) 14ms
+ ✓ src/core/clock.test.ts (6 tests) 10ms
+ ✓ src/world/props/loader.test.ts (2 tests) 11ms
+ ✓ tools/scorpion-camera.test.mjs (4 tests) 5ms
+ ✓ src/world/gallery/mirrorCaptureSequence.test.ts (2 tests) 15ms
+ ✓ tools/patch-compare.test.mjs (4 tests) 30ms
+ ✓ tools/dist-record.test.mjs (2 tests) 4ms
+ ✓ src/scene/carriedTorchByPlace.test.ts (4 tests) 6ms
+ ✓ tools/phase3-capture.test.mjs (5 tests) 8ms
+stdout | src/core/phase3-views.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/core/phase3-views.test.ts (2 tests) 5ms
+ ✓ src/world/gallery/lightingProgramCache.test.ts (5 tests) 7ms
+stdout | src/core/fitViews.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ tools/hand-output-manifest.test.mjs (2 tests) 9ms
+ ✓ src/core/fitViews.test.ts (2 tests) 15ms
+ ✓ src/core/config-strict.test.ts (4 tests) 7ms
+ ✓ src/core/clayMode.test.ts (1 test) 10ms
+ ✓ src/world/gallery/mirrorOrder.test.ts (3 tests) 6ms
+ ✓ src/core/random.test.ts (5 tests) 5ms
+ ✓ src/world/exterior/horizonLoader.test.ts (2 tests) 8ms
+ ✓ src/world/props/dressWorld.test.ts (3 tests) 6ms
+ ✓ src/world/gallery/lighting.test.ts (3 tests) 5ms
+ ✓ src/world/camp/loader.test.ts (1 test) 5ms
+ ✓ src/world/escape/floodNormal.test.ts (3 tests) 4ms
+ ✓ src/core/hint-contrast.test.ts (1 test) 4ms
+stdout | src/core/fov.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/core/fov.test.ts (3 tests) 4ms
+ ✓ tools/still-fresh.test.mjs (1 test) 287256ms
+   ✓ Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel  287254ms
+
+ Test Files  98 passed (98)
+      Tests  650 passed (650)
+   Start at  14:45:42
+   Duration  288.34s (transform 3.57s, setup 0ms, collect 24.31s, tests 546.22s, environment 20ms, prepare 7.46s)
+
+exit 0 07:50:31
