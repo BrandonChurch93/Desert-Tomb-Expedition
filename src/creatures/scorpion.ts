@@ -1162,31 +1162,22 @@ export class ScorpionRig {
           }
         }
 
-        // Evaluate sloping ground directly beneath the ventral claw-hook footprint (+/-24 mm lateral prongs).
-        // Use the signed delta from leg.plantedWorld.y (footTip sits ~48 mm further outward/up-slope) so
-        // the ventral claw hook seats directly onto the sand beneath the hook instead of floating at
-        // footTip's higher up-slope elevation, while clamping so distal footTip stays >= +2 mm above its
-        // own local surface.
+        // Evaluate sloping ground directly beneath the actual ventral claw-hook vertex
+        // (scorpion.glb ventral hooks lie exclusively on local z = -0.024 m; no +z ventral prong).
+        // Use the signed delta from leg.plantedWorld.y so the ventral claw hook seats directly on
+        // hookSurfaceY + 2 mm while clamping so distal footTip stays >= +2 mm above its local surface.
         let dyLiftM = ventralDropM + 0.002;
         if (!leg.inSwing) {
           const cosC = Math.cos(sol.coxaYaw);
           const sinC = Math.sin(sol.coxaYaw);
-          const localOffX = hookDeltaR * cosC;
-          const localOffZ = -hookDeltaR * sinC;
+          const hookLocalZ = -0.024;
+          const localOffX = hookDeltaR * cosC + hookLocalZ * sinC;
+          const localOffZ = -hookDeltaR * sinC + hookLocalZ * cosC;
           const worldOffX = localOffX * cosBodyYaw + localOffZ * sinBodyYaw;
           const worldOffZ = -localOffX * sinBodyYaw + localOffZ * cosBodyYaw;
           const hxW = leg.plantedWorld.x + worldOffX;
           const hzW = leg.plantedWorld.z + worldOffZ;
-          // Lateral prong direction perpendicular to leg plane
-          const latLocalX = sinC * 0.024;
-          const latLocalZ = cosC * 0.024;
-          const latWX = latLocalX * cosBodyYaw + latLocalZ * sinBodyYaw;
-          const latWZ = -latLocalX * sinBodyYaw + latLocalZ * cosBodyYaw;
-          const hookSurfaceY = Math.max(
-            this.sampleGroundY(hxW, hzW),
-            this.sampleGroundY(hxW + latWX, hzW + latWZ),
-            this.sampleGroundY(hxW - latWX, hzW - latWZ),
-          );
+          const hookSurfaceY = this.sampleGroundY(hxW, hzW);
           dyLiftM = Math.max(
             hookSurfaceY - leg.plantedWorld.y + ventralDropM + 0.002,
             0.002,
