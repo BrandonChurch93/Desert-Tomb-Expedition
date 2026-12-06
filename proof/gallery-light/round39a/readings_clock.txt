@@ -1,0 +1,14 @@
+Round 39A, which paths give the gallery elapsed time (build bed1355a = 38A trial; rough 640x360; shared main's engine files, unchanged by me).
+
+READ FROM THE CODE (src/core/engine.ts, src/scenes/blockout.ts at bc11f3d0; c7edfbc8 changes none of it)
+- The gallery's time comes from blockout.simTimeS, passed on each syncFromMechanisms. simTimeS is set only by blockout.step(tick, dt) (and syncFromWalkState, which nothing outside tests calls).
+- blockout.step is called at one place: engine.frame(index) for the take escape.walk (snapshot tick / tickHz).
+- It is not called by engine.step (capture's step), stepBlockoutLive (keys and mouse), stepBlockoutAutopilot, nor on the session (headset) path. The carried torch alone follows the walk tick there.
+
+MEASURED (t/clock1.mjs, t/clock2.mjs)
+- Recorded escape: frame 141 (snapshot tick 18640) and frame 249 (tick 18856) drawn; then the gallery's own time hook given the same torches and tick/60 s and the view drawn again: 0 px differ, both frames. Given 0 s instead: 12,915 px (frame 141) and 4,857 px (frame 249) differ by 8 or more. The same frame drawn again: 0 px. So the recorded escape feeds elapsed time to the gallery, and a frame is a sought sample.
+- Recorded walk as I draw it (a still of gallery.look, then step, set the eye, draw; rounds 37A and 38A): 480 ticks change no px by more than 1 of 255 (38A, t/tcheck3.mjs). It does not feed time to the gallery.
+- Forward against sought, the LOOK eye, the hook as the clock: a fresh page, the hook given 3.0 s at once, one draw; and the same page stepped 0, 1/6, ... 3.0 s with a draw each: 0 px differ. Against the 38A forward frame at 3.0 s from another page: 0 px. Back to 0 s and again to 3.0 s: 0 px. Drawn twice: 0 px.
+- REJECTED sample kept: a page that had first drawn the escape take and then a still of gallery.look differs from the forward frame by 27,583 px by 8 or more; every clip page must be fresh.
+
+Not measured: the live keys-and-mouse page and a headset session (read from the code only).
