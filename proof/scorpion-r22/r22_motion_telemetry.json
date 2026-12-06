@@ -1,0 +1,257 @@
+{
+  "idle": {
+    "tick": 330,
+    "action": "idle",
+    "maxDustAlpha": 1,
+    "legs": [
+      {
+        "id": "L0",
+        "stance": true,
+        "footY": -3.5,
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.4254156828833717e-14
+      },
+      {
+        "id": "L1",
+        "stance": true,
+        "footY": -3.5,
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.7763568394002505e-15
+      },
+      {
+        "id": "L2",
+        "stance": true,
+        "footY": -3.500000000000001,
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.6011864169946884e-15
+      },
+      {
+        "id": "L3",
+        "stance": true,
+        "footY": -3.5,
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.3322676295501878e-15
+      },
+      {
+        "id": "R0",
+        "stance": true,
+        "footY": -3.4999999999999996,
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.1957467920563633e-15
+      },
+      {
+        "id": "R1",
+        "stance": true,
+        "footY": -3.5000000000000004,
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.428007506981779e-14
+      },
+      {
+        "id": "R2",
+        "stance": true,
+        "footY": -3.5000000000000004,
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.4390135079995447e-14
+      },
+      {
+        "id": "R3",
+        "stance": true,
+        "footY": -3.5,
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.4217791915866692e-14
+      }
+    ]
+  },
+  "walk_tick24": {
+    "walkTick": 24,
+    "rigTick": 354,
+    "action": "walk",
+    "maxDustAlpha": 1,
+    "legs": [
+      {
+        "id": "L0",
+        "stance": false,
+        "footWorld": [
+          -1.61362,
+          -3.35544,
+          -97.32443
+        ],
+        "heightAboveFloorM": 0.14456,
+        "ikErrorM": 4.965068306494546e-16
+      },
+      {
+        "id": "L1",
+        "stance": true,
+        "footWorld": [
+          -2.08976,
+          -3.5,
+          -97.99896
+        ],
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.4210854715202004e-14
+      },
+      {
+        "id": "L2",
+        "stance": true,
+        "footWorld": [
+          -2.41604,
+          -3.5,
+          -98.32008
+        ],
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.4217791915866692e-14
+      },
+      {
+        "id": "L3",
+        "stance": false,
+        "footWorld": [
+          -2.62351,
+          -3.41792,
+          -98.88315
+        ],
+        "heightAboveFloorM": 0.08208,
+        "ikErrorM": 4.440892098500626e-16
+      },
+      {
+        "id": "R0",
+        "stance": true,
+        "footWorld": [
+          1.77825,
+          -3.5,
+          -97.30548
+        ],
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.4238583238573986e-14
+      },
+      {
+        "id": "R1",
+        "stance": false,
+        "footWorld": [
+          2.17827,
+          -3.34573,
+          -97.90832
+        ],
+        "heightAboveFloorM": 0.15427,
+        "ikErrorM": 8.881784197001252e-16
+      },
+      {
+        "id": "R2",
+        "stance": false,
+        "footWorld": [
+          2.45609,
+          -3.5,
+          -98.58934
+        ],
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.4245506936157285e-14
+      },
+      {
+        "id": "R3",
+        "stance": true,
+        "footWorld": [
+          2.59563,
+          -3.5,
+          -98.85687
+        ],
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.4217791915866692e-14
+      }
+    ]
+  },
+  "walk_tick25": {
+    "walkTick": 25,
+    "rigTick": 355,
+    "action": "walk",
+    "maxDustAlpha": 1,
+    "legs": [
+      {
+        "id": "L0",
+        "stance": false,
+        "footWorld": [
+          -1.63573,
+          -3.30208,
+          -97.28207
+        ],
+        "heightAboveFloorM": 0.19792,
+        "ikErrorM": 1.4238583238573986e-14
+      },
+      {
+        "id": "L1",
+        "stance": true,
+        "footWorld": [
+          -2.08976,
+          -3.5,
+          -97.99896
+        ],
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.4245506936157285e-14
+      },
+      {
+        "id": "L2",
+        "stance": true,
+        "footWorld": [
+          -2.41604,
+          -3.5,
+          -98.32008
+        ],
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.2560739669470201e-15
+      },
+      {
+        "id": "L3",
+        "stance": false,
+        "footWorld": [
+          -2.62165,
+          -3.34573,
+          -98.84899
+        ],
+        "heightAboveFloorM": 0.15427,
+        "ikErrorM": 1.4245506936157285e-14
+      },
+      {
+        "id": "R0",
+        "stance": true,
+        "footWorld": [
+          1.77825,
+          -3.5,
+          -97.30548
+        ],
+        "heightAboveFloorM": 0,
+        "ikErrorM": 2.843905137443657e-14
+      },
+      {
+        "id": "R1",
+        "stance": false,
+        "footWorld": [
+          2.17752,
+          -3.41792,
+          -97.87318
+        ],
+        "heightAboveFloorM": 0.08208,
+        "ikErrorM": 8.881784197001252e-16
+      },
+      {
+        "id": "R2",
+        "stance": false,
+        "footWorld": [
+          2.45611,
+          -3.41792,
+          -98.57678
+        ],
+        "heightAboveFloorM": 0.08208,
+        "ikErrorM": 1.4410677752952196e-14
+      },
+      {
+        "id": "R3",
+        "stance": true,
+        "footWorld": [
+          2.59563,
+          -3.5,
+          -98.85687
+        ],
+        "heightAboveFloorM": 0,
+        "ikErrorM": 1.4273168140722167e-14
+      }
+    ]
+  }
+}
