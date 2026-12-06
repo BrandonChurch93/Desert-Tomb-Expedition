@@ -1,0 +1,9 @@
+# canyon round 10: every file of this round on agent/front-quality-r1-proof: sha256, bytes, path
+fb52c5e3345f123f205582647a2a43361255aefeb9a404802aa9da9e8d197279       7869  proof/canyon_r10/logs/vitest_deskLanding.txt
+b453110423b43a720c45cca09e66e2386e81e906e115f2c3515ba6990a3fd21d       7867  proof/canyon_r10/logs/vitest_deskLanding_wired.txt
+8565557f881df95db7e8e92ecd45b19bed1906a5401b539474388360514de94a      55806  proof/canyon_r10/logs/vitest_src_clean.txt
+e3595c2a9a52c175fd665328cbca1eacf1803deecd66749cd0c9bdf4dfd1fbeb      57051  proof/canyon_r10/logs/vitest_src_wired.txt
+293e2a4714f71c806407fc6904ea9ec579b42d27f4a05142378b597037e5bb02       4583  proof/canyon_r10/measures/r10_lines.txt
+293e2a4714f71c806407fc6904ea9ec579b42d27f4a05142378b597037e5bb02       4583  proof/canyon_r10/measures/r10_lines_wired.txt
+2ff25952745f31cc231febcfd31fad2e4f8551c51cb393f6a48dcf116e86c51b       1645  proof/canyon_r10/patch/desk-landing-in-let-go.patch
+a53c3c9f150a426b75981f314c84f2529a17ae3a2321f29baadcd5c8cdccc034       1585  proof/canyon_r10/records/brief-canyon_r10-01.md

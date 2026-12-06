@@ -1,0 +1,51 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, round 10: the desktop let-go lands on the near free sand when its place is in a rock or a wall > adds no collider and changes none: the lists keep their length, ids and numbers
+R10 colliders 264 / 264, layout solids 264; wired false
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, round 10: the desktop let-go lands on the near free sand when its place is in a rock or a wall > on open sand the thing lies 0.75 m ahead, to the last bit, as installed; where it is moved, the installed place was in a solid
+R10 open sand, box: 18528 let-gos from standing places 10 cm apart, 32 facings: 13565 lie 0.75 m ahead exactly as installed, 4963 moved (installed place in a solid); 1093 let-gos in the lane's middle all as installed
+R10 open sand, outline: 18848 let-gos from standing places 10 cm apart, 32 facings: 13952 lie 0.75 m ahead exactly as installed, 4896 moved (installed place in a solid); 1093 let-gos in the lane's middle all as installed
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, round 10: the desktop let-go lands on the near free sand when its place is in a rock or a wall > the pocket in rock 6 that round 9 found is no longer reached; nowhere at the canyon mouth does the bar lie under drawn rock or in a collider
+R10 pocket, outline: stood (-0.530, 11.680) facing 45 deg; installed place (-1.060, 11.150) under drawn rock; candidate lies (-0.579, 11.631), 0.070 m ahead; middle to drawn rock 0.147 m, edge of the bar to drawn rock 0.017 m; press: pickup
+R10 canyon mouth, box: 52576 let-gos (standing places 5 cm apart, 32 facings). Installed rule: bar's middle under drawn rock 3786, bar within its half width of drawn rock 7279. Candidate: middle under drawn rock 0; moved 16014, least distance ahead 0.060 m; bar's edge nearer drawn rock than 0: 1376, worst -0.0459 m; bar's edge to the nearest rock collider at least 0.0000 m
+R10 canyon mouth, outline: 54240 let-gos (standing places 5 cm apart, 32 facings). Installed rule: bar's middle under drawn rock 4153, bar within its half width of drawn rock 7776. Candidate: middle under drawn rock 0; moved 15919, least distance ahead 0.060 m; bar's edge nearer drawn rock than 0: 1427, worst -0.0459 m; bar's edge to the nearest rock collider at least 0.0000 m
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, round 10: the desktop let-go lands on the near free sand when its place is in a rock or a wall > round 9's walks with W held: with the candidate the bar never lies under drawn rock, and one press takes it back
+R10 W held, box: 72 cases; under drawn rock 0; moved 72, lying 0.060..0.220 m ahead; taken back by one press 72
+R10 W held, outline: 72 cases; under drawn rock 0; moved 38, lying 0.070..0.500 m ahead; taken back by one press 72
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, round 10: the desktop let-go lands on the near free sand when its place is in a rock or a wall > a wall and a neighbouring rock: the bar stops short of the first solid on its line and does not land in the gap beyond it
+R10 wall, box: stood (-0.950, 12.300) facing the left bank; installed place (-1.700, 12.300) is in [Cliff, left of the straight canyon]; candidate lies (-1.120, 12.300), 0.170 m ahead; press: pickup
+R10 neighbouring rock, box: stood (-0.750, 11.950) facing in; installed place (-0.750, 11.200) under drawn rock true; candidate lies (-0.750, 11.810), 0.140 m ahead; bar's edge to rock 8 0.005 m, to rock 6 0.080 m; press: pickup
+R10   box: 4144 moved let-gos (10 cm, 32 facings); a loose rock's collider within the bar's half width between him and the bar: 0
+R10 wall, outline: stood (-0.950, 12.300) facing the left bank; installed place (-1.700, 12.300) is in [Cliff, left of the straight canyon]; candidate lies (-1.120, 12.300), 0.170 m ahead; press: pickup
+R10 neighbouring rock, outline: stood (-0.750, 11.950) facing in; installed place (-0.750, 11.200) under drawn rock true; candidate lies (-0.750, 11.810), 0.140 m ahead; bar's edge to rock 8 0.005 m, to rock 6 0.080 m; press: pickup
+R10   outline: 4077 moved let-gos (10 cm, 32 facings); a loose rock's collider within the bar's half width between him and the bar: 0
+R10 not changed by the candidate: at rock 7, 18 of 36 let-gos still lie on the sand beyond the rock, as installed
+R10   wider variant (stop at the first solid): 18 of those 18 lie on his side of rock 7 instead
+R10   wider variant at the mouth: 13728 let-gos; moved by the candidate 4144, by the wider variant 4461 (the same places for the first 4144; 317 more that pass through a solid to free sand as installed)
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, round 10: the desktop let-go lands on the near free sand when its place is in a rock or a wall > a walker who turns at the corner with the mouse: at every facing the bar lies free, not under drawn rock, and one press takes it back
+R10 turning at the corner, box: stood (-0.600, 11.800), 64 facings a full turn round; installed rule under drawn rock 15; candidate under drawn rock 0, moved 29, lying 0.060..0.750 m ahead, bar's edge to drawn rock at least 0.0034 m; taken back by one press 64 of 64
+R10 turning at the corner, outline: stood (-0.541, 11.684), 64 facings a full turn round; installed rule under drawn rock 14; candidate under drawn rock 0, moved 27, lying 0.060..0.750 m ahead, bar's edge to drawn rock at least -0.0098 m; taken back by one press 64 of 64
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, round 10: the desktop let-go lands on the near free sand when its place is in a rock or a wall > taking it back: the dropped words stand over the bar in the open; from beyond the press's reach nothing is taken, and on coming back one press takes it
+R10 taking back, box: bar lies (-0.600, 11.740), 0.060 m ahead; words "Pick up your pry bar." at height 0.403, inside drawn rock false; from 5.260 m the press gives none (bar ground); back at 1.360 m the press gives pickup (bar main_hand)
+R10 taking back, outline: bar lies (-0.541, 11.594), 0.090 m ahead; words "Pick up your pry bar." at height 0.319, inside drawn rock false; from 5.290 m the press gives none (bar ground); back at 1.390 m the press gives pickup (bar main_hand)
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, round 10: the desktop let-go lands on the near free sand when its place is in a rock or a wall > the same area further in, the shut tomb door: what the candidate does and does not change there
+R10 tomb door: the body is stopped at z 0.490 by [Door slab with the socket ring]; stood (0.000, 0.510) facing in; installed place (0.000, -0.240) free for the bar true; candidate lies (0.000, -0.240), 0.750 m ahead, moved false; wider variant lies (0.000, 0.430), 0.080 m ahead, moved true; press: pickup
+
+ ✓ src/world/camp/deskLanding.test.ts (8 tests) 25979ms
+   ✓ canyon mouth, round 10: the desktop let-go lands on the near free sand when its place is in a rock or a wall > on open sand the thing lies 0.75 m ahead, to the last bit, as installed; where it is moved, the installed place was in a solid  4362ms
+   ✓ canyon mouth, round 10: the desktop let-go lands on the near free sand when its place is in a rock or a wall > the pocket in rock 6 that round 9 found is no longer reached; nowhere at the canyon mouth does the bar lie under drawn rock or in a collider  11265ms
+   ✓ canyon mouth, round 10: the desktop let-go lands on the near free sand when its place is in a rock or a wall > a wall and a neighbouring rock: the bar stops short of the first solid on its line and does not land in the gap beyond it  10088ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  21:16:20
+   Duration  26.74s (transform 328ms, setup 0ms, collect 493ms, tests 25.98s, environment 0ms, prepare 57ms)
+
