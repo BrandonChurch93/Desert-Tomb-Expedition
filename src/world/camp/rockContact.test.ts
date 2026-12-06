@@ -42,7 +42,7 @@ function drawnRockPoints(): Point[] {
   // kept: one point for each centimetre square of the floor plan that any part of a rock in the band lies over
   const seen = new Set<number>();
   const out: Point[] = [];
-  const N = 12;
+  const N = 40; // the longest side in plan of a triangle of these rocks that reaches the body, 0.415 m, is so sampled 0.0104 m apart
   for (let t = 0; t < idx.length; t += 3) {
     const [a, c, d] = [idx[t] * 3, idx[t + 1] * 3, idx[t + 2] * 3];
     for (let i = 0; i <= N; i++) {
@@ -64,12 +64,30 @@ function drawnRockPoints(): Point[] {
   return out;
 }
 const drawn = drawnRockPoints();
-/** Air between the walker's round body and the nearest drawn rock; below zero the body is in the drawn rock. */
+/** The drawn points by quarter-metre squares, so that the nearest one is found without reading them all. */
+const CELL = 0.25;
+const cells = new Map<number, Point[]>();
+const cellKey = (i: number, j: number): number => i * 4096 + j;
+for (const q of drawn) {
+  const key = cellKey(Math.floor(q[0] / CELL), Math.floor(q[1] / CELL));
+  const list = cells.get(key);
+  if (list) list.push(q); else cells.set(key, [q]);
+}
+/**
+ * Air between the walker's round body and the nearest drawn rock; below zero the body is in the drawn rock.
+ * Exact up to half a metre from the body's middle; further than that it answers 0.3 m (0.5 less the body's radius).
+ */
 const air = ([x, z]: Point): number => {
-  let least = Infinity;
-  for (const [px, pz] of drawn) {
-    const d = (px - x) * (px - x) + (pz - z) * (pz - z);
-    if (d < least) least = d;
+  let least = 0.5 * 0.5;
+  const i0 = Math.floor(x / CELL);
+  const j0 = Math.floor(z / CELL);
+  for (let i = i0 - 2; i <= i0 + 2; i++) for (let j = j0 - 2; j <= j0 + 2; j++) {
+    const list = cells.get(cellKey(i, j));
+    if (!list) continue;
+    for (const [px, pz] of list) {
+      const d = (px - x) * (px - x) + (pz - z) * (pz - z);
+      if (d < least) least = d;
+    }
   }
   return Math.sqrt(least) - RADIUS;
 };
@@ -108,6 +126,7 @@ function nearestStop(solids: readonly BoxCollider[], side: -1 | 1, inward: boole
 describe('canyon mouth: nearest stop off the middle, installed contact against the authored rock', () => {
   it('reads the authored finished rocks where the body can meet them', () => {
     expect(drawn.length).toBeGreaterThan(2000);
+    console.info(`[rock-contact] drawn points kept: ${drawn.length}`);
     // rock 6 as drawn stands on its box (centre within 0.05 m)
     const mine = drawn.filter(([x, z]) => Math.abs(x - rock6.centre[0]) < 0.7 && Math.abs(z - rock6.centre[2]) < 0.45);
     const mean = [0, 1].map((k) => mine.reduce((sum, q) => sum + q[k], 0) / mine.length);
@@ -212,6 +231,104 @@ describe('canyon mouth: the cut corner of rock 6, one local adjustment', () => {
     expect(deepestAdjusted).toBeGreaterThanOrEqual(deepestInstalled - 1e-4); // the same to a tenth of a millimetre
     expect(deepestInstalled).toBeGreaterThan(-0.08);
     console.info(`[rock-contact] deepest in drawn rock: installed ${deepestInstalled.toFixed(4)} m, adjusted ${deepestAdjusted.toFixed(4)} m; least air touching the cut ${leastOnCut.toFixed(4)} m over ${touchingCut} ticks`);
+  });
+
+  it('every place the cut newly opens to the body lies beside the cut and outside the drawn rock; no place is closed', () => {
+    // a net of one centimetre over rock 6 and a body's width around it; a place is open when the resolver leaves the body where it is
+    const open = (solids: readonly BoxCollider[], x: number, z: number): boolean =>
+      resolveHorizontalCollision(x, FLOOR, z, RADIUS - 1e-6, live.eyeHeightM, solids as BoxCollider[]).collidedWith.length === 0;
+    const maxX = rock6.centre[0] + rock6.size[0] / 2;
+    const maxZ = rock6.centre[2] + rock6.size[2] / 2;
+    let opened = 0;
+    let closed = 0;
+    let least = Infinity;
+    let farthest = 0;
+    for (const x of cm(rock6.centre[0] - rock6.size[0] / 2 - 0.3, maxX + 0.3)) {
+      for (const z of cm(rock6.centre[2] - rock6.size[2] / 2 - 0.3, maxZ + 0.3)) {
+        const before = open(installed, x, z);
+        const after = open(adjusted, x, z);
+        if (before && !after) closed++;
+        if (!before && after) {
+          opened++;
+          least = Math.min(least, air([x, z]));
+          // how far the body's middle stands from the box's old corner
+          farthest = Math.max(farthest, Math.hypot(x - maxX, z - maxZ));
+        }
+      }
+    }
+    expect(closed).toBe(0);
+    expect(opened).toBeGreaterThan(300);
+    expect(least).toBeGreaterThanOrEqual(0);
+    expect(farthest).toBeLessThan(CUT_LEG_M + RADIUS);
+    console.info(`[rock-contact] places newly open ${opened} (each 1 cm square), least air to drawn rock there ${least.toFixed(4)} m, farthest from the old corner ${farthest.toFixed(3)} m; places closed ${closed}`);
+  });
+
+  it('no way out of the route or through rock is made: what the body can reach from the middle is what it reached before, and the opened places', () => {
+    // the mouth from wall to wall, on a net of one centimetre; reached = joined to the middle by open places side by side
+    const xs = cm(-1.3, 1.3);
+    const zs = cm(9.8, 12.6);
+    const openNet = (solids: readonly BoxCollider[]): Uint8Array => {
+      const net = new Uint8Array(xs.length * zs.length);
+      xs.forEach((x, i) => zs.forEach((z, j) => {
+        if (resolveHorizontalCollision(x, FLOOR, z, RADIUS - 1e-6, live.eyeHeightM, solids as BoxCollider[]).collidedWith.length === 0) net[i * zs.length + j] = 1;
+      }));
+      return net;
+    };
+    const reached = (net: Uint8Array): Uint8Array => {
+      const got = new Uint8Array(net.length);
+      const start = xs.indexOf(0) * zs.length + zs.indexOf(12.5);
+      expect(net[start]).toBe(1);
+      const stack = [start];
+      got[start] = 1;
+      while (stack.length) {
+        const at = stack.pop()!;
+        const i = Math.floor(at / zs.length);
+        const j = at % zs.length;
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const ni = i + di;
+          const nj = j + dj;
+          if (ni < 0 || nj < 0 || ni >= xs.length || nj >= zs.length) continue;
+          const next = ni * zs.length + nj;
+          if (net[next] && !got[next]) {
+            got[next] = 1;
+            stack.push(next);
+          }
+        }
+      }
+      return got;
+    };
+    const openBefore = openNet(installed);
+    const openAfter = openNet(adjusted);
+    const before = reached(openBefore);
+    const after = reached(openAfter);
+    let reachedBefore = 0;
+    let reachedAfter = 0;
+    let lost = 0;
+    let gainedOld = 0; // a place open before, not reached before, reached now: a way made through or round rock
+    let gainedNew = 0; // a place the cut opened
+    let widest = 0;
+    let widestBefore = 0;
+    for (let k = 0; k < before.length; k++) {
+      reachedBefore += before[k];
+      reachedAfter += after[k];
+      if (before[k] && !after[k]) lost++;
+      if (after[k] && !before[k]) {
+        if (openBefore[k]) gainedOld++; else gainedNew++;
+      }
+      // inside the slot (its walls begin at z 10; the court below it is wider)
+      if (zs[k % zs.length] >= 10.2) {
+        if (after[k]) widest = Math.max(widest, Math.abs(xs[Math.floor(k / zs.length)]));
+        if (before[k]) widestBefore = Math.max(widestBefore, Math.abs(xs[Math.floor(k / zs.length)]));
+      }
+    }
+    expect(lost).toBe(0);
+    expect(gainedOld).toBe(0);
+    expect(gainedNew).toBeGreaterThan(300);
+    expect(reachedAfter).toBe(reachedBefore + gainedNew);
+    // the slot's walls hold the body's middle within 1.05 m of the route's middle, as before
+    expect(widest).toBe(widestBefore);
+    expect(widest).toBeLessThanOrEqual(1.05 + 1e-9);
+    console.info(`[rock-contact] places reached from the middle: ${reachedBefore} installed, ${reachedAfter} adjusted; newly reached and newly open ${gainedNew}; newly reached but open before ${gainedOld}; lost ${lost}; widest |x| reached in the slot ${widest} (installed ${widestBefore})`);
   });
 
   it('the opposite side and the middle are untouched: every sweep there is the installed sweep, tick for tick', () => {
