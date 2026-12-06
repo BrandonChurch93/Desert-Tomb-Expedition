@@ -4,6 +4,10 @@
 // and preserve exact floor heights and horizontal collision geometry.
 
 import { describe, it, expect } from 'vitest';
+import { Box3, Vector3 } from 'three';
+import config from '../../config/showcase.json';
+import { WalkSimulation, buildFullRouteScript } from '../walk/simulation';
+import { PILLARS_OPENINGS } from '../world/pillars/spec';
 import { ALL_UNIT_IDS, BlockoutScene } from './blockout';
 import { isPartStandIn, resolveObjectPartId } from '../parts/register';
 import { LAYOUT_AREAS, floorHeightAt, resolveHorizontalCollision } from './colliders';
@@ -95,6 +99,45 @@ describe('src/scenes/blockout.ts', () => {
           expect(mesh.position.y).toBeCloseTo(solid.centre[1], 6);
         }
       }
+    } finally { scene.dispose(); }
+  });
+
+  it('clears the drawn pillar door and the collision world on both recorded crossings, but blocks a shut door', () => {
+    const sim = new WalkSimulation(config.seed, config.clock.tickHz);
+    const scene = new BlockoutScene(config.seed);
+    try {
+      const zDoor = PILLARS_OPENINGS.farDoor.centre[2];
+      const radius = config.walk.bodyWidthM / 2, height = config.walk.eyeHeightM;
+      const leaves = ['left', 'right'].map(side =>
+        scene.pillarsUnit.group.getObjectByName('pillars_far_door_' + side + '_pivot')!);
+      const body = (x: number, y: number, z: number) => new Box3(
+        new Vector3(x - radius, y, z - radius), new Vector3(x + radius, y + height, z + radius));
+      const blockedByLeaf = (box: Box3) => leaves.some(leaf => new Box3().setFromObject(leaf).intersectsBox(box));
+      const collide = (x: number, y: number, z: number) =>
+        resolveHorizontalCollision(x, y, z, radius, height, scene.colliders).collidedWith;
+
+      const floor = floorHeightAt(0, zDoor);
+      scene.syncFromMechanisms(sim.state.mechanisms);
+      expect(blockedByLeaf(body(0, floor, zDoor))).toBe(true);
+      expect(collide(0, floor, zDoor).some(name => /^Far door leaf/i.test(name))).toBe(true);
+
+      // The scripted route records position per tick, not rendered frames. Check it
+      // against the scene itself; the simulation reaching its end would not suffice.
+      const crossings: string[] = [];
+      let prevZ = sim.state.walker.z;
+      sim.onTick = state => {
+        const { x, y, z } = state.walker;
+        if (Math.abs(z - zDoor) <= 0.6) {
+          scene.syncFromMechanisms(state.mechanisms);
+          expect(blockedByLeaf(body(x, y, z))).toBe(false);
+          expect(collide(x, y, z)).toEqual([]);
+          if (prevZ > zDoor && z <= zDoor) crossings.push('in');
+          if (prevZ < zDoor && z >= zDoor) crossings.push('out');
+        }
+        prevZ = z;
+      };
+      expect(sim.runScript(buildFullRouteScript({ includeTreasury: true, escapeRun: true })).finished).toBe(true);
+      expect(crossings).toEqual(['in', 'out']);
     } finally { scene.dispose(); }
   });
 
