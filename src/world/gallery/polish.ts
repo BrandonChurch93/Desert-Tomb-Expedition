@@ -108,6 +108,15 @@ export const GALLERY_POLISH = {
   /** Round 37A, dust hanging round the fall: how many clumps and how far out they reach (m). */
   sandHangDust: 600,
   sandHangReachM: 1.9,
+  /** Round 39A, dust rolling over the flags from the heap's foot: how many low clouds; how far they roll toward the
+   *  door and away from it (m); a cloud's width (m); the layer's top at first and once settled (m over the flags);
+   *  one cloud's cover at its thickest; and the dust's colour under the floor's own light at pool gain 1 (linear). */
+  floorDustClouds: 420,
+  floorDustReachM: [6.5, 3.6],
+  floorDustWideM: [0.9, 1.9],
+  floorDustTopM: [0.42, 0.26],
+  floorDustCover: 0.075,
+  floorDustLight: [0.19, 0.105, 0.05],
 } as const;
 
 export interface GalleryPolishUniforms {
@@ -296,7 +305,7 @@ export interface GalleryCeilingOpeningRig {
   readonly stations: readonly GalleryCrackStation[];
   readonly triangles: number;
   /** share: 0 with no torch lit (the hall stays dark), up to 1. */
-  readonly update: (timeS: number, share: number) => void;
+  readonly update: (timeS: number, share: number, litFlags?: readonly boolean[]) => void;
   readonly dispose: () => void;
 }
 
@@ -395,6 +404,71 @@ const GRAIN_VERT = /* glsl */ `
     vFade = seen * lit * min( 1.0, px * px );
     gl_PointSize = clamp( px, 1.0, 64.0 );
     gl_Position = projectionMatrix * mv;
+  }
+`;
+
+// Round 39A: dust that rolls over the flags. Each instance is one low cloud standing on the floor and facing the eye:
+// it leaves the heap's foot, rolls out quickly, slows, sinks and thins. A slow field of thick and thin lies over the
+// floor, so the layer is broken. The cloud carries the floor's own light where it stands (the burning torches' pools)
+// (falling off faster at a pool's edge) and is drawn over the hall, not added to it: it hides what is behind it by its
+// cover and puts no light in.
+const FLOOR_DUST_VERT = /* glsl */ `
+  #define TORCHES ${GALLERY_TORCHES.length}
+  #define HALL_HALF 2.45
+  #define FLOOR_Y -3.5
+  #define TOP0 ${GALLERY_POLISH.floorDustTopM[0].toFixed(3)}
+  #define TOP1 ${GALLERY_POLISH.floorDustTopM[1].toFixed(3)}
+  #define COVER ${GALLERY_POLISH.floorDustCover.toFixed(4)}
+  uniform float uTimeS;
+  uniform vec3 uTorch[ TORCHES ]; // a torch's pool on the floor: x, z, burning
+  uniform vec4 uPool; // the pools' width (m), gain between pools, gain in a pool, share of the hall's torches burning
+  uniform vec3 uDustLight;
+  uniform vec2 uHeap;
+  attribute vec2 aCorner;
+  attribute vec4 aLife; // phase, lives per second, width (m), a number of its own
+  attribute vec4 aWay; // bearing from the heap (rad, 0 toward the door), start (m), reach (m), a second number of its own
+  varying vec2 vQ;
+  varying float vCover;
+  varying vec3 vLight;
+  void main() {
+    float t = fract( aLife.x + uTimeS * aLife.y );
+    float f = 1.0 - pow( 1.0 - t, 2.4 ); // out quickly, then it settles
+    float th = aWay.x + 0.22 * f * sin( uTimeS * 0.06 + aWay.w * 6.2832 );
+    float r = aWay.y + aWay.z * f;
+    vec2 c = uHeap + r * vec2( sin( th ), cos( th ) );
+    float e = exp( 2.0 * c.x / HALL_HALF );
+    c.x = HALL_HALF * ( e - 1.0 ) / ( e + 1.0 ); // it gathers along the plinths' fronts and does not pass through them
+    float wide = aLife.z * ( 0.65 + 0.55 * f );
+    float top = mix( TOP0, TOP1, f ) * ( 0.8 + 0.4 * aLife.w );
+    float n = sin( c.x * 1.9 + 1.3 * sin( c.y * 0.7 + uTimeS * 0.04 ) + aWay.w * 2.0 ) * sin( c.y * 1.15 - uTimeS * 0.09 + 1.2 * sin( c.x * 0.8 ) );
+    float life = smoothstep( 0.0, 0.1, t ) * ( 1.0 - smoothstep( 0.5, 1.0, t ) );
+    vCover = COVER * life * ( 0.15 + 0.85 * smoothstep( -0.35, 0.55, n ) );
+    float pool = 0.0;
+    for ( int i = 0; i < TORCHES; i ++ ) {
+      vec2 d = c - uTorch[ i ].xy;
+      pool += uTorch[ i ].z * exp( - dot( d, d ) / ( 2.0 * uPool.x * uPool.x ) );
+    }
+    pool = clamp( pool, 0.0, 1.0 );
+    vLight = uDustLight * ( uPool.y + ( uPool.z - uPool.y ) * pool * pool ) * uPool.w; // dimmer than the flags at a pool's edge: it stands before the dark far end
+    vec3 right = normalize( vec3( viewMatrix[ 0 ][ 0 ], 0.0, viewMatrix[ 2 ][ 0 ] ) ); // the eye's right, kept level
+    vec3 foot = ( modelMatrix * vec4( c.x, FLOOR_Y + 0.01, c.y, 1.0 ) ).xyz;
+    vec3 p = foot + vec3( 0.0, top * ( 0.5 + 0.5 * aCorner.y ), 0.0 ) + right * ( aCorner.x * wide * 0.5 );
+    vQ = aCorner;
+    gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 );
+  }
+`;
+
+const FLOOR_DUST_FRAG = /* glsl */ `
+  varying vec2 vQ;
+  varying float vCover;
+  varying vec3 vLight;
+  void main() {
+    float across = exp( - vQ.x * vQ.x * 3.2 ) * ( 1.0 - smoothstep( 0.7, 1.0, abs( vQ.x ) ) );
+    float u = 0.5 + 0.5 * vQ.y; // 0 at the flags, 1 at the layer's top
+    float up = smoothstep( 0.0, 0.2, u ) * ( 1.0 - smoothstep( 0.3, 1.0, u ) ); // thickest at the ankle, thinning to the shin
+    float a = vCover * across * up;
+    if ( a < 0.0004 ) discard;
+    gl_FragColor = vec4( vLight * a, a );
   }
 `;
 
@@ -671,6 +745,54 @@ export function createGalleryCeilingOpening(
   };
   group.add(stream);
 
+  // round 39A: the dust that rolls over the flags from the heap's foot (FLOOR_DUST_VERT)
+  const clouds = P.floorDustClouds;
+  const fdLife = new Float32Array(clouds * 4);
+  const fdWay = new Float32Array(clouds * 4);
+  for (let g = 0; g < clouds; g++) {
+    const th = hash01(seed, g, 161) * Math.PI * 2;
+    const toDoor = (0.5 + 0.5 * Math.cos(th)) ** 0.8;
+    fdLife[g * 4] = hash01(seed, g, 162);
+    fdLife[g * 4 + 1] = 1 / (22 + 16 * hash01(seed, g, 163)); // 22 s to 38 s a life
+    fdLife[g * 4 + 2] = P.floorDustWideM[0] + (P.floorDustWideM[1] - P.floorDustWideM[0]) * hash01(seed, g, 164);
+    fdLife[g * 4 + 3] = hash01(seed, g, 165);
+    fdWay[g * 4] = th;
+    fdWay[g * 4 + 1] = 1.25 + 0.6 * hash01(seed, g, 166);
+    fdWay[g * 4 + 2] =
+      (P.floorDustReachM[1] + (P.floorDustReachM[0] - P.floorDustReachM[1]) * toDoor) * (0.55 + 0.45 * hash01(seed, g, 167));
+    fdWay[g * 4 + 3] = hash01(seed, g, 168);
+  }
+  const floorDustGeo = new THREE.InstancedBufferGeometry();
+  floorDustGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
+  floorDustGeo.setAttribute('aCorner', new THREE.BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), 2));
+  floorDustGeo.setIndex([0, 1, 2, 0, 2, 3]);
+  floorDustGeo.setAttribute('aLife', new THREE.InstancedBufferAttribute(fdLife, 4));
+  floorDustGeo.setAttribute('aWay', new THREE.InstancedBufferAttribute(fdWay, 4));
+  floorDustGeo.instanceCount = clouds;
+  floorDustGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(cone[0], -3.3, cone[2]), 10);
+  const floorDustMat = new THREE.ShaderMaterial({
+    vertexShader: FLOOR_DUST_VERT,
+    fragmentShader: FLOOR_DUST_FRAG,
+    uniforms: {
+      uTimeS: { value: 0 },
+      uTorch: { value: GALLERY_TORCHES.map((t) => new THREE.Vector3(t.firePoint[0] * P.poolInsetShare, t.firePoint[2], 0)) },
+      uPool: { value: new THREE.Vector4(P.poolSigmaM, P.poolLow, P.poolHigh, 0) },
+      uDustLight: { value: new THREE.Vector3(P.floorDustLight[0], P.floorDustLight[1], P.floorDustLight[2]) },
+      uHeap: { value: new THREE.Vector2(cone[0], cone[2]) },
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    // cover, not light: the shader gives colour times cover, and the hall behind keeps one less the cover
+    blending: THREE.NormalBlending,
+    premultipliedAlpha: true,
+  });
+  const floorDust = new THREE.Mesh(floorDustGeo, floorDustMat);
+  floorDust.name = 'gallery_floor_dust';
+  floorDust.renderOrder = 7;
+  floorDust.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_dust', state: 'in work' };
+  group.add(floorDust);
+
   // the mound the sand has built: a wide soft heap of warm ochre sand over the small cone
   const moundPts: THREE.Vector2[] = [];
   for (let k = 0; k <= 40; k++) {
@@ -758,9 +880,14 @@ export function createGalleryCeilingOpening(
   core.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound', state: 'in work' };
   group.add(core);
 
-  const update = (timeS: number, share: number): void => {
+  const update = (timeS: number, share: number, litFlags?: readonly boolean[]): void => {
     const s = Math.min(1, Math.max(0, share));
     group.visible = true;
+    floorDustMat.uniforms.uTimeS.value = timeS;
+    floorDustMat.uniforms.uPool.value.w = s;
+    GALLERY_TORCHES.forEach((t, i) => {
+      (floorDustMat.uniforms.uTorch.value as THREE.Vector3[])[i].z = litFlags ? (litFlags[t.index] ? 1 : 0) : s;
+    });
     // the stone stays; its warm faces follow the light
     stoneMat.color.setScalar(0.12 + 0.88 * s);
     lipMat.color.setScalar(0.06 + 0.94 * s);
@@ -793,6 +920,8 @@ export function createGalleryCeilingOpening(
       sandMat.dispose();
       streamGeo.dispose();
       streamMat.dispose();
+      floorDustGeo.dispose();
+      floorDustMat.dispose();
       moundGeo.dispose();
       moundMat.dispose();
       coreGeo.dispose();

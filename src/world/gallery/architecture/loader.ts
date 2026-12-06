@@ -682,7 +682,7 @@ export async function loadGalleryArchitecture(
   if (opening) {
     group.add(opening.group);
     triangles += opening.triangles;
-    opening.update(0, openingShare(startLit));
+    opening.update(0, openingShare(startLit), startLit);
     disposables.push(opening);
   }
   setWebLight(startLit);
@@ -746,7 +746,7 @@ export async function loadGalleryArchitecture(
     lastTime = timeS;
     setLitTorches(litFlags, timeS);
     setGalleryPolishLit(polishUniforms, litFlags);
-    opening?.update(timeS, openingShare(litFlags));
+    opening?.update(timeS, openingShare(litFlags), litFlags);
     air.update(timeS, openingShare(litFlags));
     foreFill.update(openingShare(litFlags));
     setWebLight(litFlags);
