@@ -290,7 +290,7 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     const cam = (area6 as unknown as { cameras: Array<{ picture: string; p: number[] }> }).cameras.find((c) => c.picture === 'P07')!;
     const eye = new THREE.Vector3(cam.p[0], cam.p[1], cam.p[2]);
     const spikes = unit.meshes.find((m) => m.name === 'keyroom_bronze_spikes')!;
-    expect((spikes as THREE.InstancedMesh).count).toBe(100);
+    expect((spikes as THREE.InstancedMesh).count).toBe(84);
     const core = unit.meshes.find((m) => m.name === 'keyroom_torch_flame_core_0')!;
     const foot = core.getWorldPosition(new THREE.Vector3());
     const ray = new THREE.Raycaster();
@@ -309,6 +309,41 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     }
     // the middle of the flame is free, and no more than a sixth of its body stands behind a spike
     expect(hidden / all).toBeLessThanOrEqual(1 / 6);
+    unit.dispose();
+  });
+  it('keeps the slab and its spikes clear of the back lining and of the far flame through the whole travel', () => {
+    // look round 17, the lead's note of 8:21 PM: the lined room must clear the animated slab and the full far flame
+    const unit = buildKeyroomUnit({ tier: 'film' });
+    const blocks = unit.meshes.find((m) => m.name === 'keyroom_wall_blocks')!;
+    const p = blocks.geometry.getAttribute('position');
+    // the lining's face: the wall blocks' points between the side walls, behind the slab's far edge
+    let face = -Infinity;
+    for (let i = 0; i < p.count; i += 1) {
+      const x = p.getX(i);
+      const z = p.getZ(i);
+      if (x > -2.3 && x < 1.1 && z < -69.0 && z > -69.45) face = Math.max(face, z);
+    }
+    expect(face).toBeGreaterThan(-69.41);
+    const rest = KEYROOM_SPIKED_CEILING.restUndersideY;
+    const low = KEYROOM_SPIKED_CEILING.minUndersideY;
+    for (let k = 0; k <= 30; k += 1) {
+      unit.setCeilingHeight(rest + ((low - rest) * k) / 30);
+      unit.update(k * 0.37);
+      unit.group.updateMatrixWorld(true);
+      const slab = new THREE.Box3();
+      const flame = new THREE.Box3();
+      for (const m of unit.meshes) {
+        if (/spiked_slab|spikes/.test(m.name)) slab.union(new THREE.Box3().setFromObject(m, true));
+        if (/flame/.test(m.name)) {
+          const b = new THREE.Box3().setFromObject(m, true);
+          if (b.min.z < -69.3) flame.union(b);
+        }
+      }
+      expect(flame.isEmpty()).toBe(false);
+      // the slab's far edge stands before the lining's face, and the whole far flame behind the slab's far edge
+      expect(slab.min.z - face).toBeGreaterThanOrEqual(0.1);
+      expect(slab.min.z - flame.max.z).toBeGreaterThanOrEqual(0.3);
+    }
     unit.dispose();
   });
 });

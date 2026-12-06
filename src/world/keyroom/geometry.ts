@@ -13,6 +13,8 @@ import {
   KEYROOM_BOUNDS,
   KEYROOM_DOORS,
   KEYROOM_GEAR_RECESS,
+  KEYROOM_INNER_BACK_Z,
+  KEYROOM_LINING,
   KEYROOM_PEDESTAL,
   KEYROOM_SPIKED_CEILING,
   KEYROOM_TIER_CONFIG,
@@ -417,6 +419,7 @@ export function buildKeyroomGeometry(
   const nearHalf = KEYROOM_DOORS.entry.width / 2;
   const nearTop = wallFoot + KEYROOM_DOORS.entry.height;
   const farHalf = KEYROOM_DOORS.exit.width / 2;
+  const farTorchX = (KEYROOM_TORCHES.find((tq) => tq.wallNormal[2] > 0) ?? KEYROOM_TORCHES[0]).flamePos[0];
   const farTop = wallFoot + KEYROOM_DOORS.exit.height;
   const blockWalls: BlockWallSpec[] = [
     {
@@ -445,15 +448,27 @@ export function buildKeyroomGeometry(
       y1: wallTop,
       holes: [],
       seed: 62,
+      // look round 17 (the lead: fewer and finer joints; 6.77 % of the right wall's pixels darker than their surround against S07's 1.84): larger blocks, lying flatter, a narrower worn band
+      // second pass (4.06 % at 0.66, 1.5, 0.45, 0.6)
+      courseM: 0.8,
+      blockShare: 1.7,
+      relief: 0.22,
+      bevel: 0.35,
     },
     {
-      origin: [KEYROOM_BOUNDS.min[0], 0, KEYROOM_BOUNDS.min[2]],
+      // look round 17 (the lining, a trial): the far wall's facing stands KEYROOM_LINING.backM before the layout's wall,
+      // and its opening is S07's tall recess, lined the lining's depth: the far door stands at its end
+      origin: [KEYROOM_BOUNDS.min[0], 0, KEYROOM_INNER_BACK_Z],
       along: [1, 0, 0],
       out: [0, 0, 1],
       lengthM: KEYROOM_BOUNDS.width,
       y0: wallFoot,
       y1: wallTop,
-      holes: [{ u0: -farHalf - KEYROOM_BOUNDS.min[0], u1: farHalf - KEYROOM_BOUNDS.min[0], y0: wallFoot, y1: farTop, revealM: 0.3 }],
+      holes: [
+        { u0: -Math.max(farHalf, KEYROOM_LINING.recessHalfW) - KEYROOM_BOUNDS.min[0], u1: Math.max(farHalf, KEYROOM_LINING.recessHalfW) - KEYROOM_BOUNDS.min[0], y0: wallFoot, y1: Math.max(farTop, wallFoot + KEYROOM_LINING.recessHeightM), revealM: KEYROOM_LINING.backM + 0.02 },
+        // the lead's note of 8:21 PM: the far torch's slot (its head and whole flame behind the lining's face)
+        { u0: farTorchX - KEYROOM_LINING.torchSlotHalfW - KEYROOM_BOUNDS.min[0], u1: farTorchX + KEYROOM_LINING.torchSlotHalfW - KEYROOM_BOUNDS.min[0], y0: wallFoot, y1: wallFoot + KEYROOM_LINING.torchSlotHeightM, revealM: KEYROOM_LINING.backM + 0.02 },
+      ],
       seed: 63,
     },
     {
@@ -572,11 +587,13 @@ export function buildKeyroomGeometry(
       const top = shelf.center[1] + shelf.size[1] / 2;
       const xEdge = shelf.center[0] + shelf.size[0] / 2;
       const stones: ReadonlyArray<readonly [number, number, number, number, number]> = [
-        [0.1, -69.28, 0.2, 0.1, 0.16],
-        [0.17, -69.02, 0.13, 0.07, 0.11],
-        [0.08, -68.84, 0.17, 0.12, 0.2],
-        [0.2, -68.62, 0.11, 0.06, 0.13],
-        [0.09, -68.42, 0.15, 0.09, 0.14],
+        // look round 17 (the lead: rubble with height; they lay as flat slabs): about twice as high (0.1, 0.07, 0.12, 0.06, 0.09 before)
+        // second pass (the high ones stood before the wheels): the high ones lie on the sill's near end, before the post; low ones before the opening
+        [0.1, -69.3, 0.2, 0.19, 0.16],
+        [0.17, -69.05, 0.13, 0.08, 0.11],
+        [0.2, -68.68, 0.11, 0.07, 0.13],
+        [0.08, -68.1, 0.17, 0.25, 0.2],
+        [0.15, -67.97, 0.15, 0.17, 0.14],
       ];
       stones.forEach(([inM, z, w, h, d], i) => {
         const g = createHewnBlockGeometry(w, h, d, { seed: 6331 + i * 7, segments: [1, 1, 1], wanderM: 0.01, chipM: 0.05, chipBandM: 0.06, freq: 7.0 });
@@ -781,8 +798,9 @@ export function buildKeyroomGeometry(
         seed: 6113,
         segments: [22, 6, 10],
         wanderM: 0.012,
-        chipM: 0.06,
-        chipBandM: 0.1,
+        // look round 17 (the lead: one thick rough beam): the edges broken deeper, the faces as they were (0.06 in a band of 0.1 before)
+        chipM: 0.09,
+        chipBandM: 0.14,
         freq: 2.4,
         soft: true,
         flatTop: true,
@@ -1347,10 +1365,10 @@ export function buildKeyroomGeometry(
     }
   };
   // far right corner, under the fixed ceiling and down the corner
-  thread([1.34, -0.6, -69.3], [0.75, -0.62, -69.94], 0.05);
-  thread([1.34, -0.95, -69.45], [0.95, -0.7, -69.94], 0.04);
-  thread([1.34, -1.35, -69.6], [1.1, -0.75, -69.94], 0.03);
-  thread([1.34, -0.8, -69.38], [0.85, -1.2, -69.94], 0.06);
+  thread([1.34, -0.6, -68.7], [0.75, -0.62, -69.34], 0.05);
+  thread([1.34, -0.95, -68.85], [0.95, -0.7, -69.34], 0.04);
+  thread([1.34, -1.35, -69.0], [1.1, -0.75, -69.34], 0.03);
+  thread([1.34, -0.8, -68.78], [0.85, -1.2, -69.34], 0.06);
   // near right corner, low on the wall
   thread([1.34, -2.75, -66.5], [0.9, -3.05, -66.06], 0.04);
   thread([1.34, -3.1, -66.62], [1.05, -2.8, -66.06], 0.03);
@@ -1394,15 +1412,15 @@ export function buildKeyroomGeometry(
   // right wall and floor, by the way in and under the right torch
   fan([1.34, -3.46, -66.9], [0, 1, 0.15], [-1, 0, 0.2], 5, 0.16, 0.62);
   // far right corner at the floor
-  fan([1.34, -3.44, -69.94], [0, 1, 0], [-0.7, 0.05, 0.7], 5, 0.14, 0.58);
+  fan([1.34, -3.44, -69.34], [0, 1, 0], [-0.7, 0.05, 0.7], 5, 0.14, 0.58);
   // far left corner under the slab
-  fan([-2.54, -1.3, -69.94], [0.9, -0.15, 0], [0, -0.2, 0.9], 4, 0.14, 0.5);
+  fan([-2.54, -1.3, -69.34], [0.9, -0.15, 0], [0, -0.2, 0.9], 4, 0.14, 0.5);
   // the gears: from the large gear's rim to the recess's side and sill, and across to the shelf
   fan([-2.84, -2.62, -68.52], [0, 1, -0.25], [0.25, 0, -1], 5, 0.12, 0.5);
   fan([-2.62, -2.66, -69.46], [0, 1, 0.2], [-0.1, 0.05, 1], 4, 0.12, 0.42);
   // look round 5 (S07): the right wall's top corner by the way in, and the far left corner at the floor
   fan([1.34, -0.56, -66.7], [0, -1, -0.25], [-1, 0, -0.35], 5, 0.16, 0.7);
-  fan([-2.54, -3.44, -69.94], [0, 1, 0], [0.75, 0.05, 0.6], 4, 0.14, 0.5);
+  fan([-2.54, -3.44, -69.34], [0, 1, 0], [0.75, 0.05, 0.6], 4, 0.14, 0.5);
   registerMesh(
     'keyroom_cobwebs',
     mergeGeometryParts(webParts),
@@ -1435,18 +1453,18 @@ export function buildKeyroomGeometry(
     }
   };
   // the far right corner under the ceiling, hung between the right wall and the far wall
-  webSheet([1.37, -0.56, -69.97], [0, -0.35, 1], [-1, -0.35, 0], 0.85, 0.1);
+  webSheet([1.37, -0.56, -69.37], [0, -0.35, 1], [-1, -0.35, 0], 0.85, 0.1);
   // the right wall's top corner by the way in
   webSheet([1.37, -0.56, -66.03], [0, -0.4, -1], [-1, -0.4, 0], 0.7, 0.08);
   // the far right corner at the floor
-  webSheet([1.37, -3.47, -69.97], [0, 1, 0.12], [-0.75, 0.1, 0.66], 0.62, 0.05);
+  webSheet([1.37, -3.47, -69.37], [0, 1, 0.12], [-0.75, 0.1, 0.66], 0.62, 0.05);
   // the right wall at the floor by the way in
   webSheet([1.37, -3.47, -66.9], [0, 1, 0.2], [-1, 0.06, 0.25], 0.6, 0.05);
   // the recess: its upper near corner, and from the large gear's rim down to the sill
   webSheet([-2.63, -1.32, -68.52], [0, -1, 0], [-0.15, 0, -1], 0.32, 0.0);
   webSheet([-2.72, -2.68, -68.53], [0, 1, -0.2], [-0.1, 0.04, -1], 0.3, 0.03);
   // the far left corner under the slab's opening
-  webSheet([-2.57, -1.25, -69.97], [1, -0.3, 0], [0, -0.3, 1], 0.55, 0.06);
+  webSheet([-2.57, -1.25, -69.37], [1, -0.3, 0], [0, -0.3, 1], 0.55, 0.06);
   {
     const sheetGeo = new THREE.BufferGeometry();
     sheetGeo.setAttribute('position', new THREE.Float32BufferAttribute(sheetPos, 3));
@@ -1503,7 +1521,7 @@ export function buildKeyroomGeometry(
     // to nothing at the walls (in this mesh: out with the fires)
     {
       const n = 6;
-      const [x0, x1, z0, z1] = [KEYROOM_BOUNDS.min[0] + 0.05, KEYROOM_BOUNDS.max[0] - 0.05, KEYROOM_BOUNDS.min[2] + 0.05, KEYROOM_BOUNDS.max[2] - 0.05];
+      const [x0, x1, z0, z1] = [KEYROOM_BOUNDS.min[0] + 0.05, KEYROOM_BOUNDS.max[0] - 0.05, KEYROOM_INNER_BACK_Z + 0.05, KEYROOM_BOUNDS.max[2] - 0.05];
       KEYROOM_LOOK.floorHazeM.forEach((hy, hi) => {
         const at = (i: number, j: number): { v: [number, number, number]; c: number } => {
           const edge = Math.min(1, Math.min(i, n - i) / 1.5) * Math.min(1, Math.min(j, n - j) / 1.5);
@@ -1591,8 +1609,9 @@ export function buildKeyroomGeometry(
   const dustSheetParts: GeometryPart[] = [
     // Soft dust haze hanging in front of far exit doorway
     {
-      geometry: new THREE.PlaneGeometry(1.5, 2.1),
-      matrix: makeTransform(0.0, -2.45, -69.62),
+      // look round 17 (the lining, a trial): it hangs low in the tall recess now, so the recess stays dark above it (1.5 x 2.1 at [0, -2.45, -69.62] before)
+      geometry: new THREE.PlaneGeometry(1.3, 1.3),
+      matrix: makeTransform(0.0, -2.85, -69.6),
     },
   ];
   // look round 5 (S07): sand trickling from both ends of the slab: thin streams from the slab's underside to the
@@ -1637,7 +1656,7 @@ export function buildKeyroomGeometry(
     const baseZ = isFallingSheet
       ? // look round 4: thin streams from the slab's two ends (two on each side), not a curtain along them
         KEYROOM_SPIKED_CEILING.centerZ + (i % 4 < 2 ? 0.86 : -0.22) + moteStream.range(-0.02, 0.02)
-      : moteStream.range(KEYROOM_BOUNDS.min[2] + 0.25, KEYROOM_BOUNDS.max[2] - 0.25);
+      : moteStream.range(KEYROOM_INNER_BACK_Z + 0.25, KEYROOM_BOUNDS.max[2] - 0.25);
 
     dustMoteSeeds.push({
       baseX,
@@ -1682,10 +1701,10 @@ export function buildKeyroomGeometry(
   tagObject(doorHazeMesh, { solidName: 'Hanging dust before the far door', kind: 'effect' });
   for (let i = 0; i < hazeCount; i++) {
     const low = hazeStream.range(0, 1);
-    const hx = hazeStream.range(-0.45, 1.2);
+    const hx = hazeStream.range(-0.6, 0.9); // look round 17 (the lining, a trial): in and before the tall recess (-0.45 to 1.2 before)
     // look round 7 (S07: low haze in the doorway): from the floor to knee height, thinning upward
     const hy = KEYROOM_BOUNDS.floorLevel + 0.2 + low * low * 1.1;
-    const hz = hazeStream.range(-69.85, -69.2);
+    const hz = hazeStream.range(-69.9, -69.0);
     const hr = hazeStream.range(0.24, 0.5) * (1.15 - 0.4 * low);
     doorHazeMesh.setMatrixAt(i, makeTransform(hx, hy, hz, 0, 0, 0, hr, hr, hr));
   }

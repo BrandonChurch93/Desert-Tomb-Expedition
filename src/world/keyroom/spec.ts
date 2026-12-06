@@ -107,12 +107,15 @@ export const KEYROOM_SPIKED_CEILING = {
   // look round 16 (the lead: short thick cones in two rows; S07 at full size: slim shanks about ten times as long
   // as the root is wide, about 22 in the front row, close behind one another): 20 by 5, slimmer (forms.ts), the
   // field 0.12 m nearer the way in again (the spikes drew 45.0 % of the width against S07's 49.1)
-  spikeGridCols: 20,
-  spikeGridRows: 5,
+  // look round 17 (the lead: across 42.6 % against S07's 49.1; longer, heavier, closer set): 24 by 4 (20 by 5 before): 0.093 m
+  // apart across (0.108 before), heavier at the root (forms.ts); the field as broad as world/layout.json's block of spikes
+  // lets it be toward the right wall (x to 0.8) and its front row 0.075 m nearer the way in
+  spikeGridCols: 21, // the lead's note of 8:21 PM (the spikes crowd into a comb): 24 before
+  spikeGridRows: 4,
   // look round 7 (S07: one tight block of rows): the field drawn closer, inside world/layout.json's block of 2.8 by 2.3
   // look round 16, the lead's note of 2:06 PM (set like a comb; S07: closer set, a dense hanging mass): [2.2, 1.4] before
-  spikeFieldSize: [2.05, 1.2] as const,
-  spikeFieldOffset: [0.24, -0.03] as const,
+  spikeFieldSize: [2.14, 1.0] as const, // look round 17: [2.05, 1.2] before
+  spikeFieldOffset: [0.25, 0.17] as const, // look round 17: [0.24, -0.03] before
   spikeBaseRadius: 0.042,
   spikeCollarRadius: 0.062,
   spikeCollarHeight: 0.032,
@@ -123,7 +126,7 @@ export const KEYROOM_SPIKED_CEILING = {
   // look round 15 (the lead: even in length; S07: uneven): the short end 0.48 (0.58 before); the longest stays 0.7
   // look round 16 (the lead: short): 0.54 (0.48 before); the longest stays 0.7
   // the lead's note of 2:06 PM (lengthen them): 0.56 (0.44 before); the longest stays 0.7 (the hit test)
-  spikeMinLength: 0.56,
+  spikeMinLength: 0.5, // the lead's note of 8:21 PM (a comb: even teeth): 0.56 before
   spikeMaxLength: 0.7,
 } as const;
 
@@ -176,6 +179,30 @@ export const KEYROOM_DOORS = {
   },
 } as const;
 
+/**
+ * Look round 17, a trial the lead ruled (to be taken back as one commit): an inner lining of masonry before the far
+ * wall, inside world/layout.json's room, which is not changed. S07 implies a room about 3.4 m deep where the layout
+ * gives 4.0. The lining stands `backM` deep before the far wall (its face at z -69.4); the far door stands at the end
+ * of a passage that deep, drawn as S07's tall recess (`recessHalfW` to each side of the door's middle, `recessHeightM`
+ * high). The slab's far edge (z -69.25) clears the lining's plane by 0.15 m. The lining has no collider: the walker's
+ * stands and its way to the far door along x 0 lie outside it.
+ */
+export const KEYROOM_LINING = {
+  backM: 0.6,
+  recessHalfW: 0.7,
+  recessHeightM: 2.65,
+  /**
+   * Look round 17, the lead's note of 8:21 PM (the lined room must clear the slab and the whole far flame through
+   * the slab's travel): the far torch stands in a slot of its own in the lining, on the layout's far wall, so its
+   * head and its whole flame lie behind the lining's face and the slab's far edge passes 0.15 m before that face.
+   * Half its width (m), about the torch's x, and its head's height over the floor.
+   */
+  torchSlotHalfW: 0.45,
+  torchSlotHeightM: 2.3,
+} as const;
+/** The far wall's face as drawn: the lining's plane. */
+export const KEYROOM_INNER_BACK_Z = KEYROOM_BOUNDS.min[2] + KEYROOM_LINING.backM;
+
 /** Two wall torches matching world/layout.json Area 6 fires and config/look.json fires.kinds.wallTorch. */
 export const KEYROOM_TORCHES: readonly TorchSpec[] = [
   {
@@ -183,8 +210,10 @@ export const KEYROOM_TORCHES: readonly TorchSpec[] = [
     // look round 13 (the lead's ruling of 9:01 AM, Dec 5: S07 holds over the layout's estimated height; S07 lights the key
     // from behind): the holder 0.65 m lower and 0.15 m to the right of world/layout.json's place ([-1.49, -1.3, -69.9]
     // its flame, 2.2 m over the floor; here 1.55 m), still fixed to the far wall. The layout is not changed here.
-    bracketPos: [-1.34, -2.25, -69.9],
-    flamePos: [-1.34, -1.95, -69.9],
+    // look round 17 (the lining, a trial): 0.6 m nearer with the wall it is fixed to (z -69.9 before)
+    // the lead's note of 8:21 PM: back on the layout's far wall (z -69.9, the layout's own), in a slot of the lining; 0.11 m nearer the layout's x
+    bracketPos: [-1.45, -2.25, -69.9],
+    flamePos: [-1.45, -1.95, -69.9],
     wallNormal: [0, 0, 1],
     label: 'Wall torch, far wall',
   },
