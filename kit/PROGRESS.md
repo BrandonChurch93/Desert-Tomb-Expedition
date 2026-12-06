@@ -16,12 +16,12 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Check the bridge hub, scorpion on sloping sand, burial turn, tool grasp and live dust. Older blind comparisons, King 6 and pass F remain.
+  - (1) Check bridge bronze on the return, scorpion knees and claws, normal burial acquisition, visible carried tools and live gallery dust. Older blind comparisons, King 6 and pass F remain.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Status 172 was due 7:23 AM MT from the 6:53:56 AM MT reading. Use later reports; do not repeat the 171 tick or delivery.
+  - (11) Status 173: the next reading was due 8:08 AM MT from 7:38:43. Take subsequent findings; do not repeat the 172 clock, attachments or space recovery.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -595,18 +595,24 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
   - Other originals: 3514–3552 gallery walks and cheaper failures; 3553–3587 scorpion head and pincer; 3588–3592 first king’s fingers; 3593–3601 live gallery time; 3602–3621 bridge chains; 3622–3630 canyon; 3631 return doorway; 3632–3644 sleeves; 3645–3702 treasury jars and linen. These are comparison materials, not additional installations.
   - Work in Progress 3458–3702, separate reference originals and Preview 03. The earlier full nine-area walk predates the bridge correction. The frozen delivery mapping and receipts cover this set together with earlier unchanged originals. No second upload, full render or deployment.
 
+- Dec 6, 2026, 7:38:43 AM MT (Status 172). Nothing installed by the cutoff. New originals: 3703–3740. Gallery R59B, bridge R5 and burial R4/R5 are shown on their own terms; neither the private playable copy nor Preview 03 was updated.
+  - Gallery R59B (proof dc148ceb): 3703 film control, 3704 playable comparison, 3705 walk. 3706 shows the angular right sand edge; 3707 the bright reverse doorway; 3708 a torn figure in a rejected cheaper trial. 3739–3740 show the left base and distant bay.
+  - Bridge R5 (agent/bridge-r5, f884a044; proof 6be08b76): compare 3715 with S06 and the crossings 3716–3717 with 3718–3719. 3720–3723 original, 3724–3727 shading alone, 3728–3731 reshaped hub. Only the half-disc and its regression test were selected after the cutoff.
+  - Burial: 3732–3734 original, revised gaze and revised timing at native speed; 3735–3738 a free turn and 0.9534 m walk from an initialized Area 8. This does not prove a continuous ordinary route from camp. The doorway protrusions are scorpion claws.
+  - Look Pick (LOOK), Gallery of Kings (S08), Blade Bridge (S06), Burial Chamber (S10) and King Sheet DS K1 (T-D) attached separately. Earlier Preview 03 attached from the full 1280×720 original. WIP 3710 was received; subsequent byte comparison differed at byte 4.
+
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 6, 2026, 6:53 AM MT
-- Quality hours: 32.22 used of 36, 3.78 left until review. The clock is running: the quality team is working. The graphics review is a checkpoint, not a deadline. Only Brandon can extend the review interval.
+Quality clock of Desert Tomb Expedition, Dec 6, 2026, 7:38 AM MT
+- Quality hours: 32.97 used of 36, 3.03 left until review. The clock is running: the quality team is working. The graphics review is a checkpoint, not a deadline. Only Brandon can extend the review interval.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 66.38 h.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 67.13 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 27.9 minutes to the quality clock and 27.9 minutes to the build time.
+- This tick added 44.8 minutes to the quality clock and 44.8 minutes to the build time.
 ```
 
 ## Phases
@@ -1140,20 +1146,20 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder`: R60B, angular cut at the first right base; compare both sides walking. Limit 9:23 AM MT.
+- `/root/gallery_bay1_blender_builder`: R63B: compare ordinary keyboard entry and both bases against R62B C. Separate viewport timing from offline capture. Limit 10:43 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
-- `/root/ruling_audit_and_gate_builder`: Hands R18, actual pickup, light, free turn, drop and repick. Limit 9:23 AM MT.
+- `/root/ruling_audit_and_gate_builder`: Hands R20: test whether hands and carried tools are visible in ordinary play, not just test views. Limit 10:32 AM MT.
 - `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
-- `/root/treasury_unit_builder`: Treasury R16, linen during the moving jar pass. Keep room and hall controls. Limit 9:23 AM MT.
-- `/root/king2_mpfb_figure_builder`: Key-room return under existing lights; check doorposts, hand and tool during the crossing. Limit 8:30 AM MT.
-- `/root/king6_mpfb_figure_builder`: Canyon R4, matched court views and keyboard passage in both directions. Next report 7:46 AM MT; limit 8:56 AM MT.
-- `/root/king3_mpfb_figure_builder`: First king, fingers and rods seen at walking height; hold face and finish fixed. Limit 8:43 AM MT.
-- `/root/gallery_architecture_builder`: R40A: check ordinary gallery effects and real-time autopilot separately from recording, reused-page captures and headset. Keep dust artwork separate.
+- `/root/treasury_unit_builder`: Treasury: compare linen against clay and check it while walking past the jars. Keep the whole-room and neighbouring hall controls.
+- `/root/king2_mpfb_figure_builder`: Key room R25: compare the two return posts along the actual crossing, with the carried torch. Limit 9:59 AM MT.
+- `/root/king6_mpfb_figure_builder`: Canyon R5: distinguish the orange court floor from camp sand on the outward and return routes; keep the two changed views separate from the unchanged fourteen.
+- `/root/king3_mpfb_figure_builder`: First king R32: compare both fists at walking height and on the turn; keep the far hand’s shadow from swallowing the fingers. Installed R25 remains a stand-in.
+- `/root/gallery_architecture_builder`: Gallery R41A: machine unavailable, work 68274d3b and proof af83d65d retained. Fault recorded. Do not start a duplicate render.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
-- `/root/king8_mpfb_figure_builder`: Scorpion R40, feet on the actual sloping sand; preserve free turns and both flanks. Limit 9:23 AM MT.
-- `/root/king4_mpfb_figure_builder`: Burial R6, jackals at the gallery threshold; check the player crossing and looking away. Limit 9:23 AM MT.
-- `/root/escape_unit_builder`: Bridge R5, notch at the hub during both crossings. Keep original bronze, rib direction and chain fixed. Limit 9:23 AM MT.
+- `/root/king8_mpfb_figure_builder`: Scorpion R41: check rear knees and claw contact on sloping sand; keep both flanks and free-turn controls.
+- `/root/king4_mpfb_figure_builder`: Burial R8: test normal inventory acquisition and the approach from the preceding room without an Area 8 seed, then the return. Limit 10:43 AM MT.
+- `/root/escape_unit_builder`: Bridge R9: compare the original paving and R8 relief under the selected R5 hub in ordinary play, including the return. Limit 10:48 AM MT.
 
 ## Rounds
 
@@ -3204,6 +3210,81 @@ none
   - At 7:23 AM MT six existing builders received new rounds; four others continued. Keep graphics moving across the build. No new deployment, full render or sound call.
   - 7:32 AM MT: compaction, the three-hundred-and-twenty-fifth; the picture check passed. The 324 log, main fetch, status edits and handoff preceded the reading. All three calls ran in order. No repeat tick or transfer.
   - 7:34 AM MT: compaction, the three-hundred-and-twenty-sixth; the picture check passed. The 325 log, fetch, bridge test retries and staging preceded this reading. All three shell calls ran in order. No repeat tick or transfer.
+  - 7:36 AM MT: compaction, the three-hundred-and-twenty-seventh; the picture check passed. Status 171 was pushed and delivered before this reading. All three calls ran in order. No repeat tick or transfer for 171.
+  - 7:37 AM MT: compaction, the three-hundred-and-twenty-eighth; the picture check passed. The 327 entry, fetch and initial proof lookup preceded the reading. All three shell calls ran in order. No repeat tick or transfer for 171.
+  - 7:39 AM MT: compaction, the three-hundred-and-twenty-ninth; the picture check passed. All three calls ran in order. Status 172's single 7:38:43 clock tick and the earlier proof lookups preceded this reading; no repeat.
+  - 7:40 AM MT: compaction, the three-hundred-and-thirtieth; the picture check passed. All three calls ran in order. The 329 log, fetch, bridge code and gallery proof lookups, and worker checks preceded this reading. No repeat clock tick.
+  - 7:42 AM MT: compaction, the three-hundred-and-thirty-first; the picture check passed. All three calls ran in order. The 330 log and fetch, proof lookups, space inspection and two follow-up briefs had already occurred. No repeat clock tick.
+  - 7:44 AM MT: compaction, the three-hundred-and-thirty-second; the picture check passed. The three shell calls ran in order. The 331 log, fetch and targeted storage and proof lookups preceded this cut. No repeat clock tick.
+  - 7:46 AM MT: compaction, the three-hundred-and-thirty-third; the picture check passed. All three calls ran in order; the log already held 332. No repeat clock tick.
+  - 7:47 AM MT: compaction, the three-hundred-and-thirty-fourth; the picture check passed. All three calls ran in order. No repeat clock tick.
+  - Before 334, fifteen scratch copies of approved pictures were consolidated after byte checks, preserving all paths. The measured gain on /run was 105,549,824 bytes. The open-file utility was unavailable; the gain equalled all replaced blocks.
+  - 7:49 AM MT: compaction, the three-hundred-and-thirty-fifth; the picture check passed. All three calls ran in order. The 334 log, evidence lookups, key copies and gallery receipt query were already done. No repeat clock tick.
+  - 7:50 AM MT: compaction, the three-hundred-and-thirty-sixth; the picture check passed. All three calls ran. A full disk cut the saved output at 20,480 bytes; the unread text and recorded result were recovered without repeating the check or clock.
+  - 7:52 AM MT: compaction, the three-hundred-and-thirty-seventh; the picture check passed. All three calls ran in order. The disk stopped output at 20,480 bytes; the remaining reading and the logged check were recovered. Neither check nor clock was repeated.
+  - 7:53 AM MT: compaction, the three-hundred-and-thirty-eighth; the picture check passed. All three calls ran in order. The disk stopped output at 24,576 bytes; the verified unread suffix and distinct logged result were recovered without repeating the check or clock.
+  - 7:54 AM MT: compaction, the three-hundred-and-thirty-ninth; the picture check passed. The three calls ran in order, and the saved reading was complete. The 338 recovery, canyon resupply, duplicate consolidation and gallery retrieval start preceded the reading. No repeat clock tick.
+  - 7:56 AM MT: compaction, the three-hundred-and-fortieth; the picture check passed. The three calls ran in order after the 339 log, gallery transfer completion and unmarked comparisons. No repeated clock tick or transfer.
+  - 7:57 AM MT: compaction, the three-hundred-and-forty-first; the picture check passed. All three calls ran in order after the 340 log, bridge regression test on unchanged geometry and removal-rule reading. No repeat clock tick.
+  - 7:58 AM MT: compaction, the three-hundred-and-forty-second; the picture check passed. All three calls ran in order; 39,047 folded bytes. The bridge geometry change and test launch were already in hand. No repeat clock tick.
+  - 8:00 AM MT: compaction, the three-hundred-and-forty-third; the picture check passed. All three calls ran in order; 39,044 folded bytes. Test results and two new briefs were already in hand. Neither the clock nor any transfer was repeated.
+  - 8:02 AM MT: compaction, the three-hundred-and-forty-fourth; the picture check passed. Three calls ran in order, 39,064 folded bytes. The bridge paving brief and gallery retrieval were already under way. No clock tick or earlier delivery repeated.
+  - 8:03 AM MT: compaction, the three-hundred-and-forty-fifth; the picture check passed. Three calls in order, 39,076 folded bytes; reading 23,050 of 24,000 bytes. The preceding log and verified gallery retrieval were complete. No second clock tick.
+  - 8:05 AM MT: compaction, the three-hundred-and-forty-sixth; the picture check passed. Three calls in order, 39,082 folded bytes; reading 23,056 of 24,000 bytes. The three gallery originals were verified at their final names. No repeat transfer or clock tick.
+  - 8:06 AM MT: compaction, the three-hundred-and-forty-seventh; the picture check passed. Three calls in order; 39,118 folded bytes, reading 23,092 of 24,000. The 346 log and fetch preceded this reading. No repeat transfer or clock tick.
+  - 8:08 AM MT: compaction, the three-hundred-and-forty-eighth; the picture check passed. Three calls ran in order; 39,189 folded bytes, reading 23,163 of 24,000. No transfer or clock tick repeated.
+  - 8:09 AM MT: compaction, the three-hundred-and-forty-ninth; the picture check passed. Three calls in order, 39,245 folded bytes; reading 23,219 of 24,000. The 348 log and fetch preceded this reading. No repeat clock tick.
+  - 8:11 AM MT: compaction, the three-hundred-and-fiftieth; the picture check passed. Three calls in order, 39,224 folded bytes; reading 23,198 of 24,000. The 349 log, fetch and two new briefs preceded this reading. No clock tick repeated.
+  - 8:12 AM MT: compaction, the three-hundred-and-fifty-first; the picture check passed. Three calls in order, 39,235 folded bytes; reading 23,209 of 24,000. The 350 log, fetch and three verified burial clips preceded this reading. No clock tick repeated.
+  - 8:14 AM MT: compaction, the three-hundred-and-fifty-second; the picture check passed. Three calls in order, 39,241 folded bytes; reading 23,215 of 24,000. The 351 log, fetch and comparison views preceded this reading. No clock tick repeated.
+  - 8:15 AM MT: compaction, the three-hundred-and-fifty-third; the picture check passed. Three calls in order, 39,227 folded bytes; reading 23,201 of 24,000. The 352 log was already present. No clock tick repeated.
+  - 8:16 AM MT: compaction, the three-hundred-and-fifty-fourth; the picture check passed. Three calls in order, 39,173 folded bytes; reading 23,147 of 24,000. The 353 log and canyon clarification preceded this reading. No clock tick repeated.
+  - 8:18 AM MT: compaction, the three-hundred-and-fifty-fifth; the picture check passed. Three calls in order, 39,129 folded bytes; reading 23,103 of 24,000. The 354 log was present. No clock tick repeated.
+  - 8:19 AM MT: compaction, the three-hundred-and-fifty-sixth; the picture check passed. Three calls in order, 39,112 folded bytes; reading 23,086 of 24,000. The 355 log was present. No clock tick repeated.
+  - 8:21 AM MT: compaction, the three-hundred-and-fifty-seventh; the picture check passed. Three calls in order, 39,089 folded bytes; reading 23,063 of 24,000. The 356 log was present. No clock tick repeated.
+  - 8:23 AM MT: compaction, the three-hundred-and-fifty-eighth; the picture check passed. Three calls in order, 39,070 folded bytes; reading 23,044 of 24,000. The 357 log was present. Neither delivery nor clock tick repeated.
+  - 8:24 AM MT: compaction, the three-hundred-and-fifty-ninth; the picture check passed. Three calls in order, 39,053 folded bytes; reading 23,027 of 24,000. The 358 entry was present. No repeated clock or transfer.
+  - 8:25 AM MT: compaction, the three-hundred-and-sixtieth; the picture check passed. Three calls in order, 39,018 folded bytes; reading 22,992 of 24,000. The 359 entry was present. No repeated clock or transfer.
+  - 8:27 AM MT: compaction, the three-hundred-and-sixty-first; the picture check passed. Three calls in order, 38,981 folded bytes; reading 22,955 of 24,000. The 360 entry was present. No repeated clock or transfer.
+  - 8:29 AM MT: compaction, the three-hundred-and-sixty-second; Part A printed. Disk full: zero folded stdout bytes and no picture result from the card. A separate picture check later passed; the missing reading is not counted as complete.
+  - 8:31 AM MT: compaction, the three-hundred-and-sixty-third; the picture check passed. Three calls in order, 38,935 folded bytes; reading 22,909 of 24,000. No repeated clock or transfer.
+  - 8:34 AM MT: compaction, the three-hundred-and-sixty-fourth; picture check passed, four lines. Three calls in order, 38,926 folded bytes; reading 22,900 of 24,000. Prior two entries present; existing attachments continue. No new clock tick.
+  - 8:36 AM MT: compaction, the three-hundred-and-sixty-fifth; picture check passed, four lines. Three calls in order, 38,945 folded bytes; reading 22,919 of 24,000. No repeated clock tick or transfer.
+  - 8:37 AM MT: compaction, the three-hundred-and-sixty-sixth; picture check passed, four lines. Three calls in order, 38,907 folded bytes; reading 22,881 of 24,000. Cut 365 was already logged. No new clock tick or transfer.
+  - 8:39 AM MT: compaction, the three-hundred-and-sixty-seventh; picture check passed, four lines. Three calls in order, 38,876 folded bytes; reading 22,850 of 24,000. No repeated clock tick or transfer.
+  - 8:41 AM MT: compaction, the three-hundred-and-sixty-eighth; picture check passed, four lines. Three calls in order, 38,834 folded bytes; reading 22,808 of 24,000. The 367 entry was present. No repeated clock tick or transfer.
+  - 8:43 AM MT: compaction, the three-hundred-and-sixty-ninth; picture check passed, four lines. Three calls in order, 38,849 folded bytes; reading 22,823 of 24,000. The 368 entry, preview receipt and pack verification preceded this reading. No repeat.
+  - 8:44 AM MT: compaction, the three-hundred-and-seventieth; picture check passed, four lines. Three calls in order, 38,859 folded bytes; reading 22,833 of 24,000. The 369 entry was present. No repeated clock or transfer.
+  - Status 172 froze at 7:38:43 AM MT: 32.97 measured quality hours used; 3.03 to review. Due 7:23 AM MT. Neither its clock tick nor Status 171 was repeated.
+  - Status 172: all due media receipts through 3740, five targets and Preview 03. The 25,414,860-byte preview original was compared with its ignored copy before sharing. WIP 3710 later differed at byte 4; no resend or post-share equality claim.
+  - Room recovered: three unused identical target copies released 20,615,168 memory-disk bytes. S10 and originals retained. After the preview receipt its separate scratch copy released 25,415,680 bytes.
+  - Verified pack c62d6b0951db001d1a7419efa1d9e2ad34443887 and independently rehashed 26 historical blobs after removing redundant loose copies. Main free space rose from 106,496 to 8,687,616 bytes: 8,581,120 recovered. The bootstrap seed also has a separately synced copy and remote backing.
+  - Bridge R5 after cutoff: the old centre reached 0.4806399941444397 against 0.43324. New geometry passed all 15 bridge/blockout tests and TypeScript. S06 and both crossings support the silhouette change; the bronze is still too bright and flat.
+  - Burial R7 reported cb207999 and proof a5625130: 27 checks, closed-lid bypass fixed, both crossings between Areas 7–8. Not independently installed or a full route. Three texts arrived; the video and five stills stayed on the proof branch.
+  - After cutoff: burial R8 takes the normal acquisition route. Gallery R62B C 61780325, proof 35ca02ab, reported 40.5% fewer standing-view triangles, not measured frame rate. R63B checks real movement. Neither gallery nor burial trial installed.
+  - Key room R25 checkpoint 3ecebb24 corrects the spoiled camera control. First king R32 heartbeat a3fc99e3 reports the far fist darkened too much in the treated front view; R25 remains installed. Both continue with their original builders.
+  - 8:47 AM MT: compaction, the three-hundred-and-seventy-first; picture check passed, four lines. Three calls in order, 39,354 folded bytes; reading 23,328 of 24,000. Status 172 was written before this reading. No repeat clock or transfer.
+  - 8:48 AM MT: bridge R8 paving report received, work 2087e053 and proofs 5a90b3ea. Not installed. The same builder takes R9: ordinary keyboard crossing with the selected R5 hub; original paving versus R8. No duplicate film capture.
+  - 8:49 AM MT: compaction, the three-hundred-and-seventy-second; picture check passed, four lines. Three calls in order, 39,398 folded bytes; reading 23,372 of 24,000. Cut 371 was already logged. No repeated clock or transfer.
+  - 8:51 AM MT: compaction, the three-hundred-and-seventy-third; picture check passed, four lines. Three calls in order, 39,401 folded bytes; reading 23,375 of 24,000. Cut 372 was already logged. No repeated clock or transfer.
+  - 8:53 AM MT: compaction, the three-hundred-and-seventy-fourth; picture check passed, four lines. Three calls in order, 39,424 folded bytes; reading 23,398 of 24,000. Cut 373 was already logged. No repeated clock or transfer.
+  - 8:54 AM MT: compaction, the three-hundred-and-seventy-fifth; picture check passed, four lines. Three calls in order, 39,422 folded bytes; reading 23,396 of 24,000. Cut 374 was already logged. No repeated clock or transfer.
+  - 8:56 AM MT: compaction, the three-hundred-and-seventy-sixth; picture check passed, four lines. Three calls in order, 39,396 folded bytes; reading 23,370 of 24,000. Cut 375 was already logged. No repeated clock or transfer.
+  - 8:57 AM MT: compaction, the three-hundred-and-seventy-seventh; picture check passed, four lines. Three calls in order, 39,400 folded bytes; reading 23,374 of 24,000. Cut 376 was already logged. No repeated clock or transfer.
+  - 8:58 AM MT: compaction, the three-hundred-and-seventy-eighth; picture check passed, four lines. Three calls in order, 39,471 folded bytes; reading 23,445 of 24,000. Cut 377 was already logged. No repeated clock or transfer.
+  - 9:00 AM MT: compaction, the three-hundred-and-seventy-ninth; picture check passed, four lines. Three calls in order, 39,454 folded bytes; reading 23,428 of 24,000. Cut 378 was already logged. No repeated clock or transfer.
+  - 9:02 AM MT: compaction, the three-hundred-and-eightieth; picture check passed, four lines. Three calls in order, 39,478 folded bytes; reading 23,452 of 24,000. Cut 379 was already logged. No repeated clock or transfer.
+  - 9:03 AM MT: compaction, the three-hundred-and-eighty-first; picture check passed, four lines. Three calls; reading 23,382/24,000. Capture stopped at 36,864 bytes; separate check log intact. Moved verified capture to scratch, releasing 36,864 allocated bytes. No repeated clock or transfer.
+  - 9:05 AM MT: compaction, the three-hundred-and-eighty-second; picture check passed, four lines. Three calls in order, 39,455 folded bytes; reading 23,429 of 24,000. The earlier capture is preserved. No repeated clock or transfer.
+  - 9:07 AM MT: compaction, the three-hundred-and-eighty-third; picture check passed, four lines. Three calls in order, 39,444 folded bytes; reading 23,418 of 24,000. The release guard stopped before changing native Git files. Clock and attachments unchanged.
+  - 9:09 AM MT: compaction, the three-hundred-and-eighty-fourth; picture check passed, four lines. Three calls in order, 39,457 folded bytes; reading 23,431 of 24,000. No repeated clock or transfer.
+  - 9:13 AM MT: compaction, the three-hundred-and-eighty-fifth; picture check passed, four lines. Three calls in order, 39,415 folded bytes; reading 23,389 of 24,000. Clock and attachments unchanged.
+  - 9:15 AM MT: compaction, the three-hundred-and-eighty-sixth; picture check passed, four lines. Three calls in order, 39,374 folded bytes; reading 23,348 of 24,000. Scratch release 385 verified; native Git link lacked space. No repeated clock or transfer.
+  - 9:17 AM MT: compaction, the three-hundred-and-eighty-seventh; picture check passed, four lines. Three calls in order, 39,398 folded bytes; reading 23,372 of 24,000. Clock and attachments unchanged.
+  - 9:19 AM MT: compaction, the three-hundred-and-eighty-eighth; picture check passed, four lines. Three calls; 39,372 folded bytes, reading 23,346/24,000. Backed-up Git pack and indexes vacated 393,216 allocated bytes; available space rose 372,736 bytes. Clock and attachments unchanged.
+  - 9:21 AM MT: compaction, the three-hundred-and-eighty-ninth; picture check passed, four lines. Three calls in order, 39,434 folded bytes; reading 23,408 of 24,000. Clock and attachments unchanged.
+  - 9:23 AM MT: compaction, the three-hundred-and-ninetieth; picture check passed, four lines. Three calls in order, 39,406 folded bytes; reading 23,380 of 24,000. The staged index was installed; the pack did not yet fit. No repeated clock or attachments.
+  - Packed local Git references: all 178 names, targets and symbolic references matched afterward. Available space rose by 172,032 bytes. No project files, pictures or earlier release backups were removed.
 
 ## From planning (Dec 1, 2026)
 
