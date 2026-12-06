@@ -1,0 +1,111 @@
+{
+  "installed_rough": {
+    "triangles": 13000,
+    "room": {
+      "triangles": 30951,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.083,
+    "soleVerts_le_3mm": 25,
+    "backGap_mm": 0.051,
+    "wallVerts_le_3mm": 24,
+    "crownClearance_top10cm_cm": 10.095,
+    "nearestWheelVertex_cm": 3.938,
+    "chest": null,
+    "viewCalls": {
+      "approach": {
+        "calls": 31,
+        "drawnTris": 46742
+      },
+      "pass": {
+        "calls": 24,
+        "drawnTris": 40196
+      },
+      "lookback": {
+        "calls": 33,
+        "drawnTris": 44490
+      }
+    }
+  },
+  "r11_port_rough": {
+    "triangles": 12999,
+    "room": {
+      "triangles": 30950,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "backGap_mm": 0.081,
+    "wallVerts_le_3mm": 5,
+    "crownClearance_top10cm_cm": 17.271,
+    "nearestWheelVertex_cm": 12.24,
+    "chest": [
+      {
+        "action": "none",
+        "open": false,
+        "taken": false,
+        "roomTris": 30950
+      },
+      {
+        "action": "pry_treasury_chest",
+        "open": true,
+        "taken": false,
+        "roomTris": 30950
+      },
+      {
+        "action": "take_treasury_jewel",
+        "open": true,
+        "taken": true,
+        "roomTris": 28890
+      }
+    ],
+    "viewCalls": {
+      "approach": {
+        "calls": 31,
+        "drawnTris": 46741
+      },
+      "pass": {
+        "calls": 24,
+        "drawnTris": 40195
+      },
+      "lookback": {
+        "calls": 33,
+        "drawnTris": 44489
+      }
+    }
+  },
+  "r11_port_film": {
+    "triangles": 32158,
+    "room": {
+      "triangles": 50109,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "backGap_mm": 0.081,
+    "wallVerts_le_3mm": 5,
+    "crownClearance_top10cm_cm": 17.442,
+    "nearestWheelVertex_cm": 12.22,
+    "chest": null,
+    "viewCalls": {
+      "approach": {
+        "calls": 31,
+        "drawnTris": 65900
+      },
+      "pass": {
+        "calls": 24,
+        "drawnTris": 59354
+      },
+      "lookback": {
+        "calls": 33,
+        "drawnTris": 63648
+      }
+    }
+  }
+}
