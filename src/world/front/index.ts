@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';
+import { buildFrontForms } from './forms';
 import { buildFrontGeometry, countGeometryTriangles } from './geometry';
 import { createFrontMaterials } from './materials';
 import {
@@ -75,6 +76,23 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     }
   }
 
+  // Quality round 1: the entrance's forms (guardians, carved face, rock round the recess, sand) are staged in code
+  // here and stand in place of both the first stand-ins and the hero file's figures, facade and drift.
+  const forms = buildFrontForms(materials, tier, rng);
+  for (const mesh of forms.meshes) group.add(mesh);
+  const FORMS_REPLACE = new Set([
+    'front_sand_drifts',
+    'front_entry_steps',
+    'front_cliff_tie_ins',
+    'front_pylon_facade',
+    'front_star_frieze_and_solar_lintel',
+    'front_seated_guardians',
+  ]);
+  const HERO_REPLACED_BY_FORMS = ['front_colossi_hero', 'front_facade_hero', 'front_sand_drifts_hero'];
+  group.traverse((obj) => {
+    if (obj instanceof THREE.Mesh && FORMS_REPLACE.has(obj.name)) obj.visible = false;
+  });
+
   let triangles = 0;
   let drawCalls = 0;
   group.traverse((obj) => {
@@ -134,6 +152,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 obj.visible = false;
               }
             });
+            for (const name of HERO_REPLACED_BY_FORMS) {
+              const m = hero.meshesByName.get(name);
+              if (m) m.visible = false;
+            }
             group.add(hero.group);
             return hero;
           })
@@ -174,6 +196,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       disposed = true;
       loadedHero?.dispose();
       for (const d of built.disposables) d.dispose();
+      for (const d of forms.disposables) d.dispose();
       materials.dispose();
       atlas.dispose();
     },
