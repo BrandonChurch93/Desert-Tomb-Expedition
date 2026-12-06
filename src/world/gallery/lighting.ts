@@ -437,87 +437,6 @@ function detectInitialTier(): string {
  *   with the lit fires in it as bright moving HDR points (pure function of tick and seed;
  *   never visible in the main render).
  */
-/** The largest value a mirror texel may hold (a half float ends at 65504); past it, or not a number, it is no light. */
-export const GALLERY_MIRROR_FINITE_MAX = 65000;
-
-const CLEAN_CUBE_VERTEX = `
-varying vec2 vUv;
-void main() {
-  vUv = uv;
-  gl_Position = vec4( position.xy, 0.0, 1.0 );
-}`;
-
-/** One face of a cube, texel for texel: the direction of each texel from the face's own s, t (WebGL's face order). */
-const CLEAN_CUBE_FRAGMENT = `
-uniform samplerCube tCube;
-uniform int uFace;
-varying vec2 vUv;
-void main() {
-  vec2 p = vUv * 2.0 - 1.0;
-  vec3 d;
-  if ( uFace == 0 ) d = vec3( 1.0, - p.y, - p.x );
-  else if ( uFace == 1 ) d = vec3( - 1.0, - p.y, p.x );
-  else if ( uFace == 2 ) d = vec3( p.x, 1.0, p.y );
-  else if ( uFace == 3 ) d = vec3( p.x, - 1.0, - p.y );
-  else if ( uFace == 4 ) d = vec3( p.x, - p.y, 1.0 );
-  else d = vec3( - p.x, - p.y, - 1.0 );
-  vec4 c = textureCube( tCube, d );
-  // a texel that is not a finite number holds no comparison, and one past the half float's range is none either
-  bvec4 ok = lessThanEqual( abs( c ), vec4( ${GALLERY_MIRROR_FINITE_MAX.toFixed(1)} ) );
-  gl_FragColor = ok.r && ok.g && ok.b ? vec4( c.rgb, ok.a ? c.a : 1.0 ) : vec4( 0.0, 0.0, 0.0, 1.0 );
-}`;
-
-/**
- * A cube camera for the room's mirror that never hands a texel on that is not a finite number. One such texel
- * (another unit's surface seen in the capture) is spread by the blur over the whole mirror, and every stone and king
- * that reads the mirror then draws black. The camera draws into `raw`; each face is then copied texel for texel into
- * `target`, a texel that is not finite as no light. Where every texel is finite the copy is the capture, unchanged.
- */
-export function createCleanCubeCamera(
-  near: number,
-  far: number,
-  target: THREE.WebGLCubeRenderTarget,
-  raw: THREE.WebGLCubeRenderTarget,
-): { camera: THREE.CubeCamera; dispose: () => void } {
-  const camera = new THREE.CubeCamera(near, far, raw);
-  const material = new THREE.ShaderMaterial({
-    name: 'gallery_mirror_clean_cube',
-    uniforms: { tCube: { value: raw.texture }, uFace: { value: 0 } },
-    vertexShader: CLEAN_CUBE_VERTEX,
-    fragmentShader: CLEAN_CUBE_FRAGMENT,
-    depthTest: false,
-    depthWrite: false,
-    toneMapped: false,
-    fog: false,
-  });
-  const geometry = new THREE.PlaneGeometry(2, 2);
-  const quad = new THREE.Mesh(geometry, material);
-  quad.frustumCulled = false;
-  const quadScene = new THREE.Scene();
-  quadScene.add(quad);
-  const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const capture = camera.update.bind(camera);
-  camera.update = (renderer: THREE.WebGLRenderer, scene: THREE.Scene): void => {
-    capture(renderer, scene);
-    const prevTarget = renderer.getRenderTarget();
-    const prevFace = renderer.getActiveCubeFace();
-    const prevMip = renderer.getActiveMipmapLevel();
-    for (let face = 0; face < 6; face++) {
-      material.uniforms.uFace.value = face;
-      renderer.setRenderTarget(target, face);
-      renderer.render(quadScene, quadCamera);
-    }
-    renderer.setRenderTarget(prevTarget, prevFace, prevMip);
-  };
-  return {
-    camera,
-    dispose: () => {
-      geometry.dispose();
-      material.dispose();
-    },
-  };
-}
-
 export function createGalleryEnvCapture(
   look: GalleryLightingConfig = GALLERY_LIGHTING_CONFIG,
 ): GalleryEnvCapture {
@@ -528,21 +447,12 @@ export function createGalleryEnvCapture(
 
   const zoneCubeTarget = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType });
   zoneCubeTarget.texture.colorSpace = THREE.LinearSRGBColorSpace;
-  // both cameras draw into one raw cube (never at once) and hand on a copy cleaned of texels that are not finite
-  const rawCubeTarget = new THREE.WebGLCubeRenderTarget(size, {
-    type: THREE.HalfFloatType,
-    minFilter: THREE.NearestFilter,
-    magFilter: THREE.NearestFilter,
-  });
-  rawCubeTarget.texture.colorSpace = THREE.LinearSRGBColorSpace;
-  const zoneClean = createCleanCubeCamera(0.1, 60, zoneCubeTarget, rawCubeTarget);
-  const zoneCubeCamera = zoneClean.camera;
+  const zoneCubeCamera = new THREE.CubeCamera(0.1, 60, zoneCubeTarget);
   zoneCubeCamera.position.set(look.zoneMirrorAt[0], look.zoneMirrorAt[1], look.zoneMirrorAt[2]);
 
   const goldCubeTarget = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType });
   goldCubeTarget.texture.colorSpace = THREE.LinearSRGBColorSpace;
-  const goldClean = createCleanCubeCamera(0.1, 60, goldCubeTarget, rawCubeTarget);
-  const goldCubeCamera = goldClean.camera;
+  const goldCubeCamera = new THREE.CubeCamera(0.1, 60, goldCubeTarget);
 
   // Capture-only HDR fire points: hidden during main render, shown only inside CubeCamera.update()
   // so gold reflects lit fires as bright moving points without altering visible flame meshes.
@@ -576,7 +486,7 @@ export function createGalleryEnvCapture(
     perGoldTargetsCaptured: 0,
     zoneCaptureCount: 0,
     perGoldCaptureCount: 0,
-    gpuBytes: cubeBytesEach * 3,
+    gpuBytes: cubeBytesEach * 2,
   };
 
   const applyEnv = (mat: THREE.MeshStandardMaterial, tex: THREE.Texture, intensity: number): void => {
@@ -637,7 +547,7 @@ export function createGalleryEnvCapture(
   };
 
   const computeGpuBytes = (): number => {
-    let total = cubeBytesEach * 3 + estimatePmremBytes(zoneEnvTarget);
+    let total = cubeBytesEach * 2 + estimatePmremBytes(zoneEnvTarget);
     for (const t of perGoldEnvTargets.values()) total += estimatePmremBytes(t);
     return total;
   };
@@ -810,9 +720,6 @@ export function createGalleryEnvCapture(
       pmrem?.dispose();
       zoneCubeTarget.dispose();
       goldCubeTarget.dispose();
-      rawCubeTarget.dispose();
-      zoneClean.dispose();
-      goldClean.dispose();
       firePointGeom.dispose();
       for (const m of firePointMats) m.dispose();
     },
