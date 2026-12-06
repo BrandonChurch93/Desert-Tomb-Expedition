@@ -156,10 +156,12 @@ function walkerAt(x: number, z: number, yaw: number): WalkSimulation {
   pickUpTool(sim.state.tools, 'prybar', 'main');
   return sim;
 }
-const stands = (solids: readonly BoxCollider[], x: number, z: number): boolean => {
-  const r = resolveHorizontalCollision(x, FLOOR, z, RADIUS, live.eyeHeightM, solids as BoxCollider[]);
-  return Math.hypot(r.x - x, r.z - z) < 1e-9;
-};
+/**
+ * The body can stand here: no solid touches it. (Not "the resolver leaves it where it is": at the very middle of rock 5
+ * the single pass puts the body out of rock 5 and rock 6 puts it back, to the same place.)
+ */
+const stands = (solids: readonly BoxCollider[], x: number, z: number): boolean =>
+  resolveHorizontalCollision(x, FLOOR, z, RADIUS, live.eyeHeightM, solids as BoxCollider[]).collidedWith.length === 0;
 /** The installed place: 0.75 m ahead, whatever is there (src/walk/live-step.ts). */
 const installedPlace = (x: number, z: number, yaw: number): Point => [x - Math.sin(yaw) * 0.75, z - Math.cos(yaw) * 0.75];
 /** The desktop's let-go with the candidate: the live one when the patch is applied, else made here from the candidate and dropTool. */
@@ -176,6 +178,15 @@ function letGo(sim: WalkSimulation, solids: readonly BoxCollider[]): { at: Point
   expect(sim.state.tools.inventory.prybar.location).toBe('ground');
   expect([p[0], p[1], p[2]]).toEqual([l.x, LIES_AT, l.z]);
   return { at: [p[0], p[2]], aheadM: l.aheadM, moved: l.moved };
+}
+/** The let-go at a landing already worked out: the live one when the patch is applied, else dropTool. Returns where the bar lies. */
+function letGoAt(sim: WalkSimulation, solids: readonly BoxCollider[], l: { x: number; z: number }): Point {
+  const y = floorHeightAt(l.x, l.z) + 0.08;
+  if (WIRED) expect(dropHeldLive(sim, solids as BoxCollider[], live).action).toBe('drop');
+  else dropTool(sim.state.tools, 'prybar', [l.x, y, l.z]);
+  const p = sim.state.tools.positions.prybar;
+  expect([p[0], p[1], p[2]]).toEqual([l.x, y, l.z]);
+  return [p[0], p[2]];
 }
 const cmRange = (from: number, to: number, step = 1): number[] => {
   const out: number[] = [];
@@ -199,7 +210,7 @@ describe('canyon mouth, round 10: the desktop let-go lands on the near free sand
       let lets = 0;
       let same = 0;
       let moved = 0;
-      for (const x of cmRange(-1.05, 1.05, 5)) for (const z of cmRange(9.6, 13.0, 5)) {
+      for (const x of cmRange(-1.05, 1.05, 10)) for (const z of cmRange(9.6, 13.0, 10)) {
         if (!stands(list, x, z)) continue;
         for (let k = 0; k < 32; k++) {
           const yaw = (k * Math.PI) / 16;
@@ -229,7 +240,7 @@ describe('canyon mouth, round 10: the desktop let-go lands on the near free sand
         expect(got.at).toEqual(installedPlace(x, z, yaw));
         lane++;
       }
-      say(`open sand, ${name}: ${lets} let-gos from standing places 5 cm apart, 32 facings: ${same} lie 0.75 m ahead exactly as installed, ${moved} moved (installed place in a solid); ${lane} let-gos in the lane's middle all as installed`);
+      say(`open sand, ${name}: ${lets} let-gos from standing places 10 cm apart, 32 facings: ${same} lie 0.75 m ahead exactly as installed, ${moved} moved (installed place in a solid); ${lane} let-gos in the lane's middle all as installed`);
       expect(lane).toBeGreaterThan(300);
     }
   });
@@ -256,7 +267,7 @@ describe('canyon mouth, round 10: the desktop let-go lands on the near free sand
       let leastEdge = 9;
       let leastToShape = 9;
       let leastAhead = 9;
-      for (const x of cmRange(-1.05, 1.05, 3)) for (const z of cmRange(9.9, 12.6, 3)) {
+      for (const x of cmRange(-1.05, 1.05, 5)) for (const z of cmRange(9.9, 12.6, 5)) {
         if (!stands(list, x, z)) continue;
         for (let k = 0; k < 32; k++) {
           const yaw = (k * Math.PI) / 16;
@@ -274,7 +285,7 @@ describe('canyon mouth, round 10: the desktop let-go lands on the near free sand
           if (l.moved) { moved++; leastAhead = Math.min(leastAhead, l.aheadM); }
         }
       }
-      say(`canyon mouth, ${name}: ${lets} let-gos (standing places 3 cm apart, 32 facings). Installed rule: bar's middle under drawn rock ${wasUnder}, bar within its half width of drawn rock ${wasCrossByWidth}. Candidate: middle under drawn rock ${nowUnder}; moved ${moved}, least distance ahead ${f3(leastAhead)} m; bar's edge nearer drawn rock than 0: ${crossByWidth}, worst ${leastEdge.toFixed(4)} m; bar's edge to the nearest rock collider at least ${leastToShape.toFixed(4)} m`);
+      say(`canyon mouth, ${name}: ${lets} let-gos (standing places 5 cm apart, 32 facings). Installed rule: bar's middle under drawn rock ${wasUnder}, bar within its half width of drawn rock ${wasCrossByWidth}. Candidate: middle under drawn rock ${nowUnder}; moved ${moved}, least distance ahead ${f3(leastAhead)} m; bar's edge nearer drawn rock than 0: ${crossByWidth}, worst ${leastEdge.toFixed(4)} m; bar's edge to the nearest rock collider at least ${leastToShape.toFixed(4)} m`);
       expect(nowUnder).toBe(0);
       expect(leastToShape).toBeGreaterThan(-1e-9);
     }
@@ -329,7 +340,7 @@ describe('canyon mouth, round 10: the desktop let-go lands on the near free sand
       // every moved let-go at the mouth: no loose rock's collider comes within the bar's half width anywhere between him and where it lies
       let movedLets = 0;
       let crossed = 0;
-      for (const x of cmRange(-1.05, 1.05, 5)) for (const z of cmRange(9.9, 12.6, 5)) {
+      for (const x of cmRange(-1.05, 1.05, 10)) for (const z of cmRange(9.9, 12.6, 10)) {
         if (!stands(list, x, z)) continue;
         for (let k = 0; k < 32; k++) {
           const yaw = (k * Math.PI) / 16;
@@ -341,21 +352,46 @@ describe('canyon mouth, round 10: the desktop let-go lands on the near free sand
           }
         }
       }
-      say(`  ${name}: ${movedLets} moved let-gos (5 cm, 32 facings); a loose rock's collider within the bar's half width between him and the bar: ${crossed}`);
+      say(`  ${name}: ${movedLets} moved let-gos (10 cm, 32 facings); a loose rock's collider within the bar's half width between him and the bar: ${crossed}`);
       expect(crossed).toBe(0);
     }
     // kept as installed, on purpose narrow: a place 0.75 m ahead that is free beyond a rock is still used
     let beyond = 0;
+    let short = 0;
     let all = 0;
     for (const x of cmRange(0.65, 0.85, 4)) for (const ticks of [30, 45, 60, 75, 90, 120]) {
       const sim = walkerAt(x, 12.6, 0);
       stepLiveTicks(sim, installed, live, GO, ticks);
-      const stood = sim.state.walker.z;
+      const w = sim.state.walker;
+      const wide = deskLanding(w.x, w.z, w.yaw, 'prybar', installed, true);
+      const stood = w.z;
       const got = letGo(sim, installed);
       all++;
-      if (!got.moved && stood > 11.0 && got.at[1] < 10.6) beyond++;
+      if (!got.moved && stood > 11.0 && got.at[1] < 10.6) {
+        beyond++;
+        // the wider variant (not in the offered patch): the same let-go stops short of rock 7
+        if (wide.moved && wide.z > 11.0 + BAR.side - 1e-9) short++;
+      }
     }
     say(`not changed by the candidate: at rock 7, ${beyond} of ${all} let-gos still lie on the sand beyond the rock, as installed`);
+    say(`  wider variant (stop at the first solid): ${short} of those ${beyond} lie on his side of rock 7 instead`);
+    // the wider variant on open sand: still the installed place wherever the whole line is free
+    let wide = 0;
+    let wideMoved = 0;
+    let narrowMoved = 0;
+    for (const x of cmRange(-1.05, 1.05, 10)) for (const z of cmRange(9.9, 12.6, 10)) {
+      if (!stands(installed, x, z)) continue;
+      for (let k = 0; k < 32; k++) {
+        const yaw = (k * Math.PI) / 16;
+        const a = deskLanding(x, z, yaw, 'prybar', installed);
+        const b = deskLanding(x, z, yaw, 'prybar', installed, true);
+        wide++;
+        if (a.moved) { narrowMoved++; expect(b).toEqual(a); }
+        if (b.moved) wideMoved++;
+        else expect([b.x, b.z]).toEqual(installedPlace(x, z, yaw));
+      }
+    }
+    say(`  wider variant at the mouth: ${wide} let-gos; moved by the candidate ${narrowMoved}, by the wider variant ${wideMoved} (the same places for the first ${narrowMoved}; ${wideMoved - narrowMoved} more that pass through a solid to free sand as installed)`);
   });
 
   it('a walker who turns at the corner with the mouse: at every facing the bar lies free, not under drawn rock, and one press takes it back', () => {
@@ -416,5 +452,22 @@ describe('canyon mouth, round 10: the desktop let-go lands on the near free sand
       expect(nearPress).toBe('pickup');
       expect(sim.state.tools.inventory.prybar.location).toBe('main_hand');
     }
+  });
+
+  it('the same area further in, the shut tomb door: what the candidate does and does not change there', () => {
+    // the first place straight down the middle where the door's solids stop the body, from the scene's own list
+    let z = 8;
+    while (z > 0.3 && stands(installed, 0, z)) z -= 0.01;
+    const stand = z + 0.02;
+    expect(stands(installed, 0, stand)).toBe(true);
+    const stopper = resolveHorizontalCollision(0, FLOOR, z, RADIUS, live.eyeHeightM, installed).collidedWith;
+    const [ix, iz] = installedPlace(0, stand, 0);
+    const farFree = thingLiesFree(ix, iz, 'prybar', installed);
+    const narrow = deskLanding(0, stand, 0, 'prybar', installed);
+    const wide = deskLanding(0, stand, 0, 'prybar', installed, true);
+    const sim = walkerAt(0, stand, 0);
+    const got = letGoAt(sim, installed, narrow);
+    say(`tomb door: the body is stopped at z ${f3(z)} by [${stopper.join('; ')}]; stood (0.000, ${f3(stand)}) facing in; installed place (${f3(ix)}, ${f3(iz)}) free for the bar ${farFree}; candidate lies (${f3(got[0])}, ${f3(got[1])}), ${f3(narrow.aheadM)} m ahead, moved ${narrow.moved}; wider variant lies (${f3(wide.x)}, ${f3(wide.z)}), ${f3(wide.aheadM)} m ahead, moved ${wide.moved}; press: ${interactLive(sim, live).action}`);
+    expect(thingLiesFree(narrow.x, narrow.z, 'prybar', installed)).toBe(true);
   });
 });

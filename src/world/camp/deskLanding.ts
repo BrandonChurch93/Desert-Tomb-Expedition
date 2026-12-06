@@ -35,18 +35,33 @@ export interface DeskLanding {
   moved: boolean;
 }
 
-/** Where the thing lies when the desktop's walker at (x, z), facing `yaw`, lets it go. */
-export function deskLanding(x: number, z: number, yaw: number, thing: ToolId, colliders: readonly BoxCollider[]): DeskLanding {
+/**
+ * Where the thing lies when the desktop's walker at (x, z), facing `yaw`, lets it go.
+ * `stopAtFirstSolid` is a wider variant, measured in the test and not used by the offered patch: with it a thing
+ * whose place 0.75 m ahead is free but lies beyond a solid (the far side of a rock, the far side of a shut door) also
+ * stops short of that solid. Without it such a thing lies beyond the solid, as installed.
+ */
+export function deskLanding(
+  x: number,
+  z: number,
+  yaw: number,
+  thing: ToolId,
+  colliders: readonly BoxCollider[],
+  stopAtFirstSolid = false,
+): DeskLanding {
   // the installed place, by the installed arithmetic
   const farX = x - Math.sin(yaw) * DESK_LET_GO_AHEAD_M;
   const farZ = z - Math.cos(yaw) * DESK_LET_GO_AHEAD_M;
-  if (thingLiesFree(farX, farZ, thing, colliders)) return { x: farX, z: farZ, aheadM: DESK_LET_GO_AHEAD_M, moved: false };
+  const farFree = thingLiesFree(farX, farZ, thing, colliders);
+  if (farFree && !stopAtFirstSolid) return { x: farX, z: farZ, aheadM: DESK_LET_GO_AHEAD_M, moved: false };
   let ahead = 0;
+  let stopped = false;
   const steps = Math.round(DESK_LET_GO_AHEAD_M / DESK_LANDING_STEP_M);
   for (let i = 1; i < steps; i++) {
     const d = i * DESK_LANDING_STEP_M;
-    if (!thingLiesFree(x - Math.sin(yaw) * d, z - Math.cos(yaw) * d, thing, colliders)) break;
+    if (!thingLiesFree(x - Math.sin(yaw) * d, z - Math.cos(yaw) * d, thing, colliders)) { stopped = true; break; }
     ahead = d;
   }
+  if (farFree && !stopped) return { x: farX, z: farZ, aheadM: DESK_LET_GO_AHEAD_M, moved: false };
   return { x: x - Math.sin(yaw) * ahead, z: z - Math.cos(yaw) * ahead, aheadM: ahead, moved: true };
 }
