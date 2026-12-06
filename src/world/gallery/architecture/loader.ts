@@ -33,6 +33,12 @@ import {
   type GalleryLightUniforms,
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
+import {
+  buildNearBaseSandTonguesGeometry,
+  buildWornNearPlinthGeometry,
+  createSandSurfaceSampler,
+  isBay1NearPlinth,
+} from './nearBaseContact';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
 /** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
@@ -523,6 +529,8 @@ export async function loadGalleryArchitecture(
   const openingShare = (flags: readonly boolean[]): number =>
     Math.min(1, flags.filter(Boolean).length / 6);
   const webMaterials: THREE.MeshBasicMaterial[] = [];
+  let sandOpaqueMaterial: THREE.MeshStandardMaterial | null = null;
+  let plinthBaseGeom: THREE.BufferGeometry | null = null;
   const setWebLight = (flags: readonly boolean[]): void => {
     const share = openingShare(flags);
     const k = share > 0 ? GALLERY_POLISH.cobwebFloorShare + (1 - GALLERY_POLISH.cobwebFloorShare) * share : 0;
@@ -605,6 +613,21 @@ export async function loadGalleryArchitecture(
         material.color.setRGB(tint[0], tint[1], tint[2]);
         applyGalleryGrounding(material, polishUniforms, 'floor');
         if (partName === 'sand') {
+          // Keep an opaque sibling material (exact same sand textures, tint, baked firelight,
+          // and floor grounding) for the local Bay 1 windward sand tongues so they render cleanly
+          // in both unmarked clay and lit passes with zero tint seam.
+          const opaqueSand = material.clone();
+          opaqueSand.name = 'arch_near_sand_tongues_mat';
+          applyGalleryFireLight(opaqueSand, {
+            uniforms: unifiedUniforms,
+            maxLight: ARCH_NO_LIGHT_CAP,
+            instanced: true,
+            decodeRgbmPow4: false,
+          });
+          applyGalleryGrounding(opaqueSand, polishUniforms, 'floor');
+          envCapture.registerMaterial(opaqueSand);
+          disposables.push(opaqueSand);
+          sandOpaqueMaterial = opaqueSand;
           applySandEdgeFeather(material);
         }
       } else if (partName === 'plinth' || partName === 'plinth_broken') {
@@ -642,11 +665,16 @@ export async function loadGalleryArchitecture(
       }
       disposables.push(material);
 
-      const mesh = new THREE.InstancedMesh(geom, drawMaterial, placings.length);
+      if (partName === 'plinth') {
+        plinthBaseGeom = geom;
+      }
+      const instancePlacings =
+        partName === 'plinth' ? placings.filter((p) => !isBay1NearPlinth(p)) : placings;
+      const mesh = new THREE.InstancedMesh(geom, drawMaterial, instancePlacings.length);
       mesh.name = `arch_${partName}`;
-      const rects = new Float32Array(placings.length * 4);
-      const offs = new Float32Array(placings.length * 2);
-      placings.forEach((p, i) => {
+      const rects = new Float32Array(instancePlacings.length * 4);
+      const offs = new Float32Array(instancePlacings.length * 2);
+      instancePlacings.forEach((p, i) => {
         mesh.setMatrixAt(i, placementMatrix(p));
         rects.set(p.lightmapRect, i * 4);
         offs.set(p.uvOffset ?? [0, 0], i * 2);
@@ -671,9 +699,9 @@ export async function loadGalleryArchitecture(
         unit: 'gallery',
         part: partName,
         partId: archPartId,
-        placings: placings.map((p) => p.id),
+        placings: instancePlacings.map((p) => p.id),
       };
-      triangles += def.triangles * placings.length;
+      triangles += def.triangles * instancePlacings.length;
       meshes.push(mesh);
       group.add(mesh);
     }),
@@ -698,6 +726,75 @@ export async function loadGalleryArchitecture(
   // Add deterministic small limestone rubble chunks tucked along the 16 plinth bases,
   // sharing the plinth material & baked firelight rectangles.
   const plinthMesh = meshes.find((m) => m.name === 'arch_plinth');
+  const sandMesh = meshes.find((m) => m.name === 'arch_sand');
+  const sandPlacement = placement.placements.find((p) => p.part === 'sand');
+  if (plinthMesh && plinthBaseGeom && sandMesh && sandPlacement && !Array.isArray(plinthMesh.material)) {
+    const sandSampler = createSandSurfaceSampler(sandMesh.geometry, sandPlacement.position);
+    const nearPlinths = placement.placements.filter((p) => isBay1NearPlinth(p));
+    for (const np of nearPlinths) {
+      const side = np.position[0] < 0 ? 'left' : 'right';
+      const wornGeom = buildWornNearPlinthGeometry(plinthBaseGeom, np.position, side, sandSampler);
+      wornGeom.setAttribute('aLmRect', new THREE.InstancedBufferAttribute(new Float32Array(np.lightmapRect), 4));
+      wornGeom.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(new Float32Array(np.uvOffset ?? [0, 0]), 2));
+      const wornMesh = new THREE.InstancedMesh(wornGeom, plinthMesh.material, 1);
+      wornMesh.name = `arch_plinth_near_${side}1`;
+      wornMesh.setMatrixAt(0, placementMatrix(np));
+      wornMesh.instanceMatrix.needsUpdate = true;
+      wornMesh.frustumCulled = false;
+      wornMesh.castShadow = false;
+      wornMesh.receiveShadow = false;
+      wornMesh.userData = {
+        standin: false,
+        isStandIn: false,
+        builtBy: 'blender',
+        areaId: '7',
+        unit: 'gallery',
+        part: 'plinth',
+        partId: ARCH_PART_IDS.plinth ?? null,
+        placings: [np.id],
+      };
+      disposables.push(wornGeom);
+      const wIdx = wornGeom.getIndex();
+      triangles += wIdx ? wIdx.count / 3 : wornGeom.getAttribute('position').count / 3;
+      meshes.push(wornMesh);
+      group.add(wornMesh);
+    }
+
+    if (sandOpaqueMaterial) {
+      const tonguesGeom = buildNearBaseSandTonguesGeometry(sandSampler, sandPlacement.position);
+      tonguesGeom.setAttribute(
+        'aLmRect',
+        new THREE.InstancedBufferAttribute(new Float32Array(sandPlacement.lightmapRect), 4),
+      );
+      tonguesGeom.setAttribute(
+        'aUvOff',
+        new THREE.InstancedBufferAttribute(new Float32Array(sandPlacement.uvOffset ?? [0, 0]), 2),
+      );
+      const tonguesMesh = new THREE.InstancedMesh(tonguesGeom, sandOpaqueMaterial, 1);
+      tonguesMesh.name = 'arch_near_sand_tongues';
+      tonguesMesh.setMatrixAt(0, placementMatrix(sandPlacement));
+      tonguesMesh.instanceMatrix.needsUpdate = true;
+      tonguesMesh.frustumCulled = false;
+      tonguesMesh.castShadow = false;
+      tonguesMesh.receiveShadow = false;
+      tonguesMesh.renderOrder = 3;
+      tonguesMesh.userData = {
+        standin: false,
+        isStandIn: false,
+        builtBy: 'blender',
+        areaId: '7',
+        unit: 'gallery',
+        part: 'sand',
+        partId: ARCH_PART_IDS.sand ?? null,
+        placings: [sandPlacement.id],
+      };
+      disposables.push(tonguesGeom);
+      const tIdx = tonguesGeom.getIndex();
+      triangles += tIdx ? tIdx.count / 3 : tonguesGeom.getAttribute('position').count / 3;
+      meshes.push(tonguesMesh);
+      group.add(tonguesMesh);
+    }
+  }
   if (plinthMesh && !Array.isArray(plinthMesh.material)) {
     const rubbleMesh = buildPlinthRubbleMesh(placement.placements, plinthMesh.material);
     if (rubbleMesh) {
