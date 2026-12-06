@@ -112,6 +112,25 @@ interface TrackedEntry {
 
 const tracked = new Set<TrackedEntry>();
 let flameBurning = false;
+const carriedFlameWorldPos = new THREE.Vector3();
+const carriedFlameXUniform = { value: 0 };
+const carriedFlameYUniform = { value: 0 };
+const carriedFlameZUniform = { value: 0 };
+const carriedFlameActiveUniform = { value: 0 };
+
+/** Updates the live world-space position of the carried torch flame light for local hand terminator shading. */
+export function setCarriedFlameWorldPos(pos: THREE.Vector3): void {
+  carriedFlameWorldPos.copy(pos);
+  carriedFlameXUniform.value = pos.x;
+  carriedFlameYUniform.value = pos.y;
+  carriedFlameZUniform.value = pos.z;
+  carriedFlameActiveUniform.value = 1;
+}
+
+/** Returns the current live world-space position of the carried torch flame light. */
+export function getCarriedFlameWorldPos(): THREE.Vector3 {
+  return carriedFlameWorldPos;
+}
 
 /** Returns whether the carried torch flame is currently marked burning for shader-only self-light terms. */
 export function isCarriedFlameBurning(): boolean {
@@ -124,6 +143,7 @@ export function isCarriedFlameBurning(): boolean {
  * shader-only terms are strictly 0 and hands/tools take their full ambient/scene light as before.
  */
 export function setCarriedFlameBurning(on: boolean): void {
+  if (!on) carriedFlameActiveUniform.value = 0;
   if (on === flameBurning) return;
   flameBurning = on;
   for (const entry of tracked) {
@@ -178,6 +198,10 @@ export function applyNearLightKnee(
     shader.uniforms.uIsHandRole = isHandUniform;
     shader.uniforms.uTorchBounceGain = bounceUniform;
     shader.uniforms.uChromaKeep = chromaKeepUniform;
+    shader.uniforms.uTorchFlameX = carriedFlameXUniform;
+    shader.uniforms.uTorchFlameY = carriedFlameYUniform;
+    shader.uniforms.uTorchFlameZ = carriedFlameZUniform;
+    shader.uniforms.uTorchFlameActive = carriedFlameActiveUniform;
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -190,6 +214,12 @@ export function applyNearLightKnee(
 vTorchSelfLocalPos = position;
 vTorchSelfWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`,
       );
+    if (role === 'hand') {
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <project_vertex>',
+        'vTorchSelfLocalPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#include <project_vertex>',
+      );
+    }
 
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -202,9 +232,30 @@ uniform float uIsTorchRole;
 uniform float uIsHandRole;
 uniform float uTorchBounceGain;
 uniform float uChromaKeep;
+uniform float uTorchFlameX;
+uniform float uTorchFlameY;
+uniform float uTorchFlameZ;
+uniform float uTorchFlameActive;
 varying vec3 vTorchSelfLocalPos;
 varying vec3 vTorchSelfWorldNormal;
-void main() {`,
+void main() {
+float handMicroRelief = 1.0;`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+if (uIsHandRole > 0.5 && uTorchBurning > 0.5 && uTorchFlameActive > 0.5) {
+  // Local grazing-angle normal-map blend: keep full skin/cuff pore relief on lit faces while
+  // preventing tangent-free dFdx/dFdy normal noise from sawing across the near-torch N.L = 0 cliff.
+  vec3 flamePos_n = vec3(uTorchFlameX, uTorchFlameY, uTorchFlameZ);
+  vec3 toFlame_n = flamePos_n - vTorchSelfLocalPos;
+  float dFlame_n = length(toFlame_n);
+  vec3 lFlameW_n = dFlame_n > 1e-4 ? toFlame_n / dFlame_n : vec3(0.0, 1.0, 0.0);
+  float geoNdL_n = dot(normalize(vTorchSelfWorldNormal), lFlameW_n);
+  float nmKeep = mix(0.18, 1.0, smoothstep(-0.18, 0.28, geoNdL_n));
+  handMicroRelief = 1.0 - min(0.28, length(normal - nonPerturbedNormal) * 0.55);
+  normal = normalize(mix(nonPerturbedNormal, normal, nmKeep));
+}`,
       )
       .replace(
         FRAG_MARK,
@@ -284,13 +335,32 @@ void main() {`,
         ? smoothstep(0.156, 0.168, vTorchSelfLocalPos.y) * smoothstep(0.22, 0.52, metalnessFactor)
         : 0.0;
       float cKeep = uIsHandRole > 0.5
-        ? uChromaKeep * mix(0.82, 1.0, smoothstep(0.04, 0.24, lum)) * mix(1.0, 0.86, smoothstep(0.28, 0.65, lum))
+        ? uChromaKeep * mix(0.90, 1.0, smoothstep(0.04, 0.24, lum)) * mix(1.0, 0.90, smoothstep(0.28, 0.65, lum))
         : mix(mix(uChromaKeep, 1.0, collarPreserve), 0.35, ironDesat);
       outgoingLight = mix(vec3(lum), outgoingLight, cKeep);
     }
   }
   float kneeMax = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);
   outgoingLight *= 1.0 / (1.0 + kneeMax / localKnee);
+  if (uIsHandRole > 0.5 && uTorchBurning > 0.5 && uTorchFlameActive > 0.5) {
+    // Local post-knee cylindrical roll-off + C1-continuous thumb-underside flame penumbra:
+    // A 16 cd point light at ~0.22 m compressed through localKnee=0.58 turns N.L = 0 into a hard
+    // step cliff right under the thumb and fingertips. Ramping cylShade down to 0.12 across the
+    // terminator while peaking the warm finite-radius flame penumbra on the shadow side removes
+    // both the jagged black sawtooth band and the harsh dark rim under the thumb, preserving skin
+    // pore/crease micro-relief without waxiness or bright rim and leaving unlit states untouched.
+    vec3 flamePos = vec3(uTorchFlameX, uTorchFlameY, uTorchFlameZ);
+    vec3 toFlame = flamePos - vTorchSelfLocalPos;
+    float dFlame = length(toFlame);
+    vec3 lFlameW = dFlame > 1e-4 ? toFlame / dFlame : vec3(0.0, 1.0, 0.0);
+    float geoNdL = dot(normalize(vTorchSelfWorldNormal), lFlameW);
+    float nearTorch = smoothstep(0.75, 0.30, dFlame);
+    float cylShade = mix(0.12, 1.0, pow(smoothstep(-0.04, 0.85, geoNdL), 0.78));
+    outgoingLight *= mix(1.0, cylShade, nearTorch);
+    float wrapShadow = smoothstep(-0.72, -0.06, geoNdL) * (1.0 - smoothstep(-0.04, 0.34, geoNdL));
+    float underBounce = smoothstep(-0.98, -0.22, geoNdL) * 0.075;
+    outgoingLight += diffuseColor.rgb * vec3(0.95, 0.52, 0.28) * nearTorch * handMicroRelief * (wrapShadow * 0.17 + underBounce);
+  }
 }
 ${FRAG_MARK}`,
       );

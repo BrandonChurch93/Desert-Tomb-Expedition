@@ -1,6 +1,6 @@
 // The engine of the scaffold: one renderer (the SDK's, with its own loop stopped and stepped by hand), one scene,
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
-import { setCarriedFlameBurning } from '../hands/nearLightKnee';
+import { setCarriedFlameBurning, setCarriedFlameWorldPos } from '../hands/nearLightKnee';
 import { applyTorchLeftHandMount } from '../hands/loader';
 import layoutData from '../../world/layout.json';
 import { World } from '@iwsdk/core';
@@ -318,6 +318,7 @@ export class Engine {
   private customCamera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg?: number } | null = null;
   private carriedTorchLight: THREE.PointLight | null = null;
   private carriedTorchActive = false;
+  private readonly _carriedFlameWorldPos = new THREE.Vector3();
   private mountedToolsInHands = false;
   private clayMaterials: ClayMaterials | null = null;
   private clayDrawActive = false;
@@ -1249,6 +1250,13 @@ export class Engine {
       handsRoot.position.copy(this.camera.position);
       handsRoot.quaternion.copy(this.camera.quaternion);
       handsRoot.updateMatrixWorld(true);
+    }
+    if (this.carriedTorchActive) {
+      const activeLight = (this.mountedToolsInHands && handsLight) ? handsLight : this.carriedTorchLight;
+      if (activeLight) {
+        activeLight.getWorldPosition(this._carriedFlameWorldPos);
+        setCarriedFlameWorldPos(this._carriedFlameWorldPos);
+      }
     }
   }
 
