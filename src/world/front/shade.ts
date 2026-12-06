@@ -209,7 +209,7 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
   const rock = strata >= 1;
   const boulder = options.boulder === true;
   const tint = rock ? 'vec3(0.78, 1.25, 1.7)' : boulder ? 'vec3(0.9, 1.08, 1.25)' : strata > 0 ? 'vec3(0.92, 1.02, 1.12)' : 'vec3(0.97, 0.94, 0.9)';
-  const deepFill = rock ? 1.8 : boulder ? 1.25 : 0.9;
+  const deepFill = rock ? 1.1 : boulder ? 0.95 : 0.5;
   const bounce = rock ? 'vec3(1.5, 1.3, 1.05)' : strata > 0 ? 'vec3(1.5, 1.38, 1.2)' : 'vec3(1.3, 1.24, 1.14)';
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
@@ -262,11 +262,16 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
     ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.1, 1.0, 0.9), 0.5 * closed * raw);
     // a face that is only turned from the sun, in the open court, keeps more of the warm light off the sand
     ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.2, 0.97, 0.75), 0.25 * shade * (1.0 - closed) * raw);
-    // the dusted foot in the slot stays under the sand beside it: less of the slot's fill, and warmer
-    ind *= mix(vec3(1.0), vec3(0.6, 0.5, 0.4), frontFoot(vFrontWorld) * deep);`
+    // in the slot the rock has the sky alone (S02: slot walls near black and near neutral, about rgb 15, 10, 12)
+    ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.15, 0.8, 0.85), 0.8 * deep * raw);
+    // the dusted foot in the slot stays under the sand beside it, and warmer
+    ind *= mix(vec3(1.0), vec3(0.6, 0.45, 0.32), frontFoot(vFrontWorld) * deep);`
         : boulder
           ? 'ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.15, 0.98, 0.82), 0.3 * closed);'
-          : ''
+          : strata > 0
+            ? ''
+            : `// the sand on the slot's floor is in the same shade: deeper and less orange (S02: shadowed sand about rgb 59, 34, 32)
+    ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.15, 0.95, 0.9), 0.45 * deep);`
     }
     reflectedLight.indirectDiffuse = ind;
   }`,
