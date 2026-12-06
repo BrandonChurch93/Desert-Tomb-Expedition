@@ -1,0 +1,31 @@
+# pics.py: the report's picture table from the list of what was pushed (path, bytes, sha256), with what each shows
+import json
+d=json.load(open('/home/user/workspace/dte/out/work/ground_r2/pushed.json'))
+rows=[
+('proof/ground_r2/ground_r2_main_route_apron_court_surface.mp4','matched move both ways, five panels in a row, unmarked, no sound, 2584x288, 194 frames, 24.25 s: main, route alone, prior apron, court alone, better surface'),
+('proof/ground_r2/rs_passage.mp4','better surface, the passage by keys, 329 frames, 8 a second, 41.1 s, no sound'),
+('proof/ground_r2/compare/S02_main_route__apron_court_surface_front_test.png','S02, then `front.test` on main, route alone, prior apron, court alone, better surface'),
+('proof/ground_r2/compare/run22_out_prior_apron_then_better_surface.png','at the bend facing out: prior apron, better surface'),
+('proof/ground_r2/compare/run27_out_prior_apron_then_better_surface.png','5 m past the bend facing out: prior apron, better surface'),
+('proof/ground_r2/compare/run11_in_court_alone_then_better_surface.png','z 11 facing in: court alone, better surface'),
+('proof/ground_r2/compare/camp_mouth_from_camp_test_enlarged_prior_apron_over_better_surface.png','the canyon mouth cut out of `camp.test` and enlarged four times: prior apron above, better surface below'),
+('proof/ground_r2/compare/camp_test_and_exterior_camp_prior_apron_then_better_surface.png','`camp.test` and `exterior.camp`: prior apron, better surface'),
+('proof/ground_r2/compare/rejected_control_then_better_surface_run22_out_run27_out.png','rejected control beside the better surface, at the bend and 5 m past it, facing out'),
+('proof/ground_r2/compare/edge_lap_better_surface_then_trial_run25_in_run29_in.png','better surface beside the edge-lap trial, 3 m and 7 m past the bend facing in'),
+('proof/ground_r2/compare/edge_lap_better_surface_then_trial_run22_out_run11_in.png','the same pair at the bend facing out and at z 11 facing in'),
+('proof/ground_r2/compare/better_surface_walking_in_16_frames_mouth_to_z10.png','better surface, sixteen frames walking in from the mouth to z 10'),
+('proof/ground_r2/compare/moving_in_main_route_apron_better_runs33_29_25.png','moving in at three places: main, route alone, prior apron, better surface'),
+('proof/ground_r2/compare/moving_out_route_apron_better_runs11_18_23_31.png','moving out at four places: route alone, prior apron, better surface'),
+('proof/ground_r2/stills/rs_still_run22_out.png','better surface, native 2720x1530, at the bend facing out'),
+('proof/ground_r2/stills/rs_still_run11_in.png','better surface, native, z 11 facing in'),
+('proof/ground_r2/stills/rs_still_run27_out.png','better surface, native, 5 m past the bend facing out'),
+('proof/ground_r2/stills/rc_still_run11_in.png','court alone, native, z 11 facing in'),
+('proof/ground_r2/stills/rp_still_run11_in.png','prior apron rebuilt, native, z 11 facing in'),
+('proof/ground_r2/stills/rp_still_run27_out.png','prior apron rebuilt, native, 5 m past the bend facing out'),
+('proof/ground_r2/stills/rx_still_run27_out.png','rejected control, native, 5 m past the bend facing out'),
+]
+print('| Path on the proof branch | Bytes | sha256 | Shows |'); print('|---|---|---|---|')
+for p,w in rows:
+    if p in d: print('| `%s` | %s | `%s` | %s |'%(p,format(d[p]['bytes'],','),d[p]['sha256'],w))
+    else: print('| `%s` | MISSING | | %s |'%(p,w))
+print(); print('%d files of this round are on the proof branch in all.'%(len(d)+1))

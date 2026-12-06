@@ -1,0 +1,103 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+ ✓ src/world/camp/groundSurface.test.ts (9 tests) 294ms
+ ✓ src/world/escape/sandAnchors.test.ts (4 tests) 6728ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > rough fallback stays under all three streams while widening and rising above the same floor  759ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > film fallback stays under all three streams while widening and rising above the same floor  1993ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > shipped GLB stays under all three streams while widening and rising above the same floor  2215ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > all shipped gallery peaks protrude above the actual moving sheet of sand  1757ms
+ ✓ src/world/camp/crate-tools.test.ts (3 tests) 6825ms
+   ✓ camp foreground open crate tools — single interactive tool per item, inside footprint, zero crossings > places each tool pickup inside the crate footprint with zero tool-tool or tool-board crossings  754ms
+   ✓ camp foreground open crate tools — single interactive tool per item, inside footprint, zero crossings > has one shape per tool (no duplicate static tools in camp geometry) and hides each tool when taken  6066ms
+ ✓ src/world/escape/escape.test.ts (5 tests) 5600ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > builds deterministically for the same seed and tier with identical geometry, stats, and update(t)  1211ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > stays well within unit caps (<= 30k tris, <= 30 draw calls, <= 24 MB textures) and budgets.rough across rough, preview, and film tiers  2930ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > matches world/layout.json Area 9 bounds across Areas 8..2/1 exit  483ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > animates rising sand, toppling king, doorway seal, and rescue daylight across setEscapeProgress(0..1) and setActive()  471ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > tags all code staging meshes (including escape.sand-streams) as stand-ins and disposes cleanly  499ms
+ ✓ src/scenes/burial/sample/sightlines.test.ts (17 tests) 4689ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildBurialSample (Area 8 · burial) > is deterministic for the same seed and varies procedural textures across seeds  715ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildBurialSample (Area 8 · burial) > stays within triangle and draw-call budgets  320ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildKeyroomSample (Area 6 · keyroom) > is deterministic for the same seed and varies procedural textures across seeds  472ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildBridgeSample (Area 5 · bridge) > is deterministic for the same seed and varies procedural textures across seeds  318ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildPillarsSample (Area 4 · pillars) > is deterministic for the same seed and varies procedural textures across seeds  323ms
+   ✓ Phase 3 Review stop 1 sightline samples > keeps combined triangle and draw-call totals well inside rough-tier budgets  959ms
+ ✓ src/world/camp/camp.test.ts (6 tests) 3133ms
+   ✓ src/world/camp (Phase 4 · Area 1 Expedition Camp) > builds 100% deterministically for the same seed and tier  758ms
+   ✓ src/world/camp (Phase 4 · Area 1 Expedition Camp) > stays well within rough and film triangle, draw-call, and texture budgets  1557ms
+ ✓ src/walk/simulation.test.ts (21 tests) 2347ms
+   ✓ door-seal way-forward gate in WalkSimulation > passes all 28 Phase 4 step 2 escape input lists (6 rooms x 3 walkers, bridge span x 2, 5 doorways, near-ledge shaft fall, outside stop, 0.10x slow walker)  1273ms
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > meets both visible faces at one body radius at seven stations, running=false
+Canyon face centre distances (m) {
+  run: [33mfalse[39m,
+  stations: [33m14[39m,
+  corrected: [ [33m0.1999999999999993[39m, [33m0.2000000000000064[39m ],
+  oldMin: [33m-3.7947721755453108[39m
+}
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > meets both visible faces at one body radius at seven stations, running=true
+Canyon face centre distances (m) {
+  run: [33mtrue[39m,
+  stations: [33m14[39m,
+  corrected: [ [33m0.1999999999999993[39m, [33m0.20000000000000995[39m ],
+  oldMin: [33m-1.9326249375708784[39m
+}
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > reaches the court and returns to camp on exactly the old centreline, running=false
+Canyon centreline identical ticks { run: [33mfalse[39m, ticks: [33m4916[39m }
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > reaches the court and returns to camp on exactly the old centreline, running=true
+Canyon centreline identical ticks { run: [33mtrue[39m, ticks: [33m2458[39m }
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > leaves collision answers unchanged away from the rocks, including the camp
+Canyon sample field { tested: [33m60000[39m, changed: [33m12702[39m, unchangedCamp: [33m7306[39m }
+
+ ✓ src/scenes/canyon-walls.test.ts (6 tests) 1255ms
+   ✓ drawn canyon and live walking contacts > leaves collision answers unchanged away from the rocks, including the camp  827ms
+ ✓ src/world/escape/movingBounds.test.ts (3 tests) 1914ms
+   ✓ bounds used for escape culling and transparent draw order > tracks the actual instance matrices of escape_falling_ceiling_chunks after forward, backward and repeated seeks  690ms
+   ✓ bounds used for escape culling and transparent draw order > tracks the actual instance matrices of escape_falling_rubble_blocks after forward, backward and repeated seeks  486ms
+   ✓ bounds used for escape culling and transparent draw order > tracks the actual instance matrices of escape_debris_sparks after forward, backward and repeated seeks  737ms
+stdout | src/world/camp/route.test.ts > camp cliffs and the walking route > as loaded, the cliffs stand in the route; reshaped, no sampled point of them does
+Camp cliffs in the route (sampled points) {
+  asLoaded: { route: [33m14942[39m, court: [33m86[39m },
+  reshaped: { route: [33m0[39m, court: [33m0[39m },
+  did: {
+    masses: [33m4[39m,
+    boulders: [33m1[39m,
+    moved: [33m1334[39m,
+    maxMoveM: [33m3.552120494842528[39m,
+    setOnLine: [33m2[39m
+  }
+}
+
+ ✓ src/walk/treasury-chest.test.ts (9 tests) 1537ms
+   ✓ Area 4a optional treasury chest live & scripted interaction (SP8, R3) > splits closed / open-and-present / taken cleanly within the existing dwell and matches identically across both replays  388ms
+   ✓ Area 4a optional treasury chest live & scripted interaction (SP8, R3) > hides the single gold scorpion jewel and its lapis inlay cleanly via setJewelTaken with no duplicate jewel mesh  799ms
+stdout | src/world/camp/route.test.ts > camp cliffs and the walking route > opens no seam: points that lie together as loaded lie together reshaped
+Camp cliffs, points lying together { shared: [33m648[39m, apart: [33m0[39m, worstM: [33m0[39m }
+
+ ✓ src/world/camp/route.test.ts (4 tests) 794ms
+   ✓ camp cliffs and the walking route > adds and removes nothing: the same points, triangles and uv; the boulders and the far rock are not moved  466ms
+ ✓ src/world/camp/ground.test.ts (6 tests) 333ms
+ ✓ src/world/escape/heroLoader.test.ts (3 tests) 841ms
+   ✓ src/world/escape/heroLoader.ts — Escape Sequence Blender hero GLBs & manifest > upgrades target meshes while preserving setEscapeProgress(0..1) animation and headless Node safety  780ms
+ ✓ src/walk/state-table.test.ts (39 tests) 105ms
+ ✓ src/walk/session-input.test.ts (11 tests) 166ms
+ ✓ src/world/camp/loader.test.ts (1 test) 4ms
+ ✓ src/walk/out-of-reach.test.ts (12 tests) 209ms
+ ✓ src/world/escape/floodNormal.test.ts (3 tests) 4ms
+ ✓ src/scenes/blockout.test.ts (6 tests) 31201ms
+   ✓ src/scenes/blockout.ts > wires all 10 world units plus scorpion and hands with all code staging flagged as stand-ins and supports the standins diagnostic  6704ms
+   ✓ src/scenes/blockout.ts > keeps both drawn key-room doors on their moving solids, lowering and reopening  5105ms
+   ✓ src/scenes/blockout.ts > builds deterministically for the same seed  10851ms
+   ✓ src/scenes/blockout.ts > resolves horizontal collisions, steps all units, and syncs all dynamic mechanisms cleanly  4269ms
+   ✓ src/scenes/blockout.ts > holds the walker at the shut tomb door and lets him through when the slab is down: the socket ring's solid goes with the slab's  4268ms
+
+ Test Files  19 passed (19)
+      Tests  168 passed (168)
+   Start at  12:16:48
+   Duration  34.51s (transform 2.49s, setup 0ms, collect 7.96s, tests 67.98s, environment 10ms, prepare 2.10s)
+
+exit 0

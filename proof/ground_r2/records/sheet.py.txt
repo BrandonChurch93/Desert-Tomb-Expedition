@@ -1,0 +1,8 @@
+# sheet.py <out> <width each> <cols> <pictures...>: pictures side by side, unmarked, a thin black gap between
+import sys
+from PIL import Image
+out,w,cols=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); ps=[Image.open(p).convert('RGB') for p in sys.argv[4:]]
+ps=[p.resize((w,round(p.height*w/p.width)),Image.LANCZOS) for p in ps]; h=max(p.height for p in ps); rows=(len(ps)+cols-1)//cols
+s=Image.new('RGB',(cols*w+(cols-1)*6,rows*h+(rows-1)*6),(0,0,0))
+for i,p in enumerate(ps): s.paste(p,((i%cols)*(w+6),(i//cols)*(h+6)))
+s.save(out); print(out,s.size)

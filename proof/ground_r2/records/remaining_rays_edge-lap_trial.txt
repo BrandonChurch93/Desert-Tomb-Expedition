@@ -1,0 +1,2 @@
+# edge-lap trial: every ray that meets nothing, or first meets a surface lower than 0.4 m under the floor, or starts behind the cliffs' skin
+# view | eye x,y,z | kind | direction x,y,z | where it crosses the floor level: x, z | first surface if any, its height

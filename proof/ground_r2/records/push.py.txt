@@ -1,0 +1,16 @@
+# push.py "<subject>" <dest=src> ... : adds the pairs to the list of everything round 2 has pushed, rewrites the manifest
+# (path, bytes, sha256 of every file of round 2 on the proof branch) and pushes the new files with it, byte for byte.
+import sys, os, hashlib, json, subprocess
+G='/home/user/workspace/dte/out/work/ground_r2/'; L=G+'pushed.json'
+done=json.load(open(L)) if os.path.exists(L) else {}
+subj=sys.argv[1]; new=[a.split('=',1) for a in sys.argv[2:]]
+for d,s in new:
+    b=open(s,'rb').read(); done[d]={'src':s,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()}
+json.dump(done,open(L,'w'),indent=1)
+m=G+'ev/MANIFEST.sha256.txt'
+with open(m,'w') as f:
+    f.write('# ground round 2: every file of this round on agent/front-quality-r1-proof: sha256, bytes, path\n')
+    for d in sorted(done): f.write('%s  %9d  %s\n'%(done[d]['sha256'],done[d]['bytes'],d))
+subprocess.run(['git','fetch','-q','origin','agent/front-quality-r1-proof'],cwd='/home/user/workspace/dte')
+r=subprocess.run(['bash','out/work/front_r1/proof.sh',subj]+['%s=%s'%(d,s) for d,s in new]+['proof/ground_r2/MANIFEST.sha256.txt='+m],cwd='/home/user/workspace/dte',capture_output=True,text=True)
+print(r.stdout[-300:],r.stderr[-300:]); print(len(done),'files in the manifest')

@@ -1,0 +1,15 @@
+# assemble.py <proof sha> <laprow> <laprays> <lappass> <lapwalk>: puts the final report together from its parts
+import sys, subprocess
+F='/home/user/workspace/dte/out/work/ground_r2/final/'
+proof,laprow,laprays,lappass,lapwalk=sys.argv[1:6]
+pics=subprocess.run(['python3','/home/user/workspace/dte/out/work/ground_r2/pics.py'],capture_output=True,text=True).stdout
+t=open(F+'a.md').read()+open(F+'b.md').read()+open(F+'c.md').read()+open(F+'d.md').read()
+t+='\n## 9. Pictures and films (all unmarked; nothing is drawn on any)\n\n'+pics+'The manifest `proof/ground_r2/MANIFEST.sha256.txt` gives sha256, bytes and path of each; the stills, views, looks, trials and records not named above are in it.\n'
+t+=open(F+'e.md').read()+'\n'+open(F+'z.md').read()+open(F+'f.md').read()
+rep={'HB5':'`5decc79d`, `e92c6095`','PROOF':'`%s`'%proof,'COUNTS':'counts.md','CONTROLLINE\n':'','LAPROW':laprow,'LAPRAYS':laprays,'LAPPASS':lappass,'LAPWALK':lapwalk,
+ 'LAPLINE':'An uncommitted trial takes it away (section 8).',
+ 'VIEWCHECK':'Checked at two views: the prior apron rebuilt gives `camp.test` and `exterior.camp` the same to the pixel as round 1\'s `npm run still` pictures. `front.test` was not checked that way.',
+ 'RPCHECK':'The same check covers it at those two views.'}
+for k,v in rep.items(): t=t.replace(k,v)
+open('/home/user/workspace/dte/reports/camp/ground-court-r2-final.md','w').write(t)
+import re; print(len(t.split()),'words;', 'left over:',re.findall(r'\b[A-Z]{6,}\b',t))
