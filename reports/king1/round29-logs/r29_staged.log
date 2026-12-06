@@ -46,3 +46,16 @@ A 841 reports/king1/round29-logs/walkfist29.log
 M 11130 reports/king1/round29-notes.md
 main moved to c9dd9c93 with 11 files under src, public, config or tools while a render chain runs: merge held until the chain ends, so every state is drawn by one tree
 pushed be1ac244; remote be1ac244; main c9dd9c93 05:12:18
+== 05:23:34 staged for: King 1 round 29: last stills measured, costs, gates on the merged tree
+M 4439 reports/king1/round29-logs/budget_r29.log
+A 4385 reports/king1/round29-logs/commits29_make.sh
+A 1328 reports/king1/round29-logs/cost29.log
+A 835 reports/king1/round29-logs/final29.sh
+A 10919 reports/king1/round29-logs/fist29.log
+A 128 reports/king1/round29-logs/gate_r29_summary.log
+A 681 reports/king1/round29-logs/gates29.sh
+A 965 reports/king1/round29-logs/gatesmd29.sh
+A 2986 reports/king1/round29-logs/r29_staged.log
+A 4440 reports/king1/round29-logs/wan29.log
+M 12547 reports/king1/round29-notes.md
+pushed 14760655; remote 14760655; main c9dd9c93 05:23:37
