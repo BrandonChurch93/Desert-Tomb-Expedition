@@ -317,6 +317,8 @@ export class ScorpionRig {
   private readonly tmpV1 = new THREE.Vector3();
   private readonly tmpV2 = new THREE.Vector3();
   private readonly tmpV3 = new THREE.Vector3();
+  // Optional deterministic surface height sampler (defaults to flat gallery flagstones)
+  private groundHeightFn: (x: number, z: number) => number = () => GALLERY_FLOOR_Y;
 
   constructor(seed: number = showcaseConfig.seed, tickHz: number = showcaseConfig.clock.tickHz) {
     this.seed = seed >>> 0;
@@ -973,6 +975,26 @@ export class ScorpionRig {
     this.bodyGroup.updateMatrixWorld(true);
   }
 
+  /**
+   * Bind an optional deterministic ground-surface height sampler (e.g. Gallery sloping sand + flagstones).
+   * Pass null to revert to flat GALLERY_FLOOR_Y.
+   */
+  setGroundHeightSampler(fn: ((x: number, z: number) => number) | null): void {
+    this.groundHeightFn = fn ?? (() => GALLERY_FLOOR_Y);
+    for (const leg of this.legs) {
+      if (!leg.inSwing) {
+        leg.plantedWorld.y = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
+      }
+    }
+    this.solveAllLegsIK();
+    this.root.updateMatrixWorld(true);
+  }
+
+  private sampleGroundY(x: number, z: number): number {
+    const y = this.groundHeightFn(x, z);
+    return Number.isFinite(y) ? Math.max(GALLERY_FLOOR_Y, y) : GALLERY_FLOOR_Y;
+  }
+
   private computeIdealFootWorld(
     leg: LegRuntime,
     leadX: number,
@@ -985,7 +1007,7 @@ export class ScorpionRig {
     const lz = leg.restFootOffsetLocal.z;
     const wx = this.posX + lx * cosY + lz * sinY + leadX;
     const wz = this.posZ - lx * sinY + lz * cosY + leadZ;
-    out.set(wx, GALLERY_FLOOR_Y, wz);
+    out.set(wx, this.sampleGroundY(wx, wz), wz);
     return out;
   }
 
@@ -1010,18 +1032,21 @@ export class ScorpionRig {
         const u = clamp(leg.swingElapsedS / leg.swingDurationS, 0, 1);
         const smooth = u * u * (3 - 2 * u);
         leg.plantedWorld.lerpVectors(leg.swingStartWorld, leg.swingEndWorld, smooth);
+        const surfaceUnderSwing = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
+        const baseY = Math.max(leg.plantedWorld.y, surfaceUnderSwing);
         const lift = Math.sin(Math.PI * u) * 0.24;
-        leg.plantedWorld.y = GALLERY_FLOOR_Y + lift;
+        leg.plantedWorld.y = baseY + lift;
 
         if (u >= 1) {
           leg.plantedWorld.copy(leg.swingEndWorld);
-          leg.plantedWorld.y = GALLERY_FLOOR_Y;
+          leg.plantedWorld.y = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
           leg.inSwing = false;
           leg.swingElapsedS = 0;
           leg.replantCooldownS = 0.08;
         }
       } else {
-        // Stance leg: NEVER move plantedWorld while in stance (0.000 mm slide!).
+        // Stance leg: NEVER move plantedWorld XZ while in stance (0.000 mm slide!).
+        leg.plantedWorld.y = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
         const ideal = this.computeIdealFootWorld(leg, this.velX * leadTime, this.velZ * leadTime, this.tmpV1);
         const errXZ = Math.hypot(ideal.x - leg.plantedWorld.x, ideal.z - leg.plantedWorld.z);
         const otherGroup = (1 - leg.gaitGroup) as 0 | 1;
@@ -1043,11 +1068,13 @@ export class ScorpionRig {
           leg.swingElapsedS = 0;
           leg.swingDurationS = wantIdleReplant ? 0.20 : 0.15 + (leg.phaseOffsetTicks % 3) * 0.012;
           leg.swingStartWorld.copy(leg.plantedWorld);
-          leg.swingStartWorld.y = GALLERY_FLOOR_Y;
+          leg.swingStartWorld.y = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
           if (wantIdleReplant) {
             const jitterX = smoothNoise(this.seed, this.streamId, 20 + leg.index, this.elapsedSeconds) * 0.05;
             const jitterZ = smoothNoise(this.seed, this.streamId, 30 + leg.index, this.elapsedSeconds) * 0.05;
-            leg.swingEndWorld.set(ideal.x + jitterX, GALLERY_FLOOR_Y, ideal.z + jitterZ);
+            const tx = ideal.x + jitterX;
+            const tz = ideal.z + jitterZ;
+            leg.swingEndWorld.set(tx, this.sampleGroundY(tx, tz), tz);
           } else {
             leg.swingEndWorld.copy(ideal);
           }
@@ -1274,4 +1301,123 @@ export class ScorpionRig {
     }
     this.disposables.length = 0;
   }
+}
+
+interface SandTriangle {
+  ax: number; ay: number; az: number;
+  bx: number; by: number; bz: number;
+  cx: number; cy: number; cz: number;
+  minX: number; maxX: number; minZ: number; maxZ: number;
+}
+
+function smoothstep01(e0: number, e1: number, x: number): number {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Lazily builds a deterministic height sampler for the Gallery's sloping `arch_sand` mesh
+ * (matching the `sandLipT` vertex shader offset in `src/world/gallery/architecture/loader.ts`)
+ * combined with the flat flagstone floor (`floorY`).
+ */
+export function createGallerySandSurfaceSampler(
+  galleryGroup: THREE.Object3D,
+  floorY: number = GALLERY_FLOOR_Y,
+): (x: number, z: number) => number {
+  let tris: SandTriangle[] | null = null;
+
+  const ensureLoaded = (): SandTriangle[] | null => {
+    if (tris) return tris;
+    const obj = galleryGroup.getObjectByName('arch_sand');
+    if (!obj || !(obj as THREE.Mesh).geometry) return null;
+    const mesh = obj as THREE.InstancedMesh;
+    mesh.updateMatrixWorld(true);
+    const geo = mesh.geometry;
+    const pos = geo.getAttribute('position');
+    if (!pos) return null;
+    const idx = geo.getIndex();
+    const count = mesh.isInstancedMesh ? mesh.count : 1;
+    const instMat = new THREE.Matrix4();
+    const worldMat = new THREE.Matrix4();
+    const vA = new THREE.Vector3();
+    const vB = new THREE.Vector3();
+    const vC = new THREE.Vector3();
+
+    const applySandLip = (v: THREE.Vector3, index: number): void => {
+      const lx = pos.getX(index);
+      const ly = pos.getY(index);
+      const lz = pos.getZ(index);
+      const lipT = smoothstep01(0.048, 0.0, ly) * smoothstep01(0.30, 0.85, Math.abs(lx));
+      const sx = lx >= 0 ? (lx > 0 ? 1 : 0) : -1;
+      v.set(lx - sx * 0.52 * lipT, Math.max(ly, 0.005 * lipT), lz);
+    };
+
+    const built: SandTriangle[] = [];
+    const triCount = idx ? idx.count / 3 : pos.count / 3;
+    for (let inst = 0; inst < count; inst++) {
+      if (mesh.isInstancedMesh) {
+        mesh.getMatrixAt(inst, instMat);
+        worldMat.multiplyMatrices(mesh.matrixWorld, instMat);
+      } else {
+        worldMat.copy(mesh.matrixWorld);
+      }
+      for (let t = 0; t < triCount; t++) {
+        const i0 = idx ? idx.getX(t * 3) : t * 3;
+        const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+        const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+        applySandLip(vA, i0);
+        applySandLip(vB, i1);
+        applySandLip(vC, i2);
+        vA.applyMatrix4(worldMat);
+        vB.applyMatrix4(worldMat);
+        vC.applyMatrix4(worldMat);
+        const maxZ = Math.max(vA.z, vB.z, vC.z);
+        const minZ = Math.min(vA.z, vB.z, vC.z);
+        if (maxZ < -107.0 || minZ > -93.0) continue;
+        built.push({
+          ax: vA.x, ay: vA.y, az: vA.z,
+          bx: vB.x, by: vB.y, bz: vB.z,
+          cx: vC.x, cy: vC.y, cz: vC.z,
+          minX: Math.min(vA.x, vB.x, vC.x),
+          maxX: Math.max(vA.x, vB.x, vC.x),
+          minZ,
+          maxZ,
+        });
+      }
+    }
+    tris = built;
+    return tris;
+  };
+
+  return (x: number, z: number): number => {
+    const list = ensureLoaded();
+    if (!list || list.length === 0) return floorY;
+    let bestY = floorY;
+    const eps = -1e-4;
+    for (let i = 0; i < list.length; i++) {
+      const t = list[i];
+      if (x < t.minX || x > t.maxX || z < t.minZ || z > t.maxZ) continue;
+      const v0x = t.cx - t.ax;
+      const v0z = t.cz - t.az;
+      const v1x = t.bx - t.ax;
+      const v1z = t.bz - t.az;
+      const v2x = x - t.ax;
+      const v2z = z - t.az;
+      const d00 = v0x * v0x + v0z * v0z;
+      const d01 = v0x * v1x + v0z * v1z;
+      const d11 = v1x * v1x + v1z * v1z;
+      const denom = d00 * d11 - d01 * d01;
+      if (Math.abs(denom) < 1e-12) continue;
+      const inv = 1 / denom;
+      const d20 = v2x * v0x + v2z * v0z;
+      const d21 = v2x * v1x + v2z * v1z;
+      const u = (d11 * d20 - d01 * d21) * inv;
+      const v = (d00 * d21 - d01 * d20) * inv;
+      if (u >= eps && v >= eps && u + v <= 1 - eps) {
+        const y = t.ay + u * (t.cy - t.ay) + v * (t.by - t.ay);
+        if (y > bestY) bestY = y;
+      }
+    }
+    return bestY;
+  };
 }

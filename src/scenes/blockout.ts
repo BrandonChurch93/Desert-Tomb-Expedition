@@ -87,7 +87,11 @@ import {
   mountExteriorHorizonInBrowser,
   type LoadedExteriorHorizonAsset,
 } from '../world/exterior/horizonLoader';
-import { ScorpionRig } from '../creatures/scorpion';
+import {
+  createGallerySandSurfaceSampler,
+  GALLERY_FLOOR_Y,
+  ScorpionRig,
+} from '../creatures/scorpion';
 import { applyRoomVisibility, CULL_ROOM_AREA_ID, CULL_ROOM_IDS, type CullGates, type CullRoomId, type RoomVisibility } from '../scene/roomCulling';
 
 export type WorldUnitId =
@@ -519,6 +523,9 @@ export class BlockoutScene {
 
       const scorpionMeshes = markBuiltTree(this.scorpionRig.root, { areaId: area.id });
       gallery.group.add(this.scorpionRig.root);
+      this.scorpionRig.setGroundHeightSampler(
+        createGallerySandSurfaceSampler(gallery.group, GALLERY_FLOOR_Y),
+      );
       this.refs.scorpionMesh = this.scorpionRig.bodyGroup;
 
       this.root.add(gallery.group);
