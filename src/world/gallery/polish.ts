@@ -102,11 +102,11 @@ export const GALLERY_POLISH = {
   crackShaftCards: 0,
   crackSandGrains: 760,
   /** Round 37A, the sand's fall as grains: how many fall, the source's radius at the crack and the spread at the heap (m). */
-  sandFallGrains: 2400,
-  sandFallSourceM: 0.035,
+  sandFallGrains: 9000,
+  sandFallSourceM: 0.11,
   sandFallSpreadM: 0.42,
   /** Round 37A, dust hanging round the fall: how many clumps and how far out they reach (m). */
-  sandHangDust: 900,
+  sandHangDust: 420,
   sandHangReachM: 1.9,
 } as const;
 
@@ -393,7 +393,7 @@ const GRAIN_VERT = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4( p, 1.0 );
     float px = aGrain.z * projectionMatrix[1][1] * uViewH * 0.5 / max( - mv.z, 0.3 );
     vFade = seen * lit * min( 1.0, px * px );
-    gl_PointSize = clamp( px, 1.0, 40.0 );
+    gl_PointSize = clamp( px, 1.0, 64.0 );
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -404,9 +404,9 @@ const GRAIN_FRAG = /* glsl */ `
   varying float vSoft;
   void main() {
     float d = length( gl_PointCoord - 0.5 );
-    float r = mix( 1.0 - smoothstep( 0.3, 0.5, d ), exp( - d * d * 14.0 ) * 0.38, vSoft );
+    float r = mix( 1.0 - smoothstep( 0.3, 0.5, d ), exp( - d * d * 14.0 ) * 0.05, vSoft );
     float a = r * vFade * uShare;
-    if ( a < 0.004 ) discard;
+    if ( a < 0.0015 ) discard;
     gl_FragColor = vec4( mix( vec3( 1.0, 0.76, 0.46 ), vec3( 1.0, 0.7, 0.4 ), vSoft ) * a, a );
   }
 `;
@@ -620,7 +620,7 @@ export function createGalleryCeilingOpening(
       sp[g * 3 + 2] = cone[2] + r0 * Math.sin(th);
       sg[g * 4] = hash01(seed, g, 135);
       sg[g * 4 + 1] = 0.5 + 0.22 * hash01(seed, g, 136); // 1.4 s to 2 s from the vault to the heap
-      sg[g * 4 + 2] = 0.01 + 0.012 * hash01(seed, g, 137) ** 2;
+      sg[g * 4 + 2] = 0.004 + 0.005 * hash01(seed, g, 137) ** 2; // fine: at the hall's length a grain is a third of a pixel
       sg[g * 4 + 3] = 0;
       sd[g * 4] = rLand * Math.cos(th2);
       sd[g * 4 + 1] = rLand * Math.sin(th2);
@@ -629,13 +629,13 @@ export function createGalleryCeilingOpening(
     } else {
       // hanging dust: thick near the fall and low over the heap, thinning outward and upward
       const r = 0.1 + P.sandHangReachM * hash01(seed, g, 141) ** 1.5;
-      const up = 0.25 + 4.2 * hash01(seed, g, 142) ** 1.8;
+      const up = 0.4 + 4.2 * hash01(seed, g, 142) ** 1.8;
       sp[g * 3] = cone[0] + r * Math.cos(th);
       sp[g * 3 + 1] = landY(r) + up;
       sp[g * 3 + 2] = cone[2] + r * Math.sin(th);
       sg[g * 4] = hash01(seed, g, 143);
       sg[g * 4 + 1] = 0.035 + 0.04 * hash01(seed, g, 144); // 13 s to 29 s a life
-      sg[g * 4 + 2] = 0.05 + 0.09 * hash01(seed, g, 145);
+      sg[g * 4 + 2] = 0.25 + 0.35 * hash01(seed, g, 145); // a cloud, not a speck
       sg[g * 4 + 3] = 1;
       sd[g * 4] = (hash01(seed, g, 146) - 0.5) * 0.5;
       sd[g * 4 + 1] = (hash01(seed, g, 147) - 0.5) * 0.5;
