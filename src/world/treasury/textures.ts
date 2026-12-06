@@ -22,6 +22,7 @@ export interface TreasuryTextureAtlas {
   readonly clayAmphora: PbrTextureSet;
   readonly hammeredGold: PbrTextureSet;
   readonly patinatedBronze: PbrTextureSet;
+  readonly chestCloth: PbrTextureSet;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -381,6 +382,26 @@ export function createTreasuryTextureAtlas(
     };
   });
 
+  // 8. Coarse aged burlap/linen lining cloth for hero chest interior (dark olive-umber weave so gold-lapis jewel pops, S05)
+  const hCloth = hashString('chestCloth');
+  const chestCloth = buildPbrSet(size, size, 2, 2, (u, v, out) => {
+    const warp = Math.sin(u * Math.PI * 56) * 0.5 + 0.5;
+    const weft = Math.sin(v * Math.PI * 56) * 0.5 + 0.5;
+    const weave = (warp * 0.52 + weft * 0.48) * 0.24 + (warp * weft) * 0.14;
+    const mottle = fbmTiled(seed, hCloth, u, v, 5);
+    const fine = fbmTiled(seed, hCloth ^ 0x51a3, u, v, 14);
+    const stain = Math.max(0, mottle - 0.56) * 1.4;
+    // Aged olive-taupe/umber burlap (#5c5140..#7e7058) matching S05 shadowed chest lining
+    const base = 0.70 + mottle * 0.24 + weave * 0.20 + fine * 0.08 - stain * 0.26;
+    out[0] = 114 * base;
+    out[1] = 101 * base;
+    out[2] = 79 * base;
+    return {
+      roughness: Math.min(0.99, 0.90 + (1 - weave) * 0.06 + stain * 0.04),
+      height: 0.35 + weave * 0.42 + fine * 0.18 - stain * 0.12,
+    };
+  });
+
   const sets = [
     limestoneFloor,
     carvedReliefWall,
@@ -389,6 +410,7 @@ export function createTreasuryTextureAtlas(
     clayAmphora,
     hammeredGold,
     patinatedBronze,
+    chestCloth,
   ];
   const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0);
 
@@ -400,6 +422,7 @@ export function createTreasuryTextureAtlas(
     clayAmphora,
     hammeredGold,
     patinatedBronze,
+    chestCloth,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
