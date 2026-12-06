@@ -1024,7 +1024,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; 6 MiB free. Preserve source evidence, notes, Blender toolkit and archive. No large local builds or King 7 bake.
+- The lead's disk: 20 GB; 5 MiB free. Preserve source evidence, notes, Blender toolkit and archive. No large local builds or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1065,10 +1065,10 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
 - `/root/treasury_unit_builder`: R13: refine the room against the approved torchlit treasury view, separately from the installed bowed figure. Compare the room from walking height.
-- `/root/king2_mpfb_figure_builder`: Check reflection order and the key-room doorway on the route as separate comparisons. Keep the trap and carried torch unchanged until checked.
+- `/root/king2_mpfb_figure_builder`: R23: frame both key-room jambs from the actual return route, confirm which surfaces show, and compare a local finish. The king reflection-order patch awaits an independent check.
 - `/root/king6_mpfb_figure_builder`: Canyon R2: compare the court ground and the bend in both directions. Keep wall contacts, camp and the untouched route as controls.
 - `/root/king3_mpfb_figure_builder`: First king: compare finger shapes around both rods at walking distance and in motion. Preserve the face and the original gold as controls.
-- `/root/gallery_architecture_builder`: Check dust with a fixed eye and the gallery clock advancing. Compare dust visible and hidden, then check walking and escape controls.
+- `/root/gallery_architecture_builder`: R39A: spread low dust across the aisle. Check the moving and fixed cameras with time advancing and dust hidden. Preserve both older trials.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: R34: compare shell, eyes and silhouette under the actual moving torch. Hold camera, lighting and timing constant for comparisons.
 - `/root/king4_mpfb_figure_builder`: Burial R2: check the mask reveal in the actual film versus the recorded walk. Test a film-only correction if needed; leave human camera control alone.
@@ -2998,6 +2998,8 @@ none
   - 4:53 AM MT: Before cards 238, 239 and 241, unmarked comparisons were opened: canyon; gallery; then treasury, gallery, canyon, hands, scorpion and doorway. No paid call or publication.
   - 4:53 AM MT: Installed both bowed treasury figure models. Conservative wheel clearance rose from 2.7 to 13.8 centimetres. The placed models meet the real room floor and rear wall within 0.1 millimetre.
   - 4:53 AM MT: The torch partly masks the bowed figure. The treasury is brighter than its reference. The gallery dust remains narrow; the darker king fists look like gloves. Scorpion lighting differs between trials.
+  - 4:55 AM MT: Before card 243, the canyon, scorpion, doorway, pickup and gallery dust comparisons were reopened. No paid call or publication.
+  - 4:55 AM MT: Status 166: all 145 attachments acknowledged. Verified 260 original records; decoded deliveries match originals. Only delivery scratch released, 239,898,624 bytes net. Later reports saved for Status 167. No deployment.
 
 ## From planning (Dec 1, 2026)
 
