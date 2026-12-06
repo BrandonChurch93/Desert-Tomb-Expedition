@@ -1,18 +1,18 @@
 Decision needed: None
 The build keeps running.
 
-Status 162 (Dec 6, 2026, 2:51 AM MT): The playable treasury now fits its room-texture budget without reducing film detail. This is in the shared build; the private playable copy has not been redeployed. Phase 3 graphics refinement continues.
+Status 163 (Dec 6, 2026, 3:17 AM MT): The pillar-hall doorway is installed. When it opens, the gold disappears into the wall rather than hanging beside the passage. Phase 3 graphics refinement continues; the private playable copy has not been redeployed.
 
 What landed:
-- MEASURED: visible room textures fell from 72.35 to 12.58 MB. Including loaded backups, they total 15.73 MB, below the 16 MB target.
-- MEASURED: all eight sampled film views and the neighbouring hall matched their originals pixel for pixel. The playable carvings are softer behind the crown.
-- MEASURED: after I took the jewel, walked out and returned, the chest stayed open and empty. Switching detail levels preserved that state.
+- MEASURED: both gilt door panels now slide behind stone. The two existing lamps sit at their fire bowls; all four mirrors still turn independently.
+- MEASURED: the opening was blocked when shut, partly clear halfway, and clear when open. No missing room assets appeared in the seven checked poses.
+- MEASURED: the full-hall view needed 26 draws instead of 31; the close doorway needed 19 instead of 18. These counts are not frame rate.
 
 Attached:
-- Treasury: start with Work in Progress 1970 at player height, then 1972 behind the crown. Each shows the original, first trial and installed version from left to right. In 1973 the jewel is revealed, taken and still gone on return. Compare the room with the Treasury Reference for the shadows it still needs.
-- Gallery: 2058 shows the newest chipped statue bases. In 2032 the Look Pick, unchanged hall and falling-dust trial run left to right. The trial breaks up the vertical stream, but the grains look like sparks rather than the low, drifting dust in the reference.
-- Walking comparisons: 2011 shows where the canyon cliff blocks the view and how the trial opens it. In 2056, compare the raised toes in the steeper lean with the more planted feet in the lower pair. Both are trials.
-- Preview 03 — Unified Nine-Area World Walk remains the latest full preview. It predates these changes; the new treasury comparisons use two loaded rooms, not a full-route recording.
+- Pillar hall: start with Work in Progress 2268, fully open, then 2269, half open. Original is left; installed is right. In 2270 the door is shut, and 2271 shows it from across the hall. The plain space through the opening is where the next room would be; only this hall was loaded. The Pillar Hall Reference is attached separately.
+- Gallery: 2277 shows the Look Pick, unchanged hall and latest dust trial from left to right. The straight fall has softened, but the dust still sits in a small patch instead of drifting across the floor. In 2058, look at the chipped statue bases; the separate Look Pick shows how much darker they should feel against the sand.
+- Cloth: 2215, 2207 and 2222 show the same diagnostic pose: original sleeve, longer repair, then shorter hem. Both repairs cover the hollow cuff but leave a dark, round end in this test; it isn’t the normal player camera. In 2229 the striped folds over the treasury figure’s knee are gone, but the cloth looks too smooth.
+- Preview 03 — Unified Nine-Area World Walk remains the latest full preview. It predates the doorway; the attached room views, walking clips and trials are not a replacement for it.
 
 Phases remaining:
 
@@ -25,15 +25,15 @@ Phases remaining:
 | 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus the review page and live experience. |
 
 Open items:
-- The treasury is still more evenly amber than the reference. Deepen the rear-wall shadows, vary the carvings and settle the vessels into the floor.
-- Check the reshaped canyon cliff against the walking route and both walls. The new rock, fallen-figure pose and gallery treatments are not installed.
-- Check the first king’s mouth in moving torchlight, the hand inside its cuff, the scorpion’s feet and glare at the key-room doorway.
-- Completion date: UNKNOWN. The final render waits for your review and choice of render host. Next status due by 3:21 AM MT.
+- Verify the doorway and return in the full walk. At this update’s cutoff, the local capture had closed before saving a frame.
+- At the canyon bend the view opens, but ground is missing beside the path. The treasury wall still has an abrupt bright corner.
+- Keep refining the kings, scorpion, torch hand and gallery. The latest trials are not approvals; the weathered columns are not installed.
+- Completion date: UNKNOWN. The final render waits for your review and choice of render host. Next status due by 3:47 AM MT.
 
-Score: project and lowest-scoring scene UNKNOWN. No unit has been judged, marked clear, parked or Accepted by Brandon. The gallery, hands and scorpion still contain stand-ins. Target: 9; minimum: 7.
+Quality: project score and lowest-scoring scene UNKNOWN. No unit has been judged: zero clear, parked or Accepted by Brandon. The pillar hall is staging in code; the gallery, hands and scorpion still contain stand-ins. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 28.18 used of 36; 7.82 left until your graphics review, not a hard deadline. About 2.9 earlier hours are ESTIMATED and excluded.
+Quality hours: MEASURED 28.62 used of 36; 7.38 left until your graphics review. STATED: that is a review point, not a hard deadline. About 2.9 earlier hours are ESTIMATED and excluded.
 
-Renders / ElevenLabs credits: new treasury comparisons and unit studies; no new full preview or final render. MEASURED: 2,085 of 3,000 credits used, none this turn. Sound remains stopped.
+Renders / ElevenLabs credits: new room comparisons and unit trials; no new full preview or final render. MEASURED: 2,085 of 3,000 sound credits used, none this turn. Sound remains stopped.
 
-Links: [Installed treasury change](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/5ad5da4a0ed4bcb7b61800e27041bce0f2b41579) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/0bda3f8c902c7c9264c7cb891eefe4f5b3bcbbd2) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Installed doorway and mirrors](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/bc11f3d026465be060577e1b43dff47a9a0db5fe) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/7dd6bc9997d5b47b5dc99f1631f483d73a6d28df) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
