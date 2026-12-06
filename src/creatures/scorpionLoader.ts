@@ -312,6 +312,7 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     initAttrs: boolean,
     timeSec = 0,
     kickBoost = 0,
+    groundOffsetY = 0,
   ) => {
     const sideSign = fx < 0 ? -1 : 1;
     const clampedBoost = Math.max(0, Math.min(1, kickBoost));
@@ -341,11 +342,12 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
       const dynYaw = yaw + 0.14 * Math.sin(phase * 0.7);
       const cosY = Math.cos(dynYaw);
       const sinY = Math.sin(dynYaw);
+      const baseY = groundOffsetY + 0.008;
       const corners: ReadonlyArray<readonly [number, number, number, number]> = [
-        [-scaleW, 0.008, 0.51, 0.01],
-        [ scaleW, 0.008, 0.99, 0.01],
-        [ scaleW, 0.008 + scaleH, 0.99, 0.99],
-        [-scaleW, 0.008 + scaleH, 0.51, 0.99],
+        [-scaleW, baseY, 0.51, 0.01],
+        [ scaleW, baseY, 0.99, 0.01],
+        [ scaleW, baseY + scaleH, 0.99, 0.99],
+        [-scaleW, baseY + scaleH, 0.51, 0.99],
       ];
       for (let c = 0; c < 4; c++) {
         const [lx, ly, u, v] = corners[c];
@@ -425,6 +427,8 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     feetLocalXZ: ReadonlyArray<readonly [number, number]>,
     timeSec = 0,
     footKickBoosts?: ReadonlyArray<number>,
+    footLifts?: ReadonlyArray<number>,
+    footGroundOffsets?: ReadonlyArray<number>,
   ) => {
     const posAttr = geo.getAttribute('position') as THREE.BufferAttribute;
     const colAttr = geo.getAttribute('color') as THREE.BufferAttribute;
@@ -433,10 +437,19 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     const count = Math.min(footCount, feetLocalXZ.length);
     for (let i = 0; i < count; i++) {
       const [fx, fz] = feetLocalXZ[i];
-      // Halo quad (index = bodyQuadCount + i, r = 0.66) and crisp tarsus core quad (index = bodyQuadCount + footCount + i, r = 0.30)
-      for (const [qIdx, r] of [
-        [bodyQuadCount + i, 0.66],
-        [bodyQuadCount + footCount + i, 0.30],
+      const lift = footLifts ? Math.max(0, footLifts[i] ?? 0) : 0;
+      const gOff = footGroundOffsets ? Math.max(0, footGroundOffsets[i] ?? 0) : 0;
+      // Lift-responsive shadows: crisp contact core fades out by 12 cm lift; cast halo widens & softens
+      const coreFade = Math.pow(Math.max(0, 1 - lift / 0.12), 2.2);
+      const haloFrac = Math.min(1, lift / 0.30);
+      const haloR = 0.66 + 0.22 * haloFrac;
+      const haloAlpha = 0.78 * (1 - 0.74 * haloFrac);
+      const coreR = 0.30 + 0.06 * (1 - coreFade);
+      const coreAlpha = 0.98 * coreFade;
+
+      for (const [qIdx, r, yPos, alpha] of [
+        [bodyQuadCount + i, haloR, gOff + 0.018, haloAlpha],
+        [bodyQuadCount + footCount + i, coreR, gOff + 0.022, coreAlpha],
       ] as const) {
         const vBase = qIdx * 4;
         const corners: ReadonlyArray<readonly [number, number]> = [
@@ -448,11 +461,13 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
         for (let c = 0; c < 4; c++) {
           const vi = vBase + c;
           arr[vi * 3] = fx + corners[c][0];
+          arr[vi * 3 + 1] = yPos;
           arr[vi * 3 + 2] = fz + corners[c][1];
+          colArr[vi * 4 + 3] = alpha;
         }
       }
       const boost = footKickBoosts ? (footKickBoosts[i] ?? 0) : 0;
-      writeDustQuadsForFoot(arr, colArr, i, fx, fz, false, timeSec, boost);
+      writeDustQuadsForFoot(arr, colArr, i, fx, fz, false, timeSec, boost, gOff);
     }
     posAttr.needsUpdate = true;
     colAttr.needsUpdate = true;

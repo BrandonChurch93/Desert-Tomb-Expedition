@@ -300,6 +300,19 @@ export class ScorpionRig {
   private targetZ: number = SCORPION_REST_FLOOR_POS[2];
   private velX = 0;
   private velZ = 0;
+  private yawVel = 0;
+
+  // Optional / cached ground-height sampler (stone floor + uneven sand drifts in gallery corridor)
+  private groundSampler: ((x: number, z: number) => number) | null = null;
+  private groundGrid: {
+    xMin: number;
+    zMin: number;
+    step: number;
+    nx: number;
+    nz: number;
+    heights: Float32Array;
+  } | null = null;
+  private groundGridChecked = false;
 
   // Spring-damped secondary motion (tail, body weight, pitch/roll)
   private tailCurl = 0.72;
@@ -589,6 +602,7 @@ export class ScorpionRig {
     this.targetZ = this.posZ;
     this.velX = 0;
     this.velZ = 0;
+    this.yawVel = 0;
 
     this.tailCurl = 0.72;
     this.tailCurlVel = 0;
@@ -731,9 +745,11 @@ export class ScorpionRig {
       if (finalDist > 0.10 && dist > 0.02) {
         const desiredYaw = reverseWalk ? 0 : Math.atan2(dx, dz);
         const yawDiff = wrapAngle(desiredYaw - this.yawRad);
-        const maxTurnRate = 2.4; // rad/s
-        const turnStep = clamp(yawDiff, -maxTurnRate * dt, maxTurnRate * dt);
-        this.yawRad = wrapAngle(this.yawRad + turnStep);
+        const maxTurnRate = 2.05; // rad/s
+        const desiredYawVel = clamp(yawDiff * 4.5, -maxTurnRate, maxTurnRate);
+        const maxYawAccel = 5.5; // rad/s^2 — smooth angular acceleration, no sudden yaw snap
+        this.yawVel += clamp(desiredYawVel - this.yawVel, -maxYawAccel * dt, maxYawAccel * dt);
+        this.yawRad = wrapAngle(this.yawRad + this.yawVel * dt);
 
         const alignFactor = reverseWalk ? 1.0 : clamp(1 - Math.abs(yawDiff) / 1.4, 0.35, 1.0);
         const desiredSpeed = Math.min(maxSpeed * alignFactor, finalDist / Math.max(dt, 0.20));
@@ -753,10 +769,15 @@ export class ScorpionRig {
         }
         if (this.action === 'emerge' || this.action === 'walk') {
           const yawDiff = wrapAngle(0 - this.yawRad);
-          this.yawRad = wrapAngle(this.yawRad + clamp(yawDiff, -3.5 * dt, 3.5 * dt));
+          const desiredYawVel = clamp(yawDiff * 5.0, -2.2, 2.2);
+          this.yawVel += clamp(desiredYawVel - this.yawVel, -7.0 * dt, 7.0 * dt);
+          this.yawRad = wrapAngle(this.yawRad + this.yawVel * dt);
+        } else {
+          this.yawVel *= Math.max(0, 1 - 10 * dt);
         }
       }
     } else {
+      this.yawVel *= Math.max(0, 1 - 10 * dt);
       this.velX *= Math.max(0, 1 - 12 * dt);
       this.velZ *= Math.max(0, 1 - 12 * dt);
       if (Math.hypot(this.velX, this.velZ) < 0.001) {
@@ -968,6 +989,77 @@ export class ScorpionRig {
     this.bodyGroup.updateMatrixWorld(true);
   }
 
+  /** Optional external ground height sampler (e.g. for deterministic floor/sand triangle audits). */
+  setGroundHeightSampler(fn: ((x: number, z: number) => number) | null): void {
+    this.groundSampler = fn;
+    this.groundGrid = null;
+    this.groundGridChecked = false;
+  }
+
+  /** Lazily build a 0.25 m bilinear height grid from gallery arch_floor + arch_sand meshes when mounted. */
+  private ensureGroundGrid(): void {
+    if (this.groundSampler || this.groundGrid || this.groundGridChecked) return;
+    const parent = this.root.parent;
+    if (!parent) return;
+    const groundMeshes: THREE.Mesh[] = [];
+    parent.traverse((obj) => {
+      if (obj instanceof THREE.Mesh && (obj.name === 'arch_sand' || obj.name === 'arch_floor')) {
+        groundMeshes.push(obj);
+      }
+    });
+    if (groundMeshes.length === 0) return;
+    this.groundGridChecked = true;
+    parent.updateMatrixWorld(true);
+    const xMin = -3.25;
+    const zMin = -106.5;
+    const step = 0.25;
+    const nx = 27; // [-3.25 .. +3.25]
+    const nz = 49; // [-106.5 .. -94.5]
+    const heights = new Float32Array(nx * nz);
+    const ray = new THREE.Raycaster();
+    const origin = new THREE.Vector3();
+    const down = new THREE.Vector3(0, -1, 0);
+    for (let iz = 0; iz < nz; iz++) {
+      const wz = zMin + iz * step;
+      for (let ix = 0; ix < nx; ix++) {
+        const wx = xMin + ix * step;
+        origin.set(wx, GALLERY_FLOOR_Y + 2.0, wz);
+        ray.set(origin, down);
+        const hits = ray.intersectObjects(groundMeshes, false);
+        let bestY = GALLERY_FLOOR_Y;
+        for (const h of hits) {
+          if (h.point.y > bestY) bestY = h.point.y;
+        }
+        heights[iz * nx + ix] = clamp(bestY, GALLERY_FLOOR_Y, GALLERY_FLOOR_Y + 0.26);
+      }
+    }
+    this.groundGrid = { xMin, zMin, step, nx, nz, heights };
+  }
+
+  /** Sample actual floor/sand triangle height at world (x, z), falling back to GALLERY_FLOOR_Y. */
+  private sampleGroundY(x: number, z: number): number {
+    if (this.groundSampler) {
+      return clamp(this.groundSampler(x, z), GALLERY_FLOOR_Y, GALLERY_FLOOR_Y + 0.26);
+    }
+    this.ensureGroundGrid();
+    const g = this.groundGrid;
+    if (!g) return GALLERY_FLOOR_Y;
+    const fx = (x - g.xMin) / g.step;
+    const fz = (z - g.zMin) / g.step;
+    if (fx < 0 || fz < 0 || fx > g.nx - 1 || fz > g.nz - 1) return GALLERY_FLOOR_Y;
+    const ix0 = Math.min(g.nx - 2, Math.max(0, Math.floor(fx)));
+    const iz0 = Math.min(g.nz - 2, Math.max(0, Math.floor(fz)));
+    const tx = fx - ix0;
+    const tz = fz - iz0;
+    const h00 = g.heights[iz0 * g.nx + ix0];
+    const h10 = g.heights[iz0 * g.nx + ix0 + 1];
+    const h01 = g.heights[(iz0 + 1) * g.nx + ix0];
+    const h11 = g.heights[(iz0 + 1) * g.nx + ix0 + 1];
+    const h0 = h00 + (h10 - h00) * tx;
+    const h1 = h01 + (h11 - h01) * tx;
+    return h0 + (h1 - h0) * tz;
+  }
+
   private computeIdealFootWorld(
     leg: LegRuntime,
     leadX: number,
@@ -980,7 +1072,7 @@ export class ScorpionRig {
     const lz = leg.restFootOffsetLocal.z;
     const wx = this.posX + lx * cosY + lz * sinY + leadX;
     const wz = this.posZ - lx * sinY + lz * cosY + leadZ;
-    out.set(wx, GALLERY_FLOOR_Y, wz);
+    out.set(wx, this.sampleGroundY(wx, wz), wz);
     return out;
   }
 
@@ -1005,18 +1097,21 @@ export class ScorpionRig {
         const u = clamp(leg.swingElapsedS / leg.swingDurationS, 0, 1);
         const smooth = u * u * (3 - 2 * u);
         leg.plantedWorld.lerpVectors(leg.swingStartWorld, leg.swingEndWorld, smooth);
+        const groundY = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
+        const baseY = leg.swingStartWorld.y + (leg.swingEndWorld.y - leg.swingStartWorld.y) * smooth;
         const lift = Math.sin(Math.PI * u) * 0.24;
-        leg.plantedWorld.y = GALLERY_FLOOR_Y + lift;
+        leg.plantedWorld.y = Math.max(baseY, groundY) + lift;
 
         if (u >= 1) {
           leg.plantedWorld.copy(leg.swingEndWorld);
-          leg.plantedWorld.y = GALLERY_FLOOR_Y;
+          leg.plantedWorld.y = this.sampleGroundY(leg.swingEndWorld.x, leg.swingEndWorld.z);
           leg.inSwing = false;
           leg.swingElapsedS = 0;
           leg.replantCooldownS = 0.08;
         }
       } else {
-        // Stance leg: NEVER move plantedWorld while in stance (0.000 mm slide!).
+        // Stance leg: NEVER slide XZ while in stance (0.000 mm slide!); conform Y to actual floor/sand height.
+        leg.plantedWorld.y = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
         const ideal = this.computeIdealFootWorld(leg, this.velX * leadTime, this.velZ * leadTime, this.tmpV1);
         const errXZ = Math.hypot(ideal.x - leg.plantedWorld.x, ideal.z - leg.plantedWorld.z);
         const otherGroup = (1 - leg.gaitGroup) as 0 | 1;
@@ -1038,11 +1133,13 @@ export class ScorpionRig {
           leg.swingElapsedS = 0;
           leg.swingDurationS = wantIdleReplant ? 0.20 : 0.15 + (leg.phaseOffsetTicks % 3) * 0.012;
           leg.swingStartWorld.copy(leg.plantedWorld);
-          leg.swingStartWorld.y = GALLERY_FLOOR_Y;
+          leg.swingStartWorld.y = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
           if (wantIdleReplant) {
             const jitterX = smoothNoise(this.seed, this.streamId, 20 + leg.index, this.elapsedSeconds) * 0.05;
             const jitterZ = smoothNoise(this.seed, this.streamId, 30 + leg.index, this.elapsedSeconds) * 0.05;
-            leg.swingEndWorld.set(ideal.x + jitterX, GALLERY_FLOOR_Y, ideal.z + jitterZ);
+            const tx = ideal.x + jitterX;
+            const tz = ideal.z + jitterZ;
+            leg.swingEndWorld.set(tx, this.sampleGroundY(tx, tz), tz);
           } else {
             leg.swingEndWorld.copy(ideal);
           }
@@ -1111,6 +1208,8 @@ export class ScorpionRig {
           feet: ReadonlyArray<readonly [number, number]>,
           timeSec?: number,
           footKickBoosts?: ReadonlyArray<number>,
+          footLifts?: ReadonlyArray<number>,
+          footGroundOffsets?: ReadonlyArray<number>,
         ) => void)
       | undefined;
     if (updater) {
@@ -1118,6 +1217,8 @@ export class ScorpionRig {
       const sinY = Math.sin(this.yawRad);
       const feetLocal: Array<[number, number]> = [];
       const kickBoosts: number[] = [];
+      const footLifts: number[] = [];
+      const footGroundOffsets: number[] = [];
       const movingAction =
         this.action === 'walk' ||
         this.action === 'emerge' ||
@@ -1130,6 +1231,9 @@ export class ScorpionRig {
         const lx = dx * cosY - dz * sinY;
         const lz = dx * sinY + dz * cosY;
         feetLocal.push([lx, lz]);
+        const groundY = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
+        footLifts.push(Math.max(0, leg.plantedWorld.y - groundY));
+        footGroundOffsets.push(Math.max(0, groundY - GALLERY_FLOOR_Y));
         // Zero hovering dust when idle/resting; smooth plant/lift dust puff only during active foot swing or fresh replant
         let dustBoost = 0;
         if (leg.inSwing) {
@@ -1146,7 +1250,7 @@ export class ScorpionRig {
         }
         kickBoosts.push(dustBoost);
       }
-      updater(feetLocal, this.elapsedSeconds, kickBoosts);
+      updater(feetLocal, this.elapsedSeconds, kickBoosts, footLifts, footGroundOffsets);
     }
   }
 
