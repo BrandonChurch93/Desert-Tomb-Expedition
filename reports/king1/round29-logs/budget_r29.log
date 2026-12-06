@@ -11,3 +11,16 @@
 04:22:55 still WA (front) started: free 1016 MB, peak allowed 30 MB, left at the worst 986 MB (reserve 900 MB)
 04:25:08 still WA (front) ended: free 1002 MB
 04:25:08 walk WA started: free 1002 MB, peak allowed 45 MB, left at the worst 957 MB (reserve 900 MB)
+04:30:46 queued WA16 (fingers at strength 1.6, front still only: is a stronger A readable where 1.0 reads small); planned writes this round so far about 60 MB of stills
+04:36:19 walk WA ended: free 957 MB
+04:36:42 still Bt175 (front) started: free 956 MB, peak allowed 30 MB, left at the worst 926 MB (reserve 900 MB)
+04:38:15 working copies removed: 49 (kept, not in the pushed tip: 0); free 954 -> 1074 MB
+04:38:49 still Bt175 (front) ended: free 1074 MB
+04:39:11 still Bt145 (front) started: free 1073 MB, peak allowed 30 MB, left at the worst 1043 MB (reserve 900 MB)
+04:41:20 still Bt145 (front) ended: free 1067 MB
+04:41:41 still Bt192 (front) started: free 1067 MB, peak allowed 30 MB, left at the worst 1037 MB (reserve 900 MB)
+04:43:02 second queue (r29chain2.sh) waits for the first to end; adds the job eye: one frame 1360x765 from the walker's eye height 1.65 m (about 1.7 MB a state). Planned writes still to come about 150 MB; free now 1065 MB
+04:43:47 still Bt192 (front) ended: free 1062 MB
+04:44:07 still WA16 (front) started: free 1061 MB, peak allowed 30 MB, left at the worst 1031 MB (reserve 900 MB)
+04:44:25 chosen for W+B by the three front probes: open faces at 175 (fist against wrist: median L* 57.3 against 57.1, hue 69.8 against 70.6); its front still is the probe's own (same glb). Queued: WB look, walk, eye (about 40 MB); WAB look, front, eye (about 14 MB)
+04:44:36 the W+B state is drawn under the name WB2 (stills k1_r29_WB2_*, k1_r29w_WB2_*): the names k1_r29_WB_* are the withdrawn first try's and are kept
