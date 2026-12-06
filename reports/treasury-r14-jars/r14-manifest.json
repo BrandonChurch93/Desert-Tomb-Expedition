@@ -1,0 +1,582 @@
+{
+  "round": "Treasury R14",
+  "branch": "agent/treasury-r14-jars",
+  "references": {
+    "s05": {
+      "file": "Treasury-reference.png",
+      "sha256": "12e265ee3aa920b6f2beb6c162be66a9c7701579450b0d3688117ed499661ef6"
+    },
+    "look": {
+      "file": "04-LOOK.md",
+      "sha256": "5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d"
+    }
+  },
+  "commits": {
+    "control": "ee45cf85",
+    "trial1FormOnly": "fa59d727",
+    "trial2ClothOnly": "fece249f",
+    "trial3Combined": "8e0a6da7"
+  },
+  "trials": {
+    "control-unchanged-rough": {
+      "baseline": "ede719fe (pre-45132084 lighting)",
+      "tier": "rough",
+      "prefix": "r14_ctrl_rough",
+      "views": {
+        "hall_control": {
+          "file": "r14_ctrl_rough_hall_control.png",
+          "bytes": 647217,
+          "sha256": "4f9ca94a6a526626cda0c90f046b227cfbc4a096ed3bedcd80e38484ea67c3d8",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r14_ctrl_rough_s05.png",
+          "bytes": 826359,
+          "sha256": "01c8f52a43e1b7d81ecd4653437d3db2ede8517ea2194fa9b44e65d03ab5a656",
+          "view": "treasury.s05"
+        },
+        "entry_turn": {
+          "file": "r14_ctrl_rough_entry_turn.png",
+          "bytes": 1021381,
+          "sha256": "d1417980bdf3af519244e6351c9d072df95e5f9a63ea0f2ebaed2cb4c2f875c0",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_eye_height": {
+          "file": "r14_ctrl_rough_pass_eye_height.png",
+          "bytes": 981441,
+          "sha256": "bd4d5a605adfa6fec015dc68d1f83b5c080d79c82f01d7cb7d074526983d2bd2",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "pass_mid": {
+          "file": "r14_ctrl_rough_pass_mid.png",
+          "bytes": 924968,
+          "sha256": "393dd34c18c31b0342132580f8542720cbb4838fee9c0e9e37a43b48a33cc94d",
+          "tick": 9352,
+          "x": 7.674,
+          "z": -39.958,
+          "yaw": -1.483
+        },
+        "near_jars": {
+          "file": "r14_ctrl_rough_near_jars.png",
+          "bytes": 917604,
+          "sha256": "7ea1625d2c20ca94527ee377a91558bd0585305b52a3a4e3f4a9abc3177f0ef2",
+          "tick": 9356,
+          "walkerX": 7.761,
+          "walkerZ": -39.966
+        },
+        "chest_revealed": {
+          "file": "r14_ctrl_rough_chest_revealed.png",
+          "bytes": 884554,
+          "sha256": "77d5dbbbddd8fba5f383fed7e68d654d48a813c13b2dac40d2196052a3626667",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r14_ctrl_rough_chest_empty.png",
+          "bytes": 876879,
+          "sha256": "7730fe65efbec40524aa35cde4b266af5b59a4620234c94b19b02f024162db25",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "control-unchanged-film": {
+      "baseline": "ede719fe (pre-45132084 lighting)",
+      "tier": "film",
+      "prefix": "r14_ctrl_film",
+      "views": {
+        "hall_control": {
+          "file": "r14_ctrl_film_hall_control.png",
+          "bytes": 640852,
+          "sha256": "edea3ec5a86ac8f551eb762bcf6807a2a242de255a2273dc8f110173d09101aa",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r14_ctrl_film_s05.png",
+          "bytes": 929023,
+          "sha256": "1761c94079bf5f9849e1907b436b502e8c23e60e1267366ed4bcab7db0e91c4f",
+          "view": "treasury.s05"
+        },
+        "entry_turn": {
+          "file": "r14_ctrl_film_entry_turn.png",
+          "bytes": 1119347,
+          "sha256": "a61169b6180d96c624f1d0e6e089919243f85259179603998efc6f3032e17b86",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_eye_height": {
+          "file": "r14_ctrl_film_pass_eye_height.png",
+          "bytes": 1084365,
+          "sha256": "e27761e4ee044dcbc68624fde5335361941073e8afa48deb8c643ab9f459afdc",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "pass_mid": {
+          "file": "r14_ctrl_film_pass_mid.png",
+          "bytes": 1069157,
+          "sha256": "488ab54926dcbf3c1901a48fe45fa33ca05677ed405aaeffedc3880f8afa5e37",
+          "tick": 9352,
+          "x": 7.674,
+          "z": -39.958,
+          "yaw": -1.483
+        },
+        "near_jars": {
+          "file": "r14_ctrl_film_near_jars.png",
+          "bytes": 1124562,
+          "sha256": "9a788f21d561f3ae47794d5888eabdcb8fb12ed300b543c0b970cd92243f2586",
+          "tick": 9356,
+          "walkerX": 7.761,
+          "walkerZ": -39.966
+        },
+        "chest_revealed": {
+          "file": "r14_ctrl_film_chest_revealed.png",
+          "bytes": 1011266,
+          "sha256": "3e5aec44e8397509b60e212015af48f692e7f76a96d118409b9768200642f2b8",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r14_ctrl_film_chest_empty.png",
+          "bytes": 1000572,
+          "sha256": "ad126ee682c7b8060d167e24754d46b62356c0de3e81554509c03a8b43f3bab7",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "trial-1-form-only-rough": {
+      "baseline": "ede719fe (pre-45132084 lighting)",
+      "tier": "rough",
+      "prefix": "r14_t1_rough",
+      "views": {
+        "hall_control": {
+          "file": "r14_t1_rough_hall_control.png",
+          "bytes": 647217,
+          "sha256": "4f9ca94a6a526626cda0c90f046b227cfbc4a096ed3bedcd80e38484ea67c3d8",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r14_t1_rough_s05.png",
+          "bytes": 825913,
+          "sha256": "50004054d832c646d82a831814c59da8574482dce5b42bb7c405794799bc7ccb",
+          "view": "treasury.s05"
+        },
+        "entry_turn": {
+          "file": "r14_t1_rough_entry_turn.png",
+          "bytes": 1026140,
+          "sha256": "426dc9c1aabc99d7049882be165b5bff7465a7e94cb7d4443282529bdbb5bece",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_eye_height": {
+          "file": "r14_t1_rough_pass_eye_height.png",
+          "bytes": 984414,
+          "sha256": "81f920663d31ffe7f714d4ce2733ed191486a9abd63f4996500617d1c22eca83",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "pass_mid": {
+          "file": "r14_t1_rough_pass_mid.png",
+          "bytes": 924968,
+          "sha256": "393dd34c18c31b0342132580f8542720cbb4838fee9c0e9e37a43b48a33cc94d",
+          "tick": 9352,
+          "x": 7.674,
+          "z": -39.958,
+          "yaw": -1.483
+        },
+        "near_jars": {
+          "file": "r14_t1_rough_near_jars.png",
+          "bytes": 921329,
+          "sha256": "b71e711b3de39b7255073e63527cc1007b5ad591e668685fc6e24934fdecd9c6",
+          "tick": 9356,
+          "walkerX": 7.761,
+          "walkerZ": -39.966
+        },
+        "chest_revealed": {
+          "file": "r14_t1_rough_chest_revealed.png",
+          "bytes": 884554,
+          "sha256": "77d5dbbbddd8fba5f383fed7e68d654d48a813c13b2dac40d2196052a3626667",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r14_t1_rough_chest_empty.png",
+          "bytes": 876879,
+          "sha256": "7730fe65efbec40524aa35cde4b266af5b59a4620234c94b19b02f024162db25",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "trial-1-form-only-film": {
+      "baseline": "ede719fe (pre-45132084 lighting)",
+      "tier": "film",
+      "prefix": "r14_t1_film",
+      "views": {
+        "hall_control": {
+          "file": "r14_t1_film_hall_control.png",
+          "bytes": 640852,
+          "sha256": "edea3ec5a86ac8f551eb762bcf6807a2a242de255a2273dc8f110173d09101aa",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r14_t1_film_s05.png",
+          "bytes": 928719,
+          "sha256": "d8a626f96a545ed245d2776da47c0600b7cd8906a4ace9b62d52a37603f105f1",
+          "view": "treasury.s05"
+        },
+        "entry_turn": {
+          "file": "r14_t1_film_entry_turn.png",
+          "bytes": 1123483,
+          "sha256": "d63893133f0befbc69375a36dce0ca2fff6add4fa110d7ec698882d5bfebd75f",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_eye_height": {
+          "file": "r14_t1_film_pass_eye_height.png",
+          "bytes": 1087638,
+          "sha256": "b0230ea3388fc1946d02d79f1fa839b7fd075af82c87090aa7a15e386228388c",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "pass_mid": {
+          "file": "r14_t1_film_pass_mid.png",
+          "bytes": 1069157,
+          "sha256": "488ab54926dcbf3c1901a48fe45fa33ca05677ed405aaeffedc3880f8afa5e37",
+          "tick": 9352,
+          "x": 7.674,
+          "z": -39.958,
+          "yaw": -1.483
+        },
+        "near_jars": {
+          "file": "r14_t1_film_near_jars.png",
+          "bytes": 1128055,
+          "sha256": "34d6dec8e1d7155000c4110cbf0287ff325150eb28baa996d2226df373e735ac",
+          "tick": 9356,
+          "walkerX": 7.761,
+          "walkerZ": -39.966
+        },
+        "chest_revealed": {
+          "file": "r14_t1_film_chest_revealed.png",
+          "bytes": 1011266,
+          "sha256": "3e5aec44e8397509b60e212015af48f692e7f76a96d118409b9768200642f2b8",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r14_t1_film_chest_empty.png",
+          "bytes": 1000572,
+          "sha256": "ad126ee682c7b8060d167e24754d46b62356c0de3e81554509c03a8b43f3bab7",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "trial-2-cloth-only-rough": {
+      "baseline": "de24d5d3 (post-45132084 wall-torch reach)",
+      "tier": "rough",
+      "prefix": "r14_t2_rough",
+      "views": {
+        "hall_control": {
+          "file": "r14_t2_rough_hall_control.png",
+          "bytes": 640332,
+          "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r14_t2_rough_s05.png",
+          "bytes": 761942,
+          "sha256": "094c6bc5fd5c1344f1249a34b12f17ab14682dc47d6d027c58320cfa73d63ed9",
+          "view": "treasury.s05"
+        },
+        "entry_turn": {
+          "file": "r14_t2_rough_entry_turn.png",
+          "bytes": 1003628,
+          "sha256": "6b9a96f012eb44090d0dbd1774ccb88a9bfb48bf48c183a2bfb74437017f653f",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_eye_height": {
+          "file": "r14_t2_rough_pass_eye_height.png",
+          "bytes": 971067,
+          "sha256": "69396c3c9eea8cba1664d2549135cd42c18dbf6f93d549d8500f1a6e30b8d748",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "pass_mid": {
+          "file": "r14_t2_rough_pass_mid.png",
+          "bytes": 902860,
+          "sha256": "13add6af3d4dc49c927c60ed8478fe56b82b26084a781bd343abc11e7dd7e546",
+          "tick": 9352,
+          "x": 7.674,
+          "z": -39.958,
+          "yaw": -1.483
+        },
+        "near_jars": {
+          "file": "r14_t2_rough_near_jars.png",
+          "bytes": 891664,
+          "sha256": "21ace3eb4c0951777f369b93e22d6b68e8cc703165ee65677e91dec8547ecbac",
+          "tick": 9356,
+          "walkerX": 7.761,
+          "walkerZ": -39.966
+        },
+        "chest_revealed": {
+          "file": "r14_t2_rough_chest_revealed.png",
+          "bytes": 829979,
+          "sha256": "358e18f3068c192157b553f5c9a1c297bd729df3d00be8b9cfe0717c2ee2a098",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r14_t2_rough_chest_empty.png",
+          "bytes": 822639,
+          "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "trial-2-cloth-only-film": {
+      "baseline": "de24d5d3 (post-45132084 wall-torch reach)",
+      "tier": "film",
+      "prefix": "r14_t2_film",
+      "views": {
+        "hall_control": {
+          "file": "r14_t2_film_hall_control.png",
+          "bytes": 633513,
+          "sha256": "fa1a6b68597f4aab7844d744c23d97ac9b7324f2e4351155b195473adbc2bbed",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r14_t2_film_s05.png",
+          "bytes": 858074,
+          "sha256": "63edf8c15950c7d2070889c78aba4aaf44a2d1142fcf057d0d2ed7b58fba31ee",
+          "view": "treasury.s05"
+        },
+        "entry_turn": {
+          "file": "r14_t2_film_entry_turn.png",
+          "bytes": 1094999,
+          "sha256": "25e9a06770f61d5d12a5260c17be78ec2dfefe1f9a2ba2fd193f37d8b33b2ace",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_eye_height": {
+          "file": "r14_t2_film_pass_eye_height.png",
+          "bytes": 1070646,
+          "sha256": "25e7f5a98e639a249f310c2dea0e858c55f4acf1cbaa96ae9efbbc612fddda13",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "pass_mid": {
+          "file": "r14_t2_film_pass_mid.png",
+          "bytes": 1060299,
+          "sha256": "e915a063a8609e027e56d5242c97adb7857e27ef44b8832771a9722724889c2d",
+          "tick": 9352,
+          "x": 7.674,
+          "z": -39.958,
+          "yaw": -1.483
+        },
+        "near_jars": {
+          "file": "r14_t2_film_near_jars.png",
+          "bytes": 1091534,
+          "sha256": "c3881ccd0e0709aa2c5a34d4c467d88fd07d954aa6b9500b7f06cc5c4b5b0b13",
+          "tick": 9356,
+          "walkerX": 7.761,
+          "walkerZ": -39.966
+        },
+        "chest_revealed": {
+          "file": "r14_t2_film_chest_revealed.png",
+          "bytes": 980010,
+          "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r14_t2_film_chest_empty.png",
+          "bytes": 969462,
+          "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "trial-3-combined-rough": {
+      "baseline": "4a7719c4 (post-45132084 wall-torch reach)",
+      "tier": "rough",
+      "prefix": "r14_t3_rough",
+      "views": {
+        "hall_control": {
+          "file": "r14_t3_rough_hall_control.png",
+          "bytes": 640332,
+          "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r14_t3_rough_s05.png",
+          "bytes": 762407,
+          "sha256": "9e867cc7569989a50f73a2fbe637cf6131aa1a272a82452722518e8798b5d314",
+          "view": "treasury.s05"
+        },
+        "entry_turn": {
+          "file": "r14_t3_rough_entry_turn.png",
+          "bytes": 1009539,
+          "sha256": "90960847a2f4a067f9166ad54d7fefd007955aac9c208938f4f3168f49959fa7",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_eye_height": {
+          "file": "r14_t3_rough_pass_eye_height.png",
+          "bytes": 973326,
+          "sha256": "27dff640a371b64165134f46f6c37fc41c7942e6614d32ecf5e563869c402827",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "pass_mid": {
+          "file": "r14_t3_rough_pass_mid.png",
+          "bytes": 902860,
+          "sha256": "13add6af3d4dc49c927c60ed8478fe56b82b26084a781bd343abc11e7dd7e546",
+          "tick": 9352,
+          "x": 7.674,
+          "z": -39.958,
+          "yaw": -1.483
+        },
+        "near_jars": {
+          "file": "r14_t3_rough_near_jars.png",
+          "bytes": 898810,
+          "sha256": "e5b9c2b48049636c20120e5ccc3220585984274fa7b719d0d0a6a6a412a222ea",
+          "tick": 9356,
+          "walkerX": 7.761,
+          "walkerZ": -39.966
+        },
+        "chest_revealed": {
+          "file": "r14_t3_rough_chest_revealed.png",
+          "bytes": 829979,
+          "sha256": "358e18f3068c192157b553f5c9a1c297bd729df3d00be8b9cfe0717c2ee2a098",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r14_t3_rough_chest_empty.png",
+          "bytes": 822639,
+          "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "trial-3-combined-film": {
+      "baseline": "4a7719c4 (post-45132084 wall-torch reach)",
+      "tier": "film",
+      "prefix": "r14_t3_film",
+      "views": {
+        "hall_control": {
+          "file": "r14_t3_film_hall_control.png",
+          "bytes": 633513,
+          "sha256": "fa1a6b68597f4aab7844d744c23d97ac9b7324f2e4351155b195473adbc2bbed",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r14_t3_film_s05.png",
+          "bytes": 858578,
+          "sha256": "52ad5d41159777d0049d938a729e08742282f677e6d97878025d16829d98f7de",
+          "view": "treasury.s05"
+        },
+        "entry_turn": {
+          "file": "r14_t3_film_entry_turn.png",
+          "bytes": 1099876,
+          "sha256": "c6487423f6b974772b3757ad9977844e417218e6aba1d8c847497ebff30023ed",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_eye_height": {
+          "file": "r14_t3_film_pass_eye_height.png",
+          "bytes": 1072601,
+          "sha256": "4e055b9baa22ec0e2de58bde924f8dc7cd1f1da1e2ba0409f916d2e5f0c505bf",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "pass_mid": {
+          "file": "r14_t3_film_pass_mid.png",
+          "bytes": 1060299,
+          "sha256": "e915a063a8609e027e56d5242c97adb7857e27ef44b8832771a9722724889c2d",
+          "tick": 9352,
+          "x": 7.674,
+          "z": -39.958,
+          "yaw": -1.483
+        },
+        "near_jars": {
+          "file": "r14_t3_film_near_jars.png",
+          "bytes": 1096167,
+          "sha256": "918fad67d0f0b72426710fb8fa29b81a372bdc76c18dcaf53f87a7761b347ca2",
+          "tick": 9356,
+          "walkerX": 7.761,
+          "walkerZ": -39.966
+        },
+        "chest_revealed": {
+          "file": "r14_t3_film_chest_revealed.png",
+          "bytes": 980010,
+          "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r14_t3_film_chest_empty.png",
+          "bytes": 969462,
+          "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    }
+  }
+}
