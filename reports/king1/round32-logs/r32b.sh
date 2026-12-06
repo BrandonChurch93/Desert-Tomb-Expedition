@@ -21,7 +21,8 @@ while true; do
   python3 pipeline/kings/sync_manifests.py > $W/r32_sync_$M.log 2>&1; find pipeline -name __pycache__ -exec rm -rf {} + 2>/dev/null
   rm -rf dist && npm run build > $W/r32_build_$M.log 2>&1; echo "build exit $?" >> $W/r32_build_$M.log
   if [ "$V" = passone ]; then ok "one pass frame $M" 4 && { node $W/walk32.mjs --name k1_r32q_$M --tier film --n 1 --z0 -74.975 --y -1.85 > $W/r32_pass_$M.log 2>&1; done_ "one pass frame $M"; }
-  elif [ "$V" = pass18 ]; then ok "pass $M" 42 && { node $W/walk32.mjs --name k1_r32p_$M --tier film --n 18 --z0 -74.0 --y -1.85 > $W/r32_pass_$M.log 2>&1; done_ "pass $M"; }
+  elif [ "$V" = pass06to17 ]; then ok "pass frames 06 to 17 of the take $M" 34 && { node $W/walk32b.mjs --name k1_r32p_$M --tier film --n 18 --from 6 --z0 -74.0 --y -1.85 > $W/r32_pass_$M.log 2>&1; done_ "pass frames 06 to 17 of the take $M"; }
+  elif [ "$V" = pass18 ]; then ok "pass $M" 44 && { node $W/walk32.mjs --name k1_r32p_$M --tier film --n 18 --z0 -74.0 --y -1.85 > $W/r32_pass_$M.log 2>&1; done_ "pass $M"; }
   elif [ "$V" = walk20 ]; then ok "walk $M" 45 && { node $W/walk28.mjs --name k1_r32w_$M --tier film --n 20 > $W/r32_walk_$M.log 2>&1; done_ "walk $M"; }
   else PK=0; case ,$V, in *,walk,*) PK=$((PK+3));; esac; case ,$V, in *,close,*) PK=$((PK+8));; esac; case ,$V, in *,front,*) PK=$((PK+8));; esac
     ok "views $M ($V)" $PK && { node $W/cams30.mjs --name k1_r32_$M --tier film --views $V > $W/r32_views_$M.log 2>&1; done_ "views $M ($V)"; }; fi

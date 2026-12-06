@@ -6,7 +6,7 @@ Rows stay `stand-in`. Trials only: nothing installed, no global bake, no accepta
 
 - **C**: the installed king (round 25; `public/assets/gallery/bay1/king_left1.glb`, sha256 `314eb5e4…`), with the installed maps.
 - **H3e**: round 31's trial hand shape (`out/work/king1/shape31/WH3e`, uninstalled), drawn in gold with round 30's trial fist charts (`shape31/WH3eM2`, maps `maps30/M2_205`: the fists' own four 256-texel squares, the forearm's gold at one occlusion level, 205). This is "untreated".
-- **T1, Ta, Tb, Tc**: this round's trial gap treatment at four settings, each a new occlusion channel for the same four squares and nothing else. **Tc** is the one carried through every view. None is installed or committed (the sheets lie under `out/work/king1/maps32/`).
+- **T1, Ta, Tb, Tc, Td**: this round's trial gap treatment at five settings, each a new occlusion channel for the same four squares and nothing else. **Tc** is the one drawn through every view (walk, front, the whole 18-frame take, gold and clay). **Td** is the gentler setting I would put forward after seeing Tc's failures; it has walk (gold, clay) and front stills, one frame at the passing position, and frames 06 to 17 of the take, not the whole take (section 5). None is installed or committed (the sheets lie under `out/work/king1/maps32/`).
 
 ## 1. Installed king against H3e at walking and passing size
 
@@ -45,19 +45,20 @@ STATED (enlarged 3 to 6 times for my own reading; the proofs are the whole nativ
 
 What it is (MEASURED from the tool's own log, `round32-logs/fistgaps_*.json`): `pipeline/kings/king1/fistgaps_king1.py` (numpy and scipy only, no bpy, no ray bake). For every texel under a triangle of a fist's own eight pieces it takes the place and normal on H3e, looks for the nearest surface of another piece of the same hand, or of its rod, that stands above the texel's own surface, and lowers the occlusion channel there by how narrow that gap is. Colour, normal, roughness and metal, every texel outside the four squares, the glb, the loader, the finish (`left_1`) and the room are untouched. Why occlusion: the king's finish already reads that channel as "cavity" (colour falls toward `cavityFloor`, roughness rises), so the gap is told to the finish without changing the finish.
 
-| | T1 | Ta | Tb | Tc |
-|---|---|---|---|---|
-| lowest occlusion | 40 | 30 | 25 | 30 |
-| gap fully dark under / open over | 2 / 14 mm | 2 / 18 mm | 2 / 22 mm | 2 / 18 mm |
-| neighbour must stand over the surface by | 20 deg | 10 deg | 5 deg | 10 deg |
-| seams between the hand's blocks count | yes | yes | yes | no |
-| texels changed (of 53,093 under the fists) | 35,028 | 40,044 | 42,515 | 35,107 |
-| texels changed outside the four squares | 0 | 0 | 0 | 0 |
-| texels raised; other channels | 0; equal | 0; equal | 0; equal | 0; equal |
+| | T1 | Ta | Tb | Tc | Td |
+|---|---|---|---|---|---|
+| lowest occlusion | 40 | 30 | 25 | 30 | 40 |
+| gap fully dark under / open over | 2 / 14 mm | 2 / 18 mm | 2 / 22 mm | 2 / 18 mm | 2 / 14 mm |
+| neighbour must stand over the surface by | 20 deg | 10 deg | 5 deg | 10 deg | 20 deg |
+| seams between the hand's blocks count | yes | yes | yes | no | no |
+| texels changed (of 53,093 under the fists) | 35,028 | 40,044 | 42,515 | 35,107 | 30,103 |
+| occlusion of changed texels after (10/50/90 %) | 40/67/174 | | | 30/54/160 | 40/70/178 |
+| texels changed outside the four squares | 0 | 0 | 0 | 0 | 0 |
+| texels raised; other channels | 0; equal | 0; equal | 0; equal | 0; equal | 0; equal |
 
 - Gaps found on H3e (Tc, both hands): 10 % under 1.8 mm, median 5.9 mm, 90 % under 14.8 mm; 14,964 and 15,218 texels have a gap in reach.
 - A second run gives the same file (T1 and Ta checked by sha256).
-- Foreseen by geometry and UV alone before any render (`round32-logs/seen32.py`): at the walk still Tc puts 75 of the chest fist's 395 seen pixels and 39 of the far fist's 360 in deep cavity.
+- Foreseen by geometry and UV alone before any render (`round32-logs/seen32.py`): at the walk still Tc puts 75 of the chest fist's 395 seen pixels and 39 of the far fist's 360 in deep cavity; Td 48 and 21.
 
 ## 3. Treated against untreated (same shape, same cameras, same take)
 
@@ -75,23 +76,50 @@ MEASURED (`round32-logs/r32_diff_*.json`, `r32_fist_*.log`):
 | front | chest | 45.0 / 67.1 / 77.7 | 27.4 / 59.6 / 75.9 | 25.4 % | 8.61 to 8.77 | 0.332 to 0.396 |
 | front | far | 31.9 / 54.6 / 72.6 | 16.7 / 45.2 / 70.9 | 24.9 % | 5.45 to 6.66 | 0.212 to 0.072 |
 
-- The fist's tone comes down to the forearm's: fist minus wrist L50 at the front still +2.7 untreated, -5.2 with Tc (installed -3.2).
-- Tc in clay at the walk still: chest fist 43.6 % of pixels over 3 L* darker (17.6 % over 8), far fist 31.6 % (16.0 %).
+- Td, gold:
+
+| view | hand | L10/L50/L90 untreated | treated | pixels over 8 L* darker | ridge | line |
+|---|---|---|---|---|---|---|
+| walk | chest | 49.2 / 65.5 / 75.4 | 34.6 / 61.8 / 74.9 | 24.8 % | 6.17 to 7.42 | 0.166 to 0.299 |
+| walk | far | 30.0 / 41.9 / 58.5 | 26.2 / 36.6 / 56.7 | 20.8 % | 7.06 to 6.51 | 0.129 to 0.084 |
+| one frame at pass 09's place | chest | 53.4 / 69.2 / 77.5 | 48.4 / 65.2 / 76.8 | 17.7 % | 7.38 to 7.58 | 0.534 to 0.379 |
+| one frame at pass 09's place | far | 38.2 / 61.2 / 74.6 | 34.7 / 55.6 / 73.4 | 18.3 % | 5.95 to 6.29 | 0.197 to 0.149 |
+| front | chest | 45.0 / 67.1 / 77.7 | 38.1 / 62.6 / 76.5 | 16.5 % | 8.61 to 8.43 | 0.332 to 0.395 |
+| front | far | 31.9 / 54.6 / 72.6 | 26.1 / 49.2 / 71.3 | 16.6 % | 5.45 to 5.84 | 0.212 to 0.145 |
+
+  The "one frame" rows are a single frame drawn from where pass frame 09 stands, at the engine's first tick, for the untreated sheet and for Td alike. It is not a frame of the take: against the take's frame 09 the untreated single frame differs (torch flicker; 4,773 of 1,040,400 pixels by more than 8 levels).
+- Pixels under L* 25 on the far fist: walk untreated 3.2 %, Td 6.0 %, Tc 15.6 %; front 1.3 %, Td 8.4 %, Tc 16.0 %.
+- The fist's tone against the forearm's (fist minus wrist L50, front still): installed -3.2, untreated +2.7, T1 -2.1, Td -1.8, Tc -5.2.
+- Clay, walk still (pixels over 3 L* darker, and over 8): Tc chest fist 43.6 % (17.6 %), far 31.6 % (16.0 %); Td chest 31.7 % (6.9 %), far 24.4 % (4.4 %). Wrists 0.0; rest of frame 0 pixels over 3.
+- Clay, the take with Tc (frames 00, 06, 09, 12, 17): chest fist 28.9 to 34.4 % of pixels over 3 L* darker, far 27.0 to 29.8 %; wrists 0.0; rest of frame 0 pixels over 3.
 
 ## 4. Failures, kept
 
 - **Tb** (strongest): the far fist goes black at the walk still (pixels under L* 25 from 3.2 % to 24.8 %). MEASURED. Not taken further.
 - **Ta**: darkens the seams between the hand's blocks as if they were finger gaps; far fist `line` 0.129 to 0.026 at the walk still. MEASURED. Replaced by Tc (0.097), the same without those seams.
+- **T1**: the same fault at the gentler strength (far fist `line` 0.129 to 0.004 at the walk still). MEASURED. Replaced by Td.
 - **Tc, far fist**: no gain. `line` falls in every view (walk 0.129 to 0.097, pass 0.196 to 0.121, front 0.212 to 0.072) and pixels under L* 25 rise (walk 3.2 to 15.6 %, front 1.3 to 16.0 %). The far fist already stands in shade; the lowered occlusion takes its gaps to black. MEASURED.
-- **Tc, chest fist in passing**: `ridge` rises but `line` falls (0.536 to 0.333): the treatment draws round each finger as well as between them, so the dark runs more than one way. MEASURED.
 - **Tc at the front still's size**: the gaps read as drawn dark lines round the fingers, harder and darker than the soft brown creases between the fingers in `T-D`. STATED (enlarged twice; the half-size frames with `T-D` are in the proofs).
-- **T1** (gentlest): at walking size the change is small (chest fist 23.8 % of pixels over 8 L* darker; far fist `line` 0.129 to 0.004). At the front still it is the closest to `T-D` of the four: chest `line` 0.332 to 0.396 as with Tc, far fist `line` kept (0.212 to 0.224), pixels under L* 25 on the far fist 9.0 % against Tc's 16.0 %. MEASURED; the likeness to `T-D` is STATED.
+- **Td, far fist**: still no gain in `line` (walk 0.129 to 0.084, front 0.212 to 0.145), though it does not go black. MEASURED.
+- **Both, chest fist in passing**: `ridge` rises but `line` falls (Tc 0.536 to 0.333 in the take; Td 0.534 to 0.379 in the single frame): the treatment darkens round each finger as well as between them, so the dark runs more than one way; the untreated fist's straight light-and-shade rows already scored high. MEASURED; the cause is STATED.
+- **Td at the front still's size**: thinner, browner lines than Tc's and nearer `T-D`, but still lines laid on a pale flat fist, not `T-D`'s rounded fingers with their own highlights. STATED.
 - **Size**: no treatment answers that H3e's fists are about half the installed ones in seen area. MEASURED above; whether that is too small is the reviewer's call.
+- **Td's whole take was refused** by the queue's own check at 08:57:22 (640 MB free after the build, 44 counted, reserve 600). Not drawn. MEASURED.
 - One pass took 43 MB against the 42 counted for it; the reserve was never entered.
 
-## 5. What one strength cannot do
+## 5. Which one
 
-STATED: a map-only gap line strong enough to tell at walking size (fist about 21 px wide, a gap under a pixel) reads as a drawn line four times closer; one gentle enough to pass at the front still barely tells at walking size. If one setting must serve both, I would take T1's strength (or between T1 and Tc) with Tc's rule for block seams, and lift the lowest occlusion on the far, shaded fist. That setting is not drawn: UNKNOWN.
+STATED: of the five, **Td** is the one I would put forward: at walking size it tells nearly as much as Tc on the chest fist (`line` 0.299 against 0.396; untreated 0.166), it keeps more of the far fist out of the black (pixels under L* 25 at the walk still 6.0 % against 15.6 %), it brings the fist's tone to the forearm's without overshooting, and at the front still it is the closest to `T-D`. Tc has the fuller proof (the whole take, gold and clay); Td differs from it only in strength, by the same tool and rule.
+
+Td in the take (MEASURED; `round32-logs/r32_diff_pass_Td_*.json`, `r32_fist_pass_Td.log`): its whole 18-frame pass was refused for room, so frames 06 to 17 of the same take were drawn instead (`walk32b.mjs`: the engine stepped through frames 00 to 05 undrawn, so ticks and cameras are the take's own). Outside the fists Td's frames equal the untreated take's: wrists 0.0, at most 1 pixel over 3 L* in frames 06, 09, 12 and 17.
+
+- Frame 09: chest fist L50 68.7 to 64.1, ridge 7.43 to 7.66, `line` 0.536 to 0.382; far fist 60.3 to 54.6, 5.99 to 6.37, 0.196 to 0.150.
+- Frame 17: chest `line` 0.543 to 0.414, far 0.250 to 0.165.
+- Pixels over 8 L* darker across those four frames: chest 17.6 to 22.5 %, far 18.4 to 20.6 % (Tc 26.3 to 31.2 % and 26.0 to 28.6 %). Pixels under L* 25 on the far fist: at most 1.1 % (Tc 4.9 %).
+
+STATED (enlarged three times, diagnosis only): in passing Td's gaps read as soft brown separations between fingers that close round the rod; Tc's read darker and harder.
+
+UNKNOWN: whether any map-only line is enough for `T-D`'s hands at the front still's size; how it reads in motion in the live engine (fps not measured).
 
 ## 6. `left_1`
 

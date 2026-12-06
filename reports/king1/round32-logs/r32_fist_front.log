@@ -33,3 +33,12 @@ k1_r32_T1F_front.png
    fist z-          {"px": 5775, "L10": 25.6, "L50": 48.6, "L90": 71.3, "span": 45.6, "chroma": 41.3, "hue": 66.7, "gleam_pct": 0.2, "clipped_pct": 0.0, "grain": 7.61, "ridge": 5.96, "line": 0.224, "finger_px": 19.0}
    wrist z-         {"px": 14130, "L10": 25.9, "L50": 56.5, "L90": 77.9, "span": 52.0, "chroma": 43.5, "hue": 69.9, "gleam_pct": 4.7, "clipped_pct": 0.0, "grain": 2.69}
    fist minus wrist {"L50": -2.1, "span": -6.6, "chroma": -0.5, "hue": -2.0, "gleam_pct": -4.8, "grain": 5.18}
+== front still, trial H3e with Td (k1_r32_Td_front; masks from shape31/WH3e)
+k1_r32_Td_front
+   fist             {"px": 9876, "L10": 28.4, "L50": 55.4, "L90": 74.8, "span": 46.4, "chroma": 43.0, "hue": 68.4, "gleam_pct": 0.3, "clipped_pct": 0.0, "grain": 7.79}
+   wrist            {"px": 14577, "L10": 26.4, "L50": 57.2, "L90": 79.5, "span": 53.2, "chroma": 43.4, "hue": 70.4, "gleam_pct": 5.1, "clipped_pct": 0.0, "grain": 2.7}
+   fist z+          {"px": 4101, "L10": 38.1, "L50": 62.6, "L90": 76.5, "span": 38.5, "chroma": 45.2, "hue": 70.5, "gleam_pct": 0.5, "clipped_pct": 0.0, "grain": 8.24, "ridge": 8.43, "line": 0.395, "finger_px": 16.0}
+   wrist z+         {"px": 447, "L10": 69.3, "L50": 80.7, "L90": 86.6, "span": 17.3, "chroma": 38.5, "hue": 87.9, "gleam_pct": 17.7, "clipped_pct": 0.0, "grain": 2.87}
+   fist z-          {"px": 5775, "L10": 26.1, "L50": 49.2, "L90": 71.3, "span": 45.2, "chroma": 41.4, "hue": 66.8, "gleam_pct": 0.2, "clipped_pct": 0.0, "grain": 7.45, "ridge": 5.84, "line": 0.145, "finger_px": 19.0}
+   wrist z-         {"px": 14130, "L10": 25.9, "L50": 56.5, "L90": 77.9, "span": 52.0, "chroma": 43.5, "hue": 69.9, "gleam_pct": 4.7, "clipped_pct": 0.0, "grain": 2.69}
+   fist minus wrist {"L50": -1.8, "span": -6.8, "chroma": -0.4, "hue": -2.0, "gleam_pct": -4.8, "grain": 5.09}

@@ -1,0 +1,12 @@
+{
+ "what": "clay sheet (occlusion 255, roughness 235, metal 0) with the treatment Td laid in by its own factor (treated / untreated occlusion), nothing else changed",
+ "texels_changed": 30103,
+ "other_channels_equal": true,
+ "occlusion_changed_q10_50_90": [
+  50.0,
+  88.0,
+  221.0
+ ],
+ "bytes": 115493,
+ "sha256": "5a89c2caa3ca254e43f4779094920330228a201dca0bb210f8bbd67a734d68a4"
+}

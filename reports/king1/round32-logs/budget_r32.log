@@ -23,3 +23,15 @@
 08:38:06 views T1F (front) started: free 685 MB, peak allowed 8 MB, left at the worst 677 MB (reserve 600 MB)
 08:40:15 views T1F (front) ended: free 674 MB
 08:40:39 pass TcclayP started: free 694 MB, peak allowed 42 MB, left at the worst 652 MB (reserve 600 MB)
+08:47:53 pass TcclayP ended: free 651 MB
+08:48:21 views Td (walk,front) started: free 629 MB, peak allowed 11 MB, left at the worst 618 MB (reserve 600 MB)
+08:51:00 views Td (walk,front) ended: free 619 MB
+08:51:23 one pass frame U9 started: free 619 MB, peak allowed 4 MB, left at the worst 615 MB (reserve 600 MB)
+08:52:43 one pass frame U9 ended: free 618 MB
+08:53:04 one pass frame Tdq started: free 612 MB, peak allowed 4 MB, left at the worst 608 MB (reserve 600 MB)
+08:54:22 one pass frame Tdq ended: free 633 MB
+08:54:44 views Tdclay (walk) started: free 651 MB, peak allowed 3 MB, left at the worst 648 MB (reserve 600 MB)
+08:56:13 views Tdclay (walk) ended: free 650 MB
+08:57:22 pass TdP NOT STARTED: free 640 MB, peak 44 MB, reserve 600 MB
+08:58:52 pass frames 06 to 17 of the take TdP started: free 640 MB, peak allowed 34 MB, left at the worst 606 MB (reserve 600 MB)
+09:03:48 pass frames 06 to 17 of the take TdP ended: free 620 MB

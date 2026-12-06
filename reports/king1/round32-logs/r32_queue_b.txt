@@ -1,5 +1,2 @@
-Td out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Td walk,front
-U9 out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps30/M2_205 passone
-Tdq out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Td passone
-Tcq out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Tc passone
+TdP out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Td pass06to17
 END

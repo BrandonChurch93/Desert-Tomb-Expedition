@@ -7,3 +7,25 @@ Free after: 875 MB at 07:52:04
 08:11:24 queue: one more tuning walk view (Tc: Ta without the seams between blocks) put before the untreated gold pass, which had not begun
 08:19:25 queue: the four jobs after the untreated gold pass (none begun) changed from Ta to Tc: Tc keeps more of the far fist's line measure (0.097 against 0.026; untreated 0.129) and fewer pixels under L* 25 (15.6 against 17.6 %), the chest fist the same
 08:31:29 queue: the gentlest strength's front still (T1F) put before the treated clay pass, which had not begun: at the front still's size Tc's gaps read as drawn dark lines (my reading), so the gentlest is drawn there too for comparison
+08:48:55 second queue (r32b.sh, begun only after the first had ended at 08:47:53): Td (T1's strength with Tc's rule for block seams; made by the same tool, block_seams=0, orm sha256 585862990a9d74b359c832f9999a553714a62329801b2896452718038b5eba9e) walk and front; then single frames from where pass frame 09 stands (4 MB each counted), untreated, Td, Tc: cheap in-engine comparisons, not frames of a take
+08:52:00 second queue: Tc's single frame taken off (its frame 09 of the take stands for it if the untreated single frame equals the take's frame 09), Td's clay walk still put in its place; neither had begun
+08:53:17 room: local copies of proof composites already pushed (derived from the stills by comp30.py / film32.sh, never originals) removed from out/work/king1/pic32/ only after each one's sha256 was read back equal from the pushed commit 57d0467e763e9044016d641165a569662d662631 (remote ref read at the same moment); the stills they were made from are kept:
+  removed k1_r32_front_half_C_H3e_H3eTc_TD.png 4841207 bytes sha256 ba7a2b1b86d12d61af5e464fa6a10f2c8056da7fb3b0d07180ba84f25c10850c (equal in the pushed commit)
+  removed k1_r32_front_half_H3e_T1_Td_Tc.png 1726792 bytes sha256 c22faf566312bfd8fb5079ca2a93db71fa3803bc1db55861c51601f2b765a59a (equal in the pushed commit)
+  removed k1_r32_pass_clay_H3e_H3eTc.mp4 2380666 bytes sha256 82a1038bfc4f80c7199010a74746ae65cfa4203c0ced6584279f6024ff7b357f (equal in the pushed commit)
+  removed k1_r32_pass_gold_C_H3e.mp4 2519998 bytes sha256 6eacc7d6fbdd2a2c42c1aaecb01dc0937d6585849d7b000d624e58c7770e263a (equal in the pushed commit)
+  removed k1_r32_pass_gold_C_H3e_H3eTc.mp4 3771373 bytes sha256 e7cf2022f06eea4f06ba9a4bc0187fd849ab7bc30897a70036f056940af27724 (equal in the pushed commit)
+  removed k1_r32_walk_clay_C_H3e_H3eTc.png 1460717 bytes sha256 609d62f68af085add30fb25daeea90e04bb0ee1cfc560caa39ba05dba1205fb8 (equal in the pushed commit)
+  removed k1_r32_walk_gold_C_H3e_H3eTa.png 1475552 bytes sha256 53b15f35569b2c0fbdd09f0ab3d39fb3b620f12e04e62ce8cdab4fd5fda63a89 (equal in the pushed commit)
+  removed k1_r32_walk_gold_C_H3e_H3eTc.png 1475267 bytes sha256 995e1a1f8dbc1fcbcfa148a6c7ede53a5e3dfc166a033faf4fb17d3b8dac2390 (equal in the pushed commit)
+  removed k1_r32_walk_gold_H3e_Td_Tc.png 1471193 bytes sha256 9b75e16e0b752e596faafe26f391e15aacba60722f01d2d63b2f86f0ed27d901 (equal in the pushed commit)
+  removed k1_r32_walk_gold_tuning_H3e_T1_Ta_Tb_Tc.png 2935373 bytes sha256 c44e8d03ecde39050313f7d31f1326f5016fdea56d8e5683f92e88218a4fdbc3 (equal in the pushed commit)
+  free after: 633 MB
+08:56:53 room: two more pushed composites removed after read-back from 10563dba6beb8d6b63a28834ae173a52c0b2bce2, and my own enlargements for diagnosis (pic32/_diag_*.png, _td_*, _look_small.jpg: made by crop32.py from stills that are kept, never sent, never proof):
+  removed k1_r32_passpos_gold_one_frame_H3e_Td.png 1552521 bytes sha256 6b6fcd5e1bc19234d95d5abae8438d0030e610a57b3d91c13b70a96ab994f7ce (equal in the pushed commit)
+  removed k1_r32_walk_clay_H3e_Td_Tc.png 1450927 bytes sha256 5e485549769773c2899d7da16fc672b5bc46a597dd173b730458cf67187548c8 (equal in the pushed commit)
+  diagnosis enlargements: 26 files, 12101664 bytes removed
+  free after: 651 MB
+08:57:00 third queue (r32b.sh again, after the second had ended; its queue kept as r32_queue_b1.txt): Td's own 18-frame gold pass, the same take as the others. Bytes counted first: one pass has cost 43 MB (counted 42); 44 MB now counted against 651 MB free, leaving 607 at the worst, reserve 600. If the queue's own check refuses it, it is not drawn
+08:58:31 Td's 18-frame pass REFUSED by the queue's own check at 08:57:22 (free 640 MB after the build, 44 counted, reserve 600): not drawn. Instead frames 06 to 17 of the same take (walk32b.mjs: frames 00 to 05 stepped by the engine but not drawn, so ticks and cameras are the take's own): 12 frames of about 1.73 MB = 21 MB plus the 12 MB a pass has cost beyond its frames = 33; 34 MB counted against 640 free, 606 at the worst. Whether the frames are the take's own is checked afterwards by the rest of each frame against the untreated take's frame
+09:04:43 room: local copy of the pushed film k1_r32_pass_gold_frames06to17_H3e_Td_Tc.mp4 removed after read-back equal (d4076555f350a54e5cf3f981eef7970e92e4cb2219c922f00239f8dc255c1a50) from 0b2d877c312a78c69911697e0bc4cae92482f438; free 618 MB
