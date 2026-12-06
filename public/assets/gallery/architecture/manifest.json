@@ -34,8 +34,8 @@
     {
       "path": "public/assets/gallery/architecture/end_wall.glb",
       "kind": "model",
-      "bytes": 2204,
-      "sha256": "d1334506fb80c77f2ff283c246ba9792a231262443fa04a974dbc86528bfc906"
+      "bytes": 2824,
+      "sha256": "1fcfd82f9171b088f143e6fd075f411617880d88a5f85be93e8e15d456205ec2"
     },
     {
       "path": "public/assets/gallery/architecture/floor.glb",
