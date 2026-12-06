@@ -635,11 +635,7 @@ export async function loadScorpionHeroIntoRig(
           partArr[i * 3] = pw;
           partArr[i * 3 + 1] = dw;
           partArr[i * 3 + 2] = rw;
-          const headW = isEyesOrChelicera
-            ? 1.0
-            : isCarapace
-              ? smooth(0.85, 1.40, posAttr.getZ(i)) * 0.85
-              : 0.0;
+          const headW = 0.0; // R31 Trial 2: untreated head (only pincer-arm separation active)
           headJuncArr[i * 2] = headW;
           headJuncArr[i * 2 + 1] = armJuncW;
         }
