@@ -1,0 +1,122 @@
+{
+  "r27_player_cam": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "r_frame_rate": "20/1",
+        "nb_frames": "120"
+      }
+    ],
+    "hasAudio": false,
+    "frames": 120,
+    "meanAbsDiffFull": 0.7014,
+    "p95AbsDiffFull": 2.0,
+    "meanAbsDiffRoi": 2.1861,
+    "p95AbsDiffRoi": 10.0,
+    "meanSecondDiffFlickerRoi": 3.5509,
+    "p99SecondDiffFlickerRoi": 79.0
+  },
+  "r28_player_cam": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "r_frame_rate": "20/1",
+        "nb_frames": "120"
+      }
+    ],
+    "hasAudio": false,
+    "frames": 120,
+    "meanAbsDiffFull": 0.3823,
+    "p95AbsDiffFull": 1.0,
+    "meanAbsDiffRoi": 1.1963,
+    "p95AbsDiffRoi": 5.0,
+    "meanSecondDiffFlickerRoi": 1.8671,
+    "p99SecondDiffFlickerRoi": 43.0
+  },
+  "r27_low_side_approach": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "r_frame_rate": "20/1",
+        "nb_frames": "45"
+      }
+    ],
+    "hasAudio": false,
+    "frames": 45,
+    "meanAbsDiffFull": 9.5108,
+    "p95AbsDiffFull": 49.0,
+    "meanAbsDiffRoi": 11.4146,
+    "p95AbsDiffRoi": 55.0,
+    "meanSecondDiffFlickerRoi": 16.7511,
+    "p99SecondDiffFlickerRoi": 129.0
+  },
+  "r28_low_side_approach": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "r_frame_rate": "20/1",
+        "nb_frames": "45"
+      }
+    ],
+    "hasAudio": false,
+    "frames": 45,
+    "meanAbsDiffFull": 6.6285,
+    "p95AbsDiffFull": 33.0,
+    "meanAbsDiffRoi": 6.9322,
+    "p95AbsDiffRoi": 34.0,
+    "meanSecondDiffFlickerRoi": 10.7071,
+    "p99SecondDiffFlickerRoi": 136.0
+  },
+  "r27_low_side_retreat": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "r_frame_rate": "20/1",
+        "nb_frames": "45"
+      }
+    ],
+    "hasAudio": false,
+    "frames": 45,
+    "meanAbsDiffFull": 7.8523,
+    "p95AbsDiffFull": 43.0,
+    "meanAbsDiffRoi": 10.4717,
+    "p95AbsDiffRoi": 55.0,
+    "meanSecondDiffFlickerRoi": 16.6027,
+    "p99SecondDiffFlickerRoi": 151.0
+  },
+  "r28_low_side_retreat": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "r_frame_rate": "20/1",
+        "nb_frames": "45"
+      }
+    ],
+    "hasAudio": false,
+    "frames": 45,
+    "meanAbsDiffFull": 5.4735,
+    "p95AbsDiffFull": 24.0,
+    "meanAbsDiffRoi": 6.4156,
+    "p95AbsDiffRoi": 25.0,
+    "meanSecondDiffFlickerRoi": 10.7497,
+    "p99SecondDiffFlickerRoi": 161.0
+  }
+}

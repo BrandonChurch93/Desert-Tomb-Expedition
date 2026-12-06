@@ -1,0 +1,112 @@
+{
+  "round": "R28",
+  "baseMainSha": "97388a22c3d90ef3b1203533983b5b5a0ed88548",
+  "runtimeBranch": "agent/scorpion-runtime-r28",
+  "runtimeHeadSha": "5ea524a44b2f86b5b58548a5e4b200df27fabee3",
+  "trial1CommitSha": "746893c6ee551d577148fb68a97d860ead0f67ca",
+  "trial2CommitSha": "5ea524a44b2f86b5b58548a5e4b200df27fabee3",
+  "preservedBranches": {
+    "agent/scorpion-runtime-r26": "559981c9d6f981a0c8d36c488e43be2e18221d9f",
+    "agent/scorpion-look-proof-r26": "f01fd0bfd91911b89d44e950b26229622f4623b7",
+    "agent/scorpion-runtime-r27": "8ba5d5a7199769fc6105471fdcf1403709574cad",
+    "agent/scorpion-look-proof-r27": "048eca047dc805ca0743c3a292593fd72865d355"
+  },
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "proof/scorpion-r28/REPORT.md",
+      "bytes": 9014,
+      "sha256": "62555d036aa602eda95f57f0b80363063b5199de0572c9b6b6bdd6aabbfa74cf"
+    },
+    {
+      "path": "proof/scorpion-r28/audits/r28_foot_audit.json",
+      "bytes": 5194,
+      "sha256": "c600f03a0bd7b2671e35145e9cd5e7cb7b013ab8d4af661c6d828386f716d569"
+    },
+    {
+      "path": "proof/scorpion-r28/audits/r28_lead_clearance_probe.json",
+      "bytes": 983,
+      "sha256": "571eeaefbe59cbfa253747f3276634a05c3e974cf98760644acc426ae873454c"
+    },
+    {
+      "path": "proof/scorpion-r28/audits/r28_shimmer_metrics.json",
+      "bytes": 2823,
+      "sha256": "a9c514ec95853369bf143299a8bb589e9525422efa2fe8185611e8b03938b78b"
+    },
+    {
+      "path": "proof/scorpion-r28/clips/r28_final_low_side_approach_640x360_20fps.mp4",
+      "bytes": 241780,
+      "sha256": "00478e997528bad3b9ef508c0fee4beba85dd0bd8907166bd12d070a96bccac2"
+    },
+    {
+      "path": "proof/scorpion-r28/clips/r28_final_low_side_retreat_640x360_20fps.mp4",
+      "bytes": 233155,
+      "sha256": "2e605943dd696e798f85316d8e181dd44980828ab3f159718aa915b7276a4f1d"
+    },
+    {
+      "path": "proof/scorpion-r28/clips/r28_final_player_cam_640x360_20fps.mp4",
+      "bytes": 211210,
+      "sha256": "42837ac9fa3f996ecc2e36a2e2bf01f2300a2c722b9ff131f728a0dc3d7877f6"
+    },
+    {
+      "path": "proof/scorpion-r28/comparisons/r28_compare_close3q_t270_vs_TG_TH.png",
+      "bytes": 2352209,
+      "sha256": "2ec43f76b240fb14071ee921610520d8b562425a72202b7fc550378dadb70d0a"
+    },
+    {
+      "path": "proof/scorpion-r28/comparisons/r28_compare_player_hiss_t270_vs_S09_TH.png",
+      "bytes": 2400827,
+      "sha256": "e0f81df08306cbc61fb25f9188575faf6688e1eb3db62cd837a86811680a72a7"
+    },
+    {
+      "path": "proof/scorpion-r28/comparisons/r28_compare_trial1_approach_t116_r27_vs_alt1a_vs_r28.png",
+      "bytes": 922246,
+      "sha256": "2e7d83a950a08a85786139dbb5b7f9c6011904921becfe8e96661785a793a5c2"
+    },
+    {
+      "path": "proof/scorpion-r28/comparisons/r28_compare_trial1_retreat_t19_r27_vs_alt1a_vs_r28.png",
+      "bytes": 1011246,
+      "sha256": "553b8e7ec264c919d684599163e2f34596b15c9c4066a34c450ad5933d7ddf73"
+    },
+    {
+      "path": "proof/scorpion-r28/comparisons/r28_compare_trial2_hiss_t270_trial1_vs_alt2a_vs_r28.png",
+      "bytes": 977955,
+      "sha256": "46184b815709b4f45ab38eeb333e06ffd99d11f5219a857d4c2c0db708b1d43e"
+    },
+    {
+      "path": "proof/scorpion-r28/comparisons/r28_trial1_approach_t116_r27_vs_alt1a_vs_trial1.png",
+      "bytes": 907906,
+      "sha256": "6a56ff885dbbbfec6aef9f67e98732c4bf9ee67d07c7a0aa24d0dcaf536bb544"
+    },
+    {
+      "path": "proof/scorpion-r28/comparisons/r28_trial1_retreat_t19_r27_vs_alt1a_vs_trial1.png",
+      "bytes": 999953,
+      "sha256": "356d2a021a6a4299b36dbf03caeb4d8b3fbdcc4fb23b188607eac6cfe3d47cd6"
+    },
+    {
+      "path": "proof/scorpion-r28/stills/r28_final_close_3q_t270_1280x720.png",
+      "bytes": 1287585,
+      "sha256": "654c9d60b08e108d048c1158b19994d1b21389c5efd0abaf2e6cbdbe9ed14bd3"
+    },
+    {
+      "path": "proof/scorpion-r28/stills/r28_final_hiss_t270_fit_1280x720.png",
+      "bytes": 1420987,
+      "sha256": "edb51ef52642d8958a570813101d3145427aa3c2d75ad58275051d9790387c1e"
+    },
+    {
+      "path": "proof/scorpion-r28/stills/r28_final_low_side_approach_t116_1280x720.png",
+      "bytes": 856943,
+      "sha256": "bc89e9fcb6e5725519d89ceefd6828508251036e272cee4c6232bc32683e0181"
+    },
+    {
+      "path": "proof/scorpion-r28/stills/r28_final_low_side_retreat_t19_1280x720.png",
+      "bytes": 875559,
+      "sha256": "8be74379fa9c78a559c00425308394c62d5a050b473ce7f2f9760dc407c7f4d0"
+    },
+    {
+      "path": "proof/scorpion-r28/stills/r28_final_strike_t327_fit_1280x720.png",
+      "bytes": 1427548,
+      "sha256": "2ee8dca69c753334b5ca833e4fb0edae4acf2442a212b556bc6080314509eb31"
+    }
+  ]
+}
