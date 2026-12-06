@@ -1,0 +1,705 @@
+{
+  "replayKind": "staged-replay",
+  "branch": "agent/area7-scorpion-feedback-proof",
+  "candidateCommit": "655f5c37",
+  "tier": "rough",
+  "renderer": "Chromium Headless WebGL2 (SwiftShader)",
+  "resolution": {
+    "width": 960,
+    "height": 540
+  },
+  "unmarked": true,
+  "note": "Staged replay passing registered-hit desktop interactions through production WalkSimulation + BlockoutScene + ScorpionRig from the desktop player eye (no setCamera override).",
+  "moments": [
+    {
+      "file": "proofs/area7-scorpion-tail-facing/01-before-hit.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 675119,
+      "fileSha256": "521a7b4e87aa0f6e5a93ae575e3eb532fc0299dd3607848ced1c6e4552258de3",
+      "pixelsSha256": "ca961c57f18051be509f2f2272234247c42c1fea3205a668e5b09a1c4f10d5f7",
+      "drawCalls": 131,
+      "trianglesASample": 292170,
+      "camera": {
+        "pos": [
+          0,
+          -1.85,
+          -96
+        ],
+        "floorY": -3.5,
+        "yawRad": 0,
+        "pitchRad": 0,
+        "source": "desktop-player-eye (walkSim.state.walker, no setCamera override)"
+      },
+      "subject": {
+        "scorpionPosition": [
+          -0.0047682372274777795,
+          -2.83715774810945,
+          -98.80833285362169
+        ],
+        "scorpionEmerged": true,
+        "scorpionEmergeTicks": 250,
+        "scorpionHitsTaken": 0,
+        "scorpionHitsRequired": 4,
+        "scorpionDefeated": false,
+        "stateId": "camp_arrival",
+        "areaId": "7"
+      },
+      "lights": {
+        "carriedTorchLit": true,
+        "carriedTorchLocation": "other_hand",
+        "litGalleryTorchCount": 12,
+        "litGalleryTorches": [
+          {
+            "index": 0,
+            "side": "left",
+            "pillarNumber": 2,
+            "pos": [
+              -3.4,
+              -1.5,
+              -77.35
+            ]
+          },
+          {
+            "index": 2,
+            "side": "left",
+            "pillarNumber": 4,
+            "pos": [
+              -3.4,
+              -1.5,
+              -84.35
+            ]
+          },
+          {
+            "index": 4,
+            "side": "left",
+            "pillarNumber": 6,
+            "pos": [
+              -3.4,
+              -1.5,
+              -91.35
+            ]
+          },
+          {
+            "index": 5,
+            "side": "left",
+            "pillarNumber": 7,
+            "pos": [
+              -3.4,
+              -1.5,
+              -94.85
+            ]
+          },
+          {
+            "index": 6,
+            "side": "left",
+            "pillarNumber": 8,
+            "pos": [
+              -3.4,
+              -1.5,
+              -98.35
+            ]
+          },
+          {
+            "index": 7,
+            "side": "left",
+            "pillarNumber": 9,
+            "pos": [
+              -3.4,
+              -1.5,
+              -101.85
+            ]
+          },
+          {
+            "index": 9,
+            "side": "right",
+            "pillarNumber": 3,
+            "pos": [
+              3.4,
+              -1.5,
+              -80.85
+            ]
+          },
+          {
+            "index": 11,
+            "side": "right",
+            "pillarNumber": 5,
+            "pos": [
+              3.4,
+              -1.5,
+              -87.85
+            ]
+          },
+          {
+            "index": 12,
+            "side": "right",
+            "pillarNumber": 6,
+            "pos": [
+              3.4,
+              -1.5,
+              -91.35
+            ]
+          },
+          {
+            "index": 13,
+            "side": "right",
+            "pillarNumber": 7,
+            "pos": [
+              3.4,
+              -1.5,
+              -94.85
+            ]
+          },
+          {
+            "index": 14,
+            "side": "right",
+            "pillarNumber": 8,
+            "pos": [
+              3.4,
+              -1.5,
+              -98.35
+            ]
+          },
+          {
+            "index": 15,
+            "side": "right",
+            "pillarNumber": 9,
+            "pos": [
+              3.4,
+              -1.5,
+              -101.85
+            ]
+          }
+        ]
+      },
+      "tick": 250,
+      "id": "01-before-hit",
+      "expectedRigAction": "hiss",
+      "note": "Immediately before pry bar hit 1; scorpion has completed continuous emergence and stands in hiss."
+    },
+    {
+      "file": "proofs/area7-scorpion-tail-facing/02-mid-flinch.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 674207,
+      "fileSha256": "9f4eb68db84334e3383c9d47944196ad5827492eef50f355df655072dba320d8",
+      "pixelsSha256": "037575c0382fdc8bc267c92e2e5621fee637b1eebb707dbb4c172a65cc3caa25",
+      "drawCalls": 131,
+      "trianglesASample": 292170,
+      "camera": {
+        "pos": [
+          0,
+          -1.85,
+          -96
+        ],
+        "floorY": -3.5,
+        "yawRad": 0,
+        "pitchRad": 0,
+        "source": "desktop-player-eye (walkSim.state.walker, no setCamera override)"
+      },
+      "subject": {
+        "scorpionPosition": [
+          -0.0047682372274777795,
+          -2.8635172504014137,
+          -98.80833285362169
+        ],
+        "scorpionEmerged": true,
+        "scorpionEmergeTicks": 256,
+        "scorpionHitsTaken": 1,
+        "scorpionHitsRequired": 4,
+        "scorpionDefeated": false,
+        "stateId": "gallery_scorpion_fight",
+        "areaId": "7"
+      },
+      "lights": {
+        "carriedTorchLit": true,
+        "carriedTorchLocation": "other_hand",
+        "litGalleryTorchCount": 12,
+        "litGalleryTorches": [
+          {
+            "index": 0,
+            "side": "left",
+            "pillarNumber": 2,
+            "pos": [
+              -3.4,
+              -1.5,
+              -77.35
+            ]
+          },
+          {
+            "index": 2,
+            "side": "left",
+            "pillarNumber": 4,
+            "pos": [
+              -3.4,
+              -1.5,
+              -84.35
+            ]
+          },
+          {
+            "index": 4,
+            "side": "left",
+            "pillarNumber": 6,
+            "pos": [
+              -3.4,
+              -1.5,
+              -91.35
+            ]
+          },
+          {
+            "index": 5,
+            "side": "left",
+            "pillarNumber": 7,
+            "pos": [
+              -3.4,
+              -1.5,
+              -94.85
+            ]
+          },
+          {
+            "index": 6,
+            "side": "left",
+            "pillarNumber": 8,
+            "pos": [
+              -3.4,
+              -1.5,
+              -98.35
+            ]
+          },
+          {
+            "index": 7,
+            "side": "left",
+            "pillarNumber": 9,
+            "pos": [
+              -3.4,
+              -1.5,
+              -101.85
+            ]
+          },
+          {
+            "index": 9,
+            "side": "right",
+            "pillarNumber": 3,
+            "pos": [
+              3.4,
+              -1.5,
+              -80.85
+            ]
+          },
+          {
+            "index": 11,
+            "side": "right",
+            "pillarNumber": 5,
+            "pos": [
+              3.4,
+              -1.5,
+              -87.85
+            ]
+          },
+          {
+            "index": 12,
+            "side": "right",
+            "pillarNumber": 6,
+            "pos": [
+              3.4,
+              -1.5,
+              -91.35
+            ]
+          },
+          {
+            "index": 13,
+            "side": "right",
+            "pillarNumber": 7,
+            "pos": [
+              3.4,
+              -1.5,
+              -94.85
+            ]
+          },
+          {
+            "index": 14,
+            "side": "right",
+            "pillarNumber": 8,
+            "pos": [
+              3.4,
+              -1.5,
+              -98.35
+            ]
+          },
+          {
+            "index": 15,
+            "side": "right",
+            "pillarNumber": 9,
+            "pos": [
+              3.4,
+              -1.5,
+              -101.85
+            ]
+          }
+        ]
+      },
+      "tick": 256,
+      "id": "02-mid-flinch",
+      "expectedRigAction": "flinch",
+      "interactResult": {
+        "action": "strike_scorpion",
+        "detail": "Struck scorpion with pry bar (1/4)"
+      },
+      "note": "6 ticks into the 24-tick existing ScorpionRig flinch recoil immediately after pry bar hit 1."
+    },
+    {
+      "file": "proofs/area7-scorpion-tail-facing/03-after-defeat-settled.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 714474,
+      "fileSha256": "e8425ee5e158624b0ea6532130e5e998a2cf8e54637624738f1149f8fca7241a",
+      "pixelsSha256": "4889c9df348f3a1f4ef8b67436f9e0e59753e41c92ba3dbabb8197249be8da22",
+      "drawCalls": 128,
+      "trianglesASample": 290820,
+      "camera": {
+        "pos": [
+          0,
+          -1.85,
+          -96
+        ],
+        "floorY": -3.5,
+        "yawRad": 0,
+        "pitchRad": 0,
+        "source": "desktop-player-eye (walkSim.state.walker, no setCamera override)"
+      },
+      "subject": {
+        "scorpionPosition": [
+          -0.0047682372274777795,
+          -3.218169782116442,
+          -98.80833285362169
+        ],
+        "scorpionEmerged": true,
+        "scorpionEmergeTicks": 440,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionDefeated": true,
+        "stateId": "gallery_scorpion_defeated",
+        "areaId": "7"
+      },
+      "lights": {
+        "carriedTorchLit": true,
+        "carriedTorchLocation": "other_hand",
+        "litGalleryTorchCount": 12,
+        "litGalleryTorches": [
+          {
+            "index": 0,
+            "side": "left",
+            "pillarNumber": 2,
+            "pos": [
+              -3.4,
+              -1.5,
+              -77.35
+            ]
+          },
+          {
+            "index": 2,
+            "side": "left",
+            "pillarNumber": 4,
+            "pos": [
+              -3.4,
+              -1.5,
+              -84.35
+            ]
+          },
+          {
+            "index": 4,
+            "side": "left",
+            "pillarNumber": 6,
+            "pos": [
+              -3.4,
+              -1.5,
+              -91.35
+            ]
+          },
+          {
+            "index": 5,
+            "side": "left",
+            "pillarNumber": 7,
+            "pos": [
+              -3.4,
+              -1.5,
+              -94.85
+            ]
+          },
+          {
+            "index": 6,
+            "side": "left",
+            "pillarNumber": 8,
+            "pos": [
+              -3.4,
+              -1.5,
+              -98.35
+            ]
+          },
+          {
+            "index": 7,
+            "side": "left",
+            "pillarNumber": 9,
+            "pos": [
+              -3.4,
+              -1.5,
+              -101.85
+            ]
+          },
+          {
+            "index": 9,
+            "side": "right",
+            "pillarNumber": 3,
+            "pos": [
+              3.4,
+              -1.5,
+              -80.85
+            ]
+          },
+          {
+            "index": 11,
+            "side": "right",
+            "pillarNumber": 5,
+            "pos": [
+              3.4,
+              -1.5,
+              -87.85
+            ]
+          },
+          {
+            "index": 12,
+            "side": "right",
+            "pillarNumber": 6,
+            "pos": [
+              3.4,
+              -1.5,
+              -91.35
+            ]
+          },
+          {
+            "index": 13,
+            "side": "right",
+            "pillarNumber": 7,
+            "pos": [
+              3.4,
+              -1.5,
+              -94.85
+            ]
+          },
+          {
+            "index": 14,
+            "side": "right",
+            "pillarNumber": 8,
+            "pos": [
+              3.4,
+              -1.5,
+              -98.35
+            ]
+          },
+          {
+            "index": 15,
+            "side": "right",
+            "pillarNumber": 9,
+            "pos": [
+              3.4,
+              -1.5,
+              -101.85
+            ]
+          }
+        ]
+      },
+      "tick": 440,
+      "id": "03-after-defeat-settled",
+      "expectedRigAction": "fall",
+      "hitSequence": [
+        {
+          "action": "strike_scorpion",
+          "detail": "Struck scorpion with pry bar (1/4)"
+        },
+        {
+          "action": "strike_scorpion",
+          "detail": "Struck scorpion with pry bar (2/4)"
+        },
+        {
+          "action": "strike_scorpion",
+          "detail": "Struck scorpion with pry bar (3/4)"
+        },
+        {
+          "action": "defeat_scorpion",
+          "detail": "Scorpion defeated after 4/4 pry bar hits"
+        }
+      ],
+      "note": "100 ticks after final lethal hit (4/4); ScorpionRig existing fall has settled on the gallery floor."
+    },
+    {
+      "file": "proofs/area7-scorpion-tail-facing/04-on-return.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 714131,
+      "fileSha256": "10f5970def2faad48b4f1ccb7e30da7bb81a7bf24864ef4189f79582d56580b2",
+      "pixelsSha256": "dc066e9b5fd21c7875968cc36e291644da8df3614a7c20ef891dcdabf080a6bb",
+      "drawCalls": 128,
+      "trianglesASample": 290820,
+      "camera": {
+        "pos": [
+          0,
+          -1.85,
+          -96
+        ],
+        "floorY": -3.5,
+        "yawRad": 0,
+        "pitchRad": 0,
+        "source": "desktop-player-eye (walkSim.state.walker, no setCamera override)"
+      },
+      "subject": {
+        "scorpionPosition": [
+          -0.0047682372274777795,
+          -3.2200368780312614,
+          -98.80833285362169
+        ],
+        "scorpionEmerged": true,
+        "scorpionEmergeTicks": 480,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionDefeated": true,
+        "stateId": "gallery_scorpion_defeated",
+        "areaId": "7"
+      },
+      "lights": {
+        "carriedTorchLit": true,
+        "carriedTorchLocation": "other_hand",
+        "litGalleryTorchCount": 12,
+        "litGalleryTorches": [
+          {
+            "index": 0,
+            "side": "left",
+            "pillarNumber": 2,
+            "pos": [
+              -3.4,
+              -1.5,
+              -77.35
+            ]
+          },
+          {
+            "index": 2,
+            "side": "left",
+            "pillarNumber": 4,
+            "pos": [
+              -3.4,
+              -1.5,
+              -84.35
+            ]
+          },
+          {
+            "index": 4,
+            "side": "left",
+            "pillarNumber": 6,
+            "pos": [
+              -3.4,
+              -1.5,
+              -91.35
+            ]
+          },
+          {
+            "index": 5,
+            "side": "left",
+            "pillarNumber": 7,
+            "pos": [
+              -3.4,
+              -1.5,
+              -94.85
+            ]
+          },
+          {
+            "index": 6,
+            "side": "left",
+            "pillarNumber": 8,
+            "pos": [
+              -3.4,
+              -1.5,
+              -98.35
+            ]
+          },
+          {
+            "index": 7,
+            "side": "left",
+            "pillarNumber": 9,
+            "pos": [
+              -3.4,
+              -1.5,
+              -101.85
+            ]
+          },
+          {
+            "index": 9,
+            "side": "right",
+            "pillarNumber": 3,
+            "pos": [
+              3.4,
+              -1.5,
+              -80.85
+            ]
+          },
+          {
+            "index": 11,
+            "side": "right",
+            "pillarNumber": 5,
+            "pos": [
+              3.4,
+              -1.5,
+              -87.85
+            ]
+          },
+          {
+            "index": 12,
+            "side": "right",
+            "pillarNumber": 6,
+            "pos": [
+              3.4,
+              -1.5,
+              -91.35
+            ]
+          },
+          {
+            "index": 13,
+            "side": "right",
+            "pillarNumber": 7,
+            "pos": [
+              3.4,
+              -1.5,
+              -94.85
+            ]
+          },
+          {
+            "index": 14,
+            "side": "right",
+            "pillarNumber": 8,
+            "pos": [
+              3.4,
+              -1.5,
+              -98.35
+            ]
+          },
+          {
+            "index": 15,
+            "side": "right",
+            "pillarNumber": 9,
+            "pos": [
+              3.4,
+              -1.5,
+              -101.85
+            ]
+          }
+        ]
+      },
+      "tick": 480,
+      "id": "04-on-return",
+      "expectedRigAction": "fall",
+      "returnInteractResult": {
+        "action": "none",
+        "detail": "Nothing within reach"
+      },
+      "note": "Returned to [0, -96.0] after visiting Area 8 and pressing interact() again; creature stays down with no extra reward."
+    }
+  ]
+}

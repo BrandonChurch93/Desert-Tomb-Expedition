@@ -104,6 +104,20 @@ function loadGltf(loader: GLTFLoader, url: string): Promise<THREE.Group> {
 }
 
 /**
+ * Converts a Blender Z-up exported mesh geometry (+Z up, -Y forward) into the
+ * Three.js Y-up ScorpionRig joint space (+Y up, +Z forward) via a -90 deg X rotation.
+ * Keeps UVs intact while rotating positions, normals, and tangents consistently.
+ */
+export function normalizeScorpionHeroGeometry(
+  geo: THREE.BufferGeometry,
+): THREE.BufferGeometry {
+  geo.rotateX(-Math.PI / 2);
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+  return geo;
+}
+
+/**
  * Loads the Blender-built hero scorpion GLB and baked 1024x1024 PBR maps,
  * then swaps every matching mesh in `root` to the sculpted hero geometry and
  * obsidian-black chitin PBR material (zero emissive, isStandIn = false).
@@ -131,8 +145,7 @@ export async function loadScorpionHeroIntoRig(
       if (uv && !geo.getAttribute('uv1')) {
         geo.setAttribute('uv1', uv);
       }
-      geo.computeBoundingBox();
-      geo.computeBoundingSphere();
+      normalizeScorpionHeroGeometry(geo);
       geometries.set(key, geo);
     }
   });

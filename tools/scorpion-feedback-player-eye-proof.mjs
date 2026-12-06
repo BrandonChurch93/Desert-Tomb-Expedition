@@ -16,8 +16,9 @@ import { ROOT } from './lib/record.mjs';
 
 const WIDTH = 960;
 const HEIGHT = 540;
-const PROOF_DIR = join(ROOT, 'proofs', 'area7-scorpion-feedback');
-const WORK_DIR = join(ROOT, 'out', 'work', 'area7-scorpion-feedback');
+const OUT_NAME = process.argv[2] || 'area7-scorpion-feedback';
+const PROOF_DIR = join(ROOT, 'proofs', OUT_NAME);
+const WORK_DIR = join(ROOT, 'out', 'work', OUT_NAME);
 
 const GALLERY_TORCH_Z = [-77.35, -80.85, -84.35, -87.85, -91.35, -94.85, -98.35, -101.85];
 
@@ -76,7 +77,7 @@ async function captureDesktopEyeFrame(emu, filename, meta) {
     });
   }
   return {
-    file: `proofs/area7-scorpion-feedback/${filename}`,
+    file: `proofs/${OUT_NAME}/${filename}`,
     width: raw.width,
     height: raw.height,
     bytes: pngMeta.bytes,
