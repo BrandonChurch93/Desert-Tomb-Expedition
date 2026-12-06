@@ -477,12 +477,113 @@ export class Engine {
 
   // ---- blockout live / autopilot / reading test --------------------------------------------------------------
 
+  private desktopPickupEase: {
+    toolId: ToolId;
+    hand: 'left' | 'right';
+    startS: number;
+    durationS: number;
+  } | null = null;
+
+  private syncDesktopHeldHands(): void {
+    if (!this.blockout || !this.walkSim) return;
+    if (
+      (this.mode !== 'live' && this.mode !== 'autopilot') ||
+      this.inSession ||
+      this.renderer?.xr?.isPresenting ||
+      this.performerClip ||
+      this.readingTestCamera ||
+      this.customCamera
+    ) {
+      return;
+    }
+    const { handsPair, toolMeshes, toolsGroup } = this.blockout;
+    const inv = this.walkSim.state.tools.inventory;
+    let leftTool: ToolId | null = null;
+    let rightTool: ToolId | null = null;
+    for (const id of ALL_TOOL_IDS) {
+      if (inv[id].location === 'other_hand') leftTool = id;
+      else if (inv[id].location === 'main_hand') rightTool = id;
+    }
+
+    // Unmount any tool that is no longer held so dropped/parked tools return to world coordinates cleanly.
+    for (const id of ALL_TOOL_IDS) {
+      const obj = toolMeshes.get(id);
+      if (!obj) continue;
+      if (obj.parent === handsPair.left.toolMount && id !== leftTool) {
+        toolsGroup.add(obj);
+        obj.rotation.set(0, 0, 0);
+      } else if (obj.parent === handsPair.right.toolMount && id !== rightTool) {
+        toolsGroup.add(obj);
+        obj.rotation.set(0, 0, 0);
+      }
+    }
+
+    if (!leftTool && !rightTool) {
+      this.mountedToolsInHands = false;
+      this.desktopPickupEase = null;
+      handsPair.left.setGrip('relaxed');
+      handsPair.right.setGrip('relaxed');
+      handsPair.root.visible = false;
+      this.carriedTorchActive = false;
+      return;
+    }
+
+    const gripFor = (id: ToolId | null): 'relaxed' | 'torch' | 'prybar' | 'disc' | 'brush' | 'key' | 'mask' =>
+      id === 'torch' || id === 'prybar' || id === 'disc' || id === 'brush' || id === 'key' || id === 'mask'
+        ? id
+        : 'relaxed';
+
+    handsPair.left.root.visible = leftTool !== null;
+    handsPair.right.root.visible = rightTool !== null;
+    handsPair.left.root.getObjectByName('explorer_wrist_sleeve_pivot_left')?.rotation.set(0, 0, 0);
+    handsPair.right.root.getObjectByName('explorer_wrist_sleeve_pivot_right')?.rotation.set(0, 0, 0);
+    handsPair.left.setGrip(gripFor(leftTool));
+    handsPair.right.setGrip(gripFor(rightTool));
+
+    const mountDesktopTool = (toolId: ToolId, hand: 'left' | 'right') => {
+      const obj = toolMeshes.get(toolId);
+      if (!obj) return;
+      const mount = hand === 'left' ? handsPair.left.toolMount : handsPair.right.toolMount;
+      const restPos = toolId === 'torch' ? new THREE.Vector3(0, -0.02, 0) : new THREE.Vector3(0, 0, 0);
+      const restQuat = new THREE.Quaternion().setFromEuler(
+        toolId === 'torch'
+          ? new THREE.Euler(-0.2, 0.0, 0.08, 'XYZ')
+          : toolId === 'prybar'
+            ? new THREE.Euler(-0.24, -0.35, -0.1, 'XYZ')
+            : new THREE.Euler(0, 0, 0, 'XYZ'),
+      );
+      if (obj.parent !== mount) {
+        if (obj.parent === toolsGroup && obj.visible) {
+          this.desktopPickupEase = {
+            toolId,
+            hand,
+            startS: this.walkSim!.state.elapsedSeconds,
+            durationS: 0.25,
+          };
+        }
+        mount.add(obj);
+      }
+      obj.position.copy(restPos);
+      obj.quaternion.copy(restQuat);
+      obj.visible = true;
+    };
+
+    if (leftTool) mountDesktopTool(leftTool, 'left');
+    if (rightTool) mountDesktopTool(rightTool, 'right');
+
+    this.mountedToolsInHands = true;
+    this.carriedTorchActive = inv.torch.lit && (leftTool === 'torch' || rightTool === 'torch');
+    this.applyHandsMotionPose(this.walkSim.state.elapsedSeconds);
+    handsPair.root.visible = true;
+  }
+
   private syncBlockoutVisuals(mechanisms?: MechanismState): void {
     if (!this.blockout || !this.walkSim) return;
     const s = this.walkSim.state;
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
+    this.syncDesktopHeldHands();
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
     this.blockout.syncTools(s.tools);
     if (!this.readingTestView) {
@@ -1248,6 +1349,22 @@ export class Engine {
       handsRoot.position.copy(this.camera.position);
       handsRoot.quaternion.copy(this.camera.quaternion);
       handsRoot.updateMatrixWorld(true);
+
+      if (this.desktopPickupEase && this.walkSim && !this.performerClip && !this.inSession) {
+        const ease = this.desktopPickupEase;
+        const obj = this.blockout.toolMeshes.get(ease.toolId);
+        const handRig = ease.hand === 'left' ? this.blockout.handsPair.left : this.blockout.handsPair.right;
+        const elapsed = this.walkSim.state.elapsedSeconds - ease.startS;
+        if (!obj || obj.parent !== handRig.toolMount || elapsed < 0 || elapsed >= ease.durationS) {
+          this.desktopPickupEase = null;
+        } else {
+          const u = elapsed / ease.durationS;
+          const alpha = u * u * (3 - 2 * u);
+          // Raise the hand and locked tool together as one solid unit from the lower edge (never detached).
+          handRig.root.position.y -= (1 - alpha) * 0.24;
+          handsRoot.updateMatrixWorld(true);
+        }
+      }
     }
   }
 
