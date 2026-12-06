@@ -16,6 +16,7 @@
 
 import * as THREE from 'three';
 import { FRONT_LINTEL_PROUD, FRONT_R5_FORM, FRONT_R5_MATERIAL } from './r5';
+import { FRONT_R6_STONES } from './r6';
 
 const DEG = Math.PI / 180;
 export const FRONT_SUN_ELEVATION_DEG = 34;
@@ -204,6 +205,8 @@ export interface FrontShadeOptions {
   readonly boulder?: boolean;
   /** Round 5 (material): off, the material is round 4's. Default: FRONT_R5_MATERIAL. */
   readonly r5?: boolean;
+  /** Round 6: the drawn rim light cut down for the broken stones. Default: FRONT_R6_STONES. */
+  readonly r6?: boolean;
 }
 
 /**
@@ -216,6 +219,7 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
   const rock = strata >= 1;
   const boulder = options.boulder === true;
   const r5 = options.r5 ?? FRONT_R5_MATERIAL;
+  const r6 = r5 && (options.r6 ?? FRONT_R6_STONES);
   const tint = rock ? 'vec3(0.78, 1.25, 1.7)' : boulder ? 'vec3(0.9, 1.08, 1.25)' : strata > 0 ? 'vec3(0.92, 1.02, 1.12)' : 'vec3(0.97, 0.94, 0.9)';
   const deepFill = rock ? 1.1 : boulder ? 0.95 : 0.5;
   const bounce = rock ? 'vec3(1.5, 1.3, 1.05)' : strata > 0 ? 'vec3(1.5, 1.38, 1.2)' : 'vec3(1.3, 1.24, 1.14)';
@@ -293,8 +297,15 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
       r5
         ? `// round 5: the slot's rim stands in the light the sunlit court throws back: warm, most on faces turned to
     // the court and low down, gone a metre and a half into the slot (drawn, like the shadow; it is not the sun)
-    float rimIn = smoothstep(9.6, 9.95, vFrontWorld.z) * (1.0 - smoothstep(10.0, 11.2, vFrontWorld.z));
-    float toCourt = clamp(0.45 - 0.75 * frontN.z, 0.0, 0.6);
+    ${
+      r6
+        ? `// round 6: less of it, sooner gone, and only on facets that turn toward the court: the broken stones take it
+    // facet by facet, and no pale post is drawn
+    float rimIn = smoothstep(9.5, 9.9, vFrontWorld.z) * (1.0 - smoothstep(10.0, 10.9, vFrontWorld.z));
+    float toCourt = 0.55 * clamp(0.3 - 0.9 * frontN.z, 0.0, 0.5);`
+        : `float rimIn = smoothstep(9.6, 9.95, vFrontWorld.z) * (1.0 - smoothstep(10.0, 11.2, vFrontWorld.z));
+    float toCourt = clamp(0.45 - 0.75 * frontN.z, 0.0, 0.6);`
+    }
     float rimLow = 1.0 - 0.75 * smoothstep(1.5, 8.0, footH);
     // only the rim itself: the court's wall either side of the slot faces the door, away from the sun, and stays in
     // shade (seen on the walk back out; neither matched camera looks that way)
@@ -313,6 +324,6 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
   }`,
       );
   };
-  material.customProgramCacheKey = () => `front-shade-${strata}-${boulder ? 1 : 0}${r5 ? '-r5' : ''}`;
+  material.customProgramCacheKey = () => `front-shade-${strata}-${boulder ? 1 : 0}${r5 ? '-r5' : ''}${r6 ? '-r6' : ''}`;
   material.needsUpdate = true;
 }

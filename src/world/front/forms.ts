@@ -11,6 +11,8 @@ import type { FrontTextureAtlas } from './textures';
 import { FRONT_AREA_ID, FRONT_UNIT, type FrontTier } from './spec';
 import { mergeGeometryParts, type GeometryPart } from './geometry';
 import { FRONT_LINTEL_PROUD, FRONT_LINTEL_TOP, FRONT_R5_FORM, FRONT_R5_MATERIAL } from './r5';
+import { FRONT_R6_STONES, frontR6RimBack } from './r6';
+import { buildFrontR6Stones, frontR6Behind } from './stones';
 
 /**
  * The figure trial. Off: the shared hero figures stay as they are (Addendum 007 Part B: a figure with a face or
@@ -1545,7 +1547,8 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
         (x, y) => {
           const bed = rockBed(x * 1.0 + (s < 0 ? 120 : 150), y, seed + 6, 0.75);
           // round 5: its edge at the slot follows the rim's breaks
-          const edge = FRONT_R5_FORM ? 1.25 + rimBreak(s, 10, y, seed + 35) : 1.25;
+          // round 6: and stands back behind the rim's stones
+          const edge = FRONT_R5_FORM ? 1.25 + rimBreak(s, 10, y, seed + 35) + frontR6RimBack(10) : 1.25;
           return [s * Math.max(x, edge), y, 10.0 + bed[0] * 0.8, bed[1]];
         },
         s < 0,
@@ -1574,7 +1577,7 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
             const bed = rockBed(a + (s < 0 ? 200 : 260), y, seed + 8 + (s < 0 ? 0 : 1), 1.3);
             const lean = 0.008 * Math.max(0, y);
             // round 5: blocks lost from the rim at the court's mouth; a ledge at the foot, out to 3 cm from the line
-            const rim = FRONT_R5_FORM ? rimBreak(s, a, y, seed + 35) : 0;
+            const rim = FRONT_R5_FORM ? rimBreak(s, a, y, seed + 35) + frontR6RimBack(a) : 0;
             const ledge = FRONT_R5_FORM ? footLedge(a + (s < 0 ? 40 : 71), y - frontWalkFloor(a), seed + 31) * sstep(10.9, 11.6, a) * sstep(BEND_Z - 0.3, BEND_Z - 1.2, a) : 0;
             const stand = (0.16 + bed[0] * 0.9 + lean) * (1 - ledge) + ledge * (0.03 + 0.03 * (0.5 + 0.5 * fbm(a * 2.3, y * 2.3, s, seed + 33, 2)));
             const p = canyonPoint(a, s * (1.25 + stand * free + rim));
@@ -1692,7 +1695,15 @@ export function buildFrontForms(
 
   const rockPaint = rockColour(seed + 4);
   const cliffParts = buildCliff(seed + 4, detail).map((p) => p.geometry);
-  for (const g of cliffParts) paint(g, rockPaint);
+  // round 6: the rock right behind the stones is painted darker (joints and hollows between them)
+  const rockPaint6: typeof rockPaint = (x, y, z, nx, ny, nz, hollow, tone, shade, dress) => {
+    const c = rockPaint(x, y, z, nx, ny, nz, hollow, tone, shade, dress);
+    const k = 1 - 0.5 * frontR6Behind(x, y, z);
+    return [c[0] * k, c[1] * k, c[2] * k];
+  };
+  for (const g of cliffParts) paint(g, FRONT_R6_STONES ? rockPaint6 : rockPaint);
+  // round 6: the broken stones at the rim and over the entrance, painted each by itself, joined into the rock
+  if (FRONT_R6_STONES) cliffParts.push(...buildFrontR6Stones(seed + 41, frontWalkFloor));
   const cliffGeom = mergePainted(cliffParts, 34);
   worldUv(cliffGeom, 2.4);
   const cliff = tag(new THREE.Mesh(cliffGeom, stone('front_forms_rock', 0.1, 1)), 'Rock round the recess and court walls', 'rock');
