@@ -116,3 +116,28 @@ A 5452 reports/king1/round33-logs/r33_lmstill.json
 M 5566 reports/king1/round33-logs/r33_staged.log
 M 12340 reports/king1/round33-notes.md
 pushed 6f74ebc4; remote 6f74ebc4; main 9cb5c2e9 10:32:53
+== 10:45:59 staged for: King 1 round 33 checkpoint 5: light test (test only) on the far hand, gates run again with one still-fresh failure kept, notes, logs
+A 1406 reports/king1/round33-hb5.md
+A 902 reports/king1/round33-logs/Flit_lit.json
+A 904 reports/king1/round33-logs/Tlit_lit.json
+M 2255 reports/king1/round33-logs/budget_r33.log
+A 1444 reports/king1/round33-logs/commits33.sh
+A 4840 reports/king1/round33-logs/details33.py
+A 138 reports/king1/round33-logs/gate_r33_fresh_rerun.sum
+A 243 reports/king1/round33-logs/gate_r33_summary_first.log
+A 243 reports/king1/round33-logs/gate_r33_summary_second.log
+M 1925 reports/king1/round33-logs/gatesmd33.sh
+A 3215 reports/king1/round33-logs/lit33.py
+M 1968 reports/king1/round33-logs/logs33.sh
+M 2399 reports/king1/round33-logs/proofs33_raw.txt
+M 1693 reports/king1/round33-logs/r33_cells.log
+A 9234 reports/king1/round33-logs/r33_fist_Flit.json
+A 999 reports/king1/round33-logs/r33_lmstill_Flit.json
+A 83 reports/king1/round33-logs/r33_queue2.txt
+M 4468 reports/king1/round33-logs/r33_room.log
+M 6203 reports/king1/round33-logs/r33_staged.log
+A 2484 reports/king1/round33-logs/r33chain2.sh
+A 780 reports/king1/round33-logs/still_k1_r33_Flit_p2.json
+A 789 reports/king1/round33-logs/still_k1_r33_Flit_t1.json
+M 15215 reports/king1/round33-notes.md
+pushed 25f3b149; remote 25f3b149; main 9cb5c2e9 10:46:04

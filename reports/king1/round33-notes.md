@@ -58,14 +58,14 @@ STATED, from the native stills side by side and from my own enlargements of them
 - MEASURED, a test kept (`Fplain`, F's shape under the untreated fist sheet `maps30/M2_205`, so BOTH hands untreated; p2 and t1): far hand L50 46.1 at p2 and 55.6 at t1, against 40.2 and 49.9 under Fd. The finger-gap treatment costs the far hand about 6 L* in these views; about 18 L* at p2 remain without it. The near hand under the untreated sheet is not R32's near hand (L50 68.2 against 64.1, ridge 5.88 against 7.09), so this test is not a candidate.
 - MEASURED (`facing33.py`, `azim33.py`: each seen pixel's own triangle normal, through the still's camera): the far hand's dark pixels are those on up-tilted surfaces (normal's up part about 0.5) that mirror the eye's ray steeply upward. Their L50: F untreated p2 39.6 (624 of 1053 px), t1 45.2; R25 p2 38.2, t1 41.6, t2 46.8. The far hand's pixels that mirror downward read 56 to 68. On the near hand the same kind of surface is NOT dark (F untreated p2 67.2, R25 p2 53.5).
 - MEASURED (`above33.py`, geometry alone): the share of the far hand's seen pixels on such surfaces at p2 is 0.56 (R25), 0.59 (R32), 0.60 (F); at t1 0.54, 0.52, 0.52. Three very different hand forms, one share: the hand's form does not move it.
-- UNKNOWN: why up-tilted gold is dark on the far hand and not on the near one (which light, or what stands over it). I did not establish it; it lies in the room's light or the king's pose, neither mine to change this round.
+- UNKNOWN: why up-tilted gold is dark on the far hand and not on the near one (which light, or what stands over it). I did not establish it at this point; it lies in the room's light or the king's pose, neither mine to change this round. (Narrowed after checkpoint 3: see the two last sections, on the baked torch light and the light test.)
 - STATED: so further work on the far hand's form alone will not make it pop when passing. What form could give, F gives: more of it clear of the cuff (+33 % pixels on the stills at p2, +31 % at t1 against R32) and fingers that are told. The rest needs a decision that is not mine: the far forearm's pose, the light above the king, or a lighter finger-gap sheet on that hand (worth about 6 L*).
 
 ## Room (reserve 600 MB)
 
 - MEASURED: free 669 MB after two unused npx downloads were removed (logged, re-fetch checked). Every render job counted before it started; one job (the Fplain test) was refused once by the queue at free 600 and ran after I removed local copies of pushed composites.
 - My slips, both logged in `room.log`: a wrong argument to my own enlargement tool wrote 53 MB of scratch, removed at once; and at 10:18 I read free 595 MB for a moment (under my 600 reserve, over the watcher's 500) while composites and a build stood together. Back to 611 by removing copies already pushed and read back.
-- Because of the room, no second candidate and no further views were drawn.
+- Because of the room, no second candidate and no further views of the three states were drawn. (Later, one test pair, Flit at p2 and t1, was drawn: see the last section, with a second slip of mine.)
 
 ## Where the far hand's darkness sits: the baked torch light (read and measured 10:29 to 10:32)
 
