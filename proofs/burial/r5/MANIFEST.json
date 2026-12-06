@@ -1,0 +1,111 @@
+{
+  "round": "burial-r5",
+  "base_main": "ae193edb8a3cdb1d89ae61a0365e585f3251ceaf",
+  "preserved_r4b_source": "ee93e152cec3cdc8ce77ac6aeffd707def006b20",
+  "preserved_r4b_proofs": "166019a191c1f3ac3e15181018627b40c81d7639",
+  "source_branch": "agent/burial-lighting-r5",
+  "isolated_commits": {
+    "cause_1_preignition_carried_torch": "cfd30e0efd54e2d7b88fdc007014bc610c487d4f",
+    "cause_2_postignition_shadow_pockets": "ecdf8e21032a167049d894e649cf3a90d839544e"
+  },
+  "s10_reference": {
+    "path": "references/approved/Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
+    "sha256": "05bcbb30c773e383530938b451daf0611aa96e46b0db5ab9b1cf84cb6f142764"
+  },
+  "tier": "film",
+  "resolution": "1280x720",
+  "colour": "ordinary shared colour (no custom LUT/grade/overlay)",
+  "unmarked": true,
+  "files": [
+    {
+      "path": "proofs/burial/r5/renders/ctrl_burial_test.png",
+      "bytes": 372039,
+      "sha256": "696b3a9156079b941d846c5d256dafcd731e52806dfd1c5bd51a39e08b199dd1"
+    },
+    {
+      "path": "proofs/burial/r5/renders/ctrl_burial_walker.png",
+      "bytes": 918012,
+      "sha256": "a8a2dc835ab81c9f0f8f3d1f55125d4e287be5616c8fcca8fc97fa864a3fe7a5"
+    },
+    {
+      "path": "proofs/burial/r5/renders/ctrl_camp_test.png",
+      "bytes": 666872,
+      "sha256": "2dd8f88ac5ade4337970f473141d2593a9a0c0cab8d2dc4c7ed85facad530083"
+    },
+    {
+      "path": "proofs/burial/r5/renders/ctrl_gallery_test.png",
+      "bytes": 1362411,
+      "sha256": "963fb7088fedd67fd59c7d170b60f91d7f1cb10757bb78f6ca7196f99fb29ea5"
+    },
+    {
+      "path": "proofs/burial/r5/renders/ctrl_hands_test.png",
+      "bytes": 653357,
+      "sha256": "dee29f2a7ed1921ee49736f84f62b96c7df417043cc602911ffb88ed36453a3d"
+    },
+    {
+      "path": "proofs/burial/r5/renders/low_t168_pre.png",
+      "bytes": 1062024,
+      "sha256": "47ef7ce4ece27033287343f257aafef5ef5a48149ab5c5cd18202a925469fb74"
+    },
+    {
+      "path": "proofs/burial/r5/renders/low_t169_lit.png",
+      "bytes": 1262667,
+      "sha256": "d88aeffd4bf95eef65750be6d7cd765b63f7274c097409f05a4a779029a8d42d"
+    },
+    {
+      "path": "proofs/burial/r5/renders/low_t248_after.png",
+      "bytes": 1159409,
+      "sha256": "14e65622cf712ce407b5347c40194f8e7c1a69c92e1050b2eeaf71d515837d50"
+    },
+    {
+      "path": "proofs/burial/r5/renders/low_t93_before.png",
+      "bytes": 805014,
+      "sha256": "1031b76f9ce788b0fb5ac39dc454ffb4bcae9660c1da92005633e9a52edb1daa"
+    },
+    {
+      "path": "proofs/burial/r5/renders/walker_t168_pre.png",
+      "bytes": 532686,
+      "sha256": "ea4bc8427d65bad1d2eac8aa0cd4f6fea73d562f265f2ff71effe66461c343d4"
+    },
+    {
+      "path": "proofs/burial/r5/renders/walker_t169_lit.png",
+      "bytes": 977717,
+      "sha256": "ae23d48ac99e41b24fa6355dfbf547875be992ee5206e0504567b6e7738e6679"
+    },
+    {
+      "path": "proofs/burial/r5/renders/walker_t248_after.png",
+      "bytes": 1011056,
+      "sha256": "c27005278e10c1d19fb0a0509ef9245dc933103abe46d8854b551baafa7e4d56"
+    },
+    {
+      "path": "proofs/burial/r5/renders/walker_t93_before.png",
+      "bytes": 558362,
+      "sha256": "96ccde6787a70e9c324486074d2c456960fccebbf0f12a552487d80cf57aeb94"
+    },
+    {
+      "path": "proofs/burial/r5/strips/strip_r5_controls_camp_gallery_hands.png",
+      "bytes": 763197,
+      "sha256": "2574dfe9915488fc13dc3587bce5079f6c52a34d316ce02d72ce0d3f60da942b"
+    },
+    {
+      "path": "proofs/burial/r5/strips/strip_r5_onset_walker_low.png",
+      "bytes": 994602,
+      "sha256": "9f08a2ca6e505736194f756a010abc567a9806a1d43e68e376aa002a1aabc95b"
+    },
+    {
+      "path": "proofs/burial/r5/strips/strip_r5_postignition_r4b_vs_r5.png",
+      "bytes": 1173718,
+      "sha256": "d8cce398e89dea0f7c8f99d73df6cb9b89abd76842b68aac700fee4b85dc6beb"
+    },
+    {
+      "path": "proofs/burial/r5/strips/strip_r5_preignition_r4b_vs_r5.png",
+      "bytes": 567846,
+      "sha256": "17c1ca80161a6ea3c83d2e27b68bd0f18fbd7b4f0a62a1f7d2c2e6efa4d28d31"
+    },
+    {
+      "path": "proofs/burial/r5/strips/strip_r5_s10_vs_burial_walker.png",
+      "bytes": 587133,
+      "sha256": "39d3a40439f7b1fef0faf865691b9b5f73033c8e321f1727194911cb6fc36307"
+    }
+  ]
+}
