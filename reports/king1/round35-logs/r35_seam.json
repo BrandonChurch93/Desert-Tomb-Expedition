@@ -1,0 +1,62 @@
+{
+ "far fist": {
+  "triangles": 6708,
+  "straddling the seam (wider than half the chart)": 505,
+  "median width of a triangle on the sheet, texels": 0.584,
+  "texels under the fist's points": 201,
+  "of them filled last by a straddling triangle (filling normal moved by more than 5 degrees)": 99,
+  "their filling normal moved by, deg, q50 q90": [
+   73.216,
+   108.028
+  ],
+  "triangles to one texel (not straddling; each spread over its box), q50 max": [
+   21.349,
+   175.694
+  ],
+  "angle between a point's normal and its texel's filling normal, as laid, deg, q50 q90": [
+   46.442,
+   98.658
+  ],
+  "up-tilted points on a texel filled by an upward normal, as laid": 0.715,
+  "angle between a point's normal and its texel's filling normal, without the straddling triangles, deg, q50 q90": [
+   29.757,
+   65.944
+  ],
+  "up-tilted points on a texel filled by an upward normal, without the straddling triangles": 0.726,
+  "points sharing one texel: their normals' mean angle from the texel's mean normal, deg, q50 q90 over texels": [
+   19.918,
+   29.681
+  ],
+  "points to one texel, q50": 11.0
+ },
+ "near fist": {
+  "triangles": 6708,
+  "straddling the seam (wider than half the chart)": 535,
+  "median width of a triangle on the sheet, texels": 0.507,
+  "texels under the fist's points": 193,
+  "of them filled last by a straddling triangle (filling normal moved by more than 5 degrees)": 112,
+  "their filling normal moved by, deg, q50 q90": [
+   76.775,
+   139.97
+  ],
+  "triangles to one texel (not straddling; each spread over its box), q50 max": [
+   23.814,
+   166.231
+  ],
+  "angle between a point's normal and its texel's filling normal, as laid, deg, q50 q90": [
+   42.593,
+   108.493
+  ],
+  "up-tilted points on a texel filled by an upward normal, as laid": 0.732,
+  "angle between a point's normal and its texel's filling normal, without the straddling triangles, deg, q50 q90": [
+   28.72,
+   67.88
+  ],
+  "up-tilted points on a texel filled by an upward normal, without the straddling triangles": 0.68,
+  "points sharing one texel: their normals' mean angle from the texel's mean normal, deg, q50 q90 over texels": [
+   21.767,
+   28.721
+  ],
+  "points to one texel, q50": 14.0
+ }
+}
