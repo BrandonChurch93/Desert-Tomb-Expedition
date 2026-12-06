@@ -108,11 +108,14 @@ export const GALLERY_POLISH = {
   /**
    * Round 38A trial, the dust as a low drift: how many clouds; where it settles, as metres from the heap's middle
    * (x to the right-hand kings, z up the hall): the bay behind plinth right 3, at the foot of pillar 4; how wide the
-   * settling place is (x, z, m); and how many times wider than high one cloud is.
+   * settling place is (x, z, m); and how many times wider than high one cloud is. Second shape: the settling place is
+   * behind plinth right 2, the foreground plinth, at the foot of pillar 3; sandDriftFromRad is the side of the heap
+   * the dust leaves by (radians from the right-hand kings toward the door) and how wide that side is.
    */
-  sandHangDust: 320,
-  sandDriftToM: [2.75, 0.85],
-  sandDriftSettleM: [1.3, 1.5],
+  sandHangDust: 1000,
+  sandDriftFromRad: [0.95, 1.2],
+  sandDriftToM: [3.15, 5.0],
+  sandDriftSettleM: [1.3, 0.9],
   sandDriftFlat: 2.4,
 } as const;
 
@@ -392,8 +395,12 @@ const GRAIN_VERT = /* glsl */ `
       float f = 1.0 - pow( 1.0 - t, 2.2 );
       p.x += aDrift.x * f + 0.08 * f * sin( uTimeS * 0.21 + aDrift.z * 6.28 );
       p.z += aDrift.y * f + 0.12 * f * cos( uTimeS * 0.17 + aDrift.z * 4.1 );
-      p.y -= aDrift.w * smoothstep( 0.0, 0.75, t ) - 0.04 * ( 1.0 - t ) * sin( uTimeS * 0.3 + aDrift.z * 9.0 );
-      seen = smoothstep( 0.0, 0.12, t ) * ( 1.0 - smoothstep( 0.62, 1.0, t ) );
+      // it rolls: each cloud lifts a little on the way (a hand to two hands high) and comes down again
+      p.y -= aDrift.w * smoothstep( 0.0, 0.75, t ) - ( 0.1 + 0.25 * aDrift.z ) * sin( 3.1416 * f ) * ( 1.0 - 0.5 * f );
+      // it comes in gusts: what left the heap in a slack moment stays thin all the way
+      float leftD = uTimeS - t / aGrain.y;
+      float gust = 0.4 + 0.6 * smoothstep( -0.4, 0.6, sin( leftD * 0.45 ) + 0.6 * sin( leftD * 0.19 + 1.3 ) );
+      seen = smoothstep( 0.0, 0.12, t ) * ( 1.0 - smoothstep( 0.62, 1.0, t ) ) * gust;
       vSoft = 1.0;
     }
     // torchlight: full at the torches' height, thin up under the vault and down in the heap's own shade
@@ -640,9 +647,9 @@ export function createGalleryCeilingOpening(
       // the drift (round 38A trial): born round the heap's foot on the side the air moves to, it ends in the bay
       // behind plinth right 3. A cloud's middle stays a fifth of its width over what lies under it, so its soft
       // edge meets the flags and is not cut by them.
-      const wide = 0.5 + 0.6 * hash01(seed, g, 145);
-      const thB = (hash01(seed, g, 141) - 0.5) * 2.4;
-      const rB = 0.55 + 0.6 * hash01(seed, g, 142);
+      const wide = 0.45 + 0.5 * hash01(seed, g, 145);
+      const thB = P.sandDriftFromRad[0] + (hash01(seed, g, 141) - 0.5) * P.sandDriftFromRad[1];
+      const rB = 0.55 + 0.65 * hash01(seed, g, 142);
       const bx = rB * Math.cos(thB);
       const bz = rB * Math.sin(thB);
       const by = landY(rB) + 0.22 * wide + 0.05 + 0.35 * hash01(seed, g, 149) ** 2;
@@ -666,7 +673,7 @@ export function createGalleryCeilingOpening(
   streamGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
   streamGeo.setAttribute('aGrain', new THREE.BufferAttribute(sg, 4));
   streamGeo.setAttribute('aDrift', new THREE.BufferAttribute(sd, 4));
-  streamGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(cone[0], -0.25, cone[2]), 6);
+  streamGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(cone[0], -0.25, cone[2]), 8);
   const streamMat = new THREE.ShaderMaterial({
     vertexShader: GRAIN_VERT,
     fragmentShader: GRAIN_FRAG,
