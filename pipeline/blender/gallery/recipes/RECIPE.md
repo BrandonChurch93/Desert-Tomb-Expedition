@@ -42,3 +42,16 @@ Archived on script-only branch `agent/blender-gallery-bay1` (never on script-fre
 - Exact reproduction of `floor.glb` (91,980 tris) and `sand.glb` (80,580 tris) depends on the subdivided topology already committed on `agent/gallery-weathering-r20` (created by `r41b_geom.py`, included here, and `uv1`-fixed by `r42b_fix_uv1.py`, included here).
 - Exact reproduction of `wall_side_albedo.png` in `r43b_maps.py` depends on the prior `wall_side_albedo.png` mural texture in git history; it is not synthesized from scratch.
 - Baked lightmap packs (`pack_0..3.png`, `lightmaps.json`) are untouched repository assets and are not re-baked by these scripts.
+
+## Round 45B — Portable Architecture Isolations + Under-200k Floor/Sand Rebuild
+
+- **Script**: `pipeline/blender/gallery/recipes/r45b_build.py` (deterministic NumPy/Pillow GLB + map generator; zero `bpy` on `main`, zero external/paid calls).
+- **Independent portable candidates on `origin/main` (`dedc068e`)**:
+  1. `agent/gallery-r45b-beam` (`a43b791b`): sealed `beam.glb` outer rim (`y = 0.0000`, 260 verts) + weathered dark limestone `beam_{albedo,normal,orm}.png` + 4 `manifest.json` entries.
+  2. `agent/gallery-r45b-pillar` (`dc932513`): `pillar.glb` (`TEXCOORD_1` repaired, 2,592 tris) + `pillar_{albedo,normal,orm}.png` + 4 `manifest.json` entries; `placement.json` untouched (main yaw `0` left / `180` right); no terracotta sill.
+  3. `agent/gallery-r45b-sill` (`37ffe824`): `end_wall.glb` (`20 tris`, `38 verts`, `2,824 B`) + 1 `manifest.json` entry; sill `TEXCOORD_0` mapped onto `end_wall_albedo.png`'s mottled warm limestone top band (`v ∈ [0.02, 0.14]`, mean RGB `[163, 125, 61]`), `TEXCOORD_1` kept in threshold lightmap zone (`v ∈ [0.94, 0.99]`), clearances `X ∈ [-1.10, +1.10]`, `Y ∈ [-3.545, -3.500]`, `Z ∈ [-104.998, -104.502]` (`2.00 mm` clearance both ends, `0` coincident top faces).
+- **Integrated Floor/Sand Under-200k Rebuild (`agent/gallery-weathering-r20` @ `7fb65a62`)**:
+  - `plinth.glb` (`30 tris × 15 = 450`, WITH `TEXCOORD_1`) restored from `origin/main` so missing-UV1 plinth stays off `main`.
+  - `floor.glb`: reduced `91,980 -> 60,200 tris` (`86 × 350` quads, `30,537 verts`, `1,546.8 KiB`), TRUE `origin/main` `TEXCOORD_1` orientation (`u1` along `-Z`, `v1` along `-X`, eliminating 90°-rotated bright-column bands), 9 irregular variable-length courses (`1.12–1.95 m`) × 4–6 variable-width slabs (`1.05–2.35 m`), softly chipped edges & corners; `floor_{albedo,normal,orm}.png` at exact `2048×1024`.
+  - `sand.glb`: reduced `80,580 -> 40,320 tris` (`72 × 280` quads, `20,513 verts`, `1,038.8 KiB`), `origin/main` `TEXCOORD_1` orientation, central crack cone at `(0, +2.35)` + loose asymmetric wind-blown side drifts hugging plinths/walls (`0.13–0.26 m`) and spilling onto outer flagstones; `sand_{albedo,normal,orm}.png` at exact `1024×1024`.
+  - **Total placed live gallery architecture triangles**: `86,972` (`origin/main`) -> `295,631` (Round 44B) -> **`177,961`** (Round 45B, `-117,670` tris / `-39.8%` vs 44B, `22,039` tris below the `200,000` budget; verified by `node tools/gallery-architecture-inventory.mjs`).
