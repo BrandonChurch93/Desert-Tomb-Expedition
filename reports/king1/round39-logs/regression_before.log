@@ -1,0 +1,30 @@
+ RUN  v3.2.4 /home/user/workspace/dte
+ ❯ src/world/gallery/bay1/loaderIdentity.test.ts (7 tests | 1 failed) 89ms
+   × Gallery Bay Left 1: King 1's light sheets and the model they were baked on > refuses the maps of a sheets file at the bay's own address that was baked on a different model 44ms
+     → expected true to be false // Object.is equality
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > takes the bay's five sheets when its sheets file names the model the bay loads 11ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > takes a sheets file that states no model digest, as before 5ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > takes the sheets file as before when the model's digest cannot be told 3ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > with no sheets file of its own, refuses the architecture folder's file for another commit and lights from one sheet 4ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > with no sheets file of its own, takes the architecture folder's sheets for the commit the loader names 8ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > lights from one sheet when the bay's sheets file is missing, unanswered, not JSON, or one of its pictures is missing 12ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > refuses the maps of a sheets file at the bay's own address that was baked on a different model
+AssertionError: expected true to be false // Object.is equality
+[32m- Expected[39m
+[31m+ Received[39m
+[32m- false[39m
+[31m+ true[39m
+ ❯ src/world/gallery/bay1/loaderIdentity.test.ts:126:22
+    124|     site({ [`${B}/sheets.json`]: { body: JSON.stringify(architecturePa…
+    125|     const r = await taken();
+    126|     expect(r.summed).toBe(false);
+       |                      ^
+    127|     expect(r.maps).toEqual(bayOne);
+    128|     expect(furtherAsked(r, B)).toBe(0);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  20:18:29
+   Duration  641ms (transform 192ms, setup 0ms, collect 286ms, tests 89ms, environment 0ms, prepare 54ms)
+exit 1
