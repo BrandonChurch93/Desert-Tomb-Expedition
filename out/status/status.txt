@@ -1,18 +1,19 @@
 Decision needed: None
 The build keeps running.
 
-Status 175 · December 6, 1:09 PM MT · Phase 3: The look sample, in progress. MEASURED: 33.34 of 36 quality hours used; 2.66 hours remain until the graphics review, not until project completion.
+Status 176 · December 6, 1:37 PM MT · Phase 3: The look sample, in progress. MEASURED: 33.80 of 36 quality hours used; 2.20 hours remain until the graphics review, not until project completion.
 
 What landed:
-- MEASURED: Using ordinary desktop controls, the player lit the torch at camp, opened the tomb entrance and descended to the Hall of Pillars.
-- MEASURED: Desktop controls could not turn the four mirrors. The seal stayed dark, the far door stayed shut, and the walk stopped before the bridge.
-- MEASURED: All 50 test rays cleared the trial gallery doorway. The first king’s fists occupy separate surfaces; their brightness in play remains UNKNOWN.
-- STATED: Six simulated burial-room checks passed with a drag guard. The fix is unverified in a browser. No trial went into the playable build.
+- MEASURED: A camp simulation took the key, jammed the gears with the pry bar and entered the Gallery of Kings without a setback.
+- MEASURED: A separate simulation crossed the bridge both ways after a deliberate hit. The last desktop walk from camp still stops at the mirrors.
+- MEASURED: Recessing the raised slab hid the brown block, but cut its thickness from the specified 30 cm to 12 cm. Not installed.
+- MEASURED: At three planted scorpion feet, gaps above the sand fell from 23–24 mm to under 1 mm. The difference is hard to see.
 
 Attached:
-- Dig Camp — Start of the Walk; Dig Camp — After Lighting the Torch. The torch is lit in the run record but not visible in the picture.
-- Tomb Front — Before and After Opening the Door. The views look identical even though the recorded door state changed.
-- Entry Ramp — Descent from Camp; Hall of Pillars — View from the Ramp; Hall of Pillars — Where the Walk Stops. The last view is obstructed; the run record identifies the far door.
+- Gallery — Turning Back toward the Key Room; Walking through the Doorway and Back; Doorway from Both Sides — Camera Inspection; Standing View down the Hall. The walk starts inside the Key Room with the doors open and six fires lit. The inspection views were aimed separately.
+- Scorpion — Emerging over Sloped Sand; Emerging Seen from the Left; Hiss Seen Head-On; Hiss Seen from the Right; Retreat Seen from the Left; Retreat over the Sand. The glossy shell and raised pincers are easier to see than the feet.
+- Scorpion — Emergence, Hiss and Retreat. The silent inspection clip starts after the creature has moved and ends while it is still visible. It does not show what a player approaching from camp would see.
+- Gallery — Raised Slab before and after the Recess; Recessed Slab Open and Shut. Compare the matched upper views for the missing brown block. Shut, the door is plain on the gallery side and carved on the Key Room side.
 
 Phases:
 | Phase | State | What you receive |
@@ -27,11 +28,11 @@ Phases:
 | 7 · Final delivery | Pending | After render-host confirmation: both 4K cuts, review page, portfolio package and playable build. |
 
 Open items:
-- Next: Verify the mirror interaction and visible door movement, then prove both bridge crossings and the burial return from camp.
-- Next: Walk through the gallery doorway and back. Check the carried hands and torch and the brightness of the first king’s fists in play.
-- MEASURED: 0 clear, 0 parked, 0 Accepted by Brandon. The gallery, hands and scorpion still show stand-ins.
-- UNKNOWN: Project score, lowest-scoring scene and completion date. The target is 9; the minimum is 7.
+- Next: Use ordinary desktop controls from camp to turn the mirrors, light the seal, open the far door and reach the bridge.
+- Next: Recess the full-thickness slab. Check what the player sees when the scorpion emerges and retreats, and whether both carried tools appear.
+- MEASURED: 0 clear, 0 parked, 0 Accepted by Brandon. The gallery, hands and scorpion still show stand-ins. The playable build is unchanged.
+- UNKNOWN: Project score, lowest-scoring scene and completion date. No scene has been judged. The target is 9; the minimum is 7.
 
-Renders / ElevenLabs credits: MEASURED: 960×540 route stills; no new video, production bake or final render. STATED: 2,085 of 3,000 credits last recorded; zero spent since your stop.
+Renders / ElevenLabs credits: MEASURED: 720p inspection stills and an eight-second silent clip; no production or final render. STATED: 2,085 of 3,000 credits last recorded; zero spent since your stop.
 
-Links: [Camp walk and stopping point](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/709f3d44f94373b07a64e8b82be7e34b5d9c93c5/reports/bridge/round10-camp-to-bridge.md) · [Gallery wall trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/662f5610ca57237a108edcf68c48cc077e2591e5) · [First king’s fists](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/c6131746965b15079923d52cd57350e771b2d73f/reports/king1/round37-final.md) · [Burial input trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/f5015d8047fb062db9b87d810b59bd348cbae86b) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Camp-to-gallery test](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/e33bd2e090c053ef0b5bc886282248d0f14cdec9) · [Bridge crossings](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/e033570bb649b35eeca3d8e01d55fd732c34c18b/src/walk/camp-to-bridge-integration.test.ts) · [Gallery doorway walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/78def8a280fdf7044d018d5ff3e1f4aec820bfff/r66b/round66b-final.md) · [Slab comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/3366cdd175a49141a8483a381ac28bfbd6978a25/r67b/round67b-final.md) · [Scorpion foot measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/62984b0f6313daef4caf9a20285a46162f7a2c96/proof/scorpion-r44/r44_summary.json) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
