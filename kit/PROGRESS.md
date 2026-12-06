@@ -1006,7 +1006,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; 38 MiB free. Preserve source pictures, notes, Blender toolkit and archive. No large local builds or King 7 bake.
+- The lead's disk: 20 GB; 35 MiB free. Preserve source evidence, notes, Blender toolkit and archive. No large local builds or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1053,7 +1053,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/gallery_architecture_builder`: R38A: test dust spreading sideways and settling on current main. Compare with the Look Pick at eye level; keep the ceiling, reflection captures and escape controls separate.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: R32: compare the simplified head and contact shadows independently and together in the walking encounter. Preserve foot motion and test that stone hides the far feet.
-- `/root/king4_mpfb_figure_builder`: R14: test shoulder seam and head turn together against installed, untouched R12 and both single changes. Actual approach, pass and look-back; no main change.
+- `/root/king4_mpfb_figure_builder`: R15: compare installed and combined treasury figures in the production treasury detour. If needed, isolate one lower-hem fold at the planted foot. Keep controls, wheel, chest and other artist work unchanged.
 - `/root/escape_unit_builder`: R10: capture uninterrupted inward and escape crossings with the carried torch, first installed, then the doorway-to-passage trial. Record moving eyes and threshold; keep columns, trough, timing and collision unchanged.
 
 ## Rounds
@@ -2946,6 +2946,7 @@ none
   - 3:57 AM MT: The approach clip has 18 frames in 4.5 seconds and stops 5.8 metres before the threshold. Gallery bases show chipped edges; dust lacks the reference spread. The jar still sits on a pale ring.
   - 3:57 AM MT: Before the preceding card was read, two unmarked post-tick comparisons were opened: treasury shoulder and pillar threshold. Both are retained for Status 165. No paid call or publication.
   - 3:57 AM MT: The pillar builder is recording both complete crossings; the figure builder is combining shoulder seam and head turn. The hand builder is raising the grasp. Reflection ordering stays separate from doorway art.
+  - 4:00 AM MT: Status 164: all 300 attachments acknowledged and decoded comparisons logged; 562 original records verified. Scratch free-space changes totaled 328,065,024 bytes. Toolkit retained at both stock paths; free space rose 56,942,592 bytes overall. No publication.
 
 ## From planning (Dec 1, 2026)
 
