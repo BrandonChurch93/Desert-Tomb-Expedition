@@ -24,6 +24,7 @@ import {
 import { createKeyroomTextureAtlas } from './textures';
 import { applyKeyroomBlender, loadBridgeKeyroom, BK_KEYROOM_NODES, type BkApplied } from '../bridge_keyroom/loader';
 import {
+  addFarJambShade,
   addSlabShade,
   applyPatinaLookUnder,
   createSlabShade,
@@ -512,6 +513,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     if (galleryFace && !Array.isArray(galleryFace.material)) {
       const before = galleryFace.material;
       galleryFace.material = tint(source('bk_sandstone_blocks', false), KEYROOM_LOOK.stoneTint);
+      // look round 21 (a trial): its two doorway sides and its head lie in the key room's doorway (look.ts farJamb)
+      addFarJambShade(galleryFace.material, slabShade);
       undoList.push(() => {
         galleryFace.material = before;
       });
