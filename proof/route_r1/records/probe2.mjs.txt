@@ -1,0 +1,204 @@
+// probe.mjs <dist dir> <walk|artist> <tag>
+// walk: the page in live mode (rough tier), the walker run from the camp's start by the browser's own keys to the
+//   stations on the slot's centre line; at each the page's own walking camera is read, rays are sent from it, and the
+//   picture is saved unmarked.
+// artist: the page in capture mode (scene blockout, film tier), still('exterior.front'), then setCamera at the same
+//   stations as round 5's frames.mjs; the same readings.
+import { launch } from '../../../tools/lib/browser.mjs';
+import { serveDist } from '../../../tools/lib/serve.mjs';
+import { writePng } from '../../../tools/lib/session.mjs';
+import { join } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+const [distDir, mode, tag] = process.argv.slice(2);
+const OUT = join(process.cwd(), 'out/work/route_r1/frames'); (await import('node:fs')).mkdirSync(OUT, { recursive: true });
+const W = 960, H = 540;
+const server = await serveDist({ dir: join(process.cwd(), distDir), ensureFresh: false, code: 'x' });
+const b = await launch({ width: W, height: H });
+const page = b.page;
+await page.addInitScript(readFileSync(join(process.cwd(), 'out/work/front_r6/ray.js'), 'utf8'));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const rec = { dist: distDir, mode, tag, build: JSON.parse(readFileSync(join(process.cwd(), distDir, 'build-record.json'), 'utf8')).code ?? null, stations: [] };
+const rays = () => page.evaluate(() => ({ camera: window.__RAY__.camera(), centre: window.__RAY__.cast(0, 0), left: window.__RAY__.cast(-0.6, 0), right: window.__RAY__.cast(0.6, 0), low: window.__RAY__.cast(0, -0.7), eyeInside: window.__RAY__.inside(), scenes: window.__RAY__.cap.scenes.length, renderers: window.__RAY__.cap.renderers.length }));
+const brief = (r) => { const f = r.centre.firstDrawn; return `${JSON.stringify(r.camera.position)} fwd ${JSON.stringify(r.camera.forward)} vfov ${r.camera.vfovDeg} near ${r.camera.near} | first drawn: ${f ? `${f.distance} m ${f.mesh} [${f.material}, ${f.side}]` : 'none'} | eye inside: ${r.eyeInside.map((m) => m.mesh).join('; ') || 'nothing'}`; };
+const t0 = Date.now();
+if (mode === 'walk' || mode === 'move' || mode === 'route' || mode === 'press' || mode === 'full' || mode === 'exact') {
+  await page.goto(`${server.url}?mode=live&tier=${process.env.TIER ?? 'rough'}`);
+  await page.evaluate(() => window.__DTE__.ready);
+  const st = () => page.evaluate(() => { const s = window.__DTE__.state(); return { x: s.walker.x, y: s.walker.y, z: s.walker.z, eyeY: s.walker.eyeY, yaw: s.walker.yaw, pitch: s.walker.pitch ?? null, tick: s.tick, area: s.areaId }; });
+  const turnBy = (dyaw) => page.evaluate((dx) => window.dispatchEvent(new MouseEvent('mousemove', { movementX: dx, movementY: 0 })), -dyaw / 0.0025);
+  await page.mouse.move(W / 2, H / 2); await page.mouse.down();
+  let s = await st(); rec.start = { ...s };
+  await page.keyboard.down('ShiftLeft');
+  let shot = null; const moving = [];
+  async function go(name, target, reach = 0.25, maxTicks = 3000) {
+    let best = Infinity, bestTick = s.tick, lastTick = -1, reached = false; const tick0 = s.tick;
+    const l0 = Math.hypot(target[0] - s.x, target[1] - s.z) || 1, d0 = [(target[0] - s.x) / l0, (target[1] - s.z) / l0];
+    await page.keyboard.down('KeyW');
+    for (;;) {
+      s = await st();
+      if (s.tick !== lastTick) {
+        lastTick = s.tick;
+        const dx = target[0] - s.x, dz = target[1] - s.z, dist = Math.hypot(dx, dz);
+        // reached: within reach, or carried past the mark's line between two readings (and near it)
+        if (dist < reach || (dx * d0[0] + dz * d0[1] <= 0 && dist < 0.6)) { reached = true; break; }
+        if (dist < best - 0.02) { best = dist; bestTick = s.tick; }
+        if (s.tick - bestTick > 150 || s.tick - tick0 > maxTicks) break;
+        const want = Math.atan2(-dx, -dz); const d = Math.atan2(Math.sin(want - s.yaw), Math.cos(want - s.yaw));
+        if (Math.abs(d) > 0.002) await turnBy(d);
+        if (shot && s.tick - shot.last >= shot.every) { shot.last = s.tick; const n = String(moving.length).padStart(4, '0'); await page.screenshot({ path: join(shot.dir, `${tag}_${n}.png`) }); const m = { n, tick: s.tick, x: +s.x.toFixed(3), z: +s.z.toFixed(3), yaw: +s.yaw.toFixed(4), leg: name }; if (process.env.RAYS) { const q = await page.evaluate(() => ({ c: window.__RAY__.cast(0, 0), inside: window.__RAY__.inside() })); const f = q.c.firstDrawn; m.firstDrawnM = f ? f.distance : null; m.firstDrawnMesh = f ? f.mesh : null; m.eyeInside = q.inside; } moving.push(m); }
+      }
+      await sleep(30);
+    }
+    await page.keyboard.up('KeyW'); await sleep(150); s = await st();
+    console.log(`${name}: ${reached ? 'reached' : 'NOT reached'} at (${s.x.toFixed(3)}, ${s.z.toFixed(3)}) tick ${s.tick} ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    return reached;
+  }
+  async function face(yawWant) { for (let i = 0; i < 6; i++) { s = await st(); const d = Math.atan2(Math.sin(yawWant - s.yaw), Math.cos(yawWant - s.yaw)); if (Math.abs(d) < 0.001) break; await turnBy(d); await sleep(150); } }
+  async function station(name, yawWant) {
+    await face(yawWant); await sleep(500); s = await st();
+    const r = await rays();
+    await page.screenshot({ path: join(OUT, `${tag}_${name}.png`) });
+    rec.stations.push({ name, walker: { ...s }, ...r }); console.log(name, brief(r));
+  }
+  const B = [0, 22], DIR = [Math.sin(35 * Math.PI / 180), Math.cos(35 * Math.PI / 180)];
+  const P = (d) => [B[0] + d * DIR[0], B[1] + d * DIR[1]];
+  const mouth = P(8), out10 = [mouth[0] + 10 * 0.6378, mouth[1] + 10 * 0.7701];
+  const legs = [['camp_1', [26.3, 53.0]], ['camp_2', [25.5, 50.0]], ['to_10m_outside_mouth', out10], ['in_mouth', mouth], ['in_bent_5m', P(5)], ['in_bent_2m', P(2)], ['in_bend', [0, 22]]];
+  if (mode === 'route' || mode === 'full') { const dir = join(process.cwd(), process.argv[5]); (await import('node:fs')).mkdirSync(dir, { recursive: true }); shot = { dir, every: Number(process.argv[6] ?? 10), last: -1e9 }; }
+  let ok = true;
+  for (const [n, t] of legs) ok = (await go(n, t)) && ok;
+  rec.reachedBend = ok;
+  if (mode === 'exact') {
+    // the same eye positions as the readings on unchanged main (part 1 of round 6): the walker is run near each by keys,
+    // then crept on to it by short presses of W or S (walking, Shift up), faced along its way, read and pictured.
+    rec.creeps = [];
+    async function creep(name, tz, yawWant) {
+      await page.keyboard.up('ShiftLeft'); await face(yawWant); let step = 0.04; const log = [];
+      for (let i = 0; i < 60; i++) {
+        s = await st(); const dz = tz - s.z; if (Math.abs(dz) < 0.015) break;
+        const ahead = (Math.cos(yawWant) > 0 ? -dz : dz) > 0; const key = ahead ? 'KeyW' : 'KeyS';
+        const n = Math.max(1, Math.min(25, Math.floor(Math.abs(dz) / step))); const t0_ = s.tick, z0 = s.z;
+        await page.keyboard.down(key); for (;;) { const q = await st(); if (q.tick - t0_ >= n) break; await sleep(15); } await page.keyboard.up(key);
+        await sleep(350); s = await st(); const moved = Math.abs(s.z - z0); log.push({ key, ticks: n, moved: +moved.toFixed(4), z: +s.z.toFixed(4) });
+        if (moved > 0.001) step = Math.max(0.01, Math.min(0.3, (moved / n) * 1.15));
+      }
+      await face(yawWant); s = await st(); rec.creeps.push({ name, wantZ: tz, x: +s.x.toFixed(4), z: +s.z.toFixed(4), presses: log });
+      await page.keyboard.down('ShiftLeft');
+    }
+    const ZS = [['z20', 19.964], ['z18', 18.014], ['z11', 10.951]];
+    for (const [n, z] of ZS) { await go(`near_in_${n}`, [0, z + 0.9], 0.3); await creep(`in_${n}`, z, 0); await station(`in_${n}`, 0); }
+    await station('out_z11', Math.PI);
+    for (const [n, z] of [ZS[1], ZS[0]]) { await go(`near_out_${n}`, [0, z - 0.9], 0.3); await creep(`out_${n}`, z, Math.PI); await station(`out_${n}`, Math.PI); }
+  } else if (mode === 'full') {
+    // the whole passage in one go, frames taken while moving: run from the camp to the bend (above), then
+    // run in to the court and out to the bend, walk in to the court and out to the bend, run back to the camp.
+    // At z 20, 18 and 11, each way and each gait, the walker is stopped, faced along its way, read and pictured.
+    rec.legs = []; rec.keys = [];
+    const leg = async (n, t, reach = 0.2) => { const r = await go(n, t, reach); rec.legs.push({ name: n, target: t, reached: r, x: +s.x.toFixed(3), z: +s.z.toFixed(3), tick: s.tick }); return r; };
+    for (const gait of ['run', 'walk']) {
+      if (gait === 'walk') { await page.keyboard.up('ShiftLeft'); rec.keys.push({ tick: s.tick, key: 'ShiftLeft up (walking)' }); }
+      for (const z of [20, 18, 11]) { await leg(`${gait}_in_z${z}`, [0, z], 0.08); await station(`${gait}_in_z${z}`, 0); }
+      await leg(`${gait}_court_z7`, [0, 7]);
+      for (const z of [11, 18, 20]) { await leg(`${gait}_out_z${z}`, [0, z], 0.08); await station(`${gait}_out_z${z}`, Math.PI); }
+      await leg(`${gait}_out_bend`, [0, 22]);
+    }
+    await page.keyboard.down('ShiftLeft'); rec.keys.push({ tick: s.tick, key: 'ShiftLeft down (running)' });
+    for (const [n, t] of [['out_bent_2m', P(2)], ['out_bent_5m', P(5)], ['out_mouth', mouth], ['out_10m_outside_mouth', out10], ['out_camp_2', [25.5, 50.0]], ['out_camp_start', [25.556, 55.011]]]) await leg(n, t);
+    shot = null; rec.moving = moving;
+  } else if (mode === 'route') {
+    // the whole route, frames taken while moving: on from the bend through the slot into the court, and back to the camp
+    const back = [['in_z20', [0, 20]], ['in_z18', [0, 18]], ['in_z16.9', [0, 16.9]], ['in_z13.5', [0, 13.5]], ['in_z11', [0, 11]], ['court_z7', [0, 7]], ['out_z11', [0, 11]], ['out_z13.5', [0, 13.5]], ['out_z18', [0, 18]], ['out_z20', [0, 20]], ['out_bend', [0, 22]], ['out_bent_2m', P(2)], ['out_bent_5m', P(5)], ['out_mouth', mouth], ['out_10m_outside_mouth', out10], ['out_camp_2', [25.5, 50.0]], ['out_camp_start', [25.556, 55.011]]];
+    rec.legs = [];
+    for (const [n, t] of back) { const r = await go(n, t, 0.2); rec.legs.push({ name: n, reached: r, x: s.x, z: s.z, tick: s.tick }); }
+    shot = null; rec.moving = moving;
+  } else if (mode === 'press') {
+    // the walker pressed sideways into each wall at stations: where the centre is held, and how far off the first drawn surface is
+    rec.presses = [];
+    const Q = (d, l) => [B[0] + d * DIR[0] + l * DIR[1], B[1] + d * DIR[1] - l * DIR[0]];
+    const sts = [['bent_5m', P(5), 35], ['z20', [0, 20], 0], ['z18', [0, 18], 0], ['z16.9', [0, 16.9], 0], ['z13.5', [0, 13.5], 0], ['z11', [0, 11], 0]];
+    for (const [n, c, turn] of sts) {
+      for (const sgn of [-1, 1]) {
+        await go(`to_${n}`, c, 0.1);
+        const tr = turn * Math.PI / 180; const lat = [Math.cos(tr), -Math.sin(tr)];
+        const tgt = [c[0] + sgn * 4 * lat[0], c[1] + sgn * 4 * lat[1]];
+        await go(`press_${n}_${sgn < 0 ? 'left' : 'right'}`, tgt, 0.1, 400);
+        const yawWant = Math.atan2(-(tgt[0] - s.x), -(tgt[1] - s.z)); await face(yawWant); await sleep(400); s = await st();
+        const r = await rays();
+        const name = `press_${n}_${sgn < 0 ? 'left' : 'right'}`;
+        await page.screenshot({ path: join(OUT, `${tag}_${name}.png`) });
+        const off = (s.x - c[0]) * lat[0] + (s.z - c[1]) * lat[1];
+        rec.presses.push({ name, walker: { ...s }, offCentreM: +off.toFixed(3), firstDrawnM: r.centre.firstDrawn ? r.centre.firstDrawn.distance : null, firstDrawnMesh: r.centre.firstDrawn ? r.centre.firstDrawn.mesh : null, eyeInside: r.eyeInside });
+        console.log(name, 'centre off the middle', off.toFixed(3), brief(r));
+      }
+    }
+    await go('back_to_bend', [0, 22], 0.2);
+  } else if (mode === 'move') {
+    // a moving walk: frames taken while the walker moves (every `every` ticks), unmarked
+    const dir = join(process.cwd(), process.argv[5] ?? 'out/work/front_r6/move'); (await import('node:fs')).mkdirSync(dir, { recursive: true });
+    const every = Number(process.argv[6] ?? 12);
+    const route = JSON.parse(process.argv[7] ?? '[[0,17.4],[0,10.5],[0.6,7],[0,3.2],[-0.8,6.5],[0,10.5],[0,17.4]]');
+    if (process.argv[8] === 'walk') await page.keyboard.up('ShiftLeft');
+    await go('to_start', route[0], 0.1);
+    shot = { dir, every, last: -1e9 };
+    for (let i = 1; i < route.length; i++) await go(`mv_${i}`, route[i], 0.12);
+    shot = null; rec.moving = moving;
+  } else {
+  for (const z of [20, 18, 16.9, 13.5, 11]) { await go(`in_z${z}`, [0, z], 0.08); await station(`in_z${z}`, 0); }
+  await station('out_z11', Math.PI);
+  for (const z of [18, 20]) { await go(`out_z${z}`, [0, z], 0.08); await station(`out_z${z}`, Math.PI); }
+  }
+  await page.keyboard.up('ShiftLeft');
+} else if (mode === 'voids') {
+  // from the walker's eye height along the route, looking down at the foot of each wall: does any ray meet nothing
+  // at all (an opening under or between the rock and the ground)? Pictures unmarked.
+  await page.goto(`${server.url}?mode=capture&tier=film&scene=blockout`);
+  await page.evaluate(() => window.__DTE__.ready);
+  await page.evaluate(([w, h]) => window.__DTE__.setFormat(w, h), [W, H]);
+  rec.still = await page.evaluate(() => { const r = window.__DTE__.still('exterior.front'); return { view: r.view }; });
+  const T = 35 * Math.PI / 180; const at = (run, lat) => run <= 22 ? [lat, run] : [(run - 22) * Math.sin(T) + lat * Math.cos(T), 22 + (run - 22) * Math.cos(T) - lat * Math.sin(T)];
+  let total = 0, none = 0, down = 0;
+  for (const run of (process.env.VOID_RUNS ? process.env.VOID_RUNS.split(',').map(Number) : [11, 13, 15, 17, 19, 21, 23, 25, 27, 29])) for (const side of [-1, 1]) {
+    const e = at(run, 0), t = at(run - 1.2, side * 1.7); const name = `run${run}_${side < 0 ? 'left' : 'right'}`;
+    await page.evaluate(([pp, ll]) => { window.__DTE__.setCamera(pp, ll, 60); window.__DTE__.draw(); }, [[e[0], 0.45, e[1]], [t[0], -1.2, t[1]]]);
+    const q = await page.evaluate(() => { let n = 0, none = 0, within = 0; const firsts = {}; const misses = []; for (let j = 0; j < 8; j++) for (let i = 0; i < 12; i++) { const r = window.__RAY__.cast(-0.95 + (1.9 * i) / 11, -0.95 + (1.9 * j) / 7, 1); n++; const h = r.hits[0]; if (!h) { none++; misses.push([i, j, r.direction[1]]); continue; } const k = h.mesh.split(' / ').pop(); firsts[k] = (firsts[k] || 0) + 1; if (/camp_canyon_cliffs_hero/.test(h.mesh) && !h.facesEye) within++; } return { rays: n, nothingMet: none, missesDownward: misses.filter((m) => m[2] < -0.02).length, misses, cliffSeenFromWithin: within, firsts }; });
+    total += q.rays; none += q.nothingMet; down += q.missesDownward;
+    if (run === 15 || run === 21 || run === 27) { const chunk = 6 * 1024 * 1024; let from = 0; const parts = []; let length = Infinity, w_ = 0, h_ = 0; while (from < length) { const k = await page.evaluate(([f, c]) => window.__DTE__.pixels(f, c), [from, chunk]); length = k.length; w_ = k.width; h_ = k.height; parts.push(Buffer.from(k.base64, 'base64')); from = k.to; } writePng(join(OUT, `${tag}_${name}.png`), { width: w_, height: h_, data: Buffer.concat(parts) }); }
+    rec.stations.push({ name, eye: [e[0], 0.45, e[1]], lookAt: [t[0], -1.2, t[1]], ...q }); console.log(name, JSON.stringify(q));
+  }
+  rec.total = { rays: total, nothingMet: none, missesDownward: down }; console.log('total', JSON.stringify(rec.total));
+} else if (mode === 'outside') {
+  // the cliffs seen from outside the canyon and from above it: pictures unmarked, and rays over each picture
+  // counting where the first surface met is the cliffs' skin seen from within (an opening in the skin)
+  await page.goto(`${server.url}?mode=capture&tier=film&scene=blockout`);
+  await page.evaluate(() => window.__DTE__.ready);
+  await page.evaluate(([w, h]) => window.__DTE__.setFormat(w, h), [W, H]);
+  rec.still = await page.evaluate(() => { const r = window.__DTE__.still('exterior.camp'); return { view: r.view }; });
+  const views = [['from_camp_to_mouth', [14, 1.2, 41], [4.6, 3, 28.5], 50], ['east_of_mouth', [16, 2.5, 26], [2, 4, 22], 50], ['west_of_slot', [-22, 9, 30], [0, 5, 18], 50], ['over_slot_down', [0.5, 46, 17], [0, 0, 17.2], 50], ['over_mouth_down', [6, 40, 30], [3, 0, 25], 50], ['high_from_camp', [22, 22, 48], [0, 4, 16], 45]];
+  for (const [name, p, l, fov] of views) {
+    const set = await page.evaluate(([pp, ll, f]) => { const c = window.__DTE__.setCamera(pp, ll, f); window.__DTE__.draw(); return c; }, [p, l, fov]);
+    const q = await page.evaluate(() => { let n = 0, cliff = 0, within = 0, none = 0; for (let j = 0; j < 14; j++) for (let i = 0; i < 24; i++) { const r = window.__RAY__.cast(-0.96 + (1.92 * i) / 23, -0.92 + (1.84 * j) / 13, 1); n++; const h = r.hits[0]; if (!h) { none++; continue; } if (/camp_canyon_cliffs_hero/.test(h.mesh)) { cliff++; if (!h.facesEye) within++; } } return { rays: n, firstIsCliff: cliff, cliffSeenFromWithin: within, nothingMet: none }; });
+    const chunk = 6 * 1024 * 1024; let from = 0; const parts = []; let length = Infinity, w_ = 0, h_ = 0;
+    while (from < length) { const k = await page.evaluate(([f, c]) => window.__DTE__.pixels(f, c), [from, chunk]); length = k.length; w_ = k.width; h_ = k.height; parts.push(Buffer.from(k.base64, 'base64')); from = k.to; }
+    writePng(join(OUT, `${tag}_${name}.png`), { width: w_, height: h_, data: Buffer.concat(parts) });
+    rec.stations.push({ name, position: p, lookAt: l, vfov: fov, set, ...q }); console.log(name, JSON.stringify(q));
+  }
+} else {
+  await page.goto(`${server.url}?mode=capture&tier=film&scene=blockout`);
+  await page.evaluate(() => window.__DTE__.ready);
+  await page.evaluate(([w, h]) => window.__DTE__.setFormat(w, h), [W, H]);
+  rec.still = await page.evaluate(() => { const r = window.__DTE__.still('exterior.front'); return { view: r.view, samples: r.samples }; });
+  const door = [0, 1.0, 0.5];
+  const stations = [['in_z20', [0, 0.45, 20], door], ['in_z18', [0, 0.45, 18], door], ['in_z16.9', [0, 0.45, 16.9], door], ['in_z13.5', [0, 0.45, 13.5], door], ['in_z11', [0, 0.45, 11], door], ['out_z11', [0, 0.45, 11], [0, 0.45, 23]], ['out_z18', [0, 0.45, 18], [0, 0.45, 30]], ['out_z20', [0, 0.45, 20], [0, 0.45, 32]]];
+  for (const [name, p, l] of stations) {
+    const set = await page.evaluate(([pp, ll]) => { const c = window.__DTE__.setCamera(pp, ll, 54.9); window.__DTE__.draw(); return c; }, [p, l]);
+    const r = await rays();
+    const chunk = 6 * 1024 * 1024; let from = 0; const parts = []; let length = Infinity, w_ = 0, h_ = 0;
+    while (from < length) { const q = await page.evaluate(([f, c]) => window.__DTE__.pixels(f, c), [from, chunk]); length = q.length; w_ = q.width; h_ = q.height; parts.push(Buffer.from(q.base64, 'base64')); from = q.to; }
+    writePng(join(OUT, `${tag}_${name}.png`), { width: w_, height: h_, data: Buffer.concat(parts) });
+    rec.stations.push({ name, set, ...r }); console.log(name, brief(r));
+  }
+}
+rec.wallSeconds = (Date.now() - t0) / 1000; rec.console = b.consoleLines.filter((l) => /error/i.test(l)).slice(0, 10);
+writeFileSync(join(process.cwd(), 'out/work/route_r1', `probe_${tag}.json`), JSON.stringify(rec, null, 1));
+console.log('exit-ok', rec.wallSeconds);
+await b.browser.close(); await server.close();

@@ -1,0 +1,388 @@
+{
+ "dist": "dist",
+ "mode": "voids",
+ "tag": "rr3_voids2",
+ "build": null,
+ "stations": [
+  {
+   "name": "run11_left",
+   "eye": [
+    0,
+    0.45,
+    11
+   ],
+   "lookAt": [
+    -1.7,
+    -1.2,
+    9.8
+   ],
+   "rays": 96,
+   "nothingMet": 8,
+   "missesDownward": 8,
+   "misses": [
+    [
+     4,
+     6,
+     -0.2841
+    ],
+    [
+     5,
+     6,
+     -0.2917
+    ],
+    [
+     6,
+     6,
+     -0.2917
+    ],
+    [
+     4,
+     7,
+     -0.1636
+    ],
+    [
+     5,
+     7,
+     -0.1674
+    ],
+    [
+     6,
+     7,
+     -0.1674
+    ],
+    [
+     7,
+     7,
+     -0.1636
+    ],
+    [
+     8,
+     7,
+     -0.1565
+    ]
+   ],
+   "cliffSeenFromWithin": 0,
+   "firsts": {
+    "front_canyon_court_ground": 25,
+    "front_loose_rocks_hero": 12,
+    "front_sand_drifts_hero": 33,
+    "camp_canyon_cliffs_hero": 18
+   }
+  },
+  {
+   "name": "run11_right",
+   "eye": [
+    0,
+    0.45,
+    11
+   ],
+   "lookAt": [
+    1.7,
+    -1.2,
+    9.8
+   ],
+   "rays": 96,
+   "nothingMet": 6,
+   "missesDownward": 6,
+   "misses": [
+    [
+     6,
+     6,
+     -0.2917
+    ],
+    [
+     3,
+     7,
+     -0.1565
+    ],
+    [
+     4,
+     7,
+     -0.1636
+    ],
+    [
+     5,
+     7,
+     -0.1674
+    ],
+    [
+     6,
+     7,
+     -0.1674
+    ],
+    [
+     7,
+     7,
+     -0.1636
+    ]
+   ],
+   "cliffSeenFromWithin": 0,
+   "firsts": {
+    "front_sand_drifts_hero": 33,
+    "front_canyon_court_ground": 25,
+    "front_loose_rocks_hero": 3,
+    "camp_canyon_cliffs_hero": 29
+   }
+  },
+  {
+   "name": "run13_left",
+   "eye": [
+    0,
+    0.45,
+    13
+   ],
+   "lookAt": [
+    -1.7,
+    -1.2,
+    11.8
+   ],
+   "rays": 96,
+   "nothingMet": 6,
+   "missesDownward": 6,
+   "misses": [
+    [
+     6,
+     6,
+     -0.2917
+    ],
+    [
+     7,
+     6,
+     -0.2841
+    ],
+    [
+     6,
+     7,
+     -0.1674
+    ],
+    [
+     7,
+     7,
+     -0.1636
+    ],
+    [
+     8,
+     7,
+     -0.1565
+    ],
+    [
+     9,
+     7,
+     -0.1475
+    ]
+   ],
+   "cliffSeenFromWithin": 0,
+   "firsts": {
+    "camp_canyon_cliffs_hero": 35,
+    "front_canyon_court_ground": 33,
+    "front_sand_drifts_hero": 15,
+    "front_loose_rocks_hero": 7
+   }
+  },
+  {
+   "name": "run13_right",
+   "eye": [
+    0,
+    0.45,
+    13
+   ],
+   "lookAt": [
+    1.7,
+    -1.2,
+    11.8
+   ],
+   "rays": 96,
+   "nothingMet": 1,
+   "missesDownward": 1,
+   "misses": [
+    [
+     3,
+     7,
+     -0.1565
+    ]
+   ],
+   "cliffSeenFromWithin": 0,
+   "firsts": {
+    "front_canyon_court_ground": 18,
+    "front_sand_drifts_hero": 30,
+    "camp_canyon_cliffs_hero": 45,
+    "front_loose_rocks_hero": 2
+   }
+  },
+  {
+   "name": "run15_left",
+   "eye": [
+    0,
+    0.45,
+    15
+   ],
+   "lookAt": [
+    -1.7,
+    -1.2,
+    13.8
+   ],
+   "rays": 96,
+   "nothingMet": 2,
+   "missesDownward": 2,
+   "misses": [
+    [
+     8,
+     7,
+     -0.1565
+    ],
+    [
+     9,
+     7,
+     -0.1475
+    ]
+   ],
+   "cliffSeenFromWithin": 0,
+   "firsts": {
+    "camp_canyon_cliffs_hero": 44,
+    "front_sand_drifts_hero": 21,
+    "front_canyon_court_ground": 27,
+    "front_loose_rocks_hero": 2
+   }
+  },
+  {
+   "name": "run15_right",
+   "eye": [
+    0,
+    0.45,
+    15
+   ],
+   "lookAt": [
+    1.7,
+    -1.2,
+    13.8
+   ],
+   "rays": 96,
+   "nothingMet": 0,
+   "missesDownward": 0,
+   "misses": [],
+   "cliffSeenFromWithin": 0,
+   "firsts": {
+    "front_canyon_court_ground": 15,
+    "front_sand_drifts_hero": 27,
+    "camp_canyon_cliffs_hero": 51,
+    "front_loose_rocks_hero": 3
+   }
+  },
+  {
+   "name": "run23_left",
+   "eye": [
+    0.573576436351046,
+    0.45,
+    22.81915204428899
+   ],
+   "lookAt": [
+    -1.7,
+    -1.2,
+    21.8
+   ],
+   "rays": 96,
+   "nothingMet": 1,
+   "missesDownward": 1,
+   "misses": [
+    [
+     2,
+     5,
+     -0.2968
+    ]
+   ],
+   "cliffSeenFromWithin": 0,
+   "firsts": {
+    "camp_canyon_cliffs_hero": 58,
+    "front_canyon_court_ground": 37
+   }
+  },
+  {
+   "name": "run23_right",
+   "eye": [
+    0.573576436351046,
+    0.45,
+    22.81915204428899
+   ],
+   "lookAt": [
+    1.7,
+    -1.2,
+    21.8
+   ],
+   "rays": 96,
+   "nothingMet": 0,
+   "missesDownward": 0,
+   "misses": [],
+   "cliffSeenFromWithin": 0,
+   "firsts": {
+    "front_canyon_court_ground": 51,
+    "camp_canyon_cliffs_hero": 45
+   }
+  },
+  {
+   "name": "run29_left",
+   "eye": [
+    4.015035054457322,
+    0.45,
+    27.734064310022944
+   ],
+   "lookAt": [
+    1.9341848555447814,
+    -1.2,
+    27.726161798672933
+   ],
+   "rays": 96,
+   "nothingMet": 2,
+   "missesDownward": 2,
+   "misses": [
+    [
+     0,
+     0,
+     -0.7005
+    ],
+    [
+     0,
+     1,
+     -0.6399
+    ]
+   ],
+   "cliffSeenFromWithin": 0,
+   "firsts": {
+    "camp_canyon_cliffs_hero": 57,
+    "front_canyon_court_ground": 37
+   }
+  },
+  {
+   "name": "run29_right",
+   "eye": [
+    4.015035054457322,
+    0.45,
+    27.734064310022944
+   ],
+   "lookAt": [
+    4.719301806127353,
+    -1.2,
+    25.776001915079377
+   ],
+   "rays": 96,
+   "nothingMet": 0,
+   "missesDownward": 0,
+   "misses": [],
+   "cliffSeenFromWithin": 0,
+   "firsts": {
+    "front_canyon_court_ground": 37,
+    "camp_canyon_cliffs_hero": 58,
+    "front_sand_drifts_hero": 1
+   }
+  }
+ ],
+ "still": {
+  "view": "exterior.front"
+ },
+ "total": {
+  "rays": 960,
+  "nothingMet": 26,
+  "missesDownward": 26
+ },
+ "wallSeconds": 78.951,
+ "console": []
+}

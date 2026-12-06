@@ -1,0 +1,199 @@
+{
+ "dist": "dist",
+ "mode": "outside",
+ "tag": "rr1_outside",
+ "build": null,
+ "stations": [
+  {
+   "name": "from_camp_to_mouth",
+   "position": [
+    14,
+    1.2,
+    41
+   ],
+   "lookAt": [
+    4.6,
+    3,
+    28.5
+   ],
+   "vfov": 50,
+   "set": {
+    "pos": [
+     14,
+     1.2,
+     41
+    ],
+    "lookAt": [
+     4.6,
+     3,
+     28.5
+    ],
+    "vfovDeg": 50
+   },
+   "rays": 336,
+   "firstIsCliff": 262,
+   "cliffSeenFromWithin": 1,
+   "nothingMet": 0
+  },
+  {
+   "name": "east_of_mouth",
+   "position": [
+    16,
+    2.5,
+    26
+   ],
+   "lookAt": [
+    2,
+    4,
+    22
+   ],
+   "vfov": 50,
+   "set": {
+    "pos": [
+     16,
+     2.5,
+     26
+    ],
+    "lookAt": [
+     2,
+     4,
+     22
+    ],
+    "vfovDeg": 50
+   },
+   "rays": 336,
+   "firstIsCliff": 335,
+   "cliffSeenFromWithin": 0,
+   "nothingMet": 0
+  },
+  {
+   "name": "west_of_slot",
+   "position": [
+    -22,
+    9,
+    30
+   ],
+   "lookAt": [
+    0,
+    5,
+    18
+   ],
+   "vfov": 50,
+   "set": {
+    "pos": [
+     -22,
+     9,
+     30
+    ],
+    "lookAt": [
+     0,
+     5,
+     18
+    ],
+    "vfovDeg": 50
+   },
+   "rays": 336,
+   "firstIsCliff": 333,
+   "cliffSeenFromWithin": 0,
+   "nothingMet": 1
+  },
+  {
+   "name": "over_slot_down",
+   "position": [
+    0.5,
+    46,
+    17
+   ],
+   "lookAt": [
+    0,
+    0,
+    17.2
+   ],
+   "vfov": 50,
+   "set": {
+    "pos": [
+     0.5,
+     46,
+     17
+    ],
+    "lookAt": [
+     0,
+     0,
+     17.2
+    ],
+    "vfovDeg": 50
+   },
+   "rays": 336,
+   "firstIsCliff": 155,
+   "cliffSeenFromWithin": 0,
+   "nothingMet": 76
+  },
+  {
+   "name": "over_mouth_down",
+   "position": [
+    6,
+    40,
+    30
+   ],
+   "lookAt": [
+    3,
+    0,
+    25
+   ],
+   "vfov": 50,
+   "set": {
+    "pos": [
+     6,
+     40,
+     30
+    ],
+    "lookAt": [
+     3,
+     0,
+     25
+    ],
+    "vfovDeg": 50
+   },
+   "rays": 336,
+   "firstIsCliff": 215,
+   "cliffSeenFromWithin": 0,
+   "nothingMet": 8
+  },
+  {
+   "name": "high_from_camp",
+   "position": [
+    22,
+    22,
+    48
+   ],
+   "lookAt": [
+    0,
+    4,
+    16
+   ],
+   "vfov": 45,
+   "set": {
+    "pos": [
+     22,
+     22,
+     48
+    ],
+    "lookAt": [
+     0,
+     4,
+     16
+    ],
+    "vfovDeg": 45
+   },
+   "rays": 336,
+   "firstIsCliff": 308,
+   "cliffSeenFromWithin": 0,
+   "nothingMet": 1
+  }
+ ],
+ "still": {
+  "view": "exterior.camp"
+ },
+ "wallSeconds": 75.156,
+ "console": []
+}

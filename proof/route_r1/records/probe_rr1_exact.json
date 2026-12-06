@@ -1,0 +1,5357 @@
+{
+ "dist": "dist",
+ "mode": "exact",
+ "tag": "rr1_exact",
+ "build": null,
+ "stations": [
+  {
+   "name": "in_z20",
+   "walker": {
+    "x": 0.6515030761391304,
+    "y": -1.2,
+    "z": 19.995982547255654,
+    "eyeY": 0.44999999999999996,
+    "yaw": -0.0011281086849090904,
+    "pitch": -0.1,
+    "tick": 1382,
+    "area": "2"
+   },
+   "camera": {
+    "position": [
+     0.6515,
+     0.45,
+     19.996
+    ],
+    "forward": [
+     0.0011,
+     -0.0998,
+     -0.995
+    ],
+    "up": [
+     0.0001,
+     0.995,
+     -0.0998
+    ],
+    "vfovDeg": 42.99566141876367,
+    "aspect": 1.77778,
+    "near": 0.05,
+    "far": 360,
+    "parent": null,
+    "matrixWorld": [
+     1,
+     0,
+     0.00113,
+     0,
+     0.00011,
+     0.995,
+     -0.09983,
+     0,
+     -0.00112,
+     0.09983,
+     0.995,
+     0,
+     0.6515,
+     0.45,
+     19.99598,
+     1
+    ]
+   },
+   "centre": {
+    "origin": [
+     0.6515,
+     0.45,
+     19.996
+    ],
+    "direction": [
+     0.0011,
+     -0.0998,
+     -0.995
+    ],
+    "meshesTested": 52,
+    "trianglesTested": 91107,
+    "hitCount": 11,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 13.8403,
+     "point": [
+      0.667,
+      -0.9317,
+      6.2248
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+     "unit": "front",
+     "standin": true,
+     "material": "front_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 2304
+    },
+    "hits": [
+     {
+      "distance": 13.8403,
+      "point": [
+       0.667,
+       -0.9317,
+       6.2248
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+      "unit": "front",
+      "standin": true,
+      "material": "front_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 2304
+     },
+     {
+      "distance": 16.1136,
+      "point": [
+       0.6696,
+       -1.1587,
+       3.9629
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     },
+     {
+      "distance": 19.5325,
+      "point": [
+       0.6734,
+       -1.5,
+       0.561
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     },
+     {
+      "distance": 76.3776,
+      "point": [
+       0.7372,
+       -7.175,
+       -56
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_5_bridge / bridge_shaft_void",
+      "unit": "bridge",
+      "standin": true,
+      "material": "bridge_shaft_void",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "040404",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 60
+     },
+     {
+      "distance": 76.3776,
+      "point": [
+       0.7372,
+       -7.175,
+       -56
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_5_bridge / bk_bridge_shell / bk_bridge_shell_1",
+      "unit": "bridge_keyroom",
+      "standin": false,
+      "material": "bk_sandstone_blocks",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "908c86",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 1398
+     },
+     {
+      "distance": 76.4379,
+      "point": [
+       0.7373,
+       -7.1811,
+       -56.06
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_5_bridge / bridge_shaft_void",
+      "unit": "bridge",
+      "standin": true,
+      "material": "bridge_shaft_void",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "040404",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 60
+     }
+    ]
+   },
+   "left": {
+    "origin": [
+     0.6515,
+     0.45,
+     19.996
+    ],
+    "direction": [
+     -0.3863,
+     -0.092,
+     -0.9178
+    ],
+    "meshesTested": 23,
+    "trianglesTested": 34376,
+    "hitCount": 2,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 5.433,
+     "point": [
+      -1.4472,
+      -0.0501,
+      15.0097
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 13088
+    },
+    "hits": [
+     {
+      "distance": 5.433,
+      "point": [
+       -1.4472,
+       -0.0501,
+       15.0097
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 9.8151,
+      "point": [
+       -3.14,
+       -0.4534,
+       10.9879
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     }
+    ]
+   },
+   "right": {
+    "origin": [
+     0.6515,
+     0.45,
+     19.996
+    ],
+    "direction": [
+     0.3884,
+     -0.092,
+     -0.9169
+    ],
+    "meshesTested": 18,
+    "trianglesTested": 31740,
+    "hitCount": 2,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 2.146,
+     "point": [
+      1.4849,
+      0.2525,
+      18.0283
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 13088
+    },
+    "hits": [
+     {
+      "distance": 2.146,
+      "point": [
+       1.4849,
+       0.2525,
+       18.0283
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 12.0223,
+      "point": [
+       5.3205,
+       -0.6565,
+       8.9728
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     }
+    ]
+   },
+   "low": {
+    "origin": [
+     0.6515,
+     0.45,
+     19.996
+    ],
+    "direction": [
+     0.0011,
+     -0.3607,
+     -0.9327
+    ],
+    "meshesTested": 20,
+    "trianglesTested": 32408,
+    "hitCount": 3,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 4.6675,
+     "point": [
+      0.6564,
+      -1.2336,
+      15.6427
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+     "unit": "front",
+     "standin": true,
+     "material": "front_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 2304
+    },
+    "hits": [
+     {
+      "distance": 4.6675,
+      "point": [
+       0.6564,
+       -1.2336,
+       15.6427
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+      "unit": "front",
+      "standin": true,
+      "material": "front_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 2304
+     },
+     {
+      "distance": 4.7006,
+      "point": [
+       0.6564,
+       -1.2455,
+       15.6119
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     },
+     {
+      "distance": 5.4061,
+      "point": [
+       0.6572,
+       -1.5,
+       14.9538
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     }
+    ]
+   },
+   "eyeInside": [],
+   "scenes": 20,
+   "renderers": 1
+  },
+  {
+   "name": "in_z18",
+   "walker": {
+    "x": 0.09182143652216881,
+    "y": -1.2,
+    "z": 18.02756411221875,
+    "eyeY": 0.44999999999999996,
+    "yaw": 0.0013718913150908563,
+    "pitch": -0.1,
+    "tick": 1525,
+    "area": "2"
+   },
+   "camera": {
+    "position": [
+     0.0918,
+     0.45,
+     18.0276
+    ],
+    "forward": [
+     -0.0014,
+     -0.0998,
+     -0.995
+    ],
+    "up": [
+     -0.0001,
+     0.995,
+     -0.0998
+    ],
+    "vfovDeg": 42.99566141876367,
+    "aspect": 1.77778,
+    "near": 0.05,
+    "far": 360,
+    "parent": null,
+    "matrixWorld": [
+     1,
+     0,
+     -0.00137,
+     0,
+     -0.00014,
+     0.995,
+     -0.09983,
+     0,
+     0.00137,
+     0.09983,
+     0.995,
+     0,
+     0.09182,
+     0.45,
+     18.02756,
+     1
+    ]
+   },
+   "centre": {
+    "origin": [
+     0.0918,
+     0.45,
+     18.0276
+    ],
+    "direction": [
+     -0.0014,
+     -0.0998,
+     -0.995
+    ],
+    "meshesTested": 53,
+    "trianglesTested": 91383,
+    "hitCount": 13,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 13.1468,
+     "point": [
+      0.0739,
+      -0.8625,
+      4.9465
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+     "unit": "front",
+     "standin": true,
+     "material": "front_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 2304
+    },
+    "hits": [
+     {
+      "distance": 13.1468,
+      "point": [
+       0.0739,
+       -0.8625,
+       4.9465
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+      "unit": "front",
+      "standin": true,
+      "material": "front_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 2304
+     },
+     {
+      "distance": 16.9023,
+      "point": [
+       0.0687,
+       -1.2374,
+       1.2097
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     },
+     {
+      "distance": 18.1181,
+      "point": [
+       0.0671,
+       -1.3588,
+       0
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     },
+     {
+      "distance": 74.3993,
+      "point": [
+       -0.0097,
+       -6.9775,
+       -56
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_5_bridge / bridge_shaft_void",
+      "unit": "bridge",
+      "standin": true,
+      "material": "bridge_shaft_void",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "040404",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 60
+     },
+     {
+      "distance": 74.3993,
+      "point": [
+       -0.0097,
+       -6.9775,
+       -56
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_5_bridge / bk_bridge_shell / bk_bridge_shell_1",
+      "unit": "bridge_keyroom",
+      "standin": false,
+      "material": "bk_sandstone_blocks",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "908c86",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 1398
+     },
+     {
+      "distance": 74.4596,
+      "point": [
+       -0.0098,
+       -6.9836,
+       -56.06
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_5_bridge / bridge_shaft_void",
+      "unit": "bridge",
+      "standin": true,
+      "material": "bridge_shaft_void",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "040404",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 60
+     }
+    ]
+   },
+   "left": {
+    "origin": [
+     0.0918,
+     0.45,
+     18.0276
+    ],
+    "direction": [
+     -0.3886,
+     -0.092,
+     -0.9168
+    ],
+    "meshesTested": 23,
+    "trianglesTested": 34376,
+    "hitCount": 2,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 4.2222,
+     "point": [
+      -1.5489,
+      0.0614,
+      14.1567
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 13088
+    },
+    "hits": [
+     {
+      "distance": 4.2222,
+      "point": [
+       -1.5489,
+       0.0614,
+       14.1567
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 7.5051,
+      "point": [
+       -2.8246,
+       -0.2408,
+       11.1469
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     }
+    ]
+   },
+   "right": {
+    "origin": [
+     0.0918,
+     0.45,
+     18.0276
+    ],
+    "direction": [
+     0.3861,
+     -0.092,
+     -0.9179
+    ],
+    "meshesTested": 20,
+    "trianglesTested": 32408,
+    "hitCount": 2,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 3.38,
+     "point": [
+      1.3967,
+      0.1389,
+      14.9252
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 13088
+    },
+    "hits": [
+     {
+      "distance": 3.38,
+      "point": [
+       1.3967,
+       0.1389,
+       14.9252
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 8.5771,
+      "point": [
+       3.4032,
+       -0.3394,
+       10.1549
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     }
+    ]
+   },
+   "low": {
+    "origin": [
+     0.0918,
+     0.45,
+     18.0276
+    ],
+    "direction": [
+     -0.0013,
+     -0.3607,
+     -0.9327
+    ],
+    "meshesTested": 20,
+    "trianglesTested": 32408,
+    "hitCount": 3,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 4.6354,
+     "point": [
+      0.0859,
+      -1.222,
+      13.7042
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+     "unit": "front",
+     "standin": true,
+     "material": "front_rippled_sand",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "e3b17e",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 784
+    },
+    "hits": [
+     {
+      "distance": 4.6354,
+      "point": [
+       0.0859,
+       -1.222,
+       13.7042
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     },
+     {
+      "distance": 4.7325,
+      "point": [
+       0.0858,
+       -1.257,
+       13.6137
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+      "unit": "front",
+      "standin": true,
+      "material": "front_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 2304
+     },
+     {
+      "distance": 5.4061,
+      "point": [
+       0.0849,
+       -1.5,
+       12.9854
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     }
+    ]
+   },
+   "eyeInside": [],
+   "scenes": 20,
+   "renderers": 1
+  },
+  {
+   "name": "in_z11",
+   "walker": {
+    "x": 0.002696490761725887,
+    "y": -1.2,
+    "z": 10.943215009016756,
+    "eyeY": 0.44999999999999996,
+    "yaw": 0.0013718913150908563,
+    "pitch": -0.1,
+    "tick": 1791,
+    "area": "2"
+   },
+   "camera": {
+    "position": [
+     0.0027,
+     0.45,
+     10.9432
+    ],
+    "forward": [
+     -0.0014,
+     -0.0998,
+     -0.995
+    ],
+    "up": [
+     -0.0001,
+     0.995,
+     -0.0998
+    ],
+    "vfovDeg": 42.99566141876367,
+    "aspect": 1.77778,
+    "near": 0.05,
+    "far": 360,
+    "parent": null,
+    "matrixWorld": [
+     1,
+     0,
+     -0.00137,
+     0,
+     -0.00014,
+     0.995,
+     -0.09983,
+     0,
+     0.00137,
+     0.09983,
+     0.995,
+     0,
+     0.0027,
+     0.45,
+     10.94322,
+     1
+    ]
+   },
+   "centre": {
+    "origin": [
+     0.0027,
+     0.45,
+     10.9432
+    ],
+    "direction": [
+     -0.0014,
+     -0.0998,
+     -0.995
+    ],
+    "meshesTested": 55,
+    "trianglesTested": 91441,
+    "hitCount": 16,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 9.1621,
+     "point": [
+      -0.0098,
+      -0.4647,
+      1.8269
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+     "unit": "front",
+     "standin": true,
+     "material": "front_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 2304
+    },
+    "hits": [
+     {
+      "distance": 9.1621,
+      "point": [
+       -0.0098,
+       -0.4647,
+       1.8269
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+      "unit": "front",
+      "standin": true,
+      "material": "front_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 2304
+     },
+     {
+      "distance": 37.4013,
+      "point": [
+       -0.0484,
+       -3.2839,
+       -26.2712
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_3_ramp / ramp_architecture_baked / Scene / ramp_arch / ramp_arch_1",
+      "unit": "ramp",
+      "standin": false,
+      "material": "ramp_floor",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ded2ca",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 28
+     },
+     {
+      "distance": 38.7145,
+      "point": [
+       -0.0502,
+       -3.415,
+       -27.5778
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_3_ramp / ramp_architecture_baked / Scene / ramp_arch / ramp_arch_5",
+      "unit": "ramp",
+      "standin": false,
+      "material": "ramp_stone",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 84
+     },
+     {
+      "distance": 39.0584,
+      "point": [
+       -0.0506,
+       -3.4493,
+       -27.92
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_3_ramp / ramp_architecture_baked / Scene / ramp_arch / ramp_arch_5",
+      "unit": "ramp",
+      "standin": false,
+      "material": "ramp_stone",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 84
+     },
+     {
+      "distance": 39.4157,
+      "point": [
+       -0.0511,
+       -3.485,
+       -28.2755
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_4_pillars / blender_asset_hall_pillars / hall_pillars",
+      "unit": "pillars",
+      "standin": true,
+      "material": "hall_pillars_baked_pbr",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13730
+     },
+     {
+      "distance": 39.435,
+      "point": [
+       -0.0511,
+       -3.4869,
+       -28.2948
+      ],
+      "mesh": "Scene / desert-tomb-blockout / corridors_built / corridors_portals_major",
+      "unit": "corridors",
+      "standin": true,
+      "material": "corridors_portals_major",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 3259
+     }
+    ]
+   },
+   "left": {
+    "origin": [
+     0.0027,
+     0.45,
+     10.9432
+    ],
+    "direction": [
+     -0.3886,
+     -0.092,
+     -0.9168
+    ],
+    "meshesTested": 25,
+    "trianglesTested": 37350,
+    "hitCount": 0,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": null,
+    "hits": []
+   },
+   "right": {
+    "origin": [
+     0.0027,
+     0.45,
+     10.9432
+    ],
+    "direction": [
+     0.3861,
+     -0.092,
+     -0.9179
+    ],
+    "meshesTested": 22,
+    "trianglesTested": 35382,
+    "hitCount": 1,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 8.3103,
+     "point": [
+      3.211,
+      -0.3149,
+      3.3155
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+     "unit": "front",
+     "standin": true,
+     "material": "front_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 2304
+    },
+    "hits": [
+     {
+      "distance": 8.3103,
+      "point": [
+       3.211,
+       -0.3149,
+       3.3155
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+      "unit": "front",
+      "standin": true,
+      "material": "front_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 2304
+     }
+    ]
+   },
+   "low": {
+    "origin": [
+     0.0027,
+     0.45,
+     10.9432
+    ],
+    "direction": [
+     -0.0013,
+     -0.3607,
+     -0.9327
+    ],
+    "meshesTested": 22,
+    "trianglesTested": 33144,
+    "hitCount": 3,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 4.2781,
+     "point": [
+      -0.0028,
+      -1.0931,
+      6.9531
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+     "unit": "front",
+     "standin": true,
+     "material": "front_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 2304
+    },
+    "hits": [
+     {
+      "distance": 4.2781,
+      "point": [
+       -0.0028,
+       -1.0931,
+       6.9531
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+      "unit": "front",
+      "standin": true,
+      "material": "front_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 2304
+     },
+     {
+      "distance": 4.5882,
+      "point": [
+       -0.0032,
+       -1.205,
+       6.6639
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     },
+     {
+      "distance": 5.4061,
+      "point": [
+       -0.0042,
+       -1.5,
+       5.9011
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     }
+    ]
+   },
+   "eyeInside": [],
+   "scenes": 20,
+   "renderers": 1
+  },
+  {
+   "name": "out_z11",
+   "walker": {
+    "x": 0.002696490761725887,
+    "y": -1.2,
+    "z": 10.943215009016756,
+    "eyeY": 0.44999999999999996,
+    "yaw": 3.141371891315091,
+    "pitch": -0.1,
+    "tick": 1820,
+    "area": "2"
+   },
+   "camera": {
+    "position": [
+     0.0027,
+     0.45,
+     10.9432
+    ],
+    "forward": [
+     -0.0002,
+     -0.0998,
+     0.995
+    ],
+    "up": [
+     0,
+     0.995,
+     0.0998
+    ],
+    "vfovDeg": 42.99566141876367,
+    "aspect": 1.77778,
+    "near": 0.05,
+    "far": 360,
+    "parent": null,
+    "matrixWorld": [
+     -1,
+     0,
+     -0.00022,
+     0,
+     -0.00002,
+     0.995,
+     0.09983,
+     0,
+     0.00022,
+     0.09983,
+     -0.995,
+     0,
+     0.0027,
+     0.45,
+     10.94322,
+     1
+    ]
+   },
+   "centre": {
+    "origin": [
+     0.0027,
+     0.45,
+     10.9432
+    ],
+    "direction": [
+     -0.0002,
+     -0.0998,
+     0.995
+    ],
+    "meshesTested": 47,
+    "trianglesTested": 91303,
+    "hitCount": 4,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 14.069,
+     "point": [
+      -0.0004,
+      -0.9546,
+      24.9419
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 13088
+    },
+    "hits": [
+     {
+      "distance": 14.069,
+      "point": [
+       -0.0004,
+       -0.9546,
+       24.9419
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 20.0119,
+      "point": [
+       -0.0017,
+       -1.5479,
+       30.8552
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 20.3921,
+      "point": [
+       -0.0018,
+       -1.5858,
+       31.2335
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 21.442,
+      "point": [
+       -0.002,
+       -1.6906,
+       32.2781
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     }
+    ]
+   },
+   "left": {
+    "origin": [
+     0.0027,
+     0.45,
+     10.9432
+    ],
+    "direction": [
+     0.3871,
+     -0.092,
+     0.9174
+    ],
+    "meshesTested": 25,
+    "trianglesTested": 37010,
+    "hitCount": 6,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 3.7085,
+     "point": [
+      1.4384,
+      0.1087,
+      14.3455
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 13088
+    },
+    "hits": [
+     {
+      "distance": 3.7085,
+      "point": [
+       1.4384,
+       0.1087,
+       14.3455
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 8.1152,
+      "point": [
+       3.1443,
+       -0.2969,
+       18.3883
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 12.9414,
+      "point": [
+       5.0127,
+       -0.7411,
+       22.816
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 17.0831,
+      "point": [
+       6.616,
+       -1.1223,
+       26.6156
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 18.1028,
+      "point": [
+       7.0108,
+       -1.2162,
+       27.5511
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 19.2381,
+      "point": [
+       7.4503,
+       -1.3207,
+       28.5927
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     }
+    ]
+   },
+   "right": {
+    "origin": [
+     0.0027,
+     0.45,
+     10.9432
+    ],
+    "direction": [
+     -0.3875,
+     -0.092,
+     0.9172
+    ],
+    "meshesTested": 21,
+    "trianglesTested": 34922,
+    "hitCount": 4,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 3.8802,
+     "point": [
+      -1.501,
+      0.0929,
+      14.5024
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 13088
+    },
+    "hits": [
+     {
+      "distance": 3.8802,
+      "point": [
+       -1.501,
+       0.0929,
+       14.5024
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 11.0678,
+      "point": [
+       -4.2864,
+       -0.5687,
+       21.0951
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 15.7079,
+      "point": [
+       -6.0846,
+       -0.9958,
+       25.3513
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 33.2167,
+      "point": [
+       -12.8699,
+       -2.6073,
+       41.4112
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     }
+    ]
+   },
+   "low": {
+    "origin": [
+     0.0027,
+     0.45,
+     10.9432
+    ],
+    "direction": [
+     -0.0002,
+     -0.3607,
+     0.9327
+    ],
+    "meshesTested": 22,
+    "trianglesTested": 35382,
+    "hitCount": 3,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 4.5071,
+     "point": [
+      0.0018,
+      -1.1757,
+      15.1469
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+     "unit": "front",
+     "standin": true,
+     "material": "front_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 2304
+    },
+    "hits": [
+     {
+      "distance": 4.5071,
+      "point": [
+       0.0018,
+       -1.1757,
+       15.1469
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero",
+      "unit": "front",
+      "standin": true,
+      "material": "front_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 2304
+     },
+     {
+      "distance": 4.7124,
+      "point": [
+       0.0017,
+       -1.2498,
+       15.3384
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     },
+     {
+      "distance": 5.4061,
+      "point": [
+       0.0016,
+       -1.5,
+       15.9854
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     }
+    ]
+   },
+   "eyeInside": [],
+   "scenes": 20,
+   "renderers": 1
+  },
+  {
+   "name": "out_z18",
+   "walker": {
+    "x": 0.0002657245545538016,
+    "y": -1.2,
+    "z": 18.028213561709588,
+    "eyeY": 0.44999999999999996,
+    "yaw": 3.141371891315091,
+    "pitch": -0.1,
+    "tick": 2044,
+    "area": "2"
+   },
+   "camera": {
+    "position": [
+     0.0003,
+     0.45,
+     18.0282
+    ],
+    "forward": [
+     -0.0002,
+     -0.0998,
+     0.995
+    ],
+    "up": [
+     0,
+     0.995,
+     0.0998
+    ],
+    "vfovDeg": 42.99566141876367,
+    "aspect": 1.77778,
+    "near": 0.05,
+    "far": 360,
+    "parent": null,
+    "matrixWorld": [
+     -1,
+     0,
+     -0.00022,
+     0,
+     -0.00002,
+     0.995,
+     0.09983,
+     0,
+     0.00022,
+     0.09983,
+     -0.995,
+     0,
+     0.00027,
+     0.45,
+     18.02821,
+     1
+    ]
+   },
+   "centre": {
+    "origin": [
+     0.0003,
+     0.45,
+     18.0282
+    ],
+    "direction": [
+     -0.0002,
+     -0.0998,
+     0.995
+    ],
+    "meshesTested": 44,
+    "trianglesTested": 90891,
+    "hitCount": 4,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 6.8972,
+     "point": [
+      -0.0012,
+      -0.2386,
+      24.8909
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 13088
+    },
+    "hits": [
+     {
+      "distance": 6.8972,
+      "point": [
+       -0.0012,
+       -0.2386,
+       24.8909
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 11.3165,
+      "point": [
+       -0.0022,
+       -0.6798,
+       29.2881
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 13.0485,
+      "point": [
+       -0.0026,
+       -0.8527,
+       31.0115
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 14.2729,
+      "point": [
+       -0.0029,
+       -0.9749,
+       32.2298
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     }
+    ]
+   },
+   "left": {
+    "origin": [
+     0.0003,
+     0.45,
+     18.0282
+    ],
+    "direction": [
+     0.3871,
+     -0.092,
+     0.9174
+    ],
+    "meshesTested": 23,
+    "trianglesTested": 36250,
+    "hitCount": 2,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 13.7869,
+     "point": [
+      5.3376,
+      -0.819,
+      30.6766
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_desert_haze_wisps",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_desert_haze",
+     "side": "double",
+     "facesEye": false,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      3,
+      0,
+      0.12
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      3,
+      0,
+      0.12,
+      1
+     ],
+     "triangles": 160
+    },
+    "hits": [
+     {
+      "distance": 13.7869,
+      "point": [
+       5.3376,
+       -0.819,
+       30.6766
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_desert_haze_wisps",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_desert_haze",
+      "side": "double",
+      "facesEye": false,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       3,
+       0,
+       0.12
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       3,
+       0,
+       0.12,
+       1
+      ],
+      "triangles": 160
+     },
+     {
+      "distance": 17.9269,
+      "point": [
+       6.9403,
+       -1.2,
+       34.4747
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_sand_terrain_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 3344
+     }
+    ]
+   },
+   "right": {
+    "origin": [
+     0.0003,
+     0.45,
+     18.0282
+    ],
+    "direction": [
+     -0.3875,
+     -0.092,
+     0.9172
+    ],
+    "meshesTested": 21,
+    "trianglesTested": 34922,
+    "hitCount": 2,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 5.8328,
+     "point": [
+      -2.2601,
+      -0.0869,
+      23.3783
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 13088
+    },
+    "hits": [
+     {
+      "distance": 5.8328,
+      "point": [
+       -2.2601,
+       -0.0869,
+       23.3783
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 22.7829,
+      "point": [
+       -8.8289,
+       -1.647,
+       38.9259
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     }
+    ]
+   },
+   "low": {
+    "origin": [
+     0.0003,
+     0.45,
+     18.0282
+    ],
+    "direction": [
+     -0.0002,
+     -0.3607,
+     0.9327
+    ],
+    "meshesTested": 20,
+    "trianglesTested": 34282,
+    "hitCount": 4,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 4.5744,
+     "point": [
+      -0.0007,
+      -1.2,
+      22.2946
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+     "unit": "front",
+     "standin": true,
+     "material": "front_rippled_sand",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "e3b17e",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 784
+    },
+    "hits": [
+     {
+      "distance": 4.5744,
+      "point": [
+       -0.0007,
+       -1.2,
+       22.2946
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     },
+     {
+      "distance": 5.4061,
+      "point": [
+       -0.0008,
+       -1.5,
+       23.0704
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_2_front / front_canyon_court_ground",
+      "unit": "front",
+      "standin": true,
+      "material": "front_rippled_sand",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "e3b17e",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 784
+     },
+     {
+      "distance": 7.2636,
+      "point": [
+       -0.0012,
+       -2.17,
+       24.8028
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 12.0597,
+      "point": [
+       -0.0022,
+       -3.9,
+       29.2761
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     }
+    ]
+   },
+   "eyeInside": [],
+   "scenes": 20,
+   "renderers": 1
+  },
+  {
+   "name": "out_z20",
+   "walker": {
+    "x": -0.00016476187761890455,
+    "y": -1.2,
+    "z": 19.978213514191964,
+    "eyeY": 0.44999999999999996,
+    "yaw": 3.141371891315091,
+    "pitch": -0.1,
+    "tick": 2153,
+    "area": "2"
+   },
+   "camera": {
+    "position": [
+     -0.0002,
+     0.45,
+     19.9782
+    ],
+    "forward": [
+     -0.0002,
+     -0.0998,
+     0.995
+    ],
+    "up": [
+     0,
+     0.995,
+     0.0998
+    ],
+    "vfovDeg": 42.99566141876367,
+    "aspect": 1.77778,
+    "near": 0.05,
+    "far": 360,
+    "parent": null,
+    "matrixWorld": [
+     -1,
+     0,
+     -0.00022,
+     0,
+     -0.00002,
+     0.995,
+     0.09983,
+     0,
+     0.00022,
+     0.09983,
+     -0.995,
+     0,
+     -0.00016,
+     0.45,
+     19.97821,
+     1
+    ]
+   },
+   "centre": {
+    "origin": [
+     -0.0002,
+     0.45,
+     19.9782
+    ],
+    "direction": [
+     -0.0002,
+     -0.0998,
+     0.995
+    ],
+    "meshesTested": 42,
+    "trianglesTested": 89483,
+    "hitCount": 4,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 4.9225,
+     "point": [
+      -0.0012,
+      -0.0414,
+      24.8761
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 13088
+    },
+    "hits": [
+     {
+      "distance": 4.9225,
+      "point": [
+       -0.0012,
+       -0.0414,
+       24.8761
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 9.4364,
+      "point": [
+       -0.0022,
+       -0.4921,
+       29.3674
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 11.0652,
+      "point": [
+       -0.0026,
+       -0.6547,
+       30.9881
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 12.3114,
+      "point": [
+       -0.0029,
+       -0.7791,
+       32.2281
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     }
+    ]
+   },
+   "left": {
+    "origin": [
+     -0.0002,
+     0.45,
+     19.9782
+    ],
+    "direction": [
+     0.3871,
+     -0.092,
+     0.9174
+    ],
+    "meshesTested": 22,
+    "trianglesTested": 33736,
+    "hitCount": 2,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 11.3303,
+     "point": [
+      4.3861,
+      -0.5928,
+      30.3728
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_desert_haze_wisps",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_desert_haze",
+     "side": "double",
+     "facesEye": false,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      3,
+      0,
+      0.12
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      3,
+      0,
+      0.12,
+      1
+     ],
+     "triangles": 160
+    },
+    "hits": [
+     {
+      "distance": 11.3303,
+      "point": [
+       4.3861,
+       -0.5928,
+       30.3728
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_desert_haze_wisps",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_desert_haze",
+      "side": "double",
+      "facesEye": false,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       3,
+       0,
+       0.12
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       3,
+       0,
+       0.12,
+       1
+      ],
+      "triangles": 160
+     },
+     {
+      "distance": 17.9269,
+      "point": [
+       6.9398,
+       -1.2,
+       36.4247
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_sand_terrain_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 3344
+     }
+    ]
+   },
+   "right": {
+    "origin": [
+     -0.0002,
+     0.45,
+     19.9782
+    ],
+    "direction": [
+     -0.3875,
+     -0.092,
+     0.9172
+    ],
+    "meshesTested": 19,
+    "trianglesTested": 31768,
+    "hitCount": 4,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 4.0174,
+     "point": [
+      -1.557,
+      0.0802,
+      23.6631
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 13088
+    },
+    "hits": [
+     {
+      "distance": 4.0174,
+      "point": [
+       -1.557,
+       0.0802,
+       23.6631
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 19.9592,
+      "point": [
+       -7.735,
+       -1.3871,
+       38.2858
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 20.0078,
+      "point": [
+       -7.7538,
+       -1.3915,
+       38.3304
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 20.9215,
+      "point": [
+       -8.1079,
+       -1.4756,
+       39.1685
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     }
+    ]
+   },
+   "low": {
+    "origin": [
+     -0.0002,
+     0.45,
+     19.9782
+    ],
+    "direction": [
+     -0.0002,
+     -0.3607,
+     0.9327
+    ],
+    "meshesTested": 19,
+    "trianglesTested": 34254,
+    "hitCount": 2,
+    "backFacesBeforeFirstDrawn": 0,
+    "firstDrawn": {
+     "distance": 5.2552,
+     "point": [
+      -0.0012,
+      -1.4456,
+      24.8797
+     ],
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "unit": "camp",
+     "standin": true,
+     "material": "camp_baked_matte",
+     "side": "front",
+     "facesEye": true,
+     "drawn": true,
+     "pastNear": true,
+     "color": "ffffff",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "triangles": 13088
+    },
+    "hits": [
+     {
+      "distance": 5.2552,
+      "point": [
+       -0.0012,
+       -1.4456,
+       24.8797
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": true,
+      "drawn": true,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     },
+     {
+      "distance": 12.0597,
+      "point": [
+       -0.0026,
+       -3.9,
+       31.2261
+      ],
+      "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+      "unit": "camp",
+      "standin": true,
+      "material": "camp_baked_matte",
+      "side": "front",
+      "facesEye": false,
+      "drawn": false,
+      "pastNear": true,
+      "color": "ffffff",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "matrixWorld": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      "triangles": 13088
+     }
+    ]
+   },
+   "eyeInside": [],
+   "scenes": 20,
+   "renderers": 1
+  }
+ ],
+ "start": {
+  "x": 25.556,
+  "y": -1.2,
+  "z": 55.011,
+  "eyeY": 0.44999999999999996,
+  "yaw": 1.383871891315091,
+  "pitch": -0.1,
+  "tick": 8,
+  "area": "1"
+ },
+ "reachedBend": true,
+ "creeps": [
+  {
+   "name": "in_z20",
+   "wantZ": 19.964,
+   "x": 0.6515,
+   "z": 19.996,
+   "presses": [
+    {
+     "key": "KeyW",
+     "ticks": 25,
+     "moved": 0.5066,
+     "z": 20.5777
+    },
+    {
+     "key": "KeyW",
+     "ticks": 25,
+     "moved": 0.5066,
+     "z": 20.071
+    },
+    {
+     "key": "KeyW",
+     "ticks": 4,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    },
+    {
+     "key": "KeyW",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0,
+     "z": 19.9209
+    },
+    {
+     "key": "KeyS",
+     "ticks": 1,
+     "moved": 0.0751,
+     "z": 19.996
+    }
+   ]
+  },
+  {
+   "name": "in_z18",
+   "wantZ": 18.014,
+   "x": 0.0918,
+   "z": 18.0276,
+   "presses": [
+    {
+     "key": "KeyW",
+     "ticks": 25,
+     "moved": 0.5417,
+     "z": 18.5259
+    },
+    {
+     "key": "KeyW",
+     "ticks": 20,
+     "moved": 0.4983,
+     "z": 18.0276
+    }
+   ]
+  },
+  {
+   "name": "in_z11",
+   "wantZ": 10.951,
+   "x": 0.0027,
+   "z": 10.9432,
+   "presses": [
+    {
+     "key": "KeyW",
+     "ticks": 25,
+     "moved": 0.5417,
+     "z": 11.5499
+    },
+    {
+     "key": "KeyW",
+     "ticks": 24,
+     "moved": 0.52,
+     "z": 11.0299
+    },
+    {
+     "key": "KeyW",
+     "ticks": 3,
+     "moved": 0.0867,
+     "z": 10.9432
+    }
+   ]
+  },
+  {
+   "name": "out_z18",
+   "wantZ": 18.014,
+   "x": 0.0003,
+   "z": 18.0282,
+   "presses": [
+    {
+     "key": "KeyW",
+     "ticks": 25,
+     "moved": 0.6067,
+     "z": 17.5732
+    },
+    {
+     "key": "KeyW",
+     "ticks": 15,
+     "moved": 0.3683,
+     "z": 17.9415
+    },
+    {
+     "key": "KeyW",
+     "ticks": 2,
+     "moved": 0.0867,
+     "z": 18.0282
+    }
+   ]
+  },
+  {
+   "name": "out_z20",
+   "wantZ": 19.964,
+   "x": -0.0002,
+   "z": 19.9782,
+   "presses": [
+    {
+     "key": "KeyW",
+     "ticks": 25,
+     "moved": 0.6067,
+     "z": 19.3715
+    },
+    {
+     "key": "KeyW",
+     "ticks": 21,
+     "moved": 0.52,
+     "z": 19.8915
+    },
+    {
+     "key": "KeyW",
+     "ticks": 2,
+     "moved": 0.0867,
+     "z": 19.9782
+    }
+   ]
+  }
+ ],
+ "wallSeconds": 304.267,
+ "console": []
+}

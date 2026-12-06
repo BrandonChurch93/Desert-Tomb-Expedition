@@ -1,0 +1,303 @@
+{
+ "dist": "out/work/route_r1/dist_rr0",
+ "mode": "press",
+ "tag": "rr0_press",
+ "build": null,
+ "stations": [],
+ "start": {
+  "x": 25.556,
+  "y": -1.2,
+  "z": 55.011,
+  "eyeY": 0.44999999999999996,
+  "yaw": 1.383871891315091,
+  "pitch": -0.1,
+  "tick": 7,
+  "area": "1"
+ },
+ "reachedBend": true,
+ "presses": [
+  {
+   "name": "press_bent_5m_left",
+   "walker": {
+    "x": 2.0060285005145566,
+    "y": -1.2,
+    "z": 26.695679144665167,
+    "eyeY": 0.44999999999999996,
+    "yaw": 2.1838718913150914,
+    "pitch": -0.1,
+    "tick": 1313,
+    "area": "2"
+   },
+   "offCentreM": -1.05,
+   "firstDrawnM": null,
+   "firstDrawnMesh": null,
+   "eyeInside": []
+  },
+  {
+   "name": "press_bent_5m_right",
+   "walker": {
+    "x": 3.7266901331945164,
+    "y": -1.2,
+    "z": 25.49196329102121,
+    "eyeY": 0.44999999999999996,
+    "yaw": 5.323871891315092,
+    "pitch": -0.1,
+    "tick": 1552,
+    "area": "2"
+   },
+   "offCentreM": 1.05,
+   "firstDrawnM": 4.4857,
+   "firstDrawnMesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+   "eyeInside": []
+  },
+  {
+   "name": "press_z20_left",
+   "walker": {
+    "x": -1.0500000000000005,
+    "y": -1.2,
+    "z": 19.999845919500956,
+    "eyeY": 0.44999999999999996,
+    "yaw": 7.853871891315089,
+    "pitch": -0.1,
+    "tick": 1915,
+    "area": "2"
+   },
+   "offCentreM": -1.05,
+   "firstDrawnM": 48.2303,
+   "firstDrawnMesh": "Scene / desert-tomb-blockout / area_1_camp / exterior_desert_horizon",
+   "eyeInside": [
+    {
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "crossings": [
+      1,
+      7,
+      1,
+      5
+     ],
+     "oddRaysOf4": 4
+    }
+   ]
+  },
+  {
+   "name": "press_z20_right",
+   "walker": {
+    "x": 1.0500000000000005,
+    "y": -1.2,
+    "z": 19.996690456859366,
+    "eyeY": 0.44999999999999996,
+    "yaw": 10.99387189131509,
+    "pitch": -0.1,
+    "tick": 2143,
+    "area": "2"
+   },
+   "offCentreM": 1.05,
+   "firstDrawnM": 1.2526,
+   "firstDrawnMesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+   "eyeInside": [
+    {
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "crossings": [
+      3,
+      5,
+      3,
+      3
+     ],
+     "oddRaysOf4": 4
+    }
+   ]
+  },
+  {
+   "name": "press_z18_left",
+   "walker": {
+    "x": -1.0500000000000003,
+    "y": -1.2,
+    "z": 18.001929770262887,
+    "eyeY": 0.44999999999999996,
+    "yaw": 14.136371891315084,
+    "pitch": -0.1,
+    "tick": 2407,
+    "area": "2"
+   },
+   "offCentreM": -1.05,
+   "firstDrawnM": 47.4601,
+   "firstDrawnMesh": "Scene / desert-tomb-blockout / area_1_camp / exterior_desert_horizon",
+   "eyeInside": [
+    {
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "crossings": [
+      1,
+      5,
+      1,
+      5
+     ],
+     "oddRaysOf4": 4
+    }
+   ]
+  },
+  {
+   "name": "press_z18_right",
+   "walker": {
+    "x": 1.05,
+    "y": -1.2,
+    "z": 17.997951496321622,
+    "eyeY": 0.44999999999999996,
+    "yaw": 10.993871891315084,
+    "pitch": -0.1,
+    "tick": 2653,
+    "area": "2"
+   },
+   "offCentreM": 1.05,
+   "firstDrawnM": 2.8535,
+   "firstDrawnMesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+   "eyeInside": [
+    {
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "crossings": [
+      1,
+      3,
+      3,
+      3
+     ],
+     "oddRaysOf4": 4
+    }
+   ]
+  },
+  {
+   "name": "press_z16.9_left",
+   "walker": {
+    "x": -1.05,
+    "y": -1.2,
+    "z": 16.900487039945766,
+    "eyeY": 0.44999999999999996,
+    "yaw": 14.136371891315083,
+    "pitch": -0.1,
+    "tick": 2900,
+    "area": "2"
+   },
+   "offCentreM": -1.05,
+   "firstDrawnM": 47.0315,
+   "firstDrawnMesh": "Scene / desert-tomb-blockout / area_1_camp / exterior_desert_horizon",
+   "eyeInside": [
+    {
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "crossings": [
+      1,
+      5,
+      1,
+      5
+     ],
+     "oddRaysOf4": 4
+    }
+   ]
+  },
+  {
+   "name": "press_z16.9_right",
+   "walker": {
+    "x": 1.05,
+    "y": -1.2,
+    "z": 16.898025429528786,
+    "eyeY": 0.44999999999999996,
+    "yaw": 10.993871891315083,
+    "pitch": -0.1,
+    "tick": 3153,
+    "area": "2"
+   },
+   "offCentreM": 1.05,
+   "firstDrawnM": 4.2321,
+   "firstDrawnMesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+   "eyeInside": []
+  },
+  {
+   "name": "press_z13.5_left",
+   "walker": {
+    "x": -1.0499999999999998,
+    "y": -1.2,
+    "z": 13.500906170562107,
+    "eyeY": 0.44999999999999996,
+    "yaw": 14.136371891315079,
+    "pitch": -0.1,
+    "tick": 3445,
+    "area": "2"
+   },
+   "offCentreM": -1.05,
+   "firstDrawnM": 45.548,
+   "firstDrawnMesh": "Scene / desert-tomb-blockout / area_1_camp / exterior_desert_horizon",
+   "eyeInside": [
+    {
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "crossings": [
+      1,
+      5,
+      1,
+      3
+     ],
+     "oddRaysOf4": 4
+    }
+   ]
+  },
+  {
+   "name": "press_z13.5_right",
+   "walker": {
+    "x": 1.05,
+    "y": -1.2,
+    "z": 13.498297020072124,
+    "eyeY": 0.44999999999999996,
+    "yaw": 10.99387189131508,
+    "pitch": -0.1,
+    "tick": 3696,
+    "area": "2"
+   },
+   "offCentreM": 1.05,
+   "firstDrawnM": 10.7797,
+   "firstDrawnMesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+   "eyeInside": [
+    {
+     "mesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+     "crossings": [
+      1,
+      3,
+      1,
+      1
+     ],
+     "oddRaysOf4": 4
+    }
+   ]
+  },
+  {
+   "name": "press_z11_left",
+   "walker": {
+    "x": -0.20000000000000007,
+    "y": -1.2,
+    "z": 11.00588499212125,
+    "eyeY": 0.44999999999999996,
+    "yaw": 14.133871891315078,
+    "pitch": -0.1,
+    "tick": 3960,
+    "area": "2"
+   },
+   "offCentreM": -0.2,
+   "firstDrawnM": 1.5635,
+   "firstDrawnMesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+   "eyeInside": []
+  },
+  {
+   "name": "press_z11_right",
+   "walker": {
+    "x": 1.0499999999999998,
+    "y": -1.2,
+    "z": 11.200000000000001,
+    "eyeY": 0.44999999999999996,
+    "yaw": 11.06137189131508,
+    "pitch": -0.1,
+    "tick": 4224,
+    "area": "2"
+   },
+   "offCentreM": 1.05,
+   "firstDrawnM": 0.4319,
+   "firstDrawnMesh": "Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero",
+   "eyeInside": []
+  }
+ ],
+ "wallSeconds": 315.384,
+ "console": []
+}
