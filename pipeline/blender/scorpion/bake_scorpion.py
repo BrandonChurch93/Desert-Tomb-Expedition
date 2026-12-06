@@ -182,11 +182,11 @@ def build_chitin_material(
     edge_scale.operation = "MULTIPLY"
     edge_scale.use_clamp = True
     nt.links.new(edge_ramp.outputs["Color"], edge_scale.inputs[0])
-    edge_scale.inputs[1].default_value = 0.58
+    edge_scale.inputs[1].default_value = 0.66
 
     ridge_mix = nt.nodes.new("ShaderNodeMix")
     ridge_mix.data_type = "RGBA"
-    ridge_mix.inputs[7].default_value = (0.056, 0.016, 0.007, 1.0)
+    ridge_mix.inputs[7].default_value = (0.068, 0.018, 0.008, 1.0)
     nt.links.new(edge_scale.outputs["Value"], ridge_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], ridge_mix.inputs[6])
 
@@ -617,12 +617,12 @@ def main():
         name="sc_chitin_body",
         granule_scale=68.0,
         pit_scale=110.0,
-        bump_strength=0.18,
-        base_rough_min=0.14,
-        base_rough_max=0.22,
-        rim_rough=0.10,
+        bump_strength=0.24,
+        base_rough_min=0.13,
+        base_rough_max=0.20,
+        rim_rough=0.09,
         granule_rows=False,
-        dust_upward=0.26,
+        dust_upward=0.10,
     )
     mat_chelicera = build_chitin_material(
         name="sc_chitin_chelicera",

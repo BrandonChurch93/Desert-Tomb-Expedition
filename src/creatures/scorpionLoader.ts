@@ -237,10 +237,10 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   // Round 16 Phase C: Single-draw-call merged floor contact shadows + billowing sand clouds with clods & grains
   // at the 8 planted feet, rising as high as the lowest leg segment and thinning upward.
   const footZones: ReadonlyArray<readonly [number, number]> = [
-    [-2.65,  1.56], [2.65,  1.56],
-    [-3.12,  0.62], [3.12,  0.62],
-    [-2.98, -0.32], [2.98, -0.32],
-    [-2.52, -1.24], [2.52, -1.24],
+    [-2.10,  1.65], [2.10,  1.65],
+    [-3.05,  0.72], [3.05,  0.72],
+    [-3.78, -0.18], [3.78, -0.18],
+    [-4.22, -0.95], [4.22, -0.95],
   ];
 
   // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)
@@ -483,33 +483,33 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive Round 19 glossy jet-black chitin with fine granulation, clearcoat sheen, and sharp firelight ribbons (S09):
+  // Zero-emissive Round 20 glossy dark chitin with brown-red edges, clearcoat sheen, and warm firelight rims (S09):
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.76, 0.76),
+    normalScale: new THREE.Vector2(0.84, 0.84),
     aoMap: orm,
-    aoMapIntensity: 0.68,
+    aoMapIntensity: 0.70,
     roughnessMap: orm,
-    roughness: 0.84,
+    roughness: 0.78,
     metalnessMap: orm,
     metalness: 0.0,
-    ior: 1.56,
-    clearcoat: 0.72,
-    clearcoatRoughness: 0.16,
+    ior: 1.58,
+    clearcoat: 0.84,
+    clearcoatRoughness: 0.13,
     sheen: 0.0,
     specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xf8f0e6),
-    envMapIntensity: 1.12,
+    specularColor: new THREE.Color(0xffeedc),
+    envMapIntensity: 1.24,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
-  // Dedicated glossy jet-black firelit equirectangular envMap (Round 19 S09):
-  // Deep obsidian cavern ambient so chitin reads BLACK (not pewter or matte grey),
-  // tight overhead-front vault sheen on carapace plates & tail arch, and warm sharp firelight ribbons on flanks & brow.
+  // Dedicated glossy dark-chitin firelit equirectangular envMap (Round 20 S09):
+  // Deep obsidian cavern ambient so chitin reads BLACK with brown-red edges,
+  // tight overhead-front vault sheen on domed carapace & hook tail, and sharp warm firelight rim ribbons on flanks, claws & knees.
   const buildWarmFirelitEnvTexture = (): THREE.DataTexture => {
     const w = 128;
     const h = 64;
@@ -524,18 +524,18 @@ export async function loadScorpionHeroIntoRig(
       rgb: readonly [number, number, number];
     }> = [
       // Overhead-front starry vault highlight (tight glossy obsidian crown sheen on carapace plates, brow & tail arch)
-      { dx:  0.00, dy:  0.78, dz:  0.62, power: 9.0,  rgb: [2.05, 2.08, 2.18] },
-      // Warm sharp torchlight front-flank ribbons (catches carapace shoulders, brow, claw palms & legs)
-      { dx: -0.82, dy:  0.26, dz:  0.50, power: 22.0, rgb: [4.90, 2.38, 0.68] },
-      { dx:  0.82, dy:  0.26, dz:  0.50, power: 22.0, rgb: [4.90, 2.38, 0.68] },
+      { dx:  0.00, dy:  0.78, dz:  0.62, power: 10.0, rgb: [1.95, 1.98, 2.12] },
+      // Warm sharp torchlight front-flank ribbons (catches carapace shoulders, brow, heavy claw palms & legs)
+      { dx: -0.82, dy:  0.26, dz:  0.50, power: 20.0, rgb: [5.40, 2.45, 0.62] },
+      { dx:  0.82, dy:  0.26, dz:  0.50, power: 20.0, rgb: [5.40, 2.45, 0.62] },
       // Side torch rims (catches outer claw palms, toothed fingers & keels)
-      { dx: -0.94, dy:  0.22, dz: -0.24, power: 30.0, rgb: [4.10, 1.88, 0.50] },
-      { dx:  0.94, dy:  0.22, dz: -0.24, power: 30.0, rgb: [4.10, 1.88, 0.50] },
-      // Upper-rear fire rims (catches keeled tail arch, overlapping carapace plates & knees)
-      { dx: -0.50, dy:  0.56, dz: -0.66, power: 26.0, rgb: [3.70, 1.72, 0.48] },
-      { dx:  0.50, dy:  0.56, dz: -0.66, power: 26.0, rgb: [3.70, 1.72, 0.48] },
-      // Subtle front-low sandstone bounce so underside & mouthparts stay dark yet legible obsidian
-      { dx:  0.00, dy: -0.45, dz:  0.89, power: 7.5,  rgb: [0.92, 0.64, 0.40] },
+      { dx: -0.94, dy:  0.22, dz: -0.24, power: 28.0, rgb: [4.55, 1.92, 0.46] },
+      { dx:  0.94, dy:  0.22, dz: -0.24, power: 28.0, rgb: [4.55, 1.92, 0.46] },
+      // Upper-rear fire rims (catches keeled hook tail barrels, overlapping carapace plates & knees)
+      { dx: -0.50, dy:  0.56, dz: -0.66, power: 24.0, rgb: [4.15, 1.78, 0.44] },
+      { dx:  0.50, dy:  0.56, dz: -0.66, power: 24.0, rgb: [4.15, 1.78, 0.44] },
+      // Subtle front-low warm sandstone bounce so underside & mouthparts stay dark yet legible obsidian
+      { dx:  0.00, dy: -0.45, dz:  0.89, power: 7.5,  rgb: [1.05, 0.66, 0.36] },
     ];
 
     for (let y = 0; y < h; y++) {

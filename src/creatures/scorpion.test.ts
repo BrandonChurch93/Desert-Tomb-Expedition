@@ -211,7 +211,7 @@ describe('Phase 3 hero giant scorpion rig & procedural chitin PBR surface', () =
     fullBox.getSize(size);
     const horizontalSpanM = Math.max(size.x, size.z);
     expect(horizontalSpanM).toBeGreaterThanOrEqual(2.5);
-    expect(horizontalSpanM).toBeLessThanOrEqual(7.5);
+    expect(horizontalSpanM).toBeLessThanOrEqual(9.0);
 
     rig.dispose();
   });

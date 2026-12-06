@@ -31,8 +31,8 @@ if "--take" in argv:
 # Synchronized rig dimensions (MUST match src/creatures/scorpion.ts — Round 20 Clay 2 S09 armored anatomy)
 HIP_HEIGHT_M = 0.44
 BODY_PITCH_RAD = 0.06
-FEMUR_LENGTH_M = 1.80
-TIBIA_LENGTH_M = 2.50
+FEMUR_LENGTH_M = 1.62
+TIBIA_LENGTH_M = 2.24
 TAIL_LENGTHS = [0.80, 0.84, 0.86, 0.82, 0.76, 0.56]
 TAIL_RADII = [0.185, 0.172, 0.160, 0.148, 0.136, 0.25]
 CLAW_UPPER_LEN = 0.82
@@ -778,40 +778,40 @@ def build_claw_palm(col, mat, side, side_sign):
 
 
 def build_claw_movable(col, mat, side, side_sign):
-    """Stout, heavy, curved armored moving lower finger (~half the palm's length, NOT a long sickle; Round 20 Clay 2 S09)."""
+    """Shorter, cleanly tapered opposing lower finger (~half palm length) leaving a clear bite gap between the tips (Round 20 Note 2 S09)."""
     bm = bmesh.new()
     s = side_sign
     mov_centers = [
         (0.00,      0.00,  0.00),
-        (s * 0.16, -0.03,  0.04),
-        (s * 0.34, -0.03,  0.10),
-        (s * 0.50,  0.02,  0.18),
-        (s * 0.62,  0.10,  0.26),
-        (s * 0.68,  0.18,  0.32),
+        (s * 0.16, -0.02,  0.04),
+        (s * 0.34, -0.01,  0.10),
+        (s * 0.52,  0.04,  0.18),
+        (s * 0.66,  0.12,  0.26),
+        (s * 0.74,  0.22,  0.34),
     ]
     mov_radii = [
-        (0.24, 0.27),
-        (0.21, 0.24),
-        (0.18, 0.20),
-        (0.135, 0.15),
-        (0.080, 0.090),
-        (0.020, 0.022),
+        (0.155, 0.175),
+        (0.128, 0.145),
+        (0.100, 0.114),
+        (0.070, 0.080),
+        (0.040, 0.046),
+        (0.014, 0.016),
     ]
     add_lofted_tube(
         bm,
         centers=mov_centers,
         radii=mov_radii,
         radial_segs=14,
-        keel_amp=0.095,
+        keel_amp=0.11,
         keel_count=4.0,
         keel_full_ring=True,
         keel_power=2.8,
         phase=math.pi * 0.25,
     )
     for tx, ty, tz, th, hw in (
-        (0.24, 0.08, 0.07, 0.082, 0.064),
-        (0.42, 0.09, 0.14, 0.084, 0.066),
-        (0.56, 0.12, 0.22, 0.072, 0.056),
+        (0.24, 0.06, 0.07, 0.078, 0.056),
+        (0.42, 0.07, 0.14, 0.082, 0.058),
+        (0.58, 0.11, 0.22, 0.068, 0.048),
     ):
         add_triangular_tooth(
             bm,
@@ -819,7 +819,7 @@ def build_claw_movable(col, mat, side, side_sign):
             tip_three=(s * (tx - 0.01), ty + th, tz + 0.02),
             width_axis=(1.0, 0.0, 0.0),
             half_w=hw,
-            half_d=0.054,
+            half_d=0.046,
         )
     return make_mesh_object(f"scorpion_claw_movable_mesh_{side}", bm, col, mat, split_angle_deg=50)
 
@@ -962,15 +962,15 @@ def build_posed_preview(col_preview, parts_by_name):
         attach_mesh(f"scorpion_claw_forearm_mesh_{side}", f"p_fo_m_{side}", fo)
         pa = make_empty(f"p_pa_{side}", fo, (s * CLAW_FOREARM_LEN, 0.0, 0.0), (0.04, -s * 0.16, s * 0.12))
         attach_mesh(f"scorpion_claw_palm_mesh_{side}", f"p_pa_m_{side}", pa)
-        mv = make_empty(f"p_mv_{side}", pa, (s * 1.06, -0.24, 0.14), (0.0, 0.0, -s * 0.38))
+        mv = make_empty(f"p_mv_{side}", pa, (s * 1.04, -0.26, 0.14), (0.0, 0.0, -s * 0.48))
         attach_mesh(f"scorpion_claw_movable_mesh_{side}", f"p_mv_m_{side}", mv)
 
-    # Legs (Round 20 Clay 2 S09): long jointed spider-like legs rising BEHIND the arms from the low body to high knees
-    # and running down & FAR OUTWARD to feet fanned wide left & right to carry the body (0 plinth clipping!)
-    hip_z =       [ 0.42, -0.04, -0.50, -0.96]
-    hip_y_off =   [ 0.04,  0.08,  0.12,  0.14]
-    rest_foot_z = [ 0.95,  0.35, -0.18, -0.45]
-    rest_foot_x = [ 2.65,  3.25,  3.75,  4.15]
+    # Legs (Round 20 Note 2 S09): distinct outer knees & spaced feet with clear air between all 4 bent legs,
+    # front legs separating cleanly BELOW the arms, staying clear of plinths!
+    hip_z =       [ 0.56,  0.06, -0.44, -0.94]
+    hip_y_off =   [ 0.02,  0.06,  0.10,  0.12]
+    rest_foot_z = [ 1.65,  0.72, -0.18, -0.95]
+    rest_foot_x = [ 2.10,  3.05,  3.78,  4.22]
     L1, L2 = FEMUR_LENGTH_M, TIBIA_LENGTH_M
     body_rot_inv = Euler((-BODY_PITCH_RAD, 0.0, 0.0), "XYZ").to_matrix()
     for side, s in (("L", -1.0), ("R", 1.0)):
