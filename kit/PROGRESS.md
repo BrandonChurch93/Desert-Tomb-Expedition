@@ -2831,6 +2831,7 @@ none
   - 12:39 AM MT: Status 156: all 111 attachments acknowledged. Compared decoded copies with originals before release; summed free-space change 240,525,312 bytes. Confirmed all 139 original records remain. No publication.
   - 12:39 AM MT: After tick: separate escape draws returned for bounds alone and bounds with reflection. Shared-code controls are running. Inspect the remaining originals and compare the reported capture slowdown before any renderer installation.
   - 12:40 AM MT: After tick: entrance and torch rounds returned. Opened latest canyon, shadow crossing and three torch views. Both builders resupplied. King 1’s stronger satin trial queued for the next comparison; none installed.
+  - 12:41 AM MT: compaction, the two-hundredth; the picture check passed. Treasury and status pushed; routes and scorpion replayed; clock ticked; all attachments confirmed. Entrance resupplied; hand follow-up assigned, new proof pending.
 
 ## From planning (Dec 1, 2026)
 
