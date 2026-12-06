@@ -745,25 +745,25 @@ export function buildBridgeGeometry(
           vy >= -2.60
             ? 1.0
             : vy <= -6.20
-              ? 0.09
-              : 0.09 + 0.91 * Math.pow((vy - -6.20) / 3.60, 1.85);
+              ? 0.18
+              : 0.18 + 0.82 * Math.pow((vy - -6.20) / 3.60, 1.80);
         // Walls fall cleanly to deep shade toward the ceiling (R25 Item 1 & 2, S06)
         const topFactor =
           vy <= -0.50
             ? 1.0
             : vy >= 2.50
-              ? 0.08
-              : 0.08 + 0.92 * Math.pow((2.50 - vy) / 3.00, 1.55);
+              ? 0.10
+              : 0.10 + 0.90 * Math.pow((2.50 - vy) / 3.00, 1.50);
         // Balanced firelight falloff toward the camera: bright near fires, mid-near walls at S06 L* ~33-37, dark lower courses (R27 Item 1, S06)
         const nearT = Math.max(0, Math.min(1, (vz + 61.8) / 7.2));
-        const nearFactor = 1.62 * Math.pow(1.0 - nearT * 0.36, 1.08);
+        const nearFactor = 1.62 * Math.pow(1.0 - nearT * 0.34, 1.05);
         const farLeftYMask = vy <= -0.46 ? 1.0 : vy >= -0.16 ? 0.0 : (-0.16 - vy) / 0.30;
         const farLeftDamp =
           vx < -2.40 && vz < -58.0 ? 1.0 - 0.48 * farLeftYMask * Math.min(1, (-58.0 - vz) / 2.2) : 1.0;
         // Soot & dirt darkening on lower courses near the chasm brink without crushing mid-wall height (R27 Item 1 & 4, S06)
         const nearLowDark =
-          vy < -1.75 && vy >= -6.20
-            ? 1.0 - 0.56 * Math.min(1, (vz + 63.0) / 7.5) * Math.pow(Math.min(1, (-1.75 - vy) / 2.40), 1.10)
+          vy < -1.85 && vy >= -6.20
+            ? 1.0 - 0.54 * Math.min(1, (vz + 63.0) / 7.5) * Math.pow(Math.min(1, (-1.85 - vy) / 2.40), 1.10)
             : 1.0;
         // Fire-pool wrap around the two far fire bowls (+/-2.10, -2.42, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
@@ -780,17 +780,24 @@ export function buildBridgeGeometry(
             : 1.0;
         // Dark rough stone facing on the near doorway jambs (R18: strictly at |x| >= 1.400 m)
         const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.24 : 1.0;
-        // Balanced left/right mid-near stone illumination matching S06 Wall_L_above (~37) & Wall_R_mid (~33) (R27 Item 1)
-        const upperLeftLift = vx < -2.40 && vy > -0.65 && vz > -60.5 ? 1.24 : 1.0;
-        const rightWallLift = vx > 2.40 && vy > -1.80 && vz > -60.5 ? 1.28 : 1.0;
+        // Balanced left/right mid-near stone illumination matching S06 Wall_L_above (~37) & Wall_R_mid (~33) while holding W_far_R ~48 (R27 Item 1)
+        const upperLeftLift = vx < -2.40 && vy > -0.85 && vz > -61.0 ? 1.88 : 1.0;
+        const rightWallLift =
+          vx > 2.40 && vz > -61.0
+            ? vy > -1.95
+              ? 2.15
+              : 1.25
+            : vx > 2.40 && vz <= -61.0
+              ? 0.86
+              : 1.0;
         const f = pitFactor * topFactor * nearFactor * farLeftDamp * nearLowDark * firePool * sootPlume * nearJambDark * upperLeftLift * rightWallLift;
         // Warm-neutral dusty stone shading matching S06 C* ~23-26, h ~55 deg (R27 Item 1, S06)
         const rMul = 0.96;
         const gMul = 0.97;
         const bMul = 1.00;
-        colors[i * 3] = Math.min(1.85, f * rMul);
-        colors[i * 3 + 1] = Math.min(1.85, f * gMul);
-        colors[i * 3 + 2] = Math.min(1.90, f * bMul);
+        colors[i * 3] = Math.min(2.85, f * rMul);
+        colors[i * 3 + 1] = Math.min(2.85, f * gMul);
+        colors[i * 3 + 2] = Math.min(2.85, f * bMul);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
@@ -921,10 +928,10 @@ export function buildBridgeGeometry(
         const py = pPos.getY(i);
         // Ashlar courses under the far ledge & pit walls descend into near-black (~L* 3.5-4.6, NOT dead 0.0) so stone reads faintly in the dark (R27 Item 4, S06)
         const depthT = Math.max(0, Math.min(1, (-3.48 - py) / 3.40));
-        const f = 0.048 + 0.56 * Math.pow(1.0 - depthT, 2.15);
-        pCol[i * 3] = f * 0.94;
-        pCol[i * 3 + 1] = f * 0.93;
-        pCol[i * 3 + 2] = f * 0.92;
+        const f = 0.155 + 0.52 * Math.pow(1.0 - depthT, 2.15);
+        pCol[i * 3] = f * 0.90;
+        pCol[i * 3 + 1] = f * 0.92;
+        pCol[i * 3 + 2] = f * 1.02;
       }
       geo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
     }
@@ -1047,11 +1054,11 @@ export function buildBridgeGeometry(
             ? 1.0 - 0.64 * Math.min(1, Math.abs(vx) / 2.5)
             : 1.0 - 0.20 * Math.min(1, Math.abs(vx) / 2.5)
           : 1.0;
-        const f = inGap ? 0.14 : isNear ? 1.12 * cornerDark : 0.98;
+        const f = inGap ? 0.14 : isNear ? 1.24 * cornerDark : 0.98;
         // Dusty low-chroma neutral-sand stone front ledge matching S06 (L* ~35.8, C* ~13.7, h ~53 deg — R27 Item 2)
-        lCol[i * 3] = f * (isNear ? 0.92 : 1.00);
+        lCol[i * 3] = f * (isNear ? 0.84 : 1.00);
         lCol[i * 3 + 1] = f * (isNear ? 0.97 : 0.96);
-        lCol[i * 3 + 2] = f * (isNear ? 1.12 : 0.88);
+        lCol[i * 3 + 2] = f * (isNear ? 1.26 : 0.88);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
     }
@@ -1086,9 +1093,9 @@ export function buildBridgeGeometry(
         const inPassage = fx < 0.65 && fy < -1.22;
         const upperFall = fy <= 0.10 ? 0.86 : Math.max(0.14, 0.86 - (fy - 0.10) * 0.30);
         const v = inPassage ? 0.12 : upperFall;
-        fCol[i * 3] = v * (inPassage ? 1.0 : 1.04);
-        fCol[i * 3 + 1] = v * (inPassage ? 1.0 : 0.84);
-        fCol[i * 3 + 2] = v * (inPassage ? 1.0 : 0.66);
+        fCol[i * 3] = v * (inPassage ? 1.0 : 1.00);
+        fCol[i * 3 + 1] = v * (inPassage ? 1.0 : 0.90);
+        fCol[i * 3 + 2] = v * (inPassage ? 1.0 : 0.88);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(fCol, 3));
     }
@@ -1665,10 +1672,10 @@ export function buildBridgeGeometry(
     if (dPos) {
       const dCol = new Float32Array(dPos.count * 3);
       const tFar = plank.index / Math.max(1, BRIDGE_PLANKS.length - 1); // 0 = near, 1 = far
-      const slabGrad = 1.28 + tFar * 0.96;
+      const slabGrad = 1.38 + tFar * 0.90;
       // Lighter, less saturated dusty sand-coloured worn stone slabs matching S06 (Deck_near L* ~50.7, C* ~18.8, h ~58 deg — R27 Item 2)
-      const rTint = 0.98 + tFar * 0.04;
-      const gTint = 0.98 + tFar * 0.02;
+      const rTint = 1.01 + tFar * 0.04;
+      const gTint = 0.94 + tFar * 0.02;
       const bTint = 0.96 - tFar * 0.03;
       for (let i = 0; i < dPos.count; i++) {
         const vx = dPos.getX(i);
@@ -1676,9 +1683,9 @@ export function buildBridgeGeometry(
         // Dark weathered causeway side faces faintly readable in near-black chasm (R27 Item 4, S06)
         const sideShade =
           vy < -plank.thickness * 0.52
-            ? Math.max(0.11, 0.28 * Math.max(0, 1 - (-vy - 0.2) / 1.35))
+            ? Math.max(0.18, 0.34 * Math.max(0, 1 - (-vy - 0.2) / 1.45))
             : vy < 0
-              ? 0.34
+              ? 0.38
               : 1.0 - Math.max(0, Math.abs(vx) - plank.width * 0.34) * 0.24;
         const f = slabGrad * sideShade;
         // Worn grey-brown stone slabs, darker toward viewer (S06: D1 L~48.5 C~19, D2 L~61.3 C~21.8 — NOT pale cream!)

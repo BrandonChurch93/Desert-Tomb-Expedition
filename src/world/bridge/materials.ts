@@ -306,9 +306,9 @@ export function createBridgeMaterials(
   const dustShaft = softenDustSheetMaterial(
     new THREE.MeshBasicMaterial({
       name: 'bridge_dust_shaft',
-      color: 0xe6c8a8,
+      color: 0xeadad0,
       transparent: true,
-      opacity: 0.10,
+      opacity: 0.115,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
       depthWrite: false,
@@ -343,7 +343,7 @@ export function createBridgeMaterials(
     fireBowlBronze.envMapIntensity = 0.85 * f;
     forgedIron.envMapIntensity = 0.46 * f;
     dustMote.opacity = 0.88 * Math.min(1, f);
-    dustShaft.opacity = 0.10 * Math.min(1, Math.max(0.45, f));
+    dustShaft.opacity = 0.115 * Math.min(1, Math.max(0.45, f));
     cobweb.opacity = 0.54 * Math.min(1, Math.max(0.45, f));
   };
 
