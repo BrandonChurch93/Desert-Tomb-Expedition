@@ -1,7 +1,7 @@
 Decision needed: None
 The build keeps running.
 
-Status 148 (Dec 5, 2026, 9:34 PM MT): Graphics work continues in Phases 3 and 4; Phases 0–2 are complete. STATED: A cleanup deleted 31 older editable King 7 scenes. The corrected inventory lists 53 missing film stills from 40 trial versions on that machine. It also lists 33 previously recorded scenes as missing; which 31 were deleted is UNKNOWN. I verified that the latest delivered King 7 pictures are intact and stopped further cleanup there.
+Status 148 (Dec 5, 2026, 9:34 PM MT): Graphics work continues in Phases 3 and 4; Phases 0–2 are complete. STATED: The King 7 builder reported deleting 31 older editable scenes. The corrected inventory lists 33 recorded scenes missing on that machine; which 31 were deleted is UNKNOWN. It also lists 53 missing stills from 40 trial versions. MEASURED: None of those 53 matched the 1,565 local pictures I checked. The latest six delivered King 7 pictures are intact. Further cleanup there has stopped.
 
 What landed:
 - MEASURED: Burial dust is smaller and half as opaque. It still disappears when the fires go out. The new vault and channels remain trials.
@@ -27,7 +27,7 @@ Phases remaining:
 | 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus the review page and live experience. |
 
 Open items:
-- King 7: preserve the surviving originals and check prior deliveries. Any recreation will be labelled as such, not counted as an original recovered.
+- King 7: preserve the surviving originals. Any rebuilt scene or picture will be labelled a reconstruction, not a recovered original.
 - Burial: prove the walker can reach visible oil. The chamber and sarcophagus share textures, so changing one can alter both.
 - Gallery lighting, hands, scorpion foot contact, entrance, bridge motion and the key room’s full slab travel still need matched checks.
 - Camp, ramp, pillar hall, treasury, mask and escape still need polish. Completion time: UNKNOWN. Next status by 10:04 PM MT.
@@ -38,4 +38,4 @@ Quality hours: MEASURED 22.89 used of 36; 13.11 left to your review point. About
 
 Renders / ElevenLabs credits: no new whole-walk preview or final render. MEASURED: 2,085 of 3,000 credits used; none spent this turn. Sound remains stopped.
 
-Links: [Burial dust change and texture check](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/36cddee3) · [King 7 recovery inventory](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/7702998d) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/a291d579) · [Working experience — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review page — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Burial dust change and texture check](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/36cddee3) · [King 7 recovery inventory](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/7702998d) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/bfba326a) · [Working experience — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review page — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
