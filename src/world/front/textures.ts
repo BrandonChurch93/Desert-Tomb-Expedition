@@ -348,16 +348,14 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
     const tone = toUnit(hashInts(seed, hBed ^ 0x99, bf > 0.5 + off1 * 0.25 ? bn : bk, 2)) - 0.5;
     // fine laminae inside a bed
     const lam = tiledNoiseUV(seed, hBed ^ 0x3131, u, v, 2, 64) - 0.5;
-    const crackN = tiledNoiseUV(seed, hBed ^ 0x5151, u, v, 9, 2);
-    const crack = Math.max(0, 1 - Math.abs(crackN - 0.5) / 0.006) * (broad > 0.5 ? 1 : 0);
     const pit = fine < 0.13 ? (0.13 - fine) * 2.4 : 0;
-    const shade = 0.82 + grain * 0.13 + broad * 0.07 + tone * 0.08 + lam * 0.08 - line * 0.13 - crack * 0.14 - pit * 0.2;
+    const shade = 0.8 + grain * 0.17 + broad * 0.07 + tone * 0.09 + lam * 0.15 - line * 0.15 - pit * 0.22;
     out[0] = 244 * shade;
     out[1] = 236 * shade;
     out[2] = 226 * shade;
     return {
       roughness: Math.min(0.97, 0.87 + pit * 0.08 + line * 0.06),
-      height: Math.max(0.05, Math.min(0.95, 0.55 + grain * 0.16 + tone * 0.22 + lam * 0.12 - line * 0.5 - crack * 0.4 - pit * 0.3)),
+      height: Math.max(0.05, Math.min(0.95, 0.55 + grain * 0.16 + tone * 0.22 + lam * 0.12 - line * 0.4 - pit * 0.3)),
     };
   });
 

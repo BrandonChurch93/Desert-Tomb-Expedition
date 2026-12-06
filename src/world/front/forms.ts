@@ -758,14 +758,14 @@ function mergePainted(parts: readonly THREE.BufferGeometry[]): THREE.BufferGeome
   return out;
 }
 
-const SAND_LIGHT: Rgb = [232, 184, 128];
-const SAND_DEEP: Rgb = [206, 146, 96];
+const SAND_LIGHT: Rgb = [238, 200, 158];
+const SAND_DEEP: Rgb = [216, 168, 124];
 
 /** Rock: beds of pale and deeper sandstone, creases dark, standing edges worn pale, sand lodged on ledges. */
 function rockColour(seed: number) {
-  const PALE: Rgb = [214, 152, 108];
-  const DEEP: Rgb = [170, 102, 72];
-  const CREAM: Rgb = [228, 184, 140];
+  const PALE: Rgb = [222, 170, 130];
+  const DEEP: Rgb = [188, 126, 94];
+  const CREAM: Rgb = [236, 200, 162];
   const VARNISH: Rgb = [112, 66, 50];
   return (x: number, y: number, z: number, _nx: number, ny: number, _nz: number, hollow: number): Rgb => {
     const s = x + z * 0.6;
@@ -781,6 +781,8 @@ function rockColour(seed: number) {
     const m = 1 + 0.07 * fbm(x * 1.4, y * 1.4, z * 1.4, seed + 69, 2);
     let k = m * (1 - 1.0 * Math.max(0, Math.min(0.42, hollow))) * (1 + 0.5 * Math.max(0, Math.min(0.3, -hollow)));
     k *= 1 - 0.14 * sstep(-0.1, -0.7, ny);
+    // the slot canyon is 2.5 m wide and 30 m deep: the sun does not reach its walls, so they are painted in shade
+    k *= 1 - 0.5 * sstep(10.15, 11.6, z) * sstep(4.0, 1.6, Math.abs(x));
     c = [c[0] * k, c[1] * k, c[2] * k];
     // sand lodged on ledges and against the foot
     c = mix3(c, SAND_LIGHT, 0.75 * sstep(0.4, 0.85, ny));
@@ -791,8 +793,8 @@ function rockColour(seed: number) {
 
 /** The carved face: one pale dressed stone, stained under the frieze, scoured pale at the foot. */
 function wallColour(seed: number) {
-  const BASE: Rgb = [218, 164, 118];
-  const WARM: Rgb = [200, 138, 96];
+  const BASE: Rgb = [226, 178, 136];
+  const WARM: Rgb = [212, 156, 114];
   const STAIN: Rgb = [150, 98, 72];
   return (x: number, y: number, z: number, _nx: number, ny: number, _nz: number, hollow: number): Rgb => {
     const patch = 0.5 + 0.5 * fbm(x * 0.55, y * 0.45, 0.8, seed + 81, 3);
@@ -953,12 +955,8 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
   // Near the opening's edges the face is worn round and stands back; its beds are rougher there.
   const edgeDist = (x: number, y: number): number => {
     // distance to the opening's outline (0 on it), outside it
-    const dx = Math.abs(x) - SPLAY_X;
-    const dy = y - (TOP_Y + LIP);
-    if (dx >= 0 && dy <= 0) return dx;
-    if (dx < 0 && dy >= 0) return dy;
-    if (dx >= 0 && dy >= 0) return Math.hypot(dx, dy);
-    return 0;
+    void y;
+    return Math.max(0, Math.abs(x) - SPLAY_X);
   };
   const faceAt = (x: number, y: number): readonly [number, number, number] => {
     const d = edgeDist(x, y);
@@ -967,20 +965,16 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
     back += 0.1 * sstep(0.32, 0, d) * sstep(0.32, 0, d); // the worn arris
     // over the recess the rock stands back almost to the carved wall and leans out again higher up: a low lip
     // over the frieze, not a roof
-    if (y > TOP_Y) {
-      back += (FACE_Z - WALL_Z - 0.2) * sstep(TOP_Y + 3.4, TOP_Y, y) * sstep(SPLAY_X + 0.45, SPLAY_X - 0.35, Math.abs(x));
-    }
     // the foot spreads forward a little under the sand line
     const foot = 0.25 * sstep(0.4, -1.3, y) * sstep(SPLAY_X - 0.2, SPLAY_X + 0.5, Math.abs(x));
     return [x, y, FACE_Z - back + foot];
   };
   const xs = lines([-COURT_X - 1.2, -SPLAY_X, fineStep], [-SPLAY_X, SPLAY_X, fineStep], [SPLAY_X, COURT_X + 1.2, fineStep]);
   const ys = lines([-1.4, TOP_Y + LIP, fineStep], [TOP_Y + LIP, 6.5, fineStep], [6.5, 12, fineStep * 3], [12, TOP, fineStep * 12]);
-  parts.push(grid(xs, ys, faceAt, false, (x, y) => !(Math.abs(x) < SPLAY_X && y < TOP_Y + LIP)));
+  parts.push(grid(xs, ys, faceAt, false, (x) => !(Math.abs(x) < SPLAY_X)));
 
   // the splayed flanks of the recess: from the face's edge in to the carved wall
-  const ysFlank = ys.filter((y) => y <= TOP_Y + LIP + 1e-6);
-  const yLow = ysFlank[0];
+  const ysFlank = ys;
   const ts = range(0, 1, fineStep / 0.95);
   for (const s of [-1, 1]) {
     const nx = -s * 0.8;
@@ -991,8 +985,6 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
         ysFlank,
         (t, y) => {
           const e = faceAt(s * SPLAY_X, y);
-          const v = (y - yLow) / (TOP_Y + LIP - yLow);
-          const yi = yLow + v * (TOP_Y + 0.03 - yLow);
           const ix = s * (RECESS_X - 0.03);
           const iz = WALL_Z - 0.1;
           // the foot of the flank spreads toward the door: fallen and worn rock under the sand line
@@ -1000,26 +992,27 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
           const bx = e[0] + (ix - e[0]) * t - s * spread * Math.sin(t * Math.PI) * 0.9;
           const bz = e[2] + (iz - e[2]) * t + spread * Math.sin(t * Math.PI) * 0.5;
           const fade = Math.sin(t * Math.PI); // agree with the face at one edge and with the wall at the other
-          const back = (rockRecess(t * 0.95 + s * 17 + 90, y, seed + 2, 1.5) - 0.02) * fade * sstep(1, 0.9, v);
-          return [bx - nx * back, e[1] + (yi - e[1]) * t, bz - nz * back];
+          const back = (rockRecess(t * 0.95 + s * 17 + 90, y, seed + 2, 1.5) - 0.02) * fade;
+          return [bx - nx * back, y, bz - nz * back];
         },
         s < 0,
       ),
     );
   }
-  // the underside of the rock over the recess, from the face's lower edge back to the carved wall's top
-  const xsTop = xs.filter((x) => Math.abs(x) <= SPLAY_X + 1e-6);
+  // the rock over the frieze, at the back of the recess: it starts behind the carved wall's top and leans out
+  // over it by a hand's width, then stands as weathered rock up the cliff. No roof.
+  const xsBack = lines([-RECESS_X - 0.35, RECESS_X + 0.35, fineStep]);
+  const ysBack = ys.filter((y) => y >= TOP_Y - 1e-6);
   parts.push(
     grid(
-      xsTop,
-      ts,
-      (x, t) => {
-        const e = faceAt(x, TOP_Y + LIP);
-        const xi = (x / SPLAY_X) * (RECESS_X - 0.03);
-        const sag = 0.02 * Math.sin(t * Math.PI) * fbm(x * 0.9, t * 2, 0.4, seed + 51, 2);
-        return [x + (xi - x) * t, e[1] + (TOP_Y + 0.03 - e[1]) * t - sag, e[2] + (WALL_Z - 0.1 - e[2]) * t];
+      xsBack,
+      ysBack,
+      (x, y) => {
+        const out = sstep(TOP_Y, TOP_Y + 0.28, y);
+        const back = rockRecess(x + 300, y, seed + 12, 1.0);
+        return [x, y, WALL_Z - 0.1 + out * (0.26 - back * 0.8)];
       },
-      true,
+      false,
     ),
   );
 
@@ -1063,9 +1056,9 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
         ysSlot,
         (z, y) => {
           const free = sstep(10.3, 11.2, z);
-          const back = rockRecess(z + (s < 0 ? 200 : 260), y, seed + 8 + (s < 0 ? 0 : 1), 0.8);
+          const back = rockRecess(z + (s < 0 ? 200 : 260), y, seed + 8 + (s < 0 ? 0 : 1), 1.4);
           const lean = 0.008 * Math.max(0, y);
-          return [s * (1.25 + (0.12 + back * 0.7 + lean) * free), y, z];
+          return [s * (1.25 + (0.16 + back * 0.9 + lean) * free), y, z];
         },
         s > 0,
       ),
@@ -1153,8 +1146,8 @@ export function buildFrontForms(
   const cliffParts = buildCliff(seed + 4, detail).map((p) => p.geometry);
   for (const g of cliffParts) paint(g, rockPaint);
   const cliffGeom = mergePainted(cliffParts);
-  worldUv(cliffGeom, 3.1);
-  const cliff = tag(new THREE.Mesh(cliffGeom, stone('front_forms_rock', 0.06, atlas.beddedRock)), 'Rock round the recess and court walls', 'rock');
+  worldUv(cliffGeom, 2.4);
+  const cliff = tag(new THREE.Mesh(cliffGeom, stone('front_forms_rock', 0.16, atlas.beddedRock)), 'Rock round the recess and court walls', 'rock');
   cliff.name = 'front_forms_cliff';
 
   const sandPaint = sandColour(seed + 5);
