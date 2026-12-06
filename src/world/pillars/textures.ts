@@ -189,17 +189,17 @@ export function createPillarsTextureAtlas(
   const hGold = hashString('pillars.hammeredGold');
   const hBronze = hashString('pillars.patinatedBronze');
 
-  // 1. Natural irregular pale-buff sandstone flagstones with narrower dust-filled joints and grit
-  const sandstoneFloor = buildPbrSet(size, size, 6, 14, (u, v, out) => {
-    const rows = 5;
+  // 1. Monumental cool weathered desert-buff sandstone ashlar (trough curbs, architraves, plinths & fallback floor)
+  const sandstoneFloor = buildPbrSet(size, size, 2, 2, (u, v, out) => {
+    const rows = 3;
     const rowIdx = Math.floor(v * rows);
-    const cols = rowIdx % 3 === 0 ? 3 : rowIdx % 3 === 1 ? 4 : 5;
-    const stagger = toUnit(hashInts(seed, hFloor ^ 0x31a7, rowIdx, 7)) * 0.65;
+    const cols = rowIdx % 2 === 0 ? 2 : 3;
+    const stagger = toUnit(hashInts(seed, hFloor ^ 0x31a7, rowIdx, 7)) * 0.55;
     const fu = (u * cols + stagger) % 1;
     const fv = (v * rows) % 1;
 
-    const jointW = 0.015;
-    const jointH = 0.019;
+    const jointW = 0.009;
+    const jointH = 0.012;
     const inJoint = fu < jointW || fu > 1 - jointW || fv < jointH || fv > 1 - jointH;
 
     const n = fbmTiled(seed, hFloor, u, v, 8);
@@ -207,25 +207,30 @@ export function createPillarsTextureAtlas(
     const tileHash = toUnit(hashInts(seed, hFloor, Math.floor(u * cols + stagger), rowIdx));
 
     if (inJoint) {
-      // Dark dusty sand settled into flagstone & trough-curb joints
-      out[0] = 114 + n * 18;
-      out[1] = 102 + n * 16;
-      out[2] = 84 + n * 14;
-      return { roughness: 0.96, height: 0.22 + grit * 0.1 };
+      // Dark dusty sand settled into monumental ashlar joints
+      out[0] = 86 + n * 16;
+      out[1] = 80 + n * 14;
+      out[2] = 70 + n * 12;
+      return { roughness: 0.97, height: 0.24 + grit * 0.1 };
     }
 
-    const tint = 0.90 + tileHash * 0.18;
-    const sandPatch = Math.max(0, n - 0.56) * 1.2;
-    out[0] = (176 + n * 22 + sandPatch * 28) * tint;
-    out[1] = (160 + n * 20 + sandPatch * 24) * tint;
-    out[2] = (134 + n * 17 + sandPatch * 18) * tint;
-    return { roughness: 0.86 + grit * 0.10, height: 0.62 + n * 0.24 + grit * 0.08 };
+    const tint = 0.85 + tileHash * 0.22;
+    const dustPatch = Math.max(0, n - 0.50) * 1.45;
+    const mineralDark = Math.max(0, 0.46 - n) * 1.25;
+    const pitting = grit < 0.18 ? -24 : grit > 0.84 ? 14 : (grit - 0.5) * 18;
+    out[0] = (142 + n * 24 + dustPatch * 26 - mineralDark * 32 + pitting) * tint;
+    out[1] = (133 + n * 22 + dustPatch * 24 - mineralDark * 30 + pitting * 0.95) * tint;
+    out[2] = (118 + n * 19 + dustPatch * 20 - mineralDark * 26 + pitting * 0.88) * tint;
+    return {
+      roughness: 0.88 + grit * 0.11,
+      height: 0.54 + n * 0.30 + (grit < 0.18 ? -0.22 : grit * 0.14),
+    };
   });
 
-  // 2. Carved sandstone ashlar wall with hieroglyphic relief registers & vertical soot darkening
-  const sandstoneWallRelief = buildPbrSet(size, size, 5, 2, (u, v, out) => {
-    const cols = 6;
-    const rows = 8;
+  // 2. Monumental carved sandstone ashlar wall with subtle relief registers & rich fire-soot darkening
+  const sandstoneWallRelief = buildPbrSet(size, size, 2, 1, (u, v, out) => {
+    const cols = 4;
+    const rows = 5;
     const rowIdx = Math.floor(v * rows);
     const stagger = (rowIdx % 2) * 0.5;
     const fu = (u * cols + stagger) % 1;
@@ -233,8 +238,8 @@ export function createPillarsTextureAtlas(
 
     const n = fbmTiled(seed, hWall, u, v, 8);
     const fine = tiledNoise2D(seed, hWall ^ 0x451d, u, v, 24);
-    const blockTint = 0.86 + toUnit(hashInts(seed, hWall, Math.floor(u * cols + stagger), rowIdx)) * 0.24;
-    const inJoint = fu < 0.028 || fu > 0.972 || fv < 0.036 || fv > 0.964;
+    const blockTint = 0.84 + toUnit(hashInts(seed, hWall, Math.floor(u * cols + stagger), rowIdx)) * 0.22;
+    const inJoint = fu < 0.015 || fu > 0.985 || fv < 0.019 || fv > 0.981;
 
     // Horizontal carved hieroglyphic frieze registers (invented geometric marks)
     const inReliefBand = (v > 0.26 && v < 0.44) || (v > 0.58 && v < 0.74);
@@ -263,15 +268,15 @@ export function createPillarsTextureAtlas(
       }
     }
 
-    // Soot darkening rising from lower oil troughs (strongest v in [0.12, 0.65])
-    const sootPlume = Math.exp(-Math.pow((v - 0.36) / 0.28, 2)) * (0.38 + 0.32 * tiledNoise2D(seed, hWall ^ 0x2201, u, v, 6));
-    const sootMul = 1.0 - sootPlume * 0.68;
+    // Soot darkening rising from lower oil troughs (strongest v in [0.12, 0.68])
+    const sootPlume = Math.exp(-Math.pow((v - 0.36) / 0.30, 2)) * (0.44 + 0.34 * tiledNoise2D(seed, hWall ^ 0x2201, u, v, 6));
+    const sootMul = 1.0 - sootPlume * 0.78;
 
-    let r = (128 + n * 24) * blockTint;
-    let g = (104 + n * 20) * blockTint;
-    let b = (76 + n * 15) * blockTint;
+    let r = (104 + n * 20) * blockTint;
+    let g = (90 + n * 17) * blockTint;
+    let b = (74 + n * 14) * blockTint;
     let height = 0.66 + n * 0.18 + fine * 0.06;
-    let roughness = 0.88 + fine * 0.08;
+    let roughness = 0.90 + fine * 0.08;
 
     if (inJoint) {
       r *= 0.48;
