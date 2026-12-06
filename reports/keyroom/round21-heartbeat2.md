@@ -14,6 +14,6 @@ On the far doorway's inner reveals and head only (my gallery-face wall, the inst
 - t2, far torch whole: 56.4 / 55.8, then 60.9 / 68.7 (still pale)
 - t3, kept: 32.6 / 29.8, then 43.8 / 59.3; the recess's side beside it within a tenth
 
-**Running now**: trial walk at 2720x1530, both directions, wall torch and carried torch; then the baseline's same walk, then trios with S07.
+**Running now**: trial walk at 2720x1530, both directions, both torches; then the baseline's same walk, then trios with S07.
 
-**Not reached**: full-size sets, gates on the trial. Typecheck 0, build 0. Deleted 50 old working stills whose pictures are in git (169 MB, list kept) for disk.
+**Not reached**: full-size sets, gates on the trial. Typecheck 0. Deleted 50 old working stills kept in git (169 MB) for disk.
