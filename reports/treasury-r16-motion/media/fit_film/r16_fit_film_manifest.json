@@ -1,0 +1,118 @@
+{
+  "prefix": "r16_fit_film",
+  "tier": "film",
+  "fps": 24,
+  "totalFrames": 192,
+  "durationSec": 8,
+  "stills": {
+    "hall_control": {
+      "file": "r16_fit_film_hall_control.png",
+      "bytes": 819042,
+      "sha256": "a9e4454146464e848ebe3058a5425234bfb9a226bb4fdde76e872cf56de07c18",
+      "view": "pillars.s04"
+    },
+    "s05": {
+      "file": "r16_fit_film_s05.png",
+      "bytes": 858573,
+      "sha256": "6788c5adc164ccb963ad44246094fdcf89953cfc52eb3db7e83fa6f5ce8cdd7e",
+      "view": "treasury.s05"
+    },
+    "entry": {
+      "file": "r16_fit_film_entry.png",
+      "frame": 0,
+      "bytes": 1121991,
+      "sha256": "6d91fdb614f4d98655081bfa7f685eecaf211a8d697fa6fa44e0cf3bbb0483b2",
+      "cam": [
+        5.386,
+        -1.9,
+        -39.758
+      ],
+      "look": [
+        9.8,
+        -2.2,
+        -39.4
+      ]
+    },
+    "approach": {
+      "file": "r16_fit_film_approach.png",
+      "frame": 56,
+      "bytes": 1147471,
+      "sha256": "d7a33ba1375a3e9584bcee71c7cc63c3b20ecc717e71aa90dc1d114ab57533b8",
+      "cam": [
+        7.3,
+        -1.9,
+        -39.84
+      ],
+      "look": [
+        9.15,
+        -2.55,
+        -38.65
+      ]
+    },
+    "turn_west": {
+      "file": "r16_fit_film_turn_west.png",
+      "frame": 96,
+      "bytes": 1127619,
+      "sha256": "72a55ab3cdaa62249f90607d0261e7c0ba17cf38b7862dcd4b83465326c4f06d",
+      "cam": [
+        7.92,
+        -1.9,
+        -39.32
+      ],
+      "look": [
+        8.92,
+        -2.68,
+        -38.56
+      ]
+    },
+    "turn_near_rim": {
+      "file": "r16_fit_film_turn_near_rim.png",
+      "frame": 136,
+      "bytes": 946219,
+      "sha256": "0f21906f5c3ae11e66f5f8bd12d4750b82f119805e01357dddde9b3d7a680c75",
+      "cam": [
+        8.2,
+        -1.92,
+        -38.48
+      ],
+      "look": [
+        8.95,
+        -2.72,
+        -38.45
+      ]
+    },
+    "turn_away": {
+      "file": "r16_fit_film_turn_away.png",
+      "frame": 184,
+      "bytes": 1141989,
+      "sha256": "97d2d9ef5a66cdaf26e1d38a14a4186b323a39d17309e5c98c4a8d1b1cbeb1eb",
+      "cam": [
+        7.776,
+        -1.9,
+        -39.443
+      ],
+      "look": [
+        10.247,
+        -2.454,
+        -39.837
+      ]
+    },
+    "chest_empty": {
+      "file": "r16_fit_film_chest_empty.png",
+      "bytes": 969462,
+      "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3",
+      "tick": 9771,
+      "opened": true,
+      "jewelTaken": true
+    }
+  },
+  "video": {
+    "file": "r16_fit_film_motion_24fps_silent.mp4",
+    "bytes": 2667224,
+    "sha256": "40ec90aaddc83d1cc72956f1110b3c95bb8072acf169ba28dfb3994c3c10aecb",
+    "fps": 24,
+    "frames": 192,
+    "durationSec": 8,
+    "audio": "none (silent)"
+  }
+}
