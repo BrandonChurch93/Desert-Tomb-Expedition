@@ -1,0 +1,550 @@
+diff --git a/src/core/desktop-cuff-carry.test.ts b/src/core/desktop-cuff-carry.test.ts
+new file mode 100644
+index 00000000..3e6c4175
+--- /dev/null
++++ b/src/core/desktop-cuff-carry.test.ts
+@@ -0,0 +1,160 @@
++import { describe, expect, it } from 'vitest';
++import * as THREE from 'three';
++import { Engine } from './engine';
++import { ALL_TOOL_IDS, type ToolId } from '../hands/tools';
++
++interface TestableEngine {
++  syncDesktopHeldHands: () => void;
++  syncCarriedTorchAndHands: (dt: number) => void;
++  customCamera: unknown;
++  performerClip: unknown;
++  blockout: {
++    handsPair: {
++      root: THREE.Group;
++      left: { toolMount: THREE.Group; root: THREE.Group };
++      right: { toolMount: THREE.Group; root: THREE.Group };
++    };
++    toolsGroup: THREE.Group;
++    toolMeshes: Map<ToolId, THREE.Object3D>;
++  };
++}
++
++function makeMockEngine(mode: 'live' | 'autopilot' | 'capture', xrPresenting = false) {
++  const scene = new THREE.Scene();
++  const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.05, 500);
++  camera.position.set(23.3, 0.45, 55.1);
++  camera.updateMatrixWorld(true);
++
++  const handsRoot = new THREE.Group();
++  handsRoot.name = 'explorer-hands';
++  handsRoot.visible = false;
++  scene.add(handsRoot);
++
++  const makeHandRig = (side: 'left' | 'right') => {
++    const root = new THREE.Group();
++    root.name = `explorer_hand_${side}`;
++    const toolMount = new THREE.Group();
++    toolMount.name = `explorer_tool_mount_${side}`;
++    root.add(toolMount);
++    const continuation = new THREE.Mesh();
++    continuation.name = `explorer_forearm_continuation_${side}`;
++    continuation.visible = false;
++    root.add(continuation);
++    handsRoot.add(root);
++    return {
++      side,
++      root,
++      toolMount,
++      continuation,
++      setGrip: () => {},
++    };
++  };
++
++  const left = makeHandRig('left');
++  const right = makeHandRig('right');
++  const toolsGroup = new THREE.Group();
++  scene.add(toolsGroup);
++
++  const toolMeshes = new Map<ToolId, THREE.Object3D>();
++  const inventory: Record<ToolId, { location: string; lit?: boolean }> = {} as Record<
++    ToolId,
++    { location: string; lit?: boolean }
++  >;
++  for (const id of ALL_TOOL_IDS) {
++    const m = new THREE.Group();
++    m.name = `tool_${id}`;
++    toolsGroup.add(m);
++    toolMeshes.set(id, m);
++    inventory[id] = { location: 'camp_crate', lit: id === 'torch' };
++  }
++
++  const engine = Object.create(Engine.prototype) as TestableEngine & Record<string, unknown>;
++  engine.mode = mode;
++  engine.sessionRig = null;
++  engine.renderer = { xr: { isPresenting: xrPresenting } };
++  engine.performerClip = null;
++  engine.readingTestCamera = null;
++  engine.customCamera = null;
++  engine.scene = scene;
++  engine.camera = camera;
++  engine.mountedToolsInHands = false;
++  engine.carriedTorchActive = false;
++  engine.applyHandsMotionPose = () => {};
++  engine.walkSim = {
++    state: {
++      elapsedSeconds: 1.0,
++      tools: { inventory },
++    },
++  };
++  engine.blockout = {
++    handsPair: {
++      root: handsRoot,
++      left,
++      right,
++    },
++    toolsGroup,
++    toolMeshes,
++  };
++  return { engine, handsRoot, left, right, toolsGroup, toolMeshes, inventory };
++}
++
++describe('Minimal desktop carry and folded forearm sleeve continuation (R15)', () => {
++  it('mounts held tools in desktop live mode and enables desktop-only forearm continuations per active hand', () => {
++    const { engine, handsRoot, left, right, toolsGroup, toolMeshes, inventory } = makeMockEngine('live');
++
++    engine.syncDesktopHeldHands();
++    expect(handsRoot.visible).toBe(false);
++    expect(left.continuation.visible).toBe(false);
++    expect(right.continuation.visible).toBe(false);
++
++    // Pick up torch (left hand only)
++    inventory.torch.location = 'other_hand';
++    engine.syncDesktopHeldHands();
++    expect(handsRoot.visible).toBe(true);
++    expect(left.root.visible).toBe(true);
++    expect(right.root.visible).toBe(false);
++    expect(left.continuation.visible).toBe(true);
++    expect(right.continuation.visible).toBe(false);
++    expect(toolMeshes.get('torch')?.parent).toBe(left.toolMount);
++
++    // Pick up prybar (both hands held)
++    inventory.prybar.location = 'main_hand';
++    engine.syncDesktopHeldHands();
++    expect(left.continuation.visible).toBe(true);
++    expect(right.continuation.visible).toBe(true);
++    expect(toolMeshes.get('prybar')?.parent).toBe(right.toolMount);
++
++    // Drop prybar -> unmounts to toolsGroup and hides right continuation
++    inventory.prybar.location = 'ground';
++    engine.syncDesktopHeldHands();
++    expect(toolMeshes.get('prybar')?.parent).toBe(toolsGroup);
++    expect(right.root.visible).toBe(false);
++    expect(right.continuation.visible).toBe(false);
++    expect(left.continuation.visible).toBe(true);
++  });
++
++  it('keeps forearm continuation hidden in capture mode, XR, performer clip, and film camera', () => {
++    const cap = makeMockEngine('capture');
++    cap.inventory.torch.location = 'other_hand';
++    cap.inventory.prybar.location = 'main_hand';
++    cap.engine.syncDesktopHeldHands();
++    expect(cap.handsRoot.visible).toBe(false);
++    expect(cap.left.continuation.visible).toBe(false);
++    expect(cap.right.continuation.visible).toBe(false);
++
++    const xr = makeMockEngine('live', true);
++    xr.inventory.torch.location = 'other_hand';
++    xr.engine.syncDesktopHeldHands();
++    expect(xr.left.continuation.visible).toBe(false);
++
++    const film = makeMockEngine('live');
++    film.inventory.torch.location = 'other_hand';
++    film.inventory.prybar.location = 'main_hand';
++    film.engine.syncDesktopHeldHands();
++    expect(film.left.continuation.visible).toBe(true);
++    film.engine.customCamera = { pos: [24, 0.2, 56], lookAt: [22, -1, 54], vfovDeg: 50 };
++    film.engine.syncDesktopHeldHands();
++    expect(film.left.continuation.visible).toBe(false);
++    expect(film.right.continuation.visible).toBe(false);
++  });
++});
+diff --git a/src/core/engine.ts b/src/core/engine.ts
+index f7a3774e..7ff7423a 100644
+--- a/src/core/engine.ts
++++ b/src/core/engine.ts
+@@ -477,12 +477,104 @@ export class Engine {
+ 
+   // ---- blockout live / autopilot / reading test --------------------------------------------------------------
+ 
++  private syncDesktopHeldHands(): void {
++    if (!this.blockout || !this.walkSim) return;
++    const { handsPair, toolMeshes, toolsGroup } = this.blockout;
++    const leftExt = handsPair.left.root.getObjectByName('explorer_forearm_continuation_left');
++    const rightExt = handsPair.right.root.getObjectByName('explorer_forearm_continuation_right');
++    if (
++      (this.mode !== 'live' && this.mode !== 'autopilot') ||
++      this.inSession ||
++      this.renderer?.xr?.isPresenting ||
++      this.performerClip ||
++      this.readingTestCamera ||
++      this.customCamera
++    ) {
++      if (leftExt) leftExt.visible = false;
++      if (rightExt) rightExt.visible = false;
++      return;
++    }
++
++    const inv = this.walkSim.state.tools.inventory;
++    let leftTool: ToolId | null = null;
++    let rightTool: ToolId | null = null;
++    for (const id of ALL_TOOL_IDS) {
++      if (inv[id].location === 'other_hand') leftTool = id;
++      else if (inv[id].location === 'main_hand') rightTool = id;
++    }
++
++    // Unmount any tool that is no longer held so dropped/parked tools return to world coordinates cleanly.
++    for (const id of ALL_TOOL_IDS) {
++      const obj = toolMeshes.get(id);
++      if (!obj) continue;
++      if (obj.parent === handsPair.left.toolMount && id !== leftTool) {
++        toolsGroup.add(obj);
++        obj.rotation.set(0, 0, 0);
++      } else if (obj.parent === handsPair.right.toolMount && id !== rightTool) {
++        toolsGroup.add(obj);
++        obj.rotation.set(0, 0, 0);
++      }
++    }
++
++    if (!leftTool && !rightTool) {
++      this.mountedToolsInHands = false;
++      handsPair.left.setGrip('relaxed');
++      handsPair.right.setGrip('relaxed');
++      if (leftExt) leftExt.visible = false;
++      if (rightExt) rightExt.visible = false;
++      handsPair.root.visible = false;
++      this.carriedTorchActive = false;
++      return;
++    }
++
++    const gripFor = (id: ToolId | null): 'relaxed' | 'torch' | 'prybar' | 'disc' | 'brush' | 'key' | 'mask' =>
++      id === 'torch' || id === 'prybar' || id === 'disc' || id === 'brush' || id === 'key' || id === 'mask'
++        ? id
++        : 'relaxed';
++
++    handsPair.left.root.visible = leftTool !== null;
++    handsPair.right.root.visible = rightTool !== null;
++    if (leftExt) leftExt.visible = leftTool !== null;
++    if (rightExt) rightExt.visible = rightTool !== null;
++    handsPair.left.root.getObjectByName('explorer_wrist_sleeve_pivot_left')?.rotation.set(0, 0, 0);
++    handsPair.right.root.getObjectByName('explorer_wrist_sleeve_pivot_right')?.rotation.set(0, 0, 0);
++    handsPair.left.setGrip(gripFor(leftTool));
++    handsPair.right.setGrip(gripFor(rightTool));
++
++    const mountDesktopTool = (toolId: ToolId, hand: 'left' | 'right') => {
++      const obj = toolMeshes.get(toolId);
++      if (!obj) return;
++      const mount = hand === 'left' ? handsPair.left.toolMount : handsPair.right.toolMount;
++      const restPos = toolId === 'torch' ? new THREE.Vector3(0, -0.02, 0) : new THREE.Vector3(0, 0, 0);
++      const restQuat = new THREE.Quaternion().setFromEuler(
++        toolId === 'torch'
++          ? new THREE.Euler(-0.2, 0.0, 0.08, 'XYZ')
++          : toolId === 'prybar'
++            ? new THREE.Euler(-0.24, -0.35, -0.1, 'XYZ')
++            : new THREE.Euler(0, 0, 0, 'XYZ'),
++      );
++      if (obj.parent !== mount) mount.add(obj);
++      obj.position.copy(restPos);
++      obj.quaternion.copy(restQuat);
++      obj.visible = true;
++    };
++
++    if (leftTool) mountDesktopTool(leftTool, 'left');
++    if (rightTool) mountDesktopTool(rightTool, 'right');
++
++    this.mountedToolsInHands = true;
++    this.carriedTorchActive = inv.torch.lit && (leftTool === 'torch' || rightTool === 'torch');
++    this.applyHandsMotionPose(this.walkSim.state.elapsedSeconds);
++    handsPair.root.visible = true;
++  }
++
+   private syncBlockoutVisuals(mechanisms?: MechanismState): void {
+     if (!this.blockout || !this.walkSim) return;
+     const s = this.walkSim.state;
+     const msgs: WorldMessagePlacement[] = this.readingTestView
+       ? this.readingTestMessages
+       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
++    this.syncDesktopHeldHands();
+     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
+     this.blockout.syncTools(s.tools);
+     if (!this.readingTestView) {
+diff --git a/src/hands/loader.ts b/src/hands/loader.ts
+index 1b210278..1622b9fd 100644
+--- a/src/hands/loader.ts
++++ b/src/hands/loader.ts
+@@ -227,6 +227,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
+   const restQuats = new Map<string, THREE.Quaternion>();
+ 
+   const handStandIn = isPartStandIn('hands.walker-hands');
++  let cuffCanvasMesh: THREE.Mesh | null = null;
+   group.traverse((obj) => {
+     obj.userData = {
+       ...obj.userData,
+@@ -242,6 +243,9 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
+       restQuats.set(obj.name, obj.quaternion.clone());
+     }
+     if (obj instanceof THREE.Mesh) {
++      if (obj.name.includes('cuff_canvas')) {
++        cuffCanvasMesh = obj;
++      }
+       if (obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather')) {
+         // Both sleeve and wrist hem cuff use the same worn khaki/dull-olive canvas cloth (R18 item 2)
+         obj.material = pbr.canvasCuffMaterial;
+@@ -258,6 +262,252 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
+     }
+   });
+ 
++  // Extract the exact topological rear boundary loop of explorer_cuff_canvas_${side} (edges shared by 1 triangle)
++  // ordered CCW in XY around its centroid so the sleeve continuation follows every sculpted fold with outward normals.
++  const extractRearCuffLoop = (mesh: THREE.Mesh | null): Array<[number, number, number]> | null => {
++    if (!mesh) return null;
++    const posAttr = mesh.geometry.getAttribute('position');
++    const idxAttr = mesh.geometry.getIndex();
++    if (!posAttr || !idxAttr) return null;
++
++    const keyToCanon = new Map<string, number>();
++    const canonPos: Array<[number, number, number]> = [];
++    const vertToCanon = new Int32Array(posAttr.count);
++    for (let i = 0; i < posAttr.count; i++) {
++      const x = posAttr.getX(i);
++      const y = posAttr.getY(i);
++      const z = posAttr.getZ(i);
++      const key = `${Math.round(x * 1e5)},${Math.round(y * 1e5)},${Math.round(z * 1e5)}`;
++      let c = keyToCanon.get(key);
++      if (c === undefined) {
++        c = canonPos.length;
++        keyToCanon.set(key, c);
++        canonPos.push([x, y, z]);
++      }
++      vertToCanon[i] = c;
++    }
++
++    const edgeCount = new Map<string, number>();
++    const edgeVerts = new Map<string, [number, number]>();
++    for (let t = 0; t < idxAttr.count; t += 3) {
++      const tri = [
++        vertToCanon[idxAttr.getX(t)],
++        vertToCanon[idxAttr.getX(t + 1)],
++        vertToCanon[idxAttr.getX(t + 2)],
++      ];
++      for (let e = 0; e < 3; e++) {
++        const a = tri[e];
++        const b = tri[(e + 1) % 3];
++        if (a === b) continue;
++        const k = a < b ? `${a}_${b}` : `${b}_${a}`;
++        edgeCount.set(k, (edgeCount.get(k) ?? 0) + 1);
++        edgeVerts.set(k, [a, b]);
++      }
++    }
++
++    const adj = new Map<number, number[]>();
++    for (const [k, count] of edgeCount.entries()) {
++      if (count !== 1) continue;
++      const [a, b] = edgeVerts.get(k)!;
++      if (!adj.has(a)) adj.set(a, []);
++      if (!adj.has(b)) adj.set(b, []);
++      adj.get(a)!.push(b);
++      adj.get(b)!.push(a);
++    }
++
++    const visited = new Set<number>();
++    const loops: number[][] = [];
++    for (const start of adj.keys()) {
++      if (visited.has(start)) continue;
++      const loop = [start];
++      visited.add(start);
++      let prev = -1;
++      let curr = start;
++      while (true) {
++        const nexts = adj.get(curr) ?? [];
++        const nxt = nexts.find((n) => n !== prev && !visited.has(n));
++        if (nxt === undefined) break;
++        loop.push(nxt);
++        visited.add(nxt);
++        prev = curr;
++        curr = nxt;
++      }
++      if (loop.length >= 8) loops.push(loop);
++    }
++    if (loops.length === 0) return null;
++
++    // Select the rear-most boundary loop (highest mean Z, z ~ 0.220 m)
++    loops.sort((a, b) => {
++      const za = a.reduce((s, c) => s + canonPos[c][2], 0) / a.length;
++      const zb = b.reduce((s, c) => s + canonPos[c][2], 0) / b.length;
++      return zb - za;
++    });
++    const pts = loops[0].map((c) => canonPos[c]);
++
++    // Ensure CCW ordering in XY around loop centroid so outward tube normals point strictly outward
++    let signedArea = 0;
++    for (let i = 0; i < pts.length; i++) {
++      const p0 = pts[i];
++      const p1 = pts[(i + 1) % pts.length];
++      signedArea += p0[0] * p1[1] - p1[0] * p0[1];
++    }
++    if (signedArea < 0) pts.reverse();
++    return pts;
++  };
++
++  // Desktop-only forearm sleeve continuation (hidden by default so capture, XR, and performer remain untouched).
++  // Lofts with outward-facing normals directly from the exact 64-vertex folded rear boundary loop of
++  // explorer_cuff_canvas_${side} and binds to lowerarm_${suffix} so skeletal motion matches identically.
++  const buildForearmContinuation = (): THREE.Mesh => {
++    const rimLoop = extractRearCuffLoop(cuffCanvasMesh);
++    const segU = rimLoop ? rimLoop.length : 32;
++    const segV = 18;
++    const zEnd = 0.96;
++
++    let rimCx = -sgn * 0.0156;
++    let rimCy = -0.0072;
++    let rimCz = 0.22;
++    if (rimLoop) {
++      rimCx = rimLoop.reduce((s, p) => s + p[0], 0) / rimLoop.length;
++      rimCy = rimLoop.reduce((s, p) => s + p[1], 0) / rimLoop.length;
++      rimCz = rimLoop.reduce((s, p) => s + p[2], 0) / rimLoop.length;
++    }
++
++    // Ring profile: iv=0 tucks 8mm inside the sculpted cuff rim (z=rimCz-0.008) to prevent any grazing seam,
++    // iv=1 matches the exact folded open boundary at z=rimCz, iv=2..segV blend smoothly along the forearm to zEnd.
++    const zLevels: number[] = [rimCz - 0.008, rimCz];
++    for (let k = 1; k <= segV - 1; k++) {
++      const t = k / (segV - 1);
++      zLevels.push(rimCz + (zEnd - rimCz) * t);
++    }
++
++    const positions: number[] = [];
++    const uvs: number[] = [];
++    const indices: number[] = [];
++
++    for (let iv = 0; iv <= segV; iv++) {
++      const z = zLevels[iv];
++      const v = Math.max(0, (z - rimCz) / (zEnd - rimCz));
++      const blend = Math.min(1, v / 0.22);
++      const smoothBlend = blend * blend * (3 - 2 * blend);
++      const cx = rimCx - sgn * (0.032 * v);
++      const cy = rimCy - 0.022 * v;
++      const targetR = 0.052 + (0.072 - 0.052) * v;
++
++      for (let iu = 0; iu <= segU; iu++) {
++        const u = iu / segU;
++        let px: number;
++        let py: number;
++        let pz = z;
++
++        if (rimLoop) {
++          const rp = rimLoop[iu % segU];
++          const dx = rp[0] - rimCx;
++          const dy = rp[1] - rimCy;
++          const theta = Math.atan2(dy, dx);
++          const fold =
++            0.0022 * Math.sin(theta * 5 + v * 2.4 + (side === 'left' ? 0.4 : 2.1)) +
++            0.0012 * Math.cos(theta * 3 - v * 3.8);
++          const tubeX = cx + Math.cos(theta) * (targetR + fold * smoothBlend);
++          const tubeY = cy + Math.sin(theta) * (targetR + fold * smoothBlend) * 0.97;
++
++          if (iv === 0) {
++            // Tucked 1.5% inside the sculpted cuff rim at z = rp[2] - 0.008 so it never pokes through outside
++            px = rimCx + dx * 0.985;
++            py = rimCy + dy * 0.985;
++            pz = rp[2] - 0.008;
++          } else {
++            // Seamlessly match the exact sculpted folded rim at iv=1 (smoothBlend=0) and loft into the forearm sleeve
++            const rimX = rimCx + dx * 0.996;
++            const rimY = rimCy + dy * 0.996;
++            px = rimX + (tubeX - rimX) * smoothBlend;
++            py = rimY + (tubeY - rimY) * smoothBlend;
++            pz = rp[2] + (z - rp[2]) * Math.min(1, v / 0.05 + (iv === 1 ? 0 : 1));
++          }
++        } else {
++          const theta = u * Math.PI * 2;
++          const fold =
++            0.0022 * Math.sin(theta * 5 + v * 2.4 + (side === 'left' ? 0.4 : 2.1)) +
++            0.0012 * Math.cos(theta * 3 - v * 3.8);
++          const r = targetR + fold * smoothBlend;
++          px = cx + Math.cos(theta) * r;
++          py = cy + Math.sin(theta) * r * 0.97;
++        }
++
++        positions.push(px, py, pz);
++        // Stay inside v=[0.34..0.92] of canvasCuffMaterial so the cuff-hem band (v<0.26) never repeats as stripes
++        uvs.push(u * 1.5, 0.34 + 0.58 * v);
++      }
++    }
++
++    const rowStride = segU + 1;
++    for (let iv = 0; iv < segV; iv++) {
++      for (let iu = 0; iu < segU; iu++) {
++        const a = iv * rowStride + iu;
++        const b = a + 1;
++        const c = a + rowStride;
++        const d = c + 1;
++        // Outward-facing CCW winding: (b - a) x (c - a) = (+theta) x (+z) = +radial outward
++        indices.push(a, b, c, b, d, c);
++      }
++    }
++
++    // Closed outward-facing rear cap at z = zEnd so no hollow tube interior is ever visible
++    const capCenterIdx = positions.length / 3;
++    positions.push(rimCx - sgn * 0.032, rimCy - 0.022, zEnd);
++    uvs.push(0.5, 0.92);
++    const lastRowStart = segV * rowStride;
++    for (let iu = 0; iu < segU; iu++) {
++      indices.push(lastRowStart + iu, lastRowStart + iu + 1, capCenterIdx);
++    }
++
++    const geo = new THREE.BufferGeometry();
++    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
++    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
++    geo.setAttribute('uv1', new THREE.Float32BufferAttribute(uvs, 2));
++    geo.setIndex(indices);
++    geo.computeVertexNormals();
++
++    let mesh: THREE.Mesh;
++    const skinnedCuff = cuffCanvasMesh as THREE.SkinnedMesh | null;
++    if (skinnedCuff && skinnedCuff.isSkinnedMesh && skinnedCuff.skeleton) {
++      const lowerBoneName = `lowerarm_${suffix}`;
++      let lowerJointIdx = skinnedCuff.skeleton.bones.findIndex((b) => b.name === lowerBoneName);
++      if (lowerJointIdx < 0) lowerJointIdx = 0;
++      const vertCount = positions.length / 3;
++      const skinIndices = new Uint16Array(vertCount * 4);
++      const skinWeights = new Float32Array(vertCount * 4);
++      for (let i = 0; i < vertCount; i++) {
++        skinIndices[i * 4] = lowerJointIdx;
++        skinWeights[i * 4] = 1;
++      }
++      geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndices, 4));
++      geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeights, 4));
++      const skinned = new THREE.SkinnedMesh(geo, pbr.canvasCuffMaterial);
++      skinned.bind(skinnedCuff.skeleton, skinnedCuff.bindMatrix);
++      mesh = skinned;
++    } else {
++      mesh = new THREE.Mesh(geo, pbr.canvasCuffMaterial);
++    }
++
++    mesh.name = `explorer_forearm_continuation_${side}`;
++    mesh.visible = false;
++    mesh.castShadow = true;
++    mesh.receiveShadow = true;
++    mesh.frustumCulled = false;
++    mesh.userData = {
++      unit: 'hands',
++      partId: 'hands.walker-hands',
++      side,
++      isStandIn: handStandIn,
++      standin: handStandIn,
++      desktopOnlyForearmContinuation: true,
++    };
++    return mesh;
++  };
++  const forearmContinuation = buildForearmContinuation();
++  ((cuffCanvasMesh as THREE.Object3D | null)?.parent ?? gltf.scene).add(forearmContinuation);
++
+   const tmpEuler = new THREE.Euler();
+   const tmpVec = new THREE.Vector3();
+   const tmpQuat = new THREE.Quaternion();
