@@ -101,7 +101,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     }
   }
 
-  // Warm flickering wall sconce PointLight (config/look.json fires: #ff8c2e, 2250 K, decay 2.0)
+  // The wall torch has a short local reach. Its flicker is independent of the carried torch.
   const sconceLight = new THREE.PointLight(
     TREASURY_SCONCE.lightColor,
     TREASURY_SCONCE.baseIntensity,
