@@ -9,8 +9,8 @@
   "trapStone": "ramp_trap_stone"
  },
  "triangles": 1958,
- "bytes": 3969203,
- "textureBytes": 3861799,
+ "bytes": 3219925,
+ "textureBytes": 3112521,
  "budget": {
   "name": "rough",
   "triangles": 25000,
@@ -34,11 +34,11 @@
     "channel": 0,
     "scale": 10.550886,
     "tint": [
-     1.7141,
-     0.8568,
-     0.3142
+     1.5,
+     0.82,
+     0.36
     ],
-    "gain": 3.4,
+    "gain": 1.15,
     "clipped": 0.001884
    },
    {
@@ -48,11 +48,11 @@
     "channel": 1,
     "scale": 3.002821,
     "tint": [
-     1.7654,
-     0.8429,
-     0.2956
+     1.52,
+     0.84,
+     0.35
     ],
-    "gain": 5.8,
+    "gain": 3.6,
     "clipped": 0.001388
    },
    {
@@ -62,11 +62,11 @@
     "channel": 2,
     "scale": 3.048907,
     "tint": [
-     1.7605,
-     0.8426,
-     0.2958
+     1.52,
+     0.84,
+     0.35
     ],
-    "gain": 5.8,
+    "gain": 3.6,
     "clipped": 0.001658
    },
    {
@@ -76,11 +76,11 @@
     "channel": 0,
     "scale": 2.797788,
     "tint": [
-     1.746,
-     0.8442,
-     0.299
+     1.5,
+     0.84,
+     0.35
     ],
-    "gain": 5.8,
+    "gain": 3.2,
     "clipped": 0.001387
    },
    {
@@ -90,11 +90,11 @@
     "channel": 1,
     "scale": 1.273712,
     "tint": [
-     1.2459,
-     0.9575,
-     0.6963
+     1.14,
+     1.02,
+     0.86
     ],
-    "gain": 8.6,
+    "gain": 18.5,
     "clipped": 0.000344
    },
    {
@@ -104,11 +104,11 @@
     "channel": 2,
     "scale": 1.118022,
     "tint": [
-     1.1945,
-     0.9655,
-     0.7687
+     1.12,
+     1.0,
+     0.86
     ],
-    "gain": 2.4,
+    "gain": 1.75,
     "clipped": 0.000501
    }
   ],
@@ -127,11 +127,11 @@
    "albedo": "maps/floor_albedo.jpg",
    "normal": "maps/floor_normal.jpg",
    "color": [
-    0.73,
-    0.645,
-    0.59
+    0.76,
+    0.74,
+    0.71
    ],
-   "roughness": 0.92,
+   "roughness": 0.95,
    "metalness": 0.0,
    "emissive": false
   },
@@ -139,7 +139,7 @@
    "albedo": "maps/wall_albedo.jpg",
    "normal": "maps/wall_normal.jpg",
    "color": null,
-   "roughness": 0.88,
+   "roughness": 0.95,
    "metalness": 0.0,
    "emissive": false
   },
@@ -154,7 +154,11 @@
   "ramp_sand": {
    "albedo": "maps/sand_albedo.jpg",
    "normal": "maps/sand_normal.jpg",
-   "color": null,
+   "color": [
+    0.78,
+    0.75,
+    0.7
+   ],
    "roughness": 0.97,
    "metalness": 0.0,
    "emissive": false
@@ -171,11 +175,11 @@
    "albedo": "maps/stone_albedo.jpg",
    "normal": null,
    "color": [
-    1.75,
-    1.7,
-    1.6
+    0.86,
+    0.82,
+    0.76
    ],
-   "roughness": 0.9,
+   "roughness": 0.93,
    "metalness": 0.0,
    "emissive": false
   },
@@ -244,18 +248,18 @@
   },
   {
    "path": "maps/floor_albedo.jpg",
-   "bytes": 91117,
-   "sha256": "c53019f55f2cd3babbd8757a99b2d7c0bd2c6354c07bc092c3b4043361054228"
+   "bytes": 80387,
+   "sha256": "33c4c9600fffc78717633e8049e76078db8017aca05f58de817057ff567b3625"
   },
   {
    "path": "maps/floor_normal.jpg",
-   "bytes": 314866,
-   "sha256": "9c1762dafcc40032ad601c243131f1e2c6087a8d1c6fa480907b26ae18cf64df"
+   "bytes": 96345,
+   "sha256": "35e172cf04ac6c052acf6a638912c62815d3e43ea42694f442bc2c471bce3d31"
   },
   {
    "path": "maps/sand_albedo.jpg",
-   "bytes": 25806,
-   "sha256": "45fc06d050a8a497c584ccbb082d337c66652e13c8d1079cc46ceb830f5613ea"
+   "bytes": 15032,
+   "sha256": "784fc59f99ef385aa4f7ca0c42ca7727ddbc5e2cbef63b3d91012adb82d63526"
   },
   {
    "path": "maps/sand_normal.jpg",
@@ -264,18 +268,18 @@
   },
   {
    "path": "maps/stone_albedo.jpg",
-   "bytes": 26909,
-   "sha256": "983e4e3a905a2bf79947def8b3f9953e01fada8f5abb611d8441b4923bac1cf9"
+   "bytes": 15176,
+   "sha256": "8f27c18422373aa53dab665f105fbdbcffd2bb2e6f5232ace1dbcde2d2887ef8"
   },
   {
    "path": "maps/wall_albedo.jpg",
-   "bytes": 369761,
-   "sha256": "8891560f7ebf41ee9b00277a8a2001fca203090ad65a8b053c29e80a08651fbe"
+   "bytes": 380775,
+   "sha256": "548c76a9df255644f688d1d9aa22f295f5c03f6f792d395e0ea66ac566992a7a"
   },
   {
    "path": "maps/wall_normal.jpg",
-   "bytes": 695699,
-   "sha256": "cb16ba39bf2cf6a1808475d4ecb69895f4be90f56766c411765e2eb2964d5971"
+   "bytes": 187165,
+   "sha256": "1def96a814a36d701d5b04ee5d5c8cf399ae633c43a1409e2029d780e2eca1bc"
   }
  ]
 }

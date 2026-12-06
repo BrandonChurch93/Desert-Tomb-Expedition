@@ -177,16 +177,16 @@ export const RAMP_DAY_SHAFT = {
   source: [0.9, 3.35, -1.0] as readonly [number, number, number],
   target: [0.45, -0.915, -7.8] as readonly [number, number, number],
   sheets: 5,
-  opacity: 0.075,
-  color: 0xffe0ae,
+  opacity: 0.072,
+  color: 0xffeed0,
 } as const;
 
 /** How bright a shaft's sheet is at (u across, v along, both 0..1): soft at both edges, streaked, gone at both ends. */
 export function rampShaftProfile(u: number, v: number): number {
-  const edge = Math.sin(Math.PI * Math.max(0, Math.min(1, u))) ** 2;
-  const streak = 0.6 + 0.4 * Math.sin(u * 37.0 + 1.3) * Math.sin(u * 11.0 + 0.4);
-  const rise = Math.max(0, Math.min(1, v / 0.12));
-  const fall = Math.max(0, Math.min(1, (1 - v) / 0.3));
+  const edge = Math.sin(Math.PI * Math.max(0, Math.min(1, u))) ** 3;
+  const streak = 0.65 + 0.35 * Math.sin(u * 29.0 + 1.3) * Math.sin(u * 9.0 + 0.4);
+  const rise = Math.max(0, Math.min(1, v / 0.14));
+  const fall = Math.max(0, Math.min(1, (1 - v) / 0.34));
   return Math.max(0, edge * streak * rise * rise * (3 - 2 * rise) * fall);
 }
 
@@ -220,8 +220,8 @@ function createRampDayShafts(): { mesh: THREE.Mesh; material: THREE.MeshBasicMat
     side.set(1, 0, 0).applyAxisAngle(axis, t * 0.3).normalize();
     const a = src.clone().addScaledVector(side, t * 0.1);
     const b = tgt.clone().addScaledVector(side, t * 0.42);
-    const wa = 0.22;
-    const wb = 0.95;
+    const wa = 0.24;
+    const wb = 0.94;
     const base = positions.length / 3;
     for (const [p, w, v] of [
       [a, -wa, 0],
@@ -328,7 +328,8 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
       if (def.albedo) mat.map = keep(await loadTexture(texLoader, `${baseUrl}/${def.albedo}`, THREE.SRGBColorSpace, true));
       if (def.normal) {
         mat.normalMap = keep(await loadTexture(texLoader, `${baseUrl}/${def.normal}`, THREE.NoColorSpace, true));
-        mat.normalScale.set(0.8, -0.8);
+        const ns = name === 'ramp_wall' || name === 'ramp_floor' ? 1.15 : 0.8;
+        mat.normalScale.set(ns, -ns);
       }
       applyRampBakedLight(mat, pack0, uniforms);
       materials.set(name, mat);
