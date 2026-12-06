@@ -804,21 +804,28 @@ export function buildDeformedBay1SandGeometry(
   sandBaseGeom: THREE.BufferGeometry,
   sandOffset: readonly [number, number, number],
   riseScale = 1.0,
+  skipRight1 = false,
 ): THREE.BufferGeometry {
-  // Two bounded conformal passes strictly at Right 1's foot (zero blanket raise, zero T-junctions)
-  const pass1 = subdivideSandRegionConformal(sandBaseGeom, sandOffset, {
-    minX: 2.25,
-    maxX: 3.85,
-    minZ: -75.65,
-    maxZ: -74.40,
-  });
-  const geom = subdivideSandRegionConformal(pass1, sandOffset, {
-    minX: 2.40,
-    maxX: 3.18,
-    minZ: -75.20,
-    maxZ: -74.52,
-  });
-  pass1.dispose();
+  // Two bounded conformal passes strictly at Right 1's foot (zero blanket raise, zero T-junctions);
+  // skipped when Right 1 is owned by R64B v2's buildRight1SandEdgeGeometry to avoid double-subdivision/double-lift.
+  let geom: THREE.BufferGeometry;
+  if (skipRight1) {
+    geom = sandBaseGeom.clone();
+  } else {
+    const pass1 = subdivideSandRegionConformal(sandBaseGeom, sandOffset, {
+      minX: 2.25,
+      maxX: 3.85,
+      minZ: -75.65,
+      maxZ: -74.40,
+    });
+    geom = subdivideSandRegionConformal(pass1, sandOffset, {
+      minX: 2.40,
+      maxX: 3.18,
+      minZ: -75.20,
+      maxZ: -74.52,
+    });
+    pass1.dispose();
+  }
 
   const posAttr = geom.getAttribute('position') as THREE.BufferAttribute;
   const [ox, , oz] = sandOffset;
@@ -851,6 +858,7 @@ export function buildDeformedBay1SandGeometry(
 
     // Strict Bay 1 bounding box: Bays 2-8 (wz < -76.4) and center aisle (|wx| < 1.95) are untouched
     if (wz < -76.4 || wz > -73.6 || Math.abs(wx) < 1.95) continue;
+    if (skipRight1 && wx > 0) continue;
 
     // Never lift the feathered inner flagstone lip (|wx| <= 2.12 or ly <= 0.008) so the alpha edge stays soft on flagstones,
     // while allowing Right 1's deep corner trough vertices around (2.58..2.75, -74.61..-74.95) to receive the full smooth drift fill.

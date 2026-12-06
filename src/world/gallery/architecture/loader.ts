@@ -770,10 +770,10 @@ export async function loadGalleryArchitecture(
     sandPlacement &&
     !Array.isArray(plinthMesh.material)
   ) {
-    // 1. Rough-tier single-surface deformed Bay 1 sand geometry (D's Bay 1 contact deformation
-    // composed with R64B v2's Right 1 conformal local subdivision + fold-free aSandLip;
-    // Left 1 and Bays 2-8 stay bit-for-bit identical to D, and film stays untouched native sand.glb)
-    const deformedBay1Sand = buildDeformedBay1SandGeometry(baseSand, sandPlacement.position, 1.0);
+    // 1. Rough-tier single-surface deformed Bay 1 sand geometry: Left 1 keeps D's exact
+    // contact deformation (skipRight1=true), while Right 1 is owned cleanly once by R64B v2's
+    // buildRight1SandEdgeGeometry (no double-subdivision, no double-lift hump; film stays native sand.glb).
+    const deformedBay1Sand = buildDeformedBay1SandGeometry(baseSand, sandPlacement.position, 1.0, true);
     sandRoughMergedGeom = buildRight1SandEdgeGeometry(deformedBay1Sand, sandPlacement.position);
     deformedBay1Sand.dispose();
     sandRoughMergedGeom.setAttribute(
