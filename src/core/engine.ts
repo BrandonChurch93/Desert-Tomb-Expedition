@@ -547,9 +547,9 @@ export class Engine {
       const mount = hand === 'left' ? handsPair.left.toolMount : handsPair.right.toolMount;
       const restPos =
         toolId === 'torch'
-          ? new THREE.Vector3(0, -0.08, 0)
+          ? new THREE.Vector3(0, -0.02, 0)
           : toolId === 'prybar'
-            ? new THREE.Vector3(0, -0.06, 0)
+            ? new THREE.Vector3(-0.018, 0.025, 0)
             : new THREE.Vector3(0, 0, 0);
       const restQuat = new THREE.Quaternion().setFromEuler(
         toolId === 'torch'
