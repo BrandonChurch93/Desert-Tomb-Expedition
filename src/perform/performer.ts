@@ -665,11 +665,11 @@ export function buildCampMotionClip(seed: number = showcaseConfig.seed): CampMot
       cue: 'take_torch_from_crate',
       kind: 'reach',
       durationSeconds: 2.5,
-      lookAt: [crateCenter[0] - 0.15, -1.02, crateCenter[2] + 0.08],
+      lookAt: [22.4085, -0.96, 54.376],
       reach: {
         hand: 'left',
-        // Earned from rendered crate rim top (-0.9000 m) + left hand skin depth (0.1435 m) + clearance margin
-        targetWorld: [crateCenter[0] - 0.15, -0.74, crateCenter[2] + 0.08],
+        // Earned from planted resting torch shaft center [22.4085, -0.935, 54.376] + left hand palm/skin clearance above straw (-0.9438 m)
+        targetWorld: [22.441, -0.792, 54.413],
         crouchRefY: -0.98,
         weight: 0.35,
         curveId: 101,
@@ -788,11 +788,11 @@ export function buildHumanMotionClip(
       cue: 'human_motion_take_torch',
       kind: 'reach',
       durationSeconds: reachTorchS,
-      lookAt: [crateCenter[0] - 0.15, -1.02, crateCenter[2] + 0.08],
+      lookAt: [22.4085, -0.96, 54.376],
       reach: {
         hand: 'left',
-        // Earned from rendered crate rim top (-0.9000 m) + left hand skin depth (0.1435 m) + clearance margin
-        targetWorld: [crateCenter[0] - 0.15, -0.74, crateCenter[2] + 0.08],
+        // Earned from planted resting torch shaft center [22.4085, -0.935, 54.376] + left hand palm/skin clearance above straw (-0.9438 m)
+        targetWorld: [22.441, -0.792, 54.413],
         crouchRefY: -0.98,
         weight: 0.35,
         curveId: 201,
