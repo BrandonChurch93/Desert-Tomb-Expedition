@@ -76,9 +76,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     }
   }
 
-  // Quality round 1: the entrance's forms (guardians, carved face, rock round the recess, sand) are staged in code
-  // here and stand in place of both the first stand-ins and the hero file's figures, facade and drift.
-  const forms = buildFrontForms(materials, tier, rng);
+  // Quality round 1: the entrance's carved face, the rock round the recess and the sand are staged in code here
+  // and stand in place of the first stand-ins and of the hero file's facade and drift. The figures are a separate
+  // override, off: the shared hero figures stay.
+  const forms = buildFrontForms(materials, atlas, tier, rng);
   for (const mesh of forms.meshes) group.add(mesh);
   const FORMS_REPLACE = new Set([
     'front_sand_drifts',
@@ -86,9 +87,11 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     'front_cliff_tie_ins',
     'front_pylon_facade',
     'front_star_frieze_and_solar_lintel',
-    'front_seated_guardians',
   ]);
-  const HERO_REPLACED_BY_FORMS = ['front_colossi_hero', 'front_facade_hero', 'front_sand_drifts_hero'];
+  // The shared hero figures stay unless the figure trial is switched on (forms.ts, FRONT_FIGURE_TRIAL).
+  if (forms.guardians) FORMS_REPLACE.add('front_seated_guardians');
+  const HERO_REPLACED_BY_FORMS = ['front_facade_hero', 'front_sand_drifts_hero'];
+  if (forms.guardians) HERO_REPLACED_BY_FORMS.push('front_colossi_hero');
   group.traverse((obj) => {
     if (obj instanceof THREE.Mesh && FORMS_REPLACE.has(obj.name)) obj.visible = false;
   });

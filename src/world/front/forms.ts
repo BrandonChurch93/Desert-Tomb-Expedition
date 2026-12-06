@@ -6,12 +6,20 @@
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';
 import type { FrontMaterials } from './materials';
+import type { FrontTextureAtlas } from './textures';
 import { FRONT_AREA_ID, FRONT_UNIT, type FrontTier } from './spec';
 import { mergeGeometryParts, type GeometryPart } from './geometry';
 
+/**
+ * The figure trial. Off: the shared hero figures stay as they are (Addendum 007 Part B: a figure with a face or
+ * hands starts from MPFB's human base shaped by script; the figures built here from swept solids do not, so they
+ * may not replace the shared ones). The trial's code is kept for the comparison only.
+ */
+export const FRONT_FIGURE_TRIAL = false;
+
 export interface FrontForms {
   readonly meshes: THREE.Mesh[];
-  readonly guardians: THREE.Mesh;
+  readonly guardians: THREE.Mesh | null;
   readonly facade: THREE.Mesh;
   readonly cliff: THREE.Mesh;
   readonly sand: THREE.Mesh;
@@ -307,9 +315,8 @@ function buildGuardian(look: GuardianLook, detail: number): GeometryPart[] {
   );
   // chest: two low swells; belly: one lower still
   for (const s of [-1, 1]) {
-    parts.push(blob([s * 0.235, 0.66, 0.92], [0.225, 0.17, 0.07], segs));
+    parts.push(blob([s * 0.245, 0.655, 0.985], [0.235, 0.175, 0.095], segs));
   }
-  parts.push(blob([0, 0.2, 0.86], [0.34, 0.3, 0.1], segs));
 
   for (const s of [-1, 1]) {
     // shoulder
@@ -321,8 +328,8 @@ function buildGuardian(look: GuardianLook, detail: number): GeometryPart[] {
           { c: [s * 0.585, 0.86 + sd, 0.68], rx: 0.185, rz: 0.23 },
           { c: [s * 0.615, 0.72 + sd, 0.68], rx: 0.2, rz: 0.24 },
           { c: [s * 0.64, 0.5, 0.68], rx: 0.17, rz: 0.205 },
-          { c: [s * 0.655, 0.27, 0.7], rx: 0.14, rz: 0.17 },
-          { c: [s * 0.65, 0.1, 0.8], rx: 0.15, rz: 0.165 },
+          { c: [s * 0.615, 0.27, 0.7], rx: 0.155, rz: 0.17 },
+          { c: [s * 0.615, 0.1, 0.8], rx: 0.155, rz: 0.165 },
           { c: [s * 0.58, 0.04, 1.05], rx: 0.15, rz: 0.14 },
           { c: [s * 0.46, 0.025, 1.28], rx: 0.12, rz: 0.105 },
           { c: [s * 0.4, 0.015, 1.4], rx: 0.11, rz: 0.075 },
@@ -537,6 +544,27 @@ function lines(...runs: Array<readonly [number, number, number]>): number[] {
  * A grid over `us` x `vs`; `place` gives each point's place in the world. `keep` drops quads (an opening).
  * `flip` turns the faces round.
  */
+/** Turns a panel to face the court (a point inside it): every panel is drawn from the side it is seen from. */
+function faceCourt(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const n = g.attributes.normal as THREE.BufferAttribute;
+  const p = g.attributes.position as THREE.BufferAttribute;
+  let sum = 0;
+  for (let i = 0; i < n.count; i++) {
+    sum += n.getX(i) * (0 - p.getX(i)) + n.getY(i) * (1.5 - p.getY(i)) + n.getZ(i) * (5 - p.getZ(i));
+  }
+  if (sum < 0 && g.index) {
+    const idx = g.index.array as Uint16Array | Uint32Array;
+    for (let i = 0; i < idx.length; i += 3) {
+      const t = idx[i + 1];
+      idx[i + 1] = idx[i + 2];
+      idx[i + 2] = t;
+    }
+    g.index.needsUpdate = true;
+    g.computeVertexNormals();
+  }
+  return g;
+}
+
 function grid(
   us: readonly number[],
   vs: readonly number[],
@@ -572,7 +600,7 @@ function grid(
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  return g;
+  return faceCourt(g);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -586,15 +614,15 @@ function grid(
  */
 export function rockRecess(s: number, y: number, seed: number, rough: number): number {
   // upright fractures: the face between two of them is one strip with its own beds
-  const warp = fbm(s * 0.21, y * 0.13, 3.3, seed + 5, 2) * 1.6;
+  const warp = fbm(s * 0.21, y * 0.1, 3.3, seed + 5, 2) * 0.55;
   const sw = s + warp;
   const cell = 2.3;
   const ci = Math.floor(sw / cell);
   const cf = sw / cell - ci;
   const dEdge = Math.min(cf, 1 - cf) * cell; // distance to the nearer fracture
   const deep = hash3(ci + (cf > 0.5 ? 1 : 0), 3, 2, seed);
-  const crackDepth = deep > 0.5 ? 0.3 + (deep - 0.5) * 0.9 : 0.1;
-  const crackW = 0.07 + crackDepth * 0.35;
+  const crackDepth = deep > 0.5 ? 0.16 + (deep - 0.5) * 0.4 : 0.07;
+  const crackW = 0.16 + crackDepth * 0.4;
   const crack = crackDepth * Math.max(0, 1 - dEdge / crackW);
 
   // level beds of uneven thickness; each strip has its own heights and each bed its own standing back
@@ -605,20 +633,20 @@ export function rockRecess(s: number, y: number, seed: number, rough: number): n
   const bi = Math.floor(yb);
   const bf = yb - bi;
   const stepped = hash3(bi, 4, 0, stripSeed) > 0.4 ? 1 : 0.25;
-  const back = (hash3(bi, 5, 0, stripSeed) - 0.45) * 0.42 * rough * stepped + (hash3(ci, 11, 3, seed) - 0.5) * 0.3 * rough;
+  const back = (hash3(bi, 5, 0, stripSeed) - 0.45) * 0.2 * rough * stepped + (hash3(ci, 11, 3, seed) - 0.5) * 0.22 * rough;
   // the bed's upper edge is worn round, its foot undercut
-  const round = 0.11 * rough * sstep(0.72, 1, bf) * sstep(0.72, 1, bf);
+  const round = 0.05 * rough * sstep(0.72, 1, bf) * sstep(0.72, 1, bf);
   const dj = Math.min(bf, 1 - bf) * bedH;
-  const joint = hash3(bi + (bf > 0.5 ? 1 : 0), 6, 0, stripSeed) > 0.5 ? 0.12 * Math.max(0, 1 - dj / 0.13) : 0;
+  const joint = hash3(bi + (bf > 0.5 ? 1 : 0), 6, 0, stripSeed) > 0.5 ? 0.07 * Math.max(0, 1 - dj / 0.13) : 0;
   // blocks broken out below a bed line, here and there
   const lost =
     hash3(bi, 8, Math.floor(sw / 0.9), stripSeed) > 0.88 - rough * 0.14
-      ? 0.11 * rough * sstep(0, 0.2, bf) * sstep(1, 0.6, bf)
+      ? 0.09 * rough * sstep(0, 0.2, bf) * sstep(1, 0.6, bf)
       : 0;
 
   const swell = fbm(s * 0.16, y * 0.11, 0.7, seed + 3, 3) * 0.3;
   const fine = fbm(s * 1.9, y * 3.4, 4.2, seed + 13, 3) * 0.03 * (0.6 + rough * 0.4);
-  return crack + back + round + joint + lost + swell * 0.42 + fine;
+  return crack + back + round + joint + lost + swell * 0.26 + fine;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -633,29 +661,164 @@ export function frontWalkFloor(z: number): number {
 
 /** The drawn sand's height in the court and the canyon's first metres. */
 export function frontSandHeight(x: number, z: number, seed: number): number {
-  let h = frontWalkFloor(z);
+  let h = frontWalkFloor(z) + 0.05 * sstep(4.5, 7, z); // clear of the level ground slab beyond the drift
   // low dunes and the wind's ripples (lying across the canyon's draught)
-  h += fbm(x * 0.42, z * 0.42, 0.3, seed + 21, 3) * 0.05;
+  h += fbm(x * 0.42, z * 0.42, 0.3, seed + 21, 3) * 0.04;
   const rp = z * 19.5 + x * 4.2 + fbm(x * 0.9, z * 0.9, 2.2, seed + 23, 2) * 5.5;
   const rAmp = 0.011 * (0.55 + 0.45 * fbm(x * 0.6, z * 0.6, 5.1, seed + 25, 2));
   h += (Math.sin(rp) * 0.75 + Math.sin(rp * 2 + 0.7) * 0.25) * rAmp;
-  // the drift banks high to the right, over the right figure's lap and up the recess's right flank (the layout's
-  // high drift), and against the door
-  const bank = sstep(0.3, 3.0, x) * sstep(4.6, 0.8, z);
-  h += bank * 0.46;
-  h += 0.1 * sstep(1.5, 0.3, z) * sstep(-0.9, 0.2, x);
-  // sand blown against the foot of the walls
+  // The drift banks to the right, toward the right figure's lap and the recess's right flank: the layout's high
+  // drift box (x 0.75..3.5, z 0.3..3.2, top 0.3) is its ground. Kept low where a walker can stand.
+  const bank = sstep(0.4, 2.6, x) * sstep(4.2, 1.2, z);
+  h += bank * 0.32;
+  // sand blown against the foot of the court's walls
   const toWall = 3.5 - Math.abs(x);
-  h += 0.16 * sstep(0.9, 0.0, toWall) * (0.6 + 0.4 * fbm(z * 0.7, 1.3, x, seed + 27, 2)) * sstep(11.5, 9.5, z);
-  // the wind's scour on the left: the drift falls away to the left figure's feet, as S02 shows them clear
-  const fall = sstep(-0.42, -1.45, x) * sstep(4.0, 2.3, z);
-  h -= 0.8 * fall * (0.92 + 0.08 * fbm(x * 1.1, z * 1.1, 6.3, seed + 29, 2));
+  h += 0.1 * sstep(0.7, 0.0, toWall) * (0.6 + 0.4 * fbm(z * 0.7, 1.3, x, seed + 27, 2)) * sstep(11.5, 9.5, z);
   return h;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // build
 // ---------------------------------------------------------------------------------------------------------------
+
+type Rgb = readonly [number, number, number];
+const lin = (v: number): number => Math.pow(Math.max(0, v) / 255, 2.2);
+const mix3 = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
+/**
+ * Paints a solid by vertex: `fn` gives the colour (sRGB, 0..255) from the place, the normal and the hollow
+ * (above 0 in a crease, below 0 on a standing edge; the mean neighbour's offset along the normal, in edge lengths).
+ */
+function paint(
+  g: THREE.BufferGeometry,
+  fn: (x: number, y: number, z: number, nx: number, ny: number, nz: number, hollow: number) => Rgb,
+): void {
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const n = g.attributes.normal as THREE.BufferAttribute;
+  const count = p.count;
+  const sx = new Float32Array(count);
+  const sy = new Float32Array(count);
+  const sz = new Float32Array(count);
+  const sl = new Float32Array(count);
+  const sn = new Uint16Array(count);
+  const idx = g.index ? (g.index.array as Uint16Array | Uint32Array) : null;
+  if (idx) {
+    for (let i = 0; i < idx.length; i += 3) {
+      for (let k = 0; k < 3; k++) {
+        const a = idx[i + k];
+        const b = idx[i + ((k + 1) % 3)];
+        const ex = p.getX(b) - p.getX(a);
+        const ey = p.getY(b) - p.getY(a);
+        const ez = p.getZ(b) - p.getZ(a);
+        const l = Math.hypot(ex, ey, ez);
+        sx[a] += ex; sy[a] += ey; sz[a] += ez; sl[a] += l; sn[a] += 1;
+        sx[b] -= ex; sy[b] -= ey; sz[b] -= ez; sl[b] += l; sn[b] += 1;
+      }
+    }
+  }
+  const col = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const nx = n.getX(i);
+    const ny = n.getY(i);
+    const nz = n.getZ(i);
+    let hollow = 0;
+    if (sn[i] > 0 && sl[i] > 0) hollow = (sx[i] * nx + sy[i] * ny + sz[i] * nz) / sl[i];
+    const c = fn(p.getX(i), p.getY(i), p.getZ(i), nx, ny, nz, hollow);
+    col[i * 3] = lin(c[0]);
+    col[i * 3 + 1] = lin(c[1]);
+    col[i * 3 + 2] = lin(c[2]);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+}
+
+/** Joins painted solids into one: place, normal, colour; the uv is laid afterwards by `worldUv`. */
+function mergePainted(parts: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {
+  const flat = parts.map((g) => (g.index ? g.toNonIndexed() : g));
+  let total = 0;
+  for (const g of flat) total += g.attributes.position.count;
+  const pos = new Float32Array(total * 3);
+  const nrm = new Float32Array(total * 3);
+  const col = new Float32Array(total * 3);
+  let o = 0;
+  for (const g of flat) {
+    const c = g.attributes.position.count * 3;
+    pos.set((g.attributes.position.array as Float32Array).subarray(0, c), o);
+    nrm.set((g.attributes.normal.array as Float32Array).subarray(0, c), o);
+    if (g.attributes.color) col.set((g.attributes.color.array as Float32Array).subarray(0, c), o);
+    else col.fill(1, o, o + c);
+    o += c;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+  out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  out.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(total * 2), 2));
+  for (const g of flat) g.dispose();
+  for (const g of parts) g.dispose();
+  return out;
+}
+
+const SAND_LIGHT: Rgb = [232, 184, 128];
+const SAND_DEEP: Rgb = [206, 146, 96];
+
+/** Rock: beds of pale and deeper sandstone, creases dark, standing edges worn pale, sand lodged on ledges. */
+function rockColour(seed: number) {
+  const PALE: Rgb = [214, 152, 108];
+  const DEEP: Rgb = [170, 102, 72];
+  const CREAM: Rgb = [228, 184, 140];
+  const VARNISH: Rgb = [112, 66, 50];
+  return (x: number, y: number, z: number, _nx: number, ny: number, _nz: number, hollow: number): Rgb => {
+    const s = x + z * 0.6;
+    const yb = y + fbm(s * 0.22, y * 0.2, 1.3, seed + 61, 2) * 0.5;
+    const band = 0.5 + 0.5 * fbm(s * 0.07, yb * 1.15, 2.2, seed + 63, 3);
+    let c = mix3(DEEP, PALE, sstep(0.25, 0.75, band));
+    const thin = 0.5 + 0.5 * fbm(s * 0.1, yb * 4.2, 5.7, seed + 65, 2);
+    c = mix3(c, CREAM, 0.55 * sstep(0.68, 0.82, thin));
+    c = mix3(c, VARNISH, 0.3 * sstep(0.3, 0.12, thin));
+    // water stains running down from breaks
+    const run = 0.5 + 0.5 * fbm(s * 2.6, y * 0.22, 3.9, seed + 67, 2);
+    c = mix3(c, VARNISH, 0.28 * sstep(0.62, 0.85, run));
+    const m = 1 + 0.07 * fbm(x * 1.4, y * 1.4, z * 1.4, seed + 69, 2);
+    let k = m * (1 - 1.0 * Math.max(0, Math.min(0.42, hollow))) * (1 + 0.5 * Math.max(0, Math.min(0.3, -hollow)));
+    k *= 1 - 0.14 * sstep(-0.1, -0.7, ny);
+    c = [c[0] * k, c[1] * k, c[2] * k];
+    // sand lodged on ledges and against the foot
+    c = mix3(c, SAND_LIGHT, 0.75 * sstep(0.4, 0.85, ny));
+    c = mix3(c, SAND_LIGHT, 0.35 * sstep(frontWalkFloor(z) + 0.9, frontWalkFloor(z) + 0.1, y));
+    return c;
+  };
+}
+
+/** The carved face: one pale dressed stone, stained under the frieze, scoured pale at the foot. */
+function wallColour(seed: number) {
+  const BASE: Rgb = [218, 164, 118];
+  const WARM: Rgb = [200, 138, 96];
+  const STAIN: Rgb = [150, 98, 72];
+  return (x: number, y: number, z: number, _nx: number, ny: number, _nz: number, hollow: number): Rgb => {
+    const patch = 0.5 + 0.5 * fbm(x * 0.55, y * 0.45, 0.8, seed + 81, 3);
+    let c = mix3(BASE, WARM, sstep(0.35, 0.8, patch));
+    const run = 0.5 + 0.5 * fbm(x * 3.1, y * 0.3, 2.4, seed + 83, 2);
+    c = mix3(c, STAIN, 0.34 * sstep(0.6, 0.85, run) * sstep(0.4, 3.2, y));
+    const m = 1 + 0.06 * fbm(x * 2.2, y * 2.2, z * 2.2, seed + 85, 2);
+    let k = m * (1 - 1.7 * Math.max(0, Math.min(0.4, hollow))) * (1 + 0.45 * Math.max(0, Math.min(0.3, -hollow)));
+    k *= 1 - 0.35 * sstep(-0.1, -0.7, ny);
+    c = [c[0] * k, c[1] * k, c[2] * k];
+    c = mix3(c, SAND_LIGHT, 0.4 * sstep(frontWalkFloor(z) + 1.0, frontWalkFloor(z) + 0.1, y));
+    return c;
+  };
+}
+
+/** Sand: pale on the crests, deeper in the troughs and where it lies in the lee of the walls. */
+function sandColour(seed: number) {
+  return (x: number, y: number, z: number, _nx: number, ny: number, nz: number, hollow: number): Rgb => {
+    const patch = 0.5 + 0.5 * fbm(x * 0.5, z * 0.5, 0.2, seed + 91, 3);
+    let c = mix3(SAND_DEEP, SAND_LIGHT, 0.35 + 0.65 * sstep(0.2, 0.8, patch));
+    void y;
+    const k = (1 - 2.2 * Math.max(0, Math.min(0.2, hollow))) * (1 + 0.8 * Math.max(0, Math.min(0.2, -hollow))) * (0.93 + 0.5 * Math.max(-0.2, Math.min(0.2, nz))) * (0.9 + 0.1 * ny);
+    c = [c[0] * k, c[1] * k, c[2] * k];
+    return c;
+  };
+}
 
 function tag(mesh: THREE.Mesh, solidName: string, kind: string): THREE.Mesh {
   mesh.userData = {
@@ -675,16 +838,19 @@ function tag(mesh: THREE.Mesh, solidName: string, kind: string): THREE.Mesh {
 
 /** Lays a texture by the world: each face by its own lie, `tile` metres to one repeat. */
 function worldUv(g: THREE.BufferGeometry, tile: number): void {
+  // by triangle (the joined solids are not indexed): one projection for its three corners, so no face is smeared
   const p = g.attributes.position as THREE.BufferAttribute;
   const n = g.attributes.normal as THREE.BufferAttribute;
   const uv = g.attributes.uv as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    const ax = Math.abs(n.getX(i));
-    const ay = Math.abs(n.getY(i));
-    const az = Math.abs(n.getZ(i));
-    if (ay >= ax && ay >= az) uv.setXY(i, p.getX(i) / tile, p.getZ(i) / tile);
-    else if (ax >= az) uv.setXY(i, p.getZ(i) / tile, p.getY(i) / tile);
-    else uv.setXY(i, p.getX(i) / tile, p.getY(i) / tile);
+  for (let i = 0; i + 2 < p.count; i += 3) {
+    const ax = Math.abs(n.getX(i) + n.getX(i + 1) + n.getX(i + 2));
+    const ay = Math.abs(n.getY(i) + n.getY(i + 1) + n.getY(i + 2));
+    const az = Math.abs(n.getZ(i) + n.getZ(i + 1) + n.getZ(i + 2));
+    for (let k = i; k < i + 3; k++) {
+      if (ay > (ax + az) * 1.6) uv.setXY(k, p.getX(k) / tile, p.getZ(k) / tile);
+      else if (ax >= az) uv.setXY(k, p.getZ(k) / tile, p.getY(k) / tile);
+      else uv.setXY(k, p.getX(k) / tile, p.getY(k) / tile);
+    }
   }
   uv.needsUpdate = true;
 }
@@ -808,7 +974,7 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
     const foot = 0.25 * sstep(0.4, -1.3, y) * sstep(SPLAY_X - 0.2, SPLAY_X + 0.5, Math.abs(x));
     return [x, y, FACE_Z - back + foot];
   };
-  const xs = lines([-COURT_X - 0.35, -SPLAY_X, fineStep], [-SPLAY_X, SPLAY_X, fineStep], [SPLAY_X, COURT_X + 0.35, fineStep]);
+  const xs = lines([-COURT_X - 1.2, -SPLAY_X, fineStep], [-SPLAY_X, SPLAY_X, fineStep], [SPLAY_X, COURT_X + 1.2, fineStep]);
   const ys = lines([-1.4, TOP_Y + LIP, fineStep], [TOP_Y + LIP, 6.5, fineStep], [6.5, 12, fineStep * 3], [12, TOP, fineStep * 12]);
   parts.push(grid(xs, ys, faceAt, false, (x, y) => !(Math.abs(x) < SPLAY_X && y < TOP_Y + LIP)));
 
@@ -850,7 +1016,7 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
       (x, t) => {
         const e = faceAt(x, TOP_Y + LIP);
         const xi = (x / SPLAY_X) * (RECESS_X - 0.03);
-        const sag = 0.06 * Math.sin(t * Math.PI) * fbm(x * 0.9, t * 2, 0.4, seed + 51, 2);
+        const sag = 0.02 * Math.sin(t * Math.PI) * fbm(x * 0.9, t * 2, 0.4, seed + 51, 2);
         return [x + (xi - x) * t, e[1] + (TOP_Y + 0.03 - e[1]) * t - sag, e[2] + (WALL_Z - 0.1 - e[2]) * t];
       },
       true,
@@ -873,7 +1039,7 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
         s > 0,
       ),
     );
-    const xsMouth = lines([1.25, COURT_X + 0.5, fineStep * 1.6]);
+    const xsMouth = lines([1.25, COURT_X + 1.2, fineStep * 1.6]);
     parts.push(
       grid(
         xsMouth,
@@ -883,6 +1049,25 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
           return [s * x, y, 10.0 + back * 0.8];
         },
         s < 0,
+      ),
+    );
+  }
+  // the slot canyon's straight leg (layout: 2.5 wide, z 10 to 22): its two walls, which frame the entrance from
+  // the approach. They start flush with the mouth (x = 1.25) and take their own relief further out.
+  const zsSlot = lines([9.8, 22.2, fineStep * 2.2]);
+  const ysSlot = lines([-1.5, 7.5, fineStep * 1.5], [7.5, 14, fineStep * 4], [14, TOP, fineStep * 12]);
+  for (const s of [-1, 1]) {
+    parts.push(
+      grid(
+        zsSlot,
+        ysSlot,
+        (z, y) => {
+          const free = sstep(10.3, 11.2, z);
+          const back = rockRecess(z + (s < 0 ? 200 : 260), y, seed + 8 + (s < 0 ? 0 : 1), 0.8);
+          const lean = 0.008 * Math.max(0, y);
+          return [s * (1.25 + (0.12 + back * 0.7 + lean) * free), y, z];
+        },
+        s > 0,
       ),
     );
   }
@@ -900,47 +1085,88 @@ function buildSand(seed: number, detail: number): GeometryPart[] {
 /**
  * The entrance's forms. Four meshes: guardians, facade, rock, sand.
  */
-export function buildFrontForms(materials: FrontMaterials, tier: FrontTier, rng: SeededRandom): FrontForms {
+export function buildFrontForms(
+  materials: FrontMaterials,
+  atlas: FrontTextureAtlas,
+  tier: FrontTier,
+  rng: SeededRandom,
+): FrontForms {
   const detail = DETAIL[tier];
   const seed = rng.stream('front.forms').int(100000) + 11;
+  const disposables: Array<{ dispose(): void }> = [];
+  const meshes: THREE.Mesh[] = [];
 
-  const left = buildGuardian({ seed: seed + 1, broken: new Map([[13, 0.62]]), headTurn: 0.0, shoulderDrop: 0 }, detail);
-  const right = buildGuardian(
-    { seed: seed + 2, broken: new Map([[3, 0.7], [4, 0.86], [15, 0.55]]), headTurn: -0.012, shoulderDrop: -0.015 },
-    detail,
-  );
-  const mL = new THREE.Matrix4().makeTranslation(-1.4, 0, 0);
-  const mR = new THREE.Matrix4().makeTranslation(1.4, 0, 0);
-  const guardiansGeom = mergeGeometryParts([
-    ...left.map((p) => ({ geometry: p.geometry, matrix: mL })),
-    ...right.map((p) => ({ geometry: p.geometry, matrix: mR })),
-  ]);
-  worldUv(guardiansGeom, 1.6);
-  const guardians = tag(new THREE.Mesh(guardiansGeom, materials.carvedReliefLight), 'Seated stone figures', 'statue');
-  guardians.name = 'front_forms_guardians';
+  // paint: the forms' own materials. Colour is laid by vertex (beds, stains, worn edges, creases, lodged sand);
+  // the map gives only grain, so nothing reads as coursed masonry.
+  const stone = (name: string, bump: number, set = atlas.weatheredStone): THREE.MeshStandardMaterial => {
+    const m = new THREE.MeshStandardMaterial({
+      name,
+      map: set.map,
+      roughnessMap: set.roughnessMap,
+      bumpMap: set.bumpMap,
+      bumpScale: bump,
+      color: 0xffffff,
+      roughness: 0.93,
+      metalness: 0,
+      vertexColors: true,
+    });
+    disposables.push(m);
+    return m;
+  };
+  const sandMat = materials.rippledSand.clone();
+  sandMat.name = 'front_forms_sand';
+  sandMat.color.set(0xffffff);
+  sandMat.map = null;
+  sandMat.vertexColors = true;
+  disposables.push(sandMat);
 
-  const facadeGeom = mergeGeometryParts(buildFacade(seed + 3, detail));
-  worldUv(facadeGeom, 2.2);
-  const facade = tag(new THREE.Mesh(facadeGeom, materials.carvedSandstone), 'Tomb front, carved face', 'wall');
+  let guardians: THREE.Mesh | null = null;
+  if (FRONT_FIGURE_TRIAL) {
+    const left = buildGuardian({ seed: seed + 1, broken: new Map([[13, 0.62]]), headTurn: 0.0, shoulderDrop: 0 }, detail);
+    const right = buildGuardian(
+      { seed: seed + 2, broken: new Map([[3, 0.7], [4, 0.86], [15, 0.55]]), headTurn: -0.012, shoulderDrop: -0.015 },
+      detail,
+    );
+    const mL = new THREE.Matrix4().makeTranslation(-1.4, 0, 0);
+    const mR = new THREE.Matrix4().makeTranslation(1.4, 0, 0);
+    const guardiansGeom = mergeGeometryParts([
+      ...left.map((p) => ({ geometry: p.geometry, matrix: mL })),
+      ...right.map((p) => ({ geometry: p.geometry, matrix: mR })),
+    ]);
+    worldUv(guardiansGeom, 1.6);
+    guardians = tag(new THREE.Mesh(guardiansGeom, materials.carvedReliefLight), 'Seated stone figures', 'statue');
+    guardians.name = 'front_forms_guardians';
+    guardians.userData.figureTrial = true;
+    disposables.push(guardiansGeom);
+    meshes.push(guardians);
+  }
+
+  const wallPaint = wallColour(seed + 3);
+  const facadeParts = buildFacade(seed + 3, detail).map((p) => p.geometry);
+  for (const g of facadeParts) paint(g, wallPaint);
+  const facadeGeom = mergePainted(facadeParts);
+  worldUv(facadeGeom, 1.3);
+  const facade = tag(new THREE.Mesh(facadeGeom, stone('front_forms_carved_face', 0.02)), 'Tomb front, carved face', 'wall');
   facade.name = 'front_forms_facade';
 
-  const cliffGeom = mergeGeometryParts(buildCliff(seed + 4, detail));
-  worldUv(cliffGeom, 6);
-  const cliff = tag(new THREE.Mesh(cliffGeom, materials.layeredRedCliff), 'Rock round the recess and court walls', 'rock');
+  const rockPaint = rockColour(seed + 4);
+  const cliffParts = buildCliff(seed + 4, detail).map((p) => p.geometry);
+  for (const g of cliffParts) paint(g, rockPaint);
+  const cliffGeom = mergePainted(cliffParts);
+  worldUv(cliffGeom, 3.1);
+  const cliff = tag(new THREE.Mesh(cliffGeom, stone('front_forms_rock', 0.06, atlas.beddedRock)), 'Rock round the recess and court walls', 'rock');
   cliff.name = 'front_forms_cliff';
 
-  const sandGeom = mergeGeometryParts(buildSand(seed + 5, detail));
+  const sandPaint = sandColour(seed + 5);
+  const sandParts = buildSand(seed + 5, detail).map((p) => p.geometry);
+  for (const g of sandParts) paint(g, sandPaint);
+  const sandGeom = mergePainted(sandParts);
   worldUv(sandGeom, 3);
-  const sand = tag(new THREE.Mesh(sandGeom, materials.rippledSand), 'Sand drift up to the door', 'floor');
+  const sand = tag(new THREE.Mesh(sandGeom, sandMat), 'Sand drift up to the door', 'floor');
   sand.name = 'front_forms_sand';
   sand.castShadow = false;
 
-  return {
-    meshes: [guardians, facade, cliff, sand],
-    guardians,
-    facade,
-    cliff,
-    sand,
-    disposables: [guardiansGeom, facadeGeom, cliffGeom, sandGeom],
-  };
+  meshes.push(facade, cliff, sand);
+  disposables.push(facadeGeom, cliffGeom, sandGeom);
+  return { meshes, guardians, facade, cliff, sand, disposables };
 }
