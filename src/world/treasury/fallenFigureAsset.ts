@@ -16,11 +16,10 @@ export const TREASURY_FALLEN_FIGURE_REPLACES = 'treasury_toppled_statue';
 export const TREASURY_FALLEN_FIGURE_PART_ID = 'treasury.small-gold-statue-with-a-rayed-crown-toppled-aga';
 
 /**
- * Triangle-checked load-path placement against `treasury.glb` north carved wall (z = -42.2500 m),
- * stone floor (y = -3.5000 m), and tilted spoked wheel torus ([8.832, -3.0, -41.95], R = 0.455 m):
- * - Upper back/scapula rests flush on carved wall (0.000 m gap, crown +2.56 cm clear of wall).
- * - Planted right sole rests flat on floor (0.000 m gap, 6.88 cm contact span).
- * - Bronze spoked wheel cleared cleanly (+3.93 cm).
+ * Shared placement for both detail levels. The sole bears on the stone floor
+ * and the upper body leans against the rear wall, clear of the spoked wheel.
+ * fallenFigureContact.test.ts checks the installed surfaces after this loader
+ * applies the pose; changing either the mesh or its pivot can break contact.
  */
 export const TREASURY_FALLEN_FIGURE_POSE = {
   footPivot: [9.76, -3.4629, -41.8606] as const,
