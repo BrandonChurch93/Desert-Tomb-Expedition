@@ -33,6 +33,7 @@ import {
 import {
   SCORPION_EMERGE_HISS_TICK,
   SCORPION_FIGHT_POS,
+  SCORPION_FLINCH_DURATION_TICKS,
   SCORPION_REST_POS,
   type EscapeRoomId,
   type MechanismState,
@@ -260,6 +261,9 @@ export class BlockoutScene {
   private hemiBaseIntensity = 0.65;
   private sunBaseIntensity = 1.15;
   private simTimeS = 0;
+  private scorpionSyncedHits = 0;
+  private scorpionFlinchEndTick = -1;
+  private scorpionFallTriggered = false;
   private lastTorchLit = false;
 
   constructor(seed = 1, private readonly figureTier: 'rough' | 'preview' | 'film' = 'rough') {
@@ -1213,6 +1217,9 @@ export class BlockoutScene {
       if (tel.tick !== 0 || tel.action !== 'rest') {
         this.scorpionRig.resetToRest();
       }
+      this.scorpionSyncedHits = 0;
+      this.scorpionFlinchEndTick = -1;
+      this.scorpionFallTriggered = false;
       // Preserve standalone unit tests (e.g. gallery.test.ts) that place scorpionPosition while un-emerged.
       const isAtRestPos =
         m.scorpionPosition[0] === SCORPION_REST_POS[0] &&
@@ -1233,16 +1240,44 @@ export class BlockoutScene {
     let rigTick = tel.tick;
     if (targetTicks < rigTick) {
       this.scorpionRig.resetToRest();
+      this.scorpionSyncedHits = 0;
+      this.scorpionFlinchEndTick = -1;
+      this.scorpionFallTriggered = false;
       rigTick = 0;
     }
+
+    // Trigger existing ScorpionRig 'fall' once on defeat, or 'flinch' once per newly registered non-lethal hit.
+    if (m.scorpionDefeated && !this.scorpionFallTriggered) {
+      this.scorpionRig.setAction({ action: 'fall' });
+      this.scorpionFallTriggered = true;
+      this.scorpionSyncedHits = m.scorpionHitsTaken;
+      this.scorpionFlinchEndTick = -1;
+    } else if (!m.scorpionDefeated && m.scorpionHitsTaken > this.scorpionSyncedHits) {
+      this.scorpionRig.setAction({ action: 'flinch' });
+      this.scorpionSyncedHits = m.scorpionHitsTaken;
+      this.scorpionFlinchEndTick = rigTick + SCORPION_FLINCH_DURATION_TICKS;
+    }
+
     while (rigTick < targetTicks) {
-      if (rigTick === 0) {
-        this.scorpionRig.setAction({
-          action: 'emerge',
-          targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]],
-        });
-      } else if (rigTick === SCORPION_EMERGE_HISS_TICK) {
-        this.scorpionRig.setAction({ action: 'hiss' });
+      if (!this.scorpionFallTriggered) {
+        if (rigTick === 0 && this.scorpionFlinchEndTick < 0) {
+          this.scorpionRig.setAction({
+            action: 'emerge',
+            targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]],
+          });
+        } else if (this.scorpionFlinchEndTick >= 0 && rigTick >= this.scorpionFlinchEndTick) {
+          this.scorpionFlinchEndTick = -1;
+          if (rigTick >= SCORPION_EMERGE_HISS_TICK) {
+            this.scorpionRig.setAction({ action: 'hiss' });
+          } else {
+            this.scorpionRig.setAction({
+              action: 'emerge',
+              targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]],
+            });
+          }
+        } else if (this.scorpionFlinchEndTick < 0 && rigTick === SCORPION_EMERGE_HISS_TICK) {
+          this.scorpionRig.setAction({ action: 'hiss' });
+        }
       }
       this.scorpionRig.step();
       rigTick += 1;
@@ -1252,7 +1287,8 @@ export class BlockoutScene {
     m.scorpionPosition[0] = p.x;
     m.scorpionPosition[1] = p.y;
     m.scorpionPosition[2] = p.z;
-    if (m.scorpionDefeated) {
+    // Let ScorpionRig's own 'fall' pose keep the defeated creature down naturally without an artificial 180-deg flip.
+    if (!this.scorpionFallTriggered && m.scorpionDefeated) {
       this.refs.scorpionMesh.rotation.z = Math.PI;
     }
   }

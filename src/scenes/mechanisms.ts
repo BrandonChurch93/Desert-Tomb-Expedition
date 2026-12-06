@@ -355,6 +355,8 @@ export const SCORPION_FIGHT_POS: Vec3 = [0.0, -2.9, -98.8];
 export const SCORPION_EMERGE_HISS_TICK = 240;
 /** Minimum seconds between consecutive desktop pry bar strikes on the Area 7 scorpion (prevents 0-tick spam kills). */
 export const SCORPION_PLAYER_STRIKE_COOLDOWN_S = 0.45;
+/** Fixed 60 Hz ticks that ScorpionRig holds its existing 'flinch' action after a non-lethal pry bar hit. */
+export const SCORPION_FLINCH_DURATION_TICKS = 24;
 
 /** Escape room entry Z thresholds going outward (+z direction). */
 export const ESCAPE_ROOM_THRESHOLDS: Record<Exclude<EscapeRoomId, 'burial'>, number> = {
@@ -562,8 +564,10 @@ export function stepMechanisms(
     m.scorpionEmerged = true;
     m.scorpionEmergeTicks = 0;
   }
-  if (m.scorpionEmerged && !m.scorpionDefeated) {
+  if (m.scorpionEmerged) {
     m.scorpionEmergeTicks += 1;
+  }
+  if (m.scorpionEmerged && !m.scorpionDefeated) {
     m.scorpionStrikeCooldownS = Math.max(0, m.scorpionStrikeCooldownS - dtSeconds);
     m.scorpionPlayerStrikeCooldownS = Math.max(0, m.scorpionPlayerStrikeCooldownS - dtSeconds);
     // Deterministic telegraph: tail lifts periodically before striking
