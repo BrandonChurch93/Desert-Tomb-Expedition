@@ -2710,6 +2710,7 @@ none
   - 9:15 PM MT: King 7 U16 film and U18 clay shown separately. Crossed arms and robe read; eyelids stacked, ear rims thick. Preserve source, use a disk gate and at most two render processes. Pass V supplied.
   - 9:15 PM MT: burial round 1: walker shows trough ends and curved vault; dais still regular. Original lintel-obstructed frame recovered by matching its SHA. Round 2 supplied for isolated installation proof and generator archive. Only one threshold.
   - 9:15 PM MT: the hundred-and-forty-seventh status: tick at 9:15 PM MT; next by 9:45 PM MT. Shared gallery separated from unit trials. No new score, approval, paid sound, deployment or finished whole-film render.
+  - 9:18 PM MT: Status 147: all pictured originals and Preview 03 retained. Released only their verified delivery copies, recreated by pictures147.py; summed free-space change 147,849,216 bytes. Attachments persisted; host unchanged.
 
 ## From planning (Dec 1, 2026)
 
