@@ -1,0 +1,27 @@
+diff --git a/src/walk/live-step.ts b/src/walk/live-step.ts
+index 41125dd9..5eb186af 100644
+--- a/src/walk/live-step.ts
++++ b/src/walk/live-step.ts
+@@ -19,6 +19,7 @@ import {
+   type Vec3,
+ } from '../hands/tools';
+ import { checkTransitionTools, type HandSlot } from './state-table';
++import { deskLanding } from '../world/camp/deskLanding';
+ import type { WalkSimulation } from './simulation';
+ 
+ /** The move and turn asked for in a tick. The keys, the mouse, the sticks and the head all fill this one shape. */
+@@ -277,8 +278,12 @@ export function dropHeldLive(
+   const overShaft = (x: number, z: number): boolean =>
+     fallsIntoBridgeShaft(x, z, mech.bridgeSwingProgress, mech.escapeActive ? mech.escapeBridgeSegmentsBroken : 0);
+   if (!by) {
+-    const dropX = s.walker.x - Math.sin(s.walker.yaw) * 0.75;
+-    const dropZ = s.walker.z - Math.cos(s.walker.yaw) * 0.75;
++    // The pry bar in the canyon and at the tomb front (area 2): it stops short of the first rock, wall or shut door on
++    // its way and lies on the near side (src/world/camp/deskLanding.ts). With nothing in its way, and for every other
++    // thing and place, as before.
++    const landing = s.areaId === '2' && held === 'prybar' ? deskLanding(s.walker.x, s.walker.z, s.walker.yaw, held, colliders) : null;
++    const dropX = landing ? landing.x : s.walker.x - Math.sin(s.walker.yaw) * 0.75;
++    const dropZ = landing ? landing.z : s.walker.z - Math.cos(s.walker.yaw) * 0.75;
+     if (overShaft(dropX, dropZ)) {
+       markToolUnreachable(s.tools, held, [dropX, BRIDGE_SHAFT.floorY + 0.08, dropZ]);
+       result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (down the shaft under the blade bridge)` };

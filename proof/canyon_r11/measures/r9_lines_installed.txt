@@ -1,0 +1,21 @@
+R9 colliders 264 layout solids 264
+R9 body places opened 934 closed 0; least air to drawn rock 0.0055 m; farthest from the cut corner 0.1992 m
+R9 low hand, cut corner: 120 places 2 cm apart; box: all out of reach, back on the belt after 8 s; outline: all lie on the sand and are taken back by the hand
+R9 low hand, cut corner: 120 of 120 not under drawn rock; nearest drawn rock 0.0154 m; 94 lie nearer than the pry bar's own half width 0.13 m; farthest from the body's middle 0.551 m
+R9 low hand, rest of rock 6: 1775 places, box and outline the same (out of reach, back on the belt)
+R9 hand over the rock's top: 500 places, box and outline the same; 408 let the thing fall to the floor (the others are in the canyon's bank: out of reach, back on the belt); 341 of them leave it lying under drawn rock (as installed)
+R9 desktop press from (-0.45, 11.85) facing 16 ways: 16 the same under box and outline; 4 land under drawn rock; all taken back by one press
+R9   the let-go on the tree: installed (0.75 m ahead whatever is there); 0 of 16 lie further on under the outline, each with the box's cut-away corner in the bar's way; under drawn rock: box 4, outline 4
+R9 W held, starts -0.84..-0.4 every 4 cm, let go after 30/45/60/75/90/120 ticks: 72 cases
+R9   box: lands under drawn rock 71, inside a solid 66, its dropped words stand inside drawn rock 0, taken back by one press 72
+R9   outline: lands under drawn rock 22, inside a solid 28, its dropped words stand inside drawn rock 0, taken back by one press 72
+R9   under drawn rock with the box and on open sand with the outline: 49; the other way round: 0
+R9   one case, start -0.60, let go after 60 ticks: box stood (-0.600, 11.800) lies (-0.600, 11.050) under rock true; outline stood (-0.379, 11.521) lies (-0.379, 10.771) under rock false
+R9 opened places (2 cm apart) 238, let-gos 3808: land under drawn rock 851, of them at a place where the box's walker could not let a thing go 4; taken back by one press 3808
+R9   stood (-0.550, 11.700) facing 45 deg lies (-1.080, 11.170) top of rock there -0.657
+R9   stood (-0.530, 11.680) facing 45 deg lies (-1.060, 11.150) top of rock there -0.657
+R9   stood (-0.510, 11.660) facing 45 deg lies (-1.040, 11.130) top of rock there -0.657
+R9   stood (-0.510, 11.680) facing 45 deg lies (-1.040, 11.150) top of rock there -0.653
+R9 desktop let-go places (1 cm net) reached with the outline and not with the box: 8; under drawn rock 8 (x -1.08..-1.03, z 11.13..11.16), not under drawn rock 0; reached with the box and not with the outline: 0
+R9   one let-go into it: stood (-0.530, 11.680) facing 45 deg, lies (-1.060, 11.150) at height -1.120, drawn rock's top there -0.657; its words "Pick up your pry bar." stand at height -0.488, rock's top under them -0.657; the press from where he stands: pickup, then main_hand
+R9 control rock 7: W held 36 cases the same under box and outline (under drawn rock 6, on the sand beyond the rock 24, all taken back by one press); low hand in its like corner 128 places the same (out of reach, back on the belt)

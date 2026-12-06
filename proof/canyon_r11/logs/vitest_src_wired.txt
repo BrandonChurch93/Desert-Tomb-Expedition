@@ -1,0 +1,498 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > adds no collider and changes none: the lists keep their length, ids and numbers
+R11 colliders 264 / 264, layout solids 264; wired false
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > the drawn rocks of the canyon mouth stand out past their solids by less than the clearance
+R11 drawn rock past its solid (loose rocks 1 to 8), box: at most 0.0573 m, at (3.557, 8.429); clearance 0.06 m; the bar's half width 0.13 m, height 0.28 m
+R11 drawn rock past its solid (loose rocks 1 to 8), outline: at most 0.0573 m, at (3.557, 8.429); clearance 0.06 m; the bar's half width 0.13 m, height 0.28 m
+
+stdout | src/scene/roomCulling.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > an unobstructed let-go lies 0.75 m ahead, to the last bit, as installed; a moved one had a solid on its way or at its place
+R11 open sand, box: 9264 let-gos (standing places 10 cm apart, 16 facings): 6403 lie 0.75 m ahead exactly as installed; 2861 moved. Against round 10: 155 more stopped that went through a solid to free sand; 202 more stopped by the clearance from a loose rock alone, shortened by at most 0.670 m; 1296 that round 10 moved lie nearer him; 1040 let-gos in the lane's middle all as installed
+R11 open sand, outline: 9424 let-gos (standing places 10 cm apart, 16 facings): 6618 lie 0.75 m ahead exactly as installed; 2806 moved. Against round 10: 129 more stopped that went through a solid to free sand; 208 more stopped by the clearance from a loose rock alone, shortened by at most 0.670 m; 1260 that round 10 moved lie nearer him; 1040 let-gos in the lane's middle all as installed
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > nowhere at the canyon mouth does the bar lie under drawn rock, cross drawn rock with its edge, or come within the clearance of a rock's solid
+R11 pocket, outline: stood (-0.530, 11.680) facing 45 deg; installed place (-1.060, 11.150) under drawn rock; candidate lies (-0.537, 11.673), 0.010 m ahead; middle to drawn rock 0.204 m, edge of the bar to drawn rock 0.074 m; press: pickup
+R11 canyon mouth, box: 6864 let-gos. Installed rule: bar's middle under drawn rock 482, bar's edge crossing drawn rock 938. Round 10: edge crossing 184, worst -0.0451 m. Round 11: middle under drawn rock 0; edge crossing 0, least gap from the bar's edge to drawn rock 0.0142 m, to a rock's solid 0.0600 m; moved 2414, least distance ahead 0.010 m, nearer than 0.10 m ahead 307
+R11 canyon mouth, outline: 7024 let-gos. Installed rule: bar's middle under drawn rock 518, bar's edge crossing drawn rock 984. Round 10: edge crossing 184, worst -0.0451 m. Round 11: middle under drawn rock 0; edge crossing 0, least gap from the bar's edge to drawn rock 0.0142 m, to a rock's solid 0.0600 m; moved 2359, least distance ahead 0.010 m, nearer than 0.10 m ahead 303
+R11 court, loose rocks 1 to 4, box: 6944 let-gos (standing places 20 cm apart, 16 facings). Installed rule: bar's middle under drawn rock 285, bar's edge crossing drawn rock 496. Round 11: middle under drawn rock 0; edge crossing 0, least gap from the bar's edge to drawn rock 0.0291 m; moved 1318
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > round 9's walks with W held: the bar never lies under drawn rock, and one press takes it back
+R11 W held, box: 72 cases; under drawn rock 0; moved 72, lying 0.000..0.160 m ahead; taken back by one press 72
+R11 W held, outline: 72 cases; under drawn rock 0; moved 41, lying 0.010..0.420 m ahead; taken back by one press 72
+
+stdout | src/scene/roomCulling.test.ts > room culling: counts before and after (code-built scene) > fewer meshes, triangles and draw calls are sent wherever a room is left out, and all come back
+[room culling] code-built scene, before -> after
+camp exit [camp,front,ramp]: meshes 286 -> 88, triangles 156684 -> 37979, draw calls 286 -> 88
+front, doors shut [camp,front,ramp]: meshes 286 -> 88, triangles 156684 -> 37979, draw calls 286 -> 88
+ramp, doors open [camp,front,ramp,pillars,treasury,bridge,keyroom,gallery,burial]: meshes 286 -> 286, triangles 156684 -> 156684, draw calls 286 -> 286
+ramp, far door shut [camp,front,ramp,pillars,treasury,bridge]: meshes 286 -> 177, triangles 156684 -> 92944, draw calls 286 -> 177
+pillars, doors open [front,ramp,pillars,treasury,bridge,keyroom,gallery,burial]: meshes 286 -> 260, triangles 156684 -> 145085, draw calls 286 -> 260
+pillars, far door shut [front,ramp,pillars,treasury,bridge]: meshes 286 -> 151, triangles 156684 -> 81345, draw calls 286 -> 151
+gallery [ramp,pillars,bridge,keyroom,gallery,burial]: meshes 286 -> 213, triangles 156684 -> 121434, draw calls 286 -> 213
+burial [ramp,pillars,bridge,keyroom,gallery,burial]: meshes 286 -> 213, triangles 156684 -> 121434, draw calls 286 -> 213
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > a wall and a neighbouring rock: the bar stops short of the first solid on its way
+R11 wall, box: stood (-0.950, 12.300) facing the left bank; installed place (-1.700, 12.300) is in [Cliff, left of the straight canyon]; candidate lies (-1.120, 12.300), 0.170 m ahead; press: pickup
+R11 neighbouring rock, box: stood (-0.750, 11.950) facing in; installed place (-0.750, 11.200) under drawn rock true; candidate lies (-0.750, 11.890), 0.060 m ahead; bar's edge to rock 8 0.067 m, to rock 6 0.160 m; press: pickup
+R11   box: 9264 let-gos; a loose rock's solid within the bar's half width between him and the bar: round 10 134, round 11 0
+R11 wall, outline: stood (-0.950, 12.300) facing the left bank; installed place (-1.700, 12.300) is in [Cliff, left of the straight canyon]; candidate lies (-1.120, 12.300), 0.170 m ahead; press: pickup
+R11 neighbouring rock, outline: stood (-0.750, 11.950) facing in; installed place (-0.750, 11.200) under drawn rock true; candidate lies (-0.750, 11.890), 0.060 m ahead; bar's edge to rock 8 0.067 m, to rock 6 0.160 m; press: pickup
+R11   outline: 9424 let-gos; a loose rock's solid within the bar's half width between him and the bar: round 10 108, round 11 0
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > both ways past rock 7: pressed against it from the canyon side and from the camp side, the bar lies on his side with its whole width, and one press takes it back
+R11 rock 7, box, walking in (from the camp side): 216 let-gos (pressed against the rock, 24 facings a full turn round). Installed rule: 66 lie beyond the rock, thrown through it; 22 lie in it. Round 10: 38 still thrown through. Round 11: 0 thrown through; bar's edge to the rock's solid at least 0.0600 m; 79 with nothing in the way lie 0.75 m ahead as installed; moved ones lie 0.010..0.730 m ahead; taken back by one press 216 of 216
+R11 rock 7, box, walking out (from the tomb side): 216 let-gos (pressed against the rock, 24 facings a full turn round). Installed rule: 66 lie beyond the rock, thrown through it; 22 lie in it. Round 10: 38 still thrown through. Round 11: 0 thrown through; bar's edge to the rock's solid at least 0.0600 m; 85 with nothing in the way lie 0.75 m ahead as installed; moved ones lie 0.010..0.590 m ahead; taken back by one press 216 of 216
+R11 rock 7, outline, walking in (from the camp side): 216 let-gos (pressed against the rock, 24 facings a full turn round). Installed rule: 66 lie beyond the rock, thrown through it; 22 lie in it. Round 10: 38 still thrown through. Round 11: 0 thrown through; bar's edge to the rock's solid at least 0.0600 m; 79 with nothing in the way lie 0.75 m ahead as installed; moved ones lie 0.010..0.730 m ahead; taken back by one press 216 of 216
+R11 rock 7, outline, walking out (from the tomb side): 216 let-gos (pressed against the rock, 24 facings a full turn round). Installed rule: 66 lie beyond the rock, thrown through it; 22 lie in it. Round 10: 38 still thrown through. Round 11: 0 thrown through; bar's edge to the rock's solid at least 0.0600 m; 85 with nothing in the way lie 0.75 m ahead as installed; moved ones lie 0.010..0.590 m ahead; taken back by one press 216 of 216
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > the tomb door: shut, the bar lies on his side of the slab with its whole width; open, it goes through the doorway as installed
+R11 tomb door, shut: stopped by the slab or its socket ring at z 0.540..0.540; 91 let-gos (7 places across the doorway, 13 facings from 60 deg left to 60 deg right). Installed rule: 35 lie wholly beyond the slab, 44 in it. Round 11: 0 in or beyond it; the bar's edge to the slab's face at least 0.0000 m; moved ones lie 0.110..0.220 m ahead; taken back by one press 91 of 91
+R11 tomb door, open: of the same 91 let-gos 57 lie 0.75 m ahead exactly as installed, 57 of them through the doorway
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > a walker who turns at the corner with the mouse: at every facing the bar lies free, not under drawn rock, and one press takes it back
+R11 turning at the corner, box: stood (-0.600, 11.800), 64 facings a full turn round; installed rule under drawn rock 15; candidate under drawn rock 0, moved 37, lying 0.000..0.750 m ahead, bar's edge to drawn rock at least 0.1139 m; taken back by one press 64 of 64
+R11 turning at the corner, outline: stood (-0.541, 11.684), 64 facings a full turn round; installed rule under drawn rock 14; candidate under drawn rock 0, moved 30, lying 0.000..0.750 m ahead, bar's edge to drawn rock at least 0.0618 m; taken back by one press 64 of 64
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > taking it back: the dropped words stand over the bar in the open; from beyond the press's reach nothing is taken, and on coming back one press takes it
+R11 taking back, box: bar lies (-0.600, 11.800), 0.000 m ahead; words "Pick up your pry bar." 1.570 m above the bar, inside drawn rock false; from 5.200 m the press gives none (bar ground); back at 1.300 m the press gives pickup (bar main_hand)
+R11 taking back, outline: bar lies (-0.541, 11.674), 0.010 m ahead; words "Pick up your pry bar." 1.570 m above the bar, inside drawn rock false; from 5.210 m the press gives none (bar ground); back at 1.310 m the press gives pickup (bar main_hand)
+
+ ✓ src/world/camp/deskLanding.test.ts (10 tests) 13870ms
+   ✓ canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > an unobstructed let-go lies 0.75 m ahead, to the last bit, as installed; a moved one had a solid on its way or at its place  9271ms
+   ✓ canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > nowhere at the canyon mouth does the bar lie under drawn rock, cross drawn rock with its edge, or come within the clearance of a rock's solid  2333ms
+   ✓ canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > a wall and a neighbouring rock: the bar stops short of the first solid on its way  1355ms
+   ✓ canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > both ways past rock 7: pressed against it from the canyon side and from the camp side, the bar lies on his side with its whole width, and one press takes it back  395ms
+ ✓ src/scene/roomCulling.test.ts (30 tests) 18729ms
+   ✓ room culling: nothing a film or still camera sees is left out > no camera stands in the fallback zone, and with the two doors open or shut no left-out room has a point in open sight  553ms
+   ✓ room culling: counts before and after (code-built scene) > mounts the distant terrain outside and restores its draw layer on the open return ramp  4999ms
+   ✓ room culling: counts before and after (code-built scene) > fewer meshes, triangles and draw calls are sent wherever a room is left out, and all come back  4448ms
+   ✓ room culling: counts before and after (code-built scene) > no light is taken out  4409ms
+   ✓ room culling: counts before and after (code-built scene) > restores the outer camera room culling after a nested inner camera render (e.g. CubeCamera mid-frame)  4287ms
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > an outline answers as a box answers: with the whole box for its outline, rock 6 gives the installed sweeps and the installed pushes
+[rock-footprint] whole-box outline against the installed box: sweeps apart at most 5.3e-15 m, pushes 3.4e-14 m (81 places exactly a radius away, told apart as touched or not, moved by neither; 22520 places compared, 181 toss-ups inside the rock left out)
+
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > nearest stop walking in on the left: 0.40 m off the middle on the installed box, 0.85 m with the outline; what stopped between them passes
+[rock-footprint] nearest left stop walking in: installed start -0.4 at (-0.400, 11.800) air 0.186 m; outlined start -0.85 at (-0.850, 11.920) air 0.061 m
+
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > controls: the right side and the middle walking in are the installed sweeps
+[rock-footprint] controls walking in (right, middle, far left): apart at most 0.0e+0 m; right stop start 0.65 at (0.650, 11.200) air 0.044 m
+
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > outward approach: every sweep from the court toward the camp is the installed sweep
+[rock-footprint] walking out: 104 of 211 starts pass, apart from installed at most 5.3e-15 m; nearest stops left start -0.4 at (-0.400, 10.600) air 0.111 m, right start 0.65 at (0.650, 10.400) air 0.078 m
+
+ ✓ src/scenes/blockout.test.ts (6 tests) 25289ms
+   ✓ src/scenes/blockout.ts > wires all 10 world units plus scorpion and hands with all code staging flagged as stand-ins and supports the standins diagnostic  4899ms
+   ✓ src/scenes/blockout.ts > keeps both drawn key-room doors on their moving solids, lowering and reopening  4223ms
+   ✓ src/scenes/blockout.ts > builds deterministically for the same seed  8123ms
+   ✓ src/scenes/blockout.ts > resolves horizontal collisions, steps all units, and syncs all dynamic mechanisms cleanly  3992ms
+   ✓ src/scenes/blockout.ts > holds the walker at the shut tomb door and lets him through when the slab is down: the socket ring's solid goes with the slab's  4042ms
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > how deep the body already comes into drawn rock is not made deeper, on the sweeps or at any place it can stand
+[rock-footprint] deepest in drawn rock on the sweeps: installed -0.0462 m at (-0.200, 11.058), outlined -0.0462 m at (-0.200, 11.058)
+[rock-footprint] deepest at any standing place: installed -0.0462 m at (-0.2, 11.06), 171 places under zero; outlined -0.0462 m at (-0.2, 11.06), 171 places under zero
+[rock-footprint] places opened 934, least air there 0.0055 m, farthest from the old corner 0.330 m; closed 0
+
+ ✓ src/core/performer-prop-placement.test.ts (3 tests) 12852ms
+   ✓ performer inventory, mount space and visible world props > leaves the held torch at its local grip over repeated updates, not at a world-space offset  4831ms
+   ✓ performer inventory, mount space and visible world props > shows a parked torch at the iron ring, picks up the same prop, then drops it in world space  4294ms
+   ✓ performer inventory, mount space and visible world props > keeps the right-hand pry bar visible in its grip, hidden on the belt, and the untouched brush in place  3724ms
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > keeps one collider for each solid of world/layout.json, and outlines rock 6 alone
+R9 colliders 264 layout solids 264
+
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > opens to the body only sand beside the cut: every opened place is within the body's radius of the cut corner, clear of drawn rock; none is closed
+R9 body places opened 934 closed 0; least air to drawn rock 0.0055 m; farthest from the cut corner 0.1992 m
+
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > no way through the rock or out of the route: reach from the middle grows by the opened places alone; pressed from every free side the body stays out of the outline
+[rock-footprint] places reached from the middle: installed 42577, outlined 43511; gained and newly open 934; gained but open before 0; lost 0; pressed from 17 free sides of 32
+
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > agrees with the three boxes of round 7: the same starts pass and stop, ending at the same places
+[rock-footprint] digest, installed: 416 of 844 pass, 80590 places, sum 1057919.670868
+[rock-footprint] digest, outlined: 506 of 844 pass, 87539 places, sum 1100959.857564
+[rock-footprint] outline against round 7's three boxes, all 844 sweeps: same passes and stops; ends apart at most 5.6e-17 m; lengths apart at most 1 ticks
+
+ ✓ src/world/camp/rockFootprint.test.ts (10 tests) 8679ms
+   ✓ canyon mouth, rock 6 as one collider with a convex outline > an outline answers as a box answers: with the whole box for its outline, rock 6 gives the installed sweeps and the installed pushes  923ms
+   ✓ canyon mouth, rock 6 as one collider with a convex outline > controls: the right side and the middle walking in are the installed sweeps  541ms
+   ✓ canyon mouth, rock 6 as one collider with a convex outline > outward approach: every sweep from the court toward the camp is the installed sweep  612ms
+   ✓ canyon mouth, rock 6 as one collider with a convex outline > how deep the body already comes into drawn rock is not made deeper, on the sweeps or at any place it can stand  2618ms
+   ✓ canyon mouth, rock 6 as one collider with a convex outline > no way through the rock or out of the route: reach from the middle grows by the opened places alone; pressed from every free side the body stays out of the outline  1416ms
+   ✓ canyon mouth, rock 6 as one collider with a convex outline > agrees with the three boxes of round 7: the same starts pass and stop, ending at the same places  2285ms
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > a hand low beside the rock: in the cut corner the box calls free sand "out of reach" and the outline lets the thing lie there and be taken back; the rest of the rock is unchanged
+R9 low hand, cut corner: 120 places 2 cm apart; box: all out of reach, back on the belt after 8 s; outline: all lie on the sand and are taken back by the hand
+R9 low hand, cut corner: 120 of 120 not under drawn rock; nearest drawn rock 0.0154 m; 94 lie nearer than the pry bar's own half width 0.13 m; farthest from the body's middle 0.551 m
+R9 low hand, rest of rock 6: 1775 places, box and outline the same (out of reach, back on the belt)
+
+stderr | src/world/treasury/fallenFigureAsset.test.ts > treasury fallen figure drop-in > can show the separate figure when the room shell fails without hiding fallback walls or the working chest
+[treasury] Blender asset "treasury" not loaded; the code-built unit stays. Error: missing shell
+
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > a hand at riding height over the rock, and the desktop press: box and outline give the same result, place for place
+R9 hand over the rock's top: 500 places, box and outline the same; 408 let the thing fall to the floor (the others are in the canyon's bank: out of reach, back on the belt); 341 of them leave it lying under drawn rock (as installed)
+R9 desktop press from (-0.45, 11.85) facing 16 ways: 11 the same under box and outline; 0 land under drawn rock; all taken back by one press
+R9   the let-go on the tree: round 11 (stops short of the first solid); 5 of 16 lie further on under the outline, each with the box's cut-away corner in the bar's way; under drawn rock: box 0, outline 0
+
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > the desktop walker with W held from the camp side: where the thing lands when let go on the way, box against outline
+R9 W held, starts -0.84..-0.4 every 4 cm, let go after 30/45/60/75/90/120 ticks: 72 cases
+R9   box: lands under drawn rock 0, inside a solid 0, its dropped words stand inside drawn rock 0, taken back by one press 72
+R9   outline: lands under drawn rock 0, inside a solid 0, its dropped words stand inside drawn rock 0, taken back by one press 72
+R9   under drawn rock with the box and on open sand with the outline: 0; the other way round: 0
+R9   one case, start -0.60, let go after 60 ticks: box stood (-0.600, 11.800) lies (-0.600, 11.800) under rock false; outline stood (-0.379, 11.521) lies (-0.379, 11.511) under rock false
+
+stderr | src/world/treasury/fallenFigureAsset.test.ts > treasury fallen figure drop-in > loads the rough-only GLB on tier rough while keeping film on the full-detail GLB, with safe fallback
+[treasury] Fallen figure asset not loaded; stand-in stays visible. Error: missing rough figure glb
+
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > from the opened places, facing 16 ways, the desktop press: where the thing lands, and that one press takes it back
+R9 opened places (2 cm apart) 238, let-gos 3808: land under drawn rock 0, of them at a place where the box's walker could not let a thing go 0; taken back by one press 3808
+
+ ✓ src/world/treasury/fallenFigureAsset.test.ts (7 tests) 8358ms
+   ✓ treasury fallen figure drop-in > loads and disposes the GLB exactly once, replaces only treasury_toppled_statue, and keeps chest/jewel working  2180ms
+   ✓ treasury fallen figure drop-in > keeps the original safe fallback when the fallen-figure GLB is missing while the room shell still loads  550ms
+   ✓ treasury fallen figure drop-in > keeps the original safe fallback when the GLB has no mesh or blenderAssets is disabled  1250ms
+   ✓ treasury fallen figure drop-in > does not attach a stale high-detail result after a tier switch, or a late result after disposal  553ms
+   ✓ treasury fallen figure drop-in > can show the separate figure when the room shell fails without hiding fallback walls or the working chest  614ms
+   ✓ treasury fallen figure drop-in > loads the rough-only GLB on tier rough while keeping film on the full-detail GLB, with safe fallback  3207ms
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > what the desktop press newly reaches that is not open sand: a pocket in the middle of rock 6, measured; a thing let go there is still taken back by one press
+R9 desktop let-go places (1 cm net) reached with the outline and not with the box: 8; under drawn rock 8 (x -1.08..-1.03, z 11.13..11.16), not under drawn rock 0; reached with the box and not with the outline: 0
+R9   one let-go into it: stood (-0.530, 11.680) facing 45 deg, lies (-0.537, 11.673) at height -1.120, drawn rock's top there -0.886; its words "Pick up your pry bar." stand at height 0.450, rock's top under them -0.886; the press from where he stands: pickup, then main_hand
+
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > the control, rock 7 across the route: the same walk, let-go and hand, the same under box and outline
+R9 control rock 7: W held 36 cases the same under box and outline (under drawn rock 0, on the sand beyond the rock 0, all taken back by one press); low hand in its like corner 128 places the same (out of reach, back on the belt)
+
+ ✓ src/world/camp/rockDrop.test.ts (8 tests) 7485ms
+   ✓ canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > a hand low beside the rock: in the cut corner the box calls free sand "out of reach" and the outline lets the thing lie there and be taken back; the rest of the rock is unchanged  2871ms
+   ✓ canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > a hand at riding height over the rock, and the desktop press: box and outline give the same result, place for place  1387ms
+   ✓ canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > from the opened places, facing 16 ways, the desktop press: where the thing lands, and that one press takes it back  1499ms
+   ✓ canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > what the desktop press newly reaches that is not open sand: a pocket in the middle of rock 6, measured; a thing let go there is still taken back by one press  964ms
+stdout | src/world/camp/rockContact.test.ts > canyon mouth: nearest stop off the middle, installed contact against the authored rock > reads the authored finished rocks where the body can meet them
+[rock-contact] drawn points kept: 26355
+
+ ✓ src/world/bridge/bridge.test.ts (6 tests) 6101ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > builds deterministically for the same seed and tier with identical geometry, stats, and update(t)  1000ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > stays well within unit ceilings and budgets.rough across rough, preview, and film tiers  2163ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > matches world/layout.json Area 5 bounds, ledges, shaft floor, ceiling, bridge deck, and fire positions  353ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > animates swinging pendulum blades deterministically and supports breakable deck + escape controls  391ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > tags every code-staged mesh as a stand-in with unit = bridge & areaId = 5, and disposes cleanly  359ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > R29 portable deck: verifies 1.60 m bounds (1.12 m paving + 2x0.24 m shoulders), rough/film agreement, 4 foot positions, and collapse  1831ms
+stdout | src/world/camp/rockContact.test.ts > canyon mouth: the cut corner of rock 6, one local adjustment > the body keeps out of the drawn rock along the cut, comes no deeper into drawn rock anywhere than the installed boxes let it, and is never left overlapping a box
+[rock-contact] deepest in drawn rock: installed -0.0462 m, adjusted -0.0462 m; least air touching the cut 0.0004 m over 1954 ticks
+
+stdout | src/world/camp/rockContact.test.ts > canyon mouth: the cut corner of rock 6, one local adjustment > every place the cut newly opens to the body lies beside the cut and outside the drawn rock; no place is closed
+[rock-contact] places newly open 934 (each 1 cm square), least air to drawn rock there 0.0055 m, farthest from the old corner 0.330 m; places closed 0
+
+stdout | src/world/camp/rockContact.test.ts > canyon mouth: the cut corner of rock 6, one local adjustment > no way out of the route or through rock is made: what the body can reach from the middle is what it reached before, and the opened places
+[rock-contact] places reached from the middle: 42577 installed, 43511 adjusted; newly reached and newly open 934; newly reached but open before 0; lost 0; widest |x| reached in the slot 1.05 (installed 1.05)
+
+ ✓ src/world/camp/rockContact.test.ts (11 tests) 6523ms
+   ✓ canyon mouth: the cut corner of rock 6, one local adjustment > the body keeps out of the drawn rock along the cut, comes no deeper into drawn rock anywhere than the installed boxes let it, and is never left overlapping a box  2561ms
+   ✓ canyon mouth: the cut corner of rock 6, one local adjustment > every place the cut newly opens to the body lies beside the cut and outside the drawn rock; no place is closed  366ms
+   ✓ canyon mouth: the cut corner of rock 6, one local adjustment > no way out of the route or through rock is made: what the body can reach from the middle is what it reached before, and the opened places  1107ms
+   ✓ canyon mouth: the cut corner of rock 6, one local adjustment > the opposite side and the middle are untouched: every sweep there is the installed sweep, tick for tick  1388ms
+   ✓ canyon mouth: the cut corner of rock 6, one local adjustment > no way through rock 6: pressed at its middle from every free side, walking and running, the walker never gets inside the cut box  721ms
+ ✓ src/world/gallery/gallery.test.ts (6 tests) 6849ms
+   ✓ src/world/gallery (Phase 3 look sample) > builds deterministically for the same seed with identical geometry, textures, and lights  881ms
+   ✓ src/world/gallery (Phase 3 look sample) > stays well within budgets.rough (triangles, draw calls, texture MB) from config/showcase.json  339ms
+   ✓ src/world/gallery (Phase 3 look sample) > matches world/layout.json Area 7 bounding boxes for floor, ceiling, walls, pillars, and kings  326ms
+   ✓ src/world/gallery (Phase 3 look sample) > tags all code-staged gallery meshes as stand-ins (both standalone and wired into BlockoutScene)  4992ms
+   ✓ src/world/gallery (Phase 3 look sample) > defaults to the 6-torch LOOK/S08 state and never places identical kings adjacent or opposite  309ms
+ ✓ src/world/treasury/treasury.test.ts (5 tests) 6260ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  1277ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  3210ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > matches world/layout.json Area 4a bounding boxes for floor, ceiling, walls, and interior props  542ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > tags group and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = treasury)  639ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > animates the flickering wall sconce via update(t) and supports SP5/SP8 interactive controls  588ms
+ ✓ src/world/burial/burial.test.ts (6 tests) 5298ms
+   ✓ src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus) > keeps drifting dust fine and fire-dependent without reducing the film particle count  2109ms
+   ✓ src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  306ms
+   ✓ src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus) > stays well within unit budgets and budgets.rough across rough, preview, and film tiers  2418ms
+ ✓ src/world/escape/sandAnchors.test.ts (4 tests) 5618ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > rough fallback stays under all three streams while widening and rising above the same floor  581ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > film fallback stays under all three streams while widening and rising above the same floor  1587ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > shipped GLB stays under all three streams while widening and rising above the same floor  1705ms
+   ✓ escape floor sand: actual triangles under each ceiling stream > all shipped gallery peaks protrude above the actual moving sheet of sand  1742ms
+ ✓ src/creatures/scorpion.test.ts (5 tests) 5191ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > flags code-staged scorpion meshes as stand-ins (userData.isStandIn === true, unit === scorpion) and builds all anatomical hero parts  811ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > meets Phase 3 performance budgets (tris <= 25,000, draw calls <= 35, textures <= 4 MB) and ~2.5-3.5 m body dimensions  793ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > supports all deterministic motion states and subtle idle breathing/tail sway while resting  706ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > supports every action, walks to striking reach without entering walker space, and passes all creature checks at every tick  809ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > is bit-identical when stepping two fresh rigs to the same tick with the same seed  2070ms
+ ✓ src/parts/register.test.ts (4 tests) 4911ms
+   ✓ parts/register — single source of truth for isStandIn from parts/PARTS.json > keeps every mesh in BlockoutScene in exact agreement with its row state in parts/PARTS.json  4895ms
+ ✓ src/world/camp/crate-tools.test.ts (3 tests) 5203ms
+   ✓ camp foreground open crate tools — single interactive tool per item, inside footprint, zero crossings > places each tool pickup inside the crate footprint with zero tool-tool or tool-board crossings  471ms
+   ✓ camp foreground open crate tools — single interactive tool per item, inside footprint, zero crossings > has one shape per tool (no duplicate static tools in camp geometry) and hides each tool when taken  4723ms
+ ✓ src/world/escape/escape.test.ts (5 tests) 4777ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > builds deterministically for the same seed and tier with identical geometry, stats, and update(t)  1106ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > stays well within unit caps (<= 30k tris, <= 30 draw calls, <= 24 MB textures) and budgets.rough across rough, preview, and film tiers  2379ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > matches world/layout.json Area 9 bounds across Areas 8..2/1 exit  453ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > animates rising sand, toppling king, doorway seal, and rescue daylight across setEscapeProgress(0..1) and setActive()  449ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > tags all code staging meshes (including escape.sand-streams) as stand-ins and disposes cleanly  387ms
+ ✓ src/scenes/burial/sample/sightlines.test.ts (17 tests) 4133ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildBurialSample (Area 8 · burial) > is deterministic for the same seed and varies procedural textures across seeds  706ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildKeyroomSample (Area 6 · keyroom) > is deterministic for the same seed and varies procedural textures across seeds  421ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildBridgeSample (Area 5 · bridge) > is deterministic for the same seed and varies procedural textures across seeds  305ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildPillarsSample (Area 4 · pillars) > is deterministic for the same seed and varies procedural textures across seeds  402ms
+   ✓ Phase 3 Review stop 1 sightline samples > keeps combined triangle and draw-call totals well inside rough-tier budgets  566ms
+ ✓ src/world/ramp/ramp.test.ts (5 tests) 3582ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > builds deterministically for the same seed and tier with identical geometry, stats, and update(t)  869ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > stays well within budgets.rough (triangles, draw calls, texture MB) across rough, preview, and film tiers  1751ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > tags every code-staged mesh as a stand-in with unit = ramp and isStandIn = true  335ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > implements daylight-to-torchlight gradient, flicker animation, and SP5/SP14 dark-start control  326ms
+ ✓ src/world/pillars/pillars.test.ts (6 tests) 4178ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  830ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  1978ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > matches world/layout.json Area 4 bounding boxes for floor, ceiling, columns, and interior props  350ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > tags group and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = pillars, areaId = 4)  345ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > fits a split one-metre seal to its leaves and drops the solar highlight as the beam loses contact  378ms
+stderr | src/world/mechanisms/mechanismLoader.test.ts > loadAndAttachHeroMechanisms runtime integration > keeps primitive stand-in meshes visible when a GLB fails to load
+[mechanisms] Failed to load /assets/mechanisms/gilded_tomb_door.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:246:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:433:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:430:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:242:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+[mechanisms] Failed to load /assets/mechanisms/keyroom_gears.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:246:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:433:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:430:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:242:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+[mechanisms] Failed to load /assets/mechanisms/tomb_key.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:246:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:433:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:430:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:242:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+[mechanisms] Failed to load /assets/mechanisms/standing_brazier.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:246:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:433:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:430:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:242:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+
+ ✓ src/world/mechanisms/mechanismLoader.test.ts (4 tests) 2563ms
+   ✓ loadAndAttachHeroMechanisms runtime integration > mounts all 4 hero GLBs, hides stand-ins, zeroes emissive, and preserves animations  1483ms
+   ✓ loadAndAttachHeroMechanisms runtime integration > keeps the asymmetric gilded entry and the carved stone exit sealed and recessed through travel  413ms
+   ✓ loadAndAttachHeroMechanisms runtime integration > keeps primitive stand-in meshes visible when a GLB fails to load  662ms
+ ✓ src/world/bridge_keyroom/bridge_keyroom.test.ts (18 tests) 2588ms
+   ✓ bridge_keyroom: putting the parts on the bridge > in Node the unit stays as built in code  512ms
+   ✓ bridge_keyroom: putting the parts on the bridge > hides the stand-ins, swaps planks and blades, adds the shell, and undoes it all  383ms
+   ✓ bridge_keyroom: putting the parts on the bridge > a model with a node missing changes nothing  394ms
+   ✓ bridge_keyroom: round 2 > takes the pale unlit web planes off the bridge while the Blender parts are on  369ms
+ ✓ src/world/keyroom/keyroom.test.ts (5 tests) 3535ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  770ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  1802ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > controls spiked ceiling descent via setCeilingHeight(y), counter-rotates gears, moves counterweights, and supports key/door/torch states  313ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > tags group, sub-groups, and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = keyroom, areaId = 6)  378ms
+ ✓ src/world/camp/camp.test.ts (6 tests) 2274ms
+   ✓ src/world/camp (Phase 4 · Area 1 Expedition Camp) > builds 100% deterministically for the same seed and tier  440ms
+   ✓ src/world/camp (Phase 4 · Area 1 Expedition Camp) > stays well within rough and film triangle, draw-call, and texture budgets  1283ms
+ ✓ src/world/treasury/chestArt.test.ts (2 tests) 2499ms
+   ✓ the openable treasury exhibit > keeps the gold and blue pieces under the closed lid and leaves its woven lining after pickup  1081ms
+   ✓ the openable treasury exhibit > verifies scorpion contact against the square-corner-folded cloth and triangle clearance at closed, halfway, and open states  1416ms
+ ✓ src/world/pillarsTreasury/blenderAssets.test.ts (8 tests) 2527ms
+   ✓ Blender-built Hall of Pillars + Treasury assets > has no browser reads under node, so both units keep their code-built form by default  1146ms
+   ✓ Blender-built Hall of Pillars + Treasury assets > wires into both units: with reads given, the asset stands in the group and its stand-ins are hidden  953ms
+   ✓ Blender-built Hall of Pillars + Treasury assets > keeps the code-built unit when the reads fail inside a unit build  356ms
+ ✓ src/world/gallery/kings/surface.test.ts (10 tests) 2178ms
+   ✓ src/world/gallery/kings/spec (King 3, round 4 lean) > paints the rubble grey-tan limestone, darker at the contact, unlit and without emissive  2108ms
+ ✓ src/world/shared/softVfx.test.ts (6 tests) 2223ms
+   ✓ src/world/shared soft effects > draws a hanging dust sheet as streaks that fade out before every edge  374ms
+   ✓ src/world/shared soft effects > leaves no cone flame, no solid mote and no plain web film in the ramp, treasury, bridge and key room  1843ms
+ ✓ src/world/front/front.test.ts (5 tests) 1872ms
+   ✓ src/world/front (Phase 4 · Area 2 Tomb Entrance / Front) > builds deterministically for the same seed and tier across geometry, stats, and update(t)  354ms
+   ✓ src/world/front (Phase 4 · Area 2 Tomb Entrance / Front) > stays well within budgets.rough (triangles, draw calls, texture MB) across all tiers  1277ms
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > meets both visible faces at one body radius at seven stations, running=false
+Canyon face centre distances (m) {
+  run: [33mfalse[39m,
+  stations: [33m14[39m,
+  corrected: [ [33m0.1999999999999993[39m, [33m0.2000000000000064[39m ],
+  oldMin: [33m-3.7947721755453108[39m
+}
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > meets both visible faces at one body radius at seven stations, running=true
+Canyon face centre distances (m) {
+  run: [33mtrue[39m,
+  stations: [33m14[39m,
+  corrected: [ [33m0.1999999999999993[39m, [33m0.20000000000000995[39m ],
+  oldMin: [33m-1.9326249375708784[39m
+}
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > reaches the court and returns to camp on exactly the old centreline, running=false
+Canyon centreline identical ticks { run: [33mfalse[39m, ticks: [33m4916[39m }
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > reaches the court and returns to camp on exactly the old centreline, running=true
+Canyon centreline identical ticks { run: [33mtrue[39m, ticks: [33m2458[39m }
+
+stdout | src/scenes/canyon-walls.test.ts > drawn canyon and live walking contacts > leaves collision answers unchanged away from the rocks, including the camp
+Canyon sample field { tested: [33m60000[39m, changed: [33m12702[39m, unchangedCamp: [33m7306[39m }
+
+ ✓ src/scenes/canyon-walls.test.ts (6 tests) 1067ms
+   ✓ drawn canyon and live walking contacts > leaves collision answers unchanged away from the rocks, including the camp  738ms
+ ✓ src/walk/simulation.test.ts (21 tests) 1785ms
+   ✓ door-seal way-forward gate in WalkSimulation > passes all 28 Phase 4 step 2 escape input lists (6 rooms x 3 walkers, bridge span x 2, 5 doorways, near-ledge shaft fall, outside stop, 0.10x slow walker)  1067ms
+ ✓ src/hands/hands.test.ts (5 tests) 1531ms
+   ✓ src/hands/ procedural PBR models > builds all 5 hero tools, brush, explorer hands, and iron torch holders as code-staged stand-ins with finite bounding boxes  377ms
+   ✓ src/hands/ procedural PBR models > is 100% deterministic with seed for geometry vertices, procedural PBR textures, and torch flame animation  333ms
+   ✓ src/hands/ procedural PBR models > supports standalone disposal for every individual builder  564ms
+ ✓ src/world/ramp/loader.test.ts (7 tests) 1171ms
+   ✓ src/world/ramp/loader (entry ramp made in Blender, baked light) > keeps the staging in code in Node: nothing loads, nothing is hidden, the lights stay  812ms
+   ✓ src/world/ramp/loader (entry ramp made in Blender, baked light) > hides only the staging the loaded ramp replaces and keeps the flames, embers and dust  330ms
+ ✓ src/walk/treasury-chest.test.ts (9 tests) 1160ms
+   ✓ Area 4a optional treasury chest live & scripted interaction (SP8, R3) > splits closed / open-and-present / taken cleanly within the existing dwell and matches identically across both replays  322ms
+   ✓ Area 4a optional treasury chest live & scripted interaction (SP8, R3) > hides the single gold scorpion jewel and its lapis inlay cleanly via setJewelTaken with no duplicate jewel mesh  657ms
+ ✓ src/world/escape/movingBounds.test.ts (3 tests) 1363ms
+   ✓ bounds used for escape culling and transparent draw order > tracks the actual instance matrices of escape_falling_ceiling_chunks after forward, backward and repeated seeks  480ms
+   ✓ bounds used for escape culling and transparent draw order > tracks the actual instance matrices of escape_falling_rubble_blocks after forward, backward and repeated seeks  447ms
+   ✓ bounds used for escape culling and transparent draw order > tracks the actual instance matrices of escape_debris_sparks after forward, backward and repeated seeks  434ms
+ ✓ src/world/escape/heroLoader.test.ts (3 tests) 493ms
+   ✓ src/world/escape/heroLoader.ts — Escape Sequence Blender hero GLBs & manifest > upgrades target meshes while preserving setEscapeProgress(0..1) animation and headless Node safety  458ms
+ ✓ src/creatures/scorpionLoader.test.ts (1 test) 672ms
+   ✓ Hero Giant Scorpion Blender asset contract > maps every runtime ScorpionRig mesh to a canonical part in scorpion.glb and satisfies budgets  671ms
+ ✓ src/core/config.test.ts (38 tests) 865ms
+   ✓ the config as it stands > passes with the disk checks (pictures of keys, world/layout.json, world/inventory.json)  581ms
+stdout | src/world/camp/route.test.ts > camp cliffs and the walking route > as loaded, the cliffs stand in the route; reshaped, no sampled point of them does
+Camp cliffs in the route (sampled points) {
+  asLoaded: { route: [33m14942[39m, court: [33m86[39m },
+  reshaped: { route: [33m0[39m, court: [33m0[39m },
+  did: {
+    masses: [33m4[39m,
+    boulders: [33m1[39m,
+    moved: [33m1334[39m,
+    maxMoveM: [33m3.552120494842528[39m,
+    setOnLine: [33m2[39m
+  }
+}
+
+stdout | src/world/camp/route.test.ts > camp cliffs and the walking route > opens no seam: points that lie together as loaded lie together reshaped
+Camp cliffs, points lying together { shared: [33m648[39m, apart: [33m0[39m, worstM: [33m0[39m }
+
+ ✓ src/world/camp/route.test.ts (4 tests) 745ms
+   ✓ camp cliffs and the walking route > adds and removes nothing: the same points, triangles and uv; the boulders and the far rock are not moved  450ms
+ ✓ src/hands/heroLoader.test.ts (3 tests) 587ms
+   ✓ src/hands/heroLoader.ts — Hero Interactive Tools manifests & browser upgrade > upgrades each procedural tool root while preserving dynamic flame/light/anchor children  580ms
+ ✓ src/perform/performer.test.ts (4 tests) 788ms
+   ✓ human-motion performer (Phase 2, step 6) > produces bit-identical camp_motion_clip frames for the same seed  364ms
+   ✓ human-motion performer (Phase 2, step 6) > runs whole_take through WalkSimulation across Areas 1..9 (including 4a), applies named fallback when short of 600 s, and never slows walkSpeedMps  382ms
+ ✓ src/world/burial/chamber/chamber.test.ts (6 tests) 458ms
+ ✓ src/world/corridors/corridors.test.ts (4 tests) 497ms
+   ✓ corridors kit (public/assets/corridors) > hides only the staging it stands in for and leaves the colliders alone  484ms
+ ✓ src/world/camp/groundSurface.test.ts (14 tests) 335ms
+ ✓ src/world/gallery/architecture/architecture.test.ts (12 tests) 155ms
+ ✓ src/walk/session-input.test.ts (11 tests) 128ms
+ ✓ src/world/camp/ground.test.ts (6 tests) 230ms
+ ✓ src/world/gallery/polish.test.ts (5 tests) 71ms
+ ✓ src/walk/state-table.test.ts (39 tests) 88ms
+ ✓ src/world/camp/groundBendFill.test.ts (5 tests) 85ms
+ ✓ src/world/burial/mummyLoader.test.ts (8 tests) 65ms
+ ✓ src/capture/filmShots.test.ts (5 tests) 53ms
+ ✓ src/walk/out-of-reach.test.ts (12 tests) 49ms
+ ✓ src/core/config-pick.test.ts (11 tests) 68ms
+ ✓ src/world/gallery/fire/fire.test.ts (5 tests) 46ms
+ ✓ src/world/gallery/bay1/bay1.test.ts (3 tests) 42ms
+ ✓ src/world/burial/mask/mask.test.ts (7 tests) 34ms
+ ✓ src/world/ramp/flame.test.ts (2 tests) 42ms
+ ✓ src/core/nowallclock.test.ts (3 tests) 29ms
+ ✓ src/world/burial/chamber/fire.test.ts (3 tests) 29ms
+ ✓ src/capture/take.test.ts (5 tests) 19ms
+ ✓ src/world/props/loader.test.ts (2 tests) 9ms
+ ✓ src/core/config-strict.test.ts (4 tests) 18ms
+ ✓ src/hands/tools.test.ts (7 tests) 28ms
+ ✓ src/hands/nearLightKnee.test.ts (7 tests) 14ms
+ ✓ src/core/clock.test.ts (6 tests) 9ms
+ ✓ src/core/clayMode.test.ts (1 test) 6ms
+ ✓ src/core/random.test.ts (5 tests) 8ms
+ ✓ src/world/gallery/lightingProgramCache.test.ts (5 tests) 11ms
+ ✓ src/scene/carriedTorchByPlace.test.ts (4 tests) 7ms
+ ✓ src/hands/heroToolPartId.test.ts (1 test) 9ms
+ ✓ src/world/props/dressWorld.test.ts (3 tests) 5ms
+ ✓ src/world/exterior/horizonLoader.test.ts (2 tests) 5ms
+ ✓ src/world/gallery/lighting.test.ts (3 tests) 5ms
+stdout | src/core/fitViews.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/world/camp/loader.test.ts (1 test) 4ms
+ ✓ src/core/fitViews.test.ts (2 tests) 11ms
+ ✓ src/world/gallery/mirrorRetake.test.ts (3 tests) 4ms
+ ✓ src/core/hint-contrast.test.ts (1 test) 3ms
+ ✓ src/world/escape/floodNormal.test.ts (3 tests) 4ms
+stdout | src/core/phase3-views.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/core/phase3-views.test.ts (2 tests) 4ms
+stdout | src/core/fov.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/core/fov.test.ts (3 tests) 2ms
+
+ Test Files  81 passed (81)
+      Tests  556 passed (556)
+   Start at  21:42:14
+   Duration  81.68s (transform 2.77s, setup 0ms, collect 19.92s, tests 201.06s, environment 17ms, prepare 5.89s)
+

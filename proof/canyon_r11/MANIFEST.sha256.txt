@@ -1,0 +1,12 @@
+# canyon round 11: every file of this round on agent/front-quality-r1-proof: sha256, bytes, path
+ebf8b2a19e5166106cc2beab3a8c5b51efec3c29b14ec4d2ebda6f58fa070152      11024  proof/canyon_r11/logs/vitest_deskLanding.txt
+2f2e5dd2d09eb4d7013fadabc3231f4b2b9015ad29f267ac792922ef6b9e9bbb      11023  proof/canyon_r11/logs/vitest_deskLanding_wired.txt
+ea4ad665aeaf17dca51036bf6e53fb9fbeaed8543ed02f03340a6fdf93ef5e2c       6056  proof/canyon_r11/logs/vitest_rockDrop_wired.txt
+618564fbbce45962f11782fa5b8bc8b259c7e7f5936df5acb399e0067ddcaa98      58808  proof/canyon_r11/logs/vitest_src_clean.txt
+167eef2152850d572e2f596379aa012d37d5393c7a90f186c9f587d0f88b0f97      58474  proof/canyon_r11/logs/vitest_src_wired.txt
+57f09972a020cc2f6f7772d5d55b8a8e8fc55ef96943bd3a46630132461c898b       7065  proof/canyon_r11/measures/r11_lines.txt
+57f09972a020cc2f6f7772d5d55b8a8e8fc55ef96943bd3a46630132461c898b       7065  proof/canyon_r11/measures/r11_lines_wired.txt
+f3eb822bd6bfc51d69d2e3260c0b6a6b093cb6123ec8d2b3ba5338a05b840190       3047  proof/canyon_r11/measures/r9_lines_installed.txt
+cde697428c89e126fc43fc153fbbbc0d31e1adf3a90bb39b6ebd923c8cc6e679       2682  proof/canyon_r11/measures/r9_lines_wired.txt
+400a8b1cbeeea83c54dc9891904a87ed7d8a08ea44a8b72f3979b273cfaba63d       1711  proof/canyon_r11/patch/desk-landing-in-let-go.patch
+1214bac2faf5825f6b7de552ede9de5d1431d26ef8ad85fb7b7b4619971dba43       1479  proof/canyon_r11/records/brief-canyon_r11-01.md

@@ -1,0 +1,61 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > adds no collider and changes none: the lists keep their length, ids and numbers
+R11 colliders 264 / 264, layout solids 264; wired true
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > the drawn rocks of the canyon mouth stand out past their solids by less than the clearance
+R11 drawn rock past its solid (loose rocks 1 to 8), box: at most 0.0573 m, at (3.557, 8.429); clearance 0.06 m; the bar's half width 0.13 m, height 0.28 m
+R11 drawn rock past its solid (loose rocks 1 to 8), outline: at most 0.0573 m, at (3.557, 8.429); clearance 0.06 m; the bar's half width 0.13 m, height 0.28 m
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > an unobstructed let-go lies 0.75 m ahead, to the last bit, as installed; a moved one had a solid on its way or at its place
+R11 open sand, box: 9264 let-gos (standing places 10 cm apart, 16 facings): 6403 lie 0.75 m ahead exactly as installed; 2861 moved. Against round 10: 155 more stopped that went through a solid to free sand; 202 more stopped by the clearance from a loose rock alone, shortened by at most 0.670 m; 1296 that round 10 moved lie nearer him; 1040 let-gos in the lane's middle all as installed
+R11 open sand, outline: 9424 let-gos (standing places 10 cm apart, 16 facings): 6618 lie 0.75 m ahead exactly as installed; 2806 moved. Against round 10: 129 more stopped that went through a solid to free sand; 208 more stopped by the clearance from a loose rock alone, shortened by at most 0.670 m; 1260 that round 10 moved lie nearer him; 1040 let-gos in the lane's middle all as installed
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > nowhere at the canyon mouth does the bar lie under drawn rock, cross drawn rock with its edge, or come within the clearance of a rock's solid
+R11 pocket, outline: stood (-0.530, 11.680) facing 45 deg; installed place (-1.060, 11.150) under drawn rock; candidate lies (-0.537, 11.673), 0.010 m ahead; middle to drawn rock 0.204 m, edge of the bar to drawn rock 0.074 m; press: pickup
+R11 canyon mouth, box: 6864 let-gos. Installed rule: bar's middle under drawn rock 482, bar's edge crossing drawn rock 938. Round 10: edge crossing 184, worst -0.0451 m. Round 11: middle under drawn rock 0; edge crossing 0, least gap from the bar's edge to drawn rock 0.0142 m, to a rock's solid 0.0600 m; moved 2414, least distance ahead 0.010 m, nearer than 0.10 m ahead 307
+R11 canyon mouth, outline: 7024 let-gos. Installed rule: bar's middle under drawn rock 518, bar's edge crossing drawn rock 984. Round 10: edge crossing 184, worst -0.0451 m. Round 11: middle under drawn rock 0; edge crossing 0, least gap from the bar's edge to drawn rock 0.0142 m, to a rock's solid 0.0600 m; moved 2359, least distance ahead 0.010 m, nearer than 0.10 m ahead 303
+R11 court, loose rocks 1 to 4, box: 6944 let-gos (standing places 20 cm apart, 16 facings). Installed rule: bar's middle under drawn rock 285, bar's edge crossing drawn rock 496. Round 11: middle under drawn rock 0; edge crossing 0, least gap from the bar's edge to drawn rock 0.0291 m; moved 1318
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > round 9's walks with W held: the bar never lies under drawn rock, and one press takes it back
+R11 W held, box: 72 cases; under drawn rock 0; moved 72, lying 0.000..0.160 m ahead; taken back by one press 72
+R11 W held, outline: 72 cases; under drawn rock 0; moved 41, lying 0.010..0.420 m ahead; taken back by one press 72
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > a wall and a neighbouring rock: the bar stops short of the first solid on its way
+R11 wall, box: stood (-0.950, 12.300) facing the left bank; installed place (-1.700, 12.300) is in [Cliff, left of the straight canyon]; candidate lies (-1.120, 12.300), 0.170 m ahead; press: pickup
+R11 neighbouring rock, box: stood (-0.750, 11.950) facing in; installed place (-0.750, 11.200) under drawn rock true; candidate lies (-0.750, 11.890), 0.060 m ahead; bar's edge to rock 8 0.067 m, to rock 6 0.160 m; press: pickup
+R11   box: 9264 let-gos; a loose rock's solid within the bar's half width between him and the bar: round 10 134, round 11 0
+R11 wall, outline: stood (-0.950, 12.300) facing the left bank; installed place (-1.700, 12.300) is in [Cliff, left of the straight canyon]; candidate lies (-1.120, 12.300), 0.170 m ahead; press: pickup
+R11 neighbouring rock, outline: stood (-0.750, 11.950) facing in; installed place (-0.750, 11.200) under drawn rock true; candidate lies (-0.750, 11.890), 0.060 m ahead; bar's edge to rock 8 0.067 m, to rock 6 0.160 m; press: pickup
+R11   outline: 9424 let-gos; a loose rock's solid within the bar's half width between him and the bar: round 10 108, round 11 0
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > both ways past rock 7: pressed against it from the canyon side and from the camp side, the bar lies on his side with its whole width, and one press takes it back
+R11 rock 7, box, walking in (from the camp side): 216 let-gos (pressed against the rock, 24 facings a full turn round). Installed rule: 66 lie beyond the rock, thrown through it; 22 lie in it. Round 10: 38 still thrown through. Round 11: 0 thrown through; bar's edge to the rock's solid at least 0.0600 m; 79 with nothing in the way lie 0.75 m ahead as installed; moved ones lie 0.010..0.730 m ahead; taken back by one press 216 of 216
+R11 rock 7, box, walking out (from the tomb side): 216 let-gos (pressed against the rock, 24 facings a full turn round). Installed rule: 66 lie beyond the rock, thrown through it; 22 lie in it. Round 10: 38 still thrown through. Round 11: 0 thrown through; bar's edge to the rock's solid at least 0.0600 m; 85 with nothing in the way lie 0.75 m ahead as installed; moved ones lie 0.010..0.590 m ahead; taken back by one press 216 of 216
+R11 rock 7, outline, walking in (from the camp side): 216 let-gos (pressed against the rock, 24 facings a full turn round). Installed rule: 66 lie beyond the rock, thrown through it; 22 lie in it. Round 10: 38 still thrown through. Round 11: 0 thrown through; bar's edge to the rock's solid at least 0.0600 m; 79 with nothing in the way lie 0.75 m ahead as installed; moved ones lie 0.010..0.730 m ahead; taken back by one press 216 of 216
+R11 rock 7, outline, walking out (from the tomb side): 216 let-gos (pressed against the rock, 24 facings a full turn round). Installed rule: 66 lie beyond the rock, thrown through it; 22 lie in it. Round 10: 38 still thrown through. Round 11: 0 thrown through; bar's edge to the rock's solid at least 0.0600 m; 85 with nothing in the way lie 0.75 m ahead as installed; moved ones lie 0.010..0.590 m ahead; taken back by one press 216 of 216
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > the tomb door: shut, the bar lies on his side of the slab with its whole width; open, it goes through the doorway as installed
+R11 tomb door, shut: stopped by the slab or its socket ring at z 0.540..0.540; 91 let-gos (7 places across the doorway, 13 facings from 60 deg left to 60 deg right). Installed rule: 35 lie wholly beyond the slab, 44 in it. Round 11: 0 in or beyond it; the bar's edge to the slab's face at least 0.0000 m; moved ones lie 0.110..0.220 m ahead; taken back by one press 91 of 91
+R11 tomb door, open: of the same 91 let-gos 57 lie 0.75 m ahead exactly as installed, 57 of them through the doorway
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > a walker who turns at the corner with the mouse: at every facing the bar lies free, not under drawn rock, and one press takes it back
+R11 turning at the corner, box: stood (-0.600, 11.800), 64 facings a full turn round; installed rule under drawn rock 15; candidate under drawn rock 0, moved 37, lying 0.000..0.750 m ahead, bar's edge to drawn rock at least 0.1139 m; taken back by one press 64 of 64
+R11 turning at the corner, outline: stood (-0.541, 11.684), 64 facings a full turn round; installed rule under drawn rock 14; candidate under drawn rock 0, moved 30, lying 0.000..0.750 m ahead, bar's edge to drawn rock at least 0.0618 m; taken back by one press 64 of 64
+
+stdout | src/world/camp/deskLanding.test.ts > canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > taking it back: the dropped words stand over the bar in the open; from beyond the press's reach nothing is taken, and on coming back one press takes it
+R11 taking back, box: bar lies (-0.600, 11.800), 0.000 m ahead; words "Pick up your pry bar." 1.570 m above the bar, inside drawn rock false; from 5.200 m the press gives none (bar ground); back at 1.300 m the press gives pickup (bar main_hand)
+R11 taking back, outline: bar lies (-0.541, 11.674), 0.010 m ahead; words "Pick up your pry bar." 1.570 m above the bar, inside drawn rock false; from 5.210 m the press gives none (bar ground); back at 1.310 m the press gives pickup (bar main_hand)
+
+ ✓ src/world/camp/deskLanding.test.ts (10 tests) 12971ms
+   ✓ canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > an unobstructed let-go lies 0.75 m ahead, to the last bit, as installed; a moved one had a solid on its way or at its place  8594ms
+   ✓ canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > nowhere at the canyon mouth does the bar lie under drawn rock, cross drawn rock with its edge, or come within the clearance of a rock's solid  2105ms
+   ✓ canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > a wall and a neighbouring rock: the bar stops short of the first solid on its way  1277ms
+   ✓ canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short of the first solid on its way > both ways past rock 7: pressed against it from the canyon side and from the camp side, the bar lies on his side with its whole width, and one press takes it back  535ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  21:41:42
+   Duration  13.79s (transform 387ms, setup 0ms, collect 570ms, tests 12.97s, environment 2ms, prepare 55ms)
+
