@@ -1,0 +1,4 @@
+builds: r3 = 72110c660bd0, candidate = 57d1f4d48d94; views 58 and 58
+r3: rays 17088; nothing 0; under 0; within 0; sky 725
+candidate: rays 17088; nothing 0; under 0; within 0; sky 725
+views that differ in any count or first mesh: 0 of 58

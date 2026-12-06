@@ -1,0 +1,10 @@
+== r4 build None: 171 pictures in the court legs
+  run in: 30 pictures, z 22.2 to 7.2; orange share of the lower picture 0.001 to 0.559 (mean 0.295); pale 0.550 mean; largest step picture to picture 0.116; steps over 0.05: 8; changes of direction: 6 of 28
+  walk in: 56 pictures, z 22.1 to 7.4; orange share of the lower picture 0.000 to 0.548 (mean 0.296); pale 0.540 mean; largest step picture to picture 0.077; steps over 0.05: 3; changes of direction: 11 of 54
+  run out: 29 pictures, z 6.9 to 21.6; orange share of the lower picture 0.404 to 0.704 (mean 0.558); pale 0.103 mean; largest step picture to picture 0.096; steps over 0.05: 5; changes of direction: 6 of 27
+  walk out: 56 pictures, z 7.2 to 21.7; orange share of the lower picture 0.400 to 0.704 (mean 0.563); pale 0.103 mean; largest step picture to picture 0.043; steps over 0.05: 0; changes of direction: 6 of 54
+== candidate build None: 173 pictures in the court legs
+  run in: 28 pictures, z 21.9 to 7.2; orange share of the lower picture 0.001 to 0.540 (mean 0.290); pale 0.551 mean; largest step picture to picture 0.145; steps over 0.05: 9; changes of direction: 7 of 26
+  walk in: 58 pictures, z 22.2 to 7.3; orange share of the lower picture 0.000 to 0.548 (mean 0.293); pale 0.546 mean; largest step picture to picture 0.060; steps over 0.05: 2; changes of direction: 9 of 56
+  run out: 30 pictures, z 6.7 to 21.7; orange share of the lower picture 0.391 to 0.704 (mean 0.557); pale 0.102 mean; largest step picture to picture 0.082; steps over 0.05: 3; changes of direction: 6 of 28
+  walk out: 57 pictures, z 7.0 to 21.7; orange share of the lower picture 0.401 to 0.704 (mean 0.560); pale 0.103 mean; largest step picture to picture 0.047; steps over 0.05: 0; changes of direction: 6 of 55
