@@ -1,0 +1,32 @@
+{
+  "pillars.s04": {
+    "path": "out/work/r4-art/pass2-pillars.s04-rough.png",
+    "bytes": 1156782,
+    "fileSha256": "1eb1bff52fb4de8f74c5a48a2ad2ab60a8436da81144ff2ad8a47d8ec36645ce",
+    "pixelsSha256": "455f8237cd8e97fa2fd0b27bdc35cb06ba29237a30e9b2d4970aa465a850c908",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "samples": 1
+  },
+  "corridors.pillars": {
+    "path": "out/work/r4-art/pass2-corridors.pillars-rough.png",
+    "bytes": 1018484,
+    "fileSha256": "afc6b1a7f1fe1b112910151473a860bac8b58e60f6da7802a88cbc12360a0c1a",
+    "pixelsSha256": "eb4087334bc4934938550fc96fc5e9d456d7f37369eeb59022e302c2a4ab8c5a",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "samples": 1
+  },
+  "walker-hall": {
+    "path": "out/work/r4-art/pass2-walker-hall-rough.png",
+    "bytes": 1115569,
+    "fileSha256": "1e34c262a678042b91ad07f45edc61e32447e86da661c518bb14cdb1fd6a1fd4",
+    "pixelsSha256": "587ba2befd2f22b07d9e6941ca8a96e2b45472230178b21f9087a0fa506b677e",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header"
+  },
+  "walker-hall-motion": {
+    "path": "out/work/r4-art/pass2-walker-hall-motion-rough.png",
+    "bytes": 1114821,
+    "fileSha256": "68eb2e9581441fc6811894305160aeff401c7ace526acebe7f537b46784e780e",
+    "pixelsSha256": "bc8f176dd08c40e18a1d80ca16d5e27d1b2ee151f946f12b0eb18cdd23d68dc8",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header"
+  }
+}

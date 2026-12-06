@@ -1,0 +1,18 @@
+{
+  "pillars.s04": {
+    "path": "out/work/r4-art/r4-art-final-pillars.s04-film.png",
+    "bytes": 3878682,
+    "fileSha256": "20143f3a50bef4a4907b6c8ee31d96b4ce3ac1a6355cfbbcb58a3ea77a040493",
+    "pixelsSha256": "d6f892897a480d3afc0d9cf00a0aa61eea383197041b8f32fe90652bcfcfb726",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "samples": 16
+  },
+  "corridors.pillars": {
+    "path": "out/work/r4-art/r4-art-final-corridors.pillars-film.png",
+    "bytes": 3413353,
+    "fileSha256": "ca3b3b618989dd6db214fc2bbfc7de3cfd68e4b5a6804874413122114c9a344c",
+    "pixelsSha256": "69e6cc26becc8a795154f4a7f1326691a51ded6cdb69135c0f34d5581aa27f2c",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "samples": 16
+  }
+}

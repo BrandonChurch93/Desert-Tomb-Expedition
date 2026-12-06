@@ -1,0 +1,122 @@
+[
+  {
+    "label": "s04_door_0.00",
+    "baseCalls": 100,
+    "portCalls": 91,
+    "saved": 9,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "s04_door_0.25",
+    "baseCalls": 378,
+    "portCalls": 247,
+    "saved": 131,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "s04_door_0.50",
+    "baseCalls": 378,
+    "portCalls": 249,
+    "saved": 129,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "s04_door_0.75",
+    "baseCalls": 378,
+    "portCalls": 249,
+    "saved": 129,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "s04_door_1.00",
+    "baseCalls": 378,
+    "portCalls": 250,
+    "saved": 128,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "regular_shut",
+    "baseCalls": 78,
+    "portCalls": 77,
+    "saved": 1,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "regular_open",
+    "baseCalls": 362,
+    "portCalls": 234,
+    "saved": 128,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "back_bridge_to_pillars",
+    "baseCalls": 96,
+    "portCalls": 94,
+    "saved": 2,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "back_gallery_to_keyroom",
+    "baseCalls": 235,
+    "portCalls": 211,
+    "saved": 24,
+    "maxDiff": 222,
+    "diffPct": 0.344
+  },
+  {
+    "label": "thresh_-52.5_fwd",
+    "baseCalls": 331,
+    "portCalls": 219,
+    "saved": 112,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "thresh_-53.5_back",
+    "baseCalls": 111,
+    "portCalls": 106,
+    "saved": 5,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "thresh_-69.5_fwd",
+    "baseCalls": 288,
+    "portCalls": 265,
+    "saved": 23,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "thresh_-70.7_back",
+    "baseCalls": 132,
+    "portCalls": 130,
+    "saved": 2,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "control_gallery_look",
+    "baseCalls": 255,
+    "portCalls": 251,
+    "saved": 4,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "control_front_test",
+    "baseCalls": 47,
+    "portCalls": 47,
+    "saved": 0,
+    "maxDiff": 0,
+    "diffPct": 0
+  }
+]

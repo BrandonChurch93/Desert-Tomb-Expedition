@@ -1,0 +1,42 @@
+[
+  {
+    "label": "back_gallery_to_keyroom",
+    "baseCalls": 235,
+    "portCalls": 220,
+    "saved": 15,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "mirror_state_0_of_4",
+    "baseCalls": 99,
+    "portCalls": 90,
+    "saved": 9,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "mirror_state_1_of_4",
+    "baseCalls": 99,
+    "portCalls": 90,
+    "saved": 9,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "mirror_state_2_of_4",
+    "baseCalls": 99,
+    "portCalls": 90,
+    "saved": 9,
+    "maxDiff": 0,
+    "diffPct": 0
+  },
+  {
+    "label": "mirror_state_3_of_4",
+    "baseCalls": 99,
+    "portCalls": 90,
+    "saved": 9,
+    "maxDiff": 0,
+    "diffPct": 0
+  }
+]
