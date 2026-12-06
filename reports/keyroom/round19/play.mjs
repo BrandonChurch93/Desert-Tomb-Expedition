@@ -45,10 +45,10 @@ try {
   await shot('rest');
   while (!x.mechanisms.keyTaken) { await s.call('step', 1); x = await st(); }
   const takeTick = x.tick; say(`key taken at tick ${takeTick}`);
-  let half = false;
+  let half = false; let halfAt = 0.5;
   while (x.mechanisms.keyRoomDoorDropProgress < 1) {
     await s.call('step', 1); x = await st();
-    if (!half && x.mechanisms.keyRoomDoorDropProgress >= 0.5) { half = true; await shot('half'); }
+    if (!half && x.mechanisms.keyRoomDoorDropProgress >= 0.5) { half = true; halfAt = x.mechanisms.keyRoomDoorDropProgress; await shot('half'); }
   }
   await shot('shut');
   let prev = x;
@@ -59,9 +59,11 @@ try {
   }
   say(`jam at tick ${x.tick}, ${(x.tick - takeTick)} ticks after the key`);
   await shot('jam0');
-  let flip = false;
+  let flip = false; let reopen = false;
   while (x.mechanisms.keyRoomDoorDropProgress > 0) {
     await s.call('step', 1); x = await st();
+    // the matched moment on the way up: the first tick at or under the travel the mid-close still was taken at
+    if (!reopen && x.mechanisms.keyRoomDoorDropProgress <= halfAt) { reopen = true; await shot('reopen'); }
     if (!flip && x.mechanisms.keyRoomDoorDropProgress <= 0.35) { flip = true; await shot('flip'); }
   }
   await shot('open');
