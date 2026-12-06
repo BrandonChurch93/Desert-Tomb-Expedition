@@ -1013,7 +1013,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; 17 MiB free. Preserve source evidence, notes, Blender toolkit and archive. No large local builds or King 7 bake.
+- The lead's disk: 20 GB; 16 MiB free. Preserve source evidence, notes, Blender toolkit and archive. No large local builds or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -2969,6 +2969,7 @@ none
   - 4:21 AM MT: Shorter king fists expose the rods but retain parallel finger ridges. The treasury lean reads on the side pass; the carried torch obscures the robe at entry. The pickup hand still misses first contact.
   - 4:21 AM MT: compaction, the two-hundred-and-thirty-second; the picture check passed. Status 165 ticked. Floor-contact and clock changes pushed. Graphics evidence reviewed; documenting status and receipts.
   - 4:23 AM MT: Before card 232 was read, the treasury, torch, dust and threshold pictures were reopened. No paid call or publication.
+  - 4:23 AM MT: Status 165: all 100 attachments acknowledged; 236 original records verified against in-place files and decoded delivery logs. Scratch free-space changes totaled 134,705,152 bytes. Newer reports retained for Status 166. No publication.
 
 ## From planning (Dec 1, 2026)
 
