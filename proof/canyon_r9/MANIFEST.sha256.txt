@@ -1,0 +1,7 @@
+# canyon round 9: every file of this round on agent/front-quality-r1-proof: sha256, bytes, path
+73c013c83512f61cf4206f54c928a22f0fc612ec2d770071ed3f8eb6f0c27e98       6217  proof/canyon_r9/logs/vitest_rockDrop.txt
+89fad291f301cead5faad5f87a7040d3076b44d0e0d52619188a7a0524e8401e      46912  proof/canyon_r9/logs/vitest_src_clean.txt
+ef80f02760c55fb3a51727c9e695f6af4c0e897fa81538c28252396fab85dbde       7195  proof/canyon_r9/logs/vitest_wired.txt
+bfb186a4127afb629f6d712476282385de8c37e6f02d1c43713fe54da79026ad       2843  proof/canyon_r9/measures/r9_lines.txt
+bfb186a4127afb629f6d712476282385de8c37e6f02d1c43713fe54da79026ad       2843  proof/canyon_r9/measures/r9_lines_wired.txt
+885c7292686fb56fa279847258ed201e7e59624d5f2e929691cd71bfacda16eb       1958  proof/canyon_r9/records/brief-canyon_r9-01.md

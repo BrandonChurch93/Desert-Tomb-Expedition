@@ -1,0 +1,57 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > keeps one collider for each solid of world/layout.json, and outlines rock 6 alone
+R9 colliders 264 layout solids 264
+
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > opens to the body only sand beside the cut: every opened place is within the body's radius of the cut corner, clear of drawn rock; none is closed
+R9 body places opened 934 closed 0; least air to drawn rock 0.0055 m; farthest from the cut corner 0.1992 m
+
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > a hand low beside the rock: in the cut corner the box calls free sand "out of reach" and the outline lets the thing lie there and be taken back; the rest of the rock is unchanged
+R9 low hand, cut corner: 120 places 2 cm apart; box: all out of reach, back on the belt after 8 s; outline: all lie on the sand and are taken back by the hand
+R9 low hand, cut corner: 120 of 120 not under drawn rock; nearest drawn rock 0.0154 m; 94 lie nearer than the pry bar's own half width 0.13 m; farthest from the body's middle 0.551 m
+R9 low hand, rest of rock 6: 1775 places, box and outline the same (out of reach, back on the belt)
+
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > a hand at riding height over the rock, and the desktop press: box and outline give the same result, place for place
+R9 hand over the rock's top: 500 places, box and outline the same; 408 let the thing fall to the floor (the others are in the canyon's bank: out of reach, back on the belt); 341 of them leave it lying under drawn rock (as installed)
+R9 desktop press from (-0.45, 11.85) facing 16 ways: 16 the same under box and outline; 4 land under drawn rock; all taken back by one press
+
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > the desktop walker with W held from the camp side: where the thing lands when let go on the way, box against outline
+R9 W held, starts -0.84..-0.4 every 4 cm, let go after 30/45/60/75/90/120 ticks: 72 cases
+R9   box: lands under drawn rock 71, inside a solid 66, its dropped words stand inside drawn rock 0, taken back by one press 72
+R9   outline: lands under drawn rock 22, inside a solid 28, its dropped words stand inside drawn rock 0, taken back by one press 72
+R9   under drawn rock with the box and on open sand with the outline: 49; the other way round: 0
+R9   one case, start -0.60, let go after 60 ticks: box stood (-0.600, 11.800) lies (-0.600, 11.050) under rock true; outline stood (-0.379, 11.521) lies (-0.379, 10.771) under rock false
+
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > from the opened places, facing 16 ways, the desktop press: where the thing lands, and that one press takes it back
+R9 opened places (2 cm apart) 238, let-gos 3808: land under drawn rock 851, of them at a place where the box's walker could not let a thing go 4; taken back by one press 3808
+R9   stood (-0.550, 11.700) facing 45 deg lies (-1.080, 11.170) top of rock there -0.657
+R9   stood (-0.530, 11.680) facing 45 deg lies (-1.060, 11.150) top of rock there -0.657
+R9   stood (-0.510, 11.660) facing 45 deg lies (-1.040, 11.130) top of rock there -0.657
+R9   stood (-0.510, 11.680) facing 45 deg lies (-1.040, 11.150) top of rock there -0.653
+
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > what the desktop press newly reaches that is not open sand: a pocket in the middle of rock 6, measured; a thing let go there is still taken back by one press
+R9 desktop let-go places (1 cm net) reached with the outline and not with the box: 8; under drawn rock 8 (x -1.08..-1.03, z 11.13..11.16), not under drawn rock 0; reached with the box and not with the outline: 0
+R9   one let-go into it: stood (-0.530, 11.680) facing 45 deg, lies (-1.060, 11.150) at height -1.120, drawn rock's top there -0.657; its words "Pick up your pry bar." stand at height -0.488, rock's top under them -0.657; the press from where he stands: pickup, then main_hand
+
+stdout | src/world/camp/rockDrop.test.ts > canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > the control, rock 7 across the route: the same walk, let-go and hand, the same under box and outline
+R9 control rock 7: W held 36 cases the same under box and outline (under drawn rock 6, on the sand beyond the rock 24, all taken back by one press); low hand in its like corner 128 places the same (out of reach, back on the belt)
+
+ ✓ src/world/camp/rockDrop.test.ts (8 tests) 6885ms
+   ✓ canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > opens to the body only sand beside the cut: every opened place is within the body's radius of the cut corner, clear of drawn rock; none is closed  327ms
+   ✓ canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > a hand low beside the rock: in the cut corner the box calls free sand "out of reach" and the outline lets the thing lie there and be taken back; the rest of the rock is unchanged  2748ms
+   ✓ canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > a hand at riding height over the rock, and the desktop press: box and outline give the same result, place for place  1181ms
+   ✓ canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > from the opened places, facing 16 ways, the desktop press: where the thing lands, and that one press takes it back  1000ms
+   ✓ canyon mouth, round 9: carrying, letting go and taking back at rock 6 with its cut corner > what the desktop press newly reaches that is not open sand: a pocket in the middle of rock 6, measured; a thing let go there is still taken back by one press  1146ms
+ ✓ src/scenes/blockout.test.ts (6 tests) 22499ms
+   ✓ src/scenes/blockout.ts > wires all 10 world units plus scorpion and hands with all code staging flagged as stand-ins and supports the standins diagnostic  4305ms
+   ✓ src/scenes/blockout.ts > keeps both drawn key-room doors on their moving solids, lowering and reopening  3715ms
+   ✓ src/scenes/blockout.ts > builds deterministically for the same seed  7165ms
+   ✓ src/scenes/blockout.ts > resolves horizontal collisions, steps all units, and syncs all dynamic mechanisms cleanly  3690ms
+   ✓ src/scenes/blockout.ts > holds the walker at the shut tomb door and lets him through when the slab is down: the socket ring's solid goes with the slab's  3621ms
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  20:58:52
+   Duration  24.34s (transform 1.21s, setup 0ms, collect 2.00s, tests 29.38s, environment 0ms, prepare 126ms)
+
