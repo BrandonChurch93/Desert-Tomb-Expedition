@@ -169,16 +169,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Heavy dark forged bronze pendulum blades: metallic dark bronze catching warm firelight on carved relief & cutting bevel (R24, S06)
+  // Dark, matt, nearly black forged bronze pendulum blades with bold gold rays & narrow bright ground edge (R28 Item 1, S06)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     normalMap: atlas.bladeBronze.normalMap,
-    normalScale: new THREE.Vector2(0.72, 0.72),
-    color: 0xe6d8c0,
-    roughness: 0.36,
-    metalness: 0.52,
+    normalScale: new THREE.Vector2(0.55, 0.55),
+    color: 0xd6ccb8,
+    roughness: 0.78,
+    metalness: 0.24,
     envMap,
     envMapIntensity: 0,
   });
@@ -339,7 +339,7 @@ export function createBridgeMaterials(
     oilGutterStone.envMapIntensity = 0.04 * f;
     paintedPillar.envMapIntensity = 0.16 * f;
     hammeredGold.envMapIntensity = 0.56 * f;
-    bladeBronze.envMapIntensity = 0.86 * f;
+    bladeBronze.envMapIntensity = 0.20 * f;
     fireBowlBronze.envMapIntensity = 0.85 * f;
     forgedIron.envMapIntensity = 0.46 * f;
     dustMote.opacity = 0.88 * Math.min(1, f);

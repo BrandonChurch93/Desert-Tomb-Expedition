@@ -516,31 +516,31 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       return { roughness: 0.28 + grain * 0.08 + collarRing * 0.30, height: collarRing > 0 ? 0.28 : 0.82 - bevel * 0.08 };
     }
 
-    // Narrow bright honed ground cutting edge ONLY at the very outer rim (rad > 0.915 — NO wide cream rim! R26 Item 1, S06)
-    const isCuttingEdge = rad > 0.915 && dy > 0.12;
+    // Narrow bright honed ground cutting edge ONLY at the very outer 3-4 cm (rad > 0.955 — R28 Item 1, S06)
+    const isCuttingEdge = rad > 0.955 && dy > 0.12;
     if (isCuttingEdge) {
-      const edgeT = Math.min(1, (rad - 0.915) / 0.085);
-      const sharp = Math.pow(edgeT, 1.85);
+      const edgeT = Math.min(1, (rad - 0.955) / 0.045);
+      const sharp = Math.pow(edgeT, 1.45);
       const hornFade = Math.min(1, (dy - 0.12) / 0.14);
-      const blend = sharp * (0.60 + 0.40 * hornFade);
-      out[0] = 48 + 122 * blend + (micro - 0.5) * 5;
-      out[1] = 40 + 112 * blend + (micro - 0.5) * 4;
-      out[2] = 30 + 96 * blend + (micro - 0.5) * 4;
-      return { roughness: 0.44 - 0.24 * blend + micro * 0.04, height: 0.46 + 0.28 * blend };
+      const blend = sharp * (0.65 + 0.35 * hornFade);
+      out[0] = 28 + 158 * blend + (micro - 0.5) * 4;
+      out[1] = 24 + 148 * blend + (micro - 0.5) * 4;
+      out[2] = 20 + 132 * blend + (micro - 0.5) * 3;
+      return { roughness: 0.46 - 0.18 * blend + micro * 0.04, height: 0.48 + 0.24 * blend };
     }
 
-    // Main thin flat plate: deep dark aged oxidized bronze with subtle hammered patina (R26 Item 1, S06)
+    // Main dead-flat plate: dark, matt, nearly black oxidized bronze (NO glossy orange-brown! R28 Item 1, S06)
     const dent = micro < 0.14 && grain < 0.44 ? (0.14 - micro) * 0.8 : 0.0;
-    const patinaVar = 0.82 + grain * 0.24 - dent * 0.12;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.36) * 0.28;
+    const patinaVar = 0.84 + grain * 0.20 - dent * 0.10;
+    const edgeDark = 1.0 - Math.max(0, rad - 0.36) * 0.24;
     const k = patinaVar * edgeDark;
 
-    out[0] = 48 * k + (micro - 0.5) * 5;
-    out[1] = 40 * k + (micro - 0.5) * 4;
-    out[2] = 30 * k + (micro - 0.5) * 3;
+    out[0] = 26 * k + (micro - 0.5) * 3;
+    out[1] = 23 * k + (micro - 0.5) * 3;
+    out[2] = 19 * k + (micro - 0.5) * 2;
     return {
-      roughness: 0.48 + micro * 0.08 + dent * 0.06,
-      height: 0.40 + grain * 0.08 - dent * 0.06,
+      roughness: 0.78 + micro * 0.08 + dent * 0.05,
+      height: 0.40 + grain * 0.06 - dent * 0.05,
     };
   });
   bladeBronze.map.flipY = false;
