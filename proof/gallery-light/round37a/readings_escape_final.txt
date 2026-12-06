@@ -1,0 +1,13 @@
+Round 37A escape controls, rough 640x360, against main 6081cefe (main drawn twice is 0 px in every one of these): px differing at all / px with a step of 8 or more / of these in the top third, middle third, bottom third of the picture
+A-9ca93ea5 escape.s12 1 1 1 0 0
+A-9ca93ea5 escape.s13a 0 0 0 0 0
+A-9ca93ea5 escape.walk_f0141 21608 1840 668 1172 0
+A-9ca93ea5 escape.walk_f0177 21395 2586 828 1758 0
+A-9ca93ea5 escape.walk_f0213 42625 4572 1538 3034 0
+A-9ca93ea5 escape.walk_f0249 60214 7836 3224 4491 121
+B-c5c66c92 escape.s12 2376 1117 1117 0 0
+B-c5c66c92 escape.s13a 0 0 0 0 0
+B-c5c66c92 escape.walk_f0141 11229 1002 1002 0 0
+B-c5c66c92 escape.walk_f0177 12737 715 715 0 0
+B-c5c66c92 escape.walk_f0213 26813 4117 4117 0 0
+B-c5c66c92 escape.walk_f0249 21930 3352 3352 0 0

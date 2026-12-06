@@ -1,0 +1,5 @@
+B-c5c66c92 vs main-6081cefe far aisle frames 50 changed px min/median/max 376 3524 6837 of 230400; mean level step -0.043
+B-c5c66c92 vs main-6081cefe left near wall frames 17 changed px min/median/max 0 0 810 of 230400; mean level step -0.01
+B-c5c66c92 vs main-6081cefe right near wall frames 17 changed px min/median/max 0 0 240 of 230400; mean level step -0.01
+B-c5c66c92 vs main-6081cefe turning frames 24 changed px min/median/max 423 1366 5345 of 230400; mean level step -0.03
+B-c5c66c92 draw ms mean 827 median 837 | main-6081cefe mean 847 median 847 | calls None None triangles None None
