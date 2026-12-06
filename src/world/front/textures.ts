@@ -20,6 +20,8 @@ export interface FrontTextureAtlas {
   readonly canyonRock: FrontPbrTextureSet;
   readonly rippledSand: FrontPbrTextureSet;
   readonly agedBronze: FrontPbrTextureSet;
+  /** Grain and pitting only, near white, for stone whose colour is laid by vertex. */
+  readonly weatheredStone: FrontPbrTextureSet;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -55,6 +57,36 @@ function tiledNoise2D(
   const n01 = toUnit(hashInts(seed, streamHash, ix0, iy1));
   const n11 = toUnit(hashInts(seed, streamHash, ix1, iy1));
 
+  const nx0 = n00 + (n10 - n00) * sx;
+  const nx1 = n01 + (n11 - n01) * sx;
+  return nx0 + (nx1 - nx0) * sy;
+}
+
+/** Smooth value noise tiled on the unit square with its own period along each axis (for stretched grain). */
+function tiledNoiseUV(
+  seed: number,
+  streamHash: number,
+  u: number,
+  v: number,
+  periodU: number,
+  periodV: number,
+): number {
+  const x = u * periodU;
+  const y = v * periodV;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const fx = x - x0;
+  const fy = y - y0;
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+  const ix0 = ((x0 % periodU) + periodU) % periodU;
+  const iy0 = ((y0 % periodV) + periodV) % periodV;
+  const ix1 = (ix0 + 1) % periodU;
+  const iy1 = (iy0 + 1) % periodV;
+  const n00 = toUnit(hashInts(seed, streamHash, ix0, iy0));
+  const n10 = toUnit(hashInts(seed, streamHash, ix1, iy0));
+  const n01 = toUnit(hashInts(seed, streamHash, ix0, iy1));
+  const n11 = toUnit(hashInts(seed, streamHash, ix1, iy1));
   const nx0 = n00 + (n10 - n00) * sx;
   const nx1 = n01 + (n11 - n01) * sx;
   return nx0 + (nx1 - nx0) * sy;
@@ -267,7 +299,26 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
     };
   });
 
-  const sets = [carvedSandstone, layeredRedCliff, canyonRock, rippledSand, agedBronze];
+  // 6. Weathered stone grain: no courses, no ruled strata; faint uneven bedding, pits, grain.
+  // Near white: the colour is laid by vertex.
+  const hStone = hashString('front.weatheredStone');
+  const weatheredStone = buildPbrSet(size, size, 1, 1, (u, v, out) => {
+    const grain = fbmTiled(seed, hStone, u, v, 8);
+    const broad = fbmTiled(seed, hStone ^ 0x2222, u, v, 3);
+    const fine = tiledNoise2D(seed, hStone ^ 0x4444, u, v, 48);
+    const bed = tiledNoiseUV(seed, hStone ^ 0x6666, u, v, 3, 14);
+    const pit = fine < 0.14 ? (0.14 - fine) * 2.4 : 0;
+    const shade = 0.82 + grain * 0.14 + broad * 0.08 + (bed - 0.5) * 0.1 - pit * 0.2;
+    out[0] = 244 * shade;
+    out[1] = 238 * shade;
+    out[2] = 230 * shade;
+    return {
+      roughness: Math.min(0.97, 0.86 + pit * 0.1 + (1 - grain) * 0.06),
+      height: Math.max(0.05, Math.min(0.95, 0.5 + grain * 0.22 + (bed - 0.5) * 0.25 - pit * 0.35)),
+    };
+  });
+
+  const sets = [carvedSandstone, layeredRedCliff, canyonRock, rippledSand, agedBronze, weatheredStone];
   const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0);
 
   return {
@@ -276,6 +327,7 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
     canyonRock,
     rippledSand,
     agedBronze,
+    weatheredStone,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
