@@ -382,23 +382,27 @@ export function createTreasuryTextureAtlas(
     };
   });
 
-  // 8. Coarse aged burlap/linen lining cloth for hero chest interior (dark olive-umber weave so gold-lapis jewel pops, S05)
+  // 8. Fine woven ancient linen lining cloth for hero chest interior (scaled ~1.8 mm thread pitch, S05)
   const hCloth = hashString('chestCloth');
-  const chestCloth = buildPbrSet(size, size, 2, 2, (u, v, out) => {
-    const warp = Math.sin(u * Math.PI * 56) * 0.5 + 0.5;
-    const weft = Math.sin(v * Math.PI * 56) * 0.5 + 0.5;
-    const weave = (warp * 0.52 + weft * 0.48) * 0.24 + (warp * weft) * 0.14;
-    const mottle = fbmTiled(seed, hCloth, u, v, 5);
-    const fine = fbmTiled(seed, hCloth ^ 0x51a3, u, v, 14);
-    const stain = Math.max(0, mottle - 0.56) * 1.4;
-    // Aged olive-taupe/umber burlap (#5c5140..#7e7058) matching S05 shadowed chest lining
-    const base = 0.70 + mottle * 0.24 + weave * 0.20 + fine * 0.08 - stain * 0.26;
-    out[0] = 114 * base;
-    out[1] = 101 * base;
-    out[2] = 79 * base;
+  const chestCloth = buildPbrSet(size, size, 8, 16, (u, v, out) => {
+    const warpPhase = u * Math.PI * 16;
+    const weftPhase = v * Math.PI * 16;
+    const warp = Math.sin(warpPhase) * 0.5 + 0.5;
+    const weft = Math.sin(weftPhase) * 0.5 + 0.5;
+    const slubU = tiledNoise2D(seed, hCloth ^ 0x1357, u * 0.5, v * 4, 8);
+    const slubV = tiledNoise2D(seed, hCloth ^ 0x2468, u * 4, v * 0.5, 8);
+    const overUnder = Math.sin(warpPhase) * Math.sin(weftPhase) * 0.14;
+    const weave = (warp * 0.48 + weft * 0.52) * 0.22 + overUnder + (slubU + slubV - 1.0) * 0.06;
+    const mottle = fbmTiled(seed, hCloth, u, v, 4);
+    const stain = Math.max(0, mottle - 0.54) * 1.3;
+    // Aged muted olive-umber linen (#5a4f3f..#7d6f59) matching S05 shadowed chest lining
+    const base = 0.72 + mottle * 0.22 + weave * 0.24 - stain * 0.24;
+    out[0] = 112 * base;
+    out[1] = 99 * base;
+    out[2] = 78 * base;
     return {
-      roughness: Math.min(0.99, 0.90 + (1 - weave) * 0.06 + stain * 0.04),
-      height: 0.35 + weave * 0.42 + fine * 0.18 - stain * 0.12,
+      roughness: Math.min(0.99, 0.91 + (1 - weave) * 0.05 + stain * 0.04),
+      height: 0.40 + weave * 0.46 - stain * 0.08,
     };
   });
 

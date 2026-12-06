@@ -751,49 +751,52 @@ export function buildTreasuryGeometry(
     tagMesh(new THREE.Mesh(rimGeom, materials.heroChestWood), 'treasury_hero_chest_rim_wood', 'prop'),
   );
 
-  const clothW = 0.44;
-  const clothD = 0.91;
-  const clothSegX = 18;
-  const clothSegZ = 26;
-  const clothGeom = new THREE.PlaneGeometry(clothW, clothD, clothSegX, clothSegZ);
+  // Draped folded linen lining hanging into all 4 square corners of the wooden chest cavity (S05)
+  const clothW = rimOuterX - rimThick * 2; // 0.444 m exact inner width
+  const clothD = rimOuterZ - rimThick * 2; // 0.954 m exact inner length
+  const clothBaseY = -2.694;
+  const clothSurfaceY = (lx: number, lz: number): { y: number; crease: number; cornerAO: number } => {
+    const nx = Math.max(-1, Math.min(1, lx / (clothW * 0.5)));
+    const nz = Math.max(-1, Math.min(1, lz / (clothD * 0.5)));
+    const ax = Math.abs(nx);
+    const az = Math.abs(nz);
+    // Concave draped cloth basin: hangs down in the interior and rises/tucks cleanly up the 4 inner walls
+    // into all 4 square corners (reads as draped cloth inside a wooden box, never a convex padded cushion)
+    const wallClimbX = ax > 0.72 ? Math.pow((ax - 0.72) / 0.28, 1.55) * 0.024 : 0;
+    const wallClimbZ = az > 0.78 ? Math.pow((az - 0.78) / 0.22, 1.55) * 0.024 : 0;
+    const wallClimb = Math.max(wallClimbX, wallClimbZ);
+    // Mitered corner crease: sharp diagonal fold tucking straight into each square corner
+    const cornerDist = Math.abs(ax - az);
+    const inCorner = ax > 0.62 && az > 0.62 ? ((ax - 0.62) / 0.38) * ((az - 0.62) / 0.38) : 0;
+    const miterCrease = inCorner * (Math.exp(-cornerDist * 14.0) * -0.015 + 0.008);
+    // Gravity sag across the open chest floor
+    const basinSag = -(1 - ax * ax * 0.75) * (1 - az * az * 0.65) * 0.026;
+    // Crisp organic diagonal & transverse folded linen pleats running into the corners (no round dents)
+    const diag1 = Math.sin(lx * 19.5 + lz * 10.5 + 0.35);
+    const diag2 = Math.sin(lz * 15.5 - lx * 14.0 - 0.65);
+    const cornerRad = Math.sin((ax - az) * 14.0) * inCorner * 0.006;
+    const pleatRidge = (1 - Math.abs(diag1)) * 0.012 + (1 - Math.abs(diag2)) * 0.009;
+    const softWave = Math.cos(lz * 6.8 + lx * 4.6) * 0.0055;
+    const edgeDamp = Math.max(0.22, 1 - Math.pow(Math.max(ax, az), 5) * 0.65);
+    const foldH = (pleatRidge + softWave) * edgeDamp + cornerRad;
+    const y = wallClimb + miterCrease + basinSag + foldH;
+    // Deep AO along the inner wall crease and inside the 4 square mitered corners
+    const crease = Math.max(0.46, Math.min(1.0, 0.78 + foldH * 12.0));
+    const rimShade = 1.0 - Math.max(0, Math.max(ax, az) - 0.70) / 0.30 * 0.32;
+    const cornerAO = Math.max(0.32, rimShade * (1.0 - inCorner * 0.30));
+    return { y, crease, cornerAO };
+  };
+
+  const clothGeom = new THREE.PlaneGeometry(clothW, clothD, 32, 48);
   clothGeom.rotateX(-Math.PI / 2);
   const cPos = clothGeom.attributes.position as THREE.BufferAttribute;
   const cColors = new Float32Array(cPos.count * 3);
   for (let i = 0; i < cPos.count; i++) {
-    const lx = cPos.getX(i); // [-clothW/2, +clothW/2]
-    const lz = cPos.getZ(i); // [-clothD/2, +clothD/2]
-    const nx = lx / (clothW * 0.5); // [-1, 1]
-    const nz = lz / (clothD * 0.5); // [-1, 1]
-    // Smoothly pull square corners inward and downward into the chest cavity so no hard corners stick out
-    const cornerMag = Math.max(0, nx * nx * nz * nz - 0.18);
-    if (cornerMag > 0) {
-      const pull = 1 - cornerMag * 0.16;
-      cPos.setX(i, lx * pull);
-      cPos.setZ(i, lz * pull);
-    }
-    const edgeDist = Math.max(Math.abs(nx), Math.abs(nz));
-    const edgeFall = Math.max(0, 1 - nx * nx * 0.86) * Math.max(0, 1 - nz * nz * 0.80);
-    const pillow = Math.pow(edgeFall, 0.72) * 0.088;
-    const rCenter = Math.hypot(lx / 0.155, lz / 0.235);
-    const angCenter = Math.atan2(lz, lx);
-    const radialGather = Math.sin(angCenter * 7 + rCenter * 5.2) * 0.0085 * Math.min(1, rCenter * 1.4) * edgeFall;
-    const folds =
-      (Math.sin(lx * 26 + lz * 10.5) * 0.014 +
-        Math.cos(lz * 19 - lx * 15) * 0.011 +
-        Math.sin((lx - lz) * 34) * 0.0055) *
-        (0.25 + 0.75 * edgeFall) +
-      radialGather;
-    // Soft concave depression in the linen where the scorpion rests (stays clearly legible when empty)
-    const nestDip = Math.exp(-rCenter * rCenter * 1.55) * -0.026;
-    const rimTuck = edgeDist > 0.74 ? -Math.pow((edgeDist - 0.74) / 0.26, 1.5) * 0.062 : 0;
-    const yVal = pillow + folds + nestDip + rimTuck;
-    cPos.setY(i, yVal);
-
-    // Vertex-colored crease AO & soft recessed shadow pool inside the linen depression
-    const creaseShade = Math.max(0.55, Math.min(1.0, 0.86 + folds * 8.5));
-    const pocketAO = 1.0 - Math.exp(-rCenter * rCenter * 1.45) * 0.50;
-    const rimAO = edgeDist > 0.76 ? 1.0 - ((edgeDist - 0.76) / 0.24) * 0.38 : 1.0;
-    const shade = Math.max(0.28, Math.min(1.0, creaseShade * pocketAO * rimAO));
+    const lx = cPos.getX(i);
+    const lz = cPos.getZ(i);
+    const { y, crease, cornerAO } = clothSurfaceY(lx, lz);
+    cPos.setY(i, y);
+    const shade = Math.max(0.28, Math.min(1.0, crease * cornerAO));
     cColors[i * 3] = shade;
     cColors[i * 3 + 1] = shade * 0.97;
     cColors[i * 3 + 2] = shade * 0.92;
@@ -806,17 +809,28 @@ export function buildTreasuryGeometry(
     'treasury_chest_lining_cloth',
     'prop',
   );
-  clothMesh.position.set(10.86, -2.696, heroChest.centre[2]);
+  clothMesh.position.set(rimCx, clothBaseY, rimCz);
   meshes.push(clothMesh);
 
-  // Sculpted hero gold scorpion jewel (~0.38 m long) with curled tail, two open claws & lapis-blue dorsal inlay (S05)
+  // Crafted gold & lapis scorpion jewel: tapered overlapping armor plates, linked claws, 3-jointed bent legs,
+  // and subtle antique seam wear where lapis meets gold (S05 & kit/04-LOOK.md)
   const jewelGoldParts: GeometryPart[] = [];
   const jewelLapisParts: GeometryPart[] = [];
   const lapisParts: GeometryPart[] = [];
-  const jx = 10.880;
-  const jy = -2.636;
-  const jz = heroChest.centre[2];
-  const jYaw = -0.64; // 3/4 silhouette so curled tail & both open pincer claws read cleanly at walker scale and S05
+  const inlayCentersWorld: Array<[number, number, number]> = [];
+
+  const jx = rimCx + 0.012;
+  const jz = rimCz;
+  // Seat jewel base cleanly on the highest cloth fold directly beneath the body footprint
+  let maxBodyClothY = -Infinity;
+  for (let ox = -0.09; ox <= 0.09; ox += 0.03) {
+    for (let oz = -0.05; oz <= 0.05; oz += 0.025) {
+      const cySample = clothBaseY + clothSurfaceY(jx - rimCx + ox, jz - rimCz + oz).y;
+      if (cySample > maxBodyClothY) maxBodyClothY = cySample;
+    }
+  }
+  const jy = maxBodyClothY + 0.001;
+  const jYaw = -0.60; // 3/4 presentation toward walker and S05
   const jScale = 0.98;
   const jewelRootMat = makeTransform(jx, jy, jz, 0, jYaw, 0, jScale, jScale, jScale);
   const jTransform = (
@@ -830,104 +844,233 @@ export function buildTreasuryGeometry(
     sy = 1,
     sz = 1,
   ): THREE.Matrix4 => jewelRootMat.clone().multiply(makeTransform(x, y, z, rx, ry, rz, sx, sy, sz));
+  const localToWorld = (x: number, y: number, z: number): [number, number, number] => {
+    const v = new THREE.Vector3(x, y, z).applyMatrix4(jewelRootMat);
+    return [v.x, v.y, v.z];
+  };
+  const clothLocalYAt = (lx: number, lz: number, offset = 0): number => {
+    const [wx, , wz] = localToWorld(lx, 0, lz);
+    const wy = clothBaseY + clothSurfaceY(wx - rimCx, wz - rimCz).y + offset;
+    return (wy - jy) / jScale;
+  };
 
-  // Cephalothorax + 6 tapered segmented mesosoma (abdomen) plates with lapis inlay
-  const bodySegs: Array<[number, number, number, number]> = [
-    [-0.075, 0.018, 0.052, 0.042], // cephalothorax
-    [-0.032, 0.022, 0.058, 0.034],
-    [0.004, 0.024, 0.056, 0.032],
-    [0.038, 0.023, 0.05, 0.03],
-    [0.068, 0.02, 0.042, 0.028],
-    [0.094, 0.017, 0.032, 0.024],
+  // Helper: hand-cut beveled trapezoidal carapace/tail armor plate (overlapping hammered goldwork, never beads)
+  const makeBeveledPlate = (len: number, thick: number, wFront: number, wBack: number): THREE.BufferGeometry => {
+    const g = new THREE.BoxGeometry(len, thick, 1, 1, 1, 1);
+    const p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      const px = p.getX(i);
+      const py = p.getY(i);
+      const pz = p.getZ(i);
+      const tX = px < 0 ? 0 : 1; // -x front, +x back
+      const halfW = (tX === 0 ? wFront : wBack) * 0.5;
+      const bevel = py > 0 ? 0.84 : 1.0;
+      p.setZ(i, pz * halfW * 2 * bevel);
+      if (py > 0) p.setX(i, px * 0.88);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
+
+  // 1. Prosoma (cephalothorax shield) + 6 imbricated overlapping tergite armor plates with raised gold bezels & lapis inlays
+  const tergites: Array<[number, number, number, number, number, number]> = [
+    [-0.078, 0.016, 0.052, 0.022, 0.052, 0.078],
+    [-0.036, 0.020, 0.038, 0.022, 0.078, 0.084],
+    [-0.002, 0.021, 0.036, 0.022, 0.084, 0.080],
+    [0.030, 0.020, 0.034, 0.021, 0.078, 0.070],
+    [0.059, 0.018, 0.032, 0.019, 0.068, 0.056],
+    [0.085, 0.016, 0.028, 0.017, 0.054, 0.042],
   ];
-  for (let s = 0; s < bodySegs.length; s++) {
-    const [bxPos, byPos, bw, bl] = bodySegs[s];
+  for (let s = 0; s < tergites.length; s++) {
+    const [bx, by, len, thick, wf, wb] = tergites[s];
     jewelGoldParts.push({
-      geometry: new THREE.SphereGeometry(0.5, 10, 7),
-      matrix: jTransform(bxPos, byPos, 0, 0, 0, 0, bl * 1.45, 0.034, bw * 1.65),
+      geometry: makeBeveledPlate(len, thick, wf, wb),
+      matrix: jTransform(bx, by, 0, 0, 0, -0.09),
     });
-    // Lapis-blue inlaid dorsal shield plate on each segment
+    jewelGoldParts.push({
+      geometry: makeBeveledPlate(len * 0.68, 0.007, wf * 0.64, wb * 0.64),
+      matrix: jTransform(bx, by + thick * 0.48, 0, 0, 0, -0.09),
+    });
     jewelLapisParts.push({
-      geometry: new THREE.SphereGeometry(0.5, 8, 6),
-      matrix: jTransform(bxPos, byPos + 0.013, 0, 0, 0, 0, bl * 0.95, 0.016, bw * 1.05),
+      geometry: makeBeveledPlate(len * 0.56, 0.008, wf * 0.52, wb * 0.52),
+      matrix: jTransform(bx, by + thick * 0.56, 0, 0, 0, -0.09),
     });
+    inlayCentersWorld.push(localToWorld(bx, by + thick * 0.56, 0));
   }
 
-  // 5-segment arching metasoma (curled tail) curving upward & forward over the back (clears closed vaulted lid!)
-  const tailArc: Array<[number, number, number, number]> = [
-    [0.122, 0.032, 0.025, -0.42],
-    [0.152, 0.058, 0.022, -0.92],
-    [0.160, 0.090, 0.020, -1.52],
-    [0.138, 0.114, 0.018, -2.22],
-    [0.100, 0.118, 0.016, -2.85],
+  // 2. Tapered overlapping metasoma (curled tail) armor plates — 6 curved overlapping beveled segments (NOT beads!)
+  const tailPlates: Array<[number, number, number, number, number, number]> = [
+    [0.109, 0.022, 0.034, 0.038, 0.033, 0.34],
+    [0.136, 0.040, 0.034, 0.033, 0.029, 0.86],
+    [0.150, 0.068, 0.033, 0.029, 0.025, 1.46],
+    [0.144, 0.097, 0.031, 0.025, 0.021, 2.08],
+    [0.120, 0.117, 0.028, 0.021, 0.017, 2.66],
+    [0.091, 0.122, 0.025, 0.017, 0.014, 3.06],
   ];
-  for (const [tx, ty, tr, rotZ] of tailArc) {
+  for (const [tx, ty, len, wf, wb, pitch] of tailPlates) {
     jewelGoldParts.push({
-      geometry: new THREE.CylinderGeometry(tr * 0.85, tr, 0.038, 8),
-      matrix: jTransform(tx, ty, 0, 0, 0, rotZ),
+      geometry: makeBeveledPlate(len, 0.016, wf, wb),
+      matrix: jTransform(tx, ty, 0, 0, 0, pitch),
     });
+    const nx = -Math.sin(pitch);
+    const ny = Math.cos(pitch);
     jewelLapisParts.push({
-      geometry: new THREE.SphereGeometry(tr * 0.65, 6, 5),
-      matrix: jTransform(tx, ty + 0.008, 0),
+      geometry: makeBeveledPlate(len * 0.52, 0.006, wf * 0.46, wb * 0.46),
+      matrix: jTransform(tx + nx * 0.007, ty + ny * 0.007, 0, 0, 0, pitch),
     });
+    inlayCentersWorld.push(localToWorld(tx + nx * 0.007, ty + ny * 0.007, 0));
   }
-  // Curved gold telson (stinger bulb + sharp curved stinger tip pointing forward)
+  // Sculpted gold telson (pear-shaped venom bulb + 2-segment curved recurved aculeus stinger)
   jewelGoldParts.push(
     {
-      geometry: new THREE.SphereGeometry(0.019, 8, 6),
-      matrix: jTransform(0.070, 0.112, 0, 0, 0, 0, 1.3, 0.98, 0.98),
+      geometry: new THREE.SphereGeometry(0.015, 8, 6),
+      matrix: jTransform(0.068, 0.118, 0, 0, 0, 0.2, 1.35, 0.88, 0.82),
     },
     {
-      geometry: new THREE.ConeGeometry(0.0095, 0.040, 6),
-      matrix: jTransform(0.042, 0.100, 0, 0, 0, 2.02),
+      geometry: new THREE.CylinderGeometry(0.0045, 0.0085, 0.022, 6),
+      matrix: jTransform(0.048, 0.110, 0, 0, 0, 1.92),
+    },
+    {
+      geometry: new THREE.ConeGeometry(0.0045, 0.024, 6),
+      matrix: jTransform(0.032, 0.098, 0, 0, 0, 2.38),
     },
   );
 
-  // Twin articulated pedipalps (upper arms + wide crescent-curved open pincer claws in front, -x)
+  // 3. Linked articulated pedipalps (claws): coxa -> femur -> curved patella -> sculpted manus -> 2-segment curved pincers
+  const linkSegment = (
+    p0: [number, number, number],
+    p1: [number, number, number],
+    r0: number,
+    r1: number,
+    radialSegs = 7,
+  ): GeometryPart => {
+    const v0 = new THREE.Vector3(...p0);
+    const v1 = new THREE.Vector3(...p1);
+    const mid = v0.clone().add(v1).multiplyScalar(0.5);
+    const dir = v1.clone().sub(v0);
+    const len = dir.length();
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    const localM = new THREE.Matrix4().compose(mid, q, new THREE.Vector3(1, 1, 1));
+    return {
+      geometry: new THREE.CylinderGeometry(r1, r0, len + 0.004, radialSegs),
+      matrix: jewelRootMat.clone().multiply(localM),
+    };
+  };
+
   for (const side of [-1, 1]) {
-    // Upper arm sweeping outward
-    jewelGoldParts.push({
-      geometry: new THREE.CylinderGeometry(0.013, 0.016, 0.078, 7),
-      matrix: jTransform(-0.104, 0.018, side * 0.062, side * 0.52, 0, Math.PI / 2 - 0.35),
-    });
-    // Forearm + swollen claw palm
-    jewelGoldParts.push({
-      geometry: new THREE.SphereGeometry(0.026, 8, 6),
-      matrix: jTransform(-0.154, 0.020, side * 0.090, 0, side * 0.38, 0, 1.50, 0.72, 0.95),
-    });
-    // Arched outer & inner crescent pincer fingers with clear open gap
+    const sh: [number, number, number] = [-0.088, 0.017, side * 0.026];
+    const elY = Math.max(0.020, clothLocalYAt(-0.116, side * 0.070, 0.016));
+    const wrY = Math.max(0.018, clothLocalYAt(-0.146, side * 0.086, 0.016));
+    const pmY = Math.max(0.018, clothLocalYAt(-0.168, side * 0.088, 0.016));
+    const el: [number, number, number] = [-0.116, elY, side * 0.070];
+    const wr: [number, number, number] = [-0.146, wrY, side * 0.086];
+    const pm: [number, number, number] = [-0.168, pmY, side * 0.088];
     jewelGoldParts.push(
+      linkSegment(sh, el, 0.011, 0.012, 7),
       {
-        geometry: new THREE.ConeGeometry(0.010, 0.064, 6),
-        matrix: jTransform(-0.194, 0.018, side * 0.098, 0, side * 0.42, Math.PI / 2),
+        geometry: new THREE.SphereGeometry(0.013, 7, 5),
+        matrix: jTransform(el[0], el[1], el[2], 0, 0, 0, 1.0, 0.78, 1.0),
       },
-      {
-        geometry: new THREE.ConeGeometry(0.008, 0.054, 6),
-        matrix: jTransform(-0.186, 0.017, side * 0.068, 0, -side * 0.32, Math.PI / 2),
-      },
+      linkSegment(el, wr, 0.012, 0.014, 7),
+    );
+    jewelGoldParts.push({
+      geometry: makeBeveledPlate(0.044, 0.020, 0.032, 0.026),
+      matrix: jTransform(pm[0], pm[1], pm[2], 0, side * 0.24, 0),
+    });
+    jewelLapisParts.push({
+      geometry: makeBeveledPlate(0.022, 0.007, 0.016, 0.014),
+      matrix: jTransform(pm[0], pm[1] + 0.011, pm[2], 0, side * 0.24, 0),
+    });
+    inlayCentersWorld.push(localToWorld(pm[0], pm[1] + 0.011, pm[2]));
+
+    const outMid: [number, number, number] = [-0.198, Math.max(pmY - 0.002, clothLocalYAt(-0.198, side * 0.098, 0.012)), side * 0.098];
+    const outTip: [number, number, number] = [-0.218, Math.max(pmY - 0.004, clothLocalYAt(-0.218, side * 0.080, 0.008)), side * 0.080];
+    const inMid: [number, number, number] = [-0.194, Math.max(pmY - 0.002, clothLocalYAt(-0.194, side * 0.068, 0.012)), side * 0.068];
+    const inTip: [number, number, number] = [-0.213, Math.max(pmY - 0.004, clothLocalYAt(-0.213, side * 0.074, 0.008)), side * 0.074];
+    jewelGoldParts.push(
+      linkSegment([-0.178, pmY, side * 0.095], outMid, 0.0085, 0.0062, 6),
+      linkSegment(outMid, outTip, 0.0062, 0.0022, 6),
+      linkSegment([-0.176, pmY, side * 0.075], inMid, 0.0075, 0.0054, 6),
+      linkSegment(inMid, inTip, 0.0054, 0.0020, 6),
     );
   }
 
-  // 4 pairs of articulated slender gold legs draping onto the cloth folds
-  for (let l = 0; l < 4; l++) {
-    const lx = -0.052 + l * 0.042;
-    const sweep = (l - 1.5) * 0.22;
+  // 4. Four pairs of articulated 3-jointed bent-knee legs (distinct X-Z knee/ankle bends + tarsus touching cloth)
+  const legPresets: Array<{ hipX: number; kneeDx: number; kneeZ: number; ankleDx: number; ankleZ: number; footDx: number; footZ: number }> = [
+    { hipX: -0.048, kneeDx: -0.026, kneeZ: 0.072, ankleDx: -0.008, ankleZ: 0.106, footDx: -0.028, footZ: 0.126 },
+    { hipX: -0.012, kneeDx: -0.014, kneeZ: 0.078, ankleDx: 0.012, ankleZ: 0.114, footDx: 0.002, footZ: 0.134 },
+    { hipX: 0.024, kneeDx: 0.006, kneeZ: 0.078, ankleDx: 0.036, ankleZ: 0.114, footDx: 0.030, footZ: 0.134 },
+    { hipX: 0.058, kneeDx: 0.024, kneeZ: 0.074, ankleDx: 0.060, ankleZ: 0.108, footDx: 0.068, footZ: 0.128 },
+  ];
+  for (const leg of legPresets) {
     for (const side of [-1, 1]) {
-      // Upper femur rising slightly
-      jewelGoldParts.push({
-        geometry: new THREE.CylinderGeometry(0.006, 0.0075, 0.068, 5),
-        matrix: jTransform(lx, 0.018, side * 0.068, side * 1.25, sweep * side, 0),
-      });
-      // Lower tibia/tarsus angling down onto cloth
-      jewelGoldParts.push({
-        geometry: new THREE.CylinderGeometry(0.0045, 0.006, 0.066, 5),
-        matrix: jTransform(lx + sweep * 0.03, 0.004, side * 0.112, side * 2.15, sweep * side, 0),
-      });
+      const hip: [number, number, number] = [leg.hipX, 0.016, side * 0.036];
+      const kneeX = leg.hipX + leg.kneeDx;
+      const kneeZ = side * leg.kneeZ;
+      const ankleX = leg.hipX + leg.ankleDx;
+      const ankleZ = side * leg.ankleZ;
+      const footLocalX = leg.hipX + leg.footDx;
+      const footLocalZ = side * leg.footZ;
+      const knee: [number, number, number] = [kneeX, Math.max(0.031, clothLocalYAt(kneeX, kneeZ, 0.026)), kneeZ];
+      const ankle: [number, number, number] = [ankleX, Math.max(0.012, clothLocalYAt(ankleX, ankleZ, 0.013)), ankleZ];
+      const foot: [number, number, number] = [footLocalX, clothLocalYAt(footLocalX, footLocalZ, 0.003), footLocalZ];
+      jewelGoldParts.push(
+        linkSegment(hip, knee, 0.0062, 0.0052, 6),
+        {
+          geometry: new THREE.SphereGeometry(0.0058, 6, 4),
+          matrix: jTransform(knee[0], knee[1], knee[2]),
+        },
+        linkSegment(knee, ankle, 0.0050, 0.0038, 6),
+        {
+          geometry: new THREE.SphereGeometry(0.0042, 6, 4),
+          matrix: jTransform(ankle[0], ankle[1], ankle[2]),
+        },
+        linkSegment(ankle, foot, 0.0036, 0.0018, 5),
+      );
     }
   }
 
   const jewelGeom = mergeGeometryParts(jewelGoldParts);
   const jewelLapisGeom = mergeGeometryParts(jewelLapisParts);
+
+  // Vertex-colored subtle antique wear & patina where lapis meets gold + crevice darkening (kit/04-LOOK.md §2.1)
+  const gPos = jewelGeom.attributes.position as THREE.BufferAttribute;
+  const gColors = new Float32Array(gPos.count * 3);
+  for (let i = 0; i < gPos.count; i++) {
+    const vx = gPos.getX(i);
+    const vy = gPos.getY(i);
+    const vz = gPos.getZ(i);
+    let minD = 999;
+    for (const [ix, iy, iz] of inlayCentersWorld) {
+      const d = Math.hypot(vx - ix, vy - iy, vz - iz);
+      if (d < minD) minD = d;
+    }
+    const bezelWear = minD < 0.028 ? 0.68 + (minD / 0.028) * 0.32 : 1.0;
+    const heightAO = Math.max(0.70, Math.min(1.0, 0.80 + (vy - jy) * 2.4));
+    const s = Math.max(0.56, Math.min(1.0, bezelWear * heightAO));
+    gColors[i * 3] = s;
+    gColors[i * 3 + 1] = s * 0.94;
+    gColors[i * 3 + 2] = s * 0.84;
+  }
+  jewelGeom.setAttribute('color', new THREE.BufferAttribute(gColors, 3));
+
+  const lPos = jewelLapisGeom.attributes.position as THREE.BufferAttribute;
+  const lColors = new Float32Array(lPos.count * 3);
+  for (let i = 0; i < lPos.count; i++) {
+    const vx = lPos.getX(i);
+    const vy = lPos.getY(i);
+    const vz = lPos.getZ(i);
+    let minD = 999;
+    for (const [ix, iy, iz] of inlayCentersWorld) {
+      const d = Math.hypot(vx - ix, vy - iy, vz - iz);
+      if (d < minD) minD = d;
+    }
+    const edgeWear = Math.max(0, Math.min(1, (minD - 0.007) / 0.016));
+    lColors[i * 3] = 0.08 + edgeWear * 0.14;
+    lColors[i * 3 + 1] = 0.22 - edgeWear * 0.07;
+    lColors[i * 3 + 2] = 0.74 - edgeWear * 0.36;
+  }
+  jewelLapisGeom.setAttribute('color', new THREE.BufferAttribute(lColors, 3));
   disposables.push(jewelGeom, jewelLapisGeom);
   const jewelGoldMesh = tagMesh(
     new THREE.Mesh(jewelGeom, materials.jewelGold),
