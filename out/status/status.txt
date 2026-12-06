@@ -1,20 +1,18 @@
 Decision needed: None
 The build keeps running.
 
-Status 156 (Dec 6, 2026, 12:32 AM MT): You can now pry open the treasury chest and walk away with the jewel still inside. Clip 987 shows the lid opening and the jewel disappearing only after pickup. This is in the shared source; the private working experience has not been redeployed.
+Status 160 (Dec 6, 2026, 2:01 AM MT): The pillar-hall door now shows the difference between solving the mirror puzzle and opening the door. I installed the split gold seal, not the brighter mirror trial. We’re still in Phase 3 graphics refinement; the private playable copy has not been redeployed.
 
 What landed:
-- One press with the pry bar opens the chest; a second takes the jewel. Holding the key cannot do both.
-- Taking the jewel is optional. The first scripted walk still takes 8 minutes 9 seconds; the longer walk still takes 11 minutes 3 seconds.
-- On two scorpion routes, the revised feet sank at most 1.2 and 2.0 mm into the surface. Some planted toes still look raised.
-- Three escape frames matched pixel for pixel in forward, backward and repeated draws in the combined trial. That correction is not installed.
+- The one-metre gold sun now sits on the gilded door itself. Its domed centre catches the reflected beam when the puzzle is solved.
+- MEASURED: the halves lose their highlight as the doors part. Closing them reproduced the lit picture exactly; the reverse view was unchanged.
+- The visibility check now follows each falling stone. Four matched doorway pictures stayed identical; the bug was not shown to hide stones.
 
 Attached:
-- Treasury: 989 and 990 show the same open chest immediately before and after pickup. The current jewel looks like a small block; 918 shows the separate gold-and-lapis scorpion intended to replace it. The fallen figure in 1039 is a clay trial, not the finished statue.
-- Scorpion: 1067 shows the feet at the sand surface; 1069 and 1071 show the approach from low down and at player height. The feet sit closer to the sand, but the pale tips and dark outlines still stand out.
-- Gallery and kings: 991–995 compare the original paving with the film and lighter versions from the gallery and both sides of the aisle. Compare 1014 with the King Sheet: the face catches the light more softly, but a bright line still follows the mouth.
-- Other rooms: 1056 puts the canyon next to its reference; the shadow is less red but the rock is still angular. In 1045 the near mirror is almost edge-on and the fire is small. The far-door carving in 1050 is the stronger trial, not the lighter revision.
-- Hands and motion: 1024 shows the torch through the moving grip; 1018 shows how dark the fingertips get from the reverse side. Preview 03 — Unified Nine-Area World Walk remains the latest full preview and predates these changes.
+- Pillar Hall: start with 1550 for the door before solving, lit and half open. In 1548 and 1549 the brighter trial is on the left and the installed seal on the right. The door surround is still too dark beside the Pillar Hall Reference.
+- Gallery: 1525 puts the Look Pick on the left and the latest gallery trial on the right. In walk comparison 1518, sand now banks against the bases instead of stopping at a straight edge. The stone is still too warm and the nearest corners too square.
+- Figures and canyon: 1504 compares King 1’s gold finishes; the lower lip still catches the brightest band. In 1546 the fallen figure’s robe has folds but its lean is still stiff. In 1513 rock blocks the actual player view, not just the inspection camera.
+- Preview 03 — Unified Nine-Area World Walk remains the latest full preview. It predates the seal; the new door views use the loaded pillar room without neighbouring rooms.
 
 Phases remaining:
 
@@ -27,15 +25,15 @@ Phases remaining:
 | 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus the review page and live experience. |
 
 Open items:
-- Fit the scorpion-shaped jewel and darker cloth to the playable chest. Shape the fallen figure’s sleeves and arms around its weight against the wheel.
-- Soften the paving’s comb-like sand fringe, reduce drawing cost, and check the scorpion’s blunt toes and the torch grip in motion.
-- Keep refining the kings, red court walls, pillar-hall mirror and key-room door. The escape playback correction still needs a check on the shared build.
-- Completion date: UNKNOWN. Final rendering waits for your review and choice of host. Next status due by 1:02 AM MT.
+- Bring out the stone around the far door without making the bronze mirrors look self-lit. Check the installed seal on the full walking route.
+- Clear the camp rock blocking three canyon views. Check both directions at walking and running speed, without moving the cameras to hide it.
+- Refine the kings, scorpion feet, torch hand and key-room glare. Reduce playable treasury texture cost without blurring the film version.
+- Completion date: UNKNOWN. Final rendering waits for your review and choice of render host. Next status due by 2:31 AM MT.
 
-Score: project and lowest-scoring scene UNKNOWN; zero units judged. No unit is marked clear, parked or Accepted by Brandon. The gallery, hands and scorpion still contain stand-ins. Target: 9; minimum: 7.
+Score: project and lowest-scoring scene UNKNOWN. No unit has been judged, marked clear, parked or Accepted by Brandon. The gallery, hands and scorpion still contain stand-ins. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 25.87 used of 36; 10.13 left to your graphics review, not a hard deadline. About 2.9 earlier hours are ESTIMATED and excluded.
+Quality hours: MEASURED 27.34 used of 36; 8.66 left until your graphics review, not a hard deadline. About 2.9 earlier hours are ESTIMATED and excluded.
 
-Renders / ElevenLabs credits: no new full-walk preview or final render. MEASURED: 2,085 of 3,000 credits used; none spent this turn. Sound remains stopped.
+Renders / ElevenLabs credits: new door comparisons and gallery walk tests; no new full-walk preview or final render. MEASURED: 2,085 of 3,000 credits used, none this turn. Sound remains stopped.
 
-Links: [Playable chest change](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/e00e90e57aad8b3be815c531fe253d197f47d4ca) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/3c476b95604d9bafaaa8ac5ce107b0ab22f64286) · [Working experience — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Split gold seal](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/4d9ae3eec654ed3334a62b640581f7db38e89d6b) · [Moving stone fix](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/f67fbcf8263a1b4b5d92238fcbc74e8e535ec360) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/6081cefe0c03b5910b740e3e22e26de86a1a91bb) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)

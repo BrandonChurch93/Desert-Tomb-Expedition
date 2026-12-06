@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BRIDGE_SOLIDS } from '../bridge/spec';
 import { KEYROOM_DOORS, KEYROOM_GEAR_RECESS } from '../keyroom/spec';
+import { createExitSlab } from '../keyroom/exitSlab';
 import { PILLARS_BRAZIERS, PILLARS_FAR_DOOR } from '../pillars/spec';
 
 export type MechanismAssetId =
@@ -135,7 +136,7 @@ function makeMeshNonDrawingProxy(mesh: THREE.Mesh, disposables: THREE.Material[]
 function mountGildedDoors(
   doorTemplate: THREE.Object3D,
   targets: MechanismMountTargets,
-  disposables: { objects: THREE.Object3D[]; materials: THREE.Material[] },
+  disposables: { objects: THREE.Object3D[]; materials: THREE.Material[]; cleanups: (() => void)[] },
 ): number {
   let count = 0;
 
@@ -146,7 +147,7 @@ function mountGildedDoors(
 
     if (leftPivot) {
       for (const child of leftPivot.children) {
-        if (child.name === 'pillars_far_door_left_leaf' || child.name.includes('seal') || child.name.includes('door')) {
+        if (child.name === 'pillars_far_door_left_leaf' || child.name === 'hero_gilded_tomb_door_pillars_left') {
           child.visible = false;
         }
       }
@@ -162,7 +163,7 @@ function mountGildedDoors(
 
     if (rightPivot) {
       for (const child of rightPivot.children) {
-        if (child.name === 'pillars_far_door_right_leaf' || child.name.includes('seal') || child.name.includes('door')) {
+        if (child.name === 'pillars_far_door_right_leaf' || child.name === 'hero_gilded_tomb_door_pillars_right') {
           child.visible = false;
         }
       }
@@ -214,6 +215,25 @@ function mountGildedDoors(
     for (const cfg of keyDoorConfigs) {
       const standIn = targets.keyroomRoot.getObjectByName(cfg.meshName);
       if (standIn instanceof THREE.Mesh) {
+        if (cfg.meshName === 'keyroom_door_exit') {
+          // Keep the existing transform, depth recess, panel seal and travel. Only the visible leaf changes.
+          const previous = {
+            material: standIn.material, castShadow: standIn.castShadow, receiveShadow: standIn.receiveShadow,
+          };
+          const slab = createExitSlab(cfg.spec.width * KEYROOM_PANEL_SEAL_FACTOR, cfg.spec.height,
+            cfg.spec.depth * KEYROOM_DEPTH_CLEARANCE);
+          makeMeshNonDrawingProxy(standIn, disposables.materials);
+          slab.mesh.name = cfg.tag;
+          slab.mesh.position.z = cfg.zRecess;
+          standIn.add(slab.mesh);
+          disposables.objects.push(slab.mesh);
+          disposables.cleanups.push(() => {
+            Object.assign(standIn, previous);
+            slab.dispose();
+          });
+          count++;
+          continue;
+        }
         makeMeshNonDrawingProxy(standIn, disposables.materials);
         const leaf = doorTemplate.clone(true);
         leaf.name = cfg.tag;
@@ -392,9 +412,10 @@ export async function loadAndAttachHeroMechanisms(
   const loaded: MechanismAssetId[] = [];
   const failed: MechanismAssetId[] = [];
   const syncCallbacks: Array<() => void> = [];
-  const disposables: { objects: THREE.Object3D[]; materials: THREE.Material[] } = {
+  const disposables: { objects: THREE.Object3D[]; materials: THREE.Material[]; cleanups: (() => void)[] } = {
     objects: [],
     materials: [],
+    cleanups: [],
   };
   let mountedCount = 0;
 
@@ -455,6 +476,7 @@ export async function loadAndAttachHeroMechanisms(
       for (const obj of disposables.objects) {
         obj.parent?.remove(obj);
       }
+      for (const cleanup of disposables.cleanups) cleanup();
       for (const mat of disposables.materials) {
         mat.dispose();
       }

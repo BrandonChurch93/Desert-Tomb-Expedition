@@ -14,6 +14,10 @@ export interface TreasuryMaterials {
   readonly roughRockCeiling: THREE.MeshStandardMaterial;
   readonly sandDrift: THREE.MeshStandardMaterial;
   readonly chestWood: THREE.MeshStandardMaterial;
+  readonly heroChestWood: THREE.MeshStandardMaterial;
+  readonly lidBronze: THREE.MeshStandardMaterial;
+  readonly jewelGold: THREE.MeshStandardMaterial;
+  readonly jewelLapis: THREE.MeshStandardMaterial;
   readonly patinatedBronze: THREE.MeshStandardMaterial;
   readonly forgedIron: THREE.MeshStandardMaterial;
   readonly hammeredGold: THREE.MeshStandardMaterial;
@@ -156,9 +160,15 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
 
   const tornChestCloth = new THREE.MeshStandardMaterial({
     name: 'treasury_torn_chest_cloth',
-    color: 0x523c28,
-    roughness: 0.93,
+    color: 0xffffff,
+    map: atlas.chestCloth.map,
+    roughnessMap: atlas.chestCloth.roughnessMap,
+    bumpMap: atlas.chestCloth.bumpMap,
+    bumpScale: 0.034,
+    vertexColors: true,
+    roughness: 0.95,
     metalness: 0.0,
+    side: THREE.DoubleSide,
   });
 
   const wallDustVeil = new THREE.MeshStandardMaterial({
@@ -212,6 +222,48 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     metalness: 0.22,
   });
 
+  const heroChestWood = new THREE.MeshStandardMaterial({
+    name: 'treasury_hero_chest_wood',
+    color: 0xe6c8a2,
+    map: atlas.chestWood.map,
+    roughnessMap: atlas.chestWood.roughnessMap,
+    bumpMap: atlas.chestWood.bumpMap,
+    bumpScale: 0.042,
+    roughness: 0.80,
+    metalness: 0.04,
+  });
+
+  const lidBronze = new THREE.MeshStandardMaterial({
+    name: 'treasury_lid_bronze',
+    map: atlas.patinatedBronze.map,
+    roughnessMap: atlas.patinatedBronze.roughnessMap,
+    bumpMap: atlas.patinatedBronze.bumpMap,
+    bumpScale: 0.028,
+    color: 0xdcb782,
+    roughness: 0.38,
+    metalness: 0.44,
+  });
+
+  const jewelGold = new THREE.MeshStandardMaterial({
+    name: 'treasury_jewel_gold',
+    map: atlas.hammeredGold.map,
+    roughnessMap: atlas.hammeredGold.roughnessMap,
+    bumpMap: atlas.hammeredGold.bumpMap,
+    bumpScale: 0.018,
+    color: 0xffe484,
+    vertexColors: true,
+    roughness: 0.18,
+    metalness: 0.52,
+  });
+
+  const jewelLapis = new THREE.MeshStandardMaterial({
+    name: 'treasury_jewel_lapis',
+    color: 0xffffff,
+    vertexColors: true,
+    roughness: 0.42,
+    metalness: 0.06,
+  });
+
   const allMaterials: THREE.Material[] = [
     limestoneFloor,
     carvedReliefWall,
@@ -219,6 +271,10 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     roughRockCeiling,
     sandDrift,
     chestWood,
+    heroChestWood,
+    lidBronze,
+    jewelGold,
+    jewelLapis,
     patinatedBronze,
     forgedIron,
     hammeredGold,
@@ -243,6 +299,10 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     roughRockCeiling,
     sandDrift,
     chestWood,
+    heroChestWood,
+    lidBronze,
+    jewelGold,
+    jewelLapis,
     patinatedBronze,
     forgedIron,
     hammeredGold,
