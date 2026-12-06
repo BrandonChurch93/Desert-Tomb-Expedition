@@ -1,4 +1,4 @@
-King 1, round 27 — heartbeat 4, 1:58 AM Mountain Time. Trial only: nothing installed.
+King 1, round 27 — heartbeat 4, 1:54 AM Mountain Time. Trial only: nothing installed.
 
 - CORRECTION to heartbeat 3: the upper lip's rim is not "the stronger line" at the gallery camera. MEASURED since: the lower lip's light is still the brightest thing at the mouth.
 - MEASURED, gallery camera, near side of the mouth, L* by height. C: 36.7 at the parting to 87.8 within 12 mm (the stripe). S: 38.6 to 76.7 at 12 mm, 85.3 at 20 mm. SS: 39.7, 72.9, 80.3. Upper rim: 60, 60, 54.
