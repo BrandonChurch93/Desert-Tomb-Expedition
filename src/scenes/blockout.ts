@@ -1216,6 +1216,13 @@ export class BlockoutScene {
       const obj = this.toolMeshes.get(id);
       if (!obj) continue;
       const state = tools.inventory[id];
+      // The performer already placed this prop relative to its grip. A world-space
+      // inventory coordinate would be applied a second time through that parent.
+      if ((state.location === 'main_hand' || state.location === 'other_hand') &&
+          (obj.parent === this.handsPair.left.toolMount || obj.parent === this.handsPair.right.toolMount)) {
+        obj.visible = true;
+        continue;
+      }
       const pos = tools.positions[id];
       obj.position.set(pos[0], pos[1], pos[2]);
       if (state.location === 'camp_crate' && (id === 'torch' || id === 'prybar' || id === 'disc')) {
@@ -1228,6 +1235,7 @@ export class BlockoutScene {
         state.location === 'camp_crate' ||
         state.location === 'ground' ||
         state.location === 'door_seal_holder' ||
+        (id === 'torch' && state.location === 'rides_at' && tools.torchHolderId !== null) ||
         state.location === 'door_slab_embedded';
     }
     this.lastTorchLit = tools.inventory.torch.lit;
