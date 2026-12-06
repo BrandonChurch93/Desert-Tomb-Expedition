@@ -117,7 +117,7 @@ const VERT = /* glsl */ `
       float spread = mix(aKind.z, aWidthBottom, u) * 0.5 + 1.9 * pow(u, 0.8) * (0.25 + 0.75 * aSeed.w);
       c = vec3(position.x + cos(ang) * spread, position.y - pow(u, 1.25) * (position.y - uFloorY), position.z + sin(ang) * spread);
       size = mix(0.4, 1.55, u) * (0.75 + 0.5 * aSeed.y);
-      alpha = 0.3 * smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.82, 1.0, u));
+      alpha = 0.2 * smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.82, 1.0, u));
     } else if (kind < 1.5) {
       // Billow: sand thrown out low where the stream lands
       float v = fract(aSeed.x + uTimeS * mix(0.055, 0.10, aSeed.y));
@@ -125,7 +125,7 @@ const VERT = /* glsl */ `
       float rad = 0.35 + 2.3 * pow(v, 0.6) * (0.5 + 0.5 * aSeed.w);
       c = vec3(position.x + cos(ang) * rad, uFloorY + 0.3 + 0.95 * v * (0.4 + 0.6 * aSeed.y), position.z + sin(ang) * rad);
       size = 0.7 + 1.5 * v;
-      alpha = 0.34 * smoothstep(0.0, 0.08, v) * pow(1.0 - v, 1.4);
+      alpha = 0.26 * smoothstep(0.0, 0.08, v) * pow(1.0 - v, 1.4);
     } else {
       vec4 p = uPieces[int(aKind.y + 0.5)];
       float live = step(0.5, p.w);
@@ -160,7 +160,11 @@ const VERT = /* glsl */ `
     #if NUM_POINT_LIGHTS > 0
       for (int i = 0; i < NUM_POINT_LIGHTS; i++) {
         getPointLightInfo(pointLights[i], mvPosition.xyz, incident);
-        irradiance += incident.color * uScatter;
+        // A sprite is a metre of air, not a point: take the light over its extent, so air beside a flame
+        // does not flare to a white knot
+        vec3 toLight = pointLights[i].position - mvPosition.xyz;
+        float d2 = dot(toLight, toLight);
+        irradiance += incident.color * uScatter * (d2 / (d2 + size * size + 0.35));
       }
     #endif
     #if NUM_SPOT_LIGHTS > 0
@@ -306,8 +310,8 @@ export function createCollapseAir(seed: number): CollapseAir {
         // How strongly fine sand returns the light that reaches it. A gain on existing light, not a light:
         // where no fire reaches, this multiplies nothing. The gallery's fixed fires carry their full reach
         // in baked sheets; their live lights (3.2 each) are small stand-ins, hence a gain above 1.
-        uScatter: { value: 2.2 },
-        uAlbedo: { value: new THREE.Color(0.86, 0.66, 0.42) },
+        uScatter: { value: 1.25 },
+        uAlbedo: { value: new THREE.Color(0.88, 0.76, 0.6) },
         uPieces: { value: pieces },
       },
     ]),
