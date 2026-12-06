@@ -11,12 +11,12 @@
     },
     "burial_sarcophagus_base": {
       "glb": "burial_sarcophagus_base.glb",
-      "triangles": 1046,
+      "triangles": 182,
       "moves": false
     },
     "burial_sarcophagus_lid": {
       "glb": "burial_sarcophagus_lid.glb",
-      "triangles": 838,
+      "triangles": 60,
       "moves": true
     }
   },
@@ -80,6 +80,26 @@
         0,
         0
       ]
+    },
+    "burial_sarc_granite": {
+      "albedo": "burial_sarc_granite_albedo.png",
+      "normal": "burial_sarc_granite_normal.png",
+      "orm": "burial_sarc_granite_orm.png",
+      "emissive": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "burial_sarc_trim": {
+      "albedo": "burial_sarc_trim_albedo.png",
+      "normal": "burial_sarc_trim_normal.png",
+      "orm": "burial_sarc_trim_orm.png",
+      "emissive": [
+        0.0,
+        0.0,
+        0.0
+      ]
     }
   },
   "light": {
@@ -110,11 +130,32 @@
     "bytesMax": 15728640
   },
   "totals": {
-    "triangles": 5148,
-    "bytes": 9789448,
-    "megabytes": 9.336
+    "triangles": 3506,
+    "bytes": 10277082,
+    "megabytes": 9.801
   },
   "files": [
+    {
+      "path": "public/assets/burial/chamber/burial_bronze_albedo.png",
+      "kind": "albedo",
+      "bytes": 28678,
+      "sha256": "a688735439f22e584f1b6af4a48a4a99da063d356a487a86746f3c7005bfa415",
+      "material": "burial_bronze"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_bronze_normal.png",
+      "kind": "normal",
+      "bytes": 81890,
+      "sha256": "35207bb35fbfd2f8c27849325be6bfa051cb826cf846193a8625daee6a21df8d",
+      "material": "burial_bronze"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_bronze_orm.png",
+      "kind": "orm",
+      "bytes": 26785,
+      "sha256": "3a32258206f1cc44ee6c9aaadd94891067950f1ad61c52df41817e5a11ab730b",
+      "material": "burial_bronze"
+    },
     {
       "path": "public/assets/burial/chamber/burial_chamber.glb",
       "kind": "model",
@@ -122,22 +163,6 @@
       "sha256": "044d4a71d54fe3f1045dd34d03be611cd6a22ee04b875fe0583ad151f2eb3574",
       "mesh": "burial_chamber",
       "triangles": 3264
-    },
-    {
-      "path": "public/assets/burial/chamber/burial_sarcophagus_base.glb",
-      "kind": "model",
-      "bytes": 91340,
-      "sha256": "faf3838660254f4493c703c76f09c5b1bab26a1dd0708e6390029a8dd8bb0408",
-      "mesh": "burial_sarcophagus_base",
-      "triangles": 1046
-    },
-    {
-      "path": "public/assets/burial/chamber/burial_sarcophagus_lid.glb",
-      "kind": "model",
-      "bytes": 70264,
-      "sha256": "e7f98cb58155319f9546714f0461fc675195ef6bd2237800d87816f53277559d",
-      "mesh": "burial_sarcophagus_lid",
-      "triangles": 838
     },
     {
       "path": "public/assets/burial/chamber/burial_gold_albedo.png",
@@ -161,27 +186,6 @@
       "material": "burial_gold"
     },
     {
-      "path": "public/assets/burial/chamber/burial_stone_albedo.png",
-      "kind": "albedo",
-      "bytes": 785233,
-      "sha256": "76fb4f3180d9e73c85a0e67fe262e3adc707045215882372e544739d447b881f",
-      "material": "burial_stone"
-    },
-    {
-      "path": "public/assets/burial/chamber/burial_stone_normal.png",
-      "kind": "normal",
-      "bytes": 2384692,
-      "sha256": "f98d7362e659325b2eeffc49bcf0bdaaedd6bbbbf7b22bcd61ccb12a46750d55",
-      "material": "burial_stone"
-    },
-    {
-      "path": "public/assets/burial/chamber/burial_stone_orm.png",
-      "kind": "orm",
-      "bytes": 608202,
-      "sha256": "78a744e2a1fd5363de10237adab312525c2167bb12b8ec21723e1bc8ad3d3d7f",
-      "material": "burial_stone"
-    },
-    {
       "path": "public/assets/burial/chamber/burial_granite_albedo.png",
       "kind": "albedo",
       "bytes": 99116,
@@ -201,6 +205,62 @@
       "bytes": 91010,
       "sha256": "80aa1f5e39d5e7c4f1ba1a3d515ea8e83dbea84990f15e4eb0631c502a8d8822",
       "material": "burial_granite"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_light_fires.png",
+      "kind": "lightmap",
+      "bytes": 872400,
+      "sha256": "0bdde44912ba514a586f165635285710c114fb777ead1c3b603ca270f85715e9"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_sarc_granite_albedo.png",
+      "kind": "albedo",
+      "bytes": 87028,
+      "sha256": "4ab8d38b607a491232646df9ebc025b18fe4d1ee4f8a0170b6a71c56d7c8fc99"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_sarc_granite_normal.png",
+      "kind": "normal",
+      "bytes": 215282,
+      "sha256": "1a692b5944385a12bde8790438f2d21730690f6eef9c96cd85a9ce1a01e960df"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_sarc_granite_orm.png",
+      "kind": "orm",
+      "bytes": 98772,
+      "sha256": "38ea32480c9d8bd076c743276899d31aa229d96099a68772e7252abccaa94397"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_sarc_trim_albedo.png",
+      "kind": "albedo",
+      "bytes": 43664,
+      "sha256": "5ddbe5233b98a5f9d90bef73c1bdfdcf8f9fa5680169d493259b908e3e8abea4"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_sarc_trim_normal.png",
+      "kind": "normal",
+      "bytes": 177205,
+      "sha256": "ffdeef5947b8c1b0c897e38bdf80f3e32c50182bb0ecafe7fa0e75b2560734f9"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_sarc_trim_orm.png",
+      "kind": "orm",
+      "bytes": 3831,
+      "sha256": "0adecfda09bf6abfe965cd38ea4fd704b7db26db5616f6e8baf86b8f2880cb2c"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_sarcophagus_base.glb",
+      "kind": "mesh",
+      "bytes": 17284,
+      "sha256": "8a38475cd4791b168b27d12ddd3a29648af6ef2218b094b568b1b976fb05a61b",
+      "triangles": 182
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_sarcophagus_lid.glb",
+      "kind": "mesh",
+      "bytes": 6172,
+      "sha256": "0f82832f44c1a0cd15381d55f9738421da38e24afb490ff06488408056361a6d",
+      "triangles": 60
     },
     {
       "path": "public/assets/burial/chamber/burial_star_albedo.png",
@@ -224,6 +284,27 @@
       "material": "burial_star"
     },
     {
+      "path": "public/assets/burial/chamber/burial_stone_albedo.png",
+      "kind": "albedo",
+      "bytes": 785233,
+      "sha256": "76fb4f3180d9e73c85a0e67fe262e3adc707045215882372e544739d447b881f",
+      "material": "burial_stone"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_stone_normal.png",
+      "kind": "normal",
+      "bytes": 2384692,
+      "sha256": "f98d7362e659325b2eeffc49bcf0bdaaedd6bbbbf7b22bcd61ccb12a46750d55",
+      "material": "burial_stone"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_stone_orm.png",
+      "kind": "orm",
+      "bytes": 608202,
+      "sha256": "78a744e2a1fd5363de10237adab312525c2167bb12b8ec21723e1bc8ad3d3d7f",
+      "material": "burial_stone"
+    },
+    {
       "path": "public/assets/burial/chamber/burial_trim_albedo.png",
       "kind": "albedo",
       "bytes": 41991,
@@ -243,33 +324,6 @@
       "bytes": 3635,
       "sha256": "edbe0617cd34bed70959c23856e5f6b0cde7da42f9be56c45df4cf982a218b9f",
       "material": "burial_trim"
-    },
-    {
-      "path": "public/assets/burial/chamber/burial_bronze_albedo.png",
-      "kind": "albedo",
-      "bytes": 28678,
-      "sha256": "a688735439f22e584f1b6af4a48a4a99da063d356a487a86746f3c7005bfa415",
-      "material": "burial_bronze"
-    },
-    {
-      "path": "public/assets/burial/chamber/burial_bronze_normal.png",
-      "kind": "normal",
-      "bytes": 81890,
-      "sha256": "35207bb35fbfd2f8c27849325be6bfa051cb826cf846193a8625daee6a21df8d",
-      "material": "burial_bronze"
-    },
-    {
-      "path": "public/assets/burial/chamber/burial_bronze_orm.png",
-      "kind": "orm",
-      "bytes": 26785,
-      "sha256": "3a32258206f1cc44ee6c9aaadd94891067950f1ad61c52df41817e5a11ab730b",
-      "material": "burial_bronze"
-    },
-    {
-      "path": "public/assets/burial/chamber/burial_light_fires.png",
-      "kind": "lightmap",
-      "bytes": 872400,
-      "sha256": "0bdde44912ba514a586f165635285710c114fb777ead1c3b603ca270f85715e9"
     }
   ]
 }
