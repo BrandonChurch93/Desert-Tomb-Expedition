@@ -175,6 +175,43 @@ export async function loadScorpionHeroIntoRig(
     emissiveIntensity: 0,
   });
 
+  // Minimal head/snout-only production candidate (R38):
+  // Tames wet-lacquer clearcoat & orange sheen strictly on the chelicera jaws and
+  // anterior snout/brow of scorpion_carapace (y <= -0.55 in carapace local space),
+  // leaving rear carapace, eyes, pincers, legs, and tail 100% identical to origin/main.
+  const jawMaterial = material.clone();
+  jawMaterial.name = 'scorpion_hero_chelicera_pbr';
+  jawMaterial.clearcoat = 0.45;
+  jawMaterial.clearcoatRoughness = 0.24;
+  jawMaterial.sheen = 0.0;
+  jawMaterial.specularColor = new THREE.Color(0xf2e6da);
+
+  const carapaceMaterial = material.clone();
+  carapaceMaterial.name = 'scorpion_hero_carapace_snout_pbr';
+  carapaceMaterial.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vScorpSnoutW;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvScorpSnoutW = smoothstep(-0.55, -0.92, position.y);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vScorpSnoutW;')
+      .replace(
+        '#include <lights_physical_fragment>',
+        `#include <lights_physical_fragment>
+        #ifdef USE_CLEARCOAT
+          material.clearcoat = mix(material.clearcoat, 0.45, vScorpSnoutW);
+          material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.24, vScorpSnoutW);
+        #endif
+        #ifdef USE_SHEEN
+          material.sheenColor = mix(material.sheenColor, vec3(0.0), vScorpSnoutW);
+        #endif
+        material.specularColor = mix(material.specularColor, vec3(0.95, 0.90, 0.85), vScorpSnoutW);`,
+      );
+  };
+  carapaceMaterial.customProgramCacheKey = () => 'scorpion_r38_snout_only_v1';
+
   let swappedMeshes = 0;
   root.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
@@ -184,7 +221,13 @@ export async function loadScorpionHeroIntoRig(
     if (!heroGeo) return;
 
     obj.geometry = heroGeo;
-    obj.material = material;
+    if (partName === 'scorpion_chelicera_jaw_L' || partName === 'scorpion_chelicera_jaw_R') {
+      obj.material = jawMaterial;
+    } else if (partName === 'scorpion_carapace') {
+      obj.material = carapaceMaterial;
+    } else {
+      obj.material = material;
+    }
     obj.castShadow = true;
     obj.receiveShadow = true;
     const standin = isPartStandIn('scorpion.giant-scorpion');
@@ -208,6 +251,8 @@ export async function loadScorpionHeroIntoRig(
       }
       geometries.clear();
       material.dispose();
+      jawMaterial.dispose();
+      carapaceMaterial.dispose();
       for (const tex of textures) {
         tex.dispose();
       }
