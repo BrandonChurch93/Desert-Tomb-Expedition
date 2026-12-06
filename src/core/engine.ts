@@ -1447,6 +1447,7 @@ export class Engine {
     }
     if (torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {
       torchAsset.root.visible = true;
+      torchAsset.root.position.set(0, -0.02, 0);
       if (f.leftTorchRotation) {
         torchAsset.root.rotation.set(f.leftTorchRotation[0], f.leftTorchRotation[1], f.leftTorchRotation[2]);
       } else {
