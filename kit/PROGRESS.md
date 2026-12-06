@@ -16,7 +16,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); builders' reports wake turns.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) To open and show: stills in `kept-stills.txt` (reports S to PI in `mail-waiting.txt`, read against their commits); Task 55's tables; Task 56's stills and ruling; King 6's sheet's mend; blind reviews; pass F's run; hands onto `main`.
+  - (1) To open and show: stills in `kept-stills.txt` (reports S to PK in `mail-waiting.txt`, read against their commits); Task 55's tables; Task 56's stills and ruling; King 6's sheet's mend; blind reviews; pass F's run; hands onto `main`.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
@@ -25,7 +25,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets; Task 55's measure (3.5 million triangles in the hall's view) stands in `mail-waiting.txt`, Z.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
-  - (29) Owed: rulings: outside files, capture's cost, tools' sizes, `void_curtain`'s row; reports unopened or opened in part: the letters in `buildnotes/unopened.txt` (to PI), with first clays, t66 and finals to HB.
+  - (29) Owed: rulings: outside files, capture's cost, tools' sizes, `void_curtain`'s row; reports unopened or opened in part: the letters in `buildnotes/unopened.txt` (to PK), with first clays, t66 and finals to HB.
   - (30) The clock counted nothing for 8:33 to 9:41 AM MT (a tick after more than 60 minutes; about 1.15 hours, ESTIMATED): said in Status 134; owed: the clock tool's own remedy, read first; no hand edit.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
@@ -1012,8 +1012,8 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
 - `/root/king7_mpfb_figure_builder`: King 7: Take 4 (`167c9863`) on `main`; pass F (`594bfb32`, `agent/king7-rule16-to-bar`) not merged; pass T final (`417cabcd`) kept, unopened: stand-in; pass U at work since 7:41 PM; `bpy` on `agent/king7-mpfb`, never merged.
 - `/root/king2_mpfb_figure_builder`: unit `keyroom`: round 16 final (`d5c09cfc`, `agent/keyroom-look`) kept, unopened, not merged: stand-in; round 17 at work since 7:41 PM: lined clay (trial `6ec1bb83`) kept, unopened; lens 71.06 and doorway camera stand.
-- `/root/king6_mpfb_figure_builder`: unit `camp`: round 16 final (`769c5ae9`, `agent/camp-look`, no `bpy`) kept, unopened, not merged: stand-in; round 17 at work since 7:41 PM: cliffs in clay first; crate and stand stay.
-- `/root/king3_mpfb_figure_builder`: King 1: round 22 final (`ced40e00`, `agent/king1-robe-crown`) kept, unopened, not merged: stand-in; round 23 at work since 7:41 PM; `left_1` in `kings/surface.ts` is its own to set; `loader.ts` untouched.
+- `/root/king6_mpfb_figure_builder`: unit `camp`: round 16 final (`769c5ae9`, `agent/camp-look`, no `bpy`) kept, unopened, not merged: stand-in; round 17 at work since 7:41 PM: cliffs' clay (`76922d72`) kept, unopened; crate and stand stay.
+- `/root/king3_mpfb_figure_builder`: King 1: round 22 final (`ced40e00`, `agent/king1-robe-crown`) kept, unopened, not merged: stand-in; round 23 at work since 7:41 PM: clay 1 (`cba63483`) kept, unopened; `left_1` in `kings/surface.ts` is its own to set; `loader.ts` untouched.
 - `/root/gallery_architecture_builder`: round 32A final (`e323ce2e`, `agent/gallery-lighting-r20`) kept, not merged, in the join: stand-in: even haze, black pillar tops; trial: five values; round 33A at work: clay (`b59a48c6`) kept, unopened; note sent 7:49 PM.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: unit `scorpion` (`agent/scorpion-look`, holds `bpy`, never merged): round 20 at work: first clay (`cf0805c6`) opened: stand-in: tail a fat coil, legs thin pegs; note sent 7:52 PM; second clay (`5a51b8c7`) kept, unopened; fitted lens 54 stands.
@@ -2676,6 +2676,7 @@ none
   - 8:03 PM MT: kept before the tick, sha256 matched, unopened: light 33A's clay (PD), floor 43B's grey clay (PE), key room 17's clay (PG), scorpion 20's second clay (PH); the floor's pillar-top finding went to the light.
   - 8:03 PM MT: scorpion 20's first clay (PF) kept and opened beside S09: stand-in, forms only: claws heavy pincers held up, in frame; tail a fat coil of balloons, legs thin pegs, body high and hidden; note sent.
   - 8:03 PM MT: the hundred-and-forty-fourth status: late by 323 minutes: three blocked turns and the wait for Brandon's word; two memory cuts; eighteen reports kept; three stills opened; ten rounds and two notes sent; clock ticked.
+  - 8:13 PM MT: compaction, the hundred-and-eighty-second; the picture check passed. Cut after 8:08 PM MT, by a kept step's clock, in Status 144's turn, after its tick, after its files were shared; card read whole first; 1 mail waited.
 
 ## From planning (Dec 1, 2026)
 
