@@ -33,6 +33,7 @@ import {
   type GalleryLightUniforms,
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
+import { buildGallerySouthWallGeometry } from './southWall';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
 /** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
@@ -535,6 +536,9 @@ export async function loadGalleryArchitecture(
     list.push(p);
     byPart.set(p.part, list);
   }
+  const endWallMapsHolder: {
+    maps: { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture } | null;
+  } = { maps: null };
 
   await Promise.all(
     [...byPart.entries()].map(async ([partName, placings]) => {
@@ -548,6 +552,9 @@ export async function loadGalleryArchitecture(
         loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_orm.png`, THREE.NoColorSpace, def.wrap),
       ]);
       disposables.push(albedo, normal, orm);
+      if (partName === 'end_wall') {
+        endWallMapsHolder.maps = { albedo, normal, orm };
+      }
       let geometry: THREE.BufferGeometry | null = null;
       gltf.scene.traverse((child) => {
         if (!geometry && child instanceof THREE.Mesh) geometry = child.geometry as THREE.BufferGeometry;
@@ -678,6 +685,46 @@ export async function loadGalleryArchitecture(
       group.add(mesh);
     }),
   );
+
+  if (endWallMapsHolder.maps) {
+    const { albedo, normal, orm } = endWallMapsHolder.maps;
+    const southWallGeom = buildGallerySouthWallGeometry();
+    const southWallMat = new THREE.MeshStandardMaterial({
+      name: 'arch_south_wall_mat',
+      map: albedo,
+      normalMap: normal,
+      aoMap: orm,
+      aoMapIntensity: 1.0,
+      roughnessMap: orm,
+      roughness: 1.0,
+      metalnessMap: orm,
+      metalness: 1.0,
+      side: THREE.FrontSide,
+    });
+    southWallMat.normalScale.set(GALLERY_POLISH.reliefNormalScale, GALLERY_POLISH.reliefNormalScale);
+    applyGalleryUpperShade(southWallMat);
+    envCapture.registerMaterial(southWallMat);
+    const southWallMesh = new THREE.Mesh(southWallGeom, southWallMat);
+    southWallMesh.name = 'arch_south_wall';
+    southWallMesh.frustumCulled = false;
+    southWallMesh.castShadow = false;
+    southWallMesh.receiveShadow = false;
+    const archPartId = ARCH_PART_IDS.end_wall ?? null;
+    const archStandIn = isPartStandIn(archPartId);
+    southWallMesh.userData = {
+      standin: archStandIn,
+      isStandIn: archStandIn,
+      builtBy: 'code',
+      areaId: '7',
+      unit: 'gallery',
+      part: 'south_wall',
+      partId: archPartId,
+      placings: ['Gallery south wall round the doorway to the key room'],
+    };
+    disposables.push(southWallGeom, southWallMat);
+    triangles += southWallGeom.index ? southWallGeom.index.count / 3 : 0;
+    group.add(southWallMesh);
+  }
 
   if (opening) {
     group.add(opening.group);
