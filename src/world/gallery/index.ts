@@ -20,6 +20,7 @@ import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
 import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
 import { createGalleryFireAndAir } from './fire';
+import { createCollapseAir } from './collapseAir';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
 import { hideArchitectureStaging, hideBay1Architecture } from './architecture/hideStaging';
@@ -227,6 +228,14 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     disposables.push(fireAndAir);
   }
 
+  // collapse air (art trial, separable): airborne sand below the openings and contact dust at falling pieces.
+  // It adds no light and reads the escape's own state at draw time; see collapseAir.ts.
+  const collapseAir = typeof window !== 'undefined' ? createCollapseAir(seed) : null;
+  if (collapseAir) {
+    group.add(collapseAir.group);
+    disposables.push(collapseAir);
+  }
+
   const archReady: Promise<LoadedGalleryArchitecture | null> =
     typeof window !== 'undefined'
       ? loadGalleryArchitecture({ lit: lastLit, envCapture: envCapture ?? undefined })
@@ -327,6 +336,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       builtBay1.flame.light.intensity = 0;
     }
     fireAndAir?.update(litFlags, timeS);
+    collapseAir?.setTime(timeS); // collapse air
   };
 
   if (typeof window !== 'undefined') {
