@@ -16,12 +16,12 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Prove a continuous bridge crossing and camp-to-burial return. Check bronze on the return, scorpion contact, visible carried tools and live gallery dust. Older blind comparisons, King 6 and pass F remain.
+  - (1) Prove both bridge crossings and the burial return from camp. Check return bronze, scorpion contact, carried tools and live gallery dust. Older blind comparisons, King 6 and pass F remain.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Status 174: last reading 9:45:17 AM MT; next was due 10:15 AM MT. Use late reports separately. No repeat of Status 173’s clock, start check, failed tests, captures or attachment copies.
+  - (11) Status 175: use reports after the 12:47:20 PM MT cutoff. Check the missing gallery wall, camp-start run, burial input regression and installed king's fist light. Do not repeat 174’s clock, transfers or attachments.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -606,18 +606,29 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
   - Gallery: 3749 shows trial C from a standing position; 3750 passes the first right base. The stone-to-sand edge remains angular. Playable trial only: neither the gallery on main nor the hosted walk was changed.
   - Burial: 3751 shows the sand setback after starting at camp, with the view against a golden wall. 3752 shows the return to the adjoining gallery on modified code, from an initialized Gallery 7 start. Not a complete route from camp.
 
+- Dec 6, 2026, 12:47:20 PM MT (Status 174 cutoff). WIP 3753–3767 and the separate approved Look Pick. No installation, approval, final render or deployment. All attachments come from ignored copies under `out/work/attach/status174/`.
+  - Gallery R65B: 3753/3754 standing film control/trial; 3755/3756 standing play control/trial. No obvious change from the sand repair in those matched pairs. Beside R2 1B the trial leaves more bright floor exposed and loses depth into the aisle.
+  - 3757 looks back past the first right plinth. 3758 is a 36-frame, 18 fps, 960×540 camera sweep, not the keyboard walk. 3759/3760 show the failed south wall before/after: beige void and an isolated Key Room in both.
+  - The recorded ordinary keyboard walk began in the Key Room and covered 15.43 m. STATED: the notch disappeared during the pass on R65B. Work `d651878ebb5da1eec1f37196a07c39cbaab83d79`; proof `76d7e835800a391281f9c3976f100aee9eae714d`.
+  - Bridge R10: 3761 first-blade setback; 3762 far ledge; 3763 returned near ledge. Separate shaft-fall control. Timed runs ended at z = −63.8393 and −55.434 with zero setbacks. They started locally with the bridge already deployed, fires lit and torch carried.
+  - Fixed collision shape is the worker’s diagnosis. Work `b5d4b586abf85bb09a05e0339bc6db14c64761a6`; proof `7a931a1bf2421f0bb3b0759d3d801a482dba3bed`. The bridge-start trial is not a continuous expedition from camp.
+  - Burial R9 `610ae5c46b1333e43eccaa5a1568c72273af417b`: 3764 original drag moved the mask into the main hand and started escape. 3765 guarded drag kept it on the sarcophagus; escape stayed off. Both views face fire.
+  - 3766 deliberate pickup shows the wrapped body. Click and E each took the mask and started escape: matching still, separate records. The test initialized an open room; the camp Trial 5 timeout 9.4 cm short is not proof of an obstruction.
+  - First king: 3767 is the R34 comparison (`62224ba4a4a974de9bb7aa322606d2fd2e67066e`), not an R35 render. The R35 report (`e674932ccafe5bf23779122544662303cbcbc2e0`) traces inherited light and unequal brightness floors on a different model and five different torch maps.
+  - No evidence to brighten the installed far fist. Its reflected light and the hosted model bytes remain UNKNOWN. No new production bake or render. The approved Look Pick remains a separate file.
+
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 6, 2026, 9:45:17 AM MT
+Quality clock of Desert Tomb Expedition, Dec 6, 2026, 12:47:20 PM MT
 - Quality hours: 32.97 used of 36, 3.03 left until review. The clock is running: the quality team is working. The graphics review is a checkpoint, not a deadline. Only Brandon can extend the review interval.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
 - Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 67.13 h.
-- Next reading was due by 10:15 AM MT. Delivery was delayed by disk recovery; this report uses the 9:45:17 AM MT reading, not delivery time.
-- This tick added zero time: 127 minutes between readings exceeded the 60-minute cutoff. No hours have been backfilled.
+- Missed 10:15 AM MT update. The 12:47:20 PM MT cutoff is this status's only reading. The next is due by 1:17 PM MT.
+- This tick added zero time: 182 minutes between readings exceeded the 60-minute cutoff. No hours have been backfilled.
 ```
 
 ## Phases
@@ -1151,7 +1162,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder`: Gallery R65B: the worker reported a missing south wall on the look back. Keep the standing trial separate. Review for 174; no gallery change installed.
+- `/root/gallery_bay1_blender_builder`: Trace the missing south wall and try a wall-only repair. Prove the turn and return through the doorway without changing the standing look.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
 - `/root/ruling_audit_and_gate_builder`: Hands R25: check the worker’s cord-intersection result and whether hands and tools are visible in normal play; separate from staged controls.
 - `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
@@ -1159,12 +1170,12 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/treasury_unit_builder`: Treasury R20 audit complete; retain for review, do not repeat or reassign R20. The worker reports no R19-only change applies directly to main.
 - `/root/king2_mpfb_figure_builder`: Key room R26: compare the return posts on an ordinary escape with the carried torch. A seeded route lacked hands, torch and carried light.
 - `/root/king6_mpfb_figure_builder`: Canyon: check off-centre stops on the built route. A blockout measurement does not establish a clear keyboard lane.
-- `/root/king3_mpfb_figure_builder`: First king R34 checkpoint 5: investigate the weak shadow under the far fist without changing installed R25. Report only; no approval.
+- `/root/king3_mpfb_figure_builder`: Identify both fist surfaces and light samples from the installed model and per-bay sheets. Read-only; no bake, brightness change or install.
 - `/root/gallery_architecture_builder`: Gallery R41A: machine unavailable, work 68274d3b and proof af83d65d retained. Fault recorded. Do not start a duplicate render.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: Scorpion R43: check claw height on sloping sand; three worker samples still exceed 15 mm. No selection pending independent review.
-- `/root/king4_mpfb_figure_builder`: Burial: keep camp-start attempts separate from seeded returns. Review the timeout on Trial 5; do not repeat the delivered R7 clip or R8 setback still.
-- `/root/escape_unit_builder`: Bridge R10: preserve the keyboard run beginning at the bridge as a local trial, not a camp-start crossing. The selected paving changes no collision or timing.
+- `/root/king4_mpfb_figure_builder`: Check the smallest mask click/drag correction against shared controls. Test drag, click, E and an unrelated interaction; no repeat of the seeded captures or camp run.
+- `/root/escape_unit_builder`: Attempt one continuous camp-start journey on the collision trial; record the first failure or both crossings. No imported inventory, teleport or repeat of the bridge-local trials.
 
 ## Rounds
 
@@ -3399,6 +3410,27 @@ none
   - 12:34 PM MT: compaction, the four-hundred-and-eighty-fifth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,013 folded bytes; 21,151 + 1,835 = 22,986/24,000.
   - 12:35 PM MT: compaction, the four-hundred-and-eighty-sixth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,976 folded bytes; 21,114 + 1,835 = 22,949/24,000.
   - 12:37 PM MT: compaction, the four-hundred-and-eighty-seventh; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,974 folded bytes; 21,112 + 1,835 = 22,947/24,000.
+  - 12:38 PM MT: compaction, the four-hundred-and-eighty-eighth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - 12:40 PM MT: compaction, the four-hundred-and-eighty-ninth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - 12:41 PM MT: compaction, the four-hundred-and-ninetieth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - 12:43 PM MT: compaction, the four-hundred-and-ninety-first; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - 12:44 PM MT: compaction, the four-hundred-and-ninety-second; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - 12:46 PM MT: compaction, the four-hundred-and-ninety-third; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - Reading order: the 12:41 reading followed the update and transfers. Before 12:44, the lead opened both gallery turn-backs, the trial against the Look Pick, and the burial controls, then tried the clip copies. These were not reading-first comparisons.
+  - 12:48 PM MT: compaction, the four-hundred-and-ninety-fourth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - Before the 12:46 reading, the clip was recovered and the remaining transfers launched. Before the 12:48 reading, the delivery pictures were opened for comparison; the bridge and burial strips had already appeared.
+  - Before 12:49 the lead collected the standing gallery pairs, both return views, the three clip frames, the king comparison and the Look Pick. The pictures were opened before this reading; four idle helpers received distinct follow-ups.
+  - 12:49 PM MT: compaction, the four-hundred-and-ninety-fifth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - Status 174: one clock tick at 12:47:20 PM MT; 182 minutes excluded. The 12:38 start check returned 14 PASS, 0 FAIL, 1 NOTE. All 23 reference files matched.
+  - Compared unmarked gallery controls, camera sweep, failed turn, bridge ledges, burial pickups, R34 king and Look Pick. The gallery wall remains open; bridge and burial trials began locally. No new installed build or hosted version.
+  - Returned four idle workers to distinct tasks: the wall, camp route, mask input and installed fist samples. Treasury R20 was not repeated. The next status handles new reports; no additional clock tick or transfer here.
+  - 12:51 PM MT: compaction, the four-hundred-and-ninety-sixth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - Before the 12:51 reading: update, draft edits and fetch; no new picture opened, paid call, commit or publish. The four follow-ups and final picture comparison preceded the 12:49 reading.
+  - 12:52 PM MT: compaction, the four-hundred-and-ninety-seventh; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - Before 12:52: update, previous log edit, fetch, metrics check, failed staging-directory attempt and attachment submission. No new picture opened, paid call, commit or deployment.
+  - 12:54 PM MT: compaction, the four-hundred-and-ninety-eighth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,177 folded bytes; 21,315 + 1,835 = 23,150/24,000.
+  - All sixteen attachment receipts confirmed. The three reports reached the working tree; staging ran out of space before commit. No additional clock tick or media transfer. The burial shared-input report arrived after the cutoff and belongs to Status 175.
+  - 12:55 PM MT: compaction, the four-hundred-and-ninety-ninth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,231 folded bytes; 21,369 + 1,835 = 23,204/24,000.
 
 ## From planning (Dec 1, 2026)
 
