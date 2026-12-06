@@ -524,6 +524,24 @@ export async function loadScorpionHeroIntoRig(
     loadTexture(texLoader, SCORPION_MAP_URLS.orm, THREE.NoColorSpace),
   ]);
 
+  const resolvePartWeights = (meshName: string): readonly [number, number, number] => {
+    // [pincerHeroWeight, carapaceDorsalWeight, darkRecessLegWeight]
+    if (meshName.includes('claw_palm') || meshName.includes('claw_movable')) {
+      return [1.0, 0.0, 0.0];
+    }
+    if (meshName.includes('claw_forearm')) {
+      return [0.42, 0.0, 0.58];
+    }
+    if (meshName.includes('claw_upper')) {
+      return [0.0, 0.0, 0.95];
+    }
+    if (meshName.includes('leg_')) {
+      return [0.0, 0.0, 0.78];
+    }
+    // Carapace, chelicerae, dorsal tail rings & telson
+    return [0.0, 1.0, 0.0];
+  };
+
   const geometries = new Map<string, THREE.BufferGeometry>();
   gltfScene.traverse((obj) => {
     if (obj instanceof THREE.Mesh && obj.geometry instanceof THREE.BufferGeometry) {
@@ -533,6 +551,19 @@ export async function loadScorpionHeroIntoRig(
       const uv = geo.getAttribute('uv');
       if (uv && !geo.getAttribute('uv1')) {
         geo.setAttribute('uv1', uv);
+      }
+      // Tag per-vertex part weights so a single zero-extra-draw-call material separates
+      // firelit foreground pincers, sculpted dorsal armor plates, and darker recessed shoulders/legs.
+      const posAttr = geo.getAttribute('position');
+      if (posAttr) {
+        const [pw, dw, rw] = resolvePartWeights(key);
+        const partArr = new Float32Array(posAttr.count * 3);
+        for (let i = 0; i < posAttr.count; i++) {
+          partArr[i * 3] = pw;
+          partArr[i * 3 + 1] = dw;
+          partArr[i * 3 + 2] = rw;
+        }
+        geo.setAttribute('aScorpPart', new THREE.BufferAttribute(partArr, 3));
       }
       geo.computeBoundingBox();
       geo.computeBoundingSphere();
@@ -578,15 +609,18 @@ export async function loadScorpionHeroIntoRig(
   });
 
   // Reversible 3D object-space chitin micro-relief (analytical anti-aliased gradient, zero Nyquist sparkle),
-  // broad broken roughness, and worn dorsal/pincer ridges without globally brightening the creature.
-  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r25_v3';
+  // part-aware pincer/carapace/recess definition, and directional fire-edge bevels under unchanged gallery fires.
+  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r28_v1';
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
+attribute vec3 aScorpPart;
 varying vec3 vScorpObjPos;
 varying vec3 vScorpWorldNormal;
+varying vec3 vScorpWorldPos;
+varying vec3 vScorpPart;
 varying mat3 vScorpNormalMat;`,
       )
       .replace(
@@ -594,6 +628,8 @@ varying mat3 vScorpNormalMat;`,
         `#include <begin_vertex>
 vScorpObjPos = position;
 vScorpWorldNormal = normalize(mat3(modelMatrix) * objectNormal);
+vScorpWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
+vScorpPart = aScorpPart;
 vScorpNormalMat = normalMatrix;`,
       );
 
@@ -603,6 +639,8 @@ vScorpNormalMat = normalMatrix;`,
         `#include <common>
 varying vec3 vScorpObjPos;
 varying vec3 vScorpWorldNormal;
+varying vec3 vScorpWorldPos;
+varying vec3 vScorpPart;
 varying mat3 vScorpNormalMat;
 
 float scorpHash31(vec3 p) {
@@ -655,6 +693,7 @@ float scorpBumpField(vec3 p, float wBroad, float wMed) {
         '#include <map_fragment>',
         `#include <map_fragment>
 vec3 scorpN = normalize(vScorpWorldNormal);
+vec3 scorpV = normalize(cameraPosition - vScorpWorldPos);
 float scorpPx = length(fwidth(vScorpObjPos));
 float scorpWBroad = smoothstep(0.065, 0.012, scorpPx);
 float scorpWMed = smoothstep(0.026, 0.005, scorpPx);
@@ -663,25 +702,54 @@ float scorpWMed = smoothstep(0.026, 0.005, scorpPx);
 float scorpMacro = scorpFbm3(vScorpObjPos * 3.8);
 float scorpGrain = scorpNoise3(vScorpObjPos * 12.0) * 0.62 + scorpNoise3(vScorpObjPos * 24.0) * 0.38 * scorpWMed;
 
-// Worn ridge mask: emphasizes sculpted plate lips, head brow ridges, and pincer crests while keeping
-// deep recessed plate seams and undersides true dark obsidian (no global brightening).
-float scorpUp = pow(clamp(scorpN.y, 0.0, 1.0), 1.65);
-float scorpCurv = smoothstep(0.016, 0.095, length(fwidth(scorpN))) * smoothstep(0.02, 0.34, scorpN.y);
-float scorpWearBreak = smoothstep(0.30, 0.72, scorpMacro * 0.68 + scorpGrain * 0.32);
-float scorpWornRidge = clamp((scorpCurv * 0.68 + scorpUp * 0.44) * scorpWearBreak, 0.0, 1.0);
+// Part-aware weights: x = foreground pincer palm/jaws, y = dorsal carapace/chelicerae/tail, z = recessed shoulder & legs
+float scorpPincerW = vScorpPart.x;
+float scorpDorsalW = vScorpPart.y;
+float scorpRecessW = vScorpPart.z;
 
-// Cool obsidian-charcoal shift on upper chitin + weathered slate-ash worn ridges
+// Curvature-driven plate-lip & brow-ridge mask (keeps flat carapace plates deep dark obsidian, NO uniform grey wash)
+float scorpUp = pow(clamp(scorpN.y, 0.0, 1.0), 1.85);
+float scorpCurv = smoothstep(0.014, 0.088, length(fwidth(scorpN))) * smoothstep(-0.04, 0.36, scorpN.y);
+float scorpWearBreak = smoothstep(0.26, 0.72, scorpMacro * 0.68 + scorpGrain * 0.32);
+
+// Directional fire-side grazing rim strictly on flame-facing upper/outer silhouettes (zero underside glow)
+float scorpRim = pow(1.0 - clamp(dot(scorpN, scorpV), 0.0, 1.0), 2.8) * smoothstep(-0.02, 0.48, scorpN.y);
+float scorpSideFire = smoothstep(0.18, 0.78, abs(scorpN.x)) * smoothstep(-0.05, 0.55, scorpN.y);
+
+// Cool obsidian-charcoal shift on upper chitin + crisp weathered bevels on carapace plates & pincer crests
 float scorpLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(scorpLuma * 0.96, scorpLuma * 0.94, scorpLuma * 0.92), 0.48 * smoothstep(0.0, 0.6, scorpN.y));
-vec3 scorpRidgeTint = mix(vec3(0.052, 0.049, 0.046), vec3(0.102, 0.096, 0.088), scorpMacro * 0.65 + scorpCurv * 0.35);
-diffuseColor.rgb = mix(diffuseColor.rgb, scorpRidgeTint, scorpWornRidge * 0.76);`,
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(scorpLuma * 0.94, scorpLuma * 0.92, scorpLuma * 0.90), 0.42 * smoothstep(0.0, 0.6, scorpN.y));
+
+// Deepen recessed shoulder sockets & lower legs so torso, shoulders, legs, and pincers separate in silhouette
+diffuseColor.rgb *= (1.0 - 0.44 * scorpRecessW);
+
+// Carapace & tail: keep flat centers true obsidian, lift sculpted plate bevels & lateral armor rims
+float scorpDorsalBevel = clamp((scorpCurv * 1.10 + scorpRim * 0.72 + scorpUp * 0.14) * (0.35 + 0.65 * scorpWearBreak), 0.0, 1.0) * scorpDorsalW;
+vec3 scorpDorsalTint = mix(vec3(0.068, 0.058, 0.050), vec3(0.165, 0.128, 0.092), scorpCurv * 0.50 + scorpSideFire * 0.50);
+diffuseColor.rgb = mix(diffuseColor.rgb, scorpDorsalTint, scorpDorsalBevel * 0.88);
+
+// Foreground pincers: bold fire-kissed bronze-obsidian bevels along curved outer domes, front knuckles & inner jaw crests
+float scorpPincerFront = smoothstep(0.15, 0.75, scorpN.z) * smoothstep(-0.15, 0.55, scorpN.y);
+float scorpPincerBevel = clamp((scorpCurv * 0.90 + scorpRim * 0.95 + scorpPincerFront * 0.45 + scorpUp * 0.35) * (0.50 + 0.50 * scorpWearBreak), 0.0, 1.0) * scorpPincerW;
+vec3 scorpPincerTint = mix(vec3(0.105, 0.078, 0.054), vec3(0.225, 0.156, 0.092), scorpRim * 0.45 + scorpSideFire * 0.35 + scorpPincerFront * 0.20);
+diffuseColor.rgb = mix(diffuseColor.rgb, scorpPincerTint, scorpPincerBevel * 0.86);
+
+// Subtle worn ridge on upper legs only (dampened toward grounded dark tarsus)
+float scorpWornRidge = clamp((scorpCurv * 0.42 + scorpUp * 0.14) * scorpWearBreak, 0.0, 1.0) * scorpRecessW;
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.052, 0.046, 0.042), scorpWornRidge * 0.40);`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-// Broad broken satin roughness (0.24..0.52) so specular highlights spread and break naturally across head, plates & pincers
-float scorpBrokenRough = mix(0.23, 0.48, scorpMacro * 0.68 + scorpGrain * 0.32) + scorpWornRidge * 0.10;
-roughnessFactor = clamp(mix(roughnessFactor, scorpBrokenRough, 0.80), 0.22, 0.58);`,
+// Part-aware broken satin roughness: crisp fire-catching satin on pincers (0.14..0.29),
+// sculpted obsidian on dorsal plates (0.22..0.44), deeper matte-satin on recessed shoulders & legs (0.40..0.62)
+float scorpNoiseR = scorpMacro * 0.68 + scorpGrain * 0.32;
+float scorpBaseRough = mix(0.22, 0.44, scorpNoiseR);
+float scorpPincerRough = mix(0.14, 0.29, scorpNoiseR);
+float scorpRecessRough = mix(0.40, 0.62, scorpNoiseR);
+float scorpPartRough = mix(scorpBaseRough, scorpPincerRough, vScorpPart.x);
+scorpPartRough = mix(scorpPartRough, scorpRecessRough, vScorpPart.z);
+roughnessFactor = clamp(mix(roughnessFactor, scorpPartRough, 0.86), 0.14, 0.64);`,
       )
       .replace(
         '#include <normal_fragment_maps>',
@@ -722,15 +790,15 @@ clearcoatNormal = normalize(clearcoatNormal - scorpCcGrad * 0.018);`,
       power: number;
       rgb: readonly [number, number, number];
     }> = [
-      // Broad upper-front gallery vault lobe so head, back plates and pincer domes read with broken satin highlights
-      { dx:  0.00, dy:  0.74, dz:  0.67, power:  5.0, rgb: [1.35, 1.34, 1.32] },
+      // Focused upper-front gallery vault catchlight (tighter so carapace dome stays true obsidian, not grey)
+      { dx:  0.00, dy:  0.76, dz:  0.65, power:  8.5, rgb: [1.18, 1.16, 1.14] },
       // Overhead dorsal spine catchlight separating overlapping tergite plate lips
-      { dx:  0.00, dy:  0.96, dz:  0.28, power:  6.5, rgb: [1.55, 1.52, 1.48] },
-      // Asymmetric directional gallery torch streaks (orange-gold flame reflections on flame-facing chitin)
-      { dx: -0.76, dy:  0.44, dz:  0.48, power: 26.0, rgb: [1.55, 0.85, 0.34] },
-      { dx:  0.72, dy:  0.34, dz:  0.60, power: 30.0, rgb: [1.38, 0.76, 0.30] },
+      { dx:  0.00, dy:  0.96, dz:  0.28, power:  9.0, rgb: [1.45, 1.40, 1.34] },
+      // Directional gallery torch streaks (warm amber-gold fire reflections separating pincers & carapace bevels)
+      { dx: -0.78, dy:  0.40, dz:  0.48, power: 18.0, rgb: [1.95, 1.04, 0.40] },
+      { dx:  0.76, dy:  0.36, dz:  0.54, power: 20.0, rgb: [1.82, 0.96, 0.36] },
       // Subtle upper-rear torch streak for curved metasoma tail segments
-      { dx: -0.44, dy:  0.62, dz: -0.65, power: 30.0, rgb: [1.18, 0.64, 0.25] },
+      { dx: -0.44, dy:  0.62, dz: -0.65, power: 24.0, rgb: [1.35, 0.72, 0.28] },
       // Soft low sandstone floor bounce so undersides remain dark obsidian without crushing
       { dx:  0.00, dy: -0.48, dz:  0.88, power: 16.0, rgb: [0.22, 0.15, 0.08] },
     ];
