@@ -1,0 +1,50 @@
+{
+  "s04-ref-lit": {
+    "firstDrawCalls": 100,
+    "steadyDrawCalls": 100,
+    "firstMs": 2247.48,
+    "steadyMs": 1821.64,
+    "bytes": 847551,
+    "sha256": "ea315c0b62e90f83bb30eedfccc815798eb970f8005390630c73ea48751e7fac"
+  },
+  "walk-165-lit": {
+    "firstDrawCalls": 909,
+    "steadyDrawCalls": 84,
+    "firstMs": 4722.31,
+    "steadyMs": 1604.94,
+    "bytes": 861286,
+    "sha256": "feaba7920b4f5e814b96de8bf2dcf565dccc9bf910d07bd930600908f5c8180f"
+  },
+  "walk-165-col-close": {
+    "firstDrawCalls": 78,
+    "steadyDrawCalls": 78,
+    "firstMs": 1699.47,
+    "steadyMs": 1687,
+    "bytes": 846968,
+    "sha256": "002c985b3a27d9946cee00eac27640012ed4731b517ba938b8d191fb9e94bda8"
+  },
+  "walk-165-trough-close": {
+    "firstDrawCalls": 95,
+    "steadyDrawCalls": 95,
+    "firstMs": 1693.39,
+    "steadyMs": 1689.46,
+    "bytes": 833914,
+    "sha256": "57a947c43dfab032c49f702a7a3a6bf732ef93ff186dfd73b75ee7bd5f35111b"
+  },
+  "walk-165-return-dark": {
+    "firstDrawCalls": 63,
+    "steadyDrawCalls": 63,
+    "firstMs": 4515.37,
+    "steadyMs": 1280.75,
+    "bytes": 634795,
+    "sha256": "661ccd8bba4aa3a607b338c1f128d9e372d94beb451646115e6c0a4f984ab4a6"
+  },
+  "walk-165-entry-dark": {
+    "firstDrawCalls": 81,
+    "steadyDrawCalls": 81,
+    "firstMs": 2683.71,
+    "steadyMs": 1347.2,
+    "bytes": 753052,
+    "sha256": "03d0f741488842c01b463dcdde4379369c7100058fd6b6a086d73ca927c804d1"
+  }
+}

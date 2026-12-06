@@ -1,0 +1,103 @@
+{
+  "comparison": [
+    {
+      "view": "s04-ref-lit",
+      "priorDC": 104,
+      "installedDC": 99,
+      "deltaDC": -5,
+      "madRgb": 0.474,
+      "pctChangedGt2": 6.535,
+      "pctChangedGt10": 2.284
+    },
+    {
+      "view": "walk-165-lit",
+      "priorDC": 86,
+      "installedDC": 83,
+      "deltaDC": -3,
+      "madRgb": 1.107,
+      "pctChangedGt2": 15.829,
+      "pctChangedGt10": 5.325
+    },
+    {
+      "view": "mirror1-near-right",
+      "priorDC": 96,
+      "installedDC": 93,
+      "deltaDC": -3,
+      "madRgb": 1.024,
+      "pctChangedGt2": 11.472,
+      "pctChangedGt10": 5.296
+    },
+    {
+      "view": "mirror2-left",
+      "priorDC": 68,
+      "installedDC": 69,
+      "deltaDC": 1,
+      "madRgb": 2.969,
+      "pctChangedGt2": 45.373,
+      "pctChangedGt10": 12.93
+    },
+    {
+      "view": "mirror3-far-right",
+      "priorDC": 90,
+      "installedDC": 89,
+      "deltaDC": -1,
+      "madRgb": 3.208,
+      "pctChangedGt2": 42.988,
+      "pctChangedGt10": 13.795
+    },
+    {
+      "view": "mirror4-small-far",
+      "priorDC": 64,
+      "installedDC": 65,
+      "deltaDC": 1,
+      "madRgb": 11.019,
+      "pctChangedGt2": 84.844,
+      "pctChangedGt10": 61.412
+    },
+    {
+      "view": "door-closed",
+      "priorDC": 63,
+      "installedDC": 64,
+      "deltaDC": 1,
+      "madRgb": 15.14,
+      "pctChangedGt2": 79.299,
+      "pctChangedGt10": 58.264
+    },
+    {
+      "view": "door-half",
+      "priorDC": 319,
+      "installedDC": 320,
+      "deltaDC": 1,
+      "madRgb": 14.752,
+      "pctChangedGt2": 78.314,
+      "pctChangedGt10": 57.437
+    },
+    {
+      "view": "door-open",
+      "priorDC": 319,
+      "installedDC": 320,
+      "deltaDC": 1,
+      "madRgb": 14.337,
+      "pctChangedGt2": 77.03,
+      "pctChangedGt10": 57.162
+    },
+    {
+      "view": "door-reclosed-dark",
+      "priorDC": 60,
+      "installedDC": 61,
+      "deltaDC": 1,
+      "madRgb": 2.984,
+      "pctChangedGt2": 26.964,
+      "pctChangedGt10": 24.584
+    },
+    {
+      "view": "return-dark",
+      "priorDC": 66,
+      "installedDC": 62,
+      "deltaDC": -4,
+      "madRgb": 0.002,
+      "pctChangedGt2": 0.012,
+      "pctChangedGt10": 0.006
+    }
+  ]
+}

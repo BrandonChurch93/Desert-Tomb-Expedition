@@ -1,0 +1,93 @@
+{
+  "views": {
+    "s04-ref-lit": {
+      "firstDrawCalls": 104,
+      "steadyDrawCalls": 104,
+      "firstMs": 2187.28,
+      "steadyMs": 1881.35,
+      "bytes": 825066,
+      "sha256": "74a5b7466fa6511bc2ad91ac1a5c078a55b222ff332f1990bd1afafd40bb6d3f"
+    },
+    "walk-165-lit": {
+      "firstDrawCalls": 915,
+      "steadyDrawCalls": 86,
+      "firstMs": 5273.45,
+      "steadyMs": 1686.45,
+      "bytes": 840351,
+      "sha256": "f3c043e6528bdc94a45a9625e252a44b67f071726c201a4a6acf4e4aab9dda13"
+    },
+    "mirror1-near-right": {
+      "firstDrawCalls": 96,
+      "steadyDrawCalls": 96,
+      "firstMs": 1913.73,
+      "steadyMs": 1891.36,
+      "bytes": 811996,
+      "sha256": "419918533be7d6569ee8523e8fb8d84873a13c02194bb079e6ae6b5330c1d0ec"
+    },
+    "mirror2-left": {
+      "firstDrawCalls": 68,
+      "steadyDrawCalls": 68,
+      "firstMs": 1625.48,
+      "steadyMs": 1657.98,
+      "bytes": 759728,
+      "sha256": "6a3f08c0947e9aab9038b0f4691d16cee99c994a564a424c3c3383e86a3c3e26"
+    },
+    "mirror3-far-right": {
+      "firstDrawCalls": 90,
+      "steadyDrawCalls": 90,
+      "firstMs": 1724.66,
+      "steadyMs": 1784.89,
+      "bytes": 711144,
+      "sha256": "7d145b2d713cfd31bbcbb8be30239c8d09037826a9c57ae93df98a22bf7c90c9"
+    },
+    "mirror4-small-far": {
+      "firstDrawCalls": 64,
+      "steadyDrawCalls": 64,
+      "firstMs": 1633.18,
+      "steadyMs": 1588.09,
+      "bytes": 737277,
+      "sha256": "fec08bb9549b42f17e230fbfbdeb138b017589b1f45f4db38b353ae07be4638b"
+    },
+    "door-closed": {
+      "firstDrawCalls": 63,
+      "steadyDrawCalls": 63,
+      "firstMs": 1619.26,
+      "steadyMs": 1601.15,
+      "bytes": 642431,
+      "sha256": "a436c4fd12189c8ae885bcaf2485eb39ce0b0c33678fbda0f1b305f68225560e"
+    },
+    "door-half": {
+      "firstDrawCalls": 342,
+      "steadyDrawCalls": 319,
+      "firstMs": 6642.75,
+      "steadyMs": 2302.49,
+      "bytes": 583330,
+      "sha256": "9b241af8784b802d324804db3a550f1744b0588d01b88abf5c5e05ab0c1f2307"
+    },
+    "door-open": {
+      "firstDrawCalls": 342,
+      "steadyDrawCalls": 319,
+      "firstMs": 2267.77,
+      "steadyMs": 2212.47,
+      "bytes": 559606,
+      "sha256": "5a1961d0708ea300c3ad06cddff2fa9be4c327f9c1451917851a06a7cab12d3d"
+    },
+    "door-reclosed-dark": {
+      "firstDrawCalls": 60,
+      "steadyDrawCalls": 60,
+      "firstMs": 3452.12,
+      "steadyMs": 1485.65,
+      "bytes": 540382,
+      "sha256": "c19509ebbec2513f1ed4797e43cf9953337cd089e37686e73c5cd806ac34e19a"
+    },
+    "return-dark": {
+      "firstDrawCalls": 66,
+      "steadyDrawCalls": 66,
+      "firstMs": 3551.85,
+      "steadyMs": 1069.59,
+      "bytes": 614097,
+      "sha256": "075ad928cf833748414a7387679dc697eb1a2a448bfdb93bd6a8639c54d0eaa7"
+    }
+  },
+  "errors": []
+}
