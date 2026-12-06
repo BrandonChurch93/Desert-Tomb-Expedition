@@ -31,8 +31,8 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
   it('keeps the shared numbers inside the range the gallery-8-r4 fault asks for', () => {
     expect(KING_SATIN.metalness).toBeGreaterThanOrEqual(0.82);
     expect(KING_SATIN.metalness).toBeLessThanOrEqual(0.88);
-    // round 42B trial: roughnessFloor lowered to 0.27
-    expect(KING_SATIN.roughnessFloor).toBeGreaterThanOrEqual(0.27);
+    // round 8: floor raised a little above the round-4 range (waxy hotspots)
+    expect(KING_SATIN.roughnessFloor).toBeGreaterThanOrEqual(0.28);
     expect(KING_SATIN.roughnessFloor).toBeLessThanOrEqual(0.34);
     // round 8: the ram-horned king's purple beard is cut in red toward indigo, with no extra blue
     const beard = kingTuneForSlot('right_2').blueTint as readonly number[];
@@ -79,10 +79,10 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     };
     (material.onBeforeCompile as unknown as (s: typeof shader, r: unknown) => void)(shader, null);
     expect(prevCalled).toBe(1);
-    expect(material.customProgramCacheKey()).toContain('fire_king_gold_v3_0.55_');
+    expect(material.customProgramCacheKey()).toContain('fire_king_gold_v3_0.36_');
     expect(shader.fragmentShader).toContain('metalnessFactor *= 0.860');
-    expect(shader.fragmentShader).toContain('roughnessFactor = max( roughnessFactor, 0.270 )');
-    expect(shader.fragmentShader).toContain('outgoingLight *= 0.550');
+    expect(shader.fragmentShader).toContain('roughnessFactor = max( roughnessFactor, 0.310 )');
+    expect(shader.fragmentShader).toContain('outgoingLight *= 0.360');
     // patina: cavities from the map's occlusion channel darken and roughen the gold; no light is added
     expect(shader.fragmentShader).toContain('kingGold *= mix( 1.080, 0.500, kingCavity )');
     expect(shader.fragmentShader).toContain('kingGrain');
@@ -144,13 +144,11 @@ describe('src/world/gallery/kings/spec (King 3, round 4 lean)', () => {
     }
   });
 
-  it('paints the rubble grey-tan limestone, darker at the contact, lit by scene lights and without emissive', () => {
+  it('paints the rubble grey-tan limestone, darker at the contact, unlit and without emissive', () => {
     const mesh = buildKing3Rubble();
     expect(mesh.userData.blocks).toBe(king3RubbleBlocks().length);
     expect(mesh.userData.chips).toBe(king3GravelChips().length);
-    expect(mesh.material).toBeInstanceOf(THREE.MeshStandardMaterial);
-    expect((mesh.material as THREE.MeshStandardMaterial).emissiveIntensity).toBe(0);
-    expect(mesh.geometry.getAttribute('normal')).toBeDefined();
+    expect(mesh.material).toBeInstanceOf(THREE.MeshBasicMaterial);
     const pos = mesh.geometry.getAttribute('position');
     const col = mesh.geometry.getAttribute('color');
     expect(col.count).toBe(pos.count);

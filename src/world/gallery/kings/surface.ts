@@ -29,8 +29,8 @@ export const KING_SATIN = {
   /** Multiplier on the map's metalness. */
   metalness: 0.86,
   /** Lowest roughness anywhere on a king's gold (the maps go down to about 0.24). */
-  // round 42B trial: lowered to 0.27 for statues' pool of light
-  roughnessFloor: 0.27,
+  // round 8: raised from 0.26 (waxy hotspots on the broad gold skin)
+  roughnessFloor: 0.31,
   /** Share of the mirror replaced by the baked firelight at that point (fills the black mirror blobs). */
   mirrorFill: 0.2,
   /** Baked irradiance to mirror radiance for that fill (about 1/pi). */
@@ -109,8 +109,8 @@ export const KING_TUNE_DEFAULT: KingSurfaceTune = {
  * `right_3` is the king in the starry blue robe, the lead's King 6).
  */
 export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
-  // round 43B trial (2 values): left_2 exposure 0.55 and roughnessFloor 0.27; left_1 owned by its own branch
-  left_2: { exposure: 0.55, enamelSaturation: 2.2, enamelGain: 1.25, enamelRoughnessCap: 0.3, contrast: 1.45, blueLift: 1, saturation: 1.4 },
+  // round 5: bolder blue zigzag (more saturation, more gain) and more contrast in the hammered gold
+  left_2: { exposure: 0.36, enamelSaturation: 2.2, enamelGain: 1.25, enamelRoughnessCap: 0.3, contrast: 1.45, blueLift: 1, saturation: 1.4 },
   // round 6: the leaning sunburst king was baked at its old pose beside the pillar-3 torch and blew out pale
   left_3: { exposure: 0.42, enamelSaturation: 1.4, enamelGain: 0.85, enamelRoughnessCap: 0.45, contrast: 1.3, blueLift: 0.5, saturation: 1.25 },
   // round 5: deeper, glossier indigo-cobalt robe
