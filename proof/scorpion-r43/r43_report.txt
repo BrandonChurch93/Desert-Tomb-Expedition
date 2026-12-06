@@ -1,0 +1,45 @@
+Scorpion R43 Verification Report — Separating Visible Floating Claws from Sampler Margin & Independent Rear-Knee Check
+Date: 2026-12-06 UTC
+
+1. IMMUTABLE BRANCHES & COMMITS
+- R41 code (worst claw-penetration failure): agent/scorpion-r41-toe-knee @ 73324fe733da1dd30005956f7b68531d72435e2b
+- R41 proof (immutable): agent/scorpion-look-proof-r41 @ 6c3a798627a56fced872dca47fd5902a45b121a4
+- R42 code (unchanged R42 control): agent/scorpion-r42-claw-contact @ 8c8a2adff1c14d3ceea2b98e0ba303918e96fe8e
+- R42 proof (immutable): agent/scorpion-look-proof-r42 @ bae4893a265e3ec5b741559b1cdcb94527992c7f
+- R43 code (this round): agent/scorpion-r43-float-check @ 42983b480eaba06fa322d375d8f3125f25789815
+  - Staged file: src/creatures/scorpion.ts (55805 bytes; 12 insertions, 6 deletions — local leg/contact behavior only; zero changes to lights, terrain, or camera)
+  - Verification: npx tsc --noEmit (0 errors), npx vitest run src/creatures/ (2 files, 6/6 passed)
+- R43 proof (unchanged r42_ctrl control + worst f=138 failure + r43_cand fix + unmarked SBS PNGs + checkpoint_1.txt + r43_report.txt + MANIFEST.txt): agent/scorpion-look-proof-r43
+
+2. SEPARATING VISIBLE FLOATING CLAW FROM SAMPLER CLEARANCE MARGIN
+- On unchanged R42 control (r42_ctrl), passing view still_pass_L1_sloping_sand_f138.png confirmed that the +30.0 mm outer_drift sample on L1 during back_away (f=138..140: +30.0..+28.8 mm; f=132..134: +25.7..+24.6 mm; R0 f=134 feathered lip: +23.3 mm) IS a visibly floating claw, not merely the 2 mm sampler margin.
+- Root cause: in R42 solveAllLegsIK(), leg.plantedWorld.y was sampled at footTip (~48.4 mm further outward/up-slope than the ventral claw hook at theta=-55 deg), and slopeLiftM = Math.max(0, maxHookSurfaceY - leg.plantedWorld.y) clamped downward slope deltas to 0. On the ~28-30 deg outer sand bank, that anchored the ventral claw to footTip's +25..+28 mm higher up-slope sand elevation on top of the 2 mm margin.
+- Surgical fix in ScorpionRig.solveAllLegsIK(): replace Math.max(leg.plantedWorld.y, hookSurfaceY) with the signed delta dyLiftM = Math.max(hookSurfaceY - leg.plantedWorld.y + ventralDropM + 0.002, 0.002). This seats the ventral claw hook directly on hookSurfaceY + 2 mm while guaranteeing distal footTip remains >= +2 mm above its own local sand height.
+
+3. BEFORE / AFTER TELEMETRY (160 PLAYABLE FRAMES @ 20 FPS, 984 PLANTED FOOT SAMPLES)
+Independent probe of drawn arch_sand (with GPU sandLipT + sandEdgeFbm alpha) and arch_floor against every drawn vertex of scorpion_leg_*_tibia_mesh:
+
+Zone: outer_drift (sloping sand, n = 424 planted)
+- Unchanged R42 control (r42_ctrl): min -2.4 mm | p5 -0.2 mm | med +5.4 mm | p95 +15.0 mm | max +30.0 mm | < -5mm: 0 | > 15mm: 20 | > 20mm: 10
+- Fixed R43 candidate   (r43_cand): min -2.7 mm | p5 -1.6 mm | med +3.9 mm | p95 +12.2 mm | max +23.9 mm | < -5mm: 0 | > 15mm:  3 | > 20mm:  3
+  - Worst L1 f=138 passing sample: +30.0 mm -> +9.2 mm (-20.8 mm; distalToLocalVisibleMm = +4.9 mm)
+  - Remaining 3 samples > 15 mm (f=11..13 L0 emerge) are strictly bounded by distalToLocalVisibleMm >= +2.0 mm on a steep ridge (preventing distal-tip penetration).
+
+Zone: feathered_transition (n = 234 planted)
+- Unchanged R42 control (r42_ctrl): min -0.8 mm | p5 -0.1 mm | med +2.8 mm | p95 +6.3 mm | max +23.3 mm | < -5mm: 0 | > 15mm: 6 | > 20mm: 6
+- Fixed R43 candidate   (r43_cand): min -0.8 mm | p5 -0.1 mm | med +2.7 mm | p95 +5.4 mm | max  +8.9 mm | < -5mm: 0 | > 15mm: 0 | > 20mm: 0
+  - Worst R0 f=134 feathered lip: +23.3 mm -> +8.9 mm (-14.4 mm)
+
+Zone: stone (flagstones, n = 326 planted)
+- Unchanged R42 control (r42_ctrl): min -0.3 mm | p5 +0.1 mm | med +1.7 mm | p95 +3.5 mm | max +3.8 mm | < -5mm: 0 | > 15mm: 0
+- Fixed R43 candidate   (r43_cand): min -0.3 mm | p5 +0.1 mm | med +1.7 mm | p95 +3.5 mm | max +3.8 mm | < -5mm: 0 | > 15mm: 0
+
+Distal footTip clearance directly above its local visible surface (all 984 planted):
+- r42_ctrl: min +11.9 mm, med +23.9 mm
+- r43_cand: min  +2.0 mm, med +23.2 mm (0 distal penetrations)
+
+4. INDEPENDENT REAR-KNEE CHECK (HISS f=56 & BACK_AWAY MOTION f=138)
+- L3 interior knee: 93.5..105.2 deg (r42_ctrl) -> 93.5..105.3 deg (r43_cand), max femurPitch 43.7 deg
+- R3 interior knee: 83.0..110.5 deg (r42_ctrl) -> 83.0..110.5 deg (r43_cand), max femurPitch 43.2 deg
+- Joint past limit: 0.0 deg; stationary roll: 1.72 deg; meanDrawMs: 170.8 -> 169.1 ms; consoleErrors: 0.
+- Independent rear-knee views (sbs_rear_knees_hiss_f56.png, sbs_rear_knees_motion_f138.png) show smooth, open, un-kinked rear knees in both hiss and motion.
