@@ -1,0 +1,128 @@
+{
+  "approach": {
+    "installed_rough": {
+      "face_mean_luma": 82.98,
+      "face_p15_shadow_luma": 58.43,
+      "face_p90_highlight_luma": 118.82,
+      "wall_ref_mean_luma": 116.59,
+      "face_to_wall_ratio": 0.712,
+      "shadow_to_wall_ratio": 0.501
+    },
+    "r12_rough": {
+      "face_mean_luma": 78.78,
+      "face_p15_shadow_luma": 51.21,
+      "face_p90_highlight_luma": 113.57,
+      "wall_ref_mean_luma": 116.59,
+      "face_to_wall_ratio": 0.676,
+      "shadow_to_wall_ratio": 0.439
+    },
+    "r13a_rough": {
+      "face_mean_luma": 78.82,
+      "face_p15_shadow_luma": 51.42,
+      "face_p90_highlight_luma": 113.55,
+      "wall_ref_mean_luma": 116.59,
+      "face_to_wall_ratio": 0.676,
+      "shadow_to_wall_ratio": 0.441
+    },
+    "r13b_rough": {
+      "face_mean_luma": 80.79,
+      "face_p15_shadow_luma": 55.56,
+      "face_p90_highlight_luma": 115.28,
+      "wall_ref_mean_luma": 116.59,
+      "face_to_wall_ratio": 0.693,
+      "shadow_to_wall_ratio": 0.477
+    },
+    "r13b_film": {
+      "face_mean_luma": 83.84,
+      "face_p15_shadow_luma": 57.35,
+      "face_p90_highlight_luma": 120.3,
+      "wall_ref_mean_luma": 116.59,
+      "face_to_wall_ratio": 0.719,
+      "shadow_to_wall_ratio": 0.492
+    }
+  },
+  "pass": {
+    "installed_rough": {
+      "face_mean_luma": 112.06,
+      "face_p15_shadow_luma": 75.79,
+      "face_p90_highlight_luma": 148.35,
+      "wall_ref_mean_luma": 108.79,
+      "face_to_wall_ratio": 1.03,
+      "shadow_to_wall_ratio": 0.697
+    },
+    "r12_rough": {
+      "face_mean_luma": 106.07,
+      "face_p15_shadow_luma": 71.18,
+      "face_p90_highlight_luma": 135.12,
+      "wall_ref_mean_luma": 108.79,
+      "face_to_wall_ratio": 0.975,
+      "shadow_to_wall_ratio": 0.654
+    },
+    "r13a_rough": {
+      "face_mean_luma": 106.27,
+      "face_p15_shadow_luma": 70.37,
+      "face_p90_highlight_luma": 136.63,
+      "wall_ref_mean_luma": 108.79,
+      "face_to_wall_ratio": 0.977,
+      "shadow_to_wall_ratio": 0.647
+    },
+    "r13b_rough": {
+      "face_mean_luma": 111.42,
+      "face_p15_shadow_luma": 72.89,
+      "face_p90_highlight_luma": 152.06,
+      "wall_ref_mean_luma": 108.79,
+      "face_to_wall_ratio": 1.024,
+      "shadow_to_wall_ratio": 0.67
+    },
+    "r13b_film": {
+      "face_mean_luma": 113.43,
+      "face_p15_shadow_luma": 77.45,
+      "face_p90_highlight_luma": 155.54,
+      "wall_ref_mean_luma": 108.79,
+      "face_to_wall_ratio": 1.043,
+      "shadow_to_wall_ratio": 0.712
+    }
+  },
+  "lookback": {
+    "installed_rough": {
+      "face_mean_luma": 90.66,
+      "face_p15_shadow_luma": 67.16,
+      "face_p90_highlight_luma": 127.27,
+      "wall_ref_mean_luma": 134.97,
+      "face_to_wall_ratio": 0.672,
+      "shadow_to_wall_ratio": 0.498
+    },
+    "r12_rough": {
+      "face_mean_luma": 95.13,
+      "face_p15_shadow_luma": 66.83,
+      "face_p90_highlight_luma": 143.27,
+      "wall_ref_mean_luma": 134.97,
+      "face_to_wall_ratio": 0.705,
+      "shadow_to_wall_ratio": 0.495
+    },
+    "r13a_rough": {
+      "face_mean_luma": 94.81,
+      "face_p15_shadow_luma": 66.68,
+      "face_p90_highlight_luma": 142.15,
+      "wall_ref_mean_luma": 134.97,
+      "face_to_wall_ratio": 0.702,
+      "shadow_to_wall_ratio": 0.494
+    },
+    "r13b_rough": {
+      "face_mean_luma": 93.12,
+      "face_p15_shadow_luma": 65.48,
+      "face_p90_highlight_luma": 138.56,
+      "wall_ref_mean_luma": 134.97,
+      "face_to_wall_ratio": 0.69,
+      "shadow_to_wall_ratio": 0.485
+    },
+    "r13b_film": {
+      "face_mean_luma": 93.05,
+      "face_p15_shadow_luma": 65.86,
+      "face_p90_highlight_luma": 133.99,
+      "wall_ref_mean_luma": 134.97,
+      "face_to_wall_ratio": 0.689,
+      "shadow_to_wall_ratio": 0.488
+    }
+  }
+}
