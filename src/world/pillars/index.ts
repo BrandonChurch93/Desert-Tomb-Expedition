@@ -151,6 +151,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   let isTroughsLit = options.troughsLit ?? true;
   let isBeamActive = options.beamActive ?? true;
   let isEscapeNight = options.escapeNight ?? false;
+  let farDoorOpenProgress = 0;
   let lastTime = 0;
 
   const tmpMatrix = new THREE.Matrix4();
@@ -169,11 +170,14 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       materials.sunShaft.uniforms.uOpacity.value = 0.17;
     }
 
-    // Reflected mirror beam & gold sun seal highlight (only active when daylight is present and beamActive)
+    // Reflected mirror beam, burnished mirrors & gold sun seal highlight (only active when daylight is present and beamActive)
     const showBeam = isBeamActive && !isEscapeNight;
     built.mirrorBeamMesh.visible = showBeam;
-    const sealPulse = showBeam ? 0.55 + Math.sin(t * 2.4) * 0.08 : 0.0;
+    built.sealHitGlowMesh.visible = showBeam && farDoorOpenProgress < 0.05;
+    const sealPulse = showBeam ? 0.95 + Math.sin(t * 2.4) * 0.06 : 0.0;
     materials.sunSealGold.emissiveIntensity = sealPulse;
+    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 1.18 : 0.0;
+    materials.burnishedMirrorRim.emissiveIntensity = showBeam ? 0.34 : 0.0;
 
     // Oil trough, sconce, and brazier fires
     built.flameCoreMesh.visible = isTroughsLit;
@@ -265,9 +269,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
 
   const setFarDoorOpen = (progress: number): void => {
     const clamped = Math.max(0, Math.min(1, progress));
+    farDoorOpenProgress = clamped;
     const offset = clamped * PILLARS_FAR_DOOR.slideDistanceM;
     built.farDoorLeftPivot.position.x = PILLARS_FAR_DOOR.leafLeftCentre[0] - offset;
     built.farDoorRightPivot.position.x = PILLARS_FAR_DOOR.leafRightCentre[0] + offset;
+    built.sealHitGlowMesh.visible = isBeamActive && !isEscapeNight && farDoorOpenProgress < 0.05;
   };
 
   const setMirrorAngle = (index: number, yawRad: number): void => {

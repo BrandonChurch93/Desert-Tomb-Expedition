@@ -14,7 +14,9 @@ export interface PillarsMaterials {
   readonly gildedColumn: THREE.MeshStandardMaterial;
   readonly sunSealGold: THREE.MeshStandardMaterial;
   readonly patinatedBronze: THREE.MeshStandardMaterial;
+  readonly burnishedMirrorRim: THREE.MeshStandardMaterial;
   readonly polishedMirrorBronze: THREE.MeshStandardMaterial;
+  readonly sealHitGlow: THREE.MeshBasicMaterial;
   readonly forgedIron: THREE.MeshStandardMaterial;
   readonly darkOilBed: THREE.MeshStandardMaterial;
   readonly sandDrift: THREE.MeshStandardMaterial;
@@ -25,6 +27,41 @@ export interface PillarsMaterials {
   readonly mirrorBeam: THREE.ShaderMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly dispose: () => void;
+}
+
+/** Procedural soft radial texture for polished mirror face and beam-hit seal halo. */
+function makeRadialGlowTexture(
+  size: number,
+  innerRgb: readonly [number, number, number],
+  outerRgb: readonly [number, number, number],
+  power: number,
+  alphaFade: boolean,
+): THREE.DataTexture {
+  const data = new Uint8Array(size * size * 4);
+  const half = (size - 1) * 0.5;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = (x - half) / half;
+      const dy = (y - half) / half;
+      const d = Math.min(1, Math.hypot(dx, dy));
+      const t = Math.pow(1 - d, power);
+      const r = Math.round(outerRgb[0] + (innerRgb[0] - outerRgb[0]) * t);
+      const g = Math.round(outerRgb[1] + (innerRgb[1] - outerRgb[1]) * t);
+      const b = Math.round(outerRgb[2] + (innerRgb[2] - outerRgb[2]) * t);
+      const a = alphaFade ? Math.round(255 * Math.pow(1 - d, power)) : 255;
+      const idx = (y * size + x) * 4;
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
+      data[idx + 3] = a;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMaterials {
@@ -85,11 +122,11 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.03,
-    color: 0xf4c450,
-    roughness: 0.2,
-    metalness: 0.95,
-    emissive: new THREE.Color(0xffbe42),
+    bumpScale: 0.032,
+    color: 0xf6cf62,
+    roughness: 0.18,
+    metalness: 0.86,
+    emissive: new THREE.Color(0xffd058),
     emissiveIntensity: 0.0,
   });
 
@@ -103,13 +140,44 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.74,
   });
 
-  const polishedMirrorBronze = new THREE.MeshStandardMaterial({
-    name: 'pillars_polished_mirror_bronze',
+  // Burnished pale bronze-gold oval mirror rim (emissive starts 0 in dark state; rises only when beam is active)
+  const burnishedMirrorRim = new THREE.MeshStandardMaterial({
+    name: 'pillars_burnished_mirror_rim',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
-    color: 0xebd197,
-    roughness: 0.14,
-    metalness: 0.94,
+    bumpMap: atlas.hammeredGold.bumpMap,
+    bumpScale: 0.02,
+    color: 0xf2e2be,
+    roughness: 0.28,
+    metalness: 0.34,
+    emissive: new THREE.Color(0x524022),
+    emissiveIntensity: 0.0,
+  });
+
+  // Polished reflective oval mirror face with soft warm cream-to-gold radial falloff (starts 0 emissive in dark state)
+  const mirrorFaceTex = makeRadialGlowTexture(64, [255, 250, 232], [238, 206, 146], 1.15, false);
+  const polishedMirrorBronze = new THREE.MeshStandardMaterial({
+    name: 'pillars_polished_mirror_bronze',
+    map: mirrorFaceTex,
+    color: 0xfff8e6,
+    roughness: 0.1,
+    metalness: 0.22,
+    emissive: new THREE.Color(0xfff6dc),
+    emissiveMap: mirrorFaceTex,
+    emissiveIntensity: 0.0,
+  });
+
+  // Soft golden radial halo on the far solar seal when struck by the aligned sun beam (hidden in dark state)
+  const sealGlowTex = makeRadialGlowTexture(64, [255, 244, 200], [244, 178, 62], 2.1, true);
+  const sealHitGlow = new THREE.MeshBasicMaterial({
+    name: 'pillars_seal_hit_glow',
+    map: sealGlowTex,
+    color: 0xffe49c,
+    transparent: true,
+    opacity: 0.62,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
   });
 
   const forgedIron = new THREE.MeshStandardMaterial({
@@ -203,7 +271,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     gildedColumn,
     sunSealGold,
     patinatedBronze,
+    burnishedMirrorRim,
     polishedMirrorBronze,
+    sealHitGlow,
     forgedIron,
     darkOilBed,
     sandDrift,
@@ -223,7 +293,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     gildedColumn,
     sunSealGold,
     patinatedBronze,
+    burnishedMirrorRim,
     polishedMirrorBronze,
+    sealHitGlow,
     forgedIron,
     darkOilBed,
     sandDrift,
@@ -234,6 +306,8 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     mirrorBeam,
     dustMote,
     dispose: () => {
+      mirrorFaceTex.dispose();
+      sealGlowTex.dispose();
       for (const m of all) m.dispose();
     },
   };

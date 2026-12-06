@@ -198,4 +198,42 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
 
     unit.dispose();
   });
+
+  it('keeps mirror faces, mirror rims, and far solar seal dark when unsolved and lights them when solved', () => {
+    const unit = buildPillarsUnit({ seed: 42, tier: 'rough', troughsLit: false, beamActive: false });
+    const sealLeft = unit.group.getObjectByName('pillars_sun_seal_left') as THREE.Mesh;
+    const sealRight = unit.group.getObjectByName('pillars_sun_seal_right') as THREE.Mesh;
+    const sealGlow = unit.group.getObjectByName('pillars_seal_hit_glow') as THREE.Mesh;
+    const mirrorBezel = unit.group.getObjectByName('pillars_mirror_near_right_bezel') as THREE.Mesh;
+    const mirrorFace = unit.group.getObjectByName('pillars_mirror_near_right_face') as THREE.Mesh;
+
+    expect(sealLeft).toBeTruthy();
+    expect(sealRight).toBeTruthy();
+    expect(sealGlow).toBeTruthy();
+    expect(mirrorBezel).toBeTruthy();
+    expect(mirrorFace).toBeTruthy();
+
+    const sealMat = sealLeft.material as THREE.MeshStandardMaterial;
+    const rimMat = mirrorBezel.material as THREE.MeshStandardMaterial;
+    const faceMat = mirrorFace.material as THREE.MeshStandardMaterial;
+
+    // Unsolved dark state: zero emissive on seal and mirrors, glow plane hidden
+    expect(sealMat.emissiveIntensity).toBe(0);
+    expect(rimMat.emissiveIntensity).toBe(0);
+    expect(faceMat.emissiveIntensity).toBe(0);
+    expect(sealGlow.visible).toBe(false);
+
+    // Solved state (far door shut): seal and mirrors illuminate, glow plane visible
+    unit.setBeamActive(true);
+    expect(sealMat.emissiveIntensity).toBeGreaterThan(0.5);
+    expect(rimMat.emissiveIntensity).toBeGreaterThan(0.2);
+    expect(faceMat.emissiveIntensity).toBeGreaterThan(0.8);
+    expect(sealGlow.visible).toBe(true);
+
+    // Opening the far door hides the stationary hit-glow plane while the two seal halves slide apart
+    unit.setFarDoorOpen(1);
+    expect(sealGlow.visible).toBe(false);
+
+    unit.dispose();
+  });
 });

@@ -58,6 +58,7 @@ export interface PillarsGeometryBuild {
   readonly flameSeeds: readonly FlameInstanceSeed[];
   readonly sunShaftMesh: THREE.Mesh;
   readonly mirrorBeamMesh: THREE.Mesh;
+  readonly sealHitGlowMesh: THREE.Mesh;
   readonly dustMotesMesh: THREE.InstancedMesh;
   readonly dustMoteSeeds: readonly DustMoteSeed[];
   readonly disposables: Array<{ dispose(): void }>;
@@ -225,17 +226,18 @@ function makeColumnGeometry(shaftRadius: number, shaftHeight: number, radialSegm
   return lathe;
 }
 
-/** Builds half of the 1.0 m rayed gold sun seal mounted on either far door leaf. */
+/** Builds half of the sculpted 24-ray gilded solar medallion mounted on either far door leaf. */
 function buildSunSealHalfParts(side: -1 | 1): GeometryPart[] {
   const parts: GeometryPart[] = [];
-  const radius = PILLARS_FAR_DOOR.sealDiameter * 0.5;
+  const scale = 1.68;
+  const radius = PILLARS_FAR_DOOR.sealDiameter * 0.5 * scale;
 
-  // Half central sun disc dome
+  // Half domed central sun disc + stepped inner collar ring
   const disc = new THREE.CylinderGeometry(
-    radius * 0.42,
-    radius * 0.46,
-    0.07,
-    12,
+    radius * 0.34,
+    radius * 0.4,
+    0.095,
+    18,
     1,
     false,
     side === 1 ? 0 : Math.PI,
@@ -243,24 +245,36 @@ function buildSunSealHalfParts(side: -1 | 1): GeometryPart[] {
   );
   parts.push({
     geometry: disc,
-    matrix: makeTransform(0, 0, 0.035, Math.PI / 2, 0, 0),
+    matrix: makeTransform(0, 0, 0.048, Math.PI / 2, 0, 0),
   });
 
-  // 8 sculpted sun rays per half (16 total around the sun disc)
-  const rayCount = 8;
+  const collar = new THREE.TorusGeometry(
+    radius * 0.42,
+    0.036,
+    8,
+    18,
+    Math.PI,
+  );
+  parts.push({
+    geometry: collar,
+    matrix: makeTransform(0, 0, 0.036, 0, 0, side === 1 ? -Math.PI / 2 : Math.PI / 2),
+  });
+
+  // 12 sculpted tapered sun rays per half (24 total around the sun disc, alternating long & short)
+  const rayCount = 12;
   for (let i = 0; i < rayCount; i++) {
     const frac = (i + 0.5) / rayCount;
     const angle = (side === 1 ? -Math.PI / 2 : Math.PI / 2) + frac * Math.PI;
     const isLong = i % 2 === 0;
-    const rayLen = isLong ? radius * 0.76 : radius * 0.54;
-    const rayW = isLong ? 0.055 : 0.04;
-    const dist = radius * 0.44 + rayLen * 0.5;
+    const rayLen = isLong ? radius * 0.68 : radius * 0.48;
+    const rayW = isLong ? 0.064 : 0.046;
+    const dist = radius * 0.4 + rayLen * 0.5;
     const rx = Math.cos(angle) * dist;
     const ry = Math.sin(angle) * dist;
 
     parts.push({
       geometry: new THREE.ConeGeometry(rayW, rayLen, 4),
-      matrix: makeTransform(rx, ry, 0.03, 0, 0, angle - Math.PI / 2),
+      matrix: makeTransform(rx, ry, 0.034, 0, 0, angle - Math.PI / 2),
     });
   }
 
@@ -614,6 +628,14 @@ export function buildPillarsGeometry(
   farDoorRightPivot.add(sealRightMesh);
   meshes.push(sealLeftMesh, sealRightMesh);
 
+  // Soft golden beam-hit glow plane centered on the far solar seal (visible only when solved beam hits shut seal)
+  const sealGlowGeom = new THREE.PlaneGeometry(2.15, 2.15);
+  disposables.push(sealGlowGeom);
+  const sealHitGlowMesh = tagMesh(new THREE.Mesh(sealGlowGeom, materials.sealHitGlow), 'pillars_seal_hit_glow', 'effect', true);
+  sealHitGlowMesh.position.set(PILLARS_FAR_DOOR.sealCentre[0], PILLARS_FAR_DOOR.sealCentre[1], -52.88);
+  sealHitGlowMesh.visible = false;
+  meshes.push(sealHitGlowMesh);
+
   // -------------------------------------------------------------------------
   // 7. Recessed dark oil beds inside the troughs
   // -------------------------------------------------------------------------
@@ -682,26 +704,30 @@ export function buildPillarsGeometry(
         matrix: makeTransform(s * 0.28 * sc, 0.26 * sc, 0),
       });
     }
-    // Oval bezel ring (scaled torus)
+    // Slimmer double-bevelled burnished bronze oval bezel ring + inner lip
     bezelParts.push({
-      geometry: new THREE.TorusGeometry(0.3 * sc, 0.036 * sc, 8, cfg.mirrorRadialSegments),
+      geometry: new THREE.TorusGeometry(0.312 * sc, 0.026 * sc, 10, cfg.mirrorRadialSegments),
       matrix: makeTransform(0, 0.46 * sc, 0, 0, 0, 0, 0.92, 1.38, 1.0),
+    });
+    bezelParts.push({
+      geometry: new THREE.TorusGeometry(0.286 * sc, 0.014 * sc, 8, cfg.mirrorRadialSegments),
+      matrix: makeTransform(0, 0.46 * sc, 0.014 * sc, 0, 0, 0, 0.92, 1.38, 1.0),
     });
     // Backing plate
     bezelParts.push({
-      geometry: new THREE.CylinderGeometry(0.28 * sc, 0.28 * sc, 0.03, cfg.mirrorRadialSegments),
-      matrix: makeTransform(0, 0.46 * sc, -0.015, Math.PI / 2, 0, 0, 0.92, 1.0, 1.36),
+      geometry: new THREE.CylinderGeometry(0.285 * sc, 0.285 * sc, 0.026, cfg.mirrorRadialSegments),
+      matrix: makeTransform(0, 0.46 * sc, -0.014, Math.PI / 2, 0, 0, 0.92, 1.0, 1.36),
     });
 
     const bezelGeom = mergeGeometryParts(bezelParts);
     disposables.push(bezelGeom);
-    const bezelMesh = tagMesh(new THREE.Mesh(bezelGeom, materials.patinatedBronze), `pillars_${m.id}_bezel`, 'prop', true);
+    const bezelMesh = tagMesh(new THREE.Mesh(bezelGeom, materials.burnishedMirrorRim), `pillars_${m.id}_bezel`, 'prop', true);
     headPivot.add(bezelMesh);
 
     const faceGeom = mergeGeometryParts([
       {
-        geometry: new THREE.CylinderGeometry(0.265 * sc, 0.265 * sc, 0.014, cfg.mirrorRadialSegments),
-        matrix: makeTransform(0, 0.46 * sc, 0.008, Math.PI / 2, 0, 0, 0.9, 1.0, 1.34),
+        geometry: new THREE.CylinderGeometry(0.278 * sc, 0.286 * sc, 0.032 * sc, cfg.mirrorRadialSegments),
+        matrix: makeTransform(0, 0.46 * sc, 0.012, Math.PI / 2, 0, 0, 0.91, 1.0, 1.36),
       },
     ]);
     disposables.push(faceGeom);
@@ -972,6 +998,7 @@ export function buildPillarsGeometry(
     flameSeeds,
     sunShaftMesh,
     mirrorBeamMesh,
+    sealHitGlowMesh,
     dustMotesMesh,
     dustMoteSeeds,
     disposables,
