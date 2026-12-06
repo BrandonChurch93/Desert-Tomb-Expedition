@@ -1,0 +1,109 @@
+{
+  "round": "R25",
+  "slot": "scorpion",
+  "scope": "local_shell_finish_trial_only",
+  "status": "no_look_approval",
+  "source_branch": "agent/scorpion-runtime-r25",
+  "source_commit": "4fd3ef40bbe480140b6d88b1b29ce573bb720133",
+  "control_source_branch": "agent/scorpion-runtime-r24",
+  "control_source_commit": "4042a96aeac7c96c5229f335e085cdbda3fa9271",
+  "proof_base_commit": "778e1d02",
+  "seed": 1922,
+  "resolution": "1280x720",
+  "shots": {
+    "hiss_fit": "scorpion.fit camera, emerge(240)->hiss(31) = t270",
+    "strike_fit": "scorpion.fit camera, emerge(240)->hiss(60)->strike_0(28) = t327",
+    "close_3q": "pos [-2.75, -1.55, -93.55], target [0.15, -2.55, -98.05], fov 40.0, hiss t270"
+  },
+  "exact_reference_originals": {
+    "S09": "references/drafts/scene-round-3/Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png",
+    "T-G": "references/drafts/design-studies/Desert Tomb Expedition - DS S1 - 2720x1530.png",
+    "T-H": "references/drafts/design-studies/Desert Tomb Expedition - DS S3 - 2720x1530.png"
+  },
+  "files": [
+    {
+      "path": "proof/scorpion-r25/audits/r24_control_capture_meta.json",
+      "kind": "audit",
+      "bytes": 760,
+      "sha256": "b1ca8eb35798cb5990ed4a667ffd9b3961c387e79920358061ed740bf822df19"
+    },
+    {
+      "path": "proof/scorpion-r25/audits/r25_surface_metrics.json",
+      "kind": "audit",
+      "bytes": 796,
+      "sha256": "3499fda83728f2e5abc7b71321a9e8d28337a7a17cea4b51a39186dd06c4603d"
+    },
+    {
+      "path": "proof/scorpion-r25/audits/r25_trial3_capture_meta.json",
+      "kind": "audit",
+      "bytes": 756,
+      "sha256": "a77dcba67139a5382342a53401899a031b34fd5fb3b64b097d8a4b729322945c"
+    },
+    {
+      "path": "proof/scorpion-r25/comparisons/r25_compare_r24_vs_r25_close_3q.png",
+      "kind": "comparison",
+      "bytes": 944620,
+      "sha256": "a25d3a0f2b289b64bb3cb80f8c52b2cc1e7b152d7812c82bddd2758a69b65707"
+    },
+    {
+      "path": "proof/scorpion-r25/comparisons/r25_compare_r24_vs_r25_hiss_fit.png",
+      "kind": "comparison",
+      "bytes": 855770,
+      "sha256": "08da4986f8bf9a0530ab055472b257e634cec17fbe68edfefe042e28c9f71adf"
+    },
+    {
+      "path": "proof/scorpion-r25/comparisons/r25_compare_r24_vs_r25_strike_fit.png",
+      "kind": "comparison",
+      "bytes": 845609,
+      "sha256": "0443d85dfc018dabf6944e4c63e87f0a376f60d62d8b0bef3d0e6e745769afd3"
+    },
+    {
+      "path": "proof/scorpion-r25/comparisons/r25_compare_r25_close3q_vs_TG_TH.png",
+      "kind": "comparison",
+      "bytes": 1642382,
+      "sha256": "5ac5db39b0477712eb0de62b2a63a64877a1d0cac7254207b4cfea40eac374f7"
+    },
+    {
+      "path": "proof/scorpion-r25/comparisons/r25_compare_r25_hiss_vs_S09.png",
+      "kind": "comparison",
+      "bytes": 1630745,
+      "sha256": "3d4b51f5f27f6fe597a9818e74ad5a37f1c3ea45df9085942ee4193535f40178"
+    },
+    {
+      "path": "proof/scorpion-r25/controls/r24_control_close_3q_t270_1280x720.png",
+      "kind": "control_frame",
+      "bytes": 1115010,
+      "sha256": "b1be43f81dea8ca5eec88c4633dd3e04e8118896abad3c5859f4c556a66feedc"
+    },
+    {
+      "path": "proof/scorpion-r25/controls/r24_control_hiss_t270_fit_1280x720.png",
+      "kind": "control_frame",
+      "bytes": 1410433,
+      "sha256": "4822d2be09c3a7391bda2bf5cd2b048bd5dbcfb0525e25d0a3c89077e73e9616"
+    },
+    {
+      "path": "proof/scorpion-r25/controls/r24_control_strike_t327_fit_1280x720.png",
+      "kind": "control_frame",
+      "bytes": 1418297,
+      "sha256": "c4dcc0f257c3cb92d5be44aea6b164277b610cf3734ffd87bbf1d886ea1fe3a2"
+    },
+    {
+      "path": "proof/scorpion-r25/frames/r25_close_3q_t270_1280x720.png",
+      "kind": "frame",
+      "bytes": 1220771,
+      "sha256": "fb3c41c080ec9d216efe1896ad99b6b58cc7c5b7623089628848f88fbd65c7ac"
+    },
+    {
+      "path": "proof/scorpion-r25/frames/r25_hiss_t270_fit_1280x720.png",
+      "kind": "frame",
+      "bytes": 1424816,
+      "sha256": "2c15a5157c34f2033b5003667567074e19397f94d2223f7d059477ab6491e765"
+    },
+    {
+      "path": "proof/scorpion-r25/frames/r25_strike_t327_fit_1280x720.png",
+      "kind": "frame",
+      "bytes": 1428927,
+      "sha256": "a0e2cfefb80434c0daa271ebf4d68ca3f67568d33b2928c9e32f1c18e4a511bf"
+    }
+  ]
+}

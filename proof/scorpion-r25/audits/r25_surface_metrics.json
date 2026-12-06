@@ -1,0 +1,50 @@
+{
+  "hiss_fit_torso_crop": {
+    "r24_luma_p10_p50_p90_std": [
+      3.4,
+      10.0,
+      78.4,
+      42.8
+    ],
+    "r25_luma_p10_p50_p90_std": [
+      4.9,
+      24.1,
+      88.5,
+      41.6
+    ],
+    "r24_local_grad": 8.59,
+    "r25_local_grad": 8.72
+  },
+  "hiss_fit_left_claw_crop": {
+    "r24_luma_p10_p50_p90_std": [
+      5.3,
+      19.3,
+      112.8,
+      42.5
+    ],
+    "r25_luma_p10_p50_p90_std": [
+      6.2,
+      43.4,
+      112.8,
+      41.8
+    ],
+    "r24_local_grad": 12.07,
+    "r25_local_grad": 11.03
+  },
+  "close_3q_carapace_crop": {
+    "r24_luma_p10_p50_p90_std": [
+      6.7,
+      15.9,
+      70.9,
+      36.1
+    ],
+    "r25_luma_p10_p50_p90_std": [
+      9.3,
+      40.1,
+      96.9,
+      35.9
+    ],
+    "r24_local_grad": 7.55,
+    "r25_local_grad": 7.03
+  }
+}
