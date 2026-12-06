@@ -1,0 +1,168 @@
+{
+  "01_keyroom_exit_carry": {
+    "left": {
+      "meshes": [
+        "explorer_cuff_canvas_left",
+        "explorer_cuff_leather_left"
+      ],
+      "sleeveVertsInFrustum": 2966,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 0,
+      "bboxAreaPct": 6.11,
+      "maxY_ndc": -0.517
+    },
+    "right": {
+      "meshes": [
+        "explorer_cuff_canvas_right",
+        "explorer_cuff_leather_right"
+      ],
+      "sleeveVertsInFrustum": 3281,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 0,
+      "bboxAreaPct": 8.62,
+      "maxY_ndc": -0.205
+    }
+  },
+  "02_burial_fire_raise": {
+    "left": {
+      "meshes": [
+        "explorer_cuff_canvas_left",
+        "explorer_cuff_leather_left"
+      ],
+      "sleeveVertsInFrustum": 3275,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 0,
+      "bboxAreaPct": 8.45,
+      "maxY_ndc": -0.295
+    },
+    "right": {
+      "meshes": [
+        "explorer_cuff_canvas_right",
+        "explorer_cuff_leather_right"
+      ],
+      "sleeveVertsInFrustum": 3223,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 0,
+      "bboxAreaPct": 7.74,
+      "maxY_ndc": -0.25
+    }
+  },
+  "03_burial_fire_lower": {
+    "left": {
+      "meshes": [
+        "explorer_cuff_canvas_left",
+        "explorer_cuff_leather_left"
+      ],
+      "sleeveVertsInFrustum": 2111,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 0,
+      "bboxAreaPct": 3.84,
+      "maxY_ndc": -0.612
+    },
+    "right": {
+      "meshes": [
+        "explorer_cuff_canvas_right",
+        "explorer_cuff_leather_right"
+      ],
+      "sleeveVertsInFrustum": 3300,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 0,
+      "bboxAreaPct": 9.03,
+      "maxY_ndc": -0.177
+    }
+  },
+  "04_gallery_turn": {
+    "left": {
+      "meshes": [
+        "explorer_cuff_canvas_left",
+        "explorer_cuff_leather_left"
+      ],
+      "sleeveVertsInFrustum": 3002,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 0,
+      "bboxAreaPct": 6.6,
+      "maxY_ndc": -0.496
+    },
+    "right": {
+      "meshes": [
+        "explorer_cuff_canvas_right",
+        "explorer_cuff_leather_right"
+      ],
+      "sleeveVertsInFrustum": 3180,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 0,
+      "bboxAreaPct": 8.85,
+      "maxY_ndc": -0.274
+    }
+  },
+  "05_reverse_left_wrist": {
+    "left": {
+      "meshes": [
+        "explorer_cuff_canvas_left",
+        "explorer_cuff_leather_left"
+      ],
+      "sleeveVertsInFrustum": 3272,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 0,
+      "bboxAreaPct": 19.34,
+      "maxY_ndc": -0.034
+    },
+    "right": {
+      "meshes": [
+        "explorer_cuff_canvas_right",
+        "explorer_cuff_leather_right"
+      ],
+      "sleeveVertsInFrustum": 0,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 470,
+      "bboxAreaPct": 0,
+      "maxY_ndc": null
+    }
+  },
+  "06_reverse_right_wrist": {
+    "left": {
+      "meshes": [
+        "explorer_cuff_canvas_left",
+        "explorer_cuff_leather_left"
+      ],
+      "sleeveVertsInFrustum": 0,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 874,
+      "bboxAreaPct": 0,
+      "maxY_ndc": null
+    },
+    "right": {
+      "meshes": [
+        "explorer_cuff_canvas_right",
+        "explorer_cuff_leather_right"
+      ],
+      "sleeveVertsInFrustum": 3259,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 0,
+      "bboxAreaPct": 24.39,
+      "maxY_ndc": 0.286
+    }
+  },
+  "07_procedural_fallback_both": {
+    "left": {
+      "meshes": [
+        "explorer_cuff_left"
+      ],
+      "sleeveVertsInFrustum": 672,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 0,
+      "bboxAreaPct": 8.24,
+      "maxY_ndc": -0.183
+    },
+    "right": {
+      "meshes": [
+        "explorer_cuff_right"
+      ],
+      "sleeveVertsInFrustum": 637,
+      "capVertsInFrustum": 0,
+      "nearClipVerts": 0,
+      "bboxAreaPct": 8.95,
+      "maxY_ndc": -0.275
+    }
+  }
+}

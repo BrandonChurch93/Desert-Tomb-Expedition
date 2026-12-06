@@ -1,0 +1,120 @@
+{
+  "current-main": {
+    "01_keyroom_exit_carry.png": {
+      "bytes": 717130,
+      "sha256": "f90976ef2b5975952b996d8659901107297e76c54f2d0a44f62a8d62a916eef3"
+    },
+    "02_burial_fire_raise.png": {
+      "bytes": 1016593,
+      "sha256": "36bd46ea7585c6a2aff2e951358b61e52dc4d3b6f222211e74f3a20677d9c3dd"
+    },
+    "03_burial_fire_lower.png": {
+      "bytes": 1024835,
+      "sha256": "d514cd495d1fb1c151e3de51ed109b6b90f0605947cb72433a7a5eacf16fd32a"
+    },
+    "04_gallery_turn.png": {
+      "bytes": 945033,
+      "sha256": "ed3b93247950382e3e04c031420b3e626dd07c703dd737b2c85f706f83c29829"
+    },
+    "05_reverse_left_wrist.png": {
+      "bytes": 774075,
+      "sha256": "0ad0929519c2e5ac7f36025bd2b04f6d4c6ca79d00646c1e38c04fcf56e6dab1"
+    },
+    "06_reverse_right_wrist.png": {
+      "bytes": 741199,
+      "sha256": "938a5732752cd4eed85aaf3cd722ec50eba4597104f961e3514f2a9a986a9cd1"
+    },
+    "07_procedural_fallback_both.png": {
+      "bytes": 736666,
+      "sha256": "7dae0f4b88a064d25daaa622f76defd9c4df58b2a610435ec9ca42a0e7e7de1a"
+    },
+    "audit.json": {
+      "bytes": 3872,
+      "sha256": "b17882807ff881b2bf388a87c365b9f5f6f6f12e20948b72835aa43401ffb2f9"
+    },
+    "r4_motion_current-main.mp4": {
+      "bytes": 1032154,
+      "sha256": "41a76f858c9e20402cd64f0a11493333fe2fcaf1bf7c7ef2d4828a1b3ca2b747"
+    }
+  },
+  "cuff-only": {
+    "01_keyroom_exit_carry.png": {
+      "bytes": 711732,
+      "sha256": "932fe1d61313f8d9ae1ae582ed8b5b2c0fc93b1e3d8abf45b2a67fe18d526dec"
+    },
+    "02_burial_fire_raise.png": {
+      "bytes": 1006671,
+      "sha256": "2bfb0271a3ea2153286524c431b088bd6207a679a9811615bdc53dbf0bc6497d"
+    },
+    "03_burial_fire_lower.png": {
+      "bytes": 971175,
+      "sha256": "d74c436d31a9c51dd58df4977b70185d59179eea5004896ae85a0ccc2f695fec"
+    },
+    "04_gallery_turn.png": {
+      "bytes": 924486,
+      "sha256": "87180bc2bfd28cd832c4645c3e6bbd3c3bf7d3d091ebd66d0c30b4f23a721f6f"
+    },
+    "05_reverse_left_wrist.png": {
+      "bytes": 779596,
+      "sha256": "af25acfba9cccc1378f20967265fb9434ac551515a6e77188f92dc1a01a5bb91"
+    },
+    "06_reverse_right_wrist.png": {
+      "bytes": 749352,
+      "sha256": "36f7d30e8ec5d740fb074449fc8c4f522c1f57a0a0f657f28ea48e8760ee05d6"
+    },
+    "07_procedural_fallback_both.png": {
+      "bytes": 736666,
+      "sha256": "7dae0f4b88a064d25daaa622f76defd9c4df58b2a610435ec9ca42a0e7e7de1a"
+    },
+    "audit.json": {
+      "bytes": 4821,
+      "sha256": "c36bb7d204d7fdad96c59e7b7b9470a47670fec8d6bc50c4011395dfee317f4f"
+    },
+    "r4_motion_cuff-only.mp4": {
+      "bytes": 943618,
+      "sha256": "42aa41676e4f9da8f346cac0fbfaaf80a7eaadc07f6e3d34c830973991045180"
+    }
+  },
+  "tapered-hem": {
+    "01_keyroom_exit_carry.png": {
+      "bytes": 698055,
+      "sha256": "7eb52200c58c9f86079dbc53321ecfddebbfdd1e0211f9cba947ac34cc70f3c2"
+    },
+    "02_burial_fire_raise.png": {
+      "bytes": 1002707,
+      "sha256": "653555f98388b76acf9cb9545f342f261bfa9e7d7fc74d394d79867f3022c133"
+    },
+    "03_burial_fire_lower.png": {
+      "bytes": 988840,
+      "sha256": "96198d6477cae11c008cb24822ac3d5a04f856578b96616ce8378784ec3618e0"
+    },
+    "04_gallery_turn.png": {
+      "bytes": 753921,
+      "sha256": "ddb8087f8abc9bf0333fa65b9e6153d02443e72080a354726178adf5f84218c5"
+    },
+    "05_reverse_left_wrist.png": {
+      "bytes": 784684,
+      "sha256": "8c58907ad2c147e6a7a312ede26e7f2db85d1974a2ded7641294060d963bb9ee"
+    },
+    "06_reverse_right_wrist.png": {
+      "bytes": 753589,
+      "sha256": "e3c5fb6b67957411d853221efbaa0bfbe9b53a4fa9a1616d2f811a11eefa6d27"
+    },
+    "07_procedural_fallback_both.png": {
+      "bytes": 728848,
+      "sha256": "0b4cbf245fc1bb64e9b3c58596cc78cad06579d9dbbe5b03249e081b51dd8974"
+    },
+    "audit.json": {
+      "bytes": 4821,
+      "sha256": "5ef1801d33dfbdc1ac765954fb2d292cde92519e4b8e11fae83947b1c61a2d99"
+    },
+    "r4_motion_tapered-hem.mp4": {
+      "bytes": 943397,
+      "sha256": "8ba8d8195d2327226ff4dba7ed756c1f42dbeedee0a20e274cc8cd2b617453cf"
+    }
+  },
+  "r4-hands-cuff-only-report.md": {
+    "bytes": 5798,
+    "sha256": "e886d45d6c6551e32e47a1a25daa223ea8fb88b6cf6453e195c6e6a8cc664de2"
+  }
+}
