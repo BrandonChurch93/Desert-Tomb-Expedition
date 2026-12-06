@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ESCAPE_AREA_ID, ESCAPE_UNIT } from './spec';
+import { setEscapeSandGrowth } from './sandGrowth';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 
 export type EscapeHeroAssetId =
@@ -313,6 +314,7 @@ export function applyEscapeHeroAsset(
     case 'sand_mounds':
       targets.sandConesMesh.geometry = loaded.geometry;
       targets.sandConesMesh.material = loaded.material;
+      setEscapeSandGrowth(targets.sandConesMesh, targets.sandConesMesh.userData.escapeSandGrowth ?? 0);
       tagHero(targets.sandConesMesh);
       break;
     case 'broken_pillar_drums':
