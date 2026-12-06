@@ -626,6 +626,7 @@ export async function loadScorpionHeroIntoRig(
         const partArr = new Float32Array(posAttr.count * 3);
         const headJuncArr = new Float32Array(posAttr.count * 2);
         const headZonesArr = new Float32Array(posAttr.count * 4);
+        const transArr = new Float32Array(posAttr.count * 4);
         const isEyes = key === 'scorpion_eyes';
         const isChelicera =
           key === 'scorpion_chelicera_jaw_L' ||
@@ -674,10 +675,49 @@ export async function loadScorpionHeroIntoRig(
           headZonesArr[i * 4 + 1] = eyeW;
           headZonesArr[i * 4 + 2] = mouthW;
           headZonesArr[i * 4 + 3] = recessW;
+
+          // R34 isolated head-to-first-shell-plate transition weights (carapace z in [0.44..1.28] only;
+          // 0.0 on eyes, chelicerae, claws, legs, tail, and rear shell z < 0.44):
+          // x = collarSeam (crease z=0.94..1.14), y = plate1Lip (leading arch z=0.78..1.00),
+          // z = plate1Hood (first plate only z=0.44..1.00), w = browCrest (upper forehead rim z=1.08..1.28)
+          let collarSeam = 0.0;
+          let plate1Lip = 0.0;
+          let plate1Hood = 0.0;
+          let browCrest = 0.0;
+          if (isCarapace) {
+            const dorsalMask = smooth(0.36, 0.56, vy);
+            const upperMask = smooth(0.52, 0.72, vy);
+            const centerSpan = 1.0 - smooth(0.92, 1.24, Math.abs(vx));
+            collarSeam =
+              smooth(0.92, 1.03, vz) *
+              (1.0 - smooth(1.05, 1.16, vz)) *
+              dorsalMask *
+              centerSpan;
+            plate1Lip =
+              smooth(0.76, 0.88, vz) *
+              (1.0 - smooth(0.95, 1.04, vz)) *
+              upperMask *
+              centerSpan;
+            plate1Hood =
+              smooth(0.44, 0.62, vz) *
+              (1.0 - smooth(0.96, 1.08, vz)) *
+              dorsalMask *
+              centerSpan;
+            browCrest =
+              smooth(1.06, 1.16, vz) *
+              (1.0 - smooth(1.22, 1.32, vz)) *
+              upperMask *
+              (1.0 - smooth(0.76, 1.04, Math.abs(vx)));
+          }
+          transArr[i * 4] = collarSeam;
+          transArr[i * 4 + 1] = plate1Lip;
+          transArr[i * 4 + 2] = plate1Hood;
+          transArr[i * 4 + 3] = browCrest;
         }
         geo.setAttribute('aScorpPart', new THREE.BufferAttribute(partArr, 3));
         geo.setAttribute('aScorpHeadJunc', new THREE.BufferAttribute(headJuncArr, 2));
         geo.setAttribute('aScorpHeadZones', new THREE.BufferAttribute(headZonesArr, 4));
+        geo.setAttribute('aScorpTrans', new THREE.BufferAttribute(transArr, 4));
       }
       geo.computeBoundingBox();
       geo.computeBoundingSphere();
@@ -723,12 +763,16 @@ export async function loadScorpionHeroIntoRig(
   });
 
   // Reversible 3D object-space chitin micro-relief (analytical anti-aliased gradient, zero Nyquist sparkle),
-  // part-aware pincer/carapace/recess definition, and isolated R33 4-zone articulated chitin head finish.
+  // part-aware pincer/carapace/recess definition, isolated R33 4-zone articulated chitin head finish,
+  // and isolated R34 head-to-first-shell-plate transition (uR34TransMode: 0=R33 control, 1=Trial A, 2=Trial B, 3=Trial C).
   const r33HeadChitinUniform = { value: 1.0 };
+  const r34TransModeUniform = { value: 3.0 };
   material.userData.r33HeadChitinUniform = r33HeadChitinUniform;
-  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r33_head_chitin_v1';
+  material.userData.r34TransModeUniform = r34TransModeUniform;
+  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r34_transition_v1';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uR33HeadChitin = r33HeadChitinUniform;
+    shader.uniforms.uR34TransMode = r34TransModeUniform;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -736,12 +780,14 @@ export async function loadScorpionHeroIntoRig(
 attribute vec3 aScorpPart;
 attribute vec2 aScorpHeadJunc;
 attribute vec4 aScorpHeadZones;
+attribute vec4 aScorpTrans;
 varying vec3 vScorpObjPos;
 varying vec3 vScorpWorldNormal;
 varying vec3 vScorpWorldPos;
 varying vec3 vScorpPart;
 varying vec2 vScorpHeadJunc;
 varying vec4 vScorpHeadZones;
+varying vec4 vScorpTrans;
 varying mat3 vScorpNormalMat;`,
       )
       .replace(
@@ -753,6 +799,7 @@ vScorpWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
 vScorpPart = aScorpPart;
 vScorpHeadJunc = aScorpHeadJunc;
 vScorpHeadZones = aScorpHeadZones;
+vScorpTrans = aScorpTrans;
 vScorpNormalMat = normalMatrix;`,
       );
 
@@ -761,12 +808,14 @@ vScorpNormalMat = normalMatrix;`,
         '#include <common>',
         `#include <common>
 uniform float uR33HeadChitin;
+uniform float uR34TransMode;
 varying vec3 vScorpObjPos;
 varying vec3 vScorpWorldNormal;
 varying vec3 vScorpWorldPos;
 varying vec3 vScorpPart;
 varying vec2 vScorpHeadJunc;
 varying vec4 vScorpHeadZones;
+varying vec4 vScorpTrans;
 varying mat3 vScorpNormalMat;
 
 float scorpHash31(vec3 p) {
@@ -909,6 +958,53 @@ if (r33Eye > 0.001) {
 if (r33Recess > 0.001) {
   // Deep dark oral cavity & lateral collar joint recesses separating forehead overhang, eyes, jaws, and shoulders
   diffuseColor.rgb *= mix(1.0, 0.18, r33Recess);
+}
+// 4. Isolated R34 head-to-first-shell-plate transition (ZERO change when uR34TransMode < 0.5;
+//    ZERO change on eyes, chelicerae, claws, legs, tail, or rear shell z < 0.44):
+float r34Collar = vScorpTrans.x;
+float r34Lip = vScorpTrans.y;
+float r34Hood = vScorpTrans.z;
+float r34Brow = vScorpTrans.w;
+float r34Mode = uR34TransMode;
+float r34Active = 0.0;
+if (r34Mode > 0.5 && (r34Collar + r34Lip + r34Hood + r34Brow) > 0.001) {
+  if (r34Mode < 1.5) {
+    // Trial A (expected weak/unsuccessful): narrow dark groove only, no plate-1 chitin transition or arch bevel
+    r34Active = r34Collar;
+    diffuseColor.rgb *= mix(1.0, 0.36, r34Collar);
+  } else if (r34Mode < 2.5) {
+    // Trial B: restrained dark collar sulcus + satin-obsidian leading arch on plate 1 only (z >= 0.76)
+    r34Active = clamp(r34Collar + r34Lip, 0.0, 1.0);
+    if (r34Lip > 0.001) {
+      vec3 r34PlateObs = mix(vec3(0.013, 0.014, 0.017), vec3(0.022, 0.022, 0.025), scorpWearBreak * 0.40);
+      diffuseColor.rgb = mix(diffuseColor.rgb, r34PlateObs, 0.62 * r34Lip);
+      float r34Arch = smoothstep(-0.05, 0.42, scorpN.z) * smoothstep(0.10, 0.68, scorpN.y);
+      vec3 r34ArchTint = mix(vec3(0.095, 0.088, 0.084), vec3(0.145, 0.118, 0.096), scorpRim * 0.55 + scorpSideFire * 0.45);
+      diffuseColor.rgb = mix(diffuseColor.rgb, r34ArchTint, r34Arch * 0.42 * r34Lip);
+    }
+    if (r34Collar > 0.001) {
+      diffuseColor.rgb *= mix(1.0, 0.16, r34Collar);
+    }
+  } else {
+    // Trial C: crisp dark collar tuck + fading satin-obsidian first-plate glaze (z=0.44..1.08) + subtle brow/arch framing
+    r34Active = clamp(r34Collar + r34Lip + r34Hood + r34Brow, 0.0, 1.0);
+    if (r34Hood > 0.001) {
+      vec3 r34HoodObs = mix(vec3(0.012, 0.013, 0.016), vec3(0.021, 0.021, 0.024), scorpWearBreak * 0.38);
+      diffuseColor.rgb = mix(diffuseColor.rgb, r34HoodObs, 0.72 * r34Hood);
+    }
+    if (r34Lip > 0.001) {
+      float r34Arch = smoothstep(-0.04, 0.42, scorpN.z) * smoothstep(0.12, 0.70, scorpN.y);
+      vec3 r34ArchTint = mix(vec3(0.092, 0.086, 0.084), vec3(0.135, 0.112, 0.092), scorpRim * 0.55 + scorpSideFire * 0.45);
+      diffuseColor.rgb = mix(diffuseColor.rgb, r34ArchTint, r34Arch * 0.38 * r34Lip);
+    }
+    if (r34Brow > 0.001) {
+      float r34Crown = smoothstep(0.15, 0.75, scorpN.y) * (0.45 + 0.55 * scorpRim);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.115, 0.104, 0.092), r34Crown * 0.34 * r34Brow);
+    }
+    if (r34Collar > 0.001) {
+      diffuseColor.rgb *= mix(1.0, 0.12, r34Collar);
+    }
+  }
 }`,
       )
       .replace(
@@ -936,15 +1032,28 @@ if (r33Any > 0.001) {
   roughnessFactor = clamp(mix(r32BaseRoughness, r33TargetRough, r33Any), 0.045, 0.88);
 } else {
   roughnessFactor = r32BaseRoughness;
+}
+if (r34Mode > 1.5 && r34Active > 0.001) {
+  float r34Rough = roughnessFactor;
+  if (r34Mode < 2.5) {
+    r34Rough = mix(r34Rough, mix(0.21, 0.29, scorpNoiseR), r34Lip * 0.85);
+    r34Rough = mix(r34Rough, mix(0.62, 0.74, scorpNoiseR), r34Collar * 0.90);
+  } else {
+    r34Rough = mix(r34Rough, mix(0.20, 0.30, scorpNoiseR), r34Hood * 0.85);
+    r34Rough = mix(r34Rough, mix(0.17, 0.24, scorpNoiseR), r34Brow * 0.80);
+    r34Rough = mix(r34Rough, mix(0.66, 0.78, scorpNoiseR), r34Collar * 0.92);
+  }
+  roughnessFactor = clamp(r34Rough, 0.045, 0.88);
 }`,
       )
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
 // Soften rocky baked normal-map wrinkles on smooth forehead chitin & glassy eye beads (zero effect outside head)
-if (r33Any > 0.001) {
+if (r33Any > 0.001 || (r34Mode > 1.5 && r34Active > 0.001)) {
   vec3 r33SmoothGeomN = normalize(vNormal) * (float(gl_FrontFacing) * 2.0 - 1.0);
-  float r33NormSoft = clamp(r33Forehead * 0.42 + r33Mouth * 0.48 + r33Eye * 0.85, 0.0, 0.85);
+  float r34NormSoft = (r34Mode > 2.5) ? (r34Hood * 0.42 + r34Brow * 0.35) : ((r34Mode > 1.5) ? (r34Lip * 0.38) : 0.0);
+  float r33NormSoft = clamp(r33Forehead * 0.42 + r33Mouth * 0.48 + r33Eye * 0.85 + r34NormSoft, 0.0, 0.85);
   normal = normalize(mix(normal, r33SmoothGeomN, r33NormSoft));
 }
 float scorpEps = 0.012;
@@ -954,8 +1063,9 @@ vec3 scorpObjGrad = vec3(
   scorpBumpField(vScorpObjPos + vec3(0.0, scorpEps, 0.0), scorpWBroad, scorpWMed) - scorpH0,
   scorpBumpField(vScorpObjPos + vec3(0.0, 0.0, scorpEps), scorpWBroad, scorpWMed) - scorpH0
 ) / scorpEps;
-// Dampen stone-pebble micro-bump on R33 articulated chitin zones (forehead dome, polished chelicerae, smooth glassy eye beads)
-float r33BumpDamp = clamp(vScorpHeadJunc.x * 0.78 + r33Forehead * 0.72 + r33Mouth * 0.76 + r33Eye * 0.96, 0.0, 0.96);
+// Dampen stone-pebble micro-bump on R33 articulated chitin zones & R34 first-plate chitin transition
+float r34BumpDamp = (r34Mode > 2.5) ? (r34Hood * 0.65) : ((r34Mode > 1.5) ? (r34Lip * 0.60) : 0.0);
+float r33BumpDamp = clamp(vScorpHeadJunc.x * 0.78 + r33Forehead * 0.72 + r33Mouth * 0.76 + r33Eye * 0.96 + r34BumpDamp, 0.0, 0.96);
 scorpObjGrad *= (1.0 - r33BumpDamp);
 vec3 scorpViewGrad = vScorpNormalMat * scorpObjGrad;
 scorpViewGrad -= normal * dot(scorpViewGrad, normal);
@@ -967,6 +1077,44 @@ normal = normalize(normal - scorpViewGrad * 0.024);`,
 vec3 scorpCcGrad = vScorpNormalMat * scorpObjGrad;
 scorpCcGrad -= clearcoatNormal * dot(scorpCcGrad, clearcoatNormal);
 clearcoatNormal = normalize(clearcoatNormal - scorpCcGrad * 0.018);`,
+      )
+      .replace(
+        '#include <lights_physical_fragment>',
+        `#include <lights_physical_fragment>
+// R34 physical cavity suppression in the recessed head-to-plate-1 collar seam (Trials B & C only; 0 on R33 control & Trial A)
+float r34SeamOcc = 0.0;
+if (r34Mode > 1.5 && r34Active > 0.001) {
+  r34SeamOcc = clamp(r34Collar * 1.20, 0.0, 1.0);
+  if (r34SeamOcc > 0.001) {
+    #ifdef USE_CLEARCOAT
+      material.clearcoat *= (1.0 - 0.98 * r34SeamOcc);
+    #endif
+    material.specularColor *= (1.0 - 0.92 * r34SeamOcc);
+    material.specularColorBlended *= (1.0 - 0.92 * r34SeamOcc);
+    material.specularF90 *= (1.0 - 0.88 * r34SeamOcc);
+  }
+  float r34ArchCoat = (r34Mode > 2.5) ? clamp(r34Lip * 0.85 + r34Brow * 0.70, 0.0, 1.0) : (r34Lip * 0.90);
+  if (r34ArchCoat > 0.001) {
+    #ifdef USE_CLEARCOAT
+      material.clearcoat = min(1.0, material.clearcoat + 0.26 * r34ArchCoat);
+      material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.16, 0.72 * r34ArchCoat);
+    #endif
+  }
+}`,
+      )
+      .replace(
+        '#include <aomap_fragment>',
+        `#include <aomap_fragment>
+if (r34Mode > 1.5 && r34Active > 0.001) {
+  if (r34SeamOcc > 0.001) {
+    reflectedLight.indirectDiffuse *= (1.0 - 0.88 * r34SeamOcc);
+    reflectedLight.indirectSpecular *= (1.0 - 0.94 * r34SeamOcc);
+  }
+  if (r34Mode > 2.5 && r34Hood > 0.001) {
+    // Tame chalky envMap wash on plate 1 only (fades to 0.0 at tergite 1/2 seam z=0.44)
+    reflectedLight.indirectSpecular *= (1.0 - 0.28 * r34Hood * (1.0 - r34Lip * 0.65));
+  }
+}`,
       );
   };
 
