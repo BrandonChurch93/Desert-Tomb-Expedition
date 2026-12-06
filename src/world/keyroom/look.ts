@@ -315,6 +315,17 @@ export const KEYROOM_LOOK = {
   // look round 14 (the gears drew gold; S07: dark verdigris): [2.0, 1.5, 0.75] before
   gearCrustLift: [0.95, 1.18, 0.8] as readonly [number, number, number],
   /**
+   * Look round 19 (the lead: the wheels less orange, more oxidized green bronze). The two wheels' own crust, apart
+   * from the key's rays (which keep gearBare, gearVerdigrisLinear, gearStreakLinear and gearCrustLift): less metal
+   * left bare, a darker and less red crust. S07's wheels, the lit 40 % of their box: L 28.0, a 2.8, b 17.6; round
+   * 18's: L 40.3, a 11.7, b 28.6 (0.9 bare, the gears' crust and lift).
+   */
+  wheelBare: 0.45,
+  // tried at preview size: [0.2, 0.3, 0.6] (bright, full green; green share of the niche's box 22.7 %) and [0.08, 0.12, 0.26] (dull, 12.2 %)
+  wheelVerdigrisLinear: [0.14, 0.215, 0.44] as readonly [number, number, number],
+  wheelStreakLinear: [0.27, 0.38, 0.62] as readonly [number, number, number],
+  wheelCrustLift: [0.95, 1.18, 0.8] as readonly [number, number, number],
+  /**
    * The hewn face of the room's stone, worked out in the surface's shader in world space (no picture, no file):
    * cells a metre of the three sizes of mark, how deep the marks stand (m), and the shares of colour that the
    * blotches, the grain and the pits take.

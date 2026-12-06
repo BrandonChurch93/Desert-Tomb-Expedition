@@ -159,10 +159,17 @@ function tagObject(obj: THREE.Object3D, extra: Record<string, unknown> = {}): vo
  * Bronze gone green, as vertex colours (the spikes' three colours: brown metal, verdigris crust, pale streaks
  * that run down): `freq` is noise cells per metre, `bare` the share of brown metal showing (0 to 1).
  */
-function paintBronze(g: THREE.BufferGeometry, seed: number, freq: number, bare: number, lift: readonly [number, number, number] = [1, 1, 1]): THREE.BufferGeometry {
+function paintBronze(
+  g: THREE.BufferGeometry,
+  seed: number,
+  freq: number,
+  bare: number,
+  lift: readonly [number, number, number] = [1, 1, 1],
+  crustColours: readonly [readonly [number, number, number], readonly [number, number, number]] = [KEYROOM_LOOK.gearVerdigrisLinear, KEYROOM_LOOK.gearStreakLinear],
+): THREE.BufferGeometry {
   const pos = g.getAttribute('position');
   const col = new Float32Array(pos.count * 3);
-  const [brown, green, pale] = [KEYROOM_LOOK.spikeBronzeLinear, KEYROOM_LOOK.gearVerdigrisLinear, KEYROOM_LOOK.gearStreakLinear];
+  const [brown, green, pale] = [KEYROOM_LOOK.spikeBronzeLinear, crustColours[0], crustColours[1]];
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const y = pos.getY(i);
@@ -943,8 +950,9 @@ export function buildKeyroomGeometry(
     ),
     141,
     7,
-    KEYROOM_LOOK.gearBare,
-    KEYROOM_LOOK.gearCrustLift,
+    KEYROOM_LOOK.wheelBare,
+    KEYROOM_LOOK.wheelCrustLift,
+    [KEYROOM_LOOK.wheelVerdigrisLinear, KEYROOM_LOOK.wheelStreakLinear], // look round 19: the wheels' own crust
   );
   const largeGearMesh = registerMesh(
     'keyroom_gear_large',
@@ -963,8 +971,9 @@ export function buildKeyroomGeometry(
     ),
     151,
     7,
-    KEYROOM_LOOK.gearBare,
-    KEYROOM_LOOK.gearCrustLift,
+    KEYROOM_LOOK.wheelBare,
+    KEYROOM_LOOK.wheelCrustLift,
+    [KEYROOM_LOOK.wheelVerdigrisLinear, KEYROOM_LOOK.wheelStreakLinear], // look round 19: the wheels' own crust
   );
   const smallGearMesh = registerMesh(
     'keyroom_gear_small',
