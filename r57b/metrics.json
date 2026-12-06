@@ -1,0 +1,222 @@
+{
+  "perf_table_1280x720": {
+    "gallery_look_rough": {
+      "installed": {
+        "tris": 1138724,
+        "calls": 251
+      },
+      "r55b": {
+        "tris": 830810,
+        "calls": 251
+      },
+      "r56b": {
+        "tris": 1144196,
+        "calls": 254
+      },
+      "r57b_v1": {
+        "tris": 1139884,
+        "calls": 251
+      },
+      "r57b_too_cheap": {
+        "tris": 1138912,
+        "calls": 251
+      }
+    },
+    "entry_walk": {
+      "installed": {
+        "tris": 1133614,
+        "calls": 250
+      },
+      "r55b": {
+        "tris": 825700,
+        "calls": 250
+      },
+      "r56b": {
+        "tris": 1139086,
+        "calls": 253
+      },
+      "r57b_v1": {
+        "tris": 1134774,
+        "calls": 250
+      },
+      "r57b_too_cheap": {
+        "tris": 1133802,
+        "calls": 250
+      }
+    },
+    "side_left": {
+      "installed": {
+        "tris": 361316,
+        "calls": 75
+      },
+      "r55b": {
+        "tris": 323552,
+        "calls": 75
+      },
+      "r56b": {
+        "tris": 366788,
+        "calls": 78
+      },
+      "r57b_v1": {
+        "tris": 362476,
+        "calls": 75
+      },
+      "r57b_too_cheap": {
+        "tris": 361504,
+        "calls": 75
+      }
+    },
+    "side_right": {
+      "installed": {
+        "tris": 487678,
+        "calls": 75
+      },
+      "r55b": {
+        "tris": 400937,
+        "calls": 75
+      },
+      "r56b": {
+        "tris": 493150,
+        "calls": 78
+      },
+      "r57b_v1": {
+        "tris": 488838,
+        "calls": 75
+      },
+      "r57b_too_cheap": {
+        "tris": 487866,
+        "calls": 75
+      }
+    },
+    "passing_bay1": {
+      "installed": {
+        "tris": 258560,
+        "calls": 67
+      },
+      "r55b": {
+        "tris": 258560,
+        "calls": 67
+      },
+      "r56b": {
+        "tris": 264032,
+        "calls": 70
+      },
+      "r57b_v1": {
+        "tris": 259720,
+        "calls": 67
+      },
+      "r57b_too_cheap": {
+        "tris": 258748,
+        "calls": 67
+      }
+    },
+    "reverse_lookback": {
+      "installed": {
+        "tris": 360103,
+        "calls": 154
+      },
+      "r55b": {
+        "tris": 360103,
+        "calls": 154
+      },
+      "r56b": {
+        "tris": 365575,
+        "calls": 157
+      },
+      "r57b_v1": {
+        "tris": 361263,
+        "calls": 154
+      },
+      "r57b_too_cheap": {
+        "tris": 360291,
+        "calls": 154
+      }
+    },
+    "control_bay2_far": {
+      "installed": {
+        "tris": 966334,
+        "calls": 223
+      },
+      "r55b": {
+        "tris": 782925,
+        "calls": 223
+      },
+      "r56b": {
+        "tris": 971806,
+        "calls": 226
+      },
+      "r57b_v1": {
+        "tris": 967494,
+        "calls": 223
+      },
+      "r57b_too_cheap": {
+        "tris": 966522,
+        "calls": 223
+      }
+    },
+    "gallery_look_film": {
+      "installed": {
+        "tris": 1138724,
+        "calls": 251
+      },
+      "r56b": {
+        "tris": 1144196,
+        "calls": 254
+      },
+      "r57b_v1": {
+        "tris": 1144196,
+        "calls": 254
+      }
+    }
+  },
+  "pixel_diffs": {
+    "film_control_r56b_vs_r57b": {
+      "mean_abs": 1e-05,
+      "pct_gt2": 0.0002,
+      "pct_gt8": 0.0001,
+      "max_abs": 11
+    },
+    "control_bay2_far_installed_vs_r57b": {
+      "mean_abs": 0.00263,
+      "pct_gt2": 0.0013,
+      "pct_gt8": 0.0,
+      "max_abs": 4
+    },
+    "gallery_look_rough_upper_installed_vs_r57b": {
+      "mean_abs": 0.00365,
+      "pct_gt2": 0.0007,
+      "pct_gt8": 0.0,
+      "max_abs": 3
+    },
+    "side_left_r56b_vs_r57b_rough": {
+      "mean_abs": 0.37043,
+      "pct_gt2": 5.5981,
+      "pct_gt8": 2.1609,
+      "max_abs": 144
+    },
+    "side_right_r56b_vs_r57b_rough": {
+      "mean_abs": 0.28753,
+      "pct_gt2": 4.7859,
+      "pct_gt8": 1.7137,
+      "max_abs": 136
+    },
+    "passing_bay1_r56b_vs_r57b_rough": {
+      "mean_abs": 0.2431,
+      "pct_gt2": 3.6201,
+      "pct_gt8": 1.3276,
+      "max_abs": 152
+    },
+    "side_left_r57b_rough_vs_too_cheap": {
+      "mean_abs": 0.62981,
+      "pct_gt2": 7.6746,
+      "pct_gt8": 4.0583,
+      "max_abs": 146
+    },
+    "side_right_r57b_rough_vs_too_cheap": {
+      "mean_abs": 0.51104,
+      "pct_gt2": 6.8432,
+      "pct_gt8": 3.6549,
+      "max_abs": 150
+    }
+  }
+}
