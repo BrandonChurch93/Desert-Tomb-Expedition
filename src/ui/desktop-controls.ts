@@ -1,0 +1,41 @@
+import { createDragClickGuard } from './drag-click-guard';
+
+type DesktopActions = {
+  dismissNote(): void;
+  use(): void;
+  drop(): void;
+  look(dx: number, dy: number): void;
+};
+
+/** Desktop only. A drag rotates the view; its trailing click must not use a nearby object. */
+export function bindDesktopControls(
+  canvas: HTMLCanvasElement, events: Window, held: Set<string>, actions: DesktopActions,
+): void {
+  const guard = createDragClickGuard();
+  const locked = () => canvas.ownerDocument.pointerLockElement === canvas;
+  canvas.addEventListener('mousedown', () => guard.onMouseDown());
+  // The press may end off the canvas, with no trailing canvas click.
+  events.addEventListener('mouseup', () => guard.onMouseUp());
+  events.addEventListener('mousemove', (e) => {
+    const pointerLocked = locked();
+    if (!pointerLocked && !guard.isDragging()) return;
+    guard.onMouseMove(e.movementX, e.movementY, pointerLocked);
+    actions.look(e.movementX, e.movementY);
+  });
+  canvas.addEventListener('click', () => {
+    actions.dismissNote();
+    if (guard.consumeClickSuppression()) return;
+    actions.use();
+    if (!locked() && typeof canvas.requestPointerLock === 'function') {
+      // Older browsers return void; others may reject asynchronously if lock is unavailable.
+      try { void Promise.resolve(canvas.requestPointerLock()).catch(() => {}); } catch { /* optional */ }
+    }
+  });
+  events.addEventListener('keydown', (e) => {
+    actions.dismissNote();
+    held.add(e.code);
+    if (e.code === 'KeyE' && !e.repeat) actions.use();
+    if (e.code === 'KeyQ' && !e.repeat) actions.drop();
+  });
+  events.addEventListener('keyup', (e) => { held.delete(e.code); });
+}

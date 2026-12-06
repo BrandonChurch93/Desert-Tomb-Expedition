@@ -11,6 +11,7 @@ import { DIAGNOSTICS } from './testscene/scene';
 import { HEAVY_TAKE } from './testscene/take';
 import type { Input } from './walk/state';
 import { readSessionSample } from './walk/session-read';
+import { bindDesktopControls } from './ui/desktop-controls';
 
 const MODES = ['live', 'autopilot', 'capture', 'probe'] as const;
 const SCENES = ['blockout', 'heavy-test'] as const;
@@ -219,7 +220,6 @@ async function start() {
   const held = new Set<string>();
   let yawDelta = 0;
   let pitchDelta = 0;
-  let dragging = false;
 
   if (mode === 'live') {
     void attachWebXRButton(engine);
@@ -227,33 +227,15 @@ async function start() {
     if (noteUp) {
       say('Desert Tomb Expedition · WASD / Arrows to walk · Mouse drag to look\nShift runs · E or click picks up / uses · Q drops held tool');
     }
-    const canvas = engine.renderer.domElement;
-    canvas.addEventListener('click', () => {
-      if (noteUp) { noteUp = false; say(''); }
-      if (document.pointerLockElement === canvas) {
-        engine.interactBlockout();
-      } else {
-        engine.interactBlockout();
-        if (typeof canvas.requestPointerLock === 'function') {
-          try { canvas.requestPointerLock(); } catch { /* pointer lock optional */ }
-        }
-      }
+    bindDesktopControls(engine.renderer.domElement, window, held, {
+      dismissNote: () => { if (noteUp) { noteUp = false; say(''); } },
+      use: () => { engine.interactBlockout(); },
+      drop: () => { engine.dropHeldBlockout(); },
+      look: (dx, dy) => {
+        yawDelta -= dx * 0.0025;
+        pitchDelta -= dy * 0.0025;
+      },
     });
-    canvas.addEventListener('mousedown', () => { dragging = true; });
-    addEventListener('mouseup', () => { dragging = false; });
-    addEventListener('mousemove', (e) => {
-      if (document.pointerLockElement === canvas || dragging) {
-        yawDelta -= e.movementX * 0.0025;
-        pitchDelta -= e.movementY * 0.0025;
-      }
-    });
-    addEventListener('keydown', (e) => {
-      if (noteUp) { noteUp = false; say(''); }
-      held.add(e.code);
-      if (e.code === 'KeyE' && !e.repeat) engine.interactBlockout();
-      if (e.code === 'KeyQ' && !e.repeat) engine.dropHeldBlockout();
-    });
-    addEventListener('keyup', (e) => { held.delete(e.code); });
   }
 
   let drawn = 0, shownAt = 0;

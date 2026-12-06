@@ -1,18 +1,15 @@
 Decision needed: None
 The build keeps running.
 
-Status 178 · December 6 · 2:26 PM MT cutoff · Phase 3: The look sample, in progress. MEASURED: 34.63 of 36 quality hours used; 1.37 hours remain until the graphics review, not until completion. I missed the 2:30 PM MT update while checking the report and saving it on a full disk.
+Status 179 · December 6 · 2:47 PM MT cutoff · Phase 3: The look sample, in progress. MEASURED: 34.98 of 36 quality hours used; 1.02 hours remain until the graphics review, not until completion.
 
 What landed:
-- MEASURED: One keyboard-and-mouse run from camp aligned all four mirrors, opened the seal door and crossed all four blades without a setback.
-- MEASURED: The run took the key, jammed the gears and entered the gallery. The script read position and blade angles without changing game state.
-- MEASURED: Releasing a mouse drag turned the third mirror without a separate use command. The walk stopped at the gallery entrance.
-- MEASURED: In a separate staged replay, the scorpion recoiled and stayed down on return. Eight checks passed. This was not live play.
+- MEASURED: The desktop controls now distinguish looking from using. In testing, a six-pixel drag turned the view without activating an object on release.
+- MEASURED: All six input tests passed. Small hand movements still counted as clicks. Releasing outside the game view did not swallow the next deliberate click.
+- MEASURED: In a staged replay, the scorpion recoiled and stayed down on return. Its tail stayed connected but pointed up after defeat.
+- MEASURED: Staged views show the same door open, half shut and shut from both sides. Only the Key Room face shows carved rings.
 
-Attached:
-- Hall of Pillars — First Mirror Before the Turn / First Mirror Turned; Seal Door Closed / Seal Door Open.
-- Blade Bridge — Bridge Extended / Across to the Far Ledge. Key Room — Inside the Room / Gears Jammed. Gallery of Kings — Entering the Gallery.
-- Scorpion Staged Replay — Before Contact / Recoil / After Defeat / On Return. These show the creature from behind; the stinger and upper tail visibly separate after defeat.
+Attached: Work in Progress 3805–3808 — Scorpion: Before the Hit / Recoil / Upright Tail After Defeat / Upright Tail on Return. 3809–3814 — Gallery Side and Key Room Side: Door Open / Door Half Shut / Door Shut. 3815–3816 — Gallery of Kings: Standing View / Key Room: Standing View. These are staged pictures, not a new playthrough.
 
 Phases remaining:
 | Phase | State | What you receive |
@@ -27,11 +24,11 @@ Phases remaining:
 | 7 · Final delivery | Pending | After you confirm the render host: both 4K cuts, review page, portfolio package and playable build. |
 
 Open items:
-- UNKNOWN: Can players time blades by eye? Software probes drew about two frames per second. Burial, the return crossing and escape remain unproved.
-- STATED: The hall is yellow-orange; its mirrors read dark instead of catching a single white shaft. The far gallery aisle disappears into black.
-- STATED: Fix the scorpion’s facing and tail joints; show both tools carried and dropped in play. The separate torch check did not finish.
+- UNKNOWN: The input fix needs an ordinary-play check at the third mirror and burial mask. The route from the gallery through escape remains unproved.
+- STATED: The fallen scorpion’s head is hard to see. The gallery door looks like a plain orange slab; the far aisle disappears into black.
+- UNKNOWN: Blade timing by eye, both tools visibly carried and dropped, and headset play. The staged pictures do not settle these.
 - MEASURED: 0 clear, 0 parked, 0 Accepted by Brandon. Stand-ins remain. UNKNOWN: project score, lowest scene and completion date. Aim 9; minimum 7.
 
-Renders / ElevenLabs credits: MEASURED: 720p walk stills and 540p staged stills; no new clip, production render or final render. No game change was installed or deployed. STATED: 2,085 of 3,000 credits last recorded; zero spent since your audio stop.
+Renders / ElevenLabs credits: MEASURED: 540p scorpion stills and 720p room stills; no new clip, production render or deployment. Only the desktop controls changed in the shared game source. STATED: 2,085 of 3,000 credits last recorded; zero spent since your audio stop.
 
-Links: [Walk evidence](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/77d39cf6def5e78522bc7df99ec23be0a337cf12) · [Staged scorpion replay](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/d4eb1c981a9f1f13f677c5b8d319e7b33dd38d59) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private review page](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Desktop input trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/f5015d80) · [Scorpion pose trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/8d19faf99c0c80f36a8e204fead7d83df1be3257) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private review page](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
