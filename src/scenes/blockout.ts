@@ -1380,8 +1380,9 @@ export class BlockoutScene {
     }
     this.pillarsUnit.setEscapeNight(m.escapeActive);
 
-    // Area 4a (treasury): hero chest lid & brushed relief wall
+    // Area 4a (treasury): hero chest lid, scorpion jewel visibility & brushed relief wall
     this.treasuryUnit.setChestOpen(m.treasuryChestOpened ? 1 : 0);
+    this.treasuryUnit.setJewelTaken(m.treasuryJewelTaken);
     this.treasuryUnit.setWallBrushed(m.treasuryWallBrushed);
 
     // Area 5 (bridge): breakable deck deployment & escape collapse, pendulum blades, and fires
