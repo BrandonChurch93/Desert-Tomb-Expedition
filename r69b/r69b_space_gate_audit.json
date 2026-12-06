@@ -1,0 +1,2668 @@
+{
+  "playerRadiusM": 0.2,
+  "eyeHeightM": 1.65,
+  "walkerVerticalBandY": [
+    -3.35,
+    -1.85
+  ],
+  "variants": {
+    "R68B": {
+      "open": {
+        "worstVisualPenetrationM": -0.2,
+        "worstCase": {
+          "target": "left_shoulder",
+          "approach": "gallery_straight",
+          "stopXZ": [
+            -0.65,
+            -70.4
+          ],
+          "passedThrough": false,
+          "collidedWith": [
+            "Key room far wall, part left of opening 1"
+          ],
+          "nearestVisual": "pilaster_left",
+          "skinToVisualClearanceM": -0.2
+        },
+        "rows": [
+          {
+            "target": "centre",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.0,
+              -69.195
+            ],
+            "passedThrough": true,
+            "collidedWith": [],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.7476
+          },
+          {
+            "target": "centre",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.0006,
+              -69.1994
+            ],
+            "passedThrough": true,
+            "collidedWith": [],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.6006
+          },
+          {
+            "target": "centre",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.0006,
+              -69.1994
+            ],
+            "passedThrough": true,
+            "collidedWith": [],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.6006
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.0,
+              -71.005
+            ],
+            "passedThrough": true,
+            "collidedWith": [],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": 0.5849
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.0006,
+              -71.0006
+            ],
+            "passedThrough": true,
+            "collidedWith": [],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": 0.4469
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.0006,
+              -71.0006
+            ],
+            "passedThrough": true,
+            "collidedWith": [],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": 0.4469
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              -0.65,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              0.5023,
+              -69.4805
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.3195
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.7784,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              -0.65,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.5023,
+              -70.7195
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": 0.1195
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.7784,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.65,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.7784,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -0.5023,
+              -69.4805
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.3195
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.65,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.2,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room right wall",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.787,
+              -71.0006
+            ],
+            "passedThrough": true,
+            "collidedWith": [
+              "Key room right wall"
+            ],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": 0.4012
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              -0.5,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              0.6523,
+              -69.3305
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.4695
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -0.3586,
+              -70.3414
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": -0.0586
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              -0.5,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.6523,
+              -70.8695
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": 0.2695
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.3586,
+              -69.8586
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.5,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              0.3586,
+              -70.3414
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": -0.0586
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -0.6523,
+              -69.3305
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.4695
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.5,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.3586,
+              -69.8586
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.787,
+              -71.0006
+            ],
+            "passedThrough": true,
+            "collidedWith": [
+              "Key room right wall"
+            ],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": 0.4012
+          }
+        ]
+      },
+      "half": {
+        "worstVisualPenetrationM": -0.2,
+        "worstCase": {
+          "target": "left_shoulder",
+          "approach": "gallery_straight",
+          "stopXZ": [
+            -0.6757,
+            -70.4
+          ],
+          "passedThrough": false,
+          "collidedWith": [
+            "Far door slab (way on)",
+            "Key room far wall, part left of opening 1"
+          ],
+          "nearestVisual": "pilaster_left",
+          "skinToVisualClearanceM": -0.2
+        },
+        "rows": [
+          {
+            "target": "centre",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.0,
+              -70.5
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.06
+          },
+          {
+            "target": "centre",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.1523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "centre",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.1523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.0,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": 0.06
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.1366,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.1366,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              -0.6757,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              -0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.8023,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              -0.65,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.483,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0007
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.7866,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.6757,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.8023,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.65,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.2,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room right wall",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.923,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              -0.5,
+              -70.5
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": -0.1
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              -0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.6523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              -0.5,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.6347,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.6366,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.5,
+              -70.5
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": -0.1
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.6523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.5,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.2,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room right wall",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.923,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          }
+        ]
+      },
+      "shut": {
+        "worstVisualPenetrationM": -0.2,
+        "worstCase": {
+          "target": "left_shoulder",
+          "approach": "gallery_straight",
+          "stopXZ": [
+            -0.6757,
+            -70.4
+          ],
+          "passedThrough": false,
+          "collidedWith": [
+            "Far door slab (way on)",
+            "Key room far wall, part left of opening 1"
+          ],
+          "nearestVisual": "pilaster_left",
+          "skinToVisualClearanceM": -0.2
+        },
+        "rows": [
+          {
+            "target": "centre",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.0,
+              -70.5
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.06
+          },
+          {
+            "target": "centre",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.1523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "centre",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.1523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.0,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": 0.06
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.1366,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.1366,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              -0.6757,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              -0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.8023,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              -0.65,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.483,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0007
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.7866,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.6757,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.8023,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.65,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.2,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room right wall",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.923,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              -0.5,
+              -70.5
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": -0.1
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              -0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "pilaster_left",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.6523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              -0.5,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.6347,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.6366,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.5,
+              -70.5
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": -0.1
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.6523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "pilaster_right",
+            "skinToVisualClearanceM": -0.2
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.5,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.2,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room right wall",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.923,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          }
+        ]
+      }
+    },
+    "R69B": {
+      "open": {
+        "worstVisualPenetrationM": -0.0,
+        "worstCase": {
+          "target": "left_shoulder",
+          "approach": "gallery_straight",
+          "stopXZ": [
+            -0.65,
+            -70.4
+          ],
+          "passedThrough": false,
+          "collidedWith": [
+            "Key room far wall, part left of opening 1"
+          ],
+          "nearestVisual": "wall_left",
+          "skinToVisualClearanceM": -0.0
+        },
+        "rows": [
+          {
+            "target": "centre",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.0,
+              -69.195
+            ],
+            "passedThrough": true,
+            "collidedWith": [],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.7476
+          },
+          {
+            "target": "centre",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.0006,
+              -69.1994
+            ],
+            "passedThrough": true,
+            "collidedWith": [],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.6006
+          },
+          {
+            "target": "centre",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.0006,
+              -69.1994
+            ],
+            "passedThrough": true,
+            "collidedWith": [],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.6006
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.0,
+              -71.005
+            ],
+            "passedThrough": true,
+            "collidedWith": [],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.7476
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.0006,
+              -71.0006
+            ],
+            "passedThrough": true,
+            "collidedWith": [],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.6006
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.0006,
+              -71.0006
+            ],
+            "passedThrough": true,
+            "collidedWith": [],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.6006
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              -0.65,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              0.5023,
+              -69.4805
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.3195
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.7784,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              -0.65,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.5023,
+              -70.7195
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.3195
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.7784,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.65,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.7784,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -0.5023,
+              -69.4805
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.3195
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.65,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.2,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room right wall",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.787,
+              -71.0006
+            ],
+            "passedThrough": true,
+            "collidedWith": [
+              "Key room right wall"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.6006
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              -0.5,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              0.6523,
+              -69.3305
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.4695
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -0.3586,
+              -70.3414
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              -0.5,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.6523,
+              -70.8695
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.4695
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.3586,
+              -69.8586
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.5,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              0.3586,
+              -70.3414
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -0.6523,
+              -69.3305
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.4695
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.5,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.3586,
+              -69.8586
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.787,
+              -71.0006
+            ],
+            "passedThrough": true,
+            "collidedWith": [
+              "Key room right wall"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.6006
+          }
+        ]
+      },
+      "half": {
+        "worstVisualPenetrationM": -0.06,
+        "worstCase": {
+          "target": "centre",
+          "approach": "gallery_straight",
+          "stopXZ": [
+            0.0,
+            -70.5
+          ],
+          "passedThrough": false,
+          "collidedWith": [
+            "Far door slab (way on)"
+          ],
+          "nearestVisual": "visual_slab",
+          "skinToVisualClearanceM": -0.06
+        },
+        "rows": [
+          {
+            "target": "centre",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.0,
+              -70.5
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.06
+          },
+          {
+            "target": "centre",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.1523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "centre",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.1523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.0,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": 0.06
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.1366,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.1366,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              -0.6757,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.0295
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              -0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.0311
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.8023,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              -0.65,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.483,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0007
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.7866,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.6757,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.0295
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.8023,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.0311
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.65,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.2,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room right wall",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.923,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              -0.5,
+              -70.5
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.06
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              -0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.0311
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.6523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              -0.5,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.6347,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.6366,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.5,
+              -70.5
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.06
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.6523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.0311
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.5,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.2,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room right wall",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.923,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          }
+        ]
+      },
+      "shut": {
+        "worstVisualPenetrationM": -0.06,
+        "worstCase": {
+          "target": "centre",
+          "approach": "gallery_straight",
+          "stopXZ": [
+            0.0,
+            -70.5
+          ],
+          "passedThrough": false,
+          "collidedWith": [
+            "Far door slab (way on)"
+          ],
+          "nearestVisual": "visual_slab",
+          "skinToVisualClearanceM": -0.06
+        },
+        "rows": [
+          {
+            "target": "centre",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.0,
+              -70.5
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.06
+          },
+          {
+            "target": "centre",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.1523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "centre",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.1523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.0,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": 0.06
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.1366,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "centre",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.1366,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              -0.6757,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.0295
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              -0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.0311
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.8023,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              -0.65,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.483,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0007
+          },
+          {
+            "target": "left_shoulder",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.7866,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.6757,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.0295
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.8023,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.0311
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.65,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.2,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room right wall",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_shoulder",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.923,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              -0.5,
+              -70.5
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.06
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              -0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.0311
+          },
+          {
+            "target": "left_corner",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              -1.6523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              -0.5,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              0.6347,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "left_corner",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -1.6366,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_straight",
+            "stopXZ": [
+              0.5,
+              -70.5
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.06
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_diag_from_L",
+            "stopXZ": [
+              1.6523,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": -0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "gallery_diag_from_R",
+            "stopXZ": [
+              0.6741,
+              -70.4
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "visual_slab",
+            "skinToVisualClearanceM": -0.0311
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_straight",
+            "stopXZ": [
+              0.5,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Far door slab (way on)",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_diag_from_L",
+            "stopXZ": [
+              1.2,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room right wall",
+              "Key room far wall, part right of the openings"
+            ],
+            "nearestVisual": "wall_right",
+            "skinToVisualClearanceM": 0.0
+          },
+          {
+            "target": "right_corner",
+            "approach": "keyroom_diag_from_R",
+            "stopXZ": [
+              -0.923,
+              -69.8
+            ],
+            "passedThrough": false,
+            "collidedWith": [
+              "Key room far wall, part left of opening 1"
+            ],
+            "nearestVisual": "wall_left",
+            "skinToVisualClearanceM": 0.0
+          }
+        ]
+      }
+    }
+  }
+}
