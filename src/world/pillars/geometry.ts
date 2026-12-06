@@ -512,8 +512,7 @@ export function buildPillarsGeometry(
     { geometry: new THREE.BoxGeometry(0.24, 5.72, 0.14), matrix: makeTransform(2.96, -0.64, -52.93) },
     { geometry: new THREE.BoxGeometry(0.32, 0.4, 0.2), matrix: makeTransform(-2.98, -3.3, -52.9) },
     { geometry: new THREE.BoxGeometry(0.32, 0.4, 0.2), matrix: makeTransform(2.98, -3.3, -52.9) },
-    // Flush chamfered stone threshold sill bridging the z = -53.0 floor seam into the adjoining passage (aperture untouched)
-    { geometry: new THREE.BoxGeometry(2.86, 0.028, 0.22), matrix: makeTransform(0.0, -3.497, -52.96) },
+    // R10 narrow patch: proud threshold sill removed so the z = -53.0 floor seam stays flush with no raised lip or escape-sand clip
     // Inner reveal seam collars bridging the vertical joint between the pocket piers and the adjoining portal sleeve (outside x = ±1.40)
     { geometry: new THREE.BoxGeometry(0.08, 4.92, 0.18), matrix: makeTransform(-1.44, -1.04, -52.97) },
     { geometry: new THREE.BoxGeometry(0.08, 4.92, 0.18), matrix: makeTransform(1.44, -1.04, -52.97) },
