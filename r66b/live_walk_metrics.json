@@ -1,0 +1,159 @@
+{
+  "label": "south_wall_v1",
+  "environmentNote": "Headless Chromium SwiftShader software WebGL (software times, NOT hardware GPU performance)",
+  "ordinaryPlayNote": "Phase 1 uses mode=live, customCamera=null, clock.stepped=false, real DOM keyboard events (KeyW/ArrowRight)",
+  "loadMs": 7953.2,
+  "sceneAudit": {
+    "roomCullingEnabled": true,
+    "arch_south_wall": {
+      "name": "arch_south_wall",
+      "visible": true,
+      "frustumCulled": false,
+      "tris": 12,
+      "min": [
+        -4.4,
+        -3.5,
+        -70.2
+      ],
+      "max": [
+        4.4,
+        3,
+        -70
+      ]
+    },
+    "bk_keyroom_shell": {
+      "name": "bk_keyroom_shell",
+      "visible": true
+    },
+    "keyroom_walls_sandstone": {
+      "name": "keyroom_walls_sandstone",
+      "visible": false
+    }
+  },
+  "startState": {
+    "mode": "live",
+    "tier": "rough",
+    "clockStepped": false,
+    "customCameraActive": false,
+    "walker": {
+      "x": 0,
+      "y": -3.5,
+      "eyeY": -1.85,
+      "z": -69.2,
+      "yaw": 0,
+      "pitch": -0.04,
+      "areaId": "6"
+    }
+  },
+  "walkWallMs": 478429.4,
+  "totalFrames": 198,
+  "distanceWalkedM": 12.39,
+  "walkSnapshots": [
+    {
+      "name": "walk_01_keyroom_start",
+      "x": 0,
+      "eyeY": -1.85,
+      "z": -69.2,
+      "yaw": 0,
+      "pitch": -0.04,
+      "areaId": "6",
+      "tick": 16,
+      "triangles": null,
+      "calls": null
+    },
+    {
+      "name": "walk_02_in_gallery",
+      "x": 0,
+      "eyeY": -1.85,
+      "z": -75.267,
+      "yaw": 0,
+      "pitch": -0.04,
+      "areaId": "7",
+      "tick": 308,
+      "triangles": 971887,
+      "calls": 254
+    },
+    {
+      "name": "walk_03_keyboard_turn_south_wall",
+      "x": 0,
+      "eyeY": -1.85,
+      "z": -75.267,
+      "yaw": -3.1416,
+      "pitch": -0.04,
+      "areaId": "7",
+      "tick": 444,
+      "triangles": 211818,
+      "calls": 144
+    },
+    {
+      "name": "walk_04_doorway_approach",
+      "x": 0,
+      "eyeY": -1.85,
+      "z": -71.973,
+      "yaw": -3.1416,
+      "pitch": -0.04,
+      "areaId": "7",
+      "tick": 608,
+      "triangles": 211748,
+      "calls": 131
+    },
+    {
+      "name": "walk_05_doorway_throat",
+      "x": 0,
+      "eyeY": -1.85,
+      "z": -70.24,
+      "yaw": -3.1416,
+      "pitch": -0.04,
+      "areaId": "7",
+      "tick": 701,
+      "triangles": 211598,
+      "calls": 125
+    },
+    {
+      "name": "walk_06_returned_keyroom",
+      "x": 0,
+      "eyeY": -1.85,
+      "z": -68.94,
+      "yaw": -3.1416,
+      "pitch": -0.04,
+      "areaId": "6",
+      "tick": 773,
+      "triangles": 211542,
+      "calls": 120
+    }
+  ],
+  "overall": {
+    "softwareRafDeltaMs": {
+      "n": 197,
+      "min": 3.5,
+      "median": 2394.2,
+      "p95": 3022.8,
+      "mean": 2411.11,
+      "max": 6207.6
+    },
+    "softwareDrawLiveMs": {
+      "n": 198,
+      "min": 2.9,
+      "median": 5.8,
+      "p95": 14.9,
+      "mean": 38.86,
+      "max": 2597.4
+    },
+    "triangles": {
+      "n": 198,
+      "min": 211234,
+      "median": 265985,
+      "p95": 1146011,
+      "mean": 584945.63,
+      "max": 1147851
+    },
+    "calls": {
+      "n": 198,
+      "min": 52,
+      "median": 143,
+      "p95": 285,
+      "mean": 183.31,
+      "max": 289
+    }
+  }
+}

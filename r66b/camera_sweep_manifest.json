@@ -1,0 +1,43 @@
+{
+  "label": "south_wall_v1",
+  "note": "Phase 2 initialized-camera sweep & preserved standing look (separated from Phase 1 real keyboard walk/turn)",
+  "errors": [],
+  "captures": [
+    {
+      "file": "cam_01_standing_look_film.png",
+      "triangles": 1138736,
+      "calls": 252,
+      "sha256": "3b8a9ef08c516e13ea3b4663af3b2d70b3f53936a41853ba1b5f0db36869553a"
+    },
+    {
+      "file": "cam_02_standing_look_rough.png",
+      "triangles": 1138736,
+      "calls": 252,
+      "sha256": "8702b33a735429bfe1154f99d2f03053289a19de79d9b4152552ebfb52f078e5"
+    },
+    {
+      "file": "cam_03_sweep_south_center.png",
+      "triangles": 356311,
+      "calls": 134,
+      "sha256": "31ce491a7544e16699a66fba4bb44ed483e7ec53113f0acb4011077c3d16c882"
+    },
+    {
+      "file": "cam_04_sweep_south_left_wing.png",
+      "triangles": 227557,
+      "calls": 124,
+      "sha256": "42ff0da83a2aff581bec7503681aa7c7bc719d4975f73725e0df2ba0d758f71b"
+    },
+    {
+      "file": "cam_05_sweep_south_right_wing.png",
+      "triangles": 318505,
+      "calls": 130,
+      "sha256": "68ce420d7fc4e182da68c82e0351c5edfc0a48f1474e9af4bc9b5950c7bcded5"
+    },
+    {
+      "file": "cam_06_sweep_keyroom_side.png",
+      "triangles": 1149938,
+      "calls": 270,
+      "sha256": "06238eb1848abfdc133c96594387468d6588a2016e6f5bd2b041c2e40969c0f3"
+    }
+  ]
+}

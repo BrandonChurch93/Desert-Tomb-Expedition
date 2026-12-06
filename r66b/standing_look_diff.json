@@ -1,0 +1,9 @@
+{
+  "mainControl": "/dev/shm/gallery_weathering_r64b/main_baseline/standing_look_film.png",
+  "fixStandingLook": "/dev/shm/gallery_south_wall_r66b/south_wall_v1/cam_01_standing_look_film.png",
+  "dims": "1280x720",
+  "changedPixels": 208648,
+  "changedPct": 22.6398,
+  "maxChannelDiff": 96,
+  "meanAbsChannelDiff": 0.8572
+}
