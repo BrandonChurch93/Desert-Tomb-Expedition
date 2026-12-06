@@ -25,6 +25,10 @@ import {
   type BlenderAssetIo,
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
+import {
+  attachTreasuryFallenFigure,
+  type LoadedTreasuryFallenFigure,
+} from './fallenFigureAsset';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -61,6 +65,7 @@ export interface TreasuryUnitResult {
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
   readonly blenderReady: Promise<boolean>;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
+  readonly getFallenFigureAsset: () => LoadedTreasuryFallenFigure | null;
 }
 
 /**
@@ -257,18 +262,28 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
 
   let blenderAsset: LoadedBlenderAsset | null = null;
+  let fallenFigureAsset: LoadedTreasuryFallenFigure | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
-  const blenderReady = attachBlenderAsset(group, TREASURY_ASSET, blenderIo).then((asset) => {
-    if (asset && disposed) asset.dispose();
-    blenderAsset = disposed ? null : asset;
-    return blenderAsset !== null;
-  });
+  const blenderReady = Promise.all([
+    attachBlenderAsset(group, TREASURY_ASSET, blenderIo).then((asset) => {
+      if (asset && disposed) asset.dispose();
+      blenderAsset = disposed ? null : asset;
+      return blenderAsset !== null;
+    }),
+    attachTreasuryFallenFigure(group, atlas, blenderIo).then((figure) => {
+      if (figure && disposed) figure.dispose();
+      fallenFigureAsset = disposed ? null : figure;
+      return fallenFigureAsset !== null;
+    }),
+  ]).then(([mainLoaded]) => mainLoaded);
 
   const dispose = (): void => {
     disposed = true;
     blenderAsset?.dispose();
     blenderAsset = null;
+    fallenFigureAsset?.dispose();
+    fallenFigureAsset = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -287,6 +302,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setWallBrushed,
     blenderReady,
     getBlenderAsset: () => blenderAsset,
+    getFallenFigureAsset: () => fallenFigureAsset,
   };
 }
 

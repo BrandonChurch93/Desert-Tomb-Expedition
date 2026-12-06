@@ -1,0 +1,152 @@
+// Drop-in loader for the Side Treasury (Area 4a) fallen gold royal statue GLB.
+// Replaces only the code-built `treasury_toppled_statue` stand-in after a clean load;
+// leaves the working hero chest, scorpion jewel, floor, walls, vessels, and wheel intact.
+// Safe fallback: when the GLB cannot be read or blenderAssets is disabled, nothing is hidden.
+
+import * as THREE from 'three';
+import { PILLARS_TREASURY_BASE_URL, type BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
+import type { TreasuryTextureAtlas } from './textures';
+
+export const TREASURY_FALLEN_FIGURE_ID = 'treasury_fallen_figure';
+export const TREASURY_FALLEN_FIGURE_URL = `${PILLARS_TREASURY_BASE_URL}/${TREASURY_FALLEN_FIGURE_ID}.glb`;
+export const TREASURY_FALLEN_FIGURE_REPLACES = 'treasury_toppled_statue';
+export const TREASURY_FALLEN_FIGURE_PART_ID = 'treasury.small-gold-statue-with-a-rayed-crown-toppled-aga';
+
+/**
+ * Triangle-checked load-path placement against `treasury.glb` north carved wall (z = -42.2500 m),
+ * stone floor (y = -3.5000 m), and tilted spoked wheel torus ([8.832, -3.0, -41.95], R = 0.455 m):
+ * - Upper back/scapula rests flush on carved wall (0.000 m gap, crown +2.56 cm clear of wall).
+ * - Planted right sole rests flat on floor (0.000 m gap, 6.88 cm contact span).
+ * - Bronze spoked wheel cleared cleanly (+3.93 cm).
+ */
+export const TREASURY_FALLEN_FIGURE_POSE = {
+  footPivot: [9.76, -3.463, -41.8606] as const,
+  rotationOrder: 'XYZ' as const,
+  rotRad: [-0.22, -0.12, 0.32] as const,
+} as const;
+
+export interface LoadedTreasuryFallenFigure {
+  readonly id: string;
+  readonly url: string;
+  readonly object: THREE.Object3D;
+  readonly material: THREE.MeshStandardMaterial;
+  readonly triangles: number;
+  readonly drawCalls: number;
+  readonly materials: number;
+  readonly hidden: readonly THREE.Object3D[];
+  readonly dispose: () => void;
+}
+
+function triangleCount(g: THREE.BufferGeometry): number {
+  if (g.index) return g.index.count / 3;
+  const pos = g.attributes.position;
+  return pos ? pos.count / 3 : 0;
+}
+
+/**
+ * Loads `treasury_fallen_figure.glb` exactly once via `io.loadGlb`, configures its localized
+ * antique yellow-gold PBR material using the existing treasury hammered-gold maps (no lighting,
+ * exposure, or global material changes), and hides only `treasury_toppled_statue` after a clean load.
+ */
+export async function attachTreasuryFallenFigure(
+  group: THREE.Group,
+  atlas: TreasuryTextureAtlas,
+  io: BlenderAssetIo | null,
+): Promise<LoadedTreasuryFallenFigure | null> {
+  if (!io) return null;
+
+  let root: THREE.Object3D;
+  try {
+    root = await io.loadGlb(TREASURY_FALLEN_FIGURE_URL);
+  } catch (err) {
+    console.warn(`[treasury] Fallen figure asset not loaded; stand-in stays visible. ${String(err)}`);
+    return null;
+  }
+
+  let hasVertexColors = false;
+  let triangles = 0;
+  let drawCalls = 0;
+  const geometries: THREE.BufferGeometry[] = [];
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    if (mesh.geometry.getAttribute('color')) hasVertexColors = true;
+    triangles += triangleCount(mesh.geometry);
+    drawCalls += 1;
+    geometries.push(mesh.geometry);
+  });
+
+  if (drawCalls === 0) {
+    console.warn(`[treasury] ${TREASURY_FALLEN_FIGURE_URL} holds no mesh; stand-in stays visible.`);
+    return null;
+  }
+
+  // Localized antique yellow-gold finish tuned to match adjacent yellow vessels under existing room light.
+  const material = new THREE.MeshStandardMaterial({
+    name: `${TREASURY_FALLEN_FIGURE_ID}_antique_gold`,
+    map: atlas.hammeredGold.map,
+    roughnessMap: atlas.hammeredGold.roughnessMap,
+    bumpMap: atlas.hammeredGold.bumpMap,
+    bumpScale: 0.018,
+    color: new THREE.Color('#f2ff9e'),
+    roughness: 0.42,
+    metalness: 0.56,
+    vertexColors: hasVertexColors,
+  });
+
+  root.name = `blender_asset_${TREASURY_FALLEN_FIGURE_ID}`;
+  root.position.set(...TREASURY_FALLEN_FIGURE_POSE.footPivot);
+  root.rotation.order = TREASURY_FALLEN_FIGURE_POSE.rotationOrder;
+  root.rotation.set(...TREASURY_FALLEN_FIGURE_POSE.rotRad);
+
+  root.traverse((o) => {
+    o.userData = {
+      ...o.userData,
+      unit: 'treasury',
+      areaId: '4a',
+      kind: 'blender-asset',
+      blenderAsset: TREASURY_FALLEN_FIGURE_ID,
+      partId: TREASURY_FALLEN_FIGURE_PART_ID,
+      standin: false,
+      isStandIn: false,
+    };
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.material = material;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+  });
+
+  // Replace ONLY the original treasury-figure stand-in after clean load.
+  const hidden: THREE.Object3D[] = [];
+  group.traverse((o) => {
+    if (o.name === TREASURY_FALLEN_FIGURE_REPLACES) {
+      o.visible = false;
+      o.userData = { ...o.userData, replacedByBlenderAsset: TREASURY_FALLEN_FIGURE_ID };
+      hidden.push(o);
+    }
+  });
+
+  group.add(root);
+
+  let disposed = false;
+  const dispose = (): void => {
+    if (disposed) return;
+    disposed = true;
+    if (root.parent === group) group.remove(root);
+    for (const g of geometries) g.dispose();
+    material.dispose();
+  };
+
+  return {
+    id: TREASURY_FALLEN_FIGURE_ID,
+    url: TREASURY_FALLEN_FIGURE_URL,
+    object: root,
+    material,
+    triangles,
+    drawCalls,
+    materials: 1,
+    hidden,
+    dispose,
+  };
+}

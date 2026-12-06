@@ -198,11 +198,12 @@ describe('Blender-built Hall of Pillars + Treasury assets', () => {
     for (const n of HALL_PILLARS_ASSET.replaces) expect(pillars.group.getObjectByName(n)!.visible).toBe(false);
     for (const n of TREASURY_ASSET.replaces) expect(treasury.group.getObjectByName(n)!.visible).toBe(false);
     const figure = treasury.group.getObjectByName('treasury_toppled_statue')!;
-    expect(figure.visible).toBe(true);
+    expect(figure.visible).toBe(false);
     expect(figure.userData.standin).toBe(true);
-    expect(figure.userData.replacedByBlenderAsset).toBeUndefined();
+    expect(figure.userData.replacedByBlenderAsset).toBe('treasury_fallen_figure');
     expect(pillars.group.getObjectByName('blender_asset_hall_pillars')).toBeDefined();
     expect(treasury.group.getObjectByName('blender_asset_treasury')).toBeDefined();
+    expect(treasury.group.getObjectByName('blender_asset_treasury_fallen_figure')).toBeDefined();
     // the moving parts and the fire stay the code-built unit's
     expect(pillars.group.getObjectByName('pillars_far_door_left_pivot')).toBeDefined();
     expect(treasury.group.getObjectByName('treasury_hero_chest_lid_pivot')).toBeDefined();
