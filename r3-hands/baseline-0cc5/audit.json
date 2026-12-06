@@ -1,0 +1,3744 @@
+{
+  "01_carry_hands_test": {
+    "audit": {
+      "left": {
+        "explorer_cuff_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2763,
+          "camZRange": [
+            -0.4457,
+            -0.2634
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 672,
+          "nearClipped": 0,
+          "proxVerts": 84,
+          "proxVisibleInViewport": 49,
+          "proxNearClipped": 0
+        },
+        "explorer_wrist_wrap_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.117,
+          "camZRange": [
+            -0.4936,
+            -0.4177
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 88,
+          "nearClipped": 0,
+          "proxVerts": 44,
+          "proxVisibleInViewport": 44,
+          "proxNearClipped": 0
+        },
+        "explorer_palm_mesh_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0812,
+          "camZRange": [
+            -0.6234,
+            -0.4544
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1980,
+          "nearClipped": 0,
+          "proxVerts": 72,
+          "proxVisibleInViewport": 72,
+          "proxNearClipped": 0
+        },
+        "finger_left_index_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0092,
+          "camZRange": [
+            -0.638,
+            -0.6035
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_index_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0079,
+          "camZRange": [
+            -0.6367,
+            -0.6001
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_middle_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0095,
+          "camZRange": [
+            -0.6313,
+            -0.5985
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_middle_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0082,
+          "camZRange": [
+            -0.63,
+            -0.5859
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_ring_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.009,
+          "camZRange": [
+            -0.622,
+            -0.5944
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_ring_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0077,
+          "camZRange": [
+            -0.6208,
+            -0.578
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_pinky_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0078,
+          "camZRange": [
+            -0.6125,
+            -0.5914
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_pinky_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0067,
+          "camZRange": [
+            -0.6116,
+            -0.5753
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_thumb_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0112,
+          "camZRange": [
+            -0.599,
+            -0.5528
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_thumb_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0098,
+          "camZRange": [
+            -0.5949,
+            -0.5752
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "torch_wood_shaft": {
+          "materialSide": 0,
+          "maxLocalZ": 0.022,
+          "camZRange": [
+            -0.6598,
+            -0.5221
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 163,
+          "nearClipped": 0,
+          "proxVerts": 54,
+          "proxVisibleInViewport": 30,
+          "proxNearClipped": 0
+        },
+        "torch_leather_grip": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0339,
+          "camZRange": [
+            -0.6083,
+            -0.4983
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 840,
+          "nearClipped": 0,
+          "proxVerts": 236,
+          "proxVisibleInViewport": 15,
+          "proxNearClipped": 0
+        },
+        "torch_brass_collars": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0325,
+          "camZRange": [
+            -0.6775,
+            -0.5225
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1368,
+          "nearClipped": 0,
+          "proxVerts": 240,
+          "proxVisibleInViewport": 220,
+          "proxNearClipped": 0
+        },
+        "torch_oil_linen_head": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0531,
+          "camZRange": [
+            -0.7341,
+            -0.6131
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 168,
+          "nearClipped": 0,
+          "proxVerts": 22,
+          "proxVisibleInViewport": 22,
+          "proxNearClipped": 0
+        },
+        "torch_iron_cage": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0641,
+          "camZRange": [
+            -0.7404,
+            -0.5906
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 5076,
+          "nearClipped": 0,
+          "proxVerts": 534,
+          "proxVisibleInViewport": 534,
+          "proxNearClipped": 0
+        },
+        "torch_ember_bed": {
+          "materialSide": 0,
+          "maxLocalZ": 0.014,
+          "camZRange": [
+            -0.6631,
+            -0.637
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 63,
+          "nearClipped": 0,
+          "proxVerts": 48,
+          "proxVisibleInViewport": 48,
+          "proxNearClipped": 0
+        },
+        "torch_flame_outer": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0385,
+          "camZRange": [
+            -0.7093,
+            -0.6247
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 841,
+          "nearClipped": 0,
+          "proxVerts": 128,
+          "proxVisibleInViewport": 128,
+          "proxNearClipped": 0
+        },
+        "torch_flame_core": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0213,
+          "camZRange": [
+            -0.69,
+            -0.6403
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 575,
+          "nearClipped": 0,
+          "proxVerts": 205,
+          "proxVisibleInViewport": 205,
+          "proxNearClipped": 0
+        },
+        "torch_smoke_plume": {
+          "materialSide": 2,
+          "maxLocalZ": 0.0423,
+          "camZRange": [
+            -0.7285,
+            -0.6339
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 5808,
+          "nearClipped": 0,
+          "proxVerts": 486,
+          "proxVisibleInViewport": 486,
+          "proxNearClipped": 0
+        },
+        "unnamed": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0009,
+          "camZRange": [
+            -0.6763,
+            -0.6741
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 42,
+          "nearClipped": 0,
+          "proxVerts": 42,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "hero_torch": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0463,
+          "camZRange": [
+            -0.7006,
+            -0.4897
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7309,
+          "nearClipped": 0,
+          "proxVerts": 620,
+          "proxVisibleInViewport": 620,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_canvas_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.22,
+          "camZRange": [
+            -0.4457,
+            -0.2972
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 2177,
+          "nearClipped": 0,
+          "proxVerts": 130,
+          "proxVisibleInViewport": 8,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_leather_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.104,
+          "camZRange": [
+            -0.5027,
+            -0.4149
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1140,
+          "nearClipped": 0,
+          "proxVerts": 285,
+          "proxVisibleInViewport": 133,
+          "proxNearClipped": 0
+        },
+        "explorer_hand_skin_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2684,
+          "camZRange": [
+            -0.6902,
+            -0.2557
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7834,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        }
+      },
+      "right": {
+        "explorer_cuff_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2762,
+          "camZRange": [
+            -0.4276,
+            -0.2437
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 672,
+          "nearClipped": 0,
+          "proxVerts": 84,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "explorer_wrist_wrap_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.117,
+          "camZRange": [
+            -0.4737,
+            -0.3978
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 88,
+          "nearClipped": 0,
+          "proxVerts": 44,
+          "proxVisibleInViewport": 44,
+          "proxNearClipped": 0
+        },
+        "explorer_palm_mesh_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0811,
+          "camZRange": [
+            -0.603,
+            -0.4342
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1980,
+          "nearClipped": 0,
+          "proxVerts": 72,
+          "proxVisibleInViewport": 72,
+          "proxNearClipped": 0
+        },
+        "finger_right_index_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0092,
+          "camZRange": [
+            -0.6204,
+            -0.583
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_index_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0079,
+          "camZRange": [
+            -0.6192,
+            -0.5821
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_middle_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0095,
+          "camZRange": [
+            -0.6152,
+            -0.578
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_middle_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0082,
+          "camZRange": [
+            -0.6139,
+            -0.5703
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_ring_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.009,
+          "camZRange": [
+            -0.6061,
+            -0.5739
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_ring_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0077,
+          "camZRange": [
+            -0.6049,
+            -0.5627
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_pinky_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0078,
+          "camZRange": [
+            -0.5964,
+            -0.5709
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_pinky_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0067,
+          "camZRange": [
+            -0.5953,
+            -0.5599
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_thumb_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0112,
+          "camZRange": [
+            -0.5808,
+            -0.5335
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_thumb_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0098,
+          "camZRange": [
+            -0.576,
+            -0.5541
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "prybar_forged_iron": {
+          "materialSide": 0,
+          "maxLocalZ": 0.1221,
+          "camZRange": [
+            -0.6016,
+            -0.4823
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1032,
+          "nearClipped": 0,
+          "proxVerts": 98,
+          "proxVisibleInViewport": 98,
+          "proxNearClipped": 0
+        },
+        "prybar_worn_edges": {
+          "materialSide": 0,
+          "maxLocalZ": 0.1221,
+          "camZRange": [
+            -0.597,
+            -0.482
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 144,
+          "nearClipped": 0,
+          "proxVerts": 72,
+          "proxVisibleInViewport": 72,
+          "proxNearClipped": 0
+        },
+        "prybar_cord_wrap": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0161,
+          "camZRange": [
+            -0.6023,
+            -0.5651
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 167,
+          "nearClipped": 0,
+          "proxVerts": 66,
+          "proxVisibleInViewport": 37,
+          "proxNearClipped": 0
+        },
+        "prybar_belt_loop": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0234,
+          "camZRange": [
+            -0.6125,
+            -0.563
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 504,
+          "nearClipped": 0,
+          "proxVerts": 180,
+          "proxVisibleInViewport": 180,
+          "proxNearClipped": 0
+        },
+        "hero_prybar": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0778,
+          "camZRange": [
+            -0.6284,
+            -0.5177
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 4627,
+          "nearClipped": 0,
+          "proxVerts": 282,
+          "proxVisibleInViewport": 282,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_canvas_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.22,
+          "camZRange": [
+            -0.4432,
+            -0.2874
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 2177,
+          "nearClipped": 0,
+          "proxVerts": 130,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_leather_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.104,
+          "camZRange": [
+            -0.4991,
+            -0.4055
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1140,
+          "nearClipped": 0,
+          "proxVerts": 285,
+          "proxVisibleInViewport": 140,
+          "proxNearClipped": 0
+        },
+        "explorer_hand_skin_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2684,
+          "camZRange": [
+            -0.6805,
+            -0.2446
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7834,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        }
+      }
+    },
+    "renderCalls": 998,
+    "triangles": 5195871
+  },
+  "02_keyroom_exit_player": {
+    "audit": {
+      "left": {
+        "explorer_cuff_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2763,
+          "camZRange": [
+            -0.4481,
+            -0.2646
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 672,
+          "nearClipped": 0,
+          "proxVerts": 84,
+          "proxVisibleInViewport": 84,
+          "proxNearClipped": 0
+        },
+        "explorer_wrist_wrap_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.117,
+          "camZRange": [
+            -0.4954,
+            -0.4176
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 88,
+          "nearClipped": 0,
+          "proxVerts": 44,
+          "proxVisibleInViewport": 44,
+          "proxNearClipped": 0
+        },
+        "explorer_palm_mesh_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0812,
+          "camZRange": [
+            -0.6229,
+            -0.4541
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1980,
+          "nearClipped": 0,
+          "proxVerts": 72,
+          "proxVisibleInViewport": 72,
+          "proxNearClipped": 0
+        },
+        "finger_left_index_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0092,
+          "camZRange": [
+            -0.6348,
+            -0.603
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_index_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0079,
+          "camZRange": [
+            -0.6336,
+            -0.595
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_middle_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0095,
+          "camZRange": [
+            -0.6277,
+            -0.5981
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_middle_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0082,
+          "camZRange": [
+            -0.6264,
+            -0.5806
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_ring_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.009,
+          "camZRange": [
+            -0.6186,
+            -0.594
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_ring_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0077,
+          "camZRange": [
+            -0.6175,
+            -0.5733
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_pinky_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0078,
+          "camZRange": [
+            -0.6098,
+            -0.5909
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_pinky_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0067,
+          "camZRange": [
+            -0.6089,
+            -0.5716
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_thumb_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0112,
+          "camZRange": [
+            -0.5973,
+            -0.5523
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_thumb_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0098,
+          "camZRange": [
+            -0.5933,
+            -0.5725
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "torch_wood_shaft": {
+          "materialSide": 0,
+          "maxLocalZ": 0.022,
+          "camZRange": [
+            -0.6649,
+            -0.5035
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 163,
+          "nearClipped": 0,
+          "proxVerts": 54,
+          "proxVisibleInViewport": 36,
+          "proxNearClipped": 0
+        },
+        "torch_leather_grip": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0339,
+          "camZRange": [
+            -0.601,
+            -0.4783
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 840,
+          "nearClipped": 0,
+          "proxVerts": 236,
+          "proxVisibleInViewport": 21,
+          "proxNearClipped": 0
+        },
+        "torch_brass_collars": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0325,
+          "camZRange": [
+            -0.6841,
+            -0.5028
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1368,
+          "nearClipped": 0,
+          "proxVerts": 240,
+          "proxVisibleInViewport": 220,
+          "proxNearClipped": 0
+        },
+        "torch_oil_linen_head": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0531,
+          "camZRange": [
+            -0.7492,
+            -0.6213
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 168,
+          "nearClipped": 0,
+          "proxVerts": 22,
+          "proxVisibleInViewport": 22,
+          "proxNearClipped": 0
+        },
+        "torch_iron_cage": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0641,
+          "camZRange": [
+            -0.7545,
+            -0.5993
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 5076,
+          "nearClipped": 0,
+          "proxVerts": 534,
+          "proxVisibleInViewport": 534,
+          "proxNearClipped": 0
+        },
+        "torch_ember_bed": {
+          "materialSide": 0,
+          "maxLocalZ": 0.014,
+          "camZRange": [
+            -0.6714,
+            -0.6449
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 63,
+          "nearClipped": 0,
+          "proxVerts": 48,
+          "proxVisibleInViewport": 48,
+          "proxNearClipped": 0
+        },
+        "torch_flame_outer": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0385,
+          "camZRange": [
+            -0.724,
+            -0.6359
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 841,
+          "nearClipped": 0,
+          "proxVerts": 128,
+          "proxVisibleInViewport": 128,
+          "proxNearClipped": 0
+        },
+        "torch_flame_core": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0213,
+          "camZRange": [
+            -0.7029,
+            -0.6512
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 575,
+          "nearClipped": 0,
+          "proxVerts": 205,
+          "proxVisibleInViewport": 205,
+          "proxNearClipped": 0
+        },
+        "torch_smoke_plume": {
+          "materialSide": 2,
+          "maxLocalZ": 0.0423,
+          "camZRange": [
+            -0.75,
+            -0.6486
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 5808,
+          "nearClipped": 0,
+          "proxVerts": 486,
+          "proxVisibleInViewport": 486,
+          "proxNearClipped": 0
+        },
+        "unnamed": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0009,
+          "camZRange": [
+            -0.6988,
+            -0.6967
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 42,
+          "nearClipped": 0,
+          "proxVerts": 42,
+          "proxVisibleInViewport": 42,
+          "proxNearClipped": 0
+        },
+        "hero_torch": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0463,
+          "camZRange": [
+            -0.7095,
+            -0.4608
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7309,
+          "nearClipped": 0,
+          "proxVerts": 620,
+          "proxVisibleInViewport": 620,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_canvas_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.22,
+          "camZRange": [
+            -0.4433,
+            -0.2928
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 2177,
+          "nearClipped": 0,
+          "proxVerts": 130,
+          "proxVisibleInViewport": 64,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_leather_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.104,
+          "camZRange": [
+            -0.4995,
+            -0.4098
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1140,
+          "nearClipped": 0,
+          "proxVerts": 285,
+          "proxVisibleInViewport": 285,
+          "proxNearClipped": 0
+        },
+        "explorer_hand_skin_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2684,
+          "camZRange": [
+            -0.6839,
+            -0.2516
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7834,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 9,
+          "proxNearClipped": 0
+        }
+      },
+      "right": {
+        "explorer_cuff_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2762,
+          "camZRange": [
+            -0.4303,
+            -0.2447
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 672,
+          "nearClipped": 0,
+          "proxVerts": 84,
+          "proxVisibleInViewport": 25,
+          "proxNearClipped": 0
+        },
+        "explorer_wrist_wrap_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.117,
+          "camZRange": [
+            -0.4758,
+            -0.3977
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 88,
+          "nearClipped": 0,
+          "proxVerts": 44,
+          "proxVisibleInViewport": 44,
+          "proxNearClipped": 0
+        },
+        "explorer_palm_mesh_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0811,
+          "camZRange": [
+            -0.6023,
+            -0.434
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1980,
+          "nearClipped": 0,
+          "proxVerts": 72,
+          "proxVisibleInViewport": 72,
+          "proxNearClipped": 0
+        },
+        "finger_right_index_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0092,
+          "camZRange": [
+            -0.641,
+            -0.5823
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_index_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0079,
+          "camZRange": [
+            -0.6731,
+            -0.624
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_middle_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0095,
+          "camZRange": [
+            -0.6411,
+            -0.5772
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_middle_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0082,
+          "camZRange": [
+            -0.6753,
+            -0.6236
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_ring_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.009,
+          "camZRange": [
+            -0.6316,
+            -0.5727
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_ring_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0077,
+          "camZRange": [
+            -0.6602,
+            -0.6151
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_pinky_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0078,
+          "camZRange": [
+            -0.617,
+            -0.5695
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_pinky_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0067,
+          "camZRange": [
+            -0.6365,
+            -0.6027
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_thumb_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0112,
+          "camZRange": [
+            -0.5947,
+            -0.5365
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_thumb_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0098,
+          "camZRange": [
+            -0.6199,
+            -0.573
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_canvas_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.22,
+          "camZRange": [
+            -0.4544,
+            -0.3009
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 2177,
+          "nearClipped": 0,
+          "proxVerts": 130,
+          "proxVisibleInViewport": 87,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_leather_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.104,
+          "camZRange": [
+            -0.5086,
+            -0.4151
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1140,
+          "nearClipped": 0,
+          "proxVerts": 285,
+          "proxVisibleInViewport": 285,
+          "proxNearClipped": 0
+        },
+        "explorer_hand_skin_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2684,
+          "camZRange": [
+            -0.6854,
+            -0.2656
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7834,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 23,
+          "proxNearClipped": 0
+        }
+      }
+    },
+    "renderCalls": 1616,
+    "triangles": 9285837
+  },
+  "03_upper_body_turn": {
+    "audit": {
+      "left": {
+        "explorer_cuff_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2763,
+          "camZRange": [
+            -0.4663,
+            -0.2785
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 672,
+          "nearClipped": 0,
+          "proxVerts": 84,
+          "proxVisibleInViewport": 84,
+          "proxNearClipped": 0
+        },
+        "explorer_wrist_wrap_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.117,
+          "camZRange": [
+            -0.5078,
+            -0.4203
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 88,
+          "nearClipped": 0,
+          "proxVerts": 44,
+          "proxVisibleInViewport": 44,
+          "proxNearClipped": 0
+        },
+        "explorer_palm_mesh_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0812,
+          "camZRange": [
+            -0.6227,
+            -0.4552
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1980,
+          "nearClipped": 0,
+          "proxVerts": 72,
+          "proxVisibleInViewport": 72,
+          "proxNearClipped": 0
+        },
+        "finger_left_index_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0092,
+          "camZRange": [
+            -0.6342,
+            -0.6034
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_index_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0079,
+          "camZRange": [
+            -0.6331,
+            -0.5966
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_middle_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0095,
+          "camZRange": [
+            -0.6232,
+            -0.5944
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_middle_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0082,
+          "camZRange": [
+            -0.6223,
+            -0.5787
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_ring_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.009,
+          "camZRange": [
+            -0.6103,
+            -0.5861
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_ring_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0077,
+          "camZRange": [
+            -0.6095,
+            -0.5674
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_pinky_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0078,
+          "camZRange": [
+            -0.598,
+            -0.5793
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_pinky_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0067,
+          "camZRange": [
+            -0.5972,
+            -0.562
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_thumb_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0112,
+          "camZRange": [
+            -0.6103,
+            -0.5609
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_thumb_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0098,
+          "camZRange": [
+            -0.6125,
+            -0.5885
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "torch_wood_shaft": {
+          "materialSide": 0,
+          "maxLocalZ": 0.022,
+          "camZRange": [
+            -0.6517,
+            -0.5104
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 163,
+          "nearClipped": 0,
+          "proxVerts": 54,
+          "proxVisibleInViewport": 36,
+          "proxNearClipped": 0
+        },
+        "torch_leather_grip": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0339,
+          "camZRange": [
+            -0.5985,
+            -0.4867
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 840,
+          "nearClipped": 0,
+          "proxVerts": 236,
+          "proxVisibleInViewport": 21,
+          "proxNearClipped": 0
+        },
+        "torch_brass_collars": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0325,
+          "camZRange": [
+            -0.6693,
+            -0.512
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1368,
+          "nearClipped": 0,
+          "proxVerts": 240,
+          "proxVisibleInViewport": 220,
+          "proxNearClipped": 0
+        },
+        "torch_oil_linen_head": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0531,
+          "camZRange": [
+            -0.727,
+            -0.6054
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 168,
+          "nearClipped": 0,
+          "proxVerts": 22,
+          "proxVisibleInViewport": 22,
+          "proxNearClipped": 0
+        },
+        "torch_iron_cage": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0641,
+          "camZRange": [
+            -0.7337,
+            -0.5871
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 5076,
+          "nearClipped": 0,
+          "proxVerts": 534,
+          "proxVisibleInViewport": 534,
+          "proxNearClipped": 0
+        },
+        "torch_ember_bed": {
+          "materialSide": 0,
+          "maxLocalZ": 0.014,
+          "camZRange": [
+            -0.6554,
+            -0.6289
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 63,
+          "nearClipped": 0,
+          "proxVerts": 48,
+          "proxVisibleInViewport": 48,
+          "proxNearClipped": 0
+        },
+        "torch_flame_outer": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0385,
+          "camZRange": [
+            -0.704,
+            -0.6186
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 841,
+          "nearClipped": 0,
+          "proxVerts": 128,
+          "proxVisibleInViewport": 128,
+          "proxNearClipped": 0
+        },
+        "torch_flame_core": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0213,
+          "camZRange": [
+            -0.6838,
+            -0.6343
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 575,
+          "nearClipped": 0,
+          "proxVerts": 205,
+          "proxVisibleInViewport": 205,
+          "proxNearClipped": 0
+        },
+        "torch_smoke_plume": {
+          "materialSide": 2,
+          "maxLocalZ": 0.0423,
+          "camZRange": [
+            -0.7334,
+            -0.6314
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 5808,
+          "nearClipped": 0,
+          "proxVerts": 486,
+          "proxVisibleInViewport": 486,
+          "proxNearClipped": 0
+        },
+        "unnamed": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0009,
+          "camZRange": [
+            -0.6709,
+            -0.6686
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 42,
+          "nearClipped": 0,
+          "proxVerts": 42,
+          "proxVisibleInViewport": 42,
+          "proxNearClipped": 0
+        },
+        "hero_torch": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0463,
+          "camZRange": [
+            -0.6935,
+            -0.4746
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7309,
+          "nearClipped": 0,
+          "proxVerts": 620,
+          "proxVisibleInViewport": 620,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_canvas_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.22,
+          "camZRange": [
+            -0.4462,
+            -0.2844
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 2177,
+          "nearClipped": 0,
+          "proxVerts": 130,
+          "proxVisibleInViewport": 81,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_leather_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.104,
+          "camZRange": [
+            -0.4945,
+            -0.4013
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1140,
+          "nearClipped": 0,
+          "proxVerts": 285,
+          "proxVisibleInViewport": 285,
+          "proxNearClipped": 0
+        },
+        "explorer_hand_skin_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2684,
+          "camZRange": [
+            -0.674,
+            -0.2581
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7834,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 25,
+          "proxNearClipped": 0
+        }
+      },
+      "right": {
+        "explorer_cuff_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2762,
+          "camZRange": [
+            -0.4261,
+            -0.2432
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 672,
+          "nearClipped": 0,
+          "proxVerts": 84,
+          "proxVisibleInViewport": 59,
+          "proxNearClipped": 0
+        },
+        "explorer_wrist_wrap_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.117,
+          "camZRange": [
+            -0.4731,
+            -0.3977
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 88,
+          "nearClipped": 0,
+          "proxVerts": 44,
+          "proxVisibleInViewport": 44,
+          "proxNearClipped": 0
+        },
+        "explorer_palm_mesh_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0811,
+          "camZRange": [
+            -0.6035,
+            -0.4345
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1980,
+          "nearClipped": 0,
+          "proxVerts": 72,
+          "proxVisibleInViewport": 72,
+          "proxNearClipped": 0
+        },
+        "finger_right_index_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0092,
+          "camZRange": [
+            -0.6416,
+            -0.5832
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_index_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0079,
+          "camZRange": [
+            -0.6724,
+            -0.6247
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_middle_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0095,
+          "camZRange": [
+            -0.6416,
+            -0.5782
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_middle_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0082,
+          "camZRange": [
+            -0.6737,
+            -0.6241
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_ring_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.009,
+          "camZRange": [
+            -0.632,
+            -0.5739
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_ring_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0077,
+          "camZRange": [
+            -0.6585,
+            -0.6156
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_pinky_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0078,
+          "camZRange": [
+            -0.6174,
+            -0.571
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_pinky_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0067,
+          "camZRange": [
+            -0.635,
+            -0.6031
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_thumb_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0112,
+          "camZRange": [
+            -0.5933,
+            -0.5356
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_thumb_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0098,
+          "camZRange": [
+            -0.6175,
+            -0.5713
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_canvas_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.22,
+          "camZRange": [
+            -0.4531,
+            -0.2977
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 2177,
+          "nearClipped": 0,
+          "proxVerts": 130,
+          "proxVisibleInViewport": 113,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_leather_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.104,
+          "camZRange": [
+            -0.5079,
+            -0.4151
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1140,
+          "nearClipped": 0,
+          "proxVerts": 285,
+          "proxVisibleInViewport": 285,
+          "proxNearClipped": 0
+        },
+        "explorer_hand_skin_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2684,
+          "camZRange": [
+            -0.685,
+            -0.2607
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7834,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 33,
+          "proxNearClipped": 0
+        }
+      }
+    },
+    "renderCalls": 2230,
+    "triangles": 13374747
+  },
+  "04_burial_dip_player": {
+    "audit": {
+      "left": {
+        "explorer_cuff_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2763,
+          "camZRange": [
+            -0.5642,
+            -0.3748
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 672,
+          "nearClipped": 0,
+          "proxVerts": 84,
+          "proxVisibleInViewport": 84,
+          "proxNearClipped": 0
+        },
+        "explorer_wrist_wrap_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.117,
+          "camZRange": [
+            -0.602,
+            -0.5125
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 88,
+          "nearClipped": 0,
+          "proxVerts": 44,
+          "proxVisibleInViewport": 44,
+          "proxNearClipped": 0
+        },
+        "explorer_palm_mesh_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0812,
+          "camZRange": [
+            -0.7039,
+            -0.5459
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1980,
+          "nearClipped": 0,
+          "proxVerts": 72,
+          "proxVisibleInViewport": 72,
+          "proxNearClipped": 0
+        },
+        "finger_left_index_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0092,
+          "camZRange": [
+            -0.7014,
+            -0.6818
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_index_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0079,
+          "camZRange": [
+            -0.6987,
+            -0.6512
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_middle_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0095,
+          "camZRange": [
+            -0.6986,
+            -0.6738
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_middle_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0082,
+          "camZRange": [
+            -0.6912,
+            -0.6372
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_ring_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.009,
+          "camZRange": [
+            -0.6951,
+            -0.669
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_ring_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0077,
+          "camZRange": [
+            -0.6854,
+            -0.6351
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_pinky_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0078,
+          "camZRange": [
+            -0.6913,
+            -0.6672
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_pinky_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0067,
+          "camZRange": [
+            -0.6815,
+            -0.6407
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_thumb_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0112,
+          "camZRange": [
+            -0.6697,
+            -0.6348
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_thumb_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0098,
+          "camZRange": [
+            -0.666,
+            -0.6385
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "torch_wood_shaft": {
+          "materialSide": 0,
+          "maxLocalZ": 0.022,
+          "camZRange": [
+            -0.774,
+            -0.4935
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 163,
+          "nearClipped": 0,
+          "proxVerts": 54,
+          "proxVisibleInViewport": 24,
+          "proxNearClipped": 0
+        },
+        "torch_leather_grip": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0339,
+          "camZRange": [
+            -0.6461,
+            -0.4622
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 840,
+          "nearClipped": 0,
+          "proxVerts": 236,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "torch_brass_collars": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0325,
+          "camZRange": [
+            -0.8012,
+            -0.4869
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1368,
+          "nearClipped": 0,
+          "proxVerts": 240,
+          "proxVisibleInViewport": 220,
+          "proxNearClipped": 0
+        },
+        "torch_oil_linen_head": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0531,
+          "camZRange": [
+            -0.9073,
+            -0.7527
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 168,
+          "nearClipped": 0,
+          "proxVerts": 22,
+          "proxVisibleInViewport": 22,
+          "proxNearClipped": 0
+        },
+        "torch_iron_cage": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0641,
+          "camZRange": [
+            -0.9096,
+            -0.7338
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 5076,
+          "nearClipped": 0,
+          "proxVerts": 534,
+          "proxVisibleInViewport": 534,
+          "proxNearClipped": 0
+        },
+        "torch_ember_bed": {
+          "materialSide": 0,
+          "maxLocalZ": 0.014,
+          "camZRange": [
+            -0.799,
+            -0.7723
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 63,
+          "nearClipped": 0,
+          "proxVerts": 48,
+          "proxVisibleInViewport": 48,
+          "proxNearClipped": 0
+        },
+        "torch_flame_outer": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0385,
+          "camZRange": [
+            -0.9199,
+            -0.7769
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 841,
+          "nearClipped": 0,
+          "proxVerts": 128,
+          "proxVisibleInViewport": 128,
+          "proxNearClipped": 0
+        },
+        "torch_flame_core": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0213,
+          "camZRange": [
+            -0.8719,
+            -0.792
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 575,
+          "nearClipped": 0,
+          "proxVerts": 205,
+          "proxVisibleInViewport": 205,
+          "proxNearClipped": 0
+        },
+        "torch_smoke_plume": {
+          "materialSide": 2,
+          "maxLocalZ": 0.0423,
+          "camZRange": [
+            -0.9373,
+            -0.811
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 5808,
+          "nearClipped": 0,
+          "proxVerts": 486,
+          "proxVisibleInViewport": 486,
+          "proxNearClipped": 0
+        },
+        "unnamed": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0009,
+          "camZRange": [
+            -0.906,
+            -0.9036
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 42,
+          "nearClipped": 0,
+          "proxVerts": 42,
+          "proxVisibleInViewport": 42,
+          "proxNearClipped": 0
+        },
+        "hero_torch": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0463,
+          "camZRange": [
+            -0.8387,
+            -0.3976
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7309,
+          "nearClipped": 0,
+          "proxVerts": 620,
+          "proxVisibleInViewport": 620,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_canvas_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.22,
+          "camZRange": [
+            -0.5313,
+            -0.374
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 2177,
+          "nearClipped": 0,
+          "proxVerts": 130,
+          "proxVisibleInViewport": 78,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_leather_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.104,
+          "camZRange": [
+            -0.5795,
+            -0.4802
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1140,
+          "nearClipped": 0,
+          "proxVerts": 285,
+          "proxVisibleInViewport": 165,
+          "proxNearClipped": 0
+        },
+        "explorer_hand_skin_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2684,
+          "camZRange": [
+            -0.739,
+            -0.3446
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7834,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 32,
+          "proxNearClipped": 0
+        }
+      },
+      "right": {
+        "explorer_cuff_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2762,
+          "camZRange": [
+            -0.4264,
+            -0.2433
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 672,
+          "nearClipped": 0,
+          "proxVerts": 84,
+          "proxVisibleInViewport": 49,
+          "proxNearClipped": 0
+        },
+        "explorer_wrist_wrap_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.117,
+          "camZRange": [
+            -0.4732,
+            -0.3977
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 88,
+          "nearClipped": 0,
+          "proxVerts": 44,
+          "proxVisibleInViewport": 44,
+          "proxNearClipped": 0
+        },
+        "explorer_palm_mesh_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0811,
+          "camZRange": [
+            -0.6033,
+            -0.4345
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1980,
+          "nearClipped": 0,
+          "proxVerts": 72,
+          "proxVisibleInViewport": 72,
+          "proxNearClipped": 0
+        },
+        "finger_right_index_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0092,
+          "camZRange": [
+            -0.6416,
+            -0.5831
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_index_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0079,
+          "camZRange": [
+            -0.6726,
+            -0.6246
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_middle_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0095,
+          "camZRange": [
+            -0.6417,
+            -0.5781
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_middle_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0082,
+          "camZRange": [
+            -0.6742,
+            -0.6242
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_ring_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.009,
+          "camZRange": [
+            -0.6322,
+            -0.5739
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_ring_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0077,
+          "camZRange": [
+            -0.659,
+            -0.6157
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_pinky_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0078,
+          "camZRange": [
+            -0.6176,
+            -0.571
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_pinky_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0067,
+          "camZRange": [
+            -0.6356,
+            -0.6033
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_thumb_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0112,
+          "camZRange": [
+            -0.5934,
+            -0.5356
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_thumb_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0098,
+          "camZRange": [
+            -0.6177,
+            -0.5714
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_canvas_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.22,
+          "camZRange": [
+            -0.4529,
+            -0.298
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 2177,
+          "nearClipped": 0,
+          "proxVerts": 130,
+          "proxVisibleInViewport": 99,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_leather_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.104,
+          "camZRange": [
+            -0.5079,
+            -0.415
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1140,
+          "nearClipped": 0,
+          "proxVerts": 285,
+          "proxVisibleInViewport": 285,
+          "proxNearClipped": 0
+        },
+        "explorer_hand_skin_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2684,
+          "camZRange": [
+            -0.6853,
+            -0.2611
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7834,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 30,
+          "proxNearClipped": 0
+        }
+      }
+    },
+    "renderCalls": 2472,
+    "triangles": 13832737
+  },
+  "05_pickup_reach": {
+    "audit": {
+      "left": {
+        "explorer_cuff_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2763,
+          "camZRange": [
+            -0.581,
+            -0.3923
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 672,
+          "nearClipped": 0,
+          "proxVerts": 84,
+          "proxVisibleInViewport": 84,
+          "proxNearClipped": 0
+        },
+        "explorer_wrist_wrap_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.117,
+          "camZRange": [
+            -0.6241,
+            -0.539
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 88,
+          "nearClipped": 0,
+          "proxVerts": 44,
+          "proxVisibleInViewport": 44,
+          "proxNearClipped": 0
+        },
+        "explorer_palm_mesh_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0812,
+          "camZRange": [
+            -0.739,
+            -0.5738
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1980,
+          "nearClipped": 0,
+          "proxVerts": 72,
+          "proxVisibleInViewport": 72,
+          "proxNearClipped": 0
+        },
+        "finger_left_index_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0092,
+          "camZRange": [
+            -0.7419,
+            -0.7189
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_index_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0079,
+          "camZRange": [
+            -0.7406,
+            -0.6967
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_middle_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0095,
+          "camZRange": [
+            -0.7342,
+            -0.7145
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_middle_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0082,
+          "camZRange": [
+            -0.733,
+            -0.6818
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_ring_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.009,
+          "camZRange": [
+            -0.7284,
+            -0.709
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_ring_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0077,
+          "camZRange": [
+            -0.7255,
+            -0.677
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_pinky_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0078,
+          "camZRange": [
+            -0.7236,
+            -0.7049
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_pinky_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0067,
+          "camZRange": [
+            -0.7192,
+            -0.6793
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_thumb_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0112,
+          "camZRange": [
+            -0.7088,
+            -0.6691
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_thumb_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0098,
+          "camZRange": [
+            -0.7051,
+            -0.6809
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "torch_wood_shaft": {
+          "materialSide": 0,
+          "maxLocalZ": 0.022,
+          "camZRange": [
+            -0.7978,
+            -0.5645
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 163,
+          "nearClipped": 0,
+          "proxVerts": 54,
+          "proxVisibleInViewport": 30,
+          "proxNearClipped": 0
+        },
+        "torch_leather_grip": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0339,
+          "camZRange": [
+            -0.6956,
+            -0.5352
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 840,
+          "nearClipped": 0,
+          "proxVerts": 236,
+          "proxVisibleInViewport": 15,
+          "proxNearClipped": 0
+        },
+        "torch_brass_collars": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0325,
+          "camZRange": [
+            -0.8218,
+            -0.5603
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1368,
+          "nearClipped": 0,
+          "proxVerts": 240,
+          "proxVisibleInViewport": 220,
+          "proxNearClipped": 0
+        },
+        "torch_oil_linen_head": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0531,
+          "camZRange": [
+            -0.9121,
+            -0.7663
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 168,
+          "nearClipped": 0,
+          "proxVerts": 22,
+          "proxVisibleInViewport": 22,
+          "proxNearClipped": 0
+        },
+        "torch_iron_cage": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0641,
+          "camZRange": [
+            -0.9156,
+            -0.7459
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 5076,
+          "nearClipped": 0,
+          "proxVerts": 534,
+          "proxVisibleInViewport": 534,
+          "proxNearClipped": 0
+        },
+        "torch_ember_bed": {
+          "materialSide": 0,
+          "maxLocalZ": 0.014,
+          "camZRange": [
+            -0.8151,
+            -0.7881
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 63,
+          "nearClipped": 0,
+          "proxVerts": 48,
+          "proxVisibleInViewport": 48,
+          "proxNearClipped": 0
+        },
+        "torch_flame_outer": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0385,
+          "camZRange": [
+            -0.913,
+            -0.7889
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 841,
+          "nearClipped": 0,
+          "proxVerts": 128,
+          "proxVisibleInViewport": 128,
+          "proxNearClipped": 0
+        },
+        "torch_flame_core": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0213,
+          "camZRange": [
+            -0.8728,
+            -0.804
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 575,
+          "nearClipped": 0,
+          "proxVerts": 205,
+          "proxVisibleInViewport": 205,
+          "proxNearClipped": 0
+        },
+        "torch_smoke_plume": {
+          "materialSide": 2,
+          "maxLocalZ": 0.0423,
+          "camZRange": [
+            -0.943,
+            -0.8168
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 5808,
+          "nearClipped": 0,
+          "proxVerts": 486,
+          "proxVisibleInViewport": 486,
+          "proxNearClipped": 0
+        },
+        "unnamed": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0009,
+          "camZRange": [
+            -0.8898,
+            -0.8874
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 42,
+          "nearClipped": 0,
+          "proxVerts": 42,
+          "proxVisibleInViewport": 42,
+          "proxNearClipped": 0
+        },
+        "hero_torch": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0463,
+          "camZRange": [
+            -0.8547,
+            -0.4899
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7309,
+          "nearClipped": 0,
+          "proxVerts": 620,
+          "proxVisibleInViewport": 620,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_canvas_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.22,
+          "camZRange": [
+            -0.5593,
+            -0.4034
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 2177,
+          "nearClipped": 0,
+          "proxVerts": 130,
+          "proxVisibleInViewport": 117,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_leather_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.104,
+          "camZRange": [
+            -0.6121,
+            -0.5161
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1140,
+          "nearClipped": 0,
+          "proxVerts": 285,
+          "proxVisibleInViewport": 285,
+          "proxNearClipped": 0
+        },
+        "explorer_hand_skin_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2684,
+          "camZRange": [
+            -0.783,
+            -0.3677
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7834,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        }
+      },
+      "right": {
+        "explorer_cuff_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2762,
+          "camZRange": [
+            -0.4279,
+            -0.244
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 672,
+          "nearClipped": 0,
+          "proxVerts": 84,
+          "proxVisibleInViewport": 25,
+          "proxNearClipped": 0
+        },
+        "explorer_wrist_wrap_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.117,
+          "camZRange": [
+            -0.474,
+            -0.3977
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 88,
+          "nearClipped": 0,
+          "proxVerts": 44,
+          "proxVisibleInViewport": 44,
+          "proxNearClipped": 0
+        },
+        "explorer_palm_mesh_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0811,
+          "camZRange": [
+            -0.6031,
+            -0.4342
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1980,
+          "nearClipped": 0,
+          "proxVerts": 72,
+          "proxVisibleInViewport": 72,
+          "proxNearClipped": 0
+        },
+        "finger_right_index_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0092,
+          "camZRange": [
+            -0.6415,
+            -0.583
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_index_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0079,
+          "camZRange": [
+            -0.6728,
+            -0.6245
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_middle_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0095,
+          "camZRange": [
+            -0.6414,
+            -0.5778
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_middle_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0082,
+          "camZRange": [
+            -0.6744,
+            -0.624
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_ring_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.009,
+          "camZRange": [
+            -0.6318,
+            -0.5734
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_ring_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0077,
+          "camZRange": [
+            -0.6591,
+            -0.6154
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_pinky_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0078,
+          "camZRange": [
+            -0.6171,
+            -0.5703
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_pinky_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0067,
+          "camZRange": [
+            -0.6355,
+            -0.6029
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_thumb_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0112,
+          "camZRange": [
+            -0.5941,
+            -0.5361
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_right_thumb_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0098,
+          "camZRange": [
+            -0.6188,
+            -0.5722
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_canvas_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.22,
+          "camZRange": [
+            -0.4536,
+            -0.2988
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 2177,
+          "nearClipped": 0,
+          "proxVerts": 130,
+          "proxVisibleInViewport": 82,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_leather_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.104,
+          "camZRange": [
+            -0.5083,
+            -0.4151
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1140,
+          "nearClipped": 0,
+          "proxVerts": 285,
+          "proxVisibleInViewport": 285,
+          "proxNearClipped": 0
+        },
+        "explorer_hand_skin_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2684,
+          "camZRange": [
+            -0.6852,
+            -0.2626
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7834,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 23,
+          "proxNearClipped": 0
+        }
+      }
+    },
+    "renderCalls": 3018,
+    "triangles": 17856967
+  },
+  "06_reverse_wrist_check": {
+    "audit": {
+      "left": {
+        "explorer_cuff_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2763,
+          "camZRange": [
+            -0.3397,
+            -0.1508
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 672,
+          "nearClipped": 0,
+          "proxVerts": 84,
+          "proxVisibleInViewport": 84,
+          "proxNearClipped": 0
+        },
+        "explorer_wrist_wrap_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.117,
+          "camZRange": [
+            -0.383,
+            -0.2996
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 88,
+          "nearClipped": 0,
+          "proxVerts": 44,
+          "proxVisibleInViewport": 44,
+          "proxNearClipped": 0
+        },
+        "explorer_palm_mesh_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0812,
+          "camZRange": [
+            -0.5018,
+            -0.3352
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1980,
+          "nearClipped": 0,
+          "proxVerts": 72,
+          "proxVisibleInViewport": 72,
+          "proxNearClipped": 0
+        },
+        "finger_left_index_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0092,
+          "camZRange": [
+            -0.5099,
+            -0.465
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_index_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0079,
+          "camZRange": [
+            -0.5084,
+            -0.4827
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_middle_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0095,
+          "camZRange": [
+            -0.5162,
+            -0.4713
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_middle_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0082,
+          "camZRange": [
+            -0.5149,
+            -0.482
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_ring_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.009,
+          "camZRange": [
+            -0.5174,
+            -0.4783
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_ring_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0077,
+          "camZRange": [
+            -0.5162,
+            -0.4828
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_pinky_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0078,
+          "camZRange": [
+            -0.5157,
+            -0.4851
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_pinky_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0067,
+          "camZRange": [
+            -0.5148,
+            -0.4851
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_thumb_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0112,
+          "camZRange": [
+            -0.4449,
+            -0.4083
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "finger_left_thumb_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0098,
+          "camZRange": [
+            -0.4361,
+            -0.4079
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 45,
+          "proxNearClipped": 0
+        },
+        "torch_wood_shaft": {
+          "materialSide": 0,
+          "maxLocalZ": 0.022,
+          "camZRange": [
+            -0.518,
+            -0.474
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 163,
+          "nearClipped": 0,
+          "proxVerts": 54,
+          "proxVisibleInViewport": 40,
+          "proxNearClipped": 0
+        },
+        "torch_leather_grip": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0339,
+          "camZRange": [
+            -0.5181,
+            -0.4639
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 840,
+          "nearClipped": 0,
+          "proxVerts": 236,
+          "proxVisibleInViewport": 27,
+          "proxNearClipped": 0
+        },
+        "torch_brass_collars": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0325,
+          "camZRange": [
+            -0.5282,
+            -0.4633
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1368,
+          "nearClipped": 0,
+          "proxVerts": 240,
+          "proxVisibleInViewport": 220,
+          "proxNearClipped": 0
+        },
+        "torch_oil_linen_head": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0531,
+          "camZRange": [
+            -0.5481,
+            -0.4422
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 168,
+          "nearClipped": 0,
+          "proxVerts": 22,
+          "proxVisibleInViewport": 1,
+          "proxNearClipped": 0
+        },
+        "torch_iron_cage": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0641,
+          "camZRange": [
+            -0.5573,
+            -0.4331
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 5076,
+          "nearClipped": 0,
+          "proxVerts": 534,
+          "proxVisibleInViewport": 18,
+          "proxNearClipped": 0
+        },
+        "torch_ember_bed": {
+          "materialSide": 0,
+          "maxLocalZ": 0.014,
+          "camZRange": [
+            -0.5089,
+            -0.4825
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 63,
+          "nearClipped": 0,
+          "proxVerts": 48,
+          "proxVisibleInViewport": 48,
+          "proxNearClipped": 0
+        },
+        "torch_flame_outer": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0385,
+          "camZRange": [
+            -0.5317,
+            -0.4568
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 841,
+          "nearClipped": 0,
+          "proxVerts": 128,
+          "proxVisibleInViewport": 16,
+          "proxNearClipped": 0
+        },
+        "torch_flame_core": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0213,
+          "camZRange": [
+            -0.5161,
+            -0.4746
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 575,
+          "nearClipped": 0,
+          "proxVerts": 205,
+          "proxVisibleInViewport": 41,
+          "proxNearClipped": 0
+        },
+        "torch_smoke_plume": {
+          "materialSide": 2,
+          "maxLocalZ": 0.0423,
+          "camZRange": [
+            -0.5376,
+            -0.455
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 5808,
+          "nearClipped": 0,
+          "proxVerts": 486,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "unnamed": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0009,
+          "camZRange": [
+            -0.4579,
+            -0.4557
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 42,
+          "nearClipped": 0,
+          "proxVerts": 42,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "hero_torch": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0463,
+          "camZRange": [
+            -0.5427,
+            -0.4491
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7309,
+          "nearClipped": 0,
+          "proxVerts": 620,
+          "proxVisibleInViewport": 606,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_canvas_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.22,
+          "camZRange": [
+            -0.4052,
+            -0.2325
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 2177,
+          "nearClipped": 0,
+          "proxVerts": 130,
+          "proxVisibleInViewport": 130,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_leather_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.104,
+          "camZRange": [
+            -0.4469,
+            -0.3431
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1140,
+          "nearClipped": 0,
+          "proxVerts": 285,
+          "proxVisibleInViewport": 285,
+          "proxNearClipped": 0
+        },
+        "explorer_hand_skin_left": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2684,
+          "camZRange": [
+            -0.5841,
+            -0.2023
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7834,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 21,
+          "proxNearClipped": 0
+        }
+      },
+      "right": {
+        "explorer_cuff_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2762,
+          "camZRange": [
+            -0.1371,
+            0.0283
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 672,
+          "nearClipped": 124,
+          "proxVerts": 84,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 84
+        },
+        "explorer_wrist_wrap_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.117,
+          "camZRange": [
+            -0.1548,
+            -0.0611
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 88,
+          "nearClipped": 0,
+          "proxVerts": 44,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "explorer_palm_mesh_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0811,
+          "camZRange": [
+            -0.2271,
+            -0.084
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1980,
+          "nearClipped": 0,
+          "proxVerts": 72,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "finger_right_index_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0092,
+          "camZRange": [
+            -0.2421,
+            -0.1995
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "finger_right_index_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0079,
+          "camZRange": [
+            -0.2639,
+            -0.2254
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "finger_right_middle_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0095,
+          "camZRange": [
+            -0.2315,
+            -0.1845
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "finger_right_middle_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0082,
+          "camZRange": [
+            -0.2559,
+            -0.2141
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "finger_right_ring_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.009,
+          "camZRange": [
+            -0.2145,
+            -0.1703
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "finger_right_ring_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0077,
+          "camZRange": [
+            -0.2362,
+            -0.198
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "finger_right_pinky_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0078,
+          "camZRange": [
+            -0.1951,
+            -0.1583
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "finger_right_pinky_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0067,
+          "camZRange": [
+            -0.2113,
+            -0.1808
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "finger_right_thumb_prox": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0112,
+          "camZRange": [
+            -0.2392,
+            -0.1884
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "finger_right_thumb_dist": {
+          "materialSide": 0,
+          "maxLocalZ": 0.0098,
+          "camZRange": [
+            -0.272,
+            -0.2238
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 90,
+          "nearClipped": 0,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "explorer_cuff_canvas_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.22,
+          "camZRange": [
+            -0.1541,
+            -0.0082
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 2177,
+          "nearClipped": 214,
+          "proxVerts": 130,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 64
+        },
+        "explorer_cuff_leather_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.104,
+          "camZRange": [
+            -0.1673,
+            -0.0772
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 1140,
+          "nearClipped": 0,
+          "proxVerts": 285,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 0
+        },
+        "explorer_hand_skin_right": {
+          "materialSide": 0,
+          "maxLocalZ": 0.2684,
+          "camZRange": [
+            -0.2807,
+            -0.0096
+          ],
+          "nearPlane": 0.05,
+          "totalVerts": 7834,
+          "nearClipped": 140,
+          "proxVerts": 45,
+          "proxVisibleInViewport": 0,
+          "proxNearClipped": 34
+        }
+      }
+    },
+    "renderCalls": 3716,
+    "triangles": 22075765
+  }
+}

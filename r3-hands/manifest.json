@@ -1,0 +1,104 @@
+{
+  "baseline-0cc5": {
+    "01_carry_hands_test.png": {
+      "bytes": 442823,
+      "sha256": "e519759963b76c465cf61e5d8ca77eefb13151de94bd0b890083507b51523851"
+    },
+    "02_keyroom_exit_player.png": {
+      "bytes": 647348,
+      "sha256": "b682823c6be3ab9f41349916569edd0abfa6e3f8285a197220b808b525ae2a3a"
+    },
+    "03_upper_body_turn.png": {
+      "bytes": 745052,
+      "sha256": "b7b3782c935e81b4bdb51ffd9c69e63148313e5ed3fb32996588dbe9b3602a51"
+    },
+    "04_burial_dip_player.png": {
+      "bytes": 927221,
+      "sha256": "ee6c04c17466b26211771e253476ff07652cce10d29603e2f63354a517d65d09"
+    },
+    "05_pickup_reach.png": {
+      "bytes": 500873,
+      "sha256": "863b7589767809010306bf298964d2d60a1a7bd1b03d58f9830a2f0e547a7028"
+    },
+    "06_reverse_wrist_check.png": {
+      "bytes": 735747,
+      "sha256": "70b5edc394a59cd9e02c75a61be2409cce231ead4e8ee169565eac0aa87134b7"
+    },
+    "audit.json": {
+      "bytes": 97563,
+      "sha256": "a024e7f1c40bf1d794f17970c6943f62cb9f8ba54dddde451b418da69927139c"
+    }
+  },
+  "cuff-only-v2": {
+    "01_carry_hands_test.png": {
+      "bytes": 442779,
+      "sha256": "3441750721f3f2f76991b29a1b0356fa9fcdf3416cc679d4585eebb7d975b050"
+    },
+    "02_keyroom_exit_player.png": {
+      "bytes": 642790,
+      "sha256": "e3dffebba190e12142a528276584f2b1baca245dccd84aebd71f1bcfb0aa0214"
+    },
+    "03_upper_body_turn.png": {
+      "bytes": 714083,
+      "sha256": "725168e1e14498e39fd68d7878543d7c49ba5b0661b1c7275e67e1f4bc21e1eb"
+    },
+    "04_burial_dip_player.png": {
+      "bytes": 858536,
+      "sha256": "c1e221aa7e04054f7d84b231e3cb0900317e0c39e4e772b733a44fb66e503d9c"
+    },
+    "05_pickup_reach.png": {
+      "bytes": 467001,
+      "sha256": "f21039fb378914052626aac2e609134ff16a20427e28ab9e3fb6b76d863ebca7"
+    },
+    "06_reverse_wrist_check.png": {
+      "bytes": 738321,
+      "sha256": "f90e06def852c7c499da432264697ab9bccdd92f9c3b631b5ff8f754d2ce58cd"
+    },
+    "audit.json": {
+      "bytes": 106500,
+      "sha256": "2d4f6fff69a10e5270cc06f7dbcb8c7aee5cf1768c46f4fcd0c556fbd1f2acf2"
+    }
+  },
+  "r3-final": {
+    "01_carry_hands_test.png": {
+      "bytes": 532948,
+      "sha256": "f1a597de83744c39efdc6492af0cbcdca61dae73906a74ed4e2b2abeedc9fe43"
+    },
+    "02_keyroom_exit_player.png": {
+      "bytes": 632259,
+      "sha256": "59efbb42bc4257c83a9664f25d6ee1b35aa5e8789e9f254accdbc7d0434994d0"
+    },
+    "03_upper_body_turn.png": {
+      "bytes": 699722,
+      "sha256": "0434a3bb0120dbb88c887a57ad8b6ac32dfcbc3bdbfea932873516fbd5bafcc0"
+    },
+    "04_burial_dip_player.png": {
+      "bytes": 862885,
+      "sha256": "c71a40f39f0ab422435ea8217454762f493ad314b4d48fc2042f067e3782523a"
+    },
+    "05_pickup_reach.png": {
+      "bytes": 575167,
+      "sha256": "ae366589b41b7098a4ef541fb4346e639a39082c46b2e1405030b545d0d5dc96"
+    },
+    "06_reverse_wrist_check.png": {
+      "bytes": 713117,
+      "sha256": "ac7a0ae4364a9379a691b4268c47ac16a07b6b5276648f76221dddf87062cf77"
+    },
+    "07_thumb_close_carry.png": {
+      "bytes": 682577,
+      "sha256": "2b90c78e030b43a82408decca24c6cbb017c8cce3ad8e3c89d0fa28512e0a12e"
+    },
+    "08_thumb_close_dip.png": {
+      "bytes": 837495,
+      "sha256": "b62d436d0c61a98967efd5e50d3fe38bb0b7f82bc973e9cb000c773e7f3454be"
+    },
+    "metrics.json": {
+      "bytes": 767,
+      "sha256": "9c7d52ecd057617afc3cb2fb73c031612aad5f9ecc12fc3d6cffa5dbfc4315c2"
+    },
+    "r3_hand_motion_clip.mp4": {
+      "bytes": 1239786,
+      "sha256": "b7b556f9671767a357b0c6f2911775dab0a709533ecb4c890478b13cbda80748"
+    }
+  }
+}

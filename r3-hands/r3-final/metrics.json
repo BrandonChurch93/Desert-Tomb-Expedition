@@ -1,0 +1,42 @@
+{
+  "01_carry_hands_test": {
+    "ms": 22788.9,
+    "calls": 1112,
+    "triangles": 6113509
+  },
+  "02_keyroom_exit_player": {
+    "ms": 10952.6,
+    "calls": 1786,
+    "triangles": 10600027
+  },
+  "07_thumb_close_carry": {
+    "ms": 10952.6,
+    "calls": 1786,
+    "triangles": 10600027
+  },
+  "03_upper_body_turn": {
+    "ms": 5499.7,
+    "calls": 2532,
+    "triangles": 15471945
+  },
+  "04_burial_dip_player": {
+    "ms": 2168.8,
+    "calls": 2810,
+    "triangles": 16256599
+  },
+  "08_thumb_close_dip": {
+    "ms": 2168.8,
+    "calls": 2810,
+    "triangles": 16256599
+  },
+  "05_pickup_reach": {
+    "ms": 5414.3,
+    "calls": 3469,
+    "triangles": 20855065
+  },
+  "06_reverse_wrist_check": {
+    "ms": 5322.8,
+    "calls": 4143,
+    "triangles": 25341583
+  }
+}
