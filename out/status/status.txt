@@ -1,18 +1,18 @@
 Decision needed: None
 The build keeps running.
 
-Status 166 (Dec 6, 2026, 4:29 AM MT): We’re in Phase 3, refining the graphics. The fallen figure beside the treasury wheel now bows its head and leans against the rear wall in both play and film. The private playable copy still shows the earlier build.
+Status 167 (Dec 6, 2026, 4:59 AM MT): We’re in Phase 3, refining the graphics. The gallery kings now give a more consistent reflection between film captures. Their gold finish is unchanged, and the statues are still being refined, not approved.
 
 What landed:
-- MEASURED: Fitting the figure to the room increased its clearance from the wheel from about 2.7 to 13.8 centimetres in play and film.
-- MEASURED: In both versions, the figure rests within 0.1 millimetre of the floor and rear wall. The room lighting did not change.
+- MEASURED: Film reflections on the gallery kings now use a fixed order, even when models load in reverse. Ordinary play keeps its room reflection.
+- MEASURED: Two gallery frames still differed at 23 of 921,600 pixels. The fix does not establish that the whole film repeats exactly.
 
 Attached:
-- Treasury: start with Work in Progress 2659. “Installed” labels the old figure; “R14” is the one now in the build. The carried torch still hides part of the robe. Compare the bright rear wall with the darker Treasury Reference. The room lighting in 2731 is a separate trial.
-- Gallery: compare 2662 with Look Pick, attached separately. Both near statue bases still have dark lower edges. In 2771, the reference has haze across the aisle; the trial concentrates it around the central sand pile.
-- Hands: in 2675–2676, the first king’s fingers form parallel ridges around the rods. The dark finish makes them look gloved. In 2689 the player reaches the resting torch, but the still doesn’t establish when the grip closes.
-- Route and creature: in 2677 the added ground fills the pale gaps at the canyon bend, but the central path still looks like an orange strip. In 2703 the upper scorpion is nearly black; the brighter lower views aren’t a fair test of its finish. Watch 2725 for the pillar doorway with both tools in hand.
-- Preview 03 — Unified Nine-Area World Walk is attached. It remains the latest full preview and predates these changes.
+- Gallery: compare Work in Progress 2811 with Look Pick, attached separately. The bases sit better in the sand up close in 2800–2801, but parts of the lower edges are still sharp. In 2888 the dust moves with the camera held still; 2890 shows how much broader the reference haze is across the aisle.
+- Burial and hands: 2832 shows the mask up close, including a finish that was too bright. In 2834 the recorded pickup faces the wall; that does not tell us what the film shows. In 2855–2857 and clip 2860 the fingers close before the torch lifts, but only the performer’s camera shows that sequence.
+- King and scorpion: in 2837 the first king’s fingers still look like parallel ridges beside the reference. Compare the failed shell grooves in 2845 with the subtler glaze in 2847. The scorpion stays dark on approach and bright at the nose up close; these trials used reconstructed lighting.
+- Route: in 2861 the ground no longer drops out at the bend in the trial, but the path looks like an orange strip. Clips 2865 and 2867 cross the pillar threshold in opposite directions. In 2913 the cream-colored key-room doorway barely changes when the carried torch is added.
+- Work in Progress 2922–2923 are the gallery reflection check. Preview 03 — Unified Nine-Area World Walk is attached; it remains the latest full preview and predates these changes.
 
 Phases remaining:
 
@@ -25,15 +25,15 @@ Phases remaining:
 | 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus the review page and live experience. |
 
 Open items:
-- Deepen the treasury shadows. Check that the film shows the burial mask without steering the player’s gaze.
-- Test the gallery dust in motion and the shadows under the statue bases. Compare the king’s fingers and scorpion shell under the same torchlight.
-- Check that the hand grips before the torch lifts. Watch the canyon bend and pillar doorway in both directions.
-- Completion date: UNKNOWN until the visual reviews and render-host choice. Next status due by 4:59 AM MT.
+- Check the burial mask and torch grip from the actual film and player views. Keep the player free to look away.
+- Spread the gallery haze across the aisle, soften the sharp base edges and give the first king’s fingers distinct shapes around the rods.
+- Check the scorpion in the actual encounter, blend the canyon path into the sand, and test the pale doorway in torchlight.
+- Completion date: UNKNOWN until the visual reviews and render-host choice. Next status due by 5:29 AM MT.
 
 Quality: project score and lowest-scoring scene UNKNOWN. No unit has been judged: zero clear, parked or Accepted by Brandon. The gallery is staging in code; the gallery, hands and scorpion still contain stand-ins. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 29.82 used of 36; 6.18 left until your graphics review. STATED: this is a review point, not a deadline. About 2.9 earlier hours are ESTIMATED and excluded.
+Quality hours: MEASURED 30.31 used of 36; 5.69 left until your graphics review. STATED: this is a review point, not a deadline. About 2.9 earlier hours are ESTIMATED and excluded.
 
 Renders / ElevenLabs credits: stills and short motion trials; no new full preview or final render. MEASURED: 2,085 of 3,000 sound credits used, none this turn. Sound remains stopped.
 
-Links: [Treasury figure and clearance check](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/056d9a4e23b3386bf1927247bd69ca6c6a9e24a8) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/c7edfbc8f2b853cbe8f75c81f04512666ac069fe) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Gallery reflection fix](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/c9dd9c93444149ac04be20f5144019e816439402) · [Build record and picture guide](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/7d6b3ea7f959de3ac517cb20121308da235b6798) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
