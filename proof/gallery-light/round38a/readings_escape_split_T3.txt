@@ -1,0 +1,25 @@
+Escape controls, rough 640x360 (230,400 px each): T3-3deaafe9; hidden = hid-3deaafe9; main = main-bc11f3d0
+escape.s12
+  all        0 any / 0 by 8+ (top 0, middle 0, bottom 0; largest step 0)
+  dust       0 any / 0 by 8+ (top 0, middle 0, bottom 0; largest step 0)
+  elsewhere  0 any / 0 by 8+ (top 0, middle 0, bottom 0; largest step 0)
+escape.s13a
+  all        0 any / 0 by 8+ (top 0, middle 0, bottom 0; largest step 0)
+  dust       0 any / 0 by 8+ (top 0, middle 0, bottom 0; largest step 0)
+  elsewhere  0 any / 0 by 8+ (top 0, middle 0, bottom 0; largest step 0)
+escape.walk frame 141
+  all        17420 any / 1581 by 8+ (top 574, middle 1007, bottom 0; largest step 102)
+  dust       1230 any / 261 by 8+ (top 0, middle 261, bottom 0; largest step 53)
+  elsewhere  17116 any / 1375 by 8+ (top 586, middle 789, bottom 0; largest step 102)
+escape.walk frame 177
+  all        14767 any / 2135 by 8+ (top 530, middle 1605, bottom 0; largest step 115)
+  dust       1384 any / 426 by 8+ (top 3, middle 423, bottom 0; largest step 49)
+  elsewhere  14295 any / 1769 by 8+ (top 540, middle 1229, bottom 0; largest step 115)
+escape.walk frame 213
+  all        22809 any / 4183 by 8+ (top 1423, middle 2760, bottom 0; largest step 117)
+  dust       2145 any / 644 by 8+ (top 21, middle 623, bottom 0; largest step 49)
+  elsewhere  22043 any / 3658 by 8+ (top 1451, middle 2207, bottom 0; largest step 117)
+escape.walk frame 249
+  all        29909 any / 6389 by 8+ (top 1893, middle 4375, bottom 121; largest step 130)
+  dust       2806 any / 1016 by 8+ (top 1, middle 1015, bottom 0; largest step 58)
+  elsewhere  28600 any / 5476 by 8+ (top 1908, middle 3447, bottom 121; largest step 130)
