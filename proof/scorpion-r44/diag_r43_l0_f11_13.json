@@ -1,0 +1,334 @@
+{
+  "samples": [
+    {
+      "f": 10,
+      "stance": false,
+      "yawDeg": 26.53,
+      "coxaYawDeg": -160.35,
+      "thetaDeg": -50.56,
+      "ventralDropMm": 30.1,
+      "hookDeltaRMm": -46.19,
+      "plantedWorld": [
+        -2.6444,
+        -3.0779,
+        -99.7534
+      ],
+      "actualFootWorld": [
+        -2.6443,
+        -3.0464,
+        -99.7527
+      ],
+      "predictedHookXZ": [
+        -2.6125,
+        -99.7867
+      ],
+      "actualLowestXYZ": [
+        -2.5986,
+        -3.0766,
+        -99.7703
+      ],
+      "actualLowestLocal": [
+        1.2955,
+        -0.0532,
+        -0.0213
+      ],
+      "actualDistalXYZ": [
+        -2.6443,
+        -3.0464,
+        -99.7527
+      ],
+      "surfaces": {
+        "atPlanted": {
+          "y": -3.2627,
+          "alpha": 1
+        },
+        "atPredictedHookCenter": {
+          "y": -3.26342,
+          "alpha": 1
+        },
+        "atPredictedHookPlusLat": {
+          "y": -3.25827,
+          "alpha": 1
+        },
+        "atPredictedHookMinusLat": {
+          "y": -3.2749,
+          "alpha": 1
+        },
+        "atActualLowest": {
+          "y": -3.27324,
+          "alpha": 1
+        },
+        "atActualDistal": {
+          "y": -3.26283,
+          "alpha": 1
+        }
+      },
+      "lowestMinusActualLowestSurfaceMm": 196.66,
+      "distalMinusActualDistalSurfaceMm": 216.44
+    },
+    {
+      "f": 11,
+      "stance": true,
+      "yawDeg": 26.53,
+      "coxaYawDeg": -160.5,
+      "thetaDeg": -57.35,
+      "ventralDropMm": 24.43,
+      "hookDeltaRMm": -49.43,
+      "plantedWorld": [
+        -2.6116,
+        -3.2873,
+        -99.6876
+      ],
+      "actualFootWorld": [
+        -2.6114,
+        -3.2561,
+        -99.6868
+      ],
+      "predictedHookXZ": [
+        -2.5773,
+        -99.7232
+      ],
+      "actualLowestXYZ": [
+        -2.5634,
+        -3.2808,
+        -99.7066
+      ],
+      "actualLowestLocal": [
+        1.2955,
+        -0.0532,
+        -0.0213
+      ],
+      "actualDistalXYZ": [
+        -2.6114,
+        -3.2561,
+        -99.6868
+      ],
+      "surfaces": {
+        "atPlanted": {
+          "y": -3.28726,
+          "alpha": 1
+        },
+        "atPredictedHookCenter": {
+          "y": -3.29442,
+          "alpha": 1
+        },
+        "atPredictedHookPlusLat": {
+          "y": -3.28248,
+          "alpha": 1
+        },
+        "atPredictedHookMinusLat": {
+          "y": -3.30625,
+          "alpha": 1
+        },
+        "atActualLowest": {
+          "y": -3.30471,
+          "alpha": 1
+        },
+        "atActualDistal": {
+          "y": -3.28752,
+          "alpha": 1
+        }
+      },
+      "lowestMinusActualLowestSurfaceMm": 23.91,
+      "distalMinusActualDistalSurfaceMm": 31.42
+    },
+    {
+      "f": 12,
+      "stance": true,
+      "yawDeg": 26.53,
+      "coxaYawDeg": -163.38,
+      "thetaDeg": -58.05,
+      "ventralDropMm": 23.82,
+      "hookDeltaRMm": -49.73,
+      "plantedWorld": [
+        -2.6116,
+        -3.2873,
+        -99.6876
+      ],
+      "actualFootWorld": [
+        -2.6115,
+        -3.2581,
+        -99.6868
+      ],
+      "predictedHookXZ": [
+        -2.5753,
+        -99.7216
+      ],
+      "actualLowestXYZ": [
+        -2.5623,
+        -3.2821,
+        -99.7044
+      ],
+      "actualLowestLocal": [
+        1.2955,
+        -0.0532,
+        -0.0213
+      ],
+      "actualDistalXYZ": [
+        -2.6115,
+        -3.2581,
+        -99.6868
+      ],
+      "surfaces": {
+        "atPlanted": {
+          "y": -3.28726,
+          "alpha": 1
+        },
+        "atPredictedHookCenter": {
+          "y": -3.2957,
+          "alpha": 1
+        },
+        "atPredictedHookPlusLat": {
+          "y": -3.28395,
+          "alpha": 1
+        },
+        "atPredictedHookMinusLat": {
+          "y": -3.30726,
+          "alpha": 1
+        },
+        "atActualLowest": {
+          "y": -3.30568,
+          "alpha": 1
+        },
+        "atActualDistal": {
+          "y": -3.28749,
+          "alpha": 1
+        }
+      },
+      "lowestMinusActualLowestSurfaceMm": 23.56,
+      "distalMinusActualDistalSurfaceMm": 29.42
+    },
+    {
+      "f": 13,
+      "stance": true,
+      "yawDeg": 26.53,
+      "coxaYawDeg": -166.36,
+      "thetaDeg": -58.58,
+      "ventralDropMm": 23.36,
+      "hookDeltaRMm": -49.95,
+      "plantedWorld": [
+        -2.6116,
+        -3.2873,
+        -99.6876
+      ],
+      "actualFootWorld": [
+        -2.6116,
+        -3.26,
+        -99.6868
+      ],
+      "predictedHookXZ": [
+        -2.5734,
+        -99.7198
+      ],
+      "actualLowestXYZ": [
+        -2.5614,
+        -3.2835,
+        -99.702
+      ],
+      "actualLowestLocal": [
+        1.2955,
+        -0.0532,
+        -0.0213
+      ],
+      "actualDistalXYZ": [
+        -2.6116,
+        -3.26,
+        -99.6868
+      ],
+      "surfaces": {
+        "atPlanted": {
+          "y": -3.28726,
+          "alpha": 1
+        },
+        "atPredictedHookCenter": {
+          "y": -3.29699,
+          "alpha": 1
+        },
+        "atPredictedHookPlusLat": {
+          "y": -3.28547,
+          "alpha": 1
+        },
+        "atPredictedHookMinusLat": {
+          "y": -3.30825,
+          "alpha": 1
+        },
+        "atActualLowest": {
+          "y": -3.30663,
+          "alpha": 1
+        },
+        "atActualDistal": {
+          "y": -3.28745,
+          "alpha": 1
+        }
+      },
+      "lowestMinusActualLowestSurfaceMm": 23.16,
+      "distalMinusActualDistalSurfaceMm": 27.5
+    },
+    {
+      "f": 14,
+      "stance": false,
+      "yawDeg": 26.53,
+      "coxaYawDeg": -167.61,
+      "thetaDeg": -54.41,
+      "ventralDropMm": 26.94,
+      "hookDeltaRMm": -48.11,
+      "plantedWorld": [
+        -2.5887,
+        -3.1605,
+        -99.6417
+      ],
+      "actualFootWorld": [
+        -2.5887,
+        -3.132,
+        -99.6409
+      ],
+      "predictedHookXZ": [
+        -2.5513,
+        -99.672
+      ],
+      "actualLowestXYZ": [
+        -2.5396,
+        -3.1589,
+        -99.6539
+      ],
+      "actualLowestLocal": [
+        1.2955,
+        -0.0532,
+        -0.0213
+      ],
+      "actualDistalXYZ": [
+        -2.5887,
+        -3.132,
+        -99.6409
+      ],
+      "surfaces": {
+        "atPlanted": {
+          "y": -3.30787,
+          "alpha": 1
+        },
+        "atPredictedHookCenter": {
+          "y": -3.31763,
+          "alpha": 1
+        },
+        "atPredictedHookPlusLat": {
+          "y": -3.30694,
+          "alpha": 1
+        },
+        "atPredictedHookMinusLat": {
+          "y": -3.32833,
+          "alpha": 1
+        },
+        "atActualLowest": {
+          "y": -3.32668,
+          "alpha": 1
+        },
+        "atActualDistal": {
+          "y": -3.30804,
+          "alpha": 1
+        }
+      },
+      "lowestMinusActualLowestSurfaceMm": 167.76,
+      "distalMinusActualDistalSurfaceMm": 176.01
+    }
+  ]
+}

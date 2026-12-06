@@ -1,0 +1,370 @@
+{
+  "r43_cand": {
+    "zones": {
+      "outer_drift": {
+        "n": 424,
+        "min": -2.7,
+        "p5": -1.6,
+        "med": 3.9,
+        "p95": 12.2,
+        "max": 23.9,
+        "ltM2": 10,
+        "ltM5": 0,
+        "gt10": 77,
+        "gt15": 3
+      },
+      "feathered_transition": {
+        "n": 234,
+        "min": -0.8,
+        "p5": -0.1,
+        "med": 2.7,
+        "p95": 5.4,
+        "max": 8.9,
+        "ltM2": 0,
+        "ltM5": 0,
+        "gt10": 0,
+        "gt15": 0
+      },
+      "stone": {
+        "n": 326,
+        "min": -0.3,
+        "p5": 0.1,
+        "med": 1.7,
+        "p95": 3.5,
+        "max": 3.8,
+        "ltM2": 0,
+        "ltM5": 0,
+        "gt10": 0,
+        "gt15": 0
+      }
+    },
+    "distalToLocalVisibleMm": {
+      "min": 2,
+      "p5": 15.7,
+      "med": 23.2,
+      "max": 49.3
+    },
+    "L0_f11_13": [
+      {
+        "f": 11,
+        "lo": 23.9,
+        "dLoc": 31.4,
+        "knee": 79.2
+      },
+      {
+        "f": 12,
+        "lo": 23.6,
+        "dLoc": 29.4,
+        "knee": 77.7
+      },
+      {
+        "f": 13,
+        "lo": 23.2,
+        "dLoc": 27.5,
+        "knee": 76.5
+      }
+    ],
+    "legs": {
+      "L0": {
+        "nPlanted": 116,
+        "loRangeMm": [
+          0.1,
+          23.9
+        ],
+        "loMedMm": 2.5,
+        "dLocMinMm": 2,
+        "kneeDegRange": [
+          68,
+          94.8
+        ],
+        "maxFemurPitchDeg": 56.1
+      },
+      "L1": {
+        "nPlanted": 120,
+        "loRangeMm": [
+          -0.8,
+          13.6
+        ],
+        "loMedMm": 2.7,
+        "dLocMinMm": 4.9,
+        "kneeDegRange": [
+          81.1,
+          95.8
+        ],
+        "maxFemurPitchDeg": 51.9
+      },
+      "L2": {
+        "nPlanted": 114,
+        "loRangeMm": [
+          0.6,
+          13.3
+        ],
+        "loMedMm": 5.1,
+        "dLocMinMm": 11.8,
+        "kneeDegRange": [
+          83.2,
+          96.5
+        ],
+        "maxFemurPitchDeg": 51.2
+      },
+      "L3": {
+        "nPlanted": 123,
+        "loRangeMm": [
+          0,
+          12.9
+        ],
+        "loMedMm": 10.8,
+        "dLocMinMm": 24.1,
+        "kneeDegRange": [
+          93.5,
+          105.3
+        ],
+        "maxFemurPitchDeg": 43.7
+      },
+      "R0": {
+        "nPlanted": 128,
+        "loRangeMm": [
+          -2.7,
+          8.9
+        ],
+        "loMedMm": -0.4,
+        "dLocMinMm": 2,
+        "kneeDegRange": [
+          75.4,
+          101
+        ],
+        "maxFemurPitchDeg": 46.4
+      },
+      "R1": {
+        "nPlanted": 130,
+        "loRangeMm": [
+          -1.8,
+          6.8
+        ],
+        "loMedMm": 2.1,
+        "dLocMinMm": 14.8,
+        "kneeDegRange": [
+          80.2,
+          92.2
+        ],
+        "maxFemurPitchDeg": 41.2
+      },
+      "R2": {
+        "nPlanted": 127,
+        "loRangeMm": [
+          -0.6,
+          4.5
+        ],
+        "loMedMm": 1.1,
+        "dLocMinMm": 15.9,
+        "kneeDegRange": [
+          73.8,
+          94.7
+        ],
+        "maxFemurPitchDeg": 43
+      },
+      "R3": {
+        "nPlanted": 126,
+        "loRangeMm": [
+          -0.1,
+          3.3
+        ],
+        "loMedMm": 1.4,
+        "dLocMinMm": 22.5,
+        "kneeDegRange": [
+          83,
+          110.5
+        ],
+        "maxFemurPitchDeg": 43.2
+      }
+    },
+    "maxPastDeg": 0,
+    "maxStatRollDeg": 1.72,
+    "meanDrawMs": 169.1,
+    "consoleErrors": 0
+  },
+  "r44_cand": {
+    "zones": {
+      "outer_drift": {
+        "n": 424,
+        "min": -3.7,
+        "p5": -1.8,
+        "med": 1.4,
+        "p95": 4.9,
+        "max": 6.6,
+        "ltM2": 17,
+        "ltM5": 0,
+        "gt10": 0,
+        "gt15": 0
+      },
+      "feathered_transition": {
+        "n": 234,
+        "min": -1.4,
+        "p5": -0.8,
+        "med": 1.5,
+        "p95": 4.3,
+        "max": 8.9,
+        "ltM2": 0,
+        "ltM5": 0,
+        "gt10": 0,
+        "gt15": 0
+      },
+      "stone": {
+        "n": 326,
+        "min": -0.3,
+        "p5": 0.1,
+        "med": 1.7,
+        "p95": 3.5,
+        "max": 3.8,
+        "ltM2": 0,
+        "ltM5": 0,
+        "gt10": 0,
+        "gt15": 0
+      }
+    },
+    "distalToLocalVisibleMm": {
+      "min": 2,
+      "p5": 15.1,
+      "med": 21.5,
+      "max": 49.3
+    },
+    "L0_f11_13": [
+      {
+        "f": 11,
+        "lo": 0.6,
+        "dLoc": 7.5,
+        "knee": 79.4
+      },
+      {
+        "f": 12,
+        "lo": 0.8,
+        "dLoc": 5.9,
+        "knee": 77.9
+      },
+      {
+        "f": 13,
+        "lo": 0.9,
+        "dLoc": 4.6,
+        "knee": 76.7
+      }
+    ],
+    "legs": {
+      "L0": {
+        "nPlanted": 116,
+        "loRangeMm": [
+          0.1,
+          4.2
+        ],
+        "loMedMm": 2.1,
+        "dLocMinMm": 2,
+        "kneeDegRange": [
+          68,
+          94.8
+        ],
+        "maxFemurPitchDeg": 56.1
+      },
+      "L1": {
+        "nPlanted": 120,
+        "loRangeMm": [
+          -0.8,
+          6.4
+        ],
+        "loMedMm": 2.5,
+        "dLocMinMm": 2,
+        "kneeDegRange": [
+          81.1,
+          95.8
+        ],
+        "maxFemurPitchDeg": 51.9
+      },
+      "L2": {
+        "nPlanted": 114,
+        "loRangeMm": [
+          -1.8,
+          5.6
+        ],
+        "loMedMm": 3,
+        "dLocMinMm": 10,
+        "kneeDegRange": [
+          83.3,
+          96.5
+        ],
+        "maxFemurPitchDeg": 51.2
+      },
+      "L3": {
+        "nPlanted": 123,
+        "loRangeMm": [
+          -3.7,
+          6.2
+        ],
+        "loMedMm": 3.1,
+        "dLocMinMm": 17.8,
+        "kneeDegRange": [
+          93.5,
+          105.3
+        ],
+        "maxFemurPitchDeg": 43.7
+      },
+      "R0": {
+        "nPlanted": 128,
+        "loRangeMm": [
+          -2.7,
+          8.9
+        ],
+        "loMedMm": -0.4,
+        "dLocMinMm": 2,
+        "kneeDegRange": [
+          75.4,
+          101
+        ],
+        "maxFemurPitchDeg": 46.4
+      },
+      "R1": {
+        "nPlanted": 130,
+        "loRangeMm": [
+          -1.8,
+          4.6
+        ],
+        "loMedMm": 0.4,
+        "dLocMinMm": 14.8,
+        "kneeDegRange": [
+          80.2,
+          92.2
+        ],
+        "maxFemurPitchDeg": 41.2
+      },
+      "R2": {
+        "nPlanted": 127,
+        "loRangeMm": [
+          -1.4,
+          3.8
+        ],
+        "loMedMm": 1,
+        "dLocMinMm": 13.4,
+        "kneeDegRange": [
+          73.8,
+          94.7
+        ],
+        "maxFemurPitchDeg": 43
+      },
+      "R3": {
+        "nPlanted": 126,
+        "loRangeMm": [
+          -0.1,
+          3.3
+        ],
+        "loMedMm": 1.4,
+        "dLocMinMm": 22.5,
+        "kneeDegRange": [
+          83,
+          110.5
+        ],
+        "maxFemurPitchDeg": 43.2
+      }
+    },
+    "maxPastDeg": 0,
+    "maxStatRollDeg": 1.72,
+    "meanDrawMs": 191.4,
+    "consoleErrors": 0
+  }
+}

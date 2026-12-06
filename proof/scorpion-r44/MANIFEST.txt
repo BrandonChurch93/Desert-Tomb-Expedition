@@ -1,0 +1,11 @@
+6733 proof/scorpion-r44/diag_r43_l0_f11_13.json
+6724 proof/scorpion-r44/r44_summary.json
+4656 proof/scorpion-r44/r44_report.txt
+5560233 proof/scorpion-r44/r44_cand/r44_player_motion_8p0s.mp4
+687880 proof/scorpion-r44/r44_cand/telemetry.json
+1137715 proof/scorpion-r44/r44_cand/still_player_emerge_L0_f11.png
+1094240 proof/scorpion-r44/r44_cand/still_player_emerge_left_flank_f36.png
+1038786 proof/scorpion-r44/r44_cand/still_player_hiss_center_f56.png
+1107171 proof/scorpion-r44/r44_cand/still_player_hiss_right_flank_f76.png
+1012544 proof/scorpion-r44/r44_cand/still_player_retreat_left_flank_f138.png
+1035122 proof/scorpion-r44/r44_cand/still_player_retreat_sand_f155.png
