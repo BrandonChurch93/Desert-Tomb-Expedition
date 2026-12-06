@@ -107,6 +107,29 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const group = new THREE.Group();
   // ROUND 23 DIAGNOSTIC (work branch agent/keyroom-diag-r23 only, never merged): the reach of the key room's two torch
   // lights, set from the page for one drawing and put back by the same call. Asked by out/work/keyroom_r23/play23e.mjs.
+  // ROUND 24 DIAGNOSTIC (work branch only, never merged): what the materials of the room's things whose name fits a
+  // pattern would compile (asked on the renderer's plain standard shader), and the fires' numbers they are handed.
+  (globalThis as unknown as { __KR_DIAG_MAT__?: unknown }).__KR_DIAG_MAT__ = (pattern: string) => {
+    const re = new RegExp(pattern);
+    const out: unknown[] = [];
+    group.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !re.test(o.name)) return;
+      for (const one of Array.isArray(m.material) ? m.material : [m.material]) {
+        const sh = { fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader, uniforms: {} as Record<string, { value: unknown }> };
+        let err = '';
+        try {
+          one.onBeforeCompile(sh as never, null as never);
+        } catch (e) {
+          err = String(e);
+        }
+        const f = sh.fragmentShader;
+        const num = (k: string): unknown => { const v = sh.uniforms[k]?.value as { toArray?: () => number[] } | undefined; return v && v.toArray ? v.toArray() : null; };
+        out.push({ mesh: o.name, parent: o.parent?.name, shown: o.visible, material: one.name, type: one.type, id: one.id, shareLaid: one.userData.krFireShare === one.onBeforeCompile, key: one.customProgramCacheKey(), shareAt: f.indexOf('/*krFireShare<*/'), endAt: f.indexOf('#include <lights_fragment_end>'), slabAt: f.indexOf('krGone'), addA: num('krAddA'), addB: num('krAddB'), fireA: num('krFireA'), fireB: num('krFireB'), err });
+      }
+    });
+    return { lights: lights.map((l) => ({ name: l.name, intensity: l.intensity, shown: l.visible })), things: out };
+  };
   (globalThis as unknown as { __KR_DIAG_REACH__?: unknown }).__KR_DIAG_REACH__ = (reach?: number[]) => {
     const before = lights.map((l) => l.distance);
     if (reach) lights.forEach((l, i) => { l.distance = reach[i] ?? l.distance; });
