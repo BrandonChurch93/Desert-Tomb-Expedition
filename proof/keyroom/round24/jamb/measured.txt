@@ -9,6 +9,16 @@ r24j ret_far walker x -0.035 z -72.992: 7480 lines; posts first on 441 lines, be
    off_camp     post at -x: L 65.4 (-12.0) rgb 212 145 73 n 495 ; post at +x: L 84.9 (-0.8) rgb 240 208 147 n 482 ; whole frame L mean 45.1, pixels moved 60.5 %
    hide_dust    post at -x: L 77.5 (+0.0) rgb 229 185 103 n 495 ; post at +x: L 85.7 (+0.0) rgb 241 211 150 n 482 ; whole frame L mean 47.4, pixels moved 28.9 %
    hide_haze    post at -x: L 77.5 (+0.0) rgb 229 185 103 n 495 ; post at +x: L 85.7 (+0.0) rgb 241 211 150 n 482 ; whole frame L mean 48.4, pixels moved 10.5 %
+   only_none    post at -x: L 0.0 (-77.5) rgb 0 0 0 n 495 ; post at +x: L 0.0 (-85.7) rgb 0 0 0 n 482 ; whole frame L mean 8.2, pixels moved 97.0 %
+   only_krfar   post at -x: L 8.6 (-68.8) rgb 41 19 9 n 495 ; post at +x: L 79.2 (-6.6) rgb 230 190 128 n 482 ; whole frame L mean 21.3, pixels moved 96.0 %
+   only_krright post at -x: L 41.2 (-36.3) rgb 144 81 42 n 495 ; post at +x: L 33.6 (-52.1) rgb 118 66 38 n 482 ; whole frame L mean 17.6, pixels moved 96.5 %
+   only_carried post at -x: L 40.0 (-37.5) rgb 163 62 3 n 495 ; post at +x: L 41.0 (-44.7) rgb 167 64 3 n 482 ; whole frame L mean 29.0, pixels moved 90.1 %
+   only_gallery post at -x: L 10.5 (-67.0) rgb 56 16 2 n 495 ; post at +x: L 17.6 (-68.1) rgb 76 29 6 n 482 ; whole frame L mean 18.0, pixels moved 94.8 %
+   only_bridge  post at -x: L 11.1 (-66.4) rgb 47 24 7 n 495 ; post at +x: L 11.3 (-74.5) rgb 48 24 7 n 482 ; whole frame L mean 10.5, pixels moved 96.7 %
+   only_escape  post at -x: L 3.4 (-74.1) rgb 14 12 8 n 495 ; post at +x: L 0.0 (-85.7) rgb 0 0 0 n 482 ; whole frame L mean 9.3, pixels moved 96.9 %
+   only_campsun post at -x: L 51.8 (-25.7) rgb 169 111 40 n 495 ; post at +x: L 0.0 (-85.7) rgb 0 0 0 n 482 ; whole frame L mean 13.7, pixels moved 96.8 %
+   only_campsky post at -x: L 17.4 (-60.1) rgb 66 35 9 n 495 ; post at +x: L 16.5 (-69.3) rgb 64 33 8 n 482 ; whole frame L mean 18.2, pixels moved 96.1 %
+   only_rest    post at -x: L 0.0 (-77.5) rgb 0 0 0 n 495 ; post at +x: L 0.0 (-85.7) rgb 0 0 0 n 482 ; whole frame L mean 8.2, pixels moved 96.9 %
 r24j ret_thr walker x -0.007 z -70.565: 7480 lines; posts first on 0 lines, behind a see-through thing on 0 ()
    posts not in view
 r24j ret_back walker x 0.000 z -69.480 (set camera turned back): 7480 lines; posts first on 0 lines, behind a see-through thing on 0 ()
