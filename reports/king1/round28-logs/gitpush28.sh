@@ -11,7 +11,10 @@ Trial only: nothing installed; rows stay stand-in.
 
 Co-authored-by: Perplexity <noreply@perplexity.ai>" || exit 1
 timeout 120 git -c gc.auto=0 fetch -q origin main 2>&1 | tail -1
-if ! git merge-base --is-ancestor origin/main HEAD; then
+RUN=$(pgrep -f "r28chain|r28seq" | wc -l); TOUCH=$(git diff --name-only HEAD...origin/main -- src public config tools package.json | wc -l)
+if ! git merge-base --is-ancestor origin/main HEAD && [ "$RUN" -gt 0 ] && [ "$TOUCH" -gt 0 ]; then
+  echo "main moved to $(git rev-parse --short=8 origin/main) with $TOUCH files under src, public, config or tools while a render chain runs: merge held until the chain ends, so every state is drawn by one tree" | tee -a $W/r28_staged.log
+elif ! git merge-base --is-ancestor origin/main HEAD; then
   git -c gc.auto=0 merge --no-edit -q origin/main -m "Merge remote-tracking branch 'origin/main' into agent/king1-round28
 
 Co-authored-by: Perplexity <noreply@perplexity.ai>" 2>&1 | tail -2; echo "merged main $(git rev-parse --short=8 origin/main)" | tee -a $W/r28_staged.log
