@@ -641,8 +641,8 @@ export function buildPillarsGeometry(
   meshes.push(sealLeftMesh, sealRightMesh);
 
   // Hero 24-ray gilded solar medallion mounted 5 cm proud of the hero door leaf (z = -52.88) so it stays visible over gilded_tomb_door.glb and splits cleanly with the sliding door pivots
-  const medallionLeftGeom = mergeGeometryParts(buildSunSealHalfParts(-1, 1.38));
-  const medallionRightGeom = mergeGeometryParts(buildSunSealHalfParts(1, 1.38));
+  const medallionLeftGeom = mergeGeometryParts(buildSunSealHalfParts(-1, 1.82));
+  const medallionRightGeom = mergeGeometryParts(buildSunSealHalfParts(1, 1.82));
   disposables.push(medallionLeftGeom, medallionRightGeom);
   const medallionRelZ = -52.88 - PILLARS_FAR_DOOR.leafLeftCentre[2];
   const medallionLeftMesh = tagMesh(
@@ -732,15 +732,19 @@ export function buildPillarsGeometry(
         matrix: makeTransform(s * 0.28 * sc, 0.26 * sc, 0),
       });
     }
-    // Warm burnished bronze-gold oval bezel ring (scaled torus, thicker bevel matching S04)
+    // Refined double-bevelled bronze-gold oval frame (slimmer profile so reflective face stays broad even at oblique solved angles)
     bezelParts.push({
-      geometry: new THREE.TorusGeometry(0.302 * sc, 0.044 * sc, 10, cfg.mirrorRadialSegments),
-      matrix: makeTransform(0, 0.46 * sc, 0.004, 0, 0, 0, 0.92, 1.38, 1.0),
+      geometry: new THREE.TorusGeometry(0.312 * sc, 0.026 * sc, 10, cfg.mirrorRadialSegments),
+      matrix: makeTransform(0, 0.46 * sc, 0.002, 0, 0, 0, 0.96, 1.40, 1.0),
+    });
+    bezelParts.push({
+      geometry: new THREE.TorusGeometry(0.286 * sc, 0.014 * sc, 8, cfg.mirrorRadialSegments),
+      matrix: makeTransform(0, 0.46 * sc, 0.014, 0, 0, 0, 0.96, 1.40, 1.0),
     });
     // Backing plate
     bezelParts.push({
-      geometry: new THREE.CylinderGeometry(0.28 * sc, 0.28 * sc, 0.03, cfg.mirrorRadialSegments),
-      matrix: makeTransform(0, 0.46 * sc, -0.015, Math.PI / 2, 0, 0, 0.92, 1.0, 1.36),
+      geometry: new THREE.CylinderGeometry(0.292 * sc, 0.292 * sc, 0.026, cfg.mirrorRadialSegments),
+      matrix: makeTransform(0, 0.46 * sc, -0.014, Math.PI / 2, 0, 0, 0.95, 1.0, 1.38),
     });
 
     const bezelGeom = mergeGeometryParts(bezelParts);
@@ -748,10 +752,11 @@ export function buildPillarsGeometry(
     const bezelMesh = tagMesh(new THREE.Mesh(bezelGeom, materials.burnishedMirrorRim), `pillars_${m.id}_bezel`, 'prop', true);
     headPivot.add(bezelMesh);
 
+    // Broad, slightly proud bevelled reflective face so sunlit reflection reads cleanly across solved mirror orientations
     const faceGeom = mergeGeometryParts([
       {
-        geometry: new THREE.CylinderGeometry(0.265 * sc, 0.265 * sc, 0.014, cfg.mirrorRadialSegments),
-        matrix: makeTransform(0, 0.46 * sc, 0.008, Math.PI / 2, 0, 0, 0.9, 1.0, 1.34),
+        geometry: new THREE.CylinderGeometry(0.278 * sc, 0.286 * sc, 0.032 * sc, cfg.mirrorRadialSegments),
+        matrix: makeTransform(0, 0.46 * sc, 0.012, Math.PI / 2, 0, 0, 0.94, 1.0, 1.37),
       },
     ]);
     disposables.push(faceGeom);
@@ -815,47 +820,80 @@ export function buildPillarsGeometry(
   meshes.push(tagMesh(new THREE.Mesh(ironGeom, materials.forgedIron), 'pillars_iron_sconces', 'prop'));
 
   // -------------------------------------------------------------------------
-  // 9. Sand drifts along plinths/troughs + instanced fallen rubble/stones + cobwebs
+  // 9. Sand drifts along plinths/troughs/mirrors + floor grit/chips + corner cobwebs
   // -------------------------------------------------------------------------
   const sandParts: GeometryPart[] = [];
   for (const col of PILLARS_COLUMNS) {
     const dir = col.side === 'left' ? 1 : -1;
     sandParts.push({
-      geometry: new THREE.ConeGeometry(0.42 + stream.next() * 0.16, 0.08 + stream.next() * 0.05, 8),
-      matrix: makeTransform(col.x + dir * 0.72, PILLARS_BOUNDS.floorLevel + 0.03, col.z + (stream.next() - 0.5) * 0.8, 0, stream.next() * Math.PI, 0, 0.85, 1.0, 1.25),
+      geometry: new THREE.ConeGeometry(0.46 + stream.next() * 0.18, 0.09 + stream.next() * 0.05, 8),
+      matrix: makeTransform(col.x + dir * 0.72, PILLARS_BOUNDS.floorLevel + 0.03, col.z + (stream.next() - 0.5) * 0.8, 0, stream.next() * Math.PI, 0, 0.9, 1.0, 1.35),
     });
   }
-  // Sand banks along base of plinths (kept low and tight against column plinths so no bright lanes form)
-  for (let i = 0; i < 6; i++) {
-    const sx = (i % 2 === 0 ? -1 : 1) * (2.68 + stream.next() * 0.14);
-    const sz = -30.8 - i * 3.7;
-    sandParts.push({
-      geometry: new THREE.ConeGeometry(0.32 + stream.next() * 0.12, 0.05 + stream.next() * 0.03, 7),
-      matrix: makeTransform(sx, PILLARS_BOUNDS.floorLevel + 0.015, sz, 0, stream.next() * Math.PI, 0, 0.65, 1.0, 1.2),
-    });
+  // Irregular low drifted sand banks hugging both trough curb-to-floor seams (blends smoothly without blocky cones)
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 18; i++) {
+      const sz = -29.1 - i * 1.28 + (stream.next() - 0.5) * 0.45;
+      // Respect right-side Treasury doorway gap [-40.5, -39.0]
+      if (side > 0 && sz > -40.5 && sz < -39.0) continue;
+      const sx = side * (2.15 + (stream.next() - 0.5) * 0.16);
+      const r = 0.24 + stream.next() * 0.20;
+      const h = 0.022 + stream.next() * 0.028;
+      sandParts.push({
+        geometry: new THREE.ConeGeometry(r, h, 8),
+        matrix: makeTransform(sx, PILLARS_BOUNDS.floorLevel + h * 0.32, sz, 0, stream.next() * Math.PI, 0, 0.72, 1.0, 1.65 + stream.next() * 0.5),
+      });
+    }
+  }
+  // Subtle drifted sand rings around the 4 mirror pedestals
+  for (const m of PILLARS_MIRRORS) {
+    const [mx, , mz] = m.centre;
+    for (let k = 0; k < 2; k++) {
+      const a = stream.next() * Math.PI * 2;
+      sandParts.push({
+        geometry: new THREE.ConeGeometry(0.22 + stream.next() * 0.10, 0.020 + stream.next() * 0.016, 8),
+        matrix: makeTransform(mx + Math.cos(a) * 0.20, PILLARS_BOUNDS.floorLevel + 0.008, mz + Math.sin(a) * 0.20, 0, a, 0, 1.12, 1.0, 0.85),
+      });
+    }
   }
   const sandGeom = mergeGeometryParts(sandParts);
   disposables.push(sandGeom);
   meshes.push(tagMesh(new THREE.Mesh(sandGeom, materials.sandDrift), 'pillars_sand_drifts', 'prop'));
 
-  // Static small pebbles & dusty sandstone chips scattered across flagstones,
-  // batched into pillars_carved_stonework (same materials.carvedSandstone, zero moving parts)
+  // Static pebbles, dark grit & dusty sandstone chips scattered across flagstones and banked along curbs/foreground,
+  // batched into pillars_carved_stonework (same materials.carvedSandstone, zero extra draw calls)
   for (let i = 0; i < cfg.debrisCount; i++) {
-    const rx = (stream.next() - 0.5) * 4.4;
-    const rz = -28.8 - stream.next() * 23.4;
-    const s = 0.45 + stream.next() * 0.85;
+    const fgCluster = i < Math.floor(cfg.debrisCount * 0.45);
+    const curbCluster = !fgCluster && i < Math.floor(cfg.debrisCount * 0.78);
+    let rx: number;
+    let rz: number;
+    if (fgCluster) {
+      // Rich foreground grit & scattered chips visible in S04 and closest walker view
+      rx = (stream.next() - 0.5) * 4.3;
+      rz = -28.4 - Math.pow(stream.next(), 1.35) * 7.8;
+    } else if (curbCluster) {
+      // Grit & broken chips banked right along both trough curbs and mirror bases
+      const side = stream.next() < 0.5 ? -1 : 1;
+      rx = side * (1.42 + stream.next() * 0.72);
+      rz = -28.6 - stream.next() * 23.0;
+    } else {
+      rx = (stream.next() - 0.5) * 4.2;
+      rz = -28.8 - stream.next() * 23.4;
+    }
+    const isTinyGrit = stream.next() < 0.58;
+    const s = isTinyGrit ? 0.28 + stream.next() * 0.45 : 0.62 + stream.next() * 0.92;
     stoneParts.push({
       geometry: new THREE.DodecahedronGeometry(0.036, 0),
       matrix: makeTransform(
         rx,
-        PILLARS_BOUNDS.floorLevel + 0.014 * s,
+        PILLARS_BOUNDS.floorLevel + 0.012 * s,
         rz,
         stream.next() * 3,
         stream.next() * 3,
         stream.next() * 3,
-        s * 1.15,
-        s * 0.48,
-        s,
+        s * (1.05 + stream.next() * 0.35),
+        s * (0.38 + stream.next() * 0.22),
+        s * (0.9 + stream.next() * 0.3),
       ),
     });
   }
@@ -863,13 +901,17 @@ export function buildPillarsGeometry(
   disposables.push(stoneworkGeom);
   meshes.push(tagMesh(new THREE.Mesh(stoneworkGeom, materials.carvedSandstone), 'pillars_carved_stonework', 'architecture'));
 
-  // Gossamer cobwebs around column bases and oil trough ends
+  // Gossamer cobwebs spanning lower corners between column plinths, trough curbs, and near mirror pedestals (matching S04)
   const webParts: GeometryPart[] = [];
   for (const col of PILLARS_COLUMNS) {
     const dir = col.side === 'left' ? 1 : -1;
     webParts.push({
-      geometry: new THREE.PlaneGeometry(0.95, 0.65),
-      matrix: makeTransform(col.x + dir * 0.85, PILLARS_BOUNDS.floorLevel + 0.38, col.z + 0.68, 0.15, dir * 0.55, 0.2),
+      geometry: new THREE.PlaneGeometry(0.95, 0.72),
+      matrix: makeTransform(col.x + dir * 1.15, PILLARS_BOUNDS.floorLevel + 0.36, col.z + 0.72, 0.12, dir * 0.62, 0.08),
+    });
+    webParts.push({
+      geometry: new THREE.PlaneGeometry(0.75, 0.55),
+      matrix: makeTransform(col.x + dir * 1.48, PILLARS_BOUNDS.floorLevel + 0.28, col.z - 0.62, -0.08, dir * 1.15, -0.06),
     });
   }
   const webGeom = mergeGeometryParts(webParts);
@@ -877,28 +919,28 @@ export function buildPillarsGeometry(
   meshes.push(tagMesh(new THREE.Mesh(webGeom, materials.cobweb), 'pillars_cobwebs', 'prop'));
 
   // -------------------------------------------------------------------------
-  // 10. Animated dual-layer flames along oil troughs, wall sconces, and braziers
-  //     Clustered in natural bays between columns (z = -31.5, -37.0, -42.5, -48.0)
-  //     with dark charred pauses beside column bases so neither trough is an unbroken orange strip.
+  // 10. Animated dual-layer fire masses along oil troughs, wall sconces, and braziers
+  //     Clustered in rich continuous bays between columns (z = -31.5, -37.0, -42.5, -48.0)
+  //     with dark charred pauses beside column bases so fire masses read like S04.
   // -------------------------------------------------------------------------
   const flameSeeds: FlameInstanceSeed[] = [];
 
   const pushBayFlames = (sideX: number, bays: readonly (readonly [number, number, number])[]): void => {
     for (const [zNear, zFar, weight] of bays) {
-      const n = Math.max(2, Math.round(cfg.flameCountPerSide * weight));
+      const n = Math.max(3, Math.round(cfg.flameCountPerSide * weight));
       const span = zFar - zNear;
       for (let i = 0; i < n; i++) {
         const u = (i + 0.5) / n;
-        // Arch the flame height higher in the middle of each bay and lower near column bases
+        // Arch the fire mass fuller and taller in the center of each bay, tapering down near column plinths
         const bayArch = Math.sin(u * Math.PI);
-        const jitterZ = (stream.next() - 0.5) * (Math.abs(span) / n) * 0.45;
+        const jitterZ = (stream.next() - 0.5) * (Math.abs(span) / n) * 0.38;
         flameSeeds.push({
-          x: sideX + (stream.next() - 0.5) * 0.14,
-          y: -2.72,
+          x: sideX + (stream.next() - 0.5) * 0.18,
+          y: -2.64,
           z: zNear + u * span + jitterZ,
           phase: stream.next() * Math.PI * 2,
-          scaleX: 0.62 + stream.next() * 0.38,
-          scaleY: (0.58 + bayArch * 0.72) * (0.76 + stream.next() * 0.46),
+          scaleX: 0.78 + stream.next() * 0.44,
+          scaleY: (0.72 + bayArch * 0.82) * (0.78 + stream.next() * 0.44),
           isTrough: true,
         });
       }
@@ -948,9 +990,9 @@ export function buildPillarsGeometry(
     });
   }
 
-  // Upright cards for the plume shader (softFx.ts); bay-clustered flickering tongues rising visibly above the stone rims
-  const flameCoreGeom = createPlumeCardGeometry(0.24, 0.72, 0.56, 0.08);
-  const flameOuterGeom = createPlumeCardGeometry(0.36, 1.02, 0.74, 0.10);
+  // Upright cards for the plume shader (softFx.ts); overlapping bay fire masses rising boldly above the stone rims
+  const flameCoreGeom = createPlumeCardGeometry(0.42, 0.86, 0.62, 0.08);
+  const flameOuterGeom = createPlumeCardGeometry(0.62, 1.18, 0.82, 0.10);
   disposables.push(flameCoreGeom, flameOuterGeom);
 
   const flameCoreMesh = new THREE.InstancedMesh(flameCoreGeom, materials.flameCore, flameSeeds.length);
@@ -980,15 +1022,23 @@ export function buildPillarsGeometry(
   disposables.push(roofSkyGeom);
   meshes.push(tagMesh(new THREE.Mesh(roofSkyGeom, materials.roofSkyOpening), 'pillars_roof_sky_opening', 'opening'));
 
-  // Soft oval daylight pool on the flagstones where the sun shaft spills beside the near-right mirror (matching S04)
+  // Bright layered oval daylight pool on the flagstones where the sun shaft spills beside & in front of the near-right mirror (matching S04)
   const floorPoolGeom = mergeGeometryParts([
     {
-      geometry: new THREE.PlaneGeometry(1.52, 0.96),
-      matrix: makeTransform(1.16, PILLARS_BOUNDS.floorLevel + 0.012, -31.65, -Math.PI / 2, 0.18, 0),
+      geometry: new THREE.PlaneGeometry(1.56, 0.94),
+      matrix: makeTransform(0.72, PILLARS_BOUNDS.floorLevel + 0.012, -30.55, -Math.PI / 2, 0.38, 0),
     },
     {
-      geometry: new THREE.PlaneGeometry(1.25, 0.85),
-      matrix: makeTransform(0.52, PILLARS_BOUNDS.floorLevel + 0.012, -36.8, -Math.PI / 2, -0.08, 0),
+      geometry: new THREE.PlaneGeometry(0.92, 0.54),
+      matrix: makeTransform(0.70, PILLARS_BOUNDS.floorLevel + 0.015, -30.52, -Math.PI / 2, 0.38, 0),
+    },
+    {
+      geometry: new THREE.PlaneGeometry(1.38, 0.86),
+      matrix: makeTransform(0.62, PILLARS_BOUNDS.floorLevel + 0.012, -35.8, -Math.PI / 2, 0.12, 0),
+    },
+    {
+      geometry: new THREE.PlaneGeometry(1.18, 0.72),
+      matrix: makeTransform(-0.10, PILLARS_BOUNDS.floorLevel + 0.012, -39.4, -Math.PI / 2, -0.08, 0),
     },
   ]);
   disposables.push(floorPoolGeom);
@@ -1000,10 +1050,10 @@ export function buildPillarsGeometry(
   );
   meshes.push(daylightFloorPoolMesh);
 
-  // Soft sunlit glow halo centered on the far-door gold sun seal when struck by the mirror beams
+  // Sunlit glow halo centered on the far-door gold sun seal when struck by the mirror beams
   const sealGlowGeom = mergeGeometryParts([
     {
-      geometry: new THREE.PlaneGeometry(1.45, 1.45),
+      geometry: new THREE.PlaneGeometry(2.15, 2.15),
       matrix: makeTransform(
         PILLARS_FAR_DOOR.sealCentre[0],
         PILLARS_FAR_DOOR.sealCentre[1],
