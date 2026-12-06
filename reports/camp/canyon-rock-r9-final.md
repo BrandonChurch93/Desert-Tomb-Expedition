@@ -1,6 +1,6 @@
 # final
 
-Canyon R9: is rock 6's cut corner a real gain for a walker who carries a thing, lets it go and takes it back? Over ~250 words (about 850). Unit state: **staging in code**, not wired. Rows stay `stand-in`. R8 and its patch are kept as they were; nothing applied to main; the resolver is not broadened.
+Canyon R9: is rock 6's cut corner a real gain for a walker who carries a thing, lets it go and takes it back? Over ~250 words (about 1000). Unit state: **staging in code**, not wired. Rows stay `stand-in`. R8 and its patch are kept as they were; nothing applied to main; the resolver is not broadened.
 
 Candidate branch `agent/canyon-rock-r9-candidate` (from R8's `b6859de5`). It adds one test file, `src/world/camp/rockDrop.test.ts` (8 tests), and this report. Text simulation only: the existing `stepLiveTicks`, `dropHeldLive` and `interactLive`, the pry bar carried in the main hand. Places from the drawn rocks in `public/assets/camp/tomb_front_hero.glb` and from `world/layout.json`.
 
