@@ -1,0 +1,46 @@
+Round 30 Final Report — Minimal Contact-Only Port + Isolated Head/Pincer Junction Trial
+
+Branches (all preserved, no main push, all merged with origin/main @ 30b4333f):
+- Minimal contact-only port: agent/scorpion-r30-port @ 505f9b501d9a1ebfd0b2fdb6fad5fd76e986a493
+- Isolated head/pincer junction trial (from R29): agent/scorpion-r30-head-junction @ b5c8cde1fb1ccc2a63b93d3b2b17ee928b36d1c4
+- Immutable R30 proof archive: agent/scorpion-look-proof-r30 (this branch, under proof/r30/)
+- Preserved untouched: origin/main, agent/scorpion-runtime-r29 (1de393bc), agent/scorpion-look-proof-r29 (0a5321dd)
+
+PART A — MINIMAL CONTACT-ONLY PORT RELATIVE TO ORIGIN/MAIN (ZERO MATERIAL/GLB CHANGES)
+
+1. Files changed on agent/scorpion-r30-port (4 files only; scorpion_hero_chitin_pbr, scorpion.glb, textures 100% untouched):
+- src/creatures/scorpionGroundIndex.ts (new, 10 KB): 0.50 m spatial triangle grid with THREE.InstancedMesh support, arch_sand GPU sandLipT feather mirror (src/world/gallery/architecture/loader.ts:264-266), exact barycentric max(y) query, and typed-array memoryBytes reporting.
+- src/creatures/scorpion.ts (55 KB): lazy ensureGroundGrid(), sampleGroundY(), dynamic-maxX curved-sole settling in solveAllLegsIK(), floorFx root-space positioning in applyBodyPose(), and per-tick updateFootShadows() hook.
+- src/creatures/scorpionLoader.ts (24 KB): exported buildFootDustMesh() (depthTest: true, depthWrite: false, polygonOffset: true, renderOrder: 3, 3x3 surface-conformed shadow grids) + renderOrder = 4 on opaque scorpion meshes. Zero edits to scorpion_hero_chitin_pbr.
+- src/creatures/scorpionContact.test.ts (new, 17 KB): 4 regression tests.
+
+2. Prerequisites discovered relative to origin/main:
+- Dynamic tibia distal threshold: origin/main's scorpion.glb has scorpion_leg_tibia_mesh maxX = 1.3000 m (vs R29's 1.8788 m). refreshTibiaSolePoints() computes soleMinX = maxX - 0.017 dynamically and skips procedural stand-ins via geo.userData.proceduralStandIn.
+- Wider curved-sole Y-clamp: origin/main's tibia distal tip is thicker (distalMaxR = 59.83 mm vs R29's tapered tip), so shiftWorldY clamp needed +/-0.075 m instead of +/-0.04 m (cutting worst real-gallery penetration from 3.197 mm to 1.244 mm).
+- Floor-FX root sync: origin/main keeps ScorpionRig.root at (0,0,0) and moves bodyGroup; applyBodyPose() must sync scorpion_foot_dust_fx.position = (posX, GALLERY_FLOOR_Y, posZ) and rotation.y = yawRad.
+- Render-order contract: opaque architecture/plinths (0, depthWrite:true) -> arch_sand (2, transparent, depthWrite:false) -> scorpion_foot_dust_fx (3, depthTest:true, depthWrite:false) -> opaque scorpion meshes (4, depthTest:true, depthWrite:true).
+
+3. Regression tests (npm run typecheck && npx vitest run src/creatures/ -> 3 files, 10/10 pass):
+- Instanced angled drift: proves legacy un-instanced/un-displaced sampling fails (>150 mm error on rotated/translated bay 2; >10 mm error on GPU-displaced inner sand lip), while ScorpionGroundIndex passes (<0.2 mm error vs actual displaced visible sand).
+- Both-ways curved-sole contact vs actual displaced visible sand: <1.0 mm worst penetration AND <1.0 mm worst hover across stance feet on angled instanced sand.
+- Intervening stone face occlusion: proves depthTest:false fails (bleeds through closer stone plinth face), while ported buildFootDustMesh() (depthTest:true, depthWrite:false, renderOrder:3) is occluded cleanly and conforms all 3x3 shadow grids >= +4.9 mm above sloped sand.
+- Time & memory budgets: verified in unit tests and real gallery encounter.
+
+4. Real-gallery encounter verification (420 ticks: emerge 240 + hiss 60 + strike 60 + back_away 60; 536 stance samples, 207 on GPU-displaced visible sand):
+- Contact vs actual GPU-displaced visible sand both ways: worst penetration 1.244 mm (R3, tick 40), worst hover 0.869 mm (both on displaced sand).
+- Rough time and memory:
+  * ScorpionGroundIndex: 1,724 tris (18x69 @ 0.50 m), 3.0 ms one-time build, 111,480 bytes (~109 KB), 0.14 us/query (10,000 real-gallery queries).
+  * scorpion_foot_dust_fx: 154,244 bytes (~151 KB total: 131 KB 256x128 RGBA DataTexture + 23 KB geometry/index buffers), depthTest: true, renderOrder: 3.
+  * ScorpionRig.step(): 183.8 us avg, 300.0 us p95 (~1.1% of a 16.67 ms 60 fps frame).
+- Visual check (unmarked, same cameras): occlusion_plinth_reverse_t270 loses all dark smear on the intervening right-hand plinth; low_side_retreat_t19 shows grounded feet and shadows on stone + sand with zero material drift from origin/main.
+
+PART B — ISOLATED HEAD/PINCER JUNCTION FINISH TRIAL (agent/scorpion-r30-head-junction)
+
+- Scope: Single-file change in src/creatures/scorpionLoader.ts (54 insertions, 4 deletions; zero extra draw calls, zero emissive, zero whole-room or whole-creature brightness change, zero timing/contact change).
+- Mechanism: Per-vertex aScorpHeadJunc (vec2) applied strictly to:
+  1. Eyes (scorpion_eyes), chelicerae (scorpion_chelicera_jaw_L/R), and anterior prosoma brow (scorpion_carapace z in [0.85, 1.40]): sculpted jet-obsidian base, low roughness (0.08..0.15), 78% micro-bump dampening to eliminate orange-speckle noise, and crisp grazing brow/fang bevels.
+  2. Flanking upper-arm/forearm dorsal crests (claw_forearm 1.0, claw_upper 0.55): matte weathered limestone-sandstone dorsal band (roughness 0.72..0.86, upward normals only) matching S09 and T-H so the two giant glossy pincers visually detach from the central head.
+- Visual comparison vs untouched r29_control, S09, T-G/T-H, and moving-torch silhouette (same cameras):
+  * Normal walking distance (7.5 m, eye y = -1.85 m) & close 3/4: flanking matte sandstone forearm crests frame the head cleanly; anterior brow, eyes, and chelicerae separate from the giant glossy pincers without brightening the rear carapace, legs, pincer palms, or hall.
+  * Moving-torch sweep (left, right, and 40-frame silhouette clip): directional specular catchlights sweep cleanly across the brow arch, ocular beads, and chelicerae instead of breaking into blotchy brown speckle.
+  * Worst-case caveat: in r30_head_junc_close_3q_t270, the two diagonal sculpted brow bars on R29's carapace mesh still sit slightly proud as geometric ridges at close 3/4; further silhouette refinement there would require a tiny mesh sculpt tweak rather than shader finish alone.

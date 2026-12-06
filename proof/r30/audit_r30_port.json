@@ -1,0 +1,36 @@
+{
+  "corridorRefTriangles": 914,
+  "stanceSamples": 536,
+  "sandStanceSamples": 207,
+  "worstPenMm": 1.244,
+  "worstHoverMm": 0.869,
+  "worstSandPenMm": 1.244,
+  "worstSandHoverMm": 0.869,
+  "worstTick": 40,
+  "worstLeg": "R3",
+  "stepAvgUs": 183.8,
+  "stepP95Us": 300,
+  "queryUs": 0.14,
+  "gridStatus": {
+    "active": true,
+    "meshNames": [
+      "arch_floor",
+      "arch_sand"
+    ],
+    "buildCount": 1,
+    "key": "7c9da10e-e489-434b-9905-02fc116035c6|arch_floor:7e6fa105-54b4-429c-911f-fad5ef910963,arch_sand:a4a3d1b5-0943-43c5-a3c7-47ca4f269687",
+    "stats": {
+      "triangleCount": 1724,
+      "cellSizeM": 0.5,
+      "nx": 18,
+      "nz": 69,
+      "maxTrisPerCell": 27,
+      "avgTrisPerOccupiedCell": 7.56,
+      "buildTimeMs": 3,
+      "memoryBytes": 111480
+    }
+  },
+  "dustMemoryBytes": 154244,
+  "dustDepthTest": true,
+  "dustRenderOrder": 3
+}
