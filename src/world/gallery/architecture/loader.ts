@@ -225,6 +225,8 @@ export interface LoadedGalleryArchitecture {
   readonly triangles: number;
   /** Which torches burn (the gallery's sixteen flags); their baked sheets are summed on the next draw. */
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
+  /** Switches the two nearest chipped plinths between film geometry and 30-tri rough geometry. */
+  readonly setTier: (tier: string) => void;
   /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
   readonly preloadAllLayers: () => Promise<void>;
   readonly dispose: () => void;
@@ -508,6 +510,11 @@ export async function loadGalleryArchitecture(
   group.userData = { standin: false, builtBy: 'blender', areaId: '7', unit: 'gallery', state: 'in work' };
 
   const meshes: THREE.InstancedMesh[] = [];
+  const nearPlinthSwaps: Array<{
+    mesh: THREE.InstancedMesh;
+    filmGeom: THREE.BufferGeometry;
+    roughGeom: THREE.BufferGeometry;
+  }> = [];
   let triangles = 0;
   // Polish (src/world/gallery/polish.ts): pools of firelight and contact shade, from the plinths' own places.
   const polishUniforms = createGalleryPolishUniforms(
@@ -642,11 +649,16 @@ export async function loadGalleryArchitecture(
       }
       disposables.push(material);
 
-      const mesh = new THREE.InstancedMesh(geom, drawMaterial, placings.length);
+      const nearPlacings =
+        partName === 'plinth' ? placings.filter((p) => p.position[2] > -76.0) : [];
+      const activePlacings =
+        partName === 'plinth' ? placings.filter((p) => p.position[2] <= -76.0) : placings;
+
+      const mesh = new THREE.InstancedMesh(geom, drawMaterial, activePlacings.length);
       mesh.name = `arch_${partName}`;
-      const rects = new Float32Array(placings.length * 4);
-      const offs = new Float32Array(placings.length * 2);
-      placings.forEach((p, i) => {
+      const rects = new Float32Array(activePlacings.length * 4);
+      const offs = new Float32Array(activePlacings.length * 2);
+      activePlacings.forEach((p, i) => {
         mesh.setMatrixAt(i, placementMatrix(p));
         rects.set(p.lightmapRect, i * 4);
         offs.set(p.uvOffset ?? [0, 0], i * 2);
@@ -671,11 +683,85 @@ export async function loadGalleryArchitecture(
         unit: 'gallery',
         part: partName,
         partId: archPartId,
-        placings: placings.map((p) => p.id),
+        placings: activePlacings.map((p) => p.id),
       };
-      triangles += def.triangles * placings.length;
+      triangles += def.triangles * activePlacings.length;
       meshes.push(mesh);
       group.add(mesh);
+
+      if (nearPlacings.length > 0) {
+        const [nearAlb, nearNrm, nearOrm] = await Promise.all([
+          loadTexture(texLoader, `${baseUrl}/maps/plinth_near_albedo.png`, THREE.SRGBColorSpace, def.wrap),
+          loadTexture(texLoader, `${baseUrl}/maps/plinth_near_normal.png`, THREE.NoColorSpace, def.wrap),
+          loadTexture(texLoader, `${baseUrl}/maps/plinth_near_orm.png`, THREE.NoColorSpace, def.wrap),
+        ]);
+        disposables.push(nearAlb, nearNrm, nearOrm);
+        const nearMat = new THREE.MeshStandardMaterial({
+          name: 'arch_plinth_near_mat',
+          map: nearAlb,
+          normalMap: nearNrm,
+          aoMap: nearOrm,
+          aoMapIntensity: 1.0,
+          roughnessMap: nearOrm,
+          roughness: 1.0,
+          metalnessMap: nearOrm,
+          metalness: 1.0,
+        });
+        applyGalleryFireLight(nearMat, {
+          uniforms: unifiedUniforms,
+          maxLight: ARCH_NO_LIGHT_CAP,
+          instanced: true,
+          decodeRgbmPow4: false,
+          inpaintUv1Rect: [0.045, 0.645, 0.245, 0.925],
+        });
+        applyGalleryGrounding(nearMat, polishUniforms, 'plinth');
+        envCapture.registerMaterial(nearMat);
+        disposables.push(nearMat);
+
+        for (const np of nearPlacings) {
+          const isLeft = np.position[0] < 0;
+          const nearFile = isLeft ? 'plinth_near_l.glb' : 'plinth_near_r.glb';
+          const nearGltf = await gltfLoader.loadAsync(`${baseUrl}/${nearFile}`);
+          let nearFilmGeom: THREE.BufferGeometry | null = null;
+          nearGltf.scene.traverse((child) => {
+            if (!nearFilmGeom && child instanceof THREE.Mesh) {
+              nearFilmGeom = child.geometry as THREE.BufferGeometry;
+            }
+          });
+          if (!nearFilmGeom) throw new Error(`gallery architecture: ${nearFile} holds no mesh`);
+          const nfGeom = nearFilmGeom as THREE.BufferGeometry;
+          const nrGeom = geom.clone();
+          disposables.push(nfGeom, nrGeom);
+          const nRect = new Float32Array(np.lightmapRect);
+          const nOff = new Float32Array(np.uvOffset ?? [0, 0]);
+          nfGeom.setAttribute('aLmRect', new THREE.InstancedBufferAttribute(nRect, 4));
+          nfGeom.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(nOff, 2));
+          nrGeom.setAttribute('aLmRect', new THREE.InstancedBufferAttribute(nRect, 4));
+          nrGeom.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(nOff, 2));
+
+          const nearMesh = new THREE.InstancedMesh(nfGeom, nearMat, 1);
+          nearMesh.name = isLeft ? 'arch_plinth_near_l' : 'arch_plinth_near_r';
+          nearMesh.setMatrixAt(0, placementMatrix(np));
+          nearMesh.instanceMatrix.needsUpdate = true;
+          nearMesh.frustumCulled = false;
+          nearMesh.castShadow = false;
+          nearMesh.receiveShadow = false;
+          nearMesh.userData = {
+            standin: archStandIn,
+            isStandIn: archStandIn,
+            builtBy: 'blender',
+            areaId: '7',
+            unit: 'gallery',
+            part: partName,
+            partId: archPartId,
+            placings: [np.id],
+          };
+          nearPlinthSwaps.push({ mesh: nearMesh, filmGeom: nfGeom, roughGeom: nrGeom });
+          triangles += def.triangles;
+          meshes.push(nearMesh);
+          group.add(nearMesh);
+        }
+      }
     }),
   );
 
@@ -756,6 +842,16 @@ export async function loadGalleryArchitecture(
     setLitTorches(lastFlags, lastTime);
   };
 
+  const setTier = (tier: string): void => {
+    const useRough = tier === 'rough';
+    for (const s of nearPlinthSwaps) {
+      const target = useRough ? s.roughGeom : s.filmGeom;
+      if (s.mesh.geometry !== target) {
+        s.mesh.geometry = target;
+      }
+    }
+  };
+
   return {
     group,
     meshes,
@@ -764,6 +860,7 @@ export async function loadGalleryArchitecture(
     uniforms,
     triangles,
     setLitTorches: setLit,
+    setTier,
     preloadAllLayers: async () => {
       await Promise.all(layers.map((_, i) => fetchLayer(i)));
     },

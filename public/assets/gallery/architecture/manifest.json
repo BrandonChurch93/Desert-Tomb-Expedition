@@ -5,7 +5,7 @@
   "madeBy": "pipeline/blender/gallery/architecture/",
   "placings": 70,
   "triangles": 86978,
-  "bytes": 39946475,
+  "bytes": 41850314,
   "files": [
     {
       "path": "public/assets/gallery/architecture/beam.glb",
@@ -278,6 +278,21 @@
       "sha256": "9d68327260c9c5588e94cb1c001d52c0f4e810e1648c2d257fd4ca73b3eaa12e"
     },
     {
+      "path": "public/assets/gallery/architecture/maps/plinth_near_albedo.png",
+      "bytes": 478322,
+      "sha256": "87c3178992cede16dd3a792f50bffe00d4732ac2b4675ed8f412bcc4aa1aa3f5"
+    },
+    {
+      "path": "public/assets/gallery/architecture/maps/plinth_near_normal.png",
+      "bytes": 797676,
+      "sha256": "cb2bac1e5da09bc5da1104baf3267ac692e8cd07cde03a93d2aacc9d1dd219d8"
+    },
+    {
+      "path": "public/assets/gallery/architecture/maps/plinth_near_orm.png",
+      "bytes": 494449,
+      "sha256": "a17a6b311adea5b6650fe17f7c974ee1f40c02d7d452e2873d612cf4a70c2550"
+    },
+    {
       "path": "public/assets/gallery/architecture/maps/plinth_normal.png",
       "kind": "map normal",
       "bytes": 797676,
@@ -381,6 +396,16 @@
       "kind": "model",
       "bytes": 76984,
       "sha256": "155418905152e7ec1933f2b5c93e6572eedec0e90034cf8a03e1e29eed0692fe"
+    },
+    {
+      "path": "public/assets/gallery/architecture/plinth_near_l.glb",
+      "bytes": 66696,
+      "sha256": "89e9c7b07255cf55b8478803ee31b775dd5392b9a1e9132f2bb519dbb10bb06f"
+    },
+    {
+      "path": "public/assets/gallery/architecture/plinth_near_r.glb",
+      "bytes": 66696,
+      "sha256": "412b19fbe47b7341f4825df62bf5571e62655e6abb5e0ad2db051cb9a059441a"
     },
     {
       "path": "public/assets/gallery/architecture/sand.glb",

@@ -211,6 +211,10 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   let lastLit: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT;
   let lastTimeS = 0;
   let lastBay1Lit = lastLit[0] ?? true;
+  let currentTier =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('tier') ?? 'rough'
+      : 'rough';
 
   // In browser runtime, hide staging flat-cone flames and mount unified procedural fire & lit-air system.
   // (Kept browser-gated alongside archReady/bay1Loaded/envCapture so Node stand-in tests stay green.)
@@ -236,6 +240,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               return null;
             }
             builtArch = loaded;
+            loaded.setTier(currentTier);
             hideArchitectureStaging(meshes);
             loaded.setLitTorches(lastLit, lastTimeS);
             group.add(loaded.group);
@@ -341,7 +346,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     stats,
     setLitTorches,
     setLookSampleLighting: () => setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
-    setTier: (tier: string) => envCapture?.setTier(tier),
+    setTier: (tier: string) => {
+      currentTier = tier;
+      envCapture?.setTier(tier);
+      builtArch?.setTier(tier);
+    },
     getEnvCaptureStats: () => envCapture?.getStats() ?? null,
     bay1Ready,
     preloadAllLightLayers: async () => {
