@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GALLERY_LIGHTING_CONFIG } from '../gallery/lighting';
 import { GALLERY_POLISH } from '../gallery/polish';
-import { KEYROOM_BOUNDS, KEYROOM_GEAR_RECESS, KEYROOM_PEDESTAL, KEYROOM_TORCHES } from './spec';
+import { KEYROOM_BOUNDS, KEYROOM_GEAR_RECESS, KEYROOM_INNER_BACK_Z, KEYROOM_PEDESTAL, KEYROOM_TORCHES } from './spec';
 
 /** The gallery's fire colour (linear RGB), taken as it stands for the two wall torches of the key room. */
 export const KEYROOM_LOOK_FIRE_LINEAR: readonly [number, number, number] = GALLERY_LIGHTING_CONFIG.flameColorLinear;
@@ -190,8 +190,10 @@ export const KEYROOM_LOOK = {
   // look round 15 (the lead: no shafts of dusty light; S07: three broad soft shafts fanning from the right torch): three of six sheets (one of ten before)
   shaftTargets: [
     // (second pass: the three lay over one another right of the door as one pale wash, L 74 in a box where S07 has 40: narrower, fanned wider, thinner)
-    [-1.0, -2.4, -69.95, 0.32],
-    [-0.1, -3.1, -69.95, 0.4],
+    // look round 17 (the lining, a trial; S07: dust in falling light in the tall recess): the first ends on the lining's
+    // face left of the recess, the second falls into the recess to its floor ([-1.0, -2.4, -69.95, 0.32], [-0.1, -3.1, -69.95, 0.4] before)
+    [-1.0, -2.4, -69.36, 0.32],
+    [0.05, -3.4, -69.85, 0.44],
     [0.5, -3.5, -69.2, 0.36],
   ] as ReadonlyArray<readonly [number, number, number, number]>,
   /** Sheets the one shaft is made of, turned about its line. */
@@ -332,6 +334,8 @@ export const KEYROOM_LOOK = {
   /** Look round 15 (the lead: a bright floor of clean tiles; S07: a dark worn floor): the share of that dust that lies on the floor's flags (the pedestal's and the sill's tops keep theirs). */
   floorDustShare: 0.42, // third pass 0.3 (floor's left L 33.9 against 39.3); second pass 0.4 (floor's middle L 44.6 against 33.8) // look round 16 (in drifts now; the floor's middle L 42.7 against 33.8 at 0.5)
   /** Look round 15 (the lead: a pale back wall; back wall L 64 against S07's 48, the wall right of the door 78 against 40): the back wall's stone darker, as a share of its colour left. Colour, not light: it stays when the fires are out. */
+  /** Look round 17 (the lining, a trial; S07: a tall dark recess in the back wall with dust in falling light): the stone inside the recess, behind the lining's face, darker, as a share of its colour left. Colour, not light: a named approximation; it stays when the fires are out. */
+  recessShare: 0.55,
   backWallShare: 0.5, // look round 16: 0.58 before // (0.72 tried: the wall right of the door stayed at L 71 to 74)
   /**
    * Look round 5: the soot stain on the ledge under the gears (S07), made in the stone's shader so it has no edge:
@@ -814,9 +818,11 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 		vec3 krFace = normalize(cross(dFdx(vKrWorld), dFdy(vKrWorld)));
 		float krUp = krFace.y;
 		// look round 15: the back wall's stone is darker (colour)
-		diffuseColor.rgb *= mix(1.0, ${KEYROOM_LOOK.backWallShare.toFixed(2)}, step(vKrWorld.z, ${(KEYROOM_BOUNDS.min[2] + 0.45).toFixed(3)}) * (1.0 - smoothstep(0.4, 0.7, krUp)));
+		diffuseColor.rgb *= mix(1.0, ${KEYROOM_LOOK.backWallShare.toFixed(2)}, step(vKrWorld.z, ${(KEYROOM_INNER_BACK_Z + 0.45).toFixed(3)}) * (1.0 - smoothstep(0.4, 0.7, krUp)));
+		// look round 17 (the lining, a trial): the stone inside the tall recess stands in the lining's shade (colour)
+		diffuseColor.rgb *= mix(1.0, ${KEYROOM_LOOK.recessShare.toFixed(2)}, step(vKrWorld.z, ${(KEYROOM_INNER_BACK_Z - 0.04).toFixed(3)}) * step(abs(vKrWorld.x), 1.0) * step(${KEYROOM_BOUNDS.min[2].toFixed(3)} - 0.05, vKrWorld.z));
 		// look round 10: none on the small ledges of the walls' own blocks (they drew as pale dashes along every joint): only on what stands clear of the room's walls
-		float krOffWall = min(min(vKrWorld.x - ${KEYROOM_BOUNDS.min[0].toFixed(3)}, ${KEYROOM_BOUNDS.max[0].toFixed(3)} - vKrWorld.x), min(vKrWorld.z - ${KEYROOM_BOUNDS.min[2].toFixed(3)}, ${KEYROOM_BOUNDS.max[2].toFixed(3)} - vKrWorld.z));
+		float krOffWall = min(min(vKrWorld.x - ${KEYROOM_BOUNDS.min[0].toFixed(3)}, ${KEYROOM_BOUNDS.max[0].toFixed(3)} - vKrWorld.x), min(vKrWorld.z - ${KEYROOM_INNER_BACK_Z.toFixed(3)}, ${KEYROOM_BOUNDS.max[2].toFixed(3)} - vKrWorld.z));
 		float krDust = smoothstep(0.75, 0.95, krUp) * (0.45 + 0.55 * krNoise(vKrWorld * 2.7 + 40.0)) * ${KEYROOM_LOOK.hewnDust.toFixed(2)} * smoothstep(0.03, 0.09, krOffWall) * mix(1.0, ${KEYROOM_LOOK.floorDustShare.toFixed(2)} * (0.3 + 1.7 * smoothstep(0.35, 0.8, krNoise(vec3(vKrWorld.x * 1.3, 0.0, vKrWorld.z * 1.3) + 12.0))), step(vKrWorld.y, ${(KEYROOM_BOUNDS.floorLevel + 0.15).toFixed(3)})); // look round 16 (the lead: a clean floor; S07: sand and dust lying in drifts): the floor's dust in drifts, not even
 		diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3333))) * vec3(1.06, 1.0, 0.8) * ${KEYROOM_LOOK.hewnDustLift.toFixed(2)}, krDust);
 		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.ceilingSoot.toFixed(2)} * smoothstep(0.75, 0.95, -krUp);
@@ -837,7 +843,7 @@ ${KEYROOM_TORCHES.map(
 ).join('\n')}
 		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.fireSoot.share.toFixed(2)} * krFireSoot;
 		// look round 6: grime where two faces of the room meet (the middle one of the three distances to the room's faces)
-		vec3 krCd = min(abs(vKrWorld - vec3(${KEYROOM_BOUNDS.min[0].toFixed(3)}, ${KEYROOM_BOUNDS.floorLevel.toFixed(3)}, ${KEYROOM_BOUNDS.min[2].toFixed(3)})), abs(vec3(${KEYROOM_BOUNDS.max[0].toFixed(3)}, ${KEYROOM_BOUNDS.fixedCeilingUnderside.toFixed(3)}, ${KEYROOM_BOUNDS.max[2].toFixed(3)}) - vKrWorld));
+		vec3 krCd = min(abs(vKrWorld - vec3(${KEYROOM_BOUNDS.min[0].toFixed(3)}, ${KEYROOM_BOUNDS.floorLevel.toFixed(3)}, ${KEYROOM_INNER_BACK_Z.toFixed(3)})), abs(vec3(${KEYROOM_BOUNDS.max[0].toFixed(3)}, ${KEYROOM_BOUNDS.fixedCeilingUnderside.toFixed(3)}, ${KEYROOM_BOUNDS.max[2].toFixed(3)}) - vKrWorld));
 		float krCorner = krCd.x + krCd.y + krCd.z - min(krCd.x, min(krCd.y, krCd.z)) - max(krCd.x, max(krCd.y, krCd.z));
 		float krGrime = 1.0 - smoothstep(0.04, ${KEYROOM_LOOK.cornerGrime.reachM.toFixed(3)}, krCorner + 0.25 * (krNoise(vKrWorld * 3.3 + 80.0) - 0.5));
 		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.cornerGrime.share.toFixed(2)} * krGrime * mix(1.0, 0.4, smoothstep(0.75, 0.95, krUp)); // less on what is trodden

@@ -53,7 +53,7 @@ export const KEYROOM_FORMS = {
    * picture P07, p -0.081, -65.749) to the far wall's flame (-1.34, -69.9). Spikes are drawn apart by halfM at the
    * line, fading over fadeM (the line crosses the bank at the spikes' middles, where they are slender).
    */
-  spikeLane: { from: [-0.081, -65.749] as readonly [number, number], to: [-1.34, -69.9] as readonly [number, number], halfM: 0.06, fadeM: 0.2 },
+  spikeLane: { from: [-0.081, -65.749] as readonly [number, number], to: [-1.34, -69.3] as readonly [number, number], halfM: 0.06, fadeM: 0.2 },
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
   // look round 13 (the lead: a square block at the root; S07: a thin round lip): 1.4 and 0.05 before
   // look round 15 (S07 at full size: a flared round rim at the root, a third wider than the shank): 1.22 and 0.02 before

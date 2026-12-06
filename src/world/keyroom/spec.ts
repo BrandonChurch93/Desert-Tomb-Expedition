@@ -176,6 +176,22 @@ export const KEYROOM_DOORS = {
   },
 } as const;
 
+/**
+ * Look round 17, a trial the lead ruled (to be taken back as one commit): an inner lining of masonry before the far
+ * wall, inside world/layout.json's room, which is not changed. S07 implies a room about 3.4 m deep where the layout
+ * gives 4.0. The lining stands `backM` deep before the far wall (its face at z -69.4); the far door stands at the end
+ * of a passage that deep, drawn as S07's tall recess (`recessHalfW` to each side of the door's middle, `recessHeightM`
+ * high). The slab's far edge (z -69.25) clears the lining's plane by 0.15 m. The lining has no collider: the walker's
+ * stands and its way to the far door along x 0 lie outside it.
+ */
+export const KEYROOM_LINING = {
+  backM: 0.6,
+  recessHalfW: 0.7,
+  recessHeightM: 2.65,
+} as const;
+/** The far wall's face as drawn: the lining's plane. */
+export const KEYROOM_INNER_BACK_Z = KEYROOM_BOUNDS.min[2] + KEYROOM_LINING.backM;
+
 /** Two wall torches matching world/layout.json Area 6 fires and config/look.json fires.kinds.wallTorch. */
 export const KEYROOM_TORCHES: readonly TorchSpec[] = [
   {
@@ -183,8 +199,9 @@ export const KEYROOM_TORCHES: readonly TorchSpec[] = [
     // look round 13 (the lead's ruling of 9:01 AM, Dec 5: S07 holds over the layout's estimated height; S07 lights the key
     // from behind): the holder 0.65 m lower and 0.15 m to the right of world/layout.json's place ([-1.49, -1.3, -69.9]
     // its flame, 2.2 m over the floor; here 1.55 m), still fixed to the far wall. The layout is not changed here.
-    bracketPos: [-1.34, -2.25, -69.9],
-    flamePos: [-1.34, -1.95, -69.9],
+    // look round 17 (the lining, a trial): 0.6 m nearer with the wall it is fixed to (z -69.9 before)
+    bracketPos: [-1.34, -2.25, -69.3],
+    flamePos: [-1.34, -1.95, -69.3],
     wallNormal: [0, 0, 1],
     label: 'Wall torch, far wall',
   },
