@@ -15,3 +15,7 @@
 01:51:28 SS ended: free 1471 MB
 01:51:32 torch C started: free 1471 MB, peak allowed 30 MB, left at the worst 1441 MB (reserve 1300 MB)
 01:52:44 proof push: free 1462 MB; new git objects about 32 MB (4 triptychs 7 MB, clay profile 2 MB, three whole gallery frames 16 MB, trial glb and satin sheet 6 MB; T-D is already in the repo); left at the worst with the running torch state 1400 MB (reserve 1300 MB)
+01:59:07 torch C ended: free 1419 MB
+01:59:07 torch S started: free 1419 MB, peak allowed 30 MB, left at the worst 1389 MB (reserve 1300 MB)
+02:06:33 torch S ended: free 1400 MB
+02:06:33 S clay, default tune, head and three-quarter started: free 1400 MB, peak allowed 30 MB, left at the worst 1370 MB (reserve 1300 MB)
