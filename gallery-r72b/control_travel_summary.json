@@ -1,0 +1,227 @@
+{
+  "tag": "control",
+  "initResult": {
+    "roomCullingEnabled": true,
+    "handsMounted": true,
+    "initGeoUuid": "130c1446-3ea3-499c-803d-e784e792ff47",
+    "initVertexCount": 56,
+    "rimVertexCount": 16,
+    "hasRimUserData": false,
+    "initBBoxMin": [
+      -0.5,
+      -1,
+      -0.15000000596046448
+    ],
+    "initBBoxMax": [
+      0.5,
+      1,
+      0.15000000596046448
+    ],
+    "initBSphereRadius": 1.128051,
+    "frustumCulled": true
+  },
+  "totalTicksChecked": 241,
+  "anyGeoRebuild": false,
+  "anyOutOfBBox": false,
+  "anyOutOfBSphere": false,
+  "rimMaxWorldYOverall": 0.5,
+  "closingMidTick": {
+    "phase": "closing",
+    "tick": 30,
+    "dropProgress": 0.516667,
+    "pivotY": -1.53333,
+    "ceilingDropM": 0.01938,
+    "sameGeo": true,
+    "samePosAttr": true,
+    "sameCount": true,
+    "outOfBBox": 0,
+    "outOfBSphere": 0,
+    "rimMaxWorldY": -0.53333,
+    "rimMinWorldY": -2.53333,
+    "maxRimBaseDelta": 0
+  },
+  "shutTick": {
+    "phase": "closing",
+    "tick": 60,
+    "dropProgress": 1,
+    "pivotY": -2.5,
+    "ceilingDropM": 0.03813,
+    "sameGeo": true,
+    "samePosAttr": true,
+    "sameCount": true,
+    "outOfBBox": 0,
+    "outOfBSphere": 0,
+    "rimMaxWorldY": -1.5,
+    "rimMinWorldY": -3.5,
+    "maxRimBaseDelta": 0
+  },
+  "reopeningMidTick": {
+    "phase": "reopening",
+    "tick": 90,
+    "dropProgress": 0.494444,
+    "pivotY": -1.48889,
+    "ceilingDropM": 0.03813,
+    "sameGeo": true,
+    "samePosAttr": true,
+    "sameCount": true,
+    "outOfBBox": 0,
+    "outOfBSphere": 0,
+    "rimMaxWorldY": -0.48889,
+    "rimMinWorldY": -2.48889,
+    "maxRimBaseDelta": 0
+  },
+  "reopenedTick": {
+    "phase": "reopening",
+    "tick": 180,
+    "dropProgress": 0,
+    "pivotY": -0.5,
+    "ceilingDropM": 0.03813,
+    "sameGeo": true,
+    "samePosAttr": true,
+    "sameCount": true,
+    "outOfBBox": 0,
+    "outOfBSphere": 0,
+    "rimMaxWorldY": 0.5,
+    "rimMinWorldY": -1.5,
+    "maxRimBaseDelta": 0
+  },
+  "shots": [
+    {
+      "shotName": "keyroom_oblique_closing_mid",
+      "bytes": 1177968,
+      "camPos": [
+        -0.65,
+        -1.85,
+        -67.6
+      ],
+      "camLook": [
+        0,
+        -1.35,
+        -70
+      ],
+      "vfov": 55,
+      "roomCullingEnabled": true,
+      "handsMounted": true,
+      "lastRoomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "keyroom"
+        ],
+        "visible": [
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "dropProgress": 0.516667,
+      "pivotY": -1.53333,
+      "slabVisible": true,
+      "pivotVisible": true
+    },
+    {
+      "shotName": "gallery_oblique_closing_mid",
+      "bytes": 854560,
+      "camPos": [
+        0.65,
+        -1.85,
+        -72.4
+      ],
+      "camLook": [
+        0,
+        -1.55,
+        -70.15
+      ],
+      "vfov": 55,
+      "roomCullingEnabled": true,
+      "handsMounted": true,
+      "lastRoomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "gallery"
+        ],
+        "visible": [
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "dropProgress": 0.516667,
+      "pivotY": -1.53333,
+      "slabVisible": true,
+      "pivotVisible": true
+    },
+    {
+      "shotName": "keyroom_oblique_shut",
+      "bytes": 1176497,
+      "camPos": [
+        -0.65,
+        -1.85,
+        -67.6
+      ],
+      "camLook": [
+        0,
+        -1.35,
+        -70
+      ],
+      "vfov": 55,
+      "roomCullingEnabled": true,
+      "handsMounted": true,
+      "lastRoomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "keyroom"
+        ],
+        "visible": [
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "dropProgress": 1,
+      "pivotY": -2.5,
+      "slabVisible": true,
+      "pivotVisible": true
+    },
+    {
+      "shotName": "keyroom_oblique_reopened",
+      "bytes": 1253066,
+      "camPos": [
+        -0.65,
+        -1.85,
+        -67.6
+      ],
+      "camLook": [
+        0,
+        -1.35,
+        -70
+      ],
+      "vfov": 55,
+      "roomCullingEnabled": true,
+      "handsMounted": true,
+      "lastRoomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "keyroom"
+        ],
+        "visible": [
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "dropProgress": 0,
+      "pivotY": -0.5,
+      "slabVisible": true,
+      "pivotVisible": true
+    }
+  ],
+  "pageErrors": []
+}
