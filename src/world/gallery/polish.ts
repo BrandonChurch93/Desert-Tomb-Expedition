@@ -111,12 +111,12 @@ export const GALLERY_POLISH = {
   /** Round 39A, dust rolling over the flags from the heap's foot: how many low clouds; how far they roll toward the
    *  door and away from it (m); a cloud's width (m); the layer's top at first and once settled (m over the flags);
    *  one cloud's cover at its thickest; and the dust's colour under the floor's own light at pool gain 1 (linear). */
-  floorDustClouds: 420,
-  floorDustReachM: [6.5, 3.6],
-  floorDustWideM: [0.9, 1.9],
+  floorDustClouds: 150,
+  floorDustReachM: [8.5, 2.6],
+  floorDustWideM: [1.3, 2.6],
   floorDustTopM: [0.42, 0.26],
-  floorDustCover: 0.075,
-  floorDustLight: [0.19, 0.105, 0.05],
+  floorDustCover: 0.42,
+  floorDustLight: [0.1, 0.052, 0.022],
 } as const;
 
 export interface GalleryPolishUniforms {
@@ -442,7 +442,8 @@ const FLOOR_DUST_VERT = /* glsl */ `
     float top = mix( TOP0, TOP1, f ) * ( 0.8 + 0.4 * aLife.w );
     float n = sin( c.x * 1.9 + 1.3 * sin( c.y * 0.7 + uTimeS * 0.04 ) + aWay.w * 2.0 ) * sin( c.y * 1.15 - uTimeS * 0.09 + 1.2 * sin( c.x * 0.8 ) );
     float life = smoothstep( 0.0, 0.1, t ) * ( 1.0 - smoothstep( 0.5, 1.0, t ) );
-    vCover = COVER * life * ( 0.15 + 0.85 * smoothstep( -0.35, 0.55, n ) );
+    // thinner at the heap's sides and behind it: there it stands before the dark far end
+    vCover = COVER * life * ( 0.05 + 0.95 * smoothstep( -0.1, 0.5, n ) ) * ( 0.15 + 0.85 * pow( 0.5 + 0.5 * cos( aWay.x ), 2.0 ) );
     float pool = 0.0;
     for ( int i = 0; i < TORCHES; i ++ ) {
       vec2 d = c - uTorch[ i ].xy;
@@ -753,7 +754,7 @@ export function createGalleryCeilingOpening(
     const th = hash01(seed, g, 161) * Math.PI * 2;
     const toDoor = (0.5 + 0.5 * Math.cos(th)) ** 0.8;
     fdLife[g * 4] = hash01(seed, g, 162);
-    fdLife[g * 4 + 1] = 1 / (22 + 16 * hash01(seed, g, 163)); // 22 s to 38 s a life
+    fdLife[g * 4 + 1] = 1 / (16 + 12 * hash01(seed, g, 163)); // 16 s to 28 s a life
     fdLife[g * 4 + 2] = P.floorDustWideM[0] + (P.floorDustWideM[1] - P.floorDustWideM[0]) * hash01(seed, g, 164);
     fdLife[g * 4 + 3] = hash01(seed, g, 165);
     fdWay[g * 4] = th;
