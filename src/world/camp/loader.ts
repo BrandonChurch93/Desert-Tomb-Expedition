@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 import { CAMP_ROUTE_CLIFF_MESH, CAMP_ROUTE_OPEN, openCanyonRoute } from './route';
+import { CAMP_GROUND_APRON, buildCampGroundApron } from './ground';
 
 export type CampAssetUnit = 'camp' | 'front' | 'ramp';
 
@@ -146,6 +147,12 @@ export async function loadCampAreaHero(
 
   const meshesByName = new Map<string, THREE.Mesh>();
   const geometries: THREE.BufferGeometry[] = [];
+
+  // the ground beside and beyond the canyon's floor (ground.ts): new sand and rocks in the camp's own material
+  if (CAMP_GROUND_APRON && unit === 'camp') {
+    const apron = buildCampGroundApron(matteMat);
+    gltf.scene.add(apron.sand, apron.rocks);
+  }
 
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((obj) => {
