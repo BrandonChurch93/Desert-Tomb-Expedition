@@ -190,6 +190,9 @@ export const BURIAL_WALKER_CAMERA = {
 } as const;
 
 export const PHASE3_CARRIED_TORCH_OFFSET: readonly [number, number, number] = [-0.35, 0.15, -0.55];
+/** Near-field carried torch pool when a performer clip holds a lit torch in hand (keeps hand/cage/lip legible without lighting the whole chamber). */
+export const PERFORMER_HELD_TORCH_INTENSITY_SCALE = 0.16;
+export const PERFORMER_HELD_TORCH_DISTANCE_M = 2.9;
 export const PHASE3_STILL_TICK = 120;
 
 const GALLERY_KING_FRONT_FILL = 1210 / 1530;
@@ -1201,8 +1204,14 @@ export class Engine {
       this.handsMotionPhaseS;
     const torchIntensity = evaluateCarriedTorchIntensity(simTimeS);
     const handsLight = this.blockout?.torchAsset.light ?? null;
-    const torchInWorldHolder =
-      this.walkSim?.state.tools.inventory.torch.location === 'door_seal_holder';
+    const torchInv = this.walkSim?.state.tools.inventory.torch;
+    const torchInWorldHolder = torchInv?.location === 'door_seal_holder';
+    const performerHeldLitTorch =
+      !this.carriedTorchActive &&
+      !this.mountedToolsInHands &&
+      Boolean(this.blockout?.handsPair.root.visible) &&
+      Boolean(torchInv?.lit) &&
+      (torchInv?.location === 'main_hand' || torchInv?.location === 'other_hand');
 
     if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
       // Single-source mutual exclusion: hands flame light burns at config/look.json strength; stand-in is OFF.
@@ -1228,6 +1237,20 @@ export class Engine {
         handsLight.visible = false;
       }
       setCarriedFlameBurning(torchIntensity > 0);
+    } else if (performerHeldLitTorch && handsLight) {
+      // Performer clip holding a lit torch: keep a tight near-field pool so hand, iron cage, and nearest stone lip
+      // read clearly before chamber ignition without lighting the sarcophagus or far wall.
+      const nearIntensity = torchIntensity * PERFORMER_HELD_TORCH_INTENSITY_SCALE;
+      handsLight.color.setHex(CARRIED_TORCH_COLOR);
+      handsLight.intensity = nearIntensity;
+      handsLight.distance = PERFORMER_HELD_TORCH_DISTANCE_M;
+      handsLight.decay = CARRIED_TORCH_DECAY;
+      handsLight.visible = nearIntensity > 0;
+      if (this.carriedTorchLight) {
+        this.carriedTorchLight.intensity = 0;
+        this.carriedTorchLight.visible = false;
+      }
+      setCarriedFlameBurning(nearIntensity > 0);
     } else {
       if (this.carriedTorchLight) {
         this.carriedTorchLight.intensity = 0;
