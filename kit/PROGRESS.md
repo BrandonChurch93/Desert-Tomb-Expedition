@@ -988,7 +988,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; 101 MiB free. Preserve originals, notes and stock Blender archive. No large local builds or King 7 bake.
+- The lead's disk: 20 GB; 89 MiB free. Preserve originals, notes and stock Blender archive. No large local builds or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1030,7 +1030,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
 - `/root/treasury_unit_builder`: R10: prepare the room-memory reduction independently. Test dark rear-wall depth and vessel contact separately, without changing global light, chest, jewel or figure.
 - `/root/king2_mpfb_figure_builder`: R21: identify and treat the bright inner doorway side from the walker’s eye. R20 far slab is installed; leave its travel and trap timing unchanged.
-- `/root/king6_mpfb_figure_builder`: R6: isolate the camp-cliff obstruction in three player views. Keep the close canyon finish and art-only lintel changes separate, and check walk and run contacts in both directions.
+- `/root/king6_mpfb_figure_builder`: Camp route: isolate the hero cliff crossing three unchanged player views. Keep the masonry trial separate. Check visible rock, collision, both travel directions and unchanged neighbouring views.
 - `/root/king3_mpfb_figure_builder`: R28: test the upper lip separately under actual flicker at gallery distance; if negligible, compare one visible whole-figure change with untouched controls.
 - `/root/gallery_architecture_builder`: R37A: separate falling grains from ceiling response at the gallery eye and during the walk. Keep the approved light and neighbouring rooms as controls.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
@@ -2890,6 +2890,9 @@ none
   - 2:28 AM MT: The loaded neighbouring hall and three chest states matched before and after at both detail levels. Both chest actions, the walk checks and typecheck passed. No change to the part registry or score.
   - 2:28 AM MT: Scorpion shadow trial removes streaks visible across the plinth. The walking hand shows exposed sleeve ends; King 1 still catches light from below. Each has an independent follow-up; no change installed.
   - 2:28 AM MT: Relocated byte-checked stock Blender add-ons with the same installed path. Blender loaded the importer before the duplicate was released; disk gained 100,368,384 bytes. No project original moved.
+  - 2:33 AM MT: After tick: the independent treasury texture reduction and full-size key-room doorway trial returned. Keep their originals for the next update. Rough texture residency and unchanged film pictures still need independent confirmation before installation.
+  - 2:33 AM MT: The canyon art trial reads as stacked masonry rather than the continuous cliff in the reference. Keep it separate. The same builder continues the camp mesh repair across the actual player path.
+  - 2:33 AM MT: Status 161: all 295 attachments acknowledged. Compared decoded delivery copies before releasing scratch; summed free-space change 342,515,712 bytes. Confirmed all 552 original records remain. No publication.
 
 ## From planning (Dec 1, 2026)
 
