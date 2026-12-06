@@ -1126,6 +1126,8 @@ export class Engine {
     const { handsPair, torchAsset, toolMeshes } = this.blockout;
     handsPair.left.setGrip('torch');
     handsPair.right.setGrip('prybar');
+    handsPair.left.root.getObjectByName('explorer_wrist_sleeve_pivot_left')?.rotation.set(0, 0, 0);
+    handsPair.right.root.getObjectByName('explorer_wrist_sleeve_pivot_right')?.rotation.set(0, 0, 0);
 
     const torchRoot = torchAsset.root;
     handsPair.left.toolMount.add(torchRoot);
@@ -1461,6 +1463,39 @@ export class Engine {
     handsPair.left.root.rotation.set(0.14, f.bodyYawRad + 0.24, -0.12);
     handsPair.right.root.position.set(f.rightHandWorld[0], f.rightHandWorld[1], f.rightHandWorld[2]);
     handsPair.right.root.rotation.set(0.14, f.bodyYawRad - 0.24, 0.12);
+    handsPair.root.updateMatrixWorld(true);
+
+    // Articulated wrist: aim ONLY the forearm sleeve pivot toward the crouched anatomical shoulder
+    // during low reaches while keeping palm, fingers, tool mount, and torch shaft upright.
+    const articulateWristToShoulder = (
+      side: 'left' | 'right',
+      handRoot: THREE.Object3D,
+      handWorld: readonly [number, number, number],
+      sideSign: -1 | 1,
+    ): void => {
+      const pivot = handRoot.getObjectByName(`explorer_wrist_sleeve_pivot_${side}`);
+      if (!pivot) return;
+      const shX = eyePos[0] + Math.cos(f.bodyYawRad) * 0.18 * sideSign;
+      const shY = eyePos[1] - 0.22;
+      const shZ = eyePos[2] - Math.sin(f.bodyYawRad) * 0.18 * sideSign;
+      const dy = shY - handWorld[1];
+      if (dy <= 0.30) {
+        pivot.rotation.set(0, 0, 0, 'YXZ');
+        return;
+      }
+      const invHand = new THREE.Matrix4().copy(handRoot.matrixWorld).invert();
+      const localSh = new THREE.Vector3(shX, shY, shZ).applyMatrix4(invHand);
+      const vx = localSh.x;
+      const vy = localSh.y;
+      const vz = Math.max(0.15, localSh.z - 0.148);
+      const t = Math.min(1, (dy - 0.30) / 0.35);
+      const smoothT = t * t * (3 - 2 * t);
+      const targetPitch = Math.max(-0.65, Math.min(0.15, -Math.atan2(vy, Math.hypot(vx, vz))));
+      const targetYaw = Math.max(-0.35, Math.min(0.35, Math.atan2(vx, vz)));
+      pivot.rotation.set(targetPitch * smoothT, targetYaw * smoothT, 0, 'YXZ');
+    };
+    articulateWristToShoulder('left', handsPair.left.root, f.leftHandWorld, -1);
+    articulateWristToShoulder('right', handsPair.right.root, f.rightHandWorld, 1);
     handsPair.root.updateMatrixWorld(true);
     torchAsset.update(f.elapsedSeconds, inv.torch.lit);
   }

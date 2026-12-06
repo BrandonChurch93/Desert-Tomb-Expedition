@@ -380,20 +380,64 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
   group.name = `mpfb_hand_root_${side}`;
   group.add(gltf.scene);
 
-  // Scoped geometric/cuff remedy: closed proximal sleeve continuation + recessed cuff interior lining
+  // Scoped geometric/cuff remedy: closed proximal sleeve continuation + recessed cuff interior lining,
+  // grouped under an articulated wrist pivot at z = 0.148 m (anatomical wrist crease) so performer
+  // forearm pitch can follow the crouched shoulder while keeping palm, fingers, and tool mount upright.
+  const wristPivotZ = 0.148;
+  const wristPivot = new THREE.Group();
+  wristPivot.name = `explorer_wrist_sleeve_pivot_${side}`;
+  wristPivot.position.set(0, 0, wristPivotZ);
+  gltf.scene.add(wristPivot);
+
   const sleeveExtMesh = new THREE.Mesh(
     buildProximalSleeveContinuation(side),
     pbr.canvasCuffMaterial,
   );
   sleeveExtMesh.name = `explorer_cuff_sleeve_ext_${side}`;
-  gltf.scene.add(sleeveExtMesh);
+  sleeveExtMesh.position.z = -wristPivotZ;
+  wristPivot.add(sleeveExtMesh);
 
   const cuffLiningMesh = new THREE.Mesh(
     buildCuffInteriorLining(side),
     pbr.sleeveInteriorMaterial,
   );
   cuffLiningMesh.name = `explorer_cuff_lining_${side}`;
-  gltf.scene.add(cuffLiningMesh);
+  cuffLiningMesh.position.z = -wristPivotZ;
+  wristPivot.add(cuffLiningMesh);
+
+  // Reparent the GLB rolled cuff mesh under wristPivot (preserving exact world rest transform)
+  // and tuck hidden proximal bare-skin stump vertices (z > 0.162, already inside opaque cuff)
+  // to z = 0.162 so articulating the wrist never causes bare skin poke-through.
+  const cuffMeshesToReparent: THREE.Object3D[] = [];
+  gltf.scene.traverse((obj) => {
+    if (obj === wristPivot || obj === sleeveExtMesh || obj === cuffLiningMesh) return;
+    if (obj instanceof THREE.Mesh) {
+      const n = obj.name.toLowerCase();
+      if (n.includes('cuff_canvas') || n.includes('cuff') || n.includes('sleeve')) {
+        cuffMeshesToReparent.push(obj);
+      } else if (obj.geometry) {
+        const pos = obj.geometry.getAttribute('position');
+        if (pos) {
+          let modified = false;
+          for (let i = 0; i < pos.count; i++) {
+            const z = pos.getZ(i);
+            if (z > 0.162) {
+              pos.setZ(i, 0.162);
+              modified = true;
+            }
+          }
+          if (modified) {
+            pos.needsUpdate = true;
+            obj.geometry.computeBoundingSphere();
+          }
+        }
+      }
+    }
+  });
+  for (const cm of cuffMeshesToReparent) {
+    cm.position.z -= wristPivotZ;
+    wristPivot.add(cm);
+  }
 
   const bones = new Map<string, THREE.Bone>();
   const restQuats = new Map<string, THREE.Quaternion>();
