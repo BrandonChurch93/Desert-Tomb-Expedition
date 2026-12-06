@@ -273,11 +273,44 @@ export function evaluatePerformerTimeline(
       prevX = posX;
       prevZ = posZ;
 
+      // 1b. Grounded human crouch & forward torso lean for low-target reaches (feet on route stay fixed).
+      // Brings the shoulder within ordinary human arm reach (~0.68-0.75 m) of low crate targets
+      // without changing route position, camera lens, grab point, pickup event, or object mount.
+      let crouchDropY = 0;
+      let torsoLeanX = 0;
+      let torsoLeanZ = 0;
+      if (seg.kind === 'reach' && seg.reach) {
+        const r = seg.reach;
+        const lowness = clamp((posY + 0.90 - r.targetWorld[1]) / 0.70, 0, 1);
+        if (lowness > 0) {
+          let crouchEnv = 0;
+          if (u < 0.45) {
+            crouchEnv = smoothstep(u / 0.45);
+          } else if (u < 0.62) {
+            crouchEnv = 1;
+          } else {
+            crouchEnv = 1 - smoothstep((u - 0.62) / 0.38);
+          }
+          const c = crouchEnv * lowness;
+          crouchDropY = 0.62 * c;
+          const rdx = r.targetWorld[0] - posX;
+          const rdz = r.targetWorld[2] - posZ;
+          const rHoriz = Math.hypot(rdx, rdz);
+          if (rHoriz > 0.05) {
+            const leanDist = Math.min(0.36, Math.max(0, rHoriz - 0.38)) * c;
+            torsoLeanX = (rdx / rHoriz) * leanDist;
+            torsoLeanZ = (rdz / rHoriz) * leanDist;
+          }
+        }
+      }
+
       // 2. Compute desired look yaw & pitch toward seg.lookAt + subtle organic micro-gaze drift
-      const eyeBaseY = posY + eyeHeightM;
-      const ldx = seg.lookAt[0] - posX;
+      const eyeBaseX = posX + torsoLeanX;
+      const eyeBaseY = posY + eyeHeightM - crouchDropY;
+      const eyeBaseZ = posZ + torsoLeanZ;
+      const ldx = seg.lookAt[0] - eyeBaseX;
       const ldy = seg.lookAt[1] - eyeBaseY;
-      const ldz = seg.lookAt[2] - posZ;
+      const ldz = seg.lookAt[2] - eyeBaseZ;
       const horiz = Math.max(0.05, Math.hypot(ldx, ldz));
 
       const gazeDriftYaw = smoothNoise(seed, streamId, 31, elapsedSeconds * 0.55) * 0.045;
@@ -321,14 +354,32 @@ export function evaluatePerformerTimeline(
       const rightX = Math.cos(bodyYaw);
       const rightZ = -Math.sin(bodyYaw);
       const eyePosition: [number, number, number] = [
-        posX + rightX * strideSway,
+        eyeBaseX + rightX * strideSway,
         eyeBaseY + breatheY + strideBobY,
-        posZ + rightZ * strideSway,
+        eyeBaseZ + rightZ * strideSway,
       ];
 
-      // 6. Hands: rest pose + smooth curved cubic-Bezier reach with weight dip on lift
-      let leftHand = computeHandRestWorld('left', posX, posY, posZ, bodyYaw, stridePhase, currentSpeed, elapsedSeconds);
-      let rightHand = computeHandRestWorld('right', posX, posY, posZ, bodyYaw, stridePhase, currentSpeed, elapsedSeconds);
+      // 6. Hands: rest pose (translating with crouched torso/shoulders) + smooth curved cubic-Bezier reach
+      let leftHand = computeHandRestWorld(
+        'left',
+        posX + torsoLeanX,
+        posY - crouchDropY * 0.72,
+        posZ + torsoLeanZ,
+        bodyYaw,
+        stridePhase,
+        currentSpeed,
+        elapsedSeconds,
+      );
+      let rightHand = computeHandRestWorld(
+        'right',
+        posX + torsoLeanX,
+        posY - crouchDropY * 0.72,
+        posZ + torsoLeanZ,
+        bodyYaw,
+        stridePhase,
+        currentSpeed,
+        elapsedSeconds,
+      );
 
       if (seg.kind === 'reach' && seg.reach) {
         const r = seg.reach;
