@@ -112,16 +112,24 @@ interface TrackedEntry {
 
 const tracked = new Set<TrackedEntry>();
 let flameBurning = false;
-const carriedFlameWorldPosUniform = { value: new THREE.Vector3() };
+const carriedFlameWorldPos = new THREE.Vector3();
+const carriedFlameXUniform = { value: 0 };
+const carriedFlameYUniform = { value: 0 };
+const carriedFlameZUniform = { value: 0 };
+const carriedFlameActiveUniform = { value: 0 };
 
 /** Updates the live world-space position of the carried torch flame light for local hand terminator shading. */
 export function setCarriedFlameWorldPos(pos: THREE.Vector3): void {
-  carriedFlameWorldPosUniform.value.copy(pos);
+  carriedFlameWorldPos.copy(pos);
+  carriedFlameXUniform.value = pos.x;
+  carriedFlameYUniform.value = pos.y;
+  carriedFlameZUniform.value = pos.z;
+  carriedFlameActiveUniform.value = 1;
 }
 
 /** Returns the current live world-space position of the carried torch flame light. */
 export function getCarriedFlameWorldPos(): THREE.Vector3 {
-  return carriedFlameWorldPosUniform.value;
+  return carriedFlameWorldPos;
 }
 
 /** Returns whether the carried torch flame is currently marked burning for shader-only self-light terms. */
@@ -135,6 +143,7 @@ export function isCarriedFlameBurning(): boolean {
  * shader-only terms are strictly 0 and hands/tools take their full ambient/scene light as before.
  */
 export function setCarriedFlameBurning(on: boolean): void {
+  if (!on) carriedFlameActiveUniform.value = 0;
   if (on === flameBurning) return;
   flameBurning = on;
   for (const entry of tracked) {
@@ -189,23 +198,28 @@ export function applyNearLightKnee(
     shader.uniforms.uIsHandRole = isHandUniform;
     shader.uniforms.uTorchBounceGain = bounceUniform;
     shader.uniforms.uChromaKeep = chromaKeepUniform;
-    shader.uniforms.uTorchFlameWorldPos = carriedFlameWorldPosUniform;
+    shader.uniforms.uTorchFlameX = carriedFlameXUniform;
+    shader.uniforms.uTorchFlameY = carriedFlameYUniform;
+    shader.uniforms.uTorchFlameZ = carriedFlameZUniform;
+    shader.uniforms.uTorchFlameActive = carriedFlameActiveUniform;
 
     shader.vertexShader = shader.vertexShader
       .replace(
         'void main() {',
-        'varying vec3 vTorchSelfLocalPos;\nvarying vec3 vTorchSelfWorldNormal;\nvarying vec3 vTorchSelfWorldPos;\nvoid main() {',
+        'varying vec3 vTorchSelfLocalPos;\nvarying vec3 vTorchSelfWorldNormal;\nvoid main() {',
       )
       .replace(
         VERT_MARK,
         `${VERT_MARK}
 vTorchSelfLocalPos = position;
 vTorchSelfWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`,
-      )
-      .replace(
-        '#include <project_vertex>',
-        'vTorchSelfWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#include <project_vertex>',
       );
+    if (role === 'hand') {
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <project_vertex>',
+        'vTorchSelfLocalPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#include <project_vertex>',
+      );
+    }
 
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -218,19 +232,24 @@ uniform float uIsTorchRole;
 uniform float uIsHandRole;
 uniform float uTorchBounceGain;
 uniform float uChromaKeep;
-uniform vec3 uTorchFlameWorldPos;
+uniform float uTorchFlameX;
+uniform float uTorchFlameY;
+uniform float uTorchFlameZ;
+uniform float uTorchFlameActive;
 varying vec3 vTorchSelfLocalPos;
 varying vec3 vTorchSelfWorldNormal;
-varying vec3 vTorchSelfWorldPos;
 void main() {`,
       )
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
-if (uIsHandRole > 0.5 && uTorchBurning > 0.5) {
+if (uIsHandRole > 0.5 && uTorchBurning > 0.5 && uTorchFlameActive > 0.5) {
   // Local grazing-angle normal-map blend: keep full skin/cuff pore relief on lit faces while
   // preventing tangent-free dFdx/dFdy normal noise from sawing across the near-torch N.L = 0 cliff.
-  vec3 lFlameW_n = normalize(uTorchFlameWorldPos - vTorchSelfWorldPos);
+  vec3 flamePos_n = vec3(uTorchFlameX, uTorchFlameY, uTorchFlameZ);
+  vec3 toFlame_n = flamePos_n - vTorchSelfLocalPos;
+  float dFlame_n = length(toFlame_n);
+  vec3 lFlameW_n = dFlame_n > 1e-4 ? toFlame_n / dFlame_n : vec3(0.0, 1.0, 0.0);
   float geoNdL_n = dot(normalize(vTorchSelfWorldNormal), lFlameW_n);
   float nmKeep = mix(0.10, 1.0, smoothstep(-0.05, 0.45, geoNdL_n));
   normal = normalize(mix(nonPerturbedNormal, normal, nmKeep));
@@ -321,15 +340,17 @@ if (uIsHandRole > 0.5 && uTorchBurning > 0.5) {
   }
   float kneeMax = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);
   outgoingLight *= 1.0 / (1.0 + kneeMax / localKnee);
-  if (uIsHandRole > 0.5 && uTorchBurning > 0.5) {
+  if (uIsHandRole > 0.5 && uTorchBurning > 0.5 && uTorchFlameActive > 0.5) {
     // Local post-knee cylindrical roll-off + finite-radius flame penumbra:
     // A 16 cd point light at ~0.22 m (~326 lux) compressed through localKnee=0.58 turns N.L > 0 into
     // a near-vertical step cliff. Restoring smooth cylindrical shading after the knee plus the ~8 cm
     // flame-head penumbra removes the sharply cut black bands while keeping peak lit skin unchanged
     // and leaving unlit states (uTorchBurning == 0) bit-for-bit untouched.
-    vec3 lFlameW = normalize(uTorchFlameWorldPos - vTorchSelfWorldPos);
+    vec3 flamePos = vec3(uTorchFlameX, uTorchFlameY, uTorchFlameZ);
+    vec3 toFlame = flamePos - vTorchSelfLocalPos;
+    float dFlame = length(toFlame);
+    vec3 lFlameW = dFlame > 1e-4 ? toFlame / dFlame : vec3(0.0, 1.0, 0.0);
     float geoNdL = dot(normalize(vTorchSelfWorldNormal), lFlameW);
-    float dFlame = length(uTorchFlameWorldPos - vTorchSelfWorldPos);
     float nearTorch = smoothstep(0.75, 0.30, dFlame);
     float cylShade = mix(0.18, 1.0, pow(smoothstep(-0.02, 0.85, geoNdL), 0.75));
     outgoingLight *= mix(1.0, cylShade, nearTorch);
