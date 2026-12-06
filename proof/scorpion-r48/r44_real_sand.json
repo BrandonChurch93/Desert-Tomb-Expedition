@@ -1,0 +1,313 @@
+{
+  "label": "r44_real_sand",
+  "seed": 1922,
+  "sandVerification": {
+    "archSandMeshPresent": true,
+    "sandInstances": 1,
+    "sandTriangles": 1722,
+    "totalFootSamples": 2408,
+    "nonZeroSandSamples": 1496,
+    "minSandAboveFloorMm": 0,
+    "maxSandAboveFloorMm": 351.93
+  },
+  "plantedSummary": {
+    "plantedIntervals": 123,
+    "plantedTicks": 1333,
+    "intervalsWithLowestSwitch": 0,
+    "totalLowestSwitches": 0
+  },
+  "fixedMaterialVertex": {
+    "worstHorizDisp": {
+      "valueMm": 2.936,
+      "legId": "L2",
+      "interval": "t47..t77",
+      "tick": 77,
+      "fixedVertexIdx": 226,
+      "instVertexIdx": 226,
+      "worldPos": [
+        -3.6603,
+        -3.2336,
+        -101.4544
+      ],
+      "sandY": -3.2456,
+      "bayTuck": 1,
+      "eyeVisibility": {
+        "expTick": 29365,
+        "movingExpEye": {
+          "losClear": false,
+          "occluder": "Plinth, left 8",
+          "inFrustum": true,
+          "geomVisible": false
+        },
+        "fixedFightResidualYaw": {
+          "losClear": false,
+          "occluder": "Plinth, left 8",
+          "inFrustum": true,
+          "geomVisible": false
+        },
+        "fixedFightAisleYaw0": {
+          "losClear": false,
+          "occluder": "Plinth, left 8",
+          "inFrustum": true,
+          "geomVisible": false
+        }
+      }
+    },
+    "worstOneTickHorizStep": {
+      "valueMm": 0.15,
+      "legId": "L3",
+      "interval": "t77..t88",
+      "tick": 78,
+      "fixedVertexIdx": 226,
+      "instVertexIdx": 226,
+      "worldPos": [
+        -4.1236,
+        -3.1465,
+        -102.1906
+      ],
+      "sandY": -3.1713,
+      "bayTuck": 1,
+      "eyeVisibility": {
+        "expTick": 29366,
+        "movingExpEye": {
+          "losClear": false,
+          "occluder": "Painted gilded pillar, left 9",
+          "inFrustum": true,
+          "geomVisible": false
+        },
+        "fixedFightResidualYaw": {
+          "losClear": false,
+          "occluder": "Painted gilded pillar, left 9",
+          "inFrustum": true,
+          "geomVisible": false
+        },
+        "fixedFightAisleYaw0": {
+          "losClear": false,
+          "occluder": "Painted gilded pillar, left 9",
+          "inFrustum": true,
+          "geomVisible": false
+        }
+      }
+    },
+    "minSignedClearance": {
+      "valueMm": -1.583,
+      "legId": "L1",
+      "interval": "t201..t224",
+      "tick": 211,
+      "fixedVertexIdx": 226,
+      "instVertexIdx": 226,
+      "worldPos": [
+        -1.7782,
+        -3.4769,
+        -97.5862
+      ],
+      "sandY": -3.4754,
+      "bayTuck": 0.041,
+      "eyeVisibility": {
+        "expTick": 29499,
+        "movingExpEye": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": true,
+          "geomVisible": true
+        },
+        "fixedFightResidualYaw": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": false,
+          "geomVisible": false
+        },
+        "fixedFightAisleYaw0": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": false,
+          "geomVisible": false
+        }
+      }
+    },
+    "maxSignedClearance": {
+      "valueMm": 41.696,
+      "legId": "L1",
+      "interval": "t0..t12",
+      "tick": 6,
+      "fixedVertexIdx": 226,
+      "instVertexIdx": 226,
+      "worldPos": [
+        -1.781,
+        -3.4583,
+        -101.267
+      ],
+      "sandY": -3.5,
+      "bayTuck": 1,
+      "eyeVisibility": {
+        "expTick": 29294,
+        "movingExpEye": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": true,
+          "geomVisible": true
+        },
+        "fixedFightResidualYaw": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": false,
+          "geomVisible": false
+        },
+        "fixedFightAisleYaw0": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": true,
+          "geomVisible": true
+        }
+      }
+    }
+  },
+  "instantaneousLowestVertex": {
+    "worstHorizDisp": {
+      "valueMm": 2.936,
+      "legId": "L2",
+      "interval": "t47..t77",
+      "tick": 77,
+      "fixedVertexIdx": 226,
+      "instVertexIdx": 226,
+      "worldPos": [
+        -3.6603,
+        -3.2336,
+        -101.4544
+      ],
+      "sandY": -3.2456,
+      "bayTuck": 1,
+      "eyeVisibility": {
+        "expTick": 29365,
+        "movingExpEye": {
+          "losClear": false,
+          "occluder": "Plinth, left 8",
+          "inFrustum": true,
+          "geomVisible": false
+        },
+        "fixedFightResidualYaw": {
+          "losClear": false,
+          "occluder": "Plinth, left 8",
+          "inFrustum": true,
+          "geomVisible": false
+        },
+        "fixedFightAisleYaw0": {
+          "losClear": false,
+          "occluder": "Plinth, left 8",
+          "inFrustum": true,
+          "geomVisible": false
+        }
+      }
+    },
+    "minSignedClearance": {
+      "valueMm": -1.583,
+      "legId": "L1",
+      "interval": "t201..t224",
+      "tick": 211,
+      "fixedVertexIdx": 226,
+      "instVertexIdx": 226,
+      "worldPos": [
+        -1.7782,
+        -3.4769,
+        -97.5862
+      ],
+      "sandY": -3.4754,
+      "bayTuck": 0.041,
+      "eyeVisibility": {
+        "expTick": 29499,
+        "movingExpEye": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": true,
+          "geomVisible": true
+        },
+        "fixedFightResidualYaw": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": false,
+          "geomVisible": false
+        },
+        "fixedFightAisleYaw0": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": false,
+          "geomVisible": false
+        }
+      }
+    },
+    "maxSignedClearance": {
+      "valueMm": 41.696,
+      "legId": "L1",
+      "interval": "t0..t12",
+      "tick": 6,
+      "fixedVertexIdx": 226,
+      "instVertexIdx": 226,
+      "worldPos": [
+        -1.781,
+        -3.4583,
+        -101.267
+      ],
+      "sandY": -3.5,
+      "bayTuck": 1,
+      "eyeVisibility": {
+        "expTick": 29294,
+        "movingExpEye": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": true,
+          "geomVisible": true
+        },
+        "fixedFightResidualYaw": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": false,
+          "geomVisible": false
+        },
+        "fixedFightAisleYaw0": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": true,
+          "geomVisible": true
+        }
+      }
+    }
+  },
+  "footTipRef": {
+    "worstHorizDisp": {
+      "valueMm": 0.829,
+      "legId": "R3",
+      "interval": "t213..t235",
+      "tick": 235,
+      "fixedVertexIdx": 226,
+      "instVertexIdx": 226,
+      "worldPos": [
+        1.3575,
+        -3.4754,
+        -100.9007
+      ],
+      "sandY": -3.5,
+      "bayTuck": 0.006,
+      "eyeVisibility": {
+        "expTick": 29523,
+        "movingExpEye": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": false,
+          "geomVisible": false
+        },
+        "fixedFightResidualYaw": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": false,
+          "geomVisible": false
+        },
+        "fixedFightAisleYaw0": {
+          "losClear": true,
+          "occluder": null,
+          "inFrustum": true,
+          "geomVisible": true
+        }
+      }
+    }
+  }
+}
