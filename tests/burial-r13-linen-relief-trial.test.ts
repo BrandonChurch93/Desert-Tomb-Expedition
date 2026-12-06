@@ -64,8 +64,8 @@ describe('Burial R13: modest local linen-relief prototype & outside-mask control
     const pilesMat = createBurialPropMaterial('treasure_piles', maps);
 
     expect(mummyMat.userData.linenRelief?.active).toBe(true);
-    expect(mummyMat.userData.linenRelief?.version).toBe('r13');
-    expect(mummyMat.customProgramCacheKey()).toBe('burial_mummy_linen_relief_r13');
+    expect(mummyMat.userData.linenRelief?.version).toBe('r14');
+    expect(mummyMat.customProgramCacheKey()).toContain('burial_mummy_linen_relief_r14:');
     expect(mummyMat.emissiveIntensity).toBe(0);
     expect(pilesMat.userData.linenRelief).toBeUndefined();
 
@@ -110,13 +110,15 @@ describe('Burial R13: modest local linen-relief prototype & outside-mask control
     });
 
     expect(fine.weight).toBe(1);
-    // Modest darkening toward #826a4a (lum ~110..120)
-    expect(fine.albedoRgb[0]).toBeCloseTo(168.8 * MUMMY_LINEN_RELIEF_PARAMS.albedoMul[0], 3);
+    // Modest darkening toward #826a4a (lum ~110..120) via linear-light albedoMulLinear
+    expect(fine.albedoRgb[0]).toBeCloseTo(134.363, 2);
     // Modest normal relief boost toward torso p90 (~0.40) without overshooting
-    expect(fine.normalXYMag).toBeGreaterThan(0.36);
-    expect(fine.normalXYMag).toBeLessThan(0.48);
-    // Coarse mip keeps baked normal boost (1.45x) with 0 weave aliasing
-    expect(coarse.normalXYMag).toBeCloseTo(Math.hypot(0.20, 0.19) * 1.45, 5);
+    expect(fine.normalXYMag).toBeGreaterThan(0.35);
+    expect(fine.normalXYMag).toBeLessThan(0.46);
+    // Coarse mip keeps baked normal boost (1.45x) with 0 weave aliasing, renormalized with mapN.z
+    const bz = Math.sqrt(1 - 0.2 * 0.2 - 0.19 * 0.19);
+    const expectedCoarseXY = Math.hypot(0.2 * 1.45, 0.19 * 1.45) / Math.hypot(0.2 * 1.45, 0.19 * 1.45, bz);
+    expect(coarse.normalXYMag).toBeCloseTo(expectedCoarseXY, 5);
     // Roughness lifted toward 0.94 matte target
     expect(fine.roughness).toBeCloseTo(0.942, 3);
   });

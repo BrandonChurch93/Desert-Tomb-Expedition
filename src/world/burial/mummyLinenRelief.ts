@@ -13,7 +13,8 @@ export interface MummyLinenReliefParams {
   readonly normalBoost: number;
   readonly weaveFreq: number;
   readonly weaveAmp: number;
-  readonly albedoMul: readonly [number, number, number];
+  /** Linear-light RGB multiplier applied to decoded sRGB albedo in ShaderChunk.map_fragment. */
+  readonly albedoMulLinear: readonly [number, number, number];
   readonly roughnessLift: number;
   readonly roughnessMin: number;
   readonly roughnessMax: number;
@@ -26,11 +27,12 @@ export const MUMMY_LINEN_RELIEF_PARAMS: MummyLinenReliefParams = {
   nyRange: [0.05, 0.35],
   metalRange: [0.03, 0.08],
   // Modest local cloth adjustments targeting kit/sheets/burial.md (#826a4a, roughness 0.94)
-  // and torso linen normal relief (p90 ~0.4510) without overshooting or disturbing outside areas.
+  // and torso linen normal relief without overshooting or disturbing outside areas.
+  // albedoMulLinear [0.606, 0.573, 0.528] equals ~[0.80, 0.78, 0.75] in sRGB on the forehead mean.
   normalBoost: 0.45,
   weaveFreq: 260.0,
   weaveAmp: 0.06,
-  albedoMul: [0.80, 0.78, 0.75],
+  albedoMulLinear: [0.606, 0.573, 0.528],
   roughnessLift: 0.045,
   roughnessMin: 0.90,
   roughnessMax: 0.97,
@@ -43,6 +45,17 @@ function smoothstep(e0: number, e1: number, x: number): number {
 
 function clamp(x: number, lo: number, hi: number): number {
   return x < lo ? lo : x > hi ? hi : x;
+}
+
+function srgbToLinear255(c255: number): number {
+  const c = clamp(c255 / 255, 0, 1);
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+function linearToSrgb255(cLin: number): number {
+  const c = clamp(cLin, 0, 1);
+  const s = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+  return s * 255;
 }
 
 /** Exact CPU reference evaluator for the feathered, seam-safe, mip-safe 3D object-space mask. */
@@ -92,9 +105,9 @@ export function evaluateMummyLinenReliefSample(
     };
   }
 
-  const r = sample.albedoRgb[0] * (1 + (params.albedoMul[0] - 1) * w);
-  const g = sample.albedoRgb[1] * (1 + (params.albedoMul[1] - 1) * w);
-  const b = sample.albedoRgb[2] * (1 + (params.albedoMul[2] - 1) * w);
+  const r = linearToSrgb255(srgbToLinear255(sample.albedoRgb[0]) * (1 + (params.albedoMulLinear[0] - 1) * w));
+  const g = linearToSrgb255(srgbToLinear255(sample.albedoRgb[1]) * (1 + (params.albedoMulLinear[1] - 1) * w));
+  const b = linearToSrgb255(srgbToLinear255(sample.albedoRgb[2]) * (1 + (params.albedoMulLinear[2] - 1) * w));
 
   const footprint = sample.uvFootprint ?? 0;
   const mipAtten = 1 - smoothstep(0.22, 0.48, footprint * params.weaveFreq);
@@ -103,9 +116,10 @@ export function evaluateMummyLinenReliefSample(
   const wy = Math.sin(sample.uv[0] * twoPiF * 0.5) * Math.cos(sample.uv[1] * twoPiF);
 
   const scale = 1 + params.normalBoost * w;
+  const baseZ = Math.sqrt(Math.max(1e-4, 1 - sample.normalXY[0] ** 2 - sample.normalXY[1] ** 2));
   const nx = sample.normalXY[0] * scale + wx * params.weaveAmp * w * mipAtten;
   const ny = sample.normalXY[1] * scale + wy * params.weaveAmp * w * mipAtten;
-  const normalXYMag = Math.min(0.98, Math.hypot(nx, ny));
+  const normalXYMag = Math.hypot(nx, ny) / Math.hypot(nx, ny, baseZ);
 
   const targetRough = clamp(sample.roughness + params.roughnessLift, params.roughnessMin, params.roughnessMax);
   const roughness = sample.roughness + (targetRough - sample.roughness) * w;
@@ -128,10 +142,11 @@ export function applyMummyLinenReliefShader(
 ): void {
   const f = (n: number): string => (Number.isInteger(n) ? `${n}.0` : `${n}`);
 
-  material.customProgramCacheKey = () => 'burial_mummy_linen_relief_r13';
+  const cacheKey = `burial_mummy_linen_relief_r14:${JSON.stringify(params)}`;
+  material.customProgramCacheKey = () => cacheKey;
   material.userData = {
     ...material.userData,
-    linenRelief: { active: true, version: 'r13', params },
+    linenRelief: { active: true, version: 'r14', params },
   };
 
   material.onBeforeCompile = (shader) => {
@@ -171,7 +186,7 @@ float mummyMetalSampleR13 = 0.0;
   mummyMetalSampleR13 = texture2D( metalnessMap, vMetalnessMapUv ).b;
 #endif
 float mummyHeadW = mummyHeadMaskR13(mummyMetalSampleR13);
-diffuseColor.rgb *= mix(vec3(1.0), vec3(${f(params.albedoMul[0])}, ${f(params.albedoMul[1])}, ${f(params.albedoMul[2])}), mummyHeadW);`,
+diffuseColor.rgb *= mix(vec3(1.0), vec3(${f(params.albedoMulLinear[0])}, ${f(params.albedoMulLinear[1])}, ${f(params.albedoMulLinear[2])}), mummyHeadW);`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
