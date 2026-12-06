@@ -1,6 +1,6 @@
 # Key Room round 28: the recorded inventory of the film walk (trace, text only)
 
-Work branch `agent/keyroom-integ-r27-carry`, correction commit `76a24383`, head `7faa11857387dbc9ff0814de2b0b8d1c9c05a569`. Node only: nothing drawn, no build, no picture (474 MB free, MEASURED; the rule asks 600 MiB plus the output).
+Work branch `agent/keyroom-integ-r27-carry`, correction commit `76a24383`, a seventh test `cafd04c4`, head `f8a8f41df0c8735085261f1049114231a12bf5b6` (main `583751c8` merged: kit and status files only). Node only: nothing drawn, no build, no picture (474 MB free, MEASURED; the rule asks 600 MiB plus the output).
 
 ## The failure, before (MEASURED, `before-failure.txt`, `red-before.log`)
 - `Engine.frame()` for the take `escape.walk` wrote six fixed lines into the tools at every frame: torch `other_hand` lit, mask `main_hand`, pry bar `rides_at`, disc `door_slab_embedded`, key `sarcophagus`. A snapshot of the take held no tools.
@@ -32,4 +32,4 @@ Work branch `agent/keyroom-integ-r27-carry`, correction commit `76a24383`, head 
 - `frame()` cannot run in node; its side is held by a source-text test, not by a browser run.
 
 ## Gates
-- Typecheck exit 0. Node tests (`src`, `parts`, `tests`): 83 files, 569 of 569 (`vitest-node-after.log`). Not run: clean build, dist-check, full `npm test` with the `tools/` render tests (disk).
+- Typecheck exit 0. Node tests (`src`, `parts`, `tests`): 83 files, 570 of 570 at the head (`vitest-node-final.log`; 569 of 569 before the seventh test, `vitest-node-after.log`). Not run: clean build, dist-check, full `npm test` with the `tools/` render tests (disk).
