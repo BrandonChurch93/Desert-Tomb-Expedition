@@ -5,3 +5,5 @@ Tdclay out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Tdclay
 F out/work/king1/shape33/F3M2/king_left1.glb out/work/king1/maps32/Fd p1,p2,t1,t2
 Fclay out/work/king1/shape33/F3M2/king_left1.glb out/work/king1/maps32/Fdclay p2,t1
 Fplain out/work/king1/shape33/F3M2/king_left1.glb out/work/king1/maps30/M2_205 p2,t1
+Fplain out/work/king1/shape33/F3M2/king_left1.glb out/work/king1/maps30/M2_205 p2,t1
+END
