@@ -1,0 +1,283 @@
+{
+ "frames": {
+  "base model box min max": [
+   [
+    -4.105,
+    -2.8,
+    -75.862
+   ],
+   [
+    -3.36,
+    0.7,
+    -74.938
+   ]
+  ],
+  "installed model box min max": [
+   [
+    -4.16,
+    -2.8,
+    -75.974
+   ],
+   [
+    -3.227,
+    0.7,
+    -74.824
+   ]
+  ],
+  "node": {
+   "mesh": 0,
+   "name": "king_left1"
+  },
+  "base node": {
+   "mesh": 0,
+   "name": "king_left1"
+  }
+ },
+ "torch left_2": [
+  -3.4,
+  -1.0,
+  -77.35
+ ],
+ "flame lights, height above the torch place and share (STATED from the bake script)": [
+  [
+   -0.03,
+   0.22
+  ],
+  [
+   0.14,
+   0.3
+  ],
+  [
+   0.31,
+   0.28
+  ],
+  [
+   0.47,
+   0.2
+  ]
+ ],
+ "base sheets": {
+  "texels under a triangle of the base mesh": 75634,
+  "texels holding light (five sheets > 0)": 379827,
+  "holding light and under a triangle": 48063,
+  "under a triangle and black": 27571
+ },
+ "old far hand (source of the far fist)": {
+  "points": 2906,
+  "matched to base vertices by second UV, worst distance": 0.0,
+  "distinct base vertices": 2892,
+  "angle between the recipe's stored normal and the base (baked) normal, deg, q50 q90 max": [
+   14.601,
+   58.254,
+   173.31
+  ],
+  "centre on the baked mesh": [
+   -3.466,
+   -0.744,
+   -75.463
+  ],
+  "box min max": [
+   [
+    -3.565,
+    -0.827,
+    -75.578
+   ],
+   [
+    -3.377,
+    -0.634,
+    -75.355
+   ]
+  ],
+  "distance to the torch place, m": 1.905,
+  "height against the torch place, m (+ above)": 0.256,
+  "share of points facing at least one flame light": 0.607,
+  "plain direct term, unshadowed, mean": 0.096,
+  "with his own body's shadow (base mesh), mean": 0.041,
+  "rays stopped, by piece of the base model (index: count over four lights)": {
+   "0": 3660,
+   "1": 317
+  },
+  "sheet light (five sheets) q10 q50 q90 mean": [
+   0.0,
+   0.013,
+   1.532,
+   0.334
+  ],
+  "share of lookups on a texel under no triangle of the base mesh": 0.0,
+  "share of lookups reading exactly no light": 0.439,
+  "of the lookups under a triangle: share reading no light": 0.439,
+  "left_2 sheet alpha byte at the lookups: share 0, share 1, share above 1": [
+   0.0,
+   0.465,
+   0.535
+  ],
+  "by the way the old points faced": {
+   "faced up in the recipe (stored normal up > 0.3)": {
+    "points": 937,
+    "base normal up, q50": 0.584,
+    "unshadowed direct term, mean": 0.074,
+    "with own shadow, mean": 0.029,
+    "sheet light mean": 0.24,
+    "q50": 0.012,
+    "share reading no light": 0.445,
+    "mean of those that read light": 0.432,
+    "share on bare texels": 0.0
+   },
+   "faced up steeply (> 0.7)": {
+    "points": 432,
+    "base normal up, q50": 0.775,
+    "unshadowed direct term, mean": 0.051,
+    "with own shadow, mean": 0.018,
+    "sheet light mean": 0.187,
+    "q50": 0.021,
+    "share reading no light": 0.433,
+    "mean of those that read light": 0.33,
+    "share on bare texels": 0.0
+   },
+   "the rest (<= 0.3)": {
+    "points": 1969,
+    "base normal up, q50": -0.272,
+    "unshadowed direct term, mean": 0.106,
+    "with own shadow, mean": 0.047,
+    "sheet light mean": 0.379,
+    "q50": 0.014,
+    "share reading no light": 0.437,
+    "mean of those that read light": 0.673,
+    "share on bare texels": 0.0
+   },
+   "faced the torch side z- (stored normal z < -0.5)": {
+    "points": 1056,
+    "base normal up, q50": -0.085,
+    "unshadowed direct term, mean": 0.193,
+    "with own shadow, mean": 0.088,
+    "sheet light mean": 0.653,
+    "q50": 0.031,
+    "share reading no light": 0.43,
+    "mean of those that read light": 1.145,
+    "share on bare texels": 0.0
+   },
+   "faced z+ (> 0.5)": {
+    "points": 498,
+    "base normal up, q50": 0.202,
+    "unshadowed direct term, mean": 0.0,
+    "with own shadow, mean": 0.0,
+    "sheet light mean": 0.044,
+    "q50": 0.007,
+    "share reading no light": 0.44,
+    "mean of those that read light": 0.078,
+    "share on bare texels": 0.0
+   }
+  },
+  "rank correlation, sheet light with the direct term (own shadow), lit lookups": 0.721,
+  "all lookups": 0.528
+ },
+ "old near hand (source of the near fist)": {
+  "points": 2921,
+  "matched to base vertices by second UV, worst distance": 0.0,
+  "distinct base vertices": 2910,
+  "angle between the recipe's stored normal and the base (baked) normal, deg, q50 q90 max": [
+   14.637,
+   61.192,
+   170.29
+  ],
+  "centre on the baked mesh": [
+   -3.52,
+   -0.748,
+   -75.32
+  ],
+  "box min max": [
+   [
+    -3.606,
+    -0.83,
+    -75.428
+   ],
+   [
+    -3.43,
+    -0.637,
+    -75.199
+   ]
+  ],
+  "distance to the torch place, m": 2.049,
+  "height against the torch place, m (+ above)": 0.252,
+  "share of points facing at least one flame light": 0.45,
+  "plain direct term, unshadowed, mean": 0.052,
+  "with his own body's shadow (base mesh), mean": 0.002,
+  "rays stopped, by piece of the base model (index: count over four lights)": {
+   "0": 4517,
+   "1": 257
+  },
+  "sheet light (five sheets) q10 q50 q90 mean": [
+   0.0,
+   0.0,
+   0.081,
+   0.03
+  ],
+  "share of lookups on a texel under no triangle of the base mesh": 0.0,
+  "share of lookups reading exactly no light": 0.678,
+  "of the lookups under a triangle: share reading no light": 0.678,
+  "left_2 sheet alpha byte at the lookups: share 0, share 1, share above 1": [
+   0.0,
+   0.734,
+   0.266
+  ],
+  "by the way the old points faced": {
+   "faced up in the recipe (stored normal up > 0.3)": {
+    "points": 904,
+    "base normal up, q50": 0.587,
+    "unshadowed direct term, mean": 0.056,
+    "with own shadow, mean": 0.003,
+    "sheet light mean": 0.046,
+    "q50": 0.0,
+    "share reading no light": 0.616,
+    "mean of those that read light": 0.121,
+    "share on bare texels": 0.0
+   },
+   "faced up steeply (> 0.7)": {
+    "points": 427,
+    "base normal up, q50": 0.781,
+    "unshadowed direct term, mean": 0.049,
+    "with own shadow, mean": 0.003,
+    "sheet light mean": 0.05,
+    "q50": 0.0,
+    "share reading no light": 0.574,
+    "mean of those that read light": 0.118,
+    "share on bare texels": 0.0
+   },
+   "the rest (<= 0.3)": {
+    "points": 2017,
+    "base normal up, q50": -0.27,
+    "unshadowed direct term, mean": 0.05,
+    "with own shadow, mean": 0.002,
+    "sheet light mean": 0.023,
+    "q50": 0.0,
+    "share reading no light": 0.706,
+    "mean of those that read light": 0.079,
+    "share on bare texels": 0.0
+   },
+   "faced the torch side z- (stored normal z < -0.5)": {
+    "points": 558,
+    "base normal up, q50": 0.141,
+    "unshadowed direct term, mean": 0.163,
+    "with own shadow, mean": 0.006,
+    "sheet light mean": 0.052,
+    "q50": 0.0,
+    "share reading no light": 0.751,
+    "mean of those that read light": 0.211,
+    "share on bare texels": 0.0
+   },
+   "faced z+ (> 0.5)": {
+    "points": 1005,
+    "base normal up, q50": -0.084,
+    "unshadowed direct term, mean": 0.004,
+    "with own shadow, mean": 0.0,
+    "sheet light mean": 0.015,
+    "q50": 0.0,
+    "share reading no light": 0.69,
+    "mean of those that read light": 0.048,
+    "share on bare texels": 0.0
+   }
+  },
+  "rank correlation, sheet light with the direct term (own shadow), lit lookups": 0.382,
+  "all lookups": 0.319
+ }
+}

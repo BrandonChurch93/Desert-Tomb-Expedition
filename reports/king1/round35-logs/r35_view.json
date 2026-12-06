@@ -1,0 +1,136 @@
+{
+ "p2": {
+  "far fist": {
+   "pixels": 1337,
+   "distinct texels read": 74,
+   "sheet light, nearest texel, q10 q50 q90": [
+    0.467,
+    0.799,
+    1.344
+   ],
+   "blended as the loader does, q10 q50 q90": [
+    0.537,
+    0.767,
+    1.194
+   ],
+   "share of pixels on up-tilted surface (normal up > 0.3)": 0.427,
+   "their sheet light q50 (blended)": 0.679,
+   "the other pixels' q50": 0.955,
+   "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+    9,
+    13,
+    21
+   ],
+   "share of pixels reading rows 4-13": 0.501,
+   "of the up-tilted pixels: share reading rows 4-13": 0.86
+  },
+  "near fist": {
+   "pixels": 1286,
+   "distinct texels read": 86,
+   "sheet light, nearest texel, q10 q50 q90": [
+    0.684,
+    0.898,
+    1.647
+   ],
+   "blended as the loader does, q10 q50 q90": [
+    0.7,
+    0.869,
+    1.536
+   ],
+   "share of pixels on up-tilted surface (normal up > 0.3)": 0.208,
+   "their sheet light q50 (blended)": 1.405,
+   "the other pixels' q50": 0.836,
+   "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+    9,
+    16,
+    22
+   ],
+   "share of pixels reading rows 4-13": 0.372,
+   "of the up-tilted pixels: share reading rows 4-13": 1.0
+  },
+  "far forearm": {
+   "pixels": 1317,
+   "distinct texels read": 156,
+   "sheet light, nearest texel, q10 q50 q90": [
+    0.712,
+    0.758,
+    0.865
+   ],
+   "blended as the loader does, q10 q50 q90": [
+    0.713,
+    0.758,
+    0.858
+   ],
+   "share of pixels on up-tilted surface (normal up > 0.3)": 0.032,
+   "their sheet light q50 (blended)": 0.938,
+   "the other pixels' q50": 0.757
+  }
+ },
+ "t1": {
+  "far fist": {
+   "pixels": 1340,
+   "distinct texels read": 72,
+   "sheet light, nearest texel, q10 q50 q90": [
+    0.527,
+    0.839,
+    1.372
+   ],
+   "blended as the loader does, q10 q50 q90": [
+    0.611,
+    0.893,
+    1.267
+   ],
+   "share of pixels on up-tilted surface (normal up > 0.3)": 0.41,
+   "their sheet light q50 (blended)": 0.703,
+   "the other pixels' q50": 1.06,
+   "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+    9,
+    15,
+    22
+   ],
+   "share of pixels reading rows 4-13": 0.401,
+   "of the up-tilted pixels: share reading rows 4-13": 0.831
+  },
+  "near fist": {
+   "pixels": 1267,
+   "distinct texels read": 83,
+   "sheet light, nearest texel, q10 q50 q90": [
+    0.669,
+    0.898,
+    1.535
+   ],
+   "blended as the loader does, q10 q50 q90": [
+    0.703,
+    0.866,
+    1.487
+   ],
+   "share of pixels on up-tilted surface (normal up > 0.3)": 0.215,
+   "their sheet light q50 (blended)": 1.428,
+   "the other pixels' q50": 0.831,
+   "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+    9,
+    15,
+    22
+   ],
+   "share of pixels reading rows 4-13": 0.377,
+   "of the up-tilted pixels: share reading rows 4-13": 1.0
+  },
+  "far forearm": {
+   "pixels": 1441,
+   "distinct texels read": 180,
+   "sheet light, nearest texel, q10 q50 q90": [
+    0.717,
+    0.765,
+    0.907
+   ],
+   "blended as the loader does, q10 q50 q90": [
+    0.716,
+    0.766,
+    0.901
+   ],
+   "share of pixels on up-tilted surface (normal up > 0.3)": 0.08,
+   "their sheet light q50 (blended)": 0.938,
+   "the other pixels' q50": 0.762
+  }
+ }
+}
