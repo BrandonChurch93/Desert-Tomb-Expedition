@@ -2903,6 +2903,7 @@ none
   - 2:55 AM MT: All eight sampled film pictures and the neighbouring playable hall matched their originals. Removing the jewel, leaving, returning and switching detail retained the empty chest. Typecheck, 118 tests and 43 walk checks passed.
   - 2:55 AM MT: The fitted relief softens behind the crown. The treasury wall still lacks deep shadows and varied carvings. In the new pose trial, the shallower lean brings the toes closer to the floor.
   - 2:55 AM MT: The canyon trial frees the view toward the entrance. The king still catches light below the mouth; gallery dust reads as separate sparkles. Keep those, the doorway and wrist proposals separate from the installed work.
+  - 2:57 AM MT: Status 162: all 204 attachments acknowledged. Compared decoded delivery copies before releasing scratch; summed free-space change 372,584,448 bytes. Confirmed all 394 original records remain. No publication.
 
 ## From planning (Dec 1, 2026)
 
