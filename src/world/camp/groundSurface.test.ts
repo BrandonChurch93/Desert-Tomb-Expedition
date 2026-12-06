@@ -17,6 +17,7 @@ import {
   campSandHeightSampler,
   campSurfaceHeight,
   courtOff,
+  CAMP_GROUND_COURT_RIM_DEPTH,
   driftRimCover,
   nearerBentSlab,
   recolourCourtGround,
@@ -215,6 +216,28 @@ describe('camp ground round 4: the court’s sand follows the drift on the slab�
     }
     // without a drift to read, the court is round 3's
     expect(campCourtTone(-3.5, 3.5, null)).toEqual(campCourtTone(-3.5, 3.5));
+  });
+
+  it('round 5: counts drift lying within a metre inside the rim, and no further', () => {
+    // sand over the floor from `gap` inside the left rim, 2 m wide, z 1 to 6
+    const inset = (gap: number): THREE.Mesh => {
+      const g = new THREE.PlaneGeometry(2, 5, 2, 2).rotateX(-Math.PI / 2).translate(-3.5 + gap + 1, FLOOR + 0.06, 3.5);
+      const mesh = new THREE.Mesh(g.toNonIndexed());
+      mesh.updateMatrixWorld(true);
+      return mesh;
+    };
+    expect(driftRimCover(inset(0.5), 0)(-1, 3.5)).toBe(0); // round 4 read the rim only
+    expect(driftRimCover(inset(0.5), 1)(-1, 3.5)).toBe(1);
+    expect(driftRimCover(inset(0.5))(-1, 3.5)).toBe(CAMP_GROUND_COURT_RIM_DEPTH >= 0.65 ? 1 : 0);
+    expect(driftRimCover(inset(1.5), 1)(-1, 3.5)).toBe(0); // a wide bare strip stays the strip's colour
+    expect(driftRimCover(inset(0.5), 1)(1, 3.5)).toBe(0); // the other side is not touched
+    expect(driftRimCover(inset(0.5), 1)(-1, 10)).toBe(0);
+    // never less cover than round 4's reading
+    for (let z = 0; z <= 13; z += 0.25) {
+      for (const side of [-1, 1] as const) {
+        expect(driftRimCover(drift(), 1)(side, z)).toBeGreaterThanOrEqual(driftRimCover(drift(), 0)(side, z));
+      }
+    }
   });
 
   it('changes colours only: every point and triangle of the court’s ground stays', () => {

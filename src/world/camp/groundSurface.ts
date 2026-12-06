@@ -33,6 +33,13 @@ export const FRONT_FLOOR_MESH = 'front_canyon_court_ground';
  * before. Colour only: no point of the court's ground moves. Off, the court is round 3's.
  */
 export const CAMP_GROUND_COURT_FOLLOWS_DRIFT = true;
+/**
+ * Round 5 (trial): how far inside the slab's side the drift is looked for, in metres. Round 4 read the rim at one line
+ * 0.15 m inside, so that sand beside a strip of bare floor narrower than the drift's own edge stayed the strip's
+ * colour. With 1, sand beside the slab is pale wherever pale drift lies within a metre of the rim. Colour of the
+ * camp's own sand only: no point moves, nothing is laid on the slab. 0 is round 4.
+ */
+export const CAMP_GROUND_COURT_RIM_DEPTH: number = 1.0;
 /** The front unit's drift, read (never written) for where it covers the court slab's rim. */
 export const FRONT_DRIFT_MESH = 'front_sand_drifts_hero';
 
@@ -161,7 +168,7 @@ const RIM_OVER = 0.005; // the drift counts once it stands this far over the flo
  * The mesh is only read. A place's cover is the covered share of the rim within 1 m along it, sharpened, so that the
  * sand's colour changes over a metre or so and not at a line.
  */
-export function driftRimCover(drift: THREE.Mesh): RimCover {
+export function driftRimCover(drift: THREE.Mesh, depth: number = CAMP_GROUND_COURT_RIM_DEPTH): RimCover {
   const pos = drift.geometry.getAttribute('position');
   const idx = drift.geometry.getIndex();
   const m = drift.matrixWorld;
@@ -194,8 +201,11 @@ export function driftRimCover(drift: THREE.Mesh): RimCover {
   const table: [Uint8Array, Uint8Array] = [new Uint8Array(n), new Uint8Array(n)];
   for (let i = 0; i < n; i++) {
     const z = Math.max(RIM_STEP, i * RIM_STEP);
-    table[0][i] = covered(-(STRAIGHT_HALF - RIM_INSIDE), z) ? 1 : 0;
-    table[1][i] = covered(STRAIGHT_HALF - RIM_INSIDE, z) ? 1 : 0;
+    // round 5: the rim counts as covered if the drift stands over the floor anywhere from the rim to `depth` inside
+    for (let inside = RIM_INSIDE; inside <= Math.max(RIM_INSIDE, depth) + 1e-9; inside += RIM_STEP) {
+      if (!table[0][i] && covered(-(STRAIGHT_HALF - inside), z)) table[0][i] = 1;
+      if (!table[1][i] && covered(STRAIGHT_HALF - inside, z)) table[1][i] = 1;
+    }
   }
   const reach = Math.round(RIM_REACH / RIM_STEP);
   return (side, z) => {
