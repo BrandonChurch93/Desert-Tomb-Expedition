@@ -1,0 +1,13 @@
+# looklow.py <picture> [...]: by code, nothing drawn on a picture. Each picture is read at 1360x765 at the LOOK's fitted eye. For the
+# floor regions of cal.py (round 39A; screen boxes of boxes in the hall, metres): mean L*, and fine detail = the standard deviation of
+# L* minus its own 9x9 mean (the flagstone joints and grain that low dust veils; lower = more veiled or flatter).
+import sys, numpy as np
+from PIL import Image
+src=open('out/work/r39/t/cal.py').read(); src=src[:src.index('T=load(sys.argv[1])')]; exec(src)
+def blur(a,k=9):
+    c=np.cumsum(np.cumsum(np.pad(a,((k//2+1,k//2),(k//2+1,k//2)),mode='edge'),axis=0),axis=1)
+    return (c[k:,k:]-c[:-k,k:]-c[k:,:-k]+c[:-k,:-k])/(k*k)
+for a in sys.argv[1:]:
+    L=lstar(load(a)); Hp=L-blur(L); print(a.split('/')[-1])
+    for k in ('flags near','flags by heap','right low','left low'):
+        b=R[k]; print(f'   {k:14s} mean L* {L[b[1]:b[3],b[0]:b[2]].mean():6.2f}   fine detail {Hp[b[1]:b[3],b[0]:b[2]].std():5.2f}')

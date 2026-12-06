@@ -1,0 +1,18 @@
+#!/bin/bash
+# dusthid2.sh <label>: LOCAL measurement build, never committed: the tree as it stands (must be clean) with the sand stream alone
+# undrawn (the old hidden control's definition). Lane A: the walk's indexes 0,4,8.. then the fixed-eye clip (LOOK eye, 2 a second,
+# 6 s); lane B: the walk's indexes 2,6,10.. Then restores polish.ts (no rebuild here).
+cd /home/user/workspace/dte; L=$1; O=out/work/r40/clip/$L
+[ $(git status --short -uno | wc -l) -eq 0 ] || { echo TREE_NOT_CLEAN; exit 1; }
+python3 - <<'P'
+p='src/world/gallery/polish.ts'; s=open(p).read(); a="  stream.renderOrder = 8;\n"; assert s.count(a)==1
+open(p,'w').write(s.replace(a,a+"  stream.visible = false; // LOCAL MEASUREMENT ONLY, never committed\n"))
+P
+git diff --stat | tail -1
+bash out/work/r40/build.sh || { git checkout -- src/world/gallery/polish.ts; echo BUILD_FAIL; exit 1; }
+rm -rf $O; mkdir -p $O; export TRIAL_REV=$(git rev-parse --short=8 HEAD)
+( node out/work/r40/t/clip40.mjs $L walk 108 1 $(seq 0 4 107 | paste -sd,) > $O/laneA.out 2>&1; node out/work/r40/t/clip40.mjs $L fixed 72 6 >> $O/laneA.out 2>&1; echo LANEA_DONE >> $O/laneA.out ) &
+( node out/work/r40/t/clip40.mjs $L walk 108 1 $(seq 2 4 107 | paste -sd,) > $O/laneB.out 2>&1; echo LANEB_DONE >> $O/laneB.out ) &
+wait
+git checkout -- src/world/gallery/polish.ts
+echo "tree: $(git status --short -uno | wc -l) tracked changes, head $(git rev-parse --short=8 HEAD)"; echo DUSTHID_DONE $L walk $(ls $O/walk | grep -c png) fixed $(ls $O/fixed | grep -c png) $(TZ=America/Boise date +%T)

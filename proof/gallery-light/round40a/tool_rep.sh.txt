@@ -1,0 +1,17 @@
+#!/bin/bash
+# rep.sh <label> [n=2]: from the build that stands. Lane 1: the rough S12 still n times over (each its own fresh capture page), pixel
+# hashes; lane 2: live3.mjs (a still asked of a page that has been in ordinary play, against a fresh capture page's).
+cd /home/user/workspace/dte; L=$1; N=${2:-2}; O=out/work/r40/rep/$L; mkdir -p $O
+( for k in $(seq 1 $N); do npm run still -- --view escape.s12 --tier rough --size 640x360 --scene blockout --name "r40rep_s12_${L}_$k" 2>&1 | grep -E "rror|rebuilt"; mv out/work/stills/r40rep_s12_${L}_$k.png $O/fixed-test_escape.s12_${L}_repeat${k}_rough_640x360.png; done ) &
+( node out/work/r40/t/live3.mjs $L > $O/live3.out 2>&1 ) &
+wait
+python3 - "$L" > $O/s12_hashes.txt <<'P'
+import sys, glob, hashlib, numpy as np
+from PIL import Image
+L=sys.argv[1]
+ref=np.asarray(Image.open('out/work/r40/ctl/main-4a7719c4/fixed-test_escape.s12_main-4a7719c4_rough_640x360.png').convert('RGB')).astype(int)
+for f in sorted(glob.glob(f'out/work/r40/rep/{L}/fixed-test_escape.s12_*.png')):
+    a=np.asarray(Image.open(f).convert('RGB')).astype(int); d=np.abs(a-ref).max(axis=2); ys,xs=np.nonzero(d)
+    print(f.split('/')[-1], hashlib.sha256(Image.open(f).convert('RGBA').tobytes()).hexdigest()[:16], 'px differing from main first S12:', int((d>0).sum()), [(int(x),int(y),int(d[y,x])) for y,x in zip(ys[:5],xs[:5])])
+P
+cat $O/s12_hashes.txt; grep -E "STILL|LIVE3_DONE|after|idle" $O/live3.out | cut -c1-200; echo REP_DONE $L $(TZ=America/Boise date +%T)

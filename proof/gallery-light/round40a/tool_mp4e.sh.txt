@@ -1,0 +1,11 @@
+#!/bin/bash
+# mp4e.sh <mode walk|fixed> <frames a second>: plain unmarked moving comparison at real time, left to right:
+# low dust as main draws it | sand stream alone undrawn | all low dust undrawn | the approved LOOK still (scaled to the same size,
+# 12 px of black between). Only the indexes drawn in all three builds, in order. To out/work/r40/proof/.
+cd /home/user/workspace/dte; M=$1; R=$2; W=out/work/r40/clip; O=out/work/r40/proof; S=out/work/r40/seq; rm -rf $S
+A=main-4a7719c4; B=hid-stream-4a7719c4; C=hid-all-4a7719c4
+for L in $A $B $C; do mkdir -p $S/$L; k=0; for f in $(ls $W/$B/$M/c*.png | sort); do n=$(basename $f); ln -s "$(realpath $W/$L/$M/$n)" $S/$L/$(printf '%03d' $k).png; k=$((k+1)); done; done
+N=$(ls $S/$A | wc -l); LOOK="references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png"
+OUT=$O/recording_${M}_normal-speed_${R}-a-second_side_dust-as-main_stream-hidden_all-low-dust-hidden_approved-LOOK_rough.mp4
+/usr/bin/ffmpeg -v error -y -framerate $R -i "$S/$A/%03d.png" -framerate $R -i "$S/$B/%03d.png" -framerate $R -i "$S/$C/%03d.png" -loop 1 -framerate $R -i "$LOOK" -filter_complex "[3:v]scale=640:360[l];[0:v]pad=iw+12:ih:0:0:black[a];[1:v]pad=iw+12:ih:0:0:black[b];[2:v]pad=iw+12:ih:0:0:black[c];[a][b][c][l]hstack=inputs=4[o]" -map "[o]" -frames:v $N -c:v libx264 -crf 14 -pix_fmt yuv420p -r $R "$OUT"
+rm -rf $S; ls -la "$OUT" | awk '{print $5,$9}'; /usr/bin/ffprobe -v error -show_entries stream=nb_frames,r_frame_rate,width,height,duration -of csv=p=0 "$OUT"

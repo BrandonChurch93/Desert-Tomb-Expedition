@@ -1,0 +1,21 @@
+#!/bin/bash
+# push40.sh: (re)builds the proof-and-report branch agent/gallery-clock-r40a-proofs as ONE more commit from
+# out/work/r40/proof/* (-> proof/gallery-light/round40a/) and out/work/r40/mail/sent/*.md (-> reports/gallery-light/), without
+# touching the working tree or its index. Prints the staged list with sizes BEFORE the commit. Fetches main only first (the
+# branch is a proof-only root: nothing of main is in it, so there is nothing to merge). Never force-pushes.
+set -e
+cd /home/user/workspace/dte; B=agent/gallery-clock-r40a-proofs; D=proof/gallery-light/round40a
+git fetch -q origin main; echo "main $(git rev-parse --short=8 FETCH_HEAD)"
+( cd out/work/r40/proof && rm -f SHA256SUMS.txt && sha256sum * > SHA256SUMS.txt )
+export GIT_INDEX_FILE=$(pwd)/out/work/r40/t/proof.index; rm -f $GIT_INDEX_FILE
+for f in out/work/r40/proof/*; do [ -f "$f" ] || continue; H=$(git hash-object -w "$f"); git update-index --add --cacheinfo 100644,$H,$D/$(basename "$f"); done
+for f in out/work/r40/mail/sent/*.md; do [ -f "$f" ] || continue; H=$(git hash-object -w "$f"); git update-index --add --cacheinfo 100644,$H,reports/gallery-light/$(basename "$f"); done
+echo "STAGED (bytes, path):"; git ls-files -s | while read m h st p; do echo "$(git cat-file -s $h) $p"; done | sort -k2 | awk '{t+=$1; print} END{print "TOTAL bytes "t", files "NR}' | tail -${TAILN:-12}
+BAD=$(git ls-files | grep -Ev '^(proof/gallery-light/round40a/|reports/gallery-light/round40a-)' | wc -l); [ "$BAD" = 0 ] || { echo "STAGED_OUTSIDE_MY_FOLDERS $BAD"; exit 1; }
+TR=$(git write-tree)
+MSG=$(printf 'proof(gallery-clock): round 40A unmarked pictures, records and report text (proof only, not for main)\n\nCo-authored-by: Perplexity <noreply@perplexity.ai>\n')
+if git rev-parse -q --verify refs/heads/$B >/dev/null; then P=$(git rev-parse refs/heads/$B); C=$(echo "$MSG" | git commit-tree $TR -p $P); else C=$(echo "$MSG" | git commit-tree $TR); fi
+unset GIT_INDEX_FILE
+git update-ref refs/heads/$B $C
+git push -q origin $C:refs/heads/$B 2>&1 | tail -2
+echo "PUSH40_COMMIT $C"

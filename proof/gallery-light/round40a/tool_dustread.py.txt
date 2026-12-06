@@ -1,0 +1,26 @@
+# dustread.py <visible label> <hidden label> [...more hidden labels]: readings by code, nothing drawn on a picture. Clips from
+# out/work/r40/clip/<label>/ (walk: the walker's eye, index i = time i/12 s; fixed: the LOOK eye). dust alone = visible - hidden at the
+# same index: the same eye, moment, torches and exposure. px = pixels differing by 8 or more of 255 in any channel. Only indexes
+# drawn in both builds are read. "changing" = px where the dust-alone picture itself differs by 8 or more from the one lag earlier
+# (flames and sparks, equal in both builds, cancel; at the walker's eye his own movement is in it, at the LOOK eye it is not).
+import sys, os, re, numpy as np
+from PIL import Image
+B='out/work/r40/clip'
+def lstar(rgb):
+    c=rgb/255.0; c=np.where(c<=0.04045,c/12.92,((c+0.055)/1.055)**2.4); y=c@np.array([0.2126,0.7152,0.0722])
+    return np.where(y>0.008856,116*np.cbrt(y)-16,903.3*y)
+def load(d):
+    return {int(re.findall(r'\d+',n)[0]): np.asarray(Image.open(f'{d}/{n}').convert('RGB')).astype(np.float32) for n in sorted(os.listdir(d)) if n.startswith('c') and n.endswith('.png')}
+def px(d,t=8): return int((np.abs(d).max(axis=2)>=t).sum())
+def report(name,X,Y):
+    idx=sorted(set(X)&set(Y)); D={i:X[i]-Y[i] for i in idx}; n=len(idx); tot=X[idx[0]].shape[0]*X[idx[0]].shape[1]
+    p=[px(D[i]) for i in idx]; dl=[float((lstar(X[i])-lstar(Y[i])).mean()) for i in idx]; low=[float((lstar(X[i])-lstar(Y[i]))[180:].mean()) for i in idx]
+    print(f'{name}: frames {n}; dust alone px min {min(p)} median {int(np.median(p))} max {max(p)} of {tot} ({100*np.median(p)/tot:.1f} % median); mean L* added: whole picture median {np.median(dl):+.3f}, lower half median {np.median(low):+.3f} max {max(low):+.3f}')
+    for lag_s in (1/12,1/6,0.5,1,2,4):
+        k=int(round(lag_s*12)); m=[px(D[i+k]-D[i]) for i in idx if i+k in D]
+        if m: print(f'   dust alone changing over {lag_s:.2f} s: median {int(np.median(m))} px (min {min(m)}, max {max(m)}; {len(m)} pairs)')
+V=sys.argv[1]
+for Hd in sys.argv[2:]:
+    for mode,what in (('walk',"walker's eye, 1.3 m/s"),('fixed','LOOK eye, standing')):
+        try: report(f'{V} - {Hd}, {what}',load(f'{B}/{V}/{mode}'),load(f'{B}/{Hd}/{mode}'))
+        except Exception as e: print(f'{V} - {Hd}, {mode}: not read ({e})')

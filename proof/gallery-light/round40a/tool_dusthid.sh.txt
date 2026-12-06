@@ -1,0 +1,21 @@
+#!/bin/bash
+# dusthid.sh <label> <all|stream> [quick]: LOCAL measurement build, never committed: the tree as it stands (must be clean) with the
+# low dust left undrawn. all = the floor mist sheets, billows, banks, the mound's dust puff and the sand stream; stream = the sand
+# stream alone (the old hidden control's definition). Draws dust.sh under <label>, then restores polish.ts (no rebuild here).
+cd /home/user/workspace/dte; L=$1; K=$2
+[ $(git status --short -uno | wc -l) -eq 0 ] || { echo TREE_NOT_CLEAN; exit 1; }
+python3 - "$K" <<'P'
+import sys
+p='src/world/gallery/polish.ts'; s=open(p).read()
+A=[("  stream.renderOrder = 8;\n","  stream.visible = false;")]
+if sys.argv[1]=='all': A+=[("    sheet.renderOrder = 7;\n","    sheet.visible = false;"),("    puff.renderOrder = 7;\n","    puff.visible = false;"),("    bank.renderOrder = 7;\n","    bank.visible = false;"),("    puff.renderOrder = 8;\n","    puff.visible = false;")]
+for a,b in A:
+    assert s.count(a)==1,a; s=s.replace(a,a+b+" // LOCAL MEASUREMENT ONLY, never committed\n")
+open(p,'w').write(s)
+P
+git diff --stat | tail -1
+bash out/work/r40/build.sh || { git checkout -- src/world/gallery/polish.ts; echo BUILD_FAIL; exit 1; }
+[ "$3" = quick ] && export QUICK=1
+bash out/work/r40/dust.sh $L
+git checkout -- src/world/gallery/polish.ts
+echo "tree: $(git status --short -uno | wc -l) tracked changes, head $(git rev-parse --short=8 HEAD)"; echo DUSTHID_DONE $L $(TZ=America/Boise date +%T)

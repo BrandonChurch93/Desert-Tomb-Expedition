@@ -41,3 +41,23 @@ RECORDINGS for the dust comparison (track 2; NO time fix in these builds; the 39
   walker's eye, 1.3 m/s. Frame 0 (time 0) has the recorded walk's frame-0 hash (00e25742).
   fixed-test_gallery.look_side_approved-LOOK_main-4a7719c4_film_1360x765.png: approved LOOK (left, scaled) and main's film still (right).
   Hidden controls (floor mist sheets, billows, banks, mound puff and sand stream undrawn; then the sand stream alone): drawing.
+
+Heartbeat 4 (07:30 Boise).
+S12 (fixed test) REPEATED ON THE TRIAL (build of ac1094dc = trial 66fda4b1 + main's notes), three fresh capture pages: f1a5df0f, 71648f09,
+  f1a5df0f: the same two pictures as unmodified main gives (one pixel, x 460 y 65, 30 levels, run to run).
+LIVE PLAY THEN A STILL, trial (live-play_then-still_trial_*): after ordinary play to tick 144 (gallery time 2.4 s) a still asked of that
+  page is 9da13fc7 with the gallery time uniform at 2.4; a fresh capture page's still is 73cfc4c9 (= main's). NOT equal on the trial; equal
+  on main. Cause as stated in heartbeat 3: the engine's reset leaves the scene's time where play put it. The trial was not widened.
+LOW DUST, RECORDINGS (recording_low-dust_readings.txt; main 4a7719c4's build, 39A capture-only clock, no time fix), px = pixels differing by
+  8 or more of 255, picture 640x360 = 230,400 px:
+  LOOK eye, standing, 12 frames over 6 s:
+    all low dust alone 4,452 px (1.9 %), lower-half L* +0.39; changing over 0.5/1/2/4 s: 614 / 704 / 782 / 733 px.
+    sand stream alone 1,199 px (0.5 %); changing 407 / 447 / 519 / 513 px.
+    floor haze alone (mist sheets, billows, banks, mound puff) 3,510 px (1.5 %), lower-half L* +0.30; changing 220 / 261 / 277 / 220 px
+      = 6 to 8 % of its own footprint, and no more after 4 s than after 0.5 s.
+  Walker's eye, 1.3 m/s (his own movement is in the changing figures):
+    all low dust alone median 6,353 px (2.8 %; min 584, max 35,022), lower-half L* +0.49 (max +2.12).
+    sand stream alone median 1,647 px (0.7 %; min 0, max 20,475).
+    floor haze alone median 5,127 px (2.2 %; min 574, max 17,828), lower-half L* +0.40 (max +1.22).
+  Moving comparisons, unmarked, real time: recording_walk_normal-speed_6-a-second_side_* (9 s) and recording_fixed_normal-speed_2-a-second_side_*
+  (6 s): as main | stream hidden | all low dust hidden | approved LOOK still.
