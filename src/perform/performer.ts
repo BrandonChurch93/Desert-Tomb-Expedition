@@ -43,6 +43,8 @@ export interface PerformerFrame {
 export interface HandReachSpec {
   hand: 'left' | 'right' | 'both';
   targetWorld: Vec3;
+  /** Optional crouch-depth reference Y when grasping higher on an upright shaft without changing stance/camera. */
+  crouchRefY?: number;
   /** Weight factor 0..1 (adds subtle downward inertia dip during lift). */
   weight: number;
   /** Distinct curve seed index so no two reaches share the same arc. */
@@ -281,7 +283,8 @@ export function evaluatePerformerTimeline(
       let torsoLeanZ = 0;
       if (seg.kind === 'reach' && seg.reach) {
         const r = seg.reach;
-        const lowness = clamp((posY + 0.90 - r.targetWorld[1]) / 0.70, 0, 1);
+        const crouchRefY = r.crouchRefY ?? r.targetWorld[1];
+        const lowness = clamp((posY + 0.90 - crouchRefY) / 0.70, 0, 1);
         if (lowness > 0) {
           let crouchEnv = 0;
           if (u < 0.45) {
@@ -665,7 +668,9 @@ export function buildCampMotionClip(seed: number = showcaseConfig.seed): CampMot
       lookAt: [crateCenter[0] - 0.15, -1.02, crateCenter[2] + 0.08],
       reach: {
         hand: 'left',
-        targetWorld: [crateCenter[0] - 0.15, -0.98, crateCenter[2] + 0.08],
+        // Earned from rendered crate rim top (-0.9000 m) + left hand skin depth (0.1435 m) + clearance margin
+        targetWorld: [crateCenter[0] - 0.15, -0.74, crateCenter[2] + 0.08],
+        crouchRefY: -0.98,
         weight: 0.35,
         curveId: 101,
       },
@@ -786,7 +791,9 @@ export function buildHumanMotionClip(
       lookAt: [crateCenter[0] - 0.15, -1.02, crateCenter[2] + 0.08],
       reach: {
         hand: 'left',
-        targetWorld: [crateCenter[0] - 0.15, -0.98, crateCenter[2] + 0.08],
+        // Earned from rendered crate rim top (-0.9000 m) + left hand skin depth (0.1435 m) + clearance margin
+        targetWorld: [crateCenter[0] - 0.15, -0.74, crateCenter[2] + 0.08],
+        crouchRefY: -0.98,
         weight: 0.35,
         curveId: 201,
       },
