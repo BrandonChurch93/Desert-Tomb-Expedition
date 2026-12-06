@@ -227,6 +227,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
   const restQuats = new Map<string, THREE.Quaternion>();
 
   const handStandIn = isPartStandIn('hands.walker-hands');
+  let cuffCanvasMesh: THREE.Mesh | null = null;
   group.traverse((obj) => {
     obj.userData = {
       ...obj.userData,
@@ -242,6 +243,9 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       restQuats.set(obj.name, obj.quaternion.clone());
     }
     if (obj instanceof THREE.Mesh) {
+      if (obj.name.includes('cuff_canvas')) {
+        cuffCanvasMesh = obj;
+      }
       if (obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather')) {
         // Both sleeve and wrist hem cuff use the same worn khaki/dull-olive canvas cloth (R18 item 2)
         obj.material = pbr.canvasCuffMaterial;
@@ -258,34 +262,179 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
     }
   });
 
+  // Extract the exact topological rear boundary loop of explorer_cuff_canvas_${side} (edges shared by 1 triangle)
+  // ordered CCW in XY around its centroid so the sleeve continuation follows every sculpted fold with outward normals.
+  const extractRearCuffLoop = (mesh: THREE.Mesh | null): Array<[number, number, number]> | null => {
+    if (!mesh) return null;
+    const posAttr = mesh.geometry.getAttribute('position');
+    const idxAttr = mesh.geometry.getIndex();
+    if (!posAttr || !idxAttr) return null;
+
+    const keyToCanon = new Map<string, number>();
+    const canonPos: Array<[number, number, number]> = [];
+    const vertToCanon = new Int32Array(posAttr.count);
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i);
+      const y = posAttr.getY(i);
+      const z = posAttr.getZ(i);
+      const key = `${Math.round(x * 1e5)},${Math.round(y * 1e5)},${Math.round(z * 1e5)}`;
+      let c = keyToCanon.get(key);
+      if (c === undefined) {
+        c = canonPos.length;
+        keyToCanon.set(key, c);
+        canonPos.push([x, y, z]);
+      }
+      vertToCanon[i] = c;
+    }
+
+    const edgeCount = new Map<string, number>();
+    const edgeVerts = new Map<string, [number, number]>();
+    for (let t = 0; t < idxAttr.count; t += 3) {
+      const tri = [
+        vertToCanon[idxAttr.getX(t)],
+        vertToCanon[idxAttr.getX(t + 1)],
+        vertToCanon[idxAttr.getX(t + 2)],
+      ];
+      for (let e = 0; e < 3; e++) {
+        const a = tri[e];
+        const b = tri[(e + 1) % 3];
+        if (a === b) continue;
+        const k = a < b ? `${a}_${b}` : `${b}_${a}`;
+        edgeCount.set(k, (edgeCount.get(k) ?? 0) + 1);
+        edgeVerts.set(k, [a, b]);
+      }
+    }
+
+    const adj = new Map<number, number[]>();
+    for (const [k, count] of edgeCount.entries()) {
+      if (count !== 1) continue;
+      const [a, b] = edgeVerts.get(k)!;
+      if (!adj.has(a)) adj.set(a, []);
+      if (!adj.has(b)) adj.set(b, []);
+      adj.get(a)!.push(b);
+      adj.get(b)!.push(a);
+    }
+
+    const visited = new Set<number>();
+    const loops: number[][] = [];
+    for (const start of adj.keys()) {
+      if (visited.has(start)) continue;
+      const loop = [start];
+      visited.add(start);
+      let prev = -1;
+      let curr = start;
+      while (true) {
+        const nexts = adj.get(curr) ?? [];
+        const nxt = nexts.find((n) => n !== prev && !visited.has(n));
+        if (nxt === undefined) break;
+        loop.push(nxt);
+        visited.add(nxt);
+        prev = curr;
+        curr = nxt;
+      }
+      if (loop.length >= 8) loops.push(loop);
+    }
+    if (loops.length === 0) return null;
+
+    // Select the rear-most boundary loop (highest mean Z, z ~ 0.220 m)
+    loops.sort((a, b) => {
+      const za = a.reduce((s, c) => s + canonPos[c][2], 0) / a.length;
+      const zb = b.reduce((s, c) => s + canonPos[c][2], 0) / b.length;
+      return zb - za;
+    });
+    const pts = loops[0].map((c) => canonPos[c]);
+
+    // Ensure CCW ordering in XY around loop centroid so outward tube normals point strictly outward
+    let signedArea = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p0 = pts[i];
+      const p1 = pts[(i + 1) % pts.length];
+      signedArea += p0[0] * p1[1] - p1[0] * p0[1];
+    }
+    if (signedArea < 0) pts.reverse();
+    return pts;
+  };
+
   // Desktop-only forearm sleeve continuation (hidden by default so capture, XR, and performer remain untouched).
-  // Nests cleanly inside the rear rim of explorer_cuff_canvas_${side} (z=0.195..0.72 m) with subtle cloth folds
-  // and a closed rear cap so deep crate reaches show a continuous sleeve off the bottom edge of frame.
+  // Lofts with outward-facing normals directly from the exact 64-vertex folded rear boundary loop of
+  // explorer_cuff_canvas_${side} and binds to lowerarm_${suffix} so skeletal motion matches identically.
   const buildForearmContinuation = (): THREE.Mesh => {
-    const segU = 22;
+    const rimLoop = extractRearCuffLoop(cuffCanvasMesh);
+    const segU = rimLoop ? rimLoop.length : 32;
     const segV = 18;
-    const zStart = 0.175;
     const zEnd = 0.96;
+
+    let rimCx = -sgn * 0.0156;
+    let rimCy = -0.0072;
+    let rimCz = 0.22;
+    if (rimLoop) {
+      rimCx = rimLoop.reduce((s, p) => s + p[0], 0) / rimLoop.length;
+      rimCy = rimLoop.reduce((s, p) => s + p[1], 0) / rimLoop.length;
+      rimCz = rimLoop.reduce((s, p) => s + p[2], 0) / rimLoop.length;
+    }
+
+    // Ring profile: iv=0 tucks 8mm inside the sculpted cuff rim (z=rimCz-0.008) to prevent any grazing seam,
+    // iv=1 matches the exact folded open boundary at z=rimCz, iv=2..segV blend smoothly along the forearm to zEnd.
+    const zLevels: number[] = [rimCz - 0.008, rimCz];
+    for (let k = 1; k <= segV - 1; k++) {
+      const t = k / (segV - 1);
+      zLevels.push(rimCz + (zEnd - rimCz) * t);
+    }
+
     const positions: number[] = [];
     const uvs: number[] = [];
     const indices: number[] = [];
 
     for (let iv = 0; iv <= segV; iv++) {
-      const v = iv / segV;
-      const z = zStart + (zEnd - zStart) * v;
-      // Match measured rear rim center (cx=+/-0.0185, cy=-0.002) and follow natural forearm axis to shoulder
-      const cx = -sgn * (0.0185 + 0.032 * v);
-      const cy = -0.002 - 0.022 * v;
-      // Start tucked inside cuff (0.049m) matching rear rim diameter with zero gap, widening smoothly along forearm
-      const baseR = v < 0.08 ? 0.049 + (0.052 - 0.049) * (v / 0.08) : 0.052 + (0.072 - 0.052) * ((v - 0.08) / 0.92);
+      const z = zLevels[iv];
+      const v = Math.max(0, (z - rimCz) / (zEnd - rimCz));
+      const blend = Math.min(1, v / 0.22);
+      const smoothBlend = blend * blend * (3 - 2 * blend);
+      const cx = rimCx - sgn * (0.032 * v);
+      const cy = rimCy - 0.022 * v;
+      const targetR = 0.052 + (0.072 - 0.052) * v;
+
       for (let iu = 0; iu <= segU; iu++) {
         const u = iu / segU;
-        const theta = u * Math.PI * 2;
-        const fold =
-          0.0024 * Math.sin(theta * 5 + v * 2.4 + (side === 'left' ? 0.4 : 2.1)) +
-          0.0014 * Math.cos(theta * 3 - v * 3.8);
-        const r = baseR + fold * Math.min(1, v * 5);
-        positions.push(cx + Math.cos(theta) * r, cy + Math.sin(theta) * r * 0.97, z);
+        let px: number;
+        let py: number;
+        let pz = z;
+
+        if (rimLoop) {
+          const rp = rimLoop[iu % segU];
+          const dx = rp[0] - rimCx;
+          const dy = rp[1] - rimCy;
+          const theta = Math.atan2(dy, dx);
+          const fold =
+            0.0022 * Math.sin(theta * 5 + v * 2.4 + (side === 'left' ? 0.4 : 2.1)) +
+            0.0012 * Math.cos(theta * 3 - v * 3.8);
+          const tubeX = cx + Math.cos(theta) * (targetR + fold * smoothBlend);
+          const tubeY = cy + Math.sin(theta) * (targetR + fold * smoothBlend) * 0.97;
+
+          if (iv === 0) {
+            // Tucked 1.5% inside the sculpted cuff rim at z = rp[2] - 0.008 so it never pokes through outside
+            px = rimCx + dx * 0.985;
+            py = rimCy + dy * 0.985;
+            pz = rp[2] - 0.008;
+          } else {
+            // Seamlessly match the exact sculpted folded rim at iv=1 (smoothBlend=0) and loft into the forearm sleeve
+            const rimX = rimCx + dx * 0.996;
+            const rimY = rimCy + dy * 0.996;
+            px = rimX + (tubeX - rimX) * smoothBlend;
+            py = rimY + (tubeY - rimY) * smoothBlend;
+            pz = rp[2] + (z - rp[2]) * Math.min(1, v / 0.05 + (iv === 1 ? 0 : 1));
+          }
+        } else {
+          const theta = u * Math.PI * 2;
+          const fold =
+            0.0022 * Math.sin(theta * 5 + v * 2.4 + (side === 'left' ? 0.4 : 2.1)) +
+            0.0012 * Math.cos(theta * 3 - v * 3.8);
+          const r = targetR + fold * smoothBlend;
+          px = cx + Math.cos(theta) * r;
+          py = cy + Math.sin(theta) * r * 0.97;
+        }
+
+        positions.push(px, py, pz);
         // Stay inside v=[0.34..0.92] of canvasCuffMaterial so the cuff-hem band (v<0.26) never repeats as stripes
         uvs.push(u * 1.5, 0.34 + 0.58 * v);
       }
@@ -298,17 +447,18 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
         const b = a + 1;
         const c = a + rowStride;
         const d = c + 1;
-        indices.push(a, c, b, b, c, d);
+        // Outward-facing CCW winding: (b - a) x (c - a) = (+theta) x (+z) = +radial outward
+        indices.push(a, b, c, b, d, c);
       }
     }
 
-    // Closed rear cap at z = zEnd so no hollow tube interior is ever visible
+    // Closed outward-facing rear cap at z = zEnd so no hollow tube interior is ever visible
     const capCenterIdx = positions.length / 3;
-    positions.push(-sgn * (0.0185 + 0.032), -0.002 - 0.022, zEnd);
+    positions.push(rimCx - sgn * 0.032, rimCy - 0.022, zEnd);
     uvs.push(0.5, 0.92);
     const lastRowStart = segV * rowStride;
     for (let iu = 0; iu < segU; iu++) {
-      indices.push(lastRowStart + iu, capCenterIdx, lastRowStart + iu + 1);
+      indices.push(lastRowStart + iu, lastRowStart + iu + 1, capCenterIdx);
     }
 
     const geo = new THREE.BufferGeometry();
@@ -318,7 +468,28 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
     geo.setIndex(indices);
     geo.computeVertexNormals();
 
-    const mesh = new THREE.Mesh(geo, pbr.canvasCuffMaterial);
+    let mesh: THREE.Mesh;
+    const skinnedCuff = cuffCanvasMesh as THREE.SkinnedMesh | null;
+    if (skinnedCuff && skinnedCuff.isSkinnedMesh && skinnedCuff.skeleton) {
+      const lowerBoneName = `lowerarm_${suffix}`;
+      let lowerJointIdx = skinnedCuff.skeleton.bones.findIndex((b) => b.name === lowerBoneName);
+      if (lowerJointIdx < 0) lowerJointIdx = 0;
+      const vertCount = positions.length / 3;
+      const skinIndices = new Uint16Array(vertCount * 4);
+      const skinWeights = new Float32Array(vertCount * 4);
+      for (let i = 0; i < vertCount; i++) {
+        skinIndices[i * 4] = lowerJointIdx;
+        skinWeights[i * 4] = 1;
+      }
+      geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndices, 4));
+      geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeights, 4));
+      const skinned = new THREE.SkinnedMesh(geo, pbr.canvasCuffMaterial);
+      skinned.bind(skinnedCuff.skeleton, skinnedCuff.bindMatrix);
+      mesh = skinned;
+    } else {
+      mesh = new THREE.Mesh(geo, pbr.canvasCuffMaterial);
+    }
+
     mesh.name = `explorer_forearm_continuation_${side}`;
     mesh.visible = false;
     mesh.castShadow = true;
@@ -334,7 +505,8 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
     };
     return mesh;
   };
-  gltf.scene.add(buildForearmContinuation());
+  const forearmContinuation = buildForearmContinuation();
+  ((cuffCanvasMesh as THREE.Object3D | null)?.parent ?? gltf.scene).add(forearmContinuation);
 
   const tmpEuler = new THREE.Euler();
   const tmpVec = new THREE.Vector3();
