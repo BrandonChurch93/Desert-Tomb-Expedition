@@ -207,19 +207,19 @@ export function createPillarsTextureAtlas(
     const tileHash = toUnit(hashInts(seed, hFloor, Math.floor(u * cols + stagger), rowIdx));
 
     if (inJoint) {
-      // Drifted pale sand settled into flagstone joints
-      out[0] = 176 + n * 28;
-      out[1] = 148 + n * 24;
-      out[2] = 104 + n * 18;
+      // Dark dusty sand settled into flagstone & trough-curb joints
+      out[0] = 114 + n * 18;
+      out[1] = 102 + n * 16;
+      out[2] = 84 + n * 14;
       return { roughness: 0.96, height: 0.22 + grit * 0.1 };
     }
 
-    const tint = 0.88 + tileHash * 0.22;
-    const sandPatch = Math.max(0, n - 0.58) * 1.4;
-    out[0] = (146 + n * 24 + sandPatch * 42) * tint;
-    out[1] = (124 + n * 20 + sandPatch * 34) * tint;
-    out[2] = (92 + n * 16 + sandPatch * 22) * tint;
-    return { roughness: 0.84 + grit * 0.12, height: 0.62 + n * 0.24 + grit * 0.08 };
+    const tint = 0.90 + tileHash * 0.18;
+    const sandPatch = Math.max(0, n - 0.56) * 1.2;
+    out[0] = (176 + n * 22 + sandPatch * 28) * tint;
+    out[1] = (160 + n * 20 + sandPatch * 24) * tint;
+    out[2] = (134 + n * 17 + sandPatch * 18) * tint;
+    return { roughness: 0.86 + grit * 0.10, height: 0.62 + n * 0.24 + grit * 0.08 };
   });
 
   // 2. Carved sandstone ashlar wall with hieroglyphic relief registers & vertical soot darkening

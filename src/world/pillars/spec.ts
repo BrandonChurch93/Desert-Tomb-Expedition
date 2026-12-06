@@ -293,9 +293,9 @@ export const PILLARS_LIGHTING = {
   },
   troughFireLights: [
     { id: 'trough_light_left_near', pos: [-2.45, -1.85, -34.2] as const },
-    { id: 'trough_light_left_far', pos: [-2.25, -1.65, -48.8] as const },
+    { id: 'trough_light_left_far', pos: [-1.95, -1.35, -50.2] as const },
     { id: 'trough_light_right_near', pos: [2.45, -1.85, -33.8] as const },
-    { id: 'trough_light_right_far', pos: [2.25, -1.65, -48.8] as const },
+    { id: 'trough_light_right_far', pos: [1.95, -1.35, -50.2] as const },
   ],
   troughLightColor: 0xffa64a,
   troughBaseIntensity: 8.2,

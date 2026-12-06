@@ -761,9 +761,10 @@ export class BlockoutScene {
       // but hide it once deep underground (z <= -22) where its distant mesa geometry intersects Area 4.
       horizon.visible =
         !enabled ||
-        vis.room === 'camp' ||
-        vis.room === 'front' ||
-        (vis.room === 'ramp' && eye[2] > -22);
+        vis.zone !== 'rooms' ||
+        vis.standingIn.includes('camp') ||
+        vis.standingIn.includes('front') ||
+        (vis.standingIn.includes('ramp') && eye[2] > -22);
     }
     return vis;
   }

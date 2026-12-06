@@ -57,9 +57,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.sandstoneFloor.map,
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.045,
-    color: 0xd8c3a2,
-    roughness: 0.88,
+    bumpScale: 0.048,
+    color: 0xf2eadc,
+    roughness: 0.90,
     metalness: 0.02,
   });
 
@@ -84,17 +84,17 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.54,
   });
 
-  // Sun seal gold: rich hammered gold with beam-driven emissive modulation (fog:false so far seal cuts through hall haze like S04)
+  // Sun seal gold: sculpted hammered antique gold with subtle beam-driven highlight (fog:false so far seal reads cleanly through hall haze like S04)
   const sunSealGold = new THREE.MeshStandardMaterial({
     name: 'pillars_sun_seal_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.032,
-    color: 0xf8cf5a,
-    roughness: 0.24,
-    metalness: 0.42,
-    emissive: new THREE.Color(0xffc94d),
+    bumpScale: 0.04,
+    color: 0xe8b94e,
+    roughness: 0.28,
+    metalness: 0.74,
+    emissive: new THREE.Color(0xb8761c),
     emissiveIntensity: 0.0,
     fog: false,
   });
@@ -179,8 +179,8 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
 
   const sandDrift = new THREE.MeshStandardMaterial({
     name: 'pillars_sand_drift',
-    color: 0xae926b,
-    roughness: 0.94,
+    color: 0xa4947a,
+    roughness: 0.96,
     metalness: 0.0,
   });
 
@@ -234,7 +234,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     name: 'pillars_daylight_floor_pool',
     map: floorPoolTex,
     transparent: true,
-    opacity: 0.56,
+    opacity: 0.78,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
@@ -244,7 +244,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     name: 'pillars_seal_hit_glow',
     map: sealGlowTex,
     transparent: true,
-    opacity: 0.52,
+    opacity: 0.62,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
@@ -254,10 +254,10 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   // Soft fire plumes (no cone): distinct flickering tongues along the oil troughs
   const flameCore = createPlumeMaterial({
     name: 'pillars_flame_core',
-    core: 0xfff8dc,
-    mid: 0xffc64e,
-    tip: 0xff7416,
-    opacity: 0.54,
+    core: 0xfffbe6,
+    mid: 0xffcc54,
+    tip: 0xff7818,
+    opacity: 0.64,
     tongues: 4.2,
   });
 
@@ -283,9 +283,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
-    color: 0xffebc0,
-    opacity: 0.28,
-    rimPower: 2.1,
+    color: 0xffefc8,
+    opacity: 0.21,
+    rimPower: 2.3,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,

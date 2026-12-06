@@ -821,8 +821,8 @@ export function buildPillarsGeometry(
   for (const col of PILLARS_COLUMNS) {
     const dir = col.side === 'left' ? 1 : -1;
     sandParts.push({
-      geometry: new THREE.ConeGeometry(0.75 + stream.next() * 0.35, 0.18 + stream.next() * 0.12, 8),
-      matrix: makeTransform(col.x + dir * 0.95, PILLARS_BOUNDS.floorLevel + 0.06, col.z + (stream.next() - 0.5) * 1.1, 0, stream.next() * Math.PI, 0, 1.3, 1.0, 1.6),
+      geometry: new THREE.ConeGeometry(0.42 + stream.next() * 0.16, 0.08 + stream.next() * 0.05, 8),
+      matrix: makeTransform(col.x + dir * 0.72, PILLARS_BOUNDS.floorLevel + 0.03, col.z + (stream.next() - 0.5) * 0.8, 0, stream.next() * Math.PI, 0, 0.85, 1.0, 1.25),
     });
   }
   // Sand banks along base of plinths (kept low and tight against column plinths so no bright lanes form)
@@ -830,25 +830,25 @@ export function buildPillarsGeometry(
     const sx = (i % 2 === 0 ? -1 : 1) * (2.68 + stream.next() * 0.14);
     const sz = -30.8 - i * 3.7;
     sandParts.push({
-      geometry: new THREE.ConeGeometry(0.38 + stream.next() * 0.16, 0.06 + stream.next() * 0.04, 7),
-      matrix: makeTransform(sx, PILLARS_BOUNDS.floorLevel + 0.02, sz, 0, stream.next() * Math.PI, 0, 0.7, 1.0, 1.4),
+      geometry: new THREE.ConeGeometry(0.32 + stream.next() * 0.12, 0.05 + stream.next() * 0.03, 7),
+      matrix: makeTransform(sx, PILLARS_BOUNDS.floorLevel + 0.015, sz, 0, stream.next() * Math.PI, 0, 0.65, 1.0, 1.2),
     });
   }
   const sandGeom = mergeGeometryParts(sandParts);
   disposables.push(sandGeom);
   meshes.push(tagMesh(new THREE.Mesh(sandGeom, materials.sandDrift), 'pillars_sand_drifts', 'prop'));
 
-  // Instanced small stones & floor rubble scattered across flagstones
-  const debrisGeom = new THREE.DodecahedronGeometry(0.065, 0);
+  // Instanced small pebbles & dusty sandstone chips scattered across flagstones
+  const debrisGeom = new THREE.DodecahedronGeometry(0.036, 0);
   disposables.push(debrisGeom);
   const debrisMesh = new THREE.InstancedMesh(debrisGeom, materials.carvedSandstone, cfg.debrisCount);
   for (let i = 0; i < cfg.debrisCount; i++) {
     const rx = (stream.next() - 0.5) * 4.4;
     const rz = -28.8 - stream.next() * 23.4;
-    const s = 0.5 + stream.next() * 1.4;
+    const s = 0.45 + stream.next() * 0.85;
     debrisMesh.setMatrixAt(
       i,
-      makeTransform(rx, PILLARS_BOUNDS.floorLevel + 0.03 * s, rz, stream.next() * 3, stream.next() * 3, stream.next() * 3, s * 1.2, s * 0.65, s),
+      makeTransform(rx, PILLARS_BOUNDS.floorLevel + 0.014 * s, rz, stream.next() * 3, stream.next() * 3, stream.next() * 3, s * 1.15, s * 0.48, s),
     );
   }
   debrisMesh.instanceMatrix.needsUpdate = true;
@@ -973,12 +973,12 @@ export function buildPillarsGeometry(
   // Soft oval daylight pool on the flagstones where the sun shaft spills beside the near-right mirror (matching S04)
   const floorPoolGeom = mergeGeometryParts([
     {
-      geometry: new THREE.PlaneGeometry(1.85, 1.25),
-      matrix: makeTransform(1.22, PILLARS_BOUNDS.floorLevel + 0.012, -31.85, -Math.PI / 2, 0.16, 0),
+      geometry: new THREE.PlaneGeometry(1.52, 0.96),
+      matrix: makeTransform(1.16, PILLARS_BOUNDS.floorLevel + 0.012, -31.65, -Math.PI / 2, 0.18, 0),
     },
     {
-      geometry: new THREE.PlaneGeometry(1.35, 0.95),
-      matrix: makeTransform(0.45, PILLARS_BOUNDS.floorLevel + 0.012, -37.2, -Math.PI / 2, -0.08, 0),
+      geometry: new THREE.PlaneGeometry(1.25, 0.85),
+      matrix: makeTransform(0.52, PILLARS_BOUNDS.floorLevel + 0.012, -36.8, -Math.PI / 2, -0.08, 0),
     },
   ]);
   disposables.push(floorPoolGeom);
@@ -993,7 +993,7 @@ export function buildPillarsGeometry(
   // Soft sunlit glow halo centered on the far-door gold sun seal when struck by the mirror beams
   const sealGlowGeom = mergeGeometryParts([
     {
-      geometry: new THREE.PlaneGeometry(1.65, 1.65),
+      geometry: new THREE.PlaneGeometry(1.45, 1.45),
       matrix: makeTransform(
         PILLARS_FAR_DOOR.sealCentre[0],
         PILLARS_FAR_DOOR.sealCentre[1],
@@ -1027,10 +1027,10 @@ export function buildPillarsGeometry(
   const sealHit: readonly [number, number, number] = [0.0, -1.65, -52.90];
 
   const mirrorBeamGeom = mergeGeometryParts([
-    makeBeamPart(m0Head, m1Head, 0.14, 0.18, 10),
-    makeBeamPart(m1Head, sealHit, 0.16, 0.34, 12),
-    makeBeamPart(m2Head, sealHit, 0.15, 0.30, 12),
-    makeBeamPart(m3Head, sealHit, 0.14, 0.28, 10),
+    makeBeamPart(m0Head, m1Head, 0.09, 0.13, 10),
+    makeBeamPart(m1Head, sealHit, 0.11, 0.24, 12),
+    makeBeamPart(m2Head, sealHit, 0.10, 0.22, 12),
+    makeBeamPart(m3Head, sealHit, 0.09, 0.20, 10),
   ]);
   disposables.push(mirrorBeamGeom);
   const mirrorBeamMesh = tagMesh(new THREE.Mesh(mirrorBeamGeom, materials.mirrorBeam), 'pillars_mirror_beams', 'effect', true);
