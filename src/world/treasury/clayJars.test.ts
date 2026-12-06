@@ -245,4 +245,24 @@ describe('Treasury R6/R7 clay offering jars & floor contact', () => {
     bundle.clothsGeometry.dispose();
     bundle.contactShadowGeometry.dispose();
   });
+
+  it('guarantees >= 2.5 mm true triangle-midpoint skirt clearance without floating on rough, preview, and film', () => {
+    for (const tier of ['rough', 'preview', 'film'] as const) {
+      const bundle = buildClayOfferingJars({
+        specs: TREASURY_AMPHORAE,
+        floorLevel: TREASURY_BOUNDS.floorLevel,
+        tier,
+        seed: TREASURY_DEFAULT_SEED,
+        treatment: 'hand_turned_ovoid_r7',
+      });
+
+      // Worst-case horizontal, vertical, and diagonal skirt triangle-midpoint clearance against evalJarSurface
+      expect(bundle.minClothClearanceMm).toBeGreaterThanOrEqual(2.5);
+      expect(bundle.minClothClearanceMm).toBeLessThanOrEqual(7.0);
+
+      bundle.jarsGeometry.dispose();
+      bundle.clothsGeometry.dispose();
+      bundle.contactShadowGeometry.dispose();
+    }
+  });
 });

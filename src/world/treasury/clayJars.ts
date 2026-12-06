@@ -1219,10 +1219,10 @@ function buildTiedJarClothAndCordR7(
   ];
 
   const isRough = tier === 'rough';
-  const cols = isRough ? 20 : Math.max(28, radialSegs * 2);
+  const cols = isRough ? 26 : Math.max(28, radialSegs * 2);
   const capRows = isRough ? 4 : 7;
   const neckRows = isRough ? 2 : 4;
-  const skirtRows = isRough ? 5 : 9;
+  const skirtRows = isRough ? 7 : 9;
   const totalRows = capRows + neckRows + skirtRows;
 
   const ph = profile.phase + jarIndex * 1.19;
@@ -1280,6 +1280,7 @@ function buildTiedJarClothAndCordR7(
   const uvs: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
+  const localGrid: Array<[number, number, number]> = [];
   let minClearanceM = Number.POSITIVE_INFINITY;
 
   for (let row = 0; row <= totalRows; row++) {
@@ -1346,9 +1347,10 @@ function buildTiedJarClothAndCordR7(
         const jOffX = jarPt.x - Math.cos(theta) * jarPt.r;
         const jOffZ = jarPt.z - Math.sin(theta) * jarPt.r;
         // Soft gather fullness just above the cord, then tight inward pinch directly under the twine
+        const neckSagitta = jarPt.r * (1 - Math.cos(Math.PI / cols));
         const aboveCordGather = Math.sin(nt * Math.PI) * 0.0032;
         const cinchClearance =
-          lerp(0.0038, 0.0022, nt) + aboveCordGather + Math.max(0, pleat) * lerp(0.0042, 0.0020, nt);
+          neckSagitta + lerp(0.0038, 0.0026, nt) + aboveCordGather + Math.max(0, pleat) * lerp(0.0042, 0.0020, nt);
         const rCloth = jarPt.r + cinchClearance;
         lx = jOffX + Math.cos(theta) * rCloth;
         lz = jOffZ + Math.sin(theta) * rCloth;
@@ -1364,13 +1366,13 @@ function buildTiedJarClothAndCordR7(
         const jOffX = jarPt.x - Math.cos(theta) * jarPt.r;
         const jOffZ = jarPt.z - Math.sin(theta) * jarPt.r;
 
-        // Thin fabric hugs the curved shoulder closely under gravity:
-        // gentle release gather right below the cord, then settling tightly against the clay
-        // and tapering thinly toward the perimeter hem (2.2..5.5 mm total clearance)
+        // Thin fabric hugs the curved shoulder closely under gravity with sagitta compensation
+        // so straight triangle edges never dip into the convex clay shoulder at rough or film.
+        const chordSagitta = jarPt.r * (1 - Math.cos(Math.PI / cols));
         const belowCordRelease = Math.sin(Math.min(1, st * 2.4) * Math.PI) * 0.0034;
-        const hemTaper = 1 - smoothstep(0.68, 1.0, st) * 0.42;
-        const baseClearance = (0.0024 + belowCordRelease + st * 0.0014) * hemTaper;
-        const foldAmp = (0.0022 + st * 0.0044) * hemTaper * (0.78 + 0.22 * (maxDropV / 0.18));
+        const hemTaper = 1 - smoothstep(0.68, 1.0, st) * 0.36;
+        const baseClearance = chordSagitta + (0.0040 + belowCordRelease + st * 0.0014) * hemTaper;
+        const foldAmp = (0.0022 + st * 0.0042) * hemTaper * (0.78 + 0.22 * (maxDropV / 0.18));
         const clearance = baseClearance + (pleat * 0.5 + 0.5) * foldAmp;
 
         if (clearance < minClearanceM) minClearanceM = clearance;
@@ -1378,16 +1380,15 @@ function buildTiedJarClothAndCordR7(
         const rCloth = jarPt.r + clearance;
         lx = jOffX + Math.cos(theta) * rCloth;
         lz = jOffZ + Math.sin(theta) * rCloth;
-        // Delicate gravity ripple along the thin hem edge
-        ly = jarPt.y + Math.sin(st * Math.PI) * pleat * 0.0022;
+        // Keep ly locked to the evaluated jar surface height so sloped shoulders never poke through
+        ly = jarPt.y;
 
         const underCordAO = lerp(0.58, 0.96, smoothstep(0.0, 0.30, st));
         const hemSoftness = lerp(1.0, 0.91, smoothstep(0.76, 1.0, st));
         creaseAO = underCordAO * hemSoftness * (0.92 + pleat * 0.12);
       }
 
-      const [wx, wy, wz] = toWorld(lx, ly, lz);
-      positions.push(wx, wy, wz);
+      localGrid.push([lx, ly, lz]);
       const uvRad = s * 0.95;
       uvs.push(0.5 + Math.cos(theta) * uvRad * 0.5, 0.5 + Math.sin(theta) * uvRad * 0.5);
 
@@ -1398,6 +1399,101 @@ function buildTiedJarClothAndCordR7(
         clamp01(profile.clothTintRgb[2] * shade),
       );
     }
+  }
+
+  // Exact 2-pass triangle-midpoint clearance guarantee across neck & skirt quads:
+  // Any horizontal, vertical, or diagonal chord spanning the convex clay shoulder bulge
+  // that dips below 2.8 mm clearance pushes its spanning vertices outward by the exact shortfall.
+  const stride = cols + 1;
+  const minMidpointClearanceM = 0.0028;
+  const evalLocalClearance = (px: number, py: number, pz: number): number => {
+    const v = Math.max(0.05, Math.min(0.995, py / height));
+    const th = Math.atan2(pz, px);
+    const jPt = evalJarSurface(th, v, height, maxR, profile, 'hand_turned_ovoid_r7', jarIndex);
+    const jOX = jPt.x - Math.cos(th) * jPt.r;
+    const jOZ = jPt.z - Math.sin(th) * jPt.r;
+    return Math.hypot(px - jOX, pz - jOZ) - jPt.r;
+  };
+  const pushVertexOut = (idx: number, delta: number): void => {
+    const p = localGrid[idx];
+    const r = Math.hypot(p[0], p[2]);
+    if (r < 1e-5) return;
+    const scale = (r + delta) / r;
+    p[0] *= scale;
+    p[2] *= scale;
+  };
+  const syncSeamRow = (row: number): void => {
+    const a = localGrid[row * stride];
+    const b = localGrid[row * stride + cols];
+    const ra = Math.hypot(a[0], a[2]);
+    const rb = Math.hypot(b[0], b[2]);
+    if (rb > ra) {
+      a[0] = b[0];
+      a[2] = b[2];
+    } else {
+      b[0] = a[0];
+      b[2] = a[2];
+    }
+  };
+  for (let pass = 0; pass < 3; pass++) {
+    for (let row = capRows; row < totalRows; row++) {
+      for (let col = 0; col < cols; col++) {
+        const ia = row * stride + col;
+        const ib = ia + 1;
+        const ic = ia + stride;
+        const id = ic + 1;
+        const pa = localGrid[ia];
+        const pb = localGrid[ib];
+        const pc = localGrid[ic];
+        const pd = localGrid[id];
+        const checks: ReadonlyArray<readonly [number, number, number, readonly number[]]> = [
+          [(pa[0] + pb[0]) * 0.5, (pa[1] + pb[1]) * 0.5, (pa[2] + pb[2]) * 0.5, [ia, ib]],
+          [(pc[0] + pd[0]) * 0.5, (pc[1] + pd[1]) * 0.5, (pc[2] + pd[2]) * 0.5, [ic, id]],
+          [(pa[0] + pc[0]) * 0.5, (pa[1] + pc[1]) * 0.5, (pa[2] + pc[2]) * 0.5, [ia, ic]],
+          [(pb[0] + pd[0]) * 0.5, (pb[1] + pd[1]) * 0.5, (pb[2] + pd[2]) * 0.5, [ib, id]],
+          [(pb[0] + pc[0]) * 0.5, (pb[1] + pc[1]) * 0.5, (pb[2] + pc[2]) * 0.5, [ib, ic]],
+        ];
+        for (const [mx, my, mz, verts] of checks) {
+          const gap = evalLocalClearance(mx, my, mz);
+          if (gap < minMidpointClearanceM) {
+            const shortfall = minMidpointClearanceM - gap + 0.0005;
+            for (const vi of verts) pushVertexOut(vi, shortfall);
+          }
+        }
+      }
+      syncSeamRow(row);
+    }
+    syncSeamRow(totalRows);
+  }
+
+  // Record true worst-case midpoint clearance across all skirt quads after push-out
+  let minMidGapM = Number.POSITIVE_INFINITY;
+  for (let row = capRows + neckRows; row < totalRows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const ia = row * stride + col;
+      const ib = ia + 1;
+      const ic = ia + stride;
+      const id = ic + 1;
+      const pa = localGrid[ia];
+      const pb = localGrid[ib];
+      const pc = localGrid[ic];
+      const pd = localGrid[id];
+      for (const [mx, my, mz] of [
+        [(pa[0] + pb[0]) * 0.5, (pa[1] + pb[1]) * 0.5, (pa[2] + pb[2]) * 0.5],
+        [(pc[0] + pd[0]) * 0.5, (pc[1] + pd[1]) * 0.5, (pc[2] + pd[2]) * 0.5],
+        [(pa[0] + pc[0]) * 0.5, (pa[1] + pc[1]) * 0.5, (pa[2] + pc[2]) * 0.5],
+        [(pb[0] + pc[0]) * 0.5, (pb[1] + pc[1]) * 0.5, (pb[2] + pc[2]) * 0.5],
+      ]) {
+        const g = evalLocalClearance(mx, my, mz);
+        if (g < minMidGapM) minMidGapM = g;
+      }
+    }
+  }
+  if (minMidGapM < minClearanceM) minClearanceM = minMidGapM;
+
+  for (const [lx, ly, lz] of localGrid) {
+    const [wx, wy, wz] = toWorld(lx, ly, lz);
+    positions.push(wx, wy, wz);
   }
 
   for (let row = 0; row < totalRows; row++) {
@@ -1498,7 +1594,7 @@ function buildTiedJarClothAndCordR7(
       const jPt = evalJarSurface(tTheta, vTail, height, maxR, profile, 'hand_turned_ovoid_r7', jarIndex);
       const jOX = jPt.x - Math.cos(tTheta) * jPt.r;
       const jOZ = jPt.z - Math.sin(tTheta) * jPt.r;
-      const tR = jPt.r + 0.0135 + Math.sin(f * Math.PI) * 0.006 + f * 0.005;
+      const tR = jPt.r + 0.0092 + Math.sin(f * Math.PI) * 0.0022 - f * 0.0016;
       const [wx, wy, wz] = toWorld(jOX + Math.cos(tTheta) * tR, jPt.y, jOZ + Math.sin(tTheta) * tR);
       tPts.push(new THREE.Vector3(wx, wy, wz));
     }
