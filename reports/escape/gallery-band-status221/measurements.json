@@ -1,0 +1,348 @@
+{
+  "basis": "Status 219, sample 115 / tick 288; stationary staged bay from the recorded player camera, not another walk.",
+  "lighting": "Saved carried torch only. No hand prop, extra light, or reflection capture.",
+  "poseTick": 288,
+  "king": "king4_left8",
+  "kingNdc": [
+    -0.4457625040603859,
+    0.39606209553174804,
+    0.9707416124897963
+  ],
+  "ground": [
+    -0.25279690362594687,
+    -3.5,
+    -98.4929774820346
+  ],
+  "height": 1.65,
+  "eye": [
+    -0.25279690362594687,
+    -1.85,
+    -98.4929774820346
+  ],
+  "yaw": 0.6799999999999999,
+  "pitch": -0.029999999999999957,
+  "rotationOrder": "YXZ",
+  "torchColor": "#ff9838",
+  "range": 11.5,
+  "decay": 2,
+  "growth": 0.48,
+  "targets": [
+    {
+      "id": "Painted gilded pillar, left 8",
+      "position": [
+        -3.95,
+        -3.5,
+        -98.35
+      ]
+    },
+    {
+      "id": "Painted gilded pillar, left 9",
+      "position": [
+        -3.95,
+        -3.5,
+        -101.85
+      ]
+    }
+  ],
+  "size": [
+    960,
+    540
+  ],
+  "controls": [
+    {
+      "mode": "current",
+      "camera": [
+        0.777572718750928,
+        0,
+        -0.6287930240184683,
+        0,
+        -0.0188609612792738,
+        0.9995500337489875,
+        -0.023323682642748526,
+        0,
+        0.628510088378788,
+        0.029995500202495612,
+        0.7772228372697821,
+        0,
+        -0.25279690362594687,
+        -1.85,
+        -98.4929774820346,
+        1
+      ],
+      "projection": [
+        0.8033332537924395,
+        0,
+        0,
+        0,
+        0,
+        1.4281480067421146,
+        0,
+        0,
+        0,
+        0,
+        -1.0016680567139282,
+        -1,
+        0,
+        0,
+        -0.1000834028356964,
+        0
+      ],
+      "torch": [
+        -0.8509271661798246,
+        -1.6500000000000001,
+        -98.81914168326978
+      ],
+      "candela": 15.162702199179064,
+      "torchRange": 11.5,
+      "torchDecay": 2,
+      "exposure": 1.12,
+      "drawCalls": 8,
+      "triangles": 60680,
+      "geometrySha256": "42ecee1f68872cf1df60bace06a70368b83a5c2c0927db0c389c93087b75bbfb"
+    },
+    {
+      "mode": "weatheredFoot",
+      "camera": [
+        0.777572718750928,
+        0,
+        -0.6287930240184683,
+        0,
+        -0.0188609612792738,
+        0.9995500337489875,
+        -0.023323682642748526,
+        0,
+        0.628510088378788,
+        0.029995500202495612,
+        0.7772228372697821,
+        0,
+        -0.25279690362594687,
+        -1.85,
+        -98.4929774820346,
+        1
+      ],
+      "projection": [
+        0.8033332537924395,
+        0,
+        0,
+        0,
+        0,
+        1.4281480067421146,
+        0,
+        0,
+        0,
+        0,
+        -1.0016680567139282,
+        -1,
+        0,
+        0,
+        -0.1000834028356964,
+        0
+      ],
+      "torch": [
+        -0.8509271661798246,
+        -1.6500000000000001,
+        -98.81914168326978
+      ],
+      "candela": 15.162702199179064,
+      "torchRange": 11.5,
+      "torchDecay": 2,
+      "exposure": 1.12,
+      "drawCalls": 8,
+      "triangles": 60680,
+      "geometrySha256": "42ecee1f68872cf1df60bace06a70368b83a5c2c0927db0c389c93087b75bbfb"
+    },
+    {
+      "mode": "weatheredFootAndSatinBand",
+      "camera": [
+        0.777572718750928,
+        0,
+        -0.6287930240184683,
+        0,
+        -0.0188609612792738,
+        0.9995500337489875,
+        -0.023323682642748526,
+        0,
+        0.628510088378788,
+        0.029995500202495612,
+        0.7772228372697821,
+        0,
+        -0.25279690362594687,
+        -1.85,
+        -98.4929774820346,
+        1
+      ],
+      "projection": [
+        0.8033332537924395,
+        0,
+        0,
+        0,
+        0,
+        1.4281480067421146,
+        0,
+        0,
+        0,
+        0,
+        -1.0016680567139282,
+        -1,
+        0,
+        0,
+        -0.1000834028356964,
+        0
+      ],
+      "torch": [
+        -0.8509271661798246,
+        -1.6500000000000001,
+        -98.81914168326978
+      ],
+      "candela": 15.162702199179064,
+      "torchRange": 11.5,
+      "torchDecay": 2,
+      "exposure": 1.12,
+      "drawCalls": 8,
+      "triangles": 60680,
+      "geometrySha256": "42ecee1f68872cf1df60bace06a70368b83a5c2c0927db0c389c93087b75bbfb"
+    }
+  ],
+  "differences": {
+    "footAgainstCurrent": {
+      "pixels": 26555,
+      "over2": 22129,
+      "bounds": [
+        0,
+        280,
+        471,
+        539
+      ]
+    },
+    "bandAgainstFoot": {
+      "pixels": 29779,
+      "over2": 26158,
+      "bounds": [
+        0,
+        0,
+        455,
+        304
+      ]
+    }
+  },
+  "baselineRepeatChangedPixels": 0,
+  "kingPixels": 25346,
+  "changedOnKing": [
+    0,
+    0,
+    0
+  ],
+  "scopeChecks": {
+    "upperPixelsChangedByFoot": 0,
+    "footPixelsChangedByBand": 0
+  },
+  "bandLuma": {
+    "current": {
+      "pixels": 20871,
+      "median": 8.673200000000001,
+      "p95": 50.7658,
+      "p99": 152.4206,
+      "above100": 463
+    },
+    "weatheredFoot": {
+      "pixels": 20871,
+      "median": 8.673200000000001,
+      "p95": 50.7658,
+      "p99": 152.4206,
+      "above100": 463
+    },
+    "weatheredFootAndSatinBand": {
+      "pixels": 20871,
+      "median": 17.6416,
+      "p95": 56.3366,
+      "p99": 68.66319999999999,
+      "above100": 2
+    }
+  },
+  "footLuma": {
+    "current": {
+      "pixels": 23735,
+      "median": 6.349,
+      "p95": 26.547,
+      "p99": 54.607,
+      "above100": 77
+    },
+    "weatheredFoot": {
+      "pixels": 23735,
+      "median": 5.479,
+      "p95": 21.4106,
+      "p99": 31.3842,
+      "above100": 0
+    },
+    "weatheredFootAndSatinBand": {
+      "pixels": 23735,
+      "median": 5.479,
+      "p95": 21.4106,
+      "p99": 31.3842,
+      "above100": 0
+    }
+  },
+  "groups": "Fully covered visible surfaces before JPEG encoding. Foot: local height <=1.08 m. Band core: 1.55–2.65 m. Red/blue/green numerical coverage pass; not saved as an image.",
+  "luma": "0.2126 R + 0.7152 G + 0.0722 B from display RGB (0–255); brightness comparison, not physical luminance.",
+  "files": [
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3901 - Gallery - Approach with the Current Gilding - 960x540.jpg",
+      "size": [
+        960,
+        540
+      ],
+      "choices": [
+        0
+      ],
+      "crop": null,
+      "bytes": 114146,
+      "sha256": "f671a9d4dcfa952d82e703b556afc089435cf4cf0d2e3142d0e37ade85e1c2af"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3902 - Gallery - Approach with Weathered Carving - 960x540.jpg",
+      "size": [
+        960,
+        540
+      ],
+      "choices": [
+        1
+      ],
+      "crop": null,
+      "bytes": 108331,
+      "sha256": "b4ac4d4da87bc6e41c5a7ed4587c35ac97251e45fe56cd8b50db7263475a49c7"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3903 - Gallery - Approach with a Satin Gold Band - 960x540.jpg",
+      "size": [
+        960,
+        540
+      ],
+      "choices": [
+        2
+      ],
+      "crop": null,
+      "bytes": 108064,
+      "sha256": "e919d4dbea7848d13c91ace9193396617fd8f3d82d15873606f176316ef7de20"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3904 - Gallery - The Carving and Band beside the King - 1050x362.jpg",
+      "size": [
+        1050,
+        362
+      ],
+      "choices": [
+        0,
+        1,
+        2
+      ],
+      "crop": [
+        140,
+        42,
+        350,
+        362
+      ],
+      "bytes": 116288,
+      "sha256": "47f79e3022d6f463a5f5ac30268851617ce5fa67f029d3ba5b4bb369ec019d99"
+    }
+  ]
+}
