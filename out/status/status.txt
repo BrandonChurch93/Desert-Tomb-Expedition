@@ -1,34 +1,34 @@
 Decision needed: None
 The build keeps running.
 
-Status 205 · December 7, 2:53 AM MT · Phase 3: Gallery of Kings. The mask reached the gallery in simulation. The playable build is unchanged.
+Status 206 · December 7, 3:39 AM MT · Phase 3: Gallery of Kings. In the simulation, walking toward the exit now slows the rising sand. A full escape is still unverified, and the playable site is unchanged.
 
 What landed:
-- MEASURED: From a staged burial entrance, the player carried the recovered mask 9.20 m. The chosen path stopped at the first fallen king.
-- MEASURED: None of 414 outward movement ticks registered as heading for the exit. Gallery sand rose 14.85 cm over 108 outward ticks.
-- MEASURED: The room tracker reached the gallery, but the route still said burial. Escape started once; the player kept the mask without a setback.
-- MEASURED in matched stills: Bronze makes the eighth left king’s collar and skirt easier to see. The face remains in shadow.
+- MEASURED: The same 9.20 m simulated return registered 414 of 414 outward movement ticks, up from zero. All 62 regression tests passed.
+- MEASURED: Over the same 108 outward gallery ticks, the sand rose 3.60 cm instead of 14.85 cm.
+- MEASURED: The diagonal reached both obstacles. Their gap is 29.69 cm wide; the player needs 40 cm. This rules out that gap, not the gallery.
+- MEASURED in a scripted torch pass: Bronze makes the eighth king’s collar and twin plumes clearer. His face stays shadowed; the far aisle stays dark.
 
-Attached: Work in Progress 3844, “Gallery - Eighth King Before”; 3845, “Gallery - Eighth King in Bronze”; 3846, “Gallery - Eighth King in Closer Torchlight”. All are 1280×720 posed player-height views, not walking footage.
+Attached: Gallery WIP 3850, “Eighth King in Moving Torchlight, Original”; 3851, “Eighth King in Moving Torchlight, Bronze”; 3852, “Standing View down the Aisle”; 3853, “Torch Passing the Bronze King.” The paired stills show the same instant. The silent clip is a scripted camera pass, not ordinary gameplay.
 
 Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
 | 3 · Gallery look sample | In progress | Gallery comparisons and character-motion clips |
-| 4 · Remaining places, creature and tools | Pending | Each finished unit beside its reference |
+| 4 · Remaining rooms, creature and tools | Pending | Each finished unit beside its reference |
 | 5 · Sound | Paused at your request | New samplers only if you resume audio |
-| 6 · Whole experience | Pending | Playable review and full preview |
+| 6 · Whole experience | Pending | Playable review and full-film preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Fix the direction signal. Check route progression separately and try another path around the fallen king. This test does not rule out other paths.
-- STATED: The burial recording was underway. No finished clip verified at cutoff; visible grip through pickup, turn and drop remains open.
-- Check the king’s face under a moving torch, separate the pry bar from the shell, cover the forearm and verify scorpion defeat and trap timing.
-- UNKNOWN: project score, lowest-scoring scene and release date. Target 9, minimum 7. Stand-ins: 0 clear, 0 parked, 0 Accepted by Brandon.
+- Test a way around the scorpion and fallen king. Separately, find why the named route still says burial inside the gallery.
+- Check the king’s face under player-controlled torchlight before installing the bronze. The gallery, hands and scorpion still contain stand-ins.
+- Verify dry-floor mask recovery, scorpion defeat, pry-bar contact, forearm coverage, and the slab and blades in ordinary play.
+- This report missed the 30-minute window because scratch storage filled while saving evidence. I recovered the finished run without repeating it.
 
-Quality clock · MEASURED at 2:42 AM MT: 43.40 of 72 hours used; 28.60 remain before the graphics review. This is not a release deadline.
+Quality · MEASURED at 3:13 AM MT: 43.92 of 72 approved hours used; 28.08 remain before graphics review, not release. UNKNOWN: project score, lowest-scoring scene and release ETA. Target 9; minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: three gallery stills; no new verified video, full-film render or deployment. Audio remains paused; zero new credits. STATED previous spend: 2,085 of 3,000.
+Renders / ElevenLabs credits: MEASURED: three 1280×720 gallery stills and one silent 3-second 960×540 preview. No full-film render, deployment or new audio spend. STATED previous spend: 2,085 of 3,000 credits.
 
-Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ) · [Gallery finish comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/c0146eedcbf69afc0f45d0b7630f6041e236f7ef) · [Return test and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/live-return-status205)
+Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ) · [Moving-torch comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/a1df7c914abdc4476716fe3a34e7eab32ca46739) · [Return measurements and movement fix](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/live-return-status206)

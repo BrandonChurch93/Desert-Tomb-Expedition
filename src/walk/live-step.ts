@@ -114,18 +114,21 @@ export function stepLiveTicks(
   const s = sim.state;
   const dt = 1 / n.tickHz;
   const turnRate = (n.smoothDegreesPerSecond * Math.PI) / 180;
+  const steps = Math.max(0, Math.floor(ticks));
+  const frameX = s.walker.x, frameZ = s.walker.z, frameSetbacks = s.danger.setBackCount;
 
   if (input.yawDelta) s.walker.yaw += input.yawDelta;
   if (input.pitchDelta) s.walker.pitch = Math.max(-1.35, Math.min(1.35, s.walker.pitch + input.pitchDelta));
+  // Look and tracked head shifts can arrive between ticks. Preserve their immediate camera/collision effects.
   if (input.headShift && (input.headShift[0] !== 0 || input.headShift[1] !== 0)) {
-    moveTo(sim, colliders, n, s.walker.x + input.headShift[0], s.walker.z + input.headShift[1]);
+    moveTo(sim, colliders, n, frameX + input.headShift[0], frameZ + input.headShift[1]);
   }
-
-  const steps = Math.max(0, Math.floor(ticks));
   for (let i = 0; i < steps; i++) {
+    const x0 = i === 0 ? frameX : s.walker.x, z0 = i === 0 ? frameZ : s.walker.z;
+    const setbacks = i === 0 ? frameSetbacks : s.danger.setBackCount;
     if (input.turn !== 0) s.walker.yaw -= input.turn * turnRate * dt;
-    let moved = false;
-    if (input.forward !== 0 || input.right !== 0) {
+    const steering = input.forward !== 0 || input.right !== 0;
+    if (steering && s.danger.setBackCount === setbacks) {
       const len = Math.hypot(input.forward, input.right) || 1;
       const f = input.forward / len;
       const r = input.right / len;
@@ -135,11 +138,10 @@ export function stepLiveTicks(
       const dx = (-sinY * f + cosY * r) * speed * dt;
       const dz = (-cosY * f - sinY * r) * speed * dt;
       moveTo(sim, colliders, n, s.walker.x + dx, s.walker.z + dz);
-      moved = true;
     }
-    sim.stepOneTick();
-    s.walker.moving = moved;
-    s.walker.running = moved && input.run;
+    // A return to a checkpoint is not a stride, even if it carries the player toward daylight.
+    if (s.danger.setBackCount !== setbacks) sim.stepOneTick();
+    else sim.stepOneTick({ resolved: true, dx: s.walker.x - x0, dz: s.walker.z - z0, running: steering && input.run });
   }
   return steps;
 }

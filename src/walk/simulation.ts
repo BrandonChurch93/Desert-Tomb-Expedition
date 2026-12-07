@@ -49,6 +49,13 @@ import {
 } from '../scenes/mechanisms';
 import { areaIdAtPosition, floorHeightAt, KEY_ROOM_SLABS, keyRoomSide, keyRoomSlabStopsWalker } from '../scenes/colliders';
 
+// Scripted steps still own their position and heading. Live controls report a displacement
+// that the collider has already applied; it must not move the walker or turn their head again.
+type TickMovement =
+  | { resolved?: false; dx: number; dz: number; running: boolean; speedScale: number; movingTowardExit: boolean }
+  | { resolved: true; dx: number; dz: number; running: boolean };
+const LIVE_MOTION_EPS_M = 1e-8;
+
 export interface WalkEvent {
   tick: number;
   type: 'state' | 'mechanism' | 'tool' | 'setback' | 'gate_blocked' | 'gate_opened';
@@ -306,7 +313,7 @@ export class WalkSimulation {
   }
 
   /** Step one deterministic fixed tick. Returns true if a set-back triggered on this tick. */
-  stepOneTick(moveStep?: { dx: number; dz: number; running: boolean; speedScale: number; movingTowardExit: boolean }): boolean {
+  stepOneTick(moveStep?: TickMovement): boolean {
     const s = this.state;
     const m = s.mechanisms;
 
@@ -316,7 +323,13 @@ export class WalkSimulation {
     }
 
     // Apply movement
-    if (moveStep && (moveStep.dx !== 0 || moveStep.dz !== 0)) {
+    if (moveStep?.resolved === true) {
+      const moving = Math.hypot(moveStep.dx, moveStep.dz) > LIVE_MOTION_EPS_M;
+      s.walker.moving = moving;
+      s.walker.running = moving && moveStep.running;
+      s.walker.speedScale = 1;
+      s.walker.movingTowardExit = moveStep.dz > LIVE_MOTION_EPS_M;
+    } else if (moveStep && (moveStep.dx !== 0 || moveStep.dz !== 0)) {
       s.walker.x += moveStep.dx;
       s.walker.z += moveStep.dz;
       s.walker.y = floorHeightAt(s.walker.x, s.walker.z);

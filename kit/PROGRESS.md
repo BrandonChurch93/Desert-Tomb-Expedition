@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 2:42 AM MT: 43.40 of 72 hours used, 28.60 left before review. One 28.4-minute tick this wake.
+- Quality run: Dec 7, 3:13 AM MT: 43.92 of 72 hours used, 28.08 left before review. One 31.5-minute tick this wake.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -21,8 +21,8 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Separate pry bar and shell; cover the forearm end. Keep burial open. Verify mask carry, slab and blade timing in play. Check the twin-plumed eighth king's face under a moving torch.
-  - (31) Repair exit-direction detection without double movement; compare outward, inward and blocked motion. Check route-state advancement separately. Test a path around the fallen king before making any escape claim.
+  - (11) Separate pry bar and shell; cover the forearm end. Verify dry-floor mask recovery, slab and blade timing in play. Check the eighth king’s shadowed face and dark aisle during an ordinary player-controlled pass.
+  - (31) Test a route around the scorpion and fallen king, not through their measured gap. Check why the named escape state stays at the burial start after physical entry to the gallery. Do not claim an escape.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -716,16 +716,19 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 7, after Status 205: attached Work in Progress 3847 (silent desktop pickup, turn, short carry and drop), 3848 (mask held during the turn) and 3849 (floor after the drop). All three are 640×360, unmarked, from verified git-ignored copies.
   - Only the eighth statue on the left changes finish. Its collar and skirt are clearer; its face remains shadowed. The pillars and murals keep their light. The bronze trial is not installed or approved.
 
+- Status 206: WIP 3850, Eighth King in Moving Torchlight, Original; 3851, Eighth King in Moving Torchlight, Bronze; 3852, Standing View down the Aisle; 3853, Torch Passing the Bronze King. Attached once from ignored copies.
+  - Three unmarked 1280×720 stills; one silent 960×540 preview (36 frames, 3 seconds, 3.6 m). The matched views use frame 18. Bronze helps the collar and plumes; the face and far aisle remain dark. Scripted pass, not ordinary play.
+
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 2:42 AM MT
-- Quality hours: 43.40 used of 72; 28.60 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 3:13 AM MT
+- Quality hours: 43.92 used of 72; 28.08 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 77.55.
-- One tick: 28.4 minutes counted. The 72 hours are the review allowance, not a deadline.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 78.08.
+- One tick: 31.5 minutes counted. The 72 hours are the review allowance, not a deadline.
 ```
 
 ## Phases
@@ -1265,7 +1268,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 ## Running agents
 
 - `/root/escape_unit_builder`: Burial recording complete. Retain `e2fe3da0` for the desktop carry comparison. A dry-floor drop and pickup remain unverified on camera. No duplicate recording; treatment not installed.
-- `/root/gallery_bay1_blender_builder`: Twin-plumed eighth left king: bronze trial `c0146eed` retained for review under a moving torch. No installation and no duplicate posed stills.
+- `/root/gallery_bay1_blender_builder`: Moving-torch comparison complete at `a1df7c91`. Keep the bronze version for an ordinary player-controlled pass; face and far aisle remain dark. Not installed or approved. No duplicate capture.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
 - `/root/ruling_audit_and_gate_builder`: Camp capture driver; verify actual ignition, both grips and drop before saving pictures. Do not retry on the unchanged machine.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
@@ -1304,12 +1307,12 @@ none
 - Status 203: a staged-start desktop capture registered one hit and one miss, but impact is hard to see. The burial patch passed positioned tests, not an ordinary playthrough. Neither candidate is installed.
 - Status 204: recoil visible after the staged hit, no second reaction on the miss. Crowned sixth left king reads dark gold and blue; another distant king is pale. Burial carry verified in simulation only. No installation.
 - Status 205: mask returned to the gallery in simulation. None of 414 outward ticks registered exitward. Sand gained 0.1485 m across 108 outward gallery ticks. This path stopped at the first fallen king; other paths untested.
+- Status 206: same path recognized 414/414 outward ticks; sand rose 0.0360 m over the matching 108 ticks. Early left contacted the scorpion. The diagonal reached the gap and stopped against both solids; 0.296892 m available for a 0.400 m player.
+- Three staged runs finished in the gallery, mask held, one escape start and no setbacks; the named state stayed at the burial start. Main-source QA: 62 tests across five suites and a targeted TypeScript check passed. No geometry change or deployment.
 
 ## Last report block
 
-Status 205, Dec 7 at 2:53 AM MT: `out/status/status.txt`. Three eighth-king stills attached. The staged mask return reached the gallery, but none of 414 outward ticks registered. No verified escape or deployment. Quality: 43.40/72 hours used, 28.60 left.
-
-Follow-up after that cutoff: WIP 3847–3849 show the staged burial pickup, turn and short carry. The mask disappears when dropped; the game records it as out of reach beneath the rising sand. The clock, escape navigation and shared build are unchanged.
+Status 206, Dec 7 at 3:39 AM MT: `out/status/status.txt`. Four gallery attachments. The matched return registered all 414 outward ticks; sand rose 3.60 rather than 14.85 cm. The tested gap is too narrow, not proof of a blocked gallery. No verified escape or deployment. Quality: 43.92/72 hours used; 28.08 left.
 
 ## Push log
 
@@ -4243,6 +4246,30 @@ Follow-up after that cutoff: WIP 3847–3849 show the staged burial pickup, turn
   - Dec 7, 2:59 AM MT: compaction, the eight-hundred-and-seventy-seventh; handoff retrieval preceded recovery. Read Part A, card and remainder; four picture checks passed, none blocked. 23,797 counted bytes. Auxiliary appends lacked space.
   - Dec 7, 3:00 AM MT: compaction, the eight-hundred-and-seventy-eighth; opened unmarked burial frames and attached three copies before reading. Part A, card and remainder read. Four picture checks passed, none blocked; 23,797 counted bytes. Auxiliary appends lacked space.
   - Dec 7, 3:02 AM MT: compaction, the eight-hundred-and-seventy-ninth; progress edits and push submission preceded reading. Part A, card and remainder read. Four picture checks passed, none blocked; 39,823 folded bytes, 23,797 counted. Auxiliary appends lacked space.
+  - Dec 7, 3:11 AM MT: compaction, the eight-hundred-and-eightieth; Part A, card and remainder read first this wake. Four picture checks passed, none blocked; 23,797 counted bytes. Auxiliary appends lacked space.
+  - Dec 7, 3:12 AM MT: compaction, the eight-hundred-and-eighty-first; Part A, card and remainder read. Four picture checks passed, none blocked; 23,797 counted bytes. Auxiliary appends lacked space.
+  - Dec 7, 3:14 AM MT: compaction, the eight-hundred-and-eighty-second; Part A, card and remainder read. Four picture checks passed, none blocked; 23,797 counted bytes. Auxiliary appends lacked space. Wake clock already ticked.
+  - Dec 7, 3:15 AM MT: compaction, the eight-hundred-and-eighty-third; movement edits preceded reading. Part A, card and remainder read; four picture checks passed, none blocked. 23,797 counted bytes. Auxiliary appends lacked space.
+  - Dec 7, 3:17 AM MT: compaction, the eight-hundred-and-eighty-fourth; Part A, card and remainder read. Four picture checks passed, none blocked; 23,797 counted bytes. Auxiliary appends lacked space. The wake clock was not repeated.
+  - Dec 7, 3:18 AM MT: compaction, the eight-hundred-and-eighty-fifth; Part A, card and remainder read after ongoing movement checks. Four picture checks passed, none blocked; 23,797 counted bytes. Auxiliary appends lacked space.
+  - Dec 7, 3:19 AM MT: compaction, the eight-hundred-and-eighty-sixth; Part A, card and remainder read. Four picture checks passed, none blocked; 23,797 counted bytes. No clock repeated.
+  - Dec 7, 3:20 AM MT: compaction, the eight-hundred-and-eighty-seventh; Part A, card and remainder read. Four picture checks passed, none blocked; 23,797 counted bytes. Auxiliary appends lacked space.
+  - Dec 7, 3:22 AM MT: compaction, the eight-hundred-and-eighty-eighth; Part A, card and remainder read. Four picture checks passed, none blocked; 23,797 counted bytes. The auxiliary appends lacked space; no clock repeated.
+  - Dec 7, 3:23 AM MT: compaction, the eight-hundred-and-eighty-ninth; the unmarked gallery pictures were opened before recovery. Part A, card and remainder read; four picture checks passed, none blocked. No new clock tick.
+  - Dec 7, 3:25 AM MT: compaction, the eight-hundred-and-ninetieth; gallery attachments and test checks preceded recovery. Part A, card and remainder read; four picture checks passed, none blocked. Counted 23,797 bytes. No repeated clock or transfer.
+  - Dec 7, 3:26 AM MT: compaction, the eight-hundred-and-ninety-first; Part A, card and remainder read. Four picture checks passed, none blocked; 23,797 counted bytes. No repeat clock tick or media transfer.
+  - Dec 7, 3:28 AM MT: compaction, the eight-hundred-and-ninety-second; Part A, card and remainder read after the earlier record and collision checks. Four picture checks passed; none blocked. No repeated clock, render or attachment.
+  - Dec 7, 3:29 AM MT: compaction, the eight-hundred-and-ninety-third; Part A, card and remainder read. Four picture checks passed; none blocked. No second clock tick, render or attachment.
+  - Dec 7, 3:30 AM MT: compaction, the eight-hundred-and-ninety-fourth; Part A, card and remainder read. Four picture checks passed; none blocked. No repeated clock, walk, render or attachment.
+  - Dec 7, 3:32 AM MT: compaction, the eight-hundred-and-ninety-fifth; Part A, card and remainder read after the diagnostic. Four picture checks passed; none blocked. The two auxiliary log appends lacked space.
+  - Dec 7, 3:33 AM MT: compaction, the eight-hundred-and-ninety-sixth; Part A, card and remainder read. Four picture checks passed; none blocked. Both auxiliary log appends lacked space; no repeated walk, tick or attachment.
+  - Dec 7, 3:34 AM MT: compaction, the eight-hundred-and-ninety-seventh; Part A, card and remainder read after main-source comparison. Four picture checks passed; none blocked. Count 23,797 bytes. Two auxiliary appends lacked space.
+  - Dec 7, 3:35 AM MT: compaction, the eight-hundred-and-ninety-eighth; Part A, card and remainder read. Four picture checks passed; none blocked. Count 23,797 bytes. Two auxiliary appends lacked space. No repeated tick, walk or attachment.
+  - Dec 7, 3:37 AM MT: compaction, the eight-hundred-and-ninety-ninth; Part A, card and remainder read. Four picture checks passed; none blocked. Count 23,797 bytes. Two auxiliary appends lacked space.
+  - Dec 7, 3:38 AM MT: compaction, the nine-hundredth; Part A, card and remainder read. Four picture checks passed; none blocked. Count 23,797 bytes. Two auxiliary appends lacked space. No repeated walk, tick or attachment.
+- Dec 7, Status 206: wake start check ten PASS, one NOTE; four picture checks passed. One 31.5-minute tick at 3:13 AM MT. Gallery comparison and completed route tests are recorded; no second clock tick, walk, render, deployment or transfer.
+- Scratch filled while saving the gap trace, delaying the 30-minute status. Recovered its complete output; both contacts, player width, retained mask and route state verified. No obstacle changed. No manager mail; audio remains paused.
+- Dec 7, Status 206: removed only the incomplete generated scratch bundle, `next206/gap206.mjs`; 700,416 bytes freed. Streamed the diagnostic without a bundle file; kept the recorded JSON.
 - Dec 7, Status 205 follow-up: verified [the burial recording and telemetry](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/e2fe3da025c94753d6df3d053d53aa8352a97e51). The H.264 clip decodes to 49 frames at 30 fps, 640×360, without audio. The sarcophagus was already open before normal desktop pickup.
 - Baseline frame 8 cuts off the mouth, chin and gripping hand. Revised frame 20 shows the crown, mouth, chin and part of the right hand. The mask stays in hand through the turn and short forward step.
 - On drop frame 30, burial sand was 0.209 m above the floor; the code rests dropped tools at 0.08 m and marks submerged tools unreachable. Frame 45 shows no mask. No visible face-up landing, second pickup or full escape.
