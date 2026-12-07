@@ -1,32 +1,32 @@
 Decision needed: None
 The build keeps running.
 
-Status 218 · December 7, 10:11 AM MT · Phase 3: Gallery of Kings. I kept the less glossy scorpion claws. The torch catches a smaller patch at first contact without brightening the room. From the side, though, the nearest claw still looks like bronze rather than shell.
+Status 219 · December 7, 10:47 AM MT · Phase 3: Gallery of Kings. The first sand mound now slopes into its peak without the former hard edge. In the torchlit walk, the eighth king’s crown and crossed arms stand out, but the column bases are brighter than his face.
 
 What landed:
-- MEASURED: At first contact, near-maximum red values dropped from 1,095 pixels to 49 among the pixels changed by the new finish.
-- MEASURED: One distant swing missed. All four close swings registered, and the last started the fall. Turning the camera did not count as a swing.
+- MEASURED: At 48% growth, the peak stayed 1.03 m high. The largest drop from the peak to the surrounding ridge shrank from 22.8 to 9.1 cm.
+- MEASURED: The desktop walk covered 6.39 m at normal speed without a setback. The player’s torch kept the paving joints visible on the approach.
 
-Attached: Work in Progress 3889 “Claws at First Contact”; 3890 “Claw Beside the Pry Bar”; 3891 “Claws and Rear Legs after the Fall”; 3892 “Turning Past the Claw in Torchlight” (normal-speed clip). Earlier finish on the left; revised finish on the right.
+Attached: Work in Progress 3893 “Sand Crest Before and After” (earlier left, revised right); 3894 “Passing the Ridge on Foot”; 3895 “Eighth King in the Players Torchlight”; 3896 “Walking from the Ridge to the Eighth King” (silent clip).
 
 Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look sample | In progress | Gallery stills and motion tests for review |
-| 4 · Remaining rooms, creature and tools | Pending | Comparisons with their visual references |
+| 3 · Gallery look and motion | In progress | Gallery reference comparisons and motion clips |
+| 4 · Remaining rooms, creature and tools | Pending | Each unit shown beside its reference |
 | 5 · Sound | Paused at your request | Sound samples if you resume audio |
-| 6 · Whole experience | Pending | Playable review and full-film preview |
+| 6 · Whole expedition | Pending | Tested playable build and full-film preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package |
 
 Open items:
-- The fingers show while carrying the bar, but a near limb hides them mid-swing. The fallen rear legs still merge into shadow.
-- Next: soften the sand crest and check the grain, bright paving and eighth king’s face as the player’s torch passes.
-- Reduce the cost of drawing the fallen statue and rubble without losing their contact with the floor. The gallery still has stand-ins.
-- Verify both grips, torch ignition, oil, key, lid, dry-floor mask recovery, slab and blade timing, the uninterrupted escape and a physical headset.
+- Next: vary the mound’s steep sides, soften its speckled edge and test less reflective column bases without brightening the room.
+- The scorpion’s near claw hides the fingers mid-swing; its rear legs disappear in shadow after the fall.
+- Reduce the rendering cost of the fallen statue and rubble, and correct their contact with the floor. The gallery still has stand-ins.
+- Verify both grips, ignition, oil, key, lid, dry-floor mask recovery, slab and blade timing, an uninterrupted escape from camp, and play on a physical headset.
 
-Quality: MEASURED at 9:58 AM MT: 49.25 of 72 graphics hours used; 22.75 remain until review, not release. STATED target 9/10; minimum 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. No scene has been judged. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality: MEASURED at 10:27 AM MT: 49.74 of 72 graphics hours used; 22.26 remain until review, not release. STATED target: 9/10; minimum: 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: three comparison stills and one silent, 3.13-second clip (94 frames at 30 fps) from one staged gallery bay. No full expedition, final render or new deployment. Audio remains paused: 0 new credits; STATED total 2,085 of 3,000.
+Renders / ElevenLabs credits: MEASURED: three stills and a silent 6.54-second clip, 157 frames at 24 fps. The walk starts in one gallery bay with the torch already lit; it is not a full expedition or headset test. No final render, new deployment or new audio credits. STATED total: 2,085 of 3,000 ElevenLabs credits.
 
-Links: [Status 218 — pictures, clip and input trace](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-claw-status218) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Status 219 — gallery comparison, walk and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-ridge-status219) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)

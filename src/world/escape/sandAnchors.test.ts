@@ -144,6 +144,28 @@ describe('escape floor sand: actual triangles under each ceiling stream', () => 
     control.geometry.dispose(); mesh.geometry.dispose();
   });
 
+  it('rounds the first ridge into its original peak without a spike or a level crown in any pose', async () => {
+    const { unit, mesh } = await mountedSand(true, 'film');
+    try {
+      const g = mesh.geometry, p = g.getAttribute('position'), depth = g.getAttribute('galleryDepth');
+      const ids = Array.from({ length: p.count }, (_, i) => i)
+        .filter(i => Math.abs(p.getZ(i) - ESCAPE_SAND_CONES[0].centre[2]) < 1.8);
+      const ring = ids.filter(i => depth.getX(i) > .78 && depth.getX(i) < .87);
+      const tips = ids.filter(i => depth.getX(i) > .99);
+      expect([ring.length, tips.length]).toEqual([22, 1]);
+      expect(p.getY(tips[0]) - floor).toBeCloseTo(.4896, 5);
+      for (const pose of [p, ...growthEnds(g, 'position')]) {
+        const top = pose.getY(tips[0]), height = top - floor;
+        expect(Math.max(...ids.map(i => pose.getY(i)))).toBe(top);
+        const gaps = ring.map(i => (top - pose.getY(i)) / height);
+        // A point has too large a drop; a flattened fan lacks a windward/lee difference.
+        expect(Math.max(...gaps)).toBeLessThan(.10);
+        expect(Math.min(...gaps)).toBeGreaterThan(.012);
+        expect(Math.max(...gaps) - Math.min(...gaps)).toBeGreaterThan(.045);
+      }
+    } finally { unit.dispose(); }
+  });
+
   it('tapers the low shelf through its shoulder without moving the grain foot in either morph', async () => {
     const { unit, mesh } = await mountedSand(true, 'film');
     try {

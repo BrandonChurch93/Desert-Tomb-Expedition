@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 9:58 AM MT: 49.25 of 72 hours used; 22.75 remain before graphics review. This is not a release estimate.
+- Quality run: Dec 7, 10:27 AM MT: 49.74 of 72 hours used; 22.26 remain before graphics review. This is not a release estimate.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,7 +22,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
-  - (31) Soften the angular sand crest. Check grain, bright paving and the eighth king’s shadowed face under a moving torch. Reduce fallen sculpture and rubble cost, correct floor contact and verify the uninterrupted mask escape from camp.
+  - (31) Vary the first drift’s steep sides and soften its speckled foot. Compare column glare against the eighth king’s face. Reduce fallen statue and rubble cost, correct floor contact and verify the uninterrupted mask escape from camp.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -95,6 +95,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
+- Status 219: WIP 3893–3896. Earlier crest left, revised right; torchlit walk to the eighth left king. Crown and arms visible; column bases brighter than the face. Three stills and silent clip: `reports/escape/gallery-ridge-status219/media/`.
 - Status 218: WIP 3889–3892. Earlier finish left, revised right. Less claw glare; a near limb hides the fingers mid-swing, and rear legs merge in shadow. Three stills and a normal-speed turn: `reports/escape/gallery-claw-status218/media/`.
 - Status 217: WIP 3885–3888, earlier left and revised right. Head plates and bar separate better; the side claw looks bronze and the fallen back stays dark. One torch, staged bay: `reports/escape/gallery-chitin-status217/media/`.
 - Status 216: WIP 3881–3884, torchlit approach, full reach, settled fall and drop. Sleeve reaches the frame edge; claws join the lowered body. Gloss still hides the head and tool. One staged bay: `reports/escape/gallery-contact-status216/media/`.
@@ -743,11 +744,11 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 9:58 AM MT
-- Quality hours: 49.25 used of 72; 22.75 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 10:27 AM MT
+- Quality hours: 49.74 used of 72; 22.26 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 83.41.
-- One tick added 28.9 minutes. The 72 hours are the review allowance, not a deadline.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 83.90.
+- One tick added 29.5 minutes. The 72 hours are the review allowance, not a deadline.
 ```
 
 ## Phases
@@ -1250,7 +1251,7 @@ none
 
 ## Open items
 
-- Gallery sand: static pairs show a softer edge, but steep sides and flat crests repeat. Check for flicker, silhouette variety and light on the eighth king when passing with the player's torch.
+- Gallery sand: the first crest slopes, but its sides remain steep and its foot speckled. Check grain stability and compare a less reflective column finish under the same torch without brightening the room.
 - The lead's disk: fetch main only. Preserve originals, tools, notes and unpushed work. No large local build or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
@@ -1333,7 +1334,7 @@ none
 
 ## Last report block
 
-Status 218, Dec 7 at 10:11 AM MT: `out/status/status.txt`. WIP 3889–3892: claw comparison and normal-speed turn. Fingers hidden mid-swing; rear legs dark after the fall. Next: sand, paving and eighth king. Quality: 49.25/72 hours; 22.75 until review.
+Status 219, Dec 7 at 10:47 AM MT: `out/status/status.txt`. WIP 3893–3896: matched sand crests and a 6.39 m torchlit walk. Next: steep sides, speckled edge and column glare. Quality: 49.74/72 hours; 22.26 until review.
 
 ## Push log
 
@@ -4549,6 +4550,48 @@ Status 218, Dec 7 at 10:11 AM MT: `out/status/status.txt`. WIP 3889–3892: claw
 - Dec 7, before 10:12 AM MT: compaction, the one-thousand-and-twenty-first. Standalone Part A followed the status update, record edits, staging, commit and push launch. No separate bounded reading or picture check was completed for this cut.
 
 - Dec 7, 10:12 AM MT: compaction, the one-thousand-and-twenty-second. Combined reader opened Part A first; four approved-picture checks passed, none blocked. Standalone reading followed attachments and the record push launch. The asset list added no cut; no clock or capture repeated.
+
+- Dec 7, before 10:26 AM MT: compaction, the one-thousand-and-twenty-third. Status 218 finished without this reading or picture check. Standalone Part A followed when the next wake opened at 10:26.
+
+- Dec 7, 10:26 AM MT: compaction, the one-thousand-and-twenty-fourth. The combined reader printed Part A first, not standalone, then the required sections. Four approved-picture checks passed, none blocked.
+
+- Dec 7, before 10:29 AM MT: compaction, the one-thousand-and-twenty-fifth. Start checks and code reads preceded standalone Part A. No post-reading picture check completed before the next cut.
+
+- Dec 7, 10:28 AM MT: Status 219 start check: 14 passed, none failed. All 23 approved pictures matched the configured hashes; the existing manifest agreed. No second start or clock tick.
+
+- Dec 7, 10:29 AM MT: compaction, the one-thousand-and-twenty-sixth. Combined reader ran first; its output filtered Part A. Four picture checks passed. Standalone Part A followed record and code work. No additional cut for the asset list.
+
+- Dec 7, before 10:31 AM MT: compaction, the one-thousand-and-twenty-seventh. An update, record edit, git and code inspections preceded standalone Part A. No subsequent bounded reading or picture check completed before the cut.
+
+- Dec 7, 10:31 AM MT: compaction, the one-thousand-and-twenty-eighth. Combined reader opened Part A first; four picture checks passed, none blocked. Standalone Part A followed record and graphics edits, git and test launch.
+
+- Dec 7, before 10:33 AM MT: compaction, the one-thousand-and-twenty-ninth. Code and record inspections, update, edits and tests preceded standalone Part A. No bounded recovery check completed before the next cut.
+
+- Dec 7, 10:33 AM MT: compaction, the one-thousand-and-thirtieth. Combined reader first; four picture checks passed. Standalone Part A followed record correction, test collection, source and git inspection, and publish-rule reading. The asset list was not a cut.
+
+- Dec 7, before 10:35 AM MT: compaction, the one-thousand-and-thirty-first. Source inspections, an update, record and fixture edits, helper readings and fetch preceded standalone Part A. No bounded check completed before the next cut.
+
+- Dec 7, 10:35 AM MT: compaction, the one-thousand-and-thirty-second. Combined reader first; four picture checks passed, none blocked. Record edits and source inspections preceded standalone Part A; no later bounded check before the next cut.
+
+- Dec 7, 10:37 AM MT: compaction, the one-thousand-and-thirty-third. Four picture checks passed. Status and fixture edits, source and helper readings preceded standalone Part A; no subsequent bounded check before the next cut.
+
+- Dec 7, before 10:41 AM MT: compaction, the one-thousand-and-thirty-fourth. Source checks, edits and capture launches preceded the standalone read. Its completion output was unavailable; no subsequent bounded check before the next cut.
+
+- Dec 7, 10:41 AM MT: compaction, the one-thousand-and-thirty-fifth. Prior read polled before standalone Part A. Shell read returned no text; disk reader supplied Part A. Bounded picture check passed all four lines, none blocked.
+
+- Dec 7, after 10:42 AM MT (minute uncertain): compaction, the one-thousand-and-thirty-sixth. Edits, capture poll, publish reading, fetch and two gallery stills preceded standalone Part A. No subsequent bounded picture check before the cut.
+
+- Dec 7, 10:42 AM MT: compaction, the one-thousand-and-thirty-seventh. Combined reader opened Part A first; four picture checks passed, none blocked. Standalone reading followed record edits, capture collection, final still inspection and media-copy checks. Asset list was not a cut.
+
+- Dec 7, after 10:44 AM MT: compaction, the one-thousand-and-thirty-eighth. An update, reads, record corrections and failed patch preparation preceded standalone Part A. No bounded picture check followed before the next cut.
+
+- Dec 7, 10:45 AM MT: compaction, the one-thousand-and-thirty-ninth. Combined reader first; four picture checks passed, none blocked. Standalone Part A followed update, edits, publish and code readings, and failed progress patch. No later check before the cut.
+
+- Dec 7, 10:47 AM MT: Status 219. The first sand crest kept its peak; the 6.39 m torchlit walk shows bright column bases and a shadowed face. Gallery only; no new deployment, final render or audio spend.
+
+- Dec 7, 10:47 AM MT: compaction, the one-thousand-and-fortieth. Targeted reads, log corrections and the Status 219 report edits preceded standalone Part A. No picture check followed before the cut.
+
+- Dec 7, 10:47 AM MT: compaction, the one-thousand-and-forty-first. Combined reader opened Part A first; four picture checks passed, none blocked. The standalone reading followed the update, edits, publish reading, code and gate-record inspections, merge and staging.
 
 ## From planning (Dec 1, 2026)
 

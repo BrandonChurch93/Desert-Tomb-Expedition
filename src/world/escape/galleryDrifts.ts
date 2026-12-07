@@ -64,9 +64,14 @@ export function shapeGalleryDrifts(g: THREE.BufferGeometry): void {
     const lee = .035 * shoulder * Math.sin(4.4*r + 2*q + k) * Math.cos(2.9*q - .5*k);
     const crown = s.rise * (dune * (1 + s.tilt*r + .08*q) + lee)
       * (1 - flank*(.25 + .08*Math.tanh(3*r)));
+    // Roll the upper slip face into the swept ridge. Keep its authored high
+    // point and horizontal shape; retain some fall across the ring so it
+    // catches a moving light as a slope, not as the lid of a flat cylinder.
+    const roll = k === 0 && h < 1 ? .60 * THREE.MathUtils.smoothstep(h, .64, .80) : 0;
+    const rolledCrown = THREE.MathUtils.lerp(crown, s.rise, roll);
     const mix = THREE.MathUtils.lerp;
     p.setXYZ(i, a.x + mix(footX, cs*long-sn*wide, body),
-      a.floor + a.height * mix(section, crown, body),
+      a.floor + a.height * mix(section, rolledCrown, body),
       a.z + mix(footZ, sn*long+cs*wide, body));
   }
   p.needsUpdate = true;
