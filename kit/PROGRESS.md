@@ -4591,7 +4591,9 @@ Status 219, Dec 7 at 10:47 AM MT: `out/status/status.txt`. WIP 3893–3896: matc
 
 - Dec 7, 10:47 AM MT: compaction, the one-thousand-and-fortieth. Targeted reads, log corrections and the Status 219 report edits preceded standalone Part A. No picture check followed before the cut.
 
-- Dec 7, 10:47 AM MT: compaction, the one-thousand-and-forty-first. Combined reader opened Part A first; four picture checks passed, none blocked. The standalone reading followed the update, edits, publish reading, code and gate-record inspections, merge and staging.
+- Dec 7, 10:47 AM MT: compaction, the one-thousand-and-forty-first. Combined reader first; four picture checks passed, none blocked. Standalone Part A followed the update, edits, rule and code readings, history queries, merge and staging. No subsequent check before the cut.
+
+- Dec 7, 10:49 AM MT: compaction, the one-thousand-and-forty-second. Record edits, gate and report reads, staging, commit and verified push preceded standalone Part A. The bounded picture check then passed four lines; none blocked.
 
 ## From planning (Dec 1, 2026)
 
