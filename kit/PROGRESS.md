@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 2:58 PM MT: 54.26/72 hours used; 17.74 until graphics review, not release.
+- Quality run: Dec 7, 3:12 PM MT: 54.50/72 hours used; 17.50 until graphics review, not release.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,7 +22,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
-  - (31) Smooth the fallen king’s faceted robe ridge without dulling the chipped waist. Reuse the saved torch approach; keep the column installed. Verify the uninterrupted mask escape from camp separately.
+  - (31) Reshape the broad cloth faces beside the fallen king’s belt; preserve the chipped waist and floor contacts. Compare on the saved torch approach. Keep the column installed. Verify the uninterrupted mask escape from camp separately.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -94,6 +94,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 230: WIP 3935–3938. Earlier carving left; revised right. The long highlight is slightly smoother up close; across the aisle the difference is hard to see. Same saved approach. Column remains installed. `reports/escape/gallery-robe-status230/media/`.
 
 - Status 229: WIP 3931–3934. Aisle, waist, held torch and silent 3-second replay. Earlier carving left; revised right. Fold clearer, ridge faceted. Same saved movement; trial not installed. `reports/escape/gallery-carving-status229/media/`.
 
@@ -761,10 +763,10 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 2:58 PM MT
-- Quality hours: 54.26 used of 72; 17.74 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 3:12 PM MT
+- Quality hours: 54.50 used of 72; 17.50 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 88.42.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 88.65.
 - One tick this wake. The 72 hours are the graphics-review allowance, not a release deadline.
 ```
 
@@ -1351,7 +1353,7 @@ none
 
 ## Last report block
 
-Status 229, Dec 7 at 3:06 PM MT: `out/status/status.txt`. Robe and broken waist on the saved approach, 3931–3934. Column installed. Graphics: 54.26/72 hours; 17.74 until review.
+Status 230, Dec 7 at 3:20 PM MT: `out/status/status.txt`. Smoothed robe on the same torch approach, 3935–3938. Broad facets remain; column installed. Graphics: 54.50/72 hours; 17.50 until review.
 
 ## Push log
 
@@ -4804,7 +4806,17 @@ Status 229, Dec 7 at 3:06 PM MT: `out/status/status.txt`. Robe and broken waist 
 - Dec 7, 3:04–3:05 PM MT: compaction, the one-thousand-one-hundred-and-seventy-fourth. Record repair, polls, opened comparisons, copying, decoding and export verification preceded late standalone Part A. No independent bounded check; picture result UNKNOWN.
 - Dec 7, 3:05–3:07 PM MT: compaction, the one-thousand-one-hundred-and-seventy-fifth. Bounded reading first: four picture checks passed, 23,737/24,000 bytes. Update, log edit, publish reading, four attachments and status/report writing preceded late standalone Part A after 3:06.
 - Dec 7, 3:06 PM MT: Status 229. Earlier and revised king matched all 72 frames. Fold clearer, facets remain. Mounted group: 29,707 triangles. Three stills and silent replay 3931–3934. Column installed; no new walk, deployment, audio or clock tick.
-- Dec 7, 3:07–3:08 PM MT: compaction, the one-thousand-one-hundred-and-seventy-sixth. Update, scoped checks, record edits and publication launch preceded standalone Part A. Bounded reading then passed four picture checks, 23,799/24,000 bytes. No repeat tick.
+- Dec 7, 3:07–3:08 PM MT: compaction, the one-thousand-one-hundred-and-seventy-sixth. Update, scoped checks, edits and publication launch preceded the late standalone Part A. No independent bounded check; picture result UNKNOWN.
+- Dec 7, 3:08–3:11 PM MT: compaction, the one-thousand-one-hundred-and-seventy-seventh. Bounded reader first: four picture checks passed, 23,799/24,000 bytes. Edits, publication verification, record-only commit and Status 229 preceded the late standalone on the next wake.
+- Dec 7, 3:11–3:13 PM MT: compaction, the one-thousand-one-hundred-and-seventy-eighth. Update, progress and job checks, gate retry, clock tick and source reads preceded standalone Part A. No independent bounded reader; all four wake picture checks passed.
+- Dec 7, 3:13 PM MT: compaction, the one-thousand-one-hundred-and-seventy-ninth. First bounded reader used Status 229: four picture checks passed, 23,811/24,000 bytes. Record and sculpture edits preceded standalone Part A. No further clock tick.
+- Dec 7, 3:14–3:16 PM MT: compaction, the one-thousand-one-hundred-and-eightieth. Update, scoped reads, record edits, failed recorder launch and publication reading preceded standalone Part A. No independent bounded picture check; result UNKNOWN.
+- Dec 7, 3:16–3:17 PM MT: compaction, the one-thousand-one-hundred-and-eighty-first. Bounded Part A first, four picture checks passed, 23,738/24,000 bytes. Update, record edit, replay, repository checks and two opened comparisons preceded standalone Part A. No additional tick.
+- Dec 7, 3:18–3:19 PM MT: compaction, the one-thousand-one-hundred-and-eighty-second. Update, log edit, publish reading, replay collection, copies, opening 3937 and decoded frames, and scoped reads preceded standalone Part A. No independent bounded picture check; result UNKNOWN.
+- Dec 7, 3:19–3:21 PM MT: compaction, the one-thousand-one-hundred-and-eighty-third. Bounded Part A first, four picture checks passed, 23,722/24,000 bytes. Update, log edit, fetch, scoped reads and report/status edits preceded standalone Part A. No additional tick.
+- Dec 7, 3:20 PM MT: Status 230. Only cloth shading changed. Across-aisle difference slight; broad facets remain by the waist. Matched 72-frame replay, no fresh walk. WIP 3935–3938. Keep the column. No installation, deployment, final render or audio.
+- Dec 7, 3:21–3:22 PM MT: compaction, the one-thousand-one-hundred-and-eighty-fourth. Publish reading, status-template checks, update, log corrections and scoped repository checks preceded standalone Part A. No independent bounded picture check; result UNKNOWN.
+- Dec 7, 3:22–3:23 PM MT: compaction, the one-thousand-one-hundred-and-eighty-fifth. Bounded reader first: four picture checks passed, 23,852/24,000 bytes. Update, log edit, code and link verification, main fast-forward and object-area preparation preceded standalone Part A. No additional tick.
 
 ## From planning (Dec 1, 2026)
 

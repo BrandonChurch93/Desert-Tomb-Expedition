@@ -1,0 +1,17 @@
+{
+  "baselineSha256": "8ddab9153847cb9a0b5b30e435ad214bbee3ff6589cc790a1431272eddf4cd05",
+  "outputSha256": "9e8cd22465340c8f24dae4c9bd15c1b1d9e021906d98696fdc5e4ac1a275d0cc",
+  "bytes": 607544,
+  "clothCornerNormalsChanged": 1500,
+  "clothPositionsWeldedForShading": 250,
+  "sharedCornerPairs": 3750,
+  "previousSeamRmsDeg": 4.547869354560225,
+  "previousSeamMaximumDeg": 16.301099012704945,
+  "revisedSeamMaximumVectorDifference": 0,
+  "maxNormalTurnDeg": 36.08177489356473,
+  "eligibleRings": [
+    4,
+    10
+  ],
+  "hemBeltWaistFractureAndAllOtherBytesIdentical": true
+}
