@@ -1,6 +1,16 @@
 import * as THREE from 'three';
 import { ESCAPE_SAND_CONES } from './spec';
 
+// On the return from burial: a swept ridge, a bank across the wind, then a
+// low shelf. The direction is in the gallery's horizontal X/Z plane.
+const profiles = [
+  { angle: -0.28, stretch: 1.22, narrow: .37, lean: -.28, rise: .68, round: .95, tilt: .23 },
+  { angle:  1.18, stretch:  .42, narrow: .12, lean:  .18, rise: .93, round: 1.18, tilt: -.14 },
+  // The low shelf still catches the stream. Offset the shoulders, not the lip
+  // directly under the vent: a far-off apex disappears into the moving sheet.
+  { angle:  0.63, stretch:  .86, narrow: .26, lean:  .035, rise: .60, round: .68, tilt: .32 },
+];
+
 /** A room-space edit of the three disconnected indoor piles. Keep the doorway
  * drift, collision, vent axes, perimeter, and the existing two growth poses. */
 export function shapeGalleryDrifts(g: THREE.BufferGeometry): void {
@@ -26,14 +36,26 @@ export function shapeGalleryDrifts(g: THREE.BufferGeometry): void {
     const shoulder = 4 * h * (1 - h), direction = k === 1 ? -1 : 1;
     mask[i] = 1; depth[i] = h;
     if (h === 0) continue; // Preserve the actual paving intersection, including X/Z.
-    // A long crest rather than one high vertex. Widen the upper rings along X
-    // and ease out at the summit; the skirt approaches the stone nearly flat.
+    // Retain the earlier foot exactly up to the last depth at which the
+    // grain shader can expose paving. Deform only the solid body above it.
     const eased = h * h * (3 - 2 * h);
     const t = Math.min(h / 0.93, 1);
     const section = 0.94 * t*t*t*(t*(6*t-15)+10) + 0.06 * eased;
-    p.setXYZ(i, a.x + x * (1 + 0.34 * shoulder + 0.78 * h*h) + direction * a.height * 0.19 * eased,
-      a.floor + a.height * section,
-      a.z + z * (1 - 0.10 * shoulder + 0.12 * h*h) + a.height * eased * (k === 2 ? -0.14 : 0.11));
+    const footX = x*(1 + .34*shoulder + .78*h*h) + direction*a.height*.19*eased;
+    const footZ = z*(1 - .10*shoulder + .12*h*h) + a.height*eased*(k === 2 ? -.14 : .11);
+    const body = THREE.MathUtils.smoothstep(h, .22, .54), s = profiles[k];
+    const cs = Math.cos(s.angle), sn = Math.sin(s.angle);
+    const u = cs*x + sn*z, v = -sn*x + cs*z;
+    const long = u*(1+s.stretch*h) + a.height*s.lean*eased;
+    // Curve the ridge sideways along its length without shifting the vent
+    // or imposing a common level summit on the last ring of vertices.
+    const wide = v*(1-s.narrow*h) + s.lean*u*h*.42;
+    const crown = s.rise * Math.pow(h, s.round)
+      * (1 + s.tilt * u / a.height + .08 * v / a.height);
+    const mix = THREE.MathUtils.lerp;
+    p.setXYZ(i, a.x + mix(footX, cs*long-sn*wide, body),
+      a.floor + a.height * mix(section, crown, body),
+      a.z + mix(footZ, sn*long+cs*wide, body));
   }
   p.needsUpdate = true;
   if (mask.some(Boolean)) {

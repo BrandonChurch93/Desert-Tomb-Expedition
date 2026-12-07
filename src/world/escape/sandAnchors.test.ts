@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { buildEscapeUnit } from './index';
 import { applyEscapeHeroAsset, ESCAPE_HERO_SPECS, type EscapeHeroTargets } from './heroLoader';
-import { ESCAPE_SAND_CONES } from './spec';
+import { ESCAPE_SAND_CONES, ESCAPE_SAND_FLOOD_RANGE } from './spec';
 import { shapeGalleryDrifts } from './galleryDrifts';
 import { setEscapeSandGrowth } from './sandGrowth';
 
@@ -66,12 +66,19 @@ describe('escape floor sand: actual triangles under each ceiling stream', () => 
     }
   });
 
-  it('keeps a broad, high crown and a thin feathered skirt on all three piles in both growth poses', async () => {
+  it('keeps three distinct crests, a sloping upper ring and the thin grain edge in both growth poses', async () => {
     const bytes = Uint8Array.from(readFileSync('public/assets/escape/sand_mounds.glb'));
     const mesh = (await new GLTFLoader().parseAsync(bytes.buffer, '')).scene.getObjectByProperty('isMesh', true) as THREE.Mesh;
-    const g = mesh.geometry, src = g.getAttribute('position').clone();
+    const g = mesh.geometry, control = new THREE.Mesh(g.clone());
+    setEscapeSandGrowth(control, 0);
+    const originals = [control.geometry.getAttribute('position'), ...control.geometry.morphAttributes.position];
+    const src = originals[0];
     shapeGalleryDrifts(g); setEscapeSandGrowth(mesh, 0);
     const depth = g.getAttribute('galleryDepth');
+    const poses = [g.getAttribute('position'), ...g.morphAttributes.position];
+    const aspect: number[][] = poses.map(() => []);
+    const rise: number[][] = poses.map(() => []);
+    const relativeToOriginal: number[][] = poses.map(() => []);
     for (const cone of ESCAPE_SAND_CONES) {
       const ids = Array.from({ length: src.count }, (_, i) => i).filter(i => Math.abs(src.getZ(i)-cone.centre[2]) < 1.8);
       const top = Math.max(...ids.map(i => src.getY(i)-floor));
@@ -81,16 +88,41 @@ describe('escape floor sand: actual triangles under each ceiling stream', () => 
       const crown = ids.filter(i => thickness(i) > .78 && thickness(i) < .87);
       expect([rim.length, toe.length, crown.length]).toEqual([22, 22, 22]);
       for (const i of ids) expect(depth.getX(i)).toBeCloseTo(thickness(i), 6);
-      for (const pose of [g.getAttribute('position'), ...g.morphAttributes.position]) {
+      const base = poses[0];
+      const baseHeight = Math.max(...ids.map(i => base.getY(i)-floor));
+      const footHeight = Math.max(...toe.map(i => base.getY(i)-floor));
+      // Preserve the 209 physical foot; the tops are deliberately no longer the same height.
+      expect(footHeight/top).toBeCloseTo(.0079, 3);
+      for (const [j, pose] of poses.entries()) {
         const height = Math.max(...ids.map(i => pose.getY(i)-floor));
-        const span = (ring: number[]) => Math.max(...ring.map(i => pose.getX(i))) - Math.min(...ring.map(i => pose.getX(i)));
-        expect(span(crown)/span(rim)).toBeGreaterThan(.21);
-        expect(Math.min(...crown.map(i => (pose.getY(i)-floor)/height))).toBeGreaterThan(.95);
-        expect(Math.max(...toe.map(i => (pose.getY(i)-floor)/height))).toBeLessThan(.012);
+        const originalHeight = Math.max(...ids.map(i => originals[j].getY(i)-floor));
+        relativeToOriginal[j].push(height / originalHeight);
+        // Only the fully grown pose includes a common flood allowance. Subtract
+        // that shared rise to compare the underlying three shapes at every pose.
+        const sharedRise = j === 2 ? ESCAPE_SAND_FLOOD_RANGE.maxOffsetY : 0;
+        rise[j].push((height - sharedRise) / (originalHeight - sharedRise));
+        const span = (ring: number[], axis: 'getX'|'getY'|'getZ') =>
+          Math.max(...ring.map(i => pose[axis](i))) - Math.min(...ring.map(i => pose[axis](i)));
+        aspect[j].push(span(crown,'getX')/span(crown,'getZ'));
+        expect(span(crown,'getY')/height).toBeGreaterThan(.04);
+        expect(Math.min(...crown.map(i => (pose.getY(i)-floor)/height))).toBeGreaterThan(.7);
+        expect(Math.max(...toe.map(i => (pose.getY(i)-floor)/height))).toBeCloseTo(footHeight/baseHeight, 5);
         for (const i of rim) expect(pose.getY(i)).toBe(floor);
       }
     }
-    mesh.geometry.dispose();
+    for (const [ridge, bank, shelf] of aspect) {
+      expect(ridge).toBeGreaterThan(1.8); expect(bank).toBeLessThan(1);
+      expect(shelf).toBeGreaterThan(1.1); expect(shelf).toBeLessThan(1.6);
+    }
+    for (const [ridge, bank, shelf] of rise) {
+      expect(bank-ridge).toBeGreaterThan(.18);
+      expect(ridge-shelf).toBeGreaterThan(.07);
+    }
+    for (const values of relativeToOriginal) {
+      const ordered = [...values].sort((a,b) => a-b);
+      expect(Math.min(ordered[1]-ordered[0], ordered[2]-ordered[1])).toBeGreaterThan(.015);
+    }
+    control.geometry.dispose(); mesh.geometry.dispose();
   });
 
   for (const [label, hero, tier] of [
@@ -151,9 +183,12 @@ describe('escape floor sand: actual triangles under each ceiling stream', () => 
     const { unit, mesh } = await mountedSand(true, 'film');
     try {
       const down = new THREE.Vector3(0, -1, 0), ray = new THREE.Raycaster();
+      const samples: {id: string; progress: number; timeS: number; sandY: number; floodY: number; clearanceM: number}[] = [];
+      // The original three times plus the top of the production wave for seed 1.
+      const crestTime = (Math.PI/2 - .31)/1.7;
       for (const p of [0.35, 0.55, 0.8, 1]) {
         unit.setEscapeProgress(p);
-        for (const t of [0, 2.4, 5]) {
+        for (const t of [0, 2.4, 5, crestTime]) {
           unit.update(t);
           unit.group.updateMatrixWorld(true);
           for (const cone of ESCAPE_SAND_CONES) {
@@ -161,11 +196,14 @@ describe('escape floor sand: actual triangles under each ceiling stream', () => 
             const summit = ray.intersectObject(mesh, false)[0];
             const sheet = ray.intersectObject(unit.sandFloodInteriorMesh, false)[0];
             expect(summit).toBeDefined(); expect(sheet).toBeDefined();
+            samples.push({id:cone.id, progress:p, timeS:t, sandY:summit.point.y,
+              floodY:sheet.point.y, clearanceM:summit.point.y-sheet.point.y});
             expect(summit.point.y - sheet.point.y,
               `sand above flood at ${cone.id} p=${p} t=${t}`).toBeGreaterThan(0.05);
           }
         }
       }
+      if (process.env.ESCAPE_SAND_AUDIT === '1') console.info('VENT_SAMPLES ' + JSON.stringify(samples));
     } finally { unit.dispose(); }
   });
 });

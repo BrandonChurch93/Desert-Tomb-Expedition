@@ -1,32 +1,32 @@
 Decision needed: None
 The build keeps running.
 
-Status 209 · December 7, 5:09 AM MT · Phase 3: Gallery of Kings. The sand now thins into scattered grains where it meets the paving. Its edge looks better up close; from down the aisle, the three mounds still look too much alike.
+Status 210 · December 7, 5:42 AM MT · Phase 3: Gallery of Kings. The largest sand pile now slopes into a ridge instead of ending in a flat cap, and a paving joint still shows through the grains at its foot. The two smaller piles still look pointed. Up close, the torch lights a broad, smooth face that looks more like a tent than loose sand.
 
 What landed:
-- MEASURED: The largest mound’s upper section widened from 40.1 to 57.0 cm. Its base stayed 2.30 m wide.
-- MEASURED: The sand just inside that base now rises 5.7 mm above the paving instead of 22.0 mm. A stone joint shows through the grains.
-- MEASURED: The exterior drift stayed unchanged in both growth poses. The pictures use fixed lights at player eye height, not a moving torch or gameplay.
+- MEASURED at 48% growth: the ridge dropped from 120.5 to 103.2 cm, the middle bank from 105.4 to 102.7, and the shelf from 93.4 to 82.5.
+- MEASURED beneath the three falling streams: all 48 samples cleared the rising sand by more than 5 cm. The smallest gap was 13.2 cm.
+- The silent clip uses a scripted camera and a stand-in torch. It shows the revised shape, not player movement or a flicker test.
 
-Attached: Gallery work in progress — 3859 “Near Drift Before” and 3860 “Near Drift After”; 3861 “Return Aisle Before” and 3862 “Return Aisle After.”
+Attached: 3863 “Ridge Before and After” and 3864 “Low Shelf Before and After” show the old shape on the left and the new one on the right. 3865 “Passing the Sand Ridge by Torchlight” shows it in motion.
 
 Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look sample | In progress | Gallery stills beside the references, gallery clip and character-motion test |
+| 3 · Gallery look sample | In progress | Gallery stills beside the references, a gallery clip and a character-motion test |
 | 4 · Remaining rooms, creature and tools | Pending | Each finished area, creature and tool beside its reference |
 | 5 · Sound | Paused at your request | Sound samplers if you resume audio |
 | 6 · Whole experience | Pending | Playable review and full-film preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Vary the steep sides and flat tops. Check the grain edge for flicker while passing with the player’s torch; check the eighth king’s face too.
-- Keep the sculpture stand-ins until the broken king uses less geometry and texture memory and lands on the floor without passing through it.
-- Verify pry-bar contact, scorpion defeat, slab and blade timing, and the carried mask in an uninterrupted escape from camp.
+- Round the smaller peaks and break up the smooth sides without losing clearance. Check the grains and the eighth king’s face with the player’s torch.
+- Keep the sculpture stand-ins until the fallen king uses less geometry and texture memory and lands on the paving without passing through it.
+- Verify pry-bar contact, scorpion defeat, slab and blade timing, and carrying the mask to the exit in one uninterrupted run from camp.
 
-Quality · MEASURED at 4:58 AM MT: 45.67 of 72 graphics hours used; 26.33 remain before the next graphics review, not release. UNKNOWN: release ETA, project score and lowest-scoring scene; no scene has been judged. STATED target: 9, minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality · MEASURED at 5:27 AM MT: 46.16 of 72 graphics hours used; 25.84 remain before the next graphics review, not release. UNKNOWN: release ETA, project score and lowest-scoring scene. No scene has been judged. STATED target: 9, minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: four inspection stills; no new video, final render, deployment or audio spend. STATED cumulative audio spend: 2,085 of 3,000 credits.
+Renders / ElevenLabs credits: Four inspection stills, two before-and-after comparisons and one three-second silent clip. No final render, deployment or new audio spend. STATED cumulative audio spend: 2,085 of 3,000 credits.
 
-Links: [Status 209: visual comparison and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-sand-status209) · [Play it — earlier build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Status 210: gallery comparisons and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-sand-status210) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
