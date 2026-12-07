@@ -4391,6 +4391,8 @@ Status 211, Dec 7 at 6:12 AM MT: `out/status/status.txt`. WIP 3866–3868: broad
 - Three seconds decoded at 24 fps. Both game hands and tools mounted, carried light lit in 72 positions. Inspected frames show close glare and a hollow cuff. Scripted inspection, no gameplay or flicker verdict.
 - Status 211, 6:12 AM MT: WIP 3866–3868. The ridge shows paving and broken shading, but the shelf reads as a stump. No scene promotion, new deployment, audio spend or final render.
 
+  - 6:13 AM MT: compaction, the nine-hundred-and-fifty-ninth; Part A and card read. Four picture checks passed. Receipt saved despite auxiliary log errors. No second clock tick or render.
+
 ## From planning (Dec 1, 2026)
 
 Written by the planner, and brought up to date by the manager on Dec 2, 2026, when the kit was made final. The Builder does not edit this section. What the Builder measures itself goes in the sections above and wins over a line here.
