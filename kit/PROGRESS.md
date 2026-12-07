@@ -3982,6 +3982,7 @@ Status 192: `out/status/status.txt`. 39.64/36 hours; no extension. Two head-on c
 - Glancing approach missed by 2.02 cm, not a slide. Reject the response; preserve both head-on cases under `reports/scorpion/movement-contact-status192/`. Next: constrain sliding against neighbouring legs without closing the clear flank. No new walk, render, installation, deployment or sound.
 - Escape review arrived at 7:29 PM MT, after cutoff, against older code. Retained for next status; not a current playtest or visual result. No reassignment.
   - 7:36 PM MT: compaction, the six-hundred-and-ninety-seventh; update, 696 log/fetch, report and status edits, failed sync preceded Part A/card/remainder. Four picture checks passed; exits 0/0/0; 39,663 folded bytes; 23,637/24,000. Auxiliary appends failed: ENOSPC.
+  - 7:38 PM MT: compaction, the six-hundred-and-ninety-eighth; update, 697 log/fetch, status repair, staging and delivery launch preceded Part A/card/remainder. Four picture checks passed; exits 0/0/0; 39,757 folded bytes; 23,731/24,000. Auxiliary appends failed: ENOSPC.
 
 ## From planning (Dec 1, 2026)
 
