@@ -4871,7 +4871,8 @@ Status 233, Dec 7 at 4:41 PM MT: `out/status/status.txt`. Mineral grain on the t
 - Dec 7, 4:43 PM MT: compaction, the one-thousand-two-hundred-and-twenty-sixth. Time first; bounded reading 23,395/24,000 bytes; four picture checks passed. Update, failed log edit, scoped reads, publication reading, attachments and diagnostic preceded standalone Part A.
 - Dec 7, at or after 4:45 PM MT: compaction, the one-thousand-two-hundred-and-twenty-seventh. Staged and report reads, recovery attempts, local record restoration and main fetch preceded standalone Part A. Independent picture check UNKNOWN.
 - Dec 7, 4:46 PM MT: compaction, the one-thousand-two-hundred-and-twenty-eighth. Staged blob fed the bounded reading; four picture checks passed, 23,395/24,000 bytes. Update and in-memory log preparation preceded standalone Part A. No extra tick.
-- Dec 7, 4:49 PM MT: compaction, the one-thousand-two-hundred-and-twenty-ninth. Log edits, publication reading, scoped checks and a failed local Git write preceded standalone Part A. Bounded reading: 23,395/24,000 bytes; four picture checks passed. No extra tick.
+- Dec 7, at or after 4:48 PM MT: compaction, the one-thousand-two-hundred-and-twenty-ninth. Memory patch, staged-path and publication readings, status read and failed Git write preceded standalone Part A. Independent picture check UNKNOWN. Automatic asset list was not another cut.
+- Dec 7, 4:49–4:51 PM MT: compaction, the one-thousand-two-hundred-and-thirtieth. Bounded Part A first; four picture checks passed, 23,395/24,000 bytes. Standalone Part A followed the log edit, report publication and unsuccessful local mirror update. No extra tick.
 
 ## From planning (Dec 1, 2026)
 
