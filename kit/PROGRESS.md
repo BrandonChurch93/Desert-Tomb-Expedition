@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: waiting
-- Quality run: 39.91 of 36 hours at the Dec 6, 7:43 PM MT tick; 0.00 left, 3.91 past review. No extension entered.
+- Quality run: Dec 6, 8:13 PM MT: 40.41/36 hours, 0.00 left, 4.41 past review. No extension.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -21,7 +21,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Fit the first diagonal retreat step to the leg; test a clear retreat separately. Preserve head-on and flank controls; no burial barrier. Ordinary play must prove strikes, defeat, torches, grips, slab, oil, key, lid, visible mask lift and escape.
+  - (11) Test the fitted leg on head-on, flank and burial-return routes; measure runtime cost. No burial barrier. Ordinary play must prove strikes, defeat, torches, grips, slab, oil, key, lid, carried mask and escape.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -691,18 +691,21 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 6, Status 193: 3830 and 3831 show the earlier desktop encounter and return, not the fixed-pose test. No new pictures or walk.
   - Standing gallery view 3815 shows the near gilded kings and painted pillars; the far bays remain black. The approved Look Pick and unchanged silent 33-second Preview 03 are separate attachments.
 
+- Dec 6, Status 194: attached existing ignored copies of 3830 (emergence), 3831 (return), 3815 (standing gallery), approved Look Pick and silent Preview 03. All five shares succeeded. None depicts the numerical test.
+  - No new artwork or captures. In the standing view the near gilded kings and painted pillars read; the far bays still disappear into black.
+
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 6, 2026, 7:43 PM MT
-- Quality hours: 39.91 used of 36, 0.00 left until review. The clock is running; 3.91 hours beyond the review point, no interval added.
+Quality clock of Desert Tomb Expedition, Dec 6, 2026, 8:13 PM MT
+- Quality hours: 40.41 used of 36, 0.00 left until review. The clock is running; 4.41 hours beyond the review point, no interval added.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet. Quality check: waiting.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 74.07 h.
-- Status 193 clock cutoff: 7:43:48 PM MT. Next status due by 8:13 PM MT.
-- This single successful tick added 16.3 minutes to both clocks. No hours backfilled or added to the review interval.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 74.56 h.
+- Status 194 clock cutoff: 8:13:39 PM MT, not chat delivery. Next clock-based report due by 8:43 PM MT.
+- This single successful tick added 29.8 minutes to both clocks. No hours backfilled or added to the review interval.
 ```
 
 ## Phases
@@ -1219,7 +1222,7 @@ none
 
 ## For Brandon to decide
 
-- Status 193: How many more hours of graphics work would you like before the next review? No extension entered.
+- Status 194: How many more hours of graphics work would you like before the next review? No extension entered.
 
 Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows for the build; `kit/06-ASSETS.md`, Terms of the tools). None holds work. Each went to the manager in one line on Dec 2, 2026, 6:38 PM MT.
 
@@ -1274,7 +1277,7 @@ none
 
 ## Last report block
 
-Status 193: `out/status/status.txt`. 39.91/36 hours; no extension. Head-on overlap gone in both fixed-pose cases. Diagonal retreat starts short despite room for its first step; the full straight retreat crosses another leg. No installation. Next due by 8:13 PM MT.
+Status 194: `out/status/status.txt`. 40.41/36 hours; no extension. First diagonal step restored; later leg contact preserved. Both outlines clear 65 cm at −17°. Fixed pose only; not installed. Next cutoff: 8:43 PM MT.
 
 ## Push log
 
@@ -3999,6 +4002,22 @@ Status 193: `out/status/status.txt`. 39.91/36 hours; no extension. Head-on overl
 - Static check from saved diagonal stop: first reverse step clears triangles by 14.45 mm; hull intrudes 2.26/4.53 mm. Full 0.65 m straight retreat would enter lower leg L3 by 47.73 mm. No movement rerun.
 - Retained 7:29 PM MT review on older fc32a8d6: refresh world matrices after the hero geometry and body transform are ready. Not play evidence. Next: fit first retreat step and test a separate open direction; no installation, render or deployment.
   - 7:52 PM MT: compaction, the seven-hundred-and-fifth; updates, 704 log/fetch, geometry result and report edits preceded recovery. First call on resumption: Part A/card/remainder. Four picture checks passed; exits 0/0/0; 39,736 folded bytes; 23,710/24,000. Auxiliary appends failed: ENOSPC.
+  - 7:54 PM MT: compaction, the seven-hundred-and-sixth; update, 705 log/fetch, verification, push, attachments and link checks preceded recovery. First call on resumption: Part A/card/remainder. Four picture checks passed; exits 0/0/0; 39,872 folded bytes; 23,846/24,000. Auxiliary appends failed: ENOSPC.
+  - 7:55 PM MT: compaction, the seven-hundred-and-seventh; update, 706 log/fetch, status read and two index writes failed for space before recovery. Part A/card/remainder first on resumption; four picture checks passed; exits 0/0/0; 39,912 folded bytes; 23,886/24,000. Auxiliary appends failed: ENOSPC.
+  - 7:57 PM MT: compaction, the seven-hundred-and-eighth; 707 log/fetch and space checks preceded recovery. First call on resumption: Part A/card/remainder. Four picture checks passed; exits 0/0/0; 39,943 folded bytes; 23,917/24,000. Auxiliary appends failed: ENOSPC.
+  - 8:11 PM MT: compaction, the seven-hundred-and-ninth; outstanding reading on the next wake, after Status 193 was sent. Part A/card/remainder first this wake. Four picture checks passed; exits 0/0/0; 39,919 folded bytes; 23,893/24,000. Auxiliary appends failed: ENOSPC.
+  - 8:13 PM MT: compaction, the seven-hundred-and-tenth; 709 logged, main fetched, start checked and clock ticked before recovery. Part A/card/remainder first on resumption. Four picture checks passed; exits 0/0/0; 39,914 folded bytes; 23,888/24,000. Auxiliary appends failed: ENOSPC.
+  - 8:15 PM MT: compaction, the seven-hundred-and-eleventh; 710 logged, main fetched, records checked before recovery. Part A/card/remainder first on resumption. Four picture checks passed; exits 0/0/0; 39,919 folded bytes; 23,893/24,000. Auxiliary appends failed: ENOSPC.
+  - 8:16 PM MT: compaction, the seven-hundred-and-twelfth; 711 logged, main fetched, source read and test runner written before recovery. Part A/card/remainder first on resumption. Four picture checks passed; exits 0/0/0; 39,935 folded bytes; 23,909/24,000. Auxiliary appends failed: ENOSPC.
+  - 8:18 PM MT: compaction, the seven-hundred-and-thirteenth; update, 712 log/fetch and targeted record reads preceded recovery. Part A/card/remainder; four picture checks passed. Exits 0/0/0; 39,968 folded bytes; 23,942/24,000. Auxiliary appends failed: ENOSPC.
+  - 8:19 PM MT: compaction, the seven-hundred-and-fourteenth; Part A, card, remainder read in order. Four picture checks passed; exits 0/0/0; 39,936 folded bytes; 23,910/24,000. Auxiliary appends failed: ENOSPC.
+  - 8:21 PM MT: compaction, the seven-hundred-and-fifteenth; update, 714 log/fetch and test edits preceded recovery. Part A/card/remainder read in order; four picture checks passed. Exits 0/0/0; 39,916 folded bytes; 23,890/24,000. Auxiliary appends failed: ENOSPC.
+  - 8:23 PM MT: compaction, the seven-hundred-and-sixteenth; 715 logged/fetched and test completed before recovery. Part A/card/remainder in order; four picture checks passed. Exits 0/0/0; 39,940 folded bytes; 23,914/24,000. Auxiliary appends failed: ENOSPC.
+  - 8:25 PM MT: compaction, the seven-hundred-and-seventeenth; 716 logged/fetched and attachment paths checked before recovery. Part A/card/remainder in order; four picture checks passed. Exits 0/0/0; 39,976 folded bytes; 23,950/24,000. Auxiliary appends failed: ENOSPC.
+- Dec 6, Status 194: wake start check ten PASS, one NOTE; picture check four PASS. Single 8:13:39 PM MT tick added 29.8 minutes: 40.41 graphics hours, 74.56 Phase 3 hours. No extension.
+- Fitted upper left third leg: 350 clipped-face projections, 29 outlines unchanged. Full first reverse steps: 21.67/43.33 mm. Straight path meets the mesh at 22.06 cm; contact on walk/run ticks 11/6.
+- At −17°, both outlines cleared 65 cm at both speeds. Eight cases, 180 ticks, 195 audited segments; five targeted checks passed. Broader verdict unchanged. No head-on rerun, animated poses, install, new walk, render or deployment.
+  - 8:28 PM MT: compaction, the seven-hundred-and-eighteenth; 717 logged/fetched, media attached, report written before recovery. Part A/card/remainder in order; four picture checks passed. Exits 0/0/0; 39,800 folded bytes; 23,774/24,000. Auxiliary appends failed: ENOSPC.
 
 ## From planning (Dec 1, 2026)
 
