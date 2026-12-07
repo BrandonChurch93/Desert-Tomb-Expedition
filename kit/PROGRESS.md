@@ -4662,7 +4662,9 @@ Status 222, Dec 7 at 11:36 AM MT: `out/status/status.txt`. WIP 3905–3908: temp
 
 - Dec 7, 11:36 AM MT: Status 222 comparison complete. Tempered gold cut the satin reflection’s area by 42–68% but still exceeded the original by 24–25% during the turn. No measured carving or statue pixels changed. Keep the playable gold.
 
-- Dec 7, 11:36 AM MT: compaction, the one-thousand-and-seventy-second. Targeted record reads, an update, chronology corrections and report edits preceded standalone Part A. The rule-2 reader followed; four picture checks passed. No second clock tick.
+- Dec 7, 11:35–11:36 AM MT: compaction, the one-thousand-and-seventy-second. Targeted reads, an update, checks, chronology corrections and report edits preceded standalone Part A. No subsequent picture check in that cut.
+
+- Dec 7, 11:36–11:37 AM MT: compaction, the one-thousand-and-seventy-third. Combined reader first; four checks passed. Log edit, publish reading, commit, push and attachments preceded standalone Part A. The subsequent rule-2 reader passed all four picture checks. No clock tick.
 
 ## From planning (Dec 1, 2026)
 
