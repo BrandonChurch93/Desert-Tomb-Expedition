@@ -1,14 +1,13 @@
 Decision needed: None
 The build keeps running.
 
-Status 211 · December 7, 6:12 AM MT · Phase 3: Gallery of Kings. The ridge shows more grain under fixed light, and the paving joint is still visible at its foot. The smaller peaks are broader, but the low shelf now looks like a stump. Close up, the carried torch washes out the grain and the left sleeve looks hollow.
+Status 212 · December 7, 6:40 AM MT · Phase 3: Gallery of Kings. The low shelf of sand now slopes outward from a narrower crest. More grain is visible under the same carried torch, but the brightest patch still washes out.
 
 What landed:
-- MEASURED at 48% growth: the middle bank widened from 18.6 to 32.8 cm and the low shelf from 19.4 to 36.2 cm at the top.
-- MEASURED: all 60 checks beneath the falling streams put the mounds above the rising sand. The smallest clearance was 12.5 cm.
-- MEASURED: the game’s torch stayed lit in all 72 frames, with both hands and the pry bar mounted. The camera was scripted, not player-controlled.
+- MEASURED at 48% growth: the crest narrowed from 36.2 to 29.6 cm. The shoulder widened from 60.9 to 67.3 cm.
+- MEASURED: average shoulder height fell from 63.6 to 49.3 cm. Peak height stayed 82.3 cm, and 198 checked floor-contact points stayed fixed.
 
-Attached: 3866 “Ridge Shoulder Before and After” and 3867 “Low Shelf Crest Before and After” show the old shape on the left and the revision on the right. 3868 “Passing the Ridge with the Hand-Held Torch” is the three-second silent clip.
+Attached: 3869 “Tapered Sand Shelf” and 3870 “Sand Grain beside the Carried Torch.” Earlier is left; revised is right. These are staged stills from part of the gallery, not a player-controlled walk.
 
 Phases remaining:
 | Phase | State | What you receive |
@@ -21,12 +20,12 @@ Phases remaining:
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Taper the shelf. Preserve grain and paving near the torch, fix the hollow left cuff and check the eighth king’s face in play.
-- Reduce the fallen sculpture’s rendering cost and correct its contact with the paving before replacing the stand-in.
+- Soften the angular crest, close the hollow left cuff and check the sand and paving while walking past with the lit torch.
+- Check the eighth king’s face in ordinary play. Reduce the fallen sculpture’s rendering cost and correct its floor contact before replacing the stand-in.
 - Verify a deliberate pry-bar hit, scorpion defeat, slab and blade timing, and one uninterrupted escape from camp carrying the mask.
 
-Quality · MEASURED at 5:58 AM MT: 46.66 of 72 graphics hours used; 25.34 remain before review, not release. UNKNOWN: release ETA, project score and lowest-scoring scene; none has been judged. STATED target: 9, minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality · MEASURED at 6:28 AM MT: 47.17 of 72 graphics hours used; 24.83 remain until review, not release. UNKNOWN: release ETA, project score and lowest-scoring scene; no scene has been judged. STATED target: 9, minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: Four inspection stills, two comparisons and one silent clip; no final render or deployment. No new audio spend; STATED cumulative use is 2,085 of 3,000 credits. Verifying the hand-held light and saving the report took the update to the half-hour mark.
+Renders / ElevenLabs credits: Two revised inspection stills; no new clip, final render or deployment. Audio remains paused: 0 credits used this update; STATED cumulative use 2,085 of 3,000.
 
-Links: [Status 211: gallery sand by the carried torch](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-sand-status211) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Gallery sand comparisons and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-sand-status212) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)

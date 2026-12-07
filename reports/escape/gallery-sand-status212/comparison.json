@@ -1,0 +1,550 @@
+{
+  "controlCommit": "d37fa072b904d16ddbe22fdfc5e6f8acee3094ca",
+  "controlModuleSHA256": "b559554989f14d3ade735a7e9e0dbb6f59442de316a71cdbe3ea2f3f3d3553d4",
+  "revisedModuleSHA256": "4adf8ea3bfc6ecd05e334006baf4b40530cfb3a3b1eb8344fc63fea4f780395d",
+  "scope": "Revised views only. Prior pixels at left. Staged partial gallery, not play. One sampled torch pose, not motion verification.",
+  "comparisons": [
+    "Desert Tomb Expedition - Work in Progress 3869 - Gallery - Tapered Sand Shelf - 2560x720.png",
+    "Desert Tomb Expedition - Work in Progress 3870 - Gallery - Sand Grain beside the Carried Torch - 1920x540.png"
+  ],
+  "metrics": {
+    "progress": 0.48,
+    "layoutFloorY": -3.5,
+    "triangles": 1248,
+    "protectedFoot": [
+      {
+        "pose": "base",
+        "vertices": 198,
+        "changed": 0,
+        "maxDeltaM": 0
+      },
+      {
+        "pose": "early",
+        "vertices": 198,
+        "changed": 0,
+        "maxDeltaM": 0
+      },
+      {
+        "pose": "late",
+        "vertices": 198,
+        "changed": 0,
+        "maxDeltaM": 0
+      }
+    ],
+    "profiles": {
+      "before": [
+        {
+          "mound": 1,
+          "rawPeakM": 0.7200000286102295,
+          "base": {
+            "peakM": 0.48959994316101074,
+            "baseWidthM": 2.2987104654312134,
+            "baseDepthM": 2.0016708374023438,
+            "upperWidthM": 0.7078053951263428,
+            "upperDepthM": 0.3322296142578125,
+            "upperAspectXZ": 2.1304705081982274,
+            "upperHeightSpreadM": 0.07819414138793945,
+            "firstRingMaxM": 0.005699872970581055,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 1.5790282487869263,
+            "shoulderDepthM": 0.8797454833984375,
+            "shoulderMeanHeightM": 0.26868319511413574
+          },
+          "early": {
+            "peakM": 0.12240004539489746,
+            "baseWidthM": 1.2642908096313477,
+            "baseDepthM": 1.1009140014648438,
+            "upperWidthM": 0.38929295539855957,
+            "upperDepthM": 0.18273162841796875,
+            "upperAspectXZ": 2.130408177111603,
+            "upperHeightSpreadM": 0.019548654556274414,
+            "firstRingMaxM": 0.001425027847290039,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.8684655427932739,
+            "shoulderDepthM": 0.48386383056640625,
+            "shoulderMeanHeightM": 0.06717078252272173
+          },
+          "late": {
+            "peakM": 2.016479969024658,
+            "baseWidthM": 2.528581529855728,
+            "baseDepthM": 2.20184326171875,
+            "upperWidthM": 0.7785860300064087,
+            "upperDepthM": 0.36545562744140625,
+            "upperAspectXZ": 2.1304529785390702,
+            "upperHeightSpreadM": 0.32205259799957275,
+            "firstRingMaxM": 0.02347564697265625,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 1.7369310855865479,
+            "shoulderDepthM": 0.9677200317382812,
+            "shoulderMeanHeightM": 1.1066060824827715
+          },
+          "pictured": {
+            "peakM": 1.0315584087371827,
+            "baseWidthM": 1.8711503553390503,
+            "baseDepthM": 1.6293600463867222,
+            "upperWidthM": 0.576153631210327,
+            "upperDepthM": 0.27043914794921875,
+            "upperAspectXZ": 2.130437237283832,
+            "upperHeightSpreadM": 0.1647505474090578,
+            "firstRingMaxM": 0.012009325027465767,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 1.2853290033340452,
+            "shoulderDepthM": 0.7161148071289034,
+            "shoulderMeanHeightM": 0.5660997265035456
+          }
+        },
+        {
+          "mound": 2,
+          "rawPeakM": 0.5199999809265137,
+          "base": {
+            "peakM": 0.48880434036254883,
+            "baseWidthM": 1.7076136469841003,
+            "baseDepthM": 1.4869537353515625,
+            "upperWidthM": 0.40351681783795357,
+            "upperDepthM": 0.4665985107421875,
+            "upperAspectXZ": 0.8648051987909391,
+            "upperHeightSpreadM": 0.029097318649291992,
+            "firstRingMaxM": 0.004088163375854492,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.8519855886697769,
+            "shoulderDepthM": 0.832489013671875,
+            "shoulderMeanHeightM": 0.3447196266867898
+          },
+          "early": {
+            "peakM": 0.12220096588134766,
+            "baseWidthM": 0.9391874969005585,
+            "baseDepthM": 0.8178253173828125,
+            "upperWidthM": 0.2219342365860939,
+            "upperDepthM": 0.25662994384765625,
+            "upperAspectXZ": 0.8648025762646044,
+            "upperHeightSpreadM": 0.007274150848388672,
+            "firstRingMaxM": 0.0010221004486083984,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.4685920774936676,
+            "shoulderDepthM": 0.4578704833984375,
+            "shoulderMeanHeightM": 0.08617988499728116
+          },
+          "late": {
+            "peakM": 2.015445590019226,
+            "baseWidthM": 1.8783750534057617,
+            "baseDepthM": 1.635650634765625,
+            "upperWidthM": 0.44386848621070385,
+            "upperDepthM": 0.5132598876953125,
+            "upperAspectXZ": 0.8648026016679456,
+            "upperHeightSpreadM": 0.11997449398040771,
+            "firstRingMaxM": 0.01685643196105957,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.9371841698884964,
+            "shoulderDepthM": 0.915740966796875,
+            "shoulderMeanHeightM": 1.4213533184745095
+          },
+          "pictured": {
+            "peakM": 1.030958385467529,
+            "baseWidthM": 1.389997524023056,
+            "baseDepthM": 1.2103814697265562,
+            "upperWidthM": 0.3284626764059067,
+            "upperDepthM": 0.37981231689452954,
+            "upperAspectXZ": 0.8648025927424513,
+            "upperHeightSpreadM": 0.061370315551757315,
+            "firstRingMaxM": 0.00862257957458512,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.6935162818431855,
+            "shoulderDepthM": 0.6776483154296926,
+            "shoulderMeanHeightM": 0.7270631330663508
+          }
+        },
+        {
+          "mound": 3,
+          "rawPeakM": 0.3600001335144043,
+          "base": {
+            "peakM": 0.2125089168548584,
+            "baseWidthM": 1.2040866017341614,
+            "baseDepthM": 1.048492431640625,
+            "upperWidthM": 0.44471704959869385,
+            "upperDepthM": 0.31287384033203125,
+            "upperAspectXZ": 1.4213941604281988,
+            "upperHeightSpreadM": 0.013588190078735352,
+            "firstRingMaxM": 0.0028510093688964844,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.748292863368988,
+            "shoulderDepthM": 0.5440521240234375,
+            "shoulderMeanHeightM": 0.1642736088145863
+          },
+          "early": {
+            "peakM": 0.053127288818359375,
+            "baseWidthM": 0.6622476577758789,
+            "baseDepthM": 0.5766677856445312,
+            "upperWidthM": 0.24459433555603027,
+            "upperDepthM": 0.17208099365234375,
+            "upperAspectXZ": 1.4213907670139658,
+            "upperHeightSpreadM": 0.0033969879150390625,
+            "firstRingMaxM": 0.0007128715515136719,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.41156113147735596,
+            "shoulderDepthM": 0.299224853515625,
+            "shoulderMeanHeightM": 0.04106842387806286
+          },
+          "late": {
+            "peakM": 1.6562615633010864,
+            "baseWidthM": 1.3244953155517578,
+            "baseDepthM": 1.1533432006835938,
+            "upperWidthM": 0.4891887307167053,
+            "upperDepthM": 0.3441619873046875,
+            "upperAspectXZ": 1.421390940201729,
+            "upperHeightSpreadM": 0.105904221534729,
+            "firstRingMaxM": 0.022220373153686523,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.8231222033500671,
+            "shoulderDepthM": 0.5984573364257812,
+            "shoulderMeanHeightM": 1.280323082750494
+          },
+          "pictured": {
+            "peakM": 0.8226317405700683,
+            "baseWidthM": 0.9801265335083007,
+            "baseDepthM": 0.8534719848632761,
+            "upperWidthM": 0.3619996452331542,
+            "upperDepthM": 0.2546798706054716,
+            "upperAspectXZ": 1.4213908793519583,
+            "upperHeightSpreadM": 0.052600460052490305,
+            "firstRingMaxM": 0.011036472320556712,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.6091104459762572,
+            "shoulderDepthM": 0.44285644531250057,
+            "shoulderMeanHeightM": 0.6359106601368297
+          }
+        }
+      ],
+      "after": [
+        {
+          "mound": 1,
+          "rawPeakM": 0.7200000286102295,
+          "base": {
+            "peakM": 0.48959994316101074,
+            "baseWidthM": 2.2987104654312134,
+            "baseDepthM": 2.0016708374023438,
+            "upperWidthM": 0.7078053951263428,
+            "upperDepthM": 0.3322296142578125,
+            "upperAspectXZ": 2.1304705081982274,
+            "upperHeightSpreadM": 0.07819414138793945,
+            "firstRingMaxM": 0.005699872970581055,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 1.5790282487869263,
+            "shoulderDepthM": 0.8797454833984375,
+            "shoulderMeanHeightM": 0.26868319511413574
+          },
+          "early": {
+            "peakM": 0.12240004539489746,
+            "baseWidthM": 1.2642908096313477,
+            "baseDepthM": 1.1009140014648438,
+            "upperWidthM": 0.38929295539855957,
+            "upperDepthM": 0.18273162841796875,
+            "upperAspectXZ": 2.130408177111603,
+            "upperHeightSpreadM": 0.019548654556274414,
+            "firstRingMaxM": 0.001425027847290039,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.8684655427932739,
+            "shoulderDepthM": 0.48386383056640625,
+            "shoulderMeanHeightM": 0.06717078252272173
+          },
+          "late": {
+            "peakM": 2.016479969024658,
+            "baseWidthM": 2.528581529855728,
+            "baseDepthM": 2.20184326171875,
+            "upperWidthM": 0.7785860300064087,
+            "upperDepthM": 0.36545562744140625,
+            "upperAspectXZ": 2.1304529785390702,
+            "upperHeightSpreadM": 0.32205259799957275,
+            "firstRingMaxM": 0.02347564697265625,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 1.7369310855865479,
+            "shoulderDepthM": 0.9677200317382812,
+            "shoulderMeanHeightM": 1.1066060824827715
+          },
+          "pictured": {
+            "peakM": 1.0315584087371827,
+            "baseWidthM": 1.8711503553390503,
+            "baseDepthM": 1.6293600463867222,
+            "upperWidthM": 0.576153631210327,
+            "upperDepthM": 0.27043914794921875,
+            "upperAspectXZ": 2.130437237283832,
+            "upperHeightSpreadM": 0.1647505474090578,
+            "firstRingMaxM": 0.012009325027465767,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 1.2853290033340452,
+            "shoulderDepthM": 0.7161148071289034,
+            "shoulderMeanHeightM": 0.5660997265035456
+          }
+        },
+        {
+          "mound": 2,
+          "rawPeakM": 0.5199999809265137,
+          "base": {
+            "peakM": 0.48880434036254883,
+            "baseWidthM": 1.7076136469841003,
+            "baseDepthM": 1.4869537353515625,
+            "upperWidthM": 0.40351681783795357,
+            "upperDepthM": 0.4665985107421875,
+            "upperAspectXZ": 0.8648051987909391,
+            "upperHeightSpreadM": 0.029097318649291992,
+            "firstRingMaxM": 0.004088163375854492,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.8519855886697769,
+            "shoulderDepthM": 0.832489013671875,
+            "shoulderMeanHeightM": 0.3447196266867898
+          },
+          "early": {
+            "peakM": 0.12220096588134766,
+            "baseWidthM": 0.9391874969005585,
+            "baseDepthM": 0.8178253173828125,
+            "upperWidthM": 0.2219342365860939,
+            "upperDepthM": 0.25662994384765625,
+            "upperAspectXZ": 0.8648025762646044,
+            "upperHeightSpreadM": 0.007274150848388672,
+            "firstRingMaxM": 0.0010221004486083984,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.4685920774936676,
+            "shoulderDepthM": 0.4578704833984375,
+            "shoulderMeanHeightM": 0.08617988499728116
+          },
+          "late": {
+            "peakM": 2.015445590019226,
+            "baseWidthM": 1.8783750534057617,
+            "baseDepthM": 1.635650634765625,
+            "upperWidthM": 0.44386848621070385,
+            "upperDepthM": 0.5132598876953125,
+            "upperAspectXZ": 0.8648026016679456,
+            "upperHeightSpreadM": 0.11997449398040771,
+            "firstRingMaxM": 0.01685643196105957,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.9371841698884964,
+            "shoulderDepthM": 0.915740966796875,
+            "shoulderMeanHeightM": 1.4213533184745095
+          },
+          "pictured": {
+            "peakM": 1.030958385467529,
+            "baseWidthM": 1.389997524023056,
+            "baseDepthM": 1.2103814697265562,
+            "upperWidthM": 0.3284626764059067,
+            "upperDepthM": 0.37981231689452954,
+            "upperAspectXZ": 0.8648025927424513,
+            "upperHeightSpreadM": 0.061370315551757315,
+            "firstRingMaxM": 0.00862257957458512,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.6935162818431855,
+            "shoulderDepthM": 0.6776483154296926,
+            "shoulderMeanHeightM": 0.7270631330663508
+          }
+        },
+        {
+          "mound": 3,
+          "rawPeakM": 0.3600001335144043,
+          "base": {
+            "peakM": 0.2125089168548584,
+            "baseWidthM": 1.2040866017341614,
+            "baseDepthM": 1.048492431640625,
+            "upperWidthM": 0.3638904094696045,
+            "upperDepthM": 0.25653076171875,
+            "upperAspectXZ": 1.4185059406971212,
+            "upperHeightSpreadM": 0.013588190078735352,
+            "firstRingMaxM": 0.0028510093688964844,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.8267348408699036,
+            "shoulderDepthM": 0.6043624877929688,
+            "shoulderMeanHeightM": 0.12741738015955145
+          },
+          "early": {
+            "peakM": 0.053127288818359375,
+            "baseWidthM": 0.6622476577758789,
+            "baseDepthM": 0.5766677856445312,
+            "upperWidthM": 0.20013964176177979,
+            "upperDepthM": 0.14109039306640625,
+            "upperAspectXZ": 1.41852069026118,
+            "upperHeightSpreadM": 0.0033969879150390625,
+            "firstRingMaxM": 0.0007128715515136719,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.4547041058540344,
+            "shoulderDepthM": 0.33240509033203125,
+            "shoulderMeanHeightM": 0.031854347749189896
+          },
+          "late": {
+            "peakM": 1.6562615633010864,
+            "baseWidthM": 1.3244953155517578,
+            "baseDepthM": 1.1533432006835938,
+            "upperWidthM": 0.4002794027328491,
+            "upperDepthM": 0.2821807861328125,
+            "upperAspectXZ": 1.418521112718326,
+            "upperHeightSpreadM": 0.105904221534729,
+            "firstRingMaxM": 0.022220373153686523,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.9094083309173584,
+            "shoulderDepthM": 0.664794921875,
+            "shoulderMeanHeightM": 0.9930713285099376
+          },
+          "pictured": {
+            "peakM": 0.8226317405700683,
+            "baseWidthM": 0.9801265335083007,
+            "baseDepthM": 0.8534719848632761,
+            "upperWidthM": 0.29620672702789297,
+            "upperDepthM": 0.2088137817382858,
+            "upperAspectXZ": 1.4185209642874055,
+            "upperHeightSpreadM": 0.052600460052490305,
+            "firstRingMaxM": 0.011036472320556712,
+            "shoulderSamples": 22,
+            "shoulderWidthM": 0.6729621338844299,
+            "shoulderDepthM": 0.4919522094726432,
+            "shoulderMeanHeightM": 0.4932384985143488
+          }
+        }
+      ]
+    }
+  },
+  "shelfRings": {
+    "before": {
+      "peakM": 0.8226317405700683,
+      "baseWidthM": 0.9801265335083007,
+      "baseDepthM": 0.8534719848632761,
+      "upperWidthM": 0.3619996452331542,
+      "upperDepthM": 0.2546798706054716,
+      "upperAspectXZ": 1.4213908793519583,
+      "upperHeightSpreadM": 0.052600460052490305,
+      "firstRingMaxM": 0.011036472320556712,
+      "shoulderSamples": 22,
+      "shoulderWidthM": 0.6091104459762572,
+      "shoulderDepthM": 0.44285644531250057,
+      "shoulderMeanHeightM": 0.6359106601368297
+    },
+    "after": {
+      "peakM": 0.8226317405700683,
+      "baseWidthM": 0.9801265335083007,
+      "baseDepthM": 0.8534719848632761,
+      "upperWidthM": 0.29620672702789297,
+      "upperDepthM": 0.2088137817382858,
+      "upperAspectXZ": 1.4185209642874055,
+      "upperHeightSpreadM": 0.052600460052490305,
+      "firstRingMaxM": 0.011036472320556712,
+      "shoulderSamples": 22,
+      "shoulderWidthM": 0.6729621338844299,
+      "shoulderDepthM": 0.4919522094726432,
+      "shoulderMeanHeightM": 0.4932384985143488
+    }
+  },
+  "shelf": {
+    "camera": [
+      1.62,
+      -1.85,
+      -83.5
+    ],
+    "eyeHeight": 1.65,
+    "target": [
+      0.89,
+      -3.23,
+      -87
+    ],
+    "fov": 44,
+    "groundY": -3.5,
+    "sceneTriangles": 69998,
+    "lamps": [
+      {
+        "position": [
+          -0.85,
+          -1.2000000000000002,
+          -85.5
+        ],
+        "candela": 45
+      },
+      {
+        "position": [
+          2.7,
+          -0.7999999999999998,
+          -88
+        ],
+        "candela": 26
+      },
+      {
+        "position": [
+          0.8,
+          -1.4,
+          -97.9
+        ],
+        "candela": 7
+      }
+    ],
+    "ambient": 0.72
+  },
+  "torch": {
+    "sample": 59,
+    "timeS": 2.4583333333333335,
+    "poseTick": 148,
+    "camera": [
+      -0.0868168410290513,
+      -1.85,
+      -94.67535211267605
+    ],
+    "eyeHeight": 1.65,
+    "target": [
+      -1.55,
+      -3.07,
+      -95.02
+    ],
+    "fov": 55,
+    "groundY": -3.5,
+    "torch": [
+      -0.6957160432984717,
+      -2.198572550965148,
+      -94.5657930781736
+    ],
+    "candela": 17.092826235651554,
+    "rangeM": 11.5,
+    "decay": 2,
+    "color": "ff9838",
+    "ambient": 0.2
+  },
+  "rig": {
+    "seed": 1922,
+    "tickHz": 60,
+    "hands": [
+      {
+        "root": "mpfb_hand_root_left",
+        "visibleMeshes": 3
+      },
+      {
+        "root": "mpfb_hand_root_right",
+        "visibleMeshes": 3
+      }
+    ],
+    "tools": [
+      {
+        "id": "torch",
+        "root": "hero_tool_torch",
+        "mounted": true
+      },
+      {
+        "id": "prybar",
+        "root": "hero_tool_prybar",
+        "mounted": true
+      }
+    ],
+    "light": "torch_carried_light",
+    "standInLight": false
+  },
+  "programs": {
+    "shelf": {
+      "linked": true,
+      "driftAttribute": 3,
+      "cacheKey": "escape-interior-drift-v4",
+      "webGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "torch": {
+      "linked": true,
+      "driftAttribute": 3,
+      "cacheKey": "escape-interior-drift-v4",
+      "webGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    }
+  },
+  "faults": [],
+  "controls": {
+    "shelfOriginalSHA256": "95665537ef885dff3f0c64f4632dea1d125fc2029dcac866f7e5789d1c3fa4cd",
+    "torchSample": 59,
+    "torchOriginalRGB8SHA256": "df46fd562e841cff0fd34e00eed15fbc5cb8adb716f0297c27d44fe63382790a"
+  }
+}
