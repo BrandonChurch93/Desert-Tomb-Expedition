@@ -1,15 +1,15 @@
 Decision needed: How many more hours of graphics work would you like before the next review?
 The build keeps running.
 
-Status 196 · December 6 · Phase 3: gallery look sample in progress. MEASURED by 9:13 PM MT: the unchanged controls registered no hits. In a fixed-position simulation the first click drew the pry bar without damage, and four deliberate presses defeated the scorpion. Nothing was installed or deployed.
+Status 197 · December 6 · Phase 3: gallery look sample, in progress. MEASURED by 9:53 PM MT: the pry bar touched the scorpion in none of 24 static comparisons. Nothing was installed or deployed.
 
-MEASURED at 8:58:07 PM MT: 41.15 graphics hours used, 0.00 left in the 36-hour review interval, 5.15 beyond review. No extension entered. Phase 3 build time: 75.31 hours. The test finished by the promised 9:13 PM MT; saving the record delayed this report. Next clock cutoff: 9:28 PM MT.
+MEASURED at 9:43:28 PM MT: 41.91 graphics hours used, 0.00 left in the 36-hour review interval, 5.91 beyond review. No extension entered. Phase 3 build time: 76.06 hours. Next clock checkpoint: 10:13 PM MT.
 
 What landed:
-- MEASURED: After the key pickup, the bar was on the belt. Drawing stowed the key and left the torch in the other hand.
-- MEASURED: Facing the creature at 2.11 m worked. Facing away or standing 3.58 m from its centre did not.
-- MEASURED: A held key, a look drag and a press one tick early caused no damage. Half a second between strikes worked.
-- UNKNOWN: whether the bar meets the moving shell on screen. The test measured input and game state, not visible contact.
+- MEASURED: With the bar drawn in inventory but not attached to the hand, both hands and bar were hidden by the desktop scene.
+- MEASURED: At 2.11 m from centre, the hand-mounted control still missed: 6.7 cm at reset; at least 47.2 cm during the five other poses.
+- MEASURED: Status 196 counted four hits in a test-only interaction. Those were damage events, not proof that the moving bar touched the creature.
+- UNKNOWN: whether a full swing makes visible contact in ordinary play. This test measured fixed poses, not pixels or a swing.
 
 Attached:
 - Desert Tomb Expedition - Work in Progress 3830 - Gallery Scorpion After It Emerges - 1280x720
@@ -17,9 +17,9 @@ Attached:
 - Desert Tomb Expedition - Work in Progress 3815 - Gallery of Kings - Standing View - 1280x720
 - Desert Tomb Expedition - Look Pick - 2720x1530
 - Desert Tomb Expedition - Preview 03 - Unified Nine-Area World Walk - 1280x720
-- Desert Tomb Expedition - Status 196 - Drawing the Pry Bar
+- Desert Tomb Expedition - Status 197 - Pry Bar Reach in the Gallery
 
-The stills and silent 33-second preview are earlier material, not proof of the strikes. Against the approved Look Pick, the near kings and painted pillars are visible; the far bays are still black.
+Only the written report is new. The stills and silent preview predate the test; the near kings and painted pillars are visible in the standing view, but the far bays remain black against the Look Pick.
 
 Phases remaining:
 | Phase | State | What you receive |
@@ -32,11 +32,11 @@ Phases remaining:
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Next: compare the bar tip with the moving creature, then verify a visible strike and defeat. No new barrier at the burial door.
-- Last ordinary walk: 0 of 16 gallery torches lit; three strikes missed; the player passed the undefeated scorpion.
-- The mask came through the locked lid from 3.05 m. No hands, carried mask or escape were visible; blade timing by eye remains unverified.
-- UNKNOWN: project score, lowest-scoring scene and completion ETA. Aim 9, minimum 7. Stand-ins remain; 0 clear, 0 parked, 0 Accepted by Brandon.
+- Next: a visible draw and a full swing, with contact and damage checked together. No barrier added at the burial door.
+- Last ordinary walk: 0/16 gallery torches lit; three strikes missed; the player passed the undefeated scorpion and took the mask through a locked lid.
+- No hands, carried mask or escape were visible; blade timing by eye is unverified. The start check had no saved verdict; all four picture checks passed.
+- UNKNOWN: project score, lowest-scoring scene and completion ETA. Aim 9; minimum 7. Stand-ins remain: 0 clear, 0 parked, 0 Accepted by Brandon.
 
 Renders / ElevenLabs credits: MEASURED: 0 new renders or sound calls. STATED: last recorded spend 2,085 of 3,000; none since the audio pause.
 
-Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Pry-bar test](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/scorpion/desktop-prybar-status196/README.md) · [Earlier desktop walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md)
+Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Pry-bar reach report](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/scorpion/desktop-prybar-reach-status197/README.md) · [Earlier desktop walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Private review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)

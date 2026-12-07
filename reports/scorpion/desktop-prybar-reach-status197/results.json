@@ -1,0 +1,1779 @@
+{
+  "testedMain": "2be55f071b64f81565c220aeb949e5a701dbdfe9",
+  "inputBlobs": {
+    "world/layout.json": "92288231f310e9a7ca3746005075e2e4f4e7bf74",
+    "config/showcase.json": "4c4d58dc7172dd4f612cd998cd2d6efcd0123a63",
+    "src/main.ts": "04282d97f31e2e2ec2d3e9a82ca529fb683a8923",
+    "src/core/engine.ts": "f7a3774e529fda5cf54df5ff2e7ee884b7b17273",
+    "src/scenes/blockout.ts": "6e38634254733e5b97d9638179a124479de08a46",
+    "src/scenes/mechanisms.ts": "be468725b140a7616eeed1751522b17a61f3c922",
+    "src/hands/tools.ts": "257882a5bd3c7e343c322e6edfc9f78d4c783d93",
+    "src/hands/models.ts": "d93ab3c9cd3745bce3a6a79a61bdb71e5054e91e",
+    "src/hands/heroLoader.ts": "9b2a3a7304a13a8b977004954e2351e5a13f23fb",
+    "src/creatures/scorpion.ts": "ed40d83b5db8c9bebb3fdbd589ff2e76de81a82f",
+    "src/creatures/scorpionLoader.ts": "6dc21bfe43dc82452e6b087c08d7c7b987d64458",
+    "src/walk/live-step.ts": "41125dd9db64db3c85db99e01c48992dd01cc268",
+    "public/assets/tools/prybar/prybar.glb": "1993e0ebaa22140ef2e164991d642ee2167b28a3",
+    "public/assets/creatures/scorpion/scorpion.glb": "41162577286d54af711d7a4d1b46a83e1297616e"
+  },
+  "seed": 1922,
+  "hz": 60,
+  "floorY": -3.5,
+  "eyeHeightM": 1.65,
+  "pitch": 0,
+  "stations": [
+    {
+      "name": "near",
+      "x": 0.561,
+      "z": -96.765,
+      "yaw": 0.232
+    },
+    {
+      "name": "far",
+      "x": 0,
+      "z": -95.22,
+      "yaw": 0
+    }
+  ],
+  "body": [
+    0,
+    -2.9,
+    -98.8
+  ],
+  "method": "Direct scene synchronizer check with ordinary and explicitly mounted controls. No moving player, bar swing, WebGL, screenshot or new walking test. Non-reset creature poses are controlled samples, not ordinary desktop observations.",
+  "toolChecks": {
+    "crateVisible": true,
+    "stowedVisible": false,
+    "drawnInventory": "main_hand",
+    "torch": "other_hand",
+    "key": "rides_at"
+  },
+  "geometry": {
+    "scorpionCanonical": 20,
+    "articulated": 34,
+    "scorpionTriangles": 15996,
+    "barTriangles": 4176,
+    "hookProbe": {
+      "vertex": 839,
+      "local": [
+        -0.0102155,
+        0.1285206,
+        0.0777761
+      ],
+      "definition": "first vertex at maximum local Z"
+    },
+    "chiselProbe": {
+      "vertex": 13,
+      "local": [
+        -0.0077159,
+        -0.2370603,
+        -0.0081123
+      ],
+      "definition": "first vertex at minimum local Y"
+    }
+  },
+  "calibration": {
+    "separated": {
+      "distance": 0.25,
+      "crossing": false
+    },
+    "crossing": {
+      "distance": 0,
+      "crossing": true
+    }
+  },
+  "placements": [
+    {
+      "kind": "desktop-unmounted",
+      "station": "near",
+      "centre": 2.11091117766712,
+      "visible": false,
+      "handsVisible": false,
+      "parent": "world tool group",
+      "origin": [
+        0.811,
+        -2.35,
+        -97.065
+      ],
+      "hook": [
+        0.8007845,
+        -2.2214794,
+        -96.9872239
+      ],
+      "chisel": [
+        0.8032841,
+        -2.5870603,
+        -97.0731123
+      ]
+    },
+    {
+      "kind": "posed-mounted",
+      "station": "near",
+      "centre": 2.11091117766712,
+      "visible": true,
+      "handsVisible": true,
+      "parent": "right hand mount",
+      "origin": [
+        0.6609155,
+        -2.0441573,
+        -97.3886497
+      ],
+      "hook": [
+        0.6289006,
+        -1.909054,
+        -97.3303988
+      ],
+      "chisel": [
+        0.6461054,
+        -2.2808713,
+        -97.3802815
+      ]
+    },
+    {
+      "kind": "desktop-unmounted",
+      "station": "far",
+      "centre": 3.5799999999999983,
+      "visible": false,
+      "handsVisible": false,
+      "parent": "world tool group",
+      "origin": [
+        0.25,
+        -2.35,
+        -95.52
+      ],
+      "hook": [
+        0.2397845,
+        -2.2214794,
+        -95.4422239
+      ],
+      "chisel": [
+        0.2422841,
+        -2.5870603,
+        -95.5281123
+      ]
+    },
+    {
+      "kind": "posed-mounted",
+      "station": "far",
+      "centre": 3.5799999999999983,
+      "visible": true,
+      "handsVisible": true,
+      "parent": "right hand mount",
+      "origin": [
+        0.2406309,
+        -2.0441573,
+        -95.8039681
+      ],
+      "hook": [
+        0.1960804,
+        -1.909054,
+        -95.7546389
+      ],
+      "chisel": [
+        0.2242935,
+        -2.2808713,
+        -95.7992293
+      ]
+    }
+  ],
+  "poses": [
+    {
+      "tick": 0,
+      "action": "reset",
+      "bodyWorld": [
+        0,
+        -2.9,
+        -98.8
+      ],
+      "yaw": 1.5707963
+    },
+    {
+      "tick": 120,
+      "action": "emerge",
+      "bodyWorld": [
+        0,
+        -2.9,
+        -98.8
+      ],
+      "yaw": 0.4631013
+    },
+    {
+      "tick": 240,
+      "action": "emerge",
+      "bodyWorld": [
+        0,
+        -2.9,
+        -98.8
+      ],
+      "yaw": 0.1447436
+    },
+    {
+      "tick": 270,
+      "action": "hiss",
+      "bodyWorld": [
+        0,
+        -2.9,
+        -98.8
+      ],
+      "yaw": 0.1447436
+    },
+    {
+      "tick": 300,
+      "action": "hiss",
+      "bodyWorld": [
+        0,
+        -2.9,
+        -98.8
+      ],
+      "yaw": 0.1447436
+    },
+    {
+      "tick": 327,
+      "action": "strike",
+      "bodyWorld": [
+        0,
+        -2.9,
+        -98.8
+      ],
+      "yaw": 0.1447436
+    }
+  ],
+  "rows": [
+    {
+      "tick": 0,
+      "action": "reset",
+      "station": "near",
+      "bar": "desktop-unmounted",
+      "effectiveVisible": false,
+      "surface": {
+        "part": "scorpion_leg_L1_tibia_mesh",
+        "meters": 0.3522022,
+        "onScorpion": [
+          0.5490557,
+          -2.2280521,
+          -97.3509903
+        ],
+        "onBar": [
+          0.8075369,
+          -2.2360001,
+          -97.1118864
+        ]
+      },
+      "hook": {
+        "part": "scorpion_leg_L1_tibia_mesh",
+        "meters": 0.4423948,
+        "onScorpion": [
+          0.545159,
+          -2.2272253,
+          -97.3482443
+        ],
+        "onBar": [
+          0.8007845,
+          -2.2214794,
+          -96.9872239
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_leg_L1_tibia_mesh",
+        "meters": 0.4088331,
+        "onScorpion": [
+          0.5077431,
+          -2.5508453,
+          -97.3532703
+        ],
+        "onBar": [
+          0.8032841,
+          -2.5870603,
+          -97.0731123
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 1.2627822,
+        "onScorpion": [
+          0.2165177,
+          -2.6368001,
+          -98.2012787
+        ],
+        "onBar": [
+          0.7923637,
+          -2.585561,
+          -97.0786057
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 0,
+      "action": "reset",
+      "station": "near",
+      "bar": "posed-mounted",
+      "effectiveVisible": true,
+      "surface": {
+        "part": "scorpion_leg_L1_tibia_mesh",
+        "meters": 0.0665468,
+        "onScorpion": [
+          0.5747329,
+          -2.2496942,
+          -97.4010531
+        ],
+        "onBar": [
+          0.6375116,
+          -2.258019,
+          -97.3806076
+        ]
+      },
+      "hook": {
+        "part": "scorpion_leg_L1_femur_mesh",
+        "meters": 0.281516,
+        "onScorpion": [
+          0.5396575,
+          -2.1682711,
+          -97.3943787
+        ],
+        "onBar": [
+          0.6289006,
+          -1.909054,
+          -97.3303988
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_leg_L1_tibia_mesh",
+        "meters": 0.077613,
+        "onScorpion": [
+          0.5728872,
+          -2.2711622,
+          -97.4041269
+        ],
+        "onBar": [
+          0.6461054,
+          -2.2808713,
+          -97.3802815
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 0.952373,
+        "onScorpion": [
+          0.2120389,
+          -2.3968,
+          -98.2332077
+        ],
+        "onBar": [
+          0.6380049,
+          -2.2797329,
+          -97.3894882
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 0,
+      "action": "reset",
+      "station": "far",
+      "bar": "desktop-unmounted",
+      "effectiveVisible": false,
+      "surface": {
+        "part": "scorpion_leg_L1_tibia_mesh",
+        "meters": 1.7768577,
+        "onScorpion": [
+          0.4943472,
+          -2.3416953,
+          -97.3249992
+        ],
+        "onBar": [
+          0.25,
+          -2.2360001,
+          -95.5681992
+        ]
+      },
+      "hook": {
+        "part": "scorpion_leg_L1_tibia_mesh",
+        "meters": 1.9036883,
+        "onScorpion": [
+          0.4959179,
+          -2.3336438,
+          -97.3252651
+        ],
+        "onBar": [
+          0.2397845,
+          -2.2214794,
+          -95.4422239
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_leg_L1_tibia_mesh",
+        "meters": 1.8182297,
+        "onScorpion": [
+          0.4777509,
+          -2.4858875,
+          -97.3281897
+        ],
+        "onBar": [
+          0.2422841,
+          -2.5870603,
+          -95.5281123
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 2.640461,
+        "onScorpion": [
+          0.1311902,
+          -2.6368001,
+          -98.1760025
+        ],
+        "onBar": [
+          0.25,
+          -2.2460272,
+          -95.5673218
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 0,
+      "action": "reset",
+      "station": "far",
+      "bar": "posed-mounted",
+      "effectiveVisible": true,
+      "surface": {
+        "part": "scorpion_leg_L1_tibia_mesh",
+        "meters": 1.5242271,
+        "onScorpion": [
+          0.51781,
+          -2.221422,
+          -97.3289719
+        ],
+        "onBar": [
+          0.2711997,
+          -1.9447751,
+          -95.8504868
+        ]
+      },
+      "hook": {
+        "part": "scorpion_leg_L1_tibia_mesh",
+        "meters": 1.6367453,
+        "onScorpion": [
+          0.4929388,
+          -2.2166266,
+          -97.3345785
+        ],
+        "onBar": [
+          0.1960804,
+          -1.909054,
+          -95.7546389
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_leg_L1_tibia_mesh",
+        "meters": 1.5501238,
+        "onScorpion": [
+          0.4864147,
+          -2.3823585,
+          -97.323656
+        ],
+        "onBar": [
+          0.2242935,
+          -2.2808713,
+          -95.7992293
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 2.3943374,
+        "onScorpion": [
+          0.1311902,
+          -2.6368001,
+          -98.1760025
+        ],
+        "onBar": [
+          0.2185274,
+          -2.2797329,
+          -95.810051
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 120,
+      "action": "emerge",
+      "station": "near",
+      "bar": "desktop-unmounted",
+      "effectiveVisible": false,
+      "surface": {
+        "part": "scorpion_chelicera_jaw_L",
+        "meters": 0.7893512,
+        "onScorpion": [
+          0.4093956,
+          -2.9755194,
+          -97.6481171
+        ],
+        "onBar": [
+          0.7923637,
+          -2.585561,
+          -97.0786057
+        ]
+      },
+      "hook": {
+        "part": "scorpion_chelicera_jaw_L",
+        "meters": 1.0763556,
+        "onScorpion": [
+          0.4093956,
+          -2.9755194,
+          -97.6481171
+        ],
+        "onBar": [
+          0.8007845,
+          -2.2214794,
+          -96.9872239
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_chelicera_jaw_L",
+        "meters": 0.7979218,
+        "onScorpion": [
+          0.4093956,
+          -2.9755194,
+          -97.6481171
+        ],
+        "onBar": [
+          0.8032841,
+          -2.5870603,
+          -97.0731123
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 1.4849413,
+        "onScorpion": [
+          0.1489616,
+          -2.4084489,
+          -98.4320668
+        ],
+        "onBar": [
+          0.8083475,
+          -2.2460487,
+          -97.1115036
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 120,
+      "action": "emerge",
+      "station": "near",
+      "bar": "posed-mounted",
+      "effectiveVisible": true,
+      "surface": {
+        "part": "scorpion_claw_upper_mesh_L",
+        "meters": 0.7735844,
+        "onScorpion": [
+          0.1562429,
+          -2.7938507,
+          -97.7088957
+        ],
+        "onBar": [
+          0.6380049,
+          -2.2797329,
+          -97.3894882
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_upper_mesh_L",
+        "meters": 1.0571685,
+        "onScorpion": [
+          0.0815459,
+          -2.7387507,
+          -97.6904147
+        ],
+        "onBar": [
+          0.6289006,
+          -1.909054,
+          -97.3303988
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_chelicera_jaw_L",
+        "meters": 0.7812192,
+        "onScorpion": [
+          0.4093956,
+          -2.9755194,
+          -97.6481171
+        ],
+        "onBar": [
+          0.6461054,
+          -2.2808713,
+          -97.3802815
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 1.144968,
+        "onScorpion": [
+          0.1657294,
+          -1.9275601,
+          -98.4654978
+        ],
+        "onBar": [
+          0.6772052,
+          -1.9345766,
+          -97.4411469
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 120,
+      "action": "emerge",
+      "station": "far",
+      "bar": "desktop-unmounted",
+      "effectiveVisible": false,
+      "surface": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.9545518,
+        "onScorpion": [
+          -0.7162024,
+          -2.3581107,
+          -95.5860672
+        ],
+        "onBar": [
+          0.2360355,
+          -2.364949,
+          -95.5199966
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.9762132,
+        "onScorpion": [
+          -0.7187546,
+          -2.355305,
+          -95.5698396
+        ],
+        "onBar": [
+          0.2397845,
+          -2.2214794,
+          -95.4422239
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.9862977,
+        "onScorpion": [
+          -0.7230998,
+          -2.3917525,
+          -95.5798035
+        ],
+        "onBar": [
+          0.2422841,
+          -2.5870603,
+          -95.5281123
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 2.7881621,
+        "onScorpion": [
+          -0.1907097,
+          -2.4070117,
+          -98.3159943
+        ],
+        "onBar": [
+          0.25,
+          -2.2360001,
+          -95.5681992
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 120,
+      "action": "emerge",
+      "station": "far",
+      "bar": "posed-mounted",
+      "effectiveVisible": true,
+      "surface": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.8881844,
+        "onScorpion": [
+          -0.6481332,
+          -2.410665,
+          -95.9624452
+        ],
+        "onBar": [
+          0.2166394,
+          -2.2803183,
+          -95.8073654
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.970252,
+        "onScorpion": [
+          -0.6922883,
+          -2.257576,
+          -95.9299164
+        ],
+        "onBar": [
+          0.1960804,
+          -1.909054,
+          -95.7546389
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.8969817,
+        "onScorpion": [
+          -0.6493744,
+          -2.4094741,
+          -95.9565248
+        ],
+        "onBar": [
+          0.2242935,
+          -2.2808713,
+          -95.7992293
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 2.5359106,
+        "onScorpion": [
+          -0.1622239,
+          -2.1666479,
+          -98.3397446
+        ],
+        "onBar": [
+          0.2718333,
+          -1.9348274,
+          -95.8520355
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 240,
+      "action": "emerge",
+      "station": "near",
+      "bar": "desktop-unmounted",
+      "effectiveVisible": false,
+      "surface": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.6533858,
+        "onScorpion": [
+          0.9471198,
+          -2.8306685,
+          -97.6725103
+        ],
+        "onBar": [
+          0.8186823,
+          -2.5849442,
+          -97.0808716
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.9208842,
+        "onScorpion": [
+          0.9852202,
+          -2.7600627,
+          -97.7110604
+        ],
+        "onBar": [
+          0.8007845,
+          -2.2214794,
+          -96.9872239
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.6626588,
+        "onScorpion": [
+          0.9334338,
+          -2.8320282,
+          -97.6749167
+        ],
+        "onBar": [
+          0.8032841,
+          -2.5870603,
+          -97.0731123
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 1.4505445,
+        "onScorpion": [
+          0.2976233,
+          -2.4079738,
+          -98.4594727
+        ],
+        "onBar": [
+          0.8083475,
+          -2.2460487,
+          -97.1115036
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 240,
+      "action": "emerge",
+      "station": "near",
+      "bar": "posed-mounted",
+      "effectiveVisible": true,
+      "surface": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.6221844,
+        "onScorpion": [
+          0.7719743,
+          -2.7295657,
+          -97.7992354
+        ],
+        "onBar": [
+          0.6490335,
+          -2.279459,
+          -97.3876495
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.9552571,
+        "onScorpion": [
+          0.8029539,
+          -2.7260079,
+          -97.7938726
+        ],
+        "onBar": [
+          0.6289006,
+          -1.909054,
+          -97.3303988
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.6266489,
+        "onScorpion": [
+          0.7702346,
+          -2.7297655,
+          -97.7995366
+        ],
+        "onBar": [
+          0.6461054,
+          -2.2808713,
+          -97.3802815
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 1.1181101,
+        "onScorpion": [
+          0.2608325,
+          -1.9270172,
+          -98.4790475
+        ],
+        "onBar": [
+          0.68023,
+          -1.9348274,
+          -97.4426041
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 240,
+      "action": "emerge",
+      "station": "far",
+      "bar": "desktop-unmounted",
+      "effectiveVisible": false,
+      "surface": {
+        "part": "scorpion_leg_L0_tibia_mesh",
+        "meters": 1.6645502,
+        "onScorpion": [
+          -0.5223813,
+          -2.2045096,
+          -97.0430437
+        ],
+        "onBar": [
+          0.2468603,
+          -2.2360001,
+          -95.5672379
+        ]
+      },
+      "hook": {
+        "part": "scorpion_leg_L0_tibia_mesh",
+        "meters": 1.7722245,
+        "onScorpion": [
+          -0.5484802,
+          -2.2003016,
+          -97.0293503
+        ],
+        "onBar": [
+          0.2397845,
+          -2.2214794,
+          -95.4422239
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_leg_L0_tibia_mesh",
+        "meters": 1.7294701,
+        "onScorpion": [
+          -0.5479141,
+          -2.4175391,
+          -97.0571369
+        ],
+        "onBar": [
+          0.2422841,
+          -2.5870603,
+          -95.5281123
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 2.8467614,
+        "onScorpion": [
+          -0.0261103,
+          -2.4084487,
+          -98.396286
+        ],
+        "onBar": [
+          0.25,
+          -2.2360001,
+          -95.5681992
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 240,
+      "action": "emerge",
+      "station": "far",
+      "bar": "posed-mounted",
+      "effectiveVisible": true,
+      "surface": {
+        "part": "scorpion_leg_L0_tibia_mesh",
+        "meters": 1.4401278,
+        "onScorpion": [
+          -0.5179873,
+          -2.2052181,
+          -97.0453491
+        ],
+        "onBar": [
+          0.2185274,
+          -2.2797329,
+          -95.810051
+        ]
+      },
+      "hook": {
+        "part": "scorpion_leg_L0_femur_mesh",
+        "meters": 1.5038032,
+        "onScorpion": [
+          -0.5190214,
+          -2.1920653,
+          -97.0469073
+        ],
+        "onBar": [
+          0.1960804,
+          -1.909054,
+          -95.7546389
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_leg_L0_tibia_mesh",
+        "meters": 1.4524182,
+        "onScorpion": [
+          -0.5179873,
+          -2.2052181,
+          -97.0453491
+        ],
+        "onBar": [
+          0.2242935,
+          -2.2808713,
+          -95.7992293
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 2.5839296,
+        "onScorpion": [
+          -0.0200105,
+          -2.1679947,
+          -98.4088211
+        ],
+        "onBar": [
+          0.2718333,
+          -1.9348274,
+          -95.8520355
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 270,
+      "action": "hiss",
+      "station": "near",
+      "bar": "desktop-unmounted",
+      "effectiveVisible": false,
+      "surface": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.5247337,
+        "onScorpion": [
+          0.9444391,
+          -2.6468928,
+          -97.5865326
+        ],
+        "onBar": [
+          0.8186823,
+          -2.5849442,
+          -97.0808716
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_forearm_mesh_R",
+        "meters": 0.6929862,
+        "onScorpion": [
+          1.4119045,
+          -2.4086635,
+          -97.255038
+        ],
+        "onBar": [
+          0.8007845,
+          -2.2214794,
+          -96.9872239
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.5358219,
+        "onScorpion": [
+          0.9444391,
+          -2.6468928,
+          -97.5865326
+        ],
+        "onBar": [
+          0.8032841,
+          -2.5870603,
+          -97.0731123
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 1.4886832,
+        "onScorpion": [
+          0.3077356,
+          -2.6121039,
+          -98.4859467
+        ],
+        "onBar": [
+          0.7923637,
+          -2.585561,
+          -97.0786057
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 270,
+      "action": "hiss",
+      "station": "near",
+      "bar": "posed-mounted",
+      "effectiveVisible": true,
+      "surface": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.4803197,
+        "onScorpion": [
+          0.8590592,
+          -2.6084886,
+          -97.67231
+        ],
+        "onBar": [
+          0.6633477,
+          -2.2796562,
+          -97.3820114
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.7945634,
+        "onScorpion": [
+          0.938134,
+          -2.5400271,
+          -97.7013148
+        ],
+        "onBar": [
+          0.6289006,
+          -1.909054,
+          -97.3303988
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.4875725,
+        "onScorpion": [
+          0.8450964,
+          -2.6121507,
+          -97.6775752
+        ],
+        "onBar": [
+          0.6461054,
+          -2.2808713,
+          -97.3802815
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 1.1757337,
+        "onScorpion": [
+          0.2904371,
+          -2.3732538,
+          -98.5087738
+        ],
+        "onBar": [
+          0.6380049,
+          -2.2797329,
+          -97.3894882
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 270,
+      "action": "hiss",
+      "station": "far",
+      "bar": "desktop-unmounted",
+      "effectiveVisible": false,
+      "surface": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.9505875,
+        "onScorpion": [
+          -0.679233,
+          -1.9865494,
+          -95.6983788
+        ],
+        "onBar": [
+          0.2390587,
+          -2.1493349,
+          -95.5143738
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.9805816,
+        "onScorpion": [
+          -0.6867318,
+          -1.9871329,
+          -95.6617451
+        ],
+        "onBar": [
+          0.2397845,
+          -2.2214794,
+          -95.4422239
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 1.102575,
+        "onScorpion": [
+          -0.6806638,
+          -2.0138323,
+          -95.7158585
+        ],
+        "onBar": [
+          0.2422841,
+          -2.5870603,
+          -95.5281123
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 2.88957,
+        "onScorpion": [
+          -0.0342967,
+          -2.6109979,
+          -98.4196167
+        ],
+        "onBar": [
+          0.25,
+          -2.2460272,
+          -95.5673218
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 270,
+      "action": "hiss",
+      "station": "far",
+      "bar": "posed-mounted",
+      "effectiveVisible": true,
+      "surface": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.8751553,
+        "onScorpion": [
+          -0.6756492,
+          -1.9944992,
+          -95.7232971
+        ],
+        "onBar": [
+          0.1947342,
+          -1.9093832,
+          -95.7562332
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.8764678,
+        "onScorpion": [
+          -0.6756492,
+          -1.9944992,
+          -95.7232971
+        ],
+        "onBar": [
+          0.1960804,
+          -1.909054,
+          -95.7546389
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.9472107,
+        "onScorpion": [
+          -0.6806638,
+          -2.0138323,
+          -95.7158585
+        ],
+        "onBar": [
+          0.2242935,
+          -2.2808713,
+          -95.7992293
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 2.6426293,
+        "onScorpion": [
+          -0.0342967,
+          -2.6109979,
+          -98.4196167
+        ],
+        "onBar": [
+          0.2185274,
+          -2.2797329,
+          -95.810051
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 300,
+      "action": "hiss",
+      "station": "near",
+      "bar": "desktop-unmounted",
+      "effectiveVisible": false,
+      "surface": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.5160062,
+        "onScorpion": [
+          0.9386694,
+          -2.6419024,
+          -97.579491
+        ],
+        "onBar": [
+          0.8186823,
+          -2.5849442,
+          -97.0808716
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_forearm_mesh_R",
+        "meters": 0.6619687,
+        "onScorpion": [
+          1.3962625,
+          -2.3908492,
+          -97.2215794
+        ],
+        "onBar": [
+          0.8007845,
+          -2.2214794,
+          -96.9872239
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.5269692,
+        "onScorpion": [
+          0.9364327,
+          -2.6427433,
+          -97.5799332
+        ],
+        "onBar": [
+          0.8032841,
+          -2.5870603,
+          -97.0731123
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 1.4877581,
+        "onScorpion": [
+          0.3078749,
+          -2.6132991,
+          -98.484993
+        ],
+        "onBar": [
+          0.7923637,
+          -2.585561,
+          -97.0786057
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 300,
+      "action": "hiss",
+      "station": "near",
+      "bar": "posed-mounted",
+      "effectiveVisible": true,
+      "surface": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.4722522,
+        "onScorpion": [
+          0.865279,
+          -2.6020823,
+          -97.6618101
+        ],
+        "onBar": [
+          0.6633477,
+          -2.2796562,
+          -97.3820114
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.7853602,
+        "onScorpion": [
+          0.9365355,
+          -2.5343652,
+          -97.6925278
+        ],
+        "onBar": [
+          0.6289006,
+          -1.909054,
+          -97.3303988
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.4798344,
+        "onScorpion": [
+          0.8516166,
+          -2.6059364,
+          -97.667229
+        ],
+        "onBar": [
+          0.6461054,
+          -2.2808713,
+          -97.3802815
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 1.1740842,
+        "onScorpion": [
+          0.2906922,
+          -2.374366,
+          -98.5070267
+        ],
+        "onBar": [
+          0.6380049,
+          -2.2797329,
+          -97.3894882
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 300,
+      "action": "hiss",
+      "station": "far",
+      "bar": "desktop-unmounted",
+      "effectiveVisible": false,
+      "surface": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.8943315,
+        "onScorpion": [
+          -0.6383263,
+          -2.0312187,
+          -95.6411534
+        ],
+        "onBar": [
+          0.2390587,
+          -2.1493349,
+          -95.5143738
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.9186683,
+        "onScorpion": [
+          -0.6438921,
+          -2.0263072,
+          -95.6002584
+        ],
+        "onBar": [
+          0.2397845,
+          -2.2214794,
+          -95.4422239
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 1.0319819,
+        "onScorpion": [
+          -0.6357395,
+          -2.0746274,
+          -95.7055206
+        ],
+        "onBar": [
+          0.2422841,
+          -2.5870603,
+          -95.5281123
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 2.8887655,
+        "onScorpion": [
+          -0.0341569,
+          -2.6122477,
+          -98.4186554
+        ],
+        "onBar": [
+          0.25,
+          -2.2460272,
+          -95.5673218
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 300,
+      "action": "hiss",
+      "station": "far",
+      "bar": "posed-mounted",
+      "effectiveVisible": true,
+      "surface": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.839796,
+        "onScorpion": [
+          -0.6323156,
+          -2.0488888,
+          -95.7139946
+        ],
+        "onBar": [
+          0.1947342,
+          -1.9093832,
+          -95.7562332
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.8410979,
+        "onScorpion": [
+          -0.6322718,
+          -2.0491326,
+          -95.713941
+        ],
+        "onBar": [
+          0.1960804,
+          -1.909054,
+          -95.7546389
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 0.8890273,
+        "onScorpion": [
+          -0.631206,
+          -2.0550568,
+          -95.7126389
+        ],
+        "onBar": [
+          0.2242935,
+          -2.2808713,
+          -95.7992293
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 2.6418237,
+        "onScorpion": [
+          -0.0341569,
+          -2.6122477,
+          -98.4186554
+        ],
+        "onBar": [
+          0.2185274,
+          -2.2797329,
+          -95.810051
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 327,
+      "action": "strike",
+      "station": "near",
+      "bar": "desktop-unmounted",
+      "effectiveVisible": false,
+      "surface": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.5711691,
+        "onScorpion": [
+          0.9777361,
+          -2.6767032,
+          -97.6217194
+        ],
+        "onBar": [
+          0.8186823,
+          -2.5849442,
+          -97.0808716
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.8002152,
+        "onScorpion": [
+          1.0042127,
+          -2.6681302,
+          -97.619256
+        ],
+        "onBar": [
+          0.8007845,
+          -2.2214794,
+          -96.9872239
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.582613,
+        "onScorpion": [
+          0.9767262,
+          -2.6769216,
+          -97.6220027
+        ],
+        "onBar": [
+          0.8032841,
+          -2.5870603,
+          -97.0731123
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 1.4846144,
+        "onScorpion": [
+          0.3083488,
+          -2.6174288,
+          -98.4817429
+        ],
+        "onBar": [
+          0.7923637,
+          -2.585561,
+          -97.0786057
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 327,
+      "action": "strike",
+      "station": "near",
+      "bar": "posed-mounted",
+      "effectiveVisible": true,
+      "surface": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.5227683,
+        "onScorpion": [
+          0.8376354,
+          -2.6456158,
+          -97.7121387
+        ],
+        "onBar": [
+          0.6633477,
+          -2.2796562,
+          -97.3820114
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.8389289,
+        "onScorpion": [
+          0.9013717,
+          -2.5819775,
+          -97.7507976
+        ],
+        "onBar": [
+          0.6289006,
+          -1.909054,
+          -97.3303988
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_upper_mesh_R",
+        "meters": 0.5287668,
+        "onScorpion": [
+          0.8225385,
+          -2.6490085,
+          -97.7163481
+        ],
+        "onBar": [
+          0.6461054,
+          -2.2808713,
+          -97.3802815
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 1.1684529,
+        "onScorpion": [
+          0.2915641,
+          -2.3782315,
+          -98.5010452
+        ],
+        "onBar": [
+          0.6380049,
+          -2.2797329,
+          -97.3894882
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 327,
+      "action": "strike",
+      "station": "far",
+      "bar": "desktop-unmounted",
+      "effectiveVisible": false,
+      "surface": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 1.6445966,
+        "onScorpion": [
+          -1.3534181,
+          -2.0683789,
+          -95.9222031
+        ],
+        "onBar": [
+          0.2390539,
+          -2.1686969,
+          -95.5238724
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 1.6702397,
+        "onScorpion": [
+          -1.3644554,
+          -2.0549477,
+          -95.8762541
+        ],
+        "onBar": [
+          0.2397845,
+          -2.2214794,
+          -95.4422239
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 1.7181991,
+        "onScorpion": [
+          -1.2983371,
+          -2.2385426,
+          -96.2042999
+        ],
+        "onBar": [
+          0.2422841,
+          -2.5870603,
+          -95.5281123
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 2.8860469,
+        "onScorpion": [
+          -0.0336814,
+          -2.6165659,
+          -98.41539
+        ],
+        "onBar": [
+          0.25,
+          -2.2460272,
+          -95.5673218
+        ]
+      },
+      "intersections": []
+    },
+    {
+      "tick": 327,
+      "action": "strike",
+      "station": "far",
+      "bar": "posed-mounted",
+      "effectiveVisible": true,
+      "surface": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 1.5530751,
+        "onScorpion": [
+          -1.261154,
+          -2.1575202,
+          -96.2705042
+        ],
+        "onBar": [
+          0.2160045,
+          -2.258019,
+          -95.8015213
+        ]
+      },
+      "hook": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 1.5622856,
+        "onScorpion": [
+          -1.2720208,
+          -2.1455114,
+          -96.2337036
+        ],
+        "onBar": [
+          0.1960804,
+          -1.909054,
+          -95.7546389
+        ]
+      },
+      "chisel": {
+        "part": "scorpion_claw_palm_mesh_L",
+        "meters": 1.5632726,
+        "onScorpion": [
+          -1.2592708,
+          -2.1596013,
+          -96.2768819
+        ],
+        "onBar": [
+          0.2242935,
+          -2.2808713,
+          -95.7992293
+        ]
+      },
+      "carapace": {
+        "part": "scorpion_carapace",
+        "meters": 2.6391016,
+        "onScorpion": [
+          -0.0336814,
+          -2.6165659,
+          -98.41539
+        ],
+        "onBar": [
+          0.2185274,
+          -2.2797329,
+          -95.810051
+        ]
+      },
+      "intersections": []
+    }
+  ]
+}
