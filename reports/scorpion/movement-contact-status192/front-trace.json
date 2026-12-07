@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "gameplayVerified": false,
+  "toleranceM": 0.000002,
+  "note": "Only the two failed head-on cases; earliest overlap above tolerance and worst tested segment, split by forward hold and backing away. Raw gaps saturate at minus the radius.",
+  "cases": [
+    {
+      "name": "front",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 168,
+      "stepM": 0.0216667,
+      "start": [
+        0,
+        -95.8
+      ],
+      "endOfHold": [
+        -0.1294649,
+        -98.0235708
+      ],
+      "target": [
+        0,
+        -98.8
+      ],
+      "targetErrorM": 0.7871489,
+      "forwardProgressM": 2.2235708,
+      "first": {
+        "tick": 67,
+        "part": "scorpion_leg_L2_tibia_mesh",
+        "at": [
+          0,
+          -97.2349325
+        ],
+        "fromStartM": 1.4349325,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 72,
+      "parts": [
+        "scorpion_leg_L2_tibia_mesh",
+        "scorpion_leg_L2_femur_mesh",
+        "scorpion_leg_L1_femur_mesh",
+        "scorpion_carapace"
+      ],
+      "postTouchTravelM": 0.9371967,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": -0.2,
+      "maxSweptMeshPenetrationM": 0.2,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0216667,
+        "travelM": 0.4779248,
+        "contactTicks": 12
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0,
+      "trace": {
+        "hold": {
+          "maxDepthM": 0.2,
+          "first": {
+            "tick": 88,
+            "subsegment": 3,
+            "from": [
+              0.0874166,
+              -97.648639
+            ],
+            "to": [
+              0.0900639,
+              -97.6699764
+            ],
+            "projectedTrianglePart": "scorpion_leg_L1_femur_mesh",
+            "overlapM": 0.0082327,
+            "hullGapM": -0.013649,
+            "startHullGapM": -0.0068245,
+            "sweepHitParts": [
+              "scorpion_leg_L2_femur_mesh"
+            ]
+          },
+          "worst": {
+            "tick": 137,
+            "subsegment": 3,
+            "from": [
+              -0.1114707,
+              -98.0134406
+            ],
+            "to": [
+              -0.1201914,
+              -98.0179255
+            ],
+            "projectedTrianglePart": "scorpion_leg_L2_femur_mesh",
+            "overlapM": 0.2,
+            "hullGapM": -0.2,
+            "startHullGapM": -0.2,
+            "sweepHitParts": [
+              "scorpion_carapace"
+            ]
+          }
+        },
+        "reverse": {
+          "maxDepthM": 0.2,
+          "first": {
+            "tick": 139,
+            "subsegment": 1,
+            "from": [
+              -0.1294649,
+              -98.0235708
+            ],
+            "to": [
+              -0.1294649,
+              -98.0019042
+            ],
+            "projectedTrianglePart": "scorpion_leg_L2_femur_mesh",
+            "overlapM": 0.2,
+            "hullGapM": -0.2,
+            "startHullGapM": -0.2,
+            "sweepHitParts": []
+          },
+          "worst": {
+            "tick": 139,
+            "subsegment": 1,
+            "from": [
+              -0.1294649,
+              -98.0235708
+            ],
+            "to": [
+              -0.1294649,
+              -98.0019042
+            ],
+            "projectedTrianglePart": "scorpion_leg_L2_femur_mesh",
+            "overlapM": 0.2,
+            "hullGapM": -0.2,
+            "startHullGapM": -0.2,
+            "sweepHitParts": []
+          }
+        }
+      }
+    },
+    {
+      "name": "front",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 84,
+      "stepM": 0.0433333,
+      "start": [
+        0,
+        -95.8
+      ],
+      "endOfHold": [
+        -0.1219738,
+        -98.0182824
+      ],
+      "target": [
+        0,
+        -98.8
+      ],
+      "targetErrorM": 0.7911764,
+      "forwardProgressM": 2.2182824,
+      "first": {
+        "tick": 34,
+        "part": "scorpion_leg_L2_tibia_mesh",
+        "at": [
+          0,
+          -97.2349325
+        ],
+        "fromStartM": 1.4349325,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 36,
+      "parts": [
+        "scorpion_leg_L2_tibia_mesh",
+        "scorpion_leg_L2_femur_mesh",
+        "scorpion_leg_L1_femur_mesh",
+        "scorpion_carapace"
+      ],
+      "postTouchTravelM": 0.928745,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": -0.2,
+      "maxSweptMeshPenetrationM": 0.2,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0433333,
+        "travelM": 0.4798295,
+        "contactTicks": 7
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0,
+      "trace": {
+        "hold": {
+          "maxDepthM": 0.2,
+          "first": {
+            "tick": 44,
+            "subsegment": 3,
+            "from": [
+              0.0847692,
+              -97.6273
+            ],
+            "to": [
+              0.0900639,
+              -97.6699764
+            ],
+            "projectedTrianglePart": "scorpion_leg_L1_femur_mesh",
+            "overlapM": 0.0082327,
+            "hullGapM": -0.013649,
+            "startHullGapM": 0,
+            "sweepHitParts": [
+              "scorpion_leg_L2_femur_mesh"
+            ]
+          },
+          "worst": {
+            "tick": 69,
+            "subsegment": 3,
+            "from": [
+              -0.105479,
+              -98.0104845
+            ],
+            "to": [
+              -0.1219738,
+              -98.0182824
+            ],
+            "projectedTrianglePart": "scorpion_leg_L2_femur_mesh",
+            "overlapM": 0.2,
+            "hullGapM": -0.2,
+            "startHullGapM": -0.2,
+            "sweepHitParts": [
+              "scorpion_carapace"
+            ]
+          }
+        },
+        "reverse": {
+          "maxDepthM": 0.2,
+          "first": {
+            "tick": 70,
+            "subsegment": 1,
+            "from": [
+              -0.1219738,
+              -98.0182824
+            ],
+            "to": [
+              -0.1219738,
+              -97.9749491
+            ],
+            "projectedTrianglePart": "scorpion_leg_L2_femur_mesh",
+            "overlapM": 0.2,
+            "hullGapM": -0.2,
+            "startHullGapM": -0.2,
+            "sweepHitParts": []
+          },
+          "worst": {
+            "tick": 70,
+            "subsegment": 1,
+            "from": [
+              -0.1219738,
+              -98.0182824
+            ],
+            "to": [
+              -0.1219738,
+              -97.9749491
+            ],
+            "projectedTrianglePart": "scorpion_leg_L2_femur_mesh",
+            "overlapM": 0.2,
+            "hullGapM": -0.2,
+            "startHullGapM": -0.2,
+            "sweepHitParts": []
+          }
+        }
+      }
+    }
+  ]
+}

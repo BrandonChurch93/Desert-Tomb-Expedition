@@ -1,0 +1,899 @@
+{
+  "version": 1,
+  "gameplayVerified": false,
+  "animatedPoseTested": false,
+  "installed": false,
+  "method": "Fixed emerged hero geometry, in-memory candidate at the live moveTo call; ordinary movement inputs in Node, no browser or new walk.",
+  "seed": 1922,
+  "glbSha256": "9271b7daecd1cd89485c83a8eb1481fdc589cea91db91df8dcbcd9f3e85c15c8",
+  "tickHz": 60,
+  "walkMps": 1.3,
+  "runMps": 2.6,
+  "radiusM": 0.2,
+  "activeParts": 30,
+  "retainedLayoutColliders": 263,
+  "toleranceM": 0.000002,
+  "checks": {
+    "firstContactMatches": 12,
+    "firstContactComparisons": 12,
+    "openLanePasses": 4,
+    "openLaneCases": 4,
+    "maximumSweptMeshPenetrationM": 0.2,
+    "minimumHullGapM": -0.2,
+    "maximumStepExcessM": 0,
+    "burialRoundTrips": 2,
+    "setbackCount": 0
+  },
+  "priorChecks": [
+    {
+      "name": "front",
+      "speed": "walk",
+      "match": true,
+      "firstDistanceDeltaM": 0.0000025
+    },
+    {
+      "name": "diagonal",
+      "speed": "walk",
+      "match": true,
+      "firstDistanceDeltaM": -3e-7
+    },
+    {
+      "name": "leftLaneIn",
+      "speed": "walk",
+      "match": true,
+      "firstDistanceDeltaM": null
+    },
+    {
+      "name": "leftLaneOut",
+      "speed": "walk",
+      "match": true,
+      "firstDistanceDeltaM": null
+    },
+    {
+      "name": "rightLaneIn",
+      "speed": "walk",
+      "match": true,
+      "firstDistanceDeltaM": -0.0000032
+    },
+    {
+      "name": "rightLaneOut",
+      "speed": "walk",
+      "match": true,
+      "firstDistanceDeltaM": -0.0000032
+    },
+    {
+      "name": "front",
+      "speed": "run",
+      "match": true,
+      "firstDistanceDeltaM": 0.0000025
+    },
+    {
+      "name": "diagonal",
+      "speed": "run",
+      "match": true,
+      "firstDistanceDeltaM": -3e-7
+    },
+    {
+      "name": "leftLaneIn",
+      "speed": "run",
+      "match": true,
+      "firstDistanceDeltaM": null
+    },
+    {
+      "name": "leftLaneOut",
+      "speed": "run",
+      "match": true,
+      "firstDistanceDeltaM": null
+    },
+    {
+      "name": "rightLaneIn",
+      "speed": "run",
+      "match": true,
+      "firstDistanceDeltaM": -0.0000032
+    },
+    {
+      "name": "rightLaneOut",
+      "speed": "run",
+      "match": true,
+      "firstDistanceDeltaM": -0.0000032
+    }
+  ],
+  "cases": [
+    {
+      "name": "front",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 168,
+      "stepM": 0.0216667,
+      "start": [
+        0,
+        -95.8
+      ],
+      "endOfHold": [
+        -0.1294649,
+        -98.0235708
+      ],
+      "target": [
+        0,
+        -98.8
+      ],
+      "targetErrorM": 0.7871489,
+      "forwardProgressM": 2.2235708,
+      "first": {
+        "tick": 67,
+        "part": "scorpion_leg_L2_tibia_mesh",
+        "at": [
+          0,
+          -97.2349325
+        ],
+        "fromStartM": 1.4349325,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 72,
+      "parts": [
+        "scorpion_leg_L2_tibia_mesh",
+        "scorpion_leg_L2_femur_mesh",
+        "scorpion_leg_L1_femur_mesh",
+        "scorpion_carapace"
+      ],
+      "postTouchTravelM": 0.9371967,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": -0.2,
+      "maxSweptMeshPenetrationM": 0.2,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0216667,
+        "travelM": 0.4779248,
+        "contactTicks": 12
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "diagonal",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 387,
+      "stepM": 0.0216667,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        -0.5624863,
+        -97.7263977
+      ],
+      "target": [
+        2.1,
+        -101.3
+      ],
+      "targetErrorM": 4.4563961,
+      "forwardProgressM": 3.2923626,
+      "first": {
+        "tick": 136,
+        "part": "scorpion_leg_L2_tibia_mesh",
+        "at": [
+          -0.505752,
+          -97.2672886
+        ],
+        "fromStartM": 2.9375397,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 222,
+      "parts": [
+        "scorpion_leg_L2_tibia_mesh",
+        "scorpion_leg_L2_femur_mesh",
+        "scorpion_leg_L3_femur_mesh",
+        "scorpion_leg_L3_tibia_mesh"
+      ],
+      "postTouchTravelM": 0.4712075,
+      "longestSubMillimetreHoldTicks": 190,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0215481,
+        "travelM": 0.6464228,
+        "contactTicks": 21
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "leftLaneIn",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 300,
+      "stepM": 0.0216667,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        -2.1,
+        -101.3
+      ],
+      "target": [
+        -2.1,
+        -101.3
+      ],
+      "targetErrorM": 0,
+      "forwardProgressM": 6.5,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.5324085,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "leftLaneOut",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 300,
+      "stepM": 0.0216667,
+      "start": [
+        -2.1,
+        -101.3
+      ],
+      "endOfHold": [
+        -2.1,
+        -94.8
+      ],
+      "target": [
+        -2.1,
+        -94.8
+      ],
+      "targetErrorM": 0,
+      "forwardProgressM": 6.5,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.5324085,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "rightLaneIn",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 300,
+      "stepM": 0.0216667,
+      "start": [
+        2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        1.3296471,
+        -97.2520661
+      ],
+      "target": [
+        2.1,
+        -101.3
+      ],
+      "targetErrorM": 4.120584,
+      "forwardProgressM": 2.4520661,
+      "first": {
+        "tick": 100,
+        "part": "scorpion_claw_forearm_mesh_L",
+        "at": [
+          2.1,
+          -96.9661268
+        ],
+        "fromStartM": 2.1661268,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 201,
+      "parts": [
+        "scorpion_claw_forearm_mesh_L",
+        "scorpion_leg_L0_tibia_mesh"
+      ],
+      "postTouchTravelM": 1.3944149,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "rightLaneOut",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 300,
+      "stepM": 0.0216667,
+      "start": [
+        2.1,
+        -101.3
+      ],
+      "endOfHold": [
+        1.3267188,
+        -100.3461986
+      ],
+      "target": [
+        2.1,
+        -94.8
+      ],
+      "targetErrorM": 5.5998467,
+      "forwardProgressM": 0.9538014,
+      "first": {
+        "tick": 31,
+        "part": "scorpion_claw_forearm_mesh_R",
+        "at": [
+          2.1,
+          -100.6338732
+        ],
+        "fromStartM": 0.6661268,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 270,
+      "parts": [
+        "scorpion_claw_forearm_mesh_R",
+        "scorpion_leg_R0_tibia_mesh"
+      ],
+      "postTouchTravelM": 1.7866779,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "diagonal-room-control",
+      "speed": "walk",
+      "mode": "room",
+      "ticks": 357,
+      "stepM": 0.0216667,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        2.0979035,
+        -101.2967554
+      ],
+      "target": [
+        2.1,
+        -101.3
+      ],
+      "targetErrorM": 0.003863,
+      "forwardProgressM": 7.735,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": null,
+      "maxSweptMeshPenetrationM": null,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "front",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 84,
+      "stepM": 0.0433333,
+      "start": [
+        0,
+        -95.8
+      ],
+      "endOfHold": [
+        -0.1219738,
+        -98.0182824
+      ],
+      "target": [
+        0,
+        -98.8
+      ],
+      "targetErrorM": 0.7911764,
+      "forwardProgressM": 2.2182824,
+      "first": {
+        "tick": 34,
+        "part": "scorpion_leg_L2_tibia_mesh",
+        "at": [
+          0,
+          -97.2349325
+        ],
+        "fromStartM": 1.4349325,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 36,
+      "parts": [
+        "scorpion_leg_L2_tibia_mesh",
+        "scorpion_leg_L2_femur_mesh",
+        "scorpion_leg_L1_femur_mesh",
+        "scorpion_carapace"
+      ],
+      "postTouchTravelM": 0.928745,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": -0.2,
+      "maxSweptMeshPenetrationM": 0.2,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0433333,
+        "travelM": 0.4798295,
+        "contactTicks": 7
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "diagonal",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 194,
+      "stepM": 0.0433333,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        -0.5624863,
+        -97.7263977
+      ],
+      "target": [
+        2.1,
+        -101.3
+      ],
+      "targetErrorM": 4.4563961,
+      "forwardProgressM": 3.2923626,
+      "first": {
+        "tick": 68,
+        "part": "scorpion_leg_L2_tibia_mesh",
+        "at": [
+          -0.505752,
+          -97.2672886
+        ],
+        "fromStartM": 2.9375397,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 112,
+      "parts": [
+        "scorpion_leg_L2_tibia_mesh",
+        "scorpion_leg_L2_femur_mesh",
+        "scorpion_leg_L3_femur_mesh",
+        "scorpion_leg_L3_tibia_mesh"
+      ],
+      "postTouchTravelM": 0.4712086,
+      "longestSubMillimetreHoldTicks": 95,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0430962,
+        "travelM": 0.6466109,
+        "contactTicks": 11
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "leftLaneIn",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 150,
+      "stepM": 0.0433333,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        -2.1,
+        -101.3
+      ],
+      "target": [
+        -2.1,
+        -101.3
+      ],
+      "targetErrorM": 0,
+      "forwardProgressM": 6.5,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.5324085,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "leftLaneOut",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 150,
+      "stepM": 0.0433333,
+      "start": [
+        -2.1,
+        -101.3
+      ],
+      "endOfHold": [
+        -2.1,
+        -94.8
+      ],
+      "target": [
+        -2.1,
+        -94.8
+      ],
+      "targetErrorM": 0,
+      "forwardProgressM": 6.5,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.5324085,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "rightLaneIn",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 150,
+      "stepM": 0.0433333,
+      "start": [
+        2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        1.3382066,
+        -97.2516375
+      ],
+      "target": [
+        2.1,
+        -101.3
+      ],
+      "targetErrorM": 4.1194136,
+      "forwardProgressM": 2.4516375,
+      "first": {
+        "tick": 50,
+        "part": "scorpion_claw_forearm_mesh_L",
+        "at": [
+          2.1,
+          -96.9661268
+        ],
+        "fromStartM": 2.1661268,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 101,
+      "parts": [
+        "scorpion_claw_forearm_mesh_L",
+        "scorpion_leg_L0_tibia_mesh"
+      ],
+      "postTouchTravelM": 1.3899194,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "rightLaneOut",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 150,
+      "stepM": 0.0433333,
+      "start": [
+        2.1,
+        -101.3
+      ],
+      "endOfHold": [
+        1.3324099,
+        -100.3449175
+      ],
+      "target": [
+        2.1,
+        -94.8
+      ],
+      "targetErrorM": 5.5977946,
+      "forwardProgressM": 0.9550825,
+      "first": {
+        "tick": 16,
+        "part": "scorpion_claw_forearm_mesh_R",
+        "at": [
+          2.1,
+          -100.6338732
+        ],
+        "fromStartM": 0.6661268,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 135,
+      "parts": [
+        "scorpion_claw_forearm_mesh_R",
+        "scorpion_leg_R0_tibia_mesh"
+      ],
+      "postTouchTravelM": 1.7311829,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "diagonal-room-control",
+      "speed": "run",
+      "mode": "room",
+      "ticks": 179,
+      "stepM": 0.0433333,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        2.1096623,
+        -101.3149536
+      ],
+      "target": [
+        2.1,
+        -101.3
+      ],
+      "targetErrorM": 0.0178037,
+      "forwardProgressM": 7.7566667,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": null,
+      "maxSweptMeshPenetrationM": null,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "glancing-left",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 241,
+      "stepM": 0.0216667,
+      "start": [
+        -2.1,
+        -96.8
+      ],
+      "endOfHold": [
+        -1.0312078,
+        -101.2449769
+      ],
+      "target": [
+        -1.03,
+        -101.25
+      ],
+      "targetErrorM": 0.0051663,
+      "forwardProgressM": 4.5716667,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.0201641,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0216667,
+        "travelM": 0.65,
+        "contactTicks": 0
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "glancing-left",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 121,
+      "stepM": 0.0433333,
+      "start": [
+        -2.1,
+        -96.8
+      ],
+      "endOfHold": [
+        -1.0261424,
+        -101.2660431
+      ],
+      "target": [
+        -1.03,
+        -101.25
+      ],
+      "targetErrorM": 0.0165004,
+      "forwardProgressM": 4.5933333,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.0201641,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0433333,
+        "travelM": 0.65,
+        "contactTicks": 0
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "left-to-burial-and-back",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 1200,
+      "stepM": 0.0216667,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        -2.1,
+        -94.8
+      ],
+      "target": [
+        -2.1,
+        -94.8
+      ],
+      "targetErrorM": 0,
+      "forwardProgressM": 0,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.5324085,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7",
+        "8"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "left-to-burial-and-back",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 600,
+      "stepM": 0.0433333,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        -2.1,
+        -94.8
+      ],
+      "target": [
+        -2.1,
+        -94.8
+      ],
+      "targetErrorM": 0,
+      "forwardProgressM": 0,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.5324085,
+      "maxSweptMeshPenetrationM": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7",
+        "8"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    }
+  ]
+}
