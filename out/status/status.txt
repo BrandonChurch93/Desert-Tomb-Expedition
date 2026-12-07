@@ -1,22 +1,23 @@
 Decision needed: How many more hours of graphics work would you like before the next review?
 The build keeps running.
 
-Status 187 · December 6, 6:14 PM MT · Phase 3: gallery look sample. The current game moves the scorpion, but a deliberate click does not reach its strike action. Blocking the burial doorway first could leave the player with no way through. No artwork or gameplay changed.
+Status 188 · December 6, 6:28 PM MT · Phase 3: gallery look sample. A click or a fresh E press registered a pry-bar hit in the test copy. The same inputs counted no hits in the unchanged game code. This was a stationary input test, not a playthrough; the playable build has not changed.
 
-MEASURED: 38.42 graphics hours used, 2.42 past the 36-hour review point. There are 0.00 hours left in this interval; no extension has been entered.
+MEASURED: 38.65 graphics hours used. That is 2.65 hours past the 36-hour review point, with 0.00 hours left in this interval. No extension has been entered.
 
 ## What landed
 
-- MEASURED: Of seven proposed changes, only the collision code fits as written. Both scene changes and all four player-movement changes need adapting.
-- MEASURED: Dragging already turns the view without interacting. The earlier repair passed in simulation; it has not passed a desktop or headset playtest.
+- MEASURED: Either hand could hold the bar. Releasing a drag, holding E, or wearing the bar on the belt added no hits.
+- MEASURED: Hits counted at 3.2 m and 60° off-center, but not at 3.201 m or 60.1°. Facing inward worked from either side.
+- MEASURED: A second swing failed at tick 29 and counted at tick 30 (half a second). The two encounters ended on hits three and four.
 
 ## Attached
 
-- Desert Tomb Expedition - Work in Progress 3829 - Gallery Scorpion After Three Strike Attempts - 1280x720.png — Earlier desktop walk. The scorpion fills the view; the walk log recorded no hits.
+- Desert Tomb Expedition - Work in Progress 3829 - Gallery Scorpion After Three Strike Attempts - 1280x720.png — Earlier desktop walk. Three attempts registered zero hits.
 - Desert Tomb Expedition - Work in Progress 3831 - Returning to the Gallery from the Burial Door - 1280x720.png — Same walk. The undefeated creature is still between the kings on the return.
-- Desert Tomb Expedition - Work in Progress 3815 - Gallery of Kings - Standing View - 1280x720.png — Earlier art trial. The near kings and painted columns read clearly; the far bays disappear into black.
+- Desert Tomb Expedition - Work in Progress 3815 - Gallery of Kings - Standing View - 1280x720.png — Earlier art trial. The gilded near kings and painted columns are visible; the far bays disappear into black.
 - Desert Tomb Expedition - Look Pick - 2720x1530.png — Approved visual target, not a game screenshot.
-- Desert Tomb Expedition - Preview 03 - Unified Nine-Area World Walk - 1280x720.mp4 — Existing silent, 33-second overview, not a recording of the proposed repair.
+- Desert Tomb Expedition - Preview 03 - Unified Nine-Area World Walk - 1280x720.mp4 — Existing silent, 33-second overview. It does not show the repair.
 
 ## Phases remaining
 
@@ -31,11 +32,11 @@ MEASURED: 38.42 graphics hours used, 2.42 past the 36-hour review point. There a
 
 ## Open items
 
-- Next: restore deliberate strikes before blocking passage. Then verify both side routes, defeat and entry into burial with ordinary controls.
-- MEASURED, last desktop walk: 0/16 gallery torches lit. Three strikes registered no hits; the player passed the undefeated scorpion both ways.
-- MEASURED: Mask taken through a locked lid from 3.05 m. No hands, carried mask or escape appeared. Blade timing by eye is untested.
+- Next: align collision with the moving scorpion. Verify both side routes in play before blocking the burial doorway; the input test did not cover movement.
+- MEASURED, last desktop walk: 0/16 gallery torches lit. The player passed the undefeated scorpion in both directions.
+- MEASURED: The mask came through a locked lid from 3.05 m. No hands, carried mask or escape appeared. Blade timing by eye remains untested.
 - UNKNOWN: Project score, lowest-scoring scene and completion ETA. Target 9; minimum 7. Stand-ins remain: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: no new walk, render, installation or deployment. STATED: 2,085 of 3,000 credits last recorded; zero used since your stop. Next status due by 6:44 PM MT.
+Renders / ElevenLabs credits: MEASURED: no new walk, render, installation or deployment. STATED: 2,085 of 3,000 credits last recorded; zero used since your stop. Next status due by 6:58 PM MT.
 
 Links: [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Earlier desktop walk and pictures](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private review page](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
