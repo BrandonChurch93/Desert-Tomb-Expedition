@@ -134,7 +134,10 @@ const KING_TUNE_RIGHT_2: KingSurfaceTune = {
 };
 
 export function kingTuneForSlot(slot: string | undefined): KingSurfaceTune {
-  if (slot === 'right_2') return KING_TUNE_RIGHT_2;
+  if (slot === 'right_2' || slot === 'right_6') return KING_TUNE_RIGHT_2;
+  if (slot === 'left_5') return KING_TUNE_BY_SLOT.left_2!;
+  if (slot === 'left_7' || slot === 'right_8') return KING_TUNE_BY_SLOT.left_3!;
+  if (slot === 'right_7') return KING_TUNE_BY_SLOT.right_3!;
   return (slot && KING_TUNE_BY_SLOT[slot]) || KING_TUNE_DEFAULT;
 }
 
