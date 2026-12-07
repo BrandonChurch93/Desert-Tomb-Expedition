@@ -15,6 +15,43 @@ function at(x = 0, z = -94) {
 }
 
 describe('resolved live movement', () => {
+  it('records each outward gallery milestone once without replacing the physical room', () => {
+    const sim = at(0, -104.8), s = sim.state;
+    s.mechanisms.escapeActive = true;
+    s.stateId = 'escape_burial_start';
+    const go = (forward: number, count: number) => stepLiveTicks(sim, [], n, { ...idle, forward }, count);
+    const events = (id: string) => s.events.filter(e => e.type === 'state' && e.detail.startsWith(id + ' '));
+    go(-1, 4);
+    expect(s.areaId).toBe('7');
+    expect(s.stateId).toBe('escape_burial_start'); // room edge precedes the checkpoint
+    go(-1, 18);
+    expect(s.stateId).toBe('escape_gallery_start');
+    expect(s.areaId).toBe('7');
+    expect(events('escape_gallery_start')).toHaveLength(1);
+    go(1, 24);
+    expect(s.areaId).toBe('8');
+    expect(s.mechanisms.escapeFurthestRoom).toBe('gallery');
+    go(-1, 26);
+    expect(s.areaId).toBe('7');
+    expect(events('escape_gallery_start')).toHaveLength(1);
+    go(-1, Math.ceil(8.6 * n.tickHz / n.walkSpeedMps));
+    expect(s.stateId).toBe('escape_gallery_run');
+    expect(s.areaId).toBe('7');
+    go(1, 25); go(-1, 25);
+    expect(events('escape_gallery_run')).toHaveLength(1);
+    expect(s.visitedAreas).not.toContain('9');
+  });
+
+  it('does not award an escape milestone on an inward, idle, or non-escape crossing', () => {
+    const sim = at(0, -104.49), s = sim.state;
+    s.mechanisms.escapeActive = true;
+    stepLiveTicks(sim, [], n, idle, 3);
+    stepLiveTicks(sim, [], n, { ...idle, forward:1 }, 6);
+    s.mechanisms.escapeActive = false;
+    stepLiveTicks(sim, [], n, { ...idle, forward:-1 }, 10);
+    expect(s.visitedStates).not.toContain('escape_gallery_start');
+  });
+
   it.each([
     ['outward', -1, 0, true, true],
     ['inward', 1, 0, true, false],

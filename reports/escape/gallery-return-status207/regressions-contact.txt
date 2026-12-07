@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /run/tomb-lead-159-assets/out/work/status200/next206/main-qa
+
+ ✓ src/scenes/fallen-king-contact.test.ts (3 tests) 5ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  10:57:34
+   Duration  1.07s (transform 716ms, setup 0ms, collect 873ms, tests 5ms, environment 0ms, prepare 65ms)
+

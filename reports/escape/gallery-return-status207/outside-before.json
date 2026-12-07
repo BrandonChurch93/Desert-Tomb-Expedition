@@ -1,0 +1,553 @@
+{
+  "scope": "one staged entrance and starting tools, then uninterrupted walking, looking, interact and drop; no forced defeat or route event; not a browser run",
+  "chamber": {
+    "distanceM": 8.904999999998381,
+    "escapeStarts": 1,
+    "scorpionDefeated": false,
+    "samples": [
+      {
+        "label": "seeded threshold and inventory",
+        "tick": 0,
+        "x": 0,
+        "y": -3.5,
+        "z": -104.8,
+        "yaw": 0,
+        "pitch": 0,
+        "lid": 0,
+        "mask": "sarcophagus",
+        "escape": false
+      },
+      {
+        "label": "light_burial_oil",
+        "tick": 27,
+        "x": 0,
+        "y": -3.5,
+        "z": -105.38499999999985,
+        "yaw": 0.6294359110816186,
+        "pitch": -0.8144831579172715,
+        "lid": 0,
+        "mask": "sarcophagus",
+        "escape": false
+      },
+      {
+        "label": "unlock_sarcophagus",
+        "tick": 167,
+        "x": 0,
+        "y": -3,
+        "z": -108.41833333333241,
+        "yaw": 0,
+        "pitch": -1.2286437850968264,
+        "lid": 0,
+        "mask": "sarcophagus",
+        "escape": false
+      },
+      {
+        "label": "free_burial_hands",
+        "tick": 311,
+        "x": -1.2999999941618812,
+        "y": -3,
+        "z": -110.23999999862988,
+        "yaw": -1.5526165090386892,
+        "pitch": -0.9535269390526195,
+        "lid": 0,
+        "mask": "sarcophagus",
+        "escape": false
+      },
+      {
+        "label": "push_sarcophagus_lid",
+        "tick": 311,
+        "x": -1.2999999941618812,
+        "y": -3,
+        "z": -110.23999999862988,
+        "yaw": -1.5526165090386892,
+        "pitch": -0.9535269390526195,
+        "lid": 0.01,
+        "mask": "sarcophagus",
+        "escape": false
+      },
+      {
+        "label": "burial_blocked",
+        "tick": 353,
+        "x": -1.2999999999999992,
+        "y": -3,
+        "z": -111.14999999862965,
+        "yaw": -1.5415738775375134,
+        "pitch": -0.7131467986087684,
+        "lid": 0.12666666666666673,
+        "mask": "sarcophagus",
+        "escape": false
+      },
+      {
+        "label": "approach",
+        "tick": 713,
+        "x": -1.2999999999999992,
+        "y": -3,
+        "z": -111.14999999862965,
+        "yaw": -1.5415738775375134,
+        "pitch": -0.7131467986087684,
+        "lid": 1,
+        "mask": "sarcophagus",
+        "escape": false
+      },
+      {
+        "label": "lift_mask",
+        "tick": 713,
+        "x": -1.2999999999999992,
+        "y": -3,
+        "z": -111.14999999862965,
+        "yaw": -1.5415738775375134,
+        "pitch": -0.7131467986087684,
+        "lid": 1,
+        "mask": "main_hand",
+        "escape": true
+      },
+      {
+        "label": "lift",
+        "tick": 713,
+        "x": -1.2999999999999992,
+        "y": -3,
+        "z": -111.14999999862965,
+        "yaw": -1.5415738775375134,
+        "pitch": -0.7131467986087684,
+        "lid": 1,
+        "mask": "main_hand",
+        "escape": true
+      },
+      {
+        "label": "carry",
+        "tick": 771,
+        "x": -1.2999999999999992,
+        "y": -3,
+        "z": -109.8933333319633,
+        "yaw": -3.2358404331974873,
+        "pitch": -0.16,
+        "lid": 1,
+        "mask": "main_hand",
+        "escape": true
+      },
+      {
+        "label": "drop",
+        "tick": 771,
+        "x": -1.2999999999999992,
+        "y": -3,
+        "z": -109.8933333319633,
+        "yaw": -3.2358404331974873,
+        "pitch": -0.16,
+        "lid": 1,
+        "mask": "ground",
+        "escape": true
+      },
+      {
+        "label": "dropped",
+        "tick": 771,
+        "x": -1.2999999999999992,
+        "y": -3,
+        "z": -109.8933333319633,
+        "yaw": -3.2358404331974873,
+        "pitch": -0.16,
+        "lid": 1,
+        "mask": "ground",
+        "escape": true
+      },
+      {
+        "label": "pickup",
+        "tick": 771,
+        "x": -1.2999999999999992,
+        "y": -3,
+        "z": -109.8933333319633,
+        "yaw": -3.2358404331974877,
+        "pitch": -1.1251416344485368,
+        "lid": 1,
+        "mask": "main_hand",
+        "escape": true
+      },
+      {
+        "label": "recovered",
+        "tick": 771,
+        "x": -1.2999999999999992,
+        "y": -3,
+        "z": -109.8933333319633,
+        "yaw": -3.2358404331974877,
+        "pitch": -1.1251416344485368,
+        "lid": 1,
+        "mask": "main_hand",
+        "escape": true
+      }
+    ]
+  },
+  "bodyWidthM": 0.4,
+  "walkSpeedMps": 1.3,
+  "tickHz": 60,
+  "scorpionSolid": true,
+  "kingSolid": true,
+  "distanceAfterRecoveryM": 12.37311830805608,
+  "maxStepM": 0.021666666666672604,
+  "ticks": 589,
+  "outwardTicks": 588,
+  "registeredOutward": 588,
+  "furthestZ": -100.6821497287913,
+  "stop": "blocked",
+  "final": {
+    "tick": 1360,
+    "xyz": [
+      2.6126611346906086,
+      -3.5,
+      -100.6821497287913
+    ],
+    "yaw": -3.742014517086045,
+    "area": "7",
+    "route": "escape_gallery_start",
+    "mask": "main_hand",
+    "furthestRoom": "gallery",
+    "setbacks": 0,
+    "kings": 2,
+    "scorpionDefeated": false,
+    "gallerySandM": 0.09433333333333367
+  },
+  "contacts": {
+    "Plinth, right 8": {
+      "firstTick": 1340,
+      "lastTick": 1360,
+      "ticks": 21
+    },
+    "Fallen king across the aisle (King 2 in P12), broken open at the waist": {
+      "firstTick": 1343,
+      "lastTick": 1360,
+      "ticks": 18
+    }
+  },
+  "events": [
+    {
+      "tick": 713,
+      "type": "state",
+      "detail": "escape_burial_start (area 9: escape)"
+    },
+    {
+      "tick": 1078,
+      "type": "state",
+      "detail": "escape_gallery_start (area 7: escape)"
+    }
+  ],
+  "log": [
+    {
+      "event": "mask recovered; return begins",
+      "tick": 771,
+      "xyz": [
+        -1.2999999999999992,
+        -3,
+        -109.8933333319633
+      ],
+      "yaw": -3.2358404331974877,
+      "area": "8",
+      "route": "escape_burial_start",
+      "mask": "main_hand",
+      "furthestRoom": "burial",
+      "setbacks": 0,
+      "kings": 0,
+      "scorpionDefeated": false,
+      "gallerySandM": 0
+    },
+    {
+      "event": "reached",
+      "target": [
+        -1.3,
+        -108.42
+      ],
+      "tick": 838,
+      "xyz": [
+        -1.3,
+        -3,
+        -108.441666665297
+      ],
+      "yaw": -3.1415926535897984,
+      "area": "8",
+      "route": "escape_burial_start",
+      "mask": "main_hand",
+      "furthestRoom": "burial",
+      "setbacks": 0,
+      "kings": 0,
+      "scorpionDefeated": false,
+      "gallerySandM": 0
+    },
+    {
+      "event": "reached",
+      "target": [
+        0,
+        -108.42
+      ],
+      "tick": 897,
+      "xyz": [
+        -0.02184417596027434,
+        -3,
+        -108.42036406957632
+      ],
+      "yaw": -1.587461449455715,
+      "area": "8",
+      "route": "escape_burial_start",
+      "mask": "main_hand",
+      "furthestRoom": "burial",
+      "setbacks": 0,
+      "kings": 0,
+      "scorpionDefeated": false,
+      "gallerySandM": 0
+    },
+    {
+      "event": "reached",
+      "target": [
+        0,
+        -105.39
+      ],
+      "tick": 1036,
+      "xyz": [
+        -0.00013534297815981413,
+        -3.5,
+        -105.40877564522603
+      ],
+      "yaw": -3.1343843455718603,
+      "area": "8",
+      "route": "escape_burial_start",
+      "mask": "main_hand",
+      "furthestRoom": "burial",
+      "setbacks": 0,
+      "kings": 0,
+      "scorpionDefeated": false,
+      "gallerySandM": 0
+    },
+    {
+      "event": "milestone",
+      "tick": 1078,
+      "xyz": [
+        -0.000013252293675298814,
+        -3.5,
+        -104.49877565341632
+      ],
+      "yaw": -3.141458488002045,
+      "area": "7",
+      "route": "escape_gallery_start",
+      "mask": "main_hand",
+      "furthestRoom": "gallery",
+      "setbacks": 0,
+      "kings": 1,
+      "scorpionDefeated": false,
+      "gallerySandM": 0.0003333333333333333
+    },
+    {
+      "event": "reached",
+      "target": [
+        0,
+        -104.4
+      ],
+      "tick": 1082,
+      "xyz": [
+        -0.0000016246094386947972,
+        -3.5,
+        -104.41210898752968
+      ],
+      "yaw": -3.141458488002045,
+      "area": "7",
+      "route": "escape_gallery_start",
+      "mask": "main_hand",
+      "furthestRoom": "gallery",
+      "setbacks": 0,
+      "kings": 1,
+      "scorpionDefeated": false,
+      "gallerySandM": 0.0016666666666666666
+    },
+    {
+      "event": "reached",
+      "target": [
+        0.25,
+        -103.65
+      ],
+      "tick": 1119,
+      "xyz": [
+        0.2498753244977112,
+        -3.5,
+        -103.65038006281347
+      ],
+      "yaw": -2.82461436011949,
+      "area": "7",
+      "route": "escape_gallery_start",
+      "mask": "main_hand",
+      "furthestRoom": "gallery",
+      "setbacks": 0,
+      "kings": 1,
+      "scorpionDefeated": false,
+      "gallerySandM": 0.013999999999999993
+    },
+    {
+      "event": "reached",
+      "target": [
+        2.8,
+        -102.75
+      ],
+      "tick": 1243,
+      "xyz": [
+        2.783271224175491,
+        -3.5,
+        -102.75590647836647
+      ],
+      "yaw": -1.9102061207201368,
+      "area": "7",
+      "route": "escape_gallery_start",
+      "mask": "main_hand",
+      "furthestRoom": "gallery",
+      "setbacks": 0,
+      "kings": 1,
+      "scorpionDefeated": false,
+      "gallerySandM": 0.05533333333333325
+    },
+    {
+      "event": "reached",
+      "target": [
+        2.82,
+        -101.85
+      ],
+      "tick": 1284,
+      "xyz": [
+        2.819257954999498,
+        -3.5,
+        -101.86830236260543
+      ],
+      "yaw": -3.101071174015918,
+      "area": "7",
+      "route": "escape_gallery_start",
+      "mask": "main_hand",
+      "furthestRoom": "gallery",
+      "setbacks": 0,
+      "kings": 2,
+      "scorpionDefeated": false,
+      "gallerySandM": 0.06899999999999996
+    },
+    {
+      "event": "reached",
+      "target": [
+        2.78,
+        -101.06
+      ],
+      "tick": 1321,
+      "xyz": [
+        2.7803681265471467,
+        -3.5,
+        -101.06757954808907
+      ],
+      "yaw": -3.1901229215112004,
+      "area": "7",
+      "route": "escape_gallery_start",
+      "mask": "main_hand",
+      "furthestRoom": "gallery",
+      "setbacks": 0,
+      "kings": 2,
+      "scorpionDefeated": false,
+      "gallerySandM": 0.08133333333333348
+    },
+    {
+      "event": "reached",
+      "target": [
+        2.76,
+        -100.82
+      ],
+      "tick": 1332,
+      "xyz": [
+        2.7608266955726797,
+        -3.5,
+        -100.8300486864031
+      ],
+      "yaw": -3.2236768185353744,
+      "area": "7",
+      "route": "escape_gallery_start",
+      "mask": "main_hand",
+      "furthestRoom": "gallery",
+      "setbacks": 0,
+      "kings": 2,
+      "scorpionDefeated": false,
+      "gallerySandM": 0.0850000000000002
+    },
+    {
+      "event": "reached",
+      "target": [
+        2.67,
+        -100.72
+      ],
+      "tick": 1338,
+      "xyz": [
+        2.678077110439147,
+        -3.5,
+        -100.7297864993123
+      ],
+      "yaw": -3.8315901745338654,
+      "area": "7",
+      "route": "escape_gallery_start",
+      "mask": "main_hand",
+      "furthestRoom": "gallery",
+      "setbacks": 0,
+      "kings": 2,
+      "scorpionDefeated": false,
+      "gallerySandM": 0.08700000000000023
+    },
+    {
+      "event": "first contact",
+      "solid": "Plinth, right 8",
+      "tick": 1340,
+      "xyz": [
+        2.6511280955674787,
+        -3.5,
+        -100.7
+      ],
+      "yaw": -3.812759729361147,
+      "area": "7",
+      "route": "escape_gallery_start",
+      "mask": "main_hand",
+      "furthestRoom": "gallery",
+      "setbacks": 0,
+      "kings": 2,
+      "scorpionDefeated": false,
+      "gallerySandM": 0.0876666666666669
+    },
+    {
+      "event": "first contact",
+      "solid": "Fallen king across the aisle (King 2 in P12), broken open at the waist",
+      "tick": 1343,
+      "xyz": [
+        2.6164199581663836,
+        -3.5,
+        -100.6903977141337
+      ],
+      "yaw": -3.7372223484408087,
+      "area": "7",
+      "route": "escape_gallery_start",
+      "mask": "main_hand",
+      "furthestRoom": "gallery",
+      "setbacks": 0,
+      "kings": 2,
+      "scorpionDefeated": false,
+      "gallerySandM": 0.08866666666666692
+    },
+    {
+      "event": "blocked",
+      "target": [
+        2.44,
+        -100.43
+      ],
+      "lastContacts": [
+        "Plinth, right 8",
+        "Fallen king across the aisle (King 2 in P12), broken open at the waist"
+      ],
+      "tick": 1360,
+      "xyz": [
+        2.6126611346906086,
+        -3.5,
+        -100.6821497287913
+      ],
+      "yaw": -3.742014517086045,
+      "area": "7",
+      "route": "escape_gallery_start",
+      "mask": "main_hand",
+      "furthestRoom": "gallery",
+      "setbacks": 0,
+      "kings": 2,
+      "scorpionDefeated": false,
+      "gallerySandM": 0.09433333333333367
+    }
+  ]
+}

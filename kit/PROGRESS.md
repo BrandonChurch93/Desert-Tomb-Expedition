@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 3:13 AM MT: 43.92 of 72 hours used, 28.08 left before review. One 31.5-minute tick this wake.
+- Quality run: Dec 7, 3:43 AM MT: 44.42 of 72 hours used, 27.58 left before graphics review. One 29.7-minute tick this wake.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,7 +22,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate pry bar and shell; cover the forearm end. Verify dry-floor mask recovery, slab and blade timing in play. Check the eighth king’s shadowed face and dark aisle during an ordinary player-controlled pass.
-  - (31) Test a route around the scorpion and fallen king, not through their measured gap. Check why the named escape state stays at the burial start after physical entry to the gallery. Do not claim an escape.
+  - (31) Steer around gallery sand pile 2 with the mask held. Verify the return in ordinary desktop play. Improve the fallen figure and sand silhouette; check the eighth standing king’s face with the player’s torch.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -94,6 +94,9 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 207: WIP 3854, Fallen King at the Eighth Plinth; WIP 3855, Sand Pile in the Return Aisle. Both unmarked 1280×720 inspection views use project assets and staged lighting. The fixed sand size is not a gameplay frame.
+  - The first obstacle reads as a broken column; the second is a pointed, striped cone. Both need artwork. Each was attached once from an ignored copy.
 
 - Dec 3, 2026, 8:54 PM MT (the clock's tick), the fifty-fifth status.
   - `Desert Tomb Expedition - Work in Progress 89 - Gallery Hall in the World - 2720x1530.png`: audit Task 22 look (`f45fe242`), sheet-true King 1 lapis, low floor dust, black far end, copy under `out/work/attach/status55/`.
@@ -1268,7 +1271,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 ## Running agents
 
 - `/root/escape_unit_builder`: Burial recording complete. Retain `e2fe3da0` for the desktop carry comparison. A dry-floor drop and pickup remain unverified on camera. No duplicate recording; treatment not installed.
-- `/root/gallery_bay1_blender_builder`: Moving-torch comparison complete at `a1df7c91`. Keep the bronze version for an ordinary player-controlled pass; face and far aisle remain dark. Not installed or approved. No duplicate capture.
+- `/root/gallery_bay1_blender_builder`: Bronze comparison a1df7c91 retained, uninstalled. Continuous software rendering froze the host; no player-controlled torch comparison. Do not restart the same capture on that host.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
 - `/root/ruling_audit_and_gate_builder`: Camp capture driver; verify actual ignition, both grips and drop before saving pictures. Do not retry on the unchanged machine.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
@@ -1312,7 +1315,7 @@ none
 
 ## Last report block
 
-Status 206, Dec 7 at 3:39 AM MT: `out/status/status.txt`. Four gallery attachments. The matched return registered all 414 outward ticks; sand rose 3.60 rather than 14.85 cm. The tested gap is too narrow, not proof of a blocked gallery. No verified escape or deployment. Quality: 43.92/72 hours used; 28.08 left.
+Status 207, Dec 7 at 4:06 AM MT: `out/status/status.txt`. Corrected obstacle contact: same steering carried the mask 23.68 m instead of 12.37 m, through the next gallery checkpoint to sand pile 2. Two staged inspection stills. No full escape or deployment. Quality: 44.42/72 hours; 27.58 remain.
 
 ## Push log
 
@@ -1360,6 +1363,11 @@ Status 206, Dec 7 at 3:39 AM MT: `out/status/status.txt`. Four gallery attachmen
 - Dec 7: Status 204 delivery was pushed at 3e6165198; before Status 205, remote main was 779ff7b4b. Status 205 stages only the diagnostic source, output, reproduction notes and build records. No playable or reference file changes.
 
 ## Session log
+
+- Dec 7, Status 207: wake start check ten passes and one note; four picture checks passed. The single 3:43 AM MT tick added 29.7 minutes. The existing wake stands. No paid audio, deployment or second build.
+- Same staged burial return with a solid, undefeated scorpion: original contact stopped the 40 cm body at right plinth 8 after 12.37 m; corrected contact allowed 23.68 m. Both runs held the recovered mask without setbacks.
+- Gallery entrance tick 1078; next checkpoint tick 1622. In the aligned run all 1,096 outward ticks registered. Sand pile 2 stopped the player at tick 1871. Sixty-four walk tests and three contact tests passed.
+- WIP 3854–3855 use the project meshes and maps with staged cameras and lights. The figure resembles a broken column; the sand a striped cone. No ordinary-play recording, sculpture change or visual acceptance.
 
 - Dec 6, Status 186: start check returned ten passes and one informational note. All four reference-picture checks passed. At 5:57:43 PM MT the only clock tick added 30.0 minutes; 38.14 graphics hours used, 0.00 left.
 - Recovered the worker patch in scratch at fc32a8d6. Restored the parts fixture from that revision. The initial collection error ran no tests. The corrected cases use the production player width, height, speed and tick rate.
@@ -4267,6 +4275,21 @@ Status 206, Dec 7 at 3:39 AM MT: `out/status/status.txt`. Four gallery attachmen
   - Dec 7, 3:35 AM MT: compaction, the eight-hundred-and-ninety-eighth; Part A, card and remainder read. Four picture checks passed; none blocked. Count 23,797 bytes. Two auxiliary appends lacked space. No repeated tick, walk or attachment.
   - Dec 7, 3:37 AM MT: compaction, the eight-hundred-and-ninety-ninth; Part A, card and remainder read. Four picture checks passed; none blocked. Count 23,797 bytes. Two auxiliary appends lacked space.
   - Dec 7, 3:38 AM MT: compaction, the nine-hundredth; Part A, card and remainder read. Four picture checks passed; none blocked. Count 23,797 bytes. Two auxiliary appends lacked space. No repeated walk, tick or attachment.
+  - Dec 7, 3:40 AM MT: compaction, the nine-hundred-and-first; Status 206 save submitted before reading. Part A, card and remainder read; four picture checks passed, none blocked. Count 23,797 bytes. Two auxiliary appends lacked space.
+  - Dec 7, 3:41 AM MT: compaction, the nine-hundred-and-second; outstanding reading completed first this wake. Part A, card and remainder read; four picture checks passed, none blocked. Count 23,797 bytes. Two auxiliary appends lacked space.
+  - Dec 7, 3:44 AM MT: compaction, the nine-hundred-and-third; Part A and card read; four picture checks passed, none blocked. 23,797 bytes. Two auxiliary appends lacked space. The clock was already ticked for Status 207.
+- Status 207: Removed only two reproducible Status 206 scratch bundles (1,548,288 allocated bytes); retained original code and both results. No completed capture or transfer repeated.
+  - Dec 7, 3:47 AM MT: compaction, the nine-hundred-and-fourth; Part A and card read. Four picture checks passed, none blocked. The auxiliary log writes lacked space. Status 207's clock was not repeated.
+  - Dec 7, 3:49 AM MT: compaction, the nine-hundred-and-fifth; movement patch and numerical probes preceded the reading. Part A and card read; four picture checks passed, none blocked; auxiliary logs lacked space. No repeat clock tick.
+  - Dec 7, 3:50 AM MT: compaction, the nine-hundred-and-sixth; Part A and card read. Four picture checks passed, none blocked. Auxiliary log writes lacked space. No repeat clock tick.
+  - Dec 7, 3:51 AM MT: compaction, the nine-hundred-and-seventh; Part A and card read. Four picture checks passed, none blocked. Auxiliary log writes lacked space. No repeat clock tick.
+  - Dec 7, 3:54 AM MT: compaction, the nine-hundred-and-eighth; Part A and card read. Four picture checks passed, none blocked. Auxiliary log writes lacked space; the 40,720-byte record is saved. No repeat clock tick.
+  - 3:56 AM MT: compaction, the nine-hundred-and-ninth. Part A and card read; four picture checks passed, none blocked. Full record: card-909-105656.txt, 40,720 bytes. Auxiliary log writes lacked space. No extra clock tick.
+  - 3:59 AM MT: compaction, the 910th; Part A and card read. Four picture checks passed, none blocked. Saved card-910-105909.txt, 40,720 bytes, 23,797/24,000. Auxiliary appends failed: ENOSPC. No extra clock tick.
+  - 4:00 AM MT: compaction, the 911th; Part A and card read. Four picture checks passed, none blocked. Saved card-911-110017.txt, 40,720 bytes, 23,797/24,000. Auxiliary appends failed: ENOSPC. No extra clock tick.
+  - 4:02 AM MT: compaction, the 912th; capture, fetch and opening both originals preceded reading. Part A and card read; four picture checks passed, none blocked. Saved card-912-110258.txt, 39,823 bytes; 23,797/24,000. No repeat tick.
+  - Before 4:05 AM MT: compaction, the 913th; file and git work preceded the Part A reading. The next cut interrupted the card, picture check and log. No check result is claimed for this cut.
+  - 4:05 AM MT: compaction, the 914th; card.py printed Part A from disk without the separate preliminary read. Four picture checks passed, none blocked; 23,797/24,000 bytes. Output: card-913-110508.txt (40,720 bytes, misnumbered). Auxiliary appends failed for lack of space.
 - Dec 7, Status 206: wake start check ten PASS, one NOTE; four picture checks passed. One 31.5-minute tick at 3:13 AM MT. Gallery comparison and completed route tests are recorded; no second clock tick, walk, render, deployment or transfer.
 - Scratch filled while saving the gap trace, delaying the 30-minute status. Recovered its complete output; both contacts, player width, retained mask and route state verified. No obstacle changed. No manager mail; audio remains paused.
 - Dec 7, Status 206: removed only the incomplete generated scratch bundle, `next206/gap206.mjs`; 700,416 bytes freed. Streamed the diagnostic without a bundle file; kept the recorded JSON.

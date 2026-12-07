@@ -1,15 +1,14 @@
 Decision needed: None
 The build keeps running.
 
-Status 206 · December 7, 3:39 AM MT · Phase 3: Gallery of Kings. In the simulation, walking toward the exit now slows the rising sand. A full escape is still unverified, and the playable site is unchanged.
+Status 207 · December 7, 4:06 AM MT · Phase 3: Gallery of Kings. In the matched simulation, the recovered mask made it past the eighth plinth. The same steering took the player 23.68 m instead of 12.37 m before the second sand pile stopped them. This was not a full escape or a browser playthrough.
 
 What landed:
-- MEASURED: The same 9.20 m simulated return registered 414 of 414 outward movement ticks, up from zero. All 62 regression tests passed.
-- MEASURED: Over the same 108 outward gallery ticks, the sand rose 3.60 cm instead of 14.85 cm.
-- MEASURED: The diagonal reached both obstacles. Their gap is 29.69 cm wide; the player needs 40 cm. This rules out that gap, not the gallery.
-- MEASURED in a scripted torch pass: Bronze makes the eighth king’s collar and twin plumes clearer. His face stays shadowed; the far aisle stays dark.
+- MEASURED: The fallen king now blocks the space it visibly occupies. Its old collision boundary crossed the aisle at the opposite angle.
+- MEASURED: The return crossed the next gallery checkpoint with the mask still in hand, no setbacks and all 1,096 outward movement ticks recognized.
+- MEASURED: The game records the gallery checkpoint without moving the player out of the physical room. All 64 walk tests and three obstacle-contact tests passed.
 
-Attached: Gallery WIP 3850, “Eighth King in Moving Torchlight, Original”; 3851, “Eighth King in Moving Torchlight, Bronze”; 3852, “Standing View down the Aisle”; 3853, “Torch Passing the Bronze King.” The paired stills show the same instant. The silent clip is a scripted camera pass, not ordinary gameplay.
+Attached: Gallery WIP 3854, “Fallen King at the Eighth Plinth,” and 3855, “Sand Pile in the Return Aisle.” Both are inspection views with staged lighting, not gameplay screenshots. The sand is shown at a fixed size, not as it looked when the player stopped.
 
 Phases remaining:
 | Phase | State | What you receive |
@@ -22,13 +21,13 @@ Phases remaining:
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Test a way around the scorpion and fallen king. Separately, find why the named route still says burial inside the gallery.
-- Check the king’s face under player-controlled torchlight before installing the bronze. The gallery, hands and scorpion still contain stand-ins.
-- Verify dry-floor mask recovery, scorpion defeat, pry-bar contact, forearm coverage, and the slab and blades in ordinary play.
-- This report missed the 30-minute window because scratch storage filled while saving evidence. I recovered the finished run without repeating it.
+- Steer around the sand pile with the mask held. Then verify the return with ordinary desktop controls.
+- The fallen king still looks like a broken column, and the sand like a pointed, striped cone. Both stand-ins need artwork.
+- Check the eighth standing king’s face under player-controlled torchlight before installing the bronze finish.
+- Verify mask recovery, scorpion defeat, pry-bar contact, forearm coverage, the slab and blade timing in ordinary play.
 
-Quality · MEASURED at 3:13 AM MT: 43.92 of 72 approved hours used; 28.08 remain before graphics review, not release. UNKNOWN: project score, lowest-scoring scene and release ETA. Target 9; minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality · MEASURED at 3:43 AM MT: 44.42 of 72 approved hours used; 27.58 remain before graphics review, not release. UNKNOWN: project score, lowest-scoring scene and release ETA. Target 9; minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: three 1280×720 gallery stills and one silent 3-second 960×540 preview. No full-film render, deployment or new audio spend. STATED previous spend: 2,085 of 3,000 credits.
+Renders / ElevenLabs credits: MEASURED: two 1280×720 inspection stills; no new preview video, full-film render, deployment or audio spend. STATED previous spend: 2,085 of 3,000 credits.
 
-Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ) · [Moving-torch comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/a1df7c914abdc4476716fe3a34e7eab32ca46739) · [Return measurements and movement fix](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/live-return-status206)
+Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ) · [Matched route, tests and inspection views](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-return-status207)

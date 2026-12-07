@@ -1,0 +1,112 @@
+{
+  "mesh": "escape_fallen_king",
+  "asset": "toppling_column.glb",
+  "primitiveVertices": 2961,
+  "yawDegrees": -155.5,
+  "centre": [
+    0.677,
+    -3.15,
+    -101.137
+  ],
+  "localMeshBounds": [
+    [
+      -1.5499999523162842,
+      -0.6376588940620422,
+      -0.5415245294570923
+    ],
+    [
+      1.700892448425293,
+      0.6935318112373352,
+      0.5791835188865662
+    ]
+  ],
+  "worldLayoutAxisBeforeReplacement": [
+    [
+      2.2694322240339506,
+      -101.86271317464842
+    ],
+    [
+      -0.9154322240339505,
+      -100.41128682535158
+    ]
+  ],
+  "worldLayoutAxisAfterReplacement": [
+    [
+      2.2694322240339506,
+      -101.86271317464842
+    ],
+    [
+      -0.9154322240339505,
+      -100.41128682535158
+    ]
+  ],
+  "oldCollisionAxis": [
+    [
+      2.2694322240339506,
+      -100.41128682535158
+    ],
+    [
+      -0.9154322240339503,
+      -101.86271317464842
+    ]
+  ],
+  "endpointErrorsM": [
+    1.4514263492968382,
+    1.4514263492968382
+  ],
+  "probes": [
+    {
+      "label": "drawn axis end 0",
+      "x": 2.2694322240339506,
+      "z": -101.86271317464842,
+      "old": false,
+      "aligned": true
+    },
+    {
+      "label": "drawn axis end 1",
+      "x": -0.9154322240339505,
+      "z": -100.41128682535158,
+      "old": false,
+      "aligned": true
+    },
+    {
+      "label": "old collision axis end 0",
+      "x": 2.2694322240339506,
+      "z": -100.41128682535158,
+      "old": true,
+      "aligned": false
+    },
+    {
+      "label": "old collision axis end 1",
+      "x": -0.9154322240339503,
+      "z": -101.86271317464842,
+      "old": true,
+      "aligned": false
+    },
+    {
+      "label": "forward input at recorded stop",
+      "x": 2.600419671644926,
+      "z": -100.66427261977039,
+      "old": true,
+      "aligned": false
+    }
+  ],
+  "actualTips": [
+    {
+      "label": "mean of actual outermost eight centimetres",
+      "x": 2.089535266123759,
+      "z": -101.7751767031004,
+      "old": false,
+      "aligned": true,
+      "vertices": 81
+    },
+    {
+      "label": "mean of actual outermost eight centimetres",
+      "x": -0.7858499821888882,
+      "z": -100.35649239025524,
+      "old": false,
+      "aligned": true,
+      "vertices": 282
+    }
+  ]
+}

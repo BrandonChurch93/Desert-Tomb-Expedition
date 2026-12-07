@@ -254,12 +254,12 @@ export class WalkSimulation {
     stepToolSystem(this.state.tools, 0, [sx, sy, sz], this.eyeHeightM, true);
   }
 
-  private recordAreaAndState(node: WalkStateNode): void {
+  private recordAreaAndState(node: WalkStateNode, areaId = node.areaId): void {
     this.state.stateId = node.id;
-    this.state.areaId = node.areaId;
+    this.state.areaId = areaId;
     this.state.unit = node.unit;
-    if (!this.state.visitedAreas.includes(node.areaId)) {
-      this.state.visitedAreas.push(node.areaId);
+    if (!this.state.visitedAreas.includes(areaId)) {
+      this.state.visitedAreas.push(areaId);
     }
     if (this.state.visitedStates[this.state.visitedStates.length - 1] !== node.id) {
       this.state.visitedStates.push(node.id);
@@ -267,7 +267,7 @@ export class WalkSimulation {
     this.state.events.push({
       tick: this.state.tick,
       type: 'state',
-      detail: `${node.id} (area ${node.areaId}: ${node.unit})`,
+      detail: `${node.id} (area ${areaId}: ${node.unit})`,
     });
   }
 
@@ -353,6 +353,20 @@ export class WalkSimulation {
 
     // Advance mechanisms
     stepMechanisms(m, this.dt, s.elapsedSeconds, walkerPos, s.walker.movingTowardExit, onBridgeSpan);
+
+    // Route nodes describe the logical escape (area 9). Actual live room tracking,
+    // including on retreat, stays with the collision-resolved walker in rooms 7/8.
+    if (moveStep?.resolved && s.walker.movingTowardExit && m.escapeActive &&
+        m.escapeFurthestRoom === 'gallery' && s.areaId === '7') {
+      const previousZ = s.walker.z - moveStep.dz;
+      for (const id of ['escape_gallery_start', 'escape_gallery_run']) {
+        const node = STATE_NODES.get(id)!;
+        if (previousZ < node.position[2] && s.walker.z >= node.position[2] &&
+            !s.visitedStates.includes(id)) {
+          this.recordAreaAndState(node, s.areaId);
+        }
+      }
+    }
 
     // Advance tool timers & floating messages
     const isBrightOutside = s.areaId === '1' || s.areaId === '2';
