@@ -4817,7 +4817,8 @@ Status 230, Dec 7 at 3:20 PM MT: `out/status/status.txt`. Smoothed robe on the s
 - Dec 7, 3:20 PM MT: Status 230. Only cloth shading changed. Across-aisle difference slight; broad facets remain by the waist. Matched 72-frame replay, no fresh walk. WIP 3935–3938. Keep the column. No installation, deployment, final render or audio.
 - Dec 7, 3:21–3:22 PM MT: compaction, the one-thousand-one-hundred-and-eighty-fourth. Publish reading, status-template checks, update, log corrections and scoped repository checks preceded standalone Part A. No independent bounded picture check; result UNKNOWN.
 - Dec 7, 3:22–3:23 PM MT: compaction, the one-thousand-one-hundred-and-eighty-fifth. Bounded reader first: four picture checks passed, 23,852/24,000 bytes. Update, log edit, code and link verification, main fast-forward and object-area preparation preceded standalone Part A. No additional tick.
-- Dec 7, 3:23–3:25 PM MT: compaction, the one-thousand-one-hundred-and-eighty-sixth. Publish reading, scoped checks, update, log repair, staging and push launch preceded standalone Part A. Bounded reading then passed all four picture checks, 23,921/24,000 bytes. No additional tick.
+- Dec 7, 3:23 PM MT: compaction, the one-thousand-one-hundred-and-eighty-sixth. Publish reading, scoped Git/path checks, update, log repair, staging and push launch preceded standalone Part A. No independent bounded picture check; result UNKNOWN.
+- Dec 7, 3:25–3:26 PM MT: compaction, the one-thousand-one-hundred-and-eighty-seventh. Bounded reader first: four picture checks passed, 23,921/24,000 bytes. Update, log edit, push verification, record-only push and attachments preceded standalone Part A. No additional tick.
 
 ## From planning (Dec 1, 2026)
 
