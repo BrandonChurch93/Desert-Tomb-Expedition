@@ -1,0 +1,380 @@
+{
+  "method": "Production desktop handlers on synthetic event targets at fixed stations; stationary mechanism ticks; no rendered play, moving mesh, headset or full walk.",
+  "mainBlob": "41125dd9db64db3c85db99e01c48992dd01cc268",
+  "control": {
+    "variant": "unchanged interaction",
+    "seed": 1922,
+    "hz": 60,
+    "body": [
+      0,
+      -2.9,
+      -98.8
+    ],
+    "farM": 3.5799999999999983,
+    "nearM": 2.11091117766712,
+    "hits": 0,
+    "defeated": false,
+    "setbacks": 0,
+    "results": [
+      {
+        "name": "take torch",
+        "action": "pickup",
+        "hits": 0,
+        "bar": "camp_crate",
+        "key": "pedestal",
+        "torch": "other_hand",
+        "tick": 0
+      },
+      {
+        "name": "take prybar",
+        "action": "pickup",
+        "hits": 0,
+        "bar": "main_hand",
+        "key": "pedestal",
+        "torch": "other_hand",
+        "tick": 0
+      },
+      {
+        "name": "take key",
+        "action": "pickup",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 0
+      },
+      {
+        "name": "too far, bar on belt",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "facing away, bar on belt",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "repeated E before draw",
+        "action": "no_dispatch",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "six-pixel look drag before draw",
+        "action": "no_dispatch",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "deliberate click draws only",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "facing away after draw",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "too far after draw",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "deliberate E, first swing",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "same-tick click",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "one tick early",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 30
+      },
+      {
+        "name": "six-pixel drag while ready",
+        "action": "no_dispatch",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 31
+      },
+      {
+        "name": "repeated E while ready",
+        "action": "no_dispatch",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 31
+      },
+      {
+        "name": "five-pixel wobble on click",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 31
+      },
+      {
+        "name": "deliberate clean click",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 61
+      },
+      {
+        "name": "final deliberate E",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 91
+      },
+      {
+        "name": "press after last hit",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 121
+      }
+    ]
+  },
+  "trial": {
+    "variant": "uninstalled candidate",
+    "seed": 1922,
+    "hz": 60,
+    "body": [
+      0,
+      -2.9,
+      -98.8
+    ],
+    "farM": 3.5799999999999983,
+    "nearM": 2.11091117766712,
+    "hits": 4,
+    "defeated": true,
+    "setbacks": 0,
+    "results": [
+      {
+        "name": "take torch",
+        "action": "pickup",
+        "hits": 0,
+        "bar": "camp_crate",
+        "key": "pedestal",
+        "torch": "other_hand",
+        "tick": 0
+      },
+      {
+        "name": "take prybar",
+        "action": "pickup",
+        "hits": 0,
+        "bar": "main_hand",
+        "key": "pedestal",
+        "torch": "other_hand",
+        "tick": 0
+      },
+      {
+        "name": "take key",
+        "action": "pickup",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 0
+      },
+      {
+        "name": "too far, bar on belt",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "facing away, bar on belt",
+        "action": "none",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "repeated E before draw",
+        "action": "no_dispatch",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "six-pixel look drag before draw",
+        "action": "no_dispatch",
+        "hits": 0,
+        "bar": "rides_at",
+        "key": "main_hand",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "deliberate click draws only",
+        "action": "draw_prybar",
+        "hits": 0,
+        "bar": "main_hand",
+        "key": "rides_at",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "facing away after draw",
+        "action": "none",
+        "hits": 0,
+        "bar": "main_hand",
+        "key": "rides_at",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "too far after draw",
+        "action": "none",
+        "hits": 0,
+        "bar": "main_hand",
+        "key": "rides_at",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "deliberate E, first swing",
+        "action": "strike_scorpion",
+        "hits": 1,
+        "bar": "main_hand",
+        "key": "rides_at",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "same-tick click",
+        "action": "swing_recovering",
+        "hits": 1,
+        "bar": "main_hand",
+        "key": "rides_at",
+        "torch": "other_hand",
+        "tick": 1
+      },
+      {
+        "name": "one tick early",
+        "action": "swing_recovering",
+        "hits": 1,
+        "bar": "main_hand",
+        "key": "rides_at",
+        "torch": "other_hand",
+        "tick": 30
+      },
+      {
+        "name": "six-pixel drag while ready",
+        "action": "no_dispatch",
+        "hits": 1,
+        "bar": "main_hand",
+        "key": "rides_at",
+        "torch": "other_hand",
+        "tick": 31
+      },
+      {
+        "name": "repeated E while ready",
+        "action": "no_dispatch",
+        "hits": 1,
+        "bar": "main_hand",
+        "key": "rides_at",
+        "torch": "other_hand",
+        "tick": 31
+      },
+      {
+        "name": "five-pixel wobble on click",
+        "action": "strike_scorpion",
+        "hits": 2,
+        "bar": "main_hand",
+        "key": "rides_at",
+        "torch": "other_hand",
+        "tick": 31
+      },
+      {
+        "name": "deliberate clean click",
+        "action": "strike_scorpion",
+        "hits": 3,
+        "bar": "main_hand",
+        "key": "rides_at",
+        "torch": "other_hand",
+        "tick": 61
+      },
+      {
+        "name": "final deliberate E",
+        "action": "defeat_scorpion",
+        "hits": 4,
+        "bar": "main_hand",
+        "key": "rides_at",
+        "torch": "other_hand",
+        "tick": 91
+      },
+      {
+        "name": "press after last hit",
+        "action": "none",
+        "hits": 4,
+        "bar": "main_hand",
+        "key": "rides_at",
+        "torch": "other_hand",
+        "tick": 121
+      }
+    ]
+  }
+}

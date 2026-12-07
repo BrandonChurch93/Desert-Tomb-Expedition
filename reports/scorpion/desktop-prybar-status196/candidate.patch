@@ -1,0 +1,52 @@
+--- a/src/walk/live-step.ts
++++ b/src/walk/live-step.ts
+@@ -71,6 +71,7 @@
+ const RIDE_HEIGHT_M = 0.9;
+ const heroChest = TREASURY_CHESTS.find((chest) => chest.isHeroOpenable)!;
+ const chestRoom = LAYOUT_AREAS.find((area) => area.id === TREASURY_AREA_ID)!.bounds;
++const galleryRoom = LAYOUT_AREAS.find((area) => area.id === '7')!.bounds;
+ /** Aim at the rim of the same chest the renderer builds, in world space. */
+ export const TREASURY_CHEST_INTERACT_POS: Vec3 = [
+   heroChest.centre[0], heroChest.centre[1] + heroChest.size[1] / 2, heroChest.centre[2],
+@@ -249,6 +250,41 @@
+     }
+   }
+ 
++  // Desktop use only. Existing pickups, lamp, seal and chest keep priority.
++  // These trial numbers measure reach to the live body centre, not animated surface contact.
++  const m = s.mechanisms;
++  if (!by && s.areaId === '7' && !m.escapeActive && m.scorpionEmerged && !m.scorpionDefeated &&
++      pos.every((v, i) => v >= galleryRoom.min[i] && v <= galleryRoom.max[i])) {
++    const dx = m.scorpionPosition[0] - pos[0], dz = m.scorpionPosition[2] - pos[2];
++    const distance = Math.hypot(dx, dz);
++    const forward = -Math.sin(s.walker.yaw) * dx - Math.cos(s.walker.yaw) * dz;
++    if (distance > 1e-6 && distance <= 3.2 && forward >= 0.5 * distance) {
++      const inv = s.tools.inventory, bar = inv.prybar;
++      if (bar.location === 'rides_at' && bar.everPickedUp) {
++        // Do not lose a non-stowable object or displace the torch. Drawing never does damage.
++        if (inv.mask.location === 'main_hand' || inv.torch.location === 'main_hand') {
++          return { action: 'bar_blocked', detail: 'Free the main hand before drawing the pry bar' };
++        }
++        pickUpTool(s.tools, 'prybar', 'main');
++        stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
++        return { action: 'draw_prybar', detail: 'Drew the pry bar from the belt' };
++      }
++      if (bar.location !== 'main_hand' && bar.location !== 'other_hand') {
++        return { action: 'bar_blocked', detail: 'The pry bar must be held to strike' };
++      }
++      // Positive round-off after thirty 60 Hz ticks is not an extra tick of recovery.
++      if (m.scorpionStrikeCooldownS > 1e-9) {
++        return { action: 'swing_recovering', detail: 'The pry bar is recovering' };
++      }
++      m.scorpionHitsTaken += 1;
++      m.scorpionStrikeCooldownS = 0.5;
++      m.scorpionDefeated = m.scorpionHitsTaken >= m.scorpionHitsRequired;
++      s.stateId = m.scorpionDefeated ? 'gallery_scorpion_defeated' : 'gallery_scorpion_fight';
++      return m.scorpionDefeated
++        ? { action: 'defeat_scorpion', detail: 'The scorpion fell' }
++        : { action: 'strike_scorpion', detail: 'The pry bar struck the scorpion' };
++    }
++  }
+   return { action: 'none', detail: 'Nothing within reach' };
+ }
+ 
