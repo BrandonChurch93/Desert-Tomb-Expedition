@@ -1,11 +1,13 @@
 Decision needed: None
 The build keeps running.
 
-Status 214 · December 7, 7:31 AM MT · Phase 3: Gallery of Kings. In one staged gallery bay, the pry bar now stays in the explorer’s right hand as the view turns. The sleeve covers the visible forearm in both held views.
+Status 215 · December 7, 8:00 AM MT · Phase 3: Gallery of Kings. Using ordinary keyboard and mouse controls, the player picked up the pry bar, defeated the scorpion and walked past it. This was one staged gallery bay under fixed inspection lights, not a full expedition.
 
-What landed: MEASURED: E picked up the bar, a 20° turn did not use it, and Q dropped it. A separate click from 3.67 m away returned “Nothing within reach.” Zero hits registered; the scorpion was not defeated.
+What landed:
+- MEASURED: A swing from 5.91 m away missed. At close range, 4 of 12 swings touched the left claw. The fourth hit triggered the fall.
+- MEASURED: The player dropped the bar and walked past. Its lowest point met the paving before pickup and after the drop: 0 mm gap.
 
-Attached: WIP 3873 “Before Pickup”; 3874 “Pry Bar in Hand”; 3875 “Turning with the Pry Bar”; 3876 “After the Drop.” All four are from the staged test under fixed lights, not the full walk.
+Attached: Gallery stills at 960 × 540 — WIP 3877 “Approaching with the Pry Bar”; 3878 “First Contact”; 3879 “After the Scorpion Falls”; 3880 “Pry Bar on the Stone”.
 
 Phases remaining:
 | Phase | State | What you receive |
@@ -13,18 +15,18 @@ Phases remaining:
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
 | 3 · Gallery look sample | In progress | Gallery comparisons and motion tests |
 | 4 · Remaining rooms, creature and tools | Pending | Each compared with its visual reference |
-| 5 · Sound | Paused at your request | Sound samplers if you resume audio |
+| 5 · Sound | Paused at your request | Sound samples if you resume audio |
 | 6 · Whole experience | Pending | Playable review and full-film preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package |
 
 Open items:
-- Next: approach with ordinary controls, land a deliberate hit, verify the scorpion’s defeat and inspect the sleeve during the strike.
-- The grounded bar looks like a short upright peg, and parts of the scorpion look disconnected. Check both at player height.
-- Soften the sand crest, check bright paving and the eighth king’s shadowed face, and fix the fallen statue’s rendering cost and floor contact.
-- Verify dry-floor mask recovery, slab and blade timing, and an uninterrupted escape from camp carrying the mask.
+- Fix the sleeve that ends in midair at first contact, the gaps around the claws, and the fallen scorpion’s body sitting too high.
+- Check other approaches in ordinary torchlight. Soften the sand crest and check the bright paving and the eighth king’s shadowed face.
+- Reduce the cost of drawing the fallen statue and rubble, and check where they meet the floor.
+- Verify that the mask can be recovered from dry stone, check slab and blade timing, then test one uninterrupted escape from camp with the mask.
 
-Quality · MEASURED at 7:13 AM MT: 47.92 of 72 graphics hours used; 24.08 remain until review, not release. STATED target: 9, minimum 7. UNKNOWN: release ETA, project score and lowest-scoring scene. No scene has been judged. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality: MEASURED at 7:42 AM MT: 48.41 of 72 graphics hours used; 23.59 remain until review, not release. STATED target: 9, minimum 7. UNKNOWN: release ETA, project score and lowest-scoring scene. No scene has been judged. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: Four staged stills; no new video, final render or deployment. Audio remains paused: 0 new credits; STATED total 2,085 of 3,000.
+Renders / ElevenLabs credits: Gallery stills only; no new video, final render or deployment. Audio remains paused: 0 new credits; STATED total 2,085 of 3,000.
 
-Links: [Gallery input test and stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-prybar-status214) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Gallery contact test and stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-contact-status215) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)

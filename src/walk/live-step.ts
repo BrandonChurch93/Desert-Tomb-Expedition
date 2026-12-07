@@ -110,6 +110,7 @@ export function stepLiveTicks(
   n: LiveNumbers,
   input: LiveMoveInput,
   ticks = 1,
+  afterEachLiveTick?: () => void,
 ): number {
   const s = sim.state;
   const dt = 1 / n.tickHz;
@@ -142,6 +143,7 @@ export function stepLiveTicks(
     // A return to a checkpoint is not a stride, even if it carries the player toward daylight.
     if (s.danger.setBackCount !== setbacks) sim.stepOneTick();
     else sim.stepOneTick({ resolved: true, dx: s.walker.x - x0, dz: s.walker.z - z0, running: steering && input.run });
+    afterEachLiveTick?.();
   }
   return steps;
 }

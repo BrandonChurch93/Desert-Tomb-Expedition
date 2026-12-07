@@ -1,10 +1,30 @@
-import type { Object3D, PerspectiveCamera } from 'three';
+import { Quaternion, Vector3, type Object3D, type PerspectiveCamera } from 'three';
 import type { ExplorerHandsPair } from './models';
+
+export const SWING_WIND = .12, SWING_DRIVE = .30, SWING_END = .60;
+const rest = [.22, -.11, -.52, .14, -.24, .12];
+const wind = [.32, -.08, -.37, -.70, -.34, -.41];
+const follow = [-.15, -.69, -.94, .95, .30, .34];
+const eyeX = new Vector3(1, 0, 0);
+const smooth = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t*t*(3-2*t); };
+
+function poseWrist(hand: Object3D, age: number) {
+  if (age < 0 || age >= SWING_END) {
+    hand.position.set(rest[0], rest[1], rest[2]); hand.rotation.set(rest[3], rest[4], rest[5]); return;
+  }
+  const [a,b,u,lift] = age <= SWING_WIND ? [rest,wind,smooth(age/SWING_WIND),smooth(age/SWING_WIND)] as const
+    : age <= SWING_DRIVE ? [wind,follow,smooth((age-SWING_WIND)/(SWING_DRIVE-SWING_WIND)),1] as const
+    : [follow,rest,smooth((age-SWING_DRIVE)/(SWING_END-SWING_DRIVE)),1-smooth((age-SWING_DRIVE)/(SWING_END-SWING_DRIVE))] as const;
+  const p = a.map((v,i) => v+(b[i]-v)*u);
+  hand.position.set(p[0],p[1],p[2]); hand.rotation.set(p[3],p[4],p[5],'XYZ');
+  const q = new Quaternion().setFromAxisAngle(eyeX, .50*lift);
+  hand.position.applyQuaternion(q); hand.quaternion.premultiply(q);
+}
 
 /** Only the ordinary desktop frame borrows the actual rig. Keep the inventory, world prop,
  * film mounts and XR state untouched, including when a renderer throws. No second mesh. */
 export function withDesktopPrybar<T>(
-  camera: PerspectiveCamera, pair: ExplorerHandsPair, bar: Object3D, draw: () => T,
+  camera: PerspectiveCamera, pair: ExplorerHandsPair, bar: Object3D, draw: () => T, age = Infinity,
 ): T {
   const { root, left, right } = pair;
   const parent = bar.parent;
@@ -18,8 +38,7 @@ export function withDesktopPrybar<T>(
     root.quaternion.copy(camera.quaternion);
     root.visible = right.root.visible = bar.visible = true;
     left.root.visible = false;
-    right.root.position.set(.22, -.11, -.52);
-    right.root.rotation.set(.14, -.24, .12);
+    poseWrist(right.root, age);
     if (grip !== 'prybar') right.setGrip('prybar');
     right.toolMount.add(bar);
     bar.position.set(0, -.06, 0);

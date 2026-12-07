@@ -2,6 +2,7 @@
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
 import { withDesktopPrybar } from '../hands/desktopPrybar';
+import { DesktopEncounter } from '../walk/desktopEncounter';
 import layoutData from '../../world/layout.json';
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
@@ -318,6 +319,7 @@ export class Engine {
   private customCamera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg?: number } | null = null;
   private carriedTorchLight: THREE.PointLight | null = null;
   private carriedTorchActive = false;
+  private readonly desktopEncounter = new DesktopEncounter();
   private mountedToolsInHands = false;
   private clayMaterials: ClayMaterials | null = null;
   private clayDrawActive = false;
@@ -407,6 +409,7 @@ export class Engine {
   }
 
   reset(): void {
+    this.desktopEncounter.reset();
     this.clock.tick = 0;
     if (this.sceneKind === 'heavy-test') {
       const arena = heavyArena(this.config, this.place.hall);
@@ -484,7 +487,8 @@ export class Engine {
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
-    this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
+    this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
+      !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
     this.blockout.syncTools(s.tools);
     if (!this.readingTestView) {
       const outside = s.walker.z > 0;
@@ -496,7 +500,18 @@ export class Engine {
   /** Apply whole deterministic live ticks of one input in blockout mode: the keys and mouse, or a session's frame. */
   stepBlockoutLive(input: LiveMoveInput, ticks = 1): void {
     if (!this.walkSim || !this.blockout) return;
-    const stepped = stepLiveTicks(this.walkSim, this.blockout.colliders, liveNumbers(this.config), input, ticks);
+    const sim = this.walkSim, b = this.blockout;
+    const current = this.ordinaryDesktop();
+    if (!current && this.desktopEncounter.driving) { this.desktopEncounter.reset(); b.scorpionRig.resetToRest(); }
+    const stepped = stepLiveTicks(sim, b.colliders, liveNumbers(this.config), input, ticks, current ? () => {
+      const s = sim.state;
+      this.desktopEncounter.stepCreature(s, b.scorpionRig);
+      if (!this.desktopEncounter.needsContact(s)) return;
+      const bar = this.desktopBar();
+      if (!bar) { this.desktopEncounter.cancelSwing(); return; }
+      this.placeBlockoutCamera();
+      withDesktopPrybar(this.camera, b.handsPair, bar, () => this.desktopEncounter.testMounted(s,b.scorpionRig,bar), this.desktopEncounter.age(s));
+    } : undefined);
     this.clock.advance(stepped);
     this.syncBlockoutVisuals();
   }
@@ -561,7 +576,9 @@ export class Engine {
   /** Interactive E / click pick-up, camp lamp light, or door-seal check in blockout mode. A session gives the hand. */
   interactBlockout(by?: LiveHand): { action: string; detail: string } {
     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
-    const r = interactLive(this.walkSim, liveNumbers(this.config), by);
+    const ordinary = interactLive(this.walkSim, liveNumbers(this.config), by);
+    const r = ordinary.action === 'none' && !by && this.desktopBar()
+      ? this.desktopEncounter.use(this.walkSim.state) ?? ordinary : ordinary;
     if (r.action !== 'none') this.syncBlockoutVisuals();
     return r;
   }
@@ -570,6 +587,7 @@ export class Engine {
   dropHeldBlockout(by?: LiveHand): { action: string; detail: string } {
     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
     const r = dropHeldLive(this.walkSim, this.blockout ? this.blockout.colliders : [], liveNumbers(this.config), by);
+    if (this.walkSim.state.tools.inventory.prybar.location !== 'main_hand') this.desktopEncounter.cancelSwing();
     if (r.action !== 'none') this.syncBlockoutVisuals();
     return r;
   }
@@ -2512,13 +2530,20 @@ export class Engine {
     return { time: s.tick, x: s.walker.x, z: s.walker.z, floorY: s.walker.floorY, yaw: s.walker.yaw, pitch: s.walker.pitch, fires: s.fires };
   }
   /** Normal mouse-and-keyboard view only. Captures, autopilot and XR keep their own rig. */
-  drawDesktopLive(read = false): FrameResult {
+  private ordinaryDesktop(): boolean {
+    return this.mode === 'live' && this.sceneKind === 'blockout' && !this.inSession && !this.customCamera
+      && !this.readingTestView && !this.readingTestCamera && !this.activePhase3View && !this.performerClip && !this.mountedToolsInHands;
+  }
+  private desktopBar() {
     const b = this.blockout, bar = b?.toolMeshes.get('prybar');
-    if (!b || !bar || bar.parent !== b.toolsGroup || this.walkSim?.state.tools.inventory.prybar.location !== 'main_hand'
-      || this.inSession || this.customCamera || this.readingTestCamera || this.activePhase3View
-      || this.performerClip || this.mountedToolsInHands || b.handsPair.root.visible) return this.drawLive(read);
+    return this.ordinaryDesktop() && b && bar && bar.parent === b.toolsGroup && !b.handsPair.root.visible
+      && this.walkSim?.state.tools.inventory.prybar.location === 'main_hand' ? bar : null;
+  }
+  drawDesktopLive(read = false): FrameResult {
+    const bar = this.desktopBar();
+    if (!bar) return this.drawLive(read);
     this.placeBlockoutCamera();
-    return withDesktopPrybar(this.camera, b.handsPair, bar, () => this.drawLive(read));
+    return withDesktopPrybar(this.camera, this.blockout!.handsPair, bar, () => this.drawLive(read), this.desktopEncounter.age(this.walkSim!.state));
   }
 
   drawLive(read = false): FrameResult {

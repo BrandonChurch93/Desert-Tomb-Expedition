@@ -191,6 +191,20 @@ const ESCAPE_ROOM_SETBACK_ID: Record<Exclude<EscapeRoomId, 'outside'>, string> =
   ramp: 'sb_escape_ramp',
 };
 
+/** Only resolves an already established strike; it does not aim, schedule or advance time. */
+export function resolveScorpionStrike(s: FullWalkState): 'blocked' | 'inactive' | 'hit' | 'defeated' {
+  const required = checkTransitionTools('gallery_scorpion_fight', 'defeat_scorpion', s.tools.inventory, false);
+  if (!required.allowed) {
+    s.events.push({tick: s.tick, type: 'gate_blocked', detail: `strike_scorpion blocked: missing [${required.missingTools.join(', ')}]`});
+    return 'blocked';
+  }
+  const m = s.mechanisms;
+  if (!m.scorpionEmerged || m.scorpionDefeated) return 'inactive';
+  m.scorpionHitsTaken += 1;
+  m.scorpionDefeated = m.scorpionHitsTaken >= m.scorpionHitsRequired;
+  return m.scorpionDefeated ? 'defeated' : 'hit';
+}
+
 export class WalkSimulation {
   state: FullWalkState;
   private readonly tickHz: number;
@@ -738,26 +752,7 @@ export class WalkSimulation {
         break;
       }
       case 'strike_scorpion': {
-        const req = checkTransitionTools(
-          'gallery_scorpion_fight',
-          'defeat_scorpion',
-          s.tools.inventory,
-          false,
-        );
-        if (!req.allowed) {
-          s.events.push({
-            tick: s.tick,
-            type: 'gate_blocked',
-            detail: `strike_scorpion blocked: missing [${req.missingTools.join(', ')}]`,
-          });
-          return false;
-        }
-        if (m.scorpionEmerged && !m.scorpionDefeated) {
-          m.scorpionHitsTaken += 1;
-          if (m.scorpionHitsTaken >= m.scorpionHitsRequired) {
-            m.scorpionDefeated = true;
-          }
-        }
+        if (resolveScorpionStrike(s) === 'blocked') return false;
         break;
       }
       case 'take_scorpion_hit':

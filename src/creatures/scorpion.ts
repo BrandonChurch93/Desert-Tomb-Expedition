@@ -673,6 +673,12 @@ export class ScorpionRig {
 
   /** Step one deterministic fixed tick (1 / tickHz seconds) and return full telemetry. */
   step(): ScorpionTickTelemetry {
+    this.advancePose();
+    return this.readTelemetry();
+  }
+
+  /** Production animation needs the same pose, without allocating a telemetry report every tick. */
+  advancePose(): void {
     this.tick += 1;
     this.elapsedSeconds = this.tick * this.dt;
     this.actionElapsedS += this.dt;
@@ -697,7 +703,6 @@ export class ScorpionRig {
 
     // 7. Recompute world matrices and collect exact telemetry
     this.root.updateMatrixWorld(true);
-    return this.readTelemetry();
   }
 
   private stepLocomotion(): void {

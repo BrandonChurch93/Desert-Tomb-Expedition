@@ -16,6 +16,7 @@
 // Deterministic: seeded PRNG only, no wall clock, no Math.random.
 
 import * as THREE from 'three';
+import { restPrybarOnFloor } from '../hands/restingPrybar';
 import {
   collectMeshInventory,
   syncStandInFlags,
@@ -24,6 +25,7 @@ import {
 import {
   LAYOUT_AREAS,
   buildLayoutColliders,
+  floorHeightAt,
   type BoxCollider,
   type LayoutArea,
   KEY_ROOM_SLABS,
@@ -1228,6 +1230,8 @@ export class BlockoutScene {
       if (state.location === 'camp_crate' && (id === 'torch' || id === 'prybar' || id === 'disc')) {
         const rot = CRATE_TOOL_ROTATIONS[id];
         obj.rotation.set(rot[0], rot[1], rot[2], 'YXZ');
+      } else if (state.location === 'ground' && id === 'prybar') {
+        restPrybarOnFloor(obj, floorHeightAt(pos[0], pos[2]));
       } else {
         obj.rotation.set(0, 0, 0, 'XYZ');
       }
@@ -1255,7 +1259,7 @@ export class BlockoutScene {
   }
 
   /** Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state. */
-  syncFromMechanisms(m: MechanismState, messages: readonly WorldMessagePlacement[] = []): void {
+  syncFromMechanisms(m: MechanismState, messages: readonly WorldMessagePlacement[] = [], articulatedDesktop = false): void {
     // Area 2 (front): tomb door slab (and parented sealSocket) grinds 3.2 m down into floor
     if (this.refs.tombDoorSlab) {
       this.refs.tombDoorSlab.position.y = this.refs.tombDoorBaseY - m.tombDoorOpenProgress * 3.2;
@@ -1316,7 +1320,7 @@ export class BlockoutScene {
 
     // Area 7 (gallery + scorpion): wall torches and articulated scorpion position & defeated tilt
     this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);
-    if (this.refs.scorpionMesh) {
+    if (this.refs.scorpionMesh && !articulatedDesktop) {
       this.refs.scorpionMesh.position.set(
         m.scorpionPosition[0],
         m.scorpionPosition[1],

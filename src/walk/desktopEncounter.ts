@@ -1,0 +1,117 @@
+import { Box3, BufferGeometry, Matrix4, Mesh, type Object3D } from 'three';
+import { MeshBVH } from 'three-mesh-bvh';
+import { SWING_DRIVE, SWING_END, SWING_WIND } from '../hands/desktopPrybar';
+import { SCORPION_FIGHT_POS } from '../scenes/mechanisms';
+import type { ScorpionAction, ScorpionRig } from '../creatures/scorpion';
+import { resolveScorpionStrike, type FullWalkState } from './simulation';
+
+/** An overlap on the first sample, an asset swap, a skipped tick or a held overlap is not a strike. */
+export class ContactOnset {
+  private tick = -Infinity;
+  private touching: boolean | null = null;
+  private cohort = '';
+  reset() { this.tick = -Infinity; this.touching = null; this.cohort = ''; }
+  sample(tick: number, forward: boolean, touching: boolean | null, cohort: string) {
+    if (tick <= this.tick) return false;
+    const began = forward && touching === true && this.touching === false && this.tick === tick-1
+      && cohort !== '' && cohort === this.cohort;
+    this.tick = tick; this.touching = touching; this.cohort = cohort;
+    return began;
+  }
+}
+
+// Keep the index of the visible geometry untouched. Test world-space bounds first, then real triangles.
+const copies = new WeakMap<BufferGeometry, {geometry: BufferGeometry; tree: MeshBVH}>();
+function forCollision(g: BufferGeometry) {
+  let c = copies.get(g);
+  if (!c) { const geometry = g.clone(); const tree = new MeshBVH(geometry); geometry.boundsTree = tree;
+    c = {geometry, tree}; copies.set(g, c); }
+  return c;
+}
+function meshes(root: Object3D, include: (m: Mesh) => boolean): Mesh[] {
+  const out: Mesh[] = [];
+  for (let p: Object3D|null = root.parent; p; p = p.parent) if (!p.visible) return out;
+  root.traverseVisible(o => { if (o instanceof Mesh && include(o)) out.push(o); });
+  return out;
+}
+function bounds(m: Mesh, box: Box3) {
+  if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+  return box.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld);
+}
+
+/** The normal desktop simulation owns the creature's entire articulated pose, never just its body. */
+export class DesktopEncounter {
+  private start = -Infinity;
+  private scored = false;
+  private recoilUntil = -Infinity;
+  private action: ScorpionAction | null = null;
+  private swing = 0;
+  private readonly onset = new ContactOnset();
+  private readonly relative = new Matrix4();
+  private readonly partBounds = new Box3();
+  private readonly barBounds = new Box3();
+  get driving() { return this.action !== null; }
+  age(s: FullWalkState) { return (s.tick-this.start)/s.tickHz; }
+  cancelSwing() { this.start = -Infinity; this.onset.reset(); this.scored = false; }
+  reset() { this.cancelSwing(); this.action = null; this.recoilUntil = -Infinity; this.swing = 0; }
+  use(s: FullWalkState) {
+    if (s.areaId !== '7' || !s.mechanisms.scorpionEmerged || s.mechanisms.scorpionDefeated || s.mechanisms.escapeActive
+      || s.tools.inventory.prybar.location !== 'main_hand') return null;
+    if (this.age(s) < SWING_END) return {action:'recovering', detail:'Finish this swing first'};
+    this.onset.reset(); this.start = s.tick; this.scored = false; this.swing++;
+    return {action:'swing_prybar', detail:'Swing the pry bar'};
+  }
+  private pose(r: ScorpionRig, a: ScorpionAction) {
+    if (this.action !== a) { r.setAction({action:a}); this.action = a; }
+  }
+  stepCreature(s: FullWalkState, r: ScorpionRig) {
+    const m = s.mechanisms;
+    if (!m.scorpionEmerged) {
+      if (this.driving) { r.resetToRest(); this.reset(); }
+      return;
+    }
+    if (s.areaId !== '7') { this.cancelSwing(); return; }
+    if (!this.driving) { r.resetToRest(); this.pose(r, 'emerge'); }
+    if (m.scorpionDefeated) this.pose(r, 'fall');
+    else if (s.tick < this.recoilUntil) this.pose(r, 'flinch');
+    else if (this.action !== 'emerge' || Math.hypot(r.bodyGroup.position.x-SCORPION_FIGHT_POS[0],
+      r.bodyGroup.position.z-SCORPION_FIGHT_POS[2]) < .10) {
+      const phase = s.elapsedSeconds % 3;
+      this.pose(r, m.scorpionTailRaised ? 'hiss' : phase >= 2.4 && phase < 2.77 ? 'strike' : 'rest');
+    }
+    r.advancePose(); // body, planted feet, leg joints, tail and claws, in that order
+    const p = r.bodyGroup.position; m.scorpionPosition = [p.x,p.y,p.z];
+  }
+  needsContact(s: FullWalkState) {
+    const a = this.age(s);
+    return this.driving && !this.scored && a >= 0 && a <= SWING_DRIVE && s.areaId === '7'
+      && s.mechanisms.scorpionEmerged && !s.mechanisms.scorpionDefeated && !s.mechanisms.escapeActive
+      && s.tools.inventory.prybar.location === 'main_hand';
+  }
+  testMounted(s: FullWalkState, r: ScorpionRig, bar: Object3D) {
+    if (!this.needsContact(s)) return;
+    bar.updateWorldMatrix(true,true); r.root.updateWorldMatrix(true,true);
+    const bars = meshes(bar,m => m.userData.heroTool === true && m.userData.toolId === 'prybar');
+    const parts = meshes(r.root,m => m.userData.heroAsset === 'blender_scorpion_r1');
+    if (!bars.length || !parts.length) { this.onset.sample(s.tick,false,null,''); return; }
+    const cohort = bars.concat(parts).map(m => m.id+':'+m.geometry.id).join(',');
+    let part: Mesh | undefined;
+    outer: for (const b of bars) {
+      bounds(b,this.barBounds);
+      for (const p of parts) {
+        if (!bounds(p,this.partBounds).intersectsBox(this.barBounds)) continue;
+        this.relative.copy(p.matrixWorld).invert().multiply(b.matrixWorld);
+        if (forCollision(p.geometry).tree.intersectsGeometry(forCollision(b.geometry).geometry,this.relative)) {
+          part = p; break outer;
+        }
+      }
+    }
+    if (!this.onset.sample(s.tick,this.age(s)>SWING_WIND,!!part,cohort) || !part) return;
+    const result = resolveScorpionStrike(s);
+    if (result !== 'defeated' && result !== 'hit') return;
+    this.scored = true; this.recoilUntil = s.tick+Math.round(.55*s.tickHz);
+    this.pose(r,result === 'defeated' ? 'fall' : 'flinch');
+    s.stateId = result === 'defeated' ? 'gallery_scorpion_defeated' : 'gallery_scorpion_fight';
+    s.events.push({tick:s.tick,type:'mechanism',detail:`Desktop pry bar: ${this.swing} touched ${part.name}`});
+  }
+}
