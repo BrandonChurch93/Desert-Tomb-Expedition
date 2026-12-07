@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: waiting
-- Quality run: 36.67 of 36 hours at the Dec 6, 4:29 PM MT tick; 0.00 left in the review interval. Brandon sets the next interval. No extension entered.
+- Quality run: 37.15 of 36 hours at the Dec 6, 4:58 PM MT tick; 0.00 left in the review interval. Brandon sets the next interval. No extension entered.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -21,7 +21,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Preserve main's drag-release guard. Prove sconce lighting, grips, drop, scorpion encounter and slab with ordinary controls, then oil, key, full lid opening, deliberate mask lift and one escape. No installation from logic tests alone.
+  - (11) Preserve drag-to-look. Test the moving scorpion's collision, setback and defeat with the real scene; then prove torch, grips, drop, slab, oil, key, lid, deliberate mask lift and one escape with ordinary controls.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -661,18 +661,20 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
   - 3829, Gallery Scorpion After Three Strike Attempts: the segmented shell fills the view with the doorway behind. No hit registered in the walk record. Original 26-gallery-scorpion-close.png: 1280×720, 756228 bytes, SHA-256 368c912f5be5c9ae7c5c7e9be6fb9d68e3bd33d716c2aa6e4824c17c93e26f79.
   - WIP 3815 is the standing gallery artwork; Look Pick is the separate approved target. Preview 03 is the earlier silent 33-second overview. The near kings read; distant bays disappear into black. No new walk, render or deployment.
 
+- Dec 6, Status 184: no new capture. Use the existing ignored delivery copies of WIP 3828 (unlit wall torch), 3829 (unsuccessful strikes), 3815 (standing gallery artwork), Look Pick (approved target) and Preview 03 (earlier silent overview). None shows a repaired route.
+
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 6, 2026, 4:29 PM MT
-- Quality hours: 36.67 used of 36, 0.00 left until review. The clock is running; review due, no interval added.
+Quality clock of Desert Tomb Expedition, Dec 6, 2026, 4:58 PM MT
+- Quality hours: 37.15 used of 36, 0.00 left until review. The clock is running; review due, no interval added.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet. Quality check: waiting.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 70.82 h.
-- Status 183 cutoff: 4:29:18 PM MT. Next status due by 4:59 PM MT.
-- This single tick added 30.8 minutes to both clocks. No hours backfilled or added to the review interval.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 71.30 h.
+- Status 184 cutoff: 4:58:02 PM MT. Next status due by 5:28 PM MT.
+- This single successful tick added 28.7 minutes to both clocks. No hours backfilled or added to the review interval.
 ```
 
 ## Phases
@@ -1189,7 +1191,7 @@ none
 
 ## For Brandon to decide
 
-- Status 183: How many more hours of graphics work would you like before the next review? No extension entered, no scene accepted and no build pause.
+- Status 184: How many more hours of graphics work would you like before the next review? No extension entered, no scene accepted and no build pause.
 
 Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows for the build; `kit/06-ASSETS.md`, Terms of the tools). None holds work. Each went to the manager in one line on Dec 2, 2026, 6:38 PM MT.
 
@@ -1220,7 +1222,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: R50 completed its front and side projections. Keep the candidate for a player-height comparison on a suitable machine; no visual acceptance.
 - `/root/king4_mpfb_figure_builder`: Retained for burial R20. Original and shorter mask-reveal timing await a matched film comparison on an eligible machine. Do not retry on the unchanged worker.
-- `/root/escape_unit_builder`: Retain fc32a8d6 (combined), b7f745f3 (gallery) and post-cutoff input trace for the next turn. Pinned tests: gallery 9/9, burial 5/5. Separate broader gallery result: 52/53. Neither installed; repaired play unverified.
+- `/root/escape_unit_builder`: Existing gallery/burial candidate fc32a8d6 lacks main's input guard and live scorpion collision/setback. Worker disk full; scratch-only follow-up requested, no deletion or duplicate checkout. New regression and corrected walk not verified.
 
 ## Rounds
 
@@ -1238,10 +1240,11 @@ none
 
 - Gallery use: on e33bd2e0 the desktop use control cannot light a gallery torch or register a scorpion hit. The ordinary-input walk reported both failures; staged encounter poses do not clear them.
 - Burial and return: the mask was taken through the locked lid at 3.05 m. No hands or carried mask showed, no escape started, and camp was reached in ordinary play. Unit tests do not close this finding.
+- Status 184 source check at fc32a8d6: tests position the walker and call the interaction directly; selected movement ticks have empty collider lists. The scorpion mesh and strike target move, but its collision body does not. The scripted hit resets the player; live movement does not.
 
 ## Last report block
 
-Status 183: `out/status/status.txt`. 36.67/36 hours; next interval requested. Fourteen selected rules passed on one revision; the desktop route remains unproved. WIP 3828–3829, standing gallery, Look Pick and earlier silent preview. Next cutoff by 4:59 PM MT.
+Status 184: `out/status/status.txt`. 37.15/36 hours; next interval requested. Confirmed why the previous tests missed the live scorpion. No tested repair or deployment. Existing desktop pictures, standing gallery, Look Pick and silent preview. Next cutoff by 5:28 PM MT.
 
 ## Push log
 
@@ -1283,6 +1286,11 @@ Status 183: `out/status/status.txt`. 36.67/36 hours; next interval requested. Fo
 - Dec 6: Status 179 reached main at `1b9d1dfe` (verified). Status 180 is a records-only update from that tip: interaction diagnosis, staged picture receipts and the measured clock. No change to game code or the private deployment.
 
 ## Session log
+
+- Dec 6, Status 184: ten start checks passed, one note, four reference-picture checks passed. First clock attempt could not write; one successful tick at 4:58:02 PM MT, confirmed in both clock records. No extension.
+- Status 184: read candidate fixtures, live movement, model and collision synchronization. The scorpion moves without its collision body; no live setback stops an undefeated bypass. The candidate's older mouse handling lacks main's drag-release guard.
+- Status 184: retained worker reported a full disk and no new candidate. Requested a small scratch-only test, using existing dependencies and no deletion; no new walk, render, installation or deployment. No repair claimed.
+- Status 184 missed the 4:59 PM MT delivery while checking the clock retry and the live collision fault. Next due by 5:28 PM MT. Earlier walk photographs and preview reused; no copies retransferred from helpers.
 
 - Dec 6, Status 183: the combined start command could not write its report (ENOSPC). The separate start check returned ten passes and one note; all four approved-picture checks passed. One tick only, at 4:29:18 PM MT.
 - Status 183: the earlier setup mixed bridge revisions. The first corrected attempt lacked parts/PARTS.json and ran no tests. With source and fixture pinned to fc32a8d6, nine gallery and five burial tests passed in 12.74 seconds, without failures or timeouts.
@@ -3778,6 +3786,16 @@ Status 183: `out/status/status.txt`. 36.67/36 hours; next interval requested. Fo
   - 4:39 PM MT: compaction, the six-hundred-and-eighteenth; four picture checks passed. Update, 617 log/sync, fetch, score, record edits and interrupted status preparation preceded reading. Exits 0/0/0; 38,594 folded bytes; 22,568/24,000. Auxiliary appends failed: no space.
 
   - 4:41 PM MT: compaction, the six-hundred-and-nineteenth; four picture checks passed. Status update, 618 log/sync, fetch, score, status/notes edits, sync and staged checks preceded reading. Exits 0/0/0; 38,596 folded bytes; 22,570/24,000. Auxiliary appends failed: no space.
+
+  - 4:56 PM MT: compaction, the six-hundred-and-twentieth; Part A, card and remainder read first, in order. Four picture checks passed. Exits 0/0/0; 38,624 folded bytes; 22,598/24,000. Auxiliary appends failed: no space.
+
+  - 4:58 PM MT: compaction, the six-hundred-and-twenty-first; update, 620 log/sync, fetch, score, start check, clock attempts, helper contact and source checks preceded reading. Four picture checks passed. Exits 0/0/0; 38,593 folded bytes; 22,567/24,000. Auxiliary appends failed: no space.
+
+  - 4:59 PM MT: compaction, the six-hundred-and-twenty-second; update, 621 log/sync, fetch, fixture check, clock poll, source checks and worker disk report preceded reading. Four picture checks passed. Exits 0/0/0; 38,589 folded bytes; 22,563/24,000. Auxiliary appends failed: no space.
+
+  - 5:01 PM MT: compaction, the six-hundred-and-twenty-third; update, 622 log/sync, main fetch, worker follow-up, source checks and status edits preceded reading. Four picture checks passed. Exits 0/0/0; 38,571 folded bytes; 22,545/24,000. Auxiliary appends failed: no space.
+
+  - 5:03 PM MT: compaction, the six-hundred-and-twenty-fourth; update, 623 log/sync, main fetch, attachment checks, poll, status edit and sync attempt preceded reading. Four picture checks passed. Exits 0/0/0; 38,589 folded bytes; 22,563/24,000. Auxiliary appends failed: no space.
 
 ## From planning (Dec 1, 2026)
 
