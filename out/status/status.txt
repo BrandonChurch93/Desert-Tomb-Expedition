@@ -1,15 +1,15 @@
 Decision needed: None
 The build keeps running.
 
-Status 204 · December 7, 2:29 AM MT · Phase 3: Gallery of Kings. The scorpion recoils on a hit in the desktop trial. The playable build is unchanged.
+Status 205 · December 7, 2:53 AM MT · Phase 3: Gallery of Kings. The mask reached the gallery in simulation. The playable build is unchanged.
 
 What landed:
-- MEASURED: The scorpion tilts and lowers its left claw after contact. After a sidestep, the second swing misses; the hit count stays at one.
-- MEASURED: The crowned sixth king on the left now reads as dark gold and blue in the trial, without darkening the aisle.
-- MEASURED: 43 of 43 related tests passed. From a staged burial doorway, the simulated player opened the lid, lifted, turned, dropped and recovered the mask.
-- MEASURED: Escape started once, on the lift. Recovering the mask did not restart it. No burial footage verifies how the carry looks.
+- MEASURED: From a staged burial entrance, the player carried the recovered mask 9.20 m. The chosen path stopped at the first fallen king.
+- MEASURED: None of 414 outward movement ticks registered as heading for the exit. Gallery sand rose 14.85 cm over 108 outward ticks.
+- MEASURED: The room tracker reached the gallery, but the route still said burial. Escape started once; the player kept the mask without a setback.
+- MEASURED in matched stills: Bronze makes the eighth left king’s collar and skirt easier to see. The face remains in shadow.
 
-Attached: Work in Progress 3839, “Far Kings from the Aisle”; 3840, “Crowned King from the Floor”; 3841, “Scorpion Hit and Miss” (silent clip); 3842, “Scorpion after Contact”; 3843, “Scorpion after the Miss”.
+Attached: Work in Progress 3844, “Gallery - Eighth King Before”; 3845, “Gallery - Eighth King in Bronze”; 3846, “Gallery - Eighth King in Closer Torchlight”. All are 1280×720 posed player-height views, not walking footage.
 
 Phases remaining:
 | Phase | State | What you receive |
@@ -22,13 +22,13 @@ Phases remaining:
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Verify visible mask carry through a turn and the return route from ordinary play. Starting escape in a test is not completing it.
-- Separate the dark pry bar from the shell and cover the exposed forearm end. Defeat is unproved; the passage to burial stays open.
-- Check the paler distant king under a moving torch, and check the slab and blade timing in play.
-- UNKNOWN: project score, lowest-scoring scene and completion date. Target 9, minimum 7. Stand-ins: 0 clear, 0 parked, 0 Accepted by Brandon.
+- Fix the direction signal. Check route progression separately and try another path around the fallen king. This test does not rule out other paths.
+- STATED: The burial recording was underway. No finished clip verified at cutoff; visible grip through pickup, turn and drop remains open.
+- Check the king’s face under a moving torch, separate the pry bar from the shell, cover the forearm and verify scorpion defeat and trap timing.
+- UNKNOWN: project score, lowest-scoring scene and release date. Target 9, minimum 7. Stand-ins: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Quality clock · MEASURED at 2:13 AM MT: 42.92 of 72 hours used; 29.08 remain before the graphics review. This is not a release deadline.
+Quality clock · MEASURED at 2:42 AM MT: 43.40 of 72 hours used; 28.60 remain before the graphics review. This is not a release deadline.
 
-Renders / ElevenLabs credits: MEASURED: two gallery views and one 3.20-second silent encounter preview at 30 fps, with two stills from the clip. No full-film render or new audio. Zero new credits; STATED previous spend: 2,085 of 3,000.
+Renders / ElevenLabs credits: MEASURED: three gallery stills; no new verified video, full-film render or deployment. Audio remains paused; zero new credits. STATED previous spend: 2,085 of 3,000.
 
-Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Gallery trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/956ece478e802c6328d4c6337a8656b2f5d813e7) · [Scorpion trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/10a4ba2888bdc575fcc465aafd6faf2da9805dd2) · [Burial patch and test results](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/burial/desktop-mask-status204)
+Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ) · [Gallery finish comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/c0146eedcbf69afc0f45d0b7630f6041e236f7ef) · [Return test and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/live-return-status205)
