@@ -4845,8 +4845,9 @@ Status 232, Dec 7 at 4:08 PM MT: `out/status/status.txt`. Exposed waist has a sh
 - Dec 7, 4:06–4:08 PM MT: compaction, the one-thousand-two-hundred-and-fifth. Bounded Part A first, four picture checks passed, 23,482/24,000 bytes. Updates, log edit, job collection, verification, opening pictures and report edits preceded standalone Part A. No extra tick.
 - Dec 7, 4:08 PM MT: Status 232. Cut two stone faces; protected rims and contacts. WIP 3943–3946 inspected, including decoded motion. Same approach, 29,919 triangles. Trial only; improve stone grain. Start check 14 passed; clock ticked once.
 - Dec 7, 4:08–4:10 PM MT: compaction, the one-thousand-two-hundred-and-sixth. Publication reading, record edit, attachment copies, staging and publication launch preceded standalone Part A. No independent picture check recorded; result UNKNOWN.
-- Dec 7, 4:10–4:12 PM MT: compaction, the one-thousand-two-hundred-and-seventh. Bounded Part A first, four picture checks passed, 23,461/24,000 bytes. Updates, poll, log edit, Git attempts and diagnostic preceded standalone Part A. No extra tick.
-- Dec 7, 4:13 PM MT: compaction, the one-thousand-two-hundred-and-eighth. Publication reading, staged-file check and record correction preceded standalone Part A. Four picture checks passed; 23,736/24,000 bytes. No extra tick.
+- Dec 7, 4:10–4:12 PM MT: compaction, the one-thousand-two-hundred-and-seventh. Bounded Part A first, four picture checks passed, 23,461/24,000 bytes. Publication collection, record edit and failed local Git writes preceded standalone Part A. No additional tick.
+- Dec 7, 4:12 PM MT: compaction, the one-thousand-two-hundred-and-eighth. Publication reading, storage/staging checks and log correction preceded standalone Part A. Independent picture check: UNKNOWN.
+- Dec 7, 4:13–4:15 PM MT: compaction, the one-thousand-two-hundred-and-ninth. Bounded reader first; four picture checks passed, 23,736/24,000 bytes. Update, log edit, staged checks and publication launch preceded standalone Part A.
 
 ## From planning (Dec 1, 2026)
 
