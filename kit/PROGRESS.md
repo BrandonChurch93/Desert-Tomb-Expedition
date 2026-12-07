@@ -3834,6 +3834,8 @@ Status 185: `out/status/status.txt`. 37.64/36 hours, no extension. Collision sta
 
   - 5:41 PM MT: compaction, the six-hundred-and-thirty-eighth; update, 637 log, fetch, staging poll, record/history checks, note restoration and sync preceded Part A/card/remainder. Four picture checks passed; 38,263 folded bytes; 22,237/24,000. Auxiliary appends failed: ENOSPC.
 
+  - 5:43 PM MT: compaction, the six-hundred-and-thirty-ninth; update, 638 log, failed fetch, remote/status checks, fetch, staging, 4414 poll (commit failed), 4415 launch preceded Part A/card/remainder. Four picture checks passed. Exits 0/0/0; 38,270 folded bytes; 22,244/24,000. Auxiliary appends failed: ENOSPC.
+
 ## From planning (Dec 1, 2026)
 
 Written by the planner, and brought up to date by the manager on Dec 2, 2026, when the kit was made final. The Builder does not edit this section. What the Builder measures itself goes in the sections above and wins over a line here.
