@@ -111,6 +111,12 @@ Deploy check: build with the Vercel ignore file applied, start its folder rules 
 
 Every film with a voiceover shows the spoken words as text on screen, timed to the voice. The text sits on a soft background made for that project's look, not a plain box. The caption layer first made for Solar System Fly-Through is the starting point. (Nov 26, 2026. Brandon: "we have text on screen that goes with the VoiceOver. This is a mandatory requirement for every project that use the VoiceOver")
 
+## Perplexity branding
+
+Wherever a build shows Perplexity's name, logo, type or product screen, it is the current one. Logos and type come unchanged from the brand skill (`pplx-brand`) or, when the skill does not load, from the Brand Hub's downloads (https://www.perplexity.ai/hub/brand). A film's title or end card uses the current logo and type. A film that shows Computer in action shows the real, current interface. A build never draws, traces, recolours or approximates the logo. If it cannot get the current files, it leaves that piece undone and asks Brandon. This applies to builds in process and to new builds; finished films are not redone. (Dec 7, 2026. Brandon: "if we show the logo or anything, it has to be the actual approved branding." and "Earlier films don't matter just going forward". Nori, same day: "Any time we show a Perplexity product name, logo, or interface, it needs to be up to date. When you show Computer in action, use the real, current interface. When you add a Perplexity title or end card, use the current logo and type.")
+
+A new showcase build starts inside the Perplexity Showcases project, where the brand skills load on every request. Builds already in process stay where they are. Portfolio and Body Studio chats stay out. (Dec 7, 2026. Nori: "Always build in the Showcases project." Partner's wording, saved on Brandon's "save this into our process".)
+
 ## Waiting on Brandon
 
 22. When a build needs something only Brandon can give (a decision, an approval, "move on", a file, a budget) and it holds up finishing or a phase, it asks him in its own chat and also sends Partner one line. Partner passes it on once. The build keeps working on whatever is not blocked. (Nov 26, 2026)

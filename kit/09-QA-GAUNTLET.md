@@ -70,7 +70,7 @@ Match captures and measures to the frozen build. Compare the judged views with t
 
 ## The film, sound and card
 
-Verify requested cuts, files, timing, sound and card behavior against the plan. Check that the exported files play. See `kit/shared/HOUSE-RULES.md`, File names, Music and sound and Portfolio Live link.
+Verify requested cuts, files, timing, sound and card behavior against the plan. Check that the exported files play. See `kit/shared/HOUSE-RULES.md`, File names, Music and sound, Perplexity branding and Portfolio Live link.
 
 The film:
 
