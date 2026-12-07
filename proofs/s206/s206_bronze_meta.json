@@ -1,0 +1,47 @@
+{
+  "mode": "bronze",
+  "captureType": "controlled_moving_camera_and_mounted_carried_torch_trial",
+  "liveDesktopInput": false,
+  "totalFrames": 36,
+  "fps": 12,
+  "crossingPose": {
+    "frameIndex": 18,
+    "pos": [
+      -1.45,
+      -1.8353053686926883,
+      -99.45142857142856
+    ],
+    "lookTarget": [
+      -3.85,
+      -0.35,
+      -99.9
+    ],
+    "vfov": 55,
+    "phaseS": 1.5
+  },
+  "lookCam": {
+    "p": [
+      0,
+      -2.014,
+      -71.277
+    ],
+    "lookAt": [
+      0,
+      -0.918,
+      -81.217
+    ],
+    "vfovDeg": 61.84
+  },
+  "activeKing4Left8Tune": {
+    "exposure": 0.38,
+    "enamelSaturation": 1.45,
+    "enamelGain": 0.78,
+    "enamelRoughnessCap": 0.42,
+    "contrast": 1.38,
+    "blueLift": 0.5,
+    "saturation": 1.28
+  },
+  "crossingBytes": 1831227,
+  "lookBytes": 1499539,
+  "pageErrors": []
+}
