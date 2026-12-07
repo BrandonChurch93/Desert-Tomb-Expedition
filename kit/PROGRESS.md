@@ -4018,6 +4018,7 @@ Status 194: `out/status/status.txt`. 40.41/36 hours; no extension. First diagona
 - Fitted upper left third leg: 350 clipped-face projections, 29 outlines unchanged. Full first reverse steps: 21.67/43.33 mm. Straight path meets the mesh at 22.06 cm; contact on walk/run ticks 11/6.
 - At −17°, both outlines cleared 65 cm at both speeds. Eight cases, 180 ticks, 195 audited segments; five targeted checks passed. Broader verdict unchanged. No head-on rerun, animated poses, install, new walk, render or deployment.
   - 8:28 PM MT: compaction, the seven-hundred-and-eighteenth; 717 logged/fetched, media attached, report written before recovery. Part A/card/remainder in order; four picture checks passed. Exits 0/0/0; 39,800 folded bytes; 23,774/24,000. Auxiliary appends failed: ENOSPC.
+  - 8:29 PM MT: compaction, the seven-hundred-and-nineteenth; update, 718 log/fetch, report attachment and commit submission preceded reading. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,766 folded bytes; 23,740/24,000. Auxiliary appends failed: ENOSPC.
 
 ## From planning (Dec 1, 2026)
 
