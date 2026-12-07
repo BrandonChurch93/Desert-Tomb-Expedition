@@ -3965,6 +3965,7 @@ Status 191: `out/status/status.txt`. 39.42/36 hours; no extension. Separate shap
 - Forced defeat removed all shapes; the game’s setback reset restored 30 original rest outlines, zero hits, not emerged or defeated. No player-input or defeat playthrough. No new walk, render, installation, deployment or sound.
 - Evidence and verdict: `reports/scorpion/compound-contact-status191/`. Next: ordinary movement and oblique sliding; keep the genuinely clear flank open. No burial barrier.
   - 7:21 PM MT: compaction, the six-hundred-and-eighty-ninth; update, 688 log/fetch, report/status edits, result copy, sync and checks preceded Part A/card/remainder. Four picture checks passed; exits 0/0/0; 39,768 folded bytes; 23,742/24,000. Auxiliary appends failed: ENOSPC.
+  - 7:22 PM MT: compaction, the six-hundred-and-ninetieth; update, 689 log, fetch/staging/verification and push/attachment job launch preceded Part A/card/remainder. Four picture checks passed; exits 0/0/0; 39,802 folded bytes; 23,776/24,000. Auxiliary appends failed: ENOSPC.
 
 ## From planning (Dec 1, 2026)
 
