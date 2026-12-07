@@ -1,0 +1,75 @@
+{
+  "size": [
+    1280,
+    720
+  ],
+  "faults": [],
+  "shots": [
+    {
+      "id": 3856,
+      "camera": [
+        -0.683,
+        -1.43,
+        -103.977
+      ],
+      "target": [
+        0.677,
+        -3.1799999999999997,
+        -101.137
+      ],
+      "fov": 43,
+      "key": [
+        -0.873,
+        -0.4299999999999997,
+        -102.587
+      ],
+      "triangles": 243864,
+      "bytes": 1591169,
+      "name": "Desert Tomb Expedition - Work in Progress 3856 - Gallery - Fallen King Sculpture Trial - 1280x720.png"
+    },
+    {
+      "id": 3857,
+      "camera": [
+        0.4500000000000002,
+        -1.4300000000000002,
+        -100.77199999999999
+      ],
+      "target": [
+        -1.0299999999999998,
+        -2.23,
+        -97.222
+      ],
+      "fov": 44,
+      "key": [
+        -1.5,
+        -0.18000000000000016,
+        -98.77199999999999
+      ],
+      "triangles": 237814,
+      "bytes": 1632689,
+      "name": "Desert Tomb Expedition - Work in Progress 3857 - Gallery - Falling King at Half Tilt - 1280x720.png"
+    },
+    {
+      "id": 3858,
+      "camera": [
+        -0.6499999999999999,
+        -2.54,
+        -91.67
+      ],
+      "target": [
+        0.2,
+        -3.28,
+        -90
+      ],
+      "fov": 38,
+      "key": [
+        -1.18,
+        -2.32,
+        -90.08
+      ],
+      "triangles": 27068,
+      "bytes": 1169441,
+      "name": "Desert Tomb Expedition - Work in Progress 3858 - Gallery - Wind-Shaped Sand in the Return Aisle - 1280x720.png"
+    }
+  ]
+}

@@ -1,0 +1,389 @@
+{
+  "scope": "Trusted Chromium keyboard and mouse events bound to production desktop controls. Isolated interaction fixture, fixed ticks. One staged burial entry: holstered key, lit torch and pry bar. No renderer, real-time loop, camp or full escape.",
+  "outcome": "reached the key room",
+  "distanceAfterRecoveryM": 45.556894309066145,
+  "final": {
+    "tick": 2875,
+    "x": -0.001873897733739682,
+    "y": -3.5,
+    "z": -69.99705746684073,
+    "eye": -1.85,
+    "yaw": 3.14,
+    "pitch": 0,
+    "area": "6",
+    "mask": "main_hand",
+    "maskAt": [
+      0.2481261022662603,
+      -2.35,
+      -70.29705746684073
+    ],
+    "setbacks": 0,
+    "furthest": "keyroom",
+    "state": "escape_gallery_run",
+    "kings": 2,
+    "scorpionDefeated": false,
+    "scorpionActive": true,
+    "fallenKingActive": true,
+    "escapeStarts": 1,
+    "distance": 54.461894309064206,
+    "maxStep": 0.021689808343482133,
+    "actions": [
+      "light_burial_oil",
+      "unlock_sarcophagus",
+      "free_burial_hands",
+      "push_sarcophagus_lid",
+      "burial_blocked",
+      "lift_mask",
+      "drop",
+      "pickup"
+    ],
+    "drags": 36,
+    "trustedKeyDown": 41,
+    "trustedMouseMoves": 108
+  },
+  "errors": [],
+  "log": [
+    {
+      "action": "light_burial_oil",
+      "tick": 27,
+      "x": 0,
+      "z": -105.38499999999985,
+      "mask": "sarcophagus"
+    },
+    {
+      "action": "unlock_sarcophagus",
+      "tick": 167,
+      "x": 0,
+      "z": -108.41833333333241,
+      "mask": "sarcophagus"
+    },
+    {
+      "action": "free_burial_hands",
+      "tick": 311,
+      "x": -1.2999959375021173,
+      "z": -110.2415833299464,
+      "mask": "sarcophagus"
+    },
+    {
+      "action": "push_sarcophagus_lid",
+      "tick": 311,
+      "x": -1.2999959375021173,
+      "z": -110.2415833299464,
+      "mask": "sarcophagus"
+    },
+    {
+      "action": "burial_blocked",
+      "tick": 353,
+      "x": -1.2999959375021173,
+      "z": -111.15158332994616,
+      "mask": "sarcophagus"
+    },
+    {
+      "action": "lift_mask",
+      "tick": 713,
+      "x": -1.2999959375021173,
+      "z": -111.15158332994616,
+      "mask": "main_hand"
+    },
+    {
+      "action": "drop",
+      "tick": 771,
+      "x": -1.2999959375021173,
+      "z": -109.89491666327982,
+      "mask": "ground"
+    },
+    {
+      "action": "pickup",
+      "tick": 771,
+      "x": -1.2999959375021173,
+      "z": -109.89491666327982,
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        -1.3,
+        -108.42
+      ],
+      "tick": 839,
+      "x": -1.298659113974511,
+      "z": -108.42158393642742,
+      "area": "8",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        0,
+        -108.42
+      ],
+      "tick": 899,
+      "x": 0.0013405807556443605,
+      "z": -108.42069303716394,
+      "area": "8",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        0,
+        -105.39
+      ],
+      "tick": 1039,
+      "x": -0.003490466424364329,
+      "z": -105.38736355092377,
+      "area": "8",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        0,
+        -104.4
+      ],
+      "tick": 1085,
+      "x": -0.0000944844067639808,
+      "z": -104.39070266990618,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        0.25,
+        -103.65
+      ],
+      "tick": 1121,
+      "x": 0.24963694698467773,
+      "z": -103.65176139201233,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        2.8,
+        -102.75
+      ],
+      "tick": 1246,
+      "x": 2.8030310893287975,
+      "z": -102.74885065540091,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        2.82,
+        -101.85
+      ],
+      "tick": 1287,
+      "x": 2.819382025320997,
+      "z": -101.8606678149884,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        2.78,
+        -101.06
+      ],
+      "tick": 1324,
+      "x": 2.780041888007167,
+      "z": -101.05996699817801,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        2.76,
+        -100.82
+      ],
+      "tick": 1335,
+      "x": 2.760023418730418,
+      "z": -100.82247586431066,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        2.67,
+        -100.72
+      ],
+      "tick": 1341,
+      "x": 2.674147862564121,
+      "z": -100.72487776569633,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        2.44,
+        -100.43
+      ],
+      "tick": 1363,
+      "x": 2.4419935157682593,
+      "z": -100.42187735216302,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        2.1,
+        -100.1
+      ],
+      "tick": 1385,
+      "x": 2.0945907334023905,
+      "z": -100.09549962940076,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        1.7,
+        -99.85
+      ],
+      "tick": 1406,
+      "x": 1.7082950654149704,
+      "z": -99.85508195764157,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        0,
+        -98.65
+      ],
+      "tick": 1502,
+      "x": 0.008451183761663213,
+      "z": -98.6563614822993,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        0,
+        -95.6
+      ],
+      "tick": 1643,
+      "x": 0.003585629101794628,
+      "z": -95.6013653568717,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        0,
+        -92
+      ],
+      "tick": 1809,
+      "x": -0.0021426125545046,
+      "z": -92.00470325175834,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        -0.85,
+        -91.1
+      ],
+      "tick": 1866,
+      "x": -0.847657688781219,
+      "z": -91.10452035041389,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        -0.85,
+        -89.1
+      ],
+      "tick": 1959,
+      "x": -0.8508668844079411,
+      "z": -89.08952290598292,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        0,
+        -88
+      ],
+      "tick": 2023,
+      "x": 0.0030494721370722157,
+      "z": -87.99697025257457,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        -0.82,
+        -86
+      ],
+      "tick": 2123,
+      "x": -0.8238826773096442,
+      "z": -85.99431509887025,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        -0.82,
+        -84
+      ],
+      "tick": 2215,
+      "x": -0.8220740337134709,
+      "z": -84.00098258606995,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        0,
+        -83
+      ],
+      "tick": 2275,
+      "x": 0.0038264283020879863,
+      "z": -82.99704612052928,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        0,
+        -78
+      ],
+      "tick": 2506,
+      "x": -0.0041447995449286,
+      "z": -77.99205246823298,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        0,
+        -74
+      ],
+      "tick": 2690,
+      "x": -0.0005275123525759243,
+      "z": -74.0053874426324,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        0,
+        -72
+      ],
+      "tick": 2783,
+      "x": 0.0013007904131240604,
+      "z": -71.99038827208427,
+      "area": "7",
+      "mask": "main_hand"
+    },
+    {
+      "target": [
+        0,
+        -70
+      ],
+      "tick": 2875,
+      "x": -0.001873897733739682,
+      "z": -69.99705746684073,
+      "area": "6",
+      "mask": "main_hand"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ESCAPE_AREA_ID, ESCAPE_UNIT } from './spec';
 import { setEscapeSandGrowth } from './sandGrowth';
+import { shapeGalleryDrifts, finishGalleryDrifts } from './galleryDrifts';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 
 export type EscapeHeroAssetId =
@@ -312,6 +313,8 @@ export function applyEscapeHeroAsset(
       tagHero(targets.doorwayHeapMesh);
       break;
     case 'sand_mounds':
+      shapeGalleryDrifts(loaded.geometry);
+      finishGalleryDrifts(loaded.material);
       targets.sandConesMesh.geometry = loaded.geometry;
       targets.sandConesMesh.material = loaded.material;
       setEscapeSandGrowth(targets.sandConesMesh, targets.sandConesMesh.userData.escapeSandGrowth ?? 0);

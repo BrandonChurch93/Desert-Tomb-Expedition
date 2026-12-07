@@ -1,0 +1,748 @@
+{
+  "source": "agent/king2-mpfb at 65ce467",
+  "scope": "Isolated report-only geometry swap on the actual rough escape unit. No gameplay/collision changes. RGBA8 base levels only; no mipmaps, shadows, architecture or inspection environment in budget.",
+  "tier": "rough",
+  "assets": [
+    "fractured_lintels",
+    "falling_blocks",
+    "broken_pillar_drums",
+    "doorway_masonry",
+    "sand_mounds",
+    "doorway_frame",
+    "toppling_column"
+  ],
+  "budget": {
+    "maxTriangles": 30000,
+    "maxDrawCalls": 30,
+    "maxTextureMb": 24
+  },
+  "before": {
+    "triangles": 42731,
+    "draws": 16,
+    "colourPasses": 21,
+    "decodedTextures": 27,
+    "decodedBytes": 89653248,
+    "decodedMiB": 85.5,
+    "rows": [
+      {
+        "name": "escape_sand_flood_interior",
+        "perInstance": 714,
+        "instances": 1,
+        "triangles": 714,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_flood_ramp",
+        "perInstance": 180,
+        "instances": 1,
+        "triangles": 180,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_cones",
+        "perInstance": 1248,
+        "instances": 1,
+        "triangles": 1248,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_curtains",
+        "perInstance": 176,
+        "instances": 1,
+        "triangles": 176,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_fallen_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_ceiling_chunks",
+        "perInstance": 748,
+        "instances": 12,
+        "triangles": 8976,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_rubble_blocks",
+        "perInstance": 748,
+        "instances": 24,
+        "triangles": 17952,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_doorway_boulder_heap",
+        "perInstance": 6566,
+        "instances": 1,
+        "triangles": 6566,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_broken_lintels",
+        "perInstance": 1127,
+        "instances": 1,
+        "triangles": 1127,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_dust_sheets",
+        "perInstance": 112,
+        "instances": 1,
+        "triangles": 112,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_debris_sparks",
+        "perInstance": 2,
+        "instances": 72,
+        "triangles": 144,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_core",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_hero_broken_pillar_drums",
+        "perInstance": 1528,
+        "instances": 1,
+        "triangles": 1528,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_hero_doorway_frame",
+        "perInstance": 1836,
+        "instances": 1,
+        "triangles": 1836,
+        "baseDraws": 1,
+        "colourPasses": 1
+      }
+    ],
+    "textures": [
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/sand_mounds_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_sand_curtain",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/toppling_column_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_dust_haze_sheet",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      }
+    ]
+  },
+  "after": {
+    "triangles": 125567,
+    "draws": 16,
+    "colourPasses": 21,
+    "decodedTextures": 27,
+    "decodedBytes": 127401984,
+    "decodedMiB": 121.5,
+    "rows": [
+      {
+        "name": "escape_sand_flood_interior",
+        "perInstance": 714,
+        "instances": 1,
+        "triangles": 714,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_flood_ramp",
+        "perInstance": 180,
+        "instances": 1,
+        "triangles": 180,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_cones",
+        "perInstance": 1248,
+        "instances": 1,
+        "triangles": 1248,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_curtains",
+        "perInstance": 176,
+        "instances": 1,
+        "triangles": 176,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_fallen_king",
+        "perInstance": 42464,
+        "instances": 1,
+        "triangles": 42464,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_king",
+        "perInstance": 42464,
+        "instances": 1,
+        "triangles": 42464,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_ceiling_chunks",
+        "perInstance": 748,
+        "instances": 12,
+        "triangles": 8976,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_rubble_blocks",
+        "perInstance": 748,
+        "instances": 24,
+        "triangles": 17952,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_doorway_boulder_heap",
+        "perInstance": 6566,
+        "instances": 1,
+        "triangles": 6566,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_broken_lintels",
+        "perInstance": 1127,
+        "instances": 1,
+        "triangles": 1127,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_dust_sheets",
+        "perInstance": 112,
+        "instances": 1,
+        "triangles": 112,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_debris_sparks",
+        "perInstance": 2,
+        "instances": 72,
+        "triangles": 144,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_core",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_hero_broken_pillar_drums",
+        "perInstance": 1528,
+        "instances": 1,
+        "triangles": 1528,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_hero_doorway_frame",
+        "perInstance": 1836,
+        "instances": 1,
+        "triangles": 1836,
+        "baseDraws": 1,
+        "colourPasses": 1
+      }
+    ],
+    "textures": [
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/sand_mounds_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_sand_curtain",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "gallery/kings/king2/king2_albedo.png",
+        "width": 2048,
+        "height": 2048,
+        "rgba8Bytes": 16777216
+      },
+      {
+        "name": "gallery/kings/king2/king2_orm.png",
+        "width": 2048,
+        "height": 2048,
+        "rgba8Bytes": 16777216
+      },
+      {
+        "name": "gallery/kings/king2/king2_normal.png",
+        "width": 2048,
+        "height": 2048,
+        "rgba8Bytes": 16777216
+      },
+      {
+        "name": "escape/maps/falling_blocks_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_dust_haze_sheet",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      }
+    ]
+  },
+  "native": {
+    "min": [
+      3.18916654586792,
+      -2.799999952316284,
+      -79.53504180908203
+    ],
+    "max": [
+      4.235919952392578,
+      0.7075284719467163,
+      -78.29621124267578
+    ],
+    "triangles": 42464
+  },
+  "fallen": {
+    "centre": [
+      0.677,
+      -3.15,
+      -101.137
+    ],
+    "yawDegrees": -155.5,
+    "orientedSize": [
+      3.5,
+      0.699999988079071,
+      1
+    ],
+    "worldBounds": {
+      "min": [
+        -1.055828731568285,
+        -3.4999999940395354,
+        -102.09883431438035
+      ],
+      "max": [
+        2.3585973028858755,
+        -2.8000000059604644,
+        -100.05041629322585
+      ],
+      "size": [
+        3.4144260344541606,
+        0.699999988079071,
+        2.0484180211545038
+      ]
+    },
+    "floor": -3.5
+  },
+  "falling": [
+    {
+      "progress": 0,
+      "tiltDegrees": 0,
+      "pivot": [
+        -2.15,
+        -3.48,
+        -97.222
+      ],
+      "bounds": {
+        "min": [
+          -2.5500000059604644,
+          -3.48,
+          -97.722
+        ],
+        "max": [
+          -1.7499999940395354,
+          0.020000000000000018,
+          -96.722
+        ],
+        "size": [
+          0.800000011920929,
+          3.5,
+          1
+        ]
+      }
+    },
+    {
+      "progress": 0.5,
+      "tiltDegrees": 45,
+      "pivot": [
+        -2.15,
+        -3.48,
+        -97.222
+      ],
+      "bounds": {
+        "min": [
+          -2.349616052748355,
+          -3.5870349748057544,
+          -97.722
+        ],
+        "max": [
+          0.38267257350160433,
+          -0.8855065976900112,
+          -96.722
+        ],
+        "size": [
+          2.7322886262499595,
+          2.7015283771157432,
+          1
+        ]
+      }
+    },
+    {
+      "progress": 1,
+      "tiltDegrees": 76,
+      "pivot": [
+        -2.15,
+        -3.48,
+        -97.222
+      ],
+      "bounds": {
+        "min": [
+          -2.2090006561287128,
+          -3.718399713278536,
+          -97.722
+        ],
+        "max": [
+          1.244507760532616,
+          -2.40165420831101,
+          -96.722
+        ],
+        "size": [
+          3.453508416661329,
+          1.316745504967526,
+          1
+        ]
+      }
+    }
+  ],
+  "decision": "Reject for playable installation. A broken waist and a lower-cost model and maps remain to be built."
+}

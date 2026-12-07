@@ -1,14 +1,14 @@
 Decision needed: None
 The build keeps running.
 
-Status 207 · December 7, 4:06 AM MT · Phase 3: Gallery of Kings. In the matched simulation, the recovered mask made it past the eighth plinth. The same steering took the player 23.68 m instead of 12.37 m before the second sand pile stopped them. This was not a full escape or a browser playthrough.
+Status 208 · December 7, 4:44 AM MT · Phase 3: Gallery of Kings. A staged keyboard-and-mouse test carried the recovered mask 45.56 m back to the key room without a setback. It used the game's controls without rendering or real-time playback; it was not a camp-to-exit playthrough. This report ran late while I checked the route, measured the sculptures and inspected the pictures.
 
 What landed:
-- MEASURED: The fallen king now blocks the space it visibly occupies. Its old collision boundary crossed the aisle at the opposite angle.
-- MEASURED: The return crossed the next gallery checkpoint with the mask still in hand, no setbacks and all 1,096 outward movement ticks recognized.
-- MEASURED: The game records the gallery checkpoint without moving the player out of the physical room. All 64 walk tests and three obstacle-contact tests passed.
+- MEASURED: The game refused an early mask lift. After the oil, lock and lid interactions, the player lifted, dropped and recovered it; escape started once.
+- MEASURED: Only the three indoor sand piles changed. Their surfaces now look matte rather than striped; the crest and hard edge still need work.
+- MEASURED: The two trial kings raised the escape unit from 42,731 to 125,567 triangles and decoded textures from 85.5 to 121.5 MiB. Neither was installed.
 
-Attached: Gallery WIP 3854, “Fallen King at the Eighth Plinth,” and 3855, “Sand Pile in the Return Aisle.” Both are inspection views with staged lighting, not gameplay screenshots. The sand is shown at a fixed size, not as it looked when the player stopped.
+Attached: Gallery work-in-progress views 3856, “Fallen King Sculpture Trial”; 3857, “Falling King at Half Tilt”; and 3858, “Wind-Shaped Sand in the Return Aisle.” These are separately lit inspection views, not gameplay screenshots.
 
 Phases remaining:
 | Phase | State | What you receive |
@@ -21,13 +21,13 @@ Phases remaining:
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Steer around the sand pile with the mask held. Then verify the return with ordinary desktop controls.
-- The fallen king still looks like a broken column, and the sand like a pointed, striped cone. Both stand-ins need artwork.
-- Check the eighth standing king’s face under player-controlled torchlight before installing the bronze finish.
-- Verify mask recovery, scorpion defeat, pry-bar contact, forearm coverage, the slab and blade timing in ordinary play.
+- Broaden the sand crest and blend its rim into the paving. Check it from the player's eye, along with the eighth standing king in torchlight.
+- Keep the two playable stand-ins. The trial king needs a broken waist, less gloss and a fall that doesn't take it through the floor.
+- Reduce rubble, sculpture detail and texture sizes. The playable escape unit already exceeds its limits of 30,000 triangles and 24 MiB of textures.
+- Verify pry-bar contact, scorpion defeat, the slab, blade timing and the rest of the escape in a real-time run from camp.
 
-Quality · MEASURED at 3:43 AM MT: 44.42 of 72 approved hours used; 27.58 remain before graphics review, not release. UNKNOWN: project score, lowest-scoring scene and release ETA. Target 9; minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality · MEASURED at 4:13 AM MT: 44.92 of 72 approved hours used; 27.08 remain before graphics review, not release. UNKNOWN: project score, lowest-scoring scene and release ETA. Target 9; minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: two 1280×720 inspection stills; no new preview video, full-film render, deployment or audio spend. STATED previous spend: 2,085 of 3,000 credits.
+Renders / ElevenLabs credits: MEASURED: three inspection stills, no new video or deployment, and zero new audio credits. STATED cumulative audio spend: 2,085 of 3,000 credits.
 
-Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ) · [Matched route, tests and inspection views](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-return-status207)
+Links: [Play it — earlier build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ) · [Status 208: route, measurements and original views](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-return-status208)

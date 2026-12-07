@@ -5,6 +5,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { buildEscapeUnit } from './index';
 import { applyEscapeHeroAsset, ESCAPE_HERO_SPECS, type EscapeHeroTargets } from './heroLoader';
 import { ESCAPE_SAND_CONES } from './spec';
+import { shapeGalleryDrifts } from './galleryDrifts';
+import { setEscapeSandGrowth } from './sandGrowth';
 
 const floor = -3.5;
 const progressSamples = [0, 0.35, 0.55, 0.8, 1, 0.55];
@@ -31,6 +33,39 @@ async function mountedSand(hero: boolean, tier: 'rough' | 'film') {
 }
 
 describe('escape floor sand: actual triangles under each ceiling stream', () => {
+  it('changes three indoor shoulders but retains every rim and every exterior vertex and normal in both growth poses', async () => {
+    const bytes = Uint8Array.from(readFileSync('public/assets/escape/sand_mounds.glb'));
+    const raw = ((await new GLTFLoader().parseAsync(bytes.buffer, '')).scene.getObjectByProperty('isMesh', true) as THREE.Mesh).geometry;
+    const a = new THREE.Mesh(raw.clone()), b = new THREE.Mesh(raw.clone());
+    shapeGalleryDrifts(b.geometry);
+    const v = (attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, i: number) =>
+      [attr.getX(i), attr.getY(i), attr.getZ(i)];
+    const src = a.geometry.getAttribute('position'), dst = b.geometry.getAttribute('position');
+    const flag = b.geometry.getAttribute('galleryDrift');
+    const exterior: number[] = [], piles = ESCAPE_SAND_CONES.map(() => ({ vertices: 0, changed: 0, rim: 0 }));
+    for (let i = 0; i < src.count; i++) {
+      const p = v(src, i), q = v(dst, i);
+      if (p[2] > 0) { exterior.push(i); expect(flag.getX(i)).toBe(0); continue; }
+      const k = ESCAPE_SAND_CONES.findIndex(c => Math.abs(c.centre[2] - p[2]) < 1.8);
+      expect(k).toBeGreaterThanOrEqual(0);
+      expect(flag.getX(i)).toBe(1); piles[k].vertices++;
+      if (Math.abs(p[1]-floor) < 1e-6) { expect(q).toEqual(p); piles[k].rim++; }
+      else if (q.some((x, j) => Math.abs(x-p[j]) > 1e-5)) piles[k].changed++;
+    }
+    expect(exterior).toHaveLength(209);
+    for (const p of piles) {
+      expect(p.vertices).toBe(155); expect(p.changed).toBeGreaterThan(75); expect(p.rim).toBeGreaterThan(12);
+    }
+    setEscapeSandGrowth(a, .35); setEscapeSandGrowth(b, .35);
+    for (const attr of ['position','normal'] as const) {
+      for (const i of exterior) {
+        expect(v(a.geometry.getAttribute(attr), i)).toEqual(v(b.geometry.getAttribute(attr), i));
+        for (const end of [0, 1])
+          expect(v(a.geometry.morphAttributes[attr][end], i)).toEqual(v(b.geometry.morphAttributes[attr][end], i));
+      }
+    }
+  });
+
   for (const [label, hero, tier] of [
     ['rough fallback', false, 'rough'], ['film fallback', false, 'film'], ['shipped GLB', true, 'film'],
   ] as const) {
