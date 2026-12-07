@@ -3867,6 +3867,8 @@ Status 186: `out/status/status.txt`. 38.14/36 hours; no extension. Eight matched
 
   - 6:08 PM MT: compaction, the six-hundred-and-forty-eighth; 647 log/fetch, evidence checks, status edits and mirror comparison preceded Part A/card/remainder. Four picture checks passed; exits 0/0/0; 38,440 folded bytes; 22,414/24,000. Auxiliary appends failed: ENOSPC.
 
+  - 6:10 PM MT: compaction, the six-hundred-and-forty-ninth; update, 648 log/fetch, status edit, mirror sync, records push and both attachments preceded Part A/card/remainder. Four picture checks passed; exits 0/0/0; 38,429 folded bytes; 22,403/24,000. Auxiliary appends failed: ENOSPC.
+
 ## From planning (Dec 1, 2026)
 
 Written by the planner, and brought up to date by the manager on Dec 2, 2026, when the kit was made final. The Builder does not edit this section. What the Builder measures itself goes in the sections above and wins over a line here.
