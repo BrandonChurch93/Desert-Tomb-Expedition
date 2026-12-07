@@ -119,6 +119,10 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // Status 204: far-bay left_6 (king5_left6, tall crowned figure) blew out pale cream on KING_TUNE_DEFAULT;
   // pull down to burnished antique gold and richer collar/sheath enamel without altering aisle lighting or near-bay right_4
   left_6: { exposure: 0.38, enamelSaturation: 1.55, enamelGain: 0.8, enamelRoughnessCap: 0.4, contrast: 1.35, blueLift: 0.75, saturation: 1.28 },
+  // Status 205: far-bay left_8 (king4_left8, twin-plumed king) blew out pale cream on KING_TUNE_DEFAULT;
+  // pull down to burnished antique bronze-gold and deeper obsidian/carnelian collar & kilt inlay without
+  // altering aisle lighting, near-bay left_4, or left_6 (king5_left6)
+  left_8: { exposure: 0.38, enamelSaturation: 1.45, enamelGain: 0.78, enamelRoughnessCap: 0.42, contrast: 1.38, blueLift: 0.5, saturation: 1.28 },
 };
 
 /**

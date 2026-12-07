@@ -1,0 +1,47 @@
+{
+  "mode": "before",
+  "captureType": "simulated_camera_with_mounted_carried_torch",
+  "liveDesktopInput": false,
+  "pose1": {
+    "pos": [
+      -0.55,
+      -1.85,
+      -97.3
+    ],
+    "look": [
+      -3.85,
+      -1.35,
+      -99.9
+    ],
+    "vfov": 55,
+    "phaseS": 0
+  },
+  "pose2": null,
+  "roomCullingEnabled": true,
+  "handsMounted": true,
+  "king4_left8": {
+    "visible": true,
+    "min": [
+      -4.088,
+      -2.8,
+      -100.381
+    ],
+    "max": [
+      -3.317,
+      0.7,
+      -99.419
+    ],
+    "kingTune": {
+      "exposure": 1,
+      "enamelSaturation": 1.2,
+      "enamelGain": 0.9,
+      "enamelRoughnessCap": 0.5,
+      "contrast": 1,
+      "blueLift": 0.5,
+      "saturation": 1
+    }
+  },
+  "bytes1": 1758034,
+  "bytes2": 0,
+  "pageErrors": []
+}
