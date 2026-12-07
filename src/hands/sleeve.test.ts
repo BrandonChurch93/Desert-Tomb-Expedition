@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BufferGeometry, Float32BufferAttribute, Uint16BufferAttribute } from 'three';
-import { fitExplorerSleeve } from './sleeve';
+import { BufferGeometry, Float32BufferAttribute, Mesh, Uint16BufferAttribute } from 'three';
+import { desktopSleevePanel, fitExplorerSleeve } from './sleeve';
 
 function panel() {
   const g = new BufferGeometry();
@@ -14,6 +14,16 @@ function panel() {
 }
 
 describe('loaded explorer canvas', () => {
+  it('borrows a cached desktop-only rear panel without altering the fitted original or skinning', () => {
+    const g=panel();fitExplorerSleeve(g);
+    const mesh=new Mesh(g), draw=desktopSleevePanel(mesh);
+    expect(draw).toBe(desktopSleevePanel(mesh)); expect(mesh.geometry).toBe(g);
+    const a=g.getAttribute('position'), b=draw.getAttribute('position');
+    expect(b.array.slice(0,6)).toEqual(a.array.slice(0,6)); expect(b.getZ(3)).toBeGreaterThan(.8);
+    expect(a.getZ(3)).toBeCloseTo(.38,6);
+    for(const key of ['skinWeight','skinIndex'])expect(draw.getAttribute(key).array).toEqual(g.getAttribute(key).array);
+    expect(draw.index!.array).toEqual(g.index!.array);
+  });
   it('locks the wrist and creases; extends only the rear with a gradual change of slope', () => {
     const g=panel(), p=g.getAttribute('position'), uv=g.getAttribute('uv');
     const old=p.array.slice(), oldUV=uv.array.slice(), oldNormals=g.getAttribute('normal').array.slice();

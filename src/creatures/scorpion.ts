@@ -199,6 +199,7 @@ interface LegRuntime {
   coxaGroup: THREE.Group;
   femurGroup: THREE.Group;
   tibiaGroup: THREE.Group;
+  tibiaMesh: THREE.Mesh;
   footTip: THREE.Object3D;
   plantedWorld: THREE.Vector3;
   swingStartWorld: THREE.Vector3;
@@ -280,6 +281,12 @@ export class ScorpionRig {
   private readonly claws: [ClawRuntime, ClawRuntime];
   private readonly tailSegments: THREE.Group[] = [];
   private readonly stingerTip = new THREE.Object3D();
+  private readonly shell: THREE.Mesh;
+  private readonly poleTurn = new THREE.Quaternion();
+  private supportGeometry?: THREE.BufferGeometry;
+  private supportPitch = Infinity;
+  private supportRoll = Infinity;
+  private shellDepth = 0;
   private readonly chelicerae: [THREE.Group, THREE.Group];
   private readonly disposables: Array<{ dispose(): void }> = [];
 
@@ -338,6 +345,7 @@ export class ScorpionRig {
     // 1. Bevelled prosoma + 7 overlapping arched mesosoma tergite plates (1 draw call)
     const carapaceGeo = buildCarapaceGeometry();
     const carapaceMesh = makeHeroMesh(carapaceGeo, this.materials.dorsal, 'scorpion_carapace');
+    this.shell = carapaceMesh;
     this.bodyGroup.add(carapaceMesh);
     this.disposables.push(carapaceGeo);
 
@@ -537,6 +545,7 @@ export class ScorpionRig {
           coxaGroup,
           femurGroup,
           tibiaGroup,
+          tibiaMesh,
           footTip,
           plantedWorld: new THREE.Vector3(),
           swingStartWorld: new THREE.Vector3(),
@@ -889,9 +898,9 @@ export class ScorpionRig {
       case 'fall': {
         const u = clamp(aT / 1.4, 0, 1);
         const uneven = u * u * (3 - 2 * u);
-        targetHeight = -0.34 * uneven;
-        targetPitch = 0.08 * uneven;
-        targetRoll = 0.22 * Math.sin(uneven * Math.PI * 0.85) + 0.14 * uneven;
+        targetHeight = -0.53 * uneven;
+        targetPitch = 0.026 * uneven;
+        targetRoll = 0.19 * Math.sin(uneven * Math.PI) + 0.105 * uneven;
         targetTailCurl = 0.72 * (1 - uneven) + 0.18 * uneven;
         targetTailSweep = 0.32 * uneven;
         targetClawSpread = 0.30 * (1 - uneven) + 0.48 * uneven;
@@ -929,7 +938,7 @@ export class ScorpionRig {
       const c = this.claws[i];
       const stiff = i === 0 ? 52 : 46;
       const damp = i === 0 ? 10.5 : 9.4;
-      const asym = (i === 0 ? 1 : -1) * 0.03 * Math.sin(t * 2.3 + i * 1.4);
+      const asym = this.action === 'fall' ? 0 : (i === 0 ? 1 : -1) * 0.03 * Math.sin(t * 2.3 + i * 1.4);
       [c.springSpread, c.springSpreadVel] = stepSpring(
         c.springSpread,
         c.springSpreadVel,
@@ -947,9 +956,31 @@ export class ScorpionRig {
     }
   }
 
+  /** Support of the actual shell on horizontal stone. Yaw does not change
+   * height. Cache the resting support instead of scanning a settled mesh. */
+  private floorToShellOrigin(): number {
+    if (this.supportGeometry !== this.shell.geometry || Math.abs(this.bodyPitch - this.supportPitch) > 1e-5 ||
+      Math.abs(this.bodyRoll - this.supportRoll) > 1e-5) {
+      const p = this.shell.geometry.getAttribute('position');
+      const cp = Math.cos(this.bodyPitch), x = cp * Math.sin(this.bodyRoll);
+      const y = cp * Math.cos(this.bodyRoll), z = -Math.sin(this.bodyPitch);
+      let lo = Infinity;
+      for (let i = 0; i < p.count; i++) lo = Math.min(lo, x*p.getX(i) + y*p.getY(i) + z*p.getZ(i));
+      this.shellDepth = -lo;
+      this.supportPitch = this.bodyPitch; this.supportRoll = this.bodyRoll; this.supportGeometry = this.shell.geometry;
+    }
+    return this.shellDepth;
+  }
+
+  private fallBlend(): number {
+    if (this.action !== 'fall') return 0;
+    const u = clamp(this.actionElapsedS / 1.15, 0, 1);
+    return u * u * (3 - 2 * u);
+  }
+
   private syncBodyTransform(): void {
     const bodyY = Math.max(
-      GALLERY_FLOOR_Y + 0.26,
+      GALLERY_FLOOR_Y + (this.action === 'fall' ? this.floorToShellOrigin() : 0.26),
       GALLERY_FLOOR_Y + SCORPION_HIP_HEIGHT_M + this.bodyHeightOffset,
     );
     this.bodyGroup.position.set(this.posX, bodyY, this.posZ);
@@ -1043,13 +1074,12 @@ export class ScorpionRig {
 
   /**
    * Analytic 2-bone IK in bodyGroup's local frame.
-   * Places footTip at the exact local transform of `leg.plantedWorld` with knee arching upward.
+   * During the fall, plant the visible underside of the tibia, not its centre line.
+   * The knee plane may turn about the hip-to-contact line without moving the contact.
    */
   private solveAllLegsIK(): void {
     const L1 = SCORPION_FEMUR_LENGTH_M;
-    const L2 = SCORPION_TIBIA_LENGTH_M;
-    const minDist = Math.abs(L1 - L2) + 0.04;
-    const maxDist = L1 + L2 - 0.02;
+    const fall = this.fallBlend();
 
     for (const leg of this.legs) {
       const footLocal = this.tmpV2.copy(leg.plantedWorld);
@@ -1060,20 +1090,27 @@ export class ScorpionRig {
       const dz = footLocal.z - leg.hipLocal.z;
 
       const r = Math.hypot(dx, dz);
-      const rawDist = Math.hypot(r, dy);
-      const dist = clamp(rawDist, minDist, maxDist);
+      const contact = leg.footTip.position;
+      if (!fall) contact.set(SCORPION_TIBIA_LENGTH_M, 0, 0);
+      // Solve the off-axis endpoint exactly; refresh the supporting vertex
+      // when the weight rolls onto a different part of the foot.
+      for (let pass = 0; pass < (fall ? 5 : 1); pass++) {
+      const L2 = Math.hypot(contact.x, contact.y);
+      const along = Math.sqrt(Math.max(1e-12, r*r - contact.z*contact.z));
+      const dist = clamp(Math.hypot(along, dy), Math.abs(L1 - L2) + .04, L1 + L2 - .02);
 
-      const rawCoxaYaw = Math.atan2(-dz, dx);
+      const yaw = Math.atan2(-dz, dx) + Math.asin(clamp(contact.z / Math.max(r, 1e-6), -1, 1));
+      const rawCoxaYaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
       const coxaYaw = clamp(rawCoxaYaw, LEG_JOINT_LIMITS.coxaYawMin, LEG_JOINT_LIMITS.coxaYawMax);
 
       const cosAlpha = clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1);
       const cosGamma = clamp((L1 * L1 + L2 * L2 - dist * dist) / (2 * L1 * L2), -1, 1);
       const alpha = Math.acos(cosAlpha);
       const gamma = Math.acos(cosGamma);
-      const baseAngle = Math.atan2(dy, Math.max(r, 1e-6));
+      const baseAngle = Math.atan2(dy, along);
 
       const rawFemurPitch = baseAngle + alpha;
-      const rawKneePitch = -(Math.PI - gamma);
+      const rawKneePitch = -(Math.PI - gamma) - Math.atan2(contact.y, contact.x);
 
       const femurPitch = clamp(rawFemurPitch, LEG_JOINT_LIMITS.femurPitchMin, LEG_JOINT_LIMITS.femurPitchMax);
       const kneePitch = clamp(rawKneePitch, LEG_JOINT_LIMITS.kneePitchMin, LEG_JOINT_LIMITS.kneePitchMax);
@@ -1089,8 +1126,28 @@ export class ScorpionRig {
       leg.jointPastLimitDeg = (pastRad * 180) / Math.PI;
 
       leg.coxaGroup.rotation.set(0, coxaYaw, 0);
+      // Fold the knee out along the flank as weight leaves the legs. Rotate
+      // the bend plane about the hip-to-toe line: neither endpoint slides.
+      if (fall) {
+        const angle = leg.sideSign * (leg.index < 2 ? 1 : -1) * (1.23 + 0.045 * (leg.index % 2));
+        this.poleTurn.setFromAxisAngle(this.tmpV3.set(dx, dy, dz).normalize(), angle * fall);
+        leg.coxaGroup.quaternion.premultiply(this.poleTurn);
+      }
       leg.femurGroup.rotation.set(0, 0, femurPitch);
       leg.tibiaGroup.rotation.set(0, 0, kneePitch);
+      if (!fall || pass === 4) break;
+      const mesh = leg.tibiaMesh;
+      mesh.updateWorldMatrix(true, false);
+      const e = mesh.matrixWorld.elements, p = mesh.geometry.getAttribute('position');
+      let lowest = Infinity, at = 0;
+      for (let i = 0; i < p.count; i++) {
+        const h = e[1]*p.getX(i) + e[5]*p.getY(i) + e[9]*p.getZ(i);
+        if (h < lowest) { lowest = h; at = i; }
+      }
+      this.tmpV3.fromBufferAttribute(p, at).applyMatrix4(mesh.matrix);
+      if (contact.distanceToSquared(this.tmpV3) < 1e-14) break;
+      contact.copy(this.tmpV3);
+      }
     }
   }
 
@@ -1098,14 +1155,22 @@ export class ScorpionRig {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.08;
     // Graceful anatomical metasoma arch: seg 0 sweeps slightly back-up, then segs 1..5 arch cleanly up & forward over the carapace
     const perSegWeights = [-0.24, 0.08, 0.34, 0.48, 0.54, 0.48];
+    const fall = this.fallBlend();
+    // A tipped base lays the tail behind the body; bends about the
+    // subsequent local Z axes curl the chain *along* the paving.
+    const downPitch = [-1.75, 0.16, 0.065, 0.03, 0.11, 0.10];
+    const sideBend = [0, 0.27, 0.34, 0.39, 0.43, 0.39];
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];
       const baseCurl = this.tailCurl * perSegWeights[i];
       const twitch = i >= 4 ? tipTwitch : 0;
       const sweepYaw = this.tailSweep * (i === 0 ? 0.72 : 0.16);
       const sweepRoll = this.tailSweep * (i === 0 ? 0.32 : 0.08);
-      const pitchX = this.action === 'fall' ? Math.max(0.05, Math.abs(baseCurl)) : baseCurl + twitch;
-      seg.rotation.set(pitchX, sweepYaw, sweepRoll);
+      seg.rotation.set(
+        THREE.MathUtils.lerp(baseCurl + twitch, downPitch[i], fall),
+        THREE.MathUtils.lerp(sweepYaw, i === 0 ? -0.36 : 0, fall),
+        THREE.MathUtils.lerp(sweepRoll, sideBend[i], fall),
+      );
     }
 
     const alive = this.action === 'fall' ? 0 : 1;
@@ -1125,14 +1190,17 @@ export class ScorpionRig {
       // At spread=1.04 (wide sweep strike), fold=-0.04 -> wide open claw sweep (>5.2 m tip-to-tip).
       const fold = 1 - c.springSpread;
       const shoulderYaw = -s * Math.max(0.02, 0.04 + fold * 0.74);
-      const shoulderLift = s * (0.12 + c.springLift * 0.30) - this.bodyRoll;
+      // The fallback's palm hangs deeper below its socket than the loaded sculpt.
+      const palm = c.palmGroup.children[0] as THREE.Mesh;
+      const restLift = palm.userData.heroAsset ? .012 : .103;
+      const shoulderLift = s * THREE.MathUtils.lerp(0.12 + c.springLift * 0.30, restLift, fall) - this.bodyRoll * fall;
       c.shoulderGroup.rotation.set(0, shoulderYaw, shoulderLift);
 
       const elbowYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
-      c.forearmGroup.rotation.set(0, elbowYaw, s * (0.08 + c.springLift * 0.14));
+      c.forearmGroup.rotation.set(0, elbowYaw, s * THREE.MathUtils.lerp(0.08 + c.springLift * 0.14, 0.028, fall));
 
       const palmYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
-      c.palmGroup.rotation.set(0, palmYaw, s * (0.04 + c.springLift * 0.10));
+      c.palmGroup.rotation.set(0, palmYaw, s * THREE.MathUtils.lerp(0.04 + c.springLift * 0.10, 0.012, fall));
 
       c.movableFingerGroup.rotation.set(0, 0, s * (0.20 + (1 - fold * 0.35) * 0.22 + work));
     }
@@ -1142,7 +1210,7 @@ export class ScorpionRig {
     this.root.updateMatrixWorld(true);
 
     const legTelemetries: LegTelemetry[] = [];
-    let lowestY = this.bodyGroup.position.y - 0.20;
+    let lowestY = this.bodyGroup.position.y - this.floorToShellOrigin();
 
     for (const leg of this.legs) {
       leg.footTip.getWorldPosition(this.tmpV1);

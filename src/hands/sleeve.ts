@@ -1,4 +1,4 @@
-import { BufferGeometry, Vector3 } from 'three';
+import { BufferGeometry, Mesh, Vector3 } from 'three';
 
 // Metres in the authored MPFB canvas mesh: +Z runs from wrist to elbow.
 // The cuff and its tight creases end at 15 cm. Only the loose rear panel
@@ -33,4 +33,30 @@ export function fitExplorerSleeve(geometry: BufferGeometry): void {
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   geometry.userData.explorerSleeveFitted = true;
+}
+
+const desktopPanels = new WeakMap<BufferGeometry, BufferGeometry>();
+
+/** The ordinary first-person reach needs cloth behind the camera edge. Borrow
+ * a tailored geometry, not another mesh; film and XR keep the original cut. */
+export function desktopSleevePanel(mesh: Mesh): BufferGeometry {
+  const fitted = mesh.geometry;
+  const cached = desktopPanels.get(fitted);
+  if (cached) return cached;
+  const panel = fitted.clone(), p = panel.getAttribute('position');
+  const uv = panel.getAttribute('uv'), n = panel.getAttribute('normal');
+  const end = PANEL_START + PANEL_LENGTH + EXTRA_LENGTH;
+  const extra = .55, span = end - PANEL_START, v = new Vector3();
+  for (let i = 0; i < p.count; i++) {
+    const z = p.getZ(i);
+    if (z <= PANEL_START + 1e-6) continue;
+    const t = (z - PANEL_START) / span, dz = extra*t*t;
+    p.setZ(i, z + dz);
+    v.fromBufferAttribute(n, i); v.z /= 1 + 2*extra*t/span; v.normalize();
+    n.setXYZ(i, v.x, v.y, v.z); uv.setY(i, uv.getY(i) + dz*UV_PER_METRE);
+  }
+  panel.computeBoundingBox(); panel.computeBoundingSphere();
+  desktopPanels.set(fitted, panel);
+  fitted.addEventListener('dispose', () => { desktopPanels.delete(fitted); panel.dispose(); });
+  return panel;
 }

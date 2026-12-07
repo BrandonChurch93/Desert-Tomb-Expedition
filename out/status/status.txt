@@ -1,32 +1,32 @@
 Decision needed: None
 The build keeps running.
 
-Status 215 · December 7, 8:00 AM MT · Phase 3: Gallery of Kings. Using ordinary keyboard and mouse controls, the player picked up the pry bar, defeated the scorpion and walked past it. This was one staged gallery bay under fixed inspection lights, not a full expedition.
+Status 216 · December 7, 8:32 AM MT · Phase 3: Gallery of Kings. The sleeve no longer ends in midair at full reach, and the fallen scorpion lies against the stone. The torchlit close-up still makes the head and pry bar hard to distinguish. This was one staged bay, not a full expedition.
 
 What landed:
-- MEASURED: A swing from 5.91 m away missed. At close range, 4 of 12 swings touched the left claw. The fourth hit triggered the fall.
-- MEASURED: The player dropped the bar and walked past. Its lowest point met the paving before pickup and after the drop: 0 mm gap.
+- MEASURED: At four points in the swing, the sleeve’s rear edge stayed offscreen. The cuff and pry bar followed their original paths.
+- MEASURED: A swing from 5.91 m missed. Four of eight close swings hit the shell; the scorpion fell, and the player dropped the bar and passed.
 
-Attached: Gallery stills at 960 × 540 — WIP 3877 “Approaching with the Pry Bar”; 3878 “First Contact”; 3879 “After the Scorpion Falls”; 3880 “Pry Bar on the Stone”.
+Attached: 960 × 540 gallery stills — 3881 “Approach by Torchlight”; 3882 “Pry Bar at Full Reach”; 3883 “Scorpion Resting on the Stone”; 3884 “Dropped Pry Bar after the Encounter”.
 
 Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look sample | In progress | Gallery comparisons and motion tests |
-| 4 · Remaining rooms, creature and tools | Pending | Each compared with its visual reference |
+| 3 · Gallery look sample | In progress | Matched gallery stills and motion tests |
+| 4 · Remaining rooms, creature and tools | Pending | Each unit compared with its visual reference |
 | 5 · Sound | Paused at your request | Sound samples if you resume audio |
 | 6 · Whole experience | Pending | Playable review and full-film preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package |
 
 Open items:
-- Fix the sleeve that ends in midair at first contact, the gaps around the claws, and the fallen scorpion’s body sitting too high.
-- Check other approaches in ordinary torchlight. Soften the sand crest and check the bright paving and the eighth king’s shadowed face.
-- Reduce the cost of drawing the fallen statue and rubble, and check where they meet the floor.
-- Verify that the mask can be recovered from dry stone, check slab and blade timing, then test one uninterrupted escape from camp with the mask.
+- Separate the head, claws and tool in moving torchlight. Check contact and the fallen pose from a second approach.
+- Soften the sand crest; check the bright paving and the eighth king’s face as the torch passes.
+- Reduce the cost of drawing the fallen statue and rubble, and check where they touch the stone.
+- Verify both grips, oil, key, lid, dry-floor mask recovery and slab and blade timing; then run from camp to escape carrying the mask.
 
-Quality: MEASURED at 7:42 AM MT: 48.41 of 72 graphics hours used; 23.59 remain until review, not release. STATED target: 9, minimum 7. UNKNOWN: release ETA, project score and lowest-scoring scene. No scene has been judged. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality: MEASURED at 8:04 AM MT: 48.77 of 72 graphics hours used; 23.23 remain until review, not release. STATED target: 9; minimum: 7. Project score, lowest-scoring scene and release ETA: UNKNOWN. No scene has been judged. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: Gallery stills only; no new video, final render or deployment. Audio remains paused: 0 new credits; STATED total 2,085 of 3,000.
+Renders / ElevenLabs credits: Four work-in-progress stills; no new film, final render or deployment. Audio remains paused: 0 new credits; STATED total 2,085 of 3,000. The update took over 30 minutes because I checked the moving joints and sleeve, then matched the cameras after the first capture failed to start.
 
-Links: [Gallery contact test and stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-contact-status215) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Status 216 — matched pictures and test results](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-contact-status216) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)

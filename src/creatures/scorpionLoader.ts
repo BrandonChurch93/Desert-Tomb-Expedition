@@ -61,6 +61,11 @@ export function resolveScorpionPartName(meshName: string): string | null {
   return null;
 }
 
+/** Sculpt library nodes are identity, Z-up. The rig animates Y-up joint frames. */
+export function scorpionJointGeometry(source: THREE.BufferGeometry): THREE.BufferGeometry {
+  return source.clone().rotateX(-Math.PI / 2);
+}
+
 export interface LoadedScorpionHero {
   readonly geometries: Map<string, THREE.BufferGeometry>;
   readonly material: THREE.MeshStandardMaterial;
@@ -125,7 +130,10 @@ export async function loadScorpionHeroIntoRig(
   gltfScene.traverse((obj) => {
     if (obj instanceof THREE.Mesh && obj.geometry instanceof THREE.BufferGeometry) {
       const key = obj.name;
-      const geo = obj.geometry.clone();
+      // This part library stores sculpt-local Z-up coordinates in identity
+      // nodes. The articulated rig uses +Y up and +Z toward the jaws.
+      // Convert the clone once (including normals), not the animated joint.
+      const geo = scorpionJointGeometry(obj.geometry);
       // Ensure uv1 exists for Three.js aoMap compatibility across versions
       const uv = geo.getAttribute('uv');
       if (uv && !geo.getAttribute('uv1')) {

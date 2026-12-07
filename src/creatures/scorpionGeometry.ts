@@ -289,6 +289,15 @@ export function buildCarapaceGeometry(): THREE.BufferGeometry {
     parts.push(buildLoft(plateRings, 12, true, true));
   }
 
+  // The dorsal plates alone form a hollow lid: rolled onto one side, its
+  // leg sockets and mouthparts would carry the entire animal through the
+  // floor. Give the fallback the shallow ventral sternum the sculpt has.
+  const sternum = new THREE.SphereGeometry(1, 12, 6);
+  sternum.scale(.47, .16, .94);
+  sternum.translate(0, -.11, .04);
+  parts.push(normalizeForMerge(sternum, [.58, .53, .49]));
+  sternum.dispose();
+
   return mergeGeometries(parts);
 }
 

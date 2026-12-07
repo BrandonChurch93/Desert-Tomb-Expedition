@@ -1,5 +1,6 @@
-import { Quaternion, Vector3, type Object3D, type PerspectiveCamera } from 'three';
+import { Mesh, Quaternion, Vector3, type Object3D, type PerspectiveCamera } from 'three';
 import type { ExplorerHandsPair } from './models';
+import { desktopSleevePanel } from './sleeve';
 
 export const SWING_WIND = .12, SWING_DRIVE = .30, SWING_END = .60;
 const rest = [.22, -.11, -.52, .14, -.24, .12];
@@ -33,7 +34,11 @@ export function withDesktopPrybar<T>(
   const barPosition = bar.position.clone(), barRotation = bar.rotation.clone();
   const pairOn = root.visible, leftOn = left.root.visible, rightOn = right.root.visible, barOn = bar.visible;
   const grip = right.grip;
+  const cloth = right.root.getObjectByName('explorer_cuff_canvas_right');
+  const canvas = cloth instanceof Mesh && cloth.geometry.userData.explorerSleeveFitted ? cloth : null;
+  const originalPanel = canvas?.geometry;
   try {
+    if (canvas) canvas.geometry = desktopSleevePanel(canvas);
     root.position.copy(camera.position);
     root.quaternion.copy(camera.quaternion);
     root.visible = right.root.visible = bar.visible = true;
@@ -46,6 +51,7 @@ export function withDesktopPrybar<T>(
     root.updateWorldMatrix(true, true);
     return draw();
   } finally {
+    if (canvas && originalPanel) canvas.geometry = originalPanel;
     if (parent) parent.add(bar); else bar.removeFromParent();
     bar.position.copy(barPosition); bar.rotation.copy(barRotation); bar.visible = barOn;
     if (grip !== 'prybar') right.setGrip(grip);
