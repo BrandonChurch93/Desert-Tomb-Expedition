@@ -1,0 +1,41 @@
+{
+  "kind": "projection of one saved point; no new walk or capture",
+  "tick": 329,
+  "part": "scorpion_claw_upper_mesh_L",
+  "worldMetres": [
+    0.2278655,
+    -2.6686386,
+    -97.903951
+  ],
+  "station": {
+    "x": 0.561,
+    "z": -96.765,
+    "yaw": 0.232,
+    "pitch": 0
+  },
+  "floorY": -3.5,
+  "eyeHeightM": 1.65,
+  "eyeY": -1.85,
+  "forwardDepthM": 1.1850325359539529,
+  "aspect": 1.7777777777777777,
+  "trialView": {
+    "verticalDegrees": 60,
+    "percentDownFromTop": 109.8263594128082,
+    "belowBottom": true
+  },
+  "ordinaryHorizontalDegrees": 70,
+  "ordinaryView": {
+    "verticalDegrees": 42.99566141876367,
+    "percentDownFromTop": 137.69657648755313,
+    "belowBottom": true
+  },
+  "nearDamageTicks": [
+    329
+  ],
+  "offsetMetres": 0.09999999999999998,
+  "offsetDriveGapMetres": 0.04618082,
+  "offsetDamageTicks": [],
+  "visibleHand": null,
+  "visiblePryBar": null,
+  "visibleCreature": null
+}

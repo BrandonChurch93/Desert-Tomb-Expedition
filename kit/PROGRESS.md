@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 6, 10:05 PM MT: 41.91 of 72 hours used, 30.09 left to the next review.
+- Quality run: Dec 6, 11:32 PM MT: 41.91 of 72 hours used, 30.09 left to the next review.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -21,7 +21,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Desktop swing: verify hand, hit and miss at player eye level. Keep the burial route open. Torches, grips, slab, oil, key, locked lid, carried mask, blade timing and escape remain open.
+  - (11) Test the pry-bar grip through model loading, then visible draw, hit, miss and recovery in ordinary desktop play. Keep burial open. Torches, grips, slab, oil, key, locked lid, carried mask, blade timing and escape remain open.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -702,12 +702,14 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 - Dec 6, Status 198: no new pictures or video. The written report compares recorded poses, not pixels. Status 197 holds the latest gallery views, Look Pick and silent Preview 03.
 
+- Dec 6, Status 199: standing gallery (3815), emerged scorpion (3830), approved Look Pick and silent Preview 03. All four predate this report. Near kings and painted pillars read; distant bays disappear into black. None shows a playable hit.
+
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 6, 2026, 10:05 PM MT
+Quality clock of Desert Tomb Expedition, Dec 6, 2026, 11:32 PM MT
 - Quality hours: 41.91 used of 72; 30.09 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
 - Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 76.06.
@@ -1261,7 +1263,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: R50 completed its front and side projections. Keep the candidate for a player-height comparison on a suitable machine; no visual acceptance.
 - `/root/king4_mpfb_figure_builder`: Retained for burial R20. Original and shorter mask-reveal timing await a matched film comparison on an eligible machine. Do not retry on the unchanged worker.
-- `/root/escape_unit_builder`: Retained for scorpion contact. Review of older code: load hero geometry, apply body transform, then refresh world matrices before measuring. Not play evidence; no reassignment.
+- `/root/escape_unit_builder`: Desktop review received. Normal use lacks the trial swing; the test supplies poses and model loading. Retained for a player-eye check; no new walk or reassignment.
 
 ## Rounds
 
@@ -1282,10 +1284,11 @@ none
 - Status 184 source check at fc32a8d6: tests position the walker and call the interaction directly; selected movement ticks have empty collider lists. The scorpion mesh and strike target move, but its collision body does not. The scripted hit resets the player; live movement does not.
 - Status 185: the layout body stays at [-2.3,-2.9,-103.4]; the emerged scorpion is at [0,-2.9,-98.8], a 5.14 m horizontal mismatch. Ordinary movement passed the undefeated creature in both directions without a setback.
 - Status 186: independently reproduced the mismatch (5.142956 m); candidate mismatch was zero. In scratch, the undefeated body stopped a head-on approach, both flanks reset, and defeat allowed entry into area 8. Desktop and headset findings remain open.
+- Status 199: the saved claw contact at tick 329 is below the level frame with both cameras. No ordinary desktop draw or swing is installed. Visible grip, contact and recovery remain unverified.
 
 ## Last report block
 
-Status 198: `out/status/status.txt`. Fixed trial: fresh claw contact scored once; starting in contact and a side miss scored zero. Not installed. 41.91/72 hours used, 30.09 left at 10:05 PM MT.
+Status 199: `out/status/status.txt`. Saved claw contact projects below the level frame; ordinary desktop use lacks the test swing. No playable change. 41.91/72 hours used; 30.09 left at 11:32 PM MT.
 
 ## Push log
 
@@ -4113,6 +4116,18 @@ Status 198: `out/status/status.txt`. Fixed trial: fresh claw contact scored once
 - Revised near upper-left claw: clear by 2.51 mm at 328, contact 329–332, clear by 5.23 mm at 333. Only 329 scored. A 10 cm side shift missed by 4.62 cm. All draws clear.
 - Four matched pairs had identical recorded poses and inputs, 13 draw and 40 swing observations each. Ten scoring-rule examples passed. The unguarded revised already-touching trace is missing; no result inferred.
 - No new render, ordinary walk, install, burial barrier, deployment or sound call. Next: verify continuous draw, strike, miss and recovery in ordinary desktop play. Gallery lighting and the locked mask remain open.
+  - 11:29 PM MT: compaction, the seven-hundred-and-eighty-fourth; wake checks and helper handoff preceded recovery. Part A/card/remainder completed; four picture checks passed; 39,824 folded bytes; 23,797/24,000. Two auxiliary appends failed.
+  - 11:31 PM MT: compaction, the seven-hundred-and-eighty-fifth; 784 logged/fetched, gate result collected. Part A/card/remainder; four PASS; 0/0/0; 39,824 folded, 23,797/24,000; two appends failed.
+  - 11:34 PM MT: compaction, the seven-hundred-and-eighty-sixth; after code and point checks. Part A/card/remainder once; four PASS; 0/0/0; 39,824 folded, 23,797/24,000; two appends failed.
+  - 11:36 PM MT: compaction, the seven-hundred-and-eighty-seventh; Part A/card/remainder once; four PASS; 0/0/0; 39,824 folded, 23,797/24,000; two appends failed.
+  - 11:37 PM MT: compaction, the seven-hundred-and-eighty-eighth; 787 logged, copy paths found. Part A/card/remainder once; four PASS; 0/0/0; 39,824 folded, 23,797/24,000; two appends failed.
+  - 11:38 PM MT: compaction, the seven-hundred-and-eighty-ninth; Part A/card/remainder once; four PASS, 0/0/0; 39,824 folded; 23,797/24,000; two appends failed.
+  - 11:40 PM MT: compaction, the seven-hundred-and-ninetieth; four picture checks passed. Both auxiliary appends failed.
+  - 11:42 PM MT: compaction, the seven-hundred-and-ninety-first; Part A, card and remainder read once. Four picture checks passed; 0/0/0; 39,824 folded bytes; 23,797/24,000. Two auxiliary appends failed.
+- Dec 6, Status 199: start check could not write its verdict. Four independent picture checks passed. Single 11:32 PM MT start tick: 41.91 of 72 quality hours used, 30.09 left; no idle time counted.
+- Saved tick 329: same point on bar and upper-left claw. Standing 1.65 m above gallery floor, looking level, it falls 109.83% down the test frame and 137.70% down the desktop frame. No pixels rendered.
+- Ordinary desktop E/click offers no fallback swing; the fixed test supplies action, pose and camera placement. No visible hit, hand, bar or creature inferred from geometry. The separate 10 cm side shift remains a miss.
+- Next: keep the grip when detailed hand and bar arrive in either order; then verify the entire action at player height. Reuse earlier pictures. No new walk, render, installation, deployment, barrier or sound.
 
 ## From planning (Dec 1, 2026)
 
