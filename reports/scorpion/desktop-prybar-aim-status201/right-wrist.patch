@@ -1,0 +1,21 @@
+--- a/guard/desktop-prybar-guard.ts
++++ b/guard/desktop-prybar-guard.ts
+@@ -13,7 +13,8 @@ const mixes = (a:number[],b:number[],u:number) => a.map((v,i)=>v+(b[i]-v)*smooth
+ // Local to the player's eye; no mesh, aim or target position is used to aim the animation.
+ const rest=[.22,-.16,-.48,.13,-.24,.08], wind=[.32,-.08,-.37,-.70,-.34,-.41];
+ const follow=[-.15,-.69,-.94,.95,.30,.34], belt=[.37,-.65,-.26,.65,-.22,.55];
+-const DRAW=0.20, WIND=0.12, DRIVE=0.30, END=0.60;
++const DRAW=0.20, WIND=0.12, DRIVE=0.30, END=0.60, ARC_LIFT=0.5;
++const EYE_X=new T.Vector3(1,0,0);
+ const visible=(o:T.Object3D) => {for(let p:T.Object3D|null=o;p;p=p.parent)if(!p.visible)return false;return true};
+ const copies=new WeakMap<T.BufferGeometry,T.BufferGeometry>();
+ function collisionCopy(g:T.BufferGeometry){
+@@ -80,6 +81,8 @@ export class DesktopPrybar {
+     const p=d<DRAW?mixes(belt,rest,d/DRAW):t<=WIND?mixes(rest,wind,t/WIND):
+       t<=DRIVE?mixes(wind,follow,(t-WIND)/(DRIVE-WIND)):t<END?mixes(follow,rest,(t-DRIVE)/(END-DRIVE)):rest;
+     h.right.root.position.set(p[0],p[1],p[2]);h.right.root.rotation.set(p[3],p[4],p[5],'XYZ');
++    const lift=d>=DRAW&&t>0&&t<END?ARC_LIFT*(t<WIND?smooth(t/WIND):t<=DRIVE?1:1-smooth((t-DRIVE)/(END-DRIVE))):0;
++    if(lift){this.quat.setFromAxisAngle(EYE_X,lift);h.right.root.position.applyQuaternion(this.quat);h.right.root.quaternion.premultiply(this.quat);}
+     cam.updateWorldMatrix(true,false);h.root.parent?.updateWorldMatrix(true,false);
+     this.world.copy(cam.matrixWorld);
+     if(h.root.parent)this.world.premultiply(this.offset.copy(h.root.parent.matrixWorld).invert());

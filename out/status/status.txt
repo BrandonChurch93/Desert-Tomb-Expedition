@@ -1,34 +1,33 @@
 Decision needed: None
 The build keeps running.
 
-Status 200 · December 7, 12:11 AM MT · Phase 3: gallery look sample, in progress. MEASURED: the proposed desktop controls scored one hit, but the point of contact was below the player’s view. I left the playable build unchanged.
+Status 201 · December 7, 1:24 AM MT · Phase 3: gallery look sample, in progress. In the fixed-position test, looking down put the revised swing on the scorpion’s claw. The playable build is unchanged.
 
 What landed:
-- MEASURED: The unchanged controls never drew the bar. The proposed controls drew and swung it in all three fixed-position trials.
-- MEASURED: With the camera level, every sampled point of contact was below the frame. Moving 10 cm sideways produced a 4.62 cm miss.
-- MEASURED: Looking down brought the earlier contact location into view, but the new swing missed by 25.27 cm.
-- MEASURED: Dragging only turned the view, nearby pickup took priority, and Q dropped the selected bar. The hand and bar returned to rest.
+- MEASURED: Looking down, the old swing missed by 25.27 cm. The revised swing scored once, with all 51 contact samples inside the player’s frame.
+- MEASURED: With the revised pose, moving 10 cm sideways missed by 4.62 cm. Keeping the camera level missed by 33.91 cm.
+- MEASURED: The hand returned to rest in all six trials. Dragging did not swing the bar, and dropping it left the torch in the other hand.
 
-Attached: Desert Tomb Expedition - Status 200 - Can the Player See the Hit? Only the report is new. There is no new gameplay footage; the gallery stills and silent preview from Status 199 are not repeated.
+Attached: Desert Tomb Expedition - Status 201 - Aiming the Pry Bar. No new screenshot or preview was made. The pictures and silent preview delivered with Status 199 are not repeated.
 
 Phases remaining:
 | Phase | State | What you receive |
-|---|---|---|
+| --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look sample | In progress | Reference comparisons, gallery clip and human-motion test |
+| 3 · Gallery look sample | In progress | Gallery comparisons, short clip and human-motion test |
 | 4 · Remaining places, creature and tools | Pending | Each finished unit beside its reference |
-| 5 · Sound | Paused at your request | Samples and credit totals after audio resumes |
-| 6 · Whole-film preview | Pending | Full preview, playable build and reference comparisons |
+| 5 · Sound | Paused at your request | Samplers if you resume audio |
+| 6 · Whole experience | Pending | Playable review, full preview and reference comparisons |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Next: bring the swing into the player’s sightline without widening the hit area. Verify a visible hit and a nearby miss; keep burial open.
-- Last ordinary walk: 0/16 torches lit; three strikes failed. The player bypassed the scorpion and took the mask through the locked lid.
-- Visible grips, the carried mask, escape, slab, oil, key and blade timing remain open. Distant gallery bays are still too dark.
+- Next: verify that a player can see the grip, aimed hit, miss and recovery at normal speed. Keep the passage to burial open meanwhile.
+- Last ordinary walk: no gallery torches lit, three strikes failed, and the mask came through the locked lid. No escape started.
+- Distant gallery bays, slab, oil, key, carried mask and blade timing remain open.
 - UNKNOWN: project score, lowest-scoring scene and completion ETA. Target 9, minimum 7. Stand-ins remain: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-MEASURED at the last clock tick, December 6 at 11:32 PM MT: 41.91 of 72 quality hours used; 30.09 remained before review. Phase 3 build time: 76.06 hours. This checkpoint is not a completion ETA.
+MEASURED at 1:12 AM MT: 41.91 of 72 quality hours used; 30.09 remain before review. The clock counted none of the 100-minute gap. This is a review checkpoint, not a delivery estimate.
 
-Renders / ElevenLabs credits: MEASURED: 0 new renders and 0 credits this status. STATED: last recorded spend 2,085 of 3,000; audio stays paused.
+Renders / ElevenLabs credits: MEASURED: 0 new renders and 0 credits this status. STATED: last recorded audio spend was 2,085 of 3,000; audio remains paused.
 
-Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 200 report](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/scorpion/desktop-prybar-controls-status200/README.md) · [Last ordinary desktop walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md)
+Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 201 report](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/scorpion/desktop-prybar-aim-status201/README.md) · [Last ordinary desktop walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md)

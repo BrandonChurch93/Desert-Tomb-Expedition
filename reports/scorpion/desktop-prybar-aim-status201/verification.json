@@ -1,0 +1,72 @@
+{
+  "passed": true,
+  "matchedTicks": 117,
+  "projectionCount": 212,
+  "maxRadiusDeltaM": 2.220446049250313e-16,
+  "table": [
+    {
+      "pose": "old",
+      "station": "level",
+      "damageTicks": [
+        329
+      ],
+      "minDriveGapM": 0,
+      "pointsInDrive": 51,
+      "inFrameInDrive": 0,
+      "driveYFromTop": [
+        1.3589596,
+        1.3995606
+      ]
+    },
+    {
+      "pose": "old",
+      "station": "aimed",
+      "damageTicks": [],
+      "minDriveGapM": 0.2527427,
+      "pointsInDrive": 0,
+      "inFrameInDrive": 0,
+      "driveYFromTop": null
+    },
+    {
+      "pose": "old",
+      "station": "aimedOffset10cm",
+      "damageTicks": [],
+      "minDriveGapM": 0.3326426,
+      "pointsInDrive": 0,
+      "inFrameInDrive": 0,
+      "driveYFromTop": null
+    },
+    {
+      "pose": "lift",
+      "station": "level",
+      "damageTicks": [],
+      "minDriveGapM": 0.3391196,
+      "pointsInDrive": 0,
+      "inFrameInDrive": 0,
+      "driveYFromTop": null
+    },
+    {
+      "pose": "lift",
+      "station": "aimed",
+      "damageTicks": [
+        329
+      ],
+      "minDriveGapM": 0,
+      "pointsInDrive": 51,
+      "inFrameInDrive": 51,
+      "driveYFromTop": [
+        0.6207961,
+        0.6485446
+      ]
+    },
+    {
+      "pose": "lift",
+      "station": "aimedOffset10cm",
+      "damageTicks": [],
+      "minDriveGapM": 0.0461808,
+      "pointsInDrive": 0,
+      "inFrameInDrive": 0,
+      "driveYFromTop": null
+    }
+  ]
+}

@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 6, 11:32 PM MT: 41.91 of 72 hours used, 30.09 left to the next review.
+- Quality run: Dec 7, 1:12 AM MT: 41.91 of 72 hours used, 30.09 left to the next review. The 100-minute gap counted zero.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -21,7 +21,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Bring the swing into the player's view without widening contact. Verify an aimed hit, miss and recovery in ordinary play. Keep burial open. Torches, grips, slab, oil, key, locked lid, carried mask, blade timing and escape remain open.
+  - (11) Check the revised swing in ordinary play: visible grip, aimed hit, miss and recovery. Keep burial open. Torches, slab, oil, key, locked lid, carried mask, blade timing and escape remain open.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -706,16 +706,18 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 - Dec 7, Status 200: report only. No new walk, picture or preview. Status 199 holds the latest media. No repeated attachments.
 
+- Dec 7, Status 201: report only. Contacts projected into the camera are not pictures. No new still, preview or ordinary walk. Status 199 remains the latest media delivery; none repeated.
+
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 6, 2026, 11:32 PM MT
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 1:12 AM MT
 - Quality hours: 41.91 used of 72; 30.09 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
 - Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 76.06.
-- New-task tick added no idle time. The 36 hours were added to the original 36, not to hours used.
+- One tick: a 100-minute gap added zero to quality and build time. The 72 hours are the review allowance, not a deadline.
 ```
 
 ## Phases
@@ -1289,10 +1291,11 @@ none
 - Status 186: independently reproduced the mismatch (5.142956 m); candidate mismatch was zero. In scratch, the undefeated body stopped a head-on approach, both flanks reset, and defeat allowed entry into area 8. Desktop and headset findings remain open.
 - Status 199: the saved claw contact at tick 329 is below the level frame with both cameras. No ordinary desktop draw or swing is installed. Visible grip, contact and recovery remain unverified.
 - Status 200: proposed desktop controls scored once outside the level frame. Moving 10 cm sideways missed by 4.62 cm; looking down missed by 25.27 cm. Stock never drew. No visible hit or playable change.
+- Status 201: rotating the right wrist brought the aimed contact into frame in a fixed-position test. No player-eye footage, ordinary-play confirmation or installation. The encounter does not yet justify closing the passage.
 
 ## Last report block
 
-Status 200: `out/status/status.txt`. Fixed-position input tests: one off-screen hit, two misses. Detailed grip survives either load order. Stock unchanged. Last clock: 41.91/72 used, 30.09 left on Dec 6 at 11:32 PM MT.
+Status 201, Dec 7 at 1:24 AM MT: `out/status/status.txt`. Revised aimed hit: 51/51 points in frame; 10 cm sideways, no hit. Player-eye confirmation remains open. Last tick 1:12 AM MT: 41.91/72 used, 30.09 left.
 
 ## Push log
 
@@ -1332,6 +1335,8 @@ Status 200: `out/status/status.txt`. Fixed-position input tests: one off-screen 
 - Dec 6: Status 178 reached main at `0a012183`. Status 179 installs only desktop input changes and records the separate staged comparisons.
 
 - Dec 6: Status 179 reached main at `1b9d1dfe` (verified). Status 180 is a records-only update from that tip: interaction diagnosis, staged picture receipts and the measured clock. No change to game code or the private deployment.
+
+- Dec 7: Status 200 is on main at `c3e32a24`. Status 201 adds the matched wrist-pose report, traces, checker and records only; no runtime or reference change.
 
 ## Session log
 
@@ -4151,8 +4156,20 @@ Status 200: `out/status/status.txt`. Fixed-position input tests: one off-screen 
   - Dec 7, 12:10 AM MT: compaction, the eight-hundred-and-eighth; Part A, card and remainder read. Four picture checks passed. Required sections and notes: 23,797 bytes. Auxiliary appends lacked space; working record saved.
   - Dec 7, 12:12 AM MT: compaction, the eight-hundred-and-ninth; Part A, card and remainder read after the status draft. Four picture checks passed; 23,797 bytes within cap. Auxiliary appends lacked space; working record saved.
   - Dec 7, 12:13 AM MT: compaction, the eight-hundred-and-tenth; Part A, card and remainder read. Four picture checks passed; required text 23,797 bytes. Auxiliary appends lacked space. Report copy ready; no media repeated.
+  - Dec 7, 1:11 AM MT: compaction, the eight-hundred-and-eleventh; Part A, card and remainder read. Four picture checks passed; required text 23,797 bytes. Auxiliary appends lacked space.
+  - Dec 7, 1:13 AM MT: compaction, the eight-hundred-and-twelfth; recovery followed the overlap check, gate and clock. Four picture checks passed. No additional cut for the automatic asset list; no additional tick.
+  - Dec 7, 1:14 AM MT: compaction, the eight-hundred-and-thirteenth; Part A, card and remainder read. Four picture checks passed. Required text 23,797 bytes; auxiliary appends lacked space. No further clock tick.
+  - Dec 7, 1:15 AM MT: compaction, the eight-hundred-and-fourteenth; Part A, card and remainder read. Four picture checks passed. Required text 23,797 bytes; auxiliary appends lacked space. No extra start check or clock tick.
+  - Dec 7, 1:17 AM MT: compaction, the eight-hundred-and-fifteenth; Part A, card and remainder read after pose preparation. Four picture checks passed; 23,797 required bytes. Auxiliary appends lacked space. No clock tick.
+  - Dec 7, 1:18 AM MT: compaction, the eight-hundred-and-sixteenth; trial launches preceded reading. Part A, card and remainder read; four picture checks passed, 23,797 required bytes. Auxiliary appends lacked space; no additional clock tick.
+  - Dec 7, 1:19 AM MT: compaction, the eight-hundred-and-seventeenth; Part A, card and remainder read. Four picture checks passed; 23,797 required bytes. Both trials had finished. Auxiliary appends lacked space; no additional clock tick.
+  - Dec 7, 1:21 AM MT: compaction, the eight-hundred-and-eighteenth; verification preceded reading. Part A, card and remainder read; four picture checks passed, 23,797 required bytes. Auxiliary appends lacked space; no new tick, trial or picture.
+  - Dec 7, 1:23 AM MT: compaction, the eight-hundred-and-nineteenth; Part A, card and remainder read after the report draft. Four picture checks passed. Auxiliary appends lacked space; no extra tick, trial, render or walk.
 - Dec 7, Status 200: three matched stock and three proposed-control trials finished. One scored contact, below the frame; both offsets missed. Drag, nearby pickup, selected drop and recovery verified. Neither a rendered walk nor an installation.
 - Both detailed-model loading orders retained the same grip. Raising the contact into the player's view remains open. Last tick unchanged; overlapping wake did not start another build, render, timer or walk.
+- Dec 7, Status 201: start check ten passes, one note; four picture checks passed, 23/23 originals. The 1:12 AM MT tick counted no time for the 100-minute gap. No duplicate job or clock tick.
+- Six fixed-position trials: revised aimed swing scored once, 51/51 contact samples in frame. The same aim 10 cm sideways missed by 4.62 cm. The level swing missed by 33.91 cm. No wider reach.
+- All six wrists returned to rest by tick 348. Independent comparison checked 117 matched tick pairs and projected 212 contact points. No new walk, render, install or deployment; ordinary player-eye grip and recoil remain unverified.
 
 ## From planning (Dec 1, 2026)
 
