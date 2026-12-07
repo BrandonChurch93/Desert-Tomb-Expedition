@@ -1,6 +1,7 @@
 // The engine of the scaffold: one renderer (the SDK's, with its own loop stopped and stepped by hand), one scene,
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
+import { withDesktopPrybar } from '../hands/desktopPrybar';
 import layoutData from '../../world/layout.json';
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
@@ -2510,6 +2511,16 @@ export class Engine {
     const s = this.sim.state;
     return { time: s.tick, x: s.walker.x, z: s.walker.z, floorY: s.walker.floorY, yaw: s.walker.yaw, pitch: s.walker.pitch, fires: s.fires };
   }
+  /** Normal mouse-and-keyboard view only. Captures, autopilot and XR keep their own rig. */
+  drawDesktopLive(read = false): FrameResult {
+    const b = this.blockout, bar = b?.toolMeshes.get('prybar');
+    if (!b || !bar || bar.parent !== b.toolsGroup || this.walkSim?.state.tools.inventory.prybar.location !== 'main_hand'
+      || this.inSession || this.customCamera || this.readingTestCamera || this.activePhase3View
+      || this.performerClip || this.mountedToolsInHands || b.handsPair.root.visible) return this.drawLive(read);
+    this.placeBlockoutCamera();
+    return withDesktopPrybar(this.camera, b.handsPair, bar, () => this.drawLive(read));
+  }
+
   drawLive(read = false): FrameResult {
     if (this.sceneKind === 'blockout') {
       return this.drawBlockoutFrame(read);

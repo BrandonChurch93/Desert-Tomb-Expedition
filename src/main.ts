@@ -260,7 +260,8 @@ async function start() {
       engine.stepBlockoutAutopilot(ticks);
     }
 
-    engine.drawLive(false);
+    if (mode === 'live') engine.drawDesktopLive(false);
+    else engine.drawLive(false);
     drawn++;
     if (stats && now - shownAt > 1000) {
       const s = engine.blockout?.stats ?? { triangles: 0, meshes: 0 };

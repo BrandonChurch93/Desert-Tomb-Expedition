@@ -1,0 +1,247 @@
+{
+  "scope": "Seeded gallery bay, real browser controls and production handlers; selected room assets and inspection lights. Not the whole app, route or a combat acceptance.",
+  "rig": {
+    "seed": 1922,
+    "tickHz": 60,
+    "eyeHeightM": 1.65,
+    "layoutFloor": -3.5,
+    "paving": -3.5,
+    "prop": "hero_tool_prybar",
+    "rightHand": "mpfb_hand_root_right",
+    "creatureMeshes": 34,
+    "scorpionPosition": [
+      0,
+      -2.9,
+      -98.8
+    ],
+    "inspectionLights": "Fixed warm key, fill, rim and hemisphere; no carried torch or film mounts."
+  },
+  "pics": [
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3873 - Gallery - Before Pickup - 960x540.jpg",
+      "sha256": "5091c6947b9bbc48adf9e7dfec9604b593197c0ade2a92fb10feac8551cf1c4d",
+      "stage": "before",
+      "tick": 1,
+      "location": "ground",
+      "eye": [
+        -0.35,
+        -1.85,
+        -95.15
+      ],
+      "yaw": 0.24,
+      "pitch": -0.46,
+      "cameraLocalBar": [
+        0.05224104240656402,
+        -0.6583487192441808,
+        -2.2076566393707537
+      ],
+      "barWorld": [
+        -0.7,
+        -3.42,
+        -96.80000000000001
+      ],
+      "barNDC": [
+        0.019009734498358653,
+        -0.4258902378033709,
+        0.9563333787341934
+      ],
+      "drawParent": "hands-tools",
+      "rightGrip": "prybar",
+      "rightHandVisible": false,
+      "hitCount": 0,
+      "actionCount": 0,
+      "restored": true
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3874 - Gallery - Pry Bar in Hand - 960x540.jpg",
+      "sha256": "387d3d7aacef7ff8ac3ab73e43ba67d4f5dfffbfd1cf0c342a420fdfe05beca2",
+      "stage": "held",
+      "tick": 1,
+      "location": "main_hand",
+      "eye": [
+        -0.35,
+        -1.85,
+        -95.15
+      ],
+      "yaw": 0.24,
+      "pitch": -0.46,
+      "cameraLocalBar": [
+        0.24400920027528983,
+        -0.19321961779381525,
+        -0.5840160410865138
+      ],
+      "barWorld": [
+        -0.2169865204158676,
+        -2.2824077369729427,
+        -95.63299069351346
+      ],
+      "barNDC": [
+        0.3356426724987882,
+        -0.47249765862994997,
+        0.8302970740787604
+      ],
+      "drawParent": "explorer_tool_mount_right",
+      "rightGrip": "prybar",
+      "rightHandVisible": true,
+      "hitCount": 0,
+      "actionCount": 1,
+      "restored": true
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3875 - Gallery - Turning with the Pry Bar - 960x540.jpg",
+      "sha256": "a70d2097eb360c5fd0d238212e04bb94fd9eeea49421ece49621662d90c62cb2",
+      "stage": "turned",
+      "tick": 1,
+      "location": "main_hand",
+      "eye": [
+        -0.35,
+        -1.85,
+        -95.15
+      ],
+      "yaw": -0.10999999999999999,
+      "pitch": -0.62,
+      "cameraLocalBar": [
+        0.24400920027528095,
+        -0.19321961779382946,
+        -0.5840160410865423
+      ],
+      "barWorld": [
+        -0.06761048038162275,
+        -2.3465911385160307,
+        -95.48406952438498
+      ],
+      "barNDC": [
+        0.3356426724987597,
+        -0.4724976586299618,
+        0.8302970740787688
+      ],
+      "drawParent": "explorer_tool_mount_right",
+      "rightGrip": "prybar",
+      "rightHandVisible": true,
+      "hitCount": 0,
+      "actionCount": 1,
+      "restored": true
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3876 - Gallery - After the Drop - 960x540.jpg",
+      "sha256": "69f2987ddca0a4c491f90fe03b81c4315be8952e5fb4af55cc7575710e06d28a",
+      "stage": "released",
+      "tick": 1,
+      "location": "ground",
+      "eye": [
+        -0.35,
+        -1.85,
+        -95.15
+      ],
+      "yaw": -0.10999999999999999,
+      "pitch": -0.62,
+      "cameraLocalBar": [
+        -1.7763568394002505e-15,
+        -0.8420128065572072,
+        -1.5226340445404816
+      ],
+      "barWorld": [
+        -0.2676662743721189,
+        -3.42,
+        -95.89546707346753
+      ],
+      "barNDC": [
+        -9.371959892848158e-16,
+        -0.7897622647068289,
+        0.9359376185994297
+      ],
+      "drawParent": "hands-tools",
+      "rightGrip": "prybar",
+      "rightHandVisible": false,
+      "hitCount": 0,
+      "actionCount": 3,
+      "restored": true
+    }
+  ],
+  "clicked": {
+    "stage": "clicked",
+    "tick": 1,
+    "location": "main_hand",
+    "eye": [
+      -0.35,
+      -1.85,
+      -95.15
+    ],
+    "yaw": -0.10999999999999999,
+    "pitch": -0.62,
+    "cameraLocalBar": [
+      0.24400920027528095,
+      -0.19321961779382946,
+      -0.5840160410865423
+    ],
+    "barWorld": [
+      -0.06761048038162275,
+      -2.3465911385160307,
+      -95.48406952438498
+    ],
+    "barNDC": [
+      0.3356426724987597,
+      -0.4724976586299618,
+      0.8302970740787688
+    ],
+    "drawParent": "explorer_tool_mount_right",
+    "rightGrip": "prybar",
+    "rightHandVisible": true,
+    "hitCount": 0,
+    "actionCount": 2,
+    "restored": true
+  },
+  "trace": {
+    "tick": 1,
+    "eyeHeightM": 1.65,
+    "area": "7",
+    "actions": [
+      {
+        "input": "E",
+        "action": "pickup",
+        "detail": "Picked up prybar",
+        "hitDelta": 0,
+        "hits": 0
+      },
+      {
+        "input": "click",
+        "action": "none",
+        "detail": "Nothing within reach",
+        "hitDelta": 0,
+        "hits": 0
+      },
+      {
+        "input": "Q",
+        "action": "drop",
+        "detail": "Dropped prybar",
+        "hitDelta": 0,
+        "hits": 0
+      }
+    ],
+    "scorpionEmerged": true,
+    "scorpionDefeated": false,
+    "hits": 0,
+    "rangeToCreatureM": 3.666742423459812,
+    "prybar": "ground",
+    "position": [
+      -0.2676662743721189,
+      -3.42,
+      -95.89546707346753
+    ],
+    "filmRigMounted": false
+  },
+  "controls": {
+    "exceptionRestored": true,
+    "normalRelaxedGripRestored": true,
+    "sessionRig": true,
+    "customCamera": true,
+    "readingTestCamera": true,
+    "activePhase3View": true,
+    "performerClip": true,
+    "mountedToolsInHands": true,
+    "alreadyVisible": true,
+    "foreignParent": true,
+    "offHand": true
+  },
+  "faults": []
+}

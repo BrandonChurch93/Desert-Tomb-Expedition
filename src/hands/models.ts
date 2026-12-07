@@ -108,6 +108,7 @@ export interface ExplorerHandAsset extends BaseBuiltAsset {
     pinky: FingerJointRig;
   };
   setGrip: (pose: HandGripPose) => void;
+  readonly grip: HandGripPose;
   readonly mpfbReady?: Promise<void>;
 }
 
@@ -1641,6 +1642,7 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
     toolMount,
     fingers,
     setGrip,
+    get grip() { return currentPose; },
     ...(mpfbReady ? { mpfbReady } : {}),
     dispose: () => {
       disposed = true;

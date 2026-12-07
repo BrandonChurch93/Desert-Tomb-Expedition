@@ -12,6 +12,12 @@ import { setEscapeSandGrowth } from './sandGrowth';
 const floor = -3.5;
 const progressSamples = [0, 0.35, 0.55, 0.8, 1, 0.55];
 
+function growthEnds(geometry: THREE.BufferGeometry, key: 'position' | 'normal') {
+  const ends = geometry.morphAttributes[key];
+  if (!ends || ends.length !== 2) throw new Error(`Expected both sand growth poses for ${key}`);
+  return ends;
+}
+
 async function mountedSand(hero: boolean, tier: 'rough' | 'film') {
   const unit = buildEscapeUnit({ seed: 1, tier, initialProgress: 0.55 });
   const byName = (name: string) => unit.group.getObjectByName(name) as THREE.Mesh;
@@ -59,10 +65,11 @@ describe('escape floor sand: actual triangles under each ceiling stream', () => 
     }
     setEscapeSandGrowth(a, .35); setEscapeSandGrowth(b, .35);
     for (const attr of ['position','normal'] as const) {
+      const am = growthEnds(a.geometry, attr), bm = growthEnds(b.geometry, attr);
       for (const i of exterior) {
         expect(v(a.geometry.getAttribute(attr), i)).toEqual(v(b.geometry.getAttribute(attr), i));
         for (const end of [0, 1])
-          expect(v(a.geometry.morphAttributes[attr][end], i)).toEqual(v(b.geometry.morphAttributes[attr][end], i));
+          expect(v(am[end], i)).toEqual(v(bm[end], i));
       }
     }
   });
@@ -72,11 +79,11 @@ describe('escape floor sand: actual triangles under each ceiling stream', () => 
     const mesh = (await new GLTFLoader().parseAsync(bytes.buffer, '')).scene.getObjectByProperty('isMesh', true) as THREE.Mesh;
     const g = mesh.geometry, control = new THREE.Mesh(g.clone());
     setEscapeSandGrowth(control, 0);
-    const originals = [control.geometry.getAttribute('position'), ...control.geometry.morphAttributes.position];
+    const originals = [control.geometry.getAttribute('position'), ...growthEnds(control.geometry, 'position')];
     const src = originals[0];
     shapeGalleryDrifts(g); setEscapeSandGrowth(mesh, 0);
     const depth = g.getAttribute('galleryDepth');
-    const poses = [g.getAttribute('position'), ...g.morphAttributes.position];
+    const poses = [g.getAttribute('position'), ...growthEnds(g, 'position')];
     const aspect: number[][] = poses.map(() => []);
     const rise: number[][] = poses.map(() => []);
     const relativeToOriginal: number[][] = poses.map(() => []);
@@ -154,7 +161,7 @@ describe('escape floor sand: actual triangles under each ceiling stream', () => 
         '1b4cfbfe7bed435765d905403d2dac479351bc8b8d4148f10c96aaed0e59371d',
         '37782aadf7873bde50146dc32648d36a8c384a7ab30377a4b928fd0c4682df1b',
       ];
-      for (const [index, pose] of [p, ...g.morphAttributes.position].entries()) {
+      for (const [index, pose] of [p, ...growthEnds(g, 'position')].entries()) {
         const bytes = Buffer.alloc(foot.length * 12);
         foot.forEach((i,j) => [pose.getX(i),pose.getY(i),pose.getZ(i)]
           .forEach((x,k) => bytes.writeFloatLE(x, 12*j+4*k)));
