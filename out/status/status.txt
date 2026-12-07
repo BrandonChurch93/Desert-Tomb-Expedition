@@ -1,32 +1,32 @@
 Decision needed: None
 The build keeps running.
 
-Status 217 · December 7, 9:41 AM MT · Phase 3: Gallery of Kings. I kept the revised scorpion shell. At first contact, the head plates and eyes stand out from the claws, and the dark pry bar is easier to see. From the side, the nearest claw still looks like bronze and crowds the bar. After the fall, the rear segments nearly disappear into shadow.
+Status 218 · December 7, 10:11 AM MT · Phase 3: Gallery of Kings. I kept the less glossy scorpion claws. The torch catches a smaller patch at first contact without brightening the room. From the side, though, the nearest claw still looks like bronze rather than shell.
 
 What landed:
-- MEASURED: Compared both finishes at four points in one desktop encounter. Only the shell finish changed; the torch, camera, creature pose and tool stayed matched.
-- MEASURED: One distant swing missed. All four close swings landed: one on the shell from the front, three on the front leg from the side.
+- MEASURED: At first contact, near-maximum red values dropped from 1,095 pixels to 49 among the pixels changed by the new finish.
+- MEASURED: One distant swing missed. All four close swings registered, and the last started the fall. Turning the camera did not count as a swing.
 
-Attached: Work in Progress 3885 “Facing the Scorpion”; 3886 “Pry Bar at First Contact”; 3887 “Approaching from the Side”; 3888 “Fallen Shell in Torchlight”. Earlier finish on the left, revised finish on the right.
+Attached: Work in Progress 3889 “Claws at First Contact”; 3890 “Claw Beside the Pry Bar”; 3891 “Claws and Rear Legs after the Fall”; 3892 “Turning Past the Claw in Torchlight” (normal-speed clip). Earlier finish on the left; revised finish on the right.
 
 Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look sample | In progress | Matched gallery stills and motion tests |
-| 4 · Remaining rooms, creature and tools | Pending | Each compared with its visual reference |
+| 3 · Gallery look sample | In progress | Gallery stills and motion tests for review |
+| 4 · Remaining rooms, creature and tools | Pending | Comparisons with their visual references |
 | 5 · Sound | Paused at your request | Sound samples if you resume audio |
 | 6 · Whole experience | Pending | Playable review and full-film preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package |
 
 Open items:
-- Break up the broad claw highlights. Check the grip and fallen outline during a normal-speed turn without brightening the room.
-- Soften the sand crest, check the bright paving and see whether the eighth king’s face stays readable as the torch passes.
-- Lower the cost of drawing the fallen statue and rubble without losing their contact with the floor.
-- Test both grips, oil, key, lid, mask recovery on dry stone, slab and blade timing, the uninterrupted mask escape and a physical headset.
+- The fingers show while carrying the bar, but a near limb hides them mid-swing. The fallen rear legs still merge into shadow.
+- Next: soften the sand crest and check the grain, bright paving and eighth king’s face as the player’s torch passes.
+- Reduce the cost of drawing the fallen statue and rubble without losing their contact with the floor. The gallery still has stand-ins.
+- Verify both grips, torch ignition, oil, key, lid, dry-floor mask recovery, slab and blade timing, the uninterrupted escape and a physical headset.
 
-Quality: MEASURED at 9:29 AM MT: 48.77 of 72 graphics hours used; 23.23 remain until review, not release. STATED target: 9; minimum: 7. The project score and lowest-scoring scene are UNKNOWN because no scene has been judged. Release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality: MEASURED at 9:58 AM MT: 49.25 of 72 graphics hours used; 22.75 remain until review, not release. STATED target 9/10; minimum 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. No scene has been judged. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: Four comparison stills from one staged gallery bay, not a full expedition. No new film or deployment. Audio remains paused: 0 new credits; STATED total 2,085 of 3,000.
+Renders / ElevenLabs credits: MEASURED: three comparison stills and one silent, 3.13-second clip (94 frames at 30 fps) from one staged gallery bay. No full expedition, final render or new deployment. Audio remains paused: 0 new credits; STATED total 2,085 of 3,000.
 
-Links: [Status 217 — matched pictures and test results](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-chitin-status217) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Status 218 — pictures, clip and input trace](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-claw-status218) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)

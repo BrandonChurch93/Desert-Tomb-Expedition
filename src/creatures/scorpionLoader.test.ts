@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import showcaseConfig from '../../config/showcase.json';
 import { ScorpionRig } from './scorpion';
-import { makeScorpionChitin, resolveScorpionPartName } from './scorpionLoader';
+import { makeScorpionChitin, resolveScorpionPartName, scorpionSurfaceForPart } from './scorpionLoader';
 
 describe('Hero Giant Scorpion Blender asset contract', () => {
   it('keeps the baked maps and a non-emitting, dielectric shell with bounded roughness', () => {
@@ -70,5 +70,31 @@ describe('Hero Giant Scorpion Blender asset contract', () => {
     }
 
     rig.dispose();
+  });
+
+  it('isolates the pincer finish and reuses the body textures without changing them', () => {
+    const maps = [new THREE.Texture(), new THREE.Texture(), new THREE.Texture()] as const;
+    const body = makeScorpionChitin(...maps), claw = makeScorpionChitin(...maps, 'claw');
+    const manifest = JSON.parse(fs.readFileSync(path.resolve('public/assets/creatures/scorpion/manifest.json'), 'utf8'));
+    const clawParts = Object.keys(manifest.parts).filter(p => scorpionSurfaceForPart(p) === 'claw');
+    const expected = ['upper', 'forearm', 'palm', 'movable'].flatMap(s =>
+      ['L', 'R'].map(side => 'scorpion_claw_' + s + '_mesh_' + side));
+    expect(clawParts.sort()).toEqual(expected.sort());
+    expect(scorpionSurfaceForPart('scorpion_eyes')).toBe('body');
+    expect(scorpionSurfaceForPart('scorpion_chelicera_jaw_R')).toBe('body');
+    for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap'] as const) {
+      expect(claw[k]).toBe(body[k]);
+    }
+    expect(claw.metalness).toBe(0);
+    expect(claw.emissiveIntensity).toBe(0);
+    expect(claw.specularIntensity).toBeLessThan(body.specularIntensity);
+    expect(claw.clearcoat).toBeLessThan(body.clearcoat);
+    expect(claw.customProgramCacheKey()).not.toBe(body.customProgramCacheKey());
+    const shader = { fragmentShader: THREE.ShaderLib.physical.fragmentShader } as Parameters<typeof claw.onBeforeCompile>[0];
+    claw.onBeforeCompile(shader, {} as THREE.WebGLRenderer);
+    expect(shader.fragmentShader).toContain('smoothstep(0.22, 0.80, roughnessFactor)');
+    expect(body.color.toArray()).toEqual([2.6, 2.5, 2.4]);
+    expect(body.clearcoat).toBe(0.22);
+    claw.dispose(); body.dispose(); maps.forEach(t => t.dispose());
   });
 });

@@ -42,6 +42,11 @@ export const CANONICAL_DIRECT_PARTS: ReadonlySet<string> = new Set([
 
 const LEG_FEMUR_RE = /^scorpion_leg_[LR][0-3]_femur_mesh$/;
 const LEG_TIBIA_RE = /^scorpion_leg_[LR][0-3]_tibia_mesh$/;
+const CLAW_SECTION_RE = /^scorpion_claw_(upper|forearm|palm|movable)_mesh_[LR]$/;
+
+export function scorpionSurfaceForPart(partName: string): 'body' | 'claw' {
+  return CLAW_SECTION_RE.test(partName) ? 'claw' : 'body';
+}
 
 /**
  * Maps a ScorpionRig mesh name (34 runtime meshes) to its canonical mesh name
@@ -68,7 +73,8 @@ export function scorpionJointGeometry(source: THREE.BufferGeometry): THREE.Buffe
 
 export interface LoadedScorpionHero {
   readonly geometries: Map<string, THREE.BufferGeometry>;
-  readonly material: THREE.MeshStandardMaterial;
+  readonly material: THREE.MeshPhysicalMaterial;
+  readonly clawMaterial: THREE.MeshPhysicalMaterial;
   readonly textures: readonly THREE.Texture[];
   readonly swappedMeshes: number;
   readonly dispose: () => void;
@@ -111,24 +117,26 @@ function loadGltf(loader: GLTFLoader, url: string): Promise<THREE.Group> {
 /** Worn dark chitin. All reflected light still comes from the scene. */
 export function makeScorpionChitin(
   albedo: THREE.Texture, normal: THREE.Texture, orm: THREE.Texture,
+  surface: 'body' | 'claw' = 'body',
 ): THREE.MeshPhysicalMaterial {
+  const claw = surface === 'claw';
   const material = new THREE.MeshPhysicalMaterial({
-    name: 'scorpion_hero_chitin_pbr',
+    name: claw ? 'scorpion_claw_chitin_pbr' : 'scorpion_hero_chitin_pbr',
     map: albedo,
     // The baked base is near-black. A linear gain retains its painted
     // variation and returns light to facing plates, without lighting shadows.
-    color: new THREE.Color(2.6, 2.5, 2.4),
+    color: claw ? new THREE.Color(1.35, 1.65, 1.90) : new THREE.Color(2.6, 2.5, 2.4),
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.90, 0.90),
+    normalScale: new THREE.Vector2(1, 1).multiplyScalar(claw ? 1.08 : 0.90),
     aoMap: orm,
     aoMapIntensity: 0.6,
     roughnessMap: orm,
     roughness: 1,
     metalness: 0,
     ior: 1.49,
-    specularIntensity: 0.78,
-    clearcoat: 0.22,
-    clearcoatRoughness: 0.32,
+    specularIntensity: claw ? 0.46 : 0.78,
+    clearcoat: claw ? 0.05 : 0.22,
+    clearcoatRoughness: claw ? 0.44 : 0.32,
     emissive: 0,
     emissiveIntensity: 0,
   });
@@ -137,11 +145,15 @@ export function makeScorpionChitin(
   // sample, preserving the variation and requiring no new texture or sample.
   material.onBeforeCompile = shader => {
     const chunk = '#include <roughnessmap_fragment>';
+    // On the pincers let the existing wear map separate the smoother ridges
+    // from matte pockets. Do not flatten the highlights on the eyes or head.
+    const remap = claw ? 'mix(0.38, 0.92, smoothstep(0.22, 0.80, roughnessFactor))'
+      : 'mix(0.29, 0.87, roughnessFactor)';
     shader.fragmentShader = shader.fragmentShader.replace(
-      chunk, chunk + '\nroughnessFactor = mix(0.29, 0.87, roughnessFactor);',
+      chunk, chunk + '\nroughnessFactor = ' + remap + ';',
     );
   };
-  material.customProgramCacheKey = () => 'scorpion-chitin-satin-v1';
+  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v1' : 'scorpion-chitin-satin-v1';
   return material;
 }
 
@@ -194,6 +206,7 @@ export async function loadScorpionHeroIntoRig(
   });
 
   const material = makeScorpionChitin(albedo, normal, orm);
+  const clawMaterial = makeScorpionChitin(albedo, normal, orm, 'claw');
 
   let swappedMeshes = 0;
   root.traverse((obj) => {
@@ -204,7 +217,7 @@ export async function loadScorpionHeroIntoRig(
     if (!heroGeo) return;
 
     obj.geometry = heroGeo;
-    obj.material = material;
+    obj.material = scorpionSurfaceForPart(partName) === 'claw' ? clawMaterial : material;
     obj.castShadow = true;
     obj.receiveShadow = true;
     const standin = isPartStandIn('scorpion.giant-scorpion');
@@ -220,6 +233,7 @@ export async function loadScorpionHeroIntoRig(
   return {
     geometries,
     material,
+    clawMaterial,
     textures,
     swappedMeshes,
     dispose: () => {
@@ -228,6 +242,7 @@ export async function loadScorpionHeroIntoRig(
       }
       geometries.clear();
       material.dispose();
+      clawMaterial.dispose();
       for (const tex of textures) {
         tex.dispose();
       }
