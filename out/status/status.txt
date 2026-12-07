@@ -1,43 +1,45 @@
 Decision needed: How many more hours of graphics work would you like before the next review?
 The build keeps running.
 
-Status 190 · December 6, 6:58 PM MT · Phase 3: gallery look sample. I rejected the trial box that blocks the player around the scorpion. Even when centred on the creature, it stops the player in empty space on either side and leaves a route through a claw. The playable build and artwork are unchanged.
+Status 191 · December 6, 7:14 PM MT · Phase 3: gallery look sample. The scorpion’s separate collision shapes passed a geometry test, not a playthrough. The playable build and artwork are unchanged.
 
-MEASURED: 39.15 graphics hours used, 0.00 left in the 36-hour review interval. That is 3.15 hours past review; no extension has been entered. Phase 3 build time: 73.30 hours.
+MEASURED: 39.42 graphics hours used; 0.00 left in the 36-hour review interval. That is 3.42 hours past review, with no extension entered. Phase 3 build time: 73.57 hours.
 
 ## What landed
 
-- MEASURED: At the front and rear stops the player overlapped the legs, while the shell was still 18 cm away at both stops.
-- MEASURED: At the side stops, the nearest part was 13 cm away on the left and 31 cm on the right.
-- MEASURED: Both routes cleared the box by 40 cm. The left cleared the emerged model by 53 cm; the right crossed a claw.
-- MEASURED: In two separately posed moments during emergence, the scorpion occupied both routes. These were fixed-pose tests, not a playthrough.
+- MEASURED: All 18 blocked-or-clear checks matched the model. On nine routes just after emergence, seven met the same body part at the same measured distance.
+- MEASURED: The left lane cleared the creature by 53 cm and the room by 35 cm in both directions. The right lane met a claw.
+- MEASURED: In a later strike pose, the right lane opened. The model gave 34 cm of clearance; the simpler shapes gave 32 cm.
+- MEASURED: Forcing defeat cleared the centre route. Resetting the encounter restored all 30 starting shapes. No player strike or defeat was tested.
 
 ## Attached
 
-- Desert Tomb Expedition - Work in Progress 3830 - Gallery Scorpion After It Emerges - 1280x720.png — Earlier desktop walk, after emergence.
-- Desert Tomb Expedition - Work in Progress 3831 - Returning to the Gallery from the Burial Door - 1280x720.png — Same walk, returning past the undefeated scorpion.
-- Desert Tomb Expedition - Work in Progress 3815 - Gallery of Kings - Standing View - 1280x720.png — Earlier art trial. The near kings and painted pillars are visible; the far bays disappear into black.
-- Desert Tomb Expedition - Look Pick - 2720x1530.png — Approved target, not a game screenshot.
-- Desert Tomb Expedition - Preview 03 - Unified Nine-Area World Walk - 1280x720.mp4 — Unchanged, silent 33-second overview. None of the attachments shows this test.
+- Desert Tomb Expedition - Work in Progress 3830 - Gallery Scorpion After It Emerges - 1280x720.png
+- Desert Tomb Expedition - Work in Progress 3831 - Returning to the Gallery from the Burial Door - 1280x720.png
+- Desert Tomb Expedition - Work in Progress 3815 - Gallery of Kings - Standing View - 1280x720.png
+- Desert Tomb Expedition - Look Pick - 2720x1530.png
+- Desert Tomb Expedition - Preview 03 - Unified Nine-Area World Walk - 1280x720.mp4
+
+The first two stills are from the earlier desktop walk. In the standing art trial, the near kings and painted pillars are visible; the far bays disappear into black. The Look Pick is the approved target. The unchanged preview is silent and 33 seconds long. None shows this test.
 
 ## Phases remaining
 
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout. |
-| 3 · Gallery look sample | In progress | Gallery stills beside their references, a gallery clip and a human-motion test. |
-| 4 · Remaining places, creature and tools | Pending | Each finished unit beside its reference. |
-| 5 · Sound | Paused at your request | Sound samples and credit totals after audio resumes. |
+| 3 · Gallery look sample | In progress | Gallery stills beside references, a gallery clip and a human-motion test. |
+| 4 · Remaining places, creature and tools | Pending | Finished units beside their references. |
+| 5 · Sound | Paused at your request | Samples and credit totals after audio resumes. |
 | 6 · Whole-film preview | Pending | Full preview, playable build and reference comparisons. |
-| 7 · Final delivery | Pending | After render-host confirmation: both 4K cuts, review page, portfolio package and playable build. |
+| 7 · Final delivery | Pending | Both 4K cuts, review page, portfolio package and playable build after render-host confirmation. |
 
 ## Open items
 
-- Next: test separate shapes that follow the shell, legs and claws. Check both side routes without adding a barrier at the burial doorway.
-- MEASURED, last desktop walk: 0/16 gallery torches lit; three strike attempts, no hits. The player passed the undefeated scorpion both ways.
-- MEASURED: The mask came through the locked lid from 3.05 m. No hands, carried mask or escape appeared. Blade timing by eye remains unverified.
+- Next: use the game’s movement code to test contact and sliding. Keep a genuinely clear flank open; no barrier at the burial doorway.
+- MEASURED, last desktop walk: 0/16 gallery torches lit; three strike attempts, no hits. The player passed the undefeated scorpion.
+- MEASURED: The mask came through the locked lid from 3.05 m. No hands, carried mask or escape appeared. Blade timing by eye is unverified.
 - UNKNOWN: Project score, lowest-scoring scene and completion ETA. Aim 9; minimum 7. Stand-ins remain: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: no new walk, render, installation or deployment. STATED: 2,085 of 3,000 credits last recorded; zero used since your stop. Next status due by 7:28 PM MT.
+Renders / ElevenLabs credits: MEASURED: no new walk, render, installation or deployment. STATED: 2,085 of 3,000 last recorded; zero used since your stop. Next status due by 7:44 PM MT.
 
-Links: [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Earlier desktop walk and pictures](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private review page](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Scorpion measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/scorpion/compound-contact-status191/README.md) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Earlier desktop walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)

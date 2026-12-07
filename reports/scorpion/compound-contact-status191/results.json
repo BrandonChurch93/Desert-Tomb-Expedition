@@ -1,0 +1,639 @@
+{
+  "version": 1,
+  "gameplayVerified": false,
+  "seed": 1922,
+  "glbSha256": "9271b7daecd1cd89485c83a8eb1481fdc589cea91db91df8dcbcd9f3e85c15c8",
+  "canonicalMeshes": 20,
+  "placedMeshes": 34,
+  "floor": -3.5,
+  "radius": 0.2,
+  "height": 1.65,
+  "band": [
+    -3.35,
+    -1.85
+  ],
+  "emergedStats": {
+    "modelTriangles": 15996,
+    "trianglesInBand": 12239,
+    "shapes": 30,
+    "hullVertices": 600,
+    "parts": [
+      {
+        "name": "scorpion_carapace",
+        "vertices": 21
+      },
+      {
+        "name": "scorpion_chelicera_jaw_L",
+        "vertices": 15
+      },
+      {
+        "name": "scorpion_chelicera_jaw_R",
+        "vertices": 15
+      },
+      {
+        "name": "scorpion_tail_mesh_0",
+        "vertices": 21
+      },
+      {
+        "name": "scorpion_tail_mesh_1",
+        "vertices": 21
+      },
+      {
+        "name": "scorpion_tail_mesh_2",
+        "vertices": 21
+      },
+      {
+        "name": "scorpion_claw_upper_mesh_L",
+        "vertices": 22
+      },
+      {
+        "name": "scorpion_claw_forearm_mesh_L",
+        "vertices": 23
+      },
+      {
+        "name": "scorpion_claw_palm_mesh_L",
+        "vertices": 27
+      },
+      {
+        "name": "scorpion_claw_movable_mesh_L",
+        "vertices": 20
+      },
+      {
+        "name": "scorpion_claw_upper_mesh_R",
+        "vertices": 22
+      },
+      {
+        "name": "scorpion_claw_forearm_mesh_R",
+        "vertices": 23
+      },
+      {
+        "name": "scorpion_claw_palm_mesh_R",
+        "vertices": 26
+      },
+      {
+        "name": "scorpion_claw_movable_mesh_R",
+        "vertices": 19
+      },
+      {
+        "name": "scorpion_leg_L0_femur_mesh",
+        "vertices": 21
+      },
+      {
+        "name": "scorpion_leg_L0_tibia_mesh",
+        "vertices": 17
+      },
+      {
+        "name": "scorpion_leg_L1_femur_mesh",
+        "vertices": 21
+      },
+      {
+        "name": "scorpion_leg_L1_tibia_mesh",
+        "vertices": 18
+      },
+      {
+        "name": "scorpion_leg_L2_femur_mesh",
+        "vertices": 21
+      },
+      {
+        "name": "scorpion_leg_L2_tibia_mesh",
+        "vertices": 17
+      },
+      {
+        "name": "scorpion_leg_L3_femur_mesh",
+        "vertices": 21
+      },
+      {
+        "name": "scorpion_leg_L3_tibia_mesh",
+        "vertices": 16
+      },
+      {
+        "name": "scorpion_leg_R0_femur_mesh",
+        "vertices": 21
+      },
+      {
+        "name": "scorpion_leg_R0_tibia_mesh",
+        "vertices": 17
+      },
+      {
+        "name": "scorpion_leg_R1_femur_mesh",
+        "vertices": 21
+      },
+      {
+        "name": "scorpion_leg_R1_tibia_mesh",
+        "vertices": 18
+      },
+      {
+        "name": "scorpion_leg_R2_femur_mesh",
+        "vertices": 21
+      },
+      {
+        "name": "scorpion_leg_R2_tibia_mesh",
+        "vertices": 17
+      },
+      {
+        "name": "scorpion_leg_R3_femur_mesh",
+        "vertices": 21
+      },
+      {
+        "name": "scorpion_leg_R3_tibia_mesh",
+        "vertices": 16
+      }
+    ]
+  },
+  "paths": {
+    "front": [
+      [
+        0,
+        -95.8
+      ],
+      [
+        0,
+        -98.8
+      ]
+    ],
+    "rear": [
+      [
+        0,
+        -101.8
+      ],
+      [
+        0,
+        -98.8
+      ]
+    ],
+    "left": [
+      [
+        -2.45,
+        -98.8
+      ],
+      [
+        0,
+        -98.8
+      ]
+    ],
+    "right": [
+      [
+        2.45,
+        -98.8
+      ],
+      [
+        0,
+        -98.8
+      ]
+    ],
+    "leftLaneIn": [
+      [
+        -2.1,
+        -94.8
+      ],
+      [
+        -2.1,
+        -101.3
+      ]
+    ],
+    "leftLaneOut": [
+      [
+        -2.1,
+        -101.3
+      ],
+      [
+        -2.1,
+        -94.8
+      ]
+    ],
+    "rightLaneIn": [
+      [
+        2.1,
+        -94.8
+      ],
+      [
+        2.1,
+        -101.3
+      ]
+    ],
+    "rightLaneOut": [
+      [
+        2.1,
+        -101.3
+      ],
+      [
+        2.1,
+        -94.8
+      ]
+    ],
+    "diagonal": [
+      [
+        -2.1,
+        -94.8
+      ],
+      [
+        2.1,
+        -101.3
+      ]
+    ]
+  },
+  "stopAndLane": {
+    "front": {
+      "hullGapM": -0.10539,
+      "meshGapM": -0.06146,
+      "hullPart": "scorpion_leg_L2_femur_mesh",
+      "meshPart": "scorpion_leg_L2_femur_mesh",
+      "hullBlocked": true,
+      "meshBlocked": true,
+      "roomGapM": 2.56812,
+      "roomPart": "Plinth, left 7"
+    },
+    "rear": {
+      "hullGapM": -0.18226,
+      "meshGapM": -0.17487,
+      "hullPart": "scorpion_leg_R2_femur_mesh",
+      "meshPart": "scorpion_leg_R2_femur_mesh",
+      "hullBlocked": true,
+      "meshBlocked": true,
+      "roomGapM": 2.45,
+      "roomPart": "Plinth, left 8"
+    },
+    "left": {
+      "hullGapM": 0.13241,
+      "meshGapM": 0.13241,
+      "hullPart": "scorpion_tail_mesh_2",
+      "meshPart": "scorpion_tail_mesh_2",
+      "hullBlocked": false,
+      "meshBlocked": false,
+      "roomGapM": 0.87355,
+      "roomPart": "Plinth, left 8"
+    },
+    "right": {
+      "hullGapM": 0.30579,
+      "meshGapM": 0.30579,
+      "hullPart": "scorpion_chelicera_jaw_L",
+      "meshPart": "scorpion_chelicera_jaw_L",
+      "hullBlocked": false,
+      "meshBlocked": false,
+      "roomGapM": 0.87355,
+      "roomPart": "Plinth, right 8"
+    },
+    "leftLane": {
+      "hullGapM": 0.53241,
+      "meshGapM": 0.53241,
+      "hullPart": "scorpion_tail_mesh_2",
+      "meshPart": "scorpion_tail_mesh_2",
+      "hullBlocked": false,
+      "meshBlocked": false,
+      "roomGapM": 0.35,
+      "roomPart": "Plinth, left 7"
+    },
+    "rightLane": {
+      "hullGapM": -0.2,
+      "meshGapM": -0.2,
+      "hullPart": "scorpion_claw_forearm_mesh_L",
+      "meshPart": "scorpion_claw_forearm_mesh_L",
+      "hullBlocked": true,
+      "meshBlocked": true,
+      "roomGapM": 0.35,
+      "roomPart": "Plinth, right 7"
+    }
+  },
+  "firstContact": {
+    "front": {
+      "hull": {
+        "at": [
+          0,
+          -97.23493
+        ],
+        "travelM": 1.43493,
+        "part": "scorpion_leg_L2_tibia_mesh"
+      },
+      "mesh": {
+        "at": [
+          0,
+          -97.23493
+        ],
+        "travelM": 1.43493,
+        "part": "scorpion_leg_L2_tibia_mesh"
+      },
+      "hullStopsEarlyM": 0,
+      "realGapAtHullStopM": 0,
+      "roomGapToHullStopM": 2.45
+    },
+    "rear": {
+      "hull": {
+        "at": [
+          0,
+          -100.41345
+        ],
+        "travelM": 1.38655,
+        "part": "scorpion_leg_R2_tibia_mesh"
+      },
+      "mesh": {
+        "at": [
+          0,
+          -100.41345
+        ],
+        "travelM": 1.38655,
+        "part": "scorpion_leg_R2_tibia_mesh"
+      },
+      "hullStopsEarlyM": 0,
+      "realGapAtHullStopM": 0,
+      "roomGapToHullStopM": 2.45
+    },
+    "left": {
+      "hull": {
+        "at": [
+          -1.56759,
+          -98.8
+        ],
+        "travelM": 0.88241,
+        "part": "scorpion_tail_mesh_2"
+      },
+      "mesh": {
+        "at": [
+          -1.56759,
+          -98.8
+        ],
+        "travelM": 0.88241,
+        "part": "scorpion_tail_mesh_2"
+      },
+      "hullStopsEarlyM": 0,
+      "realGapAtHullStopM": 0,
+      "roomGapToHullStopM": 0.33852
+    },
+    "right": {
+      "hull": {
+        "at": [
+          1.36677,
+          -98.8
+        ],
+        "travelM": 1.08323,
+        "part": "scorpion_chelicera_jaw_R"
+      },
+      "mesh": {
+        "at": [
+          1.36677,
+          -98.8
+        ],
+        "travelM": 1.08323,
+        "part": "scorpion_chelicera_jaw_R"
+      },
+      "hullStopsEarlyM": 0,
+      "realGapAtHullStopM": 0,
+      "roomGapToHullStopM": 0.33852
+    },
+    "leftLaneIn": {
+      "hull": null,
+      "mesh": null,
+      "hullStopsEarlyM": null,
+      "realGapAtHullStopM": null,
+      "roomGapToHullStopM": 0.35
+    },
+    "leftLaneOut": {
+      "hull": null,
+      "mesh": null,
+      "hullStopsEarlyM": null,
+      "realGapAtHullStopM": null,
+      "roomGapToHullStopM": 0.35
+    },
+    "rightLaneIn": {
+      "hull": {
+        "at": [
+          2.1,
+          -96.96613
+        ],
+        "travelM": 2.16613,
+        "part": "scorpion_claw_forearm_mesh_L"
+      },
+      "mesh": {
+        "at": [
+          2.1,
+          -96.96613
+        ],
+        "travelM": 2.16613,
+        "part": "scorpion_claw_forearm_mesh_L"
+      },
+      "hullStopsEarlyM": 0,
+      "realGapAtHullStopM": 0,
+      "roomGapToHullStopM": 0.35
+    },
+    "rightLaneOut": {
+      "hull": {
+        "at": [
+          2.1,
+          -100.63387
+        ],
+        "travelM": 0.66613,
+        "part": "scorpion_claw_forearm_mesh_R"
+      },
+      "mesh": {
+        "at": [
+          2.1,
+          -100.63387
+        ],
+        "travelM": 0.66613,
+        "part": "scorpion_claw_forearm_mesh_R"
+      },
+      "hullStopsEarlyM": 0,
+      "realGapAtHullStopM": 0,
+      "roomGapToHullStopM": 0.36606
+    },
+    "diagonal": {
+      "hull": {
+        "at": [
+          -0.50575,
+          -97.26729
+        ],
+        "travelM": 2.93754,
+        "part": "scorpion_leg_L2_tibia_mesh"
+      },
+      "mesh": {
+        "at": [
+          -0.50575,
+          -97.26729
+        ],
+        "travelM": 2.93754,
+        "part": "scorpion_leg_L2_tibia_mesh"
+      },
+      "hullStopsEarlyM": 0,
+      "realGapAtHullStopM": 0,
+      "roomGapToHullStopM": 0.80467
+    }
+  },
+  "lifecycle": {
+    "restShapes": 30,
+    "restFingerprint": "253f6fc18fc30bc9ecf22d06a701bdb98713b74f11c0ad9b4f133908ff14a57a",
+    "afterDefeat": {
+      "activeShapes": 0,
+      "centreRouteBlocked": false,
+      "roomGapM": 2.45,
+      "tiltRad": 3.14159
+    },
+    "afterReset": {
+      "centre": [
+        -2.3,
+        -2.9,
+        -103.4
+      ],
+      "activeShapes": 30,
+      "sameShapeCoordinates": true,
+      "restCentreOccupied": true,
+      "fightCentreClearanceM": 2.75242,
+      "hits": 0,
+      "emerged": false,
+      "defeated": false
+    }
+  },
+  "jointSamples": [
+    {
+      "tick": 12,
+      "bodyPosition": [
+        0,
+        -2.9,
+        -98.8
+      ],
+      "yawDeg": 90,
+      "shapeFingerprint": "ced98c001f1fa80a67f466926176b571f10ab2707fa19ae663583995014032ea",
+      "queries": {
+        "front": {
+          "hullGapM": -0.09809,
+          "meshGapM": -0.0533,
+          "hullPart": "scorpion_leg_L2_femur_mesh",
+          "meshPart": "scorpion_leg_L2_femur_mesh",
+          "hullBlocked": true,
+          "meshBlocked": true,
+          "roomGapM": 2.56812,
+          "roomPart": "Plinth, left 7"
+        },
+        "rear": {
+          "hullGapM": -0.17503,
+          "meshGapM": -0.16737,
+          "hullPart": "scorpion_leg_R2_femur_mesh",
+          "meshPart": "scorpion_leg_R2_femur_mesh",
+          "hullBlocked": true,
+          "meshBlocked": true,
+          "roomGapM": 2.45,
+          "roomPart": "Plinth, left 8"
+        },
+        "left": {
+          "hullGapM": 0.10082,
+          "meshGapM": 0.10082,
+          "hullPart": "scorpion_tail_mesh_2",
+          "meshPart": "scorpion_tail_mesh_2",
+          "hullBlocked": false,
+          "meshBlocked": false,
+          "roomGapM": 0.87355,
+          "roomPart": "Plinth, left 8"
+        },
+        "right": {
+          "hullGapM": 0.30505,
+          "meshGapM": 0.30505,
+          "hullPart": "scorpion_chelicera_jaw_R",
+          "meshPart": "scorpion_chelicera_jaw_R",
+          "hullBlocked": false,
+          "meshBlocked": false,
+          "roomGapM": 0.87355,
+          "roomPart": "Plinth, right 8"
+        },
+        "leftLane": {
+          "hullGapM": 0.50024,
+          "meshGapM": 0.50024,
+          "hullPart": "scorpion_tail_mesh_2",
+          "meshPart": "scorpion_tail_mesh_2",
+          "hullBlocked": false,
+          "meshBlocked": false,
+          "roomGapM": 0.35,
+          "roomPart": "Plinth, left 7"
+        },
+        "rightLane": {
+          "hullGapM": -0.2,
+          "meshGapM": -0.2,
+          "hullPart": "scorpion_claw_palm_mesh_L",
+          "meshPart": "scorpion_claw_palm_mesh_L",
+          "hullBlocked": true,
+          "meshBlocked": true,
+          "roomGapM": 0.35,
+          "roomPart": "Plinth, right 7"
+        }
+      }
+    },
+    {
+      "tick": 24,
+      "bodyPosition": [
+        0,
+        -2.9,
+        -98.8
+      ],
+      "yawDeg": 90,
+      "shapeFingerprint": "83ff69a7e0331d734838a869da3e618a024123f2d6b04b6fbd13dc1bc9086ad2",
+      "queries": {
+        "front": {
+          "hullGapM": -0.07669,
+          "meshGapM": -0.02953,
+          "hullPart": "scorpion_leg_L2_femur_mesh",
+          "meshPart": "scorpion_leg_L2_femur_mesh",
+          "hullBlocked": true,
+          "meshBlocked": true,
+          "roomGapM": 2.56812,
+          "roomPart": "Plinth, left 7"
+        },
+        "rear": {
+          "hullGapM": -0.15042,
+          "meshGapM": -0.14228,
+          "hullPart": "scorpion_leg_R2_femur_mesh",
+          "meshPart": "scorpion_leg_R2_femur_mesh",
+          "hullBlocked": true,
+          "meshBlocked": true,
+          "roomGapM": 2.45,
+          "roomPart": "Plinth, left 8"
+        },
+        "left": {
+          "hullGapM": 0.07286,
+          "meshGapM": 0.07286,
+          "hullPart": "scorpion_tail_mesh_2",
+          "meshPart": "scorpion_tail_mesh_2",
+          "hullBlocked": false,
+          "meshBlocked": false,
+          "roomGapM": 0.87355,
+          "roomPart": "Plinth, left 8"
+        },
+        "right": {
+          "hullGapM": 0.30517,
+          "meshGapM": 0.30517,
+          "hullPart": "scorpion_chelicera_jaw_R",
+          "meshPart": "scorpion_chelicera_jaw_R",
+          "hullBlocked": false,
+          "meshBlocked": false,
+          "roomGapM": 0.87355,
+          "roomPart": "Plinth, right 8"
+        },
+        "leftLane": {
+          "hullGapM": 0.4544,
+          "meshGapM": 0.4544,
+          "hullPart": "scorpion_tail_mesh_2",
+          "meshPart": "scorpion_tail_mesh_2",
+          "hullBlocked": false,
+          "meshBlocked": false,
+          "roomGapM": 0.35,
+          "roomPart": "Plinth, left 7"
+        },
+        "rightLane": {
+          "hullGapM": 0.32198,
+          "meshGapM": 0.33986,
+          "hullPart": "scorpion_claw_palm_mesh_R",
+          "meshPart": "scorpion_claw_palm_mesh_R",
+          "hullBlocked": false,
+          "meshBlocked": false,
+          "roomGapM": 0.35,
+          "roomPart": "Plinth, right 7"
+        }
+      }
+    }
+  ],
+  "evaluation": {
+    "toleranceM": 0.02,
+    "sampledComparisons": 18,
+    "sampledMismatches": 0,
+    "fullRouteDisagreements": 0,
+    "maxEarlyM": 0,
+    "maxStopSurfaceGapM": 0,
+    "passed": true
+  }
+}

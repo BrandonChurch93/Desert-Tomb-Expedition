@@ -1,0 +1,92 @@
+{
+  "origin": "Saved stops, lane endpoints and rounded emerged mesh gaps from Statuses 189 and 190. No old simulation is run.",
+  "glbSha256": "9271b7daecd1cd89485c83a8eb1481fdc589cea91db91df8dcbcd9f3e85c15c8",
+  "seed": 1922,
+  "tickHz": 60,
+  "radius": 0.2,
+  "heightBand": [
+    -3.35,
+    -1.85
+  ],
+  "rest": [
+    -2.3,
+    -2.9,
+    -103.4
+  ],
+  "fight": [
+    0,
+    -2.9,
+    -98.8
+  ],
+  "triggerZ": -94.865,
+  "queries": {
+    "front": [
+      [
+        0,
+        -97.8
+      ],
+      [
+        0,
+        -97.8
+      ]
+    ],
+    "rear": [
+      [
+        0,
+        -99.8
+      ],
+      [
+        0,
+        -99.8
+      ]
+    ],
+    "left": [
+      [
+        -1.7,
+        -98.8
+      ],
+      [
+        -1.7,
+        -98.8
+      ]
+    ],
+    "right": [
+      [
+        1.7,
+        -98.8
+      ],
+      [
+        1.7,
+        -98.8
+      ]
+    ],
+    "leftLane": [
+      [
+        -2.1,
+        -101.3
+      ],
+      [
+        -2.1,
+        -94.8
+      ]
+    ],
+    "rightLane": [
+      [
+        2.1,
+        -101.3
+      ],
+      [
+        2.1,
+        -94.8
+      ]
+    ]
+  },
+  "baselineGaps": {
+    "front": -0.06146,
+    "rear": -0.17487,
+    "left": 0.13241,
+    "right": 0.30579,
+    "leftLane": 0.53241,
+    "rightLane": -0.2
+  }
+}
