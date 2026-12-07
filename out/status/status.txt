@@ -1,15 +1,15 @@
 Decision needed: None
 The build keeps running.
 
-Status 232 (Dec 7, 4:08 PM MT): Phase 3 — gallery look and motion. The fallen king’s broken waist is less faceted up close. It is still a trial; the fallen column remains the playable stand-in.
+Status 233 (Dec 7, 4:41 PM MT): Phase 3 — gallery graphics. The fallen king’s broken waist now shows mineral grain in torchlight. It is a trial; the fallen column remains the playable stand-in.
 
 What landed:
-- STATED, visual review: In 3944, compare the stone just inside the rim. The pointed triangles on the left give way to a dark lip on the right.
-- MEASURED: Only the two exposed stone faces changed. Both rims, the robe and all four loose chips kept their shape; all six pieces touch the paving.
-- MEASURED: Both versions used the same saved 1.41 m approach. Camera and torch matched on all 72 frames; no new walk was recorded.
-- MEASURED: The trial uses 29,919 of 30,000 triangles, 16 of 30 draw calls and 18.09 of 24 MB of textures.
+- STATED, visual review: Look just below the dark rim in 3948. The earlier stone on the left looks smooth; the right shows mottled tan and brown.
+- MEASURED: Only the two exposed fracture faces received grain. The silhouette is unchanged, and both halves and all four chips still touch the paving.
+- MEASURED: Camera and torch matched on all 72 frames of the saved 1.41 m approach. The silent comparison lasts three seconds; no new walk was recorded.
+- MEASURED: The gallery test uses 29,919 of 30,000 triangles, 16 of 30 draw calls and 18.61 of 24 MB of decoded textures, up 0.52 MB.
 
-Attached: “3943 — The Broken King across the Aisle”; “3944 — Exposed Stone at the Waist”; “3945 — The Fracture in Torchlight”; “3946 — Passing the Broken Waist by Torchlight” (silent clip). Earlier carving on the left, revised carving on the right.
+Attached: “3947 — The Broken King across the Aisle”; “3948 — Mineral Grain inside the Broken Waist”; “3949 — Exposed Stone in the Player’s Torchlight”; “3950 — Approaching the Broken Stone by Torchlight” (silent). Earlier version left; grain trial right.
 
 Phases remaining:
 
@@ -23,12 +23,12 @@ Phases remaining:
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package |
 
 Open items:
-- STATED, visual review: The change is subtle across the aisle. Next: give the smooth centre some stone grain without adding geometry or changing the outline.
-- MEASURED: This local test starts in the gallery with the torch lit and the scorpion defeated. It shows neither the hand nor the torch prop.
-- UNKNOWN: An uninterrupted mask escape from camp, frame rate in play and performance on a physical headset remain unverified.
+- STATED, visual review: The grain is subtle across the aisle. Next: check the whole figure and the path around it in ordinary gallery firelight.
+- MEASURED: The local test starts with the torch lit and the scorpion defeated. Neither the hand nor the torch prop is shown.
+- UNKNOWN: An uninterrupted mask escape from camp, live frame rate and performance on a physical headset remain unverified.
 
-Quality: MEASURED at 3:58 PM MT: 55.26 of 72 graphics hours used; 16.74 remain until graphics review, not release. STATED target: 9/10; minimum: 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality: MEASURED at 4:29 PM MT: 55.77 of 72 graphics hours used; 16.23 remain until graphics review, not release. STATED target: 9/10; minimum: 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: one silent 3-second preview at 24 fps. No installation, deployment, final render or new audio spend. STATED usage: 2,085 of 3,000 credits.
+Renders / ElevenLabs credits: MEASURED: one silent preview at 24 fps; no installation, deployment, final render or new audio spend. STATED usage: 2,085 of 3,000 credits.
 
-Links: [Status 232 — comparison and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-stone-status232) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Status 233 — comparison and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-grain-status233) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)

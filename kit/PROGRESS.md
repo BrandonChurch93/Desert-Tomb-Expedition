@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 3:58 PM MT: 55.26/72 hours used; 16.74 until graphics review, not release.
+- Quality run: Dec 7, 4:29 PM MT: 55.77/72 hours used; 16.23 until graphics review, not release.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,7 +22,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
-  - (31) Test stone grain inside the smoother waist without more geometry. Protect rims, folds, chips and floor contacts. Check in torchlight; keep the column installed. Verify the uninterrupted mask escape from camp separately.
+  - (31) Compare the broken king and the path around it at walking height in ordinary gallery firelight. Keep the column installed until this larger view is convincing. Verify the uninterrupted mask escape from camp separately.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -94,6 +94,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 233: WIP 3947–3950. Earlier finish left; mineral grain right. Texture below the broken rim is visible up close and in the torchlit approach, subtle across the aisle. Column installed. `reports/escape/gallery-grain-status233/media/`.
 
 - Status 232: WIP 3943–3946. Earlier carving left; revised right. The dark upper lip replaces triangular highlights in the close-up; the centre still appears smooth in torchlight. Column installed. `reports/escape/gallery-stone-status232/media/`.
 
@@ -1357,7 +1359,7 @@ none
 
 ## Last report block
 
-Status 232, Dec 7 at 4:08 PM MT: `out/status/status.txt`. Exposed waist has a shadowed lip; centre still smooth. WIP 3943–3946. Column installed. Graphics: 55.26/72 hours; 16.74 until review.
+Status 233, Dec 7 at 4:41 PM MT: `out/status/status.txt`. Mineral grain on the two fracture faces; fixed shape and contacts. WIP 3947–3950. Column installed. Graphics: 55.77/72 hours; 16.23 until review.
 
 ## Push log
 
@@ -4848,6 +4850,28 @@ Status 232, Dec 7 at 4:08 PM MT: `out/status/status.txt`. Exposed waist has a sh
 - Dec 7, 4:10–4:12 PM MT: compaction, the one-thousand-two-hundred-and-seventh. Bounded Part A first, four picture checks passed, 23,461/24,000 bytes. Publication collection, record edit and failed local Git writes preceded standalone Part A. No additional tick.
 - Dec 7, 4:12 PM MT: compaction, the one-thousand-two-hundred-and-eighth. Publication reading, storage/staging checks and log correction preceded standalone Part A. Independent picture check: UNKNOWN.
 - Dec 7, 4:13–4:15 PM MT: compaction, the one-thousand-two-hundred-and-ninth. Bounded reader first; four picture checks passed, 23,736/24,000 bytes. Update, log edit, staged checks and publication launch preceded standalone Part A.
+- Dec 7, 4:15–4:17 PM MT: compaction, the one-thousand-two-hundred-and-tenth. Publication reading, collection, update, attempted edit and record-only job launch preceded standalone Part A. No independent picture check; result UNKNOWN.
+- Dec 7, 4:17–4:18 PM MT: compaction, the one-thousand-two-hundred-and-eleventh. Bounded Part A first; four picture checks passed, 23,590/24,000 bytes. Record-job collection, update, handoff edits and scoped reads preceded standalone Part A. No extra tick.
+- Dec 7, between 4:18 and 4:26 PM MT: compaction, the one-thousand-two-hundred-and-twelfth. Recovered handoff identifies the cut; exact time, order and independent picture result UNKNOWN. No claim inferred from the damaged copy.
+- Dec 7, between 4:18 and 4:26 PM MT: compaction, the one-thousand-two-hundred-and-thirteenth. Exact time, order and independent picture result UNKNOWN in the recovered record. Published history retained.
+- Dec 7, 4:26 PM MT: compaction, the one-thousand-two-hundred-and-fourteenth. Standalone Part A first; four picture checks passed, 23,539/24,000 bytes. The bounded reader used test mode; its line is saved here.
+- Dec 7, 4:28 PM MT: compaction, the one-thousand-two-hundred-and-fifteenth. Standalone Part A was late. Bounded reading 23,539/24,000 bytes; four picture checks passed. Restored the published baseline rather than editing the damaged log.
+- Dec 7, after 4:28 PM MT: compaction, the one-thousand-two-hundred-and-sixteenth. Bounded Part A first, four picture checks passed, 23,539/24,000 bytes. Standalone Part A followed the gate, tick, record edits and capture setup. No second tick.
+- Dec 7, after 4:31 PM MT: compaction, the one-thousand-two-hundred-and-seventeenth. Standalone Part A followed record repair, scoped reads and report setup. Interrupted before the bounded reading and picture check; result UNKNOWN.
+- Dec 7, 4:31–4:33 PM MT: compaction, the one-thousand-two-hundred-and-eighteenth. Bounded Part A first, four picture checks passed; 23,552/24,000 bytes. Standalone reading followed the update, log edit, fixture reads and mineral recipe. No additional tick.
+- Dec 7, 4:33–4:34 PM MT: compaction, the one-thousand-two-hundred-and-nineteenth. Generator and scoped reads came first; standalone Part A followed edits, capture launch and publication reading. Independent picture result UNKNOWN.
+- Dec 7, after 4:34 PM MT: compaction, the one-thousand-two-hundred-and-twentieth. Bounded helper first, with no output collected; then history, polling and standalone Part A. Exact time and independent picture result UNKNOWN.
+- Dec 7, 4:35–after 4:36 PM MT: compaction, the one-thousand-two-hundred-and-twenty-first. Polling, scoped reads, update, history and publication reading preceded standalone Part A. Independent picture result UNKNOWN.
+- Dec 7, 4:37 PM MT: compaction, the one-thousand-two-hundred-and-twenty-second. Bounded Part A first; four picture checks passed, 23,560/24,000 bytes. Log edit, capture collection, scoped checks, fetch and opening wide/detail preceded standalone Part A. No extra tick.
+- Dec 7, after 4:38 PM MT: compaction, the one-thousand-two-hundred-and-twenty-third. Record edit first; scoped reads, publication reading, opening the torch still and decoded frames, update and verifier edit preceded standalone Part A. Independent picture check UNKNOWN.
+- Dec 7, 4:40–4:42 PM MT: compaction, the one-thousand-two-hundred-and-twenty-fourth. Bounded Part A first; four picture checks passed, 23,478/24,000 bytes. Log edit, verification, attachment copies, publication reading and record edits preceded standalone Part A. No extra tick.
+- Dec 7, 4:41 PM MT: Status 233. One 4:29 tick: 55.77/72 hours. Five original buffers and six paving contacts unchanged; grain adds 524,288 decoded bytes. All 72 replay states match. WIP 3947–3950; column stays installed.
+
+- Dec 7, after 4:42 PM MT: compaction, the one-thousand-two-hundred-and-twenty-fifth. Scoped reads, fetch, edits, staging and a failed Git attempt preceded standalone Part A. Independent picture check UNKNOWN.
+- Dec 7, 4:43 PM MT: compaction, the one-thousand-two-hundred-and-twenty-sixth. Time first; bounded reading 23,395/24,000 bytes; four picture checks passed. Update, failed log edit, scoped reads, publication reading, attachments and diagnostic preceded standalone Part A.
+- Dec 7, at or after 4:45 PM MT: compaction, the one-thousand-two-hundred-and-twenty-seventh. Staged and report reads, recovery attempts, local record restoration and main fetch preceded standalone Part A. Independent picture check UNKNOWN.
+- Dec 7, 4:46 PM MT: compaction, the one-thousand-two-hundred-and-twenty-eighth. Staged blob fed the bounded reading; four picture checks passed, 23,395/24,000 bytes. Update and in-memory log preparation preceded standalone Part A. No extra tick.
+- Dec 7, 4:49 PM MT: compaction, the one-thousand-two-hundred-and-twenty-ninth. Log edits, publication reading, scoped checks and a failed local Git write preceded standalone Part A. Bounded reading: 23,395/24,000 bytes; four picture checks passed. No extra tick.
 
 ## From planning (Dec 1, 2026)
 

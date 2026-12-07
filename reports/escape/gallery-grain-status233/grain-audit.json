@@ -1,0 +1,62 @@
+{
+  "baselineSha256": "0ef4895b3100d9397cfbf48033940ea1ac435cda5dfc763cef4be6ac9e6b72fd",
+  "outputSha256": "39d5a3642f2113971d3f92a7bcc74619bf50212a7a352272f06df67769bdc88e",
+  "packedBytes": 957436,
+  "sculptureTriangles": 5802,
+  "edits": [
+    {
+      "start": 5493,
+      "end": 6123,
+      "triangles": 210,
+      "perimeterVertices": 24,
+      "localBoundsYZ": [
+        [
+          -0.344282329082489,
+          0.00008310520206578076
+        ],
+        [
+          -0.261025071144104,
+          0.2206600457429886
+        ]
+      ],
+      "tile": [
+        16,
+        9,
+        248,
+        247
+      ]
+    },
+    {
+      "start": 16272,
+      "end": 16854,
+      "triangles": 194,
+      "perimeterVertices": 24,
+      "localBoundsYZ": [
+        [
+          -0.2122633308172226,
+          0.08387526124715805
+        ],
+        [
+          -0.225332111120224,
+          0.2609129548072815
+        ]
+      ],
+      "tile": [
+        272,
+        9,
+        504,
+        247
+      ]
+    }
+  ],
+  "unchangedOriginalStreams": 5,
+  "whiteTexel": [
+    4,
+    4
+  ],
+  "atlasWidth": 512,
+  "atlasHeight": 256,
+  "decodedBaseBytes": 524288,
+  "unchangedDraws": true,
+  "grainUvVertices": 1212
+}
