@@ -1,0 +1,36 @@
+{
+  "baselineSha256": "f6a1d1dd5636f8b09d39c119179e396980dc43ca9ffb67c2fc7449519bdd534e",
+  "outputSha256": "0ef4895b3100d9397cfbf48033940ea1ac435cda5dfc763cef4be6ac9e6b72fd",
+  "bytes": 630440,
+  "sculptureTriangles": 5802,
+  "addedTriangles": 212,
+  "edits": [
+    {
+      "rawVertices": [
+        5493,
+        5787
+      ],
+      "priorTriangles": 98,
+      "newTriangles": 210,
+      "riserTriangles": 68,
+      "boundaryPositions": 24,
+      "additionalPositions": 56,
+      "minimumNormalDot": 0.5743703936722377,
+      "maximumLocalTravelM": 0.039739638566970825
+    },
+    {
+      "rawVertices": [
+        15936,
+        16218
+      ],
+      "priorTriangles": 94,
+      "newTriangles": 194,
+      "riserTriangles": 56,
+      "boundaryPositions": 24,
+      "additionalPositions": 50,
+      "minimumNormalDot": 0.08033378626645024,
+      "maximumLocalTravelM": 0.0297580286860466
+    }
+  ],
+  "protected": "Original attribute bytes outside both waist caps; exact welded perimeter edges; neck closure, loose spalls, cloth, gold rim and embedded texture."
+}
