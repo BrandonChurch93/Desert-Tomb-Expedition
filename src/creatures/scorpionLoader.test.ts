@@ -4,9 +4,25 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import showcaseConfig from '../../config/showcase.json';
 import { ScorpionRig } from './scorpion';
-import { resolveScorpionPartName } from './scorpionLoader';
+import { makeScorpionChitin, resolveScorpionPartName } from './scorpionLoader';
 
 describe('Hero Giant Scorpion Blender asset contract', () => {
+  it('keeps the baked maps and a non-emitting, dielectric shell with bounded roughness', () => {
+    const [color, normal, orm] = [new THREE.Texture(), new THREE.Texture(), new THREE.Texture()];
+    const m = makeScorpionChitin(color, normal, orm);
+    expect([m.map, m.normalMap, m.roughnessMap, m.aoMap]).toEqual([color, normal, orm, orm]);
+    expect(m.emissive.getHex()).toBe(0);
+    expect(m.emissiveIntensity).toBe(0);
+    expect(m.metalness).toBe(0);
+    expect(m.clearcoatRoughness).toBeGreaterThan(0.25);
+    expect(m.clearcoat).toBeLessThan(0.3);
+    const shader = { fragmentShader: THREE.ShaderLib.physical.fragmentShader } as Parameters<typeof m.onBeforeCompile>[0];
+    m.onBeforeCompile(shader, {} as THREE.WebGLRenderer);
+    expect(shader.fragmentShader).toContain('#include <roughnessmap_fragment>\nroughnessFactor = mix(0.29, 0.87, roughnessFactor);');
+    expect(m.customProgramCacheKey()).not.toBe(new THREE.MeshPhysicalMaterial().customProgramCacheKey());
+    m.dispose(); [color, normal, orm].forEach(t => t.dispose());
+  });
+
   it('maps every runtime ScorpionRig mesh to a canonical part in scorpion.glb and satisfies budgets', () => {
     const rig = new ScorpionRig(showcaseConfig.seed);
     const manifestPath = path.resolve(

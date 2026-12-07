@@ -14,6 +14,9 @@ import {withDesktopPrybar} from '../../../src/hands/desktopPrybar';
 import {Frame,Tools,heldInput} from 'fixture:frame';
 import {buildTexturedBay} from 'fixture:room';
 
+// Reuse the exact staged bay and clock for later material-only comparisons.
+export {scorpion, renderer};
+
 const must=(ok,why)=>{if(!ok)throw Error(why);};
 const sim=new WalkSimulation(1922,60), s=sim.state, n=liveNumbers(config), w=s.walker, m=s.mechanisms;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(config.formats.captureFovDegrees,16/9,.05,60);

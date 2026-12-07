@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 8:04 AM MT: 48.77 of 72 hours used; 23.23 remain before graphics review. This task’s single tick added 21.8 minutes.
+- Quality run: Dec 7, 9:29 AM MT: 48.77 of 72 hours used; 23.23 remain before graphics review. The 84-minute gap added zero. This is not a release estimate.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -21,7 +21,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Separate the scorpion’s head and tool in moving torchlight; check a second approach and fallen pose. Verify dry-floor mask recovery, both grips, oil, key, lid, slab and blade timing.
+  - (11) Break up broad claw highlights; check the grip and fallen outline in a normal-speed turn. Verify dry-floor mask recovery, both grips, oil, key, lid, slab and blade timing.
   - (31) Soften the angular sand crest. Check grain, bright paving and the eighth king’s shadowed face under a moving torch. Reduce fallen sculpture and rubble cost, correct floor contact and verify the uninterrupted mask escape from camp.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
@@ -95,6 +95,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
+- Status 217: WIP 3885–3888, earlier left and revised right. Head plates and bar separate better; the side claw looks bronze and the fallen back stays dark. One torch, staged bay: `reports/escape/gallery-chitin-status217/media/`.
 - Status 216: WIP 3881–3884, torchlit approach, full reach, settled fall and drop. Sleeve reaches the frame edge; claws join the lowered body. Gloss still hides the head and tool. One staged bay: `reports/escape/gallery-contact-status216/media/`.
 - Status 215: WIP 3877–3880, approach, first contact, settled fall and dropped bar. Sleeve ends in air on contact; front sections look detached; fallen body remains high. Fixed lighting in one bay. `reports/escape/gallery-contact-status215/media/`.
 - Status 214: WIP 3873–3876, before pickup, held, turned and dropped. Right sleeve covers the forearm in the held views; grounded bar looks upright and several scorpion parts look disconnected. Fixed lighting, staged bay; no hit. `reports/escape/gallery-prybar-status214/media/`.
@@ -741,11 +742,11 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 8:04 AM MT
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 9:29 AM MT
 - Quality hours: 48.77 used of 72; 23.23 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
 - Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 82.93.
-- One tick: 21.8 minutes counted. The 72 hours are the review allowance, not a deadline.
+- One tick: 0.0 minutes counted. The 84-minute gap was not charged. The 72 hours are the review allowance, not a deadline.
 ```
 
 ## Phases
@@ -1331,7 +1332,7 @@ none
 
 ## Last report block
 
-Status 216, Dec 7 at 8:32 AM MT: `out/status/status.txt`. WIP 3881–3884: sleeve covers reach, claws join, shell grounds. Four hits in eight close swings. Next: second torchlit approach and gallery sand. Quality: 48.77/72 hours; 23.23 until review.
+Status 217, Dec 7 at 9:41 AM MT: `out/status/status.txt`. WIP 3885–3888: matched shell finishes, front and side approaches, settled fall. Next: claw finish, grip during turns and gallery sand. Quality: 48.77/72 hours; 23.23 until review.
 
 ## Push log
 
@@ -4503,6 +4504,22 @@ Status 216, Dec 7 at 8:32 AM MT: `out/status/status.txt`. WIP 3881–3884: sleev
 - Dec 7, 8:33 AM MT: compaction, the one-thousand-and-first; record checks and report edits preceded standalone Part A. Authoritative sections read; all four picture checks passed, none blocked. No repeated clock or capture.
 
 - Dec 7, 8:35 AM MT: compaction, the one-thousand-and-second; the code push and four attachments preceded Part A. Required sections read; all four picture checks passed, none blocked. No repeat clock, capture or transfer.
+
+- Dec 7, 9:27 AM MT: compaction, the one-thousand-and-third; handoff and start checks preceded standalone Part A. Required sections read; four approved-picture checks passed, none blocked. The earlier wake read Part A alone.
+
+- Dec 7, 9:30 AM MT: compaction, the one-thousand-and-fourth. Part A and required sections read; all four picture checks passed, none blocked. This wake’s single successful clock tick stands.
+
+- Dec 7, 9:32 AM MT: compaction, the one-thousand-and-fifth. Part A and required sections read; four approved-picture checks passed, none blocked. Material edits preceded the standalone reading. No repeated clock.
+
+- Dec 7, 9:35 AM MT: compaction, the one-thousand-and-sixth. Part A and required sections read; four approved-picture checks passed, none blocked. Comparison driver edits preceded the reading; no repeated clock or start.
+
+- Dec 7, 9:37 AM MT: compaction, the one-thousand-and-seventh. The combined reader opened Part A first rather than using the standalone command. Required sections read; four approved-picture checks passed, none blocked. No repeated clock or expedition.
+
+- Dec 7, by 9:40 AM MT: compaction, the one-thousand-and-eighth. Standalone Part A followed attachment preparation and a failed record patch. No separate approved-picture check is documented for this cut; no historical check was repeated.
+
+- Dec 7, 9:40 AM MT: compaction, the one-thousand-and-ninth. The combined reader printed Part A first, not as a standalone call. Required sections read; four approved-picture checks passed, none blocked. No repeat capture or clock.
+
+- Dec 7, 9:41 AM MT: Status 217. Four matched torchlit views; one front and three side hits. Kept the shell finish; claw glare and shadowed rear still need work. No full expedition, score, sound or deployment.
 
 ## From planning (Dec 1, 2026)
 

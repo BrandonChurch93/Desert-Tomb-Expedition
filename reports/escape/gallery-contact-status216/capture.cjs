@@ -51,11 +51,12 @@ const room = [
     }
     for(const p of poses){let g=geo;`), 'await mountRoom();return floorParts;}',
 ].join('\n');
-async function run() {
-  fs.mkdirSync(work,{recursive:true}); fs.mkdirSync(path.join(dest,'media'),{recursive:true});
+async function run(options={}, capture=null) {
+  const dest=options.dest || path.resolve(process.argv[2] || __dirname);
+  fs.mkdirSync(options.work || work,{recursive:true}); fs.mkdirSync(path.join(dest,'media'),{recursive:true});
   const evidence=path.join(dest,'input-trace.json');
   assert(!fs.existsSync(evidence),'Use a fresh output directory');
-  const bundle=await build({entryPoints:[path.join(__dirname,'gallery.js')],bundle:true,platform:'browser',format:'esm',target:'es2022',loader:{'.woff2':'dataurl'},write:false,
+  const bundle=await build({entryPoints:[options.entry || path.join(__dirname,'gallery.js')],bundle:true,platform:'browser',format:'esm',target:'es2022',loader:{'.woff2':'dataurl'},write:false,
     plugins:[{name:'exact-production-methods',setup(b){
       b.onResolve({filter:/^fixture:(frame|room)$/},a=>({path:a.path,namespace:'audit'}));
       b.onLoad({filter:/.*/,namespace:'audit'},a=>({contents:a.path==='fixture:frame'?frame:room,loader:'ts',resolveDir:path.join(root,'src/core')}));
@@ -82,6 +83,7 @@ async function run() {
     await page.goto('http://127.0.0.1:'+server.address().port);
     await page.waitForFunction(()=>!!window.ready,{},{timeout:20000});
     const rig=await page.evaluate(()=>window.ready);
+    if(capture) return await capture({page,rig,faults,dest});
     const pics=[],images=[],pathLog=[],closeSwings=[];
     const tick=n=>page.evaluate(t=>window.tick(t),n);
     async function walk(key,ticks){
@@ -176,4 +178,5 @@ async function run() {
     console.log(JSON.stringify({registered:now.hits,target:now.required,nearSwings:closeSwings.length,contacts:now.contacts,end:past.walker,ground:ground.ground,faults}));
   }finally{if(browser)await browser.close();server.close();}
 }
-run().catch(e=>{console.error(e);process.exitCode=1;});
+module.exports={run};
+if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1;});

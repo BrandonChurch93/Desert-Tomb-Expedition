@@ -108,6 +108,43 @@ function loadGltf(loader: GLTFLoader, url: string): Promise<THREE.Group> {
   });
 }
 
+/** Worn dark chitin. All reflected light still comes from the scene. */
+export function makeScorpionChitin(
+  albedo: THREE.Texture, normal: THREE.Texture, orm: THREE.Texture,
+): THREE.MeshPhysicalMaterial {
+  const material = new THREE.MeshPhysicalMaterial({
+    name: 'scorpion_hero_chitin_pbr',
+    map: albedo,
+    // The baked base is near-black. A linear gain retains its painted
+    // variation and returns light to facing plates, without lighting shadows.
+    color: new THREE.Color(2.6, 2.5, 2.4),
+    normalMap: normal,
+    normalScale: new THREE.Vector2(0.90, 0.90),
+    aoMap: orm,
+    aoMapIntensity: 0.6,
+    roughnessMap: orm,
+    roughness: 1,
+    metalness: 0,
+    ior: 1.49,
+    specularIntensity: 0.78,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.32,
+    emissive: 0,
+    emissiveIntensity: 0,
+  });
+  // Three multiplies by the packed map's green channel; raising the scalar
+  // alone cannot widen a nearly black texel's reflection. Remap the existing
+  // sample, preserving the variation and requiring no new texture or sample.
+  material.onBeforeCompile = shader => {
+    const chunk = '#include <roughnessmap_fragment>';
+    shader.fragmentShader = shader.fragmentShader.replace(
+      chunk, chunk + '\nroughnessFactor = mix(0.29, 0.87, roughnessFactor);',
+    );
+  };
+  material.customProgramCacheKey = () => 'scorpion-chitin-satin-v1';
+  return material;
+}
+
 /**
  * Loads the Blender-built hero scorpion GLB and baked 1024x1024 PBR maps,
  * then swaps every matching mesh in `root` to the sculpted hero geometry and
@@ -156,32 +193,7 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive glossy obsidian-brown chitin (kit/04-LOOK.md). The world has no environment map, so every
-  // highlight must come from the torches themselves: a dielectric base whose gloss is wide enough to hold a
-  // streak along each plate, a hard clear coat for the crisp glint on top of it, and an amber sheen that
-  // lifts the edges turned away from the light, so legs, pincers and the stinger part from the dark.
-  const material = new THREE.MeshPhysicalMaterial({
-    name: 'scorpion_hero_chitin_pbr',
-    map: albedo,
-    normalMap: normal,
-    normalScale: new THREE.Vector2(1.25, 1.25),
-    aoMap: orm,
-    aoMapIntensity: 0.6,
-    roughnessMap: orm,
-    roughness: 1.0,
-    metalnessMap: orm,
-    metalness: 1.0,
-    ior: 1.6,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.07,
-    sheen: 0.12,
-    sheenColor: new THREE.Color(0xff9a3c),
-    sheenRoughness: 0.30,
-    specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xffd2a0),
-    emissive: new THREE.Color(0x000000),
-    emissiveIntensity: 0,
-  });
+  const material = makeScorpionChitin(albedo, normal, orm);
 
   let swappedMeshes = 0;
   root.traverse((obj) => {
