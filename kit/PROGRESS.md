@@ -713,6 +713,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 7, Status 204: attached Work in Progress 3839–3840, the aisle and standing crowned-king views; 3841, the silent 3.20-second scorpion trial; 3842–3843, the hit and miss stills. No burial footage. All five came from ignored copies.
   - Distant statues darken, but the crowned king at left remains pale. The dark bar disappears against the shell at impact; the forearm ends in frame. There is no new burial picture or full-route preview.
 - Dec 7, Status 205: attached Work in Progress 3844 (eighth king before), 3845 (same view in bronze) and 3846 (closer torchlight). Three unmarked 1280×720 player-height stills, shared from ignored copies. These are posed views, not a walk.
+- Dec 7, after Status 205: attached Work in Progress 3847 (silent desktop pickup, turn, short carry and drop), 3848 (mask held during the turn) and 3849 (floor after the drop). All three are 640×360, unmarked, from verified git-ignored copies.
   - Only the eighth statue on the left changes finish. Its collar and skirt are clearer; its face remains shadowed. The pillars and murals keep their light. The bronze trial is not installed or approved.
 
 ## Clock
@@ -1263,7 +1264,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running agents
 
-- `/root/escape_unit_builder`: Staged burial camera recording underway at the 2:50 AM MT checkpoint. Verify pickup, turn and drop against finished footage before reporting a visual result. No return-route claim.
+- `/root/escape_unit_builder`: Burial recording complete. Retain `e2fe3da0` for the desktop carry comparison. A dry-floor drop and pickup remain unverified on camera. No duplicate recording; treatment not installed.
 - `/root/gallery_bay1_blender_builder`: Twin-plumed eighth left king: bronze trial `c0146eed` retained for review under a moving torch. No installation and no duplicate posed stills.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
 - `/root/ruling_audit_and_gate_builder`: Camp capture driver; verify actual ignition, both grips and drop before saving pictures. Do not retry on the unchanged machine.
@@ -1307,6 +1308,8 @@ none
 ## Last report block
 
 Status 205, Dec 7 at 2:53 AM MT: `out/status/status.txt`. Three eighth-king stills attached. The staged mask return reached the gallery, but none of 414 outward ticks registered. No verified escape or deployment. Quality: 43.40/72 hours used, 28.60 left.
+
+Follow-up after that cutoff: WIP 3847–3849 show the staged burial pickup, turn and short carry. The mask disappears when dropped; the game records it as out of reach beneath the rising sand. The clock, escape navigation and shared build are unchanged.
 
 ## Push log
 
@@ -4236,6 +4239,13 @@ Status 205, Dec 7 at 2:53 AM MT: `out/status/status.txt`. Three eighth-king stil
   - Dec 7, 2:52 AM MT: compaction, the eight-hundred-and-seventy-third; after the record edits, read Part A, card and remainder. Four picture checks passed, none blocked. 39,823 folded bytes, 23,797 counted. Auxiliary appends lacked space.
   - Dec 7, 2:53 AM MT: compaction, the eight-hundred-and-seventy-fourth; prior log, fetch, helper check and unsuccessful record patch preceded reading. Part A, card and remainder read. Four picture checks passed, none blocked; 23,797 counted bytes. Auxiliary appends lacked space.
   - Dec 7, 2:54 AM MT: compaction, the eight-hundred-and-seventy-fifth; report commit and push preceded recovery. Read Part A, card and remainder. Four picture checks passed, none blocked; 23,797 counted bytes. Auxiliary appends lacked space.
+  - Dec 7, 2:57 AM MT: compaction, the eight-hundred-and-seventy-sixth; outstanding reading after Status 205 delivery. Read Part A, card and remainder. Four picture checks passed, none blocked; 23,797 counted bytes. Auxiliary appends lacked space.
+  - Dec 7, 2:59 AM MT: compaction, the eight-hundred-and-seventy-seventh; handoff retrieval preceded recovery. Read Part A, card and remainder; four picture checks passed, none blocked. 23,797 counted bytes. Auxiliary appends lacked space.
+  - Dec 7, 3:00 AM MT: compaction, the eight-hundred-and-seventy-eighth; opened unmarked burial frames and attached three copies before reading. Part A, card and remainder read. Four picture checks passed, none blocked; 23,797 counted bytes. Auxiliary appends lacked space.
+- Dec 7, Status 205 follow-up: verified [the burial recording and telemetry](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/e2fe3da025c94753d6df3d053d53aa8352a97e51). The H.264 clip decodes to 49 frames at 30 fps, 640×360, without audio. The sarcophagus was already open before normal desktop pickup.
+- Baseline frame 8 cuts off the mouth, chin and gripping hand. Revised frame 20 shows the crown, mouth, chin and part of the right hand. The mask stays in hand through the turn and short forward step.
+- On drop frame 30, burial sand was 0.209 m above the floor; the code rests dropped tools at 0.08 m and marks submerged tools unreachable. Frame 45 shows no mask. No visible face-up landing, second pickup or full escape.
+- WIP 3847–3849 delivered from byte-matched, git-ignored copies. The camera trial is not installed or deployed. Next: make outward movement count during escape and verify the route past the first fallen king.
 - Dec 7, Status 205: start and reference checks returned fourteen passes and one note. One 2:42:22 AM MT tick added 28.4 minutes. No new automation, deployment, audio or full render.
 - Gallery: three unmarked stills inspected, then attached from ignored copies. Eighth king on left, twin plumes: pale gold to bronze with no aisle relight. Only two posed angles. Trial c0146eed on agent/gallery-r72b-travel-test, not installed.
 - Return: from the staged burial entrance with inventory supplied, the recovered mask travelled 9.197 m to the gallery. Zero of 414 outward ticks registered. The chosen path ended at the first fallen king; no setback or second escape.
