@@ -1,13 +1,13 @@
 Decision needed: None
 The build keeps running.
 
-Status 219 · December 7, 10:47 AM MT · Phase 3: Gallery of Kings. The first sand mound now slopes into its peak without the former hard edge. In the torchlit walk, the eighth king’s crown and crossed arms stand out, but the column bases are brighter than his face.
+Status 220 · December 7, 11:07 AM MT · Phase 3: Gallery look and motion. The weathered finish is the strongest trial for the columns beside the eighth king. It quiets the glitter without losing the carved chevrons, but the shafts still catch bright streaks just above them. Neither trial is in the playable build.
 
 What landed:
-- MEASURED: At 48% growth, the peak stayed 1.03 m high. The largest drop from the peak to the surrounding ridge shrank from 22.8 to 9.1 cm.
-- MEASURED: The desktop walk covered 6.39 m at normal speed without a setback. The player’s torch kept the paving joints visible on the approach.
+- MEASURED: From the same player position with the same torch, weathering lowered column-foot brightness by 31% at the 95th percentile and 46% at the 99th.
+- MEASURED: Roughness alone raised the 95th percentile by 40%. Neither trial changed any of the 17,927 measured statue pixels; the face gained no new detail.
 
-Attached: Work in Progress 3893 “Sand Crest Before and After” (earlier left, revised right); 3894 “Passing the Ridge on Foot”; 3895 “Eighth King in the Players Torchlight”; 3896 “Walking from the Ridge to the Eighth King” (silent clip).
+Attached: Work in Progress 3897 “Current Column Finish”; 3898 “Rougher Column Finish”; 3899 “Weathered Column Finish”; 3900 “Three Finishes beside the Eighth King” (current, rougher, weathered from left to right).
 
 Phases remaining:
 | Phase | State | What you receive |
@@ -20,13 +20,13 @@ Phases remaining:
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package |
 
 Open items:
-- Next: vary the mound’s steep sides, soften its speckled edge and test less reflective column bases without brightening the room.
-- The scorpion’s near claw hides the fingers mid-swing; its rear legs disappear in shadow after the fall.
-- Reduce the rendering cost of the fallen statue and rubble, and correct their contact with the floor. The gallery still has stand-ins.
-- Verify both grips, ignition, oil, key, lid, dry-floor mask recovery, slab and blade timing, an uninterrupted escape from camp, and play on a physical headset.
+- Next: check the weathered finish from a second saved approach angle. The carving should stay readable without the columns drawing attention from the king’s face.
+- Soften the sand drift’s steep sides and speckled edge. Reduce the rendering cost of the fallen king and rubble, and correct their floor contact.
+- The near claw hides the player’s fingers mid-swing. The fallen scorpion’s rear legs disappear in shadow, and parts of the gallery are still stand-ins.
+- Verify both grips, ignition, oil, key, lid, dry-floor mask recovery, slab and blade timing, an uninterrupted camp-to-escape run, and physical headset play.
 
-Quality: MEASURED at 10:27 AM MT: 49.74 of 72 graphics hours used; 22.26 remain until review, not release. STATED target: 9/10; minimum: 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality: MEASURED at 10:58 AM MT: 50.26 of 72 graphics hours used; 21.74 remain until the graphics review, not release. Phase 3 build time: 84.41 hours. STATED target: 9/10; minimum: 7/10. Overall score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: three stills and a silent 6.54-second clip, 157 frames at 24 fps. The walk starts in one gallery bay with the torch already lit; it is not a full expedition or headset test. No final render, new deployment or new audio credits. STATED total: 2,085 of 3,000 ElevenLabs credits.
+Renders / ElevenLabs credits: Three matched stills and one side-by-side crop from a single saved player position. No new walk, film render, deployment or audio spend. STATED ElevenLabs total: 2,085 of 3,000 credits.
 
-Links: [Status 219 — gallery comparison, walk and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-ridge-status219) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Status 220 — column finishes and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-columns-status220) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
