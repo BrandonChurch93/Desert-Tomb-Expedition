@@ -4747,7 +4747,8 @@ Status 226, Dec 7 at 1:34 PM MT: `out/status/status.txt`. WIP 3921–3925: carve
 - Dec 7, before 1:31 PM MT: compaction, the one-thousand-one-hundred-and-twenty-sixth. Waited on prior cell. Bounded reader expired; picture result UNKNOWN. Standalone Part A returned, then capture completion recovered. No pictures opened, edits or second tick.
 - Dec 7, 1:31–1:32 PM MT: compaction, the one-thousand-one-hundred-and-twenty-seventh. Combined reader first; four picture checks passed. Update, log edits, publish reading, fetch, source checks, four stills and clip decoding preceded standalone Part A. No second clock tick.
 - Dec 7, 1:34 PM MT: Status 226. Pleated king and lighter rubble: 27,897 triangles, 16 draws, 18.09 MB textures. Six pieces touch paving; chest and rubble corner need work. Silent clip decoded fully. No installation.
-- Dec 7, 1:34 PM MT: compaction, the one-thousand-one-hundred-and-twenty-eighth. Three decoded frames opened, then updates, measurement checks and report edits before standalone Part A. Bounded reading followed; four picture checks passed. No second clock tick.
+- Dec 7, after 1:34 PM MT: compaction, the one-thousand-one-hundred-and-twenty-eighth. Three decoded frames opened, code checked, update sent and records edited before standalone Part A. No bounded reader or picture-check result; UNKNOWN.
+- Dec 7, 1:34–1:35 PM MT: compaction, the one-thousand-one-hundred-and-twenty-ninth. Combined reader first; four picture checks passed. Update, log edit, publish reading, staging, copies and commit/push call preceded standalone Part A. No second clock tick.
 
 ## From planning (Dec 1, 2026)
 
