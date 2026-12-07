@@ -1,0 +1,46 @@
+--- a/src/walk/desktop-prybar.ts
++++ b/src/walk/desktop-prybar.ts
+@@ -13,7 +13,7 @@
+ // Local to the player's eye; no mesh, aim or target position is used to aim the animation.
+ const rest=[.22,-.16,-.48,.13,-.24,.08], wind=[.32,-.08,-.37,-.70,-.34,-.41];
+ const follow=[-.15,-.69,-.94,.95,.30,.34], belt=[.37,-.65,-.26,.65,-.22,.55];
+-const DRAW=0.20, WIND=0.12, DRIVE=0.30, END=0.60, ARC_LIFT=0.5;
++const DRAW=0.20, WIND=0.12, DRIVE=0.30, END=0.60, ARC_LIFT=0.5, RECOIL=0.55;
+ const EYE_X=new T.Vector3(1,0,0);
+ const visible=(o:T.Object3D) => {for(let p:T.Object3D|null=o;p;p=p.parent)if(!p.visible)return false;return true};
+ const copies=new WeakMap<T.BufferGeometry,T.BufferGeometry>();
+@@ -38,13 +38,13 @@
+ }
+ export class DesktopPrybar {
+   readonly onset=new ContactOnset();
+-  draw=-Infinity; start=-Infinity; scored=false; swing=0; lastAction=''; lastTick=-1;
++  draw=-Infinity; start=-Infinity; recoilUntil=-Infinity; scored=false; swing=0; lastAction=''; lastTick=-1;
+   ownsHands=false; sim:WalkSimulation|null=null;
+   readonly offset=new T.Matrix4(); readonly world=new T.Matrix4();
+   readonly position=new T.Vector3(); readonly quat=new T.Quaternion(); readonly scale=new T.Vector3();
+   reset(b?:BlockoutScene|null){
+     if(b){if(this.ownsHands)this.release(b);b.desktopScorpionDriven=false}
+-    this.onset.reset();this.sim=null;this.draw=this.start=-Infinity;this.scored=false;this.swing=0;this.lastAction='';this.lastTick=-1;
++    this.onset.reset();this.sim=null;this.draw=this.start=this.recoilUntil=-Infinity;this.scored=false;this.swing=0;this.lastAction='';this.lastTick=-1;
+   }
+   release(b:BlockoutScene){
+     if(!this.ownsHands)return;
+@@ -117,7 +117,9 @@
+     const first=!b.desktopScorpionDriven;b.desktopScorpionDriven=true;
+     if(first){r.resetToRest();this.lastAction='emerge';r.setAction({action:'emerge',targetXZ:[SCORPION_FIGHT_POS[0],SCORPION_FIGHT_POS[2]]})}
+     const settled=Math.hypot(r.bodyGroup.position.x-SCORPION_FIGHT_POS[0],r.bodyGroup.position.z-SCORPION_FIGHT_POS[2])<.10;
+-    if(settled||this.lastAction!=='emerge'){
++    if(s.tick<this.recoilUntil){
++      if(this.lastAction!=='flinch'){r.setAction({action:'flinch'});this.lastAction='flinch'}
++    }else if(settled||this.lastAction!=='emerge'){
+       const cycle=s.elapsedSeconds%3;
+       const a=m.scorpionTailRaised?'hiss':cycle>=2.4&&cycle<2.77?'strike':'rest';
+       if(a!==this.lastAction){r.setAction({action:a});this.lastAction=a}
+@@ -152,6 +154,7 @@
+     // Separation must be observed on the previous simulation tick, on this swing and mesh set.
+     if(!this.onset.sample(s.tick,t>WIND,part!=='',cohort))return;
+     this.scored=true;m.scorpionHitsTaken++;m.scorpionDefeated=m.scorpionHitsTaken>=m.scorpionHitsRequired;
++    this.recoilUntil=s.tick+Math.round(RECOIL*s.tickHz);this.lastAction='flinch';b.scorpionRig.setAction({action:'flinch'});
+     s.stateId=m.scorpionDefeated?'gallery_scorpion_defeated':'gallery_scorpion_fight';
+     s.events.push({tick:s.tick,type:'mechanism',detail:'Desktop pry bar: '+this.swing+' touched '+part});
+   }

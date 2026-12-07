@@ -1,0 +1,17 @@
+
+ RUN  v3.2.4 /run/tomb-lead-159-assets/out/work/status200/next203/tree
+
+ ✓ src/walk/treasury-chest.test.ts (9 tests) 1015ms
+   ✓ Area 4a optional treasury chest live & scripted interaction (SP8, R3) > hides the single gold scorpion jewel and its lapis inlay cleanly via setJewelTaken with no duplicate jewel mesh  614ms
+ ✓ src/walk/simulation.test.ts (21 tests) 1507ms
+   ✓ door-seal way-forward gate in WalkSimulation > passes all 28 Phase 4 step 2 escape input lists (6 rooms x 3 walkers, bridge span x 2, 5 doorways, near-ledge shaft fall, outside stop, 0.10x slow walker)  913ms
+ ✓ src/walk/burial-live.test.ts (4 tests) 14ms
+ ✓ src/hands/desktop-mask.test.ts (3 tests) 487ms
+   ✓ desktop burial mask > changes grips and yields the rig when the desktop view is disabled  311ms
+ ✓ src/ui/desktop-controls.test.ts (6 tests) 9ms
+
+ Test Files  5 passed (5)
+      Tests  43 passed (43)
+   Start at  09:24:02
+   Duration  6.74s (transform 1.22s, setup 0ms, collect 2.42s, tests 3.03s, environment 1ms, prepare 322ms)
+

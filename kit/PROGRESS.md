@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 1:42 AM MT: 42.40 of 72 hours used, 29.60 left before review. One 15.1-minute tick this wake.
+- Quality run: Dec 7, 2:13 AM MT: 42.92 of 72 hours used, 29.08 left before review. One 31.2-minute tick this wake.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -21,7 +21,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Show the scorpion reacting to contact and cover the forearm end. Keep burial open. Check torch, oil, key, lid, visible mask carry, escape, slab and blades in normal play; revisit the pale crowned king.
+  - (11) Separate the pry bar from the shell; cover the forearm end. Keep burial open. Verify visible mask carry, escape, slab and blades in ordinary play. Check the paler distant statue under a moving torch.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -709,6 +709,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 7, Status 201: report only. Contacts projected into the camera are not pictures. No new still, preview or ordinary walk. Status 199 remains the latest media delivery; none repeated.
 - Dec 7, Status 202: timing report only. No rendered frames or normal-speed footage of the revised swing. Status 199 remains the latest pictures and preview; no old media attached.
 - Dec 7, Status 203: attached matched far-kings original and finish trial (3834, 3835), a silent desktop hit-and-miss clip (3836) and the hit and miss stills (3837, 3838). These are trials, not changes to the hosted build.
+- Dec 7, Status 204: attached Work in Progress 3839–3840, the aisle and standing crowned-king views; 3841, the silent 3.20-second scorpion trial; 3842–3843, the hit and miss stills. No burial footage. All five came from ignored copies.
   - Distant statues darken, but the crowned king at left remains pale. The dark bar disappears against the shell at impact; the forearm ends in frame. There is no new burial picture or full-route preview.
 
 ## Clock
@@ -716,11 +717,11 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 1:42 AM MT
-- Quality hours: 42.40 used of 72; 29.60 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 2:13 AM MT
+- Quality hours: 42.92 used of 72; 29.08 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 76.56.
-- One tick: 15.1 minutes counted. The 72 hours are the review allowance, not a deadline.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 77.08.
+- One tick: 31.2 minutes counted. The 72 hours are the review allowance, not a deadline.
 ```
 
 ## Phases
@@ -734,7 +735,7 @@ From Phase 2 on, two teams work at the same time and the lead builds nothing (`k
 | 2 | Engine and blockout: the whole walk from start to end on grey stand-ins. The sound test (row 1 of `elevenlabs.order`) is started at the start of the phase and does not wait for the other steps | The whole walk on grey stand-ins at the live address, a preview of the blockout walk, the first motion test clip. Review stop 2, the sound test, in the first status after row 1 of `elevenlabs.order` ends, in Phase 2 or in whatever phase the build then is. It holds further paid ElevenLabs calls and never the gate of the phase; while rows 2 to 5 wait for his approval, the final render and `BUILD COMPLETE` wait for them | done |
 | 3 | The look sample: the gallery of kings (`gallery`) finished, with the method tests; the parts of `burial`, `keyroom`, `bridge` and `pillars` that the frames of Review stop 1 have in sight; the scorpion, made for the creature motion test and in sight where it rests; the hands and the tools the human-motion clip shows | Review stop 1: the look-sample unit as two stills (one beside his look pick, one beside its scene picture), a clip of it, the human-motion test clip | in progress |
 | 4 | The remaining units: every other place, the scorpion (begun in Phase 3) and the things in the walker's hands | Each unit beside its picture as it lands. A unit whose test view stands at no picture's camera (`beside: "none"` in `views`: `scorpion` and `hands`) is shown as its still beside its look targets, marked "look targets: what this was made from", not as a camera match. The mark is in the words that go with the pictures, never drawn on a still or on a picture | pending |
-| 5 | Sound: rows 2 to 5 of `elevenlabs.order` are bought once Brandon has approved the sound test (`elevenlabs.soundTest.approvedWords`), in whatever phase the build then is, and the sounds are placed in the world. No review stop | The samplers of everything kept, in the first status after row 5 of `elevenlabs.order` ends, with the credits spent of the cap. It is not a stop and nothing waits for an answer (`kit/08-BUILD-ORDER.md`, Phase 5 · Sound (build team)) | pending |
+| 5 | Sound: rows 2 to 5 of `elevenlabs.order` are bought once Brandon has approved the sound test (`elevenlabs.soundTest.approvedWords`), in whatever phase the build then is, and the sounds are placed in the world. No review stop | The samplers of everything kept, in the first status after row 5 of `elevenlabs.order` ends, with the credits spent of the cap. It is not a stop and nothing waits for an answer (`kit/08-BUILD-ORDER.md`, Phase 5 · Sound (build team)) | paused at Brandon’s request |
 | 6 | The whole piece and the film preview: nothing left as a stand-in, the film recorded at the preview tier, the whole-film preview, then the freeze on the commit the preview was cut from, then Review stop 3 made from that commit | Review stop 3, naming the frozen commit: the whole-film preview, the live address, every unit beside its picture; `scorpion` and `hands` beside their look targets, marked as in the row of Phase 4 | pending |
 | 7 | Quality finish and delivery: the last judged round on the frozen build, the final render, the review page, the checks | The two final cuts, the review page, the portfolio files, the live address | pending |
 
@@ -1259,7 +1260,6 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder`: R73B slab retained. Far kings: ea6a5345 finish, 9ea604bf matched views. Pale crowned figure remains; no installation or repeat capture.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
 - `/root/ruling_audit_and_gate_builder`: Camp capture driver; verify actual ignition, both grips and drop before saving pictures. Do not retry on the unchanged machine.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
@@ -1271,7 +1271,6 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: R50 completed its front and side projections. Keep the candidate for a player-height comparison on a suitable machine; no visual acceptance.
 - `/root/king4_mpfb_figure_builder`: Retained for burial R20. Original and shorter mask-reveal timing await a matched film comparison on an eligible machine. Do not retry on the unchanged worker.
-- `/root/escape_unit_builder`: Staged desktop capture 00a7b984 retained. Ordinary controls registered one hit and one miss; impact contrast and the sleeve end need work. No repeat capture or passage lock.
 
 ## Rounds
 
@@ -1297,10 +1296,11 @@ none
 - Status 201: rotating the right wrist brought the aimed contact into frame in a fixed-position test. No player-eye footage, ordinary-play confirmation or installation. The encounter does not yet justify closing the passage.
 - Status 202: both steady 30 fps sampling patterns include one contact pose. A four-tick catch-up could skip both forward poses; no skipped frame was observed. Keep the passage open until an ordinary player-view recording shows the hit.
 - Status 203: a staged-start desktop capture registered one hit and one miss, but impact is hard to see. The burial patch passed positioned tests, not an ordinary playthrough. Neither candidate is installed.
+- Status 204: recoil visible after the staged hit, no second reaction on the miss. Crowned sixth left king reads dark gold and blue; another distant king is pale. Burial carry verified in simulation only. No installation.
 
 ## Last report block
 
-Status 203, Dec 7 at 2:09 AM MT: `out/status/status.txt`. Clip shows weak hit feedback. Burial fix passed positioned tests; distant kings remain a finish trial. No installation or deployment. Quality: 42.40/72 hours used, 29.60 left.
+Status 204, Dec 7 at 2:29 AM MT: `out/status/status.txt`. Hit recoil and crowned-king finish shown. Burial carry passed a chamber simulation; appearance and escape route unverified. Play unchanged. Quality: 42.92/72 hours used, 29.08 left.
 
 ## Push log
 
@@ -1344,6 +1344,7 @@ Status 203, Dec 7 at 2:09 AM MT: `out/status/status.txt`. Clip shows weak hit fe
 - Dec 7: Status 200 is on main at `c3e32a24`. Status 201 adds the matched wrist-pose report, traces, checker and records only; no runtime or reference change.
 - Dec 7: Status 202 adds the saved-trace timing checker, output and report. Neither the wrist candidate nor the burial gate changed.
 - Dec 7: Status 202 verified on main at 34f28058. Status 203 retains the two gallery evidence sets and the unapplied burial patch. Runtime and finished art stay unchanged.
+- Dec 7: Status 203 verified on main at 8d06436d0. Status 204 preserves both helper evidence sets, the cumulative burial patch, tests and records only. No runtime or reference file is installed.
 
 ## Session log
 
@@ -4202,6 +4203,24 @@ Status 203, Dec 7 at 2:09 AM MT: `out/status/status.txt`. Clip shows weak hit fe
   - Dec 7, 2:07 AM MT: compaction, the eight-hundred-and-forty-seventh; Part A, card and remainder read. Four picture checks passed, none blocked. Auxiliary logs lacked space. No repeat clock tick, media transfer or render.
   - Dec 7, 2:08 AM MT: compaction, the eight-hundred-and-forty-eighth; after draft records. Part A, card and remainder read. Four picture checks passed, none blocked; auxiliary logs lacked space. No second tick or attachment.
   - Dec 7, 2:10 AM MT: compaction, the eight-hundred-and-forty-ninth; Part A, card and remainder read. Four picture checks passed, none blocked. Auxiliary logs lacked space. Staged reports retained; no repeat tick, attachment or render.
+  - Dec 7, 2:12 AM MT: compaction, the eight-hundred-and-fiftieth; outstanding reading after Status 203. Part A, card and remainder read first this wake. Four picture checks passed, none blocked. Auxiliary logs lacked space.
+  - Dec 7, 2:13 AM MT: compaction, the eight-hundred-and-fifty-first; logged 850 and checked the prior handoff before reading. Part A, card and remainder read. Four picture checks passed, none blocked. Folded: 39,823 bytes; counted: 23,797. Auxiliary logs lacked space.
+  - Dec 7, 2:14 AM MT: compaction, the eight-hundred-and-fifty-second; read after the wake checks, single clock tick and source inspection. Four picture checks passed; none blocked. Read 39,823 folded bytes; counted 23,797. Both auxiliary logs lacked space.
+  - Dec 7, 2:15 AM MT: compaction, the eight-hundred-and-fifty-third; log, fetch, helper briefs and source inspection preceded reading. Four picture checks passed, none blocked. Folded: 39,823 bytes; counted: 23,797. Auxiliary logs lacked space.
+  - Dec 7, 2:17 AM MT: compaction, the eight-hundred-and-fifty-fourth; the earlier log, source checks and browser probe preceded reading. Four picture checks passed, none blocked. Folded: 39,823 bytes; counted: 23,797. Both auxiliary logs lacked space.
+  - Dec 7, 2:18 AM MT: compaction, the eight-hundred-and-fifty-fifth; Part A, card and remainder read. Four picture checks passed, none blocked. Folded: 39,823 bytes; counted: 23,797. Auxiliary appends lacked space.
+  - Dec 7, 2:20 AM MT: compaction, the eight-hundred-and-fifty-sixth; gallery pictures opened before reading. Part A, card and remainder read. Four picture checks passed, none blocked. Folded: 39,823 bytes; counted: 23,797. Auxiliary appends lacked space.
+  - Dec 7, 2:21 AM MT: compaction, the eight-hundred-and-fifty-seventh; recoil stills opened before reading. Part A, card and remainder read. Four picture checks passed, none blocked. Folded: 39,823 bytes; counted: 23,797. Auxiliary appends lacked space.
+  - Dec 7, 2:23 AM MT: compaction, the eight-hundred-and-fifty-eighth; clip frames opened before reading. Part A, card and remainder read. Four picture checks passed, none blocked. Folded: 39,823 bytes; counted: 23,797. Auxiliary appends lacked space.
+  - Dec 7, 2:24 AM MT: compaction, the eight-hundred-and-fifty-ninth; test and source checks preceded reading. Part A, card and remainder read. Four picture checks passed, none blocked; 39,823 folded bytes, 23,797 counted. Auxiliary appends lacked space.
+  - Dec 7, 2:25 AM MT: compaction, the eight-hundred-and-sixtieth; Part A, card and remainder read. Four picture checks passed, none blocked; 39,823 folded bytes, 23,797 counted. Auxiliary log appends lacked space.
+  - Dec 7, 2:26 AM MT: compaction, the eight-hundred-and-sixty-first; attachment copies and picture inspection preceded reading. Part A, card and remainder read. Four picture checks passed, none blocked; 39,823 folded bytes, 23,797 counted. Auxiliary log appends lacked space.
+  - Dec 7, 2:27 AM MT: compaction, the eight-hundred-and-sixty-second; 861 logged and attachments shared before reading. Part A, card and remainder read. Four picture checks passed, none blocked; 39,823 folded bytes, 23,797 counted. Auxiliary log appends lacked space.
+  - Dec 7, 2:29 AM MT: compaction, the eight-hundred-and-sixty-third; records edited before reading. Part A, card and remainder read. Four picture checks passed, none blocked; 39,823 folded bytes, 23,797 counted. Auxiliary log appends lacked space.
+- Dec 7, Status 204: start and picture checks passed, fourteen passes and one note. One tick at 2:13:58 AM MT added 31.2 minutes. The unchanged wake remains in place. No deployment, sound or full render.
+- Gallery helper finished: `agent/gallery-r72b-travel-test`, `956ece478`. Two unmarked views; finish changed on the crowned sixth king on the left. Another distant king remains pale. No moving-torch test or installation.
+- Escape helper finished: `agent/status204-hit-recoil-evidence`, `10a4ba288`. Hit at tick 332, flinch shown at 343. Sidestep missed; hit count stayed one. Pry bar blends into shell; forearm end visible. No defeat or installation.
+- Burial: cumulative patch reproduced all eight tested blobs. Five suites passed 43/43. Threshold, inventory and tools seeded once; collision-aware movement thereafter. One escape trigger, drop and recovery. No rendered mask carry or continuous escape.
 - Dec 7, Status 200: three matched stock and three proposed-control trials finished. One scored contact, below the frame; both offsets missed. Drag, nearby pickup, selected drop and recovery verified. Neither a rendered walk nor an installation.
 - Both detailed-model loading orders retained the same grip. Raising the contact into the player's view remains open. Last tick unchanged; overlapping wake did not start another build, render, timer or walk.
 - Dec 7, Status 201: start check ten passes, one note; four picture checks passed, 23/23 originals. The 1:12 AM MT tick counted no time for the 100-minute gap. No duplicate job or clock tick.
