@@ -1,0 +1,328 @@
+diff --git a/src/walk/burial-live.test.ts b/src/walk/burial-live.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..447bf3ac020e8d0a6c6095af61a7ba522c304a82
+--- /dev/null
++++ b/src/walk/burial-live.test.ts
+@@ -0,0 +1,128 @@
++import { describe, expect, it } from 'vitest';
++import config from '../../config/showcase.json';
++import { holsterTool, lightWalkerTorch, pickUpTool, type Vec3 } from '../hands/tools';
++import { BURIAL_FIRE_TROUGHS, BURIAL_MASK, BURIAL_SARCOPHAGUS } from '../world/burial/spec';
++import { dropHeldLive, interactLive, liveNumbers, stepLiveTicks } from './live-step';
++import { WalkSimulation } from './simulation';
++
++const live = liveNumbers(config);
++const idle = { forward: 0, right: 0, turn: 0, run: false };
++const oil: Vec3 = [-0.25, -3.5, -105.375];
++const lock: Vec3 = [0, -3, -108.438];
++const push: Vec3 = [-1.312, -3, -110.25];
++const lift: Vec3 = [-1.312, -3, -111.125];
++const mask = BURIAL_MASK.centre;
++const lid = BURIAL_SARCOPHAGUS.lidRestCentre;
++const edge: Vec3 = [lid[0] - BURIAL_SARCOPHAGUS.lidSize[0] / 2, lid[1], lid[2]];
++const use = (sim: WalkSimulation) => interactLive(sim, live).action;
++const fresh = () => new WalkSimulation(config.seed);
++
++// Positioned interaction tests, not a recording or proof of the path between stances.
++function face(sim: WalkSimulation, [x,y,z]: Vec3, at: readonly number[]) {
++  const eyeY = y + live.eyeHeightM;
++  const dx = at[0] - x, dz = at[2] - z;
++  Object.assign(sim.state.walker, { x, y, z, eyeY, yaw: Math.atan2(-dx, -dz),
++    pitch: Math.atan2(at[1] - eyeY, Math.hypot(dx, dz)) });
++  sim.state.areaId = '8';
++}
++function stillInside(sim: WalkSimulation) {
++  expect(sim.state.tools.inventory.mask.location).toBe('sarcophagus');
++  expect(sim.state.mechanisms.maskLifted).toBe(false);
++  expect(sim.state.mechanisms.escapeActive).toBe(false);
++}
++
++describe('burial chamber: deliberate live use', () => {
++  it('cannot pick up the mask from the former 3.05 m pickup or through the locked lid up close', () => {
++    const sim = fresh();
++    face(sim, [0.002, -3, -108.142], mask);
++    expect(use(sim)).not.toBe('pickup');
++    stillInside(sim);
++    face(sim, lift, mask);
++    expect(use(sim)).toBe('burial_blocked');
++    expect(interactLive(sim, live, { hand: 'main', at: [...mask] }).action).toBe('burial_blocked');
++    expect(sim.performAction({ kind: 'action', action: 'lift_mask' })).toBe(false);
++    stillInside(sim);
++  });
++
++  it('requires a lit torch and carried key, then frees the hands, pushes, waits and lifts on separate inputs', () => {
++    const sim = fresh(), s = sim.state, m = s.mechanisms;
++    sim.enterRouteState('burial_entry');
++    face(sim, oil, BURIAL_FIRE_TROUGHS.leftShort.centre);
++    expect(use(sim)).toBe('burial_blocked');
++    pickUpTool(s.tools, 'torch', 'other');
++    expect(use(sim)).toBe('burial_blocked');
++    lightWalkerTorch(s.tools);
++    face(sim, lock, BURIAL_SARCOPHAGUS.lockCentre);
++    expect(use(sim)).toBe('burial_blocked');
++    expect(m.sarcophagusUnlocked).toBe(false);
++    face(sim, oil, BURIAL_FIRE_TROUGHS.leftShort.centre);
++    expect(use(sim)).toBe('light_burial_oil');
++    expect(s.stateId).toBe('burial_lit');
++    expect(m.sarcophagusUnlocked).toBe(false);
++    face(sim, lock, BURIAL_SARCOPHAGUS.lockCentre);
++    expect(use(sim)).toBe('burial_blocked');
++    pickUpTool(s.tools, 'key'); holsterTool(s.tools, 'key');
++    expect(use(sim)).toBe('unlock_sarcophagus');
++    expect(s.stateId).toBe('burial_unlocked');
++    expect(m.sarcophagusLidOpenProgress).toBe(0);
++    pickUpTool(s.tools, 'prybar', 'main');
++    face(sim, push, edge);
++    expect(use(sim)).toBe('free_burial_hands');
++    expect(s.tools.torchHolderId).toBe('holder_sarcophagus');
++    expect(s.tools.inventory.prybar.location).toBe('rides_at');
++    expect(m.sarcophagusLidOpenProgress).toBe(0);
++    expect(use(sim)).toBe('push_sarcophagus_lid');
++    stepLiveTicks(sim, [], live, idle, live.tickHz * 3);
++    expect(m.sarcophagusLidOpenProgress).toBeGreaterThan(0);
++    expect(m.sarcophagusLidOpenProgress).toBeLessThan(1);
++    face(sim, lift, mask);
++    expect(use(sim)).toBe('burial_blocked');
++    expect(sim.liftMaskFromSarcophagus()).toBe(false);
++    stillInside(sim);
++    stepLiveTicks(sim, [], live, idle, live.tickHz * 3);
++    expect(m.sarcophagusLidOpenProgress).toBe(1);
++    expect(s.stateId).toBe('burial_lid_open');
++    stillInside(sim);
++    const w = s.walker;
++    w.yaw += Math.PI; w.pitch = 0;
++    expect(use(sim)).toBe('none');
++    stillInside(sim);
++    face(sim, lift, mask);
++    expect(use(sim)).toBe('lift_mask');
++    expect(s.tools.inventory.mask.location).toBe('main_hand');
++    expect(s.stateId).toBe('escape_burial_start');
++    expect(m.escapeActive).toBe(true);
++    expect(m.escapeFurthestRoom).toBe('burial');
++    expect(use(sim)).not.toBe('lift_mask');
++    expect(sim.liftMaskFromSarcophagus()).toBe(false);
++    expect(dropHeldLive(sim, [], live).action).toBe('drop');
++    expect(s.tools.inventory.mask.location).toBe('ground');
++    expect(use(sim)).toBe('pickup');
++    expect(s.tools.inventory.mask.location).toBe('main_hand');
++    expect(m.escapeActive).toBe(true);
++    expect(s.events.filter(e => e.type === 'state' && e.detail.startsWith('escape_burial_start '))).toHaveLength(1);
++  });
++
++  it('requires a free main hand and a pickup, not controller use-only, for the exposed mask', () => {
++    const sim = fresh(), s = sim.state;
++    Object.assign(s.mechanisms, { burialOilLit: true, sarcophagusUnlocked: true, sarcophagusLidOpenProgress: 1 });
++    face(sim, lift, mask);
++    pickUpTool(s.tools, 'prybar', 'main');
++    expect(use(sim)).toBe('burial_blocked');
++    holsterTool(s.tools, 'prybar');
++    expect(interactLive(sim, live, { hand: 'main', at: [...mask], useOnly: true }).action).toBe('burial_blocked');
++    expect(interactLive(sim, live, { hand: 'other', at: [...mask] }).action).toBe('burial_blocked');
++    stillInside(sim);
++    expect(interactLive(sim, live, { hand: 'main', at: [...mask] }).action).toBe('lift_mask');
++    expect(s.tools.inventory.mask.location).toBe('main_hand');
++  });
++
++  it('leaves an unrelated dropped tool pickable even beside the locked box', () => {
++    const sim = fresh();
++    face(sim, lift, mask);
++    pickUpTool(sim.state.tools, 'brush', 'main');
++    expect(dropHeldLive(sim, [], live).action).toBe('drop');
++    expect(interactLive(sim, live).detail).toBe('Picked up brush');
++    stillInside(sim);
++  });
++});
+diff --git a/src/walk/live-step.ts b/src/walk/live-step.ts
+index 41125dd9db64db3c85db99e01c48992dd01cc268..c999c0b00ea01b1a7c68b6743b7b1f54b5b493bf 100644
+--- a/src/walk/live-step.ts
++++ b/src/walk/live-step.ts
+@@ -3,6 +3,7 @@
+ // No wall clock and no chance: the state changes from the inputs alone.
+ import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, LAYOUT_AREAS, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
+ import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
++import { BURIAL_BOUNDS, BURIAL_FIRE_TROUGHS, BURIAL_MASK, BURIAL_SARCOPHAGUS } from '../world/burial/spec';
+ import {
+   ALL_TOOL_IDS,
+   IRON_TORCH_HOLDERS,
+@@ -148,6 +149,93 @@ function isBrightArea(areaId: string): boolean {
+   return areaId === '1' || areaId === '2';
+ }
+ 
++type InteractResult = { action: string; detail: string };
++const besideLid = BURIAL_SARCOPHAGUS.lidRestCentre;
++const pushEdge: Vec3 = [besideLid[0] - BURIAL_SARCOPHAGUS.lidSize[0] / 2, besideLid[1], besideLid[2]];
++const burialHolder = IRON_TORCH_HOLDERS.find(h => h.id === 'holder_sarcophagus')!;
++
++/** One deliberate input, one action. Never infer a lift from proximity or lid motion. */
++function interactBurial(sim: WalkSimulation, n: LiveNumbers, pos: Vec3, by?: LiveHand): InteractResult | null {
++  if (!pos.every((v, i) => v >= BURIAL_BOUNDS.min[i] && v <= BURIAL_BOUNDS.max[i])) return null;
++  const { walker: w, tools, mechanisms: m } = sim.state;
++  const inv = tools.inventory;
++  const origin = by?.at ?? [pos[0], pos[1] + RIDE_HEIGHT_M, pos[2]];
++  function near(p: readonly number[], desktopReach: number): boolean {
++    if (Math.hypot(p[0] - origin[0], p[1] - origin[1], p[2] - origin[2]) > (by ? HAND_REACH_M : desktopReach)) return false;
++    if (by) return true;
++    // E and click use what the player faces. A short press is not a reach behind the back.
++    const dx = p[0] - w.x, dy = p[1] - w.eyeY, dz = p[2] - w.z;
++    const c = Math.cos(w.pitch);
++    return -Math.sin(w.yaw) * c * dx + Math.sin(w.pitch) * dy - Math.cos(w.yaw) * c * dz >= 0.35 * Math.hypot(dx, dy, dz);
++  }
++  const held = (id: ToolId) => inv[id].location === 'main_hand' || inv[id].location === 'other_hand';
++  const sync = () => stepToolSystem(tools, 0, pos, n.eyeHeightM, false);
++  const blocked = (detail: string) => ({ action: 'burial_blocked', detail });
++
++  if (!m.burialOilLit) {
++    for (const trough of [BURIAL_FIRE_TROUGHS.leftShort, BURIAL_FIRE_TROUGHS.rightShort]) {
++      // Use the surface of the short oil tray, not a point on the far wall or the walker's feet.
++      const point: Vec3 = [0, trough.centre[1] + 0.105, 0];
++      for (const axis of [0, 2] as const) {
++        const half = (trough.size[axis] - 0.18) / 2;
++        point[axis] = Math.max(trough.centre[axis] - half, Math.min(trough.centre[axis] + half, origin[axis]));
++      }
++      if (!near(point, 1.35)) continue;
++      if (!held('torch') || !inv.torch.lit || (by && inv.torch.location !== (by.hand === 'main' ? 'main_hand' : 'other_hand'))) {
++        return blocked('Touch the oil with the lit torch in your hand');
++      }
++      m.burialOilLit = true;
++      sim.enterRouteState('burial_lit');
++      return { action: 'light_burial_oil', detail: 'Fire runs through the burial chamber oil channels' };
++    }
++  }
++
++  if (!m.sarcophagusUnlocked && near(BURIAL_SARCOPHAGUS.lockCentre, 1.25)) {
++    if (!m.burialOilLit) return blocked('Light the burial oil before working the lock');
++    if (!checkTransitionTools('burial_lit', 'unlock_sarcophagus', inv, false).allowed) return blocked('The sarcophagus needs the key');
++    m.sarcophagusUnlocked = true;
++    sim.enterRouteState('burial_unlocked');
++    return { action: 'unlock_sarcophagus', detail: 'Turned the carried key in the foot lock' };
++  }
++
++  if (!m.maskLifted && m.sarcophagusLidOpenProgress === 0 && near(pushEdge, 1.25)) {
++    if (!m.sarcophagusUnlocked) return blocked('The lid is locked');
++    if (ALL_TOOL_IDS.some(held)) {
++      // Tracked hands use their normal release on the belt or holder. Desktop has just E and Q:
++      // E beside the box sets the torch in the stand and stows only tools actually in hand.
++      if (by) return blocked('Free both hands before pushing');
++      if (held('torch')) {
++        if (Math.hypot(burialHolder.position[0] - origin[0], burialHolder.position[1] - origin[1], burialHolder.position[2] - origin[2]) > 1.5) {
++          return blocked('Step beside the iron torch holder or drop the torch');
++        }
++        placeTorchInHolder(tools, burialHolder.id);
++      }
++      for (const id of ALL_TOOL_IDS) if (held(id)) holsterTool(tools, id);
++      sync();
++      return { action: 'free_burial_hands', detail: 'Put down the carried tools for the two-handed push' };
++    }
++    m.sarcophagusLidOpenProgress = 0.01;
++    return { action: 'push_sarcophagus_lid', detail: 'Pushed the granite lid; it is sliding aside' };
++  }
++
++  if (!m.maskLifted && inv.mask.location === 'sarcophagus' && near(BURIAL_MASK.centre, 1.6)) {
++    if (!m.sarcophagusUnlocked || m.sarcophagusLidOpenProgress < 1) return blocked('The mask is still under the lid');
++    if (by?.useOnly || (by && by.hand !== 'main') || ALL_TOOL_IDS.some(id => inv[id].location === 'main_hand')) {
++      return blocked('Lift the mask with your free main hand');
++    }
++    if (!sim.liftMaskFromSarcophagus()) return null;
++    sim.enterRouteState('escape_burial_start');
++    sync();
++    return { action: 'lift_mask', detail: 'Lifted the exposed mask; the first shudder begins' };
++  }
++  if (!by && m.maskLifted && tools.torchHolderId === burialHolder.id && near(burialHolder.position, 1.25)) {
++    takeTorchFromHolder(tools, 'other');
++    sync();
++    return { action: 'pickup', detail: 'Took the torch from its stand' };
++  }
++  return null;
++}
++
+ /**
+  * A press that picks up or uses: the nearest thing in reach is taken, or the torch is lit at the camp's lamp,
+  * or the door seal is tried. With a hand, reach is measured from the hand and the thing goes to that hand.
+@@ -163,6 +251,8 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
+     let bestDist = by ? HAND_REACH_M : 3.2;
+     for (const id of ALL_TOOL_IDS) {
+       const t = s.tools.inventory[id];
++      // A mask still on the body belongs to the lid interaction; a dropped mask is a normal pickup.
++      if (id === 'mask' && t.location === 'sarcophagus') continue;
+       const lying = t.location === 'camp_crate' || t.location === 'ground' || t.location === 'pedestal' || t.location === 'sarcophagus';
+       // A hand also takes a thing back from where it rides: the belt, the satchel, an iron holder.
+       const riding = Boolean(by) && (t.location === 'rides_at' || t.location === 'door_seal_holder');
+@@ -249,7 +339,7 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
+     }
+   }
+ 
+-  return { action: 'none', detail: 'Nothing within reach' };
++  return interactBurial(sim, n, pos, by) ?? { action: 'none', detail: 'Nothing within reach' };
+ }
+ 
+ /**
+diff --git a/src/walk/simulation.ts b/src/walk/simulation.ts
+index 15c2653fdb10c89bcf7edb363d89b212d6915bb4..987677813d6628da8c0a224094b75ab040fb940c 100644
+--- a/src/walk/simulation.ts
++++ b/src/walk/simulation.ts
+@@ -264,6 +264,27 @@ export class WalkSimulation {
+     });
+   }
+ 
++  /** Record a reached route state without moving the player or advancing the clock. */
++  enterRouteState(id: string): void {
++    const node = STATE_NODES.get(id);
++    if (node) this.recordAreaAndState(node);
++  }
++
++  /** The first lift is distinct from picking the same mask back up off the floor. */
++  liftMaskFromSarcophagus(): boolean {
++    const { mechanisms: m, tools } = this.state;
++    if (!m.sarcophagusUnlocked || m.sarcophagusLidOpenProgress < 1) return false;
++    if (m.maskLifted || m.escapeActive || tools.inventory.mask.location !== 'sarcophagus') return false;
++    const pry = tools.inventory.prybar.location;
++    if (pry === 'main_hand' || pry === 'other_hand') holsterTool(tools, 'prybar');
++    pickUpTool(tools, 'mask', 'main');
++    m.maskLifted = true;
++    m.escapeActive = true;
++    m.escapeFurthestRoom = 'burial';
++    m.escapeRoomEntrySandM.burial = 0;
++    return true;
++  }
++
+   private isWalkerOnEscapeBridgeSpan(): boolean {
+     if (!this.state.mechanisms.escapeActive) return false;
+     const z = this.state.walker.z;
+@@ -339,7 +360,11 @@ export class WalkSimulation {
+     const onBridgeSpan = this.isWalkerOnEscapeBridgeSpan();
+ 
+     // Advance mechanisms
++    const lidWasMoving = m.sarcophagusLidOpenProgress > 0 && m.sarcophagusLidOpenProgress < 1;
+     stepMechanisms(m, this.dt, s.elapsedSeconds, walkerPos, s.walker.movingTowardExit, onBridgeSpan);
++    if (lidWasMoving && m.sarcophagusLidOpenProgress === 1 && s.stateId === 'burial_unlocked') {
++      this.enterRouteState('burial_lid_open');
++    }
+ 
+     // Advance tool timers & floating messages
+     const isBrightOutside = s.areaId === '1' || s.areaId === '2';
+@@ -756,12 +781,7 @@ export class WalkSimulation {
+         m.sarcophagusLidOpenProgress = 0.01;
+         break;
+       case 'lift_mask':
+-        m.maskLifted = true;
+-        m.escapeActive = true;
+-        m.escapeFurthestRoom = 'burial';
+-        m.escapeRoomEntrySandM.burial = 0;
+-        holsterTool(s.tools, 'prybar');
+-        pickUpTool(s.tools, 'mask', 'main');
++        if (!this.liftMaskFromSarcophagus()) return false;
+         break;
+       case 'transition_state':
+         break;
+@@ -769,10 +789,7 @@ export class WalkSimulation {
+         break;
+     }
+ 
+-    if (cmd.targetStateId) {
+-      const node = STATE_NODES.get(cmd.targetStateId);
+-      if (node) this.recordAreaAndState(node);
+-    }
++    if (cmd.targetStateId) this.enterRouteState(cmd.targetStateId);
+     this.stepOneTick();
+     return true;
+   }

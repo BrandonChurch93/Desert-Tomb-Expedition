@@ -1,33 +1,34 @@
 Decision needed: None
 The build keeps running.
 
-Status 202 · December 7, 1:35 AM MT · Phase 3: gallery look sample, in progress. The revised pry-bar swing registered a hit in the saved test. Whether a player can see it at normal speed is still unknown; the playable build is unchanged.
+Status 203 · December 7, 2:09 AM MT · Phase 3: Gallery of Kings. The desktop trial registered a hit, but the scorpion gives no clear reaction. The playable build is unchanged. This report passed 30 minutes while I verified the burial patch and recorded the gallery evidence.
 
 What landed:
-- MEASURED: At a steady 30 fps, either sampling pattern includes one contact pose, 283 or 300 milliseconds after the swing began.
-- MEASURED: The pry bar hit the claw once. They still overlapped during recovery without another hit. Level aim and the sideways trial both missed.
-- UNKNOWN: A slow frame could skip both forward-contact poses. The test produced no frames, so it neither showed the hit nor demonstrated a dropped frame.
+- MEASURED: From a staged start, a click hit the scorpion’s left claw. After a sidestep, the next swing missed; the count stayed at one.
+- MEASURED: In the clip, the dark pry bar blends into the shell at contact. The end of the right forearm is visible during both swings.
+- MEASURED: The locked lid blocked mask pickup in tests. Lifting the exposed mask started escape once; dropping and recovering it didn’t restart escape.
+- MEASURED: The finish trial darkened the distant statues. The crowned king on the left still looks pale beside the others in the same light.
 
-Attached: Desert Tomb Expedition - Status 202 - Pry Bar Contact at 30 fps. No new screenshots or video; the last pictures and silent preview were delivered with Status 199.
+Attached: Work in Progress 3834–3835, “Far Kings, Original Finish” and “Far Kings, Finish Trial”; 3836, “Pry Bar Hit and Miss” (silent clip); 3837–3838, “Pry Bar Hit” and “Pry Bar Miss”.
 
 Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look sample | In progress | Gallery comparisons, short clip and human-motion test |
+| 3 · Gallery look sample | In progress | Gallery comparisons, short clip and hand-motion test |
 | 4 · Remaining places, creature and tools | Pending | Each finished unit beside its reference |
-| 5 · Sound | Paused at your request | Samplers if you resume audio |
-| 6 · Whole experience | Pending | Playable review, full preview and reference comparisons |
+| 5 · Sound | Paused at your request | New samplers only if you resume audio |
+| 6 · Whole experience | Pending | Playable review and full preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Next: record the grip, hit, deliberate miss and recovery in ordinary room light. Capture was blocked by storage; the passage to burial stays open.
-- Last ordinary walk: no torches lit, three strikes missed, and the mask came through the locked lid. No escape began.
-- Distant gallery bays, slab, oil, key, carried mask and blade timing still need checks in play.
-- UNKNOWN: project score, lowest-scoring scene and completion ETA. Target 9, minimum 7. Stand-ins remain: 0 clear, 0 parked, 0 Accepted by Brandon.
+- Make the hit visible at normal speed and cover the forearm end. The passage to burial stays open; the trial did not show defeat.
+- MEASURED: 40/40 automated tests passed. They don’t show a player lighting the oil, using the key, opening the lid, carrying the mask and escaping.
+- Match the pale king to the rest of the gallery. Check the slab and blade timing in ordinary play.
+- UNKNOWN: quality score, lowest-scoring scene and completion date. Target 9, minimum 7. Stand-ins remain: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-MEASURED at 1:27 AM MT: 42.15 of 72 quality hours used; 29.85 remain before review. This is a review checkpoint, not a delivery estimate.
+Quality clock · MEASURED at 1:42 AM MT: 42.40 of 72 hours used; 29.60 remain before the graphics review. That is a review interval, not a delivery estimate.
 
-Renders / ElevenLabs credits: MEASURED: 0 new renders and 0 credits this status. STATED: last recorded audio spend was 2,085 of 3,000; audio remains paused.
+Renders / ElevenLabs credits: MEASURED: two matched gallery views and a 3.20-second encounter clip at 30 fps; no full-film render. Zero new ElevenLabs credits. STATED: 2,085 of 3,000 previously used. Audio remains paused.
 
-Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 202 timing report](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/scorpion/desktop-prybar-timing-status202/README.md) · [Last ordinary desktop walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md)
+Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Gallery swing evidence](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/scorpion/desktop-prybar-capture-status203) · [Burial patch and test results](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/burial/mask-lid-status203) · [Far kings comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/gallery/far-kings-status203)

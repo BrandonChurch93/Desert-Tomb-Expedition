@@ -1,0 +1,2499 @@
+{
+  "loadSummary": {
+    "mode": "live",
+    "sceneKind": "blockout",
+    "tickHz": 60,
+    "captureFps": 30,
+    "maxCatchUpTicks": 4,
+    "fov": 42.99566141876367,
+    "aspect": 1.7777777777777777,
+    "format": {
+      "width": 640,
+      "height": 360,
+      "fps": 30
+    }
+  },
+  "preCheck": {
+    "tick": 239,
+    "areaId": "7",
+    "walker": {
+      "x": 0.561,
+      "y": -3.5,
+      "z": -96.765,
+      "yaw": 0.232,
+      "pitch": 0,
+      "eyeY": -1.85,
+      "moving": false,
+      "running": false,
+      "speedScale": 1,
+      "movingTowardExit": false
+    },
+    "inv": {
+      "torch": {
+        "id": "torch",
+        "location": "other_hand",
+        "everPickedUp": true,
+        "droppedElapsedS": 0,
+        "unreachableElapsedS": 0,
+        "distanceM": 0,
+        "farReminderShown": false,
+        "farReminderElapsedS": 0,
+        "lit": true,
+        "lastHand": "other"
+      },
+      "prybar": {
+        "id": "prybar",
+        "location": "rides_at",
+        "everPickedUp": true,
+        "droppedElapsedS": 0,
+        "unreachableElapsedS": 0,
+        "distanceM": 0,
+        "farReminderShown": false,
+        "farReminderElapsedS": 0,
+        "lit": false,
+        "lastHand": "main"
+      },
+      "key": {
+        "id": "key",
+        "location": "main_hand",
+        "everPickedUp": true,
+        "droppedElapsedS": 0,
+        "unreachableElapsedS": 0,
+        "distanceM": 0,
+        "farReminderShown": false,
+        "farReminderElapsedS": 0,
+        "lit": false,
+        "lastHand": "main"
+      }
+    },
+    "scorpionEmerged": true,
+    "scorpionHitsTaken": 0,
+    "scorpionPosition": [
+      -0.026852152177949343,
+      -2.93715918575389,
+      -98.84303185769743
+    ],
+    "noteDisplay": "none",
+    "xrBtnPresent": false,
+    "customCamera": null
+  },
+  "totalFrames": 96,
+  "errors": [],
+  "events": [
+    {
+      "tick": 332,
+      "type": "mechanism",
+      "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+    }
+  ],
+  "telemetry": [
+    {
+      "frame": 0,
+      "tick": 241,
+      "elapsedS": 4.0167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "rides_at",
+      "torchLit": true,
+      "handsVisible": false,
+      "barVisible": false,
+      "barMounted": false,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "pre_draw"
+    },
+    {
+      "frame": 1,
+      "tick": 243,
+      "elapsedS": 4.05,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "rides_at",
+      "torchLit": true,
+      "handsVisible": false,
+      "barVisible": false,
+      "barMounted": false,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "pre_draw"
+    },
+    {
+      "frame": 2,
+      "tick": 245,
+      "elapsedS": 4.0833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "rides_at",
+      "torchLit": true,
+      "handsVisible": false,
+      "barVisible": false,
+      "barMounted": false,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "pre_draw"
+    },
+    {
+      "frame": 3,
+      "tick": 247,
+      "elapsedS": 4.1167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "rides_at",
+      "torchLit": true,
+      "handsVisible": false,
+      "barVisible": false,
+      "barMounted": false,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "pre_draw"
+    },
+    {
+      "frame": 4,
+      "tick": 249,
+      "elapsedS": 4.15,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "rides_at",
+      "torchLit": true,
+      "handsVisible": false,
+      "barVisible": false,
+      "barMounted": false,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "pre_draw"
+    },
+    {
+      "frame": 5,
+      "tick": 251,
+      "elapsedS": 4.1833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "rides_at",
+      "torchLit": true,
+      "handsVisible": false,
+      "barVisible": false,
+      "barMounted": false,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "pre_draw"
+    },
+    {
+      "frame": 6,
+      "tick": 253,
+      "elapsedS": 4.2167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "rides_at",
+      "torchLit": true,
+      "handsVisible": false,
+      "barVisible": false,
+      "barMounted": false,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "pre_draw"
+    },
+    {
+      "frame": 7,
+      "tick": 255,
+      "elapsedS": 4.25,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "rides_at",
+      "torchLit": true,
+      "handsVisible": false,
+      "barVisible": false,
+      "barMounted": false,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "pre_draw"
+    },
+    {
+      "frame": 8,
+      "tick": 257,
+      "elapsedS": 4.2833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "draw"
+    },
+    {
+      "frame": 9,
+      "tick": 259,
+      "elapsedS": 4.3167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "draw"
+    },
+    {
+      "frame": 10,
+      "tick": 261,
+      "elapsedS": 4.35,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "draw"
+    },
+    {
+      "frame": 11,
+      "tick": 263,
+      "elapsedS": 4.3833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "draw"
+    },
+    {
+      "frame": 12,
+      "tick": 265,
+      "elapsedS": 4.4167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "draw"
+    },
+    {
+      "frame": 13,
+      "tick": 267,
+      "elapsedS": 4.45,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "draw"
+    },
+    {
+      "frame": 14,
+      "tick": 269,
+      "elapsedS": 4.4833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "drawn_level"
+    },
+    {
+      "frame": 15,
+      "tick": 271,
+      "elapsedS": 4.5167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "drawn_level"
+    },
+    {
+      "frame": 16,
+      "tick": 273,
+      "elapsedS": 4.55,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "drawn_level"
+    },
+    {
+      "frame": 17,
+      "tick": 275,
+      "elapsedS": 4.5833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "drawn_level"
+    },
+    {
+      "frame": 18,
+      "tick": 277,
+      "elapsedS": 4.6167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "drawn_level"
+    },
+    {
+      "frame": 19,
+      "tick": 279,
+      "elapsedS": 4.65,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "drawn_level"
+    },
+    {
+      "frame": 20,
+      "tick": 281,
+      "elapsedS": 4.6833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "drawn_level"
+    },
+    {
+      "frame": 21,
+      "tick": 283,
+      "elapsedS": 4.7167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "drawn_level"
+    },
+    {
+      "frame": 22,
+      "tick": 285,
+      "elapsedS": 4.75,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "drawn_level"
+    },
+    {
+      "frame": 23,
+      "tick": 287,
+      "elapsedS": 4.7833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.05
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aim_drag"
+    },
+    {
+      "frame": 24,
+      "tick": 289,
+      "elapsedS": 4.8167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.1
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aim_drag"
+    },
+    {
+      "frame": 25,
+      "tick": 291,
+      "elapsedS": 4.85,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.15
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aim_drag"
+    },
+    {
+      "frame": 26,
+      "tick": 293,
+      "elapsedS": 4.8833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.2
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aim_drag"
+    },
+    {
+      "frame": 27,
+      "tick": 295,
+      "elapsedS": 4.9167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.25
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aim_drag"
+    },
+    {
+      "frame": 28,
+      "tick": 297,
+      "elapsedS": 4.95,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.3
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aim_drag"
+    },
+    {
+      "frame": 29,
+      "tick": 299,
+      "elapsedS": 4.9833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.35
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aim_drag"
+    },
+    {
+      "frame": 30,
+      "tick": 301,
+      "elapsedS": 5.0167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.4
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aim_drag"
+    },
+    {
+      "frame": 31,
+      "tick": 303,
+      "elapsedS": 5.05,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.45
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aim_drag"
+    },
+    {
+      "frame": 32,
+      "tick": 305,
+      "elapsedS": 5.0833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aim_drag"
+    },
+    {
+      "frame": 33,
+      "tick": 307,
+      "elapsedS": 5.1167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aimed_hold"
+    },
+    {
+      "frame": 34,
+      "tick": 309,
+      "elapsedS": 5.15,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aimed_hold"
+    },
+    {
+      "frame": 35,
+      "tick": 311,
+      "elapsedS": 5.1833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aimed_hold"
+    },
+    {
+      "frame": 36,
+      "tick": 313,
+      "elapsedS": 5.2167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aimed_hold"
+    },
+    {
+      "frame": 37,
+      "tick": 315,
+      "elapsedS": 5.25,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "aimed_hold"
+    },
+    {
+      "frame": 38,
+      "tick": 317,
+      "elapsedS": 5.2833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "hit_windup"
+    },
+    {
+      "frame": 39,
+      "tick": 319,
+      "elapsedS": 5.3167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "hit_windup"
+    },
+    {
+      "frame": 40,
+      "tick": 321,
+      "elapsedS": 5.35,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "hit_windup"
+    },
+    {
+      "frame": 41,
+      "tick": 323,
+      "elapsedS": 5.3833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "hiss",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "hit_windup"
+    },
+    {
+      "frame": 42,
+      "tick": 325,
+      "elapsedS": 5.4167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "strike",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "hit_drive"
+    },
+    {
+      "frame": 43,
+      "tick": 327,
+      "elapsedS": 5.45,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "strike",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "hit_drive"
+    },
+    {
+      "frame": 44,
+      "tick": 329,
+      "elapsedS": 5.4833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "strike",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "hit_drive"
+    },
+    {
+      "frame": 45,
+      "tick": 331,
+      "elapsedS": 5.5167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "strike",
+      "scorpionHits": 0,
+      "scorpionDefeated": false,
+      "eventsCount": 0,
+      "lastEvent": null,
+      "phase": "hit_drive"
+    },
+    {
+      "frame": 46,
+      "tick": 333,
+      "elapsedS": 5.55,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "strike",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_drive"
+    },
+    {
+      "frame": 47,
+      "tick": 335,
+      "elapsedS": 5.5833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "strike",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_drive"
+    },
+    {
+      "frame": 48,
+      "tick": 337,
+      "elapsedS": 5.6167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "strike",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_recover"
+    },
+    {
+      "frame": 49,
+      "tick": 339,
+      "elapsedS": 5.65,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "strike",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_recover"
+    },
+    {
+      "frame": 50,
+      "tick": 341,
+      "elapsedS": 5.6833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "strike",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_recover"
+    },
+    {
+      "frame": 51,
+      "tick": 343,
+      "elapsedS": 5.7167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "strike",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_recover"
+    },
+    {
+      "frame": 52,
+      "tick": 345,
+      "elapsedS": 5.75,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "strike",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_recover"
+    },
+    {
+      "frame": 53,
+      "tick": 347,
+      "elapsedS": 5.7833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_recover"
+    },
+    {
+      "frame": 54,
+      "tick": 349,
+      "elapsedS": 5.8167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_recover"
+    },
+    {
+      "frame": 55,
+      "tick": 351,
+      "elapsedS": 5.85,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_recover"
+    },
+    {
+      "frame": 56,
+      "tick": 353,
+      "elapsedS": 5.8833,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_recover"
+    },
+    {
+      "frame": 57,
+      "tick": 355,
+      "elapsedS": 5.9167,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_settled"
+    },
+    {
+      "frame": 58,
+      "tick": 358,
+      "elapsedS": 5.9667,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_settled"
+    },
+    {
+      "frame": 59,
+      "tick": 360,
+      "elapsedS": 6,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_settled"
+    },
+    {
+      "frame": 60,
+      "tick": 362,
+      "elapsedS": 6.0333,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_settled"
+    },
+    {
+      "frame": 61,
+      "tick": 364,
+      "elapsedS": 6.0667,
+      "walker": {
+        "x": 0.561,
+        "y": -3.5,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "hit_settled"
+    },
+    {
+      "frame": 62,
+      "tick": 366,
+      "elapsedS": 6.1,
+      "walker": {
+        "x": 0.6032,
+        "y": -3.5,
+        "z": -96.775,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "sidestep_right"
+    },
+    {
+      "frame": 63,
+      "tick": 368,
+      "elapsedS": 6.1333,
+      "walker": {
+        "x": 0.6453,
+        "y": -3.5,
+        "z": -96.7849,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "sidestep_right"
+    },
+    {
+      "frame": 64,
+      "tick": 370,
+      "elapsedS": 6.1667,
+      "walker": {
+        "x": 0.6875,
+        "y": -3.5,
+        "z": -96.7949,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "sidestep_right"
+    },
+    {
+      "frame": 65,
+      "tick": 372,
+      "elapsedS": 6.2,
+      "walker": {
+        "x": 0.7297,
+        "y": -3.5,
+        "z": -96.8049,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "sidestep_right"
+    },
+    {
+      "frame": 66,
+      "tick": 374,
+      "elapsedS": 6.2333,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "sidestep_right"
+    },
+    {
+      "frame": 67,
+      "tick": 376,
+      "elapsedS": 6.2667,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_hold"
+    },
+    {
+      "frame": 68,
+      "tick": 378,
+      "elapsedS": 6.3,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_hold"
+    },
+    {
+      "frame": 69,
+      "tick": 380,
+      "elapsedS": 6.3333,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_hold"
+    },
+    {
+      "frame": 70,
+      "tick": 382,
+      "elapsedS": 6.3667,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_hold"
+    },
+    {
+      "frame": 71,
+      "tick": 384,
+      "elapsedS": 6.4,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_hold"
+    },
+    {
+      "frame": 72,
+      "tick": 386,
+      "elapsedS": 6.4333,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_windup"
+    },
+    {
+      "frame": 73,
+      "tick": 388,
+      "elapsedS": 6.4667,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_windup"
+    },
+    {
+      "frame": 74,
+      "tick": 390,
+      "elapsedS": 6.5,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_windup"
+    },
+    {
+      "frame": 75,
+      "tick": 392,
+      "elapsedS": 6.5333,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_windup"
+    },
+    {
+      "frame": 76,
+      "tick": 394,
+      "elapsedS": 6.5667,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_drive"
+    },
+    {
+      "frame": 77,
+      "tick": 396,
+      "elapsedS": 6.6,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_drive"
+    },
+    {
+      "frame": 78,
+      "tick": 398,
+      "elapsedS": 6.6333,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_drive"
+    },
+    {
+      "frame": 79,
+      "tick": 400,
+      "elapsedS": 6.6667,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_drive"
+    },
+    {
+      "frame": 80,
+      "tick": 402,
+      "elapsedS": 6.7,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_drive"
+    },
+    {
+      "frame": 81,
+      "tick": 404,
+      "elapsedS": 6.7333,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_drive"
+    },
+    {
+      "frame": 82,
+      "tick": 406,
+      "elapsedS": 6.7667,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_recover"
+    },
+    {
+      "frame": 83,
+      "tick": 408,
+      "elapsedS": 6.8,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_recover"
+    },
+    {
+      "frame": 84,
+      "tick": 410,
+      "elapsedS": 6.8333,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_recover"
+    },
+    {
+      "frame": 85,
+      "tick": 412,
+      "elapsedS": 6.8667,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_recover"
+    },
+    {
+      "frame": 86,
+      "tick": 414,
+      "elapsedS": 6.9,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_recover"
+    },
+    {
+      "frame": 87,
+      "tick": 416,
+      "elapsedS": 6.9333,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_recover"
+    },
+    {
+      "frame": 88,
+      "tick": 418,
+      "elapsedS": 6.9667,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_recover"
+    },
+    {
+      "frame": 89,
+      "tick": 420,
+      "elapsedS": 7,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_recover"
+    },
+    {
+      "frame": 90,
+      "tick": 422,
+      "elapsedS": 7.0333,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_recover"
+    },
+    {
+      "frame": 91,
+      "tick": 424,
+      "elapsedS": 7.0667,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_settled"
+    },
+    {
+      "frame": 92,
+      "tick": 426,
+      "elapsedS": 7.1,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_settled"
+    },
+    {
+      "frame": 93,
+      "tick": 428,
+      "elapsedS": 7.1333,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_settled"
+    },
+    {
+      "frame": 94,
+      "tick": 430,
+      "elapsedS": 7.1667,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_settled"
+    },
+    {
+      "frame": 95,
+      "tick": 432,
+      "elapsedS": 7.2,
+      "walker": {
+        "x": 0.7719,
+        "y": -3.5,
+        "z": -96.8148,
+        "yaw": 0.232,
+        "pitch": -0.5
+      },
+      "prybarLoc": "main_hand",
+      "torchLit": true,
+      "handsVisible": true,
+      "barVisible": true,
+      "barMounted": true,
+      "scorpionPose": "rest",
+      "scorpionHits": 1,
+      "scorpionDefeated": false,
+      "eventsCount": 1,
+      "lastEvent": {
+        "tick": 332,
+        "type": "mechanism",
+        "detail": "Desktop pry bar: 1 touched scorpion_claw_upper_mesh_L"
+      },
+      "phase": "miss_settled"
+    }
+  ]
+}
