@@ -1,0 +1,5676 @@
+{
+  "version": 2,
+  "gameplayVerified": false,
+  "animatedPoseTested": false,
+  "installed": false,
+  "passedFixedPose": false,
+  "method": "Fixed emerged hero geometry; all touching convex parts constrain the remaining displacement at the live moveTo call. Independently audit each accepted subsegment against clipped model triangles. Node only.",
+  "seed": 1922,
+  "glbSha256": "9271b7daecd1cd89485c83a8eb1481fdc589cea91db91df8dcbcd9f3e85c15c8",
+  "tickHz": 60,
+  "walkMps": 1.3,
+  "runMps": 2.6,
+  "radiusM": 0.2,
+  "activeParts": 30,
+  "retainedLayoutColliders": 263,
+  "toleranceM": 0.000002,
+  "touchBandM": 5e-7,
+  "backoffM": 1e-8,
+  "checks": {
+    "firstContactMatches": 12,
+    "firstContactComparisons": 12,
+    "openLanePasses": 4,
+    "openLaneCases": 4,
+    "maximumSweptMeshPenetrationM": 0,
+    "minimumHullGapM": 0,
+    "maximumStepExcessM": 0,
+    "burialRoundTrips": 2,
+    "setbackCount": 0,
+    "auditedSegments": 5374,
+    "overlapSegments": 0,
+    "iterationLimitTicks": 0
+  },
+  "controls": {
+    "junction": true,
+    "diagonal": false,
+    "nearMiss": true,
+    "roomOnly": true,
+    "rightClaws": true
+  },
+  "priorChecks": [
+    {
+      "name": "front",
+      "speed": "walk",
+      "match": true,
+      "firstDistanceDeltaM": 0.0000025
+    },
+    {
+      "name": "diagonal",
+      "speed": "walk",
+      "match": true,
+      "firstDistanceDeltaM": -3e-7
+    },
+    {
+      "name": "leftLaneIn",
+      "speed": "walk",
+      "match": true,
+      "firstDistanceDeltaM": null
+    },
+    {
+      "name": "leftLaneOut",
+      "speed": "walk",
+      "match": true,
+      "firstDistanceDeltaM": null
+    },
+    {
+      "name": "rightLaneIn",
+      "speed": "walk",
+      "match": true,
+      "firstDistanceDeltaM": -0.0000032
+    },
+    {
+      "name": "rightLaneOut",
+      "speed": "walk",
+      "match": true,
+      "firstDistanceDeltaM": -0.0000032
+    },
+    {
+      "name": "front",
+      "speed": "run",
+      "match": true,
+      "firstDistanceDeltaM": 0.0000025
+    },
+    {
+      "name": "diagonal",
+      "speed": "run",
+      "match": true,
+      "firstDistanceDeltaM": -3e-7
+    },
+    {
+      "name": "leftLaneIn",
+      "speed": "run",
+      "match": true,
+      "firstDistanceDeltaM": null
+    },
+    {
+      "name": "leftLaneOut",
+      "speed": "run",
+      "match": true,
+      "firstDistanceDeltaM": null
+    },
+    {
+      "name": "rightLaneIn",
+      "speed": "run",
+      "match": true,
+      "firstDistanceDeltaM": -0.0000032
+    },
+    {
+      "name": "rightLaneOut",
+      "speed": "run",
+      "match": true,
+      "firstDistanceDeltaM": -0.0000032
+    }
+  ],
+  "cases": [
+    {
+      "name": "front",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 168,
+      "stepM": 0.0216667,
+      "start": [
+        0,
+        -95.8
+      ],
+      "endOfHold": [
+        0.0847691,
+        -97.6273003
+      ],
+      "target": [
+        0,
+        -98.8
+      ],
+      "targetErrorM": 1.1757595,
+      "forwardProgressM": 1.8273003,
+      "first": {
+        "tick": 67,
+        "part": "scorpion_leg_L2_tibia_mesh",
+        "at": [
+          0,
+          -97.2349325
+        ],
+        "fromStartM": 1.4349325,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 72,
+      "parts": [
+        "scorpion_leg_L2_tibia_mesh",
+        "scorpion_leg_L2_femur_mesh",
+        "scorpion_leg_L1_femur_mesh"
+      ],
+      "postTouchTravelM": 0.406759,
+      "longestSubMillimetreHoldTicks": 52,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 176,
+      "overlapSegments": 0,
+      "maxActive": 2,
+      "peakParts": [
+        "scorpion_leg_L1_femur_mesh",
+        "scorpion_leg_L2_femur_mesh"
+      ],
+      "multiTicks": 54,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0216667,
+        "travelM": 0.65,
+        "contactTicks": 0
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0,
+      "trace": [
+        {
+          "tick": 1,
+          "input": "hold",
+          "from": [
+            0,
+            -95.8
+          ],
+          "to": [
+            0,
+            -95.8216667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 2,
+          "input": "hold",
+          "from": [
+            0,
+            -95.8216667
+          ],
+          "to": [
+            0,
+            -95.8433333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 3,
+          "input": "hold",
+          "from": [
+            0,
+            -95.8433333
+          ],
+          "to": [
+            0,
+            -95.865
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 4,
+          "input": "hold",
+          "from": [
+            0,
+            -95.865
+          ],
+          "to": [
+            0,
+            -95.8866667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 5,
+          "input": "hold",
+          "from": [
+            0,
+            -95.8866667
+          ],
+          "to": [
+            0,
+            -95.9083333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 6,
+          "input": "hold",
+          "from": [
+            0,
+            -95.9083333
+          ],
+          "to": [
+            0,
+            -95.93
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 7,
+          "input": "hold",
+          "from": [
+            0,
+            -95.93
+          ],
+          "to": [
+            0,
+            -95.9516667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 8,
+          "input": "hold",
+          "from": [
+            0,
+            -95.9516667
+          ],
+          "to": [
+            0,
+            -95.9733333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 9,
+          "input": "hold",
+          "from": [
+            0,
+            -95.9733333
+          ],
+          "to": [
+            0,
+            -95.995
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 10,
+          "input": "hold",
+          "from": [
+            0,
+            -95.995
+          ],
+          "to": [
+            0,
+            -96.0166667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 11,
+          "input": "hold",
+          "from": [
+            0,
+            -96.0166667
+          ],
+          "to": [
+            0,
+            -96.0383333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 12,
+          "input": "hold",
+          "from": [
+            0,
+            -96.0383333
+          ],
+          "to": [
+            0,
+            -96.06
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 13,
+          "input": "hold",
+          "from": [
+            0,
+            -96.06
+          ],
+          "to": [
+            0,
+            -96.0816667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 14,
+          "input": "hold",
+          "from": [
+            0,
+            -96.0816667
+          ],
+          "to": [
+            0,
+            -96.1033333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 15,
+          "input": "hold",
+          "from": [
+            0,
+            -96.1033333
+          ],
+          "to": [
+            0,
+            -96.125
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 16,
+          "input": "hold",
+          "from": [
+            0,
+            -96.125
+          ],
+          "to": [
+            0,
+            -96.1466667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 17,
+          "input": "hold",
+          "from": [
+            0,
+            -96.1466667
+          ],
+          "to": [
+            0,
+            -96.1683333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 18,
+          "input": "hold",
+          "from": [
+            0,
+            -96.1683333
+          ],
+          "to": [
+            0,
+            -96.19
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 19,
+          "input": "hold",
+          "from": [
+            0,
+            -96.19
+          ],
+          "to": [
+            0,
+            -96.2116667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 20,
+          "input": "hold",
+          "from": [
+            0,
+            -96.2116667
+          ],
+          "to": [
+            0,
+            -96.2333333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 21,
+          "input": "hold",
+          "from": [
+            0,
+            -96.2333333
+          ],
+          "to": [
+            0,
+            -96.255
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 22,
+          "input": "hold",
+          "from": [
+            0,
+            -96.255
+          ],
+          "to": [
+            0,
+            -96.2766667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 23,
+          "input": "hold",
+          "from": [
+            0,
+            -96.2766667
+          ],
+          "to": [
+            0,
+            -96.2983333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 24,
+          "input": "hold",
+          "from": [
+            0,
+            -96.2983333
+          ],
+          "to": [
+            0,
+            -96.32
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 25,
+          "input": "hold",
+          "from": [
+            0,
+            -96.32
+          ],
+          "to": [
+            0,
+            -96.3416667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 26,
+          "input": "hold",
+          "from": [
+            0,
+            -96.3416667
+          ],
+          "to": [
+            0,
+            -96.3633333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 27,
+          "input": "hold",
+          "from": [
+            0,
+            -96.3633333
+          ],
+          "to": [
+            0,
+            -96.385
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 28,
+          "input": "hold",
+          "from": [
+            0,
+            -96.385
+          ],
+          "to": [
+            0,
+            -96.4066667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 29,
+          "input": "hold",
+          "from": [
+            0,
+            -96.4066667
+          ],
+          "to": [
+            0,
+            -96.4283333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 30,
+          "input": "hold",
+          "from": [
+            0,
+            -96.4283333
+          ],
+          "to": [
+            0,
+            -96.45
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 31,
+          "input": "hold",
+          "from": [
+            0,
+            -96.45
+          ],
+          "to": [
+            0,
+            -96.4716667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 32,
+          "input": "hold",
+          "from": [
+            0,
+            -96.4716667
+          ],
+          "to": [
+            0,
+            -96.4933333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 33,
+          "input": "hold",
+          "from": [
+            0,
+            -96.4933333
+          ],
+          "to": [
+            0,
+            -96.515
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 34,
+          "input": "hold",
+          "from": [
+            0,
+            -96.515
+          ],
+          "to": [
+            0,
+            -96.5366667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 35,
+          "input": "hold",
+          "from": [
+            0,
+            -96.5366667
+          ],
+          "to": [
+            0,
+            -96.5583333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 36,
+          "input": "hold",
+          "from": [
+            0,
+            -96.5583333
+          ],
+          "to": [
+            0,
+            -96.58
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 37,
+          "input": "hold",
+          "from": [
+            0,
+            -96.58
+          ],
+          "to": [
+            0,
+            -96.6016667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 38,
+          "input": "hold",
+          "from": [
+            0,
+            -96.6016667
+          ],
+          "to": [
+            0,
+            -96.6233333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 39,
+          "input": "hold",
+          "from": [
+            0,
+            -96.6233333
+          ],
+          "to": [
+            0,
+            -96.645
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 40,
+          "input": "hold",
+          "from": [
+            0,
+            -96.645
+          ],
+          "to": [
+            0,
+            -96.6666667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 41,
+          "input": "hold",
+          "from": [
+            0,
+            -96.6666667
+          ],
+          "to": [
+            0,
+            -96.6883333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 42,
+          "input": "hold",
+          "from": [
+            0,
+            -96.6883333
+          ],
+          "to": [
+            0,
+            -96.71
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 43,
+          "input": "hold",
+          "from": [
+            0,
+            -96.71
+          ],
+          "to": [
+            0,
+            -96.7316667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 44,
+          "input": "hold",
+          "from": [
+            0,
+            -96.7316667
+          ],
+          "to": [
+            0,
+            -96.7533333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 45,
+          "input": "hold",
+          "from": [
+            0,
+            -96.7533333
+          ],
+          "to": [
+            0,
+            -96.775
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 46,
+          "input": "hold",
+          "from": [
+            0,
+            -96.775
+          ],
+          "to": [
+            0,
+            -96.7966667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 47,
+          "input": "hold",
+          "from": [
+            0,
+            -96.7966667
+          ],
+          "to": [
+            0,
+            -96.8183333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 48,
+          "input": "hold",
+          "from": [
+            0,
+            -96.8183333
+          ],
+          "to": [
+            0,
+            -96.84
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 49,
+          "input": "hold",
+          "from": [
+            0,
+            -96.84
+          ],
+          "to": [
+            0,
+            -96.8616667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 50,
+          "input": "hold",
+          "from": [
+            0,
+            -96.8616667
+          ],
+          "to": [
+            0,
+            -96.8833333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 51,
+          "input": "hold",
+          "from": [
+            0,
+            -96.8833333
+          ],
+          "to": [
+            0,
+            -96.905
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 52,
+          "input": "hold",
+          "from": [
+            0,
+            -96.905
+          ],
+          "to": [
+            0,
+            -96.9266667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 53,
+          "input": "hold",
+          "from": [
+            0,
+            -96.9266667
+          ],
+          "to": [
+            0,
+            -96.9483333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 54,
+          "input": "hold",
+          "from": [
+            0,
+            -96.9483333
+          ],
+          "to": [
+            0,
+            -96.97
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 55,
+          "input": "hold",
+          "from": [
+            0,
+            -96.97
+          ],
+          "to": [
+            0,
+            -96.9916667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 56,
+          "input": "hold",
+          "from": [
+            0,
+            -96.9916667
+          ],
+          "to": [
+            0,
+            -97.0133333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 57,
+          "input": "hold",
+          "from": [
+            0,
+            -97.0133333
+          ],
+          "to": [
+            0,
+            -97.035
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 58,
+          "input": "hold",
+          "from": [
+            0,
+            -97.035
+          ],
+          "to": [
+            0,
+            -97.0566667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 59,
+          "input": "hold",
+          "from": [
+            0,
+            -97.0566667
+          ],
+          "to": [
+            0,
+            -97.0783333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 60,
+          "input": "hold",
+          "from": [
+            0,
+            -97.0783333
+          ],
+          "to": [
+            0,
+            -97.1
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 61,
+          "input": "hold",
+          "from": [
+            0,
+            -97.1
+          ],
+          "to": [
+            0,
+            -97.1216667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 62,
+          "input": "hold",
+          "from": [
+            0,
+            -97.1216667
+          ],
+          "to": [
+            0,
+            -97.1433333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 63,
+          "input": "hold",
+          "from": [
+            0,
+            -97.1433333
+          ],
+          "to": [
+            0,
+            -97.165
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 64,
+          "input": "hold",
+          "from": [
+            0,
+            -97.165
+          ],
+          "to": [
+            0,
+            -97.1866667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 65,
+          "input": "hold",
+          "from": [
+            0,
+            -97.1866667
+          ],
+          "to": [
+            0,
+            -97.2083333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 66,
+          "input": "hold",
+          "from": [
+            0,
+            -97.2083333
+          ],
+          "to": [
+            0,
+            -97.23
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 67,
+          "input": "hold",
+          "from": [
+            0,
+            -97.23
+          ],
+          "to": [
+            0.0077645,
+            -97.2464174
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "acceptedSegments": 2,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 68,
+          "input": "hold",
+          "from": [
+            0.0077645,
+            -97.2464174
+          ],
+          "to": [
+            0.0176262,
+            -97.2615608
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "acceptedSegments": 2,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 69,
+          "input": "hold",
+          "from": [
+            0.0176262,
+            -97.2615608
+          ],
+          "to": [
+            0.0275959,
+            -97.2766326
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 70,
+          "input": "hold",
+          "from": [
+            0.0275959,
+            -97.2766326
+          ],
+          "to": [
+            0.0366377,
+            -97.2931088
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "acceptedSegments": 2,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 71,
+          "input": "hold",
+          "from": [
+            0.0366377,
+            -97.2931088
+          ],
+          "to": [
+            0.0439833,
+            -97.3114817
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "acceptedSegments": 2,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 72,
+          "input": "hold",
+          "from": [
+            0.0439833,
+            -97.3114817
+          ],
+          "to": [
+            0.0497052,
+            -97.3312514
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "acceptedSegments": 2,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 73,
+          "input": "hold",
+          "from": [
+            0.0497052,
+            -97.3312514
+          ],
+          "to": [
+            0.0533706,
+            -97.3521327
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "acceptedSegments": 2,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 74,
+          "input": "hold",
+          "from": [
+            0.0533706,
+            -97.3521327
+          ],
+          "to": [
+            0.0546347,
+            -97.3736878
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "acceptedSegments": 2,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 75,
+          "input": "hold",
+          "from": [
+            0.0546347,
+            -97.3736878
+          ],
+          "to": [
+            0.0559722,
+            -97.3951886
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 2,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 76,
+          "input": "hold",
+          "from": [
+            0.0559722,
+            -97.3951886
+          ],
+          "to": [
+            0.0586195,
+            -97.4165268
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 77,
+          "input": "hold",
+          "from": [
+            0.0586195,
+            -97.4165268
+          ],
+          "to": [
+            0.0612668,
+            -97.437865
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 78,
+          "input": "hold",
+          "from": [
+            0.0612668,
+            -97.437865
+          ],
+          "to": [
+            0.0639141,
+            -97.4592032
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 79,
+          "input": "hold",
+          "from": [
+            0.0639141,
+            -97.4592032
+          ],
+          "to": [
+            0.0665615,
+            -97.4805415
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 80,
+          "input": "hold",
+          "from": [
+            0.0665615,
+            -97.4805415
+          ],
+          "to": [
+            0.0692088,
+            -97.5018797
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 81,
+          "input": "hold",
+          "from": [
+            0.0692088,
+            -97.5018797
+          ],
+          "to": [
+            0.0718561,
+            -97.5232179
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 82,
+          "input": "hold",
+          "from": [
+            0.0718561,
+            -97.5232179
+          ],
+          "to": [
+            0.0745035,
+            -97.5445561
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 83,
+          "input": "hold",
+          "from": [
+            0.0745035,
+            -97.5445561
+          ],
+          "to": [
+            0.0771508,
+            -97.5658944
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 84,
+          "input": "hold",
+          "from": [
+            0.0771508,
+            -97.5658944
+          ],
+          "to": [
+            0.0797981,
+            -97.5872326
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 85,
+          "input": "hold",
+          "from": [
+            0.0797981,
+            -97.5872326
+          ],
+          "to": [
+            0.0824455,
+            -97.6085708
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 86,
+          "input": "hold",
+          "from": [
+            0.0824455,
+            -97.6085708
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh",
+            "scorpion_leg_L1_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 87,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 88,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 89,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 90,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 91,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 92,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 93,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 94,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 95,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 96,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 97,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 98,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 99,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 100,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 101,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 102,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 103,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 104,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 105,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 106,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 107,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 108,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 109,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 110,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 111,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 112,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 113,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 114,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 115,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 116,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 117,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 118,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 119,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 120,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 121,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 122,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 123,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 124,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 125,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 126,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 127,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 128,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 129,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 130,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 131,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 132,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 133,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 134,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 135,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 136,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 137,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 138,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 139,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6056336
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 140,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.6056336
+          ],
+          "to": [
+            0.0847691,
+            -97.5839669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 141,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.5839669
+          ],
+          "to": [
+            0.0847691,
+            -97.5623003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 142,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.5623003
+          ],
+          "to": [
+            0.0847691,
+            -97.5406336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 143,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.5406336
+          ],
+          "to": [
+            0.0847691,
+            -97.5189669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 144,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.5189669
+          ],
+          "to": [
+            0.0847691,
+            -97.4973003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 145,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.4973003
+          ],
+          "to": [
+            0.0847691,
+            -97.4756336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 146,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.4756336
+          ],
+          "to": [
+            0.0847691,
+            -97.4539669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 147,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.4539669
+          ],
+          "to": [
+            0.0847691,
+            -97.4323003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 148,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.4323003
+          ],
+          "to": [
+            0.0847691,
+            -97.4106336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 149,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.4106336
+          ],
+          "to": [
+            0.0847691,
+            -97.3889669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 150,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.3889669
+          ],
+          "to": [
+            0.0847691,
+            -97.3673003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 151,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.3673003
+          ],
+          "to": [
+            0.0847691,
+            -97.3456336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 152,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.3456336
+          ],
+          "to": [
+            0.0847691,
+            -97.3239669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 153,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.3239669
+          ],
+          "to": [
+            0.0847691,
+            -97.3023003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 154,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.3023003
+          ],
+          "to": [
+            0.0847691,
+            -97.2806336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 155,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.2806336
+          ],
+          "to": [
+            0.0847691,
+            -97.2589669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 156,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.2589669
+          ],
+          "to": [
+            0.0847691,
+            -97.2373003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 157,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.2373003
+          ],
+          "to": [
+            0.0847691,
+            -97.2156336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 158,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.2156336
+          ],
+          "to": [
+            0.0847691,
+            -97.1939669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 159,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.1939669
+          ],
+          "to": [
+            0.0847691,
+            -97.1723003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 160,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.1723003
+          ],
+          "to": [
+            0.0847691,
+            -97.1506336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 161,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.1506336
+          ],
+          "to": [
+            0.0847691,
+            -97.1289669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 162,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.1289669
+          ],
+          "to": [
+            0.0847691,
+            -97.1073003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 163,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.1073003
+          ],
+          "to": [
+            0.0847691,
+            -97.0856336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 164,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.0856336
+          ],
+          "to": [
+            0.0847691,
+            -97.0639669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 165,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.0639669
+          ],
+          "to": [
+            0.0847691,
+            -97.0423003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 166,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.0423003
+          ],
+          "to": [
+            0.0847691,
+            -97.0206336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 167,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.0206336
+          ],
+          "to": [
+            0.0847691,
+            -96.9989669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 168,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -96.9989669
+          ],
+          "to": [
+            0.0847691,
+            -96.9773003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        }
+      ]
+    },
+    {
+      "name": "diagonal",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 387,
+      "stepM": 0.0216667,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        -0.5624863,
+        -97.726398
+      ],
+      "target": [
+        2.1,
+        -101.3
+      ],
+      "targetErrorM": 4.4563959,
+      "forwardProgressM": 3.2923628,
+      "first": {
+        "tick": 136,
+        "part": "scorpion_leg_L2_tibia_mesh",
+        "at": [
+          -0.505752,
+          -97.2672886
+        ],
+        "fromStartM": 2.9375397,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 222,
+      "parts": [
+        "scorpion_leg_L2_tibia_mesh",
+        "scorpion_leg_L2_femur_mesh",
+        "scorpion_leg_L3_femur_mesh",
+        "scorpion_leg_L3_tibia_mesh"
+      ],
+      "postTouchTravelM": 0.4712078,
+      "longestSubMillimetreHoldTicks": 190,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 410,
+      "overlapSegments": 0,
+      "maxActive": 2,
+      "peakParts": [
+        "scorpion_leg_L2_femur_mesh",
+        "scorpion_leg_L3_femur_mesh"
+      ],
+      "multiTicks": 193,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0215481,
+        "travelM": 0.6464228,
+        "contactTicks": 21
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "leftLaneIn",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 300,
+      "stepM": 0.0216667,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        -2.1,
+        -101.3
+      ],
+      "target": [
+        -2.1,
+        -101.3
+      ],
+      "targetErrorM": 0,
+      "forwardProgressM": 6.5,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.5324085,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 300,
+      "overlapSegments": 0,
+      "maxActive": 0,
+      "peakParts": [],
+      "multiTicks": 0,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "leftLaneOut",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 300,
+      "stepM": 0.0216667,
+      "start": [
+        -2.1,
+        -101.3
+      ],
+      "endOfHold": [
+        -2.1,
+        -94.8
+      ],
+      "target": [
+        -2.1,
+        -94.8
+      ],
+      "targetErrorM": 0,
+      "forwardProgressM": 6.5,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.5324085,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 300,
+      "overlapSegments": 0,
+      "maxActive": 0,
+      "peakParts": [],
+      "multiTicks": 0,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "rightLaneIn",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 300,
+      "stepM": 0.0216667,
+      "start": [
+        2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        1.3296471,
+        -97.2520662
+      ],
+      "target": [
+        2.1,
+        -101.3
+      ],
+      "targetErrorM": 4.1205839,
+      "forwardProgressM": 2.4520662,
+      "first": {
+        "tick": 100,
+        "part": "scorpion_claw_forearm_mesh_L",
+        "at": [
+          2.1,
+          -96.9661268
+        ],
+        "fromStartM": 2.1661268,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 201,
+      "parts": [
+        "scorpion_claw_forearm_mesh_L",
+        "scorpion_leg_L0_tibia_mesh"
+      ],
+      "postTouchTravelM": 1.3944144,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 402,
+      "overlapSegments": 0,
+      "maxActive": 2,
+      "peakParts": [
+        "scorpion_claw_forearm_mesh_L",
+        "scorpion_leg_L0_tibia_mesh"
+      ],
+      "multiTicks": 89,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "rightLaneOut",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 300,
+      "stepM": 0.0216667,
+      "start": [
+        2.1,
+        -101.3
+      ],
+      "endOfHold": [
+        1.3267189,
+        -100.3461985
+      ],
+      "target": [
+        2.1,
+        -94.8
+      ],
+      "targetErrorM": 5.5998466,
+      "forwardProgressM": 0.9538015,
+      "first": {
+        "tick": 31,
+        "part": "scorpion_claw_forearm_mesh_R",
+        "at": [
+          2.1,
+          -100.6338732
+        ],
+        "fromStartM": 0.6661268,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 270,
+      "parts": [
+        "scorpion_claw_forearm_mesh_R",
+        "scorpion_leg_R0_tibia_mesh"
+      ],
+      "postTouchTravelM": 1.7866766,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 533,
+      "overlapSegments": 0,
+      "maxActive": 2,
+      "peakParts": [
+        "scorpion_claw_forearm_mesh_R",
+        "scorpion_leg_R0_tibia_mesh"
+      ],
+      "multiTicks": 65,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "diagonal-room-control",
+      "speed": "walk",
+      "mode": "room",
+      "ticks": 357,
+      "stepM": 0.0216667,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        2.0979035,
+        -101.2967554
+      ],
+      "target": [
+        2.1,
+        -101.3
+      ],
+      "targetErrorM": 0.003863,
+      "forwardProgressM": 7.735,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": null,
+      "maxSweptMeshPenetrationM": null,
+      "auditedSegments": 0,
+      "overlapSegments": 0,
+      "maxActive": 0,
+      "peakParts": [],
+      "multiTicks": 0,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "front",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 84,
+      "stepM": 0.0433333,
+      "start": [
+        0,
+        -95.8
+      ],
+      "endOfHold": [
+        0.0847691,
+        -97.6273003
+      ],
+      "target": [
+        0,
+        -98.8
+      ],
+      "targetErrorM": 1.1757595,
+      "forwardProgressM": 1.8273003,
+      "first": {
+        "tick": 34,
+        "part": "scorpion_leg_L2_tibia_mesh",
+        "at": [
+          0,
+          -97.2349325
+        ],
+        "fromStartM": 1.4349325,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 36,
+      "parts": [
+        "scorpion_leg_L2_tibia_mesh",
+        "scorpion_leg_L2_femur_mesh",
+        "scorpion_leg_L1_femur_mesh"
+      ],
+      "postTouchTravelM": 0.4073602,
+      "longestSubMillimetreHoldTicks": 26,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 89,
+      "overlapSegments": 0,
+      "maxActive": 2,
+      "peakParts": [
+        "scorpion_leg_L1_femur_mesh",
+        "scorpion_leg_L2_femur_mesh"
+      ],
+      "multiTicks": 28,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0433333,
+        "travelM": 0.65,
+        "contactTicks": 0
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0,
+      "trace": [
+        {
+          "tick": 1,
+          "input": "hold",
+          "from": [
+            0,
+            -95.8
+          ],
+          "to": [
+            0,
+            -95.8433333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 2,
+          "input": "hold",
+          "from": [
+            0,
+            -95.8433333
+          ],
+          "to": [
+            0,
+            -95.8866667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 3,
+          "input": "hold",
+          "from": [
+            0,
+            -95.8866667
+          ],
+          "to": [
+            0,
+            -95.93
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 4,
+          "input": "hold",
+          "from": [
+            0,
+            -95.93
+          ],
+          "to": [
+            0,
+            -95.9733333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 5,
+          "input": "hold",
+          "from": [
+            0,
+            -95.9733333
+          ],
+          "to": [
+            0,
+            -96.0166667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 6,
+          "input": "hold",
+          "from": [
+            0,
+            -96.0166667
+          ],
+          "to": [
+            0,
+            -96.06
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 7,
+          "input": "hold",
+          "from": [
+            0,
+            -96.06
+          ],
+          "to": [
+            0,
+            -96.1033333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 8,
+          "input": "hold",
+          "from": [
+            0,
+            -96.1033333
+          ],
+          "to": [
+            0,
+            -96.1466667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 9,
+          "input": "hold",
+          "from": [
+            0,
+            -96.1466667
+          ],
+          "to": [
+            0,
+            -96.19
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 10,
+          "input": "hold",
+          "from": [
+            0,
+            -96.19
+          ],
+          "to": [
+            0,
+            -96.2333333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 11,
+          "input": "hold",
+          "from": [
+            0,
+            -96.2333333
+          ],
+          "to": [
+            0,
+            -96.2766667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 12,
+          "input": "hold",
+          "from": [
+            0,
+            -96.2766667
+          ],
+          "to": [
+            0,
+            -96.32
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 13,
+          "input": "hold",
+          "from": [
+            0,
+            -96.32
+          ],
+          "to": [
+            0,
+            -96.3633333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 14,
+          "input": "hold",
+          "from": [
+            0,
+            -96.3633333
+          ],
+          "to": [
+            0,
+            -96.4066667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 15,
+          "input": "hold",
+          "from": [
+            0,
+            -96.4066667
+          ],
+          "to": [
+            0,
+            -96.45
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 16,
+          "input": "hold",
+          "from": [
+            0,
+            -96.45
+          ],
+          "to": [
+            0,
+            -96.4933333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 17,
+          "input": "hold",
+          "from": [
+            0,
+            -96.4933333
+          ],
+          "to": [
+            0,
+            -96.5366667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 18,
+          "input": "hold",
+          "from": [
+            0,
+            -96.5366667
+          ],
+          "to": [
+            0,
+            -96.58
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 19,
+          "input": "hold",
+          "from": [
+            0,
+            -96.58
+          ],
+          "to": [
+            0,
+            -96.6233333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 20,
+          "input": "hold",
+          "from": [
+            0,
+            -96.6233333
+          ],
+          "to": [
+            0,
+            -96.6666667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 21,
+          "input": "hold",
+          "from": [
+            0,
+            -96.6666667
+          ],
+          "to": [
+            0,
+            -96.71
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 22,
+          "input": "hold",
+          "from": [
+            0,
+            -96.71
+          ],
+          "to": [
+            0,
+            -96.7533333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 23,
+          "input": "hold",
+          "from": [
+            0,
+            -96.7533333
+          ],
+          "to": [
+            0,
+            -96.7966667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 24,
+          "input": "hold",
+          "from": [
+            0,
+            -96.7966667
+          ],
+          "to": [
+            0,
+            -96.84
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 25,
+          "input": "hold",
+          "from": [
+            0,
+            -96.84
+          ],
+          "to": [
+            0,
+            -96.8833333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 26,
+          "input": "hold",
+          "from": [
+            0,
+            -96.8833333
+          ],
+          "to": [
+            0,
+            -96.9266667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 27,
+          "input": "hold",
+          "from": [
+            0,
+            -96.9266667
+          ],
+          "to": [
+            0,
+            -96.97
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 28,
+          "input": "hold",
+          "from": [
+            0,
+            -96.97
+          ],
+          "to": [
+            0,
+            -97.0133333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 29,
+          "input": "hold",
+          "from": [
+            0,
+            -97.0133333
+          ],
+          "to": [
+            0,
+            -97.0566667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 30,
+          "input": "hold",
+          "from": [
+            0,
+            -97.0566667
+          ],
+          "to": [
+            0,
+            -97.1
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 31,
+          "input": "hold",
+          "from": [
+            0,
+            -97.1
+          ],
+          "to": [
+            0,
+            -97.1433333
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 32,
+          "input": "hold",
+          "from": [
+            0,
+            -97.1433333
+          ],
+          "to": [
+            0,
+            -97.1866667
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 33,
+          "input": "hold",
+          "from": [
+            0,
+            -97.1866667
+          ],
+          "to": [
+            0,
+            -97.23
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 34,
+          "input": "hold",
+          "from": [
+            0,
+            -97.23
+          ],
+          "to": [
+            0.0178176,
+            -97.2612876
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "acceptedSegments": 2,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 35,
+          "input": "hold",
+          "from": [
+            0.0178176,
+            -97.2612876
+          ],
+          "to": [
+            0.0374982,
+            -97.2916026
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "acceptedSegments": 2,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 36,
+          "input": "hold",
+          "from": [
+            0.0374982,
+            -97.2916026
+          ],
+          "to": [
+            0.0513722,
+            -97.3288914
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "acceptedSegments": 2,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 37,
+          "input": "hold",
+          "from": [
+            0.0513722,
+            -97.3288914
+          ],
+          "to": [
+            0.0560316,
+            -97.3714408
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_tibia_mesh"
+          ],
+          "acceptedSegments": 2,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 38,
+          "input": "hold",
+          "from": [
+            0.0560316,
+            -97.3714408
+          ],
+          "to": [
+            0.0583661,
+            -97.4144845
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 2,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 39,
+          "input": "hold",
+          "from": [
+            0.0583661,
+            -97.4144845
+          ],
+          "to": [
+            0.0636608,
+            -97.4571609
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 40,
+          "input": "hold",
+          "from": [
+            0.0636608,
+            -97.4571609
+          ],
+          "to": [
+            0.0689554,
+            -97.4998374
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 41,
+          "input": "hold",
+          "from": [
+            0.0689554,
+            -97.4998374
+          ],
+          "to": [
+            0.0742501,
+            -97.5425138
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 42,
+          "input": "hold",
+          "from": [
+            0.0742501,
+            -97.5425138
+          ],
+          "to": [
+            0.0795447,
+            -97.5851903
+          ],
+          "activeParts": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 43,
+          "input": "hold",
+          "from": [
+            0.0795447,
+            -97.5851903
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L2_femur_mesh",
+            "scorpion_leg_L1_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 44,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 45,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 46,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 47,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 48,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 49,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 50,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 51,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 52,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 53,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 54,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 55,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 56,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 57,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 58,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 59,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 60,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 61,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 62,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 63,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 64,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 65,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 66,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 67,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 68,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 69,
+          "input": "hold",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.6273003
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 70,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.6273003
+          ],
+          "to": [
+            0.0847691,
+            -97.5839669
+          ],
+          "activeParts": [
+            "scorpion_leg_L1_femur_mesh",
+            "scorpion_leg_L2_femur_mesh"
+          ],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 71,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.5839669
+          ],
+          "to": [
+            0.0847691,
+            -97.5406336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 72,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.5406336
+          ],
+          "to": [
+            0.0847691,
+            -97.4973003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 73,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.4973003
+          ],
+          "to": [
+            0.0847691,
+            -97.4539669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 74,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.4539669
+          ],
+          "to": [
+            0.0847691,
+            -97.4106336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 75,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.4106336
+          ],
+          "to": [
+            0.0847691,
+            -97.3673003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 76,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.3673003
+          ],
+          "to": [
+            0.0847691,
+            -97.3239669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 77,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.3239669
+          ],
+          "to": [
+            0.0847691,
+            -97.2806336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 78,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.2806336
+          ],
+          "to": [
+            0.0847691,
+            -97.2373003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 79,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.2373003
+          ],
+          "to": [
+            0.0847691,
+            -97.1939669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 80,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.1939669
+          ],
+          "to": [
+            0.0847691,
+            -97.1506336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 81,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.1506336
+          ],
+          "to": [
+            0.0847691,
+            -97.1073003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 82,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.1073003
+          ],
+          "to": [
+            0.0847691,
+            -97.0639669
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 83,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.0639669
+          ],
+          "to": [
+            0.0847691,
+            -97.0206336
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        },
+        {
+          "tick": 84,
+          "input": "reverse",
+          "from": [
+            0.0847691,
+            -97.0206336
+          ],
+          "to": [
+            0.0847691,
+            -96.9773003
+          ],
+          "activeParts": [],
+          "constrainedBy": [],
+          "acceptedSegments": 1,
+          "maxSegmentTriangleOverlapM": 0
+        }
+      ]
+    },
+    {
+      "name": "diagonal",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 194,
+      "stepM": 0.0433333,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        -0.5624863,
+        -97.726398
+      ],
+      "target": [
+        2.1,
+        -101.3
+      ],
+      "targetErrorM": 4.4563959,
+      "forwardProgressM": 3.2923628,
+      "first": {
+        "tick": 68,
+        "part": "scorpion_leg_L2_tibia_mesh",
+        "at": [
+          -0.505752,
+          -97.2672886
+        ],
+        "fromStartM": 2.9375397,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 112,
+      "parts": [
+        "scorpion_leg_L2_tibia_mesh",
+        "scorpion_leg_L2_femur_mesh",
+        "scorpion_leg_L3_femur_mesh",
+        "scorpion_leg_L3_tibia_mesh"
+      ],
+      "postTouchTravelM": 0.4712089,
+      "longestSubMillimetreHoldTicks": 95,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 209,
+      "overlapSegments": 0,
+      "maxActive": 2,
+      "peakParts": [
+        "scorpion_leg_L2_femur_mesh",
+        "scorpion_leg_L3_femur_mesh"
+      ],
+      "multiTicks": 98,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0430962,
+        "travelM": 0.6466108,
+        "contactTicks": 11
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "leftLaneIn",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 150,
+      "stepM": 0.0433333,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        -2.1,
+        -101.3
+      ],
+      "target": [
+        -2.1,
+        -101.3
+      ],
+      "targetErrorM": 0,
+      "forwardProgressM": 6.5,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.5324085,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 150,
+      "overlapSegments": 0,
+      "maxActive": 0,
+      "peakParts": [],
+      "multiTicks": 0,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "leftLaneOut",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 150,
+      "stepM": 0.0433333,
+      "start": [
+        -2.1,
+        -101.3
+      ],
+      "endOfHold": [
+        -2.1,
+        -94.8
+      ],
+      "target": [
+        -2.1,
+        -94.8
+      ],
+      "targetErrorM": 0,
+      "forwardProgressM": 6.5,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.5324085,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 150,
+      "overlapSegments": 0,
+      "maxActive": 0,
+      "peakParts": [],
+      "multiTicks": 0,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "rightLaneIn",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 150,
+      "stepM": 0.0433333,
+      "start": [
+        2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        1.3382066,
+        -97.2516376
+      ],
+      "target": [
+        2.1,
+        -101.3
+      ],
+      "targetErrorM": 4.1194135,
+      "forwardProgressM": 2.4516376,
+      "first": {
+        "tick": 50,
+        "part": "scorpion_claw_forearm_mesh_L",
+        "at": [
+          2.1,
+          -96.9661268
+        ],
+        "fromStartM": 2.1661268,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 101,
+      "parts": [
+        "scorpion_claw_forearm_mesh_L",
+        "scorpion_leg_L0_tibia_mesh"
+      ],
+      "postTouchTravelM": 1.3899191,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 225,
+      "overlapSegments": 0,
+      "maxActive": 2,
+      "peakParts": [
+        "scorpion_claw_forearm_mesh_L",
+        "scorpion_leg_L0_tibia_mesh"
+      ],
+      "multiTicks": 22,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "rightLaneOut",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 150,
+      "stepM": 0.0433333,
+      "start": [
+        2.1,
+        -101.3
+      ],
+      "endOfHold": [
+        1.3324099,
+        -100.3449174
+      ],
+      "target": [
+        2.1,
+        -94.8
+      ],
+      "targetErrorM": 5.5977945,
+      "forwardProgressM": 0.9550826,
+      "first": {
+        "tick": 16,
+        "part": "scorpion_claw_forearm_mesh_R",
+        "at": [
+          2.1,
+          -100.6338732
+        ],
+        "fromStartM": 0.6661268,
+        "meshGapAtTouchM": 0
+      },
+      "contactTicks": 135,
+      "parts": [
+        "scorpion_claw_forearm_mesh_R",
+        "scorpion_leg_R0_tibia_mesh"
+      ],
+      "postTouchTravelM": 1.7311823,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 268,
+      "overlapSegments": 0,
+      "maxActive": 2,
+      "peakParts": [
+        "scorpion_claw_forearm_mesh_R",
+        "scorpion_leg_R0_tibia_mesh"
+      ],
+      "multiTicks": 30,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "diagonal-room-control",
+      "speed": "run",
+      "mode": "room",
+      "ticks": 179,
+      "stepM": 0.0433333,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        2.1096623,
+        -101.3149536
+      ],
+      "target": [
+        2.1,
+        -101.3
+      ],
+      "targetErrorM": 0.0178037,
+      "forwardProgressM": 7.7566667,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": null,
+      "maxSweptMeshPenetrationM": null,
+      "auditedSegments": 0,
+      "overlapSegments": 0,
+      "maxActive": 0,
+      "peakParts": [],
+      "multiTicks": 0,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "glancing-left",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 241,
+      "stepM": 0.0216667,
+      "start": [
+        -2.1,
+        -96.8
+      ],
+      "endOfHold": [
+        -1.0312078,
+        -101.2449769
+      ],
+      "target": [
+        -1.03,
+        -101.25
+      ],
+      "targetErrorM": 0.0051663,
+      "forwardProgressM": 4.5716667,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.0201641,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 241,
+      "overlapSegments": 0,
+      "maxActive": 0,
+      "peakParts": [],
+      "multiTicks": 0,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0216667,
+        "travelM": 0.65,
+        "contactTicks": 0
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "glancing-left",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 121,
+      "stepM": 0.0433333,
+      "start": [
+        -2.1,
+        -96.8
+      ],
+      "endOfHold": [
+        -1.0261424,
+        -101.2660431
+      ],
+      "target": [
+        -1.03,
+        -101.25
+      ],
+      "targetErrorM": 0.0165004,
+      "forwardProgressM": 4.5933333,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.0201641,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 121,
+      "overlapSegments": 0,
+      "maxActive": 0,
+      "peakParts": [],
+      "multiTicks": 0,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": {
+        "firstStepM": 0.0433333,
+        "travelM": 0.65,
+        "contactTicks": 0
+      },
+      "areas": [
+        "7"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "left-to-burial-and-back",
+      "speed": "walk",
+      "mode": "compound",
+      "ticks": 1200,
+      "stepM": 0.0216667,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        -2.1,
+        -94.8
+      ],
+      "target": [
+        -2.1,
+        -94.8
+      ],
+      "targetErrorM": 0,
+      "forwardProgressM": 0,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.5324085,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 1200,
+      "overlapSegments": 0,
+      "maxActive": 0,
+      "peakParts": [],
+      "multiTicks": 0,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7",
+        "8"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    },
+    {
+      "name": "left-to-burial-and-back",
+      "speed": "run",
+      "mode": "compound",
+      "ticks": 600,
+      "stepM": 0.0433333,
+      "start": [
+        -2.1,
+        -94.8
+      ],
+      "endOfHold": [
+        -2.1,
+        -94.8
+      ],
+      "target": [
+        -2.1,
+        -94.8
+      ],
+      "targetErrorM": 0,
+      "forwardProgressM": 0,
+      "first": null,
+      "contactTicks": 0,
+      "parts": [],
+      "postTouchTravelM": 0,
+      "longestSubMillimetreHoldTicks": 0,
+      "roomContacts": 0,
+      "minHullGapM": 0.5324085,
+      "maxSweptMeshPenetrationM": 0,
+      "auditedSegments": 600,
+      "overlapSegments": 0,
+      "maxActive": 0,
+      "peakParts": [],
+      "multiTicks": 0,
+      "limitTicks": 0,
+      "maxStepExcessM": 0,
+      "release": null,
+      "areas": [
+        "7",
+        "8"
+      ],
+      "setbacks": 0,
+      "defeated": false,
+      "hitsTaken": 0
+    }
+  ]
+}

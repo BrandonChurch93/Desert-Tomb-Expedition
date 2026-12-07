@@ -1,0 +1,254 @@
+{
+  "method": "Signed minimum clearance of the player disk along straight chords, against clipped model triangles and per-part hulls. From saved endpoints rounded to 0.1 micrometre; negative is overlap. No walker stepped.",
+  "toleranceM": 0.000002,
+  "samples": [
+    {
+      "route": "front",
+      "speed": "walk",
+      "from": [
+        0.0847691,
+        -97.6273003
+      ],
+      "chords": [
+        {
+          "direction": "stationary",
+          "lengthM": 0,
+          "end": [
+            0.0847691,
+            -97.6273003
+          ],
+          "meshPart": "scorpion_leg_L1_femur_mesh",
+          "meshGapM": 0.016720276341580326,
+          "hullPart": "scorpion_leg_L2_femur_mesh",
+          "hullGapM": -3.4031786333432734e-8,
+          "overlapBeyondTolerance": false
+        },
+        {
+          "direction": "requested reverse first step",
+          "lengthM": 0.0216667,
+          "end": [
+            0.0847691,
+            -97.6056336
+          ],
+          "meshPart": "scorpion_leg_L1_femur_mesh",
+          "meshGapM": 0.016720276341580326,
+          "hullPart": "scorpion_leg_L2_femur_mesh",
+          "hullGapM": -3.4031786333432734e-8,
+          "overlapBeyondTolerance": false
+        },
+        {
+          "direction": "requested reverse full distance",
+          "lengthM": 0.65,
+          "end": [
+            0.0847691,
+            -96.9773003
+          ],
+          "meshPart": "scorpion_leg_L1_femur_mesh",
+          "meshGapM": 0.016720276341580326,
+          "hullPart": "scorpion_leg_L2_femur_mesh",
+          "hullGapM": -3.4031786333432734e-8,
+          "overlapBeyondTolerance": false
+        },
+        {
+          "direction": "back along gallery axis",
+          "lengthM": 0.65,
+          "end": [
+            0.0847691,
+            -96.9773003
+          ],
+          "meshPart": "scorpion_leg_L1_femur_mesh",
+          "meshGapM": 0.016720276341580326,
+          "hullPart": "scorpion_leg_L2_femur_mesh",
+          "hullGapM": -3.4031786333432734e-8,
+          "overlapBeyondTolerance": false
+        }
+      ]
+    },
+    {
+      "route": "diagonal",
+      "speed": "walk",
+      "from": [
+        -0.5624863,
+        -97.726398
+      ],
+      "chords": [
+        {
+          "direction": "stationary",
+          "lengthM": 0,
+          "end": [
+            -0.5624863,
+            -97.726398
+          ],
+          "meshPart": "scorpion_leg_L2_femur_mesh",
+          "meshGapM": 0.014452132737727608,
+          "hullPart": "scorpion_leg_L3_femur_mesh",
+          "hullGapM": -1.077010569616732e-8,
+          "overlapBeyondTolerance": false
+        },
+        {
+          "direction": "requested reverse first step",
+          "lengthM": 0.0216667,
+          "end": [
+            -0.5742451514494648,
+            -97.70819977751869
+          ],
+          "meshPart": "scorpion_leg_L2_femur_mesh",
+          "meshGapM": 0.014452132737727608,
+          "hullPart": "scorpion_leg_L3_femur_mesh",
+          "hullGapM": -0.002263646726882701,
+          "overlapBeyondTolerance": false
+        },
+        {
+          "direction": "requested reverse full distance",
+          "lengthM": 0.65,
+          "end": [
+            -0.915251300768557,
+            -97.18045216547723
+          ],
+          "meshPart": "scorpion_leg_L3_tibia_mesh",
+          "meshGapM": -0.04772743214238642,
+          "hullPart": "scorpion_leg_L3_tibia_mesh",
+          "hullGapM": -0.04772743214238642,
+          "overlapBeyondTolerance": true
+        },
+        {
+          "direction": "back along gallery axis",
+          "lengthM": 0.65,
+          "end": [
+            -0.5624863,
+            -97.076398
+          ],
+          "meshPart": "scorpion_leg_L2_femur_mesh",
+          "meshGapM": -0.010116024599111262,
+          "hullPart": "scorpion_leg_L2_femur_mesh",
+          "hullGapM": -0.010116024599111262,
+          "overlapBeyondTolerance": true
+        }
+      ]
+    },
+    {
+      "route": "front",
+      "speed": "run",
+      "from": [
+        0.0847691,
+        -97.6273003
+      ],
+      "chords": [
+        {
+          "direction": "stationary",
+          "lengthM": 0,
+          "end": [
+            0.0847691,
+            -97.6273003
+          ],
+          "meshPart": "scorpion_leg_L1_femur_mesh",
+          "meshGapM": 0.016720276341580326,
+          "hullPart": "scorpion_leg_L2_femur_mesh",
+          "hullGapM": -3.4031786333432734e-8,
+          "overlapBeyondTolerance": false
+        },
+        {
+          "direction": "requested reverse first step",
+          "lengthM": 0.0433333,
+          "end": [
+            0.0847691,
+            -97.583967
+          ],
+          "meshPart": "scorpion_leg_L1_femur_mesh",
+          "meshGapM": 0.016720276341580326,
+          "hullPart": "scorpion_leg_L2_femur_mesh",
+          "hullGapM": -3.4031786333432734e-8,
+          "overlapBeyondTolerance": false
+        },
+        {
+          "direction": "requested reverse full distance",
+          "lengthM": 0.65,
+          "end": [
+            0.0847691,
+            -96.9773003
+          ],
+          "meshPart": "scorpion_leg_L1_femur_mesh",
+          "meshGapM": 0.016720276341580326,
+          "hullPart": "scorpion_leg_L2_femur_mesh",
+          "hullGapM": -3.4031786333432734e-8,
+          "overlapBeyondTolerance": false
+        },
+        {
+          "direction": "back along gallery axis",
+          "lengthM": 0.65,
+          "end": [
+            0.0847691,
+            -96.9773003
+          ],
+          "meshPart": "scorpion_leg_L1_femur_mesh",
+          "meshGapM": 0.016720276341580326,
+          "hullPart": "scorpion_leg_L2_femur_mesh",
+          "hullGapM": -3.4031786333432734e-8,
+          "overlapBeyondTolerance": false
+        }
+      ]
+    },
+    {
+      "route": "diagonal",
+      "speed": "run",
+      "from": [
+        -0.5624863,
+        -97.726398
+      ],
+      "chords": [
+        {
+          "direction": "stationary",
+          "lengthM": 0,
+          "end": [
+            -0.5624863,
+            -97.726398
+          ],
+          "meshPart": "scorpion_leg_L2_femur_mesh",
+          "meshGapM": 0.014452132737727608,
+          "hullPart": "scorpion_leg_L3_femur_mesh",
+          "hullGapM": -1.077010569616732e-8,
+          "overlapBeyondTolerance": false
+        },
+        {
+          "direction": "requested reverse first step",
+          "lengthM": 0.0433333,
+          "end": [
+            -0.5860039486273909,
+            -97.69000163902903
+          ],
+          "meshPart": "scorpion_leg_L2_femur_mesh",
+          "meshGapM": 0.014452132737727608,
+          "hullPart": "scorpion_leg_L3_femur_mesh",
+          "hullGapM": -0.004527272236124424,
+          "overlapBeyondTolerance": false
+        },
+        {
+          "direction": "requested reverse full distance",
+          "lengthM": 0.65,
+          "end": [
+            -0.915251300768557,
+            -97.18045216547723
+          ],
+          "meshPart": "scorpion_leg_L3_tibia_mesh",
+          "meshGapM": -0.04772743214238642,
+          "hullPart": "scorpion_leg_L3_tibia_mesh",
+          "hullGapM": -0.04772743214238642,
+          "overlapBeyondTolerance": true
+        },
+        {
+          "direction": "back along gallery axis",
+          "lengthM": 0.65,
+          "end": [
+            -0.5624863,
+            -97.076398
+          ],
+          "meshPart": "scorpion_leg_L2_femur_mesh",
+          "meshGapM": -0.010116024599111262,
+          "hullPart": "scorpion_leg_L2_femur_mesh",
+          "hullGapM": -0.010116024599111262,
+          "overlapBeyondTolerance": true
+        }
+      ]
+    }
+  ]
+}

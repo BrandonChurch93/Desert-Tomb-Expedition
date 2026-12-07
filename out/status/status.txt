@@ -1,16 +1,16 @@
 Decision needed: How many more hours of graphics work would you like before the next review?
 The build keeps running.
 
-Status 192 · December 6, 7:27 PM MT · Phase 3: gallery look sample. I rejected the scorpion collision change. At both walking and running speeds, the player touched the expected leg, then slid into another while still pressing forward. Nothing changed in the playable build or the artwork.
+Status 193 · December 6, 7:43 PM MT · Phase 3: gallery look sample. In the fixed-pose test, the player no longer slides into a neighbouring scorpion leg head-on. Backing away diagonally still fails the test, so I kept the change out of the playable build. The artwork is unchanged.
 
-MEASURED: 39.64 graphics hours used. The 36-hour review interval has 0.00 hours left; we are 3.64 hours past review, with no extension entered. Phase 3 build time: 73.80 hours.
+MEASURED: 39.91 graphics hours used. The 36-hour review interval has 0.00 hours left; we are 3.91 hours past review, with no extension entered. Phase 3 build time: 74.07 hours.
 
 ## What landed
 
-- MEASURED: Across 18 fixed-pose movement tests, all 12 first-contact predictions matched: eight routes touched the expected part and four correctly stayed clear.
-- MEASURED: Head-on, overlap began at 8.2 mm and reached the player's 20 cm radius before backing up. This doesn't establish passage through the whole creature.
-- MEASURED: At an angle, the player slid 47 cm without entering a leg, then stopped making progress. Backing away worked at both speeds.
-- MEASURED: All four left-lane crossings cleared the creature by at least 53 cm. Both burial-door round trips returned to the start without a setback.
+- MEASURED: Head-on, walking and running both stopped between two legs. The player backed away immediately and covered the full 65 cm without contact.
+- MEASURED: No overlap in 5,374 tested movement segments. All 12 first-contact predictions matched; four left-lane crossings and both burial round trips stayed clear.
+- MEASURED: Diagonally, the first backward step was short. Net retreat was 64.64 cm walking and 64.66 cm running, with contact on 21 and 11 ticks.
+- MEASURED: The first requested step clears the model by 1.45 cm. Continuing straight for 65 cm would cut 4.77 cm into a different leg.
 
 ## Attached
 
@@ -20,7 +20,7 @@ MEASURED: 39.64 graphics hours used. The 36-hour review interval has 0.00 hours 
 - Desert Tomb Expedition - Look Pick - 2720x1530.png
 - Desert Tomb Expedition - Preview 03 - Unified Nine-Area World Walk - 1280x720.mp4
 
-The first two stills show the earlier desktop encounter, not this test. In the standing view, the near kings and painted pillars are visible, but the far bays disappear into black. The Look Pick is the approved target; Preview 03 is the unchanged, silent 33-second overview.
+The encounter and return stills are from the earlier desktop walk, not this numerical test. In the standing gallery view, the near gilded kings and painted pillars are visible; the far bays disappear into black. The Look Pick is the approved target. Preview 03 is the unchanged, silent 33-second overview.
 
 ## Phases remaining
 
@@ -35,11 +35,11 @@ The first two stills show the earlier desktop encounter, not this test. In the s
 
 ## Open items
 
-- Next: prevent the slide into a neighbouring leg. Keep the left lane and burial doorway open; don't add an invisible barrier.
+- Next: fit the leg outline to the clear first step. Test a separate open retreat direction and keep the genuinely blocked diagonal as a control.
 - MEASURED, last desktop walk: 0/16 gallery torches lit; three strike attempts, no hits. The player passed the undefeated scorpion.
 - MEASURED: The mask came through the locked lid from 3.05 m. No hands, carried mask or escape appeared. Blade timing by eye remains unverified.
 - UNKNOWN: Project score, lowest-scoring scene and completion ETA. Aim 9; minimum 7. Stand-ins remain: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: no new walk, render, installation or deployment. STATED: 2,085 of 3,000 credits last recorded; zero used since your stop. Next status due by 7:57 PM MT.
+Renders / ElevenLabs credits: MEASURED: no new desktop walk, render, installation or deployment. STATED: 2,085 of 3,000 credits last recorded; zero used since your stop. Next status due by 8:13 PM MT.
 
-Links: [Movement tests and head-on traces](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/scorpion/movement-contact-status192/README.md) · [Earlier desktop walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Head-on and diagonal retreat tests](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/scorpion/movement-contact-status193/README.md) · [Earlier desktop walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
