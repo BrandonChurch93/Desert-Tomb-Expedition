@@ -4638,9 +4638,11 @@ Status 221, Dec 7 at 11:21 AM MT: `out/status/status.txt`. WIP 3901–3904: weat
 
 - Dec 7, 11:22 AM MT: compaction, the one-thousand-and-sixty-second. Helper lookup first; picture check passed, 23/23. Log repair, publish reading, evidence checks and rejected progress patch preceded standalone Part A. No subsequent check in that cut.
 
-- Dec 7, 11:23 AM MT: compaction, the one-thousand-and-sixty-third. Combined reader, log repair, fetch and evidence checks preceded standalone Part A. Bounded reading and four passing picture checks followed at 11:23. No extra clock tick.
+- Dec 7, 11:22 AM MT: compaction, the one-thousand-and-sixty-third. Combined reader first; four picture checks passed. Chronology edit, fetch, report and clock inspection, and saved-input checks preceded standalone Part A. No subsequent picture check in that cut.
 
 - Dec 7, 11:24 AM MT: Status 221 prepared. At the second saved angle, base pixels above 100 fell from 77 to zero. Satin cut band peaks but widened the reflection. No playable finish changed.
+
+- Dec 7, 11:23–11:25 AM MT: compaction, the one-thousand-and-sixty-fourth. Combined reader first; four checks passed at 11:23. Record edits, publish reading, verification and report commit preceded standalone Part A. Four checks then passed at 11:25. No extra tick.
 
 ## From planning (Dec 1, 2026)
 
