@@ -1,0 +1,81 @@
+{
+  "scope": "Geometry and event handling at placed stations; no image or route was tested.",
+  "trials": [
+    {
+      "name": "level",
+      "pitchDegrees": 0,
+      "draw": "E",
+      "strike": "clean click",
+      "damageTicks": [
+        329
+      ],
+      "minimumDriveGapCm": 0,
+      "overlappingTicks": [
+        329,
+        330,
+        331,
+        332
+      ],
+      "intersectionMidpoints": 96,
+      "midpointsInFrame": 0,
+      "levelOnsetWitnessesInThisCamera": 0,
+      "levelOnsetWitnessYPercent": [
+        137.488881,
+        139.956057
+      ],
+      "rightHandOriginYPercent": {
+        "ready": 92.315501,
+        "atTick329": 142.550429
+      },
+      "returnsToOwnStartingPositionAtTick": 350,
+      "pickup": "Picked up disc",
+      "drop": "Dropped prybar"
+    },
+    {
+      "name": "offset10cm",
+      "pitchDegrees": 0,
+      "draw": "clean click",
+      "strike": "E",
+      "damageTicks": [],
+      "minimumDriveGapCm": 4.61808,
+      "overlappingTicks": [],
+      "intersectionMidpoints": 0,
+      "midpointsInFrame": 0,
+      "levelOnsetWitnessesInThisCamera": 0,
+      "levelOnsetWitnessYPercent": [
+        135.817116,
+        138.198872
+      ],
+      "rightHandOriginYPercent": {
+        "ready": 92.315501,
+        "atTick329": 142.550429
+      },
+      "returnsToOwnStartingPositionAtTick": 350,
+      "pickup": "Picked up disc",
+      "drop": "Dropped prybar"
+    },
+    {
+      "name": "lookDown",
+      "pitchDegrees": -28.64789,
+      "draw": "E",
+      "strike": "clean click",
+      "damageTicks": [],
+      "minimumDriveGapCm": 25.27427,
+      "overlappingTicks": [],
+      "intersectionMidpoints": 0,
+      "midpointsInFrame": 0,
+      "levelOnsetWitnessesInThisCamera": 18,
+      "levelOnsetWitnessYPercent": [
+        63.176675,
+        64.854454
+      ],
+      "rightHandOriginYPercent": {
+        "ready": 92.315503,
+        "atTick329": 142.550431
+      },
+      "returnsToOwnStartingPositionAtTick": 350,
+      "pickup": "Picked up disc",
+      "drop": "Dropped prybar"
+    }
+  ]
+}

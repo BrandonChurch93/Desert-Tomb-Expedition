@@ -1,0 +1,101 @@
+{
+  "scope": "Two stationary, already-equipped grips. Actual model, bone, pose, visibility and upgrade code; only asset transport is controlled. No renderer, pixels or ordinary-input claim.",
+  "orders": [
+    {
+      "first": "hand",
+      "rows": [
+        {
+          "label": "already equipped",
+          "mountDelta": 0,
+          "rootDelta": 0,
+          "anchorDelta": 0,
+          "visibleFallbackHand": 13,
+          "visibleSkinnedMeshes": 0,
+          "visibleFallbackBar": 4,
+          "visibleHeroBar": 0
+        },
+        {
+          "label": "after hand",
+          "mountDelta": 0,
+          "rootDelta": 0,
+          "anchorDelta": 0,
+          "visibleFallbackHand": 0,
+          "visibleSkinnedMeshes": 3,
+          "visibleFallbackBar": 4,
+          "visibleHeroBar": 0
+        },
+        {
+          "label": "both ready",
+          "mountDelta": 0,
+          "rootDelta": 0,
+          "anchorDelta": 0,
+          "visibleFallbackHand": 0,
+          "visibleSkinnedMeshes": 3,
+          "visibleFallbackBar": 0,
+          "visibleHeroBar": 1
+        },
+        {
+          "label": "idempotent bar apply",
+          "mountDelta": 0,
+          "rootDelta": 0,
+          "anchorDelta": 0,
+          "visibleFallbackHand": 0,
+          "visibleSkinnedMeshes": 3,
+          "visibleFallbackBar": 0,
+          "visibleHeroBar": 1
+        }
+      ],
+      "bones": 17,
+      "reappliedGripDelta": 0,
+      "relaxedControlDelta": 0.35629811482569207
+    },
+    {
+      "first": "bar",
+      "rows": [
+        {
+          "label": "already equipped",
+          "mountDelta": 0,
+          "rootDelta": 0,
+          "anchorDelta": 0,
+          "visibleFallbackHand": 13,
+          "visibleSkinnedMeshes": 0,
+          "visibleFallbackBar": 4,
+          "visibleHeroBar": 0
+        },
+        {
+          "label": "after bar",
+          "mountDelta": 0,
+          "rootDelta": 0,
+          "anchorDelta": 0,
+          "visibleFallbackHand": 13,
+          "visibleSkinnedMeshes": 0,
+          "visibleFallbackBar": 0,
+          "visibleHeroBar": 1
+        },
+        {
+          "label": "both ready",
+          "mountDelta": 0,
+          "rootDelta": 0,
+          "anchorDelta": 0,
+          "visibleFallbackHand": 0,
+          "visibleSkinnedMeshes": 3,
+          "visibleFallbackBar": 0,
+          "visibleHeroBar": 1
+        },
+        {
+          "label": "idempotent bar apply",
+          "mountDelta": 0,
+          "rootDelta": 0,
+          "anchorDelta": 0,
+          "visibleFallbackHand": 0,
+          "visibleSkinnedMeshes": 3,
+          "visibleFallbackBar": 0,
+          "visibleHeroBar": 1
+        }
+      ],
+      "bones": 17,
+      "reappliedGripDelta": 0,
+      "relaxedControlDelta": 0.35629811482569207
+    }
+  ]
+}

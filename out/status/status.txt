@@ -1,33 +1,34 @@
 Decision needed: None
 The build keeps running.
 
-Status 199 · December 6, 11:42 PM MT · Phase 3: gallery look sample, in progress. MEASURED: the pry bar touched the claw in the fixed test, but that contact point was below the player’s level view. No playable change was installed.
-
-MEASURED at 11:32 PM MT: 41.91 of 72 quality hours used; 30.09 remain before review. Phase 3 build time: 76.06 hours. The review is a checkpoint, not a completion date.
+Status 200 · December 7, 12:11 AM MT · Phase 3: gallery look sample, in progress. MEASURED: the proposed desktop controls scored one hit, but the point of contact was below the player’s view. I left the playable build unchanged.
 
 What landed:
-- MEASURED: The contact was 9.83% of a screen height below the test camera’s bottom edge and 37.70% below the normal desktop camera’s edge.
-- MEASURED: Ordinary E or click uses nearby objects but does not draw or swing the bar. The fixed test supplied that action.
-- MEASURED: The saved swing scored once; moving 10 cm sideways made it miss by 4.62 cm. Neither result proves what a player saw.
+- MEASURED: The unchanged controls never drew the bar. The proposed controls drew and swung it in all three fixed-position trials.
+- MEASURED: With the camera level, every sampled point of contact was below the frame. Moving 10 cm sideways produced a 4.62 cm miss.
+- MEASURED: Looking down brought the earlier contact location into view, but the new swing missed by 25.27 cm.
+- MEASURED: Dragging only turned the view, nearby pickup took priority, and Q dropped the selected bar. The hand and bar returned to rest.
 
-Attached: Desert Tomb Expedition - Status 199 - The Pry Bar at Player Eye Level; Desert Tomb Expedition - Work in Progress 3815 - Gallery of Kings - Standing View - 1280x720; Desert Tomb Expedition - Work in Progress 3830 - Gallery Scorpion After It Emerges - 1280x720; Desert Tomb Expedition - Look Pick - 2720x1530; Desert Tomb Expedition - Preview 03 - Unified Nine-Area World Walk - 1280x720. Only the report is new. The Look Pick is the target, not gameplay; the preview is silent. The near kings and painted pillars are visible, but the far bays fade to black.
+Attached: Desert Tomb Expedition - Status 200 - Can the Player See the Hit? Only the report is new. There is no new gameplay footage; the gallery stills and silent preview from Status 199 are not repeated.
 
 Phases remaining:
 | Phase | State | What you receive |
 |---|---|---|
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look sample | In progress | Gallery stills beside the references, a gallery clip and a human-motion test |
+| 3 · Gallery look sample | In progress | Reference comparisons, gallery clip and human-motion test |
 | 4 · Remaining places, creature and tools | Pending | Each finished unit beside its reference |
 | 5 · Sound | Paused at your request | Samples and credit totals after audio resumes |
 | 6 · Whole-film preview | Pending | Full preview, playable build and reference comparisons |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Next: keep the bar in the right hand as both detailed models load; then verify draw, visible contact, recovery and a deliberate miss.
-- MEASURED last walk: 0/16 wall torches lit; three strikes failed. The player bypassed the undefeated scorpion and took the mask through the locked lid.
-- No hands, carried mask or escape appeared. Grips, slab, oil, key and blade timing remain open. Start verdict unsaved; picture checks passed.
-- UNKNOWN: project score, lowest-scoring scene and completion date. Aim 9, minimum 7. Stand-ins remain: 0 clear, 0 parked, 0 Accepted by Brandon.
+- Next: bring the swing into the player’s sightline without widening the hit area. Verify a visible hit and a nearby miss; keep burial open.
+- Last ordinary walk: 0/16 torches lit; three strikes failed. The player bypassed the scorpion and took the mask through the locked lid.
+- Visible grips, the carried mask, escape, slab, oil, key and blade timing remain open. Distant gallery bays are still too dark.
+- UNKNOWN: project score, lowest-scoring scene and completion ETA. Target 9, minimum 7. Stand-ins remain: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: 0 new renders and 0 credits used this status. STATED: last recorded spend 2,085 of 3,000; audio remains paused.
+MEASURED at the last clock tick, December 6 at 11:32 PM MT: 41.91 of 72 quality hours used; 30.09 remained before review. Phase 3 build time: 76.06 hours. This checkpoint is not a completion ETA.
 
-Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [The Pry Bar at Player Eye Level](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/scorpion/desktop-prybar-view-status199/README.md) · [Last ordinary desktop walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Private review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Renders / ElevenLabs credits: MEASURED: 0 new renders and 0 credits this status. STATED: last recorded spend 2,085 of 3,000; audio stays paused.
+
+Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 200 report](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/scorpion/desktop-prybar-controls-status200/README.md) · [Last ordinary desktop walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md)

@@ -21,7 +21,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Test the pry-bar grip through model loading, then visible draw, hit, miss and recovery in ordinary desktop play. Keep burial open. Torches, grips, slab, oil, key, locked lid, carried mask, blade timing and escape remain open.
+  - (11) Bring the swing into the player's view without widening contact. Verify an aimed hit, miss and recovery in ordinary play. Keep burial open. Torches, grips, slab, oil, key, locked lid, carried mask, blade timing and escape remain open.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -704,6 +704,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 - Dec 6, Status 199: standing gallery (3815), emerged scorpion (3830), approved Look Pick and silent Preview 03. All four predate this report. Near kings and painted pillars read; distant bays disappear into black. None shows a playable hit.
 
+- Dec 7, Status 200: report only. No new walk, picture or preview. Status 199 holds the latest media. No repeated attachments.
+
 ## Clock
 
 Last tick of `npm run clock`.
@@ -1199,6 +1201,7 @@ Later calls:
 - Dec 5, 2026, 3:11 PM MT, in the Partner chat, relayed by Partner: his words stand under Blocked turns.
 
 - Dec 6, 2026, 10:01 PM MT, in this chat: "You may continue with another 36 quality hours. Continue making everything in the experience look as good as possible. Continue iterating everything until it meets the quality bar"
+- Dec 6, 2026, 11:47 PM MT, in this chat: "Sounds great, keep working until the project is finished. You shouldn’t have any stops from now until then". Routine statuses do not require a reply. Audio stays paused.
 
 ## Blocked turns
 - Dec 2 (about 9:00 PM MT) and Dec 3, 2026 (3:28 to 3:39 PM twice, 8:44, 8:47 PM MT): turns blocked by the provider's classifier, cause UNKNOWN; each lifted by Brandon's switch of model and message.
@@ -1285,10 +1288,11 @@ none
 - Status 185: the layout body stays at [-2.3,-2.9,-103.4]; the emerged scorpion is at [0,-2.9,-98.8], a 5.14 m horizontal mismatch. Ordinary movement passed the undefeated creature in both directions without a setback.
 - Status 186: independently reproduced the mismatch (5.142956 m); candidate mismatch was zero. In scratch, the undefeated body stopped a head-on approach, both flanks reset, and defeat allowed entry into area 8. Desktop and headset findings remain open.
 - Status 199: the saved claw contact at tick 329 is below the level frame with both cameras. No ordinary desktop draw or swing is installed. Visible grip, contact and recovery remain unverified.
+- Status 200: proposed desktop controls scored once outside the level frame. Moving 10 cm sideways missed by 4.62 cm; looking down missed by 25.27 cm. Stock never drew. No visible hit or playable change.
 
 ## Last report block
 
-Status 199: `out/status/status.txt`. Saved claw contact projects below the level frame; ordinary desktop use lacks the test swing. No playable change. 41.91/72 hours used; 30.09 left at 11:32 PM MT.
+Status 200: `out/status/status.txt`. Fixed-position input tests: one off-screen hit, two misses. Detailed grip survives either load order. Stock unchanged. Last clock: 41.91/72 used, 30.09 left on Dec 6 at 11:32 PM MT.
 
 ## Push log
 
@@ -4128,6 +4132,27 @@ Status 199: `out/status/status.txt`. Saved claw contact projects below the level
 - Saved tick 329: same point on bar and upper-left claw. Standing 1.65 m above gallery floor, looking level, it falls 109.83% down the test frame and 137.70% down the desktop frame. No pixels rendered.
 - Ordinary desktop E/click offers no fallback swing; the fixed test supplies action, pose and camera placement. No visible hit, hand, bar or creature inferred from geometry. The separate 10 cm side shift remains a miss.
 - Next: keep the grip when detailed hand and bar arrive in either order; then verify the entire action at player height. Reuse earlier pictures. No new walk, render, installation, deployment, barrier or sound.
+  - 11:47 PM MT: compaction, the seven-hundred-and-ninety-second; Part A, card, remainder. Four picture checks passed; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed.
+  - 11:48 PM MT: compaction, the seven-hundred-and-ninety-third; workspace and source checks and an update preceded reading. Part A, card, remainder once; four picture checks passed; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed.
+  - 11:50 PM MT: compaction, the seven-hundred-and-ninety-fourth; earlier records and source checks preceded reading. Part A, card and remainder read once. Four picture checks passed; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed.
+  - 11:51 PM MT: compaction, the seven-hundred-and-ninety-fifth; update, record, scratch and source checks preceded reading. Four picture checks passed; 39,824 folded bytes, 23,797/24,000. Auxiliary appends failed. No picture opened or paid call made.
+  - 11:53 PM MT: compaction, the seven-hundred-and-ninety-sixth; records, source checks and load-order test preceded recovery. Part A, card and remainder read once. Four picture checks passed; 39,824 folded bytes, 23,797/24,000. Auxiliary appends failed.
+  - 11:54 PM MT: compaction, the seven-hundred-and-ninety-seventh; update, record, fetch and source checks preceded reading. Part A, card and remainder read once. Four picture checks passed; 39,824 folded bytes, 23,797/24,000. Auxiliary appends failed.
+  - 11:55 PM MT: compaction, the seven-hundred-and-ninety-eighth; Part A, card and remainder read once. Four picture checks passed; exits 0/0/0; 39,824 folded bytes, 23,797/24,000. Auxiliary appends failed; this record is writable.
+  - 11:56 PM MT: compaction, the seven-hundred-and-ninety-ninth; update, prior log, fetch and source checks preceded reading. Part A, card and remainder read once; four picture checks passed, 39,824 folded bytes. Auxiliary logs full; no second build.
+  - 11:57 PM MT: compaction, the eight-hundredth; Part A, card and remainder read once. Four picture checks passed; 39,824 folded bytes, 23,797/24,000. Auxiliary appends failed; the working record remains writable.
+  - 11:59 PM MT: compaction, the eight-hundred-and-first; Part A, card and remainder read. Four picture checks passed; 39,824 folded bytes. The working log holds the result despite full auxiliary logs.
+  - Dec 7, 12:00 AM MT: compaction, the eight-hundred-and-second; Part A, card and remainder read. Four picture checks passed. Working record saved; separate log appends failed.
+  - Dec 7, 12:01 AM MT: compaction, the eight-hundred-and-third; Part A, card and remainder read. Four picture checks passed; 23,797 bytes within cap. Auxiliary log writes failed; this line preserves the result.
+  - Dec 7, 12:03 AM MT: compaction, the eight-hundred-and-fourth; Part A, card and remainder read. Four picture checks passed; 23,797 bytes within cap. Auxiliary appends lacked space; working record saved.
+  - Dec 7, 12:04 AM MT: compaction, the eight-hundred-and-fifth; Part A, card and remainder read. Four picture checks passed; 23,797 bytes within cap. Auxiliary appends lacked space; this line preserves the result.
+  - Dec 7, 12:06 AM MT: compaction, the eight-hundred-and-sixth; read Part A, card and remainder. Four picture checks passed; 23,797 bytes within cap. Auxiliary appends lacked space; working record saved.
+  - Dec 7, 12:08 AM MT: compaction, the eight-hundred-and-seventh; Part A, card and remainder read. All four picture checks passed; 23,797 bytes within cap. Auxiliary appends lacked space; working record saved.
+  - Dec 7, 12:10 AM MT: compaction, the eight-hundred-and-eighth; Part A, card and remainder read. Four picture checks passed. Required sections and notes: 23,797 bytes. Auxiliary appends lacked space; working record saved.
+  - Dec 7, 12:12 AM MT: compaction, the eight-hundred-and-ninth; Part A, card and remainder read after the status draft. Four picture checks passed; 23,797 bytes within cap. Auxiliary appends lacked space; working record saved.
+  - Dec 7, 12:13 AM MT: compaction, the eight-hundred-and-tenth; Part A, card and remainder read. Four picture checks passed; required text 23,797 bytes. Auxiliary appends lacked space. Report copy ready; no media repeated.
+- Dec 7, Status 200: three matched stock and three proposed-control trials finished. One scored contact, below the frame; both offsets missed. Drag, nearby pickup, selected drop and recovery verified. Neither a rendered walk nor an installation.
+- Both detailed-model loading orders retained the same grip. Raising the contact into the player's view remains open. Last tick unchanged; overlapping wake did not start another build, render, timer or walk.
 
 ## From planning (Dec 1, 2026)
 

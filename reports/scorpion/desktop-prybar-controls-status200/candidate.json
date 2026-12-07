@@ -1,0 +1,7697 @@
+{
+  "mode": "candidate",
+  "complete": true,
+  "proof": "Synthetic events through the production live handlers. Placed stations; not a rendered walk. No inventory, attack, contact or damage injected.",
+  "sourceSHA256": {
+    "src/main.ts": "e2fd2d3fcd35e0825d907dda190bdfff62d37675c9b7d40bd68af8ca2b5e680b",
+    "src/core/engine.ts": "45fd5e3b4dc442386ec25bdc4183c77e60f1a3210397f1921aecd11746d045ab",
+    "src/scenes/blockout.ts": "cca5833e089433cf0d43b8f74eddce53f133d8cfb57bfb81e1e538a154eadb67",
+    "src/ui/desktop-controls.ts": "2ce94727fbeff46cd3c03503f340c770f4f92e7d1d2c4953f0f6600c4ab02643",
+    "src/ui/drag-click-guard.ts": "766cdf2f4705f5b765225c1eb594fa3a7365193caa2fa8dbc67ad50db4014d9b",
+    "src/walk/live-step.ts": "11d377c1da7ba168eaddac6172e2251f16e9104fcb848fee2af260b911d56a28",
+    "src/hands/models.ts": "d250aff0d7924fc0af751180b670c1cb8e5437149f3fd061fc3e8492d289e042",
+    "src/hands/loader.ts": "000087867f0665b7a830d0210ddf8d3719ac3d9cc3ca4b7c8dd93cc4a0a40141",
+    "src/hands/heroLoader.ts": "8b854ca5ff902f93c5829406e058472f9628fa4dc3363e646cbd2b93655e40c1",
+    "src/creatures/scorpion.ts": "23c2cdf11fccf5bb673cc8271e3839f1936ff113c519335e403d8fa429a123c5",
+    "src/creatures/scorpionLoader.ts": "e897073491dfe142246de3e8f63ac572f10609d6c5885a1668591441561d8c56",
+    "world/layout.json": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e",
+    "config/showcase.json": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+    "public/assets/hands/hand_right.glb": "15935ebaaf43b6d3bb104bbb452b5d326749519fda8e64d1615318180573fee0",
+    "public/assets/hands/hand_left.glb": "022f0e01bb83fc968205e2acb887e70d06b28a1a58d2a9fc66bb8302bea35a7b",
+    "public/assets/tools/prybar/prybar.glb": "7d78c41f3bad78d1606cc04ff7581f6aecf89ac0db0be366bb6369233f028356",
+    "public/assets/creatures/scorpion/scorpion.glb": "9271b7daecd1cd89485c83a8eb1481fdc589cea91db91df8dcbcd9f3e85c15c8"
+  },
+  "trials": [
+    {
+      "name": "level",
+      "point": {
+        "x": 0.561,
+        "z": -96.765,
+        "yaw": 0.232
+      },
+      "lookDownPixels": 0,
+      "stationaryPitch": 0,
+      "drawInput": "E",
+      "swingInput": "clean click",
+      "pre": {
+        "tick": 300,
+        "hits": 0,
+        "handMeshCount": 0,
+        "heldBarInScene": false,
+        "barParent": "(world tools)",
+        "barPosition": [
+          0.561,
+          -2.6,
+          -96.765
+        ],
+        "rightHandPosition": [
+          0.24,
+          -0.22,
+          -0.36
+        ],
+        "bodyPosition": [
+          -0.0267518,
+          -2.8170673,
+          -98.8428337
+        ],
+        "camera": {
+          "eye": [
+            0.561,
+            -1.85,
+            -96.765
+          ],
+          "pitch": 0,
+          "yaw": 0.232,
+          "vfovDeg": 42.9956614
+        },
+        "gapM": null,
+        "contacts": []
+      },
+      "drawStart": {
+        "tick": 300,
+        "hits": 0,
+        "handMeshCount": 3,
+        "heldBarInScene": true,
+        "barParent": "explorer_tool_mount_right",
+        "barPosition": [
+          0.8998752,
+          -2.5357159,
+          -97.1971108
+        ],
+        "rightHandPosition": [
+          0.8613068,
+          -2.5,
+          -97.1031062
+        ],
+        "bodyPosition": [
+          -0.0267518,
+          -2.8170673,
+          -98.8428337
+        ],
+        "camera": {
+          "eye": [
+            0.561,
+            -1.85,
+            -96.765
+          ],
+          "pitch": 0,
+          "yaw": 0.232,
+          "vfovDeg": 42.9956614
+        },
+        "gapM": null,
+        "contacts": []
+      },
+      "drawing": [
+        {
+          "tick": 306,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7845983,
+            -2.3176454,
+            -97.2778273
+          ],
+          "rightHandPosition": [
+            0.7630245,
+            -2.255,
+            -97.1929148
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8178002,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": null,
+          "contacts": []
+        },
+        {
+          "tick": 312,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "rightHandPosition": [
+            0.6647422,
+            -2.01,
+            -97.2827234
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8200702,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": null,
+          "contacts": []
+        }
+      ],
+      "input": [
+        {
+          "label": "pickup disc",
+          "tick": 0,
+          "before": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up disc"
+            }
+          ],
+          "after": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "park disc with Q",
+          "tick": 0,
+          "before": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "dropHeldBlockout",
+              "action": "drop",
+              "detail": "Dropped disc"
+            }
+          ],
+          "after": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "pickup torch",
+          "tick": 0,
+          "before": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up torch"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "pickup prybar",
+          "tick": 0,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up prybar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "pedestal"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "pickup key",
+          "tick": 0,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up key"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "main_hand"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "draw from belt",
+          "tick": 300,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "main_hand"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "draw_prybar",
+              "detail": "Draw the pry bar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "drag to look, including trailing click",
+          "tick": 312,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "restore yaw with a second drag",
+          "tick": 312,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "one deliberate strike",
+          "tick": 312,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "swing_prybar",
+              "detail": "Swing the pry bar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 1
+        },
+        {
+          "label": "operating-system key repeat",
+          "tick": 316,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "click during recovery",
+          "tick": 336,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "recovering",
+              "detail": "Finish this swing first"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "nearby disc takes priority",
+          "tick": 350,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up disc"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "drop disc at its station",
+          "tick": 350,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "dropHeldBlockout",
+              "action": "drop",
+              "detail": "Dropped disc"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "select bar after use",
+          "tick": 351,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "draw_prybar",
+              "detail": "Draw the pry bar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "Q drop after selection",
+          "tick": 363,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "dropHeldBlockout",
+              "action": "drop",
+              "detail": "Dropped prybar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "ground",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        }
+      ],
+      "dragDeltaRad": [
+        0.02,
+        -0.015
+      ],
+      "drawAction": "draw_prybar",
+      "swingAction": "swing_prybar",
+      "emerged": true,
+      "damageTicks": [
+        329
+      ],
+      "totalHits": 1,
+      "minDriveGapM": 0,
+      "contactSummary": [
+        {
+          "tick": 329,
+          "hits": 1,
+          "points": 18,
+          "inFrame": 0,
+          "yFromTopRange": [
+            1.3748888,
+            1.3995606
+          ],
+          "parts": [
+            "scorpion_claw_upper_mesh_L"
+          ]
+        },
+        {
+          "tick": 330,
+          "hits": 1,
+          "points": 33,
+          "inFrame": 0,
+          "yFromTopRange": [
+            1.3589596,
+            1.386518
+          ],
+          "parts": [
+            "scorpion_claw_upper_mesh_L"
+          ]
+        }
+      ],
+      "readyAt": 350,
+      "recoveryLocalPosition": [
+        0.6647422,
+        -2.01,
+        -97.2827234
+      ],
+      "worldPositionDifferenceFromDrawEndM": 0,
+      "rightLocalRest": [
+        0.22,
+        -0.16,
+        -0.48
+      ],
+      "priority": {
+        "method": "interactBlockout",
+        "action": "pickup",
+        "detail": "Picked up disc"
+      },
+      "redraw": {
+        "method": "interactBlockout",
+        "action": "draw_prybar",
+        "detail": "Draw the pry bar"
+      },
+      "beforeDrop": {
+        "torch": "other_hand",
+        "prybar": "main_hand",
+        "key": "rides_at"
+      },
+      "drop": {
+        "method": "dropHeldBlockout",
+        "action": "drop",
+        "detail": "Dropped prybar"
+      },
+      "afterDrop": {
+        "inventory": {
+          "torch": "other_hand",
+          "prybar": "ground",
+          "key": "rides_at"
+        },
+        "attached": false,
+        "barVisibleInWorld": true,
+        "groundPosition": [
+          0.3885567006959382,
+          -3.42,
+          -97.4949063696976
+        ]
+      },
+      "rows": [
+        {
+          "tick": 312,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "rightHandPosition": [
+            0.6647422,
+            -2.01,
+            -97.2827234
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8200702,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6285288,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 313,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6751353,
+            -2.0927368,
+            -97.3417615
+          ],
+          "rightHandPosition": [
+            0.6711808,
+            -2.005799,
+            -97.2783093
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.820479,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6417666,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 314,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6887963,
+            -2.0883162,
+            -97.3204835
+          ],
+          "rightHandPosition": [
+            0.6878687,
+            -1.9949108,
+            -97.2668684
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8208845,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.670428,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 315,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7078747,
+            -2.0801272,
+            -97.2904361
+          ],
+          "rightHandPosition": [
+            0.7108638,
+            -1.9799074,
+            -97.2511035
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8212834,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.704852,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 316,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7292045,
+            -2.068304,
+            -97.2569039
+          ],
+          "rightHandPosition": [
+            0.7362241,
+            -1.9633608,
+            -97.233717
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8216731,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.7455455,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 317,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7494388,
+            -2.05471,
+            -97.2256409
+          ],
+          "rightHandPosition": [
+            0.7600076,
+            -1.9478429,
+            -97.2174115
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8220513,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.7851693,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 318,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7651114,
+            -2.0427843,
+            -97.2020472
+          ],
+          "rightHandPosition": [
+            0.7782723,
+            -1.9359259,
+            -97.2048897
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.822416,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8160731,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 319,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7727053,
+            -2.0366223,
+            -97.1908604
+          ],
+          "rightHandPosition": [
+            0.7870761,
+            -1.9301818,
+            -97.1988539
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8227658,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8313809,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 320,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7635346,
+            -2.0460818,
+            -97.1996138
+          ],
+          "rightHandPosition": [
+            0.7781464,
+            -1.9395453,
+            -97.2056524
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8230992,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8166252,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 321,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7284638,
+            -2.0817765,
+            -97.2337934
+          ],
+          "rightHandPosition": [
+            0.7437647,
+            -1.9751852,
+            -97.2317492
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.823415,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.7574008,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 322,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6730164,
+            -2.1371061,
+            -97.288554
+          ],
+          "rightHandPosition": [
+            0.6892025,
+            -2.0317441,
+            -97.2731637
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8237122,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6628116,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 323,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6030928,
+            -2.2045465,
+            -97.3585592
+          ],
+          "rightHandPosition": [
+            0.6200654,
+            -2.1034113,
+            -97.3256411
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8239901,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.543041,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 324,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.5245314,
+            -2.276609,
+            -97.4377403
+          ],
+          "rightHandPosition": [
+            0.5419592,
+            -2.1843759,
+            -97.3849263
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8250601,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.4100142,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 325,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.4431157,
+            -2.3466472,
+            -97.5191671
+          ],
+          "rightHandPosition": [
+            0.4604895,
+            -2.2688269,
+            -97.4467644
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8267243,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.2734729,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 326,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3645569,
+            -2.4096755,
+            -97.5956287
+          ],
+          "rightHandPosition": [
+            0.3812622,
+            -2.3509536,
+            -97.5069006
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8288019,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.1592715,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 327,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.294408,
+            -2.4625711,
+            -97.6608036
+          ],
+          "rightHandPosition": [
+            0.3098828,
+            -2.4249451,
+            -97.5610799
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.83113,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.0658612,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 328,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.2379841,
+            -2.5033396,
+            -97.7102523
+          ],
+          "rightHandPosition": [
+            0.2519572,
+            -2.4849906,
+            -97.6050474
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8335643,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.0025126,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 329,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.2003978,
+            -2.5299388,
+            -97.7413994
+          ],
+          "rightHandPosition": [
+            0.2130909,
+            -2.5252792,
+            -97.6345482
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8359788,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0,
+          "contacts": [
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 10,
+              "bodyFace": 332,
+              "world": [
+                0.2278655,
+                -2.6686386,
+                -97.903951
+              ],
+              "ndc": [
+                -0.0751254,
+                -1.7539316,
+                0.9158802
+              ],
+              "screen": [
+                0.4624373,
+                1.3769658
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 14,
+              "bodyFace": 332,
+              "world": [
+                0.2404739,
+                -2.678463,
+                -97.912791
+              ],
+              "ndc": [
+                -0.0576106,
+                -1.7664772,
+                0.9162845
+              ],
+              "screen": [
+                0.4711947,
+                1.3832386
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 15,
+              "bodyFace": 332,
+              "world": [
+                0.2371218,
+                -2.6780606,
+                -97.9022027
+              ],
+              "ndc": [
+                -0.0649633,
+                -1.7798703,
+                0.9156066
+              ],
+              "screen": [
+                0.4675183,
+                1.3899352
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 19,
+              "bodyFace": 332,
+              "world": [
+                0.2395878,
+                -2.6772903,
+                -97.9139678
+              ],
+              "ndc": [
+                -0.0582543,
+                -1.7619806,
+                0.9163796
+              ],
+              "screen": [
+                0.4708728,
+                1.3809903
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 20,
+              "bodyFace": 332,
+              "world": [
+                0.2403865,
+                -2.679148,
+                -97.9099217
+              ],
+              "ndc": [
+                -0.0586404,
+                -1.7720638,
+                0.9160885
+              ],
+              "screen": [
+                0.4706798,
+                1.3860319
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 21,
+              "bodyFace": 332,
+              "world": [
+                0.2342363,
+                -2.6732799,
+                -97.9096214
+              ],
+              "ndc": [
+                -0.0658567,
+                -1.7578623,
+                0.9161679
+              ],
+              "screen": [
+                0.4670716,
+                1.3789312
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 24,
+              "bodyFace": 332,
+              "world": [
+                0.212556,
+                -2.6582521,
+                -97.8874662
+              ],
+              "ndc": [
+                -0.0986922,
+                -1.7501739,
+                0.9149788
+              ],
+              "screen": [
+                0.4506539,
+                1.3750869
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 27,
+              "bodyFace": 332,
+              "world": [
+                0.221425,
+                -2.6703374,
+                -97.8743918
+              ],
+              "ndc": [
+                -0.0930116,
+                -1.7989947,
+                0.9138911
+              ],
+              "screen": [
+                0.4534942,
+                1.3994973
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 29,
+              "bodyFace": 332,
+              "world": [
+                0.2322173,
+                -2.6758479,
+                -97.8927657
+              ],
+              "ndc": [
+                -0.0738616,
+                -1.7873047,
+                0.9150251
+              ],
+              "screen": [
+                0.4630692,
+                1.3936523
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 31,
+              "bodyFace": 332,
+              "world": [
+                0.2293518,
+                -2.6745717,
+                -97.8871903
+              ],
+              "ndc": [
+                -0.0791386,
+                -1.7918238,
+                0.9146773
+              ],
+              "screen": [
+                0.4604307,
+                1.3959119
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 33,
+              "bodyFace": 332,
+              "world": [
+                0.2206438,
+                -2.6634219,
+                -97.8973577
+              ],
+              "ndc": [
+                -0.0857666,
+                -1.7497776,
+                0.9155401
+              ],
+              "screen": [
+                0.4571167,
+                1.3748888
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 37,
+              "bodyFace": 332,
+              "world": [
+                0.2258383,
+                -2.6728598,
+                -97.8809025
+              ],
+              "ndc": [
+                -0.0854739,
+                -1.7962698,
+                0.9142863
+              ],
+              "screen": [
+                0.457263,
+                1.3981349
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 38,
+              "bodyFace": 332,
+              "world": [
+                0.2087566,
+                -2.6596653,
+                -97.8684959
+              ],
+              "ndc": [
+                -0.1101612,
+                -1.7799342,
+                0.9136798
+              ],
+              "screen": [
+                0.4449194,
+                1.3899671
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 39,
+              "bodyFace": 332,
+              "world": [
+                0.2079947,
+                -2.6562423,
+                -97.8785102
+              ],
+              "ndc": [
+                -0.107309,
+                -1.7573134,
+                0.9144173
+              ],
+              "screen": [
+                0.4463455,
+                1.3786567
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 41,
+              "bodyFace": 332,
+              "world": [
+                0.2126284,
+                -2.6634894,
+                -97.8682009
+              ],
+              "ndc": [
+                -0.1056933,
+                -1.790166,
+                0.9135914
+              ],
+              "screen": [
+                0.4471534,
+                1.395083
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 42,
+              "bodyFace": 332,
+              "world": [
+                0.2088713,
+                -2.6565232,
+                -97.8806241
+              ],
+              "ndc": [
+                -0.1054991,
+                -1.7551295,
+                0.9145539
+              ],
+              "screen": [
+                0.4472504,
+                1.3775648
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 43,
+              "bodyFace": 332,
+              "world": [
+                0.2079319,
+                -2.6575845,
+                -97.8732797
+              ],
+              "ndc": [
+                -0.1093349,
+                -1.7679429,
+                0.9140416
+              ],
+              "screen": [
+                0.4453325,
+                1.3839714
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 51,
+              "bodyFace": 332,
+              "world": [
+                0.2174816,
+                -2.6677872,
+                -97.8696786
+              ],
+              "ndc": [
+                -0.0993985,
+                -1.7991212,
+                0.9136156
+              ],
+              "screen": [
+                0.4503007,
+                1.3995606
+              ],
+              "inFrame": false
+            }
+          ],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 330,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.1867203,
+            -2.5395595,
+            -97.75234
+          ],
+          "rightHandPosition": [
+            0.1988898,
+            -2.54,
+            -97.6453273
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8382661,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0,
+          "contacts": [
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 0,
+              "bodyFace": 326,
+              "world": [
+                0.2036978,
+                -2.68238,
+                -97.9380897
+              ],
+              "ndc": [
+                -0.0910322,
+                -1.7268599,
+                0.9185547
+              ],
+              "screen": [
+                0.4544839,
+                1.36343
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 2,
+              "bodyFace": 326,
+              "world": [
+                0.2054933,
+                -2.6811935,
+                -97.9372258
+              ],
+              "ndc": [
+                -0.0893163,
+                -1.7261667,
+                0.9184709
+              ],
+              "screen": [
+                0.4553418,
+                1.3630833
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 7,
+              "bodyFace": 326,
+              "world": [
+                0.2043805,
+                -2.6861747,
+                -97.9371491
+              ],
+              "ndc": [
+                -0.0905886,
+                -1.7362539,
+                0.918483
+              ],
+              "screen": [
+                0.4547057,
+                1.3681269
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 8,
+              "bodyFace": 326,
+              "world": [
+                0.2065824,
+                -2.689168,
+                -97.9354484
+              ],
+              "ndc": [
+                -0.0886993,
+                -1.7455549,
+                0.9183381
+              ],
+              "screen": [
+                0.4556504,
+                1.3727774
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 9,
+              "bodyFace": 326,
+              "world": [
+                0.2107467,
+                -2.6788675,
+                -97.9345329
+              ],
+              "ndc": [
+                -0.0843313,
+                -1.7267439,
+                0.9182139
+              ],
+              "screen": [
+                0.4578344,
+                1.3633719
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 10,
+              "bodyFace": 326,
+              "world": [
+                0.2176948,
+                -2.676015,
+                -97.930939
+              ],
+              "ndc": [
+                -0.0777005,
+                -1.7280257,
+                0.9178693
+              ],
+              "screen": [
+                0.4611497,
+                1.3640129
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 11,
+              "bodyFace": 326,
+              "world": [
+                0.2066573,
+                -2.6892698,
+                -97.9353905
+              ],
+              "ndc": [
+                -0.0886348,
+                -1.745872,
+                0.9183332
+              ],
+              "screen": [
+                0.4556826,
+                1.372936
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 13,
+              "bodyFace": 326,
+              "world": [
+                0.2137662,
+                -2.687319,
+                -97.9315739
+              ],
+              "ndc": [
+                -0.0819252,
+                -1.7494809,
+                0.9179725
+              ],
+              "screen": [
+                0.4590374,
+                1.3747405
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 14,
+              "bodyFace": 326,
+              "world": [
+                0.2284818,
+                -2.6756577,
+                -97.9247726
+              ],
+              "ndc": [
+                -0.067487,
+                -1.739434,
+                0.9172894
+              ],
+              "screen": [
+                0.4662565,
+                1.369717
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 15,
+              "bodyFace": 326,
+              "world": [
+                0.2274138,
+                -2.6802653,
+                -97.9247239
+              ],
+              "ndc": [
+                -0.0687207,
+                -1.7488533,
+                0.917303
+              ],
+              "screen": [
+                0.4656397,
+                1.3744267
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 18,
+              "bodyFace": 326,
+              "world": [
+                0.2234182,
+                -2.6833505,
+                -97.9265824
+              ],
+              "ndc": [
+                -0.0726573,
+                -1.7513892,
+                0.9174904
+              ],
+              "screen": [
+                0.4636713,
+                1.3756946
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 19,
+              "bodyFace": 326,
+              "world": [
+                0.2264049,
+                -2.6745748,
+                -97.9261259
+              ],
+              "ndc": [
+                -0.0694102,
+                -1.7345698,
+                0.9174128
+              ],
+              "screen": [
+                0.4652949,
+                1.3672849
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 20,
+              "bodyFace": 326,
+              "world": [
+                0.2287172,
+                -2.6778472,
+                -97.9243213
+              ],
+              "ndc": [
+                -0.0673662,
+                -1.7447609,
+                0.9172554
+              ],
+              "screen": [
+                0.4663169,
+                1.3723804
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 21,
+              "bodyFace": 326,
+              "world": [
+                0.2220774,
+                -2.6747681,
+                -97.9285925
+              ],
+              "ndc": [
+                -0.0735158,
+                -1.7301091,
+                0.9176452
+              ],
+              "screen": [
+                0.4632421,
+                1.3650545
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 29,
+              "bodyFace": 332,
+              "world": [
+                0.2218738,
+                -2.6676862,
+                -97.8961124
+              ],
+              "ndc": [
+                -0.0847721,
+                -1.761181,
+                0.9154327
+              ],
+              "screen": [
+                0.4576139,
+                1.3805905
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 30,
+              "bodyFace": 332,
+              "world": [
+                0.2236642,
+                -2.6678121,
+                -97.9019606
+              ],
+              "ndc": [
+                -0.0806706,
+                -1.7535977,
+                0.915811
+              ],
+              "screen": [
+                0.4596647,
+                1.3767988
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 31,
+              "bodyFace": 332,
+              "world": [
+                0.2201416,
+                -2.6669764,
+                -97.8926002
+              ],
+              "ndc": [
+                -0.0880183,
+                -1.7641718,
+                0.9152148
+              ],
+              "screen": [
+                0.4559909,
+                1.3820859
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 32,
+              "bodyFace": 332,
+              "world": [
+                0.2170096,
+                -2.6601673,
+                -97.9064113
+              ],
+              "ndc": [
+                -0.0868179,
+                -1.728648,
+                0.9162271
+              ],
+              "screen": [
+                0.456591,
+                1.364324
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 34,
+              "bodyFace": 332,
+              "world": [
+                0.224875,
+                -2.6672083,
+                -97.9084291
+              ],
+              "ndc": [
+                -0.0770638,
+                -1.7434438,
+                0.9162381
+              ],
+              "screen": [
+                0.4614681,
+                1.3717219
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 35,
+              "bodyFace": 332,
+              "world": [
+                0.2119477,
+                -2.6559921,
+                -97.903813
+              ],
+              "ndc": [
+                -0.0935548,
+                -1.7217142,
+                0.9161306
+              ],
+              "screen": [
+                0.4532226,
+                1.3608571
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 36,
+              "bodyFace": 332,
+              "world": [
+                0.2223819,
+                -2.664729,
+                -97.9086927
+              ],
+              "ndc": [
+                -0.0798471,
+                -1.7369434,
+                0.9162966
+              ],
+              "screen": [
+                0.4600765,
+                1.3684717
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 38,
+              "bodyFace": 333,
+              "world": [
+                0.1970375,
+                -2.6511833,
+                -97.8688003
+              ],
+              "ndc": [
+                -0.1238573,
+                -1.7567385,
+                0.9139034
+              ],
+              "screen": [
+                0.4380714,
+                1.3783693
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 39,
+              "bodyFace": 333,
+              "world": [
+                0.1942875,
+                -2.6467006,
+                -97.8754479
+              ],
+              "ndc": [
+                -0.1245094,
+                -1.7362604,
+                0.91443
+              ],
+              "screen": [
+                0.4377453,
+                1.3681302
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 40,
+              "bodyFace": 333,
+              "world": [
+                0.2007138,
+                -2.6484164,
+                -97.8918469
+              ],
+              "ndc": [
+                -0.1108426,
+                -1.7186358,
+                0.915484
+              ],
+              "screen": [
+                0.4445787,
+                1.3593179
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 41,
+              "bodyFace": 333,
+              "world": [
+                0.2008271,
+                -2.6549295,
+                -97.8685026
+              ],
+              "ndc": [
+                -0.1195127,
+                -1.7667242,
+                0.9138168
+              ],
+              "screen": [
+                0.4402437,
+                1.3833621
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 42,
+              "bodyFace": 333,
+              "world": [
+                0.196666,
+                -2.6465556,
+                -97.8843612
+              ],
+              "ndc": [
+                -0.1183339,
+                -1.7239177,
+                0.9150247
+              ],
+              "screen": [
+                0.440833,
+                1.3619589
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 43,
+              "bodyFace": 333,
+              "world": [
+                0.1941797,
+                -2.6481164,
+                -97.8699065
+              ],
+              "ndc": [
+                -0.126784,
+                -1.7473978,
+                0.9140326
+              ],
+              "screen": [
+                0.436608,
+                1.3736989
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 44,
+              "bodyFace": 332,
+              "world": [
+                0.2086686,
+                -2.6536613,
+                -97.900766
+              ],
+              "ndc": [
+                -0.0984142,
+                -1.7199352,
+                0.9159737
+              ],
+              "screen": [
+                0.4507929,
+                1.3599676
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 45,
+              "bodyFace": 332,
+              "world": [
+                0.209968,
+                -2.6616255,
+                -97.8762835
+              ],
+              "ndc": [
+                -0.1058203,
+                -1.773036,
+                0.9142237
+              ],
+              "screen": [
+                0.4470898,
+                1.386518
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 51,
+              "bodyFace": 332,
+              "world": [
+                0.2049929,
+                -2.658112,
+                -97.8715772
+              ],
+              "ndc": [
+                -0.113435,
+                -1.7705957,
+                0.9139685
+              ],
+              "screen": [
+                0.4432825,
+                1.3852978
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 53,
+              "bodyFace": 332,
+              "world": [
+                0.2162553,
+                -2.6652941,
+                -97.8850472
+              ],
+              "ndc": [
+                -0.0952448,
+                -1.7702611,
+                0.914745
+              ],
+              "screen": [
+                0.4523776,
+                1.3851305
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 44,
+              "bodyFace": 333,
+              "world": [
+                0.2052661,
+                -2.6512178,
+                -97.897682
+              ],
+              "ndc": [
+                -0.1034476,
+                -1.7179193,
+                0.9158157
+              ],
+              "screen": [
+                0.4482762,
+                1.3589596
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 51,
+              "bodyFace": 333,
+              "world": [
+                0.2024153,
+                -2.6562908,
+                -97.8691385
+              ],
+              "ndc": [
+                -0.1173981,
+                -1.7693242,
+                0.9138357
+              ],
+              "screen": [
+                0.441301,
+                1.3846621
+              ],
+              "inFrame": false
+            }
+          ],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 331,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.1909828,
+            -2.5357551,
+            -97.749119
+          ],
+          "rightHandPosition": [
+            0.2030435,
+            -2.5352743,
+            -97.6420942
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8403366,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0,
+          "contacts": [
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 8,
+              "bodyFace": 326,
+              "world": [
+                0.2124845,
+                -2.6824335,
+                -97.9329332
+              ],
+              "ndc": [
+                -0.0829136,
+                -1.7369609,
+                0.9180819
+              ],
+              "screen": [
+                0.4585432,
+                1.3684805
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 9,
+              "bodyFace": 326,
+              "world": [
+                0.215818,
+                -2.6777893,
+                -97.931656
+              ],
+              "ndc": [
+                -0.0795819,
+                -1.7301276,
+                0.917946
+              ],
+              "screen": [
+                0.460209,
+                1.3650638
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 10,
+              "bodyFace": 326,
+              "world": [
+                0.2225438,
+                -2.6749777,
+                -97.9281338
+              ],
+              "ndc": [
+                -0.073138,
+                -1.7313406,
+                0.9176074
+              ],
+              "screen": [
+                0.463431,
+                1.3656703
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 11,
+              "bodyFace": 326,
+              "world": [
+                0.2149876,
+                -2.6857777,
+                -97.9309896
+              ],
+              "ndc": [
+                -0.0807425,
+                -1.7474822,
+                0.9179149
+              ],
+              "screen": [
+                0.4596287,
+                1.3737411
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 13,
+              "bodyFace": 326,
+              "world": [
+                0.2203879,
+                -2.6853032,
+                -97.9279046
+              ],
+              "ndc": [
+                -0.0756601,
+                -1.7526155,
+                0.9176261
+              ],
+              "screen": [
+                0.4621699,
+                1.3763077
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 14,
+              "bodyFace": 326,
+              "world": [
+                0.2327581,
+                -2.6747251,
+                -97.9222058
+              ],
+              "ndc": [
+                -0.0634378,
+                -1.7425028,
+                0.917049
+              ],
+              "screen": [
+                0.4682811,
+                1.3712514
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 15,
+              "bodyFace": 326,
+              "world": [
+                0.232016,
+                -2.6785844,
+                -97.9220829
+              ],
+              "ndc": [
+                -0.064327,
+                -1.7505825,
+                0.9170525
+              ],
+              "screen": [
+                0.4678365,
+                1.3752912
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 18,
+              "bodyFace": 326,
+              "world": [
+                0.2280471,
+                -2.6816772,
+                -97.9239548
+              ],
+              "ndc": [
+                -0.0682506,
+                -1.7531278,
+                0.9172414
+              ],
+              "screen": [
+                0.4658747,
+                1.3765639
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 19,
+              "bodyFace": 326,
+              "world": [
+                0.231121,
+                -2.6734904,
+                -97.9233397
+              ],
+              "ndc": [
+                -0.0649415,
+                -1.7377538,
+                0.9171513
+              ],
+              "screen": [
+                0.4675292,
+                1.3688769
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 20,
+              "bodyFace": 326,
+              "world": [
+                0.2329794,
+                -2.6767854,
+                -97.9217797
+              ],
+              "ndc": [
+                -0.0633229,
+                -1.747533,
+                0.9170167
+              ],
+              "screen": [
+                0.4683385,
+                1.3737665
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 21,
+              "bodyFace": 326,
+              "world": [
+                0.2268461,
+                -2.6738308,
+                -97.9257869
+              ],
+              "ndc": [
+                -0.069019,
+                -1.7336243,
+                0.9173831
+              ],
+              "screen": [
+                0.4654905,
+                1.3668122
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 14,
+              "bodyFace": 332,
+              "world": [
+                0.2324388,
+                -2.6733157,
+                -97.9201153
+              ],
+              "ndc": [
+                -0.0644837,
+                -1.7423685,
+                0.9169129
+              ],
+              "screen": [
+                0.4677582,
+                1.3711842
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 15,
+              "bodyFace": 332,
+              "world": [
+                0.2311581,
+                -2.6745268,
+                -97.9113737
+              ],
+              "ndc": [
+                -0.0688312,
+                -1.7569591,
+                0.9163383
+              ],
+              "screen": [
+                0.4655844,
+                1.3784795
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 19,
+              "bodyFace": 332,
+              "world": [
+                0.2280646,
+                -2.6697772,
+                -97.9177006
+              ],
+              "ndc": [
+                -0.070291,
+                -1.7368261,
+                0.9168194
+              ],
+              "screen": [
+                0.4648545,
+                1.3684131
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 20,
+              "bodyFace": 332,
+              "world": [
+                0.2322588,
+                -2.6742284,
+                -97.9162319
+              ],
+              "ndc": [
+                -0.0659606,
+                -1.7497518,
+                0.9166524
+              ],
+              "screen": [
+                0.4670197,
+                1.3748759
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 27,
+              "bodyFace": 332,
+              "world": [
+                0.2177111,
+                -2.6690574,
+                -97.8846119
+              ],
+              "ndc": [
+                -0.0936975,
+                -1.7795866,
+                0.9146895
+              ],
+              "screen": [
+                0.4531513,
+                1.3897933
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 24,
+              "bodyFace": 333,
+              "world": [
+                0.2065857,
+                -2.6544619,
+                -97.898469
+              ],
+              "ndc": [
+                -0.1016407,
+                -1.7242017,
+                0.9158487
+              ],
+              "screen": [
+                0.4491796,
+                1.3621009
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 29,
+              "bodyFace": 332,
+              "world": [
+                0.2269852,
+                -2.6725924,
+                -97.9039167
+              ],
+              "ndc": [
+                -0.0761565,
+                -1.7621513,
+                0.9158923
+              ],
+              "screen": [
+                0.4619217,
+                1.3810757
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 31,
+              "bodyFace": 332,
+              "world": [
+                0.2213345,
+                -2.670343,
+                -97.892496
+              ],
+              "ndc": [
+                -0.086665,
+                -1.7720076,
+                0.9151876
+              ],
+              "screen": [
+                0.4566675,
+                1.3860038
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 32,
+              "bodyFace": 332,
+              "world": [
+                0.2216351,
+                -2.6649036,
+                -97.9129803
+              ],
+              "ndc": [
+                -0.0792474,
+                -1.7310008,
+                0.9166019
+              ],
+              "screen": [
+                0.4603763,
+                1.3655004
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 33,
+              "bodyFace": 332,
+              "world": [
+                0.2130081,
+                -2.6587141,
+                -97.905396
+              ],
+              "ndc": [
+                -0.0917772,
+                -1.7256459,
+                0.9162223
+              ],
+              "screen": [
+                0.4541114,
+                1.3628229
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 35,
+              "bodyFace": 332,
+              "world": [
+                0.2192894,
+                -2.6631625,
+                -97.9111259
+              ],
+              "ndc": [
+                -0.082572,
+                -1.7291331,
+                0.9165132
+              ],
+              "screen": [
+                0.458714,
+                1.3645665
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 36,
+              "bodyFace": 332,
+              "world": [
+                0.222806,
+                -2.6658619,
+                -97.9135873
+              ],
+              "ndc": [
+                -0.0776981,
+                -1.7325703,
+                0.9166244
+              ],
+              "screen": [
+                0.4611509,
+                1.3662851
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 37,
+              "bodyFace": 332,
+              "world": [
+                0.2184804,
+                -2.6694645,
+                -97.8858064
+              ],
+              "ndc": [
+                -0.0923689,
+                -1.7789705,
+                0.9147616
+              ],
+              "screen": [
+                0.4538156,
+                1.3894852
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 33,
+              "bodyFace": 333,
+              "world": [
+                0.2081927,
+                -2.6553032,
+                -97.9010025
+              ],
+              "ndc": [
+                -0.098878,
+                -1.722956,
+                0.9159978
+              ],
+              "screen": [
+                0.450561,
+                1.361478
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 41,
+              "bodyFace": 332,
+              "world": [
+                0.2057187,
+                -2.6602703,
+                -97.8747233
+              ],
+              "ndc": [
+                -0.1113947,
+                -1.7709003,
+                0.9141836
+              ],
+              "screen": [
+                0.4443027,
+                1.3854501
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 38,
+              "bodyFace": 333,
+              "world": [
+                0.2011304,
+                -2.6557779,
+                -97.8749648
+              ],
+              "ndc": [
+                -0.1166865,
+                -1.7591285,
+                0.9142791
+              ],
+              "screen": [
+                0.4416567,
+                1.3795642
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 39,
+              "bodyFace": 333,
+              "world": [
+                0.1996672,
+                -2.6518728,
+                -97.883872
+              ],
+              "ndc": [
+                -0.1150296,
+                -1.7371521,
+                0.9149399
+              ],
+              "screen": [
+                0.4424852,
+                1.3685761
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 41,
+              "bodyFace": 333,
+              "world": [
+                0.2034949,
+                -2.6581166,
+                -97.8747603
+              ],
+              "ndc": [
+                -0.1139911,
+                -1.7653615,
+                0.9142242
+              ],
+              "screen": [
+                0.4430045,
+                1.3826807
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 42,
+              "bodyFace": 333,
+              "world": [
+                0.2026224,
+                -2.6526726,
+                -97.8912008
+              ],
+              "ndc": [
+                -0.1088719,
+                -1.7293627,
+                0.9154072
+              ],
+              "screen": [
+                0.445564,
+                1.3646814
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 43,
+              "bodyFace": 333,
+              "world": [
+                0.1995621,
+                -2.653283,
+                -97.8784724
+              ],
+              "ndc": [
+                -0.11719,
+                -1.7480087,
+                0.9145573
+              ],
+              "screen": [
+                0.441405,
+                1.3740043
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 51,
+              "bodyFace": 332,
+              "world": [
+                0.2122857,
+                -2.6652933,
+                -97.879383
+              ],
+              "ndc": [
+                -0.101955,
+                -1.7772505,
+                0.9144072
+              ],
+              "screen": [
+                0.4490225,
+                1.3886253
+              ],
+              "inFrame": false
+            }
+          ],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 332,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.2031189,
+            -2.5249225,
+            -97.7399083
+          ],
+          "rightHandPosition": [
+            0.2148655,
+            -2.5218244,
+            -97.6328923
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8421178,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0,
+          "contacts": [
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 2,
+              "bodyFace": 332,
+              "world": [
+                0.2178322,
+                -2.6646029,
+                -97.9060362
+              ],
+              "ndc": [
+                -0.0860007,
+                -1.738922,
+                0.9161879
+              ],
+              "screen": [
+                0.4569997,
+                1.369461
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 8,
+              "bodyFace": 332,
+              "world": [
+                0.2317964,
+                -2.6739683,
+                -97.9202534
+              ],
+              "ndc": [
+                -0.0651747,
+                -1.7433395,
+                0.9169325
+              ],
+              "screen": [
+                0.4674126,
+                1.3716698
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 9,
+              "bodyFace": 332,
+              "world": [
+                0.2257451,
+                -2.6695361,
+                -97.9154047
+              ],
+              "ndc": [
+                -0.0737148,
+                -1.7387835,
+                0.9167008
+              ],
+              "screen": [
+                0.4631426,
+                1.3693917
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 11,
+              "bodyFace": 332,
+              "world": [
+                0.2345996,
+                -2.6772464,
+                -97.9181993
+              ],
+              "ndc": [
+                -0.0626281,
+                -1.7541397,
+                0.9167485
+              ],
+              "screen": [
+                0.468686,
+                1.3770698
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 12,
+              "bodyFace": 332,
+              "world": [
+                0.2259265,
+                -2.6740299,
+                -97.9002404
+              ],
+              "ndc": [
+                -0.0786378,
+                -1.7702109,
+                0.9156542
+              ],
+              "screen": [
+                0.4606811,
+                1.3851054
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 13,
+              "bodyFace": 332,
+              "world": [
+                0.2327147,
+                -2.6775778,
+                -97.9106786
+              ],
+              "ndc": [
+                -0.0672654,
+                -1.7649928,
+                0.9162654
+              ],
+              "screen": [
+                0.4663673,
+                1.3824964
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 22,
+              "bodyFace": 332,
+              "world": [
+                0.2197929,
+                -2.6704744,
+                -97.8920362
+              ],
+              "ndc": [
+                -0.0886234,
+                -1.772432,
+                0.9151808
+              ],
+              "screen": [
+                0.4556883,
+                1.386216
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 23,
+              "bodyFace": 332,
+              "world": [
+                0.2116786,
+                -2.6633976,
+                -97.889514
+              ],
+              "ndc": [
+                -0.0989735,
+                -1.7580251,
+                0.9151382
+              ],
+              "screen": [
+                0.4505133,
+                1.3790125
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 25,
+              "bodyFace": 332,
+              "world": [
+                0.2113469,
+                -2.6618891,
+                -97.8936909
+              ],
+              "ndc": [
+                -0.0978534,
+                -1.7486005,
+                0.9154373
+              ],
+              "screen": [
+                0.4510733,
+                1.3743002
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 26,
+              "bodyFace": 332,
+              "world": [
+                0.2154273,
+                -2.6669853,
+                -97.8895615
+              ],
+              "ndc": [
+                -0.0945906,
+                -1.7670065,
+                0.915079
+              ],
+              "screen": [
+                0.4527047,
+                1.3835032
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 27,
+              "bodyFace": 332,
+              "world": [
+                0.2210609,
+                -2.6714427,
+                -97.8929135
+              ],
+              "ndc": [
+                -0.0868372,
+                -1.7736752,
+                0.9152215
+              ],
+              "screen": [
+                0.4565814,
+                1.3868376
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 28,
+              "bodyFace": 332,
+              "world": [
+                0.2131889,
+                -2.6621928,
+                -97.8988372
+              ],
+              "ndc": [
+                -0.0938831,
+                -1.7424774,
+                0.915766
+              ],
+              "screen": [
+                0.4530585,
+                1.3712387
+              ],
+              "inFrame": false
+            },
+            {
+              "part": "scorpion_claw_upper_mesh_L",
+              "barFace": 37,
+              "bodyFace": 332,
+              "world": [
+                0.2223075,
+                -2.6721222,
+                -97.8947321
+              ],
+              "ndc": [
+                -0.0847489,
+                -1.7729059,
+                0.9153287
+              ],
+              "screen": [
+                0.4576255,
+                1.386453
+              ],
+              "inFrame": false
+            }
+          ],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 333,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.2221567,
+            -2.5079248,
+            -97.7253417
+          ],
+          "rightHandPosition": [
+            0.2333974,
+            -2.5007407,
+            -97.6184678
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8435541,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.0052322,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 334,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.2471282,
+            -2.4856111,
+            -97.7060207
+          ],
+          "rightHandPosition": [
+            0.2576805,
+            -2.4731139,
+            -97.5995666
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8446053,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.0361142,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 335,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.2770665,
+            -2.4588143,
+            -97.6825447
+          ],
+          "rightHandPosition": [
+            0.2867563,
+            -2.4400343,
+            -97.576935
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8452457,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.0737038,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 336,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3110029,
+            -2.4283527,
+            -97.6555368
+          ],
+          "rightHandPosition": [
+            0.3196663,
+            -2.4025926,
+            -97.5513189
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8454638,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.1193901,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 337,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3479652,
+            -2.3950359,
+            -97.6256633
+          ],
+          "rightHandPosition": [
+            0.355452,
+            -2.3618793,
+            -97.5234646
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8452606,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.1699909,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 338,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3869754,
+            -2.3596761,
+            -97.5936471
+          ],
+          "rightHandPosition": [
+            0.3931547,
+            -2.3189849,
+            -97.494118
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8446488,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.2242041,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 339,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.4270486,
+            -2.3231012,
+            -97.5602727
+          ],
+          "rightHandPosition": [
+            0.431816,
+            -2.275,
+            -97.4640254
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8436522,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.2664093,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 340,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.4671924,
+            -2.2861678,
+            -97.5263849
+          ],
+          "rightHandPosition": [
+            0.4704772,
+            -2.2310151,
+            -97.4339327
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8423041,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.3062661,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 341,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.5064074,
+            -2.249772,
+            -97.492881
+          ],
+          "rightHandPosition": [
+            0.50818,
+            -2.1881207,
+            -97.4045862
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.840647,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.3533544,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 342,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.5436875,
+            -2.2148563,
+            -97.4606995
+          ],
+          "rightHandPosition": [
+            0.5439656,
+            -2.1474074,
+            -97.3767319
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8387314,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.4038175,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 343,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.5780213,
+            -2.1824101,
+            -97.4308058
+          ],
+          "rightHandPosition": [
+            0.5768756,
+            -2.1099657,
+            -97.3511158
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8366153,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.4532547,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 344,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6083933,
+            -2.1534649,
+            -97.4041792
+          ],
+          "rightHandPosition": [
+            0.6059515,
+            -2.0768861,
+            -97.3284842
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8355853,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.5013781,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 345,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6337858,
+            -2.1290843,
+            -97.3818004
+          ],
+          "rightHandPosition": [
+            0.6302346,
+            -2.0492593,
+            -97.309583
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8356153,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.5450701,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 346,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6531804,
+            -2.110349,
+            -97.3646425
+          ],
+          "rightHandPosition": [
+            0.6487664,
+            -2.0281756,
+            -97.2951584
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8366392,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.5815039,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 347,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6655599,
+            -2.0983381,
+            -97.3536636
+          ],
+          "rightHandPosition": [
+            0.6605885,
+            -2.0147257,
+            -97.2859565
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8395262,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.607513,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 348,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "rightHandPosition": [
+            0.6647422,
+            -2.01,
+            -97.2827234
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8438517,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.620707,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 349,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "rightHandPosition": [
+            0.6647422,
+            -2.01,
+            -97.2827234
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8492536,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6272992,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 350,
+          "hits": 1,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "rightHandPosition": [
+            0.6647422,
+            -2.01,
+            -97.2827234
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8554251,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6347557,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        }
+      ]
+    },
+    {
+      "name": "offset10cm",
+      "point": {
+        "x": 0.661,
+        "z": -96.765,
+        "yaw": 0.232
+      },
+      "lookDownPixels": 0,
+      "stationaryPitch": 0,
+      "drawInput": "clean click",
+      "swingInput": "E",
+      "pre": {
+        "tick": 300,
+        "hits": 0,
+        "handMeshCount": 0,
+        "heldBarInScene": false,
+        "barParent": "(world tools)",
+        "barPosition": [
+          0.561,
+          -2.6,
+          -96.765
+        ],
+        "rightHandPosition": [
+          0.24,
+          -0.22,
+          -0.36
+        ],
+        "bodyPosition": [
+          -0.0267518,
+          -2.8170673,
+          -98.8428337
+        ],
+        "camera": {
+          "eye": [
+            0.561,
+            -1.85,
+            -96.765
+          ],
+          "pitch": 0,
+          "yaw": 0.232,
+          "vfovDeg": 42.9956614
+        },
+        "gapM": null,
+        "contacts": []
+      },
+      "drawStart": {
+        "tick": 300,
+        "hits": 0,
+        "handMeshCount": 3,
+        "heldBarInScene": true,
+        "barParent": "explorer_tool_mount_right",
+        "barPosition": [
+          0.8998752,
+          -2.5357159,
+          -97.1971108
+        ],
+        "rightHandPosition": [
+          0.8613068,
+          -2.5,
+          -97.1031062
+        ],
+        "bodyPosition": [
+          -0.0267518,
+          -2.8170673,
+          -98.8428337
+        ],
+        "camera": {
+          "eye": [
+            0.561,
+            -1.85,
+            -96.765
+          ],
+          "pitch": 0,
+          "yaw": 0.232,
+          "vfovDeg": 42.9956614
+        },
+        "gapM": null,
+        "contacts": []
+      },
+      "drawing": [
+        {
+          "tick": 306,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7845983,
+            -2.3176454,
+            -97.2778273
+          ],
+          "rightHandPosition": [
+            0.7630245,
+            -2.255,
+            -97.1929148
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8178002,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": null,
+          "contacts": []
+        },
+        {
+          "tick": 312,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "rightHandPosition": [
+            0.6647422,
+            -2.01,
+            -97.2827234
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8200702,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": null,
+          "contacts": []
+        }
+      ],
+      "input": [
+        {
+          "label": "pickup disc",
+          "tick": 0,
+          "before": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up disc"
+            }
+          ],
+          "after": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "park disc with Q",
+          "tick": 0,
+          "before": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "dropHeldBlockout",
+              "action": "drop",
+              "detail": "Dropped disc"
+            }
+          ],
+          "after": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "pickup torch",
+          "tick": 0,
+          "before": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up torch"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "pickup prybar",
+          "tick": 0,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up prybar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "pedestal"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "pickup key",
+          "tick": 0,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up key"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "main_hand"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "draw from belt",
+          "tick": 300,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "main_hand"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "draw_prybar",
+              "detail": "Draw the pry bar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "drag to look, including trailing click",
+          "tick": 312,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "restore yaw with a second drag",
+          "tick": 312,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "one deliberate strike",
+          "tick": 312,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "swing_prybar",
+              "detail": "Swing the pry bar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 1
+        },
+        {
+          "label": "operating-system key repeat",
+          "tick": 316,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "click during recovery",
+          "tick": 336,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "recovering",
+              "detail": "Finish this swing first"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "nearby disc takes priority",
+          "tick": 350,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up disc"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "drop disc at its station",
+          "tick": 350,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "dropHeldBlockout",
+              "action": "drop",
+              "detail": "Dropped disc"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "select bar after use",
+          "tick": 351,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "draw_prybar",
+              "detail": "Draw the pry bar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "Q drop after selection",
+          "tick": 363,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "dropHeldBlockout",
+              "action": "drop",
+              "detail": "Dropped prybar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "ground",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        }
+      ],
+      "dragDeltaRad": [
+        0.02,
+        -0.015
+      ],
+      "drawAction": "draw_prybar",
+      "swingAction": "swing_prybar",
+      "emerged": true,
+      "damageTicks": [],
+      "totalHits": 0,
+      "minDriveGapM": 0.0461808,
+      "contactSummary": [],
+      "readyAt": 350,
+      "recoveryLocalPosition": [
+        0.7647422,
+        -2.01,
+        -97.2827234
+      ],
+      "worldPositionDifferenceFromDrawEndM": 0.1,
+      "rightLocalRest": [
+        0.22,
+        -0.16,
+        -0.48
+      ],
+      "priority": {
+        "method": "interactBlockout",
+        "action": "pickup",
+        "detail": "Picked up disc"
+      },
+      "redraw": {
+        "method": "interactBlockout",
+        "action": "draw_prybar",
+        "detail": "Draw the pry bar"
+      },
+      "beforeDrop": {
+        "torch": "other_hand",
+        "prybar": "main_hand",
+        "key": "rides_at"
+      },
+      "drop": {
+        "method": "dropHeldBlockout",
+        "action": "drop",
+        "detail": "Dropped prybar"
+      },
+      "afterDrop": {
+        "inventory": {
+          "torch": "other_hand",
+          "prybar": "ground",
+          "key": "rides_at"
+        },
+        "attached": false,
+        "barVisibleInWorld": true,
+        "groundPosition": [
+          0.3885567006959382,
+          -3.42,
+          -97.4949063696976
+        ]
+      },
+      "rows": [
+        {
+          "tick": 312,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "rightHandPosition": [
+            0.7647422,
+            -2.01,
+            -97.2827234
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8200702,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6685474,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 313,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7751353,
+            -2.0927368,
+            -97.3417615
+          ],
+          "rightHandPosition": [
+            0.7711808,
+            -2.005799,
+            -97.2783093
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.820479,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6810829,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 314,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7887963,
+            -2.0883162,
+            -97.3204835
+          ],
+          "rightHandPosition": [
+            0.7878687,
+            -1.9949108,
+            -97.2668684
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8208845,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.7155093,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 315,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.8078747,
+            -2.0801272,
+            -97.2904361
+          ],
+          "rightHandPosition": [
+            0.8108638,
+            -1.9799074,
+            -97.2511035
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8212834,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.7685886,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 316,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.8292045,
+            -2.068304,
+            -97.2569039
+          ],
+          "rightHandPosition": [
+            0.8362241,
+            -1.9633608,
+            -97.233717
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8216731,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8280229,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 317,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.8494388,
+            -2.05471,
+            -97.2256409
+          ],
+          "rightHandPosition": [
+            0.8600076,
+            -1.9478429,
+            -97.2174115
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8220513,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8674244,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 318,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.8651114,
+            -2.0427843,
+            -97.2020472
+          ],
+          "rightHandPosition": [
+            0.8782723,
+            -1.9359259,
+            -97.2048897
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.822416,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8979955,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 319,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.8727053,
+            -2.0366223,
+            -97.1908604
+          ],
+          "rightHandPosition": [
+            0.8870761,
+            -1.9301818,
+            -97.1988539
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8227658,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.9130776,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 320,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.8635346,
+            -2.0460818,
+            -97.1996138
+          ],
+          "rightHandPosition": [
+            0.8781464,
+            -1.9395453,
+            -97.2056524
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8230992,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8983971,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 321,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.8284638,
+            -2.0817765,
+            -97.2337934
+          ],
+          "rightHandPosition": [
+            0.8437647,
+            -1.9751852,
+            -97.2317492
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.823415,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8396272,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 322,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7730164,
+            -2.1371061,
+            -97.288554
+          ],
+          "rightHandPosition": [
+            0.7892025,
+            -2.0317441,
+            -97.2731637
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8237122,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.7457866,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 323,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7030928,
+            -2.2045465,
+            -97.3585592
+          ],
+          "rightHandPosition": [
+            0.7200654,
+            -2.1034113,
+            -97.3256411
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8239901,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6134922,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 324,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6245314,
+            -2.276609,
+            -97.4377403
+          ],
+          "rightHandPosition": [
+            0.6419592,
+            -2.1843759,
+            -97.3849263
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8250601,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.4511986,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 325,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.5431157,
+            -2.3466472,
+            -97.5191671
+          ],
+          "rightHandPosition": [
+            0.5604895,
+            -2.2688269,
+            -97.4467644
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8267243,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.2923213,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 326,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.4645569,
+            -2.4096755,
+            -97.5956287
+          ],
+          "rightHandPosition": [
+            0.4812622,
+            -2.3509536,
+            -97.5069006
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8288019,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.1749552,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 327,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.394408,
+            -2.4625711,
+            -97.6608036
+          ],
+          "rightHandPosition": [
+            0.4098828,
+            -2.4249451,
+            -97.5610799
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.83113,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.1361857,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 328,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3379841,
+            -2.5033396,
+            -97.7102523
+          ],
+          "rightHandPosition": [
+            0.3519572,
+            -2.4849906,
+            -97.6050474
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8335643,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.0790247,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 329,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3003978,
+            -2.5299388,
+            -97.7413994
+          ],
+          "rightHandPosition": [
+            0.3130909,
+            -2.5252792,
+            -97.6345482
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8359788,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.0513345,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 330,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.2867203,
+            -2.5395595,
+            -97.75234
+          ],
+          "rightHandPosition": [
+            0.2988898,
+            -2.54,
+            -97.6453273
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8382661,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.0461808,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 331,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.2909828,
+            -2.5357551,
+            -97.749119
+          ],
+          "rightHandPosition": [
+            0.3030435,
+            -2.5352743,
+            -97.6420942
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8403366,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.0507912,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 332,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3031189,
+            -2.5249225,
+            -97.7399083
+          ],
+          "rightHandPosition": [
+            0.3148655,
+            -2.5218244,
+            -97.6328923
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8421178,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.0614744,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 333,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3221567,
+            -2.5079248,
+            -97.7253417
+          ],
+          "rightHandPosition": [
+            0.3333974,
+            -2.5007407,
+            -97.6184678
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8435541,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.0796202,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 334,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3471282,
+            -2.4856111,
+            -97.7060207
+          ],
+          "rightHandPosition": [
+            0.3576805,
+            -2.4731139,
+            -97.5995666
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8446053,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.1094216,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 335,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3770665,
+            -2.4588143,
+            -97.6825447
+          ],
+          "rightHandPosition": [
+            0.3867563,
+            -2.4400343,
+            -97.576935
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8452457,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.1488575,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 336,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.4110029,
+            -2.4283527,
+            -97.6555368
+          ],
+          "rightHandPosition": [
+            0.4196663,
+            -2.4025926,
+            -97.5513189
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8454638,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.1944025,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 337,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.4479652,
+            -2.3950359,
+            -97.6256633
+          ],
+          "rightHandPosition": [
+            0.455452,
+            -2.3618793,
+            -97.5234646
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8452606,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.2254819,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 338,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.4869754,
+            -2.3596761,
+            -97.5936471
+          ],
+          "rightHandPosition": [
+            0.4931547,
+            -2.3189849,
+            -97.494118
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8446488,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.2508416,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 339,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.5270486,
+            -2.3231012,
+            -97.5602727
+          ],
+          "rightHandPosition": [
+            0.531816,
+            -2.275,
+            -97.4640254
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8436522,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.287917,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 340,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.5671924,
+            -2.2861678,
+            -97.5263849
+          ],
+          "rightHandPosition": [
+            0.5704772,
+            -2.2310151,
+            -97.4339327
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8423041,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.3351783,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 341,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6064074,
+            -2.249772,
+            -97.492881
+          ],
+          "rightHandPosition": [
+            0.60818,
+            -2.1881207,
+            -97.4045862
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.840647,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.3877752,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 342,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6436875,
+            -2.2148563,
+            -97.4606995
+          ],
+          "rightHandPosition": [
+            0.6439656,
+            -2.1474074,
+            -97.3767319
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8387314,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.4414557,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 343,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6780213,
+            -2.1824101,
+            -97.4308058
+          ],
+          "rightHandPosition": [
+            0.6768756,
+            -2.1099657,
+            -97.3511158
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8366153,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.49272,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 344,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7083933,
+            -2.1534649,
+            -97.4041792
+          ],
+          "rightHandPosition": [
+            0.7059515,
+            -2.0768861,
+            -97.3284842
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8355853,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.5416746,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 345,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7337858,
+            -2.1290843,
+            -97.3818004
+          ],
+          "rightHandPosition": [
+            0.7302346,
+            -2.0492593,
+            -97.309583
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8356153,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.585551,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 346,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7531804,
+            -2.110349,
+            -97.3646425
+          ],
+          "rightHandPosition": [
+            0.7487664,
+            -2.0281756,
+            -97.2951584
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8366392,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6218362,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 347,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7655599,
+            -2.0983381,
+            -97.3536636
+          ],
+          "rightHandPosition": [
+            0.7605885,
+            -2.0147257,
+            -97.2859565
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8395262,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6475745,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 348,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "rightHandPosition": [
+            0.7647422,
+            -2.01,
+            -97.2827234
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8438517,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6603714,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 349,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "rightHandPosition": [
+            0.7647422,
+            -2.01,
+            -97.2827234
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8492536,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6665069,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 350,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "rightHandPosition": [
+            0.7647422,
+            -2.01,
+            -97.2827234
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8554251,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.661,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6735511,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        }
+      ]
+    },
+    {
+      "name": "lookDown",
+      "point": {
+        "x": 0.561,
+        "z": -96.765,
+        "yaw": 0.232
+      },
+      "lookDownPixels": 200,
+      "stationaryPitch": -0.5,
+      "drawInput": "E",
+      "swingInput": "clean click",
+      "pre": {
+        "tick": 300,
+        "hits": 0,
+        "handMeshCount": 0,
+        "heldBarInScene": false,
+        "barParent": "(world tools)",
+        "barPosition": [
+          0.561,
+          -2.6,
+          -96.765
+        ],
+        "rightHandPosition": [
+          0.24,
+          -0.22,
+          -0.36
+        ],
+        "bodyPosition": [
+          -0.0267518,
+          -2.8170673,
+          -98.8428337
+        ],
+        "camera": {
+          "eye": [
+            0.561,
+            -1.85,
+            -96.765
+          ],
+          "pitch": 0,
+          "yaw": 0.232,
+          "vfovDeg": 42.9956614
+        },
+        "gapM": null,
+        "contacts": []
+      },
+      "drawStart": {
+        "tick": 300,
+        "hits": 0,
+        "handMeshCount": 3,
+        "heldBarInScene": true,
+        "barParent": "explorer_tool_mount_right",
+        "barPosition": [
+          0.8998752,
+          -2.5357159,
+          -97.1971108
+        ],
+        "rightHandPosition": [
+          0.8613068,
+          -2.5,
+          -97.1031062
+        ],
+        "bodyPosition": [
+          -0.0267518,
+          -2.8170673,
+          -98.8428337
+        ],
+        "camera": {
+          "eye": [
+            0.561,
+            -1.85,
+            -96.765
+          ],
+          "pitch": 0,
+          "yaw": 0.232,
+          "vfovDeg": 42.9956614
+        },
+        "gapM": null,
+        "contacts": []
+      },
+      "drawing": [
+        {
+          "tick": 306,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7845983,
+            -2.3176454,
+            -97.2778273
+          ],
+          "rightHandPosition": [
+            0.7630245,
+            -2.255,
+            -97.1929148
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8178002,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": null,
+          "contacts": []
+        },
+        {
+          "tick": 312,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "rightHandPosition": [
+            0.6647422,
+            -2.01,
+            -97.2827234
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8200702,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": 0,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": null,
+          "contacts": []
+        }
+      ],
+      "input": [
+        {
+          "label": "pickup disc",
+          "tick": 0,
+          "before": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up disc"
+            }
+          ],
+          "after": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "park disc with Q",
+          "tick": 0,
+          "before": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "dropHeldBlockout",
+              "action": "drop",
+              "detail": "Dropped disc"
+            }
+          ],
+          "after": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "pickup torch",
+          "tick": 0,
+          "before": {
+            "torch": "camp_crate",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up torch"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "pickup prybar",
+          "tick": 0,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "camp_crate",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up prybar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "pedestal"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "pickup key",
+          "tick": 0,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "pedestal"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up key"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "main_hand"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "draw from belt",
+          "tick": 300,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "main_hand"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "draw_prybar",
+              "detail": "Draw the pry bar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "drag to look, including trailing click",
+          "tick": 312,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "restore yaw with a second drag",
+          "tick": 312,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "one deliberate strike",
+          "tick": 312,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "swing_prybar",
+              "detail": "Swing the pry bar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 1
+        },
+        {
+          "label": "operating-system key repeat",
+          "tick": 316,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "click during recovery",
+          "tick": 336,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "recovering",
+              "detail": "Finish this swing first"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "nearby disc takes priority",
+          "tick": 350,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "pickup",
+              "detail": "Picked up disc"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "drop disc at its station",
+          "tick": 350,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "dropHeldBlockout",
+              "action": "drop",
+              "detail": "Dropped disc"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "select bar after use",
+          "tick": 351,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "rides_at",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "interactBlockout",
+              "action": "draw_prybar",
+              "detail": "Draw the pry bar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        },
+        {
+          "label": "Q drop after selection",
+          "tick": 363,
+          "before": {
+            "torch": "other_hand",
+            "prybar": "main_hand",
+            "key": "rides_at"
+          },
+          "calls": [
+            {
+              "method": "dropHeldBlockout",
+              "action": "drop",
+              "detail": "Dropped prybar"
+            }
+          ],
+          "after": {
+            "torch": "other_hand",
+            "prybar": "ground",
+            "key": "rides_at"
+          },
+          "hitsAdded": 0,
+          "swingsAdded": 0
+        }
+      ],
+      "dragDeltaRad": [
+        0.02,
+        -0.5
+      ],
+      "drawAction": "draw_prybar",
+      "swingAction": "swing_prybar",
+      "emerged": true,
+      "damageTicks": [],
+      "totalHits": 0,
+      "minDriveGapM": 0.2527427,
+      "contactSummary": [],
+      "readyAt": 350,
+      "recoveryLocalPosition": [
+        0.6958897,
+        -2.2205375,
+        -97.1508844
+      ],
+      "worldPositionDifferenceFromDrawEndM": 0.2503552,
+      "rightLocalRest": [
+        0.22,
+        -0.16,
+        -0.48
+      ],
+      "priority": {
+        "method": "interactBlockout",
+        "action": "pickup",
+        "detail": "Picked up disc"
+      },
+      "redraw": {
+        "method": "interactBlockout",
+        "action": "draw_prybar",
+        "detail": "Draw the pry bar"
+      },
+      "beforeDrop": {
+        "torch": "other_hand",
+        "prybar": "main_hand",
+        "key": "rides_at"
+      },
+      "drop": {
+        "method": "dropHeldBlockout",
+        "action": "drop",
+        "detail": "Dropped prybar"
+      },
+      "afterDrop": {
+        "inventory": {
+          "torch": "other_hand",
+          "prybar": "ground",
+          "key": "rides_at"
+        },
+        "attached": false,
+        "barVisibleInWorld": true,
+        "groundPosition": [
+          0.3885567006959382,
+          -3.42,
+          -97.4949063696976
+        ]
+      },
+      "rows": [
+        {
+          "tick": 312,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7121335,
+            -2.3250753,
+            -97.1710827
+          ],
+          "rightHandPosition": [
+            0.6958897,
+            -2.2205375,
+            -97.1508844
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8200702,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.7394021,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 313,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.716953,
+            -2.3195462,
+            -97.1647585
+          ],
+          "rightHandPosition": [
+            0.7017026,
+            -2.2140815,
+            -97.1491185
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.820479,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.7487484,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 314,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7294554,
+            -2.304233,
+            -97.1483844
+          ],
+          "rightHandPosition": [
+            0.7167689,
+            -2.1973486,
+            -97.1445415
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8208845,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.772449,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 315,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7466846,
+            -2.2809239,
+            -97.1261643
+          ],
+          "rightHandPosition": [
+            0.7375295,
+            -2.1742914,
+            -97.1382346
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8212834,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8053735,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 316,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7656545,
+            -2.2525514,
+            -97.1026208
+          ],
+          "rightHandPosition": [
+            0.7604254,
+            -2.1488626,
+            -97.1312791
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8216731,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8394071,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 317,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.783403,
+            -2.2238043,
+            -97.0818795
+          ],
+          "rightHandPosition": [
+            0.7818978,
+            -2.1250149,
+            -97.124756
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8220513,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8669116,
+          "contacts": [],
+          "nearest": "scorpion_claw_forearm_mesh_L"
+        },
+        {
+          "tick": 318,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7970133,
+            -2.2006025,
+            -97.0670151
+          ],
+          "rightHandPosition": [
+            0.7983877,
+            -2.106701,
+            -97.1197466
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.822416,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8648368,
+          "contacts": [],
+          "nearest": "scorpion_claw_forearm_mesh_L"
+        },
+        {
+          "tick": 319,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.8035724,
+            -2.1891382,
+            -97.0602084
+          ],
+          "rightHandPosition": [
+            0.806336,
+            -2.0978734,
+            -97.1173319
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8227658,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8652979,
+          "contacts": [],
+          "nearest": "scorpion_claw_forearm_mesh_L"
+        },
+        {
+          "tick": 320,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7957435,
+            -2.2025348,
+            -97.0632821
+          ],
+          "rightHandPosition": [
+            0.7986825,
+            -2.110247,
+            -97.1187287
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8230992,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8602641,
+          "contacts": [],
+          "nearest": "scorpion_claw_forearm_mesh_L"
+        },
+        {
+          "tick": 321,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7657707,
+            -2.2536733,
+            -97.0758836
+          ],
+          "rightHandPosition": [
+            0.7691668,
+            -2.1574902,
+            -97.124229
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.823415,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.8411756,
+          "contacts": [],
+          "nearest": "scorpion_claw_forearm_mesh_L"
+        },
+        {
+          "tick": 322,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7182812,
+            -2.333892,
+            -97.0969603
+          ],
+          "rightHandPosition": [
+            0.7223267,
+            -2.2324631,
+            -97.1329577
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8237122,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.7628753,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 323,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6581618,
+            -2.4334473,
+            -97.1254669
+          ],
+          "rightHandPosition": [
+            0.6629745,
+            -2.327463,
+            -97.1440181
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8239901,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6627859,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 324,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.5902213,
+            -2.5422925,
+            -97.1596923
+          ],
+          "rightHandPosition": [
+            0.5959226,
+            -2.4347872,
+            -97.1565134
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8250601,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.5620007,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 325,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.5192835,
+            -2.6507236,
+            -97.1967693
+          ],
+          "rightHandPosition": [
+            0.5259833,
+            -2.546733,
+            -97.1695468
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8267243,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.473446,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 326,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.4502753,
+            -2.7503713,
+            -97.2328057
+          ],
+          "rightHandPosition": [
+            0.4579689,
+            -2.6555977,
+            -97.1822214
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8288019,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.3885271,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 327,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3881964,
+            -2.8349336,
+            -97.2638222
+          ],
+          "rightHandPosition": [
+            0.3966919,
+            -2.7536786,
+            -97.1936405
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.83113,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.3246801,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 328,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3379862,
+            -2.9000027,
+            -97.2869702
+          ],
+          "rightHandPosition": [
+            0.3469644,
+            -2.8332731,
+            -97.2029074
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8335643,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.2788051,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 329,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3044285,
+            -2.9420216,
+            -97.3010655
+          ],
+          "rightHandPosition": [
+            0.3135988,
+            -2.8866785,
+            -97.2091251
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8359788,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.257694,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 330,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.2921996,
+            -2.9570769,
+            -97.3058742
+          ],
+          "rightHandPosition": [
+            0.3014076,
+            -2.906192,
+            -97.211397
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8382661,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.2527427,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 331,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.2959269,
+            -2.9517655,
+            -97.3049185
+          ],
+          "rightHandPosition": [
+            0.3049249,
+            -2.9000785,
+            -97.2108575
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8403366,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.2550964,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 332,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3065381,
+            -2.9366237,
+            -97.3021624
+          ],
+          "rightHandPosition": [
+            0.3149358,
+            -2.8826784,
+            -97.2093218
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8421178,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.2616088,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 333,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.32318,
+            -2.9128118,
+            -97.2977371
+          ],
+          "rightHandPosition": [
+            0.3306285,
+            -2.8554028,
+            -97.2069146
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8435541,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.2740286,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 334,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.345001,
+            -2.8814622,
+            -97.2917514
+          ],
+          "rightHandPosition": [
+            0.3511913,
+            -2.8196622,
+            -97.2037603
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8446053,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.2935264,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 335,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.3711486,
+            -2.8436922,
+            -97.2843203
+          ],
+          "rightHandPosition": [
+            0.3758126,
+            -2.7768676,
+            -97.1999834
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8452457,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.3197833,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 336,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.4007677,
+            -2.8006173,
+            -97.2755863
+          ],
+          "rightHandPosition": [
+            0.4036807,
+            -2.7284297,
+            -97.1957085
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8454638,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.3496717,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 337,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.4329999,
+            -2.7533663,
+            -97.2657341
+          ],
+          "rightHandPosition": [
+            0.4339839,
+            -2.6757594,
+            -97.1910601
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8452606,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.3836521,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 338,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.4669829,
+            -2.7030969,
+            -97.2549968
+          ],
+          "rightHandPosition": [
+            0.4659104,
+            -2.6202675,
+            -97.1861627
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8446488,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.4240798,
+          "contacts": [],
+          "nearest": "scorpion_claw_upper_mesh_L"
+        },
+        {
+          "tick": 339,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.5018508,
+            -2.6510102,
+            -97.2436548
+          ],
+          "rightHandPosition": [
+            0.4986486,
+            -2.5633647,
+            -97.1811407
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8436522,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.4654556,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 340,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.5367354,
+            -2.5983615,
+            -97.2320282
+          ],
+          "rightHandPosition": [
+            0.5313868,
+            -2.506462,
+            -97.1761187
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8423041,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.5003578,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 341,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.5707669,
+            -2.5464662,
+            -97.2204648
+          ],
+          "rightHandPosition": [
+            0.5633134,
+            -2.4509701,
+            -97.1712213
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.840647,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.5385301,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 342,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6030754,
+            -2.4967001,
+            -97.2093268
+          ],
+          "rightHandPosition": [
+            0.5936165,
+            -2.3982997,
+            -97.1665728
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8387314,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.5780892,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 343,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6327914,
+            -2.4504934,
+            -97.1989785
+          ],
+          "rightHandPosition": [
+            0.6214846,
+            -2.3498619,
+            -97.1622979
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8366153,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6166643,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 344,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6590468,
+            -2.4093201,
+            -97.1897763
+          ],
+          "rightHandPosition": [
+            0.6461059,
+            -2.3070673,
+            -97.1585211
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8355853,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6534858,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 345,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6809745,
+            -2.3746836,
+            -97.1820633
+          ],
+          "rightHandPosition": [
+            0.6666688,
+            -2.2713267,
+            -97.1553668
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8356153,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.6867534,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 346,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.6977083,
+            -2.3480984,
+            -97.1761676
+          ],
+          "rightHandPosition": [
+            0.6823615,
+            -2.244051,
+            -97.1529596
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8366392,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.7146008,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 347,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.708383,
+            -2.3310706,
+            -97.1724048
+          ],
+          "rightHandPosition": [
+            0.6923723,
+            -2.226651,
+            -97.1514239
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8395262,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.734696,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 348,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7121335,
+            -2.3250753,
+            -97.1710827
+          ],
+          "rightHandPosition": [
+            0.6958897,
+            -2.2205375,
+            -97.1508844
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8438517,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.7447476,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 349,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7121335,
+            -2.3250753,
+            -97.1710827
+          ],
+          "rightHandPosition": [
+            0.6958897,
+            -2.2205375,
+            -97.1508844
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8492536,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.7494669,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        },
+        {
+          "tick": 350,
+          "hits": 0,
+          "handMeshCount": 3,
+          "heldBarInScene": true,
+          "barParent": "explorer_tool_mount_right",
+          "barPosition": [
+            0.7121335,
+            -2.3250753,
+            -97.1710827
+          ],
+          "rightHandPosition": [
+            0.6958897,
+            -2.2205375,
+            -97.1508844
+          ],
+          "bodyPosition": [
+            -0.0267518,
+            -2.8554251,
+            -98.8428337
+          ],
+          "camera": {
+            "eye": [
+              0.561,
+              -1.85,
+              -96.765
+            ],
+            "pitch": -0.5,
+            "yaw": 0.232,
+            "vfovDeg": 42.9956614
+          },
+          "gapM": 0.7547458,
+          "contacts": [],
+          "nearest": "scorpion_chelicera_jaw_L"
+        }
+      ]
+    }
+  ],
+  "candidateSHA256": {
+    "adapter": "371a8f4fb2393c95af21459d3680d82a044da8e3a8983756828ef6dd0416d462",
+    "guard": "25e85cfdccd1cbd829614d8824b0e8472a6ff07c896ab5fc4adf1566c97d3328"
+  },
+  "calibration": {
+    "knownGapM": 0.25,
+    "knownOverlapM": 0,
+    "knownInFramePoints": 15
+  }
+}
