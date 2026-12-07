@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 6:28 AM MT: 47.17 of 72 hours used; 24.83 remain before graphics review. One 30.5-minute tick this wake.
+- Quality run: Dec 7, 6:57 AM MT: 47.65 of 72 hours used; 24.35 remain before graphics review. One 29.0-minute tick this wake.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -21,8 +21,8 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Separate pry bar and shell; cover the forearm end. Verify dry-floor mask recovery, slab and blade timing in play. Check the eighth king’s shadowed face and dark aisle during an ordinary player-controlled pass.
-  - (31) Soften the angular sand crest. Check grain and paving under the moving torch and close the hollow cuff. Check the eighth king in play. Reduce sculpture and rubble cost, correct floor contact and verify the mask escape from camp.
+  - (11) Check sleeve coverage during pickup, turning and striking. Verify pry-bar contact, defeat, dry-floor mask recovery, slab and blade timing in ordinary play.
+  - (31) Soften the angular sand crest. Check grain, bright paving and the eighth king’s shadowed face under a moving torch. Reduce fallen sculpture and rubble cost, correct floor contact and verify the uninterrupted mask escape from camp.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -95,6 +95,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
+- Status 213: WIP 3871–3872, Explorer Sleeves in Torchlight and Torch Sleeve Detail. Earlier left, revised right. Cloth covers both forearm ends at this pose; pickup, turning and striking remain unverified. `reports/escape/gallery-sleeves-status213/media/`.
 - Status 212: WIP 3869–3870, Tapered Sand Shelf and Sand Grain beside the Carried Torch. Earlier left, revised right. Grain and taper improved; regular outline, washed-out foreground and hollow cuff remain. Staged views: `reports/escape/gallery-sand-status212/media/`.
 
 - Status 211: WIP 3866, Ridge Shoulder Before and After; 3867, Low Shelf Crest Before and After. Matching inspection lights at 48% growth; old left, revised right. The ridge shows grain and paving; the shelf is blunt and steep.
@@ -737,11 +738,11 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 6:28 AM MT
-- Quality hours: 47.17 used of 72; 24.83 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 6:57 AM MT
+- Quality hours: 47.65 used of 72; 24.35 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 81.33.
-- One tick: 30.5 minutes counted. The 72 hours are the review allowance, not a deadline.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 81.81.
+- One tick: 29.0 minutes counted. The 72 hours are the review allowance, not a deadline.
 ```
 
 ## Phases
@@ -1326,7 +1327,7 @@ none
 
 ## Last report block
 
-Status 212, Dec 7 at 6:40 AM MT: `out/status/status.txt`. WIP 3869–3870: tapered shelf and stronger grain under the same carried torch. Staged stills only; angular crest, bright foreground and hollow cuff remain. Quality: 47.17/72 hours; 24.83 until review.
+Status 213, Dec 7 at 7:07 AM MT: `out/status/status.txt`. WIP 3871–3872: extended sleeves cover both forearm ends in the saved gallery torch pose. No motion acceptance. Quality: 47.65/72 hours; 24.35 until review.
 
 ## Push log
 
@@ -4410,6 +4411,20 @@ Status 212, Dec 7 at 6:40 AM MT: `out/status/status.txt`. WIP 3869–3870: taper
 - Dec 7, Status 212: start and picture checks: 14 passes, one note; 23 approved images matched. The 6:28 AM MT tick added 30.5 minutes; graphics 47.17/72, Phase 3 81.33 hours.
 - At 48% growth the shelf crest narrowed 36.20→29.62 cm and the mean shoulder lowered 63.59→49.32 cm. Peak and protected foot unchanged across the comparison. All 21 current-source escape tests passed.
 - WIP 3869–3870 reused earlier pixels at left; revised camera outputs were checkpointed after an image-export failure. All four halves matched their originals. No new clip, walk, deployment, final render or audio call.
+
+  - 6:57 AM MT: compaction, the nine-hundred-and-sixty-sixth; helper check, source reads and start-check launch preceded Part A. Four picture checks passed. Receipt retained; auxiliary log appends failed. No repeated clock or capture.
+
+  - 7:00 AM MT: compaction, the nine-hundred-and-sixty-seventh; source checks and sleeve edit preceded the reading. Four picture checks passed. Receipt saved; auxiliary log appends failed. Status 213 continues without another clock tick.
+
+  - Dec 7, 7:02 AM MT: compaction, the nine-hundred-and-sixty-eighth; Part A and card read. All four picture checks passed. Sleeve tests and type-check complete; the matched camera capture remains.
+
+  - 7:05 AM MT: compaction, the nine-hundred-and-sixty-ninth; Part A and card read, four picture checks passed. Receipt saved. Auxiliary appends failed; this record is authoritative. No second clock tick.
+
+- Dec 7, Status 213: 14 passes, one note, zero failures; all 23 approved pictures matched. The single 6:57 AM MT tick added 29.0 minutes: 47.65/72 graphics hours, 81.81 Phase 3 hours.
+- Both canvas sleeves: rear rim moved from 22 to 38 cm in local coordinates. No added faces, skin-weight or grip changes. Nineteen targeted tests passed. Scoped TypeScript check passed.
+- One revised frame at sample 59, tick 148, 55°, 17.092826 cd. Saved control pixels matched. No floor visible through left sleeve or exposed right forearm end in this pose. No new playthrough, final render, deployment or paid call.
+
+  - 7:07 AM MT: compaction, the nine-hundred-and-seventieth; Part A and card read. Four picture checks passed. Receipt saved; auxiliary appends failed. Status 213 uses the existing frame, attachment copies and clock tick.
 
 ## From planning (Dec 1, 2026)
 

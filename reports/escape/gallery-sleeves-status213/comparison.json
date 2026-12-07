@@ -1,0 +1,120 @@
+{
+  "scope": "Same staged gallery and pose. One new camera frame, not a playthrough.",
+  "comparisons": [
+    "Desert Tomb Expedition - Work in Progress 3871 - Gallery - Explorer Sleeves in Torchlight - 1920x540.png",
+    "Desert Tomb Expedition - Work in Progress 3872 - Gallery - Torch Sleeve Detail - 1440x404.png"
+  ],
+  "torch": {
+    "sample": 59,
+    "timeS": 2.4583333333333335,
+    "poseTick": 148,
+    "camera": [
+      -0.0868168410290513,
+      -1.85,
+      -94.67535211267605
+    ],
+    "eyeHeight": 1.65,
+    "target": [
+      -1.55,
+      -3.07,
+      -95.02
+    ],
+    "fov": 55,
+    "groundY": -3.5,
+    "torch": [
+      -0.6957160432984717,
+      -2.198572550965148,
+      -94.5657930781736
+    ],
+    "candela": 17.092826235651554,
+    "rangeM": 11.5,
+    "decay": 2,
+    "color": "ff9838",
+    "ambient": 0.2
+  },
+  "rig": {
+    "seed": 1922,
+    "tickHz": 60,
+    "hands": [
+      {
+        "root": "mpfb_hand_root_left",
+        "visibleMeshes": 3
+      },
+      {
+        "root": "mpfb_hand_root_right",
+        "visibleMeshes": 3
+      }
+    ],
+    "tools": [
+      {
+        "id": "torch",
+        "root": "hero_tool_torch",
+        "mounted": true
+      },
+      {
+        "id": "prybar",
+        "root": "hero_tool_prybar",
+        "mounted": true
+      }
+    ],
+    "light": "torch_carried_light",
+    "standInLight": false
+  },
+  "shader": {
+    "linked": true,
+    "driftAttribute": 3,
+    "cacheKey": "escape-interior-drift-v4",
+    "webGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "faults": [],
+  "comparisonOrder": [
+    "earlier",
+    "revised"
+  ],
+  "crop": "360x202+0+338",
+  "protectedScene": [
+    {
+      "pose": "base",
+      "vertices": 198,
+      "changed": 0,
+      "maxDeltaM": 0
+    },
+    {
+      "pose": "early",
+      "vertices": 198,
+      "changed": 0,
+      "maxDeltaM": 0
+    },
+    {
+      "pose": "late",
+      "vertices": 198,
+      "changed": 0,
+      "maxDeltaM": 0
+    }
+  ],
+  "sourceSHA256": {
+    "geometry": "b517b1410428efc8a8b279f0bed19268f4e182128023c508ff18f56abc03b6bb",
+    "originalJPEG": "135f05488e94f517c51513c6ad762bff93f3580749933479554c6c102f93ca1f",
+    "originalRGB8": "631e105d5bd3a2da4522e964290ab1c210d0251d7ea982f131d3b832ca7b8449",
+    "revisedJPEG": "007b8106ac1ad1955f97b8661da17e4b74c32a2751255c15309cadab2cb63e21",
+    "revisedRGB8": "382edcfcc252e3af5b69b81f7723a2c65146e63b762961bae3192305c9902fbc"
+  },
+  "rgbChangeOverEight": {
+    "top": {
+      "pixels": 307200,
+      "changed": 0
+    },
+    "left": {
+      "pixels": 105600,
+      "changed": 18765
+    },
+    "right": {
+      "pixels": 105600,
+      "changed": 11515
+    }
+  },
+  "pictureSHA256": {
+    "Desert Tomb Expedition - Work in Progress 3871 - Gallery - Explorer Sleeves in Torchlight - 1920x540.png": "2f6ba3484aa4e6de8dcf15e2990bd50499668d35c8da7890234aa02f86fde863",
+    "Desert Tomb Expedition - Work in Progress 3872 - Gallery - Torch Sleeve Detail - 1440x404.png": "b6e5407ba3d8ed8db1edda52f10878628fadbec18639cd9cfb8848979505c3f5"
+  }
+}

@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { HandGripPose, HandSide } from './models';
 import { HANDS_UNDER_BASKET_SHARE, NEAR_LIGHT_KNEE_CEILING, applyNearLightKnee } from './nearLightKnee';
 import { createCanvasCuffTextures } from './textures';
+import { fitExplorerSleeve } from './sleeve';
 
 export const HANDS_ASSETS_BASE_URL = '/assets/hands';
 
@@ -242,6 +243,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       restQuats.set(obj.name, obj.quaternion.clone());
     }
     if (obj instanceof THREE.Mesh) {
+      if (obj.name === `explorer_cuff_canvas_${side}`) fitExplorerSleeve(obj.geometry);
       if (obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather')) {
         // Both sleeve and wrist hem cuff use the same worn khaki/dull-olive canvas cloth (R18 item 2)
         obj.material = pbr.canvasCuffMaterial;

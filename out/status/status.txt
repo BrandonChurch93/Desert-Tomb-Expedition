@@ -1,31 +1,30 @@
 Decision needed: None
 The build keeps running.
 
-Status 212 · December 7, 6:40 AM MT · Phase 3: Gallery of Kings. The low shelf of sand now slopes outward from a narrower crest. More grain is visible under the same carried torch, but the brightest patch still washes out.
+Status 213 · December 7, 7:07 AM MT · Phase 3: Gallery of Kings. In the matched torch view, the floor no longer shows through the explorer’s left sleeve, and the right sleeve covers the exposed end of the forearm.
 
-What landed:
-- MEASURED at 48% growth: the crest narrowed from 36.2 to 29.6 cm. The shoulder widened from 60.9 to 67.3 cm.
-- MEASURED: average shoulder height fell from 63.6 to 49.3 cm. Peak height stayed 82.3 cm, and 198 checked floor-contact points stayed fixed.
+What landed: Both canvas sleeves extend 16 cm farther toward the elbow without changing the wrists or tool grips. MEASURED: the camera, hand pose and torch brightness matched the previous frame.
 
-Attached: 3869 “Tapered Sand Shelf” and 3870 “Sand Grain beside the Carried Torch.” Earlier is left; revised is right. These are staged stills from part of the gallery, not a player-controlled walk.
+Attached: WIP 3871, “Explorer Sleeves in Torchlight,” shows both arms. WIP 3872, “Torch Sleeve Detail,” enlarges the left arm. Earlier is on the left; revised is on the right in both.
 
 Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look sample | In progress | Gallery comparisons, a gallery clip and a character-motion test |
-| 4 · Remaining rooms, creature and tools | Pending | Each finished area, creature and tool beside its reference |
-| 5 · Sound | Paused at your request | Sound samplers if you resume audio |
+| 3 · Gallery look sample | In progress | Gallery comparisons and motion tests |
+| 4 · Remaining rooms, creature and tools | Pending | Each compared with its approved reference |
+| 5 · Sound | Paused at your request | Samplers if you resume audio |
 | 6 · Whole experience | Pending | Playable review and full-film preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Soften the angular crest, close the hollow left cuff and check the sand and paving while walking past with the lit torch.
-- Check the eighth king’s face in ordinary play. Reduce the fallen sculpture’s rendering cost and correct its floor contact before replacing the stand-in.
-- Verify a deliberate pry-bar hit, scorpion defeat, slab and blade timing, and one uninterrupted escape from camp carrying the mask.
+- Check the sleeves during pickup, turning and striking. The still does not prove they hold up in motion.
+- Soften the angular sand crest and check the bright paving and the eighth king’s shadowed face under a moving torch.
+- Reduce the fallen statue’s rendering cost and correct its floor contact before replacing the stand-in.
+- Verify a deliberate pry-bar hit, scorpion defeat, slab and blade timing, and an uninterrupted escape from camp carrying the mask.
 
-Quality · MEASURED at 6:28 AM MT: 47.17 of 72 graphics hours used; 24.83 remain until review, not release. UNKNOWN: release ETA, project score and lowest-scoring scene; no scene has been judged. STATED target: 9, minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality · MEASURED: 47.65 of 72 graphics hours used; 24.35 remain until review, not release. UNKNOWN: release date, project score and lowest-scoring scene; no scene has been judged. STATED target: 9, minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: Two revised inspection stills; no new clip, final render or deployment. Audio remains paused: 0 credits used this update; STATED cumulative use 2,085 of 3,000.
+Renders / ElevenLabs credits: One new staged frame; no new video, final render or deployment. Audio remains paused: 0 new credits; STATED cumulative use 2,085 of 3,000.
 
-Links: [Gallery sand comparisons and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-sand-status212) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Sleeve comparisons and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-sleeves-status213) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
