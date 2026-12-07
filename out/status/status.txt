@@ -1,34 +1,33 @@
 Decision needed: None
 The build keeps running.
 
-Status 225 (December 7, 1:00 PM MT): Phase 3, gallery look and motion. I’m keeping the installed column as a stand-in. The trial reads as a fallen king, but the smooth gold and straight break at the waist don’t yet look like fractured stone.
+Status 226 (Dec 7, 1:34 PM MT): Phase 3, gallery look and motion. The revised fallen king fits the escape scene’s rendering budget. The carved folds and exposed stone make the break easier to see, but the robe looks rigid and the chest looks splintered. The playable build still uses the column stand-in.
 
 What landed:
-- MEASURED: Both statue halves and all four chips touch the paving. The installed column extends 29 cm below it at its lowest point.
-- MEASURED: The statue saves 173 triangles. The full escape group still uses 42,558 of 30,000 triangles and 89.65 of 24 MB for textures.
-- MEASURED: Draw calls stay within budget at 16 of 30. Nothing changed in the playable build.
+- MEASURED: The full escape group fell from 42,731 to 27,897 triangles, below the 30,000 limit. Simplifying repeated rubble made room for a more detailed king.
+- MEASURED: Decoded textures fell from 89.65 to 18.09 MB, below the 24 MB limit. Draw calls stayed at 16 of 30.
+- MEASURED: Both statue halves and all four chips meet the gallery paving within 1 mm. That verifies placement, not player collision or frame rate.
 
-Attached: Start with 3920, “Passing the Column and the Fallen King.” The installed column is on the left and the trial on the right, with the same camera and light. Compare 3917, “Installed Column across the Aisle,” with 3918, “Fallen King across the Aisle.” In 3919, “The Broken Waist and Stone Chips,” the break is easy to see, but the lower robe looks like a tube with a flat end.
+Attached: Start with 3925, “Passing the Two Fallen Kings”: the earlier robe is on the left and the carved trial on the right, under the same moving light. Compare 3921, “The Earlier Smooth Robe,” with 3922, “The Carved Robe across the Aisle.” In 3923, “Pleats and Exposed Stone at the Break,” look at the waist and chest. In 3924, “Original and Lighter Rubble,” the lighter block on the right keeps its stepped outline but shows a dark notch at the left edge.
 
 Phases remaining:
 
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look and motion | In progress | Gallery comparisons and motion clips |
+| 3 · Gallery look and motion | In progress | Gallery stills against the visual target, plus motion clips |
 | 4 · Remaining rooms, creature and tools | Pending | Each shown beside its visual target |
 | 5 · Sound | Paused at your request | Samples if you resume audio |
 | 6 · Whole expedition | Pending | Tested playable route and full-film preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package |
 
 Open items:
-- Next: reshape the broken robe and expose a stone core. Reduce the cost of the repeated rubble and its textures before testing the statue in play.
-- Compare entrance sand in ordinary play with wall fires lit. Keep the existing gallery gold.
-- Check both grips, finger and claw separation, rear legs in shadow, ignition, oil, key, lid, mask pickup, slab and blade timing.
-- The uninterrupted camp-to-escape route and physical headset play remain unverified.
+- Next: vary the robe folds, clean up the chest and repair the rubble corner. Then check the result under the player’s torch before installation.
+- Check entrance sand with the wall fires lit, and verify both tool grips, scorpion contact and blade timing.
+- The uninterrupted escape from camp with the mask and physical headset play remain unverified.
 
-Quality: MEASURED at 12:42 PM MT: 51.99 of 72 graphics hours used; 20.01 until review, not release. STATED target: 9/10; minimum: 7/10. Overall score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality: MEASURED at 1:12 PM MT: 52.50 of 72 graphics hours used; 19.50 remain until review, not release. STATED target: 9/10; minimum: 7/10. Overall score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: the silent comparison decoded to 72 frames at 24 fps (3.00 seconds). This was a staged camera move, not a gameplay walk or final render. No deployment or audio spend; STATED total remains 2,085 of 3,000 credits.
+Renders / ElevenLabs credits: MEASURED: the entire silent comparison decoded at 24 fps, 72 frames in 3 seconds. It is a staged camera move, not gameplay or a final render. No deployment or new audio spend; STATED total remains 2,085 of 3,000 credits.
 
-Links: [Status 225 — fallen king, floor contact and rendering costs](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-fracture-status225) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Status 226 — fallen king, rubble and rendering costs](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-fracture-status226) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)

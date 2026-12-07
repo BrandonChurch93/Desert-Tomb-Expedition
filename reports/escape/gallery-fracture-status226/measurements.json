@@ -1,0 +1,4903 @@
+{
+  "progress": 0.35,
+  "eyeHeightM": 1.65,
+  "layout": {
+    "centre": [
+      0.677,
+      -3.15,
+      -101.137
+    ],
+    "yaw": -155.5,
+    "designSize": [
+      3.5,
+      0.7,
+      1
+    ]
+  },
+  "placement": [
+    {
+      "id": "Plinth, left 8",
+      "part": "plinth",
+      "position": [
+        -3.45,
+        -3.15,
+        -99.9
+      ],
+      "turnYDeg": 0,
+      "lightmapRect": [
+        0.79228,
+        0.894906,
+        0.042758,
+        0.042758
+      ]
+    },
+    {
+      "id": "Plinth, right 8",
+      "part": "plinth",
+      "position": [
+        3.45,
+        -3.15,
+        -99.9
+      ],
+      "turnYDeg": 180,
+      "lightmapRect": [
+        0.189034,
+        0.950511,
+        0.042758,
+        0.042758
+      ]
+    },
+    {
+      "id": "Gallery floor",
+      "part": "floor",
+      "position": [
+        0,
+        -3.5,
+        -87.35
+      ],
+      "turnYDeg": 0,
+      "lightmapRect": [
+        0.070875,
+        0.002,
+        0.505729,
+        0.12975
+      ]
+    }
+  ],
+  "mountedIds": [
+    "fractured_lintels",
+    "falling_blocks",
+    "broken_pillar_drums",
+    "doorway_masonry",
+    "sand_mounds",
+    "doorway_frame",
+    "toppling_column"
+  ],
+  "floorTriangles": 2,
+  "budget": {
+    "maxTriangles": 30000,
+    "maxDrawCalls": 30,
+    "maxTextureMb": 24
+  },
+  "before": {
+    "triangles": 42731,
+    "draws": 16,
+    "colourPasses": 21,
+    "decodedTextures": 27,
+    "decodedBytes": 89653248,
+    "decodedMiB": 85.5,
+    "rows": [
+      {
+        "name": "escape_sand_flood_interior",
+        "perInstance": 714,
+        "instances": 1,
+        "triangles": 714,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_flood_ramp",
+        "perInstance": 180,
+        "instances": 1,
+        "triangles": 180,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_cones",
+        "perInstance": 1248,
+        "instances": 1,
+        "triangles": 1248,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_curtains",
+        "perInstance": 176,
+        "instances": 1,
+        "triangles": 176,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_fallen_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_ceiling_chunks",
+        "perInstance": 748,
+        "instances": 12,
+        "triangles": 8976,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_rubble_blocks",
+        "perInstance": 748,
+        "instances": 24,
+        "triangles": 17952,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_doorway_boulder_heap",
+        "perInstance": 6566,
+        "instances": 1,
+        "triangles": 6566,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_broken_lintels",
+        "perInstance": 1127,
+        "instances": 1,
+        "triangles": 1127,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_dust_sheets",
+        "perInstance": 112,
+        "instances": 1,
+        "triangles": 112,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_debris_sparks",
+        "perInstance": 2,
+        "instances": 72,
+        "triangles": 144,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_core",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_hero_broken_pillar_drums",
+        "perInstance": 1528,
+        "instances": 1,
+        "triangles": 1528,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_hero_doorway_frame",
+        "perInstance": 1836,
+        "instances": 1,
+        "triangles": 1836,
+        "baseDraws": 1,
+        "colourPasses": 1
+      }
+    ],
+    "textures": [
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/sand_mounds_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_sand_curtain",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/toppling_column_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_dust_haze_sheet",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      }
+    ]
+  },
+  "earlier": {
+    "triangles": 42558,
+    "draws": 16,
+    "colourPasses": 21,
+    "decodedTextures": 27,
+    "decodedBytes": 89653248,
+    "decodedMiB": 85.5,
+    "rows": [
+      {
+        "name": "escape_sand_flood_interior",
+        "perInstance": 714,
+        "instances": 1,
+        "triangles": 714,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_flood_ramp",
+        "perInstance": 180,
+        "instances": 1,
+        "triangles": 180,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_cones",
+        "perInstance": 1248,
+        "instances": 1,
+        "triangles": 1248,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_curtains",
+        "perInstance": 176,
+        "instances": 1,
+        "triangles": 176,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_fallen_king",
+        "perInstance": 873,
+        "instances": 1,
+        "triangles": 873,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_ceiling_chunks",
+        "perInstance": 748,
+        "instances": 12,
+        "triangles": 8976,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_rubble_blocks",
+        "perInstance": 748,
+        "instances": 24,
+        "triangles": 17952,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_doorway_boulder_heap",
+        "perInstance": 6566,
+        "instances": 1,
+        "triangles": 6566,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_broken_lintels",
+        "perInstance": 1127,
+        "instances": 1,
+        "triangles": 1127,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_dust_sheets",
+        "perInstance": 112,
+        "instances": 1,
+        "triangles": 112,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_debris_sparks",
+        "perInstance": 2,
+        "instances": 72,
+        "triangles": 144,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_core",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_hero_broken_pillar_drums",
+        "perInstance": 1528,
+        "instances": 1,
+        "triangles": 1528,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_hero_doorway_frame",
+        "perInstance": 1836,
+        "instances": 1,
+        "triangles": 1836,
+        "baseDraws": 1,
+        "colourPasses": 1
+      }
+    ],
+    "textures": [
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/sand_mounds_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_sand_curtain",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/toppling_column_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_dust_haze_sheet",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      }
+    ]
+  },
+  "statueOnly": {
+    "triangles": 46473,
+    "draws": 16,
+    "colourPasses": 21,
+    "decodedTextures": 28,
+    "decodedBytes": 89653264,
+    "decodedMiB": 85.50001525878906,
+    "rows": [
+      {
+        "name": "escape_sand_flood_interior",
+        "perInstance": 714,
+        "instances": 1,
+        "triangles": 714,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_flood_ramp",
+        "perInstance": 180,
+        "instances": 1,
+        "triangles": 180,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_cones",
+        "perInstance": 1248,
+        "instances": 1,
+        "triangles": 1248,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_curtains",
+        "perInstance": 176,
+        "instances": 1,
+        "triangles": 176,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_fallen_king",
+        "perInstance": 4788,
+        "instances": 1,
+        "triangles": 4788,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_ceiling_chunks",
+        "perInstance": 748,
+        "instances": 12,
+        "triangles": 8976,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_rubble_blocks",
+        "perInstance": 748,
+        "instances": 24,
+        "triangles": 17952,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_doorway_boulder_heap",
+        "perInstance": 6566,
+        "instances": 1,
+        "triangles": 6566,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_broken_lintels",
+        "perInstance": 1127,
+        "instances": 1,
+        "triangles": 1127,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_dust_sheets",
+        "perInstance": 112,
+        "instances": 1,
+        "triangles": 112,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_debris_sparks",
+        "perInstance": 2,
+        "instances": 72,
+        "triangles": 144,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_core",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_hero_broken_pillar_drums",
+        "perInstance": 1528,
+        "instances": 1,
+        "triangles": 1528,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_hero_doorway_frame",
+        "perInstance": 1836,
+        "instances": 1,
+        "triangles": 1836,
+        "baseDraws": 1,
+        "colourPasses": 1
+      }
+    ],
+    "textures": [
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/sand_mounds_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_sand_curtain",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "Gilt and limestone palette",
+        "width": 4,
+        "height": 1,
+        "rgba8Bytes": 16
+      },
+      {
+        "name": "escape/maps/toppling_column_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_dust_haze_sheet",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      }
+    ]
+  },
+  "geometryOnly": {
+    "triangles": 27897,
+    "draws": 16,
+    "colourPasses": 21,
+    "decodedTextures": 28,
+    "decodedBytes": 89653264,
+    "decodedMiB": 85.50001525878906,
+    "rows": [
+      {
+        "name": "escape_sand_flood_interior",
+        "perInstance": 714,
+        "instances": 1,
+        "triangles": 714,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_flood_ramp",
+        "perInstance": 180,
+        "instances": 1,
+        "triangles": 180,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_cones",
+        "perInstance": 1248,
+        "instances": 1,
+        "triangles": 1248,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_curtains",
+        "perInstance": 176,
+        "instances": 1,
+        "triangles": 176,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_fallen_king",
+        "perInstance": 4788,
+        "instances": 1,
+        "triangles": 4788,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_ceiling_chunks",
+        "perInstance": 232,
+        "instances": 12,
+        "triangles": 2784,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_rubble_blocks",
+        "perInstance": 232,
+        "instances": 24,
+        "triangles": 5568,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_doorway_boulder_heap",
+        "perInstance": 6566,
+        "instances": 1,
+        "triangles": 6566,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_broken_lintels",
+        "perInstance": 1127,
+        "instances": 1,
+        "triangles": 1127,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_dust_sheets",
+        "perInstance": 112,
+        "instances": 1,
+        "triangles": 112,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_debris_sparks",
+        "perInstance": 2,
+        "instances": 72,
+        "triangles": 144,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_core",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_hero_broken_pillar_drums",
+        "perInstance": 1528,
+        "instances": 1,
+        "triangles": 1528,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_hero_doorway_frame",
+        "perInstance": 1836,
+        "instances": 1,
+        "triangles": 1836,
+        "baseDraws": 1,
+        "colourPasses": 1
+      }
+    ],
+    "textures": [
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/sand_mounds_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_sand_curtain",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "Gilt and limestone palette",
+        "width": 4,
+        "height": 1,
+        "rgba8Bytes": 16
+      },
+      {
+        "name": "escape/maps/toppling_column_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_dust_haze_sheet",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      }
+    ]
+  },
+  "after": {
+    "triangles": 27897,
+    "draws": 16,
+    "colourPasses": 21,
+    "decodedTextures": 28,
+    "decodedBytes": 18087952,
+    "decodedMiB": 17.250015258789062,
+    "rows": [
+      {
+        "name": "escape_sand_flood_interior",
+        "perInstance": 714,
+        "instances": 1,
+        "triangles": 714,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_flood_ramp",
+        "perInstance": 180,
+        "instances": 1,
+        "triangles": 180,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_cones",
+        "perInstance": 1248,
+        "instances": 1,
+        "triangles": 1248,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_curtains",
+        "perInstance": 176,
+        "instances": 1,
+        "triangles": 176,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_fallen_king",
+        "perInstance": 4788,
+        "instances": 1,
+        "triangles": 4788,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_ceiling_chunks",
+        "perInstance": 232,
+        "instances": 12,
+        "triangles": 2784,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_rubble_blocks",
+        "perInstance": 232,
+        "instances": 24,
+        "triangles": 5568,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_doorway_boulder_heap",
+        "perInstance": 6566,
+        "instances": 1,
+        "triangles": 6566,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_broken_lintels",
+        "perInstance": 1127,
+        "instances": 1,
+        "triangles": 1127,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_dust_sheets",
+        "perInstance": 112,
+        "instances": 1,
+        "triangles": 112,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_debris_sparks",
+        "perInstance": 2,
+        "instances": 72,
+        "triangles": 144,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_core",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_hero_broken_pillar_drums",
+        "perInstance": 1528,
+        "instances": 1,
+        "triangles": 1528,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_hero_doorway_frame",
+        "perInstance": 1836,
+        "instances": 1,
+        "triangles": 1836,
+        "baseDraws": 1,
+        "colourPasses": 1
+      }
+    ],
+    "textures": [
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "sand_mounds_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "sand_mounds_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "sand_mounds_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "escape_sand_curtain",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "Gilt and limestone palette",
+        "width": 4,
+        "height": 1,
+        "rgba8Bytes": 16
+      },
+      {
+        "name": "toppling_column_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "toppling_column_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "toppling_column_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "falling_blocks_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "falling_blocks_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "falling_blocks_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "doorway_masonry_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "doorway_masonry_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "doorway_masonry_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "fractured_lintels_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "fractured_lintels_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "fractured_lintels_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "escape_dust_haze_sheet",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "broken_pillar_drums_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "broken_pillar_drums_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "broken_pillar_drums_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "doorway_frame_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "doorway_frame_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "doorway_frame_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      }
+    ]
+  },
+  "info": {
+    "source": "gallery/kings/king2/king2.glb",
+    "sourceTriangles": 42464,
+    "simplifiedBeforeCut": 5200,
+    "simplificationError": 0.00629029143601656,
+    "preReductionTriangles": [
+      2545,
+      4679,
+      36,
+      36,
+      36,
+      36
+    ],
+    "fractureComponents": [
+      21,
+      30
+    ],
+    "cutEdges": [
+      149,
+      140
+    ],
+    "wearPlane": -0.26,
+    "extraTextures": 1,
+    "parts": [
+      {
+        "name": "Lower half",
+        "first": 0,
+        "count": 7635,
+        "seatShiftM": -0.08999999999999986,
+        "settleDegrees": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Upper half",
+        "first": 7635,
+        "count": 6297,
+        "seatShiftM": -0.03851562572414835,
+        "settleDegrees": [
+          -10.599719209920227,
+          -5.4001272191080085
+        ]
+      },
+      {
+        "name": "Spall 1",
+        "first": 13932,
+        "count": 108,
+        "seatShiftM": -0.03000000000000025,
+        "settleDegrees": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Spall 2",
+        "first": 14040,
+        "count": 108,
+        "seatShiftM": -0.03000000000000025,
+        "settleDegrees": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Spall 3",
+        "first": 14148,
+        "count": 108,
+        "seatShiftM": -0.03000000000000025,
+        "settleDegrees": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Spall 4",
+        "first": 14256,
+        "count": 108,
+        "seatShiftM": -0.03000000000000025,
+        "settleDegrees": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "oldContacts": {
+    "name": "Installed column",
+    "uniquePositions": 549,
+    "minGapM": -0.28765889406204215,
+    "verticesBelow10um": 138,
+    "contactsWithin1mm": 0,
+    "supportSpanM": 0,
+    "min": [
+      -0.9995339577016387,
+      -3.787658894062042,
+      -102.20112963923214
+    ],
+    "max": [
+      2.2755591008216856,
+      -2.4564681887626647,
+      -99.9562402249833
+    ],
+    "faces": [
+      1
+    ],
+    "floorInstances": [
+      0
+    ],
+    "witness": []
+  },
+  "parts": [
+    {
+      "name": "Lower half",
+      "uniquePositions": 1369,
+      "minGapM": 5.9604645663569045e-9,
+      "verticesBelow10um": 0,
+      "contactsWithin1mm": 93,
+      "supportSpanM": 1.262656926343869,
+      "min": [
+        0.7002382483596017,
+        -3.4999999940395354,
+        -102.08628686140352
+      ],
+      "max": [
+        2.3451692329468594,
+        -2.9842244029045104,
+        -101.01176846152548
+      ],
+      "faces": [
+        1
+      ],
+      "floorInstances": [
+        0
+      ],
+      "witness": [
+        {
+          "world": [
+            2.0382123114627655,
+            -3.4999999940395354,
+            -101.7808293739556
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0065311912808044,
+            -3.4999999940395354,
+            -101.86056687250895
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0444593449734487,
+            -3.4999999940395354,
+            -101.84777953638935
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0211855068849367,
+            -3.4999999940395354,
+            -101.84165408087432
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.06108990686121,
+            -3.4999999940395354,
+            -101.82549700877806
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0384449884731293,
+            -3.4999999940395354,
+            -101.8172590572068
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.077422302172822,
+            -3.4999999940395354,
+            -101.80334297674011
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.055672069460507,
+            -3.4999999940395354,
+            -101.79249617296774
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0712857386570467,
+            -3.4999999940395354,
+            -101.77036808686178
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.086252491051372,
+            -3.4999999940395354,
+            -101.74877960347214
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.1014269609713305,
+            -3.4997382700443267,
+            -101.72587322167772
+          ],
+          "gap": 0.0002617299556733066,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.118082616496088,
+            -3.4997210443019866,
+            -101.6989663942275
+          ],
+          "gap": 0.0002789556980133945,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.971208869037222,
+            -3.4999999940395354,
+            -101.84810364405122
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9860402353456852,
+            -3.4999999940395354,
+            -101.82796324331242
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.00358829704944,
+            -3.4999999940395354,
+            -101.80213842622398
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0213932952257707,
+            -3.4999999940395354,
+            -101.77540140739423
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0375350696089667,
+            -3.4999999940395354,
+            -101.75144930901841
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.052944725758863,
+            -3.4999999940395354,
+            -101.72827091489715
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.068427713740716,
+            -3.4999999940395354,
+            -101.7041189486338
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0854961132467316,
+            -3.4999999940395354,
+            -101.67584362048105
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.101661219942052,
+            -3.4999999940395354,
+            -101.64833326583016
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9532949407495408,
+            -3.4999999940395354,
+            -101.80721897463208
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9695169070202758,
+            -3.4999999940395354,
+            -101.78320215970417
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9862195703783523,
+            -3.4999999940395354,
+            -101.75786033532793
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.001404095750936,
+            -3.4999999940395354,
+            -101.73506268487913
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.8292699860794082,
+            -3.4999999940395354,
+            -101.77343442749365
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.842975722569902,
+            -3.4999999940395354,
+            -101.75380550518798
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.859059699369137,
+            -3.4999999940395354,
+            -101.72921414104552
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.87587491796178,
+            -3.4999999940395354,
+            -101.70283164923525
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.8912208110079651,
+            -3.4999999940395354,
+            -101.67894543977049
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9056887121514972,
+            -3.4999999940395354,
+            -101.65625162519231
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.92001581771904,
+            -3.4999999940395354,
+            -101.63316390935198
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9356412235898484,
+            -3.4999999940395354,
+            -101.60670012492176
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.6082506285011897,
+            -3.4999999940395354,
+            -101.73168603828648
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.6228573093597474,
+            -3.4999999940395354,
+            -101.70936295185018
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.6370936708851294,
+            -3.4999999940395354,
+            -101.68785015731683
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.6516705379100363,
+            -3.4999999940395354,
+            -101.66560197767264
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.6686981178817648,
+            -3.4999999940395354,
+            -101.63826711261947
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.6867797532494266,
+            -3.4999999940395354,
+            -101.60853022032072
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.7033691596704776,
+            -3.4999999940395354,
+            -101.58138528657047
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.7188978826245647,
+            -3.4999999940395354,
+            -101.55586237413584
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.7342490943674858,
+            -3.4999999940395354,
+            -101.53009425446473
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.750866945414914,
+            -3.4999999940395354,
+            -101.5010994548573
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.7681661808121614,
+            -3.4999999940395354,
+            -101.46997736088888
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.3933358189079148,
+            -3.4999999940395354,
+            -101.60991379730079
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.4087910644295216,
+            -3.4999999940395354,
+            -101.58507760017726
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.4243832606186495,
+            -3.4999999940395354,
+            -101.5599206260439
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.4424406011569886,
+            -3.4999999940395354,
+            -101.52966987783289
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.4618888620089117,
+            -3.4999999940395354,
+            -101.49637752597988
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.479860782370015,
+            -3.4999999940395354,
+            -101.46569530570962
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.4965519335958786,
+            -3.4999999940395354,
+            -101.43713945672977
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.513040242366941,
+            -3.4999999940395354,
+            -101.4084644134821
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.530692433426649,
+            -3.4999999940395354,
+            -101.37685457412493
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.5495386517581649,
+            -3.4999999940395354,
+            -101.34218457398991
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1754831309579323,
+            -3.4999999940395354,
+            -101.5094735917686
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.191560909626725,
+            -3.4999999940395354,
+            -101.48250973502662
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.2076094333377179,
+            -3.4999999940395354,
+            -101.4555650843482
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.2259566734639105,
+            -3.4999999940395354,
+            -101.42388179113044
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.2459468754504464,
+            -3.4999999940395354,
+            -101.38868763526604
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.2645845506647944,
+            -3.4999999940395354,
+            -101.35590537357217
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.2817559431485097,
+            -3.4999999940395354,
+            -101.32568458332034
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.2987034721408008,
+            -3.4999999940395354,
+            -101.29546187254275
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.3165921636650082,
+            -3.4999999940395354,
+            -101.26283677405343
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.3360617190007416,
+            -3.4999999940395354,
+            -101.22647113324972
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.066267347989535,
+            -3.4999999940395354,
+            -101.37921124658149
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0831039594344434,
+            -3.4999999940395354,
+            -101.3497060217973
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1015962878069394,
+            -3.4999999940395354,
+            -101.31670025047531
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1190135598249655,
+            -3.4999999940395354,
+            -101.28560007276648
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9804457765743037,
+            -3.4999999940395354,
+            -101.33354691175562
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0008550139279648,
+            -3.4999999940395354,
+            -101.30726754654776
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0233203633969772,
+            -3.4999999940395354,
+            -101.27766418357562
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0452404402690343,
+            -3.4999999940395354,
+            -101.24968879525915
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9578407935692197,
+            -3.4999999940395354,
+            -101.32608019991072
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9786115673943608,
+            -3.4999999940395354,
+            -101.29822475143148
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0015700768329574,
+            -3.4999999940395354,
+            -101.26681735423814
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.024165838919767,
+            -3.4999999940395354,
+            -101.23672207468903
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0452894116987341,
+            -3.4999999940395354,
+            -101.2099032139481
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9152691984466033,
+            -3.499634677171707,
+            -101.34007799442075
+          ],
+          "gap": 0.0003653228282929355,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.934139175694921,
+            -3.4999999940395354,
+            -101.31409030350584
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9545426061137318,
+            -3.4999999940395354,
+            -101.28612024192384
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9771351294222466,
+            -3.4999999940395354,
+            -101.2546316893917
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9995890038783282,
+            -3.4999999940395354,
+            -101.22405586296814
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0205284121595122,
+            -3.4999999940395354,
+            -101.19690434465173
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0411725247155386,
+            -3.4993243753910064,
+            -101.17047855261976
+          ],
+          "gap": 0.0006756246089936191,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9194949744825143,
+            -3.4993749797344207,
+            -101.3018641680231
+          ],
+          "gap": 0.0006250202655793125,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9386533417617002,
+            -3.4999999940395354,
+            -101.27553960690862
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9598593228009771,
+            -3.4999999940395354,
+            -101.2460162731672
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9811585837930715,
+            -3.4999999940395354,
+            -101.21699060114547
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9373982962804439,
+            -3.4999999940395354,
+            -101.27421774758135
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9941366294381775,
+            -3.4999999940395354,
+            -101.26311030646255
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0341713351924848,
+            -3.4999999940395354,
+            -101.24367279417412
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9951455263903564,
+            -3.4999999940395354,
+            -101.26377651195732
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0348804485000433,
+            -3.4998157262802123,
+            -101.2463037689426
+          ],
+          "gap": 0.00018427371978768647,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        }
+      ]
+    },
+    {
+      "name": "Upper half",
+      "uniquePositions": 2157,
+      "minGapM": 5.9604645663569045e-9,
+      "verticesBelow10um": 0,
+      "contactsWithin1mm": 4,
+      "supportSpanM": 0.1501816185258913,
+      "min": [
+        -1.0882868316367291,
+        -3.4999999940395354,
+        -101.46788943049191
+      ],
+      "max": [
+        0.8607066835216275,
+        -2.820845925807953,
+        -100.27761272049706
+      ],
+      "faces": [
+        1
+      ],
+      "floorInstances": [
+        0
+      ],
+      "witness": [
+        {
+          "world": [
+            -0.1741921386471853,
+            -3.4999999940395354,
+            -100.90986411127824
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            -0.03281183009778932,
+            -3.4999794900417327,
+            -100.94113126086121
+          ],
+          "gap": 0.000020509958267300732,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            -0.17477910867869428,
+            -3.4999951660633086,
+            -100.99011912012642
+          ],
+          "gap": 0.0000048339366913729975,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            -0.16645634519044206,
+            -3.499855750799179,
+            -100.88540721062259
+          ],
+          "gap": 0.00014424920082101167,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        }
+      ]
+    },
+    {
+      "name": "Spall 1",
+      "uniquePositions": 20,
+      "minGapM": 5.9604645663569045e-9,
+      "verticesBelow10um": 0,
+      "contactsWithin1mm": 7,
+      "supportSpanM": 0.2115753929017342,
+      "min": [
+        0.5007522465047693,
+        -3.4999999940395354,
+        -101.69769866032057
+      ],
+      "max": [
+        0.6803051987518757,
+        -3.441653126478195,
+        -101.50135515887763
+      ],
+      "faces": [
+        1
+      ],
+      "floorInstances": [
+        0
+      ],
+      "witness": [
+        {
+          "world": [
+            0.5269604188973795,
+            -3.4999999940395354,
+            -101.53083047233815
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.5121143600616473,
+            -3.4999999940395354,
+            -101.61106056358724
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.5954364549821388,
+            -3.4999999940395354,
+            -101.60534538020298
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.5838577257983948,
+            -3.4999999940395354,
+            -101.68048211069494
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.6701209497847865,
+            -3.4999999940395354,
+            -101.68661625242594
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.6667099408896444,
+            -3.4999999940395354,
+            -101.60045660981162
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.6095385647443756,
+            -3.4999999940395354,
+            -101.51383397809053
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        }
+      ]
+    },
+    {
+      "name": "Spall 2",
+      "uniquePositions": 20,
+      "minGapM": 5.9604645663569045e-9,
+      "verticesBelow10um": 0,
+      "contactsWithin1mm": 7,
+      "supportSpanM": 0.17112670749735134,
+      "min": [
+        0.5241694371287465,
+        -3.4999999940395354,
+        -100.69215325753207
+      ],
+      "max": [
+        0.717498520808413,
+        -3.45026376247406,
+        -100.54154962516502
+      ],
+      "faces": [
+        1
+      ],
+      "floorInstances": [
+        0
+      ],
+      "witness": [
+        {
+          "world": [
+            0.5371060444708783,
+            -3.4999999940395354,
+            -100.66369920001789
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.618366742123232,
+            -3.4999999940395354,
+            -100.68504810320565
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.6319747080609037,
+            -3.4999999940395354,
+            -100.63294373231977
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.7072356551430242,
+            -3.4999999940395354,
+            -100.68214548938535
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.6936371690978305,
+            -3.4999999940395354,
+            -100.61295336939136
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.6529795668074702,
+            -3.4999999940395354,
+            -100.55251695196745
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.5832396342377251,
+            -3.4999999940395354,
+            -100.60108321489842
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        }
+      ]
+    },
+    {
+      "name": "Spall 3",
+      "uniquePositions": 20,
+      "minGapM": 5.9604645663569045e-9,
+      "verticesBelow10um": 0,
+      "contactsWithin1mm": 7,
+      "supportSpanM": 0.08783910814730828,
+      "min": [
+        0.28725292003852015,
+        -3.4999999940395354,
+        -101.68939353535691
+      ],
+      "max": [
+        0.3608518447183758,
+        -3.4664590299129485,
+        -101.59862705532868
+      ],
+      "faces": [
+        1
+      ],
+      "floorInstances": [
+        0
+      ],
+      "witness": [
+        {
+          "world": [
+            0.2991589974403473,
+            -3.4999999940395354,
+            -101.61763377917534
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.2916555346570028,
+            -3.4999999940395354,
+            -101.65351608562655
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.3239413767934191,
+            -3.4999999940395354,
+            -101.64646013180678
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.3252831172086973,
+            -3.4999999940395354,
+            -101.68233245569128
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.35642259502502627,
+            -3.4999999940395354,
+            -101.68424150629295
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.35036333123368774,
+            -3.4999999940395354,
+            -101.6406857061157
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.3223669761389424,
+            -3.4999999940395354,
+            -101.60436706424382
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        }
+      ]
+    },
+    {
+      "name": "Spall 4",
+      "uniquePositions": 20,
+      "minGapM": 5.9604645663569045e-9,
+      "verticesBelow10um": 0,
+      "contactsWithin1mm": 7,
+      "supportSpanM": 0.10996327409761639,
+      "min": [
+        1.0704439882033308,
+        -3.4999999940395354,
+        -100.99277919078293
+      ],
+      "max": [
+        1.1607967443817273,
+        -3.4663404762744903,
+        -100.86793870852001
+      ],
+      "faces": [
+        1
+      ],
+      "floorInstances": [
+        0
+      ],
+      "witness": [
+        {
+          "world": [
+            1.099979736385568,
+            -3.4999999940395354,
+            -100.88983518055002
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0765856090317092,
+            -3.4999999940395354,
+            -100.93558636118988
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1216241019321638,
+            -3.4999999940395354,
+            -100.93301616012053
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.105543891943491,
+            -3.4999999940395354,
+            -100.97567253817131
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1479854539810423,
+            -3.4999999940395354,
+            -100.98560763678431
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1560960402088276,
+            -3.4999999940395354,
+            -100.93104899199558
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1432125409323712,
+            -3.4999999940395354,
+            -100.87574799473457
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        }
+      ]
+    }
+  ],
+  "hiddenParts": [
+    "escape_fallen_king_hollow"
+  ],
+  "maps": [
+    {
+      "asset": "fractured_lintels",
+      "maps": [
+        {
+          "name": "fractured_lintels_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "fractured_lintels_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "fractured_lintels_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "asset": "falling_blocks",
+      "maps": [
+        {
+          "name": "falling_blocks_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "falling_blocks_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "falling_blocks_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "asset": "broken_pillar_drums",
+      "maps": [
+        {
+          "name": "broken_pillar_drums_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "broken_pillar_drums_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "broken_pillar_drums_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "asset": "doorway_masonry",
+      "maps": [
+        {
+          "name": "doorway_masonry_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "doorway_masonry_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "doorway_masonry_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "asset": "sand_mounds",
+      "maps": [
+        {
+          "name": "sand_mounds_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "sand_mounds_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "sand_mounds_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "asset": "doorway_frame",
+      "maps": [
+        {
+          "name": "doorway_frame_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "doorway_frame_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "doorway_frame_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "asset": "toppling_column",
+      "maps": [
+        {
+          "name": "toppling_column_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "toppling_column_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "toppling_column_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    }
+  ],
+  "block": {
+    "originalTriangles": 748,
+    "trialTriangles": 232,
+    "originalVertices": 2234,
+    "trialVertices": 454,
+    "relativeMeshoptError": 0.00914301723241806,
+    "boundsMeters": [
+      [
+        1.0903475880622864,
+        0.628252238035202,
+        0.9557032287120819
+      ],
+      [
+        1.0858176350593567,
+        0.628252238035202,
+        0.9544345736503601
+      ]
+    ]
+  },
+  "unchangedInstanceTransforms": true,
+  "unchangedTippingGeometryAndPose": true,
+  "scope": "Locally staged art comparison on rendered paving. Whole rough escape group counted without camera culling; decoded RGBA8 base levels, not resident memory or FPS. Control images remain loaded for comparison; no ordinary play.",
+  "fps": 24,
+  "count": 72,
+  "order": [
+    "earlier smooth robe",
+    "revised carved robe"
+  ],
+  "controls": [
+    {
+      "eye": [
+        -0.22243999999999997,
+        -1.85,
+        -103.95668
+      ],
+      "height": 1.65,
+      "aim": [
+        0.57108,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.648,
+      "lamp": [
+        -0.53044,
+        -0.9740799999999998,
+        -103.31508
+      ]
+    },
+    {
+      "eye": [
+        -0.22243999999999997,
+        -1.85,
+        -103.95668
+      ],
+      "height": 1.65,
+      "aim": [
+        0.57108,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.648,
+      "lamp": [
+        -0.53044,
+        -0.9740799999999998,
+        -103.31508
+      ]
+    },
+    {
+      "eye": [
+        0.17700000000000005,
+        -1.85,
+        -102.917
+      ],
+      "height": 1.65,
+      "aim": [
+        0.7370000000000001,
+        -3.33,
+        -101.117
+      ],
+      "fov": 44,
+      "lamp": [
+        -0.53044,
+        -0.9740799999999998,
+        -103.31508
+      ]
+    },
+    {
+      "eye": [
+        0.17700000000000005,
+        -1.85,
+        -102.917
+      ],
+      "height": 1.65,
+      "aim": [
+        0.7370000000000001,
+        -3.33,
+        -101.117
+      ],
+      "fov": 44,
+      "lamp": [
+        -0.53044,
+        -0.9740799999999998,
+        -103.31508
+      ]
+    }
+  ],
+  "pathSamples": [
+    {
+      "eye": [
+        0.06700000000000006,
+        -1.85,
+        -104.177
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5970000000000001,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49,
+      "lamp": [
+        -0.673,
+        -1,
+        -103.287
+      ]
+    },
+    {
+      "eye": [
+        0.06621002707376977,
+        -1.85,
+        -104.17639867732481
+      ],
+      "height": 1.65,
+      "aim": [
+        0.59692925615586,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.0017685961035,
+      "lamp": [
+        -0.6726109088572298,
+        -0.9999292561558599,
+        -103.28707663916448
+      ]
+    },
+    {
+      "eye": [
+        0.06387005987522043,
+        -1.85,
+        -104.17461750826322
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5967197068544974,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.00700732863756,
+      "lamp": [
+        -0.6714583876997355,
+        -0.9997197068544974,
+        -103.28730365090763
+      ]
+    },
+    {
+      "eye": [
+        0.060025025774564145,
+        -1.85,
+        -104.17169069126123
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5963753754424983,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.01561561393754,
+      "lamp": [
+        -0.6695645649337405,
+        -0.9993753754424981,
+        -103.28767667660397
+      ]
+    },
+    {
+      "eye": [
+        0.054719852142013026,
+        -1.85,
+        -104.16765242476481
+      ],
+      "height": 1.65,
+      "aim": [
+        0.595900285266449,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.027492868338776,
+      "lamp": [
+        -0.666951568965469,
+        -0.998900285266449,
+        -103.28819135762801
+      ]
+    },
+    {
+      "eye": [
+        0.047999466347779296,
+        -1.85,
+        -104.16253690721996
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5952984596729355,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.04253850817661,
+      "lamp": [
+        -0.663641528201145,
+        -0.9982984596729354,
+        -103.28884333535431
+      ]
+    },
+    {
+      "eye": [
+        0.039908795762074956,
+        -1.85,
+        -104.15637833707262
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5945739220085441,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.0606519497864,
+      "lamp": [
+        -0.6596565710469922,
+        -0.9975739220085442,
+        -103.28962825115741
+      ]
+    },
+    {
+      "eye": [
+        0.030492767755112338,
+        -1.85,
+        -104.14921091276882
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5937306956198608,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.08173260950348,
+      "lamp": [
+        -0.6550188259092344,
+        -0.9967306956198607,
+        -103.29054174641182
+      ]
+    },
+    {
+      "eye": [
+        0.019796309697103553,
+        -1.85,
+        -104.14106883275451
+      ],
+      "height": 1.65,
+      "aim": [
+        0.592772803853472,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.1056799036632,
+      "lamp": [
+        -0.6497504211940959,
+        -0.9957728038534719,
+        -103.29157946249207
+      ]
+    },
+    {
+      "eye": [
+        0.007864348958260603,
+        -1.85,
+        -104.13198629547568
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5917042700559637,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.132393248600906,
+      "lamp": [
+        -0.6438734853078001,
+        -0.9947042700559638,
+        -103.2927370407727
+      ]
+    },
+    {
+      "eye": [
+        -0.005258187091204181,
+        -1.85,
+        -104.12199749937834
+      ],
+      "height": 1.65,
+      "aim": [
+        0.590529117573922,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.16177206065195,
+      "lamp": [
+        -0.6374101466565711,
+        -0.9935291175739218,
+        -103.29401012262825
+      ]
+    },
+    {
+      "eye": [
+        -0.019526371081078797,
+        -1.85,
+        -104.11113664290843
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5892513697539333,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.19371575615167,
+      "lamp": [
+        -0.6303825336466329,
+        -0.9922513697539332,
+        -103.29539434943324
+      ]
+    },
+    {
+      "eye": [
+        -0.034895275641150914,
+        -1.85,
+        -104.09943792451196
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5878750499425835,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.22812375143541,
+      "lamp": [
+        -0.6228127746842091,
+        -0.9908750499425834,
+        -103.29688536256221
+      ]
+    },
+    {
+      "eye": [
+        -0.05131997340120864,
+        -1.85,
+        -104.0869355426349
+      ],
+      "height": 1.65,
+      "aim": [
+        0.586404181486459,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.264895462838524,
+      "lamp": [
+        -0.614722998175524,
+        -0.9894041814864587,
+        -103.29847880338967
+      ]
+    },
+    {
+      "eye": [
+        -0.06875553699103965,
+        -1.85,
+        -104.07366369572324
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5848427877321457,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.30393030669636,
+      "lamp": [
+        -0.6061353325268013,
+        -0.9878427877321458,
+        -103.30017031329018
+      ]
+    },
+    {
+      "eye": [
+        -0.08715703904043182,
+        -1.85,
+        -104.05965658222296
+      ],
+      "height": 1.65,
+      "aim": [
+        0.58319489202623,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.34512769934425,
+      "lamp": [
+        -0.5970719061442649,
+        -0.98619489202623,
+        -103.30195553363825
+      ]
+    },
+    {
+      "eye": [
+        -0.10647955217917304,
+        -1.85,
+        -104.04494840058004
+      ],
+      "height": 1.65,
+      "aim": [
+        0.581464517715298,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.388387057117555,
+      "lamp": [
+        -0.5875548474341388,
+        -0.9844645177152977,
+        -103.30383010580843
+      ]
+    },
+    {
+      "eye": [
+        -0.126678149037051,
+        -1.85,
+        -104.02957334924045
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5796556881459358,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.43360779635161,
+      "lamp": [
+        -0.5776062848026464,
+        -0.9826556881459356,
+        -103.30578967117523
+      ]
+    },
+    {
+      "eye": [
+        -0.14770790224385388,
+        -1.85,
+        -104.0135656266502
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5777724266647295,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.48068933338176,
+      "lamp": [
+        -0.5672483466560123,
+        -0.9807724266647293,
+        -103.30782987111321
+      ]
+    },
+    {
+      "eye": [
+        -0.16952388442936916,
+        -1.85,
+        -103.99695943125526
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5758187566182655,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.529531084543365,
+      "lamp": [
+        -0.5565031614004599,
+        -0.9788187566182653,
+        -103.30994634699688
+      ]
+    },
+    {
+      "eye": [
+        -0.19208116822338517,
+        -1.85,
+        -103.9797889615016
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5737987013531297,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.58003246617176,
+      "lamp": [
+        -0.5453928574422133,
+        -0.9767987013531299,
+        -103.31213474020078
+      ]
+    },
+    {
+      "eye": [
+        -0.21533482625568912,
+        -1.85,
+        -103.96208841583523
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5717162842159085,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.63209289460229,
+      "lamp": [
+        -0.5339395631874964,
+        -0.9747162842159085,
+        -103.31439069209944
+      ]
+    },
+    {
+      "eye": [
+        -0.23923993115606945,
+        -1.85,
+        -103.94389199270209
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5695755285531878,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.685611786170305,
+      "lamp": [
+        -0.522165407042533,
+        -0.9725755285531879,
+        -103.31670984406738
+      ]
+    },
+    {
+      "eye": [
+        -0.26375155555431373,
+        -1.85,
+        -103.92523389054821
+      ],
+      "height": 1.65,
+      "aim": [
+        0.567380457711554,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.74048855721115,
+      "lamp": [
+        -0.5100925174135469,
+        -0.970380457711554,
+        -103.31908783747915
+      ]
+    },
+    {
+      "eye": [
+        -0.28882477208020974,
+        -1.85,
+        -103.90614830781954
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5651350950375932,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.79662262406017,
+      "lamp": [
+        -0.4977430227067623,
+        -0.9681350950375931,
+        -103.32152031370927
+      ]
+    },
+    {
+      "eye": [
+        -0.31441465336354557,
+        -1.85,
+        -103.88666944296207
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5628434638778915,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.853913403052715,
+      "lamp": [
+        -0.48513905132840285,
+        -0.9658434638778917,
+        -103.32400291413228
+      ]
+    },
+    {
+      "eye": [
+        -0.340476272034109,
+        -1.85,
+        -103.8668314944218
+      ],
+      "height": 1.65,
+      "aim": [
+        0.560509587579035,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.912260310524125,
+      "lamp": [
+        -0.4723027316846926,
+        -0.9635095875790349,
+        -103.32653128012271
+      ]
+    },
+    {
+      "eye": [
+        -0.36696470072168785,
+        -1.85,
+        -103.84666866064468
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5581374894876101,
+        -3.25,
+        -101.127
+      ],
+      "fov": 49.97156276280975,
+      "lamp": [
+        -0.4592561921818552,
+        -0.9611374894876099,
+        -103.32910105305508
+      ]
+    },
+    {
+      "eye": [
+        -0.39383501205606963,
+        -1.85,
+        -103.82621514007673
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5557311929502028,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.03172017624493,
+      "lamp": [
+        -0.4460215612261149,
+        -0.9587311929502027,
+        -103.33170787430394
+      ]
+    },
+    {
+      "eye": [
+        -0.4210422786670429,
+        -1.85,
+        -103.8055051311639
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5532947213133992,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.09263196716502,
+      "lamp": [
+        -0.43262096722369536,
+        -0.956294721313399,
+        -103.33434738524382
+      ]
+    },
+    {
+      "eye": [
+        -0.44854157318439514,
+        -1.85,
+        -103.78457283235218
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5508320979237855,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.15419755190536,
+      "lamp": [
+        -0.4190765385808204,
+        -0.9538320979237853,
+        -103.33701522724924
+      ]
+    },
+    {
+      "eye": [
+        -0.476287968237914,
+        -1.85,
+        -103.76345244208756
+      ],
+      "height": 1.65,
+      "aim": [
+        0.548347346127948,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.2163163468013,
+      "lamp": [
+        -0.40541040370371406,
+        -0.9513473461279478,
+        -103.33970704169472
+      ]
+    },
+    {
+      "eye": [
+        -0.5042365364573875,
+        -1.85,
+        -103.74217815881602
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5458444892724728,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.278887768188184,
+      "lamp": [
+        -0.3916446909986002,
+        -0.9488444892724726,
+        -103.34241846995482
+      ]
+    },
+    {
+      "eye": [
+        -0.5323423504726033,
+        -1.85,
+        -103.72078418098354
+      ],
+      "height": 1.65,
+      "aim": [
+        0.543327550703946,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.34181123240135,
+      "lamp": [
+        -0.3778015288717027,
+        -0.9463275507039461,
+        -103.34514515340406
+      ]
+    },
+    {
+      "eye": [
+        -0.5605604829133499,
+        -1.85,
+        -103.6993047070361
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5408005537689538,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.40498615577616,
+      "lamp": [
+        -0.3639030457292456,
+        -0.9438005537689538,
+        -103.34788273341697
+      ]
+    },
+    {
+      "eye": [
+        -0.5888460064094145,
+        -1.85,
+        -103.6777739354197
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5382675218140823,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.468311954647945,
+      "lamp": [
+        -0.3499713699774525,
+        -0.9412675218140825,
+        -103.35062685136808
+      ]
+    },
+    {
+      "eye": [
+        -0.6171539935905854,
+        -1.85,
+        -103.6562260645803
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5357324781859178,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.531688045352055,
+      "lamp": [
+        -0.3360286300225477,
+        -0.9387324781859179,
+        -103.35337314863192
+      ]
+    },
+    {
+      "eye": [
+        -0.64543951708665,
+        -1.85,
+        -103.6346952929639
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5331994462310463,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.59501384422384,
+      "lamp": [
+        -0.3220969542707546,
+        -0.9361994462310461,
+        -103.35611726658303
+      ]
+    },
+    {
+      "eye": [
+        -0.6736576495273963,
+        -1.85,
+        -103.61321581901646
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5306724492960542,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.658188767598645,
+      "lamp": [
+        -0.30819847112829735,
+        -0.9336724492960542,
+        -103.35885484659595
+      ]
+    },
+    {
+      "eye": [
+        -0.7017634635426127,
+        -1.85,
+        -103.59182184118399
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5281555107275273,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.721112231811816,
+      "lamp": [
+        -0.2943553090013997,
+        -0.9311555107275273,
+        -103.36158153004519
+      ]
+    },
+    {
+      "eye": [
+        -0.7297120317620862,
+        -1.85,
+        -103.57054755791245
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5256526538720521,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.7836836531987,
+      "lamp": [
+        -0.2805895962962859,
+        -0.9286526538720521,
+        -103.36429295830527
+      ]
+    },
+    {
+      "eye": [
+        -0.7574584268156048,
+        -1.85,
+        -103.54942716764782
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5231679020762146,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.84580244809464,
+      "lamp": [
+        -0.26692346141917966,
+        -0.9261679020762146,
+        -103.36698477275077
+      ]
+    },
+    {
+      "eye": [
+        -0.7849577213329568,
+        -1.85,
+        -103.5284948688361
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5207052786866009,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.90736803283498,
+      "lamp": [
+        -0.2533790327763048,
+        -0.9237052786866009,
+        -103.36965261475618
+      ]
+    },
+    {
+      "eye": [
+        -0.8121649879439299,
+        -1.85,
+        -103.50778485992328
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5182688070497974,
+        -3.25,
+        -101.127
+      ],
+      "fov": 50.96827982375507,
+      "lamp": [
+        -0.23997843877388525,
+        -0.9212688070497972,
+        -103.37229212569605
+      ]
+    },
+    {
+      "eye": [
+        -0.8390352992783121,
+        -1.85,
+        -103.48733133935532
+      ],
+      "height": 1.65,
+      "aim": [
+        0.51586251051239,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.02843723719025,
+      "lamp": [
+        -0.22674380781814474,
+        -0.91886251051239,
+        -103.37489894694491
+      ]
+    },
+    {
+      "eye": [
+        -0.8655237279658912,
+        -1.85,
+        -103.4671685055782
+      ],
+      "height": 1.65,
+      "aim": [
+        0.513490412420965,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.087739689475875,
+      "lamp": [
+        -0.21369726831530744,
+        -0.916490412420965,
+        -103.37746871987729
+      ]
+    },
+    {
+      "eye": [
+        -0.8915853466364543,
+        -1.85,
+        -103.44733055703793
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5111565361221087,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.146086596947285,
+      "lamp": [
+        -0.2008609486715971,
+        -0.9141565361221087,
+        -103.37999708586771
+      ]
+    },
+    {
+      "eye": [
+        -0.91717522791979,
+        -1.85,
+        -103.42785169218045
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5088649049624069,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.20337737593983,
+      "lamp": [
+        -0.18825697729323776,
+        -0.9118649049624068,
+        -103.38247968629072
+      ]
+    },
+    {
+      "eye": [
+        -0.9422484444456862,
+        -1.85,
+        -103.40876610945179
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5066195422884461,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.25951144278885,
+      "lamp": [
+        -0.17590748258645317,
+        -0.9096195422884459,
+        -103.38491216252085
+      ]
+    },
+    {
+      "eye": [
+        -0.9667600688439304,
+        -1.85,
+        -103.3901080072979
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5044244714468122,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.314388213829695,
+      "lamp": [
+        -0.16383459295746716,
+        -0.907424471446812,
+        -103.38729015593262
+      ]
+    },
+    {
+      "eye": [
+        -0.9906651737443108,
+        -1.85,
+        -103.37191158416478
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5022837157840916,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.36790710539771,
+      "lamp": [
+        -0.1520604368125037,
+        -0.9052837157840914,
+        -103.38960930790057
+      ]
+    },
+    {
+      "eye": [
+        -1.013918831776615,
+        -1.85,
+        -103.35421103849839
+      ],
+      "height": 1.65,
+      "aim": [
+        0.5002012986468704,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.41996753382824,
+      "lamp": [
+        -0.14060714255778672,
+        -0.9032012986468705,
+        -103.39186525979922
+      ]
+    },
+    {
+      "eye": [
+        -1.0364761155706308,
+        -1.85,
+        -103.33704056874474
+      ],
+      "height": 1.65,
+      "aim": [
+        0.49818124338173464,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.470468915456635,
+      "lamp": [
+        -0.1294968385995401,
+        -0.9011812433817346,
+        -103.39405365300313
+      ]
+    },
+    {
+      "eye": [
+        -1.058292097756146,
+        -1.85,
+        -103.3204343733498
+      ],
+      "height": 1.65,
+      "aim": [
+        0.49622757333527057,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.51931066661824,
+      "lamp": [
+        -0.11875165334398774,
+        -0.8992275733352706,
+        -103.3961701288868
+      ]
+    },
+    {
+      "eye": [
+        -1.0793218509629487,
+        -1.85,
+        -103.30442665075955
+      ],
+      "height": 1.65,
+      "aim": [
+        0.49434431185406436,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.56639220364839,
+      "lamp": [
+        -0.10839371519735352,
+        -0.8973443118540643,
+        -103.39821032882476
+      ]
+    },
+    {
+      "eye": [
+        -1.0995204478208267,
+        -1.85,
+        -103.28905159941996
+      ],
+      "height": 1.65,
+      "aim": [
+        0.4925354822847021,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.611612942882445,
+      "lamp": [
+        -0.0984451525658614,
+        -0.8955354822847021,
+        -103.40016989419158
+      ]
+    },
+    {
+      "eye": [
+        -1.1188429609595683,
+        -1.85,
+        -103.27434341777705
+      ],
+      "height": 1.65,
+      "aim": [
+        0.4908051079737701,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.65487230065575,
+      "lamp": [
+        -0.08892809385573519,
+        -0.8938051079737699,
+        -103.40204446636174
+      ]
+    },
+    {
+      "eye": [
+        -1.1372444630089604,
+        -1.85,
+        -103.26033630427676
+      ],
+      "height": 1.65,
+      "aim": [
+        0.48915721226785436,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.69606969330364,
+      "lamp": [
+        -0.07986466747319876,
+        -0.8921572122678545,
+        -103.40382968670983
+      ]
+    },
+    {
+      "eye": [
+        -1.154680026598791,
+        -1.85,
+        -103.2470644573651
+      ],
+      "height": 1.65,
+      "aim": [
+        0.4875958185135411,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.735104537161476,
+      "lamp": [
+        -0.07127700182447594,
+        -0.8905958185135412,
+        -103.40552119661034
+      ]
+    },
+    {
+      "eye": [
+        -1.171104724358849,
+        -1.85,
+        -103.23456207548804
+      ],
+      "height": 1.65,
+      "aim": [
+        0.48612495005741657,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.77187624856459,
+      "lamp": [
+        -0.0631872253157908,
+        -0.8891249500574165,
+        -103.4071146374378
+      ]
+    },
+    {
+      "eye": [
+        -1.1864736289189213,
+        -1.85,
+        -103.22286335709157
+      ],
+      "height": 1.65,
+      "aim": [
+        0.4847486302460668,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.80628424384833,
+      "lamp": [
+        -0.05561746635336717,
+        -0.8877486302460667,
+        -103.40860565056676
+      ]
+    },
+    {
+      "eye": [
+        -1.2007418129087957,
+        -1.85,
+        -103.21200250062167
+      ],
+      "height": 1.65,
+      "aim": [
+        0.48347088242607805,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.83822793934805,
+      "lamp": [
+        -0.048589853343429024,
+        -0.8864708824260781,
+        -103.40998987737174
+      ]
+    },
+    {
+      "eye": [
+        -1.2138643489582606,
+        -1.85,
+        -103.2020137045243
+      ],
+      "height": 1.65,
+      "aim": [
+        0.4822957299440364,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.867606751399094,
+      "lamp": [
+        -0.04212651469220008,
+        -0.8852957299440365,
+        -103.4112629592273
+      ]
+    },
+    {
+      "eye": [
+        -1.2257963096971034,
+        -1.85,
+        -103.19293116724549
+      ],
+      "height": 1.65,
+      "aim": [
+        0.4812271961465281,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.8943200963368,
+      "lamp": [
+        -0.03624957880590418,
+        -0.884227196146528,
+        -103.41242053750793
+      ]
+    },
+    {
+      "eye": [
+        -1.236492767755112,
+        -1.85,
+        -103.18478908723118
+      ],
+      "height": 1.65,
+      "aim": [
+        0.48026930438013926,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.91826739049652,
+      "lamp": [
+        -0.030981174090765617,
+        -0.8832693043801392,
+        -103.41345825358819
+      ]
+    },
+    {
+      "eye": [
+        -1.245908795762075,
+        -1.85,
+        -103.17762166292738
+      ],
+      "height": 1.65,
+      "aim": [
+        0.47942607799145603,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.9393480502136,
+      "lamp": [
+        -0.026343428953007897,
+        -0.8824260779914561,
+        -103.41437174884258
+      ]
+    },
+    {
+      "eye": [
+        -1.2539994663477794,
+        -1.85,
+        -103.17146309278004
+      ],
+      "height": 1.65,
+      "aim": [
+        0.4787015403270646,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.95746149182339,
+      "lamp": [
+        -0.022358471798855084,
+        -0.8817015403270645,
+        -103.41515666464568
+      ]
+    },
+    {
+      "eye": [
+        -1.2607198521420129,
+        -1.85,
+        -103.16634757523518
+      ],
+      "height": 1.65,
+      "aim": [
+        0.4780997147335511,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.972507131661224,
+      "lamp": [
+        -0.01904843103453102,
+        -0.8810997147335509,
+        -103.41580864237199
+      ]
+    },
+    {
+      "eye": [
+        -1.2660250257745642,
+        -1.85,
+        -103.16230930873877
+      ],
+      "height": 1.65,
+      "aim": [
+        0.47762462455750176,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.98438438606246,
+      "lamp": [
+        -0.01643543506625955,
+        -0.8806246245575018,
+        -103.41632332339604
+      ]
+    },
+    {
+      "eye": [
+        -1.2698700598752204,
+        -1.85,
+        -103.15938249173678
+      ],
+      "height": 1.65,
+      "aim": [
+        0.4772802931455027,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.99299267136244,
+      "lamp": [
+        -0.014541612300264517,
+        -0.8802802931455025,
+        -103.41669634909238
+      ]
+    },
+    {
+      "eye": [
+        -1.2722100270737697,
+        -1.85,
+        -103.15760132267519
+      ],
+      "height": 1.65,
+      "aim": [
+        0.47707074384414005,
+        -3.25,
+        -101.127
+      ],
+      "fov": 51.9982314038965,
+      "lamp": [
+        -0.013389091142770093,
+        -0.88007074384414,
+        -103.41692336083551
+      ]
+    },
+    {
+      "eye": [
+        -1.2730000000000001,
+        -1.85,
+        -103.157
+      ],
+      "height": 1.65,
+      "aim": [
+        0.47700000000000004,
+        -3.25,
+        -101.127
+      ],
+      "fov": 52,
+      "lamp": [
+        -0.013000000000000012,
+        -0.8799999999999999,
+        -103.417
+      ]
+    }
+  ],
+  "files": [
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3921 - Gallery - The Earlier Smooth Robe - 960x540.jpg",
+      "bytes": 163162,
+      "sha256": "2c280a7a0997589f4027c83a0e5bd8c7460fb82db3177d2861fc2a4d63336fad"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3922 - Gallery - The Carved Robe across the Aisle - 960x540.jpg",
+      "bytes": 167664,
+      "sha256": "dd5a454b815d2596b52ff24cdacc132bec870246c6a80c25727f258c1b14a0a8"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3923 - Gallery - Pleats and Exposed Stone at the Break - 960x540.jpg",
+      "bytes": 144268,
+      "sha256": "bc40cb0c7cb82251771db7f48d4650d4c138daa0fc342399a3e20b01f4bf1e30"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3924 - Gallery - Original and Lighter Rubble - 1920x540.jpg",
+      "bytes": 237389,
+      "sha256": "10dde912ea535ca6f1c448ee5a2041e620e7aeecc3e74c35ac34660ff89af963"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3925 - Gallery - Passing the Two Fallen Kings - 1280x360.mp4",
+      "bytes": 2317643,
+      "sha256": "229bc7aceda7572a8cb8911febdb06d1c21039aac96f18e6212142df34d1e5ad"
+    }
+  ],
+  "faults": []
+}

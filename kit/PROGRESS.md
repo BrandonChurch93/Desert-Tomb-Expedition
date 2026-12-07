@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 12:42 PM MT: 51.99/72 hours used; 20.01 until graphics review, not release.
+- Quality run: Dec 7, 1:12 PM MT: 52.50/72 hours used; 19.50 until graphics review, not release.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,7 +22,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
-  - (31) Rebuild the fallen king’s robe and fracture; reduce rough rubble and textures before play. Verify uninterrupted mask escape from camp. Softer slope trial only; keep installed gold.
+  - (31) Refine the robe folds, chest and rubble notch; compare the budgeted trial in player-controlled light. Verify uninterrupted mask escape from camp. Keep installed gold.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -94,6 +94,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 226: WIP 3921–3925. Earlier robe, carved robe, exposed waist, original/lighter rubble and a matched passing clip (earlier left). Rigid folds, splintered chest and a rubble notch remain. Trial only. `reports/escape/gallery-fracture-status226/media/`.
 
 - Status 225: WIP 3917–3919 show the installed column, fallen king trial and broken waist. WIP 3920 is a matched camera move, installed left. The trial touches the paving but looks too smooth. Not installed. `reports/escape/gallery-fracture-status225/media/`.
 
@@ -753,10 +755,10 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 12:42:31 PM MT
-- Quality hours: 51.99 used of 72; 20.01 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 1:12:51 PM MT
+- Quality hours: 52.50 used of 72; 19.50 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 86.15.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 86.66.
 - One tick this wake. The 72 hours are the graphics-review allowance, not a release deadline.
 ```
 
@@ -1260,7 +1262,7 @@ none
 
 ## Open items
 
-- Gallery: keep sand, gold and column. Compare firelit entrance sand. Rework the broken king and escape budget before ordinary play.
+- Gallery: keep installed sand, gold and column. Check firelit entrance sand; refine king and rubble surfaces before testing the budgeted trial in play.
 - Fetch main only; preserve unpushed work and originals. No large local build or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
@@ -1294,7 +1296,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running jobs
 
-None. Status 225 capture and media checks are complete.
+None.
 
 ## Running agents
 
@@ -1343,7 +1345,7 @@ none
 
 ## Last report block
 
-Status 225, Dec 7 at 1:00 PM MT: `out/status/status.txt`. WIP 3917–3920: fallen king meets paving, not the look or group budget. No installation. Graphics: 51.99/72 hours; 20.01 until review.
+Status 226, Dec 7 at 1:34 PM MT: `out/status/status.txt`. WIP 3921–3925: carved king and lighter rubble fit the rough budget. Column remains installed. Graphics: 52.50/72 hours; 19.50 until review.
 
 ## Push log
 
@@ -4731,6 +4733,21 @@ Status 225, Dec 7 at 1:00 PM MT: `out/status/status.txt`. WIP 3917–3920: falle
 - Dec 7, 1:00 PM MT: Status 225. Both statue halves and four chips touch paving. Whole trial: 42,558 triangles, 16 draws, 85.5 MiB textures. Staged clip decoded fully; fracture needs work. Kept installed column.
 - Dec 7, after 1:01 PM MT: compaction, the one-thousand-one-hundred-and-thirteenth. Measured, read code/logs, updated, edited, staged, committed, verified push, then standalone Part A. No later reader, picture check or tick.
 - Dec 7, 1:03 PM MT: compaction, the one-thousand-one-hundred-and-fourteenth. Combined reader first; four picture checks passed. Update, edit, publish read, copies, push and four shares before standalone Part A. No tick.
+- Dec 7, by 1:11 PM MT: compaction, the one-thousand-one-hundred-and-fifteenth. Status 225 edits, cap repair, verified push and final preceded the next wake’s standalone Part A. No subsequent combined reading or picture check before the cut.
+- Dec 7, after 1:13 PM MT: compaction, the one-thousand-one-hundred-and-sixteenth. Rejected call, then 1:11 combined reading; four picture checks passed. Update, reads, helper check, fetch, edit, start check, clock and publish reading preceded standalone Part A. No picture opened.
+- Dec 7, after 1:14 PM MT: compaction, the one-thousand-one-hundred-and-seventeenth. Three code/sheet inspections, first at 1:14:02, preceded standalone Part A. No subsequent combined reading, picture check or log edit before the next cut.
+- Dec 7, 1:15 PM MT: compaction, the one-thousand-one-hundred-and-eighteenth. First call read Part A inside the combined reader, not standalone. Four picture checks passed. No earlier work, picture opened or clock tick. Corrected the previous numbering.
+- Dec 7, after 1:17 PM MT: compaction, the one-thousand-one-hundred-and-nineteenth. File and skill inspections, repairs to 1117–18, study copies, mesh edit and generation preceded standalone Part A. No subsequent combined reading, picture check or log before the cut.
+- Dec 7, 1:19 PM MT: compaction, the one-thousand-one-hundred-and-twentieth. Combined reader first; four picture checks passed. Update, notes and log edits, source checks and generator poll preceded standalone Part A. No image opened or second clock tick.
+- Dec 7, between 1:19 and 1:23 PM MT: compaction, the one-thousand-one-hundred-and-twenty-first. Publish and skill calls, source reads, rubble probe, update and edits preceded standalone Part A. No subsequent bounded reading or picture check before cut.
+- Dec 7, 1:23 PM MT: compaction, the one-thousand-one-hundred-and-twenty-second. Combined reader first; four picture checks passed. Update, log edit, fetch, source checks, comparison edits and capture launch preceded standalone Part A. No image opened first or second clock tick.
+- Dec 7, after 1:24 PM MT: compaction, the one-thousand-one-hundred-and-twenty-third. Publish reading, capture polls, source checks, update, log corrections and short-path retry preceded the standalone Part A call. No bounded check or second clock tick.
+- Dec 7, 1:26 PM MT: compaction, the one-thousand-one-hundred-and-twenty-fourth. Waited on the prior reading first. Bounded reading, four passing picture checks, capture polls, source check and diagnostic preceded standalone Part A. No picture opened first or second clock tick.
+- Dec 7, after 1:27 PM MT: compaction, the one-thousand-one-hundred-and-twenty-fifth. Update, log edits, publish reading, fetch, source checks and capture polls preceded standalone Part A request. Its output was unconfirmed. No bounded check, opened picture or second tick.
+- Dec 7, before 1:31 PM MT: compaction, the one-thousand-one-hundred-and-twenty-sixth. Waited on prior cell. Bounded reader expired; picture result UNKNOWN. Standalone Part A returned, then capture completion recovered. No pictures opened, edits or second tick.
+- Dec 7, 1:31–1:32 PM MT: compaction, the one-thousand-one-hundred-and-twenty-seventh. Combined reader first; four picture checks passed. Update, log edits, publish reading, fetch, source checks, four stills and clip decoding preceded standalone Part A. No second clock tick.
+- Dec 7, 1:34 PM MT: Status 226. Pleated king and lighter rubble: 27,897 triangles, 16 draws, 18.09 MB textures. Six pieces touch paving; chest and rubble corner need work. Silent clip decoded fully. No installation.
+- Dec 7, 1:34 PM MT: compaction, the one-thousand-one-hundred-and-twenty-eighth. Three decoded frames opened, then updates, measurement checks and report edits before standalone Part A. Bounded reading followed; four picture checks passed. No second clock tick.
 
 ## From planning (Dec 1, 2026)
 
