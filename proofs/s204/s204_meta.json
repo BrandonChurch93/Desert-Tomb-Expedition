@@ -1,0 +1,54 @@
+{
+  "matchedCam": {
+    "pos": [
+      0,
+      -1.85,
+      -86.5
+    ],
+    "look": [
+      0,
+      -1.8,
+      -92.9
+    ],
+    "vfov": 55
+  },
+  "standingCam": {
+    "pos": [
+      -0.45,
+      -1.85,
+      -90.1
+    ],
+    "look": [
+      -3.85,
+      -1.25,
+      -92.9
+    ],
+    "vfov": 55
+  },
+  "roomCullingEnabled": true,
+  "king5_left6": {
+    "visible": true,
+    "min": [
+      -4.17,
+      -2.8,
+      -93.433
+    ],
+    "max": [
+      -3.464,
+      0.7,
+      -92.367
+    ],
+    "kingTune": {
+      "exposure": 0.38,
+      "enamelSaturation": 1.55,
+      "enamelGain": 0.8,
+      "enamelRoughnessCap": 0.4,
+      "contrast": 1.35,
+      "blueLift": 0.75,
+      "saturation": 1.28
+    }
+  },
+  "matchedBytes": 1502390,
+  "standingBytes": 1789412,
+  "pageErrors": []
+}

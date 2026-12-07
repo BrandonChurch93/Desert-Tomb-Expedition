@@ -116,6 +116,9 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // round 5: deeper, glossier indigo-cobalt robe
   // round 6: balance down so the head and collar hold as gold instead of pale cream
   right_3: { exposure: 0.48, enamelSaturation: 2.4, enamelGain: 0.4, enamelRoughnessCap: 0.2, contrast: 1.25, blueLift: 0.7, saturation: 1.2 },
+  // Status 204: far-bay left_6 (king5_left6, tall crowned figure) blew out pale cream on KING_TUNE_DEFAULT;
+  // pull down to burnished antique gold and richer collar/sheath enamel without altering aisle lighting or near-bay right_4
+  left_6: { exposure: 0.38, enamelSaturation: 1.55, enamelGain: 0.8, enamelRoughnessCap: 0.4, contrast: 1.35, blueLift: 0.75, saturation: 1.28 },
 };
 
 /**
