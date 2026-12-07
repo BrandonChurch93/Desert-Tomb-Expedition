@@ -66,6 +66,33 @@ describe('escape floor sand: actual triangles under each ceiling stream', () => 
     }
   });
 
+  it('keeps a broad, high crown and a thin feathered skirt on all three piles in both growth poses', async () => {
+    const bytes = Uint8Array.from(readFileSync('public/assets/escape/sand_mounds.glb'));
+    const mesh = (await new GLTFLoader().parseAsync(bytes.buffer, '')).scene.getObjectByProperty('isMesh', true) as THREE.Mesh;
+    const g = mesh.geometry, src = g.getAttribute('position').clone();
+    shapeGalleryDrifts(g); setEscapeSandGrowth(mesh, 0);
+    const depth = g.getAttribute('galleryDepth');
+    for (const cone of ESCAPE_SAND_CONES) {
+      const ids = Array.from({ length: src.count }, (_, i) => i).filter(i => Math.abs(src.getZ(i)-cone.centre[2]) < 1.8);
+      const top = Math.max(...ids.map(i => src.getY(i)-floor));
+      const thickness = (i: number) => (src.getY(i)-floor)/top;
+      const rim = ids.filter(i => thickness(i) === 0);
+      const toe = ids.filter(i => thickness(i) > 0 && thickness(i) < .10);
+      const crown = ids.filter(i => thickness(i) > .78 && thickness(i) < .87);
+      expect([rim.length, toe.length, crown.length]).toEqual([22, 22, 22]);
+      for (const i of ids) expect(depth.getX(i)).toBeCloseTo(thickness(i), 6);
+      for (const pose of [g.getAttribute('position'), ...g.morphAttributes.position]) {
+        const height = Math.max(...ids.map(i => pose.getY(i)-floor));
+        const span = (ring: number[]) => Math.max(...ring.map(i => pose.getX(i))) - Math.min(...ring.map(i => pose.getX(i)));
+        expect(span(crown)/span(rim)).toBeGreaterThan(.21);
+        expect(Math.min(...crown.map(i => (pose.getY(i)-floor)/height))).toBeGreaterThan(.95);
+        expect(Math.max(...toe.map(i => (pose.getY(i)-floor)/height))).toBeLessThan(.012);
+        for (const i of rim) expect(pose.getY(i)).toBe(floor);
+      }
+    }
+    mesh.geometry.dispose();
+  });
+
   for (const [label, hero, tier] of [
     ['rough fallback', false, 'rough'], ['film fallback', false, 'film'], ['shipped GLB', true, 'film'],
   ] as const) {

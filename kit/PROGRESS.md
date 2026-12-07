@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 4:13 AM MT: 44.92 of 72 hours used; 27.08 remain before graphics review. One 29.8-minute tick this wake.
+- Quality run: Dec 7, 4:58 AM MT: 45.67 of 72 hours used; 26.33 remain before graphics review. One 45.4-minute tick this wake.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,7 +22,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate pry bar and shell; cover the forearm end. Verify dry-floor mask recovery, slab and blade timing in play. Check the eighth king’s shadowed face and dark aisle during an ordinary player-controlled pass.
-  - (31) Verify the mask return in real-time play from camp. Broaden the sand crest, soften floor contact, build a cheaper broken king, fix its fall, reduce rubble and textures, and check the eighth standing face by player torch.
+  - (31) Vary the three sand silhouettes; check the grain edge and eighth king by moving player torch. Reduce sculpture, rubble and texture costs; fix the fall and confirm the mask return from camp in real time.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -94,6 +94,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 209: WIP 3859/3860, Near Drift Before/After; 3861/3862, Return Aisle Before/After. Original unmarked 1280×720 views: `reports/escape/gallery-sand-status209/stills/`. Matching fixed lamps and eye height; 48% growth. A paving joint shows through the edge. The steep sides and flat tops still repeat.
 
 - Status 208: WIP 3856, Fallen King Sculpture Trial; 3857, Falling King at Half Tilt; 3858, Wind-Shaped Sand in the Return Aisle. All three are unmarked 1280×720 inspection views under staged lighting, not gameplay screenshots.
   - The face and regalia read; the glossy, unbroken king is not installed. The matte sand still has a pointed crest and hard rim. Originals: `reports/escape/gallery-return-status208/stills/`. Each was attached once from its ignored copy.
@@ -727,11 +729,11 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 4:13 AM MT
-- Quality hours: 44.92 used of 72; 27.08 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 4:58 AM MT
+- Quality hours: 45.67 used of 72; 26.33 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 79.07.
-- One tick: 29.8 minutes counted. The 72 hours are the review allowance, not a deadline.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 79.83.
+- One tick: 45.4 minutes counted. The 72 hours are the review allowance, not a deadline.
 ```
 
 ## Phases
@@ -1233,6 +1235,7 @@ none
 
 ## Open items
 
+- Gallery sand: static pairs show a softer edge, but steep sides and flat crests repeat. Check for flicker, silhouette variety and light on the eighth king when passing with the player's torch.
 - The lead's disk: fetch main only. Preserve originals, tools, notes and unpushed work. No large local build or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
@@ -1315,7 +1318,7 @@ none
 
 ## Last report block
 
-Status 208, Dec 7 at 4:44 AM MT: `out/status/status.txt`. Desktop controls carried the recovered mask 45.56 m to the key room. Staged start, no renderer or full escape. Indoor sand revised; expensive king trial not installed. WIP 3856–3858. Quality: 44.92/72 hours; 27.08 remain.
+Status 209, Dec 7 at 5:09 AM MT: `out/status/status.txt`. WIP 3859–3862: broader sand crests, thinner foot and visible paving. Matched static inspection only; repeated slopes and motion check open. Quality: 45.67/72 hours; 26.33 remain.
 
 ## Push log
 
@@ -4317,6 +4320,13 @@ Status 208, Dec 7 at 4:44 AM MT: `out/status/status.txt`. Desktop controls carri
 - Status 208 at 4:44 AM MT: route checks, fit measurements and pictures took the report past 4:36 AM MT. Attached WIP 3856–3858 once. No new preview, deployment, audio spend, or full escape.
   - 4:43 AM MT: compaction, the nine-hundred-and-thirty-sixth; first card labelled 935, 39,823 bytes; four picture checks passed, 23,797/24,000. Log corrections, fetch/merge, measurements, staging and status edits preceded separate Part A. Auxiliary appends failed. Clock unchanged.
   - 4:44 AM MT: compaction, the nine-hundred-and-thirty-seventh; first card labelled 936, 39,823 bytes; four picture checks passed, 23,797/24,000. Log edits and verified Status 208 push preceded separate Part A. Auxiliary appends failed. No duplicate clock, test or attachment.
+  - 4:56 AM MT: compaction, the nine-hundred-and-thirty-eighth; Status 208 was delivered before its deferred reading. Part A first this wake; four picture checks passed, 39,823 bytes, 23,797/24,000. Auxiliary appends failed (ENOSPC). No duplicate 208 clock or attachments.
+  - 4:57 AM MT: compaction, the nine-hundred-and-thirty-ninth; update, helper check, failed gate write, fetch and 938 entry preceded reading. Four picture checks passed; 39,823 bytes, 23,797/24,000. Auxiliary appends failed. No second run, clock or transfer.
+  - 4:59 AM MT: compaction, the nine-hundred-and-fortieth; Part A and card read. Four picture checks passed; 39,823 bytes, 23,797/24,000. Auxiliary appends failed. The wake’s start gate and single 4:58 clock tick already stand; neither repeated.
+  - 5:02 AM MT: compaction, the nine-hundred-and-forty-first; source checks preceded Part A. Card and remainder printed; four picture checks passed, 23,797/24,000. Auxiliary appends failed; no gate or clock repeated.
+  - 5:04 AM MT: compaction, the nine-hundred-and-forty-second; test poll, source and skill reads, update and capture scripts preceded Part A. Then card and remainder; four picture checks passed, 23,797/24,000. Auxiliary appends failed. No repeat tick.
+  - 5:07 AM MT: compaction, the nine-hundred-and-forty-third; direct launch lacked execute permission; Python printed Part A, card and remainder. Four picture checks passed; 39,823 output bytes, 23,797/24,000 capped. Auxiliary appends failed. No repeat tick.
+  - 5:10 AM MT: compaction, the nine-hundred-and-forty-fourth; Part A and card read. Four picture checks passed; 39,823 output bytes, 23,797/24,000 capped. Auxiliary appends failed; this entry is on the writable record. No repeat tick.
 - Dec 7, Status 206: wake start check ten PASS, one NOTE; four picture checks passed. One 31.5-minute tick at 3:13 AM MT. Gallery comparison and completed route tests are recorded; no second clock tick, walk, render, deployment or transfer.
 - Scratch filled while saving the gap trace, delaying the 30-minute status. Recovered its complete output; both contacts, player width, retained mask and route state verified. No obstacle changed. No manager mail; audio remains paused.
 - Dec 7, Status 206: removed only the incomplete generated scratch bundle, `next206/gap206.mjs`; 700,416 bytes freed. Streamed the diagnostic without a bundle file; kept the recorded JSON.
@@ -4345,6 +4355,11 @@ Status 208, Dec 7 at 4:44 AM MT: `out/status/status.txt`. Desktop controls carri
 - Mouse click hit the left claw at tick 332; a sidestep and E missed. The dark bar, weak reaction and exposed forearm make contact hard to read. Original evidence: agent/status203-gallery-prybar-evidence at 00a7b984. Passage remains open.
 - Burial trial: closed and moving lids block the mask. Lit torch, oil, carried key, separate hand-freeing and pushing actions, then an aimed lift put it in hand. A dropped mask stayed recoverable; escape started once.
 - Four focused suites passed 40/40 and TypeScript exited 0. The saved patch reproduces the tested source tree from 34f28058. No ordinary burial playthrough, visible carry or escape footage. No runtime, trial art or support copies installed.
+
+- Dec 7, Status 209: start and approved-picture checks: 14 PASS, no failures, one note. Single 4:58 AM MT tick added 45.4 minutes: 45.67/72 graphics hours, 26.33 remaining; Phase 3 build time 79.83 hours.
+- Indoor sand: broadened the crest and feathered its foot. The largest upper ring widened 40.1 to 57.0 cm at the same 2.30 m base. Twenty current-source tests passed; eighteen additional passes were historical fixture checks.
+- A reserved shader word failed browser compilation. It was fixed; the valid first control was retained. Captured the three missing views. Matched framing and lighting verified; no faults on the completed capture. Ordinary play and moving torch remain unverified.
+- Status 209, 5:09 AM MT: report and WIP 3859–3862. No changes to collision, growth or either sculpture. No deployment, sound, video or final render.
 
 ## From planning (Dec 1, 2026)
 

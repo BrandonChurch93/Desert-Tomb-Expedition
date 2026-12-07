@@ -1,0 +1,246 @@
+{
+  "controlCommit": "cf3ed23e8cadebb7f51cd5cab3403d707ce1f1c7",
+  "controlModuleSHA256": "b03008d166ed460bc181c928e25be8b39209268a6a62f9ce0074ea923f0ef48e",
+  "revisedModuleSHA256": "7c9f6436ed5a440e9113c523b0f00efa27ba7bae901b6367e4bd73829b16e74e",
+  "scope": "Mounted gallery architecture, shipped escape sand and frozen inspection lighting. No simulated walk, sculpture swap or production lighting claim.",
+  "metrics": {
+    "progress": 0.48,
+    "layoutFloorY": -3.5,
+    "triangles": 1248,
+    "profiles": {
+      "before": [
+        {
+          "mound": 1,
+          "baseWidthM": 2.2987104654312134,
+          "upperRingWidthM": 0.40114784240722656,
+          "upperRingMinFraction": 0.8818318096068776,
+          "firstRingMaxM": 0.02197742462158203
+        },
+        {
+          "mound": 2,
+          "baseWidthM": 1.7076136469841003,
+          "upperRingWidthM": 0.30050209164619446,
+          "upperRingMinFraction": 0.882334007935671,
+          "firstRingMaxM": 0.015809297561645508
+        },
+        {
+          "mound": 3,
+          "baseWidthM": 1.2040866017341614,
+          "upperRingWidthM": 0.2101285457611084,
+          "upperRingMinFraction": 0.8850571210967251,
+          "firstRingMaxM": 0.010991334915161133
+        }
+      ],
+      "after": [
+        {
+          "mound": 1,
+          "baseWidthM": 2.2987104654312134,
+          "upperRingWidthM": 0.5699930191040039,
+          "upperRingMinFraction": 0.9727924675626569,
+          "firstRingMaxM": 0.005699872970581055
+        },
+        {
+          "mound": 2,
+          "baseWidthM": 1.7076136469841003,
+          "upperRingWidthM": 0.41780880093574524,
+          "upperRingMinFraction": 0.9730513636167732,
+          "firstRingMaxM": 0.004088163375854492
+        },
+        {
+          "mound": 3,
+          "baseWidthM": 1.2040866017341614,
+          "upperRingWidthM": 0.29816973209381104,
+          "upperRingMinFraction": 0.9744355773369979,
+          "firstRingMaxM": 0.0028510093688964844
+        }
+      ]
+    }
+  },
+  "frames": [
+    {
+      "id": 3859,
+      "name": "Desert Tomb Expedition - Work in Progress 3859 - Gallery - Near Drift Before - 1280x720.png",
+      "view": "near",
+      "version": "before",
+      "camera": [
+        -0.5,
+        -1.85,
+        -97.22
+      ],
+      "eyeHeight": 1.65,
+      "target": [
+        -1.55,
+        -3.2,
+        -95.03
+      ],
+      "fov": 37,
+      "groundY": -3.5,
+      "lamps": [
+        {
+          "position": [
+            -3.6,
+            -1.1,
+            -96.25
+          ],
+          "powerCandela": 45
+        },
+        {
+          "position": [
+            2.7,
+            -0.7999999999999998,
+            -88
+          ],
+          "powerCandela": 26
+        },
+        {
+          "position": [
+            0.8,
+            -1.4,
+            -97.9
+          ],
+          "powerCandela": 7
+        }
+      ],
+      "captureNote": "Original control retained from the first pass; camera and static lamps remeasured without redrawing."
+    },
+    {
+      "id": 3860,
+      "name": "Desert Tomb Expedition - Work in Progress 3860 - Gallery - Near Drift After - 1280x720.png",
+      "view": "near",
+      "version": "after",
+      "camera": [
+        -0.5,
+        -1.85,
+        -97.22
+      ],
+      "eyeHeight": 1.65,
+      "target": [
+        -1.55,
+        -3.2,
+        -95.03
+      ],
+      "fov": 37,
+      "groundY": -3.5,
+      "lamps": [
+        {
+          "position": [
+            -3.6,
+            -1.1,
+            -96.25
+          ],
+          "powerCandela": 45
+        },
+        {
+          "position": [
+            2.7,
+            -0.7999999999999998,
+            -88
+          ],
+          "powerCandela": 26
+        },
+        {
+          "position": [
+            0.8,
+            -1.4,
+            -97.9
+          ],
+          "powerCandela": 7
+        }
+      ],
+      "sceneTriangles": 47508
+    },
+    {
+      "id": 3861,
+      "name": "Desert Tomb Expedition - Work in Progress 3861 - Gallery - Return Aisle Before - 1280x720.png",
+      "view": "aisle",
+      "version": "before",
+      "camera": [
+        -0.33,
+        -1.85,
+        -97.55
+      ],
+      "eyeHeight": 1.65,
+      "target": [
+        -0.44,
+        -3.36,
+        -92.25
+      ],
+      "fov": 58,
+      "groundY": -3.5,
+      "lamps": [
+        {
+          "position": [
+            -3.6,
+            -1.1,
+            -96.25
+          ],
+          "powerCandela": 45
+        },
+        {
+          "position": [
+            2.7,
+            -0.7999999999999998,
+            -88
+          ],
+          "powerCandela": 26
+        },
+        {
+          "position": [
+            0.8,
+            -1.4,
+            -97.9
+          ],
+          "powerCandela": 7
+        }
+      ],
+      "sceneTriangles": 64818
+    },
+    {
+      "id": 3862,
+      "name": "Desert Tomb Expedition - Work in Progress 3862 - Gallery - Return Aisle After - 1280x720.png",
+      "view": "aisle",
+      "version": "after",
+      "camera": [
+        -0.33,
+        -1.85,
+        -97.55
+      ],
+      "eyeHeight": 1.65,
+      "target": [
+        -0.44,
+        -3.36,
+        -92.25
+      ],
+      "fov": 58,
+      "groundY": -3.5,
+      "lamps": [
+        {
+          "position": [
+            -3.6,
+            -1.1,
+            -96.25
+          ],
+          "powerCandela": 45
+        },
+        {
+          "position": [
+            2.7,
+            -0.7999999999999998,
+            -88
+          ],
+          "powerCandela": 26
+        },
+        {
+          "position": [
+            0.8,
+            -1.4,
+            -97.9
+          ],
+          "powerCandela": 7
+        }
+      ],
+      "sceneTriangles": 64818
+    }
+  ],
+  "faults": []
+}

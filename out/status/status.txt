@@ -1,33 +1,32 @@
 Decision needed: None
 The build keeps running.
 
-Status 208 · December 7, 4:44 AM MT · Phase 3: Gallery of Kings. A staged keyboard-and-mouse test carried the recovered mask 45.56 m back to the key room without a setback. It used the game's controls without rendering or real-time playback; it was not a camp-to-exit playthrough. This report ran late while I checked the route, measured the sculptures and inspected the pictures.
+Status 209 · December 7, 5:09 AM MT · Phase 3: Gallery of Kings. The sand now thins into scattered grains where it meets the paving. Its edge looks better up close; from down the aisle, the three mounds still look too much alike.
 
 What landed:
-- MEASURED: The game refused an early mask lift. After the oil, lock and lid interactions, the player lifted, dropped and recovered it; escape started once.
-- MEASURED: Only the three indoor sand piles changed. Their surfaces now look matte rather than striped; the crest and hard edge still need work.
-- MEASURED: The two trial kings raised the escape unit from 42,731 to 125,567 triangles and decoded textures from 85.5 to 121.5 MiB. Neither was installed.
+- MEASURED: The largest mound’s upper section widened from 40.1 to 57.0 cm. Its base stayed 2.30 m wide.
+- MEASURED: The sand just inside that base now rises 5.7 mm above the paving instead of 22.0 mm. A stone joint shows through the grains.
+- MEASURED: The exterior drift stayed unchanged in both growth poses. The pictures use fixed lights at player eye height, not a moving torch or gameplay.
 
-Attached: Gallery work-in-progress views 3856, “Fallen King Sculpture Trial”; 3857, “Falling King at Half Tilt”; and 3858, “Wind-Shaped Sand in the Return Aisle.” These are separately lit inspection views, not gameplay screenshots.
+Attached: Gallery work in progress — 3859 “Near Drift Before” and 3860 “Near Drift After”; 3861 “Return Aisle Before” and 3862 “Return Aisle After.”
 
 Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look sample | In progress | Gallery comparisons and character-motion clips |
-| 4 · Remaining rooms, creature and tools | Pending | Each finished unit beside its reference |
-| 5 · Sound | Paused at your request | New samplers only if you resume audio |
+| 3 · Gallery look sample | In progress | Gallery stills beside the references, gallery clip and character-motion test |
+| 4 · Remaining rooms, creature and tools | Pending | Each finished area, creature and tool beside its reference |
+| 5 · Sound | Paused at your request | Sound samplers if you resume audio |
 | 6 · Whole experience | Pending | Playable review and full-film preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Broaden the sand crest and blend its rim into the paving. Check it from the player's eye, along with the eighth standing king in torchlight.
-- Keep the two playable stand-ins. The trial king needs a broken waist, less gloss and a fall that doesn't take it through the floor.
-- Reduce rubble, sculpture detail and texture sizes. The playable escape unit already exceeds its limits of 30,000 triangles and 24 MiB of textures.
-- Verify pry-bar contact, scorpion defeat, the slab, blade timing and the rest of the escape in a real-time run from camp.
+- Vary the steep sides and flat tops. Check the grain edge for flicker while passing with the player’s torch; check the eighth king’s face too.
+- Keep the sculpture stand-ins until the broken king uses less geometry and texture memory and lands on the floor without passing through it.
+- Verify pry-bar contact, scorpion defeat, slab and blade timing, and the carried mask in an uninterrupted escape from camp.
 
-Quality · MEASURED at 4:13 AM MT: 44.92 of 72 approved hours used; 27.08 remain before graphics review, not release. UNKNOWN: project score, lowest-scoring scene and release ETA. Target 9; minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality · MEASURED at 4:58 AM MT: 45.67 of 72 graphics hours used; 26.33 remain before the next graphics review, not release. UNKNOWN: release ETA, project score and lowest-scoring scene; no scene has been judged. STATED target: 9, minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: three inspection stills, no new video or deployment, and zero new audio credits. STATED cumulative audio spend: 2,085 of 3,000 credits.
+Renders / ElevenLabs credits: MEASURED: four inspection stills; no new video, final render, deployment or audio spend. STATED cumulative audio spend: 2,085 of 3,000 credits.
 
-Links: [Play it — earlier build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ) · [Status 208: route, measurements and original views](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-return-status208)
+Links: [Status 209: visual comparison and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-sand-status209) · [Play it — earlier build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)

@@ -10,6 +10,8 @@ export function shapeGalleryDrifts(g: THREE.BufferGeometry): void {
     x: s.centre[0], z: s.centre[2], floor: s.centre[1] - s.size[1] / 2, height: 0,
   }));
   const which = new Int8Array(p.count).fill(-1), mask = new Float32Array(p.count);
+  // Source thickness stays attached to each grain throughout both growth poses.
+  const depth = new Float32Array(p.count);
   const originalNormals = n && new Float32Array(3 * p.count);
   for (let i = 0; i < p.count; i++) {
     const k = pins.findIndex(a => Math.abs(p.getZ(i) - a.z) < 1.8 && Math.abs(p.getX(i) - a.x) < 1.8);
@@ -22,13 +24,16 @@ export function shapeGalleryDrifts(g: THREE.BufferGeometry): void {
     const a = pins[k], x = p.getX(i) - a.x, z = p.getZ(i) - a.z;
     const h = THREE.MathUtils.clamp((p.getY(i) - a.floor) / (a.height || 1), 0, 1);
     const shoulder = 4 * h * (1 - h), direction = k === 1 ? -1 : 1;
-    // Wind-packed shoulder, shorter lee slope and a rounded, displaced crest.
-    // The deformation vanishes at the rim; do not scale the whole room mesh.
+    mask[i] = 1; depth[i] = h;
+    if (h === 0) continue; // Preserve the actual paving intersection, including X/Z.
+    // A long crest rather than one high vertex. Widen the upper rings along X
+    // and ease out at the summit; the skirt approaches the stone nearly flat.
     const eased = h * h * (3 - 2 * h);
-    p.setXYZ(i, a.x + x * (1 + 0.38 * shoulder) + direction * a.height * (0.22 * h + 0.12 * shoulder),
-      a.floor + a.height * (0.14 * h + 0.86 * eased),
-      a.z + z * (1 - 0.08 * shoulder) + a.height * h * (k === 2 ? -0.14 : 0.11));
-    mask[i] = 1;
+    const t = Math.min(h / 0.93, 1);
+    const section = 0.94 * t*t*t*(t*(6*t-15)+10) + 0.06 * eased;
+    p.setXYZ(i, a.x + x * (1 + 0.34 * shoulder + 0.78 * h*h) + direction * a.height * 0.19 * eased,
+      a.floor + a.height * section,
+      a.z + z * (1 - 0.10 * shoulder + 0.12 * h*h) + a.height * eased * (k === 2 ? -0.14 : 0.11));
   }
   p.needsUpdate = true;
   if (mask.some(Boolean)) {
@@ -41,21 +46,26 @@ export function shapeGalleryDrifts(g: THREE.BufferGeometry): void {
     g.computeBoundingBox(); g.computeBoundingSphere();
   }
   g.setAttribute('galleryDrift', new THREE.Float32BufferAttribute(mask, 1));
+  g.setAttribute('galleryDepth', new THREE.Float32BufferAttribute(depth, 1));
 }
 
 /** Matte sand with fine, distance-filtered grains instead of radial atlas stripes.
  * No added draw or texture. All original map paths remain in use outdoors. */
 export function finishGalleryDrifts(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-interior-drift-v1';
+  m.customProgramCacheKey = () => 'escape-interior-drift-v2';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute float galleryDrift;
+attribute float galleryDepth;
 varying float vGalleryDrift;
+varying float vDriftDepth;
 varying vec3 vDriftPoint;`).replace('#include <begin_vertex>', `#include <begin_vertex>
 vGalleryDrift = galleryDrift;
+vDriftDepth = galleryDepth;
 vDriftPoint = position;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying float vGalleryDrift;
+varying float vDriftDepth;
 varying vec3 vDriftPoint;
 float grainHash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * vec3(.1031,.1030,.0973));
@@ -67,6 +77,14 @@ float driftNoise(vec2 p) {
              mix(grainHash(cell+vec2(0.,1.)),grainHash(cell+1.),f.x),f.y);
 }`).replace('#include <map_fragment>', `#include <map_fragment>
 if (vGalleryDrift > .5) {
+  // An opaque grain or the actual underlying surface, never a painted floor
+  // colour. Stable in mound coordinates: no clock or screen-space noise.
+  if (vDriftDepth < .22) {
+    vec2 foot = vDriftPoint.xz;
+    float edgeVariation = driftNoise(foot * vec2(13., 19.));
+    float cover = smoothstep(.006, mix(.11,.22,edgeVariation), vDriftDepth);
+    if (cover <= 0. || grainHash(floor(foot * 220.)) > cover) discard;
+  }
   vec2 surface = vDriftPoint.xz + vec2(.31,.19)*vDriftPoint.y;
   vec2 grain = surface * 285.;
   float filterGrain = 1. - smoothstep(.35,1.6,max(fwidth(grain.x),fwidth(grain.y)));
