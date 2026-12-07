@@ -86,6 +86,8 @@ describe('escape floor sand: actual triangles under each ceiling stream', () => 
       const rim = ids.filter(i => thickness(i) === 0);
       const toe = ids.filter(i => thickness(i) > 0 && thickness(i) < .10);
       const crown = ids.filter(i => thickness(i) > .78 && thickness(i) < .87);
+      const tips = ids.filter(i => thickness(i) > .99);
+      expect(tips).toHaveLength(1);
       expect([rim.length, toe.length, crown.length]).toEqual([22, 22, 22]);
       for (const i of ids) expect(depth.getX(i)).toBeCloseTo(thickness(i), 6);
       const base = poses[0];
@@ -106,6 +108,15 @@ describe('escape floor sand: actual triangles under each ceiling stream', () => 
         aspect[j].push(span(crown,'getX')/span(crown,'getZ'));
         expect(span(crown,'getY')/height).toBeGreaterThan(.04);
         expect(Math.min(...crown.map(i => (pose.getY(i)-floor)/height))).toBeGreaterThan(.7);
+        if (cone !== ESCAPE_SAND_CONES[0]) {
+          // Use the actual innermost fan ring and its tip. A point or a
+          // level disk could both pass an upper-ring aspect test alone.
+          const meanY = crown.reduce((sum, i) => sum + pose.getY(i), 0) / crown.length;
+          const riseFromRing = (pose.getY(tips[0]) - meanY) / height;
+          expect(Math.abs(riseFromRing)).toBeLessThan(.055);
+          expect(span(crown,'getX') * span(crown,'getZ') /
+            (span(rim,'getX') * span(rim,'getZ'))).toBeGreaterThan(.060);
+        }
         expect(Math.max(...toe.map(i => (pose.getY(i)-floor)/height))).toBeCloseTo(footHeight/baseHeight, 5);
         for (const i of rim) expect(pose.getY(i)).toBe(floor);
       }
@@ -186,7 +197,7 @@ describe('escape floor sand: actual triangles under each ceiling stream', () => 
       const samples: {id: string; progress: number; timeS: number; sandY: number; floodY: number; clearanceM: number}[] = [];
       // The original three times plus the top of the production wave for seed 1.
       const crestTime = (Math.PI/2 - .31)/1.7;
-      for (const p of [0.35, 0.55, 0.8, 1]) {
+      for (const p of [0, 0.35, 0.55, 0.8, 1]) {
         unit.setEscapeProgress(p);
         for (const t of [0, 2.4, 5, crestTime]) {
           unit.update(t);

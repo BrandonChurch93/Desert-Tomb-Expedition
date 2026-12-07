@@ -1,0 +1,516 @@
+{
+  "controlCommit": "437c65c2d305a12b63007c9ed5b8302d3e2de598",
+  "controlModuleSHA256": "47e516a24d77ca8e9f7fb6de86f2b4c6f13109baeeae3bad43aa1b885d87c1e4",
+  "revisedModuleSHA256": "b559554989f14d3ade735a7e9e0dbb6f59442de316a71cdbe3ea2f3f3d3553d4",
+  "scope": "Architectural pieces and the native escape sand under matched fixed inspection lights. No flood, falling streams, statues, hands or player input in the stills.",
+  "metrics": {
+    "progress": 0.48,
+    "layoutFloorY": -3.5,
+    "triangles": 1248,
+    "profiles": {
+      "before": [
+        {
+          "mound": 1,
+          "rawPeakM": 0.7200000286102295,
+          "base": {
+            "peakM": 0.48959994316101074,
+            "baseWidthM": 2.2987104654312134,
+            "baseDepthM": 2.0016708374023438,
+            "upperWidthM": 0.6347484588623047,
+            "upperDepthM": 0.30080413818359375,
+            "upperAspectXZ": 2.1101719633753517,
+            "upperHeightSpreadM": 0.05981636047363281,
+            "firstRingMaxM": 0.005699872970581055
+          },
+          "early": {
+            "peakM": 0.12240004539489746,
+            "baseWidthM": 1.2642908096313477,
+            "baseDepthM": 1.1009140014648438,
+            "upperWidthM": 0.34911155700683594,
+            "upperDepthM": 0.16544342041015625,
+            "upperAspectXZ": 2.110156790408116,
+            "upperHeightSpreadM": 0.014954090118408203,
+            "firstRingMaxM": 0.001425027847290039
+          },
+          "late": {
+            "peakM": 2.016479969024658,
+            "baseWidthM": 2.528581529855728,
+            "baseDepthM": 2.20184326171875,
+            "upperWidthM": 0.6982232332229614,
+            "upperDepthM": 0.33087921142578125,
+            "upperAspectXZ": 2.1102058065669027,
+            "upperHeightSpreadM": 0.2463613748550415,
+            "firstRingMaxM": 0.02347564697265625
+          },
+          "pictured": {
+            "peakM": 1.0315584087371827,
+            "baseWidthM": 1.8711503553390503,
+            "baseDepthM": 1.6293600463867222,
+            "upperWidthM": 0.5166851615905761,
+            "upperDepthM": 0.24485260009765852,
+            "upperAspectXZ": 2.1101885844156776,
+            "upperHeightSpreadM": 0.12602958679199228,
+            "firstRingMaxM": 0.012009325027465767
+          }
+        },
+        {
+          "mound": 2,
+          "rawPeakM": 0.5199999809265137,
+          "base": {
+            "peakM": 0.4835999011993408,
+            "baseWidthM": 1.7076136469841003,
+            "baseDepthM": 1.4869537353515625,
+            "upperWidthM": 0.22803550958633423,
+            "upperDepthM": 0.26898956298828125,
+            "upperAspectXZ": 0.8477485410698584,
+            "upperHeightSpreadM": 0.024291038513183594,
+            "firstRingMaxM": 0.004088163375854492
+          },
+          "early": {
+            "peakM": 0.12089991569519043,
+            "baseWidthM": 0.9391874969005585,
+            "baseDepthM": 0.8178253173828125,
+            "upperWidthM": 0.12541954219341278,
+            "upperDepthM": 0.14794158935546875,
+            "upperAspectXZ": 0.8477639231795678,
+            "upperHeightSpreadM": 0.006072998046875,
+            "firstRingMaxM": 0.0010221004486083984
+          },
+          "late": {
+            "peakM": 2.0086798667907715,
+            "baseWidthM": 1.8783750534057617,
+            "baseDepthM": 1.635650634765625,
+            "upperWidthM": 0.25083906203508377,
+            "upperDepthM": 0.29589080810546875,
+            "upperAspectXZ": 0.8477419884759431,
+            "upperHeightSpreadM": 0.10089528560638428,
+            "firstRingMaxM": 0.016980648040771484
+          },
+          "pictured": {
+            "peakM": 1.0270342922210691,
+            "baseWidthM": 1.389997524023056,
+            "baseDepthM": 1.2103814697265562,
+            "upperWidthM": 0.18562091171741488,
+            "upperDepthM": 0.2189572143554699,
+            "upperAspectXZ": 0.847749695134801,
+            "upperHeightSpreadM": 0.05158769607543956,
+            "firstRingMaxM": 0.008682203292846857
+          }
+        },
+        {
+          "mound": 3,
+          "rawPeakM": 0.3600001335144043,
+          "base": {
+            "peakM": 0.21600008010864258,
+            "baseWidthM": 1.2040866017341614,
+            "baseDepthM": 1.048492431640625,
+            "upperWidthM": 0.2381601333618164,
+            "upperDepthM": 0.16889190673828125,
+            "upperAspectXZ": 1.4101334869223472,
+            "upperHeightSpreadM": 0.026530742645263672,
+            "firstRingMaxM": 0.0028510093688964844
+          },
+          "early": {
+            "peakM": 0.053999900817871094,
+            "baseWidthM": 0.6622476577758789,
+            "baseDepthM": 0.5766677856445312,
+            "upperWidthM": 0.1309880018234253,
+            "upperDepthM": 0.09288787841796875,
+            "upperAspectXZ": 1.410173254620123,
+            "upperHeightSpreadM": 0.006632804870605469,
+            "firstRingMaxM": 0.0007128715515136719
+          },
+          "late": {
+            "peakM": 1.6608000993728638,
+            "baseWidthM": 1.3244953155517578,
+            "baseDepthM": 1.1533432006835938,
+            "upperWidthM": 0.26197612285614014,
+            "upperDepthM": 0.1857757568359375,
+            "upperAspectXZ": 1.4101738963039014,
+            "upperHeightSpreadM": 0.20399177074432373,
+            "firstRingMaxM": 0.021921157836914062
+          },
+          "pictured": {
+            "peakM": 0.8252639961242676,
+            "baseWidthM": 0.9801265335083007,
+            "baseDepthM": 0.8534719848632761,
+            "upperWidthM": 0.1938622999191284,
+            "upperDepthM": 0.13747406005859375,
+            "upperAspectXZ": 1.4101736708474386,
+            "upperHeightSpreadM": 0.10136510848999025,
+            "firstRingMaxM": 0.010892848968505842
+          }
+        }
+      ],
+      "after": [
+        {
+          "mound": 1,
+          "rawPeakM": 0.7200000286102295,
+          "base": {
+            "peakM": 0.48959994316101074,
+            "baseWidthM": 2.2987104654312134,
+            "baseDepthM": 2.0016708374023438,
+            "upperWidthM": 0.7078053951263428,
+            "upperDepthM": 0.3322296142578125,
+            "upperAspectXZ": 2.1304705081982274,
+            "upperHeightSpreadM": 0.07819414138793945,
+            "firstRingMaxM": 0.005699872970581055
+          },
+          "early": {
+            "peakM": 0.12240004539489746,
+            "baseWidthM": 1.2642908096313477,
+            "baseDepthM": 1.1009140014648438,
+            "upperWidthM": 0.38929295539855957,
+            "upperDepthM": 0.18273162841796875,
+            "upperAspectXZ": 2.130408177111603,
+            "upperHeightSpreadM": 0.019548654556274414,
+            "firstRingMaxM": 0.001425027847290039
+          },
+          "late": {
+            "peakM": 2.016479969024658,
+            "baseWidthM": 2.528581529855728,
+            "baseDepthM": 2.20184326171875,
+            "upperWidthM": 0.7785860300064087,
+            "upperDepthM": 0.36545562744140625,
+            "upperAspectXZ": 2.1304529785390702,
+            "upperHeightSpreadM": 0.32205259799957275,
+            "firstRingMaxM": 0.02347564697265625
+          },
+          "pictured": {
+            "peakM": 1.0315584087371827,
+            "baseWidthM": 1.8711503553390503,
+            "baseDepthM": 1.6293600463867222,
+            "upperWidthM": 0.576153631210327,
+            "upperDepthM": 0.27043914794921875,
+            "upperAspectXZ": 2.130437237283832,
+            "upperHeightSpreadM": 0.1647505474090578,
+            "firstRingMaxM": 0.012009325027465767
+          }
+        },
+        {
+          "mound": 2,
+          "rawPeakM": 0.5199999809265137,
+          "base": {
+            "peakM": 0.48880434036254883,
+            "baseWidthM": 1.7076136469841003,
+            "baseDepthM": 1.4869537353515625,
+            "upperWidthM": 0.40351681783795357,
+            "upperDepthM": 0.4665985107421875,
+            "upperAspectXZ": 0.8648051987909391,
+            "upperHeightSpreadM": 0.029097318649291992,
+            "firstRingMaxM": 0.004088163375854492
+          },
+          "early": {
+            "peakM": 0.12220096588134766,
+            "baseWidthM": 0.9391874969005585,
+            "baseDepthM": 0.8178253173828125,
+            "upperWidthM": 0.2219342365860939,
+            "upperDepthM": 0.25662994384765625,
+            "upperAspectXZ": 0.8648025762646044,
+            "upperHeightSpreadM": 0.007274150848388672,
+            "firstRingMaxM": 0.0010221004486083984
+          },
+          "late": {
+            "peakM": 2.015445590019226,
+            "baseWidthM": 1.8783750534057617,
+            "baseDepthM": 1.635650634765625,
+            "upperWidthM": 0.44386848621070385,
+            "upperDepthM": 0.5132598876953125,
+            "upperAspectXZ": 0.8648026016679456,
+            "upperHeightSpreadM": 0.11997449398040771,
+            "firstRingMaxM": 0.01685643196105957
+          },
+          "pictured": {
+            "peakM": 1.030958385467529,
+            "baseWidthM": 1.389997524023056,
+            "baseDepthM": 1.2103814697265562,
+            "upperWidthM": 0.3284626764059067,
+            "upperDepthM": 0.37981231689452954,
+            "upperAspectXZ": 0.8648025927424513,
+            "upperHeightSpreadM": 0.061370315551757315,
+            "firstRingMaxM": 0.00862257957458512
+          }
+        },
+        {
+          "mound": 3,
+          "rawPeakM": 0.3600001335144043,
+          "base": {
+            "peakM": 0.2125089168548584,
+            "baseWidthM": 1.2040866017341614,
+            "baseDepthM": 1.048492431640625,
+            "upperWidthM": 0.44471704959869385,
+            "upperDepthM": 0.31287384033203125,
+            "upperAspectXZ": 1.4213941604281988,
+            "upperHeightSpreadM": 0.013588190078735352,
+            "firstRingMaxM": 0.0028510093688964844
+          },
+          "early": {
+            "peakM": 0.053127288818359375,
+            "baseWidthM": 0.6622476577758789,
+            "baseDepthM": 0.5766677856445312,
+            "upperWidthM": 0.24459433555603027,
+            "upperDepthM": 0.17208099365234375,
+            "upperAspectXZ": 1.4213907670139658,
+            "upperHeightSpreadM": 0.0033969879150390625,
+            "firstRingMaxM": 0.0007128715515136719
+          },
+          "late": {
+            "peakM": 1.6562615633010864,
+            "baseWidthM": 1.3244953155517578,
+            "baseDepthM": 1.1533432006835938,
+            "upperWidthM": 0.4891887307167053,
+            "upperDepthM": 0.3441619873046875,
+            "upperAspectXZ": 1.421390940201729,
+            "upperHeightSpreadM": 0.105904221534729,
+            "firstRingMaxM": 0.022220373153686523
+          },
+          "pictured": {
+            "peakM": 0.8226317405700683,
+            "baseWidthM": 0.9801265335083007,
+            "baseDepthM": 0.8534719848632761,
+            "upperWidthM": 0.3619996452331542,
+            "upperDepthM": 0.2546798706054716,
+            "upperAspectXZ": 1.4213908793519583,
+            "upperHeightSpreadM": 0.052600460052490305,
+            "firstRingMaxM": 0.011036472320556712
+          }
+        }
+      ]
+    }
+  },
+  "frames": [
+    {
+      "name": "ridge-status210.png",
+      "view": "ridge",
+      "version": "before",
+      "camera": [
+        -2.38,
+        -1.85,
+        -92.4
+      ],
+      "eyeHeight": 1.65,
+      "target": [
+        -1.55,
+        -3.06,
+        -95.02
+      ],
+      "fov": 36,
+      "groundY": -3.5,
+      "sceneTriangles": 59718,
+      "lamps": [
+        {
+          "position": [
+            -3.55,
+            -1.1,
+            -96.25
+          ],
+          "candela": 45
+        },
+        {
+          "position": [
+            2.7,
+            -0.7999999999999998,
+            -88
+          ],
+          "candela": 26
+        },
+        {
+          "position": [
+            0.8,
+            -1.4,
+            -97.9
+          ],
+          "candela": 7
+        }
+      ],
+      "ambient": 0.72
+    },
+    {
+      "name": "ridge-status211.png",
+      "view": "ridge",
+      "version": "after",
+      "camera": [
+        -2.38,
+        -1.85,
+        -92.4
+      ],
+      "eyeHeight": 1.65,
+      "target": [
+        -1.55,
+        -3.06,
+        -95.02
+      ],
+      "fov": 36,
+      "groundY": -3.5,
+      "sceneTriangles": 59718,
+      "lamps": [
+        {
+          "position": [
+            -3.55,
+            -1.1,
+            -96.25
+          ],
+          "candela": 45
+        },
+        {
+          "position": [
+            2.7,
+            -0.7999999999999998,
+            -88
+          ],
+          "candela": 26
+        },
+        {
+          "position": [
+            0.8,
+            -1.4,
+            -97.9
+          ],
+          "candela": 7
+        }
+      ],
+      "ambient": 0.72
+    },
+    {
+      "name": "shelf-status210.png",
+      "view": "shelf",
+      "version": "before",
+      "camera": [
+        1.62,
+        -1.85,
+        -83.5
+      ],
+      "eyeHeight": 1.65,
+      "target": [
+        0.89,
+        -3.23,
+        -87
+      ],
+      "fov": 44,
+      "groundY": -3.5,
+      "sceneTriangles": 69998,
+      "lamps": [
+        {
+          "position": [
+            -0.85,
+            -1.2000000000000002,
+            -85.5
+          ],
+          "candela": 45
+        },
+        {
+          "position": [
+            2.7,
+            -0.7999999999999998,
+            -88
+          ],
+          "candela": 26
+        },
+        {
+          "position": [
+            0.8,
+            -1.4,
+            -97.9
+          ],
+          "candela": 7
+        }
+      ],
+      "ambient": 0.72
+    },
+    {
+      "name": "shelf-status211.png",
+      "view": "shelf",
+      "version": "after",
+      "camera": [
+        1.62,
+        -1.85,
+        -83.5
+      ],
+      "eyeHeight": 1.65,
+      "target": [
+        0.89,
+        -3.23,
+        -87
+      ],
+      "fov": 44,
+      "groundY": -3.5,
+      "sceneTriangles": 69998,
+      "lamps": [
+        {
+          "position": [
+            -0.85,
+            -1.2000000000000002,
+            -85.5
+          ],
+          "candela": 45
+        },
+        {
+          "position": [
+            2.7,
+            -0.7999999999999998,
+            -88
+          ],
+          "candela": 26
+        },
+        {
+          "position": [
+            0.8,
+            -1.4,
+            -97.9
+          ],
+          "candela": 7
+        }
+      ],
+      "ambient": 0.72
+    }
+  ],
+  "comparisons": [
+    {
+      "id": 3866,
+      "name": "Desert Tomb Expedition - Work in Progress 3866 - Gallery - Ridge Shoulder Before and After - 2560x720.png",
+      "left": "ridge-status210.png",
+      "right": "ridge-status211.png"
+    },
+    {
+      "id": 3867,
+      "name": "Desert Tomb Expedition - Work in Progress 3867 - Gallery - Low Shelf Crest Before and After - 2560x720.png",
+      "left": "shelf-status210.png",
+      "right": "shelf-status211.png"
+    }
+  ],
+  "programs": [
+    {
+      "view": "ridge",
+      "version": "before",
+      "linked": true,
+      "driftAttribute": 3,
+      "cacheKey": "escape-interior-drift-v2",
+      "webGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    {
+      "view": "ridge",
+      "version": "after",
+      "linked": true,
+      "driftAttribute": 3,
+      "cacheKey": "escape-interior-drift-v3",
+      "webGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    {
+      "view": "shelf",
+      "version": "before",
+      "linked": true,
+      "driftAttribute": 3,
+      "cacheKey": "escape-interior-drift-v2",
+      "webGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    {
+      "view": "shelf",
+      "version": "after",
+      "linked": true,
+      "driftAttribute": 3,
+      "cacheKey": "escape-interior-drift-v3",
+      "webGL": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    }
+  ],
+  "faults": []
+}

@@ -4,11 +4,11 @@ import { ESCAPE_SAND_CONES } from './spec';
 // On the return from burial: a swept ridge, a bank across the wind, then a
 // low shelf. The direction is in the gallery's horizontal X/Z plane.
 const profiles = [
-  { angle: -0.28, stretch: 1.22, narrow: .37, lean: -.28, rise: .68, round: .95, tilt: .23 },
-  { angle:  1.18, stretch:  .42, narrow: .12, lean:  .18, rise: .93, round: 1.18, tilt: -.14 },
+  { angle: -0.28, stretch: 1.22, narrow: .37, lean: -.28, rise: .68, round: 1.15, tilt: .23, widen: .12 },
+  { angle:  1.18, stretch:  .42, narrow: .12, lean:  .13, rise: .93, round: 2.05, tilt: -.14, widen: .80 },
   // The low shelf still catches the stream. Offset the shoulders, not the lip
   // directly under the vent: a far-off apex disappears into the moving sheet.
-  { angle:  0.63, stretch:  .86, narrow: .26, lean:  .035, rise: .60, round: .68, tilt: .32 },
+  { angle:  0.63, stretch:  .86, narrow: .26, lean: .035, rise: .58, round: 2.35, tilt: .16, widen: .92 },
 ];
 
 /** A room-space edit of the three disconnected indoor piles. Keep the doorway
@@ -46,12 +46,17 @@ export function shapeGalleryDrifts(g: THREE.BufferGeometry): void {
     const body = THREE.MathUtils.smoothstep(h, .22, .54), s = profiles[k];
     const cs = Math.cos(s.angle), sn = Math.sin(s.angle);
     const u = cs*x + sn*z, v = -sn*x + cs*z;
-    const long = u*(1+s.stretch*h) + a.height*s.lean*eased;
+    // The authored top is a fan ending at one vertex. Fan its first two
+    // rings out and ease their vertical slope to zero, not into a flat disc.
+    const upperWidth = 1 + s.widen * THREE.MathUtils.smoothstep(h, .29, .91);
+    const long = u*(1+s.stretch*h)*upperWidth + a.height*s.lean*eased;
     // Curve the ridge sideways along its length without shifting the vent
     // or imposing a common level summit on the last ring of vertices.
-    const wide = v*(1-s.narrow*h) + s.lean*u*h*.42;
-    const crown = s.rise * Math.pow(h, s.round)
-      * (1 + s.tilt * u / a.height + .08 * v / a.height);
+    const wide = v*(1-s.narrow*h)*upperWidth + s.lean*u*h*.42;
+    const dune = 1 - Math.pow(1-h, s.round);
+    const r = u/a.height, q = v/a.height;
+    const lee = .035 * shoulder * Math.sin(4.4*r + 2*q + k) * Math.cos(2.9*q - .5*k);
+    const crown = s.rise * (dune * (1 + s.tilt*r + .08*q) + lee);
     const mix = THREE.MathUtils.lerp;
     p.setXYZ(i, a.x + mix(footX, cs*long-sn*wide, body),
       a.floor + a.height * mix(section, crown, body),
@@ -74,7 +79,7 @@ export function shapeGalleryDrifts(g: THREE.BufferGeometry): void {
 /** Matte sand with fine, distance-filtered grains instead of radial atlas stripes.
  * No added draw or texture. All original map paths remain in use outdoors. */
 export function finishGalleryDrifts(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-interior-drift-v2';
+  m.customProgramCacheKey = () => 'escape-interior-drift-v3';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute float galleryDrift;
@@ -98,6 +103,7 @@ float driftNoise(vec2 p) {
   return mix(mix(grainHash(cell),grainHash(cell+vec2(1.,0.)),f.x),
              mix(grainHash(cell+vec2(0.,1.)),grainHash(cell+1.),f.x),f.y);
 }`).replace('#include <map_fragment>', `#include <map_fragment>
+float driftSlipHeight = 0.;
 if (vGalleryDrift > .5) {
   // An opaque grain or the actual underlying surface, never a painted floor
   // colour. Stable in mound coordinates: no clock or screen-space noise.
@@ -112,16 +118,31 @@ if (vGalleryDrift > .5) {
   float filterGrain = 1. - smoothstep(.35,1.6,max(fwidth(grain.x),fwidth(grain.y)));
   float slow = driftNoise(surface * 3.4);
   float fine = (driftNoise(grain)-.5)*filterGrain;
-  float wind = sin(surface.y*26. + surface.x*8. + 5.*slow);
+  // Short, interrupted slip faces. Warp the footprint of the wind streaks
+  // instead of drawing parallel contours around every pile.
+  vec2 bed = vec2(dot(surface,vec2(.89,.46)),dot(surface,vec2(-.46,.89)));
+  vec2 deposits = bed * vec2(5.2,24.) + vec2(2.3*slow,3.8*driftNoise(bed*4.3));
+  float slip = driftNoise(deposits);
+  float grit = driftNoise(surface*52.);
+  float exposure = smoothstep(.18,.51,vDriftDepth);
+  driftSlipHeight = exposure * (.010*slip + .002*grit);
   diffuseColor.rgb = mix(vec3(.42,.278,.139),vec3(.56,.391,.213),slow)
-    * (1. + .16*fine + .018*wind);
+    * (1. + .16*fine + exposure*(.19*(slip-.5) + .075*(grit-.5)));
 }`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 if (vGalleryDrift > .5) roughnessFactor = .97;`)
     .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
 if (vGalleryDrift > .5) metalnessFactor = 0.;`)
     .replace('#include <normal_fragment_maps>', `vec3 driftNormal = normal;
 #include <normal_fragment_maps>
-if (vGalleryDrift > .5) normal = driftNormal;`)
+if (vGalleryDrift > .5) {
+  // Scalar relief in metres, in camera space. The normal follows the current
+  // morphed face while the sediment stays fixed to its material coordinates.
+  vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition);
+  vec3 across = cross(dy,driftNormal), along = cross(driftNormal,dx);
+  float area = dot(dx,across);
+  vec3 slope = dFdx(driftSlipHeight)*across + dFdy(driftSlipHeight)*along;
+  normal = normalize(max(abs(area),1e-12)*driftNormal - sign(area)*slope);
+}`)
     .replace('#include <aomap_fragment>', `if (vGalleryDrift < .5) {
 #include <aomap_fragment>
 }`);

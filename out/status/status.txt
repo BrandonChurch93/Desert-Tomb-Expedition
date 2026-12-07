@@ -1,32 +1,32 @@
 Decision needed: None
 The build keeps running.
 
-Status 210 · December 7, 5:42 AM MT · Phase 3: Gallery of Kings. The largest sand pile now slopes into a ridge instead of ending in a flat cap, and a paving joint still shows through the grains at its foot. The two smaller piles still look pointed. Up close, the torch lights a broad, smooth face that looks more like a tent than loose sand.
+Status 211 · December 7, 6:12 AM MT · Phase 3: Gallery of Kings. The ridge shows more grain under fixed light, and the paving joint is still visible at its foot. The smaller peaks are broader, but the low shelf now looks like a stump. Close up, the carried torch washes out the grain and the left sleeve looks hollow.
 
 What landed:
-- MEASURED at 48% growth: the ridge dropped from 120.5 to 103.2 cm, the middle bank from 105.4 to 102.7, and the shelf from 93.4 to 82.5.
-- MEASURED beneath the three falling streams: all 48 samples cleared the rising sand by more than 5 cm. The smallest gap was 13.2 cm.
-- The silent clip uses a scripted camera and a stand-in torch. It shows the revised shape, not player movement or a flicker test.
+- MEASURED at 48% growth: the middle bank widened from 18.6 to 32.8 cm and the low shelf from 19.4 to 36.2 cm at the top.
+- MEASURED: all 60 checks beneath the falling streams put the mounds above the rising sand. The smallest clearance was 12.5 cm.
+- MEASURED: the game’s torch stayed lit in all 72 frames, with both hands and the pry bar mounted. The camera was scripted, not player-controlled.
 
-Attached: 3863 “Ridge Before and After” and 3864 “Low Shelf Before and After” show the old shape on the left and the new one on the right. 3865 “Passing the Sand Ridge by Torchlight” shows it in motion.
+Attached: 3866 “Ridge Shoulder Before and After” and 3867 “Low Shelf Crest Before and After” show the old shape on the left and the revision on the right. 3868 “Passing the Ridge with the Hand-Held Torch” is the three-second silent clip.
 
 Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look sample | In progress | Gallery stills beside the references, a gallery clip and a character-motion test |
+| 3 · Gallery look sample | In progress | Gallery comparisons, a gallery clip and a character-motion test |
 | 4 · Remaining rooms, creature and tools | Pending | Each finished area, creature and tool beside its reference |
 | 5 · Sound | Paused at your request | Sound samplers if you resume audio |
 | 6 · Whole experience | Pending | Playable review and full-film preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Round the smaller peaks and break up the smooth sides without losing clearance. Check the grains and the eighth king’s face with the player’s torch.
-- Keep the sculpture stand-ins until the fallen king uses less geometry and texture memory and lands on the paving without passing through it.
-- Verify pry-bar contact, scorpion defeat, slab and blade timing, and carrying the mask to the exit in one uninterrupted run from camp.
+- Taper the shelf. Preserve grain and paving near the torch, fix the hollow left cuff and check the eighth king’s face in play.
+- Reduce the fallen sculpture’s rendering cost and correct its contact with the paving before replacing the stand-in.
+- Verify a deliberate pry-bar hit, scorpion defeat, slab and blade timing, and one uninterrupted escape from camp carrying the mask.
 
-Quality · MEASURED at 5:27 AM MT: 46.16 of 72 graphics hours used; 25.84 remain before the next graphics review, not release. UNKNOWN: release ETA, project score and lowest-scoring scene. No scene has been judged. STATED target: 9, minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality · MEASURED at 5:58 AM MT: 46.66 of 72 graphics hours used; 25.34 remain before review, not release. UNKNOWN: release ETA, project score and lowest-scoring scene; none has been judged. STATED target: 9, minimum 7. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: Four inspection stills, two before-and-after comparisons and one three-second silent clip. No final render, deployment or new audio spend. STATED cumulative audio spend: 2,085 of 3,000 credits.
+Renders / ElevenLabs credits: Four inspection stills, two comparisons and one silent clip; no final render or deployment. No new audio spend; STATED cumulative use is 2,085 of 3,000 credits. Verifying the hand-held light and saving the report took the update to the half-hour mark.
 
-Links: [Status 210: gallery comparisons and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-sand-status210) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Status 211: gallery sand by the carried torch](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-sand-status211) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private working review](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)

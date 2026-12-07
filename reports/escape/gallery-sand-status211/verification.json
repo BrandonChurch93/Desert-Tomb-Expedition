@@ -1,0 +1,78 @@
+{
+  "status": 211,
+  "scope": "Existing matched captures and staged partial-scene recording; no gameplay or release verdict.",
+  "decoded": {
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 960,
+    "height": 540,
+    "r_frame_rate": "24/1",
+    "avg_frame_rate": "24/1",
+    "duration": "3.000000",
+    "nb_read_frames": "72",
+    "side_data_list": [
+      {}
+    ]
+  },
+  "audioStreams": 0,
+  "comparisons": {
+    "growth": 0.48,
+    "dimensions": [
+      2560,
+      720
+    ],
+    "perHalf": [
+      1280,
+      720
+    ],
+    "settingsMatched": true,
+    "linkedSandPrograms": 4,
+    "driftAttributeLocations": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "consoleOrNetworkFaults": 0
+  },
+  "motionChecks": {
+    "hands": [
+      "mpfb_hand_root_left",
+      "mpfb_hand_root_right"
+    ],
+    "bothHeroToolsMounted": true,
+    "carriedLight": "torch_carried_light",
+    "standInLight": false,
+    "fixedInspectionLampsEnabled": false,
+    "ambientIntensity": 0.2,
+    "positiveIntensitySamples": 72,
+    "distinctWorldPositions": 72,
+    "poseGridHz": 60,
+    "recordingFps": 24,
+    "measuredEyeHeightM": 1.65,
+    "productionRigEngineSHA256": "45fd5e3b4dc442386ec25bdc4183c77e60f1a3210397f1921aecd11746d045ab",
+    "consoleOrNetworkFaults": 0
+  },
+  "clearance": {
+    "units": "metres, moundY minus floodY",
+    "streamCentres": 3,
+    "growthSettings": 5,
+    "animationTimes": 4,
+    "uniqueCases": 60,
+    "requiredMinimumM": 0.05,
+    "allSamplesAboveMinimum": true
+  },
+  "checks": {
+    "escapeSuites": 5,
+    "testsPassed": 20,
+    "startPass": 14,
+    "startFail": 0,
+    "startNotes": 1,
+    "approvedPicturesMatched": 23
+  },
+  "limitations": [
+    "Matched stills do not test motion.",
+    "The inspection camera was scripted; the flood and streams were measured separately.",
+    "A lit torch in every pose does not certify stable shading or normal gameplay."
+  ]
+}
