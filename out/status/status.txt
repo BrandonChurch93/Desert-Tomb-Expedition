@@ -1,32 +1,32 @@
 Decision needed: None
 The build keeps running.
 
-Status 221 · December 7, 11:21 AM MT · Phase 3: Gallery look and motion. The weathered column bases beside the eighth king kept their V-shaped carving at a second approach angle. The satin gold band above them traded a sharp streak for a wider amber reflection. Neither finish is in the playable build.
+Status 222 · December 7, 11:36 AM MT · Phase 3: Gallery look and motion. The playable columns keep their original gold. The tempered finish softened the sharp glint beside the eighth king, but spread torchlight too far across the gold as the player turned.
 
 What landed:
-- MEASURED: Weathering reduced bright flecks on the carved bases from 77 pixels to zero. Both counts use the same brightness threshold: 100 on a 0–255 scale.
-- MEASURED: Satin reduced band pixels above that threshold from 463 to 2, but median brightness rose from 8.67 to 17.64. The king’s measured pixels were unchanged.
+- MEASURED: Tempered gold lit 42–68% less band area than satin across three angles, but 24–25% more than the original in the two turning views.
+- MEASURED: On approach, 83 tempered-gold pixels exceeded the bright-glint threshold, versus 463 with original gold. The carved bases and king matched pixel for pixel.
 
-Attached: Work in Progress 3901 “Approach with the Current Gilding”; 3902 “Approach with Weathered Carving”; 3903 “Approach with a Satin Gold Band”; 3904 “The Carving and Band beside the King.” Start with 3904: it shows those finishes from left to right.
+Attached: Work in Progress 3905 “Gold as the King Comes into View”; 3906 “Gold Midway through the Turn”; 3907 “Gold Facing the Eighth King”; 3908 “The Eighth King and the Tempered Gold.” Start with 3906: left is original, middle is satin, right is tempered. Picture 3908 shows the full staged view.
 
 Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look and motion | In progress | Gallery reference comparisons and motion clips |
+| 3 · Gallery look and motion | In progress | Gallery comparisons and motion clips |
 | 4 · Remaining rooms, creature and tools | Pending | Each unit shown beside its reference |
 | 5 · Sound | Paused at your request | Sound samples if you resume audio |
 | 6 · Whole expedition | Pending | Tested playable build and full-film preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package |
 
 Open items:
-- Next: narrow the amber reflection, then check other saved angles before changing the playable columns.
-- Soften the sand drift’s steep sides and speckled edge. Reduce the fallen king and rubble’s rendering cost and correct their contact with the floor.
-- The near claw hides the player’s fingers mid-swing; the fallen scorpion’s rear legs disappear in shadow. Parts of the gallery are still stand-ins.
-- Verify both grips, ignition, oil, key, lid, dry-floor mask recovery, slab and blade timing, uninterrupted camp-to-escape play, and physical headset play.
+- Next: soften the sand ridge’s steep sides and speckled edge. Neither gold trial is installed.
+- Improve where the fallen king and rubble meet the floor, and reduce their rendering cost. Parts of the gallery are still stand-ins.
+- Make the player’s fingers visible beside the near claw during a swing, and separate the fallen scorpion’s rear legs from shadow.
+- Verify both grips, ignition, oil, key, lid, dry-floor mask recovery, slab and blade timing, an uninterrupted camp-to-escape run, and play on a physical headset.
 
-Quality: MEASURED at 11:12:59 AM MT: 50.50 of 72 graphics hours used; 21.50 remain until graphics review, not release. Phase 3 build time: 84.66 hours. STATED target: 9/10; minimum: 7/10. Overall score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality: MEASURED at 11:28 AM MT: 50.76 of 72 graphics hours used; 21.24 remain until graphics review, not release. Phase 3 build time: 84.91 hours. STATED target: 9/10; minimum: 7/10. Overall score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: Three matched stills and one comparison crop from a single staged bay. No new walk, film render, deployment or audio spend. STATED ElevenLabs total: 2,085 of 3,000 credits.
+Renders / ElevenLabs credits: Three finishes at three saved angles in one staged bay. No new walk, film, installation, deployment or audio spend. STATED ElevenLabs total: 2,085 of 3,000 credits.
 
-Links: [Status 221 — column comparison and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-band-status221) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Status 222 — gold comparisons and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-reflection-status222) · [Earlier approach walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-ridge-status219) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)

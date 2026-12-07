@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 11:12:59 AM MT: 50.50 of 72 hours used; 21.50 remain before graphics review. This is not a release estimate.
+- Quality run: Dec 7, 11:28:20 AM MT: 50.76 of 72 hours used; 21.24 remain before graphics review. This is not a release estimate.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,7 +22,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
-  - (31) Narrow the gold band's amber reflection and compare more saved angles. Soften the sand slopes and speckled edge; reduce fallen statue and rubble cost, correct floor contact and verify the uninterrupted mask escape from camp.
+  - (31) Soften the sand ridge's steep sides and speckled foot. Reduce fallen statue and rubble cost, correct floor contact and verify the uninterrupted mask escape from camp. Leave both gold trials uninstalled.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -94,6 +94,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 222: WIP 3905–3907 show original, satin and tempered gold at three saved angles. WIP 3908 shows the full tempered bay. Carving and statue unchanged; no finish installed. `reports/escape/gallery-reflection-status222/media/`.
 
 - Status 221: WIP 3901–3904. Current gilding, weathered carving, then weathered carving with satin bands; the close comparison uses that order. Second saved approach angle. Neither trial installed. `reports/escape/gallery-band-status221/media/`.
 - Status 219: WIP 3893–3896. Earlier crest left, revised right; torchlit walk to the eighth left king. Crown and arms visible; column bases brighter than the face. Three stills and silent clip: `reports/escape/gallery-ridge-status219/media/`.
@@ -745,11 +747,11 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 11:12:59 AM MT
-- Quality hours: 50.50 used of 72; 21.50 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 11:28:20 AM MT
+- Quality hours: 50.76 used of 72; 21.24 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 84.66.
-- One tick added 14.7 minutes. The 72 hours are the review allowance, not a deadline.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 84.91.
+- One tick this wake. The 72 hours are the graphics-review allowance, not a release deadline.
 ```
 
 ## Phases
@@ -1252,7 +1254,7 @@ none
 
 ## Open items
 
-- Gallery: weathering reduces base glare at two saved angles without hiding the carving. The satin band spreads the reflection; narrow it and compare other angles. The first sand crest still has steep sides and a speckled foot.
+- Gallery: keep the current gold. Tempered gold softens glare but spreads more light than the original during the turn. Next soften the steep sand ridge and speckled foot. If revisiting the band, localize wear to the leaf.
 - The lead's disk: fetch main only. Preserve originals, tools, notes and unpushed work. No large local build or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
@@ -1286,7 +1288,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running jobs
 
-- None.
+None. The Status 222 gallery comparison finished.
 
 ## Running agents
 
@@ -1335,7 +1337,7 @@ none
 
 ## Last report block
 
-Status 221, Dec 7 at 11:21 AM MT: `out/status/status.txt`. WIP 3901–3904: weathered carving retains its V shapes; satin reduces glare peaks but widens the band reflection. Neither installed. Quality: 50.50/72 hours; 21.50 until review.
+Status 222, Dec 7 at 11:36 AM MT: `out/status/status.txt`. WIP 3905–3908: tempered gold softens the highlight, but spreads beyond the original on the turn. Neither trial installed. Quality: 50.76/72 hours; 21.24 until review.
 
 ## Push log
 
@@ -4642,7 +4644,25 @@ Status 221, Dec 7 at 11:21 AM MT: `out/status/status.txt`. WIP 3901–3904: weat
 
 - Dec 7, 11:24 AM MT: Status 221 prepared. At the second saved angle, base pixels above 100 fell from 77 to zero. Satin cut band peaks but widened the reflection. No playable finish changed.
 
-- Dec 7, 11:23–11:25 AM MT: compaction, the one-thousand-and-sixty-fourth. Combined reader first; four checks passed at 11:23. Record edits, publish reading, verification and report commit preceded standalone Part A. Four checks then passed at 11:25. No extra tick.
+- Dec 7, 11:23–11:24 AM MT: compaction, the one-thousand-and-sixty-fourth. Combined reader first; four checks passed at 11:23. Record edits, publish reading, fetch, verification, staging, report commit and push launch preceded standalone Part A. No subsequent picture check.
+
+- Dec 7, 11:25 AM MT: compaction, the one-thousand-and-sixty-fifth. Combined reader first; four picture checks passed. No standalone Part A reading in this cut.
+
+- Dec 7, 11:26–11:28 AM MT: compaction, the one-thousand-and-sixty-sixth. Helper lookup first. Fixture inspection, start checks, four passing picture checks and clock launch preceded standalone Part A. No subsequent check that cut.
+
+- Dec 7, 11:28–11:30 AM MT: compaction, the one-thousand-and-sixty-seventh. Combined reader first; four checks passed. Chronology edits, clock collection and comparison code preceded standalone Part A. No subsequent picture check in that cut.
+
+- Dec 7, 11:30 AM MT: compaction, the one-thousand-and-sixty-eighth. Standalone picture check first; four passed, 23/23 matched. Preflight, publish reading, fetch and capture attempts preceded the standalone Part A request; its output arrived next cut.
+
+- Dec 7, 11:32 AM MT: compaction, the one-thousand-and-sixty-ninth. First waited on cell 7089 for the previous cut’s standalone Part A, then ran the rule-2 reader. Four checks passed; no separate Part A invocation, log edit or clock tick.
+
+- Dec 7, 11:32–11:33 AM MT: compaction, the one-thousand-and-seventieth. User update, log edits, capture collection, publish reading and opening four pictures preceded standalone Part A. No subsequent picture check during this cut.
+
+- Dec 7, 11:33–11:35 AM MT: compaction, the one-thousand-and-seventy-first. Combined reader first; four picture checks passed. Reporting, log edits, publish reading, fetch, attachment copies, verification and a failed report patch preceded standalone Part A. No subsequent picture check.
+
+- Dec 7, 11:36 AM MT: Status 222 comparison complete. Tempered gold cut the satin reflection’s area by 42–68% but still exceeded the original by 24–25% during the turn. No measured carving or statue pixels changed. Keep the playable gold.
+
+- Dec 7, 11:36 AM MT: compaction, the one-thousand-and-seventy-second. Targeted record reads, an update, chronology corrections and report edits preceded standalone Part A. The rule-2 reader followed; four picture checks passed. No second clock tick.
 
 ## From planning (Dec 1, 2026)
 
