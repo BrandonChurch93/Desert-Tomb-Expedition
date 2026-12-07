@@ -1,24 +1,27 @@
 Decision needed: How many more hours of graphics work would you like before the next review?
 The build keeps running.
 
-Status 185 · December 6 · Phase 3: gallery look sample. MEASURED at 5:27 PM MT: 37.64 of 36 graphics hours used; 0.00 left in this review interval. No extension has been entered. We confirmed why a player can walk around the gallery scorpion. The playable build is unchanged.
+Status 186 · December 6 · Phase 3: gallery look sample. The proposed scorpion repair passed all 14 simulation checks. It is not installed; the playable build and its artwork are unchanged. MEASURED at 5:57 PM MT: 38.14 graphics hours used, 2.14 past the 36-hour review point. No hours remain in this interval, and no extension has been entered.
 
 ## What landed
 
-- MEASURED: After the scorpion emerges, its visible body is 5.14 m from the invisible body meant to stop the player.
-- MEASURED: In the recorded desktop walk, three strikes registered zero hits. The player passed the undefeated scorpion in both directions without being sent back.
-- MEASURED: Ten start checks passed, with one informational note. All four approved-picture checks passed.
+- MEASURED: Only the wall check passed on the older build. The repair passed all eight comparison checks and six mouse and keyboard checks.
+- MEASURED: The scorpion’s visible body and its collision body aligned, closing a 5.14 m gap. The player stopped at its front.
+- MEASURED: Going around either side sent the player back to the gallery entrance. The fourth strike defeated the scorpion; the player then entered burial.
+- MEASURED: Dragging turned the view without striking. A deliberate click struck; E still interacted.
 
 ## Attached
 
-- Desert Tomb Expedition - Work in Progress 3830 - Gallery Scorpion After It Emerges - 1280x720.png — The dark shell and legs fill the foreground; the burial doorway is visible behind them.
-- Desert Tomb Expedition - Work in Progress 3831 - Returning to the Gallery from the Burial Door - 1280x720.png — From the other side, the scorpion is still in the aisle between the kings. Neither picture shows a repair.
+Both stills are from the earlier desktop walk, not the repair. The latest finished preview is unchanged and was not reattached.
+
+- Desert Tomb Expedition - Work in Progress 3832 - Blade Bridge Before the Return Crossing - 1280x720.png — Chain-hung bronze blades crowd the narrow stone bridge. The still does not show whether a player can time the crossing by eye.
+- Desert Tomb Expedition - Work in Progress 3833 - Canyon Outside the Tomb on Return - 1280x720.png — The reddish walls are plain, and the sand ends in sharp patches around the rounded stones.
 
 ## Phases remaining
 
 | Phase | State | What you receive |
 | --- | --- | --- |
-| 0–2 · Setup, route and blockout | Done | Baseline still, rough cut, playable blockout, walk preview and motion test. |
+| 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut, playable blockout and walk preview. |
 | 3 · Gallery look sample | In progress | Gallery stills beside their references, a gallery clip and a human-motion test. |
 | 4 · Remaining places, creature and tools | Pending | Each finished unit beside its reference. |
 | 5 · Sound | Paused at your request | Sound samples and credit totals after audio resumes. |
@@ -27,11 +30,11 @@ Status 185 · December 6 · Phase 3: gallery look sample. MEASURED at 5:27 PM MT
 
 ## Open items
 
-- STATED: The builder reports three failures before the repair and nine simulated passes afterward. The fix is uncommitted, with no independent desktop or headset proof.
-- MEASURED: No gallery torches lit (0/16). The mask came through the locked lid from 3.05 m away; returning to camp did not start the escape.
-- STATED: The burial chamber looked warm before ignition. Neither hands nor a carried mask appeared. Blade timing still needs checking by eye at normal speed.
+- Next: compare the repair with the current game, preserving its mouse controls. The repaired encounter has not been tested on desktop or in a headset.
+- MEASURED, last desktop walk: 0/16 gallery torches lit. The mask came through the locked lid from 3.05 m away; returning to camp triggered no escape.
+- STATED, same walk: the burial room looked warm before ignition. Neither hands nor a carried mask appeared. Blade timing still needs checking by eye.
 - UNKNOWN: Project score, lowest-scoring scene and completion ETA. Target 9; minimum 7. Stand-ins remain: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: No new walk, render, installation or deployment. STATED: 2,085 of 3,000 credits last recorded; zero used since your stop. I missed the 5:28 PM MT update while recovering the records and verifying the pictures. Next status due by 5:57 PM MT.
+Renders / ElevenLabs credits: MEASURED: no new walk, render, installation or deployment. STATED: 2,085 of 3,000 credits last recorded; zero used since your stop. I missed the 5:57 PM MT update while recovering and independently testing the repair. Next status due by 6:27 PM MT.
 
-Links: [Desktop walk and pictures](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private review page](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Earlier desktop walk and pictures](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private review page](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
