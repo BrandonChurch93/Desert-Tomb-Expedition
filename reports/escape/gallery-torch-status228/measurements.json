@@ -1,0 +1,8096 @@
+{
+  "progress": 0.35,
+  "eyeHeightM": 1.65,
+  "layout": {
+    "centre": [
+      0.677,
+      -3.15,
+      -101.137
+    ],
+    "yaw": -155.5,
+    "designSize": [
+      3.5,
+      0.7,
+      1
+    ]
+  },
+  "placement": [
+    {
+      "id": "Plinth, left 8",
+      "part": "plinth",
+      "position": [
+        -3.45,
+        -3.15,
+        -99.9
+      ],
+      "turnYDeg": 0,
+      "lightmapRect": [
+        0.79228,
+        0.894906,
+        0.042758,
+        0.042758
+      ]
+    },
+    {
+      "id": "Plinth, right 8",
+      "part": "plinth",
+      "position": [
+        3.45,
+        -3.15,
+        -99.9
+      ],
+      "turnYDeg": 180,
+      "lightmapRect": [
+        0.189034,
+        0.950511,
+        0.042758,
+        0.042758
+      ]
+    },
+    {
+      "id": "Gallery floor",
+      "part": "floor",
+      "position": [
+        0,
+        -3.5,
+        -87.35
+      ],
+      "turnYDeg": 0,
+      "lightmapRect": [
+        0.070875,
+        0.002,
+        0.505729,
+        0.12975
+      ]
+    }
+  ],
+  "mountedIds": [
+    "fractured_lintels",
+    "falling_blocks",
+    "broken_pillar_drums",
+    "doorway_masonry",
+    "sand_mounds",
+    "doorway_frame",
+    "toppling_column"
+  ],
+  "floorTriangles": 2,
+  "budget": {
+    "maxTriangles": 30000,
+    "maxDrawCalls": 30,
+    "maxTextureMb": 24
+  },
+  "before": {
+    "triangles": 42731,
+    "draws": 16,
+    "colourPasses": 21,
+    "decodedTextures": 27,
+    "decodedBytes": 89653248,
+    "decodedMiB": 85.5,
+    "rows": [
+      {
+        "name": "escape_sand_flood_interior",
+        "perInstance": 714,
+        "instances": 1,
+        "triangles": 714,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_flood_ramp",
+        "perInstance": 180,
+        "instances": 1,
+        "triangles": 180,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_cones",
+        "perInstance": 1248,
+        "instances": 1,
+        "triangles": 1248,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_curtains",
+        "perInstance": 176,
+        "instances": 1,
+        "triangles": 176,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_fallen_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_ceiling_chunks",
+        "perInstance": 748,
+        "instances": 12,
+        "triangles": 8976,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_rubble_blocks",
+        "perInstance": 748,
+        "instances": 24,
+        "triangles": 17952,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_doorway_boulder_heap",
+        "perInstance": 6566,
+        "instances": 1,
+        "triangles": 6566,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_broken_lintels",
+        "perInstance": 1127,
+        "instances": 1,
+        "triangles": 1127,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_dust_sheets",
+        "perInstance": 112,
+        "instances": 1,
+        "triangles": 112,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_debris_sparks",
+        "perInstance": 2,
+        "instances": 72,
+        "triangles": 144,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_core",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_hero_broken_pillar_drums",
+        "perInstance": 1528,
+        "instances": 1,
+        "triangles": 1528,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_hero_doorway_frame",
+        "perInstance": 1836,
+        "instances": 1,
+        "triangles": 1836,
+        "baseDraws": 1,
+        "colourPasses": 1
+      }
+    ],
+    "textures": [
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/sand_mounds_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_sand_curtain",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/toppling_column_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_dust_haze_sheet",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      }
+    ]
+  },
+  "earlierStatueOnly": {
+    "triangles": 46473,
+    "draws": 16,
+    "colourPasses": 21,
+    "decodedTextures": 28,
+    "decodedBytes": 89653264,
+    "decodedMiB": 85.50001525878906,
+    "rows": [
+      {
+        "name": "escape_sand_flood_interior",
+        "perInstance": 714,
+        "instances": 1,
+        "triangles": 714,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_flood_ramp",
+        "perInstance": 180,
+        "instances": 1,
+        "triangles": 180,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_cones",
+        "perInstance": 1248,
+        "instances": 1,
+        "triangles": 1248,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_curtains",
+        "perInstance": 176,
+        "instances": 1,
+        "triangles": 176,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_fallen_king",
+        "perInstance": 4788,
+        "instances": 1,
+        "triangles": 4788,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_ceiling_chunks",
+        "perInstance": 748,
+        "instances": 12,
+        "triangles": 8976,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_rubble_blocks",
+        "perInstance": 748,
+        "instances": 24,
+        "triangles": 17952,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_doorway_boulder_heap",
+        "perInstance": 6566,
+        "instances": 1,
+        "triangles": 6566,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_broken_lintels",
+        "perInstance": 1127,
+        "instances": 1,
+        "triangles": 1127,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_dust_sheets",
+        "perInstance": 112,
+        "instances": 1,
+        "triangles": 112,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_debris_sparks",
+        "perInstance": 2,
+        "instances": 72,
+        "triangles": 144,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_core",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_hero_broken_pillar_drums",
+        "perInstance": 1528,
+        "instances": 1,
+        "triangles": 1528,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_hero_doorway_frame",
+        "perInstance": 1836,
+        "instances": 1,
+        "triangles": 1836,
+        "baseDraws": 1,
+        "colourPasses": 1
+      }
+    ],
+    "textures": [
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/sand_mounds_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_sand_curtain",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "Gilt and limestone palette",
+        "width": 4,
+        "height": 1,
+        "rgba8Bytes": 16
+      },
+      {
+        "name": "escape/maps/toppling_column_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_dust_haze_sheet",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      }
+    ]
+  },
+  "statueOnly": {
+    "triangles": 47079,
+    "draws": 16,
+    "colourPasses": 21,
+    "decodedTextures": 28,
+    "decodedBytes": 89653264,
+    "decodedMiB": 85.50001525878906,
+    "rows": [
+      {
+        "name": "escape_sand_flood_interior",
+        "perInstance": 714,
+        "instances": 1,
+        "triangles": 714,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_flood_ramp",
+        "perInstance": 180,
+        "instances": 1,
+        "triangles": 180,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_cones",
+        "perInstance": 1248,
+        "instances": 1,
+        "triangles": 1248,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_curtains",
+        "perInstance": 176,
+        "instances": 1,
+        "triangles": 176,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_fallen_king",
+        "perInstance": 5394,
+        "instances": 1,
+        "triangles": 5394,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_ceiling_chunks",
+        "perInstance": 748,
+        "instances": 12,
+        "triangles": 8976,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_rubble_blocks",
+        "perInstance": 748,
+        "instances": 24,
+        "triangles": 17952,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_doorway_boulder_heap",
+        "perInstance": 6566,
+        "instances": 1,
+        "triangles": 6566,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_broken_lintels",
+        "perInstance": 1127,
+        "instances": 1,
+        "triangles": 1127,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_dust_sheets",
+        "perInstance": 112,
+        "instances": 1,
+        "triangles": 112,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_debris_sparks",
+        "perInstance": 2,
+        "instances": 72,
+        "triangles": 144,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_core",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_hero_broken_pillar_drums",
+        "perInstance": 1528,
+        "instances": 1,
+        "triangles": 1528,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_hero_doorway_frame",
+        "perInstance": 1836,
+        "instances": 1,
+        "triangles": 1836,
+        "baseDraws": 1,
+        "colourPasses": 1
+      }
+    ],
+    "textures": [
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/sand_mounds_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_sand_curtain",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "Gilt and limestone palette",
+        "width": 4,
+        "height": 1,
+        "rgba8Bytes": 16
+      },
+      {
+        "name": "escape/maps/toppling_column_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_dust_haze_sheet",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      }
+    ]
+  },
+  "geometryOnly": {
+    "triangles": 29511,
+    "draws": 16,
+    "colourPasses": 21,
+    "decodedTextures": 28,
+    "decodedBytes": 89653264,
+    "decodedMiB": 85.50001525878906,
+    "rows": [
+      {
+        "name": "escape_sand_flood_interior",
+        "perInstance": 714,
+        "instances": 1,
+        "triangles": 714,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_flood_ramp",
+        "perInstance": 180,
+        "instances": 1,
+        "triangles": 180,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_cones",
+        "perInstance": 1248,
+        "instances": 1,
+        "triangles": 1248,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_curtains",
+        "perInstance": 176,
+        "instances": 1,
+        "triangles": 176,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_fallen_king",
+        "perInstance": 5394,
+        "instances": 1,
+        "triangles": 5394,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_ceiling_chunks",
+        "perInstance": 260,
+        "instances": 12,
+        "triangles": 3120,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_rubble_blocks",
+        "perInstance": 260,
+        "instances": 24,
+        "triangles": 6240,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_doorway_boulder_heap",
+        "perInstance": 6566,
+        "instances": 1,
+        "triangles": 6566,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_broken_lintels",
+        "perInstance": 1127,
+        "instances": 1,
+        "triangles": 1127,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_dust_sheets",
+        "perInstance": 112,
+        "instances": 1,
+        "triangles": 112,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_debris_sparks",
+        "perInstance": 2,
+        "instances": 72,
+        "triangles": 144,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_core",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_hero_broken_pillar_drums",
+        "perInstance": 1528,
+        "instances": 1,
+        "triangles": 1528,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_hero_doorway_frame",
+        "perInstance": 1836,
+        "instances": 1,
+        "triangles": 1836,
+        "baseDraws": 1,
+        "colourPasses": 1
+      }
+    ],
+    "textures": [
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/sand_mounds_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/sand_mounds_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_sand_curtain",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "Gilt and limestone palette",
+        "width": 4,
+        "height": 1,
+        "rgba8Bytes": 16
+      },
+      {
+        "name": "escape/maps/toppling_column_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/toppling_column_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/falling_blocks_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_masonry_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/fractured_lintels_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape_dust_haze_sheet",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/broken_pillar_drums_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_albedo.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_orm.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      },
+      {
+        "name": "escape/maps/doorway_frame_normal.png",
+        "width": 1024,
+        "height": 1024,
+        "rgba8Bytes": 4194304
+      }
+    ]
+  },
+  "previousFull": {
+    "triangles": 27897,
+    "draws": 16,
+    "colourPasses": 21,
+    "decodedTextures": 28,
+    "decodedBytes": 18087952,
+    "decodedMiB": 17.250015258789062,
+    "rows": [
+      {
+        "name": "escape_sand_flood_interior",
+        "perInstance": 714,
+        "instances": 1,
+        "triangles": 714,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_flood_ramp",
+        "perInstance": 180,
+        "instances": 1,
+        "triangles": 180,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_cones",
+        "perInstance": 1248,
+        "instances": 1,
+        "triangles": 1248,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_curtains",
+        "perInstance": 176,
+        "instances": 1,
+        "triangles": 176,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_fallen_king",
+        "perInstance": 4788,
+        "instances": 1,
+        "triangles": 4788,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_ceiling_chunks",
+        "perInstance": 232,
+        "instances": 12,
+        "triangles": 2784,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_rubble_blocks",
+        "perInstance": 232,
+        "instances": 24,
+        "triangles": 5568,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_doorway_boulder_heap",
+        "perInstance": 6566,
+        "instances": 1,
+        "triangles": 6566,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_broken_lintels",
+        "perInstance": 1127,
+        "instances": 1,
+        "triangles": 1127,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_dust_sheets",
+        "perInstance": 112,
+        "instances": 1,
+        "triangles": 112,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_debris_sparks",
+        "perInstance": 2,
+        "instances": 72,
+        "triangles": 144,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_core",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_hero_broken_pillar_drums",
+        "perInstance": 1528,
+        "instances": 1,
+        "triangles": 1528,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_hero_doorway_frame",
+        "perInstance": 1836,
+        "instances": 1,
+        "triangles": 1836,
+        "baseDraws": 1,
+        "colourPasses": 1
+      }
+    ],
+    "textures": [
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "sand_mounds_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "sand_mounds_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "sand_mounds_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "escape_sand_curtain",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "Gilt and limestone palette",
+        "width": 4,
+        "height": 1,
+        "rgba8Bytes": 16
+      },
+      {
+        "name": "toppling_column_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "toppling_column_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "toppling_column_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "falling_blocks_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "falling_blocks_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "falling_blocks_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "doorway_masonry_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "doorway_masonry_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "doorway_masonry_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "fractured_lintels_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "fractured_lintels_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "fractured_lintels_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "escape_dust_haze_sheet",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "broken_pillar_drums_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "broken_pillar_drums_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "broken_pillar_drums_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "doorway_frame_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "doorway_frame_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "doorway_frame_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      }
+    ]
+  },
+  "after": {
+    "triangles": 29511,
+    "draws": 16,
+    "colourPasses": 21,
+    "decodedTextures": 28,
+    "decodedBytes": 18087952,
+    "decodedMiB": 17.250015258789062,
+    "rows": [
+      {
+        "name": "escape_sand_flood_interior",
+        "perInstance": 714,
+        "instances": 1,
+        "triangles": 714,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_flood_ramp",
+        "perInstance": 180,
+        "instances": 1,
+        "triangles": 180,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_cones",
+        "perInstance": 1248,
+        "instances": 1,
+        "triangles": 1248,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_sand_curtains",
+        "perInstance": 176,
+        "instances": 1,
+        "triangles": 176,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_fallen_king",
+        "perInstance": 5394,
+        "instances": 1,
+        "triangles": 5394,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_king",
+        "perInstance": 1046,
+        "instances": 1,
+        "triangles": 1046,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_ceiling_chunks",
+        "perInstance": 260,
+        "instances": 12,
+        "triangles": 3120,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_falling_rubble_blocks",
+        "perInstance": 260,
+        "instances": 24,
+        "triangles": 6240,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_doorway_boulder_heap",
+        "perInstance": 6566,
+        "instances": 1,
+        "triangles": 6566,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_broken_lintels",
+        "perInstance": 1127,
+        "instances": 1,
+        "triangles": 1127,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_dust_sheets",
+        "perInstance": 112,
+        "instances": 1,
+        "triangles": 112,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_debris_sparks",
+        "perInstance": 2,
+        "instances": 72,
+        "triangles": 144,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_daylight_shaft_core",
+        "perInstance": 40,
+        "instances": 1,
+        "triangles": 40,
+        "baseDraws": 1,
+        "colourPasses": 2
+      },
+      {
+        "name": "escape_hero_broken_pillar_drums",
+        "perInstance": 1528,
+        "instances": 1,
+        "triangles": 1528,
+        "baseDraws": 1,
+        "colourPasses": 1
+      },
+      {
+        "name": "escape_hero_doorway_frame",
+        "perInstance": 1836,
+        "instances": 1,
+        "triangles": 1836,
+        "baseDraws": 1,
+        "colourPasses": 1
+      }
+    ],
+    "textures": [
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_desert_sand_flood",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "sand_mounds_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "sand_mounds_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "sand_mounds_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "escape_sand_curtain",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "Gilt and limestone palette",
+        "width": 4,
+        "height": 1,
+        "rgba8Bytes": 16
+      },
+      {
+        "name": "toppling_column_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "toppling_column_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "toppling_column_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "falling_blocks_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "falling_blocks_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "falling_blocks_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "doorway_masonry_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "doorway_masonry_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "doorway_masonry_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "fractured_lintels_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "fractured_lintels_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "fractured_lintels_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "escape_dust_haze_sheet",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "escape_daylight_shaft_outer",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "broken_pillar_drums_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "broken_pillar_drums_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "broken_pillar_drums_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "doorway_frame_albedo_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      },
+      {
+        "name": "doorway_frame_orm_256",
+        "width": 256,
+        "height": 256,
+        "rgba8Bytes": 262144
+      },
+      {
+        "name": "doorway_frame_normal_512",
+        "width": 512,
+        "height": 512,
+        "rgba8Bytes": 1048576
+      }
+    ]
+  },
+  "info": {
+    "source": "gallery/kings/king2/king2.glb",
+    "sourceTriangles": 42464,
+    "sourceConnectedPieces": 549,
+    "kept": [
+      {
+        "id": 0,
+        "role": "face and headdress",
+        "original": 10572,
+        "retained": 1139,
+        "error": 0.0028437720611691475
+      },
+      {
+        "id": 1,
+        "role": "crossed arm",
+        "original": 4000,
+        "retained": 290,
+        "error": 0.007670850493013859
+      },
+      {
+        "id": 2,
+        "role": "crossed arm",
+        "original": 4000,
+        "retained": 290,
+        "error": 0.007559254765510559
+      },
+      {
+        "id": 3,
+        "role": "neck and beard",
+        "original": 2442,
+        "retained": 176,
+        "error": 0.007936529815196991
+      },
+      {
+        "id": 4,
+        "role": "foot",
+        "original": 2264,
+        "retained": 136,
+        "error": 0.007707676384598017
+      },
+      {
+        "id": 5,
+        "role": "foot",
+        "original": 2248,
+        "retained": 135,
+        "error": 0.008174206130206585
+      },
+      {
+        "id": 6,
+        "role": "crown wing",
+        "original": 2080,
+        "retained": 112,
+        "error": 0.010802616365253925
+      },
+      {
+        "id": 7,
+        "role": "crown wing",
+        "original": 2080,
+        "retained": 112,
+        "error": 0.010615354403853416
+      },
+      {
+        "id": 9,
+        "role": "crown",
+        "original": 880,
+        "retained": 116,
+        "error": 0.004560090135782957
+      },
+      {
+        "id": 13,
+        "role": "brow",
+        "original": 306,
+        "retained": 34,
+        "error": 0.0038833071012049913
+      },
+      {
+        "id": 14,
+        "role": "brow",
+        "original": 306,
+        "retained": 34,
+        "error": 0.003949117846786976
+      },
+      {
+        "id": 17,
+        "role": "eye",
+        "original": 140,
+        "retained": 28,
+        "error": 0.004505593329668045
+      },
+      {
+        "id": 18,
+        "role": "eye",
+        "original": 140,
+        "retained": 28,
+        "error": 0.0045059542171657085
+      }
+    ],
+    "omittedSourcePieces": 536,
+    "continuousChest": true,
+    "foldPaths": 5,
+    "wearPlane": -0.26,
+    "extraTextures": 1,
+    "parts": [
+      {
+        "name": "Lower half",
+        "first": 0,
+        "count": 5199,
+        "seatShiftM": -0.08999999999999986,
+        "settleDegrees": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Upper half",
+        "first": 5199,
+        "count": 10551,
+        "seatShiftM": -0.11000154394209183,
+        "settleDegrees": [
+          -9.92649380064151,
+          -11.3445643435903
+        ]
+      },
+      {
+        "name": "Spall 1",
+        "first": 15750,
+        "count": 108,
+        "seatShiftM": -0.03000000000000025,
+        "settleDegrees": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Spall 2",
+        "first": 15858,
+        "count": 108,
+        "seatShiftM": -0.03000000000000025,
+        "settleDegrees": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Spall 3",
+        "first": 15966,
+        "count": 108,
+        "seatShiftM": -0.03000000000000025,
+        "settleDegrees": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Spall 4",
+        "first": 16074,
+        "count": 108,
+        "seatShiftM": -0.03000000000000025,
+        "settleDegrees": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "oldContacts": {
+    "name": "Installed column",
+    "uniquePositions": 549,
+    "minGapM": -0.28765889406204215,
+    "verticesBelow10um": 138,
+    "contactsWithin1mm": 0,
+    "supportSpanM": 0,
+    "min": [
+      -0.9995339577016387,
+      -3.787658894062042,
+      -102.20112963923214
+    ],
+    "max": [
+      2.2755591008216856,
+      -2.4564681887626647,
+      -99.9562402249833
+    ],
+    "faces": [
+      1
+    ],
+    "floorInstances": [
+      0
+    ],
+    "witness": []
+  },
+  "parts": [
+    {
+      "name": "Lower half",
+      "uniquePositions": 878,
+      "minGapM": 5.9604645663569045e-9,
+      "verticesBelow10um": 0,
+      "contactsWithin1mm": 92,
+      "supportSpanM": 1.283271883955193,
+      "min": [
+        0.6973166004877825,
+        -3.4999999940395354,
+        -102.08628686140352
+      ],
+      "max": [
+        2.344844653427981,
+        -2.989108094573021,
+        -101.02837227147727
+      ],
+      "faces": [
+        1
+      ],
+      "floorInstances": [
+        0
+      ],
+      "witness": [
+        {
+          "world": [
+            2.007432427655387,
+            -3.4999999940395354,
+            -101.86220932123123
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0484983953066656,
+            -3.4999999940395354,
+            -101.85016108278109
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0252605335284803,
+            -3.4999999940395354,
+            -101.84475180928997
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0677001046878205,
+            -3.4999999940395354,
+            -101.82981566963339
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.045664692422956,
+            -3.4999999940395354,
+            -101.82167759786967
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.087153486658589,
+            -3.4999999940395354,
+            -101.8081959023596
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0661353113579874,
+            -3.4999999940395354,
+            -101.7977141718497
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.104806348997867,
+            -3.4999999940395354,
+            -101.78911930466926
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0847622175308196,
+            -3.4999999940395354,
+            -101.7763987553208
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.102672699082377,
+            -3.4999999940395354,
+            -101.75519708535953
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.119651673734551,
+            -3.4999999940395354,
+            -101.73428876628057
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9542521670633037,
+            -3.4999999940395354,
+            -101.86780691085109
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9714800964444983,
+            -3.4999999940395354,
+            -101.8511633043992
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9899244435599066,
+            -3.4999999940395354,
+            -101.83194623828086
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0113122458968506,
+            -3.4999999940395354,
+            -101.80638878424104
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0323233321784926,
+            -3.4999999940395354,
+            -101.78085219714801
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.051578442950504,
+            -3.4999999940395354,
+            -101.75781795431342
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.070063265129165,
+            -3.4999999940395354,
+            -101.73504324826935
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.087682624917811,
+            -3.4999999940395354,
+            -101.71247446441566
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.1044807986691225,
+            -3.4999999940395354,
+            -101.689804311136
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9392909486249519,
+            -3.4999999940395354,
+            -101.83032410371855
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9570869519148033,
+            -3.4999999940395354,
+            -101.81186910650219
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9777833815147852,
+            -3.4999999940395354,
+            -101.7871733140412
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9975975103613508,
+            -3.4999999940395354,
+            -101.76353448962874
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0159398055178634,
+            -3.4999999940395354,
+            -101.74185903150946
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            2.0335167169809827,
+            -3.4999999940395354,
+            -101.72047230482633
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.811743042237507,
+            -3.4999999940395354,
+            -101.796333955847
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.827342328077271,
+            -3.4999999940395354,
+            -101.78067374530485
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.845960623140804,
+            -3.4999999940395354,
+            -101.75884282895264
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.8673106247126507,
+            -3.4999999940395354,
+            -101.73115168786788
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.8861094061051757,
+            -3.4999999940395354,
+            -101.70793556752496
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9042169616170626,
+            -3.4999999940395354,
+            -101.68521656989725
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9216460056594022,
+            -3.4999999940395354,
+            -101.66273682472715
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9383903134712757,
+            -3.4999999940395354,
+            -101.64029583048531
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.9544420703592507,
+            -3.4999999940395354,
+            -101.61771813421484
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.6020904313431887,
+            -3.4999999940395354,
+            -101.73536002229497
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.6158663082866107,
+            -3.4999999940395354,
+            -101.7202389910294
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.6328218119376197,
+            -3.4999999940395354,
+            -101.69886358969211
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.655189322461171,
+            -3.4999999940395354,
+            -101.6665414186218
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.6755356927716631,
+            -3.4999999940395354,
+            -101.63796317203618
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.6942035396111168,
+            -3.4999999940395354,
+            -101.612232451826
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.712689717276233,
+            -3.4999999940395354,
+            -101.58614807550835
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.7306564266578808,
+            -3.4999999940395354,
+            -101.56019888237347
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.748018525481472,
+            -3.4999999940395354,
+            -101.53438341131182
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.7648257295042151,
+            -3.4999999940395354,
+            -101.50844797676638
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.7811751453576565,
+            -3.4999999940395354,
+            -101.48206479963103
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.3716517608241166,
+            -3.4999999940395354,
+            -101.64279220986354
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.386847409785738,
+            -3.4999999940395354,
+            -101.62129248434178
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.4072080052955427,
+            -3.4999999940395354,
+            -101.58952307773785
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.428032371622668,
+            -3.4999999940395354,
+            -101.55675571022348
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.4466944598565306,
+            -3.4999999940395354,
+            -101.52810262086523
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.4657443273383541,
+            -3.4999999940395354,
+            -101.4983002401976
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.4845515462956775,
+            -3.4999999940395354,
+            -101.46846903007992
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.5029313557190342,
+            -3.4999999940395354,
+            -101.4388445204481
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.5207772375802469,
+            -3.4999999940395354,
+            -101.40951685562165
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.5381635406667642,
+            -3.4999999940395354,
+            -101.38022616051228
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.5552314185004739,
+            -3.4999999940395354,
+            -101.35059428560378
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.174562198680976,
+            -3.4999999940395354,
+            -101.5111185343162
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1916225797239983,
+            -3.4999999940395354,
+            -101.48254315359112
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.2094902369370049,
+            -3.4999999940395354,
+            -101.452306896809
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.2278611022360124,
+            -3.4999999940395354,
+            -101.42092361855492
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.2464234378904422,
+            -3.4999999940395354,
+            -101.38892529650454
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.264876020040307,
+            -3.4999999940395354,
+            -101.35682644329387
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.282969598137294,
+            -3.4999999940395354,
+            -101.32504290584768
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.3005807273179846,
+            -3.4999999940395354,
+            -101.29374537806716
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.31777587558238,
+            -3.4999999940395354,
+            -101.26273181006762
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0835013645911027,
+            -3.4999999940395354,
+            -101.34640471117959
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1002095116240187,
+            -3.4999999940395354,
+            -101.31600866730523
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1168521533754072,
+            -3.4999999940395354,
+            -101.28555319662178
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.001060166344427,
+            -3.4999999940395354,
+            -101.30416840186774
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0218320460012515,
+            -3.4999999940395354,
+            -101.2769219623351
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0428503300068575,
+            -3.4999999940395354,
+            -101.24977983467595
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9385413962642902,
+            -3.4996459424495696,
+            -101.35180691559829
+          ],
+          "gap": 0.00035405755043038667,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9584466912377655,
+            -3.4999999940395354,
+            -101.32405070450068
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9793228383577709,
+            -3.4999999940395354,
+            -101.29543265862047
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.000813789343773,
+            -3.4999999940395354,
+            -101.26644019474874
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0225580441801783,
+            -3.4999999940395354,
+            -101.23755688190906
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0442098730691236,
+            -3.4999999940395354,
+            -101.20922406675017
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0654763554453708,
+            -3.4999999940395354,
+            -101.18177116926293
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9150450568002938,
+            -3.4999999940395354,
+            -101.34050069333446
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9348565320001767,
+            -3.4999999940395354,
+            -101.3125645026741
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9556444118100171,
+            -3.4999999940395354,
+            -101.28376442656061
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9770540303474603,
+            -3.4999999940395354,
+            -101.25459124445831
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9987243456689479,
+            -3.4999999940395354,
+            -101.22553348511701
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0203070293215453,
+            -3.4999999940395354,
+            -101.1970432998958
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.041499029263325,
+            -3.4999999940395354,
+            -101.16947535865182
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9401870622633897,
+            -3.4999999940395354,
+            -101.27381069575763
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9606049620765362,
+            -3.4999999940395354,
+            -101.24638812351625
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9812883723506467,
+            -3.4999999940395354,
+            -101.21908586256441
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.931613728928989,
+            -3.4996795296669005,
+            -101.26911372357822
+          ],
+          "gap": 0.00032047033309945405,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.9828408849587635,
+            -3.4999999940395354,
+            -101.25747713770552
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0233245124575423,
+            -3.4996947586536407,
+            -101.2404794719659
+          ],
+          "gap": 0.00030524134635934175,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        }
+      ]
+    },
+    {
+      "name": "Upper half",
+      "uniquePositions": 1808,
+      "minGapM": 5.9604645663569045e-9,
+      "verticesBelow10um": 0,
+      "contactsWithin1mm": 3,
+      "supportSpanM": 0.9252807714971407,
+      "min": [
+        -1.0824265215406292,
+        -3.4999999940395354,
+        -101.46942794068906
+      ],
+      "max": [
+        0.8521942379051616,
+        -2.858574831485748,
+        -100.29929608433326
+      ],
+      "faces": [
+        1
+      ],
+      "floorInstances": [
+        0
+      ],
+      "witness": [
+        {
+          "world": [
+            -0.88236123832288,
+            -3.4992006361484527,
+            -100.65926917564194
+          ],
+          "gap": 0.00079936385154733,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            -0.8760853541733484,
+            -3.4999890267848968,
+            -100.66054845871813
+          ],
+          "gap": 0.000010973215103238232,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            -0.0067825451260749015,
+            -3.4999999940395354,
+            -100.958445475041
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        }
+      ]
+    },
+    {
+      "name": "Spall 1",
+      "uniquePositions": 20,
+      "minGapM": 5.9604645663569045e-9,
+      "verticesBelow10um": 0,
+      "contactsWithin1mm": 7,
+      "supportSpanM": 0.2115753929017342,
+      "min": [
+        0.5007522465047693,
+        -3.4999999940395354,
+        -101.69769866032057
+      ],
+      "max": [
+        0.6803051987518757,
+        -3.441653126478195,
+        -101.50135515887763
+      ],
+      "faces": [
+        1
+      ],
+      "floorInstances": [
+        0
+      ],
+      "witness": [
+        {
+          "world": [
+            0.5269604188973795,
+            -3.4999999940395354,
+            -101.53083047233815
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.5121143600616473,
+            -3.4999999940395354,
+            -101.61106056358724
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.5954364549821388,
+            -3.4999999940395354,
+            -101.60534538020298
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.5838577257983948,
+            -3.4999999940395354,
+            -101.68048211069494
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.6701209497847865,
+            -3.4999999940395354,
+            -101.68661625242594
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.6667099408896444,
+            -3.4999999940395354,
+            -101.60045660981162
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.6095385647443756,
+            -3.4999999940395354,
+            -101.51383397809053
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        }
+      ]
+    },
+    {
+      "name": "Spall 2",
+      "uniquePositions": 20,
+      "minGapM": 5.9604645663569045e-9,
+      "verticesBelow10um": 0,
+      "contactsWithin1mm": 7,
+      "supportSpanM": 0.17112670749735134,
+      "min": [
+        0.5241694371287465,
+        -3.4999999940395354,
+        -100.69215325753207
+      ],
+      "max": [
+        0.717498520808413,
+        -3.45026376247406,
+        -100.54154962516502
+      ],
+      "faces": [
+        1
+      ],
+      "floorInstances": [
+        0
+      ],
+      "witness": [
+        {
+          "world": [
+            0.5371060444708783,
+            -3.4999999940395354,
+            -100.66369920001789
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.618366742123232,
+            -3.4999999940395354,
+            -100.68504810320565
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.6319747080609037,
+            -3.4999999940395354,
+            -100.63294373231977
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.7072356551430242,
+            -3.4999999940395354,
+            -100.68214548938535
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.6936371690978305,
+            -3.4999999940395354,
+            -100.61295336939136
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.6529795668074702,
+            -3.4999999940395354,
+            -100.55251695196745
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.5832396342377251,
+            -3.4999999940395354,
+            -100.60108321489842
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        }
+      ]
+    },
+    {
+      "name": "Spall 3",
+      "uniquePositions": 20,
+      "minGapM": 5.9604645663569045e-9,
+      "verticesBelow10um": 0,
+      "contactsWithin1mm": 7,
+      "supportSpanM": 0.08783910814730828,
+      "min": [
+        0.28725292003852015,
+        -3.4999999940395354,
+        -101.68939353535691
+      ],
+      "max": [
+        0.3608518447183758,
+        -3.4664590299129485,
+        -101.59862705532868
+      ],
+      "faces": [
+        1
+      ],
+      "floorInstances": [
+        0
+      ],
+      "witness": [
+        {
+          "world": [
+            0.2991589974403473,
+            -3.4999999940395354,
+            -101.61763377917534
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.2916555346570028,
+            -3.4999999940395354,
+            -101.65351608562655
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.3239413767934191,
+            -3.4999999940395354,
+            -101.64646013180678
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.3252831172086973,
+            -3.4999999940395354,
+            -101.68233245569128
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.35642259502502627,
+            -3.4999999940395354,
+            -101.68424150629295
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.35036333123368774,
+            -3.4999999940395354,
+            -101.6406857061157
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            0.3223669761389424,
+            -3.4999999940395354,
+            -101.60436706424382
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        }
+      ]
+    },
+    {
+      "name": "Spall 4",
+      "uniquePositions": 20,
+      "minGapM": 5.9604645663569045e-9,
+      "verticesBelow10um": 0,
+      "contactsWithin1mm": 7,
+      "supportSpanM": 0.10996327409761639,
+      "min": [
+        1.0704439882033308,
+        -3.4999999940395354,
+        -100.99277919078293
+      ],
+      "max": [
+        1.1607967443817273,
+        -3.4663404762744903,
+        -100.86793870852001
+      ],
+      "faces": [
+        1
+      ],
+      "floorInstances": [
+        0
+      ],
+      "witness": [
+        {
+          "world": [
+            1.099979736385568,
+            -3.4999999940395354,
+            -100.88983518055002
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.0765856090317092,
+            -3.4999999940395354,
+            -100.93558636118988
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1216241019321638,
+            -3.4999999940395354,
+            -100.93301616012053
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.105543891943491,
+            -3.4999999940395354,
+            -100.97567253817131
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1479854539810423,
+            -3.4999999940395354,
+            -100.98560763678431
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1560960402088276,
+            -3.4999999940395354,
+            -100.93104899199558
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        },
+        {
+          "world": [
+            1.1432125409323712,
+            -3.4999999940395354,
+            -100.87574799473457
+          ],
+          "gap": 5.9604645663569045e-9,
+          "floorY": -3.5,
+          "face": 1,
+          "instance": 0
+        }
+      ]
+    }
+  ],
+  "hiddenParts": [
+    "escape_fallen_king_hollow"
+  ],
+  "maps": [
+    {
+      "asset": "fractured_lintels",
+      "maps": [
+        {
+          "name": "fractured_lintels_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "fractured_lintels_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "fractured_lintels_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "asset": "falling_blocks",
+      "maps": [
+        {
+          "name": "falling_blocks_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "falling_blocks_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "falling_blocks_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "asset": "broken_pillar_drums",
+      "maps": [
+        {
+          "name": "broken_pillar_drums_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "broken_pillar_drums_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "broken_pillar_drums_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "asset": "doorway_masonry",
+      "maps": [
+        {
+          "name": "doorway_masonry_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "doorway_masonry_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "doorway_masonry_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "asset": "sand_mounds",
+      "maps": [
+        {
+          "name": "sand_mounds_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "sand_mounds_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "sand_mounds_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "asset": "doorway_frame",
+      "maps": [
+        {
+          "name": "doorway_frame_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "doorway_frame_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "doorway_frame_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "asset": "toppling_column",
+      "maps": [
+        {
+          "name": "toppling_column_albedo_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "toppling_column_normal_512",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "toppling_column_orm_256",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    }
+  ],
+  "block": {
+    "originalTriangles": 748,
+    "trialTriangles": 260,
+    "components": [
+      {
+        "source": 396,
+        "kept": 144,
+        "protectedFaces": 33,
+        "pinnedPositions": 25,
+        "error": 0.01323667075484991
+      },
+      {
+        "source": 176,
+        "kept": 64,
+        "protectedFaces": 13,
+        "pinnedPositions": 12,
+        "error": 0.018231743946671486
+      },
+      {
+        "source": 176,
+        "kept": 52,
+        "protectedFaces": 0,
+        "pinnedPositions": 0,
+        "error": 0.010442686267197132
+      }
+    ],
+    "lip": [
+      0.509,
+      0.197,
+      -0.439
+    ],
+    "protectedFaces": 46,
+    "verifiedExactPatch": true,
+    "originalVertices": 2234,
+    "trialVertices": 554,
+    "boundsMeters": [
+      [
+        1.0903475880622864,
+        0.628252238035202,
+        0.9557032287120819
+      ],
+      [
+        1.0873844623565674,
+        0.628252238035202,
+        0.9544345736503601
+      ]
+    ]
+  },
+  "previousBlock": {
+    "originalTriangles": 748,
+    "trialTriangles": 232,
+    "originalVertices": 2234,
+    "trialVertices": 454,
+    "relativeMeshoptError": 0.00914301723241806,
+    "boundsMeters": [
+      [
+        1.0903475880622864,
+        0.628252238035202,
+        0.9557032287120819
+      ],
+      [
+        1.0858176350593567,
+        0.628252238035202,
+        0.9544345736503601
+      ]
+    ]
+  },
+  "unchangedInstanceTransforms": true,
+  "unchangedTippingGeometryAndPose": true,
+  "walkSeed": {
+    "seed": 1922,
+    "start": {
+      "x": 0.3,
+      "z": -104.1,
+      "pitch": -0.39,
+      "yaw": -3.015036757318718,
+      "eyeY": -1.85
+    },
+    "area": "7",
+    "torch": "seeded, lit, off hand; engine camera-relative light, no hand prop",
+    "tickHz": 60,
+    "walkMps": 1.3,
+    "colliders": 264,
+    "spawnContacts": [],
+    "fallenCollider": "9:0:Fallen king across the aisle (King 2 in P12), broken open at the waist",
+    "scorpion": "seeded defeated"
+  },
+  "scope": "One gallery bay and a static fallen sculpture. Escape progress fixed at .35 for accounting. Full rough group counted without culling, RGBA8 base levels only. No camp, pickup, escape timer, wall fire, hands, other kings, moving debris or headset.",
+  "budgetPass": true,
+  "order": [
+    "Status 226, left",
+    "Status 227, right"
+  ],
+  "rubbleOrder": [
+    "installed source geometry",
+    "226 reduction",
+    "227 protected reduction"
+  ],
+  "stills": [
+    {
+      "mode": "wide",
+      "controls": {
+        "eye": [
+          -0.64317856,
+          -1.85,
+          -103.63641632
+        ],
+        "height": 1.65,
+        "aim": [
+          0.53340192,
+          -3.25,
+          -101.127
+        ],
+        "fov": 50.589952,
+        "lamp": [
+          -0.32321056000000015,
+          -0.9364019200000002,
+          -103.35589792
+        ]
+      },
+      "states": [
+        {
+          "matrix": [
+            -0.9054185009723237,
+            0,
+            0.4245201268456311,
+            0,
+            0.19140520795852684,
+            0.8925874638459812,
+            0.40822991775634526,
+            0,
+            -0.3789213433727161,
+            0.4508742833484732,
+            -0.8081652035021165,
+            0,
+            -0.64317856,
+            -1.85,
+            -103.63641632,
+            1
+          ],
+          "projection": [
+            1.1902480637392847,
+            0,
+            0,
+            0,
+            0,
+            2.115996557758728,
+            0,
+            0,
+            0,
+            0,
+            -1.001077503270992,
+            -1,
+            0,
+            0,
+            -0.07003771261448473,
+            0
+          ],
+          "lights": [
+            [
+              true,
+              48,
+              -0.32321056000000015,
+              -0.9364019200000002,
+              -103.35589792
+            ],
+            [
+              true,
+              28,
+              3.077,
+              -1.0499999999999998,
+              -99.437
+            ],
+            [
+              true,
+              7,
+              -1.823,
+              -0.9499999999999997,
+              -103.937
+            ],
+            [
+              true,
+              0.64,
+              0,
+              1,
+              0
+            ]
+          ],
+          "environment": 0.37
+        },
+        {
+          "matrix": [
+            -0.9054185009723237,
+            0,
+            0.4245201268456311,
+            0,
+            0.19140520795852684,
+            0.8925874638459812,
+            0.40822991775634526,
+            0,
+            -0.3789213433727161,
+            0.4508742833484732,
+            -0.8081652035021165,
+            0,
+            -0.64317856,
+            -1.85,
+            -103.63641632,
+            1
+          ],
+          "projection": [
+            1.1902480637392847,
+            0,
+            0,
+            0,
+            0,
+            2.115996557758728,
+            0,
+            0,
+            0,
+            0,
+            -1.001077503270992,
+            -1,
+            0,
+            0,
+            -0.07003771261448473,
+            0
+          ],
+          "lights": [
+            [
+              true,
+              48,
+              -0.32321056000000015,
+              -0.9364019200000002,
+              -103.35589792
+            ],
+            [
+              true,
+              28,
+              3.077,
+              -1.0499999999999998,
+              -99.437
+            ],
+            [
+              true,
+              7,
+              -1.823,
+              -0.9499999999999997,
+              -103.937
+            ],
+            [
+              true,
+              0.64,
+              0,
+              1,
+              0
+            ]
+          ],
+          "environment": 0.37
+        }
+      ],
+      "changed": [
+        66321
+      ],
+      "sha256": "57d6cd1067240bbf24a66b0589162ad4d381b01b857bad8b0cb0456efeda19d1"
+    },
+    {
+      "mode": "detail",
+      "controls": {
+        "eye": [
+          0.17700000000000005,
+          -1.85,
+          -102.917
+        ],
+        "height": 1.65,
+        "aim": [
+          0.29700000000000004,
+          -3.1,
+          -100.917
+        ],
+        "fov": 38,
+        "lamp": [
+          -0.32321056000000015,
+          -0.9364019200000002,
+          -103.35589792
+        ]
+      },
+      "states": [
+        {
+          "matrix": [
+            -0.9982048454657788,
+            0,
+            0.05989229072794672,
+            0,
+            0.03170184282744671,
+            0.8484258523100137,
+            0.5283640471241118,
+            0,
+            -0.05081416780765732,
+            0.5293142479964306,
+            -0.8469027967942888,
+            0,
+            0.17700000000000005,
+            -1.85,
+            -102.917,
+            1
+          ],
+          "projection": [
+            1.6336186186926502,
+            0,
+            0,
+            0,
+            0,
+            2.9042108776758226,
+            0,
+            0,
+            0,
+            0,
+            -1.001077503270992,
+            -1,
+            0,
+            0,
+            -0.07003771261448473,
+            0
+          ],
+          "lights": [
+            [
+              true,
+              48,
+              -0.32321056000000015,
+              -0.9364019200000002,
+              -103.35589792
+            ],
+            [
+              true,
+              28,
+              3.077,
+              -1.0499999999999998,
+              -99.437
+            ],
+            [
+              true,
+              7,
+              -1.823,
+              -0.9499999999999997,
+              -103.937
+            ],
+            [
+              true,
+              0.64,
+              0,
+              1,
+              0
+            ]
+          ],
+          "environment": 0.37
+        },
+        {
+          "matrix": [
+            -0.9982048454657788,
+            0,
+            0.05989229072794672,
+            0,
+            0.03170184282744671,
+            0.8484258523100137,
+            0.5283640471241118,
+            0,
+            -0.05081416780765732,
+            0.5293142479964306,
+            -0.8469027967942888,
+            0,
+            0.17700000000000005,
+            -1.85,
+            -102.917,
+            1
+          ],
+          "projection": [
+            1.6336186186926502,
+            0,
+            0,
+            0,
+            0,
+            2.9042108776758226,
+            0,
+            0,
+            0,
+            0,
+            -1.001077503270992,
+            -1,
+            0,
+            0,
+            -0.07003771261448473,
+            0
+          ],
+          "lights": [
+            [
+              true,
+              48,
+              -0.32321056000000015,
+              -0.9364019200000002,
+              -103.35589792
+            ],
+            [
+              true,
+              28,
+              3.077,
+              -1.0499999999999998,
+              -99.437
+            ],
+            [
+              true,
+              7,
+              -1.823,
+              -0.9499999999999997,
+              -103.937
+            ],
+            [
+              true,
+              0.64,
+              0,
+              1,
+              0
+            ]
+          ],
+          "environment": 0.37
+        }
+      ],
+      "changed": [
+        176298
+      ],
+      "sha256": "c7dd100581980106e507afd81c632d0f88f18c2b453db4e643a4eab71a0a8e60"
+    },
+    {
+      "mode": "rubble",
+      "controls": {
+        "eye": [
+          0.17700000000000005,
+          -1.85,
+          -102.917
+        ],
+        "height": 1.65,
+        "aim": [
+          0.8361896989653529,
+          -3.0788312821388244,
+          -101.79003953918834
+        ],
+        "fov": 23,
+        "lamp": [
+          -0.32321056000000015,
+          -0.9364019200000002,
+          -103.35589792
+        ]
+      },
+      "states": [
+        {
+          "matrix": [
+            -0.8631795429025919,
+            -2.7755575615628914e-17,
+            0.5048970951733355,
+            0,
+            0.34604441602341374,
+            0.728189236018094,
+            0.5916026527039909,
+            0,
+            -0.3676606300020261,
+            0.6853761277921667,
+            -0.6285580518926861,
+            0,
+            0.17700000000000005,
+            -1.85,
+            -102.917,
+            1
+          ],
+          "projection": [
+            2.764775829977553,
+            0,
+            0,
+            0,
+            0,
+            4.915157031071205,
+            0,
+            0,
+            0,
+            0,
+            -1.001077503270992,
+            -1,
+            0,
+            0,
+            -0.07003771261448473,
+            0
+          ],
+          "lights": [
+            [
+              true,
+              48,
+              -0.32321056000000015,
+              -0.9364019200000002,
+              -103.35589792
+            ],
+            [
+              true,
+              28,
+              3.077,
+              -1.0499999999999998,
+              -99.437
+            ],
+            [
+              true,
+              7,
+              -1.823,
+              -0.9499999999999997,
+              -103.937
+            ],
+            [
+              true,
+              0.64,
+              0,
+              1,
+              0
+            ]
+          ],
+          "environment": 0.37
+        },
+        {
+          "matrix": [
+            -0.8631795429025919,
+            -2.7755575615628914e-17,
+            0.5048970951733355,
+            0,
+            0.34604441602341374,
+            0.728189236018094,
+            0.5916026527039909,
+            0,
+            -0.3676606300020261,
+            0.6853761277921667,
+            -0.6285580518926861,
+            0,
+            0.17700000000000005,
+            -1.85,
+            -102.917,
+            1
+          ],
+          "projection": [
+            2.764775829977553,
+            0,
+            0,
+            0,
+            0,
+            4.915157031071205,
+            0,
+            0,
+            0,
+            0,
+            -1.001077503270992,
+            -1,
+            0,
+            0,
+            -0.07003771261448473,
+            0
+          ],
+          "lights": [
+            [
+              true,
+              48,
+              -0.32321056000000015,
+              -0.9364019200000002,
+              -103.35589792
+            ],
+            [
+              true,
+              28,
+              3.077,
+              -1.0499999999999998,
+              -99.437
+            ],
+            [
+              true,
+              7,
+              -1.823,
+              -0.9499999999999997,
+              -103.937
+            ],
+            [
+              true,
+              0.64,
+              0,
+              1,
+              0
+            ]
+          ],
+          "environment": 0.37
+        },
+        {
+          "matrix": [
+            -0.8631795429025919,
+            -2.7755575615628914e-17,
+            0.5048970951733355,
+            0,
+            0.34604441602341374,
+            0.728189236018094,
+            0.5916026527039909,
+            0,
+            -0.3676606300020261,
+            0.6853761277921667,
+            -0.6285580518926861,
+            0,
+            0.17700000000000005,
+            -1.85,
+            -102.917,
+            1
+          ],
+          "projection": [
+            2.764775829977553,
+            0,
+            0,
+            0,
+            0,
+            4.915157031071205,
+            0,
+            0,
+            0,
+            0,
+            -1.001077503270992,
+            -1,
+            0,
+            0,
+            -0.07003771261448473,
+            0
+          ],
+          "lights": [
+            [
+              true,
+              48,
+              -0.32321056000000015,
+              -0.9364019200000002,
+              -103.35589792
+            ],
+            [
+              true,
+              28,
+              3.077,
+              -1.0499999999999998,
+              -99.437
+            ],
+            [
+              true,
+              7,
+              -1.823,
+              -0.9499999999999997,
+              -103.937
+            ],
+            [
+              true,
+              0.64,
+              0,
+              1,
+              0
+            ]
+          ],
+          "environment": 0.37
+        }
+      ],
+      "changed": [
+        12508,
+        13081
+      ],
+      "sha256": "017eebed2a9a450a39c07298757231b5c73aca40c517a6549a4ed03c7907be33"
+    }
+  ],
+  "preflight": {
+    "footprint": [
+      {
+        "point": [
+          0.3,
+          -3.5,
+          -104.1
+        ],
+        "face": 1,
+        "instance": 0,
+        "mesh": "arch_floor"
+      },
+      {
+        "point": [
+          0.09999999999999998,
+          -3.5,
+          -104.3
+        ],
+        "face": 1,
+        "instance": 0,
+        "mesh": "arch_floor"
+      },
+      {
+        "point": [
+          0.09999999999999998,
+          -3.5,
+          -103.89999999999999
+        ],
+        "face": 1,
+        "instance": 0,
+        "mesh": "arch_floor"
+      },
+      {
+        "point": [
+          0.5,
+          -3.5,
+          -104.3
+        ],
+        "face": 1,
+        "instance": 0,
+        "mesh": "arch_floor"
+      },
+      {
+        "point": [
+          0.5,
+          -3.5,
+          -103.89999999999999
+        ],
+        "face": 1,
+        "instance": 0,
+        "mesh": "arch_floor"
+      }
+    ],
+    "route": [
+      {
+        "distance": 0,
+        "point": [
+          0.3,
+          -3.5,
+          -104.1
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.05,
+        "point": [
+          0.30631091692529455,
+          -3.5,
+          -104.05039987573038
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.1,
+        "point": [
+          0.31262183385058917,
+          -3.5,
+          -104.00079975146075
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.15000000000000002,
+        "point": [
+          0.3189327507758838,
+          -3.5,
+          -103.95119962719113
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.2,
+        "point": [
+          0.32524366770117835,
+          -3.5,
+          -103.9015995029215
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.25,
+        "point": [
+          0.3315545846264729,
+          -3.5,
+          -103.85199937865188
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.30000000000000004,
+        "point": [
+          0.33786550155176753,
+          -3.5,
+          -103.80239925438225
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.35000000000000003,
+        "point": [
+          0.3441764184770621,
+          -3.5,
+          -103.75279913011263
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.4,
+        "point": [
+          0.3504873354023567,
+          -3.5,
+          -103.70319900584302
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.45,
+        "point": [
+          0.3567982523276513,
+          -3.5,
+          -103.65359888157339
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.5,
+        "point": [
+          0.3631091692529459,
+          -3.5,
+          -103.60399875730377
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.55,
+        "point": [
+          0.36942008617824046,
+          -3.5,
+          -103.55439863303414
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.6000000000000001,
+        "point": [
+          0.3757310031035351,
+          -3.5,
+          -103.50479850876452
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.65,
+        "point": [
+          0.38204192002882964,
+          -3.5,
+          -103.45519838449489
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.7000000000000001,
+        "point": [
+          0.38835283695412426,
+          -3.5,
+          -103.40559826022528
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.75,
+        "point": [
+          0.3946637538794188,
+          -3.5,
+          -103.35599813595564
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.8,
+        "point": [
+          0.40097467080471344,
+          -3.5,
+          -103.30639801168603
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.8500000000000001,
+        "point": [
+          0.407285587730008,
+          -3.5,
+          -103.25679788741641
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.9,
+        "point": [
+          0.4135965046553026,
+          -3.5,
+          -103.20719776314678
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 0.9500000000000001,
+        "point": [
+          0.4199074215805972,
+          -3.5,
+          -103.15759763887716
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 1,
+        "point": [
+          0.42621833850589175,
+          -3.5,
+          -103.10799751460753
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 1.05,
+        "point": [
+          0.43252925543118637,
+          -3.5,
+          -103.05839739033792
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 1.1,
+        "point": [
+          0.438840172356481,
+          -3.5,
+          -103.00879726606829
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 1.1500000000000001,
+        "point": [
+          0.44515108928177555,
+          -3.5,
+          -102.95919714179867
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 1.2000000000000002,
+        "point": [
+          0.45146200620707017,
+          -3.5,
+          -102.90959701752905
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 1.25,
+        "point": [
+          0.45777292313236473,
+          -3.5,
+          -102.85999689325942
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 1.3,
+        "point": [
+          0.46408384005765935,
+          -3.5,
+          -102.8103967689898
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 1.35,
+        "point": [
+          0.4703947569829539,
+          -3.5,
+          -102.76079664472017
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 1.4000000000000001,
+        "point": [
+          0.4767056739082485,
+          -3.5,
+          -102.71119652045056
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 1.4500000000000002,
+        "point": [
+          0.4830165908335431,
+          -3.5,
+          -102.66159639618093
+        ],
+        "face": 1,
+        "instance": 0
+      },
+      {
+        "distance": 1.5,
+        "point": [
+          0.48932750775883765,
+          -3.5,
+          -102.61199627191131
+        ],
+        "face": 1,
+        "instance": 0
+      }
+    ],
+    "bodyRadiusM": 0.2,
+    "spawnContacts": []
+  },
+  "walk": {
+    "fps": 24,
+    "count": 72,
+    "duration": 3,
+    "moved": 1.4083333333332084,
+    "movingTicks": 65,
+    "events": [
+      {
+        "type": "keydown",
+        "tick": 10,
+        "key": "KeyW",
+        "trusted": true
+      },
+      {
+        "type": "drag",
+        "tick": 35,
+        "x": 4,
+        "y": 0
+      },
+      {
+        "type": "drag",
+        "tick": 38,
+        "x": 4,
+        "y": 1
+      },
+      {
+        "type": "drag",
+        "tick": 40,
+        "x": 4,
+        "y": 1
+      },
+      {
+        "type": "drag",
+        "tick": 43,
+        "x": 4,
+        "y": 1
+      },
+      {
+        "type": "drag",
+        "tick": 45,
+        "x": 3,
+        "y": 1
+      },
+      {
+        "type": "drag",
+        "tick": 48,
+        "x": 4,
+        "y": 2
+      },
+      {
+        "type": "drag",
+        "tick": 50,
+        "x": 3,
+        "y": 2
+      },
+      {
+        "type": "drag",
+        "tick": 53,
+        "x": 3,
+        "y": 2
+      },
+      {
+        "type": "drag",
+        "tick": 55,
+        "x": 3,
+        "y": 3
+      },
+      {
+        "type": "drag",
+        "tick": 58,
+        "x": 2,
+        "y": 3
+      },
+      {
+        "type": "drag",
+        "tick": 60,
+        "x": 2,
+        "y": 2
+      },
+      {
+        "type": "drag",
+        "tick": 63,
+        "x": 2,
+        "y": 3
+      },
+      {
+        "type": "drag",
+        "tick": 65,
+        "x": 2,
+        "y": 3
+      },
+      {
+        "type": "drag",
+        "tick": 68,
+        "x": 1,
+        "y": 3
+      },
+      {
+        "type": "drag",
+        "tick": 70,
+        "x": 1,
+        "y": 4
+      },
+      {
+        "type": "drag",
+        "tick": 73,
+        "x": 0,
+        "y": 3
+      },
+      {
+        "type": "keyup",
+        "tick": 75,
+        "key": "KeyW",
+        "trusted": true
+      },
+      {
+        "type": "drag",
+        "tick": 75,
+        "x": 0,
+        "y": 3
+      },
+      {
+        "type": "drag",
+        "tick": 78,
+        "x": 0,
+        "y": 3
+      },
+      {
+        "type": "drag",
+        "tick": 80,
+        "x": -1,
+        "y": 4
+      },
+      {
+        "type": "drag",
+        "tick": 83,
+        "x": -1,
+        "y": 3
+      },
+      {
+        "type": "drag",
+        "tick": 85,
+        "x": -2,
+        "y": 3
+      },
+      {
+        "type": "drag",
+        "tick": 88,
+        "x": -2,
+        "y": 3
+      },
+      {
+        "type": "drag",
+        "tick": 90,
+        "x": -2,
+        "y": 2
+      },
+      {
+        "type": "drag",
+        "tick": 93,
+        "x": -2,
+        "y": 3
+      },
+      {
+        "type": "drag",
+        "tick": 95,
+        "x": -3,
+        "y": 3
+      },
+      {
+        "type": "drag",
+        "tick": 98,
+        "x": -3,
+        "y": 2
+      },
+      {
+        "type": "drag",
+        "tick": 100,
+        "x": -3,
+        "y": 2
+      },
+      {
+        "type": "drag",
+        "tick": 103,
+        "x": -4,
+        "y": 2
+      },
+      {
+        "type": "drag",
+        "tick": 105,
+        "x": -3,
+        "y": 1
+      },
+      {
+        "type": "drag",
+        "tick": 108,
+        "x": -4,
+        "y": 1
+      },
+      {
+        "type": "drag",
+        "tick": 110,
+        "x": -4,
+        "y": 1
+      },
+      {
+        "type": "drag",
+        "tick": 113,
+        "x": -4,
+        "y": 1
+      },
+      {
+        "type": "drag",
+        "tick": 115,
+        "x": -4,
+        "y": 0
+      }
+    ],
+    "trace": [
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.3,
+          -1.85,
+          -104.1
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6314671516287078,
+          -1.6500000000000001,
+          -103.55478415374304
+        ],
+        "candela": 16.385788060009983,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 35113,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 0,
+        "targetNdc": [
+          7.789443268482695e-16,
+          -0.05207641741408552,
+          0.9795727263401038
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.3,
+          -1.85,
+          -104.1
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6314671516287078,
+          -1.6500000000000001,
+          -103.55478415374304
+        ],
+        "candela": 15.403770588558174,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 35031,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 3,
+        "targetNdc": [
+          7.789443268482695e-16,
+          -0.05207641741408552,
+          0.9795727263401038
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.3,
+          -1.85,
+          -104.1
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6314671516287078,
+          -1.6500000000000001,
+          -103.55478415374304
+        ],
+        "candela": 15.258859622964415,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 34993,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 5,
+        "targetNdc": [
+          7.789443268482695e-16,
+          -0.05207641741408552,
+          0.9795727263401038
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.3,
+          -1.85,
+          -104.1
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6314671516287078,
+          -1.6500000000000001,
+          -103.55478415374304
+        ],
+        "candela": 17.414753855773743,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 35177,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 8,
+        "targetNdc": [
+          7.789443268482695e-16,
+          -0.05207641741408552,
+          0.9795727263401038
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.3,
+          -1.85,
+          -104.1
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6314671516287078,
+          -1.6500000000000001,
+          -103.55478415374304
+        ],
+        "candela": 14.61237434943091,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 34922,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 10,
+        "targetNdc": [
+          7.789443268482695e-16,
+          -0.05207641741408552,
+          0.9795727263401038
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.3082041920028829,
+          -1.85,
+          -104.0355198384495
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6396713436315907,
+          -1.6500000000000001,
+          -103.49030399219255
+        ],
+        "candela": 15.931326232733786,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 36712,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 13,
+        "targetNdc": [
+          1.5871870252918517e-15,
+          -0.07268295695447885,
+          0.9791682975998981
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.3136736533381382,
+          -1.85,
+          -103.99253306408251
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.645140804966846,
+          -1.6500000000000001,
+          -103.44731721782556
+        ],
+        "candela": 16.871222344475598,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 37892,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 15,
+        "targetNdc": [
+          2.411008900544725e-15,
+          -0.08685671281835643,
+          0.9788901201690503
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.3218778453410211,
+          -1.85,
+          -103.92805290253202
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6533449969697289,
+          -1.6500000000000001,
+          -103.38283705627506
+        ],
+        "candela": 15.04027833085981,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 39523,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 18,
+        "targetNdc": [
+          3.277091538798454e-15,
+          -0.10880530552088365,
+          0.9784593519811857
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.3273473066762764,
+          -1.85,
+          -103.88506612816502
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6588144583049842,
+          -1.6500000000000001,
+          -103.33985028190807
+        ],
+        "candela": 14.954944350135236,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 40859,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 20,
+        "targetNdc": [
+          3.3200642515533975e-15,
+          -0.12391738950926623,
+          0.9781627587042153
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.3355514986791593,
+          -1.85,
+          -103.82058596661453
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6670186503078671,
+          -1.6500000000000001,
+          -103.27537012035758
+        ],
+        "candela": 16.649306804722258,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 42970,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 23,
+        "targetNdc": [
+          4.233348573858139e-15,
+          -0.1473435471650483,
+          0.9777029914827458
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.34102096001441456,
+          -1.85,
+          -103.77759919224754
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6724881116431224,
+          -1.6500000000000001,
+          -103.23238334599058
+        ],
+        "candela": 16.705898487207644,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 44318,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 25,
+        "targetNdc": [
+          6.865187623567405e-15,
+          -0.1634903197795609,
+          0.9773860911660246
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.3492251520172975,
+          -1.85,
+          -103.71311903069704
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6806923036460053,
+          -1.6500000000000001,
+          -103.16790318444009
+        ],
+        "candela": 14.223019988920885,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 45647,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 28,
+        "targetNdc": [
+          7.883660353152874e-15,
+          -0.18854843253819412,
+          0.976894294813947
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.35469461335255276,
+          -1.85,
+          -103.67013225633005
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6861617649812606,
+          -1.6500000000000001,
+          -103.1249164100731
+        ],
+        "candela": 17.173709055072305,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 46858,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 30,
+        "targetNdc": [
+          7.994292962670114e-15,
+          -0.20583991491485956,
+          0.9765549281570572
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.36289880535543567,
+          -1.85,
+          -103.60565209477956
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6943659569841435,
+          -1.6500000000000001,
+          -103.0604362485226
+        ],
+        "candela": 15.865940693328877,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 48539,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 33,
+        "targetNdc": [
+          9.073543365576551e-15,
+          -0.2327066571426539,
+          0.9760276352221461
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.36836826669069095,
+          -1.85,
+          -103.56266532041256
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.39,
+        "torch": [
+          0.6998354183193988,
+          -1.6500000000000001,
+          -103.01744947415561
+        ],
+        "candela": 15.50137546093036,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 49699,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 35,
+        "targetNdc": [
+          9.205503320589408e-15,
+          -0.25126904052888366,
+          0.9756633255663014
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.01,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.375927257618527,
+          -1.85,
+          -103.49810634229058
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.0250367573187176,
+        "pitch": -0.39,
+        "torch": [
+          0.7019257684340481,
+          -1.6500000000000001,
+          -102.94960314032673
+        ],
+        "candela": 16.18208307481623,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 51011,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 38,
+        "targetNdc": [
+          -0.012954643165881238,
+          -0.28020307352021423,
+          0.9750954595018015
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.01,
+          "pitchDelta": -0.0025
+        },
+        "eye": [
+          0.3805359469251906,
+          -1.85,
+          -103.45501878305765
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.0350367573187174,
+        "pitch": -0.3925,
+        "torch": [
+          0.7009693391016314,
+          -1.6500000000000001,
+          -102.90388028576815
+        ],
+        "candela": 17.663311546916177,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 52009,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 40,
+        "targetNdc": [
+          -0.02594514354554104,
+          -0.29391939233354347,
+          0.9747076958853913
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.01,
+          "pitchDelta": -0.0025
+        },
+        "eye": [
+          0.38680233261971014,
+          -1.85,
+          -103.39032154656081
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.045036757318717,
+        "pitch": -0.395,
+        "torch": [
+          0.7016501563642839,
+          -1.6500000000000001,
+          -102.83660776600763
+        ],
+        "candela": 14.979892548852867,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 53144,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 43,
+        "targetNdc": [
+          -0.039393475177195277,
+          -0.3188799858660937,
+          0.9741004272901835
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.01,
+          "pitchDelta": -0.0025
+        },
+        "eye": [
+          0.3905484064835077,
+          -1.85,
+          -103.34715043691114
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.055036757318717,
+        "pitch": -0.3975,
+        "torch": [
+          0.6997908917096851,
+          -1.6500000000000001,
+          -102.7909215297587
+        ],
+        "candela": 15.590289248454932,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 53642,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 45,
+        "targetNdc": [
+          -0.052692898649406426,
+          -0.3343914856075752,
+          0.9736792195546649
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.0075,
+          "pitchDelta": -0.0025
+        },
+        "eye": [
+          0.39568168881208493,
+          -1.85,
+          -103.28235345077339
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.0625367573187168,
+        "pitch": -0.4,
+        "torch": [
+          0.7006955050270006,
+          -1.6500000000000001,
+          -102.72443050054822
+        ],
+        "candela": 17.646244383639576,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 54646,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 48,
+        "targetNdc": [
+          -0.06350542975818718,
+          -0.36194045784790907,
+          0.9730235528261754
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.01,
+          "pitchDelta": -0.005
+        },
+        "eye": [
+          0.3986717332151956,
+          -1.85,
+          -103.2391233985846
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.0725367573187166,
+        "pitch": -0.405,
+        "torch": [
+          0.6980060208819437,
+          -1.6500000000000001,
+          -102.67940923202606
+        ],
+        "candela": 15.472789300897999,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 54984,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 50,
+        "targetNdc": [
+          -0.07707350170512008,
+          -0.3729493707545468,
+          0.9725760400327171
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.0075,
+          "pitchDelta": -0.005
+        },
+        "eye": [
+          0.4026703401502376,
+          -1.85,
+          -103.17424650637652
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.0800367573187164,
+        "pitch": -0.41000000000000003,
+        "torch": [
+          0.6977215948272266,
+          -1.6500000000000001,
+          -102.61354912302275
+        ],
+        "candela": 15.980435940732509,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 55836,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 53,
+        "targetNdc": [
+          -0.08841165591013736,
+          -0.39695347894216104,
+          0.9718772611239754
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.0075,
+          "pitchDelta": -0.005
+        },
+        "eye": [
+          0.40501162171345906,
+          -1.85,
+          -103.13097646849324
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.0875367573187162,
+        "pitch": -0.41500000000000004,
+        "torch": [
+          0.6957811566447836,
+          -1.6500000000000001,
+          -102.56934298289791
+        ],
+        "candela": 16.513684840570463,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 56688,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 55,
+        "targetNdc": [
+          -0.09917259261920759,
+          -0.4098927242115936,
+          0.9713961048755958
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.0075,
+          "pitchDelta": -0.0075
+        },
+        "eye": [
+          0.40803666192337545,
+          -1.85,
+          -103.06604689794386
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.095036757318716,
+        "pitch": -0.42250000000000004,
+        "torch": [
+          0.6944963932462388,
+          -1.6500000000000001,
+          -102.50416764459848
+        ],
+        "candela": 16.430908937734234,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 57921,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 58,
+        "targetNdc": [
+          -0.11098675077624835,
+          -0.43060753867306917,
+          0.9706525702167697
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.005,
+          "pitchDelta": -0.0075
+        },
+        "eye": [
+          0.4098368991880043,
+          -1.85,
+          -103.02275097523088
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.100036757318716,
+        "pitch": -0.43000000000000005,
+        "torch": [
+          0.6934025053739183,
+          -1.6500000000000001,
+          -102.4613983565093
+        ],
+        "candela": 14.096630194892063,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 58556,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 60,
+        "targetNdc": [
+          -0.11893178615761685,
+          -0.4390250180331233,
+          0.9701506405360859
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.005,
+          "pitchDelta": -0.005
+        },
+        "eye": [
+          0.41221250326321773,
+          -1.85,
+          -102.95779440123502
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.105036757318716,
+        "pitch": -0.43500000000000005,
+        "torch": [
+          0.692919559645839,
+          -1.6500000000000001,
+          -102.39635039085037
+        ],
+        "candela": 17.407305307428143,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 59139,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 63,
+        "targetNdc": [
+          -0.12818314035324474,
+          -0.4694934313123115,
+          0.9693392749792581
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.005,
+          "pitchDelta": -0.0075
+        },
+        "eye": [
+          0.4135796985055546,
+          -1.85,
+          -102.91448264122752
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.1100367573187158,
+        "pitch": -0.44250000000000006,
+        "torch": [
+          0.6914127087765201,
+          -1.6500000000000001,
+          -102.35364833416871
+        ],
+        "candela": 16.198598951202207,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 59797,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 65,
+        "targetNdc": [
+          -0.13639241139956798,
+          -0.48035704888633335,
+          0.9687969056163601
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.005,
+          "pitchDelta": -0.0075
+        },
+        "eye": [
+          0.4153056288876371,
+          -1.85,
+          -102.84950555938848
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.1150367573187157,
+        "pitch": -0.45000000000000007,
+        "torch": [
+          0.6902768589697242,
+          -1.6500000000000001,
+          -102.28932762263047
+        ],
+        "candela": 14.831330113957778,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 60372,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 68,
+        "targetNdc": [
+          -0.1460664794926223,
+          -0.5081496426962541,
+          0.9679343680187246
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.0025,
+          "pitchDelta": -0.0075
+        },
+        "eye": [
+          0.4163479505230814,
+          -1.85,
+          -102.80618476365034
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.1175367573187156,
+        "pitch": -0.4575000000000001,
+        "torch": [
+          0.6898680594307176,
+          -1.6500000000000001,
+          -102.24739169844845
+        ],
+        "candela": 15.724904145870019,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 61053,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 70,
+        "targetNdc": [
+          -0.15157047438219545,
+          -0.5213238416037226,
+          0.9673558386933497
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": -0.0025,
+          "pitchDelta": -0.01
+        },
+        "eye": [
+          0.4177489752755714,
+          -1.85,
+          -102.74119986440718
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.1200367573187155,
+        "pitch": -0.4675000000000001,
+        "torch": [
+          0.6898106600385654,
+          -1.6500000000000001,
+          -102.1845350582645
+        ],
+        "candela": 16.572436038990524,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 62082,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 73,
+        "targetNdc": [
+          -0.15860054614555244,
+          -0.5463232217065508,
+          0.9664494924843623
+        ]
+      },
+      {
+        "input": {
+          "forward": 1,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": -0.0075
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.1200367573187155,
+        "pitch": -0.4750000000000001,
+        "torch": [
+          0.6906984395587423,
+          -1.6500000000000001,
+          -102.14335644056608
+        ],
+        "candela": 15.168028276876221,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 62806,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 75,
+        "targetNdc": [
+          -0.16142011316425653,
+          -0.5619594156937223,
+          0.9658338830207751
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": -0.0075
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.1200367573187155,
+        "pitch": -0.4825000000000001,
+        "torch": [
+          0.6906515233138348,
+          -1.6500000000000001,
+          -102.14553259587152
+        ],
+        "candela": 15.371152069584666,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 63542,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 78,
+        "targetNdc": [
+          -0.16115712279055974,
+          -0.5420173042231556,
+          0.9658913029585904
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": -0.0075
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.1200367573187155,
+        "pitch": -0.4900000000000001,
+        "torch": [
+          0.6906039304445301,
+          -1.6500000000000001,
+          -102.14774013561052
+        ],
+        "candela": 17.646736676878557,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 64314,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 80,
+        "targetNdc": [
+          -0.1609040240532784,
+          -0.522138951266812,
+          0.9659465632084298
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.0025,
+          "pitchDelta": -0.01
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.1175367573187156,
+        "pitch": -0.5000000000000001,
+        "torch": [
+          0.6919064355927751,
+          -1.6500000000000001,
+          -102.15141347748659
+        ],
+        "candela": 14.531495667439966,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 65294,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 83,
+        "targetNdc": [
+          -0.15774366586490116,
+          -0.4952689951337193,
+          0.9660254838112045
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.0025,
+          "pitchDelta": -0.0075
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.1150367573187157,
+        "pitch": -0.5075000000000001,
+        "torch": [
+          0.6932111762068747,
+          -1.6500000000000001,
+          -102.15437825292143
+        ],
+        "candela": 15.653280715899596,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 66112,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 85,
+        "targetNdc": [
+          -0.15468483387235218,
+          -0.4750802526541737,
+          0.96608406544063
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.005,
+          "pitchDelta": -0.0075
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.1100367573187158,
+        "pitch": -0.515,
+        "torch": [
+          0.6958522866768536,
+          -1.6500000000000001,
+          -102.15806831584369
+        ],
+        "candela": 16.687443389295503,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 67068,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 88,
+        "targetNdc": [
+          -0.14881801984467405,
+          -0.4545246792606434,
+          0.9661482668651656
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.005,
+          "pitchDelta": -0.0075
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.105036757318716,
+        "pitch": -0.5225,
+        "torch": [
+          0.6984622345211613,
+          -1.6500000000000001,
+          -102.16180196481379
+        ],
+        "candela": 16.8617706932186,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 67994,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 90,
+        "targetNdc": [
+          -0.14297998584992358,
+          -0.43405945320964007,
+          0.9662095492173045
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.005,
+          "pitchDelta": -0.005
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.100036757318716,
+        "pitch": -0.5275,
+        "torch": [
+          0.7010735089166882,
+          -1.6500000000000001,
+          -102.1647850124084
+        ],
+        "candela": 14.714764382628926,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 68655,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 93,
+        "targetNdc": [
+          -0.137225691982728,
+          -0.4202000187405733,
+          0.9662536500811424
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.005,
+          "pitchDelta": -0.0075
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.095036757318716,
+        "pitch": -0.5349999999999999,
+        "torch": [
+          0.7036240237098434,
+          -1.6500000000000001,
+          -102.16859476257348
+        ],
+        "candela": 17.14028805256478,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 69491,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 95,
+        "targetNdc": [
+          -0.13143613939360882,
+          -0.39989010821269605,
+          0.9663099053742388
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.0075,
+          "pitchDelta": -0.0075
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.0875367573187162,
+        "pitch": -0.5424999999999999,
+        "torch": [
+          0.707454606804665,
+          -1.6500000000000001,
+          -102.1731673644301
+        ],
+        "candela": 16.441661569273993,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 70401,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 98,
+        "targetNdc": [
+          -0.12286620550667164,
+          -0.3793065717036892,
+          0.9663697930689199
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.0075,
+          "pitchDelta": -0.005
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.0800367573187164,
+        "pitch": -0.5474999999999999,
+        "torch": [
+          0.711281309251318,
+          -1.6500000000000001,
+          -102.1769778110252
+        ],
+        "candela": 14.929741496047791,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 71091,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 100,
+        "targetNdc": [
+          -0.11437088948389612,
+          -0.3653206837881383,
+          0.9664137011029001
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.0075,
+          "pitchDelta": -0.005
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.0725367573187166,
+        "pitch": -0.5524999999999999,
+        "torch": [
+          0.7150661766027923,
+          -1.6500000000000001,
+          -102.18082946690056
+        ],
+        "candela": 17.050581367456076,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 71814,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 103,
+        "targetNdc": [
+          -0.10589754694804782,
+          -0.3514288481252365,
+          0.9664552320428776
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.01,
+          "pitchDelta": -0.005
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.0625367573187168,
+        "pitch": -0.5574999999999999,
+        "torch": [
+          0.720090656865977,
+          -1.6500000000000001,
+          -102.18547378690496
+        ],
+        "candela": 16.869066231828732,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 72421,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 105,
+        "targetNdc": [
+          -0.09465252300933626,
+          -0.33735574975488164,
+          0.9664993454097542
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.0075,
+          "pitchDelta": -0.0025
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.055036757318717,
+        "pitch": -0.5599999999999998,
+        "torch": [
+          0.7238529852881275,
+          -1.6500000000000001,
+          -102.18858055808359
+        ],
+        "candela": 15.485471245421392,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 72794,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 108,
+        "targetNdc": [
+          -0.08625057265143124,
+          -0.33012499179433397,
+          0.966524626222966
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.01,
+          "pitchDelta": -0.0025
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.045036757318717,
+        "pitch": -0.5624999999999998,
+        "torch": [
+          0.7288497867460199,
+          -1.6500000000000001,
+          -102.19249205252025
+        ],
+        "candela": 14.99446617491753,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 73218,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 110,
+        "targetNdc": [
+          -0.07507272581100657,
+          -0.32275343381156285,
+          0.966552242871585
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.01,
+          "pitchDelta": -0.0025
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.0350367573187174,
+        "pitch": -0.5649999999999997,
+        "torch": [
+          0.733798530197655,
+          -1.6500000000000001,
+          -102.196455780638
+        ],
+        "candela": 17.789266366124057,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 73672,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 113,
+        "targetNdc": [
+          -0.06390992346499337,
+          -0.3155144327378948,
+          0.9665772825360471
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.01,
+          "pitchDelta": -0.0025
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.0250367573187176,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7386986390428115,
+          -1.6500000000000001,
+          -102.20047116326029
+        ],
+        "candela": 14.891591230166684,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 73906,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 115,
+        "targetNdc": [
+          -0.05276077207675259,
+          -0.3084073954929468,
+          0.9665997653219577
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0.01,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 15.847225280903915,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74078,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 118,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 16.528788727754765,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74097,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 120,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 15.704064061455373,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74083,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 123,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 14.493389013118898,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74029,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 125,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 16.72451155705772,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74074,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 128,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 16.766631071155484,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74109,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 130,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 14.174064016671917,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74049,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 133,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 16.61311917475182,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74080,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 135,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 16.10458283725426,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74081,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 138,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 15.678468777049995,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74077,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 140,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 15.55412224232712,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74061,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 143,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 17.893924783603936,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74084,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 145,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 14.893015937826686,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74035,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 148,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 15.553823757509212,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74060,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 150,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 17.414601420036213,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74101,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 153,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 16.173942068207605,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74074,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 155,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 15.534733762582324,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74034,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 158,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 16.496628777445032,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74075,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 160,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 16.84291639895947,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74095,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 163,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 14.20147025711128,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74034,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 165,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 17.308903066083648,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74105,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 168,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 16.380641678014552,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74088,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 170,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 15.162146884565539,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74074,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 173,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 15.106960024960467,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74047,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 175,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      },
+      {
+        "input": {
+          "forward": 0,
+          "right": 0,
+          "turn": 0,
+          "run": false,
+          "yawDelta": 0,
+          "pitchDelta": 0
+        },
+        "eye": [
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507
+        ],
+        "height": 1.65,
+        "face": 1,
+        "instance": 0,
+        "yaw": -3.015036757318718,
+        "pitch": -0.5674999999999997,
+        "torch": [
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176
+        ],
+        "candela": 17.111542131157627,
+        "lights": [
+          "phase3_carried_torch_light"
+        ],
+        "fov": 42.99566141876367,
+        "matchedPose": true,
+        "fallenColliderActive": true,
+        "changed": 74077,
+        "area": "7",
+        "setbacks": 0,
+        "tick": 178,
+        "targetNdc": [
+          -0.04163638800156023,
+          -0.30787049655322296,
+          0.9666093722708252
+        ]
+      }
+    ],
+    "last": {
+      "eye": [
+        0.41868299177723145,
+        -1.85,
+        -102.69787659824507
+      ],
+      "tick": 178,
+      "states": [
+        [
+          -0.992002485392457,
+          0,
+          0.12621833850589181,
+          0,
+          0.06784558966857719,
+          0.8432474229396354,
+          0.5332267432042271,
+          0,
+          -0.1064332886728158,
+          0.5375256121392392,
+          -0.8365035393569027,
+          0,
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507,
+          1,
+          1.4281480067421146,
+          0,
+          0,
+          0,
+          0,
+          2.5389297897637593,
+          0,
+          0,
+          0,
+          0,
+          -1.001077503270992,
+          -1,
+          0,
+          0,
+          -0.07003771261448473,
+          0,
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176,
+          17.111542131157627,
+          178
+        ],
+        [
+          -0.992002485392457,
+          0,
+          0.12621833850589181,
+          0,
+          0.06784558966857719,
+          0.8432474229396354,
+          0.5332267432042271,
+          0,
+          -0.1064332886728158,
+          0.5375256121392392,
+          -0.8365035393569027,
+          0,
+          0.41868299177723145,
+          -1.85,
+          -102.69787659824507,
+          1,
+          1.4281480067421146,
+          0,
+          0,
+          0,
+          0,
+          2.5389297897637593,
+          0,
+          0,
+          0,
+          0,
+          -1.001077503270992,
+          -1,
+          0,
+          0,
+          -0.07003771261448473,
+          0,
+          0.7436566098431443,
+          -1.6500000000000001,
+          -102.20369613646176,
+          17.111542131157627,
+          178
+        ]
+      ],
+      "changed": 166706
+    }
+  },
+  "files": [
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3926 - Gallery - The Fallen King across the Aisle - 1920x540.jpg",
+      "bytes": 332002,
+      "sha256": "57d6cd1067240bbf24a66b0589162ad4d381b01b857bad8b0cb0456efeda19d1"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3927 - Gallery - Chest and Broken Waist Before and After - 1920x540.jpg",
+      "bytes": 276970,
+      "sha256": "c7dd100581980106e507afd81c632d0f88f18c2b453db4e643a4eab71a0a8e60"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3928 - Gallery - The Chipped Rubble Edge in Three Versions - 1920x360.jpg",
+      "bytes": 149399,
+      "sha256": "017eebed2a9a450a39c07298757231b5c73aca40c517a6549a4ed03c7907be33"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3929 - Gallery - The Fallen King in the Players Torchlight - 1920x540.jpg",
+      "bytes": 263189,
+      "sha256": "6ebd3b996e0beedca23ad8be8bf70f6085314168ce15642bf21c5b76287d870b"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3930 - Gallery - Walking up to the Fallen King by Torchlight - 1280x360.mp4",
+      "bytes": 1746374,
+      "sha256": "c70354c76607a2521157b0cb0fdb0632af0f241da98b545a68a6be33b35ff664"
+    }
+  ],
+  "faults": []
+}

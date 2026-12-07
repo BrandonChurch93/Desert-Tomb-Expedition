@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 1:43 PM MT: 53.02/72 hours used; 18.98 until graphics review, not release.
+- Quality run: Dec 7, 2:27 PM MT: 53.75/72 hours used; 18.25 until graphics review, not release.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,7 +22,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
-  - (31) Save matched stills before the walk. Start on visible paving clear of obstacles; test the fallen king under the player’s torch. Verify the uninterrupted mask escape from camp separately. Keep installed gold and column.
+  - (31) Deepen robe folds and roughen the waist break. Compare under the same player torch before replacing the column. Verify the uninterrupted mask escape from camp separately.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -94,6 +94,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 228: WIP 3926–3930. Aisle, waist, rubble, player’s light and 3-second desktop approach. Earlier carving left; revised right. Staged gallery start, not an escape from camp. `reports/escape/gallery-torch-status228/media/`.
 
 - Status 227: no new still or clip saved. WIP 3926–3930 reserved, not delivered. The walk started 15 cm beyond rendered paving. Model and measurement report: `reports/escape/gallery-fracture-status227/`. The latest saved comparison is Status 226, a different sculpture.
 
@@ -757,10 +759,10 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 1:43:51 PM MT
-- Quality hours: 53.02 used of 72; 18.98 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 2:27:34 PM MT
+- Quality hours: 53.75 used of 72; 18.25 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 87.17.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 87.90.
 - One tick this wake. The 72 hours are the graphics-review allowance, not a release deadline.
 ```
 
@@ -1264,8 +1266,8 @@ none
 
 ## Open items
 
-- Gallery: keep installed sand, gold and column. Check firelit entrance sand and the revised king under the player’s torch. Static placement is verified; appearance in play is not.
-- Fetch main only; preserve unpushed work and originals. No large local build or King 7 bake.
+- Gallery: keep sand, gold and column installed. Check entrance sand in ordinary play.
+- Fetch main only; preserve originals and unpushed work. No large build or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1347,7 +1349,7 @@ none
 
 ## Last report block
 
-Status 227, Dec 7 at 2:12 PM MT: `out/status/status.txt`. Fallen king model and report. Escape group: 29,511/30,000 triangles; player-light capture stopped before saving. Column remains installed. Graphics: 53.02/72 hours; 18.98 until review.
+Status 228, Dec 7 at 2:38 PM MT: `out/status/status.txt`. Staged 1.41 m torchlit approach, 3926–3930. Column installed. Graphics: 53.75/72 hours; 18.25 until review.
 
 ## Push log
 
@@ -4776,6 +4778,20 @@ Status 227, Dec 7 at 2:12 PM MT: `out/status/status.txt`. Fallen king model and 
 - Dec 7, 2:12 PM MT: Status 227. Revised king and rubble fit 29,511 triangles, 16 draws, 18.09 MB. Walk started 15 cm past visible paving; no pictures saved. Keep the column. Retain the sculpture and report separately from gameplay evidence.
 - Dec 7, 2:10–2:12 PM MT: compaction, the one-thousand-one-hundred-and-fifty-second. Update, publish reading (22,061 bytes), record reads, house-rules restoration, QA copy, diagnostic and progress/clock edits preceded standalone Part A after 2:12:12. No bounded reader; picture result UNKNOWN.
 - Dec 7, 2:12–2:14 PM MT: compaction, the one-thousand-one-hundred-and-fifty-third. Bounded reader first; four picture checks passed, 23,904/24,000 bytes. Update, record edits, verification, attachment copies and staging preceded standalone Part A. No second clock tick.
+- Dec 7, 2:14–2:26 PM MT: compaction, the one-thousand-one-hundred-and-fifty-fourth. Poll first; Status 227 went out before recovery. Standalone Part A read on the next wake. No bounded reader for this cut; picture result UNKNOWN.
+- Dec 7, 2:26–2:28 PM MT: compaction, the one-thousand-one-hundred-and-fifty-fifth. Bounded reader first; four picture checks passed, 23,957/24,000 bytes. Update, log edit, helpers, source reads, fetch/merge, start check and wake’s clock preceded standalone Part A. No second tick.
+- Dec 7, 2:28–2:29 PM MT: compaction, the one-thousand-one-hundred-and-fifty-sixth. Update, log repair and capture edits preceded standalone Part A. No bounded reader for this cut; picture result UNKNOWN.
+- Dec 7, 2:29–2:31 PM MT: compaction, the one-thousand-one-hundred-and-fifty-seventh. Bounded reader first; four picture checks passed, 24,010/24,000 bytes. Update, log edit, publish reading, capture launch, poll and diagnostic preceded standalone Part A. No repeat tick.
+- Dec 7, 2:31–2:33 PM MT: compaction, the one-thousand-one-hundred-and-fifty-eighth. Update, shorter-socket capture, reads, log repair and polls preceded standalone Part A. No bounded reader; picture result UNKNOWN.
+- Dec 7, 2:33 PM MT: compaction, the one-thousand-one-hundred-and-fifty-ninth. Bounded reader first; four picture checks passed, 23,899/24,000 bytes. Update, log edit, reads and polls preceded standalone Part A.
+- Dec 7, by 2:37 PM MT: compaction, the one-thousand-one-hundred-and-sixtieth. Poll first. Update, attempted edit, Git, publishing and media reads preceded the late standalone reading; fallback returned. No bounded reader; picture result UNKNOWN.
+- Dec 7, 2:37 PM MT: compaction, the one-thousand-one-hundred-and-sixty-first. Poll first; recorder results, pictures, diagnostic and bounded launch preceded standalone Part A. Bounded output recovered afterward: four picture checks passed, 23,938/24,000 bytes.
+- Dec 7, 2:38 PM MT: Status 228. Desktop player walked 1.41 m under torchlight. Chest cleaner; robe too smooth, waist too regular. Column stays installed. Stills and silent clip 3926–3930; no camp escape, headset, installation or deployment.
+- Dec 7, 2:37–2:39 PM MT: compaction, the one-thousand-one-hundred-and-sixty-second. Previous reader polled first; attachment copies, opened movie samples, fetch/merge and report edits preceded standalone Part A. No bounded reader; recovery picture result UNKNOWN.
+- Dec 7, 2:39–2:41 PM MT: compaction, the one-thousand-one-hundred-and-sixty-third. Bounded reader first: four picture checks passed, 23,649/24,000 bytes. Update, log edit, publish reading, measurement checks and failed staging preceded standalone Part A. No second tick.
+- Dec 7, 2:41–2:42 PM MT: compaction, the one-thousand-one-hundred-and-sixty-fourth. Record reads, syntax check, diagnostic, update, edits, history query and failed alternate staging preceded standalone Part A. No bounded reader; picture result UNKNOWN.
+- Dec 7, 2:42–2:44 PM MT: compaction, the one-thousand-one-hundred-and-sixty-fifth. Bounded reader first: four picture checks passed, 23,634/24,000 bytes. Update, log edit, publish reading, attachment sharing and failed local staging setup preceded standalone Part A. No repeat clock tick.
+- Dec 7, 2:44–2:46 PM MT: compaction, the one-thousand-one-hundred-and-sixty-sixth. Report and repository checks, attachment confirmation, update, log correction and publication attempt preceded standalone Part A; bounded reader followed. Four picture checks passed, 23,675/24,000 bytes. No repeat tick.
 
 ## From planning (Dec 1, 2026)
 
