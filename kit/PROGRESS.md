@@ -4521,6 +4521,8 @@ Status 217, Dec 7 at 9:41 AM MT: `out/status/status.txt`. WIP 3885–3888: match
 
 - Dec 7, 9:41 AM MT: Status 217. Four matched torchlit views; one front and three side hits. Kept the shell finish; claw glare and shadowed rear still need work. No full expedition, score, sound or deployment.
 
+- Dec 7, 9:43 AM MT: compaction, the one-thousand-and-tenth. The push and attachments preceded standalone Part A. Required sections read; four approved-picture checks passed, none blocked. No second clock tick, capture or attachment.
+
 ## From planning (Dec 1, 2026)
 
 Written by the planner, and brought up to date by the manager on Dec 2, 2026, when the kit was made final. The Builder does not edit this section. What the Builder measures itself goes in the sections above and wins over a line here.
