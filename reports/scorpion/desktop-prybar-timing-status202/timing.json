@@ -1,0 +1,62 @@
+{
+  "basis": "saved fixed-position test; mathematical sampling, not captured frames",
+  "tickHz": 60,
+  "captureFps": 30,
+  "ticksPerFrame": 2,
+  "strikeTick": 312,
+  "damageTicks": [
+    329
+  ],
+  "forwardContact": [
+    {
+      "tick": 329,
+      "inFramePoints": 18,
+      "msAfterInput": 283.3333333333333
+    },
+    {
+      "tick": 330,
+      "inFramePoints": 33,
+      "msAfterInput": 300
+    }
+  ],
+  "forwardContactNormalizedScreen": {
+    "xFromLeft": [
+      0.4475033,
+      0.4762165
+    ],
+    "yFromTop": [
+      0.6207961,
+      0.6485446
+    ]
+  },
+  "ideal30fps": {
+    "evenSimulationTicks": [
+      330
+    ],
+    "oddSimulationTicks": [
+      329
+    ]
+  },
+  "possibleLiveCatchUp": {
+    "drawnTickExample": [
+      328,
+      332
+    ],
+    "forwardContactTicksSampled": [],
+    "note": "hypothetical, not observed"
+  },
+  "afterForwardStroke": {
+    "overlapTicks": [
+      331,
+      332,
+      333
+    ],
+    "additionalHits": 0
+  },
+  "missControls": [
+    "level",
+    "aimedOffset10cm"
+  ],
+  "actualRenderedFrames": 0,
+  "ordinaryGameplayObserved": false
+}

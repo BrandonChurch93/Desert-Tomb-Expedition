@@ -1,14 +1,14 @@
 Decision needed: None
 The build keeps running.
 
-Status 201 · December 7, 1:24 AM MT · Phase 3: gallery look sample, in progress. In the fixed-position test, looking down put the revised swing on the scorpion’s claw. The playable build is unchanged.
+Status 202 · December 7, 1:35 AM MT · Phase 3: gallery look sample, in progress. The revised pry-bar swing registered a hit in the saved test. Whether a player can see it at normal speed is still unknown; the playable build is unchanged.
 
 What landed:
-- MEASURED: Looking down, the old swing missed by 25.27 cm. The revised swing scored once, with all 51 contact samples inside the player’s frame.
-- MEASURED: With the revised pose, moving 10 cm sideways missed by 4.62 cm. Keeping the camera level missed by 33.91 cm.
-- MEASURED: The hand returned to rest in all six trials. Dragging did not swing the bar, and dropping it left the torch in the other hand.
+- MEASURED: At a steady 30 fps, either sampling pattern includes one contact pose, 283 or 300 milliseconds after the swing began.
+- MEASURED: The pry bar hit the claw once. They still overlapped during recovery without another hit. Level aim and the sideways trial both missed.
+- UNKNOWN: A slow frame could skip both forward-contact poses. The test produced no frames, so it neither showed the hit nor demonstrated a dropped frame.
 
-Attached: Desert Tomb Expedition - Status 201 - Aiming the Pry Bar. No new screenshot or preview was made. The pictures and silent preview delivered with Status 199 are not repeated.
+Attached: Desert Tomb Expedition - Status 202 - Pry Bar Contact at 30 fps. No new screenshots or video; the last pictures and silent preview were delivered with Status 199.
 
 Phases remaining:
 | Phase | State | What you receive |
@@ -21,13 +21,13 @@ Phases remaining:
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package after render-host confirmation |
 
 Open items:
-- Next: verify that a player can see the grip, aimed hit, miss and recovery at normal speed. Keep the passage to burial open meanwhile.
-- Last ordinary walk: no gallery torches lit, three strikes failed, and the mask came through the locked lid. No escape started.
-- Distant gallery bays, slab, oil, key, carried mask and blade timing remain open.
+- Next: record the grip, hit, deliberate miss and recovery in ordinary room light. Capture was blocked by storage; the passage to burial stays open.
+- Last ordinary walk: no torches lit, three strikes missed, and the mask came through the locked lid. No escape began.
+- Distant gallery bays, slab, oil, key, carried mask and blade timing still need checks in play.
 - UNKNOWN: project score, lowest-scoring scene and completion ETA. Target 9, minimum 7. Stand-ins remain: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-MEASURED at 1:12 AM MT: 41.91 of 72 quality hours used; 30.09 remain before review. The clock counted none of the 100-minute gap. This is a review checkpoint, not a delivery estimate.
+MEASURED at 1:27 AM MT: 42.15 of 72 quality hours used; 29.85 remain before review. This is a review checkpoint, not a delivery estimate.
 
 Renders / ElevenLabs credits: MEASURED: 0 new renders and 0 credits this status. STATED: last recorded audio spend was 2,085 of 3,000; audio remains paused.
 
-Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 201 report](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/scorpion/desktop-prybar-aim-status201/README.md) · [Last ordinary desktop walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md)
+Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 202 timing report](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/scorpion/desktop-prybar-timing-status202/README.md) · [Last ordinary desktop walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md)
