@@ -1,33 +1,31 @@
 Decision needed: None
 The build keeps running.
 
-Status 223 · December 7, 11:56 AM MT · Phase 3: Gallery look and motion. I’m keeping the gentler sand slope for another pass, but not the clustered edge. It removes speckles at the cost of making the sand look cut out against the stone. Neither change is in the playable gallery.
+Status 224 · December 7, 12:26 PM MT · Phase 3: Gallery look and motion. I’m keeping the installed sand at the first two statues. The finer trial loses the coarse version’s jagged edge, but the improvement over the installed sand is hard to see from the aisle.
 
-What landed:
-- MEASURED: At 48% growth, the steepest average slope fell from 69.9° to 61.0°. The peak stayed 1.03 metres high; the outer edge didn’t move.
-- MEASURED: Clustering reduced isolated edge pixels from 682 to 17 under the inspection lamps and from 181 to 3 by torchlight.
+What landed: I compared all three versions under the same moving torch at each statue. The difference is clearest where the sand crosses a paving joint.
 
-Attached: Start with Work in Progress 3910 “Sand Meeting the Paving.” Left is the original; the middle changes only the slope; the right adds clustered grains. Compare the middle and right where the sand crosses the paving joint. 3909 “Sand Ridge under the Inspection Lamps” shows the shoulder and still-angular crest. 3911 “Sand Ridge in the Players Torchlight” shows the same comparison at player height. 3912 “Passing the Trial Ridge” shows the full torchlit bay; it’s a still, not a new walk.
+Attached: Start with 3914, “Sand at the First Right Base.” Read left to right: installed sand, large clusters, fine patches and loose grains. 3913, “Sand at the First Left Base,” uses the same order. 3915, “The Two Entrance Bases by Torchlight,” shows the fine trial from the aisle. 3916, “Moving Torch at Both Entrance Bases,” shows the left statue for two seconds, then the right for two. The cameras are fixed and the wall fires are off; this is not a new walk.
 
 Phases remaining:
 
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look and motion | In progress | Reference comparisons and motion clips |
+| 3 · Gallery look and motion | In progress | Gallery reference comparisons and motion clips |
 | 4 · Remaining rooms, creature and tools | Pending | Each shown beside its visual target |
 | 5 · Sound | Paused at your request | Samples if you resume audio |
 | 6 · Whole expedition | Pending | Tested playable route and full-film preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package |
 
 Open items:
-- Next: break the sand edge into smaller, uneven patches, keep some loose grains, and test it under a moving torch beside both near statue bases.
-- Reduce the rendering cost of the fallen king and rubble, and make them sit convincingly on the floor. Parts of the gallery are still stand-ins.
-- Keep the player’s fingers visible beside the near claw during a swing and the fallen scorpion’s rear legs visible in shadow.
-- Verify both grips, ignition, oil, key, lid, dry-floor mask recovery, slab and blade timing, the uninterrupted camp-to-escape route, and play on a physical headset.
+- Next: make the fallen king and rubble sit convincingly on the floor, then measure their rendering cost. Parts of the gallery remain stand-ins.
+- Compare the fine sand with the installed sand during ordinary play with wall fires lit. Keep the existing gold.
+- Keep the player’s fingers visible beside the near claw and the fallen scorpion’s rear legs visible in shadow.
+- Verify both grips, ignition, oil, key, lid, dry-floor mask pickup, slab and blade timing, the uninterrupted camp-to-escape route, and physical headset play.
 
-Quality: MEASURED at 11:42 AM MT: 50.99 of 72 graphics hours used; 21.01 remain until graphics review, not release. STATED target: 9/10; minimum: 7/10. Overall score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality: MEASURED at 12:14 PM MT: 51.52 of 72 graphics hours used; 20.48 remain until graphics review, not release. STATED target: 9/10; minimum: 7/10. Overall score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: Three sand versions at two fixed viewpoints. No new walk, final render or deployment. Audio remains paused: 0 credits used this turn; STATED total 2,085 of 3,000.
+Renders / ElevenLabs credits: MEASURED: the silent clip decoded to 96 frames at 24 fps (4.00 seconds). No final render or deployment. Audio remains paused: 0 credits used this turn; STATED total 2,085 of 3,000.
 
-Links: [Status 223 — sand comparisons and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-sand-status223) · [Earlier approach walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-ridge-status219) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Status 224 — entrance sand comparisons and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-bases-status224) · [Earlier gallery walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-ridge-status219) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
