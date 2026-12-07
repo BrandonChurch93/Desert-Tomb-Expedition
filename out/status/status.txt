@@ -1,15 +1,15 @@
 Decision needed: None
 The build keeps running.
 
-Status 230 (Dec 7, 3:20 PM MT): Phase 3 — gallery look and motion. The revised robe catches the torch more smoothly up close. From across the aisle the two carvings look nearly identical; the fallen column remains the playable stand-in.
+Status 231 (Dec 7, 3:50 PM MT): Phase 3 — gallery look and motion. The fallen king’s robe now has diagonal folds you can see in the player’s torchlight. The broken waist still looks faceted, so the fallen column remains the playable stand-in.
 
 What landed:
-- STATED, visual review: Follow the long bright fold toward the chipped waist. The highlight is less broken on the right; the flat triangular faces remain.
-- MEASURED: Only the shading changed. The statue’s shape, chipped waist and floor contacts stayed the same.
-- MEASURED: Both versions replayed the same 1.41 m approach. Camera and torch matched on all 72 frames.
-- MEASURED: Both trials used 29,707 of 30,000 triangles, 16 of 30 draw calls and 18.09 of 24 MB of textures. Not a frame-rate measurement.
+- STATED, visual review: Look just below the belt. On the right, two narrow shadows cross what was a flat panel on the left.
+- MEASURED: The cloth moved up to 4.63 cm outward and 2.37 cm inward. The belt, feet, chipped waist and paving contacts did not move.
+- MEASURED: Both versions used the same saved 1.41 m approach. Camera and torch matched on all 72 frames; no new walk was recorded.
+- MEASURED: The trial group stayed at 29,707 of 30,000 triangles, 16 of 30 draw calls and 18.09 of 24 MB of textures. Frame rate: UNKNOWN.
 
-Attached: “3935 — Robe Highlights across the Aisle”; “3936 — Carved Folds beside the Chipped Waist”; “3937 — The Robe Ridge in Torchlight”; “3938 — Moving Torch over the Same Carved Folds” (silent clip). Earlier carving on the left; revised carving on the right.
+Attached: “3939 — Fallen King from across the Aisle”; “3940 — Stone Folds below the Belt”; “3941 — The Recut Robe in Torchlight”; “3942 — Torchlit Approach to the Recut Robe” (silent clip). Earlier carving on the left; revised carving on the right. Start with 3940 for the clearest comparison.
 
 Phases remaining:
 
@@ -23,12 +23,12 @@ Phases remaining:
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package |
 
 Open items:
-- Next: reshape the broad cloth faces beside the belt. Keep the chipped waist sharp and compare under the same moving light before replacing the stand-in.
-- The comparison starts in the gallery with the torch lit and the scorpion defeated. Neither the hand nor the torch prop is shown.
+- Next: reshape the broad planes on the broken torso so the fracture reads as chipped stone, without softening its rim or disturbing the loose pieces.
+- This test starts in the gallery with the torch lit and the scorpion defeated. The hand and torch prop are not shown.
 - UNKNOWN: An uninterrupted mask escape from camp and play in a physical headset remain unverified.
 
-Quality: MEASURED at 3:12 PM MT: 54.50 of 72 graphics hours used; 17.50 remain until review, not release. STATED target 9/10, minimum 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality: MEASURED at 3:42 PM MT: 55.00 of 72 graphics hours used; 17.00 remain until graphics review, not release. STATED target: 9/10; minimum: 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
 Renders / ElevenLabs credits: MEASURED: the silent clip decodes to 72 frames at 24 fps, exactly 3 seconds. No installation, deployment, final render or new audio spend. STATED usage: 2,085 of 3,000 credits.
 
-Links: [Status 230 — pictures, clip and test record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-robe-status230) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Status 231 — comparison and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-belt-status231) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)

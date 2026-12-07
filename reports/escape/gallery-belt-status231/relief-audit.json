@@ -1,0 +1,18 @@
+{
+  "baselineSha256": "9e8cd22465340c8f24dae4c9bd15c1b1d9e021906d98696fdc5e4ac1a275d0cc",
+  "outputSha256": "f6a1d1dd5636f8b09d39c119179e396980dc43ca9ffb67c2fc7449519bdd534e",
+  "bytes": 607544,
+  "clothPositionsMoved": 148,
+  "triangleCornersMoved": 888,
+  "outwardM": 0.04630656186673159,
+  "inwardM": 0.02372512642015076,
+  "maximumTravelM": 0.0463065618667322,
+  "minimumFaceNormalDot": 0.5709478503049812,
+  "changedColourChannels": 1760,
+  "fullMeshTriangles": 5590,
+  "eligibleRings": [
+    4,
+    10
+  ],
+  "protected": "All non-patch bytes intact, including feet, contact band, gilt belt, fractured rim, upper half, spalls, texture coordinates and embedded palette."
+}
