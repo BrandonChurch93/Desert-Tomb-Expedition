@@ -4791,7 +4791,8 @@ Status 228, Dec 7 at 2:38 PM MT: `out/status/status.txt`. Staged 1.41 m torchlit
 - Dec 7, 2:39–2:41 PM MT: compaction, the one-thousand-one-hundred-and-sixty-third. Bounded reader first: four picture checks passed, 23,649/24,000 bytes. Update, log edit, publish reading, measurement checks and failed staging preceded standalone Part A. No second tick.
 - Dec 7, 2:41–2:42 PM MT: compaction, the one-thousand-one-hundred-and-sixty-fourth. Record reads, syntax check, diagnostic, update, edits, history query and failed alternate staging preceded standalone Part A. No bounded reader; picture result UNKNOWN.
 - Dec 7, 2:42–2:44 PM MT: compaction, the one-thousand-one-hundred-and-sixty-fifth. Bounded reader first: four picture checks passed, 23,634/24,000 bytes. Update, log edit, publish reading, attachment sharing and failed local staging setup preceded standalone Part A. No repeat clock tick.
-- Dec 7, 2:44–2:46 PM MT: compaction, the one-thousand-one-hundred-and-sixty-sixth. Report and repository checks, attachment confirmation, update, log correction and publication attempt preceded standalone Part A; bounded reader followed. Four picture checks passed, 23,675/24,000 bytes. No repeat tick.
+- Dec 7, 2:44:53 PM MT: compaction, the one-thousand-one-hundred-and-sixty-sixth. Report, index, Git and remote checks, attachment receipts, update, log repairs and publication launch preceded standalone Part A. No bounded reader; recovery picture result UNKNOWN.
+- Dec 7, 2:46–2:47 PM MT: compaction, the one-thousand-one-hundred-and-sixty-seventh. Bounded reader first: four picture checks passed, 23,675/24,000 bytes. Log edit, publish/status reads, failed publication result and fallback launch preceded standalone Part A. No repeat tick.
 
 ## From planning (Dec 1, 2026)
 
