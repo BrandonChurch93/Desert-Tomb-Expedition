@@ -4542,9 +4542,11 @@ Status 218, Dec 7 at 10:11 AM MT: `out/status/status.txt`. WIP 3889–3892: claw
 
 - Dec 7, before 10:10 AM MT: compaction, the one-thousand-and-nineteenth. Movie samples were opened before the standalone Part A reading. No separate bounded reading or picture check was completed for this cut.
 
-- Dec 7, 10:10 AM MT: compaction, the one-thousand-and-twentieth. Combined reader opened Part A first; four approved-picture checks passed, none blocked. Standalone reading followed record edits at 10:11. No repeated capture or clock tick.
+- Dec 7, 10:10 AM MT: compaction, the one-thousand-and-twentieth. Combined reader opened Part A first and read the required sections; four approved-picture checks passed, none blocked. Standalone reading followed record edits and git. No repeated capture or clock tick.
 
 - Dec 7, 10:11 AM MT: Status 218. Kept the duller claw finish. Four contacts. The near limb hides the fingers mid-swing; fallen rear legs remain dark. Next: gallery sand and eighth king. No full expedition, sound or deployment.
+
+- Dec 7, 10:12 AM MT: compaction, the one-thousand-and-twenty-first. Record edits, commit and push initiation preceded standalone Part A. Required sections read; four approved-picture checks passed, none blocked. No repeated clock tick or capture. The asset list was not another cut.
 
 ## From planning (Dec 1, 2026)
 
