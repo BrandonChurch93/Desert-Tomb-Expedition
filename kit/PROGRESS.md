@@ -11,12 +11,12 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 2 (the sound test, from Phase 2; holds every further paid ElevenLabs call, except the remakes his notes on the test ask for): waiting (delivered Dec 2, 2026, 11:53 PM MT, Package 02, sound repo `c756c1c`, commit `b1dd92e`)
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
-- Quality check: waiting
-- Quality run: Dec 6, 9:43 PM MT: 41.91/36 hours, 0.00 left, 5.91 past review. No extension.
+- Quality check: answered
+- Quality run: Dec 6, 10:05 PM MT: 41.91 of 72 hours used, 30.09 left to the next review.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) The 36-hour graphics checkpoint is with Brandon. No interval added. Normal-speed blade timing by eye, older blind comparisons, King 6 and pass F remain open.
+  - (1) Normal-speed blade timing by eye, older blind comparisons, King 6 and pass F remain open.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
@@ -705,13 +705,11 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 6, 2026, 9:43 PM MT
-- Quality hours: 41.91 used of 36, 0.00 left until review. The clock is running; 5.91 hours beyond the review point. No extension.
-- Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
-- Lowest unit: none yet. Quality check: waiting.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 76.06 h.
-- Status 197 clock cutoff: 9:43:28 PM MT, not delivery. Next clock checkpoint: 10:13 PM MT.
-- This single persisted tick added 45.3 minutes. No time backfilled or added to the review interval.
+Quality clock of Desert Tomb Expedition, Dec 6, 2026, 10:05 PM MT
+- Quality hours: 41.91 used of 72; 30.09 left until review. The clock is running.
+- Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 76.06.
+- New-task tick added no idle time. The 36 hours were added to the original 36, not to hours used.
 ```
 
 ## Phases
@@ -1196,6 +1194,8 @@ Later calls:
 - Dec 4, 2026, 2:16 PM MT, in this chat, whole: "I see, maybe there was a hiccup in the plan. You should be improving the graphical quality of everything across the board nonstop. The 36 hours isn't a hard budget. We can extend that at any time what I like to do is just have you run for 36 hours and then review on how good everything looks if something still need work we'll go from there as far as the king statues. They actually look really good. I'm not gonna 100% say they're approved now I'd like you to keep working on them as well as everything else. This is the part of the build where we really dial in the graphics and make everything look beautiful." Read by the lead: quality work on every unit from now; the clock runs on his word; the statues are worked on further, not approved ("Decisions made by the Builder").
 - Dec 5, 2026, 3:11 PM MT, in the Partner chat, relayed by Partner: his words stand under Blocked turns.
 
+- Dec 6, 2026, 10:01 PM MT, in this chat: "You may continue with another 36 quality hours. Continue making everything in the experience look as good as possible. Continue iterating everything until it meets the quality bar"
+
 ## Blocked turns
 - Dec 2 (about 9:00 PM MT) and Dec 3, 2026 (3:28 to 3:39 PM twice, 8:44, 8:47 PM MT): turns blocked by the provider's classifier, cause UNKNOWN; each lifted by Brandon's switch of model and message.
 - Dec 5, 2026: three turns blocked on Claude Fable 5.2, cause UNKNOWN: 2:14 to 2:21 PM MT (under way: cut 179's log line and the hundred-and-forty-third status, never sent), after 3:22 PM MT (under way: keeping mails' texts by script) and 4:26 PM MT (at once). Brandon, 3:11 PM MT, in the Partner chat, relayed whole by Partner: "Please continue, don’t stop until you are completely finished with this project. Log that so it doesn’t happen again. We can’t have any blockers like random stops for no reason". In this chat he answered the model prompt at 4:26 PM ("Fable 5.2 or Astra both max reasoning") and 7:29 PM MT ("Table 5.2 or Astra on max"): lifted; from its next turn the chat runs on GPT-6.2 Astra at max. Read by the lead: no other stop follows from a notice; builders push each report's text to their branch, so no mail is typed out.
@@ -1228,7 +1228,7 @@ none
 
 ## For Brandon to decide
 
-- Status 197: How many more hours of graphics work would you like before the next review? No extension entered.
+- No graphics-hours decision outstanding.
 
 Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows for the build; `kit/06-ASSETS.md`, Terms of the tools). None holds work. Each went to the manager in one line on Dec 2, 2026, 6:38 PM MT.
 
@@ -4071,6 +4071,13 @@ Status 197: `out/status/status.txt`. No mesh contact in 24 fixed comparisons; no
 - At the 3.58 m station, mounted minimum gap 83.98 cm. The earlier four counted hits were input events, not measured mesh contact. No verdict on a moving swing, unsampled contact or screen visibility.
 - Evidence: reports/scorpion/desktop-prybar-reach-status197/README.md, probe.mjs and results.json. Fourteen named inputs matched tested main. No new walk, render, installation, deployment or sound.
 - Pictures for this status: existing emergence, burial return, standing gallery, Look Pick and silent Preview 03. Only the reach report is new; the pictures do not show this test.
+  - 9:59 PM MT: compaction, the seven-hundred-and-fifty-first; 750 log/fetch, commit verification, report attachment and link check preceded reading. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,836 folded bytes; 23,810/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:02 PM MT: compaction, the seven-hundred-and-fifty-second; first this turn, after Status 197 delivery. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,837 folded bytes; 23,810/24,000. Two auxiliary appends failed: ENOSPC.
+  - 10:03 PM MT: compaction, the seven-hundred-and-fifty-third; 752 logged, remote main confirmed, clock and source inspected. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,837 folded bytes; 23,810/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:04 PM MT: compaction, the seven-hundred-and-fifty-fourth; first call after cut. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,837 folded bytes; 23,810/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:05 PM MT: compaction, the seven-hundred-and-fifty-fifth; 754 logged, fetch attempted, authorization staged and checks run before reading. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC.
+- Removed only the verified duplicate plan fragment in Status 197 scratch; 245,760 bytes freed. Originals, reports and unpushed work preserved.
+- Brandon answered the graphics review: 36 more hours, 72 cumulative; work continues across all units. No idle time counted. Start check: ten passes and one note. Picture check: four passes.
 
 ## From planning (Dec 1, 2026)
 
