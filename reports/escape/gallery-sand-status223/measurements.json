@@ -1,0 +1,871 @@
+{
+  "scope": "One staged bay. Fixed inspection and recorded player-torch pose. No fresh walk, installation or acceptance.",
+  "order": [
+    "original",
+    "slope only",
+    "slope plus clustered edge"
+  ],
+  "record": {
+    "inspection": {
+      "version": "after",
+      "eye": [
+        -2.38,
+        -1.85,
+        -92.4
+      ],
+      "matrix": [
+        0.9533073121497581,
+        -1.3877787807814457e-17,
+        0.30200193476500076,
+        0,
+        0.12168987028192839,
+        0.915224631285954,
+        -0.3841294700465678,
+        0,
+        -0.27639960939294256,
+        0.40294400887404885,
+        0.8724903332644662,
+        0,
+        -2.38,
+        -1.85,
+        -92.4,
+        1
+      ],
+      "fov": 36
+    },
+    "pose": {
+      "input": {
+        "forward": 1,
+        "right": 0,
+        "turn": 0,
+        "run": false,
+        "yawDelta": 0,
+        "pitchDelta": 0
+      },
+      "tick": 48,
+      "eye": [
+        0.04,
+        -1.85,
+        -93.35999999999973
+      ],
+      "yaw": 0,
+      "pitch": -0.36,
+      "ground": {
+        "point": [
+          0.04,
+          -3.5,
+          -93.35999999999973
+        ],
+        "instance": 0,
+        "face": 1
+      },
+      "height": 1.65,
+      "torch": [
+        -0.22,
+        -1.6500000000000001,
+        -93.94961499891683
+      ],
+      "candela": 17.646244383639576,
+      "torchRange": 11.5,
+      "area": "7",
+      "setbacks": 0,
+      "kingNdc": [
+        -0.5145563002967298,
+        0.7466333465254361,
+        0.984527393728829
+      ]
+    }
+  },
+  "size": [
+    960,
+    540
+  ],
+  "kingId": "king4_left8",
+  "tick": 48,
+  "sample": 19,
+  "geometry": {
+    "checks": [
+      {
+        "growth": 0,
+        "positionCount": 674,
+        "rimCount": 22,
+        "otherCount": 519,
+        "maxDelta": 0,
+        "rimDelta": 0,
+        "apexDelta": 0,
+        "otherDelta": 0,
+        "horizontalDelta": 0,
+        "peakA": 0.12240004539489746,
+        "peakB": 0.12240004539489746,
+        "edgeWeight": 0
+      },
+      {
+        "growth": 0.25,
+        "positionCount": 674,
+        "rimCount": 22,
+        "otherCount": 519,
+        "maxDelta": 0.05807204682092992,
+        "rimDelta": 0,
+        "apexDelta": 0,
+        "otherDelta": 0,
+        "horizontalDelta": 0,
+        "peakA": 0.5959200263023376,
+        "peakB": 0.5959200263023376,
+        "edgeWeight": 0.5019791276778186
+      },
+      {
+        "growth": 0.48,
+        "positionCount": 674,
+        "rimCount": 22,
+        "otherCount": 519,
+        "maxDelta": 0.11568617820739746,
+        "rimDelta": 0,
+        "apexDelta": 0,
+        "otherDelta": 0,
+        "horizontalDelta": 0,
+        "peakA": 1.0315584087371827,
+        "peakB": 1.0315584087371827,
+        "edgeWeight": 0.9999999999999999
+      },
+      {
+        "growth": 0.75,
+        "positionCount": 674,
+        "rimCount": 22,
+        "otherCount": 519,
+        "maxDelta": 0.05807204682092992,
+        "rimDelta": 0,
+        "apexDelta": 0,
+        "otherDelta": 0,
+        "horizontalDelta": 0,
+        "peakA": 1.542959988117218,
+        "peakB": 1.542959988117218,
+        "edgeWeight": 0.5019791276778188
+      },
+      {
+        "growth": 1,
+        "positionCount": 674,
+        "rimCount": 22,
+        "otherCount": 519,
+        "maxDelta": 0,
+        "rimDelta": 0,
+        "apexDelta": 0,
+        "otherDelta": 0,
+        "horizontalDelta": 0,
+        "peakA": 2.016479969024658,
+        "peakB": 2.016479969024658,
+        "edgeWeight": 0
+      }
+    ],
+    "profiles": {
+      "original": [
+        {
+          "vertices": 1,
+          "radius": 0,
+          "height": 1.0315584087371827,
+          "angleDeg": null
+        },
+        {
+          "vertices": 22,
+          "radius": 0.19777213489072498,
+          "height": 0.9723999994451344,
+          "angleDeg": 16.65319083363697
+        },
+        {
+          "vertices": 22,
+          "radius": 0.35430671930887997,
+          "height": 0.7149422242424701,
+          "angleDeg": 58.70035689234822
+        },
+        {
+          "vertices": 22,
+          "radius": 0.47367535608548467,
+          "height": 0.5660997265035452,
+          "angleDeg": 51.271100649943605
+        },
+        {
+          "vertices": 22,
+          "radius": 0.5730204978909599,
+          "height": 0.367816395326094,
+          "angleDeg": 63.38793108413743
+        },
+        {
+          "vertices": 22,
+          "radius": 0.6721600164337068,
+          "height": 0.09675131060860354,
+          "angleDeg": 69.91047989963614
+        },
+        {
+          "vertices": 22,
+          "radius": 0.7614723769988765,
+          "height": 0.008584889498624015,
+          "angleDeg": 44.63005954094501
+        },
+        {
+          "vertices": 22,
+          "radius": 0.8547003354280583,
+          "height": 0,
+          "angleDeg": 5.261239871968797
+        }
+      ],
+      "slope": [
+        {
+          "vertices": 1,
+          "radius": 0,
+          "height": 1.0315584087371827,
+          "angleDeg": null
+        },
+        {
+          "vertices": 22,
+          "radius": 0.19777213489072498,
+          "height": 0.9125700491124928,
+          "angleDeg": 31.032954301024485
+        },
+        {
+          "vertices": 22,
+          "radius": 0.35430671930887997,
+          "height": 0.6625745370171283,
+          "angleDeg": 57.94727696724379
+        },
+        {
+          "vertices": 22,
+          "radius": 0.47367535608548467,
+          "height": 0.45041354829614777,
+          "angleDeg": 60.63648610136641
+        },
+        {
+          "vertices": 22,
+          "radius": 0.5730204978909599,
+          "height": 0.2710518308119334,
+          "angleDeg": 61.01874138735643
+        },
+        {
+          "vertices": 22,
+          "radius": 0.6721600164337068,
+          "height": 0.10939822413704592,
+          "angleDeg": 58.47989012852034
+        },
+        {
+          "vertices": 22,
+          "radius": 0.7614723769988765,
+          "height": 0.02656331929293554,
+          "angleDeg": 42.845124807484304
+        },
+        {
+          "vertices": 22,
+          "radius": 0.8547003354280583,
+          "height": 0,
+          "angleDeg": 15.90377259289842
+        }
+      ]
+    }
+  },
+  "views": [
+    {
+      "setup": "inspection",
+      "controls": [
+        {
+          "camera": [
+            0.9533073121497581,
+            -1.3877787807814457e-17,
+            0.30200193476500076,
+            0,
+            0.12168987028192839,
+            0.915224631285954,
+            -0.3841294700465678,
+            0,
+            -0.27639960939294256,
+            0.40294400887404885,
+            0.8724903332644662,
+            0,
+            -2.38,
+            -1.85,
+            -92.4,
+            1
+          ],
+          "projection": [
+            1.7311969896610804,
+            0,
+            0,
+            0,
+            0,
+            3.077683537175254,
+            0,
+            0,
+            0,
+            0,
+            -1.0016680567139282,
+            -1,
+            0,
+            0,
+            -0.1000834028356964,
+            0
+          ],
+          "fov": 36,
+          "exposure": 1.12,
+          "growth": 0.48,
+          "lights": [
+            {
+              "type": "SpotLight",
+              "position": [
+                -3.55,
+                -1.1,
+                -96.25
+              ],
+              "intensity": 45,
+              "color": "ffcb90",
+              "distance": 17,
+              "decay": 2
+            },
+            {
+              "type": "PointLight",
+              "position": [
+                2.7,
+                -0.7999999999999998,
+                -88
+              ],
+              "intensity": 26,
+              "color": "ffb774",
+              "distance": 15,
+              "decay": 2
+            },
+            {
+              "type": "PointLight",
+              "position": [
+                0.8,
+                -1.4,
+                -97.9
+              ],
+              "intensity": 7,
+              "color": "b7cce6",
+              "distance": 10,
+              "decay": 2
+            },
+            {
+              "type": "HemisphereLight",
+              "position": [
+                0,
+                1,
+                0
+              ],
+              "intensity": 0.72,
+              "color": "ffe5c9"
+            }
+          ]
+        },
+        {
+          "camera": [
+            0.9533073121497581,
+            -1.3877787807814457e-17,
+            0.30200193476500076,
+            0,
+            0.12168987028192839,
+            0.915224631285954,
+            -0.3841294700465678,
+            0,
+            -0.27639960939294256,
+            0.40294400887404885,
+            0.8724903332644662,
+            0,
+            -2.38,
+            -1.85,
+            -92.4,
+            1
+          ],
+          "projection": [
+            1.7311969896610804,
+            0,
+            0,
+            0,
+            0,
+            3.077683537175254,
+            0,
+            0,
+            0,
+            0,
+            -1.0016680567139282,
+            -1,
+            0,
+            0,
+            -0.1000834028356964,
+            0
+          ],
+          "fov": 36,
+          "exposure": 1.12,
+          "growth": 0.48,
+          "lights": [
+            {
+              "type": "SpotLight",
+              "position": [
+                -3.55,
+                -1.1,
+                -96.25
+              ],
+              "intensity": 45,
+              "color": "ffcb90",
+              "distance": 17,
+              "decay": 2
+            },
+            {
+              "type": "PointLight",
+              "position": [
+                2.7,
+                -0.7999999999999998,
+                -88
+              ],
+              "intensity": 26,
+              "color": "ffb774",
+              "distance": 15,
+              "decay": 2
+            },
+            {
+              "type": "PointLight",
+              "position": [
+                0.8,
+                -1.4,
+                -97.9
+              ],
+              "intensity": 7,
+              "color": "b7cce6",
+              "distance": 10,
+              "decay": 2
+            },
+            {
+              "type": "HemisphereLight",
+              "position": [
+                0,
+                1,
+                0
+              ],
+              "intensity": 0.72,
+              "color": "ffe5c9"
+            }
+          ]
+        },
+        {
+          "camera": [
+            0.9533073121497581,
+            -1.3877787807814457e-17,
+            0.30200193476500076,
+            0,
+            0.12168987028192839,
+            0.915224631285954,
+            -0.3841294700465678,
+            0,
+            -0.27639960939294256,
+            0.40294400887404885,
+            0.8724903332644662,
+            0,
+            -2.38,
+            -1.85,
+            -92.4,
+            1
+          ],
+          "projection": [
+            1.7311969896610804,
+            0,
+            0,
+            0,
+            0,
+            3.077683537175254,
+            0,
+            0,
+            0,
+            0,
+            -1.0016680567139282,
+            -1,
+            0,
+            0,
+            -0.1000834028356964,
+            0
+          ],
+          "fov": 36,
+          "exposure": 1.12,
+          "growth": 0.48,
+          "lights": [
+            {
+              "type": "SpotLight",
+              "position": [
+                -3.55,
+                -1.1,
+                -96.25
+              ],
+              "intensity": 45,
+              "color": "ffcb90",
+              "distance": 17,
+              "decay": 2
+            },
+            {
+              "type": "PointLight",
+              "position": [
+                2.7,
+                -0.7999999999999998,
+                -88
+              ],
+              "intensity": 26,
+              "color": "ffb774",
+              "distance": 15,
+              "decay": 2
+            },
+            {
+              "type": "PointLight",
+              "position": [
+                0.8,
+                -1.4,
+                -97.9
+              ],
+              "intensity": 7,
+              "color": "b7cce6",
+              "distance": 10,
+              "decay": 2
+            },
+            {
+              "type": "HemisphereLight",
+              "position": [
+                0,
+                1,
+                0
+              ],
+              "intensity": 0.72,
+              "color": "ffe5c9"
+            }
+          ]
+        }
+      ],
+      "changes": {
+        "shape": {
+          "any": 150573,
+          "over2": 128804
+        },
+        "edge": {
+          "any": 6248,
+          "over2": 6248
+        }
+      },
+      "repeatChanged": 0,
+      "edgeAdded": 2929,
+      "edgeRemoved": 3283,
+      "sharedCoveragePixelsWithRgbChange": 19,
+      "edgeStats": {
+        "original": {
+          "coveredPixels": 28743,
+          "isolatedFourNeighborPixels": 602,
+          "boundaryEdges": 15518,
+          "edgesPerCoveredPixel": 0.5398879727237936
+        },
+        "slope": {
+          "coveredPixels": 26052,
+          "isolatedFourNeighborPixels": 682,
+          "boundaryEdges": 16168,
+          "edgesPerCoveredPixel": 0.6206049439582374
+        },
+        "slopeAndEdge": {
+          "coveredPixels": 25698,
+          "isolatedFourNeighborPixels": 17,
+          "boundaryEdges": 2572,
+          "edgesPerCoveredPixel": 0.10008560977507977
+        }
+      },
+      "crop": {
+        "body": [
+          141,
+          100,
+          640,
+          440
+        ],
+        "foot": [
+          245,
+          373,
+          420,
+          146
+        ]
+      }
+    },
+    {
+      "setup": "torch",
+      "controls": [
+        {
+          "camera": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.9358968236779348,
+            -0.35227423327509,
+            0,
+            0,
+            0.35227423327509,
+            0.9358968236779348,
+            0,
+            0.04,
+            -1.85,
+            -93.35999999999973,
+            1
+          ],
+          "projection": [
+            0.8033332537924395,
+            0,
+            0,
+            0,
+            0,
+            1.4281480067421146,
+            0,
+            0,
+            0,
+            0,
+            -1.0016680567139282,
+            -1,
+            0,
+            0,
+            -0.1000834028356964,
+            0
+          ],
+          "fov": 70,
+          "exposure": 1.12,
+          "growth": 0.48,
+          "lights": [
+            {
+              "type": "PointLight",
+              "position": [
+                -0.22,
+                -1.6500000000000001,
+                -93.94961499891683
+              ],
+              "intensity": 17.646244383639576,
+              "color": "ff9838",
+              "distance": 11.5,
+              "decay": 2
+            }
+          ]
+        },
+        {
+          "camera": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.9358968236779348,
+            -0.35227423327509,
+            0,
+            0,
+            0.35227423327509,
+            0.9358968236779348,
+            0,
+            0.04,
+            -1.85,
+            -93.35999999999973,
+            1
+          ],
+          "projection": [
+            0.8033332537924395,
+            0,
+            0,
+            0,
+            0,
+            1.4281480067421146,
+            0,
+            0,
+            0,
+            0,
+            -1.0016680567139282,
+            -1,
+            0,
+            0,
+            -0.1000834028356964,
+            0
+          ],
+          "fov": 70,
+          "exposure": 1.12,
+          "growth": 0.48,
+          "lights": [
+            {
+              "type": "PointLight",
+              "position": [
+                -0.22,
+                -1.6500000000000001,
+                -93.94961499891683
+              ],
+              "intensity": 17.646244383639576,
+              "color": "ff9838",
+              "distance": 11.5,
+              "decay": 2
+            }
+          ]
+        },
+        {
+          "camera": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.9358968236779348,
+            -0.35227423327509,
+            0,
+            0,
+            0.35227423327509,
+            0.9358968236779348,
+            0,
+            0.04,
+            -1.85,
+            -93.35999999999973,
+            1
+          ],
+          "projection": [
+            0.8033332537924395,
+            0,
+            0,
+            0,
+            0,
+            1.4281480067421146,
+            0,
+            0,
+            0,
+            0,
+            -1.0016680567139282,
+            -1,
+            0,
+            0,
+            -0.1000834028356964,
+            0
+          ],
+          "fov": 70,
+          "exposure": 1.12,
+          "growth": 0.48,
+          "lights": [
+            {
+              "type": "PointLight",
+              "position": [
+                -0.22,
+                -1.6500000000000001,
+                -93.94961499891683
+              ],
+              "intensity": 17.646244383639576,
+              "color": "ff9838",
+              "distance": 11.5,
+              "decay": 2
+            }
+          ]
+        }
+      ],
+      "changes": {
+        "shape": {
+          "any": 74946,
+          "over2": 56864
+        },
+        "edge": {
+          "any": 1608,
+          "over2": 1608
+        }
+      },
+      "repeatChanged": 0,
+      "edgeAdded": 851,
+      "edgeRemoved": 740,
+      "sharedCoveragePixelsWithRgbChange": 3,
+      "edgeStats": {
+        "original": {
+          "coveredPixels": 11046,
+          "isolatedFourNeighborPixels": 165,
+          "boundaryEdges": 4392,
+          "edgesPerCoveredPixel": 0.3976099945681695
+        },
+        "slope": {
+          "coveredPixels": 9915,
+          "isolatedFourNeighborPixels": 181,
+          "boundaryEdges": 4742,
+          "edgesPerCoveredPixel": 0.47826525466464953
+        },
+        "slopeAndEdge": {
+          "coveredPixels": 10026,
+          "isolatedFourNeighborPixels": 3,
+          "boundaryEdges": 1260,
+          "edgesPerCoveredPixel": 0.12567324955116696
+        }
+      },
+      "crop": {
+        "body": [
+          0,
+          140,
+          520,
+          400
+        ],
+        "foot": [
+          0,
+          394,
+          420,
+          146
+        ]
+      }
+    }
+  ],
+  "files": [
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3909 - Gallery - Sand Ridge under the Inspection Lamps - 1920x440.jpg",
+      "label": "Sand Ridge under the Inspection Lamps",
+      "setup": "inspection",
+      "indices": [
+        0,
+        1,
+        2
+      ],
+      "crop": "body",
+      "size": [
+        1920,
+        440
+      ],
+      "bytes": 282372,
+      "sha256": "aa61bcdeae25b572b6e5f06d5785045c4c9d65c054e0ffb1d2b475dbec0bb58f"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3910 - Gallery - Sand Meeting the Paving - 1260x146.jpg",
+      "label": "Sand Meeting the Paving",
+      "setup": "inspection",
+      "indices": [
+        0,
+        1,
+        2
+      ],
+      "crop": "foot",
+      "size": [
+        1260,
+        146
+      ],
+      "bytes": 78923,
+      "sha256": "d183097c29b5c67a6ffccb832899897b36b4ccb36ddf0a4de9154fc94e7bf5e8"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3911 - Gallery - Sand Ridge in the Players Torchlight - 1560x400.jpg",
+      "label": "Sand Ridge in the Players Torchlight",
+      "setup": "torch",
+      "indices": [
+        0,
+        1,
+        2
+      ],
+      "crop": "body",
+      "size": [
+        1560,
+        400
+      ],
+      "bytes": 173567,
+      "sha256": "b3d808ecd3cfd68a3963ffb401404ce40b5997545ee5a74e2406f0150fc32895"
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3912 - Gallery - Passing the Trial Ridge - 960x540.jpg",
+      "label": "Passing the Trial Ridge",
+      "setup": "torch",
+      "indices": [
+        2
+      ],
+      "crop": null,
+      "size": [
+        960,
+        540
+      ],
+      "bytes": 120510,
+      "sha256": "1f3d7f98a4f1fcc93679dd949aee4cd09d83a14b4d6cf3c89d641c3d8fb74047"
+    }
+  ],
+  "faults": []
+}

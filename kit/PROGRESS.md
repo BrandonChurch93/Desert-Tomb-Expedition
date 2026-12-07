@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 11:28:20 AM MT: 50.76 of 72 hours used; 21.24 remain before graphics review. This is not a release estimate.
+- Quality run: Dec 7, 11:42:09 AM MT: 50.99 of 72 hours used; 21.01 remain before graphics review. This is not a release estimate.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,7 +22,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
-  - (31) Soften the sand ridge's steep sides and speckled foot. Reduce fallen statue and rubble cost, correct floor contact and verify the uninterrupted mask escape from camp. Leave both gold trials uninstalled.
+  - (31) Keep the softer slope for comparison; break up the clustered edge before a moving-torch test. Reduce fallen statue and rubble cost, correct floor contact and verify the uninterrupted mask escape from camp. Keep the original gold.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -94,6 +94,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 223: WIP 3909–3911 show original sand, revised slope, then revised slope with clustered grains. WIP 3912 shows the full torchlit trial. The edge is too solid against the paving. Neither change installed. `reports/escape/gallery-sand-status223/media/`.
 
 - Status 222: WIP 3905–3907 show original, satin and tempered gold at three saved angles. WIP 3908 shows the full tempered bay. Carving and statue unchanged; no finish installed. `reports/escape/gallery-reflection-status222/media/`.
 
@@ -747,10 +749,10 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 11:28:20 AM MT
-- Quality hours: 50.76 used of 72; 21.24 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 11:42:09 AM MT
+- Quality hours: 50.99 used of 72; 21.01 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 84.91.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 85.14.
 - One tick this wake. The 72 hours are the graphics-review allowance, not a release deadline.
 ```
 
@@ -1254,7 +1256,7 @@ none
 
 ## Open items
 
-- Gallery: keep the current gold. Tempered gold softens glare but spreads more light than the original during the turn. Next soften the steep sand ridge and speckled foot. If revisiting the band, localize wear to the leaf.
+- Gallery: retain the softer ridge as a candidate; reduce the grain clusters and restore a fine fringe at the paving. Check both near bases under a moving torch before installation. Keep the original gold.
 - The lead's disk: fetch main only. Preserve originals, tools, notes and unpushed work. No large local build or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
@@ -1288,7 +1290,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running jobs
 
-None. The Status 222 gallery comparison finished.
+None. The Status 223 sand comparison finished.
 
 ## Running agents
 
@@ -1337,7 +1339,7 @@ none
 
 ## Last report block
 
-Status 222, Dec 7 at 11:36 AM MT: `out/status/status.txt`. WIP 3905–3908: tempered gold softens the highlight, but spreads beyond the original on the turn. Neither trial installed. Quality: 50.76/72 hours; 21.24 until review.
+Status 223, Dec 7 at 11:56 AM MT: `out/status/status.txt`. WIP 3909–3912: keep the softer slope for testing; the clustered edge looks cut out against the paving. Neither change installed. Quality: 50.99/72 hours; 21.01 until review.
 
 ## Push log
 
@@ -4665,6 +4667,36 @@ Status 222, Dec 7 at 11:36 AM MT: `out/status/status.txt`. WIP 3905–3908: temp
 - Dec 7, 11:35–11:36 AM MT: compaction, the one-thousand-and-seventy-second. Targeted reads, an update, checks, chronology corrections and report edits preceded standalone Part A. No subsequent picture check in that cut.
 
 - Dec 7, 11:36–11:37 AM MT: compaction, the one-thousand-and-seventy-third. Combined reader first; four checks passed. Log edit, publish reading, commit, push and attachments preceded standalone Part A. The subsequent rule-2 reader passed all four picture checks. No clock tick.
+
+- Dec 7, 11:41–11:42 AM MT: compaction, the one-thousand-and-seventy-fourth. Targeted reads, passing start and picture checks, one wake clock tick, fetch and merge preceded standalone Part A. No subsequent rule-2 check observed in that cut.
+
+- Dec 7, 11:42–11:44 AM MT: compaction, the one-thousand-and-seventy-fifth. Combined reader printed Part A first; four picture checks passed. Update, log edit, sand probes and diagnostic preceded standalone Part A. No subsequent picture check.
+
+- Dec 7, 11:44–11:45 AM MT: compaction, the one-thousand-and-seventy-sixth. Log repair, source reads and a truncated publish reading preceded complete standalone Part A. No subsequent rule-2 picture check in this cut.
+
+- Dec 7, 11:45–11:46 AM MT: compaction, the one-thousand-and-seventy-seventh. Combined reader first; four picture checks passed. Update, log repair and targeted reads preceded complete standalone Part A. No subsequent picture check in this cut.
+
+- Dec 7, 11:46–11:48 AM MT: compaction, the one-thousand-and-seventy-eighth. Combined reader first; four checks passed. Log repair, targeted reads, trial code and automatic asset list preceded standalone Part A. No subsequent picture check in this cut.
+
+- Dec 7, 11:48–11:49 AM MT: compaction, the one-thousand-and-seventy-ninth. Combined reader first; four checks passed. Update, log repair, targeted reads, topology edit and automatic list preceded standalone Part A. No subsequent picture check in this cut.
+
+- Dec 7, 11:49–11:50 AM MT: compaction, the one-thousand-and-eightieth. Combined reader first; four checks passed. Log repair, targeted reads, topology probe, update, scene creation and automatic list preceded standalone Part A. No subsequent picture check in this cut.
+
+- Dec 7, 11:50–11:51 AM MT: compaction, the one-thousand-and-eighty-first. Picture check first; four passes. Log repair, growth checks, capture draft and automatic list preceded standalone Part A. Rule-2 reading then passed four picture checks. No clock tick.
+
+- Dec 7, around 11:51–11:53 AM MT: compaction, the one-thousand-and-eighty-second. Log repair, source checks, capture launch, clock-record read, capture poll, publish-reader launch and automatic list preceded standalone Part A. No subsequent rule-2 result observed.
+
+- Dec 7, around 11:53 AM MT: compaction, the one-thousand-and-eighty-third. Prior Part A collected first. Rule-2 and publish readers returned no visible result; capture still running. Automatic list preceded this cut’s standalone Part A. No subsequent check or edit.
+
+- Dec 7, 11:54 AM MT: compaction, the one-thousand-and-eighty-fourth. Capture collection, update, partial reading, four picture passes at 11:54:13, truncated publish reading, diagnostic, four unmarked stills and automatic list preceded standalone Part A. No subsequent rule-2 result or edit.
+
+- Dec 7, 11:54 AM MT: compaction, the one-thousand-and-eighty-fifth. Combined rule-2 reader printed Part A first, not as a standalone command; four approved-picture checks passed. No new clock tick or render.
+
+- Dec 7, 11:55 AM MT: Status 223. Reviewed WIP 3909–3912. The steepest ring-average slope fell from 69.91° to 61.02°. Clustered grains reduced speckles but left a cutout edge. No installation, fresh walk, deployment or audio.
+
+- Dec 7, time unrecorded (last observed 11:56 AM MT): compaction, the one-thousand-and-eighty-sixth. Verification, update, record edits and failed attachment-folder creation preceded standalone Part A. No subsequent rule-2 result observed.
+
+- Dec 7, 11:57 AM MT: compaction, the one-thousand-and-eighty-seventh. The combined rule-2 reader printed Part A first, not as a standalone command. Four approved-picture checks passed. No new clock tick or render.
 
 ## From planning (Dec 1, 2026)
 
