@@ -4729,7 +4729,8 @@ Status 225, Dec 7 at 1:00 PM MT: `out/status/status.txt`. WIP 3917–3920: falle
 - Dec 7, 12:58–12:59 PM MT: compaction, the one-thousand-one-hundred-and-eleventh. Source/record reads, polling, update, log edit, capture completion and opening three stills and three decoded frames preceded standalone Part A. No subsequent full reading, picture check or clock tick before cut.
 - Dec 7, 1:01 PM MT: compaction, the one-thousand-one-hundred-and-twelfth. Combined reader first at 12:59; four picture checks passed. Update, log edit, publish reading, source/Git checks and report edits preceded standalone Part A. No picture opened or clock tick repeated.
 - Dec 7, 1:00 PM MT: Status 225. Both statue halves and four chips touch paving. Whole trial: 42,558 triangles, 16 draws, 85.5 MiB textures. Staged clip decoded fully; fracture needs work. Kept installed column.
-- Dec 7, 1:03 PM MT: compaction, the one-thousand-one-hundred-and-thirteenth. Measurements, records, update, edits, staging, commit and push preceded standalone Part A. Full reading followed; all four picture checks passed. No picture opened, capture or clock tick repeated.
+- Dec 7, after 1:01 PM MT: compaction, the one-thousand-one-hundred-and-thirteenth. Measured, read code/logs, updated, edited, staged, committed, verified push, then standalone Part A. No later reader, picture check or tick.
+- Dec 7, 1:03 PM MT: compaction, the one-thousand-one-hundred-and-fourteenth. Combined reader first; four picture checks passed. Update, edit, publish read, copies, push and four shares before standalone Part A. No tick.
 
 ## From planning (Dec 1, 2026)
 
