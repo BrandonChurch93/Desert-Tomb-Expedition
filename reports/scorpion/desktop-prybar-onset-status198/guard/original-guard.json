@@ -1,0 +1,4178 @@
+{
+  "method": "Fixed desktop inputs on synthetic event targets; production methods, parsed hero GLBs, real scorpion rig and explorer hand rig. Other rooms use inert visual receivers; no WebGL, screen pixels or route.",
+  "settings": {
+    "seed": 1922,
+    "hz": 60,
+    "warm": 300,
+    "xOffset": 0,
+    "pitch": 0,
+    "sideYaw": 0
+  },
+  "geometry": {
+    "barTriangles": 4176,
+    "scorpionTriangles": 15996,
+    "parts": 34,
+    "uniqueGeometries": 20
+  },
+  "calibration": [
+    {
+      "gapM": 0.25,
+      "intersected": false
+    },
+    {
+      "gapM": 0,
+      "intersected": true
+    }
+  ],
+  "batch": {
+    "ticks": 5,
+    "delta": [
+      0.02,
+      -0.01,
+      0.04,
+      -0.03
+    ],
+    "target": [
+      0.02,
+      -0.01,
+      0.04,
+      -0.03
+    ],
+    "dragDidNotUse": true,
+    "source": "headShift supplied directly; look deltas from production drag handler",
+    "walker": [
+      0.04,
+      -1.85,
+      -95.25
+    ],
+    "camera": [
+      0.04,
+      -1.85,
+      -95.25
+    ]
+  },
+  "variants": [
+    {
+      "name": "near",
+      "station": {
+        "x": 0.561,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "bodyAtDraw": [
+        -0.0267518,
+        -2.8170673,
+        -98.8428337
+      ],
+      "drawTick": 300,
+      "swingTick": 312,
+      "checks": [
+        {
+          "label": "production pickup torch",
+          "pass": true
+        },
+        {
+          "label": "production pickup prybar",
+          "pass": true
+        },
+        {
+          "label": "production pickup key",
+          "pass": true
+        },
+        {
+          "label": "bar on belt; torch and key in hands",
+          "pass": true
+        },
+        {
+          "label": "no score on emergence",
+          "pass": true
+        },
+        {
+          "label": "deliberate draw",
+          "pass": true
+        },
+        {
+          "label": "draw never damages",
+          "pass": true
+        },
+        {
+          "label": "torch stays in other hand; key goes to belt",
+          "pass": true
+        },
+        {
+          "label": "deliberate use starts a swing",
+          "pass": true
+        },
+        {
+          "label": "trailing drag while held is suppressed",
+          "pass": true
+        },
+        {
+          "label": "opposite drag also suppressed",
+          "pass": true
+        },
+        {
+          "label": "duplicate click same tick rejected",
+          "pass": true
+        },
+        {
+          "label": "held E at 3 did not dispatch",
+          "pass": true
+        },
+        {
+          "label": "held E at 20 did not dispatch",
+          "pass": true
+        },
+        {
+          "label": "fresh click during recovery rejected",
+          "pass": true
+        },
+        {
+          "label": "held E at 38 did not dispatch",
+          "pass": true
+        },
+        {
+          "label": "bar in final scene during swing",
+          "pass": true
+        },
+        {
+          "label": "damage never without visible triangle contact",
+          "pass": true
+        },
+        {
+          "label": "no second damage",
+          "pass": true
+        }
+      ],
+      "input": [
+        {
+          "label": "pick up torch",
+          "action": "pickup",
+          "detail": "Picked up torch",
+          "tick": 0,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "pick up prybar",
+          "action": "pickup",
+          "detail": "Picked up prybar",
+          "tick": 0,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "pick up key",
+          "action": "pickup",
+          "detail": "Picked up key",
+          "tick": 0,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "draw from belt",
+          "action": "draw_prybar",
+          "detail": "Draw the pry bar",
+          "tick": 300,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "begin swing",
+          "action": "swing_prybar",
+          "detail": "Swing the pry bar",
+          "tick": 312,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "six-pixel drag and its click",
+          "action": "no_dispatch",
+          "tick": 312,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "opposite drag and its click",
+          "action": "no_dispatch",
+          "tick": 312,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "extra clean click",
+          "action": "recovering",
+          "detail": "Finish this swing first",
+          "tick": 312,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "OS repeat 3",
+          "action": "no_dispatch",
+          "tick": 314,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "OS repeat 20",
+          "action": "no_dispatch",
+          "tick": 331,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "extra recovery click",
+          "action": "recovering",
+          "detail": "Finish this swing first",
+          "tick": 336,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "OS repeat 38",
+          "action": "no_dispatch",
+          "tick": 349,
+          "hits": 0,
+          "delta": 0
+        }
+      ],
+      "drawRows": [
+        {
+          "tick": 300,
+          "age": 0,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.8998752,
+            -2.5357159,
+            -97.1971108
+          ],
+          "body": [
+            -0.0267518,
+            -2.8170673,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.61073748,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_R",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.9595913,
+              -2.73704,
+              -97.3063085
+            ],
+            "body": [
+              0.6932563,
+              -2.7762833,
+              -97.8545109
+            ]
+          }
+        },
+        {
+          "tick": 301,
+          "age": 1,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.8953332,
+            -2.5271912,
+            -97.2004882
+          ],
+          "body": [
+            -0.0267518,
+            -2.816976,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.60719638,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_R",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.9534125,
+              -2.7298827,
+              -97.3080266
+            ],
+            "body": [
+              0.6918274,
+              -2.7775857,
+              -97.8539066
+            ]
+          }
+        },
+        {
+          "tick": 302,
+          "age": 2,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.8827769,
+            -2.5036086,
+            -97.2097354
+          ],
+          "body": [
+            -0.0267518,
+            -2.8169908,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.59809474,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_R",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.936327,
+              -2.7099686,
+              -97.3125437
+            ],
+            "body": [
+              0.6904151,
+              -2.779098,
+              -97.8533448
+            ]
+          }
+        },
+        {
+          "tick": 303,
+          "age": 3,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.8638133,
+            -2.467934,
+            -97.2234563
+          ],
+          "body": [
+            -0.0267518,
+            -2.8170949,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.5869929,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_R",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.9105127,
+              -2.6795037,
+              -97.3187401
+            ],
+            "body": [
+              0.6890374,
+              -2.7807808,
+              -97.8528303
+            ]
+          }
+        },
+        {
+          "tick": 304,
+          "age": 4,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.8400535,
+            -2.4231029,
+            -97.2402464
+          ],
+          "body": [
+            -0.0267518,
+            -2.8172731,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.57794496,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_R",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.8781566,
+              -2.6405909,
+              -97.3255029
+            ],
+            "body": [
+              0.6877118,
+              -2.7825973,
+              -97.8523666
+            ]
+          }
+        },
+        {
+          "tick": 305,
+          "age": 5,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.8131109,
+            -2.3720317,
+            -97.2587733
+          ],
+          "body": [
+            -0.0267518,
+            -2.8175121,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.57465659,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_R",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.8414565,
+              -2.5953362,
+              -97.3319385
+            ],
+            "body": [
+              0.6864555,
+              -2.7845125,
+              -97.8519551
+            ]
+          }
+        },
+        {
+          "tick": 306,
+          "age": 6,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7845983,
+            -2.3176454,
+            -97.2778273
+          ],
+          "body": [
+            -0.0267518,
+            -2.8178002,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.57741291,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.8026145,
+              -2.5459824,
+              -97.3374859
+            ],
+            "body": [
+              0.4333635,
+              -2.7917595,
+              -97.7071519
+            ]
+          }
+        },
+        {
+          "tick": 307,
+          "age": 7,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7561231,
+            -2.2629157,
+            -97.296338
+          ],
+          "body": [
+            -0.0267518,
+            -2.8181272,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.57587639,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.7638277,
+              -2.4950454,
+              -97.3419232
+            ],
+            "body": [
+              0.4336075,
+              -2.7936022,
+              -97.7072341
+            ]
+          }
+        },
+        {
+          "tick": 308,
+          "age": 8,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7292836,
+            -2.2108957,
+            -97.3133601
+          ],
+          "body": [
+            -0.0267518,
+            -2.8184841,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.58277679,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.7272785,
+              -2.4454129,
+              -97.345286
+            ],
+            "body": [
+              0.4340034,
+              -2.795409,
+              -97.7073927
+            ]
+          }
+        },
+        {
+          "tick": 309,
+          "age": 9,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7056672,
+            -2.164738,
+            -97.3280361
+          ],
+          "body": [
+            -0.0267518,
+            -2.8188631,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.59570698,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.6951299,
+              -2.4003699,
+              -97.3477379
+            ],
+            "body": [
+              0.434545,
+              -2.7971582,
+              -97.7076286
+            ]
+          }
+        },
+        {
+          "tick": 310,
+          "age": 10,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6868517,
+            -2.127687,
+            -97.3395509
+          ],
+          "body": [
+            -0.0267518,
+            -2.8192576,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.6106578,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.6695265,
+              -2.3635335,
+              -97.3494434
+            ],
+            "body": [
+              0.4352237,
+              -2.7988307,
+              -97.7079424
+            ]
+          }
+        },
+        {
+          "tick": 311,
+          "age": 11,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6744089,
+            -2.1030439,
+            -97.3470889
+          ],
+          "body": [
+            -0.0267518,
+            -2.8196616,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.62300193,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.6526001,
+              -2.3387012,
+              -97.350487
+            ],
+            "body": [
+              0.4360286,
+              -2.8004084,
+              -97.7083343
+            ]
+          }
+        },
+        {
+          "tick": 312,
+          "age": 12,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "body": [
+            -0.0267518,
+            -2.8200702,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.62852885,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.6464824,
+              -2.3296311,
+              -97.3508524
+            ],
+            "body": [
+              0.4369466,
+              -2.8018746,
+              -97.7088039
+            ]
+          }
+        }
+      ],
+      "rows": [
+        {
+          "tick": 312,
+          "age": 12,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "body": [
+            -0.0267518,
+            -2.8200702,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.62852885,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.6464824,
+              -2.3296311,
+              -97.3508524
+            ],
+            "body": [
+              0.4369466,
+              -2.8018746,
+              -97.7088039
+            ]
+          }
+        },
+        {
+          "tick": 313,
+          "age": 13,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6751353,
+            -2.0927368,
+            -97.3417615
+          ],
+          "body": [
+            -0.0267518,
+            -2.820479,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.64176663,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.6479045,
+              -2.3276882,
+              -97.3329397
+            ],
+            "body": [
+              0.4336468,
+              -2.802337,
+              -97.7079952
+            ]
+          }
+        },
+        {
+          "tick": 314,
+          "age": 14,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6887963,
+            -2.0883162,
+            -97.3204835
+          ],
+          "body": [
+            -0.0267518,
+            -2.8208845,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.67042802,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 1,
+            "partFace": 259,
+            "bar": [
+              0.6504411,
+              -2.3196762,
+              -97.2835969
+            ],
+            "body": [
+              0.1055432,
+              -2.6436747,
+              -97.5017367
+            ]
+          }
+        },
+        {
+          "tick": 315,
+          "age": 15,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7078747,
+            -2.0801272,
+            -97.2904361
+          ],
+          "body": [
+            -0.0267518,
+            -2.8212834,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.70485196,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 0,
+            "partFace": 259,
+            "bar": [
+              0.6572064,
+              -2.301693,
+              -97.2243838
+            ],
+            "body": [
+              0.0811491,
+              -2.6339249,
+              -97.4580421
+            ]
+          }
+        },
+        {
+          "tick": 316,
+          "age": 16,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7292045,
+            -2.068304,
+            -97.2569039
+          ],
+          "body": [
+            -0.0267518,
+            -2.8216731,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.7455455,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 0,
+            "partFace": 259,
+            "bar": [
+              0.6634213,
+              -2.2737181,
+              -97.1594402
+            ],
+            "body": [
+              0.0532016,
+              -2.6224585,
+              -97.4081373
+            ]
+          }
+        },
+        {
+          "tick": 317,
+          "age": 17,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7494388,
+            -2.05471,
+            -97.2256409
+          ],
+          "body": [
+            -0.0267518,
+            -2.8220513,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.78516926,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 0,
+            "partFace": 259,
+            "bar": [
+              0.6693389,
+              -2.2410707,
+              -97.1036768
+            ],
+            "body": [
+              0.0283513,
+              -2.6123977,
+              -97.3639495
+            ]
+          }
+        },
+        {
+          "tick": 318,
+          "age": 18,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7651114,
+            -2.0427843,
+            -97.2020472
+          ],
+          "body": [
+            -0.0267518,
+            -2.822416,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.81607313,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 0,
+            "partFace": 259,
+            "bar": [
+              0.6739503,
+              -2.212815,
+              -97.0649313
+            ],
+            "body": [
+              0.0105126,
+              -2.6055553,
+              -97.3324774
+            ]
+          }
+        },
+        {
+          "tick": 319,
+          "age": 19,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7727053,
+            -2.0366223,
+            -97.1908604
+          ],
+          "body": [
+            -0.0267518,
+            -2.8227658,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.83138089,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 0,
+            "partFace": 259,
+            "bar": [
+              0.6762066,
+              -2.1984687,
+              -97.0476289
+            ],
+            "body": [
+              0.0022686,
+              -2.6031138,
+              -97.3183023
+            ]
+          }
+        },
+        {
+          "tick": 320,
+          "age": 20,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7667075,
+            -2.0427957,
+            -97.198434
+          ],
+          "body": [
+            -0.0267518,
+            -2.8230992,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.82117838,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 0,
+            "partFace": 259,
+            "bar": [
+              0.6716714,
+              -2.2072186,
+              -97.0571727
+            ],
+            "body": [
+              0.0058056,
+              -2.606076,
+              -97.3252574
+            ]
+          }
+        },
+        {
+          "tick": 321,
+          "age": 21,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7434837,
+            -2.0662209,
+            -97.2282083
+          ],
+          "body": [
+            -0.0267518,
+            -2.823415,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.7788891,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 0,
+            "partFace": 259,
+            "bar": [
+              0.6546656,
+              -2.241374,
+              -97.0960935
+            ],
+            "body": [
+              0.0211348,
+              -2.6144298,
+              -97.3532633
+            ]
+          }
+        },
+        {
+          "tick": 322,
+          "age": 22,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7068369,
+            -2.1020795,
+            -97.275978
+          ],
+          "body": [
+            -0.0267518,
+            -2.8237122,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.71094853,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 0,
+            "partFace": 259,
+            "bar": [
+              0.6281554,
+              -2.2941418,
+              -97.1622113
+            ],
+            "body": [
+              0.0473502,
+              -2.6277412,
+              -97.4005904
+            ]
+          }
+        },
+        {
+          "tick": 323,
+          "age": 23,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.660736,
+            -2.1448475,
+            -97.3371248
+          ],
+          "body": [
+            -0.0267518,
+            -2.8239901,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.62461449,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 0,
+            "partFace": 259,
+            "bar": [
+              0.5950233,
+              -2.3563571,
+              -97.2536554
+            ],
+            "body": [
+              0.0833968,
+              -2.6455185,
+              -97.465238
+            ]
+          }
+        },
+        {
+          "tick": 324,
+          "age": 24,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6090878,
+            -2.189037,
+            -97.4062983
+          ],
+          "body": [
+            -0.0267518,
+            -2.8250601,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.52687609,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.557762,
+              -2.416573,
+              -97.3661168
+            ],
+            "body": [
+              0.4037662,
+              -2.7995918,
+              -97.6935009
+            ]
+          }
+        },
+        {
+          "tick": 325,
+          "age": 25,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.5557443,
+            -2.2300019,
+            -97.4772867
+          ],
+          "body": [
+            -0.0267518,
+            -2.8267243,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.41082758,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.5188705,
+              -2.4634302,
+              -97.4904437
+            ],
+            "body": [
+              0.40507,
+              -2.8018532,
+              -97.6936643
+            ]
+          }
+        },
+        {
+          "tick": 326,
+          "age": 26,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.504485,
+            -2.2647571,
+            -97.543597
+          ],
+          "body": [
+            -0.0267518,
+            -2.8288019,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.3329169,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 1,
+            "partFace": 92,
+            "bar": [
+              0.4810119,
+              -2.4914701,
+              -97.6100005
+            ],
+            "body": [
+              0.4062665,
+              -2.8048701,
+              -97.6938289
+            ]
+          }
+        },
+        {
+          "tick": 327,
+          "age": 27,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.4589313,
+            -2.2921802,
+            -97.5996263
+          ],
+          "body": [
+            -0.0267518,
+            -2.83113,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.30810855,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 1,
+            "partFace": 327,
+            "bar": [
+              0.4477914,
+              -2.4984767,
+              -97.7165743
+            ],
+            "body": [
+              0.2115425,
+              -2.6814024,
+              -97.7917777
+            ]
+          }
+        },
+        {
+          "tick": 328,
+          "age": 28,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.4224671,
+            -2.3122772,
+            -97.6416531
+          ],
+          "body": [
+            -0.0267518,
+            -2.8335643,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.27521054,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 1,
+            "partFace": 332,
+            "bar": [
+              0.4215381,
+              -2.4923053,
+              -97.7964053
+            ],
+            "body": [
+              0.2230437,
+              -2.6736871,
+              -97.8550692
+            ]
+          }
+        },
+        {
+          "tick": 329,
+          "age": 29,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.398273,
+            -2.3250067,
+            -97.6678203
+          ],
+          "body": [
+            -0.0267518,
+            -2.8359788,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.26283134,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 1,
+            "partFace": 332,
+            "bar": [
+              0.4044263,
+              -2.4828117,
+              -97.8450742
+            ],
+            "body": [
+              0.2250004,
+              -2.6683141,
+              -97.8948289
+            ]
+          }
+        },
+        {
+          "tick": 330,
+          "age": 30,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.3894888,
+            -2.3295595,
+            -97.6769414
+          ],
+          "body": [
+            -0.0267518,
+            -2.8382661,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.26048902,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 1,
+            "partFace": 332,
+            "bar": [
+              0.3982928,
+              -2.4783957,
+              -97.861683
+            ],
+            "body": [
+              0.2207781,
+              -2.6622544,
+              -97.9120718
+            ]
+          }
+        },
+        {
+          "tick": 331,
+          "age": 31,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.3919433,
+            -2.3276275,
+            -97.6743927
+          ],
+          "body": [
+            -0.0267518,
+            -2.8403366,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.2643703,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 1,
+            "partFace": 332,
+            "bar": [
+              0.4004517,
+              -2.4781432,
+              -97.8577825
+            ],
+            "body": [
+              0.2206473,
+              -2.6647902,
+              -97.9099832
+            ]
+          }
+        },
+        {
+          "tick": 332,
+          "age": 32,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.3989337,
+            -2.3221242,
+            -97.6670954
+          ],
+          "body": [
+            -0.0267518,
+            -2.8421178,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.27235251,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 1,
+            "partFace": 332,
+            "bar": [
+              0.4066017,
+              -2.4773362,
+              -97.8465658
+            ],
+            "body": [
+              0.2217781,
+              -2.6697235,
+              -97.9013675
+            ]
+          }
+        },
+        {
+          "tick": 333,
+          "age": 33,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.4099053,
+            -2.3134804,
+            -97.6555282
+          ],
+          "body": [
+            -0.0267518,
+            -2.8435541,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.28408886,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 1,
+            "partFace": 332,
+            "bar": [
+              0.4162579,
+              -2.4757991,
+              -97.8286508
+            ],
+            "body": [
+              0.2239471,
+              -2.6766567,
+              -97.8867821
+            ]
+          }
+        },
+        {
+          "tick": 334,
+          "age": 34,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.4243073,
+            -2.3021132,
+            -97.6401374
+          ],
+          "body": [
+            -0.0267518,
+            -2.8446053,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.2993059,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 1,
+            "partFace": 332,
+            "bar": [
+              0.4289388,
+              -2.4732623,
+              -97.8045931
+            ],
+            "body": [
+              0.2268852,
+              -2.6851534,
+              -97.8667265
+            ]
+          }
+        },
+        {
+          "tick": 335,
+          "age": 35,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.4415898,
+            -2.2884234,
+            -97.6213673
+          ],
+          "body": [
+            -0.0267518,
+            -2.8452457,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.31804984,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 1,
+            "partFace": 332,
+            "bar": [
+              0.4441622,
+              -2.4694088,
+              -97.7749802
+            ],
+            "body": [
+              0.2223409,
+              -2.6853282,
+              -97.8479857
+            ]
+          }
+        },
+        {
+          "tick": 336,
+          "age": 36,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.4612017,
+            -2.2727971,
+            -97.5996859
+          ],
+          "body": [
+            -0.0267518,
+            -2.8454638,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.34120014,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_upper_mesh_L",
+            "barFace": 1,
+            "partFace": 332,
+            "bar": [
+              0.461442,
+              -2.4639246,
+              -97.7405027
+            ],
+            "body": [
+              0.2123863,
+              -2.679474,
+              -97.8295378
+            ]
+          }
+        },
+        {
+          "tick": 337,
+          "age": 37,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.4825879,
+            -2.255612,
+            -97.5756044
+          ],
+          "body": [
+            -0.0267518,
+            -2.8452606,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.36595522,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 1,
+            "partFace": 110,
+            "bar": [
+              0.4802867,
+              -2.456557,
+              -97.7019966
+            ],
+            "body": [
+              0.4128927,
+              -2.8162126,
+              -97.6965979
+            ]
+          }
+        },
+        {
+          "tick": 338,
+          "age": 38,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.5051875,
+            -2.2372481,
+            -97.5496905
+          ],
+          "body": [
+            -0.0267518,
+            -2.8446488,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.37655127,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 1,
+            "partFace": 92,
+            "bar": [
+              0.5001982,
+              -2.4471655,
+              -97.6604558
+            ],
+            "body": [
+              0.4090761,
+              -2.8109267,
+              -97.6945939
+            ]
+          }
+        },
+        {
+          "tick": 339,
+          "age": 39,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.5284328,
+            -2.2181012,
+            -97.5225734
+          ],
+          "body": [
+            -0.0267518,
+            -2.8436522,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.39390793,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 1,
+            "partFace": 110,
+            "bar": [
+              0.5206729,
+              -2.4357696,
+              -97.6170166
+            ],
+            "body": [
+              0.4082543,
+              -2.8052428,
+              -97.6945733
+            ]
+          }
+        },
+        {
+          "tick": 340,
+          "age": 40,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.5517488,
+            -2.1985957,
+            -97.4949429
+          ],
+          "body": [
+            -0.0267518,
+            -2.8423041,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.41731773,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 1,
+            "partFace": 110,
+            "bar": [
+              0.5412026,
+              -2.4225767,
+              -97.5729207
+            ],
+            "body": [
+              0.407278,
+              -2.7986338,
+              -97.694573
+            ]
+          }
+        },
+        {
+          "tick": 341,
+          "age": 41,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.5745532,
+            -2.1791959,
+            -97.4675413
+          ],
+          "body": [
+            -0.0267518,
+            -2.840647,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.44519294,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 1,
+            "partFace": 110,
+            "bar": [
+              0.5612755,
+              -2.4079926,
+              -97.5294685
+            ],
+            "body": [
+              0.4061545,
+              -2.7912214,
+              -97.6946046
+            ]
+          }
+        },
+        {
+          "tick": 342,
+          "age": 42,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.5962571,
+            -2.1604119,
+            -97.4411517
+          ],
+          "body": [
+            -0.0267518,
+            -2.8387314,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.47544432,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 1,
+            "partFace": 110,
+            "bar": [
+              0.5803771,
+              -2.3926082,
+              -97.4879698
+            ],
+            "body": [
+              0.4048936,
+              -2.7831521,
+              -97.6946779
+            ]
+          }
+        },
+        {
+          "tick": 343,
+          "age": 43,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6162664,
+            -2.142801,
+            -97.4165846
+          ],
+          "body": [
+            -0.0267518,
+            -2.8366153,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.50557694,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.5989078,
+              -2.3760703,
+              -97.452719
+            ],
+            "body": [
+              0.4035073,
+              -2.7745962,
+              -97.6948011
+            ]
+          }
+        },
+        {
+          "tick": 344,
+          "age": 44,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6339827,
+            -2.1269628,
+            -97.3946638
+          ],
+          "body": [
+            -0.0267518,
+            -2.8355853,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.53635175,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.6146062,
+              -2.3616047,
+              -97.418938
+            ],
+            "body": [
+              0.4044799,
+              -2.76991,
+              -97.6960786
+            ]
+          }
+        },
+        {
+          "tick": 345,
+          "age": 45,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6488057,
+            -2.1135288,
+            -97.3762153
+          ],
+          "body": [
+            -0.0267518,
+            -2.8356153,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.5655087,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.6277492,
+              -2.3488297,
+              -97.3907627
+            ],
+            "body": [
+              0.407929,
+              -2.7693734,
+              -97.6983699
+            ]
+          }
+        },
+        {
+          "tick": 346,
+          "age": 46,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.660134,
+            -2.1031474,
+            -97.3620568
+          ],
+          "body": [
+            -0.0267518,
+            -2.8366392,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.59089794,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.6378009,
+              -2.3386686,
+              -97.3693058
+            ],
+            "body": [
+              0.4121887,
+              -2.772747,
+              -97.7007201
+            ]
+          }
+        },
+        {
+          "tick": 347,
+          "age": 47,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6673679,
+            -2.0964657,
+            -97.3529913
+          ],
+          "body": [
+            -0.0267518,
+            -2.8395262,
+            -98.8428337
+          ],
+          "pose": "rest",
+          "gapM": 0.60994065,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.6442237,
+              -2.3320053,
+              -97.3556459
+            ],
+            "body": [
+              0.4172049,
+              -2.7789001,
+              -97.7031729
+            ]
+          }
+        },
+        {
+          "tick": 348,
+          "age": 48,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "body": [
+            -0.0267518,
+            -2.8438517,
+            -98.8428337
+          ],
+          "pose": "rest",
+          "gapM": 0.62070702,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.6464824,
+              -2.3296311,
+              -97.3508524
+            ],
+            "body": [
+              0.4225955,
+              -2.7871853,
+              -97.7055297
+            ]
+          }
+        },
+        {
+          "tick": 349,
+          "age": 49,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "body": [
+            -0.0267518,
+            -2.8492536,
+            -98.8428337
+          ],
+          "pose": "rest",
+          "gapM": 0.62729924,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.6464824,
+              -2.3296311,
+              -97.3508524
+            ],
+            "body": [
+              0.4278186,
+              -2.7970155,
+              -97.7075628
+            ]
+          }
+        },
+        {
+          "tick": 350,
+          "age": 50,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "body": [
+            -0.0267518,
+            -2.8554251,
+            -98.8428337
+          ],
+          "pose": "rest",
+          "gapM": 0.63475571,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.6464824,
+              -2.3296311,
+              -97.3508524
+            ],
+            "body": [
+              0.4326013,
+              -2.8079197,
+              -97.7091954
+            ]
+          }
+        },
+        {
+          "tick": 351,
+          "age": 51,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "body": [
+            -0.0267518,
+            -2.8621089,
+            -98.8428337
+          ],
+          "pose": "rest",
+          "gapM": 0.64283559,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.6464824,
+              -2.3296311,
+              -97.3508524
+            ],
+            "body": [
+              0.4368875,
+              -2.8195238,
+              -97.7104531
+            ]
+          }
+        }
+      ],
+      "firstTouch": null,
+      "firstActiveTouch": null,
+      "damageTicks": [],
+      "overlapTicks": [],
+      "activeOverlapTicks": [],
+      "hits": 0,
+      "minGapM": 0.26048902,
+      "minDriveGapM": 0.26048902,
+      "drawMaxHits": 0,
+      "drawIntersections": [],
+      "events": [],
+      "setbacks": 0
+    },
+    {
+      "name": "far control",
+      "station": {
+        "x": 0,
+        "z": -95.22,
+        "yaw": 0,
+        "pitch": 0
+      },
+      "bodyAtDraw": [
+        -0.0267518,
+        -2.8170673,
+        -98.8428337
+      ],
+      "drawTick": 300,
+      "swingTick": 312,
+      "checks": [
+        {
+          "label": "production pickup torch",
+          "pass": true
+        },
+        {
+          "label": "production pickup prybar",
+          "pass": true
+        },
+        {
+          "label": "production pickup key",
+          "pass": true
+        },
+        {
+          "label": "bar on belt; torch and key in hands",
+          "pass": true
+        },
+        {
+          "label": "no score on emergence",
+          "pass": true
+        },
+        {
+          "label": "deliberate draw",
+          "pass": true
+        },
+        {
+          "label": "draw never damages",
+          "pass": true
+        },
+        {
+          "label": "torch stays in other hand; key goes to belt",
+          "pass": true
+        },
+        {
+          "label": "deliberate use starts a swing",
+          "pass": true
+        },
+        {
+          "label": "trailing drag while held is suppressed",
+          "pass": true
+        },
+        {
+          "label": "opposite drag also suppressed",
+          "pass": true
+        },
+        {
+          "label": "duplicate click same tick rejected",
+          "pass": true
+        },
+        {
+          "label": "held E at 3 did not dispatch",
+          "pass": true
+        },
+        {
+          "label": "held E at 20 did not dispatch",
+          "pass": true
+        },
+        {
+          "label": "fresh click during recovery rejected",
+          "pass": true
+        },
+        {
+          "label": "held E at 38 did not dispatch",
+          "pass": true
+        },
+        {
+          "label": "bar in final scene during swing",
+          "pass": true
+        },
+        {
+          "label": "damage never without visible triangle contact",
+          "pass": true
+        },
+        {
+          "label": "no second damage",
+          "pass": true
+        }
+      ],
+      "input": [
+        {
+          "label": "pick up torch",
+          "action": "pickup",
+          "detail": "Picked up torch",
+          "tick": 0,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "pick up prybar",
+          "action": "pickup",
+          "detail": "Picked up prybar",
+          "tick": 0,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "pick up key",
+          "action": "pickup",
+          "detail": "Picked up key",
+          "tick": 0,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "draw from belt",
+          "action": "draw_prybar",
+          "detail": "Draw the pry bar",
+          "tick": 300,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "begin swing",
+          "action": "swing_prybar",
+          "detail": "Swing the pry bar",
+          "tick": 312,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "six-pixel drag and its click",
+          "action": "no_dispatch",
+          "tick": 312,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "opposite drag and its click",
+          "action": "no_dispatch",
+          "tick": 312,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "extra clean click",
+          "action": "recovering",
+          "detail": "Finish this swing first",
+          "tick": 312,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "OS repeat 3",
+          "action": "no_dispatch",
+          "tick": 314,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "OS repeat 20",
+          "action": "no_dispatch",
+          "tick": 331,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "extra recovery click",
+          "action": "recovering",
+          "detail": "Finish this swing first",
+          "tick": 336,
+          "hits": 0,
+          "delta": 0
+        },
+        {
+          "label": "OS repeat 38",
+          "action": "no_dispatch",
+          "tick": 349,
+          "hits": 0,
+          "delta": 0
+        }
+      ],
+      "drawRows": [
+        {
+          "tick": 300,
+          "age": 0,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.8998752,
+            -2.5357159,
+            -97.1971108
+          ],
+          "body": [
+            -0.0267518,
+            -2.8170673,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.61073748,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_R",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.9595913,
+              -2.73704,
+              -97.3063085
+            ],
+            "body": [
+              0.6932563,
+              -2.7762833,
+              -97.8545109
+            ]
+          }
+        },
+        {
+          "tick": 301,
+          "age": 1,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.8953332,
+            -2.5271912,
+            -97.2004882
+          ],
+          "body": [
+            -0.0267518,
+            -2.816976,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.60719638,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_R",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.9534125,
+              -2.7298827,
+              -97.3080266
+            ],
+            "body": [
+              0.6918274,
+              -2.7775857,
+              -97.8539066
+            ]
+          }
+        },
+        {
+          "tick": 302,
+          "age": 2,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.8827769,
+            -2.5036086,
+            -97.2097354
+          ],
+          "body": [
+            -0.0267518,
+            -2.8169908,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.59809474,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_R",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.936327,
+              -2.7099686,
+              -97.3125437
+            ],
+            "body": [
+              0.6904151,
+              -2.779098,
+              -97.8533448
+            ]
+          }
+        },
+        {
+          "tick": 303,
+          "age": 3,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.8638133,
+            -2.467934,
+            -97.2234563
+          ],
+          "body": [
+            -0.0267518,
+            -2.8170949,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.5869929,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_R",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.9105127,
+              -2.6795037,
+              -97.3187401
+            ],
+            "body": [
+              0.6890374,
+              -2.7807808,
+              -97.8528303
+            ]
+          }
+        },
+        {
+          "tick": 304,
+          "age": 4,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.8400535,
+            -2.4231029,
+            -97.2402464
+          ],
+          "body": [
+            -0.0267518,
+            -2.8172731,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.57794496,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_R",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.8781566,
+              -2.6405909,
+              -97.3255029
+            ],
+            "body": [
+              0.6877118,
+              -2.7825973,
+              -97.8523666
+            ]
+          }
+        },
+        {
+          "tick": 305,
+          "age": 5,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.8131109,
+            -2.3720317,
+            -97.2587733
+          ],
+          "body": [
+            -0.0267518,
+            -2.8175121,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.57465659,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_R",
+            "barFace": 0,
+            "partFace": 110,
+            "bar": [
+              0.8414565,
+              -2.5953362,
+              -97.3319385
+            ],
+            "body": [
+              0.6864555,
+              -2.7845125,
+              -97.8519551
+            ]
+          }
+        },
+        {
+          "tick": 306,
+          "age": 6,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7845983,
+            -2.3176454,
+            -97.2778273
+          ],
+          "body": [
+            -0.0267518,
+            -2.8178002,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.57741291,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.8026145,
+              -2.5459824,
+              -97.3374859
+            ],
+            "body": [
+              0.4333635,
+              -2.7917595,
+              -97.7071519
+            ]
+          }
+        },
+        {
+          "tick": 307,
+          "age": 7,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7561231,
+            -2.2629157,
+            -97.296338
+          ],
+          "body": [
+            -0.0267518,
+            -2.8181272,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.57587639,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.7638277,
+              -2.4950454,
+              -97.3419232
+            ],
+            "body": [
+              0.4336075,
+              -2.7936022,
+              -97.7072341
+            ]
+          }
+        },
+        {
+          "tick": 308,
+          "age": 8,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7292836,
+            -2.2108957,
+            -97.3133601
+          ],
+          "body": [
+            -0.0267518,
+            -2.8184841,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.58277679,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.7272785,
+              -2.4454129,
+              -97.345286
+            ],
+            "body": [
+              0.4340034,
+              -2.795409,
+              -97.7073927
+            ]
+          }
+        },
+        {
+          "tick": 309,
+          "age": 9,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.7056672,
+            -2.164738,
+            -97.3280361
+          ],
+          "body": [
+            -0.0267518,
+            -2.8188631,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.59570698,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.6951299,
+              -2.4003699,
+              -97.3477379
+            ],
+            "body": [
+              0.434545,
+              -2.7971582,
+              -97.7076286
+            ]
+          }
+        },
+        {
+          "tick": 310,
+          "age": 10,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6868517,
+            -2.127687,
+            -97.3395509
+          ],
+          "body": [
+            -0.0267518,
+            -2.8192576,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.6106578,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.6695265,
+              -2.3635335,
+              -97.3494434
+            ],
+            "body": [
+              0.4352237,
+              -2.7988307,
+              -97.7079424
+            ]
+          }
+        },
+        {
+          "tick": 311,
+          "age": 11,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6744089,
+            -2.1030439,
+            -97.3470889
+          ],
+          "body": [
+            -0.0267518,
+            -2.8196616,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.62300193,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.6526001,
+              -2.3387012,
+              -97.350487
+            ],
+            "body": [
+              0.4360286,
+              -2.8004084,
+              -97.7083343
+            ]
+          }
+        },
+        {
+          "tick": 312,
+          "age": 12,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.6699108,
+            -2.094107,
+            -97.3498002
+          ],
+          "body": [
+            -0.0267518,
+            -2.8200702,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0.62852885,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_chelicera_jaw_L",
+            "barFace": 0,
+            "partFace": 108,
+            "bar": [
+              0.6464824,
+              -2.3296311,
+              -97.3508524
+            ],
+            "body": [
+              0.4369466,
+              -2.8018746,
+              -97.7088039
+            ]
+          }
+        }
+      ],
+      "rows": [
+        {
+          "tick": 312,
+          "age": 12,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2404528,
+            -2.094107,
+            -95.7640913
+          ],
+          "body": [
+            -0.0267518,
+            -2.8200702,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L",
+            "scorpion_claw_movable_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 54,
+            "partFace": 242,
+            "bar": [
+              0.2299509,
+              -2.1727454,
+              -95.7695402
+            ],
+            "body": [
+              0.2299509,
+              -2.1727454,
+              -95.7695402
+            ]
+          }
+        },
+        {
+          "tick": 313,
+          "age": 13,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.243689,
+            -2.0927368,
+            -95.7550667
+          ],
+          "body": [
+            -0.0267518,
+            -2.820479,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L",
+            "scorpion_claw_movable_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 56,
+            "partFace": 241,
+            "bar": [
+              0.2277051,
+              -2.1576906,
+              -95.7538266
+            ],
+            "body": [
+              0.2277051,
+              -2.1576906,
+              -95.7538266
+            ]
+          }
+        },
+        {
+          "tick": 314,
+          "age": 14,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2520917,
+            -2.0883162,
+            -95.7312178
+          ],
+          "body": [
+            -0.0267518,
+            -2.8208845,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L",
+            "scorpion_claw_movable_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 490,
+            "partFace": 168,
+            "bar": [
+              0.2451651,
+              -2.1296909,
+              -95.7351683
+            ],
+            "body": [
+              0.2451651,
+              -2.1296909,
+              -95.7351683
+            ]
+          }
+        },
+        {
+          "tick": 315,
+          "age": 15,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2637503,
+            -2.0801272,
+            -95.6975888
+          ],
+          "body": [
+            -0.0267518,
+            -2.8212834,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L",
+            "scorpion_claw_movable_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 960,
+            "partFace": 177,
+            "bar": [
+              0.2677967,
+              -2.0651825,
+              -95.7147179
+            ],
+            "body": [
+              0.2677967,
+              -2.0651825,
+              -95.7147179
+            ]
+          }
+        },
+        {
+          "tick": 316,
+          "age": 16,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2767988,
+            -2.068304,
+            -95.6600508
+          ],
+          "body": [
+            -0.0267518,
+            -2.8216731,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L",
+            "scorpion_claw_movable_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 1711,
+            "partFace": 130,
+            "bar": [
+              0.320362,
+              -1.993463,
+              -95.7205303
+            ],
+            "body": [
+              0.320362,
+              -1.993463,
+              -95.7205303
+            ]
+          }
+        },
+        {
+          "tick": 317,
+          "age": 17,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2893028,
+            -2.05471,
+            -95.6249729
+          ],
+          "body": [
+            -0.0267518,
+            -2.8220513,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L",
+            "scorpion_claw_movable_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 1698,
+            "partFace": 130,
+            "bar": [
+              0.3456676,
+              -1.9975141,
+              -95.6971556
+            ],
+            "body": [
+              0.3456676,
+              -1.9975141,
+              -95.6971556
+            ]
+          }
+        },
+        {
+          "tick": 318,
+          "age": 18,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2991308,
+            -2.0427843,
+            -95.5984079
+          ],
+          "body": [
+            -0.0267518,
+            -2.822416,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L",
+            "scorpion_claw_movable_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 1539,
+            "partFace": 89,
+            "bar": [
+              0.3230478,
+              -2.0155705,
+              -95.6373159
+            ],
+            "body": [
+              0.3230478,
+              -2.0155705,
+              -95.6373159
+            ]
+          }
+        },
+        {
+          "tick": 319,
+          "age": 19,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.3039491,
+            -2.0366223,
+            -95.5857747
+          ],
+          "body": [
+            -0.0267518,
+            -2.8227658,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L",
+            "scorpion_claw_movable_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 1682,
+            "partFace": 129,
+            "bar": [
+              0.3772602,
+              -2.0035507,
+              -95.6641013
+            ],
+            "body": [
+              0.3772602,
+              -2.0035507,
+              -95.6641013
+            ]
+          }
+        },
+        {
+          "tick": 320,
+          "age": 20,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2998534,
+            -2.0427957,
+            -95.5945244
+          ],
+          "body": [
+            -0.0267518,
+            -2.8230992,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L",
+            "scorpion_claw_movable_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 960,
+            "partFace": 87,
+            "bar": [
+              0.3213787,
+              -2.0161945,
+              -95.6324717
+            ],
+            "body": [
+              0.3213787,
+              -2.0161945,
+              -95.6324717
+            ]
+          }
+        },
+        {
+          "tick": 321,
+          "age": 21,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2840976,
+            -2.0662209,
+            -95.6288408
+          ],
+          "body": [
+            -0.0267518,
+            -2.823415,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L",
+            "scorpion_claw_movable_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 1722,
+            "partFace": 130,
+            "bar": [
+              0.3370445,
+              -2.0011469,
+              -95.6897562
+            ],
+            "body": [
+              0.3370445,
+              -2.0011469,
+              -95.6897562
+            ]
+          }
+        },
+        {
+          "tick": 322,
+          "age": 22,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.259416,
+            -2.1020795,
+            -95.6837567
+          ],
+          "body": [
+            -0.0267518,
+            -2.8237122,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L",
+            "scorpion_claw_movable_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 960,
+            "partFace": 169,
+            "bar": [
+              0.2685662,
+              -2.0861758,
+              -95.7066664
+            ],
+            "body": [
+              0.2685662,
+              -2.0861758,
+              -95.7066664
+            ]
+          }
+        },
+        {
+          "tick": 323,
+          "age": 23,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2286094,
+            -2.1448475,
+            -95.753865
+          ],
+          "body": [
+            -0.0267518,
+            -2.8239901,
+            -98.8428337
+          ],
+          "pose": "hiss",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L",
+            "scorpion_claw_movable_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 706,
+            "partFace": 242,
+            "bar": [
+              0.2151837,
+              -2.1727989,
+              -95.7540092
+            ],
+            "body": [
+              0.2151837,
+              -2.1727989,
+              -95.7540092
+            ]
+          }
+        },
+        {
+          "tick": 324,
+          "age": 24,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.1942496,
+            -2.189037,
+            -95.8330604
+          ],
+          "body": [
+            -0.0267518,
+            -2.8250601,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L",
+            "scorpion_claw_movable_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 470,
+            "partFace": 269,
+            "bar": [
+              0.1736964,
+              -2.2325662,
+              -95.8296437
+            ],
+            "body": [
+              0.1736964,
+              -2.2325662,
+              -95.8296437
+            ]
+          }
+        },
+        {
+          "tick": 325,
+          "age": 25,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.1586572,
+            -2.2300019,
+            -95.9144118
+          ],
+          "body": [
+            -0.0267518,
+            -2.8267243,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 54,
+            "partFace": 383,
+            "bar": [
+              0.1450591,
+              -2.2821561,
+              -95.9231752
+            ],
+            "body": [
+              0.1450591,
+              -2.2821561,
+              -95.9231752
+            ]
+          }
+        },
+        {
+          "tick": 326,
+          "age": 26,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.1240176,
+            -2.2647571,
+            -95.9907314
+          ],
+          "body": [
+            -0.0267518,
+            -2.8288019,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 491,
+            "partFace": 497,
+            "bar": [
+              0.1160015,
+              -2.3001145,
+              -96.0087314
+            ],
+            "body": [
+              0.1160015,
+              -2.3001145,
+              -96.0087314
+            ]
+          }
+        },
+        {
+          "tick": 327,
+          "age": 27,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.0925668,
+            -2.2921802,
+            -96.0557334
+          ],
+          "body": [
+            -0.0267518,
+            -2.83113,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 746,
+            "partFace": 497,
+            "bar": [
+              0.085069,
+              -2.2973323,
+              -96.0687456
+            ],
+            "body": [
+              0.085069,
+              -2.2973323,
+              -96.0687456
+            ]
+          }
+        },
+        {
+          "tick": 328,
+          "age": 28,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.0667425,
+            -2.3122772,
+            -96.1050183
+          ],
+          "body": [
+            -0.0267518,
+            -2.8335643,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 960,
+            "partFace": 497,
+            "bar": [
+              0.0590337,
+              -2.2973716,
+              -96.1066998
+            ],
+            "body": [
+              0.0590337,
+              -2.2973716,
+              -96.1066998
+            ]
+          }
+        },
+        {
+          "tick": 329,
+          "age": 29,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.0492131,
+            -2.3250067,
+            -96.1360473
+          ],
+          "body": [
+            -0.0267518,
+            -2.8359788,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 960,
+            "partFace": 497,
+            "bar": [
+              0.0360371,
+              -2.3005887,
+              -96.1257552
+            ],
+            "body": [
+              0.0360371,
+              -2.3005887,
+              -96.1257552
+            ]
+          }
+        },
+        {
+          "tick": 330,
+          "age": 30,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.0427614,
+            -2.3295595,
+            -96.1469437
+          ],
+          "body": [
+            -0.0267518,
+            -2.8382661,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 960,
+            "partFace": 497,
+            "bar": [
+              0.0216224,
+              -2.2981115,
+              -96.1237519
+            ],
+            "body": [
+              0.0216224,
+              -2.2981115,
+              -96.1237519
+            ]
+          }
+        },
+        {
+          "tick": 331,
+          "age": 31,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.0445641,
+            -2.3276275,
+            -96.1438989
+          ],
+          "body": [
+            -0.0267518,
+            -2.8403366,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 1573,
+            "partFace": 498,
+            "bar": [
+              0.0195897,
+              -2.2789505,
+              -96.1074297
+            ],
+            "body": [
+              0.0195897,
+              -2.2789505,
+              -96.1074297
+            ]
+          }
+        },
+        {
+          "tick": 332,
+          "age": 32,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.0496894,
+            -2.3221242,
+            -96.1351899
+          ],
+          "body": [
+            -0.0267518,
+            -2.8421178,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 1681,
+            "partFace": 520,
+            "bar": [
+              0.0217867,
+              -2.2242644,
+              -96.0918475
+            ],
+            "body": [
+              0.0217867,
+              -2.2242644,
+              -96.0918475
+            ]
+          }
+        },
+        {
+          "tick": 333,
+          "age": 33,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.0577075,
+            -2.3134804,
+            -96.1214099
+          ],
+          "body": [
+            -0.0267518,
+            -2.8435541,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 1723,
+            "partFace": 520,
+            "bar": [
+              0.0154846,
+              -2.2292324,
+              -96.0471407
+            ],
+            "body": [
+              0.0154846,
+              -2.2292324,
+              -96.0471407
+            ]
+          }
+        },
+        {
+          "tick": 334,
+          "age": 34,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.0681849,
+            -2.3021132,
+            -96.1031201
+          ],
+          "body": [
+            -0.0267518,
+            -2.8446053,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 2763,
+            "partFace": 431,
+            "bar": [
+              0.0176768,
+              -2.1848877,
+              -96.0003352
+            ],
+            "body": [
+              0.0176768,
+              -2.1848877,
+              -96.0003352
+            ]
+          }
+        },
+        {
+          "tick": 335,
+          "age": 35,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.0806888,
+            -2.2884234,
+            -96.0808793
+          ],
+          "body": [
+            -0.0267518,
+            -2.8452457,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0,
+          "parts": [
+            "scorpion_claw_palm_mesh_L"
+          ],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 3842,
+            "partFace": 431,
+            "bar": [
+              0.0156329,
+              -2.141836,
+              -95.9358712
+            ],
+            "body": [
+              0.0156329,
+              -2.141836,
+              -95.9358712
+            ]
+          }
+        },
+        {
+          "tick": 336,
+          "age": 36,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.0947902,
+            -2.2727971,
+            -96.0552695
+          ],
+          "body": [
+            -0.0267518,
+            -2.8454638,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.03003024,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 4067,
+            "partFace": 347,
+            "bar": [
+              0.0301067,
+              -2.129848,
+              -95.9108451
+            ],
+            "body": [
+              0.0009862,
+              -2.1241195,
+              -95.906263
+            ]
+          }
+        },
+        {
+          "tick": 337,
+          "age": 37,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.1100664,
+            -2.255612,
+            -96.026916
+          ],
+          "body": [
+            -0.0267518,
+            -2.8452606,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.06264123,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 4137,
+            "partFace": 262,
+            "bar": [
+              0.0533903,
+              -2.0978732,
+              -95.886168
+            ],
+            "body": [
+              -0.0008552,
+              -2.0801405,
+              -95.8603438
+            ]
+          }
+        },
+        {
+          "tick": 338,
+          "age": 38,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.1261023,
+            -2.2372481,
+            -95.9965001
+          ],
+          "body": [
+            -0.0267518,
+            -2.8446488,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.08665151,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 4078,
+            "partFace": 261,
+            "bar": [
+              0.0678477,
+              -2.0777063,
+              -95.8726033
+            ],
+            "body": [
+              -0.0078647,
+              -2.0533969,
+              -95.838177
+            ]
+          }
+        },
+        {
+          "tick": 339,
+          "age": 39,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.1424899,
+            -2.2181012,
+            -95.9647648
+          ],
+          "body": [
+            -0.0267518,
+            -2.8436522,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.11171845,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 4108,
+            "partFace": 261,
+            "bar": [
+              0.0872371,
+              -2.053412,
+              -95.8520964
+            ],
+            "body": [
+              -0.0119019,
+              -2.0273983,
+              -95.8076469
+            ]
+          }
+        },
+        {
+          "tick": 340,
+          "age": 40,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.1588284,
+            -2.1985957,
+            -95.9325137
+          ],
+          "body": [
+            -0.0267518,
+            -2.8423041,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.13761743,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 4102,
+            "partFace": 261,
+            "bar": [
+              0.106558,
+              -2.0292671,
+              -95.8317691
+            ],
+            "body": [
+              -0.0169941,
+              -2.0027597,
+              -95.7772641
+            ]
+          }
+        },
+        {
+          "tick": 341,
+          "age": 41,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.1747215,
+            -2.1791959,
+            -95.9006029
+          ],
+          "body": [
+            -0.0267518,
+            -2.840647,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.16371909,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 3954,
+            "partFace": 261,
+            "bar": [
+              0.1254837,
+              -2.0052369,
+              -95.8121175
+            ],
+            "body": [
+              -0.0226788,
+              -1.9765812,
+              -95.7486302
+            ]
+          }
+        },
+        {
+          "tick": 342,
+          "age": 42,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.1897763,
+            -2.1604119,
+            -95.8699301
+          ],
+          "body": [
+            -0.0267518,
+            -2.8387314,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.18960059,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 3955,
+            "partFace": 165,
+            "bar": [
+              0.1433294,
+              -1.9832678,
+              -95.7932602
+            ],
+            "body": [
+              -0.0318181,
+              -1.9509984,
+              -95.7282186
+            ]
+          }
+        },
+        {
+          "tick": 343,
+          "age": 43,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2036009,
+            -2.142801,
+            -95.8414205
+          ],
+          "body": [
+            -0.0267518,
+            -2.8366153,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.21736488,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 3946,
+            "partFace": 165,
+            "bar": [
+              0.1596343,
+              -1.9638841,
+              -95.7756979
+            ],
+            "body": [
+              -0.0489093,
+              -1.9290615,
+              -95.7252557
+            ]
+          }
+        },
+        {
+          "tick": 344,
+          "age": 44,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2158025,
+            -2.1269628,
+            -95.8160137
+          ],
+          "body": [
+            -0.0267518,
+            -2.8355853,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.25475078,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 3947,
+            "partFace": 165,
+            "bar": [
+              0.1739527,
+              -1.9475744,
+              -95.7599844
+            ],
+            "body": [
+              -0.0719103,
+              -1.9099916,
+              -95.7048766
+            ]
+          }
+        },
+        {
+          "tick": 345,
+          "age": 45,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2259865,
+            -2.1135288,
+            -95.7946512
+          ],
+          "body": [
+            -0.0267518,
+            -2.8356153,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.29853602,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 3915,
+            "partFace": 165,
+            "bar": [
+              0.1858513,
+              -1.934811,
+              -95.7467242
+            ],
+            "body": [
+              -0.1045183,
+              -1.900642,
+              -95.6863778
+            ]
+          }
+        },
+        {
+          "tick": 346,
+          "age": 46,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.233756,
+            -2.1031474,
+            -95.7782674
+          ],
+          "body": [
+            -0.0267518,
+            -2.8366392,
+            -98.8428337
+          ],
+          "pose": "strike",
+          "gapM": 0.34367614,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 3469,
+            "partFace": 165,
+            "bar": [
+              0.1874801,
+              -1.9701753,
+              -95.7260533
+            ],
+            "body": [
+              -0.1459782,
+              -1.9033009,
+              -95.6765893
+            ]
+          }
+        },
+        {
+          "tick": 347,
+          "age": 47,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2387117,
+            -2.0964657,
+            -95.7677815
+          ],
+          "body": [
+            -0.0267518,
+            -2.8395262,
+            -98.8428337
+          ],
+          "pose": "rest",
+          "gapM": 0.36453043,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 3469,
+            "partFace": 165,
+            "bar": [
+              0.1929166,
+              -1.9621301,
+              -95.7187296
+            ],
+            "body": [
+              -0.1640773,
+              -1.9135649,
+              -95.6632391
+            ]
+          }
+        },
+        {
+          "tick": 348,
+          "age": 48,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2404528,
+            -2.094107,
+            -95.7640913
+          ],
+          "body": [
+            -0.0267518,
+            -2.8438517,
+            -98.8428337
+          ],
+          "pose": "rest",
+          "gapM": 0.36506155,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 3469,
+            "partFace": 165,
+            "bar": [
+              0.1948277,
+              -1.9593118,
+              -95.7161542
+            ],
+            "body": [
+              -0.1637777,
+              -1.932116,
+              -95.6534445
+            ]
+          }
+        },
+        {
+          "tick": 349,
+          "age": 49,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2404528,
+            -2.094107,
+            -95.7640913
+          ],
+          "body": [
+            -0.0267518,
+            -2.8492536,
+            -98.8428337
+          ],
+          "pose": "rest",
+          "gapM": 0.34989638,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 3469,
+            "partFace": 165,
+            "bar": [
+              0.1948277,
+              -1.9593118,
+              -95.7161542
+            ],
+            "body": [
+              -0.1477686,
+              -1.9566367,
+              -95.645104
+            ]
+          }
+        },
+        {
+          "tick": 350,
+          "age": 50,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2404528,
+            -2.094107,
+            -95.7640913
+          ],
+          "body": [
+            -0.0267518,
+            -2.8554251,
+            -98.8428337
+          ],
+          "pose": "rest",
+          "gapM": 0.32435519,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 3469,
+            "partFace": 165,
+            "bar": [
+              0.1948277,
+              -1.9593118,
+              -95.7161542
+            ],
+            "body": [
+              -0.1185194,
+              -1.9851079,
+              -95.6364392
+            ]
+          }
+        },
+        {
+          "tick": 351,
+          "age": 51,
+          "hits": 0,
+          "barInDrawTree": true,
+          "bar": [
+            0.2404528,
+            -2.094107,
+            -95.7640913
+          ],
+          "body": [
+            -0.0267518,
+            -2.8621089,
+            -98.8428337
+          ],
+          "pose": "rest",
+          "gapM": 0.29287889,
+          "parts": [],
+          "closest": {
+            "part": "scorpion_claw_palm_mesh_L",
+            "barFace": 3469,
+            "partFace": 165,
+            "bar": [
+              0.1948277,
+              -1.9593118,
+              -95.7161542
+            ],
+            "body": [
+              -0.080116,
+              -2.0122775,
+              -95.6302552
+            ]
+          }
+        }
+      ],
+      "firstTouch": 312,
+      "firstActiveTouch": 320,
+      "damageTicks": [],
+      "overlapTicks": [
+        312,
+        313,
+        314,
+        315,
+        316,
+        317,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        326,
+        327,
+        328,
+        329,
+        330,
+        331,
+        332,
+        333,
+        334,
+        335
+      ],
+      "activeOverlapTicks": [
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        326,
+        327,
+        328,
+        329,
+        330
+      ],
+      "hits": 0,
+      "minGapM": 0,
+      "minDriveGapM": 0,
+      "drawMaxHits": 0,
+      "drawIntersections": [],
+      "events": [],
+      "setbacks": 0
+    }
+  ],
+  "inputs": {
+    "src/core/engine.ts": "45fd5e3b4dc442386ec25bdc4183c77e60f1a3210397f1921aecd11746d045ab",
+    "src/scenes/blockout.ts": "cca5833e089433cf0d43b8f74eddce53f133d8cfb57bfb81e1e538a154eadb67",
+    "src/walk/live-step.ts": "11d377c1da7ba168eaddac6172e2251f16e9104fcb848fee2af260b911d56a28",
+    "src/ui/desktop-controls.ts": "2ce94727fbeff46cd3c03503f340c770f4f92e7d1d2c4953f0f6600c4ab02643",
+    "src/creatures/scorpion.ts": "23c2cdf11fccf5bb673cc8271e3839f1936ff113c519335e403d8fa429a123c5",
+    "src/hands/models.ts": "d250aff0d7924fc0af751180b670c1cb8e5437149f3fd061fc3e8492d289e042",
+    "public/assets/creatures/scorpion/scorpion.glb": "9271b7daecd1cd89485c83a8eb1481fdc589cea91db91df8dcbcd9f3e85c15c8",
+    "public/assets/tools/prybar/prybar.glb": "7d78c41f3bad78d1606cc04ff7581f6aecf89ac0db0be366bb6369233f028356",
+    "world/layout.json": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e",
+    "config/showcase.json": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+    "guard/desktop-prybar-guard-original.ts": "743b5549a637d159721ae001beb99830dcbcd5e4500dc3ff39bba14d4e1aeda6",
+    "integration.mjs": "371a8f4fb2393c95af21459d3680d82a044da8e3a8983756828ef6dd0416d462"
+  }
+}

@@ -21,7 +21,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Prove a visible desktop draw and full swing; compare bar contact with damage on the same ticks. Left bypass, torches, grips, slab, oil, key, locked lid, carried mask, blade timing and escape remain open. No burial barrier.
+  - (11) Desktop swing: verify hand, hit and miss at player eye level. Keep the burial route open. Torches, grips, slab, oil, key, locked lid, carried mask, blade timing and escape remain open.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -700,6 +700,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 6, Status 197: 3830 emergence, 3831 burial return, 3815 standing gallery, Look Pick and silent Preview 03. All predate the static reach test; none shows a hit.
   - Near kings and painted pillars are visible; far bays are black. Only the reach report is new.
 
+- Dec 6, Status 198: no new pictures or video. The written report compares recorded poses, not pixels. Status 197 holds the latest gallery views, Look Pick and silent Preview 03.
+
 ## Clock
 
 Last tick of `npm run clock`.
@@ -1283,7 +1285,7 @@ none
 
 ## Last report block
 
-Status 197: `out/status/status.txt`. No mesh contact in 24 fixed comparisons; no visible swing proved. 41.91/36 graphics hours; no extension. Clock cutoff 9:43 PM MT.
+Status 198: `out/status/status.txt`. Fixed trial: fresh claw contact scored once; starting in contact and a side miss scored zero. Not installed. 41.91/72 hours used, 30.09 left at 10:05 PM MT.
 
 ## Push log
 
@@ -4078,6 +4080,39 @@ Status 197: `out/status/status.txt`. No mesh contact in 24 fixed comparisons; no
   - 10:05 PM MT: compaction, the seven-hundred-and-fifty-fifth; 754 logged, fetch attempted, authorization staged and checks run before reading. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC.
 - Removed only the verified duplicate plan fragment in Status 197 scratch; 245,760 bytes freed. Originals, reports and unpushed work preserved.
 - Brandon answered the graphics review: 36 more hours, 72 cumulative; work continues across all units. No idle time counted. Start check: ten passes and one note. Picture check: four passes.
+  - 10:07 PM MT: compaction, the seven-hundred-and-fifty-sixth; update, 755 log/fetch, targeted reads and authorization submission preceded recovery. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:08 PM MT: compaction, the seven-hundred-and-fifty-seventh; update, 756 log/fetch, authorization readback and code inspection preceded reading. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:10 PM MT: compaction, the seven-hundred-and-fifty-eighth; update, 757 log/fetch and targeted code reads preceded recovery. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:11 PM MT: compaction, the seven-hundred-and-fifty-ninth; after 758 log/fetch and rig inspection. Part A/card/remainder first on resumption; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:12 PM MT: compaction, the seven-hundred-and-sixtieth; update, 759 log/fetch and code inspection preceded recovery. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:14 PM MT: compaction, the seven-hundred-and-sixty-first; update, 760 log/fetch, targeted reads and incomplete candidate copies preceded reading. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:15 PM MT: compaction, the seven-hundred-and-sixty-second; 761 log/fetch, targeted reads, update and verified scratch-copy removal preceded reading. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:16 PM MT: compaction, the seven-hundred-and-sixty-third; 762 log/fetch and targeted reads preceded recovery. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:18 PM MT: compaction, the seven-hundred-and-sixty-fourth; 763 log/fetch and source reads preceded recovery. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:19 PM MT: compaction, the seven-hundred-and-sixty-fifth; Part A/card/remainder first, in order. Four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC.
+- Two earlier scratch copies were removed after matching their originals over every copied byte: 120,899 and 36,864 bytes; 312 allocated 512-byte blocks in total. No removal repeated.
+  - 10:20 PM MT: compaction, the seven-hundred-and-sixty-sixth; Part A/card/remainder in order. Four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC. The 765 log/fetch and source reads preceded this reading.
+  - 10:22 PM MT: compaction, the seven-hundred-and-sixty-seventh; 766 logged/fetched; candidate written before reading. Part A/card/remainder in order. Four picture checks passed; exits 0/0/0; 39,824 folded bytes, 23,797/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:24 PM MT: compaction, the seven-hundred-and-sixty-eighth; 767 logged/fetched, source read and candidate types corrected before reading. Part A/card/remainder in order; four picture checks passed; exits 0/0/0; 39,824 folded bytes, 23,797/24,000. Auxiliary appends failed: ENOSPC.
+  - 10:25 PM MT: compaction, the seven-hundred-and-sixty-ninth; Part A/card/remainder read in order. Four picture checks passed; exits 0/0/0; 39,824 folded bytes, 23,797/24,000. Auxiliary log appends failed: ENOSPC.
+  - 10:27 PM MT: compaction, the seven-hundred-and-seventieth; 769 was logged, main checked and adapter anchors tested before recovery. Part A/card/remainder read in order; four picture checks passed, exits 0/0/0. Auxiliary appends failed: ENOSPC.
+  - 10:28 PM MT: compaction, the seven-hundred-and-seventy-first; Part A/card/remainder read in order. Four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Auxiliary appends failed: ENOSPC. Fixed-station checker written before reading.
+  - 10:30 PM MT: compaction, the seven-hundred-and-seventy-second; 771 log/fetch and swing trials preceded recovery. Part A/card/remainder read in order; four picture checks passed, exits 0/0/0. Auxiliary appends failed: ENOSPC.
+  - 10:31 PM MT: compaction, the seven-hundred-and-seventy-third; 772 log/fetch and trial collection preceded reading. Part A/card/remainder read in order. Four picture checks passed; 23,797/24,000 bytes. Auxiliary appends failed: ENOSPC.
+  - 10:33 PM MT: compaction, the seven-hundred-and-seventy-fourth; 773 log/fetch and trial collection preceded reading. Part A/card/remainder read in order; four picture checks passed. Auxiliary appends failed: ENOSPC.
+  - 10:34 PM MT: compaction, the seven-hundred-and-seventy-fifth; 774 log/fetch, targeted reads and trace preservation started before reading. Part A/card/remainder completed; four picture checks passed; 23,797/24,000 bytes. Auxiliary appends failed: ENOSPC.
+  - 10:35 PM MT: compaction, the seven-hundred-and-seventy-sixth; 775 logged, preserved traces collected, guard write failed before reading. Part A/card/remainder completed; four picture checks passed; 23,797/24,000 bytes. Two auxiliary appends failed.
+  - 10:37 PM MT: compaction, the seven-hundred-and-seventy-seventh; 776 log/fetch, targeted reads and scratch preparation preceded reading. Part A/card/remainder completed; four picture checks passed; 23,797/24,000 bytes. Two auxiliary appends failed.
+  - 10:38 PM MT: compaction, the seven-hundred-and-seventy-eighth; 777 logged, guard prepared and runs launched before reading. Part A/card/remainder completed; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Two auxiliary appends failed.
+  - 10:40 PM MT: compaction, the seven-hundred-and-seventy-ninth; 778 logged, runs collected, comparisons inspected before reading. Part A/card/remainder completed; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Two auxiliary appends failed.
+  - 10:41 PM MT: compaction, the seven-hundred-and-eightieth; 779 logged, collection finished, comparison checker written before reading. Part A/card/remainder completed; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Two auxiliary appends failed.
+  - 10:43 PM MT: compaction, the seven-hundred-and-eighty-first; 780 logged and stored comparisons verified. Part A/card/remainder completed; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Two auxiliary appends failed.
+  - 10:45 PM MT: compaction, the seven-hundred-and-eighty-second; 781 logged, report and status drafted before recovery. Part A/card/remainder completed; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Two auxiliary appends failed.
+  - 10:47 PM MT: compaction, the seven-hundred-and-eighty-third; 782 logged and fetched, report commit prepared. Part A/card/remainder completed; four picture checks passed; exits 0/0/0; 39,824 folded bytes; 23,797/24,000. Two auxiliary appends failed.
+- Dec 6, Status 198: three guarded fixed-position runs, five cases. Original near missed by 26.05 cm. Original control was already touching: unguarded damage at tick 320, guarded none. The complete failed trace is retained.
+- Revised near upper-left claw: clear by 2.51 mm at 328, contact 329–332, clear by 5.23 mm at 333. Only 329 scored. A 10 cm side shift missed by 4.62 cm. All draws clear.
+- Four matched pairs had identical recorded poses and inputs, 13 draw and 40 swing observations each. Ten scoring-rule examples passed. The unguarded revised already-touching trace is missing; no result inferred.
+- No new render, ordinary walk, install, burial barrier, deployment or sound call. Next: verify continuous draw, strike, miss and recovery in ordinary desktop play. Gallery lighting and the locked mask remain open.
 
 ## From planning (Dec 1, 2026)
 

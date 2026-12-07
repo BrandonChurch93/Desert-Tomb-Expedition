@@ -1,0 +1,234 @@
+{
+  "method": "Stored integration traces compared per observation; no engine rerun by this checker. State-machine examples exercise the class extracted from the candidate.",
+  "freshInvocations": 3,
+  "freshStations": 5,
+  "controls": [
+    {
+      "station": {
+        "x": 0.561,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "name": "near",
+      "minGapM": 0.26048902,
+      "overlap": [],
+      "damage": [],
+      "failed": []
+    },
+    {
+      "station": {
+        "x": 0,
+        "z": -95.22,
+        "yaw": 0,
+        "pitch": 0
+      },
+      "name": "far control",
+      "minGapM": 0,
+      "overlap": [
+        312,
+        313,
+        314,
+        315,
+        316,
+        317,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        326,
+        327,
+        328,
+        329,
+        330,
+        331,
+        332,
+        333,
+        334,
+        335
+      ],
+      "damage": [],
+      "failed": []
+    },
+    {
+      "station": {
+        "x": 0.561,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "name": "near",
+      "minGapM": 0,
+      "overlap": [
+        329,
+        330,
+        331,
+        332
+      ],
+      "damage": [
+        329
+      ],
+      "failed": []
+    },
+    {
+      "station": {
+        "x": 0,
+        "z": -95.22,
+        "yaw": 0,
+        "pitch": 0
+      },
+      "name": "far control",
+      "minGapM": 0,
+      "overlap": [
+        312,
+        313,
+        314,
+        315,
+        316,
+        317,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        326,
+        327,
+        328,
+        329,
+        330,
+        331,
+        332,
+        333,
+        334,
+        335,
+        336,
+        337
+      ],
+      "damage": [],
+      "failed": []
+    },
+    {
+      "station": {
+        "x": 0.661,
+        "z": -96.765,
+        "yaw": 0.232,
+        "pitch": 0
+      },
+      "name": "offset near",
+      "minGapM": 0.04618082,
+      "overlap": [],
+      "damage": [],
+      "failed": []
+    }
+  ],
+  "comparison": [
+    {
+      "name": "original near",
+      "drawRows": 13,
+      "swingRows": 40,
+      "inputEvents": 12,
+      "allRecordedGeometryEqual": true,
+      "oldDamage": [],
+      "newDamage": []
+    },
+    {
+      "name": "original already touching",
+      "drawRows": 13,
+      "swingRows": 40,
+      "inputEvents": 12,
+      "allRecordedGeometryEqual": true,
+      "oldDamage": [
+        320
+      ],
+      "newDamage": []
+    },
+    {
+      "name": "revised near",
+      "drawRows": 13,
+      "swingRows": 40,
+      "inputEvents": 12,
+      "allRecordedGeometryEqual": true,
+      "oldDamage": [
+        329
+      ],
+      "newDamage": [
+        329
+      ]
+    },
+    {
+      "name": "revised 10 cm to the side",
+      "drawRows": 13,
+      "swingRows": 40,
+      "inputEvents": 12,
+      "allRecordedGeometryEqual": true,
+      "oldDamage": [],
+      "newDamage": []
+    }
+  ],
+  "unitCases": [
+    {
+      "name": "no previous observation",
+      "fired": [],
+      "pass": true
+    },
+    {
+      "name": "first drive contact",
+      "fired": [
+        10
+      ],
+      "pass": true
+    },
+    {
+      "name": "already touching",
+      "fired": [],
+      "pass": true
+    },
+    {
+      "name": "missing sample",
+      "fired": [],
+      "pass": true
+    },
+    {
+      "name": "skipped simulation tick",
+      "fired": [],
+      "pass": true
+    },
+    {
+      "name": "changed mesh set",
+      "fired": [],
+      "pass": true
+    },
+    {
+      "name": "first contact only in wind-up",
+      "fired": [],
+      "pass": true
+    },
+    {
+      "name": "duplicate simulation tick",
+      "fired": [
+        10
+      ],
+      "pass": true
+    },
+    {
+      "name": "swing reset",
+      "fired": [],
+      "pass": true
+    },
+    {
+      "name": "genuine re-entry during drive",
+      "fired": [
+        10
+      ],
+      "pass": true
+    }
+  ],
+  "noUnguardedR2AlreadyOverlappingIntegration": true
+}
