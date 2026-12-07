@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 12:14:16 PM MT: 51.52 of 72 hours used; 20.48 remain before graphics review. This is not a release estimate.
+- Quality run: Dec 7, 12:42 PM MT: 51.99/72 hours used; 20.01 until graphics review, not release.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,16 +22,16 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
-  - (31) Measure floor contact and rendering cost for the fallen king and rubble; verify the uninterrupted mask escape from camp. Keep the softer escape slope for comparison, not installation. Keep the original gold.
+  - (31) Rebuild the fallen king’s robe and fracture; reduce rough rubble and textures before play. Verify uninterrupted mask escape from camp. Softer slope trial only; keep installed gold.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
   - (29) Rulings: outside files, capture cost, tool sizes and void-curtain row. Check ceiling, ignition, return doorway, the first king’s fingers and canyon ground. Compare the treasury with its reference and check the neighbouring hall independently.
   - (30) Clock gaps: about 2.9 hours of earlier active work ESTIMATED, not entered. The clock cannot backfill usage; adding hours changes the allowance. Keep the two figures separate.
 - Extensions: 1 quality-clock extension: 36 hours added to the original 36, on Brandon's Dec 6 instruction. Review allowance: 72 hours.
-- Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
-- Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
-- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (private working copy, put up Dec 4, 1:25 AM MT with room culling & door seam fix, unauthenticated check refused). Nothing goes to Vercel before Brandon's go.
+- Shared rules: `kit/shared/` from `studio-workflow` at `f3d58b2`, verified in `7921650`. Five files unchanged; `PERPLEXITY-FACTS.md` excluded.
+- Review page: private https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (Dec 2, `d025291`); no public Vercel page.
+- Live address: private https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (Dec 4; unauthenticated access refused). No Vercel before Brandon’s go.
 - Repo: public. MEASURED by the planner, Dec 2, 2026, 5:32 AM MT. It stays public while the build runs (`repo.publicNote`).
 
 The "Build:" line takes one of three values: `not started`, `in progress`, `complete`. The "Opener hold:" line reads `not checked` until the opener check of Phase 0 has run, and from then on `none` or what the check holds back (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). `npm run sound` makes no paid call unless it reads `none`.
@@ -94,6 +94,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 225: WIP 3917–3919 show the installed column, fallen king trial and broken waist. WIP 3920 is a matched camera move, installed left. The trial touches the paving but looks too smooth. Not installed. `reports/escape/gallery-fracture-status225/media/`.
 
 - Status 224: WIP 3913–3914 compare installed, coarse and fine sand at opposite entrance bases. WIP 3915 shows the aisle; WIP 3916 is a staged torch sweep, not gameplay. Finer fringe retained for testing only. `reports/escape/gallery-bases-status224/media/`.
 
@@ -751,10 +753,10 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 12:14:16 PM MT
-- Quality hours: 51.52 used of 72; 20.48 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 12:42:31 PM MT
+- Quality hours: 51.99 used of 72; 20.01 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 85.68.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 86.15.
 - One tick this wake. The 72 hours are the graphics-review allowance, not a release deadline.
 ```
 
@@ -1258,8 +1260,8 @@ none
 
 ## Open items
 
-- Gallery: keep installed sand and gold. Compare fine entrance sand with wall fires lit. Next: fallen king and rubble floor contact and cost. The softer escape slope is a separate trial.
-- The lead's disk: fetch main only. Preserve originals, tools, notes and unpushed work. No large local build or King 7 bake.
+- Gallery: keep sand, gold and column. Compare firelit entrance sand. Rework the broken king and escape budget before ordinary play.
+- Fetch main only; preserve unpushed work and originals. No large local build or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1292,7 +1294,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running jobs
 
-None. The Status 224 comparison and finished-file checks are complete.
+None. Status 225 capture and media checks are complete.
 
 ## Running agents
 
@@ -1303,11 +1305,11 @@ None. The Status 224 comparison and finished-file checks are complete.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
 - `/root/treasury_unit_builder`: Treasury R20 audit complete; retain for review, do not repeat or reassign R20. The worker reports no R19-only change applies directly to main.
 - `/root/king2_mpfb_figure_builder`: R33 final ba15e64a retained for a matched key-room comparison on a suitable host. The test view dims the camp sun and sky; play does not. No rendered comparison or lighting change.
-- `/root/king6_mpfb_figure_builder`: R12 canyon drop report d1d15287 retained for review; do not repeat the wide sweep. No change installed.
+- `/root/king6_mpfb_figure_builder`: Retain canyon R12 d1d15287. No repeat sweep or installation.
 - `/root/king3_mpfb_figure_builder`: R43 hand-contact report 1b0c49c2 retained. Do not install hand motion that changes the silhouette without closing the fingers around the rods.
 - `/root/gallery_architecture_builder`: Gallery R41A: machine unavailable, work 68274d3b and proof af83d65d retained. Fault recorded. Do not start a duplicate render.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
-- `/root/king8_mpfb_figure_builder`: R50 completed its front and side projections. Keep the candidate for a player-height comparison on a suitable machine; no visual acceptance.
+- `/root/king8_mpfb_figure_builder`: Retain R50 for player-height comparison; not accepted.
 - `/root/king4_mpfb_figure_builder`: Retained for burial R20. Original and shorter mask-reveal timing await a matched film comparison on an eligible machine. Do not retry on the unchanged worker.
 
 ## Rounds
@@ -1341,7 +1343,7 @@ none
 
 ## Last report block
 
-Status 224, Dec 7 at 12:26 PM MT: `out/status/status.txt`. WIP 3913–3916: the fine sand softens the jagged edge at both bases. No clear advantage over installed sand from the aisle. No installation. Quality: 51.52/72 hours; 20.48 until review.
+Status 225, Dec 7 at 1:00 PM MT: `out/status/status.txt`. WIP 3917–3920: fallen king meets paving, not the look or group budget. No installation. Graphics: 51.99/72 hours; 20.01 until review.
 
 ## Push log
 
@@ -4712,6 +4714,21 @@ Status 224, Dec 7 at 12:26 PM MT: `out/status/status.txt`. WIP 3913–3916: the 
 - Dec 7, 12:26 PM MT: Status 224. Reviewed both bases, the overview and both halves of the silent clip. The fine fringe softens the coarse cutout but barely differs from installed sand at aisle distance. No installation.
 - Dec 7, 12:26 PM MT: compaction, the one-thousand-and-ninety-seventh. Update, evidence queries and record edits preceded standalone Part A. No subsequent rule-2 reading or picture check before the next cut; no picture opened.
 - Dec 7, 12:27 PM MT: compaction, the one-thousand-and-ninety-eighth. First call rejected before execution. The combined reader then printed Part A first, not separately; four picture checks passed. No repeated clock tick or render.
+- Dec 7, time unverified: compaction, the one-thousand-and-ninety-ninth. Staging followed the cut; a reading or picture check is not evidenced.
+- Dec 7, 12:41 PM MT: compaction, the one-thousand-one-hundredth. Standalone Part A first, rule-2 reading second; four approved-picture checks passed. No picture opened first.
+- Dec 7, 12:42 PM MT: compaction, the one-thousand-one-hundred-and-first. Update and edit preceded standalone Part A. Start and picture functions passed; no later full reader evidenced before the next cut.
+- Dec 7, 12:43 PM MT: compaction, the one-thousand-one-hundred-and-second. First call read Part A inside rule 2; four picture checks passed. Standalone Part A followed edits and code reads. No earlier picture opened; no second clock tick.
+- Dec 7, after 12:44 PM MT: compaction, the one-thousand-one-hundred-and-third. Source reads, fetch, user update and log repair preceded standalone Part A. No full reader or new picture check followed before the next cut.
+- Dec 7, 12:46 PM MT: compaction, the one-thousand-one-hundred-and-fourth. First call read Part A inside rule 2; four approved-picture checks passed. Standalone Part A followed a record edit and source reads. No picture opened first or clock tick repeated.
+- Dec 7, after 12:48 PM MT: compaction, the one-thousand-one-hundred-and-fifth. Update, log edit, source reads, Git checks and fracture generator preceded standalone Part A. No subsequent full reader, picture check, picture opened or clock tick before the cut.
+- Dec 7, 12:50 PM MT: compaction, the one-thousand-one-hundred-and-sixth. Combined reader first; four picture checks passed. Update, edits and generator test preceded standalone Part A. No picture opened first or clock tick repeated.
+- Dec 7, after 12:50 PM MT: compaction, the one-thousand-one-hundred-and-seventh. Updates, log edit, generator, helper and source reads, and scene edit preceded standalone Part A. No subsequent full reader, picture check, picture opened or clock tick.
+- Dec 7, 12:54 PM MT: compaction, the one-thousand-one-hundred-and-eighth. Combined reader first; four picture checks passed. Log edits and source reads preceded standalone Part A. No picture opened first or clock tick repeated.
+- Dec 7, after 12:54 PM MT: compaction, the one-thousand-one-hundred-and-ninth. Helper and source reads, update, log and scene edits and capture script preceded standalone Part A. No subsequent full reader or picture check; no picture opened, capture or clock tick.
+- Dec 7, 12:56 PM MT: compaction, the one-thousand-one-hundred-and-tenth. Combined reader first; four picture checks passed. Record edit, code checks, publish reading, capture launch, retry and polling preceded standalone Part A. No picture opened first or clock tick repeated.
+- Dec 7, 12:58–12:59 PM MT: compaction, the one-thousand-one-hundred-and-eleventh. Source/record reads, polling, update, log edit, capture completion and opening three stills and three decoded frames preceded standalone Part A. No subsequent full reading, picture check or clock tick before cut.
+- Dec 7, 1:01 PM MT: compaction, the one-thousand-one-hundred-and-twelfth. Combined reader first at 12:59; four picture checks passed. Update, log edit, publish reading, source/Git checks and report edits preceded standalone Part A. No picture opened or clock tick repeated.
+- Dec 7, 1:00 PM MT: Status 225. Both statue halves and four chips touch paving. Whole trial: 42,558 triangles, 16 draws, 85.5 MiB textures. Staged clip decoded fully; fracture needs work. Kept installed column.
 
 ## From planning (Dec 1, 2026)
 

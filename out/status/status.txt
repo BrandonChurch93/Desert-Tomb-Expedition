@@ -1,31 +1,34 @@
 Decision needed: None
 The build keeps running.
 
-Status 224 · December 7, 12:26 PM MT · Phase 3: Gallery look and motion. I’m keeping the installed sand at the first two statues. The finer trial loses the coarse version’s jagged edge, but the improvement over the installed sand is hard to see from the aisle.
+Status 225 (December 7, 1:00 PM MT): Phase 3, gallery look and motion. I’m keeping the installed column as a stand-in. The trial reads as a fallen king, but the smooth gold and straight break at the waist don’t yet look like fractured stone.
 
-What landed: I compared all three versions under the same moving torch at each statue. The difference is clearest where the sand crosses a paving joint.
+What landed:
+- MEASURED: Both statue halves and all four chips touch the paving. The installed column extends 29 cm below it at its lowest point.
+- MEASURED: The statue saves 173 triangles. The full escape group still uses 42,558 of 30,000 triangles and 89.65 of 24 MB for textures.
+- MEASURED: Draw calls stay within budget at 16 of 30. Nothing changed in the playable build.
 
-Attached: Start with 3914, “Sand at the First Right Base.” Read left to right: installed sand, large clusters, fine patches and loose grains. 3913, “Sand at the First Left Base,” uses the same order. 3915, “The Two Entrance Bases by Torchlight,” shows the fine trial from the aisle. 3916, “Moving Torch at Both Entrance Bases,” shows the left statue for two seconds, then the right for two. The cameras are fixed and the wall fires are off; this is not a new walk.
+Attached: Start with 3920, “Passing the Column and the Fallen King.” The installed column is on the left and the trial on the right, with the same camera and light. Compare 3917, “Installed Column across the Aisle,” with 3918, “Fallen King across the Aisle.” In 3919, “The Broken Waist and Stone Chips,” the break is easy to see, but the lower robe looks like a tube with a flat end.
 
 Phases remaining:
 
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Done | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look and motion | In progress | Gallery reference comparisons and motion clips |
+| 3 · Gallery look and motion | In progress | Gallery comparisons and motion clips |
 | 4 · Remaining rooms, creature and tools | Pending | Each shown beside its visual target |
 | 5 · Sound | Paused at your request | Samples if you resume audio |
 | 6 · Whole expedition | Pending | Tested playable route and full-film preview |
 | 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package |
 
 Open items:
-- Next: make the fallen king and rubble sit convincingly on the floor, then measure their rendering cost. Parts of the gallery remain stand-ins.
-- Compare the fine sand with the installed sand during ordinary play with wall fires lit. Keep the existing gold.
-- Keep the player’s fingers visible beside the near claw and the fallen scorpion’s rear legs visible in shadow.
-- Verify both grips, ignition, oil, key, lid, dry-floor mask pickup, slab and blade timing, the uninterrupted camp-to-escape route, and physical headset play.
+- Next: reshape the broken robe and expose a stone core. Reduce the cost of the repeated rubble and its textures before testing the statue in play.
+- Compare entrance sand in ordinary play with wall fires lit. Keep the existing gallery gold.
+- Check both grips, finger and claw separation, rear legs in shadow, ignition, oil, key, lid, mask pickup, slab and blade timing.
+- The uninterrupted camp-to-escape route and physical headset play remain unverified.
 
-Quality: MEASURED at 12:14 PM MT: 51.52 of 72 graphics hours used; 20.48 remain until graphics review, not release. STATED target: 9/10; minimum: 7/10. Overall score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality: MEASURED at 12:42 PM MT: 51.99 of 72 graphics hours used; 20.01 until review, not release. STATED target: 9/10; minimum: 7/10. Overall score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: MEASURED: the silent clip decoded to 96 frames at 24 fps (4.00 seconds). No final render or deployment. Audio remains paused: 0 credits used this turn; STATED total 2,085 of 3,000.
+Renders / ElevenLabs credits: MEASURED: the silent comparison decoded to 72 frames at 24 fps (3.00 seconds). This was a staged camera move, not a gameplay walk or final render. No deployment or audio spend; STATED total remains 2,085 of 3,000 credits.
 
-Links: [Status 224 — entrance sand comparisons and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-bases-status224) · [Earlier gallery walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-ridge-status219) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Status 225 — fallen king, floor contact and rendering costs](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-fracture-status225) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
