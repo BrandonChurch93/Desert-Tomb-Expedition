@@ -3948,6 +3948,7 @@ Status 190: `out/status/status.txt`. 39.15/36 hours; no extension. Centre-only b
 - Rejected the centre-only box. Next test separate shapes following the shell, legs and claws at the same stops and lanes, with defeat/reset and open flank access. No burial barrier. No walk, installation, render, deployment or sound change.
 - Evidence: `out/work/status174-media/status185/status190/` holds the measurement code, pose-contact-results.json, pose-contact-verdict.md and start/clock output. All five earlier media copies attached. No new gameplay or visual score claimed.
   - 7:07 PM MT: compaction, the six-hundred-and-eightieth; 679 log/fetch, targeted checks and verdict/status/progress edits preceded Part A/card/remainder. Four picture checks passed; exits 0/0/0; 39,767 folded bytes; 23,741/24,000. Auxiliary appends failed: ENOSPC.
+  - 7:08 PM MT: compaction, the six-hundred-and-eighty-first; update, 680 log/fetch, status sync, staging, commit and verified push preceded Part A/card/remainder. Four picture checks passed; exits 0/0/0; 39,827 folded bytes; 23,801/24,000. Auxiliary appends failed: ENOSPC.
 
 ## From planning (Dec 1, 2026)
 
