@@ -4802,8 +4802,9 @@ Status 229, Dec 7 at 3:06 PM MT: `out/status/status.txt`. Robe and broken waist 
 - Dec 7, 3:01–3:02 PM MT: compaction, the one-thousand-one-hundred-and-seventy-second. Polls, reads, record-tail repair and code edits preceded standalone Part A. No independent bounded check; picture result UNKNOWN.
 - Dec 7, 3:02–3:04 PM MT: compaction, the one-thousand-one-hundred-and-seventy-third. Invalid tool option, then bounded reading: four picture checks passed, 23,650/24,000 bytes. Update, log, sculpt build, capture edits, publish reading, replay launch and remote check preceded standalone Part A.
 - Dec 7, 3:04–3:05 PM MT: compaction, the one-thousand-one-hundred-and-seventy-fourth. Record repair, polls, opened comparisons, copying, decoding and export verification preceded late standalone Part A. No independent bounded check; picture result UNKNOWN.
-- Dec 7, 3:05–3:07 PM MT: compaction, the one-thousand-one-hundred-and-seventy-fifth. Bounded reading first: four picture checks passed, 23,737/24,000 bytes. Publishing reading, attachments and report edits preceded the standalone reading. No repeat clock tick.
+- Dec 7, 3:05–3:07 PM MT: compaction, the one-thousand-one-hundred-and-seventy-fifth. Bounded reading first: four picture checks passed, 23,737/24,000 bytes. Update, log edit, publish reading, four attachments and status/report writing preceded late standalone Part A after 3:06.
 - Dec 7, 3:06 PM MT: Status 229. Earlier and revised king matched all 72 frames. Fold clearer, facets remain. Mounted group: 29,707 triangles. Three stills and silent replay 3931–3934. Column installed; no new walk, deployment, audio or clock tick.
+- Dec 7, 3:07–3:08 PM MT: compaction, the one-thousand-one-hundred-and-seventy-sixth. Update, scoped checks, record edits and publication launch preceded standalone Part A. Bounded reading then passed four picture checks, 23,799/24,000 bytes. No repeat tick.
 
 ## From planning (Dec 1, 2026)
 
