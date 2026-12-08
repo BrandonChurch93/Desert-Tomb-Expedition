@@ -5219,12 +5219,13 @@ Status 254: `out/status/status.txt`. Thumb clearer at full hold; recovery visual
 - Dec 8, Status 253: Earlier Hall 3994–3997, Gallery 3977/3978 and separate Look Pick for comparison. Full-hold thumb and fallen king remain open. No new footage, deployment or audio spend.
 - Dec 8, before 1:59:47 AM MT: compaction, the one-thousand-four-hundred-and-eighty-third. Git, a gate in the wrong checkout, a message and evidence retrieval preceded standalone Part A. No bounded check or exact reading time was recorded.
 - Dec 8, 1:59:47 AM MT: compaction, the one-thousand-four-hundred-and-eighty-fourth. Date then bounded reader; four picture checks passed, unblocked, 23,590 bytes. Standalone Part A followed the frame comparison. The automatic asset list was not another cut.
-- Dec 8, before 2:02:18 AM MT: compaction, the one-thousand-four-hundred-and-eighty-fifth. Standalone Part A followed trial verification and attachment preparation. No bounded result or exact reading time was recorded.
+- Dec 8, before 2:02:18 AM MT: compaction, the one-thousand-four-hundred-and-eighty-fifth. Update and trial checks preceded standalone Part A. No bounded result or exact reading time recorded before the next cut.
 - Dec 8, 2:02:18 AM MT: compaction, the one-thousand-four-hundred-and-eighty-sixth. Date then bounded reader: four picture checks passed, unblocked, 23,557 bytes. Standalone Part A followed record edits. Corrected the cut number; no second gate or transfer.
 - Dec 8, Status 254: Pinned Hall comparison, ordinary player size. Thumb crosses the wrap at +0.300 seconds; far fingers narrow. Recovery visually matches, not pixel-identical. Crossed flames still open. No installation.
 - Dec 8, Status 254: Grip applies to clean main and after staged ignition, four ignition files unchanged; combined trial passed 71 tests in seven suites. No combined render, headset check, full typecheck, deployment or audio spend.
 - Dec 8, 2:04 AM MT: Status 254 closing tick added 15.7 minutes. Gate: 14 passes, one note, no failures; all 23 pictures matched. 60.94/72 hours used, 11.06 to review. New Hall stills 3998 and 3999.
-- Dec 8, 2:05:19 AM MT: compaction, the one-thousand-four-hundred-and-eighty-seventh. Standalone Part A followed Status 254 record preparation. Four picture checks passed, unblocked; 23,519 bytes. No second status tick or media transfer.
+- Dec 8, before 2:05:19 AM MT: compaction, the one-thousand-four-hundred-and-eighty-seventh. Standalone Part A followed Status 254 record preparation. No bounded check or exact reading time was recorded before the next cut.
+- Dec 8, 2:05:19 AM MT: compaction, the one-thousand-four-hundred-and-eighty-eighth. Date then bounded reader; four picture checks passed, unblocked, 23,519 bytes. Standalone Part A followed push initiation. The automatic asset list was not another cut.
 
 ## From planning (Dec 1, 2026)
 
