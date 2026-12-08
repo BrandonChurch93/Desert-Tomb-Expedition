@@ -1,0 +1,60 @@
+{
+  "start": "4b0b0b33030ed0992096d9e09cec5f72f419103411683ab2ebcd85dfc17df1aa",
+  "trial": "a46f0ed4f4cfe381239d8270447bad1c2003ddef9e4b3ffd1060497d15822c2a",
+  "triangles": 5802,
+  "primitives": 1,
+  "cornersAllowed": [
+    10410,
+    11279
+  ],
+  "firstChangedCorner": 10437,
+  "lastChangedCorner": 11279,
+  "movedCorners": 609,
+  "fixedCorners": 261,
+  "upperArmCorners": 235,
+  "upperArmCornersFixed": 235,
+  "cornersFixedInTheChest": 26,
+  "changedBytes": 3779,
+  "field": {
+    "liftM": 0.05,
+    "zStart": 0.26,
+    "zFull": 0.14,
+    "yFixed": 0.06,
+    "yFull": 0.115,
+    "crossing": {
+      "x": 0.62,
+      "z": 0.07,
+      "radiusM": 0.14
+    }
+  },
+  "maxLiftM": 0.050000011920928955,
+  "minVerticalStretch": 1,
+  "maxVerticalStretch": 2.363259154956234,
+  "maxNormErr": 3.429395190046591e-8,
+  "onlyTheYOfPositionsAndTheNormalsChanged": true,
+  "everyOtherByteOfTheBufferUnchanged": true,
+  "jsonBoundsUnchanged": true,
+  "underTheBodyOfTheOverArm": {
+    "samples": 57,
+    "leastGapBelowItsTopBeforeM": 0.06198446283969988,
+    "leastGapBelowItsTopAfterM": 0.031091585543522676
+  },
+  "whereTheUnderArmLiesOpenOnTheBody": {
+    "samples": 152,
+    "meanHeightAboveBodyBeforeM": 0.0631968349109389,
+    "meanHeightAboveBodyAfterM": 0.09766870696555278
+  },
+  "bounds": {
+    "min": [
+      -1.7504128217697144,
+      -0.3499999940395355,
+      -0.5330634713172913
+    ],
+    "max": [
+      1.7631711959838867,
+      0.33565860986709595,
+      0.6583160161972046
+    ]
+  },
+  "method": "The top of the under arm, from mid forearm to the hand, is raised by up to 5 cm. Corners at or below y 0.06 m stay, corners at or above y 0.115 m rise in full, and the rise fades in along the arm from z 0.26 to z 0.14. Within 14 cm of the crossing point (x 0.62, z 0.07) the rise is held back, to nothing at the point itself, because the two arm shells already run into each other there. Normals go by the inverse transpose of the Jacobian. The game collider is not edited and nothing is installed."
+}
