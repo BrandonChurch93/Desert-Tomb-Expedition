@@ -1,0 +1,309 @@
+diff --git a/src/core/engine.ts b/src/core/engine.ts
+index d69cbc43..f14bd46a 100644
+--- a/src/core/engine.ts
++++ b/src/core/engine.ts
+@@ -2,6 +2,7 @@
+ // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
+ import { setCarriedFlameBurning } from '../hands/nearLightKnee';
+ import { withDesktopPrybar } from '../hands/desktopPrybar';
++import { withDesktopTorch } from '../hands/desktopTorch';
+ import { DesktopEncounter } from '../walk/desktopEncounter';
+ import layoutData from '../../world/layout.json';
+ import { World } from '@iwsdk/core';
+@@ -320,6 +321,7 @@ export class Engine {
+   private carriedTorchLight: THREE.PointLight | null = null;
+   private carriedTorchActive = false;
+   private readonly desktopEncounter = new DesktopEncounter();
++  private desktopTorchDipTick: number | null = null;
+   private mountedToolsInHands = false;
+   private clayMaterials: ClayMaterials | null = null;
+   private clayDrawActive = false;
+@@ -410,6 +412,7 @@ export class Engine {
+ 
+   reset(): void {
+     this.desktopEncounter.reset();
++    this.desktopTorchDipTick = null;
+     this.clock.tick = 0;
+     if (this.sceneKind === 'heavy-test') {
+       const arena = heavyArena(this.config, this.place.hall);
+@@ -579,6 +582,9 @@ export class Engine {
+     const ordinary = interactLive(this.walkSim, liveNumbers(this.config), by);
+     const r = ordinary.action === 'none' && !by && this.desktopBar()
+       ? this.desktopEncounter.use(this.walkSim.state) ?? ordinary : ordinary;
++    if (!by && r.action === 'light_pillars_oil' && this.desktopHallTorch()) {
++      this.desktopTorchDipTick = this.walkSim.state.tick;
++    }
+     if (r.action !== 'none') this.syncBlockoutVisuals();
+     return r;
+   }
+@@ -588,6 +594,8 @@ export class Engine {
+     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
+     const r = dropHeldLive(this.walkSim, this.blockout ? this.blockout.colliders : [], liveNumbers(this.config), by);
+     if (this.walkSim.state.tools.inventory.prybar.location !== 'main_hand') this.desktopEncounter.cancelSwing();
++    const torchLoc = this.walkSim.state.tools.inventory.torch.location;
++    if (torchLoc !== 'other_hand' && torchLoc !== 'main_hand') this.desktopTorchDipTick = null;
+     if (r.action !== 'none') this.syncBlockoutVisuals();
+     return r;
+   }
+@@ -2539,11 +2547,30 @@ export class Engine {
+     return this.ordinaryDesktop() && b && bar && bar.parent === b.toolsGroup && !b.handsPair.root.visible
+       && this.walkSim?.state.tools.inventory.prybar.location === 'main_hand' ? bar : null;
+   }
++  private desktopHallTorch() {
++    const b = this.blockout, s = this.walkSim?.state, torch = b?.toolMeshes.get('torch');
++    if (!this.ordinaryDesktop() || !b || !s || s.areaId !== '4' || !torch) return null;
++    const loc = s.tools.inventory.torch.location;
++    if (loc !== 'other_hand' && loc !== 'main_hand') return null;
++    return torch.parent === b.toolsGroup && !b.handsPair.root.visible ? torch : null;
++  }
+   drawDesktopLive(read = false): FrameResult {
+     const bar = this.desktopBar();
+-    if (!bar) return this.drawLive(read);
++    const torch = this.desktopHallTorch();
++    if (!bar && !torch) return this.drawLive(read);
+     this.placeBlockoutCamera();
+-    return withDesktopPrybar(this.camera, this.blockout!.handsPair, bar, () => this.drawLive(read), this.desktopEncounter.age(this.walkSim!.state));
++    const s = this.walkSim!.state;
++    const dipAge =
++      this.desktopTorchDipTick === null
++        ? Infinity
++        : (s.tick - this.desktopTorchDipTick) / this.config.clock.tickHz;
++    const drawInner = () =>
++      torch
++        ? withDesktopTorch(this.camera, this.blockout!.handsPair, torch, () => this.drawLive(read), dipAge, Boolean(bar))
++        : this.drawLive(read);
++    return bar
++      ? withDesktopPrybar(this.camera, this.blockout!.handsPair, bar, drawInner, this.desktopEncounter.age(s))
++      : drawInner();
+   }
+ 
+   drawLive(read = false): FrameResult {
+diff --git a/src/hands/desktopTorch.test.ts b/src/hands/desktopTorch.test.ts
+new file mode 100644
+index 00000000..9fbef0ac
+--- /dev/null
++++ b/src/hands/desktopTorch.test.ts
+@@ -0,0 +1,108 @@
++import { describe, expect, it } from 'vitest';
++import * as THREE from 'three';
++import { buildExplorerHandsPair, buildPitchTorch } from './models';
++import {
++  TORCH_DIP_DOWN,
++  TORCH_DIP_END,
++  TORCH_DIP_HOLD,
++  desktopTorchDipFactor,
++  desktopTorchDipPose,
++  withDesktopTorch,
++} from './desktopTorch';
++
++describe('desktopTorch', () => {
++  it('reaches full hold at +0.30s (+18 ticks) with forearm low and opposing fingers rotated forward, then recovers cleanly to carry', () => {
++    const carryPose = desktopTorchDipPose(Infinity);
++    const midDown = desktopTorchDipPose(TORCH_DIP_DOWN * 0.5);
++    const fullHoldPose = desktopTorchDipPose(0.3);
++    const midRecover = desktopTorchDipPose(0.5 * (TORCH_DIP_HOLD + TORCH_DIP_END));
++    const endPose = desktopTorchDipPose(TORCH_DIP_END);
++
++    expect(desktopTorchDipFactor(0.3)).toBe(1);
++    expect(desktopTorchDipFactor(Infinity)).toBe(0);
++    expect(desktopTorchDipFactor(TORCH_DIP_END)).toBe(0);
++
++    // Dip reaches inward (+X), forward (-Z), tilts forearm down (+rotX), yaws opposing fingers forward (-rotY), and rolls inward (-rotZ)
++    expect(fullHoldPose[0]).toBeGreaterThan(carryPose[0]);
++    expect(fullHoldPose[2]).toBeLessThan(carryPose[2] - 0.08);
++    expect(fullHoldPose[3]).toBeGreaterThan(carryPose[3]);
++    expect(fullHoldPose[4]).toBeLessThan(carryPose[4]);
++    expect(fullHoldPose[5]).toBeLessThan(carryPose[5]);
++
++    // Midpoints sit strictly between carry and full hold
++    expect(midDown[2]).toBeLessThan(carryPose[2]);
++    expect(midDown[2]).toBeGreaterThan(fullHoldPose[2]);
++    expect(midRecover[2]).toBeLessThan(carryPose[2]);
++    expect(midRecover[2]).toBeGreaterThan(fullHoldPose[2]);
++
++    // Recovery returns exactly to carry pose
++    expect(endPose).toEqual(carryPose);
++  });
++
++  it('keeps the gripping hand (toolMount) well inside the lower vertical NDC bound at dip apex and restores all state even on throw', () => {
++    const scene = new THREE.Scene();
++    const toolsGroup = new THREE.Group();
++    const pair = buildExplorerHandsPair({ seed: 1922 });
++    const torch = buildPitchTorch({ seed: 1922 });
++    pair.left.setGrip('relaxed');
++    pair.root.visible = false;
++    torch.root.visible = false;
++    torch.root.position.set(1, 2, 3);
++    torch.root.rotation.set(0.1, 0.2, 0.3);
++    toolsGroup.add(torch.root);
++    scene.add(toolsGroup, pair.root);
++
++    // Match the 16:9 desktop capture vertical FOV (~49.6 deg for 78 deg horizontal)
++    const cam = new THREE.PerspectiveCamera(49.6, 16 / 9, 0.05, 100);
++    cam.position.set(-1.55, -1.85, -29.8);
++    cam.updateMatrixWorld(true);
++    cam.updateProjectionMatrix();
++
++    const carryTip = new THREE.Vector3();
++    withDesktopTorch(
++      cam,
++      pair,
++      torch.root,
++      () => {
++        torch.flameTipAnchor.getWorldPosition(carryTip);
++      },
++      Infinity,
++    );
++
++    // At full hold (+0.30s): flame tip extends inward/forward, AND the gripping hand (toolMount) projects clearly above the bottom edge (ndcY > -0.82)
++    const dipTip = new THREE.Vector3();
++    const dipGripNdc = new THREE.Vector3();
++    withDesktopTorch(
++      cam,
++      pair,
++      torch.root,
++      () => {
++        torch.flameTipAnchor.getWorldPosition(dipTip);
++        pair.left.toolMount.getWorldPosition(dipGripNdc).project(cam);
++      },
++      0.3,
++    );
++    expect(dipTip.x).toBeGreaterThan(carryTip.x + 0.08);
++    expect(dipTip.z).toBeLessThan(carryTip.z - 0.14);
++    expect(dipGripNdc.y).toBeGreaterThan(-0.82);
++    expect(dipGripNdc.y).toBeLessThan(-0.25);
++
++    // State restored after normal draw
++    expect(torch.root.parent).toBe(toolsGroup);
++    expect(torch.root.visible).toBe(false);
++    expect(pair.root.visible).toBe(false);
++    expect(pair.left.grip).toBe('relaxed');
++    expect(torch.root.position.toArray()).toEqual([1, 2, 3]);
++
++    // State still restored when draw throws
++    expect(() =>
++      withDesktopTorch(cam, pair, torch.root, () => {
++        throw new Error('render boom');
++      }),
++    ).toThrow('render boom');
++    expect(torch.root.parent).toBe(toolsGroup);
++    expect(torch.root.visible).toBe(false);
++    expect(pair.root.visible).toBe(false);
++    expect(pair.left.grip).toBe('relaxed');
++  });
++});
+diff --git a/src/hands/desktopTorch.ts b/src/hands/desktopTorch.ts
+new file mode 100644
+index 00000000..ec166417
+--- /dev/null
++++ b/src/hands/desktopTorch.ts
+@@ -0,0 +1,109 @@
++import { Mesh, type Object3D, type PerspectiveCamera } from 'three';
++import type { ExplorerHandsPair } from './models';
++import { desktopSleevePanel } from './sleeve';
++
++export const TORCH_DIP_DOWN = 0.22;
++export const TORCH_DIP_HOLD = 0.36;
++export const TORCH_DIP_END = 0.76;
++
++const carry = [-0.22, -0.14, -0.54, 0.14, 0.24, -0.12] as const;
++const dip = [-0.14, -0.14, -0.64, 0.36, 0.04, -0.34] as const;
++const TORCH_CARRY_PITCH = -0.2;
++const TORCH_DIP_PITCH = -0.52;
++
++const smooth = (x: number): number => {
++  const t = Math.max(0, Math.min(1, x));
++  return t * t * (3 - 2 * t);
++};
++
++/** Normalized dip factor in [0, 1]: 0 at carry/recovery, 1 during the dip hold. */
++export function desktopTorchDipFactor(age: number): number {
++  if (!Number.isFinite(age) || age < 0 || age >= TORCH_DIP_END) return 0;
++  return age <= TORCH_DIP_DOWN
++    ? smooth(age / TORCH_DIP_DOWN)
++    : age <= TORCH_DIP_HOLD
++      ? 1
++      : 1 - smooth((age - TORCH_DIP_HOLD) / (TORCH_DIP_END - TORCH_DIP_HOLD));
++}
++
++/** Compute the camera-space left-wrist pose for carry, dip toward aimed oil, and recovery. */
++export function desktopTorchDipPose(age: number): [number, number, number, number, number, number] {
++  const u = desktopTorchDipFactor(age);
++  if (u === 0) {
++    return [carry[0], carry[1], carry[2], carry[3], carry[4], carry[5]];
++  }
++  return [
++    carry[0] + (dip[0] - carry[0]) * u,
++    carry[1] + (dip[1] - carry[1]) * u,
++    carry[2] + (dip[2] - carry[2]) * u,
++    carry[3] + (dip[3] - carry[3]) * u,
++    carry[4] + (dip[4] - carry[4]) * u,
++    carry[5] + (dip[5] - carry[5]) * u,
++  ];
++}
++
++function poseTorchWrist(hand: Object3D, age: number): void {
++  const [px, py, pz, rx, ry, rz] = desktopTorchDipPose(age);
++  hand.position.set(px, py, pz);
++  hand.rotation.set(rx, ry, rz, 'XYZ');
++}
++
++/** Only the ordinary desktop Hall-of-Pillars frame borrows the actual rig. Keep the inventory,
++ * world prop, film mounts and XR state untouched, including when a renderer throws. No second mesh. */
++export function withDesktopTorch<T>(
++  camera: PerspectiveCamera,
++  pair: ExplorerHandsPair,
++  torch: Object3D,
++  draw: () => T,
++  age = Infinity,
++  keepRight = false,
++): T {
++  const { root, left, right } = pair;
++  const parent = torch.parent;
++  const rootPosition = root.position.clone();
++  const rootRotation = root.rotation.clone();
++  const handPosition = left.root.position.clone();
++  const handRotation = left.root.rotation.clone();
++  const torchPosition = torch.position.clone();
++  const torchRotation = torch.rotation.clone();
++  const pairOn = root.visible;
++  const leftOn = left.root.visible;
++  const rightOn = right.root.visible;
++  const torchOn = torch.visible;
++  const grip = left.grip;
++  const cloth = left.root.getObjectByName('explorer_cuff_canvas_left');
++  const canvas = cloth instanceof Mesh && cloth.geometry.userData.explorerSleeveFitted ? cloth : null;
++  const originalPanel = canvas?.geometry;
++  try {
++    if (canvas) canvas.geometry = desktopSleevePanel(canvas);
++    root.position.copy(camera.position);
++    root.quaternion.copy(camera.quaternion);
++    root.visible = left.root.visible = torch.visible = true;
++    if (!keepRight) right.root.visible = false;
++    poseTorchWrist(left.root, age);
++    if (grip !== 'torch') left.setGrip('torch');
++    left.toolMount.add(torch);
++    const u = desktopTorchDipFactor(age);
++    torch.position.set(0, -0.02, 0);
++    torch.rotation.set(TORCH_CARRY_PITCH + (TORCH_DIP_PITCH - TORCH_CARRY_PITCH) * u, 0, 0.08);
++    root.updateWorldMatrix(true, true);
++    return draw();
++  } finally {
++    if (canvas && originalPanel) canvas.geometry = originalPanel;
++    if (parent) parent.add(torch);
++    else torch.removeFromParent();
++    torch.position.copy(torchPosition);
++    torch.rotation.copy(torchRotation);
++    torch.visible = torchOn;
++    if (grip !== 'torch') left.setGrip(grip);
++    left.root.position.copy(handPosition);
++    left.root.rotation.copy(handRotation);
++    root.position.copy(rootPosition);
++    root.rotation.copy(rootRotation);
++    root.visible = pairOn;
++    left.root.visible = leftOn;
++    right.root.visible = rightOn;
++    root.updateWorldMatrix(true, true);
++    torch.updateWorldMatrix(true, false);
++  }
++}
