@@ -1,0 +1,17 @@
+npm run gate, the start check and the picture check: Dec 8, 2026, 2:00 AM MT, commit 80378436 with changes not committed, machine space-sandbox (2 processors): no line fails
+PASS  start check: the "Build:" line of kit/PROGRESS.md does not say draft ("in progress. Started Dec 2, 2026, 5:30 PM MT, in the chat titled "D...")
+PASS  start check: the first lines of kit/10-KICKOFF.md (above its first heading) do not say draft
+PASS  start check: the kit sits at the root of the repo (AGENTS.md and kit/), not under planning/kit-draft/, which is not in the repo
+PASS  start check: hold.liftedWords holds Brandon's words with their date (his words lifting the hold on the final plan): "Brandon, Dec 2, 2026, 10:50 AM MT: "Awesome, yeah everything you just said sounds great..."
+PASS  start check: quality.hours is a number (36)
+PASS  start check: quality.pickedOn holds Brandon's words with their date (his words on the quality hours): "Brandon, Dec 2, 2026, 10:50 AM MT: "Awesome, yeah everything you just said sounds great..."
+PASS  start check: film.finalResolution holds one of the 4 answers of the opener ("4K only")
+PASS  start check: film.finalResolutionWords holds Brandon's words with their date (his words on the final resolution): "Brandon, Dec 2, 2026, 10:50 AM MT: "Awesome, yeah everything you just said sounds great..."
+PASS  start check: review.words holds Brandon's words with their date (his words on the review stops): "Brandon, Dec 2, 2026, 10:50 AM MT: "Awesome, yeah everything you just said sounds great..."
+PASS  start check: keysPendingWords holds Brandon's words with their date (his words on the final picture set): "Brandon, Dec 2, 2026, 10:50 AM MT: "Awesome, yeah everything you just said sounds great..."
+NOTE  start check: elevenlabs.cap is a number (3000) and elevenlabs.heldForNotes is a number (600). Not a part of the start check; the other conditions of a paid call are in kit/12-SOUND.md, 5. Spending.
+PASS  pictures: every file of keys is there and its sha256 equals the config's (23 of 23)
+PASS  pictures: keysPending is empty, so no pending picture is to be checked
+PASS  pictures: references/approved/MANIFEST.sha256 agrees with the config for every file of keys (23 of 23; the manifest holds 23 lines)
+PASS  pictures: `git status --porcelain references/` is empty: no file under references/ differs from the last commit
+14 PASS, 0 FAIL, 0 LOOK, 0 WARN, 1 NOTE.

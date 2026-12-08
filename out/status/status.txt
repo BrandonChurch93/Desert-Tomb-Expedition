@@ -1,14 +1,13 @@
 Decision needed: None
 The build keeps running.
 
-Status 253 · Dec 8, 1:48 AM MT · Phase 3: graphics quality. The Hall of Pillars passed its desktop ignition test in Chromium. The change is staging in code, not installed in the private playable build.
+Status 254 · Dec 8, 2:04 AM MT · Phase 3: graphics quality. At normal play size, the thumb now crosses the leather torch handle. The far fingertips are still hard to distinguish, so the revision stays out of the private playable.
 
 What landed (MEASURED):
-- From the same spot, pressing E down the aisle missed. Turning to aim into the trough also left the oil dark.
-- Pressing E while aimed at the oil lit it once. Pressing E again didn’t restart it; the fire kept spreading.
+- In the Hall trial, the thumb is visible at the lowest hold, 0.30 seconds after pressing E. The hand returns to its usual carry pose.
+- The revised grip and oil ignition passed 71 targeted tests together. That verifies the code, not what the player sees as the oil catches.
 
-Attached: 3994 — Aiming the Torch at Unlit Oil; 3995 — Grip at the Full Hold; 3996 — Back in the Carry Pose; 3997 — Torch Dip and Recovery (silent clip); 3977 — Palm-Up King from the Aisle; 3978 — Palm-Up King at the Turn; Desert Tomb Expedition - Look Pick - 2720x1530.
-The Hall and Gallery images are from earlier visual trials, not the browser test, which drew no scene. The Look Pick is the approved reference, not game footage.
+Attached: 3998 — Thumb at the Lowest Hold; 3999 — Torch Back in Carry. Both are from the visual trial, not a recording of the combined changes.
 
 Phases remaining:
 
@@ -21,14 +20,13 @@ Phases remaining:
 | 6 · Full expedition | Pending | Playable review build and full-film preview |
 | 7 · Final delivery | Pending | Final cuts, review page and portfolio files |
 
-Quality clock (MEASURED): 60.68 of 72 hours used; 11.32 hours remain until graphics review, not release. The target is 9/10, minimum 7/10 (STATED). Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon.
-Build time (MEASURED separately): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 94.83 hours.
+Quality clock (MEASURED): 60.94 of 72 hours used; 11.06 hours remain until graphics review, not release. The target is 9/10, minimum 7/10 (STATED). Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon.
+Build time (MEASURED separately): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 95.09 hours.
 
 Open items:
-- At the lowest torch hold, the thumb blends into the leather. Compare it at 0.30 seconds; keep the carry and recovery poses unchanged.
-- Check the grip during rendered ignition before installation. Fix the crossed flames separately.
-- Keep the Gallery column stand-in until the fallen king’s shoulder, forearm and fingers read clearly from both the aisle and the turn.
-- Verify headset grip, restart, ramp brazier, pressure stone, successive mirror reflections, and picking the mask up from dry ground and carrying it to camp.
+- Hall: check the fingertips while the oil catches and spreads on screen. The grip and ignition are staging in code. Fix the crossed flames separately.
+- Gallery: keep the column stand-in until the fallen king’s shoulder, forearm and fingers are distinct from both the aisle and the turn.
+- Verify headset grip, restart, the ramp brazier, pressure stone, successive mirror reflections, and picking the mask up from dry ground and carrying it to camp.
 
-Renders / ElevenLabs credits used (MEASURED): 0 new scene renders; 0 ElevenLabs credits. No deployment.
-Links: [Play it — private working copy](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Browser test and recorded inputs](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-253/README.md) · [Earlier Hall grip sequence](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-251/README.md) · [Gallery sculpture trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-245/README.md)
+Renders / ElevenLabs credits (MEASURED): two new stills from the completed Hall trial; no additional render or walk for this comparison. No deployment or audio spend.
+Links: [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 254: visual comparison and test results](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-254/README.md).

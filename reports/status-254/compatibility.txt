@@ -1,0 +1,11 @@
+Main baseline: f871a8821a308ac4025189d4b1022d80fcff84da
+Base engine: d69cbc432d6b9a522d54d924fe1b3d0ceca96a3d
+Cumulative grip patch on clean main sources: PASS
+Ignition fixture matches prior staged trial: src/walk/live-step.ts
+Ignition fixture matches prior staged trial: src/walk/pillars-oil.test.ts
+Ignition fixture matches prior staged trial: src/world/pillars/geometry.ts
+Ignition fixture matches prior staged trial: src/world/pillars/spec.ts
+Cumulative grip on staged ignition: PASS; all four ignition files preserved.
+Renderer wiring identical to prior grip trial.
+New grip source: 0590c0d284c45c2e77698aea5b9167fee7a844de
+New grip tests: b0c604efc06fadf407e891e7c4b4928a4a4a8386

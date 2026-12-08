@@ -1,0 +1,2 @@
+02-dip-full-hold.png: 960x540 RGB; 40826/518400 pixels differ; maximum absolute channel delta 233/255; box (left,top,right-exclusive,bottom-exclusive): (117, 41, 421, 540)
+03-recovery-aimed.png: 960x540 RGB; 7286/518400 pixels differ; maximum absolute channel delta 1/255; box (left,top,right-exclusive,bottom-exclusive): (0, 0, 960, 540)
