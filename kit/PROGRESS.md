@@ -4922,7 +4922,8 @@ Status 236, Dec 7 at 6:06 PM MT: `out/status/status.txt`. Fixed firelight: the r
 - Dec 7, 6:04–6:05 PM MT: compaction, the one-thousand-two-hundred-and-sixty-seventh. Bounded reading first: four picture checks passed, unblocked, 23,414/24,000 bytes. Model creation, capture, publication reading, opening two pictures and fetching preceded standalone Part A. Automatic asset listing added no cut.
 - Dec 7, Status 236: one successful clock tick at 6:01 PM MT, 34.0 minutes; 57.31/72 graphics hours, 14.69 to review. Wake gate: 14 passes, no failures, one note, all 23 pictures matched.
 - Dec 7, Status 236: material trial, 5,802 triangles unchanged. Aisle and turn comparisons differ only near the edited surfaces. The face is easier to see; the crossed arms remain dark. No installation, walk, deployment, full render or audio.
-- Dec 7, 6:07 PM MT: compaction, the one-thousand-two-hundred-and-sixty-eighth. Update, source/status checks and report/record edits preceded standalone Part A. Four picture checks passed, unblocked, 23,573/24,000 bytes. No new cut for the asset listing; no extra tick.
+- Dec 7, after 6:06 PM MT: compaction, the one-thousand-two-hundred-and-sixty-eighth. An update, two inspections and the report/records edit preceded standalone Part A. No independent bounded picture check for this cut: UNKNOWN.
+- Dec 7, 6:07–6:09 PM MT: compaction, the one-thousand-two-hundred-and-sixty-ninth. Bounded reading first: four picture checks passed, unblocked, 23,573/24,000 bytes. Record edits, publication reading, transfer, staging, commit and push preceded standalone Part A. No extra cut or tick.
 
 ## From planning (Dec 1, 2026)
 
