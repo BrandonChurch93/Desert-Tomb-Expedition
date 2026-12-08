@@ -1,0 +1,59 @@
+# The lines typed into the driver, in order, read back out of desktop-route-attempt.log (Mountain Time of each row, then the line).
+# The wait before a row was the time taken to read the row before it; only the "wait" lines were typed waits.
+18:50:03  state
+18:50:05  wait 2
+18:50:05  state
+18:50:42  goto 22.987 54.946 walk 0.4 120
+18:51:13  press KeyE
+18:51:14  press KeyE
+18:51:15  press KeyE
+18:51:15  press KeyE
+18:51:27  goto 24.795 52.949 walk 0.4 120
+18:51:39  press KeyE
+18:51:39  goto 4.589 28.553 run 0.5 300
+18:52:43  goto 0 22 run 0.5 200
+18:52:53  goto 0 10 run 0.5 200
+18:53:07  goto 0 7 run 0.4 200
+18:53:12  goto 0 1.6 walk 0.4 200
+18:53:28  state
+18:53:41  press KeyE
+18:53:47  wait 6
+18:53:47  state
+18:54:22  wait 14
+18:54:22  state
+18:54:22  goto 0 0 walk 0.3 120
+18:54:49  goto 1 -4.961 walk 0.3 120
+18:55:05  press KeyE
+18:55:05  goto 0.45 -6.549 walk 0.3 120
+18:55:12  press KeyE
+18:55:12  goto -0.9 -7.789 walk 0.3 120
+18:55:17  state
+18:55:35  goto -1.2 -14.884 walk 0.35 120
+18:55:59  press KeyE
+18:55:59  goto 0 -27.5 run 0.4 120
+18:56:24  goto -1.9 -29.6 walk 0.35 120
+18:56:33  press KeyE
+18:56:33  goto 1.4 -32.037 walk 0.35 120
+18:56:49  press KeyE
+18:56:49  goto 0 -39.75 walk 0.4 120
+18:57:17  goto 0 -51.5 run 0.4 120
+18:57:40  state
+18:57:48  press KeyE
+18:57:48  goto 0 -54.5 walk 0.3 60
+18:58:20  state
+18:59:15  press KeyE
+18:59:15  goto -1.267 -37.696 walk 0.35 120
+19:00:03  press KeyE
+19:00:03  goto 1.4 -38.082 walk 0.35 120
+19:00:13  press KeyE
+19:00:13  goto 1.4 -32.037 walk 0.3 120
+19:00:29  face 2.4 -32.037
+19:00:30  press KeyE
+19:00:30  goto -1.9 -29.6 walk 0.3 120
+19:00:40  face -3 -29.6
+19:00:41  press KeyE
+19:00:41  state
+19:01:39  note The attempt ends here: the hall of pillars' far door stays shut, no ordinary input found opens it; the mask is not reached and no return was walked.
+19:01:39  state
+19:01:39  console 40
+19:01:39  quit
