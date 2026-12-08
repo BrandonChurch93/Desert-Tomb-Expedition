@@ -1,0 +1,241 @@
+{
+ "what": "Projected outline of the model alone, by code. pxOnTheOutline: pixels of the part that touch a pixel showing no part of the model.",
+ "width": 960,
+ "height": 540,
+ "views": [
+  {
+   "view": "aisle approach",
+   "status239": [
+    {
+     "part": "body",
+     "visiblePx": 24012,
+     "pxOnTheOutline": 1058,
+     "boundsInclusive": [
+      161,
+      289,
+      629,
+      406
+     ]
+    },
+    {
+     "part": "over arm",
+     "visiblePx": 1069,
+     "pxOnTheOutline": 88,
+     "boundsInclusive": [
+      449,
+      271,
+      533,
+      295
+     ]
+    },
+    {
+     "part": "under upper arm and elbow",
+     "visiblePx": 1281,
+     "pxOnTheOutline": 0,
+     "boundsInclusive": [
+      466,
+      304,
+      513,
+      344
+     ]
+    },
+    {
+     "part": "under forearm",
+     "visiblePx": 470,
+     "pxOnTheOutline": 0,
+     "boundsInclusive": [
+      479,
+      284,
+      508,
+      311
+     ]
+    },
+    {
+     "part": "under wrist and hand",
+     "visiblePx": 107,
+     "pxOnTheOutline": 24,
+     "boundsInclusive": [
+      495,
+      266,
+      517,
+      290
+     ]
+    }
+   ],
+   "status240": [
+    {
+     "part": "body",
+     "visiblePx": 23972,
+     "pxOnTheOutline": 1065,
+     "boundsInclusive": [
+      161,
+      286,
+      629,
+      406
+     ]
+    },
+    {
+     "part": "over arm",
+     "visiblePx": 919,
+     "pxOnTheOutline": 106,
+     "boundsInclusive": [
+      449,
+      271,
+      533,
+      295
+     ]
+    },
+    {
+     "part": "under upper arm and elbow",
+     "visiblePx": 1351,
+     "pxOnTheOutline": 0,
+     "boundsInclusive": [
+      466,
+      300,
+      513,
+      344
+     ]
+    },
+    {
+     "part": "under forearm",
+     "visiblePx": 593,
+     "pxOnTheOutline": 0,
+     "boundsInclusive": [
+      469,
+      278,
+      497,
+      311
+     ]
+    },
+    {
+     "part": "under wrist and hand",
+     "visiblePx": 282,
+     "pxOnTheOutline": 41,
+     "boundsInclusive": [
+      462,
+      261,
+      482,
+      282
+     ]
+    }
+   ]
+  },
+  {
+   "view": "side route",
+   "status239": [
+    {
+     "part": "body",
+     "visiblePx": 31430,
+     "pxOnTheOutline": 1447,
+     "boundsInclusive": [
+      105,
+      264,
+      593,
+      461
+     ]
+    },
+    {
+     "part": "over arm",
+     "visiblePx": 1278,
+     "pxOnTheOutline": 40,
+     "boundsInclusive": [
+      383,
+      285,
+      428,
+      329
+     ]
+    },
+    {
+     "part": "under upper arm and elbow",
+     "visiblePx": 2069,
+     "pxOnTheOutline": 62,
+     "boundsInclusive": [
+      317,
+      327,
+      375,
+      392
+     ]
+    },
+    {
+     "part": "under forearm",
+     "visiblePx": 736,
+     "pxOnTheOutline": 0,
+     "boundsInclusive": [
+      345,
+      308,
+      403,
+      337
+     ]
+    },
+    {
+     "part": "under wrist and hand",
+     "visiblePx": 966,
+     "pxOnTheOutline": 59,
+     "boundsInclusive": [
+      416,
+      282,
+      456,
+      318
+     ]
+    }
+   ],
+   "status240": [
+    {
+     "part": "body",
+     "visiblePx": 31393,
+     "pxOnTheOutline": 1460,
+     "boundsInclusive": [
+      105,
+      264,
+      593,
+      461
+     ]
+    },
+    {
+     "part": "over arm",
+     "visiblePx": 1212,
+     "pxOnTheOutline": 9,
+     "boundsInclusive": [
+      387,
+      285,
+      428,
+      329
+     ]
+    },
+    {
+     "part": "under upper arm and elbow",
+     "visiblePx": 2075,
+     "pxOnTheOutline": 62,
+     "boundsInclusive": [
+      317,
+      323,
+      375,
+      392
+     ]
+    },
+    {
+     "part": "under forearm",
+     "visiblePx": 1119,
+     "pxOnTheOutline": 19,
+     "boundsInclusive": [
+      345,
+      289,
+      394,
+      337
+     ]
+    },
+    {
+     "part": "under wrist and hand",
+     "visiblePx": 895,
+     "pxOnTheOutline": 89,
+     "boundsInclusive": [
+      388,
+      264,
+      432,
+      298
+     ]
+    }
+   ]
+  }
+ ]
+}
