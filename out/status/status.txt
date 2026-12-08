@@ -1,7 +1,7 @@
 Decision needed: None
 The build keeps running.
 
-Status 241 · Dec 7, through 9:22 PM MT · Phase 3: graphics quality. A local keyboard test reached the Blade Bridge’s near ledge without a setback. It started at the Hall of Pillars entrance, not at camp, and stopped before crossing the bridge. The playable build is unchanged.
+Status 241 · Dec 7, through 9:22 PM MT · Phase 3: graphics quality. A local keyboard test reached the Blade Bridge’s near ledge without a setback. It started at the Hall of Pillars entrance, not at camp, and stopped before crossing the bridge. The playable build is unchanged. This update ran past 30 minutes while I verified the walk, attached its pictures and corrected the hand measurements.
 
 Quality clock (MEASURED at 8:58 PM MT): 58.89 of 72 hours used; **13.11 hours until graphics review**, not release. No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. The project score, lowest-scoring scene and release ETA are UNKNOWN. The STATED target is 9/10; the minimum is 7/10.
 
@@ -27,7 +27,7 @@ Attached: 3969 — Hall of Pillars: Open Far Door and 3970 — Blade Bridge: Nea
 
 ## Open items
 
-- Compare the repaired knuckles and palm from the aisle and turn under the same torch. Keep the fallen column stand-in until walking clearance is verified.
+- Keep the fallen column stand-in. Compare the repaired palm and knuckles from the aisle and turn under the same torch; check the space to pass.
 - Compare the tested doorway change with the current play code before installing it.
 - Test the Hall oil, ramp brazier and pressure stone separately. The oil stayed unlit during this walk.
 - Verify the bridge crossing, mask pickup and return in one trip from camp. Play in a physical headset also remains unverified.

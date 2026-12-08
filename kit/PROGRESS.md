@@ -5034,7 +5034,8 @@ Status 241, Dec 7, through 9:22 PM MT: `out/status/status.txt`. Local Hall walk 
 - Dec 7, after 9:22 PM MT: compaction, the one-thousand-three-hundred-and-sixty-third. Records and Git evidence, update, log correction and mesh checks preceded standalone Part A immediately before the cut. Exact minute unknown. No bounded picture check.
 - Dec 7, 9:23 PM MT: compaction, the one-thousand-three-hundred-and-sixty-fourth. Bounded reading first, not standalone: four reference-copy picture checks passed, unblocked; 23,400 bytes. Update, edits and Git checks preceded standalone Part A by 9:24. No repeat tick.
 - Dec 7, 9:22 PM MT receipt: bdd49b2d hand repair. Inconsistent edges: 25 to zero; open edges away from wrist: four to zero; wrist edges joined: zero to eight of eight. No new picture, walk or installation. Column stays.
-- Dec 7, 9:26 PM MT: compaction, the one-thousand-three-hundred-and-sixty-fifth. Record and Git reads, an update and edits preceded standalone Part A. Four reference-copy picture checks passed, unblocked; bounded reading 23,526 bytes. No repeat clock tick.
+- Dec 7, about 9:24 PM MT: compaction, the one-thousand-three-hundred-and-sixty-fifth. Record and Git reads, an update and edits preceded standalone Part A immediately before the cut. No bounded picture check recorded.
+- Dec 7, 9:26 PM MT: compaction, the one-thousand-three-hundred-and-sixty-sixth. Bounded reading first: four reference-copy picture checks passed, unblocked; 23,526 bytes. Update, edits and Git work preceded standalone Part A. No repeat clock tick.
 
 ## From planning (Dec 1, 2026)
 
