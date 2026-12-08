@@ -1,27 +1,33 @@
 Decision needed: None
 The build keeps running.
 
-Status 238 (Dec 7, through 6:57 PM MT): Phase 3 graphics is in progress. The fallen king is still a trial; the column remains the stand-in in the playable build.
+Status 239 · Dec 7, through 8:12 PM MT · Phase 3: graphics quality. The column still stands in for the fallen king. Neither the statue trial nor the Hall door repair went into the playable build.
 
-What landed: I reshaped the crossed arms and compared both poses under the same torch. The upper forearm is easier to trace at the turn.
-From the aisle, the two arms still blend into the chest. The torch also hides part of the broken waist.
-Desktop playtest (STATED): the player took the tools, lit the torch and walked through the tomb door. The ramp brazier and dart stone did not respond at their marked stops; the player walked past both.
+Quality clock (MEASURED at 8:04 PM MT): 58.00 of 72 hours used; 14.00 remain until graphics review, not release. The 82-minute gap added no time.
+Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. STATED target: 9/10; minimum: 7/10.
 
-Attached: 3960 — Crossed Arms from the Aisle; 3961 — Crossed Arms at the Turn; 3962 — Forearms in Torchlight — Turn Detail.
-The earlier pose is on the left, the revision on the right. The detail enlarges the same turn; it is not another viewpoint.
+What landed
+- MEASURED — The lower hand’s top edge is clearer at the turn. From across the aisle, the wrist still blends into the chest.
+- STATED — The desktop player bypassed the unresponsive ramp brazier and pressure stone. The Hall mirrors didn’t respond, and the exit stayed shut.
+- MEASURED — The isolated door test recorded 0.000 m of travel closed and 1.712 m open. It timed out; this wasn’t a live crossing.
 
+Attached: 3963 — Under Wrist from the Aisle; 3964 — Under Wrist at the Turn. Earlier pose on the left, revised pose on the right, with the same camera and torch in each pair.
+
+Phases remaining
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Complete | Baseline still, rough cut and playable blockout |
 | 3 · Graphics look sample | In progress | Gallery stills beside their references, plus gallery and character-motion clips |
-| 4 · Remaining rooms, creature and tools | Pending | Each unit compared with its visual target |
-| 5 · Sound | Paused at your request | Sound samplers when work resumes |
+| 4 · Remaining rooms, creature and tools | Pending | Each compared with its visual target |
+| 5 · Sound | Paused at your request | Sound samplers when you resume audio |
 | 6 · Full expedition | Pending | Playable review build and full-film preview |
 | 7 · Finish and delivery | Pending | Final cuts, review page and portfolio files |
 
-Open items: Separate the lower wrist from the chest at aisle distance. Check the two missing ramp interactions and verify the mask pickup and return on the existing trip.
-Quality clock (MEASURED at 6:42 PM MT): 58.00 of 72 graphics hours used; 14.00 remain until graphics review, not release.
-Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged. Target: 9/10; minimum: 7/10.
-Units: 0 clear; 0 parked; 0 Accepted by Brandon.
-Renders / ElevenLabs credits this update (MEASURED): four staged still frames; no video or full-film render; zero credits.
-Links: [Comparison report and original stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-crossed-arms-status238) · [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Open items
+- Revise the lower arm’s outline at aisle distance without changing its finish or lighting.
+- Resolve the door-test timeout and interrupted type-check before a live crossing. Diagnose the two ramp interactions separately.
+- The mask pickup and return to camp on one continuous trip, and play in a physical headset, remain unverified.
+- The approved pictures passed. The partial checkout failed its reference check; the full start check ran out of space writing its result.
+
+Renders / ElevenLabs credits used this update: four staged still frames, no video or final render, and 0 ElevenLabs credits. The pictures are not from a played escape.
+Links: [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Statue comparison and original stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/77b94068a08f542b8659643b2838640edc88f592/reports/escape/gallery-wrist-status239/README.md) · [Desktop playtest](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/a32b4e4ee8034cfed6b1a31bf7ca38be887ab9cf/tools/reports/desktop-route/DESKTOP-ROUTE-ATTEMPT.md) · [Hall repair under test](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/89cb599c9e7f43af9447560ecf50a4b2c789202a)

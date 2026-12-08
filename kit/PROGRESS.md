@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 6:42 PM MT: 58.00/72 hours used; 14.00 until graphics review, not release.
+- Quality run: Dec 7, 8:04 PM MT: 58.00/72 hours used; 14.00 until graphics review, not release. The 82-minute interval added no time.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,7 +22,8 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
-  - (31) Keep the column installed. Separate the lower wrist against the chest at aisle distance. Inspect missing ramp interactions. Verify the gallery turn on the existing camp–mask–return trip; no second run.
+  - (31) Keep the column stand-in. Change the fallen king’s arm silhouette enough to show the lower wrist from across the aisle, without changing finish or light.
+  - (32) Hall of Pillars: isolate the door-test timeout and finish type-checking before testing a live crossing. The ramp brazier and pressure stone are separate faults. Mask and return remain unverified.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -94,6 +95,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 239: WIP 3963–3964, aisle and turn. Earlier pose left, revised right. Only the hand’s upper edge separates at the turn; the wrist still blends into the chest from the aisle. Staged, not installed. Originals: `77b94068:reports/escape/gallery-wrist-status239/media/`.
 
 - Status 238: WIP 3960–3962. Earlier arms left; revised right. Upper arm clearer at the turn, both still blend from the aisle. Detail enlarges the same turn. Column remains installed. `reports/escape/gallery-crossed-arms-status238/media/`.
 
@@ -1334,7 +1337,6 @@ None.
 - `/root/king6_mpfb_figure_builder`: Retain canyon R12 d1d15287. No repeat sweep or installation.
 - `/root/king3_mpfb_figure_builder`: R43 hand-contact report 1b0c49c2 retained. Do not install hand motion that changes the silhouette without closing the fingers around the rods.
 - `/root/gallery_architecture_builder`: Gallery R41A: machine unavailable, work 68274d3b and proof af83d65d retained. Fault recorded. Do not start a duplicate render.
-- `/root/headset_session_builder`: One rendered desktop trip, through the tomb door; two ramp interactions missed, neither blocking passage. Collect further milestones or obstruction. No second run or physical headset claim.
 - `/root/king8_mpfb_figure_builder`: Retain R50 for player-height comparison; not accepted.
 - `/root/king4_mpfb_figure_builder`: Retained for burial R20. Original and shorter mask-reveal timing await a matched film comparison on an eligible machine. Do not retry on the unchanged worker.
 
@@ -1369,7 +1371,7 @@ none
 
 ## Last report block
 
-Status 238, Dec 7, through 6:57 PM MT: `out/status/status.txt`. Upper forearm clearer at turn; lower wrist indistinct from aisle. Column installed. Desktop trip passed two unresponsive ramp interactions. Graphics: 58.00/72 hours; 14.00 until review.
+Status 239, Dec 7, through 8:12 PM MT: `out/status/status.txt`. Staged lower hand clearer at turn only. Column stays. Ordinary trip blocked at Pillar Hall; isolated test timed out. Graphics: 58.00/72 hours; 14.00 until review.
 
 ## Push log
 
@@ -4954,7 +4956,30 @@ Status 238, Dec 7, through 6:57 PM MT: `out/status/status.txt`. Upper forearm cl
 - Dec 7, Status 238: rendered desktop run reports camp pickups, ignition, canyon gap and tomb slab lowering by 6:53:41 PM MT. Excerpt transfer failed; milestone text received. No mask, return, headset claim or duplicate run.
 - Dec 7, after 6:55 PM MT: compaction, the one-thousand-two-hundred-and-eighty-ninth. Update, log edit, publication reading, helper mail, checks and report edits preceded standalone Part A. Independent bounded picture check: UNKNOWN.
 - Dec 7, 6:55–6:57 PM MT: compaction, the one-thousand-two-hundred-and-ninetieth. Time, bounded reading (four picture checks passed, unblocked, 23,527/24,000 bytes), update, record edits, verification and git sync checks preceded standalone Part A. No second clock or capture.
+- Dec 7, by 7:00 PM MT: compaction, the one-thousand-two-hundred-and-ninety-first. Status 238 delivery and the route owner’s mail preceded standalone Part A. Independent bounded picture check: UNKNOWN.
 - Dec 7, Status 238: runner reports slab fully down, threshold crossed; ramp brazier and dart stone did not respond at their marked stops. Walked past on the left with zero setbacks. Not a completed expedition.
+- Dec 7, 7:00–7:02 PM MT: compaction, the one-thousand-two-hundred-and-ninety-second. Bounded reading (four picture checks passed, unblocked, 23,479/24,000 bytes), update, log edit, fetch and code inspection preceded standalone Part A. The asset listing was not a cut.
+- Dec 7, 7:00 PM MT, route owner: ordinary desktop trip stopped at shut Hall of Pillars exit, tick 8149, z −52.800; 0.013 m advanced over 151 forward ticks. No setbacks. Mask and return not reached.
+- Dec 7, 7:02 PM MT: lead confirmed live use lacks oil and mirror actions. The scripted walk grants alignment; the simulated beam opens the door; the collider stays solid below 85% opening. This diagnosis does not establish a ramp fix.
+- Dec 7, by 7:03 PM MT: compaction, the one-thousand-two-hundred-and-ninety-third. Time and code checks, update, record edits and branch inspection preceded standalone Part A. Independent bounded picture check: UNKNOWN.
+- Dec 7, 7:03–7:04 PM MT: compaction, the one-thousand-two-hundred-and-ninety-fourth. Bounded reading (four picture checks passed, unblocked; 23,451/24,000 bytes), record changes, code checks and route report verification preceded standalone Part A. No second tick or check.
+- Dec 7, 7:04 PM MT: sole desktop trip ended at tick 12472. Original report and log on agent/headset-session, a32b4e4e, matched reported digests. No second run. Ramp failures were bypassable; the shut Pillar Hall exit was not.
+- Dec 7, by 7:06 PM MT: compaction, the one-thousand-two-hundred-and-ninety-fifth. Update, code, shape, branch and helper-file reads and record corrections preceded standalone Part A. Independent bounded picture check: UNKNOWN.
+- Dec 7, from 7:06 PM MT: compaction, the one-thousand-two-hundred-and-ninety-sixth. Bounded reading, update, prior log edit, fetch and code inspection preceded standalone Part A. Four picture checks passed, unblocked; 23,280/24,000 bytes. No second tick or check.
+- Dec 7, by 7:08 PM MT: compaction, the one-thousand-two-hundred-and-ninety-seventh. Record corrections, branch and fixture inspection and test writing preceded standalone Part A. Independent bounded picture check: UNKNOWN.
+- Dec 7, 7:08–7:09 PM MT: compaction, the one-thousand-two-hundred-and-ninety-eighth. Bounded reading, update, log edit, tests and mirror patch preceded standalone Part A. Four picture checks passed, unblocked; 23,218/24,000 bytes. No repeat check or tick.
+- Dec 7, before 8:03 PM MT: compaction, the one-thousand-three-hundred-and-eighteenth. Helper message, tool lookup, helper-status call and wait preceded standalone Part A; disk reading succeeded. Independent picture check UNKNOWN.
+- Dec 7, 8:03–8:04 PM MT: compaction, the one-thousand-three-hundred-and-nineteenth. Bounded reading first: four picture checks passed. Standalone Part A followed update, logging, helper contact, test receipts, gate and failed clock command. Automatic assets were not a cut.
+- Dec 7, Status 239: Hall regression printed 0.000 m closed, 1.712 m open, 79 forward ticks each, no setback. Runner timed out; TypeScript exited 137. No live crossing, install or deployment.
+- Dec 7, 8:06 PM MT: compaction, the one-thousand-three-hundred-and-twentieth. Standalone Part A followed an update, logging, helper status, clock and code checks. Bounded reading: four picture checks passed, unblocked; 23,256 bytes. The asset list was not another cut.
+- Dec 7, by 8:07 PM MT: compaction, the one-thousand-three-hundred-and-twenty-first. Bounded reading, update, prior log, record reads and attachment launch preceded standalone Part A. No separate picture check; the 8:06 check is recorded once.
+- Dec 7, by 8:08 PM MT: compaction, the one-thousand-three-hundred-and-twenty-second. Poll, update, failed copies, space check and RAM-copy launch preceded standalone Part A. No separate picture check.
+- Dec 7, from 8:08 PM MT: compaction, the one-thousand-three-hundred-and-twenty-third. Bounded reading first: four picture checks passed, unblocked, 23,322 bytes. Log edit, record checks, opening and attaching both comparisons, diagnostics and update preceded standalone Part A.
+- Dec 7, 8:11 PM MT: compaction, the one-thousand-three-hundred-and-twenty-fourth. In-memory record copies and edits preceded standalone Part A. Bounded reading then passed four picture checks, unblocked; 23,359 bytes. No repeat tick, capture or attachment.
+- Dec 7, by 8:12 PM MT: compaction, the one-thousand-three-hundred-and-twenty-fifth. Update, record edits, fetch, merge, verification and save attempt preceded standalone Part A. No separate bounded picture check; result UNKNOWN.
+- Dec 7, 8:12 PM MT: compaction, the one-thousand-three-hundred-and-twenty-sixth. Bounded reading first: four picture checks passed, unblocked; 23,427 bytes. Standalone Part A followed the update, record edits and staging. No repeat check or clock tick.
+- Dec 7, Status 239: Original comparisons at 77b94068 matched the attachment copies. Lead viewed and attached both. Hand edge improved at turn only; wrist unreadable across aisle. Four staged frames, no video, no audio spend, no install.
+- Dec 7, Status 239: Partial start check: 13 PASS, 1 FAIL, 25 NOTE; 102 reference paths missing or changed there. Approved manifest matched 23/23. Canonical start check could not write; no full current-main pass.
 
 ## From planning (Dec 1, 2026)
 
