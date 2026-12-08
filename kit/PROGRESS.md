@@ -13,6 +13,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Opener hold: none
 - Quality check: answered
 - Quality run: Dec 7, 11:35 PM MT: 59.92/72 hours used; 12.08 until graphics review, not release.
+- Build time (measured separately): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 94.08 hours.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -5122,8 +5123,9 @@ Status 247: `out/status/status.txt`. Desktop checkpoint: miss stayed dark; aimed
 - Dec 7, Status 247: At the near-trough checkpoint the first E missed; aiming alone kept the oil dark. Aimed E lit one flame. Spread reached 46.11% with 22 flames and 93.89% with 42. Page reload reset all oil.
 - Dec 7, Status 247: Reviewed original stills and sampled clip. No hand or carried torch appeared; the first flame showed intersecting planes. Existing Hall helper assigned only the visible grip, dip and recovery. No installation, independent duplicate capture or sound purchase.
 - Dec 7, before 11:34:19 PM MT: compaction, the one-thousand-four-hundred-and-nineteenth. Record edits and sync, source checks, report writing and trace/video checks preceded standalone Part A. No separate bounded reading or picture check.
-- Dec 7, 11:34:19 PM MT: compaction, the one-thousand-four-hundred-and-twentieth. Bounded reading including Part A ran first: 23,710 bytes; four picture checks passed, unblocked. Standalone Part A followed record work and an unsuccessful clock launch. No second picture check.
+- Dec 7, 11:34:19 PM MT: compaction, the one-thousand-four-hundred-and-twentieth. Bounded reading including Part A ran first: 23,710 bytes; four picture checks passed, unblocked. Standalone Part A followed record and GitHub checks and an unsuccessful clock launch. No second picture check.
 - Dec 7, 11:35 PM MT: Status 247 delivery tick added 6.2 minutes. Clock 59.92/72 hours; 12.08 to graphics review. The first clock launch failed before writing. No extra start or delivery time counted.
+- Dec 7, 11:37:25 PM MT: compaction, the one-thousand-four-hundred-and-twenty-first. Record edits, delivery tick and commit launch preceded standalone Part A. Bounded reading: 23,720 bytes; four picture checks passed, unblocked. The automatic asset list was not another cut.
 
 ## From planning (Dec 1, 2026)
 

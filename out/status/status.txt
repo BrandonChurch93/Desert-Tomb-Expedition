@@ -5,6 +5,8 @@ Status 247 · Dec 7, 11:35 PM MT · Phase 3: graphics quality. In the Hall of Pi
 
 Quality clock (MEASURED): 59.92 of 72 hours used; 12.08 hours remain until graphics review, not release. Quality target (STATED): 9/10, minimum 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon.
 
+Build time (MEASURED, separate from the quality clock): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 94.08 hours.
+
 What landed (MEASURED):
 - The checkpoint supplied a lit torch. Pressing E down the aisle missed; aiming into the left trough without pressing E left it dark.
 - Pressing E while aimed at the oil lit one flame. Fire then spread along both sides of the hall.
