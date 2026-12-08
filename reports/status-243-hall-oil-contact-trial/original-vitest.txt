@@ -1,0 +1,167 @@
+
+ RUN  v3.2.4 /home/user/workspace/repo/out/work/trial-status-243
+
+ ❯ src/walk/pillars-oil-contact.test.ts (16 tests | 6 failed) 28ms
+   × Modality 1 · Ordinary desktop deliberate contact (bindDesktopControls KeyE & click) > D1. Aimed at left oil surface within reach + KeyE ignites and spreads persistently 0 -> 1 over 6.0 s (360 ticks) 13ms
+     → expected [ { action: 'none', …(1) } ] to deeply equal [ { …(2) } ]
+   × Modality 1 · Ordinary desktop deliberate contact (bindDesktopControls KeyE & click) > D2. Aimed at right-near oil surface + canvas click ignites with lit torch in main hand 2ms
+     → expected [ { action: 'none', …(1) } ] to deeply equal [ { …(2) } ]
+   × Modality 1 · Ordinary desktop deliberate contact (bindDesktopControls KeyE & click) > D3. Aimed at right-far oil surface + KeyE ignites 1ms
+     → expected [ { action: 'none', …(1) } ] to deeply equal [ { …(2) } ]
+   ✓ Modality 1 · Ordinary desktop deliberate contact (bindDesktopControls KeyE & click) > D4. Adjacent-but-not-aimed (straight ahead along aisle OR level horizontally over trough) does NOT ignite 1ms
+   ✓ Modality 1 · Ordinary desktop deliberate contact (bindDesktopControls KeyE & click) > D5. Looking away / aiming toward opposite side or upward does NOT ignite 1ms
+   ✓ Modality 1 · Ordinary desktop deliberate contact (bindDesktopControls KeyE & click) > D6. Look-drag trailing click while aimed directly at oil surface is suppressed and does NOT ignite 0ms
+   ✓ Modality 1 · Ordinary desktop deliberate contact (bindDesktopControls KeyE & click) > D7. Aimed directly at oil surface from beyond reach (aisle centre x=0) does NOT ignite 0ms
+   ✓ Modality 1 · Ordinary desktop deliberate contact (bindDesktopControls KeyE & click) > D8. Empty hand, unlit torch, dropped lit torch, and wall-holder lit torch aimed at oil do NOT ignite 1ms
+   ✓ Modality 1 · Ordinary desktop deliberate contact (bindDesktopControls KeyE & click) > D9. Already lit does not re-trigger/reset progress; outside room (ramp & treasury) does not ignite 1ms
+   × Modality 2 · Tracked raw hands & controllers per-frame burning-tip contact (stepSessionFrame) > H1. Raw tracked hand (kind: hand, held pinch, NO trigger) dips burning tip to left oil surface -> ignites and spreads 6.0 s 2ms
+     → expected false to be true // Object.is equality
+   × Modality 2 · Tracked raw hands & controllers per-frame burning-tip contact (stepSessionFrame) > H2. Controller (kind: controller, grip held, NO trigger) dips burning tip to right-near oil surface -> ignites 1ms
+     → expected false to be true // Object.is equality
+   × Modality 2 · Tracked raw hands & controllers per-frame burning-tip contact (stepSessionFrame) > H3. Facing away with the head alone does NOT preclude real tracked burning-tip contact 1ms
+     → expected false to be true // Object.is equality
+   ✓ Modality 2 · Tracked raw hands & controllers per-frame burning-tip contact (stepSessionFrame) > H4. Hand/wrist or lower shaft alone at the oil surface (burning tip above/away) does NOT ignite 1ms
+   ✓ Modality 2 · Tracked raw hands & controllers per-frame burning-tip contact (stepSessionFrame) > H5. Torch held in OPPOSITE hand while empty hand touches oil does NOT ignite 0ms
+   ✓ Modality 2 · Tracked raw hands & controllers per-frame burning-tip contact (stepSessionFrame) > H6. Unlit torch, already lit, and outside room in tracked mode do NOT ignite or reset progress 1ms
+   ✓ Modality 2 · Tracked raw hands & controllers per-frame burning-tip contact (stepSessionFrame) > H7. Per-frame contact is NOT a generic interact call: never triggers treasury chest, tomb door seal, tool drop, or relight 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/walk/pillars-oil-contact.test.ts > Modality 1 · Ordinary desktop deliberate contact (bindDesktopControls KeyE & click) > D1. Aimed at left oil surface within reach + KeyE ignites and spreads persistently 0 -> 1 over 6.0 s (360 ticks)
+AssertionError: expected [ { action: 'none', …(1) } ] to deeply equal [ { …(2) } ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[32m-     "action": "light_pillars_oil",[39m
+[32m-     "detail": "Lit Hall of Pillars oil trough (oil_trough_left)",[39m
+[31m+     "action": "none",[39m
+[31m+     "detail": "Nothing within reach",[39m
+[2m    },[22m
+[2m  ][22m
+
+ ❯ src/walk/pillars-oil-contact.test.ts:235:29
+    233|     const desk = makeDesktopStub(sim);
+    234|     desk.pressKeyE();
+    235|     expect(desk.actionsLog).toEqual([{ action: 'light_pillars_oil', de…
+       |                             ^
+    236|     expect(sim.state.mechanisms.pillarsOilLit).toBe(true);
+    237|     expect(sim.state.mechanisms.pillarsOilFireProgress).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/walk/pillars-oil-contact.test.ts > Modality 1 · Ordinary desktop deliberate contact (bindDesktopControls KeyE & click) > D2. Aimed at right-near oil surface + canvas click ignites with lit torch in main hand
+AssertionError: expected [ { action: 'none', …(1) } ] to deeply equal [ { …(2) } ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[32m-     "action": "light_pillars_oil",[39m
+[32m-     "detail": "Lit Hall of Pillars oil trough (oil_trough_right_near)",[39m
+[31m+     "action": "none",[39m
+[31m+     "detail": "Nothing within reach",[39m
+[2m    },[22m
+[2m  ][22m
+
+ ❯ src/walk/pillars-oil-contact.test.ts:264:29
+    262|     const desk = makeDesktopStub(sim);
+    263|     desk.clickCanvas();
+    264|     expect(desk.actionsLog).toEqual([{ action: 'light_pillars_oil', de…
+       |                             ^
+    265|     expect(sim.state.mechanisms.pillarsOilLit).toBe(true);
+    266|     record({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/walk/pillars-oil-contact.test.ts > Modality 1 · Ordinary desktop deliberate contact (bindDesktopControls KeyE & click) > D3. Aimed at right-far oil surface + KeyE ignites
+AssertionError: expected [ { action: 'none', …(1) } ] to deeply equal [ { …(2) } ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[32m-     "action": "light_pillars_oil",[39m
+[32m-     "detail": "Lit Hall of Pillars oil trough (oil_trough_right_far)",[39m
+[31m+     "action": "none",[39m
+[31m+     "detail": "Nothing within reach",[39m
+[2m    },[22m
+[2m  ][22m
+
+ ❯ src/walk/pillars-oil-contact.test.ts:280:29
+    278|     const desk = makeDesktopStub(sim);
+    279|     desk.pressKeyE();
+    280|     expect(desk.actionsLog).toEqual([{ action: 'light_pillars_oil', de…
+       |                             ^
+    281|     expect(sim.state.mechanisms.pillarsOilLit).toBe(true);
+    282|     record({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/walk/pillars-oil-contact.test.ts > Modality 2 · Tracked raw hands & controllers per-frame burning-tip contact (stepSessionFrame) > H1. Raw tracked hand (kind: hand, held pinch, NO trigger) dips burning tip to left oil surface -> ignites and spreads 6.0 s
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ src/walk/pillars-oil-contact.test.ts:434:48
+    432|     });
+    433|     const out2 = stepSessionFrame(sim, COLLIDERS, N, SN, rig, dipSampl…
+    434|     expect(sim.state.mechanisms.pillarsOilLit).toBe(true);
+       |                                                ^
+    435|     expect(sim.state.tools.inventory.torch.location).toBe('other_hand'…
+    436|     expect(out2.actions.some((a) => a.action === 'light_pillars_oil'))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/walk/pillars-oil-contact.test.ts > Modality 2 · Tracked raw hands & controllers per-frame burning-tip contact (stepSessionFrame) > H2. Controller (kind: controller, grip held, NO trigger) dips burning tip to right-near oil surface -> ignites
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ src/walk/pillars-oil-contact.test.ts:467:48
+    465|       right: makeHandSample('controller', tipAtRightOil, dipQuat, { sq…
+    466|     }), 1);
+    467|     expect(sim.state.mechanisms.pillarsOilLit).toBe(true);
+       |                                                ^
+    468|     expect(out2.actions.some((a) => a.action === 'light_pillars_oil'))…
+    469|     expect(sim.state.tools.inventory.torch.location).toBe('main_hand');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/walk/pillars-oil-contact.test.ts > Modality 2 · Tracked raw hands & controllers per-frame burning-tip contact (stepSessionFrame) > H3. Facing away with the head alone does NOT preclude real tracked burning-tip contact
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ src/walk/pillars-oil-contact.test.ts:500:48
+    498|     }), 1);
+    499| 
+    500|     expect(sim.state.mechanisms.pillarsOilLit).toBe(true);
+       |                                                ^
+    501|     expect(out2.actions.some((a) => a.action === 'light_pillars_oil'))…
+    502| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 10 passed (16)
+   Start at  05:03:14
+   Duration  1.06s (transform 325ms, setup 0ms, collect 744ms, tests 28ms, environment 0ms, prepare 72ms)
+

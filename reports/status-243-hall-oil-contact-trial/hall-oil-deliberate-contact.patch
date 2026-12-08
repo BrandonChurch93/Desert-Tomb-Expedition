@@ -1,0 +1,362 @@
+diff --git a/src/core/engine.ts b/src/core/engine.ts
+index d69cbc4..384522c 100644
+--- a/src/core/engine.ts
++++ b/src/core/engine.ts
+@@ -17,6 +17,7 @@ import { makeTake, momentAt, parseTake, serializeTake, takeHash, type Moment, ty
+ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '../testscene/scene';
+ import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
+ import { repair, TIERS } from '../capture/presets';
++import { HELD_TORCH_IN_MOUNT_POSITION, HELD_TORCH_IN_MOUNT_ROTATION } from '../hands/models';
+ import { BlockoutScene } from '../scenes/blockout';
+ import { createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
+ import {
+@@ -770,8 +771,14 @@ export class Engine {
+         if (!obj) continue;
+         if (id === heldId) {
+           if (obj.parent !== side.model.toolMount) side.model.toolMount.add(obj);
+-          obj.position.set(0, id === 'torch' ? -0.02 : 0, 0);
+-          if (id === 'torch') obj.rotation.set(-0.2, 0, 0.08);
++          obj.position.set(
++            id === 'torch' ? HELD_TORCH_IN_MOUNT_POSITION[0] : 0,
++            id === 'torch' ? HELD_TORCH_IN_MOUNT_POSITION[1] : 0,
++            id === 'torch' ? HELD_TORCH_IN_MOUNT_POSITION[2] : 0,
++          );
++          if (id === 'torch') {
++            obj.rotation.set(HELD_TORCH_IN_MOUNT_ROTATION[0], HELD_TORCH_IN_MOUNT_ROTATION[1], HELD_TORCH_IN_MOUNT_ROTATION[2]);
++          }
+           else if (id === 'prybar') obj.rotation.set(-0.24, -0.35, -0.1);
+           else obj.rotation.set(0, 0, 0);
+           obj.visible = side.hand !== null;
+diff --git a/src/hands/models.ts b/src/hands/models.ts
+index ebda809..f39a579 100644
+--- a/src/hands/models.ts
++++ b/src/hands/models.ts
+@@ -28,6 +28,40 @@ export type HandSide = 'left' | 'right';
+ export type HandGripPose = 'relaxed' | 'torch' | 'prybar' | 'disc' | 'key' | 'mask' | 'brush';
+ export type TorchHolderVariant = 'wall' | 'stake' | 'standing';
+ 
++/** Local burning-tip anchor on the pitch torch (matches torch_flame_tip & carried light in buildPitchTorch). */
++export const TORCH_FLAME_TIP_LOCAL: readonly [number, number, number] = [0, 0.305, 0];
++/** Burning linen/iron-cage head contact radius in metres (linen r=0.053, cage r=0.057, flame envelope ~0.065). */
++export const TORCH_BURNING_HEAD_RADIUS_M = 0.065;
++/** Tool attachment mount offset inside the curled explorer palm (matches toolMount.position in buildExplorerHand). */
++export const EXPLORER_TOOL_MOUNT_LOCAL: readonly [number, number, number] = [0, -0.032, -0.056];
++/** Held torch root offset & Euler XYZ rotation inside toolMount during live XR sessions (matches src/core/engine.ts). */
++export const HELD_TORCH_IN_MOUNT_POSITION: readonly [number, number, number] = [0, -0.02, 0];
++export const HELD_TORCH_IN_MOUNT_ROTATION: readonly [number, number, number] = [-0.2, 0, 0.08];
++
++/** Pure-math burning-tip position in explorer-hand local space (matches hand.root -> toolMount -> torch.root -> torch_flame_tip). */
++export function heldTorchBurningTipInHandLocal(): readonly [number, number, number] {
++  const [tx, ty, tz] = TORCH_FLAME_TIP_LOCAL;
++  const [rx, ry, rz] = HELD_TORCH_IN_MOUNT_ROTATION;
++  // Euler XYZ intrinsic (Three.js default 'XYZ'): R = Rx * Ry * Rz
++  const cz = Math.cos(rz), sz = Math.sin(rz);
++  const x1 = tx * cz - ty * sz;
++  const y1 = tx * sz + ty * cz;
++  const z1 = tz;
++  const cy = Math.cos(ry), sy = Math.sin(ry);
++  const x2 = x1 * cy + z1 * sy;
++  const y2 = y1;
++  const z2 = -x1 * sy + z1 * cy;
++  const cx = Math.cos(rx), sx = Math.sin(rx);
++  const x3 = x2;
++  const y3 = y2 * cx - z2 * sx;
++  const z3 = y2 * sx + z2 * cx;
++  return [
++    x3 + HELD_TORCH_IN_MOUNT_POSITION[0] + EXPLORER_TOOL_MOUNT_LOCAL[0],
++    y3 + HELD_TORCH_IN_MOUNT_POSITION[1] + EXPLORER_TOOL_MOUNT_LOCAL[1],
++    z3 + HELD_TORCH_IN_MOUNT_POSITION[2] + EXPLORER_TOOL_MOUNT_LOCAL[2],
++  ];
++}
++
+ export interface TorchHolderOptions extends HandsBuildOptions {
+   variant?: TorchHolderVariant;
+ }
+@@ -647,13 +681,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
+ 
+   const flameTipAnchor = new THREE.Object3D();
+   flameTipAnchor.name = 'torch_flame_tip';
+-  flameTipAnchor.position.set(0, 0.305, 0);
++  flameTipAnchor.position.set(TORCH_FLAME_TIP_LOCAL[0], TORCH_FLAME_TIP_LOCAL[1], TORCH_FLAME_TIP_LOCAL[2]);
+   root.add(flameTipAnchor);
+ 
+   // Carried PointLight helper: walker's own light in the dark hall (warms hands, tools, floor ahead & nearest statues)
+   const light = new THREE.PointLight('#ffae54', 10.5, 16.0, 1.65);
+   light.name = 'torch_carried_light';
+-  light.position.set(0, 0.305, 0);
++  light.position.set(TORCH_FLAME_TIP_LOCAL[0], TORCH_FLAME_TIP_LOCAL[1], TORCH_FLAME_TIP_LOCAL[2]);
+   light.castShadow = false;
+   root.add(light);
+ 
+@@ -1572,7 +1606,7 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
+   // Tool attachment mount centered inside the curled palm
+   const toolMount = new THREE.Group();
+   toolMount.name = `explorer_tool_mount_${side}`;
+-  toolMount.position.set(0, -0.032, -0.056);
++  toolMount.position.set(EXPLORER_TOOL_MOUNT_LOCAL[0], EXPLORER_TOOL_MOUNT_LOCAL[1], EXPLORER_TOOL_MOUNT_LOCAL[2]);
+   palm.add(toolMount);
+ 
+   const fingers = { thumb, index, middle, ring, pinky };
+diff --git a/src/walk/live-step.ts b/src/walk/live-step.ts
+index 1c4f8e5..3a6c811 100644
+--- a/src/walk/live-step.ts
++++ b/src/walk/live-step.ts
+@@ -2,6 +2,8 @@
+ // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
+ // No wall clock and no chance: the state changes from the inputs alone.
+ import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, LAYOUT_AREAS, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
++import { TORCH_BURNING_HEAD_RADIUS_M } from '../hands/models';
++import { PILLARS_BOUNDS, PILLARS_OIL_TROUGHS, pillarsOilSurfaceBounds, type OilSurfaceBounds, type OilTroughSpec } from '../world/pillars/spec';
+ import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
+ import {
+   ALL_TOOL_IDS,
+@@ -79,6 +81,69 @@ export const TREASURY_CHEST_INTERACT_POS: Vec3 = [
+ export const TREASURY_CHEST_DESKTOP_REACH_M = 1.8;
+ /** Maximum 3D reach from a tracked hand to the hero chest rim/jewel centre (0.25 m half-depth + 0.35 m HAND_REACH_M). */
+ export const TREASURY_CHEST_HAND_REACH_M = 0.6;
++/** Maximum desktop eye-ray distance to an aimed Area 4 oil bed surface point. */
++export const PILLARS_OIL_DESKTOP_RAY_REACH_M = 1.85;
++/** Maximum horizontal distance from walker body to the aimed Area 4 oil bed surface point on desktop. */
++export const PILLARS_OIL_DESKTOP_HORIZ_REACH_M = 1.25;
++
++function distanceToBox3(box: OilSurfaceBounds, pt: Vec3): number {
++  const dx = Math.max(box.min[0] - pt[0], 0, pt[0] - box.max[0]);
++  const dy = Math.max(box.min[1] - pt[1], 0, pt[1] - box.max[1]);
++  const dz = Math.max(box.min[2] - pt[2], 0, pt[2] - box.max[2]);
++  return Math.hypot(dx, dy, dz);
++}
++
++/** Ray-AABB slab intersection returning nearest non-negative hit distance t, or null if missed / beyond maxDist. */
++function rayHitBoxDistance(origin: Vec3, dir: Vec3, box: OilSurfaceBounds, maxDist: number): number | null {
++  let tMin = 0;
++  let tMax = maxDist;
++  for (let axis = 0; axis < 3; axis++) {
++    const d = dir[axis];
++    const o = origin[axis];
++    if (Math.abs(d) < 1e-8) {
++      if (o < box.min[axis] || o > box.max[axis]) return null;
++    } else {
++      let t1 = (box.min[axis] - o) / d;
++      let t2 = (box.max[axis] - o) / d;
++      if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
++      if (t1 > tMin) tMin = t1;
++      if (t2 < tMax) tMax = t2;
++      if (tMin > tMax) return null;
++    }
++  }
++  return tMin >= 0 && tMin <= maxDist ? tMin : null;
++}
++
++/**
++ * Dedicated burning-tip contact check for Area 4 Hall of Pillars oil troughs (kit/02-SUBJECT.md).
++ * Narrow by design: never triggers chests, doors, pickups, drops, or relighting.
++ */
++export function tryLightPillarsOilByTorchTip(
++  sim: WalkSimulation,
++  tipWorld: Vec3,
++): { action: string; detail: string } {
++  const s = sim.state;
++  if (s.mechanisms.pillarsOilLit) return { action: 'none', detail: 'Hall oil already lit' };
++  const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
++  const insidePillarsRoom = pos.every((v, axis) => v >= PILLARS_BOUNDS.min[axis] && v <= PILLARS_BOUNDS.max[axis]);
++  if (!insidePillarsRoom) return { action: 'none', detail: 'Outside Hall of Pillars' };
++  const torch = s.tools.inventory.torch;
++  if (!torch.lit || (torch.location !== 'main_hand' && torch.location !== 'other_hand')) {
++    return { action: 'none', detail: 'No lit carried torch' };
++  }
++  let nearest: OilTroughSpec | null = null;
++  let bestDist = Infinity;
++  for (const trough of PILLARS_OIL_TROUGHS) {
++    const d = distanceToBox3(pillarsOilSurfaceBounds(trough), tipWorld);
++    if (d <= TORCH_BURNING_HEAD_RADIUS_M && d < bestDist) {
++      bestDist = d;
++      nearest = trough;
++    }
++  }
++  if (!nearest) return { action: 'none', detail: 'Torch burning tip not touching oil surface' };
++  s.mechanisms.pillarsOilLit = true;
++  return { action: 'light_pillars_oil', detail: `Lit Hall of Pillars oil trough (${nearest.id})` };
++}
+ 
+ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
+   const w = sim.state.walker;
+@@ -253,6 +318,39 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
+     }
+   }
+ 
++  // 5. Area 4 Hall of Pillars oil troughs (desktop deliberate aim + reach; tracked hands/controllers use
++  //    per-frame burning-tip contact via tryLightPillarsOilByTorchTip in stepSessionFrame).
++  if (!by && !s.mechanisms.pillarsOilLit) {
++    const insidePillarsRoom = pos.every((v, axis) => v >= PILLARS_BOUNDS.min[axis] && v <= PILLARS_BOUNDS.max[axis]);
++    const torch = s.tools.inventory.torch;
++    const hasLitCarriedTorch = torch.lit && (torch.location === 'main_hand' || torch.location === 'other_hand');
++    if (insidePillarsRoom && hasLitCarriedTorch) {
++      const eye: Vec3 = [s.walker.x, s.walker.eyeY, s.walker.z];
++      const cosP = Math.cos(s.walker.pitch);
++      const dir: Vec3 = [-Math.sin(s.walker.yaw) * cosP, Math.sin(s.walker.pitch), -Math.cos(s.walker.yaw) * cosP];
++      let aimedTrough: OilTroughSpec | null = null;
++      let bestT = Infinity;
++      for (const trough of PILLARS_OIL_TROUGHS) {
++        const hitT = rayHitBoxDistance(eye, dir, pillarsOilSurfaceBounds(trough), PILLARS_OIL_DESKTOP_RAY_REACH_M);
++        if (hitT !== null && hitT < bestT) {
++          const hitX = eye[0] + dir[0] * hitT;
++          const hitZ = eye[2] + dir[2] * hitT;
++          if (Math.hypot(hitX - s.walker.x, hitZ - s.walker.z) <= PILLARS_OIL_DESKTOP_HORIZ_REACH_M) {
++            bestT = hitT;
++            aimedTrough = trough;
++          }
++        }
++      }
++      if (aimedTrough) {
++        s.mechanisms.pillarsOilLit = true;
++        return {
++          action: 'light_pillars_oil',
++          detail: `Lit Hall of Pillars oil trough (${aimedTrough.id})`,
++        };
++      }
++    }
++  }
++
+   return { action: 'none', detail: 'Nothing within reach' };
+ }
+ 
+diff --git a/src/walk/session-input.ts b/src/walk/session-input.ts
+index 4a00c9f..f86fd0d 100644
+--- a/src/walk/session-input.ts
++++ b/src/walk/session-input.ts
+@@ -2,10 +2,33 @@
+ // The head, both hands, a squeeze or a pinch closes a hand, the other hand's stick walks, the main hand's
+ // stick turns as walk.turn has it. Nothing here reads a page, a clock or chance: a list of samples in, a state out.
+ import type { BoxCollider } from '../scenes/colliders';
++import { heldTorchBurningTipInHandLocal } from '../hands/models';
+ import type { Vec3 } from '../hands/tools';
+ import type { HandSlot } from './state-table';
+ import type { WalkSimulation } from './simulation';
+-import { dropHeldLive, interactLive, stepLiveTicks, type LiveMoveInput, type LiveNumbers } from './live-step';
++import {
++  dropHeldLive,
++  interactLive,
++  stepLiveTicks,
++  tryLightPillarsOilByTorchTip,
++  type LiveMoveInput,
++  type LiveNumbers,
++} from './live-step';
++
++const HELD_TORCH_TIP_LOCAL = heldTorchBurningTipInHandLocal();
++
++function rotateByQuat(v: readonly [number, number, number], q: Quat): Vec3 {
++  const [vx, vy, vz] = v;
++  const [qx, qy, qz, qw] = q;
++  const tx = 2 * (qy * vz - qz * vy);
++  const ty = 2 * (qz * vx - qx * vz);
++  const tz = 2 * (qx * vy - qy * vx);
++  return [
++    vx + qw * tx + (qy * tz - qz * ty),
++    vy + qw * ty + (qz * tx - qx * tz),
++    vz + qw * tz + (qx * ty - qy * tx),
++  ];
++}
+ 
+ export type Quat = readonly [number, number, number, number];
+ 
+@@ -218,7 +241,7 @@ export function sessionToWorld(
+ 
+ export interface SessionFrameResult {
+   ticks: number;
+-  actions: Array<{ hand: HandSlot; kind: 'grab' | 'release' | 'use'; at: Vec3; action: string; detail: string }>;
++  actions: Array<{ hand: HandSlot; kind: 'grab' | 'release' | 'use' | 'contact'; at: Vec3; action: string; detail: string }>;
+ }
+ 
+ /**
+@@ -257,5 +280,26 @@ export function stepSessionFrame(
+       : interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use' });
+     out.actions.push({ hand: e.hand, kind: e.kind, at, action: r.action, detail: r.detail });
+   }
++  // Dedicated per-frame burning-tip contact for Area 4 Hall of Pillars oil troughs:
++  // works for raw tracked hands (held pinch, no trigger) and controllers alike without calling generic interactLive.
++  const torch = sim.state.tools.inventory.torch;
++  if (!sim.state.mechanisms.pillarsOilLit && torch.lit) {
++    const heldSlot: HandSlot | null =
++      torch.location === 'main_hand' ? 'main' : torch.location === 'other_hand' ? 'other' : null;
++    const heldHand = heldSlot === 'main' ? sample[MAIN_SIDE] : heldSlot === 'other' ? sample[OTHER_SIDE] : null;
++    if (heldSlot && heldHand) {
++      const tipOffset = rotateByQuat(HELD_TORCH_TIP_LOCAL, heldHand.quaternion);
++      const tipLocal: Vec3 = [
++        heldHand.position[0] + tipOffset[0],
++        heldHand.position[1] + tipOffset[1],
++        heldHand.position[2] + tipOffset[2],
++      ];
++      const tipWorld = sessionToWorld(st, sample, w, tipLocal);
++      const r = tryLightPillarsOilByTorchTip(sim, tipWorld);
++      if (r.action !== 'none') {
++        out.actions.push({ hand: heldSlot, kind: 'contact', at: tipWorld, action: r.action, detail: r.detail });
++      }
++    }
++  }
+   return out;
+ }
+diff --git a/src/world/pillars/geometry.ts b/src/world/pillars/geometry.ts
+index 4e21762..ce505a0 100644
+--- a/src/world/pillars/geometry.ts
++++ b/src/world/pillars/geometry.ts
+@@ -14,6 +14,10 @@ import {
+   PILLARS_FAR_DOOR,
+   PILLARS_LIGHTING,
+   PILLARS_MIRRORS,
++  PILLARS_OIL_SURFACE_INSET_X,
++  PILLARS_OIL_SURFACE_INSET_Z,
++  PILLARS_OIL_SURFACE_THICKNESS_M,
++  PILLARS_OIL_SURFACE_Y_OFFSET_FRAC,
+   PILLARS_OIL_TROUGHS,
+   PILLARS_OPENINGS,
+   PILLARS_SCONCES,
+@@ -663,8 +667,12 @@ export function buildPillarsGeometry(
+     const [tx, ty, tz] = trough.centre;
+     const [tw, th, tl] = trough.size;
+     oilBedParts.push({
+-      geometry: new THREE.BoxGeometry(tw - 0.24, 0.04, tl - 0.26),
+-      matrix: makeTransform(tx, ty + th * 0.32, tz),
++      geometry: new THREE.BoxGeometry(
++        tw - PILLARS_OIL_SURFACE_INSET_X * 2,
++        PILLARS_OIL_SURFACE_THICKNESS_M,
++        tl - PILLARS_OIL_SURFACE_INSET_Z * 2,
++      ),
++      matrix: makeTransform(tx, ty + th * PILLARS_OIL_SURFACE_Y_OFFSET_FRAC, tz),
+     });
+   }
+   const oilBedGeom = mergeGeometryParts(oilBedParts);
+diff --git a/src/world/pillars/spec.ts b/src/world/pillars/spec.ts
+index f85eda1..c2330e6 100644
+--- a/src/world/pillars/spec.ts
++++ b/src/world/pillars/spec.ts
+@@ -33,6 +33,30 @@ export interface OilTroughSpec {
+   readonly size: readonly [number, number, number];
+ }
+ 
++/** Recessed dark oil bed geometry inside each Area 4 sandstone trough (shared by geometry.ts & live-step.ts). */
++export const PILLARS_OIL_SURFACE_INSET_X = 0.12;
++export const PILLARS_OIL_SURFACE_INSET_Z = 0.13;
++export const PILLARS_OIL_SURFACE_Y_OFFSET_FRAC = 0.32;
++export const PILLARS_OIL_SURFACE_THICKNESS_M = 0.04;
++
++export interface OilSurfaceBounds {
++  readonly min: readonly [number, number, number];
++  readonly max: readonly [number, number, number];
++}
++
++export function pillarsOilSurfaceBounds(trough: OilTroughSpec): OilSurfaceBounds {
++  const [tx, ty, tz] = trough.centre;
++  const [tw, th, tl] = trough.size;
++  const halfW = Math.max(0.01, tw * 0.5 - PILLARS_OIL_SURFACE_INSET_X);
++  const halfL = Math.max(0.01, tl * 0.5 - PILLARS_OIL_SURFACE_INSET_Z);
++  const midY = ty + th * PILLARS_OIL_SURFACE_Y_OFFSET_FRAC;
++  const halfH = PILLARS_OIL_SURFACE_THICKNESS_M * 0.5;
++  return {
++    min: [tx - halfW, midY - halfH, tz - halfL],
++    max: [tx + halfW, midY + halfH, tz + halfL],
++  };
++}
++
+ export interface MirrorSpec {
+   readonly id: string;
+   readonly label: string;

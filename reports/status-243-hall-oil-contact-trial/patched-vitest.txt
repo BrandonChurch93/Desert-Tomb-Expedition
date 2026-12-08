@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /home/user/workspace/repo/out/work/trial-status-243
+
+ ✓ src/walk/pillars-oil-contact.test.ts (16 tests) 34ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  05:04:59
+   Duration  1.04s (transform 343ms, setup 0ms, collect 749ms, tests 34ms, environment 0ms, prepare 60ms)
+

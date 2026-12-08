@@ -1,0 +1,537 @@
+{
+  "kind": "status-243-hall-oil-deliberate-contact-trial",
+  "targetCommit": "753884fc87d9d6863f721d810681b8d368031ec1",
+  "cases": [
+    {
+      "caseId": "D1_desktop_keyE_left_aimed_spread",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "yaw": 1.5707963267948966,
+        "pitch": -0.95,
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE aimed at left oil surface + 420 ticks (6.0 s spread + clamp)",
+      "actions": [
+        {
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+        }
+      ],
+      "result": {
+        "lit": true,
+        "progress": 1,
+        "tick": 420
+      }
+    },
+    {
+      "caseId": "D2_desktop_click_right_near_aimed",
+      "modality": "desktop-canvas-click",
+      "fixture": {
+        "start": [
+          1.85,
+          -3.5,
+          -34
+        ],
+        "areaId": "4",
+        "yaw": -1.5707963267948966,
+        "pitch": -0.95,
+        "torchState": "lit_main"
+      },
+      "inputSummary": "bindDesktopControls canvas click aimed at right-near oil surface",
+      "actions": [
+        {
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_right_near)"
+        }
+      ],
+      "result": {
+        "lit": true
+      }
+    },
+    {
+      "caseId": "D3_desktop_keyE_right_far_aimed",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "start": [
+          1.85,
+          -3.5,
+          -46
+        ],
+        "areaId": "4",
+        "yaw": -1.5707963267948966,
+        "pitch": -0.95,
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE aimed at right-far oil surface",
+      "actions": [
+        {
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_right_far)"
+        }
+      ],
+      "result": {
+        "lit": true
+      }
+    },
+    {
+      "caseId": "D4_adjacent_looking_ahead",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "yaw": 0,
+        "pitch": 0,
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE (adjacent_looking_ahead)",
+      "actions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "lit": false
+      }
+    },
+    {
+      "caseId": "D4_adjacent_looking_level_over_trough",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "yaw": 1.5707963267948966,
+        "pitch": 0,
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE (adjacent_looking_level_over_trough)",
+      "actions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "lit": false
+      }
+    },
+    {
+      "caseId": "D5_looking_away_opposite_trough",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "yaw": -1.5707963267948966,
+        "pitch": -0.24,
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE (looking_away_opposite_trough)",
+      "actions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "lit": false
+      }
+    },
+    {
+      "caseId": "D5_looking_upward",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "yaw": 1.5707963267948966,
+        "pitch": 0.45,
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE (looking_upward)",
+      "actions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "lit": false
+      }
+    },
+    {
+      "caseId": "D6_desktop_drag_suppressed",
+      "modality": "desktop-drag-suppressed",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "yaw": 1.5707963267948966,
+        "pitch": -0.95,
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls mousedown + mousemove(25,0) + mouseup + click",
+      "actions": [],
+      "result": {
+        "lit": false
+      }
+    },
+    {
+      "caseId": "D7_desktop_beyond_reach",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "start": [
+          0,
+          -3.5,
+          -34
+        ],
+        "areaId": "4",
+        "yaw": 1.5707963267948966,
+        "pitch": -0.397,
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE from aisle centre aimed at left oil bed",
+      "actions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "lit": false
+      }
+    },
+    {
+      "caseId": "D8_desktop_none",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "none"
+      },
+      "inputSummary": "bindDesktopControls KeyE aimed at oil (none)",
+      "actions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "lit": false
+      }
+    },
+    {
+      "caseId": "D8_desktop_unlit_other",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "unlit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE aimed at oil (unlit_other)",
+      "actions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "lit": false
+      }
+    },
+    {
+      "caseId": "D8_desktop_lit_dropped",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_dropped"
+      },
+      "inputSummary": "bindDesktopControls KeyE aimed at oil (lit_dropped)",
+      "actions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "lit": false
+      }
+    },
+    {
+      "caseId": "D8_desktop_lit_in_holder",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_in_holder"
+      },
+      "inputSummary": "bindDesktopControls KeyE aimed at oil (lit_in_holder)",
+      "actions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "lit": false
+      }
+    },
+    {
+      "caseId": "D9_ramp_outside",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.475,
+          -27.8
+        ],
+        "areaId": "3",
+        "yaw": 0.4,
+        "pitch": -0.6,
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE outside Area 4 (ramp_outside)",
+      "actions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "lit": false
+      }
+    },
+    {
+      "caseId": "D9_treasury_outside",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "start": [
+          5.2,
+          -3.5,
+          -39.75
+        ],
+        "areaId": "4a",
+        "yaw": 1.5707963267948966,
+        "pitch": -0.5,
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE outside Area 4 (treasury_outside)",
+      "actions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "lit": false
+      }
+    },
+    {
+      "caseId": "H1_raw_tracked_hand_pinch_no_trigger_tip_contact",
+      "modality": "tracked-raw-hand-session",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_other",
+        "tipInHandLocal": [
+          -0.024373981660597673,
+          0.21124576873950157,
+          -0.1715304316131237
+        ]
+      },
+      "inputSummary": "stepSessionFrame(kind=hand, pinch=1 held, no trigger) dips burning tip to [-2.55,-2.906,-29.6]",
+      "actions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        },
+        {
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+        }
+      ],
+      "result": {
+        "lit": true,
+        "progress": 0.999999999999997,
+        "torchLoc": "other_hand"
+      }
+    },
+    {
+      "caseId": "H2_controller_no_trigger_right_near_tip_contact",
+      "modality": "headset-controller-session",
+      "fixture": {
+        "start": [
+          1.85,
+          -3.5,
+          -34
+        ],
+        "areaId": "4",
+        "torchState": "lit_main"
+      },
+      "inputSummary": "stepSessionFrame(kind=controller, squeeze=1, pinch=0) dips burning tip to [2.55,-2.906,-34.0]",
+      "actions": [
+        {
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_right_near)"
+        }
+      ],
+      "result": {
+        "lit": true,
+        "torchLoc": "main_hand"
+      }
+    },
+    {
+      "caseId": "H3_head_facing_away_tracked_tip_still_ignites",
+      "modality": "tracked-raw-hand-session",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_other"
+      },
+      "inputSummary": "Head yaw -90 deg (away from left trough) while raw left hand dips burning tip into oil",
+      "actions": [
+        {
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+        }
+      ],
+      "result": {
+        "lit": true,
+        "walkerYaw": -1.5707963267948963
+      }
+    },
+    {
+      "caseId": "H4_wrist_or_shaft_alone_does_not_ignite",
+      "modality": "tracked-raw-hand-session",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_other"
+      },
+      "inputSummary": "4a upright wrist at oil surface (tip +0.25 m above); 4b lower shaft at oil surface (tip +0.35 m above)",
+      "actions": [],
+      "result": {
+        "wristLit": false,
+        "shaftLit": false
+      }
+    },
+    {
+      "caseId": "H5_opposite_hand_empty_touch_does_not_ignite",
+      "modality": "tracked-raw-hand-session",
+      "fixture": {
+        "start": [
+          -1.85,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_other"
+      },
+      "inputSummary": "Lit torch held in left(other_hand) up high while empty right(main) hand reaches oil surface",
+      "actions": [],
+      "result": {
+        "lit": false
+      }
+    },
+    {
+      "caseId": "H6_tracked_unlit_already_lit_outside",
+      "modality": "tracked-raw-hand-session",
+      "fixture": {
+        "cases": [
+          "unlit_other",
+          "preLit",
+          "ramp_outside"
+        ]
+      },
+      "inputSummary": "stepSessionFrame burning-tip dip in unlit, pre-lit, and outside-room states",
+      "actions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "unlitLit": false,
+        "preLitProg": 0.5027777777777778,
+        "outLit": false
+      }
+    },
+    {
+      "caseId": "H7_no_generic_interact_side_effects",
+      "modality": "tracked-raw-hand-session",
+      "fixture": {
+        "chest": [
+          10.85,
+          -2.825,
+          -39.962
+        ],
+        "door": [
+          0,
+          0,
+          2
+        ]
+      },
+      "inputSummary": "5 frames of held-pinch hand sweeps near Treasury hero chest and Area 2 tomb door",
+      "actions": [],
+      "result": {
+        "chestOpened": false,
+        "jewelTaken": false,
+        "chestTorchLoc": "main_hand",
+        "doorSealCheck": null,
+        "doorTorchLoc": "other_hand"
+      }
+    }
+  ]
+}

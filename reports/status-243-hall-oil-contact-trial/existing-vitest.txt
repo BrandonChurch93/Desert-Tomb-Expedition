@@ -1,0 +1,18 @@
+
+ RUN  v3.2.4 /home/user/workspace/repo/out/work/trial-status-243
+
+ ✓ src/walk/state-table.test.ts (39 tests) 112ms
+ ✓ src/walk/session-input.test.ts (11 tests) 122ms
+ ✓ src/hands/hands.test.ts (5 tests) 1460ms
+   ✓ src/hands/ procedural PBR models > builds all 5 hero tools, brush, explorer hands, and iron torch holders as code-staged stand-ins with finite bounding boxes  337ms
+   ✓ src/hands/ procedural PBR models > supports standalone disposal for every individual builder  628ms
+ ✓ src/world/pillars/pillars.test.ts (7 tests) 4203ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  833ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  1877ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > fits a split one-metre seal to its leaves and drops the solar highlight as the beam loses contact  328ms
+
+ Test Files  4 passed (4)
+      Tests  62 passed (62)
+   Start at  05:05:01
+   Duration  4.89s (transform 653ms, setup 0ms, collect 1.29s, tests 5.90s, environment 1ms, prepare 283ms)
+
