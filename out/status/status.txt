@@ -1,33 +1,33 @@
 Decision needed: None
 The build keeps running.
 
-Status 244 · Dec 7, 10:23 PM MT · Phase 3: graphics quality. The fallen column stays in the playable gallery. The palm-up king is ready for inspection, not installation.
+Status 245 · Dec 7, 10:52 PM MT · Phase 3: graphics quality. The fallen column stays in the playable gallery as a stand-in. The palm-up king leaves room on the escape detour, but the shoulder and hand need another sculpting pass.
 
-Quality clock (MEASURED): 59.57 of 72 hours used; 12.43 hours until graphics review, not release. The target is 9/10, minimum 7/10 (STATED). No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. Project score, lowest-scoring scene and release date: UNKNOWN.
+Quality clock (MEASURED): 59.73 of 72 hours used; 12.27 hours remain until graphics review, not release. Target (STATED): 9/10, minimum 7/10. No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. Project score, lowest-scoring scene and release date: UNKNOWN.
 
 What landed:
-- MEASURED on the model: The arm’s highest point fell from 67.4 to 26.9 cm. The wrist has no open edges; palm and fingers sit 2 mm above the floor.
-- Beside the hip, the model reaches 15.1 cm farther toward the aisle than the raised-fist version. That measures the pose, not room to walk.
-- MEASURED in isolated tests: Aimed desktop use and simulated hand or controller flame-tip contact lit the oil. The wrist or shaft alone did not.
-- The torch trial passed all 16 input tests, up from 10; 62 existing checks also passed. It is not installed or tested on a headset.
+- MEASURED: The saved 8.4 m detour had no collisions at 1,681 tested positions. The straight route hit the king only during escape.
+- MEASURED: The player’s closest clearances were 10.0 cm to the scorpion, 25.6 cm to the king’s collision box and 31.8 cm to the sculpture.
+- STATED: From the aisle, lowering the arm reveals the chest band. The arm looks too thin, its shoulder disappears, and the fingers form one hook.
+- STATED: At the turn, the player’s torch hand hides the palm. The stills and measurements do not establish that a player can find the detour.
 
-Attached: Fallen King — Palm-Up Candidate; Fallen King and Hall Torch — Status 244 Measurements. No new player-view stills or video; the earlier fist pictures were not resent.
+Attached: 3977 — Palm-Up King from the Aisle; 3978 — Palm-Up King at the Turn. Both are stationary player-eye views, not a played escape.
 
 Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Complete | Baseline still, rough cut and playable blockout |
-| 3 · Graphics look sample | In progress | Gallery stills against references and character-motion clips |
+| 3 · Graphics look sample | In progress | Gallery stills compared with the reference, plus character-motion clips |
 | 4 · Remaining rooms, creature and tools | Pending | Each compared with its visual target |
 | 5 · Sound | Paused at your request | Sound samplers when you resume audio |
 | 6 · Full expedition | Pending | Playable review build and full-film preview |
 | 7 · Finish and delivery | Pending | Final cuts, review page and portfolio files |
 
 Open items:
-- Compare the palm, fingers and shoulder with the reference from the aisle and corner. Test the narrowest passage with the player’s actual collision shape.
-- Show the torch dipping and the flame traveling from contact. The Hall currently switches both flames and all trough lights on together.
+- Restore the shoulder, match the opposite arm’s thickness and separate the thumb from the fingers. Recheck both views and the passage after sculpting.
+- Show the Hall torch touching the oil, the fire spreading from that point and the reset. So far, only contact has passed isolated tests.
 - Fix the ramp brazier and pressure stone. Show the reflection reaching the next mirror after each free-hand turn.
-- The staged Hall walk reached the near bridge ledge. The full return with the mask and physical-headset play remain unverified.
+- Verify the full return carrying the mask and test the expedition on a physical headset.
 
-Renders / ElevenLabs: No new render, video, installation or deployment. Zero ElevenLabs credits used this turn.
-Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [King geometry measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/215c40aa79b6c3a8072b47d0615027ca1432d7da/reports/escape/gallery-open-hand-candidate/geometry-check.json) · [Approved escape reference](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/753884fc87d9d6863f721d810681b8d368031ec1/references/approved/Desert%20Tomb%20Expedition%20-%20SR3%2012%20Escape%20Inside%20B%20-%202720x1530.png) · [Hall torch trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/8418d088a4798d1e8b5ac19518248db4ea9c9252/reports/status-243-hall-oil-contact-trial/report.md).
+Renders / ElevenLabs (MEASURED): One stationary capture produced two stills. No new video, installation or deployment; 0 ElevenLabs credits used this turn.
+Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Passage measurements and method](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-245/README.md) · [Player-eye pictures and comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/6c531e61869dd0c28399ff47a926222dd6b13c9d) · [Approved escape picture](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/753884fc87d9d6863f721d810681b8d368031ec1/references/approved/Desert%20Tomb%20Expedition%20-%20SR3%2012%20Escape%20Inside%20B%20-%202720x1530.png)

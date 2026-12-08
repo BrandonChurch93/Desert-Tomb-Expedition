@@ -1,0 +1,249 @@
+{
+  "units": "metres",
+  "points": [
+    [
+      0.3,
+      -104.1
+    ],
+    [
+      0.3,
+      -102.3
+    ],
+    [
+      -1.6,
+      -102.3
+    ],
+    [
+      -1.6,
+      -99.5
+    ],
+    [
+      0.3,
+      -99.5
+    ]
+  ],
+  "worldMatrix": [
+    -0.9099613,
+    0,
+    0.4146932,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -0.4146932,
+    0,
+    -0.9099613,
+    0,
+    0.677,
+    -3.15,
+    -101.137,
+    1
+  ],
+  "radius": 0.2,
+  "diameter": 0.4,
+  "height": 1.65,
+  "floor": -3.5,
+  "collisionVerticalRange": [
+    -3.35,
+    -1.85
+  ],
+  "escapeObstaclesActivated": 9,
+  "straightBeforeEscape": {
+    "length": 4.6,
+    "samples": 921,
+    "hits": 0,
+    "maximumPush": 0,
+    "names": []
+  },
+  "straightInEscape": {
+    "length": 4.6,
+    "samples": 921,
+    "hits": 307,
+    "maximumPush": 0.699826,
+    "names": [
+      "Fallen king across the aisle (King 2 in P12), broken open at the waist"
+    ]
+  },
+  "detourInEscape": {
+    "length": 8.4,
+    "samples": 1681,
+    "hits": 0,
+    "maximumPush": 0,
+    "names": []
+  },
+  "nearestGame": {
+    "distance": 0.3,
+    "a": [
+      -0.8,
+      -102.3
+    ],
+    "b": [
+      -0.8,
+      -102.6
+    ],
+    "name": "Giant scorpion",
+    "segment": 2,
+    "edgeClearance": 0.1
+  },
+  "nearestKingBox": {
+    "distance": 0.4563062,
+    "a": [
+      -0.7080856,
+      -99.5
+    ],
+    "b": [
+      -0.7080856,
+      -99.9563062
+    ],
+    "name": "Fallen king across the aisle (King 2 in P12), broken open at the waist",
+    "segment": 4,
+    "edgeClearance": 0.2563062
+  },
+  "gameThroat": {
+    "distance": 1.4437753,
+    "a": [
+      -0.2012762,
+      -101.2862204
+    ],
+    "b": [
+      -0.8,
+      -102.6
+    ],
+    "name": "Fallen king across the aisle (King 2 in P12), broken open at the waist",
+    "opposite": "Giant scorpion",
+    "afterPlayerDiameter": 1.0437753
+  },
+  "palm": {
+    "sha256": "eb3119e9f3309fc797ac37b647b13201058c981239f2e2c38e78f0e91cdf9298",
+    "faces": 5802,
+    "gameBodyBand": {
+      "faces": 4245,
+      "nearestRoute": {
+        "distance": 0.5175514,
+        "a": [
+          -1.6,
+          -100.9443826
+        ],
+        "b": [
+          -1.0824486,
+          -100.9443826
+        ],
+        "name": "triangle 4082",
+        "segment": 3,
+        "edgeClearance": 0.3175514
+      },
+      "throat": {
+        "distance": 1.4385007,
+        "a": [
+          -0.1474627,
+          -101.3180175
+        ],
+        "b": [
+          -0.8,
+          -102.6
+        ],
+        "name": "triangle 4978",
+        "opposite": "Giant scorpion",
+        "afterPlayerDiameter": 1.0385007
+      }
+    },
+    "includingFeet": {
+      "faces": 5802,
+      "nearestRoute": {
+        "distance": 0.5175514,
+        "a": [
+          -1.6,
+          -100.9443826
+        ],
+        "b": [
+          -1.0824486,
+          -100.9443826
+        ],
+        "name": "triangle 4082",
+        "segment": 3,
+        "edgeClearance": 0.3175514
+      },
+      "throat": {
+        "distance": 1.4385007,
+        "a": [
+          -0.1474627,
+          -101.3180175
+        ],
+        "b": [
+          -0.8,
+          -102.6
+        ],
+        "name": "triangle 4978",
+        "opposite": "Giant scorpion",
+        "afterPlayerDiameter": 1.0385007
+      }
+    }
+  },
+  "earlierTurnedFist": {
+    "sha256": "0a531701deb19221540ac4d67c750093f8c4e9b91ee71a5bbba17d9fcde3b50e",
+    "faces": 5802,
+    "gameBodyBand": {
+      "faces": 4483,
+      "nearestRoute": {
+        "distance": 0.5175514,
+        "a": [
+          -1.6,
+          -100.9443826
+        ],
+        "b": [
+          -1.0824486,
+          -100.9443826
+        ],
+        "name": "triangle 4082",
+        "segment": 3,
+        "edgeClearance": 0.3175514
+      },
+      "throat": {
+        "distance": 1.4385007,
+        "a": [
+          -0.1474627,
+          -101.3180175
+        ],
+        "b": [
+          -0.8,
+          -102.6
+        ],
+        "name": "triangle 4978",
+        "opposite": "Giant scorpion",
+        "afterPlayerDiameter": 1.0385007
+      }
+    },
+    "includingFeet": {
+      "faces": 5802,
+      "nearestRoute": {
+        "distance": 0.5175514,
+        "a": [
+          -1.6,
+          -100.9443826
+        ],
+        "b": [
+          -1.0824486,
+          -100.9443826
+        ],
+        "name": "triangle 4082",
+        "segment": 3,
+        "edgeClearance": 0.3175514
+      },
+      "throat": {
+        "distance": 1.4385007,
+        "a": [
+          -0.1474627,
+          -101.3180175
+        ],
+        "b": [
+          -0.8,
+          -102.6
+        ],
+        "name": "triangle 4978",
+        "opposite": "Giant scorpion",
+        "afterPlayerDiameter": 1.0385007
+      }
+    }
+  }
+}
