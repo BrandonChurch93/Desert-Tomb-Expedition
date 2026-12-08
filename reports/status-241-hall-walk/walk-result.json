@@ -1,0 +1,1522 @@
+{
+  "mode": "real-local-browser-chromium",
+  "url": "http://127.0.0.1:5179/?mode=live&tier=rough&start=pillars-entry",
+  "chromium": {
+    "executablePath": "/home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+    "revision": "1255",
+    "kind": "chromium headless shell",
+    "version": "Google Chrome for Testing 159.0.8154.6",
+    "browserVersion": "159.0.8154.6",
+    "flags": [
+      "--use-angle=swiftshader",
+      "--use-gl=angle",
+      "--enable-unsafe-swiftshader",
+      "--ignore-gpu-blocklist",
+      "--force-color-profile=srgb",
+      "--force-device-scale-factor=1",
+      "--disable-gpu-vsync",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      "--hide-scrollbars",
+      "--mute-audio"
+    ]
+  },
+  "disclosedInitialSetup": {
+    "queryParam": "?start=pillars-entry",
+    "appliedOnceBeforeControlsStart": true,
+    "walkerStart": [
+      0,
+      -3.5,
+      -29.5
+    ],
+    "yaw": 0,
+    "areaId": "4",
+    "stateId": "pillars_entry",
+    "stateChangedAfterSetupOtherThanOrdinaryInputs": false
+  },
+  "completed": true,
+  "stoppedAt": null,
+  "initialState": {
+    "tick": 12,
+    "areaId": "4",
+    "stateId": "pillars_entry",
+    "x": 0,
+    "y": -3.5,
+    "z": -29.5,
+    "yaw": 0,
+    "pitch": 0,
+    "eyeY": -1.85,
+    "mirrorsAligned": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "sunBeamHitsSeal": false,
+    "pillarsFarDoorOpenProgress": 0,
+    "pillarsOilLit": false,
+    "setBackCount": 0,
+    "lastSetBackId": null
+  },
+  "finalState": {
+    "tick": 859,
+    "areaId": "5",
+    "stateId": "pillars_mirrors_aligned",
+    "x": 0.1365,
+    "y": -3.5,
+    "z": -54.3685,
+    "yaw": 0,
+    "pitch": 0,
+    "eyeY": -1.85,
+    "mirrorsAligned": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "sunBeamHitsSeal": true,
+    "pillarsFarDoorOpenProgress": 1,
+    "pillarsOilLit": false,
+    "setBackCount": 0,
+    "lastSetBackId": null
+  },
+  "stills": [
+    {
+      "filename": "pillars-far-door-open.png",
+      "path": "/home/user/workspace/repo/out/work/status-241/pillars-far-door-open.png",
+      "bytes": 429315,
+      "sha256": "3869dd4776493dca056bde604a89126756711b86e2c2a9f93494947072b41342"
+    },
+    {
+      "filename": "pillars-near-bridge-ledge.png",
+      "path": "/home/user/workspace/repo/out/work/status-241/pillars-near-bridge-ledge.png",
+      "bytes": 395778,
+      "sha256": "eee138c55308976735c35afa908fe72e5cb9367ce04ddc84747302237fb6577c"
+    }
+  ],
+  "transcriptCount": 52,
+  "transcript": [
+    {
+      "ms": 37857,
+      "event": "initial_setup_complete_controls_start",
+      "state": {
+        "tick": 12,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0,
+        "y": -3.5,
+        "z": -29.5,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 37891,
+      "input": "keyDown",
+      "code": "ShiftLeft",
+      "state": {
+        "tick": 12,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0,
+        "y": -3.5,
+        "z": -29.5,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 37917,
+      "input": "keyDown",
+      "code": "KeyW",
+      "state": {
+        "tick": 12,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0,
+        "y": -3.5,
+        "z": -29.5,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 37922,
+      "input": "keyDown",
+      "code": "KeyD",
+      "state": {
+        "tick": 12,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0,
+        "y": -3.5,
+        "z": -29.5,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 52926,
+      "input": "keyUp",
+      "code": "KeyD",
+      "state": {
+        "tick": 40,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.858,
+        "y": -3.5,
+        "z": -30.358,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 63414,
+      "input": "keyUp",
+      "code": "ShiftLeft",
+      "state": {
+        "tick": 77,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.858,
+        "y": -3.5,
+        "z": -31.9613,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 63416,
+      "input": "keyUp",
+      "code": "KeyW",
+      "state": {
+        "tick": 77,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.858,
+        "y": -3.5,
+        "z": -31.9613,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 63418,
+      "event": "reached_mirror_1",
+      "target": [
+        0.9,
+        -32.3
+      ],
+      "state": {
+        "tick": 77,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.858,
+        "y": -3.5,
+        "z": -31.9613,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 63431,
+      "input": "keyDown",
+      "code": "KeyE",
+      "state": {
+        "tick": 77,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.858,
+        "y": -3.5,
+        "z": -31.9613,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 63515,
+      "input": "keyUp",
+      "code": "KeyE",
+      "state": {
+        "tick": 77,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.858,
+        "y": -3.5,
+        "z": -31.9613,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 63820,
+      "event": "after_interact_mirror_1",
+      "state": {
+        "tick": 77,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.858,
+        "y": -3.5,
+        "z": -31.9613,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 63822,
+      "input": "keyDown",
+      "code": "ShiftLeft",
+      "state": {
+        "tick": 77,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.858,
+        "y": -3.5,
+        "z": -31.9613,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 63825,
+      "input": "keyDown",
+      "code": "KeyW",
+      "state": {
+        "tick": 77,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.858,
+        "y": -3.5,
+        "z": -31.9613,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 63827,
+      "input": "keyDown",
+      "code": "KeyA",
+      "state": {
+        "tick": 77,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.858,
+        "y": -3.5,
+        "z": -31.9613,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 76567,
+      "input": "keyUp",
+      "code": "KeyA",
+      "state": {
+        "tick": 129,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": -0.7354,
+        "y": -3.5,
+        "z": -33.5546,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 99638,
+      "input": "keyUp",
+      "code": "ShiftLeft",
+      "state": {
+        "tick": 225,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": -0.7354,
+        "y": -3.5,
+        "z": -37.7146,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 99640,
+      "input": "keyUp",
+      "code": "KeyW",
+      "state": {
+        "tick": 225,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": -0.7354,
+        "y": -3.5,
+        "z": -37.7146,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 99642,
+      "event": "reached_mirror_2",
+      "target": [
+        -0.8,
+        -38
+      ],
+      "state": {
+        "tick": 225,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": -0.7354,
+        "y": -3.5,
+        "z": -37.7146,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 99644,
+      "input": "keyDown",
+      "code": "KeyE",
+      "state": {
+        "tick": 225,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": -0.7354,
+        "y": -3.5,
+        "z": -37.7146,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 99732,
+      "input": "keyUp",
+      "code": "KeyE",
+      "state": {
+        "tick": 225,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": -0.7354,
+        "y": -3.5,
+        "z": -37.7146,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 100041,
+      "event": "after_interact_mirror_2",
+      "state": {
+        "tick": 225,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": -0.7354,
+        "y": -3.5,
+        "z": -37.7146,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 100043,
+      "input": "keyDown",
+      "code": "ShiftLeft",
+      "state": {
+        "tick": 225,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": -0.7354,
+        "y": -3.5,
+        "z": -37.7146,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 100047,
+      "input": "keyDown",
+      "code": "KeyW",
+      "state": {
+        "tick": 225,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": -0.7354,
+        "y": -3.5,
+        "z": -37.7146,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 100049,
+      "input": "keyDown",
+      "code": "KeyD",
+      "state": {
+        "tick": 225,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": -0.7354,
+        "y": -3.5,
+        "z": -37.7146,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 104554,
+      "input": "keyUp",
+      "code": "KeyW",
+      "state": {
+        "tick": 245,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": -0.1226,
+        "y": -3.5,
+        "z": -38.3275,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 107824,
+      "input": "keyUp",
+      "code": "ShiftLeft",
+      "state": {
+        "tick": 263,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.6574,
+        "y": -3.5,
+        "z": -38.3275,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 107825,
+      "input": "keyUp",
+      "code": "KeyD",
+      "state": {
+        "tick": 263,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.6574,
+        "y": -3.5,
+        "z": -38.3275,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 107829,
+      "event": "reached_mirror_3",
+      "target": [
+        0.9,
+        -38.4
+      ],
+      "state": {
+        "tick": 263,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.6574,
+        "y": -3.5,
+        "z": -38.3275,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 107830,
+      "input": "keyDown",
+      "code": "KeyE",
+      "state": {
+        "tick": 263,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.6574,
+        "y": -3.5,
+        "z": -38.3275,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 107913,
+      "input": "keyUp",
+      "code": "KeyE",
+      "state": {
+        "tick": 263,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.6574,
+        "y": -3.5,
+        "z": -38.3275,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 108219,
+      "event": "after_interact_mirror_3",
+      "state": {
+        "tick": 263,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.6574,
+        "y": -3.5,
+        "z": -38.3275,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 108221,
+      "input": "keyDown",
+      "code": "ShiftLeft",
+      "state": {
+        "tick": 263,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.6574,
+        "y": -3.5,
+        "z": -38.3275,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 108224,
+      "input": "keyDown",
+      "code": "KeyW",
+      "state": {
+        "tick": 263,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.6574,
+        "y": -3.5,
+        "z": -38.3275,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 108226,
+      "input": "keyDown",
+      "code": "KeyD",
+      "state": {
+        "tick": 263,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.6574,
+        "y": -3.5,
+        "z": -38.3275,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 108843,
+      "input": "keyUp",
+      "code": "KeyD",
+      "state": {
+        "tick": 267,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.78,
+        "y": -3.5,
+        "z": -38.45,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 146619,
+      "input": "keyUp",
+      "code": "ShiftLeft",
+      "state": {
+        "tick": 411,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.78,
+        "y": -3.5,
+        "z": -44.69,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 146621,
+      "input": "keyUp",
+      "code": "KeyW",
+      "state": {
+        "tick": 411,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.78,
+        "y": -3.5,
+        "z": -44.69,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 146623,
+      "event": "reached_mirror_4",
+      "target": [
+        0.9,
+        -45
+      ],
+      "state": {
+        "tick": 411,
+        "areaId": "4",
+        "stateId": "pillars_entry",
+        "x": 0.78,
+        "y": -3.5,
+        "z": -44.69,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "sunBeamHitsSeal": false,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 146626,
+      "input": "keyDown",
+      "code": "KeyE",
+      "state": {
+        "tick": 411,
+        "areaId": "4",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.78,
+        "y": -3.5,
+        "z": -44.69,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 146709,
+      "input": "keyUp",
+      "code": "KeyE",
+      "state": {
+        "tick": 411,
+        "areaId": "4",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.78,
+        "y": -3.5,
+        "z": -44.69,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 147014,
+      "event": "after_interact_mirror_4",
+      "state": {
+        "tick": 411,
+        "areaId": "4",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.78,
+        "y": -3.5,
+        "z": -44.69,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 147016,
+      "input": "keyDown",
+      "code": "ShiftLeft",
+      "state": {
+        "tick": 411,
+        "areaId": "4",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.78,
+        "y": -3.5,
+        "z": -44.69,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 147019,
+      "input": "keyDown",
+      "code": "KeyW",
+      "state": {
+        "tick": 411,
+        "areaId": "4",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.78,
+        "y": -3.5,
+        "z": -44.69,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 147021,
+      "input": "keyDown",
+      "code": "KeyA",
+      "state": {
+        "tick": 411,
+        "areaId": "4",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.78,
+        "y": -3.5,
+        "z": -44.69,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 0,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 159518,
+      "input": "keyUp",
+      "code": "KeyA",
+      "state": {
+        "tick": 432,
+        "areaId": "4",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.1365,
+        "y": -3.5,
+        "z": -45.3335,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 0.1167,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 212837,
+      "input": "keyUp",
+      "code": "ShiftLeft",
+      "state": {
+        "tick": 523,
+        "areaId": "4",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.1365,
+        "y": -3.5,
+        "z": -49.2768,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 0.6222,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 212839,
+      "input": "keyUp",
+      "code": "KeyW",
+      "state": {
+        "tick": 523,
+        "areaId": "4",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.1365,
+        "y": -3.5,
+        "z": -49.2768,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 0.6222,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 212841,
+      "event": "reached_far_door_approach",
+      "target": [
+        0,
+        -49.5
+      ],
+      "state": {
+        "tick": 523,
+        "areaId": "4",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.1365,
+        "y": -3.5,
+        "z": -49.2768,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 0.6222,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 257889,
+      "event": "far_door_open_wait_done",
+      "state": {
+        "tick": 592,
+        "areaId": "4",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.1365,
+        "y": -3.5,
+        "z": -49.2768,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 270804,
+      "input": "keyDown",
+      "code": "KeyW",
+      "state": {
+        "tick": 608,
+        "areaId": "4",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.1365,
+        "y": -3.5,
+        "z": -49.2768,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 411139,
+      "input": "keyUp",
+      "code": "KeyW",
+      "state": {
+        "tick": 843,
+        "areaId": "5",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.1365,
+        "y": -3.5,
+        "z": -54.3685,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "ms": 411141,
+      "event": "reached_near_bridge_ledge",
+      "target": [
+        0,
+        -54.5
+      ],
+      "state": {
+        "tick": 843,
+        "areaId": "5",
+        "stateId": "pillars_mirrors_aligned",
+        "x": 0.1365,
+        "y": -3.5,
+        "z": -54.3685,
+        "yaw": 0,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "pillarsOilLit": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    }
+  ],
+  "consoleLines": [
+    "[debug] [vite] connecting...",
+    "[debug] [vite] connected.",
+    "[log]                                                  \n▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ \n▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  \n  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    \n  ██     ██ ██ ██   ▀████▄   ██    ██  █████    \n  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  \n▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ \n▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                \n===============================================\nImmersive Web SDK v1.1.0\nThree.js r185\nEliCS v3.4.2"
+  ]
+}
