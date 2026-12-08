@@ -1,35 +1,35 @@
 Decision needed: None
 The build keeps running.
 
-Status 248 · Dec 7, 11:54 PM MT · Phase 3: graphics quality. In the Hall of Pillars desktop trial, the hand is visible carrying the torch and aiming it at the oil. At the lowest point, the fingers slip below the frame. The playable build is unchanged.
+Status 249 · Dec 8, 12:08 AM MT · Phase 3: graphics quality. In the Hall of Pillars trial, part of the hand now stays in view as the torch dips toward the oil. The thumb and fingers still blend together, and the clip skips the brief hold at the bottom. The playable build is unchanged.
 
-Quality clock (MEASURED): 60.03 of 72 hours used; 11.97 hours remain until graphics review, not release. Quality target (STATED): 9/10, minimum 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality clock (MEASURED): 60.15 of 72 hours used; 11.85 hours remain until graphics review, not release. Quality target (STATED): 9/10, minimum 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Build time (MEASURED, separate from the quality clock): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 94.18 hours.
+Build time (MEASURED, separate from the quality clock): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 94.31 hours.
 
 What landed (MEASURED):
-- Aiming left the oil dark. Pressing Use lit it; the torch stayed visible as fire began spreading along the trough.
-- At 0.27 seconds after ignition, the fingers were out of view. By 0.87 seconds, they were back around the shaft at the same camera angle.
-- Both focused tests passed: the torch lowers and returns, and a drawing error leaves the hand and torch in their original state.
-- The playable build lacks the oil-ignition trigger for this motion. The hand change alone cannot reproduce the trial; neither change was installed.
+- In the fixed-camera comparison, the carry and recovery pictures match the previous trial. The visible change is on the way down.
+- The still is 0.20 seconds after ignition. The next sample is at 0.40 seconds, missing the full hold from 0.22 to 0.36 seconds.
+- Both focused pose tests passed. The broader hand tests could not start in the isolated copy, so a full pass remains unverified.
+- The hand lowers in response to the separate oil-ignition change. Neither change was installed.
 
-Attached: 3987 — Carrying the Torch down the Hall.png; 3988 — Aiming at the Unlit Oil.png; 3989 — The Grip Drops Out at the Dip.png; 3990 — Grip Back in View.png; 3991 — Fire Spreads down the Hall.png. No new video.
+Attached: 3992 — Hand Near the Bottom of the Dip.png; 3993 — Lowering and Raising the Torch.mp4.
 
 Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Complete | Baseline still, rough cut and playable blockout |
-| 3 · Graphics look sample | In progress | Gallery stills against the reference and character-motion clips |
+| 3 · Graphics look sample | In progress | Gallery stills beside the approved reference and character-motion clips |
 | 4 · Remaining rooms, creature and tools | Pending | Each compared with its visual reference |
 | 5 · Sound | Paused at your request | New samples only when you resume audio |
 | 6 · Full expedition | Pending | Playable review build and full-film preview |
 | 7 · Finish and delivery | Pending | Final cuts, review page and portfolio files |
 
 Open items:
-- Keep thumb and fingers visible at the deepest dip. Check at normal speed with the camera fixed; fix the intersecting flame surfaces separately.
-- Test headset contact, in-game restart, ramp brazier, pressure stone and successive mirror reflections. Desktop ignition used aim and reach, not collision.
+- Turn the hand so thumb and fingers show on opposite sides of the shaft. Capture the full hold at 0.30 seconds without moving the camera.
+- Fix the crossing flame surfaces separately. Test headset contact, in-game restart, the ramp brazier, pressure stone and successive mirror reflections.
 - Keep the gallery column stand-in until the fallen king’s shoulder, forearm and fingers read clearly from the aisle and the turn.
-- Recover the mask from dry ground and carry it all the way back to camp.
+- Pick the mask up from dry ground and carry it all the way back to camp.
 
-Renders / credits (MEASURED): Existing desktop trial stills; no duplicate render, installation or deployment. Audio remains paused; 0 ElevenLabs credits used this turn.
-Links: [Play it — current build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 248 measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-248/README.md) · [Original trial trace](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/af13aa69ce8820cba7c7fc52eb593c5421b7944a/reports/status-247-desktop-torch-dip/trace.json)
+Renders / credits (MEASURED): The silent 1.88-second desktop clip uses sampled frames, not a continuous 60 fps recording. No duplicate render or deployment; 0 ElevenLabs credits used this turn.
+Links: [Play it — current build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 249 measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-249/README.md) · [Original timing trace](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/e7b5375d978599ce59446f3f9a4d1228836c35f1/reports/status-248-desktop-torch-dip-grip/trace.json)
