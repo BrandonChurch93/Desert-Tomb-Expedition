@@ -1,32 +1,33 @@
 Decision needed: None
 The build keeps running.
 
-Status 246 · Dec 7, 11:20 PM MT · Phase 3: graphics quality. In the Hall of Pillars trial, aiming past the oil leaves it dark. Aiming at the near trough starts a fire that spreads instead of lighting the whole room at once. The trial is not in the playable build.
+Status 247 · Dec 7, 11:35 PM MT · Phase 3: graphics quality. In the Hall of Pillars desktop trial, the player lit the oil and the fire reached the far door. Neither the hand nor the carried torch appeared on screen. The trial is not in the playable build.
 
-Quality clock (MEASURED): 59.82 of 72 hours used; 12.18 hours remain until graphics review, not release. Quality target (STATED): 9/10, minimum 7/10. Project score and lowest-scoring scene: UNKNOWN; no unit has been judged. Units: 0 clear, 0 parked, 0 Accepted by Brandon. Release ETA: UNKNOWN.
+Quality clock (MEASURED): 59.92 of 72 hours used; 12.08 hours remain until graphics review, not release. Quality target (STATED): 9/10, minimum 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-What landed:
-- MEASURED: Starting beside the trough with a lit torch, the desktop simulation rejected a miss and lit the oil at the point of aim.
-- MEASURED: Spread reached 50% at three seconds and effectively 100% at six. A fresh simulation started unlit; the restart control remains untested.
-- MEASURED: At three preset stages, the fixed camera showed fire near the left trough, then on both sides, then at the far doorway.
+What landed (MEASURED):
+- The checkpoint supplied a lit torch. Pressing E down the aisle missed; aiming into the left trough without pressing E left it dark.
+- Pressing E while aimed at the oil lit one flame. Fire then spread along both sides of the hall.
+- All 42 flame positions were lit at the last sample, including the far brazier. Recorded spread was 93.89%, not 100%.
+- Reloading the browser left the oil dark again. This did not test the in-game restart or physical torch contact.
 
-Attached: 3979 — Hall: First Flame; 3980 — Hall: Fire on Both Sides; 3981 — Hall: Fire at the Far Door. These are staged room views, not first-person footage.
+Attached: 3982 — A Miss Leaves the Oil Dark; 3983 — First Flame at the Trough; 3984 — Fire on Both Sides; 3985 — Fire at the Far Door; 3986 — Desktop Ignition. The silent clip plays sampled frames at 4 fps, not in real time.
 
 Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Complete | Baseline still, rough cut and playable blockout |
-| 3 · Graphics look sample | In progress | Gallery stills compared with the reference, plus character-motion clips |
-| 4 · Remaining rooms, creature and tools | Pending | Visual comparisons for each against its reference |
-| 5 · Sound | Paused at your request | Sound samples when you resume audio |
+| 3 · Graphics look sample | In progress | Gallery stills against the reference and character-motion clips |
+| 4 · Remaining rooms, creature and tools | Pending | Each compared with its visual reference |
+| 5 · Sound | Paused at your request | New samples only when you resume audio |
 | 6 · Full expedition | Pending | Playable review build and full-film preview |
 | 7 · Finish and delivery | Pending | Final cuts, review page and portfolio files |
 
 Open items:
-- Record a miss, ignition, spread and restart through ordinary desktop controls. Test physical torch contact separately on a headset.
-- Keep the fallen column stand-in until the king has a visible shoulder, a proportionate forearm and distinct fingers from both player views.
-- Check the ramp brazier and pressure stone. Show the reflection reaching the next mirror after each free-hand turn.
-- Recover the mask from dry ground, carry it all the way back and test the expedition on a physical headset.
+- Next: show fingers gripping the torch as it lowers to the oil and rises again. Then fix the visible seam in the first flame.
+- Test the in-game restart and torch contact on a physical headset. Check the ramp brazier, pressure stone and successive reflections as each mirror turns.
+- Keep the gallery column stand-in until the fallen king has a shoulder, a proportionate forearm and distinct fingers from both player views.
+- Recover the mask from dry ground and carry it all the way back to camp.
 
-Renders / ElevenLabs (MEASURED): No new renders or video this turn; the pictures come from the room trial. No deployment. Audio remains paused; 0 ElevenLabs credits used this turn.
-Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Hall test and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-246/README.md) · [Original room pictures](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/7ead8285e6050fb4c3f2a150c9c54b53657343b4/reports/status-245-hall-oil-spread-trial)
+Renders / credits (MEASURED): Existing desktop recording; no duplicate render, installation or deployment. Audio remains paused; 0 ElevenLabs credits used this turn.
+Links: [Play it — current build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 247 measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-247/README.md) · [Original recording](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/692df2b5cb9bafbcfce765c27dff757eb61641a1/reports/status-246-hall-oil-fpv-live/hall-oil-fpv-live.mp4)
