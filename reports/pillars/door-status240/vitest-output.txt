@@ -1,0 +1,26 @@
+
+ RUN  v3.2.4 /run/tomb-lead-159-assets/out/work/status200/next207/capture-work/next208
+
+stdout | src/world/pillars/pillars-desktop-use.test.ts
+World fixture build (ms): [33m5141[39m
+
+stdout | src/world/pillars/pillars-desktop-use.test.ts > opens the actual Hall leaves through E/click and crosses where the recorded desktop trip stopped
+Hall doorway: {
+  ticksPerDrive: [33m79[39m,
+  closedTravel: [33m0[39m,
+  openTravel: [33m1.7116536494584338[39m,
+  finalZ: [33m-54.51165364945843[39m,
+  setbacks: [33m0[39m
+}
+Door inputs and assertions (ms): [33m50[39m
+
+stdout | src/world/pillars/pillars-desktop-use.test.ts
+World fixture disposal (ms): [33m1[39m
+
+ ✓ src/world/pillars/pillars-desktop-use.test.ts > opens the actual Hall leaves through E/click and crosses where the recorded desktop trip stopped 52ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  03:30:15
+   Duration  9.09s (transform 2.77s, setup 0ms, collect 3.54s, tests 5.20s, environment 0ms, prepare 70ms)
+

@@ -1,0 +1,208 @@
+diff --git a/src/walk/live-step.ts b/src/walk/live-step.ts
+--- a/src/walk/live-step.ts
++++ b/src/walk/live-step.ts
+@@ -3,6 +3,8 @@
+ // No wall clock and no chance: the state changes from the inputs alone.
+ import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, LAYOUT_AREAS, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
+ import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
++import { PILLARS_BOUNDS, PILLARS_MIRRORS } from '../world/pillars/spec';
++import { areAllMirrorsAligned } from '../scenes/mechanisms';
+ import {
+   ALL_TOOL_IDS,
+   IRON_TORCH_HOLDERS,
+@@ -79,6 +81,10 @@
+ export const TREASURY_CHEST_DESKTOP_REACH_M = 1.8;
+ /** Maximum 3D reach from a tracked hand to the hero chest rim/jewel centre (0.25 m half-depth + 0.35 m HAND_REACH_M). */
+ export const TREASURY_CHEST_HAND_REACH_M = 0.6;
++/** Reach from the walker's carry height to a bronze mirror stand in Area 4 (Hall of Pillars). */
++export const PILLARS_MIRROR_DESKTOP_REACH_M = 1.8;
++/** Maximum 3D reach from a tracked hand to a bronze mirror stand (0.30 m half-width + 0.35 m HAND_REACH_M). */
++export const PILLARS_MIRROR_HAND_REACH_M = 0.65;
+ 
+ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
+   const w = sim.state.walker;
+@@ -253,6 +259,44 @@
+     }
+   }
+ 
++  // 4b. Area 4 Hall of Pillars: align the 4 bronze mirrors in canonical optical order (0 -> 1 -> 2 -> 3) within reach.
++  //     Requires standing inside Area 4 bounds (never through a wall) and within mirror reach; sets sunBeamHitsSeal
++  //     only once all 4 mirrors are aligned, letting stepMechanisms() slide the far door open over 3.0 s.
++  const insidePillarsRoom = pos.every((v, axis) => v >= PILLARS_BOUNDS.min[axis] && v <= PILLARS_BOUNDS.max[axis]);
++  if (insidePillarsRoom && !s.mechanisms.sunBeamHitsSeal) {
++    const m = s.mechanisms;
++    const nextIdx = m.mirrorsAligned.findIndex((aligned) => !aligned);
++    if (nextIdx >= 0 && nextIdx < PILLARS_MIRRORS.length) {
++      const mirror = PILLARS_MIRRORS[nextIdx];
++      const mirrorDist = by
++        ? Math.hypot(
++            mirror.centre[0] - by.at[0],
++            mirror.centre[1] - by.at[1],
++            mirror.centre[2] - by.at[2],
++          )
++        : Math.hypot(
++            mirror.centre[0] - pos[0],
++            mirror.centre[2] - pos[2],
++          );
++      const mirrorReach = by ? PILLARS_MIRROR_HAND_REACH_M : PILLARS_MIRROR_DESKTOP_REACH_M;
++      if (mirrorDist <= mirrorReach) {
++        m.mirrorsAligned[nextIdx] = true;
++        if (areAllMirrorsAligned(m)) {
++          m.sunBeamHitsSeal = true;
++          s.stateId = 'pillars_mirrors_aligned';
++          return {
++            action: 'align_mirror',
++            detail: `Aligned mirror ${nextIdx + 1}/4 (${mirror.id}) — sun beam hits far door seal`,
++          };
++        }
++        return {
++          action: 'align_mirror',
++          detail: `Aligned mirror ${nextIdx + 1}/4 (${mirror.id})`,
++        };
++      }
++    }
++  }
++
+   return { action: 'none', detail: 'Nothing within reach' };
+ }
+ 
+diff --git a/src/world/pillars/pillars-desktop-use.test.ts b/src/world/pillars/pillars-desktop-use.test.ts
+new file mode 100644
+index 0000000..7b3facf
+--- /dev/null
++++ b/src/world/pillars/pillars-desktop-use.test.ts
+@@ -0,0 +1,134 @@
++import { Box3, Vector3 } from 'three';
++import { afterAll, beforeAll, expect, it, vi } from 'vitest';
++import config from '../../../config/showcase.json';
++import { Engine } from '../../core/engine';
++import { BlockoutScene } from '../../scenes/blockout';
++import { areaIdAtPosition, floorHeightAt } from '../../scenes/colliders';
++import { bindDesktopControls } from '../../ui/desktop-controls';
++import { liveNumbers } from '../../walk/live-step';
++import { WalkSimulation } from '../../walk/simulation';
++import { PILLARS_FAR_DOOR, PILLARS_MIRRORS, PILLARS_OPENINGS } from './spec';
++
++// World.create starts the renderer and SDK; neither is needed for desktop input,
++// simulation, actual door meshes or collision. Do not stub the engine's use or sync.
++vi.mock('@iwsdk/core', () => ({ World: {} }));
++const n = liveNumbers(config);
++const stop = { x: -0.021, z: -52.8, yaw: 0.0039, pitch: -0.1 }; // desktop route log, tick 8149
++
++// Constructing every room also bakes the procedural texture atlases. It is not
++// part of an input tick. Time the fixture separately, not by loosening the
++// interaction test's deadline. No gameplay uses a wall clock.
++let hall: BlockoutScene;
++beforeAll(() => {
++  const start = performance.now();
++  hall = new BlockoutScene(1922);
++  console.info('World fixture build (ms):', Math.round(performance.now() - start));
++}, 90_000);
++afterAll(() => {
++  const start = performance.now();
++  hall?.dispose();
++  console.info('World fixture disposal (ms):', Math.round(performance.now() - start));
++});
++
++it('opens the actual Hall leaves through E/click and crosses where the recorded desktop trip stopped', () => {
++  const start = performance.now();
++  const engine = new Engine(config, { seed: 1922, preset: 'rough', tier: 'rough', mode: 'live' });
++  const sim = engine.walkSim = new WalkSimulation(1922, n.tickHz);
++  engine.blockout = hall;
++  const { walker, mechanisms: m } = sim.state;
++  const held = new Set<string>(), win = new EventTarget();
++  const canvas = Object.assign(new EventTarget(), { ownerDocument: { pointerLockElement: null } });
++  const results: string[] = [];
++  bindDesktopControls(canvas as unknown as HTMLCanvasElement, win as unknown as Window, held, {
++    dismissNote() {}, use: () => { results.push(engine.interactBlockout().action); },
++    drop: () => { engine.dropHeldBlockout(); }, look() {},
++  });
++  const key = (type: 'keydown' | 'keyup', code: string, repeat = false) =>
++    win.dispatchEvent(Object.assign(new Event(type), { code, repeat }));
++  const press = () => { key('keydown', 'KeyE'); key('keyup', 'KeyE'); };
++  const click = () => {
++    canvas.dispatchEvent(new Event('mousedown')); win.dispatchEvent(new Event('mouseup'));
++    canvas.dispatchEvent(new Event('click'));
++  };
++  const step = (ticks: number) => engine.stepBlockoutLive(
++    { forward: held.has('KeyW') ? 1 : 0, right: 0, turn: 0, run: false }, ticks);
++  // Only test setup moves the walker between recorded door and local mirror stations.
++  // Door movement, mirror state, collider changes and the actual crossing are never assigned.
++  function place(x: number, z: number) {
++    const y = floorHeightAt(x, z);
++    Object.assign(walker, { x, y, z, floorY: y, eyeY: y + n.eyeHeightM, yaw: stop.yaw, pitch: stop.pitch });
++    sim.state.areaId = areaIdAtPosition(x, z);
++  }
++  function beside(i: number, offset = 0.8) {
++    const [x,,z] = PILLARS_MIRRORS[i].centre;
++    place(x - Math.sign(x) * offset, z);
++  }
++  try {
++    const inv = sim.state.tools.inventory; // Match the carried objects at the observed obstruction.
++    inv.torch.location = 'other_hand'; inv.torch.lit = true; inv.prybar.location = 'main_hand';
++    inv.disc.location = 'rides_at'; inv.brush.location = 'rides_at';
++    place(stop.x, stop.z); step(0);
++    const group = hall.pillarsUnit.group;
++    const leaves = ['left', 'right'].map(side => group.getObjectByName('pillars_far_door_' + side + '_pivot')!);
++    const beam = group.getObjectByName('pillars_mirror_beams')!;
++    const pivots = PILLARS_MIRRORS.map(s => group.getObjectByName('pillars_' + s.id + '_pivot')!);
++    const colliders = hall.colliders.filter(c => c.areaId === '4' && /^Far door leaf/i.test(c.name));
++    const [,,zDoor] = PILLARS_OPENINGS.farDoor.centre;
++    const r = n.bodyWidthM / 2, floor = floorHeightAt(stop.x, zDoor);
++    const body = new Box3(new Vector3(stop.x-r, floor, zDoor-r), new Vector3(stop.x+r, floor+n.eyeHeightM, zDoor+r));
++    const obstructs = () => leaves.map(leaf => new Box3().setFromObject(leaf).intersectsBox(body));
++    expect(colliders).toHaveLength(2); expect(obstructs()).toEqual([true, true]);
++    expect(colliders.map(c => c.active)).toEqual([true, true]);
++    // Both drives cover the doorway only: 1.7 m of requested travel, ending on
++    // the near ledge rather than deliberately marching into the retracted bridge.
++    const crossingTicks = Math.ceil(1.7*n.tickHz/n.walkSpeedMps);
++    const forwardFromStop = () => {
++      place(stop.x, stop.z); key('keydown', 'KeyW'); step(crossingTicks); key('keyup', 'KeyW');
++      return stop.z - walker.z;
++    };
++    const closedTravel = forwardFromStop();
++    expect(Math.abs(walker.z-stop.z)).toBeLessThan(0.02); expect(sim.state.areaId).toBe('4');
++
++    beside(0, 1.81); press();
++    for (const i of [1,2,3]) { beside(i); click(); }
++    expect(results).toEqual(['none','none','none','none']);
++    expect(m.mirrorsAligned).toEqual([false,false,false,false]); expect(beam.visible).toBe(false);
++    for (let i=0; i<4; i++) {
++      beside(i); (i%2 === 0 ? press : click)();
++      expect(results.at(-1)).toBe('align_mirror');
++      const state = PILLARS_MIRRORS.map((_,j) => j<=i);
++      expect(m.mirrorsAligned).toEqual(state);
++      pivots.forEach((pivot,j) => expect(pivot.rotation.y).toBeCloseTo(state[j] ? Math.PI/4 : 0, 6));
++      expect(m.sunBeamHitsSeal).toBe(i===3); expect(beam.visible).toBe(i===3);
++      expect(m.pillarsFarDoorOpenProgress).toBe(0);
++      const count = results.length;
++      key('keydown', 'KeyE', true); key('keyup', 'KeyE');
++      expect(results).toHaveLength(count); // OS autorepeat is not another deliberate use.
++      press(); expect(results.at(-1)).toBe('none'); expect(m.mirrorsAligned).toEqual(state);
++    }
++    expect(sim.state.stateId).toBe('pillars_mirrors_aligned');
++    place(stop.x, stop.z);
++    const openTicks = 3*n.tickHz;
++    step(openTicks/2);
++    expect(m.pillarsFarDoorOpenProgress).toBeCloseTo(0.5, 8);
++    const startX = [PILLARS_FAR_DOOR.leafLeftCentre[0], PILLARS_FAR_DOOR.leafRightCentre[0]];
++    leaves.forEach((leaf,j) => expect(leaf.position.x).toBeCloseTo(startX[j]+(j?1:-1)*PILLARS_FAR_DOOR.slideDistanceM/2, 6));
++    step(Math.floor(openTicks*0.85)-1-openTicks/2);
++    expect(m.pillarsFarDoorOpenProgress).toBeLessThan(0.85);
++    expect(colliders.map(c => c.active)).toEqual([true,true]);
++    key('keydown', 'KeyW'); step(1); key('keyup', 'KeyW');
++    expect(Math.abs(walker.z-stop.z)).toBeLessThan(0.02);
++    step(1); expect(m.pillarsFarDoorOpenProgress).toBeGreaterThan(0.85);
++    expect(colliders.map(c => c.active)).toEqual([false,false]);
++    step(openTicks-Math.floor(openTicks*0.85)-1);
++    expect(m.pillarsFarDoorOpenProgress).toBeCloseTo(1, 8);
++    expect(obstructs()).toEqual([false,false]);
++    leaves.forEach((leaf,j) => expect(leaf.position.x).toBeCloseTo(startX[j]+(j?1:-1)*PILLARS_FAR_DOOR.slideDistanceM, 6));
++    const openTravel = forwardFromStop();
++    expect(openTravel).toBeGreaterThan(1.7); expect(openTravel).toBeGreaterThan(closedTravel + 1.7);
++    expect(walker.z).toBeLessThan(-54.4); expect(sim.state.areaId).toBe('5');
++    expect(sim.state.danger.setBackCount).toBe(0);
++    expect(m.pillarsOilLit || m.rampBrazierLit || m.dartStonePressed || m.bridgeChainPulled).toBe(false);
++    console.info('Hall doorway:', { ticksPerDrive: crossingTicks, closedTravel, openTravel, finalZ: walker.z, setbacks: sim.state.danger.setBackCount });
++  } finally { console.info('Door inputs and assertions (ms):', Math.round(performance.now() - start)); }
++}, 25000);

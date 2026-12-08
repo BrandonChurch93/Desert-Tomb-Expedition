@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 8:04 PM MT: 58.00/72 hours used; 14.00 until graphics review, not release. The 82-minute interval added no time.
+- Quality run: Dec 7, 8:28 PM MT: 58.39/72 hours used; 13.61 until graphics review, not release.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,8 +22,8 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
-  - (31) Keep the column stand-in. Change the fallen king’s arm silhouette enough to show the lower wrist from across the aisle, without changing finish or light.
-  - (32) Hall of Pillars: isolate the door-test timeout and finish type-checking before testing a live crossing. The ramp brazier and pressure stone are separate faults. Mask and return remain unverified.
+  - (31) Keep the column stand-in. Reshape the fallen king’s lower hand and wrist, keeping the arms crossed. Compare aisle and turn without changing finish or light; do not repeat the rotation.
+  - (32) Hall of Pillars: use the tested patch in a local browser; walk to each mirror and through the door without repositioning. Diagnose Hall oil, ramp brazier and pressure stone separately. Mask and return remain unverified.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -95,6 +95,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 240: WIP 3965–3966. Aisle and turn, earlier pose left and trial right. Lower hand makes a separate bump from the aisle and a flat block at the turn. Staged, not installed. Originals: `b3440f43:reports/escape/gallery-forearm-status240/media/`.
 
 - Status 239: WIP 3963–3964, aisle and turn. Earlier pose left, revised right. Only the hand’s upper edge separates at the turn; the wrist still blends into the chest from the aisle. Staged, not installed. Originals: `77b94068:reports/escape/gallery-wrist-status239/media/`.
 
@@ -782,10 +784,10 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 6:42 PM MT
-- Quality hours: 58.00 used of 72; 14.00 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 8:28 PM MT
+- Quality hours: 58.39 used of 72; 13.61 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 92.15.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 92.54.
 - One tick this wake. The 72 hours are the graphics-review allowance, not a release deadline.
 ```
 
@@ -1327,6 +1329,8 @@ None.
 
 ## Running agents
 
+- `/root/headset_session_builder`: Status 240 returned; retain the matched aisle and turn views for a hand-shape change, not another rotation. No installation.
+- `/root/pillars_unit_builder`: Status 240 returned; retain the checked Hall patch for a continuous browser crossing. No repeat type-check on the same files.
 - `/root/escape_unit_builder`: Burial recording complete. Retain `e2fe3da0` for the desktop carry comparison. A dry-floor drop and pickup remain unverified on camera. No duplicate recording; treatment not installed.
 - `/root/gallery_bay1_blender_builder`: Bronze comparison a1df7c91 retained, uninstalled. Continuous software rendering froze the host; no player-controlled torch comparison. Do not restart the same capture on that host.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
@@ -1371,7 +1375,7 @@ none
 
 ## Last report block
 
-Status 239, Dec 7, through 8:12 PM MT: `out/status/status.txt`. Staged lower hand clearer at turn only. Column stays. Ordinary trip blocked at Pillar Hall; isolated test timed out. Graphics: 58.00/72 hours; 14.00 until review.
+Status 240, Dec 7, through 8:41 PM MT: `out/status/status.txt`. Hall door passed isolated movement test; no continuous crossing. Lower hand looks blocky at the turn; keep column. Graphics: 58.39/72 hours used; 13.61 until review.
 
 ## Push log
 
@@ -4980,6 +4984,22 @@ Status 239, Dec 7, through 8:12 PM MT: `out/status/status.txt`. Staged lower han
 - Dec 7, 8:12 PM MT: compaction, the one-thousand-three-hundred-and-twenty-sixth. Bounded reading first: four picture checks passed, unblocked; 23,427 bytes. Standalone Part A followed the update, record edits and staging. No repeat check or clock tick.
 - Dec 7, Status 239: Original comparisons at 77b94068 matched the attachment copies. Lead viewed and attached both. Hand edge improved at turn only; wrist unreadable across aisle. Four staged frames, no video, no audio spend, no install.
 - Dec 7, Status 239: Partial start check: 13 PASS, 1 FAIL, 25 NOTE; 102 reference paths missing or changed there. Approved manifest matched 23/23. Canonical start check could not write; no full current-main pass.
+- Dec 7, before Status 239 delivery: compaction, the one-thousand-three-hundred-and-twenty-seventh. Status delivered before standalone Part A; that reading occurred on the next wake. No independent picture-check result for this cut.
+- Dec 7, 8:26 PM MT: compaction, the one-thousand-three-hundred-and-twenty-eighth. Bounded reading first, not standalone Part A. Four picture checks passed, unblocked; 23,457 bytes.
+- Dec 7, before 8:30 PM MT: compaction, the one-thousand-three-hundred-and-twenty-ninth. Code inspection preceded standalone Part A; the reading followed the asset refresh. No separate bounded picture check for this cut.
+- Dec 7, 8:30 PM MT: compaction, the one-thousand-three-hundred-and-thirtieth. Bounded reading first: four picture checks passed, unblocked; 23,648 bytes. Update, logging, fetch, completed-run collection and code inspection preceded standalone Part A. No second tick.
+- Dec 7, before 8:33 PM MT: compaction, the one-thousand-three-hundred-and-thirty-first. Log repair, final test handoff and patch verification preceded standalone Part A. No separate bounded picture check for this cut.
+- Dec 7, 8:33 PM MT: compaction, the one-thousand-three-hundred-and-thirty-second. Bounded reading first: four picture checks passed, unblocked; 23,744 bytes. Standalone Part A followed logging, fetch, helper contact and record checks. Asset refresh was not a cut.
+- Dec 7, Status 240: 14 start/picture passes, one nonblocking sound-budget note, on complete reference checkout 80378436, not fetched main. Clock ticked once at 8:28 PM MT: 58.39/72 quality hours; 13.61 until review.
+- Dec 7, Status 240: Door test passed: 0.000 m closed, 1.712 m open. Worker reported full-project TypeScript passed on fetched main 6cceb20b plus the exact candidate, without diagnostics. Isolated placements; no continuous play, installation or deployment.
+- Dec 7, before 8:36 PM MT: compaction, the one-thousand-three-hundred-and-thirty-third. Update, log repairs, Hall copies and report, and clock sync preceded standalone Part A. No separate bounded check for this cut.
+- Dec 7, 8:36 PM MT: compaction, the one-thousand-three-hundred-and-thirty-fourth. Bounded reading first: four picture checks passed, unblocked; 23,646 bytes. Record edits, fetch, helper contact and transcript search preceded standalone Part A. No repeat tick.
+- Dec 7, about 8:37 PM MT: compaction, the one-thousand-three-hundred-and-thirty-fifth. Record reads, log repairs and Hall report attribution and checks preceded standalone Part A. No separate bounded check before the next cut.
+- Dec 7, 8:38 PM MT: compaction, the one-thousand-three-hundred-and-thirty-sixth. Bounded reading first: four picture checks passed, unblocked; 23,643 bytes. Update, log edits, receipt and record checks, fetch/merge and failed raw transfer preceded standalone Part A.
+- Dec 7, about 8:40 PM MT: compaction, the one-thousand-three-hundred-and-thirty-seventh. Picture retrieval and opening, record checks and git checks preceded standalone Part A. No separate bounded check for this cut.
+- Dec 7, 8:41 PM MT: compaction, the one-thousand-three-hundred-and-thirty-eighth. Bounded reading first: four picture checks passed, unblocked; 23,652 bytes. Log repair, attachments, fetch and status edits preceded standalone Part A. No repeat tick; asset list was not a cut.
+- Dec 7, Status 240: Verified and attached WIP 3965–3966 from b3440f43. New hand appears blunt in aisle and turn views; keep column. Next: reshape hand, keep crossed arms. Four staged frames reported; no video, audio or deployment.
+- Dec 7, 8:44 PM MT: compaction, the one-thousand-three-hundred-and-thirty-ninth. Update, record repairs and Git staging preceded standalone Part A. Four picture checks passed, unblocked; 23,708 bytes. No repeat tick.
 
 ## From planning (Dec 1, 2026)
 

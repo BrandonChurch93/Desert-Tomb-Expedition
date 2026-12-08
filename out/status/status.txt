@@ -1,17 +1,17 @@
 Decision needed: None
 The build keeps running.
 
-Status 239 · Dec 7, through 8:12 PM MT · Phase 3: graphics quality. The column still stands in for the fallen king. Neither the statue trial nor the Hall door repair went into the playable build.
+Status 240 · Dec 7, through 8:41 PM MT · Phase 3: graphics quality. The Hall door now passes an isolated movement test. The fallen king’s new pose is not an improvement in both views; the playable build keeps its column stand-in.
 
-Quality clock (MEASURED at 8:04 PM MT): 58.00 of 72 hours used; 14.00 remain until graphics review, not release. The 82-minute gap added no time.
-Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. STATED target: 9/10; minimum: 7/10.
+Quality clock (MEASURED at 8:28 PM MT): 58.39 of 72 hours used; 13.61 remain until graphics review, not release. Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. STATED target: 9/10; minimum: 7/10.
 
 What landed
-- MEASURED — The lower hand’s top edge is clearer at the turn. From across the aisle, the wrist still blends into the chest.
-- STATED — The desktop player bypassed the unresponsive ramp brazier and pressure stone. The Hall mirrors didn’t respond, and the exit stayed shut.
-- MEASURED — The isolated door test recorded 0.000 m of travel closed and 1.712 m open. It timed out; this wasn’t a live crossing.
+- MEASURED — With identical forward input, the closed Hall door stopped the player at 0.000 m; the open door allowed 1.712 m onto the near bridge ledge.
+- MEASURED — All four mirrors responded to the use key or click. The test placed the player beside each mirror; it was not a continuous walk.
+- MEASURED — From the aisle the raised hand makes a separate bump; at the turn its flat end makes the crossed arms harder to read.
+- STATED — The full project compiled with the door change and no reported errors. Neither trial was installed or deployed.
 
-Attached: 3963 — Under Wrist from the Aisle; 3964 — Under Wrist at the Turn. Earlier pose on the left, revised pose on the right, with the same camera and torch in each pair.
+Attached: 3965 — Fallen King from the Aisle.jpg; 3966 — Fallen King at the Turn.jpg. Earlier pose on the left, trial on the right, with matching camera and torch. These are staged player views, not escape footage.
 
 Phases remaining
 | Phase | State | What you receive |
@@ -24,10 +24,10 @@ Phases remaining
 | 7 · Finish and delivery | Pending | Final cuts, review page and portfolio files |
 
 Open items
-- Revise the lower arm’s outline at aisle distance without changing its finish or lighting.
-- Resolve the door-test timeout and interrupted type-check before a live crossing. Diagnose the two ramp interactions separately.
-- The mask pickup and return to camp on one continuous trip, and play in a physical headset, remain unverified.
-- The approved pictures passed. The partial checkout failed its reference check; the full start check ran out of space writing its result.
+- Walk to all four mirrors and through the door in a browser without repositioning. Test the Hall oil, ramp brazier and pressure stone separately.
+- Reshape the lower hand and wrist while keeping the arms crossed. Compare the same two views without changing the light or finish.
+- The bridge crossing, mask pickup and return to camp on one continuous trip, and play in a physical headset, remain unverified.
+- Start and picture checks passed on the complete reference checkout, not on the latest build.
 
-Renders / ElevenLabs credits used this update: four staged still frames, no video or final render, and 0 ElevenLabs credits. The pictures are not from a played escape.
-Links: [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Statue comparison and original stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/77b94068a08f542b8659643b2838640edc88f592/reports/escape/gallery-wrist-status239/README.md) · [Desktop playtest](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/a32b4e4ee8034cfed6b1a31bf7ca38be887ab9cf/tools/reports/desktop-route/DESKTOP-ROUTE-ATTEMPT.md) · [Hall repair under test](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/89cb599c9e7f43af9447560ecf50a4b2c789202a)
+Renders / ElevenLabs credits used this update: four staged frames in one run (STATED); no new video, final render or audio generation. ElevenLabs: 0 credits.
+Links: [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Hall door test and exact change](../../reports/pillars/door-status240/README.md) · [Statue comparisons and full-size originals](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/b3440f43bd2d0ed324bbca2bffaf6777e90d3e7e/reports/escape/gallery-forearm-status240/README.md) · [Ordinary desktop playtest](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/a32b4e4ee8034cfed6b1a31bf7ca38be887ab9cf/tools/reports/desktop-route/DESKTOP-ROUTE-ATTEMPT.md)
