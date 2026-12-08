@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 6:01 PM MT: 57.31/72 hours used; 14.69 until graphics review, not release.
+- Quality run: Dec 7, 6:29 PM MT: 57.78/72 hours used; 14.22 until graphics review, not release.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,7 +22,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
-  - (31) Keep the column installed. Verify the gallery turn in an uninterrupted player-controlled run from camp to the mask and back. Compare the trial king under the carried torch before considering installation; the chest still reads poorly.
+  - (31) Keep the column installed. Separate the fallen king’s crossed arms from its chest. Verify the gallery turn in one player-controlled run from camp to the mask and back, without a seeded restart.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -94,6 +94,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 237: WIP 3957–3959. Torchlit aisle and turn: earlier finish left, revised right. Third comparison: same revised king, illumination off then on. Cheek clearer; arms still blend. Staged views only. `reports/escape/gallery-held-flame-status237/media/`.
 
 - Status 236: WIP 3955–3956. Earlier finish left; revised right. The face is clearer, especially beside the turn. The arms remain dark against the chest; the gap shows the break. Fixed firelight, not gameplay. `reports/escape/gallery-firelit-relief-status236/media/`.
 
@@ -775,10 +777,10 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 6:01 PM MT
-- Quality hours: 57.31 used of 72; 14.69 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 6:29 PM MT
+- Quality hours: 57.78 used of 72; 14.22 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 91.47.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 91.93.
 - One tick this wake. The 72 hours are the graphics-review allowance, not a release deadline.
 ```
 
@@ -1365,7 +1367,7 @@ none
 
 ## Last report block
 
-Status 236, Dec 7 at 6:06 PM MT: `out/status/status.txt`. Fixed firelight: the revised face is clearer beside the turn, the crossed arms remain difficult to distinguish. Column stays installed. Graphics: 57.31/72 hours; 14.69 until review.
+Status 237, Dec 7 at 6:36 PM MT: `out/status/status.txt`. Staged held-torch comparison: face clearer; crossed arms still indistinct. The column stays installed. Graphics: 57.78/72 hours; 14.22 until review.
 
 ## Push log
 
@@ -4924,7 +4926,17 @@ Status 236, Dec 7 at 6:06 PM MT: `out/status/status.txt`. Fixed firelight: the r
 - Dec 7, Status 236: material trial, 5,802 triangles unchanged. Aisle and turn comparisons differ only near the edited surfaces. The face is easier to see; the crossed arms remain dark. No installation, walk, deployment, full render or audio.
 - Dec 7, after 6:06 PM MT: compaction, the one-thousand-two-hundred-and-sixty-eighth. An update, two inspections and the report/records edit preceded standalone Part A. No independent bounded picture check for this cut: UNKNOWN.
 - Dec 7, 6:07–6:09 PM MT: compaction, the one-thousand-two-hundred-and-sixty-ninth. Bounded reading first: four picture checks passed, unblocked, 23,573/24,000 bytes. Update, edits, staging, commit and push initiation preceded standalone Part A. The asset listing was not a cut.
-- Dec 7, 6:10 PM MT: compaction, the one-thousand-two-hundred-and-seventieth. Publication check, log repair, attachment copies and log publication initiation preceded standalone Part A. Four picture checks passed, unblocked, 23,573/24,000 bytes. No extra tick.
+- Dec 7, before 6:10 PM MT: compaction, the one-thousand-two-hundred-and-seventieth. Publication check, log repair and attachment copies preceded standalone Part A. Independent picture check: UNKNOWN.
+- Dec 7, 6:10 PM MT: compaction, the one-thousand-two-hundred-and-seventy-first. Bounded reading first: four picture checks passed, unblocked, 23,573/24,000 bytes. Edit, push and sharing preceded the next standalone reading at the 6:26 wake.
+- Dec 7, 6:28 PM MT: compaction, the one-thousand-two-hundred-and-seventy-second. Pending pre-cut read collected and progress inspected before standalone Part A. Independent picture check: UNKNOWN.
+- Dec 7, 6:28–6:29 PM MT: compaction, the one-thousand-two-hundred-and-seventy-third. Bounded reading first: four passed, unblocked, 23,557/24,000 bytes. Log edit, helper check, gate, source reads and unsuccessful clock launch preceded standalone Part A.
+- Dec 7, by 6:30 PM MT: compaction, the one-thousand-two-hundred-and-seventy-fourth. Edits, clock retry, source and publication readings preceded standalone Part A. Independent bounded picture check: UNKNOWN.
+- Dec 7, 6:30 PM MT: compaction, the one-thousand-two-hundred-and-seventy-fifth. Bounded reading first: four picture checks passed, unblocked, 23,486/24,000 bytes. A log edit and code inspection preceded standalone Part A. No duplicate tick.
+- Dec 7, by 6:33 PM MT: compaction, the one-thousand-two-hundred-and-seventy-sixth. Record edits, publication reading and fixture work preceded standalone Part A. That reading completed; independent bounded picture result UNKNOWN.
+- Dec 7, 6:33–6:35 PM MT: compaction, the one-thousand-two-hundred-and-seventy-seventh. Bounded reading: four picture checks passed, unblocked, 23,468/24,000 bytes. The time check, update, log and fixture edits, source inspection and capture launch preceded standalone Part A.
+- Dec 7, Status 237: start check 14 passes, no failures, one note; 23 approved pictures matched. The first clock attempt wrote no new tick. The successful 6:29 PM MT tick added 27.7 minutes: 57.78/72 used, 14.22 until review.
+- Dec 7, Status 237: five staged frames. Four wall fires, two real hand meshes, one mounted flame and no backup light. At the turn, 8,207/8,270 selected king pixels brightened. The crossed arms remain indistinct. Column unchanged.
+- Dec 7, 6:36 PM MT: compaction, the one-thousand-two-hundred-and-seventy-eighth. Log repairs, publication reading, capture collection, three picture views, fetch, update and report edits preceded standalone Part A. Bounded check: four passes, unblocked, 23,393/24,000 bytes. No duplicate tick.
 
 ## From planning (Dec 1, 2026)
 

@@ -1,23 +1,27 @@
 Decision needed: None
 The build keeps running.
 
-Status 236 (Dec 7, 6:06 PM MT): Phase 3 graphics, in progress. The revised fallen king is a trial; the column remains the playable stand-in.
-What landed (MEASURED): I compared the earlier and revised finishes from the same two spots under the same wall fires. Earlier is left; revised is right.
-From the aisle, the nose and cheek are easier to pick out. The feet and long robe still read first.
-Beside the turn, the broken waist is clear from the gap. The crossed arms still blend into the chest, and the exposed stone looks dark.
-Attached: 3955 — Fallen King from the Aisle; 3956 — Fallen King beside the Turn. Both show the earlier finish on the left.
+Status 237 (Dec 7, 6:36 PM MT): Phase 3 graphics, in progress. The fallen king remains a trial; the column is still the stand-in in the playable build.
 
-Phase | State | What you receive
-0–2: Setup, route and blockout | Complete | Baseline still, rough cut and playable blockout
-3: Graphics look sample | In progress | Gallery comparisons and motion clips
-4: Remaining rooms, creature and tools | Pending | Each unit beside its visual target
-5: Sound | Paused at your request | Samplers when audio resumes
-6: Full expedition | Pending | Playable review build and full-film preview
-7: Finish and delivery | Pending | Final cuts, review page and portfolio files
+What landed (MEASURED): I compared both finishes at the same two spots with one hand-held torch. The backup light stayed off.
+At the turn, the torch brightened 8,207 of 8,270 sampled pixels on the king. The wall fires and camera did not change.
+By eye, the revised cheek and nose stand out better. The crossed arms still blend into the chest, and the torch hides part of the broken waist.
 
-Open items: Check the trial king under the carried torch. Separately verify the gallery turn in one uninterrupted player-controlled run from camp to the mask and back.
-Quality clock (MEASURED at 6:01 PM MT): 57.31 of 72 graphics hours used; 14.69 remain until review, not release.
+Attached: 3957 — Fallen King by the Held Torch: Aisle; 3958 — Fallen King by the Held Torch: Turn; 3959 — What the Held Torch Lights at the Turn.
+The first two show the earlier finish on the left and the revision on the right. The third shows the same revised king: illumination off, then on.
+
+| Phase | State | What you receive |
+| --- | --- | --- |
+| 0–2 · Setup, route and blockout | Complete | Baseline still, rough cut and playable blockout |
+| 3 · Graphics look sample | In progress | Gallery comparisons and motion clips |
+| 4 · Remaining rooms, creature and tools | Pending | Each unit beside its visual target |
+| 5 · Sound | Paused at your request | Sound samplers when work resumes |
+| 6 · Full expedition | Pending | Playable review build and full-film preview |
+| 7 · Finish and delivery | Pending | Final cuts, review page and portfolio files |
+
+Open items: Give the crossed arms a clearer shape. Check the turn during one player-controlled trip from camp to the mask and back; these are staged views.
+Quality clock (MEASURED at 6:29 PM MT): 57.78 of 72 graphics hours used; 14.22 remain until graphics review, not release.
 Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged. Target: 9/10; minimum: 7/10.
 Units: 0 clear; 0 parked; 0 Accepted by Brandon.
-Renders / ElevenLabs credits used this update (MEASURED): four still frames in two comparisons; no video, no full render, zero credits.
-Links: [Comparison report and original stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-firelit-relief-status236) · [Trial fallen king (3D model)](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/escape/gallery-firelit-relief-status236/firelit-king.glb) · [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Renders / ElevenLabs credits used this update (MEASURED): five still frames, no video or full-film render, zero credits.
+Links: [Comparison report and original stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-held-flame-status237) · [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
