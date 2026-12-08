@@ -1,19 +1,19 @@
 Decision needed: None
 The build keeps running.
 
-Status 247 · Dec 7, 11:35 PM MT · Phase 3: graphics quality. In the Hall of Pillars desktop trial, the player lit the oil and the fire reached the far door. Neither the hand nor the carried torch appeared on screen. The trial is not in the playable build.
+Status 248 · Dec 7, 11:54 PM MT · Phase 3: graphics quality. In the Hall of Pillars desktop trial, the hand is visible carrying the torch and aiming it at the oil. At the lowest point, the fingers slip below the frame. The playable build is unchanged.
 
-Quality clock (MEASURED): 59.92 of 72 hours used; 12.08 hours remain until graphics review, not release. Quality target (STATED): 9/10, minimum 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon.
+Quality clock (MEASURED): 60.03 of 72 hours used; 11.97 hours remain until graphics review, not release. Quality target (STATED): 9/10, minimum 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Build time (MEASURED, separate from the quality clock): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 94.08 hours.
+Build time (MEASURED, separate from the quality clock): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 94.18 hours.
 
 What landed (MEASURED):
-- The checkpoint supplied a lit torch. Pressing E down the aisle missed; aiming into the left trough without pressing E left it dark.
-- Pressing E while aimed at the oil lit one flame. Fire then spread along both sides of the hall.
-- All 42 flame positions were lit at the last sample, including the far brazier. Recorded spread was 93.89%, not 100%.
-- Reloading the browser left the oil dark again. This did not test the in-game restart or physical torch contact.
+- Aiming left the oil dark. Pressing Use lit it; the torch stayed visible as fire began spreading along the trough.
+- At 0.27 seconds after ignition, the fingers were out of view. By 0.87 seconds, they were back around the shaft at the same camera angle.
+- Both focused tests passed: the torch lowers and returns, and a drawing error leaves the hand and torch in their original state.
+- The playable build lacks the oil-ignition trigger for this motion. The hand change alone cannot reproduce the trial; neither change was installed.
 
-Attached: 3982 — A Miss Leaves the Oil Dark; 3983 — First Flame at the Trough; 3984 — Fire on Both Sides; 3985 — Fire at the Far Door; 3986 — Desktop Ignition. The silent clip plays sampled frames at 4 fps, not in real time.
+Attached: 3987 — Carrying the Torch down the Hall.png; 3988 — Aiming at the Unlit Oil.png; 3989 — The Grip Drops Out at the Dip.png; 3990 — Grip Back in View.png; 3991 — Fire Spreads down the Hall.png. No new video.
 
 Phases remaining:
 | Phase | State | What you receive |
@@ -26,10 +26,10 @@ Phases remaining:
 | 7 · Finish and delivery | Pending | Final cuts, review page and portfolio files |
 
 Open items:
-- Next: show fingers gripping the torch as it lowers to the oil and rises again. Then fix the visible seam in the first flame.
-- Test the in-game restart and torch contact on a physical headset. Check the ramp brazier, pressure stone and successive reflections as each mirror turns.
-- Keep the gallery column stand-in until the fallen king has a shoulder, a proportionate forearm and distinct fingers from both player views.
+- Keep thumb and fingers visible at the deepest dip. Check at normal speed with the camera fixed; fix the intersecting flame surfaces separately.
+- Test headset contact, in-game restart, ramp brazier, pressure stone and successive mirror reflections. Desktop ignition used aim and reach, not collision.
+- Keep the gallery column stand-in until the fallen king’s shoulder, forearm and fingers read clearly from the aisle and the turn.
 - Recover the mask from dry ground and carry it all the way back to camp.
 
-Renders / credits (MEASURED): Existing desktop recording; no duplicate render, installation or deployment. Audio remains paused; 0 ElevenLabs credits used this turn.
-Links: [Play it — current build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 247 measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-247/README.md) · [Original recording](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/692df2b5cb9bafbcfce765c27dff757eb61641a1/reports/status-246-hall-oil-fpv-live/hall-oil-fpv-live.mp4)
+Renders / credits (MEASURED): Existing desktop trial stills; no duplicate render, installation or deployment. Audio remains paused; 0 ElevenLabs credits used this turn.
+Links: [Play it — current build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 248 measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-248/README.md) · [Original trial trace](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/af13aa69ce8820cba7c7fc52eb593c5421b7944a/reports/status-247-desktop-torch-dip/trace.json)

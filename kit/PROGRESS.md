@@ -12,8 +12,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 11:35 PM MT: 59.92/72 hours used; 12.08 until graphics review, not release.
-- Build time (measured separately): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 94.08 hours.
+- Quality run: Dec 7, 11:54 PM MT: 60.03/72 hours used; 11.97 until graphics review, not release.
+- Build time (measured separately): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 94.18 hours.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -24,7 +24,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
   - (31) Keep the column stand-in. Restore the fallen king’s shoulder, match the opposite arm’s proportions and separate thumb from fingers. Recheck both fixed views and passage clearance after revising the sculpt.
-  - (32) Hall: show the gripping hand and torch lowering and returning on use; then improve the crossed flame seam. Test in-game restart and tracked contact separately. Ramp brazier, pressure stone, free-hand mirror bounces and full mask return remain open.
+  - (32) Hall: keep the thumb and opposing fingers visible at the lowest dip. Check one normal-speed gesture before repairing the flame seam. Test restart, headset contact, ramp brazier, pressure stone, successive mirror reflections and full mask return.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -97,6 +97,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
+- Status 248: 3987 — Carrying the Torch down the Hall; 3988 — Aiming at the Unlit Oil; 3989 — The Grip Drops Out at the Dip; 3990 — Grip Back in View; 3991 — Fire Spreads down the Hall. Desktop trial, not installed. Originals: `agent/pillars`, `af13aa69`. No new video.
 - Status 247: 3982 — Hall: Aimed Miss; 3983 — Hall: First Flame at the Trough; 3984 — Hall: Fire on Both Sides; 3985 — Hall: Fire at the Far Door; 3986 — Hall: Desktop Ignition (Sampled Clip). First-person checkpoint trial; ordinary controls, sampled playback, no visible torch or hand. Originals: `agent/pillars`, `692df2b5`. Not installed.
 - Status 246: 3979 — Hall: First Flame; 3980 — Hall: Fire on Both Sides; 3981 — Hall: Fire at the Far Door. Fixed-camera room trial; supplied spread values, not a player recording. Originals: `agent/pillars`, `7ead8285`. No new video or installation.
 
@@ -800,11 +801,11 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last successful status tick: `npm run clock -- --status`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 11:35 PM MT
-- Quality hours: 59.92 used of 72; 12.08 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 11:54 PM MT
+- Quality hours: 60.03 used of 72; 11.97 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 94.08.
-- One successful Status 247 delivery tick: 6.2 minutes. The 72 hours are the graphics-review allowance, not a release deadline.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 94.18.
+- Status 248 start: 0 minutes added. Delivery tick: 6.3 minutes added. The 72 hours are the graphics-review allowance, not a release deadline.
 ```
 
 ## Phases
@@ -1307,7 +1308,8 @@ none
 
 ## Open items
 
-- Gallery: keep sand, gold and column installed. Check entrance sand in ordinary play. Revise the fallen king’s shoulder and hand before considering replacement. The current pose clears the saved detour in geometry only.
+- Gallery: keep the sand, gilding and column. Check entrance sand in play; repair the fallen king’s shoulder, forearm and fingers before replacing the stand-in.
+- Hall: the desktop pose patch needs the earlier oil-ignition change for the dip. Keep both out of play until the grip reads through ignition.
 - Fetch main only; preserve originals and unpushed work. No large build or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
@@ -1341,11 +1343,11 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running jobs
 
-One isolated desktop hand-and-torch revision. No separate lead render, duplicate recording, installation or deployment.
+One isolated Hall grip revision; changed pose only. No duplicate recording, installation or deployment.
 
 ## Running agents
 
-- `/root/pillars_unit_builder`: Show the gripping hand and torch lowering to the oil and returning on ordinary desktop use. Compare against `692df2b5`; 20-minute checkpoint, 120-minute limit. No flame-art change, installation or deployment.
+- `/root/pillars_unit_builder`: Correct opposing fingers at the dip; fixed camera, one short normal-speed sequence, changed pose only. Baseline `af13aa69`; checkpoint 20 minutes, limit 120. No flame edit or installation.
 - `/root/escape_unit_builder`: Burial recording complete. Retain `e2fe3da0` for the desktop carry comparison. A dry-floor drop and pickup remain unverified on camera. No duplicate recording; treatment not installed.
 - `/root/gallery_bay1_blender_builder`: Bronze comparison a1df7c91 retained, uninstalled. Continuous software rendering froze the host; no player-controlled torch comparison. Do not restart the same capture on that host.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
@@ -1390,7 +1392,7 @@ none
 
 ## Last report block
 
-Status 247: `out/status/status.txt`. Desktop checkpoint: miss stayed dark; aimed use ignited; all flame positions active at 93.89% spread. Reload reset the oil. No visible hand or torch. Pictures and clip 3982–3986. Trial not installed.
+Status 248: `out/status/status.txt`. Desktop Hall trial: grip visible before and after ignition, not at the low point. Stills 3987–3991. Isolated checks passed; the dip requires the earlier oil change. No installation.
 
 ## Push log
 
@@ -5125,7 +5127,17 @@ Status 247: `out/status/status.txt`. Desktop checkpoint: miss stayed dark; aimed
 - Dec 7, before 11:34:19 PM MT: compaction, the one-thousand-four-hundred-and-nineteenth. Record edits and sync, source checks, report writing and trace/video checks preceded standalone Part A. No separate bounded reading or picture check.
 - Dec 7, 11:34:19 PM MT: compaction, the one-thousand-four-hundred-and-twentieth. Bounded reading including Part A ran first: 23,710 bytes; four picture checks passed, unblocked. Standalone Part A followed record and GitHub checks and an unsuccessful clock launch. No second picture check.
 - Dec 7, 11:35 PM MT: Status 247 delivery tick added 6.2 minutes. Clock 59.92/72 hours; 12.08 to graphics review. The first clock launch failed before writing. No extra start or delivery time counted.
-- Dec 7, 11:37:25 PM MT: compaction, the one-thousand-four-hundred-and-twenty-first. Record edits, delivery tick and commit launch preceded standalone Part A. Bounded reading: 23,720 bytes; four picture checks passed, unblocked. The automatic asset list was not another cut.
+- Dec 7, before 11:37:25 PM MT: compaction, the one-thousand-four-hundred-and-twenty-first. Record edits, the successful delivery tick and push launch preceded standalone Part A. No bounded reading or picture check for this cut.
+- Dec 7, 11:37:25 PM MT: compaction, the one-thousand-four-hundred-and-twenty-second. Bounded reading including Part A first, 23,720 bytes; four picture checks passed. Standalone Part A followed delivery, after the next helper report.
+- Dec 7, about 11:46 PM MT: compaction, the one-thousand-four-hundred-and-twenty-third. Update and remote checks preceded standalone Part A. Runtime gate lacked Git context (13 pass, one fail); independent references status empty. No bounded reading for this cut.
+- Dec 7, 11:47:43 PM MT: compaction, the one-thousand-four-hundred-and-twenty-fourth. Bounded reading including Part A first, 23,876 bytes; four picture checks passed. Standalone Part A followed the start tick, picture inspection, helper brief, attachment copies and patch check.
+- Dec 7, before 11:51:10 PM MT: compaction, the one-thousand-four-hundred-and-twenty-fifth. Update, code and record work preceded standalone Part A. No separate bounded reading or picture check. The 11:50:28 PM sync corrected earlier log lines.
+- Dec 7, 11:51:10 PM MT: compaction, the one-thousand-four-hundred-and-twenty-sixth. Bounded reading including Part A ran first, 24,000 bytes; four picture checks passed, unblocked. Standalone Part A followed log edits and isolated code tests. Asset list was not another cut.
+- Dec 7, before 11:54:17 PM MT: compaction, the one-thousand-four-hundred-and-twenty-seventh. Update, record edits, remote metadata and focused type check preceded standalone Part A. Exact reading time unrecorded; no separate bounded reading or picture check.
+- Dec 7, 11:54:17 PM MT: compaction, the one-thousand-four-hundred-and-twenty-eighth. Bounded reading including Part A first, 23,908 bytes; four picture checks passed, unblocked. Standalone Part A followed record edits and delivery tick, before 11:55:57. The asset list was not a cut.
+- Dec 7, Status 248: Desktop trial grip visible on carry; aimed use ignited at tick 109. Grip below frame at 125, back at 161. Fixed-camera normal-speed revision requested. Crossing flame surfaces remain. No installation or new lead capture.
+- Dec 7, Status 248: Adapted the pose patch without changing main’s non-desktop torch transform. Two isolated tests, focused type check and syntax transforms passed. The pose requires the earlier oil-ignition event. No full build or rendered verification of the adaptation.
+- Dec 7, 11:54 PM MT: Status 248 delivery tick added 6.3 minutes. Start tick at 11:48 PM added zero. Clock 60.03/72 hours; 11.97 to graphics review. No backfill or second start.
 
 ## From planning (Dec 1, 2026)
 
