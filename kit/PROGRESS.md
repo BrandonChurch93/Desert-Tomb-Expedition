@@ -5169,7 +5169,8 @@ Status 250: `out/status/status.txt`. Hall recording misses the full hold. Previo
 - Dec 8, Status 250: Aimed ignition at tick 125; required tick 143 absent between 137 and 149. Walker stayed fixed. Timing check rejected the trace; visual contact not evaluated. No installation.
 - Dec 8, 12:38 AM MT: First delivery clock command failed before ticking. Successful retry added 9.5 minutes. Quality 60.31/72 hours; 11.69 until graphics review. No repeated tick.
 - Dec 8, Status 250: Shared earlier gallery aisle and turn trials and their overall look reference. No new Hall frame, clip, deployment or audio generation.
-- Dec 8, 12:42:27 AM MT: compaction, the one-thousand-four-hundred-and-fifty-first. Record inspection, edits and staging preceded standalone Part A. Bounded reading: 23,481 bytes; four picture checks passed, unblocked.
+- Dec 8, before 12:42:27 AM MT: compaction, the one-thousand-four-hundred-and-fifty-first. Record inspection, edits and staging preceded standalone Part A. Exact reading time unrecorded; no separate bounded reading or picture check.
+- Dec 8, 12:42:27 AM MT: compaction, the one-thousand-four-hundred-and-fifty-second. First call read Part A from disk through the bounded reader, not the prescribed standalone call. Four picture checks passed, unblocked; 23,481 bytes.
 
 ## From planning (Dec 1, 2026)
 
