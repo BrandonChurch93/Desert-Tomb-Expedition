@@ -1,0 +1,21 @@
+Status 251 · Test receipts (selected unmodified result lines)
+
+Desktop torch, hands, sleeve, live motion
+ Test Files  4 passed (4)
+      Tests  22 passed (22)
+   Duration  5.15s (transform 1.25s, setup 0ms, collect 2.31s, tests 1.80s, environment 1ms, prepare 277ms)
+
+Hall input, scripted comparison, procedural pose
+DESKTOP {"ordinary":{"action":"none","detail":"Nothing within reach"},"fallback":null,"withBar":{"action":"none","detail":"Nothing within reach"},"fallbackWithBar":null,"oilAfterUse":false}
+SCRIPT {"ok":true,"oilAfterScript":true}
+POSE {"order":["wrist","gripMount","torch"],"holdDelta":[0.2713897247568592,0.24634911371510387,0.21471765993367278],"recoveredDelta":[0,0,0]}
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  2.45s (transform 1.31s, setup 0ms, collect 1.81s, tests 347ms, environment 0ms, prepare 70ms)
+
+Opening gate
+PASS  pictures: every file of keys is there and its sha256 equals the config's (23 of 23)
+PASS  pictures: keysPending is empty, so no pending picture is to be checked
+PASS  pictures: references/approved/MANIFEST.sha256 agrees with the config for every file of keys (23 of 23; the manifest holds 23 lines)
+PASS  pictures: `git status --porcelain references/` is empty: no file under references/ differs from the last commit
+14 PASS, 0 FAIL, 0 LOOK, 0 WARN, 1 NOTE.

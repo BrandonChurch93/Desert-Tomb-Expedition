@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { Group, PerspectiveCamera, Scene } from 'three';
+import config from '../../config/showcase.json';
+import { buildExplorerHandsPair, buildPitchTorch } from '../../src/hands/models';
+import { lightWalkerTorch, pickUpTool } from '../../src/hands/tools';
+import { desktopTorchDipFactor, withDesktopTorch } from '../../src/hands/desktopTorch';
+import { areaIdAtPosition } from '../../src/scenes/colliders';
+import { DesktopEncounter } from '../../src/walk/desktopEncounter';
+import { interactLive, liveNumbers } from '../../src/walk/live-step';
+import { WalkSimulation } from '../../src/walk/simulation';
+
+const n = liveNumbers(config);
+function hall() {
+  const sim = new WalkSimulation(config.seed, n.tickHz);
+  const s = sim.state;
+  Object.assign(s.walker, { x: -1.55, y: -3.5, z: -29.8, eyeY: -1.85, yaw: 1.28, pitch: -0.79 });
+  s.areaId = areaIdAtPosition(s.walker.x, s.walker.z);
+  s.tick = 21;
+  pickUpTool(s.tools, 'torch', 'other');
+  lightWalkerTorch(s.tools);
+  expect(s.areaId).toBe('4');
+  expect(s.tools.inventory.torch.lit).toBe(true);
+  expect(s.mechanisms.pillarsOilLit).toBe(false);
+  return sim;
+}
+
+describe('Hall torch: separate input, simulation and pose (no walking or rendering)', () => {
+  it('records the actual live Use result at the filmed point, without an XR hand', () => {
+    const sim = hall();
+    const ordinary = interactLive(sim, n);
+    const encounter = new DesktopEncounter();
+    const fallback = encounter.use(sim.state);
+    pickUpTool(sim.state.tools, 'prybar', 'main');
+    const withBar = interactLive(sim, n);
+    const fallbackWithBar = encounter.use(sim.state);
+    const oilAfterUse = sim.state.mechanisms.pillarsOilLit;
+    console.log('DESKTOP', JSON.stringify({ ordinary, fallback, withBar, fallbackWithBar, oilAfterUse }));
+    expect(ordinary).toEqual({ action: 'none', detail: 'Nothing within reach' });
+    expect(withBar).toEqual(ordinary);
+    expect(fallback).toBeNull();
+    expect(fallbackWithBar).toBeNull();
+    expect(oilAfterUse).toBe(false);
+    // Positive control for the fallback. The actual Hall measurement above is already complete.
+    sim.state.areaId = '7';
+    sim.state.mechanisms.scorpionEmerged = true;
+    expect(encounter.use(sim.state)?.action).toBe('swing_prybar');
+  });
+  it('separates a scripted Hall ignition from desktop Use', () => {
+    const sim = hall();
+    const ok = sim.performAction({ kind: 'action', action: 'light_pillars_oil' });
+    console.log('SCRIPT', JSON.stringify({ ok, oilAfterScript: sim.state.mechanisms.pillarsOilLit }));
+    expect(ok).toBe(true);
+    expect(sim.state.mechanisms.pillarsOilLit).toBe(true);
+  });
+  it('compares carry, full hold and recovery wrist, grip mount and torch matrices numerically', () => {
+    const room = new Scene(), rack = new Group();
+    const hands = buildExplorerHandsPair({ seed: config.seed }), torch = buildPitchTorch({ seed: config.seed });
+    rack.add(torch.root); room.add(rack, hands.root);
+    const cam = new PerspectiveCamera(42.99566141876367, 16 / 9, .05, 100);
+    cam.position.set(-1.55, -1.85, -29.8);
+    cam.quaternion.set(-.30865, .55121, .22981, .74033).normalize();
+    cam.updateMatrixWorld(true);
+    // The capture trace logs the camera but not the hand/tool matrices. This fixture uses the procedural rig.
+    const sample = (age: number) => withDesktopTorch(cam, hands, torch.root, () =>
+      [hands.left.root, hands.left.toolMount, torch.root].map(obj => obj.matrixWorld.toArray()), age);
+    const carry = sample(Infinity), hold = sample(.30), recovered = sample(.80);
+    const diff = (a: number[][], b: number[][]) =>
+      a.map((m, i) => Math.max(...m.map((v, j) => Math.abs(v - b[i][j]))));
+    const holdDelta = diff(carry, hold), recoveredDelta = diff(carry, recovered);
+    console.log('POSE', JSON.stringify({ order: ['wrist', 'gripMount', 'torch'], holdDelta, recoveredDelta }));
+    expect(desktopTorchDipFactor(.30)).toBe(1);
+    expect(desktopTorchDipFactor(.80)).toBe(0);
+    expect(holdDelta.every(d => d > 0)).toBe(true);
+    expect(recoveredDelta).toEqual([0, 0, 0]);
+    expect(torch.root.parent).toBe(rack);
+    hands.dispose(); torch.dispose();
+  });
+});
