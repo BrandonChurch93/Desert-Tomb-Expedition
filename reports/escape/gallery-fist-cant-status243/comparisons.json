@@ -1,0 +1,104 @@
+{
+  "comparisons": [
+    {
+      "full": {
+        "name": "Desert Tomb Expedition - Status 243 - Gallery - Canted Fist from the Aisle - 1920x540.jpg",
+        "bytes": 441195,
+        "sha256": "902e34527311a5577323bf6989f3c465fe0e833ad05fd047c12ddf83db9718d5"
+      },
+      "left": {
+        "from": "reports/escape/gallery-fist-repair-status242/media/Desert Tomb Expedition - Status 242 - Gallery - Repaired Fist from the Aisle - New Frame - 960x540.png",
+        "sha256": "22ddebdeab570fc49500e912e2e0d610287d7b4da59f5c90616fb5dd0f2f0cd0",
+        "bytes": 883199,
+        "renderedAgain": false
+      },
+      "right": {
+        "from": "media/Desert Tomb Expedition - Status 243 - Gallery - Canted Fist from the Aisle - New Frame - 960x540.png",
+        "sha256": "373e7368a1837f80fc469c33e3982c6ef4e5365c0537e5233b5fd1afd909c67b",
+        "bytes": 883265
+      },
+      "underArmAreaInEitherFrame": [
+        463,
+        255,
+        520,
+        348
+      ],
+      "cantAgainstRepair": {
+        "insideUnderArmArea": {
+          "cells": 5452,
+          "differing": 301,
+          "by8OrMore": 245
+        },
+        "outsideUnderArmArea": {
+          "cells": 512948,
+          "differing": 0,
+          "by8OrMore": 0,
+          "largest": 0
+        },
+        "differingCellsSpanInclusive": [
+          467,
+          258,
+          486,
+          281
+        ]
+      },
+      "nativeCut": {
+        "name": "Desert Tomb Expedition - Status 243 - Gallery - Canted Fist from the Aisle - Hand Detail - 480x180.jpg",
+        "bytes": 39505,
+        "sha256": "b305a11af71a57f95b07cfcf81f2203d2600703e759f8f4c089bfae235c91d92",
+        "areaInEachFrame": [
+          356,
+          180,
+          240,
+          180
+        ],
+        "enlarged": false
+      }
+    },
+    {
+      "full": {
+        "name": "Desert Tomb Expedition - Status 243 - Gallery - Canted Fist at the Turn - 1920x540.jpg",
+        "bytes": 408717,
+        "sha256": "a942fc6fb0f43af91b86228ea8a27fca3e4df608492d6a02c4faf7711fb0e0fd"
+      },
+      "left": {
+        "from": "reports/escape/gallery-fist-repair-status242/media/Desert Tomb Expedition - Status 242 - Gallery - Repaired Fist at the Turn - New Frame - 960x540.png",
+        "sha256": "8d674fef92c62e599714c5b01e1b05940211008aa82ac245ec2214b80e1a4ad6",
+        "bytes": 847867,
+        "renderedAgain": false
+      },
+      "right": {
+        "from": "media/Desert Tomb Expedition - Status 243 - Gallery - Canted Fist at the Turn - New Frame - 960x540.png",
+        "sha256": "9cbf1ad3bef95c38fd4cf8bb4204a1c5474aafbf0574c6405c51a9af6c4986c8",
+        "bytes": 847970
+      },
+      "underArmAreaInEitherFrame": [
+        315,
+        259,
+        438,
+        397
+      ],
+      "cantAgainstRepair": {
+        "insideUnderArmArea": {
+          "cells": 17236,
+          "differing": 796,
+          "by8OrMore": 718
+        },
+        "outsideUnderArmArea": {
+          "cells": 501164,
+          "differing": 0,
+          "by8OrMore": 0,
+          "largest": 0
+        },
+        "differingCellsSpanInclusive": [
+          398,
+          261,
+          435,
+          295
+        ]
+      }
+    }
+  ],
+  "marks": "none: no caption, line, grid or number is drawn on any picture",
+  "jpegQuality": 94
+}

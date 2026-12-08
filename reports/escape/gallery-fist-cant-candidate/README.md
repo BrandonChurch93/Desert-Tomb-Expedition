@@ -83,7 +83,9 @@ route the top edge has no notch. Whether 4 cells of notch reads as a thumb to a 
 - The look: UNKNOWN until two matched views of this candidate are taken at the same cameras.
 - The hand still passes through other parts of the model in 29 pairs of faces (30 before). Which parts these are,
   and whether any of it can be seen, was not examined.
-- Two valley edges turn by more than 120 degrees; shading there was not seen.
+- Two edges turn by more than 120 degrees; shading there was not seen. Correction, Status 243: these were first
+  called valley edges here. They fold outward, as ridges, at the highest corner of the hand (see
+  `../gallery-fist-cant-status243/where.json`).
 - Whether the two arms stay believable together is a judgement for a person with a picture. Only the wrist, forearm
   and upper arm being unmoved is measured.
 - `kit/04-LOOK.md` and `kit/sheets/escape.md` say nothing about how the hands are carved, so the fist is my reading.

@@ -1,0 +1,95 @@
+{
+  "candidate": "../gallery-fist-cant-candidate/fist-cant.glb",
+  "crossingPairsOfHandWithTheRestOfTheModel": 29,
+  "sharpEdges": 2,
+  "views": {
+    "aisle approach": {
+      "crossingPairsWithAPlaceThatIsNearest": 0,
+      "cellsOfThosePlaces": null,
+      "sharpEdges": [
+        {
+          "fold": "outward, a ridge",
+          "turnDeg": 120.4,
+          "heightOfItsEndsM": [
+            0.3259,
+            0.324
+          ],
+          "placesTried": 9,
+          "placesNearest": 4,
+          "cells": {
+            "left": 474,
+            "top": 258,
+            "right": 474,
+            "bottom": 258
+          }
+        },
+        {
+          "fold": "outward, a ridge",
+          "turnDeg": 139.4,
+          "heightOfItsEndsM": [
+            0.3152,
+            0.3259
+          ],
+          "placesTried": 9,
+          "placesNearest": 2,
+          "cells": {
+            "left": 476,
+            "top": 258,
+            "right": 476,
+            "bottom": 258
+          }
+        }
+      ],
+      "handAreaInThisFrame": {
+        "left": 466,
+        "top": 257,
+        "right": 487,
+        "bottom": 287
+      }
+    },
+    "side route": {
+      "crossingPairsWithAPlaceThatIsNearest": 0,
+      "cellsOfThosePlaces": null,
+      "sharpEdges": [
+        {
+          "fold": "outward, a ridge",
+          "turnDeg": 120.4,
+          "heightOfItsEndsM": [
+            0.3259,
+            0.324
+          ],
+          "placesTried": 9,
+          "placesNearest": 3,
+          "cells": {
+            "left": 424,
+            "top": 261,
+            "right": 426,
+            "bottom": 262
+          }
+        },
+        {
+          "fold": "outward, a ridge",
+          "turnDeg": 139.4,
+          "heightOfItsEndsM": [
+            0.3152,
+            0.3259
+          ],
+          "placesTried": 9,
+          "placesNearest": 3,
+          "cells": {
+            "left": 428,
+            "top": 262,
+            "right": 428,
+            "bottom": 262
+          }
+        }
+      ],
+      "handAreaInThisFrame": {
+        "left": 394,
+        "top": 261,
+        "right": 435,
+        "bottom": 300
+      }
+    }
+  }
+}
