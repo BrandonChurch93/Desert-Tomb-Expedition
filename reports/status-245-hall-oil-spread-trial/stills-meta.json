@@ -1,0 +1,98 @@
+[
+  {
+    "name": "hall-oil-onset",
+    "progress": 0.08,
+    "timeS": 0.48,
+    "png": "/home/user/workspace/repo/out/work/status-245-stills/hall-oil-onset.png",
+    "origin": [
+      -2.55,
+      -2.906,
+      -29.6
+    ],
+    "activeFlames": 3,
+    "totalFlames": 42,
+    "lights": {
+      "trough_light_left_near": {
+        "visible": true,
+        "intensity": 1.144
+      },
+      "trough_light_left_far": {
+        "visible": false,
+        "intensity": 0
+      },
+      "trough_light_right_near": {
+        "visible": false,
+        "intensity": 0
+      },
+      "trough_light_right_far": {
+        "visible": false,
+        "intensity": 0
+      }
+    },
+    "blenderAssetLoaded": true
+  },
+  {
+    "name": "hall-oil-middle",
+    "progress": 0.45,
+    "timeS": 2.7,
+    "png": "/home/user/workspace/repo/out/work/status-245-stills/hall-oil-middle.png",
+    "origin": [
+      -2.55,
+      -2.906,
+      -29.6
+    ],
+    "activeFlames": 22,
+    "totalFlames": 42,
+    "lights": {
+      "trough_light_left_near": {
+        "visible": true,
+        "intensity": 4.95
+      },
+      "trough_light_left_far": {
+        "visible": false,
+        "intensity": 0
+      },
+      "trough_light_right_near": {
+        "visible": true,
+        "intensity": 4.218
+      },
+      "trough_light_right_far": {
+        "visible": false,
+        "intensity": 0
+      }
+    },
+    "blenderAssetLoaded": true
+  },
+  {
+    "name": "hall-oil-end",
+    "progress": 1,
+    "timeS": 6,
+    "png": "/home/user/workspace/repo/out/work/status-245-stills/hall-oil-end.png",
+    "origin": [
+      -2.55,
+      -2.906,
+      -29.6
+    ],
+    "activeFlames": 42,
+    "totalFlames": 42,
+    "lights": {
+      "trough_light_left_near": {
+        "visible": true,
+        "intensity": 4.484
+      },
+      "trough_light_left_far": {
+        "visible": true,
+        "intensity": 4.973
+      },
+      "trough_light_right_near": {
+        "visible": true,
+        "intensity": 5.012
+      },
+      "trough_light_right_far": {
+        "visible": true,
+        "intensity": 4.285
+      }
+    },
+    "blenderAssetLoaded": true
+  }
+]

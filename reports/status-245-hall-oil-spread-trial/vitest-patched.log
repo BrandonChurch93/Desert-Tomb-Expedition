@@ -1,0 +1,28 @@
+
+ RUN  v3.2.4 /home/user/workspace/repo/out/work/trial-status-245
+
+ ✓ src/walk/pillars-oil-spread.test.ts (7 tests) 874ms
+   ✓ Status 245 · Hall of Pillars contact-origin progressive oil ignition > actual scene objects progress from onset -> middle -> end -> clean reset from left-near origin  494ms
+   ✓ Status 245 · Hall of Pillars contact-origin progressive oil ignition > contact origin controls spread direction (right-far origin lights far-right first, not near-left)  369ms
+ ✓ src/walk/pillars-oil-contact.test.ts (16 tests) 32ms
+ ✓ src/world/pillars/pillars.test.ts (7 tests) 4857ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  996ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  2101ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > matches world/layout.json Area 4 bounding boxes for floor, ceiling, columns, and interior props  348ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > tags group and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = pillars, areaId = 4)  380ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > fits a split one-metre seal to its leaves and drops the solar highlight as the beam loses contact  380ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > keeps four independently turning mirror heads at their authored sizes and the two far lights at the bowls  325ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > animates trough fire flicker via update(t) and supports SP5/SP17 interactive controls and dispose()  323ms
+ ✓ src/scenes/blockout.test.ts (7 tests) 27186ms
+   ✓ src/scenes/blockout.ts > wires all 10 world units plus scorpion and hands with all code staging flagged as stand-ins and supports the standins diagnostic  4540ms
+   ✓ src/scenes/blockout.ts > keeps both drawn key-room doors on their moving solids, lowering and reopening  3891ms
+   ✓ src/scenes/blockout.ts > clears the drawn pillar door and the collision world on both recorded crossings, but blocks a shut door  3845ms
+   ✓ src/scenes/blockout.ts > builds deterministically for the same seed  7318ms
+   ✓ src/scenes/blockout.ts > resolves horizontal collisions, steps all units, and syncs all dynamic mechanisms cleanly  3854ms
+   ✓ src/scenes/blockout.ts > holds the walker at the shut tomb door and lets him through when the slab is down: the socket ring's solid goes with the slab's  3735ms
+
+ Test Files  4 passed (4)
+      Tests  37 passed (37)
+   Start at  05:54:39
+   Duration  29.46s (transform 1.67s, setup 0ms, collect 3.33s, tests 32.95s, environment 1ms, prepare 628ms)
+
