@@ -1,0 +1,86 @@
+{
+  "around": {
+    "points": [
+      [
+        0.3,
+        -104.1
+      ],
+      [
+        0.3,
+        -102.3
+      ],
+      [
+        -1.6,
+        -102.3
+      ],
+      [
+        -1.6,
+        -99.5
+      ],
+      [
+        0.3,
+        -99.5
+      ]
+    ],
+    "samples": 337,
+    "lengthMetres": 8.4,
+    "maxStepMetres": 0.025,
+    "contacts": 0,
+    "colliders": [],
+    "maxPush": 0,
+    "firstKing": null
+  },
+  "direct": {
+    "points": [
+      [
+        0.3,
+        -104.1
+      ],
+      [
+        0.3,
+        -99.5
+      ]
+    ],
+    "samples": 185,
+    "lengthMetres": 4.6,
+    "maxStepMetres": 0.025,
+    "contacts": 62,
+    "colliders": [
+      "Fallen king across the aisle (King 2 in P12), broken open at the waist"
+    ],
+    "maxPush": 0.6910744,
+    "firstKing": {
+      "x": 0.3,
+      "z": -101.725,
+      "push": 0.0086034
+    }
+  },
+  "inactive": {
+    "points": [
+      [
+        0.3,
+        -104.1
+      ],
+      [
+        0.3,
+        -99.5
+      ]
+    ],
+    "samples": 185,
+    "lengthMetres": 4.6,
+    "maxStepMetres": 0.025,
+    "contacts": 0,
+    "colliders": [],
+    "maxPush": 0,
+    "firstKing": null
+  },
+  "name": "Fallen king across the aisle (King 2 in P12), broken open at the waist",
+  "centre": [
+    0.677,
+    -3.15,
+    -101.137
+  ],
+  "yawRadians": -2.7139869868511823,
+  "bodyRadius": 0.2,
+  "bodyHeight": 1.65
+}

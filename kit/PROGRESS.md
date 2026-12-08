@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 4:29 PM MT: 55.77/72 hours used; 16.23 until graphics review, not release.
+- Quality run: Dec 7, 4:58 PM MT: 56.26/72 hours used; 15.74 until graphics review, not release.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,7 +22,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
-  - (31) Compare the broken king and the path around it at walking height in ordinary gallery firelight. Keep the column installed until this larger view is convincing. Verify the uninterrupted mask escape from camp separately.
+  - (31) Keep the column installed. Check whether the broken king and the collision-free side route are visible at walking height in ordinary gallery firelight. Use a lighter capture, not the failed full-room setup. Verify the uninterrupted mask escape separately.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -94,6 +94,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 234: no new image or movie. The gallery capture saved the collision measurements, then stopped before the first frame. WIP 3951–3954 were not produced; 3947–3950 remain earlier work, not evidence of this route.
 
 - Status 233: WIP 3947–3950. Earlier finish left; mineral grain right. Texture below the broken rim is visible up close and in the torchlit approach, subtle across the aisle. Column installed. `reports/escape/gallery-grain-status233/media/`.
 
@@ -769,10 +771,10 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 3:58 PM MT
-- Quality hours: 55.26 used of 72; 16.74 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 4:58 PM MT
+- Quality hours: 56.26 used of 72; 15.74 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 89.41.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 90.42.
 - One tick this wake. The 72 hours are the graphics-review allowance, not a release deadline.
 ```
 
@@ -1359,7 +1361,7 @@ none
 
 ## Last report block
 
-Status 233, Dec 7 at 4:41 PM MT: `out/status/status.txt`. Mineral grain on the two fracture faces; fixed shape and contacts. WIP 3947–3950. Column installed. Graphics: 55.77/72 hours; 16.23 until review.
+Status 234, Dec 7 at 5:21 PM MT: `out/status/status.txt`. The 4.6 m straight route met the active obstacle; the 8.4 m detour had no sampled contact. No firelit picture saved. Column installed. Graphics: 56.26/72 hours; 15.74 until review.
 
 ## Push log
 
@@ -4873,6 +4875,28 @@ Status 233, Dec 7 at 4:41 PM MT: `out/status/status.txt`. Mineral grain on the t
 - Dec 7, 4:46 PM MT: compaction, the one-thousand-two-hundred-and-twenty-eighth. Staged blob fed the bounded reading; four picture checks passed, 23,395/24,000 bytes. Update and in-memory log preparation preceded standalone Part A. No extra tick.
 - Dec 7, at or after 4:48 PM MT: compaction, the one-thousand-two-hundred-and-twenty-ninth. Memory patch, staged-path and publication readings, status read and failed Git write preceded standalone Part A. Independent picture check UNKNOWN. Automatic asset list was not another cut.
 - Dec 7, 4:49–4:51 PM MT: compaction, the one-thousand-two-hundred-and-thirtieth. Bounded Part A first; four picture checks passed, 23,395/24,000 bytes. Standalone Part A followed the log edit, report publication and unsuccessful local mirror update. No extra tick.
+- Dec 7, 4:51–4:56 PM MT: compaction, the one-thousand-two-hundred-and-thirty-first. Publish reading, status read and verification came first; standalone Part A opened the next wake. Independent picture result UNKNOWN. No additional Status 233 tick.
+- Dec 7, 4:56–4:58 PM MT: compaction, the one-thousand-two-hundred-and-thirty-second. Local progress and reader first; bounded reading 23,296/24,000 bytes, four picture checks passed. Standalone Part A followed the helper, gate and fixture checks. No extra wake.
+- Dec 7, by 4:59 PM MT: compaction, the one-thousand-two-hundred-and-thirty-third. Update, scratch setup, source and record reads and checks preceded standalone Part A. Combined wake gate passed; separate bounded result UNKNOWN.
+- Dec 7, 4:59–after 5:00 PM MT: compaction, the one-thousand-two-hundred-and-thirty-fourth. Bounded Part A first, 23,319/24,000 bytes; four picture checks passed. Standalone Part A followed the log and scoped source reads. No extra tick.
+- Dec 7, before 5:02 PM MT: compaction, the one-thousand-two-hundred-and-thirty-fifth. Record corrections and source reads preceded standalone Part A. A separate bounded picture check for this cut is UNKNOWN.
+- Dec 7, 5:02 PM MT: compaction, the one-thousand-two-hundred-and-thirty-sixth. Bounded reading first; four picture checks passed at 23,341 bytes. Standalone Part A followed the edit and scoped reads.
+- Dec 7, 5:03 PM MT: compaction, the one-thousand-two-hundred-and-thirty-seventh. Bounded reading first; four picture checks passed at 23,308 bytes. Standalone Part A followed the record edit and source checks. The asset list added no cut or clock tick.
+- Dec 7, after 5:03 PM MT: compaction, the one-thousand-two-hundred-and-thirty-eighth. Capture source reads, update, record repair and collision probe preceded standalone Part A. Independent picture check UNKNOWN.
+- Dec 7, 5:06 PM MT: compaction, the one-thousand-two-hundred-and-thirty-ninth. Bounded reading first; four picture checks passed, 23,181/24,000 bytes. Standalone Part A followed the log edit and scoped capture reads. No extra tick.
+- Dec 7, 5:08 PM MT: compaction, the one-thousand-two-hundred-and-fortieth. Log repair, source reads, capture launch and publication reading preceded standalone Part A. Independent picture check UNKNOWN.
+- Dec 7, 5:08–5:10 PM MT: compaction, the one-thousand-two-hundred-and-forty-first. Bounded reading first; four picture checks passed, 23,403/24,000 bytes. Status update, logging, capture recovery and polling preceded standalone Part A. No extra tick.
+- Dec 7, by 5:11 PM MT: compaction, the one-thousand-two-hundred-and-forty-second. Polling, capture and source checks, update, prior-ledger repair and publication reading preceded standalone Part A. Independent picture result UNKNOWN.
+- Dec 7, 5:11–5:13 PM MT: compaction, the one-thousand-two-hundred-and-forty-third. Bounded Part A first, four picture checks passed, 23,379/24,000 bytes. Record edits and capture changes preceded standalone Part A. No extra tick or cut for the asset list.
+- Dec 7, 5:13–5:17 PM MT: compaction, the one-thousand-two-hundred-and-forty-fourth. Source checks, capture launch, record repair, publishing-rule reading and Git checks preceded standalone Part A. Independent picture result UNKNOWN.
+- Dec 7, 5:17 PM MT: compaction, the one-thousand-two-hundred-and-forty-fifth. Bounded command 38498 preceded standalone Part A. Recovered check: four lines, zero non-pass, unblocked.
+- Dec 7, 5:17–5:19 PM MT: compaction, the one-thousand-two-hundred-and-forty-sixth. Collecting 8096, an update, source checks, polling and a diagnostic preceded standalone Part A. Independent picture result UNKNOWN.
+- Dec 7, 5:19 PM MT: compaction, the one-thousand-two-hundred-and-forty-seventh. Bounded command 30424 first; polling and checks preceded standalone Part A (8105). Four picture checks passed, unblocked, 23,385/24,000 bytes. Standalone result collected after the cut.
+- Dec 7, after 5:21 PM MT: compaction, the one-thousand-two-hundred-and-forty-eighth. Polled 8105 twice first, collecting the previous reading. Capture results, update, records, Git and publishing reads preceded fresh standalone Part A. No independent picture check before the cut: UNKNOWN.
+- Dec 7, 5:21–5:22 PM MT: compaction, the one-thousand-two-hundred-and-forty-ninth. Bounded reading first: four picture checks passed, unblocked, 23,385/24,000 bytes. Update, report edits and preflight launch preceded standalone Part A. The asset list added no cut; no extra tick.
+- Dec 7, 5:22–5:23 PM MT: compaction, the one-thousand-two-hundred-and-fiftieth. Collected 8114 first. Publishing and record checks, update, log correction and polls preceded standalone Part A. Four picture checks passed, unblocked; 23,464/24,000 bytes. No extra tick.
+- Dec 7, Status 234: one 4:58 PM MT tick added 29.5 minutes; 56.26/72 hours used, 15.74 until graphics review. Start gate: 14 passes, no failures or block. No second build, deployment, final render or paid audio.
+- Dec 7, Status 234: 62 of 185 straight-route samples touched the active obstacle; zero when inactive. All 337 detour samples cleared it. The capture exited 137 after saving the probe, before a frame. Cause unknown; no playthrough or installation.
 
 ## From planning (Dec 1, 2026)
 

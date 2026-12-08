@@ -1,34 +1,21 @@
 Decision needed: None
 The build keeps running.
 
-Status 233 (Dec 7, 4:41 PM MT): Phase 3 — gallery graphics. The fallen king’s broken waist now shows mineral grain in torchlight. It is a trial; the fallen column remains the playable stand-in.
+Status 234 (Dec 7, 5:21 PM MT): Phase 3 graphics, in progress.
+What landed (MEASURED): The active obstacle touched 62 of 185 samples on the 4.6 m straight approach. It touched none with the obstacle inactive.
+The 8.4 m side route had no contact at any of 337 samples. This was a collision test, not a played escape.
+Attached: Fallen King: Can the Player Get Around It? (measurement report). The capture stopped before saving a still; no new video.
 
-What landed:
-- STATED, visual review: Look just below the dark rim in 3948. The earlier stone on the left looks smooth; the right shows mottled tan and brown.
-- MEASURED: Only the two exposed fracture faces received grain. The silhouette is unchanged, and both halves and all four chips still touch the paving.
-- MEASURED: Camera and torch matched on all 72 frames of the saved 1.41 m approach. The silent comparison lasts three seconds; no new walk was recorded.
-- MEASURED: The gallery test uses 29,919 of 30,000 triangles, 16 of 30 draw calls and 18.61 of 24 MB of decoded textures, up 0.52 MB.
+Phase | State | What you receive
+0–2: Setup, route and blockout | Complete | Baseline still, rough cut and playable blockout
+3: Graphics look sample | In progress | Gallery comparisons and motion clips
+4: Remaining rooms, creature and tools | Pending | Each unit beside its visual target
+5: Sound | Paused at your request | Samplers when audio resumes
+6: Full expedition | Pending | Playable review build and full-film preview
+7: Finish and delivery | Pending | Final cuts, review page and portfolio files
 
-Attached: “3947 — The Broken King across the Aisle”; “3948 — Mineral Grain inside the Broken Waist”; “3949 — Exposed Stone in the Player’s Torchlight”; “3950 — Approaching the Broken Stone by Torchlight” (silent). Earlier version left; grain trial right.
-
-Phases remaining:
-
-| Phase | State | What you receive |
-| --- | --- | --- |
-| 0–2 · Setup, route and blockout | Complete | Baseline stills, rough cut and playable blockout |
-| 3 · Gallery look and motion | In progress | Gallery comparisons and character motion clips |
-| 4 · Remaining rooms, creature and tools | Pending | Each compared with its visual target |
-| 5 · Sound | Paused at your request | Samples if you resume audio |
-| 6 · Whole expedition | Pending | Tested playable route and full-film preview |
-| 7 · Final delivery | Pending | Both 4K cuts, review page and portfolio package |
-
-Open items:
-- STATED, visual review: The grain is subtle across the aisle. Next: check the whole figure and the path around it in ordinary gallery firelight.
-- MEASURED: The local test starts with the torch lit and the scorpion defeated. Neither the hand nor the torch prop is shown.
-- UNKNOWN: An uninterrupted mask escape from camp, live frame rate and performance on a physical headset remain unverified.
-
-Quality: MEASURED at 4:29 PM MT: 55.77 of 72 graphics hours used; 16.23 remain until graphics review, not release. STATED target: 9/10; minimum: 7/10. Project score, lowest-scoring scene and release ETA: UNKNOWN. Units: 0 clear, 0 parked, 0 Accepted by Brandon.
-
-Renders / ElevenLabs credits: MEASURED: one silent preview at 24 fps; no installation, deployment, final render or new audio spend. STATED usage: 2,085 of 3,000 credits.
-
-Links: [Status 233 — comparison and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-grain-status233) · [Play it — earlier private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Open items: Check whether the side route is visible by gallery firelight. The column remains the stand-in. Verify the uninterrupted mask escape separately.
+Quality clock (MEASURED at 4:58 PM MT): 56.26 of 72 hours used; 15.74 until graphics review, not completion.
+Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit judged; target 9/10, minimum 7/10.
+Units: 0 clear; 0 parked; 0 Accepted by Brandon.
+Renders / ElevenLabs credits used this update: 0 finished stills or clips; 0 credits. The camera capture delayed this report.
