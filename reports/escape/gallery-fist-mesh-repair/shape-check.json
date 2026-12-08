@@ -1,0 +1,261 @@
+{
+  "start": "1bb408632cc42d16a9085067193db9f8d9d0bfaa5b2937737e5b736434788c2e",
+  "startBytes": 957436,
+  "candidate": "2f7363bae650b2c2f35eac4a84da6ca3002068e6815a64b3e774672634a009f4",
+  "candidateBytes": 957436,
+  "triangles": 5802,
+  "primitives": 1,
+  "cornersAllowed": [
+    10410,
+    11279
+  ],
+  "firstChangedCorner": 10437,
+  "lastChangedCorner": 11279,
+  "movedCorners": 588,
+  "changedBytes": 12049,
+  "underArmTriangles": {
+    "oldWristAndHand": 196,
+    "usedForTheNewHand": 194,
+    "wristToPalm": 24,
+    "rings": 128,
+    "endFace": 14,
+    "thumb": 28,
+    "spareClosedToAPointInsideTheFist": 2,
+    "forearm": 16,
+    "upperArmAndElbowUntouched": 78
+  },
+  "upperArmCorners": 235,
+  "upperArmCornersFixed": 235,
+  "forearmCorners": 48,
+  "forearmCornersFixed": 48,
+  "wristPoints": 8,
+  "skinTurnedAsAWhole": true,
+  "volumeCm3": {
+    "handSkinWithTheWristClosedForTheSum": 5475.725543087052,
+    "thumb": 305.35925803766577
+  },
+  "sectionPoints": 16,
+  "plan": {
+    "t0": 0.03,
+    "bottom": 0.105,
+    "fingers": [
+      {
+        "name": "little",
+        "high": 0.045,
+        "crest": 0.057
+      },
+      {
+        "name": "ring",
+        "high": 0.051,
+        "crest": 0.064
+      },
+      {
+        "name": "middle",
+        "high": 0.055,
+        "crest": 0.066
+      },
+      {
+        "name": "index",
+        "high": 0.054,
+        "crest": 0.062
+      }
+    ],
+    "grooveDeep": 0.018,
+    "corner": 0.04,
+    "back": 0.062,
+    "palm": {
+      "s": 0.605,
+      "front": 0.034,
+      "frontCorner": 0.028,
+      "back": 0.058
+    },
+    "tips": {
+      "s": 0.622,
+      "crestShare": 0.92
+    },
+    "joint": {
+      "s": 0.728
+    },
+    "round": {
+      "s": 0.762,
+      "frontShare": 0.78,
+      "knuckle": 0.068,
+      "valley": 0.059
+    },
+    "end": {
+      "s": 0.776,
+      "frontShare": 0.45,
+      "knuckle": 0.047,
+      "valley": 0.041
+    },
+    "slantBack": 0.028,
+    "thumb": {
+      "path": [
+        [
+          0.565,
+          0.05,
+          0.266
+        ],
+        [
+          0.635,
+          0.066,
+          0.293
+        ],
+        [
+          0.69,
+          0.07,
+          0.305
+        ],
+        [
+          0.734,
+          0.058,
+          0.303
+        ]
+      ],
+      "halfWide": [
+        0.024,
+        0.023,
+        0.021,
+        0.016
+      ],
+      "halfHigh": [
+        0.022,
+        0.021,
+        0.019,
+        0.014
+      ]
+    },
+    "creaseDeg": 50
+  },
+  "fistTopM": 0.31,
+  "frame": {
+    "elbow": [
+      0.22,
+      0.33
+    ],
+    "along": [
+      0.423,
+      -0.906
+    ],
+    "across": [
+      0.906,
+      0.423
+    ]
+  },
+  "handM": {
+    "before": {
+      "along": [
+        0.49488366767585285,
+        0.791813865644932
+      ],
+      "across": [
+        -0.03499178079128268,
+        0.09597745594024659
+      ],
+      "height": [
+        0.10000000149011612,
+        0.3330000042915344
+      ]
+    },
+    "after": {
+      "along": [
+        0.49488366266906264,
+        0.7758176479768754
+      ],
+      "across": [
+        -0.037991086277961716,
+        0.09597746586441996
+      ],
+      "height": [
+        0.10499999672174454,
+        0.323904424905777
+      ]
+    }
+  },
+  "onlyPositionsAndNormalsOfTheOldHandTrianglesChanged": true,
+  "coloursUVsAndTexturesUnchanged": true,
+  "everyOtherByteOfTheBufferUnchanged": true,
+  "jsonBoundsUnchanged": true,
+  "layoutSolidHalfSizeM": [
+    1.75,
+    0.35,
+    0.5
+  ],
+  "extentM": {
+    "wholeModelAfter": {
+      "min": [
+        -1.7504128217697144,
+        -0.3499999940395355,
+        -0.5330634713172913
+      ],
+      "max": [
+        1.7631711959838867,
+        0.33565860986709595,
+        0.6583160161972046
+      ]
+    },
+    "underArmBefore": {
+      "min": [
+        0.17195196449756622,
+        -0.238606795668602,
+        -0.3836107552051544
+      ],
+      "max": [
+        0.6228417754173279,
+        0.3330000042915344,
+        0.5063186287879944
+      ]
+    },
+    "underArmAfter": {
+      "min": [
+        0.17195196449756622,
+        -0.238606795668602,
+        -0.3769058585166931
+      ],
+      "max": [
+        0.6117601990699768,
+        0.323904424905777,
+        0.5063186287879944
+      ]
+    }
+  },
+  "reachPastTheLayoutSolidM": {
+    "wholeModelAfter": {
+      "pastMin": [
+        0.00041282176971435547,
+        0,
+        0.03306347131729126
+      ],
+      "pastMax": [
+        0.013171195983886719,
+        0,
+        0.1583160161972046
+      ]
+    },
+    "underArmBefore": {
+      "pastMin": [
+        0,
+        0,
+        0
+      ],
+      "pastMax": [
+        0,
+        0,
+        0.006318628787994385
+      ]
+    },
+    "underArmAfter": {
+      "pastMin": [
+        0,
+        0,
+        0
+      ],
+      "pastMax": [
+        0,
+        0,
+        0.006318628787994385
+      ]
+    }
+  },
+  "method": "The wrist and hand triangles of the Status 241 trial are laid out again as one closed skin, wound outward by construction and joined edge to edge to the eight wrist points of the forearm, with a thumb that is a closed body of its own set into the top of the fist. Each triangle keeps its colours and UVs; the darker ones go to the faces that look down. The forearm, its wrist points, the pose and every other part are untouched. No picture was made. The game collider is not edited and nothing is installed."
+}
