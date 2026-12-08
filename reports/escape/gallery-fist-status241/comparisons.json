@@ -1,0 +1,88 @@
+{
+  "comparisons": [
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3967 - Gallery - Fist and Wrist from the Aisle - 1920x540.jpg",
+      "bytes": 415384,
+      "sha256": "27137dfaa184a4670c660c87917f9917eafafa7c9eaac5b5b04ddc309e13c2a3",
+      "left": {
+        "from": "reports/escape/gallery-forearm-status240/media/Desert Tomb Expedition - Status 240 - Gallery - Swung Forearm from the Aisle - 1920x540.jpg",
+        "sha256": "38925bba7bdecded61f6df1987ec10a563649fa91dcf922bf04cc73c54bcf108",
+        "bytes": 311013,
+        "area": [
+          960,
+          0,
+          960,
+          540
+        ],
+        "renderedAgain": false
+      },
+      "right": {
+        "from": "media/Desert Tomb Expedition - Status 241 - Gallery - Fist and Wrist from the Aisle - New Frame - 960x540.png",
+        "sha256": "aa4505a84bd4562498c5eb6fe3e4aae2c376ed283e7cfb639495e6d5b4dad03c",
+        "bytes": 883222
+      },
+      "underArmAreaInPicture": [
+        463,
+        256,
+        520,
+        348
+      ],
+      "newAgainstEarlier": {
+        "insideUnderArmArea": {
+          "pixels": 5394,
+          "meanMaximumChannelDifference": 7.96607341490545,
+          "differingBy24OrMore": 315
+        },
+        "outsideUnderArmArea": {
+          "pixels": 513006,
+          "meanMaximumChannelDifference": 3.2661625789951776,
+          "differingBy24OrMore": 3865,
+          "largest": 112
+        }
+      }
+    },
+    {
+      "name": "Desert Tomb Expedition - Work in Progress 3968 - Gallery - Fist and Wrist at the Turn - 1920x540.jpg",
+      "bytes": 386469,
+      "sha256": "5baabce8f0f15e6dfa588e238b12e5d859c6c7c81e4a82fcb748136cdce45ab2",
+      "left": {
+        "from": "reports/escape/gallery-forearm-status240/media/Desert Tomb Expedition - Status 240 - Gallery - Swung Forearm at the Turn - 1920x540.jpg",
+        "sha256": "3729113dbb55d026cee3ea03beb80badfc7e7c229ba9728ea6bc770160e2fbfc",
+        "bytes": 289634,
+        "area": [
+          960,
+          0,
+          960,
+          540
+        ],
+        "renderedAgain": false
+      },
+      "right": {
+        "from": "media/Desert Tomb Expedition - Status 241 - Gallery - Fist and Wrist at the Turn - New Frame - 960x540.png",
+        "sha256": "77ab6456d3d39f758927c38297c2f2cb453fb96ce986988ffe77b3f1992baf9d",
+        "bytes": 847928
+      },
+      "underArmAreaInPicture": [
+        315,
+        260,
+        437,
+        397
+      ],
+      "newAgainstEarlier": {
+        "insideUnderArmArea": {
+          "pixels": 16974,
+          "meanMaximumChannelDifference": 8.218392836102273,
+          "differingBy24OrMore": 977
+        },
+        "outsideUnderArmArea": {
+          "pixels": 501426,
+          "meanMaximumChannelDifference": 2.9615456717441857,
+          "differingBy24OrMore": 3465,
+          "largest": 111
+        }
+      }
+    }
+  ],
+  "marks": "none: no caption, line, grid or number is drawn on any picture",
+  "jpegQuality": 94
+}

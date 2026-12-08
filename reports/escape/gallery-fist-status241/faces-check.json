@@ -1,0 +1,25 @@
+{
+  "what": "Old wrist and hand triangles of the under arm (corners 10410 to 11279 whose Status 239 z is under 0.14). An edge shared by two faces that face opposite ways means one of them is inside out; the material draws one side only, so that face is not drawn from outside.",
+  "gallery-forearm-status240/forearm-trial.glb": {
+    "triangles": 196,
+    "degenerate": 0,
+    "thinnerThan2mm": 0,
+    "facesAgainstStoredNormal": 15,
+    "edges": 297,
+    "sharedCorrectly": 288,
+    "openEdges": 8,
+    "sharedByTwoFacingOppositeWays": 0,
+    "sharedByMoreThanTwo": 1
+  },
+  "gallery-fist-status241/fist-trial.glb": {
+    "triangles": 175,
+    "degenerate": 21,
+    "thinnerThan2mm": 0,
+    "facesAgainstStoredNormal": 0,
+    "edges": 272,
+    "sharedCorrectly": 228,
+    "openEdges": 19,
+    "sharedByTwoFacingOppositeWays": 25,
+    "sharedByMoreThanTwo": 0
+  }
+}
