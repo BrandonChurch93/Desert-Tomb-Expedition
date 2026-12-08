@@ -5134,10 +5134,11 @@ Status 248: `out/status/status.txt`. Desktop Hall trial: grip visible before and
 - Dec 7, before 11:51:10 PM MT: compaction, the one-thousand-four-hundred-and-twenty-fifth. Update, code and record work preceded standalone Part A. No separate bounded reading or picture check. The 11:50:28 PM sync corrected earlier log lines.
 - Dec 7, 11:51:10 PM MT: compaction, the one-thousand-four-hundred-and-twenty-sixth. Bounded reading including Part A ran first, 24,000 bytes; four picture checks passed, unblocked. Standalone Part A followed log edits and isolated code tests. Asset list was not another cut.
 - Dec 7, before 11:54:17 PM MT: compaction, the one-thousand-four-hundred-and-twenty-seventh. Update, record edits, remote metadata and focused type check preceded standalone Part A. Exact reading time unrecorded; no separate bounded reading or picture check.
-- Dec 7, 11:54:17 PM MT: compaction, the one-thousand-four-hundred-and-twenty-eighth. Bounded reading including Part A first, 23,908 bytes; four picture checks passed, unblocked. Standalone Part A followed record edits and delivery tick, before 11:55:57. The asset list was not a cut.
+- Dec 7, 11:54:17 PM MT: compaction, the one-thousand-four-hundred-and-twenty-eighth. Bounded reading including Part A first, 23,908 bytes; four picture checks passed, unblocked. Standalone Part A followed edits, delivery tick, sync and asset list. No second picture check.
 - Dec 7, Status 248: Desktop trial grip visible on carry; aimed use ignited at tick 109. Grip below frame at 125, back at 161. Fixed-camera normal-speed revision requested. Crossing flame surfaces remain. No installation or new lead capture.
 - Dec 7, Status 248: Adapted the pose patch without changing main’s non-desktop torch transform. Two isolated tests, focused type check and syntax transforms passed. The pose requires the earlier oil-ignition event. No full build or rendered verification of the adaptation.
 - Dec 7, 11:54 PM MT: Status 248 delivery tick added 6.3 minutes. Start tick at 11:48 PM added zero. Clock 60.03/72 hours; 11.97 to graphics review. No backfill or second start.
+- Dec 7, 11:57:09 PM MT: compaction, the one-thousand-four-hundred-and-twenty-ninth. Record checks, update, edits, sync and push launch preceded standalone Part A. Bounded reading followed: 23,888 bytes; four picture checks passed, unblocked.
 
 ## From planning (Dec 1, 2026)
 
