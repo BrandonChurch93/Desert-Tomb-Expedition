@@ -5069,8 +5069,9 @@ Status 243, Dec 7, 10:05 PM MT: `out/status/status.txt`. WIP 3974–3976 attache
 - Dec 7, Status 243: original comparison lengths and hashes matched; delivery copies matched originals. Lead opened aisle, turn, detail and approved S12. Raised two-point silhouette at aisle, ridged block at turn; S12 shows a relaxed palm-up hand alongside the body.
 - Dec 7, Status 243: geometry-only follow-up assigned for the reference pose, floor contact and walking envelope. No clearance claim. Hall oil input test remains isolated. No new walk, production change, sound or deployment.
 - Dec 7, after 10:05 PM MT: compaction, the one-thousand-three-hundred-and-eighty-fourth. Helper check, update, record edits, Git and status tick preceded standalone Part A. No separate bounded picture check before the next cut.
-- Dec 7, 10:05 PM MT: compaction, the one-thousand-three-hundred-and-eighty-fifth. Bounded reading printed Part A first; four reference-copy picture checks passed, unblocked; 23,915 bytes. Status edits and Git verification preceded standalone Part A. No repeat check or tick.
+- Dec 7, 10:05 PM MT: compaction, the one-thousand-three-hundred-and-eighty-fifth. Bounded reading printed Part A first; four reference-copy checks passed, unblocked; 23,915 bytes. Update, record edits/copies and Git verification preceded standalone Part A after 10:06 PM.
 - Dec 7, Status 243: npm failed before changing the clock; verified old blob unchanged. Direct clock entry point counted 22.6 minutes once at 10:05 PM MT: 59.27/72 used, 12.73 until review. Oil branch still 4e148273 at cutoff.
+- Dec 7, 10:08 PM MT: compaction, the one-thousand-three-hundred-and-eighty-sixth. Record checks, edits and push preceded standalone Part A. Bounded reading: 23,915 bytes; four reference-copy picture checks passed, unblocked. No duplicate tick or attachments.
 
 ## From planning (Dec 1, 2026)
 
