@@ -1,0 +1,348 @@
+{
+  "kind": "status-246-first-person-desktop-hall-oil-live",
+  "url": "http://127.0.0.1:5173/?mode=live&scene=blockout&tier=rough&checkpoint=hall-near-trough",
+  "consoleLines": [
+    "[debug] [vite] connecting...",
+    "[debug] [vite] connected.",
+    "[log]                                                  \n▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ \n▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  \n  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    \n  ██     ██ ██ ██   ▀████▄   ██    ██  █████    \n  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  \n▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ \n▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                \n===============================================\nImmersive Web SDK v1.1.0\nThree.js r185\nEliCS v3.4.2",
+    "[debug] [vite] connecting...",
+    "[debug] [vite] connected.",
+    "[log]                                                  \n▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ \n▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  \n  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    \n  ██     ██ ██ ██   ▀████▄   ██    ██  █████    \n  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  \n▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ \n▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                \n===============================================\nImmersive Web SDK v1.1.0\nThree.js r185\nEliCS v3.4.2"
+  ],
+  "trace": [
+    {
+      "label": "01_start_dark",
+      "input": "initial live state at disclosed prerequisite checkpoint",
+      "tMs": 1796710985598,
+      "tick": 8,
+      "areaId": "4",
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 0,
+        "pitch": 0
+      },
+      "torch": {
+        "location": "other_hand",
+        "lit": true
+      },
+      "oil": {
+        "lit": false,
+        "progress": 0,
+        "origin": null
+      },
+      "scene": {
+        "activeFlames": 0,
+        "totalFlames": 42,
+        "lights": {
+          "trough_light_left_near": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_left_far": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_right_near": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_right_far": {
+            "visible": false,
+            "intensity": 0
+          }
+        },
+        "blenderAssetLoaded": true
+      }
+    },
+    {
+      "label": "02_miss_press_KeyE",
+      "input": "keyboard.press(KeyE) while facing straight down aisle (miss)",
+      "tMs": 1796710999154,
+      "tick": 32,
+      "areaId": "4",
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 0,
+        "pitch": 0
+      },
+      "torch": {
+        "location": "other_hand",
+        "lit": true
+      },
+      "oil": {
+        "lit": false,
+        "progress": 0,
+        "origin": null
+      },
+      "scene": {
+        "activeFlames": 0,
+        "totalFlames": 42,
+        "lights": {
+          "trough_light_left_near": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_left_far": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_right_near": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_right_far": {
+            "visible": false,
+            "intensity": 0
+          }
+        },
+        "blenderAssetLoaded": true
+      }
+    },
+    {
+      "label": "03_aimed_at_trough",
+      "input": "mouse drag (-512px, +316px) onto near-left recessed oil surface",
+      "tMs": 1796711012519,
+      "tick": 135,
+      "areaId": "4",
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 1.28,
+        "pitch": -0.79
+      },
+      "torch": {
+        "location": "other_hand",
+        "lit": true
+      },
+      "oil": {
+        "lit": false,
+        "progress": 0,
+        "origin": null
+      },
+      "scene": {
+        "activeFlames": 0,
+        "totalFlames": 42,
+        "lights": {
+          "trough_light_left_near": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_left_far": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_right_near": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_right_far": {
+            "visible": false,
+            "intensity": 0
+          }
+        },
+        "blenderAssetLoaded": true
+      }
+    },
+    {
+      "label": "04_contact_KeyE_onset",
+      "input": "keyboard.press(KeyE) aimed at near-left recessed oil bed",
+      "tMs": 1796711016598,
+      "tick": 163,
+      "areaId": "4",
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 1.28,
+        "pitch": -0.79
+      },
+      "torch": {
+        "location": "other_hand",
+        "lit": true
+      },
+      "oil": {
+        "lit": true,
+        "progress": 0.0111,
+        "origin": [
+          -2.552,
+          -2.906,
+          -30.1
+        ]
+      },
+      "scene": {
+        "activeFlames": 1,
+        "totalFlames": 42,
+        "lights": {
+          "trough_light_left_near": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_left_far": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_right_near": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_right_far": {
+            "visible": false,
+            "intensity": 0
+          }
+        },
+        "blenderAssetLoaded": true
+      }
+    },
+    {
+      "label": "05_middle_progression",
+      "input": "natural live rAF tick progression (middle)",
+      "tMs": 1796711045818,
+      "tick": 325,
+      "areaId": "4",
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 0,
+        "pitch": 0
+      },
+      "torch": {
+        "location": "other_hand",
+        "lit": true
+      },
+      "oil": {
+        "lit": true,
+        "progress": 0.4611,
+        "origin": [
+          -2.552,
+          -2.906,
+          -30.1
+        ]
+      },
+      "scene": {
+        "activeFlames": 22,
+        "totalFlames": 42,
+        "lights": {
+          "trough_light_left_near": {
+            "visible": true,
+            "intensity": 4.337
+          },
+          "trough_light_left_far": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_right_near": {
+            "visible": true,
+            "intensity": 4.185
+          },
+          "trough_light_right_far": {
+            "visible": false,
+            "intensity": 0
+          }
+        },
+        "blenderAssetLoaded": true
+      }
+    },
+    {
+      "label": "06_end_timeout",
+      "input": "live loop watch timed out before progress=1",
+      "tMs": 1796711084801,
+      "tick": 497,
+      "areaId": "4",
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 0,
+        "pitch": 0
+      },
+      "torch": {
+        "location": "other_hand",
+        "lit": true
+      },
+      "oil": {
+        "lit": true,
+        "progress": 0.9389,
+        "origin": [
+          -2.552,
+          -2.906,
+          -30.1
+        ]
+      },
+      "scene": {
+        "activeFlames": 42,
+        "totalFlames": 42,
+        "lights": {
+          "trough_light_left_near": {
+            "visible": true,
+            "intensity": 4.337
+          },
+          "trough_light_left_far": {
+            "visible": true,
+            "intensity": 4.612
+          },
+          "trough_light_right_near": {
+            "visible": true,
+            "intensity": 4.185
+          },
+          "trough_light_right_far": {
+            "visible": true,
+            "intensity": 4.597
+          }
+        },
+        "blenderAssetLoaded": true
+      }
+    },
+    {
+      "label": "07_after_restart",
+      "input": "natural page.reload() restart",
+      "tMs": 1796711101270,
+      "tick": 5,
+      "areaId": "4",
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 0,
+        "pitch": 0
+      },
+      "torch": {
+        "location": "other_hand",
+        "lit": true
+      },
+      "oil": {
+        "lit": false,
+        "progress": 0,
+        "origin": null
+      },
+      "scene": {
+        "activeFlames": 0,
+        "totalFlames": 42,
+        "lights": {
+          "trough_light_left_near": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_left_far": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_right_near": {
+            "visible": false,
+            "intensity": 0
+          },
+          "trough_light_right_far": {
+            "visible": false,
+            "intensity": 0
+          }
+        },
+        "blenderAssetLoaded": true
+      }
+    }
+  ]
+}
