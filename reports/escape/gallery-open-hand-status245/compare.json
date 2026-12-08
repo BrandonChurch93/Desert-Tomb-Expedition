@@ -1,0 +1,41 @@
+{
+  "frames": [
+    {
+      "view": "aisle approach",
+      "earlier": "Desert Tomb Expedition - Status 243 - Gallery - Canted Fist from the Aisle - New Frame - 960x540.png",
+      "earlierSha256": "373e7368a1837f80fc469c33e3982c6ef4e5365c0537e5233b5fd1afd909c67b",
+      "now": "Desert Tomb Expedition - Status 245 - Gallery - Open Hand from the Aisle - 960x540.png",
+      "nowSha256": "de73bf95133b312616b40ce1564de8d9ec26dc527b92d0e9cb946c0bf29f7d6c",
+      "cellsDiffering": 3529,
+      "cellsEqual": 514871,
+      "boxOfDifferingCells": {
+        "left": 378,
+        "top": 258,
+        "right": 513,
+        "bottom": 392
+      }
+    },
+    {
+      "view": "side route",
+      "earlier": "Desert Tomb Expedition - Status 243 - Gallery - Canted Fist at the Turn - New Frame - 960x540.png",
+      "earlierSha256": "9cbf1ad3bef95c38fd4cf8bb4204a1c5474aafbf0574c6405c51a9af6c4986c8",
+      "now": "Desert Tomb Expedition - Status 245 - Gallery - Open Hand at the Turn - 960x540.png",
+      "nowSha256": "1c45b6b60d19ae0caeda1260138d89dbf0f16db0cefc05b8a5094c1e4a639139",
+      "cellsDiffering": 3494,
+      "cellsEqual": 514906,
+      "boxOfDifferingCells": {
+        "left": 241,
+        "top": 261,
+        "right": 435,
+        "bottom": 393
+      }
+    }
+  ],
+  "skin": {
+    "armOfTheOpenHandCandidateM2": 0.3515,
+    "armItReplacedM2": 0.7741,
+    "otherArmOfTheFigureM2": 0.7632,
+    "candidateAgainstTheOtherArm": 0.461,
+    "note": "Area of the triangles, each arm 290 triangles. The lengths of the arms were not measured; with like lengths the ratio is roughly the ratio of girth."
+  }
+}

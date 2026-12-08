@@ -1,0 +1,711 @@
+{
+  "seed": 1922,
+  "tick": 180,
+  "activeFires": [
+    6,
+    7,
+    14,
+    15
+  ],
+  "lights": [
+    {
+      "index": 6,
+      "position": [
+        -3.4,
+        -1,
+        -98.35
+      ],
+      "intensity": 3.233547768341311,
+      "color": [
+        1,
+        0.26225065751888765,
+        0.0343398068028541
+      ]
+    },
+    {
+      "index": 7,
+      "position": [
+        -3.4,
+        -1,
+        -101.85
+      ],
+      "intensity": 2.8733313490043297,
+      "color": [
+        1,
+        0.26225065751888765,
+        0.0343398068028541
+      ]
+    },
+    {
+      "index": 14,
+      "position": [
+        3.4,
+        -1,
+        -98.35
+      ],
+      "intensity": 2.9206782697368983,
+      "color": [
+        1,
+        0.26225065751888765,
+        0.0343398068028541
+      ]
+    },
+    {
+      "index": 15,
+      "position": [
+        3.4,
+        -1,
+        -101.85
+      ],
+      "intensity": 2.6309544022465143,
+      "color": [
+        1,
+        0.26225065751888765,
+        0.0343398068028541
+      ]
+    }
+  ],
+  "anchor": [
+    0.677,
+    -3.15,
+    -101.137
+  ],
+  "yaw": -155.5,
+  "eyeHeight": 1.65,
+  "verticalFov": 70,
+  "exposure": 1.12,
+  "grade": "project Sampler, filmic curve then sRGB",
+  "width": 960,
+  "height": 540,
+  "trialTriangles": 5802,
+  "architecture": [
+    "Painted gilded pillar, left 7",
+    "Painted gilded pillar, left 8",
+    "Painted gilded pillar, left 9",
+    "Painted gilded pillar, right 7",
+    "Painted gilded pillar, right 8",
+    "Painted gilded pillar, right 9",
+    "Plinth, left 6",
+    "Plinth, left 7",
+    "Plinth, left 8",
+    "Plinth, right 6",
+    "Plinth, right 7",
+    "Plinth, right 8",
+    "Wall torch on pillar, left 7",
+    "Wall torch on pillar, left 8",
+    "Wall torch on pillar, left 9",
+    "Wall torch on pillar, right 7",
+    "Wall torch on pillar, right 8",
+    "Wall torch on pillar, right 9",
+    "Gallery left wall",
+    "Gallery right wall",
+    "Gallery floor",
+    "Star ceiling between the beams",
+    "Beam along the left side",
+    "Beam along the right side",
+    "Gallery end wall round the doorway to the burial chamber",
+    "Sand in drifts along both sides and the cone under the crack",
+    "Cobwebs at pillar, left 7",
+    "Cobwebs at pillar, right 8"
+  ],
+  "kings": [
+    "left_7",
+    "right_8",
+    "left_8",
+    "right_7"
+  ],
+  "stagingScorpion": [
+    -2.3,
+    -2.9,
+    -103.4
+  ],
+  "carriedLight": true,
+  "inspectionLight": false,
+  "omissions": [
+    "far statues",
+    "reflection probes",
+    "cast shadows",
+    "ceiling air and fill",
+    "moving escape sand, dust, debris, rescue lights",
+    "live desktop inventory and route"
+  ],
+  "scope": "Staged production hand mount at two stationary player-height cameras. Only the open hand candidate is drawn; no earlier model is drawn again. Not an ordinary inventory run, a played escape or a collision test. Nothing is installed in the game.",
+  "frames": [
+    {
+      "underArmProjectedBounds": [
+        377.8041022699721,
+        326.17065711287313,
+        520.0941274645147,
+        392.99575769771985
+      ],
+      "variant": "open hand candidate, Status 245",
+      "view": "aisle approach",
+      "eye": [
+        0.3,
+        -1.85,
+        -104.1
+      ],
+      "target": [
+        0.25,
+        -2.99,
+        -100.45
+      ],
+      "cameraMatrix": [
+        -0.9999061869691637,
+        0,
+        -0.013697345026974873,
+        0,
+        -0.004083186798717461,
+        0.9545344577703494,
+        0.29807263630637404,
+        0,
+        0.013074587808216853,
+        0.29810060202734434,
+        -0.9544449099998282,
+        0,
+        0.3,
+        -1.85,
+        -104.1,
+        1
+      ],
+      "projection": [
+        0.8033332537924395,
+        0,
+        0,
+        0,
+        0,
+        1.4281480067421146,
+        0,
+        0,
+        0,
+        0,
+        -1.0006251953735543,
+        -1,
+        0,
+        0,
+        -0.10003125976867772,
+        0
+      ],
+      "worldMatrix": [
+        -0.9099612708765432,
+        0,
+        0.4146932426562392,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -0.4146932426562392,
+        0,
+        -0.9099612708765432,
+        0,
+        0.677,
+        -3.15,
+        -101.137,
+        1
+      ],
+      "fire": [
+        {
+          "index": 6,
+          "position": [
+            -3.4,
+            -1,
+            -98.35
+          ],
+          "intensity": 3.233547768341311,
+          "color": [
+            1,
+            0.26225065751888765,
+            0.0343398068028541
+          ]
+        },
+        {
+          "index": 7,
+          "position": [
+            -3.4,
+            -1,
+            -101.85
+          ],
+          "intensity": 2.8733313490043297,
+          "color": [
+            1,
+            0.26225065751888765,
+            0.0343398068028541
+          ]
+        },
+        {
+          "index": 14,
+          "position": [
+            3.4,
+            -1,
+            -98.35
+          ],
+          "intensity": 2.9206782697368983,
+          "color": [
+            1,
+            0.26225065751888765,
+            0.0343398068028541
+          ]
+        },
+        {
+          "index": 15,
+          "position": [
+            3.4,
+            -1,
+            -101.85
+          ],
+          "intensity": 2.6309544022465143,
+          "color": [
+            1,
+            0.26225065751888765,
+            0.0343398068028541
+          ]
+        }
+      ],
+      "exposure": 1.12,
+      "floor": -3.5,
+      "held": {
+        "torchModel": "hero_tool_torch",
+        "barModel": "hero_tool_prybar",
+        "hands": [
+          "mpfb_hand_root_left",
+          "mpfb_hand_root_right"
+        ],
+        "leftMount": "explorer_tool_mount_left",
+        "rightMount": "explorer_tool_mount_right",
+        "flameVisible": true,
+        "source": "torch_carried_light",
+        "intensity": 15.176804801005733,
+        "position": [
+          0.5621606977849304,
+          -1.9870722419231879,
+          -103.44028453748406
+        ],
+        "color": "ff9838",
+        "rangeM": 11.5,
+        "decay": 2,
+        "standInVisible": false,
+        "standInIntensity": 0,
+        "wristPhaseS": 1,
+        "wallAndCarriedLightCount": 5
+      },
+      "name": "Desert Tomb Expedition - Status 245 - Gallery - Open Hand from the Aisle - 960x540.png",
+      "bytes": 884677,
+      "sha256": "de73bf95133b312616b40ce1564de8d9ec26dc527b92d0e9cb946c0bf29f7d6c",
+      "earlierPicture": "Desert Tomb Expedition - Status 242 - Gallery - Repaired Fist from the Aisle - New Frame - 960x540.png",
+      "earlierPictureSha256": "22ddebdeab570fc49500e912e2e0d610287d7b4da59f5c90616fb5dd0f2f0cd0"
+    },
+    {
+      "underArmProjectedBounds": [
+        226.34934736710912,
+        370.0230682582407,
+        390.9834768402305,
+        394.69892919742136
+      ],
+      "variant": "open hand candidate, Status 245",
+      "view": "side route",
+      "eye": [
+        -1.6,
+        -1.85,
+        -102.3
+      ],
+      "target": [
+        0.09,
+        -2.94,
+        -100.25
+      ],
+      "cameraMatrix": [
+        -0.7716041861898089,
+        -1.3877787807814457e-17,
+        0.6361029632491605,
+        0,
+        0.24144255522063562,
+        0.9251649857664491,
+        0.29287410544514925,
+        0,
+        -0.5885001889404057,
+        0.379565210618368,
+        -0.7138611759336271,
+        0,
+        -1.6,
+        -1.85,
+        -102.3,
+        1
+      ],
+      "projection": [
+        0.8033332537924395,
+        0,
+        0,
+        0,
+        0,
+        1.4281480067421146,
+        0,
+        0,
+        0,
+        0,
+        -1.0006251953735543,
+        -1,
+        0,
+        0,
+        -0.10003125976867772,
+        0
+      ],
+      "worldMatrix": [
+        -0.9099612708765432,
+        0,
+        0.4146932426562392,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -0.4146932426562392,
+        0,
+        -0.9099612708765432,
+        0,
+        0.677,
+        -3.15,
+        -101.137,
+        1
+      ],
+      "fire": [
+        {
+          "index": 6,
+          "position": [
+            -3.4,
+            -1,
+            -98.35
+          ],
+          "intensity": 3.233547768341311,
+          "color": [
+            1,
+            0.26225065751888765,
+            0.0343398068028541
+          ]
+        },
+        {
+          "index": 7,
+          "position": [
+            -3.4,
+            -1,
+            -101.85
+          ],
+          "intensity": 2.8733313490043297,
+          "color": [
+            1,
+            0.26225065751888765,
+            0.0343398068028541
+          ]
+        },
+        {
+          "index": 14,
+          "position": [
+            3.4,
+            -1,
+            -98.35
+          ],
+          "intensity": 2.9206782697368983,
+          "color": [
+            1,
+            0.26225065751888765,
+            0.0343398068028541
+          ]
+        },
+        {
+          "index": 15,
+          "position": [
+            3.4,
+            -1,
+            -101.85
+          ],
+          "intensity": 2.6309544022465143,
+          "color": [
+            1,
+            0.26225065751888765,
+            0.0343398068028541
+          ]
+        }
+      ],
+      "exposure": 1.12,
+      "floor": -3.5,
+      "held": {
+        "torchModel": "hero_tool_torch",
+        "barModel": "hero_tool_prybar",
+        "hands": [
+          "mpfb_hand_root_left",
+          "mpfb_hand_root_right"
+        ],
+        "leftMount": "explorer_tool_mount_left",
+        "rightMount": "explorer_tool_mount_right",
+        "flameVisible": true,
+        "source": "torch_carried_light",
+        "intensity": 15.176804801005733,
+        "position": [
+          -0.9825470505662408,
+          -2.043318094561764,
+          -101.97732137969476
+        ],
+        "color": "ff9838",
+        "rangeM": 11.5,
+        "decay": 2,
+        "standInVisible": false,
+        "standInIntensity": 0,
+        "wristPhaseS": 1,
+        "wallAndCarriedLightCount": 5
+      },
+      "name": "Desert Tomb Expedition - Status 245 - Gallery - Open Hand at the Turn - 960x540.png",
+      "bytes": 847028,
+      "sha256": "1c45b6b60d19ae0caeda1260138d89dbf0f16db0cefc05b8a5094c1e4a639139",
+      "earlierPicture": "Desert Tomb Expedition - Status 242 - Gallery - Repaired Fist at the Turn - New Frame - 960x540.png",
+      "earlierPictureSha256": "8d674fef92c62e599714c5b01e1b05940211008aa82ac245ec2214b80e1a4ad6"
+    }
+  ],
+  "roomSurfaceMipMax": 256,
+  "reducedGalleryMaps": {
+    "/assets/gallery/architecture/maps/pillar_albedo.png": [
+      1024,
+      2048
+    ],
+    "/assets/gallery/architecture/maps/pillar_normal.png": [
+      1024,
+      2048
+    ],
+    "/assets/gallery/architecture/maps/pillar_orm.png": [
+      1024,
+      2048
+    ],
+    "/assets/gallery/architecture/maps/plinth_albedo.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/plinth_normal.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/plinth_orm.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/torch_albedo.png": [
+      512,
+      512
+    ],
+    "/assets/gallery/architecture/maps/torch_orm.png": [
+      512,
+      512
+    ],
+    "/assets/gallery/architecture/maps/wall_side_albedo.png": [
+      1024,
+      2048
+    ],
+    "/assets/gallery/architecture/maps/wall_side_normal.png": [
+      1024,
+      2048
+    ],
+    "/assets/gallery/architecture/maps/wall_side_orm.png": [
+      1024,
+      2048
+    ],
+    "/assets/gallery/architecture/maps/floor_albedo.png": [
+      2048,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/floor_normal.png": [
+      2048,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/floor_orm.png": [
+      2048,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/ceiling_albedo.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/ceiling_normal.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/ceiling_orm.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/beam_albedo.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/beam_normal.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/beam_orm.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/end_wall_albedo.png": [
+      1024,
+      768
+    ],
+    "/assets/gallery/architecture/maps/end_wall_orm.png": [
+      1024,
+      768
+    ],
+    "/assets/gallery/architecture/maps/sand_albedo.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/sand_normal.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/sand_orm.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/architecture/maps/cobweb_albedo.png": [
+      1024,
+      512
+    ],
+    "/assets/gallery/kings/king3/maps/king3_albedo.png": [
+      2048,
+      2048
+    ],
+    "/assets/gallery/kings/king3/maps/king3_normal.png": [
+      2048,
+      2048
+    ],
+    "/assets/gallery/kings/king3/maps/king3_orm.png": [
+      2048,
+      2048
+    ],
+    "/assets/gallery/kings/king3/fires_left_3.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/kings/king3/fires_left_4.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/kings/king3/fires_right_3.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/kings/king3/fires_right_4.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/kings/king4/maps/king4_albedo.png": [
+      2048,
+      2048
+    ],
+    "/assets/gallery/kings/king4/maps/king4_normal.png": [
+      2048,
+      2048
+    ],
+    "/assets/gallery/kings/king4/maps/king4_orm.png": [
+      2048,
+      2048
+    ],
+    "/assets/gallery/kings/king4/fires_left_4.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/kings/king4/fires_left_5.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/kings/king4/fires_right_4.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/kings/king4/fires_right_5.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/kings/king8/king8_albedo.png": [
+      2048,
+      2048
+    ],
+    "/assets/gallery/kings/king8/king8_normal.png": [
+      2048,
+      2048
+    ],
+    "/assets/gallery/kings/king8/king8_orm.png": [
+      2048,
+      2048
+    ],
+    "/assets/gallery/kings/king8/king8_fires_left3.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/kings/king8/king8_fires_left4.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/kings/king8/king8_fires_right3.png": [
+      1024,
+      1024
+    ],
+    "/assets/gallery/kings/king8/king8_fires_right4.png": [
+      1024,
+      1024
+    ]
+  },
+  "renderedFrames": 2,
+  "largestDifferenceFromPriorRecord": {
+    "lights": 0,
+    "eye": 0,
+    "target": 0,
+    "cameraMatrix": 0,
+    "projection": 0,
+    "worldMatrix": 0,
+    "fire": 0,
+    "exposure": 0,
+    "floor": 0,
+    "held": 0
+  },
+  "priorRecord": "reports/escape/gallery-fist-repair-status242/measurements.json",
+  "comparedToPrior": [
+    "eye",
+    "target",
+    "cameraMatrix",
+    "projection",
+    "worldMatrix",
+    "fire",
+    "exposure",
+    "floor",
+    "held",
+    "lights",
+    "architecture",
+    "kings",
+    "engine text",
+    "asset hashes"
+  ],
+  "engineSha256": "0b4fc28beca58eb7a1dc7d67d491e5091f6c1385ee2b2cc1917361344066f429",
+  "engineMethods": [
+    "ensureCarriedTorchLight",
+    "mountToolsInHands",
+    "applyHandsMotionPose",
+    "syncCarriedTorchAndHands"
+  ],
+  "compiledMethodTextSha256": "74e018588f8e80dd26d195a2d9e8a569932f97023cdcc445a62109312dbefb68",
+  "sourceSha256": {
+    "/assets/gallery/architecture/lightmaps/pack_3.png": "e701bcc0340c7911c4b1bfcc07d002b90f4cb48515a30ff1dbeab0a079d83e0a",
+    "/assets/hands/hand_left.glb": "022f0e01bb83fc968205e2acb887e70d06b28a1a58d2a9fc66bb8302bea35a7b",
+    "/assets/hands/hand_right.glb": "15935ebaaf43b6d3bb104bbb452b5d326749519fda8e64d1615318180573fee0",
+    "/assets/tools/torch/torch.glb": "23f3a52fcaa4dae7ac6ccd0eb8be7031565abf62890dd4c6f012f7788fb90868",
+    "/assets/tools/prybar/prybar.glb": "7d78c41f3bad78d1606cc04ff7581f6aecf89ac0db0be366bb6369233f028356",
+    "/assets/hands/hands_albedo.png": "4bf02236acf81dac7cb7c4418873d01da248c697fd04433e9caa63624cf3d87d",
+    "/assets/hands/hands_normal.png": "efe3b2ce14cada9f37e206ba4c5a174fd92ff18ed3e83eb7b01f4d547b83227e",
+    "/assets/hands/hands_orm.png": "2eff239781af1774f777feff9b18c3e5eb7bbb721551d71840c52b152d2c2355",
+    "/assets/tools/torch/maps/torch_albedo.png": "c2ef092fa0a5b74abb33b1ef318330e222c3755cbb0a32317f2984088640a5d8",
+    "/assets/tools/torch/maps/torch_normal.png": "e1d7f2df89e586d8616fbaf035c506324b61e3784b1661c196011f9b9cc055e1",
+    "/assets/tools/torch/maps/torch_orm.png": "d854145c438a1a1e3651466094dd1b2e0516aa0ebda4b18c9754ff3dd4692a6f",
+    "/assets/tools/prybar/maps/prybar_albedo.png": "71ed56153ea8cfa888742bc768b38b663cdaea1a1dfaa5c0893d41722c0edbba",
+    "/assets/tools/prybar/maps/prybar_normal.png": "1faabeb6171a030decef64fb08cbdbe630cb60542d27d45c285e811627ef3d88",
+    "/assets/tools/prybar/maps/prybar_orm.png": "55deef796dd48a9419614e6ff5576dd51973eb093fd53187857f6f6083dc2401",
+    "/trial.glb": "eb3119e9f3309fc797ac37b647b13201058c981239f2e2c38e78f0e91cdf9298"
+  },
+  "localAssetCount": 93,
+  "faults": []
+}
