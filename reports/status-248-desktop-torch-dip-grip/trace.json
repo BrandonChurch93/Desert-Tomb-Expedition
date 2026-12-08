@@ -1,0 +1,334 @@
+{
+  "url": "http://127.0.0.1:5173/?mode=live&scene=blockout&tier=rough&checkpoint=hall-near-trough",
+  "errors": [],
+  "useTick": 125,
+  "useEvents": [
+    {
+      "tick": 125,
+      "action": "light_pillars_oil",
+      "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+    }
+  ],
+  "frameCount": 10,
+  "firstTick": 92,
+  "lastTick": 194,
+  "simSpanS": 1.7,
+  "wallSpanMs": 17833,
+  "playbackDurationS": 1.85,
+  "stills": {
+    "carry": {
+      "file": "01-carry-aimed.png",
+      "sourceFrame": "f-002.png",
+      "tick": 113,
+      "simTimeS": 1.8833
+    },
+    "apex": {
+      "file": "02-dip-apex.png",
+      "sourceFrame": "f-004.png",
+      "tick": 137,
+      "simTimeS": 2.2833,
+      "deltaTicksFromUse": 12,
+      "dipAgeS": 0.2
+    },
+    "recovery": {
+      "file": "03-recovery-aimed.png",
+      "sourceFrame": "f-007.png",
+      "tick": 173,
+      "simTimeS": 2.8833,
+      "deltaTicksFromUse": 48,
+      "dipAgeS": 0.8
+    }
+  },
+  "frames": [
+    {
+      "frameIndex": 0,
+      "file": "f-000.png",
+      "tick": 92,
+      "simTimeS": 1.5333,
+      "wallMs": 1,
+      "dipAgeS": null,
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 1.28,
+        "pitch": -0.7900000000000001
+      },
+      "oil": {
+        "lit": false,
+        "progress": 0,
+        "origin": null
+      },
+      "handsLoaded": true,
+      "useEvents": []
+    },
+    {
+      "frameIndex": 1,
+      "file": "f-001.png",
+      "tick": 101,
+      "simTimeS": 1.6833,
+      "wallMs": 1924,
+      "dipAgeS": null,
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 1.28,
+        "pitch": -0.7900000000000001
+      },
+      "oil": {
+        "lit": false,
+        "progress": 0,
+        "origin": null
+      },
+      "handsLoaded": true,
+      "useEvents": []
+    },
+    {
+      "frameIndex": 2,
+      "file": "f-002.png",
+      "tick": 113,
+      "simTimeS": 1.8833,
+      "wallMs": 3617,
+      "dipAgeS": null,
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 1.28,
+        "pitch": -0.7900000000000001
+      },
+      "oil": {
+        "lit": false,
+        "progress": 0,
+        "origin": null
+      },
+      "handsLoaded": true,
+      "useEvents": []
+    },
+    {
+      "frameIndex": 3,
+      "file": "f-003.png",
+      "tick": 125,
+      "simTimeS": 2.0833,
+      "wallMs": 4922,
+      "dipAgeS": 0,
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 1.28,
+        "pitch": -0.7900000000000001
+      },
+      "oil": {
+        "lit": true,
+        "progress": 0,
+        "origin": [
+          -2.552396303172481,
+          -2.906,
+          -30.099997398906975
+        ]
+      },
+      "handsLoaded": true,
+      "useEvents": [
+        {
+          "tick": 125,
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+        }
+      ]
+    },
+    {
+      "frameIndex": 4,
+      "file": "f-004.png",
+      "tick": 137,
+      "simTimeS": 2.2833,
+      "wallMs": 6857,
+      "dipAgeS": 0.2,
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 1.28,
+        "pitch": -0.7900000000000001
+      },
+      "oil": {
+        "lit": true,
+        "progress": 0.03333333333333333,
+        "origin": [
+          -2.552396303172481,
+          -2.906,
+          -30.099997398906975
+        ]
+      },
+      "handsLoaded": true,
+      "useEvents": [
+        {
+          "tick": 125,
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+        }
+      ]
+    },
+    {
+      "frameIndex": 5,
+      "file": "f-005.png",
+      "tick": 149,
+      "simTimeS": 2.4833,
+      "wallMs": 9366,
+      "dipAgeS": 0.4,
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 1.28,
+        "pitch": -0.7900000000000001
+      },
+      "oil": {
+        "lit": true,
+        "progress": 0.06666666666666664,
+        "origin": [
+          -2.552396303172481,
+          -2.906,
+          -30.099997398906975
+        ]
+      },
+      "handsLoaded": true,
+      "useEvents": [
+        {
+          "tick": 125,
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+        }
+      ]
+    },
+    {
+      "frameIndex": 6,
+      "file": "f-006.png",
+      "tick": 161,
+      "simTimeS": 2.6833,
+      "wallMs": 11654,
+      "dipAgeS": 0.6,
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 1.28,
+        "pitch": -0.7900000000000001
+      },
+      "oil": {
+        "lit": true,
+        "progress": 0.10000000000000002,
+        "origin": [
+          -2.552396303172481,
+          -2.906,
+          -30.099997398906975
+        ]
+      },
+      "handsLoaded": true,
+      "useEvents": [
+        {
+          "tick": 125,
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+        }
+      ]
+    },
+    {
+      "frameIndex": 7,
+      "file": "f-007.png",
+      "tick": 173,
+      "simTimeS": 2.8833,
+      "wallMs": 13714,
+      "dipAgeS": 0.8,
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 1.28,
+        "pitch": -0.7900000000000001
+      },
+      "oil": {
+        "lit": true,
+        "progress": 0.13333333333333336,
+        "origin": [
+          -2.552396303172481,
+          -2.906,
+          -30.099997398906975
+        ]
+      },
+      "handsLoaded": true,
+      "useEvents": [
+        {
+          "tick": 125,
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+        }
+      ]
+    },
+    {
+      "frameIndex": 8,
+      "file": "f-008.png",
+      "tick": 182,
+      "simTimeS": 3.0333,
+      "wallMs": 15574,
+      "dipAgeS": 0.95,
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 1.28,
+        "pitch": -0.7900000000000001
+      },
+      "oil": {
+        "lit": true,
+        "progress": 0.15833333333333327,
+        "origin": [
+          -2.552396303172481,
+          -2.906,
+          -30.099997398906975
+        ]
+      },
+      "handsLoaded": true,
+      "useEvents": [
+        {
+          "tick": 125,
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+        }
+      ]
+    },
+    {
+      "frameIndex": 9,
+      "file": "f-009.png",
+      "tick": 194,
+      "simTimeS": 3.2333,
+      "wallMs": 17834,
+      "dipAgeS": 1.15,
+      "walker": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "yaw": 1.28,
+        "pitch": -0.7900000000000001
+      },
+      "oil": {
+        "lit": true,
+        "progress": 0.19166666666666649,
+        "origin": [
+          -2.552396303172481,
+          -2.906,
+          -30.099997398906975
+        ]
+      },
+      "handsLoaded": true,
+      "useEvents": [
+        {
+          "tick": 125,
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+        }
+      ]
+    }
+  ]
+}
