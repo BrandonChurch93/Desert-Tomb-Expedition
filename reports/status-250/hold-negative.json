@@ -1,0 +1,10 @@
+{
+  "ignitionTick": 125,
+  "requiredTick": 143,
+  "observed": false,
+  "previousTick": 137,
+  "nextTick": 149,
+  "fixedWalkerPose": true,
+  "timingEvidence": false,
+  "visualGrip": "not evaluated"
+}

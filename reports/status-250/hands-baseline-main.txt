@@ -1,0 +1,20 @@
+
+ RUN  v3.2.4 /home/user/workspace/build/Desert-Tomb-Expedition/out/work/status234/out/work/status242/status248/status250/trial
+
+ ✓ src/hands/desktopTorch.test.ts > desktopTorch > lowers and pitches the torch forward at dip apex while keeping the grip above the lower frame edge, then recovers cleanly to carry 2ms
+ ✓ src/hands/desktopTorch.test.ts > desktopTorch > keeps the gripping hand (toolMount) well inside the lower vertical NDC bound at dip apex and restores all state even on throw 307ms
+ ✓ src/hands/hands.test.ts > src/hands/ procedural PBR models > builds all 5 hero tools, brush, explorer hands, and iron torch holders as code-staged stand-ins with finite bounding boxes 360ms
+ ✓ src/hands/hands.test.ts > src/hands/ procedural PBR models > is 100% deterministic with seed for geometry vertices, procedural PBR textures, and torch flame animation 373ms
+ ✓ src/hands/hands.test.ts > src/hands/ procedural PBR models > fits comfortably inside rough-tier triangle, draw-call, and texture budgets 89ms
+ ✓ src/hands/hands.test.ts > src/hands/ procedural PBR models > articulates explorer hand grips cleanly across all tool poses 125ms
+ ✓ src/hands/hands.test.ts > src/hands/ procedural PBR models > supports standalone disposal for every individual builder 517ms
+ ✓ src/hands/sleeve.test.ts > loaded explorer canvas > borrows a cached desktop-only rear panel without altering the fitted original or skinning 6ms
+ ✓ src/hands/sleeve.test.ts > loaded explorer canvas > locks the wrist and creases; extends only the rear with a gradual change of slope 1ms
+ ✓ src/hands/sleeve.test.ts > loaded explorer canvas > preserves skinning and topology and transforms normals with the panel 0ms
+ ✓ src/hands/sleeve.test.ts > loaded explorer canvas > does not extend a second time when a geometry is shared 0ms
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  07:32:22
+   Duration  4.48s (transform 1.07s, setup 0ms, collect 1.89s, tests 1.79s, environment 1ms, prepare 191ms)
+
