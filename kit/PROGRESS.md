@@ -5022,7 +5022,8 @@ Status 241, Dec 7, through 9:13 PM MT: `out/status/status.txt`. Finger grooves s
 - Dec 7, 9:12 PM MT: compaction, the one-thousand-three-hundred-and-fifty-sixth. Bounded reading first: four picture checks passed, unblocked; 23,770 bytes. Reporting, edits, worker receipt, Git and source checks preceded standalone Part A. No repeat tick.
 - Dec 7, Status 241: WIP 3967–3968 checked and attached. Aisle peg; turn shows finger grooves and a flat palm. Mesh check: 25 inconsistent edges, previously zero. Keep column; reshape hand without rendering or installing.
 - Dec 7, 9:13 PM MT: Hall worker reported the keyboard walk running from a disclosed entrance setup with four unsolved mirrors. No per-mirror trace yet. Earlier isolated trial reached the near ledge only.
-- Dec 7, 9:15 PM MT: compaction, the one-thousand-three-hundred-and-fifty-seventh. Record checks and edits preceded standalone Part A. Bounded reading followed: four picture checks passed, unblocked; 23,770 bytes on reference copy. No repeat tick.
+- Dec 7, about 9:14 PM MT: compaction, the one-thousand-three-hundred-and-fifty-seventh. Record checks and progress/status edits preceded standalone Part A. No bounded picture check before the next cut.
+- Dec 7, 9:15 PM MT: compaction, the one-thousand-three-hundred-and-fifty-eighth. Bounded reading first: four picture checks passed, unblocked; 23,770 bytes on the reference copy. Log and job edits and Git work preceded standalone Part A. No repeat tick.
 
 ## From planning (Dec 1, 2026)
 
