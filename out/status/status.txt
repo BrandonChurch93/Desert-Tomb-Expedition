@@ -1,10 +1,11 @@
 Decision needed: None
 The build keeps running.
 
-Status 234 (Dec 7, 5:21 PM MT): Phase 3 graphics, in progress.
-What landed (MEASURED): The active obstacle touched 62 of 185 samples on the 4.6 m straight approach. It touched none with the obstacle inactive.
-The 8.4 m side route had no contact at any of 337 samples. This was a collision test, not a played escape.
-Attached: Fallen King: Can the Player Get Around It? (measurement report). The capture stopped before saving a still; no new video.
+Status 235 (Dec 7, 5:37 PM MT): Phase 3 graphics, in progress. The column remains the playable stand-in.
+What landed (MEASURED): Under the same wall fires, the column rises 1.04 m above the floor; the fallen king rises 0.64 m.
+From the aisle, the column is easier to spot. The king's feet and robe show its shape, but its face and chest merge into shadow.
+From the side, the broken waist and two stone chips are visible. Lit paving continues to the right of either obstacle.
+Attached: 3951 — Installed Column from the Aisle; 3952 — Fallen King from the Aisle; 3953 — Installed Column beside the Open Route; 3954 — Fallen King beside the Open Route. These are stills, not a playthrough.
 
 Phase | State | What you receive
 0–2: Setup, route and blockout | Complete | Baseline still, rough cut and playable blockout
@@ -14,8 +15,9 @@ Phase | State | What you receive
 6: Full expedition | Pending | Playable review build and full-film preview
 7: Finish and delivery | Pending | Final cuts, review page and portfolio files
 
-Open items: Check whether the side route is visible by gallery firelight. The column remains the stand-in. Verify the uninterrupted mask escape separately.
-Quality clock (MEASURED at 4:58 PM MT): 56.26 of 72 hours used; 15.74 until graphics review, not completion.
-Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit judged; target 9/10, minimum 7/10.
+Open items: Make the face, chest and waist catch the existing firelight without brightening the hall. Separately verify an uninterrupted run from camp to the mask and back.
+Quality clock (MEASURED at 5:27 PM MT): 56.75 of 72 hours used; 15.25 until graphics review, not release.
+Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged; target 9/10, minimum 7/10.
 Units: 0 clear; 0 parked; 0 Accepted by Brandon.
-Renders / ElevenLabs credits used this update: 0 finished stills or clips; 0 credits. The camera capture delayed this report.
+Renders / ElevenLabs credits used this update (MEASURED): four stills, no video, zero credits.
+Links: [Comparison report and original stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-walklight-status235) · [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
