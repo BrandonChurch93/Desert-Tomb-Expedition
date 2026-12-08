@@ -1,0 +1,72 @@
+
+ RUN  v3.2.4 /home/user/workspace/build/Desert-Tomb-Expedition/out/work/status234/out/work/status242/status248/status252/trial
+
+ ✓ src/walk/simulation.test.ts > full-route headless deterministic walk simulation > completes the full route from Area 1 (dig camp) to Area 9 (stars outside) including Area 4a treasury 758ms
+ ✓ src/walk/simulation.test.ts > full-route headless deterministic walk simulation > is strictly deterministic: identical seed and script yield identical ending state and tick count 329ms
+ ✓ src/walk/simulation.test.ts > full-route headless deterministic walk simulation > also finishes the escape when moving continuously at a quarter of walkSpeedMps without being caught or shut in 186ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > matches the exact count of danger.causes (12) 4ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > triggers sb_ramp_dart ("a dart") and returns walker to ramp_top @ [0, 0, 0] 22ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > triggers sb_bridge_blade ("a blade on the bridge") and returns walker to bridge_near_ledge @ [0, -3.5, -55] 129ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > triggers sb_bridge_fall ("a fall from the bridge") and returns walker to bridge_near_ledge @ [0, -3.5, -55] 40ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > triggers sb_keyroom_ceiling ("the spiked ceiling") and returns walker to keyroom_entry @ [0, -3.5, -65] 30ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > triggers sb_gallery_scorpion ("the scorpion's strike") and returns walker to gallery_entry @ [0, -3.5, -70.2] 61ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > triggers sb_escape_burial ("the rising sand in the escape: the burial chamber") and returns walker to escape_burial_start @ [-1.312, -3, -111.125] 65ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > triggers sb_escape_gallery ("the rising sand in the escape: the gallery") and returns walker to escape_gallery_start @ [0, -3.5, -104.5] 96ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > triggers sb_escape_keyroom ("the rising sand in the escape: the key room") and returns walker to escape_keyroom_start @ [0, -3.5, -70] 130ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > triggers sb_escape_bridge_sand ("the rising sand in the escape: the bridge room") and returns walker to escape_bridge_start @ [0, -3.5, -65] 104ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > triggers sb_escape_bridge_fall ("the bridge breaking away under a walker who stops or turns back on it in the escape") and returns walker to escape_bridge_start @ [0, -3.5, -65] 106ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > triggers sb_escape_pillars ("the rising sand in the escape: the hall of pillars") and returns walker to escape_pillars_start @ [0, -3.5, -53] 2547ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > triggers sb_escape_ramp ("the rising sand in the escape: the ramp") and returns walker to escape_ramp_start @ [0, -3.5, -28] 26ms
+ ✓ src/walk/simulation.test.ts > all 12 set-back obstacles in config/showcase.json danger.causes > sets back to the furthest escape room reached when turning back through a doorway 461ms
+ ✓ src/walk/simulation.test.ts > door-seal way-forward gate in WalkSimulation > blocks turning the sun disc when any tool in messages.items is left at camp or dropped 5ms
+ ✓ src/walk/simulation.test.ts > door-seal way-forward gate in WalkSimulation > opens the door seal when all three tools are with the walker, including torch in the door-seal holder 4ms
+ ✓ src/walk/simulation.test.ts > door-seal way-forward gate in WalkSimulation > enforces state-table requiresTools during live WalkSimulation actions 0ms
+ ✓ src/walk/simulation.test.ts > door-seal way-forward gate in WalkSimulation > passes all 28 Phase 4 step 2 escape input lists (6 rooms x 3 walkers, bridge span x 2, 5 doorways, near-ledge shaft fall, outside stop, 0.10x slow walker) 1621ms
+ ✓ src/hands/tools.test.ts > src/hands/tools.ts > defines the four primary tools and places iron holders in every inside room plus door seal and sarcophagus 3ms
+ ✓ src/hands/tools.test.ts > src/hands/tools.ts > styles floating world-space messages per messages.look with NO panel/box/card and zero sound 2ms
+ ✓ src/hands/tools.test.ts > src/hands/tools.ts > enforces dropped timer (dropSeconds), far-drop distance (dropFarM), and unreachable return timer (returnSeconds) 4ms
+ ✓ src/hands/tools.test.ts > src/hands/tools.ts > keeps the words above a dropped thing clear of its box, as a standing eye sees it from beside it and from further off 6ms
+ ✓ src/hands/tools.test.ts > src/hands/tools.ts > counts the torch standing in the door-seal iron holder as with the walker at the door seal 1ms
+ ✓ src/hands/tools.test.ts > src/hands/tools.ts > uses the bundled SIL OFL regular-weight Gelasio serif face with no system font fallback 1ms
+ ✓ src/hands/tools.test.ts > src/hands/tools.ts > draws letters sharp at 4K film resolution from messages.readDistanceM down to half that distance 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > misses, lights once at the filmed angle, ignores key repeat, and preserves the fire on a second press 6ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > accepts a deliberate canvas click with an off-hand torch, not a drag, Q or walking input 1ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > requires a burning torch, not just a held torch 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > does not light with a torch at rides_at 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > does not light with a torch at ground 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > does not light with a torch at door_seal_holder 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > does not reinterpret tracked-hand use as desktop aim 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > is limited to the Hall, even with a valid ray 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > does not light from level or upward pitch 0 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > does not light from level or upward pitch 0.5 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > rejects distant oil separately in horizontal reach and eye-ray length 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > rejects exposed stone and oil hidden behind the raised side rim 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > rejects the raised end cap even with oil directly behind it 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > respects the split right trough at z=-34 1ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > respects the split right trough at z=-39.75 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > respects the split right trough at z=-46 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > still picks up a nearby dropped tool before using the held torch 0ms
+ ✓ src/walk/pillars-oil.test.ts > desktop Use at the Hall oil troughs > leaves the existing lamp, door and optional chest actions intact 1ms
+ ✓ src/walk/live-motion.test.ts > resolved live movement > records each outward gallery milestone once without replacing the physical room 15ms
+ ✓ src/walk/live-motion.test.ts > resolved live movement > does not award an escape milestone on an inward, idle, or non-escape crossing 1ms
+ ✓ src/walk/live-motion.test.ts > resolved live movement > outward: flags follow actual motion, not key intent 0ms
+ ✓ src/walk/live-motion.test.ts > resolved live movement > inward: flags follow actual motion, not key intent 0ms
+ ✓ src/walk/live-motion.test.ts > resolved live movement > sideways: flags follow actual motion, not key intent 0ms
+ ✓ src/walk/live-motion.test.ts > resolved live movement > idle: flags follow actual motion, not key intent 0ms
+ ✓ src/walk/live-motion.test.ts > resolved live movement > does not count running against a wall as one step toward the exit 1ms
+ ✓ src/walk/live-motion.test.ts > resolved live movement > applies yaw once and keeps it when running sideways; distance is exactly one tick 0ms
+ ✓ src/walk/live-motion.test.ts > resolved live movement > counts a tracked head shift on the first tick of a batch only 1ms
+ ✓ src/walk/live-motion.test.ts > resolved live movement > updates tracking and aim immediately without stepping simulation time 0ms
+ ✓ src/walk/live-motion.test.ts > resolved live movement > does not turn a bridge checkpoint return into an outward stride 1ms
+ ✓ src/ui/desktop-controls.test.ts > desktop expedition input > uses once and requests pointer lock on a deliberate click 3ms
+ ✓ src/ui/desktop-controls.test.ts > desktop expedition input > keeps a five-pixel wobble clickable 2ms
+ ✓ src/ui/desktop-controls.test.ts > desktop expedition input > turns the view without using or locking at six pixels, even if the drag returns to its start 1ms
+ ✓ src/ui/desktop-controls.test.ts > desktop expedition input > does not swallow the next deliberate click after a release outside the canvas 1ms
+ ✓ src/ui/desktop-controls.test.ts > desktop expedition input > keeps E and Q independent of mouse suppression and ignores key repeats 1ms
+ ✓ src/ui/desktop-controls.test.ts > desktop expedition input > keeps free pointer-locked look and never suppresses a locked click for mouse travel 0ms
+
+ Test Files  5 passed (5)
+      Tests  63 passed (63)
+   Start at  08:21:57
+   Duration  33.30s (transform 1.18s, setup 0ms, collect 24.83s, tests 6.86s, environment 1ms, prepare 325ms)
+

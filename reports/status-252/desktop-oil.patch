@@ -1,0 +1,291 @@
+diff --git a/src/walk/live-step.ts b/src/walk/live-step.ts
+index 1c4f8e5d83a512bb294b3472c5d6c433f9291dbd..7eb8fff212b443e530c3ecbe14a919131b7eb803 100644
+--- a/src/walk/live-step.ts
++++ b/src/walk/live-step.ts
+@@ -3,6 +3,7 @@
+ // No wall clock and no chance: the state changes from the inputs alone.
+ import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, LAYOUT_AREAS, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
+ import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
++import { PILLARS_AREA_ID, PILLARS_OIL_BEDS } from '../world/pillars/spec';
+ import {
+   ALL_TOOL_IDS,
+   IRON_TORCH_HOLDERS,
+@@ -152,6 +153,28 @@ function isBrightArea(areaId: string): boolean {
+   return areaId === '1' || areaId === '2';
+ }
+
++const OIL_EYE_REACH_M = 1.85;
++const OIL_HORIZONTAL_REACH_M = 1.25;
++
++/** Desktop looks along local -Z. A ray hitting a raised curb must not reach the oil behind it. */
++function aimsAtReachableOil(w: WalkSimulation['state']['walker']): boolean {
++  const dy = Math.sin(w.pitch);
++  if (!(dy < 0)) return false;
++  const flat = Math.cos(w.pitch);
++  const dx = -Math.sin(w.yaw) * flat;
++  const dz = -Math.cos(w.yaw) * flat;
++  return PILLARS_OIL_BEDS.some(bed => {
++    const t = (bed.y + bed.thickness / 2 - w.eyeY) / dy;
++    if (!(t > 0 && t <= OIL_EYE_REACH_M && t * Math.abs(flat) <= OIL_HORIZONTAL_REACH_M)) return false;
++    // Both ends of the segment below rim height must be inside the open channel.
++    const rim = Math.max(0, (bed.rimTopY - w.eyeY) / dy);
++    return Math.abs(w.x + rim * dx - bed.x) < bed.openingHalfWidth
++      && Math.abs(w.z + rim * dz - bed.z) < bed.openingHalfLength
++      && Math.abs(w.x + t * dx - bed.x) <= bed.width / 2
++      && Math.abs(w.z + t * dz - bed.z) <= bed.length / 2;
++  });
++}
++
+ /**
+  * A press that picks up or uses: the nearest thing in reach is taken, or the torch is lit at the camp's lamp,
+  * or the door seal is tried. With a hand, reach is measured from the hand and the thing goes to that hand.
+@@ -253,6 +276,13 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
+     }
+   }
+
++  // Last ordinary action: do not displace pickups, lamp, door, chest, or tracked-hand use.
++  if (!by && s.areaId === PILLARS_AREA_ID && !s.mechanisms.pillarsOilLit
++    && s.tools.inventory.torch.lit && (torchLoc === 'main_hand' || torchLoc === 'other_hand')
++    && aimsAtReachableOil(s.walker)) {
++    s.mechanisms.pillarsOilLit = true;
++    return { action: 'light_pillars_oil', detail: 'Lit the oil in the Hall of Pillars' };
++  }
+   return { action: 'none', detail: 'Nothing within reach' };
+ }
+
+diff --git a/src/walk/pillars-oil.test.ts b/src/walk/pillars-oil.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..6b2cad19c2216bd8e8bd4ead0317dbe86c4783c7
+--- /dev/null
++++ b/src/walk/pillars-oil.test.ts
+@@ -0,0 +1,142 @@
++import { describe, expect, it, vi } from 'vitest';
++import config from '../../config/showcase.json';
++import { ALL_TOOL_IDS, pickUpTool } from '../hands/tools';
++import { bindDesktopControls } from '../ui/desktop-controls';
++import { interactLive, liveNumbers } from './live-step';
++import { WalkSimulation } from './simulation';
++import type { HandSlot, ToolLocation } from './state-table';
++
++const n = liveNumbers(config);
++const FILMED = { x: -1.55, y: -3.5, z: -29.8, eyeY: -1.85, yaw: 1.28, pitch: -0.79 };
++const OIL_Y = -2.906; // Top of the wet mesh in the original room, in world metres.
++
++function checkpoint(hand: HandSlot = 'main') {
++  const sim = new WalkSimulation(config.seed, n.tickHz);
++  Object.assign(sim.state.walker, FILMED);
++  sim.state.areaId = '4';
++  pickUpTool(sim.state.tools, 'torch', hand);
++  sim.state.tools.inventory.torch.lit = true;
++  return sim;
++}
++
++function aim(sim: WalkSimulation, x: number, y: number, z: number) {
++  const w = sim.state.walker;
++  w.yaw = Math.atan2(w.x - x, w.z - z);
++  w.pitch = Math.atan2(y - w.eyeY, Math.hypot(x - w.x, z - w.z));
++}
++
++function controls(sim: WalkSimulation) {
++  const canvas = Object.assign(new EventTarget(), { ownerDocument: { pointerLockElement: null } });
++  const win = new EventTarget();
++  const results: string[] = [];
++  const drop = vi.fn();
++  bindDesktopControls(canvas as unknown as HTMLCanvasElement, win as unknown as Window, new Set(), {
++    dismissNote() {}, look() {}, drop, use() { results.push(interactLive(sim, n).action); },
++  });
++  const fire = (on: EventTarget, name: string, data = {}) =>
++    on.dispatchEvent(Object.assign(new Event(name), data));
++  const key = (name: string, code = 'KeyE', repeat = false) => fire(win, name, { code, repeat });
++  return { canvas, win, fire, key, results, drop };
++}
++
++function expectMiss(sim: WalkSimulation) {
++  expect(interactLive(sim, n).action).toBe('none');
++  expect(sim.state.mechanisms.pillarsOilLit).toBe(false);
++}
++
++describe('desktop Use at the Hall oil troughs', () => {
++  it('misses, lights once at the filmed angle, ignores key repeat, and preserves the fire on a second press', () => {
++    const sim = checkpoint(), m = sim.state.mechanisms, h = controls(sim);
++    sim.state.walker.yaw = 0;
++    h.key('keydown'); h.key('keyup');
++    expect(h.results).toEqual(['none']);
++    expect([m.pillarsOilLit, m.pillarsOilFireProgress]).toEqual([false, 0]);
++    sim.state.walker.yaw = FILMED.yaw;
++    h.key('keydown');
++    expect(h.results).toEqual(['none', 'light_pillars_oil']);
++    expect([m.pillarsOilLit, m.pillarsOilFireProgress]).toEqual([true, 0]);
++    h.key('keydown', 'KeyE', true);
++    expect(h.results).toHaveLength(2);
++    sim.stepOneTick();
++    const progress = m.pillarsOilFireProgress;
++    expect(progress).toBeGreaterThan(0);
++    h.key('keyup'); h.key('keydown');
++    expect(h.results).toEqual(['none', 'light_pillars_oil', 'none']);
++    expect([m.pillarsOilLit, m.pillarsOilFireProgress]).toEqual([true, progress]);
++  });
++
++  it('accepts a deliberate canvas click with an off-hand torch, not a drag, Q or walking input', () => {
++    const sim = checkpoint('other'), h = controls(sim);
++    h.key('keydown', 'KeyW'); h.key('keydown', 'KeyQ');
++    h.fire(h.canvas, 'mousedown'); h.fire(h.win, 'mousemove', { movementX: 8, movementY: 0 });
++    h.fire(h.win, 'mouseup'); h.fire(h.canvas, 'click');
++    expect(h.drop).toHaveBeenCalledOnce();
++    expect(h.results).toEqual([]);
++    expect(sim.state.mechanisms.pillarsOilLit).toBe(false);
++    h.fire(h.canvas, 'mousedown'); h.fire(h.win, 'mouseup'); h.fire(h.canvas, 'click');
++    expect(h.results).toEqual(['light_pillars_oil']);
++    expect(sim.state.mechanisms.pillarsOilLit).toBe(true);
++  });
++
++  it('requires a burning torch, not just a held torch', () => {
++    const sim = checkpoint(); sim.state.tools.inventory.torch.lit = false; expectMiss(sim);
++  });
++  it.each<ToolLocation>(['rides_at', 'ground', 'door_seal_holder'])('does not light with a torch at %s', location => {
++    const sim = checkpoint(); sim.state.tools.inventory.torch.location = location;
++    sim.state.tools.positions.torch = [25, 0, 50]; expectMiss(sim);
++  });
++  it('does not reinterpret tracked-hand use as desktop aim', () => {
++    const sim = checkpoint();
++    expect(interactLive(sim, n, { hand: 'main', at: [-2.55, OIL_Y, -30], useOnly: true }).action).toBe('none');
++    expect(sim.state.mechanisms.pillarsOilLit).toBe(false);
++  });
++  it('is limited to the Hall, even with a valid ray', () => {
++    const sim = checkpoint(); sim.state.areaId = '4a'; expectMiss(sim);
++  });
++  it.each([0, 0.5])('does not light from level or upward pitch %s', pitch => {
++    const sim = checkpoint(); sim.state.walker.pitch = pitch; expectMiss(sim);
++  });
++  it('rejects distant oil separately in horizontal reach and eye-ray length', () => {
++    const sim = checkpoint(), w = sim.state.walker;
++    w.x = -1.25; aim(sim, -2.55, OIL_Y, w.z); expectMiss(sim); // 1.30 horizontal, <1.85 along ray
++    w.x = -1.55; w.eyeY = -1.30; aim(sim, -2.55, OIL_Y, w.z); expectMiss(sim); // 1.00 horizontal, >1.85 along ray
++  });
++  it('rejects exposed stone and oil hidden behind the raised side rim', () => {
++    const sim = checkpoint(), z = sim.state.walker.z;
++    aim(sim, -2.28, -2.80, z); expectMiss(sim);
++    aim(sim, -2.43, OIL_Y, z); expectMiss(sim);
++    aim(sim, -2.55, OIL_Y, z); expect(interactLive(sim, n).action).toBe('light_pillars_oil');
++  });
++  it('rejects the raised end cap even with oil directly behind it', () => {
++    const sim = checkpoint(); Object.assign(sim.state.walker, { x: -2.55, z: -28.3 });
++    aim(sim, -2.55, OIL_Y, -29.14); expectMiss(sim);
++    aim(sim, -2.55, OIL_Y, -29.40); expect(interactLive(sim, n).action).toBe('light_pillars_oil');
++  });
++  it.each([[-34, true], [-39.75, false], [-46, true]] as const)('respects the split right trough at z=%s', (z, wet) => {
++    const sim = checkpoint(); Object.assign(sim.state.walker, { x: 1.55, z });
++    aim(sim, 2.55, OIL_Y, z);
++    expect(interactLive(sim, n).action).toBe(wet ? 'light_pillars_oil' : 'none');
++    expect(sim.state.mechanisms.pillarsOilLit).toBe(wet);
++  });
++  it('still picks up a nearby dropped tool before using the held torch', () => {
++    const sim = checkpoint();
++    sim.state.tools.inventory.brush.location = 'ground';
++    sim.state.tools.positions.brush = [FILMED.x, FILMED.y, FILMED.z];
++    expect(interactLive(sim, n).action).toBe('pickup');
++    expect(sim.state.mechanisms.pillarsOilLit).toBe(false);
++  });
++  it('leaves the existing lamp, door and optional chest actions intact', () => {
++    const sim = checkpoint(), s = sim.state;
++    for (const id of ALL_TOOL_IDS) s.tools.positions[id] = [100, 0, 100];
++    s.areaId = '1'; Object.assign(s.walker, { x: 24.36, z: 52.154, y: 0 });
++    s.tools.inventory.torch.lit = false; expect(interactLive(sim, n).action).toBe('light_torch');
++    s.areaId = '2'; Object.assign(s.walker, { x: 0, z: 1.1 });
++    expect(interactLive(sim, n).action).toBe('door_blocked');
++    s.areaId = '4a'; Object.assign(s.walker, { x: 10, y: -3.5, z: -40.162 });
++    expect(interactLive(sim, n).action).toBe('treasury_chest_blocked');
++    pickUpTool(s.tools, 'prybar', 'other');
++    expect(interactLive(sim, n).action).toBe('pry_treasury_chest');
++    expect(interactLive(sim, n).action).toBe('take_treasury_jewel');
++    expect(s.mechanisms.pillarsOilLit).toBe(false);
++  });
++});
+diff --git a/src/world/pillars/geometry.ts b/src/world/pillars/geometry.ts
+index 4e21762cb5f6adcc69e142c490aaaeda8ea4c5fa..df6fb69a35ba66ccd28a0e89b72f64913eb5afa0 100644
+--- a/src/world/pillars/geometry.ts
++++ b/src/world/pillars/geometry.ts
+@@ -15,6 +15,8 @@ import {
+   PILLARS_LIGHTING,
+   PILLARS_MIRRORS,
+   PILLARS_OIL_TROUGHS,
++  PILLARS_OIL_BEDS,
++  PILLARS_OIL_RIM,
+   PILLARS_OPENINGS,
+   PILLARS_SCONCES,
+   PILLARS_TIER_CONFIG,
+@@ -555,24 +557,26 @@ export function buildPillarsGeometry(
+       matrix: makeTransform(tx, ty - th * 0.11, tz),
+     });
+     // Left & right raised coping curbs forming the recessed oil channel
+-    const curbW = 0.11;
+-    const curbH = th * 0.24;
++    const curbW = PILLARS_OIL_RIM.sideWidth;
++    const curbH = th * PILLARS_OIL_RIM.heightRatio;
++    const curbY = ty + th * PILLARS_OIL_RIM.centreHeightRatio;
++    const endDepth = PILLARS_OIL_RIM.endDepth;
+     stoneParts.push({
+       geometry: new THREE.BoxGeometry(curbW, curbH, tl),
+-      matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
++      matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5), curbY, tz),
+     });
+     stoneParts.push({
+       geometry: new THREE.BoxGeometry(curbW, curbH, tl),
+-      matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
++      matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5), curbY, tz),
+     });
+     // End caps
+     stoneParts.push({
+-      geometry: new THREE.BoxGeometry(tw, curbH, 0.12),
+-      matrix: makeTransform(tx, ty + th * 0.38, tz - tl * 0.5 + 0.06),
++      geometry: new THREE.BoxGeometry(tw, curbH, endDepth),
++      matrix: makeTransform(tx, curbY, tz - tl * 0.5 + endDepth * 0.5),
+     });
+     stoneParts.push({
+-      geometry: new THREE.BoxGeometry(tw, curbH, 0.12),
+-      matrix: makeTransform(tx, ty + th * 0.38, tz + tl * 0.5 - 0.06),
++      geometry: new THREE.BoxGeometry(tw, curbH, endDepth),
++      matrix: makeTransform(tx, curbY, tz + tl * 0.5 - endDepth * 0.5),
+     });
+   }
+
+@@ -659,12 +663,10 @@ export function buildPillarsGeometry(
+   // 7. Recessed dark oil beds inside the troughs
+   // -------------------------------------------------------------------------
+   const oilBedParts: GeometryPart[] = [];
+-  for (const trough of PILLARS_OIL_TROUGHS) {
+-    const [tx, ty, tz] = trough.centre;
+-    const [tw, th, tl] = trough.size;
++  for (const bed of PILLARS_OIL_BEDS) {
+     oilBedParts.push({
+-      geometry: new THREE.BoxGeometry(tw - 0.24, 0.04, tl - 0.26),
+-      matrix: makeTransform(tx, ty + th * 0.32, tz),
++      geometry: new THREE.BoxGeometry(bed.width, bed.thickness, bed.length),
++      matrix: makeTransform(bed.x, bed.y, bed.z),
+     });
+   }
+   const oilBedGeom = mergeGeometryParts(oilBedParts);
+diff --git a/src/world/pillars/spec.ts b/src/world/pillars/spec.ts
+index f85eda129bec3d4640dbed4aa9ab4fefda945f98..fd8f2815e361cc2c43d22aedbe5929f5febcf2ac 100644
+--- a/src/world/pillars/spec.ts
++++ b/src/world/pillars/spec.ts
+@@ -201,6 +201,19 @@ export const PILLARS_OIL_TROUGHS: readonly OilTroughSpec[] = [
+   },
+ ];
+
++// The oil is recessed. Drawing and desktop aiming must agree on both the wet
++// rectangle and the smaller sight line through the raised sandstone rim.
++export const PILLARS_OIL_RIM = {
++  sideWidth: 0.11, endDepth: 0.12, centreHeightRatio: 0.38, heightRatio: 0.24,
++} as const;
++
++export const PILLARS_OIL_BEDS = PILLARS_OIL_TROUGHS.map(({ centre: [x, y, z], size: [w, h, l] }) => ({
++  x, y: y + h * 0.32, z, width: w - 0.24, thickness: 0.04, length: l - 0.26,
++  rimTopY: y + h * (PILLARS_OIL_RIM.centreHeightRatio + 0.5 * PILLARS_OIL_RIM.heightRatio),
++  openingHalfWidth: w * 0.5 - PILLARS_OIL_RIM.sideWidth,
++  openingHalfLength: l * 0.5 - PILLARS_OIL_RIM.endDepth,
++}));
++
+ /** 4 bronze mirrors on turned stands from world/layout.json Area 4. */
+ export const PILLARS_MIRRORS: readonly MirrorSpec[] = [
+   {

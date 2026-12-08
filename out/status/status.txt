@@ -1,17 +1,15 @@
 Decision needed: None
 The build keeps running.
 
-Status 251 · Dec 8, 1:06 AM MT · Phase 3: graphics quality. The Hall of Pillars torch trial stays out of the playable build. At the filmed spot, the ordinary desktop Use code returned “Nothing within reach” and left the oil dark. A scripted action lit it in a separate test with the same starting conditions.
-
-Quality clock (MEASURED): 60.48 of 72 hours used; 11.52 hours remain until graphics review, not release. The target is 9/10, minimum 7/10 (STATED). Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon.
-Build time (MEASURED separately): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 94.63 hours.
+Status 252 · Dec 8, 1:25 AM MT · Phase 3: graphics quality. The Hall of Pillars oil now responds to the player’s aim in a code trial. The private playable build is unchanged; this revision has not been tested in a browser or headset.
 
 What landed (MEASURED):
-- The trial caught the lowest hold at 0.30 seconds. The fingertips show on the right, but the thumb blends into the leather on the left.
-- At 0.80 seconds, the wrist, grip mount and torch returned exactly to their starting poses in code. That confirms recovery, not finger contact.
+- From the same spot, pressing E while facing down the aisle left the oil dark. Aiming into the trough and pressing E lit it once.
+- Pressing E again did not restart the fire. A deliberate click also worked with the torch in the other hand.
+- Dragging to look, aiming at the stone rim, and using an unlit torch all left the oil dark. All 63 automated checks passed.
 
-Attached: 3994 — Aiming the Torch at Unlit Oil.png; 3995 — Grip at the Full Hold.png; 3996 — Back in the Carry Pose.png; 3997 — Torch Dip and Recovery.mp4.
-The stills and silent clip show the trial, not the current playable build. Look at the left edge of the shaft in the full-hold still to see where the thumb disappears.
+Attached: 3982 — A Miss Leaves the Oil Dark; 3983 — First Flame at the Trough; 3986 — Desktop Ignition (MP4); 3977 — Palm-Up King from the Aisle; 3978 — Palm-Up King at the Turn; Desert Tomb Expedition - Look Pick - 2720x1530.
+The Hall stills and silent clip are from an earlier trial, not this revision or a real-time speed test. The Gallery stills show the proposed fallen king, not the column stand-in in the playable build.
 
 Phases remaining:
 
@@ -24,11 +22,14 @@ Phases remaining:
 | 6 · Full expedition | Pending | Playable review build and full-film preview |
 | 7 · Final delivery | Pending | Final cuts, review page and portfolio files |
 
+Quality clock (MEASURED at 1:13 AM MT): 60.58 of 72 hours used; 11.42 hours remain until graphics review, not release. The target is 9/10, minimum 7/10 (STATED). Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon.
+Build time (MEASURED separately): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 94.74 hours.
+
 Open items:
-- Restore aimed desktop ignition: a hit should light the oil once, a miss should leave it dark, and repeat Use should not replay the dip.
-- Separate the thumb from the handle at full hold without changing carry or recovery. Fix the overlapping flames separately.
-- Keep the gallery column stand-in until the fallen king’s shoulder, forearm and fingers are distinct from both the aisle and the turn.
+- Next: show the aimed ignition in a browser with the thumb and fingertips visible on opposite sides of the handle at the lowest hold.
+- Preserve the carry and recovery poses. Fix the overlapping flames separately.
+- Keep the Gallery column stand-in until the fallen king’s shoulder, forearm and fingers read clearly from both the aisle and the turn.
 - Verify headset grip, restart, ramp brazier, pressure stone, successive mirror reflections, and picking the mask up from dry ground and carrying it to camp.
 
-Renders / ElevenLabs credits (MEASURED): 0 new render jobs started for this status; the clip came from the completed Hall trial. 0 ElevenLabs credits. No deployment.
-Links: [Play it — private working copy](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 251 measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-251/README.md) · [Original Hall recording and stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/30444ceeae7e3f70e9053c85b5851fbede64377b/reports/status-250-desktop-torch-full-hold-grip)
+Renders / ElevenLabs credits (MEASURED): 0 new renders; 0 ElevenLabs credits. No deployment.
+Links: [Play it — private working copy](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Status 252 trial and test results](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-252/README.md) · [Earlier Hall footage](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/status-247/README.md)
