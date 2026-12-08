@@ -12,8 +12,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 8, 1:13 AM MT: 60.58/72 hours used; 11.42 until graphics review, not release.
-- Build time (measured separately): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 94.74 hours.
+- Quality run: Dec 8, 1:48 AM MT: 60.68/72 hours used; 11.32 until graphics review, not release.
+- Build time (measured separately): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 94.83 hours.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -24,7 +24,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
   - (31) Keep the column stand-in. Restore the fallen king’s shoulder, match the opposite arm’s proportions and separate thumb from fingers. Recheck both fixed views and passage clearance after revising the sculpt.
-  - (32) Hall: verify the tested desktop miss, hit and repeat in a browser. Separate thumb and fingertips at full hold without changing carry or recovery. Fix crossed flames separately.
+  - (32) Hall: inspect the matched full hold at +0.30 s and recovery at +0.80 s. Verify the grip in the rendered interaction before installation. Fix crossed flames separately.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -97,6 +97,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
+- Status 253: prior Hall trial 3994–3997 (aim, full hold, carry, silent clip); prior Gallery 3977/3978 (aisle and turn); separate approved Look Pick. No imagery from the Chromium input test.
 - Status 252: 3982 and 3983 (earlier Hall miss and first flame), 3986 (earlier sampled silent clip), 3977 and 3978 (uninstalled Gallery king), separate approved Look Pick. No new capture of the input revision.
 - Status 251: 3994 — Aiming the Torch at Unlit Oil; 3995 — Grip at the Full Hold; 3996 — Back in the Carry Pose; 3997 — Torch Dip and Recovery. Fixed-camera Hall trial, not installed. [Originals](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/30444ceeae7e3f70e9053c85b5851fbede64377b/reports/status-250-desktop-torch-full-hold-grip).
 - Status 250: 3977 — Palm-Up King from the Aisle; 3978 — Palm-Up King at the Turn. Earlier Status 245 trials, not installed. Approved gallery Look Pick attached separately. No new Hall capture.
@@ -805,11 +806,11 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last successful status tick: `node tools/clock.mjs --status` (the project's clock command).
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 8, 2026, 1:13 AM MT
-- Quality hours: 60.58 used of 72; 11.42 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 8, 2026, 1:48 AM MT
+- Quality hours: 60.68 used of 72; 11.32 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 94.74.
-- Status 252: the recorded tick added 6.4 minutes. The 72-hour checkpoint is for graphics review, not release. No repeat tick for publication.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 94.83.
+- Status 253: the recorded tick added 5.6 minutes. The 72-hour checkpoint is for graphics review, not release. No repeat tick for publication.
 ```
 
 ## Phases
@@ -1313,7 +1314,7 @@ none
 ## Open items
 
 - Gallery: keep the sand, gilding and column. Check entrance sand in play; repair the fallen king’s shoulder, forearm and fingers before replacing the stand-in.
-- Hall: aimed Use now lights oil once in the code trial. Verify ordinary browser input with the thumb visible opposite the fingertips before installing the trial; keep flame shape separate.
+- Hall: desktop ignition verified in Chromium, not installed. Show the thumb opposite the fingertips in the rendered dip; fix crossed flames separately.
 - Check headset grip, restart, ramp brazier, pressure stone, successive mirror reflections, and dry-ground mask pickup and carry to camp.
 - Fetch main only; preserve originals and unpushed work. No large build or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
@@ -1348,11 +1349,11 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running jobs
 
-No Hall render or walk is running. Next: verify aimed ignition in the browser after the full-hold thumb revision; do not repeat earlier footage.
+The lead’s browser input test is complete. Full-hold grip comparison remains with the Hall builder; no duplicate walk or input test.
 
 ## Running agents
 
-- `/root/pillars_unit_builder`: Retain full-hold Hall evidence at `30444cee`. Grip and oil trials remain uninstalled. No duplicate capture; separate the desktop trigger from the thumb revision.
+- `/root/pillars_unit_builder`: Compare the thumb at full hold in the existing Hall trial. Keep carry, recovery and flame fixed. Return matched pictures and the isolated change within the 120-minute limit.
 - `/root/escape_unit_builder`: Burial recording complete. Retain `e2fe3da0` for the desktop carry comparison. A dry-floor drop and pickup remain unverified on camera. No duplicate recording; treatment not installed.
 - `/root/gallery_bay1_blender_builder`: Bronze comparison a1df7c91 retained, uninstalled. Continuous software rendering froze the host; no player-controlled torch comparison. Do not restart the same capture on that host.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
@@ -1397,7 +1398,7 @@ none
 
 ## Last report block
 
-Status 252: `out/status/status.txt`. Hall desktop miss, aimed hit, repeat and off-hand click verified in code. Earlier Hall and Gallery views attached; no new browser run, installation or deployment.
+Status 253: `out/status/status.txt`. Hall miss, hit and repeat verified in Chromium, no scene renderer. Earlier Hall and Gallery imagery; private build unchanged.
 
 ## Push log
 
@@ -5205,6 +5206,15 @@ Status 252: `out/status/status.txt`. Hall desktop miss, aimed hit, repeat and of
 - Dec 8, 1:25:27 AM MT: compaction, the one-thousand-four-hundred-and-seventy-second. The bounded reader came first; four picture checks passed, unblocked, 23,647 bytes. The standalone reading followed evidence packaging. Corrected the earlier misnumbered entry without repeating checks.
 - Dec 8, before 1:27:42 AM MT: compaction, the one-thousand-four-hundred-and-seventy-third. Update, record edits, staging, commit and push initiation preceded standalone Part A after the automatic list. Exact time unrecorded; no bounded reading or picture result.
 - Dec 8, 1:27:42 AM MT: compaction, the one-thousand-four-hundred-and-seventy-fourth. The bounded reader came first; four picture checks passed, unblocked, 23,726 bytes. Standalone Part A followed report publication and log sync. No repeat gate or clock tick.
+- Dec 8, 1:41 AM MT: compaction, the one-thousand-four-hundred-and-seventy-fifth. First call read Part A through the bounded reader with stale progress, not standalone. Four picture checks passed; live Status 252 verified. Wake gate matched all 23 approved pictures.
+- Dec 8, 1:44:16 AM MT: compaction, the one-thousand-four-hundred-and-seventy-sixth. Record edits and the grip brief preceded standalone Part A. The bounded live reading followed; four picture checks passed, unblocked, 23,896 bytes. No repeat start or clock.
+- Dec 8, before 1:46:29 AM MT: compaction, the one-thousand-four-hundred-and-seventy-seventh. Standalone Part A followed fixture preparation. No bounded check before the next cut; exact time unrecorded.
+- Dec 8, 1:46:29 AM MT: compaction, the one-thousand-four-hundred-and-seventy-eighth. Bounded reader first; four picture checks passed, unblocked, 23,892 bytes. Standalone Part A followed the browser evidence and publication rules.
+- Dec 8, before 1:48:54 AM MT: compaction, the one-thousand-four-hundred-and-seventy-ninth. Two prior Hall pictures were opened before standalone Part A. No bounded check before the next cut; exact reading time unrecorded.
+- Dec 8, 1:48:54 AM MT: compaction, the one-thousand-four-hundred-and-eightieth. Bounded reader first; four picture checks passed, unblocked, 23,909 bytes. Standalone Part A followed evidence packaging. No repeat gate or clock.
+- Dec 8, Status 253: Gate 14 passes, no failures, one note; all 23 approved pictures matched. One status tick at 1:48 AM MT added 5.6 minutes. Graphics review is 11.32 quality hours away.
+- Dec 8, Status 253: Browser check passed. Aisle miss, drag without ignition, one aimed ignition; repeat preserved spread. Fixed feet, trusted desktop inputs, no page errors. No scene renderer, visual grip proof, headset test or installation.
+- Dec 8, Status 253: Earlier Hall 3994–3997, Gallery 3977/3978 and separate Look Pick for comparison. Full-hold thumb and fallen king remain open. No new footage, deployment or audio spend.
 
 ## From planning (Dec 1, 2026)
 

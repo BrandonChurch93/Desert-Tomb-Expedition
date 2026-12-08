@@ -1,0 +1,166 @@
+{
+  "pass": true,
+  "browser": "156.0.8078.48",
+  "fixture": "native DOM input / production interaction and simulation / no scene renderer",
+  "tickHz": 60,
+  "initial": {
+    "tickHz": 60,
+    "tick": 2,
+    "feet": [
+      -1.55,
+      -3.5,
+      -29.8
+    ],
+    "aim": [
+      0,
+      0
+    ],
+    "oil": {
+      "lit": false,
+      "spread": 0
+    },
+    "uses": [],
+    "events": []
+  },
+  "afterDrag": {
+    "aim": [
+      1.28,
+      -0.79
+    ],
+    "oil": {
+      "lit": false,
+      "spread": 0
+    },
+    "uses": 1
+  },
+  "end": {
+    "tickHz": 60,
+    "tick": 8,
+    "feet": [
+      -1.55,
+      -3.5,
+      -29.8
+    ],
+    "aim": [
+      1.28,
+      -0.79
+    ],
+    "oil": {
+      "lit": true,
+      "spread": 0.005555555555555556
+    },
+    "uses": [
+      {
+        "action": "none",
+        "detail": "Nothing within reach",
+        "tick": 3,
+        "aim": [
+          0,
+          0
+        ],
+        "before": {
+          "lit": false,
+          "spread": 0
+        },
+        "after": {
+          "lit": false,
+          "spread": 0
+        }
+      },
+      {
+        "action": "light_pillars_oil",
+        "detail": "Lit the oil in the Hall of Pillars",
+        "tick": 6,
+        "aim": [
+          1.28,
+          -0.79
+        ],
+        "before": {
+          "lit": false,
+          "spread": 0
+        },
+        "after": {
+          "lit": true,
+          "spread": 0
+        }
+      },
+      {
+        "action": "none",
+        "detail": "Nothing within reach",
+        "tick": 7,
+        "aim": [
+          1.28,
+          -0.79
+        ],
+        "before": {
+          "lit": true,
+          "spread": 0.002777777777777778
+        },
+        "after": {
+          "lit": true,
+          "spread": 0.002777777777777778
+        }
+      }
+    ],
+    "events": [
+      {
+        "type": "keydown",
+        "code": "KeyE",
+        "trusted": true,
+        "repeat": false,
+        "tick": 3
+      },
+      {
+        "type": "keyup",
+        "code": "KeyE",
+        "trusted": true,
+        "repeat": false,
+        "tick": 4
+      },
+      {
+        "type": "mousedown",
+        "trusted": true,
+        "tick": 5
+      },
+      {
+        "type": "mouseup",
+        "trusted": true,
+        "tick": 6
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "tick": 6
+      },
+      {
+        "type": "keydown",
+        "code": "KeyE",
+        "trusted": true,
+        "repeat": false,
+        "tick": 6
+      },
+      {
+        "type": "keyup",
+        "code": "KeyE",
+        "trusted": true,
+        "repeat": false,
+        "tick": 6
+      },
+      {
+        "type": "keydown",
+        "code": "KeyE",
+        "trusted": true,
+        "repeat": false,
+        "tick": 7
+      },
+      {
+        "type": "keyup",
+        "code": "KeyE",
+        "trusted": true,
+        "repeat": false,
+        "tick": 7
+      }
+    ]
+  },
+  "errors": []
+}
