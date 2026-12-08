@@ -5000,8 +5000,9 @@ Status 240, Dec 7, through 8:41 PM MT: `out/status/status.txt`. Hall door passed
 - Dec 7, 8:41 PM MT: compaction, the one-thousand-three-hundred-and-thirty-eighth. Bounded reading first: four picture checks passed, unblocked; 23,652 bytes. Log repair, attachments, fetch and status edits preceded standalone Part A. No repeat tick; asset list was not a cut.
 - Dec 7, Status 240: Verified and attached WIP 3965–3966 from b3440f43. New hand appears blunt in aisle and turn views; keep column. Next: reshape hand, keep crossed arms. Four staged frames reported; no video, audio or deployment.
 - Dec 7, after 8:42 PM MT: compaction, the one-thousand-three-hundred-and-thirty-ninth. Update, record repairs, persistence and Git work preceded standalone Part A. No separate bounded picture check for this cut.
-- Dec 7, 8:44 PM MT: compaction, the one-thousand-three-hundred-and-fortieth. Bounded reading first: four picture checks passed, unblocked; 23,708 bytes. Log edit, tree receipt and GitHub update launch preceded standalone Part A. No repeat tick.
-- Dec 7, 8:46 PM MT: compaction, the one-thousand-three-hundred-and-forty-first. Update, two log repairs, Git receipt and correction launch preceded standalone Part A. Four picture checks passed, unblocked; 23,726 bytes. No repeat tick or attachment.
+- Dec 7, 8:44 PM MT: compaction, the one-thousand-three-hundred-and-fortieth. Bounded reading first: four picture checks passed, unblocked; 23,708 bytes. Log edit and Git work preceded standalone Part A. No repeat tick.
+- Dec 7, after 8:44 PM MT: compaction, the one-thousand-three-hundred-and-forty-first. Update, correction and persistence of two entries, Git receipt and log-only correction launch preceded standalone Part A. No separate bounded picture check.
+- Dec 7, 8:46 PM MT: compaction, the one-thousand-three-hundred-and-forty-second. Bounded reading first: four picture checks passed, unblocked; 23,726 bytes. Update, log edits, failed-job receipt and verified log-only push preceded standalone Part A. No repeat tick.
 
 ## From planning (Dec 1, 2026)
 
