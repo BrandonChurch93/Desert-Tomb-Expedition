@@ -1,0 +1,403 @@
+{
+  "kind": "deterministic-fixture-input-tests",
+  "note": "Fixture tests (not live play or full journey); ordinary live-step inputs applied after disclosed fixture placement.",
+  "targetCommit": "2081411151dfce502414d89ea6c6616c2fbeb4a5",
+  "tickHz": 60,
+  "cases": [
+    {
+      "caseId": "hall_oil_unlit_torch_in_reach",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "carriedTool": "torch_unlit"
+      },
+      "inputs": [
+        "interactLive(desktop)",
+        "interactLive(hand@[-2.35,-2.85,-29.6])",
+        "stepLiveTicks(idle, 60)"
+      ],
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        },
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 60,
+        "areaId": "4",
+        "walker": {
+          "x": -1.9,
+          "y": -3.5,
+          "z": -29.6
+        },
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0,
+        "rampBrazierLit": false,
+        "dartStonePressed": false,
+        "dartsFired": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "caseId": "hall_oil_lit_torch_wrong_distance_aisle_center",
+      "fixture": {
+        "walkerStart": [
+          0,
+          -3.5,
+          -40.5
+        ],
+        "areaId": "4",
+        "carriedTool": "torch_lit"
+      },
+      "inputs": [
+        "interactLive(desktop)",
+        "stepLiveTicks(idle, 60)"
+      ],
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 60,
+        "areaId": "4",
+        "walker": {
+          "x": 0,
+          "y": -3.5,
+          "z": -40.5
+        },
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0,
+        "rampBrazierLit": false,
+        "dartStonePressed": false,
+        "dartsFired": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "caseId": "hall_oil_lit_torch_wrong_distance_in_ramp",
+      "fixture": {
+        "walkerStart": [
+          0,
+          -2.5,
+          -20
+        ],
+        "areaId": "3",
+        "carriedTool": "torch_lit"
+      },
+      "inputs": [
+        "interactLive(desktop)",
+        "stepLiveTicks(idle, 60)"
+      ],
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 60,
+        "areaId": "3",
+        "walker": {
+          "x": 0,
+          "y": -2.5,
+          "z": -20
+        },
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0,
+        "rampBrazierLit": false,
+        "dartStonePressed": false,
+        "dartsFired": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "caseId": "hall_oil_lit_torch_in_reach",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "carriedTool": "torch_lit"
+      },
+      "inputs": [
+        "interactLive(desktop)",
+        "interactLive(hand@[-2.35,-2.85,-29.6])",
+        "stepLiveTicks(idle, 360)"
+      ],
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        },
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 360,
+        "areaId": "4",
+        "walker": {
+          "x": -1.9,
+          "y": -3.5,
+          "z": -29.6
+        },
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0,
+        "rampBrazierLit": false,
+        "dartStonePressed": false,
+        "dartsFired": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "caseId": "ramp_brazier_unlit_torch_in_reach",
+      "fixture": {
+        "walkerStart": [
+          1,
+          -0.6201,
+          -4.961
+        ],
+        "areaId": "3",
+        "carriedTool": "torch_unlit"
+      },
+      "inputs": [
+        "interactLive(desktop)",
+        "interactLive(hand@[1.85,0.434,-5.396])",
+        "stepLiveTicks(idle, 30)"
+      ],
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        },
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 30,
+        "areaId": "3",
+        "walker": {
+          "x": 1,
+          "y": -0.6201,
+          "z": -4.961
+        },
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0,
+        "rampBrazierLit": false,
+        "dartStonePressed": false,
+        "dartsFired": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "caseId": "ramp_brazier_lit_torch_wrong_distance",
+      "fixture": {
+        "walkerStart": [
+          0,
+          -3.25,
+          -26
+        ],
+        "areaId": "3",
+        "carriedTool": "torch_lit"
+      },
+      "inputs": [
+        "interactLive(desktop)",
+        "stepLiveTicks(idle, 30)"
+      ],
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 30,
+        "areaId": "3",
+        "walker": {
+          "x": 0,
+          "y": -3.25,
+          "z": -26
+        },
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0,
+        "rampBrazierLit": false,
+        "dartStonePressed": false,
+        "dartsFired": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "caseId": "ramp_brazier_lit_torch_in_reach",
+      "fixture": {
+        "walkerStart": [
+          1,
+          -0.6201,
+          -4.961
+        ],
+        "areaId": "3",
+        "carriedTool": "torch_lit"
+      },
+      "inputs": [
+        "interactLive(desktop)",
+        "interactLive(hand@[1.85,0.434,-5.396])",
+        "stepLiveTicks(idle, 30)"
+      ],
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        },
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 30,
+        "areaId": "3",
+        "walker": {
+          "x": 1,
+          "y": -0.6201,
+          "z": -4.961
+        },
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0,
+        "rampBrazierLit": false,
+        "dartStonePressed": false,
+        "dartsFired": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "caseId": "pressure_stone_walk_off_stone_left_lane",
+      "fixture": {
+        "walkerStart": [
+          -1.2,
+          -0.8125,
+          -6.5
+        ],
+        "areaId": "3",
+        "carriedTool": "none"
+      },
+      "inputs": [
+        "stepLiveTicks(forward=1, 120 ticks)"
+      ],
+      "actualActions": [],
+      "result": {
+        "tick": 120,
+        "areaId": "3",
+        "walker": {
+          "x": -1.2,
+          "y": -1.1375,
+          "z": -9.1
+        },
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0,
+        "rampBrazierLit": false,
+        "dartStonePressed": false,
+        "dartsFired": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "caseId": "pressure_stone_walk_on_hold_60ticks_and_off",
+      "fixture": {
+        "walkerStart": [
+          0.45,
+          -0.8125,
+          -6.5
+        ],
+        "areaId": "3",
+        "carriedTool": "none"
+      },
+      "inputs": [
+        "stepLiveTicks(forward=1, 56 ticks -> pos [0.45,-7.7133], pressed=false, fired=false, sb=0)",
+        "stepLiveTicks(idle, 60 ticks / 1.0s hold -> pos [0.45,-7.7133], pressed=false, fired=false, sb=0)",
+        "stepLiveTicks(forward=1, 60 ticks walk off -> pos [0.45,-9.0133], pressed=false, fired=false, sb=0)"
+      ],
+      "actualActions": [],
+      "result": {
+        "tick": 176,
+        "areaId": "3",
+        "walker": {
+          "x": 0.45,
+          "y": -1.1267,
+          "z": -9.0133
+        },
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0,
+        "rampBrazierLit": false,
+        "dartStonePressed": false,
+        "dartsFired": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    },
+    {
+      "caseId": "pressure_stone_prybar_interact_safe_distance",
+      "fixture": {
+        "walkerStart": [
+          0.45,
+          -0.8125,
+          -6.5
+        ],
+        "areaId": "3",
+        "carriedTool": "prybar"
+      },
+      "inputs": [
+        "interactLive(desktop)",
+        "interactLive(hand@[0.45,-0.914,-7.797])",
+        "stepLiveTicks(idle, 60)"
+      ],
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        },
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 60,
+        "areaId": "3",
+        "walker": {
+          "x": 0.45,
+          "y": -0.8125,
+          "z": -6.5
+        },
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0,
+        "rampBrazierLit": false,
+        "dartStonePressed": false,
+        "dartsFired": false,
+        "setBackCount": 0,
+        "lastSetBackId": null
+      }
+    }
+  ]
+}

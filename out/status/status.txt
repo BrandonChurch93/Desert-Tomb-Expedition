@@ -1,18 +1,18 @@
 Decision needed: None
 The build keeps running.
 
-Status 241 · Dec 7, through 9:22 PM MT · Phase 3: graphics quality. A local keyboard test reached the Blade Bridge’s near ledge without a setback. It started at the Hall of Pillars entrance, not at camp, and stopped before crossing the bridge. The playable build is unchanged. This update ran past 30 minutes while I verified the walk, attached its pictures and corrected the hand measurements.
+Status 242 · Dec 7, through 9:48 PM MT · Phase 3: graphics quality. The fallen column stays as the stand-in in the playable gallery. From the aisle, the fallen king’s repaired fist still looks like a peg.
 
-Quality clock (MEASURED at 8:58 PM MT): 58.89 of 72 hours used; **13.11 hours until graphics review**, not release. No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. The project score, lowest-scoring scene and release ETA are UNKNOWN. The STATED target is 9/10; the minimum is 7/10.
+Quality clock (MEASURED at 9:42 PM MT): 58.89 of 72 hours used; **13.11 hours until graphics review**, not release. The STATED target is 9/10, minimum 7/10. No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. The project score, lowest-scoring scene and release date are UNKNOWN.
 
 ## What landed
 
-- MEASURED — Using only keyboard controls after setup, the player aligned all four mirrors. Sunlight reached the seal and the far door opened fully.
-- MEASURED — In the pictured trial, the fist looks like a peg from the aisle. At the turn, grooves show but the palm looks flat.
-- MEASURED — The later repair corrected 25 mismatched edges, closed the thumb opening and joined all eight wrist edges to the forearm. Appearance remains UNKNOWN.
-- MEASURED — The start and picture checks passed on the complete reference copy, not on the latest build.
+- MEASURED by eye — Closing the finger gaps makes the fist look more solid at the turn, but the thumb and knuckles still blend together.
+- MEASURED — A lit torch within reach left both the Hall oil and the ramp brazier unlit.
+- MEASURED — Neither stepping on the pressure stone nor pressing it with the pry bar fired darts. All four intended actions failed in staged tests.
+- MEASURED — The doorway trial permits mirror turns with both hands occupied and expects no reflected beam until the fourth mirror. It stays out.
 
-Attached: 3969 — Hall of Pillars: Open Far Door and 3970 — Blade Bridge: Near Ledge show the walk. In 3967 — Fist and Wrist from the Aisle and 3968 — Fist and Wrist at the Turn, the previous hand is on the left and the pictured trial is on the right. Neither side shows the later repair.
+Attached: 3971 — Repaired Fist from the Aisle; 3972 — Repaired Fist at the Turn; 3973 — Repaired Fist: Turn Detail. Each shows the earlier hand on the left and the repair on the right.
 
 ## Phases remaining
 
@@ -27,11 +27,13 @@ Attached: 3969 — Hall of Pillars: Open Far Door and 3970 — Blade Bridge: Nea
 
 ## Open items
 
-- Keep the fallen column stand-in. Compare the repaired palm and knuckles from the aisle and turn under the same torch; check the space to pass.
-- Compare the tested doorway change with the current play code before installing it.
-- Test the Hall oil, ramp brazier and pressure stone separately. The oil stayed unlit during this walk.
-- Verify the bridge crossing, mask pickup and return in one trip from camp. Play in a physical headset also remains unverified.
+- Reshape the thumb and lower edge so the fist reads from the aisle. Check walking clearance before replacing the column.
+- Fix Hall oil ignition first; test desktop and tracked-hand inputs separately. The ramp brazier and pressure stone still need fixes.
+- Require a free hand to turn a mirror, and show each new bounce of sunlight as the player aligns it.
+- Verify the bridge crossing, mask pickup and return in one trip from camp. Physical-headset play remains unverified.
 
-Renders / ElevenLabs credits used: two staged statue frames (STATED) and two stills from the Hall walk (MEASURED). No new video, final render or deployment. Audio remains paused; 0 ElevenLabs credits used this update.
+Checks (MEASURED): five negative controls passed because nothing activated; that does not establish working gameplay. The start and picture checks passed on the reference copy, but a full disk prevented saving their receipt.
 
-Links: [Play it — unchanged build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Hall walk: recorded inputs and stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/2d23cecd6af28d920a583cb505555e6d213278d0/reports/status-241-hall-walk/report.md) · [Pictured statue trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/36d93b115b9402c46ff925f8df2c6387f9e74a38/reports/escape/gallery-fist-status241/README.md) · [Later hand repair and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/bdd49b2df068ba3d607093d66a5268d8c96ab03a/reports/escape/gallery-fist-mesh-repair/README.md) · [Earlier walk from camp](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/a32b4e4ee8034cfed6b1a31bf7ca38be887ab9cf/tools/reports/desktop-route/DESKTOP-ROUTE-ATTEMPT.md)
+Renders / ElevenLabs credits used: two staged stills (STATED); the hand detail is a crop, not another render. No new video, final render or deployment. Audio remains paused; 0 new ElevenLabs credits.
+
+Links: [Play it — unchanged build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Gallery comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/8d0e070233a3bc6d9901e51e8accd41ed4cf920e/reports/escape/gallery-fist-repair-status242/README.md) · [Hall and ramp test results](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/fb901778eebc427463643fcd3573a88a7e63f778/reports/status-242-input-tests/report.md) · [Doorway trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/2081411151dfce502414d89ea6c6616c2fbeb4a5/reports/pillars/door-status240/hall-door-trial.patch)
