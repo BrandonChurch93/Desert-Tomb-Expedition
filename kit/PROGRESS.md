@@ -4936,7 +4936,8 @@ Status 237, Dec 7 at 6:36 PM MT: `out/status/status.txt`. Staged held-torch comp
 - Dec 7, 6:33–6:35 PM MT: compaction, the one-thousand-two-hundred-and-seventy-seventh. Bounded reading: four picture checks passed, unblocked, 23,468/24,000 bytes. The time check, update, log and fixture edits, source inspection and capture launch preceded standalone Part A.
 - Dec 7, Status 237: start check 14 passes, no failures, one note; 23 approved pictures matched. The first clock attempt wrote no new tick. The successful 6:29 PM MT tick added 27.7 minutes: 57.78/72 used, 14.22 until review.
 - Dec 7, Status 237: five staged frames. Four wall fires, two real hand meshes, one mounted flame and no backup light. At the turn, 8,207/8,270 selected king pixels brightened. The crossed arms remain indistinct. Column unchanged.
-- Dec 7, 6:36 PM MT: compaction, the one-thousand-two-hundred-and-seventy-eighth. Log repairs, publication reading, capture collection, three picture views, fetch, update and report edits preceded standalone Part A. Bounded check: four passes, unblocked, 23,393/24,000 bytes. No duplicate tick.
+- Dec 7, after 6:36 PM MT: compaction, the one-thousand-two-hundred-and-seventy-eighth. Record repairs, publication reading, capture collection, three picture views, git synchronization, update and report edits preceded standalone Part A. Independent bounded picture check: UNKNOWN.
+- Dec 7, 6:36–6:38 PM MT: compaction, the one-thousand-two-hundred-and-seventy-ninth. Four picture checks passed, unblocked, 23,393/24,000 bytes. Time, bounded reading, update, log edit, verification, attachment copies, staging and push initiation preceded standalone Part A. Asset listing was not a cut.
 
 ## From planning (Dec 1, 2026)
 
