@@ -1,0 +1,192 @@
+{
+  "url": "http://127.0.0.1:5173/?mode=live&scene=blockout&tier=rough&checkpoint=hall-near-trough",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "limitedSetupDisclosure": "Temporary query param ?checkpoint=hall-near-trough placed initial player feet at [-1.55, -3.5, -29.8] in Area 4 holding the lit torch in other_hand; no oil state, progress, rewinding, or loop pausing/freezing was used. Aim used real mouse drag and ignition used real KeyE.",
+  "pageErrors": [],
+  "fixedFeetAndCamera": true,
+  "useTick": 24,
+  "useEvents": [
+    {
+      "tick": 24,
+      "action": "light_pillars_oil",
+      "detail": "Lit the oil in the Hall of Pillars"
+    }
+  ],
+  "frames": [
+    {
+      "label": "before_use",
+      "file": "01-before-use.png",
+      "frameTick": 24,
+      "useTick": null,
+      "deltaTicksFromUse": null,
+      "dipAgeS": null,
+      "oilLit": false,
+      "oilSpreadProgress": 0,
+      "dipWeight": 0,
+      "leftWristPose": [
+        -0.22,
+        -0.14,
+        -0.54,
+        0.14,
+        0.24,
+        -0.12
+      ],
+      "feet": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "eyeY": -1.85
+      },
+      "look": {
+        "yaw": 1.28,
+        "pitch": -0.79
+      },
+      "camera": {
+        "pos": [
+          -1.55,
+          -1.85,
+          -29.8
+        ],
+        "quat": [
+          -0.30865,
+          0.55121,
+          0.22981,
+          0.74033
+        ],
+        "fov": 42.99566141876367
+      }
+    },
+    {
+      "label": "lowest_hand_full_hold",
+      "file": "02-dip-full-hold.png",
+      "frameTick": 40,
+      "useTick": 24,
+      "deltaTicksFromUse": 16,
+      "dipAgeS": 0.2667,
+      "oilLit": true,
+      "oilSpreadProgress": 0.04444,
+      "dipWeight": 1,
+      "leftWristPose": [
+        -0.14,
+        -0.14,
+        -0.64,
+        0.36,
+        0.08,
+        -0.34
+      ],
+      "feet": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "eyeY": -1.85
+      },
+      "look": {
+        "yaw": 1.28,
+        "pitch": -0.79
+      },
+      "camera": {
+        "pos": [
+          -1.55,
+          -1.85,
+          -29.8
+        ],
+        "quat": [
+          -0.30865,
+          0.55121,
+          0.22981,
+          0.74033
+        ],
+        "fov": 42.99566141876367
+      }
+    },
+    {
+      "label": "carry_recovery",
+      "file": "03-carry-recovery.png",
+      "frameTick": 73,
+      "useTick": 24,
+      "deltaTicksFromUse": 49,
+      "dipAgeS": 0.8167,
+      "oilLit": true,
+      "oilSpreadProgress": 0.13611,
+      "dipWeight": 0,
+      "leftWristPose": [
+        -0.22,
+        -0.14,
+        -0.54,
+        0.14,
+        0.24,
+        -0.12
+      ],
+      "feet": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "eyeY": -1.85
+      },
+      "look": {
+        "yaw": 1.28,
+        "pitch": -0.79
+      },
+      "camera": {
+        "pos": [
+          -1.55,
+          -1.85,
+          -29.8
+        ],
+        "quat": [
+          -0.30865,
+          0.55121,
+          0.22981,
+          0.74033
+        ],
+        "fov": 42.99566141876367
+      }
+    },
+    {
+      "label": "oil_spread_nonzero",
+      "file": "04-oil-spread.png",
+      "frameTick": 171,
+      "useTick": 24,
+      "deltaTicksFromUse": 147,
+      "dipAgeS": 2.45,
+      "oilLit": true,
+      "oilSpreadProgress": 0.40833,
+      "dipWeight": 0,
+      "leftWristPose": [
+        -0.22,
+        -0.14,
+        -0.54,
+        0.14,
+        0.24,
+        -0.12
+      ],
+      "feet": {
+        "x": -1.55,
+        "y": -3.5,
+        "z": -29.8,
+        "eyeY": -1.85
+      },
+      "look": {
+        "yaw": 1.28,
+        "pitch": -0.79
+      },
+      "camera": {
+        "pos": [
+          -1.55,
+          -1.85,
+          -29.8
+        ],
+        "quat": [
+          -0.30865,
+          0.55121,
+          0.22981,
+          0.74033
+        ],
+        "fov": 42.99566141876367
+      }
+    }
+  ]
+}
