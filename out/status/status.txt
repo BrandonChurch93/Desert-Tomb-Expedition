@@ -1,11 +1,11 @@
 Decision needed: None
 The build keeps running.
 
-Status 235 (Dec 7, 5:37 PM MT): Phase 3 graphics, in progress. The column remains the playable stand-in.
-What landed (MEASURED): Under the same wall fires, the column rises 1.04 m above the floor; the fallen king rises 0.64 m.
-From the aisle, the column is easier to spot. The king's feet and robe show its shape, but its face and chest merge into shadow.
-From the side, the broken waist and two stone chips are visible. Lit paving continues to the right of either obstacle.
-Attached: 3951 — Installed Column from the Aisle; 3952 — Fallen King from the Aisle; 3953 — Installed Column beside the Open Route; 3954 — Fallen King beside the Open Route. These are stills, not a playthrough.
+Status 236 (Dec 7, 6:06 PM MT): Phase 3 graphics, in progress. The revised fallen king is a trial; the column remains the playable stand-in.
+What landed (MEASURED): I compared the earlier and revised finishes from the same two spots under the same wall fires. Earlier is left; revised is right.
+From the aisle, the nose and cheek are easier to pick out. The feet and long robe still read first.
+Beside the turn, the broken waist is clear from the gap. The crossed arms still blend into the chest, and the exposed stone looks dark.
+Attached: 3955 — Fallen King from the Aisle; 3956 — Fallen King beside the Turn. Both show the earlier finish on the left.
 
 Phase | State | What you receive
 0–2: Setup, route and blockout | Complete | Baseline still, rough cut and playable blockout
@@ -15,9 +15,9 @@ Phase | State | What you receive
 6: Full expedition | Pending | Playable review build and full-film preview
 7: Finish and delivery | Pending | Final cuts, review page and portfolio files
 
-Open items: Make the face, chest and waist catch the existing firelight without brightening the hall. Separately verify an uninterrupted run from camp to the mask and back.
-Quality clock (MEASURED at 5:27 PM MT): 56.75 of 72 hours used; 15.25 until graphics review, not release.
-Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged; target 9/10, minimum 7/10.
+Open items: Check the trial king under the carried torch. Separately verify the gallery turn in one uninterrupted player-controlled run from camp to the mask and back.
+Quality clock (MEASURED at 6:01 PM MT): 57.31 of 72 graphics hours used; 14.69 remain until review, not release.
+Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged. Target: 9/10; minimum: 7/10.
 Units: 0 clear; 0 parked; 0 Accepted by Brandon.
-Renders / ElevenLabs credits used this update (MEASURED): four stills, no video, zero credits.
-Links: [Comparison report and original stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-walklight-status235) · [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Renders / ElevenLabs credits used this update (MEASURED): four still frames in two comparisons; no video, no full render, zero credits.
+Links: [Comparison report and original stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-firelit-relief-status236) · [Trial fallen king (3D model)](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/reports/escape/gallery-firelit-relief-status236/firelit-king.glb) · [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)

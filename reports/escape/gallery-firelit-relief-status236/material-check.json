@@ -1,0 +1,80 @@
+{
+  "baseline": "39d5a3642f2113971d3f92a7bcc74619bf50212a7a352272f06df67769bdc88e",
+  "candidate": "97404ab6c33bc2c08de9ece1018eb634130b33dd88ba3988ff8c253f39d5af1e",
+  "triangles": 5802,
+  "changedBytes": 32061,
+  "ranges": [
+    {
+      "role": "first broken face",
+      "a": 5493,
+      "b": 6123,
+      "stone": true
+    },
+    {
+      "role": "face and headdress",
+      "a": 6123,
+      "b": 9540,
+      "u": 0.625,
+      "gain": [
+        0.74,
+        0.81,
+        0.94
+      ],
+      "lift": [
+        13,
+        11,
+        8
+      ]
+    },
+    {
+      "role": "crossed arms",
+      "a": 9540,
+      "b": 11280,
+      "u": 0.875,
+      "gain": [
+        0.56,
+        0.62,
+        0.75
+      ],
+      "lift": [
+        8,
+        7,
+        5
+      ]
+    },
+    {
+      "role": "neck and beard",
+      "a": 11280,
+      "b": 11808,
+      "u": 0.875,
+      "gain": [
+        0.22,
+        0.25,
+        0.3
+      ],
+      "lift": [
+        4,
+        3,
+        2
+      ]
+    },
+    {
+      "role": "second broken face",
+      "a": 16272,
+      "b": 16854,
+      "stone": true
+    }
+  ],
+  "endIsExclusive": true,
+  "unchangedOutsideAllowedBytes": true,
+  "protected": [
+    "positions",
+    "normals",
+    "all alpha",
+    "eyes and brows",
+    "feet",
+    "remainder of robe",
+    "waist grain atlas and coordinates",
+    "PBR palette image"
+  ]
+}
