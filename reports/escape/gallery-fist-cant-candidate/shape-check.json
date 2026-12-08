@@ -1,0 +1,421 @@
+{
+  "start": "2f7363bae650b2c2f35eac4a84da6ca3002068e6815a64b3e774672634a009f4",
+  "startBytes": 957436,
+  "candidate": "0a531701deb19221540ac4d67c750093f8c4e9b91ee71a5bbba17d9fcde3b50e",
+  "candidateBytes": 957436,
+  "triangles": 5802,
+  "primitives": 1,
+  "cornersAllowed": [
+    10410,
+    11279
+  ],
+  "firstChangedCorner": 10437,
+  "lastChangedCorner": 11279,
+  "movedCorners": 587,
+  "changedBytes": 11965,
+  "underArmTriangles": {
+    "oldWristAndHand": 196,
+    "usedForTheNewHand": 196,
+    "wristToPalm": 27,
+    "rings": 152,
+    "endFace": 17,
+    "spareClosedToAPointInsideTheFist": 0,
+    "forearm": 16,
+    "upperArmAndElbowUntouched": 78
+  },
+  "upperArmCorners": 235,
+  "upperArmCornersFixed": 235,
+  "forearmCorners": 48,
+  "forearmCornersFixed": 48,
+  "wristPoints": 8,
+  "skinTurnedAsAWhole": true,
+  "volumeCm3": {
+    "handSkinWithTheWristClosedForTheSum": 5531.290681489531
+  },
+  "sectionPoints": 19,
+  "plan": {
+    "cantDeg": 20,
+    "size": 1.08,
+    "pivotT": 0.012,
+    "bottom": 0.105,
+    "fingers": [
+      {
+        "name": "little",
+        "high": 0.038,
+        "crest": 0.054
+      },
+      {
+        "name": "ring",
+        "high": 0.043,
+        "crest": 0.06
+      },
+      {
+        "name": "middle",
+        "high": 0.046,
+        "crest": 0.062
+      },
+      {
+        "name": "index",
+        "high": 0.045,
+        "crest": 0.058
+      }
+    ],
+    "grooveDeep": 0.014,
+    "corner": 0.038,
+    "thumb": {
+      "frontShoulder": [
+        0.068,
+        0.18
+      ],
+      "top": [
+        0.05,
+        0.21
+      ],
+      "backShoulder": [
+        0.03,
+        0.2
+      ],
+      "valley": [
+        0.006,
+        0.138
+      ]
+    },
+    "noThumb": {
+      "frontShoulder": [
+        0.04,
+        0.158
+      ],
+      "top": [
+        0.028,
+        0.16
+      ],
+      "backShoulder": [
+        0.016,
+        0.152
+      ],
+      "valley": [
+        0.006,
+        0.138
+      ]
+    },
+    "knuckleCorner": {
+      "inFromBack": 0.008,
+      "v": 0.176,
+      "rise": 0.01
+    },
+    "rings": [
+      {
+        "name": "heel of the palm",
+        "s": 0.605,
+        "front": "palm",
+        "back": 0.056,
+        "knuckle": 0,
+        "valley": 0,
+        "thumb": 0.55,
+        "corner": 0,
+        "slant": false
+      },
+      {
+        "name": "fingertips",
+        "s": 0.622,
+        "front": 0.92,
+        "back": 0.06,
+        "knuckle": 0,
+        "valley": 0,
+        "thumb": 0.9,
+        "corner": 0.3,
+        "slant": false
+      },
+      {
+        "name": "fold of the fingers",
+        "s": 0.728,
+        "front": 1,
+        "back": 0.06,
+        "knuckle": 0.003,
+        "valley": 0,
+        "thumb": 1,
+        "corner": 0.7,
+        "slant": true
+      },
+      {
+        "name": "rounding the end",
+        "s": 0.762,
+        "front": 0.78,
+        "back": 0.057,
+        "knuckle": 0.009,
+        "valley": 0,
+        "thumb": 0.35,
+        "corner": 1,
+        "slant": true
+      },
+      {
+        "name": "end face",
+        "s": 0.776,
+        "front": 0.45,
+        "back": 0.039,
+        "knuckle": 0.006,
+        "valley": 0,
+        "thumb": 0,
+        "corner": 0.6,
+        "slant": true
+      }
+    ],
+    "palm": {
+      "front": 0.034,
+      "frontCorner": 0.028
+    },
+    "slantBack": 0.028,
+    "creaseDeg": 50
+  },
+  "sectionAtTheFoldOfTheFingersM": [
+    {
+      "kind": "corner",
+      "across": 0.0506,
+      "height": 0.105
+    },
+    {
+      "kind": "crest",
+      "across": 0.0738,
+      "height": 0.1184
+    },
+    {
+      "kind": "groove",
+      "across": 0.0666,
+      "height": 0.1428
+    },
+    {
+      "kind": "crest",
+      "across": 0.0949,
+      "height": 0.1573
+    },
+    {
+      "kind": "groove",
+      "across": 0.0886,
+      "height": 0.1842
+    },
+    {
+      "kind": "crest",
+      "across": 0.1133,
+      "height": 0.2017
+    },
+    {
+      "kind": "groove",
+      "across": 0.1036,
+      "height": 0.2317
+    },
+    {
+      "kind": "crest",
+      "across": 0.1261,
+      "height": 0.2493
+    },
+    {
+      "kind": "thumb",
+      "across": 0.1475,
+      "height": 0.2766
+    },
+    {
+      "kind": "thumb",
+      "across": 0.1403,
+      "height": 0.3137
+    },
+    {
+      "kind": "thumb",
+      "across": 0.1163,
+      "height": 0.3109
+    },
+    {
+      "kind": "valley",
+      "across": 0.0691,
+      "height": 0.2569
+    },
+    {
+      "kind": "corner",
+      "across": 0.0268,
+      "height": 0.324
+    },
+    {
+      "kind": "backValley",
+      "across": -0.002,
+      "height": 0.2701
+    },
+    {
+      "kind": "knuckle",
+      "across": -0.0135,
+      "height": 0.2479
+    },
+    {
+      "kind": "backValley",
+      "across": -0.019,
+      "height": 0.2234
+    },
+    {
+      "kind": "knuckle",
+      "across": -0.03,
+      "height": 0.2027
+    },
+    {
+      "kind": "backValley",
+      "across": -0.0349,
+      "height": 0.1798
+    },
+    {
+      "kind": "knuckle",
+      "across": -0.0449,
+      "height": 0.1616
+    }
+  ],
+  "frame": {
+    "elbow": [
+      0.22,
+      0.33
+    ],
+    "along": [
+      0.423,
+      -0.906
+    ],
+    "across": [
+      0.906,
+      0.423
+    ]
+  },
+  "handM": {
+    "before": {
+      "along": [
+        0.49488366266906264,
+        0.7758176479768754
+      ],
+      "across": [
+        -0.037991086277961716,
+        0.09597746586441996
+      ],
+      "height": [
+        0.10499999672174454,
+        0.323904424905777
+      ]
+    },
+    "after": {
+      "along": [
+        0.49488366266906264,
+        0.7774451526832582
+      ],
+      "across": [
+        -0.04795175144433972,
+        0.14746507000565529
+      ],
+      "height": [
+        0.10499999672174454,
+        0.32590165734291077
+      ]
+    }
+  },
+  "onlyPositionsAndNormalsOfTheOldHandTrianglesChanged": true,
+  "coloursUVsAndTexturesUnchanged": true,
+  "everyOtherByteOfTheBufferUnchanged": true,
+  "jsonBoundsUnchanged": true,
+  "layoutSolidHalfSizeM": [
+    1.75,
+    0.35,
+    0.5
+  ],
+  "extentM": {
+    "wholeModelAfter": {
+      "min": [
+        -1.7504128217697144,
+        -0.3499999940395355,
+        -0.5330634713172913
+      ],
+      "max": [
+        1.7631711959838867,
+        0.33565860986709595,
+        0.6583160161972046
+      ]
+    },
+    "underArmBefore": {
+      "min": [
+        0.17195196449756622,
+        -0.238606795668602,
+        -0.3769058585166931
+      ],
+      "max": [
+        0.6117601990699768,
+        0.323904424905777,
+        0.5063186287879944
+      ]
+    },
+    "underArmAfter": {
+      "min": [
+        0.17195196449756622,
+        -0.238606795668602,
+        -0.3617635667324066
+      ],
+      "max": [
+        0.6621296405792236,
+        0.32590165734291077,
+        0.5063186287879944
+      ]
+    }
+  },
+  "reachPastTheLayoutSolidM": {
+    "wholeModelAfter": {
+      "pastMin": [
+        0.00041282176971435547,
+        0,
+        0.03306347131729126
+      ],
+      "pastMax": [
+        0.013171195983886719,
+        0,
+        0.1583160161972046
+      ]
+    },
+    "underArmBefore": {
+      "pastMin": [
+        0,
+        0,
+        0
+      ],
+      "pastMax": [
+        0,
+        0,
+        0.006318628787994385
+      ]
+    },
+    "underArmAfter": {
+      "pastMin": [
+        0,
+        0,
+        0
+      ],
+      "pastMax": [
+        0,
+        0,
+        0.006318628787994385
+      ]
+    }
+  },
+  "handBoxM": {
+    "min": [
+      0.4283488094806671,
+      0.10499999672174454,
+      -0.3617635667324066
+    ],
+    "max": [
+      0.6621296405792236,
+      0.32590165734291077,
+      -0.07978194206953049
+    ]
+  },
+  "roomLeftInsideTheLayoutSolidM": {
+    "low": [
+      2.178348809480667,
+      0.4549999967217445,
+      0.13823643326759338
+    ],
+    "high": [
+      1.0878703594207764,
+      0.02409834265708921,
+      0.5797819420695305
+    ]
+  },
+  "method": "The wrist and hand triangles of the repaired mesh are laid out again as one closed skin, wound outward by construction and joined edge to edge to the eight wrist points of the forearm. The fist is canted about the line of the forearm and the thumb is a lobe of the same skin, parted from the knuckle mass by a valley. Each triangle keeps its colours and UVs; the darker ones go to the faces that look down. The forearm, its wrist points, the pose and every other part are untouched. No picture was made. The game collider is not edited and nothing is installed."
+}
