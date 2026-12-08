@@ -1,19 +1,21 @@
 Decision needed: None
 The build keeps running.
 
-Status 241 · Dec 7, through 9:13 PM MT · Phase 3: graphics quality. I’m keeping the fallen column as the stand-in for the gallery escape. The revised statue hand still doesn’t look like a fist from both player views.
+Status 241 · Dec 7, through 9:22 PM MT · Phase 3: graphics quality. A local keyboard test reached the Blade Bridge’s near ledge without a setback. It started at the Hall of Pillars entrance, not at camp, and stopped before crossing the bridge. The playable build is unchanged.
 
-Quality clock (MEASURED at 8:58 PM MT): 58.89 of 72 hours used; 13.11 hours until graphics review, not release. Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. STATED target: 9/10; minimum: 7/10.
+Quality clock (MEASURED at 8:58 PM MT): 58.89 of 72 hours used; **13.11 hours until graphics review**, not release. No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. The project score, lowest-scoring scene and release ETA are UNKNOWN. The STATED target is 9/10; the minimum is 7/10.
 
-What landed
-- MEASURED — Finger grooves show at the turn, but the palm looks flat. From the aisle, the hand still looks like an upright peg.
-- MEASURED — The mesh check found 25 edges where adjoining faces disagree on which side faces out, versus none before. Gaps show between the fingers.
-- STATED — The keyboard walk started at the Hall entrance with all four mirrors unsolved. No mirror turn or doorway crossing was confirmed on this run.
-- MEASURED — Start and picture checks passed on the complete reference copy, not the latest build. The sound-budget note did not block graphics work.
+## What landed
 
-Attached: 3967 — Fist and Wrist from the Aisle.jpg; 3968 — Fist and Wrist at the Turn.jpg. Earlier hand on the left, revised hand on the right, with the same camera and torch. These are staged player views, not escape footage.
+- MEASURED — Using only keyboard controls after setup, the player aligned all four mirrors. Sunlight reached the seal and the far door opened fully.
+- MEASURED — In the pictured trial, the fist looks like a peg from the aisle. At the turn, grooves show but the palm looks flat.
+- MEASURED — The later repair corrected 25 mismatched edges, closed the thumb opening and joined all eight wrist edges to the forearm. Appearance remains UNKNOWN.
+- MEASURED — The start and picture checks passed on the complete reference copy, not on the latest build.
 
-Phases remaining
+Attached: 3969 — Hall of Pillars: Open Far Door and 3970 — Blade Bridge: Near Ledge show the walk. In 3967 — Fist and Wrist from the Aisle and 3968 — Fist and Wrist at the Turn, the previous hand is on the left and the pictured trial is on the right. Neither side shows the later repair.
+
+## Phases remaining
+
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Complete | Baseline still, rough cut and playable blockout |
@@ -23,11 +25,13 @@ Phases remaining
 | 6 · Full expedition | Pending | Playable review build and full-film preview |
 | 7 · Finish and delivery | Pending | Final cuts, review page and portfolio files |
 
-Open items
-- Close the gaps and shape the knuckles and palm. Keep the arms crossed and preserve room for the player to pass.
-- Check the existing Hall walk against its input trace. The earlier isolated test reached only the near bridge ledge after staged mirror interactions.
-- Test the Hall oil, ramp brazier and pressure stone separately.
-- The full bridge crossing, mask pickup and return to camp in one trip, and play in a physical headset, remain unverified.
+## Open items
 
-Renders / ElevenLabs credits used: two new staged statue frames (STATED); the comparisons reuse the earlier views. No new video, final render or deployment. Audio remains paused; 0 ElevenLabs credits used this update.
-Links: [Play it — unchanged build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Statue comparisons and mesh check](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/36d93b115b9402c46ff925f8df2c6387f9e74a38/reports/escape/gallery-fist-status241/README.md) · [Isolated Hall door test](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/738d65d09ac9de5f45f828cf96e608c094dd2082/reports/pillars/door-status240/README.md) · [Last completed desktop walk from camp](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/a32b4e4ee8034cfed6b1a31bf7ca38be887ab9cf/tools/reports/desktop-route/DESKTOP-ROUTE-ATTEMPT.md)
+- Compare the repaired knuckles and palm from the aisle and turn under the same torch. Keep the fallen column stand-in until walking clearance is verified.
+- Compare the tested doorway change with the current play code before installing it.
+- Test the Hall oil, ramp brazier and pressure stone separately. The oil stayed unlit during this walk.
+- Verify the bridge crossing, mask pickup and return in one trip from camp. Play in a physical headset also remains unverified.
+
+Renders / ElevenLabs credits used: two staged statue frames (STATED) and two stills from the Hall walk (MEASURED). No new video, final render or deployment. Audio remains paused; 0 ElevenLabs credits used this update.
+
+Links: [Play it — unchanged build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Hall walk: recorded inputs and stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/2d23cecd6af28d920a583cb505555e6d213278d0/reports/status-241-hall-walk/report.md) · [Pictured statue trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/36d93b115b9402c46ff925f8df2c6387f9e74a38/reports/escape/gallery-fist-status241/README.md) · [Later hand repair and measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/bdd49b2df068ba3d607093d66a5268d8c96ab03a/reports/escape/gallery-fist-mesh-repair/README.md) · [Earlier walk from camp](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/a32b4e4ee8034cfed6b1a31bf7ca38be887ab9cf/tools/reports/desktop-route/DESKTOP-ROUTE-ATTEMPT.md)
