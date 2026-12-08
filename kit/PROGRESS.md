@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 10:52 PM MT: 59.73/72 hours used; 12.27 until graphics review, not release.
+- Quality run: Dec 7, 11:20 PM MT: 59.82/72 hours used; 12.18 until graphics review, not release.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -23,7 +23,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
   - (31) Keep the column stand-in. Restore the fallen king’s shoulder, match the opposite arm’s proportions and separate thumb from fingers. Recheck both fixed views and passage clearance after revising the sculpt.
-  - (32) Hall torch contact passes isolated tests. Prove the dip and progressive fire in play. Ramp brazier, pressure stone, free-hand mirror turns, successive visible bounces and full mask return remain open.
+  - (32) Hall: record an aimed miss, ignition, spread and restart through ordinary desktop controls. Test tracked torch contact separately. Ramp brazier, pressure stone, successive free-hand mirror bounces and full mask return remain open.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -95,6 +95,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 246: 3979 — Hall: First Flame; 3980 — Hall: Fire on Both Sides; 3981 — Hall: Fire at the Far Door. Fixed-camera room trial; supplied spread values, not a player recording. Originals: `agent/pillars`, `7ead8285`. No new video or installation.
 
 - Status 245: 3977 — Palm-Up King from the Aisle; 3978 — Palm-Up King at the Turn. Both attached. One stationary capture produced two 960×540 frames; no new video. Originals and comparisons: `6c531e61`.
 
@@ -1337,11 +1339,11 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running jobs
 
-One isolated Hall oil-fire test, from flame contact through spread and reset. No full walk, production change or deployment.
+One isolated first-person Hall recording with ordinary desktop controls. No duplicate walk, production change or deployment.
 
 ## Running agents
 
-- `/root/pillars_unit_builder`: Extend the isolated torch-tip contact trial with progressive visible oil fire. Check onset, mid-spread, completion and reset.
+- `/root/pillars_unit_builder`: Record a miss, ignition, spread and restart with ordinary desktop controls. Disclose the checkpoint. No direct handler calls or injected oil state. Checkpoint by 11:36 PM MT; 120-minute limit.
 - `/root/escape_unit_builder`: Burial recording complete. Retain `e2fe3da0` for the desktop carry comparison. A dry-floor drop and pickup remain unverified on camera. No duplicate recording; treatment not installed.
 - `/root/gallery_bay1_blender_builder`: Bronze comparison a1df7c91 retained, uninstalled. Continuous software rendering froze the host; no player-controlled torch comparison. Do not restart the same capture on that host.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
@@ -1386,7 +1388,7 @@ none
 
 ## Last report block
 
-Status 245, Dec 7, 10:52 PM MT: `out/status/status.txt`. Both player-eye stills attached. The saved detour clears the player shape; the arm misses the reference. Keep the column. Hall fire-spread proof remains open.
+Status 246, Dec 7, 11:20 PM MT: `out/status/status.txt`. The desktop handler rejected a miss and ignited on aim. Fire spread over six seconds in simulation. Pictures 3979–3981 show staged room lighting, not a first-person recording. No installation.
 
 ## Push log
 
@@ -5098,7 +5100,19 @@ Status 245, Dec 7, 10:52 PM MT: `out/status/status.txt`. Both player-eye stills 
 - Dec 7, Status 245: Both stationary views compared with S12. Chest band visible; little shoulder, thin arm and indistinct thumb. The torch hand hides the palm at the turn. Keep the column.
 - Dec 7, Status 245: The 8.4 m detour cleared 1,681 positions. Body-edge clearance: scorpion 10.00 cm; king box 25.63 cm; sculpture 31.76 cm. Straight control: 0 before escape, 307 overlaps during escape. Geometry only.
 - Dec 7, Status 245: Attached 3977 and 3978. One stationary capture, no new video or deployment. Hall spread remains isolated. First npm launch failed before ticking; successful delivery tick at 10:52 PM MT. No duplicate tick.
-- Dec 7, 10:55:46 PM MT: compaction, the one-thousand-four-hundred-and-fourth. Record inspection, edits, sync and commit command preceded standalone Part A. Bounded reading followed: 23,434 bytes; four picture checks passed, unblocked. No duplicate tick.
+- Dec 7, after 10:54:29 PM MT: compaction, the one-thousand-four-hundred-and-fourth. Record edits and push launch preceded standalone Part A. No separate bounded reading or picture check.
+- Dec 7, 10:55:46 PM MT: compaction, the one-thousand-four-hundred-and-fifth. Bounded reading: 23,434 bytes; four picture checks passed, unblocked. Previously combined with the preceding entry. No clock tick repeated.
+- Dec 7, 11:13:18 PM MT: compaction, the one-thousand-four-hundred-and-sixth. Waits on a pre-cut read, update and helper check preceded standalone Part A. Bounded reading: 23,483 bytes; four picture checks passed, unblocked.
+- Dec 7, before 11:14:25 PM MT: compaction, the one-thousand-four-hundred-and-seventh. Record edits, synchronization and a GitHub lookup preceded standalone Part A. No separate bounded reading or picture check.
+- Dec 7, 11:14:25 PM MT: compaction, the one-thousand-four-hundred-and-eighth. First call was the bounded reading: 23,466 bytes; four picture checks passed, unblocked. Standalone Part A followed the start gate, clock start, transfers and patch dry-run.
+- Dec 7, before 11:16:54 PM MT: compaction, the one-thousand-four-hundred-and-ninth. Update, Hall picture inspection, helper follow-up and scratch work preceded standalone Part A. No separate bounded reading or picture check.
+- Dec 7, 11:16:54 PM MT: compaction, the one-thousand-four-hundred-and-tenth. Bounded reading ran first: 23,455 bytes; four picture checks passed, unblocked. Standalone Part A followed edits and dependency checks. No repeated start gate or clock tick.
+- Dec 7, after 11:19:10 PM MT: compaction, the one-thousand-four-hundred-and-eleventh. Scratch checks, edits, desktop test, helper status and GitHub checks preceded standalone Part A. No separate bounded reading or picture check.
+- Dec 7, 11:19:19 PM MT: compaction, the one-thousand-four-hundred-and-twelfth. Bounded reading first: 23,486 bytes; four picture checks passed, unblocked. Standalone Part A followed record edits and delivery tick. No repeat check.
+- Dec 7, Status 246: Nine main source files passed the isolated patch check. Aimed miss stayed dark; aimed use ignited at the detected point. Spread reached half at three seconds and effectively full at six. A fresh simulation started unlit.
+- Dec 7, Status 246: Fixed room stills 3979–3981 showed 3, 22 and 42 active flames at supplied progress settings. These are not player footage. Ordinary desktop recording assigned; no installation, new render or audio call.
+- Dec 7, 11:20 PM MT: Status 246 delivery tick added 5.5 minutes. Clock 59.82/72 hours; 12.18 to graphics review. No new walk or deployment.
+- Dec 7, 11:22:15 PM MT: compaction, the one-thousand-four-hundred-and-thirteenth. Record and GitHub checks, edits, sync and tree preparation preceded standalone Part A. Bounded reading: 23,430 bytes; four picture checks passed, unblocked. No duplicate tick.
 
 ## From planning (Dec 1, 2026)
 
