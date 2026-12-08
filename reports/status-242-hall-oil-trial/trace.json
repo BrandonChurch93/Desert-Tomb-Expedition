@@ -1,0 +1,482 @@
+{
+  "kind": "isolated-hall-oil-ignition-trial",
+  "targetCommit": "2081411151dfce502414d89ea6c6616c2fbeb4a5",
+  "desktopReachM": 1.1,
+  "handReachM": 0.35,
+  "cases": [
+    {
+      "caseId": "desktop_keyE_left_trough_near_edge_and_progress",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "walkerStart": [
+          -1.2,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE + stepLiveTicks(idle, 180 + 180 + 60)",
+      "actualActions": [
+        {
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+        }
+      ],
+      "result": {
+        "tick": 420,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 1
+      }
+    },
+    {
+      "caseId": "desktop_click_right_near_trough",
+      "modality": "desktop-canvas-click",
+      "fixture": {
+        "walkerStart": [
+          1.5,
+          -3.5,
+          -34
+        ],
+        "areaId": "4",
+        "torchState": "lit_main"
+      },
+      "inputSummary": "bindDesktopControls canvas click",
+      "actualActions": [
+        {
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_right_near)"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "desktop_keyE_right_far_trough",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "walkerStart": [
+          1.5,
+          -3.5,
+          -46
+        ],
+        "areaId": "4",
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE",
+      "actualActions": [
+        {
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_right_far)"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "desktop_drag_suppressed_does_not_light",
+      "modality": "desktop-drag-suppressed",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls mousedown + mousemove(25,0) + mouseup + click",
+      "actualActions": [],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "desktop_keyE_beyond_reach",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "walkerStart": [
+          -1.1,
+          -3.5,
+          -34
+        ],
+        "areaId": "4",
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE at 1.15 m from left trough",
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "desktop_keyE_none",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "none"
+      },
+      "inputSummary": "bindDesktopControls KeyE (none)",
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "desktop_keyE_unlit_other",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "unlit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE (unlit_other)",
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "desktop_keyE_lit_dropped",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_dropped"
+      },
+      "inputSummary": "bindDesktopControls KeyE (lit_dropped)",
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "desktop_keyE_lit_in_holder",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_in_holder"
+      },
+      "inputSummary": "bindDesktopControls KeyE (lit_in_holder)",
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "desktop_keyE_already_lit",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_other",
+        "preLit": true
+      },
+      "inputSummary": "bindDesktopControls KeyE when already lit (progress=0.5)",
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 0.5
+      }
+    },
+    {
+      "caseId": "desktop_keyE_ramp_outside_pillars",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.475,
+          -27.8
+        ],
+        "areaId": "3",
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE outside Area 4 (ramp_outside_pillars)",
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "desktop_keyE_treasury_outside_pillars",
+      "modality": "desktop-keyboard-KeyE",
+      "fixture": {
+        "walkerStart": [
+          5.2,
+          -3.5,
+          -39.75
+        ],
+        "areaId": "4a",
+        "torchState": "lit_other"
+      },
+      "inputSummary": "bindDesktopControls KeyE outside Area 4 (treasury_outside_pillars)",
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "headset_controller_contacting_hand_left_trough",
+      "modality": "headset-controller-session",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_other"
+      },
+      "inputSummary": "stepSessionFrame left controller grip held + trigger=1 at world [-2.45,-2.95,-29.6]",
+      "actualActions": [
+        {
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+        }
+      ],
+      "result": {
+        "tick": 2,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "headset_controller_opposite_hand_does_not_light",
+      "modality": "headset-controller-session",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_other"
+      },
+      "inputSummary": "stepSessionFrame right(main) controller trigger=1 at trough while lit torch is in other_hand",
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 2,
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "tracked_hand_beyond_reach_right_near",
+      "modality": "tracked-hand-interactLive",
+      "fixture": {
+        "walkerStart": [
+          1.5,
+          -3.5,
+          -34
+        ],
+        "areaId": "4",
+        "torchState": "lit_main"
+      },
+      "inputSummary": "interactLive(main hand at [1.8,-2.9,-34.0], 0.45 m > 0.35 m)",
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "tracked_hand_near_edge_right_near",
+      "modality": "tracked-hand-interactLive",
+      "fixture": {
+        "walkerStart": [
+          1.5,
+          -3.5,
+          -34
+        ],
+        "areaId": "4",
+        "torchState": "lit_main"
+      },
+      "inputSummary": "interactLive(main hand at [1.95,-2.9,-34.0], 0.30 m <= 0.35 m)",
+      "actualActions": [
+        {
+          "action": "light_pillars_oil",
+          "detail": "Lit Hall of Pillars oil trough (oil_trough_right_near)"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "tracked_hand_unlit",
+      "modality": "tracked-hand-interactLive",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "unlit_other",
+        "preLit": false
+      },
+      "inputSummary": "interactLive(other hand @ [-2.35,-2.9,-29.6])",
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0
+      }
+    },
+    {
+      "caseId": "tracked_hand_already_lit",
+      "modality": "tracked-hand-interactLive",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.5,
+          -29.6
+        ],
+        "areaId": "4",
+        "torchState": "lit_other",
+        "preLit": true
+      },
+      "inputSummary": "interactLive(other hand @ [-2.35,-2.9,-29.6])",
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 0.5
+      }
+    },
+    {
+      "caseId": "tracked_hand_outside_room",
+      "modality": "tracked-hand-interactLive",
+      "fixture": {
+        "walkerStart": [
+          -1.9,
+          -3.475,
+          -27.8
+        ],
+        "areaId": "3",
+        "torchState": "lit_other",
+        "preLit": false
+      },
+      "inputSummary": "interactLive(other hand @ [-2.35,-2.9,-29])",
+      "actualActions": [
+        {
+          "action": "none",
+          "detail": "Nothing within reach"
+        }
+      ],
+      "result": {
+        "tick": 0,
+        "pillarsOilLit": false,
+        "pillarsOilFireProgress": 0
+      }
+    }
+  ]
+}

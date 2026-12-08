@@ -1,0 +1,71 @@
+diff --git a/src/walk/live-step.ts b/src/walk/live-step.ts
+index 1c4f8e5..df8ccf8 100644
+--- a/src/walk/live-step.ts
++++ b/src/walk/live-step.ts
+@@ -2,6 +2,7 @@
+ // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
+ // No wall clock and no chance: the state changes from the inputs alone.
+ import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, LAYOUT_AREAS, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
++import { PILLARS_BOUNDS, PILLARS_OIL_TROUGHS, type OilTroughSpec } from '../world/pillars/spec';
+ import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
+ import {
+   ALL_TOOL_IDS,
+@@ -79,6 +80,20 @@ export const TREASURY_CHEST_INTERACT_POS: Vec3 = [
+ export const TREASURY_CHEST_DESKTOP_REACH_M = 1.8;
+ /** Maximum 3D reach from a tracked hand to the hero chest rim/jewel centre (0.25 m half-depth + 0.35 m HAND_REACH_M). */
+ export const TREASURY_CHEST_HAND_REACH_M = 0.6;
++/** Horizontal reach from walker to an Area 4 Hall of Pillars oil trough edge for a desktop press. */
++export const PILLARS_OIL_DESKTOP_REACH_M = 1.1;
++/** Maximum 3D distance from a contacting tracked hand holding the lit torch to an Area 4 oil trough AABB. */
++export const PILLARS_OIL_HAND_REACH_M = HAND_REACH_M;
++
++function distanceToOilTrough(trough: OilTroughSpec, pt: Vec3, use3D: boolean): number {
++  const [cx, cy, cz] = trough.centre;
++  const [sx, sy, sz] = trough.size;
++  const dx = Math.max(cx - sx / 2 - pt[0], 0, pt[0] - (cx + sx / 2));
++  const dz = Math.max(cz - sz / 2 - pt[2], 0, pt[2] - (cz + sz / 2));
++  if (!use3D) return Math.hypot(dx, dz);
++  const dy = Math.max(cy - sy / 2 - pt[1], 0, pt[1] - (cy + sy / 2));
++  return Math.hypot(dx, dy, dz);
++}
+ 
+ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
+   const w = sim.state.walker;
+@@ -253,6 +268,37 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
+     }
+   }
+ 
++  // 5. Area 4 Hall of Pillars oil troughs (SP5 / SP7 / SP14, kit/02-SUBJECT.md & kit/04-LOOK.md):
++  //    a lit, carried torch touching either oil trough (left, right near, or right far) lights the hall oil;
++  //    fire then races round the hall over 6.0 s in stepMechanisms().
++  const insidePillarsRoom = pos.every((v, axis) => v >= PILLARS_BOUNDS.min[axis] && v <= PILLARS_BOUNDS.max[axis]);
++  if (insidePillarsRoom && !s.mechanisms.pillarsOilLit) {
++    const torch = s.tools.inventory.torch;
++    const torchInContactingHand = by
++      ? torch.location === (by.hand === 'main' ? 'main_hand' : 'other_hand')
++      : torch.location === 'main_hand' || torch.location === 'other_hand';
++    if (torch.lit && torchInContactingHand) {
++      const reach = by ? PILLARS_OIL_HAND_REACH_M : PILLARS_OIL_DESKTOP_REACH_M;
++      const probe: Vec3 = by ? by.at : pos;
++      let nearestTrough: OilTroughSpec | null = null;
++      let nearestDist = Infinity;
++      for (const trough of PILLARS_OIL_TROUGHS) {
++        const d = distanceToOilTrough(trough, probe, Boolean(by));
++        if (d <= reach && d < nearestDist) {
++          nearestDist = d;
++          nearestTrough = trough;
++        }
++      }
++      if (nearestTrough) {
++        s.mechanisms.pillarsOilLit = true;
++        return {
++          action: 'light_pillars_oil',
++          detail: `Lit Hall of Pillars oil trough (${nearestTrough.id})`,
++        };
++      }
++    }
++  }
++
+   return { action: 'none', detail: 'Nothing within reach' };
+ }
+ 

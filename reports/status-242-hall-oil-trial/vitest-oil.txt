@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /home/user/workspace/repo/out/work/trial-hall-oil
+
+ ✓ src/walk/pillars-oil-ignition.test.ts (12 tests) 21ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  04:54:44
+   Duration  701ms (transform 307ms, setup 0ms, collect 432ms, tests 21ms, environment 0ms, prepare 59ms)
+
