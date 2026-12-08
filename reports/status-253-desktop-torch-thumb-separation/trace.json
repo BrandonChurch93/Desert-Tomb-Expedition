@@ -1,0 +1,90 @@
+{
+  "url": "http://127.0.0.1:5173/?mode=live&scene=blockout&tier=rough&checkpoint=hall-near-trough",
+  "errors": [],
+  "fixedCameraCheck": true,
+  "useTick": 16,
+  "useEvents": [
+    {
+      "tick": 16,
+      "action": "light_pillars_oil",
+      "detail": "Lit Hall of Pillars oil trough (oil_trough_left)"
+    }
+  ],
+  "baselineCarryTick": 16,
+  "fullHold": {
+    "file": "02-dip-full-hold.png",
+    "tick": 34,
+    "deltaTicksFromUse": 18,
+    "dipAgeS": 0.3,
+    "phase": "hold",
+    "weight": 1,
+    "walker": {
+      "x": -1.55,
+      "y": -3.5,
+      "z": -29.8,
+      "yaw": 1.28,
+      "pitch": -0.79
+    },
+    "camera": {
+      "pos": [
+        -1.55,
+        -1.85,
+        -29.8
+      ],
+      "quat": [
+        -0.30865,
+        0.55121,
+        0.22981,
+        0.74033
+      ],
+      "fov": 42.99566141876367
+    },
+    "oil": {
+      "lit": true,
+      "progress": 0,
+      "origin": [
+        -2.5523963031724812,
+        -2.906,
+        -30.099997398906975
+      ]
+    }
+  },
+  "recovery": {
+    "file": "03-recovery-aimed.png",
+    "tick": 65,
+    "deltaTicksFromUse": 49,
+    "dipAgeS": 0.8167,
+    "phase": "restored",
+    "weight": 0,
+    "walker": {
+      "x": -1.55,
+      "y": -3.5,
+      "z": -29.8,
+      "yaw": 1.28,
+      "pitch": -0.79
+    },
+    "camera": {
+      "pos": [
+        -1.55,
+        -1.85,
+        -29.8
+      ],
+      "quat": [
+        -0.30865,
+        0.55121,
+        0.22981,
+        0.74033
+      ],
+      "fov": 42.99566141876367
+    },
+    "oil": {
+      "lit": true,
+      "progress": 0,
+      "origin": [
+        -2.5523963031724812,
+        -2.906,
+        -30.099997398906975
+      ]
+    }
+  }
+}
