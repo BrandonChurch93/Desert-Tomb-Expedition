@@ -1,0 +1,691 @@
+{
+  "what": "The arm on the aisle side of the fallen figure, corners 10410 to 11279 (290 triangles). Before is the repaired mesh with the raised fist; after is the open hand candidate. Checked by code; no picture was made; not a walk.",
+  "files": {
+    "before": {
+      "sha256": "2f7363bae650b2c2f35eac4a84da6ca3002068e6815a64b3e774672634a009f4",
+      "bytes": 957436
+    },
+    "after": {
+      "sha256": "eb3119e9f3309fc797ac37b647b13201058c981239f2e2c38e78f0e91cdf9298",
+      "bytes": 957436
+    }
+  },
+  "betweenTheTwo": {
+    "bytesDiffering": 19791,
+    "bytesDifferingOutsidePositionsAndNormalsOfTheArm": 0,
+    "jsonPartIdentical": true
+  },
+  "topology": {
+    "before": {
+      "triangles": {
+        "withArea": 288,
+        "degenerate": 2
+      },
+      "wholeArm": {
+        "edges": 438,
+        "sharedRightly": 426,
+        "inconsistent": 0,
+        "open": 12,
+        "sharedByMoreThanTwo": 0
+      },
+      "byPart": {
+        "arm with the raised fist": {
+          "triangles": 288,
+          "edges": 438,
+          "sharedRightly": 426,
+          "inconsistent": 0,
+          "open": 12,
+          "sharedByMoreThanTwo": 0
+        }
+      },
+      "handOnly": {
+        "edges": 0,
+        "sharedRightly": 0,
+        "inconsistent": 0,
+        "open": 0,
+        "sharedByMoreThanTwo": 0
+      },
+      "forearmOnly": {
+        "edges": 0,
+        "sharedRightly": 0,
+        "inconsistent": 0,
+        "open": 0,
+        "sharedByMoreThanTwo": 0
+      },
+      "pieces": [
+        {
+          "faces": 260,
+          "openEdges": 12,
+          "inconsistentEdges": 0,
+          "closedAndWoundOneWay": false,
+          "volumeCm3": null
+        },
+        {
+          "faces": 28,
+          "openEdges": 0,
+          "inconsistentEdges": 0,
+          "closedAndWoundOneWay": true,
+          "volumeCm3": 305.3593327930763
+        }
+      ],
+      "facesWoundAgainstTheirStoredNormals": 1,
+      "folds": {
+        "sharpestTurnDeg": 142.3552324817099,
+        "edgesTurningMoreThan120Deg": 2,
+        "ofThoseRidges": 1,
+        "ofThoseValleys": 1,
+        "where": [
+          "arm with the raised fist"
+        ],
+        "thinnestTriangleMm": 7.735836448668251
+      }
+    },
+    "after": {
+      "triangles": {
+        "withArea": 290,
+        "degenerate": 0
+      },
+      "wholeArm": {
+        "edges": 435,
+        "sharedRightly": 435,
+        "inconsistent": 0,
+        "open": 0,
+        "sharedByMoreThanTwo": 0
+      },
+      "byPart": {
+        "upper arm": {
+          "triangles": 48,
+          "edges": 80,
+          "sharedRightly": 80,
+          "inconsistent": 0,
+          "open": 0,
+          "sharedByMoreThanTwo": 0
+        },
+        "shoulder end": {
+          "triangles": 8,
+          "edges": 16,
+          "sharedRightly": 16,
+          "inconsistent": 0,
+          "open": 0,
+          "sharedByMoreThanTwo": 0
+        },
+        "forearm": {
+          "triangles": 48,
+          "edges": 80,
+          "sharedRightly": 80,
+          "inconsistent": 0,
+          "open": 0,
+          "sharedByMoreThanTwo": 0
+        },
+        "finger": {
+          "triangles": 104,
+          "edges": 161,
+          "sharedRightly": 161,
+          "inconsistent": 0,
+          "open": 0,
+          "sharedByMoreThanTwo": 0
+        },
+        "palm": {
+          "triangles": 38,
+          "edges": 68,
+          "sharedRightly": 68,
+          "inconsistent": 0,
+          "open": 0,
+          "sharedByMoreThanTwo": 0
+        },
+        "thumb": {
+          "triangles": 26,
+          "edges": 41,
+          "sharedRightly": 41,
+          "inconsistent": 0,
+          "open": 0,
+          "sharedByMoreThanTwo": 0
+        },
+        "wrist to palm": {
+          "triangles": 18,
+          "edges": 36,
+          "sharedRightly": 36,
+          "inconsistent": 0,
+          "open": 0,
+          "sharedByMoreThanTwo": 0
+        }
+      },
+      "handOnly": {
+        "edges": 283,
+        "sharedRightly": 283,
+        "inconsistent": 0,
+        "open": 0,
+        "sharedByMoreThanTwo": 0
+      },
+      "forearmOnly": {
+        "edges": 80,
+        "sharedRightly": 80,
+        "inconsistent": 0,
+        "open": 0,
+        "sharedByMoreThanTwo": 0
+      },
+      "pieces": [
+        {
+          "faces": 290,
+          "openEdges": 0,
+          "inconsistentEdges": 0,
+          "closedAndWoundOneWay": true,
+          "volumeCm3": 6588.512518041023
+        }
+      ],
+      "facesWoundAgainstTheirStoredNormals": 0,
+      "folds": {
+        "sharpestTurnDeg": 172.04231407678935,
+        "edgesTurningMoreThan120Deg": 3,
+        "ofThoseRidges": 0,
+        "ofThoseValleys": 3,
+        "where": [
+          "finger"
+        ],
+        "thinnestTriangleMm": 6.5158479219470875
+      }
+    }
+  },
+  "crossings": {
+    "before": {
+      "armWithItself": {
+        "pairs": 67,
+        "byParts": {
+          "arm with the raised fist with arm with the raised fist": 67
+        }
+      },
+      "armWithTheRestOfTheModel": {
+        "pairs": 194,
+        "byPartOfTheArm": {
+          "arm with the raised fist": {
+            "body, head, robe and spalls": 124,
+            "the other arm": 70
+          }
+        }
+      },
+      "forearmAndHandWithTheRestOfTheModel": 0,
+      "note": "Pairs of faces. Pairs that share a corner are left out; faces that only touch are not counted."
+    },
+    "after": {
+      "armWithItself": {
+        "pairs": 0,
+        "byParts": {}
+      },
+      "armWithTheRestOfTheModel": {
+        "pairs": 32,
+        "byPartOfTheArm": {
+          "upper arm": {
+            "body, head, robe and spalls": 32
+          }
+        }
+      },
+      "forearmAndHandWithTheRestOfTheModel": 0,
+      "note": "Pairs of faces. Pairs that share a corner are left out; faces that only touch are not counted."
+    }
+  },
+  "floorAndBodyContact": {
+    "before": {
+      "floorM": -0.35,
+      "floor": {
+        "arm with the raised fist": {
+          "lowestAboveTheFloorMm": 111.39,
+          "placesWithin5MmOfTheFloor": 0,
+          "placesUnderTheFloor": 0,
+          "places": 153
+        }
+      },
+      "cornersToTheRestOfTheModel": {
+        "arm with the raised fist": {
+          "leastDistanceFromItsCornersToTheRestOfTheModelMm": 0.6,
+          "nearestIs": "body, head, robe and spalls"
+        }
+      },
+      "note": "Distances are from the corners of the arm, not from every place on its faces; crossings are counted apart."
+    },
+    "after": {
+      "floorM": -0.35,
+      "floor": {
+        "upper arm": {
+          "lowestAboveTheFloorMm": 84.05,
+          "placesWithin5MmOfTheFloor": 0,
+          "placesUnderTheFloor": 0,
+          "places": 32
+        },
+        "shoulder end": {
+          "lowestAboveTheFloorMm": 160.76,
+          "placesWithin5MmOfTheFloor": 0,
+          "placesUnderTheFloor": 0,
+          "places": 9
+        },
+        "forearm": {
+          "lowestAboveTheFloorMm": 41.54,
+          "placesWithin5MmOfTheFloor": 0,
+          "placesUnderTheFloor": 0,
+          "places": 32
+        },
+        "finger": {
+          "lowestAboveTheFloorMm": 2,
+          "placesWithin5MmOfTheFloor": 5,
+          "placesUnderTheFloor": 0,
+          "places": 58
+        },
+        "palm": {
+          "lowestAboveTheFloorMm": 2,
+          "placesWithin5MmOfTheFloor": 5,
+          "placesUnderTheFloor": 0,
+          "places": 30
+        },
+        "thumb": {
+          "lowestAboveTheFloorMm": 16,
+          "placesWithin5MmOfTheFloor": 0,
+          "placesUnderTheFloor": 0,
+          "places": 16
+        },
+        "wrist to palm": {
+          "lowestAboveTheFloorMm": 31,
+          "placesWithin5MmOfTheFloor": 0,
+          "placesUnderTheFloor": 0,
+          "places": 18
+        }
+      },
+      "cornersToTheRestOfTheModel": {
+        "upper arm": {
+          "leastDistanceFromItsCornersToTheRestOfTheModelMm": 1,
+          "nearestIs": "body, head, robe and spalls"
+        },
+        "shoulder end": {
+          "leastDistanceFromItsCornersToTheRestOfTheModelMm": 39.4,
+          "nearestIs": "body, head, robe and spalls"
+        },
+        "forearm": {
+          "leastDistanceFromItsCornersToTheRestOfTheModelMm": 26.5,
+          "nearestIs": "body, head, robe and spalls"
+        },
+        "finger": {
+          "leastDistanceFromItsCornersToTheRestOfTheModelMm": 96.9,
+          "nearestIs": "body, head, robe and spalls"
+        },
+        "palm": {
+          "leastDistanceFromItsCornersToTheRestOfTheModelMm": 113.7,
+          "nearestIs": "body, head, robe and spalls"
+        },
+        "thumb": {
+          "leastDistanceFromItsCornersToTheRestOfTheModelMm": 113.7,
+          "nearestIs": "body, head, robe and spalls"
+        },
+        "wrist to palm": {
+          "leastDistanceFromItsCornersToTheRestOfTheModelMm": 88,
+          "nearestIs": "body, head, robe and spalls"
+        }
+      },
+      "note": "Distances are from the corners of the arm, not from every place on its faces; crossings are counted apart."
+    }
+  },
+  "envelope": {
+    "before": {
+      "layoutSolidHalfSizeM": [
+        1.75,
+        0.35,
+        0.5
+      ],
+      "armBoxM": {
+        "min": [
+          0.17195196449756622,
+          -0.238606795668602,
+          -0.3769058585166931
+        ],
+        "max": [
+          0.6117601990699768,
+          0.323904424905777,
+          0.5063186287879944
+        ]
+      },
+      "wholeModelBoxM": {
+        "min": [
+          -1.7504128217697144,
+          -0.3499999940395355,
+          -0.5330634713172913
+        ],
+        "max": [
+          1.7631711959838867,
+          0.33565860986709595,
+          0.6583160161972046
+        ]
+      },
+      "armPastTheLayoutSolidM": {
+        "low": [
+          0,
+          0,
+          0
+        ],
+        "high": [
+          0,
+          0,
+          0.006318628787994385
+        ]
+      },
+      "wholeModelPastTheLayoutSolidM": {
+        "low": [
+          0.00041282176971435547,
+          0,
+          0.03306347131729126
+        ],
+        "high": [
+          0.013171195983886719,
+          0,
+          0.1583160161972046
+        ]
+      },
+      "armTopAboveTheFloorM": 0.673904424905777,
+      "slicesAlongTheBody": [
+        {
+          "xFromM": -1.75,
+          "xToM": -1.5,
+          "wholeModelReachTowardTheAisleM": 0.2592,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": -1.5,
+          "xToM": -1.25,
+          "wholeModelReachTowardTheAisleM": 0.2991,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": -1.25,
+          "xToM": -1,
+          "wholeModelReachTowardTheAisleM": 0.334,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": -1,
+          "xToM": -0.75,
+          "wholeModelReachTowardTheAisleM": 0.3643,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": -0.75,
+          "xToM": -0.5,
+          "wholeModelReachTowardTheAisleM": 0.369,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": -0.5,
+          "xToM": -0.25,
+          "wholeModelReachTowardTheAisleM": 0.3417,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": -0.25,
+          "xToM": 0,
+          "wholeModelReachTowardTheAisleM": 0.5432,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": 0,
+          "xToM": 0.25,
+          "wholeModelReachTowardTheAisleM": 0.6465,
+          "armReachTowardTheAisleM": 0.4274,
+          "armTopAboveTheFloorM": 0.3748
+        },
+        {
+          "xFromM": 0.25,
+          "xToM": 0.5,
+          "wholeModelReachTowardTheAisleM": 0.5063,
+          "armReachTowardTheAisleM": 0.5063,
+          "armTopAboveTheFloorM": 0.6366
+        },
+        {
+          "xFromM": 0.5,
+          "xToM": 0.75,
+          "wholeModelReachTowardTheAisleM": 0.5066,
+          "armReachTowardTheAisleM": 0.4824,
+          "armTopAboveTheFloorM": 0.6739
+        },
+        {
+          "xFromM": 0.75,
+          "xToM": 1,
+          "wholeModelReachTowardTheAisleM": 0.4849,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": 1,
+          "xToM": 1.25,
+          "wholeModelReachTowardTheAisleM": 0.3504,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": 1.25,
+          "xToM": 1.5,
+          "wholeModelReachTowardTheAisleM": 0.6412,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": 1.5,
+          "xToM": 1.75,
+          "wholeModelReachTowardTheAisleM": 0.6583,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        }
+      ]
+    },
+    "after": {
+      "layoutSolidHalfSizeM": [
+        1.75,
+        0.35,
+        0.5
+      ],
+      "armBoxM": {
+        "min": [
+          -0.5322868824005127,
+          -0.3479999899864197,
+          0.3295973241329193
+        ],
+        "max": [
+          0.6192646026611328,
+          -0.0807608962059021,
+          0.4928300678730011
+        ]
+      },
+      "wholeModelBoxM": {
+        "min": [
+          -1.7504128217697144,
+          -0.3499999940395355,
+          -0.5330634713172913
+        ],
+        "max": [
+          1.7631711959838867,
+          0.33565860986709595,
+          0.6583160161972046
+        ]
+      },
+      "armPastTheLayoutSolidM": {
+        "low": [
+          0,
+          0,
+          0
+        ],
+        "high": [
+          0,
+          0,
+          0
+        ]
+      },
+      "wholeModelPastTheLayoutSolidM": {
+        "low": [
+          0.00041282176971435547,
+          0,
+          0.03306347131729126
+        ],
+        "high": [
+          0.013171195983886719,
+          0,
+          0.1583160161972046
+        ]
+      },
+      "armTopAboveTheFloorM": 0.2692391037940979,
+      "slicesAlongTheBody": [
+        {
+          "xFromM": -1.75,
+          "xToM": -1.5,
+          "wholeModelReachTowardTheAisleM": 0.2592,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": -1.5,
+          "xToM": -1.25,
+          "wholeModelReachTowardTheAisleM": 0.2991,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": -1.25,
+          "xToM": -1,
+          "wholeModelReachTowardTheAisleM": 0.334,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": -1,
+          "xToM": -0.75,
+          "wholeModelReachTowardTheAisleM": 0.3643,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": -0.75,
+          "xToM": -0.5,
+          "wholeModelReachTowardTheAisleM": 0.4567,
+          "armReachTowardTheAisleM": 0.4567,
+          "armTopAboveTheFloorM": 0.0651
+        },
+        {
+          "xFromM": -0.5,
+          "xToM": -0.25,
+          "wholeModelReachTowardTheAisleM": 0.4928,
+          "armReachTowardTheAisleM": 0.4928,
+          "armTopAboveTheFloorM": 0.0898
+        },
+        {
+          "xFromM": -0.25,
+          "xToM": 0,
+          "wholeModelReachTowardTheAisleM": 0.5432,
+          "armReachTowardTheAisleM": 0.4775,
+          "armTopAboveTheFloorM": 0.1407
+        },
+        {
+          "xFromM": 0,
+          "xToM": 0.25,
+          "wholeModelReachTowardTheAisleM": 0.6465,
+          "armReachTowardTheAisleM": 0.4832,
+          "armTopAboveTheFloorM": 0.1719
+        },
+        {
+          "xFromM": 0.25,
+          "xToM": 0.5,
+          "wholeModelReachTowardTheAisleM": 0.4782,
+          "armReachTowardTheAisleM": 0.4782,
+          "armTopAboveTheFloorM": 0.2355
+        },
+        {
+          "xFromM": 0.5,
+          "xToM": 0.75,
+          "wholeModelReachTowardTheAisleM": 0.5066,
+          "armReachTowardTheAisleM": 0.4404,
+          "armTopAboveTheFloorM": 0.2692
+        },
+        {
+          "xFromM": 0.75,
+          "xToM": 1,
+          "wholeModelReachTowardTheAisleM": 0.4849,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": 1,
+          "xToM": 1.25,
+          "wholeModelReachTowardTheAisleM": 0.3504,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": 1.25,
+          "xToM": 1.5,
+          "wholeModelReachTowardTheAisleM": 0.6412,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        },
+        {
+          "xFromM": 1.5,
+          "xToM": 1.75,
+          "wholeModelReachTowardTheAisleM": 0.6583,
+          "armReachTowardTheAisleM": null,
+          "armTopAboveTheFloorM": null
+        }
+      ]
+    }
+  },
+  "cellsAtTheRecordedCameras": {
+    "note": "960 by 540 cells, drawn by code from the model alone with both sides, nearest surface kept. Hands, torch and room are not in this count. Numbers only.",
+    "before": {
+      "aisle approach": {
+        "modelCells": 27073,
+        "armSeenFromOutside": 2121,
+        "armSeenFromInside": 0,
+        "handSeenFromOutside": 0,
+        "restOfModelSeenFromOutside": 24913,
+        "restOfModelSeenFromInside": 39,
+        "handBoxCells": null
+      },
+      "side route": {
+        "modelCells": 36456,
+        "armSeenFromOutside": 3804,
+        "armSeenFromInside": 7,
+        "handSeenFromOutside": 0,
+        "restOfModelSeenFromOutside": 32550,
+        "restOfModelSeenFromInside": 95,
+        "handBoxCells": null
+      }
+    },
+    "after": {
+      "aisle approach": {
+        "modelCells": 28161,
+        "armSeenFromOutside": 1528,
+        "armSeenFromInside": 0,
+        "handSeenFromOutside": 344,
+        "restOfModelSeenFromOutside": 26594,
+        "restOfModelSeenFromInside": 39,
+        "handBoxCells": {
+          "left": 378,
+          "top": 374,
+          "wide": 33,
+          "high": 19
+        }
+      },
+      "side route": {
+        "modelCells": 36989,
+        "armSeenFromOutside": 1993,
+        "armSeenFromInside": 0,
+        "handSeenFromOutside": 350,
+        "restOfModelSeenFromOutside": 34901,
+        "restOfModelSeenFromInside": 95,
+        "handBoxCells": {
+          "left": 227,
+          "top": 371,
+          "wide": 35,
+          "high": 17
+        }
+      }
+    }
+  }
+}

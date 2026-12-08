@@ -1,0 +1,720 @@
+{
+  "start": "2f7363bae650b2c2f35eac4a84da6ca3002068e6815a64b3e774672634a009f4",
+  "startBytes": 957436,
+  "candidate": "eb3119e9f3309fc797ac37b647b13201058c981239f2e2c38e78f0e91cdf9298",
+  "candidateBytes": 957436,
+  "triangles": 5802,
+  "primitives": 1,
+  "cornersAllowed": [
+    10410,
+    11279
+  ],
+  "firstChangedCorner": 10410,
+  "lastChangedCorner": 11279,
+  "movedCorners": 870,
+  "changedBytes": 19791,
+  "armTriangles": {
+    "old": 290,
+    "usedForTheNewArm": 290,
+    "spare": 0,
+    "byPart": {
+      "shoulder end": 8,
+      "upper arm": 48,
+      "forearm": 48,
+      "wrist to palm": 18,
+      "palm": 38,
+      "finger": 104,
+      "thumb": 26
+    }
+  },
+  "skin": {
+    "edges": 435,
+    "places": 147,
+    "everyEdgeSharedByExactlyTwoFaces": true,
+    "onePiece": true,
+    "facesTurnedToAgreeWithTheirNeighbours": 140,
+    "turnedAsAWhole": true,
+    "volumeCm3": 6588.512518041017
+  },
+  "plan": {
+    "arm": [
+      {
+        "name": "shoulder end, seated in the flank",
+        "c": [
+          0.6,
+          -0.135,
+          0.385
+        ],
+        "a": 0.06,
+        "b": 0.06
+      },
+      {
+        "name": "upper arm",
+        "c": [
+          0.46,
+          -0.165,
+          0.41
+        ],
+        "a": 0.056,
+        "b": 0.056
+      },
+      {
+        "name": "above the elbow",
+        "c": [
+          0.31,
+          -0.2,
+          0.43
+        ],
+        "a": 0.052,
+        "b": 0.052
+      },
+      {
+        "name": "elbow",
+        "c": [
+          0.17,
+          -0.222,
+          0.437
+        ],
+        "a": 0.05,
+        "b": 0.048
+      },
+      {
+        "name": "forearm",
+        "c": [
+          -0.03,
+          -0.246,
+          0.435
+        ],
+        "a": 0.046,
+        "b": 0.04
+      },
+      {
+        "name": "lower forearm",
+        "c": [
+          -0.2,
+          -0.262,
+          0.427
+        ],
+        "a": 0.04,
+        "b": 0.032
+      },
+      {
+        "name": "wrist",
+        "c": [
+          -0.3,
+          -0.286,
+          0.42
+        ],
+        "a": 0.036,
+        "b": 0.025
+      }
+    ],
+    "sides": 8,
+    "palm": {
+      "middleZ": 0.41,
+      "cup": [
+        0,
+        0.004,
+        0.006,
+        0.004,
+        0
+      ],
+      "sections": [
+        {
+          "name": "heel",
+          "x": -0.335,
+          "y": -0.303,
+          "wide": 0.088,
+          "thick": 0.032,
+          "cup": 1
+        },
+        {
+          "name": "middle",
+          "x": -0.385,
+          "y": -0.318,
+          "wide": 0.098,
+          "thick": 0.032,
+          "cup": 1
+        },
+        {
+          "name": "knuckles",
+          "x": -0.435,
+          "thick": 0.024,
+          "wide": 0.1,
+          "cup": 0,
+          "restOnFloor": 0.002,
+          "back": [
+            0.012,
+            0.005,
+            0,
+            0,
+            0.004
+          ]
+        }
+      ]
+    },
+    "fingers": {
+      "scale": [
+        0.78,
+        0.95,
+        1,
+        0.93
+      ],
+      "lengths": [
+        0.046,
+        0.034,
+        0.028
+      ],
+      "riseDeg": [
+        8,
+        30,
+        56
+      ],
+      "halfWide": [
+        0.0095,
+        0.0092,
+        0.008
+      ],
+      "thick": [
+        0.022,
+        0.02,
+        0.016
+      ]
+    },
+    "thumb": [
+      {
+        "c": [
+          -0.372,
+          -0.297,
+          0.472
+        ],
+        "dir": [
+          -0.45,
+          0.25,
+          0.85
+        ],
+        "a": 0.017,
+        "b": 0.013
+      },
+      {
+        "c": [
+          -0.398,
+          -0.283,
+          0.48
+        ],
+        "dir": [
+          -0.8,
+          0.4,
+          0.35
+        ],
+        "a": 0.012,
+        "b": 0.011
+      },
+      {
+        "c": [
+          -0.424,
+          -0.268,
+          0.478
+        ],
+        "dir": [
+          -0.85,
+          0.5,
+          0.1
+        ],
+        "a": 0.009,
+        "b": 0.009
+      }
+    ],
+    "creaseDeg": 50
+  },
+  "floorM": -0.35,
+  "lowestPointOfTheArmAboveTheFloorM": 0.0020000100135803,
+  "onlyPositionsAndNormalsOfTheArmChanged": true,
+  "coloursUVsTexturesAndMaterialUnchanged": true,
+  "jsonUnchanged": true,
+  "jsonBoundsUnchanged": true,
+  "layoutSolidHalfSizeM": [
+    1.75,
+    0.35,
+    0.5
+  ],
+  "extentM": {
+    "wholeModelBefore": {
+      "min": [
+        -1.7504128217697144,
+        -0.3499999940395355,
+        -0.5330634713172913
+      ],
+      "max": [
+        1.7631711959838867,
+        0.33565860986709595,
+        0.6583160161972046
+      ]
+    },
+    "wholeModelAfter": {
+      "min": [
+        -1.7504128217697144,
+        -0.3499999940395355,
+        -0.5330634713172913
+      ],
+      "max": [
+        1.7631711959838867,
+        0.33565860986709595,
+        0.6583160161972046
+      ]
+    },
+    "armBefore": {
+      "min": [
+        0.17195196449756622,
+        -0.238606795668602,
+        -0.3769058585166931
+      ],
+      "max": [
+        0.6117601990699768,
+        0.323904424905777,
+        0.5063186287879944
+      ]
+    },
+    "armAfter": {
+      "min": [
+        -0.5322868824005127,
+        -0.3479999899864197,
+        0.3295973241329193
+      ],
+      "max": [
+        0.6192646026611328,
+        -0.0807608962059021,
+        0.4928300678730011
+      ]
+    },
+    "byPart": {
+      "shoulder end": {
+        "min": [
+          0.5847001671791077,
+          -0.18923909962177277,
+          0.3295973241329193
+        ],
+        "max": [
+          0.6192646026611328,
+          -0.0807608962059021,
+          0.44040268659591675
+        ]
+      },
+      "upper arm": {
+        "min": [
+          0.163774311542511,
+          -0.2659459114074707,
+          0.3295973241329193
+        ],
+        "max": [
+          0.6152998208999634,
+          -0.0807608962059021,
+          0.4832251965999603
+        ]
+      },
+      "forearm": {
+        "min": [
+          -0.30632665753364563,
+          -0.3084622025489807,
+          0.3866659700870514
+        ],
+        "max": [
+          0.1762256920337677,
+          -0.178054079413414,
+          0.4832251965999603
+        ]
+      },
+      "wrist to palm": {
+        "min": [
+          -0.33500000834465027,
+          -0.3190000057220459,
+          0.3659999966621399
+        ],
+        "max": [
+          -0.2936733365058899,
+          -0.26353779435157776,
+          0.45399999618530273
+        ]
+      },
+      "palm": {
+        "min": [
+          -0.4350000023841858,
+          -0.3479999899864197,
+          0.36000001430511475
+        ],
+        "max": [
+          -0.33500000834465027,
+          -0.28700000047683716,
+          0.46000000834465027
+        ]
+      },
+      "finger": {
+        "min": [
+          -0.5322868824005127,
+          -0.3479999899864197,
+          0.36000001430511475
+        ],
+        "max": [
+          -0.4230000078678131,
+          -0.28491145372390747,
+          0.46000000834465027
+        ]
+      },
+      "thumb": {
+        "min": [
+          -0.4295603632926941,
+          -0.33399999141693115,
+          0.45399999618530273
+        ],
+        "max": [
+          -0.33500000834465027,
+          -0.2602289319038391,
+          0.4928300678730011
+        ]
+      }
+    }
+  },
+  "reachPastTheLayoutSolidM": {
+    "wholeModelAfter": {
+      "pastMin": [
+        0.00041282176971435547,
+        0,
+        0.03306347131729126
+      ],
+      "pastMax": [
+        0.013171195983886719,
+        0,
+        0.1583160161972046
+      ]
+    },
+    "armBefore": {
+      "pastMin": [
+        0,
+        0,
+        0
+      ],
+      "pastMax": [
+        0,
+        0,
+        0.006318628787994385
+      ]
+    },
+    "armAfter": {
+      "pastMin": [
+        0,
+        0,
+        0
+      ],
+      "pastMax": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "roomLeftInsideTheLayoutSolidM": {
+    "low": [
+      1.2177131175994873,
+      0.0020000100135803,
+      0.8295973241329193
+    ],
+    "high": [
+      1.1307353973388672,
+      0.4307608962059021,
+      0.007169932126998901
+    ]
+  },
+  "partOfEachOldTriangle": {
+    "10410": "upper arm",
+    "10413": "shoulder end",
+    "10416": "upper arm",
+    "10419": "forearm",
+    "10422": "forearm",
+    "10425": "upper arm",
+    "10428": "finger",
+    "10431": "finger",
+    "10434": "palm",
+    "10437": "thumb",
+    "10440": "finger",
+    "10443": "finger",
+    "10446": "thumb",
+    "10449": "finger",
+    "10452": "finger",
+    "10455": "finger",
+    "10458": "palm",
+    "10461": "upper arm",
+    "10464": "forearm",
+    "10467": "finger",
+    "10470": "finger",
+    "10473": "forearm",
+    "10476": "upper arm",
+    "10479": "shoulder end",
+    "10482": "finger",
+    "10485": "finger",
+    "10488": "finger",
+    "10491": "shoulder end",
+    "10494": "upper arm",
+    "10497": "upper arm",
+    "10500": "finger",
+    "10503": "forearm",
+    "10506": "finger",
+    "10509": "forearm",
+    "10512": "finger",
+    "10515": "upper arm",
+    "10518": "wrist to palm",
+    "10521": "forearm",
+    "10524": "upper arm",
+    "10527": "thumb",
+    "10530": "finger",
+    "10533": "shoulder end",
+    "10536": "forearm",
+    "10539": "upper arm",
+    "10542": "finger",
+    "10545": "forearm",
+    "10548": "shoulder end",
+    "10551": "thumb",
+    "10554": "forearm",
+    "10557": "forearm",
+    "10560": "upper arm",
+    "10563": "wrist to palm",
+    "10566": "upper arm",
+    "10569": "finger",
+    "10572": "thumb",
+    "10575": "forearm",
+    "10578": "finger",
+    "10581": "palm",
+    "10584": "thumb",
+    "10587": "finger",
+    "10590": "thumb",
+    "10593": "palm",
+    "10596": "finger",
+    "10599": "thumb",
+    "10602": "upper arm",
+    "10605": "upper arm",
+    "10608": "thumb",
+    "10611": "thumb",
+    "10614": "palm",
+    "10617": "finger",
+    "10620": "finger",
+    "10623": "palm",
+    "10626": "finger",
+    "10629": "forearm",
+    "10632": "finger",
+    "10635": "upper arm",
+    "10638": "wrist to palm",
+    "10641": "palm",
+    "10644": "palm",
+    "10647": "upper arm",
+    "10650": "finger",
+    "10653": "upper arm",
+    "10656": "thumb",
+    "10659": "finger",
+    "10662": "finger",
+    "10665": "palm",
+    "10668": "palm",
+    "10671": "upper arm",
+    "10674": "wrist to palm",
+    "10677": "wrist to palm",
+    "10680": "upper arm",
+    "10683": "finger",
+    "10686": "palm",
+    "10689": "forearm",
+    "10692": "finger",
+    "10695": "finger",
+    "10698": "finger",
+    "10701": "upper arm",
+    "10704": "upper arm",
+    "10707": "forearm",
+    "10710": "forearm",
+    "10713": "palm",
+    "10716": "finger",
+    "10719": "upper arm",
+    "10722": "finger",
+    "10725": "upper arm",
+    "10728": "finger",
+    "10731": "finger",
+    "10734": "finger",
+    "10737": "thumb",
+    "10740": "upper arm",
+    "10743": "palm",
+    "10746": "finger",
+    "10749": "finger",
+    "10752": "thumb",
+    "10755": "finger",
+    "10758": "thumb",
+    "10761": "upper arm",
+    "10764": "finger",
+    "10767": "palm",
+    "10770": "finger",
+    "10773": "finger",
+    "10776": "palm",
+    "10779": "wrist to palm",
+    "10782": "finger",
+    "10785": "finger",
+    "10788": "finger",
+    "10791": "thumb",
+    "10794": "wrist to palm",
+    "10797": "wrist to palm",
+    "10800": "palm",
+    "10803": "finger",
+    "10806": "shoulder end",
+    "10809": "forearm",
+    "10812": "upper arm",
+    "10815": "upper arm",
+    "10818": "forearm",
+    "10821": "thumb",
+    "10824": "finger",
+    "10827": "finger",
+    "10830": "upper arm",
+    "10833": "upper arm",
+    "10836": "palm",
+    "10839": "finger",
+    "10842": "finger",
+    "10845": "forearm",
+    "10848": "palm",
+    "10851": "forearm",
+    "10854": "forearm",
+    "10857": "forearm",
+    "10860": "thumb",
+    "10863": "finger",
+    "10866": "palm",
+    "10869": "finger",
+    "10872": "palm",
+    "10875": "finger",
+    "10878": "wrist to palm",
+    "10881": "palm",
+    "10884": "palm",
+    "10887": "forearm",
+    "10890": "finger",
+    "10893": "thumb",
+    "10896": "thumb",
+    "10899": "forearm",
+    "10902": "forearm",
+    "10905": "forearm",
+    "10908": "finger",
+    "10911": "finger",
+    "10914": "thumb",
+    "10917": "upper arm",
+    "10920": "upper arm",
+    "10923": "wrist to palm",
+    "10926": "palm",
+    "10929": "palm",
+    "10932": "forearm",
+    "10935": "finger",
+    "10938": "palm",
+    "10941": "finger",
+    "10944": "finger",
+    "10947": "forearm",
+    "10950": "finger",
+    "10953": "finger",
+    "10956": "upper arm",
+    "10959": "finger",
+    "10962": "finger",
+    "10965": "forearm",
+    "10968": "finger",
+    "10971": "wrist to palm",
+    "10974": "finger",
+    "10977": "wrist to palm",
+    "10980": "finger",
+    "10983": "wrist to palm",
+    "10986": "finger",
+    "10989": "finger",
+    "10992": "palm",
+    "10995": "forearm",
+    "10998": "wrist to palm",
+    "11001": "forearm",
+    "11004": "finger",
+    "11007": "finger",
+    "11010": "upper arm",
+    "11013": "upper arm",
+    "11016": "palm",
+    "11019": "finger",
+    "11022": "finger",
+    "11025": "shoulder end",
+    "11028": "finger",
+    "11031": "finger",
+    "11034": "finger",
+    "11037": "forearm",
+    "11040": "finger",
+    "11043": "palm",
+    "11046": "palm",
+    "11049": "thumb",
+    "11052": "upper arm",
+    "11055": "forearm",
+    "11058": "thumb",
+    "11061": "forearm",
+    "11064": "finger",
+    "11067": "palm",
+    "11070": "finger",
+    "11073": "finger",
+    "11076": "upper arm",
+    "11079": "palm",
+    "11082": "forearm",
+    "11085": "thumb",
+    "11088": "finger",
+    "11091": "forearm",
+    "11094": "forearm",
+    "11097": "finger",
+    "11100": "upper arm",
+    "11103": "forearm",
+    "11106": "upper arm",
+    "11109": "palm",
+    "11112": "finger",
+    "11115": "palm",
+    "11118": "forearm",
+    "11121": "finger",
+    "11124": "upper arm",
+    "11127": "palm",
+    "11130": "forearm",
+    "11133": "forearm",
+    "11136": "forearm",
+    "11139": "finger",
+    "11142": "thumb",
+    "11145": "forearm",
+    "11148": "forearm",
+    "11151": "upper arm",
+    "11154": "upper arm",
+    "11157": "finger",
+    "11160": "wrist to palm",
+    "11163": "finger",
+    "11166": "finger",
+    "11169": "finger",
+    "11172": "finger",
+    "11175": "upper arm",
+    "11178": "palm",
+    "11181": "thumb",
+    "11184": "forearm",
+    "11187": "wrist to palm",
+    "11190": "finger",
+    "11193": "forearm",
+    "11196": "palm",
+    "11199": "finger",
+    "11202": "finger",
+    "11205": "finger",
+    "11208": "finger",
+    "11211": "palm",
+    "11214": "forearm",
+    "11217": "thumb",
+    "11220": "upper arm",
+    "11223": "finger",
+    "11226": "upper arm",
+    "11229": "finger",
+    "11232": "forearm",
+    "11235": "finger",
+    "11238": "finger",
+    "11241": "upper arm",
+    "11244": "finger",
+    "11247": "wrist to palm",
+    "11250": "finger",
+    "11253": "upper arm",
+    "11256": "upper arm",
+    "11259": "upper arm",
+    "11262": "finger",
+    "11265": "shoulder end",
+    "11268": "palm",
+    "11271": "finger",
+    "11274": "wrist to palm",
+    "11277": "finger"
+  },
+  "method": "The 290 triangles of the arm on the aisle side are laid out again as one closed skin: a shoulder end seated in the flank, upper arm, elbow, forearm, wrist and an open hand on its back with four curled fingers and a thumb. Each triangle keeps its colours and UVs; the darker ones go to the faces that look down. Every other part is untouched. No picture was made. The game collider and the layout are not edited and nothing is installed."
+}
