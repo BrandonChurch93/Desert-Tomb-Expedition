@@ -12,8 +12,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 8, 2:04 AM MT: 60.94/72 hours used; 11.06 until graphics review, not release.
-- Build time (measured separately): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 95.09 hours.
+- Quality run: Dec 8, 2:21 AM MT: 61.22/72 hours used; 10.78 until graphics review, not release.
+- Build time (measured separately): Phase 0, 3.47 hours; Phase 2, 1.07 hours; Phase 3, 95.38 hours.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -24,7 +24,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
   - (31) Keep the column stand-in. Restore the fallen king’s shoulder, match the opposite arm’s proportions and separate thumb from fingers. Recheck both fixed views and passage clearance after revising the sculpt.
-  - (32) Hall: check the revised grip and oil ignition together in one rendered desktop interaction before installation. Improve far-fingertip visibility if needed; keep the restored carry pose. Fix crossed flames separately.
+  - (32) Hall: stage visible spread along the oil channel. Check near and far flames and lights against the ignition point before installation; keep carry recovery. Fix the crossed flame shape separately.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -97,6 +97,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
+- Status 255: 4000–4003 — oil before use, hand at full dip, return to carry, same view at 2.45 seconds. One continuous desktop trial; the last two pictures are identical. [Original stills and trace](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/ad43cf8ea08a71b4dcd7e066698e4b7f23973e68/reports/status-255-hall-combined). Prior comparisons: 3998, 3999, 3997 (silent), 3977 (trial king), 3951 (installed column) and separate approved Look Pick.
 - Status 254: 3998 — Thumb at the Lowest Hold; 3999 — Torch Back in Carry. Matched Hall visual trial; not the combined input-and-render test. [Original stills and capture trace](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/035e400b35dd9556592438b98ccd075d9f0302c5/reports/status-253-desktop-torch-thumb-separation).
 - Status 253: prior Hall trial 3994–3997 (aim, full hold, carry, silent clip); prior Gallery 3977/3978 (aisle and turn); separate approved Look Pick. No imagery from the Chromium input test.
 - Status 252: 3982 and 3983 (earlier Hall miss and first flame), 3986 (earlier sampled silent clip), 3977 and 3978 (uninstalled Gallery king), separate approved Look Pick. No new capture of the input revision.
@@ -807,11 +808,11 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last successful status tick: `node tools/clock.mjs --status` (the project's clock command).
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 8, 2026, 2:04 AM MT
-- Quality hours: 60.94 used of 72; 11.06 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 8, 2026, 2:21 AM MT
+- Quality hours: 61.22 used of 72; 10.78 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 95.09.
-- Status 254: the single closing tick added 15.7 minutes. The 72-hour checkpoint is for graphics review, not release.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 95.38.
+- Status 255: the single successful closing tick added 17.1 minutes. The 72-hour checkpoint is for graphics review, not release.
 ```
 
 ## Phases
@@ -1315,7 +1316,7 @@ none
 ## Open items
 
 - Gallery: keep the sand, gilding and column. Check entrance sand in play; repair the fallen king’s shoulder, forearm and fingers before replacing the stand-in.
-- Hall: thumb now crosses the wrap at full hold; far fingertips remain narrow. Grip and ignition passed together in code, not in a combined rendered run. Keep staging; fix crossed flames separately.
+- Hall: desktop ignition, dip and recovery work together. Flames switch on along the whole trough; make them follow the live spread. Far fingers remain narrow. No installation.
 - Check headset grip, restart, ramp brazier, pressure stone, successive mirror reflections, and dry-ground mask pickup and carry to camp.
 - Fetch main only; preserve originals and unpushed work. No large build or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
@@ -1350,10 +1351,11 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running jobs
 
-No Hall job running. The matched grip comparison and isolated grip-and-ignition tests are complete. The next Hall step is the combined rendered interaction, not a repeat of either separate test.
+Hall: code-only spread repair and tests on the existing worker. No duplicate capture or production installation.
 
 ## Running agents
 
+- `/root/pillars_unit_builder`: stage numeric spread in the Hall renderer and its local lights; test unlit, contact, partial, full, repeat and reset. No new render or installation. Limit 120 minutes; heartbeat 20 minutes.
 - `/root/escape_unit_builder`: Burial recording complete. Retain `e2fe3da0` for the desktop carry comparison. A dry-floor drop and pickup remain unverified on camera. No duplicate recording; treatment not installed.
 - `/root/gallery_bay1_blender_builder`: Bronze comparison a1df7c91 retained, uninstalled. Continuous software rendering froze the host; no player-controlled torch comparison. Do not restart the same capture on that host.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
@@ -1398,7 +1400,7 @@ none
 
 ## Last report block
 
-Status 254: `out/status/status.txt`. Thumb clearer at full hold; recovery visually unchanged. Grip and ignition passed 71 tests together. Combined rendered interaction not proved; private build unchanged. Pictures 3998 and 3999.
+Status 255: `out/status/status.txt`. Desktop use lights the oil; hand dips and recovers. The visible fire does not advance with the simulation. Pictures 4000–4003. No installation or deployment.
 
 ## Push log
 
@@ -5226,6 +5228,22 @@ Status 254: `out/status/status.txt`. Thumb clearer at full hold; recovery visual
 - Dec 8, 2:04 AM MT: Status 254 closing tick added 15.7 minutes. Gate: 14 passes, one note, no failures; all 23 pictures matched. 60.94/72 hours used, 11.06 to review. New Hall stills 3998 and 3999.
 - Dec 8, before 2:05:19 AM MT: compaction, the one-thousand-four-hundred-and-eighty-seventh. Standalone Part A followed Status 254 record preparation. No bounded check or exact reading time was recorded before the next cut.
 - Dec 8, 2:05:19 AM MT: compaction, the one-thousand-four-hundred-and-eighty-eighth. Date then bounded reader; four picture checks passed, unblocked, 23,519 bytes. Standalone Part A followed push initiation. The automatic asset list was not another cut.
+- Dec 8, before 2:11:48 AM MT: compaction, the one-thousand-four-hundred-and-eighty-ninth. Standalone Part A read at wake-up; no bounded picture result or exact reading time before the next cut.
+- Dec 8, 2:11:48 AM MT: compaction, the one-thousand-four-hundred-and-ninetieth. The bounded reading followed an update; four picture checks passed, unblocked, 23,523 bytes. Standalone Part A followed the Hall brief. No new cut for the asset list.
+- Dec 8, before 2:14:08 AM MT: compaction, the one-thousand-four-hundred-and-ninety-first. Work and the opening check preceded standalone Part A. No bounded result or exact standalone time was recorded before the next cut.
+- Dec 8, 2:14:08 AM MT: compaction, the one-thousand-four-hundred-and-ninety-second. Date then bounded Part A and live sections; four picture checks passed, unblocked, 23,614 bytes. No standalone first call. The automatic list was not another cut.
+- Dec 8, before 2:16:49 AM MT: compaction, the one-thousand-four-hundred-and-ninety-third. Record correction and publication reading preceded standalone Part A. No bounded result or exact reading time recorded before the next cut.
+- Dec 8, 2:16:49 AM MT: compaction, the one-thousand-four-hundred-and-ninety-fourth. Date then bounded reading; four picture checks passed, unblocked, 23,694 bytes. Standalone Part A followed the worker check. No new cut for the asset list.
+- Dec 8, before 2:19:14 AM MT: compaction, the one-thousand-four-hundred-and-ninety-fifth. Record edits, sync, 2:18 publication reading, source checks and worker message preceded standalone Part A. No bounded result or exact standalone time was recorded.
+- Dec 8, 2:19:14 AM MT: compaction, the one-thousand-four-hundred-and-ninety-sixth. Date then bounded reading: four picture checks passed, unblocked, 23,731 bytes. Standalone Part A followed attachment preparation, by 2:20:24. The automatic list was not a cut.
+- Dec 8, from 2:20:24 AM MT: compaction, the one-thousand-four-hundred-and-ninety-seventh. Records, branch and source checks, attachment preparation and successful clock preceded standalone Part A. No bounded result or exact reading time recorded.
+- Dec 8, 2:21:36 AM MT: compaction, the one-thousand-four-hundred-and-ninety-eighth. Date then bounded reading; four picture checks passed, unblocked, 23,748 bytes. Standalone Part A followed the returned pictures and next brief, by 2:23:06. No second opening gate.
+- Dec 8, Status 255: matched seven trial source blobs. Fixed camera and feet; one oil use, full dip at 0.267 seconds, carry back at 0.817. No page errors. Four new stills, 4000–4003.
+- Dec 8, Status 255: renderer receives only lit/unlit. Recovery and 2.45-second frames match byte-for-byte while simulated spread advances from 13.6% to 40.8%. Stage progressive flames and their lights next. No installation, deployment or audio spend.
+- Dec 8, 2:21 AM MT: Status 255 ledger advanced once, 17.1 minutes. Gate: 14 passes, one note, no failures; all 23 approved pictures matched. 61.22/72 hours used; 10.78 to review, not release.
+- Dec 8, from 2:23:06 AM MT: compaction, the one-thousand-four-hundred-and-ninety-ninth. Live records and main checked first; report edits, sync and attachment preparation preceded standalone Part A. No separate bounded result or exact standalone time recorded.
+- Dec 8, 2:24:44 AM MT: compaction, the one-thousand-five-hundredth. Date then bounded reading; four picture checks passed, unblocked, 23,695 bytes. Standalone Part A followed report sync, staging attempt and attachment start, by 2:26:06. No second clock tick.
+- Dec 8, 2:27:21 AM MT: compaction, the one-thousand-five-hundred-and-first. First call collected existing attachments. Standalone Part A followed staging, before the bounded reading; four picture checks passed, unblocked, 23,740 bytes. No new cut for the asset list.
 
 ## From planning (Dec 1, 2026)
 
