@@ -1,39 +1,33 @@
 Decision needed: None
 The build keeps running.
 
-Status 242 · Dec 7, through 9:48 PM MT · Phase 3: graphics quality. The fallen column stays as the stand-in in the playable gallery. From the aisle, the fallen king’s repaired fist still looks like a peg.
+Status 243 · Dec 7, 10:05 PM MT · Phase 3: graphics quality. The fallen column stays as the stand-in. The raised hand is not going into the playable gallery.
 
-Quality clock (MEASURED at 9:42 PM MT): 58.89 of 72 hours used; **13.11 hours until graphics review**, not release. The STATED target is 9/10, minimum 7/10. No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. The project score, lowest-scoring scene and release date are UNKNOWN.
+Quality clock (MEASURED): 59.27 of 72 hours used; 12.73 hours until graphics review, not release. The target is 9/10, minimum 7/10 (STATED). No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. Project score, lowest-scoring scene and release date: UNKNOWN.
 
-## What landed
+What landed:
+- MEASURED by eye: From the aisle the revised hand looks like two points. At the corner it looks like a grooved block without a distinct thumb.
+- The approved reference shows why: the foreground king’s arm rests beside him, palm up, fingers loosely curled. That pose is now being modeled.
+- MEASURED in code: the Hall simulates six seconds of oil spread, but switches both flames and all trough lights on together. No spreading fire was filmed.
+- MEASURED: all four picture checks passed on the reference copy. Its earlier start check passed, but the result could not be saved to disk.
 
-- MEASURED by eye — Closing the finger gaps makes the fist look more solid at the turn, but the thumb and knuckles still blend together.
-- MEASURED — A lit torch within reach left both the Hall oil and the ramp brazier unlit.
-- MEASURED — Neither stepping on the pressure stone nor pressing it with the pry bar fired darts. All four intended actions failed in staged tests.
-- MEASURED — The doorway trial permits mirror turns with both hands occupied and expects no reflected beam until the fourth mirror. It stays out.
+Attached: 3974 — Turned Hand from the Aisle; 3975 — Turned Hand at the Corner; 3976 — Turned Hand in Detail. Earlier hand on the left, revision on the right; the detail is cropped from the aisle view.
 
-Attached: 3971 — Repaired Fist from the Aisle; 3972 — Repaired Fist at the Turn; 3973 — Repaired Fist: Turn Detail. Each shows the earlier hand on the left and the repair on the right.
-
-## Phases remaining
-
+Phases remaining:
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Complete | Baseline still, rough cut and playable blockout |
-| 3 · Graphics look sample | In progress | Gallery stills beside their references, plus gallery and character-motion clips |
+| 3 · Graphics look sample | In progress | Gallery stills against references and character-motion clips |
 | 4 · Remaining rooms, creature and tools | Pending | Each compared with its visual target |
 | 5 · Sound | Paused at your request | Sound samplers when you resume audio |
 | 6 · Full expedition | Pending | Playable review build and full-film preview |
 | 7 · Finish and delivery | Pending | Final cuts, review page and portfolio files |
 
-## Open items
+Open items:
+- Check the relaxed hand’s wrist and floor contact, then its shape from player height and room to walk past it.
+- Test actual torch-tip contact, not just a button press, across desktop, tracked hand and controller. Verify visible spread separately.
+- Fix the ramp brazier and pressure stone. The mirror puzzle still needs a free-hand check and a visible reflection after each correct turn.
+- The staged Hall walk reached the near bridge ledge, not the far side. The full mask return and physical-headset play remain unverified.
 
-- Reshape the thumb and lower edge so the fist reads from the aisle. Check walking clearance before replacing the column.
-- Fix Hall oil ignition first; test desktop and tracked-hand inputs separately. The ramp brazier and pressure stone still need fixes.
-- Require a free hand to turn a mirror, and show each new bounce of sunlight as the player aligns it.
-- Verify the bridge crossing, mask pickup and return in one trip from camp. Physical-headset play remains unverified.
-
-Checks (MEASURED): five negative controls passed because nothing activated; that does not establish working gameplay. The start and picture checks passed on the reference copy, but a full disk prevented saving their receipt.
-
-Renders / ElevenLabs credits used: two staged stills (STATED); the hand detail is a crop, not another render. No new video, final render or deployment. Audio remains paused; 0 new ElevenLabs credits.
-
-Links: [Play it — unchanged build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Gallery comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/8d0e070233a3bc6d9901e51e8accd41ed4cf920e/reports/escape/gallery-fist-repair-status242/README.md) · [Hall and ramp test results](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/fb901778eebc427463643fcd3573a88a7e63f778/reports/status-242-input-tests/report.md) · [Doorway trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/2081411151dfce502414d89ea6c6616c2fbeb4a5/reports/pillars/door-status240/hall-door-trial.patch)
+Renders / ElevenLabs: two staged stills and one detail crop; no new video, final render, installation or deployment. Zero ElevenLabs credits used this turn.
+Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Gallery comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/373fcdd2b2ce821a4ab7f6a7174577c5208b6b18/reports/escape/gallery-fist-cant-status243/README.md) · [Approved escape reference](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/753884fc87d9d6863f721d810681b8d368031ec1/references/approved/Desert%20Tomb%20Expedition%20-%20SR3%2012%20Escape%20Inside%20B%20-%202720x1530.png) · [Hall renderer](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/753884fc87d9d6863f721d810681b8d368031ec1/src/world/pillars/index.ts) · [Torch input trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/4e14827370b450a166553645b8a42dbb559ad74a/reports/status-242-hall-oil-trial/report.md).
