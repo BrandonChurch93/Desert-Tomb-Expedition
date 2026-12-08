@@ -1,17 +1,17 @@
 Decision needed: None
 The build keeps running.
 
-Status 243 · Dec 7, 10:05 PM MT · Phase 3: graphics quality. The fallen column stays as the stand-in. The raised hand is not going into the playable gallery.
+Status 244 · Dec 7, 10:23 PM MT · Phase 3: graphics quality. The fallen column stays in the playable gallery. The palm-up king is ready for inspection, not installation.
 
-Quality clock (MEASURED): 59.27 of 72 hours used; 12.73 hours until graphics review, not release. The target is 9/10, minimum 7/10 (STATED). No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. Project score, lowest-scoring scene and release date: UNKNOWN.
+Quality clock (MEASURED): 59.57 of 72 hours used; 12.43 hours until graphics review, not release. The target is 9/10, minimum 7/10 (STATED). No unit has been scored: 0 clear, 0 parked, 0 Accepted by Brandon. Project score, lowest-scoring scene and release date: UNKNOWN.
 
 What landed:
-- MEASURED by eye: From the aisle the revised hand looks like two points. At the corner it looks like a grooved block without a distinct thumb.
-- The approved reference shows why: the foreground king’s arm rests beside him, palm up, fingers loosely curled. That pose is now being modeled.
-- MEASURED in code: the Hall simulates six seconds of oil spread, but switches both flames and all trough lights on together. No spreading fire was filmed.
-- MEASURED: all four picture checks passed on the reference copy. Its earlier start check passed, but the result could not be saved to disk.
+- MEASURED on the model: The arm’s highest point fell from 67.4 to 26.9 cm. The wrist has no open edges; palm and fingers sit 2 mm above the floor.
+- Beside the hip, the model reaches 15.1 cm farther toward the aisle than the raised-fist version. That measures the pose, not room to walk.
+- MEASURED in isolated tests: Aimed desktop use and simulated hand or controller flame-tip contact lit the oil. The wrist or shaft alone did not.
+- The torch trial passed all 16 input tests, up from 10; 62 existing checks also passed. It is not installed or tested on a headset.
 
-Attached: 3974 — Turned Hand from the Aisle; 3975 — Turned Hand at the Corner; 3976 — Turned Hand in Detail. Earlier hand on the left, revision on the right; the detail is cropped from the aisle view.
+Attached: Fallen King — Palm-Up Candidate; Fallen King and Hall Torch — Status 244 Measurements. No new player-view stills or video; the earlier fist pictures were not resent.
 
 Phases remaining:
 | Phase | State | What you receive |
@@ -24,10 +24,10 @@ Phases remaining:
 | 7 · Finish and delivery | Pending | Final cuts, review page and portfolio files |
 
 Open items:
-- Check the relaxed hand’s wrist and floor contact, then its shape from player height and room to walk past it.
-- Test actual torch-tip contact, not just a button press, across desktop, tracked hand and controller. Verify visible spread separately.
-- Fix the ramp brazier and pressure stone. The mirror puzzle still needs a free-hand check and a visible reflection after each correct turn.
-- The staged Hall walk reached the near bridge ledge, not the far side. The full mask return and physical-headset play remain unverified.
+- Compare the palm, fingers and shoulder with the reference from the aisle and corner. Test the narrowest passage with the player’s actual collision shape.
+- Show the torch dipping and the flame traveling from contact. The Hall currently switches both flames and all trough lights on together.
+- Fix the ramp brazier and pressure stone. Show the reflection reaching the next mirror after each free-hand turn.
+- The staged Hall walk reached the near bridge ledge. The full return with the mask and physical-headset play remain unverified.
 
-Renders / ElevenLabs: two staged stills and one detail crop; no new video, final render, installation or deployment. Zero ElevenLabs credits used this turn.
-Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Gallery comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/373fcdd2b2ce821a4ab7f6a7174577c5208b6b18/reports/escape/gallery-fist-cant-status243/README.md) · [Approved escape reference](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/753884fc87d9d6863f721d810681b8d368031ec1/references/approved/Desert%20Tomb%20Expedition%20-%20SR3%2012%20Escape%20Inside%20B%20-%202720x1530.png) · [Hall renderer](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/753884fc87d9d6863f721d810681b8d368031ec1/src/world/pillars/index.ts) · [Torch input trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/4e14827370b450a166553645b8a42dbb559ad74a/reports/status-242-hall-oil-trial/report.md).
+Renders / ElevenLabs: No new render, video, installation or deployment. Zero ElevenLabs credits used this turn.
+Links: [Play it](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [King geometry measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/215c40aa79b6c3a8072b47d0615027ca1432d7da/reports/escape/gallery-open-hand-candidate/geometry-check.json) · [Approved escape reference](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/753884fc87d9d6863f721d810681b8d368031ec1/references/approved/Desert%20Tomb%20Expedition%20-%20SR3%2012%20Escape%20Inside%20B%20-%202720x1530.png) · [Hall torch trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/8418d088a4798d1e8b5ac19518248db4ea9c9252/reports/status-243-hall-oil-contact-trial/report.md).
