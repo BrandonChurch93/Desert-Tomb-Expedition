@@ -5084,6 +5084,7 @@ Status 244, Dec 7, 10:23 PM MT: `out/status/status.txt`. Palm-up model and measu
 - Dec 7, Status 244: geometry matched 215c40aa. All 36 edges incident on 18 wrist-area triangles rightly shared; arm crossings 67→0, upper-arm/flank 32. Palm and fingers 2 mm above floor. Beside hips, sampled reach increased 15.11 cm; walking clearance unmeasured.
 - Dec 7, Status 244: 8418d088 saved logs: 10/16 contact cases passed before, 16/16 after, plus 62 existing checks. No filmed dip, moving spread or physical-headset proof. Both helpers finished without installation.
 - Dec 7, Status 244: model and note attached from verified copies. No new player image or video, no earlier pictures resent. Status clock counted 18.0 minutes once: 59.57/72 used, 12.43 until graphics review.
+- Dec 7, 10:26:09 PM MT: compaction, the one-thousand-three-hundred-and-ninety-fourth. Record correction, sync and push preceded standalone Part A. Bounded reading: 23,612 bytes; four picture checks passed, unblocked. No second tick or attachments.
 
 ## From planning (Dec 1, 2026)
 
