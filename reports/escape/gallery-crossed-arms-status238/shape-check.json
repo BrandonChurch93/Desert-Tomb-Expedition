@@ -1,0 +1,45 @@
+{
+  "baseline": "97404ab6c33bc2c08de9ece1018eb634130b33dd88ba3988ff8c253f39d5af1e",
+  "candidate": "4b0b0b33030ed0992096d9e09cec5f72f419103411683ab2ebcd85dfc17df1aa",
+  "triangles": 5802,
+  "primitives": 1,
+  "rows": [
+    {
+      "name": "over arm",
+      "triangles": 290,
+      "movedCorners": 725,
+      "fixedCorners": 145,
+      "rearCornersAnchored": 64,
+      "maxLiftM": 0.12253892421722412,
+      "maxHeadwardM": 0.1380000114440918,
+      "minJac": 1,
+      "maxNormErr": 4.21732790911733e-8
+    },
+    {
+      "name": "under arm",
+      "triangles": 290,
+      "movedCorners": 720,
+      "fixedCorners": 150,
+      "rearCornersAnchored": 82,
+      "maxLiftM": 0.052270472049713135,
+      "maxHeadwardM": 0.12199997901916504,
+      "minJac": 1,
+      "maxNormErr": 3.647312885046716e-8
+    }
+  ],
+  "bounds": {
+    "min": [
+      -1.7504128217697144,
+      -0.3499999940395355,
+      -0.5330634713172913
+    ],
+    "max": [
+      1.7631711959838867,
+      0.33565860986709595,
+      0.6583160161972046
+    ]
+  },
+  "geometryOutsideArmsUnchanged": true,
+  "allMaterialAndTextureBytesUnchanged": true,
+  "method": "Smooth local forward bend toward opposing shoulders and unequal lift at the crossing. Normals transformed by inverse-transpose Jacobian. Horizontal footprint is not claimed identical; the game collider is not edited."
+}

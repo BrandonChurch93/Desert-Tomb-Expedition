@@ -12,7 +12,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: answered
-- Quality run: Dec 7, 6:29 PM MT: 57.78/72 hours used; 14.22 until graphics review, not release.
+- Quality run: Dec 7, 6:42 PM MT: 58.00/72 hours used; 14.00 until graphics review, not release.
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
@@ -22,7 +22,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
   - (11) Separate the right fingers from the near claw during a swing and the fallen rear legs from shadow. Verify dry-floor mask recovery, both grips, torch ignition, oil, key, lid, slab and blade timing.
-  - (31) Keep the column installed. Separate the fallen king’s crossed arms from its chest. Verify the gallery turn in one player-controlled run from camp to the mask and back, without a seeded restart.
+  - (31) Keep the column installed. Separate the lower wrist against the chest at aisle distance. Inspect missing ramp interactions. Verify the gallery turn on the existing camp–mask–return trip; no second run.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film uncapped. Compare entrance sand in ordinary firelit play. Check gallery flame and dust timing separately from artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -94,6 +94,8 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 `AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
+
+- Status 238: WIP 3960–3962. Earlier arms left; revised right. Upper arm clearer at the turn, both still blend from the aisle. Detail enlarges the same turn. Column remains installed. `reports/escape/gallery-crossed-arms-status238/media/`.
 
 - Status 237: WIP 3957–3959. Torchlit aisle and turn: earlier finish left, revised right. Third comparison: same revised king, illumination off then on. Cheek clearer; arms still blend. Staged views only. `reports/escape/gallery-held-flame-status237/media/`.
 
@@ -777,10 +779,10 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 7, 2026, 6:29 PM MT
-- Quality hours: 57.78 used of 72; 14.22 left until review. The clock is running.
+Quality clock of Desert Tomb Expedition, Dec 7, 2026, 6:42 PM MT
+- Quality hours: 58.00 used of 72; 14.00 left until review. The clock is running.
 - Project score and lowest unit: unjudged. Aim 9, minimum 7. Quality check: answered.
-- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 91.93.
+- Measured build hours: Phase 0: 3.47; Phase 2: 1.07; Phase 3: 92.15.
 - One tick this wake. The 72 hours are the graphics-review allowance, not a release deadline.
 ```
 
@@ -1332,7 +1334,7 @@ None.
 - `/root/king6_mpfb_figure_builder`: Retain canyon R12 d1d15287. No repeat sweep or installation.
 - `/root/king3_mpfb_figure_builder`: R43 hand-contact report 1b0c49c2 retained. Do not install hand motion that changes the silhouette without closing the fingers around the rods.
 - `/root/gallery_architecture_builder`: Gallery R41A: machine unavailable, work 68274d3b and proof af83d65d retained. Fault recorded. Do not start a duplicate render.
-- `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
+- `/root/headset_session_builder`: One rendered desktop trip, through the tomb door; two ramp interactions missed, neither blocking passage. Collect further milestones or obstruction. No second run or physical headset claim.
 - `/root/king8_mpfb_figure_builder`: Retain R50 for player-height comparison; not accepted.
 - `/root/king4_mpfb_figure_builder`: Retained for burial R20. Original and shorter mask-reveal timing await a matched film comparison on an eligible machine. Do not retry on the unchanged worker.
 
@@ -1367,7 +1369,7 @@ none
 
 ## Last report block
 
-Status 237, Dec 7 at 6:36 PM MT: `out/status/status.txt`. Staged held-torch comparison: face clearer; crossed arms still indistinct. The column stays installed. Graphics: 57.78/72 hours; 14.22 until review.
+Status 238, Dec 7, through 6:57 PM MT: `out/status/status.txt`. Upper forearm clearer at turn; lower wrist indistinct from aisle. Column installed. Desktop trip passed two unresponsive ramp interactions. Graphics: 58.00/72 hours; 14.00 until review.
 
 ## Push log
 
@@ -4938,6 +4940,21 @@ Status 237, Dec 7 at 6:36 PM MT: `out/status/status.txt`. Staged held-torch comp
 - Dec 7, Status 237: five staged frames. Four wall fires, two real hand meshes, one mounted flame and no backup light. At the turn, 8,207/8,270 selected king pixels brightened. The crossed arms remain indistinct. Column unchanged.
 - Dec 7, after 6:36 PM MT: compaction, the one-thousand-two-hundred-and-seventy-eighth. Record repairs, publication reading, capture collection, three picture views, git synchronization, update and report edits preceded standalone Part A. Independent bounded picture check: UNKNOWN.
 - Dec 7, 6:36–6:38 PM MT: compaction, the one-thousand-two-hundred-and-seventy-ninth. Four picture checks passed, unblocked, 23,393/24,000 bytes. Time, bounded reading, update, log edit, verification, attachment copies, staging and push initiation preceded standalone Part A. Asset listing was not a cut.
+- Dec 7, 6:38–6:41 PM MT: compaction, the one-thousand-two-hundred-and-eightieth. Publication reading, git work, attachments and Status 237 delivery preceded standalone Part A at the next wake. Independent bounded picture check: UNKNOWN.
+- Dec 7, 6:41–6:44 PM MT: compaction, the one-thousand-two-hundred-and-eighty-first. Time, bounded reading (four picture checks passed, unblocked, 23,478/24,000 bytes), update, record edit, source checks, gate correction and clock preceded standalone Part A. The asset listing was not a cut.
+- Dec 7, 6:44–6:45 PM MT: compaction, the one-thousand-two-hundred-and-eighty-second. Helper assignment, update, attempted then successful log repair and sculpture test preceded standalone Part A. Independent bounded picture check: UNKNOWN.
+- Dec 7, from 6:45 PM MT: compaction, the one-thousand-two-hundred-and-eighty-third. Time, bounded reading (four picture checks passed, unblocked, 23,653/24,000 bytes), update, log edit, fixture work and capture launch preceded standalone Part A. The asset listing was not a cut.
+- Dec 7, 6:46 PM MT: compaction, the one-thousand-two-hundred-and-eighty-fourth. Record inspection, capture poll, log edit and attempted publish reading preceded standalone Part A. Picture check UNKNOWN: command expired; not repeated.
+- Dec 7, after 6:46 PM MT: compaction, the one-thousand-two-hundred-and-eighty-fifth. Polls, an update and record reads preceded standalone Part A; its result was collected later. Picture check UNKNOWN: no independent check started.
+- Dec 7, by 6:51 PM MT: compaction, the one-thousand-two-hundred-and-eighty-sixth. Previous reading collected first; check and polls preceded this cut’s standalone Part A. Picture check UNKNOWN: command expired. No clock tick or capture repeated.
+- Dec 7, by 6:52 PM MT: compaction, the one-thousand-two-hundred-and-eighty-seventh. Polls, record reading, update, log edit, publication reading, helper query and three picture views preceded standalone Part A. Independent bounded picture check: UNKNOWN.
+- Dec 7, 6:52–6:54 PM MT: compaction, the one-thousand-two-hundred-and-eighty-eighth. Time, bounded reading (four picture checks passed, unblocked, 23,714/24,000 bytes), log edit, update, checks, fetch, helper correspondence and attachment copies preceded standalone Part A. No second clock tick.
+- Dec 7, Status 238: start check 14 passes, no failures, one note; 23 approved pictures matched. The single 6:42 PM MT clock tick added 13.2 minutes. Graphics: 58.00/72 hours; 14.00 until review.
+- Dec 7, Status 238: two arm shells reshaped, same finish and lights. Four matched staged frames. Upper forearm clearer at turn; aisle still indistinct. Keep column installed. No deployment, video or paid call.
+- Dec 7, Status 238: rendered desktop run reports camp pickups, ignition, canyon gap and tomb slab lowering by 6:53:41 PM MT. Excerpt transfer failed; milestone text received. No mask, return, headset claim or duplicate run.
+- Dec 7, after 6:55 PM MT: compaction, the one-thousand-two-hundred-and-eighty-ninth. Update, log edit, publication reading, helper mail, checks and report edits preceded standalone Part A. Independent bounded picture check: UNKNOWN.
+- Dec 7, 6:55–6:57 PM MT: compaction, the one-thousand-two-hundred-and-ninetieth. Time, bounded reading (four picture checks passed, unblocked, 23,527/24,000 bytes), update, record edits, verification and git sync checks preceded standalone Part A. No second clock or capture.
+- Dec 7, Status 238: runner reports slab fully down, threshold crossed; ramp brazier and dart stone did not respond at their marked stops. Walked past on the left with zero setbacks. Not a completed expedition.
 
 ## From planning (Dec 1, 2026)
 

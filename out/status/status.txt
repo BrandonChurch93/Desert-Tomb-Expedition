@@ -1,27 +1,27 @@
 Decision needed: None
 The build keeps running.
 
-Status 237 (Dec 7, 6:36 PM MT): Phase 3 graphics, in progress. The fallen king remains a trial; the column is still the stand-in in the playable build.
+Status 238 (Dec 7, through 6:57 PM MT): Phase 3 graphics is in progress. The fallen king is still a trial; the column remains the stand-in in the playable build.
 
-What landed (MEASURED): I compared both finishes at the same two spots with one hand-held torch. The backup light stayed off.
-At the turn, the torch brightened 8,207 of 8,270 sampled pixels on the king. The wall fires and camera did not change.
-By eye, the revised cheek and nose stand out better. The crossed arms still blend into the chest, and the torch hides part of the broken waist.
+What landed: I reshaped the crossed arms and compared both poses under the same torch. The upper forearm is easier to trace at the turn.
+From the aisle, the two arms still blend into the chest. The torch also hides part of the broken waist.
+Desktop playtest (STATED): the player took the tools, lit the torch and walked through the tomb door. The ramp brazier and dart stone did not respond at their marked stops; the player walked past both.
 
-Attached: 3957 — Fallen King by the Held Torch: Aisle; 3958 — Fallen King by the Held Torch: Turn; 3959 — What the Held Torch Lights at the Turn.
-The first two show the earlier finish on the left and the revision on the right. The third shows the same revised king: illumination off, then on.
+Attached: 3960 — Crossed Arms from the Aisle; 3961 — Crossed Arms at the Turn; 3962 — Forearms in Torchlight — Turn Detail.
+The earlier pose is on the left, the revision on the right. The detail enlarges the same turn; it is not another viewpoint.
 
 | Phase | State | What you receive |
 | --- | --- | --- |
 | 0–2 · Setup, route and blockout | Complete | Baseline still, rough cut and playable blockout |
-| 3 · Graphics look sample | In progress | Gallery comparisons and motion clips |
-| 4 · Remaining rooms, creature and tools | Pending | Each unit beside its visual target |
+| 3 · Graphics look sample | In progress | Gallery stills beside their references, plus gallery and character-motion clips |
+| 4 · Remaining rooms, creature and tools | Pending | Each unit compared with its visual target |
 | 5 · Sound | Paused at your request | Sound samplers when work resumes |
 | 6 · Full expedition | Pending | Playable review build and full-film preview |
 | 7 · Finish and delivery | Pending | Final cuts, review page and portfolio files |
 
-Open items: Give the crossed arms a clearer shape. Check the turn during one player-controlled trip from camp to the mask and back; these are staged views.
-Quality clock (MEASURED at 6:29 PM MT): 57.78 of 72 graphics hours used; 14.22 remain until graphics review, not release.
+Open items: Separate the lower wrist from the chest at aisle distance. Check the two missing ramp interactions and verify the mask pickup and return on the existing trip.
+Quality clock (MEASURED at 6:42 PM MT): 58.00 of 72 graphics hours used; 14.00 remain until graphics review, not release.
 Project score, lowest-scoring scene and release ETA: UNKNOWN. No unit has been judged. Target: 9/10; minimum: 7/10.
 Units: 0 clear; 0 parked; 0 Accepted by Brandon.
-Renders / ElevenLabs credits used this update (MEASURED): five still frames, no video or full-film render, zero credits.
-Links: [Comparison report and original stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-held-flame-status237) · [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Renders / ElevenLabs credits this update (MEASURED): four staged still frames; no video or full-film render; zero credits.
+Links: [Comparison report and original stills](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/tree/main/reports/escape/gallery-crossed-arms-status238) · [Play it — unchanged private build](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
