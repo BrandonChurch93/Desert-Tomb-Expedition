@@ -5094,10 +5094,11 @@ Status 245, Dec 7, 10:52 PM MT: `out/status/status.txt`. Both player-eye stills 
 - Dec 7, exact time not recorded: compaction, the one-thousand-four-hundredth. Source and record work and attachment copies preceded standalone Part A. No separate bounded reading or picture check.
 - Dec 7, 10:49:50 PM MT: compaction, the one-thousand-four-hundred-and-first. First call printed Part A within bounded reading: 23,618 bytes; four picture checks passed, unblocked. Standalone reading followed record, attachment, helper and source checks. No repeat check.
 - Dec 7, after 10:52 PM MT: compaction, the one-thousand-four-hundred-and-second. Update, record and source work, delivery tick and README preceded standalone Part A. Exact reading time not recorded. No separate bounded check.
-- Dec 7, 10:52:08 PM MT: compaction, the one-thousand-four-hundred-and-third. First call printed Part A within the bounded reading: 23,635 bytes; four picture checks passed, unblocked. Standalone reading followed record work and a failed patch. No repeat check.
+- Dec 7, 10:52:08 PM MT: compaction, the one-thousand-four-hundred-and-third. First call printed Part A within bounded reading: 23,635 bytes; four picture checks passed, unblocked. Standalone reading followed record work, Git queries and a failed patch. No repeat check.
 - Dec 7, Status 245: Both stationary views compared with S12. Chest band visible; little shoulder, thin arm and indistinct thumb. The torch hand hides the palm at the turn. Keep the column.
 - Dec 7, Status 245: The 8.4 m detour cleared 1,681 positions. Body-edge clearance: scorpion 10.00 cm; king box 25.63 cm; sculpture 31.76 cm. Straight control: 0 before escape, 307 overlaps during escape. Geometry only.
 - Dec 7, Status 245: Attached 3977 and 3978. One stationary capture, no new video or deployment. Hall spread remains isolated. First npm launch failed before ticking; successful delivery tick at 10:52 PM MT. No duplicate tick.
+- Dec 7, 10:55:46 PM MT: compaction, the one-thousand-four-hundred-and-fourth. Record inspection, edits, sync and commit command preceded standalone Part A. Bounded reading followed: 23,434 bytes; four picture checks passed, unblocked. No duplicate tick.
 
 ## From planning (Dec 1, 2026)
 
