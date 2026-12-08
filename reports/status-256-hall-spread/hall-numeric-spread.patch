@@ -1,0 +1,454 @@
+diff --git a/src/scenes/blockout.ts b/src/scenes/blockout.ts
+index b262f056..b087d0f8 100644
+--- a/src/scenes/blockout.ts
++++ b/src/scenes/blockout.ts
+@@ -1279,7 +1279,11 @@ export class BlockoutScene {
+     this.rampUnit.setDaylightStrength(m.tombDoorOpenProgress > 0.05 ? 1.0 : 0.2);
+ 
+     // Area 4 (pillars): oil troughs, reflected sun beam, far door leaves, mirrors, and escape night
+-    this.pillarsUnit.setTroughsLit(m.pillarsOilLit);
++    this.pillarsUnit.setTroughsLit(
++      m.pillarsOilLit,
++      m.pillarsOilLit ? m.pillarsOilFireProgress : 0,
++      m.pillarsOilIgnitionOrigin,
++    );
+     this.pillarsUnit.setBeamActive(m.sunBeamHitsSeal);
+     this.pillarsUnit.setFarDoorOpen(m.pillarsFarDoorOpenProgress);
+     for (let i = 0; i < 4; i++) {
+diff --git a/src/scenes/mechanisms.ts b/src/scenes/mechanisms.ts
+index be468725..71eec340 100644
+--- a/src/scenes/mechanisms.ts
++++ b/src/scenes/mechanisms.ts
+@@ -28,6 +28,8 @@ export interface MechanismState {
+   pillarsOilLit: boolean;
+   /** 0..1 progress of fire racing round both troughs. */
+   pillarsOilFireProgress: number;
++  /** World [x, z] ignition point on the Hall oil bed when lit by live aim (null for default/scripted near-end start). */
++  pillarsOilIgnitionOrigin: readonly [number, number] | null;
+   /** 4 bronze mirrors (SP7), each true when turned to align sun beam. */
+   mirrorsAligned: [boolean, boolean, boolean, boolean];
+   sunBeamHitsSeal: boolean;
+@@ -383,6 +385,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
+ 
+     pillarsOilLit: false,
+     pillarsOilFireProgress: 0,
++    pillarsOilIgnitionOrigin: null,
+     mirrorsAligned: [false, false, false, false],
+     sunBeamHitsSeal: false,
+     pillarsFarDoorOpenProgress: 0,
+diff --git a/src/walk/live-step.ts b/src/walk/live-step.ts
+index 7eb8fff2..99bee8a9 100644
+--- a/src/walk/live-step.ts
++++ b/src/walk/live-step.ts
+@@ -157,22 +157,29 @@ const OIL_EYE_REACH_M = 1.85;
+ const OIL_HORIZONTAL_REACH_M = 1.25;
+ 
+ /** Desktop looks along local -Z. A ray hitting a raised curb must not reach the oil behind it. */
+-function aimsAtReachableOil(w: WalkSimulation['state']['walker']): boolean {
++function reachableOilHit(w: WalkSimulation['state']['walker']): readonly [number, number] | null {
+   const dy = Math.sin(w.pitch);
+-  if (!(dy < 0)) return false;
++  if (!(dy < 0)) return null;
+   const flat = Math.cos(w.pitch);
+   const dx = -Math.sin(w.yaw) * flat;
+   const dz = -Math.cos(w.yaw) * flat;
+-  return PILLARS_OIL_BEDS.some(bed => {
++  for (const bed of PILLARS_OIL_BEDS) {
+     const t = (bed.y + bed.thickness / 2 - w.eyeY) / dy;
+-    if (!(t > 0 && t <= OIL_EYE_REACH_M && t * Math.abs(flat) <= OIL_HORIZONTAL_REACH_M)) return false;
++    if (!(t > 0 && t <= OIL_EYE_REACH_M && t * Math.abs(flat) <= OIL_HORIZONTAL_REACH_M)) continue;
+     // Both ends of the segment below rim height must be inside the open channel.
+     const rim = Math.max(0, (bed.rimTopY - w.eyeY) / dy);
+-    return Math.abs(w.x + rim * dx - bed.x) < bed.openingHalfWidth
++    const hitX = w.x + t * dx;
++    const hitZ = w.z + t * dz;
++    if (
++      Math.abs(w.x + rim * dx - bed.x) < bed.openingHalfWidth
+       && Math.abs(w.z + rim * dz - bed.z) < bed.openingHalfLength
+-      && Math.abs(w.x + t * dx - bed.x) <= bed.width / 2
+-      && Math.abs(w.z + t * dz - bed.z) <= bed.length / 2;
+-  });
++      && Math.abs(hitX - bed.x) <= bed.width / 2
++      && Math.abs(hitZ - bed.z) <= bed.length / 2
++    ) {
++      return [hitX, hitZ];
++    }
++  }
++  return null;
+ }
+ 
+ /**
+@@ -277,10 +284,13 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
+   }
+ 
+   // Last ordinary action: do not displace pickups, lamp, door, chest, or tracked-hand use.
+-  if (!by && s.areaId === PILLARS_AREA_ID && !s.mechanisms.pillarsOilLit
++  const oilHit = !by && s.areaId === PILLARS_AREA_ID && !s.mechanisms.pillarsOilLit
+     && s.tools.inventory.torch.lit && (torchLoc === 'main_hand' || torchLoc === 'other_hand')
+-    && aimsAtReachableOil(s.walker)) {
++    ? reachableOilHit(s.walker)
++    : null;
++  if (oilHit) {
+     s.mechanisms.pillarsOilLit = true;
++    s.mechanisms.pillarsOilIgnitionOrigin = oilHit;
+     return { action: 'light_pillars_oil', detail: 'Lit the oil in the Hall of Pillars' };
+   }
+   return { action: 'none', detail: 'Nothing within reach' };
+diff --git a/src/walk/pillars-oil.test.ts b/src/walk/pillars-oil.test.ts
+index 6b2cad19..726edc8b 100644
+--- a/src/walk/pillars-oil.test.ts
++++ b/src/walk/pillars-oil.test.ts
+@@ -1,6 +1,7 @@
+ import { describe, expect, it, vi } from 'vitest';
+ import config from '../../config/showcase.json';
+ import { ALL_TOOL_IDS, pickUpTool } from '../hands/tools';
++import { BlockoutScene } from '../scenes/blockout';
+ import { bindDesktopControls } from '../ui/desktop-controls';
+ import { interactLive, liveNumbers } from './live-step';
+ import { WalkSimulation } from './simulation';
+@@ -139,4 +140,64 @@ describe('desktop Use at the Hall oil troughs', () => {
+     expect(interactLive(sim, n).action).toBe('take_treasury_jewel');
+     expect(s.mechanisms.pillarsOilLit).toBe(false);
+   });
++
++  it('records ignition origin, preserves it on repeat-use, and passes numeric spread into the live BlockoutScene', () => {
++    const sim = checkpoint();
++    const m = sim.state.mechanisms;
++    const scene = new BlockoutScene(config.seed, 'rough');
++    try {
++      const spy = vi.spyOn(scene.pillarsUnit, 'setTroughsLit');
++
++      // Before ignition: unlit, progress 0, origin null
++      scene.syncFromMechanisms(m);
++      expect(spy).toHaveBeenLastCalledWith(false, 0, null);
++      const farLeftLight = scene.pillarsUnit.lights.find((l) => l.name === 'trough_light_left_far')!;
++      const nearLeftLight = scene.pillarsUnit.lights.find((l) => l.name === 'trough_light_left_near')!;
++      expect(nearLeftLight.visible).toBe(false);
++      expect(farLeftLight.visible).toBe(false);
++
++      // Real ignition records exact ray-hit origin on left oil bed
++      expect(interactLive(sim, n).action).toBe('light_pillars_oil');
++      expect(m.pillarsOilLit).toBe(true);
++      expect(m.pillarsOilFireProgress).toBe(0);
++      expect(m.pillarsOilIgnitionOrigin).not.toBeNull();
++      const origin = m.pillarsOilIgnitionOrigin!;
++      expect(origin[0]).toBeCloseTo(-2.55, 1);
++      expect(origin[1]).toBeCloseTo(-30.1, 1);
++
++      // Ignition edge synced to live scene: numeric progress 0 passed, far lights still off
++      scene.syncFromMechanisms(m);
++      expect(spy).toHaveBeenLastCalledWith(true, 0, origin);
++      expect(farLeftLight.visible).toBe(false);
++      expect(farLeftLight.intensity).toBe(0);
++
++      // Advance live ticks to partial spread (~0.25 -> 90 ticks at 60 Hz)
++      for (let i = 0; i < 90; i++) sim.stepOneTick();
++      const partialProgress = m.pillarsOilFireProgress;
++      expect(partialProgress).toBeCloseTo(0.25, 2);
++
++      // Repeat-use does not reset progress or overwrite ignition origin
++      expect(interactLive(sim, n).action).toBe('none');
++      expect(m.pillarsOilFireProgress).toBe(partialProgress);
++      expect(m.pillarsOilIgnitionOrigin).toEqual(origin);
++
++      // Live scene receives numeric partial progress: near light turns on, far light stays off
++      scene.syncFromMechanisms(m);
++      expect(spy).toHaveBeenLastCalledWith(true, partialProgress, origin);
++      expect(nearLeftLight.visible).toBe(true);
++      expect(nearLeftLight.intensity).toBeGreaterThan(0);
++      expect(farLeftLight.visible).toBe(false);
++      expect(farLeftLight.intensity).toBe(0);
++
++      // Advance to full spread (progress = 1): far lights turn on
++      for (let i = 0; i < 300; i++) sim.stepOneTick();
++      expect(m.pillarsOilFireProgress).toBe(1);
++      scene.syncFromMechanisms(m);
++      expect(spy).toHaveBeenLastCalledWith(true, 1, origin);
++      expect(farLeftLight.visible).toBe(true);
++      expect(farLeftLight.intensity).toBeGreaterThan(2.0);
++    } finally {
++      scene.dispose();
++    }
++  });
+ });
+diff --git a/src/world/pillars/index.ts b/src/world/pillars/index.ts
+index 4aae054e..8acd5c17 100644
+--- a/src/world/pillars/index.ts
++++ b/src/world/pillars/index.ts
+@@ -12,6 +12,7 @@ import {
+   PILLARS_DEFAULT_SEED,
+   PILLARS_FAR_DOOR,
+   PILLARS_LIGHTING,
++  PILLARS_OIL_BEDS,
+   PILLARS_OPENINGS,
+   PILLARS_UNIT,
+   type PillarsTier,
+@@ -27,6 +28,46 @@ import {
+ 
+ const FLICKER_STREAM = hashString('pillars.oilTrough.flicker');
+ 
++/** Default oil ignition point (ramp-entry near end of left oil channel) when no live hit point is supplied. */
++export const PILLARS_DEFAULT_OIL_IGNITION_ORIGIN: readonly [number, number] = [
++  PILLARS_OIL_BEDS[0].x,
++  PILLARS_OIL_BEDS[0].z + PILLARS_OIL_BEDS[0].length * 0.5,
++];
++const OIL_IGNITION_POOL_RADIUS_M = 1.25;
++const OIL_SPREAD_FRONT_RAMP_M = 1.5;
++
++/**
++ * Deterministic activation factor in [0, 1] for a trough flame or trough light at world (x, z),
++ * measured strictly from actual PILLARS_OIL_BEDS geometry and the ignition origin (never instance index).
++ */
++export function oilSpreadActivation(
++  x: number,
++  z: number,
++  lit: boolean,
++  progress: number,
++  ignitionOrigin?: readonly [number, number] | null,
++): number {
++  if (!lit) return 0;
++  const p = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 1;
++  if (p >= 1) return 1;
++  const [ox, oz] = ignitionOrigin ?? PILLARS_DEFAULT_OIL_IGNITION_ORIGIN;
++  let maxRun = 0;
++  for (const bed of PILLARS_OIL_BEDS) {
++    const hw = bed.width * 0.5;
++    const hl = bed.length * 0.5;
++    for (const sx of [-1, 1]) {
++      for (const sz of [-1, 1]) {
++        const d = Math.hypot(bed.x + sx * hw - ox, bed.z + sz * hl - oz);
++        if (d > maxRun) maxRun = d;
++      }
++    }
++  }
++  const reach = OIL_IGNITION_POOL_RADIUS_M + p * Math.max(0, maxRun - OIL_IGNITION_POOL_RADIUS_M);
++  const dist = Math.hypot(x - ox, z - oz);
++  if (dist > reach) return 0;
++  return Math.min(1, Math.max(0.25, (reach - dist) / OIL_SPREAD_FRONT_RAMP_M));
++}
++
+ export interface PillarsBuildOptions {
+   readonly seed?: number;
+   readonly tier?: PillarsTier;
+@@ -56,7 +97,11 @@ export interface PillarsUnitResult {
+   readonly update: (t: number) => void;
+   readonly dispose: () => void;
+   readonly getBudgetStats: () => PillarsBudgetStats;
+-  readonly setTroughsLit: (lit: boolean) => void;
++  readonly setTroughsLit: (
++    lit: boolean,
++    progress?: number,
++    ignitionOrigin?: readonly [number, number] | null,
++  ) => void;
+   readonly setBeamActive: (active: boolean) => void;
+   readonly setFarDoorOpen: (progress: number) => void;
+   readonly setMirrorAngle: (index: number, yawRad: number) => void;
+@@ -149,6 +194,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
+   const lights: THREE.PointLight[] = [roofLight, ...troughLights];
+ 
+   let isTroughsLit = options.troughsLit ?? true;
++  let troughSpreadProgress = isTroughsLit ? 1 : 0;
++  let troughIgnitionOrigin: readonly [number, number] | null = null;
+   let isBeamActive = options.beamActive ?? true;
+   let isEscapeNight = options.escapeNight ?? false;
+   let lastTime = 0;
+@@ -188,15 +235,23 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
+ 
+     for (let i = 0; i < troughLights.length; i++) {
+       const light = troughLights[i];
+-      light.visible = isTroughsLit;
+-      if (!isTroughsLit) {
++      const act = oilSpreadActivation(
++        light.position.x,
++        light.position.z,
++        isTroughsLit,
++        troughSpreadProgress,
++        troughIgnitionOrigin,
++      );
++      if (act <= 0) {
++        light.visible = false;
+         light.intensity = 0;
+         continue;
+       }
++      light.visible = true;
+       const n1 = smoothNoise(seed, FLICKER_STREAM, i * 2, t * PILLARS_LIGHTING.primaryFlickerHz);
+       const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * PILLARS_LIGHTING.secondaryFlickerHz);
+       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * PILLARS_LIGHTING.flickerAmplitude;
+-      light.intensity = PILLARS_LIGHTING.troughBaseIntensity * Math.max(0.65, flicker);
++      light.intensity = PILLARS_LIGHTING.troughBaseIntensity * Math.max(0.65, flicker) * act;
+     }
+ 
+     materials.flameCore.uniforms.uTime.value = t;
+@@ -207,11 +262,20 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
+     if (isTroughsLit) {
+       for (let i = 0; i < built.flameSeeds.length; i++) {
+         const f = built.flameSeeds[i];
++        const act = f.isTrough
++          ? oilSpreadActivation(f.x, f.z, isTroughsLit, troughSpreadProgress, troughIgnitionOrigin)
++          : 1;
++        if (act <= 0) {
++          tmpMatrix.copy(makeTransform(f.x, f.y, f.z, 0, 0, 0, 0, 0, 0));
++          built.flameCoreMesh.setMatrixAt(i, tmpMatrix);
++          built.flameOuterMesh.setMatrixAt(i, tmpMatrix);
++          continue;
++        }
+         const wave = Math.sin(t * 9.5 + f.phase) * 0.5 + Math.cos(t * 15.2 + f.phase * 1.7) * 0.5;
+         const swayX = Math.sin(t * 6.8 + f.phase) * 0.022;
+         const swayZ = Math.cos(t * 5.9 + f.phase * 1.3) * 0.022;
+-        const sy = f.scaleY * (0.86 + wave * 0.24);
+-        const sx = f.scaleX * (0.94 + wave * 0.08);
++        const sy = f.scaleY * (0.86 + wave * 0.24) * act;
++        const sx = f.scaleX * (0.94 + wave * 0.08) * (0.65 + 0.35 * act);
+ 
+         tmpMatrix.copy(makeTransform(f.x + swayX * 0.5, f.y, f.z + swayZ * 0.5, 0, f.phase, 0, sx, sy, sx));
+         built.flameCoreMesh.setMatrixAt(i, tmpMatrix);
+@@ -260,8 +324,14 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
+     tier,
+   };
+ 
+-  const setTroughsLit = (lit: boolean): void => {
++  const setTroughsLit = (
++    lit: boolean,
++    progress?: number,
++    ignitionOrigin?: readonly [number, number] | null,
++  ): void => {
+     isTroughsLit = lit;
++    troughSpreadProgress = lit ? (progress === undefined ? 1 : Math.max(0, Math.min(1, progress))) : 0;
++    troughIgnitionOrigin = lit ? (ignitionOrigin ?? null) : null;
+     applyLightingAndEffects(lastTime);
+   };
+ 
+diff --git a/src/world/pillars/pillars.test.ts b/src/world/pillars/pillars.test.ts
+index a4d820ba..12d04bdf 100644
+--- a/src/world/pillars/pillars.test.ts
++++ b/src/world/pillars/pillars.test.ts
+@@ -9,6 +9,7 @@ import layoutData from '../../../world/layout.json';
+ import showcaseConfig from '../../../config/showcase.json';
+ import {
+   buildPillarsUnit,
++  oilSpreadActivation,
+   PILLARS_AREA_ID,
+   PILLARS_BUDGET,
+   PILLARS_FAR_DOOR,
+@@ -253,4 +254,121 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
+ 
+     unit.dispose();
+   });
++
++  it('consumes numeric oil spread from actual geometry & ignition origin, keeping far sections and their lights off until reached', () => {
++    const unit = buildPillarsUnit({ seed: 404, tier: 'rough', troughsLit: false, beamActive: true });
++    try {
++      const core = unit.group.getObjectByName('pillars_flames_core') as THREE.InstancedMesh;
++      const outer = unit.group.getObjectByName('pillars_flames_outer') as THREE.InstancedMesh;
++      const troughLights = unit.lights.slice(1);
++      const leftNear = troughLights.find((l) => l.name === 'trough_light_left_near')!;
++      const leftFar = troughLights.find((l) => l.name === 'trough_light_left_far')!;
++      const rightNear = troughLights.find((l) => l.name === 'trough_light_right_near')!;
++      const rightFar = troughLights.find((l) => l.name === 'trough_light_right_far')!;
++
++      const instanceScaleY = (mesh: THREE.InstancedMesh, i: number): number => {
++        const m = new THREE.Matrix4();
++        mesh.getMatrixAt(i, m);
++        const e = m.elements;
++        return Math.hypot(e[4], e[5], e[6]);
++      };
++      const instancePos = (mesh: THREE.InstancedMesh, i: number): THREE.Vector3 => {
++        const m = new THREE.Matrix4();
++        const pos = new THREE.Vector3();
++        mesh.getMatrixAt(i, m);
++        pos.setFromMatrixPosition(m);
++        return pos;
++      };
++
++      // 1. Unlit: flame meshes hidden and all 4 trough lights off
++      expect(core.visible).toBe(false);
++      expect(outer.visible).toBe(false);
++      for (const l of troughLights) {
++        expect(l.visible).toBe(false);
++        expect(l.intensity).toBe(0);
++      }
++
++      // 2. Ignition edge (progress = 0) at left trough near end [-2.55, -30.1]
++      const leftOrigin: readonly [number, number] = [-2.55, -30.1];
++      unit.setTroughsLit(true, 0, leftOrigin);
++      expect(core.visible).toBe(true);
++      expect(outer.visible).toBe(true);
++      // Far lights and unreached near lights stay strictly off at ignition edge
++      for (const l of troughLights) {
++        expect(l.visible).toBe(false);
++        expect(l.intensity).toBe(0);
++      }
++      // Only flames near [-2.55, -30.1] (plus unrelated sconces/braziers) are active; far trough sections stay zero-scaled
++      const activeAtEdge = [];
++      let zeroFarLeft = 0;
++      let zeroRightTrough = 0;
++      let activeSconces = 0;
++      for (let i = 0; i < core.count; i++) {
++        const pos = instancePos(core, i);
++        const sy = instanceScaleY(core, i);
++        const isSconce = Math.abs(Math.abs(pos.x) - 4.68) < 0.05;
++        if (isSconce) {
++          if (sy > 0) activeSconces++;
++          continue;
++        }
++        if (sy > 0) activeAtEdge.push(pos);
++        if (pos.x < -2.0 && pos.z < -35.0 && sy === 0) zeroFarLeft++;
++        if (pos.x > 2.0 && pos.z > -50.0 && sy === 0) zeroRightTrough++;
++      }
++      expect(activeAtEdge.length).toBeGreaterThanOrEqual(1);
++      expect(zeroFarLeft).toBeGreaterThan(8);
++      expect(zeroRightTrough).toBeGreaterThan(8);
++      expect(activeSconces).toBe(4); // Unrelated wall sconces remain unchanged
++
++      // 3. Partial progress (0.25): near left light reached; far lights still off
++      unit.setTroughsLit(true, 0.25, leftOrigin);
++      expect(leftNear.visible).toBe(true);
++      expect(leftNear.intensity).toBeGreaterThan(0);
++      expect(leftFar.visible).toBe(false);
++      expect(leftFar.intensity).toBe(0);
++      expect(rightFar.visible).toBe(false);
++      expect(rightFar.intensity).toBe(0);
++
++      // 4. Right-trough ignition origin proves geometry/source-based spread (not instance index)
++      const rightOrigin: readonly [number, number] = [2.55, -31.0];
++      unit.setTroughsLit(true, 0.2, rightOrigin);
++      expect(rightNear.visible).toBe(true);
++      expect(rightNear.intensity).toBeGreaterThan(0);
++      expect(leftNear.visible).toBe(false);
++      expect(leftNear.intensity).toBe(0);
++      expect(leftFar.visible).toBe(false);
++      expect(rightFar.visible).toBe(false);
++
++      // 5. Full progress (1.0) activates all trough flames and all 4 trough lights, matching forced fully lit setTroughsLit(true)
++      unit.setTroughsLit(true, 1, leftOrigin);
++      for (const l of troughLights) {
++        expect(l.visible).toBe(true);
++        expect(l.intensity).toBeGreaterThan(2.0);
++      }
++      const fullScales = Array.from({ length: core.count }, (_, i) => instanceScaleY(core, i));
++      expect(Math.min(...fullScales)).toBeGreaterThan(0);
++
++      unit.setTroughsLit(true);
++      const forcedFullScales = Array.from({ length: core.count }, (_, i) => instanceScaleY(core, i));
++      expect(forcedFullScales).toEqual(fullScales);
++
++      // 6. Reset cleanly extinguishes everything
++      unit.setTroughsLit(false);
++      expect(core.visible).toBe(false);
++      expect(outer.visible).toBe(false);
++      for (const l of troughLights) {
++        expect(l.visible).toBe(false);
++        expect(l.intensity).toBe(0);
++      }
++
++      // Deterministic helper monotonicity check
++      expect(oilSpreadActivation(-2.55, -30.1, false, 1, leftOrigin)).toBe(0);
++      expect(oilSpreadActivation(-2.55, -30.1, true, 0, leftOrigin)).toBeGreaterThan(0);
++      expect(oilSpreadActivation(-2.55, -51.6, true, 0, leftOrigin)).toBe(0);
++      expect(oilSpreadActivation(-2.55, -51.6, true, 0.5, leftOrigin)).toBe(0);
++      expect(oilSpreadActivation(-2.55, -51.6, true, 1, leftOrigin)).toBe(1);
++    } finally {
++      unit.dispose();
++    }
++  });
+ });
