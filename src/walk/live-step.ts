@@ -1,7 +1,7 @@
 // The live tick of the walk (kit/05-ARCHITECTURE.md, The state): one code path for the desktop's keys and mouse
 // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
 // No wall clock and no chance: the state changes from the inputs alone.
-import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, LAYOUT_AREAS, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
+import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, type BoxCollider } from '../scenes/colliders';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import {
   ALL_TOOL_IDS,
@@ -82,11 +82,17 @@ export const TREASURY_CHEST_HAND_REACH_M = 0.6;
 
 function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
   const w = sim.state.walker;
+  const m = sim.state.mechanisms;
+  syncBridgeBladeColliders(colliders, m.bladeAnglesRad, m.bladeFallen);
+  if (!m.escapeActive && hitBridgeBlade(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders)) {
+    sim.triggerSetBack('sb_bridge_blade');
+    sim.state.areaId = areaIdAtPosition(w.x, w.z);
+    return;
+  }
   const res = resolveHorizontalCollision(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders);
   // The shaft under the blade bridge (world/layout.json, area 5, "Shaft"): a walker who steps off a ledge's edge or
   // off the bridge's side has fallen, and is set back to the start of the bridge (kit/02-SUBJECT.md line 292:
   // "A blade, or a fall from the bridge | The near ledge, at the start of the bridge: [0, -3.5, -55.0]").
-  const m = sim.state.mechanisms;
   if (fallsIntoBridgeShaft(res.x, res.z, m.bridgeSwingProgress, m.escapeActive ? m.escapeBridgeSegmentsBroken : 0)) {
     const escapeSb =
       m.escapeFurthestRoom === 'bridge' || m.escapeFurthestRoom === 'outside'

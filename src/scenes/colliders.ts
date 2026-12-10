@@ -192,6 +192,52 @@ export function fallsIntoBridgeShaft(x: number, z: number, swingProgress: number
   return overBridgeShaft(x, z) && !onBridgeDeck(x, z, swingProgress, segmentsBroken);
 }
 
+const BRONZE_BLADE_NAME = /^Bronze blade ([1-4])$/i;
+const BLADE_CHAIN_LENGTH_M = 4.2;
+
+/**
+ * Keep the four Area 5 bronze blade colliders aligned with their pendulum swing
+ * (`bladeAnglesRad`) and drop state (`bladeFallen`).
+ */
+export function syncBridgeBladeColliders(
+  colliders: readonly BoxCollider[],
+  bladeAnglesRad: readonly number[],
+  bladeFallen: readonly boolean[],
+): void {
+  for (const c of colliders) {
+    if (c.areaId !== '5') continue;
+    const match = BRONZE_BLADE_NAME.exec(c.name);
+    if (!match) continue;
+    const idx = Number(match[1]) - 1;
+    c.active = !bladeFallen[idx];
+    const angle = bladeAnglesRad[idx] ?? 0;
+    c.centre = [Math.sin(angle) * BLADE_CHAIN_LENGTH_M, c.centre[1], c.centre[2]];
+  }
+}
+
+/** True when a walker at (x, y, z) overlaps an active swinging Area 5 bronze blade. */
+export function hitBridgeBlade(
+  x: number,
+  y: number,
+  z: number,
+  radius: number,
+  eyeHeight: number,
+  colliders: readonly BoxCollider[],
+): boolean {
+  const footY = y + 0.05;
+  const headY = y + eyeHeight;
+  for (const c of colliders) {
+    if (!c.active || c.areaId !== '5' || !BRONZE_BLADE_NAME.test(c.name)) continue;
+    const minY = c.centre[1] - c.size[1] * 0.5;
+    const maxY = c.centre[1] + c.size[1] * 0.5;
+    if (headY < minY || footY > maxY) continue;
+    const hx = c.size[0] * 0.5 + radius;
+    const hz = c.size[2] * 0.5 + radius;
+    if (Math.abs(x - c.centre[0]) <= hx && Math.abs(z - c.centre[2]) <= hz) return true;
+  }
+  return false;
+}
+
 /**
  * The key room's two door slabs (world/layout.json, area 6; kit/02-SUBJECT.md line 79: "The entry slab hangs at
  * z -65.85 and travels 2.2 m down. The far door slab hangs at z -70.15 and travels 2.0 m.").
