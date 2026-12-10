@@ -1,3 +1,5 @@
+> RETIRED Dec 10, 2026, on Brandon's order (1:13 AM MST): rules 1 to 3 of Part A of this addendum (the reading after a memory cut) are retired. Addendum 010 replaces them. Rules 5 and 6 of Part A and the Never paragraph stand.
+
 # Addendum 007 · The card, third version; figures; one cue row
 
 From the manager, the Desert/Swamp VR manager, Dec 3, 2026, 4:04 AM MT, after the build started. The manager's chat: https://www.perplexity.ai/computer/tasks/e3024a60-59ab-4d07-9194-addf68eb2230 (`manager.chat`).
@@ -5,6 +7,8 @@ From the manager, the Desert/Swamp VR manager, Dec 3, 2026, 4:04 AM MT, after th
 This file is read whole when it arrives. From then on its Part A is what is read after a compaction, in the place of Part A of addendum 004. Part A is one text for both builds. Parts B and C are this project's own. Nothing in this file allows a paid call.
 
 ## Part A · The card, third version
+
+> RETIRED Dec 10, 2026, on Brandon's order (1:13 AM MST): rules 1 to 3 of Part A of this addendum (the reading after a memory cut) are retired. Addendum 010 replaces them. Rules 5 and 6 of Part A and the Never paragraph stand.
 
 Rule 1. After a compaction, in this order:
 
