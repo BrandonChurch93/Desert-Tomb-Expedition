@@ -12,10 +12,21 @@
       #note { position: fixed; left: 12px; bottom: 10px; max-width: 70ch; white-space: pre-wrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); pointer-events: none; }
       #note:not(:empty) { padding: 6px 10px; border-radius: 6px; background: rgba(12, 9, 6, 0.74); }
       #note.error { color: #ffb4a0; pointer-events: auto; top: 12px; bottom: auto; }
+      #loading { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #0c0906; color: #e8dcc4; text-align: center; }
+      #loading h1 { margin: 0; font-size: 26px; font-weight: 400; letter-spacing: 0.06em; }
+      #loading .loading-bar { width: min(260px, 68vw); height: 3px; background: rgba(232, 220, 196, 0.18); overflow: hidden; border-radius: 2px; }
+      #loading .loading-bar-fill { width: 40%; height: 100%; background: #d4a85c; animation: loading-sweep 1.4s ease-in-out infinite; will-change: transform; }
+      #loading .loading-label { margin: 0; font-size: 13px; letter-spacing: 0.04em; opacity: 0.78; }
+      @keyframes loading-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
     </style>
   </head>
   <body>
     <div id="stage"></div>
+    <div id="loading" role="status" aria-live="polite">
+      <h1>Desert Tomb Expedition</h1>
+      <div class="loading-bar" aria-hidden="true"><div class="loading-bar-fill"></div></div>
+      <p class="loading-label">Loading…</p>
+    </div>
     <div id="note"></div>
     <script type="module" src="./src/main.ts"></script>
   </body>

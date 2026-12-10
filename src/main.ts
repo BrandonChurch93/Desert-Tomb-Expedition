@@ -16,6 +16,8 @@ import { bindDesktopControls } from './ui/desktop-controls';
 const MODES = ['live', 'autopilot', 'capture', 'probe'] as const;
 const SCENES = ['blockout', 'heavy-test'] as const;
 const note = document.getElementById('note') as HTMLElement;
+const loadingView = document.getElementById('loading');
+const clearLoading = () => { if (loadingView && loadingView.parentNode) loadingView.remove(); };
 const say = (text: string) => { if (note) { note.textContent = text; note.style.display = text ? 'block' : 'none'; } };
 
 async function attachWebXRButton(engine: Engine): Promise<void> {
@@ -159,6 +161,7 @@ async function start() {
     if (engine.blockout?.mechanismsReady) await engine.blockout.mechanismsReady;
     if (engine.blockout?.corridorsReady) await engine.blockout.corridorsReady;
     if (mode === 'probe') console.info('[probe] thin in Phase 0: no probe is drawn yet; info(), still() and frame() work as in capture');
+    clearLoading();
     return api;
   }
 
@@ -205,6 +208,7 @@ async function start() {
       if (pending) { engine.sim.addInputs([{ ...pending, tick: engine.sim.state.tick }]); pending = null; }
       if (ticks > 0) { engine.sim.step(ticks); engine.clock.advance(ticks); }
       engine.drawLive(false);
+      if (drawn === 0) clearLoading();
       drawn++;
       if (stats && now - shownAt > 1000) {
         const s = engine.place.stats;
@@ -262,6 +266,7 @@ async function start() {
 
     if (mode === 'live') engine.drawDesktopLive(false);
     else engine.drawLive(false);
+    if (drawn === 0) clearLoading();
     drawn++;
     if (stats && now - shownAt > 1000) {
       const s = engine.blockout?.stats ?? { triangles: 0, meshes: 0 };
@@ -278,6 +283,7 @@ const dte: any = { ready: null };
 dte.ready = start().then((api) => { Object.assign(dte, api); return true; }).catch((e) => {
   const text = String((e && e.message) || e);
   console.error(text);
+  clearLoading();
   say(text);
   dte.error = text;
   throw e;
