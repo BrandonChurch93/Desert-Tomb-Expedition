@@ -30,6 +30,7 @@ import {
   type LayoutArea,
   KEY_ROOM_SLABS,
   keyRoomSlabCentreY,
+  syncBridgeBladeColliders,
 } from './colliders';
 import type { EscapeRoomId, MechanismState } from './mechanisms';
 import type { FullWalkState } from '../walk/simulation';
@@ -1357,7 +1358,12 @@ export class BlockoutScene {
     // Sync collider active flags for opened doors and escape debris
     for (const c of this.colliders) {
       if (c.escapeOnly) {
-        c.active = m.escapeActive;
+        if (/^Heap of boulders where the door was/i.test(c.name)) {
+          // Tomb front follows the walker and never shuts him in (kit/02-SUBJECT.md line 328).
+          c.active = m.escapeActive && m.escapeTombFrontCollapseProgress >= 0.85;
+        } else {
+          c.active = m.escapeActive;
+        }
       } else if (
         c.areaId === '2' &&
         (/^Door slab with the socket ring/i.test(c.name) || /^Socket ring on the door slab/i.test(c.name))
@@ -1378,6 +1384,7 @@ export class BlockoutScene {
         c.active = true;
       }
     }
+    syncBridgeBladeColliders(this.colliders, m.bladeAnglesRad, m.bladeFallen);
 
     // Sync floating world-space messages (cache sprites by key so live mode does not re-upload textures every frame).
     // Show at most ONE prompt at a time: for 'take' prompts with a known walker distance, gate to within 2.5 m reach
