@@ -1209,7 +1209,7 @@ export function buildDesertHazeGeometry(
   const cfg = CAMP_TIER_CONFIG[tier];
   const stream = rng.stream('camp-haze');
 
-  // Soft rim-lit foreground & mid-ground sunlit sand-drift haze wisps (S01: warm low drifting golden dust around tent base, stacked crates, foreground crate & sunlit dune valley)
+  // Soft rim-lit foreground, mid-ground & canyon-mouth sunlit sand-drift haze wisps (S01: warm low drifting golden dust around tent base, dunes, and canyon mouth veil)
   const ribbonParts: GeometryPart[] = [];
   const wispSpecs: Array<{ x: number; y: number; z: number; len: number; h: number; yaw: number }> =
     tier === 'film'
@@ -1221,13 +1221,19 @@ export function buildDesertHazeGeometry(
           // Low warm backlit dust hugging right edge of foreground open crate & sunlit sand
           { x: 22.8, y: CAMP_BOUNDS.floorLevel + 0.34, z: 54.5, len: 4.6, h: 1.05, yaw: 0.48 },
           // Sunlit golden dust plume blowing across mid-ground dune valley (S01 center-right)
-          { x: 19.6, y: CAMP_BOUNDS.floorLevel + 0.92, z: 43.8, len: 7.4, h: 2.15, yaw: 0.44 },
-          { x: 23.6, y: CAMP_BOUNDS.floorLevel + 0.85, z: 45.6, len: 6.2, h: 1.90, yaw: 0.46 },
+          { x: 19.6, y: CAMP_BOUNDS.floorLevel + 0.85, z: 43.8, len: 7.4, h: 1.95, yaw: 0.44 },
+          { x: 23.6, y: CAMP_BOUNDS.floorLevel + 0.78, z: 45.6, len: 6.2, h: 1.75, yaw: 0.46 },
+          // Soft translucent sunset haze veil inside the canyon gap mouth & low cliff-base seam (z >= 27.5, clear of straight corridor)
+          { x: 5.8, y: CAMP_BOUNDS.floorLevel + 2.6, z: 27.5, len: 7.2, h: 5.6, yaw: 0.56 },
+          { x: 13.5, y: CAMP_BOUNDS.floorLevel + 0.95, z: 36.2, len: 8.8, h: 2.0, yaw: 0.44 },
         ]
       : [
           { x: 16.6, y: CAMP_BOUNDS.floorLevel + 0.36, z: 53.2, len: 4.8, h: 1.15, yaw: 0.44 },
           { x: 22.8, y: CAMP_BOUNDS.floorLevel + 0.34, z: 54.5, len: 4.6, h: 1.05, yaw: 0.48 },
-          { x: 19.6, y: CAMP_BOUNDS.floorLevel + 0.92, z: 43.8, len: 7.2, h: 2.10, yaw: 0.44 },
+          { x: 19.6, y: CAMP_BOUNDS.floorLevel + 0.85, z: 43.8, len: 7.2, h: 1.90, yaw: 0.44 },
+          // Soft translucent sunset haze veil inside the canyon gap mouth & low cliff-base seam on rough tier too
+          { x: 5.8, y: CAMP_BOUNDS.floorLevel + 2.6, z: 27.5, len: 7.2, h: 5.6, yaw: 0.56 },
+          { x: 13.5, y: CAMP_BOUNDS.floorLevel + 0.95, z: 36.2, len: 8.8, h: 2.0, yaw: 0.44 },
         ];
   for (const w of wispSpecs) {
     const ribbon = new THREE.PlaneGeometry(w.len, w.h, 3, 2);
@@ -1270,15 +1276,15 @@ export function buildDesertHazeGeometry(
 
   // Radiant upper-right golden sunset burst & fanning volumetric sunbeam rays radiating outward from a single sun origin on the far upper-right edge (S01)
   const beamParts: GeometryPart[] = [];
-  const sunOriginX = 28.0;
-  const sunOriginY = 6.9;
+  const sunOriginX = 28.2;
+  const sunOriginY = 7.1;
   const sunOriginZ = 35.2;
   const sunFaceYaw = 0.44;
 
   // Two overlapping golden sun-burst halo quads centered at the upper-right sun origin
   const haloSpecs: Array<{ w: number; h: number; dz: number; rz: number }> = [
-    { w: 12.5, h: 11.5, dz: 0.0, rz: -0.35 },
-    { w: 7.2, h: 7.2, dz: 0.15, rz: 0.15 },
+    { w: 15.0, h: 13.5, dz: 0.0, rz: -0.35 },
+    { w: 8.5, h: 8.5, dz: 0.15, rz: 0.15 },
   ];
   for (const halo of haloSpecs) {
     beamParts.push({

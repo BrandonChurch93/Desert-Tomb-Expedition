@@ -62,24 +62,26 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     polygonOffsetUnits: -2,
   });
 
-  // Procedural golden sunset sky backdrop with blazing pale-gold sun glow at upper-right
+  // Procedural golden sunset sky backdrop (DataTexture flipY=false: v=0 bottom, v=1 top)
   const skyW = 128;
   const skyH = 64;
   const skyRgba = new Uint8Array(skyW * skyH * 4);
   for (let y = 0; y < skyH; y++) {
-    const v = y / (skyH - 1); // 0 = top, 1 = bottom
+    const v = y / (skyH - 1); // 0 = bottom (-8m), 1 = top (+44m); canyon gap sees v ~ 0.25..0.55
     for (let x = 0; x < skyW; x++) {
       const u = x / (skyW - 1);
-      // Warm cream-gold horizon fading to dusty amber-apricot zenith
-      const horizon = Math.pow(Math.max(0, 1 - Math.abs(v - 0.62) * 1.4), 1.6);
-      const dx = (u - 0.78) * 1.7;
-      const dy = (v - 0.56) * 1.25;
+      // Warm sunset peach-gold near horizon (v ~ 0.30) transitioning smoothly into rich dusty apricot-amber above
+      const horizon = Math.exp(-Math.pow((v - 0.28) / 0.24, 2));
+      const upperSky = Math.max(0, Math.min(1, (v - 0.35) / 0.55));
+      // Sun glow centered toward the upper-right of the camp view
+      const dx = (u - 0.66) * 1.9;
+      const dy = (v - 0.36) * 1.6;
       const d = Math.hypot(dx, dy);
-      const sunCore = Math.exp(-d * d * 24.0);
-      const sunHalo = Math.exp(-d * 3.1) * 0.75;
-      const r = Math.min(255, Math.round(214 + horizon * 34 + sunHalo * 52 + sunCore * 80));
-      const g = Math.min(255, Math.round(166 + horizon * 44 + sunHalo * 56 + sunCore * 90));
-      const b = Math.min(255, Math.round(124 + horizon * 46 + sunHalo * 50 + sunCore * 98));
+      const sunCore = Math.exp(-d * d * 14.0);
+      const sunHalo = Math.exp(-d * 2.3) * 0.72;
+      const r = Math.min(255, Math.round(188 - upperSky * 24 + horizon * 46 + sunHalo * 52 + sunCore * 70));
+      const g = Math.min(255, Math.round(126 - upperSky * 28 + horizon * 48 + sunHalo * 56 + sunCore * 88));
+      const b = Math.min(255, Math.round(82 - upperSky * 18 + horizon * 34 + sunHalo * 44 + sunCore * 96));
       const idx = (y * skyW + x) * 4;
       skyRgba[idx] = r;
       skyRgba[idx + 1] = g;
@@ -108,15 +110,15 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
   const beamRgba = new Uint8Array(beamW * beamH * 4);
   for (let y = 0; y < beamH; y++) {
     const v = y / (beamH - 1); // 0 = far tip, 1 = sun origin
-    const lenFade = Math.sin(v * Math.PI) * Math.pow(v, 0.55);
+    const lenFade = Math.sin(v * Math.PI) * Math.pow(v, 0.48);
     for (let x = 0; x < beamW; x++) {
       const nx = (x / (beamW - 1)) * 2 - 1;
       const edgeFade = Math.max(0, 1 - nx * nx);
-      const a = Math.pow(edgeFade, 2.2) * lenFade;
+      const a = Math.pow(edgeFade, 1.75) * lenFade;
       const idx = (y * beamW + x) * 4;
       beamRgba[idx] = 255;
-      beamRgba[idx + 1] = 224;
-      beamRgba[idx + 2] = 158;
+      beamRgba[idx + 1] = 216;
+      beamRgba[idx + 2] = 142;
       beamRgba[idx + 3] = Math.round(Math.min(1, a) * 255);
     }
   }
@@ -131,7 +133,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_sunset_sunbeam',
     map: beamTex,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.30,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,
@@ -323,9 +325,9 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
       const r2 = nx * nx + ny * ny;
       const falloff = r2 >= 1 ? 0 : Math.pow(1 - r2, 2.2);
       const idx = (y * hazeSize + x) * 4;
-      hazeRgba[idx] = 238;
+      hazeRgba[idx] = 244;
       hazeRgba[idx + 1] = 198;
-      hazeRgba[idx + 2] = 138;
+      hazeRgba[idx + 2] = 132;
       hazeRgba[idx + 3] = Math.round(falloff * 255);
     }
   }
@@ -340,7 +342,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_desert_haze',
     map: hazeTex,
     transparent: true,
-    opacity: 0.19,
+    opacity: 0.18,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
