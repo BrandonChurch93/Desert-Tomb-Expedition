@@ -61,17 +61,44 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     vertexColors: true,
   });
 
-  // Dedicated pale carved limestone for the monumental far door surround (zero emissive; catches existing fire & torch light)
+  // Dedicated pale carved limestone for the monumental far door surround and leaves,
+  // with beam-driven radial sunlight bounce radiating softly from the struck sun seal (0 in dark/escape state)
   const farDoorSurround = new THREE.MeshStandardMaterial({
     name: 'pillars_far_door_surround_mat',
     map: atlas.sandstoneFloor.map,
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.055,
-    color: 0xe8cfa2,
-    roughness: 0.76,
+    bumpScale: 0.065,
+    color: 0xf5e2bc,
+    roughness: 0.72,
     metalness: 0.04,
+    emissive: new THREE.Color(0xffdea0),
+    emissiveMap: atlas.sandstoneFloor.map,
+    emissiveIntensity: 0.0,
   });
+  farDoorSurround.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vFarDoorWorldPos;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvFarDoorWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vFarDoorWorldPos;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `
+      #include <emissivemap_fragment>
+      // Soft radial sunlight bounce from the blazing sun seal impact point (0, -1.65, -52.85)
+      // plus gentle warm hall-end fill across the recessed limestone pylon and cavetto lintel
+      vec3 sealDelta = vFarDoorWorldPos - vec3(0.0, -1.65, -52.85);
+      float sealDist = length(sealDelta * vec3(0.85, 0.72, 1.0));
+      float sealHalo = exp(-sealDist * 0.85) * 0.95;
+      float pylonFill = exp(-sealDist * 0.24) * 0.36;
+      totalEmissiveRadiance *= (sealHalo + pylonFill);
+    `,
+      );
+  };
 
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'pillars_ceiling_stone',
