@@ -300,12 +300,16 @@ export function buildCanyonCliffsGeometry(
     const phase = stream.range(0, Math.PI * 2);
 
     const isVisibleMouthCliff = spec.id === 'cliff_bent_left' || spec.id === 'cliff_bent_right';
-    const isStraightRight = spec.id === 'cliff_straight_right';
-    // Keep canyon mouth cliffs at S01 proportions (~13-15m tall, stepping down on the upper-right to reveal golden sky)
+    const isInteriorGorgeCliff =
+      spec.id === 'cliff_bend_fill_1' ||
+      spec.id === 'cliff_bend_fill_2' ||
+      spec.id === 'cliff_straight_left' ||
+      spec.id === 'cliff_straight_right';
+    // Keep canyon mouth cliffs at S01 proportions (~14.5-15m tall, stepping down in craggy terraces on far upper-right)
     // while keeping cliff_bend_fill_1 tall (>20m) behind the bend so layout bounds remain satisfied.
     const effSy = isVisibleMouthCliff
-      ? 14.2
-      : isStraightRight
+      ? 14.8
+      : spec.id === 'cliff_straight_right'
         ? 13.8
         : spec.id === 'cliff_straight_left'
           ? 16.5
@@ -314,15 +318,21 @@ export function buildCanyonCliffsGeometry(
 
     const segX = isVisibleMouthCliff
       ? tier === 'film'
-        ? 28
-        : 16
-      : Math.max(4, Math.round((sx / 12) * cfg.cliffSubdiv * 0.4));
+        ? 40
+        : 32
+      : Math.max(6, Math.round((sx / 12) * cfg.cliffSubdiv * 0.5));
     const segY = isVisibleMouthCliff
       ? tier === 'film'
-        ? 18
-        : 10
-      : Math.max(5, cfg.cliffSubdiv + 2);
-    const segZ = tier === 'film' ? Math.max(4, Math.round((sz / 10) * cfg.cliffSubdiv * 0.5)) : 3;
+        ? 24
+        : 18
+      : Math.max(6, cfg.cliffSubdiv + 2);
+    const segZ = isVisibleMouthCliff
+      ? tier === 'film'
+        ? 6
+        : 4
+      : tier === 'film'
+        ? Math.max(4, Math.round((sz / 10) * cfg.cliffSubdiv * 0.5))
+        : 3;
 
     const box = new THREE.BoxGeometry(sx, effSy, sz, segX, segY, segZ);
     const pos = box.attributes.position as THREE.BufferAttribute;
@@ -337,73 +347,86 @@ export function buildCanyonCliffsGeometry(
       const hNorm = (y + effSy * 0.5) / effSy;
       const uAlong = (x + sx * 0.5) / sx; // 0 = local -X end, 1 = local +X end
 
-      // Organic 3D weathered desert rock buttresses & diagonal fracture planes (not vertical sine columns)
-      const diagA = x * 0.23 + y * 0.14 + z * 0.17 + phase;
-      const diagB = x * 0.51 - y * 0.27 + z * 0.31 + phase * 1.7;
-      const diagC = x * 0.93 + y * 0.61 - z * 0.43 + phase * 2.3;
-      const buttress =
-        (Math.sin(diagA) * 0.5 + 0.5) * 0.55 +
-        (Math.sin(diagB) * 0.5 + 0.5) * 0.30 +
-        (Math.sin(diagC) * 0.5 + 0.5) * 0.15;
+      // Monumental vertical sandstone buttress pillars & fractured desert rock ribs (S01 Petra/Wadi Rum style)
+      const pillarA = Math.sin(x * 0.42 + Math.sin(y * 0.14 + phase) * 0.55 + phase) * 0.5 + 0.5;
+      const pillarB = Math.sin(x * 0.88 - y * 0.09 + z * 0.24 + phase * 1.7) * 0.5 + 0.5;
+      const diagFacet = Math.sin(x * 1.45 + y * 0.48 - z * 0.36 + phase * 2.3) * 0.5 + 0.5;
+      const buttress = pillarA * 0.52 + pillarB * 0.32 + diagFacet * 0.16;
 
-      // Irregular eroded sedimentary strata shelves warped by 3D position
-      const strataWarp = Math.sin(x * 0.19 + phase) * 0.04 + Math.cos(z * 0.22 + phase) * 0.03;
+      // Irregular non-periodic terraced sedimentary strata shelves warped along the cliff face
+      const strataWarp =
+        Math.sin(x * 0.17 + phase) * 0.045 +
+        Math.cos(x * 0.41 - z * 0.23 + phase) * 0.025;
       const hWarped = hNorm + strataWarp;
-      const shelfA = Math.sin(hWarped * 11.0 * Math.PI) * 0.5 + 0.5;
-      const shelfB = Math.sin((hWarped * 23.0 + Math.sin(x * 0.31) * 0.8) * Math.PI) * 0.5 + 0.5;
-      const strataLedge = shelfA * 0.65 + shelfB * 0.35;
+      const shelfA = Math.sin(hWarped * 7.5 * Math.PI + Math.sin(hWarped * 3.2 * Math.PI) * 0.9) * 0.5 + 0.5;
+      const shelfB = Math.sin(hWarped * 17.0 * Math.PI + Math.cos(x * 0.29) * 1.1) * 0.5 + 0.5;
+      // Stepped overhang profile so horizontal sandstone beds catch crisp top sunlight & underside shadow
+      const strataLedge = smoothstep(0.22, 0.78, shelfA) * 0.68 + shelfB * 0.32;
 
-      // Deep irregular fractured desert rock crevices (varying with both x and y so they don't run straight vertically)
-      const crackRaw = Math.abs(Math.sin(x * 0.38 + Math.sin(y * 0.32 + phase) * 0.9 + phase * 1.3));
-      const crevice = Math.pow(1 - crackRaw, 3.2);
+      // Deep carved vertical sandstone clefts separating major rock pillars
+      const crackA = Math.abs(Math.sin(x * 0.44 + Math.sin(y * 0.24 + phase) * 0.45 + phase * 1.3));
+      const crackB = Math.abs(Math.sin(x * 0.95 - Math.cos(y * 0.38 + phase) * 0.35 + phase * 2.1));
+      const crevice = Math.min(1, Math.pow(1 - crackA, 3.6) * 0.85 + Math.pow(1 - crackB, 4.2) * 0.45);
 
       // Gentle inward taper toward summit + subtle flared talus foot at base (strictly inward/neutral on canyon gap)
-      const topTaper = 1 - smoothstep(0.45, 1.0, hNorm) * 0.18;
-      const faceMask = smoothstep(0.03, 0.16, hNorm);
-      const insetX = 1 - (strataLedge * 0.026 + crevice * 0.032) * faceMask;
+      const topTaper = 1 - smoothstep(0.42, 1.0, hNorm) * 0.16;
+      const faceMask = smoothstep(0.02, 0.14, hNorm);
+      const insetX = 1 - (strataLedge * 0.030 + crevice * 0.042) * faceMask;
       const insetZ =
         1 -
-        (buttress * 0.16 + strataLedge * 0.075 + crevice * 0.15) * faceMask;
+        (buttress * 0.22 + strataLedge * 0.095 + crevice * 0.22) * faceMask;
 
       x *= topTaper * insetX;
       z *= topTaper * insetZ;
 
-      // Sculpt S01's organic weathered sandstone canyon rim skyline
-      let crestDrop = (1 - buttress) * 1.9 + crevice * 1.8;
+      // Sculpt S01's jagged stepped sandstone canyon skyline (craggy buttress summits, never a flat shelf)
+      const spireBreakup = Math.pow(1 - buttress, 1.35) * 2.6 + crevice * 2.4;
+      let crestDrop = spireBreakup;
       if (spec.id === 'cliff_bent_right') {
-        // Step down naturally toward the upper-right (+X) so golden sunset sky & sunbeams pour over the rim (S01)
-        const rightStep = smoothstep(0.44, 0.82, uAlong);
-        const farDrop = smoothstep(0.68, 0.96, uAlong);
-        crestDrop += rightStep * 5.8 + farDrop * 5.4;
+        // Keep the right massif tall and craggy across the mid-right, stepping down in rocky terraces on the far upper-right so golden sunbeams burst past the summit (S01)
+        const midTerrace = smoothstep(0.56, 0.82, uAlong) * 3.6;
+        const farDrop = smoothstep(0.76, 0.98, uAlong) * 5.2;
+        const stepCrag = (Math.sin(uAlong * 16.0 + phase) * 0.5 + 0.5) * 1.4 * smoothstep(0.45, 0.95, uAlong);
+        crestDrop += midTerrace + farDrop - stepCrag;
       } else if (spec.id === 'cliff_bent_left') {
-        // Weathered stepped shoulder near the canyon cleft (+X end)
-        const cleftShoulder = smoothstep(0.70, 0.98, uAlong);
-        crestDrop += cleftShoulder * 2.5;
+        // Weathered stepped rocky shoulder framing the central canyon cleft (+X end)
+        const cleftShoulder = smoothstep(0.74, 0.98, uAlong);
+        crestDrop += cleftShoulder * 2.2;
       }
 
-      if (hNorm > 0.35) {
-        const crestWeight = smoothstep(0.35, 1.0, hNorm);
+      if (hNorm > 0.30) {
+        const crestWeight = smoothstep(0.30, 1.0, hNorm);
         y -= crestDrop * crestWeight;
       }
 
       pos.setXYZ(i, x, y, z);
 
-      // S01 sculptural sandstone vertex shading: pale sunlit ochre crests, protruding terracotta buttresses,
-      // deep shadowy cool-umber vertical recesses, and warm dusty sand-bounce at the cliff foot.
-      const sunlitCrest = smoothstep(0.42, 0.92, hNorm);
+      // S01 sculptural sandstone vertex shading:
+      // - Outer mouth cliffs: pale sunlit terracotta/ochre crests, warm protruding buttresses, deep cool-umber clefts
+      // - Interior gorge fill cliffs (behind the narrow central gap): deep shadowy canyon recess so the gap reads as a dark cleft, not a bright orange slab
+      const sunlitCrest = smoothstep(0.44, 0.94, hNorm);
       const footDust = 1 - smoothstep(0.0, 0.16, hNorm);
-      const recessDark = crevice * 0.52 + (1 - buttress) * 0.28;
-      const strataWarm = strataLedge * 0.12;
-      const vR = Math.max(0.32, Math.min(1.28, (0.86 + sunlitCrest * 0.34 + buttress * 0.12 + strataWarm + footDust * 0.10) * (1 - recessDark)));
-      const vG = Math.max(0.26, Math.min(1.18, (0.76 + sunlitCrest * 0.32 + buttress * 0.10 + strataWarm * 0.8 + footDust * 0.12) * (1 - recessDark * 1.08)));
-      const vB = Math.max(0.22, Math.min(1.06, (0.68 + sunlitCrest * 0.28 + buttress * 0.08 + strataWarm * 0.6 + footDust * 0.10) * (1 - recessDark * 1.12)));
+      const recessDark = crevice * 0.58 + (1 - buttress) * 0.30;
+      const strataWarm = strataLedge * 0.14;
+      const gorgeShade = isInteriorGorgeCliff ? 0.44 + sunlitCrest * 0.20 : 1.0;
+      const vR = Math.max(
+        0.22,
+        Math.min(1.30, (0.86 + sunlitCrest * 0.36 + buttress * 0.15 + strataWarm + footDust * 0.10) * (1 - recessDark) * gorgeShade),
+      );
+      const vG = Math.max(
+        0.18,
+        Math.min(1.20, (0.76 + sunlitCrest * 0.33 + buttress * 0.12 + strataWarm * 0.82 + footDust * 0.12) * (1 - recessDark * 1.08) * gorgeShade),
+      );
+      const vB = Math.max(
+        0.16,
+        Math.min(1.08, (0.68 + sunlitCrest * 0.29 + buttress * 0.10 + strataWarm * 0.65 + footDust * 0.10) * (1 - recessDark * 1.12) * gorgeShade),
+      );
       colArr[i * 3] = vR;
       colArr[i * 3 + 1] = vG;
       colArr[i * 3 + 2] = vB;
     }
 
     box.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
-    // Smooth vertex normals paired with high-detail fractured sandstone normalMap (avoids low-poly faceted columns)
     box.computeVertexNormals();
 
     parts.push({
@@ -412,31 +435,41 @@ export function buildCanyonCliffsGeometry(
     });
   }
 
-  // Angular faceted sandstone talus slabs flanking the canyon mouth base (never rounded blobs)
+  // Craggy stepped sandstone talus ledges & boulder outcrops breaking up the cliff-to-dune base seam (S01; all z >= 22.8, strictly outside straight canyon corridor)
   const talusOffsets: readonly [number, number, number, number, number][] = [
-    [-0.8, -1.2, 31.2, 1.35, 0.72],
-    [8.4, -1.2, 26.0, 1.55, 0.82],
-    [-2.8, -1.2, 33.8, 1.15, 0.62],
-    [11.0, -1.2, 24.4, 1.65, 0.88],
-    [14.2, -1.2, 22.6, 1.25, 0.68],
-    [-6.0, -1.2, 35.8, 1.45, 0.76],
+    [-0.8, -1.2, 31.2, 1.45, 0.82],
+    [8.4, -1.2, 26.0, 1.70, 0.96],
+    [-2.8, -1.2, 33.8, 1.30, 0.74],
+    [11.0, -1.2, 24.4, 1.85, 1.08],
+    [14.2, -1.2, 23.0, 1.55, 0.92],
+    [17.8, -1.2, 24.2, 2.10, 1.25],
+    [21.4, -1.2, 25.8, 2.35, 1.45],
+    [24.6, -1.2, 27.6, 1.95, 1.18],
+    [-6.0, -1.2, 35.8, 1.55, 0.88],
+    [-9.4, -1.2, 38.2, 1.80, 1.05],
   ];
   for (const [tx, ty, tz, rx, ry] of talusOffsets) {
     const yaw = stream.range(0, Math.PI * 2);
-    const slab = new THREE.DodecahedronGeometry(rx * 0.9, 1);
+    const slab = new THREE.DodecahedronGeometry(rx * 0.92, 1);
     const rp = slab.attributes.position as THREE.BufferAttribute;
+    const tCols = new Float32Array(rp.count * 3);
     for (let i = 0; i < rp.count; i++) {
       const vx = rp.getX(i);
       const vy = rp.getY(i);
       const vz = rp.getZ(i);
-      const yScale = (ry / rx) * (vy > 0 ? 0.72 : 0.45);
-      const crag = 0.85 + Math.abs(Math.sin(vx * 1.9 + vz * 1.7 + vy)) * 0.28;
-      rp.setXYZ(i, vx * crag, vy * yScale, vz * crag * 0.85);
+      const yScale = (ry / rx) * (vy > 0 ? 0.76 : 0.45);
+      const crag = 0.82 + Math.abs(Math.sin(vx * 1.9 + vz * 1.7 + vy)) * 0.34;
+      rp.setXYZ(i, vx * crag, vy * yScale, vz * crag * 0.88);
+      const topLit = vy > 0 ? 1.06 : 0.72;
+      tCols[i * 3] = 0.96 * topLit;
+      tCols[i * 3 + 1] = 0.84 * topLit;
+      tCols[i * 3 + 2] = 0.72 * topLit;
     }
+    slab.setAttribute('color', new THREE.BufferAttribute(tCols, 3));
     slab.computeVertexNormals();
     parts.push({
       geometry: slab,
-      matrix: makeTransform(tx, ty + ry * 0.18, tz, 0, yaw, 0),
+      matrix: makeTransform(tx, ty + ry * 0.22, tz, 0, yaw, 0),
     });
   }
 
