@@ -175,28 +175,30 @@ export function applyRampBakedLight(
   material.needsUpdate = true;
 }
 
-/** The shafts of daylight in the air: crisp multi-ray volumetric sunbeam from upper-right skylight breach to trigger stone. */
+/** The shafts of daylight in the air: warm golden volumetric sunbeam from upper-right skylight breach to trigger stone. */
 export const RAMP_DAY_SHAFT = {
   source: [1.82, 3.38, -5.65] as readonly [number, number, number],
   target: [-0.05, -0.96, -7.85] as readonly [number, number, number],
   sheets: 3,
-  opacity: 0.175,
-  color: 0xfff0cc,
+  opacity: 0.185,
+  color: 0xffdca0,
 } as const;
 
-/** How bright a shaft's sheet is at (u across, v along, both 0..1): crisp parallel sun-rays inside a soft outer envelope, gone at both ends. */
+/** How bright a shaft's sheet is at (u across, v along, both 0..1): silky golden atmospheric core with broad soft sun-rays, gone at both ends. */
 export function rampShaftProfile(u: number, v: number): number {
   const uc = Math.max(0, Math.min(1, u));
   const vc = Math.max(0, Math.min(1, v));
-  const edge = Math.sin(Math.PI * uc) ** 1.15;
-  // Five distinct parallel volumetric sun-rays (strong contrast like S03's multi-ray beam)
-  const rayWave = 0.5 + 0.5 * Math.cos((uc - 0.5) * Math.PI * 10.0);
-  const subRay = 0.5 + 0.5 * Math.cos((uc - 0.5) * Math.PI * 18.0 + 0.7);
-  const rays = 0.20 + 0.68 * Math.pow(rayWave, 2.0) + 0.12 * Math.pow(subRay, 2.2);
-  const topIntensity = 1.0 - 0.30 * vc;
-  const rise = Math.max(0, Math.min(1, vc / 0.06));
-  const fall = Math.max(0, Math.min(1, (1 - vc) / 0.22));
-  return Math.max(0, Math.min(1, edge * rays * topIntensity * rise * rise * (3 - 2 * rise) * fall));
+  const edge = Math.sin(Math.PI * uc) ** 1.45;
+  // Luminous golden atmospheric body (0.42) with 3-4 silky broad crepuscular shafts (matching S03, no hard comb stripes)
+  const broadRay = 0.5 + 0.5 * Math.cos((uc - 0.48) * Math.PI * 5.2);
+  const fineRay = 0.5 + 0.5 * Math.cos((uc - 0.52) * Math.PI * 9.5 + 0.9);
+  const rays = 0.42 + 0.42 * Math.pow(broadRay, 1.75) + 0.16 * Math.pow(fineRay, 2.0);
+  const topIntensity = 1.0 - 0.32 * vc;
+  const rise = Math.max(0, Math.min(1, vc / 0.07));
+  const fall = Math.max(0, Math.min(1, (1 - vc) / 0.25));
+  const riseSm = rise * rise * (3 - 2 * rise);
+  const fallSm = fall * fall * (3 - 2 * fall);
+  return Math.max(0, Math.min(1, edge * rays * topIntensity * riseSm * fallSm));
 }
 
 function createRampDayShafts(): {
@@ -211,12 +213,17 @@ function createRampDayShafts(): {
   const nh = 64;
   const data = new Uint8Array(nw * nh * 4);
   for (let y = 0; y < nh; y++) {
+    const vf = y / (nh - 1);
+    // Warm vertical shift: bright sunlit pale gold near the skylight (vf=0) -> richer dusty amber near floor (vf=1)
+    const rTint = 1.0;
+    const gTint = 0.96 - 0.10 * vf;
+    const bTint = 0.85 - 0.23 * vf;
     for (let x = 0; x < nw; x++) {
-      const c = Math.round(255 * rampShaftProfile(x / (nw - 1), y / (nh - 1)));
+      const p = rampShaftProfile(x / (nw - 1), vf);
       const i = (y * nw + x) * 4;
-      data[i] = c;
-      data[i + 1] = c;
-      data[i + 2] = c;
+      data[i] = Math.round(255 * p * rTint);
+      data[i + 1] = Math.round(255 * p * gTint);
+      data[i + 2] = Math.round(255 * p * bTint);
       data[i + 3] = 255;
     }
   }
@@ -234,11 +241,11 @@ function createRampDayShafts(): {
   const side = new THREE.Vector3();
   for (let k = 0; k < RAMP_DAY_SHAFT.sheets; k++) {
     const t = k - (RAMP_DAY_SHAFT.sheets - 1) / 2;
-    side.set(1, 0, 0).applyAxisAngle(axis, t * 0.16).normalize();
-    const a = src.clone().addScaledVector(side, t * 0.045);
+    side.set(1, 0, 0).applyAxisAngle(axis, t * 0.14).normalize();
+    const a = src.clone().addScaledVector(side, t * 0.05);
     const b = tgt.clone().addScaledVector(side, t * 0.14);
-    const wa = 0.30;
-    const wb = 0.90;
+    const wa = 0.36;
+    const wb = 0.98;
     const base = positions.length / 3;
     for (const [p, w, v] of [
       [a, -wa, 0],
@@ -326,12 +333,12 @@ function createRampDayShafts(): {
   {
     const n = fpGeo.attributes.position.count;
     const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xffecc2);
+    const c = new THREE.Color(0xffdc9a);
     for (let i = 0; i < n; i++) {
       rgba[i * 4] = c.r;
       rgba[i * 4 + 1] = c.g;
       rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.22;
+      rgba[i * 4 + 3] = 0.25;
     }
     fpGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   }
