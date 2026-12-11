@@ -80,6 +80,7 @@ export interface LoadedScorpionHero {
   readonly clawMaterial: THREE.MeshPhysicalMaterial;
   readonly telsonMaterial: THREE.MeshPhysicalMaterial;
   readonly legMaterial: THREE.MeshPhysicalMaterial;
+  readonly tailMaterial: THREE.MeshPhysicalMaterial;
   readonly textures: readonly THREE.Texture[];
   readonly swappedMeshes: number;
   readonly dispose: () => void;
@@ -124,11 +125,12 @@ function loadGltf(loader: GLTFLoader, url: string): Promise<THREE.Group> {
 /** Worn desert-dusted dark chitin. All reflected light still comes from the scene. */
 export function makeScorpionChitin(
   albedo: THREE.Texture, normal: THREE.Texture, orm: THREE.Texture,
-  surface: 'body' | 'claw' | 'telson' | 'leg' = 'body',
+  surface: 'body' | 'claw' | 'telson' | 'leg' | 'tail' = 'body',
 ): THREE.MeshPhysicalMaterial {
   const claw = surface === 'claw';
   const telson = surface === 'telson';
   const leg = surface === 'leg';
+  const tail = surface === 'tail';
   const material = new THREE.MeshPhysicalMaterial({
     name: claw
       ? 'scorpion_claw_chitin_pbr'
@@ -136,7 +138,9 @@ export function makeScorpionChitin(
         ? 'scorpion_telson_chitin_pbr'
         : leg
           ? 'scorpion_leg_chitin_pbr'
-          : 'scorpion_hero_chitin_pbr',
+          : tail
+            ? 'scorpion_tail_chitin_pbr'
+            : 'scorpion_hero_chitin_pbr',
     map: albedo,
     // Deep jet-obsidian albedo multiplier so specular glints and warm torch-gold
     // rim highlights pop against rich black armored plates (SR3 09 Scorpion A).
@@ -172,14 +176,18 @@ export function makeScorpionChitin(
           ? 'varying vec3 vTelsonObjPos;\nvarying float vScorpCamDist;\n'
           : leg
             ? 'varying vec3 vLegObjPos;\nvarying float vScorpCamDist;\n'
-            : 'varying float vScorpCamDist;\n';
+            : tail
+              ? 'varying vec3 vTailObjPos;\nvarying float vScorpCamDist;\n'
+              : 'varying float vScorpCamDist;\n';
       const extraAssign = claw
         ? '\nvClawObjPos = position;'
         : telson
           ? '\nvTelsonObjPos = position;'
           : leg
             ? '\nvLegObjPos = position;'
-            : '';
+            : tail
+              ? '\nvTailObjPos = position;'
+              : '';
       shader.vertexShader = extraVaryings + shader.vertexShader
         .replace('#include <begin_vertex>', '#include <begin_vertex>' + extraAssign)
         .replace('#include <project_vertex>', '#include <project_vertex>\nvScorpCamDist = length(mvPosition.xyz);');
@@ -190,7 +198,9 @@ export function makeScorpionChitin(
         ? 'varying vec3 vTelsonObjPos;\nvarying float vScorpCamDist;\n'
         : leg
           ? 'varying vec3 vLegObjPos;\nvarying float vScorpCamDist;\n'
-          : 'varying float vScorpCamDist;\n') + shader.fragmentShader;
+          : tail
+            ? 'varying vec3 vTailObjPos;\nvarying float vScorpCamDist;\n'
+            : 'varying float vScorpCamDist;\n') + shader.fragmentShader;
     const chunk = '#include <roughnessmap_fragment>';
     const remap = claw
       ? 'mix(0.32, 0.84, smoothstep(0.20, 0.82, roughnessFactor))'
@@ -219,8 +229,11 @@ export function makeScorpionChitin(
       }` : telson ? `
       float telsonNeedle = smoothstep(0.34, 0.56, vTelsonObjPos.y);
       float telsonTip = smoothstep(0.56, 0.78, vTelsonObjPos.y);
-      // Curved aculeus needle and venom-wet tip tighten to mirror-wet obsidian gloss
-      roughnessFactor = mix(roughnessFactor, mix(0.06, 0.14, roughnessFactor), telsonNeedle * 0.88);` : leg ? `
+      float dBarb = vTelsonObjPos.y - 0.46;
+      float barbBand = max(0.0, 1.0 - dBarb * dBarb * 26.0);
+      float telsonBarb = barbBand * barbBand;
+      // Curved aculeus needle and barb junction tighten to mirror-wet obsidian-amber venom gloss
+      roughnessFactor = mix(roughnessFactor, mix(0.05, 0.13, roughnessFactor), clamp(telsonNeedle * 0.88 + telsonBarb * 0.25, 0.0, 1.0));` : leg ? `
       // Femur/patella/tibia joint collars catch matte desert sand while dorsal chitin ridges stay crisp glossy obsidian (polynomial, zero exp/pow)
       float dMid = vLegObjPos.x - 0.60;
       float midBand = max(0.0, 1.0 - dMid * dMid * 64.0);
@@ -230,6 +243,11 @@ export function makeScorpionChitin(
         + midBand * midBand * 0.42,
         0.0, 1.0
       );
+      float legSocket = clamp(
+        smoothstep(0.16, 0.01, vLegObjPos.x)
+        + smoothstep(1.10, 1.27, vLegObjPos.x),
+        0.0, 1.0
+      );
       float legDorsalRidge = smoothstep(0.015, 0.12, vLegObjPos.y) * (1.0 - legJointCrevice * 0.65);
       float dK1 = vLegObjPos.x - 0.24;
       float dK2 = vLegObjPos.x - 0.96;
@@ -237,7 +255,16 @@ export function makeScorpionChitin(
       float k2 = max(0.0, 1.0 - dK2 * dK2 * 56.0);
       float legKnuckleLip = clamp(k1 * k1 + k2 * k2, 0.0, 1.0);
       float legRidge = clamp(legDorsalRidge + legKnuckleLip * 0.85, 0.0, 1.0);
-      roughnessFactor = clamp(mix(roughnessFactor, 0.80, legJointCrevice * 0.78) - legRidge * 0.18, 0.11, 0.86);` : '';
+      roughnessFactor = clamp(mix(roughnessFactor, 0.84, max(legJointCrevice * 0.78, legSocket * 0.92)) - legRidge * 0.20, 0.10, 0.88);` : tail ? `
+      // Tight dark inter-segment articulation collars & worn-chitin dorsal/lateral keel ridges on tail rings
+      float tailSocket = clamp(
+        smoothstep(0.12, -0.01, vTailObjPos.y)
+        + smoothstep(0.39, 0.51, vTailObjPos.y),
+        0.0, 1.0
+      );
+      float tailMid = smoothstep(0.08, 0.22, vTailObjPos.y) * smoothstep(0.46, 0.34, vTailObjPos.y);
+      float tailKeel = tailMid * smoothstep(0.05, 0.17, abs(vTailObjPos.x) + abs(vTailObjPos.z) * 0.55);
+      roughnessFactor = clamp(mix(roughnessFactor, 0.86, tailSocket * 0.88) - tailKeel * 0.18, 0.10, 0.88);` : '';
     shader.fragmentShader = shader.fragmentShader.replace(
       chunk, chunk + '\nroughnessFactor = ' + remap + ';' + clawMicroRough,
     );
@@ -297,9 +324,9 @@ export function makeScorpionChitin(
         specPart *= mix(1.0, mix(0.68, 1.12, ridgeGlint), clawNear * 0.82);
         float specLumClaw = dot(specPart, vec3(0.2126, 0.7152, 0.0722));
         specPart = mix(specPart, vec3(specLumClaw) * vec3(1.02, 0.94, 0.84), clawNear * 0.64);` : telson ? `
-        // Wet obsidian-amber venom sheen: deep jet-obsidian vesicle with sharper amber-obsidian glint on the curved aculeus needle
-        diffPart *= mix(vec3(0.84, 0.76, 0.72), vec3(0.70, 0.52, 0.38), telsonNeedle);
-        specPart *= mix(0.95, 1.55, telsonNeedle) + 0.35 * telsonTip;` : '';
+        // Wet obsidian-amber venom sheen: deep jet-obsidian vesicle with rich dark-amber lacquer sheen at the barb junction and curved aculeus needle
+        diffPart *= mix(vec3(0.84, 0.76, 0.72), vec3(0.76, 0.48, 0.24), clamp(telsonNeedle * 0.85 + telsonBarb * 0.55, 0.0, 1.0));
+        specPart *= (mix(vec3(0.95), vec3(1.52, 1.24, 0.76), telsonNeedle) + vec3(0.58, 0.34, 0.08) * telsonBarb + 0.35 * telsonTip);` : '';
     const rimBoost = `
       {
         // Separate jet-obsidian diffuse base from wet-obsidian specular gloss so close-torch
@@ -327,9 +354,12 @@ export function makeScorpionChitin(
         // Subtle pale limestone-sand crevice & dorsal dust catch in rough seams/leg-joint folds (SR3 09)
         float dorsalDust = smoothstep(0.32, 0.78, nView.y) * smoothstep(0.48, 0.74, roughnessFactor);
         ${leg ? `
-        float legSandDust = legJointCrevice * clamp(nView.y * 0.45 + 0.68, 0.38, 1.0);
-        diffPart *= mix(0.76, 1.0, max(dorsalDust, legSandDust * 0.90));
-        vec3 dustTint = vec3(0.86, 0.73, 0.52) * (dorsalDust * 0.14 + legSandDust * 0.24) * rimDrive * closeDamp;` : !claw && !telson ? `
+        float legSandDust = legJointCrevice * (1.0 - legSocket * 0.65) * clamp(nView.y * 0.45 + 0.68, 0.38, 1.0);
+        diffPart *= mix(0.76, 1.0, max(dorsalDust, legSandDust * 0.90)) * mix(1.0, 0.24, legSocket);
+        vec3 dustTint = vec3(0.86, 0.73, 0.52) * (dorsalDust * 0.14 + legSandDust * 0.22) * rimDrive * closeDamp * (1.0 - legSocket * 0.75);` : tail ? `
+        float tailDust = dorsalDust * (1.0 - tailSocket * 0.75);
+        diffPart *= mix(0.74, 1.0, tailDust) * mix(1.0, 0.22, tailSocket);
+        vec3 dustTint = vec3(0.86, 0.74, 0.54) * (tailDust * 0.14 + tailSocket * 0.04) * rimDrive * closeDamp;` : !claw && !telson ? `
         float seamOcc = 0.0;
         #ifdef USE_AOMAP
           seamOcc = clamp((0.92 - ambientOcclusion) / 0.42, 0.0, 1.0);
@@ -346,7 +376,7 @@ export function makeScorpionChitin(
         float nearCamDamp = ${claw ? 'mix(0.20, 1.0, smoothstep(0.55, 1.65, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
         float glossMask = 1.0 - smoothstep(${claw ? '0.26, 0.62' : telson ? '0.05, 0.34' : '0.16, 0.54'}, roughnessFactor);
         vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(1.12, 0.88, 0.56) * 2.05' : 'vec3(1.02, 0.86, 0.64) * ' + (claw ? '0.95' : '1.65')}
-          + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.55 * legRidge - 0.35 * legJointCrevice)' : !claw && !telson ? ' * (1.0 + 0.32 * ridgeGloss)' : ''};${clawGrainMod}
+          + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.72 * legRidge - 0.35 * legJointCrevice) * mix(1.0, 0.18, legSocket)' : tail ? ' * (1.0 + 0.64 * tailKeel) * mix(1.0, 0.16, tailSocket)' : !claw && !telson ? ' * (1.0 + 0.32 * ridgeGloss)' : ''};${clawGrainMod}
         float specMax = max(max(specPart.r, specPart.g), specPart.b);
         float specExcess = max(0.0, specMax - ${specKneeThreshold});
         float specTarget = ${specKneeThreshold} + (specExcess * ${specKneeHeadroom}) / (${specKneeHeadroom} + specExcess);
@@ -354,7 +384,7 @@ export function makeScorpionChitin(
 
         // Warm torch-gold Fresnel rim along curved obsidian carapace, tail, legs & pincer palms
         vec3 rimTint = ${telson ? 'mix(vec3(1.00, 0.62, 0.18), vec3(1.00, 0.94, 0.72), sharpRim + telsonTip * 0.35)' : claw ? 'mix(vec3(0.95, 0.76, 0.52), vec3(1.00, 0.94, 0.80), sharpRim)' : 'mix(vec3(1.00, 0.58, 0.20), vec3(1.00, 0.90, 0.64), sharpRim)'};
-        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * nearCamDamp * ${rimScale} * (${telson ? '0.32 * rim + 2.25 * sharpRim * (1.0 + 0.55 * telsonNeedle)' : leg ? '0.24 * rim + 1.75 * sharpRim * (1.0 + 0.55 * legRidge)' : !claw ? '0.22 * rim + 1.65 * sharpRim * (1.0 + 0.36 * ridgeGloss)' : '0.24 * rim + 1.65 * sharpRim'});
+        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * nearCamDamp * ${rimScale} * (${telson ? '0.32 * rim + 2.25 * sharpRim * (1.0 + 0.55 * telsonNeedle)' : leg ? '(0.24 * rim + 1.85 * sharpRim * (1.0 + 0.62 * legRidge)) * mix(1.0, 0.26, legSocket)' : tail ? '(0.24 * rim + 1.80 * sharpRim * (1.0 + 0.58 * tailKeel)) * mix(1.0, 0.24, tailSocket)' : !claw ? '0.22 * rim + 1.65 * sharpRim * (1.0 + 0.36 * ridgeGloss)' : '0.24 * rim + 1.65 * sharpRim'});
 
         outgoingLight = diffPart * mix(${claw ? '0.58' : '0.88'}, 1.0, smoothstep(0.55, 1.55, camDist)) + specPart + dustTint + warmRim;
       }
@@ -366,10 +396,12 @@ export function makeScorpionChitin(
   material.customProgramCacheKey = () => claw
     ? 'scorpion-claw-wear-v16'
     : telson
-      ? 'scorpion-telson-venom-v3'
+      ? 'scorpion-telson-venom-v4'
       : leg
-        ? 'scorpion-leg-joint-v3'
-        : 'scorpion-chitin-satin-v12';
+        ? 'scorpion-leg-joint-v4'
+        : tail
+          ? 'scorpion-tail-ring-v1'
+          : 'scorpion-chitin-satin-v12';
   return material;
 }
 
@@ -522,6 +554,7 @@ export async function loadScorpionHeroIntoRig(
   const clawMaterial = makeScorpionChitin(albedo, normal, orm, 'claw');
   const telsonMaterial = makeScorpionChitin(albedo, normal, orm, 'telson');
   const legMaterial = makeScorpionChitin(albedo, normal, orm, 'leg');
+  const tailMaterial = makeScorpionChitin(albedo, normal, orm, 'tail');
 
   let swappedMeshes = 0;
   const standin = isPartStandIn('scorpion.giant-scorpion');
@@ -540,13 +573,16 @@ export async function loadScorpionHeroIntoRig(
 
     obj.geometry = heroGeo;
     const partSurface = scorpionSurfaceForPart(partName);
+    const isTailRing = partName.startsWith('scorpion_tail_mesh_');
     obj.material = partSurface === 'claw'
       ? clawMaterial
       : partSurface === 'telson'
         ? telsonMaterial
         : partSurface === 'leg'
           ? legMaterial
-          : material;
+          : isTailRing
+            ? tailMaterial
+            : material;
     obj.castShadow = true;
     obj.receiveShadow = true;
     obj.userData.partId = 'scorpion.giant-scorpion';
@@ -564,6 +600,7 @@ export async function loadScorpionHeroIntoRig(
     clawMaterial,
     telsonMaterial,
     legMaterial,
+    tailMaterial,
     textures,
     swappedMeshes,
     dispose: () => {
@@ -575,6 +612,7 @@ export async function loadScorpionHeroIntoRig(
       clawMaterial.dispose();
       telsonMaterial.dispose();
       legMaterial.dispose();
+      tailMaterial.dispose();
       for (const tex of textures) {
         tex.dispose();
       }
