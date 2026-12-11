@@ -153,6 +153,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       ]);
       disposables.push(albedo, normal, orm);
       const isGranite = name === 'burial_granite';
+      const isStone = name === 'burial_stone';
       const mat = new THREE.MeshStandardMaterial({
         name,
         map: albedo,
@@ -170,7 +171,20 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       // Metal has no diffuse share, so the baked firelight would not show on the gold: let metal throw back its
       // share of the same sheet (a blurred mirror of the room's firelight), still zero when the fires are out.
       // For dark basalt (burial_granite), also add a subtle warm firelight grazing sheen (zero when fires are out).
+      // For flagstones (burial_stone), add subtle multiplicative contact darkening (AO) under the flanking jar bases.
       mat.onBeforeCompile = (shader) => {
+        if (isStone) {
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vBurialWorldPos;')
+            .replace(
+              '#include <begin_vertex>',
+              '#include <begin_vertex>\nvBurialWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;',
+            );
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <common>',
+            '#include <common>\nvarying vec3 vBurialWorldPos;',
+          );
+        }
         const graniteGraze = isGranite
           ? `
             vec3 _bView = normalize( vViewPosition );
@@ -186,8 +200,49 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
               * RECIPROCAL_PI * material.specularColor * ${BURIAL_CHAMBER_METAL_SHARE.toFixed(3)};${graniteGraze}
           #endif`,
         );
+        if (isStone) {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <lights_fragment_end>',
+            `#include <lights_fragment_end>
+            float _bAo = 1.0;
+            if ( abs( vBurialWorldPos.y + 3.00 ) < 0.08 ) {
+              vec2 _p = vBurialWorldPos.xz;
+              vec2 _d1 = _p - vec2( -1.48, -108.38 );
+              vec2 _d2 = _p - vec2(  1.48, -108.38 );
+              vec2 _d3 = _p - vec2( -1.42, -111.35 );
+              vec2 _d4 = _p - vec2(  1.42, -111.35 );
+              float _t1 = max( 0.0, 1.0 - dot( _d1, _d1 ) * 8.5 );
+              float _t2 = max( 0.0, 1.0 - dot( _d2, _d2 ) * 8.5 );
+              float _t3 = max( 0.0, 1.0 - dot( _d3, _d3 ) * 9.0 );
+              float _t4 = max( 0.0, 1.0 - dot( _d4, _d4 ) * 7.2 );
+              float _occ = 0.64 * _t1 * _t1 + 0.64 * _t2 * _t2 + 0.54 * _t3 * _t3 + 0.66 * _t4 * _t4;
+              _bAo = clamp( 1.0 - _occ, 0.32, 1.0 );
+            } else if ( abs( vBurialWorldPos.y + 3.50 ) < 0.08 ) {
+              vec2 _p = vBurialWorldPos.xz;
+              vec2 _f1 = _p - vec2( -2.08, -108.55 );
+              vec2 _f2 = _p - vec2(  2.08, -108.55 );
+              vec2 _f3 = _p - vec2( -2.08, -111.35 );
+              vec2 _f4 = _p - vec2(  2.08, -111.35 );
+              vec2 _f5 = _p - vec2( -2.22, -107.45 );
+              vec2 _f6 = _p - vec2(  2.25, -108.05 );
+              float _t1 = max( 0.0, 1.0 - dot( _f1, _f1 ) * 7.8 );
+              float _t2 = max( 0.0, 1.0 - dot( _f2, _f2 ) * 7.8 );
+              float _t3 = max( 0.0, 1.0 - dot( _f3, _f3 ) * 7.8 );
+              float _t4 = max( 0.0, 1.0 - dot( _f4, _f4 ) * 7.8 );
+              float _t5 = max( 0.0, 1.0 - dot( _f5, _f5 ) * 7.8 );
+              float _t6 = max( 0.0, 1.0 - dot( _f6, _f6 ) * 7.8 );
+              float _occ = 0.56 * ( _t1 * _t1 + _t2 * _t2 + _t3 * _t3 + _t4 * _t4 ) + 0.52 * ( _t5 * _t5 + _t6 * _t6 );
+              _bAo = clamp( 1.0 - _occ, 0.38, 1.0 );
+            }
+            reflectedLight.directDiffuse *= _bAo;
+            reflectedLight.indirectDiffuse *= _bAo;
+            reflectedLight.directSpecular *= _bAo;
+            reflectedLight.indirectSpecular *= _bAo;`,
+          );
+        }
       };
-      mat.customProgramCacheKey = () => (isGranite ? 'burial.chamber.graniteGraze' : 'burial.chamber.metalShare');
+      mat.customProgramCacheKey = () =>
+        isGranite ? 'burial.chamber.graniteGraze' : isStone ? 'burial.chamber.stoneContactAo' : 'burial.chamber.metalShare';
       disposables.push(mat);
       materials.set(name, mat);
     }),
