@@ -75,8 +75,6 @@ export function frameInterface(engine: Engine) {
     sessionMechanisms: (patch: Record<string, unknown>) => engine.setSessionMechanisms(patch),
     sessionTurn: (mode: 'snap' | 'smooth') => engine.setSessionTurn(mode),
     sessionReport: () => engine.sessionReport(),
-    warmupPending: () => engine.warmupPending(),
-    warmupInvocations: () => engine.warmupInvocations(),
     drop: () => engine.dropHeldBlockout(),
     events: () => ({ built: false, events: [], note: 'no sound events yet: Phase 0 has no sound and a take holds none' }),
     film: () => ({ built: false, frames: 0, fps: engine.config.film.fps, shots: [], note: 'the film runner is not built yet (Phase 6); there are no shots' }),
