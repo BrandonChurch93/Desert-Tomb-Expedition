@@ -456,10 +456,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                     for (let i = 0; i < pos.count; i++) {
                       const vy = pos.getY(i);
                       const vz = pos.getZ(i);
-                      // Pit falls smoothly from full stone at y >= -3.55 to pitch black below y <= -4.45
-                      const pitFactor = vy >= -3.55 ? 1.0 : vy <= -4.45 ? 0.02 : 0.02 + 0.98 * Math.pow((vy - -4.45) / 0.9, 1.8);
-                      // Subtle near-corner / threshold darkening (z > -55.8) matching S06's dark stone doorway frame
-                      const nearFactor = vz > -55.5 ? 0.62 : 1.0;
+                      // Pit descends gradually through shadowed weathered stone from y >= -3.55 into deep abyss below y <= -7.8
+                      const pitFactor = vy >= -3.55 ? 1.0 : vy <= -7.8 ? 0.05 : 0.05 + 0.95 * Math.pow((vy - -7.8) / 4.25, 1.15);
+                      // Subtle near-corner doorway jamb darkening (z > -55.5, wall height only so foreground entry floor stays lit)
+                      const nearFactor = vz > -55.5 && vy > -3.35 ? 0.64 : 1.0;
                       const f = pitFactor * nearFactor;
                       const er = existing ? existing.getX(i) : 1.0;
                       const eg = existing ? existing.getY(i) : 1.0;
@@ -480,10 +480,81 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   mat.envMap = envMap;
                   const baseIntensity = 0.04;
                   mat.envMapIntensity = baseIntensity * lastFireFactor;
-                  // Cool-neutral weathered grey-buff limestone/sandstone (never orange-yellow wash)
-                  mat.color.setHex(0x908c86);
-                  mat.roughness = 0.94;
+                  // Cooler dusty weathered ancient sandstone with strong multi-scale mottling, soot & mineral variation
+                  // (matches S06's dusty rough-hewn sandstone masonry instead of uniform warm-tan brick wallpaper)
+                  mat.color.setHex(0x9a9994);
+                  mat.roughness = 0.96;
                   mat.vertexColors = true;
+                  mat.onBeforeCompile = (shader): void => {
+                    shader.vertexShader = shader.vertexShader
+                      .replace('#include <common>', '#include <common>\nvarying vec3 vBridgeWorldPos;')
+                      .replace(
+                        '#include <worldpos_vertex>',
+                        '#include <worldpos_vertex>\nvBridgeWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+                      );
+                    shader.fragmentShader = shader.fragmentShader
+                      .replace(
+                        '#include <common>',
+                        /* glsl */ `
+                        #include <common>
+                        varying vec3 vBridgeWorldPos;
+                        float bkHash21(vec2 p) {
+                          p = fract(p * vec2(123.34, 456.21));
+                          p += dot(p, p + 45.32);
+                          return fract(p.x * p.y);
+                        }
+                        float bkNoise2(vec2 p) {
+                          vec2 i = floor(p);
+                          vec2 f = fract(p);
+                          vec2 u = f * f * (3.0 - 2.0 * f);
+                          return mix(
+                            mix(bkHash21(i), bkHash21(i + vec2(1.0, 0.0)), u.x),
+                            mix(bkHash21(i + vec2(0.0, 1.0)), bkHash21(i + vec2(1.0, 1.0)), u.x),
+                            u.y
+                          );
+                        }
+                        `,
+                      )
+                      .replace(
+                        '#include <map_fragment>',
+                        /* glsl */ `
+                        #include <map_fragment>
+                        // World-space rough-hewn dusty sandstone weathering, soot staining & mineral grain (matches S06)
+                        vec2 wallCoord = vec2(vBridgeWorldPos.z + vBridgeWorldPos.x * 0.85, vBridgeWorldPos.y);
+                        float rowIdx = floor(wallCoord.y * 2.15);
+                        float colIdx = floor(wallCoord.x * 1.15 + mod(rowIdx, 2.0) * 0.47);
+                        float blockRand = bkHash21(vec2(colIdx, rowIdx));
+                        float blockTone = 0.70 + blockRand * 0.54;
+                        float macroPatch = bkNoise2(wallCoord * 0.42) * 0.58 + bkNoise2(wallCoord * 1.18) * 0.42;
+                        float fineDust = bkNoise2(wallCoord * 3.85);
+                        float grimeStreak = bkNoise2(vec2(wallCoord.x * 2.1, wallCoord.y * 0.28));
+                        // Smoke/soot darkening toward upper vault & damp lower chasm walls
+                        float upperSoot = 1.0 - 0.28 * smoothstep(0.6, 4.2, vBridgeWorldPos.y) * (0.55 + 0.45 * grimeStreak);
+                        float lowerDamp = 1.0 - 0.24 * smoothstep(-1.8, -3.6, vBridgeWorldPos.y) * (0.5 + 0.5 * macroPatch);
+                        // Chipped, dusty broken-stone chasm brink lip along near (z ~ -56.0) & far (z ~ -63.5) ledges (S06)
+                        float nearBrink = (1.0 - smoothstep(0.0, 0.34, abs(vBridgeWorldPos.z + 56.0))) * (1.0 - smoothstep(0.0, 0.26, abs(vBridgeWorldPos.y + 3.52)));
+                        float farBrink = (1.0 - smoothstep(0.0, 0.34, abs(vBridgeWorldPos.z + 63.5))) * (1.0 - smoothstep(0.0, 0.26, abs(vBridgeWorldPos.y + 3.52)));
+                        float brinkMask = clamp(nearBrink + farBrink, 0.0, 1.0);
+                        float brinkChip = bkNoise2(vBridgeWorldPos.xz * 7.8) * 0.62 + bkNoise2(vBridgeWorldPos.xz * 18.5) * 0.38;
+                        float brinkSpall = smoothstep(0.46, 0.78, brinkChip) * brinkMask;
+                        float brinkDust = (1.0 - brinkSpall) * bkNoise2(vBridgeWorldPos.xz * 12.0 + vec2(2.3, 5.1)) * brinkMask;
+                        float weather = blockTone * (0.68 + macroPatch * 0.52) * (0.82 + grimeStreak * 0.28) * (0.88 + fineDust * 0.24) * upperSoot * lowerDamp * (1.0 - brinkSpall * 0.42);
+                        // Dusty cool-buff to warm-parchment mineral shift + pale limestone dust along broken brink ledges
+                        vec3 stoneTint = mix(vec3(0.84, 0.86, 0.88), vec3(1.06, 0.98, 0.86), blockRand * 0.65 + macroPatch * 0.35);
+                        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(1.02, 0.99, 0.94), 0.24 * fineDust + 0.28 * brinkDust);
+                        diffuseColor.rgb *= stoneTint * weather;
+                        `,
+                      )
+                      .replace(
+                        '#include <emissivemap_fragment>',
+                        `#include <emissivemap_fragment>
+                        // Subtle indirect brazier bounce on upper shadowed chasm masonry fading smoothly into pitch-black pit (S06)
+                        float pitBounce = smoothstep(-6.4, -3.55, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.55, -3.45, vBridgeWorldPos.y));
+                        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.11, 0.085, 0.060) * pitBounce;
+                        `,
+                      );
+                  };
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v2';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
@@ -495,9 +566,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                 }
               });
             }
-            // Restore subtle lower-corner thread cobwebs (visible in S06)
+            // Restore subtle lower-corner thread cobwebs and crumbly foreground entry brink slabs (visible in S06)
             const cobwebMesh = geom.allMeshes.find((m) => m.name === 'bridge_cobwebs');
             if (cobwebMesh) cobwebMesh.visible = true;
+            const entryBrinkMesh = geom.allMeshes.find((m) => m.name === 'bridge_entry_brink');
+            if (entryBrinkMesh) entryBrinkMesh.visible = true;
             return true;
           })
           .catch((err) => {
