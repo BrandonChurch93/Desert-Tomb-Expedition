@@ -24,7 +24,7 @@ export interface KeyroomMaterials {
   readonly cobweb: THREE.MeshStandardMaterial;
   readonly dustSheet: THREE.MeshBasicMaterial;
   readonly sandCurtain: THREE.MeshLambertMaterial;
-  readonly exitHaze: THREE.MeshLambertMaterial;
+  readonly exitHaze: THREE.MeshBasicMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly flameCore: THREE.ShaderMaterial;
   readonly flameOuter: THREE.ShaderMaterial;
@@ -105,9 +105,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     roughnessMap: atlas.verdigrisBronze.roughnessMap,
     bumpMap: atlas.verdigrisBronze.bumpMap,
     bumpScale: 0.028,
-    color: 0xd8d0b8,
-    roughness: 0.48,
-    metalness: 0.42,
+    color: 0xeae4cc,
+    roughness: 0.44,
+    metalness: 0.32,
   });
 
   const keyBronze = new THREE.MeshStandardMaterial({
@@ -195,14 +195,13 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   });
 
   // Atmospheric dusty haze & diagonal torchlight shafts veiling the far exit doorway (S07)
-  const exitHaze = new THREE.MeshLambertMaterial({
+  const exitHaze = new THREE.MeshBasicMaterial({
     name: 'keyroom_exit_haze',
     map: atlas.exitHaze,
-    color: 0xeed9b4,
-    emissive: new THREE.Color(0xb08d58),
-    emissiveIntensity: 0.58,
+    color: 0xe6c896,
     transparent: true,
-    opacity: 0.56,
+    opacity: 0.64,
+    blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
   });

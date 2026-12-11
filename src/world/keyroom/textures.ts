@@ -396,28 +396,34 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
   sandCurtain.wrapS = THREE.ClampToEdgeWrapping;
   sandCurtain.wrapT = THREE.ClampToEdgeWrapping;
 
-  // 7. Atmospheric far-door dust haze & diagonal torchlight shafts (S07)
+  // 7. Atmospheric far-door dust haze & crisp diagonal golden torchlight shafts slanting top-right -> bottom-left (S07)
   const hazeBytes = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
-    const v = y / size;
-    const dy = (v - 0.56) * 2;
-    const envY = Math.exp(-dy * dy * 1.45) * Math.min(1, v / 0.14) * Math.min(1, (1 - v) / 0.10);
+    const v = 1 - y / size; // 0 = bottom, 1 = top (createTextureFromRgba flips Y)
+    const envY = Math.min(1, v / 0.10) * Math.min(1, (1 - v) / 0.12);
+    // Low billowing mist pooling near the doorway threshold (v in 0..0.45)
+    const floorMist = Math.exp(-Math.pow((v - 0.20) / 0.26, 2));
     for (let x = 0; x < size; x++) {
-      const u = x / size;
-      const dx = (u - 0.5) * 2;
-      const envX = Math.exp(-dx * dx * 1.65) * Math.min(1, u / 0.12) * Math.min(1, (1 - u) / 0.12);
+      const u = x / size; // 0 = left, 1 = right
+      const envX = Math.min(1, u / 0.10) * Math.min(1, (1 - u) / 0.08);
 
-      // Diagonal god-ray shafts slanting down-left from the right wall torch across the exit doorway
-      const diagCoord = u * 0.72 + v * 0.68;
-      const shaft = 0.5 + 0.5 * Math.sin(diagCoord * Math.PI * 6.0);
+      // Diagonal shafts slanting down-left from the right-wall torch (u=1, v=0.85 -> u=0, v=0.15)
+      const diag = u * 0.56 - v * 0.82;
+      const beam1 = Math.exp(-Math.pow((diag - 0.08) / 0.065, 2));
+      const beam2 = Math.exp(-Math.pow((diag + 0.14) / 0.075, 2));
+      const beam3 = Math.exp(-Math.pow((diag + 0.36) / 0.06, 2));
+      const shafts = (beam1 * 0.95 + beam2 * 0.88 + beam3 * 0.62) * (0.35 + 0.65 * u);
       const cloud = fbmTiled(seed, hHaze, u, v, 4);
-      const mist = Math.max(0, envX * envY * (0.48 * cloud + 0.36 * Math.pow(shaft, 1.8) + 0.18));
+      const mist = Math.max(
+        0,
+        envX * envY * (0.58 * shafts * (0.68 + 0.32 * cloud) + 0.18 * floorMist * (0.5 + 0.5 * cloud)),
+      );
 
       const idx = (y * size + x) * 4;
-      hazeBytes[idx] = clampByte(226 + cloud * 18);
-      hazeBytes[idx + 1] = clampByte(198 + cloud * 16);
-      hazeBytes[idx + 2] = clampByte(156 + cloud * 14);
-      hazeBytes[idx + 3] = clampByte(Math.min(0.88, mist) * 255);
+      hazeBytes[idx] = clampByte(234 + cloud * 18);
+      hazeBytes[idx + 1] = clampByte(204 + cloud * 16);
+      hazeBytes[idx + 2] = clampByte(158 + cloud * 14);
+      hazeBytes[idx + 3] = clampByte(Math.min(0.92, mist) * 255);
     }
   }
   const exitHaze = createTextureFromRgba(hazeBytes, size, size, THREE.SRGBColorSpace, 1, 1);

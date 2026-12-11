@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 
-// Exit panel art: weathered ancient carved sandstone monolith (matches S07).
+// Exit panel art: deeply shadowed ancient carved sandstone monolith (matches S07).
 const FAR_DOOR = {
-  baseLinear: [0.34, 0.27, 0.19] as readonly [number, number, number],
-  grooveShade: 0.48,
-  jointShade: 0.68,
-  lipLift: 0.18,
-  wear: 0.68,
-  streakShade: 0.24,
-  footShade: 0.30,
+  baseLinear: [0.048, 0.038, 0.027] as readonly [number, number, number],
+  grooveShade: 0.58,
+  jointShade: 0.78,
+  lipLift: 0.22,
+  wear: 0.65,
+  streakShade: 0.30,
+  footShade: 0.44,
   size: [256, 512] as readonly [number, number],
 } as const;
 
@@ -96,10 +96,10 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       const pitDark = pits < -0.45 ? (-0.45 - pits) * 0.42 : 0;
       const foot = Math.min(1, Math.max(0, (-0.35 - y) / 0.65));
       const rimD = Math.min(0.5 - Math.abs(x), 1 - Math.abs(y));
-      const edge = Math.exp(-rimD / 0.055);
-      const joint = Math.exp(-(rimD * rimD) / (0.014 * 0.014)); // the dark joint between the slab and the doorway
-      let v = (1 - f.grooveShade * c) * (1 + f.lipLift * Math.max(-1, Math.min(1, slope * 2.4)));
-      v *= (1 - f.streakShade * Math.min(1, streak * 1.7)) * (0.78 + 0.22 * blotch) * (0.90 + 0.16 * grit) * (1 - pitDark) * (1 - f.footShade * foot * foot) * (1 - 0.22 * edge) * (1 - f.jointShade * joint);
+      const edge = Math.exp(-rimD / 0.11);
+      const joint = Math.exp(-(rimD * rimD) / (0.018 * 0.018)); // deep recessed shadow at the doorway jambs
+      let v = (1 - f.grooveShade * c) * (1 + f.lipLift * Math.max(-1, Math.min(1, slope * 2.6)));
+      v *= (1 - f.streakShade * Math.min(1, streak * 1.7)) * (0.74 + 0.26 * blotch) * (0.88 + 0.18 * grit) * (1 - pitDark) * (1 - f.footShade * foot * foot) * (1 - 0.38 * edge) * (1 - f.jointShade * joint);
       const b = Math.round(255 * Math.min(1, Math.max(0, v * 0.94)));
       const o = (j * w + i) * 4;
       data[o] = b;
