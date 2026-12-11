@@ -59,16 +59,19 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
                     * smoothstep(0.64, 0.78, wz)
                     * smoothstep(2.55, 2.38, wy);
       vec3 cn = vFrontWorldNormal;
-      vec2 cp = vec2(wx * 4.8 + wz * 2.8, wy * 5.6);
-      float nStone = frontStoneNoise(cp * 2.1);
-      float pitDark = smoothstep(0.28, 0.06, nStone) * 0.34
-                    + smoothstep(0.055, 0.0, abs(wy - 0.52)) * smoothstep(0.44, 0.32, colDistX) * 0.22;
-      float underAO = smoothstep(0.24, -0.58, cn.y) * 0.42;
-      float sideAO = smoothstep(0.40, -0.32, cn.z) * 0.26;
-      float planeLit = clamp(cn.y * 0.52 + cn.z * 0.44, 0.0, 1.0) * 0.14;
-      float colRelief = (1.0 - underAO) * (1.0 - sideAO) * max(0.35, 1.0 - pitDark)
-                      * (0.98 + (nStone - 0.5) * 0.36 + grainA * 0.10 + planeLit);
-      stoneMod *= mix(1.0, clamp(colRelief, 0.36, 1.22), colMask);
+      // Subtle monolithic sandstone pitting, sparse sedimentary fissures & carved collar/facial relief (single noise tap)
+      vec2 cp = vec2(wx * 16.0 + wz * 11.0, wy * 16.0);
+      float nStone = frontStoneNoise(cp);
+      float strataCrack = smoothstep(0.92, 0.995, abs(sin(wy * 10.5 + nStone * 2.2 + wx * 0.8))) * 0.14;
+      float collarAO = smoothstep(0.14, 0.0, abs(wy - 1.26)) * smoothstep(0.34, 0.16, colDistX) * 0.22;
+      float waistAO = smoothstep(0.06, 0.0, abs(wy - 0.52)) * smoothstep(0.44, 0.32, colDistX) * 0.26;
+      float pitDark = smoothstep(0.20, 0.03, nStone) * 0.24 + strataCrack + collarAO + waistAO;
+      float underAO = smoothstep(0.32, -0.48, cn.y) * 0.54;
+      float sideAO = smoothstep(0.46, -0.26, cn.z) * 0.36;
+      float planeLit = clamp(cn.y * 0.58 + cn.z * 0.42, 0.0, 1.0) * 0.16;
+      float colRelief = (1.0 - underAO) * (1.0 - sideAO) * max(0.36, 1.0 - pitDark)
+                      * (0.98 + (nStone - 0.5) * 0.20 + grainA * 0.09 + planeLit);
+      stoneMod *= mix(1.0, clamp(colRelief, 0.32, 1.22), colMask);
     } else if (abs(wx) > 2.00) {
       float pylonMask = smoothstep(2.00, 2.22, abs(wx));
       vec3 pn = vFrontWorldNormal;
