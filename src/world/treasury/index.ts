@@ -268,7 +268,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   let blenderAsset: LoadedBlenderAsset | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
-  const applyTreasuryDepthLighting = (mat: THREE.MeshStandardMaterial): void => {
+  const applyTreasuryDepthLighting = (mat: THREE.MeshStandardMaterial, isHeroProp = false): void => {
     mat.onBeforeCompile = (shader) => {
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vTWorldPos;\nvarying vec3 vTWorldNorm;')
@@ -284,11 +284,17 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         .replace('#include <common>', '#include <common>\nvarying vec3 vTWorldPos;\nvarying vec3 vTWorldNorm;')
         .replace(
           '#include <opaque_fragment>',
-          `// Cool grey-taupe stone balance + velvety black rear falloff behind chests (SR2 05 Treasury)
+          isHeroProp
+            ? `// Warm directional focal spotlight pool on the open hero chest, hinged lid & folded cloth (SR2 05 Treasury)
+          float upFacing = 0.74 + 0.26 * clamp(vTWorldNorm.y * 0.5 + 0.5, 0.0, 1.0);
+          float frontFacing = 0.80 + 0.20 * clamp(-vTWorldNorm.x * 0.5 + 0.5, 0.0, 1.0);
+          outgoingLight *= (1.92 * upFacing * frontFacing) * vec3(1.10, 1.01, 0.90);
+          #include <opaque_fragment>`
+            : `// Cool grey-taupe stone balance + velvety black rear falloff behind chests (SR2 05 Treasury)
           float onNorth = 1.0 - smoothstep(-42.30, -41.72, vTWorldPos.z);
           float onSouth = smoothstep(-37.78, -37.40, vTWorldPos.z);
           float onWest = 1.0 - smoothstep(5.55, 5.98, vTWorldPos.x);
-          float onEast = smoothstep(11.15, 11.55, vTWorldPos.x);
+          float onEast = smoothstep(11.36, 11.58, vTWorldPos.x);
           float onOuterWall = step(abs(vTWorldNorm.y), 0.45) * max(max(onNorth, onSouth), max(onWest, onEast));
           float luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
           // Preserve lapis blue pigment while cooling warm orange torch spill on limestone walls
@@ -302,20 +308,44 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           outgoingLight = mix(outgoingLight, dustyNeutral, (1.0 - onOuterWall) * isNonMetal * 0.38);
           // Smooth velvety black falloff behind the chests into the east/NE recess (no hard edge)
           float wallDepth = 1.0 - 0.92 * smoothstep(8.75, 11.35, vTWorldPos.x);
-          float roomDepth = 1.0 - 0.93 * smoothstep(10.50, 11.45, vTWorldPos.x);
+          float roomDepth = 1.0 - 0.93 * smoothstep(10.55, 11.45, vTWorldPos.x);
           float depthFall = mix(roomDepth, wallDepth, onNorth * 0.90);
           float ceilDark = 1.0 - 0.72 * smoothstep(-1.35, -0.86, vTWorldPos.y);
-          // Focal light pool on the open hero chest so it stands out against the black recess
-          float heroDist = length(vTWorldPos - vec3(10.25, -2.55, -40.35));
-          float heroLift = 1.0 + 0.95 * (1.0 - smoothstep(0.28, 1.42, heroDist)) * (1.0 - onEast);
-          outgoingLight *= depthFall * ceilDark * heroLift;
+          // Focal warm spotlight pool on the hero chest stack against the black recess
+          float heroDist = length((vTWorldPos - vec3(10.85, -2.55, -39.96)) * vec3(1.0, 0.85, 0.95));
+          float heroMask = (1.0 - smoothstep(0.35, 1.55, heroDist)) * (1.0 - onEast);
+          depthFall = mix(depthFall, max(depthFall, 0.84), heroMask);
+          vec3 heroTint = mix(vec3(1.0), vec3(1.12, 1.02, 0.88), heroMask);
+          float heroLift = 1.0 + 1.05 * heroMask;
+          // Subdue the lower-right foreground offering pedestal slab so it frames rather than steals focus
+          float pedX = smoothstep(6.28, 6.58, vTWorldPos.x) * (1.0 - smoothstep(8.25, 8.60, vTWorldPos.x));
+          float pedZ = smoothstep(-39.25, -38.95, vTWorldPos.z) * (1.0 - smoothstep(-37.38, -37.18, vTWorldPos.z));
+          float pedY = 1.0 - smoothstep(-2.18, -2.02, vTWorldPos.y);
+          float onPedestal = pedX * pedZ * pedY * isNonMetal;
+          float pedShade = mix(1.0, 0.34, onPedestal);
+          vec3 pedTint = mix(vec3(1.0), vec3(0.92, 0.90, 0.91), onPedestal);
+          // Prevent the wall sconce point light (42 cm from west wall & 7 cm from stone backplate) from clipping a white card behind the torch
+          float sconceDist = length(vTWorldPos - vec3(6.02, -1.72, -38.60));
+          float notMetal = 1.0 - smoothstep(0.15, 0.40, metalnessFactor);
+          float nearSconceStone = (1.0 - smoothstep(0.28, 1.45, sconceDist)) * (1.0 - smoothstep(6.05, 6.38, vTWorldPos.x)) * notMetal;
+          // Smooth inverse-square-like compression specifically on the stone wall/backplate right behind the sconce
+          vec3 sconceCapped = outgoingLight / (1.0 + outgoingLight * 3.8);
+          outgoingLight = mix(outgoingLight, sconceCapped * 0.85, nearSconceStone);
+          outgoingLight *= depthFall * ceilDark * heroLift * pedShade;
+          outgoingLight *= heroTint * pedTint;
+          // Soft-shoulder highlight rolloff on rough non-metallic stone so no slab or wall blows out to flat white
+          vec3 softRolled = outgoingLight / (1.0 + max(outgoingLight - vec3(0.38), vec3(0.0)) * 1.45);
+          outgoingLight = mix(outgoingLight, softRolled, isNonMetal * (1.0 - heroMask));
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => 'treasury-depth-falloff-v3';
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v2' : 'treasury-depth-falloff-v6');
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.wallDustVeil);
+  applyTreasuryDepthLighting(materials.heroChestWood, true);
+  applyTreasuryDepthLighting(materials.lidBronze, true);
+  applyTreasuryDepthLighting(materials.tornChestCloth, true);
 
   let requested: 'play' | 'full' | undefined;
   let shellRevision = 0, shellReady = Promise.resolve(false);
