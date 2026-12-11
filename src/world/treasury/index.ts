@@ -271,17 +271,27 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const applyTreasuryDepthLighting = (mat: THREE.MeshStandardMaterial, isHeroProp = false): void => {
     mat.onBeforeCompile = (shader) => {
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTWorldPos;\nvarying vec3 vTWorldNorm;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTWorldPos;\nvarying vec3 vTWorldNorm;\nvarying vec4 vTMasks;')
         .replace(
           '#include <beginnormal_vertex>',
           '#include <beginnormal_vertex>\nvTWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
         )
         .replace(
           '#include <begin_vertex>',
-          '#include <begin_vertex>\nvTWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+          `#include <begin_vertex>
+          vTWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+          float _onN = 1.0 - clamp((vTWorldPos.z + 42.30) * 1.724, 0.0, 1.0);
+          float _onS = clamp((vTWorldPos.z + 37.78) * 2.632, 0.0, 1.0);
+          float _onW = 1.0 - clamp((vTWorldPos.x - 5.55) * 2.326, 0.0, 1.0);
+          float _onE = clamp((vTWorldPos.x - 11.36) * 4.545, 0.0, 1.0);
+          float _outer = step(abs(vTWorldNorm.y), 0.45) * max(max(_onN, _onS), max(_onW, _onE));
+          float _pedX = clamp((vTWorldPos.x - 6.28) * 3.333, 0.0, 1.0) * (1.0 - clamp((vTWorldPos.x - 8.25) * 2.857, 0.0, 1.0));
+          float _pedZ = clamp((vTWorldPos.z + 39.25) * 3.333, 0.0, 1.0) * (1.0 - clamp((vTWorldPos.z + 37.38) * 5.0, 0.0, 1.0));
+          float _pedY = 1.0 - clamp((vTWorldPos.y + 2.18) * 6.25, 0.0, 1.0);
+          vTMasks = vec4(_outer, _onN, _onE, _pedX * _pedZ * _pedY);`,
         );
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTWorldPos;\nvarying vec3 vTWorldNorm;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTWorldPos;\nvarying vec3 vTWorldNorm;\nvarying vec4 vTMasks;')
         .replace(
           '#include <opaque_fragment>',
           isHeroProp
@@ -291,55 +301,47 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           outgoingLight *= (1.92 * upFacing * frontFacing) * vec3(1.10, 1.01, 0.90);
           #include <opaque_fragment>`
             : `// Cool grey-taupe stone balance + velvety black rear falloff behind chests (SR2 05 Treasury)
-          float onNorth = 1.0 - smoothstep(-42.30, -41.72, vTWorldPos.z);
-          float onSouth = smoothstep(-37.78, -37.40, vTWorldPos.z);
-          float onWest = 1.0 - smoothstep(5.55, 5.98, vTWorldPos.x);
-          float onEast = smoothstep(11.36, 11.58, vTWorldPos.x);
-          float onOuterWall = step(abs(vTWorldNorm.y), 0.45) * max(max(onNorth, onSouth), max(onWest, onEast));
+          // Spatial wall/pedestal masks precomputed per-vertex in vTMasks for lean software-WebGL ALU
+          float onOuterWall = vTMasks.x;
+          float onNorth = vTMasks.y;
+          float onEast = vTMasks.z;
           float luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
           // Preserve lapis blue pigment while cooling warm orange torch spill on limestone walls
-          float isBlue = smoothstep(0.55, 0.95, outgoingLight.b / max(outgoingLight.r, 0.001));
-          vec3 coolWall = vec3(luma * 0.94, luma * 0.92, luma * 0.93);
-          outgoingLight = mix(outgoingLight, coolWall, onOuterWall * 0.62 * (1.0 - 0.88 * isBlue));
+          float isBlue = clamp((outgoingLight.b / max(outgoingLight.r, 0.001) - 0.55) * 2.5, 0.0, 1.0);
+          outgoingLight = mix(outgoingLight, vec3(luma * 0.94, luma * 0.92, luma * 0.93), onOuterWall * 0.62 * (1.0 - 0.88 * isBlue));
           // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
-          // while leaving metallic gold/brass bowls, vases and bronze hardware rich warm gold
-          float isNonMetal = (1.0 - smoothstep(0.12, 0.35, metalnessFactor)) * smoothstep(0.45, 0.72, roughnessFactor);
-          vec3 dustyNeutral = vec3(luma * 1.00, luma * 0.95, luma * 0.89);
-          outgoingLight = mix(outgoingLight, dustyNeutral, (1.0 - onOuterWall) * isNonMetal * 0.38);
-          // Smooth velvety black falloff behind the chests into the east/NE recess (no hard edge)
-          float wallDepth = 1.0 - 0.92 * smoothstep(8.75, 11.35, vTWorldPos.x);
-          float roomDepth = 1.0 - 0.93 * smoothstep(10.55, 11.45, vTWorldPos.x);
-          float depthFall = mix(roomDepth, wallDepth, onNorth * 0.90);
-          float ceilDark = 1.0 - 0.72 * smoothstep(-1.35, -0.86, vTWorldPos.y);
-          // Focal warm spotlight pool on the hero chest stack against the black recess
-          float heroDist = length((vTWorldPos - vec3(10.85, -2.55, -39.96)) * vec3(1.0, 0.85, 0.95));
-          float heroMask = (1.0 - smoothstep(0.35, 1.55, heroDist)) * (1.0 - onEast);
-          depthFall = mix(depthFall, max(depthFall, 0.84), heroMask);
-          vec3 heroTint = mix(vec3(1.0), vec3(1.12, 1.02, 0.88), heroMask);
-          float heroLift = 1.0 + 1.05 * heroMask;
-          // Subdue the lower-right foreground offering pedestal slab so it frames rather than steals focus
-          float pedX = smoothstep(6.28, 6.58, vTWorldPos.x) * (1.0 - smoothstep(8.25, 8.60, vTWorldPos.x));
-          float pedZ = smoothstep(-39.25, -38.95, vTWorldPos.z) * (1.0 - smoothstep(-37.38, -37.18, vTWorldPos.z));
-          float pedY = 1.0 - smoothstep(-2.18, -2.02, vTWorldPos.y);
-          float onPedestal = pedX * pedZ * pedY * isNonMetal;
-          float pedShade = mix(1.0, 0.34, onPedestal);
-          vec3 pedTint = mix(vec3(1.0), vec3(0.92, 0.90, 0.91), onPedestal);
-          // Prevent the wall sconce point light (42 cm from west wall & 7 cm from stone backplate) from clipping a white card behind the torch
-          float sconceDist = length(vTWorldPos - vec3(6.02, -1.72, -38.60));
-          float notMetal = 1.0 - smoothstep(0.15, 0.40, metalnessFactor);
-          float nearSconceStone = (1.0 - smoothstep(0.28, 1.45, sconceDist)) * (1.0 - smoothstep(6.05, 6.38, vTWorldPos.x)) * notMetal;
-          // Smooth inverse-square-like compression specifically on the stone wall/backplate right behind the sconce
-          vec3 sconceCapped = outgoingLight / (1.0 + outgoingLight * 3.8);
-          outgoingLight = mix(outgoingLight, sconceCapped * 0.85, nearSconceStone);
-          outgoingLight *= depthFall * ceilDark * heroLift * pedShade;
-          outgoingLight *= heroTint * pedTint;
+          float isNonMetal = (1.0 - clamp((metalnessFactor - 0.12) * 4.348, 0.0, 1.0)) * clamp((roughnessFactor - 0.45) * 3.704, 0.0, 1.0);
+          outgoingLight = mix(outgoingLight, vec3(luma, luma * 0.95, luma * 0.89), (1.0 - onOuterWall) * isNonMetal * 0.38);
+          // Smooth velvety black falloff behind the chests into the east/NE recess
+          float depthFall = mix(1.0 - 0.93 * clamp((vTWorldPos.x - 10.55) * 1.111, 0.0, 1.0), 1.0 - 0.92 * clamp((vTWorldPos.x - 8.75) * 0.3846, 0.0, 1.0), onNorth * 0.90);
+          float ceilDark = 1.0 - 0.72 * clamp((vTWorldPos.y + 1.35) * 2.041, 0.0, 1.0);
+          // Focal warm spotlight pool on the hero chest stack against the black recess (early-out away from east end)
+          float heroMask = 0.0;
+          if (vTWorldPos.x > 9.0) {
+            vec3 hd = (vTWorldPos - vec3(10.85, -2.55, -39.96)) * vec3(1.0, 0.85, 0.95);
+            heroMask = (1.0 - clamp((dot(hd, hd) - 0.1225) * 0.4386, 0.0, 1.0)) * (1.0 - onEast);
+            depthFall = mix(depthFall, max(depthFall, 0.84), heroMask);
+          }
+          // Prevent the wall sconce point light from clipping a white card behind the torch (early-out away from west wall)
+          if (vTWorldPos.x < 6.45) {
+            vec3 sd = vTWorldPos - vec3(6.02, -1.72, -38.60);
+            float nearSconceStone = (1.0 - clamp((dot(sd, sd) - 0.0784) * 0.494, 0.0, 1.0)) * (1.0 - clamp((vTWorldPos.x - 6.05) * 3.03, 0.0, 1.0)) * (1.0 - clamp((metalnessFactor - 0.15) * 4.0, 0.0, 1.0));
+            outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 3.8)) * 0.85, nearSconceStone);
+          }
+          outgoingLight *= depthFall * ceilDark;
+          if (heroMask > 0.001) {
+            outgoingLight *= (1.0 + 1.05 * heroMask) * mix(vec3(1.0), vec3(1.12, 1.02, 0.88), heroMask);
+          }
+          if (vTMasks.w > 0.001) {
+            float onPedestal = vTMasks.w * isNonMetal;
+            outgoingLight *= mix(1.0, 0.34, onPedestal) * mix(vec3(1.0), vec3(0.92, 0.90, 0.91), onPedestal);
+          }
           // Soft-shoulder highlight rolloff on rough non-metallic stone so no slab or wall blows out to flat white
-          vec3 softRolled = outgoingLight / (1.0 + max(outgoingLight - vec3(0.38), vec3(0.0)) * 1.45);
-          outgoingLight = mix(outgoingLight, softRolled, isNonMetal * (1.0 - heroMask));
+          outgoingLight = mix(outgoingLight, outgoingLight / (1.0 + max(outgoingLight - vec3(0.38), vec3(0.0)) * 1.45), isNonMetal * (1.0 - heroMask));
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v2' : 'treasury-depth-falloff-v6');
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v2' : 'treasury-depth-falloff-v9');
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.wallDustVeil);

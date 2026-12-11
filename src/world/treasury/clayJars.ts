@@ -1219,10 +1219,10 @@ function buildTiedJarClothAndCordR7(
   ];
 
   const isRough = tier === 'rough';
-  const cols = isRough ? 26 : Math.max(28, radialSegs * 2);
-  const capRows = isRough ? 4 : 7;
+  const cols = isRough ? 18 : Math.max(28, radialSegs * 2);
+  const capRows = isRough ? 3 : 7;
   const neckRows = isRough ? 2 : 4;
-  const skirtRows = isRough ? 7 : 9;
+  const skirtRows = isRough ? 5 : 9;
   const totalRows = capRows + neckRows + skirtRows;
 
   const ph = profile.phase + jarIndex * 1.19;
@@ -1572,15 +1572,15 @@ function buildTiedJarClothAndCordR7(
 
   const parts: JarPart[] = [{ geometry: clothGeom }];
 
-  // Modest slim hemp twine binding (2 crisp tight turns) + compact fastening knot + short drooping ends
-  const cordTurns = 2;
-  const cordRadius = 0.0054;
+  // Modest slim hemp twine binding (2 crisp tight turns on preview/film; 1 fuller turn on rough) + compact fastening knot
+  const cordTurns = isRough ? 1 : 2;
+  const cordRadius = isRough ? 0.0072 : 0.0054;
   const cordBaseRgb: readonly [number, number, number] = [0.54, 0.39, 0.24];
-  const cordTubularSegs = isRough ? 16 : 28;
+  const cordTubularSegs = isRough ? 12 : 28;
   const cordRadialSegs = isRough ? 4 : 6;
 
   for (let turn = 0; turn < cordTurns; turn++) {
-    const turnFrac = turn / (cordTurns - 1) - 0.5;
+    const turnFrac = cordTurns > 1 ? turn / (cordTurns - 1) - 0.5 : 0;
     const vTurn = vCord + turnFrac * 0.015;
     const loopPts: THREE.Vector3[] = [];
     const loopSteps = isRough ? 14 : 24;
@@ -1681,8 +1681,8 @@ export function buildClayOfferingJars(options: ClayJarBuildOptions): ClayJarGeom
   const seg = TREASURY_TIER_CONFIG[tier].radialSegments;
   const isR7 = treatment === 'hand_turned_ovoid_r7';
   // R7 trims invisible tiny subdivisions on 'rough' tier while keeping preview/film smooth
-  const radialSegs = isR7 && tier === 'rough' ? 14 : Math.max(18, Math.round(seg * 1.55));
-  const verticalSegs = isR7 && tier === 'rough' ? 14 : tier === 'rough' ? 18 : tier === 'preview' ? 24 : 30;
+  const radialSegs = isR7 && tier === 'rough' ? 13 : Math.max(18, Math.round(seg * 1.55));
+  const verticalSegs = isR7 && tier === 'rough' ? 11 : tier === 'rough' ? 18 : tier === 'preview' ? 24 : 30;
 
   const profiles = treatment === 'lugged_amphora_limewash' ? LUGGED_PROFILES : OVOID_PROFILES;
   const jarParts: JarPart[] = [];
@@ -1708,7 +1708,7 @@ export function buildClayOfferingJars(options: ClayJarBuildOptions): ClayJarGeom
 
     // Physically sculpted dusty-sand foot fillet banking tightly against each jar base (zero black decals)
     const footR = builtJar.contact.footRadiusMax;
-    const collarSegs = tier === 'rough' ? 20 : 28;
+    const collarSegs = tier === 'rough' ? 14 : 28;
     // Ascending-Y profile from outer floor edge up to jar foot so LatheGeometry normals face up & outward
     const collarProfile = [
       new THREE.Vector2(footR * 1.48, 0.0005),
