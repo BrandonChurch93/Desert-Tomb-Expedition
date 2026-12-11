@@ -506,11 +506,13 @@ export function createClayJarTextures(
         smoothstep(0.68, 0.92, tiledNoise2D(seed, hLinen ^ 0x91e, u * 0.5, v * 2.0, 20)) * 0.16;
       const weave = (warp * 0.52 + weft * 0.48 - 0.5) * 0.16 + slub;
 
-      // Dusty aged unbleached flax taupe-ochre (balanced for warm torchlight)
-      const baseTone = 0.86 + (mottle - 0.5) * 0.18 + (stain - 0.5) * 0.14;
-      const r = (166 + weave * 42) * baseTone;
-      const g = (162 + weave * 40) * baseTone;
-      const b = (152 + weave * 36) * baseTone;
+      // Dusty aged unbleached flax linen (sun-bleached warm flax on R7 so it reads as cloth, not a dark shoulder band)
+      const baseTone = isR7
+        ? 0.96 + (mottle - 0.5) * 0.16 + (stain - 0.5) * 0.12
+        : 0.86 + (mottle - 0.5) * 0.18 + (stain - 0.5) * 0.14;
+      const r = ((isR7 ? 196 : 166) + weave * 44) * baseTone;
+      const g = ((isR7 ? 184 : 162) + weave * 40) * baseTone;
+      const b = ((isR7 ? 158 : 152) + weave * 34) * baseTone;
 
       const bump = clamp01(0.5 + weave * 1.45 + (fine - 0.5) * 0.18);
       const rough = clamp01(0.92 + (1 - mottle) * 0.06);
@@ -997,11 +999,16 @@ function buildTiedJarClothAndCord(
       const pleat3 = Math.cos(theta * 7 + ph * 0.5) * 0.35;
       const pleat = pleat1 * 0.55 + pleat2 * 0.30 + pleat3 * 0.15;
 
-      // 4 square-cloth corner lobes (longer hanging corners vs shorter mid-edges)
+      // 4 square-cloth corner lobes (longer hanging corners vs shorter mid-edges; R7 uses organic 4-corner drape instead of a 5-lobe sine wave)
       const cornerWave =
         treatment === 'hand_turned_ovoid'
           ? Math.pow(Math.abs(Math.cos(theta * 2 + ph * 0.45)), 1.6)
-          : 0.35 + 0.35 * Math.sin(theta * 5 + ph);
+          : treatment === 'hand_turned_ovoid_r7'
+            ? clamp01(
+                Math.pow(Math.abs(Math.cos(theta * 2 + ph * 0.45)), 1.45) * 0.82 +
+                  0.18 * (0.5 + 0.5 * Math.sin(theta * 3 - ph * 0.9)),
+              )
+            : 0.35 + 0.35 * Math.sin(theta * 5 + ph);
 
       let lx: number;
       let ly: number;
@@ -1042,7 +1049,9 @@ function buildTiedJarClothAndCord(
         const maxDropV =
           treatment === 'hand_turned_ovoid'
             ? lerp(0.115, 0.215, cornerWave)
-            : lerp(0.085, 0.135, cornerWave);
+            : treatment === 'hand_turned_ovoid_r7'
+              ? lerp(0.095, 0.185, cornerWave)
+              : lerp(0.085, 0.135, cornerWave);
         const vJar = vCord - skirtT * maxDropV;
         const jarPt = evalJarSurface(theta, vJar, height, maxR, profile, treatment, jarIndex);
         const jOffX = jarPt.x - Math.cos(theta) * jarPt.r;
@@ -1050,8 +1059,8 @@ function buildTiedJarClothAndCord(
 
         // Cloth flares gently out right below the tight cord, then gravity pulls it down near the shoulder!
         const baseClearance =
-          treatment === 'hand_turned_ovoid'
-            ? 0.007 + Math.sin(skirtT * Math.PI * 0.75) * 0.019 + skirtT * 0.011
+          treatment === 'hand_turned_ovoid' || treatment === 'hand_turned_ovoid_r7'
+            ? 0.007 + Math.sin(skirtT * Math.PI * 0.75) * 0.017 + skirtT * 0.011
             : 0.007 + skirtT * 0.028;
         const foldDepth = (0.006 + skirtT * 0.017) * (0.65 + 0.35 * cornerWave);
         const clearance = baseClearance + (pleat * 0.5 + 0.5) * foldDepth;
@@ -1064,10 +1073,13 @@ function buildTiedJarClothAndCord(
         // Slight scalloped hem wave along the draped edge
         ly = jarPt.y + Math.sin(skirtT * Math.PI) * pleat * 0.004;
 
-        // Deep AO right under the cord, brightening over convex pleat crests, dusty edge darkening at hem
-        const underCordAO = lerp(0.56, 0.96, smoothstep(0.0, 0.38, skirtT));
-        const hemDust = lerp(1.0, 0.84, smoothstep(0.70, 1.0, skirtT));
-        creaseAO = underCordAO * hemDust * (0.90 + pleat * 0.14);
+        // Deep AO right under the cord, brightening over convex pleat crests; sun-bleached dusty hem on R7
+        const underCordAO = lerp(0.60, 0.98, smoothstep(0.0, 0.36, skirtT));
+        const hemDust =
+          treatment === 'hand_turned_ovoid_r7'
+            ? lerp(0.96, 1.06, smoothstep(0.55, 1.0, skirtT))
+            : lerp(1.0, 0.84, smoothstep(0.70, 1.0, skirtT));
+        creaseAO = underCordAO * hemDust * (0.92 + pleat * 0.14);
       }
 
       const [wx, wy, wz] = toWorld(lx, ly, lz);
