@@ -54,11 +54,76 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.sandstoneFloor.map,
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.04,
-    color: 0xa69072,
-    roughness: 0.88,
+    bumpScale: 0.055,
+    color: 0xd8c19a,
+    roughness: 0.85,
     metalness: 0.03,
   });
+  // World-space dressed sandstone masonry variation & realistic oil-fire soot above the oil line
+  // on the twin aisle trough walls, so they read as carved pale desert stone rather than flat dark boxes.
+  carvedSandstone.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vStoneWorldPos;
+        varying vec3 vStoneWorldNormal;`,
+      )
+      .replace(
+        '#include <worldpos_vertex>',
+        `#include <worldpos_vertex>
+        vStoneWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        vStoneWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vStoneWorldPos;
+        varying vec3 vStoneWorldNormal;
+        float stHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float stNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(stHash(i), stHash(i + vec2(1.0, 0.0)), u.x),
+            mix(stHash(i + vec2(0.0, 1.0)), stHash(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        // Oil trough stonework zone (x around +-2.55, y in [-3.52, -2.76])
+        float inTroughX = smoothstep(1.95, 2.15, abs(vStoneWorldPos.x)) * (1.0 - smoothstep(2.92, 3.08, abs(vStoneWorldPos.x)));
+        float inTroughY = (1.0 - smoothstep(-2.78, -2.65, vStoneWorldPos.y)) * smoothstep(-3.55, -3.48, vStoneWorldPos.y);
+        float troughMask = inTroughX * inTroughY;
+        if (troughMask > 0.01) {
+          // Per-block warm pale sandstone tone shift + horizontal sedimentary strata
+          float blockId = floor((vStoneWorldPos.z + 52.0) / 1.15);
+          float blockTone = 0.90 + 0.20 * stHash(vec2(blockId, step(0.0, vStoneWorldPos.x) * 7.3));
+          float strata = 0.94 + 0.12 * stNoise(vec2(vStoneWorldPos.z * 2.4, vStoneWorldPos.y * 16.0));
+          // Carved pale sandstone base tint
+          vec3 paleStone = vec3(0.95, 0.84, 0.65) * blockTone * strata;
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * 1.18, paleStone, 0.45), troughMask);
+          // Subtle horizontal carved recess seam mid-wall
+          float midGroove = exp(-pow((vStoneWorldPos.y + 3.16) * 55.0, 2.0));
+          diffuseColor.rgb *= 1.0 - 0.28 * midGroove * troughMask;
+          // Heavy black charcoal/oil soot scorching above the oil line (y > -3.02)
+          float sootNoise = stNoise(vec2(vStoneWorldPos.z * 2.8, vStoneWorldPos.y * 5.0)) * 0.65
+            + stNoise(vec2(vStoneWorldPos.z * 7.5, vStoneWorldPos.y * 11.0)) * 0.35;
+          float sootBand = smoothstep(-3.04 - sootNoise * 0.10, -2.84, vStoneWorldPos.y);
+          float topLipScorch = smoothstep(-2.90, -2.80, vStoneWorldPos.y) * (0.45 + 0.55 * sootNoise);
+          float soot = clamp((sootBand * 0.62 + topLipScorch * 0.38) * (0.72 + 0.45 * sootNoise), 0.0, 0.86);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.045, 0.038), soot * troughMask);
+          // Subtle golden sand dusting along the base plinth meeting the floor
+          float baseSand = smoothstep(-3.36, -3.49, vStoneWorldPos.y) * (0.5 + 0.5 * stNoise(vec2(vStoneWorldPos.z * 3.1, 1.7)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 0.68, 0.44), baseSand * 0.35 * troughMask);
+        }`,
+      );
+  };
 
   // Dedicated pale carved limestone for the monumental far door surround (zero emissive; catches existing fire & torch light)
   const farDoorSurround = new THREE.MeshStandardMaterial({

@@ -546,34 +546,77 @@ export function buildPillarsGeometry(
     matrix: makeTransform(4.9, -1.33, -39.75),
   });
 
-  // Carved sandstone oil trough walls + coping rims (hollow top channel)
+  // Carved warm sandstone oil trough walls: stepped base plinth, dressed ashlar blocks,
+  // vertical stone pilasters, and bevelled coping rims (hollow top channel) with unstretched UVs.
   for (const trough of PILLARS_OIL_TROUGHS) {
     const [tx, ty, tz] = trough.centre;
     const [tw, th, tl] = trough.size;
-    // Lower solid sandstone trough base
-    stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw, th * 0.78, tl),
-      matrix: makeTransform(tx, ty - th * 0.11, tz),
-    });
-    // Left & right raised coping curbs forming the recessed oil channel
-    const curbW = 0.11;
+    const baseY = ty - th * 0.5; // -3.50 (flush with floor)
+    const topY = ty + th * 0.5;  // -2.80 (coping top)
+    const blockCount = Math.max(4, Math.round(tl / 1.15));
+    const blockLen = tl / blockCount;
+    const zStart = tz - tl * 0.5;
+
+    // 1. Stepped sandstone plinth foot along floor (catches warm bounce light on its upper ledge)
+    const plinthH = 0.11;
+    for (let b = 0; b < blockCount; b++) {
+      const bz = zStart + (b + 0.5) * blockLen;
+      stoneParts.push({
+        geometry: new THREE.BoxGeometry(tw + 0.07, plinthH, blockLen - 0.012),
+        matrix: makeTransform(tx, baseY + plinthH * 0.5, bz),
+      });
+    }
+
+    // 2. Main dressed ashlar sandstone trough body (individual blocks so UVs are 1:1, never stretched)
+    const bodyH = th * 0.78 - plinthH;
+    const bodyY = baseY + plinthH + bodyH * 0.5;
+    for (let b = 0; b < blockCount; b++) {
+      const bz = zStart + (b + 0.5) * blockLen;
+      stoneParts.push({
+        geometry: new THREE.BoxGeometry(tw, bodyH, blockLen - 0.014),
+        matrix: makeTransform(tx, bodyY, bz),
+      });
+      // Subtle carved vertical stone pilaster rib every 2 blocks on the aisle-facing side
+      if (b > 0 && b % 2 === 0) {
+        const aisleSign = trough.side === 'left' ? 1 : -1;
+        stoneParts.push({
+          geometry: new THREE.BoxGeometry(0.032, bodyH + 0.04, 0.14),
+          matrix: makeTransform(tx + aisleSign * (tw * 0.5 + 0.012), bodyY + 0.02, zStart + b * blockLen),
+        });
+      }
+    }
+
+    // 3. Left & right carved overhanging coping curbs with chamfered upper lip catching firelight
+    const curbW = 0.12;
     const curbH = th * 0.24;
+    const curbY = topY - curbH * 0.5;
+    for (let b = 0; b < blockCount; b++) {
+      const bz = zStart + (b + 0.5) * blockLen;
+      // Inner and outer coping stone blocks
+      stoneParts.push({
+        geometry: new THREE.BoxGeometry(curbW + 0.02, curbH, blockLen - 0.01),
+        matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5) - 0.01, curbY, bz),
+      });
+      stoneParts.push({
+        geometry: new THREE.BoxGeometry(curbW + 0.02, curbH, blockLen - 0.01),
+        matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5) + 0.01, curbY, bz),
+      });
+    }
+    // Moulded lower cornice trim strip under the overhanging aisle-side coping
+    const aisleSign = trough.side === 'left' ? 1 : -1;
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(curbW, curbH, tl),
-      matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
+      geometry: new THREE.BoxGeometry(0.055, 0.055, tl),
+      matrix: makeTransform(tx + aisleSign * (tw * 0.5 + 0.008), topY - curbH - 0.015, tz, 0, 0, aisleSign * 0.35),
     });
-    stoneParts.push({
-      geometry: new THREE.BoxGeometry(curbW, curbH, tl),
-      matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
-    });
+
     // End caps
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw, curbH, 0.12),
-      matrix: makeTransform(tx, ty + th * 0.38, tz - tl * 0.5 + 0.06),
+      geometry: new THREE.BoxGeometry(tw + 0.04, curbH, 0.13),
+      matrix: makeTransform(tx, curbY, tz - tl * 0.5 + 0.065),
     });
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw, curbH, 0.12),
-      matrix: makeTransform(tx, ty + th * 0.38, tz + tl * 0.5 - 0.06),
+      geometry: new THREE.BoxGeometry(tw + 0.04, curbH, 0.13),
+      matrix: makeTransform(tx, curbY, tz + tl * 0.5 - 0.065),
     });
   }
 
