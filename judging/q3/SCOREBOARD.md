@@ -1,11 +1,11 @@
 # Quality Round 3 Scoreboard (13 Units)
 
-Updated: Dec 11, 2026, 6:05 AM MT (MEASURED from `quality3/judging` commits).
+Updated: Dec 11, 2026, 6:14 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
-| 1 | Blade Bridge (`bridge`) | **8.5** | 5.5 | `db775b91` | 4:25 AM | Polish toward 9.0-9.5: left-wall pulley bracket & corner cobwebs; overhead golden dust shaft; side masonry wear (-1.69% PASS) |
-| 2 | Hands (`hands`) | **8.5** | 6.0 | `3bf9a9b0` | 5:56 AM | Polish toward 9.0: left cuff-seam bright patch; smoother pry-bar hook outer curve; subtle warm torch bounce on right hand (-1.25% PASS) |
+| 1 | Blade Bridge (`bridge`) | **9.0** | 5.5 | `311a9242` | 6:14 AM | Polish toward 9.5: softer warm glow in far open doorway; more tattered corner cobwebs; brighter far brazier glow (-1.01% PASS) |
+| 2 | Hands (`hands`) | **8.5** | 6.0 | `3bf9a9b0` | 5:55 AM | Polish toward 9.0: left cuff-seam bright patch; smoother pry-bar hook outer curve; subtle warm torch bounce on right hand (-1.25% PASS) |
 | 3 | Dig Camp (`camp`) | **8.4** | 3.5 | `b504eea7` | 5:34 AM | Polish toward 9.0: weathered foreground crate planks/props; right-notch sunset bloom & rays; softer draped tent flaps (-8.74% PASS) |
 | 4 | Entry Ramp (`ramp`) | **8.4** | 5.0 | `09e3757e` | 3:47 AM | Frame-time PASS (-1.33% at `09e3757e`, look `0d89a53d`); far-door depth; blackened brazier rim |
 | 5 | Gallery Kings (`kings`) | **8.4** | 6.0 | `5e56dc1e` | 4:49 AM | Polish toward 9.0-9.5: King 8 lapis robe/constellation lines; King 3 neck-base seam; King 5/6 patina parity (+0.17% PASS) |
