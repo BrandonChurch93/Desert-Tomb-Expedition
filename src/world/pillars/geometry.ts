@@ -1155,13 +1155,17 @@ export function buildPillarsGeometry(
   debrisMesh.instanceMatrix.needsUpdate = true;
   meshes.push(tagMesh(debrisMesh, 'pillars_floor_debris', 'prop'));
 
-  // Gossamer cobwebs around column bases and oil trough ends
+  // Gossamer cobwebs draped from the aisle-side oil-trough lip down to the floor near each column bay (matching S04)
   const webParts: GeometryPart[] = [];
   for (const col of PILLARS_COLUMNS) {
     const dir = col.side === 'left' ? 1 : -1;
+    // Anchor top-left UV (u=0, v=1) at the aisle-side trough edge (x = ±2.10, y = -2.86) and drape down/inward to the floor
+    const wx = col.side === 'left' ? -1.84 : 1.84;
+    const wz = col.z + (col.side === 'left' ? 0.85 : 0.65);
+    const ry = col.side === 'left' ? -0.42 : Math.PI + 0.42;
     webParts.push({
-      geometry: new THREE.PlaneGeometry(0.95, 0.65),
-      matrix: makeTransform(col.x + dir * 0.85, PILLARS_BOUNDS.floorLevel + 0.38, col.z + 0.68, 0.15, dir * 0.55, 0.2),
+      geometry: new THREE.PlaneGeometry(0.76, 0.64),
+      matrix: makeTransform(wx, PILLARS_BOUNDS.floorLevel + 0.33, wz, 0.08, ry, dir * 0.06),
     });
   }
   const webGeom = mergeGeometryParts(webParts);

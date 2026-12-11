@@ -19,7 +19,7 @@ export interface PillarsMaterials {
   readonly forgedIron: THREE.MeshStandardMaterial;
   readonly darkOilBed: THREE.MeshStandardMaterial;
   readonly sandDrift: THREE.MeshLambertMaterial;
-  readonly cobweb: THREE.MeshStandardMaterial;
+  readonly cobweb: THREE.MeshLambertMaterial;
   readonly flameCore: THREE.ShaderMaterial;
   readonly flameOuter: THREE.ShaderMaterial;
   readonly sunShaft: THREE.ShaderMaterial;
@@ -235,13 +235,63 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     polygonOffsetUnits: -1,
   });
 
-  const cobweb = new THREE.MeshStandardMaterial({
+  // Procedural 128x128 RGBA corner cobweb texture (radial silk spokes + sagging catenary spiral threads, zero hard card edges)
+  const webTexSize = 128;
+  const webTexData = new Uint8Array(webTexSize * webTexSize * 4);
+  for (let py = 0; py < webTexSize; py++) {
+    // v = 1 at top (trough lip / plinth anchor), v = 0 at bottom (floor)
+    const v = 1.0 - (py + 0.5) / webTexSize;
+    for (let px = 0; px < webTexSize; px++) {
+      // u = 0 at anchor edge (trough wall), u = 1 at aisle-side edge
+      const u = (px + 0.5) / webTexSize;
+      // Corner origin at top-left (u=0, v=1)
+      const dx = u;
+      const dy = 1.0 - v;
+      const r = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx); // 0..PI/2 inside quadrant
+      // Soft triangular corner silhouette with organic torn fringe (zero rectangular border)
+      const fringe = 0.08 * Math.sin(ang * 7.0 + 0.4) + 0.05 * Math.cos(ang * 13.0 - 0.8);
+      const maxR = 0.90 + fringe;
+      const edgeMask = r < maxR ? Math.pow(1.0 - Math.max(0, (r - 0.45) / (maxR - 0.45)), 1.6) : 0.0;
+      const borderFade = Math.min(1, u / 0.06) * Math.min(1, (1 - u) / 0.10) * Math.min(1, v / 0.08) * Math.min(1, (1 - v) / 0.06);
+      // 9 radial spokes fanning from corner
+      const spokePhase = (ang / (Math.PI * 0.5)) * 8.0;
+      const spokeDist = Math.abs(spokePhase - Math.round(spokePhase));
+      const spokeW = 0.055 / Math.max(0.18, r);
+      const spoke = Math.max(0, 1.0 - spokeDist / spokeW);
+      // Concentric sagging catenary rings between spokes
+      const sag = 0.032 * Math.sin(spokePhase * Math.PI) * Math.sin(spokePhase * Math.PI);
+      const ringCoord = (r + sag) * 11.5;
+      const ringDist = Math.abs(ringCoord - Math.round(ringCoord));
+      const ring = r > 0.10 && r < maxR ? Math.max(0, 1.0 - ringDist / 0.14) : 0.0;
+      // Soft dusty silk haze concentrated near the tight corner anchor
+      const cornerHaze = Math.exp(-r * 3.4) * 0.34;
+      const grainHash = Math.sin(px * 127.1 + py * 311.7) * 43758.5453;
+      const grain = 0.82 + 0.36 * (grainHash - Math.floor(grainHash));
+      const strand = Math.min(1.0, Math.max(spoke * 0.92, ring * 0.78) * grain + cornerHaze);
+      const alpha = Math.max(0, Math.min(255, Math.round(strand * edgeMask * borderFade * 235)));
+      const idx = (py * webTexSize + px) * 4;
+      webTexData[idx] = 242;
+      webTexData[idx + 1] = 232;
+      webTexData[idx + 2] = 214;
+      webTexData[idx + 3] = alpha;
+    }
+  }
+  const cobwebMap = new THREE.DataTexture(webTexData, webTexSize, webTexSize, THREE.RGBAFormat);
+  cobwebMap.colorSpace = THREE.SRGBColorSpace;
+  cobwebMap.wrapS = THREE.ClampToEdgeWrapping;
+  cobwebMap.wrapT = THREE.ClampToEdgeWrapping;
+  cobwebMap.magFilter = THREE.LinearFilter;
+  cobwebMap.minFilter = THREE.LinearMipmapLinearFilter;
+  cobwebMap.generateMipmaps = true;
+  cobwebMap.needsUpdate = true;
+
+  const cobweb = new THREE.MeshLambertMaterial({
     name: 'pillars_cobweb',
-    color: 0xcdc4b4,
-    roughness: 0.95,
-    metalness: 0.0,
+    map: cobwebMap,
+    color: 0xf4ead8,
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.78,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -345,6 +395,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     dustMote,
     dispose: () => {
       sandDriftMap.dispose();
+      cobwebMap.dispose();
       for (const m of all) m.dispose();
     },
   };
