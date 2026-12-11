@@ -570,10 +570,16 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         // Subtle indirect brazier bounce on upper shadowed chasm masonry fading smoothly into pitch-black pit (S06)
                         float pitBounce = smoothstep(-6.4, -3.55, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.55, -3.45, vBridgeWorldPos.y));
                         totalEmissiveRadiance += diffuseColor.rgb * vec3(0.11, 0.085, 0.060) * pitBounce;
+                        // Warm brazier firelight bounce climbing the far wall & flanking side ashlar courses above both fire bowls
+                        float farBounceZ = smoothstep(-60.4, -64.6, vBridgeWorldPos.z);
+                        float farBounceY = smoothstep(-3.45, -2.15, vBridgeWorldPos.y) * (1.0 - smoothstep(0.1, 2.85, vBridgeWorldPos.y));
+                        float nearBowlX = smoothstep(0.35, 2.30, abs(vBridgeWorldPos.x));
+                        float farWallBounce = farBounceZ * farBounceY * (0.45 + 0.55 * nearBowlX);
+                        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.38, 0.135, 0.025) * farWallBounce;
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v3';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v4';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
