@@ -470,6 +470,21 @@ export function buildTreasuryGeometry(
   );
   meshes.push(wallsMesh);
 
+  // Carved limestone threshold riser bridging the ~12 cm floor elevation step between
+  // treasury.glb (y = -3.498) and hall_pillars.glb (y ≈ -3.38) at x = 5.00 so no sky/void
+  // light-leak strip shows under the Hall floor when looking back through the return doorway.
+  // Kept outside TREASURY_ASSET.replaces so it seals the threshold on both rough and film tiers.
+  const thresholdGeom = new THREE.BoxGeometry(0.1, 0.14, TREASURY_DOOR.width + 0.16);
+  thresholdGeom.translate(5.02, floorLevel + 0.05, TREASURY_DOOR.centre[2]);
+  disposables.push(thresholdGeom);
+  meshes.push(
+    tagMesh(
+      new THREE.Mesh(thresholdGeom, materials.limestoneFloor),
+      'treasury_doorway_threshold',
+      'floor',
+    ),
+  );
+
   // 5. Drifted sand mound under gold heap + dusty corner sand drifts
   const sandParts: GeometryPart[] = [];
   // Main sand mound under gold vessels at [7.232, -3.5, -41.35]
