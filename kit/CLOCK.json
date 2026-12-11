@@ -15,13 +15,13 @@
         "words": "Brandon, Dec 10, 2026, 9:26 PM MT: \"You do another 36 hours of quality\""
       }
     ],
-    "usedHours": 61.224336388888894,
+    "usedHours": 61.55356861111112,
     "startedAt": "2026-12-04T21:21:29.034Z",
     "running": true,
     "buildTeamDone": false,
     "check": "answered"
   },
-  "lastTickAt": "2026-12-11T05:02:49.818Z",
+  "lastTickAt": "2026-12-11T07:32:04.776Z",
   "lastStatusAt": "2026-12-08T09:21:12.045Z",
   "log": [
     {
@@ -135,6 +135,10 @@
     {
       "at": "2026-12-11T05:02:49.818Z",
       "text": "Hours added: 36. New limit: 108 hours (rules 24 and 25). His words: Brandon, Dec 10, 2026, 9:26 PM MT: \"You do another 36 hours of quality\""
+    },
+    {
+      "at": "2026-12-11T07:12:19.540Z",
+      "text": "Tick added no time: no tick for 129 minutes, more than 60: no task is taken to have been running, nothing counted."
     }
   ],
   "bootId": "3a74d9fe-5943-4c60-a171-5efef8f3a496",
@@ -144,7 +148,7 @@
     "hoursByPhase": {
       "0": 3.4658802777777775,
       "2": 1.0691352777777778,
-      "3": 95.37906694444445
+      "3": 95.70829916666668
     }
   }
 }
