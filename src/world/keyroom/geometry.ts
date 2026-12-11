@@ -1236,6 +1236,78 @@ export function buildKeyroomGeometry(
     { solidName: 'Floor sand drifts and sandstone rubble', kind: 'prop' },
   );
 
+  // Subtle sifted pale limestone floor sand mound grounding the base of the right falling sand curtain
+  {
+    const rings = 8;
+    const segs = 24;
+    const rx = 0.56;
+    const rz = 0.48;
+    const peakH = 0.072;
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+
+    // Center apex vertex
+    positions.push(0, peakH, 0);
+    uvs.push(0.5, 0.5);
+
+    for (let r = 1; r <= rings; r++) {
+      const t = r / rings; // 0..1
+      const profile = Math.pow(Math.cos(t * Math.PI * 0.5), 2.1);
+      for (let s = 0; s < segs; s++) {
+        const theta = (s / segs) * Math.PI * 2;
+        const lobe =
+          1 +
+          0.14 * Math.sin(theta * 2 + 0.6) +
+          0.09 * Math.cos(theta * 3 - 0.9);
+        const radScale = t * (0.88 + 0.12 * lobe);
+        const px = Math.cos(theta) * rx * radScale;
+        const pz = Math.sin(theta) * rz * radScale;
+        const ripple = t < 0.85 ? Math.sin(t * 14 + theta * 2) * 0.003 * (1 - t) : 0;
+        const py = Math.max(0.001, peakH * profile * (0.90 + 0.10 * lobe) + ripple);
+        positions.push(px, py, pz);
+        // Map [-rx..rx, -rz..rz] onto [0..1, 0..1] so alpha feathers cleanly to 0 before mesh edge
+        uvs.push(0.5 + (px / (rx * 1.05)) * 0.5, 0.5 + (pz / (rz * 1.05)) * 0.5);
+      }
+    }
+
+    // Center fan
+    for (let s = 0; s < segs; s++) {
+      const next = (s + 1) % segs;
+      indices.push(0, 1 + next, 1 + s);
+    }
+    // Concentric rings
+    for (let r = 1; r < rings; r++) {
+      const rowA = 1 + (r - 1) * segs;
+      const rowB = 1 + r * segs;
+      for (let s = 0; s < segs; s++) {
+        const next = (s + 1) % segs;
+        const a0 = rowA + s;
+        const a1 = rowA + next;
+        const b0 = rowB + s;
+        const b1 = rowB + next;
+        indices.push(a0, a1, b1);
+        indices.push(a0, b1, b0);
+      }
+    }
+
+    const moundGeo = new THREE.BufferGeometry();
+    moundGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    moundGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    moundGeo.setIndex(indices);
+    moundGeo.computeVertexNormals();
+
+    const sandMoundMesh = registerMesh(
+      'keyroom_right_sand_mound',
+      moundGeo,
+      materials.sandMound,
+      { solidName: 'Floor limestone sand mound under right falling curtain', kind: 'prop' },
+    );
+    sandMoundMesh.position.set(0.95, KEYROOM_BOUNDS.floorLevel + 0.002, -69.58);
+    sandMoundMesh.rotation.y = -0.26;
+    sandMoundMesh.renderOrder = 1;
+  }
+
   // ---------------------------------------------------------------------------
   // 12. Subtle Dusty Corner & Gear-Recess Cobwebs (matches S07)
   // ---------------------------------------------------------------------------

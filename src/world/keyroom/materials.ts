@@ -23,6 +23,7 @@ export interface KeyroomMaterials {
   readonly blackGrease: THREE.MeshStandardMaterial;
   readonly torchWood: THREE.MeshStandardMaterial;
   readonly rubbleAndSand: THREE.MeshStandardMaterial;
+  readonly sandMound: THREE.MeshStandardMaterial;
   readonly cobweb: THREE.MeshStandardMaterial;
   readonly dustSheet: THREE.MeshBasicMaterial;
   readonly sandCurtain: THREE.MeshLambertMaterial;
@@ -188,6 +189,17 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     metalness: 0.0,
   });
 
+  // Fine sifted pale desert limestone sand mound beneath the right falling sand curtain
+  const sandMound = new THREE.MeshStandardMaterial({
+    name: 'keyroom_sand_mound',
+    color: 0xe6ddd0,
+    map: atlas.sandMoundMap,
+    roughness: 0.98,
+    metalness: 0.0,
+    transparent: true,
+    depthWrite: false,
+  });
+
   // Threads only, fading out before the sheet's edge (shared/softWebs.ts): no see-through rectangle
   const cobweb = threadCobwebMaterial(
     new THREE.MeshStandardMaterial({
@@ -280,6 +292,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     blackGrease,
     torchWood,
     rubbleAndSand,
+    sandMound,
     cobweb,
     dustSheet,
     sandCurtain,
@@ -306,6 +319,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     blackGrease,
     torchWood,
     rubbleAndSand,
+    sandMound,
     cobweb,
     dustSheet,
     sandCurtain,

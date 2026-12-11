@@ -31,6 +31,7 @@ export interface KeyroomTextureAtlas {
   readonly monolithStoneMap: THREE.Texture;
   readonly monolithStoneNormal: THREE.Texture;
   readonly keyShadowMap: THREE.Texture;
+  readonly sandMoundMap: THREE.Texture;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -836,6 +837,56 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
   keyShadowMap.wrapS = THREE.ClampToEdgeWrapping;
   keyShadowMap.wrapT = THREE.ClampToEdgeWrapping;
 
+  // Radial alpha-feathered grainy pale limestone sand drift texture (128x128 = 64 KB)
+  const moundSize = 128;
+  const moundBytes = new Uint8Array(moundSize * moundSize * 4);
+  const moundHash = hashString('keyroom_sand_mound_grain');
+  for (let y = 0; y < moundSize; y++) {
+    const ny = (y + 0.5) / moundSize * 2 - 1;
+    for (let x = 0; x < moundSize; x++) {
+      const nx = (x + 0.5) / moundSize * 2 - 1;
+      const r = Math.hypot(nx, ny);
+      const theta = Math.atan2(ny, nx);
+
+      // Organic wind-sifted skirt lobes so the outer dust apron has no circular/oval rim
+      const lobe =
+        0.13 * Math.sin(theta * 2 + 0.5) +
+        0.09 * Math.cos(theta * 3 - 0.8) +
+        0.06 * Math.sin(theta * 5 + 1.3);
+      const lowNoise = tiledNoise2D(seed, moundHash, (x / moundSize) * 6, (y / moundSize) * 6, 6);
+      const midNoise = tiledNoise2D(seed, moundHash + 17, (x / moundSize) * 18, (y / moundSize) * 18, 18);
+      const fineGrain = toUnit(hashInts(seed, moundHash + 31, x, y));
+
+      // Effective feathered radius
+      const rEff = r / Math.max(0.55, 0.86 + lobe + (lowNoise - 0.5) * 0.16);
+      let alpha = 0;
+      if (rEff < 1.0) {
+        // Dense sifted pile in the center tapering softly to airy dust grains at the floor skirt
+        const baseFeather = Math.pow(1 - rEff, 1.65);
+        const grainDust = fineGrain > 0.72 && rEff > 0.55 ? 0.14 * (1 - rEff) : 0;
+        alpha = Math.min(0.92, baseFeather * (0.82 + 0.24 * midNoise) + grainDust);
+      }
+
+      // Pale chalky desert limestone sand grains + occasional dark pebble specks
+      const isPebble = fineGrain > 0.965 && rEff < 0.82;
+      const isBrightGrain = fineGrain < 0.12;
+      const tone = isPebble
+        ? 0.54
+        : isBrightGrain
+          ? 1.08
+          : 0.86 + midNoise * 0.18 + (fineGrain - 0.5) * 0.12;
+
+      const idx = (y * moundSize + x) * 4;
+      moundBytes[idx] = clampByte(196 * tone);
+      moundBytes[idx + 1] = clampByte(184 * tone);
+      moundBytes[idx + 2] = clampByte(164 * tone);
+      moundBytes[idx + 3] = clampByte(alpha * 255);
+    }
+  }
+  const sandMoundMap = createTextureFromRgba(moundBytes, moundSize, moundSize, THREE.SRGBColorSpace, 1, 1);
+  sandMoundMap.wrapS = THREE.ClampToEdgeWrapping;
+  sandMoundMap.wrapT = THREE.ClampToEdgeWrapping;
+
   const sets: PbrTextureSet[] = [
     sandstoneBlock,
     roughMonolith,
@@ -855,7 +906,8 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     frameNormal.byteLength +
     monoAlbedo.byteLength +
     monoNormal.byteLength +
-    keyShadowBytes.byteLength;
+    keyShadowBytes.byteLength +
+    moundBytes.byteLength;
 
   return {
     sandstoneBlock,
@@ -874,6 +926,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     monolithStoneMap,
     monolithStoneNormal,
     keyShadowMap,
+    sandMoundMap,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
@@ -891,6 +944,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       monolithStoneMap.dispose();
       monolithStoneNormal.dispose();
       keyShadowMap.dispose();
+      sandMoundMap.dispose();
     },
   };
 }
