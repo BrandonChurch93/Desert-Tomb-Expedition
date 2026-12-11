@@ -304,9 +304,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _onW = 1.0 - clamp((_twp.x - 5.55) * 2.326, 0.0, 1.0);
           float _onE = clamp((_twp.x - 11.36) * 4.545, 0.0, 1.0);
           float _outer = step(abs(_twn.y), 0.45) * max(max(_onN, _onS), max(_onW, _onE));
-          float _pedX = clamp((_twp.x - 6.28) * 3.333, 0.0, 1.0) * (1.0 - clamp((_twp.x - 8.25) * 2.857, 0.0, 1.0));
-          float _pedZ = clamp((_twp.z + 39.25) * 3.333, 0.0, 1.0) * (1.0 - clamp((_twp.z + 37.38) * 5.0, 0.0, 1.0));
-          float _pedY = 1.0 - clamp((_twp.y + 2.18) * 6.25, 0.0, 1.0);
+          float _chestMask = step(9.20, _twp.x) * step(-3.485, _twp.y) * step(_twp.y, -2.45) * step(-41.65, _twp.z) * step(_twp.z, -38.20) * (1.0 - _outer);
+          float _chestH = 0.05 + clamp((_twp.y + 3.49) * 0.90, 0.0, 0.95);
           float _depthFall = mix(1.0 - 0.74 * clamp((_twp.x - 10.55) * 1.111, 0.0, 1.0), 1.0 - 0.72 * clamp((_twp.x - 8.75) * 0.3846, 0.0, 1.0), _onN * 0.90);
           float _ceilDark = 1.0 - 0.42 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0);
           vec3 _hd = (_twp - vec3(10.85, -2.55, -39.96)) * vec3(1.0, 0.85, 0.95);
@@ -322,7 +321,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           // Ground the mound perimeter into the flagstones with soft contact shadow
           float _sandSkirt = _sand * (1.0 - clamp((_twp.y + 3.495) * 5.5, 0.0, 1.0));
           _depthFall *= (1.0 - 0.42 * _sandSkirt);
-          vTMasks = vec4(_outer, _depthFall * _ceilDark, _hero, _pedX * _pedZ * _pedY);
+          vTMasks = vec4(_outer, _depthFall * _ceilDark, _hero, _chestMask * _chestH);
           vTExtra = vec4(_sconce, _sand, _twp.x, _twp.z);`,
         );
       shader.fragmentShader = shader.fragmentShader
@@ -407,8 +406,12 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             if (heroMask > 0.001) {
               outgoingLight *= (1.0 + 1.05 * heroMask) * mix(vec3(1.0), vec3(1.12, 1.02, 0.88), heroMask);
             }
-            if (vTMasks.w > 0.001 && isNonMetal > 0.5) {
-              outgoingLight *= mix(1.0, 0.34, vTMasks.w) * mix(vec3(1.0), vec3(0.92, 0.90, 0.91), vTMasks.w);
+            if (vTMasks.w > 0.01 && isNonMetal > 0.5) {
+              float _pIdx = floor(vTMasks.w * 11.5);
+              float _pTone = 0.74 + 0.36 * fract(sin(_pIdx * 12.9898 + floor(vTExtra.z * 0.9) * 4.1414) * 43758.5453);
+              float _wAge = 0.84 + 0.16 * sin(vTExtra.w * 17.0 + _pIdx * 2.7) * cos(vTExtra.z * 11.0 - vTExtra.w * 5.3);
+              float _botAO = 0.74 + 0.26 * clamp((vTMasks.w - 0.05) * 4.0, 0.0, 1.0);
+              outgoingLight *= _pTone * _wAge * _botAO * vec3(0.94, 0.89, 0.81);
             }
             if (isNonMetal > 0.5) {
               vec3 over = max(outgoingLight - vec3(0.38), vec3(0.0));

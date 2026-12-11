@@ -321,22 +321,28 @@ export function createTreasuryTextureAtlas(
     return { roughness: 0.93 + n2 * 0.06, height: 0.2 + ridge * 0.65 + n2 * 0.15 };
   });
 
-  // 4. Dry aged grey-brown chest wood with plank seams and settled dust
+  // 4. Dry aged grey-brown chest wood with varied planks, weathered grain, knots, and settled dust
   const chestWood = buildPbrSet(size, size, 2, 2, (u, v, out) => {
+    const plankIdx = Math.floor(v * 5);
     const plank = (v * 5) % 1;
-    const seam = plank < 0.05 || plank > 0.95;
-    const grain = fbmTiled(seed, hWood, u * 0.5, v * 4, 8);
+    const seam = plank < 0.055 || plank > 0.945;
+    const bevel = !seam && (plank < 0.11 || plank > 0.89);
+    const plankTone = 0.80 + 0.36 * tiledNoise2D(seed, hWood ^ 0x5511, plankIdx * 0.23, 0.37, 5);
+    const grain = fbmTiled(seed, hWood, u * 0.45 + plankIdx * 0.17, v * 4.5, 8);
+    const streak = tiledNoise2D(seed, hWood ^ 0x2277, u * 0.8 + plankIdx * 0.31, v * 12, 6);
     const dust = tiledNoise2D(seed, hWood ^ 0x3333, u, v, 6);
     if (seam) {
-      out[0] = 36;
-      out[1] = 30;
-      out[2] = 24;
-      return { roughness: 0.95, height: 0.15 };
+      out[0] = 28;
+      out[1] = 23;
+      out[2] = 18;
+      return { roughness: 0.96, height: 0.12 };
     }
-    out[0] = 74 + grain * 28 + dust * 16;
-    out[1] = 61 + grain * 22 + dust * 14;
-    out[2] = 47 + grain * 16 + dust * 12;
-    return { roughness: 0.84 + dust * 0.1, height: 0.45 + grain * 0.35 };
+    const edgeShade = bevel ? 0.84 : 1.0;
+    const tone = plankTone * edgeShade * (0.86 + streak * 0.24);
+    out[0] = (68 + grain * 26 + dust * 16) * tone;
+    out[1] = (56 + grain * 21 + dust * 14) * tone;
+    out[2] = (43 + grain * 15 + dust * 12) * tone;
+    return { roughness: 0.85 + dust * 0.11 + (bevel ? 0.03 : 0), height: 0.42 + grain * 0.36 - (bevel ? 0.1 : 0) };
   });
 
   // 5. Hand-turned weathered clay offering jars & matte woven flax linen wraps (R11 Jar-Contact-Only)
