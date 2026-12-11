@@ -445,7 +445,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             }
             // Replace clean uniform brick-wallpaper on bk_keyroom_shell with rough-hewn chipped ashlar +
             // world-space torch soot plumes and corner/ceiling/floor grime baked into existing COLOR_0 (0 ms cost).
-            const weatheredBySrc = new Map<THREE.MeshStandardMaterial, THREE.MeshStandardMaterial>();
+            const weatheredBySrc = new Map<string, THREE.MeshStandardMaterial>();
             for (const nodeName of ['bk_keyroom_shell', 'bk_keyroom_doorframes']) {
               const node = group.getObjectByName(nodeName);
               if (!node) continue;
@@ -453,7 +453,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 if (!(obj instanceof THREE.Mesh) || !obj.material) return;
                 const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
                 if (srcMat instanceof THREE.MeshStandardMaterial) {
-                  let weathered = weatheredBySrc.get(srcMat);
+                  const cacheKey = `${nodeName}:${srcMat.uuid}`;
+                  let weathered = weatheredBySrc.get(cacheKey);
                   if (!weathered) {
                     weathered = srcMat.clone();
                     if (nodeName === 'bk_keyroom_shell' && srcMat.name === 'bk_sandstone_blocks') {
@@ -464,15 +465,21 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                     } else if (srcMat.name === 'bk_sandstone_slab') {
                       weathered.map = atlas.frameStoneMap;
                       weathered.normalMap = atlas.frameStoneNormal;
-                      weathered.normalScale = new THREE.Vector2(0.74, 0.74);
-                      weathered.color.setHex(0xcac6be);
+                      if (nodeName === 'bk_keyroom_doorframes') {
+                        weathered.normalScale = new THREE.Vector2(0.78, 0.78);
+                        weathered.color.setHex(0xb2a18d);
+                        weathered.vertexColors = true;
+                      } else {
+                        weathered.normalScale = new THREE.Vector2(0.74, 0.74);
+                        weathered.color.setHex(0xcac6be);
+                      }
                     } else {
                       weathered.color.setHex(0x766d60);
                     }
                     weathered.roughness = 0.98;
                     weathered.metalness = 0.0;
                     weathered.needsUpdate = true;
-                    weatheredBySrc.set(srcMat, weathered);
+                    weatheredBySrc.set(cacheKey, weathered);
                     clonedShellMaterials.push(weathered);
                   }
                   obj.material = weathered;
@@ -531,6 +538,41 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                     }
                     col.needsUpdate = true;
                     obj.geometry.setAttribute('color', col);
+                  }
+                } else if (nodeName === 'bk_keyroom_doorframes' && obj.geometry instanceof THREE.BufferGeometry) {
+                  const pos = obj.geometry.getAttribute('position');
+                  if (pos) {
+                    const origCol = obj.geometry.getAttribute('color');
+                    const colArr = new Float32Array(pos.count * 3);
+                    const floorY = KEYROOM_BOUNDS.floorLevel;
+                    const ceilingY = KEYROOM_BOUNDS.fixedCeilingUnderside;
+                    const exitX = KEYROOM_DOORS.exit.x;
+                    const entryX = KEYROOM_DOORS.entry.x;
+                    for (let i = 0; i < pos.count; i++) {
+                      const vx = pos.getX(i);
+                      const vy = pos.getY(i);
+                      const vz = pos.getZ(i);
+                      // Ground doorframe jamb feet solidly into the dark floor flags & shadow upper lintel/inner reveal
+                      const floorProx = Math.max(0, 1 - Math.abs(vy - floorY) / 0.64);
+                      const ceilProx = Math.max(0, 1 - Math.abs(vy - ceilingY) / 0.72);
+                      const doorCenterX = vz < -68 ? exitX : entryX;
+                      const innerReveal = Math.max(0, 1 - Math.abs(vx - doorCenterX) / 0.56);
+                      const deepJamb = Math.max(0, Math.min(1, (Math.abs(vz + 68) - 1.88) / 0.24));
+                      const revealShadow = innerReveal * deepJamb * 0.34;
+                      const shade = vz < -70.15
+                        ? 1.0
+                        : Math.max(
+                            0.28,
+                            Math.min(1.0, (1.0 - floorProx * 0.58) * (1.0 - ceilProx * 0.26) * (1.0 - revealShadow)),
+                          );
+                      const r0 = origCol ? origCol.getX(i) : 1;
+                      const g0 = origCol ? origCol.getY(i) : 1;
+                      const b0 = origCol ? origCol.getZ(i) : 1;
+                      colArr[i * 3] = r0 * shade;
+                      colArr[i * 3 + 1] = g0 * shade;
+                      colArr[i * 3 + 2] = b0 * shade;
+                    }
+                    obj.geometry.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
                   }
                 }
               });
