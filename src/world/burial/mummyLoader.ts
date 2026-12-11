@@ -349,85 +349,163 @@ function createMummyGarlandsAndNecklaces(
   pillowMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
   g.add(pillowMesh);
 
-  // 1. Continuous woven dried floral garlands (braided dark vine stem + dense overlapping dried lotus rosettes)
-  const vineMat = new THREE.MeshStandardMaterial({
-    name: 'burial_garland_vine',
-    color: new THREE.Color(0x4b3826),
-    roughness: 0.96,
-    metalness: 0.0,
-  });
-  const petalGeo = new THREE.SphereGeometry(0.0052, 5, 4);
-  petalGeo.scale(0.82, 1.75, 0.26);
+  // Include the draped pillow mesh in downward surface raycasts so garlands hug both pillow & mummy linen
+  pillowMesh.updateMatrix();
+  pillowMesh.matrixWorld.multiplyMatrices(mummyRoot.matrixWorld, pillowMesh.matrix);
+  rayTargets.push(pillowMesh);
+
+  // 1. Lush 3D dried lotus & persea-leaf funerary garlands hugging the mummy linen & pillow (SR1 11)
+  // Custom sculpted pointed, cupped, curled botanical petal (10 triangles, double-sided)
+  const petalGeo = new THREE.BufferGeometry();
+  const petalVerts = new Float32Array([
+    // 0: narrow stem base
+    0.0, 0.0, 0.0,
+    // 1..3: lower-mid cupped cross-section (left, center trough, right)
+    -0.0044, 0.0018, 0.0068,
+     0.0,    0.0005, 0.0072,
+     0.0044, 0.0018, 0.0068,
+    // 4..6: upper-mid tapering cupped blade (curling upward)
+    -0.0033, 0.0044, 0.0138,
+     0.0,    0.0030, 0.0144,
+     0.0033, 0.0044, 0.0138,
+    // 7: crisp pointed curled petal tip
+     0.0,    0.0080, 0.0195,
+  ]);
+  petalGeo.setAttribute('position', new THREE.BufferAttribute(petalVerts, 3));
+  petalGeo.setIndex([
+    0, 2, 1,  0, 3, 2,
+    1, 2, 5,  1, 5, 4,
+    2, 3, 6,  2, 6, 5,
+    4, 5, 7,  5, 6, 7,
+  ]);
+  petalGeo.computeVertexNormals();
+
   const petalMat = new THREE.MeshStandardMaterial({
     name: 'burial_dried_garland_petal',
     color: 0xffffff,
-    roughness: 0.95,
+    roughness: 0.94,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
+  });
+
+  // Dark dried calyx / bud core & narrow dried persea leaf cluster geometry
+  const calyxGeo = new THREE.DodecahedronGeometry(0.0048, 0);
+  calyxGeo.scale(1.05, 0.72, 1.35);
+  const calyxMat = new THREE.MeshStandardMaterial({
+    name: 'burial_dried_garland_calyx',
+    color: 0xffffff,
+    roughness: 0.96,
     metalness: 0.0,
   });
-  disposables.push(vineMat, petalGeo, petalMat);
+  disposables.push(petalGeo, petalMat, calyxGeo, calyxMat);
 
-  const petalTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: number; col: THREE.Color }> = [];
-  const palette = [
-    new THREE.Color(0x9a7b58),
-    new THREE.Color(0x826344),
-    new THREE.Color(0xae8f6b),
-    new THREE.Color(0x684b32),
-    new THREE.Color(0x7c5a44),
+  const petalTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: THREE.Vector3; col: THREE.Color }> = [];
+  const calyxTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: THREE.Vector3; col: THREE.Color }> = [];
+
+  // Museum dried-botanical palette matching SR1 11: aged parchment, warm sepia ochre, faded rose-brown
+  const outerPalette = [
+    new THREE.Color(0xcab18a),
+    new THREE.Color(0xb89a70),
+    new THREE.Color(0xa6855b),
+    new THREE.Color(0x927049),
+    new THREE.Color(0xc0a57c),
+  ];
+  const innerPalette = [
+    new THREE.Color(0xb89c74),
+    new THREE.Color(0x8e6047),
+    new THREE.Color(0x764736),
+    new THREE.Color(0xa3815a),
+    new THREE.Color(0x633529),
+  ];
+  const calyxPalette = [
+    new THREE.Color(0x46231c),
+    new THREE.Color(0x341e15),
+    new THREE.Color(0x523020),
+    new THREE.Color(0x5e3126),
+    new THREE.Color(0x42311f),
   ];
 
   for (const side of [-1, 1] as const) {
-    // Smooth curve hugging beside the mask braids/collar and draping down each shoulder/chest edge
-    const vinePts: THREE.Vector3[] = [];
-    const steps = 16;
+    // Natural meandering lei path hugging beside the mask braids/collar & draping down each shoulder/chest
+    const pathPts: THREE.Vector3[] = [];
+    const steps = 20;
     for (let k = 0; k <= steps; k++) {
       const t = k / steps;
-      const zl = -0.88 + t * 0.60;
-      const x = side * (0.172 + 0.036 * Math.sin(t * Math.PI * 0.9));
-      const y = chestY(x, zl) + 0.015;
-      vinePts.push(new THREE.Vector3(x, y, zl));
+      const zl = -0.91 + t * 0.65;
+      const wave = 0.011 * Math.sin(t * Math.PI * 3.4 + side * 0.7);
+      const x = side * (0.156 + 0.036 * Math.sin(t * Math.PI * 0.85)) + wave;
+      const y = sampleMummySurfaceY(x, zl) + 0.005;
+      pathPts.push(new THREE.Vector3(x, y, zl));
     }
-    const vineCurve = new THREE.CatmullRomCurve3(vinePts);
-    const vineGeo = new THREE.TubeGeometry(vineCurve, 32, 0.0055, 6, false);
-    disposables.push(vineGeo);
-    const vineMesh = new THREE.Mesh(vineGeo, vineMat);
-    vineMesh.name = side < 0 ? 'burial_garland_stem_left' : 'burial_garland_stem_right';
-    vineMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-    g.add(vineMesh);
+    const leiCurve = new THREE.CatmullRomCurve3(pathPts);
 
-    // 32 tightly packed dried blossoms per side along the vine (continuous woven lei, zero gaps)
-    for (let c = 0; c < 32; c++) {
-      const t = c / 31;
-      const pt = vineCurve.getPoint(t);
-      const jitterX = (hash(c * 13 + side) - 0.5) * 0.010;
-      const jitterZ = (hash(c * 17 + side) - 0.5) * 0.010;
-      // 7 splayed petals per blossom
+    // 48 densely overlapping 3D dried lotus rosettes per side (lush continuous lei)
+    const rosetteCount = 48;
+    for (let c = 0; c < rosetteCount; c++) {
+      const t = c / (rosetteCount - 1);
+      const pt = leiCurve.getPoint(t);
+      const seed = c * 37 + (side < 0 ? 101 : 211);
+      const jx = (hash(seed + 1) - 0.5) * 0.016;
+      const jz = (hash(seed + 2) - 0.5) * 0.014;
+      const cx = pt.x + jx;
+      const cz = pt.z + jz;
+      const cy = sampleMummySurfaceY(cx, cz) + 0.004 + hash(seed + 3) * 0.005;
+      const rosetteScale = 0.78 + hash(seed + 4) * 0.46;
+
+      // Dark dried calyx / bud center & 2 nestled dark leaf bracts per rosette (no exposed bare stick)
+      calyxTransforms.push({
+        pos: new THREE.Vector3(cx, cy + 0.004, cz),
+        rot: new THREE.Euler(hash(seed + 5) * 0.6, hash(seed + 6) * Math.PI * 2, hash(seed + 7) * 0.6),
+        scale: new THREE.Vector3(rosetteScale * 1.15, rosetteScale * 0.9, rosetteScale * 1.15),
+        col: calyxPalette[Math.floor(hash(seed + 8) * calyxPalette.length)]!,
+      });
+      for (let b = 0; b < 2; b++) {
+        const ba = hash(seed + 9 + b * 3) * Math.PI * 2;
+        calyxTransforms.push({
+          pos: new THREE.Vector3(cx + Math.cos(ba) * 0.010, cy + 0.002, cz + Math.sin(ba) * 0.010),
+          rot: new THREE.Euler((hash(seed + 10 + b) - 0.5) * 0.5, ba, (hash(seed + 11 + b) - 0.5) * 0.4),
+          scale: new THREE.Vector3(rosetteScale * 0.65, rosetteScale * 0.42, rosetteScale * 1.55),
+          col: calyxPalette[Math.floor(hash(seed + 12 + b) * calyxPalette.length)]!,
+        });
+      }
+
+      // Outer ring: 7 splayed cupped curled dried petals
       for (let p = 0; p < 7; p++) {
-        const ang = (p / 7) * Math.PI * 2 + hash(c * 31 + p * 7 + side) * 0.45;
-        const rOff = 0.006 + hash(c * 19 + p * 3) * 0.006;
-        const pos = new THREE.Vector3(
-          pt.x + jitterX + Math.cos(ang) * rOff,
-          pt.y + 0.003 + hash(c * 7 + p) * 0.005,
-          pt.z + jitterZ + Math.sin(ang) * rOff,
-        );
-        const rot = new THREE.Euler(
-          Math.PI * 0.42 + (hash(c * 23 + p) - 0.5) * 0.35,
-          ang,
-          (hash(c * 29 + p) - 0.5) * 0.35,
-        );
-        const scale = 0.70 + hash(c * 37 + p) * 0.44;
-        const col = palette[Math.floor(hash(c * 41 + p * 11) * palette.length)]!;
-        petalTransforms.push({ pos, rot, scale, col });
+        const ang = (p / 7) * Math.PI * 2 + (hash(seed + 20 + p) - 0.5) * 0.38;
+        const pitch = -0.10 - hash(seed + 30 + p) * 0.28; // slightly cupped upward
+        const sc = rosetteScale * (0.82 + hash(seed + 40 + p) * 0.36);
+        petalTransforms.push({
+          pos: new THREE.Vector3(cx + Math.cos(ang) * 0.003, cy + 0.002, cz + Math.sin(ang) * 0.003),
+          rot: new THREE.Euler(pitch, ang, (hash(seed + 50 + p) - 0.5) * 0.30, 'YXZ'),
+          scale: new THREE.Vector3(sc * (0.85 + hash(seed + 60 + p) * 0.35), sc, sc),
+          col: outerPalette[Math.floor(hash(seed + 70 + p) * outerPalette.length)]!,
+        });
+      }
+
+      // Inner ring: 5 upright cupped petals + faded dried-rose accents
+      for (let p = 0; p < 5; p++) {
+        const ang = (p / 5) * Math.PI * 2 + 0.35 + (hash(seed + 80 + p) - 0.5) * 0.42;
+        const pitch = -0.52 - hash(seed + 90 + p) * 0.38; // steeper upright cup
+        const sc = rosetteScale * (0.58 + hash(seed + 100 + p) * 0.28);
+        petalTransforms.push({
+          pos: new THREE.Vector3(cx, cy + 0.004, cz),
+          rot: new THREE.Euler(pitch, ang, (hash(seed + 110 + p) - 0.5) * 0.28, 'YXZ'),
+          scale: new THREE.Vector3(sc, sc, sc),
+          col: innerPalette[Math.floor(hash(seed + 120 + p) * innerPalette.length)]!,
+        });
       }
     }
   }
 
+  const dummy = new THREE.Object3D();
+
   const petalMesh = new THREE.InstancedMesh(petalGeo, petalMat, petalTransforms.length);
   petalMesh.name = 'burial_mummy_dried_garlands';
-  const dummy = new THREE.Object3D();
+  petalMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
   petalTransforms.forEach((pt, idx) => {
     dummy.position.copy(pt.pos);
     dummy.rotation.copy(pt.rot);
-    dummy.scale.setScalar(pt.scale);
+    dummy.scale.copy(pt.scale);
     dummy.updateMatrix();
     petalMesh.setMatrixAt(idx, dummy.matrix);
     petalMesh.setColorAt(idx, pt.col);
@@ -435,6 +513,21 @@ function createMummyGarlandsAndNecklaces(
   petalMesh.instanceMatrix.needsUpdate = true;
   if (petalMesh.instanceColor) petalMesh.instanceColor.needsUpdate = true;
   g.add(petalMesh);
+
+  const calyxMesh = new THREE.InstancedMesh(calyxGeo, calyxMat, calyxTransforms.length);
+  calyxMesh.name = 'burial_mummy_dried_calyxes';
+  calyxMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+  calyxTransforms.forEach((ct, idx) => {
+    dummy.position.copy(ct.pos);
+    dummy.rotation.copy(ct.rot);
+    dummy.scale.copy(ct.scale);
+    dummy.updateMatrix();
+    calyxMesh.setMatrixAt(idx, dummy.matrix);
+    calyxMesh.setColorAt(idx, ct.col);
+  });
+  calyxMesh.instanceMatrix.needsUpdate = true;
+  if (calyxMesh.instanceColor) calyxMesh.instanceColor.needsUpdate = true;
+  g.add(calyxMesh);
 
   // 2. Delicate museum beaded necklaces draped cleanly BELOW the collar rim (z_local >= -0.66, zero clipping)
   const cordMat = new THREE.MeshStandardMaterial({
