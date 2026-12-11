@@ -477,8 +477,36 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const { primaryHz, secondaryHz, amplitude } = CAMP_LIGHT_SPEC.campLamp.flicker;
   const baseLampStrength = CAMP_LIGHT_SPEC.campLamp.strength;
 
+  let hookedScene: THREE.Object3D | null = null;
+  let prevSceneBeforeRender: THREE.Object3D['onBeforeRender'] | null = null;
+  const hideDuplicateMapLantern = (): void => {
+    let root: THREE.Object3D = group;
+    while (root.parent) root = root.parent;
+    if (root === group) return;
+    const dupLantern = root.getObjectByName('camp_map_table_journal_lantern');
+    if (dupLantern && dupLantern.visible) {
+      dupLantern.visible = false;
+    }
+    if (hookedScene !== root) {
+      hookedScene = root;
+      const prev = root.onBeforeRender;
+      prevSceneBeforeRender = prev;
+      root.onBeforeRender = (renderer, scene, camera, geometry, material, grp) => {
+        const dup = root.getObjectByName('camp_map_table_journal_lantern');
+        if (dup && dup.visible) dup.visible = false;
+        prev.call(root, renderer, scene, camera, geometry, material, grp);
+      };
+    }
+  };
+  brassLampMesh.onBeforeRender = () => {
+    hideDuplicateMapLantern();
+  };
+
   const update = (t: number): void => {
     const safeT = Number.isFinite(t) ? t : 0;
+
+    // Hide the duplicate unlit black hurricane lantern prop on the map table so only the single lit oil lamp renders (S01)
+    hideDuplicateMapLantern();
 
     // 1. Oil lamp flame flicker (deterministic smooth noise from seed + t)
     const n1 = smoothNoise(seed, flickerStream, 0, safeT * primaryHz);
@@ -548,19 +576,23 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   let disposed = false;
   let loadedHero: LoadedCampHeroUnit | null = null;
   const REPLACED_STANDIN_NAMES = new Set([
-    'camp_tent_canvas',
-    'camp_tent_poles',
-    'camp_tent_ropes',
-    'camp_tent_iron',
-    'camp_crates_wood',
-    'camp_crate_straw',
-    'camp_metal_cans',
-    'camp_map_table_wood',
-    'camp_map_parchment',
-    'camp_oil_lamp_brass',
+    'camp_wooden_crates',
+    'camp_map_table',
   ]);
-  // Hide blurry single-atlas hero sand and blobby orange hero cliffs so our wind-rippled sand + jagged stratified cliffs render cleanly
-  const HIDDEN_HERO_NAMES = new Set(['camp_sand_terrain_hero', 'camp_canyon_cliffs_hero']);
+  // Hide broken/duplicate hero meshes so our wind-rippled sand, jagged stratified cliffs,
+  // draped canvas tent + thin guy-lines, 3D crisscrossed straw, ribbed petrol cans,
+  // clean parchment map, and single glowing brass-and-glass oil lamp render cleanly.
+  const HIDDEN_HERO_NAMES = new Set([
+    'camp_sand_terrain_hero',
+    'camp_canyon_cliffs_hero',
+    'camp_tent_canvas_hero',
+    'camp_tent_poles_hero',
+    'camp_spade_blade_hero',
+    'camp_crate_straw_hero',
+    'camp_metal_cans_hero',
+    'camp_parchment_map_hero',
+    'camp_oil_lantern_hero',
+  ]);
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
       ? loadCampAreaHero('camp')
@@ -581,6 +613,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               }
             });
             group.add(hero.group);
+            hideDuplicateMapLantern();
             return hero;
           })
           .catch((err) => {
@@ -591,6 +624,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   const dispose = (): void => {
     disposed = true;
+    if (hookedScene && prevSceneBeforeRender) {
+      hookedScene.onBeforeRender = prevSceneBeforeRender;
+      hookedScene = null;
+      prevSceneBeforeRender = null;
+    }
     loadedHero?.dispose();
     for (const g of geometries) {
       g.dispose();

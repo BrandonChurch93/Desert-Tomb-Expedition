@@ -157,18 +157,18 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
   const tentCanvas = new THREE.MeshStandardMaterial({
     name: 'camp_tent_canvas',
     map: atlas.tentCanvas.map,
+    normalMap: atlas.tentCanvas.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.55, 0.55),
     roughnessMap: atlas.tentCanvas.roughnessMap,
-    bumpMap: atlas.tentCanvas.bumpMap,
-    bumpScale: 0.025,
-    roughness: 0.87,
+    roughness: 0.88,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
 
   const tentInterior = new THREE.MeshStandardMaterial({
     name: 'camp_tent_interior',
-    color: 0x261d14,
-    roughness: 0.95,
+    color: 0x1c140d,
+    roughness: 0.96,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
@@ -213,10 +213,10 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
   const strawBed = new THREE.MeshStandardMaterial({
     name: 'camp_straw_bed',
     map: atlas.strawBed.map,
+    normalMap: atlas.strawBed.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.75, 0.75),
     roughnessMap: atlas.strawBed.roughnessMap,
-    bumpMap: atlas.strawBed.bumpMap,
-    bumpScale: 0.045,
-    roughness: 0.94,
+    roughness: 0.92,
     metalness: 0.0,
   });
 
@@ -254,9 +254,9 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
 
   const metalCan = new THREE.MeshStandardMaterial({
     name: 'camp_metal_can',
-    color: 0x9aa0a6,
-    roughness: 0.45,
-    metalness: 0.32,
+    color: 0x9aa0a4,
+    roughness: 0.36,
+    metalness: 0.62,
   });
 
   const ironTool = new THREE.MeshStandardMaterial({
@@ -290,11 +290,14 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
   const lampGlass = new THREE.MeshStandardMaterial({
     name: 'camp_lamp_glass',
     color: 0xffefd0,
-    roughness: 0.12,
+    emissive: 0x8a4a14,
+    emissiveIntensity: 0.55,
+    roughness: 0.1,
     metalness: 0.05,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.44,
     depthWrite: false,
+    side: THREE.DoubleSide,
   });
 
   const flameCore = new THREE.MeshBasicMaterial({

@@ -445,16 +445,23 @@ export function buildExpeditionTentGeometry(
   // Helper to apply tent local-to-world matrix
   const toWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(tentMat, local);
 
-  // Left & Right pitched roof slopes (subdivided slightly for natural canvas sag)
+  // Left & Right pitched roof slopes (subdivided with gravity catenary sag & guy-line tension folds)
+  const roofSegX = tier === 'film' ? 10 : 8;
+  const roofSegZ = tier === 'film' ? 10 : 8;
   for (const side of [-1, 1]) {
-    const slope = new THREE.PlaneGeometry(roofLen, d + 0.16, 6, 6);
+    const slope = new THREE.PlaneGeometry(roofLen, d + 0.16, roofSegX, roofSegZ);
     const sp = slope.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < sp.count; i++) {
-      const u = sp.getX(i) / (roofLen * 0.5); // -1..1
-      const v = sp.getY(i) / (d * 0.5);
-      // Gentle inward fabric catenary sag
-      const sag = (1 - u * u) * (1 - v * v * 0.35) * 0.065;
-      sp.setZ(i, -sag);
+      const u = sp.getX(i) / (roofLen * 0.5); // -1..1 (ridge <-> eave)
+      const v = sp.getY(i) / ((d + 0.16) * 0.5); // -1..1 (rear <-> front)
+      // Natural inward fabric catenary sag between ridge pole and eaves
+      const catenary = (1 - u * u) * (1 - v * v * 0.28) * 0.088;
+      // Diagonal tension creases radiating from the 3 guy-line grommets (v = -0.9, 0, +0.9)
+      const eaveDist = side > 0 ? (u + 1) * 0.5 : (1 - u) * 0.5;
+      const tensionCrease =
+        Math.cos(v * Math.PI * 2.0) * 0.018 * (1 - u * u) +
+        Math.sin((v * 3.5 + u * 2.2) * Math.PI) * 0.01 * eaveDist;
+      sp.setZ(i, -catenary + tensionCrease);
     }
     slope.computeVertexNormals();
     slope.rotateX(-Math.PI / 2);
@@ -466,8 +473,20 @@ export function buildExpeditionTentGeometry(
       matrix: toWorld(makeTransform(midX, midY, 0, 0, 0, -side * roofAngle)),
     });
 
-    // Vertical lower side canvas wall
-    const sideWall = new THREE.PlaneGeometry(d, wallH, 4, 2);
+    // Vertical lower side canvas wall with soft vertical draped cloth folds & slight wind billow
+    const sideWall = new THREE.PlaneGeometry(d, wallH, 10, 5);
+    const swp = sideWall.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < swp.count; i++) {
+      const u = swp.getX(i) / halfD; // -1..1 along length
+      const v = swp.getY(i) / (wallH * 0.5); // -1..1 bottom..top
+      const hang = 1 - Math.abs(v) * 0.65;
+      const fold =
+        Math.sin(u * Math.PI * 3.5 + side * 0.7) * 0.032 * hang +
+        Math.cos(u * Math.PI * 6.0) * 0.012 * hang;
+      const billow = -(1 - u * u) * (1 - v * v) * 0.025;
+      swp.setZ(i, fold + billow);
+    }
+    sideWall.computeVertexNormals();
     sideWall.rotateY(side > 0 ? Math.PI / 2 : -Math.PI / 2);
     canvasParts.push({
       geometry: sideWall,
@@ -476,7 +495,7 @@ export function buildExpeditionTentGeometry(
   }
 
   // Rear gable wall (closed triangle + lower rectangle)
-  const rearWall = new THREE.PlaneGeometry(w, wallH, 2, 1);
+  const rearWall = new THREE.PlaneGeometry(w, wallH, 4, 2);
   rearWall.rotateY(Math.PI);
   canvasParts.push({
     geometry: rearWall,
@@ -495,38 +514,59 @@ export function buildExpeditionTentGeometry(
     matrix: toWorld(makeTransform(0, 0, -halfD)),
   });
 
-  // Front entrance gable: left panel semi-closed, right flap tied back wide to show dark interior
-  const frontLeftShape = new THREE.Shape();
-  frontLeftShape.moveTo(-halfW, -halfH);
-  frontLeftShape.lineTo(-0.22, -halfH);
-  frontLeftShape.lineTo(-0.08, ridgeY - 0.12);
-  frontLeftShape.lineTo(0, ridgeY);
-  frontLeftShape.lineTo(-halfW, eaveY);
-  frontLeftShape.closePath();
+  // Front entrance gable: left semi-closed draped panel with vertical pleats
+  const frontLeftPanel = new THREE.PlaneGeometry(1, 1, 6, 8);
+  const flp = frontLeftPanel.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < flp.count; i++) {
+    const u = flp.getX(i) + 0.5; // 0 = outer left eave/wall, 1 = center doorway slit
+    const v = flp.getY(i) + 0.5; // 0 = ground (-halfH), 1 = roof line
+    const x = -halfW * (1 - u) + (-0.16 - (1 - v) * 0.08) * u;
+    const roofYAtX = ridgeY - (Math.abs(x) / halfW) * roofRise;
+    const y = -halfH + v * (roofYAtX + halfH);
+    const pleat = Math.sin(u * Math.PI * 3.5) * 0.028 * (1 - v * 0.65) + u * (1 - v) * 0.04;
+    flp.setXYZ(i, x, y, pleat);
+  }
+  frontLeftPanel.computeVertexNormals();
   canvasParts.push({
-    geometry: new THREE.ShapeGeometry(frontLeftShape),
+    geometry: frontLeftPanel,
     matrix: toWorld(makeTransform(0, 0, halfD)),
   });
 
-  // Tied-back right entrance flap (angled outward with drape)
-  const frontRightShape = new THREE.Shape();
-  frontRightShape.moveTo(0, ridgeY);
-  frontRightShape.lineTo(halfW, eaveY);
-  frontRightShape.lineTo(halfW, -halfH);
-  frontRightShape.lineTo(0.88, -halfH);
-  frontRightShape.lineTo(0.68, -0.2);
-  frontRightShape.closePath();
+  // Tied-back right entrance curtain flap: gathered & pinched at mid-height like S01, flaring softly below
+  const frontRightPanel = new THREE.PlaneGeometry(1, 1, 6, 10);
+  const frp = frontRightPanel.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < frp.count; i++) {
+    const u = frp.getX(i) + 0.5; // 0 = inner doorway edge, 1 = outer right wall
+    const v = frp.getY(i) + 0.5; // 0 = ground (-halfH), 1 = roof slope
+    // Pinch waist around v = 0.36 (height y ≈ -0.25) where the tie-back strap gathers the canvas
+    const pinch = Math.exp(-Math.pow((v - 0.36) * 4.2, 2));
+    const innerX = (1 - v) * (0.62 + pinch * 0.34) + v * 0.02;
+    const outerX = halfW;
+    const x = innerX + u * (outerX - innerX);
+    const roofYAtX = ridgeY - (Math.abs(x) / halfW) * roofRise;
+    const y = -halfH + v * (roofYAtX + halfH);
+    const gatherFold =
+      Math.sin(u * Math.PI * 3.0) * 0.036 * (1 - v * 0.55) +
+      (1 - u) * (0.08 + pinch * 0.06) * (1 - v * 0.7);
+    frp.setXYZ(i, x, y, gatherFold);
+  }
+  frontRightPanel.computeVertexNormals();
   canvasParts.push({
-    geometry: new THREE.ShapeGeometry(frontRightShape),
-    matrix: toWorld(makeTransform(0, 0, halfD + 0.04, 0, -0.14, 0)),
+    geometry: frontRightPanel,
+    matrix: toWorld(makeTransform(0, 0, halfD + 0.01)),
   });
 
-  // Shadowed tent interior backdrop & groundsheet (kept strictly inside lower walls so it never pokes through roof)
-  const innerH = wallH * 0.92;
-  const innerBack = new THREE.BoxGeometry(w * 0.84, innerH, d * 0.84);
+  // Shadowed tent interior groundsheet & rear shadow curtain (recessed cleanly behind the entrance so barrel is visible)
+  const innerFloor = new THREE.PlaneGeometry(w * 0.88, d * 0.88);
+  innerFloor.rotateX(-Math.PI / 2);
   interiorParts.push({
-    geometry: innerBack,
-    matrix: toWorld(makeTransform(0, -halfH + innerH * 0.5, -0.15)),
+    geometry: innerFloor,
+    matrix: toWorld(makeTransform(0, -halfH + 0.02, -0.05)),
+  });
+  const innerBackWall = new THREE.PlaneGeometry(w * 0.86, wallH * 1.15);
+  interiorParts.push({
+    geometry: innerBackWall,
+    matrix: toWorld(makeTransform(0, -halfH + wallH * 0.58, -halfD + 0.12)),
   });
 
   // Wooden ridge pole, front/rear upright poles, and 4 corner eave poles
@@ -550,29 +590,38 @@ export function buildExpeditionTentGeometry(
     }
   }
 
-  // 6 taut guy-lines (3 per side) + wooden ground stakes
-  const guyZ = [-halfD + 0.1, 0, halfD - 0.1];
+  // 6 thin taut hemp guy-lines (3 per side) with subtle catenary sag + angled wooden ground stakes
+  const guyZ = [-halfD + 0.12, 0, halfD - 0.12];
   for (const xSign of [-1, 1]) {
     for (const gz of guyZ) {
-      const start = new THREE.Vector3(xSign * halfW, eaveY, gz);
-      const end = new THREE.Vector3(xSign * (halfW + 0.85), -halfH + 0.04, gz);
-      const dir = new THREE.Vector3().subVectors(end, start);
-      const len = dir.length();
-      const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
-      const quat = new THREE.Quaternion().setFromUnitVectors(
-        new THREE.Vector3(0, 1, 0),
-        dir.clone().normalize(),
-      );
-      const ropeLocal = new THREE.Matrix4().compose(mid, quat, new THREE.Vector3(1, 1, 1));
-      ropeParts.push({
-        geometry: new THREE.CylinderGeometry(0.008, 0.008, len, 5),
-        matrix: toWorld(ropeLocal),
-      });
+      const p0 = new THREE.Vector3(xSign * halfW, eaveY, gz);
+      const p3 = new THREE.Vector3(xSign * (halfW + 0.88), -halfH + 0.03, gz);
+      const segCount = 3;
+      for (let s = 0; s < segCount; s++) {
+        const t0 = s / segCount;
+        const t1 = (s + 1) / segCount;
+        const a = new THREE.Vector3().lerpVectors(p0, p3, t0);
+        const b = new THREE.Vector3().lerpVectors(p0, p3, t1);
+        a.y -= Math.sin(t0 * Math.PI) * 0.028;
+        b.y -= Math.sin(t1 * Math.PI) * 0.028;
+        const dir = new THREE.Vector3().subVectors(b, a);
+        const len = dir.length();
+        const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
+        const quat = new THREE.Quaternion().setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          dir.clone().normalize(),
+        );
+        const ropeLocal = new THREE.Matrix4().compose(mid, quat, new THREE.Vector3(1, 1, 1));
+        ropeParts.push({
+          geometry: new THREE.CylinderGeometry(0.0042, 0.0042, len, 5),
+          matrix: toWorld(ropeLocal),
+        });
+      }
 
-      // Wooden stake driven at slight angle into sand
+      // Angled wooden tent peg driven into the sand
       woodParts.push({
-        geometry: new THREE.CylinderGeometry(0.018, 0.012, 0.28, 6),
-        matrix: toWorld(makeTransform(end.x, -halfH + 0.09, end.z, 0, 0, -xSign * 0.25)),
+        geometry: new THREE.CylinderGeometry(0.015, 0.009, 0.2, 6),
+        matrix: toWorld(makeTransform(p3.x, -halfH + 0.06, p3.z, 0, 0, -xSign * 0.34)),
       });
     }
   }
@@ -744,19 +793,31 @@ export function buildCratesAndCansGeometry(
       }
     }
 
-    // Golden straw bed filling interior + scattered straw tufts
+    // Recessed golden-brown straw base bed + dense layer of crisscrossed 3D golden straw stalks
     strawParts.push({
-      geometry: new THREE.BoxGeometry(w - 0.09, h * 0.56, d - 0.09),
-      matrix: toWorld(makeTransform(0, -0.02, 0)),
+      geometry: new THREE.BoxGeometry(w - 0.09, h * 0.42, d - 0.09),
+      matrix: toWorld(makeTransform(0, -0.045, 0)),
     });
-    for (let i = 0; i < 18; i++) {
-      const sx = stream.range(-w * 0.4, w * 0.4);
-      const sz = stream.range(-d * 0.36, d * 0.36);
+    const stalkCount = tier === 'film' ? 145 : 105;
+    for (let i = 0; i < stalkCount; i++) {
+      const len = stream.range(0.13, 0.27);
+      const width = stream.range(0.006, 0.011);
+      const thick = stream.range(0.004, 0.007);
+      const maxX = Math.max(0.08, w * 0.45 - len * 0.45);
+      const maxZ = Math.max(0.06, d * 0.43 - len * 0.45);
+      const sx = stream.range(-maxX, maxX);
+      const sz = stream.range(-maxZ, maxZ);
+      const edgeLift =
+        Math.max(Math.abs(sx) / (w * 0.46), Math.abs(sz) / (d * 0.44)) > 0.72
+          ? stream.range(0.01, 0.032)
+          : 0;
+      const sy = 0.02 + stream.range(0, 0.052) + edgeLift;
       const ry = stream.range(0, Math.PI);
-      const tilt = stream.range(-0.18, 0.18);
+      const rx = stream.range(-0.22, 0.22);
+      const rz = stream.range(-0.18, 0.18);
       strawParts.push({
-        geometry: new THREE.BoxGeometry(0.18, 0.012, 0.016),
-        matrix: toWorld(makeTransform(sx, 0.07 + stream.range(0, 0.03), sz, tilt, ry, 0)),
+        geometry: new THREE.BoxGeometry(len, thick, width),
+        matrix: toWorld(makeTransform(sx, sy, sz, rx, ry, rz)),
       });
     }
     // The three tools (torch, pry bar, sun disc) are placed as single interactive pickup meshes
@@ -799,39 +860,56 @@ export function buildCratesAndCansGeometry(
     }
   }
 
-  // 3. Two dull grey metal cans (camp.metal-cans)
+  // 3. Two ribbed weathered galvanized expedition petrol/water cans (camp.metal-cans)
   {
     const [cx, cy, cz] = CAMP_METAL_CANS.centre;
     const baseMat = makeTransform(cx, cy, cz, 0, CAMP_METAL_CANS.turnYDeg * DEG2RAD, 0);
     const offsets = [
-      [-0.15, 0, 0.02, 0.15],
-      [0.15, 0, -0.02, -0.25],
+      [-0.155, 0, 0.02, 0.18],
+      [0.155, 0, -0.02, -0.28],
     ];
     for (const [ox, oy, oz, yaw] of offsets) {
       const cm = new THREE.Matrix4().multiplyMatrices(baseMat, makeTransform(ox, oy, oz, 0, yaw, 0));
-      // Can body (0.35 m total height: base cylinder 0.27 + shoulder/cap)
+      // Main cylindrical body (0.245 m tall)
       canParts.push({
-        geometry: new THREE.CylinderGeometry(0.105, 0.11, 0.26, segs),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, -0.045, 0)),
+        geometry: new THREE.CylinderGeometry(0.104, 0.108, 0.245, segs),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, -0.052, 0)),
       });
-      // Tapered shoulder
+      // Raised bottom foot chime + 3 horizontal stiffening ribs around the body (S01 silhouette)
+      for (const ribY of [-0.168, -0.095, -0.005, 0.066]) {
+        canParts.push({
+          geometry: new THREE.TorusGeometry(0.106, 0.0065, 5, segs),
+          matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, ribY, 0, Math.PI / 2, 0, 0)),
+        });
+      }
+      // Tapered conical shoulder collar + top rim bead
       canParts.push({
-        geometry: new THREE.CylinderGeometry(0.065, 0.105, 0.055, segs),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.112, 0)),
+        geometry: new THREE.CylinderGeometry(0.068, 0.104, 0.058, segs),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.098, 0)),
       });
-      // Filler cap + angled spout
       canParts.push({
-        geometry: new THREE.CylinderGeometry(0.026, 0.026, 0.035, 8),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.155, 0)),
+        geometry: new THREE.TorusGeometry(0.068, 0.0055, 5, segs),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.126, 0, Math.PI / 2, 0, 0)),
+      });
+      // Offset threaded filler cap + angled pouring spout
+      canParts.push({
+        geometry: new THREE.CylinderGeometry(0.022, 0.024, 0.032, 8),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(-0.028, 0.142, 0.015)),
       });
       canParts.push({
-        geometry: new THREE.CylinderGeometry(0.012, 0.018, 0.075, 8),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0.06, 0.135, 0, 0, 0, -0.55)),
+        geometry: new THREE.CylinderGeometry(0.013, 0.019, 0.072, 8),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0.048, 0.136, -0.01, 0, 0, -0.42)),
       });
-      // Top carry handle
+      // Heavy bent metal arch carry handle spanning the top
+      for (const hSign of [-1, 1]) {
+        canParts.push({
+          geometry: new THREE.CylinderGeometry(0.007, 0.007, 0.058, 6),
+          matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(hSign * 0.046, 0.152, 0)),
+        });
+      }
       canParts.push({
-        geometry: new THREE.TorusGeometry(0.048, 0.008, 5, 8, Math.PI),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(-0.02, 0.135, 0)),
+        geometry: new THREE.CylinderGeometry(0.0085, 0.0085, 0.098, 6),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.18, 0, 0, 0, Math.PI / 2)),
       });
     }
   }
@@ -996,10 +1074,19 @@ export function buildMapTableAndPropsGeometry(
     matrix: makeTransform(lx + 0.062, lampBaseY + 0.062, lz),
   });
 
-  // Clear flared glass chimney around the flame
+  // Flared hourglass glass chimney around the flame (S01 classic oil lamp profile)
+  const chimneyPoints = [
+    new THREE.Vector2(0.031, 0.0),
+    new THREE.Vector2(0.044, 0.034),
+    new THREE.Vector2(0.047, 0.065),
+    new THREE.Vector2(0.035, 0.105),
+    new THREE.Vector2(0.024, 0.145),
+    new THREE.Vector2(0.023, 0.178),
+    new THREE.Vector2(0.027, 0.195),
+  ];
   glassParts.push({
-    geometry: new THREE.CylinderGeometry(0.024, 0.036, 0.145, segs, 1, true),
-    matrix: makeTransform(lx, lampBaseY + 0.19, lz),
+    geometry: new THREE.LatheGeometry(chimneyPoints, segs),
+    matrix: makeTransform(lx, lampBaseY + 0.118, lz),
   });
 
   // Separate inner & outer flame meshes centred at local origin (placed at CAMP_OIL_LAMP.firePoint in index.ts)

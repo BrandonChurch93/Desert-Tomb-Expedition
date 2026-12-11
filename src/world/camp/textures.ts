@@ -543,25 +543,33 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     3.8,
   );
 
-  // 3. Weathered cream expedition tent canvas with linen weave and dust-stained lower hem
-  const tentCanvas = buildPbrSet(size, size, 3, 3, (u, v, out) => {
-    const weaveU = Math.sin(u * 64 * Math.PI * 2) * 0.5 + 0.5;
-    const weaveV = Math.sin(v * 64 * Math.PI * 2) * 0.5 + 0.5;
-    const weave = (weaveU + weaveV) * 0.5;
-    const dirt = fbmTiled(seed, hCanvas, u, v, 6);
-    const hemDust = Math.max(0, (0.28 - v) / 0.28) * 0.26;
-    const seam = Math.abs(((u * 3) % 1) - 0.5) < 0.015 ? 0.12 : 0;
-    const stain = (dirt - 0.5) * 0.16 + hemDust + seam;
+  // 3. Weathered cream expedition tent canvas with linen weave, soft dust weathering, and normal map
+  const tentCanvas = buildPbrSet(
+    size,
+    size,
+    3,
+    3,
+    (u, v, out) => {
+      const weaveU = Math.sin(u * 64 * Math.PI * 2) * 0.5 + 0.5;
+      const weaveV = Math.sin(v * 64 * Math.PI * 2) * 0.5 + 0.5;
+      const weave = (weaveU + weaveV) * 0.5;
+      const dirt = fbmTiled(seed, hCanvas, u, v, 6);
+      const patch = fbmTiled(seed, hCanvas ^ 0x31a9, u, v, 3);
+      const hemDust = Math.max(0, (0.34 - v) / 0.34) * 0.34;
+      const seam = Math.abs(((u * 3) % 1) - 0.5) < 0.016 ? 0.16 : 0;
+      const stain = (dirt - 0.5) * 0.24 + (patch - 0.5) * 0.18 + hemDust + seam;
 
-    out[0] = 222 * (1 - stain * 0.55);
-    out[1] = 206 * (1 - stain * 0.62);
-    out[2] = 176 * (1 - stain * 0.75);
+      out[0] = 204 * (1 - stain * 0.52);
+      out[1] = 180 * (1 - stain * 0.6);
+      out[2] = 144 * (1 - stain * 0.72);
 
-    return {
-      roughness: 0.84 + hemDust * 0.1 + weave * 0.05,
-      height: 0.45 + weave * 0.22 + seam * 0.25 + (dirt - 0.5) * 0.1,
-    };
-  });
+      return {
+        roughness: 0.85 + hemDust * 0.1 + weave * 0.05,
+        height: Math.max(0.05, Math.min(0.95, 0.45 + weave * 0.24 + seam * 0.25 + (dirt - 0.5) * 0.14)),
+      };
+    },
+    1.8,
+  );
 
   // 4. Sun-dried grey-brown crate & trestle table wood planks
   const weatheredWood = buildPbrSet(size, size, 2, 2, (u, v, out) => {
@@ -584,23 +592,32 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     };
   });
 
-  // 5. Golden fibrous straw bedding inside the open tool crate
-  const strawBed = buildPbrSet(size, size, 2, 2, (u, v, out) => {
-    const s1 = tiledNoise2D(seed, hStraw, u * 4, v * 0.8, 16);
-    const s2 = tiledNoise2D(seed, hStraw ^ 0x3b1d, (u + v) * 2.5, (u - v) * 0.8, 16);
-    const s3 = tiledNoise2D(seed, hStraw ^ 0x6f29, u * 0.9, v * 4, 16);
-    const blade = Math.max(s1, Math.max(s2, s3));
-    const shade = 0.58 + blade * 0.52;
+  // 5. Deeply textured golden-ochre fibrous straw bedding with crisp dark shadow crevices
+  const strawBed = buildPbrSet(
+    size,
+    size,
+    3,
+    3,
+    (u, v, out) => {
+      const s1 = tiledNoise2D(seed, hStraw, u * 6, v * 0.9, 16);
+      const s2 = tiledNoise2D(seed, hStraw ^ 0x3b1d, (u + v) * 3.8, (u - v) * 0.9, 16);
+      const s3 = tiledNoise2D(seed, hStraw ^ 0x6f29, u * 0.9, v * 6, 16);
+      const s4 = tiledNoise2D(seed, hStraw ^ 0x9c41, (u - v) * 3.5, (u + v) * 0.85, 16);
+      const blade = Math.max(Math.max(s1, s2), Math.max(s3, s4));
+      const shadowGap = Math.pow(blade, 1.85);
+      const shade = 0.28 + shadowGap * 0.82;
 
-    out[0] = 216 * shade;
-    out[1] = 176 * shade;
-    out[2] = 86 * shade;
+      out[0] = 208 * shade;
+      out[1] = 158 * shade;
+      out[2] = 72 * shade;
 
-    return {
-      roughness: 0.9 + (1 - blade) * 0.08,
-      height: 0.18 + blade * 0.78,
-    };
-  });
+      return {
+        roughness: 0.9 + (1 - blade) * 0.09,
+        height: Math.max(0.04, Math.min(0.96, 0.12 + shadowGap * 0.84)),
+      };
+    },
+    3.2,
+  );
 
   // 6. Aged parchment survey map with sepia contour lines and canyon track
   const parchmentMap = buildPbrSet(size, size, 1, 1, (u, v, out) => {
