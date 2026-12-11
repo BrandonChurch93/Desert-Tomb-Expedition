@@ -1,6 +1,6 @@
 # Quality Round 3 Scoreboard (13 Units)
 
-Updated: Dec 11, 2026, 5:19 AM MT (MEASURED from `quality3/judging` commits).
+Updated: Dec 11, 2026, 5:29 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
@@ -16,4 +16,4 @@ Updated: Dec 11, 2026, 5:19 AM MT (MEASURED from `quality3/judging` commits).
 | 10 | Scorpion (`scorpion`) | **7.4** | 3.5 | `3867be21` | 4:39 AM | Frame-time PASS (+1.59% at `3867be21`, look `e79f5ac5`); textured foot-tip dust puffs; warm torch rim on pincer palms |
 | 11 | Tomb Front (`front`) | **7.2** | 2.5 | `87e7086e` | 4:18 AM | Polish toward 8-8.5: dark-brown framing canyon silhouette & flat rear canyon exit; smooth clay colossi arms/pylons; boulder facets (-1.34% PASS) |
 | 12 | Gallery Hall (`hall`) | **7.0** | 6.5 | `32012cf5` | 4:34 AM | Polish toward 8-9: smooth orange aisle sand cone & flat flagstones; opaque cobweb strips & missing torch shafts; bright ceiling blue & near-door win-back (+0.67% PASS at gallery-back-rough) |
-| 13 | Escape (`escape`) | **5.2** | 2.5 | `6224d760` | 4:59 AM | Below 7.0: s12 scorpion carcass & sparse collapse dust/debris; s13a pixelated blue cliffs & stark white sand mound; canyon-out floor sky hole & s13b Milky Way/dunes (s13a -3.75% PASS, s12 +0.73% PASS) |
+| 13 | Escape (`escape`) | **5.8** | 2.5 | `8de4b185` | 5:29 AM | Below 7.0 (Fix C & Fix D closed!): pixelated blue night cliffs (T11); s13a white sand mound/mist & floating slab (T12); s12 collapse dust/debris & s13b Milky Way/dunes (T13-T15) (s13a -3.19% PASS, s12 -4.26% PASS) |
