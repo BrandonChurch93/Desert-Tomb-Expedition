@@ -232,7 +232,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     map: atlas.exitHaze,
     color: 0xdfc49a,
     transparent: true,
-    opacity: 0.46,
+    opacity: 0.26,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,

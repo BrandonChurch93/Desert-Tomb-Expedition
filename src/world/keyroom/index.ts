@@ -360,7 +360,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const setTorchesLit = (lit: boolean): void => {
     areTorchesLit = lit;
     materials.sandCurtain.emissiveIntensity = lit ? 0.62 : 0.0;
-    materials.exitHaze.opacity = lit ? 0.46 : 0.0;
+    materials.exitHaze.opacity = lit ? 0.26 : 0.0;
     applyTorchState(lastTime);
   };
 
