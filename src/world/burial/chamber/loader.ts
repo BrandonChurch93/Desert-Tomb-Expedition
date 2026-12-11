@@ -293,14 +293,31 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
                 // Cool overly warm orange-tan stone into dusty ancient sandstone
                 float _luma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
                 vec3 _weathered = mix( diffuseColor.rgb, vec3( _luma ), 0.36 ) * vec3( 0.82, 0.84, 0.87 );
-                // Desert sand & ash drift banked where the dais meets the floor (z ~ -107.50) and step riser (z ~ -108.00)
-                float _dFront = max( 0.0, 1.0 - abs( _sp.y + 107.50 ) * 2.1 ) * step( abs( _sp.x ), 2.05 );
-                float _dStep = max( 0.0, 1.0 - abs( _sp.y + 108.00 ) * 2.8 ) * step( abs( _sp.x ), 1.95 );
-                float _dSide = max( 0.0, 1.0 - abs( abs( _sp.x ) - 1.88 ) * 2.5 ) * step( -111.8, _sp.y ) * step( _sp.y, -107.3 );
-                float _drift = clamp( ( _dFront + _dStep * 0.85 + _dSide * 0.75 ) * ( 0.45 + 0.70 * _g1 ), 0.0, 1.0 );
-                vec3 _sandTone = vec3( 0.34, 0.30, 0.25 ) * ( 0.84 + 0.28 * _g2 );
-                _weathered = mix( _weathered, _sandTone, _drift * 0.52 );
+                // Desert sand & ash drift banked only around the dais perimeter (skip on foreground floor)
+                if ( _sp.y < -107.0 ) {
+                  float _dFront = max( 0.0, 1.0 - abs( _sp.y + 107.50 ) * 2.1 ) * step( abs( _sp.x ), 2.05 );
+                  float _dStep = max( 0.0, 1.0 - abs( _sp.y + 108.00 ) * 2.8 ) * step( abs( _sp.x ), 1.95 );
+                  float _dSide = max( 0.0, 1.0 - abs( abs( _sp.x ) - 1.88 ) * 2.5 ) * step( -111.8, _sp.y ) * step( _sp.y, -107.3 );
+                  float _drift = clamp( ( _dFront + _dStep * 0.85 + _dSide * 0.75 ) * ( 0.45 + 0.70 * _g1 ), 0.0, 1.0 );
+                  _weathered = mix( _weathered, vec3( 0.34, 0.30, 0.25 ) * ( 0.84 + 0.28 * _g2 ), _drift * 0.52 );
+                }
                 _weathered *= 0.86 + 0.22 * ( _g1 * 0.65 + _g2 * 0.35 );
+                // Oil-soot scorching, chiseled block joints & sandstone weathering on the two front fire-trench curbs
+                // and front dais steps (linear clamp ramps, zero smoothstep overhead)
+                if ( vBurialWorldPos.y > -3.49 && _sp.y > -108.06 && _sp.y < -105.42 ) {
+                  float _tx = abs( abs( _sp.x ) - 0.812 );
+                  if ( _sp.y > -107.58 && _tx < 0.28 ) {
+                    float _inWall = clamp( ( 0.22 - _tx ) * 6.25, 0.0, 1.0 );
+                    float _topLip = clamp( ( vBurialWorldPos.y + 3.22 ) * 9.5, 0.0, 1.0 );
+                    float _soot = clamp( ( _inWall * 0.90 + _topLip * 0.55 ) * ( 0.55 + 0.58 * _g1 ), 0.0, 0.92 );
+                    float _blk = fract( ( _sp.y + 107.50 ) * 2.0 );
+                    float _joint = 1.0 - 0.68 * clamp( 1.0 - min( _blk, 1.0 - _blk ) * 15.4, 0.0, 1.0 );
+                    _weathered *= mix( vec3( 0.88, 0.84, 0.80 ), vec3( 0.56, 0.54, 0.52 ), _soot )
+                      * ( 0.34 * ( 0.72 + 0.42 * _g2 ) * _joint * ( 1.0 - _soot * 0.72 ) );
+                  } else if ( _sp.y < -107.45 && abs( _sp.x ) < 1.92 && vBurialWorldPos.y < -2.98 ) {
+                    _weathered *= 0.58 * ( 0.80 + 0.36 * _g2 );
+                  }
+                }
                 diffuseColor.rgb = _weathered;
               }`,
             )
@@ -310,37 +327,42 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
             float _bAo = 1.0;
             if ( abs( vBurialWorldPos.y + 3.00 ) < 0.08 ) {
               vec2 _p = vBurialWorldPos.xz;
-              vec2 _d1 = _p - vec2( -1.48, -108.38 );
-              vec2 _d2 = _p - vec2(  1.48, -108.38 );
-              vec2 _d3 = _p - vec2( -1.42, -111.35 );
-              vec2 _d4 = _p - vec2(  1.42, -111.35 );
-              float _t1 = max( 0.0, 1.0 - dot( _d1, _d1 ) * 7.0 );
-              float _t2 = max( 0.0, 1.0 - dot( _d2, _d2 ) * 7.0 );
-              float _c1 = max( 0.0, 1.0 - dot( _d1, _d1 ) * 20.0 );
-              float _c2 = max( 0.0, 1.0 - dot( _d2, _d2 ) * 20.0 );
-              float _t3 = max( 0.0, 1.0 - dot( _d3, _d3 ) * 9.0 );
-              float _t4 = max( 0.0, 1.0 - dot( _d4, _d4 ) * 7.2 );
-              float _occ = 0.52 * _t1 * _t1 + 0.56 * _c1 + 0.52 * _t2 * _t2 + 0.56 * _c2 + 0.54 * _t3 * _t3 + 0.66 * _t4 * _t4;
-              _bAo = clamp( 1.0 - _occ, 0.14, 1.0 );
+              if ( abs( _p.x ) > 0.95 ) {
+                vec2 _d1 = _p - vec2( -1.48, -108.38 );
+                vec2 _d2 = _p - vec2(  1.48, -108.38 );
+                vec2 _d3 = _p - vec2( -1.42, -111.35 );
+                vec2 _d4 = _p - vec2(  1.42, -111.35 );
+                float _t1 = max( 0.0, 1.0 - dot( _d1, _d1 ) * 7.0 );
+                float _t2 = max( 0.0, 1.0 - dot( _d2, _d2 ) * 7.0 );
+                float _c1 = max( 0.0, 1.0 - dot( _d1, _d1 ) * 20.0 );
+                float _c2 = max( 0.0, 1.0 - dot( _d2, _d2 ) * 20.0 );
+                float _t3 = max( 0.0, 1.0 - dot( _d3, _d3 ) * 9.0 );
+                float _t4 = max( 0.0, 1.0 - dot( _d4, _d4 ) * 7.2 );
+                float _occ = 0.52 * _t1 * _t1 + 0.56 * _c1 + 0.52 * _t2 * _t2 + 0.56 * _c2 + 0.54 * _t3 * _t3 + 0.66 * _t4 * _t4;
+                _bAo = clamp( 1.0 - _occ, 0.14, 1.0 );
+              }
             } else if ( abs( vBurialWorldPos.y + 3.25 ) < 0.08 ) {
               // Step-to-riser crevice grounding along the upper dais riser (z = -108.00)
               float _sRiser = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 3.8 ) * step( abs( vBurialWorldPos.x ), 1.92 );
               _bAo = clamp( 1.0 - 0.44 * _sRiser * _sRiser, 0.48, 1.0 );
             } else if ( abs( vBurialWorldPos.y + 3.50 ) < 0.08 ) {
               vec2 _p = vBurialWorldPos.xz;
-              vec2 _f1 = _p - vec2( -2.08, -108.55 );
-              vec2 _f2 = _p - vec2(  2.08, -108.55 );
-              vec2 _f3 = _p - vec2( -2.08, -111.35 );
-              vec2 _f4 = _p - vec2(  2.08, -111.35 );
-              vec2 _f5 = _p - vec2( -2.22, -107.45 );
-              vec2 _f6 = _p - vec2(  2.25, -108.05 );
-              float _t1 = max( 0.0, 1.0 - dot( _f1, _f1 ) * 7.8 );
-              float _t2 = max( 0.0, 1.0 - dot( _f2, _f2 ) * 7.8 );
-              float _t3 = max( 0.0, 1.0 - dot( _f3, _f3 ) * 7.8 );
-              float _t4 = max( 0.0, 1.0 - dot( _f4, _f4 ) * 7.8 );
-              float _t5 = max( 0.0, 1.0 - dot( _f5, _f5 ) * 7.8 );
-              float _t6 = max( 0.0, 1.0 - dot( _f6, _f6 ) * 7.8 );
-              float _occ = 0.56 * ( _t1 * _t1 + _t2 * _t2 + _t3 * _t3 + _t4 * _t4 ) + 0.52 * ( _t5 * _t5 + _t6 * _t6 );
+              float _occ = 0.0;
+              if ( _p.y < -107.0 && abs( _p.x ) > 1.55 ) {
+                vec2 _f1 = _p - vec2( -2.08, -108.55 );
+                vec2 _f2 = _p - vec2(  2.08, -108.55 );
+                vec2 _f3 = _p - vec2( -2.08, -111.35 );
+                vec2 _f4 = _p - vec2(  2.08, -111.35 );
+                vec2 _f5 = _p - vec2( -2.22, -107.45 );
+                vec2 _f6 = _p - vec2(  2.25, -108.05 );
+                float _t1 = max( 0.0, 1.0 - dot( _f1, _f1 ) * 7.8 );
+                float _t2 = max( 0.0, 1.0 - dot( _f2, _f2 ) * 7.8 );
+                float _t3 = max( 0.0, 1.0 - dot( _f3, _f3 ) * 7.8 );
+                float _t4 = max( 0.0, 1.0 - dot( _f4, _f4 ) * 7.8 );
+                float _t5 = max( 0.0, 1.0 - dot( _f5, _f5 ) * 7.8 );
+                float _t6 = max( 0.0, 1.0 - dot( _f6, _f6 ) * 7.8 );
+                _occ = 0.56 * ( _t1 * _t1 + _t2 * _t2 + _t3 * _t3 + _t4 * _t4 ) + 0.52 * ( _t5 * _t5 + _t6 * _t6 );
+              }
               // Dais-to-floor seam contact AO (front step z = -107.50 & side dais edges |x| = 1.875)
               float _sFront = max( 0.0, 1.0 - abs( _p.y + 107.50 ) * 2.5 ) * step( abs( _p.x ), 1.98 );
               float _sSide = max( 0.0, 1.0 - abs( abs( _p.x ) - 1.88 ) * 2.8 ) * step( -111.8, _p.y ) * step( _p.y, -107.35 );
