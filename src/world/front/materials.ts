@@ -67,19 +67,44 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
                     * smoothstep(0.64, 0.78, wz)
                     * smoothstep(2.55, 2.38, wy);
       vec3 cn = vFrontWorldNormal;
-      // Subtle monolithic sandstone pitting, sparse sedimentary fissures & carved collar/facial relief (single noise tap)
+      // Monolithic sandstone pitting, fissures, sculpted facial planes, striped nemes headcloth & throne panel relief
       vec2 cp = vec2(wx * 16.0 + wz * 11.0, wy * 16.0);
       float nStone = frontStoneNoise(cp);
       float strataCrack = smoothstep(0.92, 0.995, abs(sin(wy * 10.5 + nStone * 2.2 + wx * 0.8))) * 0.14;
       float collarAO = smoothstep(0.14, 0.0, abs(wy - 1.26)) * smoothstep(0.34, 0.16, colDistX) * 0.22;
       float waistAO = smoothstep(0.06, 0.0, abs(wy - 0.52)) * smoothstep(0.44, 0.32, colDistX) * 0.26;
-      float pitDark = smoothstep(0.20, 0.03, nStone) * 0.24 + strataCrack + collarAO + waistAO;
+      // Striped nemes headcloth lappets (flanking face & draping onto chest)
+      float nemesMask = smoothstep(0.12, 0.17, colDistX) * smoothstep(0.38, 0.31, colDistX)
+                      * smoothstep(1.16, 1.24, wy) * smoothstep(1.92, 1.84, wy)
+                      * smoothstep(0.88, 0.98, wz);
+      float nemesStripe = smoothstep(-0.15, 0.45, sin(wy * 54.0 + colDistX * 10.0)) * 0.34 * nemesMask;
+      // Sculpted facial plane AO + sun-catching brow/nose/lip catchlights on the hero face
+      float faceMask = smoothstep(0.16, 0.11, colDistX) * smoothstep(1.46, 1.52, wy)
+                     * smoothstep(1.88, 1.82, wy) * smoothstep(1.06, 1.14, wz);
+      float eyeSocketAO = smoothstep(0.036, 0.0, abs(wy - 1.758))
+                        * smoothstep(0.015, 0.045, colDistX) * smoothstep(0.12, 0.08, colDistX) * 0.50;
+      float noseSideAO = smoothstep(0.025, 0.045, colDistX) * smoothstep(0.075, 0.050, colDistX)
+                       * smoothstep(1.66, 1.69, wy) * smoothstep(1.78, 1.75, wy) * 0.28;
+      float underNoseAO = smoothstep(0.022, 0.0, abs(wy - 1.662)) * smoothstep(0.075, 0.02, colDistX) * 0.42;
+      float lipLineAO = smoothstep(0.016, 0.0, abs(wy - 1.622)) * smoothstep(0.075, 0.02, colDistX) * 0.40;
+      float underChinAO = smoothstep(0.038, 0.0, abs(wy - 1.505)) * smoothstep(0.095, 0.03, colDistX) * 0.40;
+      float faceAO = (eyeSocketAO + noseSideAO + underNoseAO + lipLineAO + underChinAO) * faceMask;
+      float browLit = smoothstep(0.024, 0.0, abs(wy - 1.792)) * smoothstep(0.115, 0.04, colDistX) * 0.24;
+      float noseLit = smoothstep(0.026, 0.0, colDistX) * smoothstep(1.665, 1.70, wy) * smoothstep(1.79, 1.76, wy) * 0.26;
+      float lipLit = smoothstep(0.014, 0.0, abs(wy - 1.638)) * smoothstep(0.068, 0.02, colDistX) * 0.18;
+      float faceHighlight = (browLit + noseLit + lipLit) * faceMask;
+      // Recessed throne side panel AO flanking the seated legs
+      float thronePanelAO = smoothstep(0.42, 0.48, colDistX) * smoothstep(0.56, 0.50, colDistX)
+                          * smoothstep(0.14, 0.04, wy) * smoothstep(0.60, 0.72, wz) * smoothstep(1.44, 1.32, wz)
+                          * smoothstep(0.55, 0.15, abs(cn.x)) * 0.34;
+      float pitDark = smoothstep(0.20, 0.03, nStone) * 0.24 + strataCrack + collarAO + waistAO
+                    + nemesStripe + faceAO + thronePanelAO;
       float underAO = smoothstep(0.32, -0.48, cn.y) * 0.54;
       float sideAO = smoothstep(0.46, -0.26, cn.z) * 0.36;
-      float planeLit = clamp(cn.y * 0.58 + cn.z * 0.42, 0.0, 1.0) * 0.16;
-      float colRelief = (1.0 - underAO) * (1.0 - sideAO) * max(0.36, 1.0 - pitDark)
+      float planeLit = clamp(cn.y * 0.58 + cn.z * 0.42, 0.0, 1.0) * 0.18 + faceHighlight;
+      float colRelief = (1.0 - underAO) * (1.0 - sideAO) * max(0.30, 1.0 - pitDark)
                       * (0.98 + (nStone - 0.5) * 0.20 + grainA * 0.09 + planeLit);
-      stoneMod *= mix(1.0, clamp(colRelief, 0.32, 1.22), colMask);
+      stoneMod *= mix(1.0, clamp(colRelief, 0.26, 1.28), colMask);
     } else if (abs(wx) > 2.00) {
       float pylonMask = smoothstep(2.00, 2.22, abs(wx));
       vec3 pn = vFrontWorldNormal;

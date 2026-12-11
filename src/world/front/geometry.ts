@@ -1688,12 +1688,85 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
   for (const side of [-1, 1] as const) {
     const cx = side * 1.40;
     const pW = side < 0 ? 1.3 : 4.1;
+    // Match local court sand height so each plinth edge and sculpted toes sit cleanly above the sand
+    const plinthTopY = side < 0 ? -0.41 : -0.16;
 
-    // Solid carved sandstone throne plinth tucked cleanly behind the thighs & anchored deep under the sand
+    // 1. Stepped carved sandstone plinth base with crisp beveled front edge (z = 0.52..1.95)
     parts.push({
-      geometry: weatherSandstonePart(new THREE.BoxGeometry(0.92, 1.32, 0.92, 1, 1, 1), 0.016, pW),
-      matrix: makeTransform(cx, -0.64, 0.94),
+      geometry: weatherSandstonePart(new THREE.BoxGeometry(1.14, 0.90, 1.44, 1, 1, 1), 0.012, pW),
+      matrix: makeTransform(cx, plinthTopY - 0.45, 1.23),
     });
+    // Raised bevel lip along the plinth front edge
+    parts.push({
+      geometry: weatherSandstonePart(new THREE.BoxGeometry(1.18, 0.075, 0.14, 1, 1, 1), 0.008, pW + 0.15),
+      matrix: makeTransform(cx, plinthTopY - 0.035, 1.90),
+    });
+
+    // 2. Solid carved sandstone throne block with architectural recessed side panels & seat cornice rail
+    const throneH = 0.24 - plinthTopY;
+    const throneMidY = plinthTopY + throneH * 0.5;
+    parts.push({
+      geometry: weatherSandstonePart(new THREE.BoxGeometry(0.96, throneH, 0.98, 1, 1, 1), 0.014, pW + 0.2),
+      matrix: makeTransform(cx, throneMidY, 0.98),
+    });
+    // Seat cornice rail under thighs
+    parts.push({
+      geometry: weatherSandstonePart(new THREE.BoxGeometry(1.08, 0.085, 1.06, 1, 1, 1), 0.009, pW + 0.25),
+      matrix: makeTransform(cx, 0.17, 1.00),
+    });
+    // Carved raised outer frame rails & relief bars forming recessed throne side panels (both sides)
+    for (const panelSide of [-1, 1] as const) {
+      const px = cx + panelSide * 0.50;
+      // Top & bottom horizontal frame rails
+      parts.push({
+        geometry: weatherSandstonePart(new THREE.BoxGeometry(0.065, 0.065, 0.92, 1, 1, 1), 0.006, pW + panelSide * 0.4),
+        matrix: makeTransform(px, 0.11, 0.99),
+      });
+      parts.push({
+        geometry: weatherSandstonePart(new THREE.BoxGeometry(0.065, 0.065, 0.92, 1, 1, 1), 0.006, pW + panelSide * 0.5),
+        matrix: makeTransform(px, plinthTopY + 0.07, 0.99),
+      });
+      // Front & rear vertical frame stiles
+      parts.push({
+        geometry: weatherSandstonePart(new THREE.BoxGeometry(0.070, throneH - 0.06, 0.085, 1, 1, 1), 0.006, pW + panelSide * 0.6),
+        matrix: makeTransform(px, throneMidY - 0.02, 1.43),
+      });
+      parts.push({
+        geometry: weatherSandstonePart(new THREE.BoxGeometry(0.070, throneH - 0.06, 0.085, 1, 1, 1), 0.006, pW + panelSide * 0.7),
+        matrix: makeTransform(px, throneMidY - 0.02, 0.56),
+      });
+      // Inner carved geometric cross-rail / sema-tawy relief bar inside the recessed panel
+      parts.push({
+        geometry: weatherSandstonePart(new THREE.BoxGeometry(0.045, 0.055, 0.74, 1, 1, 1), 0.005, pW + panelSide * 0.8),
+        matrix: makeTransform(cx + panelSide * 0.485, throneMidY - 0.02, 1.00),
+      });
+      parts.push({
+        geometry: weatherSandstonePart(new THREE.BoxGeometry(0.045, throneH * 0.58, 0.065, 1, 1, 1), 0.005, pW + panelSide * 0.9),
+        matrix: makeTransform(cx + panelSide * 0.485, throneMidY - 0.02, 1.00),
+      });
+    }
+
+    // 3. Sculpted royal nemes headcloth: contoured curved headband + tapered ribbed chest lappets flanking the face
+    // Curved brow band wrapping smoothly across the forehead above the sculpted hero face
+    const bandGeo = new THREE.CylinderGeometry(0.165, 0.172, 0.056, 12, 1, false, -Math.PI * 0.42, Math.PI * 0.84);
+    parts.push({
+      geometry: weatherSandstonePart(bandGeo, 0.003, pW + 1.45),
+      matrix: makeTransform(cx, 1.855, 1.035, -0.10, 0, 0),
+    });
+    for (const lapSide of [-1, 1] as const) {
+      // Tapered upper nemes wing curving smoothly down from temples behind the cheek line
+      const wingGeo = new THREE.CylinderGeometry(0.072, 0.098, 0.34, 8, 3);
+      parts.push({
+        geometry: weatherSandstonePart(wingGeo, 0.004, pW + lapSide * 1.5),
+        matrix: makeTransform(cx + lapSide * 0.228, 1.67, 1.00, 0.08, lapSide * 0.18, -lapSide * 0.18, 0.85, 1.0, 0.55),
+      });
+      // Tapered front nemes lappet draping gracefully onto the chest/collar
+      const lappetGeo = new THREE.CylinderGeometry(0.082, 0.066, 0.38, 8, 4);
+      parts.push({
+        geometry: weatherSandstonePart(lappetGeo, 0.004, pW + lapSide * 1.6),
+        matrix: makeTransform(cx + lapSide * 0.205, 1.36, 1.085, -0.16, lapSide * 0.10, lapSide * 0.08, 0.95, 1.0, 0.48),
+      });
+    }
 
     // Seamless lower torso / abdomen rising inside front_colossi_hero chest (y = 0.36..0.68)
     // Rotated ry = Math.PI so CylinderGeometry UV/normal seam sits hidden at the back (-Z)
@@ -1730,7 +1803,7 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
     });
 
     // Continuous lofted monumental chiseled stone legs with clear center gap, patella kneecap plane,
-    // and tapered vertical shinbone ridge (no fused smooth pale blobs)
+    // tapered vertical shinbone ridge, and sculpted colossal stone feet with 5 toes at the plinth edge
     for (const legSide of [-1, 1] as const) {
       const lx = cx + legSide * 0.245;
       const legPoints = [
@@ -1763,9 +1836,36 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
       lPos.needsUpdate = true;
       legGeo.computeVertexNormals();
       parts.push({ geometry: legGeo });
+
+      // 5. Sculpted colossal stone foot & 5 individually carved toes resting flush at the plinth edge
+      parts.push({
+        geometry: weatherSandstonePart(new THREE.BoxGeometry(0.245, 0.115, 0.30, 1, 1, 1), 0.006, pW + legSide * 2.5),
+        matrix: makeTransform(lx, plinthTopY + 0.055, 1.72, 0.10, 0, 0),
+      });
+      // Five carved toes tapering from inner big toe toward outer little toe at z = 1.85..1.93
+      for (let tIdx = 0; tIdx < 5; tIdx++) {
+        // Inner big toe sits closer to colossus centerline (x = cx)
+        const toeDir = -legSide; // +1 for left leg (moves right toward center), -1 for right leg
+        const offsetFromCenter = (tIdx - 2) * 0.046 * (-toeDir);
+        const isBig = tIdx === 0;
+        const toeW = isBig ? 0.044 : 0.034;
+        const toeH = isBig ? 0.068 : 0.056 - tIdx * 0.004;
+        const toeL = isBig ? 0.098 : 0.088 - tIdx * 0.008;
+        parts.push({
+          geometry: weatherSandstonePart(new THREE.BoxGeometry(toeW, toeH, toeL, 1, 1, 1), 0.003, pW + tIdx * 0.7),
+          matrix: makeTransform(
+            lx + offsetFromCenter,
+            plinthTopY + toeH * 0.5 + 0.004,
+            1.875 + (isBig ? 0.012 : -tIdx * 0.006),
+            0.08,
+            0,
+            0,
+          ),
+        });
+      }
     }
 
-    // Thick chiseled Egyptian stone arms: seamless GLB bicep match -> defined elbow -> heavy forearm -> hand on knee
+    // Thick chiseled Egyptian stone arms: seamless GLB bicep match -> defined elbow -> heavy forearm -> sculpted hand on knee
     for (const armSide of [-1, 1] as const) {
       const armPoints = [
         new THREE.Vector3(cx + armSide * 0.618, 0.85, 0.875),
@@ -1782,21 +1882,25 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
         geometry: weatherSandstonePart(new THREE.SphereGeometry(0.112, 8, 5), 0.008, pW + armSide * 2.1),
         matrix: makeTransform(cx + armSide * 0.578, 0.35, 0.96, 0, 0, 0, 1.0, 1.06, 1.04),
       });
-      // Sculpted carved sandstone hand resting flush over the knee crest with chiseled finger grooves
-      const handGeo = weatherSandstonePart(new THREE.SphereGeometry(0.120, 8, 6), 0.007, pW + armSide * 2.3);
+      // 6. Sculpted carved sandstone palm + 4 separated fingers + thumb resting flush over the knee crest
+      const hx = cx + armSide * 0.245;
       parts.push({
-        geometry: handGeo,
-        matrix: makeTransform(
-          cx + armSide * 0.246,
-          0.210,
-          1.60,
-          0.26,
-          -armSide * 0.14,
-          0,
-          0.90,
-          0.40,
-          1.26,
-        ),
+        geometry: weatherSandstonePart(new THREE.BoxGeometry(0.175, 0.068, 0.145, 1, 1, 1), 0.005, pW + armSide * 2.3),
+        matrix: makeTransform(hx, 0.228, 1.56, 0.18, -armSide * 0.10, 0),
+      });
+      // Four carved stone fingers curving slightly over the front of the knee
+      for (let fIdx = 0; fIdx < 4; fIdx++) {
+        const fx = hx + (fIdx - 1.5) * 0.042;
+        const fLen = fIdx === 1 || fIdx === 2 ? 0.118 : 0.102;
+        parts.push({
+          geometry: weatherSandstonePart(new THREE.BoxGeometry(0.032, 0.046, fLen, 1, 1, 1), 0.003, pW + armSide * 2.4 + fIdx),
+          matrix: makeTransform(fx, 0.200, 1.665, 0.42, -armSide * 0.08, 0),
+        });
+      }
+      // Inner carved thumb resting along the inside edge of the knee
+      parts.push({
+        geometry: weatherSandstonePart(new THREE.BoxGeometry(0.038, 0.048, 0.095, 1, 1, 1), 0.003, pW + armSide * 2.9),
+        matrix: makeTransform(hx - armSide * 0.098, 0.214, 1.605, 0.24, armSide * 0.28, 0),
       });
     }
   }
