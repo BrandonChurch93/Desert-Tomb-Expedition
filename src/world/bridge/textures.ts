@@ -384,66 +384,66 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const flake = fbmTiled(seed, hPillar, u, v, 12);
     const micro = tiledNoise2D(seed, hPillar ^ 0x5529, u, v, 32);
 
-    // Horizontal decorative bands matching S06 pillars
-    let r = 19;
-    let g = 41;
-    let b = 75;
-    let rough = 0.76;
+    // Horizontal decorative bands matching S06 pillars (luminous Egyptian lapis, terracotta-red, turquoise & gold)
+    let r = 38;
+    let g = 74;
+    let b = 128;
+    let rough = 0.72;
     let height = 0.55;
 
     if (v < 0.14 || v > 0.86) {
       // Gold trim fillets
-      r = 232;
-      g = 184;
-      b = 72;
+      r = 240;
+      g = 194;
+      b = 82;
       rough = 0.28;
       height = 0.74;
     } else if ((v >= 0.14 && v < 0.3) || (v > 0.7 && v <= 0.86)) {
-      // Deep indigo band with glinting gold stars
+      // Lapis cobalt band with glinting gold stars
       const su = (u * 8) % 1;
       const sv = ((v < 0.5 ? v - 0.14 : v - 0.7) / 0.16) % 1;
       const dist = Math.hypot(su - 0.5, sv - 0.5);
       if (dist < 0.16) {
-        r = 238;
-        g = 192;
-        b = 80;
+        r = 244;
+        g = 200;
+        b = 88;
         rough = 0.3;
         height = 0.72;
       } else {
-        r = 19;
-        g = 41;
-        b = 75;
-        rough = 0.78;
+        r = 38;
+        g = 74;
+        b = 128;
+        rough = 0.74;
         height = 0.5;
       }
     } else {
-      // Central chevron / diamond band in carnelian red, malachite green, deep blue, and gold ribs
+      // Central chevron / diamond band in terracotta red, turquoise-malachite, lapis blue, and gold ribs
       const cu = (u * 12) % 1;
       const cv = (v - 0.3) / 0.4;
       const diamond = Math.abs(cu - 0.5) + Math.abs(cv - 0.5);
       if (Math.abs(diamond - 0.48) < 0.05 || Math.abs(cu - 0.5) < 0.04) {
-        r = 228;
-        g = 180;
-        b = 70;
+        r = 236;
+        g = 190;
+        b = 78;
         rough = 0.32;
         height = 0.7;
       } else if (diamond < 0.32) {
-        r = 125;
-        g = 36;
-        b = 27;
-        rough = 0.8;
+        r = 186;
+        g = 60;
+        b = 42;
+        rough = 0.74;
         height = 0.56;
       } else if (cu < 0.5) {
-        r = 30;
-        g = 77;
-        b = 59;
-        rough = 0.8;
+        r = 44;
+        g = 114;
+        b = 104;
+        rough = 0.74;
         height = 0.54;
       } else {
-        r = 22;
-        g = 48;
-        b = 86;
-        rough = 0.8;
+        r = 42;
+        g = 80;
+        b = 136;
+        rough = 0.74;
         height = 0.54;
       }
     }
