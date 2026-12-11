@@ -28,8 +28,8 @@ export const BURIAL_TRENCH_FIRE_ROWS: readonly BurialTrenchFireRow[] = [
 
 /** CHOSEN: the haze sheets' heights (under the ceiling at +0.7) and their greatest strength. */
 export const BURIAL_HAZE_LEVELS: readonly { readonly y: number; readonly strength: number }[] = [
-  { y: 0.32, strength: 0.38 },
-  { y: -0.12, strength: 0.24 },
+  { y: 0.36, strength: 0.62 },
+  { y: -0.08, strength: 0.36 },
 ];
 
 /** A sculpted tongue one metre high and one metre in greatest radius (scaled per tongue); never a flat card. */
@@ -148,11 +148,50 @@ const HAZE_FRAG = /* glsl */ `
     vec2 c = (vUv - 0.5) * 2.0;
     float r = length(c);
     float fall = 1.0 - smoothstep(0.15, 0.92, r);
-    float drift = 0.78 + 0.14 * sin(c.x * 3.1 + uPhase * 0.11) * cos(c.y * 2.3 - uPhase * 0.07)
-                + 0.08 * sin((c.x + c.y) * 5.3 + uPhase * 0.05);
-    float alpha = fall * fall * drift * uStrength;
+    float w1 = sin(c.x * 3.4 + uPhase * 0.11) * cos(c.y * 2.7 - uPhase * 0.07);
+    float w2 = sin((c.x * 6.1 - c.y * 4.8) + uPhase * 0.08) * 0.55;
+    float w3 = cos((c.x * 11.3 + c.y * 9.7) - uPhase * 0.05) * 0.28;
+    float billow = clamp(0.66 + 0.22 * w1 + 0.16 * w2 + 0.10 * w3, 0.25, 1.25);
+    // Cool moonlit blue-silver glow at the central vault zenith fading to deep smoky slate blue
+    float zenith = 1.0 - smoothstep(0.0, 0.72, r);
+    vec3 moonCol = mix(uColor, vec3(0.46, 0.62, 0.84), zenith * 0.72);
+    float alpha = fall * fall * billow * uStrength;
     if (alpha < 0.003) discard;
-    gl_FragColor = vec4(uColor, alpha);
+    gl_FragColor = vec4(moonCol, alpha);
+  }
+`;
+
+const SMOKE_VEIL_FRAG = /* glsl */ `
+  uniform float uPhase;
+  uniform float uStrength;
+  uniform float uSeed;
+  varying vec2 vUv;
+  void main() {
+    vec2 c = (vUv - 0.5) * 2.0;
+    float r = length(c);
+    float edgeX = 1.0 - smoothstep(0.05, 0.68, abs(c.x));
+    float edgeY = smoothstep(0.06, 0.32, vUv.y) * (1.0 - smoothstep(0.72, 0.96, vUv.y));
+    float fall = (1.0 - smoothstep(0.15, 0.92, r * 0.92)) * edgeX * edgeY;
+
+    float t = uPhase * 0.18 + uSeed;
+    vec2 p = vec2(vUv.x * 4.2, vUv.y * 2.8 - t * 0.45);
+    float n1 = sin(p.x * 1.9 + cos(p.y * 2.3 + uSeed)) * cos(p.y * 1.7 - sin(p.x * 1.3));
+    float n2 = sin(p.x * 4.1 - p.y * 3.6 + t * 0.7) * 0.5;
+    float n3 = cos(p.x * 7.8 + p.y * 6.2 - t * 0.5) * 0.25;
+    float wisp = clamp(0.56 + 0.26 * n1 + 0.18 * n2 + 0.12 * n3, 0.12, 1.15);
+
+    // Warm golden fire smoke rising at bottom, cool smoky blue moonbeam haze in the upper vault (S10)
+    float upper = smoothstep(0.28, 0.76, vUv.y);
+    float centerBeam = exp(-c.x * c.x * 2.2) * smoothstep(0.35, 0.95, vUv.y);
+    vec3 warmSmoke = vec3(0.58, 0.34, 0.14);
+    vec3 coolSmoke = vec3(0.26, 0.38, 0.56);
+    vec3 moonBeam = vec3(0.56, 0.70, 0.88);
+    vec3 col = mix(warmSmoke, coolSmoke, upper);
+    col = mix(col, moonBeam, centerBeam * 0.62);
+
+    float alpha = fall * wisp * uStrength * (0.68 + 0.55 * centerBeam);
+    if (alpha < 0.003) discard;
+    gl_FragColor = vec4(col, alpha);
   }
 `;
 
@@ -267,7 +306,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
       uniforms: {
         uPhase: { value: 0 },
         uStrength: { value: level.strength },
-        uColor: { value: new THREE.Color(0.16, 0.172, 0.21) },
+        uColor: { value: new THREE.Color(0.20, 0.29, 0.44) },
       },
       transparent: true,
       depthWrite: false,
@@ -277,6 +316,35 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     const mesh = new THREE.Mesh(hazeGeometry, mat);
     mesh.name = 'burial_chamber_haze';
     mesh.position.set(0, level.y, -108.75);
+    mesh.renderOrder = 5;
+    mesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+    group.add(mesh);
+  }
+
+  // Rising smoke veils & moonbeam mist across the upper chamber (S10 smoky blue vault atmosphere)
+  const veilGeometry = new THREE.PlaneGeometry(4.4, 2.75);
+  const veilSpecs = [
+    { z: -111.65, y: -0.92, strength: 0.36, seed: 1.3 },
+    { z: -109.75, y: -0.72, strength: 0.28, seed: 3.7 },
+  ];
+  const veilMaterials: THREE.ShaderMaterial[] = [];
+  for (const spec of veilSpecs) {
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: HAZE_VERT,
+      fragmentShader: SMOKE_VEIL_FRAG,
+      uniforms: {
+        uPhase: { value: 0 },
+        uStrength: { value: spec.strength },
+        uSeed: { value: spec.seed },
+      },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    veilMaterials.push(mat);
+    const mesh = new THREE.Mesh(veilGeometry, mat);
+    mesh.name = 'burial_chamber_smoke_veil';
+    mesh.position.set(0, spec.y, spec.z);
     mesh.renderOrder = 5;
     mesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
     group.add(mesh);
@@ -295,12 +363,15 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
       if (!lit) return;
       for (const m of materials) m.uniforms.uPhase.value = timeS * 3.1;
       for (const m of hazeMaterials) m.uniforms.uPhase.value = timeS;
+      for (const m of veilMaterials) m.uniforms.uPhase.value = timeS;
     },
     dispose(): void {
       geometry.dispose();
       hazeGeometry.dispose();
+      veilGeometry.dispose();
       for (const m of materials) m.dispose();
       for (const m of hazeMaterials) m.dispose();
+      for (const m of veilMaterials) m.dispose();
     },
   };
 }

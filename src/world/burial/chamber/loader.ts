@@ -225,11 +225,142 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
     triangles += def.triangles;
   }
 
+  let moonZenith: THREE.PointLight | null = null;
   const setFiresLit = (lit: boolean, flicker = 1): void => {
     const v = burialLightIntensity(manifest.light.scale, lit, flicker);
     for (const m of materials.values()) m.lightMapIntensity = v;
+    if (moonZenith) moonZenith.intensity = lit ? 8.0 : 0;
   };
   setFiresLit(options.lit ?? false);
+
+  // Flanking hammered-gold rayed sun disks on the left and right walls (S10)
+  const goldBase = materials.get('burial_gold');
+  if (goldBase) {
+    const diskMat = new THREE.MeshStandardMaterial({
+      name: 'burial_side_sun_disk_gold',
+      color: new THREE.Color(0xffdfa0),
+      map: goldBase.map,
+      normalMap: goldBase.normalMap,
+      normalScale: new THREE.Vector2(1.15, 1.15),
+      roughnessMap: goldBase.roughnessMap,
+      metalnessMap: goldBase.metalnessMap,
+      aoMap: goldBase.aoMap,
+      roughness: 0.42,
+      metalness: 0.88,
+    });
+    disposables.push(diskMat);
+
+    const domeGeo = new THREE.SphereGeometry(0.24, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5);
+    domeGeo.rotateX(Math.PI / 2);
+    domeGeo.scale(1, 1, 0.34);
+    const outerRingGeo = new THREE.TorusGeometry(0.255, 0.024, 12, 32);
+    const innerRingGeo = new THREE.TorusGeometry(0.215, 0.012, 10, 28);
+    const backPlateGeo = new THREE.CylinderGeometry(0.275, 0.29, 0.022, 28);
+    backPlateGeo.rotateX(Math.PI / 2);
+    const rayLongGeo = new THREE.ConeGeometry(0.032, 0.40, 4);
+    rayLongGeo.scale(1, 1, 0.35);
+    const rayShortGeo = new THREE.ConeGeometry(0.026, 0.28, 4);
+    rayShortGeo.scale(1, 1, 0.35);
+    disposables.push(domeGeo, outerRingGeo, innerRingGeo, backPlateGeo, rayLongGeo, rayShortGeo);
+
+    for (const side of [-1, 1] as const) {
+      const diskGroup = new THREE.Group();
+      diskGroup.name = side < 0 ? 'burial_sun_disk_left' : 'burial_sun_disk_right';
+      diskGroup.position.set(side * 3.035, -1.68, -110.65);
+      diskGroup.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+      diskGroup.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+
+      const plate = new THREE.Mesh(backPlateGeo, diskMat);
+      plate.position.z = 0.011;
+      diskGroup.add(plate);
+
+      const dome = new THREE.Mesh(domeGeo, diskMat);
+      dome.position.z = 0.016;
+      diskGroup.add(dome);
+
+      const outerRing = new THREE.Mesh(outerRingGeo, diskMat);
+      outerRing.position.z = 0.028;
+      diskGroup.add(outerRing);
+
+      const innerRing = new THREE.Mesh(innerRingGeo, diskMat);
+      innerRing.position.z = 0.036;
+      diskGroup.add(innerRing);
+
+      const rayCount = 28;
+      for (let i = 0; i < rayCount; i++) {
+        const ang = (i / rayCount) * Math.PI * 2;
+        const isLong = i % 2 === 0;
+        const len = isLong ? 0.40 : 0.28;
+        const ray = new THREE.Mesh(isLong ? rayLongGeo : rayShortGeo, diskMat);
+        const rMid = 0.26 + len * 0.46;
+        ray.position.set(Math.cos(ang) * rMid, Math.sin(ang) * rMid, 0.02);
+        ray.rotation.z = ang - Math.PI / 2;
+        diskGroup.add(ray);
+      }
+      group.add(diskGroup);
+    }
+  }
+
+  // Vaulted blue starry ceiling coves + cool moonlit zenith glow (S10)
+  const starBase = materials.get('burial_star');
+  if (starBase) {
+    const vaultMat = new THREE.MeshStandardMaterial({
+      name: 'burial_star_vault_cove',
+      color: new THREE.Color(0x6c92c8),
+      map: starBase.map,
+      normalMap: starBase.normalMap,
+      roughnessMap: starBase.roughnessMap,
+      roughness: 0.9,
+      metalness: 0.04,
+      side: THREE.DoubleSide,
+    });
+    disposables.push(vaultMat);
+
+    // Gently curved barrel-vault corner coves hugging the upper side edges (x = ±3.10 -> ±1.55, y = -0.18 -> +0.69)
+    const segs = 12;
+    const zMin = -112.46;
+    const zMax = -105.04;
+    for (const side of [-1, 1] as const) {
+      const positions: number[] = [];
+      const uvs: number[] = [];
+      const indices: number[] = [];
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const theta = t * (Math.PI / 2);
+        const x = side * (1.55 + Math.cos(theta) * 1.55);
+        const y = -0.18 + Math.sin(theta) * 0.86;
+        positions.push(x, y, zMin, x, y, zMax);
+        uvs.push(t * 1.2, 0, t * 1.2, 3.2);
+      }
+      for (let i = 0; i < segs; i++) {
+        const a = i * 2;
+        const b = a + 1;
+        const c = a + 2;
+        const d = a + 3;
+        if (side < 0) {
+          indices.push(a, b, c, b, d, c);
+        } else {
+          indices.push(a, c, b, b, c, d);
+        }
+      }
+      const coveGeo = new THREE.BufferGeometry();
+      coveGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      coveGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      coveGeo.setIndex(indices);
+      coveGeo.computeVertexNormals();
+      disposables.push(coveGeo);
+
+      const coveMesh = new THREE.Mesh(coveGeo, vaultMat);
+      coveMesh.name = side < 0 ? 'burial_vault_cove_left' : 'burial_vault_cove_right';
+      coveMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+      group.add(coveMesh);
+    }
+
+    // Single cool moonlight zenith light so the navy-blue starry ceiling and star frieze glow like S10 with minimal cost
+    moonZenith = new THREE.PointLight(0x6ea8f8, (options.lit ?? false) ? 8.0 : 0, 11.0, 1.45);
+    moonZenith.position.set(0, 0.36, -109.4);
+    group.add(moonZenith);
+  }
 
   return {
     group,
