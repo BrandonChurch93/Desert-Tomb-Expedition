@@ -892,46 +892,110 @@ export function buildCratesAndCansGeometry(
     const m = makeTransform(cx, cy, cz, 0, CAMP_OPEN_CRATE.turnYDeg * DEG2RAD, 0);
     const toWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(m, local);
 
+    // Maps each rough-sawn slat to a single weathered plank strip (preventing 10-plank mipmap blur)
+    const mapSlatUv = (
+      geo: THREE.BoxGeometry,
+      uScale: number,
+      vScale: number,
+      uOffset: number,
+      vOffset: number,
+    ): THREE.BoxGeometry => {
+      const uv = geo.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < uv.count; i++) {
+        uv.setXY(i, uv.getX(i) * uScale + uOffset, uv.getY(i) * vScale + vOffset);
+      }
+      uv.needsUpdate = true;
+      return geo;
+    };
+
     const wallT = 0.032;
     // Bottom floor planks
     woodParts.push({
-      geometry: new THREE.BoxGeometry(w - 0.02, 0.03, d - 0.02),
+      geometry: mapSlatUv(new THREE.BoxGeometry(w - 0.02, 0.03, d - 0.02), 0.75, 0.25, 0.1, 0.1),
       matrix: toWorld(makeTransform(0, -h * 0.5 + 0.015, 0)),
     });
 
-    // 3 rustic horizontal slats along front & back walls, and left & right walls (wider shadow gaps + subtle plank thickness stagger)
-    const slatH = (h - 0.036) / 3;
+    // Dark recessed shadow-gap strips behind slat openings (UV mapped into weatheredWood's dark seam band)
+    for (const zSign of [-1, 1]) {
+      woodParts.push({
+        geometry: mapSlatUv(new THREE.BoxGeometry(w - 0.04, h - 0.04, 0.008), 0.4, 0.012, 0.2, 0.006),
+        matrix: toWorld(makeTransform(0, 0, zSign * (d * 0.5 - wallT + 0.005))),
+      });
+    }
+    for (const xSign of [-1, 1]) {
+      woodParts.push({
+        geometry: mapSlatUv(new THREE.BoxGeometry(0.008, h - 0.04, d - wallT * 2), 0.4, 0.012, 0.3, 0.006),
+        matrix: toWorld(makeTransform(xSign * (w * 0.5 - wallT + 0.005), 0, 0)),
+      });
+    }
+
+    // 3 thick rough-sawn horizontal slats along front, back, left & right walls with crisp shadow gaps & plank stagger
+    const slatH = (h - 0.030) / 3;
     for (let s = 0; s < 3; s++) {
-      const sy = -h * 0.5 + 0.032 + slatH * (s + 0.5);
-      const stagger = (s === 1 ? -0.0025 : 0.002);
+      const sy = -h * 0.5 + 0.028 + slatH * (s + 0.5);
+      const stagger = s === 1 ? -0.004 : s === 2 ? 0.004 : 0.001;
+      const vOff = 0.015 + s * 0.105; // distinct plank row in weatheredWood (repeatY=2 -> 0.10 = 1 full plank)
+      const uOff = s * 0.29;
       for (const zSign of [-1, 1]) {
+        const frontGeo = mapSlatUv(
+          new THREE.BoxGeometry(w + 0.006, slatH * 0.72, wallT * 0.76 + stagger),
+          0.62,
+          0.092,
+          uOff + (zSign > 0 ? 0.07 : 0.41),
+          vOff,
+        );
         woodParts.push({
-          geometry: new THREE.BoxGeometry(w + 0.004, slatH * 0.78, wallT + stagger),
-          matrix: toWorld(makeTransform(0, sy, zSign * (d * 0.5 - wallT * 0.5 + stagger * 0.5))),
+          geometry: frontGeo,
+          matrix: toWorld(
+            makeTransform(0, sy, zSign * (d * 0.5 - wallT * 0.38 + stagger * 0.5)),
+          ),
         });
       }
       for (const xSign of [-1, 1]) {
+        const endGeo = mapSlatUv(
+          new THREE.BoxGeometry(wallT * 0.76 + stagger, slatH * 0.72, d - wallT * 2),
+          0.38,
+          0.092,
+          uOff + (xSign > 0 ? 0.19 : 0.53),
+          vOff + 0.04,
+        );
         woodParts.push({
-          geometry: new THREE.BoxGeometry(wallT + stagger, slatH * 0.78, d - wallT * 2),
-          matrix: toWorld(makeTransform(xSign * (w * 0.5 - wallT * 0.5 + stagger * 0.5), sy, 0)),
+          geometry: endGeo,
+          matrix: toWorld(
+            makeTransform(xSign * (w * 0.5 - wallT * 0.38 + stagger * 0.5), sy, 0),
+          ),
         });
       }
     }
 
-    // Outer vertical corner reinforcement battens & end-wall hand-grip cleat rails (strictly outside inner footprint)
+    // Bold outer vertical corner battens, end-wall rustic grip cleats, and rusted iron nail heads (strictly outside inner footprint)
     for (const xSign of [-1, 1]) {
       for (const zSign of [-1, 1]) {
         woodParts.push({
-          geometry: new THREE.BoxGeometry(0.036, h - 0.006, 0.014),
+          geometry: mapSlatUv(new THREE.BoxGeometry(0.048, h + 0.004, 0.018), 0.18, 0.16, 0.12, 0.08),
           matrix: toWorld(
-            makeTransform(xSign * (w * 0.5 - 0.018), 0, zSign * (d * 0.5 + 0.006)),
+            makeTransform(xSign * (w * 0.5 - 0.022), 0.002, zSign * (d * 0.5 + 0.008)),
           ),
         });
+        // 3 rusted iron nail heads pinning each horizontal slat to the outer corner batten
+        for (let s = 0; s < 3; s++) {
+          const sy = -h * 0.5 + 0.028 + slatH * (s + 0.5);
+          ironParts.push({
+            geometry: new THREE.BoxGeometry(0.009, 0.009, 0.006),
+            matrix: toWorld(
+              makeTransform(xSign * (w * 0.5 - 0.022), sy, zSign * (d * 0.5 + 0.018)),
+            ),
+          });
+        }
       }
-      // End-wall top & bottom rustic frame rails framing a recessed grip zone (S01 left end of crate)
+      // End-wall top & bottom rustic frame cleats framing a recessed dark hand-grip slot (S01 left end of crate)
       woodParts.push({
-        geometry: new THREE.BoxGeometry(0.014, 0.034, d * 0.52),
-        matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.006), h * 0.24, 0)),
+        geometry: mapSlatUv(new THREE.BoxGeometry(0.018, 0.040, d * 0.62), 0.32, 0.08, 0.25, 0.11),
+        matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.008), h * 0.27, 0)),
+      });
+      woodParts.push({
+        geometry: mapSlatUv(new THREE.BoxGeometry(0.018, 0.036, d * 0.62), 0.32, 0.08, 0.45, 0.21),
+        matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.008), -h * 0.28, 0)),
       });
     }
 
@@ -939,7 +1003,7 @@ export function buildCratesAndCansGeometry(
     for (const xSign of [-1, 1]) {
       for (const zSign of [-1, 1]) {
         woodParts.push({
-          geometry: new THREE.BoxGeometry(0.045, h, 0.045),
+          geometry: mapSlatUv(new THREE.BoxGeometry(0.045, h, 0.045), 0.16, 0.16, 0.05, 0.02),
           matrix: toWorld(
             makeTransform(xSign * (w * 0.5 - 0.045), 0, zSign * (d * 0.5 - 0.045)),
           ),
