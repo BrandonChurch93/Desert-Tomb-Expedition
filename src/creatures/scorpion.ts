@@ -665,42 +665,39 @@ export class ScorpionRig {
           atlasData[idx + 2] = 255;
           atlasData[idx + 3] = Math.round(alpha * 255);
         } else {
-          // Right half: tight, grainy foot-impact sand-spray & contact ring (SR3 09)
-          // Dense low-hugging sand-impact splash centered on the tarsus tip with outward-flaring
-          // wispy spray streaks and scattered dark-amber sand grains (never a fuzzy cotton cloud).
+          // Right half: crisp, low-hugging displaced sand-clump collar & dark-umber foot-impact rim (no fuzzy puffs)
           const nx = ((x - atlasH) / (atlasH - 1)) * 2 - 1;
           const r2 = nx * nx + ny * ny;
-          const r = Math.sqrt(r2);
-          // Outward radial angle from the foot-impact point at (0, -0.55)
           const rx = nx;
-          const ry = ny + 0.55;
+          const ry = ny + 0.52;
           const rr = Math.sqrt(rx * rx + ry * ry) + 1e-4;
-          const angle = Math.atan2(ry, rx);
-          const turb = dustFbm(nx * 6.5 + 4.5, ny * 6.5 + 2.1);
-          const fine = dustNoise(nx * 18.0 + 11.3, ny * 18.0 + 7.9);
-          const radialStreak = dustNoise(angle * 5.2 + 3.7, rr * 4.5 + 1.9);
-          const detail = turb * 0.52 + fine * 0.28 + radialStreak * 0.20;
-          // Tight low contact splash hugging the flagstone around the tarsus tip
-          const baseSplash = Math.exp(-((nx / 0.58) ** 2 * 1.9 + ((ny + 0.42) / 0.34) ** 2 * 2.2));
-          // Left & right outward-kicked sand-spray wings flaring from the impact point
-          const leftWing = Math.exp(-(((nx + 0.44) / 0.34) ** 2 * 2.4 + ((ny + 0.14) / 0.38) ** 2 * 2.4));
-          const rightWing = Math.exp(-(((nx - 0.44) / 0.34) ** 2 * 2.4 + ((ny + 0.14) / 0.38) ** 2 * 2.4));
-          // Compact central upward kick directly around the tarsus shaft
-          const centerKick = Math.exp(-((nx / 0.28) ** 2 * 2.6 + ((ny + 0.08) / 0.40) ** 2 * 2.4));
-          const baseShape = 0.95 * baseSplash + 0.68 * leftWing + 0.68 * rightWing + 0.56 * centerKick;
-          const sculpted = Math.max(0, baseShape * (0.42 + 1.38 * (detail ** 1.18)) - 0.06);
-          const edgeMask = Math.max(0, 1 - r2) ** 1.28 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 6);
-          // Crisp kicked-up sand grains & pebbles flying off the impact arc (SR3 09)
-          const grainBand = Math.exp(-(((rr - 0.70) / 0.28) ** 2)) * (ny > -0.65 ? 1 : 0);
-          const grainNoise = dustNoise(nx * 28.0 + 3.1, ny * 28.0 + 9.7);
-          const grain = grainBand > 0.18 && grainNoise > 0.78 ? 0.92 : 0;
-          const alpha = clamp(Math.max(sculpted * 1.92 * edgeMask, grain * edgeMask), 0, 0.94);
-          // Natural desert sandstone-tan dust: warm umber-shaded impact base -> sunlit pale sandstone spray
-          const lit = clamp(0.14 + (ny + 0.46) * 0.56 + (detail - 0.46) * 0.84, 0.04, 1.0);
-          const isGrain = grain > 0.1 && sculpted * 1.92 < 0.26;
-          atlasData[idx] = isGrain ? 72 : Math.round(122 + 112 * lit);
-          atlasData[idx + 1] = isGrain ? 46 : Math.round(82 + 106 * lit);
-          atlasData[idx + 2] = isGrain ? 24 : Math.round(44 + 84 * lit);
+          const turb = dustFbm(nx * 7.5 + 4.5, ny * 7.5 + 2.1);
+          const fine = dustNoise(nx * 22.0 + 11.3, ny * 22.0 + 7.9);
+          const detail = turb * 0.56 + fine * 0.44;
+          // Dense displaced sand-clump mound hugging the flagstone tightly around the tarsus tip
+          const baseMound = Math.exp(-((nx / 0.50) ** 2 * 2.6 + ((ny + 0.52) / 0.24) ** 2 * 3.0));
+          // Compact left & right heaped sand-ridge shoulders pushed outward by the planted tarsus
+          const leftClump = Math.exp(-(((nx + 0.34) / 0.24) ** 2 * 3.4 + ((ny + 0.36) / 0.22) ** 2 * 3.2));
+          const rightClump = Math.exp(-(((nx - 0.34) / 0.24) ** 2 * 3.4 + ((ny + 0.36) / 0.22) ** 2 * 3.2));
+          const moundShape = 0.96 * baseMound + 0.78 * leftClump + 0.78 * rightClump;
+          // Crisp clumped silhouette (high-contrast smoothstep edge, eliminating translucent cotton haze)
+          const clumpField = moundShape * (0.58 + 0.88 * detail);
+          const clumpAlpha = clamp((clumpField - 0.26) / 0.28, 0, 1);
+          const edgeMask = Math.max(0, 1 - r2) ** 1.15 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 6);
+          // Scattered crisp sandstone pebbles & dark-amber sand crumbs displaced right beside the foot tip
+          const pebbleBand = Math.exp(-(((rr - 0.56) / 0.22) ** 2)) * (ny > -0.78 && ny < 0.12 ? 1 : 0);
+          const pebbleNoise = dustNoise(nx * 30.0 + 3.1, ny * 30.0 + 9.7);
+          const pebble = pebbleBand > 0.24 && pebbleNoise > 0.80 ? 0.94 : 0;
+          const alpha = clamp(Math.max(clumpAlpha * 0.92 * edgeMask, pebble * edgeMask), 0, 0.96);
+          // Grounded shading: dark umber-shadowed tarsus socket & flagstone contact crease -> warm sunlit sandstone crest
+          const socketShade = Math.exp(-((nx / 0.22) ** 2 * 2.8 + ((ny + 0.48) / 0.26) ** 2 * 2.4));
+          const floorCrease = clamp((-ny - 0.42) / 0.36, 0, 1);
+          const darkContact = Math.max(socketShade * 0.86, floorCrease * 0.72);
+          const lit = clamp((0.26 + (ny + 0.54) * 0.68 + (detail - 0.48) * 0.62) * (1 - darkContact * 0.78), 0.04, 0.96);
+          const isPebble = pebble > 0.1 && clumpAlpha < 0.32;
+          atlasData[idx] = isPebble ? 84 : Math.round(52 + 158 * lit);
+          atlasData[idx + 1] = isPebble ? 56 : Math.round(34 + 132 * lit);
+          atlasData[idx + 2] = isPebble ? 30 : Math.round(18 + 86 * lit);
           atlasData[idx + 3] = Math.round(alpha * 255);
         }
       }
@@ -794,16 +791,16 @@ export class ScorpionRig {
     pushContouredShadowStrip(-wingX, flatY, uForX(-wingX), wingX, flatY, uForX(wingX));
     pushContouredShadowStrip(wingX, flatY, uForX(wingX), shadowHalfW, outerY, uMax);
 
-    // 7b. Tight foot-impact sand-spray rings hugging the exact planted tarsus contact points (SR3 09)
-    // 6 compact FrontSide quads (3 per side), anchored low at the foot-to-flagstone impact points, zero added draws.
+    // 7b. Crisp low-hugging displaced sand-clump collars anchored directly around the planted tarsus tips
+    // 6 compact FrontSide quads (3 per side), tight to the flagstone contour, zero added draws.
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
-      // Front-foot sand-spray impact ring centered directly on F0 (|x|=2.04, z=+1.34)
-      pushFxQuad(s * 2.04, 0.25, 1.34, 1.04, 0.54, -0.14, s * -0.14, 0.506, 0.994, 0.98, 0.90, 0.78);
-      // Mid-foot sand-spray impact ring centered directly on F1 (|x|=2.24, z=+0.54)
-      pushFxQuad(s * 2.22, 0.26, 0.54, 1.04, 0.54, -0.12, s * -0.10, 0.506, 0.994, 0.96, 0.88, 0.76);
-      // Rear-foot sand-spray impact ring hugging F2/F3 (|x|=2.06, z=-0.76)
-      pushFxQuad(s * 2.06, 0.24, -0.76, 0.98, 0.48, -0.12, 0, 0.506, 0.994, 0.94, 0.86, 0.74);
+      // Front-foot displaced sand clump centered tightly on F0 (|x|=2.04, z=+1.34)
+      pushFxQuad(s * 2.04, 0.11, 1.34, 0.58, 0.24, -0.44, s * -0.14, 0.506, 0.994, 0.94, 0.86, 0.74);
+      // Mid-foot displaced sand clump centered tightly on F1 (|x|=2.22, z=+0.54)
+      pushFxQuad(s * 2.22, 0.11, 0.54, 0.58, 0.24, -0.42, s * -0.10, 0.506, 0.994, 0.92, 0.84, 0.72);
+      // Rear-foot displaced sand clump hugging F2/F3 (|x|=2.06, z=-0.76)
+      pushFxQuad(s * 2.06, 0.10, -0.76, 0.54, 0.22, -0.42, 0, 0.506, 0.994, 0.90, 0.82, 0.70);
     }
 
     const shadowGeo = new THREE.BufferGeometry();
