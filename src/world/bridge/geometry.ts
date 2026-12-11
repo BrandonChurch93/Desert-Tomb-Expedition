@@ -950,17 +950,28 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 14. Corner cobwebs (delicate dusty gossamer tucked low into the foreground lower-left/right corners, matching S06)
+  // 14. Corner cobwebs (tattered, irregular catenary silk drapes tucked into foreground lower-left/right corners, matching S06)
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      // Tucked low where the foreground entry brink meets the dark side walls (framed in lower corners of bridge.ref)
-      { pos: [-2.28, -3.48, -56.18], rot: [0.38, 0.64, -0.26], size: [1.05, 0.74] },
-      { pos: [2.28, -3.48, -56.18], rot: [0.38, -0.64, 0.26], size: [1.05, 0.74] },
+      // Left corner: (u=0,v=0) anchored at wall-floor junction (-2.48, -3.50), fanning up wall and across brink
+      { pos: [-1.84, -2.88, -56.22], rot: [0.06, 0.24, 0.0], size: [1.32, 1.26], flipU: false },
+      { pos: [-1.96, -3.00, -56.68], rot: [0.10, 0.36, -0.04], size: [1.06, 1.00], flipU: false },
+      // Right corner: asymmetric drape anchored at right wall-floor junction (+2.48, -3.50)
+      { pos: [1.80, -2.85, -56.16], rot: [0.05, -0.22, 0.0], size: [1.40, 1.34], flipU: true },
+      { pos: [1.95, -2.98, -56.64], rot: [0.09, -0.34, 0.04], size: [1.10, 1.02], flipU: true },
     ];
     for (const w of webConfigs) {
+      const plane = new THREE.PlaneGeometry(w.size[0], w.size[1]);
+      if (w.flipU) {
+        const uv = plane.attributes.uv as THREE.BufferAttribute;
+        for (let i = 0; i < uv.count; i++) {
+          uv.setX(i, 1 - uv.getX(i));
+        }
+        uv.needsUpdate = true;
+      }
       parts.push({
-        geometry: new THREE.PlaneGeometry(w.size[0], w.size[1]),
+        geometry: plane,
         matrix: makeTransform(
           w.pos[0],
           w.pos[1],

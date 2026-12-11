@@ -2,7 +2,6 @@
 // All textures come from createBridgeTextureAtlas (procedural, deterministic, zero external URLs).
 
 import * as THREE from 'three';
-import { threadCobwebMaterial } from '../shared/softWebs';
 import { softenMoteMaterial } from '../shared/softMotes';
 import { createPlumeMaterial } from '../shared/softFlames';
 import type { BridgeTextureAtlas } from './textures';
@@ -326,17 +325,97 @@ float bDeckNoise(vec2 p) {
     }),
   );
 
-  // Threads only, fading out before the sheet's edge (shared/softWebs.ts): delicate dusty gossamer in foreground corners
-  const cobweb = threadCobwebMaterial(
-    new THREE.MeshBasicMaterial({
-      name: 'bridge_cobweb',
-      color: 0xa4927a,
-      transparent: true,
-      opacity: 0.15,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    }),
+  // Tattered, irregular catenary corner cobweb veils (matching S06's sweeping dusty silk drapes, not radial wheels)
+  const cobweb = new THREE.MeshBasicMaterial({
+    name: 'bridge_cobweb',
+    color: 0xd8cab4,
+    transparent: true,
+    opacity: 0.24,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  cobweb.userData.softWeb = true;
+  cobweb.onBeforeCompile = (shader): void => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vWebUv;\nvarying vec3 vWebWorldPos;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvWebUv = uv;\nvWebWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        /* glsl */ `#include <common>
+varying vec2 vWebUv;
+varying vec3 vWebWorldPos;
+float webHash21(vec2 p) {
+  p = fract(p * vec2(127.1, 311.7));
+  p += dot(p, p + 34.23);
+  return fract(p.x * p.y);
+}
+float webNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(webHash21(i), webHash21(i + vec2(1.0, 0.0)), u.x),
+    mix(webHash21(i + vec2(0.0, 1.0)), webHash21(i + vec2(1.0, 1.0)), u.x),
+    u.y
   );
+}`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        /* glsl */ `
+        #include <map_fragment>
+        // Anchor near (u=0, v=0) (wall-floor corner) fanning diagonally up-wall and across floor
+        vec2 wuv = vWebUv;
+        float sideSeed = step(0.0, vWebWorldPos.x) * 3.71;
+        // Gentle domain warp so silk stays taut yet organic
+        float warpA = webNoise(wuv * 3.8 + vec2(sideSeed, 1.3)) - 0.5;
+        float warpB = webNoise(wuv * 8.5 + vec2(2.7, sideSeed)) - 0.5;
+        vec2 wp = wuv + vec2(warpA * 0.032 + warpB * 0.012, warpB * 0.028 - warpA * 0.015);
+
+        // Sweeping diagonal catenary curve: spans wall (u~0, v~0.9) to floor (u~0.9, v~0)
+        float diag = wp.x + wp.y;
+        // Catenary sag pulls the open outer hypotenuse inward toward the corner
+        float sag = 0.25 * sin(clamp(wp.x / max(diag, 0.001), 0.0, 1.0) * 3.14159265);
+        float drapeBound = 0.90 - sag + 0.12 * (webNoise(wuv * 4.5 + sideSeed) - 0.5);
+        float drapeMask = 1.0 - smoothstep(drapeBound - 0.22, drapeBound, diag);
+
+        // Soft border fade so the quad edges are completely invisible
+        float borderFade = smoothstep(0.0, 0.03, wuv.x) * smoothstep(0.0, 0.03, wuv.y)
+                         * smoothstep(1.0, 0.80, wuv.x) * smoothstep(1.0, 0.80, wuv.y);
+
+        // Fine taut catenary anchor strands sweeping diagonally across the corner
+        float c1 = (wp.x * 0.92 + wp.y * 1.04) + 0.18 * pow(wp.x - wp.y, 2.0);
+        float strandA = abs(fract(c1 * 9.5 + 0.22 * warpA) - 0.5);
+        float lineA = 1.0 - smoothstep(0.0, 0.018 + fwidth(c1 * 9.5), strandA);
+
+        // Secondary delicate cross-strands fanning asymmetrically from the wall corner
+        float c2 = wp.x * 1.45 - wp.y * 0.38 + 0.06 * sin(wp.y * 5.0 + sideSeed);
+        float strandB = abs(fract(c2 * 7.5 + 0.25 * warpB) - 0.5);
+        float lineB = 1.0 - smoothstep(0.0, 0.016 + fwidth(c2 * 7.5), strandB);
+
+        // Hair-fine sweeping outer catenary edge thread (signature S06 silhouette)
+        float edgeThread = exp(-pow((diag - (drapeBound - 0.04)) * 52.0, 2.0));
+
+        // Irregular ragged holes / tears in the ancient silk
+        float tearNoise = webNoise(wuv * 6.5 + vec2(sideSeed * 1.9, 4.2))
+                        * 0.65 + webNoise(wuv * 14.0 + sideSeed) * 0.35;
+        float intact = smoothstep(0.32, 0.68, tearNoise);
+
+        // Dusty gossamer veil concentrated toward the dark corner, fading out toward the chasm
+        float cornerMist = (1.0 - smoothstep(0.06, 0.68, diag)) * (0.28 + 0.72 * tearNoise);
+
+        float silk = cornerMist * 0.50
+                   + max(lineA * 1.15, lineB * 0.75) * (0.25 + 0.75 * intact)
+                   + edgeThread * 1.10 * (0.45 + 0.55 * intact);
+        diffuseColor.a = clamp(diffuseColor.a * borderFade * drapeMask * silk, 0.0, 1.0);
+        `,
+      );
+  };
+  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v1';
 
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;
@@ -353,7 +432,7 @@ float bDeckNoise(vec2 p) {
     fireBowlBronze.envMapIntensity = 1.25 * f;
     forgedIron.envMapIntensity = 0.42 * f;
     dustMote.opacity = 0.36 * Math.min(1, f);
-    cobweb.opacity = 0.15 * Math.min(1, f);
+    cobweb.opacity = 0.24 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [
