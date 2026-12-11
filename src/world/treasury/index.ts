@@ -430,6 +430,16 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             outgoingLight *= depthMul;
             if (heroMask > 0.001) {
               outgoingLight *= (1.0 + 1.42 * heroMask) * mix(vec3(1.0), vec3(1.16, 1.03, 0.86), heroMask);
+              if (vTExtra.z < 10.68 && abs(vTExtra.w + 39.99) < 0.16 && vTMasks.w > 0.46 && vTMasks.w < 0.78 && onOuterWall < 0.5 && isNonMetal > 0.5) {
+                float _nh = clamp((vTMasks.w - 0.48) * 3.57, 0.0, 1.0);
+                float _pRow = floor(vTMasks.w * 28.0);
+                float _dz = vTExtra.w + 39.99 + (_nh - 0.5) * 0.018;
+                float _baseW = 0.010 + 0.056 * _nh;
+                float _inNotch = max(-_baseW * (0.45 + 0.95 * fract(_pRow * 0.3717 + 0.19)) - _dz, _dz - _baseW * (0.35 + 1.05 * fract(_pRow * 0.6183 + 0.57)));
+                float _cav = clamp(-_inNotch * 55.0, 0.0, 1.0);
+                float _edg = clamp((1.0 - _inNotch * 50.0) * step(0.0, _inNotch), 0.0, 1.0);
+                outgoingLight *= mix(vec3(1.0), vec3(1.52, 1.34, 1.08), _edg * 0.85) * mix(1.0, 0.10, _cav);
+              }
             }
             if (vTMasks.w > 0.01 && onOuterWall < 0.5 && isNonMetal > 0.5) {
               float _pIdx = floor(vTMasks.w * 11.5);
@@ -446,7 +456,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v4' : `treasury-depth-falloff-v18-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v4' : `treasury-depth-falloff-v19-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
