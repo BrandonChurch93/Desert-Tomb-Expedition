@@ -374,16 +374,16 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               // Chiseled relief bevel along carved hieroglyphs & ashlar seams (2-op screen-space derivative)
               float _chisel = clamp((-dFdx(luma) * 1.65 - dFdy(luma) * 1.25) * 4.4, -0.32, 0.34);
               outgoingLight *= (1.0 + _chisel * onOuterWall);
-              // Faded Egyptian lapis-blue pigment wash on the left-wall sun-disc scorpion carving (SR2 05)
-              if (vTExtra.w < -41.9 && vTExtra.z > 7.72 && vTExtra.z < 8.62) {
+              // Faded matte Egyptian lapis-blue pigment strictly inside the carved grooves of the left-wall scorpion relief (SR2 05)
+              if (vTExtra.w < -41.9 && vTExtra.z > 8.02 && vTExtra.z < 8.54) {
                 float _wy = -3.50 + vTMasks.w * 2.60;
-                vec2 _lp = (vec2(vTExtra.z, _wy) - vec2(8.16, -2.30)) / vec2(0.30, 0.40);
-                float _lMask = 1.0 - clamp((dot(_lp, _lp) - 0.16) * 1.25, 0.0, 1.0);
+                vec2 _lp = (vec2(vTExtra.z, _wy) - vec2(8.28, -2.30)) / vec2(0.24, 0.40);
+                float _lMask = 1.0 - clamp((dot(_lp, _lp) - 0.35) * 1.55, 0.0, 1.0);
                 if (_lMask > 0.01) {
-                  float _flake = 0.54 + 0.46 * sin(vTExtra.z * 23.0 + _wy * 17.0) * cos(_wy * 13.0 - vTExtra.z * 11.0);
-                  float _pigment = _lMask * clamp(0.42 + _flake * 0.58, 0.0, 1.0);
-                  vec3 _lapis = vec3(luma * 0.18, luma * 0.64, luma * 1.95);
-                  outgoingLight = mix(outgoingLight, _lapis, _pigment * 0.86);
+                  float _inGroove = clamp((0.036 - luma) * 55.0, 0.0, 1.0);
+                  float _pigment = _lMask * _inGroove;
+                  vec3 _lapis = vec3(luma * 0.24, luma * 0.72, luma * 1.95);
+                  outgoingLight = mix(outgoingLight, _lapis, _pigment * 0.92);
                 }
               }
             }
@@ -456,7 +456,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v4' : `treasury-depth-falloff-v19-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v4' : `treasury-depth-falloff-v20-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
