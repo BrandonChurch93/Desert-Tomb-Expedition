@@ -98,7 +98,8 @@ function loadTexture(
         tex.flipY = false; // glTF 2.0 UV convention
         tex.wrapS = THREE.ClampToEdgeWrapping;
         tex.wrapT = THREE.ClampToEdgeWrapping;
-        // Standard trilinear mip filtering avoids 4x anisotropic multi-tap overhead in software rendering.
+        // Bilinear within the selected mip level avoids 8-tap trilinear & anisotropic overhead in software rendering.
+        tex.minFilter = THREE.LinearMipmapNearestFilter;
         tex.anisotropy = 1;
         tex.needsUpdate = true;
         resolve(tex);
@@ -196,6 +197,7 @@ export function makeScorpionChitin(
         ? 'mix(0.13, 0.36, smoothstep(0.18, 0.82, roughnessFactor))'
         : 'mix(0.14, 0.72, smoothstep(0.18, 0.82, roughnessFactor))';
     const clawMicroRough = claw ? `
+      float _clawCamDist = length(vViewPosition);
       float clawGrain = 0.0;
       float clawNear = 0.0;
       {
@@ -204,7 +206,7 @@ export function makeScorpionChitin(
         float cg1 = sin(cp.x + sin(cp.y * 1.31 + cp.z * 0.93)) * cos(cp.y * 1.13 - cos(cp.z * 1.23 + cp.x * 0.77));
         float cg2 = sin(cp.x * 2.17 - cp.z * 1.97 + cp.y * 1.63) * cos(cp.y * 2.29 + cp.x * 1.81);
         clawGrain = cg1 * 0.62 + cg2 * 0.38;
-        clawNear = 1.0 - smoothstep(0.65, 2.10, length(vViewPosition));
+        clawNear = 1.0 - smoothstep(0.65, 2.10, _clawCamDist);
         // Sharp obsidian ridges stay tighter while surrounding chitin pits read matte to break up broad specular blotches
         float ridgeMask = smoothstep(0.08, 0.72, clawGrain);
         float targetRough = mix(0.84, 0.34, ridgeMask);
@@ -241,7 +243,7 @@ export function makeScorpionChitin(
         `#ifdef USE_NORMALMAP_TANGENTSPACE
         {
           vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
-          float nearBlend = smoothstep(0.55, 1.90, length(vViewPosition));
+          float nearBlend = smoothstep(0.55, 1.90, _clawCamDist);
           mapN.xy *= normalScale * mix(0.15, 1.0, nearBlend);
           normal = normalize( tbn * mapN );
           // UV-seam-free 3D object-space obsidian chitin pebble relief matching carapace grain scale
@@ -257,6 +259,23 @@ export function makeScorpionChitin(
         #endif`,
       );
     }
+    // Reuse the ORM sample already fetched by roughnessmap_fragment (aoMap === roughnessMap === orm, uv1 === uv)
+    // to eliminate one full trilinear texture fetch per scorpion pixel with zero visual change.
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <aomap_fragment>',
+      `#ifdef USE_AOMAP
+      #ifdef USE_ROUGHNESSMAP
+        float ambientOcclusion = ( texelRoughness.r - 1.0 ) * aoMapIntensity + 1.0;
+      #else
+        float ambientOcclusion = ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0;
+      #endif
+        reflectedLight.indirectDiffuse *= ambientOcclusion;
+        #if defined( USE_ENVMAP ) && defined( STANDARD )
+          float dotNV = saturate( dot( geometryNormal, geometryViewDir ) );
+          reflectedLight.indirectSpecular *= computeSpecularOcclusion( dotNV, ambientOcclusion, material.roughness );
+        #endif
+      #endif`,
+    );
     const outChunk = '#include <opaque_fragment>';
     const rimScale = claw ? '1.15' : telson ? '2.40' : '1.65';
     const diffKneeThreshold = claw ? '0.040' : telson ? '0.11' : '0.14';
@@ -291,8 +310,8 @@ export function makeScorpionChitin(
         float diffTarget = ${diffKneeThreshold} + (diffExcess * ${diffKneeHeadroom}) / (${diffKneeHeadroom} + diffExcess);
         diffPart *= mix(1.0, diffTarget / max(diffMax, 1e-5), step(${diffKneeThreshold}, diffMax));
 
-        vec3 nView = normalize(normal);
-        float ndv = clamp(dot(nView, normalize(vViewPosition)), 0.0, 1.0);
+        vec3 nView = geometryNormal;
+        float ndv = clamp(dot(nView, geometryViewDir), 0.0, 1.0);
         float f = 1.0 - ndv;
         float rim = f * f;
         float sharpRim = rim * rim;
@@ -319,7 +338,7 @@ export function makeScorpionChitin(
         vec3 dustTint = vec3(0.84, 0.72, 0.54) * dorsalDust * rimDrive * closeDamp * ${claw ? '0.06' : '0.02'};`}
 
         // Crisp wet-obsidian specular sheen with per-surface shoulder knee + near-camera torch glare clamp
-        float camDist = length(vViewPosition);
+        float camDist = ${claw ? '_clawCamDist' : 'dot(vViewPosition, geometryViewDir)'};
         float nearCamDamp = ${claw ? 'mix(0.20, 1.0, smoothstep(0.55, 1.65, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
         float glossMask = 1.0 - smoothstep(${claw ? '0.26, 0.62' : telson ? '0.05, 0.34' : '0.16, 0.54'}, roughnessFactor);
         vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(1.12, 0.88, 0.56) * 2.05' : 'vec3(1.02, 0.86, 0.64) * ' + (claw ? '0.95' : '1.65')}
@@ -341,12 +360,12 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v12'
+    ? 'scorpion-claw-wear-v13'
     : telson
-      ? 'scorpion-telson-venom-v1'
+      ? 'scorpion-telson-venom-v2'
       : leg
-        ? 'scorpion-leg-joint-v1'
-        : 'scorpion-chitin-satin-v10';
+        ? 'scorpion-leg-joint-v2'
+        : 'scorpion-chitin-satin-v11';
   return material;
 }
 
