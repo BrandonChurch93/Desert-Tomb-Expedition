@@ -365,16 +365,18 @@ export function createTreasuryTextureAtlas(
     };
   });
 
-  // 7. Patinated bronze (chest bands, sun disc, spoked wheel, wall sconce)
+  // 7. Patinated aged bronze with settled tomb dust & verdigris (spoked wheel, chest bands, sun disc, wall sconce)
   const patinatedBronze = buildPbrSet(size, size, 2, 2, (u, v, out) => {
     const n = fbmTiled(seed, hBronze, u, v, 8);
     const patina = fbmTiled(seed, hBronze ^ 0x8888, u, v, 6);
-    const verdigris = patina > 0.68 ? (patina - 0.68) * 2.4 : 0;
-    out[0] = 114 + n * 26 - verdigris * 48;
-    out[1] = 88 + n * 20 + verdigris * 24;
-    out[2] = 52 + n * 14 + verdigris * 32;
+    const dust = tiledNoise2D(seed, hBronze ^ 0x4422, u, v, 7);
+    const verdigris = patina > 0.64 ? (patina - 0.64) * 2.2 : 0;
+    const dustVeil = dust > 0.56 ? (dust - 0.56) * 1.15 : 0;
+    out[0] = 124 + n * 24 - verdigris * 38 + dustVeil * 44;
+    out[1] = 112 + n * 22 + verdigris * 22 + dustVeil * 42;
+    out[2] = 86 + n * 18 + verdigris * 28 + dustVeil * 38;
     return {
-      roughness: 0.36 + n * 0.14 + verdigris * 0.32,
+      roughness: 0.52 + n * 0.16 + verdigris * 0.24 + dustVeil * 0.22,
       height: 0.46 + n * 0.32,
     };
   });
