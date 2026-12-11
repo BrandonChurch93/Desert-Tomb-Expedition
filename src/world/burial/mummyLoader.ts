@@ -142,13 +142,14 @@ export interface BurialPropMaps {
 
 /** One material per model: linen, gold and stone come from the maps alone; nothing glows. */
 export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({
+  const isMummy = id === 'mummy';
+  const mat = new THREE.MeshStandardMaterial({
     name: `burial_${id}_mat`,
     map: maps.albedo,
     normalMap: maps.normal,
-    normalScale: new THREE.Vector2(1, 1),
+    normalScale: isMummy ? new THREE.Vector2(1.85, 1.85) : new THREE.Vector2(1, 1),
     aoMap: maps.orm,
-    aoMapIntensity: 1.0,
+    aoMapIntensity: isMummy ? 1.45 : 1.0,
     roughnessMap: maps.orm,
     roughness: 1.0,
     metalnessMap: maps.orm,
@@ -156,6 +157,39 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
     emissive: new THREE.Color(0, 0, 0),
     emissiveIntensity: 0,
   });
+
+  if (isMummy) {
+    mat.customProgramCacheKey = () => 'burial.mummy.linenWeave';
+    mat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          {
+            // Shift warm orange-peach baked linen into aged dusty khaki-taupe funerary bandages (S11)
+            float luma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+            vec3 muted = mix(diffuseColor.rgb, vec3(luma), 0.55);
+            // Deepen crease shadows so bandage folds read clearly under warm sarcophagus firelight
+            float crease = smoothstep(0.06, 0.52, luma);
+            vec3 khaki = muted * vec3(0.68, 0.67, 0.61) * mix(0.62, 1.02, crease);
+            #ifdef USE_MAP
+              // Subtle warp-and-weft woven linen cloth micro-grain
+              float fineWeave = sin(vMapUv.x * 860.0) * sin(vMapUv.y * 860.0);
+              float coarseWeave = 0.5 * (sin(vMapUv.x * 260.0) + sin(vMapUv.y * 240.0));
+              khaki *= 1.0 + fineWeave * 0.055 + coarseWeave * 0.035;
+            #endif
+            diffuseColor.rgb = max(khaki, vec3(0.0));
+          }`,
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+          roughnessFactor = max(roughnessFactor, 0.90);`,
+        );
+    };
+  }
+
+  return mat;
 }
 
 /**
