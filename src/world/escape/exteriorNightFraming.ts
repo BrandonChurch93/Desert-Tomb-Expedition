@@ -60,23 +60,23 @@ function buildSculptedCliffGeometry(
     if (isInward) {
       // Horizontal sandstone strata bands + craggy vertical rock ribs
       const strata =
-        Math.sin(y * 1.95 + phaseA) * 0.24 +
-        Math.sin(y * 4.5 + z * 0.5 + phaseB) * 0.12;
+        Math.sin(y * 1.65 + phaseA) * 0.18 +
+        Math.sin(y * 3.8 + z * 0.35 + phaseB) * 0.08;
       const crag =
-        Math.cos(z * 0.72 + y * 0.52 + phaseA) * 0.32 +
-        Math.sin(z * 1.85 - y * 1.15 + phaseB) * 0.14;
+        Math.cos(z * 0.65 + y * 0.42 + phaseA) * 0.24 +
+        Math.sin(z * 1.45 - y * 0.95 + phaseB) * 0.10;
       // Natural overhang near the upper cliff brow + wider talus foot at bottom
       const profile =
-        Math.pow(1 - ny, 2.2) * 0.42 +
-        Math.pow(ny, 2.5) * 0.34;
+        Math.pow(1 - ny, 2.2) * 0.36 +
+        Math.pow(ny, 2.5) * 0.26;
       const endTaper = 1 - 0.18 * nz * nz;
       x += inwardSignX * (strata + crag + profile) * endTaper;
     } else {
-      x += -inwardSignX * Math.sin(y * 1.2 + z * 0.5 + phaseA) * 0.18;
+      x += -inwardSignX * Math.sin(y * 1.2 + z * 0.5 + phaseA) * 0.14;
     }
 
     if (ny > 0.92) {
-      y += Math.sin(z * 0.9 + phaseA) * 0.45 + Math.cos(x * 1.3 + phaseB) * 0.22;
+      y += Math.sin(z * 0.9 + phaseA) * 0.40 + Math.cos(x * 1.3 + phaseB) * 0.18;
     }
 
     pos.setXYZ(i, x, y, z);
@@ -86,49 +86,110 @@ function buildSculptedCliffGeometry(
   return geo;
 }
 
+/** Deterministic 2D tileable value noise helper for crisp procedural sandstone. */
+function makeTileableNoise(gridSize: number, seed: number): (u: number, v: number) => number {
+  const rand = mulberry32(seed);
+  const grid = new Float32Array(gridSize * gridSize);
+  for (let i = 0; i < grid.length; i++) grid[i] = rand();
+  return (u: number, v: number): number => {
+    const x = ((u % 1) + 1) % 1 * gridSize;
+    const y = ((v % 1) + 1) % 1 * gridSize;
+    const x0 = Math.floor(x) % gridSize;
+    const y0 = Math.floor(y) % gridSize;
+    const x1 = (x0 + 1) % gridSize;
+    const y1 = (y0 + 1) % gridSize;
+    const fx = x - Math.floor(x);
+    const fy = y - Math.floor(y);
+    const sx = fx * fx * (3 - 2 * fx);
+    const sy = fy * fy * (3 - 2 * fy);
+    const n00 = grid[y0 * gridSize + x0];
+    const n10 = grid[y0 * gridSize + x1];
+    const n01 = grid[y1 * gridSize + x0];
+    const n11 = grid[y1 * gridSize + x1];
+    const nx0 = n00 + (n10 - n00) * sx;
+    const nx1 = n01 + (n11 - n01) * sx;
+    return nx0 + (nx1 - nx0) * sy;
+  };
+}
+
 /**
- * Generates a stratified moonlit sandstone rock texture with readable ledges,
- * crevices, and cool silver-slate highlights so cliff faces show rich relief
- * without crushing to flat black.
+ * Generates a high-resolution (512x512) continuous multi-octave weathered
+ * desert sandstone texture with domain-warped sedimentary strata, fine mineral
+ * grain, and natural shadow crevices — zero blocky fillRect artifacts, and
+ * warm-neutral sandstone albedo so cool moonlight shades it naturally without
+ * turning it flat saturated blue.
  */
 function createCanyonRockTexture(seed: number): THREE.Texture | null {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
     return null;
   }
-  const size = 256;
+  const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  const rand = mulberry32(seed);
-  ctx.fillStyle = '#8e95a4';
-  ctx.fillRect(0, 0, size, size);
+  const nLow = makeTileableNoise(8, (seed ^ 0x1111) >>> 0);
+  const nMid = makeTileableNoise(24, (seed ^ 0x2222) >>> 0);
+  const nHigh = makeTileableNoise(64, (seed ^ 0x3333) >>> 0);
+  const nFine = makeTileableNoise(128, (seed ^ 0x4444) >>> 0);
 
-  // Horizontal sedimentary strata bands with crisp light/shadow shelves
-  for (let y = 0; y < size; y += 2) {
-    const wave = Math.sin(y * 0.15) * 26 + Math.sin(y * 0.41) * 14;
-    const base = Math.max(96, Math.min(198, Math.round(146 + wave + (rand() - 0.5) * 24)));
-    ctx.fillStyle = `rgb(${base + 4}, ${base + 2}, ${base + 8})`;
-    ctx.fillRect(0, y, size, 2);
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+
+  for (let py = 0; py < size; py++) {
+    const v = py / size;
+    for (let px = 0; px < size; px++) {
+      const u = px / size;
+
+      // Domain-warped sedimentary strata (gentle wavy sandstone beds)
+      const warp = (nLow(u, v) - 0.5) * 0.10 + (nMid(u, v) - 0.5) * 0.035;
+      const sv = v + warp;
+
+      const bed1 = Math.sin(sv * Math.PI * 10);
+      const bed2 = Math.sin(sv * Math.PI * 24 + 1.3) * 0.5;
+      const bed3 = Math.sin(sv * Math.PI * 52 + 2.7) * 0.25;
+      const strata = (bed1 + bed2 + bed3) / 1.75; // roughly -1..+1
+
+      // Sharp horizontal bedding crevices where strata dips deeply
+      const crevice = Math.pow(Math.max(0, -strata), 2.4) * 0.32;
+
+      // Natural vertical fracture lines via high-aspect stretched noise
+      const crackN = Math.abs(nMid(u * 2.0, v * 0.5) - 0.5) * 2.0;
+      const verticalCrack = crackN < 0.08 ? (1 - crackN / 0.08) * 0.22 : 0;
+
+      // Fine mineral sandstone grain
+      const grain = (nHigh(u, v) - 0.5) * 0.14 + (nFine(u, v) - 0.5) * 0.10;
+      const macroVar = (nLow(u * 0.5, v * 0.5) - 0.5) * 0.16;
+
+      // Combined rock value (0.28..0.74) in warm-neutral weathered sandstone
+      const lum = Math.max(
+        0.22,
+        Math.min(0.76, 0.48 + strata * 0.10 + macroVar + grain - crevice - verticalCrack),
+      );
+
+      // Subtle warm-ochre / dusty taupe rock palette (neutral enough that cool
+      // moonlight turns it slate-sandstone instead of saturated neon blue)
+      const r = Math.round(lum * 224);
+      const g = Math.round(lum * 212);
+      const b = Math.round(lum * 198);
+
+      const idx = (py * size + px) * 4;
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
+      data[idx + 3] = 255;
+    }
   }
 
-  // Craggy crevices and moonlit rock rim facets
-  for (let i = 0; i < 480; i++) {
-    const x = rand() * size;
-    const y = rand() * size;
-    const w = 8 + rand() * 34;
-    const h = 2 + rand() * 7;
-    const dark = rand() < 0.48;
-    ctx.fillStyle = dark ? 'rgba(54, 58, 74, 0.30)' : 'rgba(202, 214, 236, 0.28)';
-    ctx.fillRect(x, y, w, h);
-  }
+  ctx.putImageData(img, 0, 0);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 2);
+  tex.repeat.set(2.5, 2.0);
+  tex.anisotropy = 4;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
@@ -237,7 +298,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   if (rockTex) textures.push(rockTex);
 
   const rockMat = new THREE.MeshLambertMaterial({
-    color: 0xcbd4e4,
+    color: 0xc4bcb0,
     ...(rockTex ? { map: rockTex } : {}),
   });
   materials.push(rockMat);
