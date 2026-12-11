@@ -895,6 +895,187 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
 }
 
 /**
+ * Generates a CCW (viewed from +Y: +X -> -Z -> -X -> +Z) rounded-rectangle perimeter loop
+ * centered at (0, 0) with outward unit normals (nx, nz) and subtle organic stone-wear jitter.
+ */
+function buildRoundedRectLoop(
+  hx: number,
+  hz: number,
+  cornerR: number,
+): Array<{ x: number; z: number; nx: number; nz: number; t: number }> {
+  const pts: Array<{ x: number; z: number; nx: number; nz: number; t: number }> = [];
+  const r = Math.min(cornerR, hx * 0.45, hz * 0.45);
+  const ix = hx - r;
+  const iz = hz - r;
+  const cornerSegs = 4;
+  // Corners in CCW order from +Y: (+X, +Z) -> (+X, -Z) -> (-X, -Z) -> (-X, +Z)
+  // Using parametric angle in (x = cos a, z = -sin a): a=0 is +X, a=PI/2 is -Z, a=PI is -X, a=3PI/2 is +Z.
+  const corners: Array<{ cx: number; cz: number; a0: number; a1: number; edgeSegs: number }> = [
+    { cx: ix, cz: iz, a0: -Math.PI * 0.5, a1: 0, edgeSegs: 4 },          // front-right corner -> right edge (-Z)
+    { cx: ix, cz: -iz, a0: 0, a1: Math.PI * 0.5, edgeSegs: 6 },          // back-right corner -> back edge (-X)
+    { cx: -ix, cz: -iz, a0: Math.PI * 0.5, a1: Math.PI, edgeSegs: 4 },   // back-left corner -> left edge (+Z)
+    { cx: -ix, cz: iz, a0: Math.PI, a1: Math.PI * 1.5, edgeSegs: 6 },    // front-left corner -> front edge (+X)
+  ];
+  for (let c = 0; c < 4; c++) {
+    const cur = corners[c];
+    const nxt = corners[(c + 1) % 4];
+    for (let s = 0; s <= cornerSegs; s++) {
+      const a = cur.a0 + (cur.a1 - cur.a0) * (s / cornerSegs);
+      const nx = Math.cos(a);
+      const nz = -Math.sin(a);
+      pts.push({ x: cur.cx + nx * r, z: cur.cz + nz * r, nx, nz, t: 0 });
+    }
+    // Straight edge subdivisions to next corner start (excluding both endpoints already added)
+    const pStart = pts[pts.length - 1];
+    const nxtNx = Math.cos(nxt.a0);
+    const nxtNz = -Math.sin(nxt.a0);
+    const pEndX = nxt.cx + nxtNx * r;
+    const pEndZ = nxt.cz + nxtNz * r;
+    for (let e = 1; e < cur.edgeSegs; e++) {
+      const f = e / cur.edgeSegs;
+      pts.push({
+        x: pStart.x + (pEndX - pStart.x) * f,
+        z: pStart.z + (pEndZ - pStart.z) * f,
+        nx: nxtNx,
+        nz: nxtNz,
+        t: 0,
+      });
+    }
+  }
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    pts[i].t = i / n;
+  }
+  return pts;
+}
+
+/**
+ * Replaces the sharp 20-vertex GLB box of `ramp_trap_stone` with a worn, rounded-edge carved
+ * sandstone pressure slab preserving exact world bounds, exact `uv1` baked-lightmap islands,
+ * and full compatibility with `setTrapPressed()` (0 added draw calls).
+ */
+function buildWornPressureSlabGeometry(): THREE.BufferGeometry {
+  const cx = RAMP_TRAP_STONE.centre[0];
+  const cz = RAMP_TRAP_STONE.centre[2];
+  const hx = RAMP_TRAP_STONE.size[0] * 0.5;
+  const hz = RAMP_TRAP_STONE.size[2] * 0.5;
+  const xMin = cx - hx;
+  const xMax = cx + hx;
+  const zMin = cz - hz;
+  const zMax = cz + hz;
+  const cornerR = 0.068;
+  const loop = buildRoundedRectLoop(hx, hz, cornerR);
+  const n = loop.length;
+
+  // 5 vertical profile rings from buried bottom skirt up through a 3-step rounded worn bevel to the top shoulder
+  const rings: Array<{ inset: number; dy: number; upBlend: number; col: [number, number, number] }> = [
+    { inset: 0.0, dy: -0.17, upBlend: 0.0, col: [0.46, 0.41, 0.35] },
+    { inset: 0.0, dy: -0.044, upBlend: 0.08, col: [0.74, 0.68, 0.60] },
+    { inset: 0.011, dy: -0.019, upBlend: 0.45, col: [0.90, 0.85, 0.78] },
+    { inset: 0.029, dy: -0.005, upBlend: 0.82, col: [1.02, 0.98, 0.92] },
+    { inset: 0.052, dy: 0.0, upBlend: 1.0, col: [0.98, 0.96, 0.92] },
+  ];
+
+  const pos: number[] = [];
+  const nrm: number[] = [];
+  const uv0: number[] = [];
+  const uv1: number[] = [];
+  const col: number[] = [];
+  const idx: number[] = [];
+
+  const yTopAt = (z: number): number => 0.125 * z + 0.1206;
+  const slopeNy = 0.99227788;
+  const slopeNz = -0.12403473;
+
+  const pushVert = (
+    x: number,
+    y: number,
+    z: number,
+    nx: number,
+    ny: number,
+    nz: number,
+    u0: number,
+    v0: number,
+    cr: number,
+    cg: number,
+    cb: number,
+  ): void => {
+    const len = Math.hypot(nx, ny, nz) || 1;
+    pos.push(x, y, z);
+    nrm.push(nx / len, ny / len, nz / len);
+    uv0.push(u0, v0);
+    // Exact bilinear match to original GLB ramp_trap_stone top-face baked lightmap island
+    const fz = Math.max(0, Math.min(1, (z - zMin) / (zMax - zMin)));
+    const fx = Math.max(0, Math.min(1, (x - xMin) / (xMax - xMin)));
+    uv1.push(0.793 + fz * (0.824 - 0.793), 0.251 + fx * (0.203 - 0.251));
+    col.push(cr, cg, cb);
+  };
+
+  for (let r = 0; r < rings.length; r++) {
+    const rg = rings[r];
+    for (let i = 0; i < n; i++) {
+      const pt = loop[i];
+      const ang = pt.t * Math.PI * 2;
+      // Subtle deterministic hand-hewn sandstone edge wear (±3.5 mm radial, ±2 mm bevel shoulder)
+      const wearR =
+        (Math.sin(ang * 5 + 0.7) * 0.0022 + Math.sin(ang * 11 - 1.3) * 0.0014 + Math.cos(ang * 17 + 0.4) * 0.0008) *
+        (r >= 1 ? 1.0 : 0.2);
+      const wearY =
+        (Math.sin(ang * 7 + 1.1) * 0.0014 + Math.cos(ang * 13 - 0.5) * 0.0009) * (r >= 2 && r <= 3 ? 1.0 : 0.35);
+
+      const px = cx + pt.x - pt.nx * (rg.inset - wearR);
+      const pz = cz + pt.z - pt.nz * (rg.inset - wearR);
+      const py = yTopAt(pz) + rg.dy + wearY;
+
+      const b = rg.upBlend;
+      const nx = pt.nx * (1 - b);
+      const ny = slopeNy * b;
+      const nz = pt.nz * (1 - b) + slopeNz * b;
+
+      // Map single monolithic carved sandstone slab (u0, v0 in [0.025, 0.975]) so stone_albedo.jpg's
+      // natural darkened stone border frames all 4 worn edges with zero accidental mortar seam across the slab
+      const fx = Math.max(0, Math.min(1, (px - xMin) / (xMax - xMin)));
+      const fz = Math.max(0, Math.min(1, (pz - zMin) / (zMax - zMin)));
+      const u0 = 0.025 + 0.95 * fx;
+      const v0 = 0.025 + 0.95 * fz;
+
+      // Slight warm sunlit rim lift on bevel faces angled toward the upper-right daylight shaft
+      const sunRim = r >= 2 && r <= 3 ? Math.max(0, pt.nx * 0.55 - pt.nz * 0.35) * 0.06 : 0;
+      pushVert(px, py, pz, nx, ny, nz, u0, v0, rg.col[0] + sunRim, rg.col[1] + sunRim * 0.9, rg.col[2] + sunRim * 0.75);
+    }
+  }
+
+  // Side & bevel quads (CCW from +Y -> outward-facing normals)
+  for (let r = 0; r < rings.length - 1; r++) {
+    const aBase = r * n;
+    const bBase = (r + 1) * n;
+    for (let i = 0; i < n; i++) {
+      const next = (i + 1) % n;
+      idx.push(aBase + i, aBase + next, bBase + next);
+      idx.push(aBase + i, bBase + next, bBase + i);
+    }
+  }
+
+  // Gently weathered top-face center vertex fanning to the top inner bevel shoulder
+  const centerIdx = pos.length / 3;
+  pushVert(cx, yTopAt(cz) + 0.0025, cz, 0, slopeNy, slopeNz, 0.5, 0.5, 0.99, 0.97, 0.93);
+  const topBase = (rings.length - 1) * n;
+  for (let i = 0; i < n; i++) {
+    const next = (i + 1) % n;
+    idx.push(centerIdx, topBase + i, topBase + next);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv0, 2));
+  geo.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setIndex(idx);
+  return geo;
+}
+
+/**
  * Soft alpha-feathered windblown sand transition ribbons along both sides of the
  * ramp floor (`|x| = 0.88..1.98`) that mask the low-poly serrated inner edge of
  * `ramp_sand` and blend sand drifts organically across the limestone flagstones.
@@ -1115,6 +1296,58 @@ function createRampSandFeatherStrips(): {
     shadowGeo.setIndex(sIdx);
     shadowGeo.computeVertexNormals();
     sandGeos.push(shadowGeo);
+  }
+
+  // Thin shadowed recessed floor gap around the pressure stone (RAMP_TRAP_STONE) so it reads as a
+  // separate carved sandstone slab set into a floor socket (merged into ramp_sand_feather, 0 added draw calls).
+  {
+    const cx = RAMP_TRAP_STONE.centre[0];
+    const cz = RAMP_TRAP_STONE.centre[2];
+    const hx = RAMP_TRAP_STONE.size[0] * 0.5;
+    const hz = RAMP_TRAP_STONE.size[2] * 0.5;
+    const cornerR = 0.068;
+    const perimeter = buildRoundedRectLoop(hx, hz, cornerR);
+    const n = perimeter.length;
+    // 3 concentric loops: tucked under slab edge -> outer lip of thin dark gap -> soft AO feather on floor
+    const loops: Array<{ off: number; dirBias: number; u: number; col: [number, number, number] }> = [
+      { off: -0.015, dirBias: 0.0, u: 0.48, col: [0.035, 0.025, 0.018] },
+      { off: 0.034, dirBias: 0.015, u: 0.45, col: [0.055, 0.04, 0.028] },
+      { off: 0.095, dirBias: 0.022, u: 0.02, col: [0.075, 0.055, 0.038] },
+    ];
+    const gPos: number[] = [];
+    const gUv: number[] = [];
+    const gCol: number[] = [];
+    const gIdx: number[] = [];
+    for (const lp of loops) {
+      for (let i = 0; i < n; i++) {
+        const pt = perimeter[i];
+        // Slightly wider shadow lip on the -X (left) and +Z (front) sides opposite the upper-right sunbeam
+        const sunAway = Math.max(0, -pt.nx * 0.65 + pt.nz * 0.75);
+        const expand = lp.off + lp.dirBias * sunAway;
+        const px = cx + pt.x + pt.nx * expand;
+        const pz = cz + pt.z + pt.nz * expand;
+        const py = 0.125 * pz + 0.0055;
+        gPos.push(px, py, pz);
+        gUv.push(lp.u, 0.5);
+        gCol.push(lp.col[0], lp.col[1], lp.col[2]);
+      }
+    }
+    for (let r = 0; r < loops.length - 1; r++) {
+      const aBase = r * n;
+      const bBase = (r + 1) * n;
+      for (let i = 0; i < n; i++) {
+        const next = (i + 1) % n;
+        gIdx.push(aBase + i, bBase + i, bBase + next);
+        gIdx.push(aBase + i, bBase + next, aBase + next);
+      }
+    }
+    const gapGeo = new THREE.BufferGeometry();
+    gapGeo.setAttribute('position', new THREE.Float32BufferAttribute(gPos, 3));
+    gapGeo.setAttribute('uv', new THREE.Float32BufferAttribute(gUv, 2));
+    gapGeo.setAttribute('color', new THREE.Float32BufferAttribute(gCol, 3));
+    gapGeo.setIndex(gIdx);
+    gapGeo.computeVertexNormals();
+    sandGeos.push(gapGeo);
   }
 
   const mergedSandGeo = mergeGeometries(sandGeos, false);
@@ -1658,6 +1891,14 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
           }
           if (moved) posAttr.needsUpdate = true;
         }
+      }
+      // Replace the sharp 20-vertex GLB box on ramp_trap_stone with a worn, rounded-edge carved
+      // sandstone slab preserving exact bounds, uv1 lightmap islands, and setTrapPressed() behavior.
+      if (mine.name === 'ramp_trap') {
+        mine.vertexColors = true;
+        mine.needsUpdate = true;
+        mesh.geometry.dispose();
+        mesh.geometry = buildWornPressureSlabGeometry();
       }
     }
     mesh.userData = { ...mesh.userData, unit: 'ramp', areaId: '3', baked: true };
