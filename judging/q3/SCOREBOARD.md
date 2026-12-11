@@ -1,11 +1,11 @@
 # Quality 3 — 13-Unit Scoreboard
 
-Updated: 2026-12-11 12:33 PM MST (`quality3/judging`)
+Updated: 2026-12-11 12:38 PM MST (`quality3/judging`)
 
 | Rank | Unit | Score | Commit | Frame-Time Gate (vs `242c116b`) | Notes |
 |---:|---|---:|---|---|---|
 | 1 | Dig Camp (`camp`) | **9.6** | `be315621` | -7.85% PASS (30d) | Re-Judge 89 (+0.3; T32–T39) |
-| 2 | Entry Ramp (`ramp`) | **9.5** | `40af4a13` | -7.56% PASS (5-leg 30d) | Gate Re-Check 81 (PROVISIONAL dropped) |
+| 1 | Entry Ramp (`ramp`) | **9.6** | `07bcdc0e` | -5.14% PASS (30d) | Re-Judge 93 (+0.1; T33–T34) |
 | 2 | Blade Bridge (`bridge`) | **9.5** | `eaa02f88` | +0.63% PASS (30d) | Re-Judge 82 (+0.2; T23–T27) |
 | 4 | Gallery Kings (`kings`) | **9.3** | `74aa2462` | -0.34% PASS (30d) | Re-Judge 83 (+0.2; T20–T22) |
 | 4 | Key Room (`keyroom`) | **9.3** | `69e7fb0f` | -0.84% PASS (30d) | Re-Judge 88 (+0.4; T23–T28) |
