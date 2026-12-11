@@ -132,6 +132,32 @@ describe('createDeterministicOpaqueSort', () => {
     geo.dispose();
   });
 
+  it('warns once per colliding pair and never throws in default runtime mode', () => {
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+    const matOk = new THREE.MeshStandardMaterial({ name: 'ok_mat' });
+    const sameRoot = new THREE.Scene();
+    const mA = new THREE.Mesh(geo, matOk); mA.name = 'dup';
+    const mB = new THREE.Mesh(geo, matOk); mB.name = 'dup';
+    const other = new THREE.Mesh(geo, matOk); other.name = 'other';
+    const warned: string[] = [];
+    const origWarn = console.warn;
+    console.warn = (msg?: unknown) => { warned.push(String(msg)); };
+    try {
+      const sortFn = createDeterministicOpaqueSort();
+      sameRoot.add(mA, other);
+      [makeItem(mA, matOk, 5), makeItem(other, matOk, 5)].sort(sortFn);
+      sameRoot.remove(mA);
+      sameRoot.add(mB);
+      expect(() => [makeItem(mB, matOk, 5), makeItem(other, matOk, 5)].sort(sortFn)).not.toThrow();
+      expect(() => [makeItem(mB, matOk, 5), makeItem(other, matOk, 5)].sort(sortFn)).not.toThrow();
+      expect(warned.length).toBe(1);
+      expect(warned[0]).toMatch(/objectKey collision/);
+    } finally {
+      console.warn = origWarn;
+      geo.dispose();
+    }
+  });
+
   it('produces identical opaque order on BlockoutScene across three game states and two async arrival orders with zero collisions', () => {
     const runWorldOrder = (
       gameState: 'camp' | 'mid-tomb' | 'escape',

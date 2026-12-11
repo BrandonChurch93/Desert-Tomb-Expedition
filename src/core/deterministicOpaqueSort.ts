@@ -122,7 +122,9 @@ export function computeObjectKey(obj: THREE.Object3D): string {
 
 export interface DeterministicOpaqueSortOptions {
   /**
-   * When true (default), throws immediately if two distinct async objects share an identical objectKey.
+   * When true, throws immediately if two distinct async objects share an identical objectKey.
+   * Defaults to false so runtime render loops warn once per colliding pair and never throw;
+   * tests may opt into strictCollisions: true.
    */
   readonly strictCollisions?: boolean;
 }
@@ -157,10 +159,11 @@ export interface DeterministicOpaqueSorter {
 export function createDeterministicOpaqueSort(
   options: DeterministicOpaqueSortOptions = {},
 ): DeterministicOpaqueSorter {
-  const strict = options.strictCollisions !== false;
+  const strict = options.strictCollisions === true;
   const asyncMaterials: Array<{ mat: THREE.Material; key: string }> = [];
   const asyncObjects: Array<{ obj: THREE.Object3D; key: string }> = [];
   const asyncObjKeysByRoot = new WeakMap<THREE.Object3D, Map<string, THREE.Object3D>>();
+  const warnedCollisionPairs = new Set<string>();
   const matRegistered = new WeakSet<THREE.Material>();
   const objRegistered = new WeakSet<THREE.Object3D>();
 
@@ -197,10 +200,16 @@ export function createDeterministicOpaqueSort(
       asyncObjKeysByRoot.set(root, keyMap);
     }
     const existing = keyMap.get(key);
-    if (existing && existing !== o && strict) {
-      throw new Error(
-        `[deterministicOpaqueSort] objectKey collision for "${key}" (objects id=${existing.id} and id=${o.id}). Give each distinct opaque mesh a unique name or path.`,
-      );
+    if (existing && existing !== o) {
+      const msg = `[deterministicOpaqueSort] objectKey collision for "${key}" (objects id=${existing.id} and id=${o.id}). Give each distinct opaque mesh a unique name or path.`;
+      if (strict) {
+        throw new Error(msg);
+      }
+      const pairKey = `${Math.min(existing.id, o.id)}:${Math.max(existing.id, o.id)}`;
+      if (!warnedCollisionPairs.has(pairKey)) {
+        warnedCollisionPairs.add(pairKey);
+        console.warn(msg);
+      }
     }
     objRegistered.add(o);
     if (!existing) keyMap.set(key, o);
