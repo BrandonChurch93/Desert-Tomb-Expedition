@@ -12,16 +12,20 @@ import { BRIDGE_AREA_ID, BRIDGE_UNIT } from './spec';
 const BRIDGE_AIR_VERT = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vWorldPos;
-  varying vec3 vNormalView;
-  varying vec3 vViewDir;
+  varying float vViewProxFade;
 
   void main() {
     vUv = uv;
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vWorldPos = wp.xyz;
     vec4 mvPos = viewMatrix * wp;
-    vNormalView = normalize(normalMatrix * normal);
-    vViewDir = normalize(-mvPos.xyz);
+    vec3 nView = normalize(normalMatrix * normal);
+    vec3 vDir = normalize(-mvPos.xyz);
+    float ndv = abs(dot(nView, vDir));
+    float viewFade = smoothstep(0.18, 0.72, ndv);
+    float camDist = length(cameraPosition - wp.xyz);
+    float proxFade = smoothstep(1.8, 4.8, camDist);
+    vViewProxFade = viewFade * proxFade;
     gl_Position = projectionMatrix * mvPos;
   }
 `;
@@ -33,22 +37,15 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
   uniform float uOpacity;
   varying vec2 vUv;
   varying vec3 vWorldPos;
-  varying vec3 vNormalView;
-  varying vec3 vViewDir;
+  varying float vViewProxFade;
 
   void main() {
-    if (uIntensity <= 0.001) discard;
-
-    // Fade strictly to 0 at grazing angles and close camera proximity (no visible card edges)
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-    float viewFade = smoothstep(0.18, 0.72, ndv);
-    float camDist = length(cameraPosition - vWorldPos);
-    float proxFade = smoothstep(1.8, 4.8, camDist);
+    if (uIntensity <= 0.001 || vViewProxFade < 0.002) discard;
 
     // Soft dome/plume shape: widest and brightest above the far gilded doorway, tapering softly to edges
     float borderX = smoothstep(0.0, 0.22, vUv.x) * smoothstep(1.0, 0.78, vUv.x);
     float borderY = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.76, vUv.y);
-    float maskBase = borderX * borderY * viewFade * proxFade;
+    float maskBase = borderX * borderY * vViewProxFade;
     if (maskBase < 0.002) discard;
 
     // Subtle rising firelit dust turbulence (irrational ratios, never loops)
@@ -72,16 +69,10 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       float fx = fanX * 1.48;
       float coneX = exp(-fx * fx);
       float shaftCoord = fanX * 3.1 + (vUv.y - 0.5) * 0.22;
-      float r1 = (shaftCoord + 0.92) * 3.6;
-      float r2 = (shaftCoord + 0.36) * 3.4;
-      float r3 = (shaftCoord - 0.08) * 3.1;
-      float r4 = (shaftCoord - 0.48) * 3.5;
+      vec4 rv = (shaftCoord + vec4(0.92, 0.36, -0.08, -0.48)) * vec4(3.6, 3.4, 3.1, 3.5);
       float r5 = (shaftCoord - 0.96) * 3.8;
       float rays = 0.42
-        + 0.34 * exp(-r1 * r1)
-        + 0.48 * exp(-r2 * r2)
-        + 0.58 * exp(-r3 * r3)
-        + 0.44 * exp(-r4 * r4)
+        + dot(vec4(0.34, 0.48, 0.58, 0.44), exp(-rv * rv))
         + 0.30 * exp(-r5 * r5);
       float vertGrad = 0.26 + 0.74 * smoothstep(0.08, 0.88, vUv.y);
       finalShape = coneX * rays * vertGrad * 1.72;

@@ -509,11 +509,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           vec2 i = floor(p);
                           vec2 f = fract(p);
                           vec2 u = f * f * (3.0 - 2.0 * f);
-                          return mix(
-                            mix(bkHash21(i), bkHash21(i + vec2(1.0, 0.0)), u.x),
-                            mix(bkHash21(i + vec2(0.0, 1.0)), bkHash21(i + vec2(1.0, 1.0)), u.x),
-                            u.y
-                          );
+                          vec4 px = fract((i.xxxx + vec4(0.0, 1.0, 0.0, 1.0)) * 123.34);
+                          vec4 py = fract((i.yyyy + vec4(0.0, 0.0, 1.0, 1.0)) * 456.21);
+                          vec4 d = px * (px + 45.32) + py * (py + 45.32);
+                          vec4 h = fract((px + d) * (py + d));
+                          vec2 m = mix(h.xz, h.yw, u.x);
+                          return mix(m.x, m.y, u.y);
                         }
                         `,
                       )
@@ -622,7 +623,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v8';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v8_simd';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);

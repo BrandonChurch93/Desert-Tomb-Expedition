@@ -303,6 +303,24 @@ float bDeckNoise(vec2 p) {
   const addTipCurl = (mat: THREE.ShaderMaterial, curlAmp: number, whipAmp: number): THREE.ShaderMaterial => {
     mat.fragmentShader = mat.fragmentShader
       .replace(
+        `  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+  }`,
+        `  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    vec4 ix = i.xxxx + vec4(0.0, 1.0, 0.0, 1.0);
+    vec4 iy = i.yyyy + vec4(0.0, 0.0, 1.0, 1.0);
+    vec4 h = fract(sin(ix * 127.1 + iy * 311.7) * 43758.5453123);
+    vec2 m = mix(h.xz, h.yw, u.x);
+    return mix(m.x, m.y, u.y);
+  }`,
+      )
+      .replace(
         'float curl = (fbm(q * 0.9 + vec2(0.0, vPhase)) - 0.5) * 0.55 * y;',
         `float tipWhip = sin(y * 6.4 - t * 2.5 + vPhase * 1.37) * ${whipAmp.toFixed(3)} * y * y;
     float curl = (fbm(q * 0.9 + vec2(0.0, vPhase)) - 0.5) * ${curlAmp.toFixed(3)} * y * (0.65 + 0.75 * y) + tipWhip;`,
@@ -380,11 +398,12 @@ float webNoise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(webHash21(i), webHash21(i + vec2(1.0, 0.0)), u.x),
-    mix(webHash21(i + vec2(0.0, 1.0)), webHash21(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
+  vec4 px = fract((i.xxxx + vec4(0.0, 1.0, 0.0, 1.0)) * 127.1);
+  vec4 py = fract((i.yyyy + vec4(0.0, 0.0, 1.0, 1.0)) * 311.7);
+  vec4 d = px * (px + 34.23) + py * (py + 34.23);
+  vec4 h = fract((px + d) * (py + d));
+  vec2 m = mix(h.xz, h.yw, u.x);
+  return mix(m.x, m.y, u.y);
 }`,
       )
       .replace(
@@ -411,6 +430,7 @@ float webNoise(vec2 p) {
         float topEdgeFade = smoothstep(0.0, mix(0.04, 0.28, isUpper), wuv.y);
         float borderFade = smoothstep(0.0, 0.04, wuv.x) * topEdgeFade
                          * smoothstep(1.0, 0.78, wuv.x) * smoothstep(1.0, 0.78, wuv.y);
+        if (borderFade * drapeMask < 0.002) discard;
 
         // Fine taut catenary anchor strands sweeping diagonally across the corner
         float c1 = (wp.x * 0.92 + wp.y * 1.04) + 0.18 * pow(wp.x - wp.y, 2.0);
