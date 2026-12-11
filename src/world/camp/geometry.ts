@@ -1522,11 +1522,21 @@ export function buildDesertHazeGeometry(
   const cfg = CAMP_TIER_CONFIG[tier];
   const stream = rng.stream('camp-haze');
 
-  // Wide, low wind-streaked golden desert sand-drift veils across the dune valley & cliff base (S01: smooth horizontal mist, no circular puffs)
+  // Wide, low wind-streaked golden desert sand-drift veils across the dune valley, cliff base,
+  // lower tent skirt, and foreground open crate base (S01: smooth horizontal mist, no circular puffs)
   const ribbonParts: GeometryPart[] = [];
+  const fgLowVeils: Array<{ x: number; y: number; z: number; len: number; h: number; yaw: number }> = [
+    // Low sunlit wind-blown sand-haze veil hugging the foreground open crate base (both sides, camera-facing angle)
+    { x: 22.38, y: CAMP_BOUNDS.floorLevel + 0.21, z: 54.52, len: 3.3, h: 0.54, yaw: 0.58 },
+    { x: 21.82, y: CAMP_BOUNDS.floorLevel + 0.18, z: 53.95, len: 3.6, h: 0.48, yaw: 0.42 },
+    // Low sunlit wind-blown sand-haze veil drifting along the lower canvas tent skirt & shovel/crate foot
+    { x: 18.85, y: CAMP_BOUNDS.floorLevel + 0.25, z: 52.85, len: 4.5, h: 0.68, yaw: 0.44 },
+    { x: 17.65, y: CAMP_BOUNDS.floorLevel + 0.23, z: 53.85, len: 3.8, h: 0.62, yaw: 0.52 },
+  ];
   const wispSpecs: Array<{ x: number; y: number; z: number; len: number; h: number; yaw: number }> =
     tier === 'film'
       ? [
+          ...fgLowVeils,
           // Low warm dust drifting along the tent's left base and guy-line skirts
           { x: 16.8, y: CAMP_BOUNDS.floorLevel + 0.34, z: 53.0, len: 6.4, h: 1.05, yaw: 0.22 },
           // Dust veil drifting past tent mouth & behind stacked crates / petrol cans
@@ -1541,6 +1551,7 @@ export function buildDesertHazeGeometry(
           { x: 14.5, y: CAMP_BOUNDS.floorLevel + 0.95, z: 35.8, len: 16.5, h: 2.35, yaw: 0.22 },
         ]
       : [
+          ...fgLowVeils,
           { x: 16.8, y: CAMP_BOUNDS.floorLevel + 0.34, z: 53.0, len: 6.4, h: 1.05, yaw: 0.22 },
           { x: 22.8, y: CAMP_BOUNDS.floorLevel + 0.30, z: 54.5, len: 6.2, h: 0.95, yaw: 0.26 },
           { x: 18.8, y: CAMP_BOUNDS.floorLevel + 0.80, z: 42.6, len: 15.5, h: 2.15, yaw: 0.20 },
