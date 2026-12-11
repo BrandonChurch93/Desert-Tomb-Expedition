@@ -1,6 +1,6 @@
 # Quality Round 3 Scoreboard (13 Units)
 
-Updated: Dec 11, 2026, 5:56 AM MT (MEASURED from `quality3/judging` commits).
+Updated: Dec 11, 2026, 6:05 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
@@ -16,4 +16,4 @@ Updated: Dec 11, 2026, 5:56 AM MT (MEASURED from `quality3/judging` commits).
 | 10 | Treasury (`treasury`) | **7.5** | 4.0 | `c7304bbe` | 3:58 AM | Polish toward 8.5-9: right altar slab/orange chalice; glossy orange statue & dark vault/dust orbs; chest wear & doorway sand decals (+1.67% PASS) |
 | 11 | Scorpion (`scorpion`) | **7.4** | 3.5 | `3867be21` | 4:39 AM | Frame-time PASS (+1.59% at `3867be21`, look `e79f5ac5`); textured foot-tip dust puffs; warm torch rim on pincer palms |
 | 12 | Gallery Hall (`hall`) | **7.0** | 6.5 | `32012cf5` | 4:34 AM | Polish toward 8-9: smooth orange aisle sand cone & flat flagstones; opaque cobweb strips & missing torch shafts; bright ceiling blue & near-door win-back (+0.67% PASS at gallery-back-rough) |
-| 13 | Escape (`escape`) | **5.8** | 2.5 | `8de4b185` | 5:29 AM | Below 7.0 (Fix C & Fix D closed!): pixelated blue night cliffs (T11); s13a white sand mound/mist & floating slab (T12); s12 collapse dust/debris & s13b Milky Way/dunes (T13-T15) (s13a -3.19% PASS, s12 -4.26% PASS) |
+| 13 | Escape (`escape`) | **6.4** | 2.5 | `97adde7a` | 6:05 AM | Only 0.6 from 7.0 (T11 cliffs + T11b slab closed!): s13a white sand mound/mist (T12); s12 collapse dust/debris (T13-T14); s13b Milky Way/dunes (T15) (s13a +1.30% PASS, s12 +0.12% PASS) |
