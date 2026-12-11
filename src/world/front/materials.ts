@@ -35,12 +35,12 @@ export function applyFrontCanyonShadow(
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vFrontWorldPos;`,
+varying vec3 vFrontWorldPos;${isSand ? '' : '\nvarying vec3 vFrontWorldNormal;'}`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
+vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isSand ? '' : '\nvFrontWorldNormal = normalize(mat3(modelMatrix) * normal);'}`,
       );
 
     const surfaceDetailGlsl = isSand
@@ -51,6 +51,24 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
       : `  if (wz < 2.2) {
     float grainA = sin(wx * 11.7 + wy * 9.3) * cos(wx * 17.3 - wy * 13.1);
     stoneMod *= 1.0 + grainA * 0.055;
+    float colDistX = abs(abs(wx) - 1.40);
+    if (wz > 0.64 && wy < 2.55 && colDistX < 0.76) {
+      // Fast 2-tap chiseled Egyptian sandstone grain, pitting & anatomical crevice depth on colossi
+      float colMask = smoothstep(0.76, 0.66, colDistX)
+                    * smoothstep(0.64, 0.78, wz)
+                    * smoothstep(2.55, 2.38, wy);
+      vec3 cn = vFrontWorldNormal;
+      vec2 cp = vec2(wx * 4.8 + wz * 2.8, wy * 5.2);
+      float nStone = frontStoneNoise(cp * 1.6);
+      float nPit = frontStoneNoise(cp * 6.8 + vec2(3.7, 1.9));
+      float pitDark = smoothstep(0.28, 0.08, nPit) * 0.18;
+      float underAO = smoothstep(0.20, -0.60, cn.y) * 0.34;
+      float sideAO = smoothstep(0.36, -0.35, cn.z) * 0.22;
+      float planeLit = clamp(cn.y * 0.45 + cn.z * 0.40, 0.0, 1.0) * 0.10;
+      float colRelief = (1.0 - underAO) * (1.0 - sideAO) * (1.0 - pitDark)
+                      * (0.96 + (nStone - 0.5) * 0.18 + (nPit - 0.5) * 0.14 + planeLit);
+      stoneMod *= mix(1.0, clamp(colRelief, 0.42, 1.18), colMask);
+    }
     if (wy > 3.55) {
       float upperCliffMask = smoothstep(3.55, 3.90, wy);
       float strataCrack = smoothstep(0.80, 0.98, abs(sin(wy * 3.8 + wx * 0.45)));
@@ -70,11 +88,30 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
       ? `  stoneMod *= 1.0 + ripple * mix(0.18, 0.12, fgSun) + fineGrain;\n`
       : '';
 
+    const fragNoiseHelpers = isSand
+      ? ''
+      : `
+float frontStoneHash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float frontStoneNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(frontStoneHash(i), frontStoneHash(i + vec2(1.0, 0.0)), u.x),
+    mix(frontStoneHash(i + vec2(0.0, 1.0)), frontStoneHash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}`;
+
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vFrontWorldPos;`,
+varying vec3 vFrontWorldPos;${isSand ? '' : '\nvarying vec3 vFrontWorldNormal;'}${fragNoiseHelpers}`,
       )
       .replace(
         '#include <tonemapping_fragment>',
