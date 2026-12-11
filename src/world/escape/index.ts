@@ -255,7 +255,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
     // 7. Rolling dust/haze sheets & swirling debris/sparks
     const dustPulse = 0.9 + 0.1 * Math.sin(t * 0.9 + seed * 0.17);
-    materials.dustHazeSheet.opacity = (0.12 + 0.3 * progress) * dustPulse;
+    materials.dustHazeSheet.opacity = (0.38 + 0.44 * progress) * dustPulse;
     geom.dustSheetsMesh.position.x = Math.sin(t * 0.35) * 0.22;
 
     const sparkSeeds = geom.debrisSparkSeeds;

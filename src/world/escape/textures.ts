@@ -332,7 +332,7 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
     },
   );
 
-  // 6. Billowing dust/haze sheet alpha (soft radial falloff, never hard-edged)
+  // 6. Billowing collapse dust/haze sheet alpha (turbulent golden-ochre plumes, soft radial falloff)
   const dustHazeRes = buildRgbaTexture(
     s,
     s,
@@ -342,14 +342,21 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
     THREE.ClampToEdgeWrapping,
     (u, v, out) => {
       const dx = (u - 0.5) * 2;
-      const dy = (v - 0.5) * 2;
-      const radial = Math.max(0, 1 - Math.hypot(dx, dy));
-      const billow = fbmTiled(seed, hDust, u, v, 5);
-      const alpha = radial * radial * (0.45 + billow * 0.65);
-      out[0] = 230;
-      out[1] = 198;
-      out[2] = 142;
-      out[3] = Math.min(255, alpha * 220);
+      const dy = (v - 0.52) * 2;
+      const radial = Math.max(0, 1 - Math.hypot(dx * 0.96, dy * 1.04));
+      // Domain-warped multi-octave billowing cloud puffs
+      const warpX = (fbmTiled(seed, hDust ^ 0x19, u, v, 3) - 0.5) * 0.24;
+      const warpY = (fbmTiled(seed, hDust ^ 0x37, u, v, 3) - 0.5) * 0.24;
+      const billow = fbmTiled(seed, hDust, u + warpX, v + warpY, 5);
+      const puff = Math.max(0, Math.min(1, (billow - 0.18) * 1.45));
+      const edgeMask = Math.pow(radial, 1.35);
+      const alpha = edgeMask * (0.30 + puff * 0.85);
+      // Luminous torchlit cream-sand crests over warm ochre troughs (SR3 12)
+      const lit = Math.min(1, puff * 0.78 + (1 - v) * 0.22);
+      out[0] = Math.round(196 + lit * 59);
+      out[1] = Math.round(156 + lit * 78);
+      out[2] = Math.round(104 + lit * 82);
+      out[3] = Math.min(255, Math.round(alpha * 255));
     },
   );
 

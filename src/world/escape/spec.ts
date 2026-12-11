@@ -253,9 +253,9 @@ export const ESCAPE_COURT_BOULDERS: readonly EscapeBoulderSpec[] = [
 
 /** Layered rolling dust & haze sheets across the escape path. */
 export const ESCAPE_DUST_SHEETS: readonly EscapeDustSheetSpec[] = [
-  { id: 'dust_a7_near', areaId: '7', centre: [-0.4, -2.55, -98.5], width: 6.4, height: 2.0, turnYDeg: 4, tiltXDeg: 0, baseOpacity: 0.36, driftSpeed: 0.22 },
-  { id: 'dust_a7_mid', areaId: '7', centre: [0.5, -2.4, -88.0], width: 6.8, height: 2.3, turnYDeg: -6, tiltXDeg: 0, baseOpacity: 0.34, driftSpeed: 0.19 },
-  { id: 'dust_a7_doorway_haze', areaId: '7', centre: [0.0, -1.9, -70.6], width: 3.4, height: 3.1, turnYDeg: 0, tiltXDeg: 0, baseOpacity: 0.44, driftSpeed: 0.15 },
+  { id: 'dust_a7_near', areaId: '7', centre: [1.55, -2.05, -96.5], width: 4.4, height: 2.6, turnYDeg: -14, tiltXDeg: 0, baseOpacity: 0.56, driftSpeed: 0.22 },
+  { id: 'dust_a7_mid', areaId: '7', centre: [-0.35, -1.65, -88.5], width: 6.2, height: 3.4, turnYDeg: 8, tiltXDeg: 0, baseOpacity: 0.54, driftSpeed: 0.19 },
+  { id: 'dust_a7_doorway_haze', areaId: '7', centre: [0.0, -1.35, -73.0], width: 4.8, height: 3.6, turnYDeg: 0, tiltXDeg: 0, baseOpacity: 0.58, driftSpeed: 0.15 },
   { id: 'dust_a4_pillars', areaId: '4', centre: [0.0, -2.1, -40.5], width: 7.4, height: 2.8, turnYDeg: 8, tiltXDeg: 0, baseOpacity: 0.3, driftSpeed: 0.24 },
   { id: 'dust_a3_ramp', areaId: '3', centre: [0.0, -0.8, -14.0], width: 3.8, height: 2.1, turnYDeg: 0, tiltXDeg: -7.125, baseOpacity: 0.32, driftSpeed: 0.28 },
   { id: 'dust_a2_front_low', areaId: '2', centre: [-0.6, -0.35, 4.2], width: 6.2, height: 1.8, turnYDeg: 5, tiltXDeg: 0, baseOpacity: 0.34, driftSpeed: 0.16 },

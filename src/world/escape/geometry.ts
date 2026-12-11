@@ -741,27 +741,15 @@ function buildDustSheets(
   const parts: GeometryPart[] = [];
 
   for (const d of ESCAPE_DUST_SHEETS) {
-    // Primary transverse billowing sheet
+    // Single billowing cloud sheet per zone (avoids 2x transparent overdraw)
     parts.push({
-      geometry: new THREE.PlaneGeometry(d.width, d.height, 2, 2),
+      geometry: new THREE.PlaneGeometry(d.width, d.height, 1, 1),
       matrix: makeTransform(
         d.centre[0],
         d.centre[1],
         d.centre[2],
         d.tiltXDeg * DEG2RAD,
         d.turnYDeg * DEG2RAD,
-        0,
-      ),
-    });
-    // Angled secondary layer for depth parallax
-    parts.push({
-      geometry: new THREE.PlaneGeometry(d.width * 0.85, d.height * 0.88, 2, 2),
-      matrix: makeTransform(
-        d.centre[0] + 0.18,
-        d.centre[1] - 0.08,
-        d.centre[2] + 0.75,
-        d.tiltXDeg * DEG2RAD,
-        (d.turnYDeg + 16) * DEG2RAD,
         0,
       ),
     });
