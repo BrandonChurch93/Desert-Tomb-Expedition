@@ -627,14 +627,14 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   root.rotation.x = RAMP_TILT_X_RAD;
   root.userData = { unit: 'ramp', areaId: '3', baked: true };
 
-  // Merge entire hero brazier (bronze bowl + forged-iron tripod) into 1 single draw call via vertex colors
+  // Merge entire hero brazier (hammered antique bronze bowl + soot-darkened rim & forged-iron tripod) into 1 draw call
   const brazierMat = new THREE.MeshStandardMaterial({
     name: 'ramp_hero_brazier_mat',
     vertexColors: true,
-    roughness: 0.44,
-    metalness: 0.74,
-    emissive: new THREE.Color(0x1f0c02),
-    emissiveIntensity: 0.20,
+    roughness: 0.62,
+    metalness: 0.52,
+    emissive: new THREE.Color(0x5a2e10),
+    emissiveIntensity: 0.34,
   });
   disposables.push(brazierMat);
 
@@ -666,15 +666,37 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
     new THREE.Vector2(0.17, 0.38),
     new THREE.Vector2(0.0, 0.365),
   ];
-  const bowlGeo = tintGeo(new THREE.LatheGeometry(bowlProfile, 18), 0x7c5330);
+  const bowlGeo = new THREE.LatheGeometry(bowlProfile, 18);
+  {
+    // Soot-darkened inner pit & warm fire-kissed bronze lip fading into hammered antique bronze belly (matches S03)
+    const pos = bowlGeo.attributes.position;
+    const n = pos.count;
+    const rgb = new Float32Array(n * 3);
+    const cBelly = new THREE.Color(0x88562e);
+    const cBase = new THREE.Color(0x422a18);
+    const cSoot = new THREE.Color(0x3a2212);
+    const cTmp = new THREE.Color();
+    for (let i = 0; i < n; i++) {
+      const py = pos.getY(i);
+      const pr = Math.hypot(pos.getX(i), pos.getZ(i));
+      const sootT = Math.max(0, Math.min(1, (py - 0.46) / 0.055)) * 0.68;
+      const baseT = Math.max(0, Math.min(1, (0.32 - py) / 0.10));
+      const innerT = py > 0.36 && pr < 0.255 ? 0.85 : 0;
+      cTmp.copy(cBelly).lerp(cBase, baseT).lerp(cSoot, Math.max(sootT, innerT));
+      rgb[i * 3] = cTmp.r;
+      rgb[i * 3 + 1] = cTmp.g;
+      rgb[i * 3 + 2] = cTmp.b;
+    }
+    bowlGeo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+  }
   const rimGeo = new THREE.TorusGeometry(0.286, 0.019, 8, 18);
   rimGeo.rotateX(Math.PI / 2);
   rimGeo.translate(0, 0.506, 0);
-  tintGeo(rimGeo, 0x7c5330);
+  tintGeo(rimGeo, 0x4c2d17);
   const collarGeo = new THREE.TorusGeometry(0.232, 0.013, 6, 16);
   collarGeo.rotateX(Math.PI / 2);
   collarGeo.translate(0, 0.385, 0);
-  tintGeo(collarGeo, 0x7c5330);
+  tintGeo(collarGeo, 0x6a4222);
 
   const legProto = new THREE.CylinderGeometry(0.014, 0.018, 0.88, 6);
   const strutProto = new THREE.CylinderGeometry(0.0085, 0.0085, 0.56, 5);
@@ -1118,6 +1140,25 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     if (mine) {
       stale.push(old);
       mesh.material = mine;
+      // Sink the old low-poly GLB brazier bowl vertices (x=1.2..2.2, z=-6.1..-4.7) inside the hero brazier base
+      // so its over-bright baked-lightmap top cap never pokes through the soot-blackened hero brazier rim,
+      // while leaving the 3 wall-torch bronze cups (z < -6.1) completely untouched.
+      if (mine.name === 'ramp_bronze') {
+        const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute | undefined;
+        if (posAttr) {
+          let moved = false;
+          for (let i = 0; i < posAttr.count; i++) {
+            const vx = posAttr.getX(i);
+            const vy = posAttr.getY(i);
+            const vz = posAttr.getZ(i);
+            if (vx > 1.2 && vx < 2.22 && vz > -6.1 && vz < -4.7 && vy > -0.4) {
+              posAttr.setXYZ(i, RAMP_BRAZIER.centre[0], RAMP_BRAZIER.centre[1] + 0.28, RAMP_BRAZIER.centre[2]);
+              moved = true;
+            }
+          }
+          if (moved) posAttr.needsUpdate = true;
+        }
+      }
       // Recess the stray protruding near-left iron ring bar (x=-2.25..-2.0, y=0.63..0.66, z=-6.45..-6.35)
       // that otherwise reads as a dark horizontal seam crossing the first two lower-left dart holes.
       if (mine.name === 'ramp_iron') {
