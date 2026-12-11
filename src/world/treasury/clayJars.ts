@@ -93,12 +93,12 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     tiltX: 0.022,
     tiltZ: -0.015,
     phase: 0.4,
-    tintRgb: [0.96, 0.87, 0.74],
-    blushRgb: [0.84, 0.56, 0.39],
-    clothTintRgb: [0.95, 0.91, 0.84],
+    tintRgb: [0.90, 0.85, 0.77],
+    blushRgb: [0.76, 0.65, 0.52],
+    clothTintRgb: [0.85, 0.83, 0.79],
   },
   {
-    // amphora_mid: slightly taller & slimmer waist, warmer kiln-fired terracotta ochre
+    // amphora_mid: slightly taller & slimmer waist, muted weathered dusty terracotta
     heightScale: 1.04,
     radiusScale: 0.95,
     bellyBias: 0.03,
@@ -106,12 +106,12 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     tiltX: -0.018,
     tiltZ: 0.020,
     phase: 2.35,
-    tintRgb: [0.92, 0.72, 0.55],
-    blushRgb: [0.76, 0.45, 0.30],
-    clothTintRgb: [0.90, 0.86, 0.79],
+    tintRgb: [0.84, 0.68, 0.56],
+    blushRgb: [0.68, 0.49, 0.39],
+    clothTintRgb: [0.80, 0.77, 0.72],
   },
   {
-    // amphora_rear: squatter broader belly, cooler dusty ash-buff limestone clay
+    // amphora_rear: squatter broader belly, cooler dusty ash-grey limestone clay
     heightScale: 0.92,
     radiusScale: 1.02,
     bellyBias: -0.025,
@@ -119,9 +119,9 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     tiltX: 0.014,
     tiltZ: 0.018,
     phase: 4.15,
-    tintRgb: [0.83, 0.80, 0.73],
-    blushRgb: [0.72, 0.62, 0.51],
-    clothTintRgb: [0.87, 0.84, 0.78],
+    tintRgb: [0.76, 0.75, 0.72],
+    blushRgb: [0.64, 0.61, 0.56],
+    clothTintRgb: [0.78, 0.77, 0.74],
   },
 ];
 
@@ -375,41 +375,41 @@ export function createClayJarTextures(
       Math.sin(v * Math.PI * 24 + fbmTiled(seed, hClay ^ 0x317, u, v, 3) * 1.4) * 0.20;
     const wheelBand = wheelWave * 0.085;
 
-    // Directional branching kiln hairline fissures (stretched vertically, crisp tapered cracks, zero closed blobs)
-    const crackField1 = fbmTiled(seed, hClay ^ 0x9931, u * 1.6, v * 0.55, 7);
-    const crackField2 = fbmTiled(seed, hClay ^ 0xaa47, u * 2.2 + 0.31, v * 0.8 + 0.17, 10);
-    const crackMask = smoothstep(0.46, 0.72, fbmTiled(seed, hClay ^ 0x77c1, u, v, 3));
+    // Directional branching kiln hairline fissures (bold dark weathered cracks matching S05, zero closed blobs)
+    const crackField1 = fbmTiled(seed, hClay ^ 0x9931, u * 1.4, v * 0.65, 6);
+    const crackField2 = fbmTiled(seed, hClay ^ 0xaa47, u * 2.1 + 0.31, v * 0.85 + 0.17, 9);
+    const crackMask = smoothstep(0.36, 0.64, fbmTiled(seed, hClay ^ 0x77c1, u, v, 3));
     const c1 = Math.abs(crackField1 - 0.5);
     const c2 = Math.abs(crackField2 - 0.5);
-    const crackMain = c1 < 0.0065 ? (1.0 - c1 / 0.0065) * crackMask : 0;
-    const crackBranch = c2 < 0.0048 ? (1.0 - c2 / 0.0048) * crackMask * 0.65 : 0;
+    const crackMain = c1 < 0.0155 ? (1.0 - c1 / 0.0155) * crackMask : 0;
+    const crackBranch = c2 < 0.0105 ? (1.0 - c2 / 0.0105) * crackMask * 0.72 : 0;
     const crack =
       Math.max(crackMain, crackBranch) *
-      smoothstep(0.05, 0.16, v) *
-      (1 - smoothstep(0.82, 0.94, v));
+      smoothstep(0.06, 0.18, v) *
+      (1 - smoothstep(0.80, 0.93, v));
 
     // Pale calcareous desert dust & mineral salt settling in wheel grooves and upper shoulder
     const dustMask =
-      clamp01((fineGrit - 0.46) * 1.7 + Math.max(0, -wheelWave) * 0.35) *
-      (0.32 + 0.48 * smoothstep(0.55, 0.88, v));
-    const footGrime = 1 - smoothstep(0.0, 0.12, v);
-    const temperSpeck = temper > 0.86 ? 18 : temper < 0.12 ? -16 : 0;
+      clamp01((fineGrit - 0.42) * 1.85 + Math.max(0, -wheelWave) * 0.42) *
+      (0.38 + 0.50 * smoothstep(0.50, 0.88, v));
+    const footGrime = 1 - smoothstep(0.0, 0.14, v);
+    const temperSpeck = temper > 0.84 ? 18 : temper < 0.14 ? -18 : 0;
 
     let r: number;
     let g: number;
     let b: number;
 
     if (treatment === 'hand_turned_ovoid' || treatment === 'hand_turned_ovoid_r7') {
-      // Authentic dusty desert ochre-buff & weathered aged terracotta (matching S05, never bright orange)
-      const clayTone = 0.5 + (mottle - 0.5) * 0.58 + (kilnPatch - 0.5) * 0.42;
-      r = 158 + clayTone * 32 + wheelBand * 30 + (fineGrit - 0.5) * 16 + temperSpeck;
-      g = 126 + clayTone * 28 + wheelBand * 25 + (fineGrit - 0.5) * 14 + temperSpeck * 0.85;
-      b = 94 + clayTone * 22 + wheelBand * 18 + (fineGrit - 0.5) * 11 + temperSpeck * 0.7;
+      // Authentic chalky dusty desert buff & weathered matte terracotta (matching S05, never glossy orange)
+      const clayTone = 0.5 + (mottle - 0.5) * 0.55 + (kilnPatch - 0.5) * 0.45;
+      r = 148 + clayTone * 28 + wheelBand * 26 + (fineGrit - 0.5) * 18 + temperSpeck;
+      g = 126 + clayTone * 24 + wheelBand * 22 + (fineGrit - 0.5) * 16 + temperSpeck * 0.88;
+      b = 104 + clayTone * 20 + wheelBand * 18 + (fineGrit - 0.5) * 14 + temperSpeck * 0.76;
 
-      // Pale sandy desert dust settling into throwing grooves
-      r = lerp(r, 194, dustMask * 0.40);
-      g = lerp(g, 174, dustMask * 0.40);
-      b = lerp(b, 140, dustMask * 0.40);
+      // Pale chalky limestone dust settling into throwing grooves and shoulders
+      r = lerp(r, 184, dustMask * 0.46);
+      g = lerp(g, 174, dustMask * 0.46);
+      b = lerp(b, 156, dustMask * 0.46);
     } else {
       // Calcareous pale lime-slip wash weathered away in patches over raw weathered terracotta
       const slipMask = smoothstep(
@@ -428,15 +428,15 @@ export function createClayJarTextures(
       b = lerp(rawB, slipB, slipMask);
     }
 
-    // Darken base foot contact & crisp recessed hairline cracks (R7 softens foot edge to prevent dark solid rim)
-    const grimeFactor = 1 - footGrime * (isR7 ? 0.12 : 0.30);
-    const crackFactor = 1 - crack * 0.62;
+    // Darken base foot contact & crisp recessed hairline cracks
+    const grimeFactor = 1 - footGrime * (isR7 ? 0.18 : 0.32);
+    const crackFactor = 1 - crack * 0.78;
     r = r * grimeFactor * crackFactor;
     g = g * grimeFactor * crackFactor;
     b = b * grimeFactor * crackFactor;
 
-    const bump = clamp01(0.54 + wheelBand * 1.75 + (fineGrit - 0.5) * 0.24 - crack * 0.48);
-    const rough = clamp01(0.87 + (1 - fineGrit) * 0.10 + crack * 0.08 + dustMask * 0.05);
+    const bump = clamp01(0.54 + wheelBand * 1.85 + (fineGrit - 0.5) * 0.26 - crack * 0.52);
+    const rough = clamp01(0.92 + (1 - fineGrit) * 0.06 + crack * 0.06 + dustMask * 0.04);
     return { r, g, b, rough, bump };
   }, 1, 1, tier === 'rough' ? 128 : size, tier === 'rough' ? 128 : size);
 
@@ -543,10 +543,10 @@ export function createClayJarMaterials(textures: {
     map: textures.clay.map,
     roughnessMap: textures.clay.roughnessMap,
     bumpMap: textures.clay.bumpMap,
-    bumpScale: 0.055,
+    bumpScale: 0.068,
     vertexColors: true,
-    roughness: 0.92,
-    metalness: 0.01,
+    roughness: 0.96,
+    metalness: 0.0,
   });
 
   const clothMaterial = new THREE.MeshStandardMaterial({
@@ -555,19 +555,19 @@ export function createClayJarMaterials(textures: {
     map: textures.linen.map,
     roughnessMap: textures.linen.roughnessMap,
     bumpMap: textures.linen.bumpMap,
-    bumpScale: 0.028,
+    bumpScale: 0.032,
     vertexColors: true,
-    roughness: 0.95,
+    roughness: 0.97,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
 
-  // Physically lit sculpted dusty-sand foot collars (replaces flat black decals with settled dust drifts)
+  // Grounded dusty-taupe foot collars (blends cleanly into the limestone flagstones)
   const contactShadowMaterial = new THREE.MeshStandardMaterial({
     name: 'treasury_amphora_dust_drift',
-    color: 0xffffff,
+    color: 0x5c5750,
     vertexColors: true,
-    roughness: 0.97,
+    roughness: 0.98,
     metalness: 0.0,
   });
 
