@@ -1,11 +1,11 @@
 # Quality Round 3 Scoreboard (13 Units)
 
-Updated: Dec 11, 2026, 4:18 AM MT (MEASURED from `quality3/judging` commits).
+Updated: Dec 11, 2026, 4:25 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
-| 1 | Entry Ramp (`ramp`) | **8.4** | 5.0 | `09e3757e` | 3:47 AM | Frame-time PASS (-1.33% at `09e3757e`, look `0d89a53d`); far-door depth; blackened brazier rim |
-| 2 | Blade Bridge (`bridge`) | **8.0** | 5.5 | `3321f96d` | 2:44 AM | Polish toward 9.0: cracked entry ledge/cobwebs/chasm fade; thin orange pit-ledge line; gleaming brass blade hubs |
+| 1 | Blade Bridge (`bridge`) | **8.5** | 5.5 | `db775b91` | 4:25 AM | Polish toward 9.0-9.5: left-wall pulley bracket & corner cobwebs; overhead golden dust shaft; side masonry wear (-1.69% PASS) |
+| 2 | Entry Ramp (`ramp`) | **8.4** | 5.0 | `09e3757e` | 3:47 AM | Frame-time PASS (-1.33% at `09e3757e`, look `0d89a53d`); far-door depth; blackened brazier rim |
 | 3 | Dig Camp (`camp`) | **7.8** | 3.5 | `30cedf6c` | 2:56 AM | Polish toward 8.5-9: cliff horizontal tiling/gap haze; tent canvas folds & jugs; wind-buried pebbles (-14.4% PASS) |
 | 4 | Hands (`hands`) | **7.8** | 6.0 | `7bc0a68d` | 3:06 AM | Polish toward 8.5-9: smoother thumb/knuckle shading; snugger pry-bar collar; sleeve cuff grain (-0.96% PASS) |
 | 5 | Gallery Kings (`kings`) | **7.7** | 6.0 | `68a9e28d` | 2:33 AM | Polish toward 8.5-9: King 3 cheek scratch/crown spikes/robe lattice; King 1 crown patina; plinth-top dark pebbles |
