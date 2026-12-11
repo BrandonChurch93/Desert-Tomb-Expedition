@@ -68,14 +68,18 @@ function dustFallenGold(m: THREE.MeshStandardMaterial): void {
         vec3 _gwp = (modelMatrix * vec4(transformed, 1.0)).xyz;
         float _floorAo = 1.0 - smoothstep(-3.50, -3.22, _gwp.y);
         float _wallAo = 1.0 - smoothstep(-42.25, -41.94, _gwp.z);
-        float _contactAo = clamp(_floorAo * 0.64 + _wallAo * 0.60, 0.0, 0.76);
-        vGoldData = vec4(_vDust, _vTarnish, _vChisel, _contactAo);`);
+        float _bustMask = smoothstep(-2.60, -2.14, _gwp.y);
+        float _keyDot = clamp(dot(_wnGold, normalize(vec3(-0.56, 0.44, 0.70))), 0.0, 1.0);
+        float _k2 = _keyDot * _keyDot;
+        float _vCatch = _bustMask * _k2 * _k2 * _keyDot;
+        float _contactAo = clamp(_floorAo * 0.64 + _wallAo * 0.60 * (1.0 - 0.32 * _vCatch), 0.0, 0.76);
+        vGoldData = vec4(_vDust * (1.0 - 0.55 * _vCatch), _vTarnish * (1.0 - 0.70 * _vCatch), _vChisel + 1.80 * _vCatch, _contactAo);`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec4 vGoldData;')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         float _gDust = vGoldData.x;
         float _gTarnish = vGoldData.y;
-        float _gChisel = vGoldData.z;
+        float _gChisel = min(vGoldData.z, 1.0);
         float _gBurnish = clamp((1.0 - _gTarnish) * (0.55 + 0.45 * _gChisel), 0.0, 1.0);
         roughnessFactor = clamp(mix(0.84, 0.30, _gBurnish) + 0.16 * _gDust + 0.14 * _gTarnish, 0.26, 0.98);
         vec3 _patinaTint = mix(vec3(0.19, 0.15, 0.09), vec3(0.20, 0.23, 0.15), _gTarnish * 0.45);
@@ -86,10 +90,11 @@ function dustFallenGold(m: THREE.MeshStandardMaterial): void {
         float _fl = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
         vec3 _agedBrass = vec3(_fl * 1.24, _fl * 0.94, _fl * 0.40);
         outgoingLight = mix(outgoingLight, _agedBrass, 0.50);
-        outgoingLight *= (0.84 + 0.32 * vGoldData.z);
+        outgoingLight *= (0.84 + 0.32 * min(vGoldData.z, 1.0));
         outgoingLight = mix(outgoingLight, outgoingLight * vec3(0.45, 0.43, 0.31), vGoldData.y * 0.48);
         outgoingLight = mix(outgoingLight, vec3(_fl * 0.84, _fl * 0.78, _fl * 0.64), 0.16 * vGoldData.x);
         outgoingLight *= (1.0 - vGoldData.w);
+        outgoingLight += vec3(0.24, 0.15, 0.036) * max(vGoldData.z - 1.0, 0.0);
         outgoingLight = outgoingLight / (1.0 + outgoingLight * 0.24);
         #include <opaque_fragment>`);
   };
