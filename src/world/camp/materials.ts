@@ -327,23 +327,33 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     opacity: 0.86,
   });
 
-  // Soft radial feathered alpha texture so distant haze wisps never show hard rectangular edges
-  const hazeSize = 32;
-  const hazeRgba = new Uint8Array(hazeSize * hazeSize * 4);
-  for (let y = 0; y < hazeSize; y++) {
-    const ny = (y / (hazeSize - 1)) * 2 - 1;
-    for (let x = 0; x < hazeSize; x++) {
-      const nx = (x / (hazeSize - 1)) * 2 - 1;
-      const r2 = nx * nx + ny * ny;
-      const falloff = r2 >= 1 ? 0 : Math.pow(1 - r2, 2.2);
-      const idx = (y * hazeSize + x) * 4;
-      hazeRgba[idx] = 244;
-      hazeRgba[idx + 1] = 198;
-      hazeRgba[idx + 2] = 132;
-      hazeRgba[idx + 3] = Math.round(falloff * 255);
+  // Wide, wind-streaked golden desert sand-drift veil texture (fades smoothly to zero at all edges — never a round smoke puff)
+  const hazeW = 64;
+  const hazeH = 32;
+  const hazeRgba = new Uint8Array(hazeW * hazeH * 4);
+  for (let y = 0; y < hazeH; y++) {
+    const v = y / (hazeH - 1); // 0 = bottom (dune crest), 1 = top (sky)
+    const ny = v * 2 - 1;
+    // Soft bottom-weighted mist profile that peaks gently near lower-mid height and vanishes cleanly at top & bottom
+    const edgeV = Math.pow(Math.max(0, 1 - ny * ny), 1.75) * (1.18 - 0.58 * v);
+    for (let x = 0; x < hazeW; x++) {
+      const u = x / (hazeW - 1);
+      const nx = u * 2 - 1;
+      const edgeU = Math.pow(Math.max(0, 1 - nx * nx), 1.85);
+      // Gentle wind-blown horizontal dust wisps
+      const streak =
+        0.74 +
+        0.16 * Math.sin(v * Math.PI * 5.0 + u * Math.PI * 2.0) +
+        0.10 * Math.sin(v * Math.PI * 9.0 - u * Math.PI * 3.0);
+      const alpha = Math.min(1, Math.max(0, edgeU * edgeV * streak));
+      const idx = (y * hazeW + x) * 4;
+      hazeRgba[idx] = 248;
+      hazeRgba[idx + 1] = 204;
+      hazeRgba[idx + 2] = 138;
+      hazeRgba[idx + 3] = Math.round(alpha * 255);
     }
   }
-  const hazeTex = new THREE.DataTexture(hazeRgba, hazeSize, hazeSize, THREE.RGBAFormat);
+  const hazeTex = new THREE.DataTexture(hazeRgba, hazeW, hazeH, THREE.RGBAFormat);
   hazeTex.colorSpace = THREE.SRGBColorSpace;
   hazeTex.magFilter = THREE.LinearFilter;
   hazeTex.minFilter = THREE.LinearFilter;
@@ -354,7 +364,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_desert_haze',
     map: hazeTex,
     transparent: true,
-    opacity: 0.18,
+    opacity: 0.13,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
