@@ -298,8 +298,8 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     group.add(mesh);
   }
 
-  // soft translucent haze under the ceiling (smaller footprint reduces overdraw)
-  const hazeGeometry = new THREE.PlaneGeometry(5.2, 5.8);
+  // soft translucent haze under the ceiling (4x4 subdivision prevents single-triangle diagonal clipping when looking up)
+  const hazeGeometry = new THREE.PlaneGeometry(5.2, 5.8, 4, 4);
   hazeGeometry.rotateX(Math.PI / 2); // level, facing down
   const hazeMaterials: THREE.ShaderMaterial[] = [];
   for (const level of BURIAL_HAZE_LEVELS) {

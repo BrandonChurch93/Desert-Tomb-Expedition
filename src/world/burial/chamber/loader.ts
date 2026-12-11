@@ -339,7 +339,8 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
     vaultMatRef = vaultMat;
     disposables.push(vaultMat);
 
-    const segs = 24;
+    const segs = 16;
+    const zSegs = 6;
     const zMin = -112.46;
     const zMax = -105.04;
     const positions: number[] = [];
@@ -351,21 +352,28 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       const theta = t * Math.PI;
       const x = -Math.cos(theta) * 3.10;
       const sinT = Math.sin(theta);
-      // Elliptical barrel-vault arch rising from wall cornice (-0.18) to smooth crown (+0.66, 2 cm below flat panel)
+      // Elliptical barrel-vault arch rising from wall cornice (-0.18) to smooth crown (+0.66, 4 cm below flat panel)
       const y = -0.18 + Math.pow(sinT, 0.72) * 0.84;
-      positions.push(x, y, zMin, x, y, zMax);
-      uvs.push(t * 2.4, 0, t * 2.4, 3.2);
       // Dark smoky midnight haunches at walls (0.38) brightening softly toward cool smoky zenith (1.0)
       const shade = 0.38 + 0.62 * Math.pow(sinT, 1.35);
-      colors.push(shade * 0.92, shade * 0.96, shade * 1.04, shade * 0.92, shade * 0.96, shade * 1.04);
+      for (let j = 0; j <= zSegs; j++) {
+        const tz = j / zSegs;
+        const z = zMin + (zMax - zMin) * tz;
+        positions.push(x, y, z);
+        uvs.push(t * 2.4, tz * 3.2);
+        colors.push(shade * 0.92, shade * 0.96, shade * 1.04);
+      }
     }
+    const stride = zSegs + 1;
     for (let i = 0; i < segs; i++) {
-      const a = i * 2;
-      const b = a + 1;
-      const c = a + 2;
-      const d = a + 3;
-      // Winding so normals point downward/inward into the chamber
-      indices.push(a, c, b, b, c, d);
+      for (let j = 0; j < zSegs; j++) {
+        const a = i * stride + j;
+        const b = a + 1;
+        const c = (i + 1) * stride + j;
+        const d = c + 1;
+        // Winding so normals point downward/inward into the chamber
+        indices.push(a, c, b, b, c, d);
+      }
     }
     const vaultGeo = new THREE.BufferGeometry();
     vaultGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
