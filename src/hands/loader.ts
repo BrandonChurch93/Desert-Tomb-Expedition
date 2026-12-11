@@ -315,11 +315,17 @@ function shapeWristCuffHem(geometry: THREE.BufferGeometry): void {
 function applyWristCuffOcclusion(
   geometry: THREE.BufferGeometry,
   kind: 'skin' | 'cuff_opening' | 'cuff_sleeve',
+  side?: HandSide,
 ): void {
   const pos = geometry.getAttribute('position');
   if (!pos) return;
+  const nrm = geometry.getAttribute('normal');
   const vCount = pos.count;
   const colors = new Float32Array(vCount * 3);
+  // Flame-side rim direction for left (torch) hand: upper-front toward the torch head (+Y, -Z, slight +X medial)
+  const fx = 0.18, fy = 0.78, fz = -0.60;
+  const fLen = Math.hypot(fx, fy, fz);
+  const fdx = fx / fLen, fdy = fy / fLen, fdz = fz / fLen;
   for (let i = 0; i < vCount; i++) {
     const z = pos.getZ(i);
     let r = 1.0, g = 1.0, b = 1.0;
@@ -330,6 +336,18 @@ function applyWristCuffOcclusion(
       r = 1.0 - 0.68 * s;
       g = 1.0 - 0.74 * s;
       b = 1.0 - 0.78 * s;
+      // Q3 Trial 23: warm amber-orange rim bounce on the flame-facing upper-front side of the torch hand
+      if (side === 'left' && nrm) {
+        const nd = Math.max(0, nrm.getX(i) * fdx + nrm.getY(i) * fdy + nrm.getZ(i) * fdz);
+        const nt = Math.max(0, Math.min(1, (nd - 0.16) / 0.64));
+        const ns = nt * nt * (3 - 2 * nt);
+        const dt = Math.max(0, Math.min(1, (0.032 - z) / 0.105));
+        const ds = dt * dt * (3 - 2 * dt);
+        const rim = ns * ds * (1.0 - s * 0.72);
+        r *= 1.0 + 0.72 * rim;
+        g *= 1.0 + 0.24 * rim;
+        b *= 1.0 - 0.44 * rim;
+      }
     } else if (kind === 'cuff_opening') {
       // Recessed interior lip shadow right at the front cuff opening edge (z = 0.020..0.030 m) + rear overlap tuck
       const tFront = Math.max(0, Math.min(1, (0.030 - z) / 0.010));
@@ -401,7 +419,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       } else {
         obj.material = pbr.material;
         smoothSkinNormals(obj.geometry, 2, 0.45);
-        applyWristCuffOcclusion(obj.geometry, 'skin');
+        applyWristCuffOcclusion(obj.geometry, 'skin', side);
       }
       obj.castShadow = true;
       // Avoid low-res world shadow-map blotches & stair-stepped stripes across first-person hands and sleeve cuffs
