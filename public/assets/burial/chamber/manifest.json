@@ -111,7 +111,7 @@
   },
   "totals": {
     "triangles": 5148,
-    "bytes": 10739898,
+    "bytes": 9558554,
     "megabytes": 13.444
   },
   "files": [
@@ -163,22 +163,22 @@
     {
       "path": "public/assets/burial/chamber/burial_stone_albedo.png",
       "kind": "albedo",
-      "bytes": 1196706,
-      "sha256": "ddf1a6b48cb8bb0b51e1b82398f0e71cd98d040a0708193e6b734565a6a64574",
+      "bytes": 346800,
+      "sha256": "54e5571dc108a21242fb6588663b8d6188f25c145853632bb68d4253d2d5470d",
       "material": "burial_stone"
     },
     {
       "path": "public/assets/burial/chamber/burial_stone_normal.png",
       "kind": "normal",
-      "bytes": 807455,
-      "sha256": "fd60ef63c788fbcd3994636f337df117df14407995190d4579227fa7e85ee287",
+      "bytes": 710659,
+      "sha256": "1004713977f2819ec3194c11e2083f1f505684dd8d74db4de3502d607fca77e2",
       "material": "burial_stone"
     },
     {
       "path": "public/assets/burial/chamber/burial_stone_orm.png",
       "kind": "orm",
-      "bytes": 379089,
-      "sha256": "f58dd9ee6b1d8dec0facce393ca38bff2a0f5263586dca8f6d94d646af9ee0f6",
+      "bytes": 144447,
+      "sha256": "d15bafcf5175ac2c37fd6f2be039589733dfccfede8cbc45d690a1594b4af44d",
       "material": "burial_stone"
     },
     {
