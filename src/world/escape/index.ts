@@ -34,6 +34,7 @@ import {
   ESCAPE_NIGHT_THRESHOLD,
   EscapeNightAtmosphereController,
 } from './nightSky';
+import { EscapeGalleryCollapseController } from './galleryCollapseFx';
 
 const DEG2RAD = Math.PI / 180;
 const SHIMMER_STREAM = hashString('escape.daylight.shimmer');
@@ -167,6 +168,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const lights: THREE.Light[] = [rescueSpotLight, moonLight];
   const nightAtmosphere = new EscapeNightAtmosphereController(seed);
+  const galleryCollapseFx = new EscapeGalleryCollapseController(seed);
 
   // Mutable deterministic animation state
   let progress = clamp01(options.initialProgress ?? 0.5);
@@ -284,6 +286,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     // 9. Exterior night transition (SR4 13a / 13b): starry night sky, cool moonlight, warm camp lamp pool
     const isNightExterior = active && progress >= ESCAPE_NIGHT_THRESHOLD;
     nightAtmosphere.apply(group, isNightExterior);
+    galleryCollapseFx.apply(group, active, progress);
     if (isNightExterior) {
       moonLight.color.setHex(ESCAPE_NIGHT_SPEC.moonColorHex);
       moonLight.intensity = ESCAPE_NIGHT_SPEC.moonIntensity;
@@ -379,6 +382,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   const dispose = (): void => {
     disposed = true;
     nightAtmosphere.dispose();
+    galleryCollapseFx.dispose();
     for (const h of heroDisposables) h.dispose();
     heroDisposables.length = 0;
     for (const d of geom.disposables) d.dispose();
