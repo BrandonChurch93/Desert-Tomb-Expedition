@@ -21,9 +21,9 @@ export interface BurialTrenchFireRow {
 
 /** The three fires of the layout: the channel along the back wall and the two short troughs by the step. */
 export const BURIAL_TRENCH_FIRE_ROWS: readonly BurialTrenchFireRow[] = [
-  { id: 'back', from: [-2.95, -3.19, -112.25], to: [2.95, -3.19, -112.25], perMetre: 10, height: [0.42, 0.78], radius: [0.085, 0.135] },
-  { id: 'left', from: [-0.812, -3.19, -107.38], to: [-0.812, -3.19, -105.62], perMetre: 11, height: [0.36, 0.64], radius: [0.07, 0.11] },
-  { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 11, height: [0.36, 0.64], radius: [0.07, 0.11] },
+  { id: 'back', from: [-2.95, -3.19, -112.25], to: [2.95, -3.19, -112.25], perMetre: 11, height: [0.56, 0.84], radius: [0.105, 0.165] },
+  { id: 'left', from: [-0.812, -3.19, -107.38], to: [-0.812, -3.19, -105.62], perMetre: 11, height: [0.38, 0.66], radius: [0.072, 0.112] },
+  { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 11, height: [0.38, 0.66], radius: [0.072, 0.112] },
 ];
 
 /** CHOSEN: the haze sheet's height (under the ceiling at +0.7) and its greatest strength (1 sheet keeps overdraw low). */
@@ -165,27 +165,33 @@ const SMOKE_VEIL_FRAG = /* glsl */ `
   varying vec2 vUv;
   void main() {
     vec2 c = (vUv - 0.5) * 2.0;
-    float edgeX = 1.0 - smoothstep(0.10, 0.88, abs(c.x));
-    float edgeY = smoothstep(0.04, 0.28, vUv.y) * (1.0 - smoothstep(0.74, 0.98, vUv.y));
-    float fall = edgeX * edgeY;
-    if (fall < 0.005) discard;
+    // Cubic edge feathering reaching 0.0 well inside all four borders -> zero visible card edge
+    float ex = 1.0 - smoothstep(0.18, 0.92, abs(c.x));
+    float ey = smoothstep(0.04, 0.28, vUv.y) * (1.0 - smoothstep(0.68, 0.96, vUv.y));
+    float fall = ex * ex * ey;
+    if (fall < 0.004) discard;
 
-    float t = uPhase * 0.16;
-    float px = vUv.x * 5.2;
-    float py = vUv.y * 3.4 - t * 0.4;
-    float n1 = sin(px * 1.6 + cos(py * 2.1)) * cos(py * 1.5);
-    float n2 = sin(px * 3.5 - py * 2.9 + t * 0.5) * 0.45;
-    float billow = clamp(0.62 + 0.28 * n1 + 0.18 * n2, 0.15, 1.18);
+    float t = uPhase * 0.14;
+    float px = vUv.x * 6.8;
+    float py = vUv.y * 4.2 - t * 0.35;
+    // Multi-lobed turbulent billowing cumulus puffs
+    float n1 = sin(px * 1.45 + cos(py * 1.9 + 0.7)) * cos(py * 1.35 - sin(px * 0.85));
+    float n2 = sin(px * 3.1 - py * 2.7 + t * 0.45) * 0.52;
+    float n3 = cos(px * 5.7 + py * 4.9 - t * 0.30) * 0.26;
+    float billow = smoothstep(-0.35, 0.95, 0.42 + 0.48 * n1 + 0.32 * n2 + 0.18 * n3);
 
-    // Warm firelit amber smoke rising from the rear trench into thick luminous blue-white clouds under the vault (S10)
-    float upper = smoothstep(0.22, 0.68, vUv.y);
-    float centerGlow = (1.0 - smoothstep(0.0, 0.78, abs(c.x))) * smoothstep(0.32, 0.92, vUv.y);
-    vec3 col = mix(vec3(0.64, 0.38, 0.16), vec3(0.38, 0.52, 0.72), upper);
-    col = mix(col, vec3(0.72, 0.82, 0.94), centerGlow * 0.58);
+    // Warm firelit amber-ochre smoke rising from the rear trench into thick luminous blue-white vault clouds (S10)
+    float upper = smoothstep(0.18, 0.62, vUv.y);
+    float centerMoon = (1.0 - smoothstep(0.0, 0.82, abs(c.x))) * smoothstep(0.30, 0.88, vUv.y);
+    vec3 warmSmoke = vec3(0.62, 0.35, 0.14);
+    vec3 slateSmoke = vec3(0.32, 0.44, 0.62);
+    vec3 moonCloud = vec3(0.76, 0.84, 0.94);
+    vec3 col = mix(warmSmoke, slateSmoke, upper);
+    col = mix(col, moonCloud, centerMoon * 0.68);
 
-    float alpha = fall * billow * uStrength * (0.75 + 0.55 * centerGlow);
-    if (alpha < 0.005) discard;
-    gl_FragColor = vec4(col, alpha);
+    float alpha = fall * billow * uStrength * (0.72 + 0.68 * centerMoon);
+    if (alpha < 0.004) discard;
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.82));
   }
 `;
 
@@ -277,10 +283,12 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     mesh.userData = { kind: 'fire', unit: 'burial', areaId: '8', lightGroup: 'fires', isStandIn: false, standin: false };
     tongues.forEach((t, i) => {
       q.setFromAxisAngle(up, t.turn);
+      const isBackRow = t.position[2] < -111.5;
+      const rowHeightBoost = isBackRow ? 1.48 : 1.05;
       m4.compose(
         new THREE.Vector3(t.position[0], t.position[1], t.position[2]),
         q,
-        new THREE.Vector3(t.radius * layer.scale, t.height * layer.heightScale, t.radius * layer.scale),
+        new THREE.Vector3(t.radius * layer.scale, t.height * layer.heightScale * rowHeightBoost, t.radius * layer.scale),
       );
       mesh.setMatrixAt(i, m4);
     });
@@ -315,14 +323,14 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     group.add(mesh);
   }
 
-  // Single rising billowing smoke cloud veil in the upper rear vault (S10 smoky blue-white clouds, minimal overdraw)
-  const veilGeometry = new THREE.PlaneGeometry(3.2, 1.5);
+  // Single wide seamless billowing smoke cloud veil across the upper rear vault (S10 smoky blue-white clouds)
+  const veilGeometry = new THREE.PlaneGeometry(5.6, 2.55);
   const veilMat = new THREE.ShaderMaterial({
     vertexShader: HAZE_VERT,
     fragmentShader: SMOKE_VEIL_FRAG,
     uniforms: {
       uPhase: { value: 0 },
-      uStrength: { value: 0.46 },
+      uStrength: { value: 0.64 },
     },
     transparent: true,
     depthWrite: false,
@@ -331,7 +339,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
   const veilMaterials: THREE.ShaderMaterial[] = [veilMat];
   const veilMesh = new THREE.Mesh(veilGeometry, veilMat);
   veilMesh.name = 'burial_chamber_smoke_veil';
-  veilMesh.position.set(0, -0.56, -111.55);
+  veilMesh.position.set(0, -0.58, -111.78);
   veilMesh.renderOrder = 5;
   veilMesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
   group.add(veilMesh);

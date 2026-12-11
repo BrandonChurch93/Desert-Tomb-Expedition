@@ -232,12 +232,12 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
     for (const m of materials.values()) m.lightMapIntensity = v;
     const starMat = materials.get('burial_star');
     if (starMat) {
-      starMat.emissive.setHex(lit ? 0x3b65b4 : 0x000000);
-      starMat.emissiveIntensity = lit ? 0.52 : 0;
+      starMat.emissive.setHex(lit ? 0x264480 : 0x000000);
+      starMat.emissiveIntensity = lit ? 0.42 : 0;
     }
     if (vaultMatRef) {
-      vaultMatRef.emissive.setHex(lit ? 0x3b65b4 : 0x000000);
-      vaultMatRef.emissiveIntensity = lit ? 0.48 : 0;
+      vaultMatRef.emissive.setHex(lit ? 0x223c74 : 0x000000);
+      vaultMatRef.emissiveIntensity = lit ? 0.38 : 0;
     }
   };
   setFiresLit(options.lit ?? false);
@@ -325,7 +325,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
   if (starBase) {
     const vaultMat = new THREE.MeshLambertMaterial({
       name: 'burial_star_vault_cove',
-      color: new THREE.Color(0x6c92c8),
+      color: new THREE.Color(0x3a568a),
       map: starBase.map,
       side: THREE.FrontSide,
     });
