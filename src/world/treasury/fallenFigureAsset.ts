@@ -45,22 +45,29 @@ function triangleCount(g: THREE.BufferGeometry): number {
   return pos ? pos.count / 3 : 0;
 }
 
-/** Fixed world-up dust: a less mirror-like gold on shoulders and upturned pleats.
- * The existing hammered maps remain shared. No extra light, texture, batch or time input. */
+/** Fixed world-up dust & aged antique brass patina: knocks back glossy orange-copper sheen
+ * into dusted, tarnished tomb metal matching SR2 05. No extra light, texture, batch or time input. */
 function dustFallenGold(m: THREE.MeshStandardMaterial): void {
   m.onBeforeCompile = shader => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying float vGoldDust;')
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         float upGold = normalize(mat3(modelMatrix) * objectNormal).y;
-        float brokenGold = 0.87 + 0.13 * sin(position.y*26.0 + position.z*19.0) * sin(position.x*31.0 - position.z*13.0);
-        vGoldDust = smoothstep(-0.20, 0.80, upGold) * brokenGold;`);
+        float brokenGold = 0.84 + 0.16 * sin(position.y*26.0 + position.z*19.0) * sin(position.x*31.0 - position.z*13.0);
+        vGoldDust = smoothstep(-0.25, 0.75, upGold) * brokenGold;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vGoldDust;')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = min(1.0, max(0.285, roughnessFactor) + 0.25 * vGoldDust);
-        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(0.29,0.225,0.135),0.23 * vGoldDust);`)
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - 0.30 * vGoldDust;');
+        roughnessFactor = min(1.0, max(0.42, roughnessFactor) + 0.30 * vGoldDust);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.27, 0.21), 0.32 * vGoldDust);`)
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - 0.52 * vGoldDust;')
+      .replace('#include <opaque_fragment>', `
+        float _fl = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+        vec3 _agedBrass = vec3(_fl * 1.18, _fl * 0.90, _fl * 0.42);
+        outgoingLight = mix(outgoingLight, _agedBrass, 0.58);
+        outgoingLight = mix(outgoingLight, vec3(_fl * 0.86, _fl * 0.80, _fl * 0.66), 0.20 * vGoldDust);
+        outgoingLight = outgoingLight / (1.0 + outgoingLight * 0.28);
+        #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'treasury-fallen-gold-dust-v1';
   m.needsUpdate = true;
@@ -117,7 +124,7 @@ export async function attachTreasuryFallenFigure(
     return null;
   }
 
-  // Localized antique yellow-gold finish tuned to match adjacent yellow vessels under existing room light.
+  // Localized aged, dusted antique brass/gold finish tuned to SR2 05 under existing room light.
   const isRough = tier === 'rough';
   const material = new THREE.MeshStandardMaterial({
     name: `${TREASURY_FALLEN_FIGURE_ID}_antique_gold`,
@@ -125,9 +132,9 @@ export async function attachTreasuryFallenFigure(
     roughnessMap: isRough ? null : atlas.hammeredGold.roughnessMap,
     bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
     bumpScale: 0.024,
-    color: new THREE.Color('#dedcb5'),
-    roughness: 0.65,
-    metalness: 0.62,
+    color: new THREE.Color('#c8b478'),
+    roughness: 0.56,
+    metalness: 0.72,
     vertexColors: hasVertexColors,
   });
 
