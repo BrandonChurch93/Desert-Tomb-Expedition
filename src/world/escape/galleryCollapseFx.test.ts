@@ -22,12 +22,14 @@ describe('EscapeGalleryCollapseController (rear gallery torches & firelight)', (
     const ctrl = new EscapeGalleryCollapseController(42);
 
     // 1. Mid-escape interior collapse (escape.s12: progress = 0.55)
+    // Leaves dynamic PointLights off (zero extra PBR light cost) and mounts flames + merged wall glow
     ctrl.apply(escapeAnchor, true, 0.55);
-    expect(torchL9.visible).toBe(true);
-    expect(torchL9.intensity).toBeGreaterThanOrEqual(4.0);
-    expect(torchR8.visible).toBe(true);
-    expect(torchR8.intensity).toBeGreaterThanOrEqual(4.0);
+    expect(torchL9.visible).toBe(false);
+    expect(torchL9.intensity).toBe(0);
+    expect(torchR8.visible).toBe(false);
+    expect(torchR8.intensity).toBe(0);
     expect(scene.getObjectByName('escape_gallery_collapse_fx')).toBeDefined();
+    expect(scene.getObjectByName('escape_torch_wall_glow')).toBeDefined();
 
     // 2. Exterior night phase (escape.s13a: progress = 0.92) -> torches & flames restored
     ctrl.apply(escapeAnchor, true, 0.92);

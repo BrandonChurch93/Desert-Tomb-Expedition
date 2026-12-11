@@ -1,14 +1,14 @@
 /**
- * Gallery collapse rear wall torches & firelight for Escape (SR3 12).
+ * Gallery collapse rear wall torches & warm firelight glow for Escape (SR3 12).
  *
  * Mounted directly on the ancestor `THREE.Scene` ONLY during active interior
  * gallery collapse (`active && 0.05 < progress < 0.85`), and restored cleanly
  * whenever inactive or outside that range so all pre-escape gallery, scorpion,
  * and exterior views stay byte-identical:
- * - Relights 4 staggered rear gallery wall torch PointLights (pillars 6..9)
- *   so the walls, painted columns, and gilded kings glow with warm firelight.
  * - Places warm additive flame sprites at each rear bronze sconce bowl
  *   (pillars 5..9, left & right).
+ * - Projects warm firelight wall-wash & sconce-halo pools via a single merged
+ *   additive mesh (zero extra dynamic PointLights, avoiding PBR fragment cost).
  */
 
 import * as THREE from 'three';
@@ -19,13 +19,6 @@ const GALLERY_REAR_TORCH_Z: ReadonlyArray<{ pillar: number; z: number }> = [
   { pillar: 7, z: -94.85 },
   { pillar: 8, z: -98.35 },
   { pillar: 9, z: -101.85 },
-];
-
-const GALLERY_REAR_TORCH_LIGHTS: ReadonlyArray<{ side: 'left' | 'right'; pillar: number }> = [
-  { side: 'left', pillar: 9 },
-  { side: 'right', pillar: 8 },
-  { side: 'left', pillar: 7 },
-  { side: 'right', pillar: 6 },
 ];
 
 function findAncestorScene(obj: THREE.Object3D): THREE.Scene | null {
@@ -71,19 +64,101 @@ function createTorchFlameTexture(): THREE.Texture | null {
   return tex;
 }
 
-interface SavedTorchLight {
-  light: THREE.PointLight;
-  intensity: number;
-  visible: boolean;
+function createWallGlowTexture(): THREE.Texture | null {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return null;
+  }
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, size, size);
+  const cx = size * 0.5;
+  const cy = size * 0.52;
+  const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, size * 0.48);
+  g.addColorStop(0.0, 'rgba(255, 220, 135, 0.72)');
+  g.addColorStop(0.28, 'rgba(255, 172, 76, 0.42)');
+  g.addColorStop(0.60, 'rgba(225, 118, 36, 0.16)');
+  g.addColorStop(1.0, 'rgba(150, 58, 8, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Builds a single merged BufferGeometry containing:
+ * - 10 warm wall-wash quads hugging the left/right gallery walls behind each rear sconce
+ * - 10 corridor-facing sconce bloom halos
+ * All rendered in 1 draw call with 0 dynamic PointLights.
+ */
+function buildMergedWallGlowGeometry(): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  let vertOffset = 0;
+
+  const pushQuad = (
+    cx: number,
+    cy: number,
+    cz: number,
+    ux: number,
+    uy: number,
+    uz: number,
+    vx: number,
+    vy: number,
+    vz: number,
+  ) => {
+    positions.push(
+      cx - ux - vx, cy - uy - vy, cz - uz - vz,
+      cx + ux - vx, cy + uy - vy, cz + uz - vz,
+      cx + ux + vx, cy + uy + vy, cz + uz + vz,
+      cx - ux + vx, cy - uy + vy, cz - uz + vz,
+    );
+    uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
+    indices.push(
+      vertOffset, vertOffset + 1, vertOffset + 2,
+      vertOffset, vertOffset + 2, vertOffset + 3,
+    );
+    vertOffset += 4;
+  };
+
+  for (const entry of GALLERY_REAR_TORCH_Z) {
+    for (const side of [-1, 1] as const) {
+      // Wall-wash pool parallel to side wall (X = +/- 3.50, 3.0m wide in Z, 2.8m tall in Y)
+      pushQuad(
+        side * 3.50, -0.78, entry.z,
+        0, 0, 1.50,
+        0, 1.40, 0,
+      );
+      // Corridor-facing soft sconce halo (facing Z) around the flame bowl
+      pushQuad(
+        side * 3.34, -0.88, entry.z,
+        0.85, 0, 0,
+        0, 0.90, 0,
+      );
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  return geo;
 }
 
 interface SavedCollapseState {
   scene: THREE.Scene;
-  savedTorchLights: SavedTorchLight[];
 }
 
 /**
- * Stateful controller for rear gallery wall torches & firelight during active
+ * Stateful controller for rear gallery wall torches & firelight glow during active
  * interior escape collapse (`0.05 < progress < 0.85`).
  */
 export class EscapeGalleryCollapseController {
@@ -128,6 +203,25 @@ export class EscapeGalleryCollapseController {
       }
     }
 
+    const glowTex = createWallGlowTexture();
+    if (glowTex) this.disposables.push(glowTex);
+    const glowMat = new THREE.MeshBasicMaterial({
+      color: 0xffbc68,
+      ...(glowTex ? { map: glowTex } : {}),
+      transparent: true,
+      opacity: 0.30,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+    this.disposables.push(glowMat);
+
+    const glowGeo = buildMergedWallGlowGeometry();
+    this.disposables.push(glowGeo);
+    const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+    glowMesh.name = 'escape_torch_wall_glow';
+    group.add(glowMesh);
+
     this.fxGroup = group;
     return group;
   }
@@ -147,21 +241,7 @@ export class EscapeGalleryCollapseController {
     if (!scene) return;
 
     if (!this.saved) {
-      const savedTorchLights: SavedTorchLight[] = [];
-      for (const entry of GALLERY_REAR_TORCH_LIGHTS) {
-        const obj = scene.getObjectByName(`gallery_torch_light_${entry.side}_${entry.pillar}`);
-        if (obj instanceof THREE.PointLight) {
-          savedTorchLights.push({
-            light: obj,
-            intensity: obj.intensity,
-            visible: obj.visible,
-          });
-        }
-      }
-      this.saved = {
-        scene,
-        savedTorchLights,
-      };
+      this.saved = { scene };
     }
 
     const fx = this.ensureFxGroup();
@@ -169,10 +249,6 @@ export class EscapeGalleryCollapseController {
       scene.add(fx);
     }
     fx.visible = true;
-    for (const t of this.saved.savedTorchLights) {
-      t.light.visible = true;
-      t.light.intensity = Math.max(t.intensity, 4.2);
-    }
     this.collapseFxApplied = true;
   }
 
@@ -182,10 +258,6 @@ export class EscapeGalleryCollapseController {
       return;
     }
     const s = this.saved;
-    for (const t of s.savedTorchLights) {
-      t.light.intensity = t.intensity;
-      t.light.visible = t.visible;
-    }
     if (this.fxGroup && this.fxGroup.parent === s.scene) {
       s.scene.remove(this.fxGroup);
     }
