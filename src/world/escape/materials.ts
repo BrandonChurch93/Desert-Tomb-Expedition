@@ -110,7 +110,7 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
   const dustHazeSheet = new THREE.MeshBasicMaterial({
     name: 'escape_dust_haze_sheet',
     map: atlas.dustHaze,
-    color: 0xe6c893,
+    color: 0xf4dfb4,
     transparent: true,
     opacity: 0.34,
     side: THREE.DoubleSide,

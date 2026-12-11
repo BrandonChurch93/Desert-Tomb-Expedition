@@ -531,13 +531,14 @@ function buildFallingCeilingChunks(
 
   // Resting shattered painted-star ceiling chunks embedded in the Area 7 sand floor (SR3 12)
   const restingChunks: Array<[number, number, number, number, number, number, number, number, number]> = [
-    [1.75, -2.56, -98.8, 0.88, 0.65, 0.82, 0.42, 0.65, -0.35],
+    [1.75, -2.54, -98.8, 0.88, 0.65, 0.82, 1.92, -0.35, 0.25],
     [-1.70, -2.58, -97.6, 0.82, 0.62, 0.78, -0.32, 1.10, 0.48],
     [1.30, -2.60, -95.8, 0.78, 0.58, 0.75, 0.55, -0.40, 0.28],
     [-1.95, -2.58, -100.2, 0.72, 0.55, 0.70, 0.25, 0.85, -0.52],
   ];
 
-  // Hero mid-air falling starry-ceiling chunks tuned to tumble cleanly through the s12 aisle (SR3 12)
+  // Hero mid-air falling starry-ceiling chunks tuned so their indigo-blue starry plaster (-Y) face
+  // and fractured limestone sides tumble toward the s12 camera (SR3 12)
   const heroFallingChunks: Array<{
     x: number;
     z: number;
@@ -548,9 +549,9 @@ function buildFallingCeilingChunks(
     rotY: number;
     rotZ: number;
   }> = [
-    { x: -1.15, z: -98.2, scale: 1.48, phase: 0.38, speed: 0.36, rotX: 0.75, rotY: 0.35, rotZ: -0.42 },
-    { x: 0.95, z: -96.2, scale: 1.42, phase: 0.22, speed: 0.34, rotX: 0.92, rotY: -0.45, rotZ: 0.36 },
-    { x: -1.75, z: -96.8, scale: 1.32, phase: 0.56, speed: 0.32, rotX: 0.62, rotY: 0.52, rotZ: -0.58 },
+    { x: -1.15, z: -98.2, scale: 1.48, phase: 0.38, speed: 0.36, rotX: -1.595, rotY: -1.53, rotZ: -0.02 },
+    { x: 0.95, z: -96.2, scale: 1.42, phase: 0.22, speed: 0.34, rotX: -1.535, rotY: -2.23, rotZ: 0.65 },
+    { x: -1.75, z: -96.8, scale: 1.32, phase: 0.56, speed: 0.32, rotX: -1.665, rotY: -1.43, rotZ: -0.12 },
   ];
 
   const seeds: FallingPieceSeed[] = [];
@@ -640,14 +641,27 @@ function buildFallingRubbleBlocks(
   mesh.name = 'escape_falling_rubble_blocks';
   tagMesh(mesh, 'falling_rubble_blocks');
 
-  // Shattered sandstone floor slabs & broken rubble clusters resting on the Area 7 floor (SR3 12)
+  // Shattered sandstone floor slabs, immediate-foreground cracked flagstones & small pebbles (SR3 12)
   const restingSlabs: Array<[number, number, number, number, number, number, number, number, number]> = [
+    // Mid-aisle shattered slabs
     [1.95, -2.62, -100.6, 1.05, 0.24, 0.85, -0.14, -0.45, 0.24],
     [-2.05, -2.63, -100.4, 0.95, 0.22, 0.80, 0.16, 0.35, -0.20],
     [2.30, -2.59, -98.6, 1.00, 0.28, 0.82, 0.26, 0.80, -0.32],
     [-1.45, -2.64, -98.8, 0.90, 0.22, 0.78, -0.12, 0.20, 0.16],
     [1.65, -2.60, -96.8, 0.95, 0.26, 0.80, 0.22, -0.60, 0.20],
     [-1.60, -2.62, -95.4, 0.92, 0.24, 0.78, 0.18, -0.50, -0.22],
+    // Immediate foreground cracked flagstone joints half-buried in the bottom sand strip (z = -103.0..-101.2)
+    [-1.42, -2.715, -102.6, 1.16, 0.13, 0.88, 0.06, 0.24, -0.05],
+    [-0.08, -2.720, -102.5, 1.24, 0.12, 0.84, -0.05, -0.14, 0.04],
+    [1.48, -2.712, -102.5, 1.12, 0.13, 0.86, 0.05, 0.31, -0.06],
+    [-0.78, -2.718, -101.5, 1.06, 0.12, 0.80, -0.04, -0.26, 0.05],
+    [0.86, -2.716, -101.4, 1.02, 0.12, 0.82, 0.05, 0.18, -0.05],
+    // Small angular limestone rubble pebbles tucked into the foreground sand
+    [-2.05, -2.685, -102.2, 0.24, 0.22, 0.20, 0.42, 0.85, -0.36],
+    [-0.74, -2.690, -102.9, 0.20, 0.18, 0.18, -0.38, 1.25, 0.32],
+    [0.68, -2.688, -102.8, 0.22, 0.20, 0.19, 0.35, -0.90, 0.28],
+    [2.08, -2.680, -101.9, 0.26, 0.22, 0.22, -0.44, 0.55, -0.34],
+    [0.22, -2.692, -101.8, 0.18, 0.16, 0.17, 0.30, -1.35, -0.28],
   ];
 
   // Keep central sprint aisle (|x| < 1.0) mostly clear for resting pieces while rubble falls along flanks
