@@ -1447,50 +1447,80 @@ export function buildDesertHazeGeometry(
     },
   ]);
 
-  // Radiant upper-right golden sunset burst & fanning volumetric sunbeam rays radiating outward from a single sun origin on the far upper-right edge (S01)
+  // Radiant upper-right golden sunset bloom & sweeping diagonal golden-hour shafts (S01)
+  // Uses a single shared beamTex: u in [0..0.48] = radial solar bloom, u in [0.52..1.0] = crepuscular shafts.
+  const remapU = (geo: THREE.BufferGeometry, uMin: number, uMax: number): THREE.BufferGeometry => {
+    const uv = geo.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) {
+      uv.setX(i, uMin + uv.getX(i) * (uMax - uMin));
+    }
+    uv.needsUpdate = true;
+    return geo;
+  };
+
   const beamParts: GeometryPart[] = [];
-  const sunOriginX = 28.2;
-  const sunOriginY = 7.1;
-  const sunOriginZ = 35.2;
-  const sunFaceYaw = 0.44;
+  // Positioned right in the upper-right sky notch above the right cliff shoulder (visible in camp.test & walk view)
+  const sunOriginX = 25.55;
+  const sunOriginY = 4.05;
+  const sunOriginZ = 36.2;
+  const sunFaceYaw = 0.50;
 
-  // Broad overlapping golden atmospheric sun-burst bloom quads centered at the upper-right sun origin
-  const haloSpecs: Array<{ w: number; h: number; dz: number; rz: number }> = [
-    { w: 20.0, h: 17.5, dz: 0.0, rz: -0.45 },
-    { w: 12.5, h: 11.5, dz: 0.14, rz: 0.08 },
-  ];
-  for (const halo of haloSpecs) {
-    beamParts.push({
-      geometry: new THREE.PlaneGeometry(halo.w, halo.h, 1, 1),
-      matrix: makeTransform(sunOriginX, sunOriginY, sunOriginZ + halo.dz, 0, sunFaceYaw, halo.rz),
-    });
-  }
+  // Single compact radiant sunset bloom quad (core + corona baked into left half of beamTex; minimizes overdraw)
+  beamParts.push({
+    geometry: remapU(new THREE.PlaneGeometry(12.2, 11.2, 1, 1), 0.0, 0.48),
+    matrix: makeTransform(sunOriginX, sunOriginY, sunOriginZ, 0, sunFaceYaw, -0.18),
+  });
 
-  // Broad softly-overlapping atmospheric crepuscular fans radiating from sunOrigin across the right cliffs & dunes
-  // (wide feathered overlap eliminates hard "flat stripe" bands while preserving S01's radiant sunset shafts)
+  // Sweeping diagonal golden-hour shafts radiating from the upper-right sun across right cliffs & far dune
+  // Sleeker widths keep rays crisp like S01 while minimizing transparent fill-rate overdraw.
   const raySpecs: Array<{ wTop: number; wBot: number; len: number; rz: number; dz: number }> = [
-    { wTop: 2.6, wBot: 7.4, len: 16.5, rz: -0.34, dz: 0.28 },
-    { wTop: 3.1, wBot: 8.8, len: 18.5, rz: -0.66, dz: 0.22 },
-    { wTop: 3.4, wBot: 9.4, len: 19.5, rz: -0.96, dz: 0.16 },
-    { wTop: 3.0, wBot: 8.2, len: 18.0, rz: -1.24, dz: 0.10 },
-    { wTop: 2.4, wBot: 6.6, len: 15.5, rz: -1.48, dz: 0.04 },
+    { wTop: 1.5, wBot: 4.8, len: 16.0, rz: -0.34, dz: 0.24 },
+    { wTop: 1.8, wBot: 5.6, len: 18.8, rz: -0.66, dz: 0.18 },
+    { wTop: 1.9, wBot: 5.8, len: 19.5, rz: -0.98, dz: 0.12 },
+    { wTop: 1.6, wBot: 5.0, len: 17.5, rz: -1.30, dz: 0.06 },
   ];
-  const activeRays = tier === 'film' ? raySpecs : raySpecs.slice(0, 4);
+  const activeRays = tier === 'film' ? raySpecs : raySpecs.slice(0, 3);
   for (const r of activeRays) {
-    const rayGeo = new THREE.PlaneGeometry(1, r.len, 1, 1);
+    const rayGeo = remapU(new THREE.PlaneGeometry(1, r.len, 1, 1), 0.52, 1.0);
     const rp = rayGeo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < rp.count; i++) {
       const y = rp.getY(i);
       const isTop = y > 0;
       const w = isTop ? r.wTop : r.wBot;
       rp.setX(i, rp.getX(i) * w);
-      // Pin top edge (v=1, near sun origin) slightly above origin so rays merge seamlessly into the sun core
-      rp.setY(i, y - r.len * 0.44);
+      // Pin top edge (v=1, near sun origin) slightly above origin so rays merge seamlessly into the sun bloom
+      rp.setY(i, y - r.len * 0.45);
     }
     rayGeo.computeVertexNormals();
     beamParts.push({
       geometry: rayGeo,
       matrix: makeTransform(sunOriginX, sunOriginY, sunOriginZ + r.dz, 0, sunFaceYaw, r.rz),
+    });
+  }
+
+  // Forward-sweeping diagonal golden shafts raking from the upper-right sky across the camp table, oil lamp & blowing sand (S01)
+  const tableShaftSpecs: Array<{
+    ox: number; oy: number; oz: number;
+    wTop: number; wBot: number; len: number;
+    rx: number; ry: number; rz: number;
+  }> = [
+    { ox: 26.3, oy: 2.9, oz: 47.4, wTop: 1.0, wBot: 3.1, len: 8.2, rx: 0.22, ry: 0.54, rz: -0.66 },
+    { ox: 26.1, oy: 2.6, oz: 49.4, wTop: 1.0, wBot: 3.0, len: 7.8, rx: 0.22, ry: 0.54, rz: -0.96 },
+  ];
+  const activeTableShafts = tier === 'film' ? tableShaftSpecs : tableShaftSpecs.slice(0, 1);
+  for (const s of activeTableShafts) {
+    const shaftGeo = remapU(new THREE.PlaneGeometry(1, s.len, 1, 1), 0.52, 1.0);
+    const sp = shaftGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < sp.count; i++) {
+      const y = sp.getY(i);
+      const isTop = y > 0;
+      sp.setX(i, sp.getX(i) * (isTop ? s.wTop : s.wBot));
+      sp.setY(i, y - s.len * 0.48);
+    }
+    shaftGeo.computeVertexNormals();
+    beamParts.push({
+      geometry: shaftGeo,
+      matrix: makeTransform(s.ox, s.oy, s.oz, s.rx, s.ry, s.rz),
     });
   }
   const sunbeams = mergeGeometryParts(beamParts);
