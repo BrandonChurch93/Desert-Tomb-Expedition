@@ -646,7 +646,7 @@ export async function measureGalleryStandinsInFrame(
   try {
     await s.call('setFormat', width, height, 30);
     for (const view of views) {
-      await s.call('still', view);
+      const frame = await s.call('still', view);
       await s.call('setDiagnostic', 'standins');
       await s.call('draw');
       const px = await s.pixels();
@@ -656,6 +656,8 @@ export async function measureGalleryStandinsInFrame(
       results.push({
         view,
         ...counts,
+        drawCalls: typeof frame?.drawCallsASample === 'number' ? frame.drawCallsASample : (typeof frame?.drawCalls === 'number' ? frame.drawCalls : null),
+        triangles: typeof frame?.trianglesASample === 'number' ? frame.trianglesASample : null,
         totalVisibleMeshes: inView?.totalVisibleMeshes ?? 0,
         parts: Array.isArray(inView?.parts) ? inView.parts : [],
       });
@@ -845,6 +847,11 @@ export default async function phase3({
         L.look(
           `rendered standins in frame (gallery.look, gallery.test): ${totalFlaggedPx} flagged px across ${viewRows.length} view(s) — ${summary}${codeTag}`,
         );
+      }
+      for (const v of viewRows) {
+        if (typeof v.drawCalls === 'number' || typeof v.triangles === 'number') {
+          L.note(`render cost (${v.view}): drawCalls=${v.drawCalls ?? 'unknown'}, triangles=${v.triangles ?? 'unknown'}${codeTag}`);
+        }
       }
     } catch (e) {
       L.look(`rendered standins check skipped due to error: ${e?.message ?? e}`);
