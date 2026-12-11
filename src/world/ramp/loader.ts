@@ -194,22 +194,27 @@ export const RAMP_DAY_SHAFT = {
   source: [1.82, 3.38, -5.65] as readonly [number, number, number],
   target: [-0.05, -0.96, -7.85] as readonly [number, number, number],
   sheets: 3,
-  opacity: 0.185,
-  color: 0xffdca0,
+  opacity: 0.235,
+  color: 0xffe6b6,
 } as const;
 
-/** How bright a shaft's sheet is at (u across, v along, both 0..1): silky golden atmospheric core with broad soft sun-rays, gone at both ends. */
+/** How bright a shaft's sheet is at (u across, v along, both 0..1): crisp crepuscular ray bands in dusty sunlit air, gone at both ends. */
 export function rampShaftProfile(u: number, v: number): number {
   const uc = Math.max(0, Math.min(1, u));
   const vc = Math.max(0, Math.min(1, v));
-  const edge = Math.sin(Math.PI * uc) ** 1.45;
-  // Luminous golden atmospheric body (0.42) with 3-4 silky broad crepuscular shafts (matching S03, no hard comb stripes)
-  const broadRay = 0.5 + 0.5 * Math.cos((uc - 0.48) * Math.PI * 5.2);
-  const fineRay = 0.5 + 0.5 * Math.cos((uc - 0.52) * Math.PI * 9.5 + 0.9);
-  const rays = 0.42 + 0.42 * Math.pow(broadRay, 1.75) + 0.16 * Math.pow(fineRay, 2.0);
-  const topIntensity = 1.0 - 0.32 * vc;
-  const rise = Math.max(0, Math.min(1, vc / 0.07));
-  const fall = Math.max(0, Math.min(1, (1 - vc) / 0.25));
+  const edge = Math.sin(Math.PI * uc) ** 0.85;
+  // Five distinct, slightly irregular diagonal ray bands separated by shadowed air troughs (matching S03's skylight shafts)
+  const g = (c: number, w: number) => Math.exp(-(((uc - c) / w) ** 2));
+  const bands =
+    0.58 * g(0.21, 0.058) +
+    0.88 * g(0.36, 0.052) +
+    1.0 * g(0.51, 0.062) +
+    0.92 * g(0.67, 0.054) +
+    0.76 * g(0.81, 0.048);
+  const rays = Math.min(1.0, 0.13 + 0.87 * Math.min(1.0, bands));
+  const topIntensity = 1.0 - 0.38 * vc ** 0.85;
+  const rise = Math.max(0, Math.min(1, vc / 0.035));
+  const fall = Math.max(0, Math.min(1, (1 - vc) / 0.24));
   const riseSm = rise * rise * (3 - 2 * rise);
   const fallSm = fall * fall * (3 - 2 * fall);
   return Math.max(0, Math.min(1, edge * rays * topIntensity * riseSm * fallSm));
@@ -228,10 +233,10 @@ function createRampDayShafts(): {
   const data = new Uint8Array(nw * nh * 4);
   for (let y = 0; y < nh; y++) {
     const vf = y / (nh - 1);
-    // Warm vertical shift: bright sunlit pale gold near the skylight (vf=0) -> richer dusty amber near floor (vf=1)
+    // Warm vertical shift: bright sunlit ivory-gold near the skylight (vf=0) -> dusty warm gold near floor (vf=1)
     const rTint = 1.0;
-    const gTint = 0.96 - 0.10 * vf;
-    const bTint = 0.85 - 0.23 * vf;
+    const gTint = 0.97 - 0.10 * vf;
+    const bTint = 0.88 - 0.24 * vf;
     for (let x = 0; x < nw; x++) {
       const p = rampShaftProfile(x / (nw - 1), vf);
       const i = (y * nw + x) * 4;
@@ -255,11 +260,11 @@ function createRampDayShafts(): {
   const side = new THREE.Vector3();
   for (let k = 0; k < RAMP_DAY_SHAFT.sheets; k++) {
     const t = k - (RAMP_DAY_SHAFT.sheets - 1) / 2;
-    side.set(1, 0, 0).applyAxisAngle(axis, t * 0.14).normalize();
-    const a = src.clone().addScaledVector(side, t * 0.05);
-    const b = tgt.clone().addScaledVector(side, t * 0.14);
-    const wa = 0.36;
-    const wb = 0.98;
+    side.set(1, 0, 0).applyAxisAngle(axis, t * 0.10).normalize();
+    const a = src.clone().addScaledVector(side, t * 0.02);
+    const b = tgt.clone().addScaledVector(side, t * 0.05);
+    const wa = 0.34;
+    const wb = 1.02;
     const base = positions.length / 3;
     for (const [p, w, v] of [
       [a, -wa, 0],
