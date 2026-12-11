@@ -127,9 +127,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.patinatedBronze.map,
     roughnessMap: atlas.patinatedBronze.roughnessMap,
     bumpMap: atlas.patinatedBronze.bumpMap,
-    bumpScale: 0.042,
+    bumpScale: 0.048,
     roughness: 0.62,
-    metalness: 0.54,
+    metalness: 0.36,
   });
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({

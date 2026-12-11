@@ -447,28 +447,32 @@ export function createPillarsTextureAtlas(
     return { roughness: 0.18 + fine * 0.14, height: 0.56 + n * 0.28 };
   });
 
-  // 6. Weathered antique bronze with subtle crevice verdigris (mirror backs, stands, frames, braziers, sconces)
+  // 6. Weathered antique bronze with oxidized verdigris-green patina (mirror stands, frames, backs, braziers, sconces)
   const patinatedBronze = buildPbrSet(size, size, 2, 2, (u, v, out) => {
     const n = fbmTiled(seed, hBronze, u, v, 8);
     const fine = fbmTiled(seed, hBronze ^ 0x51a3, u * 3.0, v * 3.0, 5);
     const pits = fbmTiled(seed, hBronze ^ 0x9b4d, u * 6.0, v * 6.0, 4);
-    // Subtle, muted verdigris oxidation confined to recessed blotches (no high-contrast green/orange camo)
-    const patRaw = Math.max(0, Math.min(1, (n - 0.54) / 0.32));
-    const patina = patRaw * patRaw * (3 - 2 * patRaw) * 0.42;
+    // Rich oxidized verdigris patina across recessed surfaces & vertical streaks, leaving rubbed bronze on crests
+    const patRaw = Math.max(0, Math.min(1, (n - 0.34) / 0.36));
+    const patina = patRaw * patRaw * (3 - 2 * patRaw) * 0.80;
+    const chalk = Math.max(0, Math.min(1, (n - 0.58) / 0.28)) * 0.45;
     // Deep dark-bronze tarnish in hammered pits and streaks
-    const tarnish = Math.max(0, Math.min(1, (0.44 - fine) * 2.2)) * 0.48;
-    const pitDark = pits < 0.28 ? (0.28 - pits) * 1.15 : 0;
-    // Rich dark aged bronze (#755b3c) -> dark tarnished bronze (#3a2c1e) + muted dusty verdigris (#4b5b50)
-    const bronzeR = 117 * (1 - tarnish) + 58 * tarnish;
-    const bronzeG = 91 * (1 - tarnish) + 44 * tarnish;
-    const bronzeB = 60 * (1 - tarnish) + 30 * tarnish;
-    const shade = 0.88 + fine * 0.18 - pitDark * 0.28;
-    out[0] = (bronzeR * (1 - patina) + 75 * patina) * shade;
-    out[1] = (bronzeG * (1 - patina) + 91 * patina) * shade;
-    out[2] = (bronzeB * (1 - patina) + 80 * patina) * shade;
+    const tarnish = Math.max(0, Math.min(1, (0.44 - fine) * 2.2)) * 0.44;
+    const pitDark = pits < 0.28 ? (0.28 - pits) * 1.1 : 0;
+    // Aged bronze (#746040 -> #3b3022) blended with oxidized verdigris-green (#44ac94 -> chalky #6eceb6)
+    const bronzeR = 116 * (1 - tarnish) + 59 * tarnish;
+    const bronzeG = 96 * (1 - tarnish) + 48 * tarnish;
+    const bronzeB = 64 * (1 - tarnish) + 34 * tarnish;
+    const verdR = 68 * (1 - chalk) + 110 * chalk;
+    const verdG = 172 * (1 - chalk) + 206 * chalk;
+    const verdB = 148 * (1 - chalk) + 182 * chalk;
+    const shade = 0.90 + fine * 0.16 - pitDark * 0.26;
+    out[0] = (bronzeR * (1 - patina) + verdR * patina) * shade;
+    out[1] = (bronzeG * (1 - patina) + verdG * patina) * shade;
+    out[2] = (bronzeB * (1 - patina) + verdB * patina) * shade;
     return {
-      roughness: Math.min(0.92, 0.46 + patina * 0.34 + tarnish * 0.16 + pitDark * 0.18),
-      height: Math.max(0.08, 0.52 + fine * 0.22 - pitDark * 0.34 + patina * 0.08),
+      roughness: Math.min(0.94, 0.44 + patina * 0.40 + tarnish * 0.14 + pitDark * 0.16),
+      height: Math.max(0.08, 0.52 + fine * 0.22 - pitDark * 0.34 + patina * 0.10),
     };
   });
 
