@@ -212,6 +212,101 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                   colGeo.computeBoundingBox();
                   colGeo.computeBoundingSphere();
                 }
+                // Bake sculpted monumental pharaonic facial planes directly into colossi head vertex colors
+                // (1,796 vertices across both faces -> crisp relief at walking distance with ZERO fragment shader cost)
+                if (posAttr) {
+                  const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+                  const colColors = new Float32Array(posAttr.count * 3);
+                  for (let i = 0; i < posAttr.count; i++) {
+                    const vx = posAttr.getX(i);
+                    const vy = posAttr.getY(i);
+                    const vz = posAttr.getZ(i);
+                    const colDistX = Math.abs(Math.abs(vx) - 1.40);
+                    const faceMask =
+                      clamp01((0.18 - colDistX) * 18.0) *
+                      clamp01((vy - 1.44) * 16.6) *
+                      clamp01((1.90 - vy) * 16.6) *
+                      clamp01((vz - 0.94) * 10.0);
+                    let r = 1.0;
+                    let g = 1.0;
+                    let b = 1.0;
+                    if (faceMask > 0.001) {
+                      const colRelX = vx - (vx < 0 ? -1.40 : 1.40);
+                      const browOverhang =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.766) * 30.0) * clamp01((0.13 - colDistX) * 16.0) * 0.50;
+                      const eyeSocketAO =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.748) * 32.0) *
+                        clamp01((colDistX - 0.020) * 36.0) *
+                        clamp01((0.12 - colDistX) * 24.0) *
+                        0.62;
+                      const noseRightCast =
+                        clamp01((colRelX - 0.010) * 40.0) *
+                        clamp01((0.088 - colRelX) * 26.0) *
+                        clamp01((vy - 1.655) * 28.0) *
+                        clamp01((1.778 - vy) * 30.0) *
+                        0.48;
+                      const noseLeftCrease =
+                        clamp01((-colRelX - 0.022) * 42.0) *
+                        clamp01((0.072 + colRelX) * 36.0) *
+                        clamp01((vy - 1.66) * 30.0) *
+                        clamp01((1.77 - vy) * 30.0) *
+                        0.28;
+                      const underNoseAO =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.658) * 44.0) * clamp01((0.078 - colDistX) * 18.0) * 0.60;
+                      const cheekHollowAO =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.615) * 18.0) *
+                        clamp01((colDistX - 0.064) * 24.0) *
+                        clamp01((0.155 - colDistX) * 22.0) *
+                        0.38;
+                      const lipLineAO =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.618) * 58.0) * clamp01((0.082 - colDistX) * 18.0) * 0.56;
+                      const underChinAO =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.505) * 24.0) * clamp01((0.115 - colDistX) * 14.0) * 0.60;
+                      const crownHairlineAO =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.842) * 32.0) * clamp01((0.14 - colDistX) * 14.0) * 0.46;
+                      const jawFrameAO =
+                        clamp01((colDistX - 0.112) * 24.0) * clamp01((0.175 - colDistX) * 22.0) * 0.40;
+                      const faceAO =
+                        (browOverhang +
+                          eyeSocketAO +
+                          noseRightCast +
+                          noseLeftCrease +
+                          underNoseAO +
+                          cheekHollowAO +
+                          lipLineAO +
+                          underChinAO +
+                          crownHairlineAO +
+                          jawFrameAO) *
+                        faceMask;
+                      const browLit =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.798) * 36.0) * clamp01((0.125 - colDistX) * 13.0) * 0.36;
+                      const noseLit =
+                        clamp01((0.028 - Math.abs(colRelX + 0.006)) * 38.0) *
+                        clamp01((vy - 1.668) * 26.0) *
+                        clamp01((1.794 - vy) * 30.0) *
+                        0.40;
+                      const cheekLit =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.698) * 25.0) *
+                        clamp01((colDistX - 0.040) * 28.0) *
+                        clamp01((0.125 - colDistX) * 22.0) *
+                        0.30;
+                      const lipLit =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.635) * 62.0) * clamp01((0.072 - colDistX) * 20.0) * 0.24;
+                      const chinLit =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.562) * 30.0) * clamp01((0.064 - colDistX) * 22.0) * 0.28;
+                      const faceHighlight = (browLit + noseLit + cheekLit + lipLit + chinLit) * faceMask;
+                      const shade = Math.max(0.28, 1.0 - faceAO) * (1.0 + faceHighlight);
+                      // Subtle warm sandstone tint in carved facial shadows
+                      r = Math.min(1.42, shade * (1.0 + faceAO * 0.06));
+                      g = Math.min(1.38, shade);
+                      b = Math.min(1.32, shade * (1.0 - faceAO * 0.08));
+                    }
+                    colColors[i * 3] = r;
+                    colColors[i * 3 + 1] = g;
+                    colColors[i * 3 + 2] = b;
+                  }
+                  colGeo.setAttribute('color', new THREE.BufferAttribute(colColors, 3));
+                }
                 partsToMerge.push({ geo: colGeo, isSand: 0 });
                 heroColossi.visible = false;
 

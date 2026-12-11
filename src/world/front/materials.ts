@@ -116,21 +116,10 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
                       * clamp((wy - 1.16) * 12.5, 0.0, 1.0) * clamp((1.92 - wy) * 12.5, 0.0, 1.0)
                       * clamp((wz - 0.88) * 10.0, 0.0, 1.0);
       float nemesStripe = clamp((sin(wy * 54.0 + colDistX * 10.0) + 0.15) * 1.66, 0.0, 1.0) * 0.34 * nemesMask;
-      // Sculpted facial plane AO + sun-catching brow/nose/lip catchlights on the hero face
-      float faceMask = clamp((0.16 - colDistX) * 20.0, 0.0, 1.0) * clamp((wy - 1.46) * 16.6, 0.0, 1.0)
-                     * clamp((1.88 - wy) * 16.6, 0.0, 1.0) * clamp((wz - 1.06) * 12.5, 0.0, 1.0);
-      float eyeSocketAO = max(0.0, 1.0 - abs(wy - 1.758) * 27.8)
-                        * clamp((colDistX - 0.015) * 33.3, 0.0, 1.0) * clamp((0.12 - colDistX) * 25.0, 0.0, 1.0) * 0.50;
-      float noseSideAO = clamp((colDistX - 0.025) * 50.0, 0.0, 1.0) * clamp((0.075 - colDistX) * 40.0, 0.0, 1.0)
-                       * clamp((wy - 1.66) * 33.3, 0.0, 1.0) * clamp((1.78 - wy) * 33.3, 0.0, 1.0) * 0.28;
-      float underNoseAO = max(0.0, 1.0 - abs(wy - 1.662) * 45.4) * clamp((0.075 - colDistX) * 18.2, 0.0, 1.0) * 0.42;
-      float lipLineAO = max(0.0, 1.0 - abs(wy - 1.622) * 62.5) * clamp((0.075 - colDistX) * 18.2, 0.0, 1.0) * 0.40;
-      float underChinAO = max(0.0, 1.0 - abs(wy - 1.505) * 26.3) * clamp((0.095 - colDistX) * 15.4, 0.0, 1.0) * 0.40;
-      float faceAO = (eyeSocketAO + noseSideAO + underNoseAO + lipLineAO + underChinAO) * faceMask;
-      float browLit = max(0.0, 1.0 - abs(wy - 1.792) * 41.6) * clamp((0.115 - colDistX) * 13.3, 0.0, 1.0) * 0.24;
-      float noseLit = clamp((0.026 - colDistX) * 38.5, 0.0, 1.0) * clamp((wy - 1.665) * 28.6, 0.0, 1.0) * clamp((1.79 - wy) * 33.3, 0.0, 1.0) * 0.26;
-      float lipLit = max(0.0, 1.0 - abs(wy - 1.638) * 71.4) * clamp((0.068 - colDistX) * 20.8, 0.0, 1.0) * 0.18;
-      float faceHighlight = (browLit + noseLit + lipLit) * faceMask;
+      // Hero facial planes are pre-baked into colossi head vertex colors (zero fragment shader cost);
+      // keep only the cheap faceMask box to soften chisel micro-pitting over the sculpted face.
+      float faceMask = clamp((0.18 - colDistX) * 18.0, 0.0, 1.0) * clamp((wy - 1.44) * 16.6, 0.0, 1.0)
+                     * clamp((1.90 - wy) * 16.6, 0.0, 1.0) * clamp((wz - 0.94) * 10.0, 0.0, 1.0);
       // Recessed throne side panel AO flanking the seated legs
       float thronePanelAO = clamp((colDistX - 0.42) * 16.6, 0.0, 1.0) * clamp((0.56 - colDistX) * 16.6, 0.0, 1.0)
                           * clamp((0.14 - wy) * 10.0, 0.0, 1.0) * clamp((wz - 0.60) * 8.3, 0.0, 1.0) * clamp((1.44 - wz) * 8.3, 0.0, 1.0)
@@ -142,10 +131,10 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
                        * clamp((0.52 - nMicro) * 2.6, 0.0, 1.0) * 0.14 * patinaMask;
       float speckLit = clamp((nMicro - 0.76) * 4.2, 0.0, 1.0) * 0.11 * patinaMask;
       float pitDark = clamp((0.20 - nStone) * 5.8, 0.0, 1.0) * 0.24 + microPit + chiselMark + strataCrack + collarAO + waistAO
-                    + nemesStripe + faceAO + thronePanelAO;
+                    + nemesStripe + thronePanelAO;
       float underAO = clamp((0.32 - cn.y) * 1.25, 0.0, 1.0) * 0.54;
       float sideAO = clamp((0.46 - cn.z) * 1.39, 0.0, 1.0) * 0.36;
-      float planeLit = clamp(cn.y * 0.58 + cn.z * 0.42, 0.0, 1.0) * 0.18 + faceHighlight + speckLit;
+      float planeLit = clamp(cn.y * 0.58 + cn.z * 0.42, 0.0, 1.0) * 0.18 + speckLit;
       // Wind-blown desert sand dust settling softly over the lower throne plinth skirt & upward-facing colossi crevices
       // (lap/knee tops, shoulder/collarbone shelves, crown base, and throne joints) — cheap linear ramps inside colossi box only
       float plinthBaseY = wx < 0.0 ? -0.41 : -0.16;
