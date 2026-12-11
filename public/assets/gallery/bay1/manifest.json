@@ -10,9 +10,9 @@
       "path": "public/assets/gallery/bay1/king_left1.glb",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
-      "triangles": 45608,
-      "bytes": 2264724,
-      "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd"
+      "triangles": 42597,
+      "bytes": 1556096,
+      "sha256": "efa961594257f4022fa15d53b5e7904b8917482025c61000c79b518a8db90a82"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_albedo.png",
