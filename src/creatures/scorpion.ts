@@ -612,26 +612,33 @@ export class ScorpionRig {
           atlasData[idx + 2] = 255;
           atlasData[idx + 3] = Math.round(alpha * 255);
         } else {
-          // Right half: multi-octave billowing cumulus floor sand-dust cloud (S09)
-          // Warm golden-peach tomb sand palette matching the gallery floor (zero olive/yellow cast),
-          // organic wispy edges fading smoothly to zero before every quad border.
+          // Right half: sculpted billowing warm desert peach-sand cumulus puff (SR3 09)
+          // Smooth 7-lobe swirling cloud silhouette with sunlit creamy-peach crests and warm terracotta-sand
+          // shadowed undersides, fading cleanly to zero before every quad border (zero blocky pixel flecks).
           const nx = ((x - atlasH) / (atlasH - 1)) * 2 - 1;
           const r2 = nx * nx + ny * ny;
-          const turb = dustFbm(nx * 3.6 + 4.5, ny * 3.6 + 2.1);
-          const lobe1 = Math.exp(-((nx + 0.40) ** 2 * 4.0 + (ny + 0.14) ** 2 * 4.4));
-          const lobe2 = Math.exp(-((nx - 0.38) ** 2 * 4.2 + (ny + 0.10) ** 2 * 4.6));
-          const lobe3 = Math.exp(-(nx * nx * 2.2 + (ny + 0.16) ** 2 * 3.2));
-          const lobe4 = Math.exp(-((nx - 0.18) ** 2 * 5.0 + (ny - 0.20) ** 2 * 4.8));
-          const lobe5 = Math.exp(-((nx + 0.22) ** 2 * 5.2 + (ny - 0.16) ** 2 * 5.0));
-          const baseCloud = 0.62 * lobe3 + 0.44 * lobe1 + 0.42 * lobe2 + 0.38 * lobe4 + 0.36 * lobe5;
-          const billow = baseCloud * (0.58 + 0.84 * turb);
-          const edgeMask = Math.max(0, 1 - r2) ** 1.45 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 5);
-          const alpha = clamp(billow * edgeMask * 1.15, 0, 0.84);
-          // Warm desert tomb sand self-shading: warm terracotta-ochre underside -> sunlit sandy-peach crests
-          const crest = clamp(0.42 + ny * 0.38 + (lobe4 + lobe5) * 0.20 + (turb - 0.5) * 0.38, 0.26, 1.0);
-          atlasData[idx] = Math.round(255 * crest);
-          atlasData[idx + 1] = Math.round(196 * crest);
-          atlasData[idx + 2] = Math.round(136 * crest);
+          const turb = dustFbm(nx * 4.4 + 4.5, ny * 4.4 + 2.1);
+          const fine = dustNoise(nx * 11.5 + 11.3, ny * 11.5 + 7.9);
+          const detail = turb * 0.78 + fine * 0.22;
+          // 7 overlapping billowing cumulus lobes clustered low near the floor with turbulent puffs rising up
+          const lobe1 = Math.exp(-((nx + 0.42) ** 2 * 5.6 + (ny + 0.20) ** 2 * 5.6));
+          const lobe2 = Math.exp(-((nx - 0.40) ** 2 * 5.8 + (ny + 0.16) ** 2 * 5.8));
+          const lobe3 = Math.exp(-((nx + 0.02) ** 2 * 3.8 + (ny + 0.24) ** 2 * 4.4));
+          const lobe4 = Math.exp(-((nx - 0.22) ** 2 * 6.8 + (ny - 0.10) ** 2 * 6.2));
+          const lobe5 = Math.exp(-((nx + 0.24) ** 2 * 7.0 + (ny - 0.08) ** 2 * 6.4));
+          const lobe6 = Math.exp(-((nx + 0.56) ** 2 * 8.2 + (ny + 0.26) ** 2 * 7.8));
+          const lobe7 = Math.exp(-((nx - 0.54) ** 2 * 8.0 + (ny + 0.24) ** 2 * 7.6));
+          const baseCloud = 0.74 * lobe3 + 0.56 * lobe1 + 0.54 * lobe2 + 0.48 * lobe4 + 0.46 * lobe5 + 0.34 * lobe6 + 0.34 * lobe7;
+          const sculpted = Math.max(0, baseCloud * (0.45 + 1.05 * (detail ** 1.15)) - 0.05);
+          const edgeMask = Math.max(0, 1 - r2) ** 1.35 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 6);
+          const alpha = clamp(sculpted * 1.48 * edgeMask, 0, 0.90);
+          // High-relief warm desert sand-cloud volumetric shading:
+          // warm sienna-sand shadowed cloud bellies -> bright sunlit cream-peach cumulus crests
+          // so the billowing puffs read with unmistakable 3D cloud volume against both bright tiles & dark plinths.
+          const lit = clamp(0.18 + (ny + 0.30) * 0.62 + (detail - 0.45) * 0.72 + (lobe4 + lobe5) * 0.24, 0.08, 1.0);
+          atlasData[idx] = Math.round(120 + 135 * lit);
+          atlasData[idx + 1] = Math.round(78 + 154 * lit);
+          atlasData[idx + 2] = Math.round(45 + 148 * lit);
           atlasData[idx + 3] = Math.round(alpha * 255);
         }
       }
@@ -685,18 +692,17 @@ export class ScorpionRig {
     };
 
     // 7a. Grounded contact shadow quad on the floor beneath body & widely splayed legs (compact footprint)
-    pushFxQuad(0, 0, 0, 4.4, 3.4, -Math.PI / 2, 0, 0.004, 0.496, 0.035, 0.025, 0.018);
+    pushFxQuad(0, 0, 0, 4.2, 3.2, -Math.PI / 2, 0, 0.004, 0.496, 0.038, 0.026, 0.018);
 
-    // 7b. Compact non-overlapping floor sand-kick puffs & billowing dust clouds (9 quads total vs 27 -> >75% less overdraw)
+    // 7b. Sculpted warm desert-sand billowing puffs erupting around planted foot tips (7 compact FrontSide quads total, ZERO leg overlap)
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
-      // Two compact floor-hugging foot-pair sand-kick puffs per side (front pair + rear pair, zero tarsus overlap)
-      pushFxQuad(s * 2.04, 0.012, 0.90, 1.45, 1.40, -Math.PI / 2, 0, 0.506, 0.994, 0.54, 0.36, 0.20);
-      pushFxQuad(s * 2.02, 0.013, -0.68, 1.40, 1.35, -Math.PI / 2, 0, 0.506, 0.994, 0.50, 0.33, 0.18);
-      // One low inner billowing warm-sand cloud strictly inside leg span (outer edge <= 1.50 m < R3/L3 1.98 m)
-      pushFxQuad(s * 0.80, 0.26, -0.10, 1.40, 0.66, 0, 0, 0.506, 0.994, 0.58, 0.38, 0.22);
-      // One taller billowing sand-dust plume strictly behind all 8 legs (z = -1.42) inside the aisle (no plinth clip)
-      pushFxQuad(s * 1.15, 0.38, -1.42, 1.95, 0.88, 0, 0, 0.506, 0.994, 0.52, 0.34, 0.19);
+      // Floor-hugging textured sand-kick puff directly surrounding front foot tip F0 (y=0.012, strictly below tarsus)
+      pushFxQuad(s * 2.04, 0.012, 1.32, 1.38, 1.15, -Math.PI / 2, 0, 0.506, 0.994, 0.98, 0.88, 0.74);
+      // Outer front-foot billowing cumulus puff erupting outward beside F0 (x=2.66 clears F0 & F1 completely, inside 3.4m plinth)
+      pushFxQuad(s * 2.66, 0.28, 1.02, 1.08, 0.64, 0, 0, 0.506, 0.994, 1.0, 0.91, 0.78);
+      // Rear billowing sand-dust plume strictly behind all 8 legs (z=-1.28 < -1.06, inside aisle, ZERO leg/plinth overlap)
+      pushFxQuad(s * 1.92, 0.34, -1.28, 1.50, 0.76, 0, 0, 0.506, 0.994, 0.98, 0.88, 0.74);
     }
 
     const shadowGeo = new THREE.BufferGeometry();
