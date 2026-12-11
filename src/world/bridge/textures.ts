@@ -334,21 +334,22 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     };
   });
 
-  // 3. Hammered antique gold with hand-beaten dimples, micro-scratches & upward-face dust
+  // 3. Hammered antique gold with hand-beaten dimples, mottled patina & metallic sheen (matching S06)
   const hammeredGold = buildPbrSet(size, size, 2, 2, (u, v, out) => {
-    const dimple = fbmTiled(seed, hGold, u, v, 10);
-    const macro = fbmTiled(seed, hGold ^ 0x3b15, u, v, 4);
+    const dimple = fbmTiled(seed, hGold, u, v, 14);
+    const macro = fbmTiled(seed, hGold ^ 0x3b15, u, v, 3);
+    const blotch = fbmTiled(seed, hGold ^ 0x91d7, u, v, 6);
     const fine = tiledNoise2D(seed, hGold ^ 0x71c3, u, v, 32);
     const scratch = Math.abs(((u * 7 + v * 3) % 1) - 0.5) < 0.015 ? 0.14 : 0;
-    const dust = dimple < 0.28 ? (0.28 - dimple) * 1.15 : 0;
-    const patina = (macro - 0.5) * 32;
+    const tarnish = blotch < 0.38 ? (0.38 - blotch) * 1.45 : 0;
+    const sheen = (macro - 0.5) * 58 + (dimple - 0.5) * 34;
 
-    out[0] = 204 - dust * 58 + patina + (dimple - 0.5) * 24;
-    out[1] = 162 - dust * 46 + patina * 0.8 + (dimple - 0.5) * 20;
-    out[2] = 74 + dust * 18 + (fine - 0.5) * 16;
+    out[0] = Math.max(70, Math.min(242, 206 - tarnish * 76 + sheen));
+    out[1] = Math.max(52, Math.min(204, 168 - tarnish * 68 + sheen * 0.84));
+    out[2] = Math.max(24, Math.min(115, 76 - tarnish * 28 + (fine - 0.5) * 18));
     return {
-      roughness: 0.28 + dimple * 0.18 + scratch + dust * 0.38,
-      height: 0.52 + dimple * 0.32 - scratch * 0.32,
+      roughness: Math.min(0.62, Math.max(0.16, 0.20 + dimple * 0.18 + scratch + tarnish * 0.36)),
+      height: 0.50 + dimple * 0.42 - scratch * 0.32,
     };
   });
 

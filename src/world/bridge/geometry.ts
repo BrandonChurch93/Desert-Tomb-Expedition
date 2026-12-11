@@ -609,12 +609,20 @@ export function buildBridgeGeometry(
     addBox(parts, [-0.66, -2.25, -64.91], [0.14, 2.5, 0.14]);
     addBox(parts, [0.66, -2.25, -64.91], [0.14, 2.5, 0.14]);
     addBox(parts, [0, -1.24, -64.91], [1.46, 0.16, 0.14]);
+    // Recessed decorative Egyptian frieze fillets & torus roll moulding catching specular highlights
+    addBox(parts, [-0.84, -2.22, -64.90], [0.06, 2.46, 0.08]);
+    addBox(parts, [0.84, -2.22, -64.90], [0.06, 2.46, 0.08]);
+    addBox(parts, [0, -1.04, -64.89], [1.96, 0.07, 0.12]);
     // Outer stepped gilded pilasters flanking the doorway
     addBox(parts, [-1.04, -2.18, -64.93], [0.16, 2.66, 0.12]);
     addBox(parts, [1.04, -2.18, -64.93], [0.16, 2.66, 0.12]);
     // Deep Egyptian cavetto cornice & torus roll crowning the gilded surround
-    addBox(parts, [0, -0.84, -64.86], [2.28, 0.20, 0.26]);
-    addBox(parts, [0, -0.66, -64.80], [2.46, 0.16, 0.34]);
+    parts.push({
+      geometry: new THREE.CylinderGeometry(0.055, 0.055, 2.26, 8),
+      matrix: makeTransform(0, -0.94, -64.84, 0, 0, Math.PI * 0.5),
+    });
+    addBox(parts, [0, -0.82, -64.86], [2.28, 0.18, 0.24]);
+    addBox(parts, [0, -0.66, -64.79], [2.48, 0.14, 0.34]);
     // Rear gilded surround trim (keyroom/gallery-looking-back side, z = -65.96)
     addBox(parts, [-0.76, -2.2, -65.96], [0.32, 2.6, 0.08]);
     addBox(parts, [0.76, -2.2, -65.96], [0.32, 2.6, 0.08]);
@@ -1063,9 +1071,10 @@ export function buildBridgeGeometry(
     });
   }
 
-  // 17. Instanced tall live multi-tongue flame cores & outer tongues for the bridge fires (prominent in S06)
-  const flameCoreGeo = createTorchPlumeGeometry(0.24, 0.56);
-  const flameOuterGeo = createTorchPlumeGeometry(0.38, 0.80);
+  // 17. Instanced tall live multi-tongue flame cores & outer tongues for the bridge fires
+  // Sized so fire-bowl flames sit cleanly inside the 1.0 m bronze bowls without clipping side walls (x = +-2.75)
+  const flameCoreGeo = createTorchPlumeGeometry(0.11, 0.54);
+  const flameOuterGeo = createTorchPlumeGeometry(0.145, 0.72);
   disposables.push(flameCoreGeo, flameOuterGeo);
 
   const flameCount = BRIDGE_FIRES.length;
