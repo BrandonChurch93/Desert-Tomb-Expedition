@@ -411,20 +411,24 @@ export function buildKeyroomGeometry(
   tagObject(keyPedestal, { solidName: 'Pedestal and key mechanism', kind: 'plinth' });
 
   const pedStoneParts: GeometryPart[] = [
-    // Main rough-hewn sandstone pedestal block (0.8 x 1.0 x 0.8)
+    // Main rough-hewn sandstone monolith block (0.78 x 0.96 x 0.78, matches S07 chiselled block)
     {
-      geometry: new THREE.BoxGeometry(0.8, 0.94, 0.8),
-      matrix: makeTransform(0, 0.5, 0),
+      geometry: new THREE.BoxGeometry(0.78, 0.96, 0.78),
+      matrix: makeTransform(0, 0.48, 0),
     },
-    // Stepped base plinth sitting flush on floor (local y = 0..0.07)
+    // Subtle chipped upper sandstone crown (local y = 0.96..1.00)
     {
-      geometry: new THREE.BoxGeometry(0.84, 0.07, 0.84),
-      matrix: makeTransform(0, 0.035, 0),
+      geometry: new THREE.BoxGeometry(0.74, 0.04, 0.74),
+      matrix: makeTransform(0, 0.98, 0),
     },
-    // Slightly chamfered cap slab (local y = 0.94..1.0)
+    // Subtle rough-hewn stone shoulder reliefs on the faces so edges look hand-cut, not smooth plastic
     {
-      geometry: new THREE.BoxGeometry(0.78, 0.06, 0.78),
-      matrix: makeTransform(0, 0.97, 0),
+      geometry: new THREE.BoxGeometry(0.68, 0.84, 0.80),
+      matrix: makeTransform(0, 0.46, 0),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.80, 0.84, 0.68),
+      matrix: makeTransform(0, 0.46, 0),
     },
   ];
   const pedStoneMesh = registerMesh(
@@ -435,30 +439,13 @@ export function buildKeyroomGeometry(
   );
   keyPedestal.add(pedStoneMesh);
 
-  // Recessed bronze pressure-plate mechanism on pedestal top (local y = 1.0)
+  // Subtle recessed bronze trigger pin flush in pedestal top (no oversized dark box hiding the key)
   const mechParts: GeometryPart[] = [
     {
-      geometry: new THREE.BoxGeometry(0.46, 0.018, 0.34),
-      matrix: makeTransform(0, 1.009, 0),
-    },
-    // Two raised cradle bars supporting the key shaft
-    {
-      geometry: new THREE.BoxGeometry(0.03, 0.022, 0.1),
-      matrix: makeTransform(-0.08, 1.022, 0),
-    },
-    {
-      geometry: new THREE.BoxGeometry(0.03, 0.022, 0.1),
-      matrix: makeTransform(0.09, 1.022, 0),
+      geometry: new THREE.BoxGeometry(0.14, 0.008, 0.06),
+      matrix: makeTransform(0, 1.002, 0),
     },
   ];
-  for (const sx of [-0.19, 0.19]) {
-    for (const sz of [-0.13, 0.13]) {
-      mechParts.push({
-        geometry: new THREE.CylinderGeometry(0.014, 0.016, 0.024, 6),
-        matrix: makeTransform(sx, 1.016, sz),
-      });
-    }
-  }
   const pedMechMesh = registerMesh(
     'keyroom_pedestal_mechanism',
     mergeGeometryParts(mechParts),
@@ -813,25 +800,48 @@ export function buildKeyroomGeometry(
   counterweightsMesh.position.set(0, -2.9, 0);
 
   // ---------------------------------------------------------------------------
-  // 8. Black Grease Spill on Gear Recess Sill
+  // 8. Carved Stone Gear-Recess Sill Ledge & Flush Dark Grease Spill (S07)
   // ---------------------------------------------------------------------------
+  const sillStoneParts: GeometryPart[] = [
+    // Solid rough-hewn sandstone sill slab closing the bottom of the gear recess
+    {
+      geometry: new THREE.BoxGeometry(0.68, 0.16, 1.26),
+      matrix: makeTransform(-2.72, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.0),
+    },
+    // Protruding carved sandstone front lip & stone jamb blocks framing the recess (S07)
+    {
+      geometry: new THREE.BoxGeometry(0.14, 0.18, 1.32),
+      matrix: makeTransform(-2.46, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.0),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.12, 1.38, 0.16),
+      matrix: makeTransform(-2.48, -2.06, -68.42),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.12, 1.38, 0.16),
+      matrix: makeTransform(-2.48, -2.06, -69.58),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.14, 0.16, 1.32),
+      matrix: makeTransform(-2.48, -1.32, -69.0),
+    },
+  ];
+  registerMesh(
+    'keyroom_recess_sill_stone',
+    mergeGeometryParts(sillStoneParts),
+    materials.sandstonePedestal,
+    { solidName: 'Stone sill and jamb frame of gear recess', kind: 'wall' },
+  );
+
+  // Thin organic dark oil/grease puddle resting flush on top of the stone sill (no floating shelf or dangling pegs)
   const greaseParts: GeometryPart[] = [
     {
-      geometry: new THREE.BoxGeometry(0.46, 0.012, 0.88),
-      matrix: makeTransform(-2.82, KEYROOM_GEAR_RECESS.sillY + 0.006, -69.0),
+      geometry: new THREE.CylinderGeometry(0.18, 0.21, 0.006, 10),
+      matrix: makeTransform(-2.64, KEYROOM_GEAR_RECESS.sillY + 0.003, -68.96, 0, 0, 0, 1.0, 1.0, 1.55),
     },
     {
-      geometry: new THREE.CylinderGeometry(0.14, 0.16, 0.01, 10),
-      matrix: makeTransform(-2.6, KEYROOM_GEAR_RECESS.sillY + 0.008, -68.85),
-    },
-    // Grease drips running down front face of sill
-    {
-      geometry: new THREE.BoxGeometry(0.015, 0.14, 0.06),
-      matrix: makeTransform(-2.48, KEYROOM_GEAR_RECESS.sillY - 0.07, -68.92),
-    },
-    {
-      geometry: new THREE.BoxGeometry(0.015, 0.09, 0.04),
-      matrix: makeTransform(-2.48, KEYROOM_GEAR_RECESS.sillY - 0.045, -69.18),
+      geometry: new THREE.CylinderGeometry(0.11, 0.13, 0.005, 8),
+      matrix: makeTransform(-2.54, KEYROOM_GEAR_RECESS.sillY + 0.003, -68.82, 0, 0, 0, 0.85, 1.0, 1.25),
     },
   ];
   registerMesh(
@@ -1019,27 +1029,18 @@ export function buildKeyroomGeometry(
   );
 
   // ---------------------------------------------------------------------------
-  // 12. Cobwebs (upper-right corner, gear recess, lower-right wall)
+  // 12. Subtle Dusty Corner Cobwebs (no cartoon stickers inside gear recess)
   // ---------------------------------------------------------------------------
   const webParts: GeometryPart[] = [
-    // Upper-right corner cobweb
+    // Upper-right ceiling corner cobweb (matches S07)
     {
-      geometry: new THREE.PlaneGeometry(0.85, 0.72),
-      matrix: makeTransform(1.06, -0.78, -66.38, 0.25, -Math.PI * 0.25, 0.1),
+      geometry: new THREE.PlaneGeometry(0.72, 0.62),
+      matrix: makeTransform(1.12, -0.78, -66.52, 0.22, -Math.PI * 0.25, 0.1),
     },
-    // Lower-right wall cobweb
+    // Lower-right wall corner cobweb (matches S07)
     {
-      geometry: new THREE.PlaneGeometry(0.75, 0.65),
-      matrix: makeTransform(1.12, -3.18, -66.48, -0.18, -Math.PI * 0.28, 0),
-    },
-    // Gear recess upper-left & lower-right cobwebs
-    {
-      geometry: new THREE.PlaneGeometry(0.45, 0.42),
-      matrix: makeTransform(-2.68, -1.48, -69.32, 0.1, Math.PI * 0.35, 0),
-    },
-    {
-      geometry: new THREE.PlaneGeometry(0.42, 0.36),
-      matrix: makeTransform(-2.68, -2.54, -68.68, -0.15, Math.PI * 0.42, 0),
+      geometry: new THREE.PlaneGeometry(0.62, 0.54),
+      matrix: makeTransform(1.16, -3.22, -66.62, -0.18, -Math.PI * 0.28, 0),
     },
   ];
   registerMesh(
@@ -1102,6 +1103,24 @@ export function buildKeyroomGeometry(
     mergeGeometryParts(sandCurtainParts),
     materials.sandCurtain,
     { solidName: 'Falling sand and dust curtains from slab edges', kind: 'effect' },
+  );
+
+  // 13c. Atmospheric dusty haze & diagonal torchlight shafts veiling the far exit doorway (S07)
+  const exitHazeParts: GeometryPart[] = [
+    {
+      geometry: new THREE.PlaneGeometry(1.75, 2.35),
+      matrix: makeTransform(0.04, -2.35, -69.52, 0, -0.06, 0),
+    },
+    {
+      geometry: new THREE.PlaneGeometry(1.85, 2.25),
+      matrix: makeTransform(0.18, -2.38, -69.08, 0, -0.18, 0),
+    },
+  ];
+  registerMesh(
+    'keyroom_exit_haze',
+    mergeGeometryParts(exitHazeParts),
+    materials.exitHaze,
+    { solidName: 'Far-door atmospheric dust haze and light shafts', kind: 'effect' },
   );
 
   // ---------------------------------------------------------------------------

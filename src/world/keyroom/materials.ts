@@ -24,6 +24,7 @@ export interface KeyroomMaterials {
   readonly cobweb: THREE.MeshStandardMaterial;
   readonly dustSheet: THREE.MeshBasicMaterial;
   readonly sandCurtain: THREE.MeshLambertMaterial;
+  readonly exitHaze: THREE.MeshLambertMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly flameCore: THREE.ShaderMaterial;
   readonly flameOuter: THREE.ShaderMaterial;
@@ -64,13 +65,13 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   const sandstonePedestal = new THREE.MeshStandardMaterial({
     name: 'keyroom_sandstone_pedestal',
-    map: atlas.sandstoneBlock.map,
-    roughnessMap: atlas.sandstoneBlock.roughnessMap,
-    bumpMap: atlas.sandstoneBlock.bumpMap,
-    bumpScale: 0.06,
-    color: 0xe2cfb4,
-    roughness: 0.9,
-    metalness: 0.02,
+    map: atlas.roughMonolith.map,
+    roughnessMap: atlas.roughMonolith.roughnessMap,
+    bumpMap: atlas.roughMonolith.bumpMap,
+    bumpScale: 0.11,
+    color: 0xd4be9c,
+    roughness: 0.96,
+    metalness: 0.01,
   });
 
   const fixedCeiling = new THREE.MeshStandardMaterial({
@@ -166,11 +167,11 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const cobweb = threadCobwebMaterial(
     new THREE.MeshStandardMaterial({
       name: 'keyroom_cobweb',
-      color: 0xcdc4b4,
-      roughness: 0.95,
+      color: 0x9e8f77,
+      roughness: 0.96,
       metalness: 0.0,
       transparent: true,
-      opacity: 0.26,
+      opacity: 0.14,
       side: THREE.DoubleSide,
       depthWrite: false,
     }),
@@ -197,6 +198,19 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     emissiveIntensity: 0.62,
     transparent: true,
     opacity: 0.72,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  // Atmospheric dusty haze & diagonal torchlight shafts veiling the far exit doorway (S07)
+  const exitHaze = new THREE.MeshLambertMaterial({
+    name: 'keyroom_exit_haze',
+    map: atlas.exitHaze,
+    color: 0xeed9b4,
+    emissive: new THREE.Color(0xb08d58),
+    emissiveIntensity: 0.58,
+    transparent: true,
+    opacity: 0.56,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -231,6 +245,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     cobweb,
     dustSheet,
     sandCurtain,
+    exitHaze,
     dustMote,
     flameCore,
     flameOuter,
@@ -253,6 +268,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     cobweb,
     dustSheet,
     sandCurtain,
+    exitHaze,
     dustMote,
     flameCore,
     flameOuter,

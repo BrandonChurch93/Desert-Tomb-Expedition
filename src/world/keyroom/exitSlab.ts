@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 
-// Exit panel art only, from agent/keyroom-integ-r20 at 9428d6f1. No room-wide look changes.
+// Exit panel art: weathered ancient carved sandstone monolith (matches S07).
 const FAR_DOOR = {
-  baseLinear: [0.2, 0.15, 0.1] as readonly [number, number, number],
-  grooveShade: 0.6,
-  jointShade: 0.55,
-  lipLift: 0.14,
-  wear: 0.6,
-  streakShade: 0.16,
-  footShade: 0.22,
+  baseLinear: [0.34, 0.27, 0.19] as readonly [number, number, number],
+  grooveShade: 0.48,
+  jointShade: 0.68,
+  lipLift: 0.18,
+  wear: 0.68,
+  streakShade: 0.24,
+  footShade: 0.30,
   size: [256, 512] as readonly [number, number],
 } as const;
 
@@ -91,13 +91,16 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       const slope = (at(i + 1, j) - at(i - 1, j)) * 0.8 + (at(i, j + 1) - at(i, j - 1)) * 0.6;
       const streak = Math.max(0, keyroomNoise3(x * 11 + 0.7, y * 0.9 + 4.2, 1.9, 20023)) * (0.4 + 0.6 * Math.max(0, keyroomNoise3(x * 3.1, y * 2.3, 7.7, 20029) + 0.5));
       const blotch = 0.5 + 0.5 * keyroomNoise3(x * 2.6 - 4.4, y * 2.6 + 1.2, 3.3, 20047);
+      const grit = 0.5 + 0.5 * keyroomNoise3(x * 24.0 + 1.3, y * 24.0 - 2.1, 5.1, 20063);
+      const pits = keyroomNoise3(x * 42.0 - 0.8, y * 42.0 + 3.4, 8.7, 20089);
+      const pitDark = pits < -0.45 ? (-0.45 - pits) * 0.42 : 0;
       const foot = Math.min(1, Math.max(0, (-0.35 - y) / 0.65));
       const rimD = Math.min(0.5 - Math.abs(x), 1 - Math.abs(y));
-      const edge = Math.exp(-rimD / 0.045);
-      const joint = Math.exp(-(rimD * rimD) / (0.012 * 0.012)); // the dark joint between the slab and the doorway
-      let v = (1 - f.grooveShade * c) * (1 + f.lipLift * Math.max(-1, Math.min(1, slope * 2.2)));
-      v *= (1 - f.streakShade * Math.min(1, streak * 1.6)) * (0.86 + 0.14 * blotch) * (1 - f.footShade * foot * foot) * (1 - 0.18 * edge) * (1 - f.jointShade * joint);
-      const b = Math.round(255 * Math.min(1, Math.max(0, v * 0.92)));
+      const edge = Math.exp(-rimD / 0.055);
+      const joint = Math.exp(-(rimD * rimD) / (0.014 * 0.014)); // the dark joint between the slab and the doorway
+      let v = (1 - f.grooveShade * c) * (1 + f.lipLift * Math.max(-1, Math.min(1, slope * 2.4)));
+      v *= (1 - f.streakShade * Math.min(1, streak * 1.7)) * (0.78 + 0.22 * blotch) * (0.90 + 0.16 * grit) * (1 - pitDark) * (1 - f.footShade * foot * foot) * (1 - 0.22 * edge) * (1 - f.jointShade * joint);
+      const b = Math.round(255 * Math.min(1, Math.max(0, v * 0.94)));
       const o = (j * w + i) * 4;
       data[o] = b;
       data[o + 1] = b;
@@ -136,6 +139,9 @@ export function createExitSlab(width: number, height: number, depth: number) {
   const face = stone.clone();
   face.name = 'keyroom_carved_exit_face';
   face.map = map;
+  face.bumpMap = map;
+  face.bumpScale = 0.065;
+  face.roughness = 0.96;
   const mesh = new THREE.Mesh(geo, [stone, face]);
   mesh.castShadow = true;
   mesh.receiveShadow = true;

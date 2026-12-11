@@ -242,6 +242,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const setTorchesLit = (lit: boolean): void => {
     areTorchesLit = lit;
     materials.sandCurtain.emissiveIntensity = lit ? 0.62 : 0.0;
+    materials.exitHaze.emissiveIntensity = lit ? 0.58 : 0.0;
     applyTorchState(lastTime);
   };
 
@@ -264,6 +265,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const origSpikesMesh = built.meshes.find((m) => m.name === 'keyroom_bronze_spikes') as THREE.InstancedMesh | undefined;
   const origSpikesGeo = origSpikesMesh?.geometry ?? null;
   const origSlabMesh = built.meshes.find((m) => m.name === 'keyroom_spiked_slab') as THREE.Mesh | undefined;
+  const origPedestalMesh = built.meshes.find((m) => m.name === 'keyroom_pedestal_stone') as THREE.Mesh | undefined;
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
@@ -271,13 +273,21 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           .then((loaded) => {
             if (disposed) return false;
             blender = applyKeyroomBlender({ group, meshes: built.meshes }, loaded.keyroom, loaded.material);
-            // Keep our sculpted rough-hewn recessed stone monolith & slender patinated bronze spikes (S07)
+            // Keep our sculpted rough-hewn recessed stone monolith, slender patinated bronze spikes,
+            // and chiselled sandstone monolith pedestal (replacing the smooth plastic-beige Blender pedestal)
             if (origSlabMesh) {
               origSlabMesh.visible = false;
             }
             if (origSpikesMesh && origSpikesGeo) {
               origSpikesMesh.geometry = origSpikesGeo;
               origSpikesMesh.material = materials.verdigrisBronze;
+            }
+            const bkPedestal = group.getObjectByName('bk_keyroom_pedestal');
+            if (bkPedestal) {
+              bkPedestal.visible = false;
+            }
+            if (origPedestalMesh) {
+              origPedestalMesh.visible = true;
             }
             return true;
           })

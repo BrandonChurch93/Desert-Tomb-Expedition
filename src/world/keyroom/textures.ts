@@ -22,6 +22,7 @@ export interface KeyroomTextureAtlas {
   readonly forgedIron: PbrTextureSet;
   readonly torchWood: PbrTextureSet;
   readonly sandCurtain: THREE.Texture;
+  readonly exitHaze: THREE.Texture;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -176,6 +177,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
   const hIron = hashString('keyroom.tex.forged_iron');
   const hWood = hashString('keyroom.tex.torch_wood');
   const hCurtain = hashString('keyroom.tex.sand_curtain');
+  const hHaze = hashString('keyroom.tex.exit_haze');
 
   // 1. Carved pale ashlar sandstone blocks (walls, pedestal, spiked slab, drop doors)
   const sandstoneBlock = buildPbrSet(size, size, 2, 2, (u, v, out) => {
@@ -401,6 +403,34 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
   sandCurtain.wrapS = THREE.ClampToEdgeWrapping;
   sandCurtain.wrapT = THREE.ClampToEdgeWrapping;
 
+  // 7. Atmospheric far-door dust haze & diagonal torchlight shafts (S07)
+  const hazeBytes = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    const dy = (v - 0.56) * 2;
+    const envY = Math.exp(-dy * dy * 1.45) * Math.min(1, v / 0.14) * Math.min(1, (1 - v) / 0.10);
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const dx = (u - 0.5) * 2;
+      const envX = Math.exp(-dx * dx * 1.65) * Math.min(1, u / 0.12) * Math.min(1, (1 - u) / 0.12);
+
+      // Diagonal god-ray shafts slanting down-left from the right wall torch across the exit doorway
+      const diagCoord = u * 0.72 + v * 0.68;
+      const shaft = 0.5 + 0.5 * Math.sin(diagCoord * Math.PI * 6.0);
+      const cloud = fbmTiled(seed, hHaze, u, v, 4);
+      const mist = Math.max(0, envX * envY * (0.48 * cloud + 0.36 * Math.pow(shaft, 1.8) + 0.18));
+
+      const idx = (y * size + x) * 4;
+      hazeBytes[idx] = clampByte(226 + cloud * 18);
+      hazeBytes[idx + 1] = clampByte(198 + cloud * 16);
+      hazeBytes[idx + 2] = clampByte(156 + cloud * 14);
+      hazeBytes[idx + 3] = clampByte(Math.min(0.88, mist) * 255);
+    }
+  }
+  const exitHaze = createTextureFromRgba(hazeBytes, size, size, THREE.SRGBColorSpace, 1, 1);
+  exitHaze.wrapS = THREE.ClampToEdgeWrapping;
+  exitHaze.wrapT = THREE.ClampToEdgeWrapping;
+
   const sets: PbrTextureSet[] = [
     sandstoneBlock,
     roughMonolith,
@@ -409,7 +439,8 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     forgedIron,
     torchWood,
   ];
-  const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0) + curtainBytes.byteLength;
+  const totalBytes =
+    sets.reduce((sum, s) => sum + s.byteSize, 0) + curtainBytes.byteLength + hazeBytes.byteLength;
 
   return {
     sandstoneBlock,
@@ -419,6 +450,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     forgedIron,
     torchWood,
     sandCurtain,
+    exitHaze,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
@@ -427,6 +459,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
         s.bumpMap.dispose();
       }
       sandCurtain.dispose();
+      exitHaze.dispose();
     },
   };
 }
