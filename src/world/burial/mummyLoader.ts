@@ -147,9 +147,9 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
     name: `burial_${id}_mat`,
     map: maps.albedo,
     normalMap: maps.normal,
-    normalScale: isMummy ? new THREE.Vector2(1.85, 1.85) : new THREE.Vector2(1, 1),
+    normalScale: isMummy ? new THREE.Vector2(2.25, 2.25) : new THREE.Vector2(1, 1),
     aoMap: maps.orm,
-    aoMapIntensity: isMummy ? 1.45 : 1.0,
+    aoMapIntensity: isMummy ? 1.65 : 1.0,
     roughnessMap: maps.orm,
     roughness: 1.0,
     metalnessMap: maps.orm,
@@ -159,24 +159,28 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
   });
 
   if (isMummy) {
-    mat.customProgramCacheKey = () => 'burial.mummy.linenWeave';
+    mat.customProgramCacheKey = () => 'burial.mummy.linenWeave.v2';
     mat.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader
         .replace(
           '#include <map_fragment>',
           `#include <map_fragment>
           {
-            // Shift warm orange-peach baked linen into aged dusty khaki-taupe funerary bandages (S11)
+            // Shift warm orange-peach baked linen into dusty aged parchment-khaki funerary bandages (S11)
             float luma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-            vec3 muted = mix(diffuseColor.rgb, vec3(luma), 0.55);
-            // Deepen crease shadows so bandage folds read clearly under warm sarcophagus firelight
-            float crease = smoothstep(0.06, 0.52, luma);
-            vec3 khaki = muted * vec3(0.68, 0.67, 0.61) * mix(0.62, 1.02, crease);
+            vec3 muted = mix(diffuseColor.rgb, vec3(luma), 0.68);
+            // Deepen fold crease shadows so crumpled pillow & bandage folds read crisply under firelight
+            float crease = smoothstep(0.08, 0.54, luma);
+            vec3 khaki = muted * vec3(0.66, 0.65, 0.59) * mix(0.46, 1.06, crease);
             #ifdef USE_MAP
-              // Subtle warp-and-weft woven linen cloth micro-grain
-              float fineWeave = sin(vMapUv.x * 860.0) * sin(vMapUv.y * 860.0);
-              float coarseWeave = 0.5 * (sin(vMapUv.x * 260.0) + sin(vMapUv.y * 240.0));
-              khaki *= 1.0 + fineWeave * 0.055 + coarseWeave * 0.035;
+              // Lean zero-trig over-under plain-weave warp & weft linen threads + irregular hand-loomed slubs (S11)
+              vec2 wUv = vMapUv * vec2(480.0, 440.0);
+              vec2 cell = floor(wUv);
+              vec2 tf = abs(fract(wUv) * 2.0 - 1.0);
+              float thread = mix(tf.x, tf.y, mod(cell.x + cell.y, 2.0)) * 0.62 + min(tf.x, tf.y) * 0.38;
+              float slub = 0.5 * (abs(fract(vMapUv.x * 155.0 + vMapUv.y * 7.0) * 2.0 - 1.0)
+                                + abs(fract(vMapUv.y * 185.0 - vMapUv.x * 9.0) * 2.0 - 1.0));
+              khaki *= (0.83 + 0.30 * thread) * (0.91 + 0.14 * slub);
             #endif
             diffuseColor.rgb = max(khaki, vec3(0.0));
           }`,
