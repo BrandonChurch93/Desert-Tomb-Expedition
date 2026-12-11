@@ -126,20 +126,9 @@ export const RAMP_LIGHT_CHUNK_FIND = 'vec3 lightMapIrradiance = lightMapTexel.rg
 export const RAMP_LIGHT_CHUNK_SUM = `
 		vec3 rampP0 = lightMapTexel.rgb; rampP0 *= rampP0; rampP0 *= rampP0;
 		vec3 rampP1 = texture2D( uRampPack1, vLightMapUv ).rgb; rampP1 *= rampP1; rampP1 *= rampP1;
-		vec3 rampDayDir = normalize( mat3( viewMatrix ) * vec3( 0.12, 0.72, 0.68 ) );
-		float rampDayRelief = clamp( 1.0 + 1.35 * dot( normal - nonPerturbedNormal, rampDayDir ), 0.38, 1.58 );
-		float rampAboveFloor = vRampWorldPos.y - 0.125 * vRampWorldPos.z;
-		float rampDepthFade = mix( 0.86, 0.24, smoothstep( 9.8, 24.5, -vRampWorldPos.z ) );
-		float rampRightWallTame = mix( 1.0, 0.82, smoothstep( 1.15, 2.1, vRampWorldPos.x ) * smoothstep( 0.35, 1.15, rampAboveFloor ) );
-		vec2 rampPoolD = vec2( ( vRampWorldPos.x - 0.22 ) / 1.52, ( vRampWorldPos.z + 7.80 ) / 2.25 );
-		float rampPoolR = max( 0.0, 1.0 - 0.42 * dot( rampPoolD, rampPoolD ) );
-		float rampPoolR2 = rampPoolR * rampPoolR;
-		float rampSunPool = rampPoolR2 * rampPoolR2 * clamp( ( 0.70 - rampAboveFloor ) * 2.08, 0.0, 1.0 );
-		vec2 rampSlotD = vec2( ( vRampWorldPos.x - 1.58 ) / 1.15, ( vRampWorldPos.z + 5.65 ) / 1.25 );
-		float rampSlotR = max( 0.0, 1.0 - dot( rampSlotD, rampSlotD ) );
-		float rampSlotRim = rampSlotR * rampSlotR * clamp( ( rampAboveFloor - 2.65 ) * 1.66, 0.0, 1.0 );
-		vec3 rampDayIrr = ( uRampTint[ 4 ] * ( rampP1.g * uRampB.y ) + uRampTint[ 5 ] * ( rampP1.b * uRampB.z ) ) * rampDayRelief * rampDepthFade * rampRightWallTame;
-		rampDayIrr += ( vec3( 0.189, 0.171, 0.144 ) * rampSunPool + vec3( 0.300, 0.274, 0.228 ) * rampSlotRim ) * ( uRampB.y * rampDayRelief );
+		float rampDayRelief = clamp( 1.0 + 1.35 * dot( normal - nonPerturbedNormal, vRampDayDir ), 0.38, 1.58 );
+		vec3 rampDayIrr = ( uRampTint[ 4 ] * ( rampP1.g * uRampB.y ) + uRampTint[ 5 ] * ( rampP1.b * uRampB.z ) ) * ( rampDayRelief * vRampDayMod.x );
+		rampDayIrr += ( vec3( 0.189, 0.171, 0.144 ) * vRampDayMod.y + vec3( 0.300, 0.274, 0.228 ) * vRampDayMod.z ) * ( uRampB.y * rampDayRelief );
 		vec3 lightMapIrradiance = ( uRampTint[ 0 ] * ( rampP0.r * uRampA.x ) + uRampTint[ 1 ] * ( rampP0.g * uRampA.y )
 			+ uRampTint[ 2 ] * ( rampP0.b * uRampA.z ) + uRampTint[ 3 ] * ( rampP1.r * uRampB.x )
 			+ rampDayIrr ) * lightMapIntensity;`;
@@ -177,19 +166,32 @@ export function applyRampBakedLight(
     shader.uniforms.uRampB = uniforms.uRampB;
     shader.uniforms.uRampTint = uniforms.uRampTint;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vRampWorldPos;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vRampDayDir;\nvarying vec3 vRampDayMod;')
       .replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nvRampWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;',
+        `#include <begin_vertex>
+        vec3 rampWPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+        vRampDayDir = normalize( mat3( viewMatrix ) * vec3( 0.12, 0.72, 0.68 ) );
+        float rampAboveFloor = rampWPos.y - 0.125 * rampWPos.z;
+        float rampDepthFade = mix( 0.86, 0.24, smoothstep( 9.8, 24.5, -rampWPos.z ) );
+        float rampRightWallTame = mix( 1.0, 0.82, smoothstep( 1.15, 2.1, rampWPos.x ) * smoothstep( 0.35, 1.15, rampAboveFloor ) );
+        vec2 rampPoolD = vec2( ( rampWPos.x - 0.22 ) / 1.52, ( rampWPos.z + 7.80 ) / 2.25 );
+        float rampPoolR = max( 0.0, 1.0 - 0.42 * dot( rampPoolD, rampPoolD ) );
+        float rampPoolR2 = rampPoolR * rampPoolR;
+        float rampSunPool = rampPoolR2 * rampPoolR2 * clamp( ( 0.70 - rampAboveFloor ) * 2.08, 0.0, 1.0 );
+        vec2 rampSlotD = vec2( ( rampWPos.x - 1.58 ) / 1.15, ( rampWPos.z + 5.65 ) / 1.25 );
+        float rampSlotR = max( 0.0, 1.0 - dot( rampSlotD, rampSlotD ) );
+        float rampSlotRim = rampSlotR * rampSlotR * clamp( ( rampAboveFloor - 2.65 ) * 1.66, 0.0, 1.0 );
+        vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nvarying vec3 vRampWorldPos;\nuniform sampler2D uRampPack1;\nuniform vec3 uRampA;\nuniform vec3 uRampB;\nuniform vec3 uRampTint[ 6 ];',
+        '#include <common>\nvarying vec3 vRampDayDir;\nvarying vec3 vRampDayMod;\nuniform sampler2D uRampPack1;\nuniform vec3 uRampA;\nuniform vec3 uRampB;\nuniform vec3 uRampTint[ 6 ];',
       )
       .replace('#include <lights_fragment_maps>', rampLightChunk());
   };
-  material.customProgramCacheKey = () => 'ramp.baked.v3';
+  material.customProgramCacheKey = () => 'ramp.baked.v4';
   material.needsUpdate = true;
 }
 
@@ -382,7 +384,7 @@ function createRampDayShafts(): {
       opacity: 1.0,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
       polygonOffset: true,
       polygonOffsetFactor: -3,
       polygonOffsetUnits: -3,
@@ -915,7 +917,7 @@ function createRampSandFeatherStrips(): {
     vertexColors: true,
     transparent: true,
     depthWrite: false,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
@@ -926,8 +928,8 @@ function createRampSandFeatherStrips(): {
   group.name = 'ramp_sand_feather_strips';
   group.userData = { unit: 'ramp', areaId: '3', baked: true };
 
-  const segZ = 36;
-  const segX = 4;
+  const segZ = 24;
+  const segX = 3;
   const zStart = -0.25;
   const zEnd = -27.75;
   const xOuter = 2.02;
@@ -986,7 +988,11 @@ function createRampSandFeatherStrips(): {
         const b = a + 1;
         const c = (iz + 1) * rowStride + ix;
         const d = c + 1;
-        idx.push(a, c, b, b, c, d);
+        if (side < 0) {
+          idx.push(a, c, b, b, c, d);
+        } else {
+          idx.push(a, b, c, b, d, c);
+        }
       }
     }
 
@@ -1345,6 +1351,7 @@ function loadTexture(
   url: string,
   colorSpace: THREE.ColorSpace,
   wrap: boolean,
+  anisotropy = 4,
 ): Promise<THREE.Texture> {
   return new Promise((resolve, reject) => {
     loader.load(
@@ -1354,7 +1361,7 @@ function loadTexture(
         tex.flipY = false;
         tex.wrapS = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
         tex.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-        tex.anisotropy = 8;
+        tex.anisotropy = anisotropy;
         tex.needsUpdate = true;
         resolve(tex);
       },
@@ -1377,8 +1384,8 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   };
   const [gltf, pack0, pack1] = await Promise.all([
     new GLTFLoader().loadAsync(`${baseUrl}/${manifest.mesh}`),
-    loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[0]}`, THREE.NoColorSpace, false).then(keep),
-    loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[1]}`, THREE.NoColorSpace, false).then(keep),
+    loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[0]}`, THREE.NoColorSpace, false, 1).then(keep),
+    loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[1]}`, THREE.NoColorSpace, false, 1).then(keep),
   ]);
 
   const uniforms = createRampLightUniforms();

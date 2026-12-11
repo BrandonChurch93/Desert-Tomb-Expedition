@@ -149,7 +149,7 @@ export interface RampFlamesRig {
 export function createRampFlames(specs: readonly RampFlameSpec[], seed: number): RampFlamesRig {
   const group = new THREE.Group();
   group.name = 'ramp_sculpted_flames';
-  const geos = RAMP_FLAME_LAYERS.map((l) => createRampFlameGeometry(l.radius, l.height, 20, 18));
+  const geos = RAMP_FLAME_LAYERS.map((l) => createRampFlameGeometry(l.radius, l.height, 14, 12));
   const roots: THREE.Group[] = [];
   const mats: THREE.ShaderMaterial[][] = [];
   specs.forEach((spec, fi) => {
