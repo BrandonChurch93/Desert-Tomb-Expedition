@@ -172,17 +172,17 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       }
       const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
-        color: new THREE.Color('#a6926c'),
+        color: new THREE.Color('#9c947d'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(0.85, 0.85),
+        normalScale: new THREE.Vector2(0.95, 0.95),
         roughnessMap: canvasTex.roughnessMap,
-        roughness: 0.94,
+        roughness: 0.93,
         metalness: 0.0,
         specularIntensity: 0.06,
-        envMapIntensity: 0.24,
+        envMapIntensity: 0.25,
       });
-      applyNearLightKnee(canvasCuffMaterial, 0.26, 0.34, 'hand', 0.78);
+      applyNearLightKnee(canvasCuffMaterial, 0.34, 0.36, 'hand', 0.78);
 
       // Stitched wrist cuff hem band (slightly lighter sun-faded khaki-linen edge)
       const leatherCuffMaterial = new THREE.MeshPhysicalMaterial({
@@ -251,8 +251,8 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
         obj.material = pbr.material;
       }
       obj.castShadow = true;
-      // Avoid low-res world shadow-map blotches across curled fingertips on the first-person skin mesh
-      obj.receiveShadow = obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather');
+      // Avoid low-res world shadow-map blotches & stair-stepped stripes across first-person hands and sleeve cuffs
+      obj.receiveShadow = false;
       obj.frustumCulled = false;
       const geo = obj.geometry;
       if (geo && !geo.attributes.uv1 && geo.attributes.uv) {
