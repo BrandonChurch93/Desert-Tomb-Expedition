@@ -107,6 +107,52 @@ export function createBridgeMaterials(
     envMap,
     envMapIntensity: 0,
   });
+  // World-space chipped broken-stone shoulder edges, dusty limestone grit & spalled chasm lip (zero extra draw calls)
+  bridgeDeck.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBridgeDeckWorldPos;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvBridgeDeckWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vBridgeDeckWorldPos;
+float bDeckHash(vec2 p) {
+  p = fract(p * vec2(127.1, 311.7));
+  p += dot(p, p + 34.5);
+  return fract(p.x * p.y);
+}
+float bDeckNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(bDeckHash(i), bDeckHash(i + vec2(1.0, 0.0)), f.x),
+    mix(bDeckHash(i + vec2(0.0, 1.0)), bDeckHash(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+  float bDeckAbsX = abs(vBridgeDeckWorldPos.x);
+  float bDeckChipN = bDeckNoise(vBridgeDeckWorldPos.xz * 5.2) * 0.6 + bDeckNoise(vBridgeDeckWorldPos.xz * 14.5) * 0.4;
+  float bDeckGrit = bDeckNoise(vBridgeDeckWorldPos.xz * 19.0 + vec2(4.1, 2.7));
+  // Irregular chipped-edge spalling along outer bridge chasm edges (|x| in [0.52, 0.80])
+  float bDeckEdgeBand = smoothstep(0.50, 0.78, bDeckAbsX + (bDeckChipN - 0.5) * 0.16);
+  float bDeckSpall = smoothstep(0.54, 0.80, bDeckChipN) * bDeckEdgeBand;
+  float bDeckDarkLip = smoothstep(0.66, 0.80, bDeckAbsX + (bDeckChipN - 0.5) * 0.11);
+  // Subtle dusty pale limestone grit near chipped shoulders + dark broken-edge falloff into chasm
+  vec3 bDeckDustCol = vec3(0.68, 0.62, 0.52);
+  diffuseColor.rgb = mix(diffuseColor.rgb, bDeckDustCol, bDeckEdgeBand * bDeckGrit * 0.26);
+  diffuseColor.rgb *= (1.0 - bDeckSpall * 0.40) * (1.0 - bDeckDarkLip * 0.46);`,
+      );
+  };
+  bridgeDeck.customProgramCacheKey = () => 'bridge_deck_chipped_v1';
 
   const farWallStone = new THREE.MeshStandardMaterial({
     name: 'bridge_far_wall_stone',

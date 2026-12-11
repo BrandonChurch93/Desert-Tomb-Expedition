@@ -531,10 +531,17 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         // Smoke/soot darkening toward upper vault & damp lower chasm walls
                         float upperSoot = 1.0 - 0.28 * smoothstep(0.6, 4.2, vBridgeWorldPos.y) * (0.55 + 0.45 * grimeStreak);
                         float lowerDamp = 1.0 - 0.24 * smoothstep(-1.8, -3.6, vBridgeWorldPos.y) * (0.5 + 0.5 * macroPatch);
-                        float weather = blockTone * (0.68 + macroPatch * 0.52) * (0.82 + grimeStreak * 0.28) * (0.88 + fineDust * 0.24) * upperSoot * lowerDamp;
-                        // Dusty cool-buff to warm-parchment mineral shift
+                        // Chipped, dusty broken-stone chasm brink lip along near (z ~ -56.0) & far (z ~ -63.5) ledges (S06)
+                        float nearBrink = (1.0 - smoothstep(0.0, 0.34, abs(vBridgeWorldPos.z + 56.0))) * (1.0 - smoothstep(0.0, 0.26, abs(vBridgeWorldPos.y + 3.52)));
+                        float farBrink = (1.0 - smoothstep(0.0, 0.34, abs(vBridgeWorldPos.z + 63.5))) * (1.0 - smoothstep(0.0, 0.26, abs(vBridgeWorldPos.y + 3.52)));
+                        float brinkMask = clamp(nearBrink + farBrink, 0.0, 1.0);
+                        float brinkChip = bkNoise2(vBridgeWorldPos.xz * 7.8) * 0.62 + bkNoise2(vBridgeWorldPos.xz * 18.5) * 0.38;
+                        float brinkSpall = smoothstep(0.46, 0.78, brinkChip) * brinkMask;
+                        float brinkDust = (1.0 - brinkSpall) * bkNoise2(vBridgeWorldPos.xz * 12.0 + vec2(2.3, 5.1)) * brinkMask;
+                        float weather = blockTone * (0.68 + macroPatch * 0.52) * (0.82 + grimeStreak * 0.28) * (0.88 + fineDust * 0.24) * upperSoot * lowerDamp * (1.0 - brinkSpall * 0.42);
+                        // Dusty cool-buff to warm-parchment mineral shift + pale limestone dust along broken brink ledges
                         vec3 stoneTint = mix(vec3(0.84, 0.86, 0.88), vec3(1.06, 0.98, 0.86), blockRand * 0.65 + macroPatch * 0.35);
-                        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(1.02, 0.99, 0.94), 0.24 * fineDust);
+                        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(1.02, 0.99, 0.94), 0.24 * fineDust + 0.28 * brinkDust);
                         diffuseColor.rgb *= stoneTint * weather;
                         `,
                       );

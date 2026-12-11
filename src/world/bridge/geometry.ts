@@ -1007,18 +1007,36 @@ export function buildBridgeGeometry(
     // Central 1.12 m worn stone paving slab flush at exact y = +0.20 (world y = -3.500 m)
     const slabLen = plank.length - 0.08;
     addBox(parts, [0, 0, 0], [pavingW, plank.thickness, slabLen]);
-    // Keep the side stones level with the supported tread. Cut different strips
-    // from the existing stone map rather than recessing them below the feet.
+    // Keep the side stones level with the supported tread at plank centre (R29),
+    // while chipping & spalling the outer chasm-facing slab corners for a broken-stone silhouette (S06).
     for (const side of [-1, 1]) {
-      const shoulder = new THREE.BoxGeometry(shoulderW, plank.thickness, slabLen);
+      const shoulder = new THREE.BoxGeometry(shoulderW, plank.thickness, slabLen, 2, 1, 6);
+      const pos = shoulder.getAttribute('position');
       const uv = shoulder.getAttribute('uv');
       const normal = shoulder.getAttribute('normal');
-      for (let i = 0; i < uv.count; i++) {
-        if (normal.getY(i) < 0.99) continue;
-        const across = uv.getX(i);
-        const along = uv.getY(i);
-        uv.setXY(i, 0.1 + along * 0.8, (side < 0 ? 0.12 : 0.62) + across * shoulderW / pavingW);
+      const halfShW = shoulderW * 0.5;
+      const halfTh = plank.thickness * 0.5;
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        const vy = pos.getY(i);
+        const vz = pos.getZ(i);
+        // Only chip the outermost chasm-facing edge away from the R29 centre raycast line (|vz| > 0.22)
+        const isOuterEdge = side * vx > halfShW - 0.01;
+        if (isOuterEdge && Math.abs(vz) > 0.22) {
+          const h1 = Math.abs(Math.sin((plank.index * 17.3 + side * 5.7 + vz * 11.9) * 43.17)) % 1;
+          const h2 = Math.abs(Math.sin((plank.index * 31.1 + side * 9.3 + vz * 7.3) * 29.53)) % 1;
+          const cornerBias = Math.min(1, (Math.abs(vz) - 0.22) / (slabLen * 0.5 - 0.22));
+          const chipIn = (0.012 + h1 * 0.044) * (0.45 + 0.55 * cornerBias);
+          const chipDown = vy > 0 ? (0.008 + h2 * 0.028) * (0.4 + 0.6 * cornerBias) : 0;
+          pos.setXYZ(i, vx - side * chipIn, Math.max(-halfTh, vy - chipDown), vz);
+        }
+        if (normal.getY(i) >= 0.99) {
+          const across = uv.getX(i);
+          const along = uv.getY(i);
+          uv.setXY(i, 0.1 + along * 0.8, (side < 0 ? 0.12 : 0.62) + across * shoulderW / pavingW);
+        }
       }
+      shoulder.computeVertexNormals();
       parts.push({ geometry: shoulder, matrix: makeTransform(side * shoulderCentreX, 0, 0) });
     }
     // Recessed underside stone keel rib for architectural weight
