@@ -372,9 +372,27 @@ function createRampDayShafts(): {
     fpGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   }
 
-  const mergedSunHighlights = mergeGeometries([skyGeo, fpGeo], false);
+  // 3. Warm desert daylight floor-spill pouring inward from the outer tomb threshold (z = -0.10 .. -5.50)
+  const spillGeo = new THREE.PlaneGeometry(3.65, 5.40);
+  spillGeo.rotateX(-Math.PI / 2 + RAMP_TILT_X_RAD);
+  spillGeo.translate(0.0, 0.125 * -2.80 + 0.012, -2.80);
+  {
+    const n = spillGeo.attributes.position.count;
+    const rgba = new Float32Array(n * 4);
+    const c = new THREE.Color(0xffe5ae);
+    for (let i = 0; i < n; i++) {
+      rgba[i * 4] = c.r;
+      rgba[i * 4 + 1] = c.g;
+      rgba[i * 4 + 2] = c.b;
+      rgba[i * 4 + 3] = 0.78;
+    }
+    spillGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
+  }
+
+  const mergedSunHighlights = mergeGeometries([skyGeo, fpGeo, spillGeo], false);
   skyGeo.dispose();
   fpGeo.dispose();
+  spillGeo.dispose();
   if (mergedSunHighlights) {
     const hlMat = new THREE.MeshBasicMaterial({
       name: 'ramp_sun_highlights_mat',
@@ -487,6 +505,28 @@ function createRampEntranceDaylightPortal(): {
       r = r * (1 - haze) + 252 * haze;
       g = g * (1 - haze) + 234 * haze;
       b = b * (1 - haze) + 194 * haze;
+
+      // 6. Weathered sandstone doorway jamb/lintel chips aligned to the visible corridor aperture (u in 0.061..0.939, v <= 0.91)
+      const chipWaveL = 0.078 + 0.011 * Math.sin(v * 33.0 + 0.8) + 0.007 * Math.cos(v * 71.0);
+      const chipWaveR = 0.078 + 0.012 * Math.sin(v * 29.0 + 2.3) + 0.007 * Math.cos(v * 63.0);
+      const chipWaveT = 0.115 + 0.010 * Math.sin(u * 27.0 + 1.1) + 0.006 * Math.cos(u * 59.0);
+      const jambL = Math.max(0, Math.min(1, (chipWaveL - u) / 0.009));
+      const jambR = Math.max(0, Math.min(1, (u - (1.0 - chipWaveR)) / 0.009));
+      const lintelT = Math.max(0, Math.min(1, (v - (1.0 - chipWaveT)) / 0.011));
+      const chipMask = Math.max(jambL, jambR, lintelT);
+      if (chipMask > 0) {
+        const chipShade = 0.84 + 0.16 * Math.sin((u + v) * 92.0);
+        r = r * (1 - chipMask * 0.84) + 74 * chipShade * (chipMask * 0.84);
+        g = g * (1 - chipMask * 0.84) + 52 * chipShade * (chipMask * 0.84);
+        b = b * (1 - chipMask * 0.84) + 32 * chipShade * (chipMask * 0.84);
+      }
+      // Soft golden sunlit threshold sand-dust glow along bottom sill (v = 0..0.14) blending into interior floor spill
+      if (v < 0.14) {
+        const sillT = Math.pow(1.0 - v / 0.14, 1.35) * 0.48;
+        r = r * (1 - sillT) + 250 * sillT;
+        g = g * (1 - sillT) + 216 * sillT;
+        b = b * (1 - sillT) + 154 * sillT;
+      }
 
       const idx = (y * w + x) * 4;
       data[idx] = Math.max(0, Math.min(255, Math.round(r)));
