@@ -216,12 +216,14 @@ float pillarsWallSootPlume(vec3 wp) {
         `
       #include <emissivemap_fragment>
       // Soft radial sunlight bounce from the blazing sun seal impact point (0, -1.65, -52.85)
-      // plus gentle warm hall-end fill across the recessed limestone pylon and cavetto lintel
+      // plus luminous warm pale-limestone hall-end fill across the double door leaves and cavetto pylon (matching S04)
       vec3 sealDelta = vFarDoorWorldPos - vec3(0.0, -1.65, -52.85);
-      float sealDist = length(sealDelta * vec3(0.85, 0.72, 1.0));
-      float sealHalo = exp(-sealDist * 0.85) * 0.95;
-      float pylonFill = exp(-sealDist * 0.24) * 0.36;
-      totalEmissiveRadiance *= (sealHalo + pylonFill);
+      float sealDist = length(sealDelta * vec3(0.82, 0.68, 1.0));
+      float sealHalo = exp(-sealDist * 0.72) * 1.45;
+      float pylonFill = exp(-sealDist * 0.21) * 0.68;
+      // Subtle vertical dust-shadow darkening right at floor threshold so the doorway stays grounded
+      float baseGround = smoothstep(-3.55, -2.95, vFarDoorWorldPos.y);
+      totalEmissiveRadiance *= (sealHalo + pylonFill) * (0.62 + 0.38 * baseGround);
     `,
       );
   };

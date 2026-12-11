@@ -187,7 +187,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     const showBeam = isBeamActive && !isEscapeNight;
     built.mirrorBeamMesh.visible = showBeam;
     materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 2.15 : 0.0;
-    materials.farDoorSurround.emissiveIntensity = showBeam ? 0.44 : 0.0;
+    materials.farDoorSurround.emissiveIntensity = showBeam ? 0.86 : 0.0;
     updateSealLight(t);
 
     // Oil trough, sconce, and brazier fires
