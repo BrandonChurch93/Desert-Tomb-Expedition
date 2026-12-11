@@ -310,12 +310,98 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     applyLightingAndEffects(lastTime);
   };
 
+/**
+ * One-time load pass on the Hall of Pillars Blender albedo atlas (floor strip u >= 0.3125 only;
+ * column strip u < 0.3125 is untouched). Softens harsh dark drawn-line floor cracks into warm,
+ * dust-settled sandstone fractures with zero per-frame shader cost.
+ */
+function softenHallFloorCracks(map: THREE.Texture | null): void {
+  if (!map || typeof document === 'undefined') return;
+  const img = map.image as { width?: number; height?: number } | undefined;
+  const w = img?.width ?? 0;
+  const h = img?.height ?? 0;
+  if (w < 64 || h < 64) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.drawImage(img as CanvasImageSource, 0, 0, w, h);
+
+  const startX = Math.ceil(w * 0.3125);
+  const stripW = w - startX;
+  const imgData = ctx.getImageData(startX, 0, stripW, h);
+  const d = imgData.data;
+
+  const hash2 = (ix: number, iy: number): number => {
+    let n = (ix * 374761393 + iy * 668265263) | 0;
+    n = (n ^ (n >>> 13)) * 1274126177;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  };
+  const valueNoise = (x: number, y: number, period: number): number => {
+    const sx = x / period;
+    const sy = y / period;
+    const ix = Math.floor(sx);
+    const iy = Math.floor(sy);
+    const fx = sx - ix;
+    const fy = sy - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy);
+    const b = hash2(ix + 1, iy);
+    const c = hash2(ix, iy + 1);
+    const e = hash2(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + e) * ux * uy;
+  };
+
+  for (let py = 0; py < h; py++) {
+    const rowOff = py * stripW;
+    for (let px = 0; px < stripW; px++) {
+      const idx = (rowOff + px) * 4;
+      const r = d[idx]!;
+      const g = d[idx + 1]!;
+      const b = d[idx + 2]!;
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (luma >= 118) continue;
+
+      const t = Math.max(0, Math.min(1, (118 - luma) / 60));
+      const fCrack = t * t * (3 - 2 * t);
+      const wx = px + startX;
+      const pocket = valueNoise(wx, py, 44);
+      const grain = valueNoise(wx + 19, py + 7, 5);
+      const pocketBlend = Math.max(0, Math.min(1, (pocket - 0.30) / 0.46));
+      const grainMod = 0.90 + 0.20 * grain;
+
+      // Warm settled desert dust: deep ochre-umber in crevice core, pale sand in dust pockets
+      const dustR = (116 + 24 * pocketBlend) * grainMod;
+      const dustG = (97 + 25 * pocketBlend) * grainMod;
+      const dustB = (73 + 24 * pocketBlend) * grainMod;
+
+      const mixAmt = Math.min(0.86, fCrack * (0.58 + 0.32 * pocket) * (0.86 + 0.26 * grain));
+      d[idx] = Math.round(r + (dustR - r) * mixAmt);
+      d[idx + 1] = Math.round(g + (dustG - g) * mixAmt);
+      d[idx + 2] = Math.round(b + (dustB - b) * mixAmt);
+    }
+  }
+
+  ctx.putImageData(imgData, startX, 0);
+  map.image = canvas;
+  map.needsUpdate = true;
+}
+
   let blenderAsset: LoadedBlenderAsset | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
   const blenderReady = attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo).then((asset) => {
-    if (asset && disposed) asset.dispose();
-    blenderAsset = disposed ? null : asset;
+    if (asset && disposed) {
+      asset.dispose();
+      blenderAsset = null;
+      return false;
+    }
+    if (asset) {
+      softenHallFloorCracks(asset.material.map);
+    }
+    blenderAsset = asset;
     return blenderAsset !== null;
   });
 
