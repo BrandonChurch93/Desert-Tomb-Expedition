@@ -597,6 +597,21 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         diffuseColor.rgb *= stoneTint * weather;
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.38, 0.34, 0.31), clamp(brazierSoot * 0.72 + gutterSoot * 0.42, 0.0, 0.78));
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.22, 0.19, 0.17), clamp(farBrazierSoot * 0.88, 0.0, 0.88));
+                        // Horizontal sedimentary rock strata on the pit walls below the deck, fading into the chasm mist
+                        float pitStrataBand = 0.0;
+                        if (vBridgeWorldPos.y < -3.48) {
+                          float pitZone = 1.0 - smoothstep(-3.95, -3.50, vBridgeWorldPos.y);
+                          float strataFade = smoothstep(-6.20, -3.85, vBridgeWorldPos.y);
+                          float strataY = vBridgeWorldPos.y * 3.8 + sin(wallCoord.x * 0.85) * 0.18 + macroPatch * 0.55 + fineDust * 0.22;
+                          float s1 = 0.5 + 0.5 * sin(strataY * 2.7);
+                          float s2 = 0.5 + 0.5 * sin(strataY * 6.3 + 1.9);
+                          float s3 = 0.5 + 0.5 * sin(strataY * 13.1 + 0.7);
+                          float strataRaw = s1 * 0.55 + s2 * 0.30 + s3 * 0.15;
+                          float bedding = 1.0 - smoothstep(0.0, 0.16, abs(fract(strataY * 0.42) - 0.5));
+                          pitStrataBand = smoothstep(0.24, 0.84, strataRaw) * (1.0 - bedding * 0.55) * (0.55 + 0.45 * macroPatch);
+                          vec3 strataCol = mix(vec3(0.58, 0.60, 0.66), vec3(1.26, 1.12, 0.94), pitStrataBand);
+                          diffuseColor.rgb *= mix(vec3(1.0), strataCol, pitZone * strataFade * 0.72);
+                        }
                         `,
                       )
                       .replace(
@@ -609,17 +624,22 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float entY = smoothstep(0.35, 1.15, vBridgeWorldPos.y) * (1.0 - smoothstep(1.35, 3.25, vBridgeWorldPos.y));
                           totalEmissiveRadiance += vec3(0.055, 0.036, 0.014) * entBack * entX * entY;
                         }
-                        // Warm-to-cool chasm depth mist & firelight falloff below the bridge deck (y < -3.45, 0 extra draw calls)
+                        // Horizontal pit-wall strata light catch fading into warm-to-cool chasm mist below the deck (0 extra draw calls)
                         if (vBridgeWorldPos.y < -3.45) {
-                          float rimBand = smoothstep(-4.85, -3.55, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.55, -3.45, vBridgeWorldPos.y));
-                          float farFireWarmth = 0.50 + 0.50 * smoothstep(-58.0, -63.5, vBridgeWorldPos.z);
-                          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.16, 0.11, 0.068) * rimBand * farFireWarmth;
-                          // Subtle velvety warm-to-cool chasm mist hanging below the bridge deck, fading into pitch-black abyss by y = -6.0
-                          float mistDepth = smoothstep(-3.65, -4.45, vBridgeWorldPos.y) * (1.0 - smoothstep(-5.05, -6.15, vBridgeWorldPos.y));
-                          float mistWisp = 0.60 + 0.40 * (macroPatch * 0.65 + grimeStreak * 0.35);
-                          float coolShift = smoothstep(-3.85, -5.45, vBridgeWorldPos.y);
-                          vec3 mistCol = mix(vec3(0.018, 0.013, 0.009), vec3(0.005, 0.008, 0.014), coolShift);
-                          totalEmissiveRadiance += mistCol * mistDepth * mistWisp * (0.70 + 0.30 * farFireWarmth);
+                          float rimBand = smoothstep(-4.65, -3.55, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.55, -3.45, vBridgeWorldPos.y));
+                          float chasmInterior = 1.0 - smoothstep(-57.6, -55.8, vBridgeWorldPos.z);
+                          float farFireWarmth = 0.45 + 0.55 * (1.0 - smoothstep(-63.5, -58.0, vBridgeWorldPos.z));
+                          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.14, 0.095, 0.058) * rimBand * farFireWarmth * (0.45 + 0.55 * chasmInterior);
+                          // Subtle horizontal strata ledges catching faint firelight and fading smoothly into the chasm mist
+                          float strataDepth = (1.0 - smoothstep(-3.95, -3.55, vBridgeWorldPos.y)) * smoothstep(-5.85, -3.95, vBridgeWorldPos.y);
+                          float coolShift = 1.0 - smoothstep(-5.65, -3.80, vBridgeWorldPos.y);
+                          vec3 strataGlow = mix(vec3(0.013, 0.009, 0.006), vec3(0.003, 0.005, 0.008), coolShift);
+                          totalEmissiveRadiance += strataGlow * pitStrataBand * strataDepth * chasmInterior * (0.60 + 0.40 * farFireWarmth);
+                          // Subtle velvety warm-to-cool chasm mist hanging below the bridge deck, fading into deep abyss below y = -6.2
+                          float mistDepth = (1.0 - smoothstep(-4.45, -3.70, vBridgeWorldPos.y)) * smoothstep(-6.35, -4.65, vBridgeWorldPos.y);
+                          float mistWisp = 0.58 + 0.42 * (macroPatch * 0.65 + grimeStreak * 0.35);
+                          vec3 mistCol = mix(vec3(0.008, 0.006, 0.005), vec3(0.003, 0.005, 0.009), coolShift);
+                          totalEmissiveRadiance += mistCol * mistDepth * mistWisp * chasmInterior * (0.68 + 0.32 * farFireWarmth);
                         }
                         // Warm brazier firelight bounce climbing the far wall & flanking side ashlar courses above both fire bowls
                         float farBounceZ = smoothstep(-60.4, -64.6, vBridgeWorldPos.z);
@@ -630,7 +650,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v9_simd';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v10_strata';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
