@@ -1,13 +1,13 @@
 # Quality Round 3 Scoreboard (13 Units)
 
-Updated: Dec 11, 2026, 6:14 AM MT (MEASURED from `quality3/judging` commits).
+Updated: Dec 11, 2026, 6:19 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
-| 1 | Blade Bridge (`bridge`) | **9.0** | 5.5 | `311a9242` | 6:14 AM | Polish toward 9.5: softer warm glow in far open doorway; more tattered corner cobwebs; brighter far brazier glow (-1.01% PASS) |
-| 2 | Hands (`hands`) | **8.5** | 6.0 | `3bf9a9b0` | 5:55 AM | Polish toward 9.0: left cuff-seam bright patch; smoother pry-bar hook outer curve; subtle warm torch bounce on right hand (-1.25% PASS) |
-| 3 | Dig Camp (`camp`) | **8.4** | 3.5 | `b504eea7` | 5:34 AM | Polish toward 9.0: weathered foreground crate planks/props; right-notch sunset bloom & rays; softer draped tent flaps (-8.74% PASS) |
-| 4 | Entry Ramp (`ramp`) | **8.4** | 5.0 | `09e3757e` | 3:47 AM | Frame-time PASS (-1.33% at `09e3757e`, look `0d89a53d`); far-door depth; blackened brazier rim |
+| 1 | Blade Bridge (`bridge`) | **9.0** | 5.5 | `311a9242` | 6:12 AM | Polish toward 9.5: softer warm glow in far open doorway; more tattered corner cobwebs; brighter far brazier glow (-1.01% PASS) |
+| 2 | Entry Ramp (`ramp`) | **9.0** | 5.0 | `ab79b1c8` | 6:19 AM | Polish toward 9.5: chipped flaking mural plaster/ochre aging; brighter sun-shaft rays & pressure-plate hotspot; fire-lit brazier bronze rim (-0.17% PASS) |
+| 3 | Hands (`hands`) | **8.5** | 6.0 | `3bf9a9b0` | 5:55 AM | Polish toward 9.0: left cuff-seam bright patch; smoother pry-bar hook outer curve; subtle warm torch bounce on right hand (-1.25% PASS) |
+| 4 | Dig Camp (`camp`) | **8.4** | 3.5 | `b504eea7` | 5:34 AM | Polish toward 9.0: weathered foreground crate planks/props; right-notch sunset bloom & rays; softer draped tent flaps (-8.74% PASS) |
 | 5 | Gallery Kings (`kings`) | **8.4** | 6.0 | `5e56dc1e` | 4:49 AM | Polish toward 9.0-9.5: King 8 lapis robe/constellation lines; King 3 neck-base seam; King 5/6 patina parity (+0.17% PASS) |
 | 6 | Hall of Pillars (`pillars`) | **8.2 PROVISIONAL** | 5.5 | `5eea6994` | 5:48 AM | **FT FAIL (+2.83%, 0.36% spread; last PASS 7.5 at `bece78b5`) — win-back required**; brighter sunbeam/far-door bounce; grittier floor & cobwebs |
 | 7 | Burial Chamber (`burial`) | **8.1** | 5.0 | `fb6a6a84` | 5:12 AM | Polish toward 8.5-9: S11 mask patina & dusty interior haze/granite; S10 bright cobalt vault & smoke; dark foreground braziers (-5.75% PASS) |
