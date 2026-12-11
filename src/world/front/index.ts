@@ -3,8 +3,13 @@
 
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';
-import { buildFrontGeometry, countGeometryTriangles } from './geometry';
-import { createFrontMaterials } from './materials';
+import {
+  buildAngularDesertBoulders,
+  buildColossiLowerSculpt,
+  buildFrontGeometry,
+  countGeometryTriangles,
+} from './geometry';
+import { applyFrontCanyonShadow, createFrontMaterials } from './materials';
 import {
   FRONT_AREA_ID,
   FRONT_BOUNDS,
@@ -100,11 +105,11 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   let disposed = false;
   let loadedHero: LoadedCampHeroUnit | null = null;
   let heroDoorSlab: THREE.Mesh | null = null;
+  const clonedHeroMaterials: THREE.Material[] = [];
+  const clonedHeroGeometries: THREE.BufferGeometry[] = [];
   const REPLACED_STANDIN_NAMES = new Set([
     'front_sand_drifts',
     'front_entry_steps',
-    'front_cliff_tie_ins',
-    'front_slot_canyon_walls',
     'front_pylon_facade',
     'front_star_frieze_and_solar_lintel',
     'front_seated_guardians',
@@ -125,12 +130,127 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             heroDoorSlab = hero.meshesByName.get('front_door_slab_hero') ?? null;
             if (heroDoorSlab) {
               heroDoorSlab.position.y = built.entrySlab.position.y;
+              // Flatten the protruding 3D spiky star-ball into S02's shallow carved recessed solar wheel
+              const doorGeo = heroDoorSlab.geometry.clone();
+              const posAttr = doorGeo.getAttribute('position');
+              if (posAttr) {
+                for (let i = 0; i < posAttr.count; i++) {
+                  const z = posAttr.getZ(i);
+                  if (z > 0.152) {
+                    posAttr.setZ(i, 0.152 + (z - 0.152) * 0.5);
+                  }
+                }
+                posAttr.needsUpdate = true;
+                doorGeo.computeVertexNormals();
+              }
+              clonedHeroGeometries.push(doorGeo);
+              heroDoorSlab.geometry = doorGeo;
+            }
+            // Apply world-space S02 diagonal canyon shadow + weathered sandstone strata to hero portal & colossi,
+            // and crisp world-space wind-rippled sand relief specifically to front_sand_drifts_hero.
+            let sharedShadowMat: THREE.MeshStandardMaterial | null = null;
+            for (const heroName of [
+              'front_facade_hero',
+              'front_colossi_hero',
+              'front_door_slab_hero',
+            ]) {
+              const hm = hero.meshesByName.get(heroName) ?? null;
+              if (hm && hm.material instanceof THREE.MeshStandardMaterial) {
+                if (!sharedShadowMat) {
+                  sharedShadowMat = hm.material.clone();
+                  sharedShadowMat.roughness = 0.93;
+                  applyFrontCanyonShadow(sharedShadowMat, false);
+                  clonedHeroMaterials.push(sharedShadowMat);
+                }
+                hm.material = sharedShadowMat;
+              }
+            }
+            const heroSandDrifts = hero.meshesByName.get('front_sand_drifts_hero') ?? null;
+            if (heroSandDrifts && heroSandDrifts.material instanceof THREE.MeshStandardMaterial) {
+              const sandShadowMat = heroSandDrifts.material.clone();
+              sandShadowMat.roughness = 0.95;
+              applyFrontCanyonShadow(sandShadowMat, true);
+              clonedHeroMaterials.push(sandShadowMat);
+              heroSandDrifts.material = sandShadowMat;
+            }
+            // Replace the broken lower limbs (striped lap plate, stick fingers, floating knee blocks) of
+            // front_colossi_hero with sculpted weathered sandstone seated thighs/knees/shins/forearms/hands
+            const heroColossi = hero.meshesByName.get('front_colossi_hero') ?? null;
+            if (heroColossi && sharedShadowMat) {
+              const colGeo = heroColossi.geometry.clone();
+              const posAttr = colGeo.getAttribute('position');
+              const idxAttr = colGeo.getIndex();
+              const isBrokenLowerVertex = (vi: number): boolean => {
+                const x = posAttr.getX(vi);
+                const y = posAttr.getY(vi);
+                // Clean waist clip at y < 0.38 plus lower arm/stick stubs below y < 0.68
+                return y < 0.38 || (y < 0.68 && Math.abs(Math.abs(x) - 1.40) > 0.42);
+              };
+              if (posAttr && idxAttr) {
+                const kept: number[] = [];
+                for (let i = 0; i < idxAttr.count; i += 3) {
+                  const a = idxAttr.getX(i);
+                  const b = idxAttr.getX(i + 1);
+                  const c = idxAttr.getX(i + 2);
+                  if (!isBrokenLowerVertex(a) && !isBrokenLowerVertex(b) && !isBrokenLowerVertex(c)) {
+                    kept.push(a, b, c);
+                  }
+                }
+                colGeo.setIndex(kept);
+                colGeo.computeBoundingBox();
+                colGeo.computeBoundingSphere();
+              }
+              clonedHeroGeometries.push(colGeo);
+              heroColossi.geometry = colGeo;
+
+              const lowerSculptMat = new THREE.MeshStandardMaterial({
+                name: 'front_colossi_lower_sandstone',
+                roughnessMap: atlas.carvedSandstone.roughnessMap,
+                bumpMap: atlas.carvedSandstone.bumpMap,
+                bumpScale: 0.085,
+                color: 0xd2b288,
+                vertexColors: true,
+                roughness: 0.94,
+                metalness: 0.02,
+              });
+              applyFrontCanyonShadow(lowerSculptMat, false);
+              clonedHeroMaterials.push(lowerSculptMat);
+
+              const lowerSculptGeo = buildColossiLowerSculpt();
+              clonedHeroGeometries.push(lowerSculptGeo);
+              const lowerSculptMesh = new THREE.Mesh(lowerSculptGeo, lowerSculptMat);
+              lowerSculptMesh.name = 'front_colossi_lower_sculpt';
+              lowerSculptMesh.castShadow = true;
+              lowerSculptMesh.receiveShadow = true;
+              lowerSculptMesh.userData = {
+                unit: FRONT_UNIT,
+                areaId: FRONT_AREA_ID,
+                isStandIn: false,
+              };
+              hero.group.add(lowerSculptMesh);
+            }
+            const heroLooseRocks = hero.meshesByName.get('front_loose_rocks_hero') ?? null;
+            if (heroLooseRocks) {
+              // Replace smooth potato-like GLB boulders with weathered fractured sandstone boulders grounded in sand
+              const angularRocksGeo = buildAngularDesertBoulders(rng);
+              clonedHeroGeometries.push(angularRocksGeo);
+              heroLooseRocks.geometry = angularRocksGeo;
+              const rockMat = new THREE.MeshStandardMaterial({
+                name: 'front_angular_desert_boulders',
+                roughnessMap: atlas.canyonRock.roughnessMap,
+                bumpMap: atlas.canyonRock.bumpMap,
+                bumpScale: 0.135,
+                color: 0xd6b084,
+                vertexColors: true,
+                roughness: 0.94,
+                metalness: 0.02,
+              });
+              applyFrontCanyonShadow(rockMat, false);
+              clonedHeroMaterials.push(rockMat);
+              heroLooseRocks.material = rockMat;
             }
             group.traverse((obj) => {
-              if (
-                obj instanceof THREE.Mesh &&
-                (REPLACED_STANDIN_NAMES.has(obj.name) || obj.name.startsWith('front_sand_wisp_'))
-              ) {
+              if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
                 obj.visible = false;
               }
             });
@@ -172,6 +292,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     update,
     dispose: () => {
       disposed = true;
+      for (const m of clonedHeroMaterials) m.dispose();
+      clonedHeroMaterials.length = 0;
+      for (const g of clonedHeroGeometries) g.dispose();
+      clonedHeroGeometries.length = 0;
       loadedHero?.dispose();
       for (const d of built.disposables) d.dispose();
       materials.dispose();

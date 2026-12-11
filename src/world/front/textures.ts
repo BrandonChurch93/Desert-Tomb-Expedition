@@ -20,6 +20,7 @@ export interface FrontTextureAtlas {
   readonly canyonRock: FrontPbrTextureSet;
   readonly rippledSand: FrontPbrTextureSet;
   readonly agedBronze: FrontPbrTextureSet;
+  readonly sandPlumeMap: THREE.Texture;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -196,55 +197,84 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
   });
 
   // 2. Red layered sandstone cliff (recess frame, upper cliff face, court rock walls)
-  const layeredRedCliff = buildPbrSet(size, size, 3, 4, (u, v, out) => {
-    const warp = fbmTiled(seed, hCliff, u, v, 6);
-    const strata = Math.sin((v * 14 + warp * 1.1) * Math.PI * 2) * 0.5 + 0.5;
-    const band = Math.sin((v * 5 + warp * 0.4) * Math.PI * 2) * 0.5 + 0.5;
-    const crack = tiledNoise2D(seed, hCliff ^ 0x3333, u, v, 16);
-    const fissure = crack < 0.09 ? (0.09 - crack) * 4.5 : 0;
+  // Natural fractured desert sandstone with subtle bedding & dark vertical cleavage (no zebra striping).
+  const layeredRedCliff = buildPbrSet(size, size, 1, 1, (u, v, out) => {
+    const warp = fbmTiled(seed, hCliff, u, v, 5);
+    const med = fbmTiled(seed, hCliff ^ 0x2222, u, v, 12);
+    const fine = tiledNoise2D(seed, hCliff ^ 0x4444, u, v, 28);
+    // Subtle irregular horizontal bedding + stronger rocky fracture blocks
+    const strata = Math.sin((v * 5 + warp * 1.4) * Math.PI * 2) * 0.5 + 0.5;
+    const crackV = tiledNoise2D(seed, hCliff ^ 0x3333, u * 1.6, v * 0.5, 10);
+    const fissure = crackV < 0.14 ? (0.14 - crackV) * 4.4 : 0;
+    const ledge = Math.abs(((v * 3 + warp * 0.45) % 1) - 0.5);
+    const seamDark = ledge > 0.46 ? (ledge - 0.46) * 7.5 : 0;
 
-    const shade = 0.65 + strata * 0.24 + band * 0.14 + warp * 0.12 - fissure * 0.35;
-    out[0] = 162 * shade;
-    out[1] = 86 * shade;
-    out[2] = 56 * shade;
+    const shade = 0.56 + med * 0.28 + strata * 0.12 + fine * 0.1 - fissure * 0.36 - seamDark * 0.26;
+    out[0] = 178 * shade;
+    out[1] = 114 * shade;
+    out[2] = 78 * shade;
     return {
-      roughness: Math.min(0.98, 0.88 + fissure * 0.08 + (1 - strata) * 0.06),
-      height: Math.max(0.05, Math.min(0.95, 0.48 + strata * 0.28 + warp * 0.18 - fissure * 0.45)),
+      roughness: Math.min(0.98, 0.88 + fissure * 0.08 + seamDark * 0.05),
+      height: Math.max(0.04, Math.min(0.96, 0.5 + med * 0.25 + strata * 0.15 - fissure * 0.4 - seamDark * 0.3)),
     };
   });
 
-  // 3. Dark water-worn slot canyon rock (inner canyon walls, loose boulders)
-  const canyonRock = buildPbrSet(size, size, 2, 3, (u, v, out) => {
-    const flow = fbmTiled(seed, hCanyon, u, v, 5);
-    const waterBand = Math.sin((v * 9 + flow * 1.6) * Math.PI * 2) * 0.5 + 0.5;
-    const micro = tiledNoise2D(seed, hCanyon ^ 0x5555, u, v, 20);
+  // 3. Stratified fractured warm-sandstone slot canyon rock (framing canyon walls, inner rock ledges)
+  // Natural broad uneven sedimentary beds, angular blocky fracture planes, and crisp sandstone grit
+  // (no zebra striping; vertexColors supply moody canyon shadow + warm court bounce light).
+  const canyonRock = buildPbrSet(size, size, 1, 1, (u, v, out) => {
+    const warp = fbmTiled(seed, hCanyon, u, v, 3);
+    const block = fbmTiled(seed, hCanyon ^ 0x1919, u * 1.1, v * 0.9, 6);
+    const med = fbmTiled(seed, hCanyon ^ 0x2a2a, u * 1.6, v * 1.3, 12);
+    const micro = tiledNoise2D(seed, hCanyon ^ 0x5555, u, v, 32);
 
-    const shade = 0.48 + waterBand * 0.28 + flow * 0.18 + micro * 0.08;
-    out[0] = 94 * shade;
-    out[1] = 52 * shade;
-    out[2] = 38 * shade;
+    // Broad, irregular sedimentary rock beds (non-periodic feel via dual-frequency warp, no zebra stripes)
+    const bedA = Math.sin((v * 3.0 + warp * 0.95) * Math.PI * 2) * 0.5 + 0.5;
+    const bedB = Math.sin((v * 7.0 - warp * 0.65 + block * 0.4) * Math.PI * 2) * 0.5 + 0.5;
+    const strata = bedA * 0.62 + bedB * 0.38;
+    // Occasional sharp horizontal overhang fracture seam (not every band)
+    const seamNoise = tiledNoise2D(seed, hCanyon ^ 0x3b3b, u * 0.6, v * 3.5 + warp * 0.35, 6);
+    const bedSeam = seamNoise < 0.13 ? (0.13 - seamNoise) * 3.2 : 0;
+
+    // Angular blocky vertical & diagonal cleavage cracks breaking the rock into fractured sandstone faces
+    const fracA = tiledNoise2D(seed, hCanyon ^ 0x6666, u * 1.9 + v * 0.22, v * 0.65, 9);
+    const fracB = tiledNoise2D(seed, hCanyon ^ 0x7777, u * 2.5 - v * 0.28, v * 1.0, 12);
+    const fissure =
+      (fracA < 0.15 ? (0.15 - fracA) * 4.4 : 0) +
+      (fracB < 0.12 ? (0.12 - fracB) * 3.4 : 0);
+
+    const shade = Math.max(
+      0.28,
+      0.56 + block * 0.24 + med * 0.16 + strata * 0.14 + (micro - 0.5) * 0.16 - bedSeam * 0.28 - fissure * 0.38,
+    );
+    out[0] = (186 + strata * 22) * shade;
+    out[1] = (114 + strata * 20) * shade;
+    out[2] = (78 + strata * 14) * shade;
     return {
-      roughness: Math.min(0.94, 0.74 + (1 - waterBand) * 0.14 + micro * 0.06),
-      height: Math.max(0.08, Math.min(0.94, 0.46 + waterBand * 0.34 + flow * 0.14)),
+      roughness: Math.min(0.97, 0.85 + fissure * 0.09 + bedSeam * 0.07),
+      height: Math.max(
+        0.04,
+        Math.min(0.96, 0.46 + block * 0.26 + strata * 0.16 - bedSeam * 0.3 - fissure * 0.4),
+      ),
     };
   });
 
   // 4. Rippled desert sand (canyon floor, court, tilted drift, high right drift)
-  const rippledSand = buildPbrSet(size, size, 6, 6, (u, v, out) => {
+  // Warm golden-ochre desert sand with crisp transverse wind-ripples matching S02.
+  const rippledSand = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const drift = fbmTiled(seed, hSand, u, v, 4);
-    const ripplePhase = (v * 18 + u * 2.5 + drift * 1.4) * Math.PI * 2;
-    // Asymmetric wind-ripple profile (steeper leeward slope)
-    const ripple = Math.sin(ripplePhase) * 0.35 + Math.sin(ripplePhase * 2 + 0.6) * 0.12 + 0.5;
-    const sparkle = tiledNoise2D(seed, hSand ^ 0x7777, u, v, 32);
-    const pebble = sparkle > 0.94 ? 1 : 0;
+    const ripplePhase = (v * 16 + u * 2.0 + drift * 1.4) * Math.PI * 2;
+    const ripple = Math.sin(ripplePhase) * 0.36 + Math.sin(ripplePhase * 2 + 0.7) * 0.14 + 0.5;
+    const grain = tiledNoise2D(seed, hSand ^ 0x7777, u, v, 32);
+    const pebble = grain > 0.94 ? 1 : 0;
 
-    const shade = 0.8 + ripple * 0.18 + drift * 0.08 - pebble * 0.18;
-    out[0] = 212 * shade;
-    out[1] = 158 * shade;
-    out[2] = 104 * shade;
+    const shade = 0.78 + ripple * 0.24 + drift * 0.08 - pebble * 0.16;
+    out[0] = 216 * shade;
+    out[1] = 186 * shade;
+    out[2] = 138 * shade;
     return {
-      roughness: Math.min(0.96, 0.86 + (1 - ripple) * 0.08),
-      height: Math.max(0.05, Math.min(0.95, 0.3 + ripple * 0.55 + pebble * 0.15)),
+      roughness: Math.min(0.96, 0.88 + (1 - ripple) * 0.07),
+      height: Math.max(0.05, Math.min(0.95, 0.25 + ripple * 0.6 + pebble * 0.15)),
     };
   });
 
@@ -267,8 +297,45 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
     };
   });
 
+  // 6. Feathered sunlit falling sand-plume curtain texture (128x256, zero hard borders)
+  const pw = 128;
+  const ph = 256;
+  const plumeBytes = new Uint8Array(pw * ph * 4);
+  const hPlume = hashString('front.sand_plume');
+  for (let y = 0; y < ph; y++) {
+    const v = y / (ph - 1);
+    // Soft taper at top (cliff spill) and bottom (dissipating veil)
+    const edgeV = Math.sin(v * Math.PI);
+    const vMask = Math.pow(edgeV, 0.85) * (0.45 + 0.55 * v);
+    for (let x = 0; x < pw; x++) {
+      const u = x / (pw - 1);
+      // Smooth bell fade to zero before left/right edges
+      const dx = (u - 0.5) * 2;
+      const edgeU = Math.max(0, 1 - dx * dx);
+      const uMask = edgeU * edgeU;
+      // Fine drifting vertical sand-curtain wisps
+      const driftU = u + (fbmTiled(seed, hPlume, u * 0.6, v * 0.35, 3) - 0.5) * 0.14;
+      const streakA = Math.pow(Math.sin(driftU * Math.PI * 5 + 0.7) * 0.5 + 0.5, 2.2);
+      const streakB = Math.pow(fbmTiled(seed, hPlume ^ 0x3131, driftU * 3.0, v * 0.55, 4), 1.4);
+      const grain = 0.82 + 0.18 * tiledNoise2D(seed, hPlume ^ 0x5252, u, v, 24);
+      const alpha = Math.max(0, Math.min(1, uMask * vMask * (0.35 * streakA + 0.65 * streakB) * grain * 1.45));
+      const idx = (y * pw + x) * 4;
+      plumeBytes[idx] = 250;
+      plumeBytes[idx + 1] = 222;
+      plumeBytes[idx + 2] = 172;
+      plumeBytes[idx + 3] = clampByte(alpha * 255);
+    }
+  }
+  const sandPlumeMap = new THREE.DataTexture(plumeBytes, pw, ph, THREE.RGBAFormat);
+  sandPlumeMap.colorSpace = THREE.SRGBColorSpace;
+  sandPlumeMap.wrapS = THREE.ClampToEdgeWrapping;
+  sandPlumeMap.wrapT = THREE.ClampToEdgeWrapping;
+  sandPlumeMap.magFilter = THREE.LinearFilter;
+  sandPlumeMap.minFilter = THREE.LinearFilter;
+  sandPlumeMap.needsUpdate = true;
+
   const sets = [carvedSandstone, layeredRedCliff, canyonRock, rippledSand, agedBronze];
-  const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0);
+  const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0) + plumeBytes.byteLength;
 
   return {
     carvedSandstone,
@@ -276,6 +343,7 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
     canyonRock,
     rippledSand,
     agedBronze,
+    sandPlumeMap,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
@@ -283,6 +351,7 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
         s.roughnessMap.dispose();
         s.bumpMap.dispose();
       }
+      sandPlumeMap.dispose();
     },
   };
 }
