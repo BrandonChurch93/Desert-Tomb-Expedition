@@ -1108,10 +1108,10 @@ export function buildBridgeGeometry(
     });
   }
 
-  // 17. Instanced tall live multi-tongue flame cores & outer tongues for the bridge fires
-  // Sized for roaring S06 bowl flames while staying >0.35 m clear of the side walls (x = +-2.75)
-  const flameCoreGeo = createTorchPlumeGeometry(0.135, 0.64);
-  const flameOuterGeo = createTorchPlumeGeometry(0.175, 0.84);
+  // 17. Instanced compact, roaring multi-tongue flame cores & outer tongues for the bridge fires
+  // Sized for S06's wide, crisp roaring bowl flames while staying >0.35 m clear of the side walls (x = +-2.75)
+  const flameCoreGeo = createTorchPlumeGeometry(0.16, 0.44);
+  const flameOuterGeo = createTorchPlumeGeometry(0.21, 0.58);
   disposables.push(flameCoreGeo, flameOuterGeo);
 
   const flameCount = BRIDGE_FIRES.length;

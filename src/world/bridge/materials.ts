@@ -313,22 +313,22 @@ float bGoldNoise(vec3 x) {
     metalness: 0.05,
   });
 
-  // Crisp roaring multi-tongued fire plumes (no cone): bright yellow-white core + vivid orange tongues matching S06
+  // Crisp roaring multi-tongued fire plumes (no cone): incandescent white-gold core + vivid orange-amber tongues matching S06
   const flameCore = createPlumeMaterial({
     name: 'bridge_flame_core',
-    core: 0xfffce0,
-    mid: 0xffc84a,
-    tip: 0xff7c18,
+    core: 0xfffde8,
+    mid: 0xffb830,
+    tip: 0xff6208,
     opacity: 1.0,
-    tongues: 2.2,
+    tongues: 3.2,
   });
   const flameOuter = createPlumeMaterial({
     name: 'bridge_flame_outer',
-    core: 0xffc238,
-    mid: 0xff6b12,
-    tip: 0xb82402,
-    opacity: 0.92,
-    tongues: 3.0,
+    core: 0xffa824,
+    mid: 0xff5208,
+    tip: 0xa41800,
+    opacity: 0.94,
+    tongues: 4.4,
   });
 
   const dustMote = softenMoteMaterial(
