@@ -969,10 +969,16 @@ export function buildPillarsGeometry(
   const sealHit: readonly [number, number, number] = [0.0, -1.65, -52.92];
 
   const mirrorBeamGeom = mergeGeometryParts([
-    makeBeamPart(m0Head, m1Head, 0.14, 0.16, 10),
-    makeBeamPart(m1Head, m2Head, 0.14, 0.15, 10),
-    makeBeamPart(m2Head, m3Head, 0.13, 0.15, 10),
-    makeBeamPart(m3Head, sealHit, 0.13, 0.24, 10),
+    // Inner luminous core of each reflected sunlight bounce
+    makeBeamPart(m0Head, m1Head, 0.09, 0.11, 10),
+    makeBeamPart(m1Head, m2Head, 0.09, 0.10, 10),
+    makeBeamPart(m2Head, m3Head, 0.08, 0.10, 10),
+    makeBeamPart(m3Head, sealHit, 0.09, 0.16, 10),
+    // Soft outer dusty scatter halo around each bounce
+    makeBeamPart(m0Head, m1Head, 0.24, 0.30, 12),
+    makeBeamPart(m1Head, m2Head, 0.24, 0.28, 12),
+    makeBeamPart(m2Head, m3Head, 0.22, 0.28, 12),
+    makeBeamPart(m3Head, sealHit, 0.24, 0.42, 12),
   ]);
   disposables.push(mirrorBeamGeom);
   const mirrorBeamMesh = tagMesh(new THREE.Mesh(mirrorBeamGeom, materials.mirrorBeam), 'pillars_mirror_beams', 'effect', true);

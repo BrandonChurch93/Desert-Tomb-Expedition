@@ -177,9 +177,10 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       materials.sunShaft.uniforms.uOpacity.value = 0.17;
     }
 
-    // Reflected mirror beam & gold sun seal highlight (only active when daylight is present and beamActive)
+    // Reflected mirror beam, sunlit mirror plates & gold sun seal highlight (only active when daylight is present and beamActive)
     const showBeam = isBeamActive && !isEscapeNight;
     built.mirrorBeamMesh.visible = showBeam;
+    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 1.55 : 0.0;
     updateSealLight(t);
 
     // Oil trough, sconce, and brazier fires

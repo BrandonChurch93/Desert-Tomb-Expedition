@@ -126,19 +126,30 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.patinatedBronze.map,
     roughnessMap: atlas.patinatedBronze.roughnessMap,
     bumpMap: atlas.patinatedBronze.bumpMap,
-    bumpScale: 0.028,
-    roughness: 0.42,
-    metalness: 0.74,
+    bumpScale: 0.032,
+    roughness: 0.56,
+    metalness: 0.32,
   });
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
-    color: 0xebd197,
-    roughness: 0.14,
-    metalness: 0.94,
+    color: 0xf4dca4,
+    roughness: 0.16,
+    metalness: 0.72,
+    emissive: new THREE.Color(0xfff0c8),
+    emissiveIntensity: 0.0,
   });
+  // Soften reflected sunlight across the oval mirror plate: bright cream-gold center,
+  // warm golden taper toward the grazed rim so the bezel stays crisp around the glare.
+  polishedMirrorBronze.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+      #include <emissivemap_fragment>
+      float mirrorFace = abs(dot(normalize(normal), normalize(vViewPosition)));
+      totalEmissiveRadiance *= 0.42 + 0.78 * pow(clamp(mirrorFace, 0.0, 1.0), 0.7);
+    `);
+  };
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'pillars_forged_iron',
@@ -204,9 +215,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
-    color: 0xf8df9c,
-    opacity: 0.16,
-    rimPower: 3.0,
+    color: 0xfff0c6,
+    opacity: 0.135,
+    rimPower: 2.2,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
