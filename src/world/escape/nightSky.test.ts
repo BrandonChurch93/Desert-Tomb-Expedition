@@ -17,7 +17,10 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     hemi.name = 'camp_open_sky';
     const lamp = new THREE.PointLight(0xffbb66, 2.0, 10, 2.0);
     lamp.name = 'camp_oil_lamp_light';
-    scene.add(sun, hemi, lamp);
+    const courtGroundMat = new THREE.MeshStandardMaterial({ color: 0xd98038 });
+    const courtGround = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), courtGroundMat);
+    courtGround.name = 'front_canyon_court_ground';
+    scene.add(sun, hemi, lamp, courtGround);
 
     const escape = buildEscapeUnit({ seed: 1, tier: 'rough', initialActive: false, initialProgress: 0 });
     scene.add(escape.group);
@@ -42,6 +45,8 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     expect(hemi.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.hemiIntensity, 4);
     expect(lamp.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.campLampIntensity, 4);
     expect(escape.moonLight.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.moonIntensity, 4);
+    expect(scene.getObjectByName('escape_exterior_night_framing')).toBeTruthy();
+    expect(courtGroundMat.color.getHex()).toBe(0x6d788b);
 
     // Turning escape off restores original daylight identically
     escape.setActive(false);
@@ -51,6 +56,8 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     expect(hemi.intensity).toBeCloseTo(0.9, 4);
     expect(hemi.color.getHex()).toBe(0x88aadd);
     expect(lamp.intensity).toBeCloseTo(2.0, 4);
+    expect(scene.getObjectByName('escape_exterior_night_framing')).toBeUndefined();
+    expect(courtGroundMat.color.getHex()).toBe(0xd98038);
 
     escape.dispose();
   });

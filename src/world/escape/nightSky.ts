@@ -21,6 +21,10 @@
  */
 
 import * as THREE from 'three';
+import {
+  createExteriorNightFraming,
+  type ExteriorNightFramingBundle,
+} from './exteriorNightFraming';
 
 export const ESCAPE_NIGHT_THRESHOLD = 0.85;
 
@@ -29,12 +33,12 @@ export const ESCAPE_NIGHT_SPEC = {
   fogNear: 48,
   fogFar: 225,
   fogExpDensity: 0.0082,
-  hemiSkyHex: 0x2e4a7a,
-  hemiGroundHex: 0x151c29,
-  hemiIntensity: 0.36,
+  hemiSkyHex: 0x35548a,
+  hemiGroundHex: 0x1d2638,
+  hemiIntensity: 0.44,
   moonColorHex: 0xa2c4f8,
   moonIntensity: 1.75,
-  moonPosition: [-10, 32, 30] as readonly [number, number, number],
+  moonPosition: [-3, 36, 30] as readonly [number, number, number],
   moonTarget: [4, -0.8, 18] as readonly [number, number, number],
   campLampColorHex: 0xff9b38,
   campLampIntensity: 18.0,
@@ -217,6 +221,11 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
   return points;
 }
 
+interface SavedMaterialColor {
+  mat: THREE.MeshStandardMaterial;
+  color: THREE.Color;
+}
+
 interface SavedSceneState {
   scene: THREE.Scene;
   background: THREE.Color | THREE.Texture | THREE.CubeTexture | null;
@@ -231,6 +240,7 @@ interface SavedSceneState {
   lampIntensity: number | null;
   lampDistance: number | null;
   lampColor: THREE.Color | null;
+  savedGroundColors: SavedMaterialColor[];
 }
 
 function findAncestorScene(obj: THREE.Object3D): THREE.Scene | null {
@@ -251,6 +261,7 @@ export class EscapeNightAtmosphereController {
   private skyBgColor: THREE.Color | null = null;
   private skyDome: THREE.Mesh | null = null;
   private starfield: THREE.Points | null = null;
+  private framing: ExteriorNightFramingBundle | null = null;
   private nightFog: THREE.Fog | null = null;
   private nightApplied = false;
   private saved: SavedSceneState | null = null;
@@ -280,6 +291,22 @@ export class EscapeNightAtmosphereController {
     const lampObj = scene.getObjectByName('camp_oil_lamp_light');
     const lampLight = lampObj instanceof THREE.PointLight ? lampObj : null;
 
+    const savedGroundColors: SavedMaterialColor[] = [];
+    const groundObj = scene.getObjectByName('front_canyon_court_ground');
+    if (groundObj) {
+      groundObj.traverse((node) => {
+        if (!(node instanceof THREE.Mesh)) return;
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        for (const m of mats) {
+          if (m instanceof THREE.MeshStandardMaterial) {
+            savedGroundColors.push({ mat: m, color: m.color.clone() });
+            // Shift warm orange afternoon canyon floor to cool moonlit sand
+            m.color.setHex(0x6d788b);
+          }
+        }
+      });
+    }
+
     this.saved = {
       scene,
       background: scene.background,
@@ -294,6 +321,7 @@ export class EscapeNightAtmosphereController {
       lampIntensity: lampLight ? lampLight.intensity : null,
       lampDistance: lampLight ? lampLight.distance : null,
       lampColor: lampLight ? lampLight.color.clone() : null,
+      savedGroundColors,
     };
 
     if (!this.skyBgColor) {
@@ -326,6 +354,14 @@ export class EscapeNightAtmosphereController {
     }
     this.starfield.visible = true;
 
+    if (!this.framing) {
+      this.framing = createExteriorNightFraming(this.seed);
+    }
+    if (this.framing.group.parent !== scene) {
+      scene.add(this.framing.group);
+    }
+    this.framing.group.visible = true;
+
     if (sunLight) {
       sunLight.intensity = 0;
     }
@@ -353,6 +389,12 @@ export class EscapeNightAtmosphereController {
     }
     if (this.starfield && this.starfield.parent === s.scene) {
       s.scene.remove(this.starfield);
+    }
+    if (this.framing && this.framing.group.parent === s.scene) {
+      s.scene.remove(this.framing.group);
+    }
+    for (const entry of s.savedGroundColors) {
+      entry.mat.color.copy(entry.color);
     }
     if (s.sunLight && s.sunIntensity !== null) {
       s.sunLight.intensity = s.sunIntensity;
@@ -382,6 +424,10 @@ export class EscapeNightAtmosphereController {
       this.starfield.geometry.dispose();
       (this.starfield.material as THREE.Material).dispose();
       this.starfield = null;
+    }
+    if (this.framing) {
+      this.framing.dispose();
+      this.framing = null;
     }
     this.skyBgColor = null;
     this.nightFog = null;
