@@ -1,0 +1,79 @@
+diff --git a/kit/shared/HOUSE-RULES.md b/kit/shared/HOUSE-RULES.md
+index dd5a288e..7ac3f17f 100644
+--- a/kit/shared/HOUSE-RULES.md
++++ b/kit/shared/HOUSE-RULES.md
+@@ -111,6 +111,12 @@ Deploy check: build with the Vercel ignore file applied, start its folder rules
+ 
+ Every film with a voiceover shows the spoken words as text on screen, timed to the voice. The text sits on a soft background made for that project's look, not a plain box. The caption layer first made for Solar System Fly-Through is the starting point. (Nov 26, 2026. Brandon: "we have text on screen that goes with the VoiceOver. This is a mandatory requirement for every project that use the VoiceOver")
+ 
++## Perplexity branding
++
++Wherever a build shows Perplexity's name, logo, type or product screen, it is the current one. Logos and type come unchanged from the brand skill (`pplx-brand`) or, when the skill does not load, from the Brand Hub's downloads (https://www.perplexity.ai/hub/brand). A film's title or end card uses the current logo and type. A film that shows Computer in action shows the real, current interface. A build never draws, traces, recolours or approximates the logo. If it cannot get the current files, it leaves that piece undone and asks Brandon. This applies to builds in process and to new builds; finished films are not redone. (Dec 7, 2026. Brandon: "if we show the logo or anything, it has to be the actual approved branding." and "Earlier films don't matter just going forward". Nori, same day: "Any time we show a Perplexity product name, logo, or interface, it needs to be up to date. When you show Computer in action, use the real, current interface. When you add a Perplexity title or end card, use the current logo and type.")
++
++A new showcase build starts inside the Perplexity Showcases project, where the brand skills load on every request. Builds already in process stay where they are. Portfolio and Body Studio chats stay out. (Dec 7, 2026. Nori: "Always build in the Showcases project." Partner's wording, saved on Brandon's "save this into our process".)
++
+ ## Waiting on Brandon
+ 
+ 22. When a build needs something only Brandon can give (a decision, an approval, "move on", a file, a budget) and it holds up finishing or a phase, it asks him in its own chat and also sends Partner one line. Partner passes it on once. The build keeps working on whatever is not blocked. (Nov 26, 2026)
+diff --git a/src/main.ts b/src/main.ts
+index 9333df1d..04282d97 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -11,6 +11,7 @@ import { DIAGNOSTICS } from './testscene/scene';
+ import { HEAVY_TAKE } from './testscene/take';
+ import type { Input } from './walk/state';
+ import { readSessionSample } from './walk/session-read';
++import { bindDesktopControls } from './ui/desktop-controls';
+ 
+ const MODES = ['live', 'autopilot', 'capture', 'probe'] as const;
+ const SCENES = ['blockout', 'heavy-test'] as const;
+@@ -219,7 +220,6 @@ async function start() {
+   const held = new Set<string>();
+   let yawDelta = 0;
+   let pitchDelta = 0;
+-  let dragging = false;
+ 
+   if (mode === 'live') {
+     void attachWebXRButton(engine);
+@@ -227,33 +227,15 @@ async function start() {
+     if (noteUp) {
+       say('Desert Tomb Expedition · WASD / Arrows to walk · Mouse drag to look\nShift runs · E or click picks up / uses · Q drops held tool');
+     }
+-    const canvas = engine.renderer.domElement;
+-    canvas.addEventListener('click', () => {
+-      if (noteUp) { noteUp = false; say(''); }
+-      if (document.pointerLockElement === canvas) {
+-        engine.interactBlockout();
+-      } else {
+-        engine.interactBlockout();
+-        if (typeof canvas.requestPointerLock === 'function') {
+-          try { canvas.requestPointerLock(); } catch { /* pointer lock optional */ }
+-        }
+-      }
+-    });
+-    canvas.addEventListener('mousedown', () => { dragging = true; });
+-    addEventListener('mouseup', () => { dragging = false; });
+-    addEventListener('mousemove', (e) => {
+-      if (document.pointerLockElement === canvas || dragging) {
+-        yawDelta -= e.movementX * 0.0025;
+-        pitchDelta -= e.movementY * 0.0025;
+-      }
+-    });
+-    addEventListener('keydown', (e) => {
+-      if (noteUp) { noteUp = false; say(''); }
+-      held.add(e.code);
+-      if (e.code === 'KeyE' && !e.repeat) engine.interactBlockout();
+-      if (e.code === 'KeyQ' && !e.repeat) engine.dropHeldBlockout();
++    bindDesktopControls(engine.renderer.domElement, window, held, {
++      dismissNote: () => { if (noteUp) { noteUp = false; say(''); } },
++      use: () => { engine.interactBlockout(); },
++      drop: () => { engine.dropHeldBlockout(); },
++      look: (dx, dy) => {
++        yawDelta -= dx * 0.0025;
++        pitchDelta -= dy * 0.0025;
++      },
+     });
+-    addEventListener('keyup', (e) => { held.delete(e.code); });
+   }
+ 
+   let drawn = 0, shownAt = 0;
