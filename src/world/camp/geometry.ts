@@ -668,16 +668,16 @@ export function buildCanyonCliffsGeometry(
 
   // Craggy stepped sandstone talus ledges & boulder outcrops breaking up the cliff-to-dune base seam (S01; all z >= 22.8, strictly outside straight canyon corridor)
   const talusOffsets: readonly [number, number, number, number, number][] = [
-    [-0.8, -1.2, 31.2, 1.45, 0.82],
+    [-0.2, -1.05, 32.5, 1.65, 1.05],
     [8.4, -1.2, 26.0, 1.70, 0.96],
-    [-2.8, -1.2, 33.8, 1.30, 0.74],
+    [-2.9, -1.0, 34.5, 1.75, 1.12],
     [11.0, -1.2, 24.4, 1.85, 1.08],
     [14.2, -1.2, 23.0, 1.55, 0.92],
     [17.8, -1.2, 24.2, 2.10, 1.25],
     [21.4, -1.2, 25.8, 2.35, 1.45],
     [24.6, -1.2, 27.6, 1.95, 1.18],
-    [-6.0, -1.2, 35.8, 1.55, 0.88],
-    [-9.4, -1.2, 38.2, 1.80, 1.05],
+    [-5.8, -0.95, 36.4, 1.85, 1.18],
+    [-9.0, -0.95, 38.6, 2.00, 1.25],
   ];
   for (const [tx, ty, tz, rx, ry] of talusOffsets) {
     const yaw = stream.range(0, Math.PI * 2);

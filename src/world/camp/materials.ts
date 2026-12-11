@@ -208,7 +208,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     metalness: 0.02,
     vertexColors: true,
   });
-  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v3';
+  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v4';
   cliffRock.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -323,6 +323,14 @@ float campRockNoise(vec2 p) {
     vec3 coolMist = vec3(0.24, 0.185, 0.205);
     vec3 warmSunMist = vec3(0.46, 0.30, 0.18);
     vec3 atmoCol = mix(coolMist, warmSunMist, sunGlowZone * 0.80);
+    // Organic windblown sand-dust drift apron along the lower cliff-to-dune foot on near mouth walls
+    float nearFootZone = smoothstep(22.5, 27.0, wz);
+    float driftWave = (campRockNoise(vec2(wx * 0.28 + wz * 0.22, wy * 0.5)) - 0.5) * 0.72;
+    float sandApron = smoothstep(0.65, -1.05, wy + driftWave) * nearFootZone * campSide;
+    float footAO = 1.0 - smoothstep(-0.35, -1.18, wy + driftWave * 0.4) * 0.16 * nearFootZone * campSide;
+    vec3 sandDriftCol = vec3(0.44, 0.31, 0.145);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb * footAO, sandDriftCol, sandApron * 0.36);
+
     gl_FragColor.rgb = mix(gl_FragColor.rgb, atmoCol, atmoAmt);
   }
 }
