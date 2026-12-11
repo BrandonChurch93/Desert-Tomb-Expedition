@@ -657,35 +657,42 @@ export class ScorpionRig {
           atlasData[idx + 2] = 255;
           atlasData[idx + 3] = Math.round(alpha * 255);
         } else {
-          // Right half: sculpted billowing warm amber-tan desert sand cumulus puff (SR3 09)
-          // High-contrast volumetric shading: shaded warm sienna-amber bellies & swirling crevices
-          // contrasting against sunlit golden-tan billowing crests so puffs read clearly over bright sand.
+          // Right half: tight, grainy foot-impact sand-spray & contact ring (SR3 09)
+          // Dense low-hugging sand-impact splash centered on the tarsus tip with outward-flaring
+          // wispy spray streaks and scattered dark-amber sand grains (never a fuzzy cotton cloud).
           const nx = ((x - atlasH) / (atlasH - 1)) * 2 - 1;
           const r2 = nx * nx + ny * ny;
-          const turb = dustFbm(nx * 4.6 + 4.5, ny * 4.6 + 2.1);
-          const fine = dustNoise(nx * 12.5 + 11.3, ny * 12.5 + 7.9);
-          const detail = turb * 0.74 + fine * 0.26;
-          // 7 overlapping billowing cumulus lobes anchored low at the floor with turbulent crests rising up
-          const lobe1 = Math.exp(-((nx + 0.44) ** 2 * 5.2 + (ny + 0.22) ** 2 * 5.2));
-          const lobe2 = Math.exp(-((nx - 0.42) ** 2 * 5.4 + (ny + 0.18) ** 2 * 5.4));
-          const lobe3 = Math.exp(-((nx + 0.02) ** 2 * 3.4 + (ny + 0.26) ** 2 * 4.0));
-          const lobe4 = Math.exp(-((nx - 0.24) ** 2 * 6.0 + (ny - 0.14) ** 2 * 5.6));
-          const lobe5 = Math.exp(-((nx + 0.26) ** 2 * 6.2 + (ny - 0.12) ** 2 * 5.8));
-          const lobe6 = Math.exp(-((nx + 0.58) ** 2 * 7.6 + (ny + 0.28) ** 2 * 7.2));
-          const lobe7 = Math.exp(-((nx - 0.56) ** 2 * 7.4 + (ny + 0.26) ** 2 * 7.0));
-          const baseCloud = 0.80 * lobe3 + 0.62 * lobe1 + 0.60 * lobe2 + 0.54 * lobe4 + 0.52 * lobe5 + 0.38 * lobe6 + 0.38 * lobe7;
-          const sculpted = Math.max(0, baseCloud * (0.48 + 1.08 * (detail ** 1.12)) - 0.04);
-          const edgeMask = Math.max(0, 1 - r2) ** 1.25 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 6);
-          // Kicked-up dark sand specks near the billowing rim (SR3 09)
-          const speckBand = Math.exp(-(((Math.sqrt(r2) - 0.64) / 0.16) ** 2)) * (ny > -0.35 ? 1 : 0);
-          const speck = speckBand > 0.25 && dustNoise(nx * 24.0 + 3.1, ny * 24.0 + 9.7) > 0.84 ? 0.72 : 0;
-          const alpha = clamp(Math.max(sculpted * 1.65 * edgeMask, speck * edgeMask), 0, 0.94);
-          // Rich amber-ochre shaded bellies (118, 76, 38) -> sunlit golden-tan crests (238, 190, 126) in sRGB
-          const lit = clamp(0.16 + (ny + 0.26) * 0.56 + (detail - 0.48) * 0.80 + (lobe4 + lobe5) * 0.20, 0.04, 1.0);
-          const isSpeck = speck > 0.1 && sculpted * 1.65 < 0.25;
-          atlasData[idx] = isSpeck ? 82 : Math.round(118 + 120 * lit);
-          atlasData[idx + 1] = isSpeck ? 54 : Math.round(76 + 114 * lit);
-          atlasData[idx + 2] = isSpeck ? 30 : Math.round(38 + 88 * lit);
+          const r = Math.sqrt(r2);
+          // Outward radial angle from the foot-impact point at (0, -0.55)
+          const rx = nx;
+          const ry = ny + 0.55;
+          const rr = Math.sqrt(rx * rx + ry * ry) + 1e-4;
+          const angle = Math.atan2(ry, rx);
+          const turb = dustFbm(nx * 6.5 + 4.5, ny * 6.5 + 2.1);
+          const fine = dustNoise(nx * 18.0 + 11.3, ny * 18.0 + 7.9);
+          const radialStreak = dustNoise(angle * 5.2 + 3.7, rr * 4.5 + 1.9);
+          const detail = turb * 0.52 + fine * 0.28 + radialStreak * 0.20;
+          // Tight low contact splash hugging the flagstone around the tarsus tip
+          const baseSplash = Math.exp(-((nx / 0.58) ** 2 * 1.9 + ((ny + 0.42) / 0.34) ** 2 * 2.2));
+          // Left & right outward-kicked sand-spray wings flaring from the impact point
+          const leftWing = Math.exp(-(((nx + 0.44) / 0.34) ** 2 * 2.4 + ((ny + 0.14) / 0.38) ** 2 * 2.4));
+          const rightWing = Math.exp(-(((nx - 0.44) / 0.34) ** 2 * 2.4 + ((ny + 0.14) / 0.38) ** 2 * 2.4));
+          // Compact central upward kick directly around the tarsus shaft
+          const centerKick = Math.exp(-((nx / 0.28) ** 2 * 2.6 + ((ny + 0.08) / 0.40) ** 2 * 2.4));
+          const baseShape = 0.95 * baseSplash + 0.68 * leftWing + 0.68 * rightWing + 0.56 * centerKick;
+          const sculpted = Math.max(0, baseShape * (0.42 + 1.38 * (detail ** 1.18)) - 0.06);
+          const edgeMask = Math.max(0, 1 - r2) ** 1.28 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 6);
+          // Crisp kicked-up sand grains & pebbles flying off the impact arc (SR3 09)
+          const grainBand = Math.exp(-(((rr - 0.70) / 0.28) ** 2)) * (ny > -0.65 ? 1 : 0);
+          const grainNoise = dustNoise(nx * 28.0 + 3.1, ny * 28.0 + 9.7);
+          const grain = grainBand > 0.18 && grainNoise > 0.78 ? 0.92 : 0;
+          const alpha = clamp(Math.max(sculpted * 1.92 * edgeMask, grain * edgeMask), 0, 0.94);
+          // Natural desert sandstone-tan dust: warm umber-shaded impact base -> sunlit pale sandstone spray
+          const lit = clamp(0.14 + (ny + 0.46) * 0.56 + (detail - 0.46) * 0.84, 0.04, 1.0);
+          const isGrain = grain > 0.1 && sculpted * 1.92 < 0.26;
+          atlasData[idx] = isGrain ? 72 : Math.round(122 + 112 * lit);
+          atlasData[idx + 1] = isGrain ? 46 : Math.round(82 + 106 * lit);
+          atlasData[idx + 2] = isGrain ? 24 : Math.round(44 + 84 * lit);
           atlasData[idx + 3] = Math.round(alpha * 255);
         }
       }
@@ -779,16 +786,16 @@ export class ScorpionRig {
     pushContouredShadowStrip(-wingX, flatY, uForX(-wingX), wingX, flatY, uForX(wingX));
     pushContouredShadowStrip(wingX, flatY, uForX(wingX), shadowHalfW, outerY, uMax);
 
-    // 7b. Sculpted billowing amber-tan sand puffs erupting around the planted feet (SR3 09)
-    // 6 compact FrontSide quads (3 per side), lifted cleanly above the sand slope, zero added draw calls.
+    // 7b. Tight foot-impact sand-spray rings hugging the exact planted tarsus contact points (SR3 09)
+    // 6 compact FrontSide quads (3 per side), anchored low at the foot-to-flagstone impact points, zero added draws.
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
-      // Front-foot erupting sand puff flanking F0 (billowing outward & upward from the planted tarsus)
-      pushFxQuad(s * 2.18, 0.34, 1.18, 1.18, 0.68, 0, s * -0.18, 0.506, 0.994, 1.0, 0.92, 0.80);
-      // Mid-foot billowing cumulus cloud bridging F1 & F2
-      pushFxQuad(s * 2.34, 0.36, 0.36, 1.20, 0.66, 0, s * -0.12, 0.506, 0.994, 0.98, 0.90, 0.78);
-      // Rear-foot trailing sand-dust plume grounding F2/F3
-      pushFxQuad(s * 1.98, 0.32, -0.82, 1.12, 0.58, 0, 0, 0.506, 0.994, 0.96, 0.88, 0.76);
+      // Front-foot sand-spray impact ring centered directly on F0 (|x|=2.04, z=+1.34)
+      pushFxQuad(s * 2.04, 0.25, 1.34, 1.04, 0.54, -0.14, s * -0.14, 0.506, 0.994, 0.98, 0.90, 0.78);
+      // Mid-foot sand-spray impact ring centered directly on F1 (|x|=2.24, z=+0.54)
+      pushFxQuad(s * 2.22, 0.26, 0.54, 1.04, 0.54, -0.12, s * -0.10, 0.506, 0.994, 0.96, 0.88, 0.76);
+      // Rear-foot sand-spray impact ring hugging F2/F3 (|x|=2.06, z=-0.76)
+      pushFxQuad(s * 2.06, 0.24, -0.76, 0.98, 0.48, -0.12, 0, 0.506, 0.994, 0.94, 0.86, 0.74);
     }
 
     const shadowGeo = new THREE.BufferGeometry();
