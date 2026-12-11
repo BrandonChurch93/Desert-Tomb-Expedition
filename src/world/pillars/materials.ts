@@ -242,23 +242,23 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     depthWrite: false,
   });
 
-  // Soft fire plumes (no cone): a hot pale core inside a wider amber body, both drawn by the plume shader
+  // Soft fire plumes (no cone): incandescent cream-gold oil-line core inside a warm amber body, both drawn by the plume shader
   const flameCore = createPlumeMaterial({
     name: 'pillars_flame_core',
-    core: 0xfff0c4,
-    mid: 0xffb040,
-    tip: 0xff6a12,
-    opacity: 0.5,
-    tongues: 2.2,
+    core: 0xfffce6,
+    mid: 0xffc84a,
+    tip: 0xff7a14,
+    opacity: 0.62,
+    tongues: 2.6,
   });
 
   const flameOuter = createPlumeMaterial({
     name: 'pillars_flame_outer',
-    core: 0xffa032,
-    mid: 0xf2590c,
-    tip: 0x8a1c02,
-    opacity: 0.5,
-    tongues: 3.0,
+    core: 0xffc048,
+    mid: 0xf46a10,
+    tip: 0x9c2404,
+    opacity: 0.44,
+    tongues: 3.4,
   });
 
   // Light in dusty air: soft feathered rim, natural falloff along length, subtle god-ray striations
