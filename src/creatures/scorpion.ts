@@ -592,21 +592,58 @@ export class ScorpionRig {
       + 0.30 * dustNoise(px * 2.1 + 7.3, py * 2.1 + 3.1)
       + 0.15 * dustNoise(px * 4.3 + 13.7, py * 4.3 + 9.2)
     );
+    const shadowW = 5.0;
+    const shadowD = 3.4;
+    const shadowHalfW = shadowW * 0.5;
+    const shadowHalfD = shadowD * 0.5;
     for (let y = 0; y < atlasH; y++) {
       const ny = (y / (atlasH - 1)) * 2 - 1;
       for (let x = 0; x < atlasW; x++) {
         const idx = (y * atlasW + x) * 4;
         if (x < atlasH) {
-          // Left half: grounded contact shadow (core body + wide splayed legs + claws)
+          // Left half: grounded multi-point contact shadow anchored at all 8 planted foot tips
+          // with leg-cast ground shadow beams and a soft, broad under-belly ambient shadow
+          // (no floating dark center oval).
           const nx = (x / (atlasH - 1)) * 2 - 1;
-          const bodyR2 = (nx / 0.38) * (nx / 0.38) + (ny / 0.60) * (ny / 0.60);
-          const legR2 = (nx / 0.90) * (nx / 0.90) + ((ny + 0.04) / 0.66) * ((ny + 0.04) / 0.66);
-          const clawR2 = (nx / 0.94) * (nx / 0.94) + ((ny - 0.36) / 0.36) * ((ny - 0.36) / 0.36);
-          const bodyA = Math.exp(-bodyR2 * 1.85) * 0.90;
-          const legA = Math.exp(-legR2 * 2.15) * 0.48;
-          const clawA = Math.exp(-clawR2 * 2.5) * 0.30;
-          const edgeFade = Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 4);
-          const alpha = Math.min(1, (bodyA + legA + clawA) * edgeFade);
+          const localX = nx * shadowHalfW;
+          const localZ = -ny * shadowHalfD;
+          // Soft, wide under-belly & pincer-overhang ambient wash (deliberately gentle so feet dominate)
+          const bodyR2 = (localX / 1.55) ** 2 + ((localZ - 0.04) / 1.38) ** 2;
+          const clawR2 = (localX / 2.25) ** 2 + ((localZ - 1.35) / 0.78) ** 2;
+          const bodyA = Math.exp(-bodyR2 * 1.35) * 0.26;
+          const clawA = Math.exp(-clawR2 * 1.90) * 0.16;
+          // 8 crisp dark foot-tip ground-contact AO pools + leg-cast shadow bands linking each
+          // planted tarsus inward toward its hip so every leg visibly grounds on the stone/sand.
+          let footA = 0;
+          let legBandA = 0;
+          const absX = Math.abs(localX);
+          for (let i = 0; i < 4; i++) {
+            const hx = 0.46;
+            const hz = hipZ[i];
+            const fx = restFootXMag[i];
+            const fz = restFootZ[i];
+            const dx = absX - fx;
+            const dz = localZ - fz;
+            // Strong dark contact pool centered on the planted tarsus tip (wide enough to read cleanly at grazing camera angles)
+            const tipCore = Math.exp(-((dx / 0.34) ** 2 + (dz / 0.30) ** 2) * 1.45) * 0.96;
+            // Subtle outer AO ring around the foot tip pressing into the sand/stone
+            const tipHalo = Math.exp(-((dx / 0.56) ** 2 + (dz / 0.46) ** 2) * 1.4) * 0.36;
+            footA = Math.max(footA, tipCore + tipHalo);
+            // Distance from (absX, localZ) to leg segment (hx, hz) -> (fx, fz), strongest near foot (t -> 1)
+            const vx = fx - hx;
+            const vz = fz - hz;
+            const len2 = vx * vx + vz * vz;
+            const tProj = Math.max(0, Math.min(1, ((absX - hx) * vx + (localZ - hz) * vz) / len2));
+            const px = hx + vx * tProj;
+            const pz = hz + vz * tProj;
+            const dPerp2 = (absX - px) ** 2 + (localZ - pz) ** 2;
+            const halfWidth = 0.24 + 0.14 * (1 - tProj);
+            const groundWeight = 0.18 + 0.36 * tProj * tProj;
+            legBandA = Math.max(legBandA, Math.exp(-dPerp2 / (halfWidth * halfWidth)) * groundWeight);
+          }
+          // Full 100% shadow strength across all 8 feet; smooth fade only in the outer 8% border
+          const edgeFade = Math.min(1, Math.max(0, (1 - Math.max(Math.abs(nx), Math.abs(ny))) * 12));
+          const alpha = Math.min(0.98, (bodyA + clawA + Math.max(footA, legBandA)) * edgeFade);
           atlasData[idx] = 255;
           atlasData[idx + 1] = 255;
           atlasData[idx + 2] = 255;
@@ -691,18 +728,18 @@ export class ScorpionRig {
       fxIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
     };
 
-    // 7a. Grounded contact shadow quad on the floor beneath body & widely splayed legs (compact footprint)
-    pushFxQuad(0, 0, 0, 4.2, 3.2, -Math.PI / 2, 0, 0.004, 0.496, 0.038, 0.026, 0.018);
+    // 7a. Grounded multi-point contact shadow spanning all 8 planted foot tips + leg-cast shadow bands + soft under-belly ambient
+    pushFxQuad(0, 0, 0, shadowW, shadowD, -Math.PI / 2, 0, 0.004, 0.496, 0.018, 0.012, 0.008);
 
-    // 7b. Sculpted warm desert-sand billowing puffs erupting around planted foot tips (7 compact FrontSide quads total, ZERO leg overlap)
+    // 7b. Sculpted warm desert-sand billowing puffs flanking outside/behind planted foot tips (7 compact FrontSide quads total, ZERO leg/contact-shadow wash)
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
-      // Floor-hugging textured sand-kick puff directly surrounding front foot tip F0 (y=0.012, strictly below tarsus)
-      pushFxQuad(s * 2.04, 0.012, 1.32, 1.38, 1.15, -Math.PI / 2, 0, 0.506, 0.994, 0.98, 0.88, 0.74);
+      // Floor-hugging textured sand-kick puff flanking outside front foot F0 (keeps F0's dark contact shadow crisp)
+      pushFxQuad(s * 2.38, 0.012, 1.22, 0.88, 0.74, -Math.PI / 2, 0, 0.506, 0.994, 0.96, 0.85, 0.70);
       // Outer front-foot billowing cumulus puff erupting outward beside F0 (x=2.66 clears F0 & F1 completely, inside 3.4m plinth)
-      pushFxQuad(s * 2.66, 0.28, 1.02, 1.08, 0.64, 0, 0, 0.506, 0.994, 1.0, 0.91, 0.78);
+      pushFxQuad(s * 2.66, 0.28, 1.02, 0.84, 0.50, 0, 0, 0.506, 0.994, 0.98, 0.88, 0.74);
       // Rear billowing sand-dust plume strictly behind all 8 legs (z=-1.28 < -1.06, inside aisle, ZERO leg/plinth overlap)
-      pushFxQuad(s * 1.92, 0.34, -1.28, 1.50, 0.76, 0, 0, 0.506, 0.994, 0.98, 0.88, 0.74);
+      pushFxQuad(s * 1.92, 0.34, -1.28, 1.12, 0.58, 0, 0, 0.506, 0.994, 0.96, 0.86, 0.72);
     }
 
     const shadowGeo = new THREE.BufferGeometry();
