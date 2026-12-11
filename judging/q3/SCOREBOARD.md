@@ -7,7 +7,7 @@ Updated: Dec 11, 2026, 6:19 AM MT (MEASURED from `quality3/judging` commits).
 | 1 | Blade Bridge (`bridge`) | **9.0** | 5.5 | `311a9242` | 6:12 AM | Polish toward 9.5: softer warm glow in far open doorway; more tattered corner cobwebs; brighter far brazier glow (-1.01% PASS) |
 | 2 | Entry Ramp (`ramp`) | **9.0** | 5.0 | `ab79b1c8` | 6:19 AM | Polish toward 9.5: chipped flaking mural plaster/ochre aging; brighter sun-shaft rays & pressure-plate hotspot; fire-lit brazier bronze rim (-0.17% PASS) |
 | 3 | Hands (`hands`) | **8.5** | 6.0 | `3bf9a9b0` | 5:55 AM | Polish toward 9.0: left cuff-seam bright patch; smoother pry-bar hook outer curve; subtle warm torch bounce on right hand (-1.25% PASS) |
-| 4 | Dig Camp (`camp`) | **8.4** | 3.5 | `b504eea7` | 5:34 AM | Polish toward 9.0: weathered foreground crate planks/props; right-notch sunset bloom & rays; softer draped tent flaps (-8.74% PASS) |
+| Dig Camp | `quality3/camp` | `6894bbe9` | **9.0** | -6.87% PASS (1.76% spread) | `judging/q3/sheets/camp-6894bbe9-sheet.jpg` |
 | Gallery Kings | `quality3/kings` | `242ee2e2` | **8.8** | +1.06% PASS (0.47% spread) | `judging/q3/sheets/kings-242ee2e2-sheet.jpg` |
 | 6 | Hall of Pillars (`pillars`) | **8.2 PROVISIONAL** | 5.5 | `5eea6994` | 5:48 AM | **FT FAIL (+2.83%, 0.36% spread; last PASS 7.5 at `bece78b5`) — win-back required**; brighter sunbeam/far-door bounce; grittier floor & cobwebs |
 | Burial Chamber | `quality3/burial` | `b38d05cd` | **8.6** | +0.80% PASS (5-leg 30d, 0.64% spread) | `judging/q3/sheets/burial-b38d05cd-sheet.jpg` |
