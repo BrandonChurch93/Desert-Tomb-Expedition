@@ -1,36 +1,34 @@
 {
   "unit": "bridge",
+  "name": "Blade Bridge",
   "branch": "quality3/bridge",
-  "commit": "6e30e859d4091816e716d07e71f904638368c295",
-  "shortCommit": "6e30e859",
-  "rejudgeNumber": 104,
-  "timestamp": "2026-12-11 02:24 PM MST",
-  "score": 9.7,
-  "previousScore": 9.6,
-  "previousCommit": "7d9e56a7",
-  "delta": 0.1,
-  "gateStatus": "PASS",
-  "baselineCommit": "242c116b",
-  "frameTime": {
-    "bridge.test": {
-      "protocol": "3-leg 30-draw A/B/A",
-      "baseA1_ms": 2255.6,
-      "trialB_ms": 2291.7,
-      "baseA2_ms": 2254.5,
-      "baseMean_ms": 2255.05,
-      "baseSpreadPct": 0.05,
-      "deltaPct": 1.63,
-      "drawCalls": 206,
-      "baseDrawCalls": 206,
-      "triangles": 1172315,
-      "baseTriangles": 1166683,
-      "pass": true
-    }
+  "commit": "5807634c5dcb6b09e717841b49b2d56f4305425e",
+  "baseline": "242c116b",
+  "rejudge": 116,
+  "timestamp_mt": "2026-12-11 04:50 PM MST",
+  "score": 9.9,
+  "previous_score": 9.7,
+  "delta": 0.2,
+  "status": "PASS",
+  "sheet": "judging/q3/sheets/bridge-5807634c-sheet.jpg",
+  "frametime": {
+    "view": "bridge.test",
+    "mode": "3-leg 30d A/B/A",
+    "base_A1_ms": 2220.8,
+    "trial_B_ms": 2084.5,
+    "base_A2_ms": 2232.4,
+    "base_mean_ms": 2226.60,
+    "base_spread_pct": 0.52,
+    "delta_pct": -6.38,
+    "base_draw_calls": 206,
+    "trial_draw_calls": 206,
+    "base_triangles": 1166683,
+    "trial_triangles": 1172315,
+    "pass": true
   },
-  "sheetPath": "judging/q3/sheets/bridge-6e30e859-sheet.jpg",
-  "topThreeGaps": [
-    "Frame-time headroom (+1.63% PASS, within 0.37% of +2.0%): recommend a small zero-look-change win-back before adding further shader work.",
-    "Dark chasm voids flanking the stone bridge deck beneath the far braziers still read as near-flat dark blocks; a whisper of warm depth-haze or faint recessed pit masonry fading downward would heighten the sense of depth.",
-    "Reverse-view (bridge-back-rough) foreground blade crossbar top edge reads slightly crisp/specular, and the unlit wall bracket left of the far doorway reads as a dark silhouette against warm ashlar stone."
+  "top_gaps": [
+    "Reverse-view left-wall pulley bracket still reads slightly pale grey-taupe against shadowed ashlar; darkening its base flange with tight wall-contact AO will ground it completely.",
+    "Deepening the shadowy interior recession just past the far gilded doorway threshold would sharpen contrast against the burnished gold lintel and sun disc.",
+    "Subtle firelit rim catchlights on the rough-hewn outer bridge slab edges and faint warm oxide variation on the nearest pendulum chain links would add final hero-shot richness."
   ]
 }
