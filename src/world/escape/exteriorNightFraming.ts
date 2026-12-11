@@ -170,6 +170,52 @@ function createMistWispTexture(seed: number): THREE.Texture | null {
   return tex;
 }
 
+/**
+ * Generates a subtle rippled moonlit desert-sand texture for the canyon-exit
+ * floor apron (`escape_canyon_exit_sand_bridge`) so it blends seamlessly with
+ * the canyon court floor and camp sand under moonlight.
+ */
+function createNightSandFloorTexture(seed: number): THREE.Texture | null {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return null;
+  }
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const rand = mulberry32(seed);
+  ctx.fillStyle = '#333840';
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle wind-blown moonlit desert sand ripples matched to court & camp night tone
+  for (let y = 0; y < size; y += 2) {
+    const wave = Math.sin(y * 0.24) * 2.5 + Math.sin(y * 0.62) * 1.2;
+    const v = Math.max(44, Math.min(64, Math.round(53 + wave + (rand() - 0.5) * 3)));
+    ctx.fillStyle = `rgb(${v - 2}, ${v + 1}, ${v + 6})`;
+    ctx.fillRect(0, y, size, 2);
+  }
+
+  // Fine sand grain speckle
+  for (let i = 0; i < 500; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const dark = rand() < 0.5;
+    ctx.fillStyle = dark ? 'rgba(26, 30, 36, 0.16)' : 'rgba(84, 90, 98, 0.14)';
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(12, 7);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export interface ExteriorNightFramingBundle {
   group: THREE.Group;
   dispose: () => void;
@@ -308,6 +354,30 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
     m.rotation.y = Math.PI;
     s13bPivot.add(m);
   }
+
+  // -------------------------------------------------------------------------
+  // 4. Canyon-exit moonlit sand floor apron (Fix C: seals the foreground sky
+  //    gap between the bent canyon floor slab and camp_sand_ground without
+  //    editing Tomb Front files; sits 1.5 cm below y = -1.20 so no z-fighting)
+  // -------------------------------------------------------------------------
+  const sandFloorTex = createNightSandFloorTexture((seed ^ 0x91e4f) >>> 0);
+  if (sandFloorTex) textures.push(sandFloorTex);
+
+  const sandFloorMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    fog: true,
+    ...(sandFloorTex ? { map: sandFloorTex } : { color: 0x333840 }),
+  });
+  materials.push(sandFloorMat);
+
+  const sandFloorGeo = new THREE.PlaneGeometry(38, 22);
+  sandFloorGeo.rotateX(-Math.PI / 2);
+  geometries.push(sandFloorGeo);
+
+  const sandFloorMesh = new THREE.Mesh(sandFloorGeo, sandFloorMat);
+  sandFloorMesh.name = 'escape_canyon_exit_sand_bridge';
+  sandFloorMesh.position.set(8.0, -1.215, 28.5);
+  group.add(sandFloorMesh);
 
   return {
     group,

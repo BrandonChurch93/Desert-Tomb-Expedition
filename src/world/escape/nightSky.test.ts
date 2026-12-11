@@ -64,6 +64,7 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     expect(lamp.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.campLampIntensity, 4);
     expect(escape.moonLight.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.moonIntensity, 4);
     expect(scene.getObjectByName('escape_exterior_night_framing')).toBeTruthy();
+    expect(scene.getObjectByName('escape_canyon_exit_sand_bridge')).toBeTruthy();
     expect(courtGroundMat.color.getHex()).toBe(0x6d788b);
 
     // Turning escape off restores original daylight identically
@@ -77,6 +78,7 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     expect(hemi.color.getHex()).toBe(0x88aadd);
     expect(lamp.intensity).toBeCloseTo(2.0, 4);
     expect(scene.getObjectByName('escape_exterior_night_framing')).toBeUndefined();
+    expect(scene.getObjectByName('escape_canyon_exit_sand_bridge')).toBeUndefined();
     expect(courtGroundMat.color.getHex()).toBe(0xd98038);
 
     escape.dispose();
