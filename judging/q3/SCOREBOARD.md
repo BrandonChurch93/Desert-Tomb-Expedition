@@ -1,6 +1,6 @@
 # Quality Round 3 Scoreboard (13 Units)
 
-Updated: Dec 11, 2026, 2:59 AM MT (MEASURED from `quality3/judging` commits).
+Updated: Dec 11, 2026, 3:08 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
@@ -16,4 +16,4 @@ Updated: Dec 11, 2026, 2:59 AM MT (MEASURED from `quality3/judging` commits).
 | 10 | Scorpion (`scorpion`) | **6.5** | 3.5 | `235a5269` | 2:13 AM | Front obsidian rim/dorsal dust contrast; faint foot-tip dust puffs; side-view claw specular blowout |
 | 11 | Burial Chamber (`burial`) | **6.4** | 5.0 | `ef208fba` | 1:13 AM | Mask floating cylinder beads/scattered petals/chin gap; smooth foreground jars/braziers; lighter smoke/rear fire |
 | 12 | Tomb Front (`front`) | **6.1** | 2.5 | `c15f57e2` | 2:38 AM | Blurry low-res framing canyon walls; smooth geometric colossi limbs/waist + right-hip stick; untextured boulders |
-| 13 | Escape (`escape`) | **2.5** | 2.5 | `242c116b` | 11:31 PM | Baseline only — awaiting first kept look trial (jumps queue per Ruling 5) |
+| 13 | Escape (`escape`) | **4.0** | 2.5 | `e3e7e582` | 3:08 AM | s12 untouched; s13a crushed dark (51% luma<10) + orange floor leak; s13b Milky Way/dunes + z=7.45m night pop + floor sky hole |

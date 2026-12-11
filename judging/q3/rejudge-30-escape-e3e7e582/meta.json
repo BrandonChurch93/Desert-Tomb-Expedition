@@ -1,0 +1,97 @@
+{
+  "code": "deb1813ed823a2bde36b66c3f5b24bd1993981eb7d4a4b8ad1b021ac774a0012",
+  "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "results": [
+    {
+      "name": "01-s12-ref-rough",
+      "tier": "rough",
+      "kind": "still",
+      "seconds": 23.18,
+      "drawCalls": 208,
+      "triangles": 1183130,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-escape-r1/01-s12-ref-rough.png"
+    },
+    {
+      "name": "02-player-gal-out-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 2.68,
+      "drawCalls": 175,
+      "triangles": 965120,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-escape-r1/02-player-gal-out-rough.png"
+    },
+    {
+      "name": "03-player-gal-back-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 2.05,
+      "drawCalls": 124,
+      "triangles": 674114,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-escape-r1/03-player-gal-back-rough.png"
+    },
+    {
+      "name": "04-s12-ref-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 45.45,
+      "drawCalls": 208,
+      "triangles": 1183130,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-escape-r1/04-s12-ref-film.png"
+    },
+    {
+      "name": "05-s13a-ref-rough",
+      "tier": "rough",
+      "kind": "still",
+      "seconds": 5.88,
+      "drawCalls": 71,
+      "triangles": 119458,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-escape-r1/05-s13a-ref-rough.png"
+    },
+    {
+      "name": "06-s13a-ref-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 15,
+      "drawCalls": 71,
+      "triangles": 119458,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-escape-r1/06-s13a-ref-film.png"
+    },
+    {
+      "name": "07-s13b-ref-rough",
+      "tier": "rough",
+      "kind": "still",
+      "seconds": 3.73,
+      "drawCalls": 46,
+      "triangles": 63432,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-escape-r1/07-s13b-ref-rough.png"
+    },
+    {
+      "name": "08-s13b-ref-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 8.91,
+      "drawCalls": 46,
+      "triangles": 63432,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-escape-r1/08-s13b-ref-film.png"
+    },
+    {
+      "name": "09-player-canyon-out-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 0.77,
+      "drawCalls": 44,
+      "triangles": 63208,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-escape-r1/09-player-canyon-out-rough.png"
+    }
+  ],
+  "consoleErrors": []
+}
