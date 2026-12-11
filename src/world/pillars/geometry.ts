@@ -335,16 +335,8 @@ export function buildPillarsGeometry(
     matrix: makeTransform(PILLARS_BOUNDS.width * 0.5 - sideW * 0.5, ceilY, holeZ),
   });
 
-  // Ragged broken stone blocks around the roof hole edge
-  for (let i = 0; i < 12; i++) {
-    const ang = (i / 12) * Math.PI * 2;
-    const rx = Math.cos(ang) * (holeHalfX + 0.08 + stream.next() * 0.14);
-    const rz = holeZ + Math.sin(ang) * (holeHalfZ + 0.08 + stream.next() * 0.14);
-    ceilParts.push({
-      geometry: new THREE.BoxGeometry(0.28 + stream.next() * 0.24, 0.22 + stream.next() * 0.14, 0.24 + stream.next() * 0.2),
-      matrix: makeTransform(rx, PILLARS_BOUNDS.ceilingLevel + 0.02, rz, (stream.next() - 0.5) * 0.2, ang, (stream.next() - 0.5) * 0.2),
-    });
-  }
+  // Continuous ragged fractured limestone oculus collar is built into stoneworkGeom below
+  // (replaces the old 12 detached dark cubes around the roof hole).
 
   // Carved transverse ceiling beams spanning across each of the 4 column pairs
   for (const bz of [-31.5, -37.0, -42.5, -48.0]) {
@@ -690,6 +682,75 @@ export function buildPillarsGeometry(
     });
   }
 
+  // Continuous ragged fractured limestone ceiling oculus around roof hole (0, 5.5, -40.0)
+  // Flush with ceiling underside (no protruding oval bowl) + flat-faceted broken stone inner rim
+  {
+    const segs = 32;
+    const pos: number[] = [];
+    const uv: number[] = [];
+    const idx: number[] = [];
+    const fractHash = (k: number): number => {
+      const s = Math.sin(k * 127.1 + 19.7) * 43758.5453;
+      return s - Math.floor(s);
+    };
+    const oculusR = (i: number): { rx: number; rz: number; stepY: number } => {
+      const k = i % segs;
+      const a = (k / segs) * Math.PI * 2;
+      // Crisp angular broken-slab silhouette matching S04 (wider in X, jagged fracture notch on left)
+      const h1 = fractHash(k * 1.37) - 0.5;
+      const h2 = fractHash(k * 3.11 + 5.2) - 0.5;
+      const jag =
+        0.13 * h1 +
+        0.07 * h2 +
+        0.08 * Math.sin(a * 3.0 + 0.5) +
+        0.05 * Math.cos(a * 5.0 - 0.9);
+      const leftNotch = Math.exp(-Math.pow(((a - Math.PI) + Math.PI * 3) % (Math.PI * 2) - Math.PI, 2) * 5.5) * 0.22;
+      const rx = Math.max(0.42, Math.min(0.74, 0.63 + jag + leftNotch));
+      const rz = Math.max(0.32, Math.min(0.68, 0.46 + jag * 0.72 + leftNotch * 0.35));
+      const stepY = 0.012 + Math.abs(h1) * 0.032;
+      return { rx, rz, stepY };
+    };
+    const ringCount = 4;
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const { rx, rz, stepY } = oculusR(i);
+      const u = (i / segs) * 4.0;
+      // Ring 0: flush outer square-covering skirt tucked into ceiling slab (invisible seam)
+      const outerX = Math.max(Math.abs(ca) > 0.001 ? Math.min(1.06, 0.76 / Math.max(Math.abs(ca), Math.abs(sa))) : 0.76, rx + 0.10);
+      const outerZ = outerX;
+      pos.push(ca * outerX, PILLARS_BOUNDS.ceilingLevel + 0.012, holeZ + sa * outerZ);
+      uv.push(u, 0.0);
+      // Ring 1: chipped ceiling underside fracture edge (almost flush, subtle chipped lip)
+      pos.push(ca * (rx + 0.09), PILLARS_BOUNDS.ceilingLevel - stepY, holeZ + sa * (rz + 0.08));
+      uv.push(u, 0.35);
+      // Ring 2: jagged inner broken limestone lip
+      pos.push(ca * rx, PILLARS_BOUNDS.ceilingLevel + 0.03 - stepY * 0.4, holeZ + sa * rz);
+      uv.push(u, 0.68);
+      // Ring 3: upper fractured roof-slab wall rising toward desert sky
+      pos.push(ca * (rx + 0.05), PILLARS_BOUNDS.ceilingLevel + 0.36, holeZ + sa * (rz + 0.04));
+      uv.push(u, 1.0);
+    }
+    for (let i = 0; i < segs; i++) {
+      const a0 = i * ringCount;
+      const b0 = (i + 1) * ringCount;
+      for (let r = 0; r < ringCount - 1; r++) {
+        idx.push(a0 + r, b0 + r, b0 + r + 1);
+        idx.push(a0 + r, b0 + r + 1, a0 + r + 1);
+      }
+    }
+    const indexedOculus = new THREE.BufferGeometry();
+    indexedOculus.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    indexedOculus.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    indexedOculus.setIndex(idx);
+    // Flat-faceted broken stone normals (crisp chiseled limestone, never a smooth torus)
+    const oculusGeom = indexedOculus.toNonIndexed();
+    indexedOculus.dispose();
+    oculusGeom.computeVertexNormals();
+    stoneParts.push({ geometry: oculusGeom, matrix: new THREE.Matrix4() });
+  }
+
   const stoneworkGeom = mergeGeometryParts(stoneParts);
   // Bake per-block warm pale sandstone variation, base sand dusting, and charcoal oil-fire soot
   // into vertex colors so carvedSandstone needs zero per-pixel shader math at runtime.
@@ -737,6 +798,17 @@ export function buildPillarsGeometry(
         r = r * (1 - baseSand) + 1.05 * baseSand;
         g = g * (1 - baseSand) + 0.90 * baseSand;
         b = b * (1 - baseSand) + 0.66 * baseSand;
+      } else if (wy > 5.0 && Math.abs(wz - holeZ) < 1.5 && Math.abs(wx) < 1.5) {
+        // Ragged ceiling oculus: outer underside blends seamlessly into dark ceiling; only inner fractured lip catches warm sun
+        const dist = Math.hypot(wx * 0.94, (wz - holeZ) * 1.18);
+        const grain = 0.85 + 0.30 * hash2(Math.floor((wx + 5.0) * 8.0), Math.floor((wz + 55.0) * 8.0));
+        const rimLit = clamp01(1.0 - smoothstep(0.50, 0.86, dist));
+        const upperLit = smoothstep(5.50, 5.76, wy);
+        const sunAmt = clamp01(rimLit * 0.50 + upperLit * 0.88);
+        const outerFade = smoothstep(0.68, 0.90, dist) * (1 - upperLit);
+        r = ((0.24 + 1.52 * sunAmt) * (1 - outerFade) + 0.16 * outerFade) * grain;
+        g = ((0.20 + 1.38 * sunAmt) * (1 - outerFade) + 0.13 * outerFade) * grain;
+        b = ((0.16 + 1.14 * sunAmt) * (1 - outerFade) + 0.10 * outerFade) * grain;
       }
       colors[i * 3] = r;
       colors[i * 3 + 1] = g;
