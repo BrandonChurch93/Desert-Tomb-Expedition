@@ -1,6 +1,6 @@
 # Quality Round 3 Scoreboard (13 Units)
 
-Updated: Dec 11, 2026, 5:12 AM MT (MEASURED from `quality3/judging` commits).
+Updated: Dec 11, 2026, 5:19 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
@@ -8,12 +8,12 @@ Updated: Dec 11, 2026, 5:12 AM MT (MEASURED from `quality3/judging` commits).
 | 2 | Entry Ramp (`ramp`) | **8.4** | 5.0 | `09e3757e` | 3:47 AM | Frame-time PASS (-1.33% at `09e3757e`, look `0d89a53d`); far-door depth; blackened brazier rim |
 | 3 | Gallery Kings (`kings`) | **8.4** | 6.0 | `5e56dc1e` | 4:49 AM | Polish toward 9.0-9.5: King 8 lapis robe/constellation lines; King 3 neck-base seam; King 5/6 patina parity (+0.17% PASS) |
 | 4 | Burial Chamber (`burial`) | **8.1** | 5.0 | `fb6a6a84` | 5:12 AM | Polish toward 8.5-9: S11 mask patina & dusty interior haze/granite; S10 bright cobalt vault & smoke; dark foreground braziers (-5.75% PASS) |
-| 5 | Dig Camp (`camp`) | **7.8** | 3.5 | `30cedf6c` | 2:56 AM | Polish toward 8.5-9: cliff horizontal tiling/gap haze; tent canvas folds & jugs; wind-buried pebbles (-14.4% PASS) |
-| 6 | Hands (`hands`) | **7.8** | 6.0 | `7bc0a68d` | 3:06 AM | Polish toward 8.5-9: smoother thumb/knuckle shading; snugger pry-bar collar; sleeve cuff grain (-0.96% PASS) |
-| 7 | Hall of Pillars (`pillars`) | **7.5** | 5.5 | `bece78b5` | 1:48 AM | Polish toward 8-9: feathered floor sand patches, ragged oculus opening, far-door/mirror-back wear |
-| 8 | Treasury (`treasury`) | **7.5** | 4.0 | `c7304bbe` | 3:58 AM | Polish toward 8.5-9: right altar slab/orange chalice; glossy orange statue & dark vault/dust orbs; chest wear & doorway sand decals (+1.67% PASS) |
-| 9 | Scorpion (`scorpion`) | **7.4** | 3.5 | `3867be21` | 4:39 AM | Frame-time PASS (+1.59% at `3867be21`, look `e79f5ac5`); textured foot-tip dust puffs; warm torch rim on pincer palms |
-| 10 | Tomb Front (`front`) | **7.2** | 2.5 | `87e7086e` | 4:18 AM | Polish toward 8-8.5: dark-brown framing canyon silhouette & flat rear canyon exit; smooth clay colossi arms/pylons; boulder facets (-1.34% PASS) |
-| 11 | Key Room (`keyroom`) | **7.0** | 4.5 | `e64e9caa` | 2:59 AM | Polish toward 8-9: gear alcove cream drum/oil oval; rougher chipped ashlar walls; finer falling sand streams |
+| 5 | Key Room (`keyroom`) | **7.9** | 4.5 | `39c21bd7` | 5:19 AM | Polish toward 8.5-9: rough-hewn weathered pedestal/ceiling slab & key rim; softer volumetric shafts; rougher gear architrave (+0.86% PASS) |
+| 6 | Dig Camp (`camp`) | **7.8** | 3.5 | `30cedf6c` | 2:56 AM | Polish toward 8.5-9: cliff horizontal tiling/gap haze; tent canvas folds & jugs; wind-buried pebbles (-14.4% PASS) |
+| 7 | Hands (`hands`) | **7.8** | 6.0 | `7bc0a68d` | 3:06 AM | Polish toward 8.5-9: smoother thumb/knuckle shading; snugger pry-bar collar; sleeve cuff grain (-0.96% PASS) |
+| 8 | Hall of Pillars (`pillars`) | **7.5** | 5.5 | `bece78b5` | 1:48 AM | Polish toward 8-9: feathered floor sand patches, ragged oculus opening, far-door/mirror-back wear |
+| 9 | Treasury (`treasury`) | **7.5** | 4.0 | `c7304bbe` | 3:58 AM | Polish toward 8.5-9: right altar slab/orange chalice; glossy orange statue & dark vault/dust orbs; chest wear & doorway sand decals (+1.67% PASS) |
+| 10 | Scorpion (`scorpion`) | **7.4** | 3.5 | `3867be21` | 4:39 AM | Frame-time PASS (+1.59% at `3867be21`, look `e79f5ac5`); textured foot-tip dust puffs; warm torch rim on pincer palms |
+| 11 | Tomb Front (`front`) | **7.2** | 2.5 | `87e7086e` | 4:18 AM | Polish toward 8-8.5: dark-brown framing canyon silhouette & flat rear canyon exit; smooth clay colossi arms/pylons; boulder facets (-1.34% PASS) |
 | 12 | Gallery Hall (`hall`) | **7.0** | 6.5 | `32012cf5` | 4:34 AM | Polish toward 8-9: smooth orange aisle sand cone & flat flagstones; opaque cobweb strips & missing torch shafts; bright ceiling blue & near-door win-back (+0.67% PASS at gallery-back-rough) |
 | 13 | Escape (`escape`) | **5.2** | 2.5 | `6224d760` | 4:59 AM | Below 7.0: s12 scorpion carcass & sparse collapse dust/debris; s13a pixelated blue cliffs & stark white sand mound; canyon-out floor sky hole & s13b Milky Way/dunes (s13a -3.75% PASS, s12 +0.73% PASS) |
