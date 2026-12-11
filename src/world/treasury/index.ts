@@ -82,7 +82,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const rng = new SeededRandom(seed);
 
   const atlas = createTreasuryTextureAtlas(seed, tier);
-  const materials = createTreasuryMaterials(atlas);
+  const materials = createTreasuryMaterials(atlas, tier);
   const built = buildTreasuryGeometry(materials, rng, tier);
 
   const group = new THREE.Group();
@@ -270,65 +270,71 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
   const applyTreasuryDepthLighting = (mat: THREE.MeshStandardMaterial, isHeroProp = false): void => {
     mat.onBeforeCompile = (shader) => {
+      if (isHeroProp) {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying float vTHeroBoost;')
+          .replace(
+            '#include <beginnormal_vertex>',
+            `#include <beginnormal_vertex>
+            vec3 _hn = normalize(mat3(modelMatrix) * objectNormal);
+            vTHeroBoost = 1.92 * (0.74 + 0.26 * clamp(_hn.y * 0.5 + 0.5, 0.0, 1.0)) * (0.80 + 0.20 * clamp(-_hn.x * 0.5 + 0.5, 0.0, 1.0));`,
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying float vTHeroBoost;')
+          .replace(
+            '#include <opaque_fragment>',
+            `outgoingLight *= vTHeroBoost * vec3(1.10, 1.01, 0.90);
+            #include <opaque_fragment>`,
+          );
+        return;
+      }
+      // Precompute all spatial masks & falloffs per-vertex so fragment shader interpolates only 5 floats (no vTWorldPos/vTWorldNorm)
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTWorldPos;\nvarying vec3 vTWorldNorm;\nvarying vec4 vTMasks;')
+        .replace('#include <common>', '#include <common>\nvarying vec4 vTMasks;\nvarying float vTSconce;')
         .replace(
           '#include <beginnormal_vertex>',
-          '#include <beginnormal_vertex>\nvTWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
+          '#include <beginnormal_vertex>\nvec3 _twn = normalize(mat3(modelMatrix) * objectNormal);',
         )
         .replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
-          vTWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-          float _onN = 1.0 - clamp((vTWorldPos.z + 42.30) * 1.724, 0.0, 1.0);
-          float _onS = clamp((vTWorldPos.z + 37.78) * 2.632, 0.0, 1.0);
-          float _onW = 1.0 - clamp((vTWorldPos.x - 5.55) * 2.326, 0.0, 1.0);
-          float _onE = clamp((vTWorldPos.x - 11.36) * 4.545, 0.0, 1.0);
-          float _outer = step(abs(vTWorldNorm.y), 0.45) * max(max(_onN, _onS), max(_onW, _onE));
-          float _pedX = clamp((vTWorldPos.x - 6.28) * 3.333, 0.0, 1.0) * (1.0 - clamp((vTWorldPos.x - 8.25) * 2.857, 0.0, 1.0));
-          float _pedZ = clamp((vTWorldPos.z + 39.25) * 3.333, 0.0, 1.0) * (1.0 - clamp((vTWorldPos.z + 37.38) * 5.0, 0.0, 1.0));
-          float _pedY = 1.0 - clamp((vTWorldPos.y + 2.18) * 6.25, 0.0, 1.0);
-          vTMasks = vec4(_outer, _onN, _onE, _pedX * _pedZ * _pedY);`,
+          vec3 _twp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+          float _onN = 1.0 - clamp((_twp.z + 42.30) * 1.724, 0.0, 1.0);
+          float _onS = clamp((_twp.z + 37.78) * 2.632, 0.0, 1.0);
+          float _onW = 1.0 - clamp((_twp.x - 5.55) * 2.326, 0.0, 1.0);
+          float _onE = clamp((_twp.x - 11.36) * 4.545, 0.0, 1.0);
+          float _outer = step(abs(_twn.y), 0.45) * max(max(_onN, _onS), max(_onW, _onE));
+          float _pedX = clamp((_twp.x - 6.28) * 3.333, 0.0, 1.0) * (1.0 - clamp((_twp.x - 8.25) * 2.857, 0.0, 1.0));
+          float _pedZ = clamp((_twp.z + 39.25) * 3.333, 0.0, 1.0) * (1.0 - clamp((_twp.z + 37.38) * 5.0, 0.0, 1.0));
+          float _pedY = 1.0 - clamp((_twp.y + 2.18) * 6.25, 0.0, 1.0);
+          float _depthFall = mix(1.0 - 0.93 * clamp((_twp.x - 10.55) * 1.111, 0.0, 1.0), 1.0 - 0.92 * clamp((_twp.x - 8.75) * 0.3846, 0.0, 1.0), _onN * 0.90);
+          float _ceilDark = 1.0 - 0.72 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0);
+          vec3 _hd = (_twp - vec3(10.85, -2.55, -39.96)) * vec3(1.0, 0.85, 0.95);
+          float _hero = (1.0 - clamp((dot(_hd, _hd) - 0.1225) * 0.4386, 0.0, 1.0)) * (1.0 - _onE);
+          _depthFall = mix(_depthFall, max(_depthFall, 0.84), _hero);
+          vec3 _sd = _twp - vec3(6.02, -1.72, -38.60);
+          vTSconce = (1.0 - clamp((dot(_sd, _sd) - 0.0784) * 0.494, 0.0, 1.0)) * (1.0 - clamp((_twp.x - 6.05) * 3.03, 0.0, 1.0));
+          vTMasks = vec4(_outer, _depthFall * _ceilDark, _hero, _pedX * _pedZ * _pedY);`,
         );
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTWorldPos;\nvarying vec3 vTWorldNorm;\nvarying vec4 vTMasks;')
+        .replace('#include <common>', '#include <common>\nvarying vec4 vTMasks;\nvarying float vTSconce;')
         .replace(
           '#include <opaque_fragment>',
-          isHeroProp
-            ? `// Warm directional focal spotlight pool on the open hero chest, hinged lid & folded cloth (SR2 05 Treasury)
-          float upFacing = 0.74 + 0.26 * clamp(vTWorldNorm.y * 0.5 + 0.5, 0.0, 1.0);
-          float frontFacing = 0.80 + 0.20 * clamp(-vTWorldNorm.x * 0.5 + 0.5, 0.0, 1.0);
-          outgoingLight *= (1.92 * upFacing * frontFacing) * vec3(1.10, 1.01, 0.90);
-          #include <opaque_fragment>`
-            : `// Cool grey-taupe stone balance + velvety black rear falloff behind chests (SR2 05 Treasury)
-          // Spatial wall/pedestal masks precomputed per-vertex in vTMasks for lean software-WebGL ALU
+          `// Cool grey-taupe stone balance + velvety black rear falloff behind chests (SR2 05 Treasury)
           float onOuterWall = vTMasks.x;
-          float onNorth = vTMasks.y;
-          float onEast = vTMasks.z;
+          float heroMask = vTMasks.z;
           float luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
-          // Preserve lapis blue pigment while cooling warm orange torch spill on limestone walls
-          float isBlue = clamp((outgoingLight.b / max(outgoingLight.r, 0.001) - 0.55) * 2.5, 0.0, 1.0);
+          // Preserve lapis blue pigment while cooling warm orange torch spill on limestone walls (division-free)
+          float isBlue = step(outgoingLight.r * 0.82, outgoingLight.b);
           outgoingLight = mix(outgoingLight, vec3(luma * 0.94, luma * 0.92, luma * 0.93), onOuterWall * 0.62 * (1.0 - 0.88 * isBlue));
           // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
-          float isNonMetal = (1.0 - clamp((metalnessFactor - 0.12) * 4.348, 0.0, 1.0)) * clamp((roughnessFactor - 0.45) * 3.704, 0.0, 1.0);
+          float isNonMetal = step(metalnessFactor, 0.22) * step(0.55, roughnessFactor);
           outgoingLight = mix(outgoingLight, vec3(luma, luma * 0.95, luma * 0.89), (1.0 - onOuterWall) * isNonMetal * 0.38);
-          // Smooth velvety black falloff behind the chests into the east/NE recess
-          float depthFall = mix(1.0 - 0.93 * clamp((vTWorldPos.x - 10.55) * 1.111, 0.0, 1.0), 1.0 - 0.92 * clamp((vTWorldPos.x - 8.75) * 0.3846, 0.0, 1.0), onNorth * 0.90);
-          float ceilDark = 1.0 - 0.72 * clamp((vTWorldPos.y + 1.35) * 2.041, 0.0, 1.0);
-          // Focal warm spotlight pool on the hero chest stack against the black recess (early-out away from east end)
-          float heroMask = 0.0;
-          if (vTWorldPos.x > 9.0) {
-            vec3 hd = (vTWorldPos - vec3(10.85, -2.55, -39.96)) * vec3(1.0, 0.85, 0.95);
-            heroMask = (1.0 - clamp((dot(hd, hd) - 0.1225) * 0.4386, 0.0, 1.0)) * (1.0 - onEast);
-            depthFall = mix(depthFall, max(depthFall, 0.84), heroMask);
+          if (vTSconce > 0.001) {
+            float nearSconce = vTSconce * step(metalnessFactor, 0.25);
+            outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 3.8)) * 0.85, nearSconce);
           }
-          // Prevent the wall sconce point light from clipping a white card behind the torch (early-out away from west wall)
-          if (vTWorldPos.x < 6.45) {
-            vec3 sd = vTWorldPos - vec3(6.02, -1.72, -38.60);
-            float nearSconceStone = (1.0 - clamp((dot(sd, sd) - 0.0784) * 0.494, 0.0, 1.0)) * (1.0 - clamp((vTWorldPos.x - 6.05) * 3.03, 0.0, 1.0)) * (1.0 - clamp((metalnessFactor - 0.15) * 4.0, 0.0, 1.0));
-            outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 3.8)) * 0.85, nearSconceStone);
-          }
-          outgoingLight *= depthFall * ceilDark;
+          outgoingLight *= vTMasks.y;
           if (heroMask > 0.001) {
             outgoingLight *= (1.0 + 1.05 * heroMask) * mix(vec3(1.0), vec3(1.12, 1.02, 0.88), heroMask);
           }
@@ -337,14 +343,14 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             outgoingLight *= mix(1.0, 0.34, onPedestal) * mix(vec3(1.0), vec3(0.92, 0.90, 0.91), onPedestal);
           }
           // Soft-shoulder highlight rolloff on rough non-metallic stone so no slab or wall blows out to flat white
-          outgoingLight = mix(outgoingLight, outgoingLight / (1.0 + max(outgoingLight - vec3(0.38), vec3(0.0)) * 1.45), isNonMetal * (1.0 - heroMask));
+          vec3 over = max(outgoingLight - vec3(0.38), vec3(0.0));
+          outgoingLight -= over * (0.48 * isNonMetal * (1.0 - heroMask));
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v2' : 'treasury-depth-falloff-v9');
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v3' : 'treasury-depth-falloff-v10');
     mat.needsUpdate = true;
   };
-  applyTreasuryDepthLighting(materials.wallDustVeil);
   applyTreasuryDepthLighting(materials.heroChestWood, true);
   applyTreasuryDepthLighting(materials.lidBronze, true);
   applyTreasuryDepthLighting(materials.tornChestCloth, true);
