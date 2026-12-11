@@ -515,12 +515,18 @@ export function buildKeyroomGeometry(
       const pz = pPos.getZ(i);
       const baseDark = Math.min(1, py / 0.42);
       const edgeProx = Math.max(0, (Math.abs(px) / 0.39 + Math.abs(pz) / 0.39 - 1.55) / 0.45);
+      // Warm torchlight rim catchlight on the chiseled top edge & right-facing lip framing the tomb key (S07)
+      const topT = Math.max(0, Math.min(1, (py - 0.84) / 0.16));
+      const topSmooth = topT * topT * (3 - 2 * topT);
+      const rimBand = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.24) / 0.15));
+      const rightFaceBias = 0.65 + 0.35 * Math.max(0, px / 0.39);
+      const topCatchlight = topSmooth * (0.10 + rimBand * 0.24 * rightFaceBias);
       const hNoise = Math.sin(px * 27.1 + py * 19.3 + pz * 31.7) * 43758.5453;
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.14;
-      const shade = Math.max(0.42, Math.min(1.06, (0.50 + 0.50 * baseDark) * (1.0 - edgeProx * 0.14) + grit));
-      pCol[i * 3] = shade;
-      pCol[i * 3 + 1] = shade * 0.96;
-      pCol[i * 3 + 2] = shade * 0.90;
+      const shade = Math.max(0.42, Math.min(1.36, (0.50 + 0.50 * baseDark) * (1.0 - edgeProx * 0.14) + topCatchlight + grit));
+      pCol[i * 3] = shade * (1.0 + topCatchlight * 0.28);
+      pCol[i * 3 + 1] = shade * (0.96 + topCatchlight * 0.12);
+      pCol[i * 3 + 2] = shade * (0.90 - topCatchlight * 0.10);
     }
     pedStoneGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
   }

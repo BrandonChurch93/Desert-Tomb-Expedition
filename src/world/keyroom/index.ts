@@ -197,11 +197,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
-        // Lower metalness so powdery copper-carbonate verdigris reads diffusely while worn ridges keep metallic glint
-        cloned.metalness = 0.26;
-        cloned.roughness = 0.28;
-        cloned.envMapIntensity = 2.1;
-        cloned.color.setRGB(1.42, 1.88, 1.50);
+        // Oxidized verdigris in recesses with a crisp warm golden-bronze rim catchlight on top starburst-bow & spine ridges (S07)
+        cloned.metalness = 0.34;
+        cloned.roughness = 0.22;
+        cloned.envMapIntensity = 2.55;
+        cloned.color.setRGB(1.68, 1.92, 1.48);
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
 
@@ -210,12 +210,17 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           if (norm) {
             const colors = new Float32Array(norm.count * 3);
             for (let i = 0; i < norm.count; i++) {
-              // Emphasize upward & grazing-torch-facing ridges (sun-ray bow, shaft spine, bit edges)
+              // Emphasize upward & right-torch-facing ridges (sun-ray bow, shaft spine, bit edges) with warm bronze catchlight
+              const nx = norm.getX(i);
               const ny = norm.getY(i);
-              const rim = Math.max(0.75, Math.min(1.45, 0.96 + ny * 0.46));
-              colors[i * 3] = rim * 0.96;
-              colors[i * 3 + 1] = rim * 1.05;
-              colors[i * 3 + 2] = rim * 0.98;
+              const topCatch = Math.max(0, Math.min(1, (ny + 0.15) / 0.95));
+              const torchCatch = Math.max(0, nx * 0.45 + ny * 0.85);
+              const rim = 0.78 + topCatch * 0.56 + torchCatch * 0.28;
+              // Blend from cool oxidized verdigris on sides to warm worn golden-bronze on top catchlight ridges
+              const warmMix = topCatch * topCatch;
+              colors[i * 3] = rim * (0.86 + warmMix * 0.48);
+              colors[i * 3 + 1] = rim * (1.02 + warmMix * 0.22);
+              colors[i * 3 + 2] = rim * (0.94 - warmMix * 0.18);
             }
             obj.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
             cloned.vertexColors = true;
