@@ -817,7 +817,7 @@ export class ScorpionRig {
       map: shadowTex,
       vertexColors: true,
       transparent: true,
-      alphaTest: 0.004,
+      alphaTest: 0.015,
       opacity: 1.0,
       depthWrite: false,
       side: THREE.FrontSide,

@@ -165,31 +165,32 @@ export function makeScorpionChitin(
   // Remap roughness for glossy wet-obsidian chitin ridges contrasting with matte
   // desert-dusted crevices, plus warm torch-gold specular & Fresnel rim (zero emissive).
   material.onBeforeCompile = shader => {
-    if (claw) {
-      if (shader.vertexShader) {
-        shader.vertexShader = 'varying vec3 vClawObjPos;\n' + shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          '#include <begin_vertex>\nvClawObjPos = position;',
-        );
-      }
-      shader.fragmentShader = 'varying vec3 vClawObjPos;\n' + shader.fragmentShader;
-    } else if (telson) {
-      if (shader.vertexShader) {
-        shader.vertexShader = 'varying vec3 vTelsonObjPos;\n' + shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          '#include <begin_vertex>\nvTelsonObjPos = position;',
-        );
-      }
-      shader.fragmentShader = 'varying vec3 vTelsonObjPos;\n' + shader.fragmentShader;
-    } else if (leg) {
-      if (shader.vertexShader) {
-        shader.vertexShader = 'varying vec3 vLegObjPos;\n' + shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          '#include <begin_vertex>\nvLegObjPos = position;',
-        );
-      }
-      shader.fragmentShader = 'varying vec3 vLegObjPos;\n' + shader.fragmentShader;
+    if (shader.vertexShader) {
+      const extraVaryings = claw
+        ? 'varying vec3 vClawObjPos;\nvarying float vScorpCamDist;\n'
+        : telson
+          ? 'varying vec3 vTelsonObjPos;\nvarying float vScorpCamDist;\n'
+          : leg
+            ? 'varying vec3 vLegObjPos;\nvarying float vScorpCamDist;\n'
+            : 'varying float vScorpCamDist;\n';
+      const extraAssign = claw
+        ? '\nvClawObjPos = position;'
+        : telson
+          ? '\nvTelsonObjPos = position;'
+          : leg
+            ? '\nvLegObjPos = position;'
+            : '';
+      shader.vertexShader = extraVaryings + shader.vertexShader
+        .replace('#include <begin_vertex>', '#include <begin_vertex>' + extraAssign)
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvScorpCamDist = length(mvPosition.xyz);');
     }
+    shader.fragmentShader = (claw
+      ? 'varying vec3 vClawObjPos;\nvarying float vScorpCamDist;\n'
+      : telson
+        ? 'varying vec3 vTelsonObjPos;\nvarying float vScorpCamDist;\n'
+        : leg
+          ? 'varying vec3 vLegObjPos;\nvarying float vScorpCamDist;\n'
+          : 'varying float vScorpCamDist;\n') + shader.fragmentShader;
     const chunk = '#include <roughnessmap_fragment>';
     const remap = claw
       ? 'mix(0.32, 0.84, smoothstep(0.20, 0.82, roughnessFactor))'
@@ -197,16 +198,19 @@ export function makeScorpionChitin(
         ? 'mix(0.13, 0.36, smoothstep(0.18, 0.82, roughnessFactor))'
         : 'mix(0.14, 0.72, smoothstep(0.18, 0.82, roughnessFactor))';
     const clawMicroRough = claw ? `
-      float _clawCamDist = length(vViewPosition);
+      float _clawCamDist = vScorpCamDist;
       float clawGrain = 0.0;
       float clawNear = 0.0;
+      float _cw1 = 0.0;
+      float _cw2 = 0.0;
+      float _cw3 = 0.0;
       {
-        // Two-scale organic 3D hammered obsidian chitin grain (non-orthogonal waves, zero grid/polka-dot artifacts)
-        vec3 cp = vClawObjPos * 78.0;
-        float w1 = sin(dot(cp, vec3(1.00, 0.63, -0.41)));
-        float w2 = cos(dot(cp, vec3(-0.47, 0.93, 0.71)) + w1 * 0.65);
-        float w3 = sin(dot(cp, vec3(1.37, -1.19, 1.83)) - w2 * 0.55);
-        clawGrain = (w1 * 0.36 + w2 * 0.34 + w3 * 0.30);
+        // Fast zero-trig 3D hammered obsidian chitin grain (reused for roughness, micro-bump & specular breakup)
+        vec3 cp = vClawObjPos * 12.4;
+        _cw1 = abs(fract(dot(cp, vec3(1.00, 0.63, -0.41))) - 0.5) * 4.0 - 1.0;
+        _cw2 = abs(fract(dot(cp, vec3(-0.47, 0.93, 0.71)) + _cw1 * 0.11) - 0.5) * 4.0 - 1.0;
+        _cw3 = abs(fract(dot(cp, vec3(1.37, -1.19, 1.83)) - _cw2 * 0.09) - 0.5) * 4.0 - 1.0;
+        clawGrain = (_cw1 * 0.36 + _cw2 * 0.34 + _cw3 * 0.30);
         clawNear = 1.0 - smoothstep(0.55, 2.20, _clawCamDist);
         // Subtle hammered obsidian roughness granulation breaks up close-up specular facet planes
         float ridgeMask = smoothstep(-0.18, 0.58, clawGrain);
@@ -247,22 +251,17 @@ export function makeScorpionChitin(
           float nearBlend = smoothstep(0.65, 2.15, _clawCamDist);
           mapN.xy *= normalScale * mix(0.16, 1.0, nearBlend);
           normal = normalize( tbn * mapN );
-          // Organic 3D hammered obsidian chitin micro-bump (masks low-poly close-up facets & UV-tbn seams)
-          vec3 np = vClawObjPos * 82.0;
-          float n1 = cos(dot(np, vec3(1.13, -0.71, 0.53)));
-          float n2 = sin(dot(np, vec3(-0.61, 1.07, 0.89)) + n1 * 0.70);
-          float n3 = cos(dot(np, vec3(1.73, 1.49, -1.31)) - n2 * 0.60);
-          vec3 upRef = abs(normal.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-          vec3 t1 = normalize(cross(upRef, normal));
-          vec3 t2 = cross(normal, t1);
+          // Reuse zero-trig 3D hammered obsidian chitin micro-bump (zero sin/cos, zero cross products)
           float microAmp = mix(0.38, 0.14, nearBlend);
-          normal = normalize(normal + (t1 * (n1 * 0.55 + n3 * 0.45) + t2 * (n2 * 0.55 - n3 * 0.45)) * microAmp);
+          vec3 bumpVec = vec3(_cw1 * 0.55 + _cw3 * 0.45, (_cw2 - _cw1) * 0.32, _cw2 * 0.55 - _cw3 * 0.45);
+          bumpVec -= normal * dot(bumpVec, normal);
+          normal = normalize(normal + bumpVec * microAmp);
         }
         #endif`,
       );
     }
     // Reuse the ORM sample already fetched by roughnessmap_fragment (aoMap === roughnessMap === orm, uv1 === uv)
-    // to eliminate one full trilinear texture fetch per scorpion pixel with zero visual change.
+    // and replace pow()+exp2() computeSpecularOcclusion with a fast zero-transcendental polynomial curve.
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <aomap_fragment>',
       `#ifdef USE_AOMAP
@@ -274,7 +273,8 @@ export function makeScorpionChitin(
         reflectedLight.indirectDiffuse *= ambientOcclusion;
         #if defined( USE_ENVMAP ) && defined( STANDARD )
           float dotNV = saturate( dot( geometryNormal, geometryViewDir ) );
-          reflectedLight.indirectSpecular *= computeSpecularOcclusion( dotNV, ambientOcclusion, material.roughness );
+          float specOcc = saturate( ambientOcclusion + dotNV * dotNV * ( 1.0 - material.roughness ) * 0.45 );
+          reflectedLight.indirectSpecular *= specOcc;
         #endif
       #endif`,
     );
@@ -340,7 +340,7 @@ export function makeScorpionChitin(
         vec3 dustTint = vec3(0.84, 0.72, 0.54) * dorsalDust * rimDrive * closeDamp * ${claw ? '0.06' : '0.02'};`}
 
         // Crisp wet-obsidian specular sheen with per-surface shoulder knee + near-camera torch glare clamp
-        float camDist = ${claw ? '_clawCamDist' : 'dot(vViewPosition, geometryViewDir)'};
+        float camDist = vScorpCamDist;
         float nearCamDamp = ${claw ? 'mix(0.20, 1.0, smoothstep(0.55, 1.65, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
         float glossMask = 1.0 - smoothstep(${claw ? '0.26, 0.62' : telson ? '0.05, 0.34' : '0.16, 0.54'}, roughnessFactor);
         vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(1.12, 0.88, 0.56) * 2.05' : 'vec3(1.02, 0.86, 0.64) * ' + (claw ? '0.95' : '1.65')}
@@ -362,12 +362,12 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v14'
+    ? 'scorpion-claw-wear-v15'
     : telson
-      ? 'scorpion-telson-venom-v2'
+      ? 'scorpion-telson-venom-v3'
       : leg
-        ? 'scorpion-leg-joint-v2'
-        : 'scorpion-chitin-satin-v11';
+        ? 'scorpion-leg-joint-v3'
+        : 'scorpion-chitin-satin-v12';
   return material;
 }
 
