@@ -43,17 +43,17 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.14, 0.12, -0.10, 0.18, 0.14],
   },
   torch: {
-    // Round 28: clearly parted fingers & readable thumb wrapped round lower stitched leather grip
-    f01: [0.56, 0.62, 0.56, 0.48],
-    f02: [0.92, 0.96, 0.90, 0.80],
-    f03: [0.84, 0.88, 0.84, 0.72],
-    thumb: [-0.26, 0.22, 0.74, 0.34, 0.38],
+    // Q3 Trial 2: smooth, firm wrap around the stitched leather grip (rounded knuckle bends, zero loose clipping)
+    f01: [0.84, 0.90, 0.86, 0.78],
+    f02: [1.02, 1.06, 1.02, 0.94],
+    f03: [0.62, 0.66, 0.62, 0.56],
+    thumb: [-0.14, 0.28, 0.82, 0.44, 0.40],
   },
   prybar: {
-    // Q3 Trial 1: tight power grip wrapping all 4 fingers + thumb firmly around the prybar cord shaft (zero mid-air claw gap)
-    f01: [1.14, 1.20, 1.16, 1.08],
-    f02: [1.22, 1.26, 1.22, 1.14],
-    f03: [0.64, 0.68, 0.66, 0.60],
+    // Q3 Trial 2: tight power grip with balanced, organic 3-joint finger curl around the prybar cord shaft
+    f01: [1.08, 1.14, 1.10, 1.02],
+    f02: [1.16, 1.20, 1.16, 1.08],
+    f03: [0.68, 0.72, 0.70, 0.64],
     thumb: [-0.08, 0.34, 0.92, 0.48, 0.44],
   },
   disc: {
@@ -135,23 +135,23 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Natural weathered skin albedo (R29 Item 7: neutral-tan base keeps real skin tone under #ff9838 instead of orange-red rubber glove)
-        color: new THREE.Color('#b6a596'),
+        // Q3 Trial 2: warm sun-tanned expedition skin with micro-normal pores, varied roughness, and subtle grazing sheen (eliminates clay/plastic look)
+        color: new THREE.Color('#ccb5a0'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.35, 1.35),
+        normalScale: new THREE.Vector2(1.55, 1.55),
         aoMap: orm,
-        // R29 Item 7: lower aoMapIntensity (1.85 -> 0.42) so low-AO nail/tip pixels in hands_orm.png never crush fingertips to black caps
-        aoMapIntensity: 0.42,
+        // Balanced AO intensity deepens knuckle & inter-finger crevices without crushing fingertips
+        aoMapIntensity: 0.58,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.30,
-        envMapIntensity: 0.24,
-        sheen: 0.03,
-        sheenRoughness: 0.82,
-        sheenColor: new THREE.Color('#c2b2a4'),
+        specularIntensity: 0.42,
+        envMapIntensity: 0.34,
+        sheen: 0.14,
+        sheenRoughness: 0.68,
+        sheenColor: new THREE.Color('#e0bfa8'),
       });
       // held beside the flame: keep ruled HANDS_UNDER_BASKET_SHARE (0.46) & knee (0.58); moderate chromaKeep (0.64) preserves natural skin tone under #ff9838
       applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.64);
@@ -284,17 +284,17 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
       // Measured contact offset so palm & fingers close onto shaft/bar with zero gap and zero interpenetration
       if (pose === 'torch') {
-        // Round 28: roll inward so curled fingers & thumb read cleanly round handle; grip lower so dark wood + stitched leather top show above hand
+        // Q3 Trial 2: seat left hand lower & firmer onto the stitched leather wrap so fingers grip cleanly without clipping the wood shaft
         group.rotation.set(
-          UPRIGHT_GRIP_PITCH - 0.06,
-          sgn * (UPRIGHT_GRIP_YAW - 0.06),
-          -sgn * (UPRIGHT_GRIP_ROLL + 0.20),
+          UPRIGHT_GRIP_PITCH - 0.04,
+          sgn * (UPRIGHT_GRIP_YAW - 0.05),
+          -sgn * (UPRIGHT_GRIP_ROLL + 0.14),
           'XYZ',
         );
         group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
-        group.position.x += sgn * 0.011;
-        group.position.y += -0.048;
-        group.position.z += 0.006;
+        group.position.x += sgn * -0.004;
+        group.position.y += -0.068;
+        group.position.z += 0.009;
       } else {
         // Q3 Trial 1: seat palm & curled fingers snugly around the prybar cord shaft (eliminates open claw gap to the left of the shaft)
         group.rotation.set(
@@ -314,7 +314,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
     }
     const spec = MPFB_GRIP_SPECS[pose];
     // Distinct natural finger parting on torch & prybar shafts so each finger silhouette separates cleanly
-    const splay = pose === 'torch' ? [0.095, 0.025, -0.025, -0.090] : pose === 'prybar' ? [0.030, 0.006, -0.010, -0.032] : [0.04, 0.01, -0.015, -0.04];
+    const splay = pose === 'torch' ? [0.045, 0.012, -0.014, -0.042] : pose === 'prybar' ? [0.030, 0.006, -0.010, -0.032] : [0.04, 0.01, -0.015, -0.04];
     for (let i = 0; i < FINGER_NAMES.length; i++) {
       const f = FINGER_NAMES[i];
       setBoneDelta(`${f}_01_${suffix}`, spec.f01[i], 0, sgn * splay[i]);
