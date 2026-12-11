@@ -655,10 +655,33 @@ export function buildKeyroomGeometry(
   const monolithH = 0.64;
   const monolithD = 1.44;
   const monolithZ = -1.14;
+
+  // Precompute deterministic spike mounting points so dark socket shadows align with every spike base
+  const spikeStream = rng.stream('keyroom.spikes');
+  const [fieldW, fieldD] = KEYROOM_SPIKED_CEILING.spikeFieldSize;
+  const cols = KEYROOM_SPIKED_CEILING.spikeGridCols;
+  const rows = KEYROOM_SPIKED_CEILING.spikeGridRows;
+  const totalSpikes = cols * rows;
+  const spikePlacements: Array<{ sx: number; sz: number; len: number; yaw: number }> = [];
+  for (let r = 0; r < rows; r++) {
+    const vz = rows > 1 ? r / (rows - 1) - 0.5 : 0;
+    for (let c = 0; c < cols; c++) {
+      const vx = cols > 1 ? c / (cols - 1) - 0.5 : 0;
+      const jx = spikeStream.range(-0.018, 0.018);
+      const jz = spikeStream.range(-0.018, 0.018);
+      const len = spikeStream.range(
+        KEYROOM_SPIKED_CEILING.spikeMinLength,
+        KEYROOM_SPIKED_CEILING.spikeMaxLength,
+      );
+      const yaw = spikeStream.range(0, Math.PI * 2);
+      spikePlacements.push({ sx: vx * fieldW + jx, sz: monolithZ + vz * fieldD + jz, len, yaw });
+    }
+  }
+
   const monolithParts: GeometryPart[] = [
-    // Primary thick hand-hewn sandstone monolith with rough-hewn beveled edges (no sharp straight cream lip)
+    // Primary thick hand-hewn sandstone monolith with finer underside subdivision for spike socket shadows & cracks
     {
-      geometry: buildChiseledBlockGeo(monolithW, monolithH, monolithD, 10, 5, 6, 41.9, 0.026, false),
+      geometry: buildChiseledBlockGeo(monolithW, monolithH, monolithD, 20, 6, 14, 41.9, 0.026, false),
       matrix: makeTransform(0, monolithH * 0.5, monolithZ),
     },
     // Stepped chiseled upper stone tier receding up into the dark ceiling shaft (S07 multi-block silhouette)
@@ -668,7 +691,8 @@ export function buildKeyroomGeometry(
     },
   ];
   const slabMonolithGeo = mergeGeometryParts(monolithParts);
-  // Bake dark underside shadow around spike roots, multi-block carved stone joints, and upper recess darkening
+  // Bake dark underside shadow around spike roots, localized spike socket collars, limestone grain/cracks,
+  // multi-block carved stone joints, and upper recess darkening
   {
     const mPos = slabMonolithGeo.attributes.position as THREE.BufferAttribute;
     const mCol = new Float32Array(mPos.count * 3);
@@ -677,7 +701,31 @@ export function buildKeyroomGeometry(
       const my = mPos.getY(i);
       const mz = mPos.getZ(i);
       // Dark underside around spike collars so the slab bottom doesn't read as pale cream
-      const underDark = Math.max(0, 1 - Math.max(0, my) / 0.11) * 0.40;
+      const underFactor = Math.max(0, 1 - Math.max(0, my) / 0.11);
+      const underDark = underFactor * 0.34;
+      // Localized dark socket shadows where each bronze spike collar seats into the limestone underside
+      let socketDark = 0;
+      if (my < 0.09) {
+        let minDistSq = 999;
+        for (let k = 0; k < spikePlacements.length; k++) {
+          const sp = spikePlacements[k];
+          const dx = mx - sp.sx;
+          const dz = mz - sp.sz;
+          const d2 = dx * dx + dz * dz;
+          if (d2 < minDistSq) minDistSq = d2;
+        }
+        const socketWeight = Math.max(0, 1 - Math.max(0, my) / 0.085);
+        socketDark = socketWeight * Math.exp(-minDistSq / (0.095 * 0.095)) * 0.52;
+      }
+      // Carved limestone fissures & hairline cracks across underside and rough-hewn front face
+      const warpA = Math.sin(mx * 13.1 - mz * 9.7 + my * 7.3) * 0.65;
+      const crackA = Math.abs(Math.sin(mx * 5.8 + mz * 4.3 + warpA));
+      const crackB = Math.abs(Math.sin(mx * 9.4 - mz * 7.1 + my * 6.2 + Math.sin(mz * 15.3) * 0.5));
+      const crackDark =
+        (crackA < 0.09 ? (1 - crackA / 0.09) * 0.36 : 0) +
+        (crackB < 0.07 ? (1 - crackB / 0.07) * 0.24 : 0);
+      // Sedimentary limestone grain strata
+      const strata = Math.sin(my * 34.0 + mx * 3.1 + mz * 2.7) * 0.065;
       // Subtle vertical stone joints across the wide front face
       const dJoint = Math.min(Math.abs(mx + 0.64), Math.abs(mx - 0.06), Math.abs(mx - 0.68));
       const jointDark = Math.max(0, 1 - dJoint / 0.075) * 0.30;
@@ -688,7 +736,10 @@ export function buildKeyroomGeometry(
       const sideDark = Math.max(0, (Math.abs(mx) - 0.82) / 0.30) * 0.22;
       const hNoise = Math.sin(mx * 23.7 + my * 29.3 + mz * 19.1) * 43758.5453;
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.16;
-      const shade = Math.max(0.28, Math.min(1.04, (1.0 - underDark - jointDark - seamDark - upperDark - sideDark) + grit));
+      const shade = Math.max(
+        0.18,
+        Math.min(1.04, (1.0 - underDark - socketDark - crackDark - jointDark - seamDark - upperDark - sideDark) + strata + grit),
+      );
       mCol[i * 3] = shade;
       mCol[i * 3 + 1] = shade * 0.96;
       mCol[i * 3 + 2] = shade * 0.90;
@@ -736,7 +787,6 @@ export function buildKeyroomGeometry(
   );
 
   // Dense verdigris-patinated antique bronze spikes (InstancedMesh = 1 draw call)
-  const spikeStream = rng.stream('keyroom.spikes');
   const spikeUnitParts: GeometryPart[] = [
     // Flanged upper mounting collar flush with slab underside
     {
@@ -759,7 +809,6 @@ export function buildKeyroomGeometry(
     },
   ];
   const spikeGeo = mergeGeometryParts(spikeUnitParts);
-  const totalSpikes = KEYROOM_SPIKED_CEILING.spikeGridCols * KEYROOM_SPIKED_CEILING.spikeGridRows;
   const spikesInstanced = new THREE.InstancedMesh(
     spikeGeo,
     materials.spikeBronze,
@@ -773,24 +822,10 @@ export function buildKeyroomGeometry(
     spikeCount: totalSpikes,
   });
 
-  const [fieldW, fieldD] = KEYROOM_SPIKED_CEILING.spikeFieldSize;
-  const cols = KEYROOM_SPIKED_CEILING.spikeGridCols;
-  const rows = KEYROOM_SPIKED_CEILING.spikeGridRows;
-  let spikeIdx = 0;
-  for (let r = 0; r < rows; r++) {
-    const vz = rows > 1 ? r / (rows - 1) - 0.5 : 0;
-    for (let c = 0; c < cols; c++) {
-      const vx = cols > 1 ? c / (cols - 1) - 0.5 : 0;
-      const jx = spikeStream.range(-0.018, 0.018);
-      const jz = spikeStream.range(-0.018, 0.018);
-      const len = spikeStream.range(
-        KEYROOM_SPIKED_CEILING.spikeMinLength,
-        KEYROOM_SPIKED_CEILING.spikeMaxLength,
-      );
-      const yaw = spikeStream.range(0, Math.PI * 2);
-      const m = makeTransform(vx * fieldW + jx, -0.02, monolithZ + vz * fieldD + jz, 0, yaw, 0, 1, len, 1);
-      spikesInstanced.setMatrixAt(spikeIdx++, m);
-    }
+  for (let i = 0; i < spikePlacements.length; i++) {
+    const sp = spikePlacements[i];
+    const m = makeTransform(sp.sx, -0.02, sp.sz, 0, sp.yaw, 0, 1, sp.len, 1);
+    spikesInstanced.setMatrixAt(i, m);
   }
   spikesInstanced.instanceMatrix.needsUpdate = true;
   meshes.push(spikesInstanced);
