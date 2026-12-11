@@ -111,7 +111,7 @@
   },
   "totals": {
     "triangles": 5148,
-    "bytes": 12702062,
+    "bytes": 10739898,
     "megabytes": 13.444
   },
   "files": [
@@ -184,22 +184,22 @@
     {
       "path": "public/assets/burial/chamber/burial_granite_albedo.png",
       "kind": "albedo",
-      "bytes": 1025508,
-      "sha256": "b725ae56f490e7a809338707e6d094d133386eb9f7ea1e5efb57ca52f6a7b070",
+      "bytes": 535572,
+      "sha256": "5e5bf14435e8c45d1e10b5134cbaf26af2546edc99c9cbbf76d4ae33352bf991",
       "material": "burial_granite"
     },
     {
       "path": "public/assets/burial/chamber/burial_granite_normal.png",
       "kind": "normal",
-      "bytes": 2278774,
-      "sha256": "1506c2c19d59a482a543318f00ea8b75479232ad05edefbe14130f2999c46bec",
+      "bytes": 1137534,
+      "sha256": "02495a714fafe6dd256928d890ebd450c8cb198d1c322ef09befd70107eef495",
       "material": "burial_granite"
     },
     {
       "path": "public/assets/burial/chamber/burial_granite_orm.png",
       "kind": "orm",
-      "bytes": 532608,
-      "sha256": "6e2395344b7651bdf47328904634b5a7c42e33d0bd3626af75a3077e5fdad2b4",
+      "bytes": 201620,
+      "sha256": "97d306f8b25c3ca21ebd3b556902225633c44c069014761b5a93d2c43aacfbff",
       "material": "burial_granite"
     },
     {
