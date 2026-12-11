@@ -39,6 +39,7 @@ export interface BuiltKeyroomGeometry {
   readonly spikedCeiling: THREE.Group;
   readonly keyPedestal: THREE.Group;
   readonly keyMesh: THREE.Mesh;
+  readonly keyContactShadow: THREE.Mesh;
   readonly largeGearMesh: THREE.Mesh;
   readonly smallGearMesh: THREE.Mesh;
   readonly counterweightsMesh: THREE.Mesh;
@@ -499,34 +500,58 @@ export function buildKeyroomGeometry(
     return geo;
   };
 
-  const pedStoneGeo = mergeGeometryParts([
+  const pedParts: GeometryPart[] = [
     {
-      geometry: buildChiseledBlockGeo(0.78, 1.0, 0.78, 8, 10, 8, 17.3, 0.024, true),
+      geometry: buildChiseledBlockGeo(0.78, 1.0, 0.78, 10, 10, 10, 17.3, 0.024, true),
       matrix: makeTransform(0, 0.5, 0),
     },
-  ]);
-  // Bake weathered stone foot darkening + chiseled-edge patina into vertex colors (0 extra draw calls)
+  ];
+  // 10 deterministic tiny angular limestone spall chips resting along the pedestal top rim (0 extra draw calls)
+  const rimChips: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
+    [-0.29, 0.27, 0.032, 0.011, 0.024, 0.4],
+    [-0.22, 0.30, 0.020, 0.008, 0.018, 1.3],
+    [-0.31, -0.22, 0.028, 0.010, 0.022, 2.1],
+    [-0.14, -0.31, 0.024, 0.009, 0.019, 0.9],
+    [0.08, 0.30, 0.026, 0.009, 0.021, 1.8],
+    [0.25, 0.27, 0.034, 0.012, 0.026, 2.6],
+    [0.30, 0.16, 0.021, 0.008, 0.017, 0.5],
+    [0.29, -0.24, 0.030, 0.011, 0.024, 1.5],
+    [0.18, -0.30, 0.019, 0.008, 0.016, 2.9],
+    [-0.04, 0.31, 0.018, 0.007, 0.016, 0.7],
+  ];
+  for (const [cx, cz, sx, sy, sz, rot] of rimChips) {
+    pedParts.push({
+      geometry: new THREE.DodecahedronGeometry(0.5, 0),
+      matrix: makeTransform(cx, 1.001 + sy * 0.32, cz, rot * 0.4, rot, rot * 0.25, sx, sy, sz),
+    });
+  }
+  const pedStoneGeo = mergeGeometryParts(pedParts);
+  // Bake weathered stone foot darkening, chiseled-edge patina, and pale limestone rim dust pockets (0 extra draw calls)
   {
     const pPos = pedStoneGeo.attributes.position as THREE.BufferAttribute;
     const pCol = new Float32Array(pPos.count * 3);
     for (let i = 0; i < pPos.count; i++) {
       const px = pPos.getX(i);
-      const py = pPos.getY(i); // 0..1
+      const py = pPos.getY(i); // 0..1.01
       const pz = pPos.getZ(i);
       const baseDark = Math.min(1, py / 0.42);
       const edgeProx = Math.max(0, (Math.abs(px) / 0.39 + Math.abs(pz) / 0.39 - 1.55) / 0.45);
       // Warm torchlight rim catchlight on the chiseled top edge & right-facing lip framing the tomb key (S07)
       const topT = Math.max(0, Math.min(1, (py - 0.84) / 0.16));
       const topSmooth = topT * topT * (3 - 2 * topT);
-      const rimBand = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.24) / 0.15));
+      const rimBand = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.22) / 0.15));
       const rightFaceBias = 0.65 + 0.35 * Math.max(0, px / 0.39);
       const topCatchlight = topSmooth * (0.10 + rimBand * 0.24 * rightFaceBias);
+      // Patchy chalky limestone dust pockets & brighter spall chips gathered along the top rim
+      const dustWave = 0.5 + 0.5 * Math.sin(px * 15.7 + pz * 19.3) * Math.cos(px * 11.2 - pz * 13.8);
+      const isChip = py > 1.0015;
+      const rimDust = isChip ? 0.09 : topSmooth * rimBand * Math.max(0, dustWave - 0.42) * 0.24;
       const hNoise = Math.sin(px * 27.1 + py * 19.3 + pz * 31.7) * 43758.5453;
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.14;
-      const shade = Math.max(0.42, Math.min(1.36, (0.50 + 0.50 * baseDark) * (1.0 - edgeProx * 0.14) + topCatchlight + grit));
-      pCol[i * 3] = shade * (1.0 + topCatchlight * 0.28);
-      pCol[i * 3 + 1] = shade * (0.96 + topCatchlight * 0.12);
-      pCol[i * 3 + 2] = shade * (0.90 - topCatchlight * 0.10);
+      const shade = Math.max(0.42, Math.min(1.42, (0.50 + 0.50 * baseDark) * (1.0 - edgeProx * 0.14) + topCatchlight + rimDust + grit));
+      pCol[i * 3] = shade * (1.0 + topCatchlight * 0.24 + rimDust * 0.14);
+      pCol[i * 3 + 1] = shade * (0.96 + topCatchlight * 0.12 + rimDust * 0.16);
+      pCol[i * 3 + 2] = shade * (0.90 - topCatchlight * 0.08 + rimDust * 0.20);
     }
     pedStoneGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
   }
@@ -602,6 +627,18 @@ export function buildKeyroomGeometry(
   );
   keyMesh.position.set(0, 1.03, 0);
   keyPedestal.add(keyMesh);
+
+  // Soft feathered contact shadow directly under the resting hero key (hides when key is taken)
+  const keyShadowGeo = new THREE.PlaneGeometry(0.50, 0.26);
+  keyShadowGeo.rotateX(-Math.PI / 2);
+  const keyContactShadow = registerMesh(
+    'keyroom_key_contact_shadow',
+    keyShadowGeo,
+    materials.keyContactShadow,
+    { solidName: 'Key contact shadow', kind: 'prop', moves: true },
+  );
+  keyContactShadow.position.set(0, 1.003, -0.006);
+  keyPedestal.add(keyContactShadow);
 
   // ---------------------------------------------------------------------------
   // 5. Heavy Spiked Ceiling Slab + 45 Bronze Spikes (spikedCeiling group)
@@ -1330,6 +1367,7 @@ export function buildKeyroomGeometry(
     spikedCeiling,
     keyPedestal,
     keyMesh,
+    keyContactShadow,
     largeGearMesh,
     smallGearMesh,
     counterweightsMesh,

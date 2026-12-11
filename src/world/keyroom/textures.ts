@@ -30,6 +30,7 @@ export interface KeyroomTextureAtlas {
   readonly frameStoneNormal: THREE.Texture;
   readonly monolithStoneMap: THREE.Texture;
   readonly monolithStoneNormal: THREE.Texture;
+  readonly keyShadowMap: THREE.Texture;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -787,6 +788,54 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
   const monolithStoneMap = createTextureFromRgba(monoAlbedo, monoSize, monoSize, THREE.SRGBColorSpace, 2, 2);
   const monolithStoneNormal = createTextureFromRgba(monoNormal, monoSize, monoSize, THREE.NoColorSpace, 2, 2);
 
+  // 12. Soft feathered hero-key contact shadow (128x64, strictly zero at all edges)
+  const keyShadowW = 128;
+  const keyShadowH = 64;
+  const keyShadowBytes = new Uint8Array(keyShadowW * keyShadowH * 4);
+  for (let y = 0; y < keyShadowH; y++) {
+    // World offset in plane coordinates: x in [-0.25, +0.25], z in [-0.13, +0.13]
+    const v = (y + 0.5) / keyShadowH;
+    const pz = (v - 0.5) * 0.26;
+    const edgeV = Math.min(v, 1 - v);
+    const fadeV = Math.min(1, edgeV / 0.14);
+    for (let x = 0; x < keyShadowW; x++) {
+      const u = (x + 0.5) / keyShadowW;
+      const px = (u - 0.5) * 0.50;
+      const edgeU = Math.min(u, 1 - u);
+      const fadeU = Math.min(1, edgeU / 0.10);
+      const edgeMask = fadeU * fadeU * (3 - 2 * fadeU) * fadeV * fadeV * (3 - 2 * fadeV);
+
+      // Sun-ring bow centered at (-0.115, 0.00): ring contact + soft inner/outer penumbra
+      const dBowCenter = Math.hypot(px + 0.115, pz);
+      const dBowRing = Math.abs(dBowCenter - 0.052);
+      const bowCore = Math.exp(-Math.pow(dBowRing / 0.026, 2)) * 0.92;
+      const bowFill = Math.exp(-Math.pow(dBowCenter / 0.088, 2)) * 0.42;
+
+      // Cylindrical shaft from x = -0.065 to +0.155 along z = 0.00
+      const shaftClampedX = Math.max(-0.065, Math.min(0.155, px));
+      const dShaft = Math.hypot(px - shaftClampedX, pz);
+      const shaftCore = Math.exp(-Math.pow(dShaft / 0.022, 2)) * 0.94;
+      const shaftPenumbra = Math.exp(-Math.pow(dShaft / 0.052, 2)) * 0.46;
+
+      // Stepped bit protruding toward +z around x = +0.135, z = +0.032
+      const bitDx = Math.max(0, Math.abs(px - 0.138) - 0.032);
+      const bitDz = Math.max(0, Math.abs(pz - 0.034) - 0.024);
+      const dBit = Math.hypot(bitDx, bitDz);
+      const bitCore = Math.exp(-Math.pow(dBit / 0.020, 2)) * 0.92;
+      const bitPenumbra = Math.exp(-Math.pow(dBit / 0.048, 2)) * 0.45;
+
+      const alpha = Math.min(1, Math.max(bowCore, bowFill, shaftCore, shaftPenumbra, bitCore, bitPenumbra)) * edgeMask;
+      const idx = (y * keyShadowW + x) * 4;
+      keyShadowBytes[idx] = 20;
+      keyShadowBytes[idx + 1] = 14;
+      keyShadowBytes[idx + 2] = 8;
+      keyShadowBytes[idx + 3] = clampByte(alpha * 255);
+    }
+  }
+  const keyShadowMap = createTextureFromRgba(keyShadowBytes, keyShadowW, keyShadowH, THREE.SRGBColorSpace, 1, 1);
+  keyShadowMap.wrapS = THREE.ClampToEdgeWrapping;
+  keyShadowMap.wrapT = THREE.ClampToEdgeWrapping;
+
   const sets: PbrTextureSet[] = [
     sandstoneBlock,
     roughMonolith,
@@ -805,7 +854,8 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     frameAlbedo.byteLength +
     frameNormal.byteLength +
     monoAlbedo.byteLength +
-    monoNormal.byteLength;
+    monoNormal.byteLength +
+    keyShadowBytes.byteLength;
 
   return {
     sandstoneBlock,
@@ -823,6 +873,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     frameStoneNormal,
     monolithStoneMap,
     monolithStoneNormal,
+    keyShadowMap,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
@@ -839,6 +890,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       frameStoneNormal.dispose();
       monolithStoneMap.dispose();
       monolithStoneNormal.dispose();
+      keyShadowMap.dispose();
     },
   };
 }

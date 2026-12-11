@@ -403,6 +403,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const setKeyTaken = (taken: boolean): void => {
     built.keyMesh.visible = !taken;
+    built.keyContactShadow.visible = !taken;
   };
 
   // In the browser the Blender-made shell, doorway frames, pedestal, slab and spikes are put on; any failure
