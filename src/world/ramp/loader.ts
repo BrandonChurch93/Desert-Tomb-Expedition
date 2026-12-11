@@ -9,7 +9,15 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { RAMP_BRAZIER, RAMP_DART_HOLES, RAMP_SLOPE_COS, RAMP_SLOPE_SIN, RAMP_TILT_X_RAD, RAMP_TRAP_STONE } from './spec';
+import {
+  RAMP_BRAZIER,
+  RAMP_DART_HOLES,
+  RAMP_SLOPE_COS,
+  RAMP_SLOPE_SIN,
+  RAMP_TILT_X_RAD,
+  RAMP_TRAP_STONE,
+  RAMP_WALL_TORCHES,
+} from './spec';
 
 export const RAMP_BASE_URL = '/assets/ramp';
 /** [brazier, torch left first, torch right, torch left second], then the doorway's shaft and its soft spill. */
@@ -1409,6 +1417,55 @@ function createRampDepthHaze(): {
     hazeGeos.push(sg);
   }
 
+  // Merge soft, uneven soot streaks and warm heat staining on the wall directly above each of the
+  // three wall torches (right atlas panel u=0.51..0.99, 0 added draw calls, +12 tris).
+  for (const torch of RAMP_WALL_TORCHES) {
+    const [, ty, tz] = torch.firePoint;
+    const isLeft = torch.side === 'left';
+    const yaw = isLeft ? Math.PI / 2 : -Math.PI / 2;
+    const wallSign = isLeft ? -1 : 1;
+    // Alternate U direction & slight Z drift per torch so all three plumes read organically unique
+    const flipOuter = torch.index === 1;
+    const flipInner = torch.index !== 1;
+    const zNudge = torch.index === 0 ? 0.03 : torch.index === 1 ? -0.04 : 0.02;
+
+    const sootLayers: ReadonlyArray<{
+      w: number;
+      h: number;
+      xAbs: number;
+      dy: number;
+      dz: number;
+      alpha: number;
+      tint: number;
+      flipU: boolean;
+    }> = [
+      // Broad soft warm-umber heat-stain scorch halo spreading upward from the sconce
+      { w: 1.36, h: 1.66, xAbs: 2.241, dy: 0.62, dz: zNudge, alpha: 0.74, tint: 0x261408, flipU: flipOuter },
+      // Uneven rising charcoal soot streak fading softly toward the ceiling
+      { w: 0.84, h: 1.56, xAbs: 2.237, dy: 0.58, dz: -zNudge * 0.6, alpha: 0.94, tint: 0x0b0806, flipU: flipInner },
+      // Dense lower carbon-soot tongue right above the torch flame cup
+      { w: 0.54, h: 0.94, xAbs: 2.233, dy: 0.32, dz: zNudge * 0.4, alpha: 0.86, tint: 0x080605, flipU: flipOuter },
+    ];
+
+    for (const sl of sootLayers) {
+      const tg = new THREE.PlaneGeometry(sl.w, sl.h);
+      remapU(tg, sl.flipU ? 0.99 : 0.51, sl.flipU ? 0.51 : 0.99);
+      tg.rotateY(yaw);
+      tg.translate(wallSign * sl.xAbs, ty + sl.dy, tz + sl.dz);
+      tmpColor.setHex(sl.tint);
+      const vCount = tg.attributes.position.count;
+      const rgba = new Float32Array(vCount * 4);
+      for (let v = 0; v < vCount; v++) {
+        rgba[v * 4] = tmpColor.r;
+        rgba[v * 4 + 1] = tmpColor.g;
+        rgba[v * 4 + 2] = tmpColor.b;
+        rgba[v * 4 + 3] = sl.alpha;
+      }
+      tg.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
+      hazeGeos.push(tg);
+    }
+  }
+
   const mergedHazeGeo = mergeGeometries(hazeGeos, false);
   for (const g of hazeGeos) g.dispose();
   if (mergedHazeGeo) {
@@ -1420,6 +1477,9 @@ function createRampDepthHaze(): {
       opacity: 1.0,
       side: THREE.FrontSide, // +Z normal -> visible walking down, invisible looking back up!
       depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
       fog: false,
     });
     disposables.push(mergedHazeGeo, mat);
