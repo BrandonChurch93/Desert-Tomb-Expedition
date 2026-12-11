@@ -49,8 +49,7 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
   float fineGrain = 0.0;
   if (vFrontSand > 0.5) {
     float wavePhase = wz * 15.5 + wx * 2.1 + sin(wx * 1.65 + wz * 0.85) * 1.65 + sin(wx * 3.8 - wz * 1.9) * 0.45;
-    ripple = sin(wavePhase) * 0.72 + sin(wavePhase * 2.0 + 0.7) * 0.28;
-    fineGrain = sin(wx * 23.0 + wz * 19.0) * cos(wx * 31.0 - wz * 27.0) * 0.035;
+    ripple = sin(wavePhase) * 0.76 + sin(wavePhase * 2.0 + 0.7) * 0.24;
   } else if (wz < 2.2) {
     float grainA = sin(wx * 11.7 + wy * 9.3) * cos(wx * 17.3 - wy * 13.1);
     stoneMod *= 1.0 + grainA * 0.055;
@@ -91,10 +90,25 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       stoneMod *= 1.0 - lintelMask * (0.05 + 0.06 * clamp(grainA * 0.5 + 0.5, 0.0, 1.0));
     }
   }`
-      : `  if (wz < 0.55 && abs(wx) < 0.65) {
-    float sunDist = length(vec2(wx, wy - 0.96));
-    float sunGroove = smoothstep(0.06, 0.0, abs(sunDist - 0.16)) + smoothstep(0.07, 0.0, abs(sunDist - 0.36));
-    stoneMod *= 1.0 - sunGroove * 0.26;
+      : `  if (wz < 0.65 && abs(wx) < 0.82) {
+    vec2 sd = vec2(wx, wy - 0.96);
+    float sunDist = length(sd);
+    // Deep recessed inner hub ring & outer rim channel of the carved solar wheel (SR2 02)
+    float innerGroove = smoothstep(0.055, 0.0, abs(sunDist - 0.145));
+    float outerGroove = smoothstep(0.062, 0.0, abs(sunDist - 0.375));
+    float hubBowl = smoothstep(0.14, 0.05, sunDist) * 0.24;
+    // 16 carved triangular radial sun-rays recessed between inner & outer rings
+    float rayBand = smoothstep(0.15, 0.19, sunDist) * smoothstep(0.38, 0.34, sunDist);
+    float ang = atan(sd.y, sd.x);
+    float rayNotch = smoothstep(0.20, 0.88, cos(ang * 16.0)) * rayBand;
+    // Subtle sun-lit upper-left bevel catchlight vs deep lower-right carved shadow
+    float bevelLit = clamp((-sd.x * 0.65 + sd.y * 0.75) * 1.4, -0.18, 0.18) * (innerGroove + outerGroove);
+    float sunRelief = innerGroove * 0.52 + outerGroove * 0.56 + rayNotch * 0.44 + hubBowl;
+    // Deep vertical door-seam recess shadows flanking the sealed slab + under-lintel shadow
+    float sideSeam = smoothstep(0.46, 0.66, abs(wx)) * 0.48;
+    float topShadow = smoothstep(2.18, 2.48, wy) * 0.34;
+    float slabGrain = sin(wx * 13.0 + wy * 11.0) * cos(wx * 19.0 - wy * 15.0) * 0.045;
+    stoneMod *= clamp(1.0 - sunRelief - sideSeam - topShadow + bevelLit + slabGrain, 0.26, 1.12);
   }`;
 
     const sandRippleApply = isUnified
