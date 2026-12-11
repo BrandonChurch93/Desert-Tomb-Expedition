@@ -144,22 +144,78 @@ export function makeScorpionChitin(
     emissive: 0,
     emissiveIntensity: 0,
   });
-  // Remap roughness for glossy wet-obsidian chitin ridges (0.14..0.18) contrasting with matte
-  // desert-dusted crevices (0.72..0.76), plus warm torch-gold specular & Fresnel rim (zero emissive).
+  // Remap roughness for glossy wet-obsidian chitin ridges contrasting with matte
+  // desert-dusted crevices, plus warm torch-gold specular & Fresnel rim (zero emissive).
   material.onBeforeCompile = shader => {
+    if (claw) {
+      if (shader.vertexShader) {
+        shader.vertexShader = 'varying vec3 vClawObjPos;\n' + shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nvClawObjPos = position;',
+        );
+      }
+      shader.fragmentShader = 'varying vec3 vClawObjPos;\n' + shader.fragmentShader;
+    }
     const chunk = '#include <roughnessmap_fragment>';
-    const remap = claw ? 'mix(0.18, 0.76, smoothstep(0.20, 0.82, roughnessFactor))'
+    const remap = claw
+      ? 'mix(0.32, 0.84, smoothstep(0.20, 0.82, roughnessFactor))'
       : 'mix(0.14, 0.72, smoothstep(0.18, 0.82, roughnessFactor))';
+    const clawMicroRough = claw ? `
+      float clawGrain = 0.0;
+      float clawNear = 0.0;
+      {
+        // Single-pass seamless 3D object-space chitin pebble/pore granulation (reused for normal & specular breakup)
+        vec3 cp = vClawObjPos * 54.0;
+        float cg1 = sin(cp.x + sin(cp.y * 1.31 + cp.z * 0.93)) * cos(cp.y * 1.13 - cos(cp.z * 1.23 + cp.x * 0.77));
+        float cg2 = sin(cp.x * 2.17 - cp.z * 1.97 + cp.y * 1.63) * cos(cp.y * 2.29 + cp.x * 1.81);
+        clawGrain = cg1 * 0.62 + cg2 * 0.38;
+        clawNear = 1.0 - smoothstep(0.65, 2.10, length(vViewPosition));
+        // Sharp obsidian ridges stay tighter while surrounding chitin pits read matte to break up broad specular blotches
+        float ridgeMask = smoothstep(0.08, 0.72, clawGrain);
+        float targetRough = mix(0.84, 0.34, ridgeMask);
+        roughnessFactor = clamp(mix(roughnessFactor, targetRough, clawNear * 0.85) - clawGrain * 0.08, 0.28, 0.92);
+      }` : '';
     shader.fragmentShader = shader.fragmentShader.replace(
-      chunk, chunk + '\nroughnessFactor = ' + remap + ';',
+      chunk, chunk + '\nroughnessFactor = ' + remap + ';' + clawMicroRough,
     );
+    if (claw) {
+      const normChunk = '#include <normal_fragment_maps>';
+      shader.fragmentShader = shader.fragmentShader.replace(
+        normChunk,
+        `#ifdef USE_NORMALMAP_TANGENTSPACE
+        {
+          vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
+          float nearBlend = smoothstep(0.55, 1.90, length(vViewPosition));
+          mapN.xy *= normalScale * mix(0.15, 1.0, nearBlend);
+          normal = normalize( tbn * mapN );
+          // UV-seam-free 3D object-space obsidian chitin pebble relief matching carapace grain scale
+          vec3 np = vClawObjPos * 54.0;
+          float gA = cos(np.x * 1.15 + sin(np.y * 1.27 + np.z * 0.89)) * sin(np.z * 1.09 - np.y * 0.93);
+          float gB = sin(np.y * 1.21 - cos(np.z * 1.13 + np.x * 0.97)) * cos(np.x * 1.17 + np.z * 0.83);
+          vec3 upRef = abs(normal.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+          vec3 t1 = normalize(cross(upRef, normal));
+          vec3 t2 = cross(normal, t1);
+          float microAmp = mix(0.46, 0.16, nearBlend);
+          normal = normalize(normal + (t1 * gA + t2 * gB) * microAmp);
+        }
+        #endif`,
+      );
+    }
     const outChunk = '#include <opaque_fragment>';
-    const rimScale = claw ? '1.35' : '1.65';
-    const diffKneeThreshold = claw ? '0.050' : '0.14';
-    const diffKneeHeadroom = claw ? '0.070' : '0.20';
-    const chromaKeep = claw ? '0.28' : '0.30';
-    const specKneeThreshold = claw ? '0.18' : '0.68';
-    const specKneeHeadroom = claw ? '0.16' : '0.62';
+    const rimScale = claw ? '1.15' : '1.65';
+    const diffKneeThreshold = claw ? '0.040' : '0.14';
+    const diffKneeHeadroom = claw ? '0.052' : '0.20';
+    const chromaKeep = claw ? '0.20' : '0.30';
+    const specKneeThreshold = claw ? '0.085' : '0.68';
+    const specKneeHeadroom = claw ? '0.080' : '0.62';
+    const indirectSpecExpr = claw
+      ? 'reflectedLight.indirectSpecular * mix(0.05, 0.44, smoothstep(0.65, 2.00, camDist)) * (0.30 + 0.70 * glossMask)'
+      : 'reflectedLight.indirectSpecular * (1.20 + 0.50 * glossMask)';
+    const clawGrainMod = claw ? `
+        // Reuse single-pass 3D chitin granulation to break up close-range orange specular blotch into crisp obsidian micro-glints
+        float ridgeGlint = smoothstep(-0.05, 0.65, clawGrain);
+        diffPart *= mix(1.0, 0.66 + 0.34 * ridgeGlint, clawNear * 0.90);
+        specPart *= mix(1.0, mix(0.14, 1.35, ridgeGlint * ridgeGlint), clawNear);` : '';
     const rimBoost = `
       {
         // Separate jet-obsidian diffuse base from wet-obsidian specular gloss so close-torch
@@ -191,10 +247,10 @@ export function makeScorpionChitin(
 
         // Crisp wet-obsidian specular sheen with per-surface shoulder knee + near-camera torch glare clamp
         float camDist = length(vViewPosition);
-        float nearCamDamp = ${claw ? 'mix(0.24, 1.0, smoothstep(0.55, 1.55, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
-        float glossMask = 1.0 - smoothstep(0.16, 0.54, roughnessFactor);
-        vec3 specPart = (reflectedLight.directSpecular * vec3(1.02, 0.86, 0.64) * ${claw ? '1.25' : '1.65'}
-          + reflectedLight.indirectSpecular * (1.20 + 0.50 * glossMask)) * nearCamDamp;
+        float nearCamDamp = ${claw ? 'mix(0.20, 1.0, smoothstep(0.55, 1.65, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
+        float glossMask = 1.0 - smoothstep(${claw ? '0.26, 0.62' : '0.16, 0.54'}, roughnessFactor);
+        vec3 specPart = (reflectedLight.directSpecular * vec3(1.02, 0.86, 0.64) * ${claw ? '0.95' : '1.65'}
+          + ${indirectSpecExpr}) * nearCamDamp;${clawGrainMod}
         float specMax = max(max(specPart.r, specPart.g), specPart.b);
         float specExcess = max(0.0, specMax - ${specKneeThreshold});
         float specTarget = ${specKneeThreshold} + (specExcess * ${specKneeHeadroom}) / (${specKneeHeadroom} + specExcess);
@@ -204,15 +260,68 @@ export function makeScorpionChitin(
         vec3 rimTint = mix(vec3(1.00, 0.58, 0.20), vec3(1.00, 0.90, 0.64), sharpRim);
         vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * nearCamDamp * ${rimScale} * (0.24 * rim + 1.65 * sharpRim);
 
-        outgoingLight = diffPart * mix(${claw ? '0.68' : '0.88'}, 1.0, smoothstep(0.55, 1.45, camDist)) + specPart + dustTint + warmRim;
+        outgoingLight = diffPart * mix(${claw ? '0.58' : '0.88'}, 1.0, smoothstep(0.55, 1.55, camDist)) + specPart + dustTint + warmRim;
       }
     `;
     shader.fragmentShader = shader.fragmentShader.replace(
       outChunk, rimBoost + '\n' + outChunk,
     );
   };
-  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v9' : 'scorpion-chitin-satin-v9';
+  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v12' : 'scorpion-chitin-satin-v9';
   return material;
+}
+
+/**
+ * Smooths split vertex normals across coincident positions on curved pincer faces
+ * (angle < ~93 deg) while preserving razor-sharp opposing pincer blade tips.
+ */
+function smoothSplitClawNormals(geo: THREE.BufferGeometry): void {
+  const posAttr = geo.getAttribute('position');
+  const normAttr = geo.getAttribute('normal');
+  if (!posAttr || !normAttr || posAttr.count !== normAttr.count) return;
+  const n = posAttr.count;
+  const groups = new Map<string, number[]>();
+  for (let i = 0; i < n; i++) {
+    const k = `${Math.round(posAttr.getX(i) * 1e4)},${Math.round(posAttr.getY(i) * 1e4)},${Math.round(posAttr.getZ(i) * 1e4)}`;
+    let list = groups.get(k);
+    if (!list) {
+      list = [];
+      groups.set(k, list);
+    }
+    list.push(i);
+  }
+  const origNx = new Float32Array(n);
+  const origNy = new Float32Array(n);
+  const origNz = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    origNx[i] = normAttr.getX(i);
+    origNy[i] = normAttr.getY(i);
+    origNz[i] = normAttr.getZ(i);
+  }
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    for (const i of list) {
+      let sx = 0;
+      let sy = 0;
+      let sz = 0;
+      const ix = origNx[i];
+      const iy = origNy[i];
+      const iz = origNz[i];
+      for (const j of list) {
+        const dot = ix * origNx[j] + iy * origNy[j] + iz * origNz[j];
+        if (dot >= -0.05) {
+          sx += origNx[j];
+          sy += origNy[j];
+          sz += origNz[j];
+        }
+      }
+      const len = Math.hypot(sx, sy, sz);
+      if (len > 1e-6) {
+        normAttr.setXYZ(i, sx / len, sy / len, sz / len);
+      }
+    }
+  }
+  normAttr.needsUpdate = true;
 }
 
 /**
@@ -241,6 +350,9 @@ export async function loadScorpionHeroIntoRig(
       // nodes. The articulated rig uses +Y up and +Z toward the jaws.
       // Convert the clone once (including normals), not the animated joint.
       const geo = scorpionJointGeometry(obj.geometry);
+      if (scorpionSurfaceForPart(key) === 'claw') {
+        smoothSplitClawNormals(geo);
+      }
       // Ensure uv1 exists for Three.js aoMap compatibility across versions
       const uv = geo.getAttribute('uv');
       if (uv && !geo.getAttribute('uv1')) {
