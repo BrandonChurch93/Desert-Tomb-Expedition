@@ -1219,10 +1219,10 @@ function buildTiedJarClothAndCordR7(
   ];
 
   const isRough = tier === 'rough';
-  const cols = isRough ? 18 : Math.max(28, radialSegs * 2);
-  const capRows = isRough ? 3 : 7;
-  const neckRows = isRough ? 2 : 4;
-  const skirtRows = isRough ? 5 : 9;
+  const cols = isRough ? 14 : Math.max(28, radialSegs * 2);
+  const capRows = isRough ? 2 : 7;
+  const neckRows = isRough ? 1 : 4;
+  const skirtRows = isRough ? 3 : 9;
   const totalRows = capRows + neckRows + skirtRows;
 
   const ph = profile.phase + jarIndex * 1.19;
