@@ -1350,15 +1350,29 @@ export function buildMapTableAndPropsGeometry(
     matrix: toTableWorld(makeTransform(-0.04, th * 0.5 + 0.004, 0.02, 0, 0.04, 0)),
   });
 
-  // 2 Rolled parchment maps (camp.rolled-maps, 0.6 m long)
-  parchmentParts.push({
-    geometry: new THREE.CylinderGeometry(0.032, 0.034, 0.58, segs, 1, true),
-    matrix: toTableWorld(makeTransform(-0.56, th * 0.5 + 0.032, -0.02, Math.PI / 2, 0.14, 0)),
-  });
-  parchmentParts.push({
-    geometry: new THREE.CylinderGeometry(0.03, 0.033, 0.6, segs, 1, true),
-    matrix: toTableWorld(makeTransform(0.54, th * 0.5 + 0.031, 0.04, Math.PI / 2, -0.1, 0)),
-  });
+  // 2 Substantial coiled parchment scrolls flanking the unrolled map (SR1 01: thick outer roll + nested inner spiral wraps)
+  const scrollConfigs = [
+    { x: -0.60, y: th * 0.5 + 0.045, z: -0.14, r: 0.044, len: 0.54, yaw: 0.10 },
+    { x: 0.55, y: th * 0.5 + 0.047, z: 0.05, r: 0.046, len: 0.68, yaw: -0.14 },
+  ];
+  for (const sc of scrollConfigs) {
+    const scrollMat = toTableWorld(makeTransform(sc.x, sc.y, sc.z, Math.PI / 2, sc.yaw, 0));
+    // Outer parchment wrap
+    parchmentParts.push({
+      geometry: new THREE.CylinderGeometry(sc.r, sc.r * 1.04, sc.len, segs, 1, true),
+      matrix: scrollMat,
+    });
+    // Nested inner paper coil (slightly recessed so ends read as thick rolled parchment)
+    parchmentParts.push({
+      geometry: new THREE.CylinderGeometry(sc.r * 0.66, sc.r * 0.68, sc.len * 0.96, Math.max(8, segs - 2), 1, true),
+      matrix: scrollMat,
+    });
+    // Darkened recessed core cap inside the scroll ends so it never looks see-through
+    parchmentParts.push({
+      geometry: new THREE.CylinderGeometry(sc.r * 0.34, sc.r * 0.34, sc.len * 0.88, 8, 1, false),
+      matrix: scrollMat,
+    });
+  }
 
   // 2 Smooth grey stones holding the map down (camp.stones-holding-the-map-down)
   stoneParts.push({
