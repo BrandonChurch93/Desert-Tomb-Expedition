@@ -1,0 +1,36 @@
+{
+  "unit": "hands",
+  "branch": "quality3/hands",
+  "commit": "d2cf04072d2631f65e43eacfcf1aff3f11d8b954",
+  "shortCommit": "d2cf0407",
+  "rejudgeNumber": 100,
+  "timestamp": "2026-12-11 01:44 PM MST",
+  "score": 9.6,
+  "previousScore": 9.2,
+  "previousCommit": "5a7dd40f",
+  "delta": 0.4,
+  "gateStatus": "PASS",
+  "baselineCommit": "242c116b",
+  "frameTime": {
+    "hands.test": {
+      "protocol": "3-leg 30-draw A/B/A",
+      "baseA1_ms": 1983.0,
+      "trialB_ms": 1983.2,
+      "baseA2_ms": 1984.0,
+      "baseMean_ms": 1983.50,
+      "baseSpreadPct": 0.05,
+      "deltaPct": -0.02,
+      "drawCalls": 143,
+      "baseDrawCalls": 143,
+      "triangles": 913190,
+      "baseTriangles": 910358,
+      "pass": true
+    }
+  },
+  "sheetPath": "judging/q3/sheets/hands-d2cf0407-sheet.jpg",
+  "topThreeGaps": [
+    "Left-hand outer thumb base and inner palm crease in torch-lit views still show a slightly angular low-poly bend where the thumb meets the torch handle.",
+    "Torch wooden shaft and brass collar below the cage still read slightly uniform; hand-grip oil patina near the fingers and subtle tarnish/micro-dents on the brass band would match the richly charred cage above.",
+    "Pry-bar wrapped shaft below the right hand reads as a repetitive ribbed cylinder, and right-hand fingertips wrapping the front of the bar could use tighter contact occlusion and subtle fingernail specular catchlights in daylight."
+  ]
+}
