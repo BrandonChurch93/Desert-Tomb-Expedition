@@ -317,7 +317,27 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       );
       rescueSpotLight.color
         .setHex(ESCAPE_LIGHTING.rescueDaylight.color)
-        .lerp(new THREE.Color(ESCAPE_NIGHT_SPEC.moonColorHex), nightBlend);
+        .lerp(new THREE.Color(ESCAPE_NIGHT_SPEC.facadeSpotColorHex), nightBlend);
+      rescueSpotLight.intensity =
+        rescueSpotLight.intensity +
+        (ESCAPE_NIGHT_SPEC.facadeSpotIntensity - rescueSpotLight.intensity) * nightBlend;
+      rescueSpotLight.penumbra = 0.65 + (0.85 - 0.65) * nightBlend;
+      rescueSpotLight.position.set(
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[0] +
+          (ESCAPE_NIGHT_SPEC.facadeSpotPosition[0] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[0]) * nightBlend,
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[1] +
+          (ESCAPE_NIGHT_SPEC.facadeSpotPosition[1] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[1]) * nightBlend,
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[2] +
+          (ESCAPE_NIGHT_SPEC.facadeSpotPosition[2] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[2]) * nightBlend,
+      );
+      rescueSpotLight.target.position.set(
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[0] +
+          (ESCAPE_NIGHT_SPEC.facadeSpotTarget[0] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[0]) * nightBlend,
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[1] +
+          (ESCAPE_NIGHT_SPEC.facadeSpotTarget[1] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[1]) * nightBlend,
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2] +
+          (ESCAPE_NIGHT_SPEC.facadeSpotTarget[2] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2]) * nightBlend,
+      );
       const shaftFade = 1 - nightBlend;
       materials.daylightShaftOuter.opacity *= shaftFade;
       materials.daylightShaftCore.opacity *= shaftFade;
@@ -344,6 +364,17 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         ESCAPE_LIGHTING.nightMoon.target[2],
       );
       rescueSpotLight.color.setHex(ESCAPE_LIGHTING.rescueDaylight.color);
+      rescueSpotLight.penumbra = 0.65;
+      rescueSpotLight.position.set(
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[0],
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[1],
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[2],
+      );
+      rescueSpotLight.target.position.set(
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[0],
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[1],
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2],
+      );
       geom.daylightShaftOuterMesh.visible = true;
       geom.daylightShaftCoreMesh.visible = true;
       geom.debrisSparksMesh.visible = active;
