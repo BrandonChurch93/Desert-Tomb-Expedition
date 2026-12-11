@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';
-import { buildFrontGeometry, countGeometryTriangles } from './geometry';
+import { buildColossiLowerSculpt, buildFrontGeometry, countGeometryTriangles } from './geometry';
 import { applyFrontCanyonShadow, createFrontMaterials } from './materials';
 import {
   FRONT_AREA_ID,
@@ -101,6 +101,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   let loadedHero: LoadedCampHeroUnit | null = null;
   let heroDoorSlab: THREE.Mesh | null = null;
   const clonedHeroMaterials: THREE.Material[] = [];
+  const clonedHeroGeometries: THREE.BufferGeometry[] = [];
   const REPLACED_STANDIN_NAMES = new Set([
     'front_sand_drifts',
     'front_entry_steps',
@@ -124,8 +125,23 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             heroDoorSlab = hero.meshesByName.get('front_door_slab_hero') ?? null;
             if (heroDoorSlab) {
               heroDoorSlab.position.y = built.entrySlab.position.y;
+              // Flatten the protruding 3D spiky star-ball into S02's shallow carved recessed solar wheel
+              const doorGeo = heroDoorSlab.geometry.clone();
+              const posAttr = doorGeo.getAttribute('position');
+              if (posAttr) {
+                for (let i = 0; i < posAttr.count; i++) {
+                  const z = posAttr.getZ(i);
+                  if (z > 0.152) {
+                    posAttr.setZ(i, 0.152 + (z - 0.152) * 0.5);
+                  }
+                }
+                posAttr.needsUpdate = true;
+                doorGeo.computeVertexNormals();
+              }
+              clonedHeroGeometries.push(doorGeo);
+              heroDoorSlab.geometry = doorGeo;
             }
-            // Apply world-space S02 diagonal canyon shadow + foreground canyon-mouth shadow to hero portal, colossi & sand
+            // Apply world-space S02 diagonal canyon shadow + weathered sandstone strata to hero portal, colossi & sand
             let sharedShadowMat: THREE.MeshStandardMaterial | null = null;
             for (const heroName of [
               'front_facade_hero',
@@ -137,11 +153,61 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               if (hm && hm.material instanceof THREE.MeshStandardMaterial) {
                 if (!sharedShadowMat) {
                   sharedShadowMat = hm.material.clone();
+                  sharedShadowMat.roughness = 0.93;
                   applyFrontCanyonShadow(sharedShadowMat);
                   clonedHeroMaterials.push(sharedShadowMat);
                 }
                 hm.material = sharedShadowMat;
               }
+            }
+            // Replace the broken lower limbs (striped lap plate, stick fingers, floating knee blocks) of
+            // front_colossi_hero with sculpted weathered sandstone seated thighs/knees/shins/forearms/hands
+            const heroColossi = hero.meshesByName.get('front_colossi_hero') ?? null;
+            if (heroColossi && sharedShadowMat) {
+              const colGeo = heroColossi.geometry.clone();
+              const posAttr = colGeo.getAttribute('position');
+              const idxAttr = colGeo.getIndex();
+              const isBrokenLowerVertex = (vi: number): boolean => {
+                const y = posAttr.getY(vi);
+                const z = posAttr.getZ(vi);
+                return y < 0.36 || (y < 0.62 && z > 1.06);
+              };
+              if (posAttr && idxAttr) {
+                const kept: number[] = [];
+                for (let i = 0; i < idxAttr.count; i += 3) {
+                  const a = idxAttr.getX(i);
+                  const b = idxAttr.getX(i + 1);
+                  const c = idxAttr.getX(i + 2);
+                  if (!isBrokenLowerVertex(a) && !isBrokenLowerVertex(b) && !isBrokenLowerVertex(c)) {
+                    kept.push(a, b, c);
+                  }
+                }
+                colGeo.setIndex(kept);
+                colGeo.computeBoundingBox();
+                colGeo.computeBoundingSphere();
+              }
+              clonedHeroGeometries.push(colGeo);
+              heroColossi.geometry = colGeo;
+
+              const lowerSculptMat = new THREE.MeshLambertMaterial({
+                name: 'front_colossi_lower_sandstone',
+                color: 0xc9a574,
+              });
+              applyFrontCanyonShadow(lowerSculptMat);
+              clonedHeroMaterials.push(lowerSculptMat);
+
+              const lowerSculptGeo = buildColossiLowerSculpt();
+              clonedHeroGeometries.push(lowerSculptGeo);
+              const lowerSculptMesh = new THREE.Mesh(lowerSculptGeo, lowerSculptMat);
+              lowerSculptMesh.name = 'front_colossi_lower_sculpt';
+              lowerSculptMesh.castShadow = true;
+              lowerSculptMesh.receiveShadow = true;
+              lowerSculptMesh.userData = {
+                unit: FRONT_UNIT,
+                areaId: FRONT_AREA_ID,
+                isStandIn: false,
+              };
+              hero.group.add(lowerSculptMesh);
             }
             const heroLooseRocks = hero.meshesByName.get('front_loose_rocks_hero') ?? null;
             if (heroLooseRocks) {
@@ -199,6 +265,8 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       disposed = true;
       for (const m of clonedHeroMaterials) m.dispose();
       clonedHeroMaterials.length = 0;
+      for (const g of clonedHeroGeometries) g.dispose();
+      clonedHeroGeometries.length = 0;
       loadedHero?.dispose();
       for (const d of built.disposables) d.dispose();
       materials.dispose();

@@ -27,7 +27,7 @@ export function applyFrontCanyonShadow(
   mat: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial,
 ): void {
   const prevCacheKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}_front_canyon_shadow_v1`;
+  mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}_front_canyon_shadow_v2`;
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -50,15 +50,38 @@ varying vec3 vFrontWorldPos;`,
       .replace(
         '#include <tonemapping_fragment>',
         `{
-  float fgEdge = (3.45 - vFrontWorldPos.x * 0.52) - vFrontWorldPos.z;
-  float fgSun = smoothstep(-0.42, 0.42, fgEdge);
-  float upperDiag = (vFrontWorldPos.y - 1.25) + (vFrontWorldPos.x - 0.12) * 1.05;
-  float facadeBand = smoothstep(0.18, -0.32, upperDiag)
-                   * smoothstep(1.45, 0.72, vFrontWorldPos.z)
-                   * smoothstep(-0.35, 0.48, vFrontWorldPos.y);
-  float sunFactor = fgSun * (1.0 - facadeBand * 0.72);
-  vec3 canyonTint = mix(vec3(0.24, 0.19, 0.18), vec3(1.14, 1.00, 0.85), sunFactor);
-  gl_FragColor.rgb *= canyonTint;
+  float wx = vFrontWorldPos.x;
+  float wy = vFrontWorldPos.y;
+  float wz = vFrontWorldPos.z;
+  float stoneMod = 1.0;
+  if (wz < 2.2) {
+    float grainA = sin(wx * 11.7 + wy * 9.3) * cos(wx * 17.3 - wy * 13.1);
+    stoneMod *= 1.0 + grainA * 0.055;
+    if (wy > 3.55) {
+      float upperCliffMask = smoothstep(3.55, 3.90, wy);
+      float strataCrack = smoothstep(0.80, 0.98, abs(sin(wy * 3.8 + wx * 0.45)));
+      stoneMod *= 1.0 - upperCliffMask * strataCrack * 0.22;
+    } else if (wy > 2.55) {
+      float lintelMask = smoothstep(2.55, 2.85, wy) * smoothstep(3.55, 3.35, wy);
+      stoneMod *= 1.0 - lintelMask * (0.05 + 0.06 * clamp(grainA * 0.5 + 0.5, 0.0, 1.0));
+    }
+    if (wz < 0.55 && abs(wx) < 0.65) {
+      float sunDist = length(vec2(wx, wy - 0.96));
+      float sunGroove = smoothstep(0.06, 0.0, abs(sunDist - 0.16)) + smoothstep(0.07, 0.0, abs(sunDist - 0.36));
+      stoneMod *= 1.0 - sunGroove * 0.26;
+    }
+  }
+
+  // Diagonal canyon shadow + foreground canyon-mouth shadow (S02)
+  float fgEdge = (3.48 - wx * 0.54) - wz;
+  float fgSun = smoothstep(-0.40, 0.40, fgEdge);
+  float upperDiag = (wy - 1.38) + (wx - 0.18) * 1.08;
+  float facadeBand = smoothstep(0.20, -0.30, upperDiag)
+                   * smoothstep(1.85, 0.72, wz)
+                   * smoothstep(-0.35, 0.45, wy);
+  float sunFactor = fgSun * (1.0 - facadeBand * 0.74);
+  vec3 canyonTint = mix(vec3(0.23, 0.18, 0.17), vec3(1.14, 1.00, 0.85), sunFactor);
+  gl_FragColor.rgb *= canyonTint * stoneMod;
 }
 #include <tonemapping_fragment>`,
       );
