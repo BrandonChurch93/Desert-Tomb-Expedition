@@ -373,8 +373,8 @@ export class ScorpionRig {
     // 4. Segmented metasoma tail (5 sculpted keeled segments) + bulbous telson & curved stinger (6 draw calls)
     // Mounted at rear of mesosoma (0, 0.06, -1.20). Total reach ~2.65 m so when lifted,
     // stinger reaches ~3.0 m above floor (y = -0.5) and extends forward over prosoma on strike.
-    const segLengths = [0.46, 0.48, 0.48, 0.46, 0.42, 0.36];
-    const segRadii = [0.18, 0.16, 0.145, 0.13, 0.11, 0.13];
+    const segLengths = [0.52, 0.55, 0.55, 0.52, 0.48, 0.42];
+    const segRadii = [0.21, 0.19, 0.17, 0.155, 0.13, 0.16];
     let parentTail: THREE.Object3D = this.bodyGroup;
     for (let i = 0; i < segLengths.length; i++) {
       const segGroup = new THREE.Group();
@@ -673,6 +673,10 @@ export class ScorpionRig {
     // Two wider central kicked-up sand haze plumes drifting behind the front feet
     pushFxQuad(-0.95, 0.30, 0.65, 1.85, 0.72, -0.12, 0.15, 0.506, 0.994, 0.64, 0.39, 0.18);
     pushFxQuad(0.95, 0.30, 0.65, 1.85, 0.72, -0.12, -0.15, 0.506, 0.994, 0.64, 0.39, 0.18);
+    // Subtle dark smoky-umber encounter dust haze behind the flanks to frame the towering stinger silhouette
+    pushFxQuad(-1.85, 1.45, -1.65, 3.8, 2.9, 0.0, 0.12, 0.506, 0.994, 0.08, 0.055, 0.035);
+    pushFxQuad(1.85, 1.45, -1.65, 3.8, 2.9, 0.0, -0.12, 0.506, 0.994, 0.08, 0.055, 0.035);
+    pushFxQuad(0.0, 1.75, -1.95, 4.6, 3.2, 0.0, 0.0, 0.506, 0.994, 0.07, 0.05, 0.03);
 
     const shadowGeo = new THREE.BufferGeometry();
     shadowGeo.setAttribute('position', new THREE.Float32BufferAttribute(fxPositions, 3));
@@ -1292,12 +1296,12 @@ export class ScorpionRig {
 
   private applyTailAndClawsPose(t: number): void {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.08;
-    // Graceful anatomical metasoma arch: seg 0 sweeps slightly back-up, then segs 1..5 arch cleanly up & forward over the carapace
-    const perSegWeights = [-0.24, 0.08, 0.34, 0.48, 0.54, 0.48];
+    // Graceful anatomical metasoma arch: rises tall and proud over the carapace so the curved stinger towers cleanly
+    const perSegWeights = [-0.12, 0.14, 0.36, 0.45, 0.50, 0.44];
     const fall = this.fallBlend();
     // A tipped base lays the tail behind the body; bends about the
     // subsequent local Z axes curl the chain *along* the paving.
-    const downPitch = [-1.75, 0.16, 0.065, 0.03, 0.11, 0.10];
+    const downPitch = [-1.75, 0.16, 0.065, 0.03, 0.11, 0.15];
     const sideBend = [0, 0.27, 0.34, 0.39, 0.43, 0.39];
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];
