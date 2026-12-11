@@ -241,7 +241,15 @@ void main() {`,
       // Flame-from-above directional falloff: upper turns catch stronger warm flame light, lower turns & folds fall off
       float headFalloff = 0.56 + 1.08 * smoothstep(0.162, 0.280, vTorchSelfLocalPos.y);
       // Oil-soaked woven linen (dielectric): warm khaki-tan cloth catching flame light from above
-      outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * 4.6 * vec3(1.15, 0.82, 0.44);
+      // + glowing burlap embers peeking through the riveted iron cage straps (DS T1)
+      outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * 4.2 * vec3(1.15, 0.80, 0.42);
+      float emberBand = smoothstep(0.172, 0.258, vTorchSelfLocalPos.y);
+      float e1 = sin(vTorchSelfLocalPos.x * 92.0 + vTorchSelfLocalPos.y * 54.0 + vTorchSelfLocalPos.z * 68.0);
+      float e2 = cos(vTorchSelfLocalPos.x * 58.0 - vTorchSelfLocalPos.y * 108.0 + vTorchSelfLocalPos.z * 84.0);
+      float e3 = sin(vTorchSelfLocalPos.x * 136.0 + vTorchSelfLocalPos.z * 124.0 - vTorchSelfLocalPos.y * 42.0);
+      float emberCrack = smoothstep(0.32, 0.88, 0.5 + 0.34 * e1 + 0.28 * e2 + 0.18 * e3);
+      float emberHot = pow(emberCrack, 2.1) * emberBand;
+      outgoingLight += headLinenMask * (emberCrack * emberBand * 0.22 * vec3(1.35, 0.28, 0.03) + emberHot * 0.62 * vec3(1.85, 0.56, 0.08));
       // Forged black iron cage (metallic): dark charcoal body with narrow warm-flame bevel & rivet glints (no pale outer Fresnel halo)
       float ironSpec1 = pow(max(0.0, dot(nView, normalize(vDir + lFlameV))), 32.0);
       float ironSpec2 = pow(max(0.0, dot(nView, normalize(vDir + lSideV))), 24.0);
@@ -249,14 +257,19 @@ void main() {`,
         baseAlb * (0.09 * topWrap * camShade) * vec3(0.74, 0.70, 0.66) +
         (ironSpec1 * 0.34 + ironSpec2 * 0.18) * vec3(1.0, 0.74, 0.44)
       );
-      // Bright burnished antique brass ferrule collar: deeper antique-bronze sides + champagne-gold cylindrical specular gleam
+      // Tarnished metallic antique brass collar (DS T1): deep dark-bronze cylindrical edges + crisp gleaming champagne-gold specular band
       vec3 hBrass = normalize(vDir + lFlameV);
-      float brassBroad = pow(max(0.0, dot(nView, hBrass)), 10.0);
-      float brassSharp = pow(max(0.0, dot(nView, hBrass)), 42.0);
-      float brassSide = pow(max(0.0, dot(nView, normalize(vDir + vec3(-0.28, 0.62, 0.72)))), 18.0);
-      float brassWrap = clamp(0.32 + 0.68 * pow(max(0.0, nView.z), 1.6), 0.14, 1.0);
-      outgoingLight += baseAlb * brassMask * clamp(0.40 + 0.60 * nWorld.y, 0.20, 1.0) * brassWrap * 0.92 * vec3(1.10, 0.84, 0.38);
-      outgoingLight += baseAlb * brassMask * (brassBroad * 1.45 + brassSharp * 2.40 + brassSide * 0.95) * vec3(1.28, 1.04, 0.54);
+      vec3 hBrassSide = normalize(vDir + vec3(-0.34, 0.58, 0.74));
+      float brassBroad = pow(max(0.0, dot(nView, hBrass)), 16.0);
+      float brassSharp = pow(max(0.0, dot(nView, hBrass)), 64.0);
+      float brassSide = pow(max(0.0, dot(nView, hBrassSide)), 28.0);
+      float brassRim = pow(1.0 - max(0.0, dot(nView, vDir)), 3.0) * max(0.0, nWorld.y);
+      outgoingLight *= mix(1.0, 0.34 + 0.66 * pow(max(0.0, nView.z), 2.1), brassMask);
+      outgoingLight += baseAlb * brassMask * clamp(0.32 + 0.68 * nWorld.y, 0.14, 1.0) * pow(max(0.0, nView.z), 1.8) * 0.40 * vec3(0.96, 0.72, 0.30);
+      outgoingLight += brassMask * (
+        baseAlb * (brassBroad * 1.65 + brassSide * 1.15) * vec3(1.32, 1.04, 0.52) +
+        (brassSharp * 1.45 + brassRim * 0.28) * vec3(1.45, 1.24, 0.78)
+      );
       // Dark charred wood shaft stays genuinely dark charred wood with visible grain
       outgoingLight += baseAlb * shaftMask * camShade * 0.52 * vec3(1.0, 0.68, 0.36);
     }

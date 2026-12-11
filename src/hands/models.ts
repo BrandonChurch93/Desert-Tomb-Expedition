@@ -366,8 +366,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // ONE unified outer turbulent flame body (tall, leaning, torn feathery edges — zero separate straight ribbons!)
-  const outerFlameGeo = createFlameEnvelope(0.044, 0.240, -0.056, 0.008, 0.0, 0.85, 28, 28, 0.78);
+  // Q3 Trial 3: Tall, multi-tongued translucent licking flames rising cleanly from the iron cage (matching DS T1)
+  const primaryTongue = createFlameEnvelope(0.036, 0.258, -0.044, 0.006, 0.0, 1.15, 26, 26, 0.76);
+  const leftTongue = createFlameEnvelope(0.025, 0.188, -0.068, 0.012, 2.1, -1.35, 20, 20, 0.68);
+  leftTongue.translate(-0.015, -0.006, 0.006);
+  const rightTongue = createFlameEnvelope(0.023, 0.172, -0.014, -0.010, 4.3, 1.45, 20, 20, 0.66);
+  rightTongue.translate(0.015, -0.008, -0.005);
+  const outerFlameGeo = mergeGeometries([primaryTongue, leftTongue, rightTongue]);
 
   const FLAME_VERT = /* glsl */ `
     uniform float uTimeS;
@@ -467,26 +472,26 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       float nFine = fbm(q * 2.3 - warp * 1.15);
       float turbVal = n * 0.64 + nFine * 0.36;
 
-      // Soft torn silhouette: Fresnel edge eroded organically by upward FBM turbulence (no hard blob, no straight ribbons)
+      // Translucent torn licking silhouette: crisp wispy tongues rising tall with translucent amber-gold edges (DS T1)
       float edgeErode = smoothstep(
-        mix(0.18, 0.24, uCoreMode) + (1.0 - turbVal) * mix(0.56, 0.34, uCoreMode) * (0.28 + 0.72 * vH),
-        0.95,
+        mix(0.24, 0.28, uCoreMode) + (1.0 - turbVal) * mix(0.62, 0.36, uCoreMode) * (0.24 + 0.76 * vH),
+        0.96,
         ndotv
       );
-      float fresnelSoft = pow(edgeErode, mix(1.55, 1.80, uCoreMode));
+      float fresnelSoft = pow(edgeErode, mix(1.42, 1.68, uCoreMode));
 
-      float tornH = vH + (turbVal - 0.48) * (0.38 + 0.38 * vH);
-      float baseFade = smoothstep(0.0, 0.14, vH + (turbVal - 0.45) * 0.08);
-      float tipFade = pow(1.0 - smoothstep(mix(0.32, 0.14, uCoreMode), mix(0.96, 0.70, uCoreMode), tornH), mix(1.35, 1.90, uCoreMode));
-      float wispBreak = smoothstep(0.22 + 0.32 * vH, 0.86, turbVal + (1.0 - vH) * 0.30);
+      float tornH = vH + (turbVal - 0.46) * (0.42 + 0.40 * vH);
+      float baseFade = smoothstep(0.0, 0.12, vH + (turbVal - 0.45) * 0.08);
+      float tipFade = pow(1.0 - smoothstep(mix(0.38, 0.18, uCoreMode), mix(0.99, 0.78, uCoreMode), tornH), mix(1.22, 1.75, uCoreMode));
+      float wispBreak = smoothstep(0.26 + 0.34 * vH, 0.84, turbVal + (1.0 - vH) * 0.28);
 
-      float alpha = fresnelSoft * baseFade * tipFade * mix(0.14 + 0.86 * wispBreak, 0.40 + 0.60 * wispBreak, uCoreMode);
+      float alpha = fresnelSoft * baseFade * tipFade * mix(0.10 + 0.90 * wispBreak, 0.36 + 0.64 * wispBreak, uCoreMode);
       if (alpha < 0.003) discard;
 
-      // Continuous thermal gradient: yellow-white foot -> rich fire-orange mid -> deep orange-amber torn tips
-      float thermal = clamp(vH * 1.16 - (turbVal - 0.50) * 0.38 + (1.0 - fresnelSoft) * 0.42, 0.0, 1.0);
-      vec3 col = mix(uColBase, uColMid, smoothstep(0.05, 0.42, thermal));
-      col = mix(col, uColTip, smoothstep(0.40, 0.86, thermal));
+      // Continuous thermal gradient: incandescent yellow-white foot -> translucent golden-amber mid -> deep fire-orange wispy tips
+      float thermal = clamp(vH * 1.08 - (turbVal - 0.50) * 0.42 + (1.0 - fresnelSoft) * 0.45, 0.0, 1.0);
+      vec3 col = mix(uColBase, uColMid, smoothstep(0.06, 0.44, thermal));
+      col = mix(col, uColTip, smoothstep(0.42, 0.88, thermal));
       gl_FragColor = vec4(col * alpha * uStrength, alpha);
     }
   `;
@@ -497,11 +502,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 0.62 },
-      uColBase: { value: new THREE.Color('#ffe070') },
-      uColMid: { value: new THREE.Color('#ff6e0c') },
-      uColTip: { value: new THREE.Color('#b82a04') },
-      uStrength: { value: 3.55 },
+      uHeightScale: { value: 0.96 },
+      uColBase: { value: new THREE.Color('#fff0a4') },
+      uColMid: { value: new THREE.Color('#ff8e1e') },
+      uColTip: { value: new THREE.Color('#c83404') },
+      uStrength: { value: 2.55 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -516,8 +521,8 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   outerFlameMesh.receiveShadow = false;
   flameGroup.add(outerFlameMesh);
 
-  // Soft yellow-white hot foot nested smoothly inside the same leaning flame spine (calibrated strength — NO white blob!)
-  const coreFlameGeo = createFlameEnvelope(0.024, 0.140, -0.032, 0.005, 0.4, 0.60, 24, 22, 0.72);
+  // Tall slender incandescent yellow-white heart nested inside the primary licking spine
+  const coreFlameGeo = createFlameEnvelope(0.020, 0.168, -0.032, 0.005, 0.4, 0.72, 22, 22, 0.70);
 
   const coreFlameShaderMat = new THREE.ShaderMaterial({
     name: 'torch_flame_core_shader',
@@ -525,11 +530,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 0.60 },
-      uColBase: { value: new THREE.Color('#fffbe4') },
-      uColMid: { value: new THREE.Color('#ffd04e') },
-      uColTip: { value: new THREE.Color('#f0640c') },
-      uStrength: { value: 7.4 },
+      uHeightScale: { value: 0.88 },
+      uColBase: { value: new THREE.Color('#fffef0') },
+      uColMid: { value: new THREE.Color('#ffd658') },
+      uColTip: { value: new THREE.Color('#f46c10') },
+      uStrength: { value: 5.2 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
