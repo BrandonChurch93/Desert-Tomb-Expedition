@@ -208,7 +208,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     metalness: 0.02,
     vertexColors: true,
   });
-  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v5';
+  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v6';
   cliffRock.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -336,6 +336,19 @@ float campRockNoise(vec2 p) {
       vec3 cleftTint = mix(vec3(0.84, 0.79, 0.90), vec3(1.10, 0.94, 0.80), smoothstep(1.5, 11.5, wy));
       gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * cleftRelief * cleftDepthShade * cleftTint, cleftWall * 0.88);
     }
+
+    // Continuous per-pixel world-space horizontal sandstone strata on near mouth walls
+    float nearStrataMask = smoothstep(23.5, 27.5, wz) * campSide;
+    float strataFade = 1.0 - smoothstep(26.0, 56.0, camDist) * 0.55;
+    float nBedY = wy + sin(wx * 0.14 + wz * 0.11) * 0.28;
+    float nMacro = campRockNoise(vec2((wx + wz * 0.55) * 0.18, nBedY * 1.10));
+    float nMed = campRockNoise(vec2((wx - wz * 0.45) * 0.52 + nMacro * 0.6, nBedY * 2.55 + nMacro * 0.35));
+    float nShelf = smoothstep(0.24, 0.76, nMacro) * 0.62 + smoothstep(0.26, 0.74, nMed) * 0.38;
+    float nBedCycle = fract(nBedY * 0.56 + nMacro * 0.32);
+    float nSeam = smoothstep(0.15, 0.02, abs(nBedCycle - 0.5));
+    float nLip = smoothstep(0.16, 0.05, abs(nBedCycle - 0.36));
+    float nearStrataMod = mix(0.76, 1.16, nShelf) * (1.0 - nSeam * 0.24) + nLip * 0.07;
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * nearStrataMod, nearStrataMask * strataFade * 0.85);
 
     // Organic windblown sand-dust drift apron along the lower cliff-to-dune foot on near mouth walls
     float nearFootZone = smoothstep(22.5, 27.0, wz);

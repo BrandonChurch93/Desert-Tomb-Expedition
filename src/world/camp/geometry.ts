@@ -544,9 +544,9 @@ export function buildCanyonCliffsGeometry(
     const origNorm = box.attributes.normal as THREE.BufferAttribute;
     const uvAttr = box.attributes.uv as THREE.BufferAttribute;
     const colArr = new Float32Array(pos.count * 3);
-    // Match the far canyon walls (cliff_bend_fill_1: 29.81 m x 29.6 m per 1.0 UV) so horizontal
-    // sandstone strata band thickness and aspect ratio on the near mouth walls match the far walls.
-    const nearWallUvSpan = 29.6;
+    // Keep uniform 1:1 metric box UVs (18.5 m per 1.0 UV) on the near mouth walls so horizontal
+    // strata are unstretched with high texel density and no visible tile repeat.
+    const nearWallUvSpan = 18.5;
 
     for (let i = 0; i < pos.count; i++) {
       let x = pos.getX(i);
