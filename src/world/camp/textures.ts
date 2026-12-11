@@ -606,47 +606,61 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const patch = fbmTiled(seed, hCanvas ^ 0x31a9, u, v, 3);
       const streak = fbmTiled(seed, hCanvas ^ 0x74c3, u * 1.4, v * 3.2, 5);
 
-      // Long, smooth taut tension folds running cleanly from ridge to eaves (no 3x3 quilted grid)
-      const drapeA = Math.sin((v * 3.0 + (patch - 0.5) * 0.42) * Math.PI * 2);
-      const drapeB = Math.sin((v * 6.0 + u * 0.45 + (dirt - 0.5) * 0.35) * Math.PI * 2);
-      const foldCrease = Math.pow(Math.max(0, -drapeA), 2.0) * 0.38 + Math.pow(Math.max(0, -drapeB), 2.2) * 0.20;
-      const foldRidge = Math.max(0, drapeA) * 0.32 + Math.max(0, drapeB) * 0.16;
+      // Soft organic taut tension folds plus subtle woven-cloth patina (balanced for both roof and lower skirt UVs)
+      const drapeA = Math.sin((v * 3.0 + (patch - 0.5) * 0.65) * Math.PI * 2);
+      const drapeB = Math.sin((v * 6.0 + u * 0.75 + (dirt - 0.5) * 0.55) * Math.PI * 2);
+      const wrinkle = Math.sin((v * 11.0 - u * 1.35 + (streak - 0.5) * 0.65) * Math.PI * 2);
+      const foldCrease =
+        Math.pow(Math.max(0, -drapeA), 2.1) * 0.26 +
+        Math.pow(Math.max(0, -drapeB), 2.2) * 0.14 +
+        Math.pow(Math.max(0, -wrinkle), 2.6) * 0.08;
+      const foldRidge =
+        Math.max(0, drapeA) * 0.20 +
+        Math.max(0, drapeB) * 0.11 +
+        Math.max(0, wrinkle) * 0.06;
 
-      // Prominent stitched canvas panel seams (4 panels across the tent length) with lap shadow & stitch lines
+      // Subtle stitched canvas panel seams (4 panels across the tent length) with lap shadow & stitch lines
       const panelPos = (v * 4) % 1;
       const seamDist = Math.abs(panelPos - 0.5);
-      const seamLap = seamDist < 0.015 ? 0.34 : 0;
-      const stitchLine = Math.abs(seamDist - 0.010) < 0.003 ? 0.38 : 0;
+      const seamLap = seamDist < 0.014 ? 0.28 : 0;
+      const stitchLine = Math.abs(seamDist - 0.009) < 0.003 ? 0.30 : 0;
 
-      // Rich weathered desert dust, rain/sweat stains, and ochre sand darkening along lower eaves & hem
-      const hemDust = Math.pow(Math.max(0, (0.38 - u) / 0.38), 1.35) * 0.52;
-      const grimePatch = Math.pow(Math.max(0, patch - 0.48) * 1.9, 1.45) * 0.44;
+      // Rich weathered desert dust, sweat/water marks, and earthy darkening along lower eaves & hem
+      const hemDust = Math.pow(Math.max(0, (0.40 - u) / 0.40), 1.4) * 0.46;
+      const grimePatch = Math.pow(Math.max(0, patch - 0.44) * 1.8, 1.45) * 0.46;
       const stain =
-        (dirt - 0.48) * 0.38 +
+        (dirt - 0.48) * 0.44 +
         grimePatch +
         (streak - 0.48) * 0.24 +
         hemDust +
         seamLap +
         stitchLine +
-        foldCrease * 0.52;
+        foldCrease * 0.42;
 
-      // S01 sun-bleached dusty khaki-oatmeal canvas with rich weathered taupe/ochre patina
-      out[0] = Math.min(238, Math.max(70, 198 * (1 - stain * 0.42) + hemDust * 16));
-      out[1] = Math.min(226, Math.max(60, 180 * (1 - stain * 0.47) + hemDust * 6));
-      out[2] = Math.min(208, Math.max(45, 150 * (1 - stain * 0.54) - hemDust * 8));
+      // S01 sun-bleached neutral-oatmeal expedition duck canvas (desaturated so golden sun doesn't turn it yellow)
+      const bleach = foldRidge * 9 - foldCrease * 8;
+      out[0] = Math.min(232, Math.max(66, 186 * (1 - stain * 0.46) + bleach + hemDust * 10));
+      out[1] = Math.min(224, Math.max(62, 178 * (1 - stain * 0.48) + bleach + hemDust * 4));
+      out[2] = Math.min(212, Math.max(56, 165 * (1 - stain * 0.51) + bleach - hemDust * 5));
 
       return {
-        roughness: 0.88 + hemDust * 0.09 + weave * 0.05,
+        roughness: Math.min(0.99, 0.90 + hemDust * 0.08 + weave * 0.05),
         height: Math.max(
           0.05,
           Math.min(
             0.95,
-            0.50 + foldRidge * 0.24 - foldCrease * 0.28 + weave * 0.18 + seamLap * 0.34 - stitchLine * 0.22 + (dirt - 0.5) * 0.12,
+            0.50 +
+              foldRidge * 0.20 -
+              foldCrease * 0.24 +
+              weave * 0.22 +
+              seamLap * 0.30 -
+              stitchLine * 0.20 +
+              (dirt - 0.5) * 0.16,
           ),
         ),
       };
     },
-    3.2,
+    3.6,
   );
 
   // 4. Rustic weathered drift-brown expedition crate & trestle wood planks with deep grain, knots, splits, iron nail dots, desert dust, and crisp normal map (S01)
