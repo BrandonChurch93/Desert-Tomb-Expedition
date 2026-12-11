@@ -46,14 +46,9 @@ const PLUME_FRAGMENT = /* glsl */ `
     vec2 u = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
   }
-  float fbm3(vec2 p) {
-    float a = 0.5;
-    float s = 0.0;
-    for (int i = 0; i < 3; i++) {
-      s += a * vnoise(p);
-      p = p * 2.03 + vec2(17.3, 9.1);
-      a *= 0.5;
-    }
+  float fbm2(vec2 p) {
+    float s = 0.56 * vnoise(p);
+    s += 0.30 * vnoise(p * 2.03 + vec2(17.3, 9.1));
     return s;
   }
 
@@ -68,30 +63,47 @@ const PLUME_FRAGMENT = /* glsl */ `
     float leanDir = (fract(vPhase * 0.23) - 0.5) * 0.34;
     float curl = ((vnoise(q * 0.95 + vec2(0.0, vPhase)) - 0.5) * 0.68 + leanDir) * y;
     float uC = (vUv.x + curl) * uTongues;
-    float n1 = fbm3(vec2(uC * 1.7 + vPhase, y * 2.6 - t * 1.9));
-    float n2 = vnoise(vec2(uC * 4.1 - vPhase, y * 5.2 - t * 3.1));
     // Wilder per-card height variation: tall surging tongues alternating with lower flickering troughs
     float instHeight = 0.66 + 0.48 * fract(vPhase * 0.37);
     float c1 = vnoise(vec2(uC * 1.15 + vPhase * 1.7, t * 0.55));
     float c2 = vnoise(vec2(uC * 2.75 - vPhase * 0.9, t * 0.96));
     float crest = (0.20 + 0.76 * (c1 * 0.62 + c2 * 0.38)) * instHeight;
-    float body = side * crest - y + (n1 - 0.5) * 0.44 + (n2 - 0.5) * 0.16;
-    float alpha = smoothstep(-0.02, 0.26, body) * smoothstep(0.0, 0.06, y) * side;
 
-    // Faint rising ember sparks drifting above the flame tips (zero extra geometry)
-    vec2 sparkCell = vec2((vUv.x + curl * 0.5) * 14.0 + vPhase, y * 11.0 - t * 1.45);
-    vec2 sId = floor(sparkCell);
-    vec2 sF = fract(sparkCell) - 0.5;
-    float sRnd = hash(sId + vec2(vPhase * 0.13, 3.7));
-    float sDist = length(sF - vec2((sRnd - 0.5) * 0.45, (fract(sRnd * 17.3) - 0.5) * 0.45));
-    float spark = step(0.92, sRnd) * (1.0 - smoothstep(0.05, 0.16, sDist))
-      * smoothstep(0.28, 0.52, y) * (1.0 - smoothstep(0.76, 0.95, y)) * side;
+    // Faint rising ember sparks drifting above the flame tips (only compute sqrt on the 8% cells that hold a spark)
+    float spark = 0.0;
+    if (y > 0.28 && y < 0.95) {
+      vec2 sparkCell = vec2((vUv.x + curl * 0.5) * 14.0 + vPhase, y * 11.0 - t * 1.45);
+      vec2 sId = floor(sparkCell);
+      float sRnd = hash(sId + vec2(vPhase * 0.13, 3.7));
+      if (sRnd > 0.92) {
+        vec2 sF = fract(sparkCell) - 0.5;
+        vec2 sOff = sF - vec2((sRnd - 0.5) * 0.45, (fract(sRnd * 17.3) - 0.5) * 0.45);
+        float sDistSq = dot(sOff, sOff);
+        if (sDistSq < 0.0256) {
+          spark = (1.0 - smoothstep(0.05, 0.16, sqrt(sDistSq)))
+            * smoothstep(0.28, 0.52, y) * (1.0 - smoothstep(0.76, 0.95, y)) * side;
+        }
+      }
+    }
+
+    // Early-out above the flame crest: skip expensive body fbm/vnoise on empty upper air pixels
+    float maxBody = side * crest - y;
+    if (maxBody < -0.32) {
+      if (spark < 0.008) discard;
+      gl_FragColor = vec4(1.0, 0.78, 0.32, spark * 0.55);
+      return;
+    }
+
+    float n1 = fbm2(vec2(uC * 1.7 + vPhase, y * 2.6 - t * 1.9));
+    float n2 = vnoise(vec2(uC * 4.1 - vPhase, y * 5.2 - t * 3.1));
+    float body = maxBody + (n1 - 0.43) * 0.44 + (n2 - 0.5) * 0.16;
+    float alpha = smoothstep(-0.02, 0.26, body) * smoothstep(0.0, 0.06, y) * side;
 
     float totalAlpha = max(alpha * uOpacity, spark * 0.55);
     if (totalAlpha < 0.004) discard;
     // Hot incandescent oil-line core transitioning cleanly to golden body and amber-orange licking tips
     float baseHeat = (1.0 - smoothstep(0.08, 0.48, y)) * smoothstep(0.04, 0.28, body) * 0.42;
-    float heat = clamp(body * 2.05 + baseHeat + (n1 - 0.5) * 0.28, 0.0, 1.0);
+    float heat = clamp(body * 2.05 + baseHeat + (n1 - 0.43) * 0.28, 0.0, 1.0);
     vec3 col = mix(uColorTip, uColorMid, smoothstep(0.0, 0.38, heat));
     col = mix(col, uColorCore, smoothstep(0.42, 0.92, heat));
     col = mix(col, vec3(1.0, 0.78, 0.32), clamp(spark * 1.5, 0.0, 1.0));
