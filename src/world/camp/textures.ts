@@ -601,7 +601,7 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     3.4,
   );
 
-  // 4. Rough-sawn sun-bleached expedition crate & trestle wood planks with grain, knots, dust, and normal map (S01)
+  // 4. Rustic weathered drift-brown expedition crate & trestle wood planks with deep grain, knots, splits, iron nail dots, desert dust, and crisp normal map (S01)
   const weatheredWood = buildPbrSet(
     size,
     size,
@@ -611,80 +611,84 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const plankCount = 5;
       const plankPos = (v * plankCount) % 1;
       const plankId = Math.floor(v * plankCount);
-      const seam = plankPos < 0.055 || plankPos > 0.945 ? 1 : 0;
-      const bevel = Math.min(plankPos, 1 - plankPos) < 0.12 ? 0.18 : 0;
-      const plankShift = toUnit(hashInts(seed, hWood, plankId, 7)) * 0.28 - 0.14;
-      const plankWarm = toUnit(hashInts(seed, hWood, plankId, 19)) * 0.14 - 0.07;
+      const seam = plankPos < 0.068 || plankPos > 0.932 ? 1 : 0;
+      const bevel = Math.min(plankPos, 1 - plankPos) < 0.14 ? 0.24 : 0;
+      const plankShift = toUnit(hashInts(seed, hWood, plankId, 7)) * 0.34 - 0.17;
+      const plankWarm = toUnit(hashInts(seed, hWood, plankId, 19)) * 0.18 - 0.09;
 
-      const grain = fbmTiled(seed, hWood ^ (plankId * 31), u * 0.65, v * 5.5, 8);
-      const fineFiber = tiledNoise2D(seed, hWood ^ (plankId * 53 + 11), u * 1.5, v * 14, 16);
-      const streak = Math.sin((v * 54 + grain * 5.5) * Math.PI * 2) * 0.5 + 0.5;
-      // Occasional dark wood knot and dry hairline split
+      const grain = fbmTiled(seed, hWood ^ (plankId * 31), u * 0.65, v * 5.8, 8);
+      const fineFiber = tiledNoise2D(seed, hWood ^ (plankId * 53 + 11), u * 1.6, v * 15, 16);
+      const streak = Math.sin((v * 58 + grain * 6.0) * Math.PI * 2) * 0.5 + 0.5;
+      // Occasional dark wood knot, weathered dry hairline split, and rusted nail head near plank ends
       const knotField = tiledNoise2D(seed, hWood ^ (plankId * 97), u * 3.0, v * 2.0, 6);
-      const knot = knotField > 0.86 ? (knotField - 0.86) / 0.14 : 0;
-      const splitField = tiledNoise2D(seed, hWood ^ 0x62a1, u * 0.8, v * 10, 12);
-      const split = splitField > 0.91 ? (splitField - 0.91) / 0.09 : 0;
-      // Dusty sun-bleached patina settling in grain & board edges
+      const knot = knotField > 0.84 ? (knotField - 0.84) / 0.16 : 0;
+      const splitField = tiledNoise2D(seed, hWood ^ 0x62a1, u * 0.85, v * 11, 12);
+      const split = splitField > 0.89 ? (splitField - 0.89) / 0.11 : 0;
+      const nearEnd = Math.min(Math.abs(u - 0.06), Math.abs(u - 0.94));
+      const nailDist = Math.hypot(nearEnd, (plankPos - 0.5) * 0.2);
+      const nail = nailDist < 0.018 ? 1 - nailDist / 0.018 : 0;
+      // Dusty sun-bleached desert patina settling in grain crevices & weathered plank edges
       const dustPatch = fbmTiled(seed, hWood ^ 0x41d5, u, v, 5);
-      const dust = Math.max(0, dustPatch - 0.52) * 0.65 + (bevel > 0 ? 0.12 : 0);
+      const dust = Math.max(0, dustPatch - 0.48) * 0.72 + (bevel > 0 ? 0.16 : 0);
 
       const shade =
-        (0.76 + plankShift + streak * 0.22 + (grain - 0.5) * 0.24 + (fineFiber - 0.5) * 0.16) *
-        (1 - seam * 0.68 - bevel * 0.35 - knot * 0.42 - split * 0.45);
-      const rBase = 156 + plankWarm * 36;
-      const gBase = 130 + plankWarm * 26;
-      const bBase = 102 + plankWarm * 16;
-      out[0] = rBase * shade + dust * 62;
-      out[1] = gBase * shade + dust * 54;
-      out[2] = bBase * shade + dust * 42;
+        (0.72 + plankShift + streak * 0.26 + (grain - 0.5) * 0.30 + (fineFiber - 0.5) * 0.20) *
+        (1 - seam * 0.80 - bevel * 0.42 - knot * 0.48 - split * 0.52 - nail * 0.65);
+      const rBase = 136 + plankWarm * 38;
+      const gBase = 110 + plankWarm * 28;
+      const bBase = 84 + plankWarm * 18;
+      out[0] = rBase * shade + dust * 64;
+      out[1] = gBase * shade + dust * 56;
+      out[2] = bBase * shade + dust * 44;
 
       return {
-        roughness: 0.84 + (1 - streak) * 0.1 + dust * 0.06,
+        roughness: 0.86 + (1 - streak) * 0.09 + dust * 0.05,
         height: seam
-          ? 0.06
+          ? 0.04
           : Math.max(
-              0.08,
+              0.06,
               Math.min(
-                0.96,
-                0.44 +
-                  streak * 0.24 +
-                  (grain - 0.5) * 0.22 +
-                  (fineFiber - 0.5) * 0.14 -
-                  bevel * 0.25 -
-                  knot * 0.28 -
-                  split * 0.34,
+                0.98,
+                0.46 +
+                  streak * 0.26 +
+                  (grain - 0.5) * 0.26 +
+                  (fineFiber - 0.5) * 0.16 -
+                  bevel * 0.28 -
+                  knot * 0.32 -
+                  split * 0.38 -
+                  nail * 0.25,
               ),
             ),
       };
     },
-    3.8,
+    4.6,
   );
 
-  // 5. Deeply textured golden-ochre fibrous straw bedding with crisp dark shadow crevices
+  // 5. Crisp high-contrast golden-ochre fibrous straw bedding with deep dark shadow crevices (S01)
   const strawBed = buildPbrSet(
     size,
     size,
     3,
     3,
     (u, v, out) => {
-      const s1 = tiledNoise2D(seed, hStraw, u * 6, v * 0.9, 16);
-      const s2 = tiledNoise2D(seed, hStraw ^ 0x3b1d, (u + v) * 3.8, (u - v) * 0.9, 16);
-      const s3 = tiledNoise2D(seed, hStraw ^ 0x6f29, u * 0.9, v * 6, 16);
-      const s4 = tiledNoise2D(seed, hStraw ^ 0x9c41, (u - v) * 3.5, (u + v) * 0.85, 16);
+      const s1 = tiledNoise2D(seed, hStraw, u * 7, v * 0.95, 16);
+      const s2 = tiledNoise2D(seed, hStraw ^ 0x3b1d, (u + v) * 4.2, (u - v) * 0.95, 16);
+      const s3 = tiledNoise2D(seed, hStraw ^ 0x6f29, u * 0.95, v * 7, 16);
+      const s4 = tiledNoise2D(seed, hStraw ^ 0x9c41, (u - v) * 3.8, (u + v) * 0.9, 16);
       const blade = Math.max(Math.max(s1, s2), Math.max(s3, s4));
-      const shadowGap = Math.pow(blade, 1.85);
-      const shade = 0.28 + shadowGap * 0.82;
+      const shadowGap = Math.pow(blade, 2.1);
+      const shade = 0.20 + shadowGap * 0.96;
 
-      out[0] = 208 * shade;
-      out[1] = 158 * shade;
-      out[2] = 72 * shade;
+      out[0] = 238 * shade;
+      out[1] = 190 * shade;
+      out[2] = 84 * shade;
 
       return {
-        roughness: 0.9 + (1 - blade) * 0.09,
-        height: Math.max(0.04, Math.min(0.96, 0.12 + shadowGap * 0.84)),
+        roughness: 0.88 + (1 - blade) * 0.10,
+        height: Math.max(0.03, Math.min(0.98, 0.08 + shadowGap * 0.90)),
       };
     },
-    3.2,
+    3.8,
   );
 
   // 6. Aged parchment survey map with sepia contour lines and canyon track

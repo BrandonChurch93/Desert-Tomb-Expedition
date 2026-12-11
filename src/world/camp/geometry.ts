@@ -800,22 +800,40 @@ export function buildCratesAndCansGeometry(
       matrix: toWorld(makeTransform(0, -h * 0.5 + 0.015, 0)),
     });
 
-    // 3 horizontal slats along front & back walls, and left & right walls
-    const slatH = (h - 0.04) / 3;
+    // 3 rustic horizontal slats along front & back walls, and left & right walls (wider shadow gaps + subtle plank thickness stagger)
+    const slatH = (h - 0.036) / 3;
     for (let s = 0; s < 3; s++) {
-      const sy = -h * 0.5 + 0.035 + slatH * (s + 0.5);
+      const sy = -h * 0.5 + 0.032 + slatH * (s + 0.5);
+      const stagger = (s === 1 ? -0.0025 : 0.002);
       for (const zSign of [-1, 1]) {
         woodParts.push({
-          geometry: new THREE.BoxGeometry(w, slatH * 0.84, wallT),
-          matrix: toWorld(makeTransform(0, sy, zSign * (d * 0.5 - wallT * 0.5))),
+          geometry: new THREE.BoxGeometry(w + 0.004, slatH * 0.78, wallT + stagger),
+          matrix: toWorld(makeTransform(0, sy, zSign * (d * 0.5 - wallT * 0.5 + stagger * 0.5))),
         });
       }
       for (const xSign of [-1, 1]) {
         woodParts.push({
-          geometry: new THREE.BoxGeometry(wallT, slatH * 0.84, d - wallT * 2),
-          matrix: toWorld(makeTransform(xSign * (w * 0.5 - wallT * 0.5), sy, 0)),
+          geometry: new THREE.BoxGeometry(wallT + stagger, slatH * 0.78, d - wallT * 2),
+          matrix: toWorld(makeTransform(xSign * (w * 0.5 - wallT * 0.5 + stagger * 0.5), sy, 0)),
         });
       }
+    }
+
+    // Outer vertical corner reinforcement battens & end-wall hand-grip cleat rails (strictly outside inner footprint)
+    for (const xSign of [-1, 1]) {
+      for (const zSign of [-1, 1]) {
+        woodParts.push({
+          geometry: new THREE.BoxGeometry(0.036, h - 0.006, 0.014),
+          matrix: toWorld(
+            makeTransform(xSign * (w * 0.5 - 0.018), 0, zSign * (d * 0.5 + 0.006)),
+          ),
+        });
+      }
+      // End-wall top & bottom rustic frame rails framing a recessed grip zone (S01 left end of crate)
+      woodParts.push({
+        geometry: new THREE.BoxGeometry(0.014, 0.034, d * 0.52),
+        matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.006), h * 0.24, 0)),
+      });
     }
 
     // 4 inner corner cleats
@@ -830,28 +848,27 @@ export function buildCratesAndCansGeometry(
       }
     }
 
-    // Recessed golden-brown straw base bed + dense layer of crisscrossed 3D golden straw stalks
+    // Recessed golden-brown straw base bed + lush layer of crisp crisscrossed 3D golden straw tufts
     strawParts.push({
       geometry: new THREE.BoxGeometry(w - 0.09, h * 0.42, d - 0.09),
       matrix: toWorld(makeTransform(0, -0.045, 0)),
     });
-    const stalkCount = tier === 'film' ? 145 : 105;
+    const stalkCount = tier === 'film' ? 260 : 170;
     for (let i = 0; i < stalkCount; i++) {
-      const len = stream.range(0.13, 0.27);
-      const width = stream.range(0.006, 0.011);
-      const thick = stream.range(0.004, 0.007);
-      const maxX = Math.max(0.08, w * 0.45 - len * 0.45);
-      const maxZ = Math.max(0.06, d * 0.43 - len * 0.45);
+      const isTuft = i % 3 === 0;
+      const len = isTuft ? stream.range(0.16, 0.31) : stream.range(0.13, 0.27);
+      const width = stream.range(0.0038, 0.0076);
+      const thick = stream.range(0.0026, 0.0052);
+      const maxX = Math.max(0.08, w * 0.46 - len * 0.42);
+      const maxZ = Math.max(0.06, d * 0.44 - len * 0.42);
       const sx = stream.range(-maxX, maxX);
       const sz = stream.range(-maxZ, maxZ);
-      const edgeLift =
-        Math.max(Math.abs(sx) / (w * 0.46), Math.abs(sz) / (d * 0.44)) > 0.72
-          ? stream.range(0.01, 0.032)
-          : 0;
-      const sy = 0.02 + stream.range(0, 0.052) + edgeLift;
+      const rimFrac = Math.max(Math.abs(sx) / (w * 0.46), Math.abs(sz) / (d * 0.44));
+      const edgeLift = rimFrac > 0.65 ? stream.range(0.018, 0.056) : 0;
+      const sy = 0.022 + stream.range(0, isTuft ? 0.072 : 0.052) + edgeLift;
       const ry = stream.range(0, Math.PI);
-      const rx = stream.range(-0.22, 0.22);
-      const rz = stream.range(-0.18, 0.18);
+      const rx = isTuft ? stream.range(-0.52, 0.52) : stream.range(-0.24, 0.24);
+      const rz = isTuft ? stream.range(-0.42, 0.42) : stream.range(-0.20, 0.20);
       strawParts.push({
         geometry: new THREE.BoxGeometry(len, thick, width),
         matrix: toWorld(makeTransform(sx, sy, sz, rx, ry, rz)),

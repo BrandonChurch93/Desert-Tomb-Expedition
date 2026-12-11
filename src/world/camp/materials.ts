@@ -194,7 +194,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_crate_wood',
     map: atlas.weatheredWood.map,
     normalMap: atlas.weatheredWood.normalMap ?? null,
-    normalScale: new THREE.Vector2(1.1, 1.1),
+    normalScale: new THREE.Vector2(1.35, 1.35),
     roughnessMap: atlas.weatheredWood.roughnessMap,
     roughness: 0.88,
     metalness: 0.02,
@@ -215,9 +215,9 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_straw_bed',
     map: atlas.strawBed.map,
     normalMap: atlas.strawBed.normalMap ?? null,
-    normalScale: new THREE.Vector2(0.75, 0.75),
+    normalScale: new THREE.Vector2(1.05, 1.05),
     roughnessMap: atlas.strawBed.roughnessMap,
-    roughness: 0.92,
+    roughness: 0.9,
     metalness: 0.0,
   });
 

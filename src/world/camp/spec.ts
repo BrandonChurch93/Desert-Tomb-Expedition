@@ -256,7 +256,7 @@ export const CAMP_PATH_POINTS: readonly (readonly [number, number, number])[] = 
 export const CAMP_LIGHT_SPEC = {
   sun: {
     color: 0xffc675,
-    strength: 3.15,
+    strength: 3.25,
     elevationDeg: 16.5,
     azimuthDeg: 126.0,
     shadowBias: -0.0004,
@@ -264,7 +264,7 @@ export const CAMP_LIGHT_SPEC = {
   sky: {
     color: 0xffdfb0,
     groundColor: 0x6b4322,
-    strength: 0.62,
+    strength: 0.68,
   },
   campLamp: {
     color: 0xff9f45,
