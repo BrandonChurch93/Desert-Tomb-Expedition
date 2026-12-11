@@ -1,0 +1,36 @@
+{
+  "unit": "pillars",
+  "branch": "quality3/pillars",
+  "commit": "b50a5616cbf41cf605a4842d0cfb3e711550dc67",
+  "shortCommit": "b50a5616",
+  "rejudgeNumber": 102,
+  "timestamp": "2026-12-11 02:07 PM MST",
+  "score": 9.6,
+  "previousScore": 9.4,
+  "previousCommit": "40a91c44",
+  "delta": 0.2,
+  "gateStatus": "PASS",
+  "baselineCommit": "242c116b",
+  "frameTime": {
+    "pillars.s04": {
+      "protocol": "3-leg 30-draw A/B/A",
+      "baseA1_ms": 1823.3,
+      "trialB_ms": 1816.0,
+      "baseA2_ms": 1817.7,
+      "baseMean_ms": 1820.50,
+      "baseSpreadPct": 0.31,
+      "deltaPct": -0.25,
+      "drawCalls": 94,
+      "baseDrawCalls": 96,
+      "triangles": 109766,
+      "baseTriangles": 120858,
+      "pass": true
+    }
+  },
+  "sheetPath": "judging/q3/sheets/pillars-b50a5616-sheet.jpg",
+  "topThreeGaps": [
+    "Continuous oil-trough flame strips along both curbs still read slightly uniform in flame-height rhythm; varied flame-tongue peaks and localized soot/char staining on the upper curb lip beneath the hottest flames would add realism.",
+    "Reverse-view (04-player-back-rough) left-edge light bloom behind the foreground mirror stand looks slightly soft/cloud-like against the dark column, and the main ceiling sunbeam entry could use a crisper skylight-recess glow.",
+    "Bronze mirror-stand collars/rims could catch warmer firelight glints and subtle verdigris patina, and the dark foreground floor cracks read slightly crisp/drawn rather than dust-settled stone fractures."
+  ]
+}
