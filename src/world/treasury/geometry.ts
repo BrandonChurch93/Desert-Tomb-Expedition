@@ -436,30 +436,32 @@ export function buildTreasuryGeometry(
     matrix: makeTransform(5.6, -1.42, TREASURY_DOOR.centre[2]),
   });
 
-  // Carved stepped limestone offering pedestal at [7.45, -3.5, -38.15]
+  // Carved stepped limestone offering pedestal (only built when height > 0; removed for SR2 05 framing)
   const [px, py, pz] = TREASURY_PEDESTAL.baseCentre;
   const pw = TREASURY_PEDESTAL.width;
   const ph = TREASURY_PEDESTAL.height;
-  // Base plinth step
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(pw, 0.14, pw),
-    matrix: makeTransform(px, py + 0.07, pz),
-  });
-  // Second mould step
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(pw * 0.84, 0.1, pw * 0.84),
-    matrix: makeTransform(px, py + 0.19, pz),
-  });
-  // Fluted/tapered stone shaft
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(pw * 0.66, ph - 0.38, pw * 0.66),
-    matrix: makeTransform(px, py + 0.24 + (ph - 0.38) / 2, pz),
-  });
-  // Capital table slab (top at py + ph = -2.55)
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(pw * 0.94, 0.14, pw * 0.94),
-    matrix: makeTransform(px, py + ph - 0.07, pz),
-  });
+  if (ph > 0.4) {
+    // Base plinth step
+    wallParts.push({
+      geometry: new THREE.BoxGeometry(pw, 0.14, pw),
+      matrix: makeTransform(px, py + 0.07, pz),
+    });
+    // Second mould step
+    wallParts.push({
+      geometry: new THREE.BoxGeometry(pw * 0.84, 0.1, pw * 0.84),
+      matrix: makeTransform(px, py + 0.19, pz),
+    });
+    // Fluted/tapered stone shaft
+    wallParts.push({
+      geometry: new THREE.BoxGeometry(pw * 0.66, ph - 0.38, pw * 0.66),
+      matrix: makeTransform(px, py + 0.24 + (ph - 0.38) / 2, pz),
+    });
+    // Capital table slab (top at py + ph)
+    wallParts.push({
+      geometry: new THREE.BoxGeometry(pw * 0.94, 0.14, pw * 0.94),
+      matrix: makeTransform(px, py + ph - 0.07, pz),
+    });
+  }
 
   const wallsGeom = mergeGeometryParts(wallParts);
   disposables.push(wallsGeom);
@@ -1135,7 +1137,6 @@ export function buildTreasuryGeometry(
 
   // 7a. Bronze Sun Disc on cradle resting against the south wall ([6.85, -3.5, -37.42]),
   // kept clear of the walker path and out of the treasury.s05 right foreground.
-  const pedTopY = py + ph;
   const discR = TREASURY_PEDESTAL.sunDiscDiameter / 2;
   const discX = 6.85;
   const discBaseY = floorLevel;
@@ -1171,8 +1172,8 @@ export function buildTreasuryGeometry(
       matrix: makeTransform(discX + rxOff, discCenterY + ryOff, discZ, 0, 0, a - Math.PI / 2),
     });
   }
-  // Ceremonial bronze goblet on the carved limestone pedestal
-  bronzeArtifactParts.push(...buildGobletParts(px - 0.14, pedTopY, pz + 0.18, 0.92, seg));
+  // Ceremonial bronze goblet resting on floor beside the south-wall sun disc (clear of s05 right foreground)
+  bronzeArtifactParts.push(...buildGobletParts(discX - 0.30, floorLevel, discZ + 0.06, 0.92, seg));
 
   // 7b. Spoked wheel leaning on the carved north wall: [8.832, -3.0, -41.95], diameter 1.0 m, 8 spokes
   const [wx, wy, wz] = TREASURY_SPOKED_WHEEL.centre;
@@ -1221,8 +1222,8 @@ export function buildTreasuryGeometry(
   const [hx, , hz] = TREASURY_GOLD_HEAP.centre;
   const heapBaseY = floorLevel + 0.12;
 
-  // Ceremonial gold offering goblet on the carved limestone pedestal (other side of sun disc)
-  goldParts.push(...buildGobletParts(px + 0.14, pedTopY, pz - 0.17, 1.0, seg));
+  // Ceremonial gold offering goblet resting on floor beside the south-wall sun disc (clear of s05 right foreground)
+  goldParts.push(...buildGobletParts(discX + 0.30, floorLevel, discZ + 0.06, 1.0, seg));
 
   // 5 hammered gold bowls on drifted sand heap
   const bowlOffsets: Array<[number, number, number, number, number]> = [

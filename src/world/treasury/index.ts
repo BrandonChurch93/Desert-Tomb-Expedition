@@ -466,7 +466,12 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 minY >= -2.36 && maxY <= -1.54 &&
                 minZ >= -38.84 && maxZ <= -38.36 &&
                 !(minY >= -2.038 && maxY <= -2.00 && minZ >= -38.63 && maxZ <= -38.57);
-              if (isSconcePlateBox) { removed++; continue; }
+              // Remove the blocking smooth right-foreground altar pedestal slab (SR2 05 frames terracotta amphorae there)
+              const isRightAltarSlab =
+                minX >= 7.05 && maxX <= 7.85 &&
+                minZ >= -38.55 && maxZ <= -37.75 &&
+                maxY > -3.48 && maxY <= -2.50;
+              if (isSconcePlateBox || isRightAltarSlab) { removed++; continue; }
               kept.push(a, b, c);
             }
             if (removed > 0) geom.setIndex(kept);
