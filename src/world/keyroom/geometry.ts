@@ -627,15 +627,22 @@ export function buildKeyroomGeometry(
       matrix: makeTransform(0, slabH + 0.03, 0),
     },
   ];
+  const slabGeo = mergeGeometryParts(slabParts);
+  {
+    const sPos = slabGeo.attributes.position as THREE.BufferAttribute;
+    const sCol = new Float32Array(sPos.count * 3);
+    sCol.fill(0.85);
+    slabGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
+  }
   const slabMesh = registerMesh(
     'keyroom_spiked_slab',
-    mergeGeometryParts(slabParts),
+    slabGeo,
     materials.sandstoneSlab,
     { solidName: 'Spiked ceiling slab', kind: 'ceiling', moves: true },
   );
   spikedCeiling.add(slabMesh);
 
-  // Heavy rough-hewn recessed stone monolith block & stepped bevel lip (matches S07's massive stone slab)
+  // Heavy rough-hewn recessed stone monolith block & stepped upper tier (matches S07's massive carved sandstone slab)
   // Front face at local z = -0.42 (world z = -68.42) so its thick chiselled stone front & side edges
   // are unmistakably visible in frame inside the dark recessed ceiling cavity.
   const monolithW = 2.18;
@@ -643,25 +650,48 @@ export function buildKeyroomGeometry(
   const monolithD = 1.44;
   const monolithZ = -1.14;
   const monolithParts: GeometryPart[] = [
-    // Primary thick hand-hewn sandstone monolith (subtly chiseled, no pasted-on rectangular patches)
+    // Primary thick hand-hewn sandstone monolith with rough-hewn beveled edges (no sharp straight cream lip)
     {
-      geometry: buildChiseledBlockGeo(monolithW, monolithH, monolithD, 8, 4, 6, 41.9, 0.018, false),
+      geometry: buildChiseledBlockGeo(monolithW, monolithH, monolithD, 10, 5, 6, 41.9, 0.026, false),
       matrix: makeTransform(0, monolithH * 0.5, monolithZ),
     },
-    // Slightly inset lower beveled stone lip so the underside edge catches grazing torchlight
+    // Stepped chiseled upper stone tier receding up into the dark ceiling shaft (S07 multi-block silhouette)
     {
-      geometry: new THREE.BoxGeometry(monolithW - 0.10, 0.05, monolithD - 0.10),
-      matrix: makeTransform(0, -0.015, monolithZ),
-    },
-    // Stepped upper recess collar receding up into the dark ceiling shaft
-    {
-      geometry: new THREE.BoxGeometry(monolithW - 0.22, 0.44, monolithD - 0.22),
-      matrix: makeTransform(0, monolithH + 0.22, monolithZ),
+      geometry: buildChiseledBlockGeo(monolithW - 0.16, 0.44, monolithD - 0.16, 6, 3, 4, 73.1, 0.018, false),
+      matrix: makeTransform(0, monolithH + 0.21, monolithZ),
     },
   ];
+  const slabMonolithGeo = mergeGeometryParts(monolithParts);
+  // Bake dark underside shadow around spike roots, multi-block carved stone joints, and upper recess darkening
+  {
+    const mPos = slabMonolithGeo.attributes.position as THREE.BufferAttribute;
+    const mCol = new Float32Array(mPos.count * 3);
+    for (let i = 0; i < mPos.count; i++) {
+      const mx = mPos.getX(i);
+      const my = mPos.getY(i);
+      const mz = mPos.getZ(i);
+      // Dark underside around spike collars so the slab bottom doesn't read as pale cream
+      const underDark = Math.max(0, 1 - Math.max(0, my) / 0.11) * 0.40;
+      // Subtle vertical stone joints across the wide front face
+      const dJoint = Math.min(Math.abs(mx + 0.64), Math.abs(mx - 0.06), Math.abs(mx - 0.68));
+      const jointDark = Math.max(0, 1 - dJoint / 0.075) * 0.30;
+      // Horizontal seam between main monolith and upper stepped stone tier + upper shaft shadow
+      const seamDark = Math.max(0, 1 - Math.abs(my - monolithH) / 0.075) * 0.34;
+      const upperDark = Math.max(0, (my - monolithH) / 0.40) * 0.32;
+      // Side edges slightly weathered darker where pouring sand streaks down
+      const sideDark = Math.max(0, (Math.abs(mx) - 0.82) / 0.30) * 0.22;
+      const hNoise = Math.sin(mx * 23.7 + my * 29.3 + mz * 19.1) * 43758.5453;
+      const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.16;
+      const shade = Math.max(0.28, Math.min(1.04, (1.0 - underDark - jointDark - seamDark - upperDark - sideDark) + grit));
+      mCol[i * 3] = shade;
+      mCol[i * 3 + 1] = shade * 0.96;
+      mCol[i * 3 + 2] = shade * 0.90;
+    }
+    slabMonolithGeo.setAttribute('color', new THREE.BufferAttribute(mCol, 3));
+  }
   const slabMonolithMesh = registerMesh(
     'keyroom_slab_monolith_dress',
-    mergeGeometryParts(monolithParts),
+    slabMonolithGeo,
     materials.sandstoneSlab,
     { solidName: 'Heavy recessed ceiling slab monolith', kind: 'ceiling', moves: true },
   );
