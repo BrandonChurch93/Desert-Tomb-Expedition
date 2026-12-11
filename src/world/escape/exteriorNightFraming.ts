@@ -377,6 +377,115 @@ function createMistWispTexture(seed: number): THREE.Texture | null {
 }
 
 /**
+ * Generates a wispy, wind-streaked organic low desert dust texture with
+ * multi-scale value-noise breakup so s13b ground mist never reads as smooth
+ * horizontal gradient ribbons.
+ */
+function createNightGroundDustTexture(seed: number): THREE.Texture | null {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return null;
+  }
+  const w = 256;
+  const h = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const img = ctx.createImageData(w, h);
+  const data = img.data;
+  const hash = (ix: number, iy: number): number => {
+    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+    n = (n ^ (n >>> 13)) >>> 0;
+    n = Math.imul(n, 1274126177) >>> 0;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  };
+  const vNoise = (x: number, y: number): number => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy);
+    const b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1);
+    const d = hash(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  };
+
+  for (let py = 0; py < h; py++) {
+    const v = py / (h - 1); // 0 top .. 1 bottom
+    // Soft vertical envelope: fades to 0 near top and bottom edges, asymmetric wind curl
+    const vEnv = Math.sin(Math.pow(v, 0.85) * Math.PI);
+    for (let px = 0; px < w; px++) {
+      const u = px / (w - 1);
+      const uEnv = Math.sin(u * Math.PI);
+      // Anisotropic wind-sheared multi-octave noise (wispy diagonal tendrils + fine grit)
+      const shear = u * 5.2 + v * 2.1;
+      const n1 = vNoise(shear, v * 4.8);
+      const n2 = vNoise(u * 11.5 - v * 3.2 + 7.1, v * 9.5 + 3.4);
+      const n3 = vNoise(u * 24.0 + v * 5.0 + 19.3, v * 18.0 + 11.7);
+      const wisp = n1 * 0.50 + n2 * 0.32 + n3 * 0.18;
+      // Carve gaps so dust breaks into organic tufts rather than a continuous band
+      const carved = Math.max(0, Math.min(1, (wisp - 0.34) / 0.56));
+      const alpha = Math.pow(carved, 1.35) * Math.pow(uEnv, 1.15) * Math.pow(vEnv, 1.25);
+
+      const idx = (py * w + px) * 4;
+      const shade = Math.round(168 + n2 * 36);
+      data[idx] = Math.min(255, shade - 8);
+      data[idx + 1] = Math.min(255, shade + 2);
+      data[idx + 2] = Math.min(255, shade + 22);
+      data[idx + 3] = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates a soft feathered elliptical dark-indigo moon-shadow texture for
+ * grounding the camp tent and crates onto the moonlit desert floor in s13b.
+ */
+function createCampMoonShadowTexture(): THREE.Texture | null {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return null;
+  }
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, size, size);
+  const g = ctx.createRadialGradient(
+    size * 0.5,
+    size * 0.5,
+    size * 0.08,
+    size * 0.5,
+    size * 0.5,
+    size * 0.48,
+  );
+  g.addColorStop(0, 'rgba(6, 11, 22, 0.72)');
+  g.addColorStop(0.55, 'rgba(8, 15, 30, 0.42)');
+  g.addColorStop(0.82, 'rgba(10, 18, 36, 0.14)');
+  g.addColorStop(1, 'rgba(10, 18, 36, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
  * Generates a subtle rippled moonlit desert-sand texture for the canyon-exit
  * floor apron (`escape_canyon_exit_sand_bridge`) so it blends seamlessly with
  * the canyon court floor and camp sand under moonlight.
@@ -641,26 +750,30 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   s13aMistMesh.name = 'escape_night_mist_s13a';
   group.add(s13aMistMesh);
 
-  // Thin cool silver-blue moonlit ground mist drifting across the canyon mouth
-  // floor in s13b (3 soft wisps merged into 1 draw call).
+  // Wispy wind-broken cool silver-blue ground dust drifting across the canyon mouth
+  // and camp desert floor in s13b (dedicated organic noise texture, 1 draw call).
+  const s13bDustTex = createNightGroundDustTexture((seed ^ 0x44f91) >>> 0);
+  if (s13bDustTex) textures.push(s13bDustTex);
+
   const s13bMistMat = new THREE.MeshBasicMaterial({
-    color: 0xa4c0e6,
-    ...(mistTex ? { map: mistTex } : {}),
+    color: 0x9cb8dc,
+    ...(s13bDustTex ? { map: s13bDustTex } : {}),
     transparent: true,
-    opacity: 0.26,
+    opacity: 0.22,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
   materials.push(s13bMistMat);
 
+  // Asymmetric, broken, wind-swept dust drifts hugging the sand floor
   const s13bMistSpecs: Array<[number, number, number, number, number, number]> = [
-    [1.35, -0.78, 9.2, 1.10, 0.38, Math.PI + 0.14],
-    [-1.45, -0.82, 10.8, 1.18, 0.36, Math.PI - 0.12],
-    [0.05, -0.74, 14.2, 1.48, 0.44, Math.PI + 0.04],
+    [1.85, -0.90, 9.2, 0.88, 0.38, Math.PI + 0.22],
+    [-1.45, -0.92, 13.8, 0.94, 0.36, Math.PI - 0.16],
+    [0.45, -0.84, 19.5, 1.38, 0.44, Math.PI + 0.08],
   ];
   const s13bMistParts: THREE.BufferGeometry[] = [];
   for (const [lx, ly, lz, sx, sy, rotY] of s13bMistSpecs) {
-    const g = new THREE.PlaneGeometry(5.6, 2.0);
+    const g = new THREE.PlaneGeometry(5.2, 2.2);
     g.scale(sx, sy, 1);
     g.rotateY(rotY);
     g.translate(lx, ly, lz);
@@ -672,6 +785,45 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   const s13bMistMesh = new THREE.Mesh(s13bMistMerged, s13bMistMat);
   s13bMistMesh.name = 'escape_night_mist_s13b_0';
   s13bPivot.add(s13bMistMesh);
+
+  // Soft moon-shadow grounding decal beneath the camp tent & adjacent crates
+  // (world coordinates from CAMP_TENT [17.497, -1.20, 52.397] and crates [20.021, -1.20, 51.375],
+  // cast gently toward +X/+Z away from the grazing left-shoulder moonlight).
+  const campShadowTex = createCampMoonShadowTexture();
+  if (campShadowTex) textures.push(campShadowTex);
+  const campShadowMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    ...(campShadowTex ? { map: campShadowTex } : { color: 0x080f1e }),
+    transparent: true,
+    opacity: 0.78,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
+  materials.push(campShadowMat);
+
+  const shadowParts: THREE.BufferGeometry[] = [];
+  // Tent contact + cast moon shadow
+  const tentShadow = new THREE.PlaneGeometry(6.2, 5.4);
+  tentShadow.rotateX(-Math.PI / 2);
+  tentShadow.rotateY((10 * Math.PI) / 180);
+  tentShadow.translate(18.15, -1.16, 52.95);
+  shadowParts.push(tentShadow);
+  // Adjacent closed crates contact + cast moon shadow
+  const crateShadow = new THREE.PlaneGeometry(3.0, 2.2);
+  crateShadow.rotateX(-Math.PI / 2);
+  crateShadow.rotateY((35 * Math.PI) / 180);
+  crateShadow.translate(20.35, -1.16, 51.70);
+  shadowParts.push(crateShadow);
+
+  const campShadowMerged = mergeIndexedGeometries(shadowParts);
+  for (const g of shadowParts) g.dispose();
+  geometries.push(campShadowMerged);
+  const campShadowMesh = new THREE.Mesh(campShadowMerged, campShadowMat);
+  campShadowMesh.name = 'escape_night_camp_moon_shadow';
+  campShadowMesh.renderOrder = 2;
+  group.add(campShadowMesh);
 
   // -------------------------------------------------------------------------
   // 4. Canyon-exit moonlit sand floor apron (Fix C: seals the foreground sky

@@ -315,27 +315,56 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     nightAtmosphere.apply(group, nightBlend);
     galleryCollapseFx.apply(group, active, progress);
     if (nightBlend > 0.001) {
+      // Smoothly swing moonlight to grazing high-left-behind-camera angle past s13a
+      // (progress 0.93..0.99) so s13b's twin mesas and canyon ridges catch a faint
+      // moonlit rim and plane separation while s13a (0.92) stays unchanged.
+      const s13bSwingRaw = Math.max(0, Math.min(1, (progress - 0.93) / 0.06));
+      const s13bSwing = s13bSwingRaw * s13bSwingRaw * (3 - 2 * s13bSwingRaw);
+      const targetMoonColorHex =
+        s13bSwing > 0.001 ? ESCAPE_NIGHT_SPEC.s13bMoonColorHex : ESCAPE_NIGHT_SPEC.moonColorHex;
+      const targetMoonIntensity =
+        ESCAPE_NIGHT_SPEC.moonIntensity +
+        (ESCAPE_NIGHT_SPEC.s13bMoonIntensity - ESCAPE_NIGHT_SPEC.moonIntensity) * s13bSwing;
+      const targetMoonPosX =
+        ESCAPE_NIGHT_SPEC.moonPosition[0] +
+        (ESCAPE_NIGHT_SPEC.s13bMoonPosition[0] - ESCAPE_NIGHT_SPEC.moonPosition[0]) * s13bSwing;
+      const targetMoonPosY =
+        ESCAPE_NIGHT_SPEC.moonPosition[1] +
+        (ESCAPE_NIGHT_SPEC.s13bMoonPosition[1] - ESCAPE_NIGHT_SPEC.moonPosition[1]) * s13bSwing;
+      const targetMoonPosZ =
+        ESCAPE_NIGHT_SPEC.moonPosition[2] +
+        (ESCAPE_NIGHT_SPEC.s13bMoonPosition[2] - ESCAPE_NIGHT_SPEC.moonPosition[2]) * s13bSwing;
+      const targetMoonTgtX =
+        ESCAPE_NIGHT_SPEC.moonTarget[0] +
+        (ESCAPE_NIGHT_SPEC.s13bMoonTarget[0] - ESCAPE_NIGHT_SPEC.moonTarget[0]) * s13bSwing;
+      const targetMoonTgtY =
+        ESCAPE_NIGHT_SPEC.moonTarget[1] +
+        (ESCAPE_NIGHT_SPEC.s13bMoonTarget[1] - ESCAPE_NIGHT_SPEC.moonTarget[1]) * s13bSwing;
+      const targetMoonTgtZ =
+        ESCAPE_NIGHT_SPEC.moonTarget[2] +
+        (ESCAPE_NIGHT_SPEC.s13bMoonTarget[2] - ESCAPE_NIGHT_SPEC.moonTarget[2]) * s13bSwing;
+
       moonLight.color
         .setHex(ESCAPE_LIGHTING.nightMoon.color)
-        .lerp(new THREE.Color(ESCAPE_NIGHT_SPEC.moonColorHex), nightBlend);
+        .lerp(new THREE.Color(targetMoonColorHex), nightBlend);
       moonLight.intensity =
         ESCAPE_LIGHTING.nightMoon.intensity +
-        (ESCAPE_NIGHT_SPEC.moonIntensity - ESCAPE_LIGHTING.nightMoon.intensity) * nightBlend;
+        (targetMoonIntensity - ESCAPE_LIGHTING.nightMoon.intensity) * nightBlend;
       moonLight.position.set(
         ESCAPE_LIGHTING.nightMoon.position[0] +
-          (ESCAPE_NIGHT_SPEC.moonPosition[0] - ESCAPE_LIGHTING.nightMoon.position[0]) * nightBlend,
+          (targetMoonPosX - ESCAPE_LIGHTING.nightMoon.position[0]) * nightBlend,
         ESCAPE_LIGHTING.nightMoon.position[1] +
-          (ESCAPE_NIGHT_SPEC.moonPosition[1] - ESCAPE_LIGHTING.nightMoon.position[1]) * nightBlend,
+          (targetMoonPosY - ESCAPE_LIGHTING.nightMoon.position[1]) * nightBlend,
         ESCAPE_LIGHTING.nightMoon.position[2] +
-          (ESCAPE_NIGHT_SPEC.moonPosition[2] - ESCAPE_LIGHTING.nightMoon.position[2]) * nightBlend,
+          (targetMoonPosZ - ESCAPE_LIGHTING.nightMoon.position[2]) * nightBlend,
       );
       moonLight.target.position.set(
         ESCAPE_LIGHTING.nightMoon.target[0] +
-          (ESCAPE_NIGHT_SPEC.moonTarget[0] - ESCAPE_LIGHTING.nightMoon.target[0]) * nightBlend,
+          (targetMoonTgtX - ESCAPE_LIGHTING.nightMoon.target[0]) * nightBlend,
         ESCAPE_LIGHTING.nightMoon.target[1] +
-          (ESCAPE_NIGHT_SPEC.moonTarget[1] - ESCAPE_LIGHTING.nightMoon.target[1]) * nightBlend,
+          (targetMoonTgtY - ESCAPE_LIGHTING.nightMoon.target[1]) * nightBlend,
         ESCAPE_LIGHTING.nightMoon.target[2] +
-          (ESCAPE_NIGHT_SPEC.moonTarget[2] - ESCAPE_LIGHTING.nightMoon.target[2]) * nightBlend,
+          (targetMoonTgtZ - ESCAPE_LIGHTING.nightMoon.target[2]) * nightBlend,
       );
       rescueSpotLight.color
         .setHex(ESCAPE_LIGHTING.rescueDaylight.color)

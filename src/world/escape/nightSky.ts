@@ -47,8 +47,8 @@ export function computeEscapeNightBlend(active: boolean, progress: number): numb
 
 export const ESCAPE_NIGHT_SPEC = {
   fogColorHex: 0x101e38,
-  fogNear: 50,
-  fogFar: 178,
+  fogNear: 58,
+  fogFar: 196,
   fogExpDensity: 0.0082,
   hemiSkyHex: 0x80a2d4,
   hemiGroundHex: 0x52627c,
@@ -57,6 +57,13 @@ export const ESCAPE_NIGHT_SPEC = {
   moonIntensity: 2.35,
   moonPosition: [-5.5, 22.0, 38.0] as readonly [number, number, number],
   moonTarget: [0, -0.8, 12] as readonly [number, number, number],
+  // Grazing high-left-side moon angle for s13b (progress >= 0.93..1.00)
+  // so distant twin mesas and canyon rock ridges catch a faint silver-blue rim
+  // and clean 3D plane separation without front-lighting normal-map strata bands.
+  s13bMoonColorHex: 0xc8deff,
+  s13bMoonIntensity: 2.40,
+  s13bMoonPosition: [-46.0, 22.0, 32.0] as readonly [number, number, number],
+  s13bMoonTarget: [14.0, 0.0, 52.0] as readonly [number, number, number],
   facadeSpotColorHex: 0xc8dcf8,
   facadeSpotIntensity: 28.0,
   facadeSpotPosition: [-2.2, 6.2, 10.5] as readonly [number, number, number],
@@ -362,7 +369,7 @@ export class EscapeNightAtmosphereController {
   private readonly tmpNightHemiGround = new THREE.Color(ESCAPE_NIGHT_SPEC.hemiGroundHex);
   private readonly tmpNightLampColor = new THREE.Color(ESCAPE_NIGHT_SPEC.campLampColorHex);
   private readonly tmpNightGroundColor = new THREE.Color(0x6d788b);
-  private readonly tmpNightHorizonColor = new THREE.Color(0x5c7296);
+  private readonly tmpNightHorizonColor = new THREE.Color(0x647ca4);
   private readonly tmpDayBgFallback = new THREE.Color(0xd8b88c);
 
   constructor(seed = 1) {
@@ -531,7 +538,7 @@ export class EscapeNightAtmosphereController {
       if (!(node instanceof THREE.Mesh)) return;
       const mat = node.material;
       if (!(mat instanceof THREE.Material)) return;
-      if (node.name.includes('mist')) {
+      if (node.name.includes('mist') || node.name.includes('shadow')) {
         if (mat.userData.baseOpacity === undefined) {
           mat.userData.baseOpacity = mat.opacity;
         }
@@ -551,10 +558,10 @@ export class EscapeNightAtmosphereController {
     for (const entry of s.savedHorizonMats) {
       entry.mat.color.lerpColors(entry.color, this.tmpNightHorizonColor, blend);
       entry.mat.normalScale.set(
-        entry.normalScale.x + (0.24 - entry.normalScale.x) * blend,
-        entry.normalScale.y + (0.24 - entry.normalScale.y) * blend,
+        entry.normalScale.x + (0.14 - entry.normalScale.x) * blend,
+        entry.normalScale.y + (0.14 - entry.normalScale.y) * blend,
       );
-      entry.mat.roughness = entry.roughness + (0.96 - entry.roughness) * blend;
+      entry.mat.roughness = entry.roughness + (0.95 - entry.roughness) * blend;
     }
 
     if (s.sunLight && s.sunIntensity !== null) {
