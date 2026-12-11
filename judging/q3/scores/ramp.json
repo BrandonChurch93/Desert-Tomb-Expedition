@@ -1,0 +1,34 @@
+{
+  "unit": "ramp",
+  "name": "Entry Ramp",
+  "branch": "quality3/ramp",
+  "commit": "6cefbb97668a9b2f5a572cb00ca61839dcdba172",
+  "baseline": "242c116b",
+  "rejudge": 110,
+  "timestamp_mt": "2026-12-11 03:38 PM MST",
+  "score": 9.8,
+  "previous_score": 9.6,
+  "delta": 0.2,
+  "status": "PASS",
+  "sheet": "judging/q3/sheets/ramp-6cefbb97-sheet.jpg",
+  "frametime": {
+    "view": "ramp.test",
+    "mode": "3-leg 30d A/B/A",
+    "base_A1_ms": 560.0,
+    "trial_B_ms": 523.0,
+    "base_A2_ms": 566.1,
+    "base_mean_ms": 563.05,
+    "base_spread_pct": 1.08,
+    "delta_pct": -7.11,
+    "base_draw_calls": 130,
+    "trial_draw_calls": 137,
+    "base_triangles": 183774,
+    "trial_triangles": 178706,
+    "pass": true
+  },
+  "top_gaps": [
+    "Reverse-view skylight ceiling slit just above top-left of the bright doorway still shows a small sharp white highlight edge; feathering or adding a chamfered stone lip around the breach opening would make it seamless.",
+    "Diagonal sunbeam volumetric ribbons read slightly linear/parallel at mid-height; subtle longitudinal turbulence and finer dust motes inside the shaft would heighten realism.",
+    "Distant lower doorway at the bottom of the ramp reads as a uniform warm amber haze; a faint hint of recessed threshold depth or dim lower-room wall silhouette would deepen spatial pull."
+  ]
+}
