@@ -190,8 +190,64 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     built.flameOuterMesh.instanceMatrix.needsUpdate = true;
   };
 
+  const refinedPropMats: THREE.Material[] = [];
+  let canopicJarsRefined = false;
+  const refineDaisCanopicJars = (): void => {
+    if (canopicJarsRefined || !group.parent) return;
+    let root: THREE.Object3D = group;
+    while (root.parent) root = root.parent;
+    const propsGroup = root.getObjectByName('world_props_dressing');
+    if (!propsGroup) return;
+    const fl = propsGroup.getObjectByName('burial_dais_fl_canopic_jar');
+    const fr = propsGroup.getObjectByName('burial_dais_fr_canopic_jar');
+    if (!fl && !fr) return;
+    canopicJarsRefined = true;
+    const applyAlabasterShader = (mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
+      const cloned = mat.clone();
+      cloned.roughness = 0.56;
+      cloned.customProgramCacheKey = () => 'burial.canopic.alabasterVeins.v2';
+      cloned.onBeforeCompile = (shader) => {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vAlabPos;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlabPos = position;');
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vAlabPos;')
+          .replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+            {
+              // Banded Egyptian calcite/alabaster horizontal strata veining + warm honey depth + dark base contact skirt
+              float _y = vAlabPos.y;
+              float _w = abs( fract( _y * 13.0 + ( vAlabPos.x - vAlabPos.z ) * 2.6 ) * 2.0 - 1.0 );
+              float _v = abs( fract( _y * 29.0 - ( vAlabPos.x + vAlabPos.z ) * 4.0 ) * 2.0 - 1.0 );
+              vec3 _vein = mix( vec3( 0.48, 0.37, 0.25 ), vec3( 0.86, 0.76, 0.58 ), _w * 0.65 + _v * 0.35 );
+              float _baseAo = mix( 0.24, 1.0, smoothstep( 0.0, 0.16, _y ) );
+              diffuseColor.rgb *= _vein * _baseAo;
+            }`,
+          );
+      };
+      refinedPropMats.push(cloned);
+      return cloned;
+    };
+    for (const jar of [fl, fr]) {
+      if (!jar) continue;
+      jar.traverse((node) => {
+        const mesh = node as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        if (Array.isArray(mesh.material)) {
+          mesh.material = mesh.material.map((m) =>
+            m instanceof THREE.MeshStandardMaterial ? applyAlabasterShader(m) : m,
+          );
+        } else if (mesh.material instanceof THREE.MeshStandardMaterial) {
+          mesh.material = applyAlabasterShader(mesh.material);
+        }
+      });
+    }
+  };
+
   const update = (t: number): void => {
     lastTime = t;
+    refineDaisCanopicJars();
     applyFireState(t);
 
     if (isFiresLit) {
@@ -263,6 +319,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   const setFiresLit = (lit: boolean): void => {
     isFiresLit = lit;
+    refineDaisCanopicJars();
     applyFireState(lastTime);
   };
 
@@ -279,6 +336,15 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             builtChamber = loaded;
             hideBurialChamberStaging(built.meshes);
             group.add(loaded.group);
+            loaded.group.traverse((o) => {
+              if ((o as THREE.Mesh).isMesh) {
+                const prev = o.onBeforeRender;
+                o.onBeforeRender = (renderer, scene, camera, geometry, material, renderGroup) => {
+                  if (!canopicJarsRefined) refineDaisCanopicJars();
+                  prev.call(o, renderer, scene, camera, geometry, material, renderGroup);
+                };
+              }
+            });
             built.sarcophagusLid.add(loaded.lid);
             trenchFire = createBurialTrenchFire(seed);
             group.add(trenchFire.group);
@@ -354,6 +420,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   const dispose = (): void => {
     disposed = true;
+    for (const m of refinedPropMats) m.dispose();
+    refinedPropMats.length = 0;
     loadedMask?.dispose();
     loadedMask = null;
     builtChamber?.dispose();
