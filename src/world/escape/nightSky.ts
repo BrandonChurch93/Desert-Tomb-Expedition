@@ -104,27 +104,30 @@ export function createNightSkyDome(): THREE.Mesh {
         float h = clamp(d.y, 0.0, 1.0);
 
         // Deep midnight zenith -> indigo mid-sky -> cool slate-blue horizon
-        vec3 horizonCol = vec3(0.085, 0.145, 0.265);
-        vec3 midCol     = vec3(0.032, 0.068, 0.150);
-        vec3 zenithCol  = vec3(0.012, 0.026, 0.068);
+        vec3 horizonCol = vec3(0.058, 0.108, 0.215);
+        vec3 midCol     = vec3(0.018, 0.045, 0.115);
+        vec3 zenithCol  = vec3(0.008, 0.018, 0.050);
         vec3 col = mix(horizonCol, midCol, smoothstep(0.0, 0.24, h));
         col = mix(col, zenithCol, smoothstep(0.20, 0.78, h));
 
-        // Subtle warm-blue Milky Way diagonal arc crossing the s13b / s13b_walk sky
-        vec3 mwNormal = normalize(vec3(-0.66, 0.44, 0.608));
+        // Rich diagonal Milky Way arc crossing s13b's sky (upper-center to lower-right)
+        vec3 mwNormal = normalize(vec3(0.678, -0.646, -0.352));
         float distBand = abs(dot(d, mwNormal));
-        float band = exp(-distBand * distBand * 34.0) * smoothstep(0.02, 0.16, h);
-        // Modulate along the arc with cheap trig (zero loops) for cloud structure
-        float along = dot(d, normalize(vec3(0.55, 0.72, 0.42)));
-        float cloud = 0.62 + 0.38 * sin(along * 11.0 + d.x * 7.0) * cos(along * 6.5 - d.z * 5.0);
-        float core = exp(-pow(along - 0.55, 2.0) * 6.0);
-        vec3 mwCool = vec3(0.16, 0.24, 0.42);
-        vec3 mwWarm = vec3(0.30, 0.24, 0.22);
-        col += mix(mwCool, mwWarm, core * 0.55) * band * cloud * 0.48;
+        float band = exp(-distBand * distBand * 42.0) * smoothstep(0.015, 0.12, h);
+        float halo = exp(-distBand * distBand * 11.0) * smoothstep(0.01, 0.10, h);
+        // Modulate along the arc with cheap trig (zero loops) for luminous cloud knots
+        float along = dot(d, normalize(vec3(-0.525, -0.760, 0.384)));
+        float cloud = 0.58 + 0.42 * sin(along * 15.0 + d.x * 9.0) * cos(along * 8.5 - d.z * 7.0);
+        float knot = 0.65 + 0.35 * cos(along * 26.0 - d.y * 14.0);
+        float core = exp(-pow(along + 0.08, 2.0) * 14.0);
+        vec3 mwCool = vec3(0.18, 0.27, 0.48);
+        vec3 mwWarm = vec3(0.42, 0.31, 0.26);
+        col += mwCool * halo * 0.22;
+        col += mix(mwCool, mwWarm, core * 0.68) * band * cloud * knot * 0.78;
 
-        // Subtle dark dust lane near galactic center
-        float dust = exp(-pow(distBand - 0.025, 2.0) * 320.0) * core * smoothstep(0.05, 0.18, h);
-        col *= (1.0 - 0.32 * dust);
+        // Crisp dark dust rift down the Milky Way core
+        float dust = exp(-pow(distBand - 0.018, 2.0) * 520.0) * (0.45 + 0.55 * core) * smoothstep(0.03, 0.14, h);
+        col *= (1.0 - 0.44 * dust);
 
         // 1-bit triangular screen-space dither to eliminate 8-bit sky banding
         float dither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
@@ -150,29 +153,29 @@ export function createNightSkyDome(): THREE.Mesh {
  */
 export function createNightStarfieldPoints(seed = 1): THREE.Points {
   const rand = mulberry32((seed ^ 42913013) >>> 0);
-  const starCount = 3800;
+  const starCount = 8500;
   const positions = new Float32Array(starCount * 3);
   const colors = new Float32Array(starCount * 3);
   const sizes = new Float32Array(starCount);
   const radius = 184;
 
-  const mwNormal = new THREE.Vector3(-0.66, 0.44, 0.608).normalize();
+  const mwNormal = new THREE.Vector3(0.678, -0.646, -0.352).normalize();
   const dir = new THREE.Vector3();
 
   let idx = 0;
   while (idx < starCount) {
-    const inBand = idx < Math.floor(starCount * 0.42);
+    const inBand = idx < Math.floor(starCount * 0.52);
     const u = rand();
     const v = rand();
     const theta = u * Math.PI * 2;
-    // Bias slightly toward lower elevations (2..55 deg) where horizon cameras look.
-    const sinPhi = 0.035 + Math.pow(v, 1.35) * 0.965;
+    // Bias toward lower-to-mid elevations (2..45 deg) where horizon cameras look.
+    const sinPhi = 0.032 + Math.pow(v, 1.55) * 0.968;
     const cosPhi = Math.sqrt(Math.max(0, 1 - sinPhi * sinPhi));
     dir.set(Math.cos(theta) * cosPhi, sinPhi, Math.sin(theta) * cosPhi);
 
     if (inBand) {
       const bandDist = Math.abs(dir.dot(mwNormal));
-      if (bandDist > 0.18) continue;
+      if (bandDist > 0.15) continue;
     }
 
     positions[idx * 3] = dir.x * radius;
@@ -180,11 +183,11 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
     positions[idx * 3 + 2] = 30 + dir.z * radius;
 
     const mag = rand();
-    const size = mag > 0.97 ? 3.4 + rand() * 1.3 : mag > 0.85 ? 2.2 + rand() * 0.8 : 1.15 + rand() * 0.75;
+    const size = mag > 0.965 ? 3.5 + rand() * 1.4 : mag > 0.82 ? 2.2 + rand() * 0.85 : 1.15 + rand() * 0.75;
     sizes[idx] = size;
 
-    const brightness = (mag > 0.97 ? 1.0 : mag > 0.85 ? 0.84 : 0.42 + rand() * 0.34)
-      * THREE.MathUtils.smoothstep(dir.y, 0.03, 0.13);
+    const brightness = (mag > 0.965 ? 1.0 : mag > 0.82 ? 0.86 : 0.44 + rand() * 0.36)
+      * THREE.MathUtils.smoothstep(dir.y, 0.025, 0.11);
     const tint = rand();
     let r = 0.93;
     let g = 0.96;

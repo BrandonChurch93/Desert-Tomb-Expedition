@@ -449,9 +449,6 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   });
   materials.push(mistMat);
 
-  const mistGeo = new THREE.PlaneGeometry(5.8, 2.2);
-  geometries.push(mistGeo);
-
   // Two soft, non-stacking dusty collapse mist billows wrapping colossi bases & mound toe (SR4 13a)
   // Merged into one mesh to save 1 draw call on escape.s13a.
   const s13aMistPositions: Array<[number, number, number, number, number, number]> = [
@@ -473,18 +470,37 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   s13aMistMesh.name = 'escape_night_mist_s13a';
   group.add(s13aMistMesh);
 
-  const s13bMistPositions: Array<[number, number, number, number]> = [
-    [0.1, -0.68, 15.5, 1.45],
+  // Thin cool silver-blue moonlit ground mist drifting across the canyon mouth
+  // floor in s13b (3 soft wisps merged into 1 draw call).
+  const s13bMistMat = new THREE.MeshBasicMaterial({
+    color: 0xa4c0e6,
+    ...(mistTex ? { map: mistTex } : {}),
+    transparent: true,
+    opacity: 0.26,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  materials.push(s13bMistMat);
+
+  const s13bMistSpecs: Array<[number, number, number, number, number, number]> = [
+    [1.35, -0.78, 9.2, 1.10, 0.38, Math.PI + 0.14],
+    [-1.45, -0.82, 10.8, 1.18, 0.36, Math.PI - 0.12],
+    [0.05, -0.74, 14.2, 1.48, 0.44, Math.PI + 0.04],
   ];
-  for (let i = 0; i < s13bMistPositions.length; i++) {
-    const [lx, ly, lz, scale] = s13bMistPositions[i];
-    const m = new THREE.Mesh(mistGeo, mistMat);
-    m.name = `escape_night_mist_s13b_${i}`;
-    m.position.set(lx, ly, lz);
-    m.scale.set(scale, scale * 0.50, 1);
-    m.rotation.y = Math.PI;
-    s13bPivot.add(m);
+  const s13bMistParts: THREE.BufferGeometry[] = [];
+  for (const [lx, ly, lz, sx, sy, rotY] of s13bMistSpecs) {
+    const g = new THREE.PlaneGeometry(5.6, 2.0);
+    g.scale(sx, sy, 1);
+    g.rotateY(rotY);
+    g.translate(lx, ly, lz);
+    s13bMistParts.push(g);
   }
+  const s13bMistMerged = mergeIndexedGeometries(s13bMistParts);
+  for (const g of s13bMistParts) g.dispose();
+  geometries.push(s13bMistMerged);
+  const s13bMistMesh = new THREE.Mesh(s13bMistMerged, s13bMistMat);
+  s13bMistMesh.name = 'escape_night_mist_s13b_0';
+  s13bPivot.add(s13bMistMesh);
 
   // -------------------------------------------------------------------------
   // 4. Canyon-exit moonlit sand floor apron (Fix C: seals the foreground sky
