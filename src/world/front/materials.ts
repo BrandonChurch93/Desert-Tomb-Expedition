@@ -68,6 +68,18 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isSand ? '' : '\nv
       float colRelief = (1.0 - underAO) * (1.0 - sideAO) * (1.0 - pitDark)
                       * (0.96 + (nStone - 0.5) * 0.18 + (nPit - 0.5) * 0.14 + planeLit);
       stoneMod *= mix(1.0, clamp(colRelief, 0.42, 1.18), colMask);
+    } else if (abs(wx) > 2.00) {
+      // Fast 1-tap weathered sandstone strata, grain & inner-reveal AO on flanking pylon buttresses
+      float pylonMask = smoothstep(2.00, 2.22, abs(wx));
+      vec3 pn = vFrontWorldNormal;
+      vec2 pp = vec2(wx * 1.9 + wz * 2.2, wy * 5.1);
+      float nPylonBed = frontStoneNoise(pp);
+      float bedCrack = smoothstep(0.26, 0.06, nPylonBed) * 0.28;
+      float innerCornerAO = smoothstep(2.55, 2.05, abs(wx)) * smoothstep(0.95, 0.25, wz) * 0.20;
+      float batterLit = clamp(pn.y * 0.35 + pn.z * 0.30, 0.0, 1.0) * 0.10;
+      float pylonRelief = (1.0 - bedCrack) * (1.0 - innerCornerAO)
+                        * (0.96 + (nPylonBed - 0.5) * 0.28 + grainA * 0.09 + batterLit);
+      stoneMod *= mix(1.0, clamp(pylonRelief, 0.44, 1.16), pylonMask);
     }
     if (wy > 3.55) {
       float upperCliffMask = smoothstep(3.55, 3.90, wy);
