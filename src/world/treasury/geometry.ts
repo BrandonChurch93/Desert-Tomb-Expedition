@@ -770,39 +770,38 @@ export function buildTreasuryGeometry(
     tagMesh(new THREE.Mesh(rimGeom, materials.heroChestWood), 'treasury_hero_chest_rim_wood', 'prop'),
   );
 
-  // Draped folded linen lining hanging into all 4 square corners of the wooden chest cavity (S05)
+  // Draped folded linen cushion billowing softly above the rim under the golden scorpion (S05)
   const clothW = rimOuterX - rimThick * 2; // 0.444 m exact inner width
   const clothD = rimOuterZ - rimThick * 2; // 0.954 m exact inner length
-  const clothBaseY = -2.694;
+  const clothBaseY = -2.678;
   const clothSurfaceY = (lx: number, lz: number): { y: number; crease: number; cornerAO: number } => {
     const nx = Math.max(-1, Math.min(1, lx / (clothW * 0.5)));
     const nz = Math.max(-1, Math.min(1, lz / (clothD * 0.5)));
     const ax = Math.abs(nx);
     const az = Math.abs(nz);
-    // Concave draped cloth basin: hangs down in the interior and rises/tucks cleanly up the 4 inner walls
-    // into all 4 square corners (reads as draped cloth inside a wooden box, never a convex padded cushion)
-    const wallClimbX = ax > 0.72 ? Math.pow((ax - 0.72) / 0.28, 1.55) * 0.024 : 0;
-    const wallClimbZ = az > 0.78 ? Math.pow((az - 0.78) / 0.22, 1.55) * 0.024 : 0;
-    const wallClimb = Math.max(wallClimbX, wallClimbZ);
-    // Mitered corner crease: sharp diagonal fold tucking straight into each square corner
+    // Soft draped linen cushion: billows up across the chest opening above the front rim lip,
+    // with a gentle settled nest in the center for the scorpion and clean tucks into all 4 square corners
+    const cushionDom = Math.pow(Math.max(0, 1 - ax * ax * 0.88), 0.75) * Math.pow(Math.max(0, 1 - az * az * 0.82), 0.70);
+    const centerNest = Math.exp(-(nx * nx * 4.5 + nz * nz * 6.5)) * 0.018;
+    const cushionLift = cushionDom * 0.036 - centerNest;
+    // Tuck cleanly down into the 4 inner walls and square mitered corners
     const cornerDist = Math.abs(ax - az);
     const inCorner = ax > 0.62 && az > 0.62 ? ((ax - 0.62) / 0.38) * ((az - 0.62) / 0.38) : 0;
-    const miterCrease = inCorner * (Math.exp(-cornerDist * 14.0) * -0.015 + 0.008);
-    // Gravity sag across the open chest floor
-    const basinSag = -(1 - ax * ax * 0.75) * (1 - az * az * 0.65) * 0.026;
-    // Crisp organic diagonal & transverse folded linen pleats running into the corners (no round dents)
-    const diag1 = Math.sin(lx * 19.5 + lz * 10.5 + 0.35);
-    const diag2 = Math.sin(lz * 15.5 - lx * 14.0 - 0.65);
-    const cornerRad = Math.sin((ax - az) * 14.0) * inCorner * 0.006;
-    const pleatRidge = (1 - Math.abs(diag1)) * 0.012 + (1 - Math.abs(diag2)) * 0.009;
-    const softWave = Math.cos(lz * 6.8 + lx * 4.6) * 0.0055;
-    const edgeDamp = Math.max(0.22, 1 - Math.pow(Math.max(ax, az), 5) * 0.65);
+    const miterCrease = inCorner * (Math.exp(-cornerDist * 14.0) * -0.014 + 0.004);
+    const edgeTuck = -Math.pow(Math.max(ax, az), 4.0) * 0.018;
+    // Rich organic diagonal & transverse folded linen pleats running across the billowed cloth
+    const diag1 = Math.sin(lx * 18.5 + lz * 9.5 + 0.35);
+    const diag2 = Math.sin(lz * 14.5 - lx * 13.0 - 0.65);
+    const cornerRad = Math.sin((ax - az) * 14.0) * inCorner * 0.005;
+    const pleatRidge = (1 - Math.abs(diag1)) * 0.016 + (1 - Math.abs(diag2)) * 0.011;
+    const softWave = Math.cos(lz * 6.4 + lx * 4.8) * 0.007;
+    const edgeDamp = Math.max(0.18, 1 - Math.pow(Math.max(ax, az), 4.5) * 0.78);
     const foldH = (pleatRidge + softWave) * edgeDamp + cornerRad;
-    const y = wallClimb + miterCrease + basinSag + foldH;
-    // Deep AO along the inner wall crease and inside the 4 square mitered corners
-    const crease = Math.max(0.46, Math.min(1.0, 0.78 + foldH * 12.0));
-    const rimShade = 1.0 - Math.max(0, Math.max(ax, az) - 0.70) / 0.30 * 0.32;
-    const cornerAO = Math.max(0.32, rimShade * (1.0 - inCorner * 0.30));
+    const y = cushionLift + edgeTuck + miterCrease + foldH;
+    // Sculpted crease AO in the linen folds & along the inner wooden rim
+    const crease = Math.max(0.42, Math.min(1.0, 0.72 + (foldH + cushionLift * 0.4) * 11.5));
+    const rimShade = 1.0 - Math.max(0, Math.max(ax, az) - 0.68) / 0.32 * 0.38;
+    const cornerAO = Math.max(0.30, rimShade * (1.0 - inCorner * 0.30));
     return { y, crease, cornerAO };
   };
 
