@@ -100,6 +100,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   let disposed = false;
   let loadedHero: LoadedCampHeroUnit | null = null;
   let heroDoorSlab: THREE.Mesh | null = null;
+  const clonedHeroMaterials: THREE.Material[] = [];
   const REPLACED_STANDIN_NAMES = new Set([
     'front_sand_drifts',
     'front_entry_steps',
@@ -123,6 +124,17 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             heroDoorSlab = hero.meshesByName.get('front_door_slab_hero') ?? null;
             if (heroDoorSlab) {
               heroDoorSlab.position.y = built.entrySlab.position.y;
+            }
+            const heroLooseRocks = hero.meshesByName.get('front_loose_rocks_hero') ?? null;
+            if (heroLooseRocks) {
+              const orig = heroLooseRocks.material;
+              if (orig instanceof THREE.MeshStandardMaterial) {
+                const rockMat = orig.clone();
+                rockMat.color.setHex(0x6b4e3e);
+                rockMat.roughness = Math.max(rockMat.roughness, 0.92);
+                clonedHeroMaterials.push(rockMat);
+                heroLooseRocks.material = rockMat;
+              }
             }
             group.traverse((obj) => {
               if (
@@ -170,6 +182,8 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     update,
     dispose: () => {
       disposed = true;
+      for (const m of clonedHeroMaterials) m.dispose();
+      clonedHeroMaterials.length = 0;
       loadedHero?.dispose();
       for (const d of built.disposables) d.dispose();
       materials.dispose();

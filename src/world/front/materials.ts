@@ -12,7 +12,7 @@ export interface FrontMaterials {
   readonly layeredRedCliff: THREE.MeshLambertMaterial;
   readonly canyonRock: THREE.MeshBasicMaterial;
   readonly looseBoulderRock: THREE.MeshStandardMaterial;
-  readonly rippledSand: THREE.MeshStandardMaterial;
+  readonly rippledSand: THREE.MeshLambertMaterial;
   readonly agedBronze: THREE.MeshStandardMaterial;
   readonly sandWisp: THREE.MeshBasicMaterial;
   readonly dispose: () => void;
@@ -80,15 +80,12 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     metalness: 0.03,
   });
 
-  const rippledSand = new THREE.MeshStandardMaterial({
+  // Matte golden-tan wind-rippled desert sand with baked canyon-shadow vertex colors
+  const rippledSand = new THREE.MeshLambertMaterial({
     name: 'front_rippled_sand',
     map: atlas.rippledSand.map,
-    roughnessMap: atlas.rippledSand.roughnessMap,
-    bumpMap: atlas.rippledSand.bumpMap,
-    bumpScale: 0.055,
-    color: 0xe3b17e,
-    roughness: 0.9,
-    metalness: 0.0,
+    color: 0xffffff,
+    vertexColors: true,
   });
 
   const agedBronze = new THREE.MeshStandardMaterial({

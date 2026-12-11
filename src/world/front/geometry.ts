@@ -242,25 +242,46 @@ function buildGroundAndDrifts(
   const sandParts: GeometryPart[] = [];
 
   // 1. Straight canyon & court floor (exact layout bounds: [0, -1.35, 11.0], [7.0, 0.3, 22.0])
+  // Sits cleanly below front_sand_drifts_hero (minY=-1.27) for z <= 17.5 so zero orange/tan patchwork or z-fighting,
+  // then rises smoothly to y = -1.195 across z = 17.5..22.0 to meet the bent canyon floor seamlessly.
   const straightFloor = new THREE.BoxGeometry(
     FRONT_SOLIDS.canyonCourtGround.size[0],
     FRONT_SOLIDS.canyonCourtGround.size[1],
     FRONT_SOLIDS.canyonCourtGround.size[2],
-    Math.max(4, Math.floor(segs / 2)),
+    Math.max(6, Math.floor(segs / 2)),
     1,
-    segs,
+    Math.max(16, segs),
   );
-  // Subtle sand undulation on interior top vertices (edges pinned so bounds remain exact)
   const sfPos = straightFloor.attributes.position as THREE.BufferAttribute;
+  const sfUv = straightFloor.attributes.uv as THREE.BufferAttribute;
+  const sfCols = new Float32Array(sfPos.count * 3);
+  const sfCenterZ = FRONT_SOLIDS.canyonCourtGround.centre[2];
   for (let i = 0; i < sfPos.count; i++) {
     const x = sfPos.getX(i);
     const y = sfPos.getY(i);
     const z = sfPos.getZ(i);
-    if (y > 0 && Math.abs(x) < 3.2 && Math.abs(z) < 10.6) {
-      const ripple = Math.sin(z * 0.85 + p0) * 0.035 + Math.cos(x * 1.1 + z * 0.4 + p1) * 0.02;
-      sfPos.setY(i, y + ripple);
+    const wz = z + sfCenterZ;
+    if (y > 0) {
+      // Smoothly transition from -1.285 under front_sand_drifts_hero (z <= 17.4) to -1.195 in the back canyon (z >= 18.4)
+      const tailT = Math.max(0, Math.min(1, (wz - 17.4) / 1.0));
+      const baseTopLocal = 0.065 + tailT * 0.088; // world y: -1.285 -> -1.197
+      const ripple =
+        Math.abs(x) < 3.2 && wz > 17.8 && wz < 21.8
+          ? Math.sin(wz * 0.95 + p0) * 0.02 + Math.cos(x * 1.1 + wz * 0.4 + p1) * 0.012
+          : 0;
+      sfPos.setY(i, baseTopLocal + ripple);
     }
+    // World-space UVs so sand ripples never stretch across the 22 m span
+    sfUv.setXY(i, x / 2.6, wz / 2.6);
+    // Subtle canyon-shadow vertex colors: darker in narrow slot (z=10..22), wall-edge AO
+    const wallAo = 1.0 - Math.min(0.28, Math.max(0, Math.abs(x) - 0.65) * 0.22);
+    const canyonShade = wz < 9.0 ? 0.96 : wz < 20.5 ? 0.68 : 0.68 + ((wz - 20.5) / 3.5) * 0.14;
+    const s = canyonShade * wallAo;
+    sfCols[i * 3] = s * 1.02;
+    sfCols[i * 3 + 1] = s * 0.97;
+    sfCols[i * 3 + 2] = s * 0.9;
   }
+  straightFloor.setAttribute('color', new THREE.BufferAttribute(sfCols, 3));
   straightFloor.computeVertexNormals();
   sandParts.push({
     geometry: straightFloor,
@@ -276,10 +297,27 @@ function buildGroundAndDrifts(
     FRONT_SOLIDS.canyonBentGround.size[0],
     FRONT_SOLIDS.canyonBentGround.size[1],
     FRONT_SOLIDS.canyonBentGround.size[2],
-    4,
+    6,
     1,
-    Math.max(6, Math.floor(segs / 2)),
+    Math.max(8, Math.floor(segs / 2)),
   );
+  const bfPos = bentFloor.attributes.position as THREE.BufferAttribute;
+  const bfUv = bentFloor.attributes.uv as THREE.BufferAttribute;
+  const bfCols = new Float32Array(bfPos.count * 3);
+  for (let i = 0; i < bfPos.count; i++) {
+    const x = bfPos.getX(i);
+    const z = bfPos.getZ(i);
+    bfUv.setXY(i, x / 2.6, z / 2.6);
+    // Gradually warms & brightens toward the sunlit canyon mouth (+z_local)
+    const mouthT = Math.max(0, Math.min(1, (z + 4.25) / 8.5));
+    const wallAo = 1.0 - Math.min(0.28, Math.max(0, Math.abs(x) - 0.65) * 0.22);
+    const s = (0.68 + mouthT * 0.26) * wallAo;
+    bfCols[i * 3] = s * 1.04;
+    bfCols[i * 3 + 1] = s * 0.96;
+    bfCols[i * 3 + 2] = s * 0.88;
+  }
+  bentFloor.setAttribute('color', new THREE.BufferAttribute(bfCols, 3));
+  bentFloor.computeVertexNormals();
   sandParts.push({
     geometry: bentFloor,
     matrix: makeTransform(
@@ -299,7 +337,7 @@ function buildGroundAndDrifts(
     'floor',
   );
   groundMesh.name = 'front_canyon_court_ground';
-  groundMesh.receiveShadow = true;
+  groundMesh.receiveShadow = false;
 
   // 3. Wind-blown sand drifts (tilted ramp up to threshold + high right drift burying right guardian)
   const driftParts: GeometryPart[] = [];
@@ -714,54 +752,67 @@ function buildCliffAndCanyonWalls(
     ];
   };
 
-  // Straight slot canyon walls (z = 6.4..22.6, keeping player corridor |x| >= 1.38 clear at y ∈ [-1.2, 2.5])
+  // Straight slot canyon walls (z = 6.4..23.0, sitting at |x| ≈ 1.18 in front of camp's 1.25 m cliffs
+  // while keeping walker corridor |x| >= 1.07 clear at y ∈ [-1.2, 2.4])
   for (const side of [-1, 1] as const) {
     canyonParts.push({
       geometry: buildSculptedWallSheet({
         zStart: 6.4,
-        zEnd: 22.6,
+        zEnd: 23.0,
         yMin: -1.8,
         yMax: 20.0,
-        segsZ: 16,
+        segsZ: 18,
         segsY: 12,
         side,
         baseXFn: (z, y) => {
-          // Gently flares from ±1.56 in the narrow canyon (z >= 9.6) to ±2.02 at the court opening (z = 6.4)
-          const mouthFlare = z < 9.6 ? ((9.6 - z) / 3.2) * 0.44 : 0;
-          const pinch = z >= 9.6 ? Math.sin(((z - 9.6) / 13.0) * Math.PI) * 0.12 : 0;
-          const upperLean = Math.max(0, (y - 2.4) * 0.048);
-          const halfW = Math.max(1.38, 1.62 + mouthFlare - pinch - upperLean);
+          // Smoothly flares from ±1.19 in the narrow slot (z >= 10.0) to ±2.02 at the court opening (z = 6.4)
+          const mouthFlare = z < 10.0 ? ((10.0 - z) / 3.6) * 0.83 : 0;
+          const upperLean = Math.max(0, (y - 2.4) * 0.038);
+          const minHalfW = y <= 2.4 ? 1.12 : 1.02;
+          const halfW = Math.max(minHalfW, 1.19 + mouthFlare - upperLean);
           return side * halfW;
         },
-        cragAmp: 0.24,
+        cragAmp: 0.14,
         seedPhase: side === -1 ? pLeft + 3.1 : pRight + 5.3,
         shadeFn: canyonShade(side),
-        uvScale: 3.6,
+        uvScale: 3.4,
       }),
     });
   }
 
-  // Bent canyon leg (8.5 m long at 35° turn about +y, centred near [2.065, -1.2, 24.949])
+  // Bent canyon leg (35° turn about +y, centred near [2.065, -1.2, 24.949])
+  // Placed at local |x| ≈ 1.16 (in front of camp's 1.25 m bent cliffs) so front-back-rough shows crisp sculpted
+  // canyon rock catching warm sunset bounce near the mouth instead of stretched blurry orange walls.
   const bendRad = FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD;
-  const bentLen = FRONT_SOLIDS.canyonBentGround.size[2] + 1.8;
+  const bentLen = FRONT_SOLIDS.canyonBentGround.size[2] + 3.2;
   for (const side of [-1, 1] as const) {
     const localWall = buildSculptedWallSheet({
       zStart: -bentLen * 0.5,
       zEnd: bentLen * 0.5,
       yMin: -1.8,
       yMax: 20.0,
-      segsZ: 10,
+      segsZ: 12,
       segsY: 10,
       side,
-      baseXFn: (_z, y) => side * Math.max(1.38, 1.58 - Math.max(0, (y - 2.6) * 0.04)),
-      cragAmp: 0.24,
-      seedPhase: side === -1 ? pLeft + 7.7 : pRight + 9.1,
-      shadeFn: (_x, y, _z, crag) => {
-        const topLight = Math.max(0, (y - 5.0) / 14.0) * 0.3;
-        const v = 0.18 + (crag * 0.5 + 0.5) * 0.2 + topLight;
-        return [v * 1.15, v * 0.68, v * 0.5];
+      baseXFn: (_z, y) => {
+        const minHalfW = y <= 2.4 ? 1.1 : 1.0;
+        return side * Math.max(minHalfW, 1.16 - Math.max(0, (y - 2.6) * 0.032));
       },
-      uvScale: 3.6,
+      cragAmp: 0.12,
+      seedPhase: side === -1 ? pLeft + 7.7 : pRight + 9.1,
+      shadeFn: (_x, y, zLocal, crag) => {
+        // Warm sunset bounce rises smoothly toward the canyon mouth (+zLocal) and high cliff rim (+y)
+        const mouthGlow = Math.max(0, Math.min(1, (zLocal + bentLen * 0.45) / bentLen));
+        const topLight = Math.max(0, (y - 4.0) / 15.0) * 0.22;
+        const base = 0.11 + (crag * 0.5 + 0.5) * 0.13 + mouthGlow * 0.24 + topLight;
+        const warm = side === -1 ? 1.16 : 0.96;
+        return [
+          Math.min(0.76, base * 1.24 * warm),
+          Math.min(0.56, base * 0.74 * warm),
+          Math.min(0.42, base * 0.52 * warm),
+        ];
+      },
+      uvScale: 3.2,
     });
     canyonParts.push({
       geometry: localWall,

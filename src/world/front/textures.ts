@@ -239,21 +239,21 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
   });
 
   // 4. Rippled desert sand (canyon floor, court, tilted drift, high right drift)
-  const rippledSand = buildPbrSet(size, size, 6, 6, (u, v, out) => {
+  // Warm golden-ochre desert sand matching S02 and front_sand_drifts_hero (world-space UVs at repeat 1,1).
+  const rippledSand = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const drift = fbmTiled(seed, hSand, u, v, 4);
-    const ripplePhase = (v * 18 + u * 2.5 + drift * 1.4) * Math.PI * 2;
-    // Asymmetric wind-ripple profile (steeper leeward slope)
-    const ripple = Math.sin(ripplePhase) * 0.35 + Math.sin(ripplePhase * 2 + 0.6) * 0.12 + 0.5;
-    const sparkle = tiledNoise2D(seed, hSand ^ 0x7777, u, v, 32);
-    const pebble = sparkle > 0.94 ? 1 : 0;
+    const ripplePhase = (v * 14 + u * 2.0 + drift * 1.3) * Math.PI * 2;
+    const ripple = Math.sin(ripplePhase) * 0.3 + Math.sin(ripplePhase * 2 + 0.6) * 0.1 + 0.5;
+    const grain = tiledNoise2D(seed, hSand ^ 0x7777, u, v, 32);
+    const pebble = grain > 0.94 ? 1 : 0;
 
-    const shade = 0.8 + ripple * 0.18 + drift * 0.08 - pebble * 0.18;
-    out[0] = 212 * shade;
-    out[1] = 158 * shade;
-    out[2] = 104 * shade;
+    const shade = 0.84 + ripple * 0.14 + drift * 0.08 - pebble * 0.16;
+    out[0] = 216 * shade;
+    out[1] = 188 * shade;
+    out[2] = 142 * shade;
     return {
-      roughness: Math.min(0.96, 0.86 + (1 - ripple) * 0.08),
-      height: Math.max(0.05, Math.min(0.95, 0.3 + ripple * 0.55 + pebble * 0.15)),
+      roughness: Math.min(0.96, 0.88 + (1 - ripple) * 0.07),
+      height: Math.max(0.05, Math.min(0.95, 0.3 + ripple * 0.5 + pebble * 0.15)),
     };
   });
 
