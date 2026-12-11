@@ -321,6 +321,125 @@ interface SavedHorizonMaterial {
   roughness: number;
 }
 
+interface SavedHorizonNormals {
+  geo: THREE.BufferGeometry;
+  origNormals: THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
+  smoothNormals: THREE.BufferAttribute;
+  applied: boolean;
+}
+
+/**
+ * Computes position-welded, area-weighted smooth vertex normals with one gentle
+ * adjacency smoothing pass so low-poly distant mesas shade smoothly under
+ * grazing night moonlight instead of showing hard triangular crease facets.
+ */
+function computeWeldedSmoothNormals(geo: THREE.BufferGeometry): THREE.BufferAttribute | null {
+  const pos = geo.getAttribute('position');
+  if (!pos || pos.count < 3) return null;
+
+  const vertCount = pos.count;
+  const keyToBucket = new Map<string, number>();
+  const vertBucket = new Int32Array(vertCount);
+  const bx: number[] = [];
+  const by: number[] = [];
+  const bz: number[] = [];
+
+  for (let i = 0; i < vertCount; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const key = `${Math.round(x * 200)},${Math.round(y * 200)},${Math.round(z * 200)}`;
+    let b = keyToBucket.get(key);
+    if (b === undefined) {
+      b = bx.length;
+      keyToBucket.set(key, b);
+      bx.push(0);
+      by.push(0);
+      bz.push(0);
+    }
+    vertBucket[i] = b;
+  }
+
+  const bucketCount = bx.length;
+  const adj: Set<number>[] = Array.from({ length: bucketCount }, () => new Set<number>());
+  const index = geo.getIndex();
+  const triCount = index ? Math.floor(index.count / 3) : Math.floor(vertCount / 3);
+
+  const ax = new THREE.Vector3();
+  const bVec = new THREE.Vector3();
+  const cx = new THREE.Vector3();
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+  const fn = new THREE.Vector3();
+
+  for (let t = 0; t < triCount; t++) {
+    const i0 = index ? index.getX(t * 3) : t * 3;
+    const i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+    const i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+    ax.fromBufferAttribute(pos, i0);
+    bVec.fromBufferAttribute(pos, i1);
+    cx.fromBufferAttribute(pos, i2);
+    e1.subVectors(bVec, ax);
+    e2.subVectors(cx, ax);
+    fn.crossVectors(e1, e2); // area-weighted face normal
+
+    const b0 = vertBucket[i0];
+    const b1 = vertBucket[i1];
+    const b2 = vertBucket[i2];
+    bx[b0] += fn.x; by[b0] += fn.y; bz[b0] += fn.z;
+    bx[b1] += fn.x; by[b1] += fn.y; bz[b1] += fn.z;
+    bx[b2] += fn.x; by[b2] += fn.y; bz[b2] += fn.z;
+
+    if (b0 !== b1) { adj[b0].add(b1); adj[b1].add(b0); }
+    if (b1 !== b2) { adj[b1].add(b2); adj[b2].add(b1); }
+    if (b2 !== b0) { adj[b2].add(b0); adj[b0].add(b2); }
+  }
+
+  // Normalize welded normals
+  for (let b = 0; b < bucketCount; b++) {
+    const len = Math.hypot(bx[b], by[b], bz[b]) || 1;
+    bx[b] /= len;
+    by[b] /= len;
+    bz[b] /= len;
+  }
+
+  // Two gentle adjacency smoothing passes to eliminate low-poly diagonal facets on distant mesas
+  let curX = Float32Array.from(bx);
+  let curY = Float32Array.from(by);
+  let curZ = Float32Array.from(bz);
+  for (let pass = 0; pass < 2; pass++) {
+    const nxtX = new Float32Array(bucketCount);
+    const nxtY = new Float32Array(bucketCount);
+    const nxtZ = new Float32Array(bucketCount);
+    for (let b = 0; b < bucketCount; b++) {
+      let sx = curX[b] * 1.4;
+      let sy = curY[b] * 1.4;
+      let sz = curZ[b] * 1.4;
+      for (const nb of adj[b]) {
+        sx += curX[nb] * 0.45;
+        sy += curY[nb] * 0.45;
+        sz += curZ[nb] * 0.45;
+      }
+      const len = Math.hypot(sx, sy, sz) || 1;
+      nxtX[b] = sx / len;
+      nxtY[b] = sy / len;
+      nxtZ[b] = sz / len;
+    }
+    curX = nxtX;
+    curY = nxtY;
+    curZ = nxtZ;
+  }
+
+  const out = new Float32Array(vertCount * 3);
+  for (let i = 0; i < vertCount; i++) {
+    const b = vertBucket[i];
+    out[i * 3] = curX[b];
+    out[i * 3 + 1] = curY[b];
+    out[i * 3 + 2] = curZ[b];
+  }
+  return new THREE.BufferAttribute(out, 3);
+}
+
 interface SavedSceneState {
   scene: THREE.Scene;
   background: THREE.Color | THREE.Texture | THREE.CubeTexture | null;
@@ -339,6 +458,7 @@ interface SavedSceneState {
   lampColor: THREE.Color | null;
   savedGroundColors: SavedMaterialColor[];
   savedHorizonMats: SavedHorizonMaterial[];
+  savedHorizonNormals: SavedHorizonNormals[];
 }
 
 function findAncestorScene(obj: THREE.Object3D): THREE.Scene | null {
@@ -450,6 +570,7 @@ export class EscapeNightAtmosphereController {
         lampColor: lampLight ? lampLight.color.clone() : null,
         savedGroundColors,
         savedHorizonMats: [],
+        savedHorizonNormals: [],
       };
     }
 
@@ -459,8 +580,24 @@ export class EscapeNightAtmosphereController {
       const horizonObj = scene.getObjectByName('exterior_desert_horizon');
       if (horizonObj) {
         const seenHorizon = new Set<THREE.MeshStandardMaterial>();
+        const seenGeos = new Set<THREE.BufferGeometry>();
         horizonObj.traverse((node) => {
           if (!(node instanceof THREE.Mesh)) return;
+          if (node.geometry instanceof THREE.BufferGeometry && !seenGeos.has(node.geometry)) {
+            seenGeos.add(node.geometry);
+            const origNormals = node.geometry.getAttribute('normal');
+            if (origNormals) {
+              const smoothNormals = computeWeldedSmoothNormals(node.geometry);
+              if (smoothNormals) {
+                s.savedHorizonNormals.push({
+                  geo: node.geometry,
+                  origNormals,
+                  smoothNormals,
+                  applied: false,
+                });
+              }
+            }
+          }
           const mats = Array.isArray(node.material) ? node.material : [node.material];
           for (const m of mats) {
             if (m instanceof THREE.MeshStandardMaterial && !seenHorizon.has(m)) {
@@ -558,10 +695,16 @@ export class EscapeNightAtmosphereController {
     for (const entry of s.savedHorizonMats) {
       entry.mat.color.lerpColors(entry.color, this.tmpNightHorizonColor, blend);
       entry.mat.normalScale.set(
-        entry.normalScale.x + (0.14 - entry.normalScale.x) * blend,
-        entry.normalScale.y + (0.14 - entry.normalScale.y) * blend,
+        entry.normalScale.x + (0.09 - entry.normalScale.x) * blend,
+        entry.normalScale.y + (0.09 - entry.normalScale.y) * blend,
       );
       entry.mat.roughness = entry.roughness + (0.95 - entry.roughness) * blend;
+    }
+    for (const entry of s.savedHorizonNormals) {
+      if (!entry.applied) {
+        entry.geo.setAttribute('normal', entry.smoothNormals);
+        entry.applied = true;
+      }
     }
 
     if (s.sunLight && s.sunIntensity !== null) {
@@ -613,6 +756,12 @@ export class EscapeNightAtmosphereController {
       entry.mat.color.copy(entry.color);
       entry.mat.normalScale.copy(entry.normalScale);
       entry.mat.roughness = entry.roughness;
+    }
+    for (const entry of s.savedHorizonNormals) {
+      if (entry.applied) {
+        entry.geo.setAttribute('normal', entry.origNormals);
+        entry.applied = false;
+      }
     }
     if (s.sunLight && s.sunIntensity !== null) {
       s.sunLight.intensity = s.sunIntensity;
