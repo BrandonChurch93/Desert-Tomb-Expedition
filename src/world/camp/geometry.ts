@@ -1407,24 +1407,40 @@ export function buildMapTableAndPropsGeometry(
     matrix: makeTransform(lx + 0.062, lampBaseY + 0.062, lz),
   });
 
-  // Flared hourglass glass chimney around the flame (S01 classic oil lamp profile)
+  // Flared hourglass glass chimney around the flame (SR1 01 tall classic oil lamp silhouette)
   const chimneyPoints = [
-    new THREE.Vector2(0.031, 0.0),
-    new THREE.Vector2(0.044, 0.034),
-    new THREE.Vector2(0.047, 0.065),
-    new THREE.Vector2(0.035, 0.105),
-    new THREE.Vector2(0.024, 0.145),
-    new THREE.Vector2(0.023, 0.178),
-    new THREE.Vector2(0.027, 0.195),
+    new THREE.Vector2(0.032, 0.0),
+    new THREE.Vector2(0.049, 0.042),
+    new THREE.Vector2(0.053, 0.082),
+    new THREE.Vector2(0.042, 0.125),
+    new THREE.Vector2(0.026, 0.172),
+    new THREE.Vector2(0.025, 0.216),
+    new THREE.Vector2(0.03, 0.24),
   ];
   glassParts.push({
     geometry: new THREE.LatheGeometry(chimneyPoints, segs),
-    matrix: makeTransform(lx, lampBaseY + 0.118, lz),
+    matrix: makeTransform(lx, lampBaseY + 0.116, lz),
   });
 
-  // Separate inner & outer flame meshes centred at local origin (placed at CAMP_OIL_LAMP.firePoint in index.ts)
-  const flameCore = new THREE.ConeGeometry(0.012, 0.042, 8);
-  const flameOuter = new THREE.ConeGeometry(0.02, 0.064, 8);
+  // Sculpted glowing teardrop inner & outer flame meshes nestled inside the chimney belly
+  const corePts = [
+    new THREE.Vector2(0.0, -0.072),
+    new THREE.Vector2(0.016, -0.062),
+    new THREE.Vector2(0.021, -0.045),
+    new THREE.Vector2(0.015, -0.024),
+    new THREE.Vector2(0.006, -0.008),
+    new THREE.Vector2(0.0, 0.002),
+  ];
+  const outerPts = [
+    new THREE.Vector2(0.0, -0.095),
+    new THREE.Vector2(0.029, -0.08),
+    new THREE.Vector2(0.036, -0.056),
+    new THREE.Vector2(0.027, -0.028),
+    new THREE.Vector2(0.012, -0.004),
+    new THREE.Vector2(0.0, 0.012),
+  ];
+  const flameCore = new THREE.LatheGeometry(corePts, 10);
+  const flameOuter = new THREE.LatheGeometry(outerPts, 10);
 
   return {
     tableWood: mergeGeometryParts(woodParts),

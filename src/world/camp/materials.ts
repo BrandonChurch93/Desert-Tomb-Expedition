@@ -418,28 +418,29 @@ if (rearMask > 0.001) {
 
   const lampGlass = new THREE.MeshStandardMaterial({
     name: 'camp_lamp_glass',
-    color: 0xc89a64,
-    emissive: 0x5c2e08,
-    emissiveIntensity: 0.16,
-    roughness: 0.06,
-    metalness: 0.12,
+    color: 0xd89038,
+    emissive: 0xc45e0a,
+    emissiveIntensity: 0.58,
+    roughness: 0.08,
+    metalness: 0.14,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.44,
     depthWrite: false,
     side: THREE.FrontSide,
   });
 
   const flameCore = new THREE.MeshBasicMaterial({
     name: 'camp_flame_core',
-    color: 0xfff8de,
+    color: 0xfffef2,
   });
 
   const flameOuter = new THREE.MeshBasicMaterial({
     name: 'camp_flame_outer',
-    color: 0xff8c24,
+    color: 0xff9a28,
     transparent: true,
-    opacity: 0.78,
+    opacity: 0.72,
     depthWrite: false,
+    blending: THREE.AdditiveBlending,
   });
 
   // Wide, wind-streaked golden desert sand-drift veil texture (fades smoothly to zero at all edges — never a round smoke puff)
