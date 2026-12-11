@@ -147,8 +147,8 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         roughness: 1.0,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.22,
-        envMapIntensity: 0.22,
+        specularIntensity: 0.42,
+        envMapIntensity: 0.28,
         sheen: 0.04,
         sheenRoughness: 0.78,
         sheenColor: new THREE.Color('#c8a48c'),
@@ -525,6 +525,54 @@ function applyWristCuffOcclusion(
             r *= 1.0 + 0.42 * edgeScatter;
             g *= 1.0 + 0.08 * edgeScatter;
             b *= 1.0 - 0.34 * edgeScatter;
+          }
+        }
+      } else if (side === 'right' && nrm) {
+        // Q3 Trial 33 (Gap 3b): tighter contact occlusion where the right-hand fingertips & thumb press onto the pry-bar wrap,
+        // plus inter-finger & palmar joint crease shadowing while keeping dorsal nail plates cleanly lit for daylight catchlights.
+        const skinIdx = geometry.getAttribute('skinIndex');
+        const skinWt = geometry.getAttribute('skinWeight');
+        if (skinIdx && skinWt) {
+          let wT2 = 0, wT3 = 0, wF1 = 0, wF2 = 0, wF3 = 0;
+          for (let k = 0; k < 4; k++) {
+            const ji = Math.round(
+              k === 0 ? skinIdx.getX(i) : k === 1 ? skinIdx.getY(i) : k === 2 ? skinIdx.getZ(i) : skinIdx.getW(i),
+            );
+            const w =
+              k === 0 ? skinWt.getX(i) : k === 1 ? skinWt.getY(i) : k === 2 ? skinWt.getZ(i) : skinWt.getW(i);
+            if (ji === 3) wT2 += w;
+            else if (ji === 4) wT3 += w;
+            else if (ji === 5 || ji === 8 || ji === 11 || ji === 14) wF1 += w;
+            else if (ji === 6 || ji === 9 || ji === 12 || ji === 15) wF2 += w;
+            else if (ji === 7 || ji === 10 || ji === 13 || ji === 16) wF3 += w;
+          }
+          const wDigits = wT2 + wT3 + wF1 + wF2 + wF3;
+          if (wDigits > 0.04) {
+            const nx = nrm.getX(i);
+            const ny = nrm.getY(i);
+            const nz = nrm.getZ(i);
+            const smooth01 = (v: number): number => {
+              const c = Math.max(0, Math.min(1, v));
+              return c * c * (3 - 2 * c);
+            };
+            // Palmar & distal tip pad facing directly into the pry-bar wrap (visible rim where fingertips press into the bar)
+            const palmar = smooth01((-ny * 0.72 - nz * 0.62 + 0.30) / 0.88);
+            const tipRim = smooth01((-nz * 0.85 - ny * 0.35 + 0.22) / 0.82);
+            const tipPad = Math.min(1, wF3 * 1.25 + wF2 * 0.38) * Math.max(palmar, tipRim * 0.85);
+            // Inner thumb pad & distal tip pressing onto the upper pry-bar shaft
+            const thumbIn = smooth01((-ny * 0.68 + nx * 0.52 - nz * 0.30 + 0.24) / 0.88);
+            const thumbPad = Math.min(1, wT3 * 1.22 + wT2 * 0.36) * thumbIn;
+            // Tight contact crevices between adjacent curled fingers on the bar
+            const lateral = smooth01((Math.abs(nx) - 0.26) / 0.52);
+            const interFinger = (wF1 * 0.34 + wF2 * 0.68 + wF3 * 0.95) * lateral * (0.45 + 0.55 * palmar);
+            // Palmar knuckle flexion creases
+            const jointFold = Math.min(1, 4 * wF1 * wF2 + 4 * wF2 * wF3) * (0.30 + 0.70 * palmar);
+            // Protect dorsal fingernail plates (ny > 0.45) from contact darkening so daylight nail catchlights stay crisp
+            const dorsalKeep = 1.0 - smooth01((ny - 0.38) / 0.34);
+            const contactAO = Math.min(0.76, (tipPad * 0.68 + thumbPad * 0.56 + interFinger * 0.38 + jointFold * 0.30) * dorsalKeep);
+            r *= 1.0 - contactAO * 0.86;
+            g *= 1.0 - contactAO * 0.95;
+            b *= 1.0 - contactAO * 1.00;
           }
         }
       }
