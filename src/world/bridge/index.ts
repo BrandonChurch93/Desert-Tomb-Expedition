@@ -479,9 +479,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   if (!(rawMat instanceof THREE.MeshStandardMaterial) || seenBkMats.has(rawMat)) continue;
                   seenBkMats.add(rawMat);
                   const mat = rawMat.clone();
-                  mat.envMap = envMap;
-                  const baseIntensity = 0.04;
-                  mat.envMapIntensity = baseIntensity * lastFireFactor;
+                  // Matte roughness=0.96 stone had negligible 0.04 envMapIntensity; omit PMREM cubeUV sampling to save fragment cost
+                  mat.envMap = null;
+                  mat.envMapIntensity = 0;
                   // Cooler dusty weathered ancient sandstone with strong multi-scale mottling, soot & mineral variation
                   // (matches S06's dusty rough-hewn sandstone masonry instead of uniform warm-tan brick wallpaper)
                   mat.color.setHex(0x9eaab6);
@@ -638,7 +638,6 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   } else {
                     mesh.material = mat;
                   }
-                  bkEnvEntries.push({ mat, baseIntensity });
                 }
               });
             }
