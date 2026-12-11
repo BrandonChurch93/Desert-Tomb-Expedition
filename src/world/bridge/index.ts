@@ -626,20 +626,21 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         }
                         // Horizontal pit-wall strata light catch fading into warm-to-cool chasm mist below the deck (0 extra draw calls)
                         if (vBridgeWorldPos.y < -3.45) {
-                          float rimBand = smoothstep(-4.65, -3.55, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.55, -3.45, vBridgeWorldPos.y));
+                          float rimBand = smoothstep(-4.80, -3.55, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.55, -3.45, vBridgeWorldPos.y));
                           float chasmInterior = 1.0 - smoothstep(-57.6, -55.8, vBridgeWorldPos.z);
-                          float farFireWarmth = 0.45 + 0.55 * (1.0 - smoothstep(-63.5, -58.0, vBridgeWorldPos.z));
-                          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.14, 0.095, 0.058) * rimBand * farFireWarmth * (0.45 + 0.55 * chasmInterior);
-                          // Subtle horizontal strata ledges catching faint firelight and fading smoothly into the chasm mist
-                          float strataDepth = (1.0 - smoothstep(-3.95, -3.55, vBridgeWorldPos.y)) * smoothstep(-5.85, -3.95, vBridgeWorldPos.y);
-                          float coolShift = 1.0 - smoothstep(-5.65, -3.80, vBridgeWorldPos.y);
-                          vec3 strataGlow = mix(vec3(0.013, 0.009, 0.006), vec3(0.003, 0.005, 0.008), coolShift);
-                          totalEmissiveRadiance += strataGlow * pitStrataBand * strataDepth * chasmInterior * (0.60 + 0.40 * farFireWarmth);
-                          // Subtle velvety warm-to-cool chasm mist hanging below the bridge deck, fading into deep abyss below y = -6.2
-                          float mistDepth = (1.0 - smoothstep(-4.45, -3.70, vBridgeWorldPos.y)) * smoothstep(-6.35, -4.65, vBridgeWorldPos.y);
-                          float mistWisp = 0.58 + 0.42 * (macroPatch * 0.65 + grimeStreak * 0.35);
-                          vec3 mistCol = mix(vec3(0.008, 0.006, 0.005), vec3(0.003, 0.005, 0.009), coolShift);
-                          totalEmissiveRadiance += mistCol * mistDepth * mistWisp * chasmInterior * (0.68 + 0.32 * farFireWarmth);
+                          float farFireWarmth = 0.42 + 0.58 * (1.0 - smoothstep(-63.5, -58.0, vBridgeWorldPos.z));
+                          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.24, 0.145, 0.075) * rimBand * farFireWarmth * (0.48 + 0.52 * chasmInterior);
+                          // Subtle recessed pit-wall ashlar masonry & gentle horizontal strata fading smoothly into chasm mist
+                          float strataDepth = (1.0 - smoothstep(-3.85, -3.50, vBridgeWorldPos.y)) * smoothstep(-5.85, -4.05, vBridgeWorldPos.y);
+                          float coolShift = 1.0 - smoothstep(-5.75, -3.90, vBridgeWorldPos.y);
+                          vec3 strataGlow = mix(vec3(0.068, 0.042, 0.020), vec3(0.012, 0.016, 0.024), coolShift);
+                          float subtleStrata = 0.48 + 0.52 * pitStrataBand;
+                          totalEmissiveRadiance += diffuseColor.rgb * strataGlow * subtleStrata * strataDepth * chasmInterior * (0.55 + 0.45 * farFireWarmth);
+                          // Velvety warm-umber-to-cool-slate chasm depth haze hanging below the bridge deck, fading into deep abyss below y = -6.1
+                          float mistDepth = (1.0 - smoothstep(-4.35, -3.65, vBridgeWorldPos.y)) * smoothstep(-6.20, -4.55, vBridgeWorldPos.y);
+                          float mistWisp = 0.62 + 0.38 * (macroPatch * 0.65 + grimeStreak * 0.35);
+                          vec3 mistCol = mix(vec3(0.016, 0.010, 0.006), vec3(0.004, 0.006, 0.010), coolShift);
+                          totalEmissiveRadiance += mistCol * mistDepth * mistWisp * chasmInterior * (0.60 + 0.40 * farFireWarmth);
                         }
                         // Warm brazier firelight bounce climbing the far wall & flanking side ashlar courses above both fire bowls
                         float farBounceZ = smoothstep(-60.4, -64.6, vBridgeWorldPos.z);
@@ -650,7 +651,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v10_strata';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v11_strata';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
