@@ -1133,41 +1133,45 @@ export function buildTreasuryGeometry(
   // 7. Bronze artifacts: Pedestal Bronze Sun Disc, Spoked Wheel, Bronze Offering Goblet, Wall Sconce Cone
   const bronzeArtifactParts: GeometryPart[] = [];
 
-  // 7a. Bronze Sun Disc on cradle atop carved limestone pedestal (py + ph = -2.55)
+  // 7a. Bronze Sun Disc on cradle resting against the south wall ([6.85, -3.5, -37.42]),
+  // kept clear of the walker path and out of the treasury.s05 right foreground.
   const pedTopY = py + ph;
   const discR = TREASURY_PEDESTAL.sunDiscDiameter / 2;
-  // Cradle base & twin uprights
+  const discX = 6.85;
+  const discBaseY = floorLevel;
+  const discZ = -37.42;
+  // Cradle base & twin uprights (oriented along X against south wall z = -37.25)
   bronzeArtifactParts.push({
-    geometry: new THREE.BoxGeometry(0.24, 0.035, 0.14),
-    matrix: makeTransform(px, pedTopY + 0.018, pz),
+    geometry: new THREE.BoxGeometry(0.14, 0.035, 0.24),
+    matrix: makeTransform(discX, discBaseY + 0.018, discZ),
   });
   for (const s of [-1, 1]) {
     bronzeArtifactParts.push({
-      geometry: new THREE.BoxGeometry(0.03, 0.14, 0.04),
-      matrix: makeTransform(px + s * 0.08, pedTopY + 0.09, pz),
+      geometry: new THREE.BoxGeometry(0.04, 0.14, 0.03),
+      matrix: makeTransform(discX, discBaseY + 0.09, discZ + s * 0.08),
     });
   }
-  // Sun disc core & embossed rim (facing toward doorway / -x)
-  const discCenterY = pedTopY + 0.24;
+  // Sun disc core & embossed rim (facing into the room / -z)
+  const discCenterY = discBaseY + 0.24;
   bronzeArtifactParts.push({
     geometry: new THREE.CylinderGeometry(discR, discR, 0.028, seg + 4),
-    matrix: makeTransform(px, discCenterY, pz, 0, 0, Math.PI / 2),
+    matrix: makeTransform(discX, discCenterY, discZ, Math.PI / 2, 0, 0),
   });
   bronzeArtifactParts.push({
     geometry: new THREE.SphereGeometry(discR * 0.34, 10, 8),
-    matrix: makeTransform(px - 0.01, discCenterY, pz, 0, 0, 0, 0.5, 1.0, 1.0),
+    matrix: makeTransform(discX, discCenterY, discZ - 0.01, 0, 0, 0, 1.0, 1.0, 0.5),
   });
-  // 12 sculpted rays around the sun disc perimeter
+  // 12 sculpted rays around the sun disc perimeter (in XY plane)
   for (let r = 0; r < 12; r++) {
     const a = (r / 12) * Math.PI * 2;
+    const rxOff = Math.cos(a) * (discR + 0.032);
     const ryOff = Math.sin(a) * (discR + 0.032);
-    const rzOff = Math.cos(a) * (discR + 0.032);
     bronzeArtifactParts.push({
       geometry: new THREE.ConeGeometry(0.022, 0.075, 4),
-      matrix: makeTransform(px, discCenterY + ryOff, pz + rzOff, a - Math.PI / 2, 0, 0),
+      matrix: makeTransform(discX + rxOff, discCenterY + ryOff, discZ, 0, 0, a - Math.PI / 2),
     });
   }
-  // Ceremonial bronze goblet beside the sun disc on the pedestal
+  // Ceremonial bronze goblet on the carved limestone pedestal
   bronzeArtifactParts.push(...buildGobletParts(px - 0.14, pedTopY, pz + 0.18, 0.92, seg));
 
   // 7b. Spoked wheel leaning on the carved north wall: [8.832, -3.0, -41.95], diameter 1.0 m, 8 spokes
