@@ -46,9 +46,10 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
     float proxFade = smoothstep(1.8, 4.8, camDist);
 
     // Soft dome/plume shape: widest and brightest above the far gilded doorway, tapering softly to edges
-    vec2 centered = vec2((vUv.x - 0.5) * 2.0, (vUv.y - 0.48) * 2.0);
     float borderX = smoothstep(0.0, 0.22, vUv.x) * smoothstep(1.0, 0.78, vUv.x);
     float borderY = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.76, vUv.y);
+    float maskBase = borderX * borderY * viewFade * proxFade;
+    if (maskBase < 0.002) discard;
 
     // Subtle rising firelit dust turbulence (irrational ratios, never loops)
     float t = uTimeS * 0.22;
@@ -57,35 +58,38 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       + 0.16 * sin(w.x * 1.9 + w.y * 1.1 - t * 1.4142 + uSeed)
       + 0.10 * cos(w.z * 1.7 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
 
-    // Overhead luminous golden sunbeam shaft with fanning crepuscular rays descending onto the sun-disc portal (matching S06)
-    float fanX = (vUv.x - 0.5) / (0.68 + 0.58 * (1.0 - vUv.y));
-    float shaftCoord = fanX * 3.1 + (vUv.y - 0.5) * 0.22;
-    float rays = 0.42
-      + 0.34 * exp(-pow((shaftCoord + 0.92) * 3.6, 2.0))
-      + 0.48 * exp(-pow((shaftCoord + 0.36) * 3.4, 2.0))
-      + 0.58 * exp(-pow((shaftCoord - 0.08) * 3.1, 2.0))
-      + 0.44 * exp(-pow((shaftCoord - 0.48) * 3.5, 2.0))
-      + 0.30 * exp(-pow((shaftCoord - 0.96) * 3.8, 2.0));
-    float coneX = exp(-pow(fanX * 1.48, 2.0));
-    float vertGrad = 0.26 + 0.74 * smoothstep(0.08, 0.88, vUv.y);
-    float shape = coneX * rays * vertGrad * 1.18;
+    float finalShape;
+    vec3 col;
+    if (vWorldPos.z < -64.9) {
+      // Distant warm golden dust/torch-glow veil inside the far open doorway threshold (z < -64.8)
+      vec2 centered = vec2((vUv.x - 0.5) * 1.52, (vUv.y - 0.48) * 1.40);
+      float threshRadial = exp(-dot(centered, centered) * 0.85);
+      finalShape = threshRadial * (0.76 + 0.24 * smoothstep(0.08, 0.86, vUv.y)) * 1.95;
+      col = mix(vec3(1.0, 0.36, 0.04), vec3(1.0, 0.56, 0.10), smoothstep(0.10, 0.86, vUv.y));
+    } else {
+      // Overhead luminous golden sunbeam shaft with fanning crepuscular rays descending onto the sun-disc portal (matching S06)
+      float fanX = (vUv.x - 0.5) / (0.68 + 0.58 * (1.0 - vUv.y));
+      float fx = fanX * 1.48;
+      float coneX = exp(-fx * fx);
+      float shaftCoord = fanX * 3.1 + (vUv.y - 0.5) * 0.22;
+      float r1 = (shaftCoord + 0.92) * 3.6;
+      float r2 = (shaftCoord + 0.36) * 3.4;
+      float r3 = (shaftCoord - 0.08) * 3.1;
+      float r4 = (shaftCoord - 0.48) * 3.5;
+      float r5 = (shaftCoord - 0.96) * 3.8;
+      float rays = 0.42
+        + 0.34 * exp(-r1 * r1)
+        + 0.48 * exp(-r2 * r2)
+        + 0.58 * exp(-r3 * r3)
+        + 0.44 * exp(-r4 * r4)
+        + 0.30 * exp(-r5 * r5);
+      float vertGrad = 0.26 + 0.74 * smoothstep(0.08, 0.88, vUv.y);
+      finalShape = coneX * rays * vertGrad * 1.72;
+      // Linear-space warm golden sunbeam (low linear blue preserves rich sunlit gold after ACES/sRGB encoding)
+      col = mix(vec3(1.0, 0.52, 0.09), vec3(1.0, 0.72, 0.22), smoothstep(0.18, 0.90, vUv.y));
+    }
 
-    // Linear-space warm golden sunbeam (low linear blue preserves rich sunlit gold after ACES/sRGB encoding)
-    vec3 shaftLow = vec3(1.0, 0.52, 0.09);
-    vec3 shaftHigh = vec3(1.0, 0.72, 0.22);
-    vec3 col = mix(shaftLow, shaftHigh, smoothstep(0.18, 0.90, vUv.y));
-
-    // Distant warm golden dust/torch-glow veil inside the far open doorway threshold (z < -64.8)
-    // softens the dark doorway cutout against S06's glowing golden portal while staying transparent as the walker approaches
-    float isThreshold = 1.0 - smoothstep(-65.05, -64.75, vWorldPos.z);
-    float threshRadial = exp(-dot(centered * vec2(0.76, 0.70), centered * vec2(0.76, 0.70)) * 0.85);
-    float threshGlow = threshRadial * (0.76 + 0.24 * smoothstep(0.08, 0.86, vUv.y));
-    float finalShape = mix(shape, threshGlow * 1.95, isThreshold);
-    // Linear-space warm amber-gold torchlight (low linear blue avoids olive-grey desaturation after sRGB encoding)
-    vec3 threshCol = mix(vec3(1.0, 0.36, 0.04), vec3(1.0, 0.56, 0.10), smoothstep(0.10, 0.86, vUv.y));
-    col = mix(col, threshCol, isThreshold);
-
-    float alpha = finalShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
+    float alpha = finalShape * maskBase * wisp * uIntensity * uOpacity;
     if (alpha < 0.002) discard;
 
     gl_FragColor = vec4(col * alpha, alpha);
@@ -104,12 +108,11 @@ export interface BridgeLitAirRig {
  * Driven solely by the far fire bowls' lit state and flicker (`fires` group, zero constant floor).
  */
 export function createBridgeLitAir(seed: number): BridgeLitAirRig {
-  // Three broad overhead golden dust-shaft planes + one compact threshold haze quad inside the far doorway (1 draw call, 8 triangles)
+  // Two overhead golden dust-shaft planes + one compact threshold haze quad inside the far doorway (1 draw call, 6 triangles)
   const planes: Array<{ z: number; y: number; w: number; h: number }> = [
     { z: -65.35, y: -2.35, w: 1.55, h: 2.55 },
-    { z: -64.35, y: -0.55, w: 4.2, h: 5.8 },
-    { z: -63.45, y: -0.45, w: 3.8, h: 5.5 },
-    { z: -62.45, y: -0.35, w: 3.3, h: 5.0 },
+    { z: -64.35, y: -0.50, w: 3.7, h: 5.4 },
+    { z: -63.05, y: -0.40, w: 3.3, h: 4.8 },
   ];
 
   const positions: number[] = [];

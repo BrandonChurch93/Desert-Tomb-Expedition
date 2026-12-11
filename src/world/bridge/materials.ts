@@ -151,19 +151,21 @@ float bDeckNoise(vec2 p) {
         '#include <map_fragment>',
         `#include <map_fragment>
   float bDeckAbsX = abs(vBridgeDeckWorldPos.x);
-  float bDeckChipN = bDeckNoise(vBridgeDeckWorldPos.xz * 5.2) * 0.6 + bDeckNoise(vBridgeDeckWorldPos.xz * 14.5) * 0.4;
-  float bDeckGrit = bDeckNoise(vBridgeDeckWorldPos.xz * 19.0 + vec2(4.1, 2.7));
-  // Irregular chipped-edge spalling along outer bridge chasm edges (|x| in [0.52, 0.80])
-  float bDeckEdgeBand = smoothstep(0.50, 0.78, bDeckAbsX + (bDeckChipN - 0.5) * 0.16);
-  float bDeckSpall = smoothstep(0.54, 0.80, bDeckChipN) * bDeckEdgeBand;
-  float bDeckDarkLip = smoothstep(0.66, 0.80, bDeckAbsX + (bDeckChipN - 0.5) * 0.11);
-  // Subtle dusty pale limestone grit near chipped shoulders + dark broken-edge falloff into chasm
-  vec3 bDeckDustCol = vec3(0.68, 0.62, 0.52);
-  diffuseColor.rgb = mix(diffuseColor.rgb, bDeckDustCol, bDeckEdgeBand * bDeckGrit * 0.26);
-  diffuseColor.rgb *= (1.0 - bDeckSpall * 0.40) * (1.0 - bDeckDarkLip * 0.46);`,
+  if (bDeckAbsX > 0.40) {
+    float bDeckChipN = bDeckNoise(vBridgeDeckWorldPos.xz * 5.2) * 0.6 + bDeckNoise(vBridgeDeckWorldPos.xz * 14.5) * 0.4;
+    float bDeckGrit = bDeckNoise(vBridgeDeckWorldPos.xz * 19.0 + vec2(4.1, 2.7));
+    // Irregular chipped-edge spalling along outer bridge chasm edges (|x| in [0.52, 0.80])
+    float bDeckEdgeBand = smoothstep(0.50, 0.78, bDeckAbsX + (bDeckChipN - 0.5) * 0.16);
+    float bDeckSpall = smoothstep(0.54, 0.80, bDeckChipN) * bDeckEdgeBand;
+    float bDeckDarkLip = smoothstep(0.66, 0.80, bDeckAbsX + (bDeckChipN - 0.5) * 0.11);
+    // Subtle dusty pale limestone grit near chipped shoulders + dark broken-edge falloff into chasm
+    vec3 bDeckDustCol = vec3(0.68, 0.62, 0.52);
+    diffuseColor.rgb = mix(diffuseColor.rgb, bDeckDustCol, bDeckEdgeBand * bDeckGrit * 0.26);
+    diffuseColor.rgb *= (1.0 - bDeckSpall * 0.40) * (1.0 - bDeckDarkLip * 0.46);
+  }`,
       );
   };
-  bridgeDeck.customProgramCacheKey = () => 'bridge_deck_chipped_v1';
+  bridgeDeck.customProgramCacheKey = () => 'bridge_deck_chipped_v2';
 
   const farWallStone = new THREE.MeshStandardMaterial({
     name: 'bridge_far_wall_stone',
