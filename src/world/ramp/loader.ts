@@ -172,39 +172,52 @@ export function applyRampBakedLight(
   material.needsUpdate = true;
 }
 
-/** The shafts of daylight in the air: broad, soft golden volumetric sunbeam from upper-right skylight to trigger stone. */
+/** The shafts of daylight in the air: crisp multi-ray volumetric sunbeam from upper-right skylight breach to trigger stone. */
 export const RAMP_DAY_SHAFT = {
-  source: [1.54, 3.88, -4.65] as readonly [number, number, number],
-  target: [-0.06, -0.96, -7.85] as readonly [number, number, number],
+  source: [1.82, 3.38, -5.65] as readonly [number, number, number],
+  target: [-0.05, -0.96, -7.85] as readonly [number, number, number],
   sheets: 3,
-  opacity: 0.118,
-  color: 0xffe8b8,
+  opacity: 0.175,
+  color: 0xfff0cc,
 } as const;
 
-/** How bright a shaft's sheet is at (u across, v along, both 0..1): soft at both edges, gently banded, gone at both ends. */
+/** How bright a shaft's sheet is at (u across, v along, both 0..1): crisp parallel sun-rays inside a soft outer envelope, gone at both ends. */
 export function rampShaftProfile(u: number, v: number): number {
   const uc = Math.max(0, Math.min(1, u));
-  const edge = Math.sin(Math.PI * uc) ** 1.85;
-  const streak = 0.78 + 0.22 * Math.sin(uc * 13.0 + 0.8) * Math.sin(uc * 5.0 + 0.4);
-  const rise = Math.max(0, Math.min(1, v / 0.14));
-  const fall = Math.max(0, Math.min(1, (1 - v) / 0.34));
-  return Math.max(0, Math.min(1, edge * streak * rise * rise * (3 - 2 * rise) * fall));
+  const vc = Math.max(0, Math.min(1, v));
+  const edge = Math.sin(Math.PI * uc) ** 1.15;
+  // Five distinct parallel volumetric sun-rays (strong contrast like S03's multi-ray beam)
+  const rayWave = 0.5 + 0.5 * Math.cos((uc - 0.5) * Math.PI * 10.0);
+  const subRay = 0.5 + 0.5 * Math.cos((uc - 0.5) * Math.PI * 18.0 + 0.7);
+  const rays = 0.20 + 0.68 * Math.pow(rayWave, 2.0) + 0.12 * Math.pow(subRay, 2.2);
+  const topIntensity = 1.0 - 0.30 * vc;
+  const rise = Math.max(0, Math.min(1, vc / 0.06));
+  const fall = Math.max(0, Math.min(1, (1 - vc) / 0.22));
+  return Math.max(0, Math.min(1, edge * rays * topIntensity * rise * rise * (3 - 2 * rise) * fall));
 }
 
-function createRampDayShafts(): { mesh: THREE.Mesh; material: THREE.MeshBasicMaterial; texture: THREE.DataTexture } {
-  const n = 64;
-  const data = new Uint8Array(n * n * 4);
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      const c = Math.round(255 * rampShaftProfile(x / (n - 1), y / (n - 1)));
-      const i = (y * n + x) * 4;
+function createRampDayShafts(): {
+  mesh: THREE.Mesh;
+  material: THREE.MeshBasicMaterial;
+  texture: THREE.DataTexture;
+  extras: THREE.Group;
+  extraMats: THREE.MeshBasicMaterial[];
+  extraDisposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[];
+} {
+  const nw = 128;
+  const nh = 64;
+  const data = new Uint8Array(nw * nh * 4);
+  for (let y = 0; y < nh; y++) {
+    for (let x = 0; x < nw; x++) {
+      const c = Math.round(255 * rampShaftProfile(x / (nw - 1), y / (nh - 1)));
+      const i = (y * nw + x) * 4;
       data[i] = c;
       data[i + 1] = c;
       data[i + 2] = c;
       data[i + 3] = 255;
     }
   }
-  const texture = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
+  const texture = new THREE.DataTexture(data, nw, nh, THREE.RGBAFormat);
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
@@ -218,11 +231,11 @@ function createRampDayShafts(): { mesh: THREE.Mesh; material: THREE.MeshBasicMat
   const side = new THREE.Vector3();
   for (let k = 0; k < RAMP_DAY_SHAFT.sheets; k++) {
     const t = k - (RAMP_DAY_SHAFT.sheets - 1) / 2;
-    side.set(1, 0, 0).applyAxisAngle(axis, t * 0.24).normalize();
-    const a = src.clone().addScaledVector(side, t * 0.09);
-    const b = tgt.clone().addScaledVector(side, t * 0.22);
-    const wa = 0.38;
-    const wb = 1.06;
+    side.set(1, 0, 0).applyAxisAngle(axis, t * 0.16).normalize();
+    const a = src.clone().addScaledVector(side, t * 0.045);
+    const b = tgt.clone().addScaledVector(side, t * 0.14);
+    const wa = 0.30;
+    const wb = 0.90;
     const base = positions.length / 3;
     for (const [p, w, v] of [
       [a, -wa, 0],
@@ -253,7 +266,121 @@ function createRampDayShafts(): { mesh: THREE.Mesh; material: THREE.MeshBasicMat
   mesh.name = 'ramp_day_shafts_baked';
   mesh.renderOrder = 5;
   mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-  return { mesh, material, texture };
+
+  // Upper-right ceiling skylight breach glow + crisp sunlit rectangular floor patch around trigger stone
+  const extras = new THREE.Group();
+  extras.name = 'ramp_day_skylight_and_patch';
+  extras.userData = { unit: 'ramp', areaId: '3', baked: true };
+  const extraMats: THREE.MeshBasicMaterial[] = [];
+  const extraDisposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [];
+
+  // 1. Soft glowing skylight aperture texture (warm sunlit cream core fading cleanly to edges)
+  const skN = 64;
+  const skData = new Uint8Array(skN * skN * 4);
+  for (let y = 0; y < skN; y++) {
+    const ny = (y / (skN - 1)) * 2 - 1;
+    for (let x = 0; x < skN; x++) {
+      const nx = (x / (skN - 1)) * 2 - 1;
+      const box = Math.max(Math.abs(nx), Math.abs(ny));
+      const soft = Math.max(0, Math.min(1, (1.0 - box) / 0.38));
+      const sm = soft * soft * (3 - 2 * soft);
+      const rad = Math.max(0, 1.0 - Math.sqrt(nx * nx + ny * ny) * 0.85);
+      const val = Math.min(1, sm * 0.85 + rad * rad * 0.35);
+      const idx = (y * skN + x) * 4;
+      skData[idx] = 255;
+      skData[idx + 1] = 246;
+      skData[idx + 2] = 216;
+      skData[idx + 3] = Math.round(255 * val);
+    }
+  }
+  const skTex = new THREE.DataTexture(skData, skN, skN, THREE.RGBAFormat);
+  skTex.colorSpace = THREE.SRGBColorSpace;
+  skTex.magFilter = THREE.LinearFilter;
+  skTex.minFilter = THREE.LinearFilter;
+  skTex.needsUpdate = true;
+  extraDisposables.push(skTex);
+
+  const skyGeo = new THREE.PlaneGeometry(0.95, 0.72);
+  const skyMat = new THREE.MeshBasicMaterial({
+    name: 'ramp_skylight_breach_mat',
+    map: skTex,
+    color: 0xfff5d8,
+    transparent: true,
+    opacity: 0.72,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+    fog: false,
+  });
+  const skyMesh = new THREE.Mesh(skyGeo, skyMat);
+  skyMesh.name = 'ramp_skylight_breach';
+  // Flush with the sloped ceiling slab at z = -5.65 (floor y = -0.71, ceiling y ≈ 3.26)
+  skyMesh.position.set(1.58, 3.25, -5.65);
+  skyMesh.rotation.order = 'YXZ';
+  skyMesh.rotation.x = Math.PI / 2 + RAMP_TILT_X_RAD;
+  skyMesh.renderOrder = 4;
+  skyMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+  extras.add(skyMesh);
+  extraMats.push(skyMat);
+  extraDisposables.push(skyGeo, skyMat);
+
+  // 2. Crisp-edged sunlit floor rectangle framing the trigger stone (S03 signature floor highlight)
+  const fpN = 64;
+  const fpData = new Uint8Array(fpN * fpN * 4);
+  for (let y = 0; y < fpN; y++) {
+    const ny = (y / (fpN - 1)) * 2 - 1;
+    for (let x = 0; x < fpN; x++) {
+      const nx = (x / (fpN - 1)) * 2 - 1;
+      const ex = Math.max(0, Math.min(1, (1.0 - Math.abs(nx)) / 0.24));
+      const ey = Math.max(0, Math.min(1, (1.0 - Math.abs(ny)) / 0.24));
+      const sx = ex * ex * (3 - 2 * ex);
+      const sy = ey * ey * (3 - 2 * ey);
+      // Subtle diagonal sun-ray modulation inside the sunlit floor patch
+      const mod = 0.88 + 0.12 * Math.cos(nx * Math.PI * 5.0);
+      const idx = (y * fpN + x) * 4;
+      fpData[idx] = 255;
+      fpData[idx + 1] = 236;
+      fpData[idx + 2] = 194;
+      fpData[idx + 3] = Math.round(255 * sx * sy * mod);
+    }
+  }
+  const fpTex = new THREE.DataTexture(fpData, fpN, fpN, THREE.RGBAFormat);
+  fpTex.colorSpace = THREE.SRGBColorSpace;
+  fpTex.magFilter = THREE.LinearFilter;
+  fpTex.minFilter = THREE.LinearFilter;
+  fpTex.needsUpdate = true;
+  extraDisposables.push(fpTex);
+
+  const fpGeo = new THREE.PlaneGeometry(2.15, 1.52);
+  const fpMat = new THREE.MeshBasicMaterial({
+    name: 'ramp_sunlit_floor_patch_mat',
+    map: fpTex,
+    color: 0xffecc2,
+    transparent: true,
+    opacity: 0.22,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -3,
+    fog: false,
+  });
+  const fpMesh = new THREE.Mesh(fpGeo, fpMat);
+  fpMesh.name = 'ramp_sunlit_floor_patch';
+  fpMesh.position.set(0.32, 0.125 * -7.80 + 0.006, -7.80);
+  fpMesh.rotation.order = 'YXZ';
+  fpMesh.rotation.x = -Math.PI / 2 + RAMP_TILT_X_RAD;
+  fpMesh.renderOrder = 3;
+  fpMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+  extras.add(fpMesh);
+  extraMats.push(fpMat);
+  extraDisposables.push(fpGeo, fpMat);
+
+  return { mesh, material, texture, extras, extraMats, extraDisposables };
 }
 
 /**
@@ -962,6 +1089,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
 
   const shafts = createRampDayShafts();
   group.add(shafts.mesh);
+  group.add(shafts.extras);
 
   const entrancePortal = createRampEntranceDaylightPortal();
   group.add(entrancePortal.group);
@@ -979,6 +1107,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     const day = Number.isFinite(daylightStrength) ? Math.max(0, Math.min(1.5, daylightStrength)) : 0;
     shafts.material.opacity = RAMP_DAY_SHAFT.opacity * day;
     shafts.mesh.visible = day > 0.001;
+    shafts.extras.visible = day > 0.001;
+    if (shafts.extraMats[0]) shafts.extraMats[0].opacity = 0.72 * day;
+    if (shafts.extraMats[1]) shafts.extraMats[1].opacity = 0.22 * day;
     // Keep the entrance portal plane always visible so distant underground views (e.g. bridge-back-rough)
     // see soft distant warm daylight with falloff rather than the unlit exterior horizon sky dome.
     entrancePortal.group.visible = true;
@@ -1002,6 +1133,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     shafts.mesh.geometry.dispose();
     shafts.material.dispose();
     shafts.texture.dispose();
+    for (const d of shafts.extraDisposables) d.dispose();
     for (const d of entrancePortal.disposables) d.dispose();
     for (const d of heroBrazier.disposables) d.dispose();
     for (const d of sandFeather.disposables) d.dispose();
