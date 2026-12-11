@@ -29,6 +29,56 @@ export interface PillarsMaterials {
 }
 
 export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMaterials {
+  // Shared world-space contact-shadow AO for the hall floor and trough-side sand drifts:
+  // tight dark crevice shadows where the three oil-trough base plinths and four bronze mirror
+  // pedestals meet the dusty flagstones (respecting the 1.4 m right-side treasury doorway gap).
+  const FLOOR_CONTACT_AO_GLSL = `
+    varying vec3 vContactWorldPos;
+    float sdBox2D(vec2 p, vec2 b) {
+      vec2 d = abs(p) - b;
+      return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+    }
+    float pillarsFloorContactAo(vec2 xz) {
+      float dLeft   = sdBox2D(xz - vec2(-2.55, -40.50),  vec2(0.335, 11.50));
+      float dRNear  = sdBox2D(xz - vec2( 2.55, -34.025), vec2(0.335,  5.025));
+      float dRFar   = sdBox2D(xz - vec2( 2.55, -46.225), vec2(0.335,  5.775));
+      float dTrough = min(dLeft, min(dRNear, dRFar));
+      float troughCrevice = 1.0 - smoothstep(0.0, 0.14, dTrough);
+      float troughSoft    = 1.0 - smoothstep(0.0, 0.44, dTrough);
+      float troughAo = 1.0 - (0.58 * troughCrevice + 0.20 * troughSoft);
+
+      float dM0 = length(xz - vec2( 2.000, -32.337)) - 0.300;
+      float dM1 = length(xz - vec2(-1.867, -37.996)) - 0.288;
+      float dM2 = length(xz - vec2( 2.000, -38.382)) - 0.276;
+      float dM3 = length(xz - vec2( 2.000, -44.993)) - 0.246;
+      float dMirror = min(min(dM0, dM1), min(dM2, dM3));
+      float mirrorCrevice = 1.0 - smoothstep(0.0, 0.13, dMirror);
+      float mirrorSoft    = 1.0 - smoothstep(0.0, 0.36, dMirror);
+      float mirrorAo = 1.0 - (0.64 * mirrorCrevice + 0.22 * mirrorSoft);
+
+      return min(troughAo, mirrorAo);
+    }
+  `;
+  const applyFloorContactAo = (mat: THREE.Material) => {
+    mat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vContactWorldPos;')
+        .replace(
+          '#include <worldpos_vertex>',
+          '#include <worldpos_vertex>\nvContactWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>\n${FLOOR_CONTACT_AO_GLSL}`)
+        .replace(
+          '#include <map_fragment>',
+          `
+          #include <map_fragment>
+          diffuseColor.rgb *= pillarsFloorContactAo(vContactWorldPos.xz);
+          `,
+        );
+    };
+  };
+
   const sandstoneFloor = new THREE.MeshStandardMaterial({
     name: 'pillars_sandstone_floor',
     map: atlas.sandstoneFloor.map,
@@ -38,6 +88,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     roughness: 0.88,
     metalness: 0.03,
   });
+  applyFloorContactAo(sandstoneFloor);
 
   const sandstoneWallRelief = new THREE.MeshStandardMaterial({
     name: 'pillars_sandstone_wall_relief',
@@ -319,6 +370,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
+  applyFloorContactAo(sandDrift);
 
   // Procedural 256x256 RGBA corner cobweb drape texture (delicate tattered tomb silk anchored at top-left u=0, v=1 draping down to the floor)
   const webTexSize = 256;
