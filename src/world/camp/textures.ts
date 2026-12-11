@@ -462,6 +462,26 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         shadow = Math.max(shadow, softShadowFactor(canCast, 0.075) * 0.72);
       }
 
+      // 6. Tent guy-rope stakes: crisp contact shadow pool at each peg base + narrow angled cast shadow
+      {
+        const [tx, , tz] = CAMP_TENT.centre;
+        const [tw, , td] = CAMP_TENT.size;
+        const tYaw = (CAMP_TENT.turnYDeg * Math.PI) / 180;
+        const cosY = Math.cos(tYaw);
+        const sinY = Math.sin(tYaw);
+        for (const xSign of [-1, 1]) {
+          for (const gz of [-td * 0.5 + 0.12, 0, td * 0.5 - 0.12]) {
+            const lx = xSign * (tw * 0.5 + 0.88);
+            const px = tx + lx * cosY + gz * sinY;
+            const pz = tz - lx * sinY + gz * cosY;
+            const pegContact = Math.hypot(wx - px, wz - pz) - 0.09;
+            shadow = Math.max(shadow, softShadowFactor(pegContact, 0.065) * 0.78);
+            const pegCast = sdSegment2D(wx, wz, px, pz, px + shDirX * 0.34, pz + shDirZ * 0.34) - 0.028;
+            shadow = Math.max(shadow, softShadowFactor(pegCast, 0.045) * 0.64);
+          }
+        }
+      }
+
       // Feather gently to zero near outer edges of the shadow plane
       const edgeU = Math.min(u, 1 - u);
       const edgeV = Math.min(v, 1 - v);

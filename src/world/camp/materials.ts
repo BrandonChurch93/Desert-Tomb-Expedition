@@ -313,9 +313,10 @@ if (rearMask > 0.001) {
 
   const ropeGuyLine = new THREE.MeshStandardMaterial({
     name: 'camp_rope_guy_line',
-    color: 0xb99d72,
-    roughness: 0.92,
+    color: 0xc2a376,
+    roughness: 0.94,
     metalness: 0.0,
+    vertexColors: true,
   });
 
   const crateWood = new THREE.MeshStandardMaterial({
