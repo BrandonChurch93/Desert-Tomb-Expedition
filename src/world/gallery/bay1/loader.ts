@@ -177,6 +177,7 @@ export async function loadGalleryBay1(
   let sumScene: THREE.Scene | null = null;
   let sumCamera: THREE.OrthographicCamera | null = null;
   let sumDirty = true;
+  let hasSummed = false;
   const multiLayerMats: Array<{ torchIndex: number; range: number; mat: THREE.ShaderMaterial }> = [];
 
   const extraDisposables: Array<{ dispose(): void }> = [];
@@ -218,6 +219,7 @@ export async function loadGalleryBay1(
   const sumKing1Layers = (renderer: THREE.WebGLRenderer): void => {
     if (!sumDirty || !sumTarget || !sumScene || !sumCamera) return;
     sumDirty = false;
+    hasSummed = true;
     const prevTarget = renderer.getRenderTarget();
     const prevXr = renderer.xr.enabled;
     const prevShadow = renderer.shadowMap.autoUpdate;
@@ -355,13 +357,18 @@ export async function loadGalleryBay1(
     if (!usingMultiSheets) {
       king1LmUniforms.uGalleryIntensity.value = lit ? flicker : 0.0;
     } else {
+      let changed = !hasSummed;
       for (const lm of multiLayerMats) {
         if (lm.torchIndex === 0) {
-          lm.mat.visible = lit;
-          lm.mat.uniforms.uScale!.value = lit ? lm.range * flicker : 0;
+          const nextScale = lit ? lm.range * flicker : 0;
+          if (lm.mat.visible !== lit || lm.mat.uniforms.uScale!.value !== nextScale) {
+            lm.mat.visible = lit;
+            lm.mat.uniforms.uScale!.value = nextScale;
+            changed = true;
+          }
         }
       }
-      sumDirty = true;
+      if (changed) sumDirty = true;
     }
   };
 
@@ -372,12 +379,17 @@ export async function loadGalleryBay1(
       king1LmUniforms.uGalleryIntensity.value = litFlags[0] ? torchFlicker(0, timeS) : 0.0;
       return;
     }
+    let changed = !hasSummed;
     for (const lm of multiLayerMats) {
       const on = Boolean(litFlags[lm.torchIndex]);
-      lm.mat.visible = on;
-      lm.mat.uniforms.uScale!.value = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;
+      const nextScale = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;
+      if (lm.mat.visible !== on || lm.mat.uniforms.uScale!.value !== nextScale) {
+        lm.mat.visible = on;
+        lm.mat.uniforms.uScale!.value = nextScale;
+        changed = true;
+      }
     }
-    sumDirty = true;
+    if (changed) sumDirty = true;
   };
 
   return {

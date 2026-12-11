@@ -575,14 +575,16 @@ function buildFarBayKingClone(
   }
 
   let sumDirty = true;
+  let hasSummed = false;
+  const prevClear = new THREE.Color();
   const sumLayers = (renderer: THREE.WebGLRenderer): void => {
     if (!sumDirty) return;
     sumDirty = false;
+    hasSummed = true;
     const prevTarget = renderer.getRenderTarget();
     const prevXr = renderer.xr.enabled;
     const prevShadow = renderer.shadowMap.autoUpdate;
     const prevAutoClear = renderer.autoClear;
-    const prevClear = new THREE.Color();
     renderer.getClearColor(prevClear);
     const prevAlpha = renderer.getClearAlpha();
     renderer.xr.enabled = false;
@@ -709,12 +711,17 @@ function buildFarBayKingClone(
   }
 
   const setLitTorches = (litFlags: readonly boolean[], timeS: number): void => {
+    let changed = !hasSummed;
     for (const lm of layerMaterials) {
       const on = Boolean(litFlags[lm.torchIndex]);
-      lm.mat.visible = on;
-      lm.mat.uniforms.uScale!.value = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;
+      const nextScale = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;
+      if (lm.mat.visible !== on || lm.mat.uniforms.uScale!.value !== nextScale) {
+        lm.mat.visible = on;
+        lm.mat.uniforms.uScale!.value = nextScale;
+        changed = true;
+      }
     }
-    sumDirty = true;
+    if (changed) sumDirty = true;
   };
 
   return {
@@ -805,14 +812,16 @@ async function loadSingleKing(
   }
 
   let sumDirty = true;
+  let hasSummed = false;
+  const prevClear = new THREE.Color();
   const sumLayers = (renderer: THREE.WebGLRenderer): void => {
     if (!sumDirty) return;
     sumDirty = false;
+    hasSummed = true;
     const prevTarget = renderer.getRenderTarget();
     const prevXr = renderer.xr.enabled;
     const prevShadow = renderer.shadowMap.autoUpdate;
     const prevAutoClear = renderer.autoClear;
-    const prevClear = new THREE.Color();
     renderer.getClearColor(prevClear);
     const prevAlpha = renderer.getClearAlpha();
     renderer.xr.enabled = false;
@@ -925,12 +934,17 @@ async function loadSingleKing(
   }
 
   const setLitTorches = (litFlags: readonly boolean[], timeS: number): void => {
+    let changed = !hasSummed;
     for (const lm of layerMaterials) {
       const on = Boolean(litFlags[lm.torchIndex]);
-      lm.mat.visible = on;
-      lm.mat.uniforms.uScale!.value = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;
+      const nextScale = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;
+      if (lm.mat.visible !== on || lm.mat.uniforms.uScale!.value !== nextScale) {
+        lm.mat.visible = on;
+        lm.mat.uniforms.uScale!.value = nextScale;
+        changed = true;
+      }
     }
-    sumDirty = true;
+    if (changed) sumDirty = true;
   };
 
   return {
