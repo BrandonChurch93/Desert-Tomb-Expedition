@@ -102,6 +102,102 @@ ${sandRippleApply}  vec3 canyonTint = mix(vec3(0.23, 0.18, 0.17), vec3(1.14, 1.0
   mat.needsUpdate = true;
 }
 
+/**
+ * Injects pixel-sharp world-space stratified sandstone ledges, angular fracture crevices,
+ * mineral grit, and faceted court bounce-light relief onto MeshBasicMaterial canyon/cliff walls
+ * (zero blur at close range, zero extra lights, zero extra draw calls).
+ */
+export function applyCanyonRockDetail(
+  mat: THREE.MeshBasicMaterial,
+  isOuterCanyon: boolean,
+): void {
+  const prevCacheKey = mat.customProgramCacheKey?.bind(mat);
+  const tag = isOuterCanyon ? '_front_canyon_rock_v1' : '_front_cliff_rock_v1';
+  mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}${tag}`;
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vRockWorldPos;
+varying vec3 vRockWorldNormal;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vRockWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+vRockWorldNormal = normalize(mat3(modelMatrix) * normal);`,
+      );
+
+    const outerContrastGlsl = isOuterCanyon
+      ? `  // S02 dramatic slot-canyon contrast: deep dark-umber shadowed foreground walls with warm golden court-edge bounce
+  float courtProx = smoothstep(14.5, 6.5, wz);
+  float courtFace = max(0.0, -nrm.z) * 0.65 + max(0.0, nrm.y) * 0.35;
+  float edgeGlow = courtProx * (0.24 + courtFace * 0.85) * (0.58 + ledgeLight * 0.65);
+  vec3 shadowTone = vec3(0.32, 0.24, 0.21);
+  vec3 bounceTone = vec3(1.24, 0.90, 0.62);
+  vec3 rockShade = mix(shadowTone, bounceTone, clamp(edgeGlow, 0.0, 1.0));
+  gl_FragColor.rgb = gl_FragColor.rgb * rockShade * detailMod;`
+      : `  // Sunlit stratified court & back cliffs with crisp fracture shadows
+  gl_FragColor.rgb *= detailMod;`;
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vRockWorldPos;
+varying vec3 vRockWorldNormal;
+float frontRockHash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float frontRockNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(frontRockHash(i), frontRockHash(i + vec2(1.0, 0.0)), u.x),
+    mix(frontRockHash(i + vec2(0.0, 1.0)), frontRockHash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}`,
+      )
+      .replace(
+        '#include <tonemapping_fragment>',
+        `{
+  float wx = vRockWorldPos.x;
+  float wy = vRockWorldPos.y;
+  float wz = vRockWorldPos.z;
+  vec3 nrm = normalize(vRockWorldNormal);
+
+  // Project onto dominant wall plane (wz + wx*0.65, wy) for seamless organic 3D sandstone relief
+  vec2 rp = vec2(wz + wx * 0.65, wy);
+  vec2 warp = vec2(sin(rp.y * 0.85 + rp.x * 0.42), cos(rp.x * 0.68 - rp.y * 0.52)) * 0.38;
+
+  // 4-octave hash value-noise rock relief (zero periodic stripes, zero contour loops, SwiftShader-fast)
+  float strata = frontRockNoise(vec2(rp.x * 0.55 + warp.x * 0.8, rp.y * 3.1 + warp.y * 0.65));
+  float nFaceA = frontRockNoise(rp * vec2(1.55, 1.35) + warp * 0.85);
+  float nFaceB = frontRockNoise(rp * vec2(4.4, 5.2) - warp * 0.6 + 13.7);
+  float nFine = frontRockNoise(rp * vec2(15.5, 18.0) + 5.1);
+
+  // Sharp stepped ledge relief & angular cliff facets via screen-space height derivative (dFdx/dFdy)
+  float shelf = smoothstep(0.30, 0.70, strata);
+  float rockH = shelf * 0.46 + nFaceA * 0.28 + nFaceB * 0.17 + nFine * 0.09;
+  float bumpSlope = clamp((dFdy(rockH) * 16.0 - dFdx(rockH) * sign(wx) * 11.0), -0.68, 0.78);
+  float creviceAO = smoothstep(0.18, 0.58, rockH);
+
+  float ledgeLight = clamp(0.40 + nrm.y * 0.40 - nrm.z * 0.30 + bumpSlope * 0.95, 0.0, 1.35);
+  float detailMod = (0.44 + strata * 0.28 + ledgeLight * 0.48 + (nFine - 0.5) * 0.28)
+                  * (0.58 + 0.42 * creviceAO);
+  detailMod = clamp(detailMod, 0.16, 1.60);
+
+${outerContrastGlsl}
+}
+#include <tonemapping_fragment>`,
+      );
+  };
+  mat.needsUpdate = true;
+}
+
 export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'front_carved_sandstone',
@@ -145,11 +241,10 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     vertexColors: true,
   });
 
-  // Deep shadowed slot-canyon walls bake their crevice & canyon-mouth light into vertexColors for zero-cost shading
+  // Deep shadowed slot-canyon walls use vertexColors + pixel-sharp world-space rock relief (no blurry map)
   const canyonRock = new THREE.MeshBasicMaterial({
     name: 'front_canyon_rock',
-    map: atlas.canyonRock.map,
-    color: 0xffffff,
+    color: 0xb07c58,
     vertexColors: true,
   });
 
@@ -195,6 +290,8 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
 
   applyFrontCanyonShadow(carvedSandstone);
   applyFrontCanyonShadow(carvedReliefLight);
+  applyCanyonRockDetail(canyonRock, true);
+  applyCanyonRockDetail(layeredRedCliff, false);
 
   const allMaterials: THREE.Material[] = [
     carvedSandstone,

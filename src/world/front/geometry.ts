@@ -754,9 +754,9 @@ function buildCliffAndCanyonWalls(
     const sideWarm = side === -1 ? 1.12 : 0.92;
     const base = 0.14 + (crag * 0.5 + 0.5) * 0.16 + ledgeHighlight + courtBounce + rimSun;
     return [
-      Math.min(0.86, base * 1.18 * sideWarm),
-      Math.min(0.62, base * 0.72 * sideWarm),
-      Math.min(0.46, base * 0.48 * sideWarm),
+      Math.min(0.86, base * 1.04 * sideWarm),
+      Math.min(0.72, base * 0.80 * sideWarm),
+      Math.min(0.58, base * 0.62 * sideWarm),
     ];
   };
 
@@ -816,9 +816,9 @@ function buildCliffAndCanyonWalls(
         const base = 0.15 + (crag * 0.5 + 0.5) * 0.14 + strataBand * 0.07 + mouthGlow * 0.24 + topLight;
         const warm = side === -1 ? 1.12 : 0.94;
         return [
-          Math.min(0.84, base * 1.18 * warm),
-          Math.min(0.60, base * 0.72 * warm),
-          Math.min(0.44, base * 0.48 * warm),
+          Math.min(0.84, base * 1.04 * warm),
+          Math.min(0.70, base * 0.80 * warm),
+          Math.min(0.56, base * 0.62 * warm),
         ];
       },
       uvScale: 2.8,
