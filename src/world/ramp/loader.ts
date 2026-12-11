@@ -172,13 +172,13 @@ export function applyRampBakedLight(
   material.needsUpdate = true;
 }
 
-/** The shafts of daylight in the air: soft sheets along the baked spot of the doorway's light, added to the picture. */
+/** The shafts of daylight in the air: soft sheets anchored at the upper-right entrance opening down to the trigger stone. */
 export const RAMP_DAY_SHAFT = {
-  source: [0.9, 3.35, -1.0] as readonly [number, number, number],
-  target: [0.45, -0.915, -7.8] as readonly [number, number, number],
-  sheets: 5,
-  opacity: 0.075,
-  color: 0xffe0ae,
+  source: [1.85, 4.12, -1.2] as readonly [number, number, number],
+  target: [0.45, -0.92, -7.8] as readonly [number, number, number],
+  sheets: 6,
+  opacity: 0.085,
+  color: 0xffe4ad,
 } as const;
 
 /** How bright a shaft's sheet is at (u across, v along, both 0..1): soft at both edges, streaked, gone at both ends. */
@@ -253,6 +253,139 @@ function createRampDayShafts(): { mesh: THREE.Mesh; material: THREE.MeshBasicMat
   mesh.renderOrder = 5;
   mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
   return { mesh, material, texture };
+}
+
+/**
+ * Bright sunlit exterior desert daylight portal at the outer tomb entrance (z = -0.02, facing -Z only).
+ * Eliminates the pitch-black void on the return view (ramp-back-rough) without blocking exterior views
+ * from Area 2 or altering collision. Scales smoothly with daylightStrength.
+ */
+function createRampEntranceDaylightPortal(): {
+  group: THREE.Group;
+  portalMat: THREE.MeshBasicMaterial;
+  haloMat: THREE.MeshBasicMaterial;
+  disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[];
+} {
+  const disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [];
+  const w = 128;
+  const h = 128;
+  const data = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    // v = 0 at bottom (floor), v = 1 at top (sky)
+    const v = 1 - y / (h - 1);
+    for (let x = 0; x < w; x++) {
+      const u = x / (w - 1);
+      const dx = (u - 0.5) * 2.0;
+      // Blazing sunlit desert sky at top -> hazy golden canyon horizon -> sunlit sand floor at bottom
+      let r: number;
+      let g: number;
+      let b: number;
+      if (v > 0.34) {
+        const t = Math.min(1, (v - 0.34) / 0.66);
+        // Sunlit warm Egyptian desert daylight sky (pale golden haze near horizon -> warm sunlit sky-blue/cream above)
+        const sunGlow = Math.exp(-((u - 0.56) ** 2 * 3.2 + (v - 0.58) ** 2 * 4.2));
+        r = 250 - 16 * t + 5 * sunGlow;
+        g = 228 - 22 * t + 20 * sunGlow;
+        b = 178 - 10 * t + 48 * sunGlow;
+      } else {
+        const t = v / 0.34;
+        // Sunlit golden desert sand floor & hazy canyon threshold
+        r = 212 + 34 * t;
+        g = 172 + 48 * t;
+        b = 114 + 58 * t;
+      }
+      // Soft distant sunlit sandstone canyon walls framing left & right edges
+      const edgeRock = Math.max(0, (Math.abs(dx) - 0.68) / 0.32);
+      const rockFade = edgeRock * edgeRock * (0.55 + 0.35 * (1 - v));
+      r = r * (1 - rockFade) + 194 * rockFade;
+      g = g * (1 - rockFade) + 150 * rockFade;
+      b = b * (1 - rockFade) + 98 * rockFade;
+
+      const idx = (y * w + x) * 4;
+      data[idx] = Math.max(0, Math.min(255, Math.round(r)));
+      data[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+      data[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
+      data[idx + 3] = 255;
+    }
+  }
+  const portalTex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+  portalTex.colorSpace = THREE.SRGBColorSpace;
+  portalTex.magFilter = THREE.LinearFilter;
+  portalTex.minFilter = THREE.LinearFilter;
+  portalTex.needsUpdate = true;
+  disposables.push(portalTex);
+
+  // Soft radial atmospheric daylight bloom texture for doorway light-spill halo
+  const haloData = new Uint8Array(64 * 64 * 4);
+  for (let y = 0; y < 64; y++) {
+    const ny = (y / 63) * 2 - 1;
+    for (let x = 0; x < 64; x++) {
+      const nx = (x / 63) * 2 - 1;
+      const d = Math.sqrt(nx * nx * 0.85 + ny * ny * 0.85);
+      const falloff = Math.max(0, 1 - d);
+      const a = Math.round(255 * falloff * falloff);
+      const idx = (y * 64 + x) * 4;
+      haloData[idx] = 255;
+      haloData[idx + 1] = 232;
+      haloData[idx + 2] = 186;
+      haloData[idx + 3] = a;
+    }
+  }
+  const haloTex = new THREE.DataTexture(haloData, 64, 64, THREE.RGBAFormat);
+  haloTex.colorSpace = THREE.SRGBColorSpace;
+  haloTex.magFilter = THREE.LinearFilter;
+  haloTex.minFilter = THREE.LinearFilter;
+  haloTex.needsUpdate = true;
+  disposables.push(haloTex);
+
+  const group = new THREE.Group();
+  group.name = 'ramp_entrance_daylight_portal';
+  group.userData = { unit: 'ramp', areaId: '3', baked: true };
+
+  // Main exterior daylight portal plane at z = -0.14 (clear of Area 2 door slab at z = 0, facing -Z only)
+  const portalGeo = new THREE.PlaneGeometry(4.56, 4.26);
+  const portalMat = new THREE.MeshBasicMaterial({
+    name: 'ramp_entrance_daylight_mat',
+    map: portalTex,
+    color: 0xffffff,
+    transparent: true,
+    opacity: 1.0,
+    side: THREE.FrontSide,
+    depthWrite: true,
+    fog: false,
+  });
+  disposables.push(portalGeo, portalMat);
+  const portalMesh = new THREE.Mesh(portalGeo, portalMat);
+  portalMesh.name = 'ramp_entrance_daylight_plane';
+  portalMesh.position.set(0, 2.08, -0.14);
+  portalMesh.rotation.y = Math.PI; // normal points toward -Z (down the ramp)
+  portalMesh.renderOrder = 1;
+  portalMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+  group.add(portalMesh);
+
+  // Soft additive daylight bloom veil just inside the doorway so light wraps around the stone jambs
+  const haloGeo = new THREE.PlaneGeometry(5.2, 4.8);
+  const haloMat = new THREE.MeshBasicMaterial({
+    name: 'ramp_entrance_daylight_halo_mat',
+    map: haloTex,
+    color: 0xffe4ad,
+    transparent: true,
+    opacity: 0.28,
+    blending: THREE.AdditiveBlending,
+    side: THREE.FrontSide,
+    depthWrite: false,
+    fog: false,
+  });
+  disposables.push(haloGeo, haloMat);
+  const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+  haloMesh.name = 'ramp_entrance_daylight_halo';
+  haloMesh.position.set(0, 2.05, -0.45);
+  haloMesh.rotation.y = Math.PI;
+  haloMesh.renderOrder = 4;
+  haloMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+  group.add(haloMesh);
+
+  return { group, portalMat, haloMat, disposables };
 }
 
 function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.BufferGeometry | THREE.Material)[] } {
@@ -481,6 +614,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const shafts = createRampDayShafts();
   group.add(shafts.mesh);
 
+  const entrancePortal = createRampEntranceDaylightPortal();
+  group.add(entrancePortal.group);
+
   const heroBrazier = createRampHeroBrazier();
   group.add(heroBrazier.group);
 
@@ -488,6 +624,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     const day = Number.isFinite(daylightStrength) ? Math.max(0, Math.min(1.5, daylightStrength)) : 0;
     shafts.material.opacity = RAMP_DAY_SHAFT.opacity * day;
     shafts.mesh.visible = day > 0.001;
+    entrancePortal.group.visible = day > 0.01;
+    entrancePortal.portalMat.opacity = Math.min(1, day);
+    entrancePortal.haloMat.opacity = 0.32 * Math.min(1, day);
     const w = rampLayerWeights(manifest.lightmaps, fireStrengths, daylightStrength);
     uniforms.uRampA.value.set(w[0], w[1], w[2]);
     uniforms.uRampB.value.set(w[3], w[4], w[5]);
@@ -506,6 +645,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     shafts.mesh.geometry.dispose();
     shafts.material.dispose();
     shafts.texture.dispose();
+    for (const d of entrancePortal.disposables) d.dispose();
     for (const d of heroBrazier.disposables) d.dispose();
   };
 
