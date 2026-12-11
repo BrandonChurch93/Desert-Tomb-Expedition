@@ -955,10 +955,87 @@ function rubbleHash(a: number, b: number, c: number, seed: number): number {
 }
 
 /**
+ * Deterministic tileable 512x512 weathered limestone/sandstone texture for King 3's broken plinth rubble.
+ * Pure typed-array synthesis so it runs identically in browser and headless Node tests.
+ */
+function createRubbleStoneTexture(seed: number): THREE.DataTexture {
+  const S = 512;
+  const data = new Uint8Array(S * S * 4);
+
+  const periodicNoise = (x: number, y: number, freq: number, salt: number): number => {
+    const fx = (x / S) * freq;
+    const fy = (y / S) * freq;
+    const x0 = Math.floor(fx) % freq;
+    const y0 = Math.floor(fy) % freq;
+    const x1 = (x0 + 1) % freq;
+    const y1 = (y0 + 1) % freq;
+    const tx = fx - Math.floor(fx);
+    const ty = fy - Math.floor(fy);
+    const ux = tx * tx * (3 - 2 * tx);
+    const uy = ty * ty * (3 - 2 * ty);
+    const a = rubbleHash(x0, y0, salt, seed);
+    const b = rubbleHash(x1, y0, salt, seed);
+    const c = rubbleHash(x0, y1, salt, seed);
+    const d = rubbleHash(x1, y1, salt, seed);
+    return (a * (1 - ux) + b * ux) * (1 - uy) + (c * (1 - ux) + d * ux) * uy;
+  };
+
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const n1 = periodicNoise(x, y, 8, 1);
+      const n2 = periodicNoise(x, y, 16, 2);
+      const n3 = periodicNoise(x, y, 32, 3);
+      const n4 = periodicNoise(x, y, 64, 4);
+      const n5 = periodicNoise(x, y, 128, 5);
+      const grain = 0.24 * n1 + 0.26 * n2 + 0.22 * n3 + 0.16 * n4 + 0.12 * n5;
+
+      // Subtle sedimentary limestone strata bands
+      const strataPhase = ((y / S) * 7.0 + (n1 - 0.5) * 1.4 + (n2 - 0.5) * 0.5) * Math.PI * 2;
+      const strata = 0.5 + 0.5 * Math.sin(strataPhase);
+
+      // Crisp weathered hairline fractures (warped zero-crossings)
+      const f1 = (periodicNoise(x, y, 10, 11) - 0.5) + 0.32 * (n2 - 0.5) + 0.14 * (n3 - 0.5);
+      const f2 = (periodicNoise(x, y, 18, 17) - 0.5) + 0.28 * (n3 - 0.5);
+      const crack1 = Math.max(0, 1 - Math.abs(f1) / 0.022);
+      const crack2 = Math.max(0, 1 - Math.abs(f2) / 0.017) * 0.72;
+      const crack = Math.min(1, Math.max(crack1 * crack1, crack2 * crack2));
+
+      // Fine sandstone pits & mineral pores
+      const pit = n5 < 0.22 ? (0.22 - n5) * 2.1 : 0;
+      const fleck = n5 > 0.88 ? (n5 - 0.88) * 1.1 : 0;
+
+      // Combine into neutral-warm high-detail stone albedo multiplier (~0.42..1.0)
+      let base = 0.76 + 0.24 * grain + 0.07 * (strata - 0.5) - 0.34 * pit + 0.09 * fleck;
+      base = base * (1 - 0.56 * crack);
+      const r = Math.max(0.28, Math.min(1.0, base * 1.03));
+      const g = Math.max(0.25, Math.min(1.0, base * 0.99));
+      const b = Math.max(0.21, Math.min(1.0, base * 0.93));
+
+      const idx = (y * S + x) * 4;
+      data[idx] = Math.round(r * 255);
+      data[idx + 1] = Math.round(g * 255);
+      data[idx + 2] = Math.round(b * 255);
+      data[idx + 3] = 255;
+    }
+  }
+
+  const tex = new THREE.DataTexture(data, S, S, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
  * The broken stone around King 3's leaning base: one merged mesh of weathered sandstone blocks and a gravel apron.
  * The hall has no scene lights (its firelight is baked sheets), so every vertex carries a fixed colour worked out
  * here: shade toward the pillar-3 torch's fire point and upward, a dark dusty contact at the bottom, sand dust on
- * what looks up, and pits. Unlit vertex colours, no emissive, no light of its own; it does not flicker.
+ * what looks up, and pits, multiplied by a procedural weathered limestone texture projected in world space.
+ * Unlit vertex colours + stone map, no emissive, no light of its own; it does not flicker.
  */
 export function buildKing3Rubble(): THREE.Mesh {
   const R = KING3_RUBBLE;
@@ -971,6 +1048,7 @@ export function buildKing3Rubble(): THREE.Mesh {
   const total = blocks.length * bigPos.count + chips.length * smallPos.count;
   const positions = new Float32Array(total * 3);
   const colours = new Float32Array(total * 3);
+  const uvs = new Float32Array(total * 2);
 
   const lit = new THREE.Color().setRGB(...R.litSrgb, THREE.SRGBColorSpace);
   const shadeCol = new THREE.Color().setRGB(...R.shadeSrgb, THREE.SRGBColorSpace);
@@ -1003,23 +1081,39 @@ export function buildKing3Rubble(): THREE.Mesh {
   const faceN = new THREE.Vector3();
   const nrm = new THREE.Vector3();
   const cut = new THREE.Vector3();
+  const cut2 = new THREE.Vector3();
   let out = 0;
+  let uvOut = 0;
 
-  const paint = (p: THREE.Vector3, n: THREE.Vector3, baseY: number, fade: number, dustShare: number, noise: number, noise2: number): void => {
+  const paint = (
+    p: THREE.Vector3,
+    n: THREE.Vector3,
+    faceNormal: THREE.Vector3,
+    baseY: number,
+    fade: number,
+    dustShare: number,
+    noise: number,
+    noise2: number,
+    uvOffset: number,
+    onPlinthTop = false,
+  ): void => {
     toFire.copy(fire).sub(p).normalize();
-    // round 7: deeper fracture shadows (no floor to speak of), so a face turned from the fire goes dark
-    const shade = Math.min(1, 0.02 + 0.72 * Math.max(0, n.dot(toFire)) + 0.28 * Math.max(0, n.y));
+    // round 7: deeper fracture shadows (no floor to speak of), so a face turned from the fire goes dark;
+    // q3 Trial 10: plinth-top stone wedges receive warm plinth bounce light instead of deep floor-sand occlusion.
+    const shade = onPlinthTop
+      ? Math.min(1, 0.34 + 0.48 * Math.max(0, n.dot(toFire)) + 0.28 * Math.max(0, n.y))
+      : Math.min(1, 0.02 + 0.72 * Math.max(0, n.dot(toFire)) + 0.28 * Math.max(0, n.y));
     col.copy(shadeCol).lerp(lit, shade);
     // sand dust lies on what looks up
     const up = Math.min(1, Math.max(0, (n.y - 0.3) / 0.55));
     dustLit.copy(dust).multiplyScalar(0.5 + 0.5 * shade);
     col.lerp(dustLit, Math.min(1, dustShare * (0.35 + 0.65 * up) * (0.7 + 0.6 * noise2)));
     // pits
-    col.multiplyScalar(0.74 + 0.34 * noise);
-    // darker dusty contact where the stone meets the sand
+    col.multiplyScalar(0.76 + 0.32 * noise);
+    // darker dusty contact where the stone meets the sand (gentler bounce-lit contact on the pale marble plinth top)
     const k = Math.min(1, Math.max(0, (p.y - baseY) / fade));
-    // round 8: deeper occlusion at the base, where the stone sits in the sand
-    col.lerpColors(contact, col.clone(), 0.06 + 0.94 * k * k);
+    const contactMix = onPlinthTop ? 0.52 + 0.48 * k : 0.06 + 0.94 * k * k;
+    col.lerpColors(contact, col.clone(), contactMix);
     positions[out] = p.x;
     positions[out + 1] = p.y;
     positions[out + 2] = p.z;
@@ -1027,9 +1121,26 @@ export function buildKing3Rubble(): THREE.Mesh {
     colours[out + 1] = col.g;
     colours[out + 2] = col.b;
     out += 3;
+
+    // Box-projected world-space UVs along the dominant face normal axis (zero stretch)
+    const ax = Math.abs(faceNormal.x);
+    const ay = Math.abs(faceNormal.y);
+    const az = Math.abs(faceNormal.z);
+    const uvScale = 1.85;
+    if (ay >= ax && ay >= az) {
+      uvs[uvOut] = p.x * uvScale + uvOffset;
+      uvs[uvOut + 1] = p.z * uvScale + uvOffset * 0.7;
+    } else if (ax >= az) {
+      uvs[uvOut] = p.z * uvScale + uvOffset;
+      uvs[uvOut + 1] = p.y * uvScale + uvOffset * 0.7;
+    } else {
+      uvs[uvOut] = p.x * uvScale + uvOffset;
+      uvs[uvOut + 1] = p.y * uvScale + uvOffset * 0.7;
+    }
+    uvOut += 2;
   };
 
-  // ---- the blocks: rounded cubes, pitted, each with one broken face
+  // ---- the blocks: angular fractured plinth limestone blocks, pitted, each with two broken cleavage planes
   const world: THREE.Vector3[] = Array.from({ length: bigPos.count }, () => new THREE.Vector3());
   const acc = new Float32Array(keys.size * 3);
   blocks.forEach((blk, bi) => {
@@ -1046,7 +1157,12 @@ export function buildKing3Rubble(): THREE.Mesh {
     cut
       .set(rubbleHash(bi, 1, 0, R.seed) - 0.5, rubbleHash(bi, 2, 0, R.seed) * 0.6, rubbleHash(bi, 3, 0, R.seed) - 0.5)
       .normalize();
-    const cutAt = 0.5 + 0.3 * rubbleHash(bi, 4, 0, R.seed);
+    const cutAt = 0.48 + 0.28 * rubbleHash(bi, 4, 0, R.seed);
+    cut2
+      .set(rubbleHash(bi, 5, 0, R.seed) - 0.5, 0.2 + rubbleHash(bi, 6, 0, R.seed) * 0.5, rubbleHash(bi, 7, 0, R.seed) - 0.5)
+      .normalize();
+    const cutAt2 = 0.54 + 0.26 * rubbleHash(bi, 8, 0, R.seed);
+    const uvOffset = rubbleHash(bi, 9, 0, R.seed) * 3.7;
     for (let v = 0; v < bigPos.count; v++) {
       const dx = bigPos.getX(v);
       const dy = bigPos.getY(v);
@@ -1056,7 +1172,9 @@ export function buildKing3Rubble(): THREE.Mesh {
         (1 - R.boxiness + R.boxiness * cube * 0.82) * (1 + R.pit * (rubbleHash(q3(dx), q3(dy), q3(dz), R.seed + bi) * 2 - 1));
       const w = world[v].set(dx * scale, dy * scale, dz * scale);
       const over = w.dot(cut) - cutAt;
-      if (over > 0) w.addScaledVector(cut, -over * 0.92);
+      if (over > 0) w.addScaledVector(cut, -over * 0.94);
+      const over2 = w.dot(cut2) - cutAt2;
+      if (over2 > 0) w.addScaledVector(cut2, -over2 * 0.88);
       w.applyMatrix4(m);
     }
     acc.fill(0);
@@ -1069,20 +1187,25 @@ export function buildKing3Rubble(): THREE.Mesh {
         acc[o + 2] += faceN.z;
       }
     }
+    const onPlinthTop = blk.baseY >= R.plinthTopY - 0.01;
+    const blockFade = onPlinthTop ? Math.min(R.contactFadeM, hs[1] * 0.9) : R.contactFadeM;
     for (let v = 0; v < bigPos.count; v += 3) {
       faceN.copy(e1.copy(world[v + 1]).sub(world[v])).cross(e2.copy(world[v + 2]).sub(world[v])).normalize();
       for (let k = 0; k < 3; k++) {
         const id = ids[v + k];
-        // round 7: mostly the face's own normal, a little of the smooth corner: angular fractured stone
-        nrm.set(acc[id * 3], acc[id * 3 + 1], acc[id * 3 + 2]).normalize().multiplyScalar(0.3).add(faceN).normalize();
+        // Crisp fractured stone edges: mostly face normal, slight corner blend
+        nrm.set(acc[id * 3], acc[id * 3 + 1], acc[id * 3 + 2]).normalize().multiplyScalar(0.15).add(faceN).normalize();
         paint(
           world[v + k],
           nrm,
+          faceN,
           blk.baseY,
-          R.contactFadeM,
+          blockFade,
           R.blockDust,
           rubbleHash(id, bi, 11, R.seed),
           rubbleHash(id, bi, 23, R.seed),
+          uvOffset,
+          onPlinthTop,
         );
       }
     }
@@ -1096,6 +1219,7 @@ export function buildKing3Rubble(): THREE.Mesh {
     euler.set(chip.turn[0], chip.turn[1], chip.turn[2], 'YXZ');
     quat.setFromEuler(euler);
     m.compose(new THREE.Vector3(...chip.position), quat, new THREE.Vector3(...chip.halfSize));
+    const uvOffset = rubbleHash(ci, 13, 0, R.seed) * 4.1;
     for (let v = 0; v < smallPos.count; v += 3) {
       a.fromBufferAttribute(smallPos, v).applyMatrix4(m);
       b.fromBufferAttribute(smallPos, v + 1).applyMatrix4(m);
@@ -1103,9 +1227,9 @@ export function buildKing3Rubble(): THREE.Mesh {
       faceN.copy(e1.copy(b).sub(a)).cross(e2.copy(c).sub(a)).normalize();
       const noise = rubbleHash(ci, v, 31, R.seed);
       const noise2 = rubbleHash(ci, v, 47, R.seed);
-      paint(a, faceN, chip.baseY, chip.halfSize[1] * 1.2, chip.dust, noise, noise2);
-      paint(b, faceN, chip.baseY, chip.halfSize[1] * 1.2, chip.dust, noise, noise2);
-      paint(c, faceN, chip.baseY, chip.halfSize[1] * 1.2, chip.dust, noise, noise2);
+      paint(a, faceN, faceN, chip.baseY, chip.halfSize[1] * 1.2, chip.dust, noise, noise2, uvOffset);
+      paint(b, faceN, faceN, chip.baseY, chip.halfSize[1] * 1.2, chip.dust, noise, noise2, uvOffset);
+      paint(c, faceN, faceN, chip.baseY, chip.halfSize[1] * 1.2, chip.dust, noise, noise2, uvOffset);
     }
   });
   big.dispose();
@@ -1114,8 +1238,14 @@ export function buildKing3Rubble(): THREE.Mesh {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   geometry.computeBoundingSphere();
-  const material = new THREE.MeshBasicMaterial({ name: 'king3_rubble_mat', vertexColors: true });
+  const stoneMap = createRubbleStoneTexture(R.seed);
+  const material = new THREE.MeshBasicMaterial({
+    name: 'king3_rubble_mat',
+    vertexColors: true,
+    map: stoneMap,
+  });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'gallery_king3_rubble';
   const rubblePartId = 'gallery.broken-plinth-and-rubble-under-the-toppled-king';
@@ -1189,7 +1319,9 @@ export async function loadGalleryKings(
       for (const k of kings) k.dispose();
       if (king3Rubble) {
         king3Rubble.geometry.dispose();
-        (king3Rubble.material as THREE.Material).dispose();
+        const rubbleMat = king3Rubble.material as THREE.MeshBasicMaterial;
+        rubbleMat.map?.dispose();
+        rubbleMat.dispose();
       }
     },
   };
