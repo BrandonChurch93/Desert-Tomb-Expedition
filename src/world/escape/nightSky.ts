@@ -26,7 +26,24 @@ import {
   type ExteriorNightFramingBundle,
 } from './exteriorNightFraming';
 
+export const ESCAPE_NIGHT_BLEND_START = 0.58;
+export const ESCAPE_NIGHT_BLEND_END = 0.90;
+/** Legacy threshold export kept for callers/tests; midpoint of the smooth crossfade. */
 export const ESCAPE_NIGHT_THRESHOLD = 0.85;
+
+/**
+ * Smoothstep night-transition factor in [0, 1] across `progress` in
+ * `[ESCAPE_NIGHT_BLEND_START, ESCAPE_NIGHT_BLEND_END]`:
+ * - 0.0 at `escape.s12` (0.55) and all inactive scenes (zero daylight leak).
+ * - Smooth twilight crossfade across `0.58 -> 0.90` (eliminates the 1-frame snap).
+ * - 1.0 at `escape.s13a` (0.92) and `escape.s13b` (1.00).
+ */
+export function computeEscapeNightBlend(active: boolean, progress: number): number {
+  if (!active || progress <= ESCAPE_NIGHT_BLEND_START) return 0;
+  if (progress >= ESCAPE_NIGHT_BLEND_END) return 1;
+  const u = (progress - ESCAPE_NIGHT_BLEND_START) / (ESCAPE_NIGHT_BLEND_END - ESCAPE_NIGHT_BLEND_START);
+  return u * u * (3 - 2 * u);
+}
 
 export const ESCAPE_NIGHT_SPEC = {
   fogColorHex: 0x0b1526,
@@ -264,7 +281,14 @@ export class EscapeNightAtmosphereController {
   private framing: ExteriorNightFramingBundle | null = null;
   private nightFog: THREE.Fog | null = null;
   private nightApplied = false;
+  private currentBlend = 0;
   private saved: SavedSceneState | null = null;
+  private readonly tmpNightFogColor = new THREE.Color(ESCAPE_NIGHT_SPEC.fogColorHex);
+  private readonly tmpNightHemiSky = new THREE.Color(ESCAPE_NIGHT_SPEC.hemiSkyHex);
+  private readonly tmpNightHemiGround = new THREE.Color(ESCAPE_NIGHT_SPEC.hemiGroundHex);
+  private readonly tmpNightLampColor = new THREE.Color(ESCAPE_NIGHT_SPEC.campLampColorHex);
+  private readonly tmpNightGroundColor = new THREE.Color(0x6d788b);
+  private readonly tmpDayBgFallback = new THREE.Color(0xd8b88c);
 
   constructor(seed = 1) {
     this.seed = seed;
@@ -274,61 +298,76 @@ export class EscapeNightAtmosphereController {
     return this.nightApplied;
   }
 
-  public apply(anchor: THREE.Object3D, enableNight: boolean): void {
-    if (enableNight === this.nightApplied) return;
-    if (!enableNight) {
+  public getBlend(): number {
+    return this.currentBlend;
+  }
+
+  public apply(anchor: THREE.Object3D, enableOrBlend: boolean | number): void {
+    const raw = typeof enableOrBlend === 'boolean' ? (enableOrBlend ? 1 : 0) : enableOrBlend;
+    const blend = Math.max(0, Math.min(1, raw));
+    if (blend <= 0.001) {
       this.restore();
       return;
     }
+    if (this.nightApplied && Math.abs(blend - this.currentBlend) < 1e-4) return;
 
     const scene = findAncestorScene(anchor);
     if (!scene) return;
 
-    const sunObj = scene.getObjectByName('camp_sunset_sun');
-    const sunLight = sunObj instanceof THREE.DirectionalLight ? sunObj : null;
-    const hemiObj = scene.getObjectByName('camp_open_sky');
-    const hemiLight = hemiObj instanceof THREE.HemisphereLight ? hemiObj : null;
-    const lampObj = scene.getObjectByName('camp_oil_lamp_light');
-    const lampLight = lampObj instanceof THREE.PointLight ? lampObj : null;
+    if (!this.saved) {
+      const sunObj = scene.getObjectByName('camp_sunset_sun');
+      const sunLight = sunObj instanceof THREE.DirectionalLight ? sunObj : null;
+      const hemiObj = scene.getObjectByName('camp_open_sky');
+      const hemiLight = hemiObj instanceof THREE.HemisphereLight ? hemiObj : null;
+      const lampObj = scene.getObjectByName('camp_oil_lamp_light');
+      const lampLight = lampObj instanceof THREE.PointLight ? lampObj : null;
 
-    const savedGroundColors: SavedMaterialColor[] = [];
-    const groundObj = scene.getObjectByName('front_canyon_court_ground');
-    if (groundObj) {
-      groundObj.traverse((node) => {
-        if (!(node instanceof THREE.Mesh)) return;
-        const mats = Array.isArray(node.material) ? node.material : [node.material];
-        for (const m of mats) {
-          if (m instanceof THREE.MeshStandardMaterial) {
-            savedGroundColors.push({ mat: m, color: m.color.clone() });
-            // Shift warm orange afternoon canyon floor to cool moonlit sand
-            m.color.setHex(0x6d788b);
+      const savedGroundColors: SavedMaterialColor[] = [];
+      const groundObj = scene.getObjectByName('front_canyon_court_ground');
+      if (groundObj) {
+        groundObj.traverse((node) => {
+          if (!(node instanceof THREE.Mesh)) return;
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          for (const m of mats) {
+            if (m instanceof THREE.MeshStandardMaterial) {
+              savedGroundColors.push({ mat: m, color: m.color.clone() });
+            }
           }
-        }
-      });
+        });
+      }
+
+      this.saved = {
+        scene,
+        background: scene.background,
+        fog: scene.fog,
+        sunLight,
+        sunIntensity: sunLight ? sunLight.intensity : null,
+        hemiLight,
+        hemiColor: hemiLight ? hemiLight.color.clone() : null,
+        hemiGroundColor: hemiLight ? hemiLight.groundColor.clone() : null,
+        hemiIntensity: hemiLight ? hemiLight.intensity : null,
+        lampLight,
+        lampIntensity: lampLight ? lampLight.intensity : null,
+        lampDistance: lampLight ? lampLight.distance : null,
+        lampColor: lampLight ? lampLight.color.clone() : null,
+        savedGroundColors,
+      };
     }
 
-    this.saved = {
-      scene,
-      background: scene.background,
-      fog: scene.fog,
-      sunLight,
-      sunIntensity: sunLight ? sunLight.intensity : null,
-      hemiLight,
-      hemiColor: hemiLight ? hemiLight.color.clone() : null,
-      hemiGroundColor: hemiLight ? hemiLight.groundColor.clone() : null,
-      hemiIntensity: hemiLight ? hemiLight.intensity : null,
-      lampLight,
-      lampIntensity: lampLight ? lampLight.intensity : null,
-      lampDistance: lampLight ? lampLight.distance : null,
-      lampColor: lampLight ? lampLight.color.clone() : null,
-      savedGroundColors,
-    };
-
+    const s = this.saved;
+    const dayBg = s.background instanceof THREE.Color ? s.background : this.tmpDayBgFallback;
     if (!this.skyBgColor) {
-      this.skyBgColor = new THREE.Color(ESCAPE_NIGHT_SPEC.fogColorHex);
+      this.skyBgColor = new THREE.Color();
     }
+    this.skyBgColor.lerpColors(dayBg, this.tmpNightFogColor, blend);
     scene.background = this.skyBgColor;
 
+    const dayFogColor =
+      s.fog && 'color' in s.fog && s.fog.color instanceof THREE.Color
+        ? s.fog.color
+        : dayBg;
+    const dayFogNear = s.fog instanceof THREE.Fog ? s.fog.near : 60;
+    const dayFogFar = s.fog instanceof THREE.Fog ? s.fog.far : 280;
     if (!this.nightFog) {
       this.nightFog = new THREE.Fog(
         ESCAPE_NIGHT_SPEC.fogColorHex,
@@ -336,7 +375,12 @@ export class EscapeNightAtmosphereController {
         ESCAPE_NIGHT_SPEC.fogFar,
       );
     }
+    this.nightFog.color.lerpColors(dayFogColor, this.tmpNightFogColor, blend);
+    this.nightFog.near = dayFogNear + (ESCAPE_NIGHT_SPEC.fogNear - dayFogNear) * blend;
+    this.nightFog.far = dayFogFar + (ESCAPE_NIGHT_SPEC.fogFar - dayFogFar) * blend;
     scene.fog = this.nightFog;
+
+    const isMidFade = blend < 0.999;
 
     if (!this.skyDome) {
       this.skyDome = createNightSkyDome();
@@ -345,6 +389,12 @@ export class EscapeNightAtmosphereController {
       scene.add(this.skyDome);
     }
     this.skyDome.visible = true;
+    const skyMat = this.skyDome.material as THREE.MeshBasicMaterial;
+    if (skyMat.transparent !== isMidFade) {
+      skyMat.transparent = isMidFade;
+      skyMat.needsUpdate = true;
+    }
+    skyMat.opacity = blend;
 
     if (!this.starfield) {
       this.starfield = createNightStarfieldPoints(this.seed);
@@ -353,6 +403,8 @@ export class EscapeNightAtmosphereController {
       scene.add(this.starfield);
     }
     this.starfield.visible = true;
+    const starMat = this.starfield.material as THREE.PointsMaterial;
+    starMat.opacity = blend;
 
     if (!this.framing) {
       this.framing = createExteriorNightFraming(this.seed);
@@ -361,22 +413,47 @@ export class EscapeNightAtmosphereController {
       scene.add(this.framing.group);
     }
     this.framing.group.visible = true;
+    this.framing.group.traverse((node) => {
+      if (!(node instanceof THREE.Mesh)) return;
+      const mat = node.material;
+      if (!(mat instanceof THREE.Material)) return;
+      if (node.name.includes('mist')) {
+        if (mat.userData.baseOpacity === undefined) {
+          mat.userData.baseOpacity = mat.opacity;
+        }
+        mat.opacity = (mat.userData.baseOpacity as number) * blend;
+      } else {
+        if (mat.transparent !== isMidFade) {
+          mat.transparent = isMidFade;
+          mat.needsUpdate = true;
+        }
+        mat.opacity = blend;
+      }
+    });
 
-    if (sunLight) {
-      sunLight.intensity = 0;
+    for (const entry of s.savedGroundColors) {
+      entry.mat.color.lerpColors(entry.color, this.tmpNightGroundColor, blend);
     }
-    if (hemiLight) {
-      hemiLight.color.setHex(ESCAPE_NIGHT_SPEC.hemiSkyHex);
-      hemiLight.groundColor.setHex(ESCAPE_NIGHT_SPEC.hemiGroundHex);
-      hemiLight.intensity = ESCAPE_NIGHT_SPEC.hemiIntensity;
+
+    if (s.sunLight && s.sunIntensity !== null) {
+      s.sunLight.intensity = s.sunIntensity * (1 - blend);
     }
-    if (lampLight) {
-      lampLight.intensity = ESCAPE_NIGHT_SPEC.campLampIntensity;
-      lampLight.distance = ESCAPE_NIGHT_SPEC.campLampDistance;
-      lampLight.color.setHex(ESCAPE_NIGHT_SPEC.campLampColorHex);
+    if (s.hemiLight && s.hemiColor && s.hemiGroundColor && s.hemiIntensity !== null) {
+      s.hemiLight.color.lerpColors(s.hemiColor, this.tmpNightHemiSky, blend);
+      s.hemiLight.groundColor.lerpColors(s.hemiGroundColor, this.tmpNightHemiGround, blend);
+      s.hemiLight.intensity =
+        s.hemiIntensity + (ESCAPE_NIGHT_SPEC.hemiIntensity - s.hemiIntensity) * blend;
+    }
+    if (s.lampLight && s.lampIntensity !== null && s.lampDistance !== null && s.lampColor) {
+      s.lampLight.intensity =
+        s.lampIntensity + (ESCAPE_NIGHT_SPEC.campLampIntensity - s.lampIntensity) * blend;
+      s.lampLight.distance =
+        s.lampDistance + (ESCAPE_NIGHT_SPEC.campLampDistance - s.lampDistance) * blend;
+      s.lampLight.color.lerpColors(s.lampColor, this.tmpNightLampColor, blend);
     }
 
     this.nightApplied = true;
+    this.currentBlend = blend;
   }
 
   public restore(): void {
@@ -411,6 +488,7 @@ export class EscapeNightAtmosphereController {
     }
     this.saved = null;
     this.nightApplied = false;
+    this.currentBlend = 0;
   }
 
   public dispose(): void {

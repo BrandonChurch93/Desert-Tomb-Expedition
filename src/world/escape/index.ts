@@ -30,8 +30,8 @@ import {
   type LoadedEscapeHeroAsset,
 } from './heroLoader';
 import {
+  computeEscapeNightBlend,
   ESCAPE_NIGHT_SPEC,
-  ESCAPE_NIGHT_THRESHOLD,
   EscapeNightAtmosphereController,
 } from './nightSky';
 import { EscapeGalleryCollapseController } from './galleryCollapseFx';
@@ -283,26 +283,41 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     materials.daylightShaftCore.opacity = 0.56 * rescueStrength;
     rescueSpotLight.intensity = ESCAPE_LIGHTING.rescueDaylight.maxIntensity * rescueStrength;
 
-    // 9. Exterior night transition (SR4 13a / 13b): starry night sky, cool moonlight, warm camp lamp pool
-    const isNightExterior = active && progress >= ESCAPE_NIGHT_THRESHOLD;
-    nightAtmosphere.apply(group, isNightExterior);
+    // 9. Exterior night transition (SR4 13a / 13b): smooth twilight crossfade across progress 0.58..0.90
+    const nightBlend = computeEscapeNightBlend(active, progress);
+    nightAtmosphere.apply(group, nightBlend);
     galleryCollapseFx.apply(group, active, progress);
-    if (isNightExterior) {
-      moonLight.color.setHex(ESCAPE_NIGHT_SPEC.moonColorHex);
-      moonLight.intensity = ESCAPE_NIGHT_SPEC.moonIntensity;
+    if (nightBlend > 0.001) {
+      moonLight.color
+        .setHex(ESCAPE_LIGHTING.nightMoon.color)
+        .lerp(new THREE.Color(ESCAPE_NIGHT_SPEC.moonColorHex), nightBlend);
+      moonLight.intensity =
+        ESCAPE_LIGHTING.nightMoon.intensity +
+        (ESCAPE_NIGHT_SPEC.moonIntensity - ESCAPE_LIGHTING.nightMoon.intensity) * nightBlend;
       moonLight.position.set(
-        ESCAPE_NIGHT_SPEC.moonPosition[0],
-        ESCAPE_NIGHT_SPEC.moonPosition[1],
-        ESCAPE_NIGHT_SPEC.moonPosition[2],
+        ESCAPE_LIGHTING.nightMoon.position[0] +
+          (ESCAPE_NIGHT_SPEC.moonPosition[0] - ESCAPE_LIGHTING.nightMoon.position[0]) * nightBlend,
+        ESCAPE_LIGHTING.nightMoon.position[1] +
+          (ESCAPE_NIGHT_SPEC.moonPosition[1] - ESCAPE_LIGHTING.nightMoon.position[1]) * nightBlend,
+        ESCAPE_LIGHTING.nightMoon.position[2] +
+          (ESCAPE_NIGHT_SPEC.moonPosition[2] - ESCAPE_LIGHTING.nightMoon.position[2]) * nightBlend,
       );
       moonLight.target.position.set(
-        ESCAPE_NIGHT_SPEC.moonTarget[0],
-        ESCAPE_NIGHT_SPEC.moonTarget[1],
-        ESCAPE_NIGHT_SPEC.moonTarget[2],
+        ESCAPE_LIGHTING.nightMoon.target[0] +
+          (ESCAPE_NIGHT_SPEC.moonTarget[0] - ESCAPE_LIGHTING.nightMoon.target[0]) * nightBlend,
+        ESCAPE_LIGHTING.nightMoon.target[1] +
+          (ESCAPE_NIGHT_SPEC.moonTarget[1] - ESCAPE_LIGHTING.nightMoon.target[1]) * nightBlend,
+        ESCAPE_LIGHTING.nightMoon.target[2] +
+          (ESCAPE_NIGHT_SPEC.moonTarget[2] - ESCAPE_LIGHTING.nightMoon.target[2]) * nightBlend,
       );
-      rescueSpotLight.color.setHex(ESCAPE_NIGHT_SPEC.moonColorHex);
-      geom.daylightShaftOuterMesh.visible = false;
-      geom.daylightShaftCoreMesh.visible = false;
+      rescueSpotLight.color
+        .setHex(ESCAPE_LIGHTING.rescueDaylight.color)
+        .lerp(new THREE.Color(ESCAPE_NIGHT_SPEC.moonColorHex), nightBlend);
+      const shaftFade = 1 - nightBlend;
+      materials.daylightShaftOuter.opacity *= shaftFade;
+      materials.daylightShaftCore.opacity *= shaftFade;
+      geom.daylightShaftOuterMesh.visible = nightBlend < 0.98;
+      geom.daylightShaftCoreMesh.visible = nightBlend < 0.98;
     } else {
       moonLight.color.setHex(ESCAPE_LIGHTING.nightMoon.color);
       moonLight.intensity = ESCAPE_LIGHTING.nightMoon.intensity;

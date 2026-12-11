@@ -37,7 +37,22 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     expect(scene.background).toBe(dayBg);
     expect(sun.intensity).toBe(2.5);
 
-    // Late exterior escape (0.92, 1.0) switches to night exterior
+    // Smooth crossfade across 0.58..0.90: monotonically dims sun and boosts camp lamp with no 1-frame snap
+    escape.setEscapeProgress(0.66);
+    const sun66 = sun.intensity;
+    const lamp66 = lamp.intensity;
+    expect(sun66).toBeLessThan(2.5);
+    expect(sun66).toBeGreaterThan(0);
+    expect(lamp66).toBeGreaterThan(2.0);
+    expect(lamp66).toBeLessThan(ESCAPE_NIGHT_SPEC.campLampIntensity);
+
+    escape.setEscapeProgress(0.76);
+    expect(sun.intensity).toBeLessThan(sun66);
+    expect(sun.intensity).toBeGreaterThan(0);
+    expect(lamp.intensity).toBeGreaterThan(lamp66);
+    expect(lamp.intensity).toBeLessThan(ESCAPE_NIGHT_SPEC.campLampIntensity);
+
+    // Late exterior escape (0.92, 1.0) reaches full night exterior
     escape.setEscapeProgress(0.92);
     expect(scene.fog).toBeInstanceOf(THREE.Fog);
     expect((scene.fog as THREE.Fog).color.getHex()).toBe(ESCAPE_NIGHT_SPEC.fogColorHex);
