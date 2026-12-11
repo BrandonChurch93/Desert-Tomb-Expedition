@@ -447,17 +447,29 @@ export function createPillarsTextureAtlas(
     return { roughness: 0.18 + fine * 0.14, height: 0.56 + n * 0.28 };
   });
 
-  // 6. Green-patinated aged bronze (mirror stands, frames, braziers, sconces)
+  // 6. Weathered antique bronze with subtle crevice verdigris (mirror backs, stands, frames, braziers, sconces)
   const patinatedBronze = buildPbrSet(size, size, 2, 2, (u, v, out) => {
     const n = fbmTiled(seed, hBronze, u, v, 8);
     const fine = fbmTiled(seed, hBronze ^ 0x51a3, u * 3.0, v * 3.0, 5);
-    const patina = Math.max(0, Math.min(1, (n - 0.30) * 1.85));
-    // Blend warm aged bronze (#b58e56) with dusty verdigris patina (#588068)
-    const shade = 0.88 + fine * 0.24;
-    out[0] = (181 * (1 - patina) + 88 * patina) * shade;
-    out[1] = (142 * (1 - patina) + 128 * patina) * shade;
-    out[2] = (86 * (1 - patina) + 104 * patina) * shade;
-    return { roughness: 0.36 + patina * 0.36, height: 0.5 + n * 0.28 };
+    const pits = fbmTiled(seed, hBronze ^ 0x9b4d, u * 6.0, v * 6.0, 4);
+    // Subtle, muted verdigris oxidation confined to recessed blotches (no high-contrast green/orange camo)
+    const patRaw = Math.max(0, Math.min(1, (n - 0.54) / 0.32));
+    const patina = patRaw * patRaw * (3 - 2 * patRaw) * 0.42;
+    // Deep dark-bronze tarnish in hammered pits and streaks
+    const tarnish = Math.max(0, Math.min(1, (0.44 - fine) * 2.2)) * 0.48;
+    const pitDark = pits < 0.28 ? (0.28 - pits) * 1.15 : 0;
+    // Rich dark aged bronze (#755b3c) -> dark tarnished bronze (#3a2c1e) + muted dusty verdigris (#4b5b50)
+    const bronzeR = 117 * (1 - tarnish) + 58 * tarnish;
+    const bronzeG = 91 * (1 - tarnish) + 44 * tarnish;
+    const bronzeB = 60 * (1 - tarnish) + 30 * tarnish;
+    const shade = 0.88 + fine * 0.18 - pitDark * 0.28;
+    out[0] = (bronzeR * (1 - patina) + 75 * patina) * shade;
+    out[1] = (bronzeG * (1 - patina) + 91 * patina) * shade;
+    out[2] = (bronzeB * (1 - patina) + 80 * patina) * shade;
+    return {
+      roughness: Math.min(0.92, 0.46 + patina * 0.34 + tarnish * 0.16 + pitDark * 0.18),
+      height: Math.max(0.08, 0.52 + fine * 0.22 - pitDark * 0.34 + patina * 0.08),
+    };
   });
 
   const allSets = [
