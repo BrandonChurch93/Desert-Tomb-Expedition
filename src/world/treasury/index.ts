@@ -281,7 +281,27 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           '#include <begin_vertex>\nvTWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
         );
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTWorldPos;\nvarying vec3 vTWorldNorm;')
+        .replace(
+          '#include <common>',
+          `#include <common>
+varying vec3 vTWorldPos;
+varying vec3 vTWorldNorm;
+float tHash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float tVNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(tHash21(i), tHash21(i + vec2(1.0, 0.0)), u.x),
+    mix(tHash21(i + vec2(0.0, 1.0)), tHash21(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}`,
+        )
         .replace(
           '#include <opaque_fragment>',
           isHeroProp
@@ -302,10 +322,38 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           vec3 coolWall = vec3(luma * 0.94, luma * 0.92, luma * 0.93);
           outgoingLight = mix(outgoingLight, coolWall, onOuterWall * 0.62 * (1.0 - 0.88 * isBlue));
           // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
-          // while leaving metallic gold/brass bowls, vases and bronze hardware rich warm gold
           float isNonMetal = (1.0 - smoothstep(0.12, 0.35, metalnessFactor)) * smoothstep(0.45, 0.72, roughnessFactor);
           vec3 dustyNeutral = vec3(luma * 1.00, luma * 0.95, luma * 0.89);
           outgoingLight = mix(outgoingLight, dustyNeutral, (1.0 - onOuterWall) * isNonMetal * 0.38);
+          // Rough dusty desert sand & rubble mound on lower-left (replaces smooth flat pale-grey blob)
+          float sandX = smoothstep(5.72, 6.08, vTWorldPos.x) * (1.0 - smoothstep(8.05, 8.50, vTWorldPos.x));
+          float sandZ = smoothstep(-42.22, -41.95, vTWorldPos.z) * (1.0 - smoothstep(-40.62, -40.25, vTWorldPos.z));
+          float sandY = smoothstep(-3.495, -3.455, vTWorldPos.y) * (1.0 - smoothstep(-3.02, -2.86, vTWorldPos.y));
+          float onSandMound = sandX * sandZ * sandY * isNonMetal * smoothstep(0.22, 0.62, vTWorldNorm.y);
+          vec2 sp = vTWorldPos.xz;
+          float nMacro = tVNoise(sp * 3.6);
+          float nMacroB = tVNoise((sp + vec2(0.03, 0.02)) * 3.6);
+          float nMid = tVNoise(sp * 15.0 + vec2(nMacro * 1.6));
+          float nMidB = tVNoise((sp + vec2(0.015, 0.012)) * 15.0 + vec2(nMacroB * 1.6));
+          float r0 = sin(sp.x * 22.0 + sp.y * 12.0 + nMacro * 4.8);
+          float r1 = sin((sp.x + 0.018) * 22.0 + (sp.y + 0.010) * 12.0 + nMacroB * 4.8);
+          // Directional slope shading across wind-drifted sand ridges + fine desert mineral grit
+          float ridgeShade = clamp(0.84 + (r1 - r0) * 0.32 + (nMidB - nMid) * 0.35, 0.56, 1.14);
+          float nFine = tVNoise(sp * 72.0);
+          float nGrit = tHash21(floor(sp * 210.0));
+          float microPebble = smoothstep(0.84, 0.94, tVNoise(sp * 64.0 + vec2(2.7, 5.1)));
+          float gritMod = mix(0.86, 1.12, nFine * 0.65 + nGrit * 0.35) * mix(1.0, 0.62, microPebble);
+          float baseCrease = mix(0.68, 1.0, smoothstep(-3.49, -3.32, vTWorldPos.y));
+          // Warm dusty ochre-taupe desert silt matching SR2 05 Treasury (never cool slate-grey)
+          vec3 dustySandCol = vec3(luma * 0.90, luma * 0.74, luma * 0.54) * ridgeShade * gritMod * baseCrease;
+          outgoingLight = mix(outgoingLight, dustySandCol, onSandMound * 0.94);
+          // Antique tarnished tomb brass/bronze patina on offering vessels (detects bright glossy orange hue + metallic ORM)
+          float orangeChroma = clamp((outgoingLight.r - outgoingLight.b) / max(luma, 0.015), 0.0, 2.0);
+          float isOrangeVessel = smoothstep(0.58, 1.12, orangeChroma) * (1.0 - onOuterWall) * (1.0 - onSandMound);
+          float isVessel = max(smoothstep(0.28, 0.65, metalnessFactor), isOrangeVessel);
+          float tarnish = tVNoise(vTWorldPos.xz * 8.5 + vTWorldPos.y * 6.0) * 0.65 + tVNoise(vTWorldPos.xz * 24.0) * 0.35;
+          vec3 antiqueBrass = vec3(luma * 1.02, luma * 0.84, luma * 0.50) * mix(0.54, 1.02, tarnish);
+          outgoingLight = mix(outgoingLight, antiqueBrass, isVessel * 0.68);
           // Smooth velvety black falloff behind the chests into the east/NE recess (no hard edge)
           float wallDepth = 1.0 - 0.92 * smoothstep(8.75, 11.35, vTWorldPos.x);
           float roomDepth = 1.0 - 0.93 * smoothstep(10.55, 11.45, vTWorldPos.x);
@@ -339,7 +387,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v2' : 'treasury-depth-falloff-v6');
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v2' : 'treasury-depth-falloff-v8');
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.wallDustVeil);
