@@ -221,25 +221,52 @@ float bDeckNoise(vec2 p) {
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-  // Subtle crevice tarnish near painted column collars, dusty plinth base & soft upper entablature shadow falloff; keep portal surround & sun disc luminous
+  // Subtle crevice tarnish near painted column collars, dusty plinth base & soft upper entablature shadow falloff,
+  // plus sculpted antique bronze-gold relief shading on the far gilded doorway surround & rayed sun disc (S06)
   float bGoldUpperCollar = 1.0 - smoothstep(0.0, 0.42, abs(vBridgeGoldWorldPos.y - 0.15));
   float bGoldLowerCollar = 1.0 - smoothstep(0.0, 0.38, abs(vBridgeGoldWorldPos.y + 1.85));
   float bGoldBaseDust = 1.0 - smoothstep(-3.45, -2.95, vBridgeGoldWorldPos.y);
   float bGoldIsPillar = smoothstep(1.35, 1.75, abs(vBridgeGoldWorldPos.x));
+  float bGoldIsPortal = 1.0 - bGoldIsPillar;
   float bGoldUpperFade = smoothstep(0.95, 2.05, vBridgeGoldWorldPos.y) * bGoldIsPillar;
   float bGoldCrevice = clamp((bGoldUpperCollar * 0.42 + bGoldLowerCollar * 0.36 + bGoldBaseDust * 0.50) * bGoldIsPillar, 0.0, 1.0);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.68, 0.52, 0.26), bGoldBaseDust * 0.16 * bGoldIsPillar);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.42, 0.20), bGoldUpperFade * 0.48);
-  diffuseColor.rgb *= (1.0 - bGoldCrevice * 0.24) * (1.0 - bGoldUpperFade * 0.58);`,
+  diffuseColor.rgb *= (1.0 - bGoldCrevice * 0.24) * (1.0 - bGoldUpperFade * 0.58);
+  float bPortalAO = 0.0;
+  if (bGoldIsPortal > 0.01) {
+    // Sculpted bronze-gold bezel & ray-root groove on the sun disc centered at (0, -0.28)
+    float bSunR = length(vBridgeGoldWorldPos.xy - vec2(0.0, -0.28));
+    float bSunMask = smoothstep(-0.78, -0.58, vBridgeGoldWorldPos.y);
+    float bSunBezel = (1.0 - smoothstep(0.0, 0.09, abs(bSunR - 0.44))) * bSunMask;
+    float bSunDomeGlow = (1.0 - smoothstep(0.05, 0.34, bSunR)) * bSunMask;
+    // Under-cornice & under-lintel shadow bands + recessed vertical jamb channels on the gilded surround
+    float bDoorMask = 1.0 - smoothstep(-0.62, -0.52, vBridgeGoldWorldPos.y);
+    float bUnderCornice = (1.0 - smoothstep(0.0, 0.13, abs(vBridgeGoldWorldPos.y + 0.80))) * bDoorMask;
+    float bUnderTorus = (1.0 - smoothstep(0.0, 0.11, abs(vBridgeGoldWorldPos.y + 1.06))) * bDoorMask;
+    float bJambY = 1.0 - smoothstep(-1.18, -1.04, vBridgeGoldWorldPos.y);
+    float bAbsX = abs(vBridgeGoldWorldPos.x);
+    float bJambGroove = ((1.0 - smoothstep(0.0, 0.06, abs(bAbsX - 0.77))) + (1.0 - smoothstep(0.0, 0.06, abs(bAbsX - 0.94)))) * bJambY;
+    float bDoorFoot = (1.0 - smoothstep(-3.48, -2.98, vBridgeGoldWorldPos.y)) * bDoorMask;
+    bPortalAO = clamp(bSunBezel * 0.68 + bUnderCornice * 0.64 + bUnderTorus * 0.50 + bJambGroove * 0.46 + bDoorFoot * 0.44, 0.0, 0.85) * bGoldIsPortal;
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.32, 0.20, 0.07), bPortalAO * 0.72);
+    diffuseColor.rgb *= (1.0 - bPortalAO * 0.48);
+    diffuseColor.rgb *= (1.0 + bSunDomeGlow * 0.16 * bGoldIsPortal);
+  }`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
   float bGoldUpperRough = smoothstep(0.95, 2.05, vBridgeGoldWorldPos.y) * bGoldIsPillar;
-  roughnessFactor = clamp(roughnessFactor + (1.0 - smoothstep(-3.45, -2.95, vBridgeGoldWorldPos.y)) * 0.16 * bGoldIsPillar + bGoldUpperRough * 0.36, 0.20, 0.86);`,
+  roughnessFactor = clamp(roughnessFactor + (1.0 - smoothstep(-3.45, -2.95, vBridgeGoldWorldPos.y)) * 0.16 * bGoldIsPillar + bGoldUpperRough * 0.36 + bPortalAO * 0.42, 0.20, 0.90);`,
+      )
+      .replace(
+        '#include <metalnessmap_fragment>',
+        `#include <metalnessmap_fragment>
+  metalnessFactor = clamp(metalnessFactor * (1.0 - bPortalAO * 0.45), 0.28, 0.95);`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v6';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v8';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
