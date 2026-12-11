@@ -229,10 +229,14 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   group.add(sarcophagusRevealLight);
 
   let lidSlideFrac = 0;
+  let loadedMask: LoadedBurialMask | null = null;
+  let loadedMummy: LoadedBurialMummyProps | null = null;
   const syncSarcophagusInteriorVisibility = (): void => {
     const open = lidSlideFrac > 0.001;
     sarcophagusRevealLight.visible = open;
     sarcophagusRevealLight.intensity = lidSlideFrac * 1.85;
+    if (loadedMummy) loadedMummy.mummy.root.visible = open;
+    if (loadedMask) loadedMask.root.visible = open;
     const adornments = group.getObjectByName('burial_mummy_garlands_and_beads');
     if (adornments) adornments.visible = open;
     const neck = group.getObjectByName('burial_mask_gold_neck');
@@ -310,7 +314,6 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   // The in-work mask model (public/assets/burial/mask/) replaces the stand-in's meshes in the browser only;
   // tests and other non-browser runs keep the stand-in built in code.
-  let loadedMask: LoadedBurialMask | null = null;
   const maskReady: Promise<LoadedBurialMask | null> =
     typeof window !== 'undefined'
       ? loadBurialMask(built.maskGroup)
@@ -331,7 +334,6 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   // The in-work wrapped body and offering mounds (public/assets/burial/mummy/) take the place of their stand-ins in the
   // browser only; tests and other non-browser runs keep the stand-ins built in code.
-  let loadedMummy: LoadedBurialMummyProps | null = null;
   const mummyReady: Promise<LoadedBurialMummyProps | null> =
     typeof window !== 'undefined'
       ? loadBurialMummyProps(group)
