@@ -312,13 +312,15 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       tmpQuat.setFromEuler(tmpEuler);
 
       const s = spec.flameScale;
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + 0.05 * s, spec.firePoint[2]);
-      tmpScale.set((1.0 + n2 * 0.08) * s, flicker * s, (1.0 - n2 * 0.06) * s);
+      const bowlTall = spec.kind === 'fireBowl' ? 1.32 : 1.0;
+      const bowlLift = spec.kind === 'fireBowl' ? 0.08 : 0.0;
+      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + 0.05 * s + bowlLift, spec.firePoint[2]);
+      tmpScale.set((1.0 + n2 * 0.08) * s, flicker * s * bowlTall, (1.0 - n2 * 0.06) * s);
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       geom.flameCores.setMatrixAt(i, dummyMat);
 
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + 0.12 * s, spec.firePoint[2]);
-      tmpScale.set((1.0 + n1 * 0.12) * s, (1.0 + n1 * 0.2) * s, (1.0 + n2 * 0.1) * s);
+      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + 0.12 * s + bowlLift * 1.35, spec.firePoint[2]);
+      tmpScale.set((1.0 + n1 * 0.12) * s, (1.0 + n1 * 0.2) * s * bowlTall, (1.0 + n2 * 0.1) * s);
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       geom.flameOuters.setMatrixAt(i, dummyMat);
     }

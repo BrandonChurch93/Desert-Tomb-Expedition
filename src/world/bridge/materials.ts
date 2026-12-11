@@ -300,19 +300,19 @@ float bDeckNoise(vec2 p) {
   // Crisp roaring multi-tongued fire plumes (no cone): incandescent white-gold core + vivid orange-amber tongues matching S06
   const flameCore = createPlumeMaterial({
     name: 'bridge_flame_core',
-    core: 0xfffde8,
-    mid: 0xffb830,
-    tip: 0xff6208,
+    core: 0xffffff,
+    mid: 0xffd24a,
+    tip: 0xff7a12,
     opacity: 1.0,
-    tongues: 3.2,
+    tongues: 3.4,
   });
   const flameOuter = createPlumeMaterial({
     name: 'bridge_flame_outer',
-    core: 0xffa824,
-    mid: 0xff5208,
-    tip: 0xa41800,
-    opacity: 0.94,
-    tongues: 4.4,
+    core: 0xffc838,
+    mid: 0xff6810,
+    tip: 0xc22200,
+    opacity: 1.0,
+    tongues: 4.6,
   });
 
   const dustMote = softenMoteMaterial(
