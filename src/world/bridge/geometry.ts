@@ -981,6 +981,83 @@ export function buildBridgeGeometry(
     );
   }
 
+  // 14b. Crumbly cracked-stone foreground entry brink slabs (z ~ -56.0 to -54.45) matching S06's weathered entry flagstones
+  {
+    const parts: GeometryPart[] = [];
+    // 5 uneven weathered flagstones spanning the foreground entry ledge with chipped, jagged chasm-brink front edges
+    const slabDefs: ReadonlyArray<{ x: number; w: number; d: number; zOff: number; yOff: number; tilt: number; seed: number }> = [
+      { x: -1.86, w: 0.94, d: 1.44, zOff: 0.03, yOff: 0.008, tilt: 0.012, seed: 11 },
+      { x: -0.92, w: 0.88, d: 1.48, zOff: -0.02, yOff: 0.003, tilt: -0.008, seed: 23 },
+      { x: 0.01, w: 0.92, d: 1.42, zOff: 0.04, yOff: 0.006, tilt: 0.006, seed: 37 },
+      { x: 0.95, w: 0.90, d: 1.47, zOff: -0.03, yOff: 0.002, tilt: -0.010, seed: 53 },
+      { x: 1.88, w: 0.92, d: 1.43, zOff: 0.02, yOff: 0.009, tilt: 0.014, seed: 71 },
+    ];
+    for (const s of slabDefs) {
+      const box = new THREE.BoxGeometry(s.w, 0.14, s.d, 6, 1, 3);
+      const pos = box.attributes.position as THREE.BufferAttribute;
+      const halfW = s.w * 0.5;
+      const halfD = s.d * 0.5;
+      for (let i = 0; i < pos.count; i++) {
+        let vx = pos.getX(i);
+        let vy = pos.getY(i);
+        let vz = pos.getZ(i);
+        const h1 = Math.sin(vx * 7.3 + vz * 5.9 + s.seed * 1.7) * Math.cos(vx * 13.1 - vz * 9.4 + s.seed);
+        const h2 = Math.sin(vx * 17.4 - vz * 11.2 + s.seed * 2.3);
+        // Jagged, chipped front chasm brink (negative Z side facing chasm at z ~ -56.0)
+        if (vz < -halfD + 0.12) {
+          const edgeFrac = 1.0 - Math.max(0, (vz + halfD) / 0.12);
+          vz += (h1 * 0.075 + h2 * 0.035) * edgeFrac;
+          if (vy > 0.01) {
+            vy -= (0.018 + Math.abs(h1) * 0.028) * edgeFrac;
+          }
+        }
+        // Subtle weathered chip & joint bevel along side edges
+        if (Math.abs(vx) > halfW - 0.06) {
+          vx += Math.sign(vx) * (h2 * 0.016 - 0.012);
+          if (vy > 0.01) vy -= 0.012 + Math.abs(h2) * 0.012;
+        }
+        // Gentle surface undulation on top face
+        if (vy > 0.01) {
+          vy += h1 * 0.009 + h2 * 0.004;
+        }
+        pos.setXYZ(i, vx, vy, vz);
+      }
+      box.computeVertexNormals();
+      parts.push({
+        geometry: box,
+        matrix: makeTransform(
+          s.x,
+          -3.542 + s.yOff,
+          -55.34 + s.zOff,
+          0.008 * Math.sin(s.seed),
+          0,
+          s.tilt,
+        ),
+      });
+    }
+    // Small chipped limestone rubble fragments resting along the foreground chasm corners (S06)
+    const rubbleDefs: ReadonlyArray<{ pos: [number, number, number]; size: [number, number, number]; rot: [number, number, number] }> = [
+      { pos: [-1.52, -3.465, -55.94], size: [0.14, 0.032, 0.11], rot: [0.12, 0.48, -0.14] },
+      { pos: [-1.18, -3.470, -55.98], size: [0.09, 0.026, 0.08], rot: [-0.08, 1.15, 0.11] },
+      { pos: [1.34, -3.465, -55.95], size: [0.13, 0.030, 0.10], rot: [0.07, -0.62, 0.14] },
+      { pos: [1.68, -3.470, -55.90], size: [0.10, 0.028, 0.09], rot: [-0.11, 0.84, -0.09] },
+    ];
+    for (const r of rubbleDefs) {
+      parts.push({
+        geometry: new THREE.BoxGeometry(r.size[0], r.size[1], r.size[2]),
+        matrix: makeTransform(r.pos[0], r.pos[1], r.pos[2], r.rot[0], r.rot[1], r.rot[2]),
+      });
+    }
+    const geo = mergeGeometryParts(parts);
+    disposables.push(geo);
+    const brinkMesh = tagMesh(new THREE.Mesh(geo, materials.entryBrink), 'bridge_entry_brink', {
+      kind: 'prop',
+    });
+    // Draw before bk_bridge_shell so early-Z skips hidden floor shading underneath
+    brinkMesh.renderOrder = -1;
+    staticMeshes.push(brinkMesh);
+  }
+
   // 15. Breakable escape bridge deck (5 individually articulated stone slabs hinged at far ledge)
   const deckGroup = new THREE.Group();
   deckGroup.name = 'bridge_breakable_deck';

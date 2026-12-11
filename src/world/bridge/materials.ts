@@ -14,6 +14,7 @@ export interface BridgeMaterials {
   readonly shaftVoid: THREE.MeshStandardMaterial;
   readonly ledgeStone: THREE.MeshStandardMaterial;
   readonly bridgeDeck: THREE.MeshStandardMaterial;
+  readonly entryBrink: THREE.MeshStandardMaterial;
   readonly farWallStone: THREE.MeshStandardMaterial;
   readonly hammeredGold: THREE.MeshStandardMaterial;
   readonly paintedPillar: THREE.MeshStandardMaterial;
@@ -101,6 +102,17 @@ export function createBridgeMaterials(
     roughnessMap: atlas.deckPaving.roughnessMap,
     bumpMap: atlas.deckPaving.bumpMap,
     bumpScale: 0.15,
+    color: 0xd0c8ba,
+    roughness: 0.86,
+    metalness: 0.02,
+    envMap,
+    envMapIntensity: 0,
+  });
+  // Foreground entry brink slabs: same pale cracked limestone albedo/roughness without per-pixel bump/noise cost
+  const entryBrink = new THREE.MeshStandardMaterial({
+    name: 'bridge_entry_brink_mat',
+    map: atlas.deckPaving.map,
+    roughnessMap: atlas.deckPaving.roughnessMap,
     color: 0xd0c8ba,
     roughness: 0.86,
     metalness: 0.02,
@@ -378,6 +390,7 @@ float bGoldNoise(vec3 x) {
     shaftVoid,
     ledgeStone,
     bridgeDeck,
+    entryBrink,
     farWallStone,
     hammeredGold,
     paintedPillar,
@@ -399,6 +412,7 @@ float bGoldNoise(vec3 x) {
     shaftVoid,
     ledgeStone,
     bridgeDeck,
+    entryBrink,
     farWallStone,
     hammeredGold,
     paintedPillar,

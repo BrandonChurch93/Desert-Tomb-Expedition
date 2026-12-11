@@ -458,8 +458,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                       const vz = pos.getZ(i);
                       // Pit descends gradually from full weathered stone at y >= -3.55 into deep abyss below y <= -7.4
                       const pitFactor = vy >= -3.55 ? 1.0 : vy <= -7.4 ? 0.04 : 0.04 + 0.96 * Math.pow((vy - -7.4) / 3.85, 1.65);
-                      // Subtle near-corner / threshold darkening (z > -55.8) matching S06's dark stone doorway frame
-                      const nearFactor = vz > -55.5 ? 0.62 : 1.0;
+                      // Subtle near-corner doorway jamb darkening (z > -55.5, wall height only so foreground entry floor stays lit)
+                      const nearFactor = vz > -55.5 && vy > -3.35 ? 0.64 : 1.0;
                       const f = pitFactor * nearFactor;
                       const er = existing ? existing.getX(i) : 1.0;
                       const eg = existing ? existing.getY(i) : 1.0;
@@ -558,9 +558,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                 }
               });
             }
-            // Restore subtle lower-corner thread cobwebs (visible in S06)
+            // Restore subtle lower-corner thread cobwebs and crumbly foreground entry brink slabs (visible in S06)
             const cobwebMesh = geom.allMeshes.find((m) => m.name === 'bridge_cobwebs');
             if (cobwebMesh) cobwebMesh.visible = true;
+            const entryBrinkMesh = geom.allMeshes.find((m) => m.name === 'bridge_entry_brink');
+            if (entryBrinkMesh) entryBrinkMesh.visible = true;
             return true;
           })
           .catch((err) => {
