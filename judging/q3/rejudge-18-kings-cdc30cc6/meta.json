@@ -1,0 +1,77 @@
+{
+  "code": "e98cacaaecc6f9865ac1c831e033411404c1e260e6275a35fff62c9b7eccd5d9",
+  "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "results": [
+    {
+      "name": "01-player-fwd-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 31.14,
+      "drawCalls": 223,
+      "triangles": 966334,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-kings-r2/01-player-fwd-rough.png"
+    },
+    {
+      "name": "02-player-back-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 4.43,
+      "drawCalls": 256,
+      "triangles": 713602,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-kings-r2/02-player-back-rough.png"
+    },
+    {
+      "name": "03-king1-rough",
+      "tier": "rough",
+      "kind": "still",
+      "seconds": 5.01,
+      "drawCalls": 57,
+      "triangles": 210879,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-kings-r2/03-king1-rough.png"
+    },
+    {
+      "name": "04-king1-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 41.61,
+      "drawCalls": 57,
+      "triangles": 210879,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-kings-r2/04-king1-film.png"
+    },
+    {
+      "name": "05-king3-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 54.22,
+      "drawCalls": 106,
+      "triangles": 347626,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-kings-r2/05-king3-film.png"
+    },
+    {
+      "name": "06-king7-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 41.85,
+      "drawCalls": 68,
+      "triangles": 330250,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-kings-r2/06-king7-film.png"
+    },
+    {
+      "name": "07-king8-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 53.46,
+      "drawCalls": 108,
+      "triangles": 450644,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-kings-r2/07-king8-film.png"
+    }
+  ],
+  "consoleErrors": []
+}
