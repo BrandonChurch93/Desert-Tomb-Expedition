@@ -64,28 +64,104 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     polygonOffsetUnits: -2,
   });
 
-  // Procedural golden sunset sky backdrop (DataTexture flipY=false: v=0 bottom, v=1 top)
-  const skyW = 128;
-  const skyH = 64;
+  // Procedural golden-dusk sky backdrop with thin high cirrus cloud wisps (DataTexture flipY=false: v=0 bottom, v=1 top)
+  const skyW = 256;
+  const skyH = 128;
   const skyRgba = new Uint8Array(skyW * skyH * 4);
+  const hash2 = (ix: number, iy: number): number => {
+    const h = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
+    return h - Math.floor(h);
+  };
+  const vnoise2 = (x: number, y: number): number => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy);
+    const b = hash2(ix + 1, iy);
+    const c = hash2(ix, iy + 1);
+    const d = hash2(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  };
+  const fbmSky = (x: number, y: number): number =>
+    vnoise2(x, y) * 0.54 + vnoise2(x * 2.07 + 13.4, y * 2.03 + 7.1) * 0.30 + vnoise2(x * 4.31 + 5.2, y * 4.19 + 19.8) * 0.16;
+
   for (let y = 0; y < skyH; y++) {
-    const v = y / (skyH - 1); // 0 = bottom (-8m), 1 = top (+44m); canyon gap sees v ~ 0.25..0.55
+    const v = y / (skyH - 1); // 0 = bottom (-8m), 1 = top (+44m); canyon gap & cliff crest see v ~ 0.25..0.68
     for (let x = 0; x < skyW; x++) {
       const u = x / (skyW - 1);
-      // Warm sunset peach-gold near horizon (v ~ 0.28) transitioning into cooler dusty rose-apricot & pale dusk-lilac above
-      const horizon = Math.exp(-Math.pow((v - 0.28) / 0.23, 2));
-      const upperSky = Math.max(0, Math.min(1, (v - 0.34) / 0.56));
-      // Sun glow centered toward the upper-right notch of the camp view (S01 radiant sunset bloom)
-      const dx = (u - 0.60) * 1.85;
-      const dy = (v - 0.34) * 1.55;
+      // Natural 4-stop desert dusk gradient (no magenta cast):
+      // horizon apricot-gold -> low peach-coral -> mid dusty rose-taupe -> upper twilight slate-blue
+      const smoothstep = (e0: number, e1: number, t: number): number => {
+        const c = Math.max(0, Math.min(1, (t - e0) / (e1 - e0)));
+        return c * c * (3 - 2 * c);
+      };
+      const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+      const tLow = smoothstep(0.24, 0.38, v);
+      const tMid = smoothstep(0.36, 0.52, v);
+      const tHigh = smoothstep(0.50, 0.74, v);
+
+      let r = lerp(240, 218, tLow);
+      let g = lerp(182, 156, tLow);
+      let b = lerp(128, 128, tLow);
+
+      r = lerp(r, 156, tMid);
+      g = lerp(g, 132, tMid);
+      b = lerp(b, 148, tMid);
+
+      r = lerp(r, 108, tHigh);
+      g = lerp(g, 114, tHigh);
+      b = lerp(b, 148, tHigh);
+
+      // Warm golden sunset bloom centered low in the upper-right notch (keeps upper sky gradient & wisps unclipped)
+      const dx = (u - 0.61) * 1.95;
+      const dy = (v - 0.29) * 2.15;
       const d = Math.hypot(dx, dy);
-      const sunCore = Math.exp(-d * d * 12.0);
-      const sunHalo = Math.exp(-d * 2.1) * 0.88;
-      // Subtle cool atmospheric haze in the upper-left / far canyon gap without flattening the warm sunset glow
-      const coolAwayFromSun = Math.max(0, Math.min(1, (d - 0.28) / 0.65));
-      let r = 188 - upperSky * 28 + horizon * 46 + sunHalo * 64 + sunCore * 80;
-      let g = 132 - upperSky * 18 + horizon * 48 + sunHalo * 68 + sunCore * 102;
-      let b = 96 - upperSky * 2 + coolAwayFromSun * upperSky * 26 + horizon * 34 + sunHalo * 52 + sunCore * 118;
+      const sunCore = Math.exp(-d * d * 15.0);
+      const sunHalo = Math.exp(-d * 2.65) * 0.64;
+      r += sunHalo * 52 + sunCore * 70;
+      g += sunHalo * 44 + sunCore * 82;
+      b += sunHalo * 22 + sunCore * 76;
+
+      // Thin high-altitude cirrus cloud wisps sweeping above the cliff crest & canyon gap (v ~ 0.33..0.86)
+      const cloudBand = smoothstep(0.30, 0.36, v) * (1 - smoothstep(0.82, 0.94, v));
+      if (cloudBand > 0.001) {
+        // Gently tilted wind-sheared cirrus coordinates stretched ~7:1 horizontally
+        const tiltV = v + (u - 0.55) * 0.095;
+        const warp = (vnoise2(u * 4.5 + 2.1, v * 10.0 + 1.3) - 0.5) * 0.030;
+        const tv = tiltV + warp;
+
+        // Four delicate high cirrus ribbons at staggered elevations above the cliff crest & canyon gap
+        const band1 = Math.exp(-Math.pow((tv - 0.395) / 0.018, 2));
+        const band2 = Math.exp(-Math.pow((tv - 0.465) / 0.021, 2));
+        const band3 = Math.exp(-Math.pow((tv - 0.555) / 0.024, 2));
+        const band4 = Math.exp(-Math.pow((tv - 0.675) / 0.028, 2));
+        const band5 = Math.exp(-Math.pow((tv - 0.775) / 0.026, 2));
+        const ribbon = Math.min(1, band1 * 0.92 + band2 * 1.0 + band3 * 0.90 + band4 * 0.95 + band5 * 0.85);
+
+        // Organic wispy breakup + fine wind-streaked filaments along each ribbon
+        const fbmA = fbmSky(u * 6.8 + tv * 3.2, tv * 34.0 + 4.1);
+        const fbmB = fbmSky(u * 13.5 - tv * 2.4 + 9.2, tv * 56.0 + 1.7);
+        const breakup = smoothstep(0.32, 0.64, fbmA * 0.68 + fbmB * 0.32);
+        const filament = smoothstep(0.42, 0.76, 1.0 - Math.abs(fbmB - 0.52) * 3.8);
+        const wispDensity = cloudBand * ribbon * (breakup * 0.82 + breakup * filament * 0.40) * (1 - sunCore * 0.85);
+
+        if (wispDensity > 0.004) {
+          // Sunlit golden-peach undersides & warm apricot-rose wisps contrasting softly against dusk slate-blue
+          const sunLit = Math.exp(-d * 1.65);
+          const underGlow = smoothstep(0.76, 0.36, v);
+          const wr = 234 + sunLit * 21 + underGlow * 12;
+          const wg = 176 + sunLit * 38 + underGlow * 14;
+          const wb = 152 + sunLit * 26 - underGlow * 10;
+          const alpha = Math.min(0.78, wispDensity * 0.82);
+          r = r * (1 - alpha) + wr * alpha;
+          g = g * (1 - alpha) + wg * alpha;
+          b = b * (1 - alpha) + wb * alpha;
+        }
+      }
 
       // Soft far-horizon layered mesa silhouettes in cool dusty rose-lavender mist (visible through canyon gap)
       const farRidgeH =
