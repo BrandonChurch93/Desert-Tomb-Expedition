@@ -1095,10 +1095,14 @@ export function buildKing3Rubble(): THREE.Mesh {
     noise: number,
     noise2: number,
     uvOffset: number,
+    onPlinthTop = false,
   ): void => {
     toFire.copy(fire).sub(p).normalize();
-    // round 7: deeper fracture shadows (no floor to speak of), so a face turned from the fire goes dark
-    const shade = Math.min(1, 0.02 + 0.72 * Math.max(0, n.dot(toFire)) + 0.28 * Math.max(0, n.y));
+    // round 7: deeper fracture shadows (no floor to speak of), so a face turned from the fire goes dark;
+    // q3 Trial 10: plinth-top stone wedges receive warm plinth bounce light instead of deep floor-sand occlusion.
+    const shade = onPlinthTop
+      ? Math.min(1, 0.34 + 0.48 * Math.max(0, n.dot(toFire)) + 0.28 * Math.max(0, n.y))
+      : Math.min(1, 0.02 + 0.72 * Math.max(0, n.dot(toFire)) + 0.28 * Math.max(0, n.y));
     col.copy(shadeCol).lerp(lit, shade);
     // sand dust lies on what looks up
     const up = Math.min(1, Math.max(0, (n.y - 0.3) / 0.55));
@@ -1106,10 +1110,10 @@ export function buildKing3Rubble(): THREE.Mesh {
     col.lerp(dustLit, Math.min(1, dustShare * (0.35 + 0.65 * up) * (0.7 + 0.6 * noise2)));
     // pits
     col.multiplyScalar(0.76 + 0.32 * noise);
-    // darker dusty contact where the stone meets the sand
+    // darker dusty contact where the stone meets the sand (gentler bounce-lit contact on the pale marble plinth top)
     const k = Math.min(1, Math.max(0, (p.y - baseY) / fade));
-    // round 8: deeper occlusion at the base, where the stone sits in the sand
-    col.lerpColors(contact, col.clone(), 0.06 + 0.94 * k * k);
+    const contactMix = onPlinthTop ? 0.52 + 0.48 * k : 0.06 + 0.94 * k * k;
+    col.lerpColors(contact, col.clone(), contactMix);
     positions[out] = p.x;
     positions[out + 1] = p.y;
     positions[out + 2] = p.z;
@@ -1183,6 +1187,8 @@ export function buildKing3Rubble(): THREE.Mesh {
         acc[o + 2] += faceN.z;
       }
     }
+    const onPlinthTop = blk.baseY >= R.plinthTopY - 0.01;
+    const blockFade = onPlinthTop ? Math.min(R.contactFadeM, hs[1] * 0.9) : R.contactFadeM;
     for (let v = 0; v < bigPos.count; v += 3) {
       faceN.copy(e1.copy(world[v + 1]).sub(world[v])).cross(e2.copy(world[v + 2]).sub(world[v])).normalize();
       for (let k = 0; k < 3; k++) {
@@ -1194,11 +1200,12 @@ export function buildKing3Rubble(): THREE.Mesh {
           nrm,
           faceN,
           blk.baseY,
-          R.contactFadeM,
+          blockFade,
           R.blockDust,
           rubbleHash(id, bi, 11, R.seed),
           rubbleHash(id, bi, 23, R.seed),
           uvOffset,
+          onPlinthTop,
         );
       }
     }
