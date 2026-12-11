@@ -176,8 +176,8 @@ export function applyRampBakedLight(
 export const RAMP_DAY_SHAFT = {
   source: [1.54, 3.88, -4.65] as readonly [number, number, number],
   target: [-0.06, -0.96, -7.85] as readonly [number, number, number],
-  sheets: 5,
-  opacity: 0.076,
+  sheets: 3,
+  opacity: 0.118,
   color: 0xffe8b8,
 } as const;
 
@@ -263,8 +263,8 @@ function createRampDayShafts(): { mesh: THREE.Mesh; material: THREE.MeshBasicMat
  */
 function createRampEntranceDaylightPortal(): {
   group: THREE.Group;
-  portalMat: THREE.MeshBasicMaterial;
-  haloMat: THREE.MeshBasicMaterial;
+  portalMat: THREE.ShaderMaterial;
+  haloMat: THREE.ShaderMaterial;
   disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[];
 } {
   const disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [];
@@ -383,17 +383,53 @@ function createRampEntranceDaylightPortal(): {
   group.name = 'ramp_entrance_daylight_portal';
   group.userData = { unit: 'ramp', areaId: '3', baked: true };
 
-  // Main exterior daylight portal plane at z = -0.14 (clear of Area 2 door slab at z = 0, facing -Z only)
+  // Main exterior daylight portal plane at z = -0.14 (clear of Area 2 door slab at z = 0, facing -Z only).
+  // Uses view-distance atmospheric attenuation so at ramp-back-rough (~24 m) it reads as bright warm desert daylight,
+  // while at distant views like bridge-back-rough (~63 m) it falls off smoothly into dim warm dusty daylight instead of a flat white card.
   const portalGeo = new THREE.PlaneGeometry(4.56, 4.26);
-  const portalMat = new THREE.MeshBasicMaterial({
+  const portalMat = new THREE.ShaderMaterial({
     name: 'ramp_entrance_daylight_mat',
-    map: portalTex,
-    color: 0xffffff,
-    transparent: true,
-    opacity: 1.0,
+    uniforms: {
+      uMap: { value: portalTex },
+      uDay: { value: 1.0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying float vDist;
+      void main() {
+        vUv = uv;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vDist = length(mvPos.xyz);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uMap;
+      uniform float uDay;
+      varying vec2 vUv;
+      varying float vDist;
+      void main() {
+        vec4 tex = texture2D(uMap, vUv);
+        float farFade = smoothstep(28.0, 56.0, vDist);
+        // Near range (~24 m, ramp-back-rough): full warm exterior daylight scaled by uDay (dark when uDay=0).
+        vec3 nearCol = mix(vec3(0.012, 0.010, 0.008), tex.rgb, clamp(uDay, 0.0, 1.0));
+        // Far range (~63 m, bridge-back-rough): soft distant warm daylight aperture with radial/edge falloff,
+        // occluding the unlit exterior horizon sky dome so it never reads as a flat glowing white card.
+        vec2 centered = (vUv - vec2(0.5, 0.56)) * vec2(1.85, 1.75);
+        float rad = clamp(1.0 - dot(centered, centered) * 0.72, 0.0, 1.0);
+        vec2 edge = abs(vUv * 2.0 - 1.0);
+        float borderSoft = smoothstep(1.0, 0.28, max(edge.x, edge.y));
+        float falloff = rad * borderSoft;
+        vec3 distantWarm = vec3(0.16, 0.10, 0.048) * falloff + vec3(0.016, 0.011, 0.007);
+        vec3 col = mix(nearCol, distantWarm, farFade);
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+    transparent: false,
     side: THREE.FrontSide,
     depthWrite: true,
-    fog: false,
   });
   disposables.push(portalGeo, portalMat);
   const portalMesh = new THREE.Mesh(portalGeo, portalMat);
@@ -406,16 +442,42 @@ function createRampEntranceDaylightPortal(): {
 
   // Soft multi-layer additive daylight bloom veils inside the doorway so sunlight wraps around the stone jambs
   const haloGeo = new THREE.PlaneGeometry(5.6, 5.1);
-  const haloMat = new THREE.MeshBasicMaterial({
+  const haloMat = new THREE.ShaderMaterial({
     name: 'ramp_entrance_daylight_halo_mat',
-    map: haloTex,
-    color: 0xffdea0,
+    uniforms: {
+      uMap: { value: haloTex },
+      uColor: { value: new THREE.Color(0xffdea0) },
+      uOpacity: { value: 0.26 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying float vDist;
+      void main() {
+        vUv = uv;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vDist = length(mvPos.xyz);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uMap;
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      varying float vDist;
+      void main() {
+        vec4 tex = texture2D(uMap, vUv);
+        float farFade = smoothstep(28.0, 56.0, vDist);
+        float a = tex.a * uOpacity * (1.0 - 0.88 * farFade);
+        gl_FragColor = vec4(tex.rgb * uColor, a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
     transparent: true,
-    opacity: 0.26,
     blending: THREE.AdditiveBlending,
     side: THREE.FrontSide,
     depthWrite: false,
-    fog: false,
   });
   disposables.push(haloGeo, haloMat);
   for (const [idx, zPos, scale] of [
@@ -585,15 +647,15 @@ function createRampSandFeatherStrips(): {
       const fall = Math.max(0, Math.min(1, (0.98 - u) / 0.22));
       const fallSmooth = fall * fall * (3 - 2 * fall);
 
-      // Subtle fine windblown sand ripples & grain — warm amber-ochre matching baked ramp_sand
+      // Subtle fine windblown sand ripples & grain — dusty desert limestone-sand matching S03
       const ripple = 0.5 + 0.5 * Math.sin(v * Math.PI * 44.0 + u * 5.0);
       const grain = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 + 1) % 1;
       const shade = 0.94 + 0.06 * ripple + (grain - 0.5) * 0.05;
 
       const idx = (y * w + x) * 4;
-      data[idx] = Math.min(255, Math.round(158 * shade));
-      data[idx + 1] = Math.min(255, Math.round(104 * shade));
-      data[idx + 2] = Math.min(255, Math.round(52 * shade));
+      data[idx] = Math.min(255, Math.round(154 * shade));
+      data[idx + 1] = Math.min(255, Math.round(126 * shade));
+      data[idx + 2] = Math.min(255, Math.round(92 * shade));
       data[idx + 3] = Math.max(0, Math.min(255, Math.round(riseSmooth * fallSmooth * 0.88 * 255)));
     }
   }
@@ -896,9 +958,11 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     const day = Number.isFinite(daylightStrength) ? Math.max(0, Math.min(1.5, daylightStrength)) : 0;
     shafts.material.opacity = RAMP_DAY_SHAFT.opacity * day;
     shafts.mesh.visible = day > 0.001;
-    entrancePortal.group.visible = day > 0.01;
-    entrancePortal.portalMat.opacity = Math.min(1, day);
-    entrancePortal.haloMat.opacity = 0.32 * Math.min(1, day);
+    // Keep the entrance portal plane always visible so distant underground views (e.g. bridge-back-rough)
+    // see soft distant warm daylight with falloff rather than the unlit exterior horizon sky dome.
+    entrancePortal.group.visible = true;
+    entrancePortal.portalMat.uniforms.uDay.value = Math.min(1, day);
+    entrancePortal.haloMat.uniforms.uOpacity.value = 0.32 * Math.min(1, day);
     const w = rampLayerWeights(manifest.lightmaps, fireStrengths, daylightStrength);
     uniforms.uRampA.value.set(w[0], w[1], w[2]);
     uniforms.uRampB.value.set(w[3], w[4], w[5]);

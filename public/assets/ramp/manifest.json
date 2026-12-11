@@ -9,8 +9,8 @@
   "trapStone": "ramp_trap_stone"
  },
  "triangles": 1958,
- "bytes": 3257065,
- "textureBytes": 3149661,
+ "bytes": 3532883,
+ "textureBytes": 3425479,
  "budget": {
   "name": "rough",
   "triangles": 25000,
@@ -34,9 +34,9 @@
     "channel": 0,
     "scale": 10.550886,
     "tint": [
-     1.7141,
-     0.8568,
-     0.3142
+     1.5,
+     0.89,
+     0.44
     ],
     "gain": 3.4,
     "clipped": 0.001884
@@ -48,9 +48,9 @@
     "channel": 1,
     "scale": 3.002821,
     "tint": [
-     1.7654,
-     0.8429,
-     0.2956
+     1.5,
+     0.89,
+     0.44
     ],
     "gain": 5.8,
     "clipped": 0.001388
@@ -62,9 +62,9 @@
     "channel": 2,
     "scale": 3.048907,
     "tint": [
-     1.7605,
-     0.8426,
-     0.2958
+     1.5,
+     0.89,
+     0.44
     ],
     "gain": 5.8,
     "clipped": 0.001658
@@ -76,9 +76,9 @@
     "channel": 0,
     "scale": 2.797788,
     "tint": [
-     1.746,
-     0.8442,
-     0.299
+     1.5,
+     0.89,
+     0.44
     ],
     "gain": 5.8,
     "clipped": 0.001387
@@ -90,9 +90,9 @@
     "channel": 1,
     "scale": 1.273712,
     "tint": [
-     1.2459,
-     0.9575,
-     0.6963
+     1.08,
+     1.0,
+     0.89
     ],
     "gain": 8.6,
     "clipped": 0.000344
@@ -104,9 +104,9 @@
     "channel": 2,
     "scale": 1.118022,
     "tint": [
-     1.1945,
-     0.9655,
-     0.7687
+     1.05,
+     0.98,
+     0.91
     ],
     "gain": 2.4,
     "clipped": 0.000501
@@ -127,9 +127,9 @@
    "albedo": "maps/floor_albedo.jpg",
    "normal": "maps/floor_normal.jpg",
    "color": [
-    0.73,
-    0.645,
-    0.59
+    0.76,
+    0.72,
+    0.68
    ],
    "roughness": 0.92,
    "metalness": 0.0,
@@ -154,7 +154,11 @@
   "ramp_sand": {
    "albedo": "maps/sand_albedo.jpg",
    "normal": "maps/sand_normal.jpg",
-   "color": null,
+   "color": [
+    0.84,
+    0.79,
+    0.72
+   ],
    "roughness": 0.97,
    "metalness": 0.0,
    "emissive": false
@@ -244,8 +248,8 @@
   },
   {
    "path": "maps/floor_albedo.jpg",
-   "bytes": 58360,
-   "sha256": "02aca0ba8d54d3247a34a044f6d9628183f6e66ee769b281e8d991ab4d104217"
+   "bytes": 74298,
+   "sha256": "b13a4dbd92dd278581c6ee5066d19838e9174500987ab036627cfb4a4c693a62"
   },
   {
    "path": "maps/floor_normal.jpg",
@@ -254,8 +258,8 @@
   },
   {
    "path": "maps/sand_albedo.jpg",
-   "bytes": 13779,
-   "sha256": "9a2a136725873596139f0061d835704cf40fcd90ee494516bcccc7811449232e"
+   "bytes": 18461,
+   "sha256": "5b62cf3891c795d327f3b06b75bc1ee3278b8321146065ec0f8a3b88d35c2731"
   },
   {
    "path": "maps/sand_normal.jpg",
@@ -274,13 +278,13 @@
   },
   {
    "path": "maps/wall_albedo.jpg",
-   "bytes": 419181,
-   "sha256": "819d737f35489b0dfa576bf7f14bd0d28a14737e5ea6a58636c721cab2fdfe3b"
+   "bytes": 499930,
+   "sha256": "335a86e61a126c6909dc23e705d90d246403645528ba0a9aa1d9d66a4378d3d3"
   },
   {
    "path": "maps/wall_normal.jpg",
-   "bytes": 247474,
-   "sha256": "d6bf99ac533e7513bac4cac6da427a035abd15baa5e6b8b833deac3fde122776"
+   "bytes": 421923,
+   "sha256": "6e49536adb310b8a8e25be60e71311b38c65bc5728f2c5410ab096111f06dae4"
   }
  ]
 }
