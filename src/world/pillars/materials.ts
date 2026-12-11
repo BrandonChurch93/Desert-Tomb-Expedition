@@ -135,19 +135,36 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     name: 'pillars_polished_mirror_bronze',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
-    color: 0xf4dca4,
-    roughness: 0.16,
-    metalness: 0.72,
-    emissive: new THREE.Color(0xfff0c8),
+    color: 0xc99248,
+    roughness: 0.22,
+    metalness: 0.86,
+    emissive: new THREE.Color(0xffc966),
     emissiveIntensity: 0.0,
   });
-  // Soften reflected sunlight across the oval mirror plate: bright cream-gold center,
-  // warm golden taper toward the grazed rim so the bezel stays crisp around the glare.
+  // Polished antique bronze mirror plate reflecting warm sunlight:
+  // radial sunlit hotspot slightly off-center, falling off into rich burnished bronze at the bezel rim
+  // with subtle hammered-metal micro-variation so mirrors never read as flat white ovals.
   polishedMirrorBronze.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
-      float mirrorFace = abs(dot(normalize(normal), normalize(vViewPosition)));
-      totalEmissiveRadiance *= 0.42 + 0.78 * pow(clamp(mirrorFace, 0.0, 1.0), 0.7);
+      #ifdef USE_MAP
+        vec2 mPos = (vMapUv - vec2(0.5)) * 2.0;
+        float mRad = clamp(length(mPos), 0.0, 1.0);
+        // Slightly off-center reflected beam core for natural directional light catch
+        float mCoreDist = length((mPos - vec2(0.05, 0.08)) * vec2(1.02, 0.95));
+        float mHotspot = exp(-mCoreDist * mCoreDist * 1.45);
+        float mRimShadow = smoothstep(1.0, 0.44, mRad);
+        // Subtle burnished bronze texture variation from the hammered map
+        float mGrain = 0.90 + 0.20 * dot(diffuseColor.rgb, vec3(0.333));
+        float mView = 0.68 + 0.32 * pow(clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 0.55);
+        // Warm golden-cream hotspot shifting into burnished amber-bronze toward the rim
+        vec3 mTint = mix(vec3(0.86, 0.56, 0.22), vec3(1.08, 0.94, 0.68), mHotspot);
+        float mFalloff = (0.26 + 0.74 * mHotspot) * (0.38 + 0.62 * mRimShadow) * mGrain * mView;
+        totalEmissiveRadiance *= mTint * mFalloff;
+      #else
+        float mirrorFace = abs(dot(normalize(normal), normalize(vViewPosition)));
+        totalEmissiveRadiance *= 0.35 + 0.65 * pow(clamp(mirrorFace, 0.0, 1.0), 0.8);
+      #endif
     `);
   };
 

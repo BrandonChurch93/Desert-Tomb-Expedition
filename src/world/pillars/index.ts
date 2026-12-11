@@ -182,7 +182,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     // Reflected mirror beam, sunlit mirror plates & gold sun seal highlight (only active when daylight is present and beamActive)
     const showBeam = isBeamActive && !isEscapeNight;
     built.mirrorBeamMesh.visible = showBeam;
-    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 1.55 : 0.0;
+    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 1.1 : 0.0;
     updateSealLight(t);
 
     // Oil trough, sconce, and brazier fires
