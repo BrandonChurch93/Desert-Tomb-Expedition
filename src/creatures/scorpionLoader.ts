@@ -201,16 +201,17 @@ export function makeScorpionChitin(
       float clawGrain = 0.0;
       float clawNear = 0.0;
       {
-        // Single-pass seamless 3D object-space chitin pebble/pore granulation (reused for normal & specular breakup)
-        vec3 cp = vClawObjPos * 54.0;
-        float cg1 = sin(cp.x + sin(cp.y * 1.31 + cp.z * 0.93)) * cos(cp.y * 1.13 - cos(cp.z * 1.23 + cp.x * 0.77));
-        float cg2 = sin(cp.x * 2.17 - cp.z * 1.97 + cp.y * 1.63) * cos(cp.y * 2.29 + cp.x * 1.81);
-        clawGrain = cg1 * 0.62 + cg2 * 0.38;
-        clawNear = 1.0 - smoothstep(0.65, 2.10, _clawCamDist);
-        // Sharp obsidian ridges stay tighter while surrounding chitin pits read matte to break up broad specular blotches
-        float ridgeMask = smoothstep(0.08, 0.72, clawGrain);
-        float targetRough = mix(0.84, 0.34, ridgeMask);
-        roughnessFactor = clamp(mix(roughnessFactor, targetRough, clawNear * 0.85) - clawGrain * 0.08, 0.28, 0.92);
+        // Two-scale organic 3D hammered obsidian chitin grain (non-orthogonal waves, zero grid/polka-dot artifacts)
+        vec3 cp = vClawObjPos * 78.0;
+        float w1 = sin(dot(cp, vec3(1.00, 0.63, -0.41)));
+        float w2 = cos(dot(cp, vec3(-0.47, 0.93, 0.71)) + w1 * 0.65);
+        float w3 = sin(dot(cp, vec3(1.37, -1.19, 1.83)) - w2 * 0.55);
+        clawGrain = (w1 * 0.36 + w2 * 0.34 + w3 * 0.30);
+        clawNear = 1.0 - smoothstep(0.55, 2.20, _clawCamDist);
+        // Subtle hammered obsidian roughness granulation breaks up close-up specular facet planes
+        float ridgeMask = smoothstep(-0.18, 0.58, clawGrain);
+        float targetRough = mix(0.76, 0.30, ridgeMask);
+        roughnessFactor = clamp(mix(roughnessFactor, targetRough, clawNear * 0.78) - clawGrain * 0.08, 0.24, 0.88);
       }` : telson ? `
       float telsonNeedle = smoothstep(0.34, 0.56, vTelsonObjPos.y);
       float telsonTip = smoothstep(0.56, 0.78, vTelsonObjPos.y);
@@ -243,18 +244,19 @@ export function makeScorpionChitin(
         `#ifdef USE_NORMALMAP_TANGENTSPACE
         {
           vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
-          float nearBlend = smoothstep(0.55, 1.90, _clawCamDist);
-          mapN.xy *= normalScale * mix(0.15, 1.0, nearBlend);
+          float nearBlend = smoothstep(0.65, 2.15, _clawCamDist);
+          mapN.xy *= normalScale * mix(0.16, 1.0, nearBlend);
           normal = normalize( tbn * mapN );
-          // UV-seam-free 3D object-space obsidian chitin pebble relief matching carapace grain scale
-          vec3 np = vClawObjPos * 54.0;
-          float gA = cos(np.x * 1.15 + sin(np.y * 1.27 + np.z * 0.89)) * sin(np.z * 1.09 - np.y * 0.93);
-          float gB = sin(np.y * 1.21 - cos(np.z * 1.13 + np.x * 0.97)) * cos(np.x * 1.17 + np.z * 0.83);
+          // Organic 3D hammered obsidian chitin micro-bump (masks low-poly close-up facets & UV-tbn seams)
+          vec3 np = vClawObjPos * 82.0;
+          float n1 = cos(dot(np, vec3(1.13, -0.71, 0.53)));
+          float n2 = sin(dot(np, vec3(-0.61, 1.07, 0.89)) + n1 * 0.70);
+          float n3 = cos(dot(np, vec3(1.73, 1.49, -1.31)) - n2 * 0.60);
           vec3 upRef = abs(normal.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
           vec3 t1 = normalize(cross(upRef, normal));
           vec3 t2 = cross(normal, t1);
-          float microAmp = mix(0.46, 0.16, nearBlend);
-          normal = normalize(normal + (t1 * gA + t2 * gB) * microAmp);
+          float microAmp = mix(0.38, 0.14, nearBlend);
+          normal = normalize(normal + (t1 * (n1 * 0.55 + n3 * 0.45) + t2 * (n2 * 0.55 - n3 * 0.45)) * microAmp);
         }
         #endif`,
       );
@@ -289,10 +291,10 @@ export function makeScorpionChitin(
         ? 'reflectedLight.indirectSpecular * vec3(1.10, 0.88, 0.62) * (1.15 + 0.65 * glossMask + 0.85 * telsonNeedle)'
         : 'reflectedLight.indirectSpecular * (1.20 + 0.50 * glossMask)';
     const clawGrainMod = claw ? `
-        // Reuse single-pass 3D chitin granulation to break up close-range orange specular blotch into crisp obsidian micro-glints
-        float ridgeGlint = smoothstep(-0.05, 0.65, clawGrain);
-        diffPart *= mix(1.0, 0.66 + 0.34 * ridgeGlint, clawNear * 0.90);
-        specPart *= mix(1.0, mix(0.14, 1.35, ridgeGlint * ridgeGlint), clawNear);` : telson ? `
+        // Reuse single-pass 3D chitin granulation to break up close-range flat specular facets into organic obsidian sheen
+        float ridgeGlint = smoothstep(-0.22, 0.62, clawGrain);
+        diffPart *= mix(1.0, 0.82 + 0.18 * ridgeGlint, clawNear * 0.72);
+        specPart *= mix(1.0, mix(0.34, 1.26, ridgeGlint * ridgeGlint), clawNear * 0.88);` : telson ? `
         // Wet obsidian-amber venom sheen: deep jet-obsidian vesicle with sharper amber-obsidian glint on the curved aculeus needle
         diffPart *= mix(vec3(0.84, 0.76, 0.72), vec3(0.70, 0.52, 0.38), telsonNeedle);
         specPart *= mix(0.95, 1.55, telsonNeedle) + 0.35 * telsonTip;` : '';
@@ -360,7 +362,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v13'
+    ? 'scorpion-claw-wear-v14'
     : telson
       ? 'scorpion-telson-venom-v2'
       : leg
