@@ -379,6 +379,65 @@ export function buildDesertSandGeometry(
       matrix: makeTransform(px, embedY, pz, pitch, yaw, roll, rx, ry, rz),
     });
   }
+
+  // Fine wind-sorted desert gravel & sandstone grit hugging the foreground open crate perimeter
+  // (merged into existing camp_desert_pebbles batch; 0 added draw calls, ultra-light 8-tri octahedra)
+  const fineCount = tier === 'film' ? 110 : tier === 'preview' ? 80 : 48;
+  const crateCx = CAMP_OPEN_CRATE.centre[0];
+  const crateCz = CAMP_OPEN_CRATE.centre[2];
+  const crateRad = CAMP_OPEN_CRATE.turnYDeg * DEG2RAD;
+  const crateCos = Math.cos(-crateRad);
+  const crateSin = Math.sin(-crateRad);
+  for (let i = 0; i < fineCount; i++) {
+    // Biased elliptical scatter hugging the crate apron & sunlit sand ripples around the crate base
+    const ang = pebbleStream.range(0, Math.PI * 2);
+    const dist = 0.56 + Math.pow(pebbleStream.range(0, 1), 0.78) * 1.48;
+    const gx = crateCx + Math.cos(ang) * dist;
+    const gz = crateCz + Math.sin(ang) * dist;
+
+    // Skip anything inside the open crate footprint (+7 cm clearance)
+    const dx = gx - crateCx;
+    const dz = gz - crateCz;
+    const lx = dx * crateCos - dz * crateSin;
+    const lz = dx * crateSin + dz * crateCos;
+    if (Math.abs(lx) < 0.62 && Math.abs(lz) < 0.37) continue;
+
+    const rx = pebbleStream.range(0.008, 0.023);
+    const ry = pebbleStream.range(0.005, 0.011);
+    const rz = rx * pebbleStream.range(0.65, 1.35);
+    const yaw = pebbleStream.range(0, Math.PI * 2);
+    const pitch = pebbleStream.range(-0.18, 0.18);
+    const roll = pebbleStream.range(-0.18, 0.18);
+    const toneIdx = Math.floor(pebbleStream.range(0, chipPalette.length)) % chipPalette.length;
+    const [baseR, baseG, baseB] = chipPalette[toneIdx];
+    const shadeJitter = pebbleStream.range(0.86, 1.14);
+
+    const gritGeo = new THREE.OctahedronGeometry(1, 0);
+    const gPos = gritGeo.attributes.position as THREE.BufferAttribute;
+    const gColors = new Float32Array(gPos.count * 3);
+    for (let v = 0; v < gPos.count; v++) {
+      const vy = gPos.getY(v);
+      const sandBlend = smoothstep(0.20, -0.45, vy) * 0.58;
+      const topSun = smoothstep(0.15, 0.65, vy) * 0.06;
+      const cr = Math.min(1, baseR * shadeJitter + topSun);
+      const cg = Math.min(1, baseG * shadeJitter + topSun * 0.85);
+      const cb = Math.min(1, baseB * shadeJitter + topSun * 0.65);
+      gColors[v * 3] = cr * (1 - sandBlend) + 0.58 * sandBlend;
+      gColors[v * 3 + 1] = cg * (1 - sandBlend) + 0.40 * sandBlend;
+      gColors[v * 3 + 2] = cb * (1 - sandBlend) + 0.21 * sandBlend;
+    }
+    gritGeo.setAttribute('color', new THREE.BufferAttribute(gColors, 3));
+    gritGeo.computeVertexNormals();
+
+    const sandY = CAMP_BOUNDS.floorLevel + evalSandHeightOffset(gx, gz);
+    const embedY = sandY + 0.014 - ry * pebbleStream.range(0.12, 0.34);
+
+    pebbleParts.push({
+      geometry: gritGeo,
+      matrix: makeTransform(gx, embedY, gz, pitch, yaw, roll, rx, ry, rz),
+    });
+  }
+
   const pebbles = mergeGeometryParts(pebbleParts);
 
   return { sand, groundShadow, pebbles };
