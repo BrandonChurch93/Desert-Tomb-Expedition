@@ -25,9 +25,11 @@ export interface FrontMaterials {
  */
 export function applyFrontCanyonShadow(
   mat: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial,
+  isSand = false,
 ): void {
   const prevCacheKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}_front_canyon_shadow_v2`;
+  const tag = isSand ? '_front_canyon_sand_v3' : '_front_canyon_shadow_v2';
+  mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}${tag}`;
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -41,20 +43,12 @@ varying vec3 vFrontWorldPos;`,
 vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
       );
 
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-varying vec3 vFrontWorldPos;`,
-      )
-      .replace(
-        '#include <tonemapping_fragment>',
-        `{
-  float wx = vFrontWorldPos.x;
-  float wy = vFrontWorldPos.y;
-  float wz = vFrontWorldPos.z;
-  float stoneMod = 1.0;
-  if (wz < 2.2) {
+    const surfaceDetailGlsl = isSand
+      ? `  // Crisp transverse wind-rippled desert sand relief (S02) across both sunlit and shadowed dunes
+  float wavePhase = wz * 15.5 + wx * 2.1 + sin(wx * 1.65 + wz * 0.85) * 1.65 + sin(wx * 3.8 - wz * 1.9) * 0.45;
+  float ripple = sin(wavePhase) * 0.72 + sin(wavePhase * 2.0 + 0.7) * 0.28;
+  float fineGrain = sin(wx * 23.0 + wz * 19.0) * cos(wx * 31.0 - wz * 27.0) * 0.035;`
+      : `  if (wz < 2.2) {
     float grainA = sin(wx * 11.7 + wy * 9.3) * cos(wx * 17.3 - wy * 13.1);
     stoneMod *= 1.0 + grainA * 0.055;
     if (wy > 3.55) {
@@ -70,7 +64,26 @@ varying vec3 vFrontWorldPos;`,
       float sunGroove = smoothstep(0.06, 0.0, abs(sunDist - 0.16)) + smoothstep(0.07, 0.0, abs(sunDist - 0.36));
       stoneMod *= 1.0 - sunGroove * 0.26;
     }
-  }
+  }`;
+
+    const sandRippleApply = isSand
+      ? `  stoneMod *= 1.0 + ripple * mix(0.18, 0.12, fgSun) + fineGrain;\n`
+      : '';
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vFrontWorldPos;`,
+      )
+      .replace(
+        '#include <tonemapping_fragment>',
+        `{
+  float wx = vFrontWorldPos.x;
+  float wy = vFrontWorldPos.y;
+  float wz = vFrontWorldPos.z;
+  float stoneMod = 1.0;
+${surfaceDetailGlsl}
 
   // Diagonal canyon shadow + foreground canyon-mouth shadow (S02)
   float fgEdge = (3.48 - wx * 0.54) - wz;
@@ -80,7 +93,7 @@ varying vec3 vFrontWorldPos;`,
                    * smoothstep(1.85, 0.72, wz)
                    * smoothstep(-0.35, 0.45, wy);
   float sunFactor = fgSun * (1.0 - facadeBand * 0.74);
-  vec3 canyonTint = mix(vec3(0.23, 0.18, 0.17), vec3(1.14, 1.00, 0.85), sunFactor);
+${sandRippleApply}  vec3 canyonTint = mix(vec3(0.23, 0.18, 0.17), vec3(1.14, 1.00, 0.85), sunFactor);
   gl_FragColor.rgb *= canyonTint * stoneMod;
 }
 #include <tonemapping_fragment>`,

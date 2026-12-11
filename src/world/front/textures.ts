@@ -219,42 +219,62 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
     };
   });
 
-  // 3. Dark water-worn craggy slot canyon rock (inner canyon walls, loose boulders)
-  // Deep brooding dark umber/charcoal-red sandstone with vertical rock cleavage and crisp crag grit.
+  // 3. Stratified fractured warm-sandstone slot canyon rock (framing canyon walls, inner rock ledges)
+  // Natural broad uneven sedimentary beds, angular blocky fracture planes, and crisp sandstone grit
+  // (no zebra striping; vertexColors supply moody canyon shadow + warm court bounce light).
   const canyonRock = buildPbrSet(size, size, 1, 1, (u, v, out) => {
-    const flow = fbmTiled(seed, hCanyon, u, v, 5);
-    const block = fbmTiled(seed, hCanyon ^ 0x1919, u * 1.4, v * 0.8, 10);
+    const warp = fbmTiled(seed, hCanyon, u, v, 3);
+    const block = fbmTiled(seed, hCanyon ^ 0x1919, u * 1.1, v * 0.9, 6);
+    const med = fbmTiled(seed, hCanyon ^ 0x2a2a, u * 1.6, v * 1.3, 12);
     const micro = tiledNoise2D(seed, hCanyon ^ 0x5555, u, v, 32);
-    const strata = Math.sin((v * 4 + flow * 1.5) * Math.PI * 2) * 0.5 + 0.5;
-    const crack = tiledNoise2D(seed, hCanyon ^ 0x6666, u * 2.2, v * 0.5, 12);
-    const fissure = crack < 0.16 ? (0.16 - crack) * 4.5 : 0;
 
-    const shade = 0.38 + block * 0.34 + strata * 0.12 + micro * 0.14 - fissure * 0.38;
-    out[0] = 122 * shade;
-    out[1] = 68 * shade;
-    out[2] = 48 * shade;
+    // Broad, irregular sedimentary rock beds (non-periodic feel via dual-frequency warp, no zebra stripes)
+    const bedA = Math.sin((v * 3.0 + warp * 0.95) * Math.PI * 2) * 0.5 + 0.5;
+    const bedB = Math.sin((v * 7.0 - warp * 0.65 + block * 0.4) * Math.PI * 2) * 0.5 + 0.5;
+    const strata = bedA * 0.62 + bedB * 0.38;
+    // Occasional sharp horizontal overhang fracture seam (not every band)
+    const seamNoise = tiledNoise2D(seed, hCanyon ^ 0x3b3b, u * 0.6, v * 3.5 + warp * 0.35, 6);
+    const bedSeam = seamNoise < 0.13 ? (0.13 - seamNoise) * 3.2 : 0;
+
+    // Angular blocky vertical & diagonal cleavage cracks breaking the rock into fractured sandstone faces
+    const fracA = tiledNoise2D(seed, hCanyon ^ 0x6666, u * 1.9 + v * 0.22, v * 0.65, 9);
+    const fracB = tiledNoise2D(seed, hCanyon ^ 0x7777, u * 2.5 - v * 0.28, v * 1.0, 12);
+    const fissure =
+      (fracA < 0.15 ? (0.15 - fracA) * 4.4 : 0) +
+      (fracB < 0.12 ? (0.12 - fracB) * 3.4 : 0);
+
+    const shade = Math.max(
+      0.28,
+      0.56 + block * 0.24 + med * 0.16 + strata * 0.14 + (micro - 0.5) * 0.16 - bedSeam * 0.28 - fissure * 0.38,
+    );
+    out[0] = (186 + strata * 22) * shade;
+    out[1] = (114 + strata * 20) * shade;
+    out[2] = (78 + strata * 14) * shade;
     return {
-      roughness: Math.min(0.96, 0.82 + fissure * 0.1 + (1 - block) * 0.08),
-      height: Math.max(0.04, Math.min(0.96, 0.45 + block * 0.3 + strata * 0.12 + micro * 0.1 - fissure * 0.42)),
+      roughness: Math.min(0.97, 0.85 + fissure * 0.09 + bedSeam * 0.07),
+      height: Math.max(
+        0.04,
+        Math.min(0.96, 0.46 + block * 0.26 + strata * 0.16 - bedSeam * 0.3 - fissure * 0.4),
+      ),
     };
   });
 
   // 4. Rippled desert sand (canyon floor, court, tilted drift, high right drift)
-  // Warm golden-ochre desert sand matching S02 and front_sand_drifts_hero (world-space UVs at repeat 1,1).
+  // Warm golden-ochre desert sand with crisp transverse wind-ripples matching S02.
   const rippledSand = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const drift = fbmTiled(seed, hSand, u, v, 4);
-    const ripplePhase = (v * 14 + u * 2.0 + drift * 1.3) * Math.PI * 2;
-    const ripple = Math.sin(ripplePhase) * 0.3 + Math.sin(ripplePhase * 2 + 0.6) * 0.1 + 0.5;
+    const ripplePhase = (v * 16 + u * 2.0 + drift * 1.4) * Math.PI * 2;
+    const ripple = Math.sin(ripplePhase) * 0.36 + Math.sin(ripplePhase * 2 + 0.7) * 0.14 + 0.5;
     const grain = tiledNoise2D(seed, hSand ^ 0x7777, u, v, 32);
     const pebble = grain > 0.94 ? 1 : 0;
 
-    const shade = 0.84 + ripple * 0.14 + drift * 0.08 - pebble * 0.16;
+    const shade = 0.78 + ripple * 0.24 + drift * 0.08 - pebble * 0.16;
     out[0] = 216 * shade;
-    out[1] = 188 * shade;
-    out[2] = 142 * shade;
+    out[1] = 186 * shade;
+    out[2] = 138 * shade;
     return {
       roughness: Math.min(0.96, 0.88 + (1 - ripple) * 0.07),
-      height: Math.max(0.05, Math.min(0.95, 0.3 + ripple * 0.5 + pebble * 0.15)),
+      height: Math.max(0.05, Math.min(0.95, 0.25 + ripple * 0.6 + pebble * 0.15)),
     };
   });
 

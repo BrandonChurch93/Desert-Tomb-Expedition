@@ -643,24 +643,26 @@ function buildCliffAndCanyonWalls(
     ];
   };
 
-  // Upper cliff massif above the tomb front (y = 3.75..22, x = -16..16)
+  // Upper cliff massif above the tomb front (y = 3.75..5.35, x = -16..16)
+  // Capped at an organic stepped sandstone rim (~y=5.35) so S02 close-up (top ~y=4.4) stays rock-enclosed
+  // while the canyon approach view (front-fwd-rough, top ~y=6.1) reveals a sunlit strip of sky above the rim.
   cliffParts.push({
     geometry: buildSculptedBackCliffSheet({
       xMin: -16.0,
       xMax: 16.0,
       yMin: 3.75,
-      yMax: 22.0,
-      segsX: 12,
-      segsY: 8,
+      yMax: 5.35,
+      segsX: 14,
+      segsY: 5,
       baseZFn: (x, y) => {
         const flankCurve = Math.min(2.6, Math.max(0, Math.abs(x) - 2.8) * 0.28);
-        const batter = Math.max(0, (y - 3.8) * 0.04);
+        const batter = Math.max(0, (y - 3.8) * 0.08);
         return 0.25 + flankCurve - batter;
       },
-      cragAmp: 0.34,
+      cragAmp: 0.36,
       seedPhase: pBack,
       shadeFn: backCliffShade,
-      uvScale: 4.5,
+      uvScale: 3.8,
     }),
   });
 
@@ -690,20 +692,20 @@ function buildCliffAndCanyonWalls(
     });
   }
 
-  // Enclosing outer court side cliffs (z = 0.2..6.8, flaring from court x = ±3.3 toward the dark slot canyon mouth)
+  // Enclosing outer court side cliffs (z = 0.2..6.8, flaring from court x = ±3.3 toward the slot canyon mouth)
   for (const side of [-1, 1] as const) {
     cliffParts.push({
       geometry: buildSculptedWallSheet({
         zStart: 0.2,
         zEnd: 7.0,
         yMin: -1.8,
-        yMax: 22.0,
+        yMax: 10.5,
         segsZ: 12,
-        segsY: 14,
+        segsY: 12,
         side,
         baseXFn: (z, y) => {
           const t = (z - 0.2) / 6.8;
-          // Widens from ±2.75 at portal to ±3.45 mid-court, then closes smoothly into the dark canyon mouth at ±2.05
+          // Widens from ±2.75 at portal to ±3.45 mid-court, then closes smoothly into the canyon mouth at ±2.05
           const courtProfile =
             t < 0.55
               ? 2.75 + Math.sin((t / 0.55) * Math.PI) * 0.72
@@ -714,14 +716,14 @@ function buildCliffAndCanyonWalls(
         cragAmp: 0.34,
         seedPhase: side === -1 ? pLeft : pRight,
         shadeFn: (_x, y, z, crag) => {
-          // Deep canyon-mouth shadow as z approaches 7.0, warm bounce only right beside the sunlit portal (z < 2.5)
-          const mouthShadow = Math.max(0.1, 0.58 - Math.max(0, (z - 1.2) / 5.8) * 0.48);
-          const heightLift = 0.7 + Math.min(0.35, Math.max(0, y + 1.2) * 0.03);
-          const crevice = 0.78 + crag * 0.26;
-          const v = mouthShadow * heightLift * crevice;
-          return [v * 1.0, v * 0.64, v * 0.48];
+          // Warm sunlit bounce beside the portal (z < 3.5), deepening toward the canyon mouth while keeping strata readable
+          const mouthShadow = Math.max(0.28, 0.86 - Math.max(0, (z - 1.2) / 5.8) * 0.54);
+          const heightLift = 0.78 + Math.min(0.36, Math.max(0, y + 1.2) * 0.045);
+          const strataLedge = 0.84 + Math.sin(y * 3.2 + z * 0.2) * 0.14 + crag * 0.24;
+          const v = mouthShadow * heightLift * strataLedge;
+          return [Math.min(1.12, v * 1.08), Math.min(0.88, v * 0.76), Math.min(0.68, v * 0.56)];
         },
-        uvScale: 4.0,
+        uvScale: 2.8,
       }),
     });
   }
@@ -736,19 +738,25 @@ function buildCliffAndCanyonWalls(
   cliffMesh.castShadow = false;
   cliffMesh.receiveShadow = false;
 
-  // 2. Dark craggy water-worn slot canyon framing walls (z ∈ [6.4, 22.6] + 35° bent leg to mouth)
-  // Extends forward to z=6.4 so BOTH front.test (z=9.4) AND front-fwd-rough (z=16.0) get S02's deep dark framing cliffs!
+  // 2. Stratified fractured warm-sandstone slot canyon framing walls (z ∈ [6.4, 23.0] + 35° bent leg to mouth)
+  // Moody shadowed burnt-sienna sandstone with readable horizontal strata, fractures, and warm court-mouth bounce
+  // so the sunlit colossi and tomb door remain the unmistakable hero subject (matching S02 + lead looks note).
   const canyonParts: GeometryPart[] = [];
   const canyonShade = (side: -1 | 1) => (_x: number, y: number, z: number, crag: number): [number, number, number] => {
-    // Deep brooding dark charcoal-umber inside the slot canyon; subtle warm rim bounce on inner crags near court mouth (z ~ 6.5..8.5)
-    const openingGlow = Math.max(0, 1 - Math.abs(z - 7.0) / 2.6) * (crag > 0.12 ? 0.16 : 0.05);
-    const topLight = Math.max(0, (y - 7.0) / 14.0) * 0.14;
-    const baseDark = 0.09 + (crag * 0.5 + 0.5) * 0.14 + openingGlow + topLight;
-    const sideWarm = side === -1 ? 1.14 : 0.94;
+    // Subtle uneven sedimentary bedding + fractured crag contrast
+    const strataBand = Math.sin(y * 1.9 + z * 0.18 + side * 0.7) * 0.5 + 0.5;
+    const ledgeHighlight = Math.max(0, crag) * 0.16 + strataBand * 0.07;
+    // Warm sunset bounce concentrated on inner court-facing rock near the sunlit court opening (z = 6.4..10.4)
+    const courtBounce = Math.max(0, 1 - Math.abs(z - 6.9) / 3.6) * (0.14 + Math.max(0, crag) * 0.24);
+    // Warm sunlit sky-rim catchlight high up on the canyon walls
+    const rimSun = Math.max(0, (y - 3.4) / 7.0) * 0.26;
+    // Left wall (-1) faces +X (catching afternoon sun/bounce), right wall (+1) sits slightly deeper in shadow
+    const sideWarm = side === -1 ? 1.12 : 0.92;
+    const base = 0.14 + (crag * 0.5 + 0.5) * 0.16 + ledgeHighlight + courtBounce + rimSun;
     return [
-      Math.min(0.65, baseDark * 1.18 * sideWarm),
-      Math.min(0.48, baseDark * 0.68 * sideWarm),
-      Math.min(0.38, baseDark * 0.5 * sideWarm),
+      Math.min(0.86, base * 1.18 * sideWarm),
+      Math.min(0.62, base * 0.72 * sideWarm),
+      Math.min(0.46, base * 0.48 * sideWarm),
     ];
   };
 
@@ -760,29 +768,29 @@ function buildCliffAndCanyonWalls(
         zStart: 6.4,
         zEnd: 23.0,
         yMin: -1.8,
-        yMax: 20.0,
-        segsZ: 14,
-        segsY: 8,
+        yMax: 11.5,
+        segsZ: 18,
+        segsY: 14,
         side,
         baseXFn: (z, y) => {
           // Smoothly flares from ±1.19 in the narrow slot (z >= 10.0) to ±2.02 at the court opening (z = 6.4)
           const mouthFlare = z < 10.0 ? ((10.0 - z) / 3.6) * 0.83 : 0;
-          const upperLean = Math.max(0, (y - 2.4) * 0.038);
+          const upperLean = Math.max(0, (y - 2.4) * 0.032);
           const minHalfW = y <= 2.4 ? 1.12 : 1.02;
           const halfW = Math.max(minHalfW, 1.19 + mouthFlare - upperLean);
           return side * halfW;
         },
-        cragAmp: 0.14,
+        cragAmp: 0.16,
         seedPhase: side === -1 ? pLeft + 3.1 : pRight + 5.3,
         shadeFn: canyonShade(side),
-        uvScale: 3.4,
+        uvScale: 2.8,
       }),
     });
   }
 
   // Bent canyon leg (35° turn about +y, centred near [2.065, -1.2, 24.949])
   // Placed at local |x| ≈ 1.16 (in front of camp's 1.25 m bent cliffs) so front-back-rough shows crisp sculpted
-  // canyon rock catching warm sunset bounce near the mouth instead of stretched blurry orange walls.
+  // stratified canyon rock catching warm sunset bounce near the mouth.
   const bendRad = FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD;
   const bentLen = FRONT_SOLIDS.canyonBentGround.size[2] + 3.2;
   for (const side of [-1, 1] as const) {
@@ -790,29 +798,30 @@ function buildCliffAndCanyonWalls(
       zStart: -bentLen * 0.5,
       zEnd: bentLen * 0.5,
       yMin: -1.8,
-      yMax: 20.0,
-      segsZ: 9,
-      segsY: 7,
+      yMax: 11.5,
+      segsZ: 10,
+      segsY: 10,
       side,
       baseXFn: (_z, y) => {
         const minHalfW = y <= 2.4 ? 1.1 : 1.0;
-        return side * Math.max(minHalfW, 1.16 - Math.max(0, (y - 2.6) * 0.032));
+        return side * Math.max(minHalfW, 1.16 - Math.max(0, (y - 2.6) * 0.028));
       },
-      cragAmp: 0.12,
+      cragAmp: 0.14,
       seedPhase: side === -1 ? pLeft + 7.7 : pRight + 9.1,
       shadeFn: (_x, y, zLocal, crag) => {
-        // Warm sunset bounce rises smoothly toward the canyon mouth (+zLocal) and high cliff rim (+y)
+        // Warm sunset bounce rises smoothly toward the canyon mouth (+zLocal) and sunlit rim (+y)
+        const strataBand = Math.sin(y * 1.9 + zLocal * 0.2) * 0.5 + 0.5;
         const mouthGlow = Math.max(0, Math.min(1, (zLocal + bentLen * 0.45) / bentLen));
-        const topLight = Math.max(0, (y - 4.0) / 15.0) * 0.22;
-        const base = 0.11 + (crag * 0.5 + 0.5) * 0.13 + mouthGlow * 0.24 + topLight;
-        const warm = side === -1 ? 1.16 : 0.96;
+        const topLight = Math.max(0, (y - 3.5) / 7.5) * 0.24;
+        const base = 0.15 + (crag * 0.5 + 0.5) * 0.14 + strataBand * 0.07 + mouthGlow * 0.24 + topLight;
+        const warm = side === -1 ? 1.12 : 0.94;
         return [
-          Math.min(0.76, base * 1.24 * warm),
-          Math.min(0.56, base * 0.74 * warm),
-          Math.min(0.42, base * 0.52 * warm),
+          Math.min(0.84, base * 1.18 * warm),
+          Math.min(0.60, base * 0.72 * warm),
+          Math.min(0.44, base * 0.48 * warm),
         ];
       },
-      uvScale: 3.2,
+      uvScale: 2.8,
     });
     canyonParts.push({
       geometry: localWall,
@@ -1526,6 +1535,63 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
         matrix: makeTransform(wristX - armSide * 0.01, 0.14, 1.60, 0.22, -armSide * 0.08, 0, 0.94, 0.42, 1.20),
       });
     }
+  }
+
+  const merged = mergeGeometryParts(parts);
+  merged.computeBoundingBox();
+  merged.computeBoundingSphere();
+  return merged;
+}
+
+/**
+ * Builds crisp, angular, faceted fractured sandstone slabs and desert boulders for the hero
+ * canyon-mouth loose rocks (replacing smooth potato-like spheres while keeping exact layout positions).
+ */
+export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeometry {
+  const parts: GeometryPart[] = [];
+  const rockStream = rng.stream('front.angular_rocks');
+
+  for (const rock of FRONT_LOOSE_ROCKS) {
+    const g = new THREE.DodecahedronGeometry(0.5, 0).toNonIndexed();
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    const pA = rockStream.range(0, Math.PI * 2);
+    const pB = rockStream.range(0, Math.PI * 2);
+    const skewX = rockStream.range(-0.18, 0.18);
+    const skewZ = rockStream.range(-0.18, 0.18);
+    const [sx, sy, sz] = rock.size;
+
+    for (let i = 0; i < pos.count; i++) {
+      let vx = pos.getX(i);
+      let vy = pos.getY(i);
+      let vz = pos.getZ(i);
+      // Angular cleaved fracture planes (no smooth sine rounding)
+      const planeCut = Math.sin(Math.round(vx * 3) * 1.7 + pA) * 0.14 + Math.cos(Math.round(vz * 3) * 1.9 + pB) * 0.12;
+      vx = (vx + vy * skewX) * sx * (0.92 + planeCut);
+      vy = vy * sy * (0.86 + Math.abs(planeCut) * 0.6);
+      vz = (vz + vy * skewZ) * sz * (0.92 - planeCut * 0.65);
+      // Flat fractured top slab feel + solidly seated bottom
+      if (vy > sy * 0.30) {
+        vy = sy * 0.30 + (vy - sy * 0.30) * 0.35;
+      }
+      if (vy < -sy * 0.34) {
+        vy = -sy * 0.34;
+      }
+      pos.setXYZ(i, vx, vy, vz);
+    }
+    pos.needsUpdate = true;
+    g.computeVertexNormals();
+
+    parts.push({
+      geometry: g,
+      matrix: makeTransform(
+        rock.centre[0],
+        rock.centre[1] - rock.size[1] * 0.08,
+        rock.centre[2],
+        rockStream.range(-0.1, 0.1),
+        rockStream.range(0, Math.PI * 2),
+        rockStream.range(-0.1, 0.1),
+      ),
+    });
   }
 
   const merged = mergeGeometryParts(parts);
