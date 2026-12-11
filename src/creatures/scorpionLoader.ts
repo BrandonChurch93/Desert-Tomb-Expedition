@@ -205,17 +205,17 @@ export function makeScorpionChitin(
       float _cw2 = 0.0;
       float _cw3 = 0.0;
       {
-        // Fast zero-trig 3D hammered obsidian chitin grain (reused for roughness, micro-bump & specular breakup)
-        vec3 cp = vClawObjPos * 12.4;
+        // Fast zero-trig 3D fine hammered obsidian chitin grain (reused for roughness, micro-bump & specular breakup)
+        vec3 cp = vClawObjPos * 20.0;
         _cw1 = abs(fract(dot(cp, vec3(1.00, 0.63, -0.41))) - 0.5) * 4.0 - 1.0;
         _cw2 = abs(fract(dot(cp, vec3(-0.47, 0.93, 0.71)) + _cw1 * 0.11) - 0.5) * 4.0 - 1.0;
         _cw3 = abs(fract(dot(cp, vec3(1.37, -1.19, 1.83)) - _cw2 * 0.09) - 0.5) * 4.0 - 1.0;
         clawGrain = (_cw1 * 0.36 + _cw2 * 0.34 + _cw3 * 0.30);
         clawNear = 1.0 - smoothstep(0.55, 2.20, _clawCamDist);
-        // Subtle hammered obsidian roughness granulation breaks up close-up specular facet planes
-        float ridgeMask = smoothstep(-0.18, 0.58, clawGrain);
-        float targetRough = mix(0.76, 0.30, ridgeMask);
-        roughnessFactor = clamp(mix(roughnessFactor, targetRough, clawNear * 0.78) - clawGrain * 0.08, 0.24, 0.88);
+        // Fine satin-obsidian roughness granulation keeps close-up reflections smooth without patchy blotches
+        float ridgeMask = smoothstep(-0.24, 0.54, clawGrain);
+        float targetRough = mix(0.66, 0.38, ridgeMask);
+        roughnessFactor = clamp(mix(roughnessFactor, targetRough, clawNear * 0.72) - clawGrain * 0.05, 0.28, 0.86);
       }` : telson ? `
       float telsonNeedle = smoothstep(0.34, 0.56, vTelsonObjPos.y);
       float telsonTip = smoothstep(0.56, 0.78, vTelsonObjPos.y);
@@ -252,7 +252,7 @@ export function makeScorpionChitin(
           mapN.xy *= normalScale * mix(0.16, 1.0, nearBlend);
           normal = normalize( tbn * mapN );
           // Reuse zero-trig 3D hammered obsidian chitin micro-bump (zero sin/cos, zero cross products)
-          float microAmp = mix(0.38, 0.14, nearBlend);
+          float microAmp = mix(0.20, 0.10, nearBlend);
           vec3 bumpVec = vec3(_cw1 * 0.55 + _cw3 * 0.45, (_cw2 - _cw1) * 0.32, _cw2 * 0.55 - _cw3 * 0.45);
           bumpVec -= normal * dot(bumpVec, normal);
           normal = normalize(normal + bumpVec * microAmp);
@@ -291,10 +291,12 @@ export function makeScorpionChitin(
         ? 'reflectedLight.indirectSpecular * vec3(1.10, 0.88, 0.62) * (1.15 + 0.65 * glossMask + 0.85 * telsonNeedle)'
         : 'reflectedLight.indirectSpecular * (1.20 + 0.50 * glossMask)';
     const clawGrainMod = claw ? `
-        // Reuse single-pass 3D chitin granulation to break up close-range flat specular facets into organic obsidian sheen
-        float ridgeGlint = smoothstep(-0.22, 0.62, clawGrain);
-        diffPart *= mix(1.0, 0.82 + 0.18 * ridgeGlint, clawNear * 0.72);
-        specPart *= mix(1.0, mix(0.34, 1.26, ridgeGlint * ridgeGlint), clawNear * 0.88);` : telson ? `
+        // Smooth close-range satin-obsidian reflection & desaturate over-warm orange torch blotches
+        float ridgeGlint = smoothstep(-0.28, 0.58, clawGrain);
+        diffPart *= mix(1.0, 0.88 + 0.12 * ridgeGlint, clawNear * 0.65);
+        specPart *= mix(1.0, mix(0.68, 1.12, ridgeGlint), clawNear * 0.82);
+        float specLumClaw = dot(specPart, vec3(0.2126, 0.7152, 0.0722));
+        specPart = mix(specPart, vec3(specLumClaw) * vec3(1.02, 0.94, 0.84), clawNear * 0.64);` : telson ? `
         // Wet obsidian-amber venom sheen: deep jet-obsidian vesicle with sharper amber-obsidian glint on the curved aculeus needle
         diffPart *= mix(vec3(0.84, 0.76, 0.72), vec3(0.70, 0.52, 0.38), telsonNeedle);
         specPart *= mix(0.95, 1.55, telsonNeedle) + 0.35 * telsonTip;` : '';
@@ -351,7 +353,7 @@ export function makeScorpionChitin(
         specPart *= mix(1.0, specTarget / max(specMax, 1e-5), step(${specKneeThreshold}, specMax));
 
         // Warm torch-gold Fresnel rim along curved obsidian carapace, tail, legs & pincer palms
-        vec3 rimTint = ${telson ? 'mix(vec3(1.00, 0.62, 0.18), vec3(1.00, 0.94, 0.72), sharpRim + telsonTip * 0.35)' : 'mix(vec3(1.00, 0.58, 0.20), vec3(1.00, 0.90, 0.64), sharpRim)'};
+        vec3 rimTint = ${telson ? 'mix(vec3(1.00, 0.62, 0.18), vec3(1.00, 0.94, 0.72), sharpRim + telsonTip * 0.35)' : claw ? 'mix(vec3(0.95, 0.76, 0.52), vec3(1.00, 0.94, 0.80), sharpRim)' : 'mix(vec3(1.00, 0.58, 0.20), vec3(1.00, 0.90, 0.64), sharpRim)'};
         vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * nearCamDamp * ${rimScale} * (${telson ? '0.32 * rim + 2.25 * sharpRim * (1.0 + 0.55 * telsonNeedle)' : leg ? '0.24 * rim + 1.75 * sharpRim * (1.0 + 0.55 * legRidge)' : !claw ? '0.22 * rim + 1.65 * sharpRim * (1.0 + 0.36 * ridgeGloss)' : '0.24 * rim + 1.65 * sharpRim'});
 
         outgoingLight = diffPart * mix(${claw ? '0.58' : '0.88'}, 1.0, smoothstep(0.55, 1.55, camDist)) + specPart + dustTint + warmRim;
@@ -362,7 +364,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v15'
+    ? 'scorpion-claw-wear-v16'
     : telson
       ? 'scorpion-telson-venom-v3'
       : leg
@@ -409,7 +411,7 @@ function smoothSplitClawNormals(geo: THREE.BufferGeometry): void {
       const iz = origNz[i];
       for (const j of list) {
         const dot = ix * origNx[j] + iy * origNy[j] + iz * origNz[j];
-        if (dot >= -0.05) {
+        if (dot >= -0.25) {
           sx += origNx[j];
           sy += origNy[j];
           sz += origNz[j];
@@ -419,6 +421,46 @@ function smoothSplitClawNormals(geo: THREE.BufferGeometry): void {
       if (len > 1e-6) {
         normAttr.setXYZ(i, sx / len, sy / len, sz / len);
       }
+    }
+  }
+  // One-pass load-time edge-connected normal relaxation across curved wrist/palm rings
+  // softens low-poly faceted outer rim curves at zero runtime cost.
+  const index = geo.getIndex();
+  const triCount = index ? Math.floor(index.count / 3) : Math.floor(n / 3);
+  const accX = new Float32Array(n);
+  const accY = new Float32Array(n);
+  const accZ = new Float32Array(n);
+  const curNx = new Float32Array(n);
+  const curNy = new Float32Array(n);
+  const curNz = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    curNx[i] = normAttr.getX(i);
+    curNy[i] = normAttr.getY(i);
+    curNz[i] = normAttr.getZ(i);
+  }
+  const addEdge = (a: number, b: number): void => {
+    const dot = curNx[a] * curNx[b] + curNy[a] * curNy[b] + curNz[a] * curNz[b];
+    if (dot >= 0.40) {
+      accX[a] += curNx[b]; accY[a] += curNy[b]; accZ[a] += curNz[b];
+      accX[b] += curNx[a]; accY[b] += curNy[a]; accZ[b] += curNz[a];
+    }
+  };
+  for (let t = 0; t < triCount; t++) {
+    const a = index ? index.getX(t * 3) : t * 3;
+    const b = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+    const c = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+    addEdge(a, b);
+    addEdge(b, c);
+    addEdge(c, a);
+  }
+  for (let i = 0; i < n; i++) {
+    const alen = Math.hypot(accX[i], accY[i], accZ[i]);
+    if (alen > 1e-6) {
+      const bx = curNx[i] * 0.72 + (accX[i] / alen) * 0.28;
+      const by = curNy[i] * 0.72 + (accY[i] / alen) * 0.28;
+      const bz = curNz[i] * 0.72 + (accZ[i] / alen) * 0.28;
+      const blen = Math.hypot(bx, by, bz);
+      if (blen > 1e-6) normAttr.setXYZ(i, bx / blen, by / blen, bz / blen);
     }
   }
   normAttr.needsUpdate = true;
