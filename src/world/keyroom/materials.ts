@@ -226,13 +226,13 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     depthWrite: false,
   });
 
-  // Soft volumetric dusty haze & diffused torchlight glow veiling the far exit doorway (S07)
+  // Soft volumetric dusty haze & diagonal golden torchlight shafts veiling the far exit doorway (S07)
   const exitHaze = new THREE.MeshBasicMaterial({
     name: 'keyroom_exit_haze',
     map: atlas.exitHaze,
-    color: 0xdfc49a,
+    color: 0xebd2a4,
     transparent: true,
-    opacity: 0.26,
+    opacity: 0.40,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
