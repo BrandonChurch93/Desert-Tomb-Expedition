@@ -317,11 +317,15 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _chestH = 0.05 + clamp((_twp.y + 3.49) * 0.90, 0.0, 0.95);
           float _wallY = clamp((_twp.y + 3.50) * 0.3846, 0.0, 1.0);
           float _depthFall = mix(1.0 - 0.74 * clamp((_twp.x - 10.55) * 1.111, 0.0, 1.0), 1.0 - 0.72 * clamp((_twp.x - 8.75) * 0.3846, 0.0, 1.0), _onN * 0.90);
-          // Tighter back-right corner chiaroscuro falloff (east wall right of hero chest + rear south wall, SR2 05)
+          // Balanced back-right chiaroscuro: velvety void left of chest, readable carved relief behind hero chest & right south wall (SR2 05)
           float _brCorner = clamp((_twp.x - 9.40) * 0.50, 0.0, 1.0) * clamp((_twp.z + 39.85) * 0.48, 0.0, 1.0);
-          float _backEast = _onE * (0.45 + 0.55 * clamp((_twp.z + 40.30) * 0.42, 0.0, 1.0));
-          _depthFall *= (1.0 - 0.72 * max(_brCorner * max(_onS, _onE), _backEast * 0.78));
-          float _ceilDark = (1.0 - 0.42 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0)) * (1.0 - 0.35 * _brCorner);
+          float _backEast = _onE * (0.38 + 0.32 * clamp((_twp.z + 40.30) * 0.42, 0.0, 1.0));
+          _depthFall *= (1.0 - 0.46 * max(_brCorner * max(_onS * 0.72, _onE), _backEast * 0.72));
+          // Subtle warm bounce lift on back east wall behind hero chest + faint ambient lift on rear-right walls so hieroglyphs read
+          vec2 _hb = vec2((_twp.z + 39.96) * 0.58, (_twp.y + 2.22) * 0.78);
+          float _heroBack = _onE * (1.0 - clamp(dot(_hb, _hb), 0.0, 1.0));
+          _depthFall = max(_depthFall + _heroBack * 0.20, _outer * (0.12 + 0.06 * _onS + 0.14 * _heroBack));
+          float _ceilDark = (1.0 - 0.42 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0)) * (1.0 - 0.22 * _brCorner);
           vec3 _hd = (_twp - vec3(10.75, -2.50, -39.96)) * vec3(0.92, 0.80, 0.90);
           float _hero = (1.0 - clamp((dot(_hd, _hd) - 0.14) * 0.40, 0.0, 1.0)) * (1.0 - _onE);
           _depthFall = mix(_depthFall, max(_depthFall, 0.90), _hero);
@@ -378,6 +382,16 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               // Chiseled relief bevel along carved hieroglyphs & ashlar seams (2-op screen-space derivative)
               float _chisel = clamp((-dFdx(luma) * 1.65 - dFdy(luma) * 1.25) * 4.4, -0.32, 0.34);
               outgoingLight *= (1.0 + _chisel * onOuterWall);
+              // Subtle warm dusty atmospheric lift behind hero chest & upper-right wall so carved hieroglyphs & silhouette separate from black (SR2 05)
+              if (vTExtra.z > 9.40 && vTExtra.w > -41.40) {
+                float _wy = -3.50 + vTMasks.w * 2.60;
+                float _eMask = clamp((vTExtra.z - 11.15) * 4.0, 0.0, 1.0);
+                vec2 _bd = vec2((vTExtra.w + 39.96) * 0.56, (_wy + 2.20) * 0.72);
+                float _chestRim = _eMask * (1.0 - clamp(dot(_bd, _bd), 0.0, 1.0));
+                float _urLift = clamp((vTExtra.z - 9.40) * 0.45, 0.0, 1.0) * clamp((vTExtra.w + 40.50) * 0.40, 0.0, 1.0);
+                vec3 _dustLift = vec3(0.052, 0.036, 0.021) * _chestRim + vec3(0.026, 0.021, 0.017) * _urLift;
+                outgoingLight += _dustLift * (1.0 + _chisel * 1.10) * onOuterWall;
+              }
               // Faded matte Egyptian lapis-blue pigment strictly inside the carved grooves of the left-wall scorpion relief (SR2 05)
               if (vTExtra.w < -41.9 && vTExtra.z > 8.02 && vTExtra.z < 8.54) {
                 float _wy = -3.50 + vTMasks.w * 2.60;
@@ -460,7 +474,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v4' : `treasury-depth-falloff-v21-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v4' : `treasury-depth-falloff-v22-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
