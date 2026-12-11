@@ -941,17 +941,20 @@ export function buildPillarsGeometry(
   );
 
   // -------------------------------------------------------------------------
-  // 11. Volumetric sun shaft from roof hole + pale-gold mirror-to-seal light beams
+  // 11. Volumetric sun shaft from roof hole + warm golden mirror-to-seal light beams
+  // Note: makeBeamPart(a, b, radiusAtB, radiusAtA) maps +Y (radiusTop, v=1) to b and -Y (radiusBottom, v=0) to a.
   // -------------------------------------------------------------------------
   const sunShaftGeom = mergeGeometryParts([
-    makeBeamPart(PILLARS_LIGHTING.roofShaft.origin, PILLARS_LIGHTING.roofShaft.target, 0.68, 1.08, 16),
-    makeBeamPart(PILLARS_LIGHTING.roofShaft.origin, PILLARS_LIGHTING.roofShaft.target, 0.34, 0.52, 12),
+    // Outer soft feathered shaft: tight at ceiling opening (a), flaring gently down toward mirror 0 (b)
+    makeBeamPart(PILLARS_LIGHTING.roofShaft.origin, PILLARS_LIGHTING.roofShaft.target, 1.28, 0.56, 24),
+    // Inner warm sunlit core
+    makeBeamPart(PILLARS_LIGHTING.roofShaft.origin, PILLARS_LIGHTING.roofShaft.target, 0.62, 0.28, 16),
   ]);
   disposables.push(sunShaftGeom);
   const sunShaftMesh = tagMesh(new THREE.Mesh(sunShaftGeom, materials.sunShaft), 'pillars_sun_shaft', 'effect', true);
   meshes.push(sunShaftMesh);
 
-  // Mirror-to-mirror pale gold beam path landing on the far door gold sun seal
+  // Mirror-to-mirror warm golden beam path landing on the far door gold sun seal
   const m0Head: readonly [number, number, number] = [2.0, -2.05, -32.337];
   const m1Head: readonly [number, number, number] = [-1.867, -2.07, -37.996];
   const m2Head: readonly [number, number, number] = [2.0, -2.09, -38.382];
@@ -959,16 +962,16 @@ export function buildPillarsGeometry(
   const sealHit: readonly [number, number, number] = [0.0, -1.65, -52.92];
 
   const mirrorBeamGeom = mergeGeometryParts([
-    // Inner luminous core of each reflected sunlight bounce
-    makeBeamPart(m0Head, m1Head, 0.09, 0.11, 10),
-    makeBeamPart(m1Head, m2Head, 0.09, 0.10, 10),
-    makeBeamPart(m2Head, m3Head, 0.08, 0.10, 10),
-    makeBeamPart(m3Head, sealHit, 0.09, 0.16, 10),
-    // Soft outer dusty scatter halo around each bounce
-    makeBeamPart(m0Head, m1Head, 0.24, 0.30, 12),
-    makeBeamPart(m1Head, m2Head, 0.24, 0.28, 12),
-    makeBeamPart(m2Head, m3Head, 0.22, 0.28, 12),
-    makeBeamPart(m3Head, sealHit, 0.24, 0.42, 12),
+    // Tight inner luminous golden core of each reflected sunlight bounce (radiusAtB, radiusAtA)
+    makeBeamPart(m0Head, m1Head, 0.075, 0.062, 14),
+    makeBeamPart(m1Head, m2Head, 0.070, 0.058, 14),
+    makeBeamPart(m2Head, m3Head, 0.068, 0.055, 14),
+    makeBeamPart(m3Head, sealHit, 0.115, 0.060, 14),
+    // Soft feathered warm dusty halo around each bounce
+    makeBeamPart(m0Head, m1Head, 0.165, 0.130, 16),
+    makeBeamPart(m1Head, m2Head, 0.155, 0.120, 16),
+    makeBeamPart(m2Head, m3Head, 0.148, 0.115, 16),
+    makeBeamPart(m3Head, sealHit, 0.235, 0.125, 16),
   ]);
   disposables.push(mirrorBeamGeom);
   const mirrorBeamMesh = tagMesh(new THREE.Mesh(mirrorBeamGeom, materials.mirrorBeam), 'pillars_mirror_beams', 'effect', true);

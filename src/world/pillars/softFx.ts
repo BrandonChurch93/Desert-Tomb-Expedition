@@ -137,8 +137,10 @@ const SHAFT_VERTEX = /* glsl */ `
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vWorld;
+  varying vec2 vUv;
 
   void main() {
+    vUv = uv;
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vWorld = wp.xyz;
     vec4 mv = viewMatrix * wp;
@@ -156,9 +158,13 @@ const SHAFT_FRAGMENT = /* glsl */ `
   uniform float uFadeLowY;
   uniform float uFadeHighY;
   uniform float uLowLevel;
+  uniform float uLengthFalloff;
+  uniform float uEndFeather;
+  uniform float uStreakStrength;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vWorld;
+  varying vec2 vUv;
 
   float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453123); }
   float vnoise(vec3 p) {
@@ -171,14 +177,23 @@ const SHAFT_FRAGMENT = /* glsl */ `
   }
 
   void main() {
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-    float rim = pow(clamp(ndv, 0.0, 1.0), uRimPower);
-    // Slow dust drifting through the light
-    float dust = 0.72 + 0.56 * vnoise(vWorld * vec3(1.7, 0.9, 1.7) + vec3(0.0, -uTime * 0.05, uTime * 0.03));
-    float along = mix(uLowLevel, 1.0, smoothstep(uFadeLowY, uFadeHighY, vWorld.y));
-    float alpha = rim * dust * along * uOpacity;
+    float ndv = clamp(abs(dot(normalize(vNormalView), normalize(vViewDir))), 0.0, 1.0);
+    // Double-feathered silhouette: pow curve plus smooth grazing fade so no hard edge ever appears
+    float rim = pow(ndv, uRimPower) * smoothstep(0.0, 0.36, ndv);
+    // Slow dust drifting through the light plus subtle god-ray striations along the shaft
+    float dust = 0.74 + 0.50 * vnoise(vWorld * vec3(1.5, 0.85, 1.5) + vec3(0.0, -uTime * 0.045, uTime * 0.025));
+    float streakWave = 0.5 + 0.5 * sin(vUv.x * 37.6991 + 0.6 * sin(vUv.x * 18.8495));
+    float streaks = mix(1.0, 0.78 + 0.44 * streakWave, uStreakStrength);
+    // Height falloff (roof shaft) + along-cylinder UV falloff (vUv.y = 0 at origin -> 1 at target)
+    float alongY = mix(uLowLevel, 1.0, smoothstep(uFadeLowY, uFadeHighY, vWorld.y));
+    float alongLen = mix(1.0, 1.0 - uLengthFalloff, smoothstep(0.0, 1.0, vUv.y));
+    float endSoft = smoothstep(0.0, max(0.001, uEndFeather), vUv.y)
+      * smoothstep(1.0, 1.0 - max(0.001, uEndFeather * 1.4), vUv.y);
+    float alpha = rim * dust * streaks * alongY * alongLen * endSoft * uOpacity;
     if (alpha < 0.002) discard;
-    gl_FragColor = vec4(uColor, alpha);
+    // Slightly warmer golden tint toward the feathered outer edge, brighter sunlit core
+    vec3 col = mix(uColor * vec3(1.04, 0.88, 0.68), uColor, smoothstep(0.15, 0.85, rim));
+    gl_FragColor = vec4(col, alpha);
   }
 `;
 
@@ -192,6 +207,12 @@ export interface ShaftOptions {
   readonly fadeLowY: number;
   readonly fadeHighY: number;
   readonly lowLevel: number;
+  /** Fractional density drop along the shaft from origin (v=0) to target (v=1). */
+  readonly lengthFalloff?: number;
+  /** Fractional UV feather at the origin and target ends to avoid hard cutoffs. */
+  readonly endFeather?: number;
+  /** Subtle angular god-ray striation strength (0..1). */
+  readonly streakStrength?: number;
 }
 
 export function createShaftMaterial(o: ShaftOptions): THREE.ShaderMaterial {
@@ -207,6 +228,9 @@ export function createShaftMaterial(o: ShaftOptions): THREE.ShaderMaterial {
       uFadeLowY: { value: o.fadeLowY },
       uFadeHighY: { value: o.fadeHighY },
       uLowLevel: { value: o.lowLevel },
+      uLengthFalloff: { value: o.lengthFalloff ?? 0.0 },
+      uEndFeather: { value: o.endFeather ?? 0.04 },
+      uStreakStrength: { value: o.streakStrength ?? 0.0 },
     },
     transparent: true,
     depthWrite: false,

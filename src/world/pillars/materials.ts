@@ -202,25 +202,31 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     tongues: 3.0,
   });
 
-  // Light in dusty air: fades to nothing at the rim, so no tube edge is drawn
+  // Light in dusty air: soft feathered rim, natural falloff along length, subtle god-ray striations
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
-    color: 0xffe8c8,
-    opacity: 0.17,
-    rimPower: 2.6,
-    fadeLowY: -3.4,
-    fadeHighY: 5.2,
-    lowLevel: 0.3,
+    color: 0xffe4b8,
+    opacity: 0.22,
+    rimPower: 2.8,
+    fadeLowY: -3.2,
+    fadeHighY: 5.3,
+    lowLevel: 0.24,
+    lengthFalloff: 0.35,
+    endFeather: 0.06,
+    streakStrength: 0.18,
   });
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
-    color: 0xfff0c6,
-    opacity: 0.135,
-    rimPower: 2.2,
+    color: 0xffcd78,
+    opacity: 0.095,
+    rimPower: 3.5,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
+    lengthFalloff: 0.32,
+    endFeather: 0.06,
+    streakStrength: 0.10,
   });
 
   const dustMote = softenMoteMaterial(
