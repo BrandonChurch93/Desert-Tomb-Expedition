@@ -1,0 +1,135 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { WalkSimulation } from './simulation';
+import { interactLive, liveInteractionPrompts, liveNumbers, stepLiveTicks } from './live-step';
+import { buildLayoutColliders } from '../scenes/colliders';
+
+const showcaseConfig = JSON.parse(
+  readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'),
+);
+const nums = liveNumbers(showcaseConfig);
+
+describe('live E actions across the whole expedition', () => {
+  it('Area 4 Hall of Pillars: lights oil trough, aligns mirrors, opens far door, and shows prompts', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    const s = sim.state;
+    s.areaId = '4';
+    s.tools.inventory.torch.location = 'other_hand';
+    s.tools.inventory.torch.lit = true;
+
+    s.walker.x = -1.9; s.walker.y = -3.5; s.walker.z = -29.6;
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.includes('oil trough'))).toBe(true);
+    expect(interactLive(sim, nums).action).toBe('light_pillars_oil');
+    expect(s.mechanisms.pillarsOilLit).toBe(true);
+
+    s.walker.x = 1.4; s.walker.z = -32.0;
+    expect(interactLive(sim, nums).action).toBe('align_mirror');
+    expect(s.mechanisms.mirrorsAligned[0]).toBe(true);
+
+    s.walker.x = 0; s.walker.z = -51.8;
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.includes('sun beam'))).toBe(true);
+    expect(interactLive(sim, nums).action).toBe('align_four_mirrors');
+    expect(s.mechanisms.sunBeamHitsSeal).toBe(true);
+    for (let i = 0; i < 240; i++) sim.stepOneTick();
+    expect(s.mechanisms.pillarsFarDoorOpenProgress).toBeGreaterThanOrEqual(0.99);
+  });
+
+  it('Area 5 Blade Bridge: lights oil basin and pulls bridge chain to swing bridge into place', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    const s = sim.state;
+    s.areaId = '5';
+    s.tools.inventory.torch.location = 'other_hand';
+    s.tools.inventory.torch.lit = true;
+
+    s.walker.x = -1.75; s.walker.y = -3.5; s.walker.z = -55.2;
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.includes('oil basin'))).toBe(true);
+    expect(interactLive(sim, nums).action).toBe('light_bridge_oil');
+    expect(s.mechanisms.bridgeOilBasinLit).toBe(true);
+
+    s.walker.x = 1.8; s.walker.z = -55.4;
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.includes('bridge chain'))).toBe(true);
+    expect(interactLive(sim, nums).action).toBe('pull_bridge_chain');
+    expect(s.mechanisms.bridgeChainPulled).toBe(true);
+    for (let i = 0; i < 660; i++) sim.stepOneTick();
+    expect(s.mechanisms.bridgeSwingProgress).toBeGreaterThanOrEqual(0.99);
+  });
+
+  it('Area 6 Key Room: picking up key triggers trap and pry bar jams gears', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    const s = sim.state;
+    s.areaId = '6';
+    s.walker.x = -0.5; s.walker.y = -3.5; s.walker.z = -67.2;
+
+    expect(interactLive(sim, nums).action).toBe('take_key');
+    expect(s.mechanisms.keyRoomTrapActive).toBe(true);
+    expect(s.mechanisms.keyRoomDoorsDropped).toBe(true);
+    expect(s.tools.inventory.key.location).toBe('rides_at');
+
+    // Without prybar, jamming gears is blocked
+    s.walker.x = -1.9; s.walker.z = -68.8;
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.includes('Jam gears'))).toBe(true);
+    expect(interactLive(sim, nums).action).toBe('jam_gears_blocked');
+
+    // With prybar, jamming gears unlocks room
+    s.tools.inventory.prybar.location = 'main_hand';
+    expect(interactLive(sim, nums).action).toBe('jam_gears');
+    expect(s.mechanisms.keyRoomGearsJammed).toBe(true);
+    expect(s.mechanisms.keyRoomDoorsLockedOpen).toBe(true);
+  });
+
+  it('Area 7 Gallery: pry-bar hits via interactLive defeat giant scorpion', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    const s = sim.state;
+    s.areaId = '7';
+    s.walker.x = 0; s.walker.y = -3.5; s.walker.z = -95.0;
+    sim.stepOneTick();
+    expect(s.mechanisms.scorpionEmerged).toBe(true);
+
+    s.walker.x = s.mechanisms.scorpionPosition[0];
+    s.walker.z = s.mechanisms.scorpionPosition[2] + 1.5;
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.includes('Strike scorpion'))).toBe(true);
+    expect(interactLive(sim, nums).action).toBe('strike_scorpion_blocked');
+
+    s.tools.inventory.prybar.location = 'main_hand';
+    for (let i = 0; i < 6 && !s.mechanisms.scorpionDefeated; i++) {
+      expect(interactLive(sim, nums).action).toBe('strike_scorpion');
+    }
+    expect(s.mechanisms.scorpionDefeated).toBe(true);
+    expect(s.stateId).toBe('gallery_scorpion_defeated');
+  });
+
+  it('Area 8 & 9 Burial + Escape: oil, key unlock, lid push, mask lift, and canyon mouth finish', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    const s = sim.state;
+    const colliders = buildLayoutColliders();
+    s.areaId = '8';
+    s.tools.inventory.torch.location = 'other_hand';
+    s.tools.inventory.torch.lit = true;
+
+    s.walker.x = -0.25; s.walker.y = -3.5; s.walker.z = -105.4;
+    expect(interactLive(sim, nums).action).toBe('light_burial_oil');
+    expect(s.mechanisms.burialOilLit).toBe(true);
+
+    s.walker.x = 0; s.walker.y = -3.0; s.walker.z = -108.5;
+    expect(interactLive(sim, nums).action).toBe('unlock_sarcophagus_blocked');
+    s.tools.inventory.key.location = 'rides_at';
+    expect(interactLive(sim, nums).action).toBe('unlock_sarcophagus');
+    expect(s.mechanisms.sarcophagusUnlocked).toBe(true);
+
+    s.walker.x = -1.3; s.walker.z = -110.25;
+    expect(interactLive(sim, nums).action).toBe('push_sarcophagus_lid');
+    for (let i = 0; i < 420; i++) sim.stepOneTick();
+    expect(s.mechanisms.sarcophagusLidOpenProgress).toBeGreaterThanOrEqual(0.99);
+
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.includes('golden mask'))).toBe(true);
+    expect(interactLive(sim, nums).action).toBe('lift_mask');
+    expect(s.mechanisms.escapeActive).toBe(true);
+    expect(s.tools.inventory.mask.location).toBe('main_hand');
+
+    // Stepping out through canyon mouth (z >= 28.5) completes escape
+    s.walker.x = 4.6; s.walker.y = -1.2; s.walker.z = 28.0; s.walker.yaw = Math.PI;
+    stepLiveTicks(sim, colliders, nums, { forward: 1, right: 0, turn: 0, run: true }, 30);
+    expect(s.walker.z).toBeGreaterThanOrEqual(28.5);
+    expect(s.stateId).toBe('escape_canyon_mouth');
+  });
+});
