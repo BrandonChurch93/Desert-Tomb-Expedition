@@ -384,18 +384,27 @@ export function createPillarsTextureAtlas(
     return { roughness, height: Math.max(0.05, Math.min(1.0, height)) };
   });
 
-  // 3. Dark carved sandstone ceiling slabs with subtle coffer seams and weathered paint
+  // 3. Warm dusty desert sandstone ceiling slabs with weathered coffer seams and chipped stone grain
   const ceilingStone = buildPbrSet(size, size, 4, 8, (u, v, out) => {
     const n = fbmTiled(seed, hCeil, u, v, 8);
+    const fine = tiledNoise2D(seed, hCeil ^ 0x51a7, u, v, 32);
+    const colIdx = Math.floor(u * 3);
+    const rowIdx = Math.floor(v * 5);
+    const blockHash = ((colIdx * 73 + rowIdx * 199 + 17) % 29) / 29;
     const fu = (u * 3) % 1;
     const fv = (v * 5) % 1;
-    const seam = fu < 0.04 || fu > 0.96 || fv < 0.04 || fv > 0.96;
-    const mul = seam ? 0.55 : 1.0;
+    const seam = fu < 0.042 || fu > 0.958 || fv < 0.042 || fv > 0.958;
+    const bevel = !seam && (fu < 0.08 || fu > 0.92 || fv < 0.08 || fv > 0.92);
+    const mul = seam ? 0.46 : bevel ? 0.86 : 1.0;
+    const tone = 0.88 + blockHash * 0.22;
 
-    out[0] = (74 + n * 22) * mul;
-    out[1] = (64 + n * 18) * mul;
-    out[2] = (54 + n * 15) * mul;
-    return { roughness: seam ? 0.96 : 0.9, height: seam ? 0.25 : 0.65 + n * 0.22 };
+    out[0] = (118 + n * 28 + fine * 12) * tone * mul;
+    out[1] = (96 + n * 23 + fine * 10) * tone * mul;
+    out[2] = (72 + n * 18 + fine * 8) * tone * mul;
+    return {
+      roughness: seam ? 0.97 : 0.88 + fine * 0.06,
+      height: seam ? 0.2 : bevel ? 0.52 : 0.66 + n * 0.22 + fine * 0.08,
+    };
   });
 
   // 4. Monumental gilded & painted column wrap (matching S04 bands from base to capital)

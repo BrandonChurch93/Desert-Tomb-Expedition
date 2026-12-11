@@ -105,10 +105,34 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.ceilingStone.map,
     roughnessMap: atlas.ceilingStone.roughnessMap,
     bumpMap: atlas.ceilingStone.bumpMap,
-    bumpScale: 0.055,
-    roughness: 0.92,
+    bumpScale: 0.065,
+    roughness: 0.9,
     metalness: 0.02,
+    emissive: new THREE.Color(0xffe2b0),
+    emissiveMap: atlas.ceilingStone.map,
+    emissiveIntensity: 0.0,
   });
+  ceilingStone.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCeilWorldPos;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvCeilWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCeilWorldPos;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `
+      #include <emissivemap_fragment>
+      // Warm bounced desert sunlight hugging the ragged roof skylight rim (0, 5.5, -40.0)
+      vec3 holeDelta = vCeilWorldPos - vec3(0.0, 5.5, -40.0);
+      float holeDist = length(holeDelta * vec3(0.85, 1.4, 0.72));
+      float rimBounce = exp(-holeDist * 0.58) * 0.95 + exp(-holeDist * 0.20) * 0.22;
+      totalEmissiveRadiance *= rimBounce;
+    `,
+      );
+  };
 
   const gildedColumn = new THREE.MeshStandardMaterial({
     name: 'pillars_gilded_column',
