@@ -183,35 +183,69 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.12,
   });
 
-  // Single RGBA feathered wind-blown sand drift texture (128x128: warm rippled sand RGB + organic feathered alpha)
-  const sandTexSize = 128;
+  // Single RGBA feathered wind-blown sand drift texture (256x256: warm rippled sand RGB + dense multi-scale desert grit/pebbles + feathered alpha)
+  const sandTexSize = 256;
   const sandTexData = new Uint8Array(sandTexSize * sandTexSize * 4);
+  const sandHash = (a: number, b: number): number => {
+    const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+    return h - Math.floor(h);
+  };
   for (let py = 0; py < sandTexSize; py++) {
-    const dy = (py + 0.5) / sandTexSize * 2 - 1;
+    const dy = ((py + 0.5) / sandTexSize) * 2 - 1;
     for (let px = 0; px < sandTexSize; px++) {
-      const dx = (px + 0.5) / sandTexSize * 2 - 1;
+      const dx = ((px + 0.5) / sandTexSize) * 2 - 1;
       const r = Math.hypot(dx, dy);
       const ang = Math.atan2(dy, dx);
       // Organic wind-blown lobe undulation + fine sand-grain edge dither
       const lobe = 0.09 * Math.sin(ang * 3.0 + 0.7) + 0.06 * Math.cos(ang * 5.0 - 1.2) + 0.03 * Math.sin(ang * 8.0 + 2.1);
-      const grainHash = Math.sin(px * 127.1 + py * 311.7) * 43758.5453;
-      const grain = grainHash - Math.floor(grainHash);
-      const speckHash = Math.sin(px * 269.5 + py * 183.3) * 43758.5453;
-      const speck = speckHash - Math.floor(speckHash);
-      const edge = (r + lobe + (grain - 0.5) * 0.16 - 0.22) / 0.68;
+      const grain = sandHash(px, py);
+      const speck = sandHash(px * 1.7 + 13.1, py * 1.9 + 7.3);
+      const edge = (r + lobe + (grain - 0.5) * 0.14 - 0.20) / 0.70;
       const t = edge <= 0 ? 0 : edge >= 1 ? 1 : edge;
       const smooth = 1 - t * t * (3 - 2 * t);
-      const alpha = Math.max(0, Math.min(255, Math.round(Math.pow(smooth, 2.1) * 242)));
-      // Warm pale wind-rippled desert sand with subtle scattered ochre/umber grit specks inside the drift
-      const ripple = Math.sin((dx * 12.0 + dy * 4.5) + Math.sin(dy * 5.0) * 0.6) * 0.05;
-      const crestLift = (1 - Math.min(1, r)) * 0.07;
-      const isPebble = speck > 0.968 && smooth > 0.35;
-      const pebbleMul = isPebble ? 0.52 + grain * 0.16 : 1.0;
-      const shade = (0.95 + ripple + crestLift + (grain - 0.5) * 0.06) * pebbleMul;
+
+      // Multi-scale desert gravel & pebble scatter (cell-jittered 2-4 px stones + fine dark/light mineral grit)
+      let pebbleMask = 0;
+      let pebbleShade = 1.0;
+      for (let scale = 0; scale < 2; scale++) {
+        const cellSz = scale === 0 ? 9 : 5;
+        const cx = Math.floor(px / cellSz);
+        const cy = Math.floor(py / cellSz);
+        const present = sandHash(cx + scale * 71, cy + scale * 43);
+        const threshold = scale === 0 ? 0.62 : 0.70;
+        if (present > threshold && smooth > 0.12) {
+          const jx = (cx + 0.22 + 0.56 * sandHash(cx * 3 + 1, cy * 5 + scale)) * cellSz;
+          const jy = (cy + 0.22 + 0.56 * sandHash(cx * 7 + 2, cy * 2 + scale)) * cellSz;
+          const pr = (scale === 0 ? 1.55 : 0.95) * (0.75 + 0.5 * sandHash(cx + 19, cy + 29));
+          const d = Math.hypot(px - jx, py - jy);
+          if (d < pr) {
+            pebbleMask = Math.max(pebbleMask, 1.0 - d / pr);
+            // Dark umber/charcoal desert stones + occasional pale limestone chips (matching S04 floor scatter)
+            const tone = sandHash(cx * 11, cy * 13 + scale);
+            pebbleShade = tone > 0.84 ? 1.18 : 0.26 + tone * 0.34;
+          } else if (d < pr * 1.45 && py > jy) {
+            // Subtle contact shadow beneath larger gravel pieces
+            pebbleShade = Math.min(pebbleShade, 0.76);
+          }
+        }
+      }
+
+      // Fine high-frequency dark/light desert grit specks across the sand sheet
+      const fineDarkGrit = speck > 0.89 && smooth > 0.15 ? 0.42 + grain * 0.24 : 1.0;
+      const finePaleGrit = speck < 0.06 && smooth > 0.20 ? 1.14 : 1.0;
+
+      // Boost alpha slightly on pebbles near drift edges so scattered stones sit cleanly on the flagstones
+      const baseAlpha = Math.pow(smooth, 1.95) * 238;
+      const alpha = Math.max(0, Math.min(255, Math.round(Math.max(baseAlpha, pebbleMask * smooth * 255))));
+
+      // Warm pale wind-rippled desert sand modulated by multi-scale gravel & grit
+      const ripple = Math.sin((dx * 12.0 + dy * 4.5) + Math.sin(dy * 5.0) * 0.6) * 0.045;
+      const crestLift = (1 - Math.min(1, r)) * 0.06;
+      const shade = (0.95 + ripple + crestLift + (grain - 0.5) * 0.07) * pebbleShade * fineDarkGrit * finePaleGrit;
       const idx = (py * sandTexSize + px) * 4;
-      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(240 * shade)));
-      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(210 * shade)));
-      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(158 * shade)));
+      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(238 * shade)));
+      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(208 * shade)));
+      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(156 * shade)));
       sandTexData[idx + 3] = alpha;
     }
   }
