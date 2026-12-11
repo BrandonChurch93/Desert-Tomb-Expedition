@@ -42,7 +42,7 @@ function buildSculptedCliffGeometry(
   inwardSignX: number, // +1 if cliff is on -X side (inward face is +X), -1 if on +X side
   seed: number,
 ): THREE.BufferGeometry {
-  const geo = new THREE.BoxGeometry(width, height, depth, 2, 8, 5);
+  const geo = new THREE.BoxGeometry(width, height, depth, 1, 6, 4);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   const rand = mulberry32(seed);
   const phaseA = rand() * Math.PI * 2;
@@ -298,6 +298,54 @@ export interface ExteriorNightFramingBundle {
 }
 
 /**
+ * Merges an array of indexed BufferGeometries (with position, normal, uv) into
+ * a single BufferGeometry to minimize draw calls on SwiftShader.
+ */
+function mergeIndexedGeometries(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
+  let totalVerts = 0;
+  let totalIndices = 0;
+  for (const g of parts) {
+    totalVerts += g.attributes.position.count;
+    totalIndices += g.index ? g.index.count : g.attributes.position.count;
+  }
+  const positions = new Float32Array(totalVerts * 3);
+  const normals = new Float32Array(totalVerts * 3);
+  const uvs = new Float32Array(totalVerts * 2);
+  const indices = new Uint32Array(totalIndices);
+
+  let vOffset = 0;
+  let iOffset = 0;
+  for (const g of parts) {
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    const norm = g.attributes.normal as THREE.BufferAttribute;
+    const uv = g.attributes.uv as THREE.BufferAttribute;
+    positions.set(pos.array as Float32Array, vOffset * 3);
+    normals.set(norm.array as Float32Array, vOffset * 3);
+    uvs.set(uv.array as Float32Array, vOffset * 2);
+    if (g.index) {
+      const idx = g.index.array;
+      for (let k = 0; k < idx.length; k++) {
+        indices[iOffset + k] = idx[k] + vOffset;
+      }
+      iOffset += idx.length;
+    } else {
+      for (let k = 0; k < pos.count; k++) {
+        indices[iOffset + k] = vOffset + k;
+      }
+      iOffset += pos.count;
+    }
+    vOffset += pos.count;
+  }
+
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  merged.setIndex(new THREE.BufferAttribute(indices, 1));
+  return merged;
+}
+
+/**
  * Builds the dark canyon framing cliffs and low moonlit mist wisps for
  * `escape.s13a` and `escape.s13b`.
  */
@@ -318,42 +366,40 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   });
   materials.push(rockMat);
 
+  // Separate material for s13b canyon-mouth cliffs with subtle constant moonlit
+  // lift (no extra emissiveMap fetch) so the shadow-facing right cliff never
+  // crushes to solid black in the canyon-exit walk view.
+  const mouthRockMat = new THREE.MeshLambertMaterial({
+    color: 0xc4bcb0,
+    emissive: new THREE.Color(0x12151c),
+    ...(rockTex ? { map: rockTex } : {}),
+  });
+  materials.push(mouthRockMat);
+
   // -------------------------------------------------------------------------
   // 1. Slot-canyon cliffs framing escape.s13a (seals left & right sky gaps
   //    beside the tomb facade while keeping |x| < 3.1 m completely open).
+  //    Merged into a single mesh to save 3 draw calls on escape.s13a.
   // -------------------------------------------------------------------------
-  const s13aLeftGeo = buildSculptedCliffGeometry(5.2, 13.5, 16.5, +1, (seed ^ 101) >>> 0);
-  geometries.push(s13aLeftGeo);
-  const s13aLeft = new THREE.Mesh(s13aLeftGeo, rockMat);
-  s13aLeft.name = 'escape_night_canyon_s13a_left';
-  s13aLeft.position.set(-6.15, 4.4, 8.0);
-  s13aLeft.rotation.y = 0.08;
-  group.add(s13aLeft);
-
-  const s13aRightGeo = buildSculptedCliffGeometry(5.2, 13.5, 16.5, -1, (seed ^ 202) >>> 0);
-  geometries.push(s13aRightGeo);
-  const s13aRight = new THREE.Mesh(s13aRightGeo, rockMat);
-  s13aRight.name = 'escape_night_canyon_s13a_right';
-  s13aRight.position.set(5.75, 4.4, 7.6);
-  s13aRight.rotation.y = -0.06;
-  group.add(s13aRight);
-
-  // Foreground closer dark rock shoulders for s13a framing depth (SR4 13a)
-  const s13aForeLeftGeo = buildSculptedCliffGeometry(3.4, 11.0, 7.2, +1, (seed ^ 303) >>> 0);
-  geometries.push(s13aForeLeftGeo);
-  const s13aForeLeft = new THREE.Mesh(s13aForeLeftGeo, rockMat);
-  s13aForeLeft.name = 'escape_night_canyon_s13a_fore_left';
-  s13aForeLeft.position.set(-4.85, 3.2, 13.6);
-  s13aForeLeft.rotation.y = -0.14;
-  group.add(s13aForeLeft);
-
-  const s13aForeRightGeo = buildSculptedCliffGeometry(3.4, 11.0, 7.2, -1, (seed ^ 404) >>> 0);
-  geometries.push(s13aForeRightGeo);
-  const s13aForeRight = new THREE.Mesh(s13aForeRightGeo, rockMat);
-  s13aForeRight.name = 'escape_night_canyon_s13a_fore_right';
-  s13aForeRight.position.set(4.85, 3.2, 13.6);
-  s13aForeRight.rotation.y = 0.14;
-  group.add(s13aForeRight);
+  const s13aCliffSpecs: Array<[number, number, number, number, number, number, number, number, number]> = [
+    [5.2, 13.5, 16.5, +1, (seed ^ 101) >>> 0, -6.15, 4.4, 8.0, 0.08],
+    [5.2, 13.5, 16.5, -1, (seed ^ 202) >>> 0, 5.75, 4.4, 7.6, -0.06],
+    [3.4, 11.0, 7.2, +1, (seed ^ 303) >>> 0, -4.85, 3.2, 13.6, -0.14],
+    [3.4, 11.0, 7.2, -1, (seed ^ 404) >>> 0, 4.85, 3.2, 13.6, 0.14],
+  ];
+  const s13aCliffParts: THREE.BufferGeometry[] = [];
+  for (const [w, h, d, signX, s, px, py, pz, ry] of s13aCliffSpecs) {
+    const g = buildSculptedCliffGeometry(w, h, d, signX, s);
+    g.rotateY(ry);
+    g.translate(px, py, pz);
+    s13aCliffParts.push(g);
+  }
+  const s13aCliffsMerged = mergeIndexedGeometries(s13aCliffParts);
+  for (const g of s13aCliffParts) g.dispose();
+  geometries.push(s13aCliffsMerged);
+  const s13aCliffsMesh = new THREE.Mesh(s13aCliffsMerged, rockMat);
+  s13aCliffsMesh.name = 'escape_night_canyon_s13a_cliffs';
+  group.add(s13aCliffsMesh);
 
   // -------------------------------------------------------------------------
   // 2. Canyon-mouth framing cliffs for escape.s13b
@@ -367,20 +413,22 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   s13bPivot.rotation.y = s13bYaw;
 
   // In s13bPivot local space: +Z is forward toward camp, +X is camera-left, -X is camera-right
-  const mouthLeftGeo = buildSculptedCliffGeometry(3.2, 8.2, 6.2, -1, (seed ^ 505) >>> 0);
+  // Keep a wide >= 7.2 m clear corridor so the canyon-exit player walk stays open
+  // while both cliffs cleanly frame the outer ~18% edges of escape.s13b.
+  const mouthLeftGeo = buildSculptedCliffGeometry(3.0, 8.2, 4.6, -1, (seed ^ 505) >>> 0);
   geometries.push(mouthLeftGeo);
-  const mouthLeft = new THREE.Mesh(mouthLeftGeo, rockMat);
+  const mouthLeft = new THREE.Mesh(mouthLeftGeo, mouthRockMat);
   mouthLeft.name = 'escape_night_canyon_s13b_left';
-  mouthLeft.position.set(5.10, 2.2, 9.4);
-  mouthLeft.rotation.y = -0.22;
+  mouthLeft.position.set(5.45, 2.2, 10.6);
+  mouthLeft.rotation.y = -0.20;
   s13bPivot.add(mouthLeft);
 
-  const mouthRightGeo = buildSculptedCliffGeometry(3.2, 8.2, 6.2, +1, (seed ^ 606) >>> 0);
+  const mouthRightGeo = buildSculptedCliffGeometry(3.0, 8.2, 4.6, +1, (seed ^ 606) >>> 0);
   geometries.push(mouthRightGeo);
-  const mouthRight = new THREE.Mesh(mouthRightGeo, rockMat);
+  const mouthRight = new THREE.Mesh(mouthRightGeo, mouthRockMat);
   mouthRight.name = 'escape_night_canyon_s13b_right';
-  mouthRight.position.set(-5.10, 2.2, 9.4);
-  mouthRight.rotation.y = 0.22;
+  mouthRight.position.set(-5.45, 2.2, 10.6);
+  mouthRight.rotation.y = 0.20;
   s13bPivot.add(mouthRight);
 
   group.add(s13bPivot);
@@ -405,19 +453,25 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   geometries.push(mistGeo);
 
   // Two soft, non-stacking dusty collapse mist billows wrapping colossi bases & mound toe (SR4 13a)
+  // Merged into one mesh to save 1 draw call on escape.s13a.
   const s13aMistPositions: Array<[number, number, number, number, number, number]> = [
-    [-1.4, -0.05, 3.8, 1.15, 0.95, 0.08],
-    [1.1, -0.32, 7.0, 1.20, 0.78, -0.06],
+    [-1.4, -0.05, 3.8, 1.12, 0.85, 0.08],
+    [1.1, -0.32, 7.0, 1.15, 0.72, -0.06],
   ];
-  for (let i = 0; i < s13aMistPositions.length; i++) {
-    const [x, y, z, sx, sy, rotY] = s13aMistPositions[i];
-    const m = new THREE.Mesh(mistGeo, mistMat);
-    m.name = `escape_night_mist_s13a_${i}`;
-    m.position.set(x, y, z);
-    m.scale.set(sx, sy, 1);
-    m.rotation.y = rotY;
-    group.add(m);
+  const s13aMistParts: THREE.BufferGeometry[] = [];
+  for (const [x, y, z, sx, sy, rotY] of s13aMistPositions) {
+    const g = new THREE.PlaneGeometry(5.6, 2.0);
+    g.scale(sx, sy, 1);
+    g.rotateY(rotY);
+    g.translate(x, y, z);
+    s13aMistParts.push(g);
   }
+  const s13aMistMerged = mergeIndexedGeometries(s13aMistParts);
+  for (const g of s13aMistParts) g.dispose();
+  geometries.push(s13aMistMerged);
+  const s13aMistMesh = new THREE.Mesh(s13aMistMerged, mistMat);
+  s13aMistMesh.name = 'escape_night_mist_s13a';
+  group.add(s13aMistMesh);
 
   const s13bMistPositions: Array<[number, number, number, number]> = [
     [0.1, -0.68, 15.5, 1.45],
