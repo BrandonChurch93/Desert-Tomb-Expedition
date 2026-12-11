@@ -123,40 +123,47 @@ export function makeScorpionChitin(
   const material = new THREE.MeshPhysicalMaterial({
     name: claw ? 'scorpion_claw_chitin_pbr' : 'scorpion_hero_chitin_pbr',
     map: albedo,
-    // Neutral multiplier over the dusty charcoal-obsidian albedo map so warm
-    // gallery torchlight creates golden highlights without turning the chitin brown.
+    // Neutral multiplier over the cool charcoal-obsidian albedo map so warm orange
+    // gallery torchlight reflects as crisp dusty charcoal-obsidian instead of brown.
     color: claw ? new THREE.Color(1.00, 1.00, 1.02) : new THREE.Color(1.08, 1.06, 1.04),
     normalMap: normal,
-    normalScale: new THREE.Vector2(1, 1).multiplyScalar(claw ? 1.08 : 0.95),
+    normalScale: new THREE.Vector2(1, 1).multiplyScalar(claw ? 1.55 : 1.32),
     aoMap: orm,
-    aoMapIntensity: 0.42,
+    aoMapIntensity: 0.52,
     roughnessMap: orm,
     roughness: 1,
     metalness: 0,
-    ior: 1.52,
-    specularIntensity: claw ? 0.72 : 0.92,
-    clearcoat: claw ? 0.18 : 0.26,
-    clearcoatRoughness: claw ? 0.34 : 0.26,
+    ior: 1.54,
+    specularIntensity: claw ? 0.48 : 0.95,
+    clearcoat: claw ? 0.08 : 0.26,
+    clearcoatRoughness: claw ? 0.52 : 0.26,
     emissive: 0,
     emissiveIntensity: 0,
   });
-  // Remap roughness to keep glossy torchlight streaks on chitin ridges and matte
-  // desert dust in crevices, plus a scene-lit grazing Fresnel rim response (zero emissive).
+  // Remap roughness to keep crisp gritty obsidian chitin ridges and matte
+  // desert dust in crevices, plus a soft-kneed scene-lit silvery-warm Fresnel rim (zero emissive).
   material.onBeforeCompile = shader => {
     const chunk = '#include <roughnessmap_fragment>';
-    const remap = claw ? 'mix(0.32, 0.88, smoothstep(0.22, 0.80, roughnessFactor))'
+    const remap = claw ? 'mix(0.46, 0.94, smoothstep(0.22, 0.80, roughnessFactor))'
       : 'mix(0.24, 0.84, roughnessFactor)';
     shader.fragmentShader = shader.fragmentShader.replace(
       chunk, chunk + '\nroughnessFactor = ' + remap + ';',
     );
     const outChunk = '#include <opaque_fragment>';
+    const rimScale = claw ? '0.28' : '0.92';
     const rimBoost = `
       {
-        float ndv = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
-        float rim = pow(1.0 - ndv, 2.6);
+        vec3 nView = normalize(normal);
+        float ndv = clamp(dot(nView, normalize(vViewPosition)), 0.0, 1.0);
+        float rim = pow(1.0 - ndv, 2.2);
+        float sharpRim = pow(1.0 - ndv, 4.0);
+        float upMask = clamp(nView.y * 0.50 + 0.55, 0.30, 1.0);
         vec3 sceneLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
         float lightEnergy = max(max(sceneLight.r, sceneLight.g), sceneLight.b);
-        vec3 warmRim = vec3(1.0, 0.68, 0.36) * rim * (0.28 * lightEnergy + 0.42 * max(max(reflectedLight.directSpecular.r, reflectedLight.directSpecular.g), reflectedLight.directSpecular.b));
+        // Soft-knee saturation: boosts shadowed mid-distance rims cleanly while preventing close-torch blowout
+        float rimDrive = clamp(lightEnergy / (0.35 + lightEnergy * 1.15), 0.0, 0.88);
+        vec3 rimTint = mix(vec3(0.84, 0.86, 0.92), vec3(0.98, 0.94, 0.88), sharpRim);
+        vec3 warmRim = rimTint * upMask * rimDrive * ${rimScale} * (0.48 * rim + 0.95 * sharpRim);
         outgoingLight += warmRim;
       }
     `;
@@ -164,7 +171,7 @@ export function makeScorpionChitin(
       outChunk, rimBoost + '\n' + outChunk,
     );
   };
-  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v2' : 'scorpion-chitin-satin-v2';
+  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v3' : 'scorpion-chitin-satin-v3';
   return material;
 }
 
