@@ -19,6 +19,7 @@ import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyVi
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
 import { CULL_ROOM_AREA_ID, createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
+import { createDeterministicOpaqueSort } from './deterministicOpaqueSort';
 import {
   CARRIED_TORCH_COLOR,
   CARRIED_TORCH_DECAY,
@@ -369,6 +370,8 @@ export class Engine {
     r.toneMapping = THREE.NoToneMapping;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.setClearColor(0x000000, 1);
+    const opaqueSort = createDeterministicOpaqueSort();
+    r.setOpaqueSort(opaqueSort);
     this.renderer = r;
     const gl = r.getContext() as WebGL2RenderingContext;
     const dbg = gl.getExtension('WEBGL_debug_renderer_info'); // read for info() only; nothing is drawn with it
@@ -399,6 +402,7 @@ export class Engine {
       this.sampler.exposure = 1.0;
     }
 
+    opaqueSort.freezeSyncScene(this.scene);
     this.setTier(this.tier);
     const fillWindow = this.mode === 'live' || this.mode === 'autopilot';
     const initW = fillWindow && container.clientWidth >= 16 ? container.clientWidth : this.format.width;
