@@ -128,9 +128,17 @@ export const RAMP_LIGHT_CHUNK_SUM = `
 		vec3 rampP1 = texture2D( uRampPack1, vLightMapUv ).rgb; rampP1 *= rampP1; rampP1 *= rampP1;
 		vec3 rampDayDir = normalize( mat3( viewMatrix ) * vec3( 0.12, 0.72, 0.68 ) );
 		float rampDayRelief = clamp( 1.0 + 1.35 * dot( normal - nonPerturbedNormal, rampDayDir ), 0.38, 1.58 );
+		float rampAboveFloor = vRampWorldPos.y - 0.125 * vRampWorldPos.z;
+		float rampDepthFade = mix( 0.86, 0.24, smoothstep( 9.8, 24.5, -vRampWorldPos.z ) );
+		float rampRightWallTame = mix( 1.0, 0.82, smoothstep( 1.15, 2.1, vRampWorldPos.x ) * smoothstep( 0.35, 1.15, rampAboveFloor ) );
+		vec2 rampPoolD = vec2( ( vRampWorldPos.x - 0.22 ) / 1.52, ( vRampWorldPos.z + 7.80 ) / 2.25 );
+		float rampFloorMask = 1.0 - smoothstep( 0.22, 0.70, rampAboveFloor );
+		float rampSunPool = exp( -1.85 * dot( rampPoolD, rampPoolD ) ) * rampFloorMask;
+		vec3 rampDayIrr = ( uRampTint[ 4 ] * ( rampP1.g * uRampB.y ) + uRampTint[ 5 ] * ( rampP1.b * uRampB.z ) ) * rampDayRelief * rampDepthFade * rampRightWallTame;
+		rampDayIrr += vec3( 1.18, 1.07, 0.90 ) * ( 0.16 * rampSunPool * uRampB.y ) * rampDayRelief;
 		vec3 lightMapIrradiance = ( uRampTint[ 0 ] * ( rampP0.r * uRampA.x ) + uRampTint[ 1 ] * ( rampP0.g * uRampA.y )
 			+ uRampTint[ 2 ] * ( rampP0.b * uRampA.z ) + uRampTint[ 3 ] * ( rampP1.r * uRampB.x )
-			+ ( uRampTint[ 4 ] * ( rampP1.g * uRampB.y ) + uRampTint[ 5 ] * ( rampP1.b * uRampB.z ) ) * rampDayRelief ) * lightMapIntensity;`;
+			+ rampDayIrr ) * lightMapIntensity;`;
 
 /** three's lightmap chunk with the ramp's sum of layers in place of the single map. */
 export function rampLightChunk(): string {
@@ -164,14 +172,20 @@ export function applyRampBakedLight(
     shader.uniforms.uRampA = uniforms.uRampA;
     shader.uniforms.uRampB = uniforms.uRampB;
     shader.uniforms.uRampTint = uniforms.uRampTint;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vRampWorldPos;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvRampWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;',
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform sampler2D uRampPack1;\nuniform vec3 uRampA;\nuniform vec3 uRampB;\nuniform vec3 uRampTint[ 6 ];',
+        '#include <common>\nvarying vec3 vRampWorldPos;\nuniform sampler2D uRampPack1;\nuniform vec3 uRampA;\nuniform vec3 uRampB;\nuniform vec3 uRampTint[ 6 ];',
       )
       .replace('#include <lights_fragment_maps>', rampLightChunk());
   };
-  material.customProgramCacheKey = () => 'ramp.baked.v2';
+  material.customProgramCacheKey = () => 'ramp.baked.v3';
   material.needsUpdate = true;
 }
 
