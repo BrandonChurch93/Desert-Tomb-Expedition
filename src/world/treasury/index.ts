@@ -306,6 +306,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _outer = step(abs(_twn.y), 0.45) * max(max(_onN, _onS), max(_onW, _onE));
           float _chestMask = step(9.20, _twp.x) * step(-3.485, _twp.y) * step(_twp.y, -2.45) * step(-41.65, _twp.z) * step(_twp.z, -38.20) * (1.0 - _outer);
           float _chestH = 0.05 + clamp((_twp.y + 3.49) * 0.90, 0.0, 0.95);
+          float _wallY = clamp((_twp.y + 3.50) * 0.3846, 0.0, 1.0);
           float _depthFall = mix(1.0 - 0.74 * clamp((_twp.x - 10.55) * 1.111, 0.0, 1.0), 1.0 - 0.72 * clamp((_twp.x - 8.75) * 0.3846, 0.0, 1.0), _onN * 0.90);
           float _ceilDark = 1.0 - 0.42 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0);
           vec3 _hd = (_twp - vec3(10.85, -2.55, -39.96)) * vec3(1.0, 0.85, 0.95);
@@ -321,7 +322,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           // Ground the mound perimeter into the flagstones with soft contact shadow
           float _sandSkirt = _sand * (1.0 - clamp((_twp.y + 3.495) * 5.5, 0.0, 1.0));
           _depthFall *= (1.0 - 0.42 * _sandSkirt);
-          vTMasks = vec4(_outer, _depthFall * _ceilDark, _hero, _chestMask * _chestH);
+          vTMasks = vec4(_outer, _depthFall * _ceilDark, _hero, _chestMask * _chestH + _outer * _wallY);
           vTExtra = vec4(_sconce, _sand, _twp.x, _twp.z);`,
         );
       shader.fragmentShader = shader.fragmentShader
@@ -361,6 +362,21 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               // Preserve lapis blue pigment while cooling warm orange torch spill on limestone walls (division-free)
               float isBlue = step(outgoingLight.r * 0.82, outgoingLight.b);
               outgoingLight = mix(outgoingLight, vec3(luma * 0.94, luma * 0.92, luma * 0.93), onOuterWall * 0.62 * (1.0 - 0.88 * isBlue));
+              // Chiseled relief bevel along carved hieroglyphs & ashlar seams (2-op screen-space derivative)
+              float _chisel = clamp((-dFdx(luma) * 1.65 - dFdy(luma) * 1.25) * 4.4, -0.32, 0.34);
+              outgoingLight *= (1.0 + _chisel * onOuterWall);
+              // Faded Egyptian lapis-blue pigment wash on the left-wall sun-disc scorpion carving (SR2 05)
+              if (vTExtra.w < -41.9 && vTExtra.z > 7.72 && vTExtra.z < 8.62) {
+                float _wy = -3.50 + vTMasks.w * 2.60;
+                vec2 _lp = (vec2(vTExtra.z, _wy) - vec2(8.16, -2.30)) / vec2(0.30, 0.40);
+                float _lMask = 1.0 - clamp((dot(_lp, _lp) - 0.16) * 1.25, 0.0, 1.0);
+                if (_lMask > 0.01) {
+                  float _flake = 0.54 + 0.46 * sin(vTExtra.z * 23.0 + _wy * 17.0) * cos(_wy * 13.0 - vTExtra.z * 11.0);
+                  float _pigment = _lMask * clamp(0.42 + _flake * 0.58, 0.0, 1.0);
+                  vec3 _lapis = vec3(luma * 0.18, luma * 0.64, luma * 1.95);
+                  outgoingLight = mix(outgoingLight, _lapis, _pigment * 0.86);
+                }
+              }
             }
             if (onOuterWall < 0.999) {
               // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
@@ -406,7 +422,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             if (heroMask > 0.001) {
               outgoingLight *= (1.0 + 1.05 * heroMask) * mix(vec3(1.0), vec3(1.12, 1.02, 0.88), heroMask);
             }
-            if (vTMasks.w > 0.01 && isNonMetal > 0.5) {
+            if (vTMasks.w > 0.01 && onOuterWall < 0.5 && isNonMetal > 0.5) {
               float _pIdx = floor(vTMasks.w * 11.5);
               float _pTone = 0.74 + 0.36 * fract(sin(_pIdx * 12.9898 + floor(vTExtra.z * 0.9) * 4.1414) * 43758.5453);
               float _wAge = 0.84 + 0.16 * sin(vTExtra.w * 17.0 + _pIdx * 2.7) * cos(vTExtra.z * 11.0 - vTExtra.w * 5.3);
@@ -421,7 +437,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v3' : `treasury-depth-falloff-v15-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v3' : `treasury-depth-falloff-v17-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
@@ -479,6 +495,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             }
             if (removed > 0) geom.setIndex(kept);
           });
+          asset.material.normalScale.set(2.35, 2.35);
           applyTreasuryDepthLighting(asset.material);
           blenderAsset = installBlenderAsset(group, asset);
         }
