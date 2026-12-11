@@ -437,9 +437,10 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     return { roughness: rough, height };
   });
 
-  // 5. Forged aged bronze with radial hammered sunburst grain for pendulum blades
+  // 5. Deep smoked antique bronze with subtle radial hammered sunburst & dark burnished bevel (matching S06)
   const bladeBronze = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const grain = fbmTiled(seed, hBronze, u, v, 8);
+    const macro = fbmTiled(seed, hBronze ^ 0x5c21, u, v, 4);
     const micro = tiledNoise2D(seed, hBronze ^ 0x8a41, u, v, 32);
 
     // DataTexture uses flipY=false so top spine is v ~ 0.06, bottom curved cutting edge is v ~ 0.94
@@ -448,35 +449,36 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const rad = Math.hypot(dx, dy);
     const ang = Math.atan2(dy, dx);
     const rayWave = 0.5 + 0.5 * Math.cos(ang * 26);
-    const isSunHub = rad < 0.24 && dy >= 0;
-    const isCuttingEdge = rad > 0.80 && dy > 0.14;
+    const isSunHub = rad < 0.23 && dy >= 0;
+    const isCuttingEdge = rad > 0.88 && dy > 0.16;
 
-    // Bright burnished bronze-gold half-disc hub at top centre
+    // Warm antique burnished bronze-gold half-disc hub at top centre
     if (isSunHub) {
-      const bevel = Math.min(1, rad / 0.24);
-      out[0] = 186 - bevel * 32 + (grain - 0.5) * 18;
-      out[1] = 148 - bevel * 26 + (grain - 0.5) * 14;
-      out[2] = 72 - bevel * 14 + (micro - 0.5) * 10;
-      return { roughness: 0.26 + grain * 0.10, height: 0.84 };
+      const bevel = Math.min(1, rad / 0.23);
+      out[0] = 166 - bevel * 44 + (grain - 0.5) * 20;
+      out[1] = 124 - bevel * 36 + (grain - 0.5) * 16;
+      out[2] = 52 - bevel * 18 + (micro - 0.5) * 10;
+      return { roughness: 0.28 + grain * 0.14, height: 0.84 };
     }
 
-    // Bright worn steel-bronze cutting bevel along the curved bottom edge
+    // Narrow dark-burnished honed steel-bronze cutting bevel along the curved bottom edge (never pale cream)
     if (isCuttingEdge) {
-      out[0] = 178 + (micro - 0.5) * 20;
-      out[1] = 170 + (micro - 0.5) * 18;
-      out[2] = 154 + (micro - 0.5) * 16;
-      return { roughness: 0.22 + micro * 0.12, height: 0.52 };
+      const edgeGrad = Math.min(1, (rad - 0.88) / 0.10);
+      out[0] = 74 + edgeGrad * 34 + (micro - 0.5) * 16;
+      out[1] = 66 + edgeGrad * 30 + (micro - 0.5) * 14;
+      out[2] = 54 + edgeGrad * 24 + (micro - 0.5) * 12;
+      return { roughness: 0.30 + micro * 0.14, height: 0.52 };
     }
 
-    // Dark aged patinated bronze body with engraved golden-bronze relief rays (matching S06)
-    const rib = rayWave > 0.76 ? (rayWave - 0.76) / 0.24 : 0.0;
-    const patina = 0.78 + grain * 0.26;
-    out[0] = (74 + rib * 72) * patina;
-    out[1] = (62 + rib * 54) * patina;
-    out[2] = (44 + rib * 24) * patina;
+    // Deep smoked patinated bronze body with glinting warm golden-bronze relief rays (matching S06)
+    const rib = rayWave > 0.78 ? (rayWave - 0.78) / 0.22 : 0.0;
+    const patina = 0.72 + grain * 0.24 + (macro - 0.5) * 0.22;
+    out[0] = (46 + rib * 82) * patina;
+    out[1] = (36 + rib * 62) * patina;
+    out[2] = (24 + rib * 26) * patina;
     return {
-      roughness: 0.44 - rib * 0.16 + micro * 0.12,
-      height: 0.44 + rib * 0.36 + grain * 0.10,
+      roughness: Math.min(0.72, Math.max(0.24, 0.54 - rib * 0.22 + micro * 0.14)),
+      height: 0.42 + rib * 0.40 + grain * 0.10,
     };
   });
 

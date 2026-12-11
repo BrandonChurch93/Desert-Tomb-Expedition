@@ -162,16 +162,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Aged patinated bronze pendulum blades (dark olive-bronze body, burnished gold-bronze rays, bright worn edge — never red-orange)
+  // Aged smoked antique bronze pendulum blades (deep dark bronze body, warm burnished gold-bronze rays, dark honed bevel)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
-    bumpScale: 0.048,
-    color: 0xc4b8a4,
-    roughness: 0.36,
-    metalness: 0.86,
+    bumpScale: 0.055,
+    color: 0x8f7858,
+    roughness: 0.42,
+    metalness: 0.88,
     envMap,
     envMapIntensity: 0,
   });
@@ -195,9 +195,9 @@ export function createBridgeMaterials(
     roughnessMap: atlas.forgedIron.roughnessMap,
     bumpMap: atlas.forgedIron.bumpMap,
     bumpScale: 0.035,
-    color: 0x544b42,
-    roughness: 0.44,
-    metalness: 0.82,
+    color: 0x2e2924,
+    roughness: 0.58,
+    metalness: 0.78,
     envMap,
     envMapIntensity: 0,
   });
@@ -224,13 +224,13 @@ export function createBridgeMaterials(
     }),
   );
 
-  // Threads only, fading out before the sheet's edge (shared/softWebs.ts): no see-through rectangle
+  // Threads only, fading out before the sheet's edge (shared/softWebs.ts): subtle dusty gossamer in dark corners
   const cobweb = threadCobwebMaterial(
     new THREE.MeshBasicMaterial({
       name: 'bridge_cobweb',
-      color: 0xcbbba2,
+      color: 0x8e7e68,
       transparent: true,
-      opacity: 0.18,
+      opacity: 0.12,
       side: THREE.DoubleSide,
       depthWrite: false,
     }),
@@ -247,11 +247,11 @@ export function createBridgeMaterials(
     oilGutterStone.envMapIntensity = 0.04 * f;
     paintedPillar.envMapIntensity = 0.24 * f;
     hammeredGold.envMapIntensity = 0.92 * f;
-    bladeBronze.envMapIntensity = 2.25 * f;
-    fireBowlBronze.envMapIntensity = 1.45 * f;
-    forgedIron.envMapIntensity = 1.20 * f;
-    dustMote.opacity = 0.40 * Math.min(1, f);
-    cobweb.opacity = 0.36 * Math.min(1, f);
+    bladeBronze.envMapIntensity = 0.98 * f;
+    fireBowlBronze.envMapIntensity = 1.25 * f;
+    forgedIron.envMapIntensity = 0.42 * f;
+    dustMote.opacity = 0.36 * Math.min(1, f);
+    cobweb.opacity = 0.12 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [

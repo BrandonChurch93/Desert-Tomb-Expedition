@@ -480,10 +480,60 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   mat.envMap = envMap;
                   const baseIntensity = 0.04;
                   mat.envMapIntensity = baseIntensity * lastFireFactor;
-                  // Cool-neutral weathered grey-buff limestone/sandstone (never orange-yellow wash)
-                  mat.color.setHex(0x908c86);
+                  // Warm-buff weathered ancient limestone/sandstone with world-space block variation & soot mottling
+                  // (breaks up uniform brick-wallpaper repetition while preserving Blender baked normal + ORM detail)
+                  mat.color.setHex(0xb8ab96);
                   mat.roughness = 0.94;
                   mat.vertexColors = true;
+                  mat.onBeforeCompile = (shader): void => {
+                    shader.vertexShader = shader.vertexShader
+                      .replace('#include <common>', '#include <common>\nvarying vec3 vBridgeWorldPos;')
+                      .replace(
+                        '#include <worldpos_vertex>',
+                        '#include <worldpos_vertex>\nvBridgeWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+                      );
+                    shader.fragmentShader = shader.fragmentShader
+                      .replace(
+                        '#include <common>',
+                        /* glsl */ `
+                        #include <common>
+                        varying vec3 vBridgeWorldPos;
+                        float bkHash21(vec2 p) {
+                          p = fract(p * vec2(123.34, 456.21));
+                          p += dot(p, p + 45.32);
+                          return fract(p.x * p.y);
+                        }
+                        float bkNoise2(vec2 p) {
+                          vec2 i = floor(p);
+                          vec2 f = fract(p);
+                          vec2 u = f * f * (3.0 - 2.0 * f);
+                          return mix(
+                            mix(bkHash21(i), bkHash21(i + vec2(1.0, 0.0)), u.x),
+                            mix(bkHash21(i + vec2(0.0, 1.0)), bkHash21(i + vec2(1.0, 1.0)), u.x),
+                            u.y
+                          );
+                        }
+                        `,
+                      )
+                      .replace(
+                        '#include <map_fragment>',
+                        /* glsl */ `
+                        #include <map_fragment>
+                        // World-space weathered ashlar sandstone variation & soot streaks (kills uniform brick wallpaper)
+                        vec2 wallCoord = vec2(vBridgeWorldPos.z + vBridgeWorldPos.x * 0.85, vBridgeWorldPos.y);
+                        float rowIdx = floor(wallCoord.y * 2.15);
+                        float colIdx = floor(wallCoord.x * 1.15 + mod(rowIdx, 2.0) * 0.47);
+                        float blockRand = bkHash21(vec2(colIdx, rowIdx));
+                        float blockTone = 0.78 + blockRand * 0.40;
+                        float macroPatch = bkNoise2(wallCoord * 0.55) * 0.65 + bkNoise2(wallCoord * 1.35) * 0.35;
+                        float grimeStreak = bkNoise2(vec2(wallCoord.x * 2.4, wallCoord.y * 0.32));
+                        float weather = blockTone * (0.76 + macroPatch * 0.42) * (0.86 + grimeStreak * 0.24);
+                        vec3 stoneTint = mix(vec3(0.92, 0.88, 0.82), vec3(1.08, 0.99, 0.86), blockRand);
+                        diffuseColor.rgb *= stoneTint * weather;
+                        `,
+                      );
+                  };
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v1';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);

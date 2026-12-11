@@ -303,13 +303,23 @@ function buildSingleBladeGeometry(
     matrix: new THREE.Matrix4(),
   });
 
-  // Heavy forged spine bar along the straight top edge with end caps
+  // Heavy forged spine bar along the straight top edge (UVs mapped to dark patinated bronze, avoiding bright cutting edge)
+  const mapDarkBronzeUv = (geo: THREE.BufferGeometry): THREE.BufferGeometry => {
+    const uv = geo.getAttribute('uv');
+    if (uv) {
+      for (let i = 0; i < uv.count; i++) {
+        uv.setXY(i, 0.12 + uv.getX(i) * 0.18, 0.36 + uv.getY(i) * 0.22);
+      }
+      uv.needsUpdate = true;
+    }
+    return geo;
+  };
   parts.push({
-    geometry: new THREE.BoxGeometry(halfW * 1.66, 0.105, thick * 1.48),
+    geometry: mapDarkBronzeUv(new THREE.BoxGeometry(halfW * 1.66, 0.105, thick * 1.48)),
     matrix: makeTransform(0, topY + 0.01, 0),
   });
   parts.push({
-    geometry: new THREE.BoxGeometry(halfW * 1.72, 0.055, thick * 1.62),
+    geometry: mapDarkBronzeUv(new THREE.BoxGeometry(halfW * 1.72, 0.055, thick * 1.62)),
     matrix: makeTransform(0, topY + 0.045, 0),
   });
 
@@ -382,22 +392,22 @@ function buildSingleBladeGeometry(
     }
   }
 
-  // Two chunky shackle bosses & heavy forged attachment rings at the top spine where twin chains connect
+  // Two shackle bosses & forged attachment rings at the top spine where twin chains connect
   for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.055, 0.065, 0.09, 8),
-      matrix: makeTransform(sx, topY + 0.07, 0),
+      geometry: mapDarkBronzeUv(new THREE.CylinderGeometry(0.045, 0.054, 0.08, 8)),
+      matrix: makeTransform(sx, topY + 0.068, 0),
     });
     parts.push({
-      geometry: new THREE.TorusGeometry(0.062, 0.020, 6, 10),
-      matrix: makeTransform(sx, topY + 0.125, 0),
+      geometry: mapDarkBronzeUv(new THREE.TorusGeometry(0.050, 0.015, 5, 10)),
+      matrix: makeTransform(sx, topY + 0.115, 0),
     });
   }
 
   return mergeGeometryParts(parts);
 }
 
-/** Builds two heavy forged iron link chains per blade (chunky interlocking oval links, never thin stretched wires). */
+/** Builds two slim forged iron oval link chains per blade (smooth oval silhouette, matching S06). */
 function buildBladeChainsGeometry(
   spec: PendulumBladeSpec,
   linkCountPerChain: number,
@@ -406,11 +416,11 @@ function buildBladeChainsGeometry(
   const topAnchorY = -0.05;
   const bottomLugY = -(spec.chainLength - spec.depth * 0.5 - 0.14);
   const totalLen = Math.abs(bottomLugY - topAnchorY);
-  // Authentic heavy forged oval chain links (~1.65:1 aspect ratio, ~0.15 m pitch -> ~44 chunky links per 6.8 m chain)
-  const linkRadius = 0.048;
-  const linkTube = 0.019;
-  const stretchY = 1.65;
-  const effectiveLinks = Math.max(linkCountPerChain, Math.round(totalLen / (linkRadius * stretchY * 1.92)));
+  // Slim forged oval chain links (~0.08 m wide, ~0.125 m pitch, 8 tubular segments for smooth ovals)
+  const linkRadius = 0.032;
+  const linkTube = 0.0095;
+  const stretchY = 1.95;
+  const effectiveLinks = Math.max(linkCountPerChain, Math.round(totalLen / (linkRadius * stretchY * 2.02)));
 
   for (const side of [-1, 1]) {
     const topX = side * 0.62;
@@ -424,7 +434,7 @@ function buildBladeChainsGeometry(
       const alternateYaw = (i & 1) === 0 ? 0 : Math.PI * 0.5;
 
       parts.push({
-        geometry: new THREE.TorusGeometry(linkRadius, linkTube, 4, 6),
+        geometry: new THREE.TorusGeometry(linkRadius, linkTube, 3, 8),
         matrix: makeTransform(lx, ly, 0, 0, alternateYaw, tiltZ, 1.0, stretchY, 1.0),
       });
     }
@@ -931,14 +941,12 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 14. Corner cobwebs (tucked into lower near corners and side wall ledges as in S06)
+  // 14. Corner cobwebs (tucked subtly into the dark near foreground lower corners only, matching S06)
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      { pos: [-2.45, -3.15, -55.7], rot: [0.25, 0.65, -0.2], size: [0.9, 0.8] },
-      { pos: [2.45, -3.15, -55.7], rot: [0.25, -0.65, 0.2], size: [0.9, 0.8] },
-      { pos: [-2.4, -3.25, -63.4], rot: [-0.2, 0.55, 0.15], size: [0.75, 0.65] },
-      { pos: [2.4, -3.25, -63.4], rot: [-0.2, -0.55, -0.15], size: [0.75, 0.65] },
+      { pos: [-2.48, -3.22, -55.35], rot: [0.22, 0.70, -0.18], size: [0.85, 0.72] },
+      { pos: [2.48, -3.22, -55.35], rot: [0.22, -0.70, 0.18], size: [0.85, 0.72] },
     ];
     for (const w of webConfigs) {
       parts.push({
