@@ -321,22 +321,20 @@ function createRampDayShafts(): {
   const extraMats: THREE.MeshBasicMaterial[] = [];
   const extraDisposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [];
 
-  // 1. Soft glowing skylight aperture texture (warm sunlit cream core fading cleanly to edges)
+  // 1. Soft glowing skylight aperture texture (Gaussian-tapered falloff so edges dissolve seamlessly from every angle)
   const skN = 64;
   const skData = new Uint8Array(skN * skN * 4);
   for (let y = 0; y < skN; y++) {
     const ny = (y / (skN - 1)) * 2 - 1;
     for (let x = 0; x < skN; x++) {
       const nx = (x / (skN - 1)) * 2 - 1;
-      const box = Math.max(Math.abs(nx), Math.abs(ny));
-      const soft = Math.max(0, Math.min(1, (1.0 - box) / 0.52));
-      const sm = soft * soft * (3 - 2 * soft);
-      const rad = Math.max(0, 1.0 - Math.sqrt(nx * nx + ny * ny) * 0.92);
-      const val = Math.min(1, sm * 0.78 + rad * rad * 0.45);
+      const dist = Math.hypot(nx, ny);
+      const edge = Math.max(0, 1.0 - dist);
+      const val = Math.min(1, Math.exp(-dist * dist * 3.4) * edge * edge * (3 - 2 * edge) * 1.18);
       const idx = (y * skN + x) * 4;
       skData[idx] = 255;
-      skData[idx + 1] = 246;
-      skData[idx + 2] = 216;
+      skData[idx + 1] = 244;
+      skData[idx + 2] = 210;
       skData[idx + 3] = Math.round(255 * val);
     }
   }
@@ -348,36 +346,36 @@ function createRampDayShafts(): {
   extraDisposables.push(skTex);
 
   // 1 & 2. Merge ceiling skylight breach + upper-right cornice daylight bounce + sunlit floor rectangle into 1 additive draw call
-  const skyGeo = new THREE.PlaneGeometry(1.24, 1.85);
+  const skyGeo = new THREE.PlaneGeometry(1.12, 1.56);
   skyGeo.rotateX(Math.PI / 2 + RAMP_TILT_X_RAD);
-  skyGeo.translate(1.66, 3.12, -6.55);
+  skyGeo.translate(1.68, 3.185, -6.25);
   {
     const n = skyGeo.attributes.position.count;
     const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xfff4d6);
+    const c = new THREE.Color(0xfff1ce);
     for (let i = 0; i < n; i++) {
       rgba[i * 4] = c.r;
       rgba[i * 4 + 1] = c.g;
       rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.94;
+      rgba[i * 4 + 3] = 0.80;
     }
     skyGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   }
 
-  // Soft sunlit daylight bounce spilling across the upper-right wall cornice directly below the skylight breach
-  const wallBreachGeo = new THREE.PlaneGeometry(2.15, 1.02);
+  // Soft sunlit daylight bounce lying flush along the upper-right wall cornice directly below the skylight breach
+  const wallBreachGeo = new THREE.PlaneGeometry(2.10, 0.96);
   wallBreachGeo.rotateY(-Math.PI / 2);
-  wallBreachGeo.rotateZ(-RAMP_TILT_X_RAD);
-  wallBreachGeo.translate(2.235, 2.76, -6.65);
+  wallBreachGeo.rotateX(RAMP_TILT_X_RAD);
+  wallBreachGeo.translate(2.242, 2.74, -6.55);
   {
     const n = wallBreachGeo.attributes.position.count;
     const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xffe8b8);
+    const c = new THREE.Color(0xffdfa4);
     for (let i = 0; i < n; i++) {
       rgba[i * 4] = c.r;
       rgba[i * 4 + 1] = c.g;
       rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.58;
+      rgba[i * 4 + 3] = 0.40;
     }
     wallBreachGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   }
@@ -431,8 +429,8 @@ function createRampDayShafts(): {
       depthWrite: false,
       side: THREE.FrontSide,
       polygonOffset: true,
-      polygonOffsetFactor: -3,
-      polygonOffsetUnits: -3,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
       fog: false,
     });
     const hlMesh = new THREE.Mesh(mergedSunHighlights, hlMat);
