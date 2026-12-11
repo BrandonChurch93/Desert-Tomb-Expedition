@@ -53,21 +53,22 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isSand ? '' : '\nv
     stoneMod *= 1.0 + grainA * 0.055;
     float colDistX = abs(abs(wx) - 1.40);
     if (wz > 0.64 && wy < 2.55 && colDistX < 0.76) {
-      // Fast 2-tap chiseled Egyptian sandstone grain, pitting & anatomical crevice depth on colossi
+      // Fast 2-tap chiseled Egyptian sandstone grain, pitting, kilt waist & anatomical crevice AO (zero extra registers)
       float colMask = smoothstep(0.76, 0.66, colDistX)
                     * smoothstep(0.64, 0.78, wz)
                     * smoothstep(2.55, 2.38, wy);
       vec3 cn = vFrontWorldNormal;
-      vec2 cp = vec2(wx * 4.8 + wz * 2.8, wy * 5.2);
-      float nStone = frontStoneNoise(cp * 1.6);
-      float nPit = frontStoneNoise(cp * 6.8 + vec2(3.7, 1.9));
-      float pitDark = smoothstep(0.28, 0.08, nPit) * 0.18;
-      float underAO = smoothstep(0.20, -0.60, cn.y) * 0.34;
-      float sideAO = smoothstep(0.36, -0.35, cn.z) * 0.22;
-      float planeLit = clamp(cn.y * 0.45 + cn.z * 0.40, 0.0, 1.0) * 0.10;
-      float colRelief = (1.0 - underAO) * (1.0 - sideAO) * (1.0 - pitDark)
-                      * (0.96 + (nStone - 0.5) * 0.18 + (nPit - 0.5) * 0.14 + planeLit);
-      stoneMod *= mix(1.0, clamp(colRelief, 0.42, 1.18), colMask);
+      vec2 cp = vec2(wx * 4.8 + wz * 2.8, wy * 5.6);
+      float nStone = frontStoneNoise(cp * 1.7);
+      float nPit = frontStoneNoise(cp * 7.2 + vec2(3.7, 1.9));
+      float pitDark = smoothstep(0.30, 0.08, nPit) * 0.25 + smoothstep(0.24, 0.06, nStone) * 0.22
+                    + smoothstep(0.055, 0.0, abs(wy - 0.52)) * smoothstep(0.44, 0.32, colDistX) * 0.22;
+      float underAO = smoothstep(0.24, -0.58, cn.y) * 0.42;
+      float sideAO = smoothstep(0.40, -0.32, cn.z) * 0.26;
+      float planeLit = clamp(cn.y * 0.52 + cn.z * 0.44, 0.0, 1.0) * 0.14;
+      float colRelief = (1.0 - underAO) * (1.0 - sideAO) * max(0.35, 1.0 - pitDark)
+                      * (0.98 + (nStone - 0.5) * 0.26 + (nPit - 0.5) * 0.18 + planeLit);
+      stoneMod *= mix(1.0, clamp(colRelief, 0.36, 1.22), colMask);
     } else if (abs(wx) > 2.00) {
       // Fast 1-tap weathered sandstone strata, grain & inner-reveal AO on flanking pylon buttresses
       float pylonMask = smoothstep(2.00, 2.22, abs(wx));
@@ -209,7 +210,7 @@ vRockWorldNormal = normalize(mat3(modelMatrix) * normal);`,
   float lipCatch = clamp(shelfLip * (0.28 + courtProx * 0.72) + max(0.0, bumpSlope) * 0.48, 0.0, 1.0);
   vec3 shadowTone = vec3(0.15, 0.12, 0.11);
   vec3 bounceTone = vec3(0.56, 0.45, 0.38);
-  vec3 rimHighlight = vec3(1.18, 0.94, 0.70) * pow(rimLight, 2.05) * (0.25 + lipCatch * 0.75);
+  vec3 rimHighlight = vec3(1.18, 0.94, 0.70) * (rimLight * rimLight) * (0.25 + lipCatch * 0.75);
   vec3 rockShade = mix(shadowTone, bounceTone, rimLight) + rimHighlight * 0.48;
   gl_FragColor.rgb = gl_FragColor.rgb * strataHue * rockShade * detailMod;`
       : `  // Sunlit stratified desert sandstone court cliffs darkening naturally toward the shadowed canyon mouth
