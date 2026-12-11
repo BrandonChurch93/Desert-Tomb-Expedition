@@ -21,9 +21,9 @@ export interface BurialTrenchFireRow {
 
 /** The three fires of the layout: the channel along the back wall and the two short troughs by the step. */
 export const BURIAL_TRENCH_FIRE_ROWS: readonly BurialTrenchFireRow[] = [
-  { id: 'back', from: [-2.95, -3.19, -112.25], to: [2.95, -3.19, -112.25], perMetre: 11, height: [0.56, 0.84], radius: [0.105, 0.165] },
-  { id: 'left', from: [-0.812, -3.19, -107.38], to: [-0.812, -3.19, -105.62], perMetre: 11, height: [0.38, 0.66], radius: [0.072, 0.112] },
-  { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 11, height: [0.38, 0.66], radius: [0.072, 0.112] },
+  { id: 'back', from: [-2.95, -3.19, -112.25], to: [2.95, -3.19, -112.25], perMetre: 11, height: [0.56, 0.84], radius: [0.092, 0.145] },
+  { id: 'left', from: [-0.812, -3.19, -107.38], to: [-0.812, -3.19, -105.62], perMetre: 11, height: [0.34, 0.58], radius: [0.048, 0.076] },
+  { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 11, height: [0.34, 0.58], radius: [0.048, 0.076] },
 ];
 
 /** CHOSEN: the haze sheet's height (under the ceiling at +0.7) and its greatest strength (1 sheet keeps overdraw low). */
@@ -252,10 +252,10 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
   tongues.forEach((t, i) => (seeds[i] = t.seed));
   geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 1));
 
-  // CHOSEN: two layers, after the gallery's torch fire: a wide soft body and a small pale heart
+  // CHOSEN: two layers, after the gallery's torch fire: a rich amber-orange body and a tight incandescent heart
   const layers = [
-    { name: 'burial_chamber_flame_body', scale: 1.0, heightScale: 1.0, base: 0xffc45a, mid: 0xff7a14, tip: 0xe5380a, opacity: 0.9, intensity: 2.0, wobble: 0.34 },
-    { name: 'burial_chamber_flame_heart', scale: 0.5, heightScale: 0.6, base: 0xffe9a8, mid: 0xffb43c, tip: 0xff8a1c, opacity: 0.8, intensity: 1.7, wobble: 0.2 },
+    { name: 'burial_chamber_flame_body', scale: 0.96, heightScale: 1.0, base: 0xffa62e, mid: 0xee540a, tip: 0xb01e04, opacity: 0.72, intensity: 1.78, wobble: 0.34 },
+    { name: 'burial_chamber_flame_heart', scale: 0.42, heightScale: 0.56, base: 0xfff5cc, mid: 0xffb22e, tip: 0xe64408, opacity: 0.78, intensity: 1.68, wobble: 0.2 },
   ];
   const materials: THREE.ShaderMaterial[] = [];
   const m4 = new THREE.Matrix4();
@@ -278,7 +278,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
     });
     materials.push(mat);
     const mesh = new THREE.InstancedMesh(geometry, mat, tongues.length);
@@ -288,7 +288,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     tongues.forEach((t, i) => {
       q.setFromAxisAngle(up, t.turn);
       const isBackRow = t.position[2] < -111.5;
-      const rowHeightBoost = isBackRow ? 1.48 : 1.05;
+      const rowHeightBoost = isBackRow ? 1.54 : 1.00;
       m4.compose(
         new THREE.Vector3(t.position[0], t.position[1], t.position[2]),
         q,
