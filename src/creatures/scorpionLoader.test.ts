@@ -15,10 +15,10 @@ describe('Hero Giant Scorpion Blender asset contract', () => {
     expect(m.emissiveIntensity).toBe(0);
     expect(m.metalness).toBe(0);
     expect(m.clearcoatRoughness).toBeGreaterThan(0.25);
-    expect(m.clearcoat).toBeLessThan(0.3);
+    expect(m.clearcoat).toBe(0);
     const shader = { fragmentShader: THREE.ShaderLib.physical.fragmentShader } as Parameters<typeof m.onBeforeCompile>[0];
     m.onBeforeCompile(shader, {} as THREE.WebGLRenderer);
-    expect(shader.fragmentShader).toContain('#include <roughnessmap_fragment>\nroughnessFactor = mix(0.24, 0.84, roughnessFactor);');
+    expect(shader.fragmentShader).toContain('#include <roughnessmap_fragment>\nroughnessFactor = mix(0.22, 0.82, roughnessFactor);');
     expect(shader.fragmentShader).toContain('warmRim');
     expect(m.customProgramCacheKey()).not.toBe(new THREE.MeshPhysicalMaterial().customProgramCacheKey());
     m.dispose(); [color, normal, orm].forEach(t => t.dispose());
@@ -90,13 +90,13 @@ describe('Hero Giant Scorpion Blender asset contract', () => {
     expect(claw.metalness).toBe(0);
     expect(claw.emissiveIntensity).toBe(0);
     expect(claw.specularIntensity).toBeLessThan(body.specularIntensity);
-    expect(claw.clearcoat).toBeLessThan(body.clearcoat);
+    expect(claw.clearcoat).toBe(0);
     expect(claw.customProgramCacheKey()).not.toBe(body.customProgramCacheKey());
     const shader = { fragmentShader: THREE.ShaderLib.physical.fragmentShader } as Parameters<typeof claw.onBeforeCompile>[0];
     claw.onBeforeCompile(shader, {} as THREE.WebGLRenderer);
     expect(shader.fragmentShader).toContain('smoothstep(0.22, 0.80, roughnessFactor)');
     expect(body.color.toArray()).toEqual([1.08, 1.06, 1.04]);
-    expect(body.clearcoat).toBe(0.26);
+    expect(body.clearcoat).toBe(0);
     claw.dispose(); body.dispose(); maps.forEach(t => t.dispose());
   });
 });

@@ -93,7 +93,8 @@ function loadTexture(
         tex.flipY = false; // glTF 2.0 UV convention
         tex.wrapS = THREE.ClampToEdgeWrapping;
         tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.anisotropy = 4;
+        // Standard trilinear mip filtering avoids 4x anisotropic multi-tap overhead in software rendering.
+        tex.anisotropy = 1;
         tex.needsUpdate = true;
         resolve(tex);
       },
@@ -134,8 +135,11 @@ export function makeScorpionChitin(
     roughness: 1,
     metalness: 0,
     ior: 1.54,
-    specularIntensity: claw ? 0.48 : 0.95,
-    clearcoat: claw ? 0.08 : 0.26,
+    specularIntensity: claw ? 0.54 : 1.0,
+    // Keep clearcoat at 0 so MeshPhysicalMaterial skips the second GGX BRDF + second PMREM
+    // lookup per light/pixel in SwiftShader; primary specular + polynomial Fresnel rim carry
+    // the wet-obsidian sheen at much lower fragment cost.
+    clearcoat: 0,
     clearcoatRoughness: claw ? 0.52 : 0.26,
     emissive: 0,
     emissiveIntensity: 0,
@@ -144,13 +148,13 @@ export function makeScorpionChitin(
   // desert dust in crevices, plus a soft-kneed scene-lit silvery-warm Fresnel rim (zero emissive).
   material.onBeforeCompile = shader => {
     const chunk = '#include <roughnessmap_fragment>';
-    const remap = claw ? 'mix(0.46, 0.94, smoothstep(0.22, 0.80, roughnessFactor))'
-      : 'mix(0.24, 0.84, roughnessFactor)';
+    const remap = claw ? 'mix(0.44, 0.92, smoothstep(0.22, 0.80, roughnessFactor))'
+      : 'mix(0.22, 0.82, roughnessFactor)';
     shader.fragmentShader = shader.fragmentShader.replace(
       chunk, chunk + '\nroughnessFactor = ' + remap + ';',
     );
     const outChunk = '#include <opaque_fragment>';
-    const rimScale = claw ? '0.85' : '1.25';
+    const rimScale = claw ? '0.88' : '1.30';
     const kneeThreshold = claw ? '0.055' : '0.22';
     const kneeHeadroom = claw ? '0.085' : '0.32';
     const chromaKeep = claw ? '0.46' : '0.44';
@@ -162,8 +166,9 @@ export function makeScorpionChitin(
         outgoingLight = mix(vec3(chitinLum), outgoingLight, ${chromaKeep});
         vec3 nView = normalize(normal);
         float ndv = clamp(dot(nView, normalize(vViewPosition)), 0.0, 1.0);
-        float rim = pow(1.0 - ndv, 2.3);
-        float sharpRim = pow(1.0 - ndv, 4.6);
+        float f = 1.0 - ndv;
+        float rim = f * f;
+        float sharpRim = rim * rim;
         float upMask = clamp(nView.y * 0.55 + 0.52, 0.28, 1.0);
         // Smooth scene-lit rim drive (strictly zero in pitch black, zero emissive)
         vec3 sceneLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
@@ -177,7 +182,7 @@ export function makeScorpionChitin(
         vec3 dustTint = vec3(0.86, 0.73, 0.54) * dorsalDust * rimDrive * closeDamp * ${claw ? '0.08' : '0.26'};
         // Gleaming wet-obsidian warm torch Fresnel rim catching gallery torches along pincer palms, tail & carapace
         vec3 rimTint = mix(vec3(0.96, 0.74, 0.48), vec3(1.00, 0.94, 0.84), sharpRim);
-        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * ${rimScale} * (0.34 * rim + 1.28 * sharpRim);
+        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * ${rimScale} * (0.30 * rim + 1.32 * sharpRim);
         outgoingLight += dustTint + warmRim;
         // Branchless thresholded near-light shoulder knee keeps close-torch foreground claw interiors
         // rich dark pitted obsidian (zero side-view blowout) while letting crisp torch rim highlights glint.
@@ -191,7 +196,7 @@ export function makeScorpionChitin(
       outChunk, rimBoost + '\n' + outChunk,
     );
   };
-  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v7' : 'scorpion-chitin-satin-v7';
+  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v8' : 'scorpion-chitin-satin-v8';
   return material;
 }
 
