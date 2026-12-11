@@ -843,7 +843,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
       if (def.albedo) mat.map = keep(await loadTexture(texLoader, `${baseUrl}/${def.albedo}`, THREE.SRGBColorSpace, true));
       if (def.normal) {
         mat.normalMap = keep(await loadTexture(texLoader, `${baseUrl}/${def.normal}`, THREE.NoColorSpace, true));
-        const ns = name === 'ramp_wall' ? 1.25 : 0.85;
+        const ns = name === 'ramp_wall' ? 1.55 : 0.9;
         mat.normalScale.set(ns, -ns);
       }
       applyRampBakedLight(mat, pack0, uniforms);
