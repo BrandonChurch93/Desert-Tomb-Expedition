@@ -1,372 +1,372 @@
 {
- "id": "king3",
- "label": "Gold king, left 3: King 3 (T-D, third figure from the left)",
- "status": "in work",
- "heightM": 3.5,
- "origin": "soles",
- "faces": "+Z in the glTF file (-Y in Blender)",
- "uvSets": [
-  "UVMap",
-  "UVLightmap"
- ],
- "files": [
-  {
-   "path": "public/assets/gallery/kings/king3/king3.glb",
-   "partId": "gallery.gold-kings-eight-designs",
-   "kind": "model",
-   "bytes": 2160136,
-   "sha256": "6fb2785b21efc1621be5bbfb6e36cdbadd7bf43999df99c9e083bf4922e7e184",
-   "triangles": 44130
-  },
-  {
-   "path": "public/assets/gallery/kings/king3/maps/king3_albedo.png",
-   "partId": "gallery.gold-kings-eight-designs",
-   "kind": "albedo",
-   "bytes": 5909545,
-   "sha256": "b354bdd4bccf85aeedcf1c16a4ac460852e1ddeddd5b2b4bac655e400366e433",
-   "size": 2048
-  },
-  {
-   "path": "public/assets/gallery/kings/king3/maps/king3_normal.png",
-   "partId": "gallery.gold-kings-eight-designs",
-   "kind": "normal",
-   "bytes": 4695998,
-   "sha256": "2520e47669161811b06e30f01afa7afdbda25f7950442d1e3223b8f934be32f0",
-   "size": 2048
-  },
-  {
-   "path": "public/assets/gallery/kings/king3/maps/king3_orm.png",
-   "partId": "gallery.gold-kings-eight-designs",
-   "kind": "orm",
-   "bytes": 5356134,
-   "sha256": "61cd7cf227b562536647f664edcf2b8232aaf91e08155807a5292669c7d9a240",
-   "size": 2048,
-   "channels": "R occlusion, G roughness, B metal"
-  },
-  {
-   "path": "public/assets/gallery/kings/king3/fires_left_3.png",
-   "partId": "ramp.wall-torches-in-holders",
-   "kind": "lightmap",
-   "group": "fires",
-   "fireId": "left_3",
-   "bytes": 1965455,
-   "sha256": "ad1866a422ae8d7ffadd75dfb6d8dc2ee1f319d1cf9f7398a141a8c66d4558e2",
-   "encoding": "rgbm_pow4",
-   "colorSpace": "linear",
-   "width": 1024,
-   "height": 1024
-  },
-  {
-   "path": "public/assets/gallery/kings/king3/fires_left_3.json",
-   "partId": "ramp.wall-torches-in-holders",
-   "kind": "lightmap_meta",
-   "group": "fires",
-   "fireId": "left_3",
-   "bytes": 953,
-   "sha256": "b62ba32c2aa84e805f7e72c53cab747ffacd639c2ac3f5c7a8b8a78c2c00a23d"
-  },
-  {
-   "path": "public/assets/gallery/kings/king3/fires_left_4.png",
-   "partId": "ramp.wall-torches-in-holders",
-   "kind": "lightmap",
-   "group": "fires",
-   "fireId": "left_4",
-   "bytes": 1875741,
-   "sha256": "25a79df5152bbf24a7c55d8552510629c4e2830aeaec9ffe2d16479c6e9f61f9",
-   "encoding": "rgbm_pow4",
-   "colorSpace": "linear",
-   "width": 1024,
-   "height": 1024
-  },
-  {
-   "path": "public/assets/gallery/kings/king3/fires_left_4.json",
-   "partId": "ramp.wall-torches-in-holders",
-   "kind": "lightmap_meta",
-   "group": "fires",
-   "fireId": "left_4",
-   "bytes": 951,
-   "sha256": "c58d549298ab715b6828451d398a0684e650a830321de46b62407d5c0894860b"
-  },
-  {
-   "path": "public/assets/gallery/kings/king3/fires_right_3.png",
-   "partId": "ramp.wall-torches-in-holders",
-   "kind": "lightmap",
-   "group": "fires",
-   "fireId": "right_3",
-   "bytes": 2011462,
-   "sha256": "4871a03a656523a0a576916f65edfb1d3234e1950fea2c346aa1c0e139ac9564",
-   "encoding": "rgbm_pow4",
-   "colorSpace": "linear",
-   "width": 1024,
-   "height": 1024
-  },
-  {
-   "path": "public/assets/gallery/kings/king3/fires_right_3.json",
-   "partId": "ramp.wall-torches-in-holders",
-   "kind": "lightmap_meta",
-   "group": "fires",
-   "fireId": "right_3",
-   "bytes": 953,
-   "sha256": "f54f676cc1cc0b44128d31f616533668adefd8d7503b788ca56e8946aa6526ed"
-  },
-  {
-   "path": "public/assets/gallery/kings/king3/fires_right_4.png",
-   "partId": "ramp.wall-torches-in-holders",
-   "kind": "lightmap",
-   "group": "fires",
-   "fireId": "right_4",
-   "bytes": 2009530,
-   "sha256": "70e72ed9282e4e353047e27e18cfbc5d7d616902fdf4a948d8681220960de14a",
-   "encoding": "rgbm_pow4",
-   "colorSpace": "linear",
-   "width": 1024,
-   "height": 1024
-  },
-  {
-   "path": "public/assets/gallery/kings/king3/fires_right_4.json",
-   "partId": "ramp.wall-torches-in-holders",
-   "kind": "lightmap_meta",
-   "group": "fires",
-   "fireId": "right_4",
-   "bytes": 955,
-   "sha256": "0bad7ba60fc2531425fbac39a3675b7afdb9349fa2f904682edd530a7a2f373e"
-  }
- ],
- "checks": {
-  "gold_texels(covered, metal > 0.8)": {
-   "share": 0.523,
-   "albedo_srgb_luminance": 0.811,
-   "albedo_srgb_mean": [
-    0.954,
-    0.801,
-    0.496
-   ],
-   "metal": 0.88,
-   "roughness": 0.395
-  },
-  "metal_mean_on_gold_parts(no dust)": 0.88,
-  "metal_mean_on_lattice_lines(no dust)": 0.88,
-  "metal_mean_on_teal_stone": 0.0,
-  "robe_texels_share_gold_lines": 0.443,
-  "robe_texels_share_red_studs": 0.069,
-  "dust_mean": 0.061,
-  "texel_mm_median": 2.81,
-  "lattice": {
-   "diamonds_round_the_robe": 16,
-   "row_pitch_H": 0.039,
-   "rows_neckline_to_hem": 15.0
-  }
- },
- "lightGroup": "fires",
- "footing": {
-  "what": "the plane of both soles and the point of the spear's butt, so that the plinth's broken top can be laid under them; the lean is the layout's and is not changed",
-  "frames": {
-   "model": "the glTF file's axes, metres: x to his own left, y up, +z his front, origin at the soles",
-   "world": "three.js axes, metres: world = Ry(90 deg) * Rz(tilt_z_deg) * model + [box centre x, box bottom y, box centre z] + lean_offset_m"
-  },
-  "placing": {
-   "layout_box_centre": [
-    -3.85,
-    -1.05,
-    -82.4
-   ],
-   "layout_box_size": [
-    0.8,
-    3.5,
-    1.0
-   ],
-   "turn_to_the_aisle_deg": 90.0,
-   "tilt_z_deg": 18.0,
-   "lean_offset_m": [
-    0.0,
-    0.0821,
-    -0.2678
-   ]
-  },
-  "plane_of_both_soles": {
-   "model": {
-    "point": [
-     0.0,
-     0.0038,
-     0.2163
-    ],
-    "normal": [
-     -0.0,
-     -1.0,
-     -0.0024
-    ],
-    "d(normal . p = d)": -0.0043,
-    "largest_distance_from_plane_m": 0.0037
-   },
-   "world": {
-    "point": [
-     -3.6337,
-     -2.7143,
-     -82.6666
-    ],
-    "normal": [
-     -0.0024,
-     -0.9511,
-     -0.309
-    ],
-    "d(normal . p = d)": 28.1339,
-    "tilt_from_level_deg": 18.0
-   }
-  },
-  "soles": {
-   "sole_left(his own left, +x)": {
-    "vertices": 25,
-    "model": {
-     "middle": [
-      0.1473,
-      0.0037,
-      0.2163
-     ],
-     "normal": [
-      -0.0005,
-      -1.0,
-      -0.0025
-     ],
-     "largest_distance_from_plane_m": 0.0037,
-     "toe(most +z)": [
-      0.0712,
-      0.0045,
-      0.3922
-     ],
-     "heel(most -z)": [
-      0.1344,
-      0.0058,
-      -0.1188
-     ],
-     "x_min_max": [
-      0.0689,
-      0.2799
-     ],
-     "z_min_max": [
-      -0.1188,
-      0.3922
-     ]
+  "id": "king3",
+  "label": "Gold king, left 3: King 3 (T-D, third figure from the left)",
+  "status": "in work",
+  "heightM": 3.5,
+  "origin": "soles",
+  "faces": "+Z in the glTF file (-Y in Blender)",
+  "uvSets": [
+    "UVMap",
+    "UVLightmap"
+  ],
+  "files": [
+    {
+      "path": "public/assets/gallery/kings/king3/king3.glb",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "model",
+      "bytes": 2160136,
+      "sha256": "6fb2785b21efc1621be5bbfb6e36cdbadd7bf43999df99c9e083bf4922e7e184",
+      "triangles": 44130
     },
-    "world": {
-     "middle": [
-      -3.6337,
-      -2.6688,
-      -82.8067
-     ],
-     "normal": [
-      -0.0025,
-      -0.9512,
-      -0.3085
-     ],
-     "lowest_point": [
-      -3.4879,
-      -2.6945,
-      -82.7326
-     ],
-     "highest_point": [
-      -3.6326,
-      -2.6264,
-      -82.9323
-     ],
-     "toe": [
-      -3.4578,
-      -2.6916,
-      -82.7341
-     ],
-     "heel": [
-      -3.9688,
-      -2.6708,
-      -82.7939
-     ]
-    }
-   },
-   "sole_right(his own right, -x)": {
-    "vertices": 25,
-    "model": {
-     "middle": [
-      -0.1473,
-      0.0038,
-      0.2163
-     ],
-     "normal": [
-      0.0004,
-      -1.0,
-      -0.0025
-     ],
-     "largest_distance_from_plane_m": 0.0037,
-     "toe(most +z)": [
-      -0.0712,
-      0.0045,
-      0.3922
-     ],
-     "heel(most -z)": [
-      -0.1344,
-      0.0058,
-      -0.1188
-     ],
-     "x_min_max": [
-      -0.2799,
-      -0.0689
-     ],
-     "z_min_max": [
-      -0.1188,
-      0.3922
-     ]
+    {
+      "path": "public/assets/gallery/kings/king3/maps/king3_albedo.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "albedo",
+      "bytes": 5887838,
+      "sha256": "76bff8f353e966fb830ceb6f362262bf498fa28c2edb81b73a34c175dca3c124",
+      "size": 2048
     },
-    "world": {
-     "middle": [
-      -3.6337,
-      -2.7598,
-      -82.5266
-     ],
-     "normal": [
-      -0.0025,
-      -0.9509,
-      -0.3094
-     ],
-     "lowest_point": [
-      -3.6326,
-      -2.7993,
-      -82.4
-     ],
-     "highest_point": [
-      -3.4966,
-      -2.7343,
-      -82.6004
-     ],
-     "toe": [
-      -3.4578,
-      -2.7356,
-      -82.5987
-     ],
-     "heel": [
-      -3.9688,
-      -2.7539,
-      -82.5381
-     ]
+    {
+      "path": "public/assets/gallery/kings/king3/maps/king3_normal.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "normal",
+      "bytes": 4445075,
+      "sha256": "07c53e422c3d1867208dfdd81e18273a4275bd5aca0548eab65e3a1b0a088ca5",
+      "size": 2048
+    },
+    {
+      "path": "public/assets/gallery/kings/king3/maps/king3_orm.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "orm",
+      "bytes": 5215023,
+      "sha256": "be8e399ec4ad685dd8ff79ec832507b1067490561add633e5a4af6fe03ed4ee5",
+      "size": 2048,
+      "channels": "R occlusion, G roughness, B metal"
+    },
+    {
+      "path": "public/assets/gallery/kings/king3/fires_left_3.png",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap",
+      "group": "fires",
+      "fireId": "left_3",
+      "bytes": 1867597,
+      "sha256": "a0e59f0ec5c49b3bd598d8be33a55c5b459c8549c4d3ac37c1a23ff3d6e3fb02",
+      "encoding": "rgbm_pow4",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "path": "public/assets/gallery/kings/king3/fires_left_3.json",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap_meta",
+      "group": "fires",
+      "fireId": "left_3",
+      "bytes": 953,
+      "sha256": "b62ba32c2aa84e805f7e72c53cab747ffacd639c2ac3f5c7a8b8a78c2c00a23d"
+    },
+    {
+      "path": "public/assets/gallery/kings/king3/fires_left_4.png",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap",
+      "group": "fires",
+      "fireId": "left_4",
+      "bytes": 1767935,
+      "sha256": "3b695e80a9a628b5994a818c284c1894abab864e0483945ad114f8a9ae36d8ae",
+      "encoding": "rgbm_pow4",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "path": "public/assets/gallery/kings/king3/fires_left_4.json",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap_meta",
+      "group": "fires",
+      "fireId": "left_4",
+      "bytes": 951,
+      "sha256": "c58d549298ab715b6828451d398a0684e650a830321de46b62407d5c0894860b"
+    },
+    {
+      "path": "public/assets/gallery/kings/king3/fires_right_3.png",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap",
+      "group": "fires",
+      "fireId": "right_3",
+      "bytes": 1904025,
+      "sha256": "a538d05cb158e13ec8f2583aa8241f5adfdd413c321640fac810626ab25e44c0",
+      "encoding": "rgbm_pow4",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "path": "public/assets/gallery/kings/king3/fires_right_3.json",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap_meta",
+      "group": "fires",
+      "fireId": "right_3",
+      "bytes": 953,
+      "sha256": "f54f676cc1cc0b44128d31f616533668adefd8d7503b788ca56e8946aa6526ed"
+    },
+    {
+      "path": "public/assets/gallery/kings/king3/fires_right_4.png",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap",
+      "group": "fires",
+      "fireId": "right_4",
+      "bytes": 1903500,
+      "sha256": "c1cf8856ab39145b005eab19de0daea2fba338c48ea0dbe4a48a0715bb062cf9",
+      "encoding": "rgbm_pow4",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "path": "public/assets/gallery/kings/king3/fires_right_4.json",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap_meta",
+      "group": "fires",
+      "fireId": "right_4",
+      "bytes": 955,
+      "sha256": "0bad7ba60fc2531425fbac39a3675b7afdb9349fa2f904682edd530a7a2f373e"
     }
-   }
+  ],
+  "checks": {
+    "gold_texels(covered, metal > 0.8)": {
+      "share": 0.523,
+      "albedo_srgb_luminance": 0.811,
+      "albedo_srgb_mean": [
+        0.954,
+        0.801,
+        0.496
+      ],
+      "metal": 0.88,
+      "roughness": 0.395
+    },
+    "metal_mean_on_gold_parts(no dust)": 0.88,
+    "metal_mean_on_lattice_lines(no dust)": 0.88,
+    "metal_mean_on_teal_stone": 0.0,
+    "robe_texels_share_gold_lines": 0.443,
+    "robe_texels_share_red_studs": 0.069,
+    "dust_mean": 0.061,
+    "texel_mm_median": 2.81,
+    "lattice": {
+      "diamonds_round_the_robe": 16,
+      "row_pitch_H": 0.039,
+      "rows_neckline_to_hem": 15.0
+    }
   },
-  "spear_butt": {
-   "model": {
-    "point": [
-     -0.1056,
-     0.0043,
-     0.4622
-    ],
-    "lowest_y": 0.0031
-   },
-   "world": {
-    "point": [
-     -3.3878,
-     -2.7464,
-     -82.566
-    ],
-    "above_layout_plinth_top_m": 0.0536
-   },
-   "off_the_plane_of_both_soles_m(+ toward his head)": 0.0012,
-   "lowest_vertex_off_the_plane_m": -0.0
-  },
-  "layout_plinth_top_y": -2.8
- }
+  "lightGroup": "fires",
+  "footing": {
+    "what": "the plane of both soles and the point of the spear's butt, so that the plinth's broken top can be laid under them; the lean is the layout's and is not changed",
+    "frames": {
+      "model": "the glTF file's axes, metres: x to his own left, y up, +z his front, origin at the soles",
+      "world": "three.js axes, metres: world = Ry(90 deg) * Rz(tilt_z_deg) * model + [box centre x, box bottom y, box centre z] + lean_offset_m"
+    },
+    "placing": {
+      "layout_box_centre": [
+        -3.85,
+        -1.05,
+        -82.4
+      ],
+      "layout_box_size": [
+        0.8,
+        3.5,
+        1.0
+      ],
+      "turn_to_the_aisle_deg": 90.0,
+      "tilt_z_deg": 18.0,
+      "lean_offset_m": [
+        0.0,
+        0.0821,
+        -0.2678
+      ]
+    },
+    "plane_of_both_soles": {
+      "model": {
+        "point": [
+          0.0,
+          0.0038,
+          0.2163
+        ],
+        "normal": [
+          -0.0,
+          -1.0,
+          -0.0024
+        ],
+        "d(normal . p = d)": -0.0043,
+        "largest_distance_from_plane_m": 0.0037
+      },
+      "world": {
+        "point": [
+          -3.6337,
+          -2.7143,
+          -82.6666
+        ],
+        "normal": [
+          -0.0024,
+          -0.9511,
+          -0.309
+        ],
+        "d(normal . p = d)": 28.1339,
+        "tilt_from_level_deg": 18.0
+      }
+    },
+    "soles": {
+      "sole_left(his own left, +x)": {
+        "vertices": 25,
+        "model": {
+          "middle": [
+            0.1473,
+            0.0037,
+            0.2163
+          ],
+          "normal": [
+            -0.0005,
+            -1.0,
+            -0.0025
+          ],
+          "largest_distance_from_plane_m": 0.0037,
+          "toe(most +z)": [
+            0.0712,
+            0.0045,
+            0.3922
+          ],
+          "heel(most -z)": [
+            0.1344,
+            0.0058,
+            -0.1188
+          ],
+          "x_min_max": [
+            0.0689,
+            0.2799
+          ],
+          "z_min_max": [
+            -0.1188,
+            0.3922
+          ]
+        },
+        "world": {
+          "middle": [
+            -3.6337,
+            -2.6688,
+            -82.8067
+          ],
+          "normal": [
+            -0.0025,
+            -0.9512,
+            -0.3085
+          ],
+          "lowest_point": [
+            -3.4879,
+            -2.6945,
+            -82.7326
+          ],
+          "highest_point": [
+            -3.6326,
+            -2.6264,
+            -82.9323
+          ],
+          "toe": [
+            -3.4578,
+            -2.6916,
+            -82.7341
+          ],
+          "heel": [
+            -3.9688,
+            -2.6708,
+            -82.7939
+          ]
+        }
+      },
+      "sole_right(his own right, -x)": {
+        "vertices": 25,
+        "model": {
+          "middle": [
+            -0.1473,
+            0.0038,
+            0.2163
+          ],
+          "normal": [
+            0.0004,
+            -1.0,
+            -0.0025
+          ],
+          "largest_distance_from_plane_m": 0.0037,
+          "toe(most +z)": [
+            -0.0712,
+            0.0045,
+            0.3922
+          ],
+          "heel(most -z)": [
+            -0.1344,
+            0.0058,
+            -0.1188
+          ],
+          "x_min_max": [
+            -0.2799,
+            -0.0689
+          ],
+          "z_min_max": [
+            -0.1188,
+            0.3922
+          ]
+        },
+        "world": {
+          "middle": [
+            -3.6337,
+            -2.7598,
+            -82.5266
+          ],
+          "normal": [
+            -0.0025,
+            -0.9509,
+            -0.3094
+          ],
+          "lowest_point": [
+            -3.6326,
+            -2.7993,
+            -82.4
+          ],
+          "highest_point": [
+            -3.4966,
+            -2.7343,
+            -82.6004
+          ],
+          "toe": [
+            -3.4578,
+            -2.7356,
+            -82.5987
+          ],
+          "heel": [
+            -3.9688,
+            -2.7539,
+            -82.5381
+          ]
+        }
+      }
+    },
+    "spear_butt": {
+      "model": {
+        "point": [
+          -0.1056,
+          0.0043,
+          0.4622
+        ],
+        "lowest_y": 0.0031
+      },
+      "world": {
+        "point": [
+          -3.3878,
+          -2.7464,
+          -82.566
+        ],
+        "above_layout_plinth_top_m": 0.0536
+      },
+      "off_the_plane_of_both_soles_m(+ toward his head)": 0.0012,
+      "lowest_vertex_off_the_plane_m": -0.0
+    },
+    "layout_plinth_top_y": -2.8
+  }
 }
