@@ -169,12 +169,9 @@ const SMOKE_VEIL_FRAG = /* glsl */ `
   varying vec2 vUv;
   void main() {
     vec2 c = (vUv - 0.5) * 2.0;
-    // Arched vault-following falloff reaching 0.0 well inside all borders -> zero visible card edge
-    float archTop = 0.97 - 0.22 * c.x * c.x;
-    float ex = 1.0 - smoothstep(0.50, 0.97, abs(c.x));
-    float ey = smoothstep(0.02, 0.24, vUv.y) * (1.0 - smoothstep(0.60, archTop, vUv.y));
-    float fall = ex * ey;
-    if (fall < 0.008) discard;
+    float ex = 1.0 - smoothstep(0.46, 0.97, abs(c.x));
+    float botFade = smoothstep(0.02, 0.24, vUv.y);
+    if (ex * botFade < 0.008) discard;
 
     float t = uPhase * 0.12;
     float px = vUv.x * 6.8;
@@ -185,10 +182,18 @@ const SMOKE_VEIL_FRAG = /* glsl */ `
     float n1 = sin((px + wX) * 1.45 + cos((py + wY) * 1.65)) * cos((py - wX) * 1.30);
     float n2 = sin((px - wY) * 3.10 - (py + wX) * 2.45 + t * 0.35) * 0.42;
     float n3 = cos(px * 5.6 + py * 3.9 - t * 0.50) * 0.22;
-    float billow = 0.26 + 0.74 * smoothstep(-0.58, 1.08, 0.28 + 0.44 * n1 + 0.30 * n2 + n3);
+
+    // Asymmetric wispy upper dissolve into the starry vault (breaks any semicircular arc outline)
+    float asymTop = clamp(0.95 - 0.14 * c.x * c.x + 0.11 * wY - 0.06 * c.x, 0.66, 0.98);
+    float topStart = clamp(0.42 + 0.16 * n1 + 0.11 * n2, 0.28, asymTop - 0.12);
+    float ey = botFade * (1.0 - smoothstep(topStart, asymTop, vUv.y));
+    float fall = ex * ey;
+    if (fall < 0.008) discard;
 
     // Warm fire-lit amber smoke plumes rising from the back trough -> luminous silver-blue mist in the starry vault (S10)
     float upper = smoothstep(0.34, 0.74, vUv.y);
+    float baseFloor = mix(0.22, 0.03, upper);
+    float billow = baseFloor + (1.0 - baseFloor) * smoothstep(-0.46, 1.04, 0.26 + 0.46 * n1 + 0.30 * n2 + n3);
     float centerMist = (1.0 - smoothstep(0.0, 0.86, abs(c.x))) * smoothstep(0.44, 0.92, vUv.y);
     float flankPlume = smoothstep(0.14, 0.60, abs(c.x)) * (1.0 - smoothstep(0.40, 0.78, vUv.y));
     vec3 warmHaze = vec3(0.46, 0.23, 0.095);
