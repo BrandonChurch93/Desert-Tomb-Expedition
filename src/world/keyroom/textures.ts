@@ -516,10 +516,11 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       const colIdx = Math.floor(uScaled) % blocksPerRow;
       const uInCol = uScaled - Math.floor(uScaled);
 
-      // Per-block tone, warmth, and slight face step so adjacent stones feel individually dressed and set
-      const blockTone = (toUnit(hashInts(seed, hShellAshlar, colIdx, rowIdx)) - 0.5) * 0.28;
-      const blockWarm = (toUnit(hashInts(seed, hShellAshlar ^ 0x77b1, colIdx, rowIdx)) - 0.5) * 0.12;
-      const blockRelief = (toUnit(hashInts(seed, hShellAshlar ^ 0x51e9, colIdx, rowIdx)) - 0.5) * 0.08;
+      // Per-block tone, warm/cool geological temperature, and slight face step so adjacent stones vary naturally (S07)
+      const blockTone = (toUnit(hashInts(seed, hShellAshlar, colIdx, rowIdx)) - 0.5) * 0.38;
+      const blockWarm = (toUnit(hashInts(seed, hShellAshlar ^ 0x77b1, colIdx, rowIdx)) - 0.5) * 0.34;
+      const blockCoolDust = toUnit(hashInts(seed, hShellAshlar ^ 0x3c9d, colIdx, rowIdx)) * 0.16;
+      const blockRelief = (toUnit(hashInts(seed, hShellAshlar ^ 0x51e9, colIdx, rowIdx)) - 0.5) * 0.07;
 
       // Flat-faced granular desert limestone (horizontal strata + fine chisel/sand grit + pinpoint pits, NO contour worms)
       const broad = fbmTiled(seed, hShellAshlar ^ 0x3105, u, v, 5);
@@ -534,37 +535,37 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       const dV = Math.min(uInCol, 1 - uInCol);
       const dJoint = Math.min(dH * 1.15, dV * 0.92);
 
-      // Tight irregular mortar + crisp chipped edges (flat block faces, never pillowed)
-      const mortarW = 0.020 + (chipNoise - 0.5) * 0.014;
+      // Irregular dust-packed mortar seams + weathered chipped stone edges (flat faces, never pillowed)
+      const mortarW = 0.018 + (chipNoise - 0.5) * 0.013;
       const cornerFactor = Math.max(0, 1 - Math.hypot(dH * 5.0, dV * 4.5));
-      const chipBite = Math.max(0, (chipNoise - 0.46) * 0.055 + cornerFactor * 0.032);
+      const chipBite = Math.max(0, (chipNoise - 0.46) * 0.052 + cornerFactor * 0.028);
       const isMortar = dJoint < mortarW;
-      const bevelMask = isMortar ? 0 : Math.max(0, Math.min(1, (dJoint - mortarW) / (0.030 + chipBite)));
+      const bevelMask = isMortar ? 0 : Math.max(0, Math.min(1, (dJoint - mortarW) / (0.032 + chipBite)));
 
       // Crisp pinpoint limestone pitting (no giant dimples)
-      const pitDip = pitNoise < 0.13 ? (0.13 - pitNoise) * 2.2 : 0;
+      const pitDip = pitNoise < 0.13 ? (0.13 - pitNoise) * 2.0 : 0;
 
-      // Dusty desert limestone palette matching S07 (warm sandy buff-taupe, avoiding flat bright orange)
-      let r = 158 + blockTone * 84 + blockWarm * 36 + (broad - 0.5) * 28 + (strata - 0.5) * 20 + (sandGrain - 0.5) * 18 + (microGrit - 0.5) * 14 - pitDip * 46;
-      let g = 138 + blockTone * 74 + blockWarm * 18 + (broad - 0.5) * 24 + (strata - 0.5) * 17 + (sandGrain - 0.5) * 16 + (microGrit - 0.5) * 12 - pitDip * 40;
-      let b = 110 + blockTone * 58 - blockWarm * 12 + (broad - 0.5) * 20 + (strata - 0.5) * 14 + (sandGrain - 0.5) * 13 + (microGrit - 0.5) * 10 - pitDip * 32;
+      // Dusty desert limestone palette matching S07 (mix of warm ochre-sand and cooler weathered grey-taupe blocks)
+      let r = 158 + blockTone * 92 + blockWarm * 54 - blockCoolDust * 28 + (broad - 0.5) * 28 + (strata - 0.5) * 20 + (sandGrain - 0.5) * 18 + (microGrit - 0.5) * 14 - pitDip * 42;
+      let g = 140 + blockTone * 80 + blockWarm * 18 - blockCoolDust * 14 + (broad - 0.5) * 24 + (strata - 0.5) * 17 + (sandGrain - 0.5) * 16 + (microGrit - 0.5) * 12 - pitDip * 36;
+      let b = 115 + blockTone * 64 - blockWarm * 36 + blockCoolDust * 24 + (broad - 0.5) * 20 + (strata - 0.5) * 14 + (sandGrain - 0.5) * 13 + (microGrit - 0.5) * 10 - pitDip * 28;
 
-      let height = 0.72 + blockRelief + (broad - 0.5) * 0.09 + (strata - 0.5) * 0.08 + (sandGrain - 0.5) * 0.08 + (microGrit - 0.5) * 0.06 - pitDip * 0.30;
+      let height = 0.72 + blockRelief + (broad - 0.5) * 0.09 + (strata - 0.5) * 0.08 + (sandGrain - 0.5) * 0.08 + (microGrit - 0.5) * 0.06 - pitDip * 0.28;
 
       if (isMortar) {
-        // Dark recessed dusty mortar joint
-        const mortarSand = strata * 22;
-        r = 62 + mortarSand;
-        g = 51 + mortarSand * 0.86;
-        b = 39 + mortarSand * 0.70;
-        height = 0.16 + sandGrain * 0.06;
+        // Soft dust-filled recessed limestone mortar (never harsh black outlines)
+        const mortarSand = strata * 26 + broad * 16;
+        r = 98 + mortarSand;
+        g = 88 + mortarSand * 0.88;
+        b = 73 + mortarSand * 0.76;
+        height = 0.36 + sandGrain * 0.08;
       } else if (bevelMask < 1) {
-        // Sharp chipped stone edge meeting the mortar
-        const bevelShade = 0.78 + 0.22 * Math.pow(bevelMask, 0.70);
+        // Gently weathered stone edge meeting the dusty mortar
+        const bevelShade = 0.86 + 0.14 * Math.pow(bevelMask, 0.72);
         r *= bevelShade;
         g *= bevelShade;
         b *= bevelShade;
-        height = 0.32 + (height - 0.32) * Math.pow(bevelMask, 0.55);
+        height = 0.48 + (height - 0.48) * Math.pow(bevelMask, 0.58);
       }
 
       const px = y * ashlarSize + x;
@@ -578,7 +579,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
   }
 
   // Wrapped 3x3 Sobel tangent-space normal map from ashlarHeight
-  const normalStrength = 1.65;
+  const normalStrength = 1.32;
   for (let y = 0; y < ashlarSize; y++) {
     const ym = (y - 1 + ashlarSize) % ashlarSize;
     const yp = (y + 1) % ashlarSize;
