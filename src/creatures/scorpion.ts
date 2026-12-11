@@ -570,6 +570,28 @@ export class ScorpionRig {
     const atlasW = 256;
     const atlasH = 128;
     const atlasData = new Uint8Array(atlasW * atlasH * 4);
+    const dustHash = (ix: number, iy: number): number => {
+      const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
+      return n - Math.floor(n);
+    };
+    const dustNoise = (px: number, py: number): number => {
+      const ix = Math.floor(px);
+      const iy = Math.floor(py);
+      const fx = px - ix;
+      const fy = py - iy;
+      const ux = fx * fx * (3 - 2 * fx);
+      const uy = fy * fy * (3 - 2 * fy);
+      const a = dustHash(ix, iy);
+      const b = dustHash(ix + 1, iy);
+      const c = dustHash(ix, iy + 1);
+      const d = dustHash(ix + 1, iy + 1);
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    };
+    const dustFbm = (px: number, py: number): number => (
+      0.55 * dustNoise(px, py)
+      + 0.30 * dustNoise(px * 2.1 + 7.3, py * 2.1 + 3.1)
+      + 0.15 * dustNoise(px * 4.3 + 13.7, py * 4.3 + 9.2)
+    );
     for (let y = 0; y < atlasH; y++) {
       const ny = (y / (atlasH - 1)) * 2 - 1;
       for (let x = 0; x < atlasW; x++) {
@@ -590,24 +612,26 @@ export class ScorpionRig {
           atlasData[idx + 2] = 255;
           atlasData[idx + 3] = Math.round(alpha * 255);
         } else {
-          // Right half: dramatic 3D-shaded billowing floor sand-dust cloud
-          // Deep warm-umber shadowed cloud base (reads clearly against bright floor tiles)
-          // rising into sunlit golden-sand cumulus crests with soft wispy edges.
+          // Right half: multi-octave billowing cumulus floor sand-dust cloud (S09)
+          // Warm golden-peach tomb sand palette matching the gallery floor (zero olive/yellow cast),
+          // organic wispy edges fading smoothly to zero before every quad border.
           const nx = ((x - atlasH) / (atlasH - 1)) * 2 - 1;
           const r2 = nx * nx + ny * ny;
-          const lobe1 = Math.exp(-((nx + 0.38) ** 2 * 3.6 + (ny + 0.12) ** 2 * 4.0));
-          const lobe2 = Math.exp(-((nx - 0.36) ** 2 * 3.8 + (ny + 0.08) ** 2 * 4.2));
-          const lobe3 = Math.exp(-(nx * nx * 2.0 + (ny + 0.18) ** 2 * 2.8));
-          const lobe4 = Math.exp(-((nx - 0.14) ** 2 * 4.8 + (ny - 0.24) ** 2 * 5.0));
-          const lobe5 = Math.exp(-((nx + 0.20) ** 2 * 5.2 + (ny - 0.20) ** 2 * 5.2));
-          const wisps = 0.56 * lobe3 + 0.38 * lobe1 + 0.36 * lobe2 + 0.28 * lobe4 + 0.26 * lobe5;
-          const radialFade = Math.max(0, 1 - r2) ** 1.55;
-          const alpha = Math.min(1, wisps * radialFade * 0.78);
-          // Strong volumetric cloud self-shading: shadowed warm-umber underside -> sunlit golden sand crest
-          const crest = clamp(0.42 + ny * 0.48 + (lobe4 + lobe5) * 0.24, 0.24, 1.0);
+          const turb = dustFbm(nx * 3.6 + 4.5, ny * 3.6 + 2.1);
+          const lobe1 = Math.exp(-((nx + 0.40) ** 2 * 4.0 + (ny + 0.14) ** 2 * 4.4));
+          const lobe2 = Math.exp(-((nx - 0.38) ** 2 * 4.2 + (ny + 0.10) ** 2 * 4.6));
+          const lobe3 = Math.exp(-(nx * nx * 2.2 + (ny + 0.16) ** 2 * 3.2));
+          const lobe4 = Math.exp(-((nx - 0.18) ** 2 * 5.0 + (ny - 0.20) ** 2 * 4.8));
+          const lobe5 = Math.exp(-((nx + 0.22) ** 2 * 5.2 + (ny - 0.16) ** 2 * 5.0));
+          const baseCloud = 0.62 * lobe3 + 0.44 * lobe1 + 0.42 * lobe2 + 0.38 * lobe4 + 0.36 * lobe5;
+          const billow = baseCloud * (0.58 + 0.84 * turb);
+          const edgeMask = Math.max(0, 1 - r2) ** 1.45 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 5);
+          const alpha = clamp(billow * edgeMask * 1.15, 0, 0.84);
+          // Warm desert tomb sand self-shading: warm terracotta-ochre underside -> sunlit sandy-peach crests
+          const crest = clamp(0.42 + ny * 0.38 + (lobe4 + lobe5) * 0.20 + (turb - 0.5) * 0.38, 0.26, 1.0);
           atlasData[idx] = Math.round(255 * crest);
-          atlasData[idx + 1] = Math.round(218 * crest);
-          atlasData[idx + 2] = Math.round(156 * crest);
+          atlasData[idx + 1] = Math.round(196 * crest);
+          atlasData[idx + 2] = Math.round(136 * crest);
           atlasData[idx + 3] = Math.round(alpha * 255);
         }
       }
@@ -663,21 +687,28 @@ export class ScorpionRig {
     // 7a. Grounded contact shadow quad on the floor beneath body & widely splayed legs
     pushFxQuad(0, 0, 0, 6.2, 5.0, -Math.PI / 2, 0, 0.004, 0.496, 0.035, 0.025, 0.018);
 
-    // 7b. Crisp grounded foot contact shadows + wide billowing floor sand-dust clouds
-    // Every billowing dust cloud sits strictly BEHIND & OUTWARD (fz - 0.36, yawY=0, pitchX=0)
-    // so zero dust geometry ever overlaps or washes pale over the dark obsidian foot tips.
+    // 7b. Crisp grounded foot contact shadows + layered billowing S09 floor sand-dust clouds
+    // Strict non-overlap geometry:
+    // - Flat-on-floor sand-kick puffs around all 8 feet (y=0.011..0.015) stay strictly below every tarsus tip.
+    // - Billowing vertical cumulus clouds sit strictly INSIDE the leg span (|x| <= 1.20) or BEHIND all 8 legs (z <= -1.35),
+    //   guaranteeing zero pale wash over any dark obsidian leg/foot tip and zero clipping against side plinths.
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
       for (let i = 0; i < 4; i++) {
         const fx = s * restFootXMag[i];
         const fz = restFootZ[i];
         // Grounded dark contact shadow directly under each splayed foot tip
-        pushFxQuad(fx, 0.004 + i * 0.001, fz, 0.85, 0.65, -Math.PI / 2, 0, 0.004, 0.496, 0.025, 0.018, 0.012);
-        // Volumetric billowing warm-umber/golden sand-dust plume curling up behind & outward from the foot
-        pushFxQuad(fx + s * 0.30, 0.22 + (i % 2) * 0.04, fz - 0.36, 1.65, 0.62, 0, 0, 0.506, 0.994, 0.38, 0.23, 0.11);
+        pushFxQuad(fx, 0.004 + i * 0.001, fz, 0.88, 0.68, -Math.PI / 2, 0, 0.004, 0.496, 0.024, 0.017, 0.011);
+        // Flat floor-hugging radial sand-kick puff radiating around the planted foot (never crosses in front of tarsus)
+        pushFxQuad(fx - s * 0.10, 0.012 + i * 0.001, fz - 0.12, 1.35, 1.10, -Math.PI / 2, 0, 0.506, 0.994, 0.52, 0.34, 0.19);
       }
-      // Wider billowing sand-dust bank trailing behind the rear splayed legs
-      pushFxQuad(s * 1.65, 0.28, -1.42, 2.60, 0.82, 0, 0, 0.506, 0.994, 0.34, 0.20, 0.095);
+      // Layer 1: Low billowing warm-sand cumulus clouds curling across the inner floor beneath the belly & inner legs
+      // Outer edges stay <= 1.65 m (< restFootXMag[3]=1.98 m) so zero quad ever overlaps any dark leg or foot tip.
+      pushFxQuad(s * 0.78, 0.24, 0.25, 1.45, 0.64, 0, 0, 0.506, 0.994, 0.56, 0.37, 0.21);
+      pushFxQuad(s * 0.88, 0.30, -0.52, 1.55, 0.76, 0, 0, 0.506, 0.994, 0.50, 0.33, 0.18);
+      // Layer 2: Taller billowing sand-dust plumes strictly BEHIND all 8 legs (z = -1.42) inside the aisle (no plinth clip)
+      pushFxQuad(s * 1.38, 0.38, -1.42, 2.20, 0.94, 0, 0, 0.506, 0.994, 0.46, 0.30, 0.17);
+      pushFxQuad(s * 0.72, 0.46, -1.62, 1.90, 0.88, 0, 0, 0.506, 0.994, 0.60, 0.40, 0.23);
     }
     // Subtle dark smoky-umber encounter dust haze behind the flanks to frame the towering stinger silhouette
     pushFxQuad(-1.75, 1.45, -1.85, 3.6, 2.8, 0.0, 0.0, 0.506, 0.994, 0.08, 0.055, 0.035);
