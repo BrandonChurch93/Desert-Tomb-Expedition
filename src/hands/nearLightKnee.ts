@@ -274,10 +274,11 @@ void main() {`,
       outgoingLight += baseAlb * shaftMask * camShade * 0.52 * vec3(1.0, 0.68, 0.36);
     }
     if (uIsHandRole > 0.5) {
-      // R29 Item 7: NO orange-red terminator boost; keep subtle neutral-warm skin roll-off so skin retains its own tone under #ff9838
+      // Warm skin subsurface wrap-fill so curled fingertip undersides & inter-finger creases stay warm shadowed skin instead of pure black
       float lumNow = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
       float terminator = smoothstep(0.015, 0.14, lumNow) * (1.0 - smoothstep(0.14, 0.40, lumNow));
-      outgoingLight += baseAlb * terminator * 0.032 * vec3(0.96, 0.88, 0.78);
+      float shadowLift = 1.0 - smoothstep(0.0, 0.18, lumNow);
+      outgoingLight += baseAlb * (terminator * 0.036 * vec3(0.98, 0.86, 0.74) + shadowLift * 0.28 * vec3(1.06, 0.74, 0.56));
     }
     if (uTorchBounceGain > 0.0) {
       float sleeveBounce = max(0.0, normalize(vNormal).z) * 0.72;

@@ -43,11 +43,11 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.14, 0.12, -0.10, 0.18, 0.14],
   },
   torch: {
-    // Q3 Trial 2: smooth, firm wrap around the stitched leather grip (rounded knuckle bends, zero loose clipping)
-    f01: [0.84, 0.90, 0.86, 0.78],
-    f02: [1.02, 1.06, 1.02, 0.94],
-    f03: [0.62, 0.66, 0.62, 0.56],
-    thumb: [-0.14, 0.28, 0.82, 0.44, 0.40],
+    // Q3 Trial 5c: snug rounded wrap around stitched leather grip with smooth pinky/ring curl
+    f01: [0.96, 1.00, 0.96, 0.88],
+    f02: [1.00, 1.04, 0.98, 0.88],
+    f03: [0.54, 0.56, 0.52, 0.44],
+    thumb: [-0.14, 0.28, 0.82, 0.42, 0.36],
   },
   prybar: {
     // Q3 Trial 2: tight power grip with balanced, organic 3-joint finger curl around the prybar cord shaft
@@ -139,10 +139,10 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         color: new THREE.Color('#ccb5a0'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.55, 1.55),
+        normalScale: new THREE.Vector2(1.15, 1.15),
         aoMap: orm,
-        // Balanced AO intensity deepens knuckle & inter-finger crevices without crushing fingertips
-        aoMapIntensity: 0.58,
+        // Softened AO intensity preserves natural knuckle depth without dark-shadow pinching between curled fingertips
+        aoMapIntensity: 0.42,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
@@ -251,7 +251,8 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
         obj.material = pbr.material;
       }
       obj.castShadow = true;
-      obj.receiveShadow = true;
+      // Avoid low-res world shadow-map blotches across curled fingertips on the first-person skin mesh
+      obj.receiveShadow = obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather');
       obj.frustumCulled = false;
       const geo = obj.geometry;
       if (geo && !geo.attributes.uv1 && geo.attributes.uv) {
@@ -284,17 +285,17 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
       // Measured contact offset so palm & fingers close onto shaft/bar with zero gap and zero interpenetration
       if (pose === 'torch') {
-        // Q3 Trial 2: seat left hand lower & firmer onto the stitched leather wrap so fingers grip cleanly without clipping the wood shaft
+        // Q3 Trial 5b: seat left hand snugly on stitched leather wrap so curled fingertips hug the handle without sticking out
         group.rotation.set(
           UPRIGHT_GRIP_PITCH - 0.04,
-          sgn * (UPRIGHT_GRIP_YAW - 0.05),
+          sgn * (UPRIGHT_GRIP_YAW + 0.02),
           -sgn * (UPRIGHT_GRIP_ROLL + 0.14),
           'XYZ',
         );
         group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
-        group.position.x += sgn * -0.004;
+        group.position.x += sgn * 0.002;
         group.position.y += -0.068;
-        group.position.z += 0.009;
+        group.position.z += 0.011;
       } else {
         // Q3 Trial 1: seat palm & curled fingers snugly around the prybar cord shaft (eliminates open claw gap to the left of the shaft)
         group.rotation.set(
@@ -313,8 +314,8 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       group.position.set(0, 0, 0);
     }
     const spec = MPFB_GRIP_SPECS[pose];
-    // Distinct natural finger parting on torch & prybar shafts so each finger silhouette separates cleanly
-    const splay = pose === 'torch' ? [0.045, 0.012, -0.014, -0.042] : pose === 'prybar' ? [0.030, 0.006, -0.010, -0.032] : [0.04, 0.01, -0.015, -0.04];
+    // Natural snug finger grouping on torch & prybar shafts (avoids wide dark gaps between curled fingertips)
+    const splay = pose === 'torch' ? [0.018, 0.005, -0.005, -0.016] : pose === 'prybar' ? [0.026, 0.005, -0.008, -0.026] : [0.04, 0.01, -0.015, -0.04];
     for (let i = 0; i < FINGER_NAMES.length; i++) {
       const f = FINGER_NAMES[i];
       setBoneDelta(`${f}_01_${suffix}`, spec.f01[i], 0, sgn * splay[i]);
