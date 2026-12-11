@@ -288,20 +288,20 @@ export function createTreasuryMaterials(
     bumpScale: 0.018,
     color: 0xffe896,
     emissive: 0x9a6b18,
-    emissiveIntensity: 0.78,
+    emissiveIntensity: 0.92,
     vertexColors: true,
-    roughness: 0.16,
-    metalness: 0.62,
+    roughness: 0.12,
+    metalness: 0.72,
   });
 
   const jewelLapis = new THREE.MeshStandardMaterial({
     name: 'treasury_jewel_lapis',
     color: 0xffffff,
-    emissive: 0x163878,
-    emissiveIntensity: 0.55,
+    emissive: 0x1a48a0,
+    emissiveIntensity: 0.68,
     vertexColors: true,
-    roughness: 0.36,
-    metalness: 0.08,
+    roughness: 0.18,
+    metalness: 0.10,
   });
 
   const allMaterials: THREE.Material[] = [

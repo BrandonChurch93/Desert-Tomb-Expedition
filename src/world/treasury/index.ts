@@ -272,7 +272,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     mat.onBeforeCompile = (shader) => {
       if (isHeroProp) {
         shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', '#include <common>\nvarying vec2 vTHeroPool;')
+          .replace('#include <common>', '#include <common>\nvarying vec3 vTHeroPool;')
           .replace(
             '#include <beginnormal_vertex>',
             `#include <beginnormal_vertex>
@@ -286,13 +286,16 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             float _hTop = clamp((_hwp.y + 2.58) * 1.15, 0.0, 1.0);
             float _hBoost = (2.35 + 1.55 * _hKey) * (0.88 + 0.30 * _hTop);
             float _hLidLift = clamp((_hwp.y + 2.48) * 1.35, 0.0, 1.0) * (0.32 + 0.68 * _hKey);
-            vTHeroPool = vec2(_hBoost, _hLidLift);`,
+            float _hLidInner = clamp((_hwp.y + 2.54) * 3.0, 0.0, 1.0) * (1.0 - clamp((_hwp.y + 2.36) * 1.35, 0.0, 1.0)) * clamp(dot(_hn, normalize(vec3(-0.96, 0.18, 0.08))), 0.0, 1.0) * (1.0 - clamp(abs(_hwp.z + 39.96) * 1.45, 0.0, 1.0));
+            vec2 _hcd = (_hwp.xz - vec2(10.66, -39.96)) / vec2(0.24, 0.34);
+            float _hClothGlow = clamp((_hn.y - 0.35) * 2.2, 0.0, 1.0) * clamp((_hwp.y + 2.74) * 8.0, 0.0, 1.0) * (1.0 - clamp((_hwp.y + 2.48) * 8.0, 0.0, 1.0)) * (1.0 - clamp(dot(_hcd, _hcd), 0.0, 1.0));
+            vTHeroPool = vec3(_hBoost, _hLidLift, _hLidInner * 1.15 + _hClothGlow * 0.85);`,
           );
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nvarying vec2 vTHeroPool;')
+          .replace('#include <common>', '#include <common>\nvarying vec3 vTHeroPool;')
           .replace(
             '#include <opaque_fragment>',
-            `outgoingLight = outgoingLight * (vTHeroPool.x * vec3(1.18, 1.05, 0.87)) + diffuseColor.rgb * (vTHeroPool.y * vec3(0.135, 0.098, 0.058));
+            `outgoingLight = outgoingLight * (vTHeroPool.x * vec3(1.18, 1.05, 0.87)) + diffuseColor.rgb * (vTHeroPool.y * vec3(0.135, 0.098, 0.058) + vTHeroPool.z * vec3(0.56, 0.35, 0.115)) + vTHeroPool.z * vec3(0.082, 0.049, 0.015);
             #include <opaque_fragment>`,
           );
         return;
@@ -482,7 +485,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v4' : `treasury-depth-falloff-v27-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v6' : `treasury-depth-falloff-v27-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
