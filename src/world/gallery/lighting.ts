@@ -177,6 +177,14 @@ export interface ApplyGalleryFireLightOptions {
    * layout-solid contact-shadow hole baked into pack_0..3 while keeping zero constant floor).
    */
   readonly inpaintUv1Rect?: readonly [number, number, number, number];
+  /**
+   * True on the hall's own stone: the room mirror is read only where it is used. The unified law throws the
+   * mirror's diffuse share away (iblIrradiance = 0) and weights its specular share by the baked firelight, so where
+   * that weight is exactly 0 (no fire lit, or a spot no fire reaches) the two mirror reads cost time and add
+   * nothing. With this set, the diffuse read is left out and the specular read is skipped where its weight is 0.
+   * Every pixel comes out the same; only the cost falls. Kings and bay 1 do not set it and keep their own program.
+   */
+  readonly mirrorOnlyWhereUsed?: boolean;
 }
 
 /**
@@ -214,7 +222,8 @@ export function applyGalleryFireLight(
         ? 'inp_var'
         : `inp_${inpaintEmitted.u0}_${inpaintEmitted.v0}_${inpaintEmitted.u1}_${inpaintEmitted.v1}_${inpaintEmitted.du}_${inpaintEmitted.dv}`
       : 'std';
-  const cacheKey = `gallery_fire_light_v2_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}_${inpaintKey}`;
+  const mirrorOnlyWhereUsed = options.mirrorOnlyWhereUsed ?? false;
+  const cacheKey = `gallery_fire_light_v2_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}_${inpaintKey}${mirrorOnlyWhereUsed ? '_lean' : ''}`;
   material.customProgramCacheKey = () => cacheKey;
 
   material.onBeforeCompile = (shader) => {
@@ -320,6 +329,15 @@ export function applyGalleryFireLight(
         vec3 galleryLight = galleryRaw.rgb * ( galleryA2 * galleryA2 * uGalleryRange ) * uGalleryTint * uGalleryIntensity;`
       : `vec3 galleryLight = texture2D( uGalleryLight, vGalleryLmUv ).rgb * uGalleryTint * uGalleryIntensity;${inpaintBlock}`;
 
+    // The stock chunk with the mirror's diffuse read left out (its result is thrown away below) and its specular read
+    // behind the weight it is multiplied by. If three ever words these lines differently the chunk is used as it is.
+    const leanMaps = THREE.ShaderChunk.lights_fragment_maps
+      .replace('iblIrradiance += getIBLIrradiance( geometryNormal );', '')
+      .replace(
+        'radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );',
+        'if ( galleryEnvWeight > 0.0 ) { radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ); }',
+      );
+
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -342,7 +360,19 @@ export function applyGalleryFireLight(
       .replace('#include <lights_fragment_begin>', begin)
       .replace(
         '#include <lights_fragment_maps>',
-        `#include <lights_fragment_maps>
+        mirrorOnlyWhereUsed
+          ? `${sampleBlock}
+        galleryLight *= min( 1.0, uGalleryMax / max( max( galleryLight.r, max( galleryLight.g, galleryLight.b ) ), 1e-4 ) );
+        float galleryLum = dot( galleryLight, vec3( 0.3, 0.5, 0.2 ) );
+        float galleryEnvWeight = mix( galleryLum / ( galleryLum + uGalleryEnv ), 1.0, uGalleryLocalCapture );
+        ${leanMaps}
+        // Room capture (envMap) is mirrored only; its diffuse light is already in the baked fire sheets. Zero constant floor.
+        iblIrradiance = vec3( 0.0 );
+        irradiance += galleryLight * uGalleryGain;
+        float galleryGlowScale = mix( 1.0 - metalnessFactor * 0.72, uGalleryGoldGlowScale, uGalleryLocalCapture );
+        float galleryStoneEnv = mix( 1.0, mix( uGalleryStoneEnv, 1.0, metalnessFactor ), uGalleryLocalCapture );
+        radiance = radiance * galleryEnvWeight * galleryStoneEnv + galleryLight * uGalleryGlow * galleryGlowScale;`
+          : `#include <lights_fragment_maps>
         ${sampleBlock}
         galleryLight *= min( 1.0, uGalleryMax / max( max( galleryLight.r, max( galleryLight.g, galleryLight.b ) ), 1e-4 ) );
         // Room capture (envMap) is mirrored only; its diffuse light is already in the baked fire sheets. Zero constant floor.

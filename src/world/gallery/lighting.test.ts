@@ -73,4 +73,50 @@ describe('src/world/gallery/lighting (unified gallery fire lighting)', () => {
       mat.dispose();
     }
   });
+
+  it('reads the room mirror only where it is used when asked to, and leaves every other program as it was', () => {
+    const compile = (mirrorOnlyWhereUsed: boolean | undefined) => {
+      const mat = new THREE.MeshStandardMaterial();
+      const uniforms = createGalleryLightUniforms({ bakeLampColor: [1.0, 0.6, 0.27] });
+      applyGalleryFireLight(mat, { uniforms, instanced: true, decodeRgbmPow4: false, mirrorOnlyWhereUsed });
+      const fakeShader = {
+        uniforms: {} as Record<string, { value: unknown }>,
+        vertexShader: '#include <common>\n#include <uv_vertex>\n',
+        fragmentShader: '#include <common>\n#include <lights_fragment_begin>\n#include <lights_fragment_maps>\n',
+      };
+      mat.onBeforeCompile(fakeShader as never, {} as never);
+      const key = mat.customProgramCacheKey();
+      mat.dispose();
+      return { fragment: fakeShader.fragmentShader, key };
+    };
+    const stock = compile(undefined);
+    const lean = compile(true);
+
+    // the stock form keeps the chunk as three ships it
+    expect(stock.fragment).toContain('#include <lights_fragment_maps>');
+    expect(compile(false).fragment).toBe(stock.fragment);
+    expect(compile(false).key).toBe(stock.key);
+
+    // the lean form: its own program, no diffuse mirror read, the specular read behind its weight
+    expect(lean.key).not.toBe(stock.key);
+    expect(lean.fragment).not.toContain('#include <lights_fragment_maps>');
+    expect(lean.fragment).not.toContain('getIBLIrradiance(');
+    expect(lean.fragment).toContain(
+      'if ( galleryEnvWeight > 0.0 ) { radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ); }',
+    );
+    expect(lean.fragment.match(/radiance \+= getIBLRadiance\(/g)).toHaveLength(1);
+    // the weight is worked out before the read it guards, once
+    expect(lean.fragment.indexOf('float galleryEnvWeight')).toBeLessThan(lean.fragment.indexOf('if ( galleryEnvWeight > 0.0 )'));
+    expect(lean.fragment.match(/float galleryEnvWeight/g)).toHaveLength(1);
+    expect(lean.fragment.match(/float galleryLum/g)).toHaveLength(1);
+    // the lines the hall's other hooks hold on to are still there, and the law is the same
+    expect(lean.fragment).toContain('iblIrradiance = vec3( 0.0 );');
+    expect(lean.fragment).toContain('irradiance += galleryLight * uGalleryGain;');
+    expect(lean.fragment).toContain(
+      'radiance = radiance * galleryEnvWeight * galleryStoneEnv + galleryLight * uGalleryGlow * galleryGlowScale;',
+    );
+    expect(stock.fragment).toContain(
+      'radiance = radiance * galleryEnvWeight * galleryStoneEnv + galleryLight * uGalleryGlow * galleryGlowScale;',
+    );
+  });
 });

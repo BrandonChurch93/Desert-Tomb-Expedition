@@ -588,6 +588,9 @@ export async function loadGalleryArchitecture(
         maxLight: partName === 'torch' ? ARCH_TORCH_LIGHT_CAP : ARCH_NO_LIGHT_CAP,
         instanced: true,
         decodeRgbmPow4: false,
+        // The hall's stone reads the room mirror only where the baked firelight gives it weight: the same pixels,
+        // less time (measured in reports/gallery, quality 3, trial 3).
+        mirrorOnlyWhereUsed: true,
         // Remove the 0.00 upright-layout-solid shadow rectangle baked onto plinth_broken and plinth top faces
         // (pack_0..3, kingsInBake) by bilinearly interpolating each plinth's own surrounding baked firelight.
         inpaintUv1Rect:
