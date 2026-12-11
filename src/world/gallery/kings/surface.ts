@@ -110,32 +110,61 @@ export const KING_TUNE_DEFAULT: KingSurfaceTune = {
  */
 export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // round 5: bolder blue zigzag (more saturation, more gain) and more contrast in the hammered gold
-  left_2: { exposure: 0.36, enamelSaturation: 2.2, enamelGain: 1.25, enamelRoughnessCap: 0.3, contrast: 1.45, blueLift: 1, saturation: 1.4 },
-  // round 6: the leaning sunburst king was baked at its old pose beside the pillar-3 torch and blew out pale
-  left_3: { exposure: 0.42, enamelSaturation: 1.4, enamelGain: 0.85, enamelRoughnessCap: 0.45, contrast: 1.3, blueLift: 0.5, saturation: 1.25 },
-  // round 5: deeper, glossier indigo-cobalt robe
-  // round 6: balance down so the head and collar hold as gold instead of pale cream
-  right_3: { exposure: 0.48, enamelSaturation: 2.4, enamelGain: 0.4, enamelRoughnessCap: 0.2, contrast: 1.25, blueLift: 0.7, saturation: 1.2 },
+  // quality3 trial 1: deeper metallic contrast so King 6 holds rich burnished gold beside the Bay 2 torch
+  left_2: { exposure: 0.36, enamelSaturation: 2.2, enamelGain: 1.2, enamelRoughnessCap: 0.3, contrast: 1.65, blueLift: 1, saturation: 1.5 },
+  // quality3 trial 1: pull King 3 down from pale butter-yellow to hammered burnished gold with deeper shadow contrast
+  left_3: { exposure: 0.28, enamelSaturation: 1.55, enamelGain: 0.78, enamelRoughnessCap: 0.38, contrast: 1.48, blueLift: 0.5, saturation: 1.35 },
+  // quality3 trial 1: King 4 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
+  left_4: { exposure: 0.24, enamelSaturation: 1.4, enamelGain: 0.72, enamelRoughnessCap: 0.42, contrast: 1.48, blueLift: 0.5, saturation: 1.38 },
+  // quality3 trial 1: richer dark-to-bright antique gold depth on King 7 (right 1)
+  right_1: { exposure: 0.86, enamelSaturation: 1.35, enamelGain: 0.82, enamelRoughnessCap: 0.42, contrast: 1.22, blueLift: 0.5, saturation: 1.15 },
+  // quality3 trial 1: deeper aged lapis-indigo robe (less neon royal blue) and richer antique-gold face/collar on King 8
+  right_3: {
+    exposure: 0.34,
+    enamelSaturation: 1.75,
+    enamelGain: 0.32,
+    enamelRoughnessCap: 0.28,
+    contrast: 1.45,
+    blueLift: 0.55,
+    blueTint: [0.35, 0.65, 1.35],
+    saturation: 1.25,
+  },
+  // quality3 trial 1: King 5 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
+  right_4: { exposure: 0.24, enamelSaturation: 1.55, enamelGain: 0.75, enamelRoughnessCap: 0.35, contrast: 1.45, blueLift: 0.7, saturation: 1.38 },
 };
 
 /**
  * Round 8: the ram-horned king, second on the right, wore a flat neon-purple beard. Its blue-dominant paint is
  * pulled to a deep aged lapis-indigo (red and green cut, no extra blue), dimmer and less saturated.
+ * Quality3 trial 1: richer gold contrast & slight exposure pull on the arms/horns while keeping aged lapis beard.
  */
 const KING_TUNE_RIGHT_2: KingSurfaceTune = {
-  exposure: 1,
-  enamelSaturation: 1.0,
+  exposure: 0.85,
+  enamelSaturation: 1.05,
   enamelGain: 0.55,
-  enamelRoughnessCap: 0.5,
-  contrast: 1,
+  enamelRoughnessCap: 0.48,
+  contrast: 1.22,
   blueLift: 1,
   blueTint: [0.28, 0.55, 0.8],
-  saturation: 1,
+  saturation: 1.12,
+};
+
+/** Far-bay clones (bays 5..8) inherit the calibrated surface tune of their source king slot. */
+const FAR_BAY_SOURCE_SLOT: Readonly<Record<string, string>> = {
+  left_5: 'left_2',
+  left_6: 'right_4',
+  left_7: 'left_3',
+  left_8: 'left_4',
+  right_5: 'right_1',
+  right_6: 'right_2',
+  right_7: 'right_3',
+  right_8: 'left_3',
 };
 
 export function kingTuneForSlot(slot: string | undefined): KingSurfaceTune {
-  if (slot === 'right_2') return KING_TUNE_RIGHT_2;
-  return (slot && KING_TUNE_BY_SLOT[slot]) || KING_TUNE_DEFAULT;
+  const resolved = (slot && FAR_BAY_SOURCE_SLOT[slot]) || slot;
+  if (resolved === 'right_2') return KING_TUNE_RIGHT_2;
+  return (resolved && KING_TUNE_BY_SLOT[resolved]) || KING_TUNE_DEFAULT;
 }
 
 /**
