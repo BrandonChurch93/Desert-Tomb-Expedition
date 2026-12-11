@@ -521,16 +521,45 @@ function buildFallingCeilingChunks(
 
   // Distribute chunks across Areas 8, 7 (5+ per S12), 5, 4, and 3 within Area 9 bounds
   const zones: Array<{ minX: number; maxX: number; minZ: number; maxZ: number; ceilY: number; floorY: number }> = [
-    { minX: -2.4, maxX: 2.4, minZ: -111.0, maxZ: -106.0, ceilY: 0.4, floorY: -3.3 }, // Area 8
-    { minX: -3.2, maxX: 3.2, minZ: -102.0, maxZ: -74.0, ceilY: 2.8, floorY: -3.3 }, // Area 7
-    { minX: -3.0, maxX: 3.0, minZ: -100.0, maxZ: -84.0, ceilY: 2.8, floorY: -3.3 }, // Area 7 (S12 focus)
+    { minX: -2.4, maxX: 2.4, minZ: -111.0, maxZ: -106.0, ceilY: 0.4, floorY: -2.65 }, // Area 8
+    { minX: -3.2, maxX: 3.2, minZ: -102.0, maxZ: -74.0, ceilY: 2.8, floorY: -2.58 }, // Area 7
+    { minX: -3.0, maxX: 3.0, minZ: -100.0, maxZ: -84.0, ceilY: 2.8, floorY: -2.58 }, // Area 7 (S12 focus)
     { minX: -2.0, maxX: 2.0, minZ: -63.0, maxZ: -55.0, ceilY: 4.1, floorY: -3.3 }, // Area 5
     { minX: -3.5, maxX: 3.5, minZ: -51.0, maxZ: -30.0, ceilY: 5.2, floorY: -3.3 }, // Area 4
     { minX: -1.6, maxX: 1.6, minZ: -24.0, maxZ: -4.0, ceilY: 2.0, floorY: -1.8 }, // Area 3
   ];
 
+  // Resting shattered painted-star ceiling chunks embedded in the Area 7 sand floor (SR3 12)
+  const restingChunks: Array<[number, number, number, number, number, number, number, number, number]> = [
+    [1.75, -2.56, -98.8, 0.88, 0.65, 0.82, 0.42, 0.65, -0.35],
+    [-1.70, -2.58, -97.6, 0.82, 0.62, 0.78, -0.32, 1.10, 0.48],
+    [1.30, -2.60, -95.8, 0.78, 0.58, 0.75, 0.55, -0.40, 0.28],
+    [-1.95, -2.58, -100.2, 0.72, 0.55, 0.70, 0.25, 0.85, -0.52],
+  ];
+
   const seeds: FallingPieceSeed[] = [];
   for (let i = 0; i < ceilingChunkCount; i++) {
+    if (i < restingChunks.length) {
+      const [x, y, z, sx, sy, sz, rx, ry, rz] = restingChunks[i];
+      seeds.push({
+        x,
+        startY: y,
+        endY: y,
+        z,
+        scaleX: sx,
+        scaleY: sy,
+        scaleZ: sz,
+        rotX: rx,
+        rotY: ry,
+        rotZ: rz,
+        spinX: 0,
+        spinY: 0,
+        spinZ: 0,
+        speed: 0,
+        phase: 0,
+      });
+      continue;
+    }
     const z = zones[i % zones.length];
     const scale = s.range(0.75, 1.2);
     seeds.push({
@@ -573,9 +602,40 @@ function buildFallingRubbleBlocks(
   mesh.name = 'escape_falling_rubble_blocks';
   tagMesh(mesh, 'falling_rubble_blocks');
 
+  // Shattered sandstone floor slabs & broken rubble clusters resting on the Area 7 floor (SR3 12)
+  const restingSlabs: Array<[number, number, number, number, number, number, number, number, number]> = [
+    [1.95, -2.62, -100.6, 1.05, 0.24, 0.85, -0.14, -0.45, 0.24],
+    [-2.05, -2.63, -100.4, 0.95, 0.22, 0.80, 0.16, 0.35, -0.20],
+    [2.30, -2.59, -98.6, 1.00, 0.28, 0.82, 0.26, 0.80, -0.32],
+    [-1.45, -2.64, -98.8, 0.90, 0.22, 0.78, -0.12, 0.20, 0.16],
+    [1.65, -2.60, -96.8, 0.95, 0.26, 0.80, 0.22, -0.60, 0.20],
+    [-1.60, -2.62, -95.4, 0.92, 0.24, 0.78, 0.18, -0.50, -0.22],
+  ];
+
   // Keep central sprint aisle (|x| < 1.0) mostly clear for resting pieces while rubble falls along flanks
   const seeds: FallingPieceSeed[] = [];
   for (let i = 0; i < rubbleBlockCount; i++) {
+    if (i < restingSlabs.length) {
+      const [x, y, z, sx, sy, sz, rx, ry, rz] = restingSlabs[i];
+      seeds.push({
+        x,
+        startY: y,
+        endY: y,
+        z,
+        scaleX: sx,
+        scaleY: sy,
+        scaleZ: sz,
+        rotX: rx,
+        rotY: ry,
+        rotZ: rz,
+        spinX: 0,
+        spinY: 0,
+        spinZ: 0,
+        speed: 0,
+        phase: 0,
+      });
+      continue;
+    }
     const side = i % 2 === 0 ? -1 : 1;
     // Keep falling ceiling/rubble slabs strictly inside the tomb (z <= -0.5) so no slab
     // floats in open air above the exterior tomb facade or flanking colossi in s13a.

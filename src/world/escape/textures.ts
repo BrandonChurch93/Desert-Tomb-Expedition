@@ -211,19 +211,20 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
   const hDust = hashString('escape.tex.dustHaze');
   const hShaft = hashString('escape.tex.daylightShaft');
 
-  // 1. Sculpted wind-rippled desert sand (#C9A675 -> #DFC08E)
-  const desertSand = buildPbrSet(s, s, 4, 8, (u, v, out) => {
-    const warp = fbmTiled(seed, hSand, u, v, 4) * 0.14;
+  // 1. Sculpted wind-rippled desert sand & limestone dust (warm weathered ochre,
+  //    less saturated so torchlit Area 7 floor reads as dusty tomb sand instead of flat orange)
+  const desertSand = buildPbrSet(s, s, 5, 10, (u, v, out) => {
+    const warp = fbmTiled(seed, hSand, u, v, 4) * 0.16;
     const ripple = 0.5 + 0.5 * Math.sin((v * 14 + warp * 8) * Math.PI * 2);
     const grain = tiledNoise2D(seed, hSand ^ 0x91e10da, u, v, 32);
     const fine = fbmTiled(seed, hSand ^ 0x3c6ef35, u, v, 8);
-    const tone = 0.84 + ripple * 0.12 + (grain - 0.5) * 0.08 + (fine - 0.5) * 0.08;
-    out[0] = 212 * tone;
-    out[1] = 176 * tone;
-    out[2] = 122 * tone;
+    const tone = 0.72 + ripple * 0.22 + (grain - 0.5) * 0.12 + (fine - 0.5) * 0.14;
+    out[0] = 176 * tone;
+    out[1] = 154 * tone;
+    out[2] = 124 * tone;
     return {
-      roughness: 0.88 + (1 - ripple) * 0.08 + grain * 0.04,
-      height: 0.25 + ripple * 0.55 + grain * 0.2,
+      roughness: 0.90 + (1 - ripple) * 0.07 + grain * 0.03,
+      height: 0.20 + ripple * 0.60 + grain * 0.2,
     };
   });
 

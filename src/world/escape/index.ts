@@ -189,16 +189,21 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     const activeScale = 0.25 + 0.75 * Math.min(1, progress * 1.4 + 0.15);
     for (let i = 0; i < seeds.length; i++) {
       const s = seeds[i];
-      const cycle = (s.phase + t * s.speed * (0.45 + 0.75 * progress) + progress * 0.55) % 1;
-      // Gravity-accelerated fall curve
-      const fallT = cycle * cycle;
-      const y = s.startY + (s.endY - s.startY) * fallT;
-      tmpPos.set(s.x, y, s.z);
-      tmpEuler.set(
-        s.rotX + (t * s.spinX + progress * 2.1),
-        s.rotY + (t * s.spinY + progress * 1.4),
-        s.rotZ + (t * s.spinZ + progress * 1.8),
-      );
+      if (s.speed === 0) {
+        tmpPos.set(s.x, s.endY, s.z);
+        tmpEuler.set(s.rotX, s.rotY, s.rotZ);
+      } else {
+        const cycle = (s.phase + t * s.speed * (0.45 + 0.75 * progress) + progress * 0.55) % 1;
+        // Gravity-accelerated fall curve
+        const fallT = cycle * cycle;
+        const y = s.startY + (s.endY - s.startY) * fallT;
+        tmpPos.set(s.x, y, s.z);
+        tmpEuler.set(
+          s.rotX + (t * s.spinX + progress * 2.1),
+          s.rotY + (t * s.spinY + progress * 1.4),
+          s.rotZ + (t * s.spinZ + progress * 1.8),
+        );
+      }
       tmpQuat.setFromEuler(tmpEuler);
       tmpScale.set(s.scaleX * activeScale, s.scaleY * activeScale, s.scaleZ * activeScale);
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
