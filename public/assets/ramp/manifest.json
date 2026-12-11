@@ -9,7 +9,7 @@
   "trapStone": "ramp_trap_stone"
  },
  "triangles": 1958,
- "bytes": 3532883,
+ "bytes": 3690814,
  "textureBytes": 3425479,
  "budget": {
   "name": "rough",
@@ -258,13 +258,13 @@
   },
   {
    "path": "maps/sand_albedo.jpg",
-   "bytes": 18461,
-   "sha256": "5b62cf3891c795d327f3b06b75bc1ee3278b8321146065ec0f8a3b88d35c2731"
+   "bytes": 69280,
+   "sha256": "2269bdf4fbb18e3e9195f1b35585065c9462c25c384d326eff82dfc5c3d05d77"
   },
   {
    "path": "maps/sand_normal.jpg",
-   "bytes": 27283,
-   "sha256": "dfbd012552bb43024791abf892a10969c096f62517f01d2d531d3c8e873c4789"
+   "bytes": 134395,
+   "sha256": "4968a7871df30371ec6b811fb6a0fc70243fcc987357a82abc9c94a8e4f3fa4b"
   },
   {
    "path": "maps/stone_albedo.jpg",

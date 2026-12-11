@@ -647,10 +647,13 @@ function createRampSandFeatherStrips(): {
       const fall = Math.max(0, Math.min(1, (0.98 - u) / 0.22));
       const fallSmooth = fall * fall * (3 - 2 * fall);
 
-      // Subtle fine windblown sand ripples & grain — dusty desert limestone-sand matching S03
-      const ripple = 0.5 + 0.5 * Math.sin(v * Math.PI * 44.0 + u * 5.0);
+      // Windblown desert sand ripples & granular micro-grit — dusty desert limestone-sand matching S03
+      const warp = Math.sin(v * Math.PI * 10.0 + u * 2.5) * 0.65;
+      const phase = v * Math.PI * 52.0 + u * 6.0 + warp;
+      const ripple = 0.5 + 0.38 * Math.sin(phase) + 0.12 * Math.sin(2.0 * phase - 0.6);
       const grain = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 + 1) % 1;
-      const shade = 0.94 + 0.06 * ripple + (grain - 0.5) * 0.05;
+      const speck = grain > 0.965 ? 0.86 : grain < 0.03 ? 1.09 : 1.0;
+      const shade = (0.90 + 0.11 * ripple + (grain - 0.5) * 0.07) * speck;
 
       const idx = (y * w + x) * 4;
       data[idx] = Math.min(255, Math.round(154 * shade));
@@ -906,7 +909,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
       if (def.albedo) mat.map = keep(await loadTexture(texLoader, `${baseUrl}/${def.albedo}`, THREE.SRGBColorSpace, true));
       if (def.normal) {
         mat.normalMap = keep(await loadTexture(texLoader, `${baseUrl}/${def.normal}`, THREE.NoColorSpace, true));
-        const ns = name === 'ramp_wall' ? 1.55 : 0.9;
+        const ns = name === 'ramp_wall' ? 1.55 : name === 'ramp_sand' ? 1.45 : 0.9;
         mat.normalScale.set(ns, -ns);
       }
       applyRampBakedLight(mat, pack0, uniforms);
@@ -928,6 +931,24 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     if (mine) {
       stale.push(old);
       mesh.material = mine;
+      // Recess the stray protruding near-left iron ring bar (x=-2.25..-2.0, y=0.63..0.66, z=-6.45..-6.35)
+      // that otherwise reads as a dark horizontal seam crossing the first two lower-left dart holes.
+      if (mine.name === 'ramp_iron') {
+        const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute | undefined;
+        if (posAttr) {
+          let moved = false;
+          for (let i = 0; i < posAttr.count; i++) {
+            const vx = posAttr.getX(i);
+            const vy = posAttr.getY(i);
+            const vz = posAttr.getZ(i);
+            if (vx < -1.9 && vy > 0.5 && vy < 0.8 && vz > -7.0) {
+              posAttr.setX(i, -2.27);
+              moved = true;
+            }
+          }
+          if (moved) posAttr.needsUpdate = true;
+        }
+      }
     }
     mesh.userData = { ...mesh.userData, unit: 'ramp', areaId: '3', baked: true };
     const g = mesh.geometry;
