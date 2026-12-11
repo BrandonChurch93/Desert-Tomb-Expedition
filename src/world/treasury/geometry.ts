@@ -1388,22 +1388,28 @@ export function buildTreasuryGeometry(
     );
   }
 
-  // 11. Delicate gossamer cobwebs tucked tightly into upper room coves and jar corners (never floating across hero chest)
+  // 11. Delicate gossamer cobweb veils across upper wall corners, chariot wheel, vessels, and amphorae (never floating across hero chest)
   const webParts: GeometryPart[] = [];
   const cornerWebs: Array<[number, number, number, number, number, number, number]> = [
     // [x, y, z, rx, ry, rz, radius]
-    [5.82, ceilingLevel - 0.24, -42.02, 0.42, Math.PI / 4, 0.18, 0.46],
-    [11.32, ceilingLevel - 0.26, -41.98, 0.42, -Math.PI / 4, -0.18, 0.44],
-    [11.32, ceilingLevel - 0.26, -37.50, -0.42, Math.PI / 4, 0.18, 0.44],
-    [5.85, ceilingLevel - 0.24, -37.50, -0.42, -Math.PI / 4, -0.18, 0.46],
-    // Subtle gossamer tucked along north wall cove and beside right amphorae
-    [7.40, ceilingLevel - 0.22, -42.10, 0.35, 0.08, 0.12, 0.42],
-    [9.45, -3.12, -37.82, -0.22, -0.45, 0.24, 0.34],
+    // Upper left (north) wall & ceiling coves above carved reliefs and fallen figure
+    [7.45, ceilingLevel - 0.20, -42.06, 0.48, 0.14, 0.12, 0.72],
+    [9.40, ceilingLevel - 0.24, -42.02, 0.50, 0.24, 0.16, 0.80],
+    [11.24, ceilingLevel - 0.24, -41.92, 0.46, -Math.PI / 4, -0.14, 0.68],
+    // Upper right (south) wall & ceiling arch sweeping into back-right corner
+    [11.02, ceilingLevel - 0.34, -37.76, -0.46, Math.PI / 4 + 0.16, 0.18, 1.15],
+    [9.65, ceilingLevel - 0.24, -37.50, -0.46, -0.14, -0.14, 0.92],
+    // Chariot wheel spokes & lower-left wall/vessels drapery
+    [8.74, -2.86, -41.88, 0.12, 0.10, 0.18, 0.44],
+    [7.08, -2.94, -41.88, 0.38, 0.18, 0.16, 0.62],
+    // Foreground right amphorae & chest gap veils
+    [9.14, -3.08, -38.62, -0.16, -0.52, 0.20, 0.52],
+    [9.70, -2.96, -37.94, -0.22, -0.35, 0.18, 0.50],
   ];
   for (const [cx, cy, cz, rx, ry, rz, baseR] of cornerWebs) {
     const r = baseR + scatterRng.range(-0.04, 0.06);
     webParts.push({
-      geometry: new THREE.CircleGeometry(r, 9, 0, Math.PI * 0.72),
+      geometry: new THREE.CircleGeometry(r, 8, 0, Math.PI * 0.88),
       matrix: makeTransform(cx, cy, cz, rx, ry, rz),
     });
   }

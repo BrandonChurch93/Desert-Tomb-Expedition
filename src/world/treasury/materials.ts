@@ -29,7 +29,7 @@ export interface TreasuryMaterials {
   readonly jarDustDrift: THREE.MeshStandardMaterial;
   readonly tornChestCloth: THREE.MeshStandardMaterial;
   readonly wallDustVeil: THREE.MeshStandardMaterial;
-  readonly cobweb: THREE.MeshStandardMaterial;
+  readonly cobweb: THREE.MeshBasicMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly flameCore: THREE.ShaderMaterial;
   readonly flameOuter: THREE.ShaderMaterial;
@@ -186,47 +186,50 @@ export function createTreasuryMaterials(
     depthWrite: false,
   });
 
-  // Delicate wispy gossamer cobwebs (never cartoon radial stickers), fading softly before every edge
-  const cobweb = new THREE.MeshStandardMaterial({
+  // Delicate wispy gossamer cobwebs (lean MeshBasicMaterial with vertex torch falloff, never cartoon radial stickers or uniform grids)
+  const cobweb = new THREE.MeshBasicMaterial({
     name: 'treasury_cobweb',
-    color: 0xa6a4a0,
-    roughness: 0.96,
-    metalness: 0.0,
+    color: 0x62666c,
     transparent: true,
-    opacity: 0.18,
+    opacity: 0.42,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
   cobweb.userData.softWeb = true;
   cobweb.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vGossUv;\nvarying float vGossDim;')
+      .replace('#include <common>', '#include <common>\nvarying vec2 vGossUv;\nvarying vec3 vGossTint;')
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
         vGossUv = uv;
-        float _gx = (modelMatrix * vec4(transformed, 1.0)).x;
-        vGossDim = 1.0 - 0.78 * clamp((_gx - 9.1) * 0.4545, 0.0, 1.0);`,
+        vec3 _gw = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        float _nearSconce = clamp(1.0 - (_gw.x - 6.0) * 0.22, 0.0, 1.0);
+        float _farDim = 1.0 - 0.35 * clamp((_gw.x - 10.2) * 0.7, 0.0, 1.0);
+        vGossTint = mix(vec3(0.88, 0.90, 0.94), vec3(1.18, 1.06, 0.90), _nearSconce * 0.65) * _farDim;`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vGossUv;\nvarying float vGossDim;')
+      .replace('#include <common>', '#include <common>\nvarying vec2 vGossUv;\nvarying vec3 vGossTint;')
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
         vec2 gP = vGossUv * 2.0 - 1.0;
         float gR2 = dot(gP, gP);
-        // Soft wispy layered gossamer silk threads (power-free squaring for lean software WebGL)
-        float w1 = sin(gP.x * 19.0 + sin(gP.y * 11.0) * 1.4) * 0.5 + 0.5;
-        float w2 = sin(gP.y * 23.0 + sin(gP.x * 13.0) * 1.6) * 0.5 + 0.5;
-        float w1p = w1 * w1; w1p *= w1p; w1p *= w1p;
-        float w2p = w2 * w2; w2p *= w2p; w2p *= w2p;
-        float silk = w1p * 0.60 + w2p * 0.45;
-        float veil = 0.09 * (0.5 + 0.5 * sin(gP.x * 5.0 - gP.y * 4.0));
-        float edgeFade = (1.0 - clamp((gR2 - 0.20) * 1.38, 0.0, 1.0)) * clamp(gR2 * 16.0, 0.0, 1.0);
-        diffuseColor.a *= clamp((silk + veil) * edgeFade * vGossDim, 0.0, 1.0);`,
+        // Domain-warped organic gossamer filaments + soft dusty gauze (power-free squaring for lean software WebGL)
+        vec2 wP = gP + vec2(sin(gP.y * 4.7 + gP.x * 2.3), cos(gP.x * 5.3 - gP.y * 3.1)) * 0.24;
+        float patchMask = clamp(0.35 + 0.65 * sin(wP.x * 3.6 - wP.y * 2.8 + sin(wP.y * 5.1)), 0.0, 1.0);
+        float f1 = 1.0 - abs(sin(wP.y * 10.5 + wP.x * 4.2 + sin(wP.x * 6.8) * 1.15));
+        float f2 = 1.0 - abs(sin(wP.x * 13.5 - wP.y * 8.8 + cos(wP.y * 6.1) * 1.25));
+        f1 *= f1; f1 *= f1; f1 *= f1;
+        f2 *= f2; f2 *= f2; f2 *= f2;
+        float silk = (f1 * 0.44 + f2 * 0.36) * patchMask;
+        float gauze = 0.20 * patchMask * (0.52 + 0.48 * sin(wP.x * 5.8 + wP.y * 6.4));
+        float edgeFade = (1.0 - clamp((gR2 - 0.08) * 1.25, 0.0, 1.0)) * clamp(gR2 * 18.0, 0.0, 1.0);
+        diffuseColor.rgb *= vGossTint;
+        diffuseColor.a *= clamp((silk + gauze) * edgeFade, 0.0, 1.0);`,
       );
   };
-  cobweb.customProgramCacheKey = () => 'treasury-gossamer-web-v2';
+  cobweb.customProgramCacheKey = () => 'treasury-gossamer-web-v5';
 
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
