@@ -340,13 +340,14 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           vec2 _hb = vec2((_twp.z + 39.96) * 0.58, (_twp.y + 2.22) * 0.78);
           float _heroBack = _onE * (1.0 - clamp(dot(_hb, _hb), 0.0, 1.0));
           _depthFall = max(_depthFall + _heroBack * 0.22, _outer * (0.17 + 0.08 * _onS + 0.15 * _heroBack));
-          float _ceilDark = (1.0 - 0.24 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0)) * (1.0 - 0.14 * _brCorner);
+          float _westArchCeil = (1.0 - clamp((_twp.x - 5.65) * 0.72, 0.0, 1.0)) * clamp((_twp.y + 1.18) * 3.0, 0.0, 1.0);
+          float _ceilDark = (1.0 - 0.24 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0)) * (1.0 - 0.14 * _brCorner) * (1.0 - 0.28 * _westArchCeil);
           vec3 _hd = (_twp - vec3(10.75, -2.50, -39.96)) * vec3(0.92, 0.80, 0.90);
           float _hero = (1.0 - clamp((dot(_hd, _hd) - 0.14) * 0.40, 0.0, 1.0)) * (1.0 - _onE);
           _depthFall *= (1.0 + 0.14 * (1.0 - step(0.85, _twn.y)) + 0.16 * _chestMask * (1.0 - _hero));
           _depthFall = mix(_depthFall, max(_depthFall, 0.96), _hero);
           vec3 _sd = _twp - vec3(6.02, -1.72, -38.60);
-          float _sconce = (1.0 - clamp((dot(_sd, _sd) - 0.0784) * 0.494, 0.0, 1.0)) * (1.0 - clamp((_twp.x - 6.05) * 3.03, 0.0, 1.0));
+          float _sconce = max((1.0 - clamp((dot(_sd, _sd) - 0.0784) * 0.494, 0.0, 1.0)) * (1.0 - clamp((_twp.x - 6.05) * 3.03, 0.0, 1.0)), _onW * 0.72);
           // Lower-left sand/rubble mound mask covering full mound down to floor seam (elliptical footprint + raised y)
           vec2 _sd2 = (_twp.xz - vec2(6.95, -41.15)) / vec2(1.62, 1.38);
           float _sRad = 1.0 - clamp((dot(_sd2, _sd2) - 0.58) * 2.38, 0.0, 1.0);
@@ -466,7 +467,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               }
             }
             if (vTExtra.x > 0.001 && metalnessFactor <= 0.25) {
-              outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 3.8)) * 0.85, vTExtra.x);
+              outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 3.8)) * vec3(1.02, 0.84, 0.62), vTExtra.x);
             }
             outgoingLight *= depthMul;
             if (heroMask > 0.001) {
@@ -497,7 +498,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v6' : `treasury-depth-falloff-v27-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v6' : `treasury-depth-falloff-v28-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
