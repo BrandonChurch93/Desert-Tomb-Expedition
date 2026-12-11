@@ -68,7 +68,7 @@ export interface TreasuryUnitResult {
   readonly blenderReady: Promise<boolean>;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
   readonly getFallenFigureAsset: () => LoadedTreasuryFallenFigure | null;
-  readonly setFigureTier: (tier: TreasuryTier) => Promise<boolean>;
+  readonly setFigureTier: (tier: TreasuryTier, opts?: { readonly keepCurrent?: boolean }) => Promise<boolean>;
   readonly setShellTier: (tier: TreasuryTier) => Promise<boolean>;
 }
 
@@ -298,20 +298,45 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   void setShellTier(options.shellTier ?? tier);
 
   let figure: LoadedTreasuryFallenFigure | null = null;
+  let figureDetail: 'rough' | 'film' | undefined;
   let detail: 'rough' | 'film' | undefined, revision = 0;
   let figureReady: Promise<boolean> = Promise.resolve(false);
-  const setFigureTier = (t: TreasuryTier): Promise<boolean> => {
+  const setFigureTier = (t: TreasuryTier, opts?: { readonly keepCurrent?: boolean }): Promise<boolean> => {
     if (disposed || options.figureTier === false) return Promise.resolve(false);
     const target = t === 'rough' ? 'rough' : 'film';
     if (detail === target) return figureReady;
+    const keepCurrent = opts?.keepCurrent === true && figure !== null;
     detail = target;
     const id = ++revision;
-    figure?.dispose(); figure = null;
+    if (!keepCurrent) {
+      figure?.dispose();
+      figure = null;
+      figureDetail = undefined;
+    } else if (figureDetail === target) {
+      return (figureReady = Promise.resolve(true));
+    }
     const current = () => !disposed && id === revision;
-    figureReady = attachTreasuryFallenFigure(group, atlas, blenderIo, t, current).then(f => {
-      if (!current()) { f?.dispose(); return false; }
-      figure = f;
-      return f !== null;
+    const onBeforeAttach = keepCurrent
+      ? () => {
+          figure?.dispose();
+          figure = null;
+          figureDetail = undefined;
+        }
+      : undefined;
+    figureReady = attachTreasuryFallenFigure(group, atlas, blenderIo, t, current, onBeforeAttach).then((f) => {
+      if (!current()) {
+        f?.dispose();
+        return false;
+      }
+      if (f !== null) {
+        figure = f;
+        figureDetail = target;
+        return true;
+      }
+      if (keepCurrent && figure !== null) {
+        detail = figureDetail;
+      }
+      return false;
     });
     return figureReady;
   };
