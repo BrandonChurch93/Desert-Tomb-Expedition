@@ -1220,15 +1220,16 @@ export function buildBridgeGeometry(
   const dustStream = rng.stream('bridge.dust');
   const dustMoteSeeds: DustMoteSeed[] = [];
   for (let i = 0; i < tierCfg.dustMoteCount; i++) {
-    // 60% near far gilded doorway/fire-bowl glow, 40% drifting over the chasm
-    const nearFarDoor = i < Math.floor(tierCfg.dustMoteCount * 0.6);
+    // 68% concentrated inside the overhead golden sunbeam shaft descending onto the sun-disc portal (S06),
+    // 32% drifting gently across the chasm and flanking braziers
+    const inSunbeam = i < Math.floor(tierCfg.dustMoteCount * 0.68);
     dustMoteSeeds.push({
-      baseX: nearFarDoor ? (dustStream.next() - 0.5) * 3.8 : (dustStream.next() - 0.5) * 4.6,
-      baseY: nearFarDoor ? -2.6 + dustStream.next() * 4.8 : -3.2 + dustStream.next() * 5.2,
-      baseZ: nearFarDoor ? -64.8 + dustStream.next() * 2.2 : -63.5 + dustStream.next() * 7.5,
+      baseX: inSunbeam ? (dustStream.next() - 0.5) * 2.3 : (dustStream.next() - 0.5) * 4.6,
+      baseY: inSunbeam ? -1.1 + dustStream.next() * 3.5 : -3.2 + dustStream.next() * 5.2,
+      baseZ: inSunbeam ? -64.85 + dustStream.next() * 2.5 : -63.5 + dustStream.next() * 7.5,
       phase: dustStream.next() * Math.PI * 2,
       speed: 0.35 + dustStream.next() * 0.55,
-      scale: 0.65 + dustStream.next() * 0.9,
+      scale: inSunbeam ? 0.55 + dustStream.next() * 0.85 : 0.65 + dustStream.next() * 0.85,
     });
   }
 

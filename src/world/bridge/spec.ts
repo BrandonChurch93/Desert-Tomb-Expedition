@@ -91,7 +91,7 @@ export function getBridgeTierConfig(tier: BridgeTier): BridgeTierConfig {
         textureSize: 512,
         radialSegments: 20,
         chainLinkSegments: 16,
-        dustMoteCount: 56,
+        dustMoteCount: 96,
         bladeCurveSegments: 18,
       };
     case 'preview':
@@ -99,7 +99,7 @@ export function getBridgeTierConfig(tier: BridgeTier): BridgeTierConfig {
         textureSize: 256,
         radialSegments: 14,
         chainLinkSegments: 12,
-        dustMoteCount: 40,
+        dustMoteCount: 64,
         bladeCurveSegments: 14,
       };
     case 'rough':
@@ -108,7 +108,7 @@ export function getBridgeTierConfig(tier: BridgeTier): BridgeTierConfig {
         textureSize: 256,
         radialSegments: 10,
         chainLinkSegments: 9,
-        dustMoteCount: 28,
+        dustMoteCount: 48,
         bladeCurveSegments: 10,
       };
   }

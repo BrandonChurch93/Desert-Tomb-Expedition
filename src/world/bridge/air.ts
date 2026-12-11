@@ -57,21 +57,23 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       + 0.16 * sin(w.x * 1.9 + w.y * 1.1 - t * 1.4142 + uSeed)
       + 0.10 * cos(w.z * 1.7 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
 
-    // Broad overhead volumetric golden dust shafts streaming down from ceiling vault over the far portal,
-    // sun disc, flanking columns, and softening the stark black open doorway (matching S06)
-    float shaftCoord = (vUv.x - 0.5) * 2.8 + (vUv.y - 0.5) * 0.55;
-    float rays = 0.56
-      + 0.28 * exp(-pow((shaftCoord + 0.58) * 2.7, 2.0))
-      + 0.42 * exp(-pow((shaftCoord - 0.04) * 2.4, 2.0))
-      + 0.26 * exp(-pow((shaftCoord - 0.62) * 2.9, 2.0));
-    float shaftRadial = exp(-dot(centered * vec2(0.92, 0.82), centered * vec2(0.92, 0.82)) * 0.90);
-    float vertGrad = 0.44 + 0.56 * smoothstep(0.06, 0.86, vUv.y);
-    float shape = shaftRadial * rays * vertGrad;
+    // Overhead luminous golden sunbeam shaft with fanning crepuscular rays descending onto the sun-disc portal (matching S06)
+    float fanX = (vUv.x - 0.5) / (0.68 + 0.58 * (1.0 - vUv.y));
+    float shaftCoord = fanX * 3.1 + (vUv.y - 0.5) * 0.22;
+    float rays = 0.42
+      + 0.34 * exp(-pow((shaftCoord + 0.92) * 3.6, 2.0))
+      + 0.48 * exp(-pow((shaftCoord + 0.36) * 3.4, 2.0))
+      + 0.58 * exp(-pow((shaftCoord - 0.08) * 3.1, 2.0))
+      + 0.44 * exp(-pow((shaftCoord - 0.48) * 3.5, 2.0))
+      + 0.30 * exp(-pow((shaftCoord - 0.96) * 3.8, 2.0));
+    float coneX = exp(-pow(fanX * 1.48, 2.0));
+    float vertGrad = 0.26 + 0.74 * smoothstep(0.08, 0.88, vUv.y);
+    float shape = coneX * rays * vertGrad * 1.18;
 
-    // Warm sunlit dusty gold above, softening to warm amber-sepia atmospheric haze over the doorway
-    vec3 shaftLow = vec3(0.94, 0.78, 0.50);
-    vec3 shaftHigh = vec3(1.0, 0.93, 0.74);
-    vec3 col = mix(shaftLow, shaftHigh, smoothstep(0.16, 0.88, vUv.y));
+    // Linear-space warm golden sunbeam (low linear blue preserves rich sunlit gold after ACES/sRGB encoding)
+    vec3 shaftLow = vec3(1.0, 0.52, 0.09);
+    vec3 shaftHigh = vec3(1.0, 0.72, 0.22);
+    vec3 col = mix(shaftLow, shaftHigh, smoothstep(0.18, 0.90, vUv.y));
 
     // Distant warm golden dust/torch-glow veil inside the far open doorway threshold (z < -64.8)
     // softens the dark doorway cutout against S06's glowing golden portal while staying transparent as the walker approaches

@@ -318,9 +318,9 @@ float bDeckNoise(vec2 p) {
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'bridge_dust_mote',
-      color: 0xffd592,
+      color: 0xffe6a6,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.56,
       depthWrite: false,
     }),
   );
@@ -431,7 +431,7 @@ float webNoise(vec2 p) {
     bladeBronze.envMapIntensity = 1.15 * f;
     fireBowlBronze.envMapIntensity = 1.25 * f;
     forgedIron.envMapIntensity = 0.42 * f;
-    dustMote.opacity = 0.36 * Math.min(1, f);
+    dustMote.opacity = 0.56 * Math.min(1, f);
     cobweb.opacity = 0.24 * Math.min(1, f);
   };
 
