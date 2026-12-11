@@ -113,6 +113,7 @@ export const ARCH_PART_IDS: Record<string, string> = {
   sand: 'ramp.stone-floor-slabs',
   wall_side: 'gallery.painted-side-walls-of-the-gallery',
   end_wall: 'gallery.painted-side-walls-of-the-gallery',
+  end_wall_south: 'gallery.painted-side-walls-of-the-gallery',
   beam: 'gallery.beams-along-the-gallery-with-a-row-of-small-upri',
   ceiling: 'gallery.star-painted-ceilings',
   ceiling_crack: 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s',
@@ -596,7 +597,7 @@ export async function loadGalleryArchitecture(
               ? [0.045, 0.645, 0.245, 0.925]
               : undefined,
       });
-      if (partName === 'wall_side' || partName === 'end_wall' || partName === 'floor') {
+      if (partName === 'wall_side' || partName === 'end_wall' || partName === 'end_wall_south' || partName === 'floor') {
         // deeper relief: the walls' carved figures and the floor's joints and chips stand out more
         material.normalScale.set(GALLERY_POLISH.reliefNormalScale, GALLERY_POLISH.reliefNormalScale);
       }
@@ -620,7 +621,13 @@ export async function loadGalleryArchitecture(
       let drawMaterial: THREE.Material = material;
       if (partName === 'ceiling') {
         applyGalleryCeilingBounce(material, polishUniforms);
-      } else if (partName === 'beam' || partName === 'wall_side' || partName === 'end_wall' || partName === 'pillar') {
+      } else if (
+        partName === 'beam' ||
+        partName === 'wall_side' ||
+        partName === 'end_wall' ||
+        partName === 'end_wall_south' ||
+        partName === 'pillar'
+      ) {
         applyGalleryUpperShade(material);
       }
       if (def.alpha) {
