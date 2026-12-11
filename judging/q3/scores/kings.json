@@ -1,50 +1,49 @@
 {
   "unit": "kings",
+  "name": "Gallery Kings",
   "branch": "quality3/kings",
-  "commit": "ce623cb417cc1a37a71bce24ccea35b2660982a8",
-  "shortCommit": "ce623cb4",
-  "rejudgeNumber": 101,
-  "timestamp": "2026-12-11 01:59 PM MST",
-  "score": 9.5,
-  "previousScore": 9.3,
-  "previousCommit": "74aa2462",
+  "commit": "a387e4aa022621d7cb1aadbef6858b82e66b77bb",
+  "baseline": "242c116b",
+  "rejudge": 113,
+  "timestamp_mt": "2026-12-11 04:21 PM MST",
+  "score": 9.7,
+  "previous_score": 9.5,
   "delta": 0.2,
-  "gateStatus": "PASS",
-  "baselineCommit": "242c116b",
-  "frameTime": {
-    "gallery.test": {
-      "protocol": "3-leg 30-draw A/B/A",
-      "baseA1_ms": 2350.6,
-      "trialB_ms": 2351.0,
-      "baseA2_ms": 2321.3,
-      "baseMean_ms": 2335.95,
-      "baseSpreadPct": 1.25,
-      "deltaPct": 0.64,
-      "drawCalls": 257,
-      "baseDrawCalls": 261,
-      "triangles": 1141965,
-      "baseTriangles": 1144942,
+  "status": "PASS",
+  "sheet": "judging/q3/sheets/kings-a387e4aa-sheet.jpg",
+  "frametime": {
+    "gallery_test": {
+      "mode": "3-leg 30d A/B/A",
+      "base_A1_ms": 2278.8,
+      "trial_B_ms": 2284.7,
+      "base_A2_ms": 2272.2,
+      "base_mean_ms": 2275.50,
+      "base_spread_pct": 0.29,
+      "delta_pct": 0.40,
+      "base_draw_calls": 261,
+      "trial_draw_calls": 257,
+      "base_triangles": 1144942,
+      "trial_triangles": 1141995,
       "pass": true
     },
-    "gallery.look": {
-      "protocol": "3-leg 30-draw A/B/A",
-      "baseA1_ms": 2316.9,
-      "trialB_ms": 2341.7,
-      "baseA2_ms": 2401.6,
-      "baseMean_ms": 2359.25,
-      "baseSpreadPct": 3.59,
-      "deltaPct": -0.74,
-      "drawCalls": 247,
-      "baseDrawCalls": 251,
-      "triangles": 1135747,
-      "baseTriangles": 1138724,
+    "gallery_look": {
+      "mode": "3-leg 30d A/B/A",
+      "base_A1_ms": 2276.6,
+      "trial_B_ms": 2291.1,
+      "base_A2_ms": 2287.7,
+      "base_mean_ms": 2282.15,
+      "base_spread_pct": 0.49,
+      "delta_pct": 0.39,
+      "base_draw_calls": 251,
+      "trial_draw_calls": 247,
+      "base_triangles": 1138724,
+      "trial_triangles": 1135777,
       "pass": true
     }
   },
-  "sheetPath": "judging/q3/sheets/kings-ce623cb4-sheet.jpg",
-  "topThreeGaps": [
-    "Foreground right King 7 gilded shoulders, arms, and face at ce623cb4 still read slightly smoother/brighter than King 1's hammered patina (already targeted by your newer T27 ba030ffd — pair with 1 more kept trial for next re-judge).",
-    "Reverse-view cobalt-blue robed king's gold geometric pattern reads slightly crisp/clean against the aged frescoes, and the opposite leaning king's shoulder/arm join looks slightly segmented.",
-    "Stone plinth tops under foreground kings could use tighter foot-to-stone contact occlusion and subtle drifted sand/wear along the top edges."
+  "top_gaps": [
+    "King 1 close-up facial transitions (eyes, nostrils, mouth corners) read slightly smooth; fine hammered-gold micro-pitting, deeper facial crease patina, and a tighter crown-to-forehead contact shadow will elevate the hero close-up.",
+    "Mid-hall King 3 (second left bay) catches slightly uniform orange torchlight across its chest; stronger collar/armpit occlusion and subtle tarnished-bronze patina variation will match foreground statue depth.",
+    "Leaning statue in reverse view (top-right) shows a pale, smooth upper arm against its dark patterned robe; warmer weathered-gold metallic patina, crisper arm-to-robe contact occlusion, and subtle dust along its tilted base will unify the reverse view."
   ]
 }
