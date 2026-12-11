@@ -397,36 +397,48 @@ float frontRockNoise(vec2 p) {
   float wz = vRockWorldPos.z;
   vec3 nrm = vRockWorldNormal;
 
-  // Seamless world-space wall coordinates (3 sine-free noise taps: strata + ledges + high-freq sandstone micro-grain)
+  // Seamless world-space wall coordinates (3 noise taps, rotated & side-offset domains to eliminate grid tiling & vertical streaks)
+  float sideSign = wx >= 0.0 ? 1.0 : -1.0;
+  vec2 sideOff = wx >= 0.0 ? vec2(17.3, 9.1) : vec2(0.0, 0.0);
   vec2 rp = vec2(wz + wx * 0.65, wy);
-  float bedY = wy + wz * 0.045 + wx * 0.025;
-  float nBeds = frontRockNoise(vec2(rp.x * 0.34, bedY * 4.6));
-  float nLedge = frontRockNoise(vec2(rp.x * 1.45 - nBeds * 0.45, (bedY + (nBeds - 0.5) * 0.34) * 8.4 + 4.2));
-  float nGrit = frontRockNoise(vec2(rp.x * 11.5, bedY * 21.0) + 5.1);
+  // Broad non-repeating geological colour & roughness patches along the canyon
+  float macroCol = 0.5 + 0.5 * sin(wz * 0.37 + wy * 0.29 + wx * 0.19);
+  float macroRough = 0.5 + 0.5 * sin(wz * 0.61 - wy * 0.43 + sideSign * 1.35);
+  // Irregularly spaced sedimentary bedding (non-periodic geological folds instead of fixed fract() stripes)
+  float bedY = wy + sin(wy * 0.73 + wz * 0.21 + sideSign * 0.8) * 0.26
+             + sin(wy * 1.61 - wz * 0.14) * 0.11 + wz * 0.032 * sideSign;
+  float nBeds = frontRockNoise(vec2(rp.x * 0.31 + sideOff.x, bedY * 3.8 + sideOff.y));
+  // Subtle ~9 deg geological dip + domain-warped ledge noise & 37 deg rotated micro-grain eliminate axis-aligned grid artifacts at player height
+  vec2 rotLedge = vec2(rp.x * 0.988 - bedY * 0.156 + sin(bedY * 1.37 + sideSign) * 0.48, rp.x * 0.156 * sideSign + bedY * 0.988);
+  float nLedge = frontRockNoise(vec2(rotLedge.x * 1.05 - nBeds * 0.72, (rotLedge.y + (nBeds - 0.5) * 0.45) * 5.2) + sideOff * 0.7 + 4.2);
+  vec2 rotGrit = vec2(rp.x * 0.80 + bedY * 0.60, -rp.x * 0.60 + bedY * 0.80);
+  float nGrit = frontRockNoise(rotGrit * 16.5 + vec2(nBeds * 2.3, -nLedge * 1.9) + 5.1);
 
-  float bedCycle = fract(bedY * 1.25 + nBeds * 0.52);
-  float bedSeam = smoothstep(0.14, 0.02, abs(bedCycle - 0.5));
-  float shelfA = smoothstep(0.28, 0.58, nBeds);
-  float shelfB = smoothstep(0.32, 0.64, nLedge);
-  float undercut = smoothstep(0.36, 0.14, nBeds) * 0.56 + smoothstep(0.30, 0.10, nLedge) * 0.24 + bedSeam * 0.44;
-  float shelfLip = smoothstep(0.46, 0.60, nBeds) * (1.0 - smoothstep(0.60, 0.76, nBeds))
-                 + smoothstep(0.48, 0.64, nLedge) * (1.0 - smoothstep(0.64, 0.80, nLedge)) * 0.55
-                 + smoothstep(0.18, 0.06, abs(bedCycle - 0.38)) * 0.42;
+  float bedWave = sin(bedY * 2.15 + nBeds * 1.85) * 0.56 + sin(bedY * 5.35 - nBeds * 1.35 + wz * 0.24) * 0.44;
+  float bedSeam = smoothstep(-0.32, -0.78, bedWave);
+  float bedCrest = smoothstep(0.30, 0.76, bedWave);
+  float shelfA = smoothstep(0.26, 0.60, nBeds);
+  float shelfB = smoothstep(0.30, 0.66, nLedge);
+  float undercut = smoothstep(0.36, 0.14, nBeds) * 0.52 + smoothstep(0.30, 0.10, nLedge) * 0.22 + bedSeam * 0.46;
+  float shelfLip = smoothstep(0.45, 0.60, nBeds) * (1.0 - smoothstep(0.60, 0.76, nBeds))
+                 + smoothstep(0.46, 0.64, nLedge) * (1.0 - smoothstep(0.64, 0.80, nLedge)) * 0.50
+                 + bedCrest * 0.36;
 
+  float roughScale = mix(0.70, 1.22, macroRough);
   float rockH = shelfA * 0.44 + shelfB * 0.34 + nGrit * 0.22 - undercut * 0.28;
-  float bumpSlope = clamp((dFdy(rockH) * 24.0 - dFdx(rockH) * sign(wx + 0.001) * 14.0), -0.90, 0.98);
+  float bumpSlope = clamp((dFdy(rockH) * 22.0 - dFdx(rockH) * sideSign * 12.0) * roughScale, -0.88, 0.96);
 
-  vec3 umberBed = vec3(0.40, 0.31, 0.28);
-  vec3 sandstoneBed = vec3(0.76, 0.60, 0.47);
-  vec3 ochreBed = vec3(1.02, 0.84, 0.64);
+  vec3 umberBed = mix(vec3(0.36, 0.27, 0.25), vec3(0.46, 0.33, 0.26), macroCol);
+  vec3 sandstoneBed = mix(vec3(0.72, 0.55, 0.43), vec3(0.84, 0.65, 0.48), macroCol);
+  vec3 ochreBed = mix(vec3(0.96, 0.78, 0.58), vec3(1.08, 0.88, 0.66), 1.0 - macroCol * 0.65);
   vec3 strataHue = mix(umberBed, sandstoneBed, shelfA);
-  strataHue = mix(strataHue, ochreBed, shelfB * (0.42 + shelfA * 0.58));
+  strataHue = mix(strataHue, ochreBed, shelfB * (0.40 + shelfA * 0.56));
 
-  float creviceAO = 1.0 - min(0.72, undercut * 0.56);
-  float ledgeLight = clamp(0.44 + nrm.y * 0.40 - nrm.z * 0.24 + bumpSlope * 0.92 + shelfLip * 0.50, 0.06, 1.65);
-  float gritPit = smoothstep(0.22, 0.03, nGrit) * 0.24;
-  float gritMod = (0.86 + (nGrit - 0.5) * 0.46) * (1.0 - gritPit);
-  float detailMod = clamp((0.34 + ledgeLight * 0.72) * creviceAO * gritMod, 0.10, 1.80);
+  float creviceAO = 1.0 - min(0.70, undercut * 0.54);
+  float ledgeLight = clamp(0.44 + nrm.y * 0.40 - nrm.z * 0.24 + bumpSlope * 0.86 + shelfLip * 0.48 * roughScale, 0.08, 1.65);
+  float gritPit = smoothstep(0.22, 0.03, nGrit) * 0.22;
+  float gritMod = (0.87 + (nGrit - 0.5) * 0.44) * (1.0 - gritPit);
+  float detailMod = clamp((0.35 + ledgeLight * 0.70) * creviceAO * gritMod, 0.12, 1.80);
 
 ${outerContrastGlsl}
 }
