@@ -296,11 +296,12 @@ float frontRockNoise(vec2 p) {
   float wz = vRockWorldPos.z;
   vec3 nrm = vRockWorldNormal;
 
-  // Seamless world-space wall coordinates (2 sine-free noise taps + crisp horizontal sedimentary strata, zero striping)
+  // Seamless world-space wall coordinates (3 sine-free noise taps: strata + ledges + high-freq sandstone micro-grain)
   vec2 rp = vec2(wz + wx * 0.65, wy);
   float bedY = wy + wz * 0.045 + wx * 0.025;
   float nBeds = frontRockNoise(vec2(rp.x * 0.34, bedY * 4.6));
   float nLedge = frontRockNoise(vec2(rp.x * 1.45 - nBeds * 0.45, (bedY + (nBeds - 0.5) * 0.34) * 8.4 + 4.2));
+  float nGrit = frontRockNoise(vec2(rp.x * 11.5, bedY * 21.0) + 5.1);
 
   float bedCycle = fract(bedY * 1.25 + nBeds * 0.52);
   float bedSeam = smoothstep(0.14, 0.02, abs(bedCycle - 0.5));
@@ -311,7 +312,7 @@ float frontRockNoise(vec2 p) {
                  + smoothstep(0.48, 0.64, nLedge) * (1.0 - smoothstep(0.64, 0.80, nLedge)) * 0.55
                  + smoothstep(0.18, 0.06, abs(bedCycle - 0.38)) * 0.42;
 
-  float rockH = shelfA * 0.50 + shelfB * 0.42 - undercut * 0.30;
+  float rockH = shelfA * 0.44 + shelfB * 0.34 + nGrit * 0.22 - undercut * 0.28;
   float bumpSlope = clamp((dFdy(rockH) * 24.0 - dFdx(rockH) * sign(wx + 0.001) * 14.0), -0.90, 0.98);
 
   vec3 umberBed = vec3(0.40, 0.31, 0.28);
@@ -322,8 +323,9 @@ float frontRockNoise(vec2 p) {
 
   float creviceAO = 1.0 - min(0.72, undercut * 0.56);
   float ledgeLight = clamp(0.44 + nrm.y * 0.40 - nrm.z * 0.24 + bumpSlope * 0.92 + shelfLip * 0.50, 0.06, 1.65);
-  float gritMod = 0.86 + ((nLedge * 0.65 + nBeds * 0.35) - 0.5) * 0.30;
-  float detailMod = clamp((0.34 + ledgeLight * 0.72) * creviceAO * gritMod, 0.10, 1.78);
+  float gritPit = smoothstep(0.22, 0.03, nGrit) * 0.24;
+  float gritMod = (0.86 + (nGrit - 0.5) * 0.46) * (1.0 - gritPit);
+  float detailMod = clamp((0.34 + ledgeLight * 0.72) * creviceAO * gritMod, 0.10, 1.80);
 
 ${outerContrastGlsl}
 }
