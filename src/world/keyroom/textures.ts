@@ -16,10 +16,12 @@ export interface PbrTextureSet {
 
 export interface KeyroomTextureAtlas {
   readonly sandstoneBlock: PbrTextureSet;
+  readonly roughMonolith: PbrTextureSet;
   readonly flagstoneFloor: PbrTextureSet;
   readonly verdigrisBronze: PbrTextureSet;
   readonly forgedIron: PbrTextureSet;
   readonly torchWood: PbrTextureSet;
+  readonly sandCurtain: THREE.Texture;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -168,10 +170,12 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
   const size = KEYROOM_TIER_CONFIG[tier].textureSize;
 
   const hSandstone = hashString('keyroom.tex.sandstone');
+  const hMonolith = hashString('keyroom.tex.monolith');
   const hFlagstone = hashString('keyroom.tex.flagstone');
   const hBronze = hashString('keyroom.tex.verdigris_bronze');
   const hIron = hashString('keyroom.tex.forged_iron');
   const hWood = hashString('keyroom.tex.torch_wood');
+  const hCurtain = hashString('keyroom.tex.sand_curtain');
 
   // 1. Carved pale ashlar sandstone blocks (walls, pedestal, spiked slab, drop doors)
   const sandstoneBlock = buildPbrSet(size, size, 2, 2, (u, v, out) => {
@@ -230,6 +234,37 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     return { roughness: Math.min(0.98, Math.max(0.72, roughness)), height: Math.min(1, Math.max(0, height)) };
   });
 
+  // 1b. Rough-hewn monolithic sandstone (spiked ceiling slab & chiselled stone surfaces, no brick grid)
+  const roughMonolith = buildPbrSet(size, size, 2, 2, (u, v, out) => {
+    const macro = fbmTiled(seed, hMonolith, u, v, 4);
+    const med = fbmTiled(seed, hMonolith ^ 0x3c11, u, v, 10);
+    const pits = tiledNoise2D(seed, hMonolith ^ 0x7a49, u, v, 28);
+    const chisel = tiledNoise2D(seed, hMonolith ^ 0x91e5, u * 2.0, v * 0.75, 14);
+    const crack = Math.abs(tiledNoise2D(seed, hMonolith ^ 0x55d3, u * 1.4, v * 1.4, 8) - 0.5);
+
+    const pitDip = pits < 0.22 ? (0.22 - pits) * 1.8 : 0;
+    const soot = Math.max(0, 0.42 - macro) * 0.7;
+
+    let r = 158 + (macro - 0.5) * 44 + (med - 0.5) * 26 + (chisel - 0.5) * 16 - pitDip * 48 - soot * 55;
+    let g = 129 + (macro - 0.5) * 36 + (med - 0.5) * 22 + (chisel - 0.5) * 13 - pitDip * 40 - soot * 46;
+    let b = 93 + (macro - 0.5) * 26 + (med - 0.5) * 16 + (chisel - 0.5) * 10 - pitDip * 30 - soot * 34;
+    let height = 0.62 + (macro - 0.5) * 0.28 + (med - 0.5) * 0.18 + (chisel - 0.5) * 0.12 - pitDip * 0.45;
+    let roughness = 0.88 + pitDip * 0.12 + (med - 0.5) * 0.08;
+
+    if (crack < 0.016) {
+      r *= 0.62;
+      g *= 0.60;
+      b *= 0.58;
+      height -= 0.26;
+      roughness = 0.97;
+    }
+
+    out[0] = r;
+    out[1] = g;
+    out[2] = b;
+    return { roughness: Math.min(0.99, Math.max(0.76, roughness)), height: Math.min(1, Math.max(0, height)) };
+  });
+
   // 2. Worn sandstone flagstone floor with pale drifted sand in joints
   const flagstoneFloor = buildPbrSet(size, size, 3, 3, (u, v, out) => {
     const grid = 4;
@@ -265,30 +300,30 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     return { roughness: Math.min(0.98, Math.max(0.74, roughness)), height: Math.min(1, Math.max(0, height)) };
   });
 
-  // 3. Verdigris-patinated cast bronze (spikes, gears, sun-ray key, pedestal mechanism)
+  // 3. Aged dark cast bronze with verdigris patina (spikes, gears, sun-ray key — matches S07)
   const verdigrisBronze = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const patina = fbmTiled(seed, hBronze, u, v, 6);
     const streaks = tiledNoise2D(seed, hBronze ^ 0x3b21, u * 3, v, 12);
     const pitting = tiledNoise2D(seed, hBronze ^ 0x8e47, u, v, 28);
 
-    // Blend between warm burnished cast bronze and green verdigris oxide
-    const ox = Math.max(0, Math.min(1, (patina * 0.65 + streaks * 0.35 - 0.28) * 1.55));
-    const bronzeR = 132 + pitting * 22;
-    const bronzeG = 104 + pitting * 18;
-    const bronzeB = 58 + pitting * 12;
+    // Warm antique bronze body with distinct teal-green verdigris oxidation streaks (like S07)
+    const ox = Math.max(0, Math.min(0.75, (patina * 0.58 + streaks * 0.42 - 0.32) * 1.65));
+    const bronzeR = 136 + pitting * 26;
+    const bronzeG = 112 + pitting * 22;
+    const bronzeB = 68 + pitting * 14;
 
     const verdR = 54 + pitting * 18;
-    const verdG = 108 + pitting * 26;
-    const verdB = 82 + pitting * 20;
+    const verdG = 114 + pitting * 24;
+    const verdB = 88 + pitting * 18;
 
     out[0] = bronzeR * (1 - ox) + verdR * ox;
     out[1] = bronzeG * (1 - ox) + verdG * ox;
     out[2] = bronzeB * (1 - ox) + verdB * ox;
 
-    const roughness = 0.28 + ox * 0.36 + (pitting - 0.5) * 0.08;
-    const height = 0.58 - ox * 0.14 + (pitting - 0.5) * 0.18;
+    const roughness = 0.36 + ox * 0.30 + (pitting - 0.5) * 0.08;
+    const height = 0.58 - ox * 0.12 + (pitting - 0.5) * 0.18;
     return {
-      roughness: Math.min(0.82, Math.max(0.22, roughness)),
+      roughness: Math.min(0.84, Math.max(0.28, roughness)),
       height: Math.min(1, Math.max(0, height)),
     };
   });
@@ -326,21 +361,64 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     };
   });
 
+  // 6. Falling sand & dust curtain RGBA texture (feathered vertical pouring streams + fine grit specks)
+  const curtainBytes = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const v = y / size; // 0 = top (slab lip), 1 = bottom (floor)
+    // Stronger near slab lip, tapering smoothly toward bottom and softly feathered at top
+    const fadeTop = Math.min(1, v / 0.10);
+    const fadeBot = Math.pow(Math.max(0, 1 - Math.max(0, v - 0.12) / 0.88), 1.35);
+    const envY = fadeTop * fadeBot;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      // Soft horizontal envelope so edges never show a hard rectangle
+      const dx = Math.abs(u - 0.5) * 2;
+      const envX = Math.pow(Math.max(0, 1 - dx), 1.65);
+
+      const streamBroad = tiledNoise2D(seed, hCurtain, u, v * 0.15, 10);
+      const streamFine = tiledNoise2D(seed, hCurtain ^ 0x2a71, u, v * 0.22, 28);
+      const veil = fbmTiled(seed, hCurtain ^ 0x6b19, u, v * 0.5, 6);
+      const grit = tiledNoise2D(seed, hCurtain ^ 0x9f33, u, v, 64);
+
+      const streak = Math.pow(streamBroad * 0.55 + streamFine * 0.45, 1.15);
+      const isDarkSpeck = grit > 0.90 && v < 0.60 && streak > 0.30;
+      const alpha = Math.min(0.95, Math.max(0, envX * envY * (0.42 * veil + 1.15 * streak) + (isDarkSpeck ? 0.42 : 0)));
+
+      const idx = (y * size + x) * 4;
+      if (isDarkSpeck) {
+        curtainBytes[idx] = 84;
+        curtainBytes[idx + 1] = 66;
+        curtainBytes[idx + 2] = 46;
+      } else {
+        curtainBytes[idx] = clampByte(216 + (veil - 0.5) * 28);
+        curtainBytes[idx + 1] = clampByte(192 + (veil - 0.5) * 24);
+        curtainBytes[idx + 2] = clampByte(152 + (veil - 0.5) * 20);
+      }
+      curtainBytes[idx + 3] = clampByte(alpha * 255);
+    }
+  }
+  const sandCurtain = createTextureFromRgba(curtainBytes, size, size, THREE.SRGBColorSpace, 1, 1);
+  sandCurtain.wrapS = THREE.ClampToEdgeWrapping;
+  sandCurtain.wrapT = THREE.ClampToEdgeWrapping;
+
   const sets: PbrTextureSet[] = [
     sandstoneBlock,
+    roughMonolith,
     flagstoneFloor,
     verdigrisBronze,
     forgedIron,
     torchWood,
   ];
-  const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0);
+  const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0) + curtainBytes.byteLength;
 
   return {
     sandstoneBlock,
+    roughMonolith,
     flagstoneFloor,
     verdigrisBronze,
     forgedIron,
     torchWood,
+    sandCurtain,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
@@ -348,6 +426,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
         s.roughnessMap.dispose();
         s.bumpMap.dispose();
       }
+      sandCurtain.dispose();
     },
   };
 }

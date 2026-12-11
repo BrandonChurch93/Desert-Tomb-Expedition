@@ -241,6 +241,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const setTorchesLit = (lit: boolean): void => {
     areTorchesLit = lit;
+    materials.sandCurtain.emissiveIntensity = lit ? 0.62 : 0.0;
     applyTorchState(lastTime);
   };
 
@@ -260,12 +261,24 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   // leaves the unit as it is. (Gated on window, so the Node tests see the unit as built in code.)
   let disposed = false;
   let blender: BkApplied | null = null;
+  const origSpikesMesh = built.meshes.find((m) => m.name === 'keyroom_bronze_spikes') as THREE.InstancedMesh | undefined;
+  const origSpikesGeo = origSpikesMesh?.geometry ?? null;
+  const origSlabMesh = built.meshes.find((m) => m.name === 'keyroom_spiked_slab') as THREE.Mesh | undefined;
+
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
       ? loadBridgeKeyroom()
           .then((loaded) => {
             if (disposed) return false;
             blender = applyKeyroomBlender({ group, meshes: built.meshes }, loaded.keyroom, loaded.material);
+            // Keep our sculpted rough-hewn recessed stone monolith & slender patinated bronze spikes (S07)
+            if (origSlabMesh) {
+              origSlabMesh.visible = false;
+            }
+            if (origSpikesMesh && origSpikesGeo) {
+              origSpikesMesh.geometry = origSpikesGeo;
+              origSpikesMesh.material = materials.verdigrisBronze;
+            }
             return true;
           })
           .catch((err) => {

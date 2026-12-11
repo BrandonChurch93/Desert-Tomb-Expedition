@@ -555,20 +555,101 @@ export function buildKeyroomGeometry(
   );
   spikedCeiling.add(slabMesh);
 
-  // 45 verdigris-patinated bronze spikes (InstancedMesh = 1 draw call)
+  // Heavy rough-hewn recessed stone monolith block & stepped bevel lip (matches S07's massive stone slab)
+  // Front face at local z = -0.42 (world z = -68.42) so its thick chiselled stone front & side edges
+  // are unmistakably visible in frame inside the dark recessed ceiling cavity.
+  const monolithW = 2.18;
+  const monolithH = 0.62;
+  const monolithD = 1.44;
+  const monolithZ = -1.14;
+  const monolithParts: GeometryPart[] = [
+    // Primary thick stone monolith
+    {
+      geometry: new THREE.BoxGeometry(monolithW, monolithH, monolithD),
+      matrix: makeTransform(0, monolithH * 0.5, monolithZ),
+    },
+    // Slightly inset lower beveled stone lip so the underside edge catches grazing torchlight
+    {
+      geometry: new THREE.BoxGeometry(monolithW - 0.08, 0.06, monolithD - 0.08),
+      matrix: makeTransform(0, -0.02, monolithZ),
+    },
+    // Stepped upper recess collar receding up into the dark ceiling shaft
+    {
+      geometry: new THREE.BoxGeometry(monolithW - 0.22, 0.44, monolithD - 0.22),
+      matrix: makeTransform(0, monolithH + 0.22, monolithZ),
+    },
+    // Rough-cut sandstone corner relief blocks along the visible front & side edges
+    {
+      geometry: new THREE.BoxGeometry(0.46, 0.48, 0.06),
+      matrix: makeTransform(-0.74, 0.26, monolithZ + monolithD * 0.5 + 0.015),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.48, 0.46, 0.06),
+      matrix: makeTransform(0.72, 0.25, monolithZ + monolithD * 0.5 + 0.015),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.06, 0.48, 0.58),
+      matrix: makeTransform(-monolithW * 0.5 - 0.015, 0.26, monolithZ + 0.34),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.06, 0.48, 0.58),
+      matrix: makeTransform(monolithW * 0.5 + 0.015, 0.26, monolithZ + 0.34),
+    },
+  ];
+  const slabMonolithMesh = registerMesh(
+    'keyroom_slab_monolith_dress',
+    mergeGeometryParts(monolithParts),
+    materials.sandstoneSlab,
+    { solidName: 'Heavy recessed ceiling slab monolith', kind: 'ceiling', moves: true },
+  );
+  spikedCeiling.add(slabMonolithMesh);
+
+  // Dark recessed ceiling shaft border framing the heavy stone slab above the room
+  const cavityParts: GeometryPart[] = [
+    // Overhead dark ceiling shaft backing
+    {
+      geometry: new THREE.BoxGeometry(3.8, 0.14, 3.8),
+      matrix: makeTransform(-0.6, -0.18, -68.0),
+    },
+    // Left, right, front, and back shadow beams framing the recessed ceiling cavity
+    {
+      geometry: new THREE.BoxGeometry(0.32, 0.36, 3.6),
+      matrix: makeTransform(-2.44, -0.44, -68.0),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.32, 0.36, 3.6),
+      matrix: makeTransform(1.24, -0.44, -68.0),
+    },
+    {
+      geometry: new THREE.BoxGeometry(3.8, 0.36, 0.38),
+      matrix: makeTransform(-0.6, -0.44, -66.19),
+    },
+    {
+      geometry: new THREE.BoxGeometry(3.8, 0.36, 0.38),
+      matrix: makeTransform(-0.6, -0.44, -69.81),
+    },
+  ];
+  registerMesh(
+    'keyroom_ceiling_cavity',
+    mergeGeometryParts(cavityParts),
+    materials.ceilingCavity,
+    { solidName: 'Recessed ceiling cavity', kind: 'ceiling' },
+  );
+
+  // Dense verdigris-patinated antique bronze spikes (InstancedMesh = 1 draw call)
   const spikeStream = rng.stream('keyroom.spikes');
   const spikeUnitParts: GeometryPart[] = [
     // Flanged upper mounting collar flush with slab underside
     {
       geometry: new THREE.CylinderGeometry(
         KEYROOM_SPIKED_CEILING.spikeCollarRadius,
-        KEYROOM_SPIKED_CEILING.spikeBaseRadius * 1.15,
+        KEYROOM_SPIKED_CEILING.spikeBaseRadius * 1.12,
         KEYROOM_SPIKED_CEILING.spikeCollarHeight,
         tierCfg.spikeRadialSegments,
       ),
       matrix: makeTransform(0, -KEYROOM_SPIKED_CEILING.spikeCollarHeight * 0.5, 0),
     },
-    // Long tapered bronze spike pointing straight down (-y), unit length 1.0 scaled per instance
+    // Long slender tapered bronze spike pointing straight down (-y), unit length 1.0 scaled per instance
     {
       geometry: new THREE.ConeGeometry(
         KEYROOM_SPIKED_CEILING.spikeBaseRadius,
@@ -587,7 +668,7 @@ export function buildKeyroomGeometry(
   );
   spikesInstanced.name = 'keyroom_bronze_spikes';
   tagObject(spikesInstanced, {
-    solidName: 'Bronze spikes under the slab (about 45)',
+    solidName: 'Bronze spikes under the slab',
     kind: 'prop',
     moves: true,
     spikeCount: totalSpikes,
@@ -601,14 +682,14 @@ export function buildKeyroomGeometry(
     const vz = rows > 1 ? r / (rows - 1) - 0.5 : 0;
     for (let c = 0; c < cols; c++) {
       const vx = cols > 1 ? c / (cols - 1) - 0.5 : 0;
-      const jx = spikeStream.range(-0.025, 0.025);
-      const jz = spikeStream.range(-0.025, 0.025);
+      const jx = spikeStream.range(-0.018, 0.018);
+      const jz = spikeStream.range(-0.018, 0.018);
       const len = spikeStream.range(
         KEYROOM_SPIKED_CEILING.spikeMinLength,
         KEYROOM_SPIKED_CEILING.spikeMaxLength,
       );
       const yaw = spikeStream.range(0, Math.PI * 2);
-      const m = makeTransform(vx * fieldW + jx, 0, vz * fieldD + jz, 0, yaw, 0, 1, len, 1);
+      const m = makeTransform(vx * fieldW + jx, -0.02, monolithZ + vz * fieldD + jz, 0, yaw, 0, 1, len, 1);
       spikesInstanced.setMatrixAt(spikeIdx++, m);
     }
   }
@@ -703,13 +784,7 @@ export function buildKeyroomGeometry(
       tierCfg.chainLinkSegments,
     );
   }
-  // Vertical iron guide rods for the two side counterweights
-  for (const wz of [-66.55, -69.68]) {
-    chainParts.push({
-      geometry: new THREE.CylinderGeometry(0.018, 0.018, 3.35, 6),
-      matrix: makeTransform(-2.44, -1.8, wz),
-    });
-  }
+  // (Corner counterweight guide rods removed: they read as stray black vertical poles in the corner.)
   registerMesh(
     'keyroom_chains_iron',
     mergeGeometryParts(chainParts),
@@ -999,6 +1074,34 @@ export function buildKeyroomGeometry(
     mergeGeometryParts(dustSheetParts),
     materials.dustSheet,
     { solidName: 'Falling dust sheets and far-door haze', kind: 'effect' },
+  );
+
+  // 13b. Lit falling sand & dust curtains pouring off both edges of the heavy slab (survives Blender swap)
+  const sandCurtainParts: GeometryPart[] = [
+    // Left slab-edge pouring sand curtain (camera-angled front stream + depth veil)
+    {
+      geometry: new THREE.PlaneGeometry(0.68, 2.25),
+      matrix: makeTransform(-1.62, -2.02, -68.38, 0, 0.22, 0),
+    },
+    {
+      geometry: new THREE.PlaneGeometry(1.15, 2.25),
+      matrix: makeTransform(-1.68, -2.02, -68.85, 0, Math.PI * 0.40, 0),
+    },
+    // Right slab-edge pouring sand curtain catching golden torchlight (camera-angled front stream + depth veil)
+    {
+      geometry: new THREE.PlaneGeometry(0.66, 2.25),
+      matrix: makeTransform(0.46, -2.02, -68.42, 0, -0.24, 0),
+    },
+    {
+      geometry: new THREE.PlaneGeometry(1.15, 2.25),
+      matrix: makeTransform(0.50, -2.02, -68.88, 0, -Math.PI * 0.40, 0),
+    },
+  ];
+  registerMesh(
+    'keyroom_sand_curtains',
+    mergeGeometryParts(sandCurtainParts),
+    materials.sandCurtain,
+    { solidName: 'Falling sand and dust curtains from slab edges', kind: 'effect' },
   );
 
   // ---------------------------------------------------------------------------

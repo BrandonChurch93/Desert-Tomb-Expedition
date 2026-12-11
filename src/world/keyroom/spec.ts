@@ -94,13 +94,13 @@ export const KEYROOM_SPIKED_CEILING = {
   /** Maximum travel distance from rest to floor (3.0 m). */
   maxTravelM: 3.0,
   spikeGridCols: 9,
-  spikeGridRows: 5, // 9 * 5 = 45 bronze spikes
-  spikeFieldSize: [2.72, 2.22] as const,
-  spikeBaseRadius: 0.042,
-  spikeCollarRadius: 0.062,
-  spikeCollarHeight: 0.032,
+  spikeGridRows: 6, // 9 * 6 = 54 densely packed bronze spikes under sculpted monolith
+  spikeFieldSize: [1.94, 1.24] as const,
+  spikeBaseRadius: 0.032,
+  spikeCollarRadius: 0.048,
+  spikeCollarHeight: 0.044,
   spikeMinLength: 0.54,
-  spikeMaxLength: 0.64,
+  spikeMaxLength: 0.65,
 } as const;
 
 /** Central sandstone pedestal & bronze key mechanism (world/layout.json Area 6). */
