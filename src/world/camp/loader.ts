@@ -77,6 +77,107 @@ function loadTexture(loader: THREE.TextureLoader, url: string, isColor: boolean)
   });
 }
 
+export const STRAIGHT_CANYON_CORRIDOR = {
+  /** Strict interior clearance (< 1.25 m) so intact canyon wall faces on x = ±1.25 stay solid. */
+  halfWidthX: 1.249,
+  maxZ: 21.999,
+} as const;
+
+/**
+ * Strips any triangle from `geometry` whose world-space surface touches or crosses the
+ * Tomb Front straight canyon corridor (`|x| <= 1.25` for `z <= 22.0`), preserving all
+ * cliff geometry outside that corridor unchanged. Returns the number of triangles removed.
+ */
+export function clearStraightCanyonCorridor(
+  geometry: THREE.BufferGeometry,
+  worldMatrix?: THREE.Matrix4,
+  halfWidthX = STRAIGHT_CANYON_CORRIDOR.halfWidthX,
+  maxZ = STRAIGHT_CANYON_CORRIDOR.maxZ,
+): number {
+  const pos = geometry.getAttribute('position');
+  if (!pos || pos.count === 0) return 0;
+
+  const corridorBox = new THREE.Box3(
+    new THREE.Vector3(-halfWidthX, -1e6, -1e6),
+    new THREE.Vector3(halfWidthX, 1e6, maxZ),
+  );
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const tri = new THREE.Triangle(a, b, c);
+
+  const index = geometry.getIndex();
+  if (index) {
+    const arr = index.array;
+    const kept: number[] = [];
+    let removed = 0;
+    for (let i = 0; i + 2 < arr.length; i += 3) {
+      const i0 = arr[i]!;
+      const i1 = arr[i + 1]!;
+      const i2 = arr[i + 2]!;
+      a.fromBufferAttribute(pos, i0);
+      b.fromBufferAttribute(pos, i1);
+      c.fromBufferAttribute(pos, i2);
+      if (worldMatrix) {
+        a.applyMatrix4(worldMatrix);
+        b.applyMatrix4(worldMatrix);
+        c.applyMatrix4(worldMatrix);
+      }
+      if (corridorBox.intersectsTriangle(tri)) {
+        removed++;
+      } else {
+        kept.push(i0, i1, i2);
+      }
+    }
+    if (removed > 0) {
+      const nextIndex =
+        pos.count > 65535 ? new Uint32Array(kept) : new Uint16Array(kept);
+      geometry.setIndex(new THREE.BufferAttribute(nextIndex, 1));
+      geometry.computeBoundingBox();
+      geometry.computeBoundingSphere();
+    }
+    return removed;
+  }
+
+  // Non-indexed geometry: compact surviving triangle vertices across all attributes
+  const keptTris: number[] = [];
+  let removed = 0;
+  for (let i = 0; i + 2 < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i);
+    b.fromBufferAttribute(pos, i + 1);
+    c.fromBufferAttribute(pos, i + 2);
+    if (worldMatrix) {
+      a.applyMatrix4(worldMatrix);
+      b.applyMatrix4(worldMatrix);
+      c.applyMatrix4(worldMatrix);
+    }
+    if (corridorBox.intersectsTriangle(tri)) {
+      removed++;
+    } else {
+      keptTris.push(i);
+    }
+  }
+  if (removed > 0) {
+    const newCount = keptTris.length * 3;
+    for (const attrName of Object.keys(geometry.attributes)) {
+      const attr = geometry.getAttribute(attrName) as THREE.BufferAttribute;
+      const itemSize = attr.itemSize;
+      const src = attr.array as Float32Array;
+      const dst = new Float32Array(newCount * itemSize);
+      let writeIdx = 0;
+      for (const base of keptTris) {
+        const start = base * itemSize;
+        dst.set(src.subarray(start, start + 3 * itemSize), writeIdx);
+        writeIdx += 3 * itemSize;
+      }
+      geometry.setAttribute(attrName, new THREE.BufferAttribute(dst, itemSize, attr.normalized));
+    }
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+  }
+  return removed;
+}
+
 function ensureUv2(geom: THREE.BufferGeometry): void {
   const uv = geom.getAttribute('uv');
   if (uv && !geom.getAttribute('uv1')) {
@@ -149,6 +250,9 @@ export async function loadCampAreaHero(
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
+      if (unit === 'camp' && obj.name === 'camp_canyon_cliffs_hero') {
+        clearStraightCanyonCorridor(obj.geometry, obj.matrixWorld);
+      }
       ensureUv2(obj.geometry);
       geometries.push(obj.geometry);
       const isMetal = metallicSet.has(obj.name);

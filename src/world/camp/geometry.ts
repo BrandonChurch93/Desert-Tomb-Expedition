@@ -19,6 +19,7 @@ import {
   type CampTier,
 } from './spec';
 import { CAMP_SHADOW_BOUNDS } from './textures';
+import { clearStraightCanyonCorridor } from './loader';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -410,7 +411,9 @@ export function buildCanyonCliffsGeometry(
     });
   }
 
-  return mergeGeometryParts(parts);
+  const merged = mergeGeometryParts(parts);
+  clearStraightCanyonCorridor(merged);
+  return merged;
 }
 
 /**
