@@ -9,7 +9,7 @@ Updated: Dec 11, 2026, 6:19 AM MT (MEASURED from `quality3/judging` commits).
 | 3 | Hands (`hands`) | **8.5** | 6.0 | `3bf9a9b0` | 5:55 AM | Polish toward 9.0: left cuff-seam bright patch; smoother pry-bar hook outer curve; subtle warm torch bounce on right hand (-1.25% PASS) |
 | Dig Camp | `quality3/camp` | `6894bbe9` | **9.0** | -6.87% PASS (1.76% spread) | `judging/q3/sheets/camp-6894bbe9-sheet.jpg` |
 | Gallery Kings | `quality3/kings` | `242ee2e2` | **8.8** | +1.06% PASS (0.47% spread) | `judging/q3/sheets/kings-242ee2e2-sheet.jpg` |
-| 6 | Hall of Pillars (`pillars`) | **8.2 PROVISIONAL** | 5.5 | `5eea6994` | 5:48 AM | **FT FAIL (+2.83%, 0.36% spread; last PASS 7.5 at `bece78b5`) — win-back required**; brighter sunbeam/far-door bounce; grittier floor & cobwebs |
+| Hall of Pillars | `quality3/pillars` | `377facc3` | **8.5** | +1.29% PASS (5-leg 30d, 1.80% spread) | `judging/q3/sheets/pillars-377facc3-sheet.jpg` |
 | Burial Chamber | `quality3/burial` | `b38d05cd` | **8.6** | +0.80% PASS (5-leg 30d, 0.64% spread) | `judging/q3/sheets/burial-b38d05cd-sheet.jpg` |
 | Key Room | `quality3/keyroom` | `7fc176fc` | **8.6** | -0.66% PASS (0.27% spread) | `judging/q3/sheets/keyroom-7fc176fc-sheet.jpg` |
 | Tomb Front | `quality3/front` | `043decb5` | **7.9** | +0.89% PASS (5-leg 30d, 44 dc) | `judging/q3/sheets/front-043decb5-sheet.jpg` |
