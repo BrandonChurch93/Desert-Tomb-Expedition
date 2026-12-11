@@ -899,66 +899,110 @@ export function buildBurialGeometry(
     meshes.push(m);
   }
 
-  // 16 & 17. Four ceremonial canopic jars (alabaster body + sculpted stoppers + gold collars)
+  // 16 & 17. Four ceremonial canopic jars (sculpted turned alabaster vessels + carved stoppers + gilded collars)
   {
     const jarParts: GeometryPart[] = [];
     const jarGoldParts: GeometryPart[] = [];
+    // Turned Egyptian alabaster vessel profile: stepped foot plinth -> tapered belly -> carved shoulder -> neck rim
+    const jarProfile = [
+      new THREE.Vector2(0.001, 0.0),
+      new THREE.Vector2(0.088, 0.0),
+      new THREE.Vector2(0.090, 0.022),
+      new THREE.Vector2(0.074, 0.036),
+      new THREE.Vector2(0.082, 0.12),
+      new THREE.Vector2(0.104, 0.24),
+      new THREE.Vector2(0.118, 0.33),
+      new THREE.Vector2(0.110, 0.38),
+      new THREE.Vector2(0.084, 0.41),
+      new THREE.Vector2(0.076, 0.43),
+      new THREE.Vector2(0.001, 0.43),
+    ];
     for (const jar of BURIAL_CANOPIC_JARS) {
       const [jx, jy, jz] = jar.pos;
       const baseM = makeTransform(jx, jy, jz, 0, jar.yawDeg * DEG2RAD, 0);
-      // Tapered alabaster body
+      // Carved turned alabaster vessel body
       jarParts.push({
-        geometry: new THREE.CylinderGeometry(0.115, 0.075, 0.36, cfg.radialSegments),
-        matrix: baseM.clone().multiply(makeTransform(0, 0.18, 0)),
+        geometry: new THREE.LatheGeometry(jarProfile, cfg.radialSegments),
+        matrix: baseM.clone(),
       });
-      // Rounded shoulder
-      jarParts.push({
-        geometry: new THREE.SphereGeometry(0.115, cfg.radialSegments, 6),
-        matrix: baseM.clone().multiply(makeTransform(0, 0.36, 0, 0, 0, 0, 1, 0.52, 1)),
-      });
-      // Gold neck collar ring
+      // Gilded foot trim ring, mid-body inscribed relief band, and double neck collar rings
       jarGoldParts.push({
-        geometry: new THREE.TorusGeometry(0.082, 0.012, 5, cfg.radialSegments),
-        matrix: baseM.clone().multiply(makeTransform(0, 0.42, 0, Math.PI / 2, 0, 0)),
+        geometry: new THREE.TorusGeometry(0.088, 0.008, 6, cfg.radialSegments),
+        matrix: baseM.clone().multiply(makeTransform(0, 0.024, 0, Math.PI / 2, 0, 0)),
       });
-      // Distinct sculpted stopper head
+      jarGoldParts.push({
+        geometry: new THREE.CylinderGeometry(0.115, 0.111, 0.032, cfg.radialSegments, 1, true),
+        matrix: baseM.clone().multiply(makeTransform(0, 0.30, 0)),
+      });
+      jarGoldParts.push({
+        geometry: new THREE.TorusGeometry(0.108, 0.009, 6, cfg.radialSegments),
+        matrix: baseM.clone().multiply(makeTransform(0, 0.385, 0, Math.PI / 2, 0, 0)),
+      });
+      jarGoldParts.push({
+        geometry: new THREE.TorusGeometry(0.082, 0.011, 6, cfg.radialSegments),
+        matrix: baseM.clone().multiply(makeTransform(0, 0.425, 0, Math.PI / 2, 0, 0)),
+      });
+      // Sculpted nemes headdress lappets flanking every deity stopper head
+      for (const s of [-1, 1]) {
+        jarGoldParts.push({
+          geometry: new THREE.BoxGeometry(0.024, 0.11, 0.052),
+          matrix: baseM.clone().multiply(makeTransform(s * 0.068, 0.475, -0.005, 0.08, 0, -s * 0.16)),
+        });
+      }
+      // Sculpted deity stopper head (elongated oval cranium + brow)
       jarParts.push({
-        geometry: new THREE.SphereGeometry(0.072, cfg.radialSegments, 6),
-        matrix: baseM.clone().multiply(makeTransform(0, 0.49, 0)),
+        geometry: new THREE.SphereGeometry(0.068, cfg.radialSegments, 8),
+        matrix: baseM.clone().multiply(makeTransform(0, 0.495, 0.004, 0, 0, 0, 0.96, 1.08, 1.04)),
       });
       if (jar.headKind === 'jackal') {
-        // Tall jackal ears + snout
+        // Tall sculpted Anubis jackal ears + tapered snout + gilded brow band
         for (const s of [-1, 1]) {
           jarParts.push({
-            geometry: new THREE.ConeGeometry(0.018, 0.09, 5),
-            matrix: baseM.clone().multiply(makeTransform(s * 0.032, 0.58, -0.01, 0, 0, -s * 0.15)),
+            geometry: new THREE.ConeGeometry(0.017, 0.105, 6),
+            matrix: baseM.clone().multiply(makeTransform(s * 0.030, 0.595, -0.012, -0.08, 0, -s * 0.12)),
           });
         }
         jarParts.push({
-          geometry: new THREE.ConeGeometry(0.028, 0.09, 6),
-          matrix: baseM.clone().multiply(makeTransform(0, 0.48, 0.075, Math.PI / 2, 0, 0)),
+          geometry: new THREE.CylinderGeometry(0.016, 0.030, 0.095, 8),
+          matrix: baseM.clone().multiply(makeTransform(0, 0.482, 0.072, Math.PI * 0.54, 0, 0)),
+        });
+        jarGoldParts.push({
+          geometry: new THREE.TorusGeometry(0.064, 0.007, 5, cfg.radialSegments),
+          matrix: baseM.clone().multiply(makeTransform(0, 0.53, 0.004, Math.PI / 2, 0, 0)),
         });
       } else if (jar.headKind === 'falcon') {
-        // Curved falcon beak + gold sun crown
+        // Hooked Horus falcon beak + gilded brow diadem + solar disc crown
         jarGoldParts.push({
-          geometry: new THREE.ConeGeometry(0.022, 0.055, 5),
-          matrix: baseM.clone().multiply(makeTransform(0, 0.48, 0.07, Math.PI * 0.62, 0, 0)),
+          geometry: new THREE.ConeGeometry(0.022, 0.062, 6),
+          matrix: baseM.clone().multiply(makeTransform(0, 0.482, 0.072, Math.PI * 0.64, 0, 0)),
         });
         jarGoldParts.push({
-          geometry: new THREE.SphereGeometry(0.032, 8, 6),
-          matrix: baseM.clone().multiply(makeTransform(0, 0.585, 0)),
+          geometry: new THREE.TorusGeometry(0.064, 0.007, 5, cfg.radialSegments),
+          matrix: baseM.clone().multiply(makeTransform(0, 0.53, 0.004, Math.PI / 2, 0, 0)),
+        });
+        jarGoldParts.push({
+          geometry: new THREE.SphereGeometry(0.036, 10, 8),
+          matrix: baseM.clone().multiply(makeTransform(0, 0.595, 0)),
         });
       } else if (jar.headKind === 'baboon') {
-        // Broad ruffed mane
+        // Broad layered Hapi baboon mane + sculpted muzzle
         jarGoldParts.push({
-          geometry: new THREE.CylinderGeometry(0.088, 0.082, 0.06, cfg.radialSegments),
-          matrix: baseM.clone().multiply(makeTransform(0, 0.46, 0)),
+          geometry: new THREE.CylinderGeometry(0.086, 0.080, 0.065, cfg.radialSegments),
+          matrix: baseM.clone().multiply(makeTransform(0, 0.465, 0)),
+        });
+        jarParts.push({
+          geometry: new THREE.CylinderGeometry(0.026, 0.034, 0.055, 8),
+          matrix: baseM.clone().multiply(makeTransform(0, 0.485, 0.062, Math.PI * 0.56, 0, 0)),
         });
       } else {
-        // Royal headdress crown
+        // Imsety royal headdress crown + uraeus cobra crest + gilded beard
         jarGoldParts.push({
-          geometry: new THREE.CylinderGeometry(0.052, 0.068, 0.085, cfg.radialSegments),
-          matrix: baseM.clone().multiply(makeTransform(0, 0.56, 0)),
+          geometry: new THREE.CylinderGeometry(0.054, 0.070, 0.095, cfg.radialSegments),
+          matrix: baseM.clone().multiply(makeTransform(0, 0.565, 0)),
+        });
+        jarGoldParts.push({
+          geometry: new THREE.CylinderGeometry(0.008, 0.011, 0.048, 6),
+          matrix: baseM.clone().multiply(makeTransform(0, 0.445, 0.062, 0.25, 0, 0)),
         });
       }
     }
@@ -1066,12 +1110,23 @@ export function buildBurialGeometry(
   // 20. Four ceremonial dark-metal braziers / tripod stands + wall torch holder
   {
     const ironParts: GeometryPart[] = [];
+    const brazierProfile = [
+      new THREE.Vector2(0.001, 0.75),
+      new THREE.Vector2(0.095, 0.76),
+      new THREE.Vector2(0.115, 0.79),
+      new THREE.Vector2(0.185, 0.85),
+      new THREE.Vector2(0.228, 0.89),
+      new THREE.Vector2(0.238, 0.91),
+      new THREE.Vector2(0.215, 0.92),
+      new THREE.Vector2(0.165, 0.88),
+      new THREE.Vector2(0.001, 0.85),
+    ];
     for (const b of BURIAL_BRAZIERS) {
-      // Three tripod legs
+      // Three tripod legs with sculpted foot pads and upper knee collars
       for (let leg = 0; leg < 3; leg++) {
         const ang = (leg / 3) * Math.PI * 2;
         ironParts.push({
-          geometry: new THREE.CylinderGeometry(0.018, 0.022, 0.82, 6),
+          geometry: new THREE.CylinderGeometry(0.017, 0.022, 0.82, 8),
           matrix: makeTransform(
             b[0] + Math.cos(ang) * 0.12,
             b[1] + 0.4,
@@ -1081,11 +1136,21 @@ export function buildBurialGeometry(
             -Math.cos(ang) * 0.16,
           ),
         });
+        // Sculpted lion-paw foot pad
+        ironParts.push({
+          geometry: new THREE.CylinderGeometry(0.028, 0.036, 0.035, 8),
+          matrix: makeTransform(b[0] + Math.cos(ang) * 0.185, b[1] + 0.018, b[2] + Math.sin(ang) * 0.185),
+        });
       }
-      // Brazier dish & rim
+      // Mid-height tripod stretcher ring
       ironParts.push({
-        geometry: new THREE.CylinderGeometry(0.22, 0.1, 0.14, cfg.radialSegments),
-        matrix: makeTransform(b[0], b[1] + 0.84, b[2]),
+        geometry: new THREE.TorusGeometry(0.125, 0.012, 6, cfg.radialSegments),
+        matrix: makeTransform(b[0], b[1] + 0.36, b[2], Math.PI / 2, 0, 0),
+      });
+      // Turned ceremonial brazier basin with flared molded rim
+      ironParts.push({
+        geometry: new THREE.LatheGeometry(brazierProfile, cfg.radialSegments),
+        matrix: makeTransform(b[0], b[1], b[2]),
       });
     }
     // Wrought-iron wall torch holder near doorway

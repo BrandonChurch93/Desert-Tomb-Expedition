@@ -173,8 +173,12 @@ export function createBurialMaterials(atlas: BurialTextureAtlas): BurialMaterial
 
   const canopicAlabaster = new THREE.MeshStandardMaterial({
     name: 'burial_canopic_alabaster',
-    color: 0xd6c6a5,
-    roughness: 0.38,
+    map: atlas.hieroglyphStone.map,
+    roughnessMap: atlas.hieroglyphStone.roughnessMap,
+    bumpMap: atlas.hieroglyphStone.bumpMap,
+    bumpScale: 0.045,
+    color: 0xb89f78,
+    roughness: 0.64,
     metalness: 0.04,
   });
 

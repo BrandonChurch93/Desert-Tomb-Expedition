@@ -111,8 +111,8 @@
   },
   "totals": {
     "triangles": 5148,
-    "bytes": 9789448,
-    "megabytes": 9.336
+    "bytes": 14096939,
+    "megabytes": 13.444
   },
   "files": [
     {
@@ -184,22 +184,22 @@
     {
       "path": "public/assets/burial/chamber/burial_granite_albedo.png",
       "kind": "albedo",
-      "bytes": 99116,
-      "sha256": "96d087899319d40b54955270b12ed7fb45e200ffd66b653b2132a6fd0b44621a",
+      "bytes": 1025508,
+      "sha256": "b725ae56f490e7a809338707e6d094d133386eb9f7ea1e5efb57ca52f6a7b070",
       "material": "burial_granite"
     },
     {
       "path": "public/assets/burial/chamber/burial_granite_normal.png",
       "kind": "normal",
-      "bytes": 255408,
-      "sha256": "0c9b4f96a4990b670856f4f2fe395800e9917b224e193ecf1e2e86b532be1f5f",
+      "bytes": 2278774,
+      "sha256": "1506c2c19d59a482a543318f00ea8b75479232ad05edefbe14130f2999c46bec",
       "material": "burial_granite"
     },
     {
       "path": "public/assets/burial/chamber/burial_granite_orm.png",
       "kind": "orm",
-      "bytes": 91010,
-      "sha256": "80aa1f5e39d5e7c4f1ba1a3d515ea8e83dbea84990f15e4eb0631c502a8d8822",
+      "bytes": 532608,
+      "sha256": "6e2395344b7651bdf47328904634b5a7c42e33d0bd3626af75a3077e5fdad2b4",
       "material": "burial_granite"
     },
     {
@@ -247,22 +247,22 @@
     {
       "path": "public/assets/burial/chamber/burial_bronze_albedo.png",
       "kind": "albedo",
-      "bytes": 28678,
-      "sha256": "a688735439f22e584f1b6af4a48a4a99da063d356a487a86746f3c7005bfa415",
+      "bytes": 327079,
+      "sha256": "21f4f7b306494095c5fcf9a6a102746f8cecaaf6925db239055e1266cf542530",
       "material": "burial_bronze"
     },
     {
       "path": "public/assets/burial/chamber/burial_bronze_normal.png",
       "kind": "normal",
-      "bytes": 81890,
-      "sha256": "35207bb35fbfd2f8c27849325be6bfa051cb826cf846193a8625daee6a21df8d",
+      "bytes": 426150,
+      "sha256": "239166c5636820ffd1bb27d7a73b9c3c573fc349f3d231550967ee8d7640949e",
       "material": "burial_bronze"
     },
     {
       "path": "public/assets/burial/chamber/burial_bronze_orm.png",
       "kind": "orm",
-      "bytes": 26785,
-      "sha256": "3a32258206f1cc44ee6c9aaadd94891067950f1ad61c52df41817e5a11ab730b",
+      "bytes": 300259,
+      "sha256": "27a43177ebc42bb91b74ee3046c81653d20b4f34cc124d344ea7151841c04d4a",
       "material": "burial_bronze"
     },
     {
