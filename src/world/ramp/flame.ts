@@ -22,10 +22,10 @@ export function createRampFlameGeometry(
     const z = pos.getZ(i);
     const hNorm = Math.max(0, Math.min(1, (y + height * 0.5) / height));
     const ang = Math.atan2(z, x);
-    // Swelled narrow base inside the cup (h ~ 0.12), tapering cleanly to tall slender licking tips
-    const profile = Math.pow(Math.sin(Math.pow(hNorm, 0.56) * Math.PI), 0.78) * (1.0 - 0.44 * hNorm);
+    // Plump base tucked inside the bowl/cup (h ~ 0.16..0.20), tapering crisply to slender licking tips
+    const profile = Math.pow(Math.sin(Math.pow(hNorm, 0.46) * Math.PI), 0.92) * Math.pow(1.0 - hNorm, 0.58);
     // Distinct 3-lobe fluted cross-section so tongues read in 3D from every viewing angle
-    const lobe = 1.0 + 0.26 * Math.cos(ang * 3.0 + hNorm * 3.2) * Math.sin(hNorm * Math.PI);
+    const lobe = 1.0 + 0.30 * Math.cos(ang * 3.0 + hNorm * 3.4) * Math.sin(hNorm * Math.PI);
     const r = maxRadius * profile * lobe;
     pos.setXYZ(i, r * Math.cos(ang), hNorm * height, r * Math.sin(ang));
   }
@@ -95,19 +95,19 @@ const FLAME_FRAG = /* glsl */ `
     float wisp = 0.5 + 0.28 * w1 + 0.15 * w2 + 0.07 * w3;
     float finger = 0.5 + 0.5 * sin(vAngle * 4.0 + vH * 5.2 - ph * 1.85);
 
-    // Soft feathered organic Fresnel contour with AdditiveBlending -> zero hard petal silhouettes
-    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 2.15) * (0.74 + 0.42 * wisp);
+    // Crisp yet softly feathered organic Fresnel contour with AdditiveBlending -> distinct licking tongues
+    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.45) * (0.82 + 0.36 * wisp);
 
-    // Yellow-white heart -> luminous orange mid-body -> red ONLY at the tips (thermalH > 0.64)
-    float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.18, 0.60, thermalH));
-    col = mix(col, uColorTip, smoothstep(0.66, 0.96, thermalH));
-    col *= (0.88 + 0.24 * uHeat) * (0.76 + 0.44 * wisp) * uIntensityScale;
+    // Incandescent white-gold heart -> luminous amber-orange mid-body -> fiery orange-red tips
+    float thermalH = clamp(vH + (0.5 - wisp) * 0.30 - (finger - 0.5) * 0.18, 0.0, 1.0);
+    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.16, 0.56, thermalH));
+    col = mix(col, uColorTip, smoothstep(0.62, 0.92, thermalH));
+    col *= (0.90 + 0.22 * uHeat) * (0.80 + 0.40 * wisp) * uIntensityScale;
 
-    // Carved flame-tongue tips so individual licking flames separate cleanly into soft luminous wisps
-    float tipCut = vH + (wisp - 0.5) * 0.48 - (finger - 0.5) * 0.28;
-    float baseFade = smoothstep(0.0, 0.10, vH);
-    float tipFade = 1.0 - smoothstep(0.42, 0.96, tipCut);
+    // Carved flame-tongue tips so individual licking flames separate cleanly into pointed luminous tips
+    float tipCut = vH + (wisp - 0.5) * 0.44 - (finger - 0.5) * 0.30;
+    float baseFade = smoothstep(0.0, 0.08, vH);
+    float tipFade = 1.0 - smoothstep(0.46, 0.90, tipCut);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity;
     if (alpha < 0.008) discard;
 
@@ -128,11 +128,11 @@ export interface RampFlameSpec {
  * middle body burn lower than the gallery's, 1.75 and 2.4 for 2.65 and 3.85: at `ramp.s03` the brazier stands a
  * few metres from the lens and the gallery's numbers left it white through and through.) */
 export const RAMP_FLAME_LAYERS = [
-  { radius: 0.145, height: 0.96, wobble: 0.125, base: 0xff8c14, mid: 0xea4404, tip: 0xa40c00, opacity: 0.68, offset: [0, 0, 0], gain: 0.92 },
-  { radius: 0.105, height: 0.88, wobble: 0.115, base: 0xffd250, mid: 0xff7812, tip: 0xc81e00, opacity: 0.78, offset: [-0.048, 0.018, 0.024], gain: 1.15 },
-  { radius: 0.098, height: 1.08, wobble: 0.148, base: 0xffa824, mid: 0xf04804, tip: 0xb01000, opacity: 0.66, offset: [-0.068, 0.03, -0.022], gain: 0.96 },
-  { radius: 0.094, height: 0.98, wobble: 0.142, base: 0xff9e1c, mid: 0xe84204, tip: 0xa80e00, opacity: 0.64, offset: [0.068, 0.024, 0.02], gain: 0.94 },
-  { radius: 0.092, height: 0.74, wobble: 0.068, base: 0xffe88c, mid: 0xffb832, tip: 0xe64a08, opacity: 0.88, offset: [0.008, 0.016, -0.006], gain: 1.48 },
+  { radius: 0.132, height: 0.88, wobble: 0.115, base: 0xffa628, mid: 0xf45608, tip: 0xb81600, opacity: 0.64, offset: [0, -0.01, 0], gain: 0.96 },
+  { radius: 0.096, height: 1.08, wobble: 0.132, base: 0xffe478, mid: 0xff8818, tip: 0xd82800, opacity: 0.82, offset: [0.004, 0.015, 0.008], gain: 1.24 },
+  { radius: 0.082, height: 0.92, wobble: 0.145, base: 0xffbc38, mid: 0xf65a08, tip: 0xc21800, opacity: 0.72, offset: [-0.086, 0.012, -0.018], gain: 1.08 },
+  { radius: 0.078, height: 0.82, wobble: 0.138, base: 0xffb430, mid: 0xf05206, tip: 0xbc1600, opacity: 0.70, offset: [0.088, 0.008, 0.016], gain: 1.04 },
+  { radius: 0.088, height: 0.62, wobble: 0.058, base: 0xfff5c0, mid: 0xffd058, tip: 0xf26410, opacity: 0.92, offset: [0.002, 0.005, -0.004], gain: 1.62 },
 ] as const;
 
 /** The gallery's flicker law reads a torch index; the ramp's fires take indices of their own, clear of its sixteen. */
