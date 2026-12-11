@@ -2330,3 +2330,148 @@ export function buildCourtFlagstonePaving(
   geo.computeBoundingSphere();
   return geo;
 }
+
+/**
+ * Builds carved Egyptian architectural crown mouldings above the tomb door:
+ * - Lower lintel torus bead (y = 3.19, z = 0.43) framing the bottom of the star/hieroglyph frieze.
+ * - Upper frieze torus roll (y = 3.72, z = 0.46) nestled under the cornice overhang.
+ * - Weathered Egyptian cavetto cornice lip & lower torus bead (y = 3.78..4.18, z = 1.24..1.40)
+ *   with subtle chipped/eroded stone edges along its length.
+ * Merged into unifiedCourtMat (zero extra draw calls).
+ */
+export function buildFacadeCrownMoulding(): THREE.BufferGeometry {
+  const hash = (n: number): number => {
+    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+
+  const addWeatheredExtrusion = (
+    xMin: number,
+    xMax: number,
+    xSegs: number,
+    profile: Array<{ y: number; z: number; ny: number; nz: number; shade: number }>,
+    chipAmp: number,
+    seed: number,
+  ): void => {
+    const pLen = profile.length;
+    const baseVert = positions.length / 3;
+    for (let ix = 0; ix <= xSegs; ix++) {
+      const t = ix / xSegs;
+      const x = xMin + (xMax - xMin) * t;
+      // Subtle weathered erosion along the stone lip (more wear near exposed corners & joints)
+      const endWear = Math.sin(t * Math.PI);
+      const chipWave = (hash(seed + ix * 3.1) - 0.5) * 2.0 * chipAmp * (0.45 + 0.55 * endWear);
+      const chipY = (hash(seed + 19 + ix * 5.7) - 0.5) * 2.0 * chipAmp * 0.65;
+      // Occasional deeper ancient stone chip notch
+      const notch = hash(seed + 41 + ix * 7.3) > 0.84 ? -chipAmp * 1.45 : 0;
+
+      for (let ip = 0; ip < pLen; ip++) {
+        const pt = profile[ip];
+        const edgeFactor = pt.nz > 0.35 ? 1.0 : 0.35;
+        const py = pt.y + chipY * edgeFactor;
+        const pz = pt.z + (chipWave + notch) * edgeFactor;
+        const inv = 1 / Math.max(1e-5, Math.hypot(pt.ny, pt.nz));
+        positions.push(x, py, pz);
+        normals.push(0, pt.ny * inv, pt.nz * inv);
+        uvs.push(0.78515625, 0.01171875);
+        const s = pt.shade * (0.97 + (hash(seed + ix * 11 + ip) - 0.5) * 0.05);
+        colors.push(s * 1.01, s * 0.96, s * 0.89);
+      }
+    }
+
+    for (let ix = 0; ix < xSegs; ix++) {
+      for (let ip = 0; ip < pLen - 1; ip++) {
+        const a = baseVert + ix * pLen + ip;
+        const b = baseVert + (ix + 1) * pLen + ip;
+        const c = baseVert + (ix + 1) * pLen + (ip + 1);
+        const d = baseVert + ix * pLen + (ip + 1);
+        indices.push(a, b, c);
+        indices.push(a, c, d);
+      }
+    }
+
+    // Close left (-X) and right (+X) end-caps so moulding tips are solid carved stone from any angle
+    const addEndCap = (xPos: number, nx: number): void => {
+      const capStart = positions.length / 3;
+      const backZ = Math.min(...profile.map((p) => p.z)) - 0.04;
+      const midY = (profile[0].y + profile[pLen - 1].y) * 0.5;
+      positions.push(xPos, midY, backZ);
+      normals.push(nx, 0, 0);
+      uvs.push(0.78515625, 0.01171875);
+      colors.push(0.76, 0.72, 0.66);
+      for (let ip = 0; ip < pLen; ip++) {
+        const pt = profile[ip];
+        positions.push(xPos, pt.y, pt.z);
+        normals.push(nx, 0, 0);
+        uvs.push(0.78515625, 0.01171875);
+        const s = pt.shade * 0.86;
+        colors.push(s * 1.01, s * 0.96, s * 0.89);
+      }
+      for (let ip = 0; ip < pLen - 1; ip++) {
+        if (nx > 0) {
+          indices.push(capStart, capStart + 1 + ip, capStart + 2 + ip);
+        } else {
+          indices.push(capStart, capStart + 2 + ip, capStart + 1 + ip);
+        }
+      }
+    };
+    addEndCap(xMin, -1);
+    addEndCap(xMax, 1);
+  };
+
+  // Helper to generate a semicircular +Z-facing torus roll profile (bottom to top)
+  const makeTorusProfile = (cy: number, cz: number, r: number, segs: number): Array<{
+    y: number;
+    z: number;
+    ny: number;
+    nz: number;
+    shade: number;
+  }> => {
+    const pts: Array<{ y: number; z: number; ny: number; nz: number; shade: number }> = [];
+    for (let i = 0; i <= segs; i++) {
+      const ang = -Math.PI * 0.52 + (i / segs) * Math.PI * 1.04;
+      const ny = Math.sin(ang);
+      const nz = Math.cos(ang);
+      // Warm sun catchlight on top half, crisp AO on underside of torus roll
+      const shade = 0.78 + Math.max(0, ny) * 0.24 - Math.max(0, -ny) * 0.26;
+      pts.push({ y: cy + ny * r, z: cz + nz * r, ny, nz, shade });
+    }
+    return pts;
+  };
+
+  // 1. Lower frieze torus bead framing bottom of star/hieroglyph band (above door lintel)
+  addWeatheredExtrusion(-2.14, 2.14, 12, makeTorusProfile(3.21, 0.42, 0.048, 4), 0.008, 211);
+
+  // 2. Upper frieze torus roll nestled directly below the overhanging cornice soffit
+  addWeatheredExtrusion(-2.18, 2.18, 12, makeTorusProfile(3.73, 0.44, 0.068, 5), 0.011, 307);
+
+  // 3. Sculpted overhanging Egyptian cavetto cornice & lower torus bead along the front crown brow
+  // Profile runs bottom-to-top facing +Z (outward): soffit return -> lower torus -> concave cavetto flare -> upper lip
+  const cavettoProfile = [
+    { y: 3.76, z: 1.18, ny: -1.0, nz: 0.0, shade: 0.58 },
+    { y: 3.77, z: 1.29, ny: -0.70, nz: 0.71, shade: 0.68 },
+    { y: 3.82, z: 1.33, ny: 0.0, nz: 1.0, shade: 0.90 },
+    { y: 3.87, z: 1.30, ny: 0.65, nz: 0.76, shade: 0.96 },
+    { y: 3.96, z: 1.31, ny: 0.10, nz: 0.99, shade: 0.91 },
+    { y: 4.10, z: 1.38, ny: -0.32, nz: 0.95, shade: 0.92 },
+    { y: 4.21, z: 1.41, ny: 0.10, nz: 0.99, shade: 1.02 },
+    { y: 4.24, z: 1.32, ny: 0.92, nz: 0.38, shade: 1.05 },
+  ];
+  addWeatheredExtrusion(-2.34, 2.34, 16, cavettoProfile, 0.016, 409);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setIndex(indices);
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+  return geo;
+}

@@ -7,6 +7,7 @@ import {
   buildAngularDesertBoulders,
   buildColossiLowerSculpt,
   buildCourtFlagstonePaving,
+  buildFacadeCrownMoulding,
   buildFrontGeometry,
   countGeometryTriangles,
   mergeIndexedGeometryParts,
@@ -186,6 +187,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
 
               const partsToMerge: Array<{ geo: THREE.BufferGeometry; isSand: number }> = [
                 { geo: heroFacade.geometry.clone(), isSand: 0 },
+                { geo: buildFacadeCrownMoulding(), isSand: 0 },
               ];
               if (heroColossi) {
                 const colGeo = heroColossi.geometry.clone();

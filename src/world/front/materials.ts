@@ -142,13 +142,49 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
                         * (0.96 + (nPylonBed - 0.5) * 0.28 + grainA * 0.09 + batterLit);
       stoneMod *= mix(1.0, clamp(pylonRelief, 0.44, 1.16), pylonMask);
     }
-    if (wy > 3.55) {
-      float upperCliffMask = smoothstep(3.55, 3.90, wy);
-      float strataCrack = smoothstep(0.80, 0.98, abs(sin(wy * 3.8 + wx * 0.45)));
-      stoneMod *= 1.0 - upperCliffMask * strataCrack * 0.22;
-    } else if (wy > 2.55) {
-      float lintelMask = smoothstep(2.55, 2.85, wy) * smoothstep(3.55, 3.35, wy);
-      stoneMod *= 1.0 - lintelMask * (0.05 + 0.06 * clamp(grainA * 0.5 + 0.5, 0.0, 1.0));
+    if (wy > 3.12 && abs(wx) < 2.52) {
+      if (wy < 4.35) {
+        vec3 cnCrown = vFrontWorldNormal;
+        float edgeWear = smoothstep(0.55, 0.95, abs(grainA)) * 0.16;
+        if (wy < 3.79 && wz < 0.72 && abs(wx) < 2.24) {
+          // Hieroglyph & star-frieze band above the door (y = 3.12..3.78):
+          // Deep under-cornice soffit shadow + register grooves + incised frieze panels (zero extra noise/trig)
+          float bandMask = smoothstep(3.12, 3.20, wy) * smoothstep(3.79, 3.71, wy) * smoothstep(2.24, 2.08, abs(wx));
+          float underCorniceShadow = smoothstep(3.40, 3.74, wy) * 0.42;
+          float regGroove = smoothstep(0.028, 0.0, abs(wy - 3.64)) * 0.34
+                          + smoothstep(0.026, 0.0, abs(wy - 3.28)) * 0.32;
+          // Cheap fract-based cartouche dividers, incised glyph rows, cord-lashing & ashlar seams
+          float panelDiv = smoothstep(0.42, 0.49, abs(fract(wx * 2.78) - 0.5)) * 0.24
+                         * smoothstep(3.26, 3.31, wy) * smoothstep(3.64, 3.59, wy);
+          float glyphRow = (smoothstep(0.032, 0.0, abs(wy - 3.34)) * 0.22 + smoothstep(0.028, 0.0, abs(wy - 3.59)) * 0.18)
+                         * smoothstep(0.18, 0.42, abs(fract(wx * 4.8 + grainA * 0.25) - 0.5));
+          float torusBand = clamp(smoothstep(0.065, 0.01, abs(wy - 3.21)) + smoothstep(0.085, 0.01, abs(wy - 3.73)), 0.0, 1.0);
+          float cordLash = smoothstep(0.32, 0.48, abs(fract(wx * 5.4 + wy * 2.8) - 0.5)) * 0.26 * torusBand;
+          float blockSeam = smoothstep(0.46, 0.498, abs(fract(wx * 0.69) - 0.5)) * 0.22 * bandMask;
+          float rakingLit = clamp(cnCrown.y * 0.45 - cnCrown.x * 0.28 + cnCrown.z * 0.18, -0.35, 0.35) * 0.28;
+          float friezeShade = (1.0 - underCorniceShadow - regGroove - panelDiv - glyphRow - cordLash - blockSeam - edgeWear)
+                            * (1.0 + rakingLit + grainA * 0.08);
+          stoneMod *= mix(1.0, clamp(friezeShade, 0.36, 1.18), clamp(bandMask + torusBand * 0.8, 0.0, 1.0));
+        } else if (wy >= 3.75) {
+          // Overhanging Egyptian cavetto cornice & weathered crown brow (y = 3.75..4.35)
+          float corniceMask = smoothstep(3.75, 3.82, wy) * smoothstep(4.35, 4.22, wy) * smoothstep(2.52, 2.34, abs(wx));
+          float soffitAO = smoothstep(0.12, -0.68, cnCrown.y) * 0.44;
+          float fluteZone = smoothstep(3.84, 3.92, wy) * smoothstep(4.22, 4.14, wy) * smoothstep(0.88, 1.15, wz);
+          float fCell = fract(wx * 4.14 + grainA * 0.08) - 0.5;
+          float fluteDark = smoothstep(0.10, 0.42, abs(fCell)) * 0.26 * fluteZone;
+          float fluteLit = smoothstep(0.0, 0.35, -fCell) * 0.14 * fluteZone;
+          float lowerBead = smoothstep(0.075, 0.01, abs(wy - 3.81)) * smoothstep(0.95, 1.22, wz);
+          float beadLash = smoothstep(0.32, 0.48, abs(fract(wx * 4.8 + wy * 2.5) - 0.5)) * 0.28 * lowerBead;
+          float rakingCornice = clamp(cnCrown.y * 0.42 - cnCrown.x * 0.25, -0.32, 0.32) * 0.24;
+          float corniceShade = (1.0 - soffitAO - fluteDark - beadLash - edgeWear * 1.2)
+                             * (1.0 + fluteLit + rakingCornice + grainA * 0.09);
+          stoneMod *= mix(1.0, clamp(corniceShade, 0.34, 1.20), corniceMask);
+        }
+      } else {
+        float upperCliffMask = smoothstep(4.35, 4.65, wy);
+        float strataCrack = smoothstep(0.80, 0.98, abs(sin(wy * 3.8 + wx * 0.45)));
+        stoneMod *= 1.0 - upperCliffMask * strataCrack * 0.22;
+      }
     }
   }`
       : `  if (wz < 0.65 && abs(wx) < 0.82) {
