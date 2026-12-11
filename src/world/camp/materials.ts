@@ -339,6 +339,7 @@ if (rearMask > 0.001) {
     color: 0xd8c6aa,
     roughness: 0.84,
     metalness: 0.02,
+    vertexColors: true,
   });
 
   const strawBed = new THREE.MeshStandardMaterial({
@@ -357,10 +358,11 @@ if (rearMask > 0.001) {
     map: atlas.parchmentMap.map,
     roughnessMap: atlas.parchmentMap.roughnessMap,
     bumpMap: atlas.parchmentMap.bumpMap,
-    bumpScale: 0.012,
-    roughness: 0.88,
+    bumpScale: 0.016,
+    roughness: 0.89,
     metalness: 0.0,
     side: THREE.DoubleSide,
+    vertexColors: true,
   });
 
   const journalLeather = new THREE.MeshStandardMaterial({

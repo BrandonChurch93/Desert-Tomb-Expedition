@@ -1663,14 +1663,97 @@ export function buildMapTableAndPropsGeometry(
   const brassParts: GeometryPart[] = [];
   const glassParts: GeometryPart[] = [];
 
+  // Exact oil-lamp centre in table-local coordinates for tabletop contact shadow & warm amber lamp spill
+  const tblRad = CAMP_MAP_TABLE.turnYDeg * DEG2RAD;
+  const lampDxW = CAMP_OIL_LAMP.centre[0] - tx;
+  const lampDzW = CAMP_OIL_LAMP.centre[2] - tz;
+  const lampLocalX = lampDxW * Math.cos(tblRad) - lampDzW * Math.sin(tblRad);
+  const lampLocalZ = lampDxW * Math.sin(tblRad) + lampDzW * Math.cos(tblRad);
+
   // Tabletop: 5 weathered planks across depth (top surface at local y = +th/2 = +0.375)
+  // Subdivided along X/Z so contact shadows under scrolls/lamp/journal and warm lamp spill read smoothly
   const plankCount = 5;
   const plankD = (td - 0.04) / plankCount;
   const topY = th * 0.5 - 0.018;
   for (let p = 0; p < plankCount; p++) {
     const pz = -td * 0.5 + 0.02 + plankD * (p + 0.5);
+    const plankGeo = new THREE.BoxGeometry(tw, 0.036, plankD * 0.93, 24, 1, 3);
+    const pp = plankGeo.attributes.position as THREE.BufferAttribute;
+    const pCols = new Float32Array(pp.count * 3);
+    for (let i = 0; i < pp.count; i++) {
+      const vx = pp.getX(i);
+      const vy = pp.getY(i);
+      const vz = pz + pp.getZ(i);
+      let r = 1.0;
+      let g = 1.0;
+      let b = 1.0;
+      if (vy > 0.0) {
+        let ao = 1.0;
+        // Left scroll contact shadow (centre (-0.60, -0.14), len 0.54, yaw 0.10)
+        {
+          const dx = vx - -0.60;
+          const dz = vz - -0.14;
+          const ca = Math.cos(0.10);
+          const sa = Math.sin(0.10);
+          const sx = dx * ca + dz * sa;
+          const sz = -dx * sa + dz * ca;
+          const dAlong = Math.max(0, Math.abs(sz) - 0.27);
+          const dAcross = Math.max(0, Math.abs(sx) - 0.048);
+          const d = Math.hypot(dAcross, dAlong);
+          ao = Math.min(ao, 0.34 + 0.66 * smoothstep(0.0, 0.095, d));
+        }
+        // Right scroll contact shadow (centre (+0.55, +0.05), len 0.68, yaw -0.14)
+        {
+          const dx = vx - 0.55;
+          const dz = vz - 0.05;
+          const ca = Math.cos(-0.14);
+          const sa = Math.sin(-0.14);
+          const sx = dx * ca + dz * sa;
+          const sz = -dx * sa + dz * ca;
+          const dAlong = Math.max(0, Math.abs(sz) - 0.34);
+          const dAcross = Math.max(0, Math.abs(sx) - 0.052);
+          const d = Math.hypot(dAcross, dAlong);
+          ao = Math.min(ao, 0.32 + 0.68 * smoothstep(0.0, 0.10, d));
+        }
+        // Open leather journal contact shadow (centre (-0.46, +0.21), 0.28 x 0.20, yaw 0.28)
+        {
+          const dx = vx - -0.46;
+          const dz = vz - 0.21;
+          const ca = Math.cos(0.28);
+          const sa = Math.sin(0.28);
+          const sx = dx * ca + dz * sa;
+          const sz = -dx * sa + dz * ca;
+          const d = Math.hypot(Math.max(0, Math.abs(sx) - 0.145), Math.max(0, Math.abs(sz) - 0.105));
+          ao = Math.min(ao, 0.38 + 0.62 * smoothstep(0.0, 0.075, d));
+        }
+        // Oil lamp brass base tight contact shadow ring
+        const dLamp = Math.hypot(vx - lampLocalX, vz - lampLocalZ);
+        ao = Math.min(ao, 0.26 + 0.74 * smoothstep(0.052, 0.115, dLamp));
+        // Subtle shadow crease beneath the unrolled parchment map edge
+        {
+          const dx = vx - -0.04;
+          const dz = vz - 0.02;
+          const d = Math.hypot(Math.max(0, Math.abs(dx) - 0.455), Math.max(0, Math.abs(dz) - 0.255));
+          ao = Math.min(ao, 0.76 + 0.24 * smoothstep(0.0, 0.055, d));
+        }
+        // Warm golden-amber lamp spill across the right half of the tabletop (outside the brass foot shadow)
+        const spill = Math.pow(Math.max(0, 1.0 - dLamp / 0.62), 1.65) * smoothstep(0.048, 0.10, dLamp);
+        r = ao * (1.0 + spill * 0.48);
+        g = ao * (1.0 + spill * 0.24);
+        b = ao * (1.0 - spill * 0.16);
+      } else {
+        // Underside & side edges slightly shaded under the overhang
+        r = 0.78;
+        g = 0.76;
+        b = 0.74;
+      }
+      pCols[i * 3] = Math.min(1.45, r);
+      pCols[i * 3 + 1] = Math.min(1.25, g);
+      pCols[i * 3 + 2] = Math.min(1.05, b);
+    }
+    plankGeo.setAttribute('color', new THREE.BufferAttribute(pCols, 3));
     woodParts.push({
-      geometry: new THREE.BoxGeometry(tw, 0.036, plankD * 0.93),
+      geometry: plankGeo,
       matrix: toTableWorld(makeTransform(0, topY, pz)),
     });
   }
@@ -1720,17 +1803,58 @@ export function buildMapTableAndPropsGeometry(
     matrix: toTableWorld(makeTransform(0, -th * 0.36, 0)),
   });
 
-  // Flat parchment map (0.9 × 0.5 m) resting on tabletop (local y = +0.378)
-  const mapPlane = new THREE.PlaneGeometry(0.9, 0.5, 8, 4);
+  // Flat parchment map (0.9 × 0.5 m) resting on tabletop (local y = +0.378) with worn curled edges,
+  // stone/journal contact shadows, and warm golden oil-lamp spill on the right half
+  const mapPlane = new THREE.PlaneGeometry(0.9, 0.5, 14, 8);
   mapPlane.rotateX(-Math.PI / 2);
   const mp = mapPlane.attributes.position as THREE.BufferAttribute;
+  const mCols = new Float32Array(mp.count * 3);
   for (let i = 0; i < mp.count; i++) {
     const mx = mp.getX(i);
     const mz = mp.getZ(i);
-    // Gentle paper curl at corners
-    const curl = Math.pow(Math.abs(mx) / 0.45, 3) * 0.012 + Math.sin(mx * 8 + mz * 5) * 0.003;
+    const nx = Math.abs(mx) / 0.45;
+    const nz = Math.abs(mz) / 0.25;
+    // Gentle paper curl at corners + subtle edge deckle/fray undulation
+    const edgeWear = Math.max(0, Math.max(nx, nz) - 0.80) / 0.20;
+    const dogEar = Math.pow(nx * nz, 2.2) * 0.014;
+    const curl = Math.pow(nx, 3) * 0.011 + dogEar + Math.sin(mx * 11 + mz * 7) * 0.0032;
     mp.setY(i, curl);
+
+    // Table-local position of this map vertex (map sits at (-0.04, +0.02), yaw 0.04)
+    const txL = -0.04 + mx * Math.cos(0.04) + mz * Math.sin(0.04);
+    const tzL = 0.02 - mx * Math.sin(0.04) + mz * Math.cos(0.04);
+
+    let ao = 1.0 - edgeWear * 0.14;
+    // Contact shadow under the 2 smooth map-holding stones
+    const dStone1 = Math.hypot(txL - -0.38, tzL - -0.16);
+    ao = Math.min(ao, 0.34 + 0.66 * smoothstep(0.038, 0.095, dStone1));
+    const dStone2 = Math.hypot(txL - -0.14, tzL - -0.20);
+    ao = Math.min(ao, 0.36 + 0.64 * smoothstep(0.036, 0.092, dStone2));
+    // Contact shadow where the open leather journal overlaps the front-left corner
+    {
+      const dx = txL - -0.46;
+      const dz = tzL - 0.21;
+      const ca = Math.cos(0.28);
+      const sa = Math.sin(0.28);
+      const sx = dx * ca + dz * sa;
+      const sz = -dx * sa + dz * ca;
+      const d = Math.hypot(Math.max(0, Math.abs(sx) - 0.142), Math.max(0, Math.abs(sz) - 0.102));
+      ao = Math.min(ao, 0.42 + 0.58 * smoothstep(0.0, 0.075, d));
+    }
+    // Contact shadow cast by the nearby right coiled scroll onto the map's right margin
+    const dRightScroll = Math.abs(txL - 0.55) - 0.055;
+    if (tzL > -0.32 && tzL < 0.40) {
+      ao = Math.min(ao, 0.62 + 0.38 * smoothstep(0.0, 0.14, dRightScroll));
+    }
+
+    // Warm golden lamp spill illuminating the right half of the unrolled map
+    const dLamp = Math.hypot(txL - lampLocalX, tzL - lampLocalZ);
+    const spill = Math.pow(Math.max(0, 1.0 - dLamp / 0.68), 1.55);
+    mCols[i * 3] = Math.min(1.38, ao * (1.0 + spill * 0.40));
+    mCols[i * 3 + 1] = Math.min(1.22, ao * (1.0 + spill * 0.20));
+    mCols[i * 3 + 2] = Math.min(1.04, ao * (1.0 - spill * 0.14));
   }
+  mapPlane.setAttribute('color', new THREE.BufferAttribute(mCols, 3));
   mapPlane.computeVertexNormals();
   parchmentParts.push({
     geometry: mapPlane,
@@ -1744,19 +1868,58 @@ export function buildMapTableAndPropsGeometry(
   ];
   for (const sc of scrollConfigs) {
     const scrollMat = toTableWorld(makeTransform(sc.x, sc.y, sc.z, Math.PI / 2, sc.yaw, 0));
-    // Outer parchment wrap
+    const isRight = sc.x > 0;
+    // Outer parchment wrap with underside tabletop contact AO & warm lamp glow on the lamp-facing flank
+    const outerGeo = new THREE.CylinderGeometry(sc.r, sc.r * 1.04, sc.len, segs, 4, true);
+    {
+      const op = outerGeo.attributes.position as THREE.BufferAttribute;
+      const oCols = new Float32Array(op.count * 3);
+      for (let i = 0; i < op.count; i++) {
+        // After rotateX(PI/2), cylinder local +Z points downward toward the tabletop
+        const cz = op.getZ(i) / (sc.r * 1.04);
+        const cx = op.getX(i) / (sc.r * 1.04);
+        const underAO = 1.0 - smoothstep(0.25, 1.0, cz) * 0.44;
+        const lampSide = isRight ? Math.max(0, -cx) * smoothstep(0.35, -0.35, cz) * 0.34 : 0;
+        oCols[i * 3] = Math.min(1.36, underAO * (1.0 + lampSide * 1.15));
+        oCols[i * 3 + 1] = Math.min(1.20, underAO * (1.0 + lampSide * 0.58));
+        oCols[i * 3 + 2] = Math.min(1.04, underAO * (1.0 - lampSide * 0.35));
+      }
+      outerGeo.setAttribute('color', new THREE.BufferAttribute(oCols, 3));
+    }
     parchmentParts.push({
-      geometry: new THREE.CylinderGeometry(sc.r, sc.r * 1.04, sc.len, segs, 1, true),
+      geometry: outerGeo,
       matrix: scrollMat,
     });
     // Nested inner paper coil (slightly recessed so ends read as thick rolled parchment)
+    const innerGeo = new THREE.CylinderGeometry(sc.r * 0.66, sc.r * 0.68, sc.len * 0.96, Math.max(8, segs - 2), 1, true);
+    {
+      const ip = innerGeo.attributes.position as THREE.BufferAttribute;
+      const iCols = new Float32Array(ip.count * 3);
+      for (let i = 0; i < ip.count; i++) {
+        iCols[i * 3] = 0.78;
+        iCols[i * 3 + 1] = 0.74;
+        iCols[i * 3 + 2] = 0.68;
+      }
+      innerGeo.setAttribute('color', new THREE.BufferAttribute(iCols, 3));
+    }
     parchmentParts.push({
-      geometry: new THREE.CylinderGeometry(sc.r * 0.66, sc.r * 0.68, sc.len * 0.96, Math.max(8, segs - 2), 1, true),
+      geometry: innerGeo,
       matrix: scrollMat,
     });
     // Darkened recessed core cap inside the scroll ends so it never looks see-through
+    const coreGeo = new THREE.CylinderGeometry(sc.r * 0.34, sc.r * 0.34, sc.len * 0.88, 8, 1, false);
+    {
+      const cp = coreGeo.attributes.position as THREE.BufferAttribute;
+      const cCols = new Float32Array(cp.count * 3);
+      for (let i = 0; i < cp.count; i++) {
+        cCols[i * 3] = 0.36;
+        cCols[i * 3 + 1] = 0.32;
+        cCols[i * 3 + 2] = 0.28;
+      }
+      coreGeo.setAttribute('color', new THREE.BufferAttribute(cCols, 3));
+    }
     parchmentParts.push({
-      geometry: new THREE.CylinderGeometry(sc.r * 0.34, sc.r * 0.34, sc.len * 0.88, 8, 1, false),
+      geometry: coreGeo,
       matrix: scrollMat,
     });
   }

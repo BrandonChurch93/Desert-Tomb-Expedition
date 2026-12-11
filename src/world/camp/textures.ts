@@ -891,16 +891,36 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     3.8,
   );
 
-  // 6. Aged parchment survey map with sepia contour lines and canyon track
+  // 6. Aged parchment survey map with tattered edge wear, fold creases, foxing, sepia contours, and warm patina
   const parchmentMap = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const paper = fbmTiled(seed, hMap, u, v, 6);
+    const fineGrain = tiledNoise2D(seed, hMap ^ 0x19d3, u * 4, v * 4, 16);
+    const edgeNoise = fbmTiled(seed, hMap ^ 0x71c5, u * 2.5, v * 2.5, 8);
     const edgeDist = Math.min(Math.min(u, 1 - u), Math.min(v, 1 - v));
-    const edgeAge = edgeDist < 0.1 ? (0.1 - edgeDist) / 0.1 : 0;
+    // Uneven sun-darkened & thumbed paper edge wear (broader at corners and ragged along outer margin)
+    const cornerDist = Math.min(
+      Math.hypot(u, v),
+      Math.min(Math.hypot(1 - u, v), Math.min(Math.hypot(u, 1 - v), Math.hypot(1 - u, 1 - v))),
+    );
+    const wornMargin = 0.095 + edgeNoise * 0.065;
+    const edgeAge = edgeDist < wornMargin ? Math.pow((wornMargin - edgeDist) / wornMargin, 1.35) : 0;
+    const cornerWear = cornerDist < 0.22 ? Math.pow((0.22 - cornerDist) / 0.22, 1.6) * 0.45 : 0;
+    const rimBurn = edgeDist < 0.022 ? (0.022 - edgeDist) / 0.022 : 0;
+
+    // Field-satchel fold creases (vertical & horizontal crease lines with subtle highlight/shadow lip)
+    const foldV1 = Math.exp(-Math.pow((u - 0.34) / 0.012, 2));
+    const foldV2 = Math.exp(-Math.pow((u - 0.67) / 0.012, 2));
+    const foldH1 = Math.exp(-Math.pow((v - 0.50) / 0.014, 2));
+    const foldCrease = Math.max(Math.max(foldV1, foldV2), foldH1) * 0.22;
+
+    // Subtle aged foxing / coffee-ring / desert dust speckles
+    const foxField = fbmTiled(seed, hMap ^ 0x3a9f, u * 3.0, v * 3.0, 10);
+    const foxing = foxField > 0.68 ? ((foxField - 0.68) / 0.32) * 0.26 : 0;
 
     // Topographic contour rings & canyon route line
     const contourField = fbmTiled(seed, hMap ^ 0x55a1, u * 1.4, v * 1.4, 4);
     const contourPhase = (contourField * 8) % 1;
-    const contourLine = contourPhase < 0.06 ? 1 : 0;
+    const contourLine = contourPhase < 0.065 ? 1 : 0;
 
     // Compass rose crosshairs near corner (0.8, 0.24)
     const dx = u - 0.8;
@@ -911,19 +931,25 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       distCompass < 0.095 && (Math.abs(dx) < 0.008 || Math.abs(dy) < 0.008) ? 1 : 0;
 
     // Border frame
-    const border =
-      edgeDist > 0.045 && edgeDist < 0.056 ? 1 : 0;
+    const border = edgeDist > 0.045 && edgeDist < 0.056 ? 1 : 0;
 
-    const ink = Math.max(contourLine * 0.55, Math.max(compassRing, Math.max(compassAxis, border * 0.7)));
-    const paperShade = (0.92 + (paper - 0.5) * 0.14) * (1 - edgeAge * 0.22);
+    const ink = Math.max(contourLine * 0.58, Math.max(compassRing, Math.max(compassAxis, border * 0.72)));
+    const wearDim = edgeAge * 0.34 + cornerWear * 0.28 + rimBurn * 0.38 + foldCrease * 0.32 + foxing * 0.42;
+    const paperShade = (0.93 + (paper - 0.5) * 0.16 + (fineGrain - 0.5) * 0.07) * (1 - Math.min(0.58, wearDim));
 
-    out[0] = 230 * paperShade * (1 - ink * 0.52);
-    out[1] = 212 * paperShade * (1 - ink * 0.64);
-    out[2] = 172 * paperShade * (1 - ink * 0.74);
+    out[0] = Math.min(245, 232 * paperShade * (1 - ink * 0.52) + edgeAge * 10);
+    out[1] = Math.min(232, 210 * paperShade * (1 - ink * 0.64));
+    out[2] = Math.min(200, 168 * paperShade * (1 - ink * 0.74) - edgeAge * 10);
 
     return {
-      roughness: 0.86 + edgeAge * 0.08,
-      height: 0.5 + (paper - 0.5) * 0.22 - ink * 0.06,
+      roughness: Math.min(0.98, 0.85 + edgeAge * 0.10 + foldCrease * 0.06 + (1 - fineGrain) * 0.04),
+      height: Math.max(
+        0.05,
+        Math.min(
+          0.95,
+          0.52 + (paper - 0.5) * 0.24 + (fineGrain - 0.5) * 0.10 - foldCrease * 0.45 - rimBurn * 0.28 - ink * 0.06,
+        ),
+      ),
     };
   });
 
