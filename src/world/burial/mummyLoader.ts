@@ -300,31 +300,50 @@ function createMummyGarlandsAndNecklaces(
     return chestY(x, zl);
   };
 
-  // 0. Sculpted 3D crumpled linen pillow/bolster draping cleanly beneath the mask without burying its braids
-  const pillowGeo = new THREE.PlaneGeometry(0.60, 0.43, 28, 22);
+  // 0. Organic rounded draped antique linen bolster/shroud cradling the mask head (no sharp rectangular edges, S11)
+  const pillowGeo = new THREE.PlaneGeometry(0.74, 0.54, 48, 36);
   pillowGeo.rotateX(-Math.PI / 2);
   const pPos = pillowGeo.attributes.position as THREE.BufferAttribute;
+  const pUv = pillowGeo.attributes.uv as THREE.BufferAttribute;
   for (let i = 0; i < pPos.count; i++) {
-    const px = pPos.getX(i); // -0.30 .. +0.30
-    const pz = pPos.getZ(i); // -0.215 .. +0.215
-    const nx = px / 0.30;
-    const nz = pz / 0.215;
-    // Soft puffy bolster dome that tapers to edges & cradles the mask head and side braids cleanly
-    const edgeFalloff = Math.max(0, 1 - nx * nx * 0.68) * Math.max(0, 1 - nz * nz * 0.76);
-    const headCradle = Math.exp(-(px * px) / 0.030 - (pz * pz) / 0.026) * 0.036;
-    // Organic radiating cloth folds and crumpled linen ridges (S11)
-    const folds =
-      Math.sin(px * 38.0 + Math.cos(pz * 22.0) * 1.4) * 0.0075 +
-      Math.cos(pz * 31.0 - px * 16.0) * 0.0060 +
-      Math.sin((px - pz) * 54.0) * 0.0030;
-    const py = 0.010 + edgeFalloff * 0.044 - headCradle + folds * (0.45 + 0.55 * edgeFalloff);
+    const px = pPos.getX(i); // -0.37 .. +0.37
+    const pz = pPos.getZ(i); // -0.27 .. +0.27
+    const nx = px / 0.37;
+    const nz = pz / 0.27;
+    const angle = Math.atan2(nz, nx);
+    // Organic irregular draped-cloth perimeter (soft rounded oval with gentle gathered folds, no 90-deg corners)
+    const ruffle = 1.0 + 0.060 * Math.sin(angle * 5.0 + 0.8) + 0.038 * Math.cos(angle * 8.0 - 0.5);
+    const rad = Math.hypot(nx, nz) / ruffle;
+    // Pull outer corners smoothly inward so silhouette is an organic crumpled bolster draping cleanly over the cavity floor
+    const pull = rad > 0.74 ? 1.0 - 0.20 * Math.min(1, (rad - 0.74) / 0.55) : 1.0;
+    const rx = px * pull;
+    const rz = pz * pull;
+    pPos.setX(i, rx);
+    pPos.setZ(i, rz);
+
+    // Soft pillow dome in center, tapering smoothly DOWNWARD into the granite cavity beyond rad > 0.72
+    const dome = Math.max(0, 1 - rad * rad * 0.80);
+    const edgeDrop = rad > 0.70 ? -0.115 * Math.pow(Math.min(1.2, (rad - 0.70) / 0.48), 1.65) : 0;
+    const headCradle = Math.exp(-(rx * rx) / 0.028 - (rz * rz) / 0.024) * 0.038;
+    // Rich crumpled linen folds radiating from under the mask head + crisp secondary cloth creases
+    const radialFold = Math.sin(angle * 7.0 + rad * 6.5) * 0.0085 * Math.min(1, rad * 1.6);
+    const crumple =
+      Math.sin(rx * 44.0 + Math.cos(rz * 29.0) * 1.9) * 0.0068 +
+      Math.cos(rz * 39.0 - rx * 23.0) * 0.0055 +
+      Math.sin((rx + rz) * 68.0) * 0.0028;
+    const py = 0.012 + dome * 0.052 + edgeDrop - headCradle + (radialFold + crumple) * (0.35 + 0.65 * dome);
     pPos.setY(i, py);
+
+    // Map UVs onto a fine-weave sub-patch of mummy_albedo.png (crisp woven threads, no wide wood-grain stripes)
+    const u = pUv.getX(i);
+    const v = pUv.getY(i);
+    pUv.setXY(i, 0.24 + u * 0.26, 0.28 + v * 0.24);
   }
   pillowGeo.computeVertexNormals();
   disposables.push(pillowGeo);
   const pillowMesh = new THREE.Mesh(pillowGeo, linenMat);
   pillowMesh.name = 'burial_mummy_crumpled_pillow';
-  pillowMesh.position.set(0.0, 0.354, -0.930);
+  pillowMesh.position.set(0.0, 0.354, -0.940);
   pillowMesh.castShadow = true;
   pillowMesh.receiveShadow = true;
   pillowMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
