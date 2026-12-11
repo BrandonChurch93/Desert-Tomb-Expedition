@@ -124,6 +124,56 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     roughness: 0.9,
     metalness: 0.02,
   });
+  // World-space rising charcoal oil-fire soot plumes on left & right side walls behind the oil troughs (matching S04)
+  sandstoneWallRelief.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWallWorldPos;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvWallWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vWallWorldPos;
+float pillarsWallSootPlume(vec3 wp) {
+  float sideMask = smoothstep(4.55, 4.78, abs(wp.x));
+  float zBand = smoothstep(-52.2, -50.8, wp.z) * (1.0 - smoothstep(-29.8, -28.6, wp.z));
+  float rightDoorGap = (wp.x > 0.0)
+    ? (1.0 - smoothstep(-40.6, -40.1, wp.z) * (1.0 - smoothstep(-39.4, -38.9, wp.z)))
+    : 1.0;
+  // Asymmetric billowing smoke tongues anchored in the visible bays between columns
+  float zPhase = wp.z + (wp.x > 0.0 ? 0.55 : -0.25);
+  float sway = 0.26 * sin(wp.y * 1.1 + zPhase * 0.65) + 0.12 * sin(wp.y * 2.5 - zPhase * 1.4);
+  float zS = zPhase + sway;
+  // Hero soot plumes aligned with flame bays (period ~4.8m matching column spacing)
+  float p1 = 0.5 + 0.5 * cos((zS + 31.6) * 1.32);
+  float p2 = 0.5 + 0.5 * sin(zS * 2.85 - 0.8 + 0.45 * sin(wp.y * 0.9));
+  float p3 = 0.5 + 0.5 * sin(zS * 5.8 + wp.y * 0.75);
+  float tongue = clamp(p1 * 0.58 + p2 * 0.27 + p3 * 0.15, 0.0, 1.0);
+  float tongueSharp = pow(smoothstep(0.12, 0.84, tongue), 1.05);
+  float h = clamp((wp.y + 2.85) / 6.8, 0.0, 1.0);
+  float maxH = 0.38 + 0.62 * tongueSharp;
+  float vertFalloff = 1.0 - smoothstep(maxH * 0.28, maxH, h);
+  float baseChar = (1.0 - smoothstep(-2.7, -0.85, wp.y)) * 0.84;
+  float plume = vertFalloff * (0.42 + 0.58 * tongueSharp);
+  return clamp(max(baseChar, plume) * sideMask * zBand * rightDoorGap, 0.0, 0.94);
+}`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+  float wallSoot = pillarsWallSootPlume(vWallWorldPos);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.008, 0.006, 0.005), wallSoot);`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+  roughnessFactor = mix(roughnessFactor, 0.99, pillarsWallSootPlume(vWallWorldPos) * 0.9);`,
+      );
+  };
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v2';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
