@@ -172,22 +172,23 @@ export function applyRampBakedLight(
   material.needsUpdate = true;
 }
 
-/** The shafts of daylight in the air: soft sheets anchored at the upper-right entrance opening down to the trigger stone. */
+/** The shafts of daylight in the air: broad, soft golden volumetric sunbeam from upper-right skylight to trigger stone. */
 export const RAMP_DAY_SHAFT = {
-  source: [1.85, 4.12, -1.2] as readonly [number, number, number],
-  target: [0.45, -0.92, -7.8] as readonly [number, number, number],
-  sheets: 6,
-  opacity: 0.085,
-  color: 0xffe4ad,
+  source: [1.54, 3.88, -4.65] as readonly [number, number, number],
+  target: [-0.06, -0.96, -7.85] as readonly [number, number, number],
+  sheets: 5,
+  opacity: 0.076,
+  color: 0xffe8b8,
 } as const;
 
-/** How bright a shaft's sheet is at (u across, v along, both 0..1): soft at both edges, streaked, gone at both ends. */
+/** How bright a shaft's sheet is at (u across, v along, both 0..1): soft at both edges, gently banded, gone at both ends. */
 export function rampShaftProfile(u: number, v: number): number {
-  const edge = Math.sin(Math.PI * Math.max(0, Math.min(1, u))) ** 2;
-  const streak = 0.6 + 0.4 * Math.sin(u * 37.0 + 1.3) * Math.sin(u * 11.0 + 0.4);
-  const rise = Math.max(0, Math.min(1, v / 0.12));
-  const fall = Math.max(0, Math.min(1, (1 - v) / 0.3));
-  return Math.max(0, edge * streak * rise * rise * (3 - 2 * rise) * fall);
+  const uc = Math.max(0, Math.min(1, u));
+  const edge = Math.sin(Math.PI * uc) ** 1.85;
+  const streak = 0.78 + 0.22 * Math.sin(uc * 13.0 + 0.8) * Math.sin(uc * 5.0 + 0.4);
+  const rise = Math.max(0, Math.min(1, v / 0.14));
+  const fall = Math.max(0, Math.min(1, (1 - v) / 0.34));
+  return Math.max(0, Math.min(1, edge * streak * rise * rise * (3 - 2 * rise) * fall));
 }
 
 function createRampDayShafts(): { mesh: THREE.Mesh; material: THREE.MeshBasicMaterial; texture: THREE.DataTexture } {
@@ -217,11 +218,11 @@ function createRampDayShafts(): { mesh: THREE.Mesh; material: THREE.MeshBasicMat
   const side = new THREE.Vector3();
   for (let k = 0; k < RAMP_DAY_SHAFT.sheets; k++) {
     const t = k - (RAMP_DAY_SHAFT.sheets - 1) / 2;
-    side.set(1, 0, 0).applyAxisAngle(axis, t * 0.3).normalize();
-    const a = src.clone().addScaledVector(side, t * 0.1);
-    const b = tgt.clone().addScaledVector(side, t * 0.42);
-    const wa = 0.22;
-    const wb = 0.95;
+    side.set(1, 0, 0).applyAxisAngle(axis, t * 0.24).normalize();
+    const a = src.clone().addScaledVector(side, t * 0.09);
+    const b = tgt.clone().addScaledVector(side, t * 0.22);
+    const wa = 0.38;
+    const wb = 1.06;
     const base = positions.length / 3;
     for (const [p, w, v] of [
       [a, -wa, 0],
@@ -707,12 +708,12 @@ function createRampDepthHaze(): {
       const dx = (u - 0.5) * 2.0; // -1..1
       // Soft horizontal taper near walls so no plane edge is visible
       const horiz = Math.max(0, 1.0 - Math.pow(Math.abs(dx), 3.6) * 0.32);
-      // Warm dusty golden-sand mist near floor/mid-height melting into deep warm umber near ceiling
-      const vertGrad = Math.pow(1.0 - v, 1.15);
-      const r = 34 + 126 * vertGrad;
-      const g = 24 + 92 * vertGrad;
-      const b = 15 + 56 * vertGrad;
-      const alpha = horiz * (0.76 + 0.24 * vertGrad);
+      // Warm dusty stone-ochre mist near floor melting smoothly into dusky sepia-charcoal near ceiling (matches S03)
+      const vertGrad = Math.pow(1.0 - v, 0.92);
+      const r = 46 + 114 * vertGrad;
+      const g = 37 + 88 * vertGrad;
+      const b = 28 + 60 * vertGrad;
+      const alpha = horiz * (0.82 + 0.18 * vertGrad);
 
       const idx = (y * size + x) * 4;
       data[idx] = Math.round(r);
@@ -735,14 +736,14 @@ function createRampDepthHaze(): {
 
   // 5 progressive atmospheric depth planes along the lower ramp (FrontSide -> +Z only)
   const layers: Array<{ z: number; opacity: number; tint: number }> = [
-    { z: -15.5, opacity: 0.22, tint: 0xe6c08c },
-    { z: -19.5, opacity: 0.30, tint: 0xd0a46e },
-    { z: -23.0, opacity: 0.42, tint: 0xb08452 },
-    { z: -25.8, opacity: 0.58, tint: 0x86623a },
-    { z: -27.55, opacity: 0.78, tint: 0x5c4228 },
+    { z: -15.5, opacity: 0.14, tint: 0xe6c89e },
+    { z: -19.5, opacity: 0.24, tint: 0xd0b084 },
+    { z: -23.0, opacity: 0.38, tint: 0xb09068 },
+    { z: -25.8, opacity: 0.56, tint: 0x866c4e },
+    { z: -27.55, opacity: 0.80, tint: 0x624e38 },
   ];
 
-  const planeGeo = new THREE.PlaneGeometry(4.56, 4.32);
+  const planeGeo = new THREE.PlaneGeometry(4.66, 4.88);
   disposables.push(planeGeo);
 
   for (let i = 0; i < layers.length; i++) {
@@ -761,7 +762,7 @@ function createRampDepthHaze(): {
 
     const mesh = new THREE.Mesh(planeGeo, mat);
     mesh.name = `ramp_depth_haze_${i}`;
-    mesh.position.set(0, 0.125 * l.z + 2.08, l.z);
+    mesh.position.set(0, 0.125 * l.z + 2.26, l.z);
     mesh.renderOrder = 3;
     mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
     group.add(mesh);
