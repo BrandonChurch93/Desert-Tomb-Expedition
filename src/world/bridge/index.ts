@@ -480,10 +480,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   mat.envMap = envMap;
                   const baseIntensity = 0.04;
                   mat.envMapIntensity = baseIntensity * lastFireFactor;
-                  // Warm-buff weathered ancient limestone/sandstone with world-space block variation & soot mottling
-                  // (breaks up uniform brick-wallpaper repetition while preserving Blender baked normal + ORM detail)
-                  mat.color.setHex(0xb8ab96);
-                  mat.roughness = 0.94;
+                  // Cooler dusty weathered ancient sandstone with strong multi-scale mottling, soot & mineral variation
+                  // (matches S06's dusty rough-hewn sandstone masonry instead of uniform warm-tan brick wallpaper)
+                  mat.color.setHex(0x9a9994);
+                  mat.roughness = 0.96;
                   mat.vertexColors = true;
                   mat.onBeforeCompile = (shader): void => {
                     shader.vertexShader = shader.vertexShader
@@ -519,21 +519,27 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         '#include <map_fragment>',
                         /* glsl */ `
                         #include <map_fragment>
-                        // World-space weathered ashlar sandstone variation & soot streaks (kills uniform brick wallpaper)
+                        // World-space rough-hewn dusty sandstone weathering, soot staining & mineral grain (matches S06)
                         vec2 wallCoord = vec2(vBridgeWorldPos.z + vBridgeWorldPos.x * 0.85, vBridgeWorldPos.y);
                         float rowIdx = floor(wallCoord.y * 2.15);
                         float colIdx = floor(wallCoord.x * 1.15 + mod(rowIdx, 2.0) * 0.47);
                         float blockRand = bkHash21(vec2(colIdx, rowIdx));
-                        float blockTone = 0.78 + blockRand * 0.40;
-                        float macroPatch = bkNoise2(wallCoord * 0.55) * 0.65 + bkNoise2(wallCoord * 1.35) * 0.35;
-                        float grimeStreak = bkNoise2(vec2(wallCoord.x * 2.4, wallCoord.y * 0.32));
-                        float weather = blockTone * (0.76 + macroPatch * 0.42) * (0.86 + grimeStreak * 0.24);
-                        vec3 stoneTint = mix(vec3(0.92, 0.88, 0.82), vec3(1.08, 0.99, 0.86), blockRand);
+                        float blockTone = 0.70 + blockRand * 0.54;
+                        float macroPatch = bkNoise2(wallCoord * 0.42) * 0.58 + bkNoise2(wallCoord * 1.18) * 0.42;
+                        float fineDust = bkNoise2(wallCoord * 3.85);
+                        float grimeStreak = bkNoise2(vec2(wallCoord.x * 2.1, wallCoord.y * 0.28));
+                        // Smoke/soot darkening toward upper vault & damp lower chasm walls
+                        float upperSoot = 1.0 - 0.28 * smoothstep(0.6, 4.2, vBridgeWorldPos.y) * (0.55 + 0.45 * grimeStreak);
+                        float lowerDamp = 1.0 - 0.24 * smoothstep(-1.8, -3.6, vBridgeWorldPos.y) * (0.5 + 0.5 * macroPatch);
+                        float weather = blockTone * (0.68 + macroPatch * 0.52) * (0.82 + grimeStreak * 0.28) * (0.88 + fineDust * 0.24) * upperSoot * lowerDamp;
+                        // Dusty cool-buff to warm-parchment mineral shift
+                        vec3 stoneTint = mix(vec3(0.84, 0.86, 0.88), vec3(1.06, 0.98, 0.86), blockRand * 0.65 + macroPatch * 0.35);
+                        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(1.02, 0.99, 0.94), 0.24 * fineDust);
                         diffuseColor.rgb *= stoneTint * weather;
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v1';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v2';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
