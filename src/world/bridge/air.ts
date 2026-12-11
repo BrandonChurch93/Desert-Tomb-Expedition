@@ -57,31 +57,21 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       + 0.16 * sin(w.x * 1.9 + w.y * 1.1 - t * 1.4142 + uSeed)
       + 0.10 * cos(w.z * 1.7 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
 
-    // Distinguish upper volumetric sun-shafts (y > -2.1) from lower smoky chasm mist (y <= -2.1)
-    float isMist = 1.0 - smoothstep(-2.4, -1.7, vWorldPos.y);
+    // Broad overhead volumetric golden dust shafts streaming down from ceiling vault over the far portal,
+    // sun disc, flanking columns, and softening the stark black open doorway (matching S06)
+    float shaftCoord = (vUv.x - 0.5) * 2.8 + (vUv.y - 0.5) * 0.55;
+    float rays = 0.56
+      + 0.28 * exp(-pow((shaftCoord + 0.58) * 2.7, 2.0))
+      + 0.42 * exp(-pow((shaftCoord - 0.04) * 2.4, 2.0))
+      + 0.26 * exp(-pow((shaftCoord - 0.62) * 2.9, 2.0));
+    float shaftRadial = exp(-dot(centered * vec2(0.92, 0.82), centered * vec2(0.92, 0.82)) * 0.90);
+    float vertGrad = 0.44 + 0.56 * smoothstep(0.06, 0.86, vUv.y);
+    float shape = shaftRadial * rays * vertGrad;
 
-    // Upper diagonal volumetric sun-shafts streaming down from ceiling vault (matching S06)
-    float shaftCoord = (vUv.x - 0.5) * 3.2 + (vUv.y - 0.5) * 0.72;
-    float rays = 0.52
-      + 0.30 * exp(-pow((shaftCoord + 0.55) * 3.1, 2.0))
-      + 0.38 * exp(-pow((shaftCoord - 0.05) * 2.8, 2.0))
-      + 0.26 * exp(-pow((shaftCoord - 0.62) * 3.3, 2.0));
-    float shaftRadial = exp(-dot(centered * vec2(1.05, 0.92), centered * vec2(1.05, 0.92)) * 1.15);
-    float shaftMask = shaftRadial * rays * (0.45 + 0.55 * smoothstep(0.08, 0.88, vUv.y));
-
-    // Lower soft smoky warm-sepia chasm mist drifting across the dark pit
-    float mistBand = exp(-pow(centered.y * 1.15, 2.0)) * exp(-pow(centered.x * 0.78, 2.0));
-    float mistSwirl = 0.62 + 0.38 * sin(w.x * 1.3 + w.z * 0.9 + t * 0.75 + uSeed * 2.1);
-    float mistMask = mistBand * mistSwirl * 0.34;
-
-    float shape = mix(shaftMask, mistMask, isMist);
-
-    // Pale warm-gold dusty light shafts above; cool-sepia smoky haze in the chasm below
-    vec3 shaftLow = vec3(0.96, 0.82, 0.56);
-    vec3 shaftHigh = vec3(1.0, 0.94, 0.78);
-    vec3 shaftCol = mix(shaftLow, shaftHigh, smoothstep(0.18, 0.90, vUv.y));
-    vec3 mistCol = vec3(0.62, 0.54, 0.44);
-    vec3 col = mix(shaftCol, mistCol, isMist);
+    // Warm sunlit dusty gold above, softening to warm amber-sepia atmospheric haze over the doorway
+    vec3 shaftLow = vec3(0.94, 0.78, 0.50);
+    vec3 shaftHigh = vec3(1.0, 0.93, 0.74);
+    vec3 col = mix(shaftLow, shaftHigh, smoothstep(0.16, 0.88, vUv.y));
 
     float alpha = shape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
     if (alpha < 0.002) discard;
@@ -97,18 +87,16 @@ export interface BridgeLitAirRig {
 }
 
 /**
- * Creates a single-draw-call merged atmospheric firelit dust-glow volume hovering above the
- * far gilded doorway and two fire bowls (z in [-64.45, -62.2], y in [-2.6, 3.9]).
+ * Creates a single-draw-call merged atmospheric firelit dust-glow volume streaming down over the
+ * far gilded doorway, sun disc, and flanking columns (z in [-64.35, -62.45], y in [-3.1, 2.4]).
  * Driven solely by the far fire bowls' lit state and flicker (`fires` group, zero constant floor).
  */
 export function createBridgeLitAir(seed: number): BridgeLitAirRig {
-  // Three upper sun-shaft planes + two lower smoky chasm-mist planes merged into one BufferGeometry (1 draw call, 10 triangles)
+  // Three broad overlapping golden dust-shaft planes merged into one BufferGeometry (1 draw call, 6 triangles)
   const planes: Array<{ z: number; y: number; w: number; h: number }> = [
-    { z: -64.35, y: 1.45, w: 3.6, h: 4.8 },
-    { z: -63.45, y: 1.35, w: 3.3, h: 4.5 },
-    { z: -62.45, y: 1.15, w: 2.9, h: 4.0 },
-    { z: -61.80, y: -3.55, w: 4.8, h: 2.1 },
-    { z: -59.20, y: -3.70, w: 4.8, h: 2.0 },
+    { z: -64.35, y: -0.55, w: 4.2, h: 5.8 },
+    { z: -63.45, y: -0.45, w: 3.8, h: 5.5 },
+    { z: -62.45, y: -0.35, w: 3.3, h: 5.0 },
   ];
 
   const positions: number[] = [];
@@ -152,7 +140,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.137 },
       uIntensity: { value: 0 },
-      uOpacity: { value: 0.28 },
+      uOpacity: { value: 0.34 },
     },
     transparent: true,
     depthWrite: false,
