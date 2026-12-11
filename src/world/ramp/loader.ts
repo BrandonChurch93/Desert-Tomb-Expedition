@@ -998,6 +998,55 @@ function createRampSandFeatherStrips(): {
     geo.computeVertexNormals();
     sandGeos.push(geo);
   }
+
+  // Faint contact shadows under the brazier tripod and its three iron feet on the sunlit stone/sand floor
+  // (merged into the same sand-feather draw call, 0 added draw calls, 0 shader cost).
+  {
+    const spots: Array<{ cx: number; cz: number; rx: number; rz: number; uCenter: number; dark: number }> = [
+      { cx: 1.85, cz: -5.26, rx: 0.48, rz: 0.48, uCenter: 0.34, dark: 0.24 }, // broad tripod belly shadow
+      { cx: 2.11, cz: -5.17, rx: 0.14, rz: 0.14, uCenter: 0.44, dark: 0.14 }, // right-front iron foot
+      { cx: 1.64, cz: -5.08, rx: 0.14, rz: 0.14, uCenter: 0.44, dark: 0.14 }, // left-front iron foot
+      { cx: 1.80, cz: -5.53, rx: 0.14, rz: 0.14, uCenter: 0.44, dark: 0.14 }, // rear iron foot
+    ];
+    const segs = 10;
+    const sPos: number[] = [];
+    const sUv: number[] = [];
+    const sCol: number[] = [];
+    const sIdx: number[] = [];
+    let vBase = 0;
+    const sandLift = (x: number, z: number): number => {
+      const tx = Math.max(0, Math.min(1, (x - 0.96) / (xOuter - 0.96)));
+      return 0.014 + 0.052 * tx * tx * (1.0 + 0.16 * Math.sin(z * 0.75 + 4.10));
+    };
+    for (const s of spots) {
+      const cy = 0.125 * s.cz + sandLift(s.cx, s.cz);
+      sPos.push(s.cx, cy, s.cz);
+      sUv.push(s.uCenter, 0.5);
+      sCol.push(s.dark, s.dark * 0.76, s.dark * 0.48);
+      for (let k = 0; k < segs; k++) {
+        const ang = (k / segs) * Math.PI * 2;
+        const px = s.cx + Math.cos(ang) * s.rx;
+        const pz = s.cz + Math.sin(ang) * s.rz;
+        const py = 0.125 * pz + sandLift(px, pz);
+        sPos.push(px, py, pz);
+        sUv.push(0.02, 0.5); // alpha = 0 at rim for silky radial feather
+        sCol.push(s.dark, s.dark * 0.76, s.dark * 0.48);
+      }
+      for (let k = 0; k < segs; k++) {
+        const next = (k + 1) % segs;
+        sIdx.push(vBase, vBase + 1 + next, vBase + 1 + k);
+      }
+      vBase += 1 + segs;
+    }
+    const shadowGeo = new THREE.BufferGeometry();
+    shadowGeo.setAttribute('position', new THREE.Float32BufferAttribute(sPos, 3));
+    shadowGeo.setAttribute('uv', new THREE.Float32BufferAttribute(sUv, 2));
+    shadowGeo.setAttribute('color', new THREE.Float32BufferAttribute(sCol, 3));
+    shadowGeo.setIndex(sIdx);
+    shadowGeo.computeVertexNormals();
+    sandGeos.push(shadowGeo);
+  }
+
   const mergedSandGeo = mergeGeometries(sandGeos, false);
   for (const g of sandGeos) g.dispose();
   if (mergedSandGeo) {
