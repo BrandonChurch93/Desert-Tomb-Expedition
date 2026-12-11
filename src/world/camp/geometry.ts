@@ -867,18 +867,78 @@ export function buildExpeditionTentGeometry(
     });
   }
 
-  // Shadowed tent interior groundsheet & rear shadow curtain (recessed cleanly behind the entrance so barrel is visible)
-  const innerFloor = new THREE.PlaneGeometry(w * 0.88, d * 0.88);
-  innerFloor.rotateX(-Math.PI / 2);
-  interiorParts.push({
-    geometry: innerFloor,
-    matrix: toWorld(makeTransform(0, -halfH + 0.02, -0.05)),
-  });
-  const innerBackWall = new THREE.PlaneGeometry(w * 0.86, wallH * 1.15);
-  interiorParts.push({
-    geometry: innerBackWall,
-    matrix: toWorld(makeTransform(0, -halfH + wallH * 0.58, -halfD + 0.12)),
-  });
+  // Shadowed tent interior woven expedition floor mat & deep recessed shadow pocket (01 / 04)
+  // Vertex-colored so the sunlit doorway threshold reveals a faint dusty woven mat that recedes smoothly into velvety cavern shadow.
+  // All interior liners stay strictly below the eave height (wallH) so they never poke through the sloping A-frame roof.
+  {
+    const matW = w * 0.82;
+    const matD = d * 0.94;
+    const innerFloor = new THREE.PlaneGeometry(matW, matD, 8, 10);
+    innerFloor.rotateX(-Math.PI / 2);
+    const fp = innerFloor.attributes.position as THREE.BufferAttribute;
+    const fCols = new Float32Array(fp.count * 3);
+    for (let i = 0; i < fp.count; i++) {
+      const lx = fp.getX(i);
+      const lz = fp.getZ(i);
+      const u = lx / (matW * 0.5); // -1..1 left..right
+      const v = lz / (matD * 0.5); // -1 (rear) .. +1 (front doorway)
+      // Gentle sand-contour ripple so the woven mat sits naturally on the desert floor
+      fp.setY(i, Math.sin(lx * 3.1 + lz * 2.4) * 0.005);
+      // Depth shadow gradient: warm bounced threshold light near front doorway (+1) -> deep velvety cavern shadow toward rear (-1)
+      const depthLift = smoothstep(-0.45, 0.98, v);
+      const edgeAO = 1 - Math.pow(Math.abs(u), 2.2) * 0.55;
+      // Faint woven desert-rug border & cross-stripe motif on the expedition mat
+      const borderStripe = Math.abs(u) > 0.68 && Math.abs(u) < 0.84 ? 0.72 : 1.0;
+      const weaveStripe = 0.88 + 0.12 * Math.sin(v * Math.PI * 7.0);
+      const shade = (0.032 + 0.34 * depthLift * edgeAO) * borderStripe * weaveStripe;
+      fCols[i * 3] = shade * 1.24;
+      fCols[i * 3 + 1] = shade * 0.86;
+      fCols[i * 3 + 2] = shade * 0.58;
+    }
+    innerFloor.setAttribute('color', new THREE.BufferAttribute(fCols, 3));
+    innerFloor.computeVertexNormals();
+    interiorParts.push({
+      geometry: innerFloor,
+      matrix: toWorld(makeTransform(0, -halfH + 0.026, 0.12)),
+    });
+
+    // Recessed back shadow curtain strictly below eave height (wallH * 0.94) with deep velvety cavern gradient
+    const innerBackWall = new THREE.PlaneGeometry(w * 0.82, wallH * 0.94, 4, 3);
+    const bp = innerBackWall.attributes.position as THREE.BufferAttribute;
+    const bCols = new Float32Array(bp.count * 3);
+    for (let i = 0; i < bp.count; i++) {
+      const yNorm = bp.getY(i) / (wallH * 0.94) + 0.5; // 0 bottom .. 1 top
+      const xAbs = Math.abs(bp.getX(i)) / (w * 0.41);
+      const cavern = (0.008 + 0.012 * (1 - yNorm)) * (1 - xAbs * 0.35);
+      bCols[i * 3] = cavern * 1.10;
+      bCols[i * 3 + 1] = cavern * 0.82;
+      bCols[i * 3 + 2] = cavern * 0.64;
+    }
+    innerBackWall.setAttribute('color', new THREE.BufferAttribute(bCols, 3));
+    interiorParts.push({
+      geometry: innerBackWall,
+      matrix: toWorld(makeTransform(0, -halfH + wallH * 0.47, -halfD + 0.14)),
+    });
+
+    // Soft recessed interior side-shadow baffle tucked strictly below the left eave so the open doorway reads as a deep velvety shadow pocket
+    const innerLeftBaffle = new THREE.PlaneGeometry(d * 0.84, wallH * 0.92, 6, 3);
+    innerLeftBaffle.rotateY(Math.PI / 2);
+    const lp = innerLeftBaffle.attributes.position as THREE.BufferAttribute;
+    const lCols = new Float32Array(lp.count * 3);
+    for (let i = 0; i < lp.count; i++) {
+      const zNorm = (lp.getZ(i) / (d * 0.42)) * 0.5 + 0.5; // 0 rear .. 1 front
+      const yNorm = lp.getY(i) / (wallH * 0.92) + 0.5; // 0 bottom .. 1 top
+      const pocket = (0.006 + 0.016 * smoothstep(0.30, 1.0, zNorm)) * (0.65 + 0.35 * (1 - yNorm));
+      lCols[i * 3] = pocket * 1.12;
+      lCols[i * 3 + 1] = pocket * 0.84;
+      lCols[i * 3 + 2] = pocket * 0.66;
+    }
+    innerLeftBaffle.setAttribute('color', new THREE.BufferAttribute(lCols, 3));
+    interiorParts.push({
+      geometry: innerLeftBaffle,
+      matrix: toWorld(makeTransform(-halfW + 0.14, -halfH + wallH * 0.46, -0.06)),
+    });
+  }
 
   // Wooden ridge pole (gently bowed to match canvas ridge sag), front/rear upright poles, and 4 corner eave poles
   const poleSegs = Math.max(6, Math.floor(cfg.radialSegments * 0.7));

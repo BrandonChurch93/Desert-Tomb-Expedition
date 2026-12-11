@@ -390,9 +390,10 @@ varying vec3 vTentWorldNormal;`,
 
   const tentInterior = new THREE.MeshStandardMaterial({
     name: 'camp_tent_interior',
-    color: 0x0f0a06,
-    roughness: 0.97,
+    color: 0xffffff,
+    roughness: 0.96,
     metalness: 0.0,
+    vertexColors: true,
     side: THREE.DoubleSide,
   });
 
