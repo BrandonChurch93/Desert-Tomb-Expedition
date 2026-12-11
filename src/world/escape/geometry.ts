@@ -537,6 +537,22 @@ function buildFallingCeilingChunks(
     [-1.95, -2.58, -100.2, 0.72, 0.55, 0.70, 0.25, 0.85, -0.52],
   ];
 
+  // Hero mid-air falling starry-ceiling chunks tuned to tumble cleanly through the s12 aisle (SR3 12)
+  const heroFallingChunks: Array<{
+    x: number;
+    z: number;
+    scale: number;
+    phase: number;
+    speed: number;
+    rotX: number;
+    rotY: number;
+    rotZ: number;
+  }> = [
+    { x: -1.15, z: -98.2, scale: 1.48, phase: 0.38, speed: 0.36, rotX: 0.75, rotY: 0.35, rotZ: -0.42 },
+    { x: 0.95, z: -96.2, scale: 1.42, phase: 0.22, speed: 0.34, rotX: 0.92, rotY: -0.45, rotZ: 0.36 },
+    { x: -1.75, z: -96.8, scale: 1.32, phase: 0.56, speed: 0.32, rotX: 0.62, rotY: 0.52, rotZ: -0.58 },
+  ];
+
   const seeds: FallingPieceSeed[] = [];
   for (let i = 0; i < ceilingChunkCount; i++) {
     if (i < restingChunks.length) {
@@ -560,8 +576,30 @@ function buildFallingCeilingChunks(
       });
       continue;
     }
+    const heroIdx = i - restingChunks.length;
+    if (heroIdx < heroFallingChunks.length) {
+      const h = heroFallingChunks[heroIdx];
+      seeds.push({
+        x: h.x,
+        startY: 2.75,
+        endY: -2.56,
+        z: h.z,
+        scaleX: h.scale,
+        scaleY: h.scale * 0.92,
+        scaleZ: h.scale * 0.96,
+        rotX: h.rotX,
+        rotY: h.rotY,
+        rotZ: h.rotZ,
+        spinX: 0.65,
+        spinY: 0.45,
+        spinZ: -0.55,
+        speed: h.speed,
+        phase: h.phase,
+      });
+      continue;
+    }
     const z = zones[i % zones.length];
-    const scale = s.range(0.75, 1.2);
+    const scale = s.range(0.95, 1.42);
     seeds.push({
       x: s.range(z.minX, z.maxX),
       startY: z.ceilY,

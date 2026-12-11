@@ -253,6 +253,8 @@ export const ESCAPE_COURT_BOULDERS: readonly EscapeBoulderSpec[] = [
 
 /** Layered rolling dust & haze sheets across the escape path. */
 export const ESCAPE_DUST_SHEETS: readonly EscapeDustSheetSpec[] = [
+  { id: 'dust_a7_rubble_right', areaId: '7', centre: [1.85, -2.25, -99.6], width: 2.8, height: 1.5, turnYDeg: -18, tiltXDeg: 0, baseOpacity: 0.62, driftSpeed: 0.26 },
+  { id: 'dust_a7_rubble_left', areaId: '7', centre: [-1.55, -2.30, -98.8], width: 2.6, height: 1.4, turnYDeg: 14, tiltXDeg: 0, baseOpacity: 0.54, driftSpeed: 0.24 },
   { id: 'dust_a7_near', areaId: '7', centre: [1.55, -2.05, -96.5], width: 4.4, height: 2.6, turnYDeg: -14, tiltXDeg: 0, baseOpacity: 0.56, driftSpeed: 0.22 },
   { id: 'dust_a7_mid', areaId: '7', centre: [-0.35, -1.65, -88.5], width: 6.2, height: 3.4, turnYDeg: 8, tiltXDeg: 0, baseOpacity: 0.54, driftSpeed: 0.19 },
   { id: 'dust_a7_doorway_haze', areaId: '7', centre: [0.0, -1.35, -73.0], width: 4.8, height: 3.6, turnYDeg: 0, tiltXDeg: 0, baseOpacity: 0.58, driftSpeed: 0.15 },

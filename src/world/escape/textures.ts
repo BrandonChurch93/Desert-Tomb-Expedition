@@ -246,40 +246,40 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
     };
   });
 
-  // 3. Painted ceiling chunk: deep indigo (#0D1B36) + glinting gold stars (#E8B848) + pale plaster fractures
+  // 3. Painted ceiling chunk: rich Egyptian lapis-indigo + crisp gold 5-pt stars + pale limestone fractures
   const starCeilingChunk = buildPbrSet(s, s, 1, 1, (u, v, out) => {
     const edgeDist = Math.min(u, 1 - u, v, 1 - v);
     const chipNoise = fbmTiled(seed, hCeiling ^ 0x22a4e11, u, v, 6);
-    const isPlaster = edgeDist < 0.12 + chipNoise * 0.14;
+    const isPlaster = edgeDist < 0.14 + chipNoise * 0.16;
 
     if (isPlaster) {
-      const pTone = 0.82 + chipNoise * 0.24;
-      out[0] = 192 * pTone;
-      out[1] = 175 * pTone;
-      out[2] = 148 * pTone;
-      return { roughness: 0.93, height: 0.35 + chipNoise * 0.2 };
+      const pTone = 0.85 + chipNoise * 0.22;
+      out[0] = 222 * pTone;
+      out[1] = 206 * pTone;
+      out[2] = 178 * pTone;
+      return { roughness: 0.92, height: 0.35 + chipNoise * 0.2 };
     }
 
-    // 4x4 grid of gold 5-pointed stars on deep indigo
+    // 4x4 grid of bold gold 5-pointed stars on rich lapis indigo
     const gx = (u * 4) % 1 - 0.5;
     const gy = (v * 4) % 1 - 0.5;
     const r = Math.hypot(gx, gy);
     const ang = Math.atan2(gy, gx);
-    const starRadius = 0.13 + 0.06 * Math.cos(ang * 5);
+    const starRadius = 0.17 + 0.08 * Math.cos(ang * 5);
     const isStar = r < starRadius;
 
     if (isStar) {
-      out[0] = 238;
-      out[1] = 188;
-      out[2] = 74;
-      return { roughness: 0.32, height: 0.78 };
+      out[0] = 252;
+      out[1] = 206;
+      out[2] = 86;
+      return { roughness: 0.28, height: 0.82 };
     }
 
-    const blueTone = 0.8 + chipNoise * 0.28;
-    out[0] = 18 * blueTone;
-    out[1] = 35 * blueTone;
-    out[2] = 68 * blueTone;
-    return { roughness: 0.82, height: 0.55 + chipNoise * 0.12 };
+    const blueTone = 0.84 + chipNoise * 0.24;
+    out[0] = 38 * blueTone;
+    out[1] = 68 * blueTone;
+    out[2] = 136 * blueTone;
+    return { roughness: 0.78, height: 0.55 + chipNoise * 0.12 };
   });
 
   // 4. Hammered gold with lapis / carnelian / turquoise scale inlay for toppled kings
