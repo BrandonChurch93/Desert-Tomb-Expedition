@@ -549,36 +549,37 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const fineTooth = fbmTiled(seed, hCliff ^ 0x772c, u, v, 16);
       const microGrit = tiledNoise2D(seed, hCliff ^ 0x51a7, u, v, 48);
 
-      // Crisp tall vertical sandstone buttress fissures (anisotropic integer periods: narrow U, tall V)
-      const vRibA = tiledNoiseAniso(seed, hCliff ^ 0x441b, u, v, 12, 2);
-      const vRibB = tiledNoiseAniso(seed, hCliff ^ 0x62d4, u, v, 24, 3);
+      // Tall vertical sandstone buttress fissures without spotty horizontal repeat (anisotropic integer periods)
+      const vRibA = tiledNoiseAniso(seed, hCliff ^ 0x441b, u, v, 8, 1);
+      const vRibB = tiledNoiseAniso(seed, hCliff ^ 0x62d4, u, v, 18, 2);
       const vCrack =
-        Math.pow(Math.max(0, 1 - vRibA * 2.5), 2.2) * 0.72 +
-        Math.pow(Math.max(0, 1 - vRibB * 2.8), 2.5) * 0.45;
+        Math.pow(Math.max(0, 1 - vRibA * 2.25), 2.1) * 0.56 +
+        Math.pow(Math.max(0, 1 - vRibB * 2.55), 2.4) * 0.36;
 
-      // Crisp, level blocky horizontal sedimentary rock beds (wide U, stepped V — zero wavy wood-grain)
+      // Crisp, level blocky horizontal sedimentary rock beds (wide U, stepped V)
       const bedBroad = tiledNoiseAniso(seed, hCliff ^ 0x91c3, u, v, 2, 10);
-      const bedFine = tiledNoiseAniso(seed, hCliff ^ 0xa41d, u, v, 4, 22);
-      const bedFace = bedBroad * 0.62 + bedFine * 0.38;
+      const bedFine = tiledNoiseAniso(seed, hCliff ^ 0xa41d, u, v, 4, 24);
+      const bedFace = bedBroad * 0.58 + bedFine * 0.42;
       // Sharp chipped bedding-plane crevices broken across vertical columns
       const ledgeShadow =
-        Math.pow(Math.max(0, 1 - bedFine * 2.9), 2.6) * (0.35 + vRibA * 0.65);
+        Math.pow(Math.max(0, 1 - bedFine * 2.75), 2.4) * (0.42 + vRibA * 0.58) +
+        Math.pow(Math.max(0, 1 - bedBroad * 2.6), 2.5) * 0.32;
 
-      // Broad warm ochre / terracotta mineral variation + chiseled block face contrast
-      const warmOchre = macroRock * 0.48 + bedBroad * 0.32 + vRibA * 0.20;
+      // Broad weathered red-brown / dusty sandstone mineral variation + chiseled block face contrast
+      const warmOchre = macroRock * 0.45 + bedBroad * 0.35 + vRibA * 0.20;
       const rockRelief =
-        bedFace * 0.36 +
-        macroRock * 0.24 +
-        vRibA * 0.16 +
+        bedFace * 0.40 +
+        macroRock * 0.22 +
+        vRibA * 0.14 +
         fineTooth * 0.16 +
         microGrit * 0.08;
-      const crevice = Math.min(1, vCrack * 0.78 + ledgeShadow * 0.68);
+      const crevice = Math.min(1, vCrack * 0.70 + ledgeShadow * 0.78);
 
-      // S01 palette: sunlit warm terracotta & pale peach-ochre sandstone faces with crisp dark umber crevices
-      const shade = (0.72 + rockRelief * 0.38 + (microGrit - 0.5) * 0.14) * (1 - crevice * 0.60);
-      out[0] = (208 + warmOchre * 40) * shade;
-      out[1] = (135 + warmOchre * 38) * shade;
-      out[2] = (92 + warmOchre * 28) * shade;
+      // S01 palette: deeper weathered red-brown / dusty terracotta-umber sandstone (less orange saturation so golden sunbeams & haze pop)
+      const shade = (0.64 + rockRelief * 0.42 + (microGrit - 0.5) * 0.14) * (1 - crevice * 0.64);
+      out[0] = (172 + warmOchre * 36) * shade;
+      out[1] = (122 + warmOchre * 30) * shade;
+      out[2] = (94 + warmOchre * 24) * shade;
 
       return {
         roughness: 0.90 + crevice * 0.08 + (1 - fineTooth) * 0.04,
