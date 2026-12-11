@@ -134,20 +134,23 @@ vRockWorldNormal = normalize(mat3(modelMatrix) * normal);`,
       );
 
     const outerContrastGlsl = isOuterCanyon
-      ? `  // S02 slot-canyon contrast: deep charcoal-umber shadowed foreground walls with crisp golden-sandstone lit rim
-  float courtProx = smoothstep(13.8, 5.4, wz);
-  float rimAngle = clamp(-nrm.z * 0.82 + nrm.y * 0.38 + (1.0 - abs(nrm.x)) * 0.32, 0.0, 1.0);
-  float mouthRim = smoothstep(12.2, 7.8, wz) * smoothstep(3.6, 6.4, wz) * clamp(-nrm.z * 0.9 + 0.35, 0.0, 1.0);
-  float rimLight = clamp(courtProx * (0.14 + rimAngle * 0.88) + mouthRim * 0.65, 0.0, 1.0);
-  float lipCatch = clamp(shelfLip * (0.30 + courtProx * 0.70) + max(0.0, bumpSlope) * 0.50, 0.0, 1.0);
-  vec3 shadowTone = vec3(0.24, 0.18, 0.16);
-  vec3 bounceTone = vec3(1.10, 0.78, 0.52);
-  vec3 rimHighlight = vec3(1.85, 1.32, 0.82) * pow(rimLight, 1.65) * (0.30 + lipCatch * 0.70);
-  vec3 rockShade = mix(shadowTone, bounceTone, rimLight) + rimHighlight * 0.52;
+      ? `  // S02 slot-canyon contrast: deep silhouetted dark-brown framing walls with crisp sunlit sandstone rim at court mouth
+  float courtProx = smoothstep(13.2, 4.6, wz);
+  float rimAngle = clamp(-nrm.z * 0.85 + nrm.y * 0.34 + (1.0 - abs(nrm.x)) * 0.25, 0.0, 1.0);
+  float mouthRim = smoothstep(10.8, 6.2, wz) * smoothstep(3.2, 5.4, wz) * clamp(-nrm.z * 0.92 + 0.22, 0.0, 1.0);
+  float rimLight = clamp(courtProx * (0.08 + rimAngle * 0.78) + mouthRim * 0.45, 0.0, 1.0);
+  float lipCatch = clamp(shelfLip * (0.28 + courtProx * 0.72) + max(0.0, bumpSlope) * 0.48, 0.0, 1.0);
+  vec3 shadowTone = vec3(0.15, 0.12, 0.11);
+  vec3 bounceTone = vec3(0.56, 0.45, 0.38);
+  vec3 rimHighlight = vec3(1.18, 0.94, 0.70) * pow(rimLight, 2.05) * (0.25 + lipCatch * 0.75);
+  vec3 rockShade = mix(shadowTone, bounceTone, rimLight) + rimHighlight * 0.48;
   gl_FragColor.rgb = gl_FragColor.rgb * strataHue * rockShade * detailMod;`
-      : `  // Sunlit stratified court & back cliffs with crisp fracture shadows and warm ochre bedding
+      : `  // Sunlit stratified desert sandstone court cliffs darkening naturally toward the shadowed canyon mouth
   float cliffRim = clamp(max(0.0, nrm.y) * 0.55 + shelfLip * 0.45, 0.0, 1.0);
-  vec3 cliffLight = mix(vec3(0.86, 0.74, 0.62), vec3(1.24, 1.02, 0.78), cliffRim);
+  float mouthShade = smoothstep(6.2, 2.2, wz);
+  vec3 cliffShadow = mix(vec3(0.24, 0.19, 0.17), vec3(0.60, 0.50, 0.43), mouthShade);
+  vec3 cliffSun = mix(vec3(0.52, 0.42, 0.35), vec3(0.98, 0.84, 0.68), mouthShade);
+  vec3 cliffLight = mix(cliffShadow, cliffSun, cliffRim);
   gl_FragColor.rgb = gl_FragColor.rgb * strataHue * cliffLight * detailMod;`;
 
     shader.fragmentShader = shader.fragmentShader
@@ -201,10 +204,10 @@ float frontRockNoise(vec2 p) {
   float rockH = shelfA * 0.46 + shelfB * 0.30 + nGrit * 0.24 - undercut * 0.24;
   float bumpSlope = clamp((dFdy(rockH) * 24.0 - dFdx(rockH) * sign(wx + 0.001) * 16.0), -0.90, 0.98);
 
-  // Natural desert sandstone palette (muted umber-ironstone, dusty terracotta, warm ochre ledges)
-  vec3 umberBed = vec3(0.56, 0.43, 0.36);
-  vec3 sandstoneBed = vec3(0.96, 0.71, 0.50);
-  vec3 ochreBed = vec3(1.22, 0.94, 0.68);
+  // Natural desaturated desert sandstone palette (dark umber-brown, muted tan-sandstone, dusty ochre ledges — SR2 02)
+  vec3 umberBed = vec3(0.46, 0.39, 0.36);
+  vec3 sandstoneBed = vec3(0.76, 0.63, 0.52);
+  vec3 ochreBed = vec3(0.98, 0.84, 0.68);
   vec3 strataHue = mix(umberBed, sandstoneBed, shelfA);
   strataHue = mix(strataHue, ochreBed, shelfB * (0.42 + shelfA * 0.58));
 
@@ -260,14 +263,14 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
   // and render pixel-sharp world-space sedimentary bedding strata (no blurry 128x128 wall maps)
   const layeredRedCliff = new THREE.MeshBasicMaterial({
     name: 'front_layered_red_cliff',
-    color: 0xd09468,
+    color: 0xc8b29c,
     vertexColors: true,
   });
 
   // Deep shadowed slot-canyon walls use vertexColors + pixel-sharp world-space rock relief (no blurry map)
   const canyonRock = new THREE.MeshBasicMaterial({
     name: 'front_canyon_rock',
-    color: 0xba845e,
+    color: 0xb49c88,
     vertexColors: true,
   });
 
