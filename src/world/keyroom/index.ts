@@ -398,13 +398,25 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const vy = pos.getY(i);
                       const vz = pos.getZ(i);
 
-                      // Vertical room corner grime & ambient occlusion
+                      // Vertical room corner grime, ceiling shadow, and floor-to-wall / pedestal-base contact shadow
                       const dxWall = Math.min(Math.abs(vx - xMin), Math.abs(vx - xMax));
                       const dzWall = Math.min(Math.abs(vz - zMin), Math.abs(vz - zMax));
                       const cornerProx = Math.max(0, 1 - dxWall / 0.85) * Math.max(0, 1 - dzWall / 0.85);
                       const ceilProx = Math.max(0, 1 - Math.abs(vy - ceilingY) / 0.65);
-                      const floorProx = Math.max(0, 1 - Math.abs(vy - floorY) / 0.50);
-                      let shade = 1.0 - cornerProx * 0.34 - ceilProx * 0.24 - floorProx * 0.16;
+                      const floorProx = Math.max(0, 1 - Math.abs(vy - floorY) / 0.58);
+                      const wallEdgeProx = Math.max(
+                        Math.max(0, 1 - dxWall / 0.68),
+                        Math.max(0, 1 - dzWall / 0.68),
+                      );
+                      const floorWallContact = floorProx * wallEdgeProx;
+
+                      const pdx = Math.max(0, Math.abs(vx - KEYROOM_PEDESTAL.center[0]) - KEYROOM_PEDESTAL.size[0] * 0.5);
+                      const pdz = Math.max(0, Math.abs(vz - KEYROOM_PEDESTAL.center[2]) - KEYROOM_PEDESTAL.size[2] * 0.5);
+                      const pedFloorContact = floorProx * Math.max(0, 1 - Math.hypot(pdx, pdz) / 0.68);
+
+                      let shade = (1.0 - cornerProx * 0.34 - ceilProx * 0.24)
+                        * (1.0 - floorWallContact * 0.62)
+                        * (1.0 - pedFloorContact * 0.54);
 
                       // Charcoal soot plumes rising directly above each wall torch sconce
                       for (let t = 0; t < KEYROOM_TORCHES.length; t++) {
@@ -421,7 +433,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         }
                       }
 
-                      shade = Math.max(0.32, Math.min(1.0, shade));
+                      shade = Math.max(0.18, Math.min(1.0, shade));
                       col.setXYZ(i, origCol.getX(i) * shade, origCol.getY(i) * shade, origCol.getZ(i) * shade);
                     }
                     col.needsUpdate = true;
