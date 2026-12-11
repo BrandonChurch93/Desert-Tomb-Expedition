@@ -12,7 +12,7 @@
   "triangles": 20668,
   "drawCalls": 2,
   "glbMb": 0.645,
-  "textureMb": 18.411
+  "textureMb": 17.995
  },
  "assets": [
   {
@@ -92,26 +92,26 @@
     "albedo": {
      "file": "treasury_albedo.png",
      "px": 2048,
-     "bytes": 1947517,
-     "mb": 1.948,
-     "sha256": "81d4bbbaedbd6072e4d03680a607e2cb4b286141bb0221a6cc253cfb6e187d5b"
+     "bytes": 2124836,
+     "mb": 2.125,
+     "sha256": "561f1071149907ec7c38b1ab51a82b764f2cbe776f27d1abef093889060b50ee"
     },
     "normal": {
      "file": "treasury_normal.png",
      "px": 2048,
-     "bytes": 4359191,
-     "mb": 4.359,
-     "sha256": "3aef0997a8e4db1a1d78f5fba6ce71692a85276b97dab443da1671b21726dc2b"
+     "bytes": 3518733,
+     "mb": 3.519,
+     "sha256": "9e58c84e0242a3f6384efbb8620e6d5b0fbe235f684c649882310c323ae619d4"
     },
     "orm": {
      "file": "treasury_orm.png",
      "px": 2048,
-     "bytes": 2335998,
-     "mb": 2.336,
-     "sha256": "503700a703d90160b2f3eca180794dbcbec5ce2f1eaac7d0b4c6554b6d741c6c"
+     "bytes": 2583217,
+     "mb": 2.583,
+     "sha256": "5f1f1920ae94a4f6169ad17067dca29a39172ad445c4a6d2eb179873b854cded"
     }
    },
-   "textureMb": 8.643,
+   "textureMb": 8.227,
    "emissive": false,
    "emissiveNote": "matte stone and wood, bronze and gold leaf: no emissive map; the sconce flame and its light stay the runtime unit's",
    "replaces": [
