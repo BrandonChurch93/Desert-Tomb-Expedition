@@ -215,6 +215,7 @@ export function createTreasuryMaterials(
         `#include <map_fragment>
         vec2 gP = vGossUv * 2.0 - 1.0;
         float gR2 = dot(gP, gP);
+        if (gR2 > 0.88) discard;
         // Domain-warped organic gossamer filaments + soft dusty gauze (power-free squaring for lean software WebGL)
         vec2 wP = gP + vec2(sin(gP.y * 4.7 + gP.x * 2.3), cos(gP.x * 5.3 - gP.y * 3.1)) * 0.24;
         float patchMask = clamp(0.35 + 0.65 * sin(wP.x * 3.6 - wP.y * 2.8 + sin(wP.y * 5.1)), 0.0, 1.0);
@@ -229,7 +230,7 @@ export function createTreasuryMaterials(
         diffuseColor.a *= clamp((silk + gauze) * edgeFade, 0.0, 1.0);`,
       );
   };
-  cobweb.customProgramCacheKey = () => 'treasury-gossamer-web-v5';
+  cobweb.customProgramCacheKey = () => 'treasury-gossamer-web-v6';
 
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({

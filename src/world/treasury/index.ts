@@ -251,14 +251,26 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     applySconceState(lastTime);
   };
 
+  const chestClothMesh = built.meshes.find((m) => m.name === 'treasury_chest_lining_cloth') ?? null;
+  let chestOpenProgress = -1;
+  let isJewelTaken = false;
+  const syncChestInteriorVisibility = (): void => {
+    const interiorVisible = chestOpenProgress !== 0;
+    if (chestClothMesh) chestClothMesh.visible = interiorVisible;
+    for (const m of built.jewelMeshes) m.visible = interiorVisible && !isJewelTaken;
+  };
+
   const setChestOpen = (openProgress: number): void => {
     const clamped = Math.max(0, Math.min(1, openProgress));
+    chestOpenProgress = clamped;
     // Tips lid back up to 100 degrees around rear +x hinge
     built.heroChestLidPivot.rotation.z = -clamped * 100 * DEG2RAD;
+    syncChestInteriorVisibility();
   };
 
   const setJewelTaken = (taken: boolean): void => {
-    for (const m of built.jewelMeshes) m.visible = !taken;
+    isJewelTaken = taken;
+    syncChestInteriorVisibility();
   };
 
   const setWallBrushed = (brushed: boolean): void => {
