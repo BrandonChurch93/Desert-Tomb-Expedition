@@ -1437,8 +1437,8 @@ export function buildTreasuryGeometry(
   );
   meshes.push(flameCoreMesh, flameOuterMesh);
 
-  // 13. Floating dust motes (InstancedMesh) hanging in firelight
-  const moteGeom = createSoftMoteGeometry(0.01);
+  // 13. Floating dust motes (InstancedMesh) hanging in firelight — fine motes, not bokeh discs
+  const moteGeom = createSoftMoteGeometry(0.0042);
   disposables.push(moteGeom);
   const dustMotesMesh = tagMesh(
     new THREE.InstancedMesh(moteGeom, materials.dustMote, cfg.dustMoteCount),
@@ -1449,10 +1449,10 @@ export function buildTreasuryGeometry(
   const moteRng = rng.fresh('treasury.dust_motes');
   const tmpM = new THREE.Matrix4();
   for (let i = 0; i < cfg.dustMoteCount; i++) {
-    const baseX = moteRng.range(TREASURY_BOUNDS.min[0] + 0.3, TREASURY_BOUNDS.max[0] - 0.5);
-    const baseY = moteRng.range(floorLevel + 0.25, ceilingLevel - 0.25);
+    const baseX = moteRng.range(TREASURY_BOUNDS.min[0] + 0.55, TREASURY_BOUNDS.max[0] - 0.5);
+    const baseY = moteRng.range(floorLevel + 0.25, ceilingLevel - 0.40);
     const baseZ = moteRng.range(TREASURY_BOUNDS.min[2] + 0.3, TREASURY_BOUNDS.max[2] - 0.3);
-    const size = moteRng.range(0.65, 1.5);
+    const size = moteRng.range(0.45, 0.95);
     dustMoteSeeds.push({
       baseX,
       baseY,

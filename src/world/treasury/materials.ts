@@ -230,9 +230,9 @@ export function createTreasuryMaterials(
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'treasury_dust_mote',
-      color: 0xf2d6a2,
+      color: 0xd4a45e,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.24,
       depthWrite: false,
     }),
   );
