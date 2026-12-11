@@ -269,12 +269,12 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     polygonOffsetUnits: -1,
   });
 
-  // Procedural 128x128 RGBA corner cobweb texture (radial silk spokes + sagging catenary spiral threads, zero hard card edges)
-  const webTexSize = 128;
+  // Procedural 256x256 RGBA corner cobweb drape texture (delicate tattered tomb silk anchored at top-left u=0, v=1 draping down to the floor)
+  const webTexSize = 256;
   const webTexData = new Uint8Array(webTexSize * webTexSize * 4);
   for (let py = 0; py < webTexSize; py++) {
-    // v = 1 at top (trough lip / plinth anchor), v = 0 at bottom (floor)
-    const v = 1.0 - (py + 0.5) / webTexSize;
+    // DataTexture has flipY=false: py=0 is v=0 (floor), py=webTexSize-1 is v=1 (trough lip / upper anchor)
+    const v = (py + 0.5) / webTexSize;
     for (let px = 0; px < webTexSize; px++) {
       // u = 0 at anchor edge (trough wall), u = 1 at aisle-side edge
       const u = (px + 0.5) / webTexSize;
@@ -283,31 +283,43 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       const dy = 1.0 - v;
       const r = Math.hypot(dx, dy);
       const ang = Math.atan2(dy, dx); // 0..PI/2 inside quadrant
-      // Soft triangular corner silhouette with organic torn fringe (zero rectangular border)
-      const fringe = 0.08 * Math.sin(ang * 7.0 + 0.4) + 0.05 * Math.cos(ang * 13.0 - 0.8);
-      const maxR = 0.90 + fringe;
-      const edgeMask = r < maxR ? Math.pow(1.0 - Math.max(0, (r - 0.45) / (maxR - 0.45)), 1.6) : 0.0;
-      const borderFade = Math.min(1, u / 0.06) * Math.min(1, (1 - u) / 0.10) * Math.min(1, v / 0.08) * Math.min(1, (1 - v) / 0.06);
-      // 9 radial spokes fanning from corner
-      const spokePhase = (ang / (Math.PI * 0.5)) * 8.0;
+
+      // Organic concave torn drape silhouette (hangs from trough lip/wall corner down toward the floor)
+      const catenaryCut =
+        0.94 - 0.14 * Math.sin(ang * 2.0) + 0.05 * Math.sin(ang * 6.0 + 0.5) + 0.03 * Math.cos(ang * 11.0 - 0.7);
+      const edgeMask = r < catenaryCut ? Math.pow(1.0 - Math.max(0, (r - 0.30) / (catenaryCut - 0.30)), 1.35) : 0.0;
+      const borderFade =
+        Math.min(1, u / 0.03) *
+        Math.min(1, (1 - u) / 0.09) *
+        Math.min(1, v / 0.08) *
+        Math.min(1, (1 - v) / 0.03);
+
+      // Fine irregular radial silk spokes fanning from upper-left anchor
+      const wobble = 0.022 * Math.sin(r * 17.0 + ang * 4.0) + 0.012 * Math.cos(r * 9.0 - ang * 7.0);
+      const spokePhase = ((ang + wobble) / (Math.PI * 0.5)) * 7.5;
       const spokeDist = Math.abs(spokePhase - Math.round(spokePhase));
-      const spokeW = 0.055 / Math.max(0.18, r);
+      const spokeW = 0.052 / Math.max(0.24, r);
       const spoke = Math.max(0, 1.0 - spokeDist / spokeW);
-      // Concentric sagging catenary rings between spokes
-      const sag = 0.032 * Math.sin(spokePhase * Math.PI) * Math.sin(spokePhase * Math.PI);
+
+      // Delicate sagging catenary cross-threads with organic breaks/gaps
+      const sag = 0.048 * Math.sin(spokePhase * Math.PI) * Math.sin(spokePhase * Math.PI);
       const ringCoord = (r + sag) * 11.5;
       const ringDist = Math.abs(ringCoord - Math.round(ringCoord));
-      const ring = r > 0.10 && r < maxR ? Math.max(0, 1.0 - ringDist / 0.14) : 0.0;
-      // Soft dusty silk haze concentrated near the tight corner anchor
-      const cornerHaze = Math.exp(-r * 3.4) * 0.34;
+      const tearMask = 0.52 + 0.48 * Math.sin(ang * 9.0 + r * 11.0) * Math.cos(ang * 5.0 - r * 7.0);
+      const ring = r > 0.08 && r < catenaryCut ? Math.max(0, 1.0 - ringDist / 0.145) * Math.max(0.32, tearMask) : 0.0;
+
+      // Gossamer dusty silk veil concentrated near the tight upper corner and wispy lower folds
+      const veilWave = 0.5 + 0.5 * Math.sin(u * 13.0 + v * 11.0) * Math.cos(u * 7.0 - v * 15.0);
+      const cornerHaze = (Math.exp(-r * 2.4) * 0.52 + Math.exp(-r * 1.35) * veilWave * 0.24) * edgeMask;
+
       const grainHash = Math.sin(px * 127.1 + py * 311.7) * 43758.5453;
       const grain = 0.82 + 0.36 * (grainHash - Math.floor(grainHash));
-      const strand = Math.min(1.0, Math.max(spoke * 0.92, ring * 0.78) * grain + cornerHaze);
-      const alpha = Math.max(0, Math.min(255, Math.round(strand * edgeMask * borderFade * 235)));
+      const strand = Math.min(1.0, Math.max(spoke * 0.94, ring * 0.80) * grain + cornerHaze);
+      const alpha = Math.max(0, Math.min(255, Math.round(strand * edgeMask * borderFade * 242)));
       const idx = (py * webTexSize + px) * 4;
-      webTexData[idx] = 242;
-      webTexData[idx + 1] = 232;
-      webTexData[idx + 2] = 214;
+      webTexData[idx] = 248;
+      webTexData[idx + 1] = 242;
+      webTexData[idx + 2] = 232;
       webTexData[idx + 3] = alpha;
     }
   }
@@ -323,9 +335,11 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   const cobweb = new THREE.MeshLambertMaterial({
     name: 'pillars_cobweb',
     map: cobwebMap,
-    color: 0xf4ead8,
+    color: 0xf7efe2,
+    emissive: 0xd8cbb6,
+    emissiveIntensity: 0.34,
     transparent: true,
-    opacity: 0.78,
+    opacity: 0.84,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
