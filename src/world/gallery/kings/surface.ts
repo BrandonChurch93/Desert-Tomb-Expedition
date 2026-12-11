@@ -92,6 +92,12 @@ export interface KingSurfaceTune {
   readonly blueTint?: readonly [number, number, number];
   /** Per-king multiplier on `KING_SATIN.outSaturation` (a king the bright torch washes toward beige). */
   readonly saturation: number;
+  /**
+   * Optional per-king warm-vs-cool metallic patina multiplier applied on top of `KING_SATIN.warmTint` (linear RGB)
+   * so mid-row and receding colonnade kings read as distinct antique alloys (rose-copper gold vs pale electrum)
+   * instead of identical brass.
+   */
+  readonly metalTint?: readonly [number, number, number];
 }
 
 export const KING_TUNE_DEFAULT: KingSurfaceTune = {
@@ -111,14 +117,18 @@ export const KING_TUNE_DEFAULT: KingSurfaceTune = {
 export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // round 5: bolder blue zigzag (more saturation, more gain) and more contrast in the hammered gold
   // quality3 trial 1: deeper metallic contrast so King 6 holds rich burnished gold beside the Bay 2 torch
-  left_2: { exposure: 0.36, enamelSaturation: 2.2, enamelGain: 1.2, enamelRoughnessCap: 0.3, contrast: 1.65, blueLift: 1, saturation: 1.5 },
+  // quality3 trial 24: warm rose-coppery antique gold patina for mid-row warm-vs-cool colonnade differentiation
+  left_2: { exposure: 0.36, enamelSaturation: 2.2, enamelGain: 1.2, enamelRoughnessCap: 0.3, contrast: 1.65, blueLift: 1, saturation: 1.5, metalTint: [1.16, 0.93, 0.76] },
   // quality3 trial 1: pull King 3 down from pale butter-yellow to hammered burnished gold with deeper shadow contrast
-  left_3: { exposure: 0.28, enamelSaturation: 1.55, enamelGain: 0.78, enamelRoughnessCap: 0.38, contrast: 1.48, blueLift: 0.5, saturation: 1.35 },
+  // quality3 trial 24: cool aged electrum-bronze patina to alternate against left_2 and right_3
+  left_3: { exposure: 0.28, enamelSaturation: 1.55, enamelGain: 0.78, enamelRoughnessCap: 0.38, contrast: 1.48, blueLift: 0.5, saturation: 1.35, metalTint: [0.87, 1.06, 1.24] },
   // quality3 trial 1: King 4 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
-  left_4: { exposure: 0.24, enamelSaturation: 1.4, enamelGain: 0.72, enamelRoughnessCap: 0.42, contrast: 1.48, blueLift: 0.5, saturation: 1.38 },
+  // quality3 trial 24: warm deep burnished copper-gold patina
+  left_4: { exposure: 0.24, enamelSaturation: 1.4, enamelGain: 0.72, enamelRoughnessCap: 0.42, contrast: 1.48, blueLift: 0.5, saturation: 1.38, metalTint: [1.18, 0.91, 0.74] },
   // quality3 trial 1: richer dark-to-bright antique gold depth on King 7 (right 1)
   right_1: { exposure: 0.86, enamelSaturation: 1.35, enamelGain: 0.82, enamelRoughnessCap: 0.42, contrast: 1.22, blueLift: 0.5, saturation: 1.15 },
   // quality3 trial 5: cracked matte carved lapis stone robe (less glossy lacquer) and richer antique-gold face/collar on King 8
+  // quality3 trial 24: warm burnished royal gold patina contrasting against King 8's cobalt-lapis robe and right_2's cool electrum
   right_3: {
     exposure: 0.36,
     enamelSaturation: 1.45,
@@ -128,12 +138,14 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
     blueLift: 0.55,
     blueTint: [0.38, 0.68, 1.32],
     saturation: 1.22,
+    metalTint: [1.14, 0.96, 0.8],
   },
   // quality3 trial 1: King 5 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
-  right_4: { exposure: 0.24, enamelSaturation: 1.55, enamelGain: 0.75, enamelRoughnessCap: 0.35, contrast: 1.45, blueLift: 0.7, saturation: 1.38 },
+  // quality3 trial 24: cool tarnished electrum patina opposite left_4's warm copper-gold
+  right_4: { exposure: 0.24, enamelSaturation: 1.55, enamelGain: 0.75, enamelRoughnessCap: 0.35, contrast: 1.45, blueLift: 0.7, saturation: 1.38, metalTint: [0.84, 1.08, 1.3] },
   // quality3 trial 18: far-bay King 5 (left_6, unlit bay 6) sits in shadow without bay-4's 4 lit torches;
   // lift its indirect dark-gold reflection (still zero emissive, zero new lights) so crown, face, collar, and wrap read as dark burnished gold in shadow.
-  left_6: { exposure: 1.15, enamelSaturation: 1.35, enamelGain: 0.88, enamelRoughnessCap: 0.38, contrast: 0.86, blueLift: 0.7, saturation: 1.15 },
+  left_6: { exposure: 1.15, enamelSaturation: 1.35, enamelGain: 0.88, enamelRoughnessCap: 0.38, contrast: 0.86, blueLift: 0.7, saturation: 1.15, metalTint: [0.84, 1.08, 1.3] },
 };
 
 /**
@@ -150,6 +162,7 @@ const KING_TUNE_RIGHT_2: KingSurfaceTune = {
   blueLift: 1,
   blueTint: [0.28, 0.55, 0.8],
   saturation: 1.12,
+  metalTint: [0.85, 1.08, 1.28],
 };
 
 /** Far-bay clones (bays 5..8) inherit the calibrated surface tune of their source king slot. */
@@ -181,13 +194,18 @@ export function applyKingSatinGold(
 ): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.() ?? material.type;
-  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? [])].join('_');
+  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? [])].join('_');
   material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r8`;
   material.userData.kingSatin = KING_SATIN;
   material.userData.kingTune = tune;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile.call(material, shader, renderer);
-    const t = KING_SATIN.warmTint;
+    const mt = tune.metalTint ?? [1, 1, 1];
+    const t = [
+      KING_SATIN.warmTint[0] * mt[0],
+      KING_SATIN.warmTint[1] * mt[1],
+      KING_SATIN.warmTint[2] * mt[2],
+    ] as const;
     const lp = tune.blueTint ?? KING_SATIN.lapisLift;
     shader.fragmentShader = shader.fragmentShader
       .replace(
