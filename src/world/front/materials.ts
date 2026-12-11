@@ -67,8 +67,17 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
                     * (1.0 - hairCrack - chipPit - jointCreviceAO);
     stoneMod *= mix(clamp(slabShade, 0.56, 1.18), 1.06, sandDust * 0.56);
   } else if (vFrontSand > 0.5) {
-    float wavePhase = wz * 15.5 + wx * 2.1 + sin(wx * 1.65 + wz * 0.85) * 1.75;
-    ripple = sin(wavePhase);
+    // Authentic wind-blown desert sand ripples: bifurcating crests, asymmetric lee/windward profile, and wind-scoured smooth patches
+    float nDrift = frontStoneNoise(vec2(wx * 0.85 + 3.1, wz * 0.62 - 1.7));
+    float warpA = sin(wx * 1.35 + wz * 0.65 + nDrift * 3.4) * 1.85 + cos(wx * 2.75 - wz * 0.42) * 0.65;
+    float p1 = wz * 13.8 + wx * 2.35 + warpA;
+    // Asymmetric aeolian ripple (steeper shadowed slip-face, gentler windward slope)
+    float rMain = sin(p1 + 0.36 * sin(p1));
+    // Secondary cross-wind ripple set creates natural Y-forks and broken crests
+    float p2 = wz * 18.4 - wx * 3.15 + nDrift * 4.2;
+    float rFork = sin(p2 + 0.28 * sin(p2));
+    float patchFade = clamp(0.45 + nDrift * 0.75 + sin(wx * 0.9 - wz * 0.55) * 0.28, 0.22, 1.15);
+    ripple = (rMain * 0.68 + rFork * 0.32) * patchFade;
     if (wz > 3.2 && wz < 7.2) {
       // Grounding contact shadows on the court sand tightly hugging the visible foreground framing boulders
       vec2 b0 = (vec2(wx, wz) - vec2(-1.58, 3.88)) / vec2(0.42, 0.34);
