@@ -8,7 +8,7 @@ import type { EscapeTextureAtlas } from './textures';
 export interface EscapeMaterials {
   readonly desertSandFlood: THREE.MeshStandardMaterial;
   readonly desertSandCone: THREE.MeshStandardMaterial;
-  readonly sandCurtain: THREE.MeshStandardMaterial;
+  readonly sandCurtain: THREE.MeshLambertMaterial;
   readonly crackedSandstone: THREE.MeshStandardMaterial;
   readonly brokenLintel: THREE.MeshStandardMaterial;
   readonly starCeilingChunk: THREE.MeshStandardMaterial;
@@ -45,12 +45,10 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
     metalness: 0.0,
   });
 
-  const sandCurtain = new THREE.MeshStandardMaterial({
+  const sandCurtain = new THREE.MeshLambertMaterial({
     name: 'escape_sand_curtain',
     map: atlas.sandCurtain,
     color: 0xe8cc9c,
-    roughness: 0.9,
-    metalness: 0.0,
     transparent: true,
     opacity: 0.68,
     side: THREE.DoubleSide,

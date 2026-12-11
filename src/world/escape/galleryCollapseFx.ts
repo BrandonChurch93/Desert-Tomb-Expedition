@@ -202,6 +202,120 @@ function buildMergedWallGlowGeometry(): THREE.BufferGeometry {
   return geo;
 }
 
+/**
+ * Builds a single lightweight merged mesh of the 5 cracked sandstone foreground
+ * flagstones and 5 small limestone pebbles embedded in the Area 7 sand strip
+ * (z = -102.9..-101.4) using ~120 triangles total instead of 10x 748-tri hero
+ * blocks, preserving the Trial 19 s12 foreground look at a fraction of the PBR cost.
+ */
+function buildForegroundFlagstonesGeometry(): THREE.BufferGeometry {
+  const specs: Array<[number, number, number, number, number, number, number, number, number]> = [
+    // 5 foreground cracked flagstones half-buried in the sand strip
+    [-1.42, -2.742, -102.6, 1.16, 0.085, 0.88, 0.06, 0.24, -0.05],
+    [-0.08, -2.746, -102.5, 1.24, 0.080, 0.84, -0.05, -0.14, 0.04],
+    [1.48, -2.740, -102.5, 1.12, 0.085, 0.86, 0.05, 0.31, -0.06],
+    [-0.78, -2.744, -101.5, 1.06, 0.080, 0.80, -0.04, -0.26, 0.05],
+    [0.86, -2.743, -101.4, 1.02, 0.080, 0.82, 0.05, 0.18, -0.05],
+    // 5 small angular limestone rubble pebbles tucked into the foreground sand
+    [-2.05, -2.705, -102.2, 0.24, 0.18, 0.20, 0.42, 0.85, -0.36],
+    [-0.74, -2.710, -102.9, 0.20, 0.15, 0.18, -0.38, 1.25, 0.32],
+    [0.68, -2.708, -102.8, 0.22, 0.16, 0.19, 0.35, -0.90, 0.28],
+    [2.08, -2.700, -101.9, 0.26, 0.18, 0.22, -0.44, 0.55, -0.34],
+    [0.22, -2.712, -101.8, 0.18, 0.14, 0.17, 0.30, -1.35, -0.28],
+  ];
+
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const mat = new THREE.Matrix4();
+  const quat = new THREE.Quaternion();
+  const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+  const pos = new THREE.Vector3();
+  const scl = new THREE.Vector3();
+  const v = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  const nMat = new THREE.Matrix3();
+
+  for (let i = 0; i < specs.length; i++) {
+    const [x, y, z, sx, sy, sz, rx, ry, rz] = specs[i];
+    const baseGeo = i < 5 ? new THREE.BoxGeometry(1, 1, 1) : new THREE.DodecahedronGeometry(0.55, 0);
+    const nonIdx = baseGeo.index ? baseGeo.toNonIndexed() : baseGeo;
+    const pAttr = nonIdx.getAttribute('position');
+    const nAttr = nonIdx.getAttribute('normal');
+    const uvAttr = nonIdx.getAttribute('uv');
+    euler.set(rx, ry, rz);
+    quat.setFromEuler(euler);
+    pos.set(x, y, z);
+    scl.set(sx, sy, sz);
+    mat.compose(pos, quat, scl);
+    nMat.getNormalMatrix(mat);
+    const baseIdx = positions.length / 3;
+    for (let k = 0; k < pAttr.count; k++) {
+      v.fromBufferAttribute(pAttr, k).applyMatrix4(mat);
+      positions.push(v.x, v.y, v.z);
+      n.fromBufferAttribute(nAttr, k).applyMatrix3(nMat).normalize();
+      normals.push(n.x, n.y, n.z);
+      uvs.push(uvAttr ? uvAttr.getX(k) : 0.5, uvAttr ? uvAttr.getY(k) : 0.5);
+      indices.push(baseIdx + k);
+    }
+    if (nonIdx !== baseGeo) nonIdx.dispose();
+    baseGeo.dispose();
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  return geo;
+}
+
+function createFlagstoneTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      // Smooth warm pale limestone variation + fine sand-dusted mineral grain
+      const wave =
+        Math.sin(x * 0.075 + y * 0.04) * 5.5 +
+        Math.cos(x * 0.03 - y * 0.09) * 4.5;
+      const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+      const fine = ((hash - Math.floor(hash)) - 0.5) * 10;
+      const idx = (y * size + x) * 4;
+      data[idx] = Math.min(255, Math.max(0, Math.round(224 + wave + fine)));
+      data[idx + 1] = Math.min(255, Math.max(0, Math.round(202 + wave * 0.9 + fine * 0.9)));
+      data[idx + 2] = Math.min(255, Math.max(0, Math.round(166 + wave * 0.75 + fine * 0.8)));
+      data[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  // Soft weathered slab edge & fine fracture line
+  ctx.strokeStyle = 'rgba(116, 94, 66, 0.42)';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(2, 2, size - 4, size - 4);
+  ctx.beginPath();
+  ctx.moveTo(16, 12);
+  ctx.lineTo(58, 56);
+  ctx.lineTo(112, 88);
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 /** Target object name for the defeated gallery scorpion carcass (looked up at runtime). */
 export const ESCAPE_SCORPION_ROOT_NAME = 'scorpion_root';
 
@@ -209,6 +323,7 @@ interface SavedCollapseState {
   scene: THREE.Scene;
   scorpion: THREE.Object3D | null;
   scorpionY: number;
+  scorpionVisible: boolean;
 }
 
 /**
@@ -268,6 +383,29 @@ export class EscapeGalleryCollapseController {
     glowMesh.name = 'escape_torch_wall_glow';
     group.add(glowMesh);
 
+    const flagTex = createFlagstoneTexture();
+    if (flagTex) this.disposables.push(flagTex);
+    const flagMat = new THREE.MeshLambertMaterial({
+      color: 0xf4e3c4,
+      emissive: new THREE.Color(0x3a2c1c),
+      emissiveIntensity: 0.35,
+      ...(flagTex ? { map: flagTex } : {}),
+    });
+    this.disposables.push(flagMat);
+    const flagGeo = buildForegroundFlagstonesGeometry();
+    this.disposables.push(flagGeo);
+    const flagMesh = new THREE.Mesh(flagGeo, flagMat);
+    flagMesh.name = 'escape_foreground_flagstones';
+    flagMesh.renderOrder = -2;
+    flagMesh.userData = {
+      unit: 'escape',
+      areaId: '9',
+      partId: 'escape.falling-ceiling-pieces',
+      isStandIn: false,
+      standin: false,
+    };
+    group.add(flagMesh);
+
     this.fxGroup = group;
     return group;
   }
@@ -294,6 +432,7 @@ export class EscapeGalleryCollapseController {
         scene,
         scorpion,
         scorpionY: scorpion ? scorpion.position.y : 0,
+        scorpionVisible: scorpion ? scorpion.visible : true,
       };
     }
 
@@ -305,10 +444,13 @@ export class EscapeGalleryCollapseController {
 
     // Smoothly submerge the defeated scorpion carcass beneath the rising sand flood
     // so its black legs and pincers no longer block the escape.s12 foreground.
+    // Once fully buried beneath the opaque sand floor (buryT >= 0.99), skip its 20
+    // submerged PBR meshes (10,830 tris) with zero visible change.
     const u = Math.max(0, Math.min(1, (progress - 0.12) / (0.55 - 0.12)));
     const buryT = u * u * (3 - 2 * u);
     if (this.saved.scorpion) {
       this.saved.scorpion.position.y = this.saved.scorpionY - 0.88 * buryT;
+      this.saved.scorpion.visible = buryT >= 0.99 ? false : this.saved.scorpionVisible;
     }
 
     this.collapseFxApplied = true;
@@ -322,6 +464,7 @@ export class EscapeGalleryCollapseController {
     const s = this.saved;
     if (s.scorpion) {
       s.scorpion.position.y = s.scorpionY;
+      s.scorpion.visible = s.scorpionVisible;
     }
     if (this.fxGroup && this.fxGroup.parent === s.scene) {
       s.scene.remove(this.fxGroup);

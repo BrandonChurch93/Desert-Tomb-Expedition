@@ -328,7 +328,7 @@ function buildSandCones(
 
 /** Builds 11 pouring sand curtains from ceiling vents (crossed tapered ribbons per vent). */
 function buildSandCurtains(
-  material: THREE.MeshStandardMaterial,
+  material: THREE.MeshLambertMaterial,
 ): { mesh: THREE.Mesh; geometry: THREE.BufferGeometry } {
   const parts: GeometryPart[] = [];
 
@@ -641,27 +641,14 @@ function buildFallingRubbleBlocks(
   mesh.name = 'escape_falling_rubble_blocks';
   tagMesh(mesh, 'falling_rubble_blocks');
 
-  // Shattered sandstone floor slabs, immediate-foreground cracked flagstones & small pebbles (SR3 12)
+  // Shattered sandstone floor slabs & broken rubble clusters resting on the Area 7 floor (SR3 12)
   const restingSlabs: Array<[number, number, number, number, number, number, number, number, number]> = [
-    // Mid-aisle shattered slabs
     [1.95, -2.62, -100.6, 1.05, 0.24, 0.85, -0.14, -0.45, 0.24],
     [-2.05, -2.63, -100.4, 0.95, 0.22, 0.80, 0.16, 0.35, -0.20],
     [2.30, -2.59, -98.6, 1.00, 0.28, 0.82, 0.26, 0.80, -0.32],
     [-1.45, -2.64, -98.8, 0.90, 0.22, 0.78, -0.12, 0.20, 0.16],
     [1.65, -2.60, -96.8, 0.95, 0.26, 0.80, 0.22, -0.60, 0.20],
     [-1.60, -2.62, -95.4, 0.92, 0.24, 0.78, 0.18, -0.50, -0.22],
-    // Immediate foreground cracked flagstone joints half-buried in the bottom sand strip (z = -103.0..-101.2)
-    [-1.42, -2.715, -102.6, 1.16, 0.13, 0.88, 0.06, 0.24, -0.05],
-    [-0.08, -2.720, -102.5, 1.24, 0.12, 0.84, -0.05, -0.14, 0.04],
-    [1.48, -2.712, -102.5, 1.12, 0.13, 0.86, 0.05, 0.31, -0.06],
-    [-0.78, -2.718, -101.5, 1.06, 0.12, 0.80, -0.04, -0.26, 0.05],
-    [0.86, -2.716, -101.4, 1.02, 0.12, 0.82, 0.05, 0.18, -0.05],
-    // Small angular limestone rubble pebbles tucked into the foreground sand
-    [-2.05, -2.685, -102.2, 0.24, 0.22, 0.20, 0.42, 0.85, -0.36],
-    [-0.74, -2.690, -102.9, 0.20, 0.18, 0.18, -0.38, 1.25, 0.32],
-    [0.68, -2.688, -102.8, 0.22, 0.20, 0.19, 0.35, -0.90, 0.28],
-    [2.08, -2.680, -101.9, 0.26, 0.22, 0.22, -0.44, 0.55, -0.34],
-    [0.22, -2.692, -101.8, 0.18, 0.16, 0.17, 0.30, -1.35, -0.28],
   ];
 
   // Keep central sprint aisle (|x| < 1.0) mostly clear for resting pieces while rubble falls along flanks
