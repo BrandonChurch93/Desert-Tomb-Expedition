@@ -512,6 +512,14 @@ export function buildBridgeGeometry(
       }
     }
 
+    // Projecting carved sandstone mounting corbels behind the two left-wall iron torch holders
+    // (holder_bridge_near at [-2.55, -2.0, -55.0] and holder_bridge_far at [-2.55, -2.0, -64.4])
+    // bridging the 0.20 m gap from the x = -2.75 chasm wall so both iron backplates seat flush on stone.
+    for (const hz of [-55.0, -64.4]) {
+      addBox(parts, [-2.65, -2.0, hz], [0.20, 0.28, 0.16]);
+      addBox(parts, [-2.68, -2.18, hz], [0.14, 0.10, 0.14]);
+    }
+
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
     staticMeshes.push(
