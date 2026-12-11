@@ -253,13 +253,28 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     // Crisp sun-lit upper-left bevel catchlight vs deep lower-right carved undercut shadow
     float sunAlign = clamp((-sd.x * 0.65 + sd.y * 0.75) * 2.1, -1.0, 1.0);
     float bevelLit = sunAlign * 0.24 * (innerGroove + outerGroove * 1.15);
-    float rimCrestLit = smoothstep(0.032, 0.0, abs(sunDist - 0.342)) * max(0.0, sunAlign) * 0.16;
-    float sunRelief = innerGroove * 0.66 + outerGroove * 0.76 + rimCastShadow + rayNotch * 0.50 + hubBowl;
-    // Deep vertical door-seam recess shadows flanking the sealed slab + under-lintel shadow
-    float sideSeam = smoothstep(0.46, 0.66, abs(wx)) * 0.48;
-    float topShadow = smoothstep(2.18, 2.48, wy) * 0.34;
-    float slabGrain = sin(wx * 13.0 + wy * 11.0) * cos(wx * 19.0 - wy * 15.0) * 0.045;
-    stoneMod *= clamp(1.0 - sunRelief - sideSeam - topShadow + bevelLit + rimCrestLit + slabGrain, 0.16, 1.16);
+    float rimCrestLit = smoothstep(0.032, 0.0, abs(sunDist - 0.342)) * max(0.0, sunAlign) * 0.18;
+    float sunRelief = innerGroove * 0.66 + outerGroove * 0.76 + rimCastShadow + rayNotch * 0.52 + hubBowl;
+    // Weathered ancient-gold inlay patina along the raised solar hub ring, central boss & raised sun-ray crests
+    float hubBossGold = smoothstep(0.115, 0.055, sunDist);
+    float ringCrestGold = smoothstep(0.034, 0.0, abs(sunDist - 0.335)) + smoothstep(0.028, 0.0, abs(sunDist - 0.182));
+    float rayCrestGold = smoothstep(0.35, -0.45, cos(ang * 16.0)) * rayBand * 0.78;
+    float goldInlay = clamp((hubBossGold * 0.85 + ringCrestGold * 0.80 + rayCrestGold) * (0.68 + 0.32 * max(0.0, sunAlign)), 0.0, 1.0);
+    gl_FragColor.rgb *= mix(vec3(1.0), vec3(1.30, 1.04, 0.52), goldInlay * 0.62);
+    // Carved sunken rectangular upper-door relief panel (breaks plain slab above medallion at walking distance)
+    float pMaskX = smoothstep(0.38, 0.34, abs(wx));
+    float pMaskY = smoothstep(1.50, 1.54, wy) * smoothstep(2.16, 2.12, wy);
+    float pTopShadow = smoothstep(2.04, 2.15, wy) * pMaskX * pMaskY * 0.28;
+    float pLeftShadow = smoothstep(-0.22, -0.35, wx) * pMaskX * pMaskY * 0.22;
+    float pBotLit = smoothstep(1.60, 1.52, wy) * pMaskX * pMaskY * 0.14;
+    float pRightLit = smoothstep(0.24, 0.35, wx) * pMaskX * pMaskY * 0.12;
+    float pBorder = (smoothstep(0.026, 0.0, abs(abs(wx) - 0.35)) * pMaskY + smoothstep(0.026, 0.0, abs(wy - 1.52)) * pMaskX + smoothstep(0.026, 0.0, abs(wy - 2.14)) * pMaskX) * 0.24;
+    // Deep recessed portal shadows: vertical jamb seams + bold raking left-jamb shadow + deep under-lintel cast shadow
+    float sideSeam = smoothstep(0.45, 0.65, abs(wx)) * 0.52;
+    float leftJambCast = smoothstep(-0.26, -0.58, wx) * 0.24;
+    float topShadow = smoothstep(2.08, 2.46, wy) * 0.56;
+    float slabGrain = sin(wx * 13.0 + wy * 11.0) * cos(wx * 19.0 - wy * 15.0) * 0.05;
+    stoneMod *= clamp(1.0 - sunRelief - sideSeam - leftJambCast - topShadow - pTopShadow - pLeftShadow - pBorder + bevelLit + rimCrestLit + pBotLit + pRightLit + slabGrain, 0.14, 1.18);
   }`;
 
     const sandRippleApply = isUnified
