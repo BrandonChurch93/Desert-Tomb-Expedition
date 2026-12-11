@@ -8,7 +8,7 @@ import { resolveScorpionPartName, scorpionJointGeometry } from './scorpionLoader
 
 async function makeRig(kind: string) {
   const rig = new ScorpionRig(1922, 60), meshes: Mesh[] = [];
-  rig.root.traverse(o => { if (o instanceof Mesh) meshes.push(o); });
+  rig.root.traverse(o => { if (o instanceof Mesh && !o.userData.scorpionFx) meshes.push(o); });
   if (kind === 'sculpt') {
     const bytes = readFileSync('public/assets/creatures/scorpion/scorpion.glb');
     const glb = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');

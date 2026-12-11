@@ -114,7 +114,7 @@ function loadGltf(loader: GLTFLoader, url: string): Promise<THREE.Group> {
   });
 }
 
-/** Worn dark chitin. All reflected light still comes from the scene. */
+/** Worn desert-dusted dark chitin. All reflected light still comes from the scene. */
 export function makeScorpionChitin(
   albedo: THREE.Texture, normal: THREE.Texture, orm: THREE.Texture,
   surface: 'body' | 'claw' = 'body',
@@ -123,37 +123,74 @@ export function makeScorpionChitin(
   const material = new THREE.MeshPhysicalMaterial({
     name: claw ? 'scorpion_claw_chitin_pbr' : 'scorpion_hero_chitin_pbr',
     map: albedo,
-    // The baked base is near-black. A linear gain retains its painted
-    // variation and returns light to facing plates, without lighting shadows.
-    color: claw ? new THREE.Color(1.35, 1.65, 1.90) : new THREE.Color(2.6, 2.5, 2.4),
+    // Neutral multiplier over the cool charcoal-obsidian albedo map so warm orange
+    // gallery torchlight reflects as crisp dusty charcoal-obsidian instead of brown.
+    color: claw ? new THREE.Color(1.00, 1.00, 1.02) : new THREE.Color(1.08, 1.06, 1.04),
     normalMap: normal,
-    normalScale: new THREE.Vector2(1, 1).multiplyScalar(claw ? 1.08 : 0.90),
+    normalScale: new THREE.Vector2(1, 1).multiplyScalar(claw ? 1.55 : 1.32),
     aoMap: orm,
-    aoMapIntensity: 0.6,
+    aoMapIntensity: 0.52,
     roughnessMap: orm,
     roughness: 1,
     metalness: 0,
-    ior: 1.49,
-    specularIntensity: claw ? 0.46 : 0.78,
-    clearcoat: claw ? 0.05 : 0.22,
-    clearcoatRoughness: claw ? 0.44 : 0.32,
+    ior: 1.54,
+    specularIntensity: claw ? 0.48 : 0.95,
+    clearcoat: claw ? 0.08 : 0.26,
+    clearcoatRoughness: claw ? 0.52 : 0.26,
     emissive: 0,
     emissiveIntensity: 0,
   });
-  // Three multiplies by the packed map's green channel; raising the scalar
-  // alone cannot widen a nearly black texel's reflection. Remap the existing
-  // sample, preserving the variation and requiring no new texture or sample.
+  // Remap roughness to keep crisp gritty obsidian chitin ridges and matte
+  // desert dust in crevices, plus a soft-kneed scene-lit silvery-warm Fresnel rim (zero emissive).
   material.onBeforeCompile = shader => {
     const chunk = '#include <roughnessmap_fragment>';
-    // On the pincers let the existing wear map separate the smoother ridges
-    // from matte pockets. Do not flatten the highlights on the eyes or head.
-    const remap = claw ? 'mix(0.38, 0.92, smoothstep(0.22, 0.80, roughnessFactor))'
-      : 'mix(0.29, 0.87, roughnessFactor)';
+    const remap = claw ? 'mix(0.46, 0.94, smoothstep(0.22, 0.80, roughnessFactor))'
+      : 'mix(0.24, 0.84, roughnessFactor)';
     shader.fragmentShader = shader.fragmentShader.replace(
       chunk, chunk + '\nroughnessFactor = ' + remap + ';',
     );
+    const outChunk = '#include <opaque_fragment>';
+    const rimScale = claw ? '0.48' : '0.92';
+    const kneeThreshold = claw ? '0.045' : '0.18';
+    const kneeHeadroom = claw ? '0.055' : '0.24';
+    const chromaKeep = claw ? '0.52' : '0.56';
+    const rimBoost = `
+      {
+        // Restrain excessive orange-brown saturation from close gallery torches so dark chitin
+        // reads as gleaming S09 charcoal-obsidian armored plates rather than muddy brown.
+        float chitinLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+        outgoingLight = mix(vec3(chitinLum), outgoingLight, ${chromaKeep});
+        vec3 nView = normalize(normal);
+        float ndv = clamp(dot(nView, normalize(vViewPosition)), 0.0, 1.0);
+        float rim = pow(1.0 - ndv, 2.4);
+        float sharpRim = pow(1.0 - ndv, 4.8);
+        float upMask = clamp(nView.y * 0.55 + 0.50, 0.25, 1.0);
+        // Smooth scene-lit rim drive (strictly zero in pitch black, zero emissive)
+        vec3 sceneLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
+        float lightEnergy = max(max(sceneLight.r, sceneLight.g), sceneLight.b);
+        float scaledLight = lightEnergy * 10.0;
+        float rimDrive = clamp(scaledLight / (0.35 + scaledLight), 0.0, 1.0);
+        float closeDamp = ${claw ? '1.0 / (1.0 + lightEnergy * 12.0)' : '1.0 / (1.0 + lightEnergy * 2.5)'};
+        // Pale limestone-sand dorsal dust catch on upward-facing rough crevices (S09 dusty dorsal plates)
+        float dorsalDust = smoothstep(0.32, 0.85, nView.y) * smoothstep(0.42, 0.82, roughnessFactor);
+        vec3 dustTint = vec3(0.76, 0.68, 0.56) * dorsalDust * rimDrive * closeDamp * ${claw ? '0.04' : '0.12'};
+        // Sharp silvery-warm wet-obsidian Fresnel rim matching S09's gleaming tail, stinger, and pincer edges
+        vec3 rimTint = mix(vec3(0.78, 0.82, 0.90), vec3(1.00, 0.92, 0.80), sharpRim);
+        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * ${rimScale} * (0.36 * rim + 1.18 * sharpRim);
+        outgoingLight += dustTint + warmRim;
+        // Branchless thresholded near-light shoulder knee applied AFTER rim so close-torch foreground claws
+        // stay rich dark pitted obsidian instead of blowing out to pale flat grey/yellow.
+        float kneeMax = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);
+        float excess = max(0.0, kneeMax - ${kneeThreshold});
+        float kneeTarget = ${kneeThreshold} + (excess * ${kneeHeadroom}) / (${kneeHeadroom} + excess);
+        outgoingLight *= mix(1.0, kneeTarget / max(kneeMax, 1e-5), step(${kneeThreshold}, kneeMax));
+      }
+    `;
+    shader.fragmentShader = shader.fragmentShader.replace(
+      outChunk, rimBoost + '\n' + outChunk,
+    );
   };
-  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v1' : 'scorpion-chitin-satin-v1';
+  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v6' : 'scorpion-chitin-satin-v6';
   return material;
 }
 
@@ -209,8 +246,15 @@ export async function loadScorpionHeroIntoRig(
   const clawMaterial = makeScorpionChitin(albedo, normal, orm, 'claw');
 
   let swappedMeshes = 0;
+  const standin = isPartStandIn('scorpion.giant-scorpion');
   root.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
+    if (obj.userData.scorpionFx) {
+      obj.userData.partId = 'scorpion.giant-scorpion';
+      obj.userData.isStandIn = standin;
+      obj.userData.standin = standin;
+      return;
+    }
     const partName = resolveScorpionPartName(obj.name);
     if (!partName) return;
     const heroGeo = geometries.get(partName);
@@ -220,7 +264,6 @@ export async function loadScorpionHeroIntoRig(
     obj.material = scorpionSurfaceForPart(partName) === 'claw' ? clawMaterial : material;
     obj.castShadow = true;
     obj.receiveShadow = true;
-    const standin = isPartStandIn('scorpion.giant-scorpion');
     obj.userData.partId = 'scorpion.giant-scorpion';
     obj.userData.isStandIn = standin;
     obj.userData.standin = standin;
