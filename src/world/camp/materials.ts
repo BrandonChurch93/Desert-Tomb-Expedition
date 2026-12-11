@@ -208,7 +208,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     metalness: 0.02,
     vertexColors: true,
   });
-  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v4';
+  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v5';
   cliffRock.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -323,6 +323,20 @@ float campRockNoise(vec2 p) {
     vec3 coolMist = vec3(0.24, 0.185, 0.205);
     vec3 warmSunMist = vec3(0.46, 0.30, 0.18);
     vec3 atmoCol = mix(coolMist, warmSunMist, sunGlowZone * 0.80);
+    // Subtle horizontal sandstone strata relief and deep canyon-floor recess inside the central cleft
+    float cleftWall = smoothstep(28.0, 21.5, wz) * campSide;
+    if (cleftWall > 0.001) {
+      float cleftBedY = wy + wx * 0.03 + wz * 0.02;
+      float cleftN1 = campRockNoise(vec2((wx + wz * 0.6) * 0.24, cleftBedY * 1.25));
+      float cleftN2 = campRockNoise(vec2((wx - wz * 0.4) * 0.68, cleftBedY * 3.1 + cleftN1 * 0.45));
+      float cleftLedge = smoothstep(0.28, 0.72, cleftN1) * 0.64 + smoothstep(0.32, 0.70, cleftN2) * 0.36;
+      float cleftSeam = smoothstep(0.16, 0.02, abs(fract(cleftBedY * 0.58 + cleftN1 * 0.34) - 0.5));
+      float cleftRelief = mix(0.72, 1.16, cleftLedge) * (1.0 - cleftSeam * 0.30);
+      float cleftDepthShade = mix(0.64, 1.06, smoothstep(-1.0, 9.5, wy));
+      vec3 cleftTint = mix(vec3(0.84, 0.79, 0.90), vec3(1.10, 0.94, 0.80), smoothstep(1.5, 11.5, wy));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * cleftRelief * cleftDepthShade * cleftTint, cleftWall * 0.88);
+    }
+
     // Organic windblown sand-dust drift apron along the lower cliff-to-dune foot on near mouth walls
     float nearFootZone = smoothstep(22.5, 27.0, wz);
     float driftWave = (campRockNoise(vec2(wx * 0.28 + wz * 0.22, wy * 0.5)) - 0.5) * 0.72;
