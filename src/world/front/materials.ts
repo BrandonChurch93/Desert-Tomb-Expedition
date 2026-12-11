@@ -9,10 +9,10 @@ export interface FrontMaterials {
   readonly carvedSandstone: THREE.MeshStandardMaterial;
   readonly carvedReliefLight: THREE.MeshStandardMaterial;
   readonly weatheredStepStone: THREE.MeshStandardMaterial;
-  readonly layeredRedCliff: THREE.MeshLambertMaterial;
+  readonly layeredRedCliff: THREE.MeshBasicMaterial;
   readonly canyonRock: THREE.MeshBasicMaterial;
   readonly looseBoulderRock: THREE.MeshStandardMaterial;
-  readonly rippledSand: THREE.MeshLambertMaterial;
+  readonly rippledSand: THREE.MeshBasicMaterial;
   readonly agedBronze: THREE.MeshStandardMaterial;
   readonly sandWisp: THREE.MeshBasicMaterial;
   readonly dispose: () => void;
@@ -101,8 +101,8 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     metalness: 0.02,
   });
 
-  // Matte desert cliff & slot-canyon rock use MeshLambertMaterial (fast diffuse shading, zero specular glare)
-  const layeredRedCliff = new THREE.MeshLambertMaterial({
+  // Matte desert cliff & slot-canyon rock bake directional & canyon-mouth light into vertexColors (zero-cost shading)
+  const layeredRedCliff = new THREE.MeshBasicMaterial({
     name: 'front_layered_red_cliff',
     map: atlas.layeredRedCliff.map,
     color: 0xffffff,
@@ -129,7 +129,7 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
   });
 
   // Matte golden-tan wind-rippled desert sand with baked canyon-shadow vertex colors
-  const rippledSand = new THREE.MeshLambertMaterial({
+  const rippledSand = new THREE.MeshBasicMaterial({
     name: 'front_rippled_sand',
     map: atlas.rippledSand.map,
     color: 0xffffff,
@@ -159,7 +159,6 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
 
   applyFrontCanyonShadow(carvedSandstone);
   applyFrontCanyonShadow(carvedReliefLight);
-  applyFrontCanyonShadow(layeredRedCliff);
 
   const allMaterials: THREE.Material[] = [
     carvedSandstone,

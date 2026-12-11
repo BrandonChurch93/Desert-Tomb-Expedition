@@ -650,8 +650,8 @@ function buildCliffAndCanyonWalls(
       xMax: 16.0,
       yMin: 3.75,
       yMax: 22.0,
-      segsX: 18,
-      segsY: 12,
+      segsX: 12,
+      segsY: 8,
       baseZFn: (x, y) => {
         const flankCurve = Math.min(2.6, Math.max(0, Math.abs(x) - 2.8) * 0.28);
         const batter = Math.max(0, (y - 3.8) * 0.04);
@@ -761,8 +761,8 @@ function buildCliffAndCanyonWalls(
         zEnd: 23.0,
         yMin: -1.8,
         yMax: 20.0,
-        segsZ: 18,
-        segsY: 12,
+        segsZ: 14,
+        segsY: 8,
         side,
         baseXFn: (z, y) => {
           // Smoothly flares from ±1.19 in the narrow slot (z >= 10.0) to ±2.02 at the court opening (z = 6.4)
@@ -791,8 +791,8 @@ function buildCliffAndCanyonWalls(
       zEnd: bentLen * 0.5,
       yMin: -1.8,
       yMax: 20.0,
-      segsZ: 12,
-      segsY: 10,
+      segsZ: 9,
+      segsY: 7,
       side,
       baseXFn: (_z, y) => {
         const minHalfW = y <= 2.4 ? 1.1 : 1.0;
@@ -836,7 +836,6 @@ function buildCliffAndCanyonWalls(
   canyonMesh.name = 'front_slot_canyon_walls';
   canyonMesh.castShadow = false;
   canyonMesh.receiveShadow = false;
-  canyonMesh.renderOrder = -1;
 
   return {
     meshes: [cliffMesh, canyonMesh],
@@ -1357,51 +1356,57 @@ function buildLooseRocks(
 /** Builds animated sunlit falling sand plumes descending from the cliff lip above the carved tomb front (matching S02). */
 function buildSandWisps(
   materials: FrontMaterials,
-  tier: FrontTier,
+  _tier: FrontTier,
   rng: SeededRandom,
 ): { meshes: THREE.Mesh[]; wisps: SandWispHandle[]; disposables: Array<{ dispose(): void }> } {
-  const count = FRONT_TIER_CONFIG[tier].wispCount;
   const wispStream = rng.stream('front.sandWisps');
-  const sharedGeom = new THREE.PlaneGeometry(1.15, 2.95, 1, 3);
-  const meshes: THREE.Mesh[] = [];
-  const wisps: SandWispHandle[] = [];
 
-  // Primary S02 plume lanes (upper-left shadow edge, center-left over frieze, center-right curtain over doorway, right lip)
+  // Merge all 4 S02 sunlit plume lanes into a single draw call (saves 15 draw calls and stacked alpha overdraw)
   const laneAnchors: ReadonlyArray<readonly [number, number, number, number]> = [
-    [-1.18, 4.35, 1.32, 0.22],
-    [-0.36, 4.65, 1.18, 0.08],
-    [0.58, 4.75, 1.12, -0.05],
-    [1.22, 4.45, 1.24, -0.1],
+    [-1.18, 0.0, 0.14, 0.22],
+    [-0.36, 0.25, 0.0, 0.08],
+    [0.58, 0.32, -0.06, -0.05],
+    [1.22, 0.08, 0.06, -0.1],
   ];
 
-  for (let i = 0; i < count; i++) {
-    const mesh = tagFrontMesh(
-      new THREE.Mesh(sharedGeom, materials.sandWisp),
-      `Falling sand wisp ${i + 1}`,
-      'prop',
-      true,
-    );
-    mesh.name = `front_sand_wisp_${i + 1}`;
-    const lane = laneAnchors[i % laneAnchors.length];
-    const baseX = lane[0] + wispStream.range(-0.18, 0.18);
-    const baseY = lane[1] + wispStream.range(-0.15, 0.35);
-    const baseZ = lane[2] + wispStream.range(-0.08, 0.16);
-    const fallSpan = 1.65 + wispStream.range(0.0, 0.55);
-    const speed = 0.16 + wispStream.range(0.0, 0.12);
-    const phase = (i / Math.max(1, count)) * 0.72 + wispStream.range(0.0, 0.18);
-    const swayAmp = 0.06 + wispStream.range(0.0, 0.06);
-
-    mesh.rotation.z = lane[3];
-    mesh.position.set(baseX, baseY - phase * fallSpan, baseZ);
-    mesh.renderOrder = 4;
-    meshes.push(mesh);
-    wisps.push({ mesh, baseX, baseY, baseZ, fallSpan, speed, phase, swayAmp });
+  const parts: GeometryPart[] = [];
+  for (const lane of laneAnchors) {
+    parts.push({
+      geometry: new THREE.PlaneGeometry(1.15, 2.95, 1, 2),
+      matrix: makeTransform(
+        lane[0] + wispStream.range(-0.12, 0.12),
+        lane[1] + wispStream.range(-0.1, 0.18),
+        lane[2] + wispStream.range(-0.05, 0.08),
+        0,
+        0,
+        lane[3],
+      ),
+    });
   }
+  const mergedGeom = mergeGeometryParts(parts);
+  const mesh = tagFrontMesh(
+    new THREE.Mesh(mergedGeom, materials.sandWisp),
+    'Falling sand wisp 1',
+    'prop',
+    true,
+  );
+  mesh.name = 'front_sand_wisp_1';
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  const baseX = 0.0;
+  const baseY = 4.35;
+  const baseZ = 1.18;
+  const fallSpan = 1.35;
+  const speed = 0.18;
+  const phase = 0.35;
+  const swayAmp = 0.06;
+  mesh.position.set(baseX, baseY - phase * fallSpan, baseZ);
+  mesh.renderOrder = 4;
 
   return {
-    meshes,
-    wisps,
-    disposables: [sharedGeom],
+    meshes: [mesh],
+    wisps: [{ mesh, baseX, baseY, baseZ, fallSpan, speed, phase, swayAmp }],
+    disposables: [mergedGeom],
   };
 }
 
