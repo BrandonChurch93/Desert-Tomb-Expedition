@@ -363,46 +363,49 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     };
   });
 
-  // 6. Fine granular falling sand streams RGBA texture (narrow filaments + 1px crisp falling sand grains, zero flat veil)
+  // 6. Pale chalky limestone falling sand curtains (powdery top-lip dust plumes + fine filaments + pale grains & dark pebble specks, S07)
   const curtainBytes = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
     const v = y / size; // 0 = top (slab lip), 1 = bottom (floor)
-    const fadeTop = Math.min(1, v / 0.08);
-    const fadeBot = Math.pow(Math.max(0, 1 - Math.max(0, v - 0.10) / 0.90), 1.45);
+    const fadeTop = Math.min(1, v / 0.07);
+    const fadeBot = Math.pow(Math.max(0, 1 - Math.max(0, v - 0.08) / 0.92), 1.55);
     const envY = fadeTop * fadeBot;
+    // Powdery limestone dust plume right below the descending slab lip
+    const topPlume = Math.exp(-Math.pow((v - 0.14) / 0.18, 2));
     for (let x = 0; x < size; x++) {
       const u = x / size;
       const dx = Math.abs(u - 0.5) * 2;
-      const envX = Math.pow(Math.max(0, 1 - dx), 1.45);
+      const envX = Math.pow(Math.max(0, 1 - dx), 1.65);
 
-      // Multiple razor-thin vertical pouring sand filaments (no broad solid sheet)
-      const streamNarrow = tiledNoise2D(seed, hCurtain, u, v * 0.08, 22);
-      const streamMicro = tiledNoise2D(seed, hCurtain ^ 0x2a71, u, v * 0.14, 58);
-      const wisp = fbmTiled(seed, hCurtain ^ 0x6b19, u, v * 0.35, 6);
-      const filament = Math.pow(Math.max(0, streamNarrow * 0.52 + streamMicro * 0.48 - 0.24) / 0.76, 1.85);
+      // Fine vertical pouring limestone sand filaments + soft powdery wisp
+      const streamNarrow = tiledNoise2D(seed, hCurtain, u, v * 0.08, 24);
+      const streamMicro = tiledNoise2D(seed, hCurtain ^ 0x2a71, u, v * 0.15, 62);
+      const wisp = fbmTiled(seed, hCurtain ^ 0x6b19, u * 1.1, v * 0.45, 5);
+      const filament = Math.pow(Math.max(0, streamNarrow * 0.50 + streamMicro * 0.50 - 0.22) / 0.78, 1.75);
 
-      // Pixel-sharp individual falling sand grains (deterministic integer hash per texel, never blocky)
+      // Pixel-sharp falling limestone sand grains & tiny dark stone-chip specks near the upper lip
       const grainRand = toUnit(hashInts(seed, hCurtain ^ 0x9f33, x, y));
-      const grainBand = envX * envY * (0.28 + 0.72 * filament);
-      const isBrightGrain = grainRand > 0.968 && grainBand > 0.10;
-      const isDarkGrain = grainRand < 0.016 && grainBand > 0.14 && v < 0.68;
+      const grainBand = envX * envY * (0.26 + 0.74 * filament + 0.28 * topPlume);
+      const isBrightGrain = grainRand > 0.962 && grainBand > 0.09;
+      const isDarkGrain = grainRand < 0.022 && grainBand > 0.12 && v < 0.56;
 
-      const baseAlpha = envX * envY * (0.08 * wisp + 0.72 * filament);
-      const alpha = Math.min(0.95, Math.max(0, baseAlpha + (isBrightGrain ? 0.52 : 0) + (isDarkGrain ? 0.34 : 0)));
+      const plumeAlpha = envX * topPlume * (0.08 + 0.16 * wisp);
+      const baseAlpha = envX * envY * (0.09 * wisp + 0.64 * filament) + plumeAlpha;
+      const alpha = Math.min(0.94, Math.max(0, baseAlpha + (isBrightGrain ? 0.54 : 0) + (isDarkGrain ? 0.42 : 0)));
 
       const idx = (y * size + x) * 4;
       if (isDarkGrain) {
-        curtainBytes[idx] = 96;
-        curtainBytes[idx + 1] = 76;
-        curtainBytes[idx + 2] = 54;
+        curtainBytes[idx] = 74;
+        curtainBytes[idx + 1] = 68;
+        curtainBytes[idx + 2] = 60;
       } else if (isBrightGrain) {
-        curtainBytes[idx] = 242;
-        curtainBytes[idx + 1] = 220;
-        curtainBytes[idx + 2] = 178;
+        curtainBytes[idx] = 248;
+        curtainBytes[idx + 1] = 243;
+        curtainBytes[idx + 2] = 232;
       } else {
-        curtainBytes[idx] = clampByte(218 + (wisp - 0.5) * 24);
-        curtainBytes[idx + 1] = clampByte(192 + (wisp - 0.5) * 20);
-        curtainBytes[idx + 2] = clampByte(148 + (wisp - 0.5) * 16);
+        curtainBytes[idx] = clampByte(234 + (wisp - 0.5) * 18);
+        curtainBytes[idx + 1] = clampByte(226 + (wisp - 0.5) * 18);
+        curtainBytes[idx + 2] = clampByte(210 + (wisp - 0.5) * 16);
       }
       curtainBytes[idx + 3] = clampByte(alpha * 255);
     }

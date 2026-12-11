@@ -213,15 +213,15 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     }),
   );
 
-  // Lit falling sand & dust curtains pouring off both edges of the heavy spiked slab (S07)
+  // Lit falling pale limestone sand & dust curtains pouring off both edges of the heavy spiked slab (S07)
   const sandCurtain = new THREE.MeshLambertMaterial({
     name: 'keyroom_sand_curtain',
     map: atlas.sandCurtain,
-    color: 0xe8d5b0,
-    emissive: new THREE.Color(0x9c7f52),
-    emissiveIntensity: 0.62,
+    color: 0xede6d8,
+    emissive: new THREE.Color(0x8a8070),
+    emissiveIntensity: 0.31,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.67,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
