@@ -301,85 +301,65 @@ function createRampDayShafts(): {
   skTex.needsUpdate = true;
   extraDisposables.push(skTex);
 
+  // 1 & 2. Merge ceiling skylight breach + sunlit floor rectangle into 1 additive draw call (vertex-tinted RGBA)
   const skyGeo = new THREE.PlaneGeometry(0.95, 0.72);
-  const skyMat = new THREE.MeshBasicMaterial({
-    name: 'ramp_skylight_breach_mat',
-    map: skTex,
-    color: 0xfff5d8,
-    transparent: true,
-    opacity: 0.72,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-    polygonOffsetUnits: -2,
-    fog: false,
-  });
-  const skyMesh = new THREE.Mesh(skyGeo, skyMat);
-  skyMesh.name = 'ramp_skylight_breach';
-  // Flush with the sloped ceiling slab at z = -5.65 (floor y = -0.71, ceiling y ≈ 3.26)
-  skyMesh.position.set(1.58, 3.25, -5.65);
-  skyMesh.rotation.order = 'YXZ';
-  skyMesh.rotation.x = Math.PI / 2 + RAMP_TILT_X_RAD;
-  skyMesh.renderOrder = 4;
-  skyMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-  extras.add(skyMesh);
-  extraMats.push(skyMat);
-  extraDisposables.push(skyGeo, skyMat);
-
-  // 2. Crisp-edged sunlit floor rectangle framing the trigger stone (S03 signature floor highlight)
-  const fpN = 64;
-  const fpData = new Uint8Array(fpN * fpN * 4);
-  for (let y = 0; y < fpN; y++) {
-    const ny = (y / (fpN - 1)) * 2 - 1;
-    for (let x = 0; x < fpN; x++) {
-      const nx = (x / (fpN - 1)) * 2 - 1;
-      const ex = Math.max(0, Math.min(1, (1.0 - Math.abs(nx)) / 0.24));
-      const ey = Math.max(0, Math.min(1, (1.0 - Math.abs(ny)) / 0.24));
-      const sx = ex * ex * (3 - 2 * ex);
-      const sy = ey * ey * (3 - 2 * ey);
-      // Subtle diagonal sun-ray modulation inside the sunlit floor patch
-      const mod = 0.88 + 0.12 * Math.cos(nx * Math.PI * 5.0);
-      const idx = (y * fpN + x) * 4;
-      fpData[idx] = 255;
-      fpData[idx + 1] = 236;
-      fpData[idx + 2] = 194;
-      fpData[idx + 3] = Math.round(255 * sx * sy * mod);
+  skyGeo.rotateX(Math.PI / 2 + RAMP_TILT_X_RAD);
+  skyGeo.translate(1.58, 3.25, -5.65);
+  {
+    const n = skyGeo.attributes.position.count;
+    const rgba = new Float32Array(n * 4);
+    const c = new THREE.Color(0xfff5d8);
+    for (let i = 0; i < n; i++) {
+      rgba[i * 4] = c.r;
+      rgba[i * 4 + 1] = c.g;
+      rgba[i * 4 + 2] = c.b;
+      rgba[i * 4 + 3] = 0.72;
     }
+    skyGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   }
-  const fpTex = new THREE.DataTexture(fpData, fpN, fpN, THREE.RGBAFormat);
-  fpTex.colorSpace = THREE.SRGBColorSpace;
-  fpTex.magFilter = THREE.LinearFilter;
-  fpTex.minFilter = THREE.LinearFilter;
-  fpTex.needsUpdate = true;
-  extraDisposables.push(fpTex);
 
   const fpGeo = new THREE.PlaneGeometry(2.15, 1.52);
-  const fpMat = new THREE.MeshBasicMaterial({
-    name: 'ramp_sunlit_floor_patch_mat',
-    map: fpTex,
-    color: 0xffecc2,
-    transparent: true,
-    opacity: 0.22,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    polygonOffset: true,
-    polygonOffsetFactor: -3,
-    polygonOffsetUnits: -3,
-    fog: false,
-  });
-  const fpMesh = new THREE.Mesh(fpGeo, fpMat);
-  fpMesh.name = 'ramp_sunlit_floor_patch';
-  fpMesh.position.set(0.32, 0.125 * -7.80 + 0.006, -7.80);
-  fpMesh.rotation.order = 'YXZ';
-  fpMesh.rotation.x = -Math.PI / 2 + RAMP_TILT_X_RAD;
-  fpMesh.renderOrder = 3;
-  fpMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-  extras.add(fpMesh);
-  extraMats.push(fpMat);
-  extraDisposables.push(fpGeo, fpMat);
+  fpGeo.rotateX(-Math.PI / 2 + RAMP_TILT_X_RAD);
+  fpGeo.translate(0.32, 0.125 * -7.80 + 0.006, -7.80);
+  {
+    const n = fpGeo.attributes.position.count;
+    const rgba = new Float32Array(n * 4);
+    const c = new THREE.Color(0xffecc2);
+    for (let i = 0; i < n; i++) {
+      rgba[i * 4] = c.r;
+      rgba[i * 4 + 1] = c.g;
+      rgba[i * 4 + 2] = c.b;
+      rgba[i * 4 + 3] = 0.22;
+    }
+    fpGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
+  }
+
+  const mergedSunHighlights = mergeGeometries([skyGeo, fpGeo], false);
+  skyGeo.dispose();
+  fpGeo.dispose();
+  if (mergedSunHighlights) {
+    const hlMat = new THREE.MeshBasicMaterial({
+      name: 'ramp_sun_highlights_mat',
+      map: skTex,
+      vertexColors: true,
+      transparent: true,
+      opacity: 1.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
+      fog: false,
+    });
+    const hlMesh = new THREE.Mesh(mergedSunHighlights, hlMat);
+    hlMesh.name = 'ramp_sun_highlights';
+    hlMesh.renderOrder = 3;
+    hlMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+    extras.add(hlMesh);
+    extraMats.push(hlMat);
+    extraDisposables.push(mergedSunHighlights, hlMat);
+  }
 
   return { mesh, material, texture, extras, extraMats, extraDisposables };
 }
@@ -645,24 +625,30 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   root.rotation.x = RAMP_TILT_X_RAD;
   root.userData = { unit: 'ramp', areaId: '3', baked: true };
 
-  // Warm antique hammered bronze bowl (matches S03 rolled-rim ceremonial basin)
-  const bronzeMat = new THREE.MeshStandardMaterial({
-    name: 'ramp_hero_brazier_bronze',
-    color: 0x7c5330,
-    roughness: 0.36,
-    metalness: 0.72,
-    emissive: new THREE.Color(0x2e1304),
-    emissiveIntensity: 0.28,
+  // Merge entire hero brazier (bronze bowl + forged-iron tripod) into 1 single draw call via vertex colors
+  const brazierMat = new THREE.MeshStandardMaterial({
+    name: 'ramp_hero_brazier_mat',
+    vertexColors: true,
+    roughness: 0.44,
+    metalness: 0.74,
+    emissive: new THREE.Color(0x1f0c02),
+    emissiveIntensity: 0.20,
   });
-  const ironMat = new THREE.MeshStandardMaterial({
-    name: 'ramp_hero_brazier_iron',
-    color: 0x26201a,
-    roughness: 0.52,
-    metalness: 0.76,
-  });
-  disposables.push(bronzeMat, ironMat);
+  disposables.push(brazierMat);
 
-  // Merge all bronze sub-geometries (bowl + rim + collar) into 1 draw call
+  const tintGeo = (g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry => {
+    const c = new THREE.Color(hex);
+    const n = g.attributes.position.count;
+    const rgb = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      rgb[i * 3] = c.r;
+      rgb[i * 3 + 1] = c.g;
+      rgb[i * 3 + 2] = c.b;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+    return g;
+  };
+
   const bowlProfile = [
     new THREE.Vector2(0.0, 0.22),
     new THREE.Vector2(0.095, 0.225),
@@ -678,33 +664,25 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
     new THREE.Vector2(0.17, 0.38),
     new THREE.Vector2(0.0, 0.365),
   ];
-  const bowlGeo = new THREE.LatheGeometry(bowlProfile, 28);
-  const rimGeo = new THREE.TorusGeometry(0.286, 0.019, 10, 28);
+  const bowlGeo = tintGeo(new THREE.LatheGeometry(bowlProfile, 18), 0x7c5330);
+  const rimGeo = new THREE.TorusGeometry(0.286, 0.019, 8, 18);
   rimGeo.rotateX(Math.PI / 2);
   rimGeo.translate(0, 0.506, 0);
-  const collarGeo = new THREE.TorusGeometry(0.232, 0.013, 8, 24);
+  tintGeo(rimGeo, 0x7c5330);
+  const collarGeo = new THREE.TorusGeometry(0.232, 0.013, 6, 16);
   collarGeo.rotateX(Math.PI / 2);
   collarGeo.translate(0, 0.385, 0);
-  const mergedBronze = mergeGeometries([bowlGeo, rimGeo, collarGeo], false);
-  bowlGeo.dispose();
-  rimGeo.dispose();
-  collarGeo.dispose();
-  if (mergedBronze) {
-    disposables.push(mergedBronze);
-    const bowl = new THREE.Mesh(mergedBronze, bronzeMat);
-    bowl.name = 'ramp_hero_brazier_bowl';
-    bowl.userData = { unit: 'ramp', areaId: '3', baked: true };
-    root.add(bowl);
-  }
+  tintGeo(collarGeo, 0x7c5330);
 
-  // Merge all forged-iron tripod sub-geometries (ring + 3 legs + 3 feet + 6 X-braces) into 1 draw call
-  const legProto = new THREE.CylinderGeometry(0.014, 0.018, 0.88, 8);
-  const strutProto = new THREE.CylinderGeometry(0.0085, 0.0085, 0.56, 6);
-  const footProto = new THREE.TorusGeometry(0.024, 0.01, 6, 12, Math.PI * 1.15);
-  const ringGeo = new THREE.TorusGeometry(0.195, 0.011, 8, 24);
+  const legProto = new THREE.CylinderGeometry(0.014, 0.018, 0.88, 6);
+  const strutProto = new THREE.CylinderGeometry(0.0085, 0.0085, 0.56, 5);
+  const footProto = new THREE.TorusGeometry(0.024, 0.01, 5, 8, Math.PI * 1.15);
+  const ringGeo = new THREE.TorusGeometry(0.195, 0.011, 6, 16);
   ringGeo.rotateX(Math.PI / 2);
   ringGeo.translate(0, -0.24, 0);
-  const ironGeos: THREE.BufferGeometry[] = [ringGeo];
+  tintGeo(ringGeo, 0x26201a);
+
+  const allGeos: THREE.BufferGeometry[] = [bowlGeo, rimGeo, collarGeo, ringGeo];
   const upVec = new THREE.Vector3(0, 1, 0);
   const mat4 = new THREE.Matrix4();
   const quat = new THREE.Quaternion();
@@ -723,12 +701,12 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
     quat.setFromUnitVectors(upVec, pTop.clone().sub(pBot).normalize());
     mat4.compose(pTop.clone().add(pBot).multiplyScalar(0.5), quat, scaleOne);
     leg.applyMatrix4(mat4);
-    ironGeos.push(leg);
+    allGeos.push(tintGeo(leg, 0x26201a));
 
     const foot = footProto.clone();
     foot.rotateY(-a + Math.PI / 2);
     foot.translate(pBot.x + Math.cos(a) * 0.018, pBot.y + 0.012, pBot.z + Math.sin(a) * 0.018);
-    ironGeos.push(foot);
+    allGeos.push(tintGeo(foot, 0x26201a));
   }
 
   for (let i = 0; i < 3; i++) {
@@ -747,21 +725,21 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
       quat.setFromUnitVectors(upVec, dir.normalize());
       mat4.compose(p1.clone().add(p2).multiplyScalar(0.5), quat, new THREE.Vector3(1, len / 0.56, 1));
       bar.applyMatrix4(mat4);
-      ironGeos.push(bar);
+      allGeos.push(tintGeo(bar, 0x26201a));
     }
   }
   legProto.dispose();
   strutProto.dispose();
   footProto.dispose();
 
-  const mergedIron = mergeGeometries(ironGeos, false);
-  for (const g of ironGeos) g.dispose();
-  if (mergedIron) {
-    disposables.push(mergedIron);
-    const iron = new THREE.Mesh(mergedIron, ironMat);
-    iron.name = 'ramp_hero_brazier_tripod';
-    iron.userData = { unit: 'ramp', areaId: '3', baked: true };
-    root.add(iron);
+  const mergedBrazier = mergeGeometries(allGeos, false);
+  for (const g of allGeos) g.dispose();
+  if (mergedBrazier) {
+    disposables.push(mergedBrazier);
+    const body = new THREE.Mesh(mergedBrazier, brazierMat);
+    body.name = 'ramp_hero_brazier_body';
+    body.userData = { unit: 'ramp', areaId: '3', baked: true };
+    root.add(body);
   }
 
   return { group: root, disposables };
@@ -849,8 +827,8 @@ function createRampSandFeatherStrips(): {
   group.name = 'ramp_sand_feather_strips';
   group.userData = { unit: 'ramp', areaId: '3', baked: true };
 
-  const segZ = 72;
-  const segX = 8;
+  const segZ = 36;
+  const segX = 4;
   const zStart = -0.25;
   const zEnd = -27.75;
   const xOuter = 2.02;
@@ -982,13 +960,10 @@ function createRampDepthHaze(): {
   group.name = 'ramp_depth_haze';
   group.userData = { unit: 'ramp', areaId: '3', baked: true };
 
-  // 5 progressive atmospheric depth planes merged back-to-front into 1 draw call (FrontSide -> +Z only)
+  // 2 progressive atmospheric depth planes merged back-to-front into 1 draw call (60% less transparent overdraw)
   const layers: Array<{ z: number; opacity: number; tint: number }> = [
-    { z: -27.55, opacity: 0.80, tint: 0x624e38 },
-    { z: -25.8, opacity: 0.56, tint: 0x866c4e },
-    { z: -23.0, opacity: 0.38, tint: 0xb09068 },
-    { z: -19.5, opacity: 0.24, tint: 0xd0b084 },
-    { z: -15.5, opacity: 0.14, tint: 0xe6c89e },
+    { z: -27.2, opacity: 0.86, tint: 0x705a40 },
+    { z: -20.4, opacity: 0.36, tint: 0xc8a87e },
   ];
 
   const planeProto = new THREE.PlaneGeometry(4.66, 4.88);
@@ -1181,8 +1156,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     shafts.material.opacity = RAMP_DAY_SHAFT.opacity * day;
     shafts.mesh.visible = day > 0.001;
     shafts.extras.visible = day > 0.001;
-    if (shafts.extraMats[0]) shafts.extraMats[0].opacity = 0.72 * day;
-    if (shafts.extraMats[1]) shafts.extraMats[1].opacity = 0.22 * day;
+    if (shafts.extraMats[0]) shafts.extraMats[0].opacity = day;
     // Keep the entrance portal plane always visible so distant underground views (e.g. bridge-back-rough)
     // see soft distant warm daylight with falloff rather than the unlit exterior horizon sky dome.
     entrancePortal.group.visible = true;
