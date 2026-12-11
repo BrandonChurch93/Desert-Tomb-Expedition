@@ -555,6 +555,23 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                             gutterSoot = leftWall * smoothstep(-3.75, -3.15, vBridgeWorldPos.y) * (1.0 - smoothstep(-2.3, -1.15, vBridgeWorldPos.y)) * (0.55 + 0.45 * grimeStreak);
                           }
                         }
+                        // Dark soot staining on the stone ledges & back wall directly behind the two far braziers (x = +-2.1, z ~ -64.2)
+                        float farBrazierSoot = 0.0;
+                        if (vBridgeWorldPos.z < -63.1 && vBridgeWorldPos.y > -3.85 && vBridgeWorldPos.y < 1.5) {
+                          float bxDist = abs(abs(vBridgeWorldPos.x) - 2.20);
+                          if (bxDist < 1.25) {
+                            float backWallMask = 1.0 - smoothstep(-64.55, -63.75, vBridgeWorldPos.z);
+                            float plumeW = 0.56 + max(0.0, vBridgeWorldPos.y + 3.2) * 0.18;
+                            float plumeX = bxDist / plumeW;
+                            float backSootY = smoothstep(-3.75, -3.15, vBridgeWorldPos.y) * (1.0 - smoothstep(-1.10, 1.15, vBridgeWorldPos.y));
+                            float backSoot = backWallMask * backSootY * exp(-plumeX * plumeX * 1.05) * (0.64 + 0.36 * grimeStreak);
+                            float ledgeBandY = 1.0 - smoothstep(0.0, 0.34, abs(vBridgeWorldPos.y + 3.52));
+                            float ledgeDz = (vBridgeWorldPos.z + 64.35) / 0.72;
+                            float ledgeDx = bxDist / 0.68;
+                            float ledgeScorch = ledgeBandY * exp(-(ledgeDx * ledgeDx + ledgeDz * ledgeDz) * 0.95) * (0.65 + 0.35 * macroPatch);
+                            farBrazierSoot = clamp(backSoot * 0.95 + ledgeScorch * 0.90, 0.0, 1.0);
+                          }
+                        }
                         // Smoke/soot darkening toward upper vault & damp lower chasm walls
                         float upperSoot = 1.0 - 0.28 * smoothstep(0.6, 4.2, vBridgeWorldPos.y) * (0.55 + 0.45 * grimeStreak);
                         float lowerDamp = 1.0 - 0.28 * smoothstep(-1.6, -3.6, vBridgeWorldPos.y) * (0.5 + 0.5 * macroPatch);
@@ -578,6 +595,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(0.98, 1.00, 1.04), dustDesat);
                         diffuseColor.rgb *= stoneTint * weather;
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.38, 0.34, 0.31), clamp(brazierSoot * 0.72 + gutterSoot * 0.42, 0.0, 0.78));
+                        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.22, 0.19, 0.17), clamp(farBrazierSoot * 0.88, 0.0, 0.88));
                         `,
                       )
                       .replace(
@@ -599,12 +617,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         float farBounceZ = smoothstep(-60.4, -64.6, vBridgeWorldPos.z);
                         float farBounceY = smoothstep(-3.45, -2.15, vBridgeWorldPos.y) * (1.0 - smoothstep(0.1, 2.85, vBridgeWorldPos.y));
                         float nearBowlX = smoothstep(0.35, 2.30, abs(vBridgeWorldPos.x));
-                        float farWallBounce = farBounceZ * farBounceY * (0.45 + 0.55 * nearBowlX);
+                        float farWallBounce = farBounceZ * farBounceY * (0.45 + 0.55 * nearBowlX) * (1.0 - farBrazierSoot * 0.48);
                         totalEmissiveRadiance += diffuseColor.rgb * vec3(0.38, 0.155, 0.032) * farWallBounce;
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v7';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v8';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);

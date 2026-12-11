@@ -300,22 +300,43 @@ float bDeckNoise(vec2 p) {
   });
 
   // Crisp roaring multi-tongued fire plumes (no cone): incandescent white-gold core + vivid orange-amber tongues matching S06
-  const flameCore = createPlumeMaterial({
-    name: 'bridge_flame_core',
-    core: 0xffffff,
-    mid: 0xffd24a,
-    tip: 0xff7a12,
-    opacity: 1.0,
-    tongues: 3.4,
-  });
-  const flameOuter = createPlumeMaterial({
-    name: 'bridge_flame_outer',
-    core: 0xffc838,
-    mid: 0xff6810,
-    tip: 0xc22200,
-    opacity: 1.0,
-    tongues: 4.6,
-  });
+  const addTipCurl = (mat: THREE.ShaderMaterial, curlAmp: number, whipAmp: number): THREE.ShaderMaterial => {
+    mat.fragmentShader = mat.fragmentShader
+      .replace(
+        'float curl = (fbm(q * 0.9 + vec2(0.0, vPhase)) - 0.5) * 0.55 * y;',
+        `float tipWhip = sin(y * 6.4 - t * 2.5 + vPhase * 1.37) * ${whipAmp.toFixed(3)} * y * y;
+    float curl = (fbm(q * 0.9 + vec2(0.0, vPhase)) - 0.5) * ${curlAmp.toFixed(3)} * y * (0.65 + 0.75 * y) + tipWhip;`,
+      )
+      .replace(
+        'float side = 1.0 - smoothstep(0.45, 1.0, abs(x));',
+        'float side = 1.0 - smoothstep(0.45, 1.0, abs(x - curl * 0.48));',
+      );
+    return mat;
+  };
+  const flameCore = addTipCurl(
+    createPlumeMaterial({
+      name: 'bridge_flame_core',
+      core: 0xffffff,
+      mid: 0xffd24a,
+      tip: 0xff7a12,
+      opacity: 1.0,
+      tongues: 3.4,
+    }),
+    0.86,
+    0.22,
+  );
+  const flameOuter = addTipCurl(
+    createPlumeMaterial({
+      name: 'bridge_flame_outer',
+      core: 0xffc838,
+      mid: 0xff6810,
+      tip: 0xc22200,
+      opacity: 1.0,
+      tongues: 4.8,
+    }),
+    1.08,
+    0.30,
+  );
 
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
