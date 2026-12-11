@@ -1,0 +1,50 @@
+{
+  "unit": "treasury",
+  "branch": "quality3/treasury",
+  "commit": "b54d90cec7e06ce917b3159da831e173bd4d8871",
+  "shortCommit": "b54d90ce",
+  "rejudgeNumber": 105,
+  "timestamp": "2026-12-11 02:45 PM MST",
+  "score": 9.6,
+  "previousScore": 9.3,
+  "previousCommit": "5b7f249e",
+  "delta": 0.3,
+  "gateStatus": "PASS",
+  "baselineCommit": "242c116b",
+  "frameTime": {
+    "walk": {
+      "protocol": "3-leg 30-draw A/B/A",
+      "baseA1_ms": 881.6,
+      "trialB_ms": 883.4,
+      "baseA2_ms": 886.7,
+      "baseMean_ms": 884.15,
+      "baseSpreadPct": 0.58,
+      "deltaPct": -0.08,
+      "drawCalls": 46,
+      "baseDrawCalls": 45,
+      "triangles": 74533,
+      "baseTriangles": 74124,
+      "pass": true
+    },
+    "treasury.s05": {
+      "protocol": "3-leg 30-draw A/B/A",
+      "baseA1_ms": 1078.2,
+      "trialB_ms": 945.0,
+      "baseA2_ms": 1094.6,
+      "baseMean_ms": 1086.40,
+      "baseSpreadPct": 1.51,
+      "deltaPct": -13.02,
+      "drawCalls": 50,
+      "baseDrawCalls": 50,
+      "triangles": 79107,
+      "baseTriangles": 80850,
+      "pass": true
+    }
+  },
+  "sheetPath": "judging/q3/sheets/treasury-b54d90ce-sheet.jpg",
+  "topThreeGaps": [
+    "Reverse-view (04-player-back-rough) wall tone reads noticeably cooler/greyer around the unlit sconce than the warm torchlit chamber views, and the ceiling slab seam above the arch looks slightly stark.",
+    "Foreground terracotta amphorae show a sharp horizontal wave band between the darker upper shoulder and lighter speckled body; softening with slip-drip weathering and rim-edge dust would feel more ancient.",
+    "Foreground-left sand mound under the gold bowls reads slightly smooth at its floor feather edge, and the leaning statue behind the chariot wheel in 02-player-in-rough could use crisper facial/collar highlight catchlights."
+  ]
+}
