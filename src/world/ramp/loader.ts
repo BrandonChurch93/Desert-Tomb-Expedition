@@ -1248,22 +1248,27 @@ function createRampDepthHaze(): {
       const dx = (u - 0.5) * 2.0; // -1..1
       // Soft horizontal taper near walls so no plane edge is visible
       const horiz = Math.max(0, 1.0 - Math.pow(Math.abs(dx), 3.4) * 0.30);
-      // Floor-hugging warm sandstone dust mist fading into deep velvety umber-charcoal ceiling recess (matches S03)
-      const floorMist = Math.pow(Math.max(0, 1.0 - v * 1.18), 1.45);
-      const upperDark = Math.pow(Math.max(0, (v - 0.38) / 0.62), 1.25);
+      // Floor-hugging warm sandstone dust mist rising into floating threshold haze while keeping velvety upper-ceiling depth
+      const floorMist = Math.pow(Math.max(0, 1.0 - v * 0.96), 1.32);
+      const upperDark = Math.pow(Math.max(0, (v - 0.44) / 0.56), 1.30);
+      // Soft mottled warm floating dust clouds suspended across the dark far corridor threshold
+      const dustCloud =
+        (0.55 + 0.45 * Math.sin(u * 9.4 + v * 5.8 + 0.6) * Math.cos(u * 5.2 - v * 8.2)) *
+        Math.exp(-Math.pow((v - 0.38) / 0.30, 2)) *
+        (1.0 - Math.abs(dx) * 0.25);
       // Subtle distant Hall-of-Pillars vertical column silhouettes & smoky atmospheric depth variation
       const colL = Math.exp(-Math.pow((u - 0.31) / 0.065, 2));
       const colR = Math.exp(-Math.pow((u - 0.69) / 0.065, 2));
-      const colShadow = (colL + colR) * (1.0 - floorMist * 0.72) * 0.42;
-      // Soft diagonal dust scatter from upper-right skylight crossing the far threshold
-      const diag = Math.exp(-Math.pow((u * 0.82 - v * 0.72 - 0.06) / 0.28, 2)) * (1.0 - upperDark * 0.65);
-      const veilTone = Math.max(0, Math.min(1, floorMist * 0.92 + diag * 0.24 - colShadow * 0.55));
-      const r = 16 + 152 * veilTone;
-      const g = 12 + 120 * veilTone;
-      const b = 9 + 84 * veilTone;
-      // Translucent mid-height window lets distant Hall of Pillars architecture breathe through the mist
-      const midWindow = Math.exp(-Math.pow((v - 0.46) / 0.24, 2)) * (1.0 - Math.abs(dx) * 0.55);
-      const alpha = horiz * Math.max(0.32, Math.min(0.92, 0.52 + 0.34 * floorMist + 0.32 * upperDark + 0.16 * colShadow - 0.24 * midWindow));
+      const colShadow = (colL + colR) * (1.0 - floorMist * 0.70) * 0.38;
+      // Soft diagonal warm dust scatter from upper-right skylight crossing the far threshold
+      const diag = Math.exp(-Math.pow((u * 0.82 - v * 0.72 - 0.06) / 0.30, 2)) * (1.0 - upperDark * 0.58);
+      const veilTone = Math.max(0, Math.min(1, floorMist * 0.88 + dustCloud * 0.34 + diag * 0.36 - colShadow * 0.48));
+      const r = 20 + 162 * veilTone;
+      const g = 15 + 128 * veilTone;
+      const b = 10 + 88 * veilTone;
+      // Translucent mid-height window lets distant Hall of Pillars architecture breathe through the warm dust mist
+      const midWindow = Math.exp(-Math.pow((v - 0.48) / 0.24, 2)) * (1.0 - Math.abs(dx) * 0.55);
+      const alpha = horiz * Math.max(0.36, Math.min(0.92, 0.54 + 0.32 * floorMist + 0.14 * dustCloud + 0.28 * upperDark + 0.14 * colShadow - 0.20 * midWindow));
 
       const idx = (y * width + x) * 4;
       data[idx] = Math.round(r);
@@ -1310,8 +1315,8 @@ function createRampDepthHaze(): {
 
   // 2 progressive atmospheric depth planes merged back-to-front into 1 draw call (left atlas panel u=0.01..0.49)
   const layers: Array<{ z: number; opacity: number; tint: number }> = [
-    { z: -27.2, opacity: 0.72, tint: 0x8e7252 },
-    { z: -20.4, opacity: 0.30, tint: 0xd4b488 },
+    { z: -27.2, opacity: 0.76, tint: 0xa6855e },
+    { z: -20.4, opacity: 0.36, tint: 0xdcb98a },
   ];
 
   const planeProto = new THREE.PlaneGeometry(4.66, 4.88);
