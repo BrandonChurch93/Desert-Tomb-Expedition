@@ -236,35 +236,28 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     return { roughness: Math.min(0.98, Math.max(0.72, roughness)), height: Math.min(1, Math.max(0, height)) };
   });
 
-  // 1b. Rough-hewn monolithic sandstone (spiked ceiling slab & chiselled stone surfaces, no brick grid)
+  // 1b. Rough-hewn pale chiseled sandstone (spiked ceiling slab & pedestal monolith, S07)
+  // Fine granular desert limestone with subtle horizontal bedding and pinpoint pits — no contour swirls.
   const roughMonolith = buildPbrSet(size, size, 2, 2, (u, v, out) => {
-    const macro = fbmTiled(seed, hMonolith, u, v, 4);
-    const med = fbmTiled(seed, hMonolith ^ 0x3c11, u, v, 10);
-    const pits = tiledNoise2D(seed, hMonolith ^ 0x7a49, u, v, 28);
-    const chisel = tiledNoise2D(seed, hMonolith ^ 0x91e5, u * 2.0, v * 0.75, 14);
-    const crack = Math.abs(tiledNoise2D(seed, hMonolith ^ 0x55d3, u * 1.4, v * 1.4, 8) - 0.5);
+    const cloud = fbmTiled(seed, hMonolith, u, v, 3);
+    const strata = fbmTiled(seed, hMonolith ^ 0x3c11, u * 0.85, v * 2.4, 6);
+    const fineSand = tiledNoise2D(seed, hMonolith ^ 0x7a49, u, v, 32);
+    const microGrit = tiledNoise2D(seed, hMonolith ^ 0x91e5, u, v, 64);
+    const pitNoise = tiledNoise2D(seed, hMonolith ^ 0x55d3, u, v, 24);
 
-    const pitDip = pits < 0.22 ? (0.22 - pits) * 1.8 : 0;
-    const soot = Math.max(0, 0.42 - macro) * 0.7;
+    const pitDip = pitNoise < 0.14 ? (0.14 - pitNoise) * 2.1 : 0;
+    const dustVeil = Math.max(0, cloud - 0.56) * 0.45;
 
-    let r = 158 + (macro - 0.5) * 44 + (med - 0.5) * 26 + (chisel - 0.5) * 16 - pitDip * 48 - soot * 55;
-    let g = 129 + (macro - 0.5) * 36 + (med - 0.5) * 22 + (chisel - 0.5) * 13 - pitDip * 40 - soot * 46;
-    let b = 93 + (macro - 0.5) * 26 + (med - 0.5) * 16 + (chisel - 0.5) * 10 - pitDip * 30 - soot * 34;
-    let height = 0.62 + (macro - 0.5) * 0.28 + (med - 0.5) * 0.18 + (chisel - 0.5) * 0.12 - pitDip * 0.45;
-    let roughness = 0.88 + pitDip * 0.12 + (med - 0.5) * 0.08;
-
-    if (crack < 0.016) {
-      r *= 0.62;
-      g *= 0.60;
-      b *= 0.58;
-      height -= 0.26;
-      roughness = 0.97;
-    }
+    const r = 198 + (cloud - 0.5) * 28 + (strata - 0.5) * 18 + (fineSand - 0.5) * 14 + (microGrit - 0.5) * 10 - pitDip * 44 + dustVeil * 22;
+    const g = 178 + (cloud - 0.5) * 25 + (strata - 0.5) * 16 + (fineSand - 0.5) * 12 + (microGrit - 0.5) * 9 - pitDip * 39 + dustVeil * 20;
+    const b = 146 + (cloud - 0.5) * 20 + (strata - 0.5) * 13 + (fineSand - 0.5) * 10 + (microGrit - 0.5) * 7 - pitDip * 32 + dustVeil * 16;
+    const height = 0.58 + (cloud - 0.5) * 0.20 + (strata - 0.5) * 0.14 + (fineSand - 0.5) * 0.10 - pitDip * 0.38;
+    const roughness = 0.89 + pitDip * 0.09 + (fineSand - 0.5) * 0.07;
 
     out[0] = r;
     out[1] = g;
     out[2] = b;
-    return { roughness: Math.min(0.99, Math.max(0.76, roughness)), height: Math.min(1, Math.max(0, height)) };
+    return { roughness: Math.min(0.99, Math.max(0.78, roughness)), height: Math.min(1, Math.max(0, height)) };
   });
 
   // 2. Worn sandstone flagstone floor with pale drifted sand in joints

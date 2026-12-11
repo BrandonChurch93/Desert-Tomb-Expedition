@@ -410,30 +410,75 @@ export function buildKeyroomGeometry(
   );
   tagObject(keyPedestal, { solidName: 'Pedestal and key mechanism', kind: 'plinth' });
 
-  const pedStoneParts: GeometryPart[] = [
-    // Main rough-hewn sandstone monolith block (0.78 x 0.96 x 0.78, matches S07 chiselled block)
-    {
-      geometry: new THREE.BoxGeometry(0.78, 0.96, 0.78),
-      matrix: makeTransform(0, 0.48, 0),
-    },
-    // Subtle chipped upper sandstone crown (local y = 0.96..1.00)
-    {
-      geometry: new THREE.BoxGeometry(0.74, 0.04, 0.74),
-      matrix: makeTransform(0, 0.98, 0),
-    },
-    // Subtle rough-hewn stone shoulder reliefs on the faces so edges look hand-cut, not smooth plastic
-    {
-      geometry: new THREE.BoxGeometry(0.68, 0.84, 0.80),
-      matrix: makeTransform(0, 0.46, 0),
-    },
-    {
-      geometry: new THREE.BoxGeometry(0.80, 0.84, 0.68),
-      matrix: makeTransform(0, 0.46, 0),
-    },
-  ];
+  // Deterministic rough-hewn sandstone block with subtle chiseled edges (no pasted-on patches)
+  const buildChiseledBlockGeo = (
+    w: number,
+    h: number,
+    d: number,
+    sx: number,
+    sy: number,
+    sz: number,
+    tagSeed: number,
+    amp: number,
+    keepTopFlat: boolean,
+  ): THREE.BufferGeometry => {
+    const geo = new THREE.BoxGeometry(w, h, d, sx, sy, sz);
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const hw = w * 0.5;
+    const hh = h * 0.5;
+    const hd = d * 0.5;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i);
+      let y = pos.getY(i);
+      let z = pos.getZ(i);
+      // Deterministic hash based on quantized coordinates so shared seam vertices move identically
+      const qx = Math.round(x * 100);
+      const qy = Math.round(y * 100);
+      const qz = Math.round(z * 100);
+      const h1 = Math.sin(qx * 12.9898 + qy * 78.233 + qz * 37.719 + tagSeed) * 43758.5453;
+      const n1 = (h1 - Math.floor(h1)) * 2 - 1;
+      const h2 = Math.sin(qx * 39.346 + qy * 11.135 + qz * 83.155 + tagSeed * 1.7) * 24634.6345;
+      const n2 = (h2 - Math.floor(h2)) * 2 - 1;
+      const h3 = Math.sin(qx * 73.156 + qy * 52.235 + qz * 19.832 + tagSeed * 2.3) * 18423.3127;
+      const n3 = (h3 - Math.floor(h3)) * 2 - 1;
+
+      const ax = Math.abs(x) / hw;
+      const ay = Math.abs(y) / hh;
+      const az = Math.abs(z) / hd;
+      // Soft hand-cut chamfer on outer corners/edges
+      const edgeFactor = Math.max(0, (ax + az - 1.65) * 0.12) + Math.max(0, (ay + Math.max(ax, az) - 1.72) * 0.10);
+      if (edgeFactor > 0) {
+        x *= 1 - edgeFactor * 0.22;
+        z *= 1 - edgeFactor * 0.22;
+        if (!(keepTopFlat && y > hh - 0.015)) {
+          y *= 1 - edgeFactor * 0.14;
+        }
+      }
+      // Subtle chiseled surface undulation clamped inside bounds
+      x += n1 * amp * (ax > 0.2 ? 1 : 0.4);
+      z += n3 * amp * (az > 0.2 ? 1 : 0.4);
+      if (!(keepTopFlat && y > hh - 0.015)) {
+        y += n2 * amp * 0.65;
+      }
+      pos.setXYZ(
+        i,
+        Math.max(-hw, Math.min(hw, x)),
+        Math.max(-hh, Math.min(hh, y)),
+        Math.max(-hd, Math.min(hd, z)),
+      );
+    }
+    geo.computeVertexNormals();
+    return geo;
+  };
+
   const pedStoneMesh = registerMesh(
     'keyroom_pedestal_stone',
-    mergeGeometryParts(pedStoneParts),
+    mergeGeometryParts([
+      {
+        geometry: buildChiseledBlockGeo(0.78, 1.0, 0.78, 6, 8, 6, 17.3, 0.014, true),
+        matrix: makeTransform(0, 0.5, 0),
+      },
+    ]),
     materials.sandstonePedestal,
     { solidName: 'Pedestal', kind: 'plinth' },
   );
@@ -546,41 +591,24 @@ export function buildKeyroomGeometry(
   // Front face at local z = -0.42 (world z = -68.42) so its thick chiselled stone front & side edges
   // are unmistakably visible in frame inside the dark recessed ceiling cavity.
   const monolithW = 2.18;
-  const monolithH = 0.62;
+  const monolithH = 0.64;
   const monolithD = 1.44;
   const monolithZ = -1.14;
   const monolithParts: GeometryPart[] = [
-    // Primary thick stone monolith
+    // Primary thick hand-hewn sandstone monolith (subtly chiseled, no pasted-on rectangular patches)
     {
-      geometry: new THREE.BoxGeometry(monolithW, monolithH, monolithD),
+      geometry: buildChiseledBlockGeo(monolithW, monolithH, monolithD, 8, 4, 6, 41.9, 0.018, false),
       matrix: makeTransform(0, monolithH * 0.5, monolithZ),
     },
     // Slightly inset lower beveled stone lip so the underside edge catches grazing torchlight
     {
-      geometry: new THREE.BoxGeometry(monolithW - 0.08, 0.06, monolithD - 0.08),
-      matrix: makeTransform(0, -0.02, monolithZ),
+      geometry: new THREE.BoxGeometry(monolithW - 0.10, 0.05, monolithD - 0.10),
+      matrix: makeTransform(0, -0.015, monolithZ),
     },
     // Stepped upper recess collar receding up into the dark ceiling shaft
     {
       geometry: new THREE.BoxGeometry(monolithW - 0.22, 0.44, monolithD - 0.22),
       matrix: makeTransform(0, monolithH + 0.22, monolithZ),
-    },
-    // Rough-cut sandstone corner relief blocks along the visible front & side edges
-    {
-      geometry: new THREE.BoxGeometry(0.46, 0.48, 0.06),
-      matrix: makeTransform(-0.74, 0.26, monolithZ + monolithD * 0.5 + 0.015),
-    },
-    {
-      geometry: new THREE.BoxGeometry(0.48, 0.46, 0.06),
-      matrix: makeTransform(0.72, 0.25, monolithZ + monolithD * 0.5 + 0.015),
-    },
-    {
-      geometry: new THREE.BoxGeometry(0.06, 0.48, 0.58),
-      matrix: makeTransform(-monolithW * 0.5 - 0.015, 0.26, monolithZ + 0.34),
-    },
-    {
-      geometry: new THREE.BoxGeometry(0.06, 0.48, 0.58),
-      matrix: makeTransform(monolithW * 0.5 + 0.015, 0.26, monolithZ + 0.34),
     },
   ];
   const slabMonolithMesh = registerMesh(
