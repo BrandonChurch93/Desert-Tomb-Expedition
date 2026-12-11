@@ -1082,20 +1082,28 @@ export function buildPillarsGeometry(
   };
 
   const sandParts: GeometryPart[] = [];
+  // 8 trough-foot & plinth-side windblown sand banks (positioned inside the visible walkway along trough edges)
   for (const col of PILLARS_COLUMNS) {
     const dir = col.side === 'left' ? 1 : -1;
+    const bx = col.side === 'left' ? -1.76 : 1.76;
     sandParts.push({
-      geometry: makeSandDriftDisc(0.95 + stream.next() * 0.35, 0.07 + stream.next() * 0.04, 12),
-      matrix: makeTransform(col.x + dir * 0.95, PILLARS_BOUNDS.floorLevel, col.z + (stream.next() - 0.5) * 1.1, 0, stream.next() * Math.PI, 0, 1.35, 1.0, 1.75),
+      geometry: makeSandDriftDisc(0.72 + stream.next() * 0.18, 0.036 + stream.next() * 0.018, 12),
+      matrix: makeTransform(bx + dir * 0.06, PILLARS_BOUNDS.floorLevel, col.z + (stream.next() - 0.5) * 0.9, 0, stream.next() * Math.PI, 0, 0.92, 1.0, 1.65),
     });
   }
-  // Feathered sand banks along trough edges and far door threshold
-  for (let i = 0; i < 6; i++) {
-    const sx = (i % 2 === 0 ? -1 : 1) * (2.05 + stream.next() * 0.22);
-    const sz = -30.5 - i * 3.8;
+  // 4 low feathered wind-blown sand patches across the central walkway flagstones + 2 far-door threshold banks
+  const aislePatches: ReadonlyArray<readonly [number, number, number, number, number]> = [
+    [-0.55, -31.4, 0.88, 0.016, 1.50],
+    [0.62, -36.8, 0.86, 0.016, 1.55],
+    [-0.48, -42.6, 0.90, 0.016, 1.55],
+    [0.52, -47.6, 0.84, 0.016, 1.45],
+    [-0.82, -50.6, 0.72, 0.028, 1.20],
+    [0.84, -50.5, 0.72, 0.028, 1.20],
+  ];
+  for (const [ax, az, ar, ah, azScale] of aislePatches) {
     sandParts.push({
-      geometry: makeSandDriftDisc(0.85 + stream.next() * 0.3, 0.05 + stream.next() * 0.03, 12),
-      matrix: makeTransform(sx, PILLARS_BOUNDS.floorLevel, sz, 0, stream.next() * Math.PI, 0, 0.95, 1.0, 2.3),
+      geometry: makeSandDriftDisc(ar + stream.next() * 0.10, ah + stream.next() * 0.006, 12),
+      matrix: makeTransform(ax, PILLARS_BOUNDS.floorLevel, az, 0, stream.next() * Math.PI, 0, 1.02, 1.0, azScale),
     });
   }
   const sandGeom = mergeGeometryParts(sandParts);

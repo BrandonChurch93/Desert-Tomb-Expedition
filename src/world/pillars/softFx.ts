@@ -35,7 +35,11 @@ const PLUME_FRAGMENT = /* glsl */ `
   varying vec2 vUv;
   varying float vPhase;
 
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+  float hash(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
   float vnoise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
@@ -171,7 +175,11 @@ const SHAFT_FRAGMENT = /* glsl */ `
   varying vec3 vWorld;
   varying vec2 vUv;
 
-  float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453123); }
+  float hash(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.zyx + 31.32);
+    return fract((p.x + p.y) * p.z);
+  }
   float vnoise(vec3 p) {
     vec3 i = floor(p);
     vec3 f = fract(p);
@@ -185,6 +193,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float ndv = clamp(abs(dot(normalize(vNormalView), normalize(vViewDir))), 0.0, 1.0);
     // Double-feathered silhouette: pow curve plus smooth grazing fade so no hard edge ever appears
     float rim = pow(ndv, uRimPower) * smoothstep(0.0, 0.36, ndv);
+    if (rim * uOpacity < 0.0015) discard;
     // Slow dust drifting through the light plus subtle god-ray striations along the shaft
     float dust = 0.74 + 0.50 * vnoise(vWorld * vec3(1.5, 0.85, 1.5) + vec3(0.0, -uTime * 0.045, uTime * 0.025));
     float streakWave = 0.5 + 0.5 * sin(vUv.x * 37.6991 + 0.6 * sin(vUv.x * 18.8495));

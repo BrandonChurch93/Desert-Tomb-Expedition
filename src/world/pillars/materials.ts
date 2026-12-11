@@ -196,18 +196,22 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       const lobe = 0.09 * Math.sin(ang * 3.0 + 0.7) + 0.06 * Math.cos(ang * 5.0 - 1.2) + 0.03 * Math.sin(ang * 8.0 + 2.1);
       const grainHash = Math.sin(px * 127.1 + py * 311.7) * 43758.5453;
       const grain = grainHash - Math.floor(grainHash);
-      const edge = (r + lobe + (grain - 0.5) * 0.14 - 0.30) / 0.60;
+      const speckHash = Math.sin(px * 269.5 + py * 183.3) * 43758.5453;
+      const speck = speckHash - Math.floor(speckHash);
+      const edge = (r + lobe + (grain - 0.5) * 0.16 - 0.22) / 0.68;
       const t = edge <= 0 ? 0 : edge >= 1 ? 1 : edge;
       const smooth = 1 - t * t * (3 - 2 * t);
-      const alpha = Math.max(0, Math.min(255, Math.round(smooth * smooth * 235)));
-      // Subtle wind-rippled pale desert sand shading (brighter on crest, fine grain, no dark floor dots)
-      const ripple = Math.sin((dx * 11.0 + dy * 4.5) + Math.sin(dy * 5.0) * 0.6) * 0.045;
-      const crestLift = (1 - Math.min(1, r)) * 0.06;
-      const shade = 0.94 + ripple + crestLift + (grain - 0.5) * 0.06;
+      const alpha = Math.max(0, Math.min(255, Math.round(Math.pow(smooth, 2.1) * 242)));
+      // Warm pale wind-rippled desert sand with subtle scattered ochre/umber grit specks inside the drift
+      const ripple = Math.sin((dx * 12.0 + dy * 4.5) + Math.sin(dy * 5.0) * 0.6) * 0.05;
+      const crestLift = (1 - Math.min(1, r)) * 0.07;
+      const isPebble = speck > 0.968 && smooth > 0.35;
+      const pebbleMul = isPebble ? 0.52 + grain * 0.16 : 1.0;
+      const shade = (0.95 + ripple + crestLift + (grain - 0.5) * 0.06) * pebbleMul;
       const idx = (py * sandTexSize + px) * 4;
-      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(220 * shade)));
-      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(184 * shade)));
-      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(128 * shade)));
+      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(240 * shade)));
+      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(210 * shade)));
+      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(158 * shade)));
       sandTexData[idx + 3] = alpha;
     }
   }
