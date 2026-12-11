@@ -1,6 +1,6 @@
 # Quality 3 — 13-Unit Scoreboard
 
-Updated: 2026-12-11 12:57 PM MST (`quality3/judging`)
+Updated: 2026-12-11 01:06 PM MST (`quality3/judging`)
 
 | Rank | Unit | Score | Commit | Frame-Time Gate (vs `242c116b`) | Notes |
 |---:|---|---:|---|---|---|
@@ -8,7 +8,7 @@ Updated: 2026-12-11 12:57 PM MST (`quality3/judging`)
 | 1 | Entry Ramp (`ramp`) | **9.6** | `07bcdc0e` | -5.14% PASS (30d) | Re-Judge 93 (+0.1; T33–T34) |
 | 1 | Blade Bridge (`bridge`) | **9.6** | `7d9e56a7` | -0.12% PASS (30d) | Re-Judge 94 (+0.1; T28–T31 + win-back) |
 | 4 | Gallery Kings (`kings`) | **9.3** | `74aa2462` | -0.34% PASS (30d) | Re-Judge 83 (+0.2; T20–T22) |
-| 4 | Key Room (`keyroom`) | **9.3** | `69e7fb0f` | -0.84% PASS (30d) | Re-Judge 88 (+0.4; T23–T28) |
+| 1 | Key Room (`keyroom`) | **9.6** | `fa038f5a` | -0.99% PASS (30d) | Re-Judge 96 (+0.3; T29–T31) |
 | 6 | Hands (`hands`) | **9.2** | `5a7dd40f` | -0.88% PASS (30d) | Re-Judge 87 (+0.3; T19–T23) |
 | 2 | Burial Chamber (`burial`) | **9.5** | `b75ab317` | -34.10% PASS (30d) | Re-Judge 91 (+0.4; T23–T30) |
 | 5 | Hall of Pillars (`pillars`) | **9.4** | `40a91c44` | +1.55% PASS (5-leg 30d) | Re-Judge 92 (+0.4; T29–T34) |
