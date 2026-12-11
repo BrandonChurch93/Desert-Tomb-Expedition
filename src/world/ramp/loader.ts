@@ -223,7 +223,7 @@ export function rampShaftProfile(u: number, v: number): number {
   const baseBloom = 0.13 + 0.14 * topSoft2;
   const rays = Math.min(1.0, baseBloom + (1.0 - baseBloom) * Math.min(1.0, bands));
   const topIntensity = 1.0 - 0.38 * vc ** 0.85;
-  const rise = Math.max(0, Math.min(1, vc / 0.075));
+  const rise = Math.max(0, Math.min(1, vc / 0.19));
   const fall = Math.max(0, Math.min(1, (1 - vc) / 0.24));
   const riseSm = rise * rise * (3 - 2 * rise);
   const fallSm = fall * fall * (3 - 2 * fall);
@@ -340,18 +340,18 @@ function createRampDayShafts(): {
   extraDisposables.push(skTex);
 
   // 1 & 2. Merge ceiling skylight breach + sunlit floor rectangle into 1 additive draw call (vertex-tinted RGBA)
-  const skyGeo = new THREE.PlaneGeometry(1.18, 0.88);
+  const skyGeo = new THREE.PlaneGeometry(0.68, 0.52);
   skyGeo.rotateX(Math.PI / 2 + RAMP_TILT_X_RAD);
-  skyGeo.translate(1.58, 3.25, -5.65);
+  skyGeo.translate(1.72, 3.38, -5.68);
   {
     const n = skyGeo.attributes.position.count;
     const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xfff6dc);
+    const c = new THREE.Color(0xffdfa8);
     for (let i = 0; i < n; i++) {
       rgba[i * 4] = c.r;
       rgba[i * 4 + 1] = c.g;
       rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.78;
+      rgba[i * 4 + 3] = 0.24;
     }
     skyGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   }
