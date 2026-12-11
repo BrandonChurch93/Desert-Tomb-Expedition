@@ -136,15 +136,15 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     name: 'pillars_polished_mirror_bronze',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
-    color: 0xc99248,
-    roughness: 0.22,
-    metalness: 0.86,
-    emissive: new THREE.Color(0xffc966),
+    color: 0xdcb46c,
+    roughness: 0.18,
+    metalness: 0.88,
+    emissive: new THREE.Color(0xfff2cc),
     emissiveIntensity: 0.0,
   });
-  // Polished antique bronze mirror plate reflecting warm sunlight:
-  // radial sunlit hotspot slightly off-center, falling off into rich burnished bronze at the bezel rim
-  // with subtle hammered-metal micro-variation so mirrors never read as flat white ovals.
+  // Polished antique bronze mirror plate reflecting blazing white-gold sunlight:
+  // intense sunlit white-gold core slightly off-center, falling off into warm burnished gold at the bezel rim
+  // with subtle hammered-metal micro-variation so mirrors glow convincingly without looking flat.
   polishedMirrorBronze.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
@@ -152,15 +152,15 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
         vec2 mPos = (vMapUv - vec2(0.5)) * 2.0;
         float mRad = clamp(length(mPos), 0.0, 1.0);
         // Slightly off-center reflected beam core for natural directional light catch
-        float mCoreDist = length((mPos - vec2(0.05, 0.08)) * vec2(1.02, 0.95));
-        float mHotspot = exp(-mCoreDist * mCoreDist * 1.45);
-        float mRimShadow = smoothstep(1.0, 0.44, mRad);
+        float mCoreDist = length((mPos - vec2(0.04, 0.06)) * vec2(1.02, 0.95));
+        float mHotspot = exp(-mCoreDist * mCoreDist * 1.55);
+        float mRimShadow = smoothstep(1.0, 0.42, mRad);
         // Subtle burnished bronze texture variation from the hammered map
-        float mGrain = 0.90 + 0.20 * dot(diffuseColor.rgb, vec3(0.333));
-        float mView = 0.68 + 0.32 * pow(clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 0.55);
-        // Warm golden-cream hotspot shifting into burnished amber-bronze toward the rim
-        vec3 mTint = mix(vec3(0.86, 0.56, 0.22), vec3(1.08, 0.94, 0.68), mHotspot);
-        float mFalloff = (0.26 + 0.74 * mHotspot) * (0.38 + 0.62 * mRimShadow) * mGrain * mView;
+        float mGrain = 0.92 + 0.16 * dot(diffuseColor.rgb, vec3(0.333));
+        float mView = 0.72 + 0.28 * pow(clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 0.50);
+        // Blazing white-gold solar core shifting into warm burnished gold toward the bezel rim
+        vec3 mTint = mix(vec3(0.92, 0.68, 0.30), vec3(1.28, 1.22, 1.04), mHotspot);
+        float mFalloff = (0.30 + 0.70 * mHotspot) * (0.42 + 0.58 * mRimShadow) * mGrain * mView;
         totalEmissiveRadiance *= mTint * mFalloff;
       #else
         float mirrorFace = abs(dot(normalize(normal), normalize(vViewPosition)));
