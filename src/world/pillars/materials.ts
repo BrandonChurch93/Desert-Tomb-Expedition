@@ -318,15 +318,15 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   // Light in dusty air: soft feathered rim, natural falloff along length, subtle god-ray striations (single-pass FrontSide)
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
-    color: 0xffe4b8,
-    opacity: 0.62,
-    rimPower: 2.8,
+    color: 0xffe6b2,
+    opacity: 0.58,
+    rimPower: 2.4,
     fadeLowY: -3.2,
     fadeHighY: 5.3,
-    lowLevel: 0.24,
-    lengthFalloff: 0.35,
+    lowLevel: 0.34,
+    lengthFalloff: 0.30,
     endFeather: 0.06,
-    streakStrength: 0.18,
+    streakStrength: 0.20,
   });
 
   const mirrorBeam = createShaftMaterial({
