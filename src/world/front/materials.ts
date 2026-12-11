@@ -70,13 +70,21 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     float wavePhase = wz * 15.5 + wx * 2.1 + sin(wx * 1.65 + wz * 0.85) * 1.75;
     ripple = sin(wavePhase);
     if (wz > 3.2 && wz < 7.2) {
-      // Grounding contact shadows on the court sand tightly hugging the 3 visible foreground framing boulders
+      // Grounding contact shadows on the court sand tightly hugging the visible foreground framing boulders
       vec2 b0 = (vec2(wx, wz) - vec2(-1.58, 3.88)) / vec2(0.42, 0.34);
       vec2 b1 = (vec2(wx, wz) - vec2(-1.11, 4.77)) / vec2(0.28, 0.22);
       vec2 b2 = (vec2(wx, wz) - vec2(-1.28, 6.40)) / vec2(0.32, 0.26);
       vec2 b3 = (vec2(wx, wz) - vec2(1.22, 6.25)) / vec2(0.32, 0.26);
       float d2 = min(min(dot(b0, b0), dot(b1, b1)), min(dot(b2, b2), dot(b3, b3)));
       stoneMod *= mix(0.42, 1.0, smoothstep(0.38, 1.15, d2));
+    } else if (wz > 9.5 && wz < 12.6) {
+      // Grounding contact shadows on canyon sand hugging the reverse-view canyon-mouth boulders (Rocks 5, 6, 7, 8)
+      vec2 r5 = (vec2(wx, wz) - vec2(-0.90, 10.60)) / vec2(0.32, 0.26);
+      vec2 r6 = (vec2(wx, wz) - vec2(-0.90, 11.20)) / vec2(0.68, 0.56);
+      vec2 r7 = (vec2(wx, wz) - vec2(0.90, 10.80)) / vec2(0.38, 0.32);
+      vec2 r8 = (vec2(wx, wz) - vec2(-1.00, 11.60)) / vec2(0.28, 0.22);
+      float d2 = min(min(dot(r5, r5), dot(r6, r6)), min(dot(r7, r7), dot(r8, r8)));
+      stoneMod *= mix(0.34, 1.0, clamp((d2 - 0.32) * 0.92, 0.0, 1.0));
     }
   } else if (wz < 2.2) {
     float grainA = sin(wx * 11.7 + wy * 9.3) * cos(wx * 17.3 - wy * 13.1);

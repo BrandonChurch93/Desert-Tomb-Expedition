@@ -2007,21 +2007,21 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
   ];
 
   for (const rock of allRocks) {
-    // Compact angular deformed sphere (9x6 segments -> ~90 tris each, keeping total tris well below 74,591)
-    const g = new THREE.SphereGeometry(0.5, 9, 6);
+    // Smoothly shaded, organically weathered desert boulder (16x11 indexed sphere -> smooth normals, zero harsh faceting)
+    const g = new THREE.SphereGeometry(0.5, 16, 11);
     const pos = g.attributes.position as THREE.BufferAttribute;
     const pA = rockStream.range(0, Math.PI * 2);
     const pB = rockStream.range(0, Math.PI * 2);
     const pC = rockStream.range(0, Math.PI * 2);
-    const skewX = rockStream.range(-0.18, 0.18);
-    const skewZ = rockStream.range(-0.18, 0.18);
+    const skewX = rockStream.range(-0.22, 0.22);
+    const skewZ = rockStream.range(-0.22, 0.22);
     const [sx, sy, sz] = rock.size;
 
-    // Three random cleavage plane directions per boulder for authentic weathered desert rock form
+    // Three weathered cleavage & wind-erosion directions with soft beveled falloff
     const dirs = [
-      new THREE.Vector3(Math.cos(pA), 0.35, Math.sin(pA)).normalize(),
-      new THREE.Vector3(Math.cos(pB), -0.25, Math.sin(pB)).normalize(),
-      new THREE.Vector3(Math.cos(pC), 0.65, Math.sin(pC)).normalize(),
+      new THREE.Vector3(Math.cos(pA), 0.32, Math.sin(pA)).normalize(),
+      new THREE.Vector3(Math.cos(pB), -0.20, Math.sin(pB)).normalize(),
+      new THREE.Vector3(Math.cos(pC), 0.68, Math.sin(pC)).normalize(),
     ];
 
     const uvs = new Float32Array(pos.count * 2);
@@ -2032,29 +2032,34 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
       const ny = pos.getY(i) * 2.0;
       const nz = pos.getZ(i) * 2.0;
 
-      // Angular sandstone cleavage planes + horizontal sedimentary shelf steps + organic crags
+      // Softly beveled sandstone cleavage + asymmetric wind-eroded hollows + sedimentary ledges
       let rMod = 1.0;
       for (const d of dirs) {
         const proj = nx * d.x + ny * d.y + nz * d.z;
-        if (proj > 0.36) {
-          const excess = proj - 0.36;
-          rMod -= excess * excess * 0.78 + excess * 0.32;
+        if (proj > 0.28) {
+          const excess = proj - 0.28;
+          rMod -= excess * excess * 0.46 + excess * 0.14;
         }
       }
-      const strataStep = Math.sin(ny * 8.5 + pA) * 0.048 + Math.sin(ny * 17.0 + nx * 3.0 + pC) * 0.018;
-      const crag = Math.sin(nx * 4.8 + nz * 4.3 + pB) * Math.cos(ny * 5.6 - nx * 3.4 + pC) * 0.095;
-      const scaleR = Math.max(0.54, rMod + strataStep + crag);
+      const lobe =
+        Math.sin(nx * 2.6 + pA) * Math.cos(nz * 2.3 - pB) * 0.11 +
+        Math.sin(nz * 3.4 - nx * 2.1 + pC) * 0.065;
+      const strataStep = Math.sin(ny * 7.5 + pA) * 0.042 + Math.sin(ny * 15.0 + nx * 2.5 + pC) * 0.016;
+      const crag = Math.sin(nx * 4.5 + nz * 4.1 + pB) * Math.cos(ny * 5.2 - nx * 3.1 + pC) * 0.068;
+      // Gently flare the lower skirt so every boulder seats heavily into the canyon sand
+      const baseFlare = ny < -0.15 ? (-0.15 - ny) * 0.16 : 0;
+      const scaleR = Math.max(0.56, rMod + lobe + strataStep + crag + baseFlare);
 
       const vx = (nx * 0.5 * scaleR + ny * 0.5 * skewX) * sx;
       let vy = ny * 0.5 * scaleR * sy;
       const vz = (nz * 0.5 * scaleR + ny * 0.5 * skewZ) * sz;
 
-      // Broad flat-topped angular desert rock crown & firmly buried flared base
+      // Softly rounded desert-weathered crown & deeply buried base (never hovering above sand)
       if (vy > sy * 0.28) {
-        vy = sy * 0.28 + (vy - sy * 0.28) * 0.30;
+        vy = sy * 0.28 + (vy - sy * 0.28) * 0.42;
       }
-      if (vy < -sy * 0.34) {
-        vy = -sy * 0.34;
+      if (vy < -sy * 0.48) {
+        vy = -sy * 0.48;
       }
       pos.setXYZ(i, vx, vy, vz);
 
@@ -2064,28 +2069,24 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
     pos.needsUpdate = true;
     g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 
-    // Convert to flat-faceted sandstone planes so every cleavage face catches a crisp distinct light angle
-    const faceted = g.toNonIndexed();
-    g.dispose();
     const rotMat = makeTransform(
       0,
       0,
       0,
-      rockStream.range(-0.08, 0.08),
+      rockStream.range(-0.07, 0.07),
       rockStream.range(0, Math.PI * 2),
-      rockStream.range(-0.08, 0.08),
+      rockStream.range(-0.07, 0.07),
     );
-    faceted.applyMatrix4(rotMat);
-    faceted.computeVertexNormals();
+    g.applyMatrix4(rotMat);
+    // Smooth averaged vertex normals across the indexed sphere (eliminates flat-shaded faceting)
+    g.computeVertexNormals();
 
-    const fPos = faceted.attributes.position as THREE.BufferAttribute;
-    const fNorm = faceted.attributes.normal as THREE.BufferAttribute;
+    const fPos = g.attributes.position as THREE.BufferAttribute;
+    const fNorm = g.attributes.normal as THREE.BufferAttribute;
     const fCols = new Float32Array(fPos.count * 3);
     const sunDir = new THREE.Vector3(0.45, 0.72, -0.52).normalize();
-    const fIndices: number[] = new Array(fPos.count);
 
     for (let i = 0; i < fPos.count; i++) {
-      fIndices[i] = i;
       const vx = fPos.getX(i);
       const vy = fPos.getY(i);
       const vz = fPos.getZ(i);
@@ -2095,37 +2096,76 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
 
       const sunDot = Math.max(0, fnx * sunDir.x + fny * sunDir.y + fnz * sunDir.z);
       const rimDot = Math.max(0, fny * 0.62 - fnz * 0.58 + fnx * 0.25);
-      const baseT = Math.max(0, Math.min(1, (-vy / Math.max(0.08, sy) - 0.02) / 0.34));
-      const baseAO = 1.0 - baseT * 0.42;
-      const strataBand = 0.88 + 0.12 * Math.sin(vy * 20.0 + pA) * Math.cos(vx * 7.0 - vz * 6.0 + pB);
+      // Deeper contact-shadow AO right where the boulder meets the drifted sand skirt
+      const baseT = Math.max(0, Math.min(1, (-vy / Math.max(0.08, sy) - 0.04) / 0.38));
+      const baseAO = 1.0 - baseT * 0.54;
+      const strataBand = 0.89 + 0.11 * Math.sin(vy * 18.0 + pA) * Math.cos(vx * 6.5 - vz * 5.5 + pB);
 
       if (isSilhouetted) {
-        // Faceted foreground desert rock: deep umber shadow planes + crisp warm sun-side rim & crown planes
-        const facetLit = Math.pow(sunDot, 1.35) * 0.78 + Math.pow(rimDot, 1.6) * 0.34;
-        const shade = (0.34 + facetLit) * baseAO * strataBand;
-        const rimWarm = Math.min(1, facetLit * 0.9);
-        fCols[i * 3] = shade * (1.06 + rimWarm * 0.28);
-        fCols[i * 3 + 1] = shade * (0.84 + rimWarm * 0.18);
-        fCols[i * 3 + 2] = shade * (0.70 + rimWarm * 0.06);
+        // Softly shaded desert boulder: deep warm umber shadow + subtle sunlit crown & bounced rim
+        const lit = Math.pow(sunDot, 1.25) * 0.64 + Math.pow(rimDot, 1.45) * 0.28;
+        const shade = (0.36 + lit) * baseAO * strataBand;
+        const rimWarm = Math.min(1, lit * 0.85);
+        fCols[i * 3] = shade * (1.06 + rimWarm * 0.24);
+        fCols[i * 3 + 1] = shade * (0.84 + rimWarm * 0.16);
+        fCols[i * 3 + 2] = shade * (0.68 + rimWarm * 0.06);
       } else {
         // Sunlit warm golden desert sandstone catchlight rock at the shadow boundary
-        const facetLit = Math.pow(sunDot, 1.15) * 0.95 + Math.pow(rimDot, 1.4) * 0.25;
-        const rRock = (0.95 + facetLit * 0.95) * baseAO * strataBand;
-        const gRock = (0.76 + facetLit * 0.74) * baseAO * strataBand;
-        const bRock = (0.56 + facetLit * 0.48) * baseAO * strataBand;
+        const lit = Math.pow(sunDot, 1.1) * 0.90 + Math.pow(rimDot, 1.35) * 0.24;
+        const rRock = (0.94 + lit * 0.90) * baseAO * strataBand;
+        const gRock = (0.75 + lit * 0.70) * baseAO * strataBand;
+        const bRock = (0.56 + lit * 0.45) * baseAO * strataBand;
         fCols[i * 3] = rRock;
         fCols[i * 3 + 1] = gRock;
         fCols[i * 3 + 2] = bRock;
       }
     }
-    faceted.setAttribute('color', new THREE.BufferAttribute(fCols, 3));
-    faceted.setIndex(fIndices);
+    g.setAttribute('color', new THREE.BufferAttribute(fCols, 3));
 
+    const rockY = rock.centre[1] - rock.size[1] * 0.14;
     parts.push({
-      geometry: faceted,
+      geometry: g,
+      matrix: makeTransform(rock.centre[0], rockY, rock.centre[2]),
+    });
+
+    // Small wind-drifted sand skirt seating each boulder into the canyon floor with a base contact shadow crease
+    const skirtH = Math.min(0.11, sy * 0.26);
+    const skirt = new THREE.CylinderGeometry(0.40, 0.68, skirtH, 16, 1, true);
+    const sPos = skirt.attributes.position as THREE.BufferAttribute;
+    const sUv = skirt.attributes.uv as THREE.BufferAttribute;
+    const sCols = new Float32Array(sPos.count * 3);
+    for (let i = 0; i < sPos.count; i++) {
+      const px = sPos.getX(i);
+      const py = sPos.getY(i);
+      const pz = sPos.getZ(i);
+      const ang = Math.atan2(pz, px);
+      const topT = py > 0 ? 1 : 0;
+      const driftMod = 1.0 + 0.16 * Math.sin(ang * 2.0 + pA) + 0.10 * Math.cos(ang * 3.0 - pB);
+      const vx = px * sx * driftMod;
+      const vz = pz * sz * driftMod;
+      const vy = py + (topT ? 0.018 * Math.sin(ang * 2.0 + pC) * sy : -0.035);
+      sPos.setXYZ(i, vx, vy, vz);
+      sUv.setXY(i, (vx + vz) * 1.4, (vy + vz) * 1.4);
+      // Inner rim (topT=1) sits in the boulder's contact-shadow crease; outer rim (topT=0) feathers seamlessly into canyon sand
+      const ao = topT ? 0.44 : 0.66;
+      if (isSilhouetted) {
+        sCols[i * 3] = 0.38 * ao;
+        sCols[i * 3 + 1] = 0.28 * ao;
+        sCols[i * 3 + 2] = 0.20 * ao;
+      } else {
+        sCols[i * 3] = 0.96 * ao;
+        sCols[i * 3 + 1] = 0.78 * ao;
+        sCols[i * 3 + 2] = 0.56 * ao;
+      }
+    }
+    sPos.needsUpdate = true;
+    skirt.computeVertexNormals();
+    skirt.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
+    parts.push({
+      geometry: skirt,
       matrix: makeTransform(
         rock.centre[0],
-        rock.centre[1] - rock.size[1] * 0.10,
+        Math.min(-1.19, rockY - sy * 0.24),
         rock.centre[2],
       ),
     });
