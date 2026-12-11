@@ -639,32 +639,35 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       const microGrit = tiledNoise2D(seed, hFrameStone ^ 0x93a5, u, v, 84);
       const pitNoise = tiledNoise2D(seed, hFrameStone ^ 0xb553, u, v, 48);
 
-      // Subtle stone block-course seam every ~1 UV unit so tall jambs read as stacked dressed blocks
-      const dSeam = Math.min(v, 1 - v);
-      const seamW = 0.014 + (chisel - 0.5) * 0.008;
+      // Subtle hairline stone header/course seam at v=0/1 and a delicate mid-lintel hairline at v=0.50
+      const dCourse = Math.min(v, 1 - v);
+      const dHeader = Math.abs(v - 0.5);
+      const dSeam = Math.min(dCourse, dHeader * 1.15);
+      const seamW = 0.0075 + (chisel - 0.5) * 0.004;
       const isSeam = dSeam < seamW;
-      const seamBevel = isSeam ? 0 : Math.max(0, Math.min(1, (dSeam - seamW) / 0.026));
+      const seamBevel = isSeam ? 0 : Math.max(0, Math.min(1, (dSeam - seamW) / 0.018));
 
-      const pitDip = pitNoise < 0.14 ? (0.14 - pitNoise) * 2.5 : 0;
+      const pitDip = pitNoise < 0.13 ? (0.13 - pitNoise) * 1.8 : 0;
 
-      // Dusty warm-grey desert limestone matching S07's carved alcove & doorway surrounds
-      let r = 152 + (broad - 0.5) * 34 + (strata - 0.5) * 24 + (chisel - 0.5) * 18 + (sandGrain - 0.5) * 18 + (microGrit - 0.5) * 14 - pitDip * 52;
-      let g = 134 + (broad - 0.5) * 30 + (strata - 0.5) * 20 + (chisel - 0.5) * 16 + (sandGrain - 0.5) * 16 + (microGrit - 0.5) * 12 - pitDip * 46;
-      let b = 108 + (broad - 0.5) * 24 + (strata - 0.5) * 16 + (chisel - 0.5) * 13 + (sandGrain - 0.5) * 13 + (microGrit - 0.5) * 10 - pitDip * 36;
+      // Sun-bleached pale dusty desert limestone harmonized with shellAshlarMap (cool enough to stay limestone under warm torchlight)
+      let r = 166 + (broad - 0.5) * 22 + (strata - 0.5) * 16 + (chisel - 0.5) * 13 + (sandGrain - 0.5) * 13 + (microGrit - 0.5) * 9 - pitDip * 32;
+      let g = 162 + (broad - 0.5) * 20 + (strata - 0.5) * 15 + (chisel - 0.5) * 12 + (sandGrain - 0.5) * 12 + (microGrit - 0.5) * 9 - pitDip * 28;
+      let b = 152 + (broad - 0.5) * 17 + (strata - 0.5) * 13 + (chisel - 0.5) * 10 + (sandGrain - 0.5) * 10 + (microGrit - 0.5) * 8 - pitDip * 24;
 
-      let height = 0.70 + (broad - 0.5) * 0.12 + (strata - 0.5) * 0.10 + (chisel - 0.5) * 0.09 + (sandGrain - 0.5) * 0.08 + (microGrit - 0.5) * 0.06 - pitDip * 0.34;
+      let height = 0.72 + (broad - 0.5) * 0.09 + (strata - 0.5) * 0.08 + (chisel - 0.5) * 0.07 + (sandGrain - 0.5) * 0.06 + (microGrit - 0.5) * 0.05 - pitDip * 0.24;
 
       if (isSeam) {
-        r = 66 + strata * 18;
-        g = 55 + strata * 15;
-        b = 43 + strata * 12;
-        height = 0.18 + sandGrain * 0.05;
+        // Crisp dust-packed hairline limestone header seam
+        r = 108 + strata * 16;
+        g = 104 + strata * 15;
+        b = 96 + strata * 14;
+        height = 0.38 + sandGrain * 0.06;
       } else if (seamBevel < 1) {
-        const s = 0.80 + 0.20 * Math.pow(seamBevel, 0.75);
+        const s = 0.90 + 0.10 * Math.pow(seamBevel, 0.75);
         r *= s;
         g *= s;
         b *= s;
-        height = 0.34 + (height - 0.34) * Math.pow(seamBevel, 0.6);
+        height = 0.54 + (height - 0.54) * Math.pow(seamBevel, 0.6);
       }
 
       const px = y * frameSize + x;
@@ -677,7 +680,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     }
   }
 
-  const frameNormalStrength = 1.45;
+  const frameNormalStrength = 1.02;
   for (let y = 0; y < frameSize; y++) {
     const ym = (y - 1 + frameSize) % frameSize;
     const yp = (y + 1) % frameSize;
