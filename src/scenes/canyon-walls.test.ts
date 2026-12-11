@@ -5,11 +5,14 @@ import { buildLayoutColliders, resolveHorizontalCollision, type BoxCollider } fr
 import { WalkSimulation } from '../walk/simulation';
 import { liveNumbers, stepLiveTicks } from '../walk/live-step';
 
-type Wall = BoxCollider & { canyonDrawnYaw?: boolean };
+type Wall = BoxCollider & { drawnYaw?: boolean };
 type Point = readonly [number, number];
 const walls: Wall[] = buildLayoutColliders();
-const former = walls.map(c => c.canyonDrawnYaw ? { ...c, canyonDrawnYaw: false } : c);
+const former = walls.map(c => (c.unit === 'camp' && c.drawnYaw) ? { ...c, drawnYaw: false } : c);
 const bent = walls.filter(c => c.unit === 'camp' && c.kind === 'rock' && c.turnYRad !== 0);
+const fallenKing = walls.filter(
+  c => c.unit === 'escape' && c.kind === 'statue' && c.escapeOnly === true && c.name === 'Fallen king across the aisle (King 2 in P12), broken open at the waist',
+);
 const live = liveNumbers(config);
 const radius = live.bodyWidthM / 2;
 const bend: Point = [0,22];
@@ -49,10 +52,12 @@ function route(solids: Wall[], run: boolean) {
 }
 
 describe('drawn canyon and live walking contacts', () => {
-  it('only the two bent rock boxes opt into the drawn yaw; no prop, creature or other room opts in', () => {
+  // Commit 148ec8f generalised canyonDrawnYaw to drawnYaw and opted in the escape fallen king (see fallen-king-contact.test.ts).
+  it('only the two camp bent rock boxes and the escape fallen king opt into drawnYaw across the whole world', () => {
     expect(bent).toHaveLength(2);
-    expect(walls.filter(c=>c.canyonDrawnYaw)).toEqual(bent);
-    expect(former.filter((c,i)=>c!==walls[i])).toHaveLength(2);
+    expect(fallenKing).toHaveLength(1);
+    expect(walls.filter(c => c.drawnYaw)).toEqual([...bent, ...fallenKing]);
+    expect(former.filter((c, i) => c !== walls[i])).toHaveLength(2);
   });
   it.each([false,true])('meets both visible faces at one body radius at seven stations, running=%s', run => {
     const now: number[]=[], old: number[]=[];
