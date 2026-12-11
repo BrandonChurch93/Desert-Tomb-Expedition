@@ -935,13 +935,23 @@ function createRampDepthHaze(): {
       const u = x / (size - 1);
       const dx = (u - 0.5) * 2.0; // -1..1
       // Soft horizontal taper near walls so no plane edge is visible
-      const horiz = Math.max(0, 1.0 - Math.pow(Math.abs(dx), 3.6) * 0.32);
-      // Warm dusty stone-ochre mist near floor melting smoothly into dusky sepia-charcoal near ceiling (matches S03)
-      const vertGrad = Math.pow(1.0 - v, 0.92);
-      const r = 46 + 114 * vertGrad;
-      const g = 37 + 88 * vertGrad;
-      const b = 28 + 60 * vertGrad;
-      const alpha = horiz * (0.82 + 0.18 * vertGrad);
+      const horiz = Math.max(0, 1.0 - Math.pow(Math.abs(dx), 3.4) * 0.30);
+      // Floor-hugging warm sandstone dust mist fading into deep velvety umber-charcoal ceiling recess (matches S03)
+      const floorMist = Math.pow(Math.max(0, 1.0 - v * 1.18), 1.45);
+      const upperDark = Math.pow(Math.max(0, (v - 0.38) / 0.62), 1.25);
+      // Subtle distant Hall-of-Pillars vertical column silhouettes & smoky atmospheric depth variation
+      const colL = Math.exp(-Math.pow((u - 0.31) / 0.065, 2));
+      const colR = Math.exp(-Math.pow((u - 0.69) / 0.065, 2));
+      const colShadow = (colL + colR) * (1.0 - floorMist * 0.72) * 0.42;
+      // Soft diagonal dust scatter from upper-right skylight crossing the far threshold
+      const diag = Math.exp(-Math.pow((u * 0.82 - v * 0.72 - 0.06) / 0.28, 2)) * (1.0 - upperDark * 0.65);
+      const veilTone = Math.max(0, Math.min(1, floorMist * 0.92 + diag * 0.24 - colShadow * 0.55));
+      const r = 16 + 152 * veilTone;
+      const g = 12 + 120 * veilTone;
+      const b = 9 + 84 * veilTone;
+      // Translucent mid-height window lets distant Hall of Pillars architecture breathe through the mist
+      const midWindow = Math.exp(-Math.pow((v - 0.46) / 0.24, 2)) * (1.0 - Math.abs(dx) * 0.55);
+      const alpha = horiz * Math.max(0.32, Math.min(0.92, 0.52 + 0.34 * floorMist + 0.32 * upperDark + 0.16 * colShadow - 0.24 * midWindow));
 
       const idx = (y * size + x) * 4;
       data[idx] = Math.round(r);
@@ -964,8 +974,8 @@ function createRampDepthHaze(): {
 
   // 2 progressive atmospheric depth planes merged back-to-front into 1 draw call (60% less transparent overdraw)
   const layers: Array<{ z: number; opacity: number; tint: number }> = [
-    { z: -27.2, opacity: 0.86, tint: 0x705a40 },
-    { z: -20.4, opacity: 0.36, tint: 0xc8a87e },
+    { z: -27.2, opacity: 0.72, tint: 0x8e7252 },
+    { z: -20.4, opacity: 0.30, tint: 0xd4b488 },
   ];
 
   const planeProto = new THREE.PlaneGeometry(4.66, 4.88);
