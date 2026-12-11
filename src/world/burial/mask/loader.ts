@@ -194,9 +194,9 @@ export async function loadBurialMask(
   gorgetGeo.scale(1.14, 0.90, 1.0);
   const gorgetMat = new THREE.MeshStandardMaterial({
     name: 'burial_mask_neck_gorget',
-    color: new THREE.Color(0xb88628),
-    roughness: 0.40,
-    metalness: 0.86,
+    color: new THREE.Color(0x8c641f),
+    roughness: 0.48,
+    metalness: 0.80,
   });
   const gorgetMesh = new THREE.Mesh(gorgetGeo, gorgetMat);
   gorgetMesh.name = 'burial_mask_gold_neck';
