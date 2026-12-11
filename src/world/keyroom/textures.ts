@@ -727,10 +727,10 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       const pitDip = pitNoise < 0.16 ? (0.16 - pitNoise) * 2.8 : 0;
       const spallDip = spallNoise < 0.28 ? (0.28 - spallNoise) * 1.4 : 0;
 
-      // Dusty warm-ochre chiseled desert sandstone matching SR1 07 (avoiding bright pale cream)
-      const r = 154 + (broad - 0.5) * 44 + (strata - 0.5) * 32 + (chisel - 0.5) * 22 + (coarseGrit - 0.5) * 20 + (microGrit - 0.5) * 14 - pitDip * 58 - spallDip * 36;
-      const g = 132 + (broad - 0.5) * 38 + (strata - 0.5) * 27 + (chisel - 0.5) * 19 + (coarseGrit - 0.5) * 17 + (microGrit - 0.5) * 12 - pitDip * 50 - spallDip * 31;
-      const b = 102 + (broad - 0.5) * 30 + (strata - 0.5) * 21 + (chisel - 0.5) * 15 + (coarseGrit - 0.5) * 14 + (microGrit - 0.5) * 10 - pitDip * 40 - spallDip * 25;
+      // Dusty pale sun-bleached desert limestone matching SR1 07 (neutral-cool stone so torchlight adds natural gold)
+      const r = 148 + (broad - 0.5) * 40 + (strata - 0.5) * 30 + (chisel - 0.5) * 20 + (coarseGrit - 0.5) * 18 + (microGrit - 0.5) * 14 - pitDip * 56 - spallDip * 34;
+      const g = 143 + (broad - 0.5) * 38 + (strata - 0.5) * 28 + (chisel - 0.5) * 19 + (coarseGrit - 0.5) * 17 + (microGrit - 0.5) * 13 - pitDip * 54 - spallDip * 33;
+      const b = 133 + (broad - 0.5) * 35 + (strata - 0.5) * 26 + (chisel - 0.5) * 18 + (coarseGrit - 0.5) * 16 + (microGrit - 0.5) * 12 - pitDip * 48 - spallDip * 30;
 
       const height = 0.68 + (broad - 0.5) * 0.16 + (strata - 0.5) * 0.14 + (chisel - 0.5) * 0.12 + (coarseGrit - 0.5) * 0.10 + (microGrit - 0.5) * 0.06 - pitDip * 0.40 - spallDip * 0.24;
 
