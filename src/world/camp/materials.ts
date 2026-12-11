@@ -326,6 +326,7 @@ if (rearMask > 0.001) {
     roughnessMap: atlas.weatheredWood.roughnessMap,
     roughness: 0.88,
     metalness: 0.02,
+    vertexColors: true,
   });
 
   const tableWood = new THREE.MeshStandardMaterial({
@@ -347,6 +348,7 @@ if (rearMask > 0.001) {
     roughnessMap: atlas.strawBed.roughnessMap,
     roughness: 0.9,
     metalness: 0.0,
+    vertexColors: true,
   });
 
   const parchmentMap = new THREE.MeshStandardMaterial({

@@ -1097,22 +1097,53 @@ export function buildCratesAndCansGeometry(
     };
 
     const wallT = 0.032;
-    // Bottom floor planks
+    const shadeOpenCrateGeo = (
+      geo: THREE.BufferGeometry,
+      fn: (x: number, y: number, z: number) => [number, number, number],
+    ): THREE.BufferGeometry => {
+      const pos = geo.attributes.position as THREE.BufferAttribute;
+      const cols = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) {
+        const [r, g, b] = fn(pos.getX(i), pos.getY(i), pos.getZ(i));
+        cols[i * 3] = r;
+        cols[i * 3 + 1] = g;
+        cols[i * 3 + 2] = b;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      return geo;
+    };
+
+    // Bottom floor planks (deep recessed interior floor shadow)
     woodParts.push({
-      geometry: mapSlatUv(new THREE.BoxGeometry(w - 0.02, 0.03, d - 0.02), 0.75, 0.25, 0.1, 0.1),
+      geometry: shadeOpenCrateGeo(
+        mapSlatUv(new THREE.BoxGeometry(w - 0.02, 0.03, d - 0.02), 0.75, 0.25, 0.1, 0.1),
+        () => [0.24, 0.20, 0.16],
+      ),
       matrix: toWorld(makeTransform(0, -h * 0.5 + 0.015, 0)),
     });
 
-    // Dark recessed shadow-gap strips behind slat openings (UV mapped into weatheredWood's dark seam band)
+    // Dark recessed shadow-gap strips behind slat openings (vertical cavity AO so crate interior reads hollow)
+    const linerHeight = h - 0.04;
+    const linerAo = (_x: number, y: number): [number, number, number] => {
+      const t = Math.max(0, Math.min(1, (y + linerHeight * 0.5) / linerHeight));
+      const shade = 0.16 + Math.pow(t, 1.8) * 0.44;
+      return [shade, shade * 0.90, shade * 0.78];
+    };
     for (const zSign of [-1, 1]) {
       woodParts.push({
-        geometry: mapSlatUv(new THREE.BoxGeometry(w - 0.04, h - 0.04, 0.008), 0.4, 0.012, 0.2, 0.006),
+        geometry: shadeOpenCrateGeo(
+          mapSlatUv(new THREE.BoxGeometry(w - 0.04, linerHeight, 0.008, 1, 3, 1), 0.4, 0.012, 0.2, 0.006),
+          (x, y) => linerAo(x, y),
+        ),
         matrix: toWorld(makeTransform(0, 0, zSign * (d * 0.5 - wallT + 0.005))),
       });
     }
     for (const xSign of [-1, 1]) {
       woodParts.push({
-        geometry: mapSlatUv(new THREE.BoxGeometry(0.008, h - 0.04, d - wallT * 2), 0.4, 0.012, 0.3, 0.006),
+        geometry: shadeOpenCrateGeo(
+          mapSlatUv(new THREE.BoxGeometry(0.008, linerHeight, d - wallT * 2, 1, 3, 1), 0.4, 0.012, 0.3, 0.006),
+          (x, y) => linerAo(x, y),
+        ),
         matrix: toWorld(makeTransform(xSign * (w * 0.5 - wallT + 0.005), 0, 0)),
       });
     }
@@ -1124,13 +1155,17 @@ export function buildCratesAndCansGeometry(
       const stagger = s === 1 ? -0.004 : s === 2 ? 0.004 : 0.001;
       const vOff = 0.015 + s * 0.105; // distinct plank row in weatheredWood (repeatY=2 -> 0.10 = 1 full plank)
       const uOff = s * 0.29;
+      const innerShade = s === 0 ? 0.34 : s === 1 ? 0.50 : 0.76;
       for (const zSign of [-1, 1]) {
-        const frontGeo = mapSlatUv(
-          new THREE.BoxGeometry(w + 0.006, slatH * 0.72, wallT * 0.76 + stagger),
-          0.62,
-          0.092,
-          uOff + (zSign > 0 ? 0.07 : 0.41),
-          vOff,
+        const frontGeo = shadeOpenCrateGeo(
+          mapSlatUv(
+            new THREE.BoxGeometry(w + 0.006, slatH * 0.72, wallT * 0.76 + stagger),
+            0.62,
+            0.092,
+            uOff + (zSign > 0 ? 0.07 : 0.41),
+            vOff,
+          ),
+          (_x, _y, z) => (z * zSign < 0 ? [innerShade, innerShade * 0.92, innerShade * 0.84] : [1, 1, 1]),
         );
         woodParts.push({
           geometry: frontGeo,
@@ -1140,12 +1175,15 @@ export function buildCratesAndCansGeometry(
         });
       }
       for (const xSign of [-1, 1]) {
-        const endGeo = mapSlatUv(
-          new THREE.BoxGeometry(wallT * 0.76 + stagger, slatH * 0.72, d - wallT * 2),
-          0.38,
-          0.092,
-          uOff + (xSign > 0 ? 0.19 : 0.53),
-          vOff + 0.04,
+        const endGeo = shadeOpenCrateGeo(
+          mapSlatUv(
+            new THREE.BoxGeometry(wallT * 0.76 + stagger, slatH * 0.72, d - wallT * 2),
+            0.38,
+            0.092,
+            uOff + (xSign > 0 ? 0.19 : 0.53),
+            vOff + 0.04,
+          ),
+          (x) => (x * xSign < 0 ? [innerShade, innerShade * 0.92, innerShade * 0.84] : [1, 1, 1]),
         );
         woodParts.push({
           geometry: endGeo,
@@ -1187,11 +1225,18 @@ export function buildCratesAndCansGeometry(
       });
     }
 
-    // 4 inner corner cleats
+    // 4 inner corner cleats (strong vertical interior corner shadow gradient)
     for (const xSign of [-1, 1]) {
       for (const zSign of [-1, 1]) {
         woodParts.push({
-          geometry: mapSlatUv(new THREE.BoxGeometry(0.045, h, 0.045), 0.16, 0.16, 0.05, 0.02),
+          geometry: shadeOpenCrateGeo(
+            mapSlatUv(new THREE.BoxGeometry(0.045, h, 0.045, 1, 3, 1), 0.16, 0.16, 0.05, 0.02),
+            (_x, y) => {
+              const t = Math.max(0, Math.min(1, (y + h * 0.5) / h));
+              const shade = 0.22 + Math.pow(t, 1.5) * 0.62;
+              return [shade, shade * 0.92, shade * 0.84];
+            },
+          ),
           matrix: toWorld(
             makeTransform(xSign * (w * 0.5 - 0.045), 0, zSign * (d * 0.5 - 0.045)),
           ),
@@ -1199,9 +1244,44 @@ export function buildCratesAndCansGeometry(
       }
     }
 
-    // Recessed golden-brown straw base bed + lush layer of crisp crisscrossed 3D golden straw tufts
+    // Recessed golden-brown straw base bed with deep perimeter & under-tool cavity AO + crisp crisscrossed 3D golden straw tufts
+    const bedW = w - 0.09;
+    const bedH = h * 0.42;
+    const bedD = d - 0.09;
+    const bedGeo = new THREE.BoxGeometry(bedW, bedH, bedD, 8, 2, 6);
+    {
+      const pos = bedGeo.attributes.position as THREE.BufferAttribute;
+      const cols = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) {
+        const px = pos.getX(i);
+        const py = pos.getY(i);
+        const pz = pos.getZ(i);
+        const edgeX = Math.abs(px) / (bedW * 0.5);
+        const edgeZ = Math.abs(pz) / (bedD * 0.5);
+        const edgeProx = Math.max(edgeX, edgeZ);
+        // Deep shadow trough around all 4 interior walls + darker floor underside
+        const wallAo = 1.0 - smoothstep(0.45, 1.0, edgeProx) * 0.68;
+        const heightAo = 0.42 + smoothstep(-bedH * 0.5, bedH * 0.5, py) * 0.58;
+        // Soft contact shadows beneath the resting torch, pry bar, and bronze sun disc
+        const dDisc = Math.hypot((px - 0.26) / 0.20, (pz + 0.06) / 0.18);
+        const dTorch = Math.hypot((px + 0.02) / 0.34, (pz - 0.08) / 0.12);
+        const dPry = Math.hypot((px + 0.16) / 0.32, (pz + 0.12) / 0.10);
+        const toolAo =
+          1.0 -
+          Math.max(
+            smoothstep(1.15, 0.2, dDisc) * 0.46,
+            smoothstep(1.15, 0.2, dTorch) * 0.44,
+            smoothstep(1.15, 0.2, dPry) * 0.42,
+          );
+        const shade = Math.max(0.16, 0.68 * wallAo * heightAo * toolAo);
+        cols[i * 3] = shade;
+        cols[i * 3 + 1] = shade * 0.88;
+        cols[i * 3 + 2] = shade * 0.72;
+      }
+      bedGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    }
     strawParts.push({
-      geometry: new THREE.BoxGeometry(w - 0.09, h * 0.42, d - 0.09),
+      geometry: bedGeo,
       matrix: toWorld(makeTransform(0, -0.045, 0)),
     });
     const stalkCount = tier === 'film' ? 260 : 170;
@@ -1220,8 +1300,21 @@ export function buildCratesAndCansGeometry(
       const ry = stream.range(0, Math.PI);
       const rx = isTuft ? stream.range(-0.52, 0.52) : stream.range(-0.24, 0.24);
       const rz = isTuft ? stream.range(-0.42, 0.42) : stream.range(-0.20, 0.20);
+      // Darker shaded stalks deeper in the cavity & near the crate walls; bright sunlit golden stalks on top
+      const stalkGeo = new THREE.BoxGeometry(len, thick, width);
+      const depthFrac = Math.max(0, Math.min(1, (sy - 0.022) / 0.095));
+      const rimDim = 1.0 - smoothstep(0.62, 1.0, rimFrac) * 0.38;
+      const sShade = (0.48 + depthFrac * 0.54) * rimDim;
+      const sPos = stalkGeo.attributes.position as THREE.BufferAttribute;
+      const sCols = new Float32Array(sPos.count * 3);
+      for (let v = 0; v < sPos.count; v++) {
+        sCols[v * 3] = sShade;
+        sCols[v * 3 + 1] = sShade * 0.94;
+        sCols[v * 3 + 2] = sShade * 0.84;
+      }
+      stalkGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
       strawParts.push({
-        geometry: new THREE.BoxGeometry(len, thick, width),
+        geometry: stalkGeo,
         matrix: toWorld(makeTransform(sx, sy, sz, rx, ry, rz)),
       });
     }
