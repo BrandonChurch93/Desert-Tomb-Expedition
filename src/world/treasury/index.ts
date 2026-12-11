@@ -457,7 +457,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 float vesselMask = clamp((metalnessFactor - 0.14) * 6.25, 0.0, 1.0);
                 float _isChestStrap = step(0.01, vTMasks.w) * step(vTMasks.w, 0.58) * step(vTExtra.z, 10.50);
                 float _glint = clamp((luma - 0.025) * 12.0 * (0.55 + 0.85 * clamp((vTMasks.w - 0.28) * 4.2, 0.0, 1.0)), 0.0, 1.0);
-                vec3 _iron = mix(vec3(luma * 0.82, luma * 0.74, luma * 0.64), vec3(luma * 1.78, luma * 1.50, luma * 1.14) + vec3(0.062, 0.049, 0.032) * _glint, _glint);
+                vec3 _iron = mix(vec3(luma * 0.62, luma * 0.46, luma * 0.28), vec3(luma * 1.38, luma * 0.96, luma * 0.48) + vec3(0.042, 0.025, 0.008) * _glint, _glint);
                 ${tier === 'rough'
                   ? `vec3 antiqueBronze = vec3(luma * 0.80, luma * 0.44, luma * 0.15);`
                   : `float tarnish = 0.5 + 0.32 * sin(vTExtra.z * 19.0 + sin(vTExtra.w * 15.0) * 1.8) * cos(vTExtra.w * 23.0)
