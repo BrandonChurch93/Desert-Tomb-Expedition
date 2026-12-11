@@ -431,6 +431,35 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         } else {
           const asset = await loadBlenderAsset(def, blenderIo);
           if (!current()) { asset.dispose(); return false; }
+          // Remove the flat untextured pale-grey rectangular backplate and chunky mounting blocks
+          // behind the left doorway torch sconce so the continuous carved west limestone wall shows cleanly.
+          asset.object.traverse((obj) => {
+            if (!(obj instanceof THREE.Mesh)) return;
+            const geom = obj.geometry;
+            const pos = geom.getAttribute('position');
+            const idx = geom.getIndex();
+            if (!pos || !idx) return;
+            const src = idx.array;
+            const kept: number[] = [];
+            let removed = 0;
+            for (let i = 0; i < src.length; i += 3) {
+              const a = src[i]!, b = src[i + 1]!, c = src[i + 2]!;
+              const ax = pos.getX(a), bx = pos.getX(b), cx = pos.getX(c);
+              const ay = pos.getY(a), by = pos.getY(b), cy = pos.getY(c);
+              const az = pos.getZ(a), bz = pos.getZ(b), cz = pos.getZ(c);
+              const minX = Math.min(ax, bx, cx), maxX = Math.max(ax, bx, cx);
+              const minY = Math.min(ay, by, cy), maxY = Math.max(ay, by, cy);
+              const minZ = Math.min(az, bz, cz), maxZ = Math.max(az, bz, cz);
+              const isSconcePlateBox =
+                maxX > 5.605 && maxX <= 5.81 && minX >= 5.595 &&
+                minY >= -2.36 && maxY <= -1.54 &&
+                minZ >= -38.84 && maxZ <= -38.36 &&
+                !(minY >= -2.038 && maxY <= -2.00 && minZ >= -38.63 && maxZ <= -38.57);
+              if (isSconcePlateBox) { removed++; continue; }
+              kept.push(a, b, c);
+            }
+            if (removed > 0) geom.setIndex(kept);
+          });
           applyTreasuryDepthLighting(asset.material);
           blenderAsset = installBlenderAsset(group, asset);
         }
