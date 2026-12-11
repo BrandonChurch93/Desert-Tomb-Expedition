@@ -500,9 +500,44 @@ export function buildKeyroomGeometry(
     return geo;
   };
 
+  const pedBlockGeo = buildChiseledBlockGeo(0.78, 1.0, 0.78, 16, 12, 16, 17.3, 0.024, true);
+  // Subtle hand-carved vertical chisel flutes on the monolith's four vertical faces (0 extra draw calls)
+  {
+    const bPos = pedBlockGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < bPos.count; i++) {
+      let bx = bPos.getX(i);
+      const by = bPos.getY(i); // -0.5..+0.5
+      let bz = bPos.getZ(i);
+      const ax = Math.abs(bx) / 0.39;
+      const az = Math.abs(bz) / 0.39;
+      // Only on vertical side faces well below the top rim and above the floor foot
+      const vMask = Math.max(0, Math.min(1, (0.45 - Math.abs(by)) / 0.10));
+      if (vMask > 0 && Math.abs(by) < 0.46) {
+        const wear = 0.65 + 0.35 * Math.sin(by * 13.7 + bx * 9.1 - bz * 11.3);
+        if (az > ax && az > 0.72) {
+          // Front / back vertical faces (+Z / -Z): vertical chisel flutes along X
+          const edgeFade = Math.max(0, Math.min(1, (0.86 - ax) / 0.16));
+          const flute = Math.sin(bx * 42.0 + Math.sin(by * 5.2) * 0.45) * 0.0052 * vMask * edgeFade * wear;
+          bz += Math.sign(bz) * flute;
+        } else if (ax >= az && ax > 0.72) {
+          // Left / right vertical faces (+X / -X): vertical chisel flutes along Z
+          const edgeFade = Math.max(0, Math.min(1, (0.86 - az) / 0.16));
+          const flute = Math.sin(bz * 42.0 + Math.sin(by * 5.2 + 1.1) * 0.45) * 0.0052 * vMask * edgeFade * wear;
+          bx += Math.sign(bx) * flute;
+        }
+        bPos.setXYZ(
+          i,
+          Math.max(-0.39, Math.min(0.39, bx)),
+          by,
+          Math.max(-0.39, Math.min(0.39, bz)),
+        );
+      }
+    }
+    pedBlockGeo.computeVertexNormals();
+  }
   const pedParts: GeometryPart[] = [
     {
-      geometry: buildChiseledBlockGeo(0.78, 1.0, 0.78, 10, 10, 10, 17.3, 0.024, true),
+      geometry: pedBlockGeo,
       matrix: makeTransform(0, 0.5, 0),
     },
   ];
@@ -535,7 +570,18 @@ export function buildKeyroomGeometry(
       const py = pPos.getY(i); // 0..1.01
       const pz = pPos.getZ(i);
       const baseDark = Math.min(1, py / 0.42);
-      const edgeProx = Math.max(0, (Math.abs(px) / 0.39 + Math.abs(pz) / 0.39 - 1.55) / 0.45);
+      const ax = Math.abs(px) / 0.39;
+      const az = Math.abs(pz) / 0.39;
+      const sideMask = Math.max(0, Math.min(1, (0.94 - py) / 0.10)) * Math.max(0, Math.min(1, (py - 0.04) / 0.08));
+      // Deeper weathered corner bevel shadowing along the monolith's four vertical arrises
+      const cornerSum = ax + az;
+      const edgeProx = Math.max(0, (cornerSum - 1.48) / 0.52);
+      const cornerShadow = edgeProx * (0.14 + 0.18 * sideMask);
+      // Subtle vertical chisel-flute crevice shading under grazing torchlight
+      const fluteCoord = az > ax ? px : pz;
+      const fluteWave = Math.sin(fluteCoord * 42.0 + Math.sin((py - 0.5) * 5.2) * 0.45);
+      const fluteEdgeFade = Math.max(0, Math.min(1, (0.86 - Math.min(ax, az)) / 0.16));
+      const fluteShade = sideMask * fluteEdgeFade * fluteWave * 0.075;
       // Warm torchlight rim catchlight on the chiseled top edge & right-facing lip framing the tomb key (S07)
       const topT = Math.max(0, Math.min(1, (py - 0.84) / 0.16));
       const topSmooth = topT * topT * (3 - 2 * topT);
@@ -548,7 +594,7 @@ export function buildKeyroomGeometry(
       const rimDust = isChip ? 0.09 : topSmooth * rimBand * Math.max(0, dustWave - 0.42) * 0.24;
       const hNoise = Math.sin(px * 27.1 + py * 19.3 + pz * 31.7) * 43758.5453;
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.14;
-      const shade = Math.max(0.42, Math.min(1.42, (0.50 + 0.50 * baseDark) * (1.0 - edgeProx * 0.14) + topCatchlight + rimDust + grit));
+      const shade = Math.max(0.36, Math.min(1.42, (0.50 + 0.50 * baseDark) * (1.0 - cornerShadow) + fluteShade + topCatchlight + rimDust + grit));
       pCol[i * 3] = shade * (1.0 + topCatchlight * 0.24 + rimDust * 0.14);
       pCol[i * 3 + 1] = shade * (0.96 + topCatchlight * 0.12 + rimDust * 0.16);
       pCol[i * 3 + 2] = shade * (0.90 - topCatchlight * 0.08 + rimDust * 0.20);
