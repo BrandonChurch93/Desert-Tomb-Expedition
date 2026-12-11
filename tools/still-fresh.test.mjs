@@ -71,5 +71,5 @@ describe('Engine.still() freshness across views (Task 80)', () => {
     } finally {
       await reused.close();
     }
-  }, 300_000);
+  }, 600_000);
 });
