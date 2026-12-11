@@ -73,7 +73,17 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
     vec3 shaftHigh = vec3(1.0, 0.93, 0.74);
     vec3 col = mix(shaftLow, shaftHigh, smoothstep(0.16, 0.88, vUv.y));
 
-    float alpha = shape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
+    // Distant warm golden dust/torch-glow veil inside the far open doorway threshold (z < -64.8)
+    // softens the dark doorway cutout against S06's glowing golden portal while staying transparent as the walker approaches
+    float isThreshold = 1.0 - smoothstep(-65.05, -64.75, vWorldPos.z);
+    float threshRadial = exp(-dot(centered * vec2(0.76, 0.70), centered * vec2(0.76, 0.70)) * 0.85);
+    float threshGlow = threshRadial * (0.76 + 0.24 * smoothstep(0.08, 0.86, vUv.y));
+    float finalShape = mix(shape, threshGlow * 1.95, isThreshold);
+    // Linear-space warm amber-gold torchlight (low linear blue avoids olive-grey desaturation after sRGB encoding)
+    vec3 threshCol = mix(vec3(1.0, 0.36, 0.04), vec3(1.0, 0.56, 0.10), smoothstep(0.10, 0.86, vUv.y));
+    col = mix(col, threshCol, isThreshold);
+
+    float alpha = finalShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
     if (alpha < 0.002) discard;
 
     gl_FragColor = vec4(col * alpha, alpha);
@@ -88,12 +98,13 @@ export interface BridgeLitAirRig {
 
 /**
  * Creates a single-draw-call merged atmospheric firelit dust-glow volume streaming down over the
- * far gilded doorway, sun disc, and flanking columns (z in [-64.35, -62.45], y in [-3.1, 2.4]).
+ * far gilded doorway, sun disc, and flanking columns (z in [-65.35, -62.45], y in [-3.5, 2.4]).
  * Driven solely by the far fire bowls' lit state and flicker (`fires` group, zero constant floor).
  */
 export function createBridgeLitAir(seed: number): BridgeLitAirRig {
-  // Three broad overlapping golden dust-shaft planes merged into one BufferGeometry (1 draw call, 6 triangles)
+  // Three broad overhead golden dust-shaft planes + one compact threshold haze quad inside the far doorway (1 draw call, 8 triangles)
   const planes: Array<{ z: number; y: number; w: number; h: number }> = [
+    { z: -65.35, y: -2.35, w: 1.55, h: 2.55 },
     { z: -64.35, y: -0.55, w: 4.2, h: 5.8 },
     { z: -63.45, y: -0.45, w: 3.8, h: 5.5 },
     { z: -62.45, y: -0.35, w: 3.3, h: 5.0 },
