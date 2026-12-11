@@ -3,7 +3,8 @@ import * as THREE from 'three';
 // Exit panel art: deeply shadowed ancient carved sandstone monolith (matches S07).
 const FAR_DOOR = {
   baseLinear: [0.048, 0.038, 0.027] as readonly [number, number, number],
-  faceLinear: [0.036, 0.028, 0.020] as readonly [number, number, number],
+  // 2x linear headroom so dark carved stone stays identically deep (base * 0.47) while torch-grazed ring lips catch warm light
+  faceLinear: [0.072, 0.056, 0.040] as readonly [number, number, number],
   grooveShade: 0.80,
   jointShade: 0.90,
   lipLift: 0.34,
@@ -52,6 +53,7 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
   const f = FAR_DOOR;
   const [w, h] = f.size;
   const cut = new Float32Array(w * h);
+  const ringCut = new Float32Array(w * h);
   const line = (d: number, half: number): number => Math.exp(-(d * d) / (half * half));
   const box = (x: number, y: number, hx: number, hy: number): number => {
     const dx = Math.abs(x) - hx;
@@ -73,16 +75,24 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       let c = line(box(x, y, 0.4, 0.9), 0.011);
       c = Math.max(c, 0.6 * line(box(x, y, 0.33, 0.83), 0.007));
       const r = Math.hypot(x, y - 0.3);
-      c = Math.max(c, 0.9 * line(r - 0.2, 0.009), 0.6 * line(r - 0.135, 0.007), 0.75 * line(r - 0.05, 0.008));
+      const rc = Math.max(
+        0.9 * line(r - 0.2, 0.009),
+        0.6 * line(r - 0.135, 0.007),
+        0.75 * line(r - 0.05, 0.008),
+      );
+      c = Math.max(c, rc);
       c = Math.max(c, 0.7 * line(seg(x, y, -0.33, -0.1, 0.33, -0.1), 0.008), 0.55 * line(seg(x, y, -0.33, 0.62, 0.33, 0.62), 0.007));
       for (const sx of [-0.15, 0, 0.15]) c = Math.max(c, 0.6 * line(seg(x, y, sx, -0.62, sx, -0.3), 0.009));
       // worn away in places: the relief is old
       const worn = 0.5 + 0.5 * keyroomNoise3(x * 5.5 + 3.1, y * 5.5 - 1.7, 0.37, 20011);
-      cut[j * w + i] = c * (1 - f.wear * Math.min(1, Math.max(0, (worn - 0.35) / 0.4)));
+      const wearScale = 1 - f.wear * Math.min(1, Math.max(0, (worn - 0.35) / 0.4));
+      cut[j * w + i] = c * wearScale;
+      ringCut[j * w + i] = rc * wearScale;
     }
   }
   const data = new Uint8Array(w * h * 4);
   const at = (i: number, j: number): number => cut[Math.min(h - 1, Math.max(0, j)) * w + Math.min(w - 1, Math.max(0, i))];
+  const atRing = (i: number, j: number): number => ringCut[Math.min(h - 1, Math.max(0, j)) * w + Math.min(w - 1, Math.max(0, i))];
   for (let j = 0; j < h; j++) {
     for (let i = 0; i < w; i++) {
       const x = (i + 0.5) / w - 0.5;
@@ -90,6 +100,7 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       const c = cut[j * w + i];
       // the cut's wall toward the light (from the right and above) is a little lighter, the far wall darker
       const slope = (at(i + 1, j) - at(i - 1, j)) * 0.8 + (at(i, j + 1) - at(i, j - 1)) * 0.6;
+      const ringSlope = (atRing(i + 1, j) - atRing(i - 1, j)) * 0.78 + (atRing(i, j + 1) - atRing(i, j - 1)) * 0.62;
       const streak = Math.max(0, keyroomNoise3(x * 11 + 0.7, y * 0.9 + 4.2, 1.9, 20023)) * (0.4 + 0.6 * Math.max(0, keyroomNoise3(x * 3.1, y * 2.3, 7.7, 20029) + 0.5));
       const blotch = 0.5 + 0.5 * keyroomNoise3(x * 2.6 - 4.4, y * 2.6 + 1.2, 3.3, 20047);
       const grit = 0.5 + 0.5 * keyroomNoise3(x * 24.0 + 1.3, y * 24.0 - 2.1, 5.1, 20063);
@@ -101,11 +112,21 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       const joint = Math.exp(-(rimD * rimD) / (0.018 * 0.018)); // deep recessed shadow at the doorway jambs
       let v = (1 - f.grooveShade * c) * (1 + f.lipLift * Math.max(-1, Math.min(1, slope * 2.6)));
       v *= (1 - f.streakShade * Math.min(1, streak * 1.7)) * (0.74 + 0.26 * blotch) * (0.88 + 0.18 * grit) * (1 - pitDark) * (1 - f.footShade * foot * foot) * (1 - 0.54 * edge) * (1 - f.jointShade * joint);
-      const b = Math.round(255 * Math.min(1, Math.max(0, v * 0.94)));
+
+      // Faint warm amber rim-catch along the carved concentric rings where the diagonal torch shaft crosses from upper-right
+      const shaftAxisDist = Math.abs((y - 0.30) - 0.88 * (x - 0.08));
+      const shaftBand = Math.exp(-(shaftAxisDist * shaftAxisDist) / (0.36 * 0.36)) * Math.max(0.28, Math.min(1, 0.66 + x * 1.15 + (y - 0.20) * 0.65));
+      const litLip = Math.max(0, Math.min(1, ringSlope * 3.8));
+      const catchlight = litLip * shaftBand * (1 - 0.45 * c) * (0.80 + 0.20 * grit);
+
+      const base = Math.min(1, Math.max(0, v * 0.47));
+      const rCh = Math.min(1, base + catchlight * 0.62);
+      const gCh = Math.min(1, base + catchlight * 0.44);
+      const bCh = Math.min(1, base + catchlight * 0.20);
       const o = (j * w + i) * 4;
-      data[o] = b;
-      data[o + 1] = b;
-      data[o + 2] = b;
+      data[o] = Math.round(255 * rCh);
+      data[o + 1] = Math.round(255 * gCh);
+      data[o + 2] = Math.round(255 * bCh);
       data[o + 3] = 255;
     }
   }
@@ -142,7 +163,7 @@ export function createExitSlab(width: number, height: number, depth: number) {
   face.color.setRGB(...FAR_DOOR.faceLinear);
   face.map = map;
   face.bumpMap = map;
-  face.bumpScale = 0.026;
+  face.bumpScale = 0.036;
   face.roughness = 0.94;
   const mesh = new THREE.Mesh(geo, [stone, face]);
   mesh.castShadow = true;
