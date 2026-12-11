@@ -232,12 +232,17 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
     for (const m of materials.values()) m.lightMapIntensity = v;
     const starMat = materials.get('burial_star');
     if (starMat) {
-      starMat.emissive.setHex(lit ? 0x264480 : 0x000000);
-      starMat.emissiveIntensity = lit ? 0.42 : 0;
+      if (!starMat.emissiveMap && starMat.map) {
+        starMat.emissiveMap = starMat.map;
+        starMat.needsUpdate = true;
+      }
+      starMat.lightMapIntensity = v * 0.22;
+      starMat.emissive.setHex(lit ? 0x3a4860 : 0x000000);
+      starMat.emissiveIntensity = lit ? 0.38 : 0;
     }
     if (vaultMatRef) {
-      vaultMatRef.emissive.setHex(lit ? 0x223c74 : 0x000000);
-      vaultMatRef.emissiveIntensity = lit ? 0.38 : 0;
+      vaultMatRef.emissive.setHex(lit ? 0x36445c : 0x000000);
+      vaultMatRef.emissiveIntensity = lit ? 0.36 : 0;
     }
   };
   setFiresLit(options.lit ?? false);
@@ -320,61 +325,59 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
     }
   }
 
-  // Vaulted blue starry ceiling coves (S10), merged into 1 draw call; cool zenith glow baked into emissive (0 extra lights)
+  // Continuous arched midnight-blue starry barrel vault (S10), 1 draw call; covers flat overhead ceiling seam
   const starBase = materials.get('burial_star');
   if (starBase) {
     const vaultMat = new THREE.MeshLambertMaterial({
       name: 'burial_star_vault_cove',
-      color: new THREE.Color(0x3a568a),
+      color: new THREE.Color(0x6e7684),
       map: starBase.map,
+      emissiveMap: starBase.map,
+      vertexColors: true,
       side: THREE.FrontSide,
     });
     vaultMatRef = vaultMat;
     disposables.push(vaultMat);
 
-    const segs = 10;
+    const segs = 24;
     const zMin = -112.46;
     const zMax = -105.04;
-    const coveGeos: THREE.BufferGeometry[] = [];
-    for (const side of [-1, 1] as const) {
-      const positions: number[] = [];
-      const uvs: number[] = [];
-      const indices: number[] = [];
-      for (let i = 0; i <= segs; i++) {
-        const t = i / segs;
-        const theta = t * (Math.PI / 2);
-        const x = side * (1.55 + Math.cos(theta) * 1.55);
-        const y = -0.18 + Math.sin(theta) * 0.86;
-        positions.push(x, y, zMin, x, y, zMax);
-        uvs.push(t * 1.2, 0, t * 1.2, 3.2);
-      }
-      for (let i = 0; i < segs; i++) {
-        const a = i * 2;
-        const b = a + 1;
-        const c = a + 2;
-        const d = a + 3;
-        if (side < 0) {
-          indices.push(a, c, b, b, c, d);
-        } else {
-          indices.push(a, b, c, b, d, c);
-        }
-      }
-      const coveGeo = new THREE.BufferGeometry();
-      coveGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      coveGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-      coveGeo.setIndex(indices);
-      coveGeo.computeVertexNormals();
-      coveGeos.push(coveGeo);
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const colors: number[] = [];
+    const indices: number[] = [];
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs; // 0 (west wall x=-3.10) -> 0.5 (crown x=0) -> 1 (east wall x=+3.10)
+      const theta = t * Math.PI;
+      const x = -Math.cos(theta) * 3.10;
+      const sinT = Math.sin(theta);
+      // Elliptical barrel-vault arch rising from wall cornice (-0.18) to smooth crown (+0.66, 2 cm below flat panel)
+      const y = -0.18 + Math.pow(sinT, 0.72) * 0.84;
+      positions.push(x, y, zMin, x, y, zMax);
+      uvs.push(t * 2.4, 0, t * 2.4, 3.2);
+      // Dark smoky midnight haunches at walls (0.38) brightening softly toward cool smoky zenith (1.0)
+      const shade = 0.38 + 0.62 * Math.pow(sinT, 1.35);
+      colors.push(shade * 0.92, shade * 0.96, shade * 1.04, shade * 0.92, shade * 0.96, shade * 1.04);
     }
-    const mergedCoves = mergeGeometries(coveGeos, false);
-    for (const g of coveGeos) g.dispose();
-    if (mergedCoves) {
-      disposables.push(mergedCoves);
-      const coveMesh = new THREE.Mesh(mergedCoves, vaultMat);
-      coveMesh.name = 'burial_vault_coves';
-      coveMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-      group.add(coveMesh);
+    for (let i = 0; i < segs; i++) {
+      const a = i * 2;
+      const b = a + 1;
+      const c = a + 2;
+      const d = a + 3;
+      // Winding so normals point downward/inward into the chamber
+      indices.push(a, c, b, b, c, d);
     }
+    const vaultGeo = new THREE.BufferGeometry();
+    vaultGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    vaultGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    vaultGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    vaultGeo.setIndex(indices);
+    vaultGeo.computeVertexNormals();
+    disposables.push(vaultGeo);
+    const coveMesh = new THREE.Mesh(vaultGeo, vaultMat);
+    coveMesh.name = 'burial_vault_coves';
+    coveMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+    group.add(coveMesh);
     setFiresLit(options.lit ?? false);
   }
 
