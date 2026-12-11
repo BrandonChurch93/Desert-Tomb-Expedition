@@ -498,26 +498,43 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       return { roughness: rough, height };
     }
 
-    // Sleek, narrow honed worn-steel cutting bevel along the curved arc (smooth transition from antique bronze to gleaming steel)
+    // Sleek, narrow honed worn-steel cutting bevel along the curved arc with close-range ancient edge wear & micro-nicks
+    const angNorm = (ang + Math.PI) / (Math.PI * 2);
     if (isCuttingEdge) {
       const edgeGrad = Math.min(1, (rimRad - 0.915) / 0.075);
       const t = edgeGrad * edgeGrad;
-      const hone = (micro - 0.5) * 14 + (grain - 0.5) * 10;
-      out[0] = 98 + t * 136 + hone;
-      out[1] = 92 + t * 132 + hone;
-      out[2] = 82 + t * 126 + hone;
-      return { roughness: 0.30 - t * 0.16 + micro * 0.05, height: 0.48 + t * 0.28 };
+      // Sparse deterministic edge nicks & notches concentrated near the sharpened outer arc (rimRad > 0.94)
+      const nickFine = tiledNoise2D(seed, hBronze ^ 0x3b71, angNorm, 0.25, 48);
+      const nickMed = tiledNoise2D(seed, hBronze ^ 0x71d3, angNorm, 0.75, 19);
+      const nickRaw = Math.max(0, (nickFine - 0.78) / 0.22) * 0.75 + Math.max(0, (nickMed - 0.82) / 0.18) * 0.65;
+      const nickDepth = Math.min(1, nickRaw * Math.max(0, (edgeGrad - 0.30) / 0.70));
+      // Uneven whetstone hone & oxidized patina patches along the cutting arc
+      const arcWear = tiledNoise2D(seed, hBronze ^ 0x4e19, angNorm, rimRad * 0.5, 14);
+      const scratch = (tiledNoise2D(seed, hBronze ^ 0x2f63, angNorm, rimRad * 4.0, 64) - 0.5) * 18;
+      const polish = 0.74 + arcWear * 0.34;
+      const hone = (micro - 0.5) * 16 + (grain - 0.5) * 12 + scratch;
+      const nickDark = 1.0 - nickDepth * 0.62;
+      out[0] = (98 + t * 136 * polish + hone) * nickDark;
+      out[1] = (92 + t * 132 * polish + hone) * nickDark;
+      out[2] = (82 + t * 126 * polish + hone) * nickDark;
+      const rough = Math.min(0.84, Math.max(0.11, 0.30 - t * 0.16 * polish + (1 - arcWear) * 0.10 + micro * 0.05 + nickDepth * 0.48));
+      const height = Math.max(0.12, Math.min(0.92, 0.48 + t * 0.28 + scratch * 0.004 - nickDepth * 0.42));
+      return { roughness: rough, height };
     }
 
-    // Rich smoked antique bronze body with gleaming burnished-gold relief rays (matching S06)
+    // Rich smoked antique bronze body with gleaming burnished-gold relief rays, hammered pitting & outer-rim wear (matching S06)
     const rib = rayWave > 0.74 ? (rayWave - 0.74) / 0.26 : 0.0;
-    const patina = 0.78 + grain * 0.22 + (macro - 0.5) * 0.22;
+    const dimple = tiledNoise2D(seed, hBronze ^ 0x9c13, u, v, 24);
+    const rimZone = Math.max(0, Math.min(1, (rimRad - 0.78) / 0.135));
+    const rimScuff = rimZone * Math.max(0, (micro - 0.54) / 0.46);
+    const pitDark = dimple < 0.22 ? (0.22 - dimple) / 0.22 : 0.0;
+    const patina = (0.78 + grain * 0.22 + (macro - 0.5) * 0.22) * (1.0 - pitDark * 0.24 - rimScuff * 0.28);
     out[0] = (80 + rib * 108) * patina;
     out[1] = (64 + rib * 86) * patina;
     out[2] = (40 + rib * 44) * patina;
     return {
-      roughness: Math.min(0.65, Math.max(0.18, 0.45 - rib * 0.23 + micro * 0.11)),
-      height: 0.42 + rib * 0.44 + grain * 0.10,
+      roughness: Math.min(0.76, Math.max(0.18, 0.45 - rib * 0.23 + micro * 0.11 + pitDark * 0.18 + rimScuff * 0.20)),
+      height: Math.max(0.18, Math.min(0.96, 0.42 + rib * 0.44 + grain * 0.10 - pitDark * 0.16 - rimScuff * 0.14)),
     };
   });
 
