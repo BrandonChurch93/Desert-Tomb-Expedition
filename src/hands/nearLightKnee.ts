@@ -240,17 +240,31 @@ void main() {`,
       outgoingLight *= mix(1.0, 0.26, rimMask);
       // Flame-from-above directional falloff: upper turns catch stronger warm flame light, lower turns & folds fall off
       float headFalloff = 0.56 + 1.08 * smoothstep(0.162, 0.280, vTorchSelfLocalPos.y);
-      // Oil-soaked charred woven burlap (dielectric): preserve weave & oil-soak contrast (do not clip to flat beige)
-      // + fine glowing crimson-orange ember seams peeking between the iron cage straps (DS T1)
-      outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * 2.15 * vec3(1.12, 0.76, 0.38);
-      float emberBand = smoothstep(0.178, 0.262, vTorchSelfLocalPos.y);
+      // Q3 Trial 24: charred oil-soaked burlap wrap inside the iron cage + a few discrete glowing ember specks (material only)
+      outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * 1.95 * vec3(1.10, 0.74, 0.36);
+      float emberBand = smoothstep(0.175, 0.258, vTorchSelfLocalPos.y);
       float w1 = sin(vTorchSelfLocalPos.x * 112.0 + vTorchSelfLocalPos.y * 64.0 + vTorchSelfLocalPos.z * 88.0);
       float w2 = cos(vTorchSelfLocalPos.x * 74.0 - vTorchSelfLocalPos.y * 124.0 + vTorchSelfLocalPos.z * 96.0);
       float w3 = sin(vTorchSelfLocalPos.x * 164.0 + vTorchSelfLocalPos.z * 148.0 - vTorchSelfLocalPos.y * 54.0);
       float seamField = 0.45 * w1 + 0.35 * w2 + 0.20 * w3;
-      float emberSeam = pow(clamp(1.0 - abs(seamField) * 3.4, 0.0, 1.0), 2.1) * emberBand;
-      float emberCore = pow(emberSeam, 2.4) * smoothstep(0.205, 0.275, vTorchSelfLocalPos.y);
-      outgoingLight += headLinenMask * (emberSeam * 0.40 * vec3(2.35, 0.24, 0.01) + emberCore * 0.62 * vec3(2.90, 0.62, 0.05));
+      float emberSeam = pow(clamp(1.0 - abs(seamField) * 3.8, 0.0, 1.0), 2.4) * emberBand;
+      // Discrete glowing ember specks scattered on the charred wrap inside the cage (deterministic 3D cell hash)
+      vec3 eGrid = vTorchSelfLocalPos * vec3(62.0, 56.0, 62.0);
+      vec3 eCell = floor(eGrid);
+      vec3 eFrac = fract(eGrid) - 0.5;
+      float eHash1 = fract(sin(dot(eCell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+      float eHash2 = fract(sin(dot(eCell, vec3(269.5, 183.3, 246.1))) * 43758.5453);
+      float eHash3 = fract(sin(dot(eCell, vec3(113.5, 271.9, 124.6))) * 43758.5453);
+      vec3 eJitter = (vec3(eHash1, eHash2, eHash3) - 0.5) * 0.48;
+      float eDist = length(eFrac - eJitter);
+      float eKeep = step(0.68, fract(eHash1 * 17.3 + eHash2 * 9.1));
+      float emberSpeckCore = eKeep * (1.0 - smoothstep(0.05, 0.16, eDist)) * emberBand;
+      float emberSpeckHalo = eKeep * (1.0 - smoothstep(0.10, 0.34, eDist)) * emberBand;
+      outgoingLight += headLinenMask * (
+        emberSeam * 0.20 * vec3(2.10, 0.20, 0.01) +
+        emberSpeckHalo * 0.65 * vec3(2.40, 0.34, 0.02) +
+        emberSpeckCore * 1.45 * vec3(3.40, 1.15, 0.10)
+      );
       // Forged black iron cage (metallic): dark charcoal body with narrow warm-flame bevel & rivet glints (no pale outer Fresnel halo)
       float topRingDarken = mix(1.0, 0.44, smoothstep(0.245, 0.278, vTorchSelfLocalPos.y));
       float ironSpec1 = pow(max(0.0, dot(nView, normalize(vDir + lFlameV))), 32.0);
