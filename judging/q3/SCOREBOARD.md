@@ -1,6 +1,6 @@
 # Quality 3 — 13-Unit Scoreboard
 
-Updated: 2026-12-11 01:06 PM MST (`quality3/judging`)
+Updated: 2026-12-11 01:10 PM MST (`quality3/judging`)
 
 | Rank | Unit | Score | Commit | Frame-Time Gate (vs `242c116b`) | Notes |
 |---:|---|---:|---|---|---|
@@ -13,7 +13,7 @@ Updated: 2026-12-11 01:06 PM MST (`quality3/judging`)
 | 2 | Burial Chamber (`burial`) | **9.5** | `b75ab317` | -34.10% PASS (30d) | Re-Judge 91 (+0.4; T23–T30) |
 | 5 | Hall of Pillars (`pillars`) | **9.4** | `40a91c44` | +1.55% PASS (5-leg 30d) | Re-Judge 92 (+0.4; T29–T34) |
 | 8 | Treasury (`treasury`) | **9.0** | `d4b3a774` | walk -0.81% / s05 -14.00% PASS (30d) | Re-Judge 85 (+0.2; C34–C35) |
-| 8 | Tomb Front (`front`) | **9.0** | `53af967d` | -12.78% PASS (30d) | Re-Judge 86 (+0.7; T22–T29) |
+| 6 | Tomb Front (`front`) | **9.4** | `6359aad8` | -6.13% PASS (30d) | Re-Judge 97 (+0.4; T30–T33) |
 | 9 | Scorpion (`scorpion`) | **9.1** | `275991ca` | +1.13% PASS (30d) | Re-Judge 95 (+0.3; T19–T21) |
 | 12 | Escape (`escape`) | **8.6** | `956563fc` | s13a +1.22% / s12 -0.90% PASS (30d) | Re-Judge 90 (+0.3; T20–T21) |
 | 13 | Gallery Hall (`hall`) | **7.4 PROVISIONAL** | `53f9fc8e` | gallery.look -1.16% PASS / near-door +18.76% FAIL (30d) | Last PASS 7.0 |
