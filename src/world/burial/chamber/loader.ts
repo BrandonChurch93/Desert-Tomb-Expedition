@@ -176,16 +176,20 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       // For flagstones (burial_stone), add subtle multiplicative contact darkening (AO) under the flanking jar bases.
       // For hammered gold walls (burial_gold), shift from dark copper toward luminous antique champagne gold with subtle soot patina.
       mat.onBeforeCompile = (shader) => {
-        if (isStone || isGold) {
+        if (isStone || isGold || isGranite) {
+          const extraVarying = isGranite ? '\nvarying vec3 vBurialWorldNormal;' : '';
+          const extraVertAssign = isGranite
+            ? '\nvBurialWorldNormal = normalize( mat3( modelMatrix ) * objectNormal );'
+            : '';
           shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', '#include <common>\nvarying vec3 vBurialWorldPos;')
+            .replace('#include <common>', `#include <common>\nvarying vec3 vBurialWorldPos;${extraVarying}`)
             .replace(
               '#include <begin_vertex>',
-              '#include <begin_vertex>\nvBurialWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;',
+              `#include <begin_vertex>\nvBurialWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;${extraVertAssign}`,
             );
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <common>',
-            '#include <common>\nvarying vec3 vBurialWorldPos;',
+            `#include <common>\nvarying vec3 vBurialWorldPos;${extraVarying}`,
           );
         }
         const graniteGraze = isGranite
@@ -193,7 +197,19 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
             vec3 _bView = normalize( vViewPosition );
             float _bFresnel = pow( 1.0 - clamp( dot( normal, _bView ), 0.0, 1.0 ), 2.5 );
             reflectedLight.indirectSpecular += texture2D( lightMap, vLightMapUv ).rgb * lightMapIntensity
-              * RECIPROCAL_PI * vec3( 0.080, 0.048, 0.022 ) * ( 0.14 + 0.95 * _bFresnel );`
+              * RECIPROCAL_PI * vec3( 0.080, 0.048, 0.022 ) * ( 0.14 + 0.95 * _bFresnel );
+            // Warm firelight edge-graze along the stepped basalt sarcophagus lid bevels & cornices (zero when unlit)
+            float _lidMask = smoothstep( -2.20, -2.12, vBurialWorldPos.y );
+            if ( _lidMask > 0.001 ) {
+              float _up = clamp( vBurialWorldNormal.y, 0.0, 1.0 );
+              float _bevel = _up * ( 1.0 - _up * 0.72 ) * 2.15;
+              float _rimGraze = _bFresnel * ( 0.35 + 0.65 * smoothstep( 0.08, 0.60, _up ) );
+              float _frontTilt = 0.58 + 0.42 * clamp( vBurialWorldNormal.z, 0.0, 1.0 );
+              float _stoneGrain = 0.55 + 1.9 * dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+              float _bLit = step( 0.001, lightMapIntensity );
+              reflectedLight.indirectSpecular += vec3( 0.088, 0.050, 0.020 ) * _lidMask
+                * ( _bevel * 0.58 + _rimGraze * 0.88 ) * _frontTilt * _stoneGrain * _bLit;
+            }`
           : '';
         const goldWallSheen = isGold
           ? `
