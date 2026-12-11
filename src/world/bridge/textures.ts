@@ -285,51 +285,58 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const fine = tiledNoise2D(seed, hPave ^ 0x4b21, u, v, 28);
     const micro = tiledNoise2D(seed, hPave ^ 0x71d3, u, v, 56);
 
-    // Chipped irregular stone border along real slab edges
-    const chipNoise = (med - 0.5) * 0.022 + (fine - 0.5) * 0.01;
-    const edgeV = v < 0.020 + chipNoise || v > 0.980 + chipNoise;
-    const edgeU = u < 0.024 + chipNoise || u > 0.976 + chipNoise;
+    // Chipped irregular broken stone border along real slab edges (matching S06's scarred flagstone edges)
+    const chipNoise = (macro - 0.5) * 0.042 + (med - 0.5) * 0.036 + (fine - 0.5) * 0.014;
+    const edgeV = v < 0.032 + chipNoise || v > 0.968 + chipNoise;
+    const edgeU = u < 0.036 + chipNoise || u > 0.964 + chipNoise;
+    // Inner chamfered spall band right inside the chipped edges
+    const spallBand = !edgeV && !edgeU && (v < 0.075 + chipNoise || v > 0.925 + chipNoise || u < 0.085 + chipNoise || u > 0.915 + chipNoise);
 
     // Clustered dark weathered limestone pits & spall pores
     const pitField =
-      tiledNoise2D(seed, hPave ^ 0x5e17, u, v, 22) * 0.65 +
-      tiledNoise2D(seed, hPave ^ 0x9b31, u, v, 44) * 0.35;
-    const pit = pitField < 0.24 ? (0.24 - pitField) / 0.24 : 0;
+      tiledNoise2D(seed, hPave ^ 0x5e17, u, v, 20) * 0.62 +
+      tiledNoise2D(seed, hPave ^ 0x9b31, u, v, 42) * 0.38;
+    const pit = pitField < 0.28 ? (0.28 - pitField) / 0.28 : 0;
 
-    // Noise-warped organic hairline cracks & worn transverse blade scars (no straight ruler lines)
-    const wu = u + (med - 0.5) * 0.085 + (fine - 0.5) * 0.025;
-    const wv = v + (macro - 0.5) * 0.075 + (fine - 0.5) * 0.025;
+    // Noise-warped deep organic stone fractures & worn transverse pendulum-blade gouge scars
+    const wu = u + (med - 0.5) * 0.10 + (fine - 0.5) * 0.03;
+    const wv = v + (macro - 0.5) * 0.09 + (fine - 0.5) * 0.03;
     const f1 = Math.abs((((wu * 1.15 - wv * 0.72 + 0.19) % 0.53) + 0.53) % 0.53 - 0.265);
     const f2 = Math.abs((((wu * 0.85 + wv * 1.25 - 0.31) % 0.67) + 0.67) % 0.67 - 0.335);
-    const crack1 = f1 < 0.0085 && med > 0.42 ? 1.0 - f1 / 0.0085 : 0;
-    const crack2 = f2 < 0.007 && macro > 0.48 ? 0.8 * (1.0 - f2 / 0.007) : 0;
-    const fissure = Math.max(crack1, crack2);
+    const crack1 = f1 < 0.014 && med > 0.36 ? 1.0 - f1 / 0.014 : 0;
+    const crack2 = f2 < 0.011 && macro > 0.42 ? 0.88 * (1.0 - f2 / 0.011) : 0;
+    // Transverse blade-arc scrape scar across the slab face
+    const scarDist = Math.abs(v - 0.52 + (u - 0.5) * 0.18 + (med - 0.5) * 0.035);
+    const bladeScar = scarDist < 0.012 && Math.abs(u - 0.5) < 0.36 ? 0.65 * (1.0 - scarDist / 0.012) : 0;
+    const fissure = Math.max(crack1, crack2, bladeScar);
 
     if (edgeV || edgeU) {
-      const eShade = 0.88 + med * 0.24 - pit * 0.22;
-      out[0] = 108 * eShade;
-      out[1] = 98 * eShade;
-      out[2] = 86 * eShade;
-      return { roughness: 0.95, height: 0.14 + fine * 0.1 };
+      const eShade = 0.72 + med * 0.26 - pit * 0.25;
+      out[0] = 92 * eShade;
+      out[1] = 82 * eShade;
+      out[2] = 70 * eShade;
+      return { roughness: 0.97, height: 0.08 + fine * 0.10 };
     }
 
-    // Neutral offset 0.94 compensates for pit/fissure darkening so mean RGB matches atlas.bridgeDeck
+    // Warm desert sand & weathered ochre variation while holding mean luminance matched to atlas.bridgeDeck (R8)
+    const sandDust = spallBand ? 0.08 : 0;
     const base =
-      0.94 +
-      (macro - 0.5) * 0.28 +
-      (med - 0.5) * 0.22 +
-      (fine - 0.5) * 0.14 +
-      (micro - 0.5) * 0.06 -
-      pit * 0.36 -
-      fissure * 0.3;
-    out[0] = 208 * base;
-    out[1] = 196 * base;
-    out[2] = 176 * base;
+      1.01 +
+      (macro - 0.5) * 0.34 +
+      (med - 0.5) * 0.26 +
+      (fine - 0.5) * 0.16 +
+      (micro - 0.5) * 0.07 -
+      pit * 0.42 -
+      fissure * 0.46 -
+      (spallBand ? 0.10 * (1 - fine) : 0);
+    out[0] = (212 + sandDust * 28) * base;
+    out[1] = (197 + sandDust * 18) * base;
+    out[2] = (172 - sandDust * 12) * base;
     return {
-      roughness: Math.min(0.98, Math.max(0.76, 0.84 + (1 - macro) * 0.08 + fine * 0.06 + pit * 0.08 + fissure * 0.08)),
+      roughness: Math.min(0.98, Math.max(0.76, 0.85 + (1 - macro) * 0.08 + fine * 0.06 + pit * 0.09 + fissure * 0.09)),
       height: Math.min(
         0.98,
-        Math.max(0.05, 0.58 + (med - 0.5) * 0.38 + (fine - 0.5) * 0.24 + (micro - 0.5) * 0.12 - pit * 0.52 - fissure * 0.44),
+        Math.max(0.04, 0.60 + (med - 0.5) * 0.40 + (fine - 0.5) * 0.26 + (micro - 0.5) * 0.12 - pit * 0.56 - fissure * 0.52 - (spallBand ? 0.14 : 0)),
       ),
     };
   });

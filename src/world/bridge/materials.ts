@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { threadCobwebMaterial } from '../shared/softWebs';
 import { softenMoteMaterial } from '../shared/softMotes';
-import { createTorchPlumeMaterials } from '../shared/softFlames';
+import { createPlumeMaterial } from '../shared/softFlames';
 import type { BridgeTextureAtlas } from './textures';
 
 export interface BridgeMaterials {
@@ -211,8 +211,23 @@ export function createBridgeMaterials(
     metalness: 0.05,
   });
 
-  // Soft fire plumes (no cone): a hot pale core inside a wider amber body (shared/softFlames.ts)
-  const { flameCore, flameOuter } = createTorchPlumeMaterials('bridge');
+  // Crisp roaring multi-tongued fire plumes (no cone): bright yellow-white core + vivid orange tongues matching S06
+  const flameCore = createPlumeMaterial({
+    name: 'bridge_flame_core',
+    core: 0xfffce0,
+    mid: 0xffc84a,
+    tip: 0xff7c18,
+    opacity: 1.0,
+    tongues: 2.2,
+  });
+  const flameOuter = createPlumeMaterial({
+    name: 'bridge_flame_outer',
+    core: 0xffc238,
+    mid: 0xff6b12,
+    tip: 0xb82402,
+    opacity: 0.92,
+    tongues: 3.0,
+  });
 
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({

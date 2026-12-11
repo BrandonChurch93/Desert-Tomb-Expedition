@@ -456,8 +456,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                     for (let i = 0; i < pos.count; i++) {
                       const vy = pos.getY(i);
                       const vz = pos.getZ(i);
-                      // Pit falls smoothly from full stone at y >= -3.55 to pitch black below y <= -4.45
-                      const pitFactor = vy >= -3.55 ? 1.0 : vy <= -4.45 ? 0.02 : 0.02 + 0.98 * Math.pow((vy - -4.45) / 0.9, 1.8);
+                      // Pit descends gradually from full weathered stone at y >= -3.55 into deep abyss below y <= -7.4
+                      const pitFactor = vy >= -3.55 ? 1.0 : vy <= -7.4 ? 0.04 : 0.04 + 0.96 * Math.pow((vy - -7.4) / 3.85, 1.65);
                       // Subtle near-corner / threshold darkening (z > -55.8) matching S06's dark stone doorway frame
                       const nearFactor = vz > -55.5 ? 0.62 : 1.0;
                       const f = pitFactor * nearFactor;

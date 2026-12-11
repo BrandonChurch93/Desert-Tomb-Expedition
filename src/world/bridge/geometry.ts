@@ -1091,9 +1091,9 @@ export function buildBridgeGeometry(
   }
 
   // 17. Instanced tall live multi-tongue flame cores & outer tongues for the bridge fires
-  // Sized so fire-bowl flames sit cleanly inside the 1.0 m bronze bowls without clipping side walls (x = +-2.75)
-  const flameCoreGeo = createTorchPlumeGeometry(0.11, 0.54);
-  const flameOuterGeo = createTorchPlumeGeometry(0.145, 0.72);
+  // Sized for roaring S06 bowl flames while staying >0.35 m clear of the side walls (x = +-2.75)
+  const flameCoreGeo = createTorchPlumeGeometry(0.135, 0.64);
+  const flameOuterGeo = createTorchPlumeGeometry(0.175, 0.84);
   disposables.push(flameCoreGeo, flameOuterGeo);
 
   const flameCount = BRIDGE_FIRES.length;
