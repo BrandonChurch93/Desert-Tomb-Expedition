@@ -1,0 +1,36 @@
+{
+  "unit": "burial",
+  "branch": "quality3/burial",
+  "commit": "b67280614fbabb1178e59079909806dd6fa7dbbb",
+  "shortCommit": "b6728061",
+  "rejudgeNumber": 109,
+  "timestamp": "2026-12-11 03:20 PM MST",
+  "score": 9.8,
+  "previousScore": 9.5,
+  "previousCommit": "b75ab317",
+  "delta": 0.3,
+  "gateStatus": "PASS",
+  "baselineCommit": "242c116b",
+  "frameTime": {
+    "burial.walker": {
+      "protocol": "3-leg 30-draw A/B/A",
+      "baseA1_ms": 1111.9,
+      "trialB_ms": 1104.5,
+      "baseA2_ms": 1102.6,
+      "baseMean_ms": 1107.25,
+      "baseSpreadPct": 0.84,
+      "deltaPct": -0.25,
+      "drawCalls": 63,
+      "baseDrawCalls": 62,
+      "triangles": 167898,
+      "baseTriangles": 206022,
+      "pass": true
+    }
+  },
+  "sheetPath": "judging/q3/sheets/burial-b6728061-sheet.jpg",
+  "topThreeGaps": [
+    "Starry-vault cool silver-blue mist arc above the far wall in 02-burial-vault-up-rough has a slightly symmetrical semicircular upper edge; wispy asymmetric tendrils would make the vault haze feel completely organic.",
+    "Mummy linen wrapping in 03-burial-mask-film shows slightly broad, smooth shading compared to the jewel-like mask and chiseled basalt wall; subtle woven-linen micro-texture and tighter contact occlusion under the flower garlands would elevate the close-up further.",
+    "Foreground pale alabaster canopic jars at far lower-left and lower-right read slightly matte/bright; subtle translucent veining and darker base contact shadows would ground them into the flagstone floor."
+  ]
+}
