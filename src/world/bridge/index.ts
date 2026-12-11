@@ -522,15 +522,31 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         // World-space rough-hewn dusty sandstone weathering, soot staining & mineral grain (matches S06)
                         vec2 wallCoord = vec2(vBridgeWorldPos.z + vBridgeWorldPos.x * 0.85, vBridgeWorldPos.y);
                         float rowIdx = floor(wallCoord.y * 2.15);
-                        float colIdx = floor(wallCoord.x * 1.15 + mod(rowIdx, 2.0) * 0.47);
+                        float colCoord = wallCoord.x * 1.15 + mod(rowIdx, 2.0) * 0.47;
+                        float colIdx = floor(colCoord);
                         float blockRand = bkHash21(vec2(colIdx, rowIdx));
-                        float blockTone = 0.70 + blockRand * 0.54;
+                        float blockTone = 0.64 + blockRand * 0.58;
                         float macroPatch = bkNoise2(wallCoord * 0.42) * 0.58 + bkNoise2(wallCoord * 1.18) * 0.42;
                         float fineDust = bkNoise2(wallCoord * 3.85);
                         float grimeStreak = bkNoise2(vec2(wallCoord.x * 2.1, wallCoord.y * 0.28));
+                        // Side-wall ashlar block wear, spalled corners & dusty horizontal mortar ledges (ties walls to floor)
+                        float sideWallMask = smoothstep(2.15, 2.55, abs(vBridgeWorldPos.x));
+                        vec2 bFrac = vec2(fract(colCoord), fract(wallCoord.y * 2.15));
+                        float edgeDist = min(min(bFrac.x, 1.0 - bFrac.x), min(bFrac.y, 1.0 - bFrac.y));
+                        float edgeWear = (1.0 - smoothstep(0.02, 0.17, edgeDist)) * smoothstep(0.28, 0.74, fineDust) * sideWallMask;
+                        float pitWear = smoothstep(0.56, 0.86, fineDust * 0.62 + macroPatch * 0.38) * sideWallMask;
+                        float ledgeDust = (1.0 - smoothstep(0.0, 0.09, bFrac.y)) * sideWallMask * (0.4 + 0.6 * macroPatch);
+                        // Warm-charcoal brazier soot plumes rising above both far fire bowls (z ~ -64.2, x = +/-2.75)
+                        // plus subtle left-wall soot above the burning oil gutter and near oil basin
+                        float plumeHalfW = 0.78 + max(0.0, vBridgeWorldPos.y + 2.6) * 0.30;
+                        float plumeDz = (vBridgeWorldPos.z + 63.95) / plumeHalfW;
+                        float brazierY = smoothstep(-2.85, -1.45, vBridgeWorldPos.y) * (1.0 - smoothstep(1.5, 4.0, vBridgeWorldPos.y));
+                        float brazierSoot = sideWallMask * brazierY * exp(-plumeDz * plumeDz * 1.05) * (0.58 + 0.42 * grimeStreak);
+                        float leftWall = 1.0 - smoothstep(-2.55, -2.2, vBridgeWorldPos.x);
+                        float gutterSoot = leftWall * smoothstep(-3.75, -3.15, vBridgeWorldPos.y) * (1.0 - smoothstep(-2.3, -1.15, vBridgeWorldPos.y)) * (0.55 + 0.45 * grimeStreak);
                         // Smoke/soot darkening toward upper vault & damp lower chasm walls
                         float upperSoot = 1.0 - 0.28 * smoothstep(0.6, 4.2, vBridgeWorldPos.y) * (0.55 + 0.45 * grimeStreak);
-                        float lowerDamp = 1.0 - 0.24 * smoothstep(-1.8, -3.6, vBridgeWorldPos.y) * (0.5 + 0.5 * macroPatch);
+                        float lowerDamp = 1.0 - 0.28 * smoothstep(-1.6, -3.6, vBridgeWorldPos.y) * (0.5 + 0.5 * macroPatch);
                         // Chipped, dusty broken-stone chasm brink lip along near (z ~ -56.0) & far (z ~ -63.5) ledges (S06)
                         float nearBrink = (1.0 - smoothstep(0.0, 0.34, abs(vBridgeWorldPos.z + 56.0))) * (1.0 - smoothstep(0.0, 0.26, abs(vBridgeWorldPos.y + 3.52)));
                         float farBrink = (1.0 - smoothstep(0.0, 0.34, abs(vBridgeWorldPos.z + 63.5))) * (1.0 - smoothstep(0.0, 0.26, abs(vBridgeWorldPos.y + 3.52)));
@@ -538,11 +554,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         float brinkChip = bkNoise2(vBridgeWorldPos.xz * 7.8) * 0.62 + bkNoise2(vBridgeWorldPos.xz * 18.5) * 0.38;
                         float brinkSpall = smoothstep(0.46, 0.78, brinkChip) * brinkMask;
                         float brinkDust = (1.0 - brinkSpall) * bkNoise2(vBridgeWorldPos.xz * 12.0 + vec2(2.3, 5.1)) * brinkMask;
-                        float weather = blockTone * (0.68 + macroPatch * 0.52) * (0.82 + grimeStreak * 0.28) * (0.88 + fineDust * 0.24) * upperSoot * lowerDamp * (1.0 - brinkSpall * 0.42);
-                        // Dusty cool-buff to warm-parchment mineral shift + pale limestone dust along broken brink ledges
+                        float weather = blockTone * (0.68 + macroPatch * 0.52) * (0.82 + grimeStreak * 0.28) * (0.88 + fineDust * 0.24) * upperSoot * lowerDamp * (1.0 - brinkSpall * 0.42) * (1.0 - edgeWear * 0.38 - pitWear * 0.22);
+                        // Dusty cool-buff to warm-parchment mineral shift + pale limestone dust along broken brink & mortar ledges
                         vec3 stoneTint = mix(vec3(0.84, 0.86, 0.88), vec3(1.06, 0.98, 0.86), blockRand * 0.65 + macroPatch * 0.35);
-                        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(1.02, 0.99, 0.94), 0.24 * fineDust + 0.28 * brinkDust);
+                        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(1.02, 0.99, 0.94), 0.24 * fineDust + 0.28 * brinkDust + 0.18 * ledgeDust);
                         diffuseColor.rgb *= stoneTint * weather;
+                        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.38, 0.34, 0.31), clamp(brazierSoot * 0.72 + gutterSoot * 0.42, 0.0, 0.78));
                         `,
                       )
                       .replace(
@@ -554,7 +571,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v2';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v3';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
