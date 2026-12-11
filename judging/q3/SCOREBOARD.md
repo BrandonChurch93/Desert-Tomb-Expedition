@@ -4,7 +4,7 @@ Updated: Dec 11, 2026, 6:19 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
-| 1 | Blade Bridge (`bridge`) | **9.0** | 5.5 | `311a9242` | 6:12 AM | Polish toward 9.5: softer warm glow in far open doorway; more tattered corner cobwebs; brighter far brazier glow (-1.01% PASS) |
+| Blade Bridge | `quality3/bridge` | `799457e6` | **9.3** | +0.18% PASS (5-leg 30d, 206 dc) | `judging/q3/sheets/bridge-799457e6-sheet.jpg` |
 | 2 | Entry Ramp (`ramp`) | **9.0** | 5.0 | `ab79b1c8` | 6:19 AM | Polish toward 9.5: chipped flaking mural plaster/ochre aging; brighter sun-shaft rays & pressure-plate hotspot; fire-lit brazier bronze rim (-0.17% PASS) |
 | 3 | Hands (`hands`) | **8.5** | 6.0 | `3bf9a9b0` | 5:55 AM | Polish toward 9.0: left cuff-seam bright patch; smoother pry-bar hook outer curve; subtle warm torch bounce on right hand (-1.25% PASS) |
 | Dig Camp | `quality3/camp` | `6894bbe9` | **9.0** | -6.87% PASS (1.76% spread) | `judging/q3/sheets/camp-6894bbe9-sheet.jpg` |
