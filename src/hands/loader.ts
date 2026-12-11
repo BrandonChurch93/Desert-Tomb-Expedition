@@ -152,6 +152,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         sheen: 0.04,
         sheenRoughness: 0.78,
         sheenColor: new THREE.Color('#c8a48c'),
+        vertexColors: true,
       });
       // held beside the flame: keep ruled HANDS_UNDER_BASKET_SHARE (0.46) & knee (0.58); moderate chromaKeep (0.64) preserves natural skin tone under #ff9838
       applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.64);
@@ -181,6 +182,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         metalness: 0.0,
         specularIntensity: 0.06,
         envMapIntensity: 0.25,
+        vertexColors: true,
       });
       applyNearLightKnee(canvasCuffMaterial, 0.34, 0.36, 'hand', 0.78);
 
@@ -262,6 +264,46 @@ function smoothSkinNormals(geometry: THREE.BufferGeometry, passes = 2, blend = 0
   nAttr.needsUpdate = true;
 }
 
+function applyWristCuffOcclusion(
+  geometry: THREE.BufferGeometry,
+  kind: 'skin' | 'cuff_opening' | 'cuff_sleeve',
+): void {
+  const pos = geometry.getAttribute('position');
+  if (!pos) return;
+  const vCount = pos.count;
+  const colors = new Float32Array(vCount * 3);
+  for (let i = 0; i < vCount; i++) {
+    const z = pos.getZ(i);
+    let r = 1.0, g = 1.0, b = 1.0;
+    if (kind === 'skin') {
+      // Deep warm contact shadow as the wrist tucks into the cloth cuff opening (z = 0.004..0.036 m)
+      const t = Math.max(0, Math.min(1, (z - 0.004) / 0.032));
+      const s = t * t * (3 - 2 * t);
+      r = 1.0 - 0.64 * s;
+      g = 1.0 - 0.69 * s;
+      b = 1.0 - 0.72 * s;
+    } else if (kind === 'cuff_opening') {
+      // Recessed interior lip shadow right at the front cuff opening edge (z = 0.020..0.031 m)
+      const t = Math.max(0, Math.min(1, (0.031 - z) / 0.011));
+      const s = t * t * (3 - 2 * t);
+      r = 1.0 - 0.40 * s;
+      g = 1.0 - 0.44 * s;
+      b = 1.0 - 0.48 * s;
+    } else {
+      // Subtle overlap crease shadow where the main sleeve meets the wrist cuff (z = 0.080..0.090 m)
+      const t = Math.max(0, Math.min(1, (0.090 - z) / 0.010));
+      const s = t * t * (3 - 2 * t);
+      r = 1.0 - 0.18 * s;
+      g = 1.0 - 0.21 * s;
+      b = 1.0 - 0.24 * s;
+    }
+    colors[i * 3] = r;
+    colors[i * 3 + 1] = g;
+    colors[i * 3 + 2] = b;
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+}
+
 export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand> {
   const gltfLoader = new GLTFLoader();
   const url = side === 'left' ? HANDS_ASSET_URLS.left : HANDS_ASSET_URLS.right;
@@ -300,9 +342,14 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       if (obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather')) {
         // Both sleeve and wrist hem cuff use the same worn khaki/dull-olive canvas cloth (R18 item 2)
         obj.material = pbr.canvasCuffMaterial;
+        applyWristCuffOcclusion(
+          obj.geometry,
+          obj.name.includes('cuff_leather') ? 'cuff_opening' : 'cuff_sleeve',
+        );
       } else {
         obj.material = pbr.material;
         smoothSkinNormals(obj.geometry, 2, 0.45);
+        applyWristCuffOcclusion(obj.geometry, 'skin');
       }
       obj.castShadow = true;
       // Avoid low-res world shadow-map blotches & stair-stepped stripes across first-person hands and sleeve cuffs
