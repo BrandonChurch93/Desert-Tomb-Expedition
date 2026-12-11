@@ -1,0 +1,47 @@
+{
+  "code": "5930b0bc6b65fdcb09765f03bfef1b6a23c04a83992ff97ee85fbcab3efd0422",
+  "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "results": [
+    {
+      "name": "keyroom-ref-rough",
+      "tier": "rough",
+      "kind": "still",
+      "seconds": 23.81,
+      "drawCalls": 175,
+      "triangles": 1115086,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-keyroom-r3/keyroom-ref-rough.png"
+    },
+    {
+      "name": "keyroom-fwd-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 3.12,
+      "drawCalls": 173,
+      "triangles": 1114742,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-keyroom-r3/keyroom-fwd-rough.png"
+    },
+    {
+      "name": "keyroom-back-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 3.38,
+      "drawCalls": 136,
+      "triangles": 207621,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-keyroom-r3/keyroom-back-rough.png"
+    },
+    {
+      "name": "keyroom-ref-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 33.94,
+      "drawCalls": 175,
+      "triangles": 1115086,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-keyroom-r3/keyroom-ref-film.png"
+    }
+  ],
+  "consoleErrors": []
+}
