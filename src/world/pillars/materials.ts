@@ -308,9 +308,23 @@ float pillarsWallSootPlume(vec3 wp) {
     roughnessMap: atlas.patinatedBronze.roughnessMap,
     bumpMap: atlas.patinatedBronze.bumpMap,
     bumpScale: 0.048,
-    roughness: 0.62,
-    metalness: 0.36,
+    roughness: 0.54,
+    metalness: 0.56,
+    emissive: new THREE.Color(0xffb454),
+    emissiveIntensity: 0.0,
   });
+  // Warm firelight grazing glints on burnished bronze collars & mirror rims (muted on matte verdigris patina)
+  patinatedBronze.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+      #include <emissivemap_fragment>
+      float bzNdv = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0);
+      float bzRim = 1.0 - bzNdv;
+      float bzRim2 = bzRim * bzRim;
+      float bzBurnish = clamp(1.25 - roughnessFactor * 1.45, 0.0, 1.0);
+      totalEmissiveRadiance *= bzRim2 * (0.28 + 1.45 * bzRim2) * (0.25 + 0.95 * bzBurnish);
+    `);
+  };
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v1';
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',

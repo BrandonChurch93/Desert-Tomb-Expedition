@@ -193,6 +193,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     // Oil trough, sconce, and brazier fires
     built.flameCoreMesh.visible = isTroughsLit;
     built.flameOuterMesh.visible = isTroughsLit;
+    materials.patinatedBronze.emissiveIntensity = isTroughsLit ? 0.40 : 0.0;
 
     for (let i = 0; i < troughLights.length; i++) {
       const light = troughLights[i];

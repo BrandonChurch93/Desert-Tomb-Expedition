@@ -553,25 +553,25 @@ export function createPillarsTextureAtlas(
     const fine = fbmTiled(seed, hBronze ^ 0x51a3, u * 3.0, v * 3.0, 5);
     const pits = fbmTiled(seed, hBronze ^ 0x9b4d, u * 6.0, v * 6.0, 4);
     // Rich oxidized verdigris patina across recessed surfaces & vertical streaks, leaving rubbed bronze on crests
-    const patRaw = Math.max(0, Math.min(1, (n - 0.34) / 0.36));
-    const patina = patRaw * patRaw * (3 - 2 * patRaw) * 0.80;
-    const chalk = Math.max(0, Math.min(1, (n - 0.58) / 0.28)) * 0.45;
+    const patRaw = Math.max(0, Math.min(1, (n - 0.32) / 0.34));
+    const patina = patRaw * patRaw * (3 - 2 * patRaw) * 0.86;
+    const chalk = Math.max(0, Math.min(1, (n - 0.56) / 0.28)) * 0.48;
     // Deep dark-bronze tarnish in hammered pits and streaks
-    const tarnish = Math.max(0, Math.min(1, (0.44 - fine) * 2.2)) * 0.44;
+    const tarnish = Math.max(0, Math.min(1, (0.44 - fine) * 2.2)) * 0.42;
     const pitDark = pits < 0.28 ? (0.28 - pits) * 1.1 : 0;
-    // Aged bronze (#746040 -> #3b3022) blended with oxidized verdigris-green (#44ac94 -> chalky #6eceb6)
-    const bronzeR = 116 * (1 - tarnish) + 59 * tarnish;
-    const bronzeG = 96 * (1 - tarnish) + 48 * tarnish;
-    const bronzeB = 64 * (1 - tarnish) + 34 * tarnish;
-    const verdR = 68 * (1 - chalk) + 110 * chalk;
-    const verdG = 172 * (1 - chalk) + 206 * chalk;
-    const verdB = 148 * (1 - chalk) + 182 * chalk;
-    const shade = 0.90 + fine * 0.16 - pitDark * 0.26;
+    // Warm burnished antique bronze (#a88048 -> #4e3a22) blended with oxidized verdigris-green (#3aba9e -> chalky #60dac4)
+    const bronzeR = 168 * (1 - tarnish) + 78 * tarnish;
+    const bronzeG = 128 * (1 - tarnish) + 58 * tarnish;
+    const bronzeB = 72 * (1 - tarnish) + 34 * tarnish;
+    const verdR = 58 * (1 - chalk) + 96 * chalk;
+    const verdG = 186 * (1 - chalk) + 218 * chalk;
+    const verdB = 162 * (1 - chalk) + 196 * chalk;
+    const shade = 0.92 + fine * 0.16 - pitDark * 0.24;
     out[0] = (bronzeR * (1 - patina) + verdR * patina) * shade;
     out[1] = (bronzeG * (1 - patina) + verdG * patina) * shade;
     out[2] = (bronzeB * (1 - patina) + verdB * patina) * shade;
     return {
-      roughness: Math.min(0.94, 0.44 + patina * 0.40 + tarnish * 0.14 + pitDark * 0.16),
+      roughness: Math.min(0.95, 0.26 + patina * 0.58 + tarnish * 0.14 + pitDark * 0.16),
       height: Math.max(0.08, 0.52 + fine * 0.22 - pitDark * 0.34 + patina * 0.10),
     };
   });
