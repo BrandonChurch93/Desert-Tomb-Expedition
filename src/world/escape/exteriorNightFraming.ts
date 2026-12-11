@@ -86,6 +86,95 @@ function buildSculptedCliffGeometry(
   return geo;
 }
 
+/**
+ * Builds a sharp-faceted, cleaved angular sandstone boulder with flat fracture
+ * planes and subtle sedimentary strata steps (unshared per-triangle vertices so
+ * flat normals stay razor-sharp after merging into `mergeIndexedGeometries`).
+ */
+function buildAngularBoulderGeometry(
+  sx: number,
+  sy: number,
+  sz: number,
+  seed: number,
+): THREE.BufferGeometry {
+  // Coarse dodecahedron base gives bold, planar broken-sandstone facets (low tri count)
+  const base = new THREE.DodecahedronGeometry(0.60, 0);
+  const pos = base.attributes.position as THREE.BufferAttribute;
+  const rand = mulberry32(seed);
+
+  // 5 cleavage planes (including a tilted fractured top slab) keeping full envelope over seated rocks
+  const planes: Array<{ nx: number; ny: number; nz: number; d: number }> = [
+    {
+      nx: (rand() - 0.5) * 0.40,
+      ny: 0.92,
+      nz: (rand() - 0.5) * 0.40,
+      d: 0.36 + rand() * 0.08,
+    },
+  ];
+  for (let p = 0; p < 4; p++) {
+    const theta = (p * Math.PI * 0.5) + (rand() - 0.5) * 0.7;
+    const ny = 0.08 + rand() * 0.55;
+    const r = Math.sqrt(Math.max(0.01, 1 - ny * ny));
+    planes.push({
+      nx: Math.cos(theta) * r,
+      ny,
+      nz: Math.sin(theta) * r,
+      d: 0.35 + rand() * 0.10,
+    });
+  }
+
+  const phaseA = rand() * Math.PI * 2;
+  const phaseB = rand() * Math.PI * 2;
+
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+
+    // Cleave against fracture planes for sharp chiseled sandstone edges
+    for (const pl of planes) {
+      const proj = x * pl.nx + y * pl.ny + z * pl.nz;
+      if (proj > pl.d) {
+        const excess = proj - pl.d;
+        x -= pl.nx * excess;
+        y -= pl.ny * excess;
+        z -= pl.nz * excess;
+      }
+    }
+
+    // Subtle sedimentary bedding step without rounding edges
+    const strataStep = Math.sin(y * 10.0 + phaseA) * 0.035 + Math.cos(x * 5.0 - z * 5.0 + phaseB) * 0.025;
+    x *= 1 + strataStep;
+    z *= 1 + strataStep;
+
+    // Flatten underside so boulder seats solidly into the sand
+    if (y < -0.26) y = -0.26 + (y + 0.26) * 0.15;
+
+    pos.setXYZ(i, x * sx, y * sy, z * sz);
+  }
+
+  // Convert to unshared-vertex indexed geometry so every facet keeps a crisp flat normal
+  const flat = base.toNonIndexed();
+  base.dispose();
+  flat.computeVertexNormals();
+  const count = flat.attributes.position.count;
+  const indices = new Uint32Array(count);
+  for (let i = 0; i < count; i++) indices[i] = i;
+  flat.setIndex(new THREE.BufferAttribute(indices, 1));
+  // Broad horizontal sedimentary strata UV projection
+  const fPos = flat.attributes.position as THREE.BufferAttribute;
+  const uvs = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) {
+    const px = fPos.getX(i);
+    const py = fPos.getY(i);
+    const pz = fPos.getZ(i);
+    uvs[i * 2] = (px + pz) * 0.45;
+    uvs[i * 2 + 1] = py * 0.52;
+  }
+  flat.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  return flat;
+}
+
 /** Deterministic 2D tileable value noise helper for crisp procedural sandstone. */
 function makeTileableNoise(gridSize: number, seed: number): (u: number, v: number) => number {
   const rand = mulberry32(seed);
@@ -393,6 +482,22 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
     g.rotateY(ry);
     g.translate(px, py, pz);
     s13aCliffParts.push(g);
+  }
+  // Angular fractured stratified sandstone boulders seating over the smooth
+  // foreground court rocks in s13a (merged into the same cliff mesh: 0 added draw calls).
+  const s13aBoulderSpecs: Array<[number, number, number, number, number, number, number, number]> = [
+    [1.36, 0.84, 1.12, -2.60, -0.90, 9.00, 0.35, (seed ^ 701) >>> 0],
+    [0.78, 0.48, 0.66, -1.90, -1.03, 7.40, -0.48, (seed ^ 702) >>> 0],
+    [1.48, 0.88, 1.24, -0.90, -0.86, 11.20, 0.82, (seed ^ 703) >>> 0],
+    [0.64, 0.38, 0.54, -0.92, -1.06, 10.55, -0.22, (seed ^ 704) >>> 0],
+    [0.82, 0.50, 0.68, 0.90, -1.02, 10.80, 1.15, (seed ^ 705) >>> 0],
+    [0.94, 0.56, 0.78, 2.00, -0.98, 9.40, -0.74, (seed ^ 706) >>> 0],
+  ];
+  for (const [sx, sy, sz, px, py, pz, ry, s] of s13aBoulderSpecs) {
+    const b = buildAngularBoulderGeometry(sx, sy, sz, s);
+    b.rotateY(ry);
+    b.translate(px, py, pz);
+    s13aCliffParts.push(b);
   }
   const s13aCliffsMerged = mergeIndexedGeometries(s13aCliffParts);
   for (const g of s13aCliffParts) g.dispose();
