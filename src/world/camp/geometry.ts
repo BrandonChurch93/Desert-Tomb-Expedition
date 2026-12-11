@@ -576,27 +576,35 @@ export function buildCanyonCliffsGeometry(
       // Gentle inward taper toward summit; keep interior gorge cliffs vertical down into the sand (no flat sun-catching base wedge)
       const topTaper = 1 - smoothstep(0.42, 1.0, hNorm) * 0.16;
       const faceMask = isInteriorGorgeCliff ? 1.0 : smoothstep(0.02, 0.14, hNorm);
-      const insetX = 1 - (strataLedge * 0.030 + crevice * 0.042) * faceMask;
+      // Soften high-frequency horizontal/vertical crack pinching near the upper rim so the skyline reads as
+      // weathered layered sandstone bluffs rather than sharp low-poly triangular zig-zags against the far haze.
+      const rimSmooth = 1 - smoothstep(0.76, 1.0, hNorm) * 0.72;
+      const insetX = 1 - (strataLedge * 0.030 + crevice * 0.042 * rimSmooth) * faceMask;
       const insetZ =
         1 -
-        (buttress * 0.22 + strataLedge * 0.095 + crevice * 0.22) * faceMask;
+        (buttress * 0.20 + strataLedge * 0.095 + crevice * 0.22 * rimSmooth) * faceMask;
 
       x *= topTaper * insetX;
       z *= topTaper * insetZ;
 
-      // Sculpt S01's jagged stepped sandstone canyon skyline (craggy buttress summits, never a flat shelf)
-      const spireBreakup = Math.pow(1 - buttress, 1.35) * 2.6 + crevice * 2.4;
+      // Sculpt S01's weathered stepped sandstone mesa skyline (broad rounded sandstone shoulders & terraced ledges,
+      // without high-frequency crevice spikes that create sawtooth triangular silhouettes against the sky/haze)
+      const broadRidgeA = Math.sin(x * 0.22 + phase) * 0.5 + 0.5;
+      const broadRidgeB = Math.sin(x * 0.44 + phase * 1.45) * 0.5 + 0.5;
+      const mesaShoulder = smoothstep(0.18, 0.84, broadRidgeA * 0.65 + broadRidgeB * 0.35);
+      const gentleCreviceNotch = Math.min(1, Math.pow(1 - crackA, 2.0)) * 0.65;
+      const spireBreakup = (1 - mesaShoulder) * 2.15 + gentleCreviceNotch;
       let crestDrop = spireBreakup;
       if (spec.id === 'cliff_bent_right') {
         // Keep the right massif tall and craggy across the mid-right, stepping down in rocky terraces on the far upper-right so golden sunbeams burst past the summit (S01)
         const midTerrace = smoothstep(0.56, 0.82, uAlong) * 3.6;
         const farDrop = smoothstep(0.76, 0.98, uAlong) * 5.2;
-        const stepCrag = (Math.sin(uAlong * 16.0 + phase) * 0.5 + 0.5) * 1.4 * smoothstep(0.45, 0.95, uAlong);
+        const stepCrag = smoothstep(0.2, 0.8, Math.sin(uAlong * 10.5 + phase) * 0.5 + 0.5) * 1.05 * smoothstep(0.45, 0.95, uAlong);
         crestDrop += midTerrace + farDrop - stepCrag;
       } else if (spec.id === 'cliff_bent_left') {
         // Weathered stepped rocky shoulder framing the central canyon cleft (+X end)
-        const cleftShoulder = smoothstep(0.74, 0.98, uAlong);
-        crestDrop += cleftShoulder * 2.2;
+        const cleftShoulder = smoothstep(0.72, 0.98, uAlong);
+        crestDrop += cleftShoulder * 2.1;
       }
 
       if (hNorm > 0.30) {
