@@ -133,7 +133,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const tmpMatrix = new THREE.Matrix4();
 
   // Darken the pale cream counterweight drum on hero_keyroom_gears_assembly via bone-weighted vertex colors
-  // (leaving gear_large / gear_small bronze gears untouched, 0 extra draw calls / triangles / shader cost).
+  // and add a subtle warm torch-bounce rim catchlight on the upper brass/verdigris gear teeth
+  // (0 extra lights, 0 extra draw calls / triangles, strictly 0 emissive).
   const weatherHeroCounterweightIfMounted = (): void => {
     if (heroCounterweightWeathered) return;
     const assembly = group.getObjectByName('hero_keyroom_gears_assembly');
@@ -147,9 +148,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const skinIdx = geo.getAttribute('skinIndex');
       const skinWgt = geo.getAttribute('skinWeight');
       const pos = geo.getAttribute('position');
+      const norm = geo.getAttribute('normal');
       if (!skinIdx || !skinWgt || !pos) return;
 
-      const colors = new Float32Array(pos.count * 3);
+      // Measure vertical span of the gear vertices so the upper-tooth catchlight scales cleanly
+      let gearMinY = Infinity;
+      let gearMaxY = -Infinity;
+      const isCw = new Uint8Array(pos.count);
       for (let i = 0; i < pos.count; i++) {
         let cwWeight = 0;
         if (skinIdx.getX(i) === cwBoneIdx) cwWeight += skinWgt.getX(i);
@@ -157,14 +162,33 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
         if (skinIdx.getZ(i) === cwBoneIdx) cwWeight += skinWgt.getZ(i);
         if (skinIdx.getW(i) === cwBoneIdx) cwWeight += skinWgt.getW(i);
         if (cwWeight > 0.5) {
-          // Dark oily cast-iron / soot-darkened stone instead of bright pale cream
-          colors[i * 3] = 0.22;
-          colors[i * 3 + 1] = 0.19;
-          colors[i * 3 + 2] = 0.16;
+          isCw[i] = 1;
         } else {
-          colors[i * 3] = 1.0;
-          colors[i * 3 + 1] = 1.0;
-          colors[i * 3 + 2] = 1.0;
+          const py = pos.getY(i);
+          if (py < gearMinY) gearMinY = py;
+          if (py > gearMaxY) gearMaxY = py;
+        }
+      }
+      const gearSpanY = Math.max(0.05, gearMaxY - gearMinY);
+
+      const colors = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) {
+        if (isCw[i]) {
+          // Dark oily cast-iron / soot-darkened stone instead of bright pale cream
+          colors[i * 3] = 0.16;
+          colors[i * 3 + 1] = 0.14;
+          colors[i * 3 + 2] = 0.12;
+        } else {
+          const yNorm = Math.max(0, Math.min(1, (pos.getY(i) - gearMinY) / gearSpanY));
+          const topBand = Math.max(0, Math.min(1, (yNorm - 0.32) / 0.68));
+          const rimFacing = norm
+            ? Math.max(0, Math.min(1, norm.getX(i) * 0.55 + norm.getY(i) * 0.65 + Math.abs(norm.getZ(i)) * 0.30))
+            : 0.65;
+          const catchlight = topBand * (0.45 + 0.55 * rimFacing);
+          // Warm golden-brass torch-bounce rim highlight on upper gear teeth over oxidized verdigris-bronze
+          colors[i * 3] = 0.88 + catchlight * 2.35;
+          colors[i * 3 + 1] = 0.96 + catchlight * 1.85;
+          colors[i * 3 + 2] = 0.90 + catchlight * 0.60;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -173,7 +197,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
         cloned.vertexColors = true;
-        cloned.roughness = Math.max(cloned.roughness, 0.88);
+        cloned.color.setRGB(1.36, 1.27, 1.04);
+        cloned.roughness = 0.35;
+        cloned.metalness = 0.24;
+        cloned.envMapIntensity = 2.40;
+        cloned.emissive.setRGB(0, 0, 0);
+        cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
         clonedShellMaterials.push(cloned);
         obj.material = cloned;
