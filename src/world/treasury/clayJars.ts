@@ -93,9 +93,9 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     tiltX: 0.022,
     tiltZ: -0.015,
     phase: 0.4,
-    tintRgb: [0.90, 0.85, 0.77],
-    blushRgb: [0.76, 0.65, 0.52],
-    clothTintRgb: [0.85, 0.83, 0.79],
+    tintRgb: [0.80, 0.82, 0.83],
+    blushRgb: [0.66, 0.64, 0.60],
+    clothTintRgb: [0.78, 0.80, 0.82],
   },
   {
     // amphora_mid: slightly taller & slimmer waist, muted weathered dusty terracotta
@@ -106,9 +106,9 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     tiltX: -0.018,
     tiltZ: 0.020,
     phase: 2.35,
-    tintRgb: [0.84, 0.68, 0.56],
-    blushRgb: [0.68, 0.49, 0.39],
-    clothTintRgb: [0.80, 0.77, 0.72],
+    tintRgb: [0.75, 0.69, 0.66],
+    blushRgb: [0.60, 0.51, 0.47],
+    clothTintRgb: [0.74, 0.75, 0.76],
   },
   {
     // amphora_rear: squatter broader belly, cooler dusty ash-grey limestone clay
@@ -119,9 +119,9 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     tiltX: 0.014,
     tiltZ: 0.018,
     phase: 4.15,
-    tintRgb: [0.76, 0.75, 0.72],
-    blushRgb: [0.64, 0.61, 0.56],
-    clothTintRgb: [0.78, 0.77, 0.74],
+    tintRgb: [0.72, 0.74, 0.76],
+    blushRgb: [0.58, 0.58, 0.58],
+    clothTintRgb: [0.73, 0.75, 0.76],
   },
 ];
 
@@ -400,16 +400,16 @@ export function createClayJarTextures(
     let b: number;
 
     if (treatment === 'hand_turned_ovoid' || treatment === 'hand_turned_ovoid_r7') {
-      // Authentic chalky dusty desert buff & weathered matte terracotta (matching S05, never glossy orange)
+      // Authentic chalky dusty desert buff & weathered matte terracotta (matching S05, never pumpkin orange)
       const clayTone = 0.5 + (mottle - 0.5) * 0.55 + (kilnPatch - 0.5) * 0.45;
-      r = 148 + clayTone * 28 + wheelBand * 26 + (fineGrit - 0.5) * 18 + temperSpeck;
-      g = 126 + clayTone * 24 + wheelBand * 22 + (fineGrit - 0.5) * 16 + temperSpeck * 0.88;
-      b = 104 + clayTone * 20 + wheelBand * 18 + (fineGrit - 0.5) * 14 + temperSpeck * 0.76;
+      r = 134 + clayTone * 26 + wheelBand * 24 + (fineGrit - 0.5) * 18 + temperSpeck;
+      g = 126 + clayTone * 24 + wheelBand * 22 + (fineGrit - 0.5) * 16 + temperSpeck * 0.92;
+      b = 118 + clayTone * 22 + wheelBand * 20 + (fineGrit - 0.5) * 14 + temperSpeck * 0.84;
 
       // Pale chalky limestone dust settling into throwing grooves and shoulders
-      r = lerp(r, 184, dustMask * 0.46);
-      g = lerp(g, 174, dustMask * 0.46);
-      b = lerp(b, 156, dustMask * 0.46);
+      r = lerp(r, 182, dustMask * 0.56);
+      g = lerp(g, 179, dustMask * 0.56);
+      b = lerp(b, 172, dustMask * 0.56);
     } else {
       // Calcareous pale lime-slip wash weathered away in patches over raw weathered terracotta
       const slipMask = smoothstep(
@@ -457,11 +457,11 @@ export function createClayJarTextures(
         smoothstep(0.68, 0.92, tiledNoise2D(seed, hLinen ^ 0x91e, u * 0.5, v * 2.0, 20)) * 0.16;
       const weave = (warp * 0.52 + weft * 0.48 - 0.5) * 0.16 + slub;
 
-      // Dusty aged unbleached flax taupe-ochre
+      // Dusty aged unbleached flax taupe-ochre (balanced for warm torchlight)
       const baseTone = 0.86 + (mottle - 0.5) * 0.18 + (stain - 0.5) * 0.14;
-      const r = (182 + weave * 46) * baseTone;
-      const g = (164 + weave * 42) * baseTone;
-      const b = (134 + weave * 34) * baseTone;
+      const r = (166 + weave * 42) * baseTone;
+      const g = (162 + weave * 40) * baseTone;
+      const b = (152 + weave * 36) * baseTone;
 
       const bump = clamp01(0.5 + weave * 1.45 + (fine - 0.5) * 0.18);
       const rough = clamp01(0.92 + (1 - mottle) * 0.06);
