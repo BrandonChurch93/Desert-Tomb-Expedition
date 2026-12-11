@@ -247,6 +247,20 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
               * RECIPROCAL_PI * material.specularColor * ${BURIAL_CHAMBER_METAL_SHARE.toFixed(3)};${graniteGraze}${goldWallSheen}${brazierRimGlow}
           #endif`,
         );
+        if (isGranite) {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+            // Lean micro-chisel basalt grain & round quartz/mica pinpoints (S11 close-up, minimal registers)
+            vec2 _bUV = vec2( vBurialWorldPos.x + vBurialWorldPos.z, vBurialWorldPos.y + vBurialWorldPos.x * 0.37 );
+            vec2 _bW = abs( fract( _bUV * vec2( 42.0, 155.0 ) + vec2( _bUV.y * 23.0, -_bUV.x * 13.0 ) ) * 2.0 - 1.0 );
+            vec2 _bFP = _bUV * 380.0;
+            vec2 _bFL = fract( _bFP ) - 0.5;
+            float _bFR = fract( dot( floor( _bFP ), vec2( 0.75487766, 0.56984029 ) ) * 43.7585 );
+            diffuseColor.rgb = diffuseColor.rgb * ( 0.80 + 0.40 * ( _bW.x * 0.42 + _bW.y * 0.58 ) )
+              + vec3( 0.068, 0.060, 0.050 ) * smoothstep( 0.945, 0.992, _bFR ) * smoothstep( 0.072, 0.004, dot( _bFL, _bFL ) );`,
+          );
+        }
         if (isGold) {
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <map_fragment>',
