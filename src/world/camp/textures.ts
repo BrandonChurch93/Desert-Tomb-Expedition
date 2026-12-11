@@ -366,7 +366,7 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         shadow = Math.max(shadow, softShadowFactor(td, 0.26 + s * 0.07) * (0.76 - s * 0.06));
       }
 
-      // 2. Folding trestle map table: crisp tabletop shadow + 4 X-leg shadow lines + foot contact AO
+      // 2. Folding trestle map table: crisp tabletop shadow + 4 X-leg shadow lines + tight foot contact AO
       const tblTopD = sdOrientedBox2D(
         wx,
         wz,
@@ -377,12 +377,25 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         CAMP_MAP_TABLE.turnYDeg,
       );
       shadow = Math.max(shadow, softShadowFactor(tblTopD, 0.11) * 0.78);
+      // Soft under-table ambient grounding pool beneath the frame
+      const tblUnderD = sdOrientedBox2D(
+        wx,
+        wz,
+        CAMP_MAP_TABLE.centre[0],
+        CAMP_MAP_TABLE.centre[2],
+        CAMP_MAP_TABLE.size[0] * 0.48,
+        CAMP_MAP_TABLE.size[2] * 0.44,
+        CAMP_MAP_TABLE.turnYDeg,
+      );
+      shadow = Math.max(shadow, softShadowFactor(tblUnderD, 0.16) * 0.38);
       for (let l = 0; l < 4; l++) {
         const [fx, fz] = legFeet[l];
         const [tx, tz] = legTops[l];
-        // Foot contact AO
-        const footD = Math.hypot(wx - fx, wz - fz) - 0.095;
-        shadow = Math.max(shadow, softShadowFactor(footD, 0.05) * 0.88);
+        // Tight foot-to-sand contact pocket + softer surrounding contact AO
+        const footTight = Math.hypot(wx - fx, wz - fz) - 0.062;
+        shadow = Math.max(shadow, softShadowFactor(footTight, 0.038) * 0.98);
+        const footD = Math.hypot(wx - fx, wz - fz) - 0.125;
+        shadow = Math.max(shadow, softShadowFactor(footD, 0.06) * 0.90);
         // Leg cast shadow bar
         const legD = sdSegment2D(wx, wz, fx, fz, tx, tz) - 0.045;
         shadow = Math.max(shadow, softShadowFactor(legD, 0.04) * 0.80);
@@ -399,17 +412,18 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         ) - 0.045;
       shadow = Math.max(shadow, softShadowFactor(barD, 0.045) * 0.72);
 
-      // 3. Foreground open crate: crisp contact rim + directional shadow to lower-left
+      // 3. Foreground open crate: tight perimeter grounding crease + directional shadow to lower-left
       const openD0 = sdOrientedBox2D(
         wx,
         wz,
         CAMP_OPEN_CRATE.centre[0],
         CAMP_OPEN_CRATE.centre[2],
-        CAMP_OPEN_CRATE.size[0] * 0.52,
-        CAMP_OPEN_CRATE.size[2] * 0.52,
+        CAMP_OPEN_CRATE.size[0] * 0.515,
+        CAMP_OPEN_CRATE.size[2] * 0.515,
         CAMP_OPEN_CRATE.turnYDeg,
       );
-      shadow = Math.max(shadow, softShadowFactor(openD0, 0.07) * 0.90);
+      shadow = Math.max(shadow, softShadowFactor(openD0, 0.036) * 0.95);
+      shadow = Math.max(shadow, softShadowFactor(openD0 - 0.02, 0.085) * 0.86);
       for (let s = 1; s <= 2; s++) {
         const dist = s * 0.44;
         const od = sdOrientedBox2D(
@@ -424,18 +438,19 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         shadow = Math.max(shadow, softShadowFactor(od, 0.085 + s * 0.03) * (0.84 - s * 0.08));
       }
 
-      // 4. All 3 closed crate placements
+      // 4. All 3 closed crate placements: crisp base edge grounding + directional cast shadow
       for (const crate of CAMP_CLOSED_CRATES) {
         const cd0 = sdOrientedBox2D(
           wx,
           wz,
           crate.centre[0],
           crate.centre[2],
-          crate.size[0] * 0.52,
-          crate.size[2] * 0.52,
+          crate.size[0] * 0.515,
+          crate.size[2] * 0.515,
           crate.turnYDeg,
         );
-        shadow = Math.max(shadow, softShadowFactor(cd0, 0.1) * 0.84);
+        shadow = Math.max(shadow, softShadowFactor(cd0, 0.042) * 0.94);
+        shadow = Math.max(shadow, softShadowFactor(cd0 - 0.02, 0.11) * 0.84);
         const castLen = crate.size[1] * 1.5;
         for (let s = 1; s <= 2; s++) {
           const dist = (s / 2) * castLen;
@@ -478,6 +493,90 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
             shadow = Math.max(shadow, softShadowFactor(pegContact, 0.065) * 0.78);
             const pegCast = sdSegment2D(wx, wz, px, pz, px + shDirX * 0.34, pz + shDirZ * 0.34) - 0.028;
             shadow = Math.max(shadow, softShadowFactor(pegCast, 0.045) * 0.64);
+          }
+        }
+      }
+
+      // 7. Worked camp sand: soft boot footprints and scuffs around the open crate, map table, and tent
+      if (wx > 18.2 && wx < 25.4 && wz > 49.4 && wz < 56.2) {
+        // Natural explorer work trails (x, z, headingRad, strength) across sunlit camp work lanes
+        const footprints: readonly (readonly [number, number, number, number])[] = [
+          // Tent doorway & shovel work area
+          [19.45, 53.35, -0.35, 0.40],
+          [19.95, 53.52, -0.25, 0.38],
+          [20.46, 53.36, -0.18, 0.42],
+          [20.98, 53.62, 0.08, 0.40],
+          // Around foreground open crate (kneeling/packing side & front)
+          [21.48, 53.85, 0.22, 0.44],
+          [21.95, 53.55, 0.45, 0.42],
+          [22.48, 53.68, 0.18, 0.42],
+          [22.95, 53.92, -0.35, 0.44],
+          [22.72, 54.96, 0.95, 0.38],
+          [22.15, 55.12, 0.72, 0.36],
+          // Between open crate & map table
+          [23.22, 53.45, -0.78, 0.44],
+          [23.58, 53.14, -0.62, 0.46],
+          [23.96, 53.32, -1.15, 0.42],
+          [24.34, 53.08, -1.35, 0.40],
+          // Between map table & stacked crates / metal cans (clearly visible sunlit mid-camp lane)
+          [22.96, 52.42, 2.85, 0.40],
+          [22.36, 52.28, 2.75, 0.42],
+          [21.80, 52.08, 2.68, 0.44],
+          [21.25, 52.24, 2.95, 0.40],
+          [20.66, 52.44, 2.55, 0.38],
+          // Trail heading out toward the canyon gap
+          [21.55, 51.15, -2.05, 0.34],
+          [21.18, 50.62, -2.18, 0.32],
+          [20.72, 50.10, -2.12, 0.30],
+        ];
+        for (let f = 0; f < footprints.length; f++) {
+          const [fx, fz, ang, str] = footprints[f];
+          const dx = wx - fx;
+          const dz = wz - fz;
+          if (dx * dx + dz * dz > 0.22) continue;
+          const ca = Math.cos(ang);
+          const sa = Math.sin(ang);
+          // Local boot axes: lx along foot length, lz across width
+          const lx = dx * ca + dz * sa;
+          const lz = -dx * sa + dz * ca;
+          // Forefoot pad + slightly narrower heel cup
+          const foreD = Math.hypot((lx - 0.065) / 0.145, lz / 0.088) - 1.0;
+          const heelD = Math.hypot((lx + 0.095) / 0.095, lz / 0.072) - 1.0;
+          const bootD = Math.min(foreD, heelD);
+          if (bootD < 0.65) {
+            // Directional raking-light depression: deeper shadow on sun-facing inner wall of the footprint
+            const sunBias = 0.78 + 0.34 * Math.max(-0.6, Math.min(0.8, (dx * -shDirX + dz * -shDirZ) * 4.5));
+            const pit = softShadowFactor(bootD * 0.095, 0.065) * str * sunBias;
+            shadow = Math.max(shadow, pit);
+          }
+        }
+
+        // Soft trampled/scuffed work patches where gear was set down, crates shifted, and people pivoted
+        const scuffs: readonly (readonly [number, number, number, number, number, number])[] = [
+          // Standing scuff arc in front of the map table
+          [23.72, 53.26, 0.72, 0.32, -0.18, 0.28],
+          // Working scuff beside the open crate & tool pickup zone
+          [21.85, 53.76, 0.68, 0.34, 0.42, 0.26],
+          // Scuffed sand beside tent flap & shovel
+          [20.15, 53.24, 0.78, 0.36, 0.25, 0.25],
+          // Scuffed ground in front of stacked crates & water cans
+          [21.05, 52.22, 0.74, 0.28, -0.30, 0.25],
+          // Crate-edge drag scuff beside the open crate
+          [22.58, 54.02, 0.55, 0.18, 1.08, 0.24],
+        ];
+        const grain = 0.68 + 0.32 * Math.sin(wx * 8.3 + wz * 5.9) * Math.cos(wx * 4.7 - wz * 7.6);
+        for (let k = 0; k < scuffs.length; k++) {
+          const [sx0, sz0, rx, rz, ang, str] = scuffs[k];
+          const dx = wx - sx0;
+          const dz = wz - sz0;
+          if (dx * dx + dz * dz > (rx + 0.3) * (rx + 0.3)) continue;
+          const ca = Math.cos(ang);
+          const sa = Math.sin(ang);
+          const lx = (dx * ca + dz * sa) / rx;
+          const lz = (-dx * sa + dz * ca) / rz;
+          const d = Math.hypot(lx, lz) - 1.0;
+          if (d < 0.55) {
+            shadow = Math.max(shadow, softShadowFactor(d * 0.22, 0.16) * str * grain);
           }
         }
       }
