@@ -271,8 +271,21 @@ void main() {`,
         baseAlb * (brassBroad * 1.65 + brassSide * 1.15) * vec3(1.32, 1.04, 0.52) +
         (brassSharp * 1.45 + brassRim * 0.28) * vec3(1.45, 1.24, 0.78)
       );
-      // Dark charred wood shaft stays genuinely dark charred wood with visible grain
-      outgoingLight += baseAlb * shaftMask * camShade * 0.52 * vec3(1.0, 0.68, 0.36);
+      // Dark charred wood shaft (Y = 0.040..0.122) with subtle organic weathered wood grain & soot darkening near the brass collar (DS T1)
+      float woodMask = shaftMask * smoothstep(0.038, 0.044, vTorchSelfLocalPos.y) * (1.0 - metalMask);
+      float shaftAngle = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
+      float grainWarp = sin(vTorchSelfLocalPos.y * 42.0 + shaftAngle * 4.0) * 1.4;
+      float g1 = 0.5 + 0.5 * sin(shaftAngle * 13.0 + grainWarp);
+      float g2 = 0.5 + 0.5 * sin(shaftAngle * 31.0 - vTorchSelfLocalPos.y * 24.0 + grainWarp * 0.7);
+      float g3 = 0.5 + 0.5 * sin(shaftAngle * 67.0 + vTorchSelfLocalPos.y * 15.0);
+      float woodGrain = mix(0.76, 1.22, g1 * 0.45 + g2 * 0.35 + g3 * 0.20);
+      float charNearCollar = mix(1.0, 0.34, smoothstep(0.082, 0.120, vTorchSelfLocalPos.y));
+      float woodSpec = pow(max(0.0, dot(nView, normalize(vDir + lFlameV))), 20.0);
+      outgoingLight += baseAlb * shaftMask * (1.0 - woodMask) * camShade * 0.62 * vec3(1.0, 0.68, 0.36);
+      outgoingLight += woodMask * charNearCollar * woodGrain * (
+        baseAlb * camShade * 1.95 * vec3(1.18, 0.78, 0.42) +
+        woodSpec * 0.09 * vec3(1.15, 0.74, 0.36)
+      );
     }
     if (uIsHandRole > 0.5) {
       // Warm skin subsurface wrap-fill so curled fingertip undersides & inter-finger creases stay warm shadowed skin instead of pure black
