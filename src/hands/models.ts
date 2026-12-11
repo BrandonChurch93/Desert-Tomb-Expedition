@@ -1284,41 +1284,88 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
   root.name = `torch_holder_${variant}`;
 
   const ironParts: THREE.BufferGeometry[] = [];
+  const rivetParts: THREE.BufferGeometry[] = [];
   const socketAnchor = new THREE.Object3D();
   socketAnchor.name = 'torch_holder_socket';
 
   if (variant === 'wall') {
-    // Forged iron vertical wall backplate + 4 dome rivets
-    const plate = new THREE.BoxGeometry(0.072, 0.24, 0.014);
-    transformGeometry(plate, [0, 0, 0.007]);
+    // Wall torch sconce: socket ring sits at local z = 0 (exact torch-parking interaction position),
+    // while the forged escutcheon backplate sits flush against the stone wall at local z = -0.156..-0.136
+    // (with a shallow rear seating lip to -0.166 so 0.15 m wall clearances show zero floating gap).
+    const plateZ = -0.146;
+    const plate = new THREE.BoxGeometry(0.104, 0.285, 0.020);
+    transformGeometry(plate, [0, 0, plateZ]);
     ironParts.push(plate);
 
-    for (const [rx, ry] of [[-0.022, 0.095], [0.022, 0.095], [-0.022, -0.095], [0.022, -0.095]]) {
-      const rivet = new THREE.SphereGeometry(0.0065, 6, 5);
-      transformGeometry(rivet, [rx, ry, 0.015]);
-      ironParts.push(rivet);
+    // Rear seating flange flush into stone mortar joint
+    const rearLip = new THREE.BoxGeometry(0.094, 0.268, 0.012);
+    transformGeometry(rearLip, [0, 0, plateZ - 0.014]);
+    ironParts.push(rearLip);
+
+    // Tapered forged top & bottom escutcheon finials
+    for (const sy of [1, -1]) {
+      const finial = new THREE.BoxGeometry(0.056, 0.044, 0.018);
+      transformGeometry(finial, [0, sy * 0.158, plateZ + 0.001], [0, 0, Math.PI / 4]);
+      ironParts.push(finial);
     }
 
-    // Horizontal support arm + lower diagonal brace strut
-    const arm = new THREE.BoxGeometry(0.022, 0.020, 0.145);
-    transformGeometry(arm, [0, 0.032, 0.082]);
+    // Raised central forge-welded mounting boss
+    const boss = new THREE.BoxGeometry(0.058, 0.118, 0.012);
+    transformGeometry(boss, [0, -0.005, plateZ + 0.015]);
+    ironParts.push(boss);
+
+    // 6 prominent forged dome rivets with washer collars (4 corners + 2 waist bolts)
+    const rivetCoords: [number, number][] = [
+      [-0.031, 0.112],
+      [0.031, 0.112],
+      [-0.031, -0.112],
+      [0.031, -0.112],
+      [-0.034, 0.0],
+      [0.034, 0.0],
+    ];
+    for (const [rx, ry] of rivetCoords) {
+      const washer = new THREE.CylinderGeometry(0.0125, 0.0135, 0.005, 8);
+      transformGeometry(washer, [rx, ry, plateZ + 0.012], [Math.PI / 2, 0, 0]);
+      ironParts.push(washer);
+
+      const rivet = new THREE.SphereGeometry(0.0095, 8, 6);
+      transformGeometry(rivet, [rx, ry, plateZ + 0.016], [0, 0, 0], [1, 1, 0.68]);
+      rivetParts.push(rivet);
+    }
+
+    // Heavy horizontal forged support arm spanning from backplate boss to torch ring at z = 0
+    const arm = new THREE.BoxGeometry(0.025, 0.024, 0.148);
+    transformGeometry(arm, [0, 0.032, -0.070]);
     ironParts.push(arm);
 
-    const brace = new THREE.BoxGeometry(0.018, 0.016, 0.155);
-    transformGeometry(brace, [0, -0.025, 0.075], [-0.58, 0, 0]);
+    // Lower diagonal brace strut + tucked forged scroll volute
+    const brace = new THREE.BoxGeometry(0.020, 0.018, 0.168);
+    transformGeometry(brace, [0, -0.032, -0.076], [-0.56, 0, 0]);
     ironParts.push(brace);
 
-    // Tapered iron torch socket ring + lower catch ring
-    const topRing = new THREE.TorusGeometry(0.034, 0.0075, 7, 18);
-    transformGeometry(topRing, [0, 0.035, 0.165], [Math.PI / 2 - 0.16, 0, 0]);
+    const scroll = new THREE.TorusGeometry(0.024, 0.0065, 6, 14, Math.PI * 1.45);
+    transformGeometry(scroll, [0, -0.006, -0.112], [0, Math.PI / 2, 0.4]);
+    ironParts.push(scroll);
+
+    // Tapered forged iron torch ring + ribbed catch cup centered at local z = 0
+    const topRing = new THREE.TorusGeometry(0.039, 0.009, 8, 18);
+    transformGeometry(topRing, [0, 0.034, 0.002], [Math.PI / 2 - 0.14, 0, 0]);
     ironParts.push(topRing);
 
-    const cup = new THREE.CylinderGeometry(0.034, 0.022, 0.078, 14, 1, true);
-    transformGeometry(cup, [0, -0.002, 0.158], [-0.16, 0, 0]);
+    const rimHighlight = new THREE.TorusGeometry(0.041, 0.0042, 6, 18);
+    transformGeometry(rimHighlight, [0, 0.037, 0.003], [Math.PI / 2 - 0.14, 0, 0]);
+    rivetParts.push(rimHighlight);
+
+    const cup = new THREE.CylinderGeometry(0.038, 0.023, 0.088, 14, 1, true);
+    transformGeometry(cup, [0, -0.006, -0.004], [-0.14, 0, 0]);
     ironParts.push(cup);
 
-    socketAnchor.position.set(0, 0.02, 0.162);
-    socketAnchor.rotation.set(-0.16, 0, 0);
+    const cupFinial = new THREE.SphereGeometry(0.012, 8, 6);
+    transformGeometry(cupFinial, [0, -0.055, -0.010]);
+    ironParts.push(cupFinial);
+
+    socketAnchor.position.set(0, 0.02, 0.0);
+    socketAnchor.rotation.set(-0.14, 0, 0);
   } else if (variant === 'stake') {
     // Driven iron stake with ring for sand drift at door seal (area 2)
     const stake = new THREE.CylinderGeometry(0.014, 0.008, 0.95, 8);
@@ -1357,9 +1404,17 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
 
   const ironGeo = mergeGeometries(ironParts);
   perturbVerticesSeeded(ironGeo, seed, hashString(`holder.${variant}`), 0.0007);
-  const ironMesh = new THREE.Mesh(ironGeo, materials.forgedIron);
+  const ironMesh = new THREE.Mesh(ironGeo, variant === 'wall' ? materials.agedIron : materials.forgedIron);
   ironMesh.name = `torch_holder_${variant}_iron`;
   root.add(ironMesh);
+
+  if (rivetParts.length > 0) {
+    const rivetGeo = mergeGeometries(rivetParts);
+    perturbVerticesSeeded(rivetGeo, seed, hashString(`holder.${variant}.rivets`), 0.0003);
+    const rivetMesh = new THREE.Mesh(rivetGeo, materials.wornSteel);
+    rivetMesh.name = `torch_holder_${variant}_rivets`;
+    root.add(rivetMesh);
+  }
   root.add(socketAnchor);
 
   markBuilt(root, `torch_holder_${variant}`, { holderVariant: variant });

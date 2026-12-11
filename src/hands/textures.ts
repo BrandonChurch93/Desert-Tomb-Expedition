@@ -658,6 +658,7 @@ export class HandsMaterialLibrary {
   readonly leather: THREE.MeshStandardMaterial;
   readonly darkCord: THREE.MeshStandardMaterial;
   readonly forgedIron: THREE.MeshStandardMaterial;
+  readonly agedIron: THREE.MeshStandardMaterial;
   readonly wornSteel: THREE.MeshStandardMaterial;
   readonly agedBrass: THREE.MeshStandardMaterial;
   readonly verdigrisBronze: THREE.MeshStandardMaterial;
@@ -752,6 +753,18 @@ export class HandsMaterialLibrary {
       metalnessMap: iron.metalnessMap,
       roughness: 0.68,
       metalness: 0.86,
+    }));
+
+    this.agedIron = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_aged_iron',
+      color: new THREE.Color('#b6a490'),
+      map: iron.map,
+      normalMap: iron.normalMap,
+      normalScale: new THREE.Vector2(1.4, 1.4),
+      roughnessMap: iron.roughnessMap,
+      metalnessMap: iron.metalnessMap,
+      roughness: 0.60,
+      metalness: 0.42,
     }));
 
     this.wornSteel = regMat(new THREE.MeshStandardMaterial({
