@@ -545,9 +545,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           edgeWear = (1.0 - smoothstep(0.02, 0.17, edgeDist)) * smoothstep(0.28, 0.74, fineDust) * sideWallMask;
                           pitWear = smoothstep(0.56, 0.86, fineDust * 0.62 + macroPatch * 0.38) * sideWallMask;
                           ledgeDust = (1.0 - smoothstep(0.0, 0.09, bFrac.y)) * sideWallMask * (0.4 + 0.6 * macroPatch);
-                          float plumeHalfW = 0.78 + max(0.0, vBridgeWorldPos.y + 2.6) * 0.30;
+                          float plumeHalfW = 0.78 + max(0.0, vBridgeWorldPos.y + 0.4) * 0.30;
                           float plumeDz = (vBridgeWorldPos.z + 63.95) / plumeHalfW;
-                          float brazierY = smoothstep(-2.85, -1.45, vBridgeWorldPos.y) * (1.0 - smoothstep(1.5, 4.0, vBridgeWorldPos.y));
+                          float brazierY = smoothstep(-0.35, 0.85, vBridgeWorldPos.y) * (1.0 - smoothstep(1.8, 4.0, vBridgeWorldPos.y));
                           if (brazierY > 0.001) {
                             brazierSoot = sideWallMask * brazierY * exp(-plumeDz * plumeDz * 1.05) * (0.58 + 0.42 * grimeStreak);
                           }
@@ -575,7 +575,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         }
                         // Smoke/soot darkening toward upper vault & damp lower chasm walls
                         float upperSoot = 1.0 - 0.28 * smoothstep(0.6, 4.2, vBridgeWorldPos.y) * (0.55 + 0.45 * grimeStreak);
-                        float lowerDamp = 1.0 - 0.28 * smoothstep(-1.6, -3.6, vBridgeWorldPos.y) * (0.5 + 0.5 * macroPatch);
+                        float lowerDamp = 1.0 - 0.28 * (1.0 - smoothstep(-3.6, -1.6, vBridgeWorldPos.y)) * (0.5 + 0.5 * macroPatch);
                         // Chipped, dusty broken-stone chasm brink lip along near (z ~ -56.0) & far (z ~ -63.5) ledges (S06)
                         float brinkSpall = 0.0;
                         float brinkDust = 0.0;
@@ -659,16 +659,16 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           vec3 mistCol = mix(vec3(0.016, 0.010, 0.006), vec3(0.004, 0.006, 0.010), coolShift);
                           totalEmissiveRadiance += mistCol * mistDepth * mistWisp * chasmInterior * (0.60 + 0.40 * farFireWarmth);
                         }
-                        // Warm brazier firelight bounce climbing the far wall & flanking side ashlar courses above both fire bowls
-                        float farBounceZ = smoothstep(-60.4, -64.6, vBridgeWorldPos.z);
-                        float farBounceY = smoothstep(-3.45, -2.15, vBridgeWorldPos.y) * (1.0 - smoothstep(0.1, 2.85, vBridgeWorldPos.y));
-                        float nearBowlX = smoothstep(0.35, 2.30, abs(vBridgeWorldPos.x));
-                        float farWallBounce = farBounceZ * farBounceY * (0.45 + 0.55 * nearBowlX) * (1.0 - farBrazierSoot * 0.48);
-                        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.38, 0.155, 0.032) * farWallBounce;
+                        // Warm brazier firelight bounce climbing the far wall & flanking side ashlar courses above both fire bowls (S06)
+                        float farBounceZ = 1.0 - smoothstep(-64.6, -59.2, vBridgeWorldPos.z);
+                        float farBounceY = smoothstep(-3.45, -2.05, vBridgeWorldPos.y) * (1.0 - smoothstep(0.0, 2.75, vBridgeWorldPos.y));
+                        float nearBowlX = smoothstep(0.55, 2.35, abs(vBridgeWorldPos.x));
+                        float farWallBounce = farBounceZ * farBounceY * (0.38 + 0.62 * nearBowlX) * (1.0 - farBrazierSoot * 0.42);
+                        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.46, 0.20, 0.045) * farWallBounce;
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v12_pit_masonry';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v13_sidewall_bounce';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
