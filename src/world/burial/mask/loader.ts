@@ -95,13 +95,13 @@ export interface BurialMaskMaps {
 
 /** The mask's one material: gold and stone come from the maps alone; nothing glows. */
 export function createBurialMaskMaterial(maps: BurialMaskMaps): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({
+  const mat = new THREE.MeshStandardMaterial({
     name: 'burial_mask_mat',
     map: maps.albedo,
     normalMap: maps.normal,
-    normalScale: new THREE.Vector2(1, 1),
+    normalScale: new THREE.Vector2(1.35, 1.35),
     aoMap: maps.orm,
-    aoMapIntensity: 1.0,
+    aoMapIntensity: 1.35,
     roughnessMap: maps.orm,
     roughness: 1.0,
     metalnessMap: maps.orm,
@@ -109,6 +109,23 @@ export function createBurialMaskMaterial(maps: BurialMaskMaps): THREE.MeshStanda
     emissive: new THREE.Color(0, 0, 0),
     emissiveIntensity: 0,
   });
+  // Refine antique burnished-gold contrast and semiprecious lapis/turquoise/carnelian inlay saturation & polish (S11)
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <metalnessmap_fragment>',
+      `#include <metalnessmap_fragment>
+      float _mInlay = 1.0 - smoothstep( 0.35, 0.65, metalnessFactor );
+      float _mLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+      vec3 _mSat = max( mix( vec3( _mLuma ), diffuseColor.rgb, 1.55 ), vec3( 0.0 ) );
+      float _mBlue = smoothstep( 0.008, 0.06, diffuseColor.b - diffuseColor.r );
+      vec3 _mGem = _mSat * mix( vec3( 0.84, 0.82, 0.80 ), vec3( 0.52, 0.58, 0.86 ), _mBlue );
+      vec3 _mGold = diffuseColor.rgb * vec3( 0.90, 0.82, 0.70 );
+      diffuseColor.rgb = mix( _mGold, _mGem, _mInlay );
+      roughnessFactor = clamp( roughnessFactor * mix( 0.64, 0.58, _mInlay ), 0.14, 0.92 );`,
+    );
+  };
+  mat.customProgramCacheKey = () => 'burial.mask.inlayPolish';
+  return mat;
 }
 
 /**
@@ -194,9 +211,9 @@ export async function loadBurialMask(
   gorgetGeo.scale(1.14, 0.90, 1.0);
   const gorgetMat = new THREE.MeshStandardMaterial({
     name: 'burial_mask_neck_gorget',
-    color: new THREE.Color(0x8c641f),
-    roughness: 0.48,
-    metalness: 0.80,
+    color: new THREE.Color(0x7a5418),
+    roughness: 0.32,
+    metalness: 0.88,
   });
   const gorgetMesh = new THREE.Mesh(gorgetGeo, gorgetMat);
   gorgetMesh.name = 'burial_mask_gold_neck';
