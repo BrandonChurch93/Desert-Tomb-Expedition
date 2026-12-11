@@ -932,21 +932,37 @@ function createRampSandFeatherStrips(): {
       const fall = Math.max(0, Math.min(1, (0.99 - u) / 0.24));
       const fallSmooth = fall * fall * (3 - 2 * fall);
 
-      // Subtle organic wind ripples (gentler and less stripey than before) + fine granular quartz/ochre sand grit
-      const warp = Math.sin(a1 * 4.0 + u * 3.0) * 0.55 + Math.cos(a1 * 7.0 - u * 2.0) * 0.25;
-      const phase = a1 * 22.0 + u * 5.5 + warp;
-      const ripple = 0.5 + 0.34 * Math.sin(phase) + 0.10 * Math.sin(2.0 * phase - 0.5);
+      // Fine diagonal wind-blown aeolian sand ripples (strongly domain-warped so they sweep and
+      // bifurcate organically rather than forming ladder rungs), with a soft sunlit crest.
+      const rippleEnv = Math.max(0, Math.min(1, (uShifted - 0.22) / 0.32));
+      const rippleFade = rippleEnv * rippleEnv * (3 - 2 * rippleEnv);
+      const warp =
+        1.85 * Math.sin(a1 * 2.0 + u * 3.8 + 0.6) +
+        1.05 * Math.cos(a1 * 5.0 - u * 4.4 + 1.2) +
+        0.55 * Math.sin(a1 * 11.0 + u * 8.2);
+      // Sweeping diagonal fine ripples (~0.25 m pitch) angled with the doorway wind draft
+      const phase = a1 * 62.0 + u * 15.5 + warp;
+      const waveH = 0.5 + 0.38 * Math.sin(phase) + 0.12 * Math.sin(2.0 * phase - 0.55);
+      // Organic patchiness so ripples pinch, fade, and re-form smoothly across the drift
+      const ridgeBreak =
+        0.52 +
+        0.28 * Math.sin(a1 * 4.0 + u * 6.5 + 0.9 * Math.cos(a1 * 9.0)) +
+        0.20 * Math.cos(a1 * 7.0 - u * 11.0);
+      const crest = Math.pow(Math.max(0, (waveH - 0.48) / 0.52), 1.55) * rippleFade * Math.max(0.15, ridgeBreak);
+      const trough = Math.pow(Math.max(0, (0.52 - waveH) / 0.52), 1.35) * rippleFade * Math.max(0.15, ridgeBreak);
+
       const grain = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 + 1) % 1;
-      const speck = grain > 0.96 ? 0.87 : grain < 0.035 ? 1.07 : 1.0;
+      const speck = grain > 0.96 ? 0.88 : grain < 0.035 ? 1.07 : 1.0;
       // Slightly warmer & deeper in the thicker sand bank (u -> 0.8), slightly lighter dusty sandstone at the thin inner edge
       const depthTone = 1.04 - 0.12 * Math.min(1, Math.max(0, (u - 0.25) / 0.65));
-      const shade = (0.91 + 0.08 * ripple + (grain - 0.5) * 0.06) * speck * depthTone;
+      const shade = (0.94 - 0.11 * trough + 0.05 * crest + (grain - 0.5) * 0.05) * speck * depthTone;
 
       const idx = (y * w + x) * 4;
-      data[idx] = Math.min(255, Math.round(168 * shade));
-      data[idx + 1] = Math.min(255, Math.round(128 * shade));
-      data[idx + 2] = Math.min(255, Math.round(80 * shade));
-      data[idx + 3] = Math.max(0, Math.min(255, Math.round(riseSmooth * fallSmooth * 0.92 * 255)));
+      // Soft pale-gold sunlit crest catch on the windward ripple ridge
+      data[idx] = Math.min(255, Math.round(168 * shade + 19 * crest));
+      data[idx + 1] = Math.min(255, Math.round(128 * shade + 15 * crest));
+      data[idx + 2] = Math.min(255, Math.round(80 * shade + 8 * crest));
+      data[idx + 3] = Math.max(0, Math.min(255, Math.round(riseSmooth * fallSmooth * 0.93 * 255)));
     }
   }
 
