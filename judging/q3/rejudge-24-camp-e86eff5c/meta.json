@@ -1,0 +1,57 @@
+{
+  "code": "100fcaf0c957c8c8d66fb193217443d48b6ca2b4a60c6dd13b86e9d7ababe0cb",
+  "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "results": [
+    {
+      "name": "camp-ref-rough",
+      "tier": "rough",
+      "kind": "still",
+      "seconds": 20.31,
+      "drawCalls": 74,
+      "triangles": 88164,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-camp-r2/camp-ref-rough.png"
+    },
+    {
+      "name": "camp-fwd-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 0.86,
+      "drawCalls": 65,
+      "triangles": 72804,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-camp-r2/camp-fwd-rough.png"
+    },
+    {
+      "name": "camp-back-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 0.75,
+      "drawCalls": 50,
+      "triangles": 65687,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-camp-r2/camp-back-rough.png"
+    },
+    {
+      "name": "camp-ref-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 11.38,
+      "drawCalls": 74,
+      "triangles": 88164,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-camp-r2/camp-ref-film.png"
+    },
+    {
+      "name": "front-back-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 0.8,
+      "drawCalls": 37,
+      "triangles": 45991,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-camp-r2/front-back-rough.png"
+    }
+  ],
+  "consoleErrors": []
+}
