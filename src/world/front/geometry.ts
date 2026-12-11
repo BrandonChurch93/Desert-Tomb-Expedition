@@ -2136,3 +2136,197 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
   merged.computeBoundingSphere();
   return merged;
 }
+
+/**
+ * Builds an ancient weathered sandstone flagstone paving apron in front of the tomb door,
+ * conforming to the local court sand height (`sampleSandY`). Individual staggered slabs have
+ * chamfered/chipped stone corners, subtle settling tilt, 6–9 cm sand-packed joints, and outer
+ * slabs that dip gently beneath the surrounding wind-blown drifts for a soft sand skirt.
+ */
+export function buildCourtFlagstonePaving(
+  sampleSandY: (x: number, z: number) => number,
+): THREE.BufferGeometry {
+  interface SlabSpec {
+    x0: number;
+    x1: number;
+    z0: number;
+    z1: number;
+    lift: number;
+    outerFade: number; // 0 = proud central walkway, 1 = outer skirt dipping into drifts
+    seed: number;
+  }
+
+  // 7 staggered running-bond courses: narrow ceremonial aisle between colossi plinths (z = 0.46..2.06),
+  // fanning into a weathered court apron in front of the colossi (z = 2.14..4.48).
+  const slabs: SlabSpec[] = [
+    // Course 1 (threshold just outside door slab z = 0.30)
+    { x0: -0.74, x1: -0.04, z0: 0.46, z1: 0.94, lift: 0.044, outerFade: 0.15, seed: 11 },
+    { x0: 0.04, x1: 0.74, z0: 0.46, z1: 0.94, lift: 0.042, outerFade: 0.15, seed: 17 },
+    // Course 2 (between colossi knees)
+    { x0: -0.74, x1: -0.26, z0: 1.02, z1: 1.50, lift: 0.042, outerFade: 0.25, seed: 23 },
+    { x0: -0.19, x1: 0.24, z0: 1.02, z1: 1.50, lift: 0.048, outerFade: 0.05, seed: 29 },
+    { x0: 0.31, x1: 0.74, z0: 1.02, z1: 1.50, lift: 0.040, outerFade: 0.25, seed: 37 },
+    // Course 3 (between colossi feet/plinths)
+    { x0: -0.75, x1: 0.02, z0: 1.58, z1: 2.06, lift: 0.045, outerFade: 0.12, seed: 41 },
+    { x0: 0.09, x1: 0.75, z0: 1.58, z1: 2.06, lift: 0.043, outerFade: 0.15, seed: 47 },
+    // Course 4 (widening into court just forward of colossi plinths)
+    { x0: -1.16, x1: -0.60, z0: 2.15, z1: 2.66, lift: 0.028, outerFade: 0.85, seed: 53 },
+    { x0: -0.53, x1: 0.08, z0: 2.15, z1: 2.66, lift: 0.044, outerFade: 0.08, seed: 59 },
+    { x0: 0.15, x1: 0.72, z0: 2.15, z1: 2.66, lift: 0.042, outerFade: 0.18, seed: 61 },
+    { x0: 0.79, x1: 1.18, z0: 2.15, z1: 2.66, lift: 0.025, outerFade: 0.88, seed: 67 },
+    // Course 5 (main sunlit foreground court paving)
+    { x0: -1.18, x1: -0.74, z0: 2.74, z1: 3.26, lift: 0.024, outerFade: 0.92, seed: 71 },
+    { x0: -0.67, x1: -0.05, z0: 2.74, z1: 3.26, lift: 0.044, outerFade: 0.12, seed: 73 },
+    { x0: 0.02, x1: 0.62, z0: 2.74, z1: 3.26, lift: 0.042, outerFade: 0.15, seed: 79 },
+    { x0: 0.69, x1: 1.12, z0: 2.74, z1: 3.26, lift: 0.022, outerFade: 0.92, seed: 83 },
+    // Course 6 (broken weathered edge meeting the foreground shadow & drifts)
+    { x0: -0.96, x1: -0.39, z0: 3.35, z1: 3.84, lift: 0.028, outerFade: 0.78, seed: 89 },
+    { x0: -0.32, x1: 0.28, z0: 3.35, z1: 3.84, lift: 0.036, outerFade: 0.45, seed: 97 },
+    { x0: 0.35, x1: 0.88, z0: 3.35, z1: 3.84, lift: 0.024, outerFade: 0.84, seed: 101 },
+    // Course 7 (partially buried scattered stepping stones dissolving into sand drifts)
+    { x0: -0.62, x1: -0.08, z0: 3.92, z1: 4.34, lift: 0.018, outerFade: 1.0, seed: 103 },
+    { x0: 0.02, x1: 0.54, z0: 3.94, z1: 4.36, lift: 0.016, outerFade: 1.0, seed: 107 },
+  ];
+
+  const hash = (n: number): number => {
+    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+
+  const pushVert = (
+    x: number,
+    y: number,
+    z: number,
+    nx: number,
+    ny: number,
+    nz: number,
+    r: number,
+    g: number,
+    b: number,
+  ): number => {
+    const idx = positions.length / 3;
+    const inv = 1 / Math.max(1e-5, Math.hypot(nx, ny, nz));
+    positions.push(x, y, z);
+    normals.push(nx * inv, ny * inv, nz * inv);
+    // Uniform sandstone patch on front_albedo.png (same clean patch as sculpted colossi)
+    uvs.push(0.78515625, 0.01171875);
+    colors.push(r, g, b);
+    return idx;
+  };
+
+  for (const slab of slabs) {
+    const cx = (slab.x0 + slab.x1) * 0.5;
+    const cz = (slab.z0 + slab.z1) * 0.5;
+    const hw = (slab.x1 - slab.x0) * 0.5;
+    const hd = (slab.z1 - slab.z0) * 0.5;
+
+    // Subtle per-slab warm sandstone tone variation (distinct from bright yellow court sand)
+    const toneJitter = (hash(slab.seed) - 0.5) * 0.10;
+    const baseR = 0.91 + toneJitter;
+    const baseG = 0.83 + toneJitter * 0.88;
+    const baseB = 0.73 + toneJitter * 0.76;
+
+    // Subtle per-slab settling tilt (aged laid stones)
+    const tiltX = (hash(slab.seed + 1) - 0.5) * 0.042;
+    const tiltZ = (hash(slab.seed + 2) - 0.5) * 0.036;
+
+    // Build 8 chamfered/chipped perimeter points in CCW order when viewed from +Y
+    // (each rectangular corner gets an irregular chipped chamfer of 0.03..0.09 m)
+    const c0 = 0.03 + hash(slab.seed + 3) * 0.065;
+    const c1 = 0.03 + hash(slab.seed + 4) * 0.065;
+    const c2 = 0.03 + hash(slab.seed + 5) * 0.065;
+    const c3 = 0.03 + hash(slab.seed + 6) * 0.065;
+    const ringOffsets: Array<[number, number]> = [
+      [-hw + c0, -hd],
+      [hw - c1, -hd],
+      [hw, -hd + c1],
+      [hw, hd - c2],
+      [hw - c2, hd],
+      [-hw + c3, hd],
+      [-hw, hd - c3],
+      [-hw, -hd + c0],
+    ];
+
+    const centerSandY = sampleSandY(cx, cz);
+    const centerTopY = centerSandY + slab.lift;
+
+    // Center vertex of top face
+    const cIdx = pushVert(cx, centerTopY, cz, tiltX * 0.6, 1.0, tiltZ * 0.6, baseR, baseG, baseB);
+
+    const topRing: number[] = [];
+    const botRing: number[] = [];
+    const nPts = ringOffsets.length;
+
+    for (let i = 0; i < nPts; i++) {
+      const [ox, oz] = ringOffsets[i];
+      // Slight chipped radial irregularity on each corner bevel
+      const chipJit = 0.94 + hash(slab.seed * 13 + i * 7) * 0.09;
+      const tx = cx + ox * chipJit;
+      const tz = cz + oz * chipJit;
+      const sandAtEdge = sampleSandY(tx, tz);
+
+      // Outer slabs dip cleanly beneath the wind-blown sand drifts on their outward edges
+      // so golden sand tongues sweep organically over the paving perimeter.
+      const radialOut = Math.max(0, (Math.abs(tx) - 0.58) * 0.068 + Math.max(0, tz - 3.25) * 0.052);
+      const edgeDip = slab.outerFade * radialOut + (hash(slab.seed * 19 + i) - 0.5) * 0.008;
+      const topY = sandAtEdge + slab.lift - edgeDip + ox * tiltX + oz * tiltZ;
+
+      // Top bevel edge normal tilts slightly outward for raking-sun bevel catchlights
+      const outLen = Math.max(1e-4, Math.hypot(ox, oz));
+      const enx = (ox / outLen) * 0.28 + tiltX * 0.4;
+      const enz = (oz / outLen) * 0.28 + tiltZ * 0.4;
+      const edgeDark = 0.93 + (hash(slab.seed * 23 + i) - 0.5) * 0.06;
+      topRing.push(pushVert(tx, topY, tz, enx, 0.94, enz, baseR * edgeDark, baseG * edgeDark, baseB * edgeDark));
+
+      // Lower chamfered skirt flares 0.032 m outward and sinks 0.085 m into the sand
+      const sx = tx + (ox / outLen) * 0.032;
+      const sz = tz + (oz / outLen) * 0.032;
+      const botY = sandAtEdge - 0.085;
+      botRing.push(
+        pushVert(
+          sx,
+          botY,
+          sz,
+          (ox / outLen) * 0.86,
+          0.42,
+          (oz / outLen) * 0.86,
+          baseR * 0.78,
+          baseG * 0.74,
+          baseB * 0.68,
+        ),
+      );
+    }
+
+    // Top fan (CCW from +Y: cIdx -> next -> cur)
+    for (let i = 0; i < nPts; i++) {
+      const next = (i + 1) % nPts;
+      indices.push(cIdx, topRing[next], topRing[i]);
+    }
+    // Chipped bevel side skirt quads (outward facing)
+    for (let i = 0; i < nPts; i++) {
+      const next = (i + 1) % nPts;
+      const t0 = topRing[i];
+      const t1 = topRing[next];
+      const b0 = botRing[i];
+      const b1 = botRing[next];
+      indices.push(t0, t1, b1);
+      indices.push(t0, b1, b0);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setIndex(indices);
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+  return geo;
+}

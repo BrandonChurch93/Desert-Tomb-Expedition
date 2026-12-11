@@ -47,7 +47,26 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
 
     const surfaceDetailGlsl = isUnified
       ? `  float ripple = 0.0;
-  if (vFrontSand > 0.5) {
+  if (vFrontSand > 1.5) {
+    // Weathered laid sandstone flagstones: warm stone grain, hairline cracks, chipped bevel catchlights,
+    // and wind-blown desert sand skirt along lower bevels and outer apron perimeter.
+    vec3 fn = normalize(vFrontWorldNormal);
+    vec2 fp = vec2(wx * 9.2, wz * 9.2);
+    float nSlab = frontStoneNoise(fp);
+    float nFine = frontStoneNoise(fp * 2.7 + vec2(4.1, 7.3));
+    float hairCrack = smoothstep(0.93, 0.992, abs(sin(wx * 11.5 + wz * 6.8 + nSlab * 3.1))) * 0.16;
+    float chipPit = smoothstep(0.18, 0.03, nFine) * 0.18;
+    // Raking-sun bevel lighting (upper-left sun: sunward -X/+Y/-Z bevels catch warm light; leeward +X/+Z darken)
+    float bevelMask = smoothstep(0.95, 0.55, fn.y);
+    float bevelSun = clamp(-fn.x * 0.55 - fn.z * 0.45 + fn.y * 0.35, -0.55, 0.55) * bevelMask;
+    float jointCreviceAO = smoothstep(0.86, 0.44, fn.y) * 0.34;
+    // Soft sand-dust veil drifting onto outer apron edges and lower slab skirts
+    float apronEdge = clamp((abs(wx) - 0.58) * 1.35 + max(0.0, wz - 3.15) * 0.92, 0.0, 1.0);
+    float sandDust = clamp(bevelMask * 0.48 + apronEdge * (0.45 + 0.50 * nSlab), 0.0, 0.88);
+    float slabShade = (0.90 + (nSlab - 0.5) * 0.16 + (nFine - 0.5) * 0.08 + bevelSun * 0.36)
+                    * (1.0 - hairCrack - chipPit - jointCreviceAO);
+    stoneMod *= mix(clamp(slabShade, 0.56, 1.18), 1.06, sandDust * 0.56);
+  } else if (vFrontSand > 0.5) {
     float wavePhase = wz * 15.5 + wx * 2.1 + sin(wx * 1.65 + wz * 0.85) * 1.75;
     ripple = sin(wavePhase);
     if (wz > 3.2 && wz < 7.2) {
@@ -154,7 +173,7 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
   }`;
 
     const sandRippleApply = isUnified
-      ? `  if (vFrontSand > 0.5) {
+      ? `  if (vFrontSand > 0.5 && vFrontSand < 1.5) {
     float pContact = 0.0;
     if (wz > 0.45 && wz < 2.35 && abs(wx) > 0.65 && abs(wx) < 2.25) {
       float dxP = max(0.0, abs(abs(wx) - 1.40) - 0.57);

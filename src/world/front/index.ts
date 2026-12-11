@@ -6,6 +6,7 @@ import { SeededRandom } from '../../core/random';
 import {
   buildAngularDesertBoulders,
   buildColossiLowerSculpt,
+  buildCourtFlagstonePaving,
   buildFrontGeometry,
   countGeometryTriangles,
   mergeIndexedGeometryParts,
@@ -271,6 +272,43 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                   }
                   sPos.needsUpdate = true;
                   sandClone.computeVertexNormals();
+
+                  // Sample local court sand height from sandClone so laid flagstones conform
+                  // seamlessly to the sloped court floor with sand packed into every joint.
+                  const courtPts: Array<{ x: number; y: number; z: number }> = [];
+                  for (let i = 0; i < sPos.count; i++) {
+                    const vx = sPos.getX(i);
+                    const vz = sPos.getZ(i);
+                    if (vx > -1.9 && vx < 1.9 && vz > 0.1 && vz < 5.1) {
+                      courtPts.push({ x: vx, y: sPos.getY(i), z: vz });
+                    }
+                  }
+                  if (courtPts.length > 0) {
+                    const sampleSandY = (sx: number, sz: number): number => {
+                      let wSum = 0;
+                      let ySum = 0;
+                      let nearestY = courtPts[0].y;
+                      let nearestD2 = Infinity;
+                      for (let k = 0; k < courtPts.length; k++) {
+                        const pt = courtPts[k];
+                        const dx = pt.x - sx;
+                        const dz = pt.z - sz;
+                        const d2 = dx * dx + dz * dz;
+                        if (d2 < nearestD2) {
+                          nearestD2 = d2;
+                          nearestY = pt.y;
+                        }
+                        if (d2 < 0.36) {
+                          const w = 1 / (d2 + 0.008);
+                          wSum += w;
+                          ySum += pt.y * w;
+                        }
+                      }
+                      return wSum > 0 ? ySum / wSum : nearestY;
+                    };
+                    const pavingGeo = buildCourtFlagstonePaving(sampleSandY);
+                    partsToMerge.push({ geo: pavingGeo, isSand: 2 });
+                  }
                 }
                 partsToMerge.push({ geo: sandClone, isSand: 1 });
                 heroSandDrifts.visible = false;
