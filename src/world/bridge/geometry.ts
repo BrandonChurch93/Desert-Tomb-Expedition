@@ -960,12 +960,13 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 14. Corner cobwebs (tucked subtly into the dark near foreground lower corners only, matching S06)
+  // 14. Corner cobwebs (delicate dusty gossamer tucked low into the foreground lower-left/right corners, matching S06)
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      { pos: [-2.48, -3.22, -55.35], rot: [0.22, 0.70, -0.18], size: [0.85, 0.72] },
-      { pos: [2.48, -3.22, -55.35], rot: [0.22, -0.70, 0.18], size: [0.85, 0.72] },
+      // Tucked low where the foreground entry brink meets the dark side walls (framed in lower corners of bridge.ref)
+      { pos: [-2.28, -3.48, -56.18], rot: [0.38, 0.64, -0.26], size: [1.05, 0.74] },
+      { pos: [2.28, -3.48, -56.18], rot: [0.38, -0.64, 0.26], size: [1.05, 0.74] },
     ];
     for (const w of webConfigs) {
       parts.push({

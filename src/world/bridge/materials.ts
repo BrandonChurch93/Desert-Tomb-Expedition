@@ -353,13 +353,13 @@ float bGoldNoise(vec3 x) {
     }),
   );
 
-  // Threads only, fading out before the sheet's edge (shared/softWebs.ts): subtle dusty gossamer in dark corners
+  // Threads only, fading out before the sheet's edge (shared/softWebs.ts): delicate dusty gossamer in foreground corners
   const cobweb = threadCobwebMaterial(
     new THREE.MeshBasicMaterial({
       name: 'bridge_cobweb',
-      color: 0x8e7e68,
+      color: 0xa4927a,
       transparent: true,
-      opacity: 0.12,
+      opacity: 0.15,
       side: THREE.DoubleSide,
       depthWrite: false,
     }),
@@ -380,7 +380,7 @@ float bGoldNoise(vec3 x) {
     fireBowlBronze.envMapIntensity = 1.25 * f;
     forgedIron.envMapIntensity = 0.42 * f;
     dustMote.opacity = 0.36 * Math.min(1, f);
-    cobweb.opacity = 0.12 * Math.min(1, f);
+    cobweb.opacity = 0.15 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [
