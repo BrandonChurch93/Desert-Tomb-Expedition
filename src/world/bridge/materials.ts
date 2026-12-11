@@ -399,9 +399,9 @@ float bDeckNoise(vec2 p) {
   // Tattered, irregular catenary cobweb veils (soft dusty-silk corner drapes + delicate upper-column wisps, matching S06)
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'bridge_cobweb',
-    color: 0xc2b298,
+    color: 0xb6936a,
     transparent: true,
-    opacity: 0.15,
+    opacity: 0.13,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -443,56 +443,59 @@ float webNoise(vec2 p) {
         // Anchor near (u=0, v=0) (wall corner) fanning diagonally across the junction
         vec2 wuv = vWebUv;
         float sideSeed = step(0.0, vWebWorldPos.x) * 3.71 + step(-1.0, vWebWorldPos.y) * 5.13;
-        // Gentle domain warp so silk stays taut yet organic
+        // Organic domain warp so silk stays gossamer and irregular rather than geometric
         float warpA = webNoise(wuv * 3.8 + vec2(sideSeed, 1.3)) - 0.5;
         float warpB = webNoise(wuv * 8.5 + vec2(2.7, sideSeed)) - 0.5;
-        vec2 wp = wuv + vec2(warpA * 0.032 + warpB * 0.012, warpB * 0.028 - warpA * 0.015);
+        vec2 wp = wuv + vec2(warpA * 0.045 + warpB * 0.016, warpB * 0.038 - warpA * 0.018);
 
         // Sweeping diagonal catenary curve: spans wall (u~0, v~0.9) to floor/column (u~0.9, v~0)
         float diag = wp.x + wp.y;
         // Catenary sag pulls the open outer hypotenuse inward toward the corner
         float sag = 0.25 * sin(clamp(wp.x / max(diag, 0.001), 0.0, 1.0) * 3.14159265);
         float drapeBound = 0.90 - sag + 0.12 * (webNoise(wuv * 4.5 + sideSeed) - 0.5);
-        float drapeMask = 1.0 - smoothstep(drapeBound - 0.24, drapeBound, diag);
+        float drapeMask = 1.0 - smoothstep(drapeBound - 0.34, drapeBound, diag);
 
         // Soft border fade so the quad edges are completely invisible (extra soft top fade on mid-air upper wisps)
         float isUpper = step(-1.0, vWebWorldPos.y);
-        float topEdgeFade = smoothstep(0.0, mix(0.04, 0.28, isUpper), wuv.y);
-        float borderFade = smoothstep(0.0, 0.04, wuv.x) * topEdgeFade
-                         * smoothstep(1.0, 0.78, wuv.x) * smoothstep(1.0, 0.78, wuv.y);
+        float topEdgeFade = smoothstep(0.0, mix(0.06, 0.28, isUpper), wuv.y);
+        float borderFade = smoothstep(0.0, 0.06, wuv.x) * topEdgeFade
+                         * (1.0 - smoothstep(0.76, 1.0, wuv.x)) * (1.0 - smoothstep(0.76, 1.0, wuv.y));
         if (borderFade * drapeMask < 0.002) discard;
 
-        // Fine taut catenary anchor strands sweeping diagonally across the corner
+        // Soft sweeping catenary anchor strands across the corner
         float c1 = (wp.x * 0.92 + wp.y * 1.04) + 0.18 * pow(wp.x - wp.y, 2.0);
-        float strandA = abs(fract(c1 * 9.5 + 0.22 * warpA) - 0.5);
-        float lineA = 1.0 - smoothstep(0.0, 0.022 + fwidth(c1 * 9.5), strandA);
+        float strandA = abs(fract(c1 * 7.2 + 0.28 * warpA) - 0.5);
+        float lineA = 1.0 - smoothstep(0.0, 0.034 + fwidth(c1 * 7.2) * 1.4, strandA);
 
-        // Secondary delicate cross-strands fanning asymmetrically from the wall corner
-        float c2 = wp.x * 1.45 - wp.y * 0.38 + 0.06 * sin(wp.y * 5.0 + sideSeed);
-        float strandB = abs(fract(c2 * 7.5 + 0.25 * warpB) - 0.5);
-        float lineB = 1.0 - smoothstep(0.0, 0.020 + fwidth(c2 * 7.5), strandB);
+        // Delicate broken cross-strands fanning asymmetrically from the wall corner
+        float c2 = wp.x * 1.45 - wp.y * 0.38 + 0.08 * sin(wp.y * 5.0 + sideSeed);
+        float strandB = abs(fract(c2 * 5.8 + 0.30 * warpB) - 0.5);
+        float lineB = 1.0 - smoothstep(0.0, 0.036 + fwidth(c2 * 5.8) * 1.5, strandB);
 
-        // Hair-fine sweeping outer catenary edge thread (signature S06 silhouette)
-        float edgeThread = exp(-pow((diag - (drapeBound - 0.04)) * 46.0, 2.0));
+        // Soft sweeping outer catenary edge thread (signature S06 silhouette)
+        float edgeThread = exp(-pow((diag - (drapeBound - 0.05)) * 30.0, 2.0));
 
         // Irregular ragged holes / tears in the ancient silk
         float tearNoise = webNoise(wuv * 6.5 + vec2(sideSeed * 1.9, 4.2))
                         * 0.65 + webNoise(wuv * 14.0 + sideSeed) * 0.35;
         float intact = smoothstep(0.32, 0.68, tearNoise);
 
-        // Dusty gossamer veil concentrated toward the dark corner, fading out toward the chasm
-        float cornerMist = (1.0 - smoothstep(0.06, 0.68, diag)) * (0.28 + 0.72 * tearNoise);
+        // Warm dusty gossamer veil concentrated toward the dark corner, fading out toward the chasm
+        float cornerMist = (1.0 - smoothstep(0.06, 0.70, diag)) * (0.28 + 0.72 * tearNoise);
+
+        // Blend silk warmly into shadowed sandstone corners with a soft firelit dust sheen along outer threads
+        diffuseColor.rgb *= mix(vec3(0.84, 0.72, 0.58), vec3(1.06, 0.94, 0.78), smoothstep(0.08, 0.72, diag));
 
         // Keep upper-column wisps gossamer-delicate so they sit organically between wall and column collar
-        float upperBoost = mix(1.0, 0.90, isUpper);
-        float silk = (cornerMist * 0.44
-                   + max(lineA * 0.82, lineB * 0.52) * (0.25 + 0.75 * intact)
-                   + edgeThread * 0.72 * (0.45 + 0.55 * intact)) * upperBoost;
+        float upperBoost = mix(1.0, 0.92, isUpper);
+        float silk = (cornerMist * 0.40
+                   + max(lineA * 0.62, lineB * 0.30 * tearNoise) * (0.20 + 0.80 * intact)
+                   + edgeThread * 0.50 * (0.40 + 0.60 * intact)) * upperBoost;
         diffuseColor.a = clamp(diffuseColor.a * borderFade * drapeMask * silk, 0.0, 1.0);
         `,
       );
   };
-  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v2';
+  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v3';
 
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;
@@ -509,7 +512,7 @@ float webNoise(vec2 p) {
     fireBowlBronze.envMapIntensity = 1.25 * f;
     forgedIron.envMapIntensity = 1.25 * f;
     dustMote.opacity = 0.56 * Math.min(1, f);
-    cobweb.opacity = 0.15 * Math.min(1, f);
+    cobweb.opacity = 0.13 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [
