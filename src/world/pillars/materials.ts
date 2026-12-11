@@ -51,12 +51,12 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
-    map: atlas.sandstoneFloor.map,
-    roughnessMap: atlas.sandstoneFloor.roughnessMap,
-    bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.055,
-    color: 0xd8c19a,
-    roughness: 0.85,
+    map: atlas.carvedSandstone.map,
+    roughnessMap: atlas.carvedSandstone.roughnessMap,
+    bumpMap: atlas.carvedSandstone.bumpMap,
+    bumpScale: 0.085,
+    color: 0xd8dce0,
+    roughness: 0.86,
     metalness: 0.03,
     vertexColors: true,
   });

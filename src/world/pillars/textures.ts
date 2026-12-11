@@ -17,6 +17,7 @@ export interface PbrTextureSet {
 export interface PillarsTextureAtlas {
   readonly sandstoneFloor: PbrTextureSet;
   readonly sandstoneWallRelief: PbrTextureSet;
+  readonly carvedSandstone: PbrTextureSet;
   readonly ceilingStone: PbrTextureSet;
   readonly gildedColumn: PbrTextureSet;
   readonly hammeredGold: PbrTextureSet;
@@ -184,6 +185,7 @@ export function createPillarsTextureAtlas(
 
   const hFloor = hashString('pillars.sandstoneFloor');
   const hWall = hashString('pillars.sandstoneWallRelief');
+  const hCarved = hashString('pillars.carvedSandstone');
   const hCeil = hashString('pillars.ceilingStone');
   const hCol = hashString('pillars.gildedColumn');
   const hGold = hashString('pillars.hammeredGold');
@@ -291,6 +293,83 @@ export function createPillarsTextureAtlas(
     out[1] = g * sootMul;
     out[2] = b * sootMul;
     return { roughness, height };
+  });
+
+  // 2b. Chiseled weathered desert limestone for oil-trough curbs, column plinths, and carved stonework (1:1 world-scaled UV)
+  const carvedSandstone = buildPbrSet(size, size, 1, 1, (u, v, out) => {
+    const n = fbmTiled(seed, hCarved, u, v, 6);
+    const fine = tiledNoise2D(seed, hCarved ^ 0x3a71, u, v, 24);
+    const pits = tiledNoise2D(seed, hCarved ^ 0x7c19, u, v, 32);
+    // Horizontal sedimentary strata + fine mason chisel tooling striations
+    const strata = tiledNoise2D(seed, hCarved ^ 0x1e55, u * 0.5, v * 3.0, 6);
+    const chisel = tiledNoise2D(seed, hCarved ^ 0x92b3, u * 2.0, v * 8.0, 8);
+
+    // 2 dressed limestone blocks per U repeat (~0.58 m per slab along oil troughs) with hand-chiseled joint wobble
+    const blockCols = 2;
+    const wobble = (tiledNoise2D(seed, hCarved ^ 0x5521, u, v, 12) - 0.5) * 0.018;
+    const uShifted = (((u * blockCols + wobble) % 1) + 1) % 1;
+    const blockIdx = Math.floor((((u * blockCols + wobble) % blockCols) + blockCols) % blockCols);
+    const blockTone = 0.91 + toUnit(hashInts(seed, hCarved, blockIdx, 3)) * 0.16;
+
+    // Distance to nearest vertical mortar seam
+    const seamDist = Math.min(uShifted, 1 - uShifted);
+    const jointHalfW = 0.022;
+    const bevelW = 0.056;
+    const inJoint = seamDist < jointHalfW;
+    const inBevel = !inJoint && seamDist < bevelW;
+
+    // Subtle weathered horizontal hairline bedding crack across some blocks
+    const crackWave = Math.abs(v - (0.52 + 0.08 * (n - 0.5)));
+    const inCrack = !inJoint && crackWave < 0.010 && fine > 0.48;
+
+    // Pale weathered desert limestone base (balanced creamy-buff with cool mineral grain so firelight doesn't turn it terracotta)
+    let r = (206 + n * 24 + (strata - 0.5) * 16 + (chisel - 0.5) * 10) * blockTone;
+    let g = (196 + n * 22 + (strata - 0.5) * 14 + (chisel - 0.5) * 9) * blockTone;
+    let b = (176 + n * 18 + (strata - 0.5) * 12 + (chisel - 0.5) * 8) * blockTone;
+    let height = 0.64 + n * 0.16 + (chisel - 0.5) * 0.14;
+    let roughness = 0.84 + fine * 0.10;
+
+    // Limestone micro-pitting
+    if (pits < 0.24) {
+      const pitAmt = (0.24 - pits) / 0.24;
+      const pitDark = 1.0 - pitAmt * 0.28;
+      r *= pitDark;
+      g *= pitDark;
+      b *= pitDark;
+      height -= pitAmt * 0.28;
+      roughness = Math.min(0.98, roughness + pitAmt * 0.10);
+    }
+
+    if (inJoint) {
+      // Deep recessed chiseled mortar seam
+      const depth = 1.0 - seamDist / jointHalfW;
+      const mul = 0.32 + (1 - depth) * 0.22;
+      r *= mul;
+      g *= mul;
+      b *= mul;
+      height = 0.08 + (1 - depth) * 0.14;
+      roughness = 0.98;
+    } else if (inBevel) {
+      // Slightly chipped/worn pale stone shoulder catching grazing firelight beside the joint
+      const t = (seamDist - jointHalfW) / (bevelW - jointHalfW);
+      const chip = fine > 0.65 ? -0.14 : 0.09 * (1 - t);
+      r *= 1.0 + chip;
+      g *= 1.0 + chip;
+      b *= 1.0 + chip;
+      height = Math.max(0.28, height + (chip > 0 ? 0.16 * (1 - t) : -0.18));
+      roughness = chip > 0 ? 0.74 : 0.94;
+    } else if (inCrack) {
+      r *= 0.68;
+      g *= 0.66;
+      b *= 0.64;
+      height *= 0.52;
+      roughness = 0.96;
+    }
+
+    out[0] = r;
+    out[1] = g;
+    out[2] = b;
+    return { roughness, height: Math.max(0.05, Math.min(1.0, height)) };
   });
 
   // 3. Dark carved sandstone ceiling slabs with subtle coffer seams and weathered paint
@@ -479,6 +558,7 @@ export function createPillarsTextureAtlas(
   const allSets = [
     sandstoneFloor,
     sandstoneWallRelief,
+    carvedSandstone,
     ceilingStone,
     gildedColumn,
     hammeredGold,
@@ -489,6 +569,7 @@ export function createPillarsTextureAtlas(
   return {
     sandstoneFloor,
     sandstoneWallRelief,
+    carvedSandstone,
     ceilingStone,
     gildedColumn,
     hammeredGold,
