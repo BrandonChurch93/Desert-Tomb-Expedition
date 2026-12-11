@@ -1291,31 +1291,96 @@ const KING1_FOOT_SEAT: GallerySeatResult = {
   wider: false,
 };
 
-/** Procedural 128x128 radial foot-contact AO texture (warm dark sandstone shadow, smooth falloff to 0 at edge). */
+/** Deterministic 2D smooth value noise for plinth-top sand drift & edge-wear weathering. */
+function plinthHash2(ix: number, iy: number): number {
+  const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
+  return n - Math.floor(n);
+}
+
+function plinthNoise2(x: number, y: number): number {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const a = plinthHash2(ix, iy);
+  const b = plinthHash2(ix + 1, iy);
+  const c = plinthHash2(ix, iy + 1);
+  const d = plinthHash2(ix + 1, iy + 1);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+}
+
+/**
+ * Procedural 256x128 2-tile atlas (1 draw call):
+ * - Left tile  (u in [0, 0.5]): tight, deep foot-sole & rubble contact AO (smooth falloff to 0 at border).
+ * - Right tile (u in [0.5, 1]): plinth-top weathered edge-wear band & subtle drifted warm tomb sand.
+ */
 function createFootContactAoTexture(): THREE.DataTexture {
-  const S = 128;
-  const data = new Uint8Array(S * S * 4);
-  for (let y = 0; y < S; y++) {
-    const v = ((y + 0.5) / S) * 2 - 1;
-    for (let x = 0; x < S; x++) {
-      const u = ((x + 0.5) / S) * 2 - 1;
-      const r = Math.pow(Math.pow(Math.abs(u), 2.4) + Math.pow(Math.abs(v), 2.4), 1 / 2.4);
+  const H = 128;
+  const W = 256;
+  const data = new Uint8Array(W * H * 4);
+
+  for (let y = 0; y < H; y++) {
+    const v = ((y + 0.5) / H) * 2 - 1;
+    for (let x = 0; x < H; x++) {
+      const u = ((x + 0.5) / H) * 2 - 1;
+
+      // Left tile: tighter, deeper foot-sole contact occlusion + soft outer penumbra
+      const r = Math.pow(Math.pow(Math.abs(u), 2.5) + Math.pow(Math.abs(v), 2.5), 1 / 2.5);
       let a = 0;
       if (r < 1) {
-        const core = Math.exp(-2.3 * r * r) * 0.78;
-        const penumbra = Math.exp(-1.35 * r * r) * 0.24;
-        const t = Math.min(1, Math.max(0, (1 - r) / 0.3));
+        const tightCore = Math.exp(-4.4 * r * r) * 0.90;
+        const penumbra = Math.exp(-1.75 * r * r) * 0.24;
+        const t = Math.min(1, Math.max(0, (1 - r) / 0.26));
         const edge = t * t * (3 - 2 * t);
-        a = Math.min(0.86, (core + penumbra) * edge);
+        a = Math.min(0.94, (tightCore + penumbra) * edge);
       }
-      const idx = (y * S + x) * 4;
-      data[idx] = 10;
-      data[idx + 1] = 6;
-      data[idx + 2] = 4;
-      data[idx + 3] = Math.round(a * 255);
+      const lIdx = (y * W + x) * 4;
+      data[lIdx] = 8;
+      data[lIdx + 1] = 5;
+      data[lIdx + 2] = 3;
+      data[lIdx + 3] = Math.round(a * 255);
+
+      // Right tile: plinth-top edge-wear darkening + drifted warm sandstone dust in corners & perimeter
+      const edgeDist = Math.min(1 - Math.abs(u), 1 - Math.abs(v)); // 0 at outer border, 1 at center
+      const outerFade = Math.min(1, Math.max(0, edgeDist / 0.08));
+      const smoothOuter = outerFade * outerFade * (3 - 2 * outerFade);
+
+      const n1 = plinthNoise2(u * 3.2 + 5.1, v * 3.2 + 2.7);
+      const n2 = plinthNoise2(u * 8.5 + 11.3, v * 8.5 + 7.9);
+      const fbm = n1 * 0.65 + n2 * 0.35;
+
+      // Subtle weathered dark stone edge wear hugging the outer bevel lip (edgeDist in 0.04..0.24)
+      const rimBand = Math.exp(-Math.pow((edgeDist - 0.10) / 0.09, 2)) * (0.45 + 0.55 * fbm);
+      const wearA = rimBand * 0.34 * smoothOuter;
+
+      // Subtle drifted warm ochre sand wisps collecting near corners & inner stone edges
+      const cornerFactor = Math.pow(Math.min(1, Math.hypot(u, v) / 1.15), 1.6);
+      const sandPatch = Math.max(0, fbm - 0.36) / 0.64;
+      const sandA = Math.min(0.42, (0.12 + cornerFactor * 0.38) * sandPatch * smoothOuter);
+
+      // Composite wear (dark warm stone) + drifted sand (warm tomb sandstone ochre) cleanly
+      const totalA = Math.min(0.55, wearA + sandA * (1 - wearA));
+      let sr = 42;
+      let sg = 29;
+      let sb = 18;
+      if (totalA > 1e-4) {
+        const wSand = (sandA * (1 - wearA)) / totalA;
+        const wWear = wearA / totalA;
+        sr = Math.round(wWear * 36 + wSand * 164);
+        sg = Math.round(wWear * 25 + wSand * 126);
+        sb = Math.round(wWear * 16 + wSand * 82);
+      }
+
+      const rIdx = (y * W + (x + H)) * 4;
+      data[rIdx] = sr;
+      data[rIdx + 1] = sg;
+      data[rIdx + 2] = sb;
+      data[rIdx + 3] = Math.round(totalA * 255);
     }
   }
-  const tex = new THREE.DataTexture(data, S, S, THREE.RGBAFormat);
+  const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.ClampToEdgeWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
@@ -1327,8 +1392,10 @@ function createFootContactAoTexture(): THREE.DataTexture {
 }
 
 /**
- * Single merged mesh (1 draw call) placing soft contact-AO quads directly beneath every upright king's
- * gilded sandals/feet on top of its dusty sandstone plinth, clamped strictly inside the plinth top.
+ * Single merged mesh (1 draw call) placing:
+ * 1) subtle drifted tomb sand & weathered edge-wear overlays on every upright king's plinth top,
+ * 2) tight, deep foot-contact AO quads directly beneath every upright king's gilded feet, and
+ * 3) floor-level crevice AO pads beneath King 3's fallen limestone rubble chunks.
  */
 function buildKingsFootContactAO(kings: readonly LoadedGalleryKing[]): THREE.Mesh | null {
   const seats: GallerySeatResult[] = [KING1_FOOT_SEAT];
@@ -1339,9 +1406,11 @@ function buildKingsFootContactAO(kings: readonly LoadedGalleryKing[]): THREE.Mes
   if (seats.length === 0) return null;
 
   const G = GALLERY_PLINTH_GRID;
-  const y = KING3_RUBBLE.plinthTopY + 0.006;
-  const padM = 0.21;
+  const plinthWearY = KING3_RUBBLE.plinthTopY + 0.004;
+  const footAoY = KING3_RUBBLE.plinthTopY + 0.006;
+  const padM = 0.16;
   const edgeMarginM = 0.03;
+  const wearMarginM = 0.025;
 
   // Trial 25 (Gap 3): floor-level crevice AO pads tucked strictly beneath the visible foreground rubble chunks
   // on the flat aisle sand (staying clear of the curved sand drift ridge at x < -2.65 so zero clip seams occur).
@@ -1349,7 +1418,7 @@ function buildKingsFootContactAO(kings: readonly LoadedGalleryKing[]): THREE.Mes
     [-2.36, -81.62, 0.54, 0.48], // main foreground limestone chunks
     [-1.92, -81.82, 0.44, 0.42], // aisle-side broken block + dense chip apron
   ];
-  const quadCount = seats.length + rubblePads.length;
+  const quadCount = seats.length * 2 + rubblePads.length;
 
   const positions = new Float32Array(quadCount * 6 * 3);
   const normals = new Float32Array(quadCount * 6 * 3);
@@ -1369,6 +1438,21 @@ function buildKingsFootContactAO(kings: readonly LoadedGalleryKing[]): THREE.Mes
     uvs[vu++] = v;
   };
 
+  // Pass 1: plinth-top weathered edge-wear & subtle drifted sand (right tile: u in [0.505, 0.995])
+  for (const seat of seats) {
+    const px0 = seat.plinth[0] - G.halfX + wearMarginM;
+    const px1 = seat.plinth[0] + G.halfX - wearMarginM;
+    const pz0 = seat.plinth[1] - G.halfZ + wearMarginM;
+    const pz1 = seat.plinth[1] + G.halfZ - wearMarginM;
+    pushVert(px0, plinthWearY, pz0, 0.505, 0.005);
+    pushVert(px0, plinthWearY, pz1, 0.505, 0.995);
+    pushVert(px1, plinthWearY, pz1, 0.995, 0.995);
+    pushVert(px0, plinthWearY, pz0, 0.505, 0.005);
+    pushVert(px1, plinthWearY, pz1, 0.995, 0.995);
+    pushVert(px1, plinthWearY, pz0, 0.995, 0.005);
+  }
+
+  // Pass 2: tight foot-sole contact AO directly under each king's feet (left tile: u in [0.005, 0.495])
   for (const seat of seats) {
     const fx0 = seat.footprint[0] + seat.movedM[0];
     const fx1 = seat.footprint[1] + seat.movedM[0];
@@ -1376,8 +1460,8 @@ function buildKingsFootContactAO(kings: readonly LoadedGalleryKing[]): THREE.Mes
     const fz1 = seat.footprint[3] + seat.movedM[1];
     const cx = 0.5 * (fx0 + fx1);
     const cz = 0.5 * (fz0 + fz1);
-    const hx = Math.max(0.14, 0.5 * (fx1 - fx0)) + padM;
-    const hz = Math.max(0.14, 0.5 * (fz1 - fz0)) + padM;
+    const hx = Math.max(0.13, 0.5 * (fx1 - fx0)) + padM;
+    const hz = Math.max(0.13, 0.5 * (fz1 - fz0)) + padM;
 
     const minX = seat.plinth[0] - G.halfX + edgeMarginM;
     const maxX = seat.plinth[0] + G.halfX - edgeMarginM;
@@ -1389,33 +1473,33 @@ function buildKingsFootContactAO(kings: readonly LoadedGalleryKing[]): THREE.Mes
     const z0 = Math.max(minZ, cz - hz);
     const z1 = Math.min(maxZ, cz + hz);
 
-    const u0 = (x0 - (cx - hx)) / (2 * hx);
-    const u1 = (x1 - (cx - hx)) / (2 * hx);
-    const v0 = (z0 - (cz - hz)) / (2 * hz);
-    const v1 = (z1 - (cz - hz)) / (2 * hz);
+    const u0 = 0.005 + ((x0 - (cx - hx)) / (2 * hx)) * 0.49;
+    const u1 = 0.005 + ((x1 - (cx - hx)) / (2 * hx)) * 0.49;
+    const v0 = 0.005 + ((z0 - (cz - hz)) / (2 * hz)) * 0.99;
+    const v1 = 0.005 + ((z1 - (cz - hz)) / (2 * hz)) * 0.99;
 
     // CCW upward-facing quad (+Y normal)
-    pushVert(x0, y, z0, u0, v0);
-    pushVert(x0, y, z1, u0, v1);
-    pushVert(x1, y, z1, u1, v1);
-    pushVert(x0, y, z0, u0, v0);
-    pushVert(x1, y, z1, u1, v1);
-    pushVert(x1, y, z0, u1, v0);
+    pushVert(x0, footAoY, z0, u0, v0);
+    pushVert(x0, footAoY, z1, u0, v1);
+    pushVert(x1, footAoY, z1, u1, v1);
+    pushVert(x0, footAoY, z0, u0, v0);
+    pushVert(x1, footAoY, z1, u1, v1);
+    pushVert(x1, footAoY, z0, u1, v0);
   }
 
-  // Sit flush on the flat aisle sand under the visible rubble chunks (zero sand-ridge clipping)
+  // Pass 3: floor rubble crevice AO pads (left tile: u in [0.005, 0.495])
   const rubbleAoY = KING3_RUBBLE.floorY + 0.018;
   for (const [cx, cz, hx, hz] of rubblePads) {
     const x0 = cx - hx;
     const x1 = cx + hx;
     const z0 = cz - hz;
     const z1 = cz + hz;
-    pushVert(x0, rubbleAoY, z0, 0, 0);
-    pushVert(x0, rubbleAoY, z1, 0, 1);
-    pushVert(x1, rubbleAoY, z1, 1, 1);
-    pushVert(x0, rubbleAoY, z0, 0, 0);
-    pushVert(x1, rubbleAoY, z1, 1, 1);
-    pushVert(x1, rubbleAoY, z0, 1, 0);
+    pushVert(x0, rubbleAoY, z0, 0.005, 0.005);
+    pushVert(x0, rubbleAoY, z1, 0.005, 0.995);
+    pushVert(x1, rubbleAoY, z1, 0.495, 0.995);
+    pushVert(x0, rubbleAoY, z0, 0.005, 0.005);
+    pushVert(x1, rubbleAoY, z1, 0.495, 0.995);
+    pushVert(x1, rubbleAoY, z0, 0.495, 0.005);
   }
 
   const geometry = new THREE.BufferGeometry();
