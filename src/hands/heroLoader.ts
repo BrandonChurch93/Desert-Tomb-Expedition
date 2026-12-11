@@ -166,6 +166,82 @@ async function loadPbrTexture(
   return tex;
 }
 
+/**
+ * Q3 Trial 32: break up the machine-regular ribbed silhouette on the pry-bar
+ * wrapped shaft (Y in [-0.100, +0.080]) into organic hand-wrapped leather/cord
+ * overlaps with irregular strap widths, cross-wrap bunches, and slight end fray.
+ */
+function irregularizePrybarWrap(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  if (!pos) return;
+  const smoothstep01 = (t: number): number => {
+    const c = Math.max(0, Math.min(1, t));
+    return c * c * (3 - 2 * c);
+  };
+  // Deterministic non-uniform helical strap overlap bands (yCenter, halfWidth, tilt, bulge, phase)
+  const overlaps: ReadonlyArray<readonly [number, number, number, number, number]> = [
+    [-0.086, 0.0085, 0.0044, 0.0019, 0.4],
+    [-0.067, 0.0108, -0.0052, 0.0024, 1.9],
+    [-0.048, 0.0076, 0.0058, 0.0020, 3.1],
+    [-0.029, 0.0118, 0.0038, 0.0025, 4.7],
+    [-0.010, 0.0086, -0.0048, 0.0021, 0.9],
+    [0.011, 0.0102, 0.0050, 0.0018, 2.5],
+    [0.032, 0.0090, -0.0040, 0.0019, 5.2],
+    [0.053, 0.0085, 0.0042, 0.0016, 1.3],
+  ];
+  let touched = false;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    if (y < -0.100 || y > 0.080) continue;
+    const r = Math.hypot(x, z);
+    if (r < 0.0106 || r > 0.0146) continue;
+
+    // Fade cleanly at top and bottom wrap terminations so shaft transitions stay sealed
+    const endFade = smoothstep01((y + 0.100) / 0.009) * smoothstep01((0.080 - y) / 0.009);
+    if (endFade <= 1e-4) continue;
+
+    const theta = Math.atan2(z, x);
+    // 1) Dampen the uniform regular rib oscillation toward mean wrap radius (~0.0126 m)
+    const rMean = 0.0126;
+    let rNew = rMean + (r - rMean) * (1.0 - 0.72 * endFade);
+
+    // 2) Add irregular helical leather-strap overlap ledges & asymmetric doubled-over bunches
+    let overlapBulge = 0;
+    let yShift = 0;
+    for (let k = 0; k < overlaps.length; k++) {
+      const [yc, hw, tilt, bulge, ph] = overlaps[k];
+      const yCurve = yc + tilt * Math.sin(theta + ph) + 0.0014 * Math.cos(theta * 2.0 - ph);
+      const dy = y - yCurve;
+      const u = dy / hw;
+      if (Math.abs(u) < 1.35) {
+        const env = Math.max(0, 1.0 - (u * u) / 1.82);
+        const asym = 0.55 + 0.45 * Math.tanh(u * 2.1);
+        const sideBias = 0.62 + 0.38 * Math.sin(theta * 1.0 + ph * 1.7);
+        overlapBulge += bulge * env * env * asym * sideBias;
+        yShift += 0.0009 * env * Math.sin(theta + ph);
+      }
+    }
+
+    // 3) Subtle loose frayed bunch near bottom wrap end (Y = -0.092..-0.064) and organic hand-worn wobble
+    const frayZone = smoothstep01((-0.058 - y) / 0.022) * endFade;
+    const frayBump = frayZone * (0.0009 * Math.sin(theta * 3.0 + y * 130.0) + 0.0006 * Math.cos(theta * 5.0 - y * 210.0));
+    const organicWobble =
+      0.00055 * Math.sin(theta * 2.0 + y * 58.0 + 0.7) +
+      0.00035 * Math.cos(theta * 3.0 - y * 95.0 + 2.1);
+
+    rNew += (overlapBulge + frayBump + organicWobble) * endFade;
+    const scale = rNew / r;
+    pos.setXYZ(i, x * scale, y + yShift * endFade, z * scale);
+    touched = true;
+  }
+  if (touched) {
+    pos.needsUpdate = true;
+    geometry.computeVertexNormals();
+  }
+}
+
 export async function loadHeroTool(
   spec: HeroToolSpec,
   baseUrl: string = HERO_TOOLS_BASE_URL,
@@ -245,6 +321,9 @@ export async function loadHeroTool(
     if (obj instanceof THREE.Mesh) {
       // Ensure uv1 exists for Three.js aoMap if only uv0 is present
       const geom = obj.geometry;
+      if (spec.id === 'prybar') {
+        irregularizePrybarWrap(geom);
+      }
       if (geom.attributes.uv && !geom.attributes.uv1) {
         geom.setAttribute('uv1', geom.attributes.uv);
       }
