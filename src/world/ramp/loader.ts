@@ -347,21 +347,39 @@ function createRampDayShafts(): {
   skTex.needsUpdate = true;
   extraDisposables.push(skTex);
 
-  // 1 & 2. Merge ceiling skylight breach + sunlit floor rectangle into 1 additive draw call (vertex-tinted RGBA)
-  const skyGeo = new THREE.PlaneGeometry(0.68, 0.52);
+  // 1 & 2. Merge ceiling skylight breach + upper-right cornice daylight bounce + sunlit floor rectangle into 1 additive draw call
+  const skyGeo = new THREE.PlaneGeometry(1.24, 1.85);
   skyGeo.rotateX(Math.PI / 2 + RAMP_TILT_X_RAD);
-  skyGeo.translate(1.72, 3.38, -5.68);
+  skyGeo.translate(1.66, 3.12, -6.55);
   {
     const n = skyGeo.attributes.position.count;
     const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xffdfa8);
+    const c = new THREE.Color(0xfff4d6);
     for (let i = 0; i < n; i++) {
       rgba[i * 4] = c.r;
       rgba[i * 4 + 1] = c.g;
       rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.24;
+      rgba[i * 4 + 3] = 0.94;
     }
     skyGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
+  }
+
+  // Soft sunlit daylight bounce spilling across the upper-right wall cornice directly below the skylight breach
+  const wallBreachGeo = new THREE.PlaneGeometry(2.15, 1.02);
+  wallBreachGeo.rotateY(-Math.PI / 2);
+  wallBreachGeo.rotateZ(-RAMP_TILT_X_RAD);
+  wallBreachGeo.translate(2.235, 2.76, -6.65);
+  {
+    const n = wallBreachGeo.attributes.position.count;
+    const rgba = new Float32Array(n * 4);
+    const c = new THREE.Color(0xffe8b8);
+    for (let i = 0; i < n; i++) {
+      rgba[i * 4] = c.r;
+      rgba[i * 4 + 1] = c.g;
+      rgba[i * 4 + 2] = c.b;
+      rgba[i * 4 + 3] = 0.58;
+    }
+    wallBreachGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   }
 
   const fpGeo = new THREE.PlaneGeometry(2.15, 1.52);
@@ -397,8 +415,9 @@ function createRampDayShafts(): {
     spillGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   }
 
-  const mergedSunHighlights = mergeGeometries([skyGeo, fpGeo, spillGeo], false);
+  const mergedSunHighlights = mergeGeometries([skyGeo, wallBreachGeo, fpGeo, spillGeo], false);
   skyGeo.dispose();
+  wallBreachGeo.dispose();
   fpGeo.dispose();
   spillGeo.dispose();
   if (mergedSunHighlights) {
