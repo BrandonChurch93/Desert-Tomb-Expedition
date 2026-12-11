@@ -202,18 +202,25 @@ function buildMergedWallGlowGeometry(): THREE.BufferGeometry {
   return geo;
 }
 
+/** Target object name for the defeated gallery scorpion carcass (looked up at runtime). */
+export const ESCAPE_SCORPION_ROOT_NAME = 'scorpion_root';
+
 interface SavedCollapseState {
   scene: THREE.Scene;
+  scorpion: THREE.Object3D | null;
+  scorpionY: number;
 }
 
 /**
- * Stateful controller for rear gallery wall torches & firelight glow during active
- * interior escape collapse (`0.05 < progress < 0.85`).
+ * Stateful controller for rear gallery wall torches, firelight glow, and
+ * rising-sand burial of the defeated scorpion carcass during active interior
+ * escape collapse (`0.05 < progress < 0.85`).
  */
 export class EscapeGalleryCollapseController {
   private fxGroup: THREE.Group | null = null;
   private disposables: Array<{ dispose: () => void }> = [];
   private collapseFxApplied = false;
+  private warnedMissingScorpion = false;
   private saved: SavedCollapseState | null = null;
 
   constructor(_seed = 1) {}
@@ -267,12 +274,10 @@ export class EscapeGalleryCollapseController {
 
   public apply(anchor: THREE.Object3D, active: boolean, progress: number): void {
     const wantCollapseFx = active && progress > 0.05 && progress < 0.85;
-    if (wantCollapseFx === this.collapseFxApplied) {
-      return;
-    }
-
     if (!wantCollapseFx) {
-      this.restore();
+      if (this.collapseFxApplied || this.saved) {
+        this.restore();
+      }
       return;
     }
 
@@ -280,7 +285,16 @@ export class EscapeGalleryCollapseController {
     if (!scene) return;
 
     if (!this.saved) {
-      this.saved = { scene };
+      const scorpion = scene.getObjectByName(ESCAPE_SCORPION_ROOT_NAME) ?? null;
+      if (!scorpion && !this.warnedMissingScorpion) {
+        this.warnedMissingScorpion = true;
+        console.warn(`[escape] "${ESCAPE_SCORPION_ROOT_NAME}" not found in scene during gallery collapse.`);
+      }
+      this.saved = {
+        scene,
+        scorpion,
+        scorpionY: scorpion ? scorpion.position.y : 0,
+      };
     }
 
     const fx = this.ensureFxGroup();
@@ -288,6 +302,15 @@ export class EscapeGalleryCollapseController {
       scene.add(fx);
     }
     fx.visible = true;
+
+    // Smoothly submerge the defeated scorpion carcass beneath the rising sand flood
+    // so its black legs and pincers no longer block the escape.s12 foreground.
+    const u = Math.max(0, Math.min(1, (progress - 0.12) / (0.55 - 0.12)));
+    const buryT = u * u * (3 - 2 * u);
+    if (this.saved.scorpion) {
+      this.saved.scorpion.position.y = this.saved.scorpionY - 0.88 * buryT;
+    }
+
     this.collapseFxApplied = true;
   }
 
@@ -297,6 +320,9 @@ export class EscapeGalleryCollapseController {
       return;
     }
     const s = this.saved;
+    if (s.scorpion) {
+      s.scorpion.position.y = s.scorpionY;
+    }
     if (this.fxGroup && this.fxGroup.parent === s.scene) {
       s.scene.remove(this.fxGroup);
     }
