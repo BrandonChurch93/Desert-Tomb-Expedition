@@ -540,20 +540,50 @@ export function buildPillarsGeometry(
 
   // Helper: build a box with only the visible faces (drops buried undersides, wall backs, and internal caps)
   // and UV-tiled along Z so continuous sandstone strips never stretch texture or waste triangles.
+  // Shared deterministic oil-trough burn-intensity profile along Z: alternating tall surging flare clusters
+  // and lower simmering pockets, phase-offset left vs right so both flame peaks and curb-lip char match.
+  const troughHeatAt = (side: 'left' | 'right', z: number): number => {
+    const phase = side === 'left' ? 0.0 : 2.35;
+    const w1 = 0.5 + 0.5 * Math.sin(z * 1.18 + phase);
+    const w2 = 0.5 + 0.5 * Math.sin(z * 2.65 - phase * 1.4 + 0.9);
+    const w3 = 0.5 + 0.5 * Math.cos(z * 0.62 + phase * 0.7);
+    const raw = w1 * 0.52 + w2 * 0.30 + w3 * 0.18;
+    const clamped = raw < 0 ? 0 : raw > 1 ? 1 : raw;
+    return clamped * clamped * (3 - 2 * clamped);
+  };
+
   const makeVisibleStoneBox = (
     w: number,
     h: number,
     d: number,
-    opts: { skipBottom?: boolean; skipTop?: boolean; skipPosX?: boolean; skipNegX?: boolean; tileZ?: number } = {},
+    opts: { skipBottom?: boolean; skipTop?: boolean; skipPosX?: boolean; skipNegX?: boolean; tileZ?: number; segsZ?: number } = {},
   ): THREE.BufferGeometry => {
     const hx = w * 0.5;
     const hy = h * 0.5;
     const hz = d * 0.5;
     const tz = opts.tileZ ?? Math.max(1, d / 1.15);
+    const segsZ = Math.max(1, Math.round(opts.segsZ ?? 1));
     const pos: number[] = [];
     const nor: number[] = [];
     const uv: number[] = [];
     const idx: number[] = [];
+    const addQuadUv = (
+      p0: [number, number, number],
+      p1: [number, number, number],
+      p2: [number, number, number],
+      p3: [number, number, number],
+      n: [number, number, number],
+      u0: number,
+      v0: number,
+      u1: number,
+      v1: number,
+    ): void => {
+      const base = pos.length / 3;
+      pos.push(...p0, ...p1, ...p2, ...p3);
+      nor.push(...n, ...n, ...n, ...n);
+      uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
+      idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    };
     const addQuad = (
       p0: [number, number, number],
       p1: [number, number, number],
@@ -562,28 +592,36 @@ export function buildPillarsGeometry(
       n: [number, number, number],
       uScale: number,
       vScale: number,
-    ): void => {
-      const base = pos.length / 3;
-      pos.push(...p0, ...p1, ...p2, ...p3);
-      nor.push(...n, ...n, ...n, ...n);
-      uv.push(0, 0, uScale, 0, uScale, vScale, 0, vScale);
-      idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
-    };
-    if (!opts.skipPosX) {
-      addQuad([hx, -hy, hz], [hx, -hy, -hz], [hx, hy, -hz], [hx, hy, hz], [1, 0, 0], tz, Math.max(0.25, h / 0.8));
-    }
-    if (!opts.skipNegX) {
-      addQuad([-hx, -hy, -hz], [-hx, -hy, hz], [-hx, hy, hz], [-hx, hy, -hz], [-1, 0, 0], tz, Math.max(0.25, h / 0.8));
-    }
-    if (!opts.skipTop) {
-      addQuad([-hx, hy, hz], [hx, hy, hz], [hx, hy, -hz], [-hx, hy, -hz], [0, 1, 0], Math.max(0.25, w / 0.8), tz);
-    }
-    if (!opts.skipBottom) {
-      addQuad([-hx, -hy, -hz], [hx, -hy, -hz], [hx, -hy, hz], [-hx, -hy, hz], [0, -1, 0], Math.max(0.25, w / 0.8), tz);
+    ): void => addQuadUv(p0, p1, p2, p3, n, 0, 0, uScale, vScale);
+    const vSide = Math.max(0.25, h / 0.8);
+    const uCap = Math.max(0.25, w / 0.8);
+    for (let s = 0; s < segsZ; s++) {
+      const t0 = s / segsZ;
+      const t1 = (s + 1) / segsZ;
+      const zA = hz - t0 * d;
+      const zB = hz - t1 * d;
+      const u0 = t0 * tz;
+      const u1 = t1 * tz;
+      if (!opts.skipPosX) {
+        addQuadUv([hx, -hy, zA], [hx, -hy, zB], [hx, hy, zB], [hx, hy, zA], [1, 0, 0], u0, 0, u1, vSide);
+      }
+      if (!opts.skipNegX) {
+        const zN0 = -hz + t0 * d;
+        const zN1 = -hz + t1 * d;
+        addQuadUv([-hx, -hy, zN0], [-hx, -hy, zN1], [-hx, hy, zN1], [-hx, hy, zN0], [-1, 0, 0], u0, 0, u1, vSide);
+      }
+      if (!opts.skipTop) {
+        addQuadUv([-hx, hy, zA], [hx, hy, zA], [hx, hy, zB], [-hx, hy, zB], [0, 1, 0], 0, u0, uCap, u1);
+      }
+      if (!opts.skipBottom) {
+        const zB0 = -hz + t0 * d;
+        const zB1 = -hz + t1 * d;
+        addQuadUv([-hx, -hy, zB0], [hx, -hy, zB0], [hx, -hy, zB1], [-hx, -hy, zB1], [0, -1, 0], 0, u0, uCap, u1);
+      }
     }
     // Front (+Z) and back (-Z) end caps
-    addQuad([-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz], [-hx, hy, hz], [0, 0, 1], Math.max(0.25, w / 0.8), Math.max(0.25, h / 0.8));
-    addQuad([hx, -hy, -hz], [-hx, -hy, -hz], [-hx, hy, -hz], [hx, hy, -hz], [0, 0, -1], Math.max(0.25, w / 0.8), Math.max(0.25, h / 0.8));
+    addQuad([-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz], [-hx, hy, hz], [0, 0, 1], uCap, vSide);
+    addQuad([hx, -hy, -hz], [-hx, -hy, -hz], [-hx, hy, -hz], [hx, hy, -hz], [0, 0, -1], uCap, vSide);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
@@ -649,16 +687,17 @@ export function buildPillarsGeometry(
       });
     }
 
-    // 3. Left & right continuous overhanging coping curbs (drop buried bottoms)
+    // 3. Left & right continuous overhanging coping curbs (drop buried bottoms; subdivide along Z for localized lip char)
     const curbW = 0.12;
     const curbH = th * 0.24;
     const curbY = topY - curbH * 0.5;
+    const curbSegsZ = blockCount * 2;
     stoneParts.push({
-      geometry: makeVisibleStoneBox(curbW + 0.02, curbH, tl, { skipBottom: true }),
+      geometry: makeVisibleStoneBox(curbW + 0.02, curbH, tl, { skipBottom: true, segsZ: curbSegsZ }),
       matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5) - 0.01, curbY, tz),
     });
     stoneParts.push({
-      geometry: makeVisibleStoneBox(curbW + 0.02, curbH, tl, { skipBottom: true }),
+      geometry: makeVisibleStoneBox(curbW + 0.02, curbH, tl, { skipBottom: true, segsZ: curbSegsZ }),
       matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5) + 0.01, curbY, tz),
     });
 
@@ -667,6 +706,7 @@ export function buildPillarsGeometry(
       geometry: makeVisibleStoneBox(0.055, 0.055, tl, {
         skipNegX: aisleSign > 0,
         skipPosX: aisleSign < 0,
+        segsZ: curbSegsZ,
       }),
       matrix: makeTransform(tx + aisleSign * (tw * 0.5 + 0.008), topY - curbH - 0.015, tz, 0, 0, aisleSign * 0.35),
     });
@@ -800,14 +840,20 @@ export function buildPillarsGeometry(
         r = 1.72 * blockTone;
         g = 1.58 * blockTone;
         b = 1.32 * blockTone;
-        // Charcoal oil-fire soot strictly on the upper coping curb & inner lip (y > -2.93),
-        // keeping the lower dressed sandstone trough body bright pale sandstone
-        if (wy > -2.93) {
-          const sootVar = 0.68 + 0.32 * hash2(Math.floor(wz * 1.4), sideKey + 3.1);
-          const soot = clamp01(smoothstep(-2.93, -2.81, wy) * sootVar) * 0.82;
-          r = r * (1 - soot) + 0.06 * soot;
-          g = g * (1 - soot) + 0.05 * soot;
-          b = b * (1 - soot) + 0.04 * soot;
+        // Localized charcoal oil-fire soot & scorched char on the upper coping curb & lip,
+        // concentrated under the hottest flame clusters and spilling slightly onto the cornice lip
+        const troughSide: 'left' | 'right' = wx < 0 ? 'left' : 'right';
+        const heat = troughHeatAt(troughSide, wz);
+        const sootFloorY = -2.96 - heat * 0.09;
+        if (wy > sootFloorY) {
+          const innerEdge = smoothstep(2.10, 2.38, Math.abs(wx));
+          const sootVar = 0.62 + 0.38 * hash2(Math.floor(wz * 2.1), sideKey + 3.1);
+          const hotChar = 0.24 + 0.76 * heat;
+          const heightGrad = smoothstep(sootFloorY, -2.81, wy);
+          const soot = clamp01(heightGrad * hotChar * (0.72 + 0.42 * innerEdge) * sootVar) * 0.92;
+          r = r * (1 - soot) + 0.04 * soot;
+          g = g * (1 - soot) + 0.035 * soot;
+          b = b * (1 - soot) + 0.03 * soot;
         }
         // Subtle warm golden sand dusting where base plinth meets floor
         const baseSand = smoothstep(-3.36, -3.49, wy) * 0.22;
@@ -1182,13 +1228,19 @@ export function buildPillarsGeometry(
   // Left oil trough flames (z ∈ [-51.6, -29.4])
   for (let i = 0; i < cfg.flameCountPerSide; i++) {
     const frac = (i + 0.5) / cfg.flameCountPerSide;
+    const zPos = -29.4 - frac * 22.2;
+    const heat = troughHeatAt('left', zPos);
+    const xOff = (stream.next() - 0.5) * 0.16;
+    const phase = stream.next() * Math.PI * 2;
+    const randX = stream.next();
+    const randY = stream.next();
     flameSeeds.push({
-      x: -2.55 + (stream.next() - 0.5) * 0.16,
+      x: -2.55 + xOff,
       y: -2.68,
-      z: -29.4 - frac * 22.2,
-      phase: stream.next() * Math.PI * 2,
-      scaleX: 0.85 + stream.next() * 0.45,
-      scaleY: 0.85 + stream.next() * 0.65,
+      z: zPos,
+      phase,
+      scaleX: 0.78 + heat * 0.34 + randX * 0.32,
+      scaleY: 0.42 + heat * 1.18 + randY * 0.50,
       isTrough: true,
     });
   }
@@ -1198,25 +1250,37 @@ export function buildPillarsGeometry(
   const farRightCount = cfg.flameCountPerSide - nearRightCount;
   for (let i = 0; i < nearRightCount; i++) {
     const frac = (i + 0.5) / nearRightCount;
+    const zPos = -29.3 - frac * 9.4;
+    const heat = troughHeatAt('right', zPos);
+    const xOff = (stream.next() - 0.5) * 0.16;
+    const phase = stream.next() * Math.PI * 2;
+    const randX = stream.next();
+    const randY = stream.next();
     flameSeeds.push({
-      x: 2.55 + (stream.next() - 0.5) * 0.16,
+      x: 2.55 + xOff,
       y: -2.68,
-      z: -29.3 - frac * 9.4,
-      phase: stream.next() * Math.PI * 2,
-      scaleX: 0.85 + stream.next() * 0.45,
-      scaleY: 0.85 + stream.next() * 0.65,
+      z: zPos,
+      phase,
+      scaleX: 0.78 + heat * 0.34 + randX * 0.32,
+      scaleY: 0.42 + heat * 1.18 + randY * 0.50,
       isTrough: true,
     });
   }
   for (let i = 0; i < farRightCount; i++) {
     const frac = (i + 0.5) / farRightCount;
+    const zPos = -40.75 - frac * 10.9;
+    const heat = troughHeatAt('right', zPos);
+    const xOff = (stream.next() - 0.5) * 0.16;
+    const phase = stream.next() * Math.PI * 2;
+    const randX = stream.next();
+    const randY = stream.next();
     flameSeeds.push({
-      x: 2.55 + (stream.next() - 0.5) * 0.16,
+      x: 2.55 + xOff,
       y: -2.68,
-      z: -40.75 - frac * 10.9,
-      phase: stream.next() * Math.PI * 2,
-      scaleX: 0.85 + stream.next() * 0.45,
-      scaleY: 0.85 + stream.next() * 0.65,
+      z: zPos,
+      phase,
+      scaleX: 0.78 + heat * 0.34 + randX * 0.32,
+      scaleY: 0.42 + heat * 1.18 + randY * 0.50,
       isTrough: true,
     });
   }
