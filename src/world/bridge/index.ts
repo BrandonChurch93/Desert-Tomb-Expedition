@@ -583,9 +583,18 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                       .replace(
                         '#include <emissivemap_fragment>',
                         `#include <emissivemap_fragment>
-                        // Subtle indirect brazier bounce on upper shadowed chasm masonry fading smoothly into pitch-black pit (S06)
-                        float pitBounce = smoothstep(-6.4, -3.55, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.55, -3.45, vBridgeWorldPos.y));
-                        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.11, 0.085, 0.060) * pitBounce;
+                        // Warm-to-cool chasm depth mist & firelight falloff below the bridge deck (y < -3.45, 0 extra draw calls)
+                        if (vBridgeWorldPos.y < -3.45) {
+                          float rimBand = smoothstep(-4.85, -3.55, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.55, -3.45, vBridgeWorldPos.y));
+                          float farFireWarmth = 0.50 + 0.50 * smoothstep(-58.0, -63.5, vBridgeWorldPos.z);
+                          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.16, 0.11, 0.068) * rimBand * farFireWarmth;
+                          // Subtle velvety warm-to-cool chasm mist hanging below the bridge deck, fading into pitch-black abyss by y = -6.0
+                          float mistDepth = smoothstep(-3.65, -4.45, vBridgeWorldPos.y) * (1.0 - smoothstep(-5.05, -6.15, vBridgeWorldPos.y));
+                          float mistWisp = 0.60 + 0.40 * (macroPatch * 0.65 + grimeStreak * 0.35);
+                          float coolShift = smoothstep(-3.85, -5.45, vBridgeWorldPos.y);
+                          vec3 mistCol = mix(vec3(0.018, 0.013, 0.009), vec3(0.005, 0.008, 0.014), coolShift);
+                          totalEmissiveRadiance += mistCol * mistDepth * mistWisp * (0.70 + 0.30 * farFireWarmth);
+                        }
                         // Warm brazier firelight bounce climbing the far wall & flanking side ashlar courses above both fire bowls
                         float farBounceZ = smoothstep(-60.4, -64.6, vBridgeWorldPos.z);
                         float farBounceY = smoothstep(-3.45, -2.15, vBridgeWorldPos.y) * (1.0 - smoothstep(0.1, 2.85, vBridgeWorldPos.y));
@@ -595,7 +604,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v6';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v7';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
