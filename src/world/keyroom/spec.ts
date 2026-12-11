@@ -94,13 +94,13 @@ export const KEYROOM_SPIKED_CEILING = {
   /** Maximum travel distance from rest to floor (3.0 m). */
   maxTravelM: 3.0,
   spikeGridCols: 9,
-  spikeGridRows: 5, // 9 * 5 = 45 bronze spikes
-  spikeFieldSize: [2.72, 2.22] as const,
-  spikeBaseRadius: 0.042,
-  spikeCollarRadius: 0.062,
-  spikeCollarHeight: 0.032,
+  spikeGridRows: 6, // 9 * 6 = 54 densely packed bronze spikes under sculpted monolith
+  spikeFieldSize: [1.94, 1.24] as const,
+  spikeBaseRadius: 0.032,
+  spikeCollarRadius: 0.048,
+  spikeCollarHeight: 0.044,
   spikeMinLength: 0.54,
-  spikeMaxLength: 0.64,
+  spikeMaxLength: 0.65,
 } as const;
 
 /** Central sandstone pedestal & bronze key mechanism (world/layout.json Area 6). */
@@ -154,15 +154,15 @@ export const KEYROOM_DOORS = {
 export const KEYROOM_TORCHES: readonly TorchSpec[] = [
   {
     id: 'torch_far_wall',
-    bracketPos: [-1.49, -1.6, -69.9],
-    flamePos: [-1.49, -1.3, -69.9],
+    bracketPos: [-1.49, -1.86, -69.88],
+    flamePos: [-1.49, -1.52, -69.82],
     wallNormal: [0, 0, 1],
     label: 'Wall torch, far wall',
   },
   {
     id: 'torch_right_wall',
-    bracketPos: [1.3, -1.6, -67.4],
-    flamePos: [1.3, -1.3, -67.4],
+    bracketPos: [1.28, -1.68, -67.4],
+    flamePos: [1.20, -1.34, -67.4],
     wallNormal: [-1, 0, 0],
     label: 'Wall torch, right wall',
   },

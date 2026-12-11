@@ -410,55 +410,112 @@ export function buildKeyroomGeometry(
   );
   tagObject(keyPedestal, { solidName: 'Pedestal and key mechanism', kind: 'plinth' });
 
-  const pedStoneParts: GeometryPart[] = [
-    // Main rough-hewn sandstone pedestal block (0.8 x 1.0 x 0.8)
-    {
-      geometry: new THREE.BoxGeometry(0.8, 0.94, 0.8),
-      matrix: makeTransform(0, 0.5, 0),
-    },
-    // Stepped base plinth sitting flush on floor (local y = 0..0.07)
-    {
-      geometry: new THREE.BoxGeometry(0.84, 0.07, 0.84),
-      matrix: makeTransform(0, 0.035, 0),
-    },
-    // Slightly chamfered cap slab (local y = 0.94..1.0)
-    {
-      geometry: new THREE.BoxGeometry(0.78, 0.06, 0.78),
-      matrix: makeTransform(0, 0.97, 0),
-    },
-  ];
+  // Deterministic rough-hewn sandstone block with subtle chiseled edges (no pasted-on patches)
+  const buildChiseledBlockGeo = (
+    w: number,
+    h: number,
+    d: number,
+    sx: number,
+    sy: number,
+    sz: number,
+    tagSeed: number,
+    amp: number,
+    keepTopFlat: boolean,
+  ): THREE.BufferGeometry => {
+    const geo = new THREE.BoxGeometry(w, h, d, sx, sy, sz);
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const hw = w * 0.5;
+    const hh = h * 0.5;
+    const hd = d * 0.5;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i);
+      let y = pos.getY(i);
+      let z = pos.getZ(i);
+      // Deterministic hash based on quantized coordinates so shared seam vertices move identically
+      const qx = Math.round(x * 100);
+      const qy = Math.round(y * 100);
+      const qz = Math.round(z * 100);
+      const h1 = Math.sin(qx * 12.9898 + qy * 78.233 + qz * 37.719 + tagSeed) * 43758.5453;
+      const n1 = (h1 - Math.floor(h1)) * 2 - 1;
+      const h2 = Math.sin(qx * 39.346 + qy * 11.135 + qz * 83.155 + tagSeed * 1.7) * 24634.6345;
+      const n2 = (h2 - Math.floor(h2)) * 2 - 1;
+      const h3 = Math.sin(qx * 73.156 + qy * 52.235 + qz * 19.832 + tagSeed * 2.3) * 18423.3127;
+      const n3 = (h3 - Math.floor(h3)) * 2 - 1;
+
+      const ax = Math.abs(x) / hw;
+      const ay = Math.abs(y) / hh;
+      const az = Math.abs(z) / hd;
+      // Soft hand-cut chamfer on outer corners/edges
+      const edgeFactor = Math.max(0, (ax + az - 1.65) * 0.12) + Math.max(0, (ay + Math.max(ax, az) - 1.72) * 0.10);
+      if (edgeFactor > 0) {
+        x *= 1 - edgeFactor * 0.22;
+        z *= 1 - edgeFactor * 0.22;
+        if (!(keepTopFlat && y > hh - 0.015)) {
+          y *= 1 - edgeFactor * 0.14;
+        }
+      }
+      // Subtle chiseled surface undulation clamped inside bounds
+      x += n1 * amp * (ax > 0.2 ? 1 : 0.4);
+      z += n3 * amp * (az > 0.2 ? 1 : 0.4);
+      if (!(keepTopFlat && y > hh - 0.015)) {
+        y += n2 * amp * 0.65;
+      }
+      pos.setXYZ(
+        i,
+        Math.max(-hw, Math.min(hw, x)),
+        Math.max(-hh, Math.min(hh, y)),
+        Math.max(-hd, Math.min(hd, z)),
+      );
+    }
+    geo.computeVertexNormals();
+    // Soften hard 90-degree face seams by blending each vertex normal toward the average of coincident seam vertices
+    const norm = geo.attributes.normal as THREE.BufferAttribute;
+    const sumMap = new Map<string, [number, number, number]>();
+    for (let i = 0; i < pos.count; i++) {
+      const key = `${Math.round(pos.getX(i) * 200)},${Math.round(pos.getY(i) * 200)},${Math.round(pos.getZ(i) * 200)}`;
+      const acc = sumMap.get(key);
+      if (acc) {
+        acc[0] += norm.getX(i);
+        acc[1] += norm.getY(i);
+        acc[2] += norm.getZ(i);
+      } else {
+        sumMap.set(key, [norm.getX(i), norm.getY(i), norm.getZ(i)]);
+      }
+    }
+    for (let i = 0; i < pos.count; i++) {
+      const key = `${Math.round(pos.getX(i) * 200)},${Math.round(pos.getY(i) * 200)},${Math.round(pos.getZ(i) * 200)}`;
+      const acc = sumMap.get(key)!;
+      const alen = Math.hypot(acc[0], acc[1], acc[2]) || 1;
+      const bx = norm.getX(i) * 0.42 + (acc[0] / alen) * 0.58;
+      const by = norm.getY(i) * 0.42 + (acc[1] / alen) * 0.58;
+      const bz = norm.getZ(i) * 0.42 + (acc[2] / alen) * 0.58;
+      const blen = Math.hypot(bx, by, bz) || 1;
+      norm.setXYZ(i, bx / blen, by / blen, bz / blen);
+    }
+    norm.needsUpdate = true;
+    return geo;
+  };
+
   const pedStoneMesh = registerMesh(
     'keyroom_pedestal_stone',
-    mergeGeometryParts(pedStoneParts),
+    mergeGeometryParts([
+      {
+        geometry: buildChiseledBlockGeo(0.78, 1.0, 0.78, 6, 8, 6, 17.3, 0.014, true),
+        matrix: makeTransform(0, 0.5, 0),
+      },
+    ]),
     materials.sandstonePedestal,
     { solidName: 'Pedestal', kind: 'plinth' },
   );
   keyPedestal.add(pedStoneMesh);
 
-  // Recessed bronze pressure-plate mechanism on pedestal top (local y = 1.0)
+  // Flush recessed bronze trigger pin hidden inside pedestal top (no stray shiny rectangle beside the key)
   const mechParts: GeometryPart[] = [
     {
-      geometry: new THREE.BoxGeometry(0.46, 0.018, 0.34),
-      matrix: makeTransform(0, 1.009, 0),
-    },
-    // Two raised cradle bars supporting the key shaft
-    {
-      geometry: new THREE.BoxGeometry(0.03, 0.022, 0.1),
-      matrix: makeTransform(-0.08, 1.022, 0),
-    },
-    {
-      geometry: new THREE.BoxGeometry(0.03, 0.022, 0.1),
-      matrix: makeTransform(0.09, 1.022, 0),
+      geometry: new THREE.BoxGeometry(0.10, 0.004, 0.04),
+      matrix: makeTransform(0, 0.994, 0),
     },
   ];
-  for (const sx of [-0.19, 0.19]) {
-    for (const sz of [-0.13, 0.13]) {
-      mechParts.push({
-        geometry: new THREE.CylinderGeometry(0.014, 0.016, 0.024, 6),
-        matrix: makeTransform(sx, 1.016, sz),
-      });
-    }
-  }
   const pedMechMesh = registerMesh(
     'keyroom_pedestal_mechanism',
     mergeGeometryParts(mechParts),
@@ -555,20 +612,84 @@ export function buildKeyroomGeometry(
   );
   spikedCeiling.add(slabMesh);
 
-  // 45 verdigris-patinated bronze spikes (InstancedMesh = 1 draw call)
+  // Heavy rough-hewn recessed stone monolith block & stepped bevel lip (matches S07's massive stone slab)
+  // Front face at local z = -0.42 (world z = -68.42) so its thick chiselled stone front & side edges
+  // are unmistakably visible in frame inside the dark recessed ceiling cavity.
+  const monolithW = 2.18;
+  const monolithH = 0.64;
+  const monolithD = 1.44;
+  const monolithZ = -1.14;
+  const monolithParts: GeometryPart[] = [
+    // Primary thick hand-hewn sandstone monolith (subtly chiseled, no pasted-on rectangular patches)
+    {
+      geometry: buildChiseledBlockGeo(monolithW, monolithH, monolithD, 8, 4, 6, 41.9, 0.018, false),
+      matrix: makeTransform(0, monolithH * 0.5, monolithZ),
+    },
+    // Slightly inset lower beveled stone lip so the underside edge catches grazing torchlight
+    {
+      geometry: new THREE.BoxGeometry(monolithW - 0.10, 0.05, monolithD - 0.10),
+      matrix: makeTransform(0, -0.015, monolithZ),
+    },
+    // Stepped upper recess collar receding up into the dark ceiling shaft
+    {
+      geometry: new THREE.BoxGeometry(monolithW - 0.22, 0.44, monolithD - 0.22),
+      matrix: makeTransform(0, monolithH + 0.22, monolithZ),
+    },
+  ];
+  const slabMonolithMesh = registerMesh(
+    'keyroom_slab_monolith_dress',
+    mergeGeometryParts(monolithParts),
+    materials.sandstoneSlab,
+    { solidName: 'Heavy recessed ceiling slab monolith', kind: 'ceiling', moves: true },
+  );
+  spikedCeiling.add(slabMonolithMesh);
+
+  // Dark recessed ceiling shaft border framing the heavy stone slab above the room
+  const cavityParts: GeometryPart[] = [
+    // Overhead dark ceiling shaft backing
+    {
+      geometry: new THREE.BoxGeometry(3.8, 0.14, 3.8),
+      matrix: makeTransform(-0.6, -0.18, -68.0),
+    },
+    // Left, right, front, and back shadow beams framing the recessed ceiling cavity
+    {
+      geometry: new THREE.BoxGeometry(0.32, 0.36, 3.6),
+      matrix: makeTransform(-2.44, -0.44, -68.0),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.32, 0.36, 3.6),
+      matrix: makeTransform(1.24, -0.44, -68.0),
+    },
+    {
+      geometry: new THREE.BoxGeometry(3.8, 0.36, 0.38),
+      matrix: makeTransform(-0.6, -0.44, -66.19),
+    },
+    {
+      geometry: new THREE.BoxGeometry(3.8, 0.36, 0.38),
+      matrix: makeTransform(-0.6, -0.44, -69.81),
+    },
+  ];
+  registerMesh(
+    'keyroom_ceiling_cavity',
+    mergeGeometryParts(cavityParts),
+    materials.ceilingCavity,
+    { solidName: 'Recessed ceiling cavity', kind: 'ceiling' },
+  );
+
+  // Dense verdigris-patinated antique bronze spikes (InstancedMesh = 1 draw call)
   const spikeStream = rng.stream('keyroom.spikes');
   const spikeUnitParts: GeometryPart[] = [
     // Flanged upper mounting collar flush with slab underside
     {
       geometry: new THREE.CylinderGeometry(
         KEYROOM_SPIKED_CEILING.spikeCollarRadius,
-        KEYROOM_SPIKED_CEILING.spikeBaseRadius * 1.15,
+        KEYROOM_SPIKED_CEILING.spikeBaseRadius * 1.12,
         KEYROOM_SPIKED_CEILING.spikeCollarHeight,
         tierCfg.spikeRadialSegments,
       ),
       matrix: makeTransform(0, -KEYROOM_SPIKED_CEILING.spikeCollarHeight * 0.5, 0),
     },
-    // Long tapered bronze spike pointing straight down (-y), unit length 1.0 scaled per instance
+    // Long slender tapered bronze spike pointing straight down (-y), unit length 1.0 scaled per instance
     {
       geometry: new THREE.ConeGeometry(
         KEYROOM_SPIKED_CEILING.spikeBaseRadius,
@@ -582,12 +703,12 @@ export function buildKeyroomGeometry(
   const totalSpikes = KEYROOM_SPIKED_CEILING.spikeGridCols * KEYROOM_SPIKED_CEILING.spikeGridRows;
   const spikesInstanced = new THREE.InstancedMesh(
     spikeGeo,
-    materials.verdigrisBronze,
+    materials.spikeBronze,
     totalSpikes,
   );
   spikesInstanced.name = 'keyroom_bronze_spikes';
   tagObject(spikesInstanced, {
-    solidName: 'Bronze spikes under the slab (about 45)',
+    solidName: 'Bronze spikes under the slab',
     kind: 'prop',
     moves: true,
     spikeCount: totalSpikes,
@@ -601,14 +722,14 @@ export function buildKeyroomGeometry(
     const vz = rows > 1 ? r / (rows - 1) - 0.5 : 0;
     for (let c = 0; c < cols; c++) {
       const vx = cols > 1 ? c / (cols - 1) - 0.5 : 0;
-      const jx = spikeStream.range(-0.025, 0.025);
-      const jz = spikeStream.range(-0.025, 0.025);
+      const jx = spikeStream.range(-0.018, 0.018);
+      const jz = spikeStream.range(-0.018, 0.018);
       const len = spikeStream.range(
         KEYROOM_SPIKED_CEILING.spikeMinLength,
         KEYROOM_SPIKED_CEILING.spikeMaxLength,
       );
       const yaw = spikeStream.range(0, Math.PI * 2);
-      const m = makeTransform(vx * fieldW + jx, 0, vz * fieldD + jz, 0, yaw, 0, 1, len, 1);
+      const m = makeTransform(vx * fieldW + jx, -0.02, monolithZ + vz * fieldD + jz, 0, yaw, 0, 1, len, 1);
       spikesInstanced.setMatrixAt(spikeIdx++, m);
     }
   }
@@ -703,13 +824,7 @@ export function buildKeyroomGeometry(
       tierCfg.chainLinkSegments,
     );
   }
-  // Vertical iron guide rods for the two side counterweights
-  for (const wz of [-66.55, -69.68]) {
-    chainParts.push({
-      geometry: new THREE.CylinderGeometry(0.018, 0.018, 3.35, 6),
-      matrix: makeTransform(-2.44, -1.8, wz),
-    });
-  }
+  // (Corner counterweight guide rods removed: they read as stray black vertical poles in the corner.)
   registerMesh(
     'keyroom_chains_iron',
     mergeGeometryParts(chainParts),
@@ -738,25 +853,44 @@ export function buildKeyroomGeometry(
   counterweightsMesh.position.set(0, -2.9, 0);
 
   // ---------------------------------------------------------------------------
-  // 8. Black Grease Spill on Gear Recess Sill
+  // 8. Carved Stone Gear-Recess Sill Ledge & Flush Dark Grease Spill (S07)
   // ---------------------------------------------------------------------------
+  const sillStoneParts: GeometryPart[] = [
+    // Solid rough-hewn sandstone sill slab closing the bottom of the gear recess
+    {
+      geometry: buildChiseledBlockGeo(0.68, 0.16, 1.26, 2, 2, 4, 31.1, 0.009, true),
+      matrix: makeTransform(-2.72, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.0),
+    },
+    // Weathered inset stone front sill lip, jamb blocks & lintel (S07 rough masonry, not protruding picture frame)
+    {
+      geometry: buildChiseledBlockGeo(0.14, 0.16, 1.32, 2, 2, 4, 32.4, 0.009, false),
+      matrix: makeTransform(-2.49, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.0),
+    },
+    {
+      geometry: buildChiseledBlockGeo(0.10, 1.36, 0.12, 2, 4, 2, 33.7, 0.008, false),
+      matrix: makeTransform(-2.51, -2.06, -68.39),
+    },
+    {
+      geometry: buildChiseledBlockGeo(0.11, 1.36, 0.15, 2, 4, 2, 34.9, 0.008, false),
+      matrix: makeTransform(-2.50, -2.06, -69.59),
+    },
+    {
+      geometry: buildChiseledBlockGeo(0.12, 0.16, 1.32, 2, 2, 4, 35.6, 0.009, false),
+      matrix: makeTransform(-2.50, -1.31, -69.0),
+    },
+  ];
+  registerMesh(
+    'keyroom_recess_sill_stone',
+    mergeGeometryParts(sillStoneParts),
+    materials.recessStone,
+    { solidName: 'Stone sill and jamb frame of gear recess', kind: 'wall' },
+  );
+
+  // Feathered smeared oil/grease stain across the gear-recess stone sill (S07 — zero hard oval edge)
   const greaseParts: GeometryPart[] = [
     {
-      geometry: new THREE.BoxGeometry(0.46, 0.012, 0.88),
-      matrix: makeTransform(-2.82, KEYROOM_GEAR_RECESS.sillY + 0.006, -69.0),
-    },
-    {
-      geometry: new THREE.CylinderGeometry(0.14, 0.16, 0.01, 10),
-      matrix: makeTransform(-2.6, KEYROOM_GEAR_RECESS.sillY + 0.008, -68.85),
-    },
-    // Grease drips running down front face of sill
-    {
-      geometry: new THREE.BoxGeometry(0.015, 0.14, 0.06),
-      matrix: makeTransform(-2.48, KEYROOM_GEAR_RECESS.sillY - 0.07, -68.92),
-    },
-    {
-      geometry: new THREE.BoxGeometry(0.015, 0.09, 0.04),
-      matrix: makeTransform(-2.48, KEYROOM_GEAR_RECESS.sillY - 0.045, -69.18),
+      geometry: new THREE.PlaneGeometry(0.46, 0.96),
+      matrix: makeTransform(-2.60, KEYROOM_GEAR_RECESS.sillY + 0.004, -68.96, -Math.PI / 2, 0, 0),
     },
   ];
   registerMesh(
@@ -854,25 +988,25 @@ export function buildKeyroomGeometry(
       ),
     });
 
-    // Dual-layer animated flame cones
-    const coreGeo = createTorchPlumeGeometry(0.038, 0.16);
+    // Dual-layer animated crisp flame plumes seated atop the angled torch head
+    const coreGeo = createTorchPlumeGeometry(0.056, 0.24);
     const coreMesh = registerMesh(
       `keyroom_torch_flame_core_${i}`,
       coreGeo,
       materials.flameCore,
       { solidName: `${t.label} flame core`, kind: 'fire' },
     );
-    coreMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.04, t.flamePos[2]);
+    coreMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.05, t.flamePos[2]);
     flameCoreMeshes.push(coreMesh);
 
-    const outerGeo = createTorchPlumeGeometry(0.068, 0.28);
+    const outerGeo = createTorchPlumeGeometry(0.096, 0.36);
     const outerMesh = registerMesh(
       `keyroom_torch_flame_outer_${i}`,
       outerGeo,
       materials.flameOuter,
       { solidName: `${t.label} flame outer`, kind: 'fire' },
     );
-    outerMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.08, t.flamePos[2]);
+    outerMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.10, t.flamePos[2]);
     flameOuterMeshes.push(outerMesh);
   }
 
@@ -895,19 +1029,10 @@ export function buildKeyroomGeometry(
   const rubbleStream = rng.stream('keyroom.rubble');
   const rubbleParts: GeometryPart[] = [];
 
-  // Low drifted sand ridges tucked along wall bases
+  // Small sand drift tucked at foot of pedestal (straight wall-base bars removed — read as modern baseboards)
   rubbleParts.push({
-    geometry: new THREE.BoxGeometry(0.32, 0.06, 3.6),
-    matrix: makeTransform(-2.42, KEYROOM_BOUNDS.floorLevel + 0.03, -68.0, 0, 0, -0.18),
-  });
-  rubbleParts.push({
-    geometry: new THREE.BoxGeometry(0.3, 0.055, 3.6),
-    matrix: makeTransform(1.24, KEYROOM_BOUNDS.floorLevel + 0.025, -68.0, 0, 0, 0.16),
-  });
-  // Small sand drift at foot of pedestal
-  rubbleParts.push({
-    geometry: new THREE.CylinderGeometry(0.54, 0.68, 0.045, 10),
-    matrix: makeTransform(-0.6, KEYROOM_BOUNDS.floorLevel + 0.022, -68.0),
+    geometry: new THREE.CylinderGeometry(0.50, 0.64, 0.035, 10),
+    matrix: makeTransform(-0.6, KEYROOM_BOUNDS.floorLevel + 0.017, -68.0),
   });
 
   // 28 deterministic sandstone rubble chunks & chips scattered around floor perimeter
@@ -944,27 +1069,32 @@ export function buildKeyroomGeometry(
   );
 
   // ---------------------------------------------------------------------------
-  // 12. Cobwebs (upper-right corner, gear recess, lower-right wall)
+  // 12. Subtle Dusty Corner & Gear-Recess Cobwebs (matches S07)
   // ---------------------------------------------------------------------------
   const webParts: GeometryPart[] = [
-    // Upper-right corner cobweb
+    // Upper-right ceiling corner cobweb
     {
-      geometry: new THREE.PlaneGeometry(0.85, 0.72),
-      matrix: makeTransform(1.06, -0.78, -66.38, 0.25, -Math.PI * 0.25, 0.1),
+      geometry: new THREE.PlaneGeometry(0.72, 0.62),
+      matrix: makeTransform(1.12, -0.78, -66.52, 0.22, -Math.PI * 0.25, 0.1),
     },
-    // Lower-right wall cobweb
+    // Lower-right wall corner cobweb
     {
-      geometry: new THREE.PlaneGeometry(0.75, 0.65),
-      matrix: makeTransform(1.12, -3.18, -66.48, -0.18, -Math.PI * 0.28, 0),
+      geometry: new THREE.PlaneGeometry(0.62, 0.54),
+      matrix: makeTransform(1.16, -3.22, -66.62, -0.18, -Math.PI * 0.28, 0),
     },
-    // Gear recess upper-left & lower-right cobwebs
+    // Gear-recess upper-left & lower-right delicate spiderwebs (S07)
     {
-      geometry: new THREE.PlaneGeometry(0.45, 0.42),
-      matrix: makeTransform(-2.68, -1.48, -69.32, 0.1, Math.PI * 0.35, 0),
+      geometry: new THREE.PlaneGeometry(0.42, 0.38),
+      matrix: makeTransform(-2.54, -1.56, -68.62, 0.08, Math.PI * 0.5, 0.22),
     },
     {
-      geometry: new THREE.PlaneGeometry(0.42, 0.36),
-      matrix: makeTransform(-2.68, -2.54, -68.68, -0.15, Math.PI * 0.42, 0),
+      geometry: new THREE.PlaneGeometry(0.38, 0.34),
+      matrix: makeTransform(-2.54, -2.54, -69.34, -0.06, Math.PI * 0.5, -0.18),
+    },
+    // Far lower-right wall corner cobweb near exit
+    {
+      geometry: new THREE.PlaneGeometry(0.56, 0.48),
+      matrix: makeTransform(1.14, -3.28, -69.48, -0.14, -Math.PI * 0.72, 0),
     },
   ];
   registerMesh(
@@ -1001,6 +1131,34 @@ export function buildKeyroomGeometry(
     { solidName: 'Falling dust sheets and far-door haze', kind: 'effect' },
   );
 
+  // 13b. Lit falling sand & dust curtains pouring off both edges of the heavy slab (2 single non-overlapping cards)
+  const sandCurtainParts: GeometryPart[] = [
+    // Left slab-edge pouring sand curtain
+    {
+      geometry: new THREE.PlaneGeometry(0.76, 2.22),
+      matrix: makeTransform(-1.62, -2.02, -68.42, 0, 0.24, 0),
+    },
+    // Right slab-edge pouring sand curtain catching golden torchlight
+    {
+      geometry: new THREE.PlaneGeometry(0.76, 2.22),
+      matrix: makeTransform(0.46, -2.02, -68.44, 0, -0.26, 0),
+    },
+  ];
+  registerMesh(
+    'keyroom_sand_curtains',
+    mergeGeometryParts(sandCurtainParts),
+    materials.sandCurtain,
+    { solidName: 'Falling sand and dust curtains from slab edges', kind: 'effect' },
+  );
+
+  // 13c. Single-card atmospheric dusty haze & diagonal torchlight shaft veiling the far exit doorway (S07)
+  registerMesh(
+    'keyroom_exit_haze',
+    new THREE.PlaneGeometry(1.65, 2.25),
+    materials.exitHaze,
+    { solidName: 'Far-door atmospheric dust haze and light shafts', kind: 'effect' },
+  ).position.set(0.08, -2.36, -69.42);
+
   // ---------------------------------------------------------------------------
   // 14. Instanced Falling Sand Grains & Drifting Air Motes (animated in update)
   // ---------------------------------------------------------------------------
@@ -1029,7 +1187,7 @@ export function buildKeyroomGeometry(
       baseZ,
       fallSpeed: isFallingSheet ? moteStream.range(0.55, 1.15) : moteStream.range(0.05, 0.16),
       driftPhase: moteStream.range(0, Math.PI * 2),
-      size: moteStream.range(0.008, 0.018),
+      size: moteStream.range(0.0020, 0.0045),
       isFallingSheet,
     });
   }

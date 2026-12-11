@@ -100,13 +100,18 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   for (let i = 0; i < KEYROOM_TORCHES.length; i++) {
     const spec = KEYROOM_TORCHES[i];
     const light = new THREE.PointLight(
-      KEYROOM_TORCH_LIGHT.color,
-      KEYROOM_TORCH_LIGHT.baseIntensity,
-      KEYROOM_TORCH_LIGHT.distance,
-      KEYROOM_TORCH_LIGHT.decay,
+      0xffc272,
+      KEYROOM_TORCH_LIGHT.baseIntensity * 0.92,
+      KEYROOM_TORCH_LIGHT.distance * 0.78,
+      2.0,
     );
     light.name = `${spec.id}_light`;
-    light.position.set(spec.flamePos[0], spec.flamePos[1], spec.flamePos[2]);
+    // Offset light 0.24 m out from the wall normal so it warms the room without blowing out a yellow wall smear behind the flame
+    light.position.set(
+      spec.flamePos[0] + spec.wallNormal[0] * 0.24,
+      spec.flamePos[1] + 0.06,
+      spec.flamePos[2] + spec.wallNormal[2] * 0.24,
+    );
     light.userData = {
       isStandIn: true,
       standin: true,
@@ -120,7 +125,62 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let areTorchesLit = options.torchesLit ?? true;
   let currentCeilingY: number = KEYROOM_SPIKED_CEILING.restUndersideY;
   let lastTime = 0;
+  let blender: BkApplied | null = null;
+  let heroCounterweightWeathered = false;
   const tmpMatrix = new THREE.Matrix4();
+
+  // Darken the pale cream counterweight drum on hero_keyroom_gears_assembly via bone-weighted vertex colors
+  // (leaving gear_large / gear_small bronze gears untouched, 0 extra draw calls / triangles / shader cost).
+  const weatherHeroCounterweightIfMounted = (): void => {
+    if (heroCounterweightWeathered) return;
+    const assembly = group.getObjectByName('hero_keyroom_gears_assembly');
+    if (!assembly) return;
+    let applied = false;
+    assembly.traverse((obj) => {
+      if (!(obj instanceof THREE.SkinnedMesh) || !obj.skeleton) return;
+      const cwBoneIdx = obj.skeleton.bones.findIndex((b) => b.name === 'counterweight_chain');
+      if (cwBoneIdx < 0) return;
+      const geo = obj.geometry;
+      const skinIdx = geo.getAttribute('skinIndex');
+      const skinWgt = geo.getAttribute('skinWeight');
+      const pos = geo.getAttribute('position');
+      if (!skinIdx || !skinWgt || !pos) return;
+
+      const colors = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) {
+        let cwWeight = 0;
+        if (skinIdx.getX(i) === cwBoneIdx) cwWeight += skinWgt.getX(i);
+        if (skinIdx.getY(i) === cwBoneIdx) cwWeight += skinWgt.getY(i);
+        if (skinIdx.getZ(i) === cwBoneIdx) cwWeight += skinWgt.getZ(i);
+        if (skinIdx.getW(i) === cwBoneIdx) cwWeight += skinWgt.getW(i);
+        if (cwWeight > 0.5) {
+          // Dark oily cast-iron / soot-darkened stone instead of bright pale cream
+          colors[i * 3] = 0.22;
+          colors[i * 3 + 1] = 0.19;
+          colors[i * 3 + 2] = 0.16;
+        } else {
+          colors[i * 3] = 1.0;
+          colors[i * 3 + 1] = 1.0;
+          colors[i * 3 + 2] = 1.0;
+        }
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+      if (srcMat instanceof THREE.MeshStandardMaterial) {
+        const cloned = srcMat.clone();
+        cloned.vertexColors = true;
+        cloned.roughness = Math.max(cloned.roughness, 0.88);
+        cloned.needsUpdate = true;
+        clonedShellMaterials.push(cloned);
+        obj.material = cloned;
+      }
+      applied = true;
+    });
+    if (applied) {
+      heroCounterweightWeathered = true;
+    }
+  };
 
   const setCeilingHeight = (y: number): void => {
     const clamped = Math.max(
@@ -168,13 +228,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       coreMesh.scale.set(1.0, scaleY, 1.0);
       coreMesh.position.set(
         spec.flamePos[0] + swayX * 0.5,
-        spec.flamePos[1] + 0.04,
+        spec.flamePos[1] + 0.05,
         spec.flamePos[2] + swayZ * 0.5,
       );
       outerMesh.scale.set(1.0 + (flicker - 1.0) * 0.4, scaleY * 1.05, 1.0 + (flicker - 1.0) * 0.4);
       outerMesh.position.set(
         spec.flamePos[0] + swayX,
-        spec.flamePos[1] + 0.08,
+        spec.flamePos[1] + 0.10,
         spec.flamePos[2] + swayZ,
       );
     }
@@ -184,6 +244,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const update = (t: number): void => {
     lastTime = t;
+    weatherHeroCounterweightIfMounted();
     applyTorchState(t);
 
     if (areTorchesLit) {
@@ -241,6 +302,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const setTorchesLit = (lit: boolean): void => {
     areTorchesLit = lit;
+    materials.sandCurtain.emissiveIntensity = lit ? 0.62 : 0.0;
+    materials.exitHaze.opacity = lit ? 0.64 : 0.0;
     applyTorchState(lastTime);
   };
 
@@ -259,13 +322,131 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   // In the browser the Blender-made shell, doorway frames, pedestal, slab and spikes are put on; any failure
   // leaves the unit as it is. (Gated on window, so the Node tests see the unit as built in code.)
   let disposed = false;
-  let blender: BkApplied | null = null;
+  const clonedShellMaterials: THREE.Material[] = [];
+  const origSpikesMesh = built.meshes.find((m) => m.name === 'keyroom_bronze_spikes') as THREE.InstancedMesh | undefined;
+  const origSpikesGeo = origSpikesMesh?.geometry ?? null;
+  const origSlabMesh = built.meshes.find((m) => m.name === 'keyroom_spiked_slab') as THREE.Mesh | undefined;
+  const origPedestalMesh = built.meshes.find((m) => m.name === 'keyroom_pedestal_stone') as THREE.Mesh | undefined;
+  if (origPedestalMesh) {
+    origPedestalMesh.onBeforeRender = () => {
+      weatherHeroCounterweightIfMounted();
+    };
+  }
+
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
       ? loadBridgeKeyroom()
           .then((loaded) => {
             if (disposed) return false;
             blender = applyKeyroomBlender({ group, meshes: built.meshes }, loaded.keyroom, loaded.material);
+            // Keep our sculpted rough-hewn recessed stone monolith, slender patinated bronze spikes,
+            // and chiselled sandstone monolith pedestal (replacing the smooth plastic-beige Blender pedestal)
+            if (origSlabMesh) {
+              origSlabMesh.visible = false;
+            }
+            if (origSpikesMesh && origSpikesGeo) {
+              origSpikesMesh.geometry = origSpikesGeo;
+              origSpikesMesh.material = materials.spikeBronze;
+            }
+            const bkPedestal = group.getObjectByName('bk_keyroom_pedestal');
+            if (bkPedestal) {
+              bkPedestal.visible = false;
+            }
+            if (origPedestalMesh) {
+              origPedestalMesh.visible = true;
+            }
+            // Replace clean uniform brick-wallpaper on bk_keyroom_shell with rough-hewn chipped ashlar +
+            // world-space torch soot plumes and corner/ceiling/floor grime baked into existing COLOR_0 (0 ms cost).
+            const weatheredBySrc = new Map<THREE.MeshStandardMaterial, THREE.MeshStandardMaterial>();
+            for (const nodeName of ['bk_keyroom_shell', 'bk_keyroom_doorframes']) {
+              const node = group.getObjectByName(nodeName);
+              if (!node) continue;
+              node.traverse((obj) => {
+                if (!(obj instanceof THREE.Mesh) || !obj.material) return;
+                const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+                if (srcMat instanceof THREE.MeshStandardMaterial) {
+                  let weathered = weatheredBySrc.get(srcMat);
+                  if (!weathered) {
+                    weathered = srcMat.clone();
+                    if (nodeName === 'bk_keyroom_shell' && srcMat.name === 'bk_sandstone_blocks') {
+                      weathered.map = atlas.shellAshlarMap;
+                      weathered.normalMap = atlas.shellAshlarNormal;
+                      weathered.normalScale = new THREE.Vector2(0.95, 0.95);
+                      weathered.color.setHex(0xb8aea0);
+                    } else if (srcMat.name === 'bk_sandstone_slab') {
+                      weathered.map = atlas.frameStoneMap;
+                      weathered.normalMap = atlas.frameStoneNormal;
+                      weathered.normalScale = new THREE.Vector2(0.9, 0.9);
+                      weathered.color.setHex(0x9e9282);
+                    } else {
+                      weathered.color.setHex(0x766d60);
+                    }
+                    weathered.roughness = 0.98;
+                    weathered.metalness = 0.0;
+                    weathered.needsUpdate = true;
+                    weatheredBySrc.set(srcMat, weathered);
+                    clonedShellMaterials.push(weathered);
+                  }
+                  obj.material = weathered;
+                }
+                if (nodeName === 'bk_keyroom_shell' && obj.geometry instanceof THREE.BufferGeometry) {
+                  const pos = obj.geometry.getAttribute('position');
+                  const origCol = obj.geometry.getAttribute('color');
+                  if (pos && origCol) {
+                    const col = origCol.clone();
+                    const [xMin, , zMin] = KEYROOM_BOUNDS.min;
+                    const [xMax, , zMax] = KEYROOM_BOUNDS.max;
+                    const floorY = KEYROOM_BOUNDS.floorLevel;
+                    const ceilingY = KEYROOM_BOUNDS.fixedCeilingUnderside;
+                    for (let i = 0; i < pos.count; i++) {
+                      const vx = pos.getX(i);
+                      const vy = pos.getY(i);
+                      const vz = pos.getZ(i);
+
+                      // Vertical room corner grime, ceiling shadow, and floor-to-wall / pedestal-base contact shadow
+                      const dxWall = Math.min(Math.abs(vx - xMin), Math.abs(vx - xMax));
+                      const dzWall = Math.min(Math.abs(vz - zMin), Math.abs(vz - zMax));
+                      const cornerProx = Math.max(0, 1 - dxWall / 0.85) * Math.max(0, 1 - dzWall / 0.85);
+                      const ceilProx = Math.max(0, 1 - Math.abs(vy - ceilingY) / 0.65);
+                      const floorProx = Math.max(0, 1 - Math.abs(vy - floorY) / 0.58);
+                      const wallEdgeProx = Math.max(
+                        Math.max(0, 1 - dxWall / 0.68),
+                        Math.max(0, 1 - dzWall / 0.68),
+                      );
+                      const floorWallContact = floorProx * wallEdgeProx;
+
+                      const pdx = Math.max(0, Math.abs(vx - KEYROOM_PEDESTAL.center[0]) - KEYROOM_PEDESTAL.size[0] * 0.5);
+                      const pdz = Math.max(0, Math.abs(vz - KEYROOM_PEDESTAL.center[2]) - KEYROOM_PEDESTAL.size[2] * 0.5);
+                      const pedFloorContact = floorProx * Math.max(0, 1 - Math.hypot(pdx, pdz) / 0.68);
+
+                      let shade = (1.0 - cornerProx * 0.34 - ceilProx * 0.24)
+                        * (1.0 - floorWallContact * 0.62)
+                        * (1.0 - pedFloorContact * 0.54);
+
+                      // Charcoal soot plumes rising directly above each wall torch sconce
+                      for (let t = 0; t < KEYROOM_TORCHES.length; t++) {
+                        const tf = KEYROOM_TORCHES[t].flamePos;
+                        const dy = vy - tf[1];
+                        if (dy > 0.05 && dy < 1.85) {
+                          const horizDist = Math.hypot(vx - tf[0], vz - tf[2]);
+                          const plumeW = 0.36 + dy * 0.28;
+                          if (horizDist < plumeW) {
+                            const hFalloff = 1 - horizDist / plumeW;
+                            const vRise = Math.min(1, dy / 0.32) * Math.max(0, 1 - (dy - 0.32) / 1.53);
+                            shade *= 1.0 - 0.56 * hFalloff * hFalloff * vRise;
+                          }
+                        }
+                      }
+
+                      shade = Math.max(0.18, Math.min(1.0, shade));
+                      col.setXYZ(i, origCol.getX(i) * shade, origCol.getY(i) * shade, origCol.getZ(i) * shade);
+                    }
+                    col.needsUpdate = true;
+                    obj.geometry.setAttribute('color', col);
+                  }
+                }
+              });
+            }
             return true;
           })
           .catch((err) => {
@@ -278,6 +459,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     disposed = true;
     blender?.undo();
     blender = null;
+    for (const m of clonedShellMaterials) m.dispose();
+    clonedShellMaterials.length = 0;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();

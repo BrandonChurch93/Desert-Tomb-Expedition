@@ -12,9 +12,12 @@ export interface KeyroomMaterials {
   readonly sandstoneWall: THREE.MeshStandardMaterial;
   readonly sandstoneSlab: THREE.MeshStandardMaterial;
   readonly sandstonePedestal: THREE.MeshStandardMaterial;
+  readonly recessStone: THREE.MeshStandardMaterial;
   readonly fixedCeiling: THREE.MeshStandardMaterial;
+  readonly ceilingCavity: THREE.MeshStandardMaterial;
   readonly dropDoor: THREE.MeshStandardMaterial;
   readonly verdigrisBronze: THREE.MeshStandardMaterial;
+  readonly spikeBronze: THREE.MeshStandardMaterial;
   readonly keyBronze: THREE.MeshStandardMaterial;
   readonly forgedIron: THREE.MeshStandardMaterial;
   readonly blackGrease: THREE.MeshStandardMaterial;
@@ -22,6 +25,8 @@ export interface KeyroomMaterials {
   readonly rubbleAndSand: THREE.MeshStandardMaterial;
   readonly cobweb: THREE.MeshStandardMaterial;
   readonly dustSheet: THREE.MeshBasicMaterial;
+  readonly sandCurtain: THREE.MeshLambertMaterial;
+  readonly exitHaze: THREE.MeshBasicMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly flameCore: THREE.ShaderMaterial;
   readonly flameOuter: THREE.ShaderMaterial;
@@ -51,24 +56,29 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   const sandstoneSlab = new THREE.MeshStandardMaterial({
     name: 'keyroom_sandstone_slab',
-    map: atlas.sandstoneBlock.map,
-    roughnessMap: atlas.sandstoneBlock.roughnessMap,
-    bumpMap: atlas.sandstoneBlock.bumpMap,
-    bumpScale: 0.07,
-    color: 0xd9c6ab,
-    roughness: 0.92,
-    metalness: 0.02,
+    map: atlas.roughMonolith.map,
+    roughnessMap: atlas.roughMonolith.roughnessMap,
+    color: 0xe6d6bc,
+    roughness: 0.94,
+    metalness: 0.01,
   });
 
   const sandstonePedestal = new THREE.MeshStandardMaterial({
     name: 'keyroom_sandstone_pedestal',
-    map: atlas.sandstoneBlock.map,
-    roughnessMap: atlas.sandstoneBlock.roughnessMap,
-    bumpMap: atlas.sandstoneBlock.bumpMap,
-    bumpScale: 0.06,
-    color: 0xe2cfb4,
-    roughness: 0.9,
-    metalness: 0.02,
+    map: atlas.roughMonolith.map,
+    roughnessMap: atlas.roughMonolith.roughnessMap,
+    color: 0xecdec6,
+    roughness: 0.94,
+    metalness: 0.01,
+  });
+
+  const recessStone = new THREE.MeshStandardMaterial({
+    name: 'keyroom_recess_stone',
+    map: atlas.roughMonolith.map,
+    roughnessMap: atlas.roughMonolith.roughnessMap,
+    color: 0x7e6f5b,
+    roughness: 0.96,
+    metalness: 0.01,
   });
 
   const fixedCeiling = new THREE.MeshStandardMaterial({
@@ -80,6 +90,13 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     color: 0x5c4c3a,
     roughness: 0.95,
     metalness: 0.02,
+  });
+
+  const ceilingCavity = new THREE.MeshStandardMaterial({
+    name: 'keyroom_ceiling_cavity',
+    color: 0x1b1510,
+    roughness: 0.99,
+    metalness: 0.0,
   });
 
   const dropDoor = new THREE.MeshStandardMaterial({
@@ -98,9 +115,19 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     map: atlas.verdigrisBronze.map,
     roughnessMap: atlas.verdigrisBronze.roughnessMap,
     bumpMap: atlas.verdigrisBronze.bumpMap,
-    bumpScale: 0.032,
-    roughness: 0.42,
-    metalness: 0.78,
+    bumpScale: 0.028,
+    color: 0xeae4cc,
+    roughness: 0.44,
+    metalness: 0.32,
+  });
+
+  const spikeBronze = new THREE.MeshStandardMaterial({
+    name: 'keyroom_spike_bronze',
+    map: atlas.verdigrisBronze.map,
+    roughnessMap: atlas.verdigrisBronze.roughnessMap,
+    color: 0x6f9e7f,
+    roughness: 0.44,
+    metalness: 0.54,
   });
 
   const keyBronze = new THREE.MeshStandardMaterial({
@@ -126,9 +153,14 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   const blackGrease = new THREE.MeshStandardMaterial({
     name: 'keyroom_black_grease',
-    color: 0x100f0e,
-    roughness: 0.16,
-    metalness: 0.08,
+    map: atlas.oilStain,
+    color: 0xffffff,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    roughness: 0.22,
+    metalness: 0.06,
   });
 
   const torchWood = new THREE.MeshStandardMaterial({
@@ -143,8 +175,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   const rubbleAndSand = new THREE.MeshStandardMaterial({
     name: 'keyroom_rubble_and_sand',
-    color: 0xc2a274,
-    roughness: 0.94,
+    color: 0x6f5b44,
+    roughness: 0.96,
     metalness: 0.0,
   });
 
@@ -152,11 +184,11 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const cobweb = threadCobwebMaterial(
     new THREE.MeshStandardMaterial({
       name: 'keyroom_cobweb',
-      color: 0xcdc4b4,
-      roughness: 0.95,
+      color: 0x9e8f77,
+      roughness: 0.96,
       metalness: 0.0,
       transparent: true,
-      opacity: 0.26,
+      opacity: 0.14,
       side: THREE.DoubleSide,
       depthWrite: false,
     }),
@@ -174,12 +206,37 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     }),
   );
 
+  // Lit falling sand & dust curtains pouring off both edges of the heavy spiked slab (S07)
+  const sandCurtain = new THREE.MeshLambertMaterial({
+    name: 'keyroom_sand_curtain',
+    map: atlas.sandCurtain,
+    color: 0xe8d5b0,
+    emissive: new THREE.Color(0x9c7f52),
+    emissiveIntensity: 0.62,
+    transparent: true,
+    opacity: 0.72,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  // Atmospheric dusty haze & diagonal torchlight shafts veiling the far exit doorway (S07)
+  const exitHaze = new THREE.MeshBasicMaterial({
+    name: 'keyroom_exit_haze',
+    map: atlas.exitHaze,
+    color: 0xe6c896,
+    transparent: true,
+    opacity: 0.64,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'keyroom_dust_mote',
-      color: 0xf2d6a2,
+      color: 0xe8cc98,
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.36,
       depthWrite: false,
     }),
   );
@@ -192,9 +249,12 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     sandstoneWall,
     sandstoneSlab,
     sandstonePedestal,
+    recessStone,
     fixedCeiling,
+    ceilingCavity,
     dropDoor,
     verdigrisBronze,
+    spikeBronze,
     keyBronze,
     forgedIron,
     blackGrease,
@@ -202,6 +262,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     rubbleAndSand,
     cobweb,
     dustSheet,
+    sandCurtain,
+    exitHaze,
     dustMote,
     flameCore,
     flameOuter,
@@ -212,9 +274,12 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     sandstoneWall,
     sandstoneSlab,
     sandstonePedestal,
+    recessStone,
     fixedCeiling,
+    ceilingCavity,
     dropDoor,
     verdigrisBronze,
+    spikeBronze,
     keyBronze,
     forgedIron,
     blackGrease,
@@ -222,6 +287,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     rubbleAndSand,
     cobweb,
     dustSheet,
+    sandCurtain,
+    exitHaze,
     dustMote,
     flameCore,
     flameOuter,
