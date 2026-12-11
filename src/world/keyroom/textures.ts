@@ -549,27 +549,27 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       // Crisp pinpoint limestone pitting (no giant dimples)
       const pitDip = pitNoise < 0.13 ? (0.13 - pitNoise) * 2.0 : 0;
 
-      // Dusty desert limestone palette matching S07 (mix of warm ochre-sand and cooler weathered grey-taupe blocks)
-      let r = 158 + blockTone * 92 + blockWarm * 54 - blockCoolDust * 28 + (broad - 0.5) * 28 + (strata - 0.5) * 20 + (sandGrain - 0.5) * 18 + (microGrit - 0.5) * 14 - pitDip * 42;
-      let g = 140 + blockTone * 80 + blockWarm * 18 - blockCoolDust * 14 + (broad - 0.5) * 24 + (strata - 0.5) * 17 + (sandGrain - 0.5) * 16 + (microGrit - 0.5) * 12 - pitDip * 36;
-      let b = 115 + blockTone * 64 - blockWarm * 36 + blockCoolDust * 24 + (broad - 0.5) * 20 + (strata - 0.5) * 14 + (sandGrain - 0.5) * 13 + (microGrit - 0.5) * 10 - pitDip * 28;
+      // Sun-bleached dusty desert limestone palette matching S07 (paler chalky tan & weathered warm-grey blocks, harmonized with slab/pedestal)
+      let r = 164 + blockTone * 84 + blockWarm * 38 - blockCoolDust * 24 + (broad - 0.5) * 26 + (strata - 0.5) * 18 + (sandGrain - 0.5) * 16 + (microGrit - 0.5) * 12 - pitDip * 36;
+      let g = 155 + blockTone * 78 + blockWarm * 16 - blockCoolDust * 14 + (broad - 0.5) * 24 + (strata - 0.5) * 16 + (sandGrain - 0.5) * 15 + (microGrit - 0.5) * 11 - pitDip * 32;
+      let b = 140 + blockTone * 68 - blockWarm * 22 + blockCoolDust * 18 + (broad - 0.5) * 20 + (strata - 0.5) * 14 + (sandGrain - 0.5) * 13 + (microGrit - 0.5) * 10 - pitDip * 26;
 
-      let height = 0.72 + blockRelief + (broad - 0.5) * 0.09 + (strata - 0.5) * 0.08 + (sandGrain - 0.5) * 0.08 + (microGrit - 0.5) * 0.06 - pitDip * 0.28;
+      let height = 0.72 + blockRelief + (broad - 0.5) * 0.08 + (strata - 0.5) * 0.07 + (sandGrain - 0.5) * 0.07 + (microGrit - 0.5) * 0.05 - pitDip * 0.24;
 
       if (isMortar) {
-        // Soft dust-filled recessed limestone mortar (never harsh black outlines)
-        const mortarSand = strata * 26 + broad * 16;
-        r = 98 + mortarSand;
-        g = 88 + mortarSand * 0.88;
-        b = 73 + mortarSand * 0.76;
-        height = 0.36 + sandGrain * 0.08;
+        // Shallow dust-packed pale limestone mortar (eliminates heavy dark grid outlines)
+        const mortarSand = strata * 24 + broad * 16;
+        r = 122 + mortarSand;
+        g = 115 + mortarSand * 0.92;
+        b = 103 + mortarSand * 0.84;
+        height = 0.48 + sandGrain * 0.08;
       } else if (bevelMask < 1) {
         // Gently weathered stone edge meeting the dusty mortar
-        const bevelShade = 0.86 + 0.14 * Math.pow(bevelMask, 0.72);
+        const bevelShade = 0.90 + 0.10 * Math.pow(bevelMask, 0.72);
         r *= bevelShade;
         g *= bevelShade;
         b *= bevelShade;
-        height = 0.48 + (height - 0.48) * Math.pow(bevelMask, 0.58);
+        height = 0.56 + (height - 0.56) * Math.pow(bevelMask, 0.58);
       }
 
       const px = y * ashlarSize + x;
@@ -583,7 +583,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
   }
 
   // Wrapped 3x3 Sobel tangent-space normal map from ashlarHeight
-  const normalStrength = 1.32;
+  const normalStrength = 0.96;
   for (let y = 0; y < ashlarSize; y++) {
     const ym = (y - 1 + ashlarSize) % ashlarSize;
     const yp = (y + 1) % ashlarSize;

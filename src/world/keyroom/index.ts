@@ -458,13 +458,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                     if (nodeName === 'bk_keyroom_shell' && srcMat.name === 'bk_sandstone_blocks') {
                       weathered.map = atlas.shellAshlarMap;
                       weathered.normalMap = atlas.shellAshlarNormal;
-                      weathered.normalScale = new THREE.Vector2(0.95, 0.95);
-                      weathered.color.setHex(0xb8aea0);
+                      weathered.normalScale = new THREE.Vector2(0.78, 0.78);
+                      weathered.color.setHex(0xc8c2b8);
                     } else if (srcMat.name === 'bk_sandstone_slab') {
                       weathered.map = atlas.frameStoneMap;
                       weathered.normalMap = atlas.frameStoneNormal;
-                      weathered.normalScale = new THREE.Vector2(0.9, 0.9);
-                      weathered.color.setHex(0x9e9282);
+                      weathered.normalScale = new THREE.Vector2(0.85, 0.85);
+                      weathered.color.setHex(0xb4ada2);
                     } else {
                       weathered.color.setHex(0x766d60);
                     }
