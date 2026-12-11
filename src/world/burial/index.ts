@@ -219,15 +219,41 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     }
   };
 
+  // Soft neutral-cool overhead reveal key light inside the open sarcophagus (S11):
+  // zero when the lid is closed so chamber/gallery views are untouched; ramps smoothly with lid slide
+  // so the cobalt lapis headdress tiles, burnished gold face, antique collar, beige linen, and dusty granite read true.
+  const sarcophagusRevealLight = new THREE.PointLight(0xd8e2f8, 0, 2.4, 2.0);
+  sarcophagusRevealLight.name = 'burial_sarcophagus_reveal_key';
+  sarcophagusRevealLight.position.set(-0.18, -1.86, -110.90);
+  sarcophagusRevealLight.visible = false;
+  group.add(sarcophagusRevealLight);
+
+  let lidSlideFrac = 0;
+  let loadedMask: LoadedBurialMask | null = null;
+  let loadedMummy: LoadedBurialMummyProps | null = null;
+  const syncSarcophagusInteriorVisibility = (): void => {
+    const open = lidSlideFrac > 0.001;
+    sarcophagusRevealLight.visible = open;
+    sarcophagusRevealLight.intensity = lidSlideFrac * 1.85;
+    if (loadedMummy) loadedMummy.mummy.root.visible = open;
+    if (loadedMask) loadedMask.root.visible = open;
+    const adornments = group.getObjectByName('burial_mummy_garlands_and_beads');
+    if (adornments) adornments.visible = open;
+    const neck = group.getObjectByName('burial_mask_gold_neck');
+    if (neck) neck.visible = open;
+  };
+
   /** Slides the heavy granite sarcophagus lid horizontally along +x (never falls). */
   const setLidSlide = (frac: number): void => {
     const clamped = Math.max(0, Math.min(1, frac));
+    lidSlideFrac = clamped;
     built.sarcophagusLid.position.set(
       BURIAL_SARCOPHAGUS.lidRestCentre[0] + clamped * BURIAL_SARCOPHAGUS.lidMaxSlideX,
       BURIAL_SARCOPHAGUS.lidRestCentre[1],
       BURIAL_SARCOPHAGUS.lidRestCentre[2],
     );
     built.sarcophagusLid.rotation.set(0, 0, 0);
+    syncSarcophagusInteriorVisibility();
   };
 
   /** Detaches/hides the resting hero gold burial mask when picked up by the walker. */
@@ -288,7 +314,6 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   // The in-work mask model (public/assets/burial/mask/) replaces the stand-in's meshes in the browser only;
   // tests and other non-browser runs keep the stand-in built in code.
-  let loadedMask: LoadedBurialMask | null = null;
   const maskReady: Promise<LoadedBurialMask | null> =
     typeof window !== 'undefined'
       ? loadBurialMask(built.maskGroup)
@@ -298,6 +323,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               return null;
             }
             loadedMask = loaded;
+            syncSarcophagusInteriorVisibility();
             return loaded;
           })
           .catch((err) => {
@@ -308,7 +334,6 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   // The in-work wrapped body and offering mounds (public/assets/burial/mummy/) take the place of their stand-ins in the
   // browser only; tests and other non-browser runs keep the stand-ins built in code.
-  let loadedMummy: LoadedBurialMummyProps | null = null;
   const mummyReady: Promise<LoadedBurialMummyProps | null> =
     typeof window !== 'undefined'
       ? loadBurialMummyProps(group)
@@ -318,6 +343,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               return null;
             }
             loadedMummy = loaded;
+            syncSarcophagusInteriorVisibility();
             return loaded;
           })
           .catch((err) => {

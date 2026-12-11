@@ -175,8 +175,8 @@ export const RAMP_S03_FOG = { color: 0x1a140c, density: 0.012 } as const;
 /** Phase 4 test view of the burial chamber: the camera of S10 in world/layout.json (area 8, picture P10). */
 export const BURIAL_TEST_VIEW = 'burial.test' as const;
 export const BURIAL_TEST_CAMERA = {
-  p: [-0.01, -0.416, -102.839] as readonly [number, number, number],
-  lookAt: [0.035, -2.619, -112.593] as readonly [number, number, number],
+  p: [0.0, -1.85, -105.5] as readonly [number, number, number],
+  lookAt: [0.0, -2.05, -112.5] as readonly [number, number, number],
   vfovDeg: 43.94,
 } as const;
 

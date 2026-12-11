@@ -93,33 +93,33 @@
       "sha256": "18491de7f66f491a147a82fc31909803001b0169b8d0170a5c1bcd4a0ab2a798"
     },
     "treasure_piles_albedo.png": {
-      "bytes": 3404705,
-      "sha256": "a69c2290aed007e33b9619972808f7500e2fea6502132289e89ff7f1192c74a7"
+      "bytes": 3664136,
+      "sha256": "28c6fd0a1b6b3c905e5064ef1eec5bd045fd44ec97c17dfe703d120c23ac9269"
     },
     "treasure_piles_normal.png": {
-      "bytes": 2070767,
-      "sha256": "8120218c832fa64e4d47b2139bbbf196e25f8f81003f9efaa476c3b0d9648628"
+      "bytes": 7703277,
+      "sha256": "e2794253e44e98a3b3e260ee5b751fd2a0bcb9e02ac859001b199b5334756f8e"
     },
     "treasure_piles_orm.png": {
-      "bytes": 2798579,
-      "sha256": "d5fe27e5a046781c7fee320da6bd852ce94965cbba352a8712e4cd1e209e4931"
+      "bytes": 4325024,
+      "sha256": "b33cd16c81ae90fa2ebffa19ebfa2eba3484495882f2146c019a0f737f57c326"
     },
     "mummy.glb": {
       "bytes": 324984,
       "sha256": "b2ec1a390b85dd4ddadddbfe88e7941137739f06ad0f11221d899c2c33bbfdb7"
     },
     "mummy_albedo.png": {
-      "bytes": 4276816,
-      "sha256": "0f473cba189067f1c699fa6784f249d72e87a9f72b6d39724efef271de495535"
+      "bytes": 3853792,
+      "sha256": "4d7e02d7ce5c28137f680e1ee7ddf5131e0903599834df6b1ad10c0c482cd8c8"
     },
     "mummy_normal.png": {
-      "bytes": 5023501,
-      "sha256": "9b595a9ca4efa3ac67b976029359a1122744fc80c2abf1906ef983d177fdc1a5"
+      "bytes": 7513907,
+      "sha256": "57c0fb7a3ebec264aeed031dfef45e62c6db50a93fad99b4eb65cc21f6a68202"
     },
     "mummy_orm.png": {
-      "bytes": 1698306,
-      "sha256": "4089eda5a97408eb5fba4b7ae9ccc838b5bbc3bc52921b977184ec7f72cad7f7"
+      "bytes": 3324697,
+      "sha256": "ed43ba8174d3d4400197d65504889e26e3409f471d729bb4b41ac53e7c3128f2"
     }
   },
-  "totalBytes": 19876466
+  "totalBytes": 30988625
 }

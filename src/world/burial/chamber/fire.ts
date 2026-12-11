@@ -21,19 +21,18 @@ export interface BurialTrenchFireRow {
 
 /** The three fires of the layout: the channel along the back wall and the two short troughs by the step. */
 export const BURIAL_TRENCH_FIRE_ROWS: readonly BurialTrenchFireRow[] = [
-  { id: 'back', from: [-2.95, -3.19, -112.25], to: [2.95, -3.19, -112.25], perMetre: 10, height: [0.42, 0.78], radius: [0.085, 0.135] },
-  { id: 'left', from: [-0.812, -3.19, -107.38], to: [-0.812, -3.19, -105.62], perMetre: 11, height: [0.36, 0.64], radius: [0.07, 0.11] },
-  { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 11, height: [0.36, 0.64], radius: [0.07, 0.11] },
+  { id: 'back', from: [-2.95, -3.19, -112.25], to: [2.95, -3.19, -112.25], perMetre: 11, height: [0.56, 0.84], radius: [0.105, 0.165] },
+  { id: 'left', from: [-0.812, -3.19, -107.38], to: [-0.812, -3.19, -105.62], perMetre: 11, height: [0.38, 0.66], radius: [0.072, 0.112] },
+  { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 11, height: [0.38, 0.66], radius: [0.072, 0.112] },
 ];
 
-/** CHOSEN: the haze sheets' heights (under the ceiling at +0.7) and their greatest strength. */
+/** CHOSEN: the haze sheet's height (under the ceiling at +0.7) and its greatest strength (1 sheet keeps overdraw low). */
 export const BURIAL_HAZE_LEVELS: readonly { readonly y: number; readonly strength: number }[] = [
-  { y: 0.32, strength: 0.38 },
-  { y: -0.12, strength: 0.24 },
+  { y: 0.26, strength: 0.26 },
 ];
 
 /** A sculpted tongue one metre high and one metre in greatest radius (scaled per tongue); never a flat card. */
-function createTongueGeometry(radialSegs = 9, heightSegs = 10): THREE.BufferGeometry {
+function createTongueGeometry(radialSegs = 7, heightSegs = 8): THREE.BufferGeometry {
   const geo = new THREE.CylinderGeometry(0.002, 0.002, 1, radialSegs, heightSegs, true);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
@@ -148,11 +147,52 @@ const HAZE_FRAG = /* glsl */ `
     vec2 c = (vUv - 0.5) * 2.0;
     float r = length(c);
     float fall = 1.0 - smoothstep(0.15, 0.92, r);
-    float drift = 0.78 + 0.14 * sin(c.x * 3.1 + uPhase * 0.11) * cos(c.y * 2.3 - uPhase * 0.07)
-                + 0.08 * sin((c.x + c.y) * 5.3 + uPhase * 0.05);
-    float alpha = fall * fall * drift * uStrength;
-    if (alpha < 0.003) discard;
-    gl_FragColor = vec4(uColor, alpha);
+    float w1 = sin(c.x * 4.2 + uPhase * 0.11 + cos(c.y * 3.1)) * cos(c.y * 3.5 - uPhase * 0.07);
+    float w2 = sin((c.x * 8.4 - c.y * 6.2) + uPhase * 0.09) * 0.52;
+    float w3 = cos((c.x * 13.0 + c.y * 11.0) - uPhase * 0.06) * 0.25;
+    float billow = smoothstep(-0.30, 0.95, 0.42 + 0.42 * w1 + 0.30 * w2 + 0.18 * w3);
+    // Soft translucent smoky twilight mist so the starry blue vault clearly shines through (S10)
+    float zenith = 1.0 - smoothstep(0.0, 0.78, r);
+    vec3 mistCol = mix(uColor, vec3(0.28, 0.34, 0.46), zenith * 0.62);
+    float alpha = fall * fall * billow * uStrength;
+    if (alpha < 0.005) discard;
+    gl_FragColor = vec4(mistCol, alpha);
+  }
+`;
+
+const SMOKE_VEIL_FRAG = /* glsl */ `
+  uniform float uPhase;
+  uniform float uStrength;
+  varying vec2 vUv;
+  void main() {
+    vec2 c = (vUv - 0.5) * 2.0;
+    // Cubic edge feathering reaching 0.0 well inside all four borders -> zero visible card edge
+    float ex = 1.0 - smoothstep(0.16, 0.94, abs(c.x));
+    float ey = smoothstep(0.04, 0.24, vUv.y) * (1.0 - smoothstep(0.72, 0.96, vUv.y));
+    float fall = ex * ex * ey;
+    if (fall < 0.004) discard;
+
+    float t = uPhase * 0.14;
+    float px = vUv.x * 8.2;
+    float py = vUv.y * 4.8 - t * 0.35;
+    // Multi-frequency swirling wispy dark smoke tendrils with open gaps showing the starry vault
+    float n1 = sin(px * 1.55 + cos(py * 2.1 + 0.8)) * cos(py * 1.45 - sin(px * 0.95));
+    float n2 = sin(px * 3.6 - py * 3.1 + t * 0.45) * 0.54;
+    float n3 = cos(px * 6.9 + py * 5.8 - t * 0.30) * 0.28;
+    float billow = smoothstep(-0.18, 0.96, 0.36 + 0.46 * n1 + 0.34 * n2 + 0.20 * n3);
+
+    // Dark smoky soot rising from the rear fire into soft translucent misty slate-gray haze (S10)
+    float upper = smoothstep(0.16, 0.65, vUv.y);
+    float centerMist = (1.0 - smoothstep(0.0, 0.85, abs(c.x))) * smoothstep(0.35, 0.90, vUv.y);
+    vec3 warmSoot = vec3(0.32, 0.18, 0.09);
+    vec3 darkSmoke = vec3(0.16, 0.19, 0.26);
+    vec3 softMist = vec3(0.36, 0.41, 0.50);
+    vec3 col = mix(warmSoot, darkSmoke, upper);
+    col = mix(col, softMist, centerMist * 0.52);
+
+    float alpha = fall * billow * uStrength * (0.78 + 0.32 * centerMist);
+    if (alpha < 0.004) discard;
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.42));
   }
 `;
 
@@ -244,10 +284,12 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     mesh.userData = { kind: 'fire', unit: 'burial', areaId: '8', lightGroup: 'fires', isStandIn: false, standin: false };
     tongues.forEach((t, i) => {
       q.setFromAxisAngle(up, t.turn);
+      const isBackRow = t.position[2] < -111.5;
+      const rowHeightBoost = isBackRow ? 1.48 : 1.05;
       m4.compose(
         new THREE.Vector3(t.position[0], t.position[1], t.position[2]),
         q,
-        new THREE.Vector3(t.radius * layer.scale, t.height * layer.heightScale, t.radius * layer.scale),
+        new THREE.Vector3(t.radius * layer.scale, t.height * layer.heightScale * rowHeightBoost, t.radius * layer.scale),
       );
       mesh.setMatrixAt(i, m4);
     });
@@ -256,8 +298,8 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     group.add(mesh);
   }
 
-  // soft haze under the ceiling (in place of the staging's flat smoke sheets)
-  const hazeGeometry = new THREE.PlaneGeometry(6.1, 7.3);
+  // soft translucent haze under the ceiling (smaller footprint reduces overdraw)
+  const hazeGeometry = new THREE.PlaneGeometry(5.2, 5.8);
   hazeGeometry.rotateX(Math.PI / 2); // level, facing down
   const hazeMaterials: THREE.ShaderMaterial[] = [];
   for (const level of BURIAL_HAZE_LEVELS) {
@@ -267,11 +309,11 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
       uniforms: {
         uPhase: { value: 0 },
         uStrength: { value: level.strength },
-        uColor: { value: new THREE.Color(0.16, 0.172, 0.21) },
+        uColor: { value: new THREE.Color(0.14, 0.18, 0.28) },
       },
       transparent: true,
       depthWrite: false,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
     });
     hazeMaterials.push(mat);
     const mesh = new THREE.Mesh(hazeGeometry, mat);
@@ -281,6 +323,27 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     mesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
     group.add(mesh);
   }
+
+  // Single compact translucent wispy smoke veil across the upper rear vault (S10 dark smoky mist, smaller overdraw)
+  const veilGeometry = new THREE.PlaneGeometry(4.9, 2.05);
+  const veilMat = new THREE.ShaderMaterial({
+    vertexShader: HAZE_VERT,
+    fragmentShader: SMOKE_VEIL_FRAG,
+    uniforms: {
+      uPhase: { value: 0 },
+      uStrength: { value: 0.36 },
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.FrontSide,
+  });
+  const veilMaterials: THREE.ShaderMaterial[] = [veilMat];
+  const veilMesh = new THREE.Mesh(veilGeometry, veilMat);
+  veilMesh.name = 'burial_chamber_smoke_veil';
+  veilMesh.position.set(0, -0.58, -111.78);
+  veilMesh.renderOrder = 5;
+  veilMesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+  group.add(veilMesh);
 
   let lit = true;
   return {
@@ -295,12 +358,15 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
       if (!lit) return;
       for (const m of materials) m.uniforms.uPhase.value = timeS * 3.1;
       for (const m of hazeMaterials) m.uniforms.uPhase.value = timeS;
+      for (const m of veilMaterials) m.uniforms.uPhase.value = timeS;
     },
     dispose(): void {
       geometry.dispose();
       hazeGeometry.dispose();
+      veilGeometry.dispose();
       for (const m of materials) m.dispose();
       for (const m of hazeMaterials) m.dispose();
+      for (const m of veilMaterials) m.dispose();
     },
   };
 }

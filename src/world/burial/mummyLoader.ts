@@ -234,10 +234,19 @@ async function loadBurialProp(id: BurialPropId, burialGroup: THREE.Object3D, bas
     mesh.geometry.computeBoundingBox();
     mesh.geometry.computeBoundingSphere();
   }
+  const extraDisposables: Array<{ dispose(): void }> = [];
+  if (id === 'mummy') {
+    root.updateMatrixWorld(true);
+    const adornments = createMummyGarlandsAndNecklaces(material, extraDisposables, root, meshes);
+    root.add(adornments);
+  }
   const dispose = (): void => {
     burialGroup.remove(root);
     for (const mesh of meshes) {
       mesh.geometry.dispose();
+    }
+    for (const d of extraDisposables) {
+      d.dispose();
     }
     material.dispose();
     albedo.dispose();
@@ -245,6 +254,281 @@ async function loadBurialProp(id: BurialPropId, burialGroup: THREE.Object3D, bas
     orm.dispose();
   };
   return { id, root, meshes, material, dispose };
+}
+
+/**
+ * 3D crumpled antique linen pillow bolster, continuous woven dried floral garlands, and delicate
+ * non-clipping draped lapis/turquoise/carnelian/gold beaded necklaces resting on the mummy chest
+ * inside the sarcophagus (S11). Local coordinates match BURIAL_MUMMY_ORIGIN.
+ */
+function createMummyGarlandsAndNecklaces(
+  linenMat: THREE.MeshStandardMaterial,
+  disposables: Array<{ dispose(): void }>,
+  mummyRoot: THREE.Object3D,
+  mummyMeshes: readonly THREE.Mesh[],
+): THREE.Group {
+  const g = new THREE.Group();
+  g.name = 'burial_mummy_garlands_and_beads';
+  g.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+
+  const hash = (n: number): number => {
+    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+    return s - Math.floor(s);
+  };
+
+  // Fallback chest surface height y_local(x, z_local)
+  const chestY = (x: number, zl: number): number => {
+    const base = zl < -0.76 ? 0.435 : zl < -0.52 ? 0.550 : 0.495;
+    return base - 1.48 * x * x;
+  };
+
+  // Exact raycast surface sampler onto mummy.glb triangles in root-local coordinates
+  const raycaster = new THREE.Raycaster();
+  const rayDown = new THREE.Vector3(0, -1, 0);
+  const tmpOrigin = new THREE.Vector3();
+  const tmpLocal = new THREE.Vector3();
+  const invRoot = new THREE.Matrix4().copy(mummyRoot.matrixWorld).invert();
+  const rayTargets: THREE.Object3D[] = [...mummyMeshes];
+  const sampleMummySurfaceY = (x: number, zl: number): number => {
+    tmpOrigin.set(x, 1.0, zl).applyMatrix4(mummyRoot.matrixWorld);
+    raycaster.set(tmpOrigin, rayDown);
+    const hits = raycaster.intersectObjects(rayTargets, false);
+    if (hits.length > 0 && hits[0]) {
+      tmpLocal.copy(hits[0].point).applyMatrix4(invRoot);
+      return tmpLocal.y;
+    }
+    return chestY(x, zl);
+  };
+
+  // 0. Organic rounded draped antique linen bolster/shroud cradling the mask head (no sharp rectangular edges, S11)
+  const pillowGeo = new THREE.PlaneGeometry(0.74, 0.54, 48, 36);
+  pillowGeo.rotateX(-Math.PI / 2);
+  const pPos = pillowGeo.attributes.position as THREE.BufferAttribute;
+  const pUv = pillowGeo.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < pPos.count; i++) {
+    const px = pPos.getX(i); // -0.37 .. +0.37
+    const pz = pPos.getZ(i); // -0.27 .. +0.27
+    const nx = px / 0.37;
+    const nz = pz / 0.27;
+    const angle = Math.atan2(nz, nx);
+    // Organic irregular draped-cloth perimeter (soft rounded oval with gentle gathered folds, no 90-deg corners)
+    const ruffle = 1.0 + 0.060 * Math.sin(angle * 5.0 + 0.8) + 0.038 * Math.cos(angle * 8.0 - 0.5);
+    const rad = Math.hypot(nx, nz) / ruffle;
+    // Pull outer corners smoothly inward so silhouette is an organic crumpled bolster draping cleanly over the cavity floor
+    const pull = rad > 0.74 ? 1.0 - 0.20 * Math.min(1, (rad - 0.74) / 0.55) : 1.0;
+    const rx = px * pull;
+    const rz = pz * pull;
+    pPos.setX(i, rx);
+    pPos.setZ(i, rz);
+
+    // Soft pillow dome in center, tapering smoothly DOWNWARD into the granite cavity beyond rad > 0.72
+    const dome = Math.max(0, 1 - rad * rad * 0.80);
+    const edgeDrop = rad > 0.70 ? -0.115 * Math.pow(Math.min(1.2, (rad - 0.70) / 0.48), 1.65) : 0;
+    const headCradle = Math.exp(-(rx * rx) / 0.028 - (rz * rz) / 0.024) * 0.038;
+    // Rich crumpled linen folds radiating from under the mask head + crisp secondary cloth creases
+    const radialFold = Math.sin(angle * 7.0 + rad * 6.5) * 0.0085 * Math.min(1, rad * 1.6);
+    const crumple =
+      Math.sin(rx * 44.0 + Math.cos(rz * 29.0) * 1.9) * 0.0068 +
+      Math.cos(rz * 39.0 - rx * 23.0) * 0.0055 +
+      Math.sin((rx + rz) * 68.0) * 0.0028;
+    const py = 0.012 + dome * 0.052 + edgeDrop - headCradle + (radialFold + crumple) * (0.35 + 0.65 * dome);
+    pPos.setY(i, py);
+
+    // Map UVs onto a fine-weave sub-patch of mummy_albedo.png (crisp woven threads, no wide wood-grain stripes)
+    const u = pUv.getX(i);
+    const v = pUv.getY(i);
+    pUv.setXY(i, 0.24 + u * 0.26, 0.28 + v * 0.24);
+  }
+  pillowGeo.computeVertexNormals();
+  disposables.push(pillowGeo);
+  const pillowMesh = new THREE.Mesh(pillowGeo, linenMat);
+  pillowMesh.name = 'burial_mummy_crumpled_pillow';
+  pillowMesh.position.set(0.0, 0.354, -0.940);
+  pillowMesh.castShadow = true;
+  pillowMesh.receiveShadow = true;
+  pillowMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+  g.add(pillowMesh);
+
+  // 1. Continuous woven dried floral garlands (braided dark vine stem + dense overlapping dried lotus rosettes)
+  const vineMat = new THREE.MeshStandardMaterial({
+    name: 'burial_garland_vine',
+    color: new THREE.Color(0x4b3826),
+    roughness: 0.96,
+    metalness: 0.0,
+  });
+  const petalGeo = new THREE.SphereGeometry(0.0052, 5, 4);
+  petalGeo.scale(0.82, 1.75, 0.26);
+  const petalMat = new THREE.MeshStandardMaterial({
+    name: 'burial_dried_garland_petal',
+    color: 0xffffff,
+    roughness: 0.95,
+    metalness: 0.0,
+  });
+  disposables.push(vineMat, petalGeo, petalMat);
+
+  const petalTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: number; col: THREE.Color }> = [];
+  const palette = [
+    new THREE.Color(0x9a7b58),
+    new THREE.Color(0x826344),
+    new THREE.Color(0xae8f6b),
+    new THREE.Color(0x684b32),
+    new THREE.Color(0x7c5a44),
+  ];
+
+  for (const side of [-1, 1] as const) {
+    // Smooth curve hugging beside the mask braids/collar and draping down each shoulder/chest edge
+    const vinePts: THREE.Vector3[] = [];
+    const steps = 16;
+    for (let k = 0; k <= steps; k++) {
+      const t = k / steps;
+      const zl = -0.88 + t * 0.60;
+      const x = side * (0.172 + 0.036 * Math.sin(t * Math.PI * 0.9));
+      const y = chestY(x, zl) + 0.015;
+      vinePts.push(new THREE.Vector3(x, y, zl));
+    }
+    const vineCurve = new THREE.CatmullRomCurve3(vinePts);
+    const vineGeo = new THREE.TubeGeometry(vineCurve, 32, 0.0055, 6, false);
+    disposables.push(vineGeo);
+    const vineMesh = new THREE.Mesh(vineGeo, vineMat);
+    vineMesh.name = side < 0 ? 'burial_garland_stem_left' : 'burial_garland_stem_right';
+    vineMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+    g.add(vineMesh);
+
+    // 32 tightly packed dried blossoms per side along the vine (continuous woven lei, zero gaps)
+    for (let c = 0; c < 32; c++) {
+      const t = c / 31;
+      const pt = vineCurve.getPoint(t);
+      const jitterX = (hash(c * 13 + side) - 0.5) * 0.010;
+      const jitterZ = (hash(c * 17 + side) - 0.5) * 0.010;
+      // 7 splayed petals per blossom
+      for (let p = 0; p < 7; p++) {
+        const ang = (p / 7) * Math.PI * 2 + hash(c * 31 + p * 7 + side) * 0.45;
+        const rOff = 0.006 + hash(c * 19 + p * 3) * 0.006;
+        const pos = new THREE.Vector3(
+          pt.x + jitterX + Math.cos(ang) * rOff,
+          pt.y + 0.003 + hash(c * 7 + p) * 0.005,
+          pt.z + jitterZ + Math.sin(ang) * rOff,
+        );
+        const rot = new THREE.Euler(
+          Math.PI * 0.42 + (hash(c * 23 + p) - 0.5) * 0.35,
+          ang,
+          (hash(c * 29 + p) - 0.5) * 0.35,
+        );
+        const scale = 0.70 + hash(c * 37 + p) * 0.44;
+        const col = palette[Math.floor(hash(c * 41 + p * 11) * palette.length)]!;
+        petalTransforms.push({ pos, rot, scale, col });
+      }
+    }
+  }
+
+  const petalMesh = new THREE.InstancedMesh(petalGeo, petalMat, petalTransforms.length);
+  petalMesh.name = 'burial_mummy_dried_garlands';
+  const dummy = new THREE.Object3D();
+  petalTransforms.forEach((pt, idx) => {
+    dummy.position.copy(pt.pos);
+    dummy.rotation.copy(pt.rot);
+    dummy.scale.setScalar(pt.scale);
+    dummy.updateMatrix();
+    petalMesh.setMatrixAt(idx, dummy.matrix);
+    petalMesh.setColorAt(idx, pt.col);
+  });
+  petalMesh.instanceMatrix.needsUpdate = true;
+  if (petalMesh.instanceColor) petalMesh.instanceColor.needsUpdate = true;
+  g.add(petalMesh);
+
+  // 2. Delicate museum beaded necklaces draped cleanly BELOW the collar rim (z_local >= -0.66, zero clipping)
+  const cordMat = new THREE.MeshStandardMaterial({
+    name: 'burial_necklace_cord',
+    color: new THREE.Color(0x3a2d20),
+    roughness: 0.92,
+    metalness: 0.0,
+  });
+  const beadGeo = new THREE.SphereGeometry(0.0042, 8, 6);
+  beadGeo.scale(1.45, 0.92, 0.92);
+  const lapisMat = new THREE.MeshStandardMaterial({
+    name: 'burial_necklace_lapis',
+    color: new THREE.Color(0x273f88),
+    roughness: 0.42,
+    metalness: 0.04,
+  });
+  const turqMat = new THREE.MeshStandardMaterial({
+    name: 'burial_necklace_turquoise',
+    color: new THREE.Color(0x417a7d),
+    roughness: 0.44,
+    metalness: 0.04,
+  });
+  const goldBeadMat = new THREE.MeshStandardMaterial({
+    name: 'burial_necklace_gold',
+    color: new THREE.Color(0xc49c42),
+    roughness: 0.34,
+    metalness: 0.88,
+  });
+  disposables.push(cordMat, beadGeo, lapisMat, turqMat, goldBeadMat);
+
+  const lapisMatrices: THREE.Matrix4[] = [];
+  const turqMatrices: THREE.Matrix4[] = [];
+  const goldMatrices: THREE.Matrix4[] = [];
+
+  // Two natural catenary strands raycast flush onto the actual mummy.glb chest linen folds
+  const strands = [
+    { zBase: -0.66, sag: 0.11, xSpan: 0.165, count: 33 },
+    { zBase: -0.58, sag: 0.14, xSpan: 0.175, count: 37 },
+  ];
+  const xAxis = new THREE.Vector3(1, 0, 0);
+  const beadQuat = new THREE.Quaternion();
+  for (let si = 0; si < strands.length; si++) {
+    const st = strands[si]!;
+    const cordPts: THREE.Vector3[] = [];
+    for (let k = 0; k <= 16; k++) {
+      const s = (k / 16) * 2 - 1;
+      const x = s * st.xSpan;
+      const zl = st.zBase + st.sag * (1 - s * s);
+      const y = sampleMummySurfaceY(x, zl) + 0.0046;
+      cordPts.push(new THREE.Vector3(x, y, zl));
+    }
+    const cordCurve = new THREE.CatmullRomCurve3(cordPts);
+    const cordGeo = new THREE.TubeGeometry(cordCurve, 40, 0.0018, 6, false);
+    disposables.push(cordGeo);
+    const cordMesh = new THREE.Mesh(cordGeo, cordMat);
+    cordMesh.name = `burial_mummy_necklace_cord_${si}`;
+    cordMesh.receiveShadow = true;
+    cordMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+    g.add(cordMesh);
+
+    for (let i = 0; i < st.count; i++) {
+      const u = i / (st.count - 1);
+      const pt = cordCurve.getPoint(u);
+      const tan = cordCurve.getTangent(u).normalize();
+      beadQuat.setFromUnitVectors(xAxis, tan);
+      dummy.position.copy(pt);
+      dummy.quaternion.copy(beadQuat);
+      const isGold = i % 3 === 1;
+      dummy.scale.set(isGold ? 0.65 : 1.0, isGold ? 0.92 : 1.0, isGold ? 0.92 : 1.0);
+      dummy.updateMatrix();
+      if (isGold) {
+        goldMatrices.push(dummy.matrix.clone());
+      } else if (si === 0 || i % 3 !== 0) {
+        lapisMatrices.push(dummy.matrix.clone());
+      } else {
+        turqMatrices.push(dummy.matrix.clone());
+      }
+    }
+  }
+
+  const addBeadLayer = (name: string, mat: THREE.Material, list: THREE.Matrix4[]) => {
+    if (list.length === 0) return;
+    const im = new THREE.InstancedMesh(beadGeo, mat, list.length);
+    im.name = name;
+    im.receiveShadow = true;
+    list.forEach((m, i) => im.setMatrixAt(i, m));
+    im.instanceMatrix.needsUpdate = true;
+    g.add(im);
+  };
+  addBeadLayer('burial_mummy_beads_lapis', lapisMat, lapisMatrices);
+  addBeadLayer('burial_mummy_beads_turquoise', turqMat, turqMatrices);
+  addBeadLayer('burial_mummy_beads_gold', goldBeadMat, goldMatrices);
+
+  return g;
 }
 
 /** Loads both models and mounts them in the burial unit's group (browser only; needs fetch and images). */
