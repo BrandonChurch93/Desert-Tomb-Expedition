@@ -91,7 +91,7 @@ describe('gallery light and air polish (in work)', () => {
     b.dispose();
   });
 
-  it('pours the sand heap as a cone at rest: a sharp crown, straight slopes, a thin faded foot, dark with no torch', () => {
+  it('pours the sand heap at rest: a crown, slopes of rest, a hollow skirt and a thin apron that fade out, dark with no torch', () => {
     const H = GALLERY_SAND_HEAP;
     const { geometry, core } = buildGallerySandHeap();
     const pos = geometry.getAttribute('position') as THREE.BufferAttribute;
@@ -102,19 +102,37 @@ describe('gallery light and air polish (in work)', () => {
     expect(pos.getY(0)).toBeGreaterThan(0.64);
     expect(pos.getY(0)).toBeLessThan(0.68);
     expect(Math.hypot(pos.getX(0), pos.getZ(0))).toBe(0);
-    // straight slopes at the angle of rest: the fall between 0.2 and 0.5 m out is the slope's own, at every turn
+    // the upper slope lies at the angle of rest: the fall between 0.15 and 0.4 m out is the slope's own, at every turn
+    // (the apron is taken off: it is the same at both places only where it has not begun to thin)
     for (const th of [0, 1, 2, 3, 4, 5, 6]) {
-      const fall = (gallerySandHeapHeight(0.2, th) - gallerySandHeapHeight(0.5, th)) / 0.3;
-      expect(fall).toBeGreaterThan(H.slope - 0.06);
-      expect(fall).toBeLessThan(H.slope + 0.06);
+      const fall = (gallerySandHeapHeight(0.15, th) - gallerySandHeapHeight(0.4, th)) / 0.25;
+      expect(fall).toBeGreaterThan(H.slope - 0.07);
+      expect(fall).toBeLessThan(H.slope + 0.07);
+      // no pyramid: the lower slope is hollow. Where a straight side would meet the floor (the foot line) sand still
+      // stands, and the fall there is under half the slope of rest and goes on easing outward
+      const footQ = H.crownM / H.slope;
+      expect(gallerySandHeapHeight(footQ, th)).toBeGreaterThan(0.06);
+      const fallAtFoot = (gallerySandHeapHeight(footQ - 0.05, th) - gallerySandHeapHeight(footQ + 0.05, th)) / 0.1;
+      const fallBeyond = (gallerySandHeapHeight(footQ + 0.2, th) - gallerySandHeapHeight(footQ + 0.3, th)) / 0.1;
+      expect(fallAtFoot).toBeLessThan(H.slope * 0.62);
+      expect(fallBeyond).toBeLessThan(fallAtFoot);
+      expect(fallBeyond).toBeLessThan(H.slope * 0.3);
     }
-    // a small heap with a narrow foot: solid sand ends inside 1 m of the middle, and the rim is gone altogether
+    // sand that hides the floor ends inside 1.2 m of the middle; thin sand that lets the flagstones show runs out
+    // unevenly past 1.25 m; the rim is gone altogether
     let solidR = 0;
+    let thinR = 0;
+    let thinLeast = Infinity;
     let rimAlpha = 0;
     let up = 1;
+    const reachAt = new Array<number>(H.turns).fill(0);
     for (let i = 0; i < pos.count; i++) {
       const r = Math.hypot(pos.getX(i), pos.getZ(i));
-      if (col.getW(i) > 0.5) solidR = Math.max(solidR, r);
+      if (col.getW(i) > 0.9) solidR = Math.max(solidR, r);
+      if (col.getW(i) > 0.08) {
+        thinR = Math.max(thinR, r);
+        if (i > 0) reachAt[(i - 1) % H.turns] = Math.max(reachAt[(i - 1) % H.turns], r);
+      }
       if (i >= pos.count - H.turns) rimAlpha = Math.max(rimAlpha, col.getW(i));
       up = Math.min(up, nrm.getY(i));
       expect(pos.getY(i)).toBeGreaterThanOrEqual(0);
@@ -122,8 +140,12 @@ describe('gallery light and air polish (in work)', () => {
       expect(bake.getX(i)).toBeGreaterThan(0.25);
       expect(bake.getX(i)).toBeLessThan(2.2);
     }
+    for (const r of reachAt) thinLeast = Math.min(thinLeast, r);
     expect(solidR).toBeGreaterThan(0.6);
-    expect(solidR).toBeLessThan(1.0);
+    expect(solidR).toBeLessThan(1.2);
+    expect(thinR).toBeGreaterThan(1.25);
+    expect(thinR).toBeLessThan(H.rimM * 1.25);
+    expect(thinR - thinLeast).toBeGreaterThan(0.2); // an uneven reach: tongues, not a ring
     expect(rimAlpha).toBe(0);
     expect(up).toBeGreaterThan(0.3); // every face looks up and out: no fold, no seam
     // the triangles are no more than the heap before had (96 x 40 x 2)

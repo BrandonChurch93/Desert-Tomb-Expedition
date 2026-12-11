@@ -355,15 +355,26 @@ export const GALLERY_SAND_HEAP = {
   crownM: 0.652,
   /** Fall of the slope (m per m): dry sand at rest, about 40 degrees, as steep as the reference draws it. */
   slope: 0.84,
-  /** How soft the foot is (m) and how round the tip (m). */
-  footSoftM: 0.03,
-  tipRoundM: 0.035,
-  /** Outer edge of the thin foot (m, before the uneven outline) and the grid: turns round, rings out. */
-  rimM: 1.2,
+  /** How far the slope bends out into the skirt (m: the larger, the longer and hollower the lower slope) and how round the tip (m). */
+  footSoftM: 0.11,
+  tipRoundM: 0.05,
+  /**
+   * The apron: the thin sand that has run out past the skirt and lies on the flagstones, thinning to nothing. Its
+   * greatest depth (m), where it starts to thin and where it is gone (m from the middle), and how uneven its reach is.
+   */
+  apronM: 0.03,
+  apronFromM: 0.7,
+  apronToM: 1.78,
+  apronUneven: 0.75,
+  /** Sand thinner than this (m) lets the flagstones show through; under 3 mm it is not drawn. */
+  thinM: 0.06,
+  /** Outer edge of the grid (m, before the uneven outline) and the grid: turns round, rings out, rings closer near the crown. */
+  rimM: 1.9,
   turns: 120,
   rings: 32,
+  ringPower: 1.25,
   /** Rings (from the crown) the depth-only core follows, and how far under the surface it lies (m). */
-  coreRings: 21,
+  coreRings: 16,
   coreUnderM: 0.02,
   /** Depth of the slide channels (m). */
   channelM: 0.007,
@@ -412,13 +423,18 @@ function sandHeapRuns(q: number, th: number): number {
 export function gallerySandHeapHeight(q: number, th: number): number {
   const H = GALLERY_SAND_HEAP;
   const qe = Math.sqrt(q * q + H.tipRoundM * H.tipRoundM) - H.tipRoundM;
-  // a straight slope from a slightly rounded tip, bending out into a thin foot
+  // the slope of rest from a rounded tip, bending out hollow into a long low skirt (no foot line)
   const cone = H.footSoftM * Math.log(1 + Math.exp((H.crownM - H.slope * qe) / H.footSoftM));
+  // the apron: thin sand run out over the flagstones in uneven tongues, thinning to nothing
+  const t = Math.min(1, Math.max(0, (q - H.apronFromM) / (H.apronToM - H.apronFromM)));
+  const reach = 0.6 * sandHeapNoise(th, q, 7, 0.9, 331) + 0.4 * sandHeapNoise(th, q, 19, 2.3, 337);
+  const apron = H.apronM * (1 - t * t * (3 - 2 * t)) * Math.min(1, Math.max(0, 1 - H.apronUneven + 2 * H.apronUneven * reach));
   // slide channels: shallow runs down the slope where sand has let go, each of its own width and depth, strongest at
   // mid slope, none at tip or foot
   const mid = Math.min(1, Math.max(0, (q - 0.16) / 0.26)) * Math.min(1, Math.max(0, (0.8 - q) / 0.22));
   const run = sandHeapRuns(q, th);
-  return Math.max(0, cone - H.channelM * mid * run);
+  // the apron lies where the heap itself has thinned: none of it under the crown or the slope
+  return Math.max(0, cone - H.channelM * mid * run) + apron * (1 - Math.min(1, cone / 0.12));
 }
 
 /**
@@ -447,18 +463,19 @@ export function buildGallerySandHeap(): { geometry: THREE.BufferGeometry; core: 
       0.13 * (sandHeapNoise(th, q, 44, 13, 317) - 0.5) +
       0.07 * (sandHeapNoise(th, q, 90, 27, 319) - 0.5) +
       0.03 * sandHeapRuns(q, th);
-    const tone = (0.86 + 0.2 * Math.min(1, y / H.crownM) + mottle) * (0.74 + 0.26 * Math.min(1, y / 0.09));
+    const tone = (0.86 + 0.2 * Math.min(1, y / H.crownM) + mottle) * (0.86 + 0.14 * Math.min(1, y / 0.09));
     rgba[i * 4] = tone;
     rgba[i * 4 + 1] = tone * (0.985 + 0.03 * Math.min(1, y / H.crownM));
     rgba[i * 4 + 2] = tone * (0.96 + 0.07 * Math.min(1, y / H.crownM));
-    // the foot thins out through its own alpha, its edge a little ragged, so no rim shows on the flagstones
-    const edge = 0.026 + 0.01 * Math.sin(17 * th + 0.6) + 0.006 * Math.sin(29 * th + 2.0);
+    // thin sand lets the flagstones show through and the last of it is not drawn, its edge a little ragged: the skirt
+    // and the apron run out into the floor with no rim and no foot line
+    const edge = H.thinM * (1 + 0.2 * Math.sin(17 * th + 0.6) + 0.12 * Math.sin(29 * th + 2.0));
     const a = Math.min(1, Math.max(0, (y - 0.003) / edge));
     rgba[i * 4 + 3] = a * a * (3 - 2 * a);
   };
   put(0, 0, 0);
   for (let k = 1; k <= K; k++) {
-    for (let j = 0; j < S; j++) put(1 + (k - 1) * S + j, (H.rimM * k) / K, (j / S) * Math.PI * 2);
+    for (let j = 0; j < S; j++) put(1 + (k - 1) * S + j, H.rimM * Math.pow(k / K, H.ringPower), (j / S) * Math.PI * 2);
   }
   for (let j = 0; j < S; j++) rgba[(1 + (K - 1) * S + j) * 4 + 3] = 0;
   const ringIndex = (rings: number): number[] => {
@@ -732,7 +749,8 @@ export function createGalleryCeilingOpening(
   stream.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_stream', state: 'in work' };
   group.add(stream);
 
-  // the heap the sand has poured: a cone of dry sand at its angle of rest, sharp where the stream lands, with slide
+  // the heap the sand has poured: dry sand at its angle of rest under the stream, the slope bending out hollow into a
+  // long low skirt and a thin uneven apron on the flagstones (no foot line, no pyramid), with slide
   // channels down its slopes, small slumped lobes at its foot and a thin foot that fades out on the flagstones
   const heap = buildGallerySandHeap();
   const moundGeo = heap.geometry;
