@@ -1,6 +1,6 @@
 # Quality Round 3 Scoreboard (13 Units)
 
-Updated: Dec 11, 2026, 4:25 AM MT (MEASURED from `quality3/judging` commits).
+Updated: Dec 11, 2026, 4:34 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
@@ -15,5 +15,5 @@ Updated: Dec 11, 2026, 4:25 AM MT (MEASURED from `quality3/judging` commits).
 | 9 | Scorpion (`scorpion`) | **7.4** | 3.5 | `e79f5ac5` | 4:07 AM | +2.13% frame-time FAIL (win back dust-cloud draws/overdraw); textured foot-tip dust puffs; warm torch rim on pincer palms |
 | 10 | Tomb Front (`front`) | **7.2** | 2.5 | `87e7086e` | 4:18 AM | Polish toward 8-8.5: dark-brown framing canyon silhouette & flat rear canyon exit; smooth clay colossi arms/pylons; boulder facets (-1.34% PASS) |
 | 11 | Key Room (`keyroom`) | **7.0** | 4.5 | `e64e9caa` | 2:59 AM | Polish toward 8-9: gear alcove cream drum/oil oval; rougher chipped ashlar walls; finer falling sand streams |
-| 12 | Gallery Hall (`hall`) | **6.5** | 6.5 | `242c116b` | 11:31 PM | Baseline only — cream doorway voids, bright blue end wall/torch halos, orange aisle sand cone |
+| 12 | Gallery Hall (`hall`) | **7.0** | 6.5 | `32012cf5` | 4:34 AM | Polish toward 8-9: smooth orange aisle sand cone & flat flagstones; opaque cobweb strips & missing torch shafts; bright ceiling blue & near-door win-back (+0.67% PASS at gallery-back-rough) |
 | 13 | Escape (`escape`) | **4.0** | 2.5 | `e3e7e582` | 2:41 AM | s12 untouched; s13a crushed dark (51% luma<10) + orange floor leak; s13b Milky Way/dunes + z=7.45m night pop + floor sky hole |
