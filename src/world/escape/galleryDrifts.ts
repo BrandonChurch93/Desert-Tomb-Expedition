@@ -91,7 +91,7 @@ export function shapeGalleryDrifts(g: THREE.BufferGeometry): void {
 /** Matte sand with fine, distance-filtered grains instead of radial atlas stripes.
  * No added draw or texture. All original map paths remain in use outdoors. */
 export function finishGalleryDrifts(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-interior-drift-v4';
+  m.customProgramCacheKey = () => 'escape-interior-drift-v5';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute float galleryDrift;
@@ -152,10 +152,18 @@ if (vGalleryDrift > .5) {
   driftSlipHeight = exposure * (.006*slip + .0040*grit + .0012*fine);
   vec3 bedColor = mix(vec3(.36,.235,.125),vec3(.51,.356,.199),slow);
   diffuseColor.rgb = bedColor * (1. + .26*fine + exposure*(.21*(slip-.5) + .48*grit));
+} else {
+  // Exterior s13a doorway sand mound: soften stark pale-white albedo into natural
+  // moonlit dusty desert sand and darken the toe so it blends into the court floor.
+  float moundVar = driftNoise(vDriftPoint.xz * 1.65);
+  float moundRipple = driftNoise(vDriftPoint.xz * vec2(2.6, 8.5) + vec2(moundVar * 1.4, 0.));
+  float toeBlend = mix(.56, 1., smoothstep(-.78, .22, vDriftPoint.y));
+  vec3 moonSand = mix(vec3(.36, .37, .39), vec3(.49, .47, .44), moundVar * .65 + moundRipple * .35);
+  diffuseColor.rgb = diffuseColor.rgb * moonSand * toeBlend;
 }`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-if (vGalleryDrift > .5) roughnessFactor = .97;`)
+roughnessFactor = vGalleryDrift > .5 ? .97 : .96;`)
     .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
-if (vGalleryDrift > .5) metalnessFactor = 0.;`)
+metalnessFactor = 0.;`)
     .replace('#include <normal_fragment_maps>', `vec3 driftNormal = normal;
 #include <normal_fragment_maps>
 if (vGalleryDrift > .5) {

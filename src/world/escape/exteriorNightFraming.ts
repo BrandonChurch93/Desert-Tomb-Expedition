@@ -196,13 +196,13 @@ function createCanyonRockTexture(seed: number): THREE.Texture | null {
 }
 
 /**
- * Generates a delicate, billowy radial mist puff texture with zero hard edges.
+ * Generates a rich, billowing moonlit dust/mist cloud texture with zero hard edges.
  */
 function createMistWispTexture(seed: number): THREE.Texture | null {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
     return null;
   }
-  const size = 128;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -211,19 +211,34 @@ function createMistWispTexture(seed: number): THREE.Texture | null {
 
   ctx.clearRect(0, 0, size, size);
   const rand = mulberry32(seed);
-  for (let i = 0; i < 14; i++) {
-    const cx = size * (0.28 + rand() * 0.44);
-    const cy = size * (0.36 + rand() * 0.32);
-    const r = size * (0.14 + rand() * 0.18);
+  // Neutral dusty silver-grey billowing collapse puffs (SR4 13a), taller in center,
+  // tapering softly down at left/right flanks so no flat horizontal top band forms.
+  for (let i = 0; i < 24; i++) {
+    const u = rand(); // 0..1 across width
+    const arch = Math.sin(u * Math.PI); // taller in center, lower at sides
+    const cx = size * (0.18 + u * 0.64);
+    const cy = size * (0.64 - arch * (0.14 + rand() * 0.20) + (rand() - 0.5) * 0.10);
+    const r = size * (0.12 + rand() * 0.14);
+    const peak = 0.16 + rand() * 0.14;
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    g.addColorStop(0, 'rgba(175, 202, 236, 0.14)');
-    g.addColorStop(0.55, 'rgba(135, 166, 208, 0.06)');
-    g.addColorStop(1, 'rgba(100, 130, 175, 0)');
+    g.addColorStop(0, `rgba(206, 210, 214, ${peak.toFixed(3)})`);
+    g.addColorStop(0.5, `rgba(176, 182, 190, ${(peak * 0.45).toFixed(3)})`);
+    g.addColorStop(1, 'rgba(140, 148, 158, 0)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  // Soft elliptical feather so alpha reaches 0 well inside all 4 edges
+  ctx.globalCompositeOperation = 'destination-in';
+  const mask = ctx.createRadialGradient(size * 0.5, size * 0.56, size * 0.08, size * 0.5, size * 0.56, size * 0.46);
+  mask.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  mask.addColorStop(0.62, 'rgba(255, 255, 255, 0.65)');
+  mask.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = mask;
+  ctx.fillRect(0, 0, size, size);
+  ctx.globalCompositeOperation = 'source-over';
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -371,34 +386,35 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   group.add(s13bPivot);
 
   // -------------------------------------------------------------------------
-  // 3. Delicate low cool moonlit ground mist wisps for s13a & s13b
+  // 3. Billowing moonlit collapse dust mist for s13a & low ground mist for s13b
   // -------------------------------------------------------------------------
   const mistTex = createMistWispTexture((seed ^ 0x77b13) >>> 0);
   if (mistTex) textures.push(mistTex);
 
   const mistMat = new THREE.MeshBasicMaterial({
-    color: 0xa6c4ee,
+    color: 0xc2c8d0,
     ...(mistTex ? { map: mistTex } : {}),
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.36,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
   materials.push(mistMat);
 
-  const mistGeo = new THREE.PlaneGeometry(5.6, 1.8);
+  const mistGeo = new THREE.PlaneGeometry(5.8, 2.2);
   geometries.push(mistGeo);
 
-  const s13aMistPositions: Array<[number, number, number, number, number]> = [
-    [-0.9, -0.45, 5.8, 1.05, 0.06],
-    [0.8, -0.42, 8.2, 1.10, -0.05],
+  // Two soft, non-stacking dusty collapse mist billows wrapping colossi bases & mound toe (SR4 13a)
+  const s13aMistPositions: Array<[number, number, number, number, number, number]> = [
+    [-1.4, -0.05, 3.8, 1.15, 0.95, 0.08],
+    [1.1, -0.32, 7.0, 1.20, 0.78, -0.06],
   ];
   for (let i = 0; i < s13aMistPositions.length; i++) {
-    const [x, y, z, scale, rotY] = s13aMistPositions[i];
+    const [x, y, z, sx, sy, rotY] = s13aMistPositions[i];
     const m = new THREE.Mesh(mistGeo, mistMat);
     m.name = `escape_night_mist_s13a_${i}`;
     m.position.set(x, y, z);
-    m.scale.set(scale, scale * 0.60, 1);
+    m.scale.set(sx, sy, 1);
     m.rotation.y = rotY;
     group.add(m);
   }
