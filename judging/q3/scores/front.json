@@ -1,0 +1,36 @@
+{
+  "unit": "front",
+  "branch": "quality3/front",
+  "commit": "6668f622d1e727d87f4c8b244538a8485c943b5c",
+  "shortCommit": "6668f622",
+  "rejudgeNumber": 103,
+  "timestamp": "2026-12-11 02:12 PM MST",
+  "score": 9.7,
+  "previousScore": 9.4,
+  "previousCommit": "6359aad8",
+  "delta": 0.3,
+  "gateStatus": "PASS",
+  "baselineCommit": "242c116b",
+  "frameTime": {
+    "front.test": {
+      "protocol": "3-leg 30-draw A/B/A",
+      "baseA1_ms": 492.6,
+      "trialB_ms": 493.1,
+      "baseA2_ms": 487.5,
+      "baseMean_ms": 490.05,
+      "baseSpreadPct": 1.04,
+      "deltaPct": 0.62,
+      "drawCalls": 45,
+      "baseDrawCalls": 44,
+      "triangles": 75135,
+      "baseTriangles": 74591,
+      "pass": true
+    }
+  },
+  "sheetPath": "judging/q3/sheets/front-6668f622-sheet.jpg",
+  "topThreeGaps": [
+    "Reverse-view (03-front-back-rough) bottom seam where the dark canyon floor meets the bright sunlit exit still forms a crisp V-edge, and the lower-right canyon-foot boulders read slightly faceted.",
+    "Foreground shadowed sand ripples read slightly regular/sinusoidal, and foreground loose rocks sit cleanly on the sand without a thin wind-drifted sand skirt tucking around their bases.",
+    "Central carved sun-disc medallion on the stone door reads slightly shallow in rim shadow compared to the crisp cavetto cornice above, and colossi plinth front edges could use chipped-corner weathering and banked sand."
+  ]
+}
