@@ -1390,10 +1390,10 @@ export function buildDesertHazeGeometry(
   const sunOriginZ = 35.2;
   const sunFaceYaw = 0.44;
 
-  // Two overlapping golden sun-burst halo quads centered at the upper-right sun origin
+  // Broad overlapping golden atmospheric sun-burst bloom quads centered at the upper-right sun origin
   const haloSpecs: Array<{ w: number; h: number; dz: number; rz: number }> = [
-    { w: 15.0, h: 13.5, dz: 0.0, rz: -0.35 },
-    { w: 8.5, h: 8.5, dz: 0.15, rz: 0.15 },
+    { w: 20.0, h: 17.5, dz: 0.0, rz: -0.45 },
+    { w: 12.5, h: 11.5, dz: 0.14, rz: 0.08 },
   ];
   for (const halo of haloSpecs) {
     beamParts.push({
@@ -1402,17 +1402,16 @@ export function buildDesertHazeGeometry(
     });
   }
 
-  // 7 distinct tapered golden sunbeam shafts pinned at sunOrigin and fanning down-left across the right cliffs, dunes & map table
+  // Broad softly-overlapping atmospheric crepuscular fans radiating from sunOrigin across the right cliffs & dunes
+  // (wide feathered overlap eliminates hard "flat stripe" bands while preserving S01's radiant sunset shafts)
   const raySpecs: Array<{ wTop: number; wBot: number; len: number; rz: number; dz: number }> = [
-    { wTop: 0.95, wBot: 2.35, len: 14.5, rz: -0.22, dz: 0.30 },
-    { wTop: 1.05, wBot: 2.65, len: 16.5, rz: -0.46, dz: 0.25 },
-    { wTop: 1.10, wBot: 2.85, len: 18.0, rz: -0.70, dz: 0.20 },
-    { wTop: 1.15, wBot: 2.95, len: 18.5, rz: -0.94, dz: 0.15 },
-    { wTop: 1.10, wBot: 2.75, len: 17.5, rz: -1.16, dz: 0.10 },
-    { wTop: 1.05, wBot: 2.55, len: 16.0, rz: -1.38, dz: 0.05 },
-    { wTop: 0.95, wBot: 2.25, len: 14.0, rz: -1.58, dz: 0.0 },
+    { wTop: 2.6, wBot: 7.4, len: 16.5, rz: -0.34, dz: 0.28 },
+    { wTop: 3.1, wBot: 8.8, len: 18.5, rz: -0.66, dz: 0.22 },
+    { wTop: 3.4, wBot: 9.4, len: 19.5, rz: -0.96, dz: 0.16 },
+    { wTop: 3.0, wBot: 8.2, len: 18.0, rz: -1.24, dz: 0.10 },
+    { wTop: 2.4, wBot: 6.6, len: 15.5, rz: -1.48, dz: 0.04 },
   ];
-  const activeRays = tier === 'film' ? raySpecs : raySpecs.slice(0, 5);
+  const activeRays = tier === 'film' ? raySpecs : raySpecs.slice(0, 4);
   for (const r of activeRays) {
     const rayGeo = new THREE.PlaneGeometry(1, r.len, 1, 1);
     const rp = rayGeo.attributes.position as THREE.BufferAttribute;

@@ -104,21 +104,31 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     fog: false,
   });
 
-  // Soft feathered golden sunbeam shaft texture (bright near sun at v=1, fading smoothly along length & edges)
-  const beamW = 64;
-  const beamH = 64;
+  // Soft feathered atmospheric sunset glow & subtle crepuscular shaft texture (no hard stripe edges)
+  const beamW = 96;
+  const beamH = 96;
   const beamRgba = new Uint8Array(beamW * beamH * 4);
   for (let y = 0; y < beamH; y++) {
     const v = y / (beamH - 1); // 0 = far tip, 1 = sun origin
-    const lenFade = Math.sin(v * Math.PI) * Math.pow(v, 0.48);
+    // Smooth atmospheric falloff: brightest near upper-right sun, gently feathering to 0 at far tip and top edge
+    const tipFade = Math.pow(v, 1.35);
+    const topCap = v > 0.88 ? Math.max(0, (1 - v) / 0.12) : 1.0;
+    const lenFade = tipFade * (0.25 + 0.75 * topCap);
     for (let x = 0; x < beamW; x++) {
       const nx = (x / (beamW - 1)) * 2 - 1;
-      const edgeFade = Math.max(0, 1 - nx * nx);
-      const a = Math.pow(edgeFade, 1.75) * lenFade;
+      // Broad Gaussian envelope so adjacent overlapping fans blend continuously without zebra gaps
+      const envelope = Math.exp(-nx * nx * 3.4) * Math.max(0, 1 - nx * nx);
+      // Gentle internal crepuscular shimmer (organic soft light-ray modulation, not hard stripes)
+      const shimmer =
+        0.78 +
+        0.14 * Math.cos(nx * Math.PI * 2.5) +
+        0.08 * Math.sin(nx * Math.PI * 5.0 + 0.7);
+      const a = envelope * shimmer * lenFade;
       const idx = (y * beamW + x) * 4;
+      // Warm sunlit peach-gold near sun origin, slightly deeper amber-gold toward far desert haze
       beamRgba[idx] = 255;
-      beamRgba[idx + 1] = 216;
-      beamRgba[idx + 2] = 142;
+      beamRgba[idx + 1] = Math.round(202 + v * 30);
+      beamRgba[idx + 2] = Math.round(126 + v * 46);
       beamRgba[idx + 3] = Math.round(Math.min(1, a) * 255);
     }
   }
@@ -133,7 +143,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_sunset_sunbeam',
     map: beamTex,
     transparent: true,
-    opacity: 0.30,
+    opacity: 0.17,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,
