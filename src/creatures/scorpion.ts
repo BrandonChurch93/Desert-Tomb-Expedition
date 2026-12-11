@@ -282,6 +282,7 @@ export class ScorpionRig {
   private readonly tailSegments: THREE.Group[] = [];
   private readonly stingerTip = new THREE.Object3D();
   private readonly shell: THREE.Mesh;
+  private readonly contactShadow: THREE.Mesh;
   private readonly poleTurn = new THREE.Quaternion();
   private supportGeometry?: THREE.BufferGeometry;
   private supportPitch = Infinity;
@@ -561,6 +562,49 @@ export class ScorpionRig {
         });
       }
     }
+
+    // 7. Grounded contact shadow decal directly beneath carapace & splayed legs on floor (1 quad, 2 tris)
+    const shadowSize = 128;
+    const shadowData = new Uint8Array(shadowSize * shadowSize * 4);
+    for (let y = 0; y < shadowSize; y++) {
+      const ny = (y / (shadowSize - 1)) * 2 - 1;
+      for (let x = 0; x < shadowSize; x++) {
+        const nx = (x / (shadowSize - 1)) * 2 - 1;
+        // Core body shadow (elongated along Z) + wider lateral shadow under splayed legs & claws
+        const bodyR2 = (nx / 0.42) * (nx / 0.42) + (ny / 0.62) * (ny / 0.62);
+        const legR2 = (nx / 0.88) * (nx / 0.88) + ((ny + 0.04) / 0.68) * ((ny + 0.04) / 0.68);
+        const clawR2 = (nx / 0.96) * (nx / 0.96) + ((ny - 0.36) / 0.36) * ((ny - 0.36) / 0.36);
+        const bodyA = Math.exp(-bodyR2 * 1.85) * 0.88;
+        const legA = Math.exp(-legR2 * 2.2) * 0.42;
+        const clawA = Math.exp(-clawR2 * 2.6) * 0.28;
+        const edgeFade = Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 4);
+        const alpha = Math.min(1, (bodyA + legA + clawA) * edgeFade);
+        const idx = (y * shadowSize + x) * 4;
+        shadowData[idx] = 10;
+        shadowData[idx + 1] = 8;
+        shadowData[idx + 2] = 6;
+        shadowData[idx + 3] = Math.round(alpha * 255);
+      }
+    }
+    const shadowTex = new THREE.DataTexture(shadowData, shadowSize, shadowSize, THREE.RGBAFormat);
+    shadowTex.needsUpdate = true;
+    const shadowGeo = new THREE.PlaneGeometry(4.8, 4.4);
+    shadowGeo.rotateX(-Math.PI / 2);
+    const shadowMat = new THREE.MeshBasicMaterial({
+      name: 'scorpion_contact_shadow_mat',
+      map: shadowTex,
+      transparent: true,
+      opacity: 0.86,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    });
+    this.contactShadow = new THREE.Mesh(shadowGeo, shadowMat);
+    markHeroPart(this.contactShadow, 'scorpion_contact_shadow');
+    this.contactShadow.userData.scorpionFx = true;
+    this.contactShadow.renderOrder = 1;
+    this.root.add(this.contactShadow);
+    this.disposables.push(shadowTex, shadowGeo, shadowMat);
 
     // Initialize pose & planted feet at rest in dark end bay
     this.resetToRest();
@@ -986,6 +1030,8 @@ export class ScorpionRig {
     this.bodyGroup.position.set(this.posX, bodyY, this.posZ);
     this.bodyGroup.rotation.set(this.bodyPitch, this.yawRad, this.bodyRoll, 'YXZ');
     this.bodyGroup.updateMatrixWorld(true);
+    this.contactShadow.position.set(this.posX, GALLERY_FLOOR_Y + 0.008, this.posZ);
+    this.contactShadow.rotation.set(0, this.yawRad, 0);
   }
 
   private computeIdealFootWorld(
