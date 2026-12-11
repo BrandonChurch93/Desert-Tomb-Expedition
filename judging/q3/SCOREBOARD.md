@@ -14,6 +14,6 @@ Updated: Dec 11, 2026, 6:19 AM MT (MEASURED from `quality3/judging` commits).
 | Key Room | `quality3/keyroom` | `7fc176fc` | **8.6** | -0.66% PASS (0.27% spread) | `judging/q3/sheets/keyroom-7fc176fc-sheet.jpg` |
 | Tomb Front | `quality3/front` | `043decb5` | **7.9** | +0.89% PASS (5-leg 30d, 44 dc) | `judging/q3/sheets/front-043decb5-sheet.jpg` |
 | 10 | Treasury (`treasury`) | **7.5** | 4.0 | `c7304bbe` | 3:58 AM | Polish toward 8.5-9: right altar slab/orange chalice; glossy orange statue & dark vault/dust orbs; chest wear & doorway sand decals (+1.67% PASS) |
-| Scorpion | `quality3/scorpion` | `25b98b20` | **7.5 PROVISIONAL** (last PASS 7.4 @ `3867be21`) | +3.41% FAIL (30d, 1.80% spread) | `judging/q3/sheets/scorpion-25b98b20-sheet.jpg` |
+| Scorpion | `quality3/scorpion` | `0e057741` | **7.5** | +0.19% PASS (30d, +1.21% vs faster A2) | `judging/q3/sheets/scorpion-0e057741-sheet.jpg` |
 | 12 | Gallery Hall (`hall`) | **7.0** | 6.5 | `32012cf5` | 4:34 AM | Polish toward 8-9: smooth orange aisle sand cone & flat flagstones; opaque cobweb strips & missing torch shafts; bright ceiling blue & near-door win-back (+0.67% PASS at gallery-back-rough) |
 | 13 | Escape (`escape`) | **6.4** | 2.5 | `97adde7a` | 6:05 AM | Only 0.6 from 7.0 (T11 cliffs + T11b slab closed!): s13a white sand mound/mist (T12); s12 collapse dust/debris (T13-T14); s13b Milky Way/dunes (T15) (s13a +1.30% PASS, s12 +0.12% PASS) |
