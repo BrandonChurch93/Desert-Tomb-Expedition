@@ -1329,16 +1329,24 @@ function buildKingsFootContactAO(kings: readonly LoadedGalleryKing[]): THREE.Mes
   const padM = 0.21;
   const edgeMarginM = 0.03;
 
-  const positions = new Float32Array(seats.length * 6 * 3);
-  const normals = new Float32Array(seats.length * 6 * 3);
-  const uvs = new Float32Array(seats.length * 6 * 2);
+  // Trial 25 (Gap 3): floor-level crevice AO pads tucked strictly beneath the visible foreground rubble chunks
+  // on the flat aisle sand (staying clear of the curved sand drift ridge at x < -2.65 so zero clip seams occur).
+  const rubblePads: readonly [number, number, number, number][] = [
+    [-2.36, -81.62, 0.54, 0.48], // main foreground limestone chunks
+    [-1.92, -81.82, 0.44, 0.42], // aisle-side broken block + dense chip apron
+  ];
+  const quadCount = seats.length + rubblePads.length;
+
+  const positions = new Float32Array(quadCount * 6 * 3);
+  const normals = new Float32Array(quadCount * 6 * 3);
+  const uvs = new Float32Array(quadCount * 6 * 2);
   let vp = 0;
   let vn = 0;
   let vu = 0;
 
-  const pushVert = (x: number, z: number, u: number, v: number): void => {
+  const pushVert = (x: number, vy: number, z: number, u: number, v: number): void => {
     positions[vp++] = x;
-    positions[vp++] = y;
+    positions[vp++] = vy;
     positions[vp++] = z;
     normals[vn++] = 0;
     normals[vn++] = 1;
@@ -1373,12 +1381,27 @@ function buildKingsFootContactAO(kings: readonly LoadedGalleryKing[]): THREE.Mes
     const v1 = (z1 - (cz - hz)) / (2 * hz);
 
     // CCW upward-facing quad (+Y normal)
-    pushVert(x0, z0, u0, v0);
-    pushVert(x0, z1, u0, v1);
-    pushVert(x1, z1, u1, v1);
-    pushVert(x0, z0, u0, v0);
-    pushVert(x1, z1, u1, v1);
-    pushVert(x1, z0, u1, v0);
+    pushVert(x0, y, z0, u0, v0);
+    pushVert(x0, y, z1, u0, v1);
+    pushVert(x1, y, z1, u1, v1);
+    pushVert(x0, y, z0, u0, v0);
+    pushVert(x1, y, z1, u1, v1);
+    pushVert(x1, y, z0, u1, v0);
+  }
+
+  // Sit flush on the flat aisle sand under the visible rubble chunks (zero sand-ridge clipping)
+  const rubbleAoY = KING3_RUBBLE.floorY + 0.018;
+  for (const [cx, cz, hx, hz] of rubblePads) {
+    const x0 = cx - hx;
+    const x1 = cx + hx;
+    const z0 = cz - hz;
+    const z1 = cz + hz;
+    pushVert(x0, rubbleAoY, z0, 0, 0);
+    pushVert(x0, rubbleAoY, z1, 0, 1);
+    pushVert(x1, rubbleAoY, z1, 1, 1);
+    pushVert(x0, rubbleAoY, z0, 0, 0);
+    pushVert(x1, rubbleAoY, z1, 1, 1);
+    pushVert(x1, rubbleAoY, z0, 1, 0);
   }
 
   const geometry = new THREE.BufferGeometry();
@@ -1397,6 +1420,7 @@ function buildKingsFootContactAO(kings: readonly LoadedGalleryKing[]): THREE.Mes
 
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'gallery_kings_foot_contact_ao';
+  mesh.renderOrder = 3; // draw after arch_sand (renderOrder 2) so floor rubble crevice AO blends over sand drifts
   mesh.castShadow = false;
   mesh.receiveShadow = false;
   mesh.userData = {
