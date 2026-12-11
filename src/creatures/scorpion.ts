@@ -615,13 +615,15 @@ export class ScorpionRig {
           const nx = (x / (atlasH - 1)) * 2 - 1;
           const localX = nx * shadowHalfW;
           const localZ = -ny * shadowHalfD;
-          // Deep, grounded under-belly & abdomen core shadow + soft outer penumbra + twin pincer overhang shadows
-          // (Higher linear alpha is required before ACES tone-mapping so bright HDR sandstone flagstones read firmly shadowed.)
-          const bellyCoreR2 = (localX / 1.24) ** 2 + ((localZ - 0.12) / 1.32) ** 2;
-          const bodyPenumbraR2 = (localX / 1.96) ** 2 + ((localZ - 0.06) / 1.66) ** 2;
-          const bellyCoreA = Math.exp(-bellyCoreR2 * 1.35) * 0.84;
-          const bodyPenumbraA = Math.exp(-bodyPenumbraR2 * 1.15) * 0.52;
-          const bodyA = Math.min(0.93, 1 - (1 - bellyCoreA) * (1 - bodyPenumbraA));
+          // Deep, grounded under-thorax/belly umbra + abdomen core shadow + soft outer penumbra + twin pincer overhang shadows
+          // (Near-1.0 linear alpha is required before ACES tone-mapping so bright HDR sandstone flagstones under the thorax read deeply occluded.)
+          const thoraxUmbraR2 = (localX / 1.02) ** 2 + ((localZ - 0.34) / 1.20) ** 2;
+          const bellyCoreR2 = (localX / 1.42) ** 2 + ((localZ - 0.16) / 1.44) ** 2;
+          const bodyPenumbraR2 = (localX / 2.02) ** 2 + ((localZ - 0.08) / 1.72) ** 2;
+          const thoraxUmbraA = Math.exp(-thoraxUmbraR2 * 1.45) * 0.995;
+          const bellyCoreA = Math.exp(-bellyCoreR2 * 1.28) * 0.93;
+          const bodyPenumbraA = Math.exp(-bodyPenumbraR2 * 1.15) * 0.58;
+          const bodyA = Math.min(0.998, 1 - (1 - thoraxUmbraA) * (1 - bellyCoreA) * (1 - bodyPenumbraA));
           // Symmetrical overhang shadows directly beneath the two heavy raised pincer palms
           const absX = Math.abs(localX);
           const clawLobeR2 = ((absX - 1.46) / 0.94) ** 2 + ((localZ - 1.32) / 0.68) ** 2;
@@ -659,7 +661,7 @@ export class ScorpionRig {
           // Full 100% shadow strength across all 8 feet; smooth fade only in the outer 8% border
           const edgeFade = Math.min(1, Math.max(0, (1 - Math.max(Math.abs(nx), Math.abs(ny))) * 12));
           const combinedShadow = 1 - (1 - bodyA) * (1 - clawA) * (1 - Math.max(footA, legBandA));
-          const alpha = Math.min(0.99, combinedShadow * edgeFade);
+          const alpha = Math.min(0.998, combinedShadow * edgeFade);
           atlasData[idx] = 255;
           atlasData[idx + 1] = 255;
           atlasData[idx + 2] = 255;
@@ -777,7 +779,7 @@ export class ScorpionRig {
         fxPositions.push(vx, vy, vz);
         fxNormals.push(0, 1, 0);
         fxUvs.push(u, v);
-        fxColors.push(0.008, 0.005, 0.003);
+        fxColors.push(0.001, 0.0006, 0.0004);
       }
       fxIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
     };
@@ -816,7 +818,7 @@ export class ScorpionRig {
       vertexColors: true,
       transparent: true,
       alphaTest: 0.004,
-      opacity: 0.98,
+      opacity: 1.0,
       depthWrite: false,
       side: THREE.FrontSide,
       polygonOffset: true,
