@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { createSoftMoteGeometry } from '../shared/softMotes';
 import { createTorchPlumeGeometry } from '../shared/softFlames';
 import { SeededRandom } from '../../core/random';
+import { ACTIVE_CLAY_JAR_TREATMENT, buildClayOfferingJars } from './clayJars';
 import type { TreasuryMaterials } from './materials';
 import {
   TREASURY_AMPHORAE,
@@ -1337,58 +1338,28 @@ export function buildTreasuryGeometry(
   statueMesh.rotation.x = TREASURY_TOPPLED_STATUE.tiltXDeg * DEG2RAD;
   meshes.push(statueMesh);
 
-  // 10. Three large cracked clay amphorae with tied linen cloth mouths
-  const amphoraParts: GeometryPart[] = [];
-  const clothParts: GeometryPart[] = [];
-  const amphoraProfile = [
-    new THREE.Vector2(0.13, 0.0),
-    new THREE.Vector2(0.22, 0.18),
-    new THREE.Vector2(0.275, 0.44),
-    new THREE.Vector2(0.24, 0.66),
-    new THREE.Vector2(0.135, 0.78),
-    new THREE.Vector2(0.15, 0.87),
-    new THREE.Vector2(0.125, 0.9),
-  ];
-  for (const jar of TREASURY_AMPHORAE) {
-    const [ax, ay, az] = jar.centre;
-    const baseY = ay - jar.height / 2;
-    const ry = jar.turnYDeg * DEG2RAD;
-    amphoraParts.push({
-      geometry: new THREE.LatheGeometry(amphoraProfile, seg),
-      matrix: makeTransform(ax, baseY, az, 0, ry, 0),
-    });
-    // Twin amphora handles
-    for (const s of [-1, 1]) {
-      amphoraParts.push({
-        geometry: new THREE.TorusGeometry(0.1, 0.022, 6, 10, Math.PI),
-        matrix: makeTransform(
-          ax + Math.cos(ry) * s * 0.18,
-          baseY + 0.68,
-          az - Math.sin(ry) * s * 0.18,
-          0,
-          ry,
-          s * -Math.PI / 2,
-        ),
-      });
-    }
-    // Tied linen cloth cap draped over amphora mouth
-    clothParts.push({
-      geometry: new THREE.CylinderGeometry(0.145, 0.17, 0.12, seg),
-      matrix: makeTransform(ax, baseY + 0.85, az, 0, ry, 0),
-    });
-    clothParts.push({
-      geometry: new THREE.TorusGeometry(0.142, 0.014, 6, seg),
-      matrix: makeTransform(ax, baseY + 0.81, az, Math.PI / 2, 0, 0),
-    });
-  }
-  const amphoraGeom = mergeGeometryParts(amphoraParts);
-  const amphoraClothGeom = mergeGeometryParts(clothParts);
-  disposables.push(amphoraGeom, amphoraClothGeom);
+  // 10. Three hand-turned clay offering jars with tied linen cloth mouths and sculpted dusty-sand foot collars
+  const jarBundle = buildClayOfferingJars({
+    specs: TREASURY_AMPHORAE,
+    floorLevel,
+    tier,
+    seed: Math.floor(rng.fresh('treasury.jars').next() * 0x7fffffff),
+    treatment: ACTIVE_CLAY_JAR_TREATMENT,
+  });
+  const amphoraGeom = jarBundle.jarsGeometry;
+  const amphoraClothGeom = jarBundle.clothsGeometry;
+  const amphoraDriftGeom = jarBundle.contactShadowGeometry;
+  disposables.push(amphoraGeom, amphoraClothGeom, amphoraDriftGeom);
   meshes.push(
     tagMesh(new THREE.Mesh(amphoraGeom, materials.clayAmphora), 'treasury_clay_amphorae', 'prop'),
     tagMesh(
       new THREE.Mesh(amphoraClothGeom, materials.linenCloth),
       'treasury_amphora_cloths',
+      'prop',
+    ),
+    tagMesh(
+      new THREE.Mesh(amphoraDriftGeom, materials.jarDustDrift),
+      'treasury_amphora_dust_drifts',
       'prop',
     ),
   );
