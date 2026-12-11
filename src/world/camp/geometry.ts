@@ -1296,27 +1296,42 @@ export function buildMapTableAndPropsGeometry(
     });
   }
 
-  // Crossed folding X-legs at left & right ends + lower horizontal stretchers
-  const legLen = Math.hypot(th - 0.04, td * 0.78);
-  const legTilt = Math.atan2(td * 0.78, th - 0.04);
+  // Crossed folding X-frame trestle legs in X-Y plane (clearly visible X silhouettes at left & right ends like S01)
+  const legH = th - 0.04; // 0.71 m vertical rise from sand floor (-th/2) to underside of tabletop
+  const xSpan = 0.34;
+  const legLen = Math.hypot(legH, xSpan);
+  const legTiltZ = Math.atan2(xSpan, legH);
   for (const xSign of [-1, 1]) {
-    const lx = xSign * (tw * 0.36);
+    const lx = xSign * (tw * 0.29);
+    for (const zSign of [-1, 1]) {
+      const lz = zSign * (td * 0.30);
+      // Outer & inner scissor legs offset slightly in Z so they cross cleanly at the pivot bolt
+      woodParts.push({
+        geometry: new THREE.BoxGeometry(0.042, legLen, 0.032),
+        matrix: toTableWorld(makeTransform(lx, -0.02, lz + zSign * 0.016, 0, 0, legTiltZ)),
+      });
+      woodParts.push({
+        geometry: new THREE.BoxGeometry(0.042, legLen, 0.032),
+        matrix: toTableWorld(makeTransform(lx, -0.02, lz - zSign * 0.016, 0, 0, -legTiltZ)),
+      });
+    }
+    // Front-to-back cross-tie bars at lower leg base & central pivot axis
     woodParts.push({
-      geometry: new THREE.BoxGeometry(0.048, legLen, 0.048),
-      matrix: toTableWorld(makeTransform(lx, -0.018, 0, legTilt, 0, 0)),
+      geometry: new THREE.BoxGeometry(0.034, 0.034, td * 0.64),
+      matrix: toTableWorld(makeTransform(lx, -0.02, 0)),
     });
-    woodParts.push({
-      geometry: new THREE.BoxGeometry(0.048, legLen, 0.048),
-      matrix: toTableWorld(makeTransform(lx, -0.018, 0, -legTilt, 0, 0)),
-    });
+    for (const footSign of [-1, 1]) {
+      woodParts.push({
+        geometry: new THREE.BoxGeometry(0.032, 0.032, td * 0.64),
+        matrix: toTableWorld(makeTransform(lx + footSign * (xSpan * 0.36), -th * 0.36, 0)),
+      });
+    }
   }
-  // Longitudinal bottom stretcher bars
-  for (const zSign of [-1, 1]) {
-    woodParts.push({
-      geometry: new THREE.BoxGeometry(tw * 0.76, 0.036, 0.036),
-      matrix: toTableWorld(makeTransform(0, -th * 0.34, zSign * (td * 0.32))),
-    });
-  }
+  // Slender recessed longitudinal bottom stretcher rail connecting left and right X-trestles cleanly
+  woodParts.push({
+    geometry: new THREE.BoxGeometry(tw * 0.58, 0.030, 0.032),
+    matrix: toTableWorld(makeTransform(0, -th * 0.36, 0)),
+  });
 
   // Flat parchment map (0.9 × 0.5 m) resting on tabletop (local y = +0.378)
   const mapPlane = new THREE.PlaneGeometry(0.9, 0.5, 8, 4);

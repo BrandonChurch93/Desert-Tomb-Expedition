@@ -575,12 +575,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   let disposed = false;
   let loadedHero: LoadedCampHeroUnit | null = null;
-  const REPLACED_STANDIN_NAMES = new Set([
-    'camp_map_table',
-  ]);
+  const REPLACED_STANDIN_NAMES = new Set<string>([]);
   // Hide broken/duplicate hero meshes so our wind-rippled sand, jagged stratified cliffs,
   // draped canvas tent + thin guy-lines, rough-sawn plank crates + 3D crisscrossed straw,
-  // ribbed petrol cans, clean parchment map, and single glowing brass-and-glass oil lamp render cleanly.
+  // ribbed petrol cans, clean parchment map, X-frame folding map table, and single glowing
+  // brass-and-glass oil lamp render cleanly.
   const HIDDEN_HERO_NAMES = new Set([
     'camp_sand_terrain_hero',
     'camp_canyon_cliffs_hero',
@@ -590,6 +589,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     'camp_crates_hero',
     'camp_crate_straw_hero',
     'camp_metal_cans_hero',
+    'camp_map_table_hero',
     'camp_parchment_map_hero',
     'camp_oil_lantern_hero',
   ]);
