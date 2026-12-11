@@ -267,39 +267,79 @@ function createRampEntranceDaylightPortal(): {
   disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[];
 } {
   const disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [];
-  const w = 128;
-  const h = 128;
+  const w = 256;
+  const h = 256;
   const data = new Uint8Array(w * h * 4);
   for (let y = 0; y < h; y++) {
-    // v = 0 at bottom (floor), v = 1 at top (sky)
-    const v = 1 - y / (h - 1);
+    // Three.js DataTexture default flipY = false -> y = 0 is BOTTOM (floor), y = h-1 is TOP (sky)
+    const v = y / (h - 1);
     for (let x = 0; x < w; x++) {
       const u = x / (w - 1);
-      const dx = (u - 0.5) * 2.0;
-      // Blazing sunlit desert sky at top -> hazy golden canyon horizon -> sunlit sand floor at bottom
-      let r: number;
-      let g: number;
-      let b: number;
-      if (v > 0.34) {
-        const t = Math.min(1, (v - 0.34) / 0.66);
-        // Sunlit warm Egyptian desert daylight sky (pale golden haze near horizon -> warm sunlit sky-blue/cream above)
-        const sunGlow = Math.exp(-((u - 0.56) ** 2 * 3.2 + (v - 0.58) ** 2 * 4.2));
-        r = 250 - 16 * t + 5 * sunGlow;
-        g = 228 - 22 * t + 20 * sunGlow;
-        b = 178 - 10 * t + 48 * sunGlow;
-      } else {
-        const t = v / 0.34;
-        // Sunlit golden desert sand floor & hazy canyon threshold
-        r = 212 + 34 * t;
-        g = 172 + 48 * t;
-        b = 114 + 58 * t;
+      const dx = (u - 0.5) * 2.0; // -1..1
+
+      // 1. Sunlit Egyptian desert sky: warm azure zenith -> blazing golden-cream horizon haze
+      const skyT = Math.max(0, Math.min(1, (v - 0.34) / 0.66));
+      const skyCurve = Math.pow(skyT, 0.78);
+      const sunGlow = Math.exp(-((u - 0.6) ** 2 * 4.5 + (v - 0.66) ** 2 * 5.0));
+      let r = 244 * (1 - skyCurve) + 132 * skyCurve + 32 * sunGlow;
+      let g = 212 * (1 - skyCurve) + 178 * skyCurve + 26 * sunGlow;
+      let b = 152 * (1 - skyCurve) + 218 * skyCurve + 18 * sunGlow;
+
+      // 2. Distant sunlit sandstone mesa ridge across the horizon (depth cue)
+      const mesaHeight =
+        0.38 +
+        0.075 * Math.sin(u * Math.PI * 2.4 + 0.5) +
+        0.045 * Math.sin(u * Math.PI * 6.2 + 1.8) +
+        0.02 * Math.cos(u * Math.PI * 13.0);
+      if (v < mesaHeight) {
+        const edge = Math.min(1, (mesaHeight - v) / 0.025);
+        const strata = 0.94 + 0.06 * Math.sin(v * 95.0 + u * 6.0);
+        const mr = 198 * strata;
+        const mg = 152 * strata;
+        const mb = 104 * strata;
+        r = r * (1 - edge) + mr * edge;
+        g = g * (1 - edge) + mg * edge;
+        b = b * (1 - edge) + mb * edge;
       }
-      // Soft distant sunlit sandstone canyon walls framing left & right edges
-      const edgeRock = Math.max(0, (Math.abs(dx) - 0.68) / 0.32);
-      const rockFade = edgeRock * edgeRock * (0.55 + 0.35 * (1 - v));
-      r = r * (1 - rockFade) + 194 * rockFade;
-      g = g * (1 - rockFade) + 150 * rockFade;
-      b = b * (1 - rockFade) + 98 * rockFade;
+
+      // 3. Sunlit golden desert sand courtyard / canyon floor (v = 0 .. 0.34, smooth transition)
+      const sandHeight = 0.33 + 0.015 * Math.sin(u * Math.PI * 3.0 + 0.6);
+      if (v < sandHeight) {
+        const edge = Math.min(1, (sandHeight - v) / 0.035);
+        const sandT = v / sandHeight; // 0 = near tomb threshold, 1 = distant horizon sand
+        const ripple = 0.97 + 0.03 * Math.sin(v * 110.0 + u * 8.0);
+        // Subtle warm threshold shadow at very bottom (v < 0.07) grounding the sand
+        const threshShade = 0.78 + 0.22 * Math.min(1, v / 0.08);
+        const sr = (188 + 46 * sandT) * ripple * threshShade;
+        const sg = (146 + 44 * sandT) * ripple * threshShade;
+        const sb = (96 + 38 * sandT) * ripple * threshShade;
+        r = r * (1 - edge) + sr * edge;
+        g = g * (1 - edge) + sg * edge;
+        b = b * (1 - edge) + sb * edge;
+      }
+
+      // 4. Midground sunlit sandstone canyon cliffs framing left & right edges of the portal
+      const cliffLeft = 0.21 + 0.05 * Math.sin(v * 11.0 + 0.4) + 0.025 * Math.cos(v * 23.0) - 0.08 * v;
+      const cliffRight = 0.8 + 0.045 * Math.sin(v * 10.0 + 2.1) + 0.02 * Math.cos(v * 21.0) + 0.06 * v;
+      const inLeft = Math.max(0, Math.min(1, (cliffLeft - u) / 0.035));
+      const inRight = Math.max(0, Math.min(1, (u - cliffRight) / 0.035));
+      const cliffMask = Math.max(inLeft, inRight);
+      if (cliffMask > 0) {
+        const strata = 0.88 + 0.12 * Math.sin(v * 68.0 + u * 10.0);
+        const sunRim = inRight > 0 ? 1.12 : 0.94; // sun from upper right warms right cliff face
+        const cr = 158 * strata * sunRim;
+        const cg = 114 * strata * sunRim;
+        const cb = 70 * strata * sunRim;
+        r = r * (1 - cliffMask) + cr * cliffMask;
+        g = g * (1 - cliffMask) + cg * cliffMask;
+        b = b * (1 - cliffMask) + cb * cliffMask;
+      }
+
+      // 5. Subtle warm atmospheric daylight haze bloom near the center-top of the opening
+      const haze = 0.18 * Math.exp(-((dx * 0.8) ** 2 + ((v - 0.56) * 1.4) ** 2));
+      r = r * (1 - haze) + 252 * haze;
+      g = g * (1 - haze) + 234 * haze;
+      b = b * (1 - haze) + 194 * haze;
 
       const idx = (y * w + x) * 4;
       data[idx] = Math.max(0, Math.min(255, Math.round(r)));
@@ -363,27 +403,34 @@ function createRampEntranceDaylightPortal(): {
   portalMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
   group.add(portalMesh);
 
-  // Soft additive daylight bloom veil just inside the doorway so light wraps around the stone jambs
-  const haloGeo = new THREE.PlaneGeometry(5.2, 4.8);
+  // Soft multi-layer additive daylight bloom veils inside the doorway so sunlight wraps around the stone jambs
+  const haloGeo = new THREE.PlaneGeometry(5.6, 5.1);
   const haloMat = new THREE.MeshBasicMaterial({
     name: 'ramp_entrance_daylight_halo_mat',
     map: haloTex,
-    color: 0xffe4ad,
+    color: 0xffdea0,
     transparent: true,
-    opacity: 0.28,
+    opacity: 0.26,
     blending: THREE.AdditiveBlending,
     side: THREE.FrontSide,
     depthWrite: false,
     fog: false,
   });
   disposables.push(haloGeo, haloMat);
-  const haloMesh = new THREE.Mesh(haloGeo, haloMat);
-  haloMesh.name = 'ramp_entrance_daylight_halo';
-  haloMesh.position.set(0, 2.05, -0.45);
-  haloMesh.rotation.y = Math.PI;
-  haloMesh.renderOrder = 4;
-  haloMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-  group.add(haloMesh);
+  for (const [idx, zPos, scale] of [
+    [0, -0.36, 1.0],
+    [1, -0.95, 1.08],
+    [2, -1.75, 1.16],
+  ] as const) {
+    const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+    haloMesh.name = `ramp_entrance_daylight_halo_${idx}`;
+    haloMesh.position.set(0, 2.02 + 0.125 * zPos, zPos);
+    haloMesh.scale.set(scale, scale, 1);
+    haloMesh.rotation.y = Math.PI;
+    haloMesh.renderOrder = 4;
+    haloMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+    group.add(haloMesh);
+  }
 
   return { group, portalMat, haloMat, disposables };
 }
