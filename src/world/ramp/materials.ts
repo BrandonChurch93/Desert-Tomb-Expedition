@@ -159,11 +159,11 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
 
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'ramp_ember_bed',
-    color: 0x2b1208,
-    emissive: new THREE.Color(0xff5210),
-    emissiveIntensity: 1.4,
-    roughness: 0.9,
-    metalness: 0.05,
+    color: 0x1a120d,
+    emissive: new THREE.Color(0xd93808),
+    emissiveIntensity: 0.45,
+    roughness: 0.94,
+    metalness: 0.04,
   });
 
   // Soft fire plumes (no cone): a hot pale core inside a wider amber body (shared/softFlames.ts)

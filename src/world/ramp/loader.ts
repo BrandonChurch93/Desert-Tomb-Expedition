@@ -8,7 +8,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { RAMP_SLOPE_COS, RAMP_SLOPE_SIN, RAMP_TRAP_STONE } from './spec';
+import { RAMP_BRAZIER, RAMP_SLOPE_COS, RAMP_SLOPE_SIN, RAMP_TILT_X_RAD, RAMP_TRAP_STONE } from './spec';
 
 export const RAMP_BASE_URL = '/assets/ramp';
 /** [brazier, torch left first, torch right, torch left second], then the doorway's shaft and its soft spill. */
@@ -255,6 +255,123 @@ function createRampDayShafts(): { mesh: THREE.Mesh; material: THREE.MeshBasicMat
   return { mesh, material, texture };
 }
 
+function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.BufferGeometry | THREE.Material)[] } {
+  const disposables: (THREE.BufferGeometry | THREE.Material)[] = [];
+  const root = new THREE.Group();
+  root.name = 'ramp_hero_brazier';
+  const [bx, by, bz] = RAMP_BRAZIER.centre;
+  root.position.set(bx, by, bz);
+  root.rotation.order = 'YXZ';
+  root.rotation.x = RAMP_TILT_X_RAD;
+  root.userData = { unit: 'ramp', areaId: '3', baked: true };
+
+  // Warm antique hammered bronze bowl (matches S03 rolled-rim ceremonial basin)
+  const bronzeMat = new THREE.MeshStandardMaterial({
+    name: 'ramp_hero_brazier_bronze',
+    color: 0x7c5330,
+    roughness: 0.36,
+    metalness: 0.72,
+    emissive: new THREE.Color(0x2e1304),
+    emissiveIntensity: 0.28,
+  });
+  const ironMat = new THREE.MeshStandardMaterial({
+    name: 'ramp_hero_brazier_iron',
+    color: 0x26201a,
+    roughness: 0.52,
+    metalness: 0.76,
+  });
+  disposables.push(bronzeMat, ironMat);
+
+  // Sculpted Lathe bowl with stepped underside, ribbed waist, and wide rolled lip (cleanly encloses base bowl)
+  const bowlProfile = [
+    new THREE.Vector2(0.0, 0.22),
+    new THREE.Vector2(0.095, 0.225),
+    new THREE.Vector2(0.135, 0.26),
+    new THREE.Vector2(0.195, 0.315),
+    new THREE.Vector2(0.245, 0.385),
+    new THREE.Vector2(0.28, 0.445),
+    new THREE.Vector2(0.30, 0.475),
+    new THREE.Vector2(0.305, 0.505),
+    new THREE.Vector2(0.285, 0.522),
+    new THREE.Vector2(0.252, 0.508),
+    new THREE.Vector2(0.225, 0.46),
+    new THREE.Vector2(0.17, 0.38),
+    new THREE.Vector2(0.0, 0.365),
+  ];
+  const bowlGeo = new THREE.LatheGeometry(bowlProfile, 28);
+  disposables.push(bowlGeo);
+  const bowl = new THREE.Mesh(bowlGeo, bronzeMat);
+  bowl.name = 'ramp_hero_brazier_bowl';
+  bowl.userData = { unit: 'ramp', areaId: '3', baked: true };
+  root.add(bowl);
+
+  // Rolled decorative bronze rim torus + lower collar ring
+  const rimGeo = new THREE.TorusGeometry(0.286, 0.019, 10, 28);
+  const collarGeo = new THREE.TorusGeometry(0.232, 0.013, 8, 24);
+  disposables.push(rimGeo, collarGeo);
+  const rim = new THREE.Mesh(rimGeo, bronzeMat);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = 0.506;
+  const collar = new THREE.Mesh(collarGeo, bronzeMat);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.y = 0.385;
+  root.add(rim, collar);
+
+  // Ornate forged-iron tripod: 3 splayed legs, crossed X-bracing rods, lower ring, and scroll feet
+  const legGeo = new THREE.CylinderGeometry(0.014, 0.018, 0.88, 8);
+  const strutGeo = new THREE.CylinderGeometry(0.0085, 0.0085, 0.56, 6);
+  const footGeo = new THREE.TorusGeometry(0.024, 0.01, 6, 12, Math.PI * 1.15);
+  const ringGeo = new THREE.TorusGeometry(0.195, 0.011, 8, 24);
+  disposables.push(legGeo, strutGeo, footGeo, ringGeo);
+
+  const ring = new THREE.Mesh(ringGeo, ironMat);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = -0.24;
+  root.add(ring);
+
+  const topPts: THREE.Vector3[] = [];
+  const botPts: THREE.Vector3[] = [];
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + 0.35;
+    const pTop = new THREE.Vector3(Math.cos(a) * 0.165, 0.33, Math.sin(a) * 0.165);
+    const pBot = new THREE.Vector3(Math.cos(a) * 0.275, -0.525, Math.sin(a) * 0.275);
+    topPts.push(pTop);
+    botPts.push(pBot);
+
+    const leg = new THREE.Mesh(legGeo, ironMat);
+    leg.position.copy(pTop).add(pBot).multiplyScalar(0.5);
+    leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pTop.clone().sub(pBot).normalize());
+    root.add(leg);
+
+    const foot = new THREE.Mesh(footGeo, ironMat);
+    foot.position.set(pBot.x + Math.cos(a) * 0.018, pBot.y + 0.012, pBot.z + Math.sin(a) * 0.018);
+    foot.rotation.y = -a + Math.PI / 2;
+    root.add(foot);
+  }
+
+  // Crossed X-bracing bars between each pair of legs (signature S03 silhouette!)
+  for (let i = 0; i < 3; i++) {
+    const j = (i + 1) % 3;
+    const aHi = topPts[i].clone().lerp(botPts[i], 0.14);
+    const bLo = topPts[j].clone().lerp(botPts[j], 0.72);
+    const bHi = topPts[j].clone().lerp(botPts[j], 0.14);
+    const aLo = topPts[i].clone().lerp(botPts[i], 0.72);
+    for (const [p1, p2] of [
+      [aHi, bLo],
+      [bHi, aLo],
+    ]) {
+      const dir = p2.clone().sub(p1);
+      const bar = new THREE.Mesh(strutGeo, ironMat);
+      bar.position.copy(p1).add(p2).multiplyScalar(0.5);
+      bar.scale.y = dir.length() / 0.56;
+      bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      root.add(bar);
+    }
+  }
+
+  return { group: root, disposables };
+}
+
 export interface LoadedRampArchitecture {
   readonly group: THREE.Group;
   readonly meshes: THREE.Mesh[];
@@ -328,7 +445,8 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
       if (def.albedo) mat.map = keep(await loadTexture(texLoader, `${baseUrl}/${def.albedo}`, THREE.SRGBColorSpace, true));
       if (def.normal) {
         mat.normalMap = keep(await loadTexture(texLoader, `${baseUrl}/${def.normal}`, THREE.NoColorSpace, true));
-        mat.normalScale.set(0.8, -0.8);
+        const ns = name === 'ramp_wall' ? 1.25 : 0.85;
+        mat.normalScale.set(ns, -ns);
       }
       applyRampBakedLight(mat, pack0, uniforms);
       materials.set(name, mat);
@@ -363,6 +481,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const shafts = createRampDayShafts();
   group.add(shafts.mesh);
 
+  const heroBrazier = createRampHeroBrazier();
+  group.add(heroBrazier.group);
+
   const setLight = (fireStrengths: readonly number[], daylightStrength: number): void => {
     const day = Number.isFinite(daylightStrength) ? Math.max(0, Math.min(1.5, daylightStrength)) : 0;
     shafts.material.opacity = RAMP_DAY_SHAFT.opacity * day;
@@ -385,6 +506,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     shafts.mesh.geometry.dispose();
     shafts.material.dispose();
     shafts.texture.dispose();
+    for (const d of heroBrazier.disposables) d.dispose();
   };
 
   return { group, meshes, manifest, uniforms, triangles, trapStone, setLight, setTrapPressed, dispose };
