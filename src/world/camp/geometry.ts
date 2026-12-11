@@ -250,30 +250,97 @@ export function buildDesertSandGeometry(
     },
   ]);
 
-  // Scattered desert pebbles & small stones around camp apron (denser near open crate & map table like S01)
+  // Partially wind-buried flat sandstone chips & desert gravel clusters (S01 natural wind-scoured patches)
   const pebbleStream = rng.stream('camp-pebbles');
   const pebbleParts: GeometryPart[] = [];
-  for (let i = 0; i < cfg.pebbleCount; i++) {
+  const chipCount = Math.floor(cfg.pebbleCount * 1.45);
+
+  // Wind-scoured gravel cluster centres around map table shadow, foreground right-of-crate, and camp apron
+  const gravelClusters: ReadonlyArray<readonly [number, number, number]> = [
+    [23.75, 53.35, 1.05], // beneath & beside map table shadow
+    [23.95, 54.95, 0.95], // foreground right-of-crate wind-scoured patch
+    [22.85, 54.45, 0.72], // just right of open supply crate
+    [21.45, 54.85, 0.78], // near-left foreground edge of crate
+    [22.15, 51.85, 1.15], // midground apron between crates and map table
+  ];
+
+  // Desert sandstone / limestone / desert-varnish palette (linear RGB)
+  const chipPalette: ReadonlyArray<readonly [number, number, number]> = [
+    [0.30, 0.14, 0.07], // warm terracotta sandstone
+    [0.42, 0.24, 0.12], // sun-baked ochre sandstone
+    [0.52, 0.36, 0.20], // bleached buff desert limestone
+    [0.16, 0.09, 0.05], // dark iron-stained desert chert
+  ];
+
+  for (let i = 0; i < chipCount; i++) {
     let px: number;
     let pz: number;
-    if (i < Math.floor(cfg.pebbleCount * 0.45)) {
-      // Foreground cluster near open crate [22.2, 54.4] and map table [24.0, 52.5]
-      px = pebbleStream.range(20.6, 25.2);
-      pz = pebbleStream.range(51.4, 55.6);
+    if (i < Math.floor(chipCount * 0.65)) {
+      const [clX, clZ, clR] = gravelClusters[i % gravelClusters.length];
+      const ang = pebbleStream.range(0, Math.PI * 2);
+      // Bias toward cluster core for natural wind-sorted gravel streaks
+      const dist = Math.pow(pebbleStream.range(0, 1), 0.72) * clR;
+      px = clX + Math.cos(ang) * dist;
+      pz = clZ + Math.sin(ang) * dist;
     } else {
       const angle = pebbleStream.range(0, Math.PI * 2);
-      const radius = pebbleStream.range(2.0, 11.5);
+      const radius = pebbleStream.range(2.2, 11.2);
       px = 21.0 + Math.cos(angle) * radius;
       pz = 52.5 + Math.sin(angle) * radius;
     }
-    const rx = pebbleStream.range(0.02, 0.085);
-    const ry = rx * pebbleStream.range(0.32, 0.58);
-    const rz = rx * pebbleStream.range(0.7, 1.3);
+
+    const isSlab = pebbleStream.range(0, 1) > 0.75;
+    const rx = isSlab ? pebbleStream.range(0.036, 0.062) : pebbleStream.range(0.015, 0.036);
+    const ry = isSlab ? pebbleStream.range(0.013, 0.020) : pebbleStream.range(0.009, 0.015);
+    const rz = rx * pebbleStream.range(0.62, 1.38);
     const yaw = pebbleStream.range(0, Math.PI * 2);
+    const pitch = pebbleStream.range(-0.14, 0.14);
+    const roll = pebbleStream.range(-0.14, 0.14);
+    const chipPhase = pebbleStream.range(0, Math.PI * 2);
+    const toneIdx = Math.floor(pebbleStream.range(0, chipPalette.length)) % chipPalette.length;
+    const [baseR, baseG, baseB] = chipPalette[toneIdx];
+    const shadeJitter = pebbleStream.range(0.88, 1.12);
+
+    const chipGeo = new THREE.IcosahedronGeometry(1, 0);
+    const cPos = chipGeo.attributes.position as THREE.BufferAttribute;
+    const cColors = new Float32Array(cPos.count * 3);
+    for (let v = 0; v < cPos.count; v++) {
+      let vx = cPos.getX(v);
+      let vy = cPos.getY(v);
+      let vz = cPos.getZ(v);
+
+      // Irregular wind-chipped sandstone flake profile with a flattened weathered upper face
+      const edgeWarp = 1.0 + Math.sin(vx * 3.1 + chipPhase) * 0.16 + Math.cos(vz * 2.8 - chipPhase) * 0.14;
+      vx *= edgeWarp;
+      vz *= edgeWarp;
+      if (vy > 0.32) {
+        vy = 0.32 + (vy - 0.32) * 0.42;
+      } else if (vy < -0.25) {
+        vy *= 0.85;
+      }
+      cPos.setXYZ(v, vx, vy, vz);
+
+      // Blend buried lower edges toward warm golden camp sand (linear RGB) so chips sit naturally embedded
+      const sandBlend = smoothstep(0.24, -0.45, vy) * 0.62;
+      const topSun = smoothstep(0.1, 0.55, vy) * 0.05;
+      const cr = Math.min(1, baseR * shadeJitter + topSun);
+      const cg = Math.min(1, baseG * shadeJitter + topSun * 0.85);
+      const cb = Math.min(1, baseB * shadeJitter + topSun * 0.65);
+      cColors[v * 3] = cr * (1 - sandBlend) + 0.58 * sandBlend;
+      cColors[v * 3 + 1] = cg * (1 - sandBlend) + 0.40 * sandBlend;
+      cColors[v * 3 + 2] = cb * (1 - sandBlend) + 0.21 * sandBlend;
+    }
+    chipGeo.setAttribute('color', new THREE.BufferAttribute(cColors, 3));
+    chipGeo.computeVertexNormals();
+
+    // Sample exact sand height and wind-bury the lower half beneath the sand & groundShadow plane (+0.014)
+    // so only the weathered flat sandstone crest (4-14 mm) emerges naturally from the sand
+    const sandY = CAMP_BOUNDS.floorLevel + evalSandHeightOffset(px, pz);
+    const embedY = sandY + 0.014 - ry * pebbleStream.range(0.18, 0.38);
 
     pebbleParts.push({
-      geometry: new THREE.DodecahedronGeometry(1, 0),
-      matrix: makeTransform(px, CAMP_BOUNDS.floorLevel + ry * 0.3, pz, 0, yaw, 0, rx, ry, rz),
+      geometry: chipGeo,
+      matrix: makeTransform(px, embedY, pz, pitch, yaw, roll, rx, ry, rz),
     });
   }
   const pebbles = mergeGeometryParts(pebbleParts);

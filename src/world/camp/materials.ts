@@ -142,9 +142,10 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
 
   const pebbleStone = new THREE.MeshStandardMaterial({
     name: 'camp_pebble_stone',
-    color: 0x8a6d52,
-    roughness: 0.92,
+    color: 0xffffff,
+    roughness: 0.93,
     metalness: 0.02,
+    vertexColors: true,
   });
 
   const cliffRock = new THREE.MeshStandardMaterial({
