@@ -546,81 +546,204 @@ export function buildPillarsGeometry(
     matrix: makeTransform(4.9, -1.33, -39.75),
   });
 
-  // Carved warm sandstone oil trough walls: stepped base plinth, dressed ashlar blocks,
-  // vertical stone pilasters, and bevelled coping rims (hollow top channel) with unstretched UVs.
+  // Helper: build a box with only the visible faces (drops buried undersides, wall backs, and internal caps)
+  // and UV-tiled along Z so continuous sandstone strips never stretch texture or waste triangles.
+  const makeVisibleStoneBox = (
+    w: number,
+    h: number,
+    d: number,
+    opts: { skipBottom?: boolean; skipTop?: boolean; skipPosX?: boolean; skipNegX?: boolean; tileZ?: number } = {},
+  ): THREE.BufferGeometry => {
+    const hx = w * 0.5;
+    const hy = h * 0.5;
+    const hz = d * 0.5;
+    const tz = opts.tileZ ?? Math.max(1, d / 1.15);
+    const pos: number[] = [];
+    const nor: number[] = [];
+    const uv: number[] = [];
+    const idx: number[] = [];
+    const addQuad = (
+      p0: [number, number, number],
+      p1: [number, number, number],
+      p2: [number, number, number],
+      p3: [number, number, number],
+      n: [number, number, number],
+      uScale: number,
+      vScale: number,
+    ): void => {
+      const base = pos.length / 3;
+      pos.push(...p0, ...p1, ...p2, ...p3);
+      nor.push(...n, ...n, ...n, ...n);
+      uv.push(0, 0, uScale, 0, uScale, vScale, 0, vScale);
+      idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    };
+    if (!opts.skipPosX) {
+      addQuad([hx, -hy, hz], [hx, -hy, -hz], [hx, hy, -hz], [hx, hy, hz], [1, 0, 0], tz, Math.max(0.25, h / 0.8));
+    }
+    if (!opts.skipNegX) {
+      addQuad([-hx, -hy, -hz], [-hx, -hy, hz], [-hx, hy, hz], [-hx, hy, -hz], [-1, 0, 0], tz, Math.max(0.25, h / 0.8));
+    }
+    if (!opts.skipTop) {
+      addQuad([-hx, hy, hz], [hx, hy, hz], [hx, hy, -hz], [-hx, hy, -hz], [0, 1, 0], Math.max(0.25, w / 0.8), tz);
+    }
+    if (!opts.skipBottom) {
+      addQuad([-hx, -hy, -hz], [hx, -hy, -hz], [hx, -hy, hz], [-hx, -hy, hz], [0, -1, 0], Math.max(0.25, w / 0.8), tz);
+    }
+    // Front (+Z) and back (-Z) end caps
+    addQuad([-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz], [-hx, hy, hz], [0, 0, 1], Math.max(0.25, w / 0.8), Math.max(0.25, h / 0.8));
+    addQuad([hx, -hy, -hz], [-hx, -hy, -hz], [-hx, hy, -hz], [hx, hy, -hz], [0, 0, -1], Math.max(0.25, w / 0.8), Math.max(0.25, h / 0.8));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    return g;
+  };
+
+  // Carved warm sandstone oil trough walls: stepped base plinth, dressed ashlar body,
+  // vertical stone pilasters, and overhanging coping curbs with visible faces only (zero hidden underside/cap waste).
   for (const trough of PILLARS_OIL_TROUGHS) {
     const [tx, ty, tz] = trough.centre;
     const [tw, th, tl] = trough.size;
     const baseY = ty - th * 0.5; // -3.50 (flush with floor)
     const topY = ty + th * 0.5;  // -2.80 (coping top)
+    const aisleSign = trough.side === 'left' ? 1 : -1;
     const blockCount = Math.max(4, Math.round(tl / 1.15));
     const blockLen = tl / blockCount;
     const zStart = tz - tl * 0.5;
 
-    // 1. Stepped sandstone plinth foot along floor (catches warm bounce light on its upper ledge)
+    // 1. Continuous stepped sandstone plinth foot along floor (skip buried bottom)
     const plinthH = 0.11;
-    for (let b = 0; b < blockCount; b++) {
-      const bz = zStart + (b + 0.5) * blockLen;
-      stoneParts.push({
-        geometry: new THREE.BoxGeometry(tw + 0.07, plinthH, blockLen - 0.012),
-        matrix: makeTransform(tx, baseY + plinthH * 0.5, bz),
-      });
-    }
+    stoneParts.push({
+      geometry: makeVisibleStoneBox(tw + 0.07, plinthH, tl, { skipBottom: true }),
+      matrix: makeTransform(tx, baseY + plinthH * 0.5, tz),
+    });
 
-    // 2. Main dressed ashlar sandstone trough body (individual blocks so UVs are 1:1, never stretched)
+    // 2. Main dressed sandstone trough body (1 Y-segment, drop buried floor bottom & oil-bed top)
     const bodyH = th * 0.78 - plinthH;
     const bodyY = baseY + plinthH + bodyH * 0.5;
-    for (let b = 0; b < blockCount; b++) {
-      const bz = zStart + (b + 0.5) * blockLen;
-      stoneParts.push({
-        geometry: new THREE.BoxGeometry(tw, bodyH, blockLen - 0.014),
-        matrix: makeTransform(tx, bodyY, bz),
-      });
-      // Subtle carved vertical stone pilaster rib every 2 blocks on the aisle-facing side
-      if (b > 0 && b % 2 === 0) {
-        const aisleSign = trough.side === 'left' ? 1 : -1;
-        stoneParts.push({
-          geometry: new THREE.BoxGeometry(0.032, bodyH + 0.04, 0.14),
-          matrix: makeTransform(tx + aisleSign * (tw * 0.5 + 0.012), bodyY + 0.02, zStart + b * blockLen),
-        });
+    const bodyGeo = new THREE.BoxGeometry(tw, bodyH, tl, 1, 1, blockCount);
+    const bodyPos = bodyGeo.attributes.position as THREE.BufferAttribute;
+    const bodyNor = bodyGeo.attributes.normal as THREE.BufferAttribute;
+    const bodyUv = bodyGeo.attributes.uv as THREE.BufferAttribute;
+    for (let vi = 0; vi < bodyPos.count; vi++) {
+      if (Math.abs(bodyNor.getX(vi)) > 0.5) {
+        bodyUv.setX(vi, ((bodyPos.getZ(vi) + tl * 0.5) / 1.15));
       }
     }
+    const bodyIdx = bodyGeo.getIndex()!;
+    const keptIdx: number[] = [];
+    for (let ii = 0; ii < bodyIdx.count; ii += 3) {
+      const a = bodyIdx.getX(ii);
+      if (Math.abs(bodyNor.getY(a)) > 0.5) continue; // drop buried bottom & oil-covered top
+      keptIdx.push(a, bodyIdx.getX(ii + 1), bodyIdx.getX(ii + 2));
+    }
+    bodyGeo.setIndex(keptIdx);
+    stoneParts.push({
+      geometry: bodyGeo,
+      matrix: makeTransform(tx, bodyY, tz),
+    });
 
-    // 3. Left & right carved overhanging coping curbs with chamfered upper lip catching firelight
+    // Subtle carved vertical stone pilaster ribs every 3 blocks on the aisle-facing side (drop hidden back & bottom)
+    for (let b = 3; b < blockCount; b += 3) {
+      stoneParts.push({
+        geometry: makeVisibleStoneBox(0.032, bodyH + 0.04, 0.14, {
+          skipBottom: true,
+          skipNegX: aisleSign > 0,
+          skipPosX: aisleSign < 0,
+          tileZ: 0.25,
+        }),
+        matrix: makeTransform(tx + aisleSign * (tw * 0.5 + 0.012), bodyY + 0.02, zStart + b * blockLen),
+      });
+    }
+
+    // 3. Left & right continuous overhanging coping curbs (drop buried bottoms)
     const curbW = 0.12;
     const curbH = th * 0.24;
     const curbY = topY - curbH * 0.5;
-    for (let b = 0; b < blockCount; b++) {
-      const bz = zStart + (b + 0.5) * blockLen;
-      // Inner and outer coping stone blocks
-      stoneParts.push({
-        geometry: new THREE.BoxGeometry(curbW + 0.02, curbH, blockLen - 0.01),
-        matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5) - 0.01, curbY, bz),
-      });
-      stoneParts.push({
-        geometry: new THREE.BoxGeometry(curbW + 0.02, curbH, blockLen - 0.01),
-        matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5) + 0.01, curbY, bz),
-      });
-    }
-    // Moulded lower cornice trim strip under the overhanging aisle-side coping
-    const aisleSign = trough.side === 'left' ? 1 : -1;
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(0.055, 0.055, tl),
+      geometry: makeVisibleStoneBox(curbW + 0.02, curbH, tl, { skipBottom: true }),
+      matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5) - 0.01, curbY, tz),
+    });
+    stoneParts.push({
+      geometry: makeVisibleStoneBox(curbW + 0.02, curbH, tl, { skipBottom: true }),
+      matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5) + 0.01, curbY, tz),
+    });
+
+    // Moulded lower cornice trim strip under the overhanging aisle-side coping (drop hidden back)
+    stoneParts.push({
+      geometry: makeVisibleStoneBox(0.055, 0.055, tl, {
+        skipNegX: aisleSign > 0,
+        skipPosX: aisleSign < 0,
+      }),
       matrix: makeTransform(tx + aisleSign * (tw * 0.5 + 0.008), topY - curbH - 0.015, tz, 0, 0, aisleSign * 0.35),
     });
 
-    // End caps
+    // End caps (drop buried bottoms)
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw + 0.04, curbH, 0.13),
+      geometry: makeVisibleStoneBox(tw + 0.04, curbH, 0.13, { skipBottom: true, tileZ: 0.2 }),
       matrix: makeTransform(tx, curbY, tz - tl * 0.5 + 0.065),
     });
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw + 0.04, curbH, 0.13),
+      geometry: makeVisibleStoneBox(tw + 0.04, curbH, 0.13, { skipBottom: true, tileZ: 0.2 }),
       matrix: makeTransform(tx, curbY, tz + tl * 0.5 - 0.065),
     });
   }
 
   const stoneworkGeom = mergeGeometryParts(stoneParts);
+  // Bake per-block warm pale sandstone variation, base sand dusting, and charcoal oil-fire soot
+  // into vertex colors so carvedSandstone needs zero per-pixel shader math at runtime.
+  {
+    const pos = stoneworkGeom.attributes.position as THREE.BufferAttribute;
+    const colors = new Float32Array(pos.count * 3);
+    const hash2 = (a: number, b: number): number => {
+      const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+      return s - Math.floor(s);
+    };
+    const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+    const smoothstep = (e0: number, e1: number, x: number): number => {
+      const t = clamp01((x - e0) / (e1 - e0));
+      return t * t * (3 - 2 * t);
+    };
+    for (let i = 0; i < pos.count; i++) {
+      const wx = pos.getX(i);
+      const wy = pos.getY(i);
+      const wz = pos.getZ(i);
+      const inTroughX = smoothstep(1.95, 2.15, Math.abs(wx)) * (1 - smoothstep(2.92, 3.08, Math.abs(wx)));
+      const inTroughY = (1 - smoothstep(-2.78, -2.65, wy)) * smoothstep(-3.55, -3.48, wy);
+      const mask = inTroughX * inTroughY;
+      let r = 1.0;
+      let g = 1.0;
+      let b = 1.0;
+      if (mask > 0.01) {
+        const blockId = Math.floor((wz + 52.0) / 1.15);
+        const sideKey = wx >= 0 ? 7.3 : 0.0;
+        const blockTone = 0.92 + 0.16 * hash2(blockId, sideKey);
+        // Warm pale sandstone matching Trial 8's accepted masonry look
+        r = 1.72 * blockTone;
+        g = 1.58 * blockTone;
+        b = 1.32 * blockTone;
+        // Charcoal oil-fire soot strictly on the upper coping curb & inner lip (y > -2.93),
+        // keeping the lower dressed sandstone trough body bright pale sandstone
+        if (wy > -2.93) {
+          const sootVar = 0.68 + 0.32 * hash2(Math.floor(wz * 1.4), sideKey + 3.1);
+          const soot = clamp01(smoothstep(-2.93, -2.81, wy) * sootVar) * 0.82;
+          r = r * (1 - soot) + 0.06 * soot;
+          g = g * (1 - soot) + 0.05 * soot;
+          b = b * (1 - soot) + 0.04 * soot;
+        }
+        // Subtle warm golden sand dusting where base plinth meets floor
+        const baseSand = smoothstep(-3.36, -3.49, wy) * 0.22;
+        r = r * (1 - baseSand) + 1.05 * baseSand;
+        g = g * (1 - baseSand) + 0.90 * baseSand;
+        b = b * (1 - baseSand) + 0.66 * baseSand;
+      }
+      colors[i * 3] = r;
+      colors[i * 3 + 1] = g;
+      colors[i * 3 + 2] = b;
+    }
+    stoneworkGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
   disposables.push(stoneworkGeom);
   meshes.push(tagMesh(new THREE.Mesh(stoneworkGeom, materials.carvedSandstone), 'pillars_carved_stonework', 'architecture'));
 
@@ -882,8 +1005,14 @@ export function buildPillarsGeometry(
   disposables.push(sandGeom);
   meshes.push(tagMesh(new THREE.Mesh(sandGeom, materials.sandDrift), 'pillars_sand_drifts', 'prop'));
 
-  // Instanced small stones & floor rubble scattered across flagstones
+  // Instanced small stones & floor rubble scattered across flagstones (vertex color = 1.0 for carvedSandstone)
   const debrisGeom = new THREE.DodecahedronGeometry(0.065, 0);
+  {
+    const count = debrisGeom.attributes.position.count;
+    const cols = new Float32Array(count * 3);
+    cols.fill(1.0);
+    debrisGeom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  }
   disposables.push(debrisGeom);
   const debrisMesh = new THREE.InstancedMesh(debrisGeom, materials.carvedSandstone, cfg.debrisCount);
   for (let i = 0; i < cfg.debrisCount; i++) {
@@ -1004,24 +1133,18 @@ export function buildPillarsGeometry(
   const m3Head: readonly [number, number, number] = [2.0, -2.14, -44.993];
   const sealHit: readonly [number, number, number] = [0.0, -1.65, -52.92];
 
-  const sealFlareEnd: readonly [number, number, number] = [0.36, -1.74, -51.48];
-
   const mirrorBeamGeom = mergeGeometryParts([
     // Tight inner luminous golden core of each mirror-to-mirror bounce (radiusAtB, radiusAtA)
-    makeBeamPart(m0Head, m1Head, 0.048, 0.042, 14),
-    makeBeamPart(m1Head, m2Head, 0.038, 0.034, 14),
-    makeBeamPart(m2Head, m3Head, 0.052, 0.046, 14),
-    // Final bounce m3 -> sealHit: visibly climbs diagonally up-left into exact sun seal centre [0, -1.65, -52.92]
-    // Passed with sealHit as origin (a) so along-length density peaks right at the sunlit seal impact
-    makeBeamPart(sealHit, m3Head, 0.058, 0.115, 16),
-    makeBeamPart(sealHit, m3Head, 0.105, 0.225, 16),
-    makeBeamPart(sealHit, m3Head, 0.165, 0.360, 18),
-    // Soft volumetric solar flare blooming directly over the struck sun seal centre
-    makeBeamPart(sealHit, sealFlareEnd, 0.24, 0.54, 18),
+    makeBeamPart(m0Head, m1Head, 0.048, 0.042, 12),
+    makeBeamPart(m1Head, m2Head, 0.038, 0.034, 12),
+    makeBeamPart(m2Head, m3Head, 0.052, 0.046, 12),
+    // Final bounce m3 -> sealHit: 2 clean low-overdraw layers climbing directly into sun seal centre
+    makeBeamPart(sealHit, m3Head, 0.085, 0.165, 12),
+    makeBeamPart(sealHit, m3Head, 0.140, 0.275, 12),
     // Soft feathered warm dusty halo around mirror-to-mirror bounces
-    makeBeamPart(m0Head, m1Head, 0.115, 0.095, 16),
-    makeBeamPart(m1Head, m2Head, 0.088, 0.080, 16),
-    makeBeamPart(m2Head, m3Head, 0.120, 0.102, 16),
+    makeBeamPart(m0Head, m1Head, 0.115, 0.095, 12),
+    makeBeamPart(m1Head, m2Head, 0.088, 0.080, 12),
+    makeBeamPart(m2Head, m3Head, 0.120, 0.102, 12),
   ]);
   disposables.push(mirrorBeamGeom);
   const mirrorBeamMesh = tagMesh(new THREE.Mesh(mirrorBeamGeom, materials.mirrorBeam), 'pillars_mirror_beams', 'effect', true);
