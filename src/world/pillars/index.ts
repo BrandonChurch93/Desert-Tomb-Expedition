@@ -175,7 +175,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       roofLight.color.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.dayIntensity;
       materials.sunShaft.uniforms.uColor.value.setHex(0xffe4b8);
-      materials.sunShaft.uniforms.uOpacity.value = 0.22;
+      materials.sunShaft.uniforms.uOpacity.value = 0.44;
       materials.dustMote.opacity = 0.34;
     }
 

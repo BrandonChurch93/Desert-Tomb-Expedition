@@ -194,8 +194,10 @@ const SHAFT_FRAGMENT = /* glsl */ `
 
   void main() {
     float ndv = clamp(abs(dot(normalize(vNormalView), normalize(vViewDir))), 0.0, 1.0);
-    // Double-feathered silhouette: pow curve plus smooth grazing fade so no hard edge ever appears
-    float rim = pow(ndv, uRimPower) * smoothstep(0.0, 0.36, ndv);
+    // Single-pass dual-profile silhouette: soft feathered outer halo + bright inner sunlit core
+    float outerRim = pow(ndv, uRimPower);
+    float coreRim = pow(ndv, uRimPower * 2.2) * 0.90;
+    float rim = (outerRim + coreRim) * smoothstep(0.0, 0.36, ndv);
     if (rim * uOpacity < 0.002) discard;
     // Slow dust drifting through the light plus subtle god-ray striations along the shaft
     float dust = 0.74 + 0.50 * vnoise2(vec2((vWorld.x + vWorld.z) * 1.15 + uTime * 0.025, vWorld.y * 0.85 - uTime * 0.045));

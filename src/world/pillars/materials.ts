@@ -319,7 +319,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
     color: 0xffe4b8,
-    opacity: 0.48,
+    opacity: 0.62,
     rimPower: 2.8,
     fadeLowY: -3.2,
     fadeHighY: 5.3,
@@ -332,7 +332,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
     color: 0xffcd78,
-    opacity: 0.21,
+    opacity: 0.26,
     rimPower: 3.5,
     fadeLowY: -10,
     fadeHighY: -9,
