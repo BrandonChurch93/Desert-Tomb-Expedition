@@ -176,9 +176,9 @@ export function createBurialMaterials(atlas: BurialTextureAtlas): BurialMaterial
     map: atlas.hieroglyphStone.map,
     roughnessMap: atlas.hieroglyphStone.roughnessMap,
     bumpMap: atlas.hieroglyphStone.bumpMap,
-    bumpScale: 0.045,
-    color: 0xb89f78,
-    roughness: 0.64,
+    bumpScale: 0.055,
+    color: 0x8e7959,
+    roughness: 0.78,
     metalness: 0.04,
   });
 
@@ -194,16 +194,19 @@ export function createBurialMaterials(atlas: BurialTextureAtlas): BurialMaterial
 
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'burial_patinated_bronze',
-    color: 0x735937,
-    roughness: 0.42,
-    metalness: 0.8,
+    color: 0x8c6d46,
+    roughness: 0.44,
+    metalness: 0.62,
   });
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'burial_forged_iron',
-    color: 0x242220,
-    roughness: 0.56,
-    metalness: 0.84,
+    map: atlas.goldWall.map,
+    bumpMap: atlas.goldWall.bumpMap,
+    bumpScale: 0.025,
+    color: 0x7c6244,
+    roughness: 0.50,
+    metalness: 0.48,
   });
 
   const agedLinen = new THREE.MeshStandardMaterial({

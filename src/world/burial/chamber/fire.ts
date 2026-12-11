@@ -26,14 +26,13 @@ export const BURIAL_TRENCH_FIRE_ROWS: readonly BurialTrenchFireRow[] = [
   { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 11, height: [0.36, 0.64], radius: [0.07, 0.11] },
 ];
 
-/** CHOSEN: the haze sheets' heights (under the ceiling at +0.7) and their greatest strength. */
+/** CHOSEN: the haze sheet's height (under the ceiling at +0.7) and its greatest strength (1 sheet keeps overdraw low). */
 export const BURIAL_HAZE_LEVELS: readonly { readonly y: number; readonly strength: number }[] = [
-  { y: 0.36, strength: 0.62 },
-  { y: -0.08, strength: 0.36 },
+  { y: 0.24, strength: 0.72 },
 ];
 
 /** A sculpted tongue one metre high and one metre in greatest radius (scaled per tongue); never a flat card. */
-function createTongueGeometry(radialSegs = 9, heightSegs = 10): THREE.BufferGeometry {
+function createTongueGeometry(radialSegs = 7, heightSegs = 8): THREE.BufferGeometry {
   const geo = new THREE.CylinderGeometry(0.002, 0.002, 1, radialSegs, heightSegs, true);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
