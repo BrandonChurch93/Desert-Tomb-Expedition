@@ -1,0 +1,36 @@
+{
+  "unit": "keyroom",
+  "branch": "quality3/keyroom",
+  "commit": "aa3fd60de2f30ed4bdabd50a9e175898010f3d98",
+  "shortCommit": "aa3fd60d",
+  "rejudgeNumber": 107,
+  "timestamp": "2026-12-11 03:08 PM MST",
+  "score": 9.7,
+  "previousScore": 9.6,
+  "previousCommit": "fa038f5a",
+  "delta": 0.1,
+  "gateStatus": "PASS",
+  "baselineCommit": "242c116b",
+  "frameTime": {
+    "keyroom.test": {
+      "protocol": "3-leg 30-draw A/B/A",
+      "baseA1_ms": 2013.1,
+      "trialB_ms": 1978.3,
+      "baseA2_ms": 2005.6,
+      "baseMean_ms": 2009.35,
+      "baseSpreadPct": 0.37,
+      "deltaPct": -1.55,
+      "drawCalls": 177,
+      "baseDrawCalls": 170,
+      "triangles": 1119686,
+      "baseTriangles": 1119186,
+      "pass": true
+    }
+  },
+  "sheetPath": "judging/q3/sheets/keyroom-aa3fd60d-sheet.jpg",
+  "topThreeGaps": [
+    "Left-wall gear alcove (01/04) sits in dim flat shadow; a subtle warm grazing rim-catch along the gear teeth and chain links would give the trap mechanism richer mechanical depth.",
+    "Reverse-view (03-keyroom-back-rough) closest foreground ceiling spikes read very dark against the warm lintel, and the small metal lever bracket below the left torch looks slightly flat/unshadowed on the wall.",
+    "Closer forward view (02-keyroom-fwd-rough) hero bronze key could catch slightly crisper warm specular glints on its raised bow/teeth with a whisper of dust contact under the shaft."
+  ]
+}
