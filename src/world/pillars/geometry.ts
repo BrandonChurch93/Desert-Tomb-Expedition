@@ -1004,17 +1004,24 @@ export function buildPillarsGeometry(
   const m3Head: readonly [number, number, number] = [2.0, -2.14, -44.993];
   const sealHit: readonly [number, number, number] = [0.0, -1.65, -52.92];
 
+  const sealFlareEnd: readonly [number, number, number] = [0.36, -1.74, -51.48];
+
   const mirrorBeamGeom = mergeGeometryParts([
-    // Tight inner luminous golden core of each reflected sunlight bounce (radiusAtB, radiusAtA)
-    makeBeamPart(m0Head, m1Head, 0.075, 0.062, 14),
-    makeBeamPart(m1Head, m2Head, 0.070, 0.058, 14),
-    makeBeamPart(m2Head, m3Head, 0.068, 0.055, 14),
-    makeBeamPart(m3Head, sealHit, 0.115, 0.060, 14),
-    // Soft feathered warm dusty halo around each bounce
-    makeBeamPart(m0Head, m1Head, 0.165, 0.130, 16),
-    makeBeamPart(m1Head, m2Head, 0.155, 0.120, 16),
-    makeBeamPart(m2Head, m3Head, 0.148, 0.115, 16),
-    makeBeamPart(m3Head, sealHit, 0.235, 0.125, 16),
+    // Tight inner luminous golden core of each mirror-to-mirror bounce (radiusAtB, radiusAtA)
+    makeBeamPart(m0Head, m1Head, 0.048, 0.042, 14),
+    makeBeamPart(m1Head, m2Head, 0.038, 0.034, 14),
+    makeBeamPart(m2Head, m3Head, 0.052, 0.046, 14),
+    // Final bounce m3 -> sealHit: visibly climbs diagonally up-left into exact sun seal centre [0, -1.65, -52.92]
+    // Passed with sealHit as origin (a) so along-length density peaks right at the sunlit seal impact
+    makeBeamPart(sealHit, m3Head, 0.058, 0.115, 16),
+    makeBeamPart(sealHit, m3Head, 0.105, 0.225, 16),
+    makeBeamPart(sealHit, m3Head, 0.165, 0.360, 18),
+    // Soft volumetric solar flare blooming directly over the struck sun seal centre
+    makeBeamPart(sealHit, sealFlareEnd, 0.24, 0.54, 18),
+    // Soft feathered warm dusty halo around mirror-to-mirror bounces
+    makeBeamPart(m0Head, m1Head, 0.115, 0.095, 16),
+    makeBeamPart(m1Head, m2Head, 0.088, 0.080, 16),
+    makeBeamPart(m2Head, m3Head, 0.120, 0.102, 16),
   ]);
   disposables.push(mirrorBeamGeom);
   const mirrorBeamMesh = tagMesh(new THREE.Mesh(mirrorBeamGeom, materials.mirrorBeam), 'pillars_mirror_beams', 'effect', true);

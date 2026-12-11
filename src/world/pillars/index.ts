@@ -158,7 +158,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     // meeting edges move beyond that footprint, no gold intercepts its light.
     const contact = 1 - THREE.MathUtils.smoothstep(farDoorOffset, 0, 0.24);
     materials.sunSealGold.emissiveIntensity = isBeamActive && !isEscapeNight
-      ? contact * (0.95 + Math.sin(t * 2.4) * 0.035) : 0;
+      ? contact * (2.15 + Math.sin(t * 2.4) * 0.06) : 0;
   };
 
   const tmpMatrix = new THREE.Matrix4();
