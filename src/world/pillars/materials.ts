@@ -18,7 +18,7 @@ export interface PillarsMaterials {
   readonly polishedMirrorBronze: THREE.MeshStandardMaterial;
   readonly forgedIron: THREE.MeshStandardMaterial;
   readonly darkOilBed: THREE.MeshStandardMaterial;
-  readonly sandDrift: THREE.MeshStandardMaterial;
+  readonly sandDrift: THREE.MeshLambertMaterial;
   readonly cobweb: THREE.MeshStandardMaterial;
   readonly flameCore: THREE.ShaderMaterial;
   readonly flameOuter: THREE.ShaderMaterial;
@@ -183,11 +183,52 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.12,
   });
 
-  const sandDrift = new THREE.MeshStandardMaterial({
+  // Single RGBA feathered wind-blown sand drift texture (128x128: warm rippled sand RGB + organic feathered alpha)
+  const sandTexSize = 128;
+  const sandTexData = new Uint8Array(sandTexSize * sandTexSize * 4);
+  for (let py = 0; py < sandTexSize; py++) {
+    const dy = (py + 0.5) / sandTexSize * 2 - 1;
+    for (let px = 0; px < sandTexSize; px++) {
+      const dx = (px + 0.5) / sandTexSize * 2 - 1;
+      const r = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      // Organic wind-blown lobe undulation + fine sand-grain edge dither
+      const lobe = 0.09 * Math.sin(ang * 3.0 + 0.7) + 0.06 * Math.cos(ang * 5.0 - 1.2) + 0.03 * Math.sin(ang * 8.0 + 2.1);
+      const grainHash = Math.sin(px * 127.1 + py * 311.7) * 43758.5453;
+      const grain = grainHash - Math.floor(grainHash);
+      const edge = (r + lobe + (grain - 0.5) * 0.14 - 0.30) / 0.60;
+      const t = edge <= 0 ? 0 : edge >= 1 ? 1 : edge;
+      const smooth = 1 - t * t * (3 - 2 * t);
+      const alpha = Math.max(0, Math.min(255, Math.round(smooth * smooth * 235)));
+      // Subtle wind-rippled pale desert sand shading (brighter on crest, fine grain, no dark floor dots)
+      const ripple = Math.sin((dx * 11.0 + dy * 4.5) + Math.sin(dy * 5.0) * 0.6) * 0.045;
+      const crestLift = (1 - Math.min(1, r)) * 0.06;
+      const shade = 0.94 + ripple + crestLift + (grain - 0.5) * 0.06;
+      const idx = (py * sandTexSize + px) * 4;
+      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(220 * shade)));
+      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(184 * shade)));
+      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(128 * shade)));
+      sandTexData[idx + 3] = alpha;
+    }
+  }
+  const sandDriftMap = new THREE.DataTexture(sandTexData, sandTexSize, sandTexSize, THREE.RGBAFormat);
+  sandDriftMap.colorSpace = THREE.SRGBColorSpace;
+  sandDriftMap.wrapS = THREE.ClampToEdgeWrapping;
+  sandDriftMap.wrapT = THREE.ClampToEdgeWrapping;
+  sandDriftMap.magFilter = THREE.LinearFilter;
+  sandDriftMap.minFilter = THREE.LinearMipmapLinearFilter;
+  sandDriftMap.generateMipmaps = true;
+  sandDriftMap.needsUpdate = true;
+
+  const sandDrift = new THREE.MeshLambertMaterial({
     name: 'pillars_sand_drift',
-    color: 0xc9a675,
-    roughness: 0.94,
-    metalness: 0.0,
+    map: sandDriftMap,
+    color: 0xffffff,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
   });
 
   const cobweb = new THREE.MeshStandardMaterial({
@@ -299,6 +340,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     mirrorBeam,
     dustMote,
     dispose: () => {
+      sandDriftMap.dispose();
       for (const m of all) m.dispose();
     },
   };

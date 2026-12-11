@@ -982,23 +982,48 @@ export function buildPillarsGeometry(
   meshes.push(tagMesh(new THREE.Mesh(ironGeom, materials.forgedIron), 'pillars_iron_sconces', 'prop'));
 
   // -------------------------------------------------------------------------
-  // 9. Sand drifts along plinths/troughs + instanced fallen rubble/stones + cobwebs
+  // 9. Soft feathered wind-blown sand drifts along plinths/troughs + fallen rubble + cobwebs
   // -------------------------------------------------------------------------
+  // Low organic domed drift disc (zero sharp polygonal rim; alphaMap feathers outer edge seamlessly)
+  const makeSandDriftDisc = (radius: number, crestH: number, segs = 12): THREE.BufferGeometry => {
+    const pos: number[] = [0, crestH, 0];
+    const nor: number[] = [0, 1, 0];
+    const uv: number[] = [0.5, 0.5];
+    const idx: number[] = [];
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      pos.push(ca * radius, 0.004, sa * radius);
+      nor.push(ca * 0.15, 0.988, sa * 0.15);
+      uv.push(0.5 + ca * 0.5, 0.5 + sa * 0.5);
+    }
+    for (let i = 1; i <= segs; i++) {
+      idx.push(0, i + 1, i);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    return g;
+  };
+
   const sandParts: GeometryPart[] = [];
   for (const col of PILLARS_COLUMNS) {
     const dir = col.side === 'left' ? 1 : -1;
     sandParts.push({
-      geometry: new THREE.ConeGeometry(0.75 + stream.next() * 0.35, 0.18 + stream.next() * 0.12, 8),
-      matrix: makeTransform(col.x + dir * 0.95, PILLARS_BOUNDS.floorLevel + 0.06, col.z + (stream.next() - 0.5) * 1.1, 0, stream.next() * Math.PI, 0, 1.3, 1.0, 1.6),
+      geometry: makeSandDriftDisc(0.95 + stream.next() * 0.35, 0.07 + stream.next() * 0.04, 12),
+      matrix: makeTransform(col.x + dir * 0.95, PILLARS_BOUNDS.floorLevel, col.z + (stream.next() - 0.5) * 1.1, 0, stream.next() * Math.PI, 0, 1.35, 1.0, 1.75),
     });
   }
-  // Sand banks along base of far door and trough edges
+  // Feathered sand banks along trough edges and far door threshold
   for (let i = 0; i < 6; i++) {
-    const sx = (i % 2 === 0 ? -1 : 1) * (2.15 + stream.next() * 0.25);
+    const sx = (i % 2 === 0 ? -1 : 1) * (2.05 + stream.next() * 0.22);
     const sz = -30.5 - i * 3.8;
     sandParts.push({
-      geometry: new THREE.ConeGeometry(0.65 + stream.next() * 0.3, 0.12 + stream.next() * 0.08, 7),
-      matrix: makeTransform(sx, PILLARS_BOUNDS.floorLevel + 0.04, sz, 0, stream.next() * Math.PI, 0, 0.9, 1.0, 2.2),
+      geometry: makeSandDriftDisc(0.85 + stream.next() * 0.3, 0.05 + stream.next() * 0.03, 12),
+      matrix: makeTransform(sx, PILLARS_BOUNDS.floorLevel, sz, 0, stream.next() * Math.PI, 0, 0.95, 1.0, 2.3),
     });
   }
   const sandGeom = mergeGeometryParts(sandParts);
