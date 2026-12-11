@@ -26,6 +26,8 @@ export interface KeyroomTextureAtlas {
   readonly oilStain: THREE.Texture;
   readonly shellAshlarMap: THREE.Texture;
   readonly shellAshlarNormal: THREE.Texture;
+  readonly frameStoneMap: THREE.Texture;
+  readonly frameStoneNormal: THREE.Texture;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -595,6 +597,97 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
   const shellAshlarMap = createTextureFromRgba(ashlarAlbedo, ashlarSize, ashlarSize, THREE.SRGBColorSpace, 1, 1);
   const shellAshlarNormal = createTextureFromRgba(ashlarNormal, ashlarSize, ashlarSize, THREE.NoColorSpace, 1, 1);
 
+  // 10. Rough-hewn dressed limestone trim (albedo + tangent-space normal) for gear-alcove and doorway frames (S07)
+  // Monolithic chiseled stone grain + pinpoint pits + subtle weathered strata (no small brick grid on narrow jambs).
+  const frameSize = 256;
+  const hFrameStone = hashString('keyroom.tex.frame_stone');
+  const frameAlbedo = new Uint8Array(frameSize * frameSize * 4);
+  const frameHeight = new Float32Array(frameSize * frameSize);
+  const frameNormal = new Uint8Array(frameSize * frameSize * 4);
+
+  for (let y = 0; y < frameSize; y++) {
+    const v = y / frameSize;
+    for (let x = 0; x < frameSize; x++) {
+      const u = x / frameSize;
+
+      const broad = fbmTiled(seed, hFrameStone ^ 0x1047, u, v, 4);
+      const strata = fbmTiled(seed, hFrameStone ^ 0x2b19, u * 0.75, v * 2.2, 8);
+      const chisel = tiledNoise2D(seed, hFrameStone ^ 0x4e21, u * 2.0, v * 0.6, 28);
+      const sandGrain = tiledNoise2D(seed, hFrameStone ^ 0x71c9, u, v, 42);
+      const microGrit = tiledNoise2D(seed, hFrameStone ^ 0x93a5, u, v, 84);
+      const pitNoise = tiledNoise2D(seed, hFrameStone ^ 0xb553, u, v, 48);
+
+      // Subtle stone block-course seam every ~1 UV unit so tall jambs read as stacked dressed blocks
+      const dSeam = Math.min(v, 1 - v);
+      const seamW = 0.014 + (chisel - 0.5) * 0.008;
+      const isSeam = dSeam < seamW;
+      const seamBevel = isSeam ? 0 : Math.max(0, Math.min(1, (dSeam - seamW) / 0.026));
+
+      const pitDip = pitNoise < 0.14 ? (0.14 - pitNoise) * 2.5 : 0;
+
+      // Dusty warm-grey desert limestone matching S07's carved alcove & doorway surrounds
+      let r = 152 + (broad - 0.5) * 34 + (strata - 0.5) * 24 + (chisel - 0.5) * 18 + (sandGrain - 0.5) * 18 + (microGrit - 0.5) * 14 - pitDip * 52;
+      let g = 134 + (broad - 0.5) * 30 + (strata - 0.5) * 20 + (chisel - 0.5) * 16 + (sandGrain - 0.5) * 16 + (microGrit - 0.5) * 12 - pitDip * 46;
+      let b = 108 + (broad - 0.5) * 24 + (strata - 0.5) * 16 + (chisel - 0.5) * 13 + (sandGrain - 0.5) * 13 + (microGrit - 0.5) * 10 - pitDip * 36;
+
+      let height = 0.70 + (broad - 0.5) * 0.12 + (strata - 0.5) * 0.10 + (chisel - 0.5) * 0.09 + (sandGrain - 0.5) * 0.08 + (microGrit - 0.5) * 0.06 - pitDip * 0.34;
+
+      if (isSeam) {
+        r = 66 + strata * 18;
+        g = 55 + strata * 15;
+        b = 43 + strata * 12;
+        height = 0.18 + sandGrain * 0.05;
+      } else if (seamBevel < 1) {
+        const s = 0.80 + 0.20 * Math.pow(seamBevel, 0.75);
+        r *= s;
+        g *= s;
+        b *= s;
+        height = 0.34 + (height - 0.34) * Math.pow(seamBevel, 0.6);
+      }
+
+      const px = y * frameSize + x;
+      frameHeight[px] = Math.min(1, Math.max(0, height));
+      const idx = px * 4;
+      frameAlbedo[idx] = clampByte(r);
+      frameAlbedo[idx + 1] = clampByte(g);
+      frameAlbedo[idx + 2] = clampByte(b);
+      frameAlbedo[idx + 3] = 255;
+    }
+  }
+
+  const frameNormalStrength = 1.45;
+  for (let y = 0; y < frameSize; y++) {
+    const ym = (y - 1 + frameSize) % frameSize;
+    const yp = (y + 1) % frameSize;
+    for (let x = 0; x < frameSize; x++) {
+      const xm = (x - 1 + frameSize) % frameSize;
+      const xp = (x + 1) % frameSize;
+
+      const tl = frameHeight[ym * frameSize + xm];
+      const t = frameHeight[ym * frameSize + x];
+      const tr = frameHeight[ym * frameSize + xp];
+      const l = frameHeight[y * frameSize + xm];
+      const rVal = frameHeight[y * frameSize + xp];
+      const bl = frameHeight[yp * frameSize + xm];
+      const bVal = frameHeight[yp * frameSize + x];
+      const br = frameHeight[yp * frameSize + xp];
+
+      const dx = (tr + 2 * rVal + br - (tl + 2 * l + bl)) * frameNormalStrength;
+      const dy = (bl + 2 * bVal + br - (tl + 2 * t + tr)) * frameNormalStrength;
+      const dz = 1.0;
+      const invLen = 1 / Math.hypot(dx, dy, dz);
+
+      const idx = (y * frameSize + x) * 4;
+      frameNormal[idx] = clampByte((-dx * invLen * 0.5 + 0.5) * 255);
+      frameNormal[idx + 1] = clampByte((-dy * invLen * 0.5 + 0.5) * 255);
+      frameNormal[idx + 2] = clampByte((dz * invLen * 0.5 + 0.5) * 255);
+      frameNormal[idx + 3] = 255;
+    }
+  }
+
+  const frameStoneMap = createTextureFromRgba(frameAlbedo, frameSize, frameSize, THREE.SRGBColorSpace, 1, 1);
+  const frameStoneNormal = createTextureFromRgba(frameNormal, frameSize, frameSize, THREE.NoColorSpace, 1, 1);
+
   const sets: PbrTextureSet[] = [
     sandstoneBlock,
     roughMonolith,
@@ -609,7 +702,9 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     hazeBytes.byteLength +
     oilBytes.byteLength +
     ashlarAlbedo.byteLength +
-    ashlarNormal.byteLength;
+    ashlarNormal.byteLength +
+    frameAlbedo.byteLength +
+    frameNormal.byteLength;
 
   return {
     sandstoneBlock,
@@ -623,6 +718,8 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     oilStain,
     shellAshlarMap,
     shellAshlarNormal,
+    frameStoneMap,
+    frameStoneNormal,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
@@ -635,6 +732,8 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       oilStain.dispose();
       shellAshlarMap.dispose();
       shellAshlarNormal.dispose();
+      frameStoneMap.dispose();
+      frameStoneNormal.dispose();
     },
   };
 }
