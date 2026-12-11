@@ -1,0 +1,50 @@
+{
+  "unit": "kings",
+  "branch": "quality3/kings",
+  "commit": "ce623cb417cc1a37a71bce24ccea35b2660982a8",
+  "shortCommit": "ce623cb4",
+  "rejudgeNumber": 101,
+  "timestamp": "2026-12-11 01:59 PM MST",
+  "score": 9.5,
+  "previousScore": 9.3,
+  "previousCommit": "74aa2462",
+  "delta": 0.2,
+  "gateStatus": "PASS",
+  "baselineCommit": "242c116b",
+  "frameTime": {
+    "gallery.test": {
+      "protocol": "3-leg 30-draw A/B/A",
+      "baseA1_ms": 2350.6,
+      "trialB_ms": 2351.0,
+      "baseA2_ms": 2321.3,
+      "baseMean_ms": 2335.95,
+      "baseSpreadPct": 1.25,
+      "deltaPct": 0.64,
+      "drawCalls": 257,
+      "baseDrawCalls": 261,
+      "triangles": 1141965,
+      "baseTriangles": 1144942,
+      "pass": true
+    },
+    "gallery.look": {
+      "protocol": "3-leg 30-draw A/B/A",
+      "baseA1_ms": 2316.9,
+      "trialB_ms": 2341.7,
+      "baseA2_ms": 2401.6,
+      "baseMean_ms": 2359.25,
+      "baseSpreadPct": 3.59,
+      "deltaPct": -0.74,
+      "drawCalls": 247,
+      "baseDrawCalls": 251,
+      "triangles": 1135747,
+      "baseTriangles": 1138724,
+      "pass": true
+    }
+  },
+  "sheetPath": "judging/q3/sheets/kings-ce623cb4-sheet.jpg",
+  "topThreeGaps": [
+    "Foreground right King 7 gilded shoulders, arms, and face at ce623cb4 still read slightly smoother/brighter than King 1's hammered patina (already targeted by your newer T27 ba030ffd — pair with 1 more kept trial for next re-judge).",
+    "Reverse-view cobalt-blue robed king's gold geometric pattern reads slightly crisp/clean against the aged frescoes, and the opposite leaning king's shoulder/arm join looks slightly segmented.",
+    "Stone plinth tops under foreground kings could use tighter foot-to-stone contact occlusion and subtle drifted sand/wear along the top edges."
+  ]
+}
