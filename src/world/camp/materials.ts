@@ -167,6 +167,98 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     metalness: 0.02,
     vertexColors: true,
   });
+  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v2';
+  cliffRock.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vCampWorldPos;
+varying vec3 vCampWorldNormal;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vec4 campWp = modelMatrix * vec4(transformed, 1.0);
+vCampWorldPos = campWp.xyz;
+vCampWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`,
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vCampWorldPos;
+varying vec3 vCampWorldNormal;
+
+float campHash31(vec3 p) {
+  p = fract(p * 0.1031);
+  p += dot(p, p.yzx + 33.33);
+  return fract((p.x + p.y) * p.z);
+}
+
+float campNoise3(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float n000 = campHash31(i + vec3(0.0, 0.0, 0.0));
+  float n100 = campHash31(i + vec3(1.0, 0.0, 0.0));
+  float n010 = campHash31(i + vec3(0.0, 1.0, 0.0));
+  float n110 = campHash31(i + vec3(1.0, 1.0, 0.0));
+  float n001 = campHash31(i + vec3(0.0, 0.0, 1.0));
+  float n101 = campHash31(i + vec3(1.0, 0.0, 1.0));
+  float n011 = campHash31(i + vec3(0.0, 1.0, 1.0));
+  float n111 = campHash31(i + vec3(1.0, 1.0, 1.0));
+  float nx00 = mix(n000, n100, f.x);
+  float nx10 = mix(n010, n110, f.x);
+  float nx01 = mix(n001, n101, f.x);
+  float nx11 = mix(n011, n111, f.x);
+  float nxy0 = mix(nx00, nx10, f.y);
+  float nxy1 = mix(nx01, nx11, f.y);
+  return mix(nxy0, nxy1, f.z);
+}`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+float rearMask =
+  smoothstep(32.5, 27.0, vCampWorldPos.z) *
+  smoothstep(-5.5, -1.5, vCampWorldPos.x) *
+  smoothstep(8.5, 4.5, vCampWorldPos.x) *
+  smoothstep(-0.05, -0.50, vCampWorldNormal.z);
+if (rearMask > 0.001) {
+  vec3 wp = vCampWorldPos;
+  // Multi-scale anisotropic world-space sedimentary sandstone bedding (matches Front warm-brown canyon walls, zero grid lines)
+  float macroWarp = (campNoise3(wp * vec3(0.16, 0.12, 0.16)) - 0.5) * 1.4
+                  + (campNoise3(wp * vec3(0.42, 0.30, 0.42)) - 0.5) * 0.42;
+  float yBed = wp.y + macroWarp + wp.x * 0.06;
+
+  // Anisotropic stretched horizontal rock layers (broad strata + mid ledges + fine sedimentary laminae)
+  float broadLayer = campNoise3(vec3(wp.x * 0.14, yBed * 1.15, wp.z * 0.14));
+  float midLayer = campNoise3(vec3(wp.x * 0.34, yBed * 3.4, wp.z * 0.34));
+  float fineLam = campNoise3(vec3(wp.x * 0.85, yBed * 9.5, wp.z * 0.85));
+  float strataMix = clamp(broadLayer * 0.48 + midLayer * 0.34 + fineLam * 0.18, 0.0, 1.0);
+
+  // Rich warm-brown desert sandstone palette (linear RGB, matched to Front canyon-mouth sandstone)
+  vec3 strataDark = vec3(0.26, 0.17, 0.12);
+  vec3 strataMid  = vec3(0.46, 0.33, 0.24);
+  vec3 strataWarm = vec3(0.64, 0.49, 0.37);
+  vec3 rockCol = strataMix < 0.5
+    ? mix(strataDark, strataMid, strataMix * 2.0)
+    : mix(strataMid, strataWarm, (strataMix - 0.5) * 2.0);
+
+  // Organic discontinuous bedding recesses & rocky weathering pockets (no thin uniform grid lines)
+  float ledgeMask = smoothstep(0.32, 0.12, midLayer) * smoothstep(0.28, 0.68, broadLayer);
+  float pocketNoise = campNoise3(vec3(wp.x * 1.4, yBed * 4.8, wp.z * 1.4));
+  float microGrit = (campNoise3(wp * 5.5) - 0.5) * 0.18 + (campNoise3(wp * 13.0) - 0.5) * 0.10;
+  float creviceShade = 1.0 - ledgeMask * 0.44 - smoothstep(0.28, 0.08, pocketNoise) * 0.28;
+  float baseOcclusion = smoothstep(-1.4, 2.6, wp.y);
+
+  rockCol *= (0.72 + 0.28 * baseOcclusion) * creviceShade * (1.0 + microGrit);
+  diffuseColor.rgb = mix(diffuseColor.rgb, rockCol, rearMask);
+}`,
+      );
+  };
 
   const tentCanvas = new THREE.MeshStandardMaterial({
     name: 'camp_tent_canvas',
