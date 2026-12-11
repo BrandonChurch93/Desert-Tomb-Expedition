@@ -109,17 +109,17 @@
       "sha256": "b2ec1a390b85dd4ddadddbfe88e7941137739f06ad0f11221d899c2c33bbfdb7"
     },
     "mummy_albedo.png": {
-      "bytes": 4276816,
-      "sha256": "0f473cba189067f1c699fa6784f249d72e87a9f72b6d39724efef271de495535"
+      "bytes": 5280826,
+      "sha256": "492d2c482e6857a01c3f7ae8aca3e60526c565e6425074c487d00dab761d77a5"
     },
     "mummy_normal.png": {
       "bytes": 5023501,
       "sha256": "9b595a9ca4efa3ac67b976029359a1122744fc80c2abf1906ef983d177fdc1a5"
     },
     "mummy_orm.png": {
-      "bytes": 1698306,
-      "sha256": "4089eda5a97408eb5fba4b7ae9ccc838b5bbc3bc52921b977184ec7f72cad7f7"
+      "bytes": 5129187,
+      "sha256": "9be0403890a3d36e6615dc656c5878f8c10a25b9554e4659042de0a06d1045b8"
     }
   },
-  "totalBytes": 19876466
+  "totalBytes": 24311357
 }

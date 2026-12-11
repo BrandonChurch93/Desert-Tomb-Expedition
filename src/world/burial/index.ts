@@ -219,6 +219,14 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     }
   };
 
+  // Soft neutral-cool overhead reveal key light inside the open sarcophagus (S11):
+  // zero when the lid is closed so chamber/gallery views are untouched; ramps smoothly with lid slide
+  // so the cobalt lapis headdress tiles, burnished gold face, antique collar, beige linen, and dusty granite read true.
+  const sarcophagusRevealLight = new THREE.PointLight(0xd8e2f8, 0, 2.4, 2.0);
+  sarcophagusRevealLight.name = 'burial_sarcophagus_reveal_key';
+  sarcophagusRevealLight.position.set(-0.18, -1.86, -110.90);
+  group.add(sarcophagusRevealLight);
+
   /** Slides the heavy granite sarcophagus lid horizontally along +x (never falls). */
   const setLidSlide = (frac: number): void => {
     const clamped = Math.max(0, Math.min(1, frac));
@@ -228,6 +236,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
       BURIAL_SARCOPHAGUS.lidRestCentre[2],
     );
     built.sarcophagusLid.rotation.set(0, 0, 0);
+    sarcophagusRevealLight.intensity = clamped * 1.85;
   };
 
   /** Detaches/hides the resting hero gold burial mask when picked up by the walker. */

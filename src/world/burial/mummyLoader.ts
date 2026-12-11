@@ -234,10 +234,18 @@ async function loadBurialProp(id: BurialPropId, burialGroup: THREE.Object3D, bas
     mesh.geometry.computeBoundingBox();
     mesh.geometry.computeBoundingSphere();
   }
+  const extraDisposables: Array<{ dispose(): void }> = [];
+  if (id === 'mummy') {
+    const adornments = createMummyGarlandsAndNecklaces(extraDisposables);
+    root.add(adornments);
+  }
   const dispose = (): void => {
     burialGroup.remove(root);
     for (const mesh of meshes) {
       mesh.geometry.dispose();
+    }
+    for (const d of extraDisposables) {
+      d.dispose();
     }
     material.dispose();
     albedo.dispose();
@@ -245,6 +253,153 @@ async function loadBurialProp(id: BurialPropId, burialGroup: THREE.Object3D, bas
     orm.dispose();
   };
   return { id, root, meshes, material, dispose };
+}
+
+/**
+ * 3D dried floral garlands and draped lapis-lazuli / turquoise / gold beaded necklaces resting on
+ * the weathered linen mummy chest inside the sarcophagus (S11). Local coordinates match BURIAL_MUMMY_ORIGIN.
+ */
+function createMummyGarlandsAndNecklaces(disposables: Array<{ dispose(): void }>): THREE.Group {
+  const g = new THREE.Group();
+  g.name = 'burial_mummy_garlands_and_beads';
+  g.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+
+  // Helper: deterministic pseudo-random in [0, 1)
+  const hash = (n: number): number => {
+    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+    return s - Math.floor(s);
+  };
+
+  // Approximate chest surface height y_local(x, z_local) measured from mummy.glb
+  const chestY = (x: number, zl: number): number => {
+    const base = zl < -0.78 ? 0.44 : zl < -0.58 ? 0.555 : 0.505;
+    return base - 1.55 * x * x;
+  };
+
+  // 1. Dried floral garlands: small organic rosette clusters of dried lotus petals along both shoulders/chest
+  const petalGeo = new THREE.SphereGeometry(0.0062, 6, 4);
+  petalGeo.scale(0.85, 1.85, 0.24);
+  const petalMat = new THREE.MeshStandardMaterial({
+    name: 'burial_dried_garland_petal',
+    color: 0xffffff,
+    roughness: 0.95,
+    metalness: 0.0,
+  });
+  disposables.push(petalGeo, petalMat);
+
+  const petalTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: number; col: THREE.Color }> = [];
+  const palette = [new THREE.Color(0x947958), new THREE.Color(0x7d6245), new THREE.Color(0xa68c6a), new THREE.Color(0x644c34)];
+
+  for (const side of [-1, 1] as const) {
+    // 13 dense rosette clusters curving from beside the collar rim down both shoulders/chest edges
+    for (let c = 0; c < 13; c++) {
+      const t = c / 12;
+      const zl = -0.82 + t * 0.64;
+      const x = side * (0.145 + 0.042 * Math.sin(t * Math.PI * 0.85) + (hash(c * 13 + side) - 0.5) * 0.012);
+      const y = chestY(x, zl) + 0.005;
+      // 9 splayed petals per dried blossom
+      for (let p = 0; p < 9; p++) {
+        const ang = (p / 9) * Math.PI * 2 + hash(c * 31 + p * 7 + side) * 0.5;
+        const rOff = 0.007 + hash(c * 17 + p * 3) * 0.006;
+        const pos = new THREE.Vector3(x + Math.cos(ang) * rOff, y + hash(c * 7 + p) * 0.005, zl + Math.sin(ang) * rOff);
+        const rot = new THREE.Euler(
+          Math.PI * 0.40 + (hash(c * 19 + p) - 0.5) * 0.35,
+          ang,
+          (hash(c * 23 + p) - 0.5) * 0.35,
+        );
+        const scale = 0.72 + hash(c * 29 + p) * 0.45;
+        const col = palette[Math.floor(hash(c * 41 + p * 11) * palette.length)]!;
+        petalTransforms.push({ pos, rot, scale, col });
+      }
+    }
+  }
+
+  const petalMesh = new THREE.InstancedMesh(petalGeo, petalMat, petalTransforms.length);
+  petalMesh.name = 'burial_mummy_dried_garlands';
+  const dummy = new THREE.Object3D();
+  petalTransforms.forEach((pt, idx) => {
+    dummy.position.copy(pt.pos);
+    dummy.rotation.copy(pt.rot);
+    dummy.scale.setScalar(pt.scale);
+    dummy.updateMatrix();
+    petalMesh.setMatrixAt(idx, dummy.matrix);
+    petalMesh.setColorAt(idx, pt.col);
+  });
+  petalMesh.instanceMatrix.needsUpdate = true;
+  if (petalMesh.instanceColor) petalMesh.instanceColor.needsUpdate = true;
+  g.add(petalMesh);
+
+  // 2. Draped beaded necklaces (cobalt lapis cylindrical beads, turquoise beads, and gold spacers)
+  const beadGeo = new THREE.CylinderGeometry(0.0056, 0.0056, 0.013, 10);
+  beadGeo.rotateZ(Math.PI / 2);
+  const lapisMat = new THREE.MeshStandardMaterial({
+    name: 'burial_necklace_lapis',
+    color: new THREE.Color(0x1f409f),
+    roughness: 0.34,
+    metalness: 0.05,
+  });
+  const turqMat = new THREE.MeshStandardMaterial({
+    name: 'burial_necklace_turquoise',
+    color: new THREE.Color(0x3a8286),
+    roughness: 0.38,
+    metalness: 0.05,
+  });
+  const goldBeadMat = new THREE.MeshStandardMaterial({
+    name: 'burial_necklace_gold',
+    color: new THREE.Color(0xd2aa4e),
+    roughness: 0.28,
+    metalness: 0.92,
+  });
+  disposables.push(beadGeo, lapisMat, turqMat, goldBeadMat);
+
+  const lapisMatrices: THREE.Matrix4[] = [];
+  const turqMatrices: THREE.Matrix4[] = [];
+  const goldMatrices: THREE.Matrix4[] = [];
+
+  // Two draped catenary necklaces across the chest closer to the collar (visible in S11)
+  const strands = [
+    { zBase: -0.74, sag: 0.14, xSpan: 0.17, count: 27 },
+    { zBase: -0.66, sag: 0.18, xSpan: 0.19, count: 31 },
+  ];
+  for (let si = 0; si < strands.length; si++) {
+    const st = strands[si]!;
+    for (let i = 0; i < st.count; i++) {
+      const u = i / (st.count - 1); // 0..1
+      const s = u * 2 - 1; // -1..1
+      const x = s * st.xSpan;
+      const zl = st.zBase + st.sag * (1 - s * s);
+      const y = chestY(x, zl) + 0.012;
+      // Tangent angle along catenary
+      const dzdx = (-2 * s * st.sag) / st.xSpan;
+      const yaw = -Math.atan2(dzdx, 1);
+      dummy.position.set(x, y, zl);
+      dummy.rotation.set(0, yaw, 0);
+      const isGold = i % 3 === 1;
+      dummy.scale.set(isGold ? 0.55 : 1.0, isGold ? 0.95 : 1.0, isGold ? 0.95 : 1.0);
+      dummy.updateMatrix();
+      if (isGold) {
+        goldMatrices.push(dummy.matrix.clone());
+      } else if (si === 0 || i % 4 !== 0) {
+        lapisMatrices.push(dummy.matrix.clone());
+      } else {
+        turqMatrices.push(dummy.matrix.clone());
+      }
+    }
+  }
+
+  const addBeadLayer = (name: string, mat: THREE.Material, list: THREE.Matrix4[]) => {
+    if (list.length === 0) return;
+    const im = new THREE.InstancedMesh(beadGeo, mat, list.length);
+    im.name = name;
+    list.forEach((m, i) => im.setMatrixAt(i, m));
+    im.instanceMatrix.needsUpdate = true;
+    g.add(im);
+  };
+  addBeadLayer('burial_mummy_beads_lapis', lapisMat, lapisMatrices);
+  addBeadLayer('burial_mummy_beads_turquoise', turqMat, turqMatrices);
+  addBeadLayer('burial_mummy_beads_gold', goldBeadMat, goldMatrices);
+
+  return g;
 }
 
 /** Loads both models and mounts them in the burial unit's group (browser only; needs fetch and images). */
