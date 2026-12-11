@@ -538,11 +538,12 @@ export function buildBridgeGeometry(
   {
     const parts: GeometryPart[] = [];
     addBox(parts, BRIDGE_SOLIDS.shaftFloor.centre, BRIDGE_SOLIDS.shaftFloor.size);
-    // Dark lower-shaft liners so the 12 m chasm recedes cleanly into near-black below ledge level
-    addBox(parts, [-2.72, -9.85, -59.75], [0.06, 11.4, 7.5]);
-    addBox(parts, [2.72, -9.85, -59.75], [0.06, 11.4, 7.5]);
-    addBox(parts, [0, -9.85, -56.03], [5.46, 11.4, 0.06]);
-    addBox(parts, [0, -9.85, -63.47], [5.46, 11.4, 0.06]);
+    // Dark lower-shaft liners positioned below y = -7.35 so bk_bridge_shell's weathered stone masonry
+    // fades gradually through shadowed stone into pitch-black abyss (matching S06, no sharp black cutoff)
+    addBox(parts, [-2.72, -11.45, -59.75], [0.06, 8.2, 7.5]);
+    addBox(parts, [2.72, -11.45, -59.75], [0.06, 8.2, 7.5]);
+    addBox(parts, [0, -11.45, -56.03], [5.46, 8.2, 0.06]);
+    addBox(parts, [0, -11.45, -63.47], [5.46, 8.2, 0.06]);
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);

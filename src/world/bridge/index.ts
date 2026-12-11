@@ -456,8 +456,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                     for (let i = 0; i < pos.count; i++) {
                       const vy = pos.getY(i);
                       const vz = pos.getZ(i);
-                      // Pit descends gradually from full weathered stone at y >= -3.55 into deep abyss below y <= -7.4
-                      const pitFactor = vy >= -3.55 ? 1.0 : vy <= -7.4 ? 0.04 : 0.04 + 0.96 * Math.pow((vy - -7.4) / 3.85, 1.65);
+                      // Pit descends gradually through shadowed weathered stone from y >= -3.55 into deep abyss below y <= -7.8
+                      const pitFactor = vy >= -3.55 ? 1.0 : vy <= -7.8 ? 0.05 : 0.05 + 0.95 * Math.pow((vy - -7.8) / 4.25, 1.15);
                       // Subtle near-corner doorway jamb darkening (z > -55.5, wall height only so foreground entry floor stays lit)
                       const nearFactor = vz > -55.5 && vy > -3.35 ? 0.64 : 1.0;
                       const f = pitFactor * nearFactor;
@@ -543,6 +543,14 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         vec3 stoneTint = mix(vec3(0.84, 0.86, 0.88), vec3(1.06, 0.98, 0.86), blockRand * 0.65 + macroPatch * 0.35);
                         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(1.02, 0.99, 0.94), 0.24 * fineDust + 0.28 * brinkDust);
                         diffuseColor.rgb *= stoneTint * weather;
+                        `,
+                      )
+                      .replace(
+                        '#include <emissivemap_fragment>',
+                        `#include <emissivemap_fragment>
+                        // Subtle indirect brazier bounce on upper shadowed chasm masonry fading smoothly into pitch-black pit (S06)
+                        float pitBounce = smoothstep(-6.4, -3.55, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.55, -3.45, vBridgeWorldPos.y));
+                        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.11, 0.085, 0.060) * pitBounce;
                         `,
                       );
                   };
