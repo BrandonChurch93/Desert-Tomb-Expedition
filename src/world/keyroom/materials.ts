@@ -140,9 +140,10 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     roughnessMap: atlas.verdigrisBronze.roughnessMap,
     bumpMap: atlas.verdigrisBronze.bumpMap,
     bumpScale: 0.025,
-    color: 0x8cc7a6,
-    roughness: 0.34,
-    metalness: 0.82,
+    color: 0xa4dfb8,
+    roughness: 0.32,
+    metalness: 0.42,
+    envMapIntensity: 1.8,
   });
 
   const forgedIron = new THREE.MeshStandardMaterial({

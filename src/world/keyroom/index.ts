@@ -127,6 +127,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let lastTime = 0;
   let blender: BkApplied | null = null;
   let heroCounterweightWeathered = false;
+  let heroTombKeyPolished = false;
   const tmpMatrix = new THREE.Matrix4();
 
   // Darken the pale cream counterweight drum on hero_keyroom_gears_assembly via bone-weighted vertex colors
@@ -179,6 +180,53 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     });
     if (applied) {
       heroCounterweightWeathered = true;
+    }
+  };
+
+  // Lift hero_tomb_key from dark flat bronze to oxidized verdigris-bronze catching a crisp top-ridge rim highlight (S07).
+  // Strictly zero emissive ("nothing glows but fire"), 0 extra draw calls / triangles / textures.
+  const polishHeroTombKeyIfMounted = (): void => {
+    if (heroTombKeyPolished) return;
+    const heroKey = built.keyMesh.getObjectByName('hero_tomb_key') ?? group.getObjectByName('hero_tomb_key');
+    if (!heroKey) return;
+    let applied = false;
+    heroKey.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh) || !obj.material) return;
+      const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+      if (srcMat instanceof THREE.MeshStandardMaterial) {
+        const cloned = srcMat.clone();
+        // Lower metalness so powdery copper-carbonate verdigris reads diffusely while worn ridges keep metallic glint
+        cloned.metalness = 0.26;
+        cloned.roughness = 0.28;
+        cloned.envMapIntensity = 2.1;
+        cloned.color.setRGB(1.42, 1.88, 1.50);
+        cloned.emissive.setRGB(0, 0, 0);
+        cloned.emissiveIntensity = 0;
+
+        if (obj.geometry instanceof THREE.BufferGeometry) {
+          const norm = obj.geometry.getAttribute('normal');
+          if (norm) {
+            const colors = new Float32Array(norm.count * 3);
+            for (let i = 0; i < norm.count; i++) {
+              // Emphasize upward & grazing-torch-facing ridges (sun-ray bow, shaft spine, bit edges)
+              const ny = norm.getY(i);
+              const rim = Math.max(0.75, Math.min(1.45, 0.96 + ny * 0.46));
+              colors[i * 3] = rim * 0.96;
+              colors[i * 3 + 1] = rim * 1.05;
+              colors[i * 3 + 2] = rim * 0.98;
+            }
+            obj.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            cloned.vertexColors = true;
+          }
+        }
+        cloned.needsUpdate = true;
+        clonedShellMaterials.push(cloned);
+        obj.material = cloned;
+        applied = true;
+      }
+    });
+    if (applied) {
+      heroTombKeyPolished = true;
     }
   };
 
@@ -245,6 +293,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const update = (t: number): void => {
     lastTime = t;
     weatherHeroCounterweightIfMounted();
+    polishHeroTombKeyIfMounted();
     applyTorchState(t);
 
     if (areTorchesLit) {
@@ -330,6 +379,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   if (origPedestalMesh) {
     origPedestalMesh.onBeforeRender = () => {
       weatherHeroCounterweightIfMounted();
+      polishHeroTombKeyIfMounted();
     };
   }
 
