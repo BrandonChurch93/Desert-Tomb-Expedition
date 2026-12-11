@@ -1,19 +1,19 @@
 # Quality Round 3 Scoreboard (13 Units)
 
-Updated: Dec 11, 2026, 5:35 AM MT (MEASURED from `quality3/judging` commits).
+Updated: Dec 11, 2026, 5:41 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
 | 1 | Blade Bridge (`bridge`) | **8.5** | 5.5 | `db775b91` | 4:25 AM | Polish toward 9.0-9.5: left-wall pulley bracket & corner cobwebs; overhead golden dust shaft; side masonry wear (-1.69% PASS) |
-| 2 | Dig Camp (`camp`) | **8.4** | 3.5 | `b504eea7` | 5:35 AM | Polish toward 9.0: weathered foreground crate planks/props; right-notch sunset bloom & rays; softer draped tent flaps (-8.74% PASS) |
+| 2 | Dig Camp (`camp`) | **8.4** | 3.5 | `b504eea7` | 5:34 AM | Polish toward 9.0: weathered foreground crate planks/props; right-notch sunset bloom & rays; softer draped tent flaps (-8.74% PASS) |
 | 3 | Entry Ramp (`ramp`) | **8.4** | 5.0 | `09e3757e` | 3:47 AM | Frame-time PASS (-1.33% at `09e3757e`, look `0d89a53d`); far-door depth; blackened brazier rim |
 | 4 | Gallery Kings (`kings`) | **8.4** | 6.0 | `5e56dc1e` | 4:49 AM | Polish toward 9.0-9.5: King 8 lapis robe/constellation lines; King 3 neck-base seam; King 5/6 patina parity (+0.17% PASS) |
 | 5 | Burial Chamber (`burial`) | **8.1** | 5.0 | `fb6a6a84` | 5:12 AM | Polish toward 8.5-9: S11 mask patina & dusty interior haze/granite; S10 bright cobalt vault & smoke; dark foreground braziers (-5.75% PASS) |
 | 6 | Key Room (`keyroom`) | **7.9** | 4.5 | `39c21bd7` | 5:19 AM | Polish toward 8.5-9: rough-hewn weathered pedestal/ceiling slab & key rim; softer volumetric shafts; rougher gear architrave (+0.86% PASS) |
-| 7 | Hands (`hands`) | **7.8** | 6.0 | `7bc0a68d` | 3:06 AM | Polish toward 8.5-9: smoother thumb/knuckle shading; snugger pry-bar collar; sleeve cuff grain (-0.96% PASS) |
-| 8 | Hall of Pillars (`pillars`) | **7.5** | 5.5 | `bece78b5` | 1:48 AM | Polish toward 8-9: feathered floor sand patches, ragged oculus opening, far-door/mirror-back wear |
-| 9 | Treasury (`treasury`) | **7.5** | 4.0 | `c7304bbe` | 3:58 AM | Polish toward 8.5-9: right altar slab/orange chalice; glossy orange statue & dark vault/dust orbs; chest wear & doorway sand decals (+1.67% PASS) |
-| 10 | Scorpion (`scorpion`) | **7.4** | 3.5 | `3867be21` | 4:39 AM | Frame-time PASS (+1.59% at `3867be21`, look `e79f5ac5`); textured foot-tip dust puffs; warm torch rim on pincer palms |
-| 11 | Tomb Front (`front`) | **7.2** | 2.5 | `87e7086e` | 4:18 AM | Polish toward 8-8.5: dark-brown framing canyon silhouette & flat rear canyon exit; smooth clay colossi arms/pylons; boulder facets (-1.34% PASS) |
+| 7 | Tomb Front (`front`) | **7.9** | 2.5 | `bdcd5195` | 5:41 AM | **FT FAIL (+3.21% 15d / +3.99% 30d, 49 vs 44 draws) — win-back required**; foreground shadow/boulders; steeper left-colossus shadow; softer sand streaks |
+| 8 | Hands (`hands`) | **7.8** | 6.0 | `7bc0a68d` | 3:06 AM | Polish toward 8.5-9: smoother thumb/knuckle shading; snugger pry-bar collar; sleeve cuff grain (-0.96% PASS) |
+| 9 | Hall of Pillars (`pillars`) | **7.5** | 5.5 | `bece78b5` | 1:48 AM | Polish toward 8-9: feathered floor sand patches, ragged oculus opening, far-door/mirror-back wear |
+| 10 | Treasury (`treasury`) | **7.5** | 4.0 | `c7304bbe` | 3:58 AM | Polish toward 8.5-9: right altar slab/orange chalice; glossy orange statue & dark vault/dust orbs; chest wear & doorway sand decals (+1.67% PASS) |
+| 11 | Scorpion (`scorpion`) | **7.4** | 3.5 | `3867be21` | 4:39 AM | Frame-time PASS (+1.59% at `3867be21`, look `e79f5ac5`); textured foot-tip dust puffs; warm torch rim on pincer palms |
 | 12 | Gallery Hall (`hall`) | **7.0** | 6.5 | `32012cf5` | 4:34 AM | Polish toward 8-9: smooth orange aisle sand cone & flat flagstones; opaque cobweb strips & missing torch shafts; bright ceiling blue & near-door win-back (+0.67% PASS at gallery-back-rough) |
 | 13 | Escape (`escape`) | **5.8** | 2.5 | `8de4b185` | 5:29 AM | Below 7.0 (Fix C & Fix D closed!): pixelated blue night cliffs (T11); s13a white sand mound/mist & floating slab (T12); s12 collapse dust/debris & s13b Milky Way/dunes (T13-T15) (s13a -3.19% PASS, s12 -4.26% PASS) |
