@@ -7,7 +7,7 @@ Updated: Dec 11, 2026, 6:19 AM MT (MEASURED from `quality3/judging` commits).
 | Blade Bridge | `quality3/bridge` | `799457e6` | **9.3** | +0.18% PASS (5-leg 30d, 206 dc) | `judging/q3/sheets/bridge-799457e6-sheet.jpg` |
 | 2 | Entry Ramp (`ramp`) | **9.0** | 5.0 | `ab79b1c8` | 6:19 AM | Polish toward 9.5: chipped flaking mural plaster/ochre aging; brighter sun-shaft rays & pressure-plate hotspot; fire-lit brazier bronze rim (-0.17% PASS) |
 | 3 | Hands (`hands`) | **8.5** | 6.0 | `3bf9a9b0` | 5:55 AM | Polish toward 9.0: left cuff-seam bright patch; smoother pry-bar hook outer curve; subtle warm torch bounce on right hand (-1.25% PASS) |
-| Dig Camp | `quality3/camp` | `6894bbe9` | **9.0** | -6.87% PASS (1.76% spread) | `judging/q3/sheets/camp-6894bbe9-sheet.jpg` |
+| Dig Camp | `quality3/camp` | `cbd02cd6` | **9.3** | -1.26% PASS | `judging/q3/sheets/camp-cbd02cd6-sheet.jpg` |
 | Gallery Kings | `quality3/kings` | `5412a213` | **9.1** | -0.15% PASS (30d) | `judging/q3/sheets/kings-5412a213-sheet.jpg` |
 | Hall of Pillars | `quality3/pillars` | `377facc3` | **8.5** | +1.29% PASS (5-leg 30d, 1.80% spread) | `judging/q3/sheets/pillars-377facc3-sheet.jpg` |
 | Burial Chamber | `quality3/burial` | `b38d05cd` | **8.6** | +0.80% PASS (5-leg 30d, 0.64% spread) | `judging/q3/sheets/burial-b38d05cd-sheet.jpg` |
