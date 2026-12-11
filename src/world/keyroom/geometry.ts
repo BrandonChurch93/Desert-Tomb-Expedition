@@ -561,18 +561,23 @@ export function buildKeyroomGeometry(
     });
   }
   const pedStoneGeo = mergeGeometryParts(pedParts);
-  // Bake weathered stone foot darkening, chiseled-edge patina, and pale limestone rim dust pockets (0 extra draw calls)
+  // Bake weathered stone foot darkening, chiseled-edge patina, vertical chisel flutes,
+  // bright dusty limestone top face (framing the dark bronze key), and right-lit vertical modeling (S07; 0 extra draw calls)
   {
     const pPos = pedStoneGeo.attributes.position as THREE.BufferAttribute;
+    const pNorm = pedStoneGeo.attributes.normal as THREE.BufferAttribute;
     const pCol = new Float32Array(pPos.count * 3);
     for (let i = 0; i < pPos.count; i++) {
       const px = pPos.getX(i);
       const py = pPos.getY(i); // 0..1.01
       const pz = pPos.getZ(i);
+      const ny = pNorm ? pNorm.getY(i) : 0;
+      const nx = pNorm ? pNorm.getX(i) : 0;
       const baseDark = Math.min(1, py / 0.42);
       const ax = Math.abs(px) / 0.39;
       const az = Math.abs(pz) / 0.39;
-      const sideMask = Math.max(0, Math.min(1, (0.94 - py) / 0.10)) * Math.max(0, Math.min(1, (py - 0.04) / 0.08));
+      const topFace = Math.max(0, Math.min(1, (ny - 0.45) / 0.45));
+      const sideMask = (1 - topFace) * Math.max(0, Math.min(1, (0.94 - py) / 0.10)) * Math.max(0, Math.min(1, (py - 0.04) / 0.08));
       // Deeper weathered corner bevel shadowing along the monolith's four vertical arrises
       const cornerSum = ax + az;
       const edgeProx = Math.max(0, (cornerSum - 1.48) / 0.52);
@@ -582,22 +587,28 @@ export function buildKeyroomGeometry(
       const fluteWave = Math.sin(fluteCoord * 42.0 + Math.sin((py - 0.5) * 5.2) * 0.45);
       const fluteEdgeFade = Math.max(0, Math.min(1, (0.86 - Math.min(ax, az)) / 0.16));
       const fluteShade = sideMask * fluteEdgeFade * fluteWave * 0.075;
-      // Warm torchlight rim catchlight on the chiseled top edge & right-facing lip framing the tomb key (S07)
-      const topT = Math.max(0, Math.min(1, (py - 0.84) / 0.16));
-      const topSmooth = topT * topT * (3 - 2 * topT);
-      const rimBand = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.22) / 0.15));
-      const rightFaceBias = 0.65 + 0.35 * Math.max(0, px / 0.39);
-      const topCatchlight = topSmooth * (0.10 + rimBand * 0.24 * rightFaceBias);
+      // Right-to-left sculptural light gradient on vertical faces (left/front shaded, right edge catching torchlight, S07)
+      const rightGrad = Math.max(0, Math.min(1, (px + 0.39) / 0.78));
+      const rightFaceBoost = (1 - topFace) * (Math.max(0, nx) * 0.16 + Math.pow(rightGrad, 2.2) * 0.10);
+      const frontShade = (1 - topFace) * (1 - rightGrad * 0.72) * 0.28;
+      // Pale dusty limestone top face & warm right-rim catchlight framing the dark bronze key (S07)
+      const rimBand = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.20) / 0.17));
+      const rightBias = 0.60 + 0.40 * rightGrad;
+      const topLift = topFace * (0.20 + rimBand * 0.14 * rightBias);
       // Patchy chalky limestone dust pockets & brighter spall chips gathered along the top rim
       const dustWave = 0.5 + 0.5 * Math.sin(px * 15.7 + pz * 19.3) * Math.cos(px * 11.2 - pz * 13.8);
       const isChip = py > 1.0015;
-      const rimDust = isChip ? 0.09 : topSmooth * rimBand * Math.max(0, dustWave - 0.42) * 0.24;
+      const rimDust = isChip ? 0.12 : topFace * rimBand * Math.max(0, dustWave - 0.38) * 0.16;
       const hNoise = Math.sin(px * 27.1 + py * 19.3 + pz * 31.7) * 43758.5453;
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.14;
-      const shade = Math.max(0.36, Math.min(1.42, (0.50 + 0.50 * baseDark) * (1.0 - cornerShadow) + fluteShade + topCatchlight + rimDust + grit));
-      pCol[i * 3] = shade * (1.0 + topCatchlight * 0.24 + rimDust * 0.14);
-      pCol[i * 3 + 1] = shade * (0.96 + topCatchlight * 0.12 + rimDust * 0.16);
-      pCol[i * 3 + 2] = shade * (0.90 - topCatchlight * 0.08 + rimDust * 0.20);
+      const shade = Math.max(
+        0.28,
+        Math.min(1.26, (0.50 + 0.50 * baseDark) * (1.0 - cornerShadow) - frontShade + rightFaceBoost + fluteShade + topLift + rimDust + grit),
+      );
+      // Keep top face pale dusty warm limestone (avoid rusty orange saturation); warm right vertical bevel slightly
+      pCol[i * 3] = shade * (1.0 + rightFaceBoost * 0.22 + topFace * 0.04 + rimDust * 0.08);
+      pCol[i * 3 + 1] = shade * (0.96 + rightFaceBoost * 0.10 + topFace * 0.06 + rimDust * 0.10);
+      pCol[i * 3 + 2] = shade * (0.90 - rightFaceBoost * 0.08 + topFace * 0.10 + rimDust * 0.14);
     }
     pedStoneGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
   }
