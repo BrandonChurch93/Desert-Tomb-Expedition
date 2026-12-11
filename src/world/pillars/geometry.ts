@@ -227,19 +227,19 @@ function makeColumnGeometry(shaftRadius: number, shaftHeight: number, radialSegm
   return lathe;
 }
 
-/** Builds half of the 1.0 m rayed gold sun seal mounted on either far door leaf. */
+/** Builds half of the sculpted rayed gold sun seal mounted on either far door leaf. */
 function buildSunSealHalfParts(side: -1 | 1): GeometryPart[] {
   const parts: GeometryPart[] = [];
   const radius = PILLARS_FAR_DOOR.sealDiameter * 0.5;
 
-  // Turned gold boss: a narrow undercut, a rolled shoulder, and a domed face.
+  // Prominent turned gold sun orb: stepped undercut, beaded bezel shoulder, and deep convex dome.
   // Lathe Y is depth toward the approaching player; no vertex crosses the seam.
   const profile = [
-    [0, 0.012], [radius * 0.38, 0.012], [radius * 0.40, 0.026],
-    [radius * 0.37, 0.037], [radius * 0.35, 0.055], [radius * 0.29, 0.079],
-    [radius * 0.19, 0.096], [radius * 0.09, 0.105], [0, 0.108],
+    [0, 0.014], [radius * 0.35, 0.014], [radius * 0.37, 0.034],
+    [radius * 0.33, 0.048], [radius * 0.31, 0.072], [radius * 0.25, 0.106],
+    [radius * 0.17, 0.130], [radius * 0.08, 0.143], [0, 0.148],
   ].map(([r, z]) => new THREE.Vector2(r, z));
-  const disc = new THREE.LatheGeometry(profile, 18, side === 1 ? 0 : Math.PI, Math.PI);
+  const disc = new THREE.LatheGeometry(profile, 20, side === 1 ? 0 : Math.PI, Math.PI);
   parts.push({
     geometry: disc,
     matrix: makeTransform(0, 0, 0, Math.PI / 2, 0, 0),
@@ -253,25 +253,26 @@ function buildSunSealHalfParts(side: -1 | 1): GeometryPart[] {
   cut.closePath();
   parts.push({ geometry: new THREE.ShapeGeometry(cut), matrix: makeTransform(0, 0, 0, 0, -side * Math.PI / 2, 0) });
   parts.push({
-    geometry: new THREE.TorusGeometry(radius * 0.415, 0.014, 6, 18, Math.PI),
-    matrix: makeTransform(0, 0, 0.032, 0, 0, -side * Math.PI / 2),
+    geometry: new THREE.TorusGeometry(radius * 0.365, 0.022, 8, 20, Math.PI),
+    matrix: makeTransform(0, 0, 0.036, 0, 0, -side * Math.PI / 2),
   });
 
-  // The R5 24-ray design, fitted to the layout's diameter rather than enlarged.
-  const rayCount = 12;
+  // 20 bold sculpted alternating long & medium golden rays (10 per half), matching S04 scale.
+  const rayCount = 10;
+  const innerR = radius * 0.35;
   for (let i = 0; i < rayCount; i++) {
     const frac = (i + 0.5) / rayCount;
     const angle = (side === 1 ? -Math.PI / 2 : Math.PI / 2) + frac * Math.PI;
     const isLong = i % 2 === 0;
-    const rayLen = radius * (isLong ? 0.60 : 0.44);
-    const rayW = isLong ? 0.024 : 0.019;
-    const dist = radius * 0.40 + rayLen * 0.5;
+    const rayLen = radius * (isLong ? 0.65 : 0.45);
+    const rayW = isLong ? 0.046 : 0.036;
+    const dist = innerR + rayLen * 0.5;
     const rx = Math.cos(angle) * dist;
     const ry = Math.sin(angle) * dist;
 
     parts.push({
       geometry: new THREE.ConeGeometry(rayW, rayLen, 4),
-      matrix: makeTransform(rx, ry, 0.028, 0, 0, angle - Math.PI / 2, 1, 1, 0.52),
+      matrix: makeTransform(rx, ry, 0.034, 0, 0, angle - Math.PI / 2, 1, 1, 0.58),
     });
   }
 
@@ -630,8 +631,8 @@ export function buildPillarsGeometry(
   const leafGeomR = leafGeomL.clone();
   disposables.push(leafGeomL, leafGeomR);
 
-  const leafMeshL = tagMesh(new THREE.Mesh(leafGeomL, materials.carvedSandstone), 'pillars_far_door_left_leaf', 'door', true);
-  const leafMeshR = tagMesh(new THREE.Mesh(leafGeomR, materials.carvedSandstone), 'pillars_far_door_right_leaf', 'door', true);
+  const leafMeshL = tagMesh(new THREE.Mesh(leafGeomL, materials.farDoorSurround), 'pillars_far_door_left_leaf', 'door', true);
+  const leafMeshR = tagMesh(new THREE.Mesh(leafGeomR, materials.farDoorSurround), 'pillars_far_door_right_leaf', 'door', true);
   farDoorLeftPivot.add(leafMeshL);
   farDoorRightPivot.add(leafMeshR);
   meshes.push(leafMeshL, leafMeshR);
@@ -914,7 +915,7 @@ export function buildPillarsGeometry(
     });
   }
 
-  // Sconce and brazier flames
+  // Wall sconce flames (far-door braziers are hidden to match S04 while their lights stay active)
   for (const sc of PILLARS_SCONCES) {
     flameSeeds.push({
       x: sc.flamePos[0],
@@ -923,17 +924,6 @@ export function buildPillarsGeometry(
       phase: stream.next() * Math.PI * 2,
       scaleX: 0.65,
       scaleY: 0.8,
-      isTrough: false,
-    });
-  }
-  for (const br of PILLARS_BRAZIERS) {
-    flameSeeds.push({
-      x: br.flamePos[0],
-      y: br.flamePos[1],
-      z: br.flamePos[2],
-      phase: stream.next() * Math.PI * 2,
-      scaleX: 1.05,
-      scaleY: 1.15,
       isTrough: false,
     });
   }

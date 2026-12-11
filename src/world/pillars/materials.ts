@@ -98,11 +98,11 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.03,
-    color: 0xf4c450,
-    roughness: 0.2,
-    metalness: 0.95,
-    emissive: new THREE.Color(0xffd68c),
+    bumpScale: 0.035,
+    color: 0xf2c24e,
+    roughness: 0.24,
+    metalness: 0.88,
+    emissive: new THREE.Color(0xffd27a),
     emissiveMap: atlas.hammeredGold.map,
     emissiveIntensity: 0.0,
   });
@@ -116,8 +116,8 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       vec3 toMirror = normalize(mat3(viewMatrix) * vec3(2.0, -0.49, 7.93));
       vec3 halfway = normalize(toMirror + normalize(vViewPosition));
       float incidence = max(dot(normal, toMirror), 0.0);
-      float glint = pow(max(dot(normal, halfway), 0.0), 22.0);
-      totalEmissiveRadiance *= 0.055 + 0.34 * incidence + 1.65 * glint;
+      float glint = pow(max(dot(normal, halfway), 0.0), 16.0);
+      totalEmissiveRadiance *= 0.14 + 0.52 * incidence + 1.45 * glint;
     `);
   };
 

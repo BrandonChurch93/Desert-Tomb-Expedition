@@ -151,7 +151,7 @@ export const PILLARS_FAR_DOOR = {
   leafSize: [1.4, 4.9, 0.25] as const,
   slideDistanceM: 1.4,
   sealCentre: [0.0, -1.65, -52.96] as const, // 1.85 m above floor (-3.5)
-  sealDiameter: 1.0,
+  sealDiameter: 1.85,
 } as const;
 
 /** 8 monumental gilded columns (4 per side at x = ±3.9, z = -31.5 .. -48.0, spacing 5.5 m). */
