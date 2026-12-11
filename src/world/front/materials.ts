@@ -9,8 +9,8 @@ export interface FrontMaterials {
   readonly carvedSandstone: THREE.MeshStandardMaterial;
   readonly carvedReliefLight: THREE.MeshStandardMaterial;
   readonly weatheredStepStone: THREE.MeshStandardMaterial;
-  readonly layeredRedCliff: THREE.MeshStandardMaterial;
-  readonly canyonRock: THREE.MeshStandardMaterial;
+  readonly layeredRedCliff: THREE.MeshLambertMaterial;
+  readonly canyonRock: THREE.MeshBasicMaterial;
   readonly looseBoulderRock: THREE.MeshStandardMaterial;
   readonly rippledSand: THREE.MeshStandardMaterial;
   readonly agedBronze: THREE.MeshStandardMaterial;
@@ -53,26 +53,20 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     metalness: 0.02,
   });
 
-  const layeredRedCliff = new THREE.MeshStandardMaterial({
+  // Matte desert cliff & slot-canyon rock use MeshLambertMaterial (fast diffuse shading, zero specular glare)
+  const layeredRedCliff = new THREE.MeshLambertMaterial({
     name: 'front_layered_red_cliff',
     map: atlas.layeredRedCliff.map,
-    roughnessMap: atlas.layeredRedCliff.roughnessMap,
-    bumpMap: atlas.layeredRedCliff.bumpMap,
-    bumpScale: 0.09,
-    color: 0xc2704e,
-    roughness: 0.91,
-    metalness: 0.02,
+    color: 0xffffff,
+    vertexColors: true,
   });
 
-  const canyonRock = new THREE.MeshStandardMaterial({
+  // Deep shadowed slot-canyon walls bake their crevice & canyon-mouth light into vertexColors for zero-cost shading
+  const canyonRock = new THREE.MeshBasicMaterial({
     name: 'front_canyon_rock',
     map: atlas.canyonRock.map,
-    roughnessMap: atlas.canyonRock.roughnessMap,
-    bumpMap: atlas.canyonRock.bumpMap,
-    bumpScale: 0.08,
-    color: 0x6b3e2e,
-    roughness: 0.82,
-    metalness: 0.04,
+    color: 0xffffff,
+    vertexColors: true,
   });
 
   const looseBoulderRock = new THREE.MeshStandardMaterial({

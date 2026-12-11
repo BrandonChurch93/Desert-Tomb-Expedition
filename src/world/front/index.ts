@@ -103,8 +103,6 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   const REPLACED_STANDIN_NAMES = new Set([
     'front_sand_drifts',
     'front_entry_steps',
-    'front_cliff_tie_ins',
-    'front_slot_canyon_walls',
     'front_pylon_facade',
     'front_star_frieze_and_solar_lintel',
     'front_seated_guardians',

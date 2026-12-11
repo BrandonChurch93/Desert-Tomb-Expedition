@@ -196,36 +196,45 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
   });
 
   // 2. Red layered sandstone cliff (recess frame, upper cliff face, court rock walls)
-  const layeredRedCliff = buildPbrSet(size, size, 3, 4, (u, v, out) => {
-    const warp = fbmTiled(seed, hCliff, u, v, 6);
-    const strata = Math.sin((v * 14 + warp * 1.1) * Math.PI * 2) * 0.5 + 0.5;
-    const band = Math.sin((v * 5 + warp * 0.4) * Math.PI * 2) * 0.5 + 0.5;
-    const crack = tiledNoise2D(seed, hCliff ^ 0x3333, u, v, 16);
-    const fissure = crack < 0.09 ? (0.09 - crack) * 4.5 : 0;
+  // Natural fractured desert sandstone with subtle bedding & dark vertical cleavage (no zebra striping).
+  const layeredRedCliff = buildPbrSet(size, size, 1, 1, (u, v, out) => {
+    const warp = fbmTiled(seed, hCliff, u, v, 5);
+    const med = fbmTiled(seed, hCliff ^ 0x2222, u, v, 12);
+    const fine = tiledNoise2D(seed, hCliff ^ 0x4444, u, v, 28);
+    // Subtle irregular horizontal bedding + stronger rocky fracture blocks
+    const strata = Math.sin((v * 5 + warp * 1.4) * Math.PI * 2) * 0.5 + 0.5;
+    const crackV = tiledNoise2D(seed, hCliff ^ 0x3333, u * 1.6, v * 0.5, 10);
+    const fissure = crackV < 0.14 ? (0.14 - crackV) * 4.4 : 0;
+    const ledge = Math.abs(((v * 3 + warp * 0.45) % 1) - 0.5);
+    const seamDark = ledge > 0.46 ? (ledge - 0.46) * 7.5 : 0;
 
-    const shade = 0.65 + strata * 0.24 + band * 0.14 + warp * 0.12 - fissure * 0.35;
-    out[0] = 162 * shade;
-    out[1] = 86 * shade;
-    out[2] = 56 * shade;
+    const shade = 0.56 + med * 0.28 + strata * 0.12 + fine * 0.1 - fissure * 0.36 - seamDark * 0.26;
+    out[0] = 178 * shade;
+    out[1] = 114 * shade;
+    out[2] = 78 * shade;
     return {
-      roughness: Math.min(0.98, 0.88 + fissure * 0.08 + (1 - strata) * 0.06),
-      height: Math.max(0.05, Math.min(0.95, 0.48 + strata * 0.28 + warp * 0.18 - fissure * 0.45)),
+      roughness: Math.min(0.98, 0.88 + fissure * 0.08 + seamDark * 0.05),
+      height: Math.max(0.04, Math.min(0.96, 0.5 + med * 0.25 + strata * 0.15 - fissure * 0.4 - seamDark * 0.3)),
     };
   });
 
-  // 3. Dark water-worn slot canyon rock (inner canyon walls, loose boulders)
-  const canyonRock = buildPbrSet(size, size, 2, 3, (u, v, out) => {
+  // 3. Dark water-worn craggy slot canyon rock (inner canyon walls, loose boulders)
+  // Deep brooding dark umber/charcoal-red sandstone with vertical rock cleavage and crisp crag grit.
+  const canyonRock = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const flow = fbmTiled(seed, hCanyon, u, v, 5);
-    const waterBand = Math.sin((v * 9 + flow * 1.6) * Math.PI * 2) * 0.5 + 0.5;
-    const micro = tiledNoise2D(seed, hCanyon ^ 0x5555, u, v, 20);
+    const block = fbmTiled(seed, hCanyon ^ 0x1919, u * 1.4, v * 0.8, 10);
+    const micro = tiledNoise2D(seed, hCanyon ^ 0x5555, u, v, 32);
+    const strata = Math.sin((v * 4 + flow * 1.5) * Math.PI * 2) * 0.5 + 0.5;
+    const crack = tiledNoise2D(seed, hCanyon ^ 0x6666, u * 2.2, v * 0.5, 12);
+    const fissure = crack < 0.16 ? (0.16 - crack) * 4.5 : 0;
 
-    const shade = 0.48 + waterBand * 0.28 + flow * 0.18 + micro * 0.08;
-    out[0] = 94 * shade;
-    out[1] = 52 * shade;
-    out[2] = 38 * shade;
+    const shade = 0.38 + block * 0.34 + strata * 0.12 + micro * 0.14 - fissure * 0.38;
+    out[0] = 122 * shade;
+    out[1] = 68 * shade;
+    out[2] = 48 * shade;
     return {
-      roughness: Math.min(0.94, 0.74 + (1 - waterBand) * 0.14 + micro * 0.06),
-      height: Math.max(0.08, Math.min(0.94, 0.46 + waterBand * 0.34 + flow * 0.14)),
+      roughness: Math.min(0.96, 0.82 + fissure * 0.1 + (1 - block) * 0.08),
+      height: Math.max(0.04, Math.min(0.96, 0.45 + block * 0.3 + strata * 0.12 + micro * 0.1 - fissure * 0.42)),
     };
   });
 

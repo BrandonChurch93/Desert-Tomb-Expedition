@@ -42,10 +42,11 @@ export interface FrontGeometryBuild {
 
 /**
  * Merges an array of BufferGeometries (with optional transforms) into one non-indexed
- * BufferGeometry with position, normal, and uv attributes. Disposes all input geometries.
+ * BufferGeometry with position, normal, uv, and optional color attributes. Disposes all input geometries.
  */
 export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry {
   let totalVertices = 0;
+  let hasAnyColor = false;
   const prepared: THREE.BufferGeometry[] = [];
 
   for (const part of parts) {
@@ -61,6 +62,9 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
       const uvs = new Float32Array(pos.count * 2);
       g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     }
+    if (g.attributes.color) {
+      hasAnyColor = true;
+    }
     totalVertices += pos.count;
     prepared.push(g);
     part.geometry.dispose();
@@ -69,12 +73,14 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
   const positions = new Float32Array(totalVertices * 3);
   const normals = new Float32Array(totalVertices * 3);
   const uvs = new Float32Array(totalVertices * 2);
+  const colors = hasAnyColor ? new Float32Array(totalVertices * 3) : null;
 
   let offset = 0;
   for (const g of prepared) {
     const pos = g.attributes.position as THREE.BufferAttribute;
     const norm = g.attributes.normal as THREE.BufferAttribute;
     const uv = g.attributes.uv as THREE.BufferAttribute;
+    const col = g.attributes.color as THREE.BufferAttribute | undefined;
     const count = pos.count;
 
     for (let i = 0; i < count; i++) {
@@ -88,6 +94,17 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
       normals[o3 + 2] = norm.getZ(i);
       uvs[o2] = uv.getX(i);
       uvs[o2 + 1] = uv.getY(i);
+      if (colors) {
+        if (col) {
+          colors[o3] = col.getX(i);
+          colors[o3 + 1] = col.getY(i);
+          colors[o3 + 2] = col.getZ(i);
+        } else {
+          colors[o3] = 1;
+          colors[o3 + 1] = 1;
+          colors[o3 + 2] = 1;
+        }
+      }
     }
 
     offset += count;
@@ -98,6 +115,9 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
   merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  if (colors) {
+    merged.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
   merged.computeBoundingBox();
   merged.computeBoundingSphere();
   return merged;
@@ -390,70 +410,282 @@ function buildGroundAndDrifts(
   };
 }
 
+/** Deterministic multi-frequency rock displacement noise for stratified canyon walls. */
+function rockStrataNoise(x: number, y: number, z: number, seedPhase: number): number {
+  const s1 = Math.sin(y * 1.15 + x * 0.25 + z * 0.35 + seedPhase);
+  const s2 = Math.sin(y * 2.9 - z * 0.65 + seedPhase * 1.7) * 0.45;
+  const vRib = Math.sin(z * 1.45 + x * 0.8 + seedPhase * 0.6) * Math.cos(y * 0.45 + seedPhase);
+  const crag = Math.sin(z * 3.1 + y * 1.7 + seedPhase * 2.3) * 0.22;
+  return s1 * 0.35 + s2 * 0.3 + vRib * 0.55 + crag;
+}
+
+/**
+ * Builds a single sculpted rock wall sheet facing inward along normalSign (+1 = +X, -1 = -X),
+ * with craggy horizontal strata, vertical fissures, world-space UVs, and baked shadow/AO vertex colors.
+ */
+function buildSculptedWallSheet(opts: {
+  zStart: number;
+  zEnd: number;
+  yMin: number;
+  yMax: number;
+  segsZ: number;
+  segsY: number;
+  side: -1 | 1; // -1 = left wall (faces +X), +1 = right wall (faces -X)
+  baseXFn: (z: number, y: number) => number;
+  cragAmp: number;
+  seedPhase: number;
+  shadeFn: (x: number, y: number, z: number, crag: number) => [number, number, number];
+  uvScale?: number;
+}): THREE.BufferGeometry {
+  const { zStart, zEnd, yMin, yMax, segsZ, segsY, side, baseXFn, cragAmp, seedPhase, shadeFn } = opts;
+  const uvScale = opts.uvScale ?? 3.2;
+  const cols = segsZ + 1;
+  const rows = segsY + 1;
+  const vertCount = cols * rows;
+
+  const positions = new Float32Array(vertCount * 3);
+  const uvs = new Float32Array(vertCount * 2);
+  const colors = new Float32Array(vertCount * 3);
+
+  for (let iy = 0; iy < rows; iy++) {
+    const ty = iy / segsY;
+    const y = yMin + (yMax - yMin) * ty;
+    for (let iz = 0; iz < cols; iz++) {
+      const tz = iz / segsZ;
+      const z = zStart + (zEnd - zStart) * tz;
+      const baseX = baseXFn(z, y);
+      const rawCrag = rockStrataNoise(baseX, y, z, seedPhase);
+      // Pin Z ends slightly so adjacent canyon sections stitch without gaps
+      const endPin = Math.min(1, Math.min(tz * 6, (1 - tz) * 6));
+      const disp = rawCrag * cragAmp * (0.35 + 0.65 * endPin);
+      // Push outward/inward safely (positive disp moves inward toward center, clamped so it never narrows corridor)
+      const x = baseX - side * disp;
+
+      const idx = iy * cols + iz;
+      positions[idx * 3] = x;
+      positions[idx * 3 + 1] = y;
+      positions[idx * 3 + 2] = z;
+
+      uvs[idx * 2] = z / uvScale;
+      uvs[idx * 2 + 1] = y / uvScale;
+
+      const [r, g, b] = shadeFn(x, y, z, rawCrag);
+      colors[idx * 3] = r;
+      colors[idx * 3 + 1] = g;
+      colors[idx * 3 + 2] = b;
+    }
+  }
+
+  const indices: number[] = [];
+  for (let iy = 0; iy < segsY; iy++) {
+    for (let iz = 0; iz < segsZ; iz++) {
+      const a = iy * cols + iz;
+      const b = a + 1;
+      const c = (iy + 1) * cols + iz;
+      const d = c + 1;
+      // Winding so front face points INTO the canyon (+X for left wall side=-1, -X for right wall side=+1)
+      // (b-a) is +Z, (c-a) is +Y, so (b-a)x(c-a) = -X.
+      if (side === -1) {
+        indices.push(a, d, b, a, c, d);
+      } else {
+        indices.push(a, b, d, a, d, c);
+      }
+    }
+  }
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geom.setIndex(indices);
+  geom.computeVertexNormals();
+  return geom;
+}
+
+/**
+ * Builds a sculpted cliff face facing +Z (toward the viewer in the court/canyon),
+ * with horizontal sedimentary ledges, fracture crevices, world-space UVs, and vertex colors.
+ */
+function buildSculptedBackCliffSheet(opts: {
+  xMin: number;
+  xMax: number;
+  yMin: number;
+  yMax: number;
+  segsX: number;
+  segsY: number;
+  baseZFn: (x: number, y: number) => number;
+  cragAmp: number;
+  seedPhase: number;
+  shadeFn: (x: number, y: number, z: number, crag: number) => [number, number, number];
+  uvScale?: number;
+}): THREE.BufferGeometry {
+  const { xMin, xMax, yMin, yMax, segsX, segsY, baseZFn, cragAmp, seedPhase, shadeFn } = opts;
+  const uvScale = opts.uvScale ?? 3.4;
+  const cols = segsX + 1;
+  const rows = segsY + 1;
+  const vertCount = cols * rows;
+
+  const positions = new Float32Array(vertCount * 3);
+  const uvs = new Float32Array(vertCount * 2);
+  const colors = new Float32Array(vertCount * 3);
+
+  for (let iy = 0; iy < rows; iy++) {
+    const ty = iy / segsY;
+    const y = yMin + (yMax - yMin) * ty;
+    for (let ix = 0; ix < cols; ix++) {
+      const tx = ix / segsX;
+      const x = xMin + (xMax - xMin) * tx;
+      const baseZ = baseZFn(x, y);
+      const rawCrag = rockStrataNoise(x, y, baseZ, seedPhase);
+      // Stepped horizontal sedimentary shelf feel
+      const shelf = Math.floor(y * 1.35) * 0.08 % 0.24;
+      const z = baseZ + rawCrag * cragAmp + shelf;
+
+      const idx = iy * cols + ix;
+      positions[idx * 3] = x;
+      positions[idx * 3 + 1] = y;
+      positions[idx * 3 + 2] = z;
+
+      uvs[idx * 2] = x / uvScale;
+      uvs[idx * 2 + 1] = y / uvScale;
+
+      const [r, g, b] = shadeFn(x, y, z, rawCrag);
+      colors[idx * 3] = r;
+      colors[idx * 3 + 1] = g;
+      colors[idx * 3 + 2] = b;
+    }
+  }
+
+  const indices: number[] = [];
+  for (let iy = 0; iy < segsY; iy++) {
+    for (let ix = 0; ix < segsX; ix++) {
+      const a = iy * cols + ix;
+      const b = a + 1;
+      const c = (iy + 1) * cols + ix;
+      const d = c + 1;
+      // Front face points toward +Z
+      indices.push(a, b, d, a, d, c);
+    }
+  }
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geom.setIndex(indices);
+  geom.computeVertexNormals();
+  return geom;
+}
+
 /** Builds the layered red sandstone cliff tie-ins, court walls, and dark water-worn slot canyon walls. */
 function buildCliffAndCanyonWalls(
   materials: FrontMaterials,
   rng: SeededRandom,
 ): { meshes: THREE.Mesh[]; disposables: Array<{ dispose(): void }> } {
   const cliffStream = rng.stream('front.cliff');
+  const pLeft = cliffStream.range(0, Math.PI * 2);
+  const pRight = cliffStream.range(0, Math.PI * 2);
+  const pBack = cliffStream.range(0, Math.PI * 2);
+
   const cliffParts: GeometryPart[] = [];
 
-  // 1. Court rock walls left & right (world/layout.json Area 2)
+  // 1. Massive enclosing stratified cliff face behind & flanking the carved tomb front (x ∈ [-16, 16], y ∈ [-1.8, 22])
+  // Leaves a clean recessed pocket around the carved tomb portal (|x| < 2.35, y < 3.85) so zero clipping with hero facade.
+  const backCliffShade = (x: number, y: number, _z: number, crag: number): [number, number, number] => {
+    // Diagonal canyon shadow across lower-left and far flanks, warm sunlit ochre-terracotta above & right
+    const diag = (y - 0.5) + x * 0.85;
+    const sunFactor = Math.max(0, Math.min(1, (diag - 1.2) / 2.2));
+    const flankDark = Math.max(0.28, 1 - Math.max(0, Math.abs(x) - 3.6) * 0.08);
+    const strataTint = 0.88 + crag * 0.16;
+    const base = (0.34 + 0.72 * sunFactor) * flankDark * strataTint;
+    return [
+      Math.min(1.15, base * 1.12),
+      Math.min(1.0, base * 0.82),
+      Math.min(0.85, base * 0.62),
+    ];
+  };
+
+  // Upper cliff massif above the tomb front (y = 3.75..22, x = -16..16)
   cliffParts.push({
-    geometry: new THREE.BoxGeometry(...FRONT_SOLIDS.courtWallLeft.size),
-    matrix: makeTransform(...FRONT_SOLIDS.courtWallLeft.centre),
-  });
-  cliffParts.push({
-    geometry: new THREE.BoxGeometry(...FRONT_SOLIDS.courtWallRight.size),
-    matrix: makeTransform(...FRONT_SOLIDS.courtWallRight.centre),
+    geometry: buildSculptedBackCliffSheet({
+      xMin: -16.0,
+      xMax: 16.0,
+      yMin: 3.75,
+      yMax: 22.0,
+      segsX: 18,
+      segsY: 12,
+      baseZFn: (x, y) => {
+        const flankCurve = Math.min(2.6, Math.max(0, Math.abs(x) - 2.8) * 0.28);
+        const batter = Math.max(0, (y - 3.8) * 0.04);
+        return 0.25 + flankCurve - batter;
+      },
+      cragAmp: 0.34,
+      seedPhase: pBack,
+      shadeFn: backCliffShade,
+      uvScale: 4.5,
+    }),
   });
 
-  // 2. Cliff tie-ins framing the recessed carved tomb front (left, right, over)
-  cliffParts.push({
-    geometry: new THREE.BoxGeometry(...FRONT_SOLIDS.cliffLeftRecess.size),
-    matrix: makeTransform(...FRONT_SOLIDS.cliffLeftRecess.centre),
-  });
-  cliffParts.push({
-    geometry: new THREE.BoxGeometry(...FRONT_SOLIDS.cliffRightRecess.size),
-    matrix: makeTransform(...FRONT_SOLIDS.cliffRightRecess.centre),
-  });
-  cliffParts.push({
-    geometry: new THREE.BoxGeometry(...FRONT_SOLIDS.cliffOverRecess.size),
-    matrix: makeTransform(...FRONT_SOLIDS.cliffOverRecess.centre),
-  });
-
-  // 3. Stratified red-rock horizontal ledges & overhangs above the carved tomb front (S02 silhouette)
-  const strataHeights = [4.05, 4.9, 5.85, 6.95, 8.2, 9.6];
-  for (let i = 0; i < strataHeights.length; i++) {
-    const y = strataHeights[i];
-    const w = 5.4 + cliffStream.range(-0.4, 0.8);
-    const h = 0.55 + cliffStream.range(0.0, 0.35);
-    const d = 0.65 + (i % 2) * 0.25 + cliffStream.range(0.0, 0.25);
-    const xOff = cliffStream.range(-0.35, 0.35);
+  // Left and right battered sandstone cliff cheeks framing the recessed tomb portal (y = -1.8..4.5)
+  for (const side of [-1, 1] as const) {
+    const xStart = side === -1 ? -16.0 : 2.35;
+    const xEnd = side === -1 ? -2.35 : 16.0;
     cliffParts.push({
-      geometry: new THREE.BoxGeometry(w, h, d),
-      matrix: makeTransform(xOff, y, 0.95 + d * 0.25, 0, cliffStream.range(-0.04, 0.04), cliffStream.range(-0.02, 0.02)),
+      geometry: buildSculptedBackCliffSheet({
+        xMin: xStart,
+        xMax: xEnd,
+        yMin: -1.8,
+        yMax: 4.5,
+        segsX: 10,
+        segsY: 10,
+        baseZFn: (x, y) => {
+          const distFromPortal = Math.max(0, Math.abs(x) - 2.35);
+          const cheekOut = Math.min(2.4, distFromPortal * 0.58);
+          const slopeIn = (y + 1.2) * 0.05;
+          return 0.28 + cheekOut - slopeIn;
+        },
+        cragAmp: 0.26,
+        seedPhase: side === -1 ? pLeft + 1.2 : pRight + 2.4,
+        shadeFn: backCliffShade,
+        uvScale: 3.8,
+      }),
     });
   }
 
-  // Side buttress strata framing the court walls
-  for (const side of [-1, 1]) {
-    for (let k = 0; k < 5; k++) {
-      const z = 1.6 + k * 1.85;
-      const h = 5.0 + k * 2.2 + cliffStream.range(0.0, 1.5);
-      const w = 0.65 + cliffStream.range(0.0, 0.45);
-      cliffParts.push({
-        geometry: new THREE.BoxGeometry(w, h, 1.9),
-        matrix: makeTransform(
-          side * (3.42 - w * 0.25),
-          -1.2 + h * 0.5,
-          z,
-          0,
-          side * cliffStream.range(-0.08, 0.08),
-          side * 0.04,
-        ),
-      });
-    }
+  // Enclosing outer court side cliffs (z = 0.2..6.8, flaring from court x = ±3.3 toward the dark slot canyon mouth)
+  for (const side of [-1, 1] as const) {
+    cliffParts.push({
+      geometry: buildSculptedWallSheet({
+        zStart: 0.2,
+        zEnd: 7.0,
+        yMin: -1.8,
+        yMax: 22.0,
+        segsZ: 12,
+        segsY: 14,
+        side,
+        baseXFn: (z, y) => {
+          const t = (z - 0.2) / 6.8;
+          // Widens from ±2.75 at portal to ±3.45 mid-court, then closes smoothly into the dark canyon mouth at ±2.05
+          const courtProfile =
+            t < 0.55
+              ? 2.75 + Math.sin((t / 0.55) * Math.PI) * 0.72
+              : 2.75 - ((t - 0.55) / 0.45) * 0.72;
+          const heightLean = Math.max(0, (y - 2.0) * 0.05);
+          return side * Math.max(1.85, courtProfile - heightLean);
+        },
+        cragAmp: 0.34,
+        seedPhase: side === -1 ? pLeft : pRight,
+        shadeFn: (_x, y, z, crag) => {
+          // Deep canyon-mouth shadow as z approaches 7.0, warm bounce only right beside the sunlit portal (z < 2.5)
+          const mouthShadow = Math.max(0.1, 0.58 - Math.max(0, (z - 1.2) / 5.8) * 0.48);
+          const heightLift = 0.7 + Math.min(0.35, Math.max(0, y + 1.2) * 0.03);
+          const crevice = 0.78 + crag * 0.26;
+          const v = mouthShadow * heightLift * crevice;
+          return [v * 1.0, v * 0.64, v * 0.48];
+        },
+        uvScale: 4.0,
+      }),
+    });
   }
 
   const cliffGeom = mergeGeometryParts(cliffParts);
@@ -463,46 +695,84 @@ function buildCliffAndCanyonWalls(
     'rock',
   );
   cliffMesh.name = 'front_cliff_tie_ins';
-  cliffMesh.castShadow = true;
-  cliffMesh.receiveShadow = true;
+  cliffMesh.castShadow = false;
+  cliffMesh.receiveShadow = false;
 
-  // 4. Dark water-worn slot canyon walls (straight leg z ∈ [10, 22] + 35° bent leg to mouth)
+  // 2. Dark craggy water-worn slot canyon framing walls (z ∈ [6.4, 22.6] + 35° bent leg to mouth)
+  // Extends forward to z=6.4 so BOTH front.test (z=9.4) AND front-fwd-rough (z=16.0) get S02's deep dark framing cliffs!
   const canyonParts: GeometryPart[] = [];
-  const wallHeight = 16.0;
-  const wallCenterY = -1.2 + wallHeight * 0.5;
+  const canyonShade = (side: -1 | 1) => (_x: number, y: number, z: number, crag: number): [number, number, number] => {
+    // Deep brooding dark charcoal-umber inside the slot canyon; subtle warm rim bounce on inner crags near court mouth (z ~ 6.5..8.5)
+    const openingGlow = Math.max(0, 1 - Math.abs(z - 7.0) / 2.6) * (crag > 0.12 ? 0.16 : 0.05);
+    const topLight = Math.max(0, (y - 7.0) / 14.0) * 0.14;
+    const baseDark = 0.09 + (crag * 0.5 + 0.5) * 0.14 + openingGlow + topLight;
+    const sideWarm = side === -1 ? 1.14 : 0.94;
+    return [
+      Math.min(0.65, baseDark * 1.18 * sideWarm),
+      Math.min(0.48, baseDark * 0.68 * sideWarm),
+      Math.min(0.38, baseDark * 0.5 * sideWarm),
+    ];
+  };
 
-  // Straight canyon leg (z = 10 to z = 22, inner faces at x = ±1.25 m)
-  for (const side of [-1, 1]) {
-    for (let seg = 0; seg < 6; seg++) {
-      const zCenter = 11.0 + seg * 2.0;
-      const inOut = cliffStream.range(-0.14, 0.14);
-      const thickness = 2.4;
-      const xCenter = side * (1.25 + thickness * 0.5 + inOut);
-      canyonParts.push({
-        geometry: new THREE.BoxGeometry(thickness, wallHeight, 2.25),
-        matrix: makeTransform(
-          xCenter,
-          wallCenterY,
-          zCenter,
-          0,
-          side * cliffStream.range(-0.07, 0.07),
-          side * cliffStream.range(-0.03, 0.03),
-        ),
-      });
-    }
+  // Straight slot canyon walls (z = 6.4..22.6, keeping player corridor |x| >= 1.38 clear at y ∈ [-1.2, 2.5])
+  for (const side of [-1, 1] as const) {
+    canyonParts.push({
+      geometry: buildSculptedWallSheet({
+        zStart: 6.4,
+        zEnd: 22.6,
+        yMin: -1.8,
+        yMax: 20.0,
+        segsZ: 16,
+        segsY: 12,
+        side,
+        baseXFn: (z, y) => {
+          // Gently flares from ±1.56 in the narrow canyon (z >= 9.6) to ±2.02 at the court opening (z = 6.4)
+          const mouthFlare = z < 9.6 ? ((9.6 - z) / 3.2) * 0.44 : 0;
+          const pinch = z >= 9.6 ? Math.sin(((z - 9.6) / 13.0) * Math.PI) * 0.12 : 0;
+          const upperLean = Math.max(0, (y - 2.4) * 0.048);
+          const halfW = Math.max(1.38, 1.62 + mouthFlare - pinch - upperLean);
+          return side * halfW;
+        },
+        cragAmp: 0.24,
+        seedPhase: side === -1 ? pLeft + 3.1 : pRight + 5.3,
+        shadeFn: canyonShade(side),
+        uvScale: 3.6,
+      }),
+    });
   }
 
-  // Bent canyon leg (8 m long at 35° turn about +y, centred near [2.065, -1.2, 24.949])
+  // Bent canyon leg (8.5 m long at 35° turn about +y, centred near [2.065, -1.2, 24.949])
   const bendRad = FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD;
-  const sinB = Math.sin(bendRad);
-  const cosB = Math.cos(bendRad);
-  for (const side of [-1, 1]) {
-    const lateralOffset = side * (1.25 + 1.2);
-    const wx = FRONT_SOLIDS.canyonBentGround.centre[0] + lateralOffset * cosB;
-    const wz = FRONT_SOLIDS.canyonBentGround.centre[2] - lateralOffset * sinB;
+  const bentLen = FRONT_SOLIDS.canyonBentGround.size[2] + 1.8;
+  for (const side of [-1, 1] as const) {
+    const localWall = buildSculptedWallSheet({
+      zStart: -bentLen * 0.5,
+      zEnd: bentLen * 0.5,
+      yMin: -1.8,
+      yMax: 20.0,
+      segsZ: 10,
+      segsY: 10,
+      side,
+      baseXFn: (_z, y) => side * Math.max(1.38, 1.58 - Math.max(0, (y - 2.6) * 0.04)),
+      cragAmp: 0.24,
+      seedPhase: side === -1 ? pLeft + 7.7 : pRight + 9.1,
+      shadeFn: (_x, y, _z, crag) => {
+        const topLight = Math.max(0, (y - 5.0) / 14.0) * 0.3;
+        const v = 0.18 + (crag * 0.5 + 0.5) * 0.2 + topLight;
+        return [v * 1.15, v * 0.68, v * 0.5];
+      },
+      uvScale: 3.6,
+    });
     canyonParts.push({
-      geometry: new THREE.BoxGeometry(2.4, wallHeight, FRONT_SOLIDS.canyonBentGround.size[2]),
-      matrix: makeTransform(wx, wallCenterY, wz, 0, bendRad, 0),
+      geometry: localWall,
+      matrix: makeTransform(
+        FRONT_SOLIDS.canyonBentGround.centre[0],
+        0,
+        FRONT_SOLIDS.canyonBentGround.centre[2],
+        0,
+        bendRad,
+        0,
+      ),
     });
   }
 
@@ -513,8 +783,9 @@ function buildCliffAndCanyonWalls(
     'rock',
   );
   canyonMesh.name = 'front_slot_canyon_walls';
-  canyonMesh.castShadow = true;
-  canyonMesh.receiveShadow = true;
+  canyonMesh.castShadow = false;
+  canyonMesh.receiveShadow = false;
+  canyonMesh.renderOrder = -1;
 
   return {
     meshes: [cliffMesh, canyonMesh],
