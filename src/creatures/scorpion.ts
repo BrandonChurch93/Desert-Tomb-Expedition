@@ -389,11 +389,15 @@ export class ScorpionRig {
       if (i < 5) {
         const segGeo = buildTailSegmentGeometry(len, segRadii[i], i);
         const segMesh = makeHeroMesh(segGeo, this.materials.carapace, `scorpion_tail_mesh_${i}`);
+        // Heavy armored metasoma silhouette bulk (SR3 09) without altering joint pivot spacing or reach
+        segMesh.scale.set(1.30, 1.06, 1.30);
         segGroup.add(segMesh);
         this.disposables.push(segGeo);
       } else {
         const telsonGeo = buildTelsonAndStingerGeometry(len, segRadii[i]);
         const telsonMesh = makeHeroMesh(telsonGeo, this.materials.telson, 'scorpion_telson_mesh');
+        // Prominent bulbous venom telson and curved stinger silhouette (SR3 09)
+        telsonMesh.scale.set(1.42, 1.32, 1.42);
         segGroup.add(telsonMesh);
         this.disposables.push(telsonGeo);
 
@@ -428,6 +432,7 @@ export class ScorpionRig {
       upperArmGroup.add(forearmGroup);
       const foreGeo = buildClawForearmGeometry(sideSign);
       const foreMesh = makeHeroMesh(foreGeo, this.materials.carapace, `scorpion_claw_forearm_mesh_${side}`);
+      foreMesh.scale.set(1.04, 1.15, 1.18);
       forearmGroup.add(foreMesh);
       this.disposables.push(foreGeo);
 
@@ -437,6 +442,8 @@ export class ScorpionRig {
       forearmGroup.add(palmGroup);
       const palmGeo = buildClawPalmGeometry(sideSign);
       const palmMesh = makeHeroMesh(palmGeo, this.materials.carapace, `scorpion_claw_palm_mesh_${side}`);
+      // Wide, heavy obsidian pincer bulk (SR3 09) while keeping joint sockets & tipMarker reach unchanged
+      palmMesh.scale.set(1.16, 1.24, 1.28);
       palmGroup.add(palmMesh);
       this.disposables.push(palmGeo);
 
@@ -447,6 +454,7 @@ export class ScorpionRig {
       palmGroup.add(movableFingerGroup);
       const movGeo = buildClawMovableFingerGeometry(sideSign);
       const movMesh = makeHeroMesh(movGeo, this.materials.carapace, `scorpion_claw_movable_mesh_${side}`);
+      movMesh.scale.set(1.16, 1.22, 1.24);
       movableFingerGroup.add(movMesh);
       this.disposables.push(movGeo);
 
@@ -1408,7 +1416,7 @@ export class ScorpionRig {
     const fall = this.fallBlend();
     // A tipped base lays the tail behind the body; bends about the
     // subsequent local Z axes curl the chain *along* the paving.
-    const downPitch = [-1.75, 0.16, 0.065, 0.03, 0.11, 0.15];
+    const downPitch = [-1.52, 0.22, 0.09, 0.05, 0.14, 0.22];
     const sideBend = [0, 0.27, 0.34, 0.39, 0.43, 0.39];
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];
@@ -1442,7 +1450,7 @@ export class ScorpionRig {
       const shoulderYaw = -s * Math.max(0.02, 0.04 + fold * 0.74);
       // The fallback's palm hangs deeper below its socket than the loaded sculpt.
       const palm = c.palmGroup.children[0] as THREE.Mesh;
-      const restLift = palm.userData.heroAsset ? .012 : .103;
+      const restLift = palm.userData.heroAsset ? .040 : .103;
       const shoulderLift = s * THREE.MathUtils.lerp(0.12 + c.springLift * 0.30, restLift, fall) - this.bodyRoll * fall;
       c.shoulderGroup.rotation.set(0, shoulderYaw, shoulderLift);
 
