@@ -720,16 +720,16 @@ export function buildPillarsGeometry(
       // Ring 0: flush outer square-covering skirt tucked into ceiling slab (invisible seam)
       const outerX = Math.max(Math.abs(ca) > 0.001 ? Math.min(1.06, 0.76 / Math.max(Math.abs(ca), Math.abs(sa))) : 0.76, rx + 0.10);
       const outerZ = outerX;
-      pos.push(ca * outerX, PILLARS_BOUNDS.ceilingLevel + 0.012, holeZ + sa * outerZ);
+      pos.push(ca * outerX, PILLARS_BOUNDS.ceilingLevel + 0.004, holeZ + sa * outerZ);
       uv.push(u, 0.0);
-      // Ring 1: chipped ceiling underside fracture edge (almost flush, subtle chipped lip)
-      pos.push(ca * (rx + 0.09), PILLARS_BOUNDS.ceilingLevel - stepY, holeZ + sa * (rz + 0.08));
+      // Ring 1: chipped ceiling underside fracture edge (flush with ceiling so no protruding collar shadow)
+      pos.push(ca * (rx + 0.07), PILLARS_BOUNDS.ceilingLevel - stepY * 0.45, holeZ + sa * (rz + 0.06));
       uv.push(u, 0.35);
       // Ring 2: jagged inner broken limestone lip
-      pos.push(ca * rx, PILLARS_BOUNDS.ceilingLevel + 0.03 - stepY * 0.4, holeZ + sa * rz);
+      pos.push(ca * rx, PILLARS_BOUNDS.ceilingLevel + 0.025, holeZ + sa * rz);
       uv.push(u, 0.68);
       // Ring 3: upper fractured roof-slab wall rising toward desert sky
-      pos.push(ca * (rx + 0.05), PILLARS_BOUNDS.ceilingLevel + 0.36, holeZ + sa * (rz + 0.04));
+      pos.push(ca * (rx + 0.04), PILLARS_BOUNDS.ceilingLevel + 0.22, holeZ + sa * (rz + 0.03));
       uv.push(u, 1.0);
     }
     for (let i = 0; i < segs; i++) {
@@ -739,6 +739,22 @@ export function buildPillarsGeometry(
         idx.push(a0 + r, b0 + r, b0 + r + 1);
         idx.push(a0 + r, b0 + r + 1, a0 + r + 1);
       }
+    }
+    // Recessed blazing desert-sky aperture cap at top of oculus shaft (y = ceilingLevel + 0.19, normal -Y)
+    // Closes the dark ceiling void behind the hole with bright sunlit sky matching S04 (0 extra draw calls)
+    const skyCenterIdx = pos.length / 3;
+    pos.push(0.0, PILLARS_BOUNDS.ceilingLevel + 0.19, holeZ);
+    uv.push(0.5, 0.5);
+    const skyRingStart = pos.length / 3;
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const { rx, rz } = oculusR(i);
+      pos.push(Math.cos(a) * (rx + 0.04), PILLARS_BOUNDS.ceilingLevel + 0.19, holeZ + Math.sin(a) * (rz + 0.03));
+      uv.push(0.5 + Math.cos(a) * 0.45, 0.5 + Math.sin(a) * 0.45);
+    }
+    for (let i = 0; i < segs; i++) {
+      // Winding so face normal points downward (-Y) into the hall
+      idx.push(skyCenterIdx, skyRingStart + i, skyRingStart + i + 1);
     }
     const indexedOculus = new THREE.BufferGeometry();
     indexedOculus.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -799,16 +815,23 @@ export function buildPillarsGeometry(
         g = g * (1 - baseSand) + 0.90 * baseSand;
         b = b * (1 - baseSand) + 0.66 * baseSand;
       } else if (wy > 5.0 && Math.abs(wz - holeZ) < 1.5 && Math.abs(wx) < 1.5) {
-        // Ragged ceiling oculus: outer underside blends seamlessly into dark ceiling; only inner fractured lip catches warm sun
+        // Ragged ceiling oculus: blazing sunlit desert-sky aperture inside the hole, crisp sunlit inner fracture bevel,
+        // and dark ceiling-blended outer skirt matching S04
         const dist = Math.hypot(wx * 0.94, (wz - holeZ) * 1.18);
-        const grain = 0.85 + 0.30 * hash2(Math.floor((wx + 5.0) * 8.0), Math.floor((wz + 55.0) * 8.0));
-        const rimLit = clamp01(1.0 - smoothstep(0.50, 0.86, dist));
-        const upperLit = smoothstep(5.50, 5.76, wy);
-        const sunAmt = clamp01(rimLit * 0.50 + upperLit * 0.88);
-        const outerFade = smoothstep(0.68, 0.90, dist) * (1 - upperLit);
-        r = ((0.24 + 1.52 * sunAmt) * (1 - outerFade) + 0.16 * outerFade) * grain;
-        g = ((0.20 + 1.38 * sunAmt) * (1 - outerFade) + 0.13 * outerFade) * grain;
-        b = ((0.16 + 1.14 * sunAmt) * (1 - outerFade) + 0.10 * outerFade) * grain;
+        if (wy > PILLARS_BOUNDS.ceilingLevel + 0.16 && wy < PILLARS_BOUNDS.ceilingLevel + 0.21) {
+          // Recessed sky-aperture cap: hot sunlit white-gold core filling the jagged opening
+          const core = clamp01(1.0 - smoothstep(0.22, 0.76, dist));
+          r = 8.2 + 8.0 * core;
+          g = 7.4 + 7.4 * core;
+          b = 5.8 + 6.6 * core;
+        } else {
+          const grain = 0.85 + 0.30 * hash2(Math.floor((wx + 5.0) * 8.0), Math.floor((wz + 55.0) * 8.0));
+          const upperLit = smoothstep(5.52, 5.70, wy);
+          const outerFade = smoothstep(0.58, 0.78, dist) * (1 - upperLit);
+          r = ((0.14 + 1.85 * upperLit) * (1 - outerFade) + 0.075 * outerFade) * grain;
+          g = ((0.11 + 1.60 * upperLit) * (1 - outerFade) + 0.062 * outerFade) * grain;
+          b = ((0.09 + 1.25 * upperLit) * (1 - outerFade) + 0.048 * outerFade) * grain;
+        }
       }
       colors[i * 3] = r;
       colors[i * 3 + 1] = g;
