@@ -103,14 +103,14 @@ function createCanyonRockTexture(seed: number): THREE.Texture | null {
   if (!ctx) return null;
 
   const rand = mulberry32(seed);
-  ctx.fillStyle = '#5c5864';
+  ctx.fillStyle = '#8e95a4';
   ctx.fillRect(0, 0, size, size);
 
   // Horizontal sedimentary strata bands with crisp light/shadow shelves
   for (let y = 0; y < size; y += 2) {
-    const wave = Math.sin(y * 0.15) * 20 + Math.sin(y * 0.41) * 11;
-    const base = Math.max(42, Math.min(132, Math.round(86 + wave + (rand() - 0.5) * 20)));
-    ctx.fillStyle = `rgb(${base + 6}, ${base + 2}, ${base + 12})`;
+    const wave = Math.sin(y * 0.15) * 26 + Math.sin(y * 0.41) * 14;
+    const base = Math.max(96, Math.min(198, Math.round(146 + wave + (rand() - 0.5) * 24)));
+    ctx.fillStyle = `rgb(${base + 4}, ${base + 2}, ${base + 8})`;
     ctx.fillRect(0, y, size, 2);
   }
 
@@ -120,8 +120,8 @@ function createCanyonRockTexture(seed: number): THREE.Texture | null {
     const y = rand() * size;
     const w = 8 + rand() * 34;
     const h = 2 + rand() * 7;
-    const dark = rand() < 0.55;
-    ctx.fillStyle = dark ? 'rgba(22, 24, 34, 0.34)' : 'rgba(155, 174, 210, 0.20)';
+    const dark = rand() < 0.48;
+    ctx.fillStyle = dark ? 'rgba(54, 58, 74, 0.30)' : 'rgba(202, 214, 236, 0.28)';
     ctx.fillRect(x, y, w, h);
   }
 
@@ -191,7 +191,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   if (rockTex) textures.push(rockTex);
 
   const rockMat = new THREE.MeshLambertMaterial({
-    color: 0x9aa4bc,
+    color: 0xcbd4e4,
     ...(rockTex ? { map: rockTex } : {}),
   });
   materials.push(rockMat);

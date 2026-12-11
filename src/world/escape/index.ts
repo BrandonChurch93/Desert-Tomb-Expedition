@@ -318,6 +318,13 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       materials.daylightShaftCore.opacity *= shaftFade;
       geom.daylightShaftOuterMesh.visible = nightBlend < 0.98;
       geom.daylightShaftCoreMesh.visible = nightBlend < 0.98;
+      // Fade glowing interior debris sparks & warm dust haze out into cool moonlit mist outside
+      geom.debrisSparksMesh.visible = active && nightBlend < 0.98;
+      materials.debrisSpark.opacity = 0.92 * shaftFade;
+      materials.dustHazeSheet.color
+        .setHex(0xe6c893)
+        .lerp(new THREE.Color(0x8eaad6), nightBlend);
+      materials.dustHazeSheet.opacity *= 1 - 0.72 * nightBlend;
     } else {
       moonLight.color.setHex(ESCAPE_LIGHTING.nightMoon.color);
       moonLight.intensity = ESCAPE_LIGHTING.nightMoon.intensity;
@@ -334,6 +341,9 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       rescueSpotLight.color.setHex(ESCAPE_LIGHTING.rescueDaylight.color);
       geom.daylightShaftOuterMesh.visible = true;
       geom.daylightShaftCoreMesh.visible = true;
+      geom.debrisSparksMesh.visible = active;
+      materials.debrisSpark.opacity = 0.92;
+      materials.dustHazeSheet.color.setHex(0xe6c893);
     }
   };
 

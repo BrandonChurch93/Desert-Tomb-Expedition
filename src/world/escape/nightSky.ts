@@ -50,13 +50,13 @@ export const ESCAPE_NIGHT_SPEC = {
   fogNear: 48,
   fogFar: 225,
   fogExpDensity: 0.0082,
-  hemiSkyHex: 0x35548a,
-  hemiGroundHex: 0x1d2638,
-  hemiIntensity: 0.44,
-  moonColorHex: 0xa2c4f8,
-  moonIntensity: 1.75,
-  moonPosition: [-3, 36, 30] as readonly [number, number, number],
-  moonTarget: [4, -0.8, 18] as readonly [number, number, number],
+  hemiSkyHex: 0x80a2d4,
+  hemiGroundHex: 0x52627c,
+  hemiIntensity: 1.25,
+  moonColorHex: 0xb0cefb,
+  moonIntensity: 2.15,
+  moonPosition: [0.5, 40, 32] as readonly [number, number, number],
+  moonTarget: [0, -0.8, 12] as readonly [number, number, number],
   campLampColorHex: 0xff9b38,
   campLampIntensity: 18.0,
   campLampDistance: 24.0,
@@ -323,18 +323,32 @@ export class EscapeNightAtmosphereController {
       const lampLight = lampObj instanceof THREE.PointLight ? lampObj : null;
 
       const savedGroundColors: SavedMaterialColor[] = [];
-      const groundObj = scene.getObjectByName('front_canyon_court_ground');
-      if (groundObj) {
-        groundObj.traverse((node) => {
-          if (!(node instanceof THREE.Mesh)) return;
-          const mats = Array.isArray(node.material) ? node.material : [node.material];
-          for (const m of mats) {
-            if (m instanceof THREE.MeshStandardMaterial) {
-              savedGroundColors.push({ mat: m, color: m.color.clone() });
-            }
+      const seenMats = new Set<THREE.MeshStandardMaterial>();
+      const registerSandMesh = (node: THREE.Object3D): void => {
+        if (!(node instanceof THREE.Mesh)) return;
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        for (const m of mats) {
+          if (m instanceof THREE.MeshStandardMaterial && !seenMats.has(m)) {
+            seenMats.add(m);
+            savedGroundColors.push({ mat: m, color: m.color.clone() });
           }
-        });
+        }
+      };
+      for (const groundName of ['front_canyon_court_ground', 'camp_sand_ground']) {
+        const groundObj = scene.getObjectByName(groundName);
+        if (groundObj) {
+          groundObj.traverse(registerSandMesh);
+        }
       }
+      // Also tint Blender hero sand/ground meshes in camp/front when loaded in browser
+      scene.traverse((node) => {
+        if (
+          node instanceof THREE.Mesh &&
+          /^(camp|front|tomb_front).*?(sand|ground|court)/i.test(node.name)
+        ) {
+          registerSandMesh(node);
+        }
+      });
 
       this.saved = {
         scene,
