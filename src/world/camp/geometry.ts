@@ -1127,29 +1127,30 @@ export function buildDesertHazeGeometry(
   const cfg = CAMP_TIER_CONFIG[tier];
   const stream = rng.stream('camp-haze');
 
-  // Soft golden sunlit desert dust wisps drifting through the open sunlit valley (no cliff-base mist band)
+  // Soft rim-lit foreground & mid-ground sunlit sand-drift haze wisps (S01: low drifting dust around tent/crate & sunlit valley, never a cliff-base band)
   const ribbonParts: GeometryPart[] = [];
-  const ribbonCount = tier === 'film' ? 2 : 1;
-  for (let i = 0; i < ribbonCount; i++) {
-    const len = stream.range(4.5, 6.8);
-    const height = stream.range(1.4, 2.2);
-    const ribbon = new THREE.PlaneGeometry(len, height, 4, 2);
+  const wispSpecs: Array<{ x: number; y: number; z: number; len: number; h: number; yaw: number }> =
+    tier === 'film'
+      ? [
+          { x: 16.4, y: CAMP_BOUNDS.floorLevel + 0.55, z: 53.6, len: 3.8, h: 1.35, yaw: 0.45 },
+          { x: 22.8, y: CAMP_BOUNDS.floorLevel + 0.5, z: 53.8, len: 3.4, h: 1.25, yaw: 0.62 },
+          { x: 22.2, y: CAMP_BOUNDS.floorLevel + 1.05, z: 45.2, len: 5.4, h: 1.8, yaw: 0.58 },
+        ]
+      : [
+          { x: 16.4, y: CAMP_BOUNDS.floorLevel + 0.55, z: 53.6, len: 3.6, h: 1.3, yaw: 0.45 },
+        ];
+  for (const w of wispSpecs) {
+    const ribbon = new THREE.PlaneGeometry(w.len, w.h, 3, 2);
     const rp = ribbon.attributes.position as THREE.BufferAttribute;
-    const curve = stream.range(0.2, 0.45);
+    const curve = 0.22;
     for (let v = 0; v < rp.count; v++) {
       const x = rp.getX(v);
-      rp.setZ(v, Math.sin((x / len) * Math.PI * 2) * curve);
+      rp.setZ(v, Math.sin((x / w.len) * Math.PI * 2) * curve);
     }
     ribbon.computeVertexNormals();
-
-    const rx = stream.range(16.0, 26.0);
-    const ry = CAMP_BOUNDS.floorLevel + height * 0.55 + stream.range(0.4, 1.2);
-    const rz = stream.range(41.0, 51.0);
-    const yaw = 35 * DEG2RAD + stream.range(-0.28, 0.28);
-
     ribbonParts.push({
       geometry: ribbon,
-      matrix: makeTransform(rx, ry, rz, 0, yaw, 0),
+      matrix: makeTransform(w.x, w.y, w.z, 0, w.yaw, 0),
     });
   }
 
@@ -1177,13 +1178,19 @@ export function buildDesertHazeGeometry(
     },
   ]);
 
-  // Diagonal volumetric sunset sunbeam shafts fanning down-left from upper-right sky across the camp (S01)
+  // Diagonal volumetric sunset sunbeam shafts fanning down-left (/) from blazing upper-right sky across the camp (S01)
   const beamParts: GeometryPart[] = [];
-  const beamConfigs: Array<{ x: number; y: number; z: number; w: number; h: number; rz: number; ry: number }> = [
-    { x: 24.8, y: 4.8, z: 36.5, w: 3.4, h: 15.5, rz: 0.52, ry: 0.62 },
-    { x: 26.6, y: 3.4, z: 40.5, w: 2.8, h: 14.0, rz: 0.72, ry: 0.56 },
-    { x: 23.0, y: 5.5, z: 33.8, w: 3.8, h: 16.5, rz: 0.36, ry: 0.66 },
+  const allBeams: Array<{ x: number; y: number; z: number; w: number; h: number; rz: number; ry: number }> = [
+    // Broad blazing upper-right sun flare halo just above right canyon shoulder
+    { x: 28.4, y: 7.0, z: 37.2, w: 9.0, h: 10.5, rz: -0.52, ry: 0.56 },
+    // Crisp radiant golden sunbeam shafts fanning down-left (negative rz) over right dunes and map table
+    { x: 24.4, y: 5.2, z: 35.8, w: 2.4, h: 18.0, rz: -0.44, ry: 0.60 },
+    { x: 25.8, y: 4.5, z: 38.4, w: 2.3, h: 17.5, rz: -0.62, ry: 0.56 },
+    { x: 26.8, y: 3.6, z: 41.2, w: 2.1, h: 16.5, rz: -0.82, ry: 0.54 },
+    { x: 27.0, y: 2.6, z: 44.6, w: 2.2, h: 15.0, rz: -1.02, ry: 0.52 },
+    { x: 25.2, y: 2.0, z: 47.8, w: 2.4, h: 13.5, rz: -1.14, ry: 0.50 },
   ];
+  const beamConfigs = tier === 'film' ? allBeams : allBeams.slice(0, 3);
   for (const b of beamConfigs) {
     beamParts.push({
       geometry: new THREE.PlaneGeometry(b.w, b.h, 1, 1),

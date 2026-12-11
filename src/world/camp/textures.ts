@@ -348,11 +348,11 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         const [fx, fz] = legFeet[l];
         const [tx, tz] = legTops[l];
         // Foot contact AO
-        const footD = Math.hypot(wx - fx, wz - fz) - 0.1;
-        shadow = Math.max(shadow, softShadowFactor(footD, 0.07) * 0.82);
+        const footD = Math.hypot(wx - fx, wz - fz) - 0.095;
+        shadow = Math.max(shadow, softShadowFactor(footD, 0.05) * 0.88);
         // Leg cast shadow bar
-        const legD = sdSegment2D(wx, wz, fx, fz, tx, tz) - 0.05;
-        shadow = Math.max(shadow, softShadowFactor(legD, 0.055) * 0.72);
+        const legD = sdSegment2D(wx, wz, fx, fz, tx, tz) - 0.045;
+        shadow = Math.max(shadow, softShadowFactor(legD, 0.04) * 0.80);
       }
       // Crossed trestle stretcher bar shadow
       const barD =
@@ -363,8 +363,8 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
           (legFeet[0][1] + legFeet[1][1]) * 0.5 + shDirZ * 0.7,
           (legFeet[2][0] + legFeet[3][0]) * 0.5 + shDirX * 0.7,
           (legFeet[2][1] + legFeet[3][1]) * 0.5 + shDirZ * 0.7,
-        ) - 0.05;
-      shadow = Math.max(shadow, softShadowFactor(barD, 0.06) * 0.64);
+        ) - 0.045;
+      shadow = Math.max(shadow, softShadowFactor(barD, 0.045) * 0.72);
 
       // 3. Foreground open crate: crisp contact rim + directional shadow to lower-left
       const openD0 = sdOrientedBox2D(
@@ -376,7 +376,7 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         CAMP_OPEN_CRATE.size[2] * 0.52,
         CAMP_OPEN_CRATE.turnYDeg,
       );
-      shadow = Math.max(shadow, softShadowFactor(openD0, 0.09) * 0.86);
+      shadow = Math.max(shadow, softShadowFactor(openD0, 0.07) * 0.90);
       for (let s = 1; s <= 2; s++) {
         const dist = s * 0.44;
         const od = sdOrientedBox2D(
@@ -388,7 +388,7 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
           CAMP_OPEN_CRATE.size[2] * 0.5,
           CAMP_OPEN_CRATE.turnYDeg,
         );
-        shadow = Math.max(shadow, softShadowFactor(od, 0.11 + s * 0.04) * (0.78 - s * 0.08));
+        shadow = Math.max(shadow, softShadowFactor(od, 0.085 + s * 0.03) * (0.84 - s * 0.08));
       }
 
       // 4. All 3 closed crate placements
@@ -436,10 +436,10 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
       const s = Math.max(0, Math.min(0.88, shadow * edgeFade));
 
       const idx = (py * size + px) * 4;
-      // MultiplyBlending target: white (255,255,255) outside shadow -> warm dark-umber tint inside shadow
-      rgba[idx] = clampByte(255 * (1 - s * 0.72));
-      rgba[idx + 1] = clampByte(255 * (1 - s * 0.80));
-      rgba[idx + 2] = clampByte(255 * (1 - s * 0.86));
+      // MultiplyBlending target: white (255,255,255) outside shadow -> crisp warm dark-umber tint inside shadow
+      rgba[idx] = clampByte(255 * (1 - s * 0.77));
+      rgba[idx + 1] = clampByte(255 * (1 - s * 0.84));
+      rgba[idx + 2] = clampByte(255 * (1 - s * 0.89));
       rgba[idx + 3] = 255;
     }
   }
@@ -485,11 +485,11 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const gritSpot = tiledNoise2D(seed, hSand ^ 0x4b77, u, v, 24);
       const pebbleFleck = gritSpot > 0.89 ? (gritSpot - 0.89) / 0.11 : 0;
 
-      // Rich S01 palette: golden sunlit crest (#e4b672) vs warm shaded honey-amber trough (#ba8854)
+      // S01 palette: sunlit pale desert beige crest (#f2d6a8) vs warm sand-tan trough (#d4b48a)
       const crest = ridge * 0.78 + fineRipple * 0.22;
-      const r = 186 + crest * 42 + (grain - 0.5) * 16 - pebbleFleck * 52;
-      const g = 136 + crest * 40 + (grain - 0.5) * 12 - pebbleFleck * 42;
-      const b = 84 + crest * 28 + (grain - 0.5) * 8 - pebbleFleck * 30;
+      const r = 212 + crest * 30 + (grain - 0.5) * 14 - pebbleFleck * 52;
+      const g = 184 + crest * 30 + (grain - 0.5) * 12 - pebbleFleck * 44;
+      const b = 142 + crest * 26 + (grain - 0.5) * 10 - pebbleFleck * 34;
       out[0] = r;
       out[1] = g;
       out[2] = b;

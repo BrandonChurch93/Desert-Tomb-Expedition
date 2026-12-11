@@ -131,7 +131,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_sunset_sunbeam',
     map: beamTex,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.38,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,
@@ -322,9 +322,9 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
       const r2 = nx * nx + ny * ny;
       const falloff = r2 >= 1 ? 0 : Math.pow(1 - r2, 2.2);
       const idx = (y * hazeSize + x) * 4;
-      hazeRgba[idx] = 244;
-      hazeRgba[idx + 1] = 204;
-      hazeRgba[idx + 2] = 144;
+      hazeRgba[idx] = 248;
+      hazeRgba[idx + 1] = 224;
+      hazeRgba[idx + 2] = 182;
       hazeRgba[idx + 3] = Math.round(falloff * 255);
     }
   }
@@ -339,7 +339,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_desert_haze',
     map: hazeTex,
     transparent: true,
-    opacity: 0.06,
+    opacity: 0.14,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
