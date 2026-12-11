@@ -219,10 +219,49 @@ function createCanyonRockTexture(seed: number): THREE.Texture | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
+  const nMacro = makeTileableNoise(4, (seed ^ 0x5555) >>> 0);
   const nLow = makeTileableNoise(8, (seed ^ 0x1111) >>> 0);
   const nMid = makeTileableNoise(24, (seed ^ 0x2222) >>> 0);
   const nHigh = makeTileableNoise(64, (seed ^ 0x3333) >>> 0);
   const nFine = makeTileableNoise(128, (seed ^ 0x4444) >>> 0);
+
+  // Unequal-thickness sedimentary sandstone beds (monolithic thick slabs mixed
+  // with occasional thin fractured shale partings — zero periodic sine striping).
+  const beds: ReadonlyArray<{ start: number; end: number; tone: number; seamDepth: number }> = [
+    { start: 0.00, end: 0.26, tone: 0.06, seamDepth: 0.18 },
+    { start: 0.26, end: 0.34, tone: -0.08, seamDepth: 0.14 },
+    { start: 0.34, end: 0.53, tone: 0.02, seamDepth: 0.20 },
+    { start: 0.53, end: 0.60, tone: -0.06, seamDepth: 0.12 },
+    { start: 0.60, end: 0.84, tone: 0.05, seamDepth: 0.17 },
+    { start: 0.84, end: 1.00, tone: -0.03, seamDepth: 0.15 },
+  ];
+
+  const sampleIrregularBed = (svRaw: number): { tone: number; seam: number } => {
+    const sv = ((svRaw % 1) + 1) % 1;
+    for (let i = 0; i < beds.length; i++) {
+      const b = beds[i];
+      if (sv >= b.start && sv < b.end) {
+        const span = b.end - b.start;
+        const local = (sv - b.start) / span;
+        // Softly blend tone near bed transitions so slabs feel weathered, not striped
+        const nextB = beds[(i + 1) % beds.length];
+        const prevB = beds[(i + beds.length - 1) % beds.length];
+        let tone = b.tone;
+        if (local < 0.12) {
+          const t = local / 0.12;
+          tone = prevB.tone * (1 - t) * 0.5 + b.tone * (0.5 + 0.5 * t);
+        } else if (local > 0.88) {
+          const t = (1 - local) / 0.12;
+          tone = nextB.tone * (1 - t) * 0.5 + b.tone * (0.5 + 0.5 * t);
+        }
+        // Localized bedding seam at top/bottom boundary of the slab
+        const distEdge = Math.min(sv - b.start, b.end - sv);
+        const seam = distEdge < 0.014 ? Math.pow(1 - distEdge / 0.014, 1.8) * b.seamDepth : 0;
+        return { tone, seam };
+      }
+    }
+    return { tone: 0, seam: 0 };
+  };
 
   const img = ctx.createImageData(size, size);
   const data = img.data;
@@ -232,30 +271,32 @@ function createCanyonRockTexture(seed: number): THREE.Texture | null {
     for (let px = 0; px < size; px++) {
       const u = px / size;
 
-      // Domain-warped sedimentary strata (gentle wavy sandstone beds)
-      const warp = (nLow(u, v) - 0.5) * 0.10 + (nMid(u, v) - 0.5) * 0.035;
-      const sv = v + warp;
+      // Broad, gentle geological dip (low frequency so beds never squiggle evenly)
+      const macroWarp = (nMacro(u, v) - 0.5) * 0.045 + (nLow(u, v) - 0.5) * 0.018;
+      const bed = sampleIrregularBed(v + macroWarp);
 
-      const bed1 = Math.sin(sv * Math.PI * 10);
-      const bed2 = Math.sin(sv * Math.PI * 24 + 1.3) * 0.5;
-      const bed3 = Math.sin(sv * Math.PI * 52 + 2.7) * 0.25;
-      const strata = (bed1 + bed2 + bed3) / 1.75; // roughly -1..+1
+      // Modulate bedding seam horizontally so dark lines break up and pinch out naturally
+      const seamMask = Math.max(0.15, Math.min(1.0, nMacro(u * 1.5, v * 0.5) * 1.25 - 0.12));
+      const crevice = bed.seam * seamMask;
 
-      // Sharp horizontal bedding crevices where strata dips deeply
-      const crevice = Math.pow(Math.max(0, -strata), 2.4) * 0.32;
+      // Large-scale fractured rock-mass forms (broad blocky tonal planes across cliff)
+      const macroMass = (nMacro(u, v) - 0.5) * 0.24 + (nLow(u, v) - 0.5) * 0.14;
+      const midBlock = (nMid(u * 0.75, v * 0.75) - 0.5) * 0.09;
 
-      // Natural vertical fracture lines via high-aspect stretched noise
-      const crackN = Math.abs(nMid(u * 2.0, v * 0.5) - 0.5) * 2.0;
-      const verticalCrack = crackN < 0.08 ? (1 - crackN / 0.08) * 0.22 : 0;
+      // Irregular vertical joint fractures & angled cleavages cutting across beds
+      const jointWarp = (nLow(u, v) - 0.5) * 0.08;
+      const crackN = Math.abs(nLow(u * 1.5 + jointWarp, v * 0.35) - 0.5) * 2.0;
+      const verticalCrack = crackN < 0.055 ? (1 - crackN / 0.055) * 0.20 : 0;
+      const crossN = Math.abs(nMid(u * 1.2 + v * 0.4, v * 0.8) - 0.5) * 2.0;
+      const crossCrack = crossN < 0.045 ? (1 - crossN / 0.045) * 0.12 : 0;
 
       // Fine mineral sandstone grain
-      const grain = (nHigh(u, v) - 0.5) * 0.14 + (nFine(u, v) - 0.5) * 0.10;
-      const macroVar = (nLow(u * 0.5, v * 0.5) - 0.5) * 0.16;
+      const grain = (nHigh(u, v) - 0.5) * 0.12 + (nFine(u, v) - 0.5) * 0.09;
 
-      // Combined rock value (0.28..0.74) in warm-neutral weathered sandstone
+      // Combined rock value (0.22..0.76) in warm-neutral weathered sandstone
       const lum = Math.max(
         0.22,
-        Math.min(0.76, 0.48 + strata * 0.10 + macroVar + grain - crevice - verticalCrack),
+        Math.min(0.76, 0.48 + bed.tone + macroMass + midBlock + grain - crevice - verticalCrack - crossCrack),
       );
 
       // Subtle warm-ochre / dusty taupe rock palette (neutral enough that cool
@@ -277,7 +318,7 @@ function createCanyonRockTexture(seed: number): THREE.Texture | null {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2.5, 2.0);
+  tex.repeat.set(1.4, 1.0);
   tex.anisotropy = 4;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
