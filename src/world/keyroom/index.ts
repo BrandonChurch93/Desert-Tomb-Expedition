@@ -126,7 +126,61 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let currentCeilingY: number = KEYROOM_SPIKED_CEILING.restUndersideY;
   let lastTime = 0;
   let blender: BkApplied | null = null;
+  let heroCounterweightWeathered = false;
   const tmpMatrix = new THREE.Matrix4();
+
+  // Darken the pale cream counterweight drum on hero_keyroom_gears_assembly via bone-weighted vertex colors
+  // (leaving gear_large / gear_small bronze gears untouched, 0 extra draw calls / triangles / shader cost).
+  const weatherHeroCounterweightIfMounted = (): void => {
+    if (heroCounterweightWeathered) return;
+    const assembly = group.getObjectByName('hero_keyroom_gears_assembly');
+    if (!assembly) return;
+    let applied = false;
+    assembly.traverse((obj) => {
+      if (!(obj instanceof THREE.SkinnedMesh) || !obj.skeleton) return;
+      const cwBoneIdx = obj.skeleton.bones.findIndex((b) => b.name === 'counterweight_chain');
+      if (cwBoneIdx < 0) return;
+      const geo = obj.geometry;
+      const skinIdx = geo.getAttribute('skinIndex');
+      const skinWgt = geo.getAttribute('skinWeight');
+      const pos = geo.getAttribute('position');
+      if (!skinIdx || !skinWgt || !pos) return;
+
+      const colors = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) {
+        let cwWeight = 0;
+        if (skinIdx.getX(i) === cwBoneIdx) cwWeight += skinWgt.getX(i);
+        if (skinIdx.getY(i) === cwBoneIdx) cwWeight += skinWgt.getY(i);
+        if (skinIdx.getZ(i) === cwBoneIdx) cwWeight += skinWgt.getZ(i);
+        if (skinIdx.getW(i) === cwBoneIdx) cwWeight += skinWgt.getW(i);
+        if (cwWeight > 0.5) {
+          // Dark oily cast-iron / soot-darkened stone instead of bright pale cream
+          colors[i * 3] = 0.22;
+          colors[i * 3 + 1] = 0.19;
+          colors[i * 3 + 2] = 0.16;
+        } else {
+          colors[i * 3] = 1.0;
+          colors[i * 3 + 1] = 1.0;
+          colors[i * 3 + 2] = 1.0;
+        }
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+      if (srcMat instanceof THREE.MeshStandardMaterial) {
+        const cloned = srcMat.clone();
+        cloned.vertexColors = true;
+        cloned.roughness = Math.max(cloned.roughness, 0.88);
+        cloned.needsUpdate = true;
+        clonedShellMaterials.push(cloned);
+        obj.material = cloned;
+      }
+      applied = true;
+    });
+    if (applied) {
+      heroCounterweightWeathered = true;
+    }
+  };
 
   const setCeilingHeight = (y: number): void => {
     const clamped = Math.max(
@@ -190,6 +244,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const update = (t: number): void => {
     lastTime = t;
+    weatherHeroCounterweightIfMounted();
     applyTorchState(t);
 
     if (areTorchesLit) {
@@ -272,6 +327,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const origSpikesGeo = origSpikesMesh?.geometry ?? null;
   const origSlabMesh = built.meshes.find((m) => m.name === 'keyroom_spiked_slab') as THREE.Mesh | undefined;
   const origPedestalMesh = built.meshes.find((m) => m.name === 'keyroom_pedestal_stone') as THREE.Mesh | undefined;
+  if (origPedestalMesh) {
+    origPedestalMesh.onBeforeRender = () => {
+      weatherHeroCounterweightIfMounted();
+    };
+  }
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
