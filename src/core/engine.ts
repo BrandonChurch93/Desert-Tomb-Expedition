@@ -491,7 +491,7 @@ export class Engine {
       this.place.setTier(t, this.renderer);
     } else {
       this.renderer.shadowMap.enabled = false;
-      void this.blockout?.treasuryUnit?.setFigureTier(t);
+      void this.blockout?.treasuryUnit?.setFigureTier(t, { keepCurrent: true });
       void this.blockout?.treasuryUnit?.setShellTier(t);
     }
     return t;
