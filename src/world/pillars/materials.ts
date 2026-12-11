@@ -138,6 +138,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
         `#include <common>
 varying vec3 vWallWorldPos;
 float pillarsWallSootPlume(vec3 wp) {
+  if (abs(wp.x) < 4.55) return 0.0;
   float sideMask = smoothstep(4.55, 4.78, abs(wp.x));
   float zBand = smoothstep(-52.2, -50.8, wp.z) * (1.0 - smoothstep(-29.8, -28.6, wp.z));
   float rightDoorGap = (wp.x > 0.0)
@@ -170,10 +171,10 @@ float pillarsWallSootPlume(vec3 wp) {
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-  roughnessFactor = mix(roughnessFactor, 0.99, pillarsWallSootPlume(vWallWorldPos) * 0.9);`,
+  roughnessFactor = mix(roughnessFactor, 0.99, wallSoot * 0.9);`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v2';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v3';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
@@ -549,7 +550,7 @@ float pillarsWallSootPlume(vec3 wp) {
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
     color: 0xffe6b2,
-    opacity: 0.42,
+    opacity: 0.38,
     rimPower: 3.35,
     fadeLowY: -3.2,
     fadeHighY: 5.3,
