@@ -272,18 +272,27 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     mat.onBeforeCompile = (shader) => {
       if (isHeroProp) {
         shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', '#include <common>\nvarying float vTHeroBoost;')
+          .replace('#include <common>', '#include <common>\nvarying vec2 vTHeroPool;')
           .replace(
             '#include <beginnormal_vertex>',
             `#include <beginnormal_vertex>
-            vec3 _hn = normalize(mat3(modelMatrix) * objectNormal);
-            vTHeroBoost = 1.92 * (0.74 + 0.26 * clamp(_hn.y * 0.5 + 0.5, 0.0, 1.0)) * (0.80 + 0.20 * clamp(-_hn.x * 0.5 + 0.5, 0.0, 1.0));`,
+            vec3 _hn = normalize(mat3(modelMatrix) * objectNormal);`,
+          )
+          .replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+            vec3 _hwp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+            float _hKey = clamp(dot(_hn, normalize(vec3(-0.74, 0.58, 0.34))) * 0.5 + 0.5, 0.0, 1.0);
+            float _hTop = clamp((_hwp.y + 2.58) * 1.15, 0.0, 1.0);
+            float _hBoost = (2.35 + 1.55 * _hKey) * (0.88 + 0.30 * _hTop);
+            float _hLidLift = clamp((_hwp.y + 2.48) * 1.35, 0.0, 1.0) * (0.32 + 0.68 * _hKey);
+            vTHeroPool = vec2(_hBoost, _hLidLift);`,
           );
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nvarying float vTHeroBoost;')
+          .replace('#include <common>', '#include <common>\nvarying vec2 vTHeroPool;')
           .replace(
             '#include <opaque_fragment>',
-            `outgoingLight *= vTHeroBoost * vec3(1.10, 1.01, 0.90);
+            `outgoingLight = outgoingLight * (vTHeroPool.x * vec3(1.18, 1.05, 0.87)) + diffuseColor.rgb * (vTHeroPool.y * vec3(0.135, 0.098, 0.058));
             #include <opaque_fragment>`,
           );
         return;
@@ -309,9 +318,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _wallY = clamp((_twp.y + 3.50) * 0.3846, 0.0, 1.0);
           float _depthFall = mix(1.0 - 0.74 * clamp((_twp.x - 10.55) * 1.111, 0.0, 1.0), 1.0 - 0.72 * clamp((_twp.x - 8.75) * 0.3846, 0.0, 1.0), _onN * 0.90);
           float _ceilDark = 1.0 - 0.42 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0);
-          vec3 _hd = (_twp - vec3(10.85, -2.55, -39.96)) * vec3(1.0, 0.85, 0.95);
-          float _hero = (1.0 - clamp((dot(_hd, _hd) - 0.1225) * 0.4386, 0.0, 1.0)) * (1.0 - _onE);
-          _depthFall = mix(_depthFall, max(_depthFall, 0.84), _hero);
+          vec3 _hd = (_twp - vec3(10.75, -2.50, -39.96)) * vec3(0.92, 0.80, 0.90);
+          float _hero = (1.0 - clamp((dot(_hd, _hd) - 0.14) * 0.40, 0.0, 1.0)) * (1.0 - _onE);
+          _depthFall = mix(_depthFall, max(_depthFall, 0.90), _hero);
           vec3 _sd = _twp - vec3(6.02, -1.72, -38.60);
           float _sconce = (1.0 - clamp((dot(_sd, _sd) - 0.0784) * 0.494, 0.0, 1.0)) * (1.0 - clamp((_twp.x - 6.05) * 3.03, 0.0, 1.0));
           // Lower-left sand/rubble mound mask covering full mound down to floor seam (elliptical footprint + raised y)
@@ -420,7 +429,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             }
             outgoingLight *= depthMul;
             if (heroMask > 0.001) {
-              outgoingLight *= (1.0 + 1.05 * heroMask) * mix(vec3(1.0), vec3(1.12, 1.02, 0.88), heroMask);
+              outgoingLight *= (1.0 + 1.42 * heroMask) * mix(vec3(1.0), vec3(1.16, 1.03, 0.86), heroMask);
             }
             if (vTMasks.w > 0.01 && onOuterWall < 0.5 && isNonMetal > 0.5) {
               float _pIdx = floor(vTMasks.w * 11.5);
@@ -437,7 +446,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v3' : `treasury-depth-falloff-v17-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v4' : `treasury-depth-falloff-v18-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
