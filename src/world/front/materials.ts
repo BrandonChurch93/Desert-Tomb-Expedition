@@ -46,10 +46,9 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
 
     const surfaceDetailGlsl = isUnified
       ? `  float ripple = 0.0;
-  float fineGrain = 0.0;
   if (vFrontSand > 0.5) {
-    float wavePhase = wz * 15.5 + wx * 2.1 + sin(wx * 1.65 + wz * 0.85) * 1.65 + sin(wx * 3.8 - wz * 1.9) * 0.45;
-    ripple = sin(wavePhase) * 0.76 + sin(wavePhase * 2.0 + 0.7) * 0.24;
+    float wavePhase = wz * 15.5 + wx * 2.1 + sin(wx * 1.65 + wz * 0.85) * 1.75;
+    ripple = sin(wavePhase);
   } else if (wz < 2.2) {
     float grainA = sin(wx * 11.7 + wy * 9.3) * cos(wx * 17.3 - wy * 13.1);
     stoneMod *= 1.0 + grainA * 0.055;
@@ -115,7 +114,7 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
   }`;
 
     const sandRippleApply = isUnified
-      ? `  if (vFrontSand > 0.5) { stoneMod *= 1.0 + ripple * mix(0.18, 0.12, fgSun) + fineGrain; }\n`
+      ? `  if (vFrontSand > 0.5) { stoneMod *= 1.0 + ripple * mix(0.18, 0.12, fgSun); }\n`
       : '';
 
     const fragNoiseHelpers = isUnified
@@ -258,12 +257,11 @@ float frontRockNoise(vec2 p) {
   float wz = vRockWorldPos.z;
   vec3 nrm = vRockWorldNormal;
 
-  // Seamless world-space wall coordinates (3 sine-free noise taps + screen-space chiseled shelf relief, zero striping)
+  // Seamless world-space wall coordinates (2 sine-free noise taps + screen-space chiseled shelf relief, zero striping)
   vec2 rp = vec2(wz + wx * 0.72, wy);
   float bedY = wy + wz * 0.06 + wx * 0.035;
   float nBeds = frontRockNoise(vec2(rp.x * 0.48, bedY * 3.4));
   float nLedge = frontRockNoise(vec2(rp.x * 1.85 - nBeds * 0.55, (bedY + (nBeds - 0.5) * 0.45) * 7.8 + 4.2));
-  float nGrit = frontRockNoise(vec2(rp.x * 14.0, bedY * 24.0) + 5.1);
 
   float shelfA = smoothstep(0.30, 0.56, nBeds);
   float shelfB = smoothstep(0.34, 0.62, nLedge);
@@ -271,7 +269,7 @@ float frontRockNoise(vec2 p) {
   float shelfLip = smoothstep(0.46, 0.60, nBeds) * (1.0 - smoothstep(0.60, 0.76, nBeds))
                  + smoothstep(0.48, 0.64, nLedge) * (1.0 - smoothstep(0.64, 0.80, nLedge)) * 0.55;
 
-  float rockH = shelfA * 0.46 + shelfB * 0.30 + nGrit * 0.24 - undercut * 0.24;
+  float rockH = shelfA * 0.54 + shelfB * 0.46 - undercut * 0.24;
   float bumpSlope = clamp((dFdy(rockH) * 24.0 - dFdx(rockH) * sign(wx + 0.001) * 16.0), -0.90, 0.98);
 
   vec3 umberBed = vec3(0.46, 0.39, 0.36);
@@ -282,7 +280,7 @@ float frontRockNoise(vec2 p) {
 
   float creviceAO = 1.0 - undercut * 0.54;
   float ledgeLight = clamp(0.44 + nrm.y * 0.40 - nrm.z * 0.26 + bumpSlope * 0.92 + shelfLip * 0.52, 0.06, 1.65);
-  float gritMod = 0.84 + (nGrit - 0.5) * 0.38;
+  float gritMod = 0.84 + ((nLedge * 0.65 + nBeds * 0.35) - 0.5) * 0.32;
   float detailMod = clamp((0.34 + ledgeLight * 0.72) * creviceAO * gritMod, 0.10, 1.78);
 
 ${outerContrastGlsl}

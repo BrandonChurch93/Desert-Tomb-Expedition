@@ -154,28 +154,34 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             const heroColossi = hero.meshesByName.get('front_colossi_hero') ?? null;
             const heroSandDrifts = hero.meshesByName.get('front_sand_drifts_hero') ?? null;
             if (heroDoorSlab && heroDoorSlab.material instanceof THREE.MeshStandardMaterial) {
-              const doorShadowMat = heroDoorSlab.material.clone();
-              doorShadowMat.roughness = 0.93;
-              doorShadowMat.metalness = 0.0;
-              doorShadowMat.roughnessMap = null;
-              doorShadowMat.metalnessMap = null;
-              doorShadowMat.aoMap = null;
+              const srcDoor = heroDoorSlab.material;
+              const doorShadowMat = new THREE.MeshLambertMaterial({
+                name: srcDoor.name || 'front_door_slab_lambert',
+                color: srcDoor.color.clone(),
+                map: srcDoor.map,
+                normalMap: srcDoor.normalMap,
+                normalScale: srcDoor.normalScale.clone(),
+              });
               applyFrontCanyonShadow(doorShadowMat, 'door');
               clonedHeroMaterials.push(doorShadowMat);
               heroDoorSlab.material = doorShadowMat;
               heroDoorSlab.castShadow = false;
+              heroDoorSlab.receiveShadow = false;
             }
             if (heroFacade && heroFacade.material instanceof THREE.MeshStandardMaterial) {
-              const unifiedCourtMat = heroFacade.material.clone();
-              unifiedCourtMat.roughness = 0.94;
-              unifiedCourtMat.metalness = 0.0;
-              unifiedCourtMat.roughnessMap = null;
-              unifiedCourtMat.metalnessMap = null;
-              unifiedCourtMat.aoMap = null;
-              unifiedCourtMat.vertexColors = true;
+              const srcFacade = heroFacade.material;
+              const unifiedCourtMat = new THREE.MeshLambertMaterial({
+                name: srcFacade.name || 'front_unified_court_lambert',
+                color: srcFacade.color.clone(),
+                map: srcFacade.map,
+                normalMap: srcFacade.normalMap,
+                normalScale: srcFacade.normalScale.clone(),
+                vertexColors: true,
+              });
               applyFrontCanyonShadow(unifiedCourtMat, 'unified');
               clonedHeroMaterials.push(unifiedCourtMat);
               heroFacade.castShadow = false;
+              heroFacade.receiveShadow = false;
 
               const partsToMerge: Array<{ geo: THREE.BufferGeometry; isSand: number }> = [
                 { geo: heroFacade.geometry.clone(), isSand: 0 },
