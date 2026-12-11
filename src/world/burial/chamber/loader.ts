@@ -201,9 +201,34 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
           #endif`,
         );
         if (isStone) {
-          shader.fragmentShader = shader.fragmentShader.replace(
-            '#include <lights_fragment_end>',
-            `#include <lights_fragment_end>
+          shader.fragmentShader = shader.fragmentShader
+            .replace(
+              '#include <map_fragment>',
+              `#include <map_fragment>
+              if ( vBurialWorldPos.y < -2.92 ) {
+                vec2 _sp = vBurialWorldPos.xz;
+                // Zero-trig organic triangle-wave dust & ash variation across flagstones and dais steps (S10)
+                vec2 _w1 = abs( fract( _sp * 0.37 + vec2( _sp.y * 0.19, -_sp.x * 0.23 ) ) * 2.0 - 1.0 );
+                vec2 _w2 = abs( fract( _sp * 1.13 + vec2( -_sp.y * 0.61, _sp.x * 0.47 ) ) * 2.0 - 1.0 );
+                float _g1 = _w1.x * 0.55 + _w1.y * 0.45;
+                float _g2 = _w2.x * 0.50 + _w2.y * 0.50;
+                // Cool overly warm orange-tan stone into dusty ancient sandstone
+                float _luma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+                vec3 _weathered = mix( diffuseColor.rgb, vec3( _luma ), 0.36 ) * vec3( 0.82, 0.84, 0.87 );
+                // Desert sand & ash drift banked where the dais meets the floor (z ~ -107.50) and step riser (z ~ -108.00)
+                float _dFront = max( 0.0, 1.0 - abs( _sp.y + 107.50 ) * 2.1 ) * step( abs( _sp.x ), 2.05 );
+                float _dStep = max( 0.0, 1.0 - abs( _sp.y + 108.00 ) * 2.8 ) * step( abs( _sp.x ), 1.95 );
+                float _dSide = max( 0.0, 1.0 - abs( abs( _sp.x ) - 1.88 ) * 2.5 ) * step( -111.8, _sp.y ) * step( _sp.y, -107.3 );
+                float _drift = clamp( ( _dFront + _dStep * 0.85 + _dSide * 0.75 ) * ( 0.45 + 0.70 * _g1 ), 0.0, 1.0 );
+                vec3 _sandTone = vec3( 0.34, 0.30, 0.25 ) * ( 0.84 + 0.28 * _g2 );
+                _weathered = mix( _weathered, _sandTone, _drift * 0.52 );
+                _weathered *= 0.86 + 0.22 * ( _g1 * 0.65 + _g2 * 0.35 );
+                diffuseColor.rgb = _weathered;
+              }`,
+            )
+            .replace(
+              '#include <lights_fragment_end>',
+              `#include <lights_fragment_end>
             float _bAo = 1.0;
             if ( abs( vBurialWorldPos.y + 3.00 ) < 0.08 ) {
               vec2 _p = vBurialWorldPos.xz;
@@ -217,6 +242,10 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
               float _t4 = max( 0.0, 1.0 - dot( _d4, _d4 ) * 7.2 );
               float _occ = 0.64 * _t1 * _t1 + 0.64 * _t2 * _t2 + 0.54 * _t3 * _t3 + 0.66 * _t4 * _t4;
               _bAo = clamp( 1.0 - _occ, 0.32, 1.0 );
+            } else if ( abs( vBurialWorldPos.y + 3.25 ) < 0.08 ) {
+              // Step-to-riser crevice grounding along the upper dais riser (z = -108.00)
+              float _sRiser = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 3.8 ) * step( abs( vBurialWorldPos.x ), 1.92 );
+              _bAo = clamp( 1.0 - 0.44 * _sRiser * _sRiser, 0.48, 1.0 );
             } else if ( abs( vBurialWorldPos.y + 3.50 ) < 0.08 ) {
               vec2 _p = vBurialWorldPos.xz;
               vec2 _f1 = _p - vec2( -2.08, -108.55 );
@@ -232,13 +261,19 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
               float _t5 = max( 0.0, 1.0 - dot( _f5, _f5 ) * 7.8 );
               float _t6 = max( 0.0, 1.0 - dot( _f6, _f6 ) * 7.8 );
               float _occ = 0.56 * ( _t1 * _t1 + _t2 * _t2 + _t3 * _t3 + _t4 * _t4 ) + 0.52 * ( _t5 * _t5 + _t6 * _t6 );
-              _bAo = clamp( 1.0 - _occ, 0.38, 1.0 );
+              // Dais-to-floor seam contact AO (front step z = -107.50 & side dais edges |x| = 1.875)
+              float _sFront = max( 0.0, 1.0 - abs( _p.y + 107.50 ) * 2.5 ) * step( abs( _p.x ), 1.98 );
+              float _sSide = max( 0.0, 1.0 - abs( abs( _p.x ) - 1.88 ) * 2.8 ) * step( -111.8, _p.y ) * step( _p.y, -107.35 );
+              // Trough curb-to-floor contact AO along the two front fire troughs
+              float _sTrough = max( 0.0, 1.0 - abs( abs( _p.x ) - 0.82 ) * 3.0 ) * step( -107.55, _p.y ) * step( _p.y, -105.05 );
+              _occ += 0.48 * _sFront * _sFront + 0.42 * _sSide * _sSide + 0.34 * _sTrough * _sTrough;
+              _bAo = clamp( 1.0 - _occ, 0.36, 1.0 );
             }
             reflectedLight.directDiffuse *= _bAo;
             reflectedLight.indirectDiffuse *= _bAo;
             reflectedLight.directSpecular *= _bAo;
             reflectedLight.indirectSpecular *= _bAo;`,
-          );
+            );
         }
       };
       mat.customProgramCacheKey = () =>
@@ -471,11 +506,12 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
     const tmpObj = new THREE.Object3D();
 
     // Grounded to exact spec.ts planes: floorY = -3.50, lowerStepTopY = -3.25, dais platformTopY = -3.00
-    const count = 90;
+    const count = 180;
     for (let i = 0; i < count; i++) {
       let x = 0;
       let z = 0;
       let y = -3.5;
+      let sizeBoost = 1.0;
       if (i < 44) {
         // Upper dais deck (x in [-1.78, 1.78], z in [-111.62, -108.08]), outside sarcophagus [-0.88..0.88, -111.68..-108.82]
         x = (hash(i * 3.1 + 1.7) - 0.5) * 3.5;
@@ -484,23 +520,33 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
           x = (x >= 0 ? 1 : -1) * (0.94 + hash(i * 7.1) * 0.80);
         }
         y = -3.0;
-      } else if (i < 56) {
-        // Lower step (x in [-1.75, 1.75], z in [-107.95, -107.55])
-        x = (hash(i * 3.7 + 5.1) - 0.5) * 3.4;
-        z = -107.56 - hash(i * 5.9 + 1.3) * 0.36;
+      } else if (i < 68) {
+        // Lower step tread & riser junction (x in [-1.80, 1.80], z in [-107.98, -107.52])
+        x = (hash(i * 3.7 + 5.1) - 0.5) * 3.5;
+        z = -107.53 - hash(i * 5.9 + 1.3) * 0.44;
         y = -3.25;
+      } else if (i < 130) {
+        // Dense grit & rubble drifted right where the dais meets the lower floor flagstones (z in [-107.48, -106.78])
+        x = (hash(i * 4.3 + 7.7) - 0.5) * 4.4;
+        z = -107.48 + Math.pow(hash(i * 6.7 + 2.3), 1.6) * 0.70;
+        if (Math.abs(x) > 0.58 && Math.abs(x) < 1.06) {
+          x = (x >= 0 ? 1 : -1) * (Math.abs(x) < 0.82 ? 0.46 : 1.18);
+        }
+        y = -3.5;
+        sizeBoost = 0.95;
       } else {
-        // Lower foreground floor (x in [-2.6, 2.6], z in [-107.42, -105.15]), avoiding side fire troughs x in ±[0.60..1.05]
+        // Lower foreground floor flagstones (x in [-2.6, 2.6], z in [-107.40, -105.12]), avoiding side fire troughs
         x = (hash(i * 4.7 + 9.3) - 0.5) * 5.0;
-        z = -105.18 - hash(i * 6.1 + 3.9) * 2.20;
+        z = -105.15 - hash(i * 6.1 + 3.9) * 2.25;
         if (Math.abs(x) > 0.58 && Math.abs(x) < 1.06) {
           x = (x >= 0 ? 1 : -1) * (Math.abs(x) < 0.82 ? 0.42 : 1.24);
         }
         y = -3.5;
+        sizeBoost = 0.90;
       }
-      const sx = 0.014 + hash(i * 11.3) * 0.028;
-      const sy = 0.005 + hash(i * 13.7) * 0.011;
-      const sz = 0.014 + hash(i * 17.9) * 0.028;
+      const sx = (0.013 + hash(i * 11.3) * 0.026) * sizeBoost;
+      const sy = (0.004 + hash(i * 13.7) * 0.009) * sizeBoost;
+      const sz = (0.013 + hash(i * 17.9) * 0.026) * sizeBoost;
       const g = baseChunk.index ? baseChunk.toNonIndexed() : baseChunk.clone();
       tmpObj.position.set(x, y + sy * 0.35, z);
       tmpObj.rotation.set(hash(i * 19.1) * Math.PI, hash(i * 23.3) * Math.PI * 2, hash(i * 29.7) * Math.PI);
