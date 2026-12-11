@@ -96,13 +96,15 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   }
 
   // Two warm flickering wall torch PointLights (config/look.json fires.kinds.wallTorch)
+  // Right-wall torch is the primary warm key light sweeping across the spikes, pedestal, and falling sand (S07).
   const lights: THREE.PointLight[] = [];
   for (let i = 0; i < KEYROOM_TORCHES.length; i++) {
     const spec = KEYROOM_TORCHES[i];
+    const isRightKeyTorch = spec.id === 'torch_right_wall';
     const light = new THREE.PointLight(
-      0xffc272,
-      KEYROOM_TORCH_LIGHT.baseIntensity * 0.92,
-      KEYROOM_TORCH_LIGHT.distance * 0.78,
+      isRightKeyTorch ? 0xffa648 : 0xffc272,
+      KEYROOM_TORCH_LIGHT.baseIntensity * (isRightKeyTorch ? 1.55 : 0.92),
+      KEYROOM_TORCH_LIGHT.distance * (isRightKeyTorch ? 1.20 : 0.78),
       2.0,
     );
     light.name = `${spec.id}_light`;
@@ -267,7 +269,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const n1 = smoothNoise(seed, FLICKER_STREAM, i * 2, t * KEYROOM_TORCH_LIGHT.primaryFlickerHz);
       const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * KEYROOM_TORCH_LIGHT.secondaryFlickerHz);
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * KEYROOM_TORCH_LIGHT.flickerAmplitude;
-      light.intensity = KEYROOM_TORCH_LIGHT.baseIntensity * Math.max(0.65, flicker);
+      const torchBoost = spec.id === 'torch_right_wall' ? 1.55 : 0.92;
+      light.intensity = KEYROOM_TORCH_LIGHT.baseIntensity * torchBoost * Math.max(0.65, flicker);
 
       const swayX = n2 * 0.012;
       const swayZ = n1 * 0.012;
