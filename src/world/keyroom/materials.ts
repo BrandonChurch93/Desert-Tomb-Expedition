@@ -12,6 +12,7 @@ export interface KeyroomMaterials {
   readonly sandstoneWall: THREE.MeshStandardMaterial;
   readonly sandstoneSlab: THREE.MeshStandardMaterial;
   readonly sandstonePedestal: THREE.MeshStandardMaterial;
+  readonly recessStone: THREE.MeshStandardMaterial;
   readonly fixedCeiling: THREE.MeshStandardMaterial;
   readonly ceilingCavity: THREE.MeshStandardMaterial;
   readonly dropDoor: THREE.MeshStandardMaterial;
@@ -67,6 +68,15 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     roughnessMap: atlas.roughMonolith.roughnessMap,
     color: 0xecdec6,
     roughness: 0.94,
+    metalness: 0.01,
+  });
+
+  const recessStone = new THREE.MeshStandardMaterial({
+    name: 'keyroom_recess_stone',
+    map: atlas.roughMonolith.map,
+    roughnessMap: atlas.roughMonolith.roughnessMap,
+    color: 0x7e6f5b,
+    roughness: 0.96,
     metalness: 0.01,
   });
 
@@ -150,8 +160,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   const rubbleAndSand = new THREE.MeshStandardMaterial({
     name: 'keyroom_rubble_and_sand',
-    color: 0xc2a274,
-    roughness: 0.94,
+    color: 0x6f5b44,
+    roughness: 0.96,
     metalness: 0.0,
   });
 
@@ -224,6 +234,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     sandstoneWall,
     sandstoneSlab,
     sandstonePedestal,
+    recessStone,
     fixedCeiling,
     ceilingCavity,
     dropDoor,
@@ -247,6 +258,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     sandstoneWall,
     sandstoneSlab,
     sandstonePedestal,
+    recessStone,
     fixedCeiling,
     ceilingCavity,
     dropDoor,

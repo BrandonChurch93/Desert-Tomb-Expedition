@@ -468,6 +468,31 @@ export function buildKeyroomGeometry(
       );
     }
     geo.computeVertexNormals();
+    // Soften hard 90-degree face seams by blending each vertex normal toward the average of coincident seam vertices
+    const norm = geo.attributes.normal as THREE.BufferAttribute;
+    const sumMap = new Map<string, [number, number, number]>();
+    for (let i = 0; i < pos.count; i++) {
+      const key = `${Math.round(pos.getX(i) * 200)},${Math.round(pos.getY(i) * 200)},${Math.round(pos.getZ(i) * 200)}`;
+      const acc = sumMap.get(key);
+      if (acc) {
+        acc[0] += norm.getX(i);
+        acc[1] += norm.getY(i);
+        acc[2] += norm.getZ(i);
+      } else {
+        sumMap.set(key, [norm.getX(i), norm.getY(i), norm.getZ(i)]);
+      }
+    }
+    for (let i = 0; i < pos.count; i++) {
+      const key = `${Math.round(pos.getX(i) * 200)},${Math.round(pos.getY(i) * 200)},${Math.round(pos.getZ(i) * 200)}`;
+      const acc = sumMap.get(key)!;
+      const alen = Math.hypot(acc[0], acc[1], acc[2]) || 1;
+      const bx = norm.getX(i) * 0.42 + (acc[0] / alen) * 0.58;
+      const by = norm.getY(i) * 0.42 + (acc[1] / alen) * 0.58;
+      const bz = norm.getZ(i) * 0.42 + (acc[2] / alen) * 0.58;
+      const blen = Math.hypot(bx, by, bz) || 1;
+      norm.setXYZ(i, bx / blen, by / blen, bz / blen);
+    }
+    norm.needsUpdate = true;
     return geo;
   };
 
@@ -484,11 +509,11 @@ export function buildKeyroomGeometry(
   );
   keyPedestal.add(pedStoneMesh);
 
-  // Subtle recessed bronze trigger pin flush in pedestal top (no oversized dark box hiding the key)
+  // Flush recessed bronze trigger pin hidden inside pedestal top (no stray shiny rectangle beside the key)
   const mechParts: GeometryPart[] = [
     {
-      geometry: new THREE.BoxGeometry(0.14, 0.008, 0.06),
-      matrix: makeTransform(0, 1.002, 0),
+      geometry: new THREE.BoxGeometry(0.10, 0.004, 0.04),
+      matrix: makeTransform(0, 0.994, 0),
     },
   ];
   const pedMechMesh = registerMesh(
@@ -833,31 +858,31 @@ export function buildKeyroomGeometry(
   const sillStoneParts: GeometryPart[] = [
     // Solid rough-hewn sandstone sill slab closing the bottom of the gear recess
     {
-      geometry: new THREE.BoxGeometry(0.68, 0.16, 1.26),
+      geometry: buildChiseledBlockGeo(0.68, 0.16, 1.26, 2, 2, 4, 31.1, 0.009, true),
       matrix: makeTransform(-2.72, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.0),
     },
-    // Protruding carved sandstone front lip & stone jamb blocks framing the recess (S07)
+    // Weathered inset stone front sill lip, jamb blocks & lintel (S07 rough masonry, not protruding picture frame)
     {
-      geometry: new THREE.BoxGeometry(0.14, 0.18, 1.32),
-      matrix: makeTransform(-2.46, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.0),
+      geometry: buildChiseledBlockGeo(0.14, 0.16, 1.32, 2, 2, 4, 32.4, 0.009, false),
+      matrix: makeTransform(-2.49, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.0),
     },
     {
-      geometry: new THREE.BoxGeometry(0.11, 1.38, 0.11),
-      matrix: makeTransform(-2.49, -2.06, -68.40),
+      geometry: buildChiseledBlockGeo(0.10, 1.36, 0.12, 2, 4, 2, 33.7, 0.008, false),
+      matrix: makeTransform(-2.51, -2.06, -68.39),
     },
     {
-      geometry: new THREE.BoxGeometry(0.12, 1.38, 0.15),
-      matrix: makeTransform(-2.48, -2.06, -69.58),
+      geometry: buildChiseledBlockGeo(0.11, 1.36, 0.15, 2, 4, 2, 34.9, 0.008, false),
+      matrix: makeTransform(-2.50, -2.06, -69.59),
     },
     {
-      geometry: new THREE.BoxGeometry(0.13, 0.15, 1.30),
-      matrix: makeTransform(-2.48, -1.32, -69.0),
+      geometry: buildChiseledBlockGeo(0.12, 0.16, 1.32, 2, 2, 4, 35.6, 0.009, false),
+      matrix: makeTransform(-2.50, -1.31, -69.0),
     },
   ];
   registerMesh(
     'keyroom_recess_sill_stone',
     mergeGeometryParts(sillStoneParts),
-    materials.sandstonePedestal,
+    materials.recessStone,
     { solidName: 'Stone sill and jamb frame of gear recess', kind: 'wall' },
   );
 
@@ -1008,19 +1033,10 @@ export function buildKeyroomGeometry(
   const rubbleStream = rng.stream('keyroom.rubble');
   const rubbleParts: GeometryPart[] = [];
 
-  // Low drifted sand ridges tucked along wall bases
+  // Small sand drift tucked at foot of pedestal (straight wall-base bars removed — read as modern baseboards)
   rubbleParts.push({
-    geometry: new THREE.BoxGeometry(0.32, 0.06, 3.6),
-    matrix: makeTransform(-2.42, KEYROOM_BOUNDS.floorLevel + 0.03, -68.0, 0, 0, -0.18),
-  });
-  rubbleParts.push({
-    geometry: new THREE.BoxGeometry(0.3, 0.055, 3.6),
-    matrix: makeTransform(1.24, KEYROOM_BOUNDS.floorLevel + 0.025, -68.0, 0, 0, 0.16),
-  });
-  // Small sand drift at foot of pedestal
-  rubbleParts.push({
-    geometry: new THREE.CylinderGeometry(0.54, 0.68, 0.045, 10),
-    matrix: makeTransform(-0.6, KEYROOM_BOUNDS.floorLevel + 0.022, -68.0),
+    geometry: new THREE.CylinderGeometry(0.50, 0.64, 0.035, 10),
+    matrix: makeTransform(-0.6, KEYROOM_BOUNDS.floorLevel + 0.017, -68.0),
   });
 
   // 28 deterministic sandstone rubble chunks & chips scattered around floor perimeter

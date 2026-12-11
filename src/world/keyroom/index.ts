@@ -101,9 +101,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     const spec = KEYROOM_TORCHES[i];
     const light = new THREE.PointLight(
       0xffc272,
-      KEYROOM_TORCH_LIGHT.baseIntensity * 0.88,
-      KEYROOM_TORCH_LIGHT.distance,
-      KEYROOM_TORCH_LIGHT.decay,
+      KEYROOM_TORCH_LIGHT.baseIntensity * 0.92,
+      KEYROOM_TORCH_LIGHT.distance * 0.78,
+      2.0,
     );
     light.name = `${spec.id}_light`;
     // Offset light 0.24 m out from the wall normal so it warms the room without blowing out a yellow wall smear behind the flame
@@ -307,8 +307,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                   let weathered = weatheredBySrc.get(srcMat);
                   if (!weathered) {
                     weathered = srcMat.clone();
-                    weathered.color.setHex(0x9a9285);
-                    weathered.roughness = 0.96;
+                    weathered.color.setHex(0x766d60);
+                    weathered.roughness = 0.98;
                     weathered.metalness = 0.0;
                     weathered.needsUpdate = true;
                     weatheredBySrc.set(srcMat, weathered);
