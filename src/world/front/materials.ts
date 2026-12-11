@@ -49,6 +49,15 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
   if (vFrontSand > 0.5) {
     float wavePhase = wz * 15.5 + wx * 2.1 + sin(wx * 1.65 + wz * 0.85) * 1.75;
     ripple = sin(wavePhase);
+    if (wz > 3.2 && wz < 7.2) {
+      // Grounding contact shadows on the court sand tightly hugging the 3 visible foreground framing boulders
+      vec2 b0 = (vec2(wx, wz) - vec2(-1.58, 3.88)) / vec2(0.42, 0.34);
+      vec2 b1 = (vec2(wx, wz) - vec2(-1.11, 4.77)) / vec2(0.28, 0.22);
+      vec2 b2 = (vec2(wx, wz) - vec2(-1.28, 6.40)) / vec2(0.32, 0.26);
+      vec2 b3 = (vec2(wx, wz) - vec2(1.22, 6.25)) / vec2(0.32, 0.26);
+      float d2 = min(min(dot(b0, b0), dot(b1, b1)), min(dot(b2, b2), dot(b3, b3)));
+      stoneMod *= mix(0.42, 1.0, smoothstep(0.38, 1.15, d2));
+    }
   } else if (wz < 2.2) {
     float grainA = sin(wx * 11.7 + wy * 9.3) * cos(wx * 17.3 - wy * 13.1);
     stoneMod *= 1.0 + grainA * 0.055;
