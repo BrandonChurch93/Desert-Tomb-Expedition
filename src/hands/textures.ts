@@ -507,11 +507,11 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       const slub = sampleGrid(gSlub, 18, u, v);
       const streak = sampleGrid(gFib, 24, (u * 0.45 + v * 0.12) % 1, v);
       const grit = pixelHash(x, y, salt ^ 0x55a1);
-      // Fine diagonal cotton-drill twill weave + organic linen slub (reads as woven expedition cloth, never smooth clay)
-      const twill = 0.5 + 0.5 * Math.sin((u * 22.0 + v * 22.0) * Math.PI * 2.0 + slub * 0.8);
-      const crossThread = 0.5 + 0.5 * Math.sin((u * 22.0 - v * 8.0) * Math.PI * 2.0);
-      const weaveMicro = twill * 0.62 + crossThread * 0.38;
-      const clothGrain = slub * 0.34 + streak * 0.26 + weaveMicro * 0.26 + grit * 0.14;
+      // Fine non-aliasing woven canvas twill + organic linen slub & fiber grain (zero plaid Moire)
+      const twill = 0.5 + 0.5 * Math.sin((u * 36.0 + v * 36.0) * Math.PI * 2.0 + slub * 1.1);
+      const crossFiber = 0.5 + 0.5 * Math.sin((u * 36.0 - v * 12.0) * Math.PI * 2.0 + streak * 0.9);
+      const weaveMicro = twill * 0.58 + crossFiber * 0.42;
+      const clothGrain = slub * 0.30 + streak * 0.24 + weaveMicro * 0.30 + grit * 0.16;
 
       // Subtle cuff hem ridge near edge (no cartoonish heavy black dashes mid-sleeve)
       const frayMask =
@@ -523,7 +523,7 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       const hemEdgeShadow = v < 0.016 && frayMask < 0.5 ? 1.0 : 0.0;
       const stitchDash = Math.abs(v - 0.115) < 0.005 && ((Math.floor(u * 36) & 1) === 0) ? 1.0 : 0.0;
 
-      let h = foldWave * 0.36 + clothGrain * 0.42 + dust * 0.14 + grit * 0.08;
+      let h = foldWave * 0.30 + clothGrain * 0.48 + dust * 0.12 + grit * 0.10;
       if (hemBand > 0.5) h += 0.05;
       if (hemSeam > 0.5) h -= 0.12;
       if (hemEdgeShadow > 0.5) h -= 0.12;
@@ -534,7 +534,7 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       // Sun-faded khaki-canvas fold highlights with warm dusty sand settled in crevices
       const foldDark = 0.78 + 0.22 * foldWave;
       const cuffDark = 1.0 - cuffWear * (0.15 + 0.10 * grime);
-      let k = (0.68 + 0.18 * clothGrain + 0.12 * dust - 0.10 * grime) * foldDark * cuffDark;
+      let k = (0.67 + 0.19 * clothGrain + 0.12 * dust - 0.10 * grime) * foldDark * cuffDark;
       if (hemSeam > 0.5 || hemEdgeShadow > 0.5) k *= 0.84;
       if (stitchDash > 0.5) k *= 0.91;
       if (frayMask > 0.5) k = Math.min(1.0, k * 1.14);
@@ -560,7 +560,7 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
   }
   return {
     map: makeDataTexture(albedo, size, size, true, true),
-    normalMap: heightToNormalMap(height, size, 1.05),
+    normalMap: heightToNormalMap(height, size, 1.32),
     roughnessMap: makeDataTexture(rough, size, size, false, true),
   };
 }
