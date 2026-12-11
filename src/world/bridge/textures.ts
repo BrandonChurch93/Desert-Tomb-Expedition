@@ -344,9 +344,9 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const tarnish = blotch < 0.38 ? (0.38 - blotch) * 1.45 : 0;
     const sheen = (macro - 0.5) * 58 + (dimple - 0.5) * 34;
 
-    out[0] = Math.max(70, Math.min(242, 206 - tarnish * 76 + sheen));
-    out[1] = Math.max(52, Math.min(204, 168 - tarnish * 68 + sheen * 0.84));
-    out[2] = Math.max(24, Math.min(115, 76 - tarnish * 28 + (fine - 0.5) * 18));
+    out[0] = Math.max(78, Math.min(244, 214 - tarnish * 72 + sheen));
+    out[1] = Math.max(66, Math.min(218, 186 - tarnish * 64 + sheen * 0.88));
+    out[2] = Math.max(38, Math.min(142, 104 - tarnish * 30 + (fine - 0.5) * 18));
     return {
       roughness: Math.min(0.62, Math.max(0.16, 0.20 + dimple * 0.18 + scratch + tarnish * 0.36)),
       height: 0.50 + dimple * 0.42 - scratch * 0.32,

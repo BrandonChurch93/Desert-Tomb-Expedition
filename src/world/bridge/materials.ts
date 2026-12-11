@@ -121,16 +121,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Hammered Egyptian gold recipe: antique burnished gold with hammered patina & warm highlights (S06):
+  // Hammered Egyptian gold recipe: pale champagne-gold with hammered patina & crisp metallic sheen (S06):
   const hammeredGold = new THREE.MeshStandardMaterial({
     name: 'bridge_hammered_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.068,
-    color: 0xc29f4e,
-    roughness: 0.32,
-    metalness: 0.93,
+    bumpScale: 0.064,
+    color: 0xd4bb78,
+    roughness: 0.28,
+    metalness: 0.92,
     envMap,
     envMapIntensity: 0,
   });
@@ -246,8 +246,8 @@ export function createBridgeMaterials(
     farWallStone.envMapIntensity = 0.05 * f;
     oilGutterStone.envMapIntensity = 0.04 * f;
     paintedPillar.envMapIntensity = 0.24 * f;
-    hammeredGold.envMapIntensity = 0.92 * f;
-    bladeBronze.envMapIntensity = 0.98 * f;
+    hammeredGold.envMapIntensity = 1.05 * f;
+    bladeBronze.envMapIntensity = 1.15 * f;
     fireBowlBronze.envMapIntensity = 1.25 * f;
     forgedIron.envMapIntensity = 0.42 * f;
     dustMote.opacity = 0.36 * Math.min(1, f);

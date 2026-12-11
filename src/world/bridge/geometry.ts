@@ -852,12 +852,23 @@ export function buildBridgeGeometry(
       }
     }
 
-    // Pull chain upper pulley bracket on the near right wall
-    const [pcx, pcy, pcz] = BRIDGE_SOLIDS.pullChain.centre;
-    addBox(parts, [pcx + 0.42, pcy + 1.5, pcz], [0.24, 0.32, 0.24]);
+    // Grounded forged-iron pull-chain wall bracket, diagonal gusset brace, cantilever arm & grooved pulley sheave
+    const [pcx, pcy, pcz] = BRIDGE_SOLIDS.pullChain.centre; // [2.2, -2.0, -55.6]
+    const pulleyY = pcy + 1.5; // -0.50
+    // Wall mounting plate flush with the right chasm wall (x = 2.75)
+    addBox(parts, [2.72, pulleyY - 0.08, pcz], [0.06, 0.44, 0.16]);
+    // Horizontal cantilever arm connecting wall plate solidly to the pulley hub
+    addBox(parts, [2.44, pulleyY, pcz], [0.56, 0.055, 0.065]);
+    // Diagonal forged-iron gusset brace from lower wall plate to underside of cantilever arm
+    addBox(parts, [2.56, pulleyY - 0.13, pcz], [0.36, 0.045, 0.05], 0, 0, 0.62);
+    // Pulley wheel & axle boss seated on the cantilever arm end at x = pcx (2.2)
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.14, 0.14, 0.08, 10),
-      matrix: makeTransform(pcx, pcy + 1.5, pcz, Math.PI * 0.5, 0, 0),
+      geometry: new THREE.CylinderGeometry(0.115, 0.115, 0.055, 10),
+      matrix: makeTransform(pcx, pulleyY, pcz, Math.PI * 0.5, 0, 0),
+    });
+    parts.push({
+      geometry: new THREE.CylinderGeometry(0.036, 0.036, 0.095, 8),
+      matrix: makeTransform(pcx, pulleyY, pcz, Math.PI * 0.5, 0, 0),
     });
 
     const geo = mergeGeometryParts(parts);
