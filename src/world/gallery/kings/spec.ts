@@ -46,10 +46,10 @@ export const KING3_RUBBLE = {
   floorSize: [0.094, 0.283] as readonly [number, number],
   /** Large chunks broken from the plinth's inner corner (plinth x -4.25..-2.65, z -83.0..-81.8): [x, z, half-size]. */
   chunks: [
-    [-2.42, -81.62, 0.4],
-    [-2.3, -82.4, 0.355],
-    [-2.8, -81.3, 0.32],
-    [-1.95, -81.95, 0.26],
+    [-2.42, -81.62, 0.35],
+    [-2.3, -82.4, 0.31],
+    [-2.8, -81.3, 0.28],
+    [-1.95, -81.95, 0.23],
   ] as readonly (readonly [number, number, number])[],
   plinthTopY: -2.8,
   /** Wedges on the plinth top beside the base: [x, z, half-size]. */
@@ -79,12 +79,12 @@ export const KING3_RUBBLE = {
     dust: [0.4, 0.85] as readonly [number, number],
   },
   /** Stone that faces the fire squarely, stone turned away from it, the dusty contact at the bottom, and sand dust (sRGB 0..1). */
-  // round 7: cool-neutral weathered grey-tan limestone, to match the plinths as they now are
-  litSrgb: [0.76, 0.6, 0.42] as readonly [number, number, number],
-  shadeSrgb: [0.19, 0.125, 0.085] as readonly [number, number, number],
-  contactSrgb: [0.045, 0.032, 0.024] as readonly [number, number, number],
+  // q3 Trial 6: warm torchlit weathered limestone harmonised with gallery floor & plinths
+  litSrgb: [0.78, 0.58, 0.36] as readonly [number, number, number],
+  shadeSrgb: [0.16, 0.105, 0.068] as readonly [number, number, number],
+  contactSrgb: [0.04, 0.028, 0.018] as readonly [number, number, number],
   // round 8: warm tomb sand on what looks up
-  dustSrgb: [0.8, 0.6, 0.38] as readonly [number, number, number],
+  dustSrgb: [0.82, 0.61, 0.37] as readonly [number, number, number],
   /** Height above its base line over which a block's dark contact fades out, metres. */
   contactFadeM: 0.26,
   /** Pillar-3 torch fire point the faces are shaded toward, metres (x -3.4, y -1.0, z -80.85). */
