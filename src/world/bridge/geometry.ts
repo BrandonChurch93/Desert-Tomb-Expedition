@@ -1049,12 +1049,73 @@ export function buildBridgeGeometry(
         ),
       });
     }
-    // Small chipped limestone rubble fragments resting along the foreground chasm corners (S06)
+    // 5 weathered, chipped sandy coping slabs along the far landing lip (z ~ -63.50) where the bridge meets the far ledge (0 extra draw calls)
+    const farLipDefs: ReadonlyArray<{ x: number; w: number; d: number; zOff: number; yOff: number; tilt: number; seed: number }> = [
+      { x: -2.14, w: 1.06, d: 0.48, zOff: 0.015, yOff: 0.008, tilt: 0.011, seed: 101 },
+      { x: -1.07, w: 1.02, d: 0.46, zOff: -0.012, yOff: 0.004, tilt: -0.009, seed: 131 },
+      { x: 0.0, w: 1.06, d: 0.46, zOff: 0.010, yOff: -0.004, tilt: 0.005, seed: 157 },
+      { x: 1.08, w: 1.02, d: 0.48, zOff: -0.015, yOff: 0.005, tilt: -0.010, seed: 181 },
+      { x: 2.15, w: 1.06, d: 0.46, zOff: 0.014, yOff: 0.009, tilt: 0.012, seed: 211 },
+    ];
+    for (const s of farLipDefs) {
+      const box = new THREE.BoxGeometry(s.w, 0.14, s.d, 5, 1, 2);
+      const pos = box.attributes.position as THREE.BufferAttribute;
+      const halfW = s.w * 0.5;
+      const halfD = s.d * 0.5;
+      for (let i = 0; i < pos.count; i++) {
+        let vx = pos.getX(i);
+        let vy = pos.getY(i);
+        let vz = pos.getZ(i);
+        const h1 = Math.sin(vx * 8.1 + vz * 6.3 + s.seed * 1.3) * Math.cos(vx * 14.3 - vz * 10.1 + s.seed);
+        const h2 = Math.sin(vx * 19.2 - vz * 12.7 + s.seed * 2.1);
+        // Chipped, worn front chasm brink (+Z side facing chasm at z ~ -63.50)
+        if (vz > halfD - 0.11) {
+          const edgeFrac = 1.0 - Math.max(0, (halfD - vz) / 0.11);
+          vz += (h1 * 0.068 + h2 * 0.032) * edgeFrac;
+          if (vy > 0.01) {
+            vy -= (0.018 + Math.abs(h1) * 0.030) * edgeFrac;
+          }
+        }
+        // Weathered side-joint chips
+        if (Math.abs(vx) > halfW - 0.06) {
+          vx += Math.sign(vx) * (h2 * 0.014 - 0.010);
+          if (vy > 0.01) vy -= 0.012 + Math.abs(h2) * 0.014;
+        }
+        // Subtle worn surface undulation
+        if (vy > 0.01) {
+          vy += h1 * 0.008 + h2 * 0.004;
+        }
+        pos.setXYZ(i, vx, vy, vz);
+      }
+      box.computeVertexNormals();
+      parts.push({
+        geometry: box,
+        matrix: makeTransform(
+          s.x,
+          -3.544 + s.yOff,
+          -63.70 + s.zOff,
+          0.009 * Math.sin(s.seed),
+          0,
+          s.tilt,
+        ),
+      });
+    }
+    // Small chipped limestone rubble & sandy grit fragments resting along the foreground and far chasm lips (S06)
     const rubbleDefs: ReadonlyArray<{ pos: [number, number, number]; size: [number, number, number]; rot: [number, number, number] }> = [
+      // Foreground chasm lip grit
       { pos: [-1.52, -3.465, -55.94], size: [0.14, 0.032, 0.11], rot: [0.12, 0.48, -0.14] },
       { pos: [-1.18, -3.470, -55.98], size: [0.09, 0.026, 0.08], rot: [-0.08, 1.15, 0.11] },
+      { pos: [-0.64, -3.472, -55.96], size: [0.07, 0.020, 0.06], rot: [0.06, 0.72, -0.09] },
+      { pos: [0.72, -3.472, -55.94], size: [0.08, 0.022, 0.07], rot: [-0.05, -0.44, 0.08] },
       { pos: [1.34, -3.465, -55.95], size: [0.13, 0.030, 0.10], rot: [0.07, -0.62, 0.14] },
       { pos: [1.68, -3.470, -55.90], size: [0.10, 0.028, 0.09], rot: [-0.11, 0.84, -0.09] },
+      // Far landing lip grit & chipped fragments flanking the bridge-to-ledge threshold
+      { pos: [-1.82, -3.462, -63.56], size: [0.15, 0.034, 0.11], rot: [0.09, 0.54, -0.12] },
+      { pos: [-1.32, -3.466, -63.52], size: [0.10, 0.026, 0.09], rot: [-0.07, 1.18, 0.09] },
+      { pos: [-0.88, -3.468, -63.54], size: [0.09, 0.024, 0.08], rot: [0.06, -0.35, 0.11] },
+      { pos: [0.86, -3.468, -63.53], size: [0.10, 0.025, 0.08], rot: [-0.08, 0.76, -0.10] },
+      { pos: [1.38, -3.464, -63.55], size: [0.14, 0.032, 0.10], rot: [0.10, -0.68, 0.13] },
+      { pos: [1.90, -3.466, -63.58], size: [0.11, 0.028, 0.09], rot: [-0.09, 0.42, -0.08] },
     ];
     for (const r of rubbleDefs) {
       parts.push({
