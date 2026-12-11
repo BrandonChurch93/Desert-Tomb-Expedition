@@ -457,35 +457,39 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const ang = Math.atan2(dy, dx);
     const rayWave = 0.5 + 0.5 * Math.cos(ang * 26);
     const isSunHub = rad < 0.23 && dy >= 0;
-    const isCuttingEdge = rad > 0.88 && dy > 0.16;
+    // True elliptical rim radius matching the crescent blade silhouette (rimRad = 1.0 along the entire curved cutting arc)
+    const rimRad = Math.hypot((u - 0.5) * 2.0, Math.max(0, (v - 0.05) / 0.93));
+    const isCuttingEdge = rimRad > 0.915 && v > 0.14;
 
     // Warm antique burnished bronze-gold half-disc hub at top centre
     if (isSunHub) {
       const bevel = Math.min(1, rad / 0.23);
-      out[0] = 166 - bevel * 44 + (grain - 0.5) * 20;
-      out[1] = 124 - bevel * 36 + (grain - 0.5) * 16;
-      out[2] = 52 - bevel * 18 + (micro - 0.5) * 10;
-      return { roughness: 0.28 + grain * 0.14, height: 0.84 };
+      out[0] = 186 - bevel * 46 + (grain - 0.5) * 20;
+      out[1] = 140 - bevel * 38 + (grain - 0.5) * 16;
+      out[2] = 60 - bevel * 20 + (micro - 0.5) * 10;
+      return { roughness: 0.24 + grain * 0.12, height: 0.86 };
     }
 
-    // Narrow dark-burnished honed steel-bronze cutting bevel along the curved bottom edge (never pale cream)
+    // Sleek, narrow honed worn-steel cutting bevel along the curved arc (smooth transition from dark bronze to gleaming steel)
     if (isCuttingEdge) {
-      const edgeGrad = Math.min(1, (rad - 0.88) / 0.10);
-      out[0] = 74 + edgeGrad * 34 + (micro - 0.5) * 16;
-      out[1] = 66 + edgeGrad * 30 + (micro - 0.5) * 14;
-      out[2] = 54 + edgeGrad * 24 + (micro - 0.5) * 12;
-      return { roughness: 0.30 + micro * 0.14, height: 0.52 };
+      const edgeGrad = Math.min(1, (rimRad - 0.915) / 0.075);
+      const t = edgeGrad * edgeGrad;
+      const hone = (micro - 0.5) * 14 + (grain - 0.5) * 10;
+      out[0] = 72 + t * 134 + hone;
+      out[1] = 68 + t * 130 + hone;
+      out[2] = 64 + t * 124 + hone;
+      return { roughness: 0.34 - t * 0.18 + micro * 0.05, height: 0.48 + t * 0.28 };
     }
 
-    // Deep smoked patinated bronze body with glinting warm golden-bronze relief rays (matching S06)
-    const rib = rayWave > 0.78 ? (rayWave - 0.78) / 0.22 : 0.0;
-    const patina = 0.72 + grain * 0.24 + (macro - 0.5) * 0.22;
-    out[0] = (46 + rib * 82) * patina;
-    out[1] = (36 + rib * 62) * patina;
-    out[2] = (24 + rib * 26) * patina;
+    // Deep smoked patinated bronze body with gleaming warm golden-bronze relief rays (matching S06)
+    const rib = rayWave > 0.76 ? (rayWave - 0.76) / 0.24 : 0.0;
+    const patina = 0.76 + grain * 0.24 + (macro - 0.5) * 0.20;
+    out[0] = (52 + rib * 102) * patina;
+    out[1] = (40 + rib * 76) * patina;
+    out[2] = (26 + rib * 32) * patina;
     return {
-      roughness: Math.min(0.72, Math.max(0.24, 0.54 - rib * 0.22 + micro * 0.14)),
-      height: 0.42 + rib * 0.40 + grain * 0.10,
+      roughness: Math.min(0.70, Math.max(0.20, 0.52 - rib * 0.26 + micro * 0.12)),
+      height: 0.42 + rib * 0.44 + grain * 0.10,
     };
   });
 

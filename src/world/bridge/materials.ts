@@ -162,16 +162,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Aged smoked antique bronze pendulum blades (deep dark bronze body, warm burnished gold-bronze rays, dark honed bevel)
+  // Aged smoked antique bronze pendulum blades (deep dark bronze body, gleaming gold-bronze rays, honed steel bevel)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
     bumpScale: 0.055,
-    color: 0x8f7858,
-    roughness: 0.42,
-    metalness: 0.88,
+    color: 0xa48c6a,
+    roughness: 0.38,
+    metalness: 0.89,
     envMap,
     envMapIntensity: 0,
   });
