@@ -203,9 +203,14 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               clonedHeroGeometries.push(colGeo);
               heroColossi.geometry = colGeo;
 
-              const lowerSculptMat = new THREE.MeshLambertMaterial({
+              const lowerSculptMat = new THREE.MeshStandardMaterial({
                 name: 'front_colossi_lower_sandstone',
-                color: 0xd0b084,
+                roughnessMap: atlas.carvedSandstone.roughnessMap,
+                bumpMap: atlas.carvedSandstone.bumpMap,
+                bumpScale: 0.045,
+                color: 0xd4b68c,
+                roughness: 0.93,
+                metalness: 0.02,
               });
               applyFrontCanyonShadow(lowerSculptMat, false);
               clonedHeroMaterials.push(lowerSculptMat);

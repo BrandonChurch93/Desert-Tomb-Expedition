@@ -1465,7 +1465,6 @@ export function buildFrontGeometry(
  */
 export function buildColossiLowerSculpt(): THREE.BufferGeometry {
   const parts: GeometryPart[] = [];
-  const radSegs = 10;
 
   /**
    * Builds a continuous lofted sandstone limb along a 3D curve with tapered radius and subtle
@@ -1522,32 +1521,32 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
     const cx = side * 1.40;
     const pW = side < 0 ? 1.3 : 4.1;
 
-    // Solid carved sandstone throne plinth anchored deep under the sand drift
+    // Solid carved sandstone throne plinth tucked cleanly behind the thighs & anchored deep under the sand
     parts.push({
-      geometry: weatherSandstonePart(new THREE.BoxGeometry(1.06, 1.36, 0.96, 3, 3, 3), 0.013, pW),
-      matrix: makeTransform(cx, -0.58, 0.96),
+      geometry: weatherSandstonePart(new THREE.BoxGeometry(0.92, 1.32, 0.92, 3, 3, 3), 0.016, pW),
+      matrix: makeTransform(cx, -0.64, 0.94),
     });
 
-    // Seamless lower torso / abdomen / waist rising inside front_colossi_hero chest (y = 0.38..0.66)
-    // Exact GLB torso slice at y=0.6..0.85 is x ∈ [cx±0.345], z ∈ [0.672, 1.155] (center z=0.914)
+    // Seamless lower torso / abdomen rising inside front_colossi_hero chest (y = 0.36..0.68)
+    // Rotated ry = Math.PI so CylinderGeometry UV/normal seam sits hidden at the back (-Z)
     parts.push({
-      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.352, 0.398, 0.58, 12, 4), 0.008, pW + 0.3),
-      matrix: makeTransform(cx, 0.36, 0.918, 0, 0, 0, 1.0, 1.0, 0.70),
+      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.355, 0.402, 0.60, 18, 5), 0.011, pW + 0.3),
+      matrix: makeTransform(cx, 0.36, 0.918, 0, Math.PI, 0, 1.0, 1.0, 0.70),
     });
 
-    // Subtle carved sandstone kilt waistband wrapping cleanly over the waist transition (y = 0.30..0.48)
+    // Carved sandstone royal kilt waistband wrapping smoothly over the waist transition (y = 0.30..0.48)
     parts.push({
-      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.378, 0.408, 0.22, 12, 2), 0.007, pW + 0.5),
-      matrix: makeTransform(cx, 0.39, 0.93, 0, 0, 0, 1.02, 1.0, 0.74),
+      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.382, 0.412, 0.20, 18, 3), 0.010, pW + 0.5),
+      matrix: makeTransform(cx, 0.38, 0.93, 0, Math.PI, 0, 1.02, 1.0, 0.74),
     });
 
-    // Carved stone kilt / lap apron nested cleanly between the thighs (recessed below knee crests, zero blocky box)
+    // Carved stone kilt / lap apron nested cleanly between the thighs
     parts.push({
-      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.41, 0.44, 0.44, 12, 2), 0.009, pW + 0.7),
-      matrix: makeTransform(cx, 0.05, 1.16, Math.PI * 0.5, 0, 0, 1.0, 1.35, 0.55),
+      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.415, 0.445, 0.44, 16, 3), 0.012, pW + 0.7),
+      matrix: makeTransform(cx, 0.04, 1.16, Math.PI * 0.5, Math.PI, 0, 1.0, 1.35, 0.56),
     });
 
-    // Continuous lofted monumental carved stone legs (hip -> thigh -> knee bend -> grounded shin into sand)
+    // Continuous lofted monumental chiseled stone legs (thick thigh -> carved knee -> weathered shin into sand)
     for (const legSide of [-1, 1] as const) {
       const lx = cx + legSide * 0.23;
       const legPoints = [
@@ -1559,42 +1558,57 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
         new THREE.Vector3(lx, -1.18, 1.64),
       ];
       parts.push({
-        geometry: buildLoftedLimb(legPoints, 16, 0.225, 0.195, radSegs, 0.045, 0.008, pW + legSide * 0.9),
+        geometry: buildLoftedLimb(legPoints, 16, 0.238, 0.204, 14, 0.06, 0.014, pW + legSide * 0.9),
       });
     }
 
-    // Continuous lofted carved sandstone arms starting INSIDE the GLB upper-arm sockets
-    // (exact GLB upper arms at y=0.6..0.85 sit at x = cx ± 0.62, z = 0.875, radius ~0.105)
+    // Thick chiseled Egyptian stone arms: seamless GLB bicep match -> defined elbow -> heavy forearm -> hand on knee
     for (const armSide of [-1, 1] as const) {
       const armPoints = [
-        new THREE.Vector3(cx + armSide * 0.618, 0.84, 0.875),
-        new THREE.Vector3(cx + armSide * 0.608, 0.54, 0.905),
-        new THREE.Vector3(cx + armSide * 0.52, 0.34, 1.08),
-        new THREE.Vector3(cx + armSide * 0.37, 0.26, 1.34),
-        new THREE.Vector3(cx + armSide * 0.25, 0.23, 1.54),
+        new THREE.Vector3(cx + armSide * 0.618, 0.85, 0.875),
+        new THREE.Vector3(cx + armSide * 0.612, 0.54, 0.90),
+        new THREE.Vector3(cx + armSide * 0.570, 0.35, 0.98),
+        new THREE.Vector3(cx + armSide * 0.41, 0.26, 1.28),
+        new THREE.Vector3(cx + armSide * 0.255, 0.225, 1.54),
       ];
       parts.push({
-        geometry: buildLoftedLimb(armPoints, 14, 0.112, 0.088, 10, 0.025, 0.005, pW + armSide * 1.9),
+        geometry: buildLoftedLimb(armPoints, 14, 0.105, 0.094, 12, 0.048, 0.009, pW + armSide * 1.9),
       });
-      // Carved stone hand resting flush over the knee crest (continuous with wrist)
+      // Solid chiseled elbow mass to give a crisp Egyptian anatomical bend (no rubber-hose curve)
       parts.push({
-        geometry: weatherSandstonePart(new THREE.SphereGeometry(0.118, 10, 6), 0.004, pW + armSide * 2.3),
+        geometry: weatherSandstonePart(new THREE.SphereGeometry(0.112, 10, 6), 0.007, pW + armSide * 2.1),
+        matrix: makeTransform(cx + armSide * 0.578, 0.35, 0.96, 0, 0, 0, 1.0, 1.06, 1.04),
+      });
+      // Sculpted rounded-block carved stone hand resting flush over the knee crest
+      parts.push({
+        geometry: weatherSandstonePart(new THREE.SphereGeometry(0.122, 12, 8), 0.006, pW + armSide * 2.3),
         matrix: makeTransform(
-          cx + armSide * 0.235,
+          cx + armSide * 0.238,
           0.215,
           1.60,
-          0.28,
+          0.26,
           -armSide * 0.14,
           0,
-          0.95,
+          0.92,
           0.42,
-          1.22,
+          1.24,
         ),
       });
     }
   }
 
   const merged = mergeGeometryParts(parts);
+  // Assign consistent world-space sandstone UVs so carvedSandstone map & bumpMap wrap seamlessly with zero stretching
+  const mPos = merged.attributes.position as THREE.BufferAttribute;
+  const mUv = new Float32Array(mPos.count * 2);
+  for (let i = 0; i < mPos.count; i++) {
+    const vx = mPos.getX(i);
+    const vy = mPos.getY(i);
+    const vz = mPos.getZ(i);
+    mUv[i * 2] = (vx + vz * 0.55) * 0.78;
+    mUv[i * 2 + 1] = (vy + vz * 0.35) * 0.78;
+  }
+  merged.setAttribute('uv', new THREE.BufferAttribute(mUv, 2));
   merged.computeBoundingBox();
   merged.computeBoundingSphere();
   return merged;
