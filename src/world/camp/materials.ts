@@ -6,6 +6,9 @@ import type { CampTextureAtlas } from './textures';
 
 export interface CampMaterials {
   readonly sandGround: THREE.MeshStandardMaterial;
+  readonly groundShadow: THREE.MeshBasicMaterial;
+  readonly sunsetSky: THREE.MeshBasicMaterial;
+  readonly sunbeam: THREE.MeshBasicMaterial;
   readonly pebbleStone: THREE.MeshStandardMaterial;
   readonly cliffRock: THREE.MeshStandardMaterial;
   readonly tentCanvas: THREE.MeshStandardMaterial;
@@ -36,11 +39,103 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
   const sandGround = new THREE.MeshStandardMaterial({
     name: 'camp_sand_ground',
     map: atlas.sandGround.map,
-    roughnessMap: atlas.sandGround.roughnessMap,
-    bumpMap: atlas.sandGround.bumpMap,
-    bumpScale: 0.06,
-    roughness: 0.9,
+    normalMap: atlas.sandGround.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    roughness: 0.91,
     metalness: 0.0,
+  });
+
+  const groundShadow = new THREE.MeshBasicMaterial({
+    name: 'camp_ground_shadow',
+    map: atlas.groundShadowMap,
+    transparent: true,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.DstColorFactor,
+    blendDst: THREE.ZeroFactor,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.OneFactor,
+    toneMapped: false,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+
+  // Procedural golden sunset sky backdrop with blazing pale-gold sun glow at upper-right
+  const skyW = 128;
+  const skyH = 64;
+  const skyRgba = new Uint8Array(skyW * skyH * 4);
+  for (let y = 0; y < skyH; y++) {
+    const v = y / (skyH - 1); // 0 = top, 1 = bottom
+    for (let x = 0; x < skyW; x++) {
+      const u = x / (skyW - 1);
+      // Warm cream-gold horizon fading to dusty amber-apricot zenith
+      const horizon = Math.pow(Math.max(0, 1 - Math.abs(v - 0.62) * 1.4), 1.6);
+      const dx = (u - 0.78) * 1.7;
+      const dy = (v - 0.56) * 1.25;
+      const d = Math.hypot(dx, dy);
+      const sunCore = Math.exp(-d * d * 24.0);
+      const sunHalo = Math.exp(-d * 3.1) * 0.75;
+      const r = Math.min(255, Math.round(214 + horizon * 34 + sunHalo * 52 + sunCore * 80));
+      const g = Math.min(255, Math.round(166 + horizon * 44 + sunHalo * 56 + sunCore * 90));
+      const b = Math.min(255, Math.round(124 + horizon * 46 + sunHalo * 50 + sunCore * 98));
+      const idx = (y * skyW + x) * 4;
+      skyRgba[idx] = r;
+      skyRgba[idx + 1] = g;
+      skyRgba[idx + 2] = b;
+      skyRgba[idx + 3] = 255;
+    }
+  }
+  const skyTex = new THREE.DataTexture(skyRgba, skyW, skyH, THREE.RGBAFormat);
+  skyTex.colorSpace = THREE.SRGBColorSpace;
+  skyTex.magFilter = THREE.LinearFilter;
+  skyTex.minFilter = THREE.LinearFilter;
+  skyTex.generateMipmaps = false;
+  skyTex.needsUpdate = true;
+
+  const sunsetSky = new THREE.MeshBasicMaterial({
+    name: 'camp_sunset_sky',
+    map: skyTex,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    fog: false,
+  });
+
+  // Soft feathered golden sunbeam shaft texture (bright near sun at v=1, fading smoothly along length & edges)
+  const beamW = 64;
+  const beamH = 64;
+  const beamRgba = new Uint8Array(beamW * beamH * 4);
+  for (let y = 0; y < beamH; y++) {
+    const v = y / (beamH - 1); // 0 = far tip, 1 = sun origin
+    const lenFade = Math.sin(v * Math.PI) * Math.pow(v, 0.55);
+    for (let x = 0; x < beamW; x++) {
+      const nx = (x / (beamW - 1)) * 2 - 1;
+      const edgeFade = Math.max(0, 1 - nx * nx);
+      const a = Math.pow(edgeFade, 2.2) * lenFade;
+      const idx = (y * beamW + x) * 4;
+      beamRgba[idx] = 255;
+      beamRgba[idx + 1] = 224;
+      beamRgba[idx + 2] = 158;
+      beamRgba[idx + 3] = Math.round(Math.min(1, a) * 255);
+    }
+  }
+  const beamTex = new THREE.DataTexture(beamRgba, beamW, beamH, THREE.RGBAFormat);
+  beamTex.colorSpace = THREE.SRGBColorSpace;
+  beamTex.magFilter = THREE.LinearFilter;
+  beamTex.minFilter = THREE.LinearFilter;
+  beamTex.generateMipmaps = false;
+  beamTex.needsUpdate = true;
+
+  const sunbeam = new THREE.MeshBasicMaterial({
+    name: 'camp_sunset_sunbeam',
+    map: beamTex,
+    transparent: true,
+    opacity: 0.22,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false,
   });
 
   const pebbleStone = new THREE.MeshStandardMaterial({
@@ -233,13 +328,16 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
   }
   const hazeTex = new THREE.DataTexture(hazeRgba, hazeSize, hazeSize, THREE.RGBAFormat);
   hazeTex.colorSpace = THREE.SRGBColorSpace;
+  hazeTex.magFilter = THREE.LinearFilter;
+  hazeTex.minFilter = THREE.LinearFilter;
+  hazeTex.generateMipmaps = false;
   hazeTex.needsUpdate = true;
 
   const desertHaze = new THREE.MeshBasicMaterial({
     name: 'camp_desert_haze',
     map: hazeTex,
     transparent: true,
-    opacity: 0.08,
+    opacity: 0.14,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
@@ -248,12 +346,15 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_dust_motes',
     color: 0xf6dca8,
     transparent: true,
-    opacity: 0.2,
+    opacity: 0.22,
     depthWrite: false,
   });
 
   const all: THREE.Material[] = [
     sandGround,
+    groundShadow,
+    sunsetSky,
+    sunbeam,
     pebbleStone,
     cliffRock,
     tentCanvas,
@@ -281,6 +382,9 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
 
   return {
     sandGround,
+    groundShadow,
+    sunsetSky,
+    sunbeam,
     pebbleStone,
     cliffRock,
     tentCanvas,
@@ -306,6 +410,8 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     dustMotes,
     dispose: () => {
       hazeTex.dispose();
+      skyTex.dispose();
+      beamTex.dispose();
       for (const m of all) m.dispose();
     },
   };

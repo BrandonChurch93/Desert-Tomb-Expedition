@@ -5,17 +5,27 @@
 
 import * as THREE from 'three';
 import { hashInts, hashString, toUnit } from '../../core/random';
-import { CAMP_TIER_CONFIG, type CampTier } from './spec';
+import {
+  CAMP_CLOSED_CRATES,
+  CAMP_MAP_TABLE,
+  CAMP_METAL_CANS,
+  CAMP_OPEN_CRATE,
+  CAMP_TENT,
+  CAMP_TIER_CONFIG,
+  type CampTier,
+} from './spec';
 
 export interface CampPbrTextureSet {
   readonly map: THREE.Texture;
   readonly roughnessMap: THREE.Texture;
   readonly bumpMap: THREE.Texture;
+  readonly normalMap?: THREE.Texture;
   readonly byteSize: number;
 }
 
 export interface CampTextureAtlas {
   readonly sandGround: CampPbrTextureSet;
+  readonly groundShadowMap: THREE.Texture;
   readonly cliffSandstone: CampPbrTextureSet;
   readonly tentCanvas: CampPbrTextureSet;
   readonly weatheredWood: CampPbrTextureSet;
@@ -24,6 +34,13 @@ export interface CampTextureAtlas {
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
+
+export const CAMP_SHADOW_BOUNDS = {
+  minX: 11.0,
+  maxX: 29.0,
+  minZ: 45.0,
+  maxZ: 61.0,
+} as const;
 
 function clampByte(v: number): number {
   return v <= 0 ? 0 : v >= 255 ? 255 : Math.round(v);
@@ -117,11 +134,13 @@ function buildPbrSet(
     v: number,
     outColor: [number, number, number],
   ) => { roughness: number; height: number },
+  normalStrength = 0,
 ): CampPbrTextureSet {
   const count = width * height;
   const albedoData = new Uint8Array(count * 4);
   const roughData = new Uint8Array(count * 4);
   const bumpData = new Uint8Array(count * 4);
+  const heightBuf = normalStrength > 0 ? new Float32Array(count) : null;
   const rgb: [number, number, number] = [0, 0, 0];
 
   for (let y = 0; y < height; y++) {
@@ -129,7 +148,8 @@ function buildPbrSet(
     for (let x = 0; x < width; x++) {
       const u = x / width;
       const { roughness, height: h } = pixelFn(u, v, rgb);
-      const idx = (y * width + x) * 4;
+      const pIdx = y * width + x;
+      const idx = pIdx * 4;
 
       albedoData[idx] = clampByte(rgb[0]);
       albedoData[idx + 1] = clampByte(rgb[1]);
@@ -147,6 +167,8 @@ function buildPbrSet(
       bumpData[idx + 1] = hByte;
       bumpData[idx + 2] = hByte;
       bumpData[idx + 3] = 255;
+
+      if (heightBuf) heightBuf[pIdx] = h;
     }
   }
 
@@ -154,12 +176,280 @@ function buildPbrSet(
   const roughnessMap = createTextureFromRgba(roughData, width, height, THREE.NoColorSpace, repeatX, repeatY);
   const bumpMap = createTextureFromRgba(bumpData, width, height, THREE.NoColorSpace, repeatX, repeatY);
 
+  let normalMap: THREE.Texture | undefined;
+  let extraBytes = 0;
+  if (heightBuf && normalStrength > 0) {
+    const normalData = new Uint8Array(count * 4);
+    for (let y = 0; y < height; y++) {
+      const ym = (y - 1 + height) % height;
+      const yp = (y + 1) % height;
+      for (let x = 0; x < width; x++) {
+        const xm = (x - 1 + width) % width;
+        const xp = (x + 1) % width;
+        const dx = (heightBuf[y * width + xp] - heightBuf[y * width + xm]) * normalStrength;
+        const dy = (heightBuf[yp * width + x] - heightBuf[ym * width + x]) * normalStrength;
+        const nx = -dx;
+        const ny = -dy;
+        const nz = 1.0;
+        const inv = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+        const idx = (y * width + x) * 4;
+        normalData[idx] = clampByte((nx * inv * 0.5 + 0.5) * 255);
+        normalData[idx + 1] = clampByte((ny * inv * 0.5 + 0.5) * 255);
+        normalData[idx + 2] = clampByte((nz * inv * 0.5 + 0.5) * 255);
+        normalData[idx + 3] = 255;
+      }
+    }
+    normalMap = createTextureFromRgba(normalData, width, height, THREE.NoColorSpace, repeatX, repeatY);
+    extraBytes = normalData.byteLength;
+  }
+
   return {
     map,
     roughnessMap,
     bumpMap,
-    byteSize: albedoData.byteLength + roughData.byteLength + bumpData.byteLength,
+    normalMap,
+    byteSize: albedoData.byteLength + roughData.byteLength + bumpData.byteLength + extraBytes,
   };
+}
+
+/** Signed distance to a 2D oriented box centred at (cx, cz) with half-extents (hx, hz) rotated by turnYDeg. */
+function sdOrientedBox2D(
+  px: number,
+  pz: number,
+  cx: number,
+  cz: number,
+  hx: number,
+  hz: number,
+  turnYDeg: number,
+): number {
+  const rad = (turnYDeg * Math.PI) / 180;
+  const c = Math.cos(rad);
+  const s = Math.sin(rad);
+  const dx = px - cx;
+  const dz = pz - cz;
+  const lx = dx * c - dz * s;
+  const lz = dx * s + dz * c;
+  const qx = Math.abs(lx) - hx;
+  const qz = Math.abs(lz) - hz;
+  return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0);
+}
+
+/** Distance from 2D point (px, pz) to segment (ax, az)-(bx, bz). */
+function sdSegment2D(
+  px: number,
+  pz: number,
+  ax: number,
+  az: number,
+  bx: number,
+  bz: number,
+): number {
+  const abx = bx - ax;
+  const abz = bz - az;
+  const apx = px - ax;
+  const apz = pz - az;
+  const lenSq = abx * abx + abz * abz;
+  const t = lenSq > 1e-8 ? Math.max(0, Math.min(1, (apx * abx + apz * abz) / lenSq)) : 0;
+  return Math.hypot(px - (ax + abx * t), pz - (az + abz * t));
+}
+
+function softShadowFactor(sdf: number, softness: number): number {
+  if (sdf <= -softness) return 1;
+  if (sdf >= softness) return 0;
+  const t = (sdf + softness) / (2 * softness);
+  return 1 - t * t * (3 - 2 * t);
+}
+
+/**
+ * Generates a deterministic projected sunset cast-shadow + contact-AO texture for the camp apron.
+ * Projects along S01's low upper-right sunset direction (shadow stretches toward -X, +Z).
+ * Works cleanly even when WebGL real-time shadow maps are disabled in blockout mode.
+ */
+function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize: number } {
+  const rgba = new Uint8Array(size * size * 4);
+  const { minX, maxX, minZ, maxZ } = CAMP_SHADOW_BOUNDS;
+  const spanX = maxX - minX;
+  const spanZ = maxZ - minZ;
+
+  // Low sunset sun from upper-right (+X, -Z) casts shadows toward lower-left (-X, +Z)
+  // tan(16.5 deg) ≈ 0.296 -> shadow length ≈ 2.2 * height (capped for readable S01 silhouettes)
+  const shDirX = -0.82;
+  const shDirZ = 0.57;
+
+  // Precompute table shadow geometry (top slab + 4 leg contact points)
+  const tblRad = (CAMP_MAP_TABLE.turnYDeg * Math.PI) / 180;
+  const tblCos = Math.cos(tblRad);
+  const tblSin = Math.sin(tblRad);
+  const tblCx = CAMP_MAP_TABLE.centre[0];
+  const tblCz = CAMP_MAP_TABLE.centre[2];
+  const tblTopLen = 2.05; // cast offset for tabletop at h = 0.75m
+  const tblTopShCx = tblCx + shDirX * tblTopLen;
+  const tblTopShCz = tblCz + shDirZ * tblTopLen;
+  const legLocal: Array<[number, number]> = [
+    [-0.58, -0.28],
+    [-0.58, 0.28],
+    [0.58, -0.28],
+    [0.58, 0.28],
+  ];
+  const legFeet = legLocal.map(([lx, lz]) => [
+    tblCx + lx * tblCos + lz * tblSin,
+    tblCz - lx * tblSin + lz * tblCos,
+  ]);
+  const legTops = legFeet.map(([fx, fz]) => [fx + shDirX * tblTopLen, fz + shDirZ * tblTopLen]);
+
+  for (let py = 0; py < size; py++) {
+    // PlaneGeometry rotated -PI/2 around X maps v=1 to minZ (north) and v=0 to maxZ (south)
+    const v = py / (size - 1);
+    const wz = minZ + v * spanZ;
+    for (let px = 0; px < size; px++) {
+      const u = px / (size - 1);
+      const wx = minX + u * spanX;
+
+      let shadow = 0;
+
+      // 1. Canvas ridge tent: dark interior floor AO + long cast shadow down-left
+      const tentD0 = sdOrientedBox2D(
+        wx,
+        wz,
+        CAMP_TENT.centre[0],
+        CAMP_TENT.centre[2],
+        CAMP_TENT.size[0] * 0.52,
+        CAMP_TENT.size[2] * 0.52,
+        CAMP_TENT.turnYDeg,
+      );
+      shadow = Math.max(shadow, softShadowFactor(tentD0, 0.24) * 0.82);
+      // Directional tent body cast shadow (4 stepped slices for clean tapered gable shadow)
+      for (let s = 1; s <= 4; s++) {
+        const dist = s * 0.85;
+        const shrink = 1 - s * 0.08;
+        const td = sdOrientedBox2D(
+          wx,
+          wz,
+          CAMP_TENT.centre[0] + shDirX * dist,
+          CAMP_TENT.centre[2] + shDirZ * dist,
+          CAMP_TENT.size[0] * 0.48 * shrink,
+          CAMP_TENT.size[2] * 0.46 * shrink,
+          CAMP_TENT.turnYDeg,
+        );
+        shadow = Math.max(shadow, softShadowFactor(td, 0.26 + s * 0.07) * (0.76 - s * 0.06));
+      }
+
+      // 2. Folding trestle map table: crisp tabletop shadow + 4 X-leg shadow lines + foot contact AO
+      const tblTopD = sdOrientedBox2D(
+        wx,
+        wz,
+        tblTopShCx,
+        tblTopShCz,
+        CAMP_MAP_TABLE.size[0] * 0.5,
+        CAMP_MAP_TABLE.size[2] * 0.48,
+        CAMP_MAP_TABLE.turnYDeg,
+      );
+      shadow = Math.max(shadow, softShadowFactor(tblTopD, 0.11) * 0.78);
+      for (let l = 0; l < 4; l++) {
+        const [fx, fz] = legFeet[l];
+        const [tx, tz] = legTops[l];
+        // Foot contact AO
+        const footD = Math.hypot(wx - fx, wz - fz) - 0.1;
+        shadow = Math.max(shadow, softShadowFactor(footD, 0.07) * 0.82);
+        // Leg cast shadow bar
+        const legD = sdSegment2D(wx, wz, fx, fz, tx, tz) - 0.05;
+        shadow = Math.max(shadow, softShadowFactor(legD, 0.055) * 0.72);
+      }
+      // Crossed trestle stretcher bar shadow
+      const barD =
+        sdSegment2D(
+          wx,
+          wz,
+          (legFeet[0][0] + legFeet[1][0]) * 0.5 + shDirX * 0.7,
+          (legFeet[0][1] + legFeet[1][1]) * 0.5 + shDirZ * 0.7,
+          (legFeet[2][0] + legFeet[3][0]) * 0.5 + shDirX * 0.7,
+          (legFeet[2][1] + legFeet[3][1]) * 0.5 + shDirZ * 0.7,
+        ) - 0.05;
+      shadow = Math.max(shadow, softShadowFactor(barD, 0.06) * 0.64);
+
+      // 3. Foreground open crate: crisp contact rim + directional shadow to lower-left
+      const openD0 = sdOrientedBox2D(
+        wx,
+        wz,
+        CAMP_OPEN_CRATE.centre[0],
+        CAMP_OPEN_CRATE.centre[2],
+        CAMP_OPEN_CRATE.size[0] * 0.52,
+        CAMP_OPEN_CRATE.size[2] * 0.52,
+        CAMP_OPEN_CRATE.turnYDeg,
+      );
+      shadow = Math.max(shadow, softShadowFactor(openD0, 0.09) * 0.86);
+      for (let s = 1; s <= 2; s++) {
+        const dist = s * 0.44;
+        const od = sdOrientedBox2D(
+          wx,
+          wz,
+          CAMP_OPEN_CRATE.centre[0] + shDirX * dist,
+          CAMP_OPEN_CRATE.centre[2] + shDirZ * dist,
+          CAMP_OPEN_CRATE.size[0] * 0.5,
+          CAMP_OPEN_CRATE.size[2] * 0.5,
+          CAMP_OPEN_CRATE.turnYDeg,
+        );
+        shadow = Math.max(shadow, softShadowFactor(od, 0.11 + s * 0.04) * (0.78 - s * 0.08));
+      }
+
+      // 4. All 3 closed crate placements
+      for (const crate of CAMP_CLOSED_CRATES) {
+        const cd0 = sdOrientedBox2D(
+          wx,
+          wz,
+          crate.centre[0],
+          crate.centre[2],
+          crate.size[0] * 0.52,
+          crate.size[2] * 0.52,
+          crate.turnYDeg,
+        );
+        shadow = Math.max(shadow, softShadowFactor(cd0, 0.1) * 0.84);
+        const castLen = crate.size[1] * 1.5;
+        for (let s = 1; s <= 2; s++) {
+          const dist = (s / 2) * castLen;
+          const cds = sdOrientedBox2D(
+            wx,
+            wz,
+            crate.centre[0] + shDirX * dist,
+            crate.centre[2] + shDirZ * dist,
+            crate.size[0] * 0.48,
+            crate.size[2] * 0.48,
+            crate.turnYDeg,
+          );
+          shadow = Math.max(shadow, softShadowFactor(cds, 0.13 + s * 0.04) * (0.76 - s * 0.07));
+        }
+      }
+
+      // 5. Two metal cans next to the stacked crates
+      for (const offset of [-0.16, 0.16]) {
+        const cx = CAMP_METAL_CANS.centre[0] + offset * Math.cos((35 * Math.PI) / 180);
+        const cz = CAMP_METAL_CANS.centre[2] - offset * Math.sin((35 * Math.PI) / 180);
+        const canContact = Math.hypot(wx - cx, wz - cz) - 0.13;
+        shadow = Math.max(shadow, softShadowFactor(canContact, 0.07) * 0.84);
+        const canCast = sdSegment2D(wx, wz, cx, cz, cx + shDirX * 0.78, cz + shDirZ * 0.78) - 0.1;
+        shadow = Math.max(shadow, softShadowFactor(canCast, 0.075) * 0.72);
+      }
+
+      // Feather gently to zero near outer edges of the shadow plane
+      const edgeU = Math.min(u, 1 - u);
+      const edgeV = Math.min(v, 1 - v);
+      const edgeFade = Math.min(1, Math.min(edgeU, edgeV) / 0.08);
+      const s = Math.max(0, Math.min(0.88, shadow * edgeFade));
+
+      const idx = (py * size + px) * 4;
+      // MultiplyBlending target: white (255,255,255) outside shadow -> warm dark-umber tint inside shadow
+      rgba[idx] = clampByte(255 * (1 - s * 0.72));
+      rgba[idx + 1] = clampByte(255 * (1 - s * 0.80));
+      rgba[idx + 2] = clampByte(255 * (1 - s * 0.86));
+      rgba[idx + 3] = 255;
+    }
+  }
+
+  const tex = createTextureFromRgba(rgba, size, size, THREE.SRGBColorSpace, 1, 1);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.flipY = false;
+  tex.needsUpdate = true;
+  return { tex, byteSize: rgba.byteLength };
 }
 
 /**
@@ -176,21 +466,43 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
   const hStraw = hashString('camp-straw-bed');
   const hMap = hashString('camp-parchment-map');
 
-  // 1. Wind-rippled pale orange desert sand with micro-grain and pebble flecks
-  const sandGround = buildPbrSet(size, size, 16, 14, (u, v, out) => {
-    const warp = fbmTiled(seed, hSand, u, v, 4) * 0.22;
-    const ripple = Math.sin((v * 14 + u * 2 + warp * 8) * Math.PI * 2) * 0.5 + 0.5;
-    const ridge = Math.pow(ripple, 1.35);
-    const grain = tiledNoise2D(seed, hSand ^ 0x913a, u, v, 32);
-    const tone = 0.88 + ridge * 0.14 + (grain - 0.5) * 0.08;
-    out[0] = 212 * tone;
-    out[1] = 172 * tone;
-    out[2] = 118 * tone;
-    return {
-      roughness: 0.88 + (1 - ridge) * 0.07,
-      height: 0.3 + ridge * 0.55 + (grain - 0.5) * 0.12,
-    };
-  });
+  // 1. Wind-rippled golden desert sand with asymmetric ridge/trough shading, grit flecks, and normal map
+  const sandGround = buildPbrSet(
+    size,
+    size,
+    22,
+    20,
+    (u, v, out) => {
+      const warp = fbmTiled(seed, hSand, u, v, 4) * 0.28;
+      const crossWarp = fbmTiled(seed, hSand ^ 0x18e3, u, v, 6) * 0.14;
+      // Asymmetric wind-carved ripple wave: gentle windward rise, steeper leeward drop
+      const phase = ((v * 11 + u * 3 + warp * 6.5 + crossWarp * 3.0) % 1 + 1) % 1;
+      const asym = phase < 0.72 ? phase / 0.72 : (1 - phase) / 0.28;
+      const ridge = Math.pow(asym, 1.15);
+      // Secondary finer wind ripple
+      const fineRipple = Math.sin((v * 28 - u * 4 + warp * 9) * Math.PI * 2) * 0.5 + 0.5;
+      const grain = tiledNoise2D(seed, hSand ^ 0x913a, u, v, 48);
+      const gritSpot = tiledNoise2D(seed, hSand ^ 0x4b77, u, v, 24);
+      const pebbleFleck = gritSpot > 0.89 ? (gritSpot - 0.89) / 0.11 : 0;
+
+      // Rich S01 palette: golden sunlit crest (#e4b672) vs warm shaded honey-amber trough (#ba8854)
+      const crest = ridge * 0.78 + fineRipple * 0.22;
+      const r = 186 + crest * 42 + (grain - 0.5) * 16 - pebbleFleck * 52;
+      const g = 136 + crest * 40 + (grain - 0.5) * 12 - pebbleFleck * 42;
+      const b = 84 + crest * 28 + (grain - 0.5) * 8 - pebbleFleck * 30;
+      out[0] = r;
+      out[1] = g;
+      out[2] = b;
+      return {
+        roughness: 0.86 + (1 - ridge) * 0.1 + pebbleFleck * 0.04,
+        height: Math.max(0.02, Math.min(0.98, 0.22 + ridge * 0.56 + fineRipple * 0.1 + (grain - 0.5) * 0.08)),
+      };
+    },
+    4.2,
+  );
+
+  // 1b. Projected sunset cast-shadow + contact AO map for camp apron
+  const groundShadow = buildCampGroundShadowMap(size);
 
   // 2. Stratified red-gold layered desert sandstone cliffs with vertical cracks
   const cliffSandstone = buildPbrSet(size, size, 4, 4, (u, v, out) => {
@@ -316,10 +628,11 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     strawBed,
     parchmentMap,
   ];
-  const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0);
+  const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0) + groundShadow.byteSize;
 
   return {
     sandGround,
+    groundShadowMap: groundShadow.tex,
     cliffSandstone,
     tentCanvas,
     weatheredWood,
@@ -331,7 +644,9 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
         s.map.dispose();
         s.roughnessMap.dispose();
         s.bumpMap.dispose();
+        s.normalMap?.dispose();
       }
+      groundShadow.tex.dispose();
     },
   };
 }

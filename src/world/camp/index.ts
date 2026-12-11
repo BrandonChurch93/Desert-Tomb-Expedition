@@ -114,6 +114,15 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     false,
     true,
   );
+  const groundShadowMesh = tagCampMesh(
+    terrain.groundShadow,
+    materials.groundShadow,
+    'camp_ground_shadows',
+    'camp.dunes-and-sand-ground',
+    false,
+    false,
+  );
+  groundShadowMesh.renderOrder = 1;
   const pebblesMesh = tagCampMesh(
     terrain.pebbles,
     materials.pebbleStone,
@@ -312,7 +321,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     CAMP_OIL_LAMP.firePoint[2],
   );
 
-  // Animated sunlit desert haze wisps & suspended dust motes
+  // Animated sunlit desert haze wisps, suspended dust motes, sunset sky & sunbeams
   const hazeMesh = tagCampMesh(
     haze.hazeRibbons,
     materials.desertHaze,
@@ -321,6 +330,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     false,
     false,
   );
+  hazeMesh.renderOrder = 2;
   const motesMesh = tagCampMesh(
     haze.dustMotes,
     materials.dustMotes,
@@ -329,9 +339,27 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     false,
     false,
   );
+  const sunsetSkyMesh = tagCampMesh(
+    haze.sunsetSky,
+    materials.sunsetSky,
+    'camp_sunset_sky_backdrop',
+    'camp.dunes-and-sand-ground',
+    false,
+    false,
+  );
+  const sunbeamsMesh = tagCampMesh(
+    haze.sunbeams,
+    materials.sunbeam,
+    'camp_sunset_sunbeams',
+    'camp.dunes-and-sand-ground',
+    false,
+    false,
+  );
+  sunbeamsMesh.renderOrder = 3;
 
   const meshes: THREE.Mesh[] = [
     sandMesh,
+    groundShadowMesh,
     pebblesMesh,
     cliffsMesh,
     tentCanvasMesh,
@@ -357,6 +385,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     flameOuterMesh,
     hazeMesh,
     motesMesh,
+    sunsetSkyMesh,
+    sunbeamsMesh,
   ];
   for (const m of meshes) {
     group.add(m);
@@ -485,6 +515,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   const geometries: THREE.BufferGeometry[] = [
     terrain.sand,
+    terrain.groundShadow,
     terrain.pebbles,
     cliffsGeom,
     tent.canvas,
@@ -510,12 +541,13 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     tableProps.flameOuter,
     haze.hazeRibbons,
     haze.dustMotes,
+    haze.sunsetSky,
+    haze.sunbeams,
   ];
 
   let disposed = false;
   let loadedHero: LoadedCampHeroUnit | null = null;
   const REPLACED_STANDIN_NAMES = new Set([
-    'camp_sand_ground',
     'camp_red_rock_cliffs',
     'camp_tent_canvas',
     'camp_tent_poles',
@@ -528,6 +560,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     'camp_map_parchment',
     'camp_oil_lamp_brass',
   ]);
+  // Hide blurry single-atlas hero sand so our wind-rippled normal-mapped sand + sunset shadows render cleanly
+  const HIDDEN_HERO_NAMES = new Set(['camp_sand_terrain_hero']);
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
       ? loadCampAreaHero('camp')
@@ -539,6 +573,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             loadedHero = hero;
             group.traverse((obj) => {
               if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
+                obj.visible = false;
+              }
+            });
+            hero.group.traverse((obj) => {
+              if (obj instanceof THREE.Mesh && HIDDEN_HERO_NAMES.has(obj.name)) {
                 obj.visible = false;
               }
             });

@@ -18,6 +18,7 @@ import {
   type BoxSolidSpec,
   type CampTier,
 } from './spec';
+import { CAMP_SHADOW_BOUNDS } from './textures';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -147,7 +148,7 @@ function distToSegment2D(
 export function buildDesertSandGeometry(
   tier: CampTier,
   rng: SeededRandom,
-): { sand: THREE.BufferGeometry; pebbles: THREE.BufferGeometry } {
+): { sand: THREE.BufferGeometry; groundShadow: THREE.BufferGeometry; pebbles: THREE.BufferGeometry } {
   const cfg = CAMP_TIER_CONFIG[tier];
   const stream = rng.stream('camp-sand');
   const phaseA = stream.range(0, Math.PI * 2);
@@ -159,6 +160,30 @@ export function buildDesertSandGeometry(
   const cosY = Math.cos(rotY);
   const sinY = Math.sin(rotY);
 
+  const evalSandHeightOffset = (wx: number, wz: number): number => {
+    // Flat camp apron around [21.0, 52.5] and flat path corridor to canyon mouth [4.589, 28.553]
+    const dCamp = Math.hypot(wx - 21.2, wz - 52.8);
+    const dPath = distToSegment2D(
+      wx,
+      wz,
+      22.0,
+      53.0,
+      CAMP_CANYON_OPENING.centre[0],
+      CAMP_CANYON_OPENING.centre[2],
+    );
+    const campBlend = smoothstep(5.8, 12.8, dCamp);
+    const pathBlend = smoothstep(3.4, 8.2, dPath);
+    const duneMask = campBlend * pathBlend;
+
+    // Wind-carved rolling desert dunes + sculpted sand crests between camp and cliffs
+    const duneWave =
+      Math.sin(wx * 0.14 + wz * 0.1 + phaseA) * 0.72 +
+      Math.cos(wx * 0.09 - wz * 0.15 + phaseB) * 0.58 +
+      Math.sin((wx + wz) * 0.26 + phaseA * 0.5) * 0.28;
+    const ripple = Math.sin(wx * 1.6 + wz * 1.1 + phaseB) * 0.022 * duneMask;
+    return Math.max(0, (duneWave + 0.65) * 0.92) * duneMask + ripple;
+  };
+
   // Top surface plane with dune sculpting outside the flat camp & path corridor
   const plane = new THREE.PlaneGeometry(sx, sz, cfg.sandSegmentsX, cfg.sandSegmentsZ);
   plane.rotateX(-Math.PI / 2);
@@ -169,30 +194,7 @@ export function buildDesertSandGeometry(
     const lz = pos.getZ(i);
     const wx = cx + lx * cosY + lz * sinY;
     const wz = cz - lx * sinY + lz * cosY;
-
-    // Flat camp apron around [21.0, 52.5] and flat path corridor to canyon mouth [4.589, 28.553]
-    const dCamp = Math.hypot(wx - 21.0, wz - 52.5);
-    const dPath = distToSegment2D(
-      wx,
-      wz,
-      22.0,
-      53.0,
-      CAMP_CANYON_OPENING.centre[0],
-      CAMP_CANYON_OPENING.centre[2],
-    );
-    const campBlend = smoothstep(10.5, 17.5, dCamp);
-    const pathBlend = smoothstep(4.2, 9.8, dPath);
-    const duneMask = campBlend * pathBlend;
-
-    // Gentle wind-carved dunes + fine ripple micro-relief
-    const duneWave =
-      Math.sin(wx * 0.11 + wz * 0.08 + phaseA) * 0.65 +
-      Math.cos(wx * 0.07 - wz * 0.13 + phaseB) * 0.55 +
-      Math.sin((wx + wz) * 0.22 + phaseA * 0.5) * 0.25;
-    const ripple = Math.sin(wx * 1.4 + wz * 0.9 + phaseB) * 0.018 * duneMask;
-    const heightOffset = Math.max(0, (duneWave + 0.55) * 0.85) * duneMask + ripple;
-
-    pos.setY(i, heightOffset);
+    pos.setY(i, evalSandHeightOffset(wx, wz));
   }
   plane.computeVertexNormals();
 
@@ -209,27 +211,59 @@ export function buildDesertSandGeometry(
   ];
   const sand = mergeGeometryParts(sandParts);
 
-  // Scattered desert pebbles & small stones around camp apron
+  // Projected sunset ground shadow + contact AO mesh conforming to the sand surface across CAMP_SHADOW_BOUNDS
+  const shW = CAMP_SHADOW_BOUNDS.maxX - CAMP_SHADOW_BOUNDS.minX;
+  const shD = CAMP_SHADOW_BOUNDS.maxZ - CAMP_SHADOW_BOUNDS.minZ;
+  const shCx = (CAMP_SHADOW_BOUNDS.minX + CAMP_SHADOW_BOUNDS.maxX) * 0.5;
+  const shCz = (CAMP_SHADOW_BOUNDS.minZ + CAMP_SHADOW_BOUNDS.maxZ) * 0.5;
+  const shadowPlane = new THREE.PlaneGeometry(shW, shD, 12, 12);
+  shadowPlane.rotateX(-Math.PI / 2);
+  // Align UVs directly to (u=(x-minX)/shW, v=(z-minZ)/shD) matching buildCampGroundShadowMap
+  const shPos = shadowPlane.attributes.position as THREE.BufferAttribute;
+  const shUv = shadowPlane.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < shPos.count; i++) {
+    const wx = shPos.getX(i) + shCx;
+    const wz = shPos.getZ(i) + shCz;
+    shPos.setY(i, evalSandHeightOffset(wx, wz) + 0.014);
+    shUv.setXY(i, (wx - CAMP_SHADOW_BOUNDS.minX) / shW, (wz - CAMP_SHADOW_BOUNDS.minZ) / shD);
+  }
+  shadowPlane.computeVertexNormals();
+  const groundShadow = mergeGeometryParts([
+    {
+      geometry: shadowPlane,
+      matrix: makeTransform(shCx, CAMP_BOUNDS.floorLevel, shCz),
+    },
+  ]);
+
+  // Scattered desert pebbles & small stones around camp apron (denser near open crate & map table like S01)
   const pebbleStream = rng.stream('camp-pebbles');
   const pebbleParts: GeometryPart[] = [];
   for (let i = 0; i < cfg.pebbleCount; i++) {
-    const angle = pebbleStream.range(0, Math.PI * 2);
-    const radius = pebbleStream.range(2.2, 10.5);
-    const px = 21.2 + Math.cos(angle) * radius;
-    const pz = 52.8 + Math.sin(angle) * radius;
-    const rx = pebbleStream.range(0.03, 0.11);
-    const ry = rx * pebbleStream.range(0.35, 0.62);
-    const rz = rx * pebbleStream.range(0.7, 1.25);
+    let px: number;
+    let pz: number;
+    if (i < Math.floor(cfg.pebbleCount * 0.45)) {
+      // Foreground cluster near open crate [22.2, 54.4] and map table [24.0, 52.5]
+      px = pebbleStream.range(20.6, 25.2);
+      pz = pebbleStream.range(51.4, 55.6);
+    } else {
+      const angle = pebbleStream.range(0, Math.PI * 2);
+      const radius = pebbleStream.range(2.0, 11.5);
+      px = 21.0 + Math.cos(angle) * radius;
+      pz = 52.5 + Math.sin(angle) * radius;
+    }
+    const rx = pebbleStream.range(0.02, 0.085);
+    const ry = rx * pebbleStream.range(0.32, 0.58);
+    const rz = rx * pebbleStream.range(0.7, 1.3);
     const yaw = pebbleStream.range(0, Math.PI * 2);
 
     pebbleParts.push({
       geometry: new THREE.DodecahedronGeometry(1, 0),
-      matrix: makeTransform(px, CAMP_BOUNDS.floorLevel + ry * 0.35, pz, 0, yaw, 0, rx, ry, rz),
+      matrix: makeTransform(px, CAMP_BOUNDS.floorLevel + ry * 0.3, pz, 0, yaw, 0, rx, ry, rz),
     });
   }
   const pebbles = mergeGeometryParts(pebbleParts);
 
-  return { sand, pebbles };
+  return { sand, groundShadow, pebbles };
 }
 
 /**
@@ -931,28 +965,30 @@ export function buildDesertHazeGeometry(
 ): {
   hazeRibbons: THREE.BufferGeometry;
   dustMotes: THREE.BufferGeometry;
+  sunsetSky: THREE.BufferGeometry;
+  sunbeams: THREE.BufferGeometry;
 } {
   const cfg = CAMP_TIER_CONFIG[tier];
   const stream = rng.stream('camp-haze');
 
-  // Soft low translucent sand-drift wisps kept out in the distant canyon approach (never intersecting camp tent/crates)
+  // Soft low translucent sand-drift wisps blowing across mid-ground dunes (never obscuring foreground props)
   const ribbonParts: GeometryPart[] = [];
   for (let i = 0; i < cfg.hazeRibbonCount; i++) {
-    const len = stream.range(4.0, 7.5);
-    const height = stream.range(0.45, 0.85);
-    const ribbon = new THREE.PlaneGeometry(len, height, 8, 2);
+    const len = stream.range(6.2, 9.8);
+    const height = stream.range(0.75, 1.45);
+    const ribbon = new THREE.PlaneGeometry(len, height, 6, 2);
     const rp = ribbon.attributes.position as THREE.BufferAttribute;
-    const curve = stream.range(0.25, 0.65);
+    const curve = stream.range(0.18, 0.45);
     for (let v = 0; v < rp.count; v++) {
       const x = rp.getX(v);
       rp.setZ(v, Math.sin((x / len) * Math.PI * 2) * curve);
     }
     ribbon.computeVertexNormals();
 
-    const rx = stream.range(2.0, 14.0);
-    const ry = CAMP_BOUNDS.floorLevel + height * 0.55 + stream.range(0.05, 0.35);
-    const rz = stream.range(27.0, 35.0);
-    const yaw = stream.range(-0.35, 0.45);
+    const rx = stream.range(9.0, 21.0);
+    const ry = CAMP_BOUNDS.floorLevel + height * 0.45 + stream.range(0.08, 0.45);
+    const rz = stream.range(34.5, 46.5);
+    const yaw = 35 * DEG2RAD + stream.range(-0.25, 0.25);
 
     ribbonParts.push({
       geometry: ribbon,
@@ -964,17 +1000,45 @@ export function buildDesertHazeGeometry(
   const moteParts: GeometryPart[] = [];
   for (let i = 0; i < cfg.dustMoteCount; i++) {
     const mx = stream.range(13.5, 29.5);
-    const my = CAMP_BOUNDS.floorLevel + stream.range(0.2, 2.4);
-    const mz = stream.range(42.0, 58.5);
-    const r = stream.range(0.006, 0.013);
+    const my = CAMP_BOUNDS.floorLevel + stream.range(0.25, 2.2);
+    const mz = stream.range(42.0, 56.5);
+    const r = stream.range(0.0035, 0.0075);
     moteParts.push({
       geometry: new THREE.OctahedronGeometry(r, 0),
       matrix: makeTransform(mx, my, mz),
     });
   }
 
+  // Curved golden sunset sky backdrop behind and above the canyon cliffs (visible above cliffs & through gap)
+  const skyArc = new THREE.CylinderGeometry(86, 86, 52, 24, 1, true, Math.PI * 0.62, Math.PI * 0.85);
+  // Invert inward so inside face renders cleanly from the camp
+  skyArc.scale(-1, 1, 1);
+  const sunsetSky = mergeGeometryParts([
+    {
+      geometry: skyArc,
+      matrix: makeTransform(18.0, 18.0, 52.0, 0, 0, 0),
+    },
+  ]);
+
+  // Diagonal volumetric sunset sunbeam shafts fanning down-left from upper-right sky across the camp (S01)
+  const beamParts: GeometryPart[] = [];
+  const beamConfigs: Array<{ x: number; y: number; z: number; w: number; h: number; rz: number; ry: number }> = [
+    { x: 24.8, y: 4.8, z: 36.5, w: 3.4, h: 15.5, rz: 0.52, ry: 0.62 },
+    { x: 26.6, y: 3.4, z: 40.5, w: 2.8, h: 14.0, rz: 0.72, ry: 0.56 },
+    { x: 23.0, y: 5.5, z: 33.8, w: 3.8, h: 16.5, rz: 0.36, ry: 0.66 },
+  ];
+  for (const b of beamConfigs) {
+    beamParts.push({
+      geometry: new THREE.PlaneGeometry(b.w, b.h, 1, 1),
+      matrix: makeTransform(b.x, b.y, b.z, 0, b.ry, b.rz),
+    });
+  }
+  const sunbeams = mergeGeometryParts(beamParts);
+
   return {
     hazeRibbons: mergeGeometryParts(ribbonParts),
     dustMotes: mergeGeometryParts(moteParts),
+    sunsetSky,
+    sunbeams,
   };
 }
