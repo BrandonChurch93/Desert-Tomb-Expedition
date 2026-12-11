@@ -1,0 +1,36 @@
+{
+  "unit": "camp",
+  "branch": "quality3/camp",
+  "commit": "4cc7265847f5cbf331d5f96d75379103975d89b1",
+  "shortCommit": "4cc72658",
+  "rejudgeNumber": 108,
+  "timestamp": "2026-12-11 03:14 PM MST",
+  "score": 9.7,
+  "previousScore": 9.6,
+  "previousCommit": "be315621",
+  "delta": 0.1,
+  "gateStatus": "PASS",
+  "baselineCommit": "242c116b",
+  "frameTime": {
+    "camp.test": {
+      "protocol": "3-leg 30-draw A/B/A",
+      "baseA1_ms": 639.2,
+      "trialB_ms": 610.4,
+      "baseA2_ms": 631.4,
+      "baseMean_ms": 635.30,
+      "baseSpreadPct": 1.23,
+      "deltaPct": -3.92,
+      "drawCalls": 73,
+      "baseDrawCalls": 76,
+      "triangles": 102094,
+      "baseTriangles": 109299,
+      "pass": true
+    }
+  },
+  "sheetPath": "judging/q3/sheets/camp-4cc72658-sheet.jpg",
+  "topThreeGaps": [
+    "Canyon mouth left-side talus boulders in camp-back-rough read slightly evenly sized/spaced in a neat row; varying burial depth, angularity, and adding smaller scree chips would break up the alignment.",
+    "Upper sandstone faces of the near canyon cliffs in camp-back-rough read slightly soft after grid removal; fine desert-varnish vertical streaks or crisp micro-strata ledges would restore rock sharpness cleanly.",
+    "Expedition table parchment map/scrolls read slightly bright/smooth, and the two metal canteens beside the crates could use dusty base wear and warmer metallic highlight variation."
+  ]
+}
