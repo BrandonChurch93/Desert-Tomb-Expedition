@@ -184,6 +184,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
   uniform float uLengthFalloff;
   uniform float uEndFeather;
   uniform float uStreakStrength;
+  uniform float uEndFlare;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vWorld;
@@ -209,11 +210,16 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float ndv = clamp(abs(dot(normalize(vNormalView), normalize(vViewDir))), 0.0, 1.0);
     // Single-pass dual-profile silhouette: soft feathered outer halo + bright inner sunlit core
     float outerRim = pow(ndv, uRimPower);
-    float coreRim = pow(ndv, uRimPower * 2.2) * 0.90;
-    float rim = (outerRim + coreRim) * smoothstep(0.0, 0.36, ndv);
-    if (rim * uOpacity < 0.002) discard;
+    float coreRim = pow(ndv, uRimPower * 2.1) * 0.62;
+    float rim = (outerRim + coreRim) * smoothstep(0.0, 0.54, ndv);
+    // Optional warm bloom flare at the beam endpoints where horizontal rays strike each mirror face
+    float endZone = exp(-vUv.y * 10.0) + exp(-(1.0 - vUv.y) * 10.0);
+    float endCap = smoothstep(0.0, 0.012, vUv.y) * smoothstep(1.0, 0.988, vUv.y);
+    float flareRim = pow(ndv, max(1.05, uRimPower * 0.36)) * smoothstep(0.0, 0.20, ndv);
+    float flare = endZone * endCap * flareRim * uEndFlare;
+    if ((rim + flare) * uOpacity < 0.002) discard;
     // Slow dust drifting through the light plus subtle god-ray striations along the shaft
-    float dust = 0.74 + 0.50 * vnoise2(vec2((vWorld.x + vWorld.z) * 1.15 + uTime * 0.025, vWorld.y * 0.85 - uTime * 0.045));
+    float dust = 0.76 + 0.46 * vnoise2(vec2((vWorld.x + vWorld.z) * 1.15 + uTime * 0.025, vWorld.y * 0.85 - uTime * 0.045));
     float streakWave = 0.5 + 0.5 * sin(vUv.x * 37.6991 + 0.6 * sin(vUv.x * 18.8495));
     float streaks = mix(1.0, 0.78 + 0.44 * streakWave, uStreakStrength);
     // Height falloff (roof shaft) + along-cylinder UV falloff (vUv.y = 0 at origin -> 1 at target)
@@ -221,10 +227,14 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float alongLen = mix(1.0, 1.0 - uLengthFalloff, smoothstep(0.0, 1.0, vUv.y));
     float endSoft = smoothstep(0.0, max(0.001, uEndFeather), vUv.y)
       * smoothstep(1.0, 1.0 - max(0.001, uEndFeather * 1.4), vUv.y);
-    float alpha = rim * dust * streaks * alongY * alongLen * endSoft * uOpacity;
+    float baseAlpha = rim * dust * streaks * alongY * alongLen * endSoft * uOpacity;
+    float flareAlpha = flare * uOpacity * 0.95;
+    float alpha = baseAlpha + flareAlpha;
     if (alpha < 0.002) discard;
-    // Slightly warmer golden tint toward the feathered outer edge, brighter sunlit core
+    // Slightly warmer golden tint toward the feathered outer edge, brighter sunlit core, warm amber mirror-bounce flare
     vec3 col = mix(uColor * vec3(1.04, 0.88, 0.68), uColor, smoothstep(0.15, 0.85, rim));
+    vec3 flareCol = uColor * vec3(1.18, 0.92, 0.58);
+    col = mix(col, flareCol, clamp(flareAlpha / max(alpha, 0.001), 0.0, 1.0));
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -245,6 +255,8 @@ export interface ShaftOptions {
   readonly endFeather?: number;
   /** Subtle angular god-ray striation strength (0..1). */
   readonly streakStrength?: number;
+  /** Subtle warm bloom flare intensity at beam endpoints (mirror-bounce contact points). */
+  readonly endFlare?: number;
 }
 
 export function createShaftMaterial(o: ShaftOptions): THREE.ShaderMaterial {
@@ -263,6 +275,7 @@ export function createShaftMaterial(o: ShaftOptions): THREE.ShaderMaterial {
       uLengthFalloff: { value: o.lengthFalloff ?? 0.0 },
       uEndFeather: { value: o.endFeather ?? 0.04 },
       uStreakStrength: { value: o.streakStrength ?? 0.0 },
+      uEndFlare: { value: o.endFlare ?? 0.0 },
     },
     transparent: true,
     depthWrite: false,

@@ -253,16 +253,18 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       #ifdef USE_MAP
         vec2 mPos = (vMapUv - vec2(0.5)) * 2.0;
         float mRad = clamp(length(mPos), 0.0, 1.0);
-        // Slightly off-center reflected beam core for natural directional light catch
+        // Slightly off-center reflected beam core + warm golden bounce bloom where the horizontal beam strikes
         float mCoreDist = length((mPos - vec2(0.04, 0.06)) * vec2(1.02, 0.95));
-        float mHotspot = exp(-mCoreDist * mCoreDist * 1.55);
-        float mRimShadow = smoothstep(1.0, 0.42, mRad);
+        float mHotspot = exp(-mCoreDist * mCoreDist * 2.45);
+        float mHalo = exp(-mCoreDist * mCoreDist * 0.85);
+        float mRimShadow = smoothstep(1.0, 0.40, mRad);
         // Subtle burnished bronze texture variation from the hammered map
         float mGrain = 0.92 + 0.16 * dot(diffuseColor.rgb, vec3(0.333));
         float mView = 0.72 + 0.28 * pow(clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 0.50);
-        // Blazing white-gold solar core shifting into warm burnished gold toward the bezel rim
-        vec3 mTint = mix(vec3(0.92, 0.68, 0.30), vec3(1.28, 1.22, 1.04), mHotspot);
-        float mFalloff = (0.30 + 0.70 * mHotspot) * (0.42 + 0.58 * mRimShadow) * mGrain * mView;
+        // Blazing white-gold solar strike core surrounded by a warm amber-gold bloom halo
+        vec3 mTint = mix(vec3(0.95, 0.68, 0.28), vec3(1.18, 0.96, 0.60), mHalo);
+        mTint = mix(mTint, vec3(1.42, 1.32, 1.08), mHotspot);
+        float mFalloff = (0.28 + 0.36 * mHalo + 0.56 * mHotspot) * (0.44 + 0.56 * mRimShadow) * mGrain * mView;
         totalEmissiveRadiance *= mTint * mFalloff;
       #else
         float mirrorFace = abs(dot(normalize(normal), normalize(vViewPosition)));
@@ -466,31 +468,32 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     tongues: 4.2,
   });
 
-  // Light in dusty air: soft feathered rim, natural falloff along length, subtle god-ray striations (single-pass FrontSide)
+  // Light in dusty air: airy feathered upper rim near ceiling oculus, natural falloff along length, subtle god-ray striations
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
     color: 0xffe6b2,
-    opacity: 0.58,
-    rimPower: 2.4,
+    opacity: 0.42,
+    rimPower: 3.35,
     fadeLowY: -3.2,
     fadeHighY: 5.3,
-    lowLevel: 0.34,
-    lengthFalloff: 0.30,
-    endFeather: 0.06,
-    streakStrength: 0.20,
+    lowLevel: 0.46,
+    lengthFalloff: 0.20,
+    endFeather: 0.14,
+    streakStrength: 0.26,
   });
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
     color: 0xffe292,
-    opacity: 0.42,
+    opacity: 0.44,
     rimPower: 3.5,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
-    lengthFalloff: 0.22,
-    endFeather: 0.06,
+    lengthFalloff: 0.20,
+    endFeather: 0.03,
     streakStrength: 0.14,
+    endFlare: 1.75,
   });
 
   const dustMote = softenMoteMaterial(
