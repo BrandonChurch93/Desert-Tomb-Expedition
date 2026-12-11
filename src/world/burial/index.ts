@@ -225,18 +225,31 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   const sarcophagusRevealLight = new THREE.PointLight(0xd8e2f8, 0, 2.4, 2.0);
   sarcophagusRevealLight.name = 'burial_sarcophagus_reveal_key';
   sarcophagusRevealLight.position.set(-0.18, -1.86, -110.90);
+  sarcophagusRevealLight.visible = false;
   group.add(sarcophagusRevealLight);
+
+  let lidSlideFrac = 0;
+  const syncSarcophagusInteriorVisibility = (): void => {
+    const open = lidSlideFrac > 0.001;
+    sarcophagusRevealLight.visible = open;
+    sarcophagusRevealLight.intensity = lidSlideFrac * 1.85;
+    const adornments = group.getObjectByName('burial_mummy_garlands_and_beads');
+    if (adornments) adornments.visible = open;
+    const neck = group.getObjectByName('burial_mask_gold_neck');
+    if (neck) neck.visible = open;
+  };
 
   /** Slides the heavy granite sarcophagus lid horizontally along +x (never falls). */
   const setLidSlide = (frac: number): void => {
     const clamped = Math.max(0, Math.min(1, frac));
+    lidSlideFrac = clamped;
     built.sarcophagusLid.position.set(
       BURIAL_SARCOPHAGUS.lidRestCentre[0] + clamped * BURIAL_SARCOPHAGUS.lidMaxSlideX,
       BURIAL_SARCOPHAGUS.lidRestCentre[1],
       BURIAL_SARCOPHAGUS.lidRestCentre[2],
     );
     built.sarcophagusLid.rotation.set(0, 0, 0);
-    sarcophagusRevealLight.intensity = clamped * 1.85;
+    syncSarcophagusInteriorVisibility();
   };
 
   /** Detaches/hides the resting hero gold burial mask when picked up by the walker. */
@@ -307,6 +320,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               return null;
             }
             loadedMask = loaded;
+            syncSarcophagusInteriorVisibility();
             return loaded;
           })
           .catch((err) => {
@@ -327,6 +341,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               return null;
             }
             loadedMummy = loaded;
+            syncSarcophagusInteriorVisibility();
             return loaded;
           })
           .catch((err) => {

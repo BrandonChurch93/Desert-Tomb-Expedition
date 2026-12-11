@@ -150,13 +150,12 @@ const HAZE_FRAG = /* glsl */ `
     float fall = 1.0 - smoothstep(0.15, 0.92, r);
     float w1 = sin(c.x * 3.4 + uPhase * 0.11) * cos(c.y * 2.7 - uPhase * 0.07);
     float w2 = sin((c.x * 6.1 - c.y * 4.8) + uPhase * 0.08) * 0.55;
-    float w3 = cos((c.x * 11.3 + c.y * 9.7) - uPhase * 0.05) * 0.28;
-    float billow = clamp(0.66 + 0.22 * w1 + 0.16 * w2 + 0.10 * w3, 0.25, 1.25);
+    float billow = clamp(0.68 + 0.24 * w1 + 0.16 * w2, 0.25, 1.22);
     // Cool moonlit blue-silver glow at the central vault zenith fading to deep smoky slate blue
     float zenith = 1.0 - smoothstep(0.0, 0.72, r);
     vec3 moonCol = mix(uColor, vec3(0.46, 0.62, 0.84), zenith * 0.72);
     float alpha = fall * fall * billow * uStrength;
-    if (alpha < 0.003) discard;
+    if (alpha < 0.005) discard;
     gl_FragColor = vec4(moonCol, alpha);
   }
 `;
@@ -164,33 +163,29 @@ const HAZE_FRAG = /* glsl */ `
 const SMOKE_VEIL_FRAG = /* glsl */ `
   uniform float uPhase;
   uniform float uStrength;
-  uniform float uSeed;
   varying vec2 vUv;
   void main() {
     vec2 c = (vUv - 0.5) * 2.0;
-    float r = length(c);
-    float edgeX = 1.0 - smoothstep(0.05, 0.68, abs(c.x));
-    float edgeY = smoothstep(0.06, 0.32, vUv.y) * (1.0 - smoothstep(0.72, 0.96, vUv.y));
-    float fall = (1.0 - smoothstep(0.15, 0.92, r * 0.92)) * edgeX * edgeY;
+    float edgeX = 1.0 - smoothstep(0.10, 0.88, abs(c.x));
+    float edgeY = smoothstep(0.04, 0.28, vUv.y) * (1.0 - smoothstep(0.74, 0.98, vUv.y));
+    float fall = edgeX * edgeY;
+    if (fall < 0.005) discard;
 
-    float t = uPhase * 0.18 + uSeed;
-    vec2 p = vec2(vUv.x * 4.2, vUv.y * 2.8 - t * 0.45);
-    float n1 = sin(p.x * 1.9 + cos(p.y * 2.3 + uSeed)) * cos(p.y * 1.7 - sin(p.x * 1.3));
-    float n2 = sin(p.x * 4.1 - p.y * 3.6 + t * 0.7) * 0.5;
-    float n3 = cos(p.x * 7.8 + p.y * 6.2 - t * 0.5) * 0.25;
-    float wisp = clamp(0.56 + 0.26 * n1 + 0.18 * n2 + 0.12 * n3, 0.12, 1.15);
+    float t = uPhase * 0.16;
+    float px = vUv.x * 5.2;
+    float py = vUv.y * 3.4 - t * 0.4;
+    float n1 = sin(px * 1.6 + cos(py * 2.1)) * cos(py * 1.5);
+    float n2 = sin(px * 3.5 - py * 2.9 + t * 0.5) * 0.45;
+    float billow = clamp(0.62 + 0.28 * n1 + 0.18 * n2, 0.15, 1.18);
 
-    // Warm golden fire smoke rising at bottom, cool smoky blue moonbeam haze in the upper vault (S10)
-    float upper = smoothstep(0.28, 0.76, vUv.y);
-    float centerBeam = exp(-c.x * c.x * 2.2) * smoothstep(0.35, 0.95, vUv.y);
-    vec3 warmSmoke = vec3(0.58, 0.34, 0.14);
-    vec3 coolSmoke = vec3(0.26, 0.38, 0.56);
-    vec3 moonBeam = vec3(0.56, 0.70, 0.88);
-    vec3 col = mix(warmSmoke, coolSmoke, upper);
-    col = mix(col, moonBeam, centerBeam * 0.62);
+    // Warm firelit amber smoke rising from the rear trench into thick luminous blue-white clouds under the vault (S10)
+    float upper = smoothstep(0.22, 0.68, vUv.y);
+    float centerGlow = (1.0 - smoothstep(0.0, 0.78, abs(c.x))) * smoothstep(0.32, 0.92, vUv.y);
+    vec3 col = mix(vec3(0.64, 0.38, 0.16), vec3(0.38, 0.52, 0.72), upper);
+    col = mix(col, vec3(0.72, 0.82, 0.94), centerGlow * 0.58);
 
-    float alpha = fall * wisp * uStrength * (0.68 + 0.55 * centerBeam);
-    if (alpha < 0.003) discard;
+    float alpha = fall * billow * uStrength * (0.75 + 0.55 * centerGlow);
+    if (alpha < 0.005) discard;
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -310,7 +305,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
       },
       transparent: true,
       depthWrite: false,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
     });
     hazeMaterials.push(mat);
     const mesh = new THREE.Mesh(hazeGeometry, mat);
@@ -321,34 +316,26 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     group.add(mesh);
   }
 
-  // Rising smoke veils & moonbeam mist across the upper chamber (S10 smoky blue vault atmosphere)
-  const veilGeometry = new THREE.PlaneGeometry(4.4, 2.75);
-  const veilSpecs = [
-    { z: -111.65, y: -0.92, strength: 0.36, seed: 1.3 },
-    { z: -109.75, y: -0.72, strength: 0.28, seed: 3.7 },
-  ];
-  const veilMaterials: THREE.ShaderMaterial[] = [];
-  for (const spec of veilSpecs) {
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: HAZE_VERT,
-      fragmentShader: SMOKE_VEIL_FRAG,
-      uniforms: {
-        uPhase: { value: 0 },
-        uStrength: { value: spec.strength },
-        uSeed: { value: spec.seed },
-      },
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
-    veilMaterials.push(mat);
-    const mesh = new THREE.Mesh(veilGeometry, mat);
-    mesh.name = 'burial_chamber_smoke_veil';
-    mesh.position.set(0, spec.y, spec.z);
-    mesh.renderOrder = 5;
-    mesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-    group.add(mesh);
-  }
+  // Single rising billowing smoke cloud veil in the upper rear vault (S10 smoky blue-white clouds, minimal overdraw)
+  const veilGeometry = new THREE.PlaneGeometry(3.2, 1.5);
+  const veilMat = new THREE.ShaderMaterial({
+    vertexShader: HAZE_VERT,
+    fragmentShader: SMOKE_VEIL_FRAG,
+    uniforms: {
+      uPhase: { value: 0 },
+      uStrength: { value: 0.46 },
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.FrontSide,
+  });
+  const veilMaterials: THREE.ShaderMaterial[] = [veilMat];
+  const veilMesh = new THREE.Mesh(veilGeometry, veilMat);
+  veilMesh.name = 'burial_chamber_smoke_veil';
+  veilMesh.position.set(0, -0.56, -111.55);
+  veilMesh.renderOrder = 5;
+  veilMesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+  group.add(veilMesh);
 
   let lit = true;
   return {

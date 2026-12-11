@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { isPartStandIn, resolveObjectPartId } from '../../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const BURIAL_CHAMBER_BASE_URL = '/assets/burial/chamber';
 
@@ -225,15 +226,23 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
     triangles += def.triangles;
   }
 
-  let moonZenith: THREE.PointLight | null = null;
+  let vaultMatRef: THREE.MeshLambertMaterial | null = null;
   const setFiresLit = (lit: boolean, flicker = 1): void => {
     const v = burialLightIntensity(manifest.light.scale, lit, flicker);
     for (const m of materials.values()) m.lightMapIntensity = v;
-    if (moonZenith) moonZenith.intensity = lit ? 8.0 : 0;
+    const starMat = materials.get('burial_star');
+    if (starMat) {
+      starMat.emissive.setHex(lit ? 0x3b65b4 : 0x000000);
+      starMat.emissiveIntensity = lit ? 0.52 : 0;
+    }
+    if (vaultMatRef) {
+      vaultMatRef.emissive.setHex(lit ? 0x3b65b4 : 0x000000);
+      vaultMatRef.emissiveIntensity = lit ? 0.48 : 0;
+    }
   };
   setFiresLit(options.lit ?? false);
 
-  // Flanking hammered-gold rayed sun disks on the left and right walls (S10)
+  // Flanking hammered-gold rayed sun disks on the left and right walls (S10), merged into 1 draw call
   const goldBase = materials.get('burial_gold');
   if (goldBase) {
     const diskMat = new THREE.MeshStandardMaterial({
@@ -250,76 +259,83 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
     });
     disposables.push(diskMat);
 
-    const domeGeo = new THREE.SphereGeometry(0.24, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5);
-    domeGeo.rotateX(Math.PI / 2);
-    domeGeo.scale(1, 1, 0.34);
-    const outerRingGeo = new THREE.TorusGeometry(0.255, 0.024, 12, 32);
-    const innerRingGeo = new THREE.TorusGeometry(0.215, 0.012, 10, 28);
-    const backPlateGeo = new THREE.CylinderGeometry(0.275, 0.29, 0.022, 28);
-    backPlateGeo.rotateX(Math.PI / 2);
-    const rayLongGeo = new THREE.ConeGeometry(0.032, 0.40, 4);
-    rayLongGeo.scale(1, 1, 0.35);
-    const rayShortGeo = new THREE.ConeGeometry(0.026, 0.28, 4);
-    rayShortGeo.scale(1, 1, 0.35);
-    disposables.push(domeGeo, outerRingGeo, innerRingGeo, backPlateGeo, rayLongGeo, rayShortGeo);
+    const domeTemplate = new THREE.SphereGeometry(0.24, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5);
+    domeTemplate.rotateX(Math.PI / 2);
+    domeTemplate.scale(1, 1, 0.34);
+    const outerRingTemplate = new THREE.TorusGeometry(0.255, 0.024, 10, 24);
+    const innerRingTemplate = new THREE.TorusGeometry(0.215, 0.012, 8, 22);
+    const backPlateTemplate = new THREE.CylinderGeometry(0.275, 0.29, 0.022, 22);
+    backPlateTemplate.rotateX(Math.PI / 2);
+    const rayLongTemplate = new THREE.ConeGeometry(0.032, 0.40, 4);
+    rayLongTemplate.scale(1, 1, 0.35);
+    const rayShortTemplate = new THREE.ConeGeometry(0.026, 0.28, 4);
+    rayShortTemplate.scale(1, 1, 0.35);
+
+    const diskGeos: THREE.BufferGeometry[] = [];
+    const tmpObj = new THREE.Object3D();
+    const pushPart = (tpl: THREE.BufferGeometry, side: -1 | 1, lx: number, ly: number, lz: number, rz = 0) => {
+      const g = tpl.index ? tpl.toNonIndexed() : tpl.clone();
+      tmpObj.position.set(lx, ly, lz);
+      tmpObj.rotation.set(0, 0, rz);
+      tmpObj.scale.set(1, 1, 1);
+      tmpObj.updateMatrix();
+      g.applyMatrix4(tmpObj.matrix);
+      // Transform from disk-local into chamber world space
+      tmpObj.position.set(side * 3.035, -1.68, -110.65);
+      tmpObj.rotation.set(0, side < 0 ? Math.PI / 2 : -Math.PI / 2, 0);
+      tmpObj.updateMatrix();
+      g.applyMatrix4(tmpObj.matrix);
+      diskGeos.push(g);
+    };
 
     for (const side of [-1, 1] as const) {
-      const diskGroup = new THREE.Group();
-      diskGroup.name = side < 0 ? 'burial_sun_disk_left' : 'burial_sun_disk_right';
-      diskGroup.position.set(side * 3.035, -1.68, -110.65);
-      diskGroup.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
-      diskGroup.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-
-      const plate = new THREE.Mesh(backPlateGeo, diskMat);
-      plate.position.z = 0.011;
-      diskGroup.add(plate);
-
-      const dome = new THREE.Mesh(domeGeo, diskMat);
-      dome.position.z = 0.016;
-      diskGroup.add(dome);
-
-      const outerRing = new THREE.Mesh(outerRingGeo, diskMat);
-      outerRing.position.z = 0.028;
-      diskGroup.add(outerRing);
-
-      const innerRing = new THREE.Mesh(innerRingGeo, diskMat);
-      innerRing.position.z = 0.036;
-      diskGroup.add(innerRing);
-
+      pushPart(backPlateTemplate, side, 0, 0, 0.011);
+      pushPart(domeTemplate, side, 0, 0, 0.016);
+      pushPart(outerRingTemplate, side, 0, 0, 0.028);
+      pushPart(innerRingTemplate, side, 0, 0, 0.036);
       const rayCount = 28;
       for (let i = 0; i < rayCount; i++) {
         const ang = (i / rayCount) * Math.PI * 2;
         const isLong = i % 2 === 0;
         const len = isLong ? 0.40 : 0.28;
-        const ray = new THREE.Mesh(isLong ? rayLongGeo : rayShortGeo, diskMat);
         const rMid = 0.26 + len * 0.46;
-        ray.position.set(Math.cos(ang) * rMid, Math.sin(ang) * rMid, 0.02);
-        ray.rotation.z = ang - Math.PI / 2;
-        diskGroup.add(ray);
+        pushPart(isLong ? rayLongTemplate : rayShortTemplate, side, Math.cos(ang) * rMid, Math.sin(ang) * rMid, 0.02, ang - Math.PI / 2);
       }
-      group.add(diskGroup);
+    }
+    domeTemplate.dispose();
+    outerRingTemplate.dispose();
+    innerRingTemplate.dispose();
+    backPlateTemplate.dispose();
+    rayLongTemplate.dispose();
+    rayShortTemplate.dispose();
+
+    const mergedDisks = mergeGeometries(diskGeos, false);
+    for (const g of diskGeos) g.dispose();
+    if (mergedDisks) {
+      disposables.push(mergedDisks);
+      const diskMesh = new THREE.Mesh(mergedDisks, diskMat);
+      diskMesh.name = 'burial_side_sun_disks';
+      diskMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+      group.add(diskMesh);
     }
   }
 
-  // Vaulted blue starry ceiling coves + cool moonlit zenith glow (S10)
+  // Vaulted blue starry ceiling coves (S10), merged into 1 draw call; cool zenith glow baked into emissive (0 extra lights)
   const starBase = materials.get('burial_star');
   if (starBase) {
-    const vaultMat = new THREE.MeshStandardMaterial({
+    const vaultMat = new THREE.MeshLambertMaterial({
       name: 'burial_star_vault_cove',
       color: new THREE.Color(0x6c92c8),
       map: starBase.map,
-      normalMap: starBase.normalMap,
-      roughnessMap: starBase.roughnessMap,
-      roughness: 0.9,
-      metalness: 0.04,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
     });
+    vaultMatRef = vaultMat;
     disposables.push(vaultMat);
 
-    // Gently curved barrel-vault corner coves hugging the upper side edges (x = ±3.10 -> ±1.55, y = -0.18 -> +0.69)
-    const segs = 12;
+    const segs = 10;
     const zMin = -112.46;
     const zMax = -105.04;
+    const coveGeos: THREE.BufferGeometry[] = [];
     for (const side of [-1, 1] as const) {
       const positions: number[] = [];
       const uvs: number[] = [];
@@ -338,9 +354,9 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
         const c = a + 2;
         const d = a + 3;
         if (side < 0) {
-          indices.push(a, b, c, b, d, c);
-        } else {
           indices.push(a, c, b, b, c, d);
+        } else {
+          indices.push(a, b, c, b, d, c);
         }
       }
       const coveGeo = new THREE.BufferGeometry();
@@ -348,18 +364,18 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       coveGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
       coveGeo.setIndex(indices);
       coveGeo.computeVertexNormals();
-      disposables.push(coveGeo);
-
-      const coveMesh = new THREE.Mesh(coveGeo, vaultMat);
-      coveMesh.name = side < 0 ? 'burial_vault_cove_left' : 'burial_vault_cove_right';
+      coveGeos.push(coveGeo);
+    }
+    const mergedCoves = mergeGeometries(coveGeos, false);
+    for (const g of coveGeos) g.dispose();
+    if (mergedCoves) {
+      disposables.push(mergedCoves);
+      const coveMesh = new THREE.Mesh(mergedCoves, vaultMat);
+      coveMesh.name = 'burial_vault_coves';
       coveMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
       group.add(coveMesh);
     }
-
-    // Single cool moonlight zenith light so the navy-blue starry ceiling and star frieze glow like S10 with minimal cost
-    moonZenith = new THREE.PointLight(0x6ea8f8, (options.lit ?? false) ? 8.0 : 0, 11.0, 1.45);
-    moonZenith.position.set(0, 0.36, -109.4);
-    group.add(moonZenith);
+    setFiresLit(options.lit ?? false);
   }
 
   return {
