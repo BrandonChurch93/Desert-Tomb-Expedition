@@ -249,7 +249,7 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
     // Brazier ember glow tracks brazier lit state
     const brazierLit = firesLit[0];
     if (brazierLit) {
-      const emberPulse = 0.42 + 0.14 * smoothNoise(seed, FLICKER_STREAM_PRIMARY, 99, t * 3.1);
+      const emberPulse = 1.48 + 0.28 * smoothNoise(seed, FLICKER_STREAM_PRIMARY, 99, t * 3.1);
       materials.emberBed.emissiveIntensity = emberPulse;
     } else {
       materials.emberBed.emissiveIntensity = 0;

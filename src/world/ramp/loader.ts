@@ -1236,13 +1236,15 @@ function createRampDepthHaze(): {
   disposables: Array<{ dispose(): void }>;
 } {
   const disposables: Array<{ dispose(): void }> = [];
-  const size = 128;
-  const data = new Uint8Array(size * size * 4);
+  const halfW = 128;
+  const width = halfW * 2; // 2-panel atlas: left = far-corridor depth haze, right = rising brazier smoke wisp (0 extra draw calls)
+  const height = 128;
+  const data = new Uint8Array(width * height * 4);
 
-  for (let y = 0; y < size; y++) {
-    const v = y / (size - 1); // 0 = bottom (floor), 1 = top (ceiling)
-    for (let x = 0; x < size; x++) {
-      const u = x / (size - 1);
+  for (let y = 0; y < height; y++) {
+    const v = y / (height - 1); // 0 = bottom (floor), 1 = top (ceiling)
+    for (let x = 0; x < halfW; x++) {
+      const u = x / (halfW - 1);
       const dx = (u - 0.5) * 2.0; // -1..1
       // Soft horizontal taper near walls so no plane edge is visible
       const horiz = Math.max(0, 1.0 - Math.pow(Math.abs(dx), 3.4) * 0.30);
@@ -1263,15 +1265,39 @@ function createRampDepthHaze(): {
       const midWindow = Math.exp(-Math.pow((v - 0.46) / 0.24, 2)) * (1.0 - Math.abs(dx) * 0.55);
       const alpha = horiz * Math.max(0.32, Math.min(0.92, 0.52 + 0.34 * floorMist + 0.32 * upperDark + 0.16 * colShadow - 0.24 * midWindow));
 
-      const idx = (y * size + x) * 4;
+      const idx = (y * width + x) * 4;
       data[idx] = Math.round(r);
       data[idx + 1] = Math.round(g);
       data[idx + 2] = Math.round(b);
       data[idx + 3] = Math.max(0, Math.min(255, Math.round(alpha * 255)));
+
+      // Right half (x + halfW): delicate curling rising smoke & heat-haze wisps above the foreground brazier flame
+      const edgeU = Math.sin(u * Math.PI);
+      const edgeV = Math.pow(Math.sin(v * Math.PI), 0.75) * (1.0 - 0.32 * v);
+      // Primary curling S-ribbon drifting gently left with the tomb draft + secondary finer curl
+      const c1 = 0.52 - 0.12 * v + 0.10 * Math.sin(v * Math.PI * 2.3 + 0.4);
+      const c2 = 0.46 - 0.06 * v - 0.12 * Math.sin(v * Math.PI * 1.9 + 1.6);
+      const w1 = 0.10 + 0.11 * v;
+      const w2 = 0.075 + 0.095 * v;
+      const strand1 = Math.exp(-Math.pow((u - c1) / w1, 2));
+      const strand2 = Math.exp(-Math.pow((u - c2) / w2, 2)) * 0.68;
+      // Subtle billowing density modulation along the rise
+      const billow = 0.76 + 0.24 * Math.sin(v * Math.PI * 5.2 + u * 5.0);
+      const wispAlpha = Math.max(0, Math.min(1, (strand1 + strand2) * billow * edgeU * edgeV));
+      // Warm firelit soot-umber smoke fading to soft charcoal-grey wisps higher up (reads cleanly against bright sandstone wall)
+      const warmLow = Math.max(0, 1.0 - v * 1.4);
+      const sr = 108 + 52 * warmLow;
+      const sg = 94 + 34 * warmLow;
+      const sb = 82 + 12 * warmLow;
+      const sIdx = (y * width + (x + halfW)) * 4;
+      data[sIdx] = Math.round(sr);
+      data[sIdx + 1] = Math.round(sg);
+      data[sIdx + 2] = Math.round(sb);
+      data[sIdx + 3] = Math.max(0, Math.min(255, Math.round(wispAlpha * 255)));
     }
   }
 
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  const tex = new THREE.DataTexture(data, width, height, THREE.RGBAFormat);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.ClampToEdgeWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
@@ -1282,7 +1308,7 @@ function createRampDepthHaze(): {
   group.name = 'ramp_depth_haze';
   group.userData = { unit: 'ramp', areaId: '3', baked: true };
 
-  // 2 progressive atmospheric depth planes merged back-to-front into 1 draw call (60% less transparent overdraw)
+  // 2 progressive atmospheric depth planes merged back-to-front into 1 draw call (left atlas panel u=0.01..0.49)
   const layers: Array<{ z: number; opacity: number; tint: number }> = [
     { z: -27.2, opacity: 0.72, tint: 0x8e7252 },
     { z: -20.4, opacity: 0.30, tint: 0xd4b488 },
@@ -1291,8 +1317,15 @@ function createRampDepthHaze(): {
   const planeProto = new THREE.PlaneGeometry(4.66, 4.88);
   const hazeGeos: THREE.BufferGeometry[] = [];
   const tmpColor = new THREE.Color();
+  const remapU = (g: THREE.BufferGeometry, u0: number, u1: number): void => {
+    const uv = g.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) {
+      uv.setX(i, u0 + uv.getX(i) * (u1 - u0));
+    }
+  };
   for (const l of layers) {
     const g = planeProto.clone();
+    remapU(g, 0.01, 0.49);
     g.translate(0, 0.125 * l.z + 2.26, l.z);
     tmpColor.setHex(l.tint);
     const vCount = g.attributes.position.count;
@@ -1307,6 +1340,29 @@ function createRampDepthHaze(): {
     hazeGeos.push(g);
   }
   planeProto.dispose();
+
+  // Merge 2 softly crossed rising smoke wisps above the foreground brazier flame (right atlas panel u=0.51..0.99, 0 extra draw calls)
+  const [fx, fy, fz] = RAMP_BRAZIER.firePoint;
+  for (const [w, h, dx, dy, dz, yaw, alpha, tint] of [
+    [0.78, 1.56, -0.06, 1.02, 0.02, -0.22, 0.30, 0x7c6a58],
+    [0.66, 1.38, 0.04, 1.10, -0.05, 0.28, 0.22, 0x6c5c4c],
+  ] as const) {
+    const sg = new THREE.PlaneGeometry(w, h);
+    remapU(sg, 0.51, 0.99);
+    sg.rotateY(yaw);
+    sg.translate(fx + dx, fy + dy, fz + dz);
+    tmpColor.setHex(tint);
+    const vCount = sg.attributes.position.count;
+    const rgba = new Float32Array(vCount * 4);
+    for (let v = 0; v < vCount; v++) {
+      rgba[v * 4] = tmpColor.r;
+      rgba[v * 4 + 1] = tmpColor.g;
+      rgba[v * 4 + 2] = tmpColor.b;
+      rgba[v * 4 + 3] = alpha;
+    }
+    sg.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
+    hazeGeos.push(sg);
+  }
 
   const mergedHazeGeo = mergeGeometries(hazeGeos, false);
   for (const g of hazeGeos) g.dispose();

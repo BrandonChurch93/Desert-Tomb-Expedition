@@ -157,12 +157,43 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
     metalness: 0.03,
   });
 
+  // Procedural charred-charcoal & incandescent ember-crack emissive map (0 added draw calls)
+  const emN = 64;
+  const emData = new Uint8Array(emN * emN * 4);
+  for (let y = 0; y < emN; y++) {
+    const v = y / (emN - 1);
+    for (let x = 0; x < emN; x++) {
+      const u = x / (emN - 1);
+      // Multi-frequency cellular-like crack pattern: dark charred charcoal lumps separated by hot glowing fissures
+      const a = Math.sin(u * Math.PI * 6.0 + Math.cos(v * Math.PI * 4.0) * 1.15);
+      const b = Math.cos(v * Math.PI * 6.0 - Math.sin(u * Math.PI * 4.0) * 1.05);
+      const c = Math.sin((u + v) * Math.PI * 10.0) * 0.5 + 0.5;
+      const crack = Math.pow(Math.max(0, 1.0 - Math.abs(a * b) * 1.85), 2.2);
+      const hotSpot = Math.pow(Math.max(0, crack * (0.65 + 0.35 * c)), 1.35);
+      // Radial heat boost toward center of the coal bed
+      const rad = Math.hypot((u - 0.5) * 2, (v - 0.5) * 2);
+      const centerHeat = Math.max(0.28, 1.0 - rad * 0.58);
+      const glow = Math.min(1, (0.04 + 0.96 * hotSpot) * centerHeat);
+      const idx = (y * emN + x) * 4;
+      emData[idx] = Math.round(255 * Math.min(1, glow * 1.15));
+      emData[idx + 1] = Math.round(255 * Math.pow(glow, 1.55) * 0.72);
+      emData[idx + 2] = Math.round(255 * Math.pow(glow, 2.6) * 0.24);
+      emData[idx + 3] = 255;
+    }
+  }
+  const emberEmissiveMap = new THREE.DataTexture(emData, emN, emN, THREE.RGBAFormat);
+  emberEmissiveMap.colorSpace = THREE.SRGBColorSpace;
+  emberEmissiveMap.wrapS = THREE.RepeatWrapping;
+  emberEmissiveMap.wrapT = THREE.RepeatWrapping;
+  emberEmissiveMap.needsUpdate = true;
+
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'ramp_ember_bed',
-    color: 0x1a120d,
-    emissive: new THREE.Color(0xd93808),
-    emissiveIntensity: 0.45,
-    roughness: 0.94,
+    color: 0x16100c,
+    emissive: new THREE.Color(0xff7218),
+    emissiveMap: emberEmissiveMap,
+    emissiveIntensity: 1.48,
+    roughness: 0.95,
     metalness: 0.04,
   });
 
@@ -248,6 +279,7 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
     daylightShaft,
     dustMote,
     dispose: () => {
+      emberEmissiveMap.dispose();
       for (const m of allMaterials) m.dispose();
     },
   };
