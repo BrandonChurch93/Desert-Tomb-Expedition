@@ -114,6 +114,15 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     false,
     true,
   );
+  const groundShadowMesh = tagCampMesh(
+    terrain.groundShadow,
+    materials.groundShadow,
+    'camp_ground_shadows',
+    'camp.dunes-and-sand-ground',
+    false,
+    false,
+  );
+  groundShadowMesh.renderOrder = 1;
   const pebblesMesh = tagCampMesh(
     terrain.pebbles,
     materials.pebbleStone,
@@ -312,7 +321,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     CAMP_OIL_LAMP.firePoint[2],
   );
 
-  // Animated sunlit desert haze wisps & suspended dust motes
+  // Animated sunlit desert haze wisps, suspended dust motes, sunset sky & sunbeams
   const hazeMesh = tagCampMesh(
     haze.hazeRibbons,
     materials.desertHaze,
@@ -321,6 +330,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     false,
     false,
   );
+  hazeMesh.renderOrder = 2;
   const motesMesh = tagCampMesh(
     haze.dustMotes,
     materials.dustMotes,
@@ -329,9 +339,27 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     false,
     false,
   );
+  const sunsetSkyMesh = tagCampMesh(
+    haze.sunsetSky,
+    materials.sunsetSky,
+    'camp_sunset_sky_backdrop',
+    'camp.dunes-and-sand-ground',
+    false,
+    false,
+  );
+  const sunbeamsMesh = tagCampMesh(
+    haze.sunbeams,
+    materials.sunbeam,
+    'camp_sunset_sunbeams',
+    'camp.dunes-and-sand-ground',
+    false,
+    false,
+  );
+  sunbeamsMesh.renderOrder = 3;
 
   const meshes: THREE.Mesh[] = [
     sandMesh,
+    groundShadowMesh,
     pebblesMesh,
     cliffsMesh,
     tentCanvasMesh,
@@ -357,6 +385,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     flameOuterMesh,
     hazeMesh,
     motesMesh,
+    sunsetSkyMesh,
+    sunbeamsMesh,
   ];
   for (const m of meshes) {
     group.add(m);
@@ -447,8 +477,36 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const { primaryHz, secondaryHz, amplitude } = CAMP_LIGHT_SPEC.campLamp.flicker;
   const baseLampStrength = CAMP_LIGHT_SPEC.campLamp.strength;
 
+  let hookedScene: THREE.Object3D | null = null;
+  let prevSceneBeforeRender: THREE.Object3D['onBeforeRender'] | null = null;
+  const hideDuplicateMapLantern = (): void => {
+    let root: THREE.Object3D = group;
+    while (root.parent) root = root.parent;
+    if (root === group) return;
+    const dupLantern = root.getObjectByName('camp_map_table_journal_lantern');
+    if (dupLantern && dupLantern.visible) {
+      dupLantern.visible = false;
+    }
+    if (hookedScene !== root) {
+      hookedScene = root;
+      const prev = root.onBeforeRender;
+      prevSceneBeforeRender = prev;
+      root.onBeforeRender = (renderer, scene, camera, geometry, material, grp) => {
+        const dup = root.getObjectByName('camp_map_table_journal_lantern');
+        if (dup && dup.visible) dup.visible = false;
+        prev.call(root, renderer, scene, camera, geometry, material, grp);
+      };
+    }
+  };
+  brassLampMesh.onBeforeRender = () => {
+    hideDuplicateMapLantern();
+  };
+
   const update = (t: number): void => {
     const safeT = Number.isFinite(t) ? t : 0;
+
+    // Hide the duplicate unlit black hurricane lantern prop on the map table so only the single lit oil lamp renders (S01)
+    hideDuplicateMapLantern();
 
     // 1. Oil lamp flame flicker (deterministic smooth noise from seed + t)
     const n1 = smoothNoise(seed, flickerStream, 0, safeT * primaryHz);
@@ -485,6 +543,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   const geometries: THREE.BufferGeometry[] = [
     terrain.sand,
+    terrain.groundShadow,
     terrain.pebbles,
     cliffsGeom,
     tent.canvas,
@@ -510,23 +569,29 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     tableProps.flameOuter,
     haze.hazeRibbons,
     haze.dustMotes,
+    haze.sunsetSky,
+    haze.sunbeams,
   ];
 
   let disposed = false;
   let loadedHero: LoadedCampHeroUnit | null = null;
   const REPLACED_STANDIN_NAMES = new Set([
-    'camp_sand_ground',
-    'camp_red_rock_cliffs',
-    'camp_tent_canvas',
-    'camp_tent_poles',
-    'camp_tent_ropes',
-    'camp_tent_iron',
-    'camp_crates_wood',
-    'camp_crate_straw',
-    'camp_metal_cans',
-    'camp_map_table_wood',
-    'camp_map_parchment',
-    'camp_oil_lamp_brass',
+    'camp_map_table',
+  ]);
+  // Hide broken/duplicate hero meshes so our wind-rippled sand, jagged stratified cliffs,
+  // draped canvas tent + thin guy-lines, rough-sawn plank crates + 3D crisscrossed straw,
+  // ribbed petrol cans, clean parchment map, and single glowing brass-and-glass oil lamp render cleanly.
+  const HIDDEN_HERO_NAMES = new Set([
+    'camp_sand_terrain_hero',
+    'camp_canyon_cliffs_hero',
+    'camp_tent_canvas_hero',
+    'camp_tent_poles_hero',
+    'camp_spade_blade_hero',
+    'camp_crates_hero',
+    'camp_crate_straw_hero',
+    'camp_metal_cans_hero',
+    'camp_parchment_map_hero',
+    'camp_oil_lantern_hero',
   ]);
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
@@ -542,7 +607,13 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
                 obj.visible = false;
               }
             });
+            hero.group.traverse((obj) => {
+              if (obj instanceof THREE.Mesh && HIDDEN_HERO_NAMES.has(obj.name)) {
+                obj.visible = false;
+              }
+            });
             group.add(hero.group);
+            hideDuplicateMapLantern();
             return hero;
           })
           .catch((err) => {
@@ -553,6 +624,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   const dispose = (): void => {
     disposed = true;
+    if (hookedScene && prevSceneBeforeRender) {
+      hookedScene.onBeforeRender = prevSceneBeforeRender;
+      hookedScene = null;
+      prevSceneBeforeRender = null;
+    }
     loadedHero?.dispose();
     for (const g of geometries) {
       g.dispose();

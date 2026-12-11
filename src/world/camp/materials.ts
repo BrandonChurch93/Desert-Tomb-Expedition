@@ -6,6 +6,9 @@ import type { CampTextureAtlas } from './textures';
 
 export interface CampMaterials {
   readonly sandGround: THREE.MeshStandardMaterial;
+  readonly groundShadow: THREE.MeshBasicMaterial;
+  readonly sunsetSky: THREE.MeshBasicMaterial;
+  readonly sunbeam: THREE.MeshBasicMaterial;
   readonly pebbleStone: THREE.MeshStandardMaterial;
   readonly cliffRock: THREE.MeshStandardMaterial;
   readonly tentCanvas: THREE.MeshStandardMaterial;
@@ -36,45 +39,150 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
   const sandGround = new THREE.MeshStandardMaterial({
     name: 'camp_sand_ground',
     map: atlas.sandGround.map,
-    roughnessMap: atlas.sandGround.roughnessMap,
-    bumpMap: atlas.sandGround.bumpMap,
-    bumpScale: 0.06,
-    roughness: 0.9,
+    normalMap: atlas.sandGround.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    roughness: 0.91,
     metalness: 0.0,
+  });
+
+  const groundShadow = new THREE.MeshBasicMaterial({
+    name: 'camp_ground_shadow',
+    map: atlas.groundShadowMap,
+    transparent: true,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.DstColorFactor,
+    blendDst: THREE.ZeroFactor,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.OneFactor,
+    toneMapped: false,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+
+  // Procedural golden sunset sky backdrop (DataTexture flipY=false: v=0 bottom, v=1 top)
+  const skyW = 128;
+  const skyH = 64;
+  const skyRgba = new Uint8Array(skyW * skyH * 4);
+  for (let y = 0; y < skyH; y++) {
+    const v = y / (skyH - 1); // 0 = bottom (-8m), 1 = top (+44m); canyon gap sees v ~ 0.25..0.55
+    for (let x = 0; x < skyW; x++) {
+      const u = x / (skyW - 1);
+      // Warm sunset peach-gold near horizon (v ~ 0.30) transitioning smoothly into rich dusty apricot-amber above
+      const horizon = Math.exp(-Math.pow((v - 0.28) / 0.24, 2));
+      const upperSky = Math.max(0, Math.min(1, (v - 0.35) / 0.55));
+      // Sun glow centered toward the upper-right of the camp view
+      const dx = (u - 0.66) * 1.9;
+      const dy = (v - 0.36) * 1.6;
+      const d = Math.hypot(dx, dy);
+      const sunCore = Math.exp(-d * d * 14.0);
+      const sunHalo = Math.exp(-d * 2.3) * 0.72;
+      const r = Math.min(255, Math.round(188 - upperSky * 24 + horizon * 46 + sunHalo * 52 + sunCore * 70));
+      const g = Math.min(255, Math.round(126 - upperSky * 28 + horizon * 48 + sunHalo * 56 + sunCore * 88));
+      const b = Math.min(255, Math.round(82 - upperSky * 18 + horizon * 34 + sunHalo * 44 + sunCore * 96));
+      const idx = (y * skyW + x) * 4;
+      skyRgba[idx] = r;
+      skyRgba[idx + 1] = g;
+      skyRgba[idx + 2] = b;
+      skyRgba[idx + 3] = 255;
+    }
+  }
+  const skyTex = new THREE.DataTexture(skyRgba, skyW, skyH, THREE.RGBAFormat);
+  skyTex.colorSpace = THREE.SRGBColorSpace;
+  skyTex.magFilter = THREE.LinearFilter;
+  skyTex.minFilter = THREE.LinearFilter;
+  skyTex.generateMipmaps = false;
+  skyTex.needsUpdate = true;
+
+  const sunsetSky = new THREE.MeshBasicMaterial({
+    name: 'camp_sunset_sky',
+    map: skyTex,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    fog: false,
+  });
+
+  // Soft feathered atmospheric sunset glow & subtle crepuscular shaft texture (no hard stripe edges)
+  const beamW = 96;
+  const beamH = 96;
+  const beamRgba = new Uint8Array(beamW * beamH * 4);
+  for (let y = 0; y < beamH; y++) {
+    const v = y / (beamH - 1); // 0 = far tip, 1 = sun origin
+    // Smooth atmospheric falloff: brightest near upper-right sun, gently feathering to 0 at far tip and top edge
+    const tipFade = Math.pow(v, 1.35);
+    const topCap = v > 0.88 ? Math.max(0, (1 - v) / 0.12) : 1.0;
+    const lenFade = tipFade * (0.25 + 0.75 * topCap);
+    for (let x = 0; x < beamW; x++) {
+      const nx = (x / (beamW - 1)) * 2 - 1;
+      // Broad Gaussian envelope so adjacent overlapping fans blend continuously without zebra gaps
+      const envelope = Math.exp(-nx * nx * 3.4) * Math.max(0, 1 - nx * nx);
+      // Gentle internal crepuscular shimmer (organic soft light-ray modulation, not hard stripes)
+      const shimmer =
+        0.78 +
+        0.14 * Math.cos(nx * Math.PI * 2.5) +
+        0.08 * Math.sin(nx * Math.PI * 5.0 + 0.7);
+      const a = envelope * shimmer * lenFade;
+      const idx = (y * beamW + x) * 4;
+      // Warm sunlit peach-gold near sun origin, slightly deeper amber-gold toward far desert haze
+      beamRgba[idx] = 255;
+      beamRgba[idx + 1] = Math.round(202 + v * 30);
+      beamRgba[idx + 2] = Math.round(126 + v * 46);
+      beamRgba[idx + 3] = Math.round(Math.min(1, a) * 255);
+    }
+  }
+  const beamTex = new THREE.DataTexture(beamRgba, beamW, beamH, THREE.RGBAFormat);
+  beamTex.colorSpace = THREE.SRGBColorSpace;
+  beamTex.magFilter = THREE.LinearFilter;
+  beamTex.minFilter = THREE.LinearFilter;
+  beamTex.generateMipmaps = false;
+  beamTex.needsUpdate = true;
+
+  const sunbeam = new THREE.MeshBasicMaterial({
+    name: 'camp_sunset_sunbeam',
+    map: beamTex,
+    transparent: true,
+    opacity: 0.17,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false,
   });
 
   const pebbleStone = new THREE.MeshStandardMaterial({
     name: 'camp_pebble_stone',
-    color: 0x8a6d52,
-    roughness: 0.92,
+    color: 0xffffff,
+    roughness: 0.93,
     metalness: 0.02,
+    vertexColors: true,
   });
 
   const cliffRock = new THREE.MeshStandardMaterial({
     name: 'camp_cliff_sandstone',
     map: atlas.cliffSandstone.map,
-    roughnessMap: atlas.cliffSandstone.roughnessMap,
-    bumpMap: atlas.cliffSandstone.bumpMap,
-    bumpScale: 0.14,
-    roughness: 0.93,
+    normalMap: atlas.cliffSandstone.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.72, 0.72),
+    roughness: 0.92,
     metalness: 0.02,
+    vertexColors: true,
   });
 
   const tentCanvas = new THREE.MeshStandardMaterial({
     name: 'camp_tent_canvas',
     map: atlas.tentCanvas.map,
+    normalMap: atlas.tentCanvas.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.85, 0.85),
     roughnessMap: atlas.tentCanvas.roughnessMap,
-    bumpMap: atlas.tentCanvas.bumpMap,
-    bumpScale: 0.025,
-    roughness: 0.87,
+    roughness: 0.90,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
 
   const tentInterior = new THREE.MeshStandardMaterial({
     name: 'camp_tent_interior',
-    color: 0x261d14,
-    roughness: 0.95,
+    color: 0x1c140d,
+    roughness: 0.96,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
@@ -98,31 +206,31 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
   const crateWood = new THREE.MeshStandardMaterial({
     name: 'camp_crate_wood',
     map: atlas.weatheredWood.map,
+    normalMap: atlas.weatheredWood.normalMap ?? null,
+    normalScale: new THREE.Vector2(1.35, 1.35),
     roughnessMap: atlas.weatheredWood.roughnessMap,
-    bumpMap: atlas.weatheredWood.bumpMap,
-    bumpScale: 0.035,
-    roughness: 0.86,
+    roughness: 0.88,
     metalness: 0.02,
   });
 
   const tableWood = new THREE.MeshStandardMaterial({
     name: 'camp_table_wood',
     map: atlas.weatheredWood.map,
+    normalMap: atlas.weatheredWood.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.85, 0.85),
     roughnessMap: atlas.weatheredWood.roughnessMap,
-    bumpMap: atlas.weatheredWood.bumpMap,
-    bumpScale: 0.028,
-    color: 0xd4be9c,
-    roughness: 0.82,
-    metalness: 0.03,
+    color: 0xd8c6aa,
+    roughness: 0.84,
+    metalness: 0.02,
   });
 
   const strawBed = new THREE.MeshStandardMaterial({
     name: 'camp_straw_bed',
     map: atlas.strawBed.map,
+    normalMap: atlas.strawBed.normalMap ?? null,
+    normalScale: new THREE.Vector2(1.05, 1.05),
     roughnessMap: atlas.strawBed.roughnessMap,
-    bumpMap: atlas.strawBed.bumpMap,
-    bumpScale: 0.045,
-    roughness: 0.94,
+    roughness: 0.9,
     metalness: 0.0,
   });
 
@@ -160,9 +268,10 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
 
   const metalCan = new THREE.MeshStandardMaterial({
     name: 'camp_metal_can',
-    color: 0x9aa0a6,
-    roughness: 0.45,
-    metalness: 0.32,
+    color: 0xa4a6a4,
+    roughness: 0.44,
+    metalness: 0.56,
+    vertexColors: true,
   });
 
   const ironTool = new THREE.MeshStandardMaterial({
@@ -195,51 +304,68 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
 
   const lampGlass = new THREE.MeshStandardMaterial({
     name: 'camp_lamp_glass',
-    color: 0xffefd0,
-    roughness: 0.12,
-    metalness: 0.05,
+    color: 0xc89a64,
+    emissive: 0x5c2e08,
+    emissiveIntensity: 0.16,
+    roughness: 0.06,
+    metalness: 0.12,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.22,
     depthWrite: false,
+    side: THREE.FrontSide,
   });
 
   const flameCore = new THREE.MeshBasicMaterial({
     name: 'camp_flame_core',
-    color: 0xfff4d6,
+    color: 0xfff8de,
   });
 
   const flameOuter = new THREE.MeshBasicMaterial({
     name: 'camp_flame_outer',
-    color: 0xff9f45,
+    color: 0xff8c24,
     transparent: true,
-    opacity: 0.86,
+    opacity: 0.78,
+    depthWrite: false,
   });
 
-  // Soft radial feathered alpha texture so distant haze wisps never show hard rectangular edges
-  const hazeSize = 32;
-  const hazeRgba = new Uint8Array(hazeSize * hazeSize * 4);
-  for (let y = 0; y < hazeSize; y++) {
-    const ny = (y / (hazeSize - 1)) * 2 - 1;
-    for (let x = 0; x < hazeSize; x++) {
-      const nx = (x / (hazeSize - 1)) * 2 - 1;
-      const r2 = nx * nx + ny * ny;
-      const falloff = r2 >= 1 ? 0 : Math.pow(1 - r2, 2.2);
-      const idx = (y * hazeSize + x) * 4;
-      hazeRgba[idx] = 242;
-      hazeRgba[idx + 1] = 214;
-      hazeRgba[idx + 2] = 162;
-      hazeRgba[idx + 3] = Math.round(falloff * 255);
+  // Wide, wind-streaked golden desert sand-drift veil texture (fades smoothly to zero at all edges — never a round smoke puff)
+  const hazeW = 64;
+  const hazeH = 32;
+  const hazeRgba = new Uint8Array(hazeW * hazeH * 4);
+  for (let y = 0; y < hazeH; y++) {
+    const v = y / (hazeH - 1); // 0 = bottom (dune crest), 1 = top (sky)
+    const ny = v * 2 - 1;
+    // Soft bottom-weighted mist profile that peaks gently near lower-mid height and vanishes cleanly at top & bottom
+    const edgeV = Math.pow(Math.max(0, 1 - ny * ny), 1.75) * (1.18 - 0.58 * v);
+    for (let x = 0; x < hazeW; x++) {
+      const u = x / (hazeW - 1);
+      const nx = u * 2 - 1;
+      const edgeU = Math.pow(Math.max(0, 1 - nx * nx), 1.85);
+      // Gentle wind-blown horizontal dust wisps
+      const streak =
+        0.74 +
+        0.16 * Math.sin(v * Math.PI * 5.0 + u * Math.PI * 2.0) +
+        0.10 * Math.sin(v * Math.PI * 9.0 - u * Math.PI * 3.0);
+      const alpha = Math.min(1, Math.max(0, edgeU * edgeV * streak));
+      const idx = (y * hazeW + x) * 4;
+      hazeRgba[idx] = 248;
+      hazeRgba[idx + 1] = 204;
+      hazeRgba[idx + 2] = 138;
+      hazeRgba[idx + 3] = Math.round(alpha * 255);
     }
   }
-  const hazeTex = new THREE.DataTexture(hazeRgba, hazeSize, hazeSize, THREE.RGBAFormat);
+  const hazeTex = new THREE.DataTexture(hazeRgba, hazeW, hazeH, THREE.RGBAFormat);
   hazeTex.colorSpace = THREE.SRGBColorSpace;
+  hazeTex.magFilter = THREE.LinearFilter;
+  hazeTex.minFilter = THREE.LinearFilter;
+  hazeTex.generateMipmaps = false;
   hazeTex.needsUpdate = true;
 
   const desertHaze = new THREE.MeshBasicMaterial({
     name: 'camp_desert_haze',
     map: hazeTex,
     transparent: true,
-    opacity: 0.08,
+    opacity: 0.13,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
@@ -248,12 +374,15 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_dust_motes',
     color: 0xf6dca8,
     transparent: true,
-    opacity: 0.2,
+    opacity: 0.22,
     depthWrite: false,
   });
 
   const all: THREE.Material[] = [
     sandGround,
+    groundShadow,
+    sunsetSky,
+    sunbeam,
     pebbleStone,
     cliffRock,
     tentCanvas,
@@ -281,6 +410,9 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
 
   return {
     sandGround,
+    groundShadow,
+    sunsetSky,
+    sunbeam,
     pebbleStone,
     cliffRock,
     tentCanvas,
@@ -306,6 +438,8 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     dustMotes,
     dispose: () => {
       hazeTex.dispose();
+      skyTex.dispose();
+      beamTex.dispose();
       for (const m of all) m.dispose();
     },
   };

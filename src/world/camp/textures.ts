@@ -5,17 +5,27 @@
 
 import * as THREE from 'three';
 import { hashInts, hashString, toUnit } from '../../core/random';
-import { CAMP_TIER_CONFIG, type CampTier } from './spec';
+import {
+  CAMP_CLOSED_CRATES,
+  CAMP_MAP_TABLE,
+  CAMP_METAL_CANS,
+  CAMP_OPEN_CRATE,
+  CAMP_TENT,
+  CAMP_TIER_CONFIG,
+  type CampTier,
+} from './spec';
 
 export interface CampPbrTextureSet {
   readonly map: THREE.Texture;
   readonly roughnessMap: THREE.Texture;
   readonly bumpMap: THREE.Texture;
+  readonly normalMap?: THREE.Texture;
   readonly byteSize: number;
 }
 
 export interface CampTextureAtlas {
   readonly sandGround: CampPbrTextureSet;
+  readonly groundShadowMap: THREE.Texture;
   readonly cliffSandstone: CampPbrTextureSet;
   readonly tentCanvas: CampPbrTextureSet;
   readonly weatheredWood: CampPbrTextureSet;
@@ -24,6 +34,13 @@ export interface CampTextureAtlas {
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
+
+export const CAMP_SHADOW_BOUNDS = {
+  minX: 11.0,
+  maxX: 29.0,
+  minZ: 45.0,
+  maxZ: 61.0,
+} as const;
 
 function clampByte(v: number): number {
   return v <= 0 ? 0 : v >= 255 ? 255 : Math.round(v);
@@ -50,6 +67,39 @@ function tiledNoise2D(
   const iy0 = ((y0 % period) + period) % period;
   const ix1 = (ix0 + 1) % period;
   const iy1 = (iy0 + 1) % period;
+
+  const n00 = toUnit(hashInts(seed, streamHash, ix0, iy0));
+  const n10 = toUnit(hashInts(seed, streamHash, ix1, iy0));
+  const n01 = toUnit(hashInts(seed, streamHash, ix0, iy1));
+  const n11 = toUnit(hashInts(seed, streamHash, ix1, iy1));
+
+  const nx0 = n00 + (n10 - n00) * sx;
+  const nx1 = n01 + (n11 - n01) * sx;
+  return nx0 + (nx1 - nx0) * sy;
+}
+
+/** Anisotropic 2D tiled value noise with independent integer U/V periods (100% seamless on [0,1]^2). */
+function tiledNoiseAniso(
+  seed: number,
+  streamHash: number,
+  u: number,
+  v: number,
+  periodU: number,
+  periodV: number,
+): number {
+  const x = u * periodU;
+  const y = v * periodV;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const fx = x - x0;
+  const fy = y - y0;
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+
+  const ix0 = ((x0 % periodU) + periodU) % periodU;
+  const iy0 = ((y0 % periodV) + periodV) % periodV;
+  const ix1 = (ix0 + 1) % periodU;
+  const iy1 = (iy0 + 1) % periodV;
 
   const n00 = toUnit(hashInts(seed, streamHash, ix0, iy0));
   const n10 = toUnit(hashInts(seed, streamHash, ix1, iy0));
@@ -117,11 +167,13 @@ function buildPbrSet(
     v: number,
     outColor: [number, number, number],
   ) => { roughness: number; height: number },
+  normalStrength = 0,
 ): CampPbrTextureSet {
   const count = width * height;
   const albedoData = new Uint8Array(count * 4);
   const roughData = new Uint8Array(count * 4);
   const bumpData = new Uint8Array(count * 4);
+  const heightBuf = normalStrength > 0 ? new Float32Array(count) : null;
   const rgb: [number, number, number] = [0, 0, 0];
 
   for (let y = 0; y < height; y++) {
@@ -129,7 +181,8 @@ function buildPbrSet(
     for (let x = 0; x < width; x++) {
       const u = x / width;
       const { roughness, height: h } = pixelFn(u, v, rgb);
-      const idx = (y * width + x) * 4;
+      const pIdx = y * width + x;
+      const idx = pIdx * 4;
 
       albedoData[idx] = clampByte(rgb[0]);
       albedoData[idx + 1] = clampByte(rgb[1]);
@@ -147,6 +200,8 @@ function buildPbrSet(
       bumpData[idx + 1] = hByte;
       bumpData[idx + 2] = hByte;
       bumpData[idx + 3] = 255;
+
+      if (heightBuf) heightBuf[pIdx] = h;
     }
   }
 
@@ -154,12 +209,280 @@ function buildPbrSet(
   const roughnessMap = createTextureFromRgba(roughData, width, height, THREE.NoColorSpace, repeatX, repeatY);
   const bumpMap = createTextureFromRgba(bumpData, width, height, THREE.NoColorSpace, repeatX, repeatY);
 
+  let normalMap: THREE.Texture | undefined;
+  let extraBytes = 0;
+  if (heightBuf && normalStrength > 0) {
+    const normalData = new Uint8Array(count * 4);
+    for (let y = 0; y < height; y++) {
+      const ym = (y - 1 + height) % height;
+      const yp = (y + 1) % height;
+      for (let x = 0; x < width; x++) {
+        const xm = (x - 1 + width) % width;
+        const xp = (x + 1) % width;
+        const dx = (heightBuf[y * width + xp] - heightBuf[y * width + xm]) * normalStrength;
+        const dy = (heightBuf[yp * width + x] - heightBuf[ym * width + x]) * normalStrength;
+        const nx = -dx;
+        const ny = -dy;
+        const nz = 1.0;
+        const inv = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+        const idx = (y * width + x) * 4;
+        normalData[idx] = clampByte((nx * inv * 0.5 + 0.5) * 255);
+        normalData[idx + 1] = clampByte((ny * inv * 0.5 + 0.5) * 255);
+        normalData[idx + 2] = clampByte((nz * inv * 0.5 + 0.5) * 255);
+        normalData[idx + 3] = 255;
+      }
+    }
+    normalMap = createTextureFromRgba(normalData, width, height, THREE.NoColorSpace, repeatX, repeatY);
+    extraBytes = normalData.byteLength;
+  }
+
   return {
     map,
     roughnessMap,
     bumpMap,
-    byteSize: albedoData.byteLength + roughData.byteLength + bumpData.byteLength,
+    normalMap,
+    byteSize: albedoData.byteLength + roughData.byteLength + bumpData.byteLength + extraBytes,
   };
+}
+
+/** Signed distance to a 2D oriented box centred at (cx, cz) with half-extents (hx, hz) rotated by turnYDeg. */
+function sdOrientedBox2D(
+  px: number,
+  pz: number,
+  cx: number,
+  cz: number,
+  hx: number,
+  hz: number,
+  turnYDeg: number,
+): number {
+  const rad = (turnYDeg * Math.PI) / 180;
+  const c = Math.cos(rad);
+  const s = Math.sin(rad);
+  const dx = px - cx;
+  const dz = pz - cz;
+  const lx = dx * c - dz * s;
+  const lz = dx * s + dz * c;
+  const qx = Math.abs(lx) - hx;
+  const qz = Math.abs(lz) - hz;
+  return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0);
+}
+
+/** Distance from 2D point (px, pz) to segment (ax, az)-(bx, bz). */
+function sdSegment2D(
+  px: number,
+  pz: number,
+  ax: number,
+  az: number,
+  bx: number,
+  bz: number,
+): number {
+  const abx = bx - ax;
+  const abz = bz - az;
+  const apx = px - ax;
+  const apz = pz - az;
+  const lenSq = abx * abx + abz * abz;
+  const t = lenSq > 1e-8 ? Math.max(0, Math.min(1, (apx * abx + apz * abz) / lenSq)) : 0;
+  return Math.hypot(px - (ax + abx * t), pz - (az + abz * t));
+}
+
+function softShadowFactor(sdf: number, softness: number): number {
+  if (sdf <= -softness) return 1;
+  if (sdf >= softness) return 0;
+  const t = (sdf + softness) / (2 * softness);
+  return 1 - t * t * (3 - 2 * t);
+}
+
+/**
+ * Generates a deterministic projected sunset cast-shadow + contact-AO texture for the camp apron.
+ * Projects along S01's low upper-right sunset direction (shadow stretches toward -X, +Z).
+ * Works cleanly even when WebGL real-time shadow maps are disabled in blockout mode.
+ */
+function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize: number } {
+  const rgba = new Uint8Array(size * size * 4);
+  const { minX, maxX, minZ, maxZ } = CAMP_SHADOW_BOUNDS;
+  const spanX = maxX - minX;
+  const spanZ = maxZ - minZ;
+
+  // Low sunset sun from upper-right (+X, -Z) casts shadows toward lower-left (-X, +Z)
+  // tan(16.5 deg) ≈ 0.296 -> shadow length ≈ 2.2 * height (capped for readable S01 silhouettes)
+  const shDirX = -0.82;
+  const shDirZ = 0.57;
+
+  // Precompute table shadow geometry (top slab + 4 leg contact points)
+  const tblRad = (CAMP_MAP_TABLE.turnYDeg * Math.PI) / 180;
+  const tblCos = Math.cos(tblRad);
+  const tblSin = Math.sin(tblRad);
+  const tblCx = CAMP_MAP_TABLE.centre[0];
+  const tblCz = CAMP_MAP_TABLE.centre[2];
+  const tblTopLen = 2.05; // cast offset for tabletop at h = 0.75m
+  const tblTopShCx = tblCx + shDirX * tblTopLen;
+  const tblTopShCz = tblCz + shDirZ * tblTopLen;
+  const legLocal: Array<[number, number]> = [
+    [-0.58, -0.28],
+    [-0.58, 0.28],
+    [0.58, -0.28],
+    [0.58, 0.28],
+  ];
+  const legFeet = legLocal.map(([lx, lz]) => [
+    tblCx + lx * tblCos + lz * tblSin,
+    tblCz - lx * tblSin + lz * tblCos,
+  ]);
+  const legTops = legFeet.map(([fx, fz]) => [fx + shDirX * tblTopLen, fz + shDirZ * tblTopLen]);
+
+  for (let py = 0; py < size; py++) {
+    // PlaneGeometry rotated -PI/2 around X maps v=1 to minZ (north) and v=0 to maxZ (south)
+    const v = py / (size - 1);
+    const wz = minZ + v * spanZ;
+    for (let px = 0; px < size; px++) {
+      const u = px / (size - 1);
+      const wx = minX + u * spanX;
+
+      let shadow = 0;
+
+      // 1. Canvas ridge tent: dark interior floor AO + long cast shadow down-left
+      const tentD0 = sdOrientedBox2D(
+        wx,
+        wz,
+        CAMP_TENT.centre[0],
+        CAMP_TENT.centre[2],
+        CAMP_TENT.size[0] * 0.52,
+        CAMP_TENT.size[2] * 0.52,
+        CAMP_TENT.turnYDeg,
+      );
+      shadow = Math.max(shadow, softShadowFactor(tentD0, 0.24) * 0.82);
+      // Directional tent body cast shadow (4 stepped slices for clean tapered gable shadow)
+      for (let s = 1; s <= 4; s++) {
+        const dist = s * 0.85;
+        const shrink = 1 - s * 0.08;
+        const td = sdOrientedBox2D(
+          wx,
+          wz,
+          CAMP_TENT.centre[0] + shDirX * dist,
+          CAMP_TENT.centre[2] + shDirZ * dist,
+          CAMP_TENT.size[0] * 0.48 * shrink,
+          CAMP_TENT.size[2] * 0.46 * shrink,
+          CAMP_TENT.turnYDeg,
+        );
+        shadow = Math.max(shadow, softShadowFactor(td, 0.26 + s * 0.07) * (0.76 - s * 0.06));
+      }
+
+      // 2. Folding trestle map table: crisp tabletop shadow + 4 X-leg shadow lines + foot contact AO
+      const tblTopD = sdOrientedBox2D(
+        wx,
+        wz,
+        tblTopShCx,
+        tblTopShCz,
+        CAMP_MAP_TABLE.size[0] * 0.5,
+        CAMP_MAP_TABLE.size[2] * 0.48,
+        CAMP_MAP_TABLE.turnYDeg,
+      );
+      shadow = Math.max(shadow, softShadowFactor(tblTopD, 0.11) * 0.78);
+      for (let l = 0; l < 4; l++) {
+        const [fx, fz] = legFeet[l];
+        const [tx, tz] = legTops[l];
+        // Foot contact AO
+        const footD = Math.hypot(wx - fx, wz - fz) - 0.095;
+        shadow = Math.max(shadow, softShadowFactor(footD, 0.05) * 0.88);
+        // Leg cast shadow bar
+        const legD = sdSegment2D(wx, wz, fx, fz, tx, tz) - 0.045;
+        shadow = Math.max(shadow, softShadowFactor(legD, 0.04) * 0.80);
+      }
+      // Crossed trestle stretcher bar shadow
+      const barD =
+        sdSegment2D(
+          wx,
+          wz,
+          (legFeet[0][0] + legFeet[1][0]) * 0.5 + shDirX * 0.7,
+          (legFeet[0][1] + legFeet[1][1]) * 0.5 + shDirZ * 0.7,
+          (legFeet[2][0] + legFeet[3][0]) * 0.5 + shDirX * 0.7,
+          (legFeet[2][1] + legFeet[3][1]) * 0.5 + shDirZ * 0.7,
+        ) - 0.045;
+      shadow = Math.max(shadow, softShadowFactor(barD, 0.045) * 0.72);
+
+      // 3. Foreground open crate: crisp contact rim + directional shadow to lower-left
+      const openD0 = sdOrientedBox2D(
+        wx,
+        wz,
+        CAMP_OPEN_CRATE.centre[0],
+        CAMP_OPEN_CRATE.centre[2],
+        CAMP_OPEN_CRATE.size[0] * 0.52,
+        CAMP_OPEN_CRATE.size[2] * 0.52,
+        CAMP_OPEN_CRATE.turnYDeg,
+      );
+      shadow = Math.max(shadow, softShadowFactor(openD0, 0.07) * 0.90);
+      for (let s = 1; s <= 2; s++) {
+        const dist = s * 0.44;
+        const od = sdOrientedBox2D(
+          wx,
+          wz,
+          CAMP_OPEN_CRATE.centre[0] + shDirX * dist,
+          CAMP_OPEN_CRATE.centre[2] + shDirZ * dist,
+          CAMP_OPEN_CRATE.size[0] * 0.5,
+          CAMP_OPEN_CRATE.size[2] * 0.5,
+          CAMP_OPEN_CRATE.turnYDeg,
+        );
+        shadow = Math.max(shadow, softShadowFactor(od, 0.085 + s * 0.03) * (0.84 - s * 0.08));
+      }
+
+      // 4. All 3 closed crate placements
+      for (const crate of CAMP_CLOSED_CRATES) {
+        const cd0 = sdOrientedBox2D(
+          wx,
+          wz,
+          crate.centre[0],
+          crate.centre[2],
+          crate.size[0] * 0.52,
+          crate.size[2] * 0.52,
+          crate.turnYDeg,
+        );
+        shadow = Math.max(shadow, softShadowFactor(cd0, 0.1) * 0.84);
+        const castLen = crate.size[1] * 1.5;
+        for (let s = 1; s <= 2; s++) {
+          const dist = (s / 2) * castLen;
+          const cds = sdOrientedBox2D(
+            wx,
+            wz,
+            crate.centre[0] + shDirX * dist,
+            crate.centre[2] + shDirZ * dist,
+            crate.size[0] * 0.48,
+            crate.size[2] * 0.48,
+            crate.turnYDeg,
+          );
+          shadow = Math.max(shadow, softShadowFactor(cds, 0.13 + s * 0.04) * (0.76 - s * 0.07));
+        }
+      }
+
+      // 5. Two metal cans next to the stacked crates
+      for (const offset of [-0.16, 0.16]) {
+        const cx = CAMP_METAL_CANS.centre[0] + offset * Math.cos((35 * Math.PI) / 180);
+        const cz = CAMP_METAL_CANS.centre[2] - offset * Math.sin((35 * Math.PI) / 180);
+        const canContact = Math.hypot(wx - cx, wz - cz) - 0.13;
+        shadow = Math.max(shadow, softShadowFactor(canContact, 0.07) * 0.84);
+        const canCast = sdSegment2D(wx, wz, cx, cz, cx + shDirX * 0.78, cz + shDirZ * 0.78) - 0.1;
+        shadow = Math.max(shadow, softShadowFactor(canCast, 0.075) * 0.72);
+      }
+
+      // Feather gently to zero near outer edges of the shadow plane
+      const edgeU = Math.min(u, 1 - u);
+      const edgeV = Math.min(v, 1 - v);
+      const edgeFade = Math.min(1, Math.min(edgeU, edgeV) / 0.08);
+      const s = Math.max(0, Math.min(0.88, shadow * edgeFade));
+
+      const idx = (py * size + px) * 4;
+      // MultiplyBlending target: white (255,255,255) outside shadow -> crisp warm dark-umber tint inside shadow
+      rgba[idx] = clampByte(255 * (1 - s * 0.77));
+      rgba[idx + 1] = clampByte(255 * (1 - s * 0.84));
+      rgba[idx + 2] = clampByte(255 * (1 - s * 0.89));
+      rgba[idx + 3] = 255;
+    }
+  }
+
+  const tex = createTextureFromRgba(rgba, size, size, THREE.SRGBColorSpace, 1, 1);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.flipY = false;
+  tex.needsUpdate = true;
+  return { tex, byteSize: rgba.byteLength };
 }
 
 /**
@@ -176,101 +499,245 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
   const hStraw = hashString('camp-straw-bed');
   const hMap = hashString('camp-parchment-map');
 
-  // 1. Wind-rippled pale orange desert sand with micro-grain and pebble flecks
-  const sandGround = buildPbrSet(size, size, 16, 14, (u, v, out) => {
-    const warp = fbmTiled(seed, hSand, u, v, 4) * 0.22;
-    const ripple = Math.sin((v * 14 + u * 2 + warp * 8) * Math.PI * 2) * 0.5 + 0.5;
-    const ridge = Math.pow(ripple, 1.35);
-    const grain = tiledNoise2D(seed, hSand ^ 0x913a, u, v, 32);
-    const tone = 0.88 + ridge * 0.14 + (grain - 0.5) * 0.08;
-    out[0] = 212 * tone;
-    out[1] = 172 * tone;
-    out[2] = 118 * tone;
-    return {
-      roughness: 0.88 + (1 - ridge) * 0.07,
-      height: 0.3 + ridge * 0.55 + (grain - 0.5) * 0.12,
-    };
-  });
+  // 1. Wind-rippled golden desert sand with asymmetric ridge/trough shading, grit flecks, and normal map
+  const sandGround = buildPbrSet(
+    size,
+    size,
+    22,
+    20,
+    (u, v, out) => {
+      const warp = fbmTiled(seed, hSand, u, v, 4) * 0.28;
+      const crossWarp = fbmTiled(seed, hSand ^ 0x18e3, u, v, 6) * 0.14;
+      // Asymmetric wind-carved ripple wave: gentle windward rise, steeper leeward drop
+      const phase = ((v * 11 + u * 3 + warp * 6.5 + crossWarp * 3.0) % 1 + 1) % 1;
+      const asym = phase < 0.72 ? phase / 0.72 : (1 - phase) / 0.28;
+      const ridge = Math.pow(asym, 1.15);
+      // Secondary finer wind ripple
+      const fineRipple = Math.sin((v * 28 - u * 4 + warp * 9) * Math.PI * 2) * 0.5 + 0.5;
+      const grain = tiledNoise2D(seed, hSand ^ 0x913a, u, v, 48);
+      const gritSpot = tiledNoise2D(seed, hSand ^ 0x4b77, u, v, 24);
+      const pebbleFleck = gritSpot > 0.89 ? (gritSpot - 0.89) / 0.11 : 0;
 
-  // 2. Stratified red-gold layered desert sandstone cliffs with vertical cracks
-  const cliffSandstone = buildPbrSet(size, size, 4, 4, (u, v, out) => {
-    const warp = fbmTiled(seed, hCliff, u, v, 4) * 0.08;
-    const strataFreq = v * 12 + warp * 5;
-    const band = Math.sin(strataFreq * Math.PI * 2) * 0.5 + 0.5;
-    const fineLayer = Math.sin((v * 34 + warp * 9) * Math.PI * 2) * 0.5 + 0.5;
-    const fissureNoise = tiledNoise2D(seed, hCliff ^ 0x441b, u * 2, v * 0.5, 16);
-    const crack = fissureNoise < 0.14 ? (0.14 - fissureNoise) / 0.14 : 0;
-    const grit = fbmTiled(seed, hCliff ^ 0x772c, u, v, 8);
+      // S01 palette: sunlit pale desert beige crest (#f2d6a8) vs warm sand-tan trough (#d4b48a)
+      const crest = ridge * 0.78 + fineRipple * 0.22;
+      const r = 212 + crest * 30 + (grain - 0.5) * 14 - pebbleFleck * 52;
+      const g = 184 + crest * 30 + (grain - 0.5) * 12 - pebbleFleck * 44;
+      const b = 142 + crest * 26 + (grain - 0.5) * 10 - pebbleFleck * 34;
+      out[0] = r;
+      out[1] = g;
+      out[2] = b;
+      return {
+        roughness: 0.86 + (1 - ridge) * 0.1 + pebbleFleck * 0.04,
+        height: Math.max(0.02, Math.min(0.98, 0.22 + ridge * 0.56 + fineRipple * 0.1 + (grain - 0.5) * 0.08)),
+      };
+    },
+    4.2,
+  );
 
-    const shade = (0.72 + band * 0.28 + fineLayer * 0.12 + (grit - 0.5) * 0.18) * (1 - crack * 0.52);
-    out[0] = (148 + band * 24) * shade;
-    out[1] = (74 + band * 16) * shade;
-    out[2] = (46 + band * 10) * shade;
+  // 1b. Projected sunset cast-shadow + contact AO map for camp apron
+  const groundShadow = buildCampGroundShadowMap(size);
 
-    return {
-      roughness: 0.89 + (1 - band) * 0.07,
-      height: Math.max(0.05, 0.35 + band * 0.4 + fineLayer * 0.15 - crack * 0.45),
-    };
-  });
+  // 2. Monumental sunlit terracotta/ochre Petra/Wadi Rum fractured sandstone cliffs — 100% seamless anisotropic strata & vertical fissures
+  const cliffSandstone = buildPbrSet(
+    size,
+    size,
+    2,
+    2,
+    (u, v, out) => {
+      // Strictly seamless multi-scale sandstone rock body
+      const macroRock = fbmTiled(seed, hCliff, u, v, 4);
+      const fineTooth = fbmTiled(seed, hCliff ^ 0x772c, u, v, 16);
+      const microGrit = tiledNoise2D(seed, hCliff ^ 0x51a7, u, v, 48);
 
-  // 3. Weathered cream expedition tent canvas with linen weave and dust-stained lower hem
-  const tentCanvas = buildPbrSet(size, size, 3, 3, (u, v, out) => {
-    const weaveU = Math.sin(u * 64 * Math.PI * 2) * 0.5 + 0.5;
-    const weaveV = Math.sin(v * 64 * Math.PI * 2) * 0.5 + 0.5;
-    const weave = (weaveU + weaveV) * 0.5;
-    const dirt = fbmTiled(seed, hCanvas, u, v, 6);
-    const hemDust = Math.max(0, (0.28 - v) / 0.28) * 0.26;
-    const seam = Math.abs(((u * 3) % 1) - 0.5) < 0.015 ? 0.12 : 0;
-    const stain = (dirt - 0.5) * 0.16 + hemDust + seam;
+      // Crisp tall vertical sandstone buttress fissures (anisotropic integer periods: narrow U, tall V)
+      const vRibA = tiledNoiseAniso(seed, hCliff ^ 0x441b, u, v, 12, 2);
+      const vRibB = tiledNoiseAniso(seed, hCliff ^ 0x62d4, u, v, 24, 3);
+      const vCrack =
+        Math.pow(Math.max(0, 1 - vRibA * 2.5), 2.2) * 0.72 +
+        Math.pow(Math.max(0, 1 - vRibB * 2.8), 2.5) * 0.45;
 
-    out[0] = 222 * (1 - stain * 0.55);
-    out[1] = 206 * (1 - stain * 0.62);
-    out[2] = 176 * (1 - stain * 0.75);
+      // Crisp, level blocky horizontal sedimentary rock beds (wide U, stepped V — zero wavy wood-grain)
+      const bedBroad = tiledNoiseAniso(seed, hCliff ^ 0x91c3, u, v, 2, 10);
+      const bedFine = tiledNoiseAniso(seed, hCliff ^ 0xa41d, u, v, 4, 22);
+      const bedFace = bedBroad * 0.62 + bedFine * 0.38;
+      // Sharp chipped bedding-plane crevices broken across vertical columns
+      const ledgeShadow =
+        Math.pow(Math.max(0, 1 - bedFine * 2.9), 2.6) * (0.35 + vRibA * 0.65);
 
-    return {
-      roughness: 0.84 + hemDust * 0.1 + weave * 0.05,
-      height: 0.45 + weave * 0.22 + seam * 0.25 + (dirt - 0.5) * 0.1,
-    };
-  });
+      // Broad warm ochre / terracotta mineral variation + chiseled block face contrast
+      const warmOchre = macroRock * 0.48 + bedBroad * 0.32 + vRibA * 0.20;
+      const rockRelief =
+        bedFace * 0.36 +
+        macroRock * 0.24 +
+        vRibA * 0.16 +
+        fineTooth * 0.16 +
+        microGrit * 0.08;
+      const crevice = Math.min(1, vCrack * 0.78 + ledgeShadow * 0.68);
 
-  // 4. Sun-dried grey-brown crate & trestle table wood planks
-  const weatheredWood = buildPbrSet(size, size, 2, 2, (u, v, out) => {
-    const plankCount = 5;
-    const plankPos = (v * plankCount) % 1;
-    const plankId = Math.floor(v * plankCount);
-    const seam = plankPos < 0.05 || plankPos > 0.95 ? 1 : 0;
-    const plankShift = toUnit(hashInts(seed, hWood, plankId, 7)) * 0.14 - 0.07;
-    const grain = fbmTiled(seed, hWood ^ (plankId * 31), u * 0.5, v * 5, 8);
-    const streak = Math.sin((v * 48 + grain * 4) * Math.PI * 2) * 0.5 + 0.5;
+      // S01 palette: sunlit warm terracotta & pale peach-ochre sandstone faces with crisp dark umber crevices
+      const shade = (0.72 + rockRelief * 0.38 + (microGrit - 0.5) * 0.14) * (1 - crevice * 0.60);
+      out[0] = (208 + warmOchre * 40) * shade;
+      out[1] = (135 + warmOchre * 38) * shade;
+      out[2] = (92 + warmOchre * 28) * shade;
 
-    const shade = (0.82 + plankShift + streak * 0.18 + (grain - 0.5) * 0.14) * (1 - seam * 0.55);
-    out[0] = 118 * shade;
-    out[1] = 94 * shade;
-    out[2] = 68 * shade;
+      return {
+        roughness: 0.90 + crevice * 0.08 + (1 - fineTooth) * 0.04,
+        height: Math.max(
+          0.03,
+          Math.min(0.97, 0.34 + rockRelief * 0.48 + (microGrit - 0.5) * 0.12 - crevice * 0.54),
+        ),
+      };
+    },
+    4.2,
+  );
 
-    return {
-      roughness: 0.8 + (1 - streak) * 0.12,
-      height: seam ? 0.12 : 0.42 + streak * 0.32 + (grain - 0.5) * 0.16,
-    };
-  });
+  // 3. Taut sun-bleached woven expedition tent canvas with stitched panel seams, crisp taut drape folds, and weathered desert grime (S01)
+  const tentCanvas = buildPbrSet(
+    size,
+    size,
+    1,
+    1,
+    (u, v, out) => {
+      // Crisp heavy duck-linen cross-weave
+      const weaveU = Math.sin(u * 140 * Math.PI * 2) * 0.5 + 0.5;
+      const weaveV = Math.sin(v * 140 * Math.PI * 2) * 0.5 + 0.5;
+      const weave = (weaveU + weaveV) * 0.5;
+      const dirt = fbmTiled(seed, hCanvas, u, v, 5);
+      const patch = fbmTiled(seed, hCanvas ^ 0x31a9, u, v, 3);
+      const streak = fbmTiled(seed, hCanvas ^ 0x74c3, u * 1.4, v * 3.2, 5);
 
-  // 5. Golden fibrous straw bedding inside the open tool crate
-  const strawBed = buildPbrSet(size, size, 2, 2, (u, v, out) => {
-    const s1 = tiledNoise2D(seed, hStraw, u * 4, v * 0.8, 16);
-    const s2 = tiledNoise2D(seed, hStraw ^ 0x3b1d, (u + v) * 2.5, (u - v) * 0.8, 16);
-    const s3 = tiledNoise2D(seed, hStraw ^ 0x6f29, u * 0.9, v * 4, 16);
-    const blade = Math.max(s1, Math.max(s2, s3));
-    const shade = 0.58 + blade * 0.52;
+      // Long, smooth taut tension folds running cleanly from ridge to eaves (no 3x3 quilted grid)
+      const drapeA = Math.sin((v * 3.0 + (patch - 0.5) * 0.42) * Math.PI * 2);
+      const drapeB = Math.sin((v * 6.0 + u * 0.45 + (dirt - 0.5) * 0.35) * Math.PI * 2);
+      const foldCrease = Math.pow(Math.max(0, -drapeA), 2.0) * 0.38 + Math.pow(Math.max(0, -drapeB), 2.2) * 0.20;
+      const foldRidge = Math.max(0, drapeA) * 0.32 + Math.max(0, drapeB) * 0.16;
 
-    out[0] = 216 * shade;
-    out[1] = 176 * shade;
-    out[2] = 86 * shade;
+      // Prominent stitched canvas panel seams (4 panels across the tent length) with lap shadow & stitch lines
+      const panelPos = (v * 4) % 1;
+      const seamDist = Math.abs(panelPos - 0.5);
+      const seamLap = seamDist < 0.015 ? 0.34 : 0;
+      const stitchLine = Math.abs(seamDist - 0.010) < 0.003 ? 0.38 : 0;
 
-    return {
-      roughness: 0.9 + (1 - blade) * 0.08,
-      height: 0.18 + blade * 0.78,
-    };
-  });
+      // Rich weathered desert dust, rain/sweat stains, and ochre sand darkening along lower eaves & hem
+      const hemDust = Math.pow(Math.max(0, (0.38 - u) / 0.38), 1.35) * 0.52;
+      const grimePatch = Math.pow(Math.max(0, patch - 0.48) * 1.9, 1.45) * 0.44;
+      const stain =
+        (dirt - 0.48) * 0.38 +
+        grimePatch +
+        (streak - 0.48) * 0.24 +
+        hemDust +
+        seamLap +
+        stitchLine +
+        foldCrease * 0.52;
+
+      // S01 sun-bleached dusty khaki-oatmeal canvas with rich weathered taupe/ochre patina
+      out[0] = Math.min(238, Math.max(70, 198 * (1 - stain * 0.42) + hemDust * 16));
+      out[1] = Math.min(226, Math.max(60, 180 * (1 - stain * 0.47) + hemDust * 6));
+      out[2] = Math.min(208, Math.max(45, 150 * (1 - stain * 0.54) - hemDust * 8));
+
+      return {
+        roughness: 0.88 + hemDust * 0.09 + weave * 0.05,
+        height: Math.max(
+          0.05,
+          Math.min(
+            0.95,
+            0.50 + foldRidge * 0.24 - foldCrease * 0.28 + weave * 0.18 + seamLap * 0.34 - stitchLine * 0.22 + (dirt - 0.5) * 0.12,
+          ),
+        ),
+      };
+    },
+    3.2,
+  );
+
+  // 4. Rustic weathered drift-brown expedition crate & trestle wood planks with deep grain, knots, splits, iron nail dots, desert dust, and crisp normal map (S01)
+  const weatheredWood = buildPbrSet(
+    size,
+    size,
+    2,
+    2,
+    (u, v, out) => {
+      const plankCount = 5;
+      const plankPos = (v * plankCount) % 1;
+      const plankId = Math.floor(v * plankCount);
+      const seam = plankPos < 0.068 || plankPos > 0.932 ? 1 : 0;
+      const bevel = Math.min(plankPos, 1 - plankPos) < 0.14 ? 0.24 : 0;
+      const plankShift = toUnit(hashInts(seed, hWood, plankId, 7)) * 0.34 - 0.17;
+      const plankWarm = toUnit(hashInts(seed, hWood, plankId, 19)) * 0.18 - 0.09;
+
+      const grain = fbmTiled(seed, hWood ^ (plankId * 31), u * 0.65, v * 5.8, 8);
+      const fineFiber = tiledNoise2D(seed, hWood ^ (plankId * 53 + 11), u * 1.6, v * 15, 16);
+      const streak = Math.sin((v * 58 + grain * 6.0) * Math.PI * 2) * 0.5 + 0.5;
+      // Occasional dark wood knot, weathered dry hairline split, and rusted nail head near plank ends
+      const knotField = tiledNoise2D(seed, hWood ^ (plankId * 97), u * 3.0, v * 2.0, 6);
+      const knot = knotField > 0.84 ? (knotField - 0.84) / 0.16 : 0;
+      const splitField = tiledNoise2D(seed, hWood ^ 0x62a1, u * 0.85, v * 11, 12);
+      const split = splitField > 0.89 ? (splitField - 0.89) / 0.11 : 0;
+      const nearEnd = Math.min(Math.abs(u - 0.06), Math.abs(u - 0.94));
+      const nailDist = Math.hypot(nearEnd, (plankPos - 0.5) * 0.2);
+      const nail = nailDist < 0.018 ? 1 - nailDist / 0.018 : 0;
+      // Dusty sun-bleached desert patina settling in grain crevices & weathered plank edges (S01 expedition pine)
+      const dustPatch = fbmTiled(seed, hWood ^ 0x41d5, u, v, 5);
+      const dust = Math.max(0, dustPatch - 0.40) * 0.82 + (bevel > 0 ? 0.22 : 0);
+
+      const shade =
+        (0.78 + plankShift * 0.85 + streak * 0.22 + (grain - 0.5) * 0.24 + (fineFiber - 0.5) * 0.16) *
+        (1 - seam * 0.68 - bevel * 0.30 - knot * 0.42 - split * 0.44 - nail * 0.58);
+      const rBase = 178 + plankWarm * 38;
+      const gBase = 148 + plankWarm * 30;
+      const bBase = 114 + plankWarm * 20;
+      out[0] = Math.min(255, rBase * shade + dust * 68);
+      out[1] = Math.min(255, gBase * shade + dust * 58);
+      out[2] = Math.min(255, bBase * shade + dust * 44);
+
+      return {
+        roughness: 0.86 + (1 - streak) * 0.09 + dust * 0.05,
+        height: seam
+          ? 0.04
+          : Math.max(
+              0.06,
+              Math.min(
+                0.98,
+                0.46 +
+                  streak * 0.26 +
+                  (grain - 0.5) * 0.26 +
+                  (fineFiber - 0.5) * 0.16 -
+                  bevel * 0.28 -
+                  knot * 0.32 -
+                  split * 0.38 -
+                  nail * 0.25,
+              ),
+            ),
+      };
+    },
+    4.6,
+  );
+
+  // 5. Crisp high-contrast golden-ochre fibrous straw bedding with deep dark shadow crevices (S01)
+  const strawBed = buildPbrSet(
+    size,
+    size,
+    3,
+    3,
+    (u, v, out) => {
+      const s1 = tiledNoise2D(seed, hStraw, u * 7, v * 0.95, 16);
+      const s2 = tiledNoise2D(seed, hStraw ^ 0x3b1d, (u + v) * 4.2, (u - v) * 0.95, 16);
+      const s3 = tiledNoise2D(seed, hStraw ^ 0x6f29, u * 0.95, v * 7, 16);
+      const s4 = tiledNoise2D(seed, hStraw ^ 0x9c41, (u - v) * 3.8, (u + v) * 0.9, 16);
+      const blade = Math.max(Math.max(s1, s2), Math.max(s3, s4));
+      const shadowGap = Math.pow(blade, 2.1);
+      const shade = 0.20 + shadowGap * 0.96;
+
+      out[0] = 238 * shade;
+      out[1] = 190 * shade;
+      out[2] = 84 * shade;
+
+      return {
+        roughness: 0.88 + (1 - blade) * 0.10,
+        height: Math.max(0.03, Math.min(0.98, 0.08 + shadowGap * 0.90)),
+      };
+    },
+    3.8,
+  );
 
   // 6. Aged parchment survey map with sepia contour lines and canyon track
   const parchmentMap = buildPbrSet(size, size, 1, 1, (u, v, out) => {
@@ -316,10 +783,11 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     strawBed,
     parchmentMap,
   ];
-  const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0);
+  const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0) + groundShadow.byteSize;
 
   return {
     sandGround,
+    groundShadowMap: groundShadow.tex,
     cliffSandstone,
     tentCanvas,
     weatheredWood,
@@ -331,7 +799,9 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
         s.map.dispose();
         s.roughnessMap.dispose();
         s.bumpMap.dispose();
+        s.normalMap?.dispose();
       }
+      groundShadow.tex.dispose();
     },
   };
 }
