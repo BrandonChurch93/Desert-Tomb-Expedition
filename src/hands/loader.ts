@@ -47,7 +47,7 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     f01: [0.96, 1.00, 0.96, 0.88],
     f02: [1.00, 1.04, 0.98, 0.88],
     f03: [0.54, 0.56, 0.52, 0.44],
-    thumb: [-0.14, 0.28, 0.82, 0.42, 0.36],
+    thumb: [-0.14, 0.28, 0.80, 0.42, 0.36],
   },
   prybar: {
     // Q3 Trial 2: tight power grip with balanced, organic 3-joint finger curl around the prybar cord shaft
@@ -286,6 +286,14 @@ function shapeLeftThumbSilhouette(geometry: THREE.BufferGeometry): void {
   const skinWt = geometry.getAttribute('skinWeight');
   if (!pos || !nrm || !skinIdx || !skinWt) return;
 
+  const smoothstep01 = (t: number): number => {
+    const c = Math.max(0, Math.min(1, t));
+    return c * c * (3 - 2 * c);
+  };
+
+  // Track per-vertex fairing weight for rounding out the angular thumb-base & inner palm crease bend
+  const fairMask = new Float32Array(pos.count);
+
   // hand_left.glb joint indices: 1=hand_l, 2=thumb_01_l, 3=thumb_02_l, 4=thumb_03_l
   for (let i = 0; i < pos.count; i++) {
     let wHand = 0, wT1 = 0, wT2 = 0, wT3 = 0;
@@ -304,38 +312,99 @@ function shapeLeftThumbSilhouette(geometry: THREE.BufferGeometry): void {
     const x = pos.getX(i);
     const y = pos.getY(i);
     const z = pos.getZ(i);
-    // Include adjacent hand_l vertices on the medial/thenar base (x > 0.008, z in [-0.055, +0.012])
-    const inThenarRegion = wHand > 0.15 && x > 0.008 && z > -0.055 && z < 0.012;
-    if (wThumb < 0.03 && !inThenarRegion) continue;
+    // Include adjacent hand_l vertices on the medial/thenar base (x > 0.004, z in [-0.062, +0.016])
+    const inThenarRegion = wHand > 0.12 && x > 0.004 && z > -0.062 && z < 0.016;
+    if (wThumb < 0.02 && !inThenarRegion) continue;
 
     const nx = nrm.getX(i);
     const ny = nrm.getY(i);
     const nz = nrm.getZ(i);
 
-    // 1) Fleshy thenar muscle pad fullness at thumb base (palm-side + medial base across hand_l & thumb_01_l)
-    const xMask = Math.max(0, Math.min(1, (x - 0.008) / 0.030));
-    const zMask = Math.max(0, Math.min(1, (z + 0.055) / 0.030)) * Math.max(0, Math.min(1, (0.012 - z) / 0.022));
-    const baseZone = Math.min(1, wT1 * 1.1 + wHand * xMask * zMask);
-    const palmAndSide = Math.max(0, Math.min(1, (0.45 - ny) / 0.90));
-    const thenarPad = 0.0062 * baseZone * (0.40 + 0.60 * palmAndSide);
+    // 1) Smooth fleshy thenar muscle pad fullness at thumb base (palm-side + medial base across hand_l & thumb_01_l)
+    const xMask = smoothstep01((x - 0.004) / 0.034);
+    const zMask = smoothstep01((z + 0.062) / 0.034) * smoothstep01((0.016 - z) / 0.026);
+    const baseZone = Math.min(1, wT1 * 1.05 + wHand * xMask * zMask);
+    const palmAndSide = smoothstep01((0.48 - ny) / 0.96);
+    const thenarPad = 0.0056 * baseZone * (0.45 + 0.55 * palmAndSide);
 
-    // 2) Articulated bony prominence at thumb MCP (T1<->T2) and IP (T2<->T3) knuckles + mid-phalanx waist taper
+    // 2) Gentle, soft-flesh articulation at thumb MCP (T1<->T2) and IP (T2<->T3) without angular elbows or hard V-pinches
+    const thenarSeam = Math.min(1, 4 * wHand * wT1);
     const mcpSeam = Math.min(1, 4 * wT1 * wT2);
     const ipSeam = Math.min(1, 4 * wT2 * wT3);
     const dorsalRadial = Math.max(0, nx * 0.68 + ny * 0.73);
     const palmarCrease = Math.max(0, -ny * 0.80 - nx * 0.25);
-    const knuckleBump = (0.0034 * mcpSeam + 0.0030 * ipSeam) * dorsalRadial;
-    const creasePinch = -(0.0016 * mcpSeam + 0.0014 * ipSeam) * palmarCrease;
-    const midShaftTaper = -0.0022 * Math.max(0, wT2 - 0.55) * (1 - mcpSeam) * (1 - ipSeam);
+    const knuckleBump = (0.0017 * mcpSeam + 0.0016 * ipSeam) * dorsalRadial;
+    const creasePinch = -(0.0007 * mcpSeam + 0.0006 * ipSeam) * palmarCrease;
+    const midShaftTaper = -0.0010 * Math.max(0, wT2 - 0.55) * (1 - mcpSeam) * (1 - ipSeam);
 
     // 3) Fleshy distal thumb pad pressing onto the torch shaft (underside/tip of thumb_03_l)
-    const distalPad = 0.0036 * Math.max(0, wT3 - 0.40) * Math.max(0, -ny * 0.75 + 0.25);
+    const distalPad = 0.0034 * Math.max(0, wT3 - 0.40) * Math.max(0, -ny * 0.75 + 0.25);
 
     const disp = thenarPad + knuckleBump + creasePinch + midShaftTaper + distalPad;
     if (Math.abs(disp) > 1e-6) {
       pos.setXYZ(i, x + nx * disp, y + ny * disp, z + nz * disp);
     }
+
+    // Q3 Trial 30: weight position fairing around the outer thumb base & inner palm crease bend,
+    // fading to 0 at the wrist cuff and distal fingertip so grip contact and wrist seam stay locked.
+    const wristSafe = smoothstep01((0.014 - z) / 0.022);
+    const tipSafe = 1.0 - smoothstep01((wT3 - 0.35) / 0.45);
+    const seamFocus = Math.min(1, thenarSeam * 1.15 + mcpSeam * 0.95 + baseZone * 0.65);
+    fairMask[i] = seamFocus * wristSafe * tipSafe;
   }
+
+  // 3-pass masked Laplacian position fairing over the thumb base & inner palm crease to remove angular bends
+  const idx = geometry.getIndex();
+  if (idx) {
+    const vCount = pos.count;
+    const arr = idx.array;
+    const adj: number[][] = Array.from({ length: vCount }, () => []);
+    for (let i = 0; i < arr.length; i += 3) {
+      const a = arr[i], b = arr[i + 1], c = arr[i + 2];
+      adj[a].push(b, c);
+      adj[b].push(a, c);
+      adj[c].push(a, b);
+    }
+    const cur = new Float32Array(vCount * 3);
+    const nxt = new Float32Array(vCount * 3);
+    for (let i = 0; i < vCount; i++) {
+      cur[i * 3] = pos.getX(i);
+      cur[i * 3 + 1] = pos.getY(i);
+      cur[i * 3 + 2] = pos.getZ(i);
+    }
+    const passes = 3;
+    const strength = 0.42;
+    for (let p = 0; p < passes; p++) {
+      for (let i = 0; i < vCount; i++) {
+        const w = fairMask[i] * strength;
+        const nb = adj[i];
+        if (w <= 1e-4 || nb.length === 0) {
+          nxt[i * 3] = cur[i * 3];
+          nxt[i * 3 + 1] = cur[i * 3 + 1];
+          nxt[i * 3 + 2] = cur[i * 3 + 2];
+          continue;
+        }
+        let sx = 0, sy = 0, sz = 0;
+        for (let j = 0; j < nb.length; j++) {
+          const k = nb[j] * 3;
+          sx += cur[k];
+          sy += cur[k + 1];
+          sz += cur[k + 2];
+        }
+        const inv = 1 / nb.length;
+        nxt[i * 3] = cur[i * 3] * (1 - w) + sx * inv * w;
+        nxt[i * 3 + 1] = cur[i * 3 + 1] * (1 - w) + sy * inv * w;
+        nxt[i * 3 + 2] = cur[i * 3 + 2] * (1 - w) + sz * inv * w;
+      }
+      cur.set(nxt);
+    }
+    for (let i = 0; i < vCount; i++) {
+      if (fairMask[i] > 1e-4) {
+        pos.setXYZ(i, cur[i * 3], cur[i * 3 + 1], cur[i * 3 + 2]);
+      }
+    }
+  }
+
   pos.needsUpdate = true;
   geometry.computeVertexNormals();
 }
@@ -428,24 +497,28 @@ function applyWristCuffOcclusion(
           const x = pos.getX(i);
           const y = pos.getY(i);
           if (wThumb > 0.03 || (wHand > 0.15 && x > 0.004 && z > -0.055 && z < 0.015)) {
-            // Crisp warm-umber joint creases at thenar base (hand<->T1), MCP (T1<->T2), and IP (T2<->T3)
-            const thenarCrease = Math.min(1, 4 * wHand * wT1);
-            const mcpCrease = Math.min(1, 4 * wT1 * wT2);
-            const ipCrease = Math.min(1, 4 * wT2 * wT3);
-            // Palm-side thenar groove separating the fleshy thumb base pad from the lower palm/wrist
-            const palmGroove =
-              wHand *
-              Math.max(0, 1 - Math.abs(x - 0.018) / 0.016) *
-              Math.max(0, 1 - Math.abs(z + 0.018) / 0.026) *
-              Math.max(0, Math.min(1, (0.008 - y) / 0.022));
-            const crease = Math.min(1, thenarCrease * 0.92 + mcpCrease * 1.0 + ipCrease * 1.0 + palmGroove * 0.78);
-            r *= 1.0 - 0.36 * crease;
-            g *= 1.0 - 0.48 * crease;
-            b *= 1.0 - 0.56 * crease;
-
-            // Warmer sunlit subsurface edge scatter along the thin outer thumb silhouette & thumb-index web
+            // Q3 Trial 30: soft palmar-weighted flesh creases at thenar base & inner palm fold
+            // (avoid painting a harsh dark band across the outer dorsal thumb-base silhouette)
             const nx = nrm.getX(i);
             const ny = nrm.getY(i);
+            const pt = Math.max(0, Math.min(1, (-ny * 0.85 - nx * 0.20 + 0.15) / 0.90));
+            const palmarFace = pt * pt * (3 - 2 * pt);
+            const thenarCrease = Math.min(1, 4 * wHand * wT1) * (0.18 + 0.82 * palmarFace);
+            const mcpCrease = Math.min(1, 4 * wT1 * wT2) * (0.28 + 0.72 * palmarFace);
+            const ipCrease = Math.min(1, 4 * wT2 * wT3) * (0.35 + 0.65 * palmarFace);
+            // Soft palm-side thenar groove separating the fleshy thumb base pad from the lower palm/wrist
+            const palmGroove =
+              wHand *
+              Math.max(0, 1 - Math.abs(x - 0.018) / 0.018) *
+              Math.max(0, 1 - Math.abs(z + 0.018) / 0.028) *
+              Math.max(0, Math.min(1, (0.008 - y) / 0.024)) *
+              (0.25 + 0.75 * palmarFace);
+            const crease = Math.min(1, thenarCrease * 0.68 + mcpCrease * 0.78 + ipCrease * 0.82 + palmGroove * 0.62);
+            r *= 1.0 - 0.24 * crease;
+            g *= 1.0 - 0.34 * crease;
+            b *= 1.0 - 0.42 * crease;
+
+            // Warmer sunlit subsurface edge scatter along the thin outer thumb silhouette & thumb-index web
             const webMask = Math.min(1, 3.2 * wHand * (wT1 + wT2)) * Math.max(0, Math.min(1, (-0.018 - z) / 0.025));
             const outerSilhouette = Math.max(0, Math.min(1, (nx * 0.70 + ny * 0.58 - 0.08) / 0.72)) * Math.min(1, wThumb * 1.35);
             const edgeScatter = Math.min(1, outerSilhouette + webMask * 0.85) * (1.0 - crease * 0.62);
@@ -526,7 +599,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       } else {
         obj.material = pbr.material;
         if (side === 'left') shapeLeftThumbSilhouette(obj.geometry);
-        smoothSkinNormals(obj.geometry, 2, 0.45);
+        smoothSkinNormals(obj.geometry, side === 'left' ? 4 : 2, side === 'left' ? 0.55 : 0.45);
         applyWristCuffOcclusion(obj.geometry, 'skin', side);
       }
       obj.castShadow = true;
