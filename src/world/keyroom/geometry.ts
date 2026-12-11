@@ -703,7 +703,7 @@ export function buildKeyroomGeometry(
   const totalSpikes = KEYROOM_SPIKED_CEILING.spikeGridCols * KEYROOM_SPIKED_CEILING.spikeGridRows;
   const spikesInstanced = new THREE.InstancedMesh(
     spikeGeo,
-    materials.verdigrisBronze,
+    materials.spikeBronze,
     totalSpikes,
   );
   spikesInstanced.name = 'keyroom_bronze_spikes';
@@ -1073,18 +1073,32 @@ export function buildKeyroomGeometry(
   );
 
   // ---------------------------------------------------------------------------
-  // 12. Subtle Dusty Corner Cobwebs (no cartoon stickers inside gear recess)
+  // 12. Subtle Dusty Corner & Gear-Recess Cobwebs (matches S07)
   // ---------------------------------------------------------------------------
   const webParts: GeometryPart[] = [
-    // Upper-right ceiling corner cobweb (matches S07)
+    // Upper-right ceiling corner cobweb
     {
       geometry: new THREE.PlaneGeometry(0.72, 0.62),
       matrix: makeTransform(1.12, -0.78, -66.52, 0.22, -Math.PI * 0.25, 0.1),
     },
-    // Lower-right wall corner cobweb (matches S07)
+    // Lower-right wall corner cobweb
     {
       geometry: new THREE.PlaneGeometry(0.62, 0.54),
       matrix: makeTransform(1.16, -3.22, -66.62, -0.18, -Math.PI * 0.28, 0),
+    },
+    // Gear-recess upper-left & lower-right delicate spiderwebs (S07)
+    {
+      geometry: new THREE.PlaneGeometry(0.42, 0.38),
+      matrix: makeTransform(-2.54, -1.56, -68.62, 0.08, Math.PI * 0.5, 0.22),
+    },
+    {
+      geometry: new THREE.PlaneGeometry(0.38, 0.34),
+      matrix: makeTransform(-2.54, -2.54, -69.34, -0.06, Math.PI * 0.5, -0.18),
+    },
+    // Far lower-right wall corner cobweb near exit
+    {
+      geometry: new THREE.PlaneGeometry(0.56, 0.48),
+      matrix: makeTransform(1.14, -3.28, -69.48, -0.14, -Math.PI * 0.72, 0),
     },
   ];
   registerMesh(

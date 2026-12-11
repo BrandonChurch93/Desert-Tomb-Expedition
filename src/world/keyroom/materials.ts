@@ -17,6 +17,7 @@ export interface KeyroomMaterials {
   readonly ceilingCavity: THREE.MeshStandardMaterial;
   readonly dropDoor: THREE.MeshStandardMaterial;
   readonly verdigrisBronze: THREE.MeshStandardMaterial;
+  readonly spikeBronze: THREE.MeshStandardMaterial;
   readonly keyBronze: THREE.MeshStandardMaterial;
   readonly forgedIron: THREE.MeshStandardMaterial;
   readonly blackGrease: THREE.MeshStandardMaterial;
@@ -118,6 +119,15 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     color: 0xeae4cc,
     roughness: 0.44,
     metalness: 0.32,
+  });
+
+  const spikeBronze = new THREE.MeshStandardMaterial({
+    name: 'keyroom_spike_bronze',
+    map: atlas.verdigrisBronze.map,
+    roughnessMap: atlas.verdigrisBronze.roughnessMap,
+    color: 0x6f9e7f,
+    roughness: 0.44,
+    metalness: 0.54,
   });
 
   const keyBronze = new THREE.MeshStandardMaterial({
@@ -239,6 +249,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     ceilingCavity,
     dropDoor,
     verdigrisBronze,
+    spikeBronze,
     keyBronze,
     forgedIron,
     blackGrease,
@@ -263,6 +274,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     ceilingCavity,
     dropDoor,
     verdigrisBronze,
+    spikeBronze,
     keyBronze,
     forgedIron,
     blackGrease,

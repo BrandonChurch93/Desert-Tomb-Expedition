@@ -286,7 +286,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             }
             if (origSpikesMesh && origSpikesGeo) {
               origSpikesMesh.geometry = origSpikesGeo;
-              origSpikesMesh.material = materials.verdigrisBronze;
+              origSpikesMesh.material = materials.spikeBronze;
             }
             const bkPedestal = group.getObjectByName('bk_keyroom_pedestal');
             if (bkPedestal) {
