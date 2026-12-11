@@ -388,11 +388,17 @@ export function createClayJarTextures(
       smoothstep(0.06, 0.18, v) *
       (1 - smoothstep(0.80, 0.93, v));
 
-    // Pale calcareous desert dust & mineral salt settling in wheel grooves and upper shoulder
-    const dustMask =
-      clamp01((fineGrit - 0.42) * 1.85 + Math.max(0, -wheelWave) * 0.42) *
-      (0.38 + 0.50 * smoothstep(0.50, 0.88, v));
-    const footGrime = 1 - smoothstep(0.0, isR7 ? 0.17 : 0.14, v);
+    // Pale calcareous desert dust & mineral salt settling organically on upper shoulders and lower feet (no hard horizontal band)
+    const vDust = v + (mottle - 0.5) * 0.24 + (kilnPatch - 0.5) * 0.14;
+    const shoulderDust = smoothstep(0.52, 0.92, vDust);
+    const footDust = 1 - smoothstep(0.02, 0.36, vDust);
+    const dustMask = clamp01(
+      (fineGrit - 0.38) * 1.45 +
+        Math.max(0, -wheelWave) * 0.36 +
+        shoulderDust * 0.62 +
+        footDust * 0.56,
+    );
+    const footGrime = 1 - smoothstep(0.0, isR7 ? 0.08 : 0.10, v + (mottle - 0.5) * 0.05);
     const temperSpeck = temper > 0.84 ? 18 : temper < 0.14 ? -18 : 0;
 
     // Kiln-fired clay micro-pitting & weathered spall pockets (SR2 05 terracotta surface grit)
@@ -437,10 +443,11 @@ export function createClayJarTextures(
         b *= spallDark * 0.92;
       }
 
-      // Pale chalky limestone dust settling into throwing grooves and shoulders
-      r = lerp(r, 182, dustMask * 0.52);
-      g = lerp(g, 179, dustMask * 0.52);
-      b = lerp(b, 172, dustMask * 0.52);
+      // Pale chalky limestone dust settling softly on shoulders, lower feet, and throwing grooves
+      const dustBlend = dustMask * (isR7 ? 0.56 : 0.50);
+      r = lerp(r, 186, dustBlend);
+      g = lerp(g, 180, dustBlend);
+      b = lerp(b, 168, dustBlend);
     } else {
       // Calcareous pale lime-slip wash weathered away in patches over raw weathered terracotta
       const slipMask = smoothstep(
@@ -459,8 +466,8 @@ export function createClayJarTextures(
       b = lerp(rawB, slipB, slipMask);
     }
 
-    // Darken base foot contact, micro-pits & crisp recessed hairline cracks
-    const grimeFactor = 1 - footGrime * (isR7 ? 0.54 : 0.32);
+    // Subtle tight foot contact shadow, micro-pits & crisp recessed hairline cracks (no dark horizontal lower band)
+    const grimeFactor = 1 - footGrime * (isR7 ? 0.24 : 0.28);
     const crackFactor = 1 - crack * 0.80;
     const pitFactor = 1 - microPit * 0.42;
     r = r * grimeFactor * crackFactor * pitFactor;
@@ -808,20 +815,32 @@ function buildSingleClayJar(
         if (diff > maxRadialIrregularityM) maxRadialIrregularityM = diff;
       }
 
-      // Per-jar firing blush, foot-contact AO, and neck-under-cloth shadow baked into vertex colors
+      // Per-jar firing blush, soft warped shoulder/foot dust gradient, and feathered under-cloth shadow
+      const vWarp =
+        v +
+        0.055 * Math.sin(theta * 3 + profile.phase) +
+        0.032 * Math.cos(theta * 5 - profile.phase * 1.3);
       const blushSide = clamp01(0.5 + 0.5 * Math.cos(theta - profile.phase - 0.8));
-      const blushAmt = blushSide * smoothstep(0.18, 0.65, v) * (1 - smoothstep(0.75, 0.92, v)) * 0.42;
+      const blushAmt = blushSide * smoothstep(0.18, 0.65, vWarp) * (1 - smoothstep(0.74, 0.92, vWarp)) * 0.38;
       const footAO =
         treatment === 'hand_turned_ovoid_r7'
-          ? lerp(0.88, 1.0, smoothstep(0.0, 0.10, v))
+          ? lerp(0.92, 1.0, smoothstep(0.0, 0.08, v))
           : lerp(0.52, 1.0, smoothstep(0.0, 0.14, v));
-      const neckShadow = lerp(1.0, 0.66, smoothstep(0.76, 0.90, v));
+      const neckShadow = lerp(1.0, 0.82, smoothstep(0.74, 0.94, vWarp));
       const ribShade = 1.0 + pt.rib * 3.8;
       const ao = footAO * neckShadow * ribShade;
 
-      const cr = clamp01(lerp(profile.tintRgb[0], profile.blushRgb[0], blushAmt) * ao);
-      const cg = clamp01(lerp(profile.tintRgb[1], profile.blushRgb[1], blushAmt) * ao);
-      const cb = clamp01(lerp(profile.tintRgb[2], profile.blushRgb[2], blushAmt) * ao);
+      // Settled limestone silt brightening shoulders & lower feet smoothly into the clay belly
+      const vDust =
+        treatment === 'hand_turned_ovoid_r7'
+          ? clamp01(smoothstep(0.56, 0.90, vWarp) * 0.26 + (1 - smoothstep(0.04, 0.34, vWarp)) * 0.22)
+          : 0;
+      const baseR = lerp(profile.tintRgb[0], profile.blushRgb[0], blushAmt);
+      const baseG = lerp(profile.tintRgb[1], profile.blushRgb[1], blushAmt);
+      const baseB = lerp(profile.tintRgb[2], profile.blushRgb[2], blushAmt);
+      const cr = clamp01(lerp(baseR, 0.92, vDust) * ao);
+      const cg = clamp01(lerp(baseG, 0.89, vDust) * ao);
+      const cb = clamp01(lerp(baseB, 0.83, vDust) * ao);
       colors.push(cr, cg, cb);
     }
   }
