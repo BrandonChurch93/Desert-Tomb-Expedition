@@ -172,7 +172,7 @@ export function createTreasuryMaterials(
     vertexColors: true,
     roughness: 0.95,
     metalness: 0.0,
-    side: THREE.DoubleSide,
+    side: isRough ? THREE.FrontSide : THREE.DoubleSide,
   });
 
   const wallDustVeil = new THREE.MeshStandardMaterial({

@@ -350,64 +350,68 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         .replace(
           '#include <opaque_fragment>',
           `// Cool grey-taupe stone balance + velvety black rear falloff behind chests (SR2 05 Treasury)
-          float onOuterWall = vTMasks.x;
-          float heroMask = vTMasks.z;
-          float luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
-          // Preserve lapis blue pigment while cooling warm orange torch spill on limestone walls (division-free)
-          float isBlue = step(outgoingLight.r * 0.82, outgoingLight.b);
-          outgoingLight = mix(outgoingLight, vec3(luma * 0.94, luma * 0.92, luma * 0.93), onOuterWall * 0.62 * (1.0 - 0.88 * isBlue));
-          // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
-          float isNonMetal = step(metalnessFactor, 0.22) * step(0.55, roughnessFactor);
-          outgoingLight = mix(outgoingLight, vec3(luma, luma * 0.95, luma * 0.89), (1.0 - onOuterWall) * isNonMetal * 0.38);
-          // Rough dusty desert sand & limestone silt mound on lower-left (guarded: 0 cost away from mound)
-          if (vTExtra.y > 0.001) {
-            float onSand = vTExtra.y * isNonMetal;
-            if (onSand > 0.001) {
-              vec2 sp = vTExtra.zw;
-              float nMacro = tVNoise(sp * 3.2);
-              float nMid = tVNoise(sp * 11.5 + vec2(nMacro * 2.1, -nMacro * 1.4));
-              float nMidB = tVNoise((sp + vec2(0.022, 0.014)) * 11.5 + vec2(nMacro * 2.1, -nMacro * 1.4));
-              float r0 = sin(sp.x * 16.0 + sp.y * 9.0 + nMacro * 6.2 + nMid * 2.4);
-              float r1 = sin((sp.x + 0.018) * 16.0 + (sp.y + 0.010) * 9.0 + nMacro * 6.2 + nMidB * 2.4);
-              // Organic wind-drifted dune relief + uneven rubble clumps (no straight stripes)
-              float ridgeShade = clamp(0.76 + (nMidB - nMid) * 1.45 + (r1 - r0) * 0.18 + (nMacro - 0.5) * 0.28, 0.40, 1.12);
-              float nFine = tVNoise(sp * 68.0);
-              float nGrit = tHash21(floor(sp * 240.0));
-              float pebble = clamp((tVNoise(sp * 38.0 + vec2(2.7, 5.1)) - 0.74) * 4.0, 0.0, 1.0);
-              float gritMod = mix(0.80, 1.14, nFine * 0.58 + nGrit * 0.42) * mix(1.0, 0.66, pebble);
-              // Modulate native torch-lit sandstone hue so desert silt matches adjacent flagstones (zero olive/slate cast)
-              vec3 dustySand = outgoingLight * vec3(0.82, 0.75, 0.68) * ridgeShade * gritMod;
-              outgoingLight = mix(outgoingLight, dustySand, onSand * 0.94);
+          float depthMul = vTMasks.y;
+          if (depthMul < 0.04) {
+            outgoingLight *= depthMul;
+          } else {
+            float onOuterWall = vTMasks.x;
+            float heroMask = vTMasks.z;
+            float luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+            float isNonMetal = 0.0;
+            if (onOuterWall > 0.001) {
+              // Preserve lapis blue pigment while cooling warm orange torch spill on limestone walls (division-free)
+              float isBlue = step(outgoingLight.r * 0.82, outgoingLight.b);
+              outgoingLight = mix(outgoingLight, vec3(luma * 0.94, luma * 0.92, luma * 0.93), onOuterWall * 0.62 * (1.0 - 0.88 * isBlue));
+            }
+            if (onOuterWall < 0.999) {
+              // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
+              isNonMetal = step(metalnessFactor, 0.22) * step(0.55, roughnessFactor);
+              if (isNonMetal > 0.5) {
+                outgoingLight = mix(outgoingLight, vec3(luma, luma * 0.95, luma * 0.89), (1.0 - onOuterWall) * 0.38);
+                // Rough dusty desert sand & limestone silt mound on lower-left (guarded: 0 cost away from mound)
+                if (vTExtra.y > 0.001) {
+                  vec2 sp = vTExtra.zw;
+                  float nMacro = tVNoise(sp * 3.2);
+                  float nMid = tVNoise(sp * 11.5 + vec2(nMacro * 2.1, -nMacro * 1.4));
+                  float nMidB = tVNoise((sp + vec2(0.022, 0.014)) * 11.5 + vec2(nMacro * 2.1, -nMacro * 1.4));
+                  float r0 = sin(sp.x * 16.0 + sp.y * 9.0 + nMacro * 6.2 + nMid * 2.4);
+                  float r1 = sin((sp.x + 0.018) * 16.0 + (sp.y + 0.010) * 9.0 + nMacro * 6.2 + nMidB * 2.4);
+                  float ridgeShade = clamp(0.76 + (nMidB - nMid) * 1.45 + (r1 - r0) * 0.18 + (nMacro - 0.5) * 0.28, 0.40, 1.12);
+                  float nFine = tVNoise(sp * 68.0);
+                  float nGrit = tHash21(floor(sp * 240.0));
+                  float pebble = clamp((tVNoise(sp * 38.0 + vec2(2.7, 5.1)) - 0.74) * 4.0, 0.0, 1.0);
+                  float gritMod = mix(0.80, 1.14, nFine * 0.58 + nGrit * 0.42) * mix(1.0, 0.66, pebble);
+                  vec3 dustySand = outgoingLight * vec3(0.82, 0.75, 0.68) * ridgeShade * gritMod;
+                  outgoingLight = mix(outgoingLight, dustySand, vTExtra.y * 0.94);
+                }
+              } else if (metalnessFactor > 0.14 && luma > 0.012) {
+                // Fast analytic tarnished tomb bronze/brass patina on glossy orange offering vessels
+                float vesselMask = clamp((metalnessFactor - 0.14) * 6.25, 0.0, 1.0);
+                float tarnish = 0.5 + 0.32 * sin(vTExtra.z * 19.0 + sin(vTExtra.w * 15.0) * 1.8) * cos(vTExtra.w * 23.0)
+                  + 0.18 * sin((vTExtra.z - vTExtra.w) * 41.0);
+                vec3 antiqueBronze = vec3(luma * 1.02, luma * 0.56, luma * 0.19) * mix(0.44, 0.96, tarnish);
+                outgoingLight = mix(outgoingLight, antiqueBronze, vesselMask * 0.84);
+              }
+            }
+            if (vTExtra.x > 0.001 && metalnessFactor <= 0.25) {
+              outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 3.8)) * 0.85, vTExtra.x);
+            }
+            outgoingLight *= depthMul;
+            if (heroMask > 0.001) {
+              outgoingLight *= (1.0 + 1.05 * heroMask) * mix(vec3(1.0), vec3(1.12, 1.02, 0.88), heroMask);
+            }
+            if (vTMasks.w > 0.001 && isNonMetal > 0.5) {
+              outgoingLight *= mix(1.0, 0.34, vTMasks.w) * mix(vec3(1.0), vec3(0.92, 0.90, 0.91), vTMasks.w);
+            }
+            if (isNonMetal > 0.5) {
+              vec3 over = max(outgoingLight - vec3(0.38), vec3(0.0));
+              outgoingLight -= over * (0.48 * (1.0 - heroMask));
             }
           }
-          // Antique tarnished tomb bronze/brass patina on glossy orange offering vessels (SR2 05 Treasury)
-          // Pure ORM metalness mask catches every vessel & specular highlight (no pink highlight cutouts) and 0% of stone/wood
-          float vesselMask = smoothstep(0.14, 0.30, metalnessFactor);
-          if (vesselMask > 0.001) {
-            float tarnish = tVNoise(vTExtra.zw * 9.5) * 0.62 + tVNoise(vTExtra.zw * 28.0) * 0.38;
-            // Desaturate bright tangerine-orange into warm aged burnished tomb bronze/brass with dark patina mottling
-            vec3 antiqueBronze = vec3(luma * 1.02, luma * 0.56, luma * 0.19) * mix(0.44, 0.96, tarnish);
-            outgoingLight = mix(outgoingLight, antiqueBronze, vesselMask * 0.84);
-          }
-          if (vTExtra.x > 0.001) {
-            float nearSconce = vTExtra.x * step(metalnessFactor, 0.25);
-            outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 3.8)) * 0.85, nearSconce);
-          }
-          outgoingLight *= vTMasks.y;
-          if (heroMask > 0.001) {
-            outgoingLight *= (1.0 + 1.05 * heroMask) * mix(vec3(1.0), vec3(1.12, 1.02, 0.88), heroMask);
-          }
-          if (vTMasks.w > 0.001) {
-            float onPedestal = vTMasks.w * isNonMetal;
-            outgoingLight *= mix(1.0, 0.34, onPedestal) * mix(vec3(1.0), vec3(0.92, 0.90, 0.91), onPedestal);
-          }
-          // Soft-shoulder highlight rolloff on rough non-metallic stone so no slab or wall blows out to flat white
-          vec3 over = max(outgoingLight - vec3(0.38), vec3(0.0));
-          outgoingLight -= over * (0.48 * isNonMetal * (1.0 - heroMask));
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v3' : 'treasury-depth-falloff-v13');
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v3' : 'treasury-depth-falloff-v14');
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);

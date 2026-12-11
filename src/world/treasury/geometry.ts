@@ -1376,12 +1376,16 @@ export function buildTreasuryGeometry(
       'treasury_amphora_cloths',
       'prop',
     ),
-    tagMesh(
-      new THREE.Mesh(amphoraDriftGeom, materials.jarDustDrift),
-      'treasury_amphora_dust_drifts',
-      'prop',
-    ),
   );
+  if (tier !== 'rough') {
+    meshes.push(
+      tagMesh(
+        new THREE.Mesh(amphoraDriftGeom, materials.jarDustDrift),
+        'treasury_amphora_dust_drifts',
+        'prop',
+      ),
+    );
+  }
 
   // 11. Delicate gossamer cobwebs tucked tightly into upper room coves and jar corners (never floating across hero chest)
   const webParts: GeometryPart[] = [];
