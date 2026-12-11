@@ -303,6 +303,17 @@ void main() {`,
         : mix(mix(uChromaKeep, 1.0, collarPreserve), 0.35, ironDesat);
       outgoingLight = mix(vec3(lum), outgoingLight, cKeep);
     }
+    if (uIsTorchRole < 0.5) {
+      // Q3 Trial 16: subtle warm firelight bounce on the inner (torch-facing) side of the right hand and pry bar in dark rooms
+      // Applied after uChromaKeep so the warm torch-amber chromaticity is preserved without brightening into cool silver.
+      float rightSideMask = smoothstep(0.02, 0.14, -vViewPosition.x);
+      float torchSideFace = clamp(dot(normalize(vNormal), normalize(vec3(-0.90, 0.26, 0.35))), 0.0, 1.0);
+      if (uIsHandRole > 0.5) {
+        outgoingLight += baseAlb * rightSideMask * pow(torchSideFace, 1.35) * 0.22 * vec3(1.42, 0.54, 0.08);
+      } else {
+        outgoingLight += rightSideMask * pow(torchSideFace, 1.6) * (baseAlb * 0.09 + 0.035 * metalnessFactor) * vec3(1.46, 0.56, 0.08);
+      }
+    }
   }
   float kneeMax = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);
   outgoingLight *= 1.0 / (1.0 + kneeMax / localKnee);
