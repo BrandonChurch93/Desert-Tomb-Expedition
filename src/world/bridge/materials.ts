@@ -479,12 +479,12 @@ float bDeckNoise(vec2 p) {
     }),
   );
 
-  // Tattered, irregular catenary cobweb veils (soft dusty-silk corner drapes + delicate upper-column wisps, matching S06)
+  // Tattered, irregular catenary cobweb veils (crisp silvery-ivory silk corner drapes + delicate upper-column wisps, matching S06)
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'bridge_cobweb',
-    color: 0xb6936a,
+    color: 0xdccbb4,
     transparent: true,
-    opacity: 0.13,
+    opacity: 0.34,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -566,19 +566,19 @@ float webNoise(vec2 p) {
         // Warm dusty gossamer veil concentrated toward the dark corner, fading out toward the chasm
         float cornerMist = (1.0 - smoothstep(0.06, 0.70, diag)) * (0.28 + 0.72 * tearNoise);
 
-        // Blend silk warmly into shadowed sandstone corners with a soft firelit dust sheen along outer threads
-        diffuseColor.rgb *= mix(vec3(0.84, 0.72, 0.58), vec3(1.06, 0.94, 0.78), smoothstep(0.08, 0.72, diag));
+        // Blend silk warmly into shadowed sandstone corners with a crisp silvery-ivory firelit dust sheen along outer threads
+        diffuseColor.rgb *= mix(vec3(0.86, 0.80, 0.72), vec3(1.10, 1.04, 0.94), smoothstep(0.08, 0.72, diag));
 
-        // Keep upper-column wisps gossamer-delicate so they sit organically between wall and column collar
-        float upperBoost = mix(1.0, 0.92, isUpper);
-        float silk = (cornerMist * 0.40
-                   + max(lineA * 0.62, lineB * 0.30 * tearNoise) * (0.20 + 0.80 * intact)
-                   + edgeThread * 0.50 * (0.40 + 0.60 * intact)) * upperBoost;
+        // Keep upper-column wisps gossamer-delicate while foreground lower-corner silk threads read crisply (S06)
+        float upperBoost = mix(1.0, 0.58, isUpper);
+        float silk = (cornerMist * 0.24
+                   + max(lineA * 0.85, lineB * 0.48 * tearNoise) * (0.28 + 0.72 * intact)
+                   + edgeThread * 0.78 * (0.45 + 0.55 * intact)) * upperBoost;
         diffuseColor.a = clamp(diffuseColor.a * borderFade * drapeMask * silk, 0.0, 1.0);
         `,
       );
   };
-  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v3';
+  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v4';
 
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;
