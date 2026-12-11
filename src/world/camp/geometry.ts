@@ -213,6 +213,38 @@ export function buildDesertSandGeometry(
   }
   plane.computeVertexNormals();
 
+  // Shadowed canyon-throat sand-drift tongue blending the camp sand floor cleanly into the shadowed cleft foot
+  // (eliminates the sharp orange-ochre floor seam at the base of the central canyon cleft in views 02-04; zero added draw calls)
+  const throatW = 5.8;
+  const throatL = 11.4;
+  const throatPlane = new THREE.PlaneGeometry(throatW, throatL, 6, 10);
+  throatPlane.rotateX(-Math.PI / 2);
+  const tPos = throatPlane.attributes.position as THREE.BufferAttribute;
+  const tUv = throatPlane.attributes.uv as THREE.BufferAttribute;
+  const tCol = new Float32Array(tPos.count * 3);
+  for (let i = 0; i < tPos.count; i++) {
+    const lx = tPos.getX(i);
+    const lz = tPos.getZ(i); // +throatL/2 = south/camp mouth (~z 29.4), -throatL/2 = north/cleft foot (~z 20.1)
+    const uNorm = (lx + throatW * 0.5) / throatW;
+    const vNorm = (lz + throatL * 0.5) / throatL; // 0 = deep cleft foot, 1 = sunny camp mouth
+    // Taper elevation gently from +0.009 m inside throat down to +0.001 m at both ends for seamless join
+    const endFade = smoothstep(0.0, 0.12, vNorm) * smoothstep(1.0, 0.88, vNorm);
+    const edgeRise = Math.pow(Math.abs(uNorm - 0.5) * 2, 2) * 0.018 * (1 - vNorm * 0.6);
+    tPos.setY(i, 0.002 + 0.009 * endFade + edgeRise);
+    // Match main sand slab world-space UV scale so wind ripples continue seamlessly
+    tUv.setXY(i, (lx / sx) * 1.0 + 0.5, (lz / sz) * 1.0 + 0.5);
+    // Smooth canyon-throat umber shadow gradient: sunny camp sand at mouth (1.0) -> cool shadowed rock-foot (~0.36)
+    const wallShadow = 1 - Math.pow(Math.abs(uNorm - 0.5) * 2, 1.8) * 0.24 * (1 - vNorm * 0.5);
+    const depthShade = 0.36 + 0.64 * smoothstep(0.18, 0.94, vNorm);
+    const mottle = 0.94 + 0.06 * Math.sin(lx * 1.9 + lz * 1.3 + phaseA);
+    const s = depthShade * wallShadow * mottle;
+    tCol[i * 3] = Math.min(1, s * 0.96);
+    tCol[i * 3 + 1] = Math.min(1, s * 0.91);
+    tCol[i * 3 + 2] = Math.min(1, s * 0.88);
+  }
+  throatPlane.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
+  throatPlane.computeVertexNormals();
+
   const sandParts: GeometryPart[] = [
     {
       geometry: plane,
@@ -222,6 +254,10 @@ export function buildDesertSandGeometry(
     {
       geometry: new THREE.BoxGeometry(sx, sy, sz),
       matrix: makeTransform(cx, cy - 0.01, cz, 0, rotY, 0),
+    },
+    {
+      geometry: throatPlane,
+      matrix: makeTransform(1.95, CAMP_BOUNDS.floorLevel, 24.75, 0, rotY, 0),
     },
   ];
   const sand = mergeGeometryParts(sandParts);
@@ -392,7 +428,7 @@ export function buildCanyonCliffsGeometry(
       ? tier === 'film'
         ? 24
         : 18
-      : Math.max(6, cfg.cliffSubdiv + 2);
+      : Math.max(10, cfg.cliffSubdiv + 6);
     const segZ = isVisibleMouthCliff
       ? tier === 'film'
         ? 6
@@ -435,9 +471,9 @@ export function buildCanyonCliffsGeometry(
       const crackB = Math.abs(Math.sin(x * 0.95 - Math.cos(y * 0.38 + phase) * 0.35 + phase * 2.1));
       const crevice = Math.min(1, Math.pow(1 - crackA, 3.6) * 0.85 + Math.pow(1 - crackB, 4.2) * 0.45);
 
-      // Gentle inward taper toward summit + subtle flared talus foot at base (strictly inward/neutral on canyon gap)
+      // Gentle inward taper toward summit; keep interior gorge cliffs vertical down into the sand (no flat sun-catching base wedge)
       const topTaper = 1 - smoothstep(0.42, 1.0, hNorm) * 0.16;
-      const faceMask = smoothstep(0.02, 0.14, hNorm);
+      const faceMask = isInteriorGorgeCliff ? 1.0 : smoothstep(0.02, 0.14, hNorm);
       const insetX = 1 - (strataLedge * 0.030 + crevice * 0.042) * faceMask;
       const insetZ =
         1 -
@@ -472,20 +508,21 @@ export function buildCanyonCliffsGeometry(
       // - Outer mouth cliffs: pale sunlit terracotta/ochre crests, warm protruding buttresses, deep cool-umber clefts
       // - Interior gorge fill cliffs (behind the narrow central gap): deep shadowy canyon recess so the gap reads as a dark cleft, not a bright orange slab
       const sunlitCrest = smoothstep(0.44, 0.94, hNorm);
-      const footDust = 1 - smoothstep(0.0, 0.16, hNorm);
+      const footDust = isInteriorGorgeCliff ? 0 : 1 - smoothstep(0.0, 0.16, hNorm);
+      const footShadow = isInteriorGorgeCliff ? 0.56 + 0.44 * smoothstep(0.0, 0.24, hNorm) : 1.0;
       const recessDark = crevice * 0.58 + (1 - buttress) * 0.30;
-      const strataWarm = strataLedge * 0.14;
-      const gorgeShade = isInteriorGorgeCliff ? 0.44 + sunlitCrest * 0.20 : 1.0;
+      const strataWarm = strataLedge * (isInteriorGorgeCliff ? 0.10 : 0.14);
+      const gorgeShade = (isInteriorGorgeCliff ? 0.44 + sunlitCrest * 0.20 : 1.0) * footShadow;
       const vR = Math.max(
-        0.22,
+        0.18,
         Math.min(1.30, (0.86 + sunlitCrest * 0.36 + buttress * 0.15 + strataWarm + footDust * 0.10) * (1 - recessDark) * gorgeShade),
       );
       const vG = Math.max(
-        0.18,
+        0.15,
         Math.min(1.20, (0.76 + sunlitCrest * 0.33 + buttress * 0.12 + strataWarm * 0.82 + footDust * 0.12) * (1 - recessDark * 1.08) * gorgeShade),
       );
       const vB = Math.max(
-        0.16,
+        0.13,
         Math.min(1.08, (0.68 + sunlitCrest * 0.29 + buttress * 0.10 + strataWarm * 0.65 + footDust * 0.10) * (1 - recessDark * 1.12) * gorgeShade),
       );
       colArr[i * 3] = vR;

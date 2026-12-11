@@ -43,6 +43,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     normalScale: new THREE.Vector2(0.85, 0.85),
     roughness: 0.91,
     metalness: 0.0,
+    vertexColors: true,
   });
 
   const groundShadow = new THREE.MeshBasicMaterial({
