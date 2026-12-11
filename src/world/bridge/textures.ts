@@ -480,6 +480,19 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const rimRad = Math.hypot((u - 0.5) * 2.0, Math.max(0, (v - 0.05) / 0.93));
     const isCuttingEdge = rimRad > 0.915 && v > 0.14;
 
+    // Dedicated matte dark-patinated forged bronze corner (outside semicircle arc) for top crossbar spine & shackles
+    if (u < 0.16 && v > 0.84) {
+      const hammer = (grain - 0.5) * 18 + (micro - 0.5) * 10;
+      const patina = 0.76 + (macro - 0.5) * 0.22;
+      out[0] = (66 + hammer) * patina;
+      out[1] = (52 + hammer * 0.85) * patina;
+      out[2] = (34 + hammer * 0.65) * patina;
+      return {
+        roughness: Math.min(0.86, Math.max(0.64, 0.74 + (1 - macro) * 0.08 + micro * 0.06)),
+        height: Math.max(0.24, Math.min(0.72, 0.44 + (grain - 0.5) * 0.16 + (micro - 0.5) * 0.08)),
+      };
+    }
+
     // Gleaming weathered antique brass half-disc hub at top centre (pale burnished brass dome + patina + dark rim crease, matching S06)
     if (isSunHub) {
       const bevel = Math.min(1, rad / 0.23);

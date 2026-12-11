@@ -303,12 +303,12 @@ function buildSingleBladeGeometry(
     matrix: new THREE.Matrix4(),
   });
 
-  // Heavy forged spine bar along the straight top edge (UVs mapped to dark patinated bronze, avoiding bright cutting edge)
+  // Heavy forged spine bar along the straight top edge (UVs mapped to matte dark-patinated bronze corner)
   const mapDarkBronzeUv = (geo: THREE.BufferGeometry): THREE.BufferGeometry => {
     const uv = geo.getAttribute('uv');
     if (uv) {
       for (let i = 0; i < uv.count; i++) {
-        uv.setXY(i, 0.12 + uv.getX(i) * 0.18, 0.36 + uv.getY(i) * 0.22);
+        uv.setXY(i, 0.02 + uv.getX(i) * 0.12, 0.86 + uv.getY(i) * 0.12);
       }
       uv.needsUpdate = true;
     }

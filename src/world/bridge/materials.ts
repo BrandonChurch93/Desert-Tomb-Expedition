@@ -281,6 +281,27 @@ float bDeckNoise(vec2 p) {
     envMap,
     envMapIntensity: 0,
   });
+  bladeBronze.onBeforeCompile = (shader): void => {
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        // Keep the top forged crossbar spine & shackles satin-matte aged bronze so the top edge does not flash crisp specular
+        if (vMapUv.x < 0.16 && vMapUv.y > 0.84) {
+          roughnessFactor = max(roughnessFactor, 0.74);
+        }
+        `,
+      )
+      .replace(
+        '#include <metalnessmap_fragment>',
+        `#include <metalnessmap_fragment>
+        if (vMapUv.x < 0.16 && vMapUv.y > 0.84) {
+          metalnessFactor *= 0.62;
+        }
+        `,
+      );
+  };
+  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v1';
 
   const fireBowlBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_fire_bowl_bronze',
@@ -317,6 +338,15 @@ float bDeckNoise(vec2 p) {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vIronWorldPos;\nvarying vec3 vIronWorldNormal;')
       .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        // Soften flat mounting-plate glare on the near wall pulley bracket (z >= -56.5)
+        if (vIronWorldPos.z >= -56.5 && vIronWorldPos.y < 1.5) {
+          roughnessFactor = max(roughnessFactor, 0.64);
+        }
+        `,
+      )
+      .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
         // Warm brazier fire-glint specular catchlights on suspended iron chain links nearest the two far braziers
@@ -332,11 +362,19 @@ float bDeckNoise(vec2 p) {
           float glint = pow(nDotH, 24.0) * atten;
           float rim = pow(1.0 - max(dot(normalize(vIronWorldNormal), viewDir), 0.0), 2.5) * max(dot(normalize(vIronWorldNormal), fireDir), 0.0) * atten;
           totalEmissiveRadiance += vec3(1.35, 0.68, 0.18) * (glint * 1.15 + rim * 0.42);
+        } else if (vIronWorldPos.y < 1.5) {
+          // Subtle warm chamber firelight wrap & grazing rim on the near wall pulley bracket & pull chain
+          vec3 nW = normalize(vIronWorldNormal);
+          vec3 viewDir = normalize(cameraPosition - vIronWorldPos);
+          vec3 fireDir = normalize(vec3(-0.35, -0.30, -0.88));
+          float wrap = max(dot(nW, fireDir) * 0.55 + 0.45, 0.18);
+          float rim = pow(1.0 - max(dot(nW, viewDir), 0.0), 2.2);
+          totalEmissiveRadiance += vec3(0.032, 0.017, 0.007) * wrap + vec3(0.055, 0.028, 0.010) * rim;
         }
         `,
       );
   };
-  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v1';
+  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v2';
 
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'bridge_ember_bed',
