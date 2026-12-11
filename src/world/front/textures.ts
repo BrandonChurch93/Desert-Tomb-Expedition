@@ -20,6 +20,7 @@ export interface FrontTextureAtlas {
   readonly canyonRock: FrontPbrTextureSet;
   readonly rippledSand: FrontPbrTextureSet;
   readonly agedBronze: FrontPbrTextureSet;
+  readonly sandPlumeMap: THREE.Texture;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -276,8 +277,45 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
     };
   });
 
+  // 6. Feathered sunlit falling sand-plume curtain texture (128x256, zero hard borders)
+  const pw = 128;
+  const ph = 256;
+  const plumeBytes = new Uint8Array(pw * ph * 4);
+  const hPlume = hashString('front.sand_plume');
+  for (let y = 0; y < ph; y++) {
+    const v = y / (ph - 1);
+    // Soft taper at top (cliff spill) and bottom (dissipating veil)
+    const edgeV = Math.sin(v * Math.PI);
+    const vMask = Math.pow(edgeV, 0.85) * (0.45 + 0.55 * v);
+    for (let x = 0; x < pw; x++) {
+      const u = x / (pw - 1);
+      // Smooth bell fade to zero before left/right edges
+      const dx = (u - 0.5) * 2;
+      const edgeU = Math.max(0, 1 - dx * dx);
+      const uMask = edgeU * edgeU;
+      // Fine drifting vertical sand-curtain wisps
+      const driftU = u + (fbmTiled(seed, hPlume, u * 0.6, v * 0.35, 3) - 0.5) * 0.14;
+      const streakA = Math.pow(Math.sin(driftU * Math.PI * 5 + 0.7) * 0.5 + 0.5, 2.2);
+      const streakB = Math.pow(fbmTiled(seed, hPlume ^ 0x3131, driftU * 3.0, v * 0.55, 4), 1.4);
+      const grain = 0.82 + 0.18 * tiledNoise2D(seed, hPlume ^ 0x5252, u, v, 24);
+      const alpha = Math.max(0, Math.min(1, uMask * vMask * (0.35 * streakA + 0.65 * streakB) * grain * 1.45));
+      const idx = (y * pw + x) * 4;
+      plumeBytes[idx] = 250;
+      plumeBytes[idx + 1] = 222;
+      plumeBytes[idx + 2] = 172;
+      plumeBytes[idx + 3] = clampByte(alpha * 255);
+    }
+  }
+  const sandPlumeMap = new THREE.DataTexture(plumeBytes, pw, ph, THREE.RGBAFormat);
+  sandPlumeMap.colorSpace = THREE.SRGBColorSpace;
+  sandPlumeMap.wrapS = THREE.ClampToEdgeWrapping;
+  sandPlumeMap.wrapT = THREE.ClampToEdgeWrapping;
+  sandPlumeMap.magFilter = THREE.LinearFilter;
+  sandPlumeMap.minFilter = THREE.LinearFilter;
+  sandPlumeMap.needsUpdate = true;
+
   const sets = [carvedSandstone, layeredRedCliff, canyonRock, rippledSand, agedBronze];
-  const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0);
+  const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0) + plumeBytes.byteLength;
 
   return {
     carvedSandstone,
@@ -285,6 +323,7 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
     canyonRock,
     rippledSand,
     agedBronze,
+    sandPlumeMap,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
@@ -292,6 +331,7 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
         s.roughnessMap.dispose();
         s.bumpMap.dispose();
       }
+      sandPlumeMap.dispose();
     },
   };
 }

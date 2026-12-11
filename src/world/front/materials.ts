@@ -18,6 +18,54 @@ export interface FrontMaterials {
   readonly dispose: () => void;
 }
 
+/**
+ * Injects deterministic world-space S02 diagonal canyon shadow (cutting across the upper-left frieze,
+ * left colossus torso, and lower sun-disc door) plus the foreground canyon-mouth floor shadow
+ * with zero extra lights and zero extra draw calls.
+ */
+export function applyFrontCanyonShadow(
+  mat: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial,
+): void {
+  const prevCacheKey = mat.customProgramCacheKey?.bind(mat);
+  mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}_front_canyon_shadow_v1`;
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vFrontWorldPos;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vFrontWorldPos;`,
+      )
+      .replace(
+        '#include <tonemapping_fragment>',
+        `{
+  float fgEdge = (3.45 - vFrontWorldPos.x * 0.52) - vFrontWorldPos.z;
+  float fgSun = smoothstep(-0.42, 0.42, fgEdge);
+  float upperDiag = (vFrontWorldPos.y - 1.25) + (vFrontWorldPos.x - 0.12) * 1.05;
+  float facadeBand = smoothstep(0.18, -0.32, upperDiag)
+                   * smoothstep(1.45, 0.72, vFrontWorldPos.z)
+                   * smoothstep(-0.35, 0.48, vFrontWorldPos.y);
+  float sunFactor = fgSun * (1.0 - facadeBand * 0.72);
+  vec3 canyonTint = mix(vec3(0.24, 0.19, 0.18), vec3(1.14, 1.00, 0.85), sunFactor);
+  gl_FragColor.rgb *= canyonTint;
+}
+#include <tonemapping_fragment>`,
+      );
+  };
+  mat.needsUpdate = true;
+}
+
 export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'front_carved_sandstone',
@@ -101,12 +149,17 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
 
   const sandWisp = new THREE.MeshBasicMaterial({
     name: 'front_sand_wisp',
-    color: 0xf2c994,
+    map: atlas.sandPlumeMap,
+    color: 0xf9dda8,
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.38,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+
+  applyFrontCanyonShadow(carvedSandstone);
+  applyFrontCanyonShadow(carvedReliefLight);
+  applyFrontCanyonShadow(layeredRedCliff);
 
   const allMaterials: THREE.Material[] = [
     carvedSandstone,

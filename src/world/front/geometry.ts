@@ -981,13 +981,30 @@ function buildPylonFacade(
   };
 }
 
-/** Builds the two monumental seated carved sandstone guardian figures with rayed sun headdresses. */
+/** Applies subtle deterministic ancient sandstone weathering displacement to carved guardian geometry. */
+function weatherSandstonePart(geom: THREE.BufferGeometry, amp: number, phase: number): THREE.BufferGeometry {
+  const pos = geom.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const chip =
+      Math.sin(x * 11.4 + y * 9.2 + phase) * Math.cos(z * 10.6 - y * 6.8 + phase * 1.3) * amp +
+      Math.sin(y * 19.5 + z * 13.1 + phase * 2.1) * (amp * 0.45);
+    pos.setXYZ(i, x + chip, y + chip * 0.6, z + chip);
+  }
+  pos.needsUpdate = true;
+  geom.computeVertexNormals();
+  return geom;
+}
+
+/** Builds the two monumental seated carved sandstone guardian figures with rayed sun headdresses (matching S02). */
 function buildSeatedFigures(
   materials: FrontMaterials,
   tier: FrontTier,
   rng: SeededRandom,
 ): { meshes: THREE.Mesh[]; disposables: Array<{ dispose(): void }> } {
-  const radSegs = Math.max(8, Math.floor(FRONT_TIER_CONFIG[tier].radialSegments * 0.75));
+  const radSegs = Math.max(10, Math.floor(FRONT_TIER_CONFIG[tier].radialSegments * 0.9));
   const figStream = rng.stream('front.figures');
   const parts: GeometryPart[] = [];
 
@@ -995,102 +1012,147 @@ function buildSeatedFigures(
     const [cx, cy, cz] = spec.centre;
     // Foot base is at cy - 1.8 = -1.2 m (court floor), crown top at cy + 1.8 = +2.4 m
     const baseY = cy - spec.size[1] * 0.5;
-    const yaw = spec.side === 'left' ? 0.04 : -0.04;
-    const wearShift = figStream.range(-0.02, 0.02);
+    const yaw = spec.side === 'left' ? 0.035 : -0.035;
+    const wearShift = figStream.range(-0.018, 0.018);
+    const pW = spec.side === 'left' ? 1.1 : 3.7;
 
-    // Carved stone throne block behind & beneath seated figure
+    // 1. Massive carved sandstone throne block & high back plinth anchored into the cliff/sand
     parts.push({
-      geometry: new THREE.BoxGeometry(1.18, 1.35, 0.96),
-      matrix: makeTransform(cx, baseY + 0.68, cz - 0.16, 0, yaw, 0),
+      geometry: weatherSandstonePart(new THREE.BoxGeometry(1.18, 1.38, 1.04, 3, 4, 3), 0.014, pW),
+      matrix: makeTransform(cx, baseY + 0.69, cz - 0.14, 0, yaw, 0),
     });
-    // Throne high back slab
     parts.push({
-      geometry: new THREE.BoxGeometry(1.14, 2.15, 0.24),
-      matrix: makeTransform(cx, baseY + 1.55, cz - 0.54, 0, yaw, 0),
+      geometry: weatherSandstonePart(new THREE.BoxGeometry(1.12, 2.25, 0.3, 3, 5, 2), 0.012, pW + 0.5),
+      matrix: makeTransform(cx, baseY + 1.56, cz - 0.54, 0, yaw, 0),
     });
 
-    // Seated thighs, knees, and vertical shins/feet
+    // 2. Solid monolithic seated thighs, rounded carved knees, and columnar vertical shins (zero floating blocks)
+    // Shared carved stone lap/kilt apron bridging the thighs solidly
+    parts.push({
+      geometry: weatherSandstonePart(new THREE.BoxGeometry(0.94, 0.42, 0.78, 4, 3, 4), 0.012, pW + 0.9),
+      matrix: makeTransform(cx, baseY + 1.18, cz + 0.14, 0, yaw, 0),
+    });
     for (const legSide of [-1, 1]) {
-      const lx = cx + legSide * 0.3;
-      // Thigh extending forward (+z)
+      const lx = cx + legSide * 0.285;
+      // Heavy rounded carved thigh extending forward (+z)
       parts.push({
-        geometry: new THREE.BoxGeometry(0.36, 0.34, 0.72),
-        matrix: makeTransform(lx, baseY + 1.24, cz + 0.18, 0, yaw, 0),
+        geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.21, 0.23, 0.78, radSegs, 3), 0.011, pW + legSide),
+        matrix: makeTransform(lx, baseY + 1.24, cz + 0.22, Math.PI * 0.48, yaw, 0, 1.04, 1.0, 0.92),
       });
-      // Shin descending vertically from knee
+      // Rounded carved stone knee cap seamlessly joining thigh & shin
       parts.push({
-        geometry: new THREE.CylinderGeometry(0.16, 0.145, 1.05, radSegs),
-        matrix: makeTransform(lx, baseY + 0.62, cz + 0.48),
+        geometry: weatherSandstonePart(new THREE.SphereGeometry(0.215, radSegs, Math.max(6, Math.floor(radSegs / 2))), 0.01, pW + legSide * 1.4),
+        matrix: makeTransform(lx, baseY + 1.18, cz + 0.55, 0, yaw, 0, 1.02, 0.95, 0.96),
       });
-      // Foot block
+      // Columnar heavy carved shin descending firmly into the sand
       parts.push({
-        geometry: new THREE.BoxGeometry(0.28, 0.18, 0.42),
-        matrix: makeTransform(lx, baseY + 0.09, cz + 0.54),
+        geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.195, 0.175, 1.14, radSegs, 4), 0.012, pW + legSide * 2.1),
+        matrix: makeTransform(lx, baseY + 0.62, cz + 0.54, 0.03, yaw, 0, 1.02, 1.0, 0.96),
+      });
+      // Solid grounded foot plinth
+      parts.push({
+        geometry: new THREE.BoxGeometry(0.32, 0.2, 0.46),
+        matrix: makeTransform(lx, baseY + 0.09, cz + 0.6),
       });
     }
 
-    // Broad sculpted torso & chest
+    // 3. Broad monumental sculpted sandstone torso, ribcage, pectorals, and heroic shoulder mantle
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.46, 0.38, 1.12, radSegs),
-      matrix: makeTransform(cx, baseY + 1.88, cz - 0.08, 0, yaw, 0, 1.12, 1.0, 0.72),
+      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.51, 0.42, 1.14, radSegs, 4), 0.013, pW + 1.7),
+      matrix: makeTransform(cx, baseY + 1.88, cz - 0.06, 0, yaw, 0, 1.14, 1.0, 0.76),
     });
-    // Broad shoulder mantle
+    // Sculpted pectoral chest planes & sternum relief catching raking sunset light
+    for (const pSide of [-1, 1]) {
+      parts.push({
+        geometry: weatherSandstonePart(new THREE.SphereGeometry(0.24, radSegs, 6), 0.008, pW + pSide * 0.6),
+        matrix: makeTransform(cx + pSide * 0.22, baseY + 2.12, cz + 0.2, 0, yaw, 0, 1.12, 0.78, 0.62),
+      });
+    }
+    // Broad squared carved shoulder mantle & collarbone shelf
     parts.push({
-      geometry: new THREE.BoxGeometry(1.16, 0.32, 0.52),
-      matrix: makeTransform(cx, baseY + 2.34, cz - 0.08, 0, yaw, 0),
+      geometry: weatherSandstonePart(new THREE.BoxGeometry(1.16, 0.34, 0.54, 4, 2, 3), 0.012, pW + 2.3),
+      matrix: makeTransform(cx, baseY + 2.34, cz - 0.05, 0, yaw, 0),
     });
 
-    // Upper arms descending & forearms resting on knees/lap
+    // 4. Heavy carved stone arms & solid stone hands resting firmly on knees (zero stick fingers, zero gaps)
     for (const armSide of [-1, 1]) {
       const ax = cx + armSide * 0.52;
+      // Rounded deltoid shoulder cap
       parts.push({
-        geometry: new THREE.CylinderGeometry(0.14, 0.125, 0.76, radSegs),
-        matrix: makeTransform(ax, baseY + 1.94, cz - 0.02, 0.14, 0, armSide * 0.08),
+        geometry: weatherSandstonePart(new THREE.SphereGeometry(0.19, radSegs, 6), 0.009, pW + armSide * 2.5),
+        matrix: makeTransform(ax, baseY + 2.3, cz - 0.02, 0, yaw, 0, 0.96, 1.02, 0.96),
       });
-      // Forearm & hand resting on thigh
+      // Thick carved upper arm hugging torso cleanly
       parts.push({
-        geometry: new THREE.CylinderGeometry(0.115, 0.1, 0.62, radSegs),
-        matrix: makeTransform(cx + armSide * 0.38, baseY + 1.46, cz + 0.28, Math.PI * 0.44, -armSide * 0.25, 0),
+        geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.165, 0.145, 0.82, radSegs, 3), 0.01, pW + armSide * 3.0),
+        matrix: makeTransform(ax, baseY + 1.88, cz + 0.02, 0.18, yaw, armSide * 0.06),
+      });
+      // Elbow mass
+      parts.push({
+        geometry: new THREE.SphereGeometry(0.145, radSegs, 6),
+        matrix: makeTransform(cx + armSide * 0.49, baseY + 1.5, cz + 0.12),
+      });
+      // Heavy carved forearm resting directly onto the thigh/knee
+      parts.push({
+        geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.135, 0.12, 0.56, radSegs, 3), 0.008, pW + armSide * 3.4),
+        matrix: makeTransform(cx + armSide * 0.39, baseY + 1.44, cz + 0.32, Math.PI * 0.46, -armSide * 0.24, 0),
+      });
+      // Monolithic carved sandstone hand block resting flat on the knee (no thin stick fingers!)
+      parts.push({
+        geometry: weatherSandstonePart(new THREE.BoxGeometry(0.22, 0.11, 0.24, 2, 1, 2), 0.006, pW + armSide * 3.9),
+        matrix: makeTransform(cx + armSide * 0.3, baseY + 1.37, cz + 0.53, 0.12, -armSide * 0.16, 0),
       });
     }
 
-    // Neck & helmeted head
+    // 5. Thick columnar neck & monumental weathered helmeted head (matching S02 facial relief)
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.16, 0.2, 0.24, radSegs),
-      matrix: makeTransform(cx, baseY + 2.58, cz - 0.04),
+      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.185, 0.225, 0.26, radSegs), 0.008, pW + 4.2),
+      matrix: makeTransform(cx, baseY + 2.57, cz - 0.02),
     });
-    const headY = baseY + 2.92;
+    const headY = baseY + 2.91;
+    // Cranium & face block
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.21, 0.23, 0.54, radSegs),
-      matrix: makeTransform(cx, headY, cz + 0.02, 0, yaw, 0, 0.92, 1.0, 1.04),
+      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.22, 0.21, 0.54, radSegs, 3), 0.007, pW + 4.6),
+      matrix: makeTransform(cx, headY, cz + 0.03, 0, yaw, 0, 0.94, 1.0, 1.06),
     });
-    // Helmet dome cap
+    // Helmeted crown dome & brow band
     parts.push({
-      geometry: new THREE.SphereGeometry(0.225, radSegs, Math.max(6, Math.floor(radSegs / 2))),
-      matrix: makeTransform(cx, headY + 0.24, cz + 0.02, 0, 0, 0, 0.95, 0.85, 1.0),
+      geometry: weatherSandstonePart(new THREE.SphereGeometry(0.235, radSegs, Math.max(6, Math.floor(radSegs / 2))), 0.007, pW + 5.0),
+      matrix: makeTransform(cx, headY + 0.24, cz + 0.02, 0, yaw, 0, 0.98, 0.88, 1.04),
     });
-    // Sculpted brow ridge & nose bridge for clear raking-light face silhouette
+    // Helmet cheek-guards / nemes side lappets framing the face
+    for (const hSide of [-1, 1]) {
+      parts.push({
+        geometry: weatherSandstonePart(new THREE.BoxGeometry(0.085, 0.52, 0.24, 1, 3, 2), 0.006, pW + 5.3 + hSide),
+        matrix: makeTransform(cx + hSide * 0.215, headY - 0.04, cz - 0.02, 0, yaw, hSide * 0.06),
+      });
+    }
+    // Strong carved brow ridge, nose bridge, cheekbones, and square monumental jaw
     parts.push({
-      geometry: new THREE.BoxGeometry(0.32, 0.08, 0.12),
-      matrix: makeTransform(cx, headY + 0.08, cz + 0.22),
+      geometry: new THREE.BoxGeometry(0.32, 0.085, 0.14),
+      matrix: makeTransform(cx, headY + 0.11, cz + 0.21, 0, yaw, 0),
     });
     parts.push({
-      geometry: new THREE.BoxGeometry(0.08, 0.16, 0.12),
-      matrix: makeTransform(cx, headY - 0.02, cz + 0.24),
+      geometry: new THREE.BoxGeometry(0.075, 0.18, 0.13),
+      matrix: makeTransform(cx, headY - 0.01, cz + 0.24, -0.08, yaw, 0),
+    });
+    parts.push({
+      geometry: new THREE.BoxGeometry(0.28, 0.16, 0.15),
+      matrix: makeTransform(cx, headY - 0.18, cz + 0.18, 0, yaw, 0),
     });
 
-    // Iconic 17-ray sandstone sun headdress fanning around the head
+    // 6. Iconic 17-ray sandstone sun headdress fanning crisply behind the helmeted head
     const rayCount = 17;
     for (let r = 0; r < rayCount; r++) {
       const frac = r / (rayCount - 1);
-      const angle = (-0.58 + frac * 1.16) * Math.PI; // -104° to +104° fan
+      const angle = (-0.56 + frac * 1.12) * Math.PI;
       const rayLen = 0.52 + Math.cos(angle * 0.9) * 0.12 + wearShift * ((r % 3) - 1);
-      const radius = 0.26 + rayLen * 0.46;
+      const radius = 0.27 + rayLen * 0.45;
       const rxPos = cx + Math.sin(angle) * radius;
-      const ryPos = headY + 0.14 + Math.cos(angle) * radius;
+      const ryPos = headY + 0.15 + Math.cos(angle) * radius;
       parts.push({
-        geometry: new THREE.ConeGeometry(0.046, rayLen, 4),
-        matrix: makeTransform(rxPos, ryPos, cz - 0.08, 0, 0, -angle),
+        geometry: new THREE.ConeGeometry(0.044, rayLen, 4),
+        matrix: makeTransform(rxPos, ryPos, cz - 0.07, 0, 0, -angle),
       });
     }
   }
@@ -1292,7 +1354,7 @@ function buildLooseRocks(
   };
 }
 
-/** Builds animated falling sand wisps descending from the cliff lip above the carved tomb front. */
+/** Builds animated sunlit falling sand plumes descending from the cliff lip above the carved tomb front (matching S02). */
 function buildSandWisps(
   materials: FrontMaterials,
   tier: FrontTier,
@@ -1300,9 +1362,17 @@ function buildSandWisps(
 ): { meshes: THREE.Mesh[]; wisps: SandWispHandle[]; disposables: Array<{ dispose(): void }> } {
   const count = FRONT_TIER_CONFIG[tier].wispCount;
   const wispStream = rng.stream('front.sandWisps');
-  const sharedGeom = new THREE.PlaneGeometry(0.28, 1.35, 1, 3);
+  const sharedGeom = new THREE.PlaneGeometry(1.15, 2.95, 1, 3);
   const meshes: THREE.Mesh[] = [];
   const wisps: SandWispHandle[] = [];
+
+  // Primary S02 plume lanes (upper-left shadow edge, center-left over frieze, center-right curtain over doorway, right lip)
+  const laneAnchors: ReadonlyArray<readonly [number, number, number, number]> = [
+    [-1.18, 4.35, 1.32, 0.22],
+    [-0.36, 4.65, 1.18, 0.08],
+    [0.58, 4.75, 1.12, -0.05],
+    [1.22, 4.45, 1.24, -0.1],
+  ];
 
   for (let i = 0; i < count; i++) {
     const mesh = tagFrontMesh(
@@ -1312,15 +1382,18 @@ function buildSandWisps(
       true,
     );
     mesh.name = `front_sand_wisp_${i + 1}`;
-    const baseX = -1.75 + (i / Math.max(1, count - 1)) * 3.5 + wispStream.range(-0.15, 0.15);
-    const baseY = 4.25 + wispStream.range(-0.2, 0.35);
-    const baseZ = 0.58 + wispStream.range(0.0, 0.65);
-    const fallSpan = 3.2 + wispStream.range(0.0, 0.9);
-    const speed = 0.35 + wispStream.range(0.0, 0.25);
-    const phase = wispStream.range(0.0, 1.0);
-    const swayAmp = 0.08 + wispStream.range(0.0, 0.09);
+    const lane = laneAnchors[i % laneAnchors.length];
+    const baseX = lane[0] + wispStream.range(-0.18, 0.18);
+    const baseY = lane[1] + wispStream.range(-0.15, 0.35);
+    const baseZ = lane[2] + wispStream.range(-0.08, 0.16);
+    const fallSpan = 1.65 + wispStream.range(0.0, 0.55);
+    const speed = 0.16 + wispStream.range(0.0, 0.12);
+    const phase = (i / Math.max(1, count)) * 0.72 + wispStream.range(0.0, 0.18);
+    const swayAmp = 0.06 + wispStream.range(0.0, 0.06);
 
+    mesh.rotation.z = lane[3];
     mesh.position.set(baseX, baseY - phase * fallSpan, baseZ);
+    mesh.renderOrder = 4;
     meshes.push(mesh);
     wisps.push({ mesh, baseX, baseY, baseZ, fallSpan, speed, phase, swayAmp });
   }

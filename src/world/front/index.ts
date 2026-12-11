@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';
 import { buildFrontGeometry, countGeometryTriangles } from './geometry';
-import { createFrontMaterials } from './materials';
+import { applyFrontCanyonShadow, createFrontMaterials } from './materials';
 import {
   FRONT_AREA_ID,
   FRONT_BOUNDS,
@@ -125,6 +125,24 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             if (heroDoorSlab) {
               heroDoorSlab.position.y = built.entrySlab.position.y;
             }
+            // Apply world-space S02 diagonal canyon shadow + foreground canyon-mouth shadow to hero portal, colossi & sand
+            let sharedShadowMat: THREE.MeshStandardMaterial | null = null;
+            for (const heroName of [
+              'front_facade_hero',
+              'front_colossi_hero',
+              'front_door_slab_hero',
+              'front_sand_drifts_hero',
+            ]) {
+              const hm = hero.meshesByName.get(heroName) ?? null;
+              if (hm && hm.material instanceof THREE.MeshStandardMaterial) {
+                if (!sharedShadowMat) {
+                  sharedShadowMat = hm.material.clone();
+                  applyFrontCanyonShadow(sharedShadowMat);
+                  clonedHeroMaterials.push(sharedShadowMat);
+                }
+                hm.material = sharedShadowMat;
+              }
+            }
             const heroLooseRocks = hero.meshesByName.get('front_loose_rocks_hero') ?? null;
             if (heroLooseRocks) {
               const orig = heroLooseRocks.material;
@@ -137,10 +155,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               }
             }
             group.traverse((obj) => {
-              if (
-                obj instanceof THREE.Mesh &&
-                (REPLACED_STANDIN_NAMES.has(obj.name) || obj.name.startsWith('front_sand_wisp_'))
-              ) {
+              if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
                 obj.visible = false;
               }
             });
