@@ -504,43 +504,50 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
   // 1b. Projected sunset cast-shadow + contact AO map for camp apron
   const groundShadow = buildCampGroundShadowMap(size);
 
-  // 2. Organic stratified red-terracotta desert sandstone cliffs with warped sedimentary beds, natural rock grain & normal map
+  // 2. Weathered fractured red-terracotta desert sandstone cliffs with vertical/diagonal rock cracks, strata & high-relief normal map
   const cliffSandstone = buildPbrSet(
     size,
     size,
     2,
     2,
     (u, v, out) => {
-      const macroWarp = fbmTiled(seed, hCliff, u, v, 3) * 0.14;
-      const microWarp = fbmTiled(seed, hCliff ^ 0x291a, u, v, 8) * 0.035;
-      const vWarped = v + macroWarp * 0.4 + microWarp;
+      const macroWarp = fbmTiled(seed, hCliff, u, v, 3) * 0.16;
+      const microWarp = fbmTiled(seed, hCliff ^ 0x291a, u, v, 10) * 0.04;
+      const vWarped = v + macroWarp * 0.42 + microWarp;
+      const uWarped = u + macroWarp * 0.25 + microWarp * 0.8;
 
-      // Natural multi-scale horizontal sedimentary bedding layers (no repeating loops)
-      const bedA = Math.sin(vWarped * 6.0 * Math.PI * 2) * 0.5 + 0.5;
-      const bedB = Math.sin((vWarped * 15.0 + macroWarp * 4.5) * Math.PI * 2) * 0.5 + 0.5;
-      const bedC = fbmTiled(seed, hCliff ^ 0x55a1, u * 0.5, vWarped * 4.0, 6);
-      const strata = bedA * 0.42 + bedB * 0.24 + bedC * 0.34;
+      // Multi-scale weathered horizontal sedimentary bedding layers
+      const bedA = Math.sin(vWarped * 7.0 * Math.PI * 2) * 0.5 + 0.5;
+      const bedB = Math.sin((vWarped * 18.0 + macroWarp * 5.0) * Math.PI * 2) * 0.5 + 0.5;
+      const bedC = fbmTiled(seed, hCliff ^ 0x55a1, u * 0.5, vWarped * 4.5, 6);
+      const strata = bedA * 0.36 + bedB * 0.26 + bedC * 0.38;
 
-      // Broad natural vertical mineral weathering streaks & rocky FBM micro-relief
-      const streak = fbmTiled(seed, hCliff ^ 0x441b, u * 3.0, v * 0.25, 6);
-      const grit = fbmTiled(seed, hCliff ^ 0x772c, u, v, 14);
+      // Crisp eroded vertical & diagonal rock fracture cracks (breaks up smooth surfaces into realistic fractured sandstone)
+      const crackFieldA = Math.abs(fbmTiled(seed, hCliff ^ 0x441b, uWarped * 3.5, v * 0.55, 8) - 0.5) * 2.0;
+      const crackFieldB = Math.abs(fbmTiled(seed, hCliff ^ 0x62d4, uWarped * 5.0 + v * 1.4, v * 1.8, 8) - 0.5) * 2.0;
+      const vCrack = Math.pow(Math.max(0, 1 - crackFieldA * 4.2), 2.0);
+      const diagCrack = Math.pow(Math.max(0, 1 - crackFieldB * 3.8), 2.0);
+      const fracture = Math.min(1, vCrack * 0.78 + diagCrack * 0.55);
+
+      // Rocky desert surface pitting, mineral patches, and sunlit ochre sandstone grain
+      const grit = fbmTiled(seed, hCliff ^ 0x772c, u, v, 18);
       const mineralPatch = fbmTiled(seed, hCliff ^ 0x8b3e, u, v, 4);
 
-      // Rich S01 sandstone palette: warm terracotta-ochre sunlit faces with deep burnt-sienna strata
-      const shade = 0.56 + strata * 0.34 + (streak - 0.5) * 0.22 + (grit - 0.5) * 0.16;
-      out[0] = (160 + mineralPatch * 38 + bedA * 18) * shade;
-      out[1] = (84 + mineralPatch * 28 + bedA * 14) * shade;
-      out[2] = (52 + mineralPatch * 16 + bedA * 8) * shade;
+      // Rich S01 sandstone palette: sunlit warm terracotta-ochre rock facets with deep umber-rust fracture crevices
+      const shade = (0.58 + strata * 0.34 + (grit - 0.5) * 0.22) * (1 - fracture * 0.58);
+      out[0] = (168 + mineralPatch * 40 + bedA * 20) * shade;
+      out[1] = (92 + mineralPatch * 30 + bedA * 14) * shade;
+      out[2] = (56 + mineralPatch * 18 + bedA * 8) * shade;
 
       return {
-        roughness: 0.90 + (1 - strata) * 0.08,
+        roughness: 0.90 + fracture * 0.08 + (1 - strata) * 0.05,
         height: Math.max(
-          0.04,
-          Math.min(0.96, 0.26 + strata * 0.48 + (streak - 0.5) * 0.16 + (grit - 0.5) * 0.16),
+          0.02,
+          Math.min(0.98, 0.34 + strata * 0.44 + (grit - 0.5) * 0.22 - fracture * 0.42),
         ),
       };
     },
-    3.8,
+    5.2,
   );
 
   // 3. Weathered cream expedition tent canvas with linen weave, soft dust weathering, and normal map

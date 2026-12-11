@@ -298,12 +298,16 @@ export function buildCanyonCliffsGeometry(
     const effCy = CAMP_BOUNDS.floorLevel + effSy * 0.5;
 
     const segX = isVisibleMouthCliff
-      ? Math.max(14, cfg.cliffSubdiv * 4)
-      : Math.max(4, Math.round((sx / 10) * cfg.cliffSubdiv * 0.5));
+      ? tier === 'film'
+        ? 28
+        : 16
+      : Math.max(4, Math.round((sx / 12) * cfg.cliffSubdiv * 0.4));
     const segY = isVisibleMouthCliff
-      ? Math.max(10, cfg.cliffSubdiv * 3)
-      : Math.max(6, cfg.cliffSubdiv * 2);
-    const segZ = Math.max(3, Math.round((sz / 10) * cfg.cliffSubdiv * 0.5));
+      ? tier === 'film'
+        ? 18
+        : 10
+      : Math.max(5, cfg.cliffSubdiv + 2);
+    const segZ = tier === 'film' ? Math.max(4, Math.round((sz / 10) * cfg.cliffSubdiv * 0.5)) : 3;
 
     const box = new THREE.BoxGeometry(sx, effSy, sz, segX, segY, segZ);
     const pos = box.attributes.position as THREE.BufferAttribute;
@@ -317,38 +321,48 @@ export function buildCanyonCliffsGeometry(
       const hNorm = (y + effSy * 0.5) / effSy;
       const uAlong = (x + sx * 0.5) / sx; // 0 = local -X end, 1 = local +X end
 
-      // Sharp quantized horizontal sedimentary strata ledges + deep vertical columnar fracture flutes
-      const terrace = Math.floor(hNorm * 9.0) / 9.0;
-      const ledgeStep = Math.sin((hNorm * 14.0 + terrace * 2.2) * Math.PI) * 0.5 + 0.5;
-      const fineBedding = Math.sin(hNorm * 38.0 + phase * 1.4) * 0.5 + 0.5;
-      // Ridged vertical sandstone buttresses & sharp vertical fracture clefts
-      const colWave = Math.abs(Math.sin(x * 0.42 + phase));
-      const fissure = Math.pow(1 - Math.abs(Math.sin(x * 0.78 + phase * 1.9)), 3.0);
-      const zCrag = Math.abs(Math.sin(z * 0.55 + phase * 0.7));
+      // Organic 3D weathered desert rock buttresses & diagonal fracture planes (not vertical sine columns)
+      const diagA = x * 0.23 + y * 0.14 + z * 0.17 + phase;
+      const diagB = x * 0.51 - y * 0.27 + z * 0.31 + phase * 1.7;
+      const diagC = x * 0.93 + y * 0.61 - z * 0.43 + phase * 2.3;
+      const buttress =
+        (Math.sin(diagA) * 0.5 + 0.5) * 0.55 +
+        (Math.sin(diagB) * 0.5 + 0.5) * 0.30 +
+        (Math.sin(diagC) * 0.5 + 0.5) * 0.15;
 
-      const topTaper = 1 - smoothstep(0.55, 1.0, hNorm) * 0.16;
-      const faceMask = smoothstep(0.04, 0.18, hNorm);
-      // Strictly inward/neutral displacement so canyon gap never narrows
-      const insetX = 1 - (ledgeStep * 0.032 + fissure * 0.025) * faceMask;
+      // Irregular eroded sedimentary strata shelves warped by 3D position
+      const strataWarp = Math.sin(x * 0.19 + phase) * 0.04 + Math.cos(z * 0.22 + phase) * 0.03;
+      const hWarped = hNorm + strataWarp;
+      const shelfA = Math.sin(hWarped * 11.0 * Math.PI) * 0.5 + 0.5;
+      const shelfB = Math.sin((hWarped * 23.0 + Math.sin(x * 0.31) * 0.8) * Math.PI) * 0.5 + 0.5;
+      const strataLedge = shelfA * 0.65 + shelfB * 0.35;
+
+      // Deep irregular fractured desert rock crevices (varying with both x and y so they don't run straight vertically)
+      const crackRaw = Math.abs(Math.sin(x * 0.38 + Math.sin(y * 0.32 + phase) * 0.9 + phase * 1.3));
+      const crevice = Math.pow(1 - crackRaw, 3.2);
+
+      // Gentle inward taper toward summit + subtle flared talus foot at base (strictly inward/neutral on canyon gap)
+      const topTaper = 1 - smoothstep(0.45, 1.0, hNorm) * 0.18;
+      const faceMask = smoothstep(0.03, 0.16, hNorm);
+      const insetX = 1 - (strataLedge * 0.026 + crevice * 0.032) * faceMask;
       const insetZ =
         1 -
-        (ledgeStep * 0.11 + fineBedding * 0.035 + colWave * 0.14 + fissure * 0.18 + zCrag * 0.04) *
-          faceMask;
+        (buttress * 0.16 + strataLedge * 0.075 + crevice * 0.15) * faceMask;
 
       x *= topTaper * insetX;
       z *= topTaper * insetZ;
 
-      // Sculpt S01's jagged stepped canyon rim skyline
-      let crestDrop = (1 - colWave) * 1.6 + fissure * 2.1;
+      // Sculpt S01's organic weathered sandstone canyon rim skyline
+      let crestDrop = (1 - buttress) * 1.9 + crevice * 1.8;
       if (spec.id === 'cliff_bent_right') {
-        // Step down dramatically toward the upper-right (+X) so golden sunset sky & sunbeams pour over the rim (S01)
-        const rightStep = smoothstep(0.46, 0.82, uAlong);
-        const farDrop = smoothstep(0.70, 0.96, uAlong);
+        // Step down naturally toward the upper-right (+X) so golden sunset sky & sunbeams pour over the rim (S01)
+        const rightStep = smoothstep(0.44, 0.82, uAlong);
+        const farDrop = smoothstep(0.68, 0.96, uAlong);
         crestDrop += rightStep * 5.8 + farDrop * 5.4;
       } else if (spec.id === 'cliff_bent_left') {
-        // Slightly jagged stepped shoulder near the canyon cleft (+X end)
-        const cleftShoulder = smoothstep(0.72, 0.98, uAlong);
-        crestDrop += cleftShoulder * 2.4;
+        // Weathered stepped shoulder near the canyon cleft (+X end)
+        const cleftShoulder = smoothstep(0.70, 0.98, uAlong);
+        crestDrop += cleftShoulder * 2.5;
       }
 
       if (hNorm > 0.35) {
@@ -359,13 +373,11 @@ export function buildCanyonCliffsGeometry(
       pos.setXYZ(i, x, y, z);
     }
 
-    // Flat-facet the jagged rock by splitting normals on visible canyon faces for crisp angular crags
-    const finalGeom = isVisibleMouthCliff ? box.toNonIndexed() : box;
-    if (isVisibleMouthCliff) box.dispose();
-    finalGeom.computeVertexNormals();
+    // Smooth vertex normals paired with high-detail fractured sandstone normalMap (avoids low-poly faceted columns)
+    box.computeVertexNormals();
 
     parts.push({
-      geometry: finalGeom,
+      geometry: box,
       matrix: makeTransform(cx, effCy, cz, 0, spec.turnYDeg * DEG2RAD, 0),
     });
   }
@@ -381,27 +393,20 @@ export function buildCanyonCliffsGeometry(
   ];
   for (const [tx, ty, tz, rx, ry] of talusOffsets) {
     const yaw = stream.range(0, Math.PI * 2);
-    const slab = new THREE.BoxGeometry(rx * 1.4, ry * 1.1, rx * 1.05, 2, 2, 2);
+    const slab = new THREE.DodecahedronGeometry(rx * 0.9, 1);
     const rp = slab.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < rp.count; i++) {
       const vx = rp.getX(i);
       const vy = rp.getY(i);
       const vz = rp.getZ(i);
-      const taper = vy > 0 ? 0.74 : 1.08;
-      const shear = (vx * 0.12 - vz * 0.08) * (vy > 0 ? 1 : -0.3);
-      rp.setXYZ(
-        i,
-        vx * taper + shear,
-        vy * (0.85 + Math.abs(Math.sin(vx * 2.1 + vz)) * 0.25),
-        vz * taper,
-      );
+      const yScale = (ry / rx) * (vy > 0 ? 0.72 : 0.45);
+      const crag = 0.85 + Math.abs(Math.sin(vx * 1.9 + vz * 1.7 + vy)) * 0.28;
+      rp.setXYZ(i, vx * crag, vy * yScale, vz * crag * 0.85);
     }
-    const faceted = slab.toNonIndexed();
-    slab.dispose();
-    faceted.computeVertexNormals();
+    slab.computeVertexNormals();
     parts.push({
-      geometry: faceted,
-      matrix: makeTransform(tx, ty + ry * 0.32, tz, 0, yaw, 0),
+      geometry: slab,
+      matrix: makeTransform(tx, ty + ry * 0.18, tz, 0, yaw, 0),
     });
   }
 
@@ -1122,24 +1127,25 @@ export function buildDesertHazeGeometry(
   const cfg = CAMP_TIER_CONFIG[tier];
   const stream = rng.stream('camp-haze');
 
-  // Soft low translucent sand-drift wisps blowing across mid-ground dunes (never obscuring foreground props)
+  // Soft golden sunlit desert dust wisps drifting through the open sunlit valley (no cliff-base mist band)
   const ribbonParts: GeometryPart[] = [];
-  for (let i = 0; i < cfg.hazeRibbonCount; i++) {
-    const len = stream.range(6.2, 9.8);
-    const height = stream.range(0.75, 1.45);
-    const ribbon = new THREE.PlaneGeometry(len, height, 6, 2);
+  const ribbonCount = tier === 'film' ? 2 : 1;
+  for (let i = 0; i < ribbonCount; i++) {
+    const len = stream.range(4.5, 6.8);
+    const height = stream.range(1.4, 2.2);
+    const ribbon = new THREE.PlaneGeometry(len, height, 4, 2);
     const rp = ribbon.attributes.position as THREE.BufferAttribute;
-    const curve = stream.range(0.18, 0.45);
+    const curve = stream.range(0.2, 0.45);
     for (let v = 0; v < rp.count; v++) {
       const x = rp.getX(v);
       rp.setZ(v, Math.sin((x / len) * Math.PI * 2) * curve);
     }
     ribbon.computeVertexNormals();
 
-    const rx = stream.range(9.0, 21.0);
-    const ry = CAMP_BOUNDS.floorLevel + height * 0.45 + stream.range(0.08, 0.45);
-    const rz = stream.range(34.5, 46.5);
-    const yaw = 35 * DEG2RAD + stream.range(-0.25, 0.25);
+    const rx = stream.range(16.0, 26.0);
+    const ry = CAMP_BOUNDS.floorLevel + height * 0.55 + stream.range(0.4, 1.2);
+    const rz = stream.range(41.0, 51.0);
+    const yaw = 35 * DEG2RAD + stream.range(-0.28, 0.28);
 
     ribbonParts.push({
       geometry: ribbon,

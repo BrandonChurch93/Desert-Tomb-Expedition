@@ -149,7 +149,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_cliff_sandstone',
     map: atlas.cliffSandstone.map,
     normalMap: atlas.cliffSandstone.normalMap ?? null,
-    normalScale: new THREE.Vector2(1.05, 1.05),
+    normalScale: new THREE.Vector2(0.95, 0.95),
     roughness: 0.93,
     metalness: 0.02,
   });
@@ -322,9 +322,9 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
       const r2 = nx * nx + ny * ny;
       const falloff = r2 >= 1 ? 0 : Math.pow(1 - r2, 2.2);
       const idx = (y * hazeSize + x) * 4;
-      hazeRgba[idx] = 242;
-      hazeRgba[idx + 1] = 214;
-      hazeRgba[idx + 2] = 162;
+      hazeRgba[idx] = 244;
+      hazeRgba[idx + 1] = 204;
+      hazeRgba[idx + 2] = 144;
       hazeRgba[idx + 3] = Math.round(falloff * 255);
     }
   }
@@ -339,7 +339,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_desert_haze',
     map: hazeTex,
     transparent: true,
-    opacity: 0.14,
+    opacity: 0.06,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
