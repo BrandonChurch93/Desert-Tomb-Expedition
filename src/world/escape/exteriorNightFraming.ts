@@ -1,0 +1,320 @@
+/**
+ * Exterior night canyon-mouth framing cliffs and low moonlit mist wisps
+ * for Escape exterior views (SR4 13a Front Falls & SR4 13b Last View).
+ *
+ * Mounted directly on the ancestor `THREE.Scene` by
+ * `EscapeNightAtmosphereController` ONLY while escape is active and
+ * `progress >= ESCAPE_NIGHT_THRESHOLD` (0.85), and removed cleanly when
+ * daylight is restored so earlier scenes stay byte-identical.
+ *
+ * Geometry is placed strictly outside the player walking corridor:
+ * - Slot-canyon walls flanking `escape.s13a` (`|x| >= 3.2 m`, `z in [0.5, 16]`)
+ *   seal the left/right sky gaps beside the tomb facade and frame the
+ *   collapsing colossi in moonlit stratified sandstone.
+ * - Canyon-mouth framing rock cliffs flanking `escape.s13b` (`cam [1.15, 0.45, 23.64]`
+ *   looking toward `[7.06, 0.55, 31.71]`) frame the left/right edges of the
+ *   exiting view while keeping the entire camp tent, lamp table, dunes, and
+ *   starry sky open in both the reference camera and the walking view.
+ * - Soft low-lying cool moonlit dust/mist wisps drift over the sand floor in
+ *   front of the collapsed doorway (`s13a`) and across the canyon exit (`s13b`).
+ */
+
+import * as THREE from 'three';
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Builds an organically sculpted sandstone cliff block with stratified horizontal
+ * ledges and craggy rock relief facing inward toward the canyon aisle.
+ */
+function buildSculptedCliffGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  inwardSignX: number, // +1 if cliff is on -X side (inward face is +X), -1 if on +X side
+  seed: number,
+): THREE.BufferGeometry {
+  const geo = new THREE.BoxGeometry(width, height, depth, 2, 8, 5);
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const rand = mulberry32(seed);
+  const phaseA = rand() * Math.PI * 2;
+  const phaseB = rand() * Math.PI * 2;
+
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+
+    const ny = (y + height * 0.5) / height; // 0 bottom .. 1 top
+    const nz = z / (depth * 0.5); // -1 .. +1
+    const isInward = inwardSignX > 0 ? x > 0 : x < 0;
+
+    if (isInward) {
+      // Horizontal sandstone strata bands + craggy vertical rock ribs
+      const strata =
+        Math.sin(y * 1.95 + phaseA) * 0.24 +
+        Math.sin(y * 4.5 + z * 0.5 + phaseB) * 0.12;
+      const crag =
+        Math.cos(z * 0.72 + y * 0.52 + phaseA) * 0.32 +
+        Math.sin(z * 1.85 - y * 1.15 + phaseB) * 0.14;
+      // Natural overhang near the upper cliff brow + wider talus foot at bottom
+      const profile =
+        Math.pow(1 - ny, 2.2) * 0.42 +
+        Math.pow(ny, 2.5) * 0.34;
+      const endTaper = 1 - 0.18 * nz * nz;
+      x += inwardSignX * (strata + crag + profile) * endTaper;
+    } else {
+      x += -inwardSignX * Math.sin(y * 1.2 + z * 0.5 + phaseA) * 0.18;
+    }
+
+    if (ny > 0.92) {
+      y += Math.sin(z * 0.9 + phaseA) * 0.45 + Math.cos(x * 1.3 + phaseB) * 0.22;
+    }
+
+    pos.setXYZ(i, x, y, z);
+  }
+
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Generates a stratified moonlit sandstone rock texture with readable ledges,
+ * crevices, and cool silver-slate highlights so cliff faces show rich relief
+ * without crushing to flat black.
+ */
+function createCanyonRockTexture(seed: number): THREE.Texture | null {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return null;
+  }
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const rand = mulberry32(seed);
+  ctx.fillStyle = '#8e95a4';
+  ctx.fillRect(0, 0, size, size);
+
+  // Horizontal sedimentary strata bands with crisp light/shadow shelves
+  for (let y = 0; y < size; y += 2) {
+    const wave = Math.sin(y * 0.15) * 26 + Math.sin(y * 0.41) * 14;
+    const base = Math.max(96, Math.min(198, Math.round(146 + wave + (rand() - 0.5) * 24)));
+    ctx.fillStyle = `rgb(${base + 4}, ${base + 2}, ${base + 8})`;
+    ctx.fillRect(0, y, size, 2);
+  }
+
+  // Craggy crevices and moonlit rock rim facets
+  for (let i = 0; i < 480; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const w = 8 + rand() * 34;
+    const h = 2 + rand() * 7;
+    const dark = rand() < 0.48;
+    ctx.fillStyle = dark ? 'rgba(54, 58, 74, 0.30)' : 'rgba(202, 214, 236, 0.28)';
+    ctx.fillRect(x, y, w, h);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 2);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates a delicate, billowy radial mist puff texture with zero hard edges.
+ */
+function createMistWispTexture(seed: number): THREE.Texture | null {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return null;
+  }
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, size, size);
+  const rand = mulberry32(seed);
+  for (let i = 0; i < 14; i++) {
+    const cx = size * (0.28 + rand() * 0.44);
+    const cy = size * (0.36 + rand() * 0.32);
+    const r = size * (0.14 + rand() * 0.18);
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, 'rgba(175, 202, 236, 0.14)');
+    g.addColorStop(0.55, 'rgba(135, 166, 208, 0.06)');
+    g.addColorStop(1, 'rgba(100, 130, 175, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export interface ExteriorNightFramingBundle {
+  group: THREE.Group;
+  dispose: () => void;
+}
+
+/**
+ * Builds the dark canyon framing cliffs and low moonlit mist wisps for
+ * `escape.s13a` and `escape.s13b`.
+ */
+export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle {
+  const group = new THREE.Group();
+  group.name = 'escape_exterior_night_framing';
+
+  const geometries: THREE.BufferGeometry[] = [];
+  const materials: THREE.Material[] = [];
+  const textures: THREE.Texture[] = [];
+
+  const rockTex = createCanyonRockTexture((seed ^ 0x51a3c9) >>> 0);
+  if (rockTex) textures.push(rockTex);
+
+  const rockMat = new THREE.MeshLambertMaterial({
+    color: 0xcbd4e4,
+    ...(rockTex ? { map: rockTex } : {}),
+  });
+  materials.push(rockMat);
+
+  // -------------------------------------------------------------------------
+  // 1. Slot-canyon cliffs framing escape.s13a (seals left & right sky gaps
+  //    beside the tomb facade while keeping |x| < 3.1 m completely open).
+  // -------------------------------------------------------------------------
+  const s13aLeftGeo = buildSculptedCliffGeometry(5.2, 13.5, 16.5, +1, (seed ^ 101) >>> 0);
+  geometries.push(s13aLeftGeo);
+  const s13aLeft = new THREE.Mesh(s13aLeftGeo, rockMat);
+  s13aLeft.name = 'escape_night_canyon_s13a_left';
+  s13aLeft.position.set(-6.15, 4.4, 8.0);
+  s13aLeft.rotation.y = 0.08;
+  group.add(s13aLeft);
+
+  const s13aRightGeo = buildSculptedCliffGeometry(5.2, 13.5, 16.5, -1, (seed ^ 202) >>> 0);
+  geometries.push(s13aRightGeo);
+  const s13aRight = new THREE.Mesh(s13aRightGeo, rockMat);
+  s13aRight.name = 'escape_night_canyon_s13a_right';
+  s13aRight.position.set(5.75, 4.4, 7.6);
+  s13aRight.rotation.y = -0.06;
+  group.add(s13aRight);
+
+  // Foreground closer dark rock shoulders for s13a framing depth (SR4 13a)
+  const s13aForeLeftGeo = buildSculptedCliffGeometry(3.4, 11.0, 7.2, +1, (seed ^ 303) >>> 0);
+  geometries.push(s13aForeLeftGeo);
+  const s13aForeLeft = new THREE.Mesh(s13aForeLeftGeo, rockMat);
+  s13aForeLeft.name = 'escape_night_canyon_s13a_fore_left';
+  s13aForeLeft.position.set(-4.85, 3.2, 13.6);
+  s13aForeLeft.rotation.y = -0.14;
+  group.add(s13aForeLeft);
+
+  const s13aForeRightGeo = buildSculptedCliffGeometry(3.4, 11.0, 7.2, -1, (seed ^ 404) >>> 0);
+  geometries.push(s13aForeRightGeo);
+  const s13aForeRight = new THREE.Mesh(s13aForeRightGeo, rockMat);
+  s13aForeRight.name = 'escape_night_canyon_s13a_fore_right';
+  s13aForeRight.position.set(4.85, 3.2, 13.6);
+  s13aForeRight.rotation.y = 0.14;
+  group.add(s13aForeRight);
+
+  // -------------------------------------------------------------------------
+  // 2. Canyon-mouth framing cliffs for escape.s13b
+  //    Wide enough that the entire tent, crates, table, oil lamp, dunes, and
+  //    starry sky remain unobstructed in both s13b and s13b.walk.
+  // -------------------------------------------------------------------------
+  const s13bYaw = Math.atan2(7.055 - 1.147, 31.706 - 23.638); // ~0.632 rad
+  const s13bPivot = new THREE.Group();
+  s13bPivot.name = 'escape_night_canyon_s13b_mouth';
+  s13bPivot.position.set(1.147, 0.0, 23.638);
+  s13bPivot.rotation.y = s13bYaw;
+
+  // In s13bPivot local space: +Z is forward toward camp, +X is camera-left, -X is camera-right
+  const mouthLeftGeo = buildSculptedCliffGeometry(3.2, 8.2, 6.2, -1, (seed ^ 505) >>> 0);
+  geometries.push(mouthLeftGeo);
+  const mouthLeft = new THREE.Mesh(mouthLeftGeo, rockMat);
+  mouthLeft.name = 'escape_night_canyon_s13b_left';
+  mouthLeft.position.set(5.10, 2.2, 9.4);
+  mouthLeft.rotation.y = -0.22;
+  s13bPivot.add(mouthLeft);
+
+  const mouthRightGeo = buildSculptedCliffGeometry(3.2, 8.2, 6.2, +1, (seed ^ 606) >>> 0);
+  geometries.push(mouthRightGeo);
+  const mouthRight = new THREE.Mesh(mouthRightGeo, rockMat);
+  mouthRight.name = 'escape_night_canyon_s13b_right';
+  mouthRight.position.set(-5.10, 2.2, 9.4);
+  mouthRight.rotation.y = 0.22;
+  s13bPivot.add(mouthRight);
+
+  group.add(s13bPivot);
+
+  // -------------------------------------------------------------------------
+  // 3. Delicate low cool moonlit ground mist wisps for s13a & s13b
+  // -------------------------------------------------------------------------
+  const mistTex = createMistWispTexture((seed ^ 0x77b13) >>> 0);
+  if (mistTex) textures.push(mistTex);
+
+  const mistMat = new THREE.MeshBasicMaterial({
+    color: 0xa6c4ee,
+    ...(mistTex ? { map: mistTex } : {}),
+    transparent: true,
+    opacity: 0.24,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  materials.push(mistMat);
+
+  const mistGeo = new THREE.PlaneGeometry(5.6, 1.8);
+  geometries.push(mistGeo);
+
+  const s13aMistPositions: Array<[number, number, number, number, number]> = [
+    [-0.9, -0.45, 5.8, 1.05, 0.06],
+    [0.8, -0.42, 8.2, 1.10, -0.05],
+  ];
+  for (let i = 0; i < s13aMistPositions.length; i++) {
+    const [x, y, z, scale, rotY] = s13aMistPositions[i];
+    const m = new THREE.Mesh(mistGeo, mistMat);
+    m.name = `escape_night_mist_s13a_${i}`;
+    m.position.set(x, y, z);
+    m.scale.set(scale, scale * 0.60, 1);
+    m.rotation.y = rotY;
+    group.add(m);
+  }
+
+  const s13bMistPositions: Array<[number, number, number, number]> = [
+    [0.1, -0.68, 15.5, 1.45],
+  ];
+  for (let i = 0; i < s13bMistPositions.length; i++) {
+    const [lx, ly, lz, scale] = s13bMistPositions[i];
+    const m = new THREE.Mesh(mistGeo, mistMat);
+    m.name = `escape_night_mist_s13b_${i}`;
+    m.position.set(lx, ly, lz);
+    m.scale.set(scale, scale * 0.50, 1);
+    m.rotation.y = Math.PI;
+    s13bPivot.add(m);
+  }
+
+  return {
+    group,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      for (const m of materials) m.dispose();
+      for (const t of textures) t.dispose();
+    },
+  };
+}

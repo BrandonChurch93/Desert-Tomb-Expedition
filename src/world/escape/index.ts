@@ -29,6 +29,12 @@ import {
   upgradeEscapeUnitInBrowser,
   type LoadedEscapeHeroAsset,
 } from './heroLoader';
+import {
+  computeEscapeNightBlend,
+  ESCAPE_NIGHT_SPEC,
+  EscapeNightAtmosphereController,
+} from './nightSky';
+import { EscapeGalleryCollapseController } from './galleryCollapseFx';
 
 const DEG2RAD = Math.PI / 180;
 const SHIMMER_STREAM = hashString('escape.daylight.shimmer');
@@ -161,6 +167,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   group.add(moonLight, moonLight.target);
 
   const lights: THREE.Light[] = [rescueSpotLight, moonLight];
+  const nightAtmosphere = new EscapeNightAtmosphereController(seed);
+  const galleryCollapseFx = new EscapeGalleryCollapseController(seed);
 
   // Mutable deterministic animation state
   let progress = clamp01(options.initialProgress ?? 0.5);
@@ -274,6 +282,69 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     materials.daylightShaftOuter.opacity = 0.34 * rescueStrength;
     materials.daylightShaftCore.opacity = 0.56 * rescueStrength;
     rescueSpotLight.intensity = ESCAPE_LIGHTING.rescueDaylight.maxIntensity * rescueStrength;
+
+    // 9. Exterior night transition (SR4 13a / 13b): smooth twilight crossfade across progress 0.58..0.90
+    const nightBlend = computeEscapeNightBlend(active, progress);
+    nightAtmosphere.apply(group, nightBlend);
+    galleryCollapseFx.apply(group, active, progress);
+    if (nightBlend > 0.001) {
+      moonLight.color
+        .setHex(ESCAPE_LIGHTING.nightMoon.color)
+        .lerp(new THREE.Color(ESCAPE_NIGHT_SPEC.moonColorHex), nightBlend);
+      moonLight.intensity =
+        ESCAPE_LIGHTING.nightMoon.intensity +
+        (ESCAPE_NIGHT_SPEC.moonIntensity - ESCAPE_LIGHTING.nightMoon.intensity) * nightBlend;
+      moonLight.position.set(
+        ESCAPE_LIGHTING.nightMoon.position[0] +
+          (ESCAPE_NIGHT_SPEC.moonPosition[0] - ESCAPE_LIGHTING.nightMoon.position[0]) * nightBlend,
+        ESCAPE_LIGHTING.nightMoon.position[1] +
+          (ESCAPE_NIGHT_SPEC.moonPosition[1] - ESCAPE_LIGHTING.nightMoon.position[1]) * nightBlend,
+        ESCAPE_LIGHTING.nightMoon.position[2] +
+          (ESCAPE_NIGHT_SPEC.moonPosition[2] - ESCAPE_LIGHTING.nightMoon.position[2]) * nightBlend,
+      );
+      moonLight.target.position.set(
+        ESCAPE_LIGHTING.nightMoon.target[0] +
+          (ESCAPE_NIGHT_SPEC.moonTarget[0] - ESCAPE_LIGHTING.nightMoon.target[0]) * nightBlend,
+        ESCAPE_LIGHTING.nightMoon.target[1] +
+          (ESCAPE_NIGHT_SPEC.moonTarget[1] - ESCAPE_LIGHTING.nightMoon.target[1]) * nightBlend,
+        ESCAPE_LIGHTING.nightMoon.target[2] +
+          (ESCAPE_NIGHT_SPEC.moonTarget[2] - ESCAPE_LIGHTING.nightMoon.target[2]) * nightBlend,
+      );
+      rescueSpotLight.color
+        .setHex(ESCAPE_LIGHTING.rescueDaylight.color)
+        .lerp(new THREE.Color(ESCAPE_NIGHT_SPEC.moonColorHex), nightBlend);
+      const shaftFade = 1 - nightBlend;
+      materials.daylightShaftOuter.opacity *= shaftFade;
+      materials.daylightShaftCore.opacity *= shaftFade;
+      geom.daylightShaftOuterMesh.visible = nightBlend < 0.98;
+      geom.daylightShaftCoreMesh.visible = nightBlend < 0.98;
+      // Fade glowing interior debris sparks & warm dust haze out into cool moonlit mist outside
+      geom.debrisSparksMesh.visible = active && nightBlend < 0.98;
+      materials.debrisSpark.opacity = 0.92 * shaftFade;
+      materials.dustHazeSheet.color
+        .setHex(0xe6c893)
+        .lerp(new THREE.Color(0x8eaad6), nightBlend);
+      materials.dustHazeSheet.opacity *= 1 - 0.72 * nightBlend;
+    } else {
+      moonLight.color.setHex(ESCAPE_LIGHTING.nightMoon.color);
+      moonLight.intensity = ESCAPE_LIGHTING.nightMoon.intensity;
+      moonLight.position.set(
+        ESCAPE_LIGHTING.nightMoon.position[0],
+        ESCAPE_LIGHTING.nightMoon.position[1],
+        ESCAPE_LIGHTING.nightMoon.position[2],
+      );
+      moonLight.target.position.set(
+        ESCAPE_LIGHTING.nightMoon.target[0],
+        ESCAPE_LIGHTING.nightMoon.target[1],
+        ESCAPE_LIGHTING.nightMoon.target[2],
+      );
+      rescueSpotLight.color.setHex(ESCAPE_LIGHTING.rescueDaylight.color);
+      geom.daylightShaftOuterMesh.visible = true;
+      geom.daylightShaftCoreMesh.visible = true;
+      geom.debrisSparksMesh.visible = active;
+      materials.debrisSpark.opacity = 0.92;
+      materials.dustHazeSheet.color.setHex(0xe6c893);
+    }
   };
 
   const setEscapeProgress = (p: number): void => {
@@ -335,6 +406,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const dispose = (): void => {
     disposed = true;
+    nightAtmosphere.dispose();
+    galleryCollapseFx.dispose();
     for (const h of heroDisposables) h.dispose();
     heroDisposables.length = 0;
     for (const d of geom.disposables) d.dispose();
