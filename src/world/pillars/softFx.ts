@@ -244,8 +244,12 @@ const SHAFT_FRAGMENT = /* glsl */ `
       flare = endZone * endCap * flareRim * uEndFlare * mix(0.32, 1.0, nearTight);
     }
     if ((rim + flare) * uOpacity < 0.002) discard;
-    // Delicate reverse-view attenuation on the descending sunbeam so looking back toward the dark entry doorway stays airy
-    float backAtten = isMirrorBeam ? mix(0.48, 1.0, nearTight) : mix(0.56, 1.0, smoothstep(-1.5, 1.5, cameraPosition.z - vWorld.z));
+    // Delicate reverse-view attenuation: keep descending sunbeam airy and fade out close behind-shoulder mirror beams
+    float revProximity = smoothstep(7.0, 17.5, vCamDistSq);
+    float revSide = smoothstep(-0.5, 0.5, cameraPosition.z - vWorld.z);
+    float backAtten = isMirrorBeam
+      ? mix(revProximity * revProximity, mix(0.48, 1.0, nearTight), revSide)
+      : mix(0.56, 1.0, smoothstep(-1.5, 1.5, cameraPosition.z - vWorld.z));
     // Slow dust drifting through the light plus subtle god-ray striations along the shaft
     float dust = 0.76 + 0.46 * vnoise2(vec2((vWorld.x + vWorld.z) * 1.15 + uTime * 0.025, vWorld.y * 0.85 - uTime * 0.045));
     float streakWave = 0.5 + 0.5 * sin(vUv.x * 37.6991 + 0.6 * sin(vUv.x * 18.8495));
@@ -266,8 +270,8 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float endSoft = smoothstep(0.0, max(0.001, uEndFeather), vUv.y)
       * smoothstep(1.0, 1.0 - max(0.001, uEndFeather * 1.4), vUv.y);
     float baseAlpha = rim * dust * streaks * alongY * alongLen * endSoft * uOpacity * backAtten;
-    float flareAlpha = flare * uOpacity * 0.88;
-    float alpha = baseAlpha + flareAlpha + sparkle * alongLen * endSoft * uOpacity;
+    float flareAlpha = flare * uOpacity * 0.88 * mix(revProximity * revProximity, 1.0, revSide);
+    float alpha = baseAlpha + flareAlpha + sparkle * alongLen * endSoft * uOpacity * backAtten;
     if (alpha < 0.002) discard;
     // Slightly warmer golden tint toward the feathered outer edge, brighter sunlit core, warm amber mirror-bounce flare
     vec3 col = mix(uColor * vec3(1.04, 0.88, 0.68), uColor, smoothstep(0.15, 0.85, rim));

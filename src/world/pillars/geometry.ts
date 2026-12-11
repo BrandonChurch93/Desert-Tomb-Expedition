@@ -1335,7 +1335,7 @@ export function buildPillarsGeometry(
     makeBeamPart(m1Head, m2Head, 0.088, 0.078, 12),
     makeBeamPart(m2Head, m3Head, 0.115, 0.098, 12),
     // Final bounce m3 -> sealHit climbing directly into sun seal centre
-    makeBeamPart(sealHit, m3Head, 0.145, 0.26, 12),
+    makeBeamPart(sealHit, m3Head, 0.098, 0.145, 12),
   ]);
   disposables.push(mirrorBeamGeom);
   const mirrorBeamMesh = tagMesh(new THREE.Mesh(mirrorBeamGeom, materials.mirrorBeam), 'pillars_mirror_beams', 'effect', true);
