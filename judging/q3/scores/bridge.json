@@ -1,0 +1,36 @@
+{
+  "unit": "bridge",
+  "branch": "quality3/bridge",
+  "commit": "6e30e859d4091816e716d07e71f904638368c295",
+  "shortCommit": "6e30e859",
+  "rejudgeNumber": 104,
+  "timestamp": "2026-12-11 02:24 PM MST",
+  "score": 9.7,
+  "previousScore": 9.6,
+  "previousCommit": "7d9e56a7",
+  "delta": 0.1,
+  "gateStatus": "PASS",
+  "baselineCommit": "242c116b",
+  "frameTime": {
+    "bridge.test": {
+      "protocol": "3-leg 30-draw A/B/A",
+      "baseA1_ms": 2255.6,
+      "trialB_ms": 2291.7,
+      "baseA2_ms": 2254.5,
+      "baseMean_ms": 2255.05,
+      "baseSpreadPct": 0.05,
+      "deltaPct": 1.63,
+      "drawCalls": 206,
+      "baseDrawCalls": 206,
+      "triangles": 1172315,
+      "baseTriangles": 1166683,
+      "pass": true
+    }
+  },
+  "sheetPath": "judging/q3/sheets/bridge-6e30e859-sheet.jpg",
+  "topThreeGaps": [
+    "Frame-time headroom (+1.63% PASS, within 0.37% of +2.0%): recommend a small zero-look-change win-back before adding further shader work.",
+    "Dark chasm voids flanking the stone bridge deck beneath the far braziers still read as near-flat dark blocks; a whisper of warm depth-haze or faint recessed pit masonry fading downward would heighten the sense of depth.",
+    "Reverse-view (bridge-back-rough) foreground blade crossbar top edge reads slightly crisp/specular, and the unlit wall bracket left of the far doorway reads as a dark silhouette against warm ashlar stone."
+  ]
+}
