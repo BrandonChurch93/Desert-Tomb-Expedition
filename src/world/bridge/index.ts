@@ -597,8 +597,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         diffuseColor.rgb *= stoneTint * weather;
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.38, 0.34, 0.31), clamp(brazierSoot * 0.72 + gutterSoot * 0.42, 0.0, 0.78));
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.22, 0.19, 0.17), clamp(farBrazierSoot * 0.88, 0.0, 0.88));
-                        // Horizontal sedimentary rock strata on the pit walls below the deck, fading into the chasm mist
+                        // Recessed ashlar pit masonry courses & horizontal sedimentary strata below the deck, fading into chasm mist
                         float pitStrataBand = 0.0;
+                        float pitBevelCatch = 0.0;
+                        float pitMortarMask = 0.0;
                         if (vBridgeWorldPos.y < -3.48) {
                           float pitZone = 1.0 - smoothstep(-3.95, -3.50, vBridgeWorldPos.y);
                           float strataFade = smoothstep(-6.20, -3.85, vBridgeWorldPos.y);
@@ -609,8 +611,22 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float strataRaw = s1 * 0.55 + s2 * 0.30 + s3 * 0.15;
                           float bedding = 1.0 - smoothstep(0.0, 0.16, abs(fract(strataY * 0.42) - 0.5));
                           pitStrataBand = smoothstep(0.24, 0.84, strataRaw) * (1.0 - bedding * 0.55) * (0.55 + 0.45 * macroPatch);
-                          vec3 strataCol = mix(vec3(0.58, 0.60, 0.66), vec3(1.26, 1.12, 0.94), pitStrataBand);
-                          diffuseColor.rgb *= mix(vec3(1.0), strataCol, pitZone * strataFade * 0.72);
+                          // Running-bond recessed pit masonry courses (~0.44 m tall x 0.87 m wide) with mortar grooves & per-block tone variation
+                          float pitRowCoord = (vBridgeWorldPos.y + 3.50) * -2.25;
+                          float pitRow = floor(pitRowCoord);
+                          float pitRowV = fract(pitRowCoord);
+                          float pitHorizCoord = (vBridgeWorldPos.x + vBridgeWorldPos.z) * 1.15 + mod(pitRow, 2.0) * 0.5;
+                          float pitCol = floor(pitHorizCoord);
+                          float pitColU = fract(pitHorizCoord);
+                          float pitHSeam = 1.0 - smoothstep(0.025, 0.085, min(pitRowV, 1.0 - pitRowV));
+                          float pitVSeam = 1.0 - smoothstep(0.018, 0.062, min(pitColU, 1.0 - pitColU));
+                          pitMortarMask = clamp(pitHSeam + pitVSeam * 0.85, 0.0, 1.0);
+                          float pitBlockHash = fract(sin(pitRow * 12.9898 + pitCol * 78.233) * 43758.5453);
+                          float pitBlockTone = 0.82 + 0.36 * pitBlockHash;
+                          pitBevelCatch = (1.0 - smoothstep(0.04, 0.22, pitRowV)) * (1.0 - pitMortarMask) * (0.65 + 0.35 * pitBlockHash);
+                          vec3 strataCol = mix(vec3(0.58, 0.60, 0.66), vec3(1.26, 1.12, 0.94), pitStrataBand) * pitBlockTone;
+                          strataCol *= (1.0 - pitMortarMask * 0.58);
+                          diffuseColor.rgb *= mix(vec3(1.0), strataCol, pitZone * strataFade * 0.78);
                         }
                         `,
                       )
@@ -624,18 +640,19 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float entY = smoothstep(0.35, 1.15, vBridgeWorldPos.y) * (1.0 - smoothstep(1.35, 3.25, vBridgeWorldPos.y));
                           totalEmissiveRadiance += vec3(0.055, 0.036, 0.014) * entBack * entX * entY;
                         }
-                        // Horizontal pit-wall strata light catch fading into warm-to-cool chasm mist below the deck (0 extra draw calls)
+                        // Horizontal pit-wall strata & recessed ashlar masonry light catch fading into warm-to-cool chasm mist below the deck (0 extra draw calls)
                         if (vBridgeWorldPos.y < -3.45) {
                           float rimBand = smoothstep(-4.80, -3.55, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.55, -3.45, vBridgeWorldPos.y));
                           float chasmInterior = 1.0 - smoothstep(-57.6, -55.8, vBridgeWorldPos.z);
                           float farFireWarmth = 0.42 + 0.58 * (1.0 - smoothstep(-63.5, -58.0, vBridgeWorldPos.z));
                           totalEmissiveRadiance += diffuseColor.rgb * vec3(0.24, 0.145, 0.075) * rimBand * farFireWarmth * (0.48 + 0.52 * chasmInterior);
-                          // Subtle recessed pit-wall ashlar masonry & gentle horizontal strata fading smoothly into chasm mist
+                          // Subtle recessed pit-wall ashlar masonry courses & top-bevel catchlight fading smoothly into chasm mist
                           float strataDepth = (1.0 - smoothstep(-3.85, -3.50, vBridgeWorldPos.y)) * smoothstep(-5.85, -4.05, vBridgeWorldPos.y);
                           float coolShift = 1.0 - smoothstep(-5.75, -3.90, vBridgeWorldPos.y);
                           vec3 strataGlow = mix(vec3(0.068, 0.042, 0.020), vec3(0.012, 0.016, 0.024), coolShift);
                           float subtleStrata = 0.48 + 0.52 * pitStrataBand;
-                          totalEmissiveRadiance += diffuseColor.rgb * strataGlow * subtleStrata * strataDepth * chasmInterior * (0.55 + 0.45 * farFireWarmth);
+                          float masonryRelief = (1.0 - pitMortarMask * 0.65) + pitBevelCatch * 0.55;
+                          totalEmissiveRadiance += diffuseColor.rgb * strataGlow * subtleStrata * masonryRelief * strataDepth * chasmInterior * (0.55 + 0.45 * farFireWarmth);
                           // Velvety warm-umber-to-cool-slate chasm depth haze hanging below the bridge deck, fading into deep abyss below y = -6.1
                           float mistDepth = (1.0 - smoothstep(-4.35, -3.65, vBridgeWorldPos.y)) * smoothstep(-6.20, -4.55, vBridgeWorldPos.y);
                           float mistWisp = 0.62 + 0.38 * (macroPatch * 0.65 + grimeStreak * 0.35);
@@ -651,7 +668,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v11_strata';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v12_pit_masonry';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
