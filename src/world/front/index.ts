@@ -241,6 +241,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                     const vz = sPos.getZ(i);
                     if (vz > 0.35 && vz < 3.45 && Math.abs(vx) > 0.45 && Math.abs(vx) < 2.85) {
                       let lift = 0;
+                      let cornerWrap = 0;
                       for (const side of [-1, 1] as const) {
                         const cx = side * 1.40;
                         // Distance to the plinth rectangle [cx - 0.58..cx + 0.58] x [0.55..1.96]
@@ -248,32 +249,87 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                         const dzRect = Math.max(0, Math.max(0.55 - vz, vz - 1.96));
                         const d2Perim = dxRect * dxRect + dzRect * dzRect;
                         // Broad smooth perimeter bank tapering naturally into court sand over ~0.95 m
-                        const perimBank = Math.exp(-d2Perim / 0.24) * 0.14;
-                        // Extra wind-swept drift banking up the outer front corner & outer flank
-                        const dxOuter = vx - (cx + side * 0.58);
-                        const dzOuter = vz - 1.82;
-                        const outerCornerBank = Math.exp(-(dxOuter * dxOuter / 0.32 + dzOuter * dzOuter / 0.42)) * 0.15;
-                        // Subtle inner front-corner drift softening the doorway-side plinth corner
-                        const dxInner = vx - (cx - side * 0.56);
-                        const dzInner = vz - 1.78;
-                        const innerCornerBank = Math.exp(-(dxInner * dxInner / 0.22 + dzInner * dzInner / 0.30)) * 0.10;
-                        // Keep the central front toe zone (|vx - cx| < 0.36, vz in 1.55..2.12) slightly lower so all 5 toes stay proud
+                        const perimBank = Math.exp(-d2Perim / 0.26) * 0.16;
+                        // Extra wind-swept drift banking up the chipped outer front corner & outer flank
+                        const dxOuter = vx - (cx + side * 0.56);
+                        const dzOuter = vz - 1.88;
+                        const outerCornerBank = Math.exp(-(dxOuter * dxOuter / 0.30 + dzOuter * dzOuter / 0.40)) * 0.24;
+                        // Secondary wind-drifted tongue banking up the inner doorway-side plinth corner
+                        const dxInner = vx - (cx - side * 0.54);
+                        const dzInner = vz - 1.86;
+                        const innerCornerBank = Math.exp(-(dxInner * dxInner / 0.20 + dzInner * dzInner / 0.28)) * 0.16;
+                        // Keep the central front toe zone (|vx - cx| < 0.34, vz in 1.55..2.10) clear so all 5 toes stay proud
                         const toeKeepClear =
-                          Math.exp(-((vx - cx) * (vx - cx)) / 0.10) *
-                          Math.exp(-((vz - 1.88) * (vz - 1.88)) / 0.12);
-                        const localLift = Math.max(0, (perimBank + outerCornerBank + innerCornerBank) * (1.0 - 0.65 * toeKeepClear));
+                          Math.exp(-((vx - cx) * (vx - cx)) / 0.085) *
+                          Math.exp(-((vz - 1.88) * (vz - 1.88)) / 0.10);
+                        const localLift = Math.max(0, (perimBank + outerCornerBank + innerCornerBank) * (1.0 - 0.72 * toeKeepClear));
                         lift = Math.max(lift, localLift);
+                        cornerWrap = Math.max(cornerWrap, Math.min(1, (outerCornerBank * 3.8 + innerCornerBank * 3.4) * (1.0 - toeKeepClear)));
                       }
                       if (lift > 0.001) {
                         // Subtle wind-ripple modulation along the banked drift slope
                         const rippleMod = 1.0 + 0.08 * Math.sin(vx * 5.2 + vz * 3.8);
-                        const maxY = vx < 0 ? -0.44 : -0.19;
+                        const baseTopY = vx < 0 ? -0.41 : -0.16;
+                        // Let sand bank softly over the chipped plinth corners while staying below the central toes
+                        const maxY = baseTopY - 0.03 + cornerWrap * 0.115;
                         sPos.setY(i, Math.min(maxY, vy + lift * rippleMod));
                       }
                     }
                   }
                   sPos.needsUpdate = true;
                   sandClone.computeVertexNormals();
+
+                  // Add smooth wind-banked sand pillows hugging the chipped front corners of both colossi plinths
+                  // (merged into unified hero mesh with isSand = 1 -> zero extra draw calls)
+                  for (const side of [-1, 1] as const) {
+                    const cx = side * 1.40;
+                    const plinthTopY = side < 0 ? -0.41 : -0.16;
+                    const bankSpecs: Array<{ x: number; y: number; z: number; sx: number; sy: number; sz: number; ry: number }> = [
+                      // Outer front-corner wind-banked drift lapping over the chipped outer plinth edge
+                      { x: cx + side * 0.56, y: plinthTopY - 0.035, z: 1.94, sx: 0.34, sy: 0.135, sz: 0.42, ry: side * 0.32 },
+                      // Inner front-corner sand tongue banking against the doorway-side plinth corner
+                      { x: cx - side * 0.54, y: plinthTopY - 0.045, z: 1.92, sx: 0.24, sy: 0.105, sz: 0.32, ry: -side * 0.26 },
+                    ];
+                    for (const bs of bankSpecs) {
+                      const bankGeo = new THREE.SphereGeometry(1, 10, 6);
+                      const bPos = bankGeo.getAttribute('position');
+                      const bUv = bankGeo.getAttribute('uv');
+                      for (let k = 0; k < bPos.count; k++) {
+                        let bx = bPos.getX(k);
+                        let by = bPos.getY(k);
+                        let bz = bPos.getZ(k);
+                        // Flatten underside and taper windward/leeward drift slope softly into court sand
+                        if (by < 0) by *= 0.32;
+                        const ripple = 1 + 0.06 * Math.sin(bx * 4.5 + bz * 3.2);
+                        bx *= bs.sx * ripple;
+                        by *= bs.sy * (1 + 0.12 * Math.max(0, -bz));
+                        bz *= bs.sz;
+                        bPos.setXYZ(k, bx, by, bz);
+                        if (bUv) {
+                          bUv.setXY(k, 0.14 + (bx + bs.sx) * 0.12, 0.78 + (bz + bs.sz) * 0.10);
+                        }
+                      }
+                      bPos.needsUpdate = true;
+                      if (bUv) bUv.needsUpdate = true;
+                      bankGeo.applyMatrix4(
+                        new THREE.Matrix4().compose(
+                          new THREE.Vector3(bs.x, bs.y, bs.z),
+                          new THREE.Quaternion().setFromEuler(new THREE.Euler(0, bs.ry, 0)),
+                          new THREE.Vector3(1, 1, 1),
+                        ),
+                      );
+                      bankGeo.computeVertexNormals();
+                      const bankVertCount = bankGeo.getAttribute('position').count;
+                      const bankCol = new Float32Array(bankVertCount * 3);
+                      for (let k = 0; k < bankVertCount; k++) {
+                        bankCol[k * 3] = 1.0;
+                        bankCol[k * 3 + 1] = 0.96;
+                        bankCol[k * 3 + 2] = 0.90;
+                      }
+                      bankGeo.setAttribute('color', new THREE.BufferAttribute(bankCol, 3));
+                      partsToMerge.push({ geo: bankGeo, isSand: 1 });
+                    }
+                  }
 
                   // Sample local court sand height from sandClone so laid flagstones conform
                   // seamlessly to the sloped court floor with sand packed into every joint.

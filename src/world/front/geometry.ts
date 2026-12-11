@@ -1710,14 +1710,69 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
     // Match local court sand height so each plinth edge and sculpted toes sit cleanly above the sand
     const plinthTopY = side < 0 ? -0.41 : -0.16;
 
-    // 1. Stepped carved sandstone plinth base with crisp beveled front edge (z = 0.52..1.95)
+    // 1. Stepped carved sandstone plinth base with chipped-corner weathering (z = 0.52..1.95)
+    const plinthBaseGeo = weatherSandstonePart(new THREE.BoxGeometry(1.14, 0.90, 1.44, 6, 3, 4), 0.015, pW);
+    {
+      const pos = plinthBaseGeo.getAttribute('position');
+      for (let i = 0; i < pos.count; i++) {
+        let vx = pos.getX(i);
+        let vy = pos.getY(i);
+        let vz = pos.getZ(i);
+        // Chip & weather the front upper corners (vz > 0.45, vy > 0.15, |vx| > 0.36)
+        if (vz > 0.42 && vy > 0.10) {
+          const cornerX = Math.max(0, (Math.abs(vx) - 0.34) / 0.23);
+          const frontT = Math.max(0, (vz - 0.42) / 0.30);
+          const topT = Math.max(0, (vy - 0.10) / 0.35);
+          const chipFactor = cornerX * frontT * topT;
+          if (chipFactor > 0) {
+            const asym = vx * side > 0 ? 1.15 : 0.78;
+            vx -= Math.sign(vx) * chipFactor * 0.055 * asym;
+            vz -= chipFactor * 0.065 * asym;
+            vy -= chipFactor * 0.052 * asym;
+          }
+        }
+        pos.setXYZ(i, vx, vy, vz);
+      }
+      pos.needsUpdate = true;
+      plinthBaseGeo.computeVertexNormals();
+    }
     parts.push({
-      geometry: weatherSandstonePart(new THREE.BoxGeometry(1.14, 0.90, 1.44, 1, 1, 1), 0.012, pW),
+      geometry: plinthBaseGeo,
       matrix: makeTransform(cx, plinthTopY - 0.45, 1.23),
     });
-    // Raised bevel lip along the plinth front edge
+    // Weathered raised bevel lip along the plinth front edge with chipped corners & spalled rim breaks
+    const plinthLipGeo = weatherSandstonePart(new THREE.BoxGeometry(1.18, 0.075, 0.14, 12, 2, 2), 0.009, pW + 0.15);
+    {
+      const pos = plinthLipGeo.getAttribute('position');
+      for (let i = 0; i < pos.count; i++) {
+        let vx = pos.getX(i);
+        let vy = pos.getY(i);
+        let vz = pos.getZ(i);
+        const cornerX = Math.max(0, (Math.abs(vx) - 0.38) / 0.21);
+        const frontT = Math.max(0, (vz + 0.07) / 0.14);
+        // Diagonal broken-off corner bevels (heavier on outer corner, secondary spall on inner corner)
+        if (cornerX > 0) {
+          const asym = vx * side > 0 ? 1.25 : 0.85;
+          const chip = cornerX * cornerX * (0.45 + 0.55 * frontT) * asym;
+          vx -= Math.sign(vx) * chip * 0.058;
+          vz -= chip * 0.052;
+          if (vy > 0) vy -= chip * 0.036;
+        }
+        // Two weathered sandstone spall notches along the front rim
+        const notchA = Math.exp(-Math.pow((vx - side * 0.26) / 0.085, 2));
+        const notchB = Math.exp(-Math.pow((vx + side * 0.14) / 0.065, 2));
+        const spall = (notchA * 0.022 + notchB * 0.016) * frontT;
+        if (spall > 0.001) {
+          vz -= spall;
+          if (vy > 0) vy -= spall * 0.72;
+        }
+        pos.setXYZ(i, vx, vy, vz);
+      }
+      pos.needsUpdate = true;
+      plinthLipGeo.computeVertexNormals();
+    }
     parts.push({
-      geometry: weatherSandstonePart(new THREE.BoxGeometry(1.18, 0.075, 0.14, 1, 1, 1), 0.008, pW + 0.15),
+      geometry: plinthLipGeo,
       matrix: makeTransform(cx, plinthTopY - 0.035, 1.90),
     });
 
