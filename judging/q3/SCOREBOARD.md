@@ -12,7 +12,7 @@ Updated: Dec 11, 2026, 6:19 AM MT (MEASURED from `quality3/judging` commits).
 | 6 | Hall of Pillars (`pillars`) | **8.2 PROVISIONAL** | 5.5 | `5eea6994` | 5:48 AM | **FT FAIL (+2.83%, 0.36% spread; last PASS 7.5 at `bece78b5`) — win-back required**; brighter sunbeam/far-door bounce; grittier floor & cobwebs |
 | Burial Chamber | `quality3/burial` | `b38d05cd` | **8.6** | +0.80% PASS (5-leg 30d, 0.64% spread) | `judging/q3/sheets/burial-b38d05cd-sheet.jpg` |
 | Key Room | `quality3/keyroom` | `7fc176fc` | **8.6** | -0.66% PASS (0.27% spread) | `judging/q3/sheets/keyroom-7fc176fc-sheet.jpg` |
-| 9 | Tomb Front (`front`) | **7.9 PROVISIONAL** | 2.5 | `bdcd5195` | 5:41 AM | **FT FAIL (+3.21% 15d / +3.99% 30d; last PASS 7.2 at `87e7086e`) — win-back required**; foreground shadow/boulders; steeper left-colossus shadow |
+| Tomb Front | `quality3/front` | `043decb5` | **7.9** | +0.89% PASS (5-leg 30d, 44 dc) | `judging/q3/sheets/front-043decb5-sheet.jpg` |
 | 10 | Treasury (`treasury`) | **7.5** | 4.0 | `c7304bbe` | 3:58 AM | Polish toward 8.5-9: right altar slab/orange chalice; glossy orange statue & dark vault/dust orbs; chest wear & doorway sand decals (+1.67% PASS) |
 | Scorpion | `quality3/scorpion` | `25b98b20` | **7.5 PROVISIONAL** (last PASS 7.4 @ `3867be21`) | +3.41% FAIL (30d, 1.80% spread) | `judging/q3/sheets/scorpion-25b98b20-sheet.jpg` |
 | 12 | Gallery Hall (`hall`) | **7.0** | 6.5 | `32012cf5` | 4:34 AM | Polish toward 8-9: smooth orange aisle sand cone & flat flagstones; opaque cobweb strips & missing torch shafts; bright ceiling blue & near-door win-back (+0.67% PASS at gallery-back-rough) |
