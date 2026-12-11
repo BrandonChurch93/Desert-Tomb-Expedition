@@ -226,7 +226,53 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 partsToMerge.push({ geo: lowerSculptGeo, isSand: 0 });
               }
               if (heroSandDrifts) {
-                partsToMerge.push({ geo: heroSandDrifts.geometry.clone(), isSand: 1 });
+                const sandClone = heroSandDrifts.geometry.clone();
+                // Gently bank heroSandDrifts vertices directly into smooth wind-blown sand drifts
+                // against both colossi throne plinths (outer corners, flanks & soft front-corner aprons)
+                // so there are zero separate seam edges while keeping the sculpted toes crisp above the sand.
+                const sPos = sandClone.getAttribute('position');
+                if (sPos) {
+                  for (let i = 0; i < sPos.count; i++) {
+                    const vx = sPos.getX(i);
+                    const vy = sPos.getY(i);
+                    const vz = sPos.getZ(i);
+                    if (vz > 0.35 && vz < 3.45 && Math.abs(vx) > 0.45 && Math.abs(vx) < 2.85) {
+                      let lift = 0;
+                      for (const side of [-1, 1] as const) {
+                        const cx = side * 1.40;
+                        // Distance to the plinth rectangle [cx - 0.58..cx + 0.58] x [0.55..1.96]
+                        const dxRect = Math.max(0, Math.abs(vx - cx) - 0.58);
+                        const dzRect = Math.max(0, Math.max(0.55 - vz, vz - 1.96));
+                        const d2Perim = dxRect * dxRect + dzRect * dzRect;
+                        // Broad smooth perimeter bank tapering naturally into court sand over ~0.95 m
+                        const perimBank = Math.exp(-d2Perim / 0.24) * 0.14;
+                        // Extra wind-swept drift banking up the outer front corner & outer flank
+                        const dxOuter = vx - (cx + side * 0.58);
+                        const dzOuter = vz - 1.82;
+                        const outerCornerBank = Math.exp(-(dxOuter * dxOuter / 0.32 + dzOuter * dzOuter / 0.42)) * 0.15;
+                        // Subtle inner front-corner drift softening the doorway-side plinth corner
+                        const dxInner = vx - (cx - side * 0.56);
+                        const dzInner = vz - 1.78;
+                        const innerCornerBank = Math.exp(-(dxInner * dxInner / 0.22 + dzInner * dzInner / 0.30)) * 0.10;
+                        // Keep the central front toe zone (|vx - cx| < 0.36, vz in 1.55..2.12) slightly lower so all 5 toes stay proud
+                        const toeKeepClear =
+                          Math.exp(-((vx - cx) * (vx - cx)) / 0.10) *
+                          Math.exp(-((vz - 1.88) * (vz - 1.88)) / 0.12);
+                        const localLift = Math.max(0, (perimBank + outerCornerBank + innerCornerBank) * (1.0 - 0.65 * toeKeepClear));
+                        lift = Math.max(lift, localLift);
+                      }
+                      if (lift > 0.001) {
+                        // Subtle wind-ripple modulation along the banked drift slope
+                        const rippleMod = 1.0 + 0.08 * Math.sin(vx * 5.2 + vz * 3.8);
+                        const maxY = vx < 0 ? -0.44 : -0.19;
+                        sPos.setY(i, Math.min(maxY, vy + lift * rippleMod));
+                      }
+                    }
+                  }
+                  sPos.needsUpdate = true;
+                  sandClone.computeVertexNormals();
+                }
+                partsToMerge.push({ geo: sandClone, isSand: 1 });
                 heroSandDrifts.visible = false;
               }
 

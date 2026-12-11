@@ -103,8 +103,13 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float underAO = smoothstep(0.32, -0.48, cn.y) * 0.54;
       float sideAO = smoothstep(0.46, -0.26, cn.z) * 0.36;
       float planeLit = clamp(cn.y * 0.58 + cn.z * 0.42, 0.0, 1.0) * 0.18 + faceHighlight;
+      // Wind-blown desert sand dust settling softly over the lower throne plinth skirt & corners
+      float plinthBaseY = wx < 0.0 ? -0.41 : -0.16;
+      float plinthDustBand = smoothstep(plinthBaseY + 0.06, plinthBaseY - 0.20, wy)
+                           * smoothstep(0.55, 0.90, wz) * (0.48 + 0.52 * smoothstep(0.25, 0.78, nStone));
       float colRelief = (1.0 - underAO) * (1.0 - sideAO) * max(0.30, 1.0 - pitDark)
                       * (0.98 + (nStone - 0.5) * 0.20 + grainA * 0.09 + planeLit);
+      colRelief = mix(colRelief, max(colRelief, 1.06), plinthDustBand * 0.58);
       stoneMod *= mix(1.0, clamp(colRelief, 0.26, 1.28), colMask);
     } else if (abs(wx) > 2.00) {
       float pylonMask = smoothstep(2.00, 2.22, abs(wx));
@@ -149,7 +154,15 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
   }`;
 
     const sandRippleApply = isUnified
-      ? `  if (vFrontSand > 0.5) { stoneMod *= 1.0 + ripple * mix(0.18, 0.12, fgSun); }\n`
+      ? `  if (vFrontSand > 0.5) {
+    float pContact = 0.0;
+    if (wz > 0.45 && wz < 2.35 && abs(wx) > 0.65 && abs(wx) < 2.25) {
+      float dxP = max(0.0, abs(abs(wx) - 1.40) - 0.57);
+      float dzP = max(0.0, max(0.55 - wz, wz - 1.95));
+      pContact = exp(-(dxP * dxP + dzP * dzP) / 0.032) * 0.16;
+    }
+    stoneMod *= (1.0 + ripple * mix(0.18, 0.12, fgSun)) * (1.0 - pContact);
+  }\n`
       : '';
 
     const fragNoiseHelpers = isUnified
