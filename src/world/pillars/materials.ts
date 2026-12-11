@@ -331,15 +331,15 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
-    color: 0xffcd78,
-    opacity: 0.26,
+    color: 0xffe292,
+    opacity: 0.42,
     rimPower: 3.5,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
-    lengthFalloff: 0.32,
+    lengthFalloff: 0.22,
     endFeather: 0.06,
-    streakStrength: 0.10,
+    streakStrength: 0.14,
   });
 
   const dustMote = softenMoteMaterial(
