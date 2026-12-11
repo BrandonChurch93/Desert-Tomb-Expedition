@@ -480,8 +480,8 @@ export class ScorpionRig {
     this.disposables.push(sharedFemurGeo, sharedTibiaGeo);
 
     const hipZ = [0.76, 0.32, -0.14, -0.60];
-    const restFootZ = [1.22, 0.50, -0.22, -0.96];
-    const restFootXMag = [1.68, 1.84, 1.82, 1.64];
+    const restFootZ = [1.34, 0.54, -0.26, -1.06];
+    const restFootXMag = [2.04, 2.24, 2.20, 1.98];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
@@ -590,18 +590,22 @@ export class ScorpionRig {
           atlasData[idx + 2] = 255;
           atlasData[idx + 3] = Math.round(alpha * 255);
         } else {
-          // Right half: soft wispy multi-lobe sand dust puff with zero hard border
+          // Right half: 3D-shaded billowing floor sand-dust cloud (sunlit ochre crest + warm-umber base)
           const nx = ((x - atlasH) / (atlasH - 1)) * 2 - 1;
           const r2 = nx * nx + ny * ny;
-          const lobe1 = Math.exp(-((nx + 0.24) ** 2 + (ny + 0.10) ** 2) * 3.8);
-          const lobe2 = Math.exp(-((nx - 0.22) ** 2 + (ny - 0.06) ** 2) * 4.2);
-          const lobe3 = Math.exp(-(nx * nx * 2.2 + (ny + 0.18) ** 2 * 3.4));
-          const wisps = 0.62 * lobe3 + 0.38 * lobe1 + 0.34 * lobe2;
+          const lobe1 = Math.exp(-((nx + 0.36) ** 2 * 3.8 + (ny + 0.16) ** 2 * 4.4));
+          const lobe2 = Math.exp(-((nx - 0.34) ** 2 * 4.0 + (ny + 0.10) ** 2 * 4.6));
+          const lobe3 = Math.exp(-(nx * nx * 2.2 + (ny + 0.20) ** 2 * 3.2));
+          const lobe4 = Math.exp(-((nx - 0.12) ** 2 * 5.2 + (ny - 0.24) ** 2 * 5.4));
+          const lobe5 = Math.exp(-((nx + 0.18) ** 2 * 5.6 + (ny - 0.18) ** 2 * 5.6));
+          const wisps = 0.54 * lobe3 + 0.36 * lobe1 + 0.34 * lobe2 + 0.24 * lobe4 + 0.22 * lobe5;
           const radialFade = Math.max(0, 1 - r2) ** 1.65;
-          const alpha = Math.min(1, wisps * radialFade * 0.32);
-          atlasData[idx] = 255;
-          atlasData[idx + 1] = 255;
-          atlasData[idx + 2] = 255;
+          const alpha = Math.min(1, wisps * radialFade * 0.62);
+          // Vertical billowing self-shadow: brighter sunlit sand crest (ny>0), deeper warm umber base (ny<0)
+          const shade = clamp(0.56 + ny * 0.34 + (lobe4 + lobe5) * 0.18, 0.32, 1.0);
+          atlasData[idx] = Math.round(255 * shade);
+          atlasData[idx + 1] = Math.round(234 * shade);
+          atlasData[idx + 2] = Math.round(192 * shade);
           atlasData[idx + 3] = Math.round(alpha * 255);
         }
       }
@@ -654,29 +658,25 @@ export class ScorpionRig {
       fxIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
     };
 
-    // 7a. Grounded contact shadow quad on the floor beneath body & splayed legs
-    pushFxQuad(0, 0, 0, 5.4, 4.6, -Math.PI / 2, 0, 0.004, 0.496, 0.04, 0.03, 0.02);
+    // 7a. Grounded contact shadow quad on the floor beneath body & widely splayed legs
+    pushFxQuad(0, 0, 0, 6.2, 5.0, -Math.PI / 2, 0, 0.004, 0.496, 0.035, 0.025, 0.018);
 
-    // 7b. Kicked-up desert sand dust clouds around the 8 planted foot zones & lower flank
-    // Positioned in local XZ around restFootXMag / restFootZ, low to the floor (0.14..0.44 m)
+    // 7b. Compact, high-contrast billowing floor sand-dust clouds around the splayed feet
+    // Placed low to the floor (y=0.14..0.22 m) slightly outward & behind each foot tip
+    // so dark tarsus tips stay crisp and grounded without pale wash over the shins.
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
       for (let i = 0; i < 4; i++) {
-        const fx = s * (restFootXMag[i] - 0.10 + (i % 2) * 0.14);
-        const fz = restFootZ[i] + (i === 0 ? 0.12 : -0.05);
-        // Forward-facing low dust puff right around the planted tarsus foot (linear warm sandstone)
-        pushFxQuad(fx, 0.22, fz + 0.08, 1.15, 0.58, -0.18, s * 0.22, 0.506, 0.994, 0.62, 0.37, 0.17);
-        // Ground-hugging horizontal sand drift skirt under the foot
-        pushFxQuad(fx, 0.035 + i * 0.004, fz, 1.35, 1.05, -Math.PI / 2, s * 0.35, 0.506, 0.994, 0.58, 0.34, 0.15);
+        const fx = s * (restFootXMag[i] + 0.14);
+        const fz = restFootZ[i] - 0.16;
+        pushFxQuad(fx, 0.16 + (i % 2) * 0.03, fz, 1.30, 0.46, -0.18, s * 0.24, 0.506, 0.994, 0.56, 0.34, 0.16);
       }
+      // Low billowing warm-ochre sand-drift plume sweeping outward behind the rear splayed legs
+      pushFxQuad(s * 1.95, 0.24, -1.05, 2.40, 0.68, -0.12, s * 0.20, 0.506, 0.994, 0.52, 0.31, 0.14);
     }
-    // Two wider central kicked-up sand haze plumes drifting behind the front feet
-    pushFxQuad(-0.95, 0.30, 0.65, 1.85, 0.72, -0.12, 0.15, 0.506, 0.994, 0.64, 0.39, 0.18);
-    pushFxQuad(0.95, 0.30, 0.65, 1.85, 0.72, -0.12, -0.15, 0.506, 0.994, 0.64, 0.39, 0.18);
     // Subtle dark smoky-umber encounter dust haze behind the flanks to frame the towering stinger silhouette
-    pushFxQuad(-1.85, 1.45, -1.65, 3.8, 2.9, 0.0, 0.12, 0.506, 0.994, 0.08, 0.055, 0.035);
-    pushFxQuad(1.85, 1.45, -1.65, 3.8, 2.9, 0.0, -0.12, 0.506, 0.994, 0.08, 0.055, 0.035);
-    pushFxQuad(0.0, 1.75, -1.95, 4.6, 3.2, 0.0, 0.0, 0.506, 0.994, 0.07, 0.05, 0.03);
+    pushFxQuad(-1.75, 1.45, -1.75, 3.6, 2.8, 0.0, 0.12, 0.506, 0.994, 0.08, 0.055, 0.035);
+    pushFxQuad(1.75, 1.45, -1.75, 3.6, 2.8, 0.0, -0.12, 0.506, 0.994, 0.08, 0.055, 0.035);
 
     const shadowGeo = new THREE.BufferGeometry();
     shadowGeo.setAttribute('position', new THREE.Float32BufferAttribute(fxPositions, 3));
@@ -1345,7 +1345,7 @@ export class ScorpionRig {
       const palmYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
       c.palmGroup.rotation.set(0, palmYaw, s * THREE.MathUtils.lerp(0.04 + c.springLift * 0.10, 0.012, fall));
 
-      c.movableFingerGroup.rotation.set(0, 0, s * (0.20 + (1 - fold * 0.35) * 0.22 + work));
+      c.movableFingerGroup.rotation.set(0, 0, s * (0.42 + (1 - fold * 0.35) * 0.28 + work));
     }
   }
 
