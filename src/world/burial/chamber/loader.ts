@@ -154,10 +154,12 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       disposables.push(albedo, normal, orm);
       const isGranite = name === 'burial_granite';
       const isStone = name === 'burial_stone';
+      const isGold = name === 'burial_gold';
       const mat = new THREE.MeshStandardMaterial({
         name,
         map: albedo,
         normalMap: normal,
+        ...(isGold ? { normalScale: new THREE.Vector2(0.78, 0.78) } : {}),
         roughnessMap: orm,
         metalnessMap: orm,
         // Satin-honed dark basalt on the sarcophagus catches subtle warm firelight specular without looking glossy
@@ -172,8 +174,9 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       // share of the same sheet (a blurred mirror of the room's firelight), still zero when the fires are out.
       // For dark basalt (burial_granite), also add a subtle warm firelight grazing sheen (zero when fires are out).
       // For flagstones (burial_stone), add subtle multiplicative contact darkening (AO) under the flanking jar bases.
+      // For hammered gold walls (burial_gold), shift from dark copper toward luminous antique champagne gold with subtle soot patina.
       mat.onBeforeCompile = (shader) => {
-        if (isStone) {
+        if (isStone || isGold) {
           shader.vertexShader = shader.vertexShader
             .replace('#include <common>', '#include <common>\nvarying vec3 vBurialWorldPos;')
             .replace(
@@ -192,14 +195,47 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
             reflectedLight.indirectSpecular += texture2D( lightMap, vLightMapUv ).rgb * lightMapIntensity
               * RECIPROCAL_PI * vec3( 0.080, 0.048, 0.022 ) * ( 0.14 + 0.95 * _bFresnel );`
           : '';
+        const goldWallSheen = isGold
+          ? `
+            if ( abs( vBurialWorldPos.x ) > 2.6 || vBurialWorldPos.z < -111.9 ) {
+              vec2 _gp = vec2( vBurialWorldPos.x + vBurialWorldPos.z, vBurialWorldPos.y );
+              vec2 _gw = abs( fract( _gp * 0.43 + vec2( _gp.y * 0.27, -_gp.x * 0.19 ) ) * 2.0 - 1.0 );
+              float _gPat = _gw.x * 0.55 + _gw.y * 0.45;
+              float _gH = clamp( ( vBurialWorldPos.y + 2.55 ) / 2.15, 0.0, 1.0 );
+              float _gLit = step( 0.001, lightMapIntensity );
+              // Keep far rear room corners darkly shadowed like S10; glow falls on center panel & side sun disks
+              float _gCorner = smoothstep( 1.55, 2.95, abs( vBurialWorldPos.x ) ) * ( 1.0 - smoothstep( -112.2, -110.5, vBurialWorldPos.z ) );
+              float _gCenter = ( 1.0 - _gCorner * 0.92 );
+              // Luminous hammered champagne-gold reflection modulated by specularColor so metallic grain stays crisp
+              reflectedLight.indirectSpecular += vec3( 0.064, 0.054, 0.032 ) * material.specularColor
+                * ( 0.22 + 0.78 * _gH ) * ( 0.74 + 0.44 * _gPat ) * _gCenter * _gLit;
+            }`
+          : '';
         shader.fragmentShader = shader.fragmentShader.replace(
           '#include <lights_fragment_maps>',
           `#include <lights_fragment_maps>
           #ifdef USE_LIGHTMAP
             reflectedLight.indirectSpecular += texture2D( lightMap, vLightMapUv ).rgb * lightMapIntensity
-              * RECIPROCAL_PI * material.specularColor * ${BURIAL_CHAMBER_METAL_SHARE.toFixed(3)};${graniteGraze}
+              * RECIPROCAL_PI * material.specularColor * ${BURIAL_CHAMBER_METAL_SHARE.toFixed(3)};${graniteGraze}${goldWallSheen}
           #endif`,
         );
+        if (isGold) {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+            float _gLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+            diffuseColor.rgb = mix( diffuseColor.rgb, vec3( _gLuma ) * vec3( 1.24, 1.08, 0.74 ), 0.36 );
+            if ( abs( vBurialWorldPos.x ) > 2.6 || vBurialWorldPos.z < -111.9 ) {
+              vec2 _gp = vec2( vBurialWorldPos.x + vBurialWorldPos.z, vBurialWorldPos.y );
+              vec2 _gw1 = abs( fract( _gp * 0.31 + vec2( _gp.y * 0.21, -_gp.x * 0.17 ) ) * 2.0 - 1.0 );
+              float _gPat = _gw1.x * 0.55 + _gw1.y * 0.45;
+              float _wallH = clamp( ( vBurialWorldPos.y + 3.20 ) / 2.75, 0.0, 1.0 );
+              // Gentle soot tarnish rising from the back/side fire channels, lighter antique gold leaf above
+              float _soot = clamp( ( 0.85 - _wallH * 1.25 ) * ( 0.42 + 0.58 * _gPat ), 0.0, 0.36 );
+              diffuseColor.rgb *= ( 1.06 + 0.14 * _wallH - _soot );
+            }`,
+          );
+        }
         if (isStone) {
           shader.fragmentShader = shader.fragmentShader
             .replace(
@@ -277,7 +313,13 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
         }
       };
       mat.customProgramCacheKey = () =>
-        isGranite ? 'burial.chamber.graniteGraze' : isStone ? 'burial.chamber.stoneContactAo' : 'burial.chamber.metalShare';
+        isGranite
+          ? 'burial.chamber.graniteGraze'
+          : isStone
+            ? 'burial.chamber.stoneContactAo'
+            : isGold
+              ? 'burial.chamber.goldPatina'
+              : 'burial.chamber.metalShare';
       disposables.push(mat);
       materials.set(name, mat);
     }),
@@ -336,9 +378,9 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
         starMat.emissiveMap = starMat.map;
         starMat.needsUpdate = true;
       }
-      starMat.lightMapIntensity = v * 0.22;
-      starMat.emissive.setHex(lit ? 0x3a4860 : 0x000000);
-      starMat.emissiveIntensity = lit ? 0.38 : 0;
+      starMat.lightMapIntensity = v * 0.14;
+      starMat.emissive.setHex(lit ? 0x4c628a : 0x000000);
+      starMat.emissiveIntensity = lit ? 0.56 : 0;
     }
     if (vaultMatRef) {
       vaultMatRef.emissive.setHex(lit ? 0x36445c : 0x000000);
