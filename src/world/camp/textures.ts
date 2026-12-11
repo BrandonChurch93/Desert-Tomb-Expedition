@@ -504,26 +504,44 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
   // 1b. Projected sunset cast-shadow + contact AO map for camp apron
   const groundShadow = buildCampGroundShadowMap(size);
 
-  // 2. Stratified red-gold layered desert sandstone cliffs with vertical cracks
-  const cliffSandstone = buildPbrSet(size, size, 4, 4, (u, v, out) => {
-    const warp = fbmTiled(seed, hCliff, u, v, 4) * 0.08;
-    const strataFreq = v * 12 + warp * 5;
-    const band = Math.sin(strataFreq * Math.PI * 2) * 0.5 + 0.5;
-    const fineLayer = Math.sin((v * 34 + warp * 9) * Math.PI * 2) * 0.5 + 0.5;
-    const fissureNoise = tiledNoise2D(seed, hCliff ^ 0x441b, u * 2, v * 0.5, 16);
-    const crack = fissureNoise < 0.14 ? (0.14 - fissureNoise) / 0.14 : 0;
-    const grit = fbmTiled(seed, hCliff ^ 0x772c, u, v, 8);
+  // 2. Organic stratified red-terracotta desert sandstone cliffs with warped sedimentary beds, natural rock grain & normal map
+  const cliffSandstone = buildPbrSet(
+    size,
+    size,
+    2,
+    2,
+    (u, v, out) => {
+      const macroWarp = fbmTiled(seed, hCliff, u, v, 3) * 0.14;
+      const microWarp = fbmTiled(seed, hCliff ^ 0x291a, u, v, 8) * 0.035;
+      const vWarped = v + macroWarp * 0.4 + microWarp;
 
-    const shade = (0.72 + band * 0.28 + fineLayer * 0.12 + (grit - 0.5) * 0.18) * (1 - crack * 0.52);
-    out[0] = (148 + band * 24) * shade;
-    out[1] = (74 + band * 16) * shade;
-    out[2] = (46 + band * 10) * shade;
+      // Natural multi-scale horizontal sedimentary bedding layers (no repeating loops)
+      const bedA = Math.sin(vWarped * 6.0 * Math.PI * 2) * 0.5 + 0.5;
+      const bedB = Math.sin((vWarped * 15.0 + macroWarp * 4.5) * Math.PI * 2) * 0.5 + 0.5;
+      const bedC = fbmTiled(seed, hCliff ^ 0x55a1, u * 0.5, vWarped * 4.0, 6);
+      const strata = bedA * 0.42 + bedB * 0.24 + bedC * 0.34;
 
-    return {
-      roughness: 0.89 + (1 - band) * 0.07,
-      height: Math.max(0.05, 0.35 + band * 0.4 + fineLayer * 0.15 - crack * 0.45),
-    };
-  });
+      // Broad natural vertical mineral weathering streaks & rocky FBM micro-relief
+      const streak = fbmTiled(seed, hCliff ^ 0x441b, u * 3.0, v * 0.25, 6);
+      const grit = fbmTiled(seed, hCliff ^ 0x772c, u, v, 14);
+      const mineralPatch = fbmTiled(seed, hCliff ^ 0x8b3e, u, v, 4);
+
+      // Rich S01 sandstone palette: warm terracotta-ochre sunlit faces with deep burnt-sienna strata
+      const shade = 0.56 + strata * 0.34 + (streak - 0.5) * 0.22 + (grit - 0.5) * 0.16;
+      out[0] = (160 + mineralPatch * 38 + bedA * 18) * shade;
+      out[1] = (84 + mineralPatch * 28 + bedA * 14) * shade;
+      out[2] = (52 + mineralPatch * 16 + bedA * 8) * shade;
+
+      return {
+        roughness: 0.90 + (1 - strata) * 0.08,
+        height: Math.max(
+          0.04,
+          Math.min(0.96, 0.26 + strata * 0.48 + (streak - 0.5) * 0.16 + (grit - 0.5) * 0.16),
+        ),
+      };
+    },
+    3.8,
+  );
 
   // 3. Weathered cream expedition tent canvas with linen weave and dust-stained lower hem
   const tentCanvas = buildPbrSet(size, size, 3, 3, (u, v, out) => {

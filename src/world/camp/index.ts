@@ -548,7 +548,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   let disposed = false;
   let loadedHero: LoadedCampHeroUnit | null = null;
   const REPLACED_STANDIN_NAMES = new Set([
-    'camp_red_rock_cliffs',
     'camp_tent_canvas',
     'camp_tent_poles',
     'camp_tent_ropes',
@@ -560,8 +559,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     'camp_map_parchment',
     'camp_oil_lamp_brass',
   ]);
-  // Hide blurry single-atlas hero sand so our wind-rippled normal-mapped sand + sunset shadows render cleanly
-  const HIDDEN_HERO_NAMES = new Set(['camp_sand_terrain_hero']);
+  // Hide blurry single-atlas hero sand and blobby orange hero cliffs so our wind-rippled sand + jagged stratified cliffs render cleanly
+  const HIDDEN_HERO_NAMES = new Set(['camp_sand_terrain_hero', 'camp_canyon_cliffs_hero']);
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
       ? loadCampAreaHero('camp')

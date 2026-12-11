@@ -281,14 +281,31 @@ export function buildCanyonCliffsGeometry(
   for (let c = 0; c < CAMP_CLIFFS.length; c++) {
     const spec: BoxSolidSpec = CAMP_CLIFFS[c];
     const [sx, sy, sz] = spec.size;
-    const [cx, cy, cz] = spec.centre;
+    const [cx, , cz] = spec.centre;
     const phase = stream.range(0, Math.PI * 2);
 
-    const segX = Math.max(3, Math.round((sx / 10) * cfg.cliffSubdiv * 0.5));
-    const segY = Math.max(6, cfg.cliffSubdiv * 2);
-    const segZ = Math.max(2, Math.round((sz / 10) * cfg.cliffSubdiv * 0.5));
+    const isVisibleMouthCliff = spec.id === 'cliff_bent_left' || spec.id === 'cliff_bent_right';
+    const isStraightRight = spec.id === 'cliff_straight_right';
+    // Keep canyon mouth cliffs at S01 proportions (~13-15m tall, stepping down on the upper-right to reveal golden sky)
+    // while keeping cliff_bend_fill_1 tall (>20m) behind the bend so layout bounds remain satisfied.
+    const effSy = isVisibleMouthCliff
+      ? 14.2
+      : isStraightRight
+        ? 13.8
+        : spec.id === 'cliff_straight_left'
+          ? 16.5
+          : sy;
+    const effCy = CAMP_BOUNDS.floorLevel + effSy * 0.5;
 
-    const box = new THREE.BoxGeometry(sx, sy, sz, segX, segY, segZ);
+    const segX = isVisibleMouthCliff
+      ? Math.max(14, cfg.cliffSubdiv * 4)
+      : Math.max(4, Math.round((sx / 10) * cfg.cliffSubdiv * 0.5));
+    const segY = isVisibleMouthCliff
+      ? Math.max(10, cfg.cliffSubdiv * 3)
+      : Math.max(6, cfg.cliffSubdiv * 2);
+    const segZ = Math.max(3, Math.round((sz / 10) * cfg.cliffSubdiv * 0.5));
+
+    const box = new THREE.BoxGeometry(sx, effSy, sz, segX, segY, segZ);
     const pos = box.attributes.position as THREE.BufferAttribute;
 
     for (let i = 0; i < pos.count; i++) {
@@ -296,48 +313,95 @@ export function buildCanyonCliffsGeometry(
       let y = pos.getY(i);
       let z = pos.getZ(i);
 
-      // Normalize height in [0, 1] from base (-sy/2) to summit (+sy/2)
-      const hNorm = (y + sy * 0.5) / sy;
+      // Normalize height in [0, 1] from base (-effSy/2) to summit (+effSy/2)
+      const hNorm = (y + effSy * 0.5) / effSy;
+      const uAlong = (x + sx * 0.5) / sx; // 0 = local -X end, 1 = local +X end
 
-      // Horizontal sedimentary strata + vertical fracture erosion (strictly inward/neutral so canyon gap never narrows)
-      const strata = Math.sin(hNorm * 18.0 + phase) * 0.5 + 0.5;
-      const fineStrata = Math.sin(hNorm * 42.0 + phase * 1.7) * 0.5 + 0.5;
-      const verticalCrag = Math.sin((x + z) * 0.35 + phase) * 0.5 + 0.5;
-      const topTaper = 1 - smoothstep(0.65, 1.0, hNorm) * 0.12;
-      const inset = 1 - (strata * 0.045 + fineStrata * 0.015 + verticalCrag * 0.03) * smoothstep(0.05, 0.2, hNorm);
+      // Sharp quantized horizontal sedimentary strata ledges + deep vertical columnar fracture flutes
+      const terrace = Math.floor(hNorm * 9.0) / 9.0;
+      const ledgeStep = Math.sin((hNorm * 14.0 + terrace * 2.2) * Math.PI) * 0.5 + 0.5;
+      const fineBedding = Math.sin(hNorm * 38.0 + phase * 1.4) * 0.5 + 0.5;
+      // Ridged vertical sandstone buttresses & sharp vertical fracture clefts
+      const colWave = Math.abs(Math.sin(x * 0.42 + phase));
+      const fissure = Math.pow(1 - Math.abs(Math.sin(x * 0.78 + phase * 1.9)), 3.0);
+      const zCrag = Math.abs(Math.sin(z * 0.55 + phase * 0.7));
 
-      x *= topTaper * inset;
-      z *= topTaper * inset;
+      const topTaper = 1 - smoothstep(0.55, 1.0, hNorm) * 0.16;
+      const faceMask = smoothstep(0.04, 0.18, hNorm);
+      // Strictly inward/neutral displacement so canyon gap never narrows
+      const insetX = 1 - (ledgeStep * 0.032 + fissure * 0.025) * faceMask;
+      const insetZ =
+        1 -
+        (ledgeStep * 0.11 + fineBedding * 0.035 + colWave * 0.14 + fissure * 0.18 + zCrag * 0.04) *
+          faceMask;
 
-      // Slightly irregular sandstone mesa crest
-      if (hNorm > 0.96) {
-        y -= (1 - verticalCrag) * 1.4;
+      x *= topTaper * insetX;
+      z *= topTaper * insetZ;
+
+      // Sculpt S01's jagged stepped canyon rim skyline
+      let crestDrop = (1 - colWave) * 1.6 + fissure * 2.1;
+      if (spec.id === 'cliff_bent_right') {
+        // Step down dramatically toward the upper-right (+X) so golden sunset sky & sunbeams pour over the rim (S01)
+        const rightStep = smoothstep(0.46, 0.82, uAlong);
+        const farDrop = smoothstep(0.70, 0.96, uAlong);
+        crestDrop += rightStep * 5.8 + farDrop * 5.4;
+      } else if (spec.id === 'cliff_bent_left') {
+        // Slightly jagged stepped shoulder near the canyon cleft (+X end)
+        const cleftShoulder = smoothstep(0.72, 0.98, uAlong);
+        crestDrop += cleftShoulder * 2.4;
+      }
+
+      if (hNorm > 0.35) {
+        const crestWeight = smoothstep(0.35, 1.0, hNorm);
+        y -= crestDrop * crestWeight;
       }
 
       pos.setXYZ(i, x, y, z);
     }
-    box.computeVertexNormals();
+
+    // Flat-facet the jagged rock by splitting normals on visible canyon faces for crisp angular crags
+    const finalGeom = isVisibleMouthCliff ? box.toNonIndexed() : box;
+    if (isVisibleMouthCliff) box.dispose();
+    finalGeom.computeVertexNormals();
 
     parts.push({
-      geometry: box,
-      matrix: makeTransform(cx, cy, cz, 0, spec.turnYDeg * DEG2RAD, 0),
+      geometry: finalGeom,
+      matrix: makeTransform(cx, effCy, cz, 0, spec.turnYDeg * DEG2RAD, 0),
     });
   }
 
-  // Talus rock boulders flanking the canyon mouth base (outside the 2.5 m opening)
+  // Angular faceted sandstone talus slabs flanking the canyon mouth base (never rounded blobs)
   const talusOffsets: readonly [number, number, number, number, number][] = [
-    [-0.6, -1.2, 30.8, 1.4, 0.85],
-    [8.2, -1.2, 26.2, 1.6, 0.95],
-    [-2.4, -1.2, 33.4, 1.2, 0.72],
-    [10.5, -1.2, 24.5, 1.8, 1.05],
-    [13.2, -1.2, 22.8, 1.3, 0.75],
-    [-5.8, -1.2, 35.6, 1.5, 0.88],
+    [-0.8, -1.2, 31.2, 1.35, 0.72],
+    [8.4, -1.2, 26.0, 1.55, 0.82],
+    [-2.8, -1.2, 33.8, 1.15, 0.62],
+    [11.0, -1.2, 24.4, 1.65, 0.88],
+    [14.2, -1.2, 22.6, 1.25, 0.68],
+    [-6.0, -1.2, 35.8, 1.45, 0.76],
   ];
   for (const [tx, ty, tz, rx, ry] of talusOffsets) {
     const yaw = stream.range(0, Math.PI * 2);
+    const slab = new THREE.BoxGeometry(rx * 1.4, ry * 1.1, rx * 1.05, 2, 2, 2);
+    const rp = slab.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < rp.count; i++) {
+      const vx = rp.getX(i);
+      const vy = rp.getY(i);
+      const vz = rp.getZ(i);
+      const taper = vy > 0 ? 0.74 : 1.08;
+      const shear = (vx * 0.12 - vz * 0.08) * (vy > 0 ? 1 : -0.3);
+      rp.setXYZ(
+        i,
+        vx * taper + shear,
+        vy * (0.85 + Math.abs(Math.sin(vx * 2.1 + vz)) * 0.25),
+        vz * taper,
+      );
+    }
+    const faceted = slab.toNonIndexed();
+    slab.dispose();
+    faceted.computeVertexNormals();
     parts.push({
-      geometry: new THREE.DodecahedronGeometry(1, 1),
-      matrix: makeTransform(tx, ty + ry * 0.42, tz, 0, yaw, 0, rx, ry, rx * 0.85),
+      geometry: faceted,
+      matrix: makeTransform(tx, ty + ry * 0.32, tz, 0, yaw, 0),
     });
   }
 

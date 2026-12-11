@@ -148,9 +148,8 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
   const cliffRock = new THREE.MeshStandardMaterial({
     name: 'camp_cliff_sandstone',
     map: atlas.cliffSandstone.map,
-    roughnessMap: atlas.cliffSandstone.roughnessMap,
-    bumpMap: atlas.cliffSandstone.bumpMap,
-    bumpScale: 0.14,
+    normalMap: atlas.cliffSandstone.normalMap ?? null,
+    normalScale: new THREE.Vector2(1.05, 1.05),
     roughness: 0.93,
     metalness: 0.02,
   });
