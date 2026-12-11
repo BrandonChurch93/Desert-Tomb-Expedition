@@ -1,0 +1,57 @@
+{
+  "code": "2dd36aa7087f82151f11f6dfa5817bca9859b0bb7725489d3135f65d1f301d4f",
+  "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "results": [
+    {
+      "name": "ramp-ref-rough",
+      "tier": "rough",
+      "kind": "still",
+      "seconds": 18.95,
+      "drawCalls": 139,
+      "triangles": 191464,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-ramp-r4/ramp-ref-rough.png"
+    },
+    {
+      "name": "ramp-fwd-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 1.18,
+      "drawCalls": 136,
+      "triangles": 175264,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-ramp-r4/ramp-fwd-rough.png"
+    },
+    {
+      "name": "ramp-back-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 2.2,
+      "drawCalls": 95,
+      "triangles": 122982,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-ramp-r4/ramp-back-rough.png"
+    },
+    {
+      "name": "ramp-ref-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 11.68,
+      "drawCalls": 139,
+      "triangles": 178799,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-ramp-r4/ramp-ref-film.png"
+    },
+    {
+      "name": "bridge-back-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 2.54,
+      "drawCalls": 82,
+      "triangles": 192733,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-ramp-r4/bridge-back-rough.png"
+    }
+  ],
+  "consoleErrors": []
+}
