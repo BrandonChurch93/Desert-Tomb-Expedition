@@ -1580,10 +1580,29 @@ function buildSandWisps(
   mesh.position.set(baseX, baseY - phase * fallSpan, baseZ);
   mesh.renderOrder = 4;
 
+  // Two-layer sunlit desert-haze veil across the open canyon exit air (z = 10.65 & 11.25, clear of both canyon walls
+  // and the angled distant bend) for 03-front-back-rough. FrontSide planes rotated Math.PI around Y to face -Z so they
+  // are 100% backface-culled on all forward views (front.test / front-fwd-rough / front-walk-rough) and non-colliding.
+  const hazeParts: GeometryPart[] = [
+    { geometry: new THREE.PlaneGeometry(2.05, 5.2, 1, 1), matrix: makeTransform(0, 1.45, 10.65, 0, Math.PI, 0) },
+    { geometry: new THREE.PlaneGeometry(2.05, 5.4, 1, 1), matrix: makeTransform(0, 1.5, 11.25, 0, Math.PI, 0) },
+  ];
+  const exitHazeGeom = mergeGeometryParts(hazeParts);
+  const exitHazeMesh = tagFrontMesh(
+    new THREE.Mesh(exitHazeGeom, materials.exitHaze),
+    'Canyon exit desert haze',
+    'prop',
+    true,
+  );
+  exitHazeMesh.name = 'front_canyon_exit_haze';
+  exitHazeMesh.castShadow = false;
+  exitHazeMesh.receiveShadow = false;
+  exitHazeMesh.renderOrder = 3;
+
   return {
-    meshes: [mesh],
+    meshes: [mesh, exitHazeMesh],
     wisps: [{ mesh, baseX, baseY, baseZ, fallSpan, speed, phase, swayAmp }],
-    disposables: [mergedGeom],
+    disposables: [mergedGeom, exitHazeGeom],
   };
 }
 

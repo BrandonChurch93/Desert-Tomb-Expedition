@@ -15,6 +15,7 @@ export interface FrontMaterials {
   readonly rippledSand: THREE.MeshBasicMaterial;
   readonly agedBronze: THREE.MeshStandardMaterial;
   readonly sandWisp: THREE.MeshBasicMaterial;
+  readonly exitHaze: THREE.MeshBasicMaterial;
   readonly dispose: () => void;
 }
 
@@ -425,6 +426,58 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     side: THREE.DoubleSide,
   });
 
+  // Sunlit canyon-mouth desert haze veil for reverse view (03-front-back-rough):
+  // FrontSide planes rotated to face -Z so they are 100% backface-culled on forward views (front.test / front-fwd-rough).
+  const exitHaze = new THREE.MeshBasicMaterial({
+    name: 'front_canyon_exit_haze_mat',
+    color: 0xffd79e,
+    transparent: true,
+    opacity: 1.0,
+    depthWrite: false,
+    side: THREE.FrontSide,
+  });
+  exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v4';
+  exitHaze.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vHazeWorldPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHazeWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vHazeWorldPos;')
+      .replace(
+        '#include <tonemapping_fragment>',
+        `{
+  float hx = vHazeWorldPos.x;
+  float hy = vHazeWorldPos.y;
+  float hz = vHazeWorldPos.z;
+  float hNorm = clamp((hy + 1.15) / 3.8, 0.0, 1.0);
+  // Warm low-sun desert sunset atmosphere: dusty terracotta floor mist -> glowing amber-apricot mid haze -> golden sunset rim glow
+  vec3 lowMist = vec3(0.46, 0.21, 0.10);
+  vec3 midHaze = vec3(0.92, 0.52, 0.22);
+  vec3 highSun = vec3(1.00, 0.82, 0.50);
+  vec3 col = mix(lowMist, midHaze, smoothstep(0.05, 0.48, hNorm));
+  col = mix(col, highSun, smoothstep(0.45, 0.95, hNorm));
+  // Subtle horizontal desert-horizon atmospheric dust stratification
+  float strataBand = 0.5 + 0.5 * sin(hy * 3.4 + sin(hx * 1.4 + hz * 0.9) * 0.35);
+  // Soft diagonal sunset light shafts slanting down from upper-left across the canyon exit slot
+  float shaftCoord = hx * 0.95 + hy * 0.50 - hz * 0.12;
+  float shaftA = smoothstep(0.38, 0.90, sin(shaftCoord * 2.5 + 0.7) * 0.5 + 0.5);
+  float shaftB = smoothstep(0.54, 0.96, sin(shaftCoord * 4.6 - 1.1) * 0.5 + 0.5) * 0.52;
+  float shafts = (shaftA + shaftB) * smoothstep(0.06, 0.88, hNorm);
+  col = mix(col, vec3(1.00, 0.90, 0.66), clamp(shafts * 0.48 + strataBand * 0.10, 0.0, 0.60));
+  // Both planes stay strictly inside the open canyon air (fade to 0 before |hx| = 1.0) so there are zero wall/cliff intersections
+  float xFade = smoothstep(0.98, 0.22, abs(hx));
+  float floorFade = smoothstep(-1.12, -0.35, hy);
+  float topFade = smoothstep(4.2, 2.7, hy);
+  float depthMix = mix(0.10, 0.22, smoothstep(10.6, 11.3, hz));
+  float baseAlpha = depthMix + hNorm * 0.14 + shafts * 0.16 + strataBand * 0.03;
+  float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.46);
+  gl_FragColor = vec4(col, alpha);
+}
+#include <tonemapping_fragment>`,
+      );
+  };
+  exitHaze.needsUpdate = true;
+
   applyFrontCanyonShadow(carvedSandstone);
   applyFrontCanyonShadow(carvedReliefLight);
   applyCanyonRockDetail(canyonRock, true);
@@ -440,6 +493,7 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     rippledSand,
     agedBronze,
     sandWisp,
+    exitHaze,
   ];
 
   return {
@@ -452,6 +506,7 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     rippledSand,
     agedBronze,
     sandWisp,
+    exitHaze,
     dispose: () => {
       for (const m of allMaterials) m.dispose();
     },
