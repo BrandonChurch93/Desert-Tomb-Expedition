@@ -152,13 +152,15 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
         loadTexture(texLoader, `${base}/${def.orm}`, false),
       ]);
       disposables.push(albedo, normal, orm);
+      const isGranite = name === 'burial_granite';
       const mat = new THREE.MeshStandardMaterial({
         name,
         map: albedo,
         normalMap: normal,
         roughnessMap: orm,
         metalnessMap: orm,
-        roughness: 1,
+        // Satin-honed dark basalt on the sarcophagus catches subtle warm firelight specular without looking glossy
+        roughness: isGranite ? 0.50 : 1,
         metalness: 1,
         lightMap: light,
         lightMapIntensity: 0,
@@ -167,17 +169,25 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       });
       // Metal has no diffuse share, so the baked firelight would not show on the gold: let metal throw back its
       // share of the same sheet (a blurred mirror of the room's firelight), still zero when the fires are out.
+      // For dark basalt (burial_granite), also add a subtle warm firelight grazing sheen (zero when fires are out).
       mat.onBeforeCompile = (shader) => {
+        const graniteGraze = isGranite
+          ? `
+            vec3 _bView = normalize( vViewPosition );
+            float _bFresnel = pow( 1.0 - clamp( dot( normal, _bView ), 0.0, 1.0 ), 2.5 );
+            reflectedLight.indirectSpecular += texture2D( lightMap, vLightMapUv ).rgb * lightMapIntensity
+              * RECIPROCAL_PI * vec3( 0.080, 0.048, 0.022 ) * ( 0.14 + 0.95 * _bFresnel );`
+          : '';
         shader.fragmentShader = shader.fragmentShader.replace(
           '#include <lights_fragment_maps>',
           `#include <lights_fragment_maps>
           #ifdef USE_LIGHTMAP
             reflectedLight.indirectSpecular += texture2D( lightMap, vLightMapUv ).rgb * lightMapIntensity
-              * RECIPROCAL_PI * material.specularColor * ${BURIAL_CHAMBER_METAL_SHARE.toFixed(3)};
+              * RECIPROCAL_PI * material.specularColor * ${BURIAL_CHAMBER_METAL_SHARE.toFixed(3)};${graniteGraze}
           #endif`,
         );
       };
-      mat.customProgramCacheKey = () => 'burial.chamber.metalShare';
+      mat.customProgramCacheKey = () => (isGranite ? 'burial.chamber.graniteGraze' : 'burial.chamber.metalShare');
       disposables.push(mat);
       materials.set(name, mat);
     }),
