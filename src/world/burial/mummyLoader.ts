@@ -236,7 +236,8 @@ async function loadBurialProp(id: BurialPropId, burialGroup: THREE.Object3D, bas
   }
   const extraDisposables: Array<{ dispose(): void }> = [];
   if (id === 'mummy') {
-    const adornments = createMummyGarlandsAndNecklaces(material, extraDisposables);
+    root.updateMatrixWorld(true);
+    const adornments = createMummyGarlandsAndNecklaces(material, extraDisposables, root, meshes);
     root.add(adornments);
   }
   const dispose = (): void => {
@@ -263,6 +264,8 @@ async function loadBurialProp(id: BurialPropId, burialGroup: THREE.Object3D, bas
 function createMummyGarlandsAndNecklaces(
   linenMat: THREE.MeshStandardMaterial,
   disposables: Array<{ dispose(): void }>,
+  mummyRoot: THREE.Object3D,
+  mummyMeshes: readonly THREE.Mesh[],
 ): THREE.Group {
   const g = new THREE.Group();
   g.name = 'burial_mummy_garlands_and_beads';
@@ -273,10 +276,28 @@ function createMummyGarlandsAndNecklaces(
     return s - Math.floor(s);
   };
 
-  // Measured chest surface height y_local(x, z_local) from mummy.glb
+  // Fallback chest surface height y_local(x, z_local)
   const chestY = (x: number, zl: number): number => {
     const base = zl < -0.76 ? 0.435 : zl < -0.52 ? 0.550 : 0.495;
     return base - 1.48 * x * x;
+  };
+
+  // Exact raycast surface sampler onto mummy.glb triangles in root-local coordinates
+  const raycaster = new THREE.Raycaster();
+  const rayDown = new THREE.Vector3(0, -1, 0);
+  const tmpOrigin = new THREE.Vector3();
+  const tmpLocal = new THREE.Vector3();
+  const invRoot = new THREE.Matrix4().copy(mummyRoot.matrixWorld).invert();
+  const rayTargets: THREE.Object3D[] = [...mummyMeshes];
+  const sampleMummySurfaceY = (x: number, zl: number): number => {
+    tmpOrigin.set(x, 1.0, zl).applyMatrix4(mummyRoot.matrixWorld);
+    raycaster.set(tmpOrigin, rayDown);
+    const hits = raycaster.intersectObjects(rayTargets, false);
+    if (hits.length > 0 && hits[0]) {
+      tmpLocal.copy(hits[0].point).applyMatrix4(invRoot);
+      return tmpLocal.y;
+    }
+    return chestY(x, zl);
   };
 
   // 0. Sculpted 3D crumpled linen pillow/bolster draping cleanly beneath the mask without burying its braids
@@ -429,11 +450,13 @@ function createMummyGarlandsAndNecklaces(
   const turqMatrices: THREE.Matrix4[] = [];
   const goldMatrices: THREE.Matrix4[] = [];
 
-  // Two natural catenary strands resting directly on the chest well clear of the -0.721 collar rim
+  // Two natural catenary strands raycast flush onto the actual mummy.glb chest linen folds
   const strands = [
-    { zBase: -0.68, sag: 0.11, xSpan: 0.160, count: 31 },
-    { zBase: -0.61, sag: 0.15, xSpan: 0.175, count: 35 },
+    { zBase: -0.66, sag: 0.11, xSpan: 0.165, count: 33 },
+    { zBase: -0.58, sag: 0.14, xSpan: 0.175, count: 37 },
   ];
+  const xAxis = new THREE.Vector3(1, 0, 0);
+  const beadQuat = new THREE.Quaternion();
   for (let si = 0; si < strands.length; si++) {
     const st = strands[si]!;
     const cordPts: THREE.Vector3[] = [];
@@ -441,24 +464,25 @@ function createMummyGarlandsAndNecklaces(
       const s = (k / 16) * 2 - 1;
       const x = s * st.xSpan;
       const zl = st.zBase + st.sag * (1 - s * s);
-      const y = chestY(x, zl) + 0.004;
+      const y = sampleMummySurfaceY(x, zl) + 0.0046;
       cordPts.push(new THREE.Vector3(x, y, zl));
     }
     const cordCurve = new THREE.CatmullRomCurve3(cordPts);
-    const cordGeo = new THREE.TubeGeometry(cordCurve, 32, 0.0014, 5, false);
+    const cordGeo = new THREE.TubeGeometry(cordCurve, 40, 0.0018, 6, false);
     disposables.push(cordGeo);
     const cordMesh = new THREE.Mesh(cordGeo, cordMat);
     cordMesh.name = `burial_mummy_necklace_cord_${si}`;
+    cordMesh.receiveShadow = true;
     cordMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
     g.add(cordMesh);
 
     for (let i = 0; i < st.count; i++) {
       const u = i / (st.count - 1);
       const pt = cordCurve.getPoint(u);
-      const tan = cordCurve.getTangent(u);
-      const yaw = -Math.atan2(tan.z, tan.x);
+      const tan = cordCurve.getTangent(u).normalize();
+      beadQuat.setFromUnitVectors(xAxis, tan);
       dummy.position.copy(pt);
-      dummy.rotation.set(0, yaw, 0);
+      dummy.quaternion.copy(beadQuat);
       const isGold = i % 3 === 1;
       dummy.scale.set(isGold ? 0.65 : 1.0, isGold ? 0.92 : 1.0, isGold ? 0.92 : 1.0);
       dummy.updateMatrix();
@@ -476,6 +500,7 @@ function createMummyGarlandsAndNecklaces(
     if (list.length === 0) return;
     const im = new THREE.InstancedMesh(beadGeo, mat, list.length);
     im.name = name;
+    im.receiveShadow = true;
     list.forEach((m, i) => im.setMatrixAt(i, m));
     im.instanceMatrix.needsUpdate = true;
     g.add(im);
