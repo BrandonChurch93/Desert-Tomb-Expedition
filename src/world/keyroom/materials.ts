@@ -78,11 +78,13 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   const recessStone = new THREE.MeshStandardMaterial({
     name: 'keyroom_recess_stone',
-    map: atlas.roughMonolith.map,
-    roughnessMap: atlas.roughMonolith.roughnessMap,
-    color: 0x7e6f5b,
-    roughness: 0.96,
-    metalness: 0.01,
+    map: atlas.monolithStoneMap,
+    normalMap: atlas.monolithStoneNormal,
+    normalScale: new THREE.Vector2(1.35, 1.35),
+    color: 0x9e8c74,
+    roughness: 0.97,
+    metalness: 0.0,
+    vertexColors: true,
   });
 
   const fixedCeiling = new THREE.MeshStandardMaterial({

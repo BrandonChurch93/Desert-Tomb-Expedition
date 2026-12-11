@@ -911,30 +911,67 @@ export function buildKeyroomGeometry(
   const sillStoneParts: GeometryPart[] = [
     // Solid rough-hewn sandstone sill slab closing the bottom of the gear recess
     {
-      geometry: buildChiseledBlockGeo(0.68, 0.16, 1.26, 2, 2, 4, 31.1, 0.009, true),
+      geometry: buildChiseledBlockGeo(0.68, 0.16, 1.26, 2, 2, 5, 31.1, 0.012, true),
       matrix: makeTransform(-2.72, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.0),
     },
-    // Weathered inset stone front sill lip, jamb blocks & lintel (S07 rough masonry, not protruding picture frame)
+    // Hand-hewn rough-chiseled sandstone sill lip, jamb blocks & lintel (S07 rough masonry, no smooth bevelled frame)
     {
-      geometry: buildChiseledBlockGeo(0.14, 0.16, 1.32, 2, 2, 4, 32.4, 0.009, false),
+      geometry: buildChiseledBlockGeo(0.14, 0.16, 1.32, 2, 3, 6, 32.4, 0.015, false),
       matrix: makeTransform(-2.49, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.0),
     },
     {
-      geometry: buildChiseledBlockGeo(0.10, 1.36, 0.12, 2, 4, 2, 33.7, 0.008, false),
+      geometry: buildChiseledBlockGeo(0.10, 1.36, 0.13, 2, 6, 2, 33.7, 0.014, false),
       matrix: makeTransform(-2.51, -2.06, -68.39),
     },
     {
-      geometry: buildChiseledBlockGeo(0.11, 1.36, 0.15, 2, 4, 2, 34.9, 0.008, false),
+      geometry: buildChiseledBlockGeo(0.11, 1.36, 0.15, 2, 6, 2, 34.9, 0.014, false),
       matrix: makeTransform(-2.50, -2.06, -69.59),
     },
     {
-      geometry: buildChiseledBlockGeo(0.12, 0.16, 1.32, 2, 2, 4, 35.6, 0.009, false),
+      geometry: buildChiseledBlockGeo(0.12, 0.16, 1.32, 2, 3, 6, 35.6, 0.015, false),
       matrix: makeTransform(-2.50, -1.31, -69.0),
     },
   ];
+  const recessStoneGeo = mergeGeometryParts(sillStoneParts);
+  // Bake stone-block course joints, inner-alcove shadow, and weathered corner grime into COLOR_0
+  {
+    const pos = recessStoneGeo.attributes.position as THREE.BufferAttribute;
+    const norm = recessStoneGeo.attributes.normal as THREE.BufferAttribute;
+    const colors = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = pos.getZ(i);
+      const nx = norm.getX(i);
+      const ny = norm.getY(i);
+
+      // Stone block joints along vertical jambs and horizontal lintel/sill
+      const isJamb = vy > -2.66 && vy < -1.42;
+      const jointY = isJamb
+        ? Math.min(Math.abs(vy - -2.26), Math.abs(vy - -1.84))
+        : 1.0;
+      const jointZ = !isJamb
+        ? Math.min(Math.abs(vz - -69.28), Math.abs(vz - -68.72))
+        : 1.0;
+      const jointDip =
+        Math.exp(-(jointY * jointY) / (0.022 * 0.022)) * 0.34
+        + Math.exp(-(jointZ * jointZ) / (0.026 * 0.026)) * 0.32;
+
+      // Darken recessed interior faces, underside of lintel/sill, and wall-contact seam
+      const inwardDark = Math.max(0, (-2.46 - vx) / 0.35) * 0.28;
+      const underDark = Math.max(0, -ny) * 0.22;
+      const faceVariation = 0.88 + 0.14 * Math.sin(vy * 5.7 + vz * 4.3 + nx * 2.1);
+
+      const shade = Math.max(0.38, (faceVariation - jointDip - inwardDark - underDark));
+      colors[i * 3] = shade * 1.02;
+      colors[i * 3 + 1] = shade * 0.94;
+      colors[i * 3 + 2] = shade * 0.84;
+    }
+    recessStoneGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
   registerMesh(
     'keyroom_recess_sill_stone',
-    mergeGeometryParts(sillStoneParts),
+    recessStoneGeo,
     materials.recessStone,
     { solidName: 'Stone sill and jamb frame of gear recess', kind: 'wall' },
   );
