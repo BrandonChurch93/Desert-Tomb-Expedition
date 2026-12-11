@@ -484,7 +484,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   mat.envMapIntensity = baseIntensity * lastFireFactor;
                   // Cooler dusty weathered ancient sandstone with strong multi-scale mottling, soot & mineral variation
                   // (matches S06's dusty rough-hewn sandstone masonry instead of uniform warm-tan brick wallpaper)
-                  mat.color.setHex(0x9a9994);
+                  mat.color.setHex(0x9eaab6);
                   mat.roughness = 0.96;
                   mat.vertexColors = true;
                   mat.onBeforeCompile = (shader): void => {
@@ -572,9 +572,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           }
                         }
                         float weather = blockTone * (0.68 + macroPatch * 0.52) * (0.82 + grimeStreak * 0.28) * (0.88 + fineDust * 0.24) * upperSoot * lowerDamp * (1.0 - brinkSpall * 0.42) * (1.0 - edgeWear * 0.38 - pitWear * 0.22);
-                        // Dusty cool-buff to warm-parchment mineral shift + pale limestone dust along broken brink & mortar ledges
-                        vec3 stoneTint = mix(vec3(0.84, 0.86, 0.88), vec3(1.06, 0.98, 0.86), blockRand * 0.65 + macroPatch * 0.35);
-                        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(1.02, 0.99, 0.94), 0.24 * fineDust + 0.28 * brinkDust + 0.18 * ledgeDust);
+                        // Dusty cool-buff to warm-parchment limestone shift (reduces pumpkin-orange saturation to S06 weathered sandstone)
+                        vec3 stoneTint = mix(vec3(0.76, 0.88, 1.06), vec3(0.96, 0.98, 1.00), blockRand * 0.65 + macroPatch * 0.35);
+                        float dustDesat = clamp(0.62 + 0.20 * fineDust + 0.24 * brinkDust + 0.16 * ledgeDust, 0.0, 0.92);
+                        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(0.98, 1.00, 1.04), dustDesat);
                         diffuseColor.rgb *= stoneTint * weather;
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.38, 0.34, 0.31), clamp(brazierSoot * 0.72 + gutterSoot * 0.42, 0.0, 0.78));
                         `,
@@ -590,11 +591,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         float farBounceY = smoothstep(-3.45, -2.15, vBridgeWorldPos.y) * (1.0 - smoothstep(0.1, 2.85, vBridgeWorldPos.y));
                         float nearBowlX = smoothstep(0.35, 2.30, abs(vBridgeWorldPos.x));
                         float farWallBounce = farBounceZ * farBounceY * (0.45 + 0.55 * nearBowlX);
-                        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.38, 0.135, 0.025) * farWallBounce;
+                        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.38, 0.155, 0.032) * farWallBounce;
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v5';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v6';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
