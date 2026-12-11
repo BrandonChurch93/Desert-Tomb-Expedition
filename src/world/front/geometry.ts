@@ -1534,32 +1534,67 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
       matrix: makeTransform(cx, 0.36, 0.918, 0, Math.PI, 0, 1.0, 1.0, 0.70),
     });
 
-    // Carved sandstone royal kilt waistband wrapping smoothly over the waist transition (y = 0.30..0.48)
+    // Carved sandstone royal kilt waistband with chiseled horizontal belt grooves (y = 0.30..0.48)
     parts.push({
-      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.382, 0.412, 0.20, 18, 3), 0.010, pW + 0.5),
+      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.376, 0.404, 0.19, 18, 4), 0.013, pW + 0.5),
       matrix: makeTransform(cx, 0.38, 0.93, 0, Math.PI, 0, 1.02, 1.0, 0.74),
     });
 
-    // Carved stone kilt / lap apron nested cleanly between the thighs
+    // Pleated Egyptian royal shendyt kilt / lap apron nested between the seated thighs
+    const kiltGeo = new THREE.CylinderGeometry(0.395, 0.420, 0.42, 20, 4);
+    const kPos = kiltGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < kPos.count; i++) {
+      const kx = kPos.getX(i);
+      const ky = kPos.getY(i);
+      const kz = kPos.getZ(i);
+      const ang = Math.atan2(kz, kx);
+      // Carved vertical shendyt pleats + weathered sandstone erosion
+      const pleat = Math.sin(ang * 16) * 0.011;
+      const erode = Math.sin(kx * 12 + ky * 11 + pW) * Math.cos(kz * 13 - ky * 9) * 0.012;
+      const s = 1 + pleat + erode;
+      kPos.setXYZ(i, kx * s, ky, kz * s);
+    }
+    kPos.needsUpdate = true;
+    kiltGeo.computeVertexNormals();
     parts.push({
-      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.415, 0.445, 0.44, 16, 3), 0.012, pW + 0.7),
-      matrix: makeTransform(cx, 0.04, 1.16, Math.PI * 0.5, Math.PI, 0, 1.0, 1.35, 0.56),
+      geometry: kiltGeo,
+      matrix: makeTransform(cx, 0.06, 1.14, Math.PI * 0.5, Math.PI, 0, 0.98, 1.32, 0.54),
     });
 
-    // Continuous lofted monumental chiseled stone legs (thick thigh -> carved knee -> weathered shin into sand)
+    // Continuous lofted monumental chiseled stone legs with clear center gap, patella kneecap plane,
+    // and tapered vertical shinbone ridge (no fused smooth pale blobs)
     for (const legSide of [-1, 1] as const) {
-      const lx = cx + legSide * 0.23;
+      const lx = cx + legSide * 0.245;
       const legPoints = [
-        new THREE.Vector3(lx, 0.12, 0.88),
-        new THREE.Vector3(lx, 0.09, 1.28),
+        new THREE.Vector3(lx, 0.13, 0.88),
+        new THREE.Vector3(lx, 0.10, 1.28),
         new THREE.Vector3(lx, 0.02, 1.56),
-        new THREE.Vector3(lx, -0.18, 1.66),
-        new THREE.Vector3(lx, -0.55, 1.66),
-        new THREE.Vector3(lx, -1.18, 1.64),
+        new THREE.Vector3(lx, -0.19, 1.66),
+        new THREE.Vector3(lx, -0.56, 1.65),
+        new THREE.Vector3(lx, -1.18, 1.63),
       ];
-      parts.push({
-        geometry: buildLoftedLimb(legPoints, 16, 0.238, 0.204, 14, 0.06, 0.014, pW + legSide * 0.9),
-      });
+      const legGeo = buildLoftedLimb(legPoints, 18, 0.196, 0.158, 14, 0.085, 0.016, pW + legSide * 0.9);
+      // Carve subtle front shinbone crest & weathered knee facet planes
+      const lPos = legGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < lPos.count; i++) {
+        const vx = lPos.getX(i);
+        const vy = lPos.getY(i);
+        const vz = lPos.getZ(i);
+        const dx = vx - lx;
+        // Chiseled front shin crest below knee
+        if (vy < -0.05 && vz > 1.66) {
+          const crest = Math.max(0, 1 - Math.abs(dx) / 0.11) * 0.024;
+          lPos.setZ(i, vz + crest);
+        }
+        // Subtle patella knee ridge at knee bend
+        if (vy > -0.18 && vy < 0.14 && vz > 1.58) {
+          const kneeFacet = Math.max(0, 1 - Math.abs(dx) / 0.13) * 0.018;
+          lPos.setZ(i, lPos.getZ(i) + kneeFacet);
+        }
+      }
+      lPos.needsUpdate = true;
+      legGeo.computeVertexNormals();
+      parts.push({ geometry: legGeo });
     }
 
     // Thick chiseled Egyptian stone arms: seamless GLB bicep match -> defined elbow -> heavy forearm -> hand on knee
@@ -1568,47 +1603,83 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
         new THREE.Vector3(cx + armSide * 0.618, 0.85, 0.875),
         new THREE.Vector3(cx + armSide * 0.612, 0.54, 0.90),
         new THREE.Vector3(cx + armSide * 0.570, 0.35, 0.98),
-        new THREE.Vector3(cx + armSide * 0.41, 0.26, 1.28),
-        new THREE.Vector3(cx + armSide * 0.255, 0.225, 1.54),
+        new THREE.Vector3(cx + armSide * 0.42, 0.255, 1.28),
+        new THREE.Vector3(cx + armSide * 0.262, 0.220, 1.54),
       ];
       parts.push({
-        geometry: buildLoftedLimb(armPoints, 14, 0.105, 0.094, 12, 0.048, 0.009, pW + armSide * 1.9),
+        geometry: buildLoftedLimb(armPoints, 14, 0.104, 0.092, 12, 0.058, 0.011, pW + armSide * 1.9),
       });
       // Solid chiseled elbow mass to give a crisp Egyptian anatomical bend (no rubber-hose curve)
       parts.push({
-        geometry: weatherSandstonePart(new THREE.SphereGeometry(0.112, 10, 6), 0.007, pW + armSide * 2.1),
+        geometry: weatherSandstonePart(new THREE.SphereGeometry(0.112, 10, 6), 0.008, pW + armSide * 2.1),
         matrix: makeTransform(cx + armSide * 0.578, 0.35, 0.96, 0, 0, 0, 1.0, 1.06, 1.04),
       });
-      // Sculpted rounded-block carved stone hand resting flush over the knee crest
+      // Sculpted carved sandstone hand resting flush over the knee crest with chiseled finger grooves
+      const handGeo = weatherSandstonePart(new THREE.SphereGeometry(0.120, 12, 8), 0.007, pW + armSide * 2.3);
       parts.push({
-        geometry: weatherSandstonePart(new THREE.SphereGeometry(0.122, 12, 8), 0.006, pW + armSide * 2.3),
+        geometry: handGeo,
         matrix: makeTransform(
-          cx + armSide * 0.238,
-          0.215,
+          cx + armSide * 0.246,
+          0.210,
           1.60,
           0.26,
           -armSide * 0.14,
           0,
-          0.92,
-          0.42,
-          1.24,
+          0.90,
+          0.40,
+          1.26,
         ),
       });
     }
   }
 
   const merged = mergeGeometryParts(parts);
-  // Assign consistent world-space sandstone UVs so carvedSandstone map & bumpMap wrap seamlessly with zero stretching
+  // Assign tight world-space sandstone UVs + architectural crevice AO & weathered sandstone vertex colors
   const mPos = merged.attributes.position as THREE.BufferAttribute;
+  const mNorm = merged.attributes.normal as THREE.BufferAttribute;
   const mUv = new Float32Array(mPos.count * 2);
+  const mCol = new Float32Array(mPos.count * 3);
   for (let i = 0; i < mPos.count; i++) {
     const vx = mPos.getX(i);
     const vy = mPos.getY(i);
     const vz = mPos.getZ(i);
-    mUv[i * 2] = (vx + vz * 0.55) * 0.78;
-    mUv[i * 2 + 1] = (vy + vz * 0.35) * 0.78;
+    const nx = mNorm.getX(i);
+    const ny = mNorm.getY(i);
+    const nz = mNorm.getZ(i);
+
+    mUv[i * 2] = (vx + vz * 0.55) * 1.15;
+    mUv[i * 2 + 1] = (vy + vz * 0.35) * 1.15;
+
+    // Distance from nearest colossus centerline (x = ±1.40)
+    const cx = vx < 0 ? -1.40 : 1.40;
+    const dxCenter = Math.abs(vx - cx);
+
+    // Deep recessed architectural AO: between seated legs, under kilt hem, behind knees/throne, under forearms
+    const betweenLegsAO =
+      vy < 0.22 && vz > 1.10 ? 1.0 - Math.max(0, 1.0 - dxCenter / 0.15) * 0.44 : 1.0;
+    const behindKneeAO = vz < 1.38 && vy < 0.15 ? 0.72 + 0.28 * Math.max(0, (vz - 0.85) / 0.53) : 1.0;
+    const underKiltAO = vy > -0.10 && vy < 0.34 && vz > 1.05 && ny < -0.15 ? 0.76 : 1.0;
+    const downwardAO = 0.80 + 0.20 * Math.max(0, Math.min(1, ny * 0.5 + 0.5));
+
+    // Carved weathered sandstone strata & mineral pitting (breaks up uniform pale smooth tone)
+    const strata = 0.90 + 0.10 * Math.sin(vy * 9.2 + vx * 1.8) * Math.cos(vz * 4.5 - vy * 3.1);
+    const pit = 0.92 + 0.08 * Math.sin(vx * 19.3 + vy * 17.7) * Math.cos(vz * 21.1 - vx * 13.4);
+    // Warm sand-dusting near the sand-buried shins + slightly darker stone face toward sides
+    const sideShade = 0.86 + 0.14 * Math.max(0, nz * 0.65 + 0.35);
+    const frontLit = 0.96 + 0.04 * Math.max(0, -nx * (vx < 0 ? -1 : 1));
+    const sandBase = vy < -0.45 ? Math.max(0, Math.min(1, (-vy - 0.45) / 0.55)) : 0;
+
+    const shade = betweenLegsAO * behindKneeAO * underKiltAO * downwardAO * strata * pit * sideShade * frontLit;
+    // Neutral weathered sandstone multiplier blending seamlessly with front_colossi_hero upper torso
+    // while keeping deep recessed crevice AO between legs, under kilt, and behind knees
+    const bicepJoin = vy > 0.62 ? Math.max(0, Math.min(1, (vy - 0.62) / 0.20)) : 0;
+    const finalShade = shade * (1 - bicepJoin) + 1.0 * bicepJoin;
+    mCol[i * 3] = Math.min(1.0, finalShade * (1.0 + sandBase * 0.04));
+    mCol[i * 3 + 1] = Math.min(1.0, finalShade * (0.98 + sandBase * 0.03));
+    mCol[i * 3 + 2] = Math.min(1.0, finalShade * (0.95 + sandBase * 0.01));
   }
   merged.setAttribute('uv', new THREE.BufferAttribute(mUv, 2));
+  merged.setAttribute('color', new THREE.BufferAttribute(mCol, 3));
   merged.computeBoundingBox();
   merged.computeBoundingSphere();
   return merged;

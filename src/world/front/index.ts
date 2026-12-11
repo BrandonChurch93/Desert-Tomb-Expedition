@@ -207,9 +207,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 name: 'front_colossi_lower_sandstone',
                 roughnessMap: atlas.carvedSandstone.roughnessMap,
                 bumpMap: atlas.carvedSandstone.bumpMap,
-                bumpScale: 0.045,
-                color: 0xd4b68c,
-                roughness: 0.93,
+                bumpScale: 0.085,
+                color: 0xd2b288,
+                vertexColors: true,
+                roughness: 0.94,
                 metalness: 0.02,
               });
               applyFrontCanyonShadow(lowerSculptMat, false);
