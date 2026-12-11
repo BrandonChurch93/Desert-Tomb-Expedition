@@ -23,6 +23,7 @@ export interface KeyroomTextureAtlas {
   readonly torchWood: PbrTextureSet;
   readonly sandCurtain: THREE.Texture;
   readonly exitHaze: THREE.Texture;
+  readonly oilStain: THREE.Texture;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -430,6 +431,34 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
   exitHaze.wrapS = THREE.ClampToEdgeWrapping;
   exitHaze.wrapT = THREE.ClampToEdgeWrapping;
 
+  // 8. Feathered smeared oil & grease stain decal for the gear-recess stone sill (S07 — no sharp black oval)
+  const oilSize = 128;
+  const oilBytes = new Uint8Array(oilSize * oilSize * 4);
+  const hOil = hashString('keyroom.oilStain');
+  for (let y = 0; y < oilSize; y++) {
+    const v = y / oilSize;
+    for (let x = 0; x < oilSize; x++) {
+      const u = x / oilSize;
+      const dx = (u - 0.5) * 2;
+      const dy = (v - 0.5) * 2;
+      const n1 = fbmTiled(seed, hOil, u, v, 5);
+      const n2 = fbmTiled(seed, hOil ^ 0x5c3a, u, v, 11);
+      // Irregular radial distance warped by noise so edges feather organically into stone pores
+      const dist = Math.hypot(dx * 1.08, dy * 1.02) + (n1 - 0.5) * 0.58 + (n2 - 0.5) * 0.24;
+      const body = Math.max(0, Math.min(1, (0.86 - dist) / 0.42));
+      const splatter = Math.max(0, (n2 - 0.66) * 2.4) * Math.max(0, 1 - Math.hypot(dx, dy) * 0.92);
+      const alpha = Math.min(0.88, Math.pow(body, 1.35) * 0.84 + splatter * 0.45);
+      const idx = (y * oilSize + x) * 4;
+      oilBytes[idx] = clampByte(24 + n2 * 18);
+      oilBytes[idx + 1] = clampByte(19 + n2 * 14);
+      oilBytes[idx + 2] = clampByte(15 + n2 * 10);
+      oilBytes[idx + 3] = clampByte(alpha * 255);
+    }
+  }
+  const oilStain = createTextureFromRgba(oilBytes, oilSize, oilSize, THREE.SRGBColorSpace, 1, 1);
+  oilStain.wrapS = THREE.ClampToEdgeWrapping;
+  oilStain.wrapT = THREE.ClampToEdgeWrapping;
+
   const sets: PbrTextureSet[] = [
     sandstoneBlock,
     roughMonolith,
@@ -439,7 +468,10 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     torchWood,
   ];
   const totalBytes =
-    sets.reduce((sum, s) => sum + s.byteSize, 0) + curtainBytes.byteLength + hazeBytes.byteLength;
+    sets.reduce((sum, s) => sum + s.byteSize, 0) +
+    curtainBytes.byteLength +
+    hazeBytes.byteLength +
+    oilBytes.byteLength;
 
   return {
     sandstoneBlock,
@@ -450,6 +482,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     torchWood,
     sandCurtain,
     exitHaze,
+    oilStain,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
@@ -459,6 +492,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       }
       sandCurtain.dispose();
       exitHaze.dispose();
+      oilStain.dispose();
     },
   };
 }
