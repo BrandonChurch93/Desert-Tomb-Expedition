@@ -126,9 +126,11 @@ export const RAMP_LIGHT_CHUNK_FIND = 'vec3 lightMapIrradiance = lightMapTexel.rg
 export const RAMP_LIGHT_CHUNK_SUM = `
 		vec3 rampP0 = lightMapTexel.rgb; rampP0 *= rampP0; rampP0 *= rampP0;
 		vec3 rampP1 = texture2D( uRampPack1, vLightMapUv ).rgb; rampP1 *= rampP1; rampP1 *= rampP1;
+		vec3 rampDayDir = normalize( mat3( viewMatrix ) * vec3( 0.12, 0.72, 0.68 ) );
+		float rampDayRelief = clamp( 1.0 + 1.35 * dot( normal - nonPerturbedNormal, rampDayDir ), 0.38, 1.58 );
 		vec3 lightMapIrradiance = ( uRampTint[ 0 ] * ( rampP0.r * uRampA.x ) + uRampTint[ 1 ] * ( rampP0.g * uRampA.y )
 			+ uRampTint[ 2 ] * ( rampP0.b * uRampA.z ) + uRampTint[ 3 ] * ( rampP1.r * uRampB.x )
-			+ uRampTint[ 4 ] * ( rampP1.g * uRampB.y ) + uRampTint[ 5 ] * ( rampP1.b * uRampB.z ) ) * lightMapIntensity;`;
+			+ ( uRampTint[ 4 ] * ( rampP1.g * uRampB.y ) + uRampTint[ 5 ] * ( rampP1.b * uRampB.z ) ) * rampDayRelief ) * lightMapIntensity;`;
 
 /** three's lightmap chunk with the ramp's sum of layers in place of the single map. */
 export function rampLightChunk(): string {
@@ -1084,7 +1086,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
       if (def.albedo) mat.map = keep(await loadTexture(texLoader, `${baseUrl}/${def.albedo}`, THREE.SRGBColorSpace, true));
       if (def.normal) {
         mat.normalMap = keep(await loadTexture(texLoader, `${baseUrl}/${def.normal}`, THREE.NoColorSpace, true));
-        const ns = name === 'ramp_wall' ? 1.55 : name === 'ramp_sand' ? 1.45 : 0.9;
+        const ns = name === 'ramp_wall' ? 2.15 : name === 'ramp_sand' ? 1.45 : 0.9;
         mat.normalScale.set(ns, -ns);
       }
       applyRampBakedLight(mat, pack0, uniforms);
