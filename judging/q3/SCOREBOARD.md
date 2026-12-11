@@ -1,6 +1,6 @@
 # Quality Round 3 Scoreboard (13 Units)
 
-Updated: Dec 11, 2026, 2:06 AM MT (MEASURED from `quality3/judging` commits).
+Updated: Dec 11, 2026, 2:13 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
