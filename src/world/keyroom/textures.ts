@@ -357,38 +357,46 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     };
   });
 
-  // 6. Falling sand & dust curtain RGBA texture (feathered vertical pouring streams + fine grit specks)
+  // 6. Fine granular falling sand streams RGBA texture (narrow filaments + 1px crisp falling sand grains, zero flat veil)
   const curtainBytes = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
     const v = y / size; // 0 = top (slab lip), 1 = bottom (floor)
-    // Stronger near slab lip, tapering smoothly toward bottom and softly feathered at top
-    const fadeTop = Math.min(1, v / 0.10);
-    const fadeBot = Math.pow(Math.max(0, 1 - Math.max(0, v - 0.12) / 0.88), 1.35);
+    const fadeTop = Math.min(1, v / 0.08);
+    const fadeBot = Math.pow(Math.max(0, 1 - Math.max(0, v - 0.10) / 0.90), 1.45);
     const envY = fadeTop * fadeBot;
     for (let x = 0; x < size; x++) {
       const u = x / size;
-      // Soft horizontal envelope so edges never show a hard rectangle
       const dx = Math.abs(u - 0.5) * 2;
-      const envX = Math.pow(Math.max(0, 1 - dx), 1.65);
+      const envX = Math.pow(Math.max(0, 1 - dx), 1.45);
 
-      const streamBroad = tiledNoise2D(seed, hCurtain, u, v * 0.15, 10);
-      const streamFine = tiledNoise2D(seed, hCurtain ^ 0x2a71, u, v * 0.22, 28);
-      const veil = fbmTiled(seed, hCurtain ^ 0x6b19, u, v * 0.5, 6);
-      const grit = tiledNoise2D(seed, hCurtain ^ 0x9f33, u, v, 64);
+      // Multiple razor-thin vertical pouring sand filaments (no broad solid sheet)
+      const streamNarrow = tiledNoise2D(seed, hCurtain, u, v * 0.08, 22);
+      const streamMicro = tiledNoise2D(seed, hCurtain ^ 0x2a71, u, v * 0.14, 58);
+      const wisp = fbmTiled(seed, hCurtain ^ 0x6b19, u, v * 0.35, 6);
+      const filament = Math.pow(Math.max(0, streamNarrow * 0.52 + streamMicro * 0.48 - 0.24) / 0.76, 1.85);
 
-      const streak = Math.pow(streamBroad * 0.55 + streamFine * 0.45, 1.15);
-      const isDarkSpeck = grit > 0.90 && v < 0.60 && streak > 0.30;
-      const alpha = Math.min(0.95, Math.max(0, envX * envY * (0.42 * veil + 1.15 * streak) + (isDarkSpeck ? 0.42 : 0)));
+      // Pixel-sharp individual falling sand grains (deterministic integer hash per texel, never blocky)
+      const grainRand = toUnit(hashInts(seed, hCurtain ^ 0x9f33, x, y));
+      const grainBand = envX * envY * (0.28 + 0.72 * filament);
+      const isBrightGrain = grainRand > 0.968 && grainBand > 0.10;
+      const isDarkGrain = grainRand < 0.016 && grainBand > 0.14 && v < 0.68;
+
+      const baseAlpha = envX * envY * (0.08 * wisp + 0.72 * filament);
+      const alpha = Math.min(0.95, Math.max(0, baseAlpha + (isBrightGrain ? 0.52 : 0) + (isDarkGrain ? 0.34 : 0)));
 
       const idx = (y * size + x) * 4;
-      if (isDarkSpeck) {
-        curtainBytes[idx] = 84;
-        curtainBytes[idx + 1] = 66;
-        curtainBytes[idx + 2] = 46;
+      if (isDarkGrain) {
+        curtainBytes[idx] = 96;
+        curtainBytes[idx + 1] = 76;
+        curtainBytes[idx + 2] = 54;
+      } else if (isBrightGrain) {
+        curtainBytes[idx] = 242;
+        curtainBytes[idx + 1] = 220;
+        curtainBytes[idx + 2] = 178;
       } else {
-        curtainBytes[idx] = clampByte(216 + (veil - 0.5) * 28);
-        curtainBytes[idx + 1] = clampByte(192 + (veil - 0.5) * 24);
-        curtainBytes[idx + 2] = clampByte(152 + (veil - 0.5) * 20);
+        curtainBytes[idx] = clampByte(218 + (wisp - 0.5) * 24);
+        curtainBytes[idx + 1] = clampByte(192 + (wisp - 0.5) * 20);
+        curtainBytes[idx + 2] = clampByte(148 + (wisp - 0.5) * 16);
       }
       curtainBytes[idx + 3] = clampByte(alpha * 255);
     }
