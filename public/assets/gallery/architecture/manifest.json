@@ -4,8 +4,8 @@
   "route": "mesh (torches: mesh-with-fire)",
   "madeBy": "pipeline/blender/gallery/architecture/",
   "placings": 71,
-  "triangles": 87028,
-  "bytes": 39908804,
+  "triangles": 87032,
+  "bytes": 39911888,
   "files": [
     {
       "path": "public/assets/gallery/architecture/beam.glb",
@@ -40,8 +40,8 @@
     {
       "path": "public/assets/gallery/architecture/end_wall_south.glb",
       "kind": "model",
-      "bytes": 5520,
-      "sha256": "ae3426e1422506699deeef84fa757bc423a0c230e8d56d1a8732f7bf82fc98c7"
+      "bytes": 5880,
+      "sha256": "5d154be8376966e54c04bfa91db9e4b7c6447f07bbb44a1a7382f9b0469bc712"
     },
     {
       "path": "public/assets/gallery/architecture/floor.glb",
@@ -130,26 +130,26 @@
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
       "kind": "baked light",
-      "bytes": 885559,
-      "sha256": "ff55256795e7898dd621dc04bbceefcaf25fc3c072cb81e2ce44cdf2e4494911"
+      "bytes": 886398,
+      "sha256": "86ab9ef6fe3a7e86a5fdd70c4655c3fbeda7b3549a47a86dbcdfa591e4ae31d8"
     },
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
       "kind": "baked light",
-      "bytes": 950926,
-      "sha256": "e39abf6d0c23d6d878ecebe8a6487098691ebf4dee6786af92b08bff26254f5f"
+      "bytes": 951822,
+      "sha256": "cac6d039a43e33052f5ac15a6462171a1d970fdbb80bdbac047c87432faa91db"
     },
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
       "kind": "baked light",
-      "bytes": 906538,
-      "sha256": "2139e4838310af7b7e7d63c5c6a0d1b3814a5b19598e5e6fcc7523188c38e07c"
+      "bytes": 907145,
+      "sha256": "a404f3acba2e1436574394e98028e5197d0caad378f2ed32da8186d26f72ff91"
     },
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
       "kind": "baked light",
-      "bytes": 766659,
-      "sha256": "17e9264dc6f2350b36ac3366e6537f0b8c939913ffa7f69e08bc74f642d09614"
+      "bytes": 767041,
+      "sha256": "a7c7af479a756b2a78d1e4f65806f5c6e90f50d48769cb4f696992ba08a98fdc"
     },
     {
       "path": "public/assets/gallery/architecture/maps/beam_albedo.png",
@@ -374,7 +374,7 @@
       "path": "public/assets/gallery/architecture/placement.json",
       "kind": "placement",
       "bytes": 19286,
-      "sha256": "daa82db52735f5fb6d853cfe136b50e4aeed2bec4f5ce26c31ea0f59afe6e269"
+      "sha256": "d6ad580907166be5bed14c1ae7360ae10f297084218b57f86a020b9ea738b51d"
     },
     {
       "path": "public/assets/gallery/architecture/plinth.glb",

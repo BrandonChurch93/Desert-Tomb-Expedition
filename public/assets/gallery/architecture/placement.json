@@ -154,7 +154,7 @@
   },
   "end_wall_south": {
    "glb": "end_wall_south.glb",
-   "triangles": 50,
+   "triangles": 54,
    "maps": [
     1024,
     2048
