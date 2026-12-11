@@ -82,6 +82,24 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isSand ? '' : '\nv
       float sunGroove = smoothstep(0.06, 0.0, abs(sunDist - 0.16)) + smoothstep(0.07, 0.0, abs(sunDist - 0.36));
       stoneMod *= 1.0 - sunGroove * 0.26;
     }
+  } else if (wz > 4.5) {
+    // Fast 3-tap stratified desert sandstone bedding, sharp fracture lines & mineral grit on foreground boulders
+    vec3 bn = vFrontWorldNormal;
+    vec2 bp = vec2(wx * 8.5 + wz * 7.5, wy * 15.0);
+    float nWarp = frontStoneNoise(bp * 0.45);
+    float nStrata = frontStoneNoise(vec2(bp.x * 0.65 + nWarp * 1.1, bp.y * 1.35 + nWarp * 1.6));
+    float nGrit = frontStoneNoise(bp * 2.8 + vec2(2.3, 4.1));
+    float ledgeCrack = smoothstep(0.34, 0.08, nStrata) * 0.48;
+    float pitSpeck = smoothstep(0.28, 0.06, nGrit) * 0.26;
+    float underRock = smoothstep(0.22, -0.50, bn.y) * 0.42;
+    float crownRim = clamp(bn.y * 0.72 - bn.z * 0.28, 0.0, 1.0) * 0.30;
+    float shelfLight = smoothstep(0.62, 0.90, nStrata) * 0.22;
+    stoneMod *= clamp(
+      (1.0 - ledgeCrack) * (1.0 - pitSpeck) * (1.0 - underRock)
+        * (0.94 + (nStrata - 0.5) * 0.34 + (nGrit - 0.5) * 0.28 + crownRim + shelfLight),
+      0.28,
+      1.32
+    );
   }`;
 
     const sandRippleApply = isSand

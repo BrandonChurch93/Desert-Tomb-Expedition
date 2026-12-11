@@ -1694,7 +1694,8 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
   const rockStream = rng.stream('front.angular_rocks');
 
   for (const rock of FRONT_LOOSE_ROCKS) {
-    const g = new THREE.IcosahedronGeometry(0.5, 2);
+    // Indexed higher-density sphere deformed with organic sandstone cleavage & bedding (zero flat low-poly triangle facets)
+    const g = new THREE.SphereGeometry(0.5, 22, 16);
     const pos = g.attributes.position as THREE.BufferAttribute;
     const pA = rockStream.range(0, Math.PI * 2);
     const pB = rockStream.range(0, Math.PI * 2);
@@ -1703,7 +1704,7 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
     const skewZ = rockStream.range(-0.18, 0.18);
     const [sx, sy, sz] = rock.size;
 
-    // Three random cleavage plane directions per boulder for authentic angular desert rock facets
+    // Three random cleavage plane directions per boulder for authentic weathered desert rock form
     const dirs = [
       new THREE.Vector3(Math.cos(pA), 0.35, Math.sin(pA)).normalize(),
       new THREE.Vector3(Math.cos(pB), -0.25, Math.sin(pB)).normalize(),
@@ -1714,27 +1715,28 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
     const colors = new Float32Array(pos.count * 3);
 
     for (let i = 0; i < pos.count; i++) {
-      let nx = pos.getX(i) * 2.0;
-      let ny = pos.getY(i) * 2.0;
-      let nz = pos.getZ(i) * 2.0;
+      const nx = pos.getX(i) * 2.0;
+      const ny = pos.getY(i) * 2.0;
+      const nz = pos.getZ(i) * 2.0;
 
-      // Carve angular sandstone cleavage planes + horizontal sedimentary shelf steps
+      // Softly beveled sandstone cleavage planes + horizontal sedimentary shelf steps + organic crags
       let rMod = 1.0;
       for (const d of dirs) {
         const proj = nx * d.x + ny * d.y + nz * d.z;
-        if (proj > 0.52) {
-          rMod -= (proj - 0.52) * 0.48;
+        if (proj > 0.48) {
+          const excess = proj - 0.48;
+          rMod -= excess * excess * 0.62 + excess * 0.22;
         }
       }
-      const strataStep = Math.sin(ny * 7.5 + pA) * 0.045;
-      const crag = Math.sin(nx * 5.2 + nz * 4.7 + pB) * Math.cos(ny * 6.1 - nx * 3.8 + pC) * 0.075;
-      const scaleR = Math.max(0.58, rMod + strataStep + crag);
+      const strataStep = Math.sin(ny * 8.5 + pA) * 0.048 + Math.sin(ny * 17.0 + nx * 3.0 + pC) * 0.018;
+      const crag = Math.sin(nx * 4.8 + nz * 4.3 + pB) * Math.cos(ny * 5.6 - nx * 3.4 + pC) * 0.085;
+      const scaleR = Math.max(0.56, rMod + strataStep + crag);
 
-      let vx = (nx * 0.5 * scaleR + ny * 0.5 * skewX) * sx;
+      const vx = (nx * 0.5 * scaleR + ny * 0.5 * skewX) * sx;
       let vy = ny * 0.5 * scaleR * sy;
-      let vz = (nz * 0.5 * scaleR + ny * 0.5 * skewZ) * sz;
+      const vz = (nz * 0.5 * scaleR + ny * 0.5 * skewZ) * sz;
 
-      // Broad flat-ish fractured desert rock crown & firmly buried flared base
+      // Broad weathered desert rock crown & firmly buried flared base
       if (vy > sy * 0.30) {
         vy = sy * 0.30 + (vy - sy * 0.30) * 0.38;
       }
@@ -1744,18 +1746,18 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
       pos.setXYZ(i, vx, vy, vz);
 
       // Tight world-scale UVs so canyonRock roughnessMap & bumpMap show crisp sandstone grit close to camera
-      uvs[i * 2] = (vx + vz * 0.65) * 2.15;
-      uvs[i * 2 + 1] = (vy + vz * 0.35) * 2.15;
+      uvs[i * 2] = (vx + vz * 0.65) * 2.35;
+      uvs[i * 2 + 1] = (vy + vz * 0.35) * 2.35;
 
-      // Bake sand-dusted grounded base, fractured crevice AO, subtle sandstone strata, and dusty ochre crown
+      // Bake sand-dusted grounded base, fractured crevice AO, sedimentary sandstone strata, and dusty ochre crown
       const baseT = Math.max(0, Math.min(1, (-vy / Math.max(0.08, sy) - 0.02) / 0.32));
-      const topDust = Math.max(0, Math.min(1, (ny - 0.22) / 0.78));
-      const ao = 0.74 + 0.26 * Math.max(0, Math.min(1, (scaleR - 0.62) / 0.38));
-      const strataBand = 0.90 + 0.10 * Math.sin(vy * 16.0 + pA) * Math.cos(vx * 7.0 - vz * 6.0 + pB);
+      const topDust = Math.max(0, Math.min(1, (ny - 0.20) / 0.80));
+      const ao = 0.70 + 0.30 * Math.max(0, Math.min(1, (scaleR - 0.60) / 0.40));
+      const strataBand = 0.86 + 0.14 * Math.sin(vy * 18.0 + pA) * Math.cos(vx * 7.0 - vz * 6.0 + pB);
       // Warm dusty desert sandstone sitting in the same family as sand & canyon walls (no maroon-red bias)
-      const rRock = (0.88 + topDust * 0.14) * ao * strataBand;
-      const gRock = (0.84 + topDust * 0.14) * ao * strataBand;
-      const bRock = (0.76 + topDust * 0.13) * ao * strataBand;
+      const rRock = (0.86 + topDust * 0.16) * ao * strataBand;
+      const gRock = (0.82 + topDust * 0.16) * ao * strataBand;
+      const bRock = (0.74 + topDust * 0.14) * ao * strataBand;
       colors[i * 3] = Math.min(1.0, rRock * (1 - baseT * 0.55) + 1.04 * (baseT * 0.55));
       colors[i * 3 + 1] = Math.min(1.0, gRock * (1 - baseT * 0.55) + 0.99 * (baseT * 0.55));
       colors[i * 3 + 2] = Math.min(1.0, bRock * (1 - baseT * 0.55) + 0.88 * (baseT * 0.55));
@@ -1764,33 +1766,6 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
     g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     g.computeVertexNormals();
-    // Smooth-weld normals across shared vertex positions so low-poly triangle seams vanish while cleavage silhouettes stay angular
-    const norm = g.attributes.normal as THREE.BufferAttribute;
-    const acc = new Map<string, [number, number, number]>();
-    const keyOf = (idx: number): string =>
-      `${Math.round(pos.getX(idx) * 1000)},${Math.round(pos.getY(idx) * 1000)},${Math.round(pos.getZ(idx) * 1000)}`;
-    for (let i = 0; i < pos.count; i++) {
-      const k = keyOf(i);
-      const cur = acc.get(k);
-      if (cur) {
-        cur[0] += norm.getX(i);
-        cur[1] += norm.getY(i);
-        cur[2] += norm.getZ(i);
-      } else {
-        acc.set(k, [norm.getX(i), norm.getY(i), norm.getZ(i)]);
-      }
-    }
-    for (let i = 0; i < pos.count; i++) {
-      const s = acc.get(keyOf(i))!;
-      const len = Math.hypot(s[0], s[1], s[2]) || 1;
-      // Blend 72% smooth normal + 28% flat normal so rock facets read as weathered stone, not faceted triangles
-      const nx = (s[0] / len) * 0.72 + norm.getX(i) * 0.28;
-      const ny = (s[1] / len) * 0.72 + norm.getY(i) * 0.28;
-      const nz = (s[2] / len) * 0.72 + norm.getZ(i) * 0.28;
-      const nLen = Math.hypot(nx, ny, nz) || 1;
-      norm.setXYZ(i, nx / nLen, ny / nLen, nz / nLen);
-    }
-    norm.needsUpdate = true;
 
     parts.push({
       geometry: g,
