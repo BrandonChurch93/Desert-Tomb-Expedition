@@ -349,6 +349,188 @@ const SAND_FRAG = /* glsl */ `
   }
 `;
 
+/** The heap of sand under the crack: its measures, its colour, and the firelight it takes. */
+export const GALLERY_SAND_HEAP = {
+  /** Height at the crown (m): where the stream lands. Unchanged from the heap before. */
+  crownM: 0.652,
+  /** Fall of the slope (m per m): dry sand at rest, about 40 degrees, as steep as the reference draws it. */
+  slope: 0.84,
+  /** How soft the foot is (m) and how round the tip (m). */
+  footSoftM: 0.03,
+  tipRoundM: 0.035,
+  /** Outer edge of the thin foot (m, before the uneven outline) and the grid: turns round, rings out. */
+  rimM: 1.2,
+  turns: 120,
+  rings: 32,
+  /** Rings (from the crown) the depth-only core follows, and how far under the surface it lies (m). */
+  coreRings: 21,
+  coreUnderM: 0.02,
+  /** Depth of the slide channels (m). */
+  channelM: 0.007,
+  colour: [0.41, 0.238, 0.126] as readonly [number, number, number],
+  firelight: [0.47, 0.234, 0.1] as readonly [number, number, number],
+  /** Gain on the firelight with six torches lit. */
+  firelightGain: 1,
+  /** The firelight leans to the left row of torches, as the hall's own side fills do (weights left, right). */
+  firelightLean: [1.4, 0.6] as readonly [number, number],
+} as const;
+
+/** How far the heap's outline stands out at a turn (1 = round), for a ring at share q of the foot's radius. */
+function sandHeapOutline(q: number, th: number): number {
+  const H = GALLERY_SAND_HEAP;
+  const foot = Math.min(1.3, q / (H.crownM / H.slope));
+  // a long lee side and a few broad bulges; nearer the foot, the small lobes of sand that has slid and stopped
+  const broad = 0.07 * Math.sin(th + 0.7) + 0.04 * Math.sin(3 * th + 2.1) + 0.022 * Math.sin(7 * th + 0.4);
+  const lobes = 0.03 * Math.sin(13 * th + 1.3) + 0.018 * Math.sin(21 * th + 4.0 + 2.2 * Math.sin(2 * th));
+  return 1 + foot * broad + foot * foot * lobes;
+}
+
+/** Smooth noise round the heap (it closes on itself round the turn): `round` cells a turn, `perM` cells a metre out. */
+function sandHeapNoise(th: number, q: number, round: number, perM: number, salt: number): number {
+  const u = (((th / (Math.PI * 2)) % 1) + 1) % 1 * round;
+  const v = q * perM;
+  const i = Math.floor(u);
+  const j = Math.floor(v);
+  const f = u - i;
+  const g = v - j;
+  const sf = f * f * (3 - 2 * f);
+  const sg = g * g * (3 - 2 * g);
+  const at = (a: number, b: number): number => hash01(((a % round) + round) % round, b, salt);
+  const low = at(i, j) + (at(i + 1, j) - at(i, j)) * sf;
+  const high = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * sf;
+  return low + (high - low) * sg;
+}
+
+/** Where sand has run down the heap: 0 on an untouched slope to 1 in the middle of a run. Long down the slope, narrow round it. */
+function sandHeapRuns(q: number, th: number): number {
+  const n = 0.62 * sandHeapNoise(th + 0.11 * Math.sin(6 * q), q, 17, 3.1, 311) + 0.38 * sandHeapNoise(th, q, 31, 4.3, 313);
+  const t = Math.min(1, Math.max(0, (n - 0.5) / 0.3));
+  return t * t * (3 - 2 * t);
+}
+
+/** Height of the heap (m above the floor) at ring radius q (m, before the outline) and turn th (radians). */
+export function gallerySandHeapHeight(q: number, th: number): number {
+  const H = GALLERY_SAND_HEAP;
+  const qe = Math.sqrt(q * q + H.tipRoundM * H.tipRoundM) - H.tipRoundM;
+  // a straight slope from a slightly rounded tip, bending out into a thin foot
+  const cone = H.footSoftM * Math.log(1 + Math.exp((H.crownM - H.slope * qe) / H.footSoftM));
+  // slide channels: shallow runs down the slope where sand has let go, each of its own width and depth, strongest at
+  // mid slope, none at tip or foot
+  const mid = Math.min(1, Math.max(0, (q - 0.16) / 0.26)) * Math.min(1, Math.max(0, (0.8 - q) / 0.22));
+  const run = sandHeapRuns(q, th);
+  return Math.max(0, cone - H.channelM * mid * run);
+}
+
+/**
+ * The heap as a mesh of rings round the crown (no seam), with per-point colour (rgb the sand's own lighter and darker
+ * grains, a the fade of the foot) and `aBake`, the wall torches' light at that point of the slope against the light on
+ * the flat floor at the heap's foot: slopes turned to a torch row take more, slopes turned along the aisle less.
+ * `core` is the depth-only shape under it. Pure: the same for every call.
+ */
+export function buildGallerySandHeap(): { geometry: THREE.BufferGeometry; core: THREE.BufferGeometry } {
+  const H = GALLERY_SAND_HEAP;
+  const S = H.turns;
+  const K = H.rings;
+  const count = 1 + S * K;
+  const pos = new Float32Array(count * 3);
+  const rgba = new Float32Array(count * 4);
+  const lift = (q: number): number => 0.012 * Math.max(0, 1 - q / H.rimM);
+  const put = (i: number, q: number, th: number): void => {
+    const r = q * sandHeapOutline(q, th);
+    const y = gallerySandHeapHeight(q, th);
+    pos[i * 3] = r * Math.sin(th);
+    pos[i * 3 + 1] = y + lift(q);
+    pos[i * 3 + 2] = r * Math.cos(th);
+    // grains: lighter toward the crown where dry sand keeps landing, darker and dustier at the foot, with a fine
+    // uneven mottle so no slope is one flat colour
+    const mottle =
+      0.13 * (sandHeapNoise(th, q, 44, 13, 317) - 0.5) +
+      0.07 * (sandHeapNoise(th, q, 90, 27, 319) - 0.5) +
+      0.03 * sandHeapRuns(q, th);
+    const tone = (0.86 + 0.2 * Math.min(1, y / H.crownM) + mottle) * (0.74 + 0.26 * Math.min(1, y / 0.09));
+    rgba[i * 4] = tone;
+    rgba[i * 4 + 1] = tone * (0.985 + 0.03 * Math.min(1, y / H.crownM));
+    rgba[i * 4 + 2] = tone * (0.96 + 0.07 * Math.min(1, y / H.crownM));
+    // the foot thins out through its own alpha, its edge a little ragged, so no rim shows on the flagstones
+    const edge = 0.026 + 0.01 * Math.sin(17 * th + 0.6) + 0.006 * Math.sin(29 * th + 2.0);
+    const a = Math.min(1, Math.max(0, (y - 0.003) / edge));
+    rgba[i * 4 + 3] = a * a * (3 - 2 * a);
+  };
+  put(0, 0, 0);
+  for (let k = 1; k <= K; k++) {
+    for (let j = 0; j < S; j++) put(1 + (k - 1) * S + j, (H.rimM * k) / K, (j / S) * Math.PI * 2);
+  }
+  for (let j = 0; j < S; j++) rgba[(1 + (K - 1) * S + j) * 4 + 3] = 0;
+  const ringIndex = (rings: number): number[] => {
+    const index: number[] = [];
+    for (let j = 0; j < S; j++) index.push(0, 1 + j, 1 + ((j + 1) % S));
+    for (let k = 1; k < rings; k++) {
+      for (let j = 0; j < S; j++) {
+        const a = 1 + (k - 1) * S + j;
+        const b = 1 + (k - 1) * S + ((j + 1) % S);
+        const c = 1 + k * S + j;
+        const d = 1 + k * S + ((j + 1) % S);
+        index.push(a, c, d, a, d, b);
+      }
+    }
+    return index;
+  };
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
+  geometry.setIndex(ringIndex(K));
+  geometry.computeVertexNormals();
+  // the torches' light on each point: every wall torch, by the square of its distance and the turn of the slope to
+  // it, against the same sum on the flat floor at the heap's foot
+  const nrm = geometry.getAttribute('normal') as THREE.BufferAttribute;
+  const centre = GALLERY_SAND_CONE.centre;
+  const lean = H.firelightLean;
+  const sum = (px: number, py: number, pz: number, nx: number, ny: number, nz: number): number => {
+    let e = 0;
+    for (const t of GALLERY_TORCHES) {
+      const dx = t.firePoint[0] - px;
+      const dy = t.firePoint[1] - py;
+      const dz = t.firePoint[2] - pz;
+      const d2 = dx * dx + dy * dy + dz * dz;
+      const d = Math.sqrt(d2);
+      e += (lean[t.side === 'left' ? 0 : 1] * Math.max(0, (nx * dx + ny * dy + nz * dz) / d)) / d2;
+    }
+    return e;
+  };
+  const flat = sum(centre[0], -3.5, centre[2], 0, 1, 0);
+  const bake = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const e = sum(centre[0] + pos[i * 3], -3.5 + pos[i * 3 + 1], centre[2] + pos[i * 3 + 2], nrm.getX(i), nrm.getY(i), nrm.getZ(i));
+    // part of the light on the heap is the hall's own soft bounce, which every slope takes alike
+    bake[i] = 0.3 + 0.7 * (e / flat);
+  }
+  geometry.setAttribute('aBake', new THREE.BufferAttribute(bake, 1));
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+
+  // the core: the heap's own inner rings, set a little under the surface, then a wall straight down to the floor
+  const C = H.coreRings;
+  const corePos = new Float32Array((1 + S * (C + 1)) * 3);
+  for (let i = 0; i < 1 + S * C; i++) {
+    corePos[i * 3] = pos[i * 3];
+    corePos[i * 3 + 1] = pos[i * 3 + 1] - H.coreUnderM;
+    corePos[i * 3 + 2] = pos[i * 3 + 2];
+  }
+  for (let j = 0; j < S; j++) {
+    const from = 1 + (C - 1) * S + j;
+    const to = 1 + C * S + j;
+    corePos[to * 3] = pos[from * 3];
+    corePos[to * 3 + 1] = -0.02;
+    corePos[to * 3 + 2] = pos[from * 3 + 2];
+  }
+  const core = new THREE.BufferGeometry();
+  core.setAttribute('position', new THREE.BufferAttribute(corePos, 3));
+  core.setIndex(ringIndex(C + 1));
+  core.computeBoundingBox();
+  core.computeBoundingSphere();
+  return { geometry, core };
+}
+
 /**
  * The crack as fractured stone: on each side of a jagged gap a lip of broken slab hangs under the ceiling, thick at
  * the gap and thinning away from it; the gap lies back between the lips at the ceiling's own height. The inner
@@ -550,57 +732,37 @@ export function createGalleryCeilingOpening(
   stream.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_stream', state: 'in work' };
   group.add(stream);
 
-  // the mound the sand has built: a wide soft heap of warm ochre sand over the small cone
-  const moundPts: THREE.Vector2[] = [];
-  const moundR = 2.3;
-  // round 12: a heap that stands up, 0.63 m at the crown, a soft cone with a rounded tip and long bell slopes
-  const moundH = (r: number): number => 0.64 * Math.exp(-((r / 0.8) ** 1.3)) + 0.014 * (1 - r / moundR);
-  for (let k = 0; k <= 40; k++) {
-    const r = moundR * (1 - k / 40);
-    // a low bell: a rounded crown, long slopes, and a foot that thins to nothing on the flagstones
-    moundPts.push(new THREE.Vector2(r, moundH(r)));
-  }
-  const moundGeo = new THREE.LatheGeometry(moundPts, 96);
-  {
-    // a drift, not a turned shape: an uneven outline, one long lee side, fine wind ripples down the slopes, and a
-    // skirt that fades out through its own alpha so no rim shows against the floor
-    const mp = moundGeo.getAttribute('position') as THREE.BufferAttribute;
-    const rgba = new Float32Array(mp.count * 4);
-    for (let i = 0; i < mp.count; i++) {
-      const x = mp.getX(i);
-      const z = mp.getZ(i);
-      const r = Math.hypot(x, z);
-      const th = Math.atan2(x, z);
-      const rn = Math.min(1, r / moundR);
-      const out = 1 + rn * (0.2 * Math.sin(th + 0.7) + 0.11 * Math.sin(3 * th + 2.1) + 0.05 * Math.sin(7 * th + 0.4));
-      const ripple = 0.007 * Math.sin(r * 30 + 2.4 * Math.sin(2 * th + 1.0) + 1.3 * Math.sin(5 * th)) * rn * (1.2 - rn);
-      mp.setXYZ(i, x * out, mp.getY(i) + ripple, z * out);
-      const edge = Math.min(1, Math.max(0, (rn - (0.57 + 0.04 * Math.sin(5 * th + 0.8))) / 0.39));
-      const fade = 1 - edge * edge * (3 - 2 * edge);
-      // the crown, where the stream lands in the light from the crack, is the brightest sand
-      const lift = 0.8 + 0.34 * Math.min(1, mp.getY(i) / 0.62);
-      rgba[i * 4] = lift;
-      rgba[i * 4 + 1] = lift;
-      rgba[i * 4 + 2] = lift;
-      rgba[i * 4 + 3] = fade;
-    }
-    mp.needsUpdate = true;
-    moundGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
-    moundGeo.computeVertexNormals();
-    moundGeo.computeBoundingBox();
-    moundGeo.computeBoundingSphere();
-  }
+  // the heap the sand has poured: a cone of dry sand at its angle of rest, sharp where the stream lands, with slide
+  // channels down its slopes, small slumped lobes at its foot and a thin foot that fades out on the flagstones
+  const heap = buildGallerySandHeap();
+  const moundGeo = heap.geometry;
   const moundMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0.74, 0.54, 0.27),
-    emissive: new THREE.Color(0.9, 0.5, 0.16),
+    // the sand of the drifts along the walls (their map under their tint), a little lighter: freshly fallen
+    color: new THREE.Color(...GALLERY_SAND_HEAP.colour),
+    // the firelight that reaches the heap, worked out at its own points (aBake) and following the lit torches
+    emissive: new THREE.Color(...GALLERY_SAND_HEAP.firelight),
     emissiveIntensity: 0,
     roughness: 1,
     metalness: 0,
-    side: THREE.DoubleSide,
     vertexColors: true,
     transparent: true,
     depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -2,
   });
+  moundMat.customProgramCacheKey = () => 'gallery_sand_heap_bake_q3';
+  moundMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aBake;\nvarying float vHeapBake;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHeapBake = aBake;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vHeapBake;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vHeapBake * vColor.rgb;',
+      );
+  };
   const mound = new THREE.Mesh(moundGeo, moundMat);
   mound.name = 'gallery_sand_mound';
   mound.position.set(cone[0], -3.5, cone[2]);
@@ -608,30 +770,10 @@ export function createGalleryCeilingOpening(
   group.add(mound);
   // a depth-only shape inside the heap. The architecture's sand mesh is see-through and drawn after the heap, which
   // writes no depth, so the small sand cone in that mesh showed through the heap as a pale sharp triangle. This
-  // lies just under the heap's surface out to 0.9 m and drops to the floor there; it writes depth and no colour,
-  // last of the solid things, so whatever of that cone is inside the heap fails against it.
-  const corePts: THREE.Vector2[] = [new THREE.Vector2(1.3, -0.02)];
-  for (let k = 0; k <= 26; k++) {
-    const r = 1.3 * (1 - k / 26);
-    corePts.push(new THREE.Vector2(r, moundH(r) - 0.016));
-  }
-  const coreGeo = new THREE.LatheGeometry(corePts, 96);
-  {
-    // the heap's outline is uneven, so this takes the same uneven outline; left round, it stood proud of the heap
-    // on the heap's short side and cut a small hole in it there
-    const cp = coreGeo.getAttribute('position') as THREE.BufferAttribute;
-    for (let i = 0; i < cp.count; i++) {
-      const x = cp.getX(i);
-      const z = cp.getZ(i);
-      const th = Math.atan2(x, z);
-      const rn = Math.min(1, Math.hypot(x, z) / moundR);
-      const out = 1 + rn * (0.2 * Math.sin(th + 0.7) + 0.11 * Math.sin(3 * th + 2.1) + 0.05 * Math.sin(7 * th + 0.4));
-      cp.setXYZ(i, x * out, cp.getY(i), z * out);
-    }
-    cp.needsUpdate = true;
-    coreGeo.computeBoundingBox();
-    coreGeo.computeBoundingSphere();
-  }
+  // lies 2 cm under the heap's own surface, point for point, out to where the heap is still solid, and drops to the
+  // floor there; it writes depth and no colour, last of the solid things, so whatever of that cone is inside the
+  // heap fails against it.
+  const coreGeo = heap.core;
   const coreMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, side: THREE.DoubleSide });
   const core = new THREE.Mesh(coreGeo, coreMat);
   core.name = 'gallery_sand_mound_core';
@@ -654,8 +796,8 @@ export function createGalleryCeilingOpening(
     sandMat.uniforms.uShare.value = s * 0.16;
     streamMat.uniforms.uTimeS.value = timeS;
     streamMat.uniforms.uShare.value = s * 0.95;
-    // the heap glows a little from the lit dust falling behind it
-    moundMat.emissiveIntensity = 0.12 * s;
+    // the heap takes the lit torches' light
+    moundMat.emissiveIntensity = GALLERY_SAND_HEAP.firelightGain * s;
   };
   update(0, 0);
 

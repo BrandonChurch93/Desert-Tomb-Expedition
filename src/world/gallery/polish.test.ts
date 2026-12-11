@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import {
+  buildGallerySandHeap,
   createGalleryAir,
   createGalleryCeilingOpening,
   createGalleryPolishUniforms,
   GALLERY_PLINTH_GRID,
   GALLERY_POLISH,
+  GALLERY_SAND_HEAP,
   galleryCrackStations,
   galleryPoolGainAt,
+  gallerySandHeapHeight,
   seatKingOnPlinth,
   setGalleryPolishLit,
 } from './polish';
@@ -86,6 +89,70 @@ describe('gallery light and air polish (in work)', () => {
     expect(a.group.getObjectByName('gallery_ceiling_opening_shaft_0')).toBeUndefined();
     a.dispose();
     b.dispose();
+  });
+
+  it('pours the sand heap as a cone at rest: a sharp crown, straight slopes, a thin faded foot, dark with no torch', () => {
+    const H = GALLERY_SAND_HEAP;
+    const { geometry, core } = buildGallerySandHeap();
+    const pos = geometry.getAttribute('position') as THREE.BufferAttribute;
+    const col = geometry.getAttribute('color') as THREE.BufferAttribute;
+    const nrm = geometry.getAttribute('normal') as THREE.BufferAttribute;
+    const bake = geometry.getAttribute('aBake') as THREE.BufferAttribute;
+    // the crown stands where the heap before stood (0.65 m), over the heap's middle
+    expect(pos.getY(0)).toBeGreaterThan(0.64);
+    expect(pos.getY(0)).toBeLessThan(0.68);
+    expect(Math.hypot(pos.getX(0), pos.getZ(0))).toBe(0);
+    // straight slopes at the angle of rest: the fall between 0.2 and 0.5 m out is the slope's own, at every turn
+    for (const th of [0, 1, 2, 3, 4, 5, 6]) {
+      const fall = (gallerySandHeapHeight(0.2, th) - gallerySandHeapHeight(0.5, th)) / 0.3;
+      expect(fall).toBeGreaterThan(H.slope - 0.06);
+      expect(fall).toBeLessThan(H.slope + 0.06);
+    }
+    // a small heap with a narrow foot: solid sand ends inside 1 m of the middle, and the rim is gone altogether
+    let solidR = 0;
+    let rimAlpha = 0;
+    let up = 1;
+    for (let i = 0; i < pos.count; i++) {
+      const r = Math.hypot(pos.getX(i), pos.getZ(i));
+      if (col.getW(i) > 0.5) solidR = Math.max(solidR, r);
+      if (i >= pos.count - H.turns) rimAlpha = Math.max(rimAlpha, col.getW(i));
+      up = Math.min(up, nrm.getY(i));
+      expect(pos.getY(i)).toBeGreaterThanOrEqual(0);
+      expect(Number.isFinite(bake.getX(i))).toBe(true);
+      expect(bake.getX(i)).toBeGreaterThan(0.25);
+      expect(bake.getX(i)).toBeLessThan(2.2);
+    }
+    expect(solidR).toBeGreaterThan(0.6);
+    expect(solidR).toBeLessThan(1.0);
+    expect(rimAlpha).toBe(0);
+    expect(up).toBeGreaterThan(0.3); // every face looks up and out: no fold, no seam
+    // the triangles are no more than the heap before had (96 x 40 x 2)
+    expect(geometry.getIndex()!.count / 3).toBeLessThanOrEqual(7680);
+    expect(core.getIndex()!.count / 3).toBeLessThanOrEqual(5184);
+    // the depth-only core lies under the surface at every one of its points, so it never cuts a hole in the heap
+    const cp = core.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < 1 + H.turns * H.coreRings; i++) {
+      expect(cp.getX(i)).toBe(pos.getX(i));
+      expect(cp.getZ(i)).toBe(pos.getZ(i));
+      expect(pos.getY(i) - cp.getY(i)).toBeCloseTo(H.coreUnderM, 5);
+    }
+    // the same heap every time
+    const again = buildGallerySandHeap();
+    expect(Array.from((again.geometry.getAttribute('position') as THREE.BufferAttribute).array)).toEqual(Array.from(pos.array));
+    // in the hall: no light of its own with the torches out, firelight with them lit
+    const rig = createGalleryCeilingOpening(7);
+    const mound = rig.group.getObjectByName('gallery_sand_mound') as THREE.Mesh;
+    const mat = mound.material as THREE.MeshStandardMaterial;
+    expect(mat.map).toBeNull();
+    expect(mat.emissiveIntensity).toBe(0);
+    rig.update(1, 1);
+    expect(mat.emissiveIntensity).toBeCloseTo(H.firelightGain, 6);
+    expect(mound.position.toArray()).toEqual([0, -3.5, -85]);
+    rig.dispose();
+    geometry.dispose();
+    core.dispose();
+    again.geometry.dispose();
+    again.core.dispose();
   });
 
   it('hangs the low mist and the webs on the lit torches: none lit, none shows', () => {
