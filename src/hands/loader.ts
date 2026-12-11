@@ -50,11 +50,11 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [-0.26, 0.22, 0.74, 0.34, 0.38],
   },
   prybar: {
-    // Round 26 final: firm adult grip on prybar cord with natural finger length, knuckles & nails visible
-    f01: [0.58, 0.64, 0.60, 0.54],
-    f02: [0.98, 1.04, 0.98, 0.90],
-    f03: [0.84, 0.92, 0.86, 0.78],
-    thumb: [-0.20, 0.24, 0.82, 0.32, 0.36],
+    // Q3 Trial 1: tight power grip wrapping all 4 fingers + thumb firmly around the prybar cord shaft (zero mid-air claw gap)
+    f01: [1.14, 1.20, 1.16, 1.08],
+    f02: [1.22, 1.26, 1.22, 1.14],
+    f03: [0.64, 0.68, 0.66, 0.60],
+    thumb: [-0.08, 0.34, 0.92, 0.48, 0.44],
   },
   disc: {
     f01: [0.46, 0.52, 0.56, 0.62],
@@ -296,17 +296,17 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
         group.position.y += -0.048;
         group.position.z += 0.006;
       } else {
-        // Round 23 parallel-knuckle closed-fist contact offset on the prybar cord grip (palm +0.6mm, all 4 fingers + thumb in contact, zero air gap)
+        // Q3 Trial 1: seat palm & curled fingers snugly around the prybar cord shaft (eliminates open claw gap to the left of the shaft)
         group.rotation.set(
-          UPRIGHT_GRIP_PITCH + 0.017,
-          sgn * (UPRIGHT_GRIP_YAW - 0.027),
-          -sgn * (UPRIGHT_GRIP_ROLL + 0.266),
+          UPRIGHT_GRIP_PITCH + 0.02,
+          sgn * (UPRIGHT_GRIP_YAW - 0.04),
+          -sgn * (UPRIGHT_GRIP_ROLL + 0.14),
           'XYZ',
         );
         group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
-        group.position.x += sgn * 0.0031;
-        group.position.y += -0.0040;
-        group.position.z += 0.0066;
+        group.position.x += sgn * 0.017;
+        group.position.y += -0.026;
+        group.position.z += 0.011;
       }
     } else {
       group.rotation.set(0, 0, 0);
@@ -314,7 +314,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
     }
     const spec = MPFB_GRIP_SPECS[pose];
     // Distinct natural finger parting on torch & prybar shafts so each finger silhouette separates cleanly
-    const splay = pose === 'torch' ? [0.095, 0.025, -0.025, -0.090] : pose === 'prybar' ? [0.068, 0.014, -0.018, -0.052] : [0.04, 0.01, -0.015, -0.04];
+    const splay = pose === 'torch' ? [0.095, 0.025, -0.025, -0.090] : pose === 'prybar' ? [0.030, 0.006, -0.010, -0.032] : [0.04, 0.01, -0.015, -0.04];
     for (let i = 0; i < FINGER_NAMES.length; i++) {
       const f = FINGER_NAMES[i];
       setBoneDelta(`${f}_01_${suffix}`, spec.f01[i], 0, sgn * splay[i]);
