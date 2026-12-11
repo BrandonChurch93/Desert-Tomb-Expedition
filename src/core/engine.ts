@@ -18,7 +18,7 @@ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '.
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
-import { createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
+import { CULL_ROOM_AREA_ID, createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
 import {
   CARRIED_TORCH_COLOR,
   CARRIED_TORCH_DECAY,
@@ -405,7 +405,25 @@ export class Engine {
     const initH = fillWindow && container.clientHeight >= 16 ? container.clientHeight : this.format.height;
     this.setFormat(initW, initH, this.format.fps);
     this.reset();
-    r.compile(this.scene, this.camera);
+    if (this.blockout && this.mode === 'live') {
+      this.placeBlockoutCamera();
+      this.camera.updateMatrixWorld(true);
+      this.cullRoomsFor(this.camera);
+      const visibleAreaIds = new Set(
+        (this.lastRoomVisibility?.visible ?? []).map((roomId) => CULL_ROOM_AREA_ID[roomId]),
+      );
+      const detached: Array<{ group: THREE.Object3D; parent: THREE.Object3D }> = [];
+      for (const [areaId, area] of this.blockout.areas.entries()) {
+        if (!visibleAreaIds.has(areaId) && area.group.parent) {
+          detached.push({ group: area.group, parent: area.group.parent });
+          area.group.parent.remove(area.group);
+        }
+      }
+      r.compile(this.scene, this.camera);
+      for (const { group, parent } of detached) parent.add(group);
+    } else {
+      r.compile(this.scene, this.camera);
+    }
   }
 
   reset(): void {
