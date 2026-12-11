@@ -46,9 +46,9 @@ export function computeEscapeNightBlend(active: boolean, progress: number): numb
 }
 
 export const ESCAPE_NIGHT_SPEC = {
-  fogColorHex: 0x0b1526,
-  fogNear: 48,
-  fogFar: 225,
+  fogColorHex: 0x101e38,
+  fogNear: 50,
+  fogFar: 178,
   fogExpDensity: 0.0082,
   hemiSkyHex: 0x80a2d4,
   hemiGroundHex: 0x52627c,
@@ -250,6 +250,13 @@ interface SavedMaterialColor {
   color: THREE.Color;
 }
 
+interface SavedHorizonMaterial {
+  mat: THREE.MeshStandardMaterial;
+  color: THREE.Color;
+  normalScale: THREE.Vector2;
+  roughness: number;
+}
+
 interface SavedSceneState {
   scene: THREE.Scene;
   background: THREE.Color | THREE.Texture | THREE.CubeTexture | null;
@@ -267,6 +274,7 @@ interface SavedSceneState {
   lampDistance: number | null;
   lampColor: THREE.Color | null;
   savedGroundColors: SavedMaterialColor[];
+  savedHorizonMats: SavedHorizonMaterial[];
 }
 
 function findAncestorScene(obj: THREE.Object3D): THREE.Scene | null {
@@ -297,6 +305,7 @@ export class EscapeNightAtmosphereController {
   private readonly tmpNightHemiGround = new THREE.Color(ESCAPE_NIGHT_SPEC.hemiGroundHex);
   private readonly tmpNightLampColor = new THREE.Color(ESCAPE_NIGHT_SPEC.campLampColorHex);
   private readonly tmpNightGroundColor = new THREE.Color(0x6d788b);
+  private readonly tmpNightHorizonColor = new THREE.Color(0x5c7296);
   private readonly tmpDayBgFallback = new THREE.Color(0xd8b88c);
 
   constructor(seed = 1) {
@@ -376,10 +385,33 @@ export class EscapeNightAtmosphereController {
         lampDistance: lampLight ? lampLight.distance : null,
         lampColor: lampLight ? lampLight.color.clone() : null,
         savedGroundColors,
+        savedHorizonMats: [],
       };
     }
 
     const s = this.saved;
+    // Register exterior_desert_horizon whenever it finishes mounting asynchronously in browser
+    if (s.savedHorizonMats.length === 0) {
+      const horizonObj = scene.getObjectByName('exterior_desert_horizon');
+      if (horizonObj) {
+        const seenHorizon = new Set<THREE.MeshStandardMaterial>();
+        horizonObj.traverse((node) => {
+          if (!(node instanceof THREE.Mesh)) return;
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          for (const m of mats) {
+            if (m instanceof THREE.MeshStandardMaterial && !seenHorizon.has(m)) {
+              seenHorizon.add(m);
+              s.savedHorizonMats.push({
+                mat: m,
+                color: m.color.clone(),
+                normalScale: m.normalScale.clone(),
+                roughness: m.roughness,
+              });
+            }
+          }
+        });
+      }
+    }
     const dayBg = s.background instanceof THREE.Color ? s.background : this.tmpDayBgFallback;
     if (!this.skyBgColor) {
       this.skyBgColor = new THREE.Color();
@@ -459,6 +491,14 @@ export class EscapeNightAtmosphereController {
     for (const entry of s.savedGroundColors) {
       entry.mat.color.lerpColors(entry.color, this.tmpNightGroundColor, blend);
     }
+    for (const entry of s.savedHorizonMats) {
+      entry.mat.color.lerpColors(entry.color, this.tmpNightHorizonColor, blend);
+      entry.mat.normalScale.set(
+        entry.normalScale.x + (0.24 - entry.normalScale.x) * blend,
+        entry.normalScale.y + (0.24 - entry.normalScale.y) * blend,
+      );
+      entry.mat.roughness = entry.roughness + (0.96 - entry.roughness) * blend;
+    }
 
     if (s.sunLight && s.sunIntensity !== null) {
       s.sunLight.intensity = s.sunIntensity * (1 - blend);
@@ -504,6 +544,11 @@ export class EscapeNightAtmosphereController {
     }
     for (const entry of s.savedGroundColors) {
       entry.mat.color.copy(entry.color);
+    }
+    for (const entry of s.savedHorizonMats) {
+      entry.mat.color.copy(entry.color);
+      entry.mat.normalScale.copy(entry.normalScale);
+      entry.mat.roughness = entry.roughness;
     }
     if (s.sunLight && s.sunIntensity !== null) {
       s.sunLight.intensity = s.sunIntensity;
