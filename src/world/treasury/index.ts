@@ -288,9 +288,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           );
         return;
       }
-      // Precompute all spatial masks & falloffs per-vertex so fragment shader interpolates only 5 floats (no vTWorldPos/vTWorldNorm)
+      // Precompute all spatial masks & falloffs per-vertex into two vec4 varyings (zero vTWorldPos/vTWorldNorm)
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec4 vTMasks;\nvarying float vTSconce;')
+        .replace('#include <common>', '#include <common>\nvarying vec4 vTMasks;\nvarying vec4 vTExtra;')
         .replace(
           '#include <beginnormal_vertex>',
           '#include <beginnormal_vertex>\nvec3 _twn = normalize(mat3(modelMatrix) * objectNormal);',
@@ -313,11 +313,40 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _hero = (1.0 - clamp((dot(_hd, _hd) - 0.1225) * 0.4386, 0.0, 1.0)) * (1.0 - _onE);
           _depthFall = mix(_depthFall, max(_depthFall, 0.84), _hero);
           vec3 _sd = _twp - vec3(6.02, -1.72, -38.60);
-          vTSconce = (1.0 - clamp((dot(_sd, _sd) - 0.0784) * 0.494, 0.0, 1.0)) * (1.0 - clamp((_twp.x - 6.05) * 3.03, 0.0, 1.0));
-          vTMasks = vec4(_outer, _depthFall * _ceilDark, _hero, _pedX * _pedZ * _pedY);`,
+          float _sconce = (1.0 - clamp((dot(_sd, _sd) - 0.0784) * 0.494, 0.0, 1.0)) * (1.0 - clamp((_twp.x - 6.05) * 3.03, 0.0, 1.0));
+          // Lower-left sand/rubble mound mask covering full mound down to floor seam (elliptical footprint + raised y)
+          vec2 _sd2 = (_twp.xz - vec2(6.95, -41.15)) / vec2(1.62, 1.38);
+          float _sRad = 1.0 - clamp((dot(_sd2, _sd2) - 0.58) * 2.38, 0.0, 1.0);
+          float _sy = clamp((_twp.y + 3.505) * 80.0, 0.0, 1.0) * (1.0 - clamp((_twp.y + 2.98) * 5.0, 0.0, 1.0));
+          float _sand = _sRad * _sy * clamp((_twn.y - 0.12) * 2.5, 0.0, 1.0);
+          // Ground the mound perimeter into the flagstones with soft contact shadow
+          float _sandSkirt = _sand * (1.0 - clamp((_twp.y + 3.495) * 5.5, 0.0, 1.0));
+          _depthFall *= (1.0 - 0.42 * _sandSkirt);
+          vTMasks = vec4(_outer, _depthFall * _ceilDark, _hero, _pedX * _pedZ * _pedY);
+          vTExtra = vec4(_sconce, _sand, _twp.x, _twp.z);`,
         );
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec4 vTMasks;\nvarying float vTSconce;')
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec4 vTMasks;
+          varying vec4 vTExtra;
+          float tHash21(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+          }
+          float tVNoise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(tHash21(i), tHash21(i + vec2(1.0, 0.0)), f.x),
+              mix(tHash21(i + vec2(0.0, 1.0)), tHash21(i + vec2(1.0, 1.0)), f.x),
+              f.y
+            );
+          }`,
+        )
         .replace(
           '#include <opaque_fragment>',
           `// Cool grey-taupe stone balance + velvety black rear falloff behind chests (SR2 05 Treasury)
@@ -330,8 +359,29 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
           float isNonMetal = step(metalnessFactor, 0.22) * step(0.55, roughnessFactor);
           outgoingLight = mix(outgoingLight, vec3(luma, luma * 0.95, luma * 0.89), (1.0 - onOuterWall) * isNonMetal * 0.38);
-          if (vTSconce > 0.001) {
-            float nearSconce = vTSconce * step(metalnessFactor, 0.25);
+          // Rough dusty desert sand & limestone silt mound on lower-left (guarded: 0 cost away from mound)
+          if (vTExtra.y > 0.001) {
+            float onSand = vTExtra.y * isNonMetal;
+            if (onSand > 0.001) {
+              vec2 sp = vTExtra.zw;
+              float nMacro = tVNoise(sp * 3.2);
+              float nMid = tVNoise(sp * 11.5 + vec2(nMacro * 2.1, -nMacro * 1.4));
+              float nMidB = tVNoise((sp + vec2(0.022, 0.014)) * 11.5 + vec2(nMacro * 2.1, -nMacro * 1.4));
+              float r0 = sin(sp.x * 16.0 + sp.y * 9.0 + nMacro * 6.2 + nMid * 2.4);
+              float r1 = sin((sp.x + 0.018) * 16.0 + (sp.y + 0.010) * 9.0 + nMacro * 6.2 + nMidB * 2.4);
+              // Organic wind-drifted dune relief + uneven rubble clumps (no straight stripes)
+              float ridgeShade = clamp(0.76 + (nMidB - nMid) * 1.45 + (r1 - r0) * 0.18 + (nMacro - 0.5) * 0.28, 0.40, 1.12);
+              float nFine = tVNoise(sp * 68.0);
+              float nGrit = tHash21(floor(sp * 240.0));
+              float pebble = clamp((tVNoise(sp * 38.0 + vec2(2.7, 5.1)) - 0.74) * 4.0, 0.0, 1.0);
+              float gritMod = mix(0.80, 1.14, nFine * 0.58 + nGrit * 0.42) * mix(1.0, 0.66, pebble);
+              // Modulate native torch-lit sandstone hue so desert silt matches adjacent flagstones (zero olive/slate cast)
+              vec3 dustySand = outgoingLight * vec3(0.82, 0.75, 0.68) * ridgeShade * gritMod;
+              outgoingLight = mix(outgoingLight, dustySand, onSand * 0.94);
+            }
+          }
+          if (vTExtra.x > 0.001) {
+            float nearSconce = vTExtra.x * step(metalnessFactor, 0.25);
             outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 3.8)) * 0.85, nearSconce);
           }
           outgoingLight *= vTMasks.y;
@@ -348,7 +398,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v3' : 'treasury-depth-falloff-v10');
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v3' : 'treasury-depth-falloff-v11');
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
