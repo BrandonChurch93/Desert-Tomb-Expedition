@@ -185,6 +185,156 @@ export interface ApplyGalleryFireLightOptions {
    * Every pixel comes out the same; only the cost falls. Kings and bay 1 do not set it and keep their own program.
    */
   readonly mirrorOnlyWhereUsed?: boolean;
+  /**
+   * Set on the hall's own stone: the live lamps are read from this list (see createGalleryLampList) in a real loop
+   * instead of three's loop, which is written out once for every point light of the whole world. A lamp is left out
+   * only where it adds exactly nothing. Kings and bay 1 do not set it and keep their own program.
+   */
+  readonly lampList?: GalleryLampList;
+}
+
+/** The most live lamps one list holds; the nearest to the stone are kept if the world ever shows more. */
+export const GALLERY_LAMP_LIST_MAX = 16;
+
+export interface GalleryLampListUniforms {
+  /** Lamp positions in view space, as three writes them for its own loop. */
+  readonly uGalleryLampPos: { value: THREE.Vector3[] };
+  /** Lamp colour times intensity, linear, as three writes it. */
+  readonly uGalleryLampColor: { value: THREE.Vector3[] };
+  /** x: the lamp's reach (PointLight.distance), y: its decay. */
+  readonly uGalleryLampReach: { value: THREE.Vector2[] };
+  readonly uGalleryLampCount: { value: number };
+}
+
+export interface GalleryLampListOptions {
+  /** The fixed-torch distances of the materials this list serves (their uGalleryFixed uniform). */
+  readonly fixed: { value: THREE.Vector3 };
+  /**
+   * False leaves the fixed wall torches out of the list: on stone where their glint (specular only, scaled by
+   * uGalleryFixed.z) is measured to be nothing. Their light itself stays, it is in the baked sheets.
+   * A function is asked at every draw: true keeps the glint for that draw (stone whose glint shows from some
+   * places only; the answer must not change where the glint shows, or it would pop).
+   */
+  readonly fixedGlint?: boolean | ((camera: THREE.Camera) => boolean);
+}
+
+export interface GalleryLampList {
+  readonly uniforms: GalleryLampListUniforms;
+  /** False when the fixed wall torches are never in this list (its programs then leave their own lines out). */
+  readonly fixedGlint: boolean;
+  /** The world box of all the stone this list lights; grown with every mesh that uses it. */
+  readonly box: THREE.Box3;
+  /** Fills the list for this draw. Call from onBeforeRender of each mesh whose material reads it. */
+  readonly update: (renderer: THREE.WebGLRenderer, scene: THREE.Object3D, camera: THREE.Camera) => void;
+  /** The lamps of the last update, by name, in list order (for tests and reports). */
+  readonly names: () => readonly string[];
+}
+
+interface SeenLamp {
+  readonly light: THREE.PointLight;
+  readonly world: THREE.Vector3;
+}
+
+const lampScan: {
+  scene: THREE.Object3D | null;
+  camera: THREE.Camera | null;
+  frame: number;
+  lamps: SeenLamp[];
+} = { scene: null, camera: null, frame: -1, lamps: [] };
+
+/**
+ * The point lights three itself hands to its shaders for this scene and camera, in three's own order: every visible
+ * PointLight whose layers meet the camera's, shadow casters first. Looked up once for each render call.
+ */
+function seenLamps(renderer: THREE.WebGLRenderer, scene: THREE.Object3D, camera: THREE.Camera): SeenLamp[] {
+  const frame = renderer.info?.render?.frame ?? -1;
+  if (lampScan.scene === scene && lampScan.camera === camera && lampScan.frame === frame && frame >= 0) {
+    return lampScan.lamps;
+  }
+  const lights: THREE.PointLight[] = [];
+  scene.traverseVisible((object) => {
+    const light = object as THREE.PointLight;
+    if (light.isPointLight === true && light.layers.test(camera.layers)) lights.push(light);
+  });
+  const weight = (l: THREE.PointLight): number =>
+    (l.castShadow ? 2 : 0) + ((l as unknown as { map?: unknown }).map ? 1 : 0);
+  // Array.prototype.sort is stable: equal lamps keep the order they were met in, as in three
+  lights.sort((a, b) => weight(b) - weight(a));
+  lampScan.scene = scene;
+  lampScan.camera = camera;
+  lampScan.frame = frame;
+  lampScan.lamps = lights.map((light) => ({
+    light,
+    world: new THREE.Vector3().setFromMatrixPosition(light.matrixWorld),
+  }));
+  return lampScan.lamps;
+}
+
+/**
+ * A list of the live lamps that can light one body of stone. Each draw it takes three's own point lights and leaves
+ * out only those that add exactly nothing to that stone:
+ * - a lamp whose colour times intensity is 0 (three's own loop would add 0 for it);
+ * - a lamp whose reach ends before the stone's box (three's distance falloff is exactly 0 from the reach outward);
+ * - with fixedGlint false, the fixed wall torches (told by their distance, the same test the shader makes).
+ * The choice depends on the lamps and the stone's box alone, never on where the camera stands, so nothing can pop
+ * as the walker moves; only a fixedGlint function may look at the camera, and it answers for the fixed torches'
+ * glint alone. The carried torch is in the list whenever it burns within reach. Values are worked out the
+ * way three works out its own (colour times intensity; world position through the camera's inverse matrix).
+ */
+export function createGalleryLampList(options: GalleryLampListOptions): GalleryLampList {
+  const fixedGlintOption = options.fixedGlint ?? true;
+  const fixedGlint = fixedGlintOption !== false;
+  const uniforms: GalleryLampListUniforms = {
+    uGalleryLampPos: { value: Array.from({ length: GALLERY_LAMP_LIST_MAX }, () => new THREE.Vector3()) },
+    uGalleryLampColor: { value: Array.from({ length: GALLERY_LAMP_LIST_MAX }, () => new THREE.Vector3()) },
+    uGalleryLampReach: { value: Array.from({ length: GALLERY_LAMP_LIST_MAX }, () => new THREE.Vector2()) },
+    uGalleryLampCount: { value: 0 },
+  };
+  const box = new THREE.Box3();
+  let names: string[] = [];
+  const picked: { lamp: SeenLamp; gap: number }[] = [];
+  const update = (renderer: THREE.WebGLRenderer, scene: THREE.Object3D, camera: THREE.Camera): void => {
+    const fixed = options.fixed.value;
+    const withFixed = typeof fixedGlintOption === 'function' ? fixedGlintOption(camera) : fixedGlintOption;
+    picked.length = 0;
+    for (const lamp of seenLamps(renderer, scene, camera)) {
+      const light = lamp.light;
+      const c = light.color;
+      if (light.intensity === 0 || (c.r === 0 && c.g === 0 && c.b === 0)) continue;
+      const reach = light.distance;
+      const gap = box.isEmpty() ? 0 : box.distanceToPoint(lamp.world);
+      // a hair of room so a lamp is never dropped on a rounding: one that only just reaches is kept
+      if (reach > 0 && gap > reach * 1.0001 + 0.001) continue;
+      if (
+        !withFixed &&
+        (Math.abs(Math.fround(reach) - Math.fround(fixed.x)) < 0.001 ||
+          Math.abs(Math.fround(reach) - Math.fround(fixed.y)) < 0.001)
+      ) {
+        continue;
+      }
+      picked.push({ lamp, gap });
+    }
+    if (picked.length > GALLERY_LAMP_LIST_MAX) {
+      // never reached in this world (14 point lights in all): keep the nearest, in three's order
+      const order = picked.map((p, i) => ({ p, i })).sort((a, b) => a.p.gap - b.p.gap || a.i - b.i);
+      const keep = new Set(order.slice(0, GALLERY_LAMP_LIST_MAX).map((o) => o.i));
+      const kept = picked.filter((_, i) => keep.has(i));
+      picked.length = 0;
+      picked.push(...kept);
+    }
+    names = [];
+    picked.forEach(({ lamp }, k) => {
+      const light = lamp.light;
+      uniforms.uGalleryLampPos.value[k].copy(lamp.world).applyMatrix4(camera.matrixWorldInverse);
+      uniforms.uGalleryLampColor.value[k]
+        .set(light.color.r, light.color.g, light.color.b)
+        .multiplyScalar(light.intensity);
+      uniforms.uGalleryLampReach.value[k].set(light.distance, light.decay);
+      names.push(light.name);
+    });
+    uniforms.uGalleryLampCount.value = picked.length;
+  };
+  return { uniforms, fixedGlint, box, update, names: () => names };
 }
 
 /**
@@ -223,7 +373,9 @@ export function applyGalleryFireLight(
         : `inp_${inpaintEmitted.u0}_${inpaintEmitted.v0}_${inpaintEmitted.u1}_${inpaintEmitted.v1}_${inpaintEmitted.du}_${inpaintEmitted.dv}`
       : 'std';
   const mirrorOnlyWhereUsed = options.mirrorOnlyWhereUsed ?? false;
-  const cacheKey = `gallery_fire_light_v2_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}_${inpaintKey}${mirrorOnlyWhereUsed ? '_lean' : ''}`;
+  const lampList = options.lampList;
+  const lampKey = lampList ? (lampList.fixedGlint ? '_lamps' : '_lampsnofixed') : '';
+  const cacheKey = `gallery_fire_light_v2_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}_${inpaintKey}${mirrorOnlyWhereUsed ? '_lean' : ''}${lampKey}`;
   material.customProgramCacheKey = () => cacheKey;
 
   material.onBeforeCompile = (shader) => {
@@ -242,6 +394,12 @@ export function applyGalleryFireLight(
       uniforms.uGalleryStoneSpec ?? { value: GALLERY_LIGHTING_CONFIG.stoneLiveSpecularScale };
     shader.uniforms.uGalleryStoneEnv =
       uniforms.uGalleryStoneEnv ?? { value: GALLERY_LIGHTING_CONFIG.stoneEnvScale };
+    if (lampList) {
+      shader.uniforms.uGalleryLampPos = lampList.uniforms.uGalleryLampPos;
+      shader.uniforms.uGalleryLampColor = lampList.uniforms.uGalleryLampColor;
+      shader.uniforms.uGalleryLampReach = lampList.uniforms.uGalleryLampReach;
+      shader.uniforms.uGalleryLampCount = lampList.uniforms.uGalleryLampCount;
+    }
 
     if (instanced) {
       shader.vertexShader = shader.vertexShader
@@ -288,7 +446,7 @@ export function applyGalleryFireLight(
         );
     }
 
-    const begin = THREE.ShaderChunk.lights_fragment_begin
+    const stockBegin = THREE.ShaderChunk.lights_fragment_begin
       .replace(
         'PointLight pointLight;',
         `PointLight pointLight;
@@ -306,6 +464,40 @@ export function applyGalleryFireLight(
           reflectedLight.directSpecular = galleryPrevSpecular + ( reflectedLight.directSpecular - galleryPrevSpecular ) * gallerySpecScale;
         }`,
       );
+
+    // The lamp list: three writes its point-light loop out once for every point light of the whole world (14 here),
+    // and this renderer pays for each copy on every pixel, lit or not. The list form runs a real loop over the lamps
+    // that can reach this stone, with the same lines inside. If three ever words its loop differently, the stock
+    // form is used as it is.
+    const fixedStrip = lampList?.fixedGlint === false
+      ? ''
+      : `
+        if ( abs( pointLight.distance - uGalleryFixed.x ) < 0.001 || abs( pointLight.distance - uGalleryFixed.y ) < 0.001 ) {
+          reflectedLight.directDiffuse = galleryPrevDiffuse;
+          float gallerySpecScale = mix( uGalleryFixed.z, mix( uGalleryStoneSpec, uGalleryFixed.z, metalnessFactor ), uGalleryLocalCapture );
+          reflectedLight.directSpecular = galleryPrevSpecular + ( reflectedLight.directSpecular - galleryPrevSpecular ) * gallerySpecScale;
+        }`;
+    const listLoop = `#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )
+        PointLight pointLight;
+        vec3 galleryPrevDiffuse;
+        vec3 galleryPrevSpecular;
+        for ( int galleryLamp = 0; galleryLamp < uGalleryLampCount; galleryLamp ++ ) {
+          pointLight.position = uGalleryLampPos[ galleryLamp ];
+          pointLight.color = uGalleryLampColor[ galleryLamp ];
+          pointLight.distance = uGalleryLampReach[ galleryLamp ].x;
+          pointLight.decay = uGalleryLampReach[ galleryLamp ].y;
+          getPointLightInfo( pointLight, geometryPosition, directLight );
+          galleryPrevDiffuse = reflectedLight.directDiffuse;
+          galleryPrevSpecular = reflectedLight.directSpecular;
+          RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );${fixedStrip}
+        }
+      #endif`;
+    const STOCK_POINT_LOOP =
+      /#if \( NUM_POINT_LIGHTS > 0 \) && defined\( RE_Direct \)\s+PointLight pointLight;[\s\S]*?#pragma unroll_loop_end\s+#endif/;
+    const begin =
+      lampList && STOCK_POINT_LOOP.test(THREE.ShaderChunk.lights_fragment_begin)
+        ? THREE.ShaderChunk.lights_fragment_begin.replace(STOCK_POINT_LOOP, listLoop)
+        : stockBegin;
 
     const inpaintBlock =
       instanced && inpaintEmitted && !decodeRgbmPow4
@@ -354,7 +546,11 @@ export function applyGalleryFireLight(
         uniform vec3 uGalleryFixed;
         uniform float uGalleryStoneSpec;
         uniform float uGalleryStoneEnv;
-        uniform float uGalleryMax;
+        uniform float uGalleryMax;${lampList ? `
+        uniform vec3 uGalleryLampPos[ ${GALLERY_LAMP_LIST_MAX} ];
+        uniform vec3 uGalleryLampColor[ ${GALLERY_LAMP_LIST_MAX} ];
+        uniform vec2 uGalleryLampReach[ ${GALLERY_LAMP_LIST_MAX} ];
+        uniform int uGalleryLampCount;` : ''}
         varying vec2 vGalleryLmUv;${instanced && inpaintRect ? '\n        varying vec2 vGalleryRawUv1;\n        varying vec4 vGalleryLmRect;' : ''}`,
       )
       .replace('#include <lights_fragment_begin>', begin)

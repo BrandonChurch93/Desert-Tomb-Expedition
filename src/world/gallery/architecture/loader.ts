@@ -26,10 +26,12 @@ import {
   applyGalleryFireLight,
   computeBakeTint,
   createGalleryEnvCapture,
+  createGalleryLampList,
   createGalleryLightUniforms,
   GALLERY_LIGHTING_CONFIG,
   GALLERY_NO_LIGHT_CAP,
   type GalleryEnvCapture,
+  type GalleryLampList,
   type GalleryLightUniforms,
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
@@ -101,6 +103,9 @@ export interface ArchLightFile {
 /** No cap on the baked light of a part, and the cap on the torch's own body (linear, after the tint). */
 export const ARCH_NO_LIGHT_CAP = GALLERY_NO_LIGHT_CAP;
 export const ARCH_TORCH_LIGHT_CAP = GALLERY_LIGHTING_CONFIG.torchLightCap;
+
+/** From this far before the south end wall's front (m) its list leaves the fixed torches' glint out; nearer, and behind, it is kept. */
+export const ARCH_WALL_GLINT_FROM_M = 0.3;
 
 /** Where the zone picture that the gold mirrors is taken: the aisle, among the six torches LOOK has lit. */
 export const ARCH_MIRROR_AT: readonly [number, number, number] = GALLERY_LIGHTING_CONFIG.zoneMirrorAt;
@@ -537,6 +542,27 @@ export async function loadGalleryArchitecture(
     byPart.set(p.part, list);
   }
 
+  // The south end wall and the sand read their live lamps from a list (lighting.ts, createGalleryLampList) instead of
+  // three's loop, which is written out once for every point light of the whole world. On these two the fixed wall
+  // torches' glint is nothing that shows from the hall (measured: at most 1 of 255 at every judged view and along the
+  // walk to the doorway, reports/gallery, quality 3, win-back 1), so the list leaves it out; the torches' light
+  // itself is in the baked sheets. Seen from the doorway or the Key Room the wall's door reveals do catch the glint
+  // (up to 12 of 255), so there the wall's list keeps it. All other stone keeps three's loop, glint and all.
+  const wallFront = { ready: false, axis: 2, sign: -1, plane: 0 };
+  const cameraBeforeWall = (camera: THREE.Camera): boolean =>
+    wallFront.ready &&
+    (camera.matrixWorld.elements[12 + wallFront.axis] - wallFront.plane) * wallFront.sign > ARCH_WALL_GLINT_FROM_M;
+  const lampLists: Readonly<Record<string, GalleryLampList>> = {
+    end_wall_south: createGalleryLampList({
+      fixed: unifiedUniforms.uGalleryFixed,
+      fixedGlint: (camera) => !cameraBeforeWall(camera),
+    }),
+    sand: createGalleryLampList({ fixed: unifiedUniforms.uGalleryFixed, fixedGlint: false }),
+  };
+  const lampListOfMaterial = new Map<THREE.Material, GalleryLampList>();
+  const lampListFor = (partName: string): GalleryLampList | undefined =>
+    Object.prototype.hasOwnProperty.call(lampLists, partName) ? lampLists[partName] : undefined;
+
   await Promise.all(
     [...byPart.entries()].map(async ([partName, placings]) => {
       const def = placement.parts[partName];
@@ -591,6 +617,7 @@ export async function loadGalleryArchitecture(
         // The hall's stone reads the room mirror only where the baked firelight gives it weight: the same pixels,
         // less time (measured in reports/gallery, quality 3, trial 3).
         mirrorOnlyWhereUsed: true,
+        lampList: lampListFor(partName),
         // Remove the 0.00 upright-layout-solid shadow rectangle baked onto plinth_broken and plinth top faces
         // (pack_0..3, kingsInBake) by bilinearly interpolating each plinth's own surrounding baked firelight.
         inpaintUv1Rect:
@@ -650,6 +677,8 @@ export async function loadGalleryArchitecture(
       if (!def.alpha) {
         envCapture.registerMaterial(material);
       }
+      const lampList = lampListFor(partName);
+      if (lampList) lampListOfMaterial.set(material, lampList);
       disposables.push(material);
 
       const mesh = new THREE.InstancedMesh(geom, drawMaterial, placings.length);
@@ -720,11 +749,58 @@ export async function loadGalleryArchitecture(
 
   envCapture.registerFlush((renderer) => sumLayers(renderer));
   // The first mesh that is drawn sums the sheets before the hall reads them, and updates the room capture.
+  // The world boxes of the listed stone: taken at the first draw, when the hall stands where it is placed.
+  // Which list a mesh reads is settled here, from the material it was built with: a view that swaps the materials
+  // for its own (the clay view) must not change which stone is listed.
+  const lampListOfMesh = new Map<THREE.InstancedMesh, GalleryLampList>();
   for (const mesh of meshes) {
+    const list = Array.isArray(mesh.material) ? undefined : lampListOfMaterial.get(mesh.material);
+    if (list) lampListOfMesh.set(mesh, list);
+  }
+  let stoneBoxTaken = false;
+  const takeStoneBox = (): void => {
+    stoneBoxTaken = true;
+    const hall = new THREE.Box3();
+    const one = new THREE.Box3();
+    const placed = new THREE.Matrix4();
+    for (const mesh of meshes) {
+      const list = lampListOfMesh.get(mesh);
+      const geometryBox = new THREE.Box3().setFromBufferAttribute(
+        mesh.geometry.getAttribute('position') as THREE.BufferAttribute,
+      );
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, placed);
+        one.copy(geometryBox).applyMatrix4(placed).applyMatrix4(mesh.matrixWorld);
+        hall.union(one);
+        list?.box.union(one);
+      }
+    }
+    // the wall's front: its face on the hall's side, along its thin level axis
+    const wall = lampLists.end_wall_south.box;
+    if (!wall.isEmpty()) {
+      const size = wall.getSize(new THREE.Vector3());
+      const axis = size.x < size.z ? 0 : 2;
+      const sign = hall.getCenter(new THREE.Vector3()).getComponent(axis) >= wall.getCenter(new THREE.Vector3()).getComponent(axis) ? 1 : -1;
+      wallFront.axis = axis;
+      wallFront.sign = sign;
+      wallFront.plane = sign > 0 ? wall.max.getComponent(axis) : wall.min.getComponent(axis);
+      wallFront.ready = true;
+    }
+  };
+  for (const mesh of meshes) {
+    const lampList = lampListOfMesh.get(mesh);
     mesh.onBeforeRender = (renderer, scene, camera) => {
-      if (envCapture.isCapturing() || scene.userData?.skipEnvCapture === true) return;
-      sumLayers(renderer as THREE.WebGLRenderer);
-      envCapture.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
+      if (!(envCapture.isCapturing() || scene.userData?.skipEnvCapture === true)) {
+        sumLayers(renderer as THREE.WebGLRenderer);
+        envCapture.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
+      }
+      if (lampList) {
+        // Every draw, room captures too: the lamps stand in view space, so each camera needs its own. LAST, after the
+        // room capture above: a capture draws this same stone through its own cameras and leaves their lamps in
+        // the list, so the list is filled again for the camera of the draw that is about to be made.
+        if (!stoneBoxTaken) takeStoneBox();
+        lampList.update(renderer as THREE.WebGLRenderer, scene, camera);
+      }
     };
   }
 
