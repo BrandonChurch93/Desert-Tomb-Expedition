@@ -161,6 +161,7 @@ const SHAFT_VERTEX = /* glsl */ `
   varying vec3 vViewDir;
   varying vec3 vWorld;
   varying vec2 vUv;
+  varying float vCamDistSq;
 
   void main() {
     vUv = uv;
@@ -169,6 +170,7 @@ const SHAFT_VERTEX = /* glsl */ `
     vec4 mv = viewMatrix * wp;
     vNormalView = normalize(normalMatrix * normal);
     vViewDir = normalize(-mv.xyz);
+    vCamDistSq = dot(mv.xyz, mv.xyz);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -189,6 +191,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
   varying vec3 vViewDir;
   varying vec3 vWorld;
   varying vec2 vUv;
+  varying float vCamDistSq;
 
   float hash2(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -210,23 +213,27 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float ndv = clamp(abs(dot(normalize(vNormalView), normalize(vViewDir))), 0.0, 1.0);
     // Single-pass dual-profile silhouette: soft feathered outer halo + bright inner sunlit core
     bool isMirrorBeam = (uEndFlare > 0.001);
+    float nearTight = isMirrorBeam ? smoothstep(3.5, 20.0, vCamDistSq) : 1.0;
     float outerRim = pow(ndv, uRimPower);
+    if (isMirrorBeam) {
+      outerRim = mix(outerRim * outerRim, outerRim, nearTight);
+    }
     float coreGain = isMirrorBeam ? 0.44 : 0.42;
     float coreRim = outerRim * outerRim * coreGain;
     float rim = (outerRim + coreRim) * smoothstep(0.0, isMirrorBeam ? 0.68 : 0.54, ndv);
-    // Optional warm bloom flare at the beam endpoints where horizontal rays strike each mirror face
+    // Tight warm bloom flare at the beam endpoints where horizontal rays strike each mirror face
     float flare = 0.0;
     if (isMirrorBeam) {
-      float e0 = max(0.0, 1.0 - vUv.y * 4.2);
-      float e1 = max(0.0, 1.0 - (1.0 - vUv.y) * 4.2);
+      float e0 = max(0.0, 1.0 - vUv.y * 7.5);
+      float e1 = max(0.0, 1.0 - (1.0 - vUv.y) * 7.5);
       float endZone = e0 * e0 * e0 + e1 * e1 * e1;
       float endCap = smoothstep(0.0, 0.018, vUv.y) * smoothstep(1.0, 0.982, vUv.y);
-      float flareRim = ndv * smoothstep(0.0, 0.24, ndv);
-      flare = endZone * endCap * flareRim * uEndFlare;
+      float flareRim = ndv * ndv * smoothstep(0.0, 0.34, ndv);
+      flare = endZone * endCap * flareRim * uEndFlare * mix(0.32, 1.0, nearTight);
     }
     if ((rim + flare) * uOpacity < 0.002) discard;
     // Delicate reverse-view attenuation on the descending sunbeam so looking back toward the dark entry doorway stays airy
-    float backAtten = isMirrorBeam ? 1.0 : mix(0.56, 1.0, smoothstep(-1.5, 1.5, cameraPosition.z - vWorld.z));
+    float backAtten = isMirrorBeam ? mix(0.48, 1.0, nearTight) : mix(0.56, 1.0, smoothstep(-1.5, 1.5, cameraPosition.z - vWorld.z));
     // Slow dust drifting through the light plus subtle god-ray striations along the shaft
     float dust = 0.76 + 0.46 * vnoise2(vec2((vWorld.x + vWorld.z) * 1.15 + uTime * 0.025, vWorld.y * 0.85 - uTime * 0.045));
     float streakWave = 0.5 + 0.5 * sin(vUv.x * 37.6991 + 0.6 * sin(vUv.x * 18.8495));
