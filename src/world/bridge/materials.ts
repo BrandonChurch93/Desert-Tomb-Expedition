@@ -325,12 +325,12 @@ float bDeckNoise(vec2 p) {
     }),
   );
 
-  // Tattered, irregular catenary corner cobweb veils (matching S06's sweeping dusty silk drapes, not radial wheels)
+  // Tattered, irregular catenary cobweb veils (soft dusty-silk corner drapes + delicate upper-column wisps, matching S06)
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'bridge_cobweb',
-    color: 0xd8cab4,
+    color: 0xc2b298,
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.15,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -368,37 +368,39 @@ float webNoise(vec2 p) {
         '#include <map_fragment>',
         /* glsl */ `
         #include <map_fragment>
-        // Anchor near (u=0, v=0) (wall-floor corner) fanning diagonally up-wall and across floor
+        // Anchor near (u=0, v=0) (wall corner) fanning diagonally across the junction
         vec2 wuv = vWebUv;
-        float sideSeed = step(0.0, vWebWorldPos.x) * 3.71;
+        float sideSeed = step(0.0, vWebWorldPos.x) * 3.71 + step(-1.0, vWebWorldPos.y) * 5.13;
         // Gentle domain warp so silk stays taut yet organic
         float warpA = webNoise(wuv * 3.8 + vec2(sideSeed, 1.3)) - 0.5;
         float warpB = webNoise(wuv * 8.5 + vec2(2.7, sideSeed)) - 0.5;
         vec2 wp = wuv + vec2(warpA * 0.032 + warpB * 0.012, warpB * 0.028 - warpA * 0.015);
 
-        // Sweeping diagonal catenary curve: spans wall (u~0, v~0.9) to floor (u~0.9, v~0)
+        // Sweeping diagonal catenary curve: spans wall (u~0, v~0.9) to floor/column (u~0.9, v~0)
         float diag = wp.x + wp.y;
         // Catenary sag pulls the open outer hypotenuse inward toward the corner
         float sag = 0.25 * sin(clamp(wp.x / max(diag, 0.001), 0.0, 1.0) * 3.14159265);
         float drapeBound = 0.90 - sag + 0.12 * (webNoise(wuv * 4.5 + sideSeed) - 0.5);
-        float drapeMask = 1.0 - smoothstep(drapeBound - 0.22, drapeBound, diag);
+        float drapeMask = 1.0 - smoothstep(drapeBound - 0.24, drapeBound, diag);
 
-        // Soft border fade so the quad edges are completely invisible
-        float borderFade = smoothstep(0.0, 0.03, wuv.x) * smoothstep(0.0, 0.03, wuv.y)
-                         * smoothstep(1.0, 0.80, wuv.x) * smoothstep(1.0, 0.80, wuv.y);
+        // Soft border fade so the quad edges are completely invisible (extra soft top fade on mid-air upper wisps)
+        float isUpper = step(-1.0, vWebWorldPos.y);
+        float topEdgeFade = smoothstep(0.0, mix(0.04, 0.28, isUpper), wuv.y);
+        float borderFade = smoothstep(0.0, 0.04, wuv.x) * topEdgeFade
+                         * smoothstep(1.0, 0.78, wuv.x) * smoothstep(1.0, 0.78, wuv.y);
 
         // Fine taut catenary anchor strands sweeping diagonally across the corner
         float c1 = (wp.x * 0.92 + wp.y * 1.04) + 0.18 * pow(wp.x - wp.y, 2.0);
         float strandA = abs(fract(c1 * 9.5 + 0.22 * warpA) - 0.5);
-        float lineA = 1.0 - smoothstep(0.0, 0.018 + fwidth(c1 * 9.5), strandA);
+        float lineA = 1.0 - smoothstep(0.0, 0.022 + fwidth(c1 * 9.5), strandA);
 
         // Secondary delicate cross-strands fanning asymmetrically from the wall corner
         float c2 = wp.x * 1.45 - wp.y * 0.38 + 0.06 * sin(wp.y * 5.0 + sideSeed);
         float strandB = abs(fract(c2 * 7.5 + 0.25 * warpB) - 0.5);
-        float lineB = 1.0 - smoothstep(0.0, 0.016 + fwidth(c2 * 7.5), strandB);
+        float lineB = 1.0 - smoothstep(0.0, 0.020 + fwidth(c2 * 7.5), strandB);
 
         // Hair-fine sweeping outer catenary edge thread (signature S06 silhouette)
-        float edgeThread = exp(-pow((diag - (drapeBound - 0.04)) * 52.0, 2.0));
+        float edgeThread = exp(-pow((diag - (drapeBound - 0.04)) * 46.0, 2.0));
 
         // Irregular ragged holes / tears in the ancient silk
         float tearNoise = webNoise(wuv * 6.5 + vec2(sideSeed * 1.9, 4.2))
@@ -408,14 +410,16 @@ float webNoise(vec2 p) {
         // Dusty gossamer veil concentrated toward the dark corner, fading out toward the chasm
         float cornerMist = (1.0 - smoothstep(0.06, 0.68, diag)) * (0.28 + 0.72 * tearNoise);
 
-        float silk = cornerMist * 0.50
-                   + max(lineA * 1.15, lineB * 0.75) * (0.25 + 0.75 * intact)
-                   + edgeThread * 1.10 * (0.45 + 0.55 * intact);
+        // Keep upper-column wisps gossamer-delicate so they sit organically between wall and column collar
+        float upperBoost = mix(1.0, 0.90, isUpper);
+        float silk = (cornerMist * 0.44
+                   + max(lineA * 0.82, lineB * 0.52) * (0.25 + 0.75 * intact)
+                   + edgeThread * 0.72 * (0.45 + 0.55 * intact)) * upperBoost;
         diffuseColor.a = clamp(diffuseColor.a * borderFade * drapeMask * silk, 0.0, 1.0);
         `,
       );
   };
-  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v1';
+  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v2';
 
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;
@@ -432,7 +436,7 @@ float webNoise(vec2 p) {
     fireBowlBronze.envMapIntensity = 1.25 * f;
     forgedIron.envMapIntensity = 0.42 * f;
     dustMote.opacity = 0.56 * Math.min(1, f);
-    cobweb.opacity = 0.24 * Math.min(1, f);
+    cobweb.opacity = 0.15 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [

@@ -950,23 +950,27 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 14. Corner cobwebs (tattered, irregular catenary silk drapes tucked into foreground lower-left/right corners, matching S06)
+  // 14. Corner cobwebs & upper-column wisps (tattered catenary silk drapes in foreground corners + upper column-wall junctions, matching S06)
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
       // Left corner: (u=0,v=0) anchored at wall-floor junction (-2.48, -3.50), fanning up wall and across brink
-      { pos: [-1.84, -2.88, -56.22], rot: [0.06, 0.24, 0.0], size: [1.32, 1.26], flipU: false },
-      { pos: [-1.96, -3.00, -56.68], rot: [0.10, 0.36, -0.04], size: [1.06, 1.00], flipU: false },
+      { pos: [-1.84, -2.88, -56.22], rot: [0.06, 0.24, 0.0], size: [1.32, 1.26], flipU: false, flipV: false },
+      { pos: [-1.96, -3.00, -56.68], rot: [0.10, 0.36, -0.04], size: [1.06, 1.00], flipU: false, flipV: false },
       // Right corner: asymmetric drape anchored at right wall-floor junction (+2.48, -3.50)
-      { pos: [1.80, -2.85, -56.16], rot: [0.05, -0.22, 0.0], size: [1.40, 1.34], flipU: true },
-      { pos: [1.95, -2.98, -56.64], rot: [0.09, -0.34, 0.04], size: [1.10, 1.02], flipU: true },
+      { pos: [1.80, -2.85, -56.16], rot: [0.05, -0.22, 0.0], size: [1.40, 1.34], flipU: true, flipV: false },
+      { pos: [1.95, -2.98, -56.64], rot: [0.09, -0.34, 0.04], size: [1.10, 1.02], flipU: true, flipV: false },
+      // Delicate upper-column cobweb wisps angled between the side walls and upper painted column collars (0 extra draw calls)
+      { pos: [-2.36, 0.94, -64.28], rot: [-0.05, 0.14, 0.24], size: [0.94, 0.88], flipU: false, flipV: true },
+      { pos: [2.36, 1.00, -64.26], rot: [-0.04, -0.16, -0.26], size: [0.96, 0.90], flipU: true, flipV: true },
     ];
     for (const w of webConfigs) {
       const plane = new THREE.PlaneGeometry(w.size[0], w.size[1]);
-      if (w.flipU) {
+      if (w.flipU || w.flipV) {
         const uv = plane.attributes.uv as THREE.BufferAttribute;
         for (let i = 0; i < uv.count; i++) {
-          uv.setX(i, 1 - uv.getX(i));
+          if (w.flipU) uv.setX(i, 1 - uv.getX(i));
+          if (w.flipV) uv.setY(i, 1 - uv.getY(i));
         }
         uv.needsUpdate = true;
       }
