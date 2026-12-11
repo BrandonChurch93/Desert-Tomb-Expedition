@@ -318,12 +318,22 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
   const tblTopShCx = tblCx + shDirX * tblTopLen;
   const tblTopShCz = tblCz + shDirZ * tblTopLen;
   const legLocal: Array<[number, number]> = [
-    [-0.58, -0.28],
-    [-0.58, 0.28],
-    [0.58, -0.28],
-    [0.58, 0.28],
+    [-0.605, -0.21],
+    [-0.605, 0.21],
+    [0.605, -0.21],
+    [0.605, 0.21],
+  ];
+  const innerLegLocal: Array<[number, number]> = [
+    [-0.265, -0.21],
+    [-0.265, 0.21],
+    [0.265, -0.21],
+    [0.265, 0.21],
   ];
   const legFeet = legLocal.map(([lx, lz]) => [
+    tblCx + lx * tblCos + lz * tblSin,
+    tblCz - lx * tblSin + lz * tblCos,
+  ]);
+  const innerLegFeet = innerLegLocal.map(([lx, lz]) => [
     tblCx + lx * tblCos + lz * tblSin,
     tblCz - lx * tblSin + lz * tblCos,
   ]);
@@ -400,6 +410,14 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         const legD = sdSegment2D(wx, wz, fx, fz, tx, tz) - 0.045;
         shadow = Math.max(shadow, softShadowFactor(legD, 0.04) * 0.80);
       }
+      // Inner X-trestle scissor feet contact AO pockets + soft penumbra around banked sand collars
+      for (let l = 0; l < 4; l++) {
+        const [fx, fz] = innerLegFeet[l];
+        const innerTight = Math.hypot(wx - fx, wz - fz) - 0.065;
+        shadow = Math.max(shadow, softShadowFactor(innerTight, 0.042) * 0.94);
+        const innerSoft = Math.hypot(wx - fx, wz - fz) - 0.14;
+        shadow = Math.max(shadow, softShadowFactor(innerSoft, 0.085) * 0.62);
+      }
       // Crossed trestle stretcher bar shadow
       const barD =
         sdSegment2D(
@@ -424,6 +442,7 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
       );
       shadow = Math.max(shadow, softShadowFactor(openD0, 0.036) * 0.95);
       shadow = Math.max(shadow, softShadowFactor(openD0 - 0.02, 0.085) * 0.86);
+      shadow = Math.max(shadow, softShadowFactor(openD0 - 0.08, 0.16) * 0.50);
       for (let s = 1; s <= 2; s++) {
         const dist = s * 0.44;
         const od = sdOrientedBox2D(
@@ -451,6 +470,7 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         );
         shadow = Math.max(shadow, softShadowFactor(cd0, 0.042) * 0.94);
         shadow = Math.max(shadow, softShadowFactor(cd0 - 0.02, 0.11) * 0.84);
+        shadow = Math.max(shadow, softShadowFactor(cd0 - 0.08, 0.17) * 0.48);
         const castLen = crate.size[1] * 1.5;
         for (let s = 1; s <= 2; s++) {
           const dist = (s / 2) * castLen;
@@ -495,6 +515,32 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
             shadow = Math.max(shadow, softShadowFactor(pegCast, 0.045) * 0.64);
           }
         }
+        // 6b. Tent ridge poles & corner eave poles: soft contact shadow pockets around banked sand collars
+        const poleLocals: readonly (readonly [number, number])[] = [
+          [0, -td * 0.5 + 0.02],
+          [0, td * 0.5 - 0.02],
+          [-tw * 0.5 + 0.02, -td * 0.5 + 0.02],
+          [tw * 0.5 - 0.02, -td * 0.5 + 0.02],
+          [-tw * 0.5 + 0.02, td * 0.5 - 0.02],
+          [tw * 0.5 - 0.02, td * 0.5 - 0.02],
+        ];
+        for (const [lx, lz] of poleLocals) {
+          const px = tx + lx * cosY + lz * sinY;
+          const pz = tz - lx * sinY + lz * cosY;
+          const poleTight = Math.hypot(wx - px, wz - pz) - 0.085;
+          shadow = Math.max(shadow, softShadowFactor(poleTight, 0.05) * 0.90);
+          const poleSoft = Math.hypot(wx - px, wz - pz) - 0.19;
+          shadow = Math.max(shadow, softShadowFactor(poleSoft, 0.11) * 0.54);
+        }
+        // 6c. Leaning expedition shovel blade contact shadow where spade meets the sand
+        const shvLx = tw * 0.5 + 0.15;
+        const shvLz = td * 0.5 - 0.82;
+        const shvX = tx + shvLx * cosY + shvLz * sinY;
+        const shvZ = tz - shvLx * sinY + shvLz * cosY;
+        const shvContact = Math.hypot(wx - shvX, wz - shvZ) - 0.10;
+        shadow = Math.max(shadow, softShadowFactor(shvContact, 0.065) * 0.86);
+        const shvCast = sdSegment2D(wx, wz, shvX, shvZ, shvX + shDirX * 0.42, shvZ + shDirZ * 0.42) - 0.045;
+        shadow = Math.max(shadow, softShadowFactor(shvCast, 0.055) * 0.62);
       }
 
       // 7. Worked camp sand: continuous trampled footpath corridors, boot prints, and work scuffs between tent, crates, and map table

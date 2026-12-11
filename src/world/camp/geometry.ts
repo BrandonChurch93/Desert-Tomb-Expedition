@@ -303,6 +303,123 @@ export function buildDesertSandGeometry(
       }
     }
   }
+
+  // Helper: seamless elliptical wind-banked sand collar/drift with vertex-color contact AO merged into terrain (0 extra draw calls)
+  const addSandBank = (
+    px: number,
+    pz: number,
+    radiusX: number,
+    radiusZ: number,
+    peakHeight: number,
+    yawRad: number,
+    sunShade = 0.92,
+    segs = 6,
+  ): void => {
+    const cosY = Math.cos(yawRad);
+    const sinY = Math.sin(yawRad);
+    const bank = new THREE.PlaneGeometry(radiusX * 2, radiusZ * 2, segs, segs);
+    bank.rotateX(-Math.PI / 2);
+    const bp = bank.attributes.position as THREE.BufferAttribute;
+    const bUv = bank.attributes.uv as THREE.BufferAttribute;
+    const bCol = new Float32Array(bp.count * 3);
+    const baseY = CAMP_BOUNDS.floorLevel + evalSandHeightOffset(px, pz) - 0.004;
+    for (let i = 0; i < bp.count; i++) {
+      const mx = bp.getX(i);
+      const mz = bp.getZ(i);
+      const ang = Math.atan2(mz / radiusZ, mx / radiusX);
+      const drift = 1.0 + 0.14 * Math.sin(ang * 2.0 + px * 2.3 + pz * 1.7);
+      const r = Math.min(1.0, Math.hypot(mx / (radiusX * drift), mz / (radiusZ * drift)));
+      const bell = (1 - r * r) * (1 - r * r);
+      const wx = px + mx * cosY + mz * sinY;
+      const wz = pz - mx * sinY + mz * cosY;
+      // Follow local sand slope so outer skirts tuck cleanly -0.006 m beneath the sand plane
+      const slopeDelta = evalSandHeightOffset(wx, wz) - evalSandHeightOffset(px, pz);
+      const my = slopeDelta + bell * peakHeight - (1 - bell) * 0.006;
+      bp.setXYZ(i, mx, my, mz);
+      bUv.setXY(i, (wx - (cx - sx * 0.5)) / sx, (wz - (cz - sz * 0.5)) / sz);
+      // Warm contact-AO + shadow-side shading so banked sand never pops unshadowed above groundShadowMesh
+      const s = sunShade * (1.0 - bell * 0.22);
+      bCol[i * 3] = Math.min(1, s * 1.02);
+      bCol[i * 3 + 1] = Math.min(1, s * 0.96);
+      bCol[i * 3 + 2] = Math.min(1, s * 0.89);
+    }
+    bank.setAttribute('color', new THREE.BufferAttribute(bCol, 3));
+    bank.computeVertexNormals();
+    sandParts.push({
+      geometry: bank,
+      matrix: makeTransform(px, baseY, pz, 0, yawRad, 0),
+    });
+  };
+
+  // Sand banking around sunlit tent corner poles (guy-rope stakes already banked above; interior/shadowed poles stay flush beneath groundShadowMesh)
+  {
+    const [tx, , tz] = CAMP_TENT.centre;
+    const [tw, , td] = CAMP_TENT.size;
+    const tYaw = CAMP_TENT.turnYDeg * DEG2RAD;
+    const cosY = Math.cos(tYaw);
+    const sinY = Math.sin(tYaw);
+    const tentPoleLocals: readonly (readonly [number, number, number, number, number])[] = [
+      // [lx, lz, radius, peakHeight, sunShade]
+      [tw * 0.5 - 0.02, -td * 0.5 + 0.02, 0.18, 0.032, 0.94],
+      [tw * 0.5 - 0.02, td * 0.5 - 0.02, 0.18, 0.034, 0.95],
+      // Leaning expedition shovel blade sand heap
+      [tw * 0.5 + 0.15, td * 0.5 - 0.82, 0.15, 0.028, 0.94],
+    ];
+    for (const [lx, lz, rad, peak, shade] of tentPoleLocals) {
+      const px = tx + lx * cosY + lz * sinY;
+      const pz = tz - lx * sinY + lz * cosY;
+      addSandBank(px, pz, rad, rad, peak, tYaw, shade, 6);
+    }
+  }
+
+  // Sand collars banked around the map table's sunlit right-end X-trestle feet (shadow-side feet grounded cleanly by groundShadowMesh)
+  {
+    const [mx, , mz] = CAMP_MAP_TABLE.centre;
+    const [mw, , md] = CAMP_MAP_TABLE.size;
+    const mYaw = CAMP_MAP_TABLE.turnYDeg * DEG2RAD;
+    const cosY = Math.cos(mYaw);
+    const sinY = Math.sin(mYaw);
+    for (const footSign of [-1, 1]) {
+      const lx = mw * 0.29 + footSign * 0.17;
+      const px = mx + lx * cosY;
+      const pz = mz - lx * sinY;
+      addSandBank(px, pz, 0.11, md * 0.30, 0.022, mYaw, 0.88, 6);
+    }
+  }
+
+  // Wind-drifted sand banking hugging the sunlit windward outer lower planks of the open crate & closed crates
+  {
+    const crateSpecs: readonly BoxSolidSpec[] = [CAMP_OPEN_CRATE, ...CAMP_CLOSED_CRATES];
+    const shDirX = -0.82;
+    const shDirZ = 0.57;
+    for (const crate of crateSpecs) {
+      const [bx, , bz] = crate.centre;
+      const [bw, , bd] = crate.size;
+      const bYaw = crate.turnYDeg * DEG2RAD;
+      const cosY = Math.cos(bYaw);
+      const sinY = Math.sin(bYaw);
+      const isOpen = crate.id === CAMP_OPEN_CRATE.id;
+      const peak = isOpen ? 0.030 : 0.036;
+      const sideDrifts: readonly (readonly [number, number, number, number])[] = [
+        [0, bd * 0.5 + 0.04, bw * 0.50, 0.135],
+        [0, -(bd * 0.5 + 0.04), bw * 0.50, 0.135],
+        [bw * 0.5 + 0.04, 0, 0.135, bd * 0.52],
+        [-(bw * 0.5 + 0.04), 0, 0.135, bd * 0.52],
+      ];
+      for (const [lx, lz, rx, rz] of sideDrifts) {
+        const dx = lx * cosY + lz * sinY;
+        const dz = -lx * sinY + lz * cosY;
+        const len = Math.hypot(dx, dz) || 1;
+        const shadowDot = (dx * shDirX + dz * shDirZ) / len;
+        // Only raise 3D sand drifts on sunlit/grazing sides so shadow-side groundShadowMesh never clips a mound
+        if (shadowDot > 0.10) continue;
+        const px = bx + dx;
+        const pz = bz + dz;
+        const shade = shadowDot > -0.25 ? 0.84 : 0.96;
+        addSandBank(px, pz, rx, rz, peak, bYaw, shade, 6);
+      }
+    }
+  }
   const sand = mergeGeometryParts(sandParts);
 
   // Projected sunset ground shadow + contact AO mesh conforming to the sand surface across CAMP_SHADOW_BOUNDS
