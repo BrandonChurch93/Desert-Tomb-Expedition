@@ -381,18 +381,20 @@ export function buildPillarsGeometry(
     matrix: makeTransform(-5.25, 1.0, -40.5),
   });
 
-  // Right wall split around Treasury doorway (opening z ∈ [-40.35, -39.15], y ∈ [-3.5, -1.5])
+  // Right wall split around Treasury doorway (opening z ∈ [-40.35, -39.15], y ∈ [-3.5, -1.5]).
+  // Pull east face back 4 cm (5.60 -> 5.56) so it never z-fights with treasury.glb's west wall at x = 5.60;
+  // Hall-of-Pillars inner face stays at x = 5.00 unchanged.
   wallParts.push({
-    geometry: new THREE.BoxGeometry(0.6, 9.0, 11.15),
-    matrix: makeTransform(5.3, 1.0, -33.575),
+    geometry: new THREE.BoxGeometry(0.56, 9.0, 11.15),
+    matrix: makeTransform(5.28, 1.0, -33.575),
   });
   wallParts.push({
-    geometry: new THREE.BoxGeometry(0.6, 7.0, 1.2),
-    matrix: makeTransform(5.3, 2.0, -39.75),
+    geometry: new THREE.BoxGeometry(0.56, 7.0, 1.2),
+    matrix: makeTransform(5.28, 2.0, -39.75),
   });
   wallParts.push({
-    geometry: new THREE.BoxGeometry(0.6, 9.0, 12.65),
-    matrix: makeTransform(5.3, 1.0, -46.675),
+    geometry: new THREE.BoxGeometry(0.56, 9.0, 12.65),
+    matrix: makeTransform(5.28, 1.0, -46.675),
   });
 
   // Far wall split around Bridge doorway (opening x ∈ [-1.4, 1.4], y ∈ [-3.5, 1.4])
