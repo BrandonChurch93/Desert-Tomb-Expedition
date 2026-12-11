@@ -567,8 +567,8 @@ export class ScorpionRig {
     // Packed into a single merged vertex-colored mesh (1 draw call, <= 35 budget) using a
     // 256x128 two-tile alpha atlas: left tile [0..0.5] = grounded body/leg shadow,
     // right tile [0.5..1] = soft billowing desert sand dust puff.
-    const atlasW = 128;
-    const atlasH = 64;
+    const atlasW = 256;
+    const atlasH = 128;
     const atlasData = new Uint8Array(atlasW * atlasH * 4);
     const dustHash = (ix: number, iy: number): number => {
       const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
@@ -607,11 +607,11 @@ export class ScorpionRig {
           const nx = (x / (atlasH - 1)) * 2 - 1;
           const localX = nx * shadowHalfW;
           const localZ = -ny * shadowHalfD;
-          // Soft, wide under-belly & pincer-overhang ambient wash (deliberately gentle so feet dominate)
-          const bodyR2 = (localX / 1.55) ** 2 + ((localZ - 0.04) / 1.38) ** 2;
-          const clawR2 = (localX / 2.25) ** 2 + ((localZ - 1.35) / 0.78) ** 2;
-          const bodyA = Math.exp(-bodyR2 * 1.35) * 0.26;
-          const clawA = Math.exp(-clawR2 * 1.90) * 0.16;
+          // Soft, grounded under-belly & pincer-overhang ambient shadow + 8 crisp foot-tip AO pools
+          const bodyR2 = (localX / 1.62) ** 2 + ((localZ - 0.06) / 1.42) ** 2;
+          const clawR2 = (localX / 2.28) ** 2 + ((localZ - 1.38) / 0.82) ** 2;
+          const bodyA = Math.exp(-bodyR2 * 1.30) * 0.42;
+          const clawA = Math.exp(-clawR2 * 1.80) * 0.24;
           // 8 crisp dark foot-tip ground-contact AO pools + leg-cast shadow bands linking each
           // planted tarsus inward toward its hip so every leg visibly grounds on the stone/sand.
           let footA = 0;
@@ -624,10 +624,10 @@ export class ScorpionRig {
             const fz = restFootZ[i];
             const dx = absX - fx;
             const dz = localZ - fz;
-            // Strong dark contact pool centered on the planted tarsus tip (wide enough to read cleanly at grazing camera angles)
-            const tipCore = Math.exp(-((dx / 0.34) ** 2 + (dz / 0.30) ** 2) * 1.45) * 0.96;
-            // Subtle outer AO ring around the foot tip pressing into the sand/stone
-            const tipHalo = Math.exp(-((dx / 0.56) ** 2 + (dz / 0.46) ** 2) * 1.4) * 0.36;
+            // Soft-edged dark contact pool centered on the planted tarsus tip (smooth, clearly legible at walking height)
+            const tipCore = Math.exp(-((dx / 0.34) ** 2 + (dz / 0.30) ** 2) * 1.65) * 0.86;
+            // Broad outer AO feather around the foot tip pressing into the sand/stone
+            const tipHalo = Math.exp(-((dx / 0.62) ** 2 + (dz / 0.50) ** 2) * 1.45) * 0.38;
             footA = Math.max(footA, tipCore + tipHalo);
             // Distance from (absX, localZ) to leg segment (hx, hz) -> (fx, fz), strongest near foot (t -> 1)
             const vx = fx - hx;
@@ -637,50 +637,55 @@ export class ScorpionRig {
             const px = hx + vx * tProj;
             const pz = hz + vz * tProj;
             const dPerp2 = (absX - px) ** 2 + (localZ - pz) ** 2;
-            const halfWidth = 0.24 + 0.14 * (1 - tProj);
-            const groundWeight = 0.18 + 0.36 * tProj * tProj;
+            const halfWidth = 0.26 + 0.15 * (1 - tProj);
+            const groundWeight = 0.26 + 0.46 * tProj * tProj;
             legBandA = Math.max(legBandA, Math.exp(-dPerp2 / (halfWidth * halfWidth)) * groundWeight);
           }
           // Full 100% shadow strength across all 8 feet; smooth fade only in the outer 8% border
           const edgeFade = Math.min(1, Math.max(0, (1 - Math.max(Math.abs(nx), Math.abs(ny))) * 12));
-          const alpha = Math.min(0.98, (bodyA + clawA + Math.max(footA, legBandA)) * edgeFade);
+          const alpha = Math.min(0.99, (bodyA + clawA + Math.max(footA, legBandA)) * edgeFade);
           atlasData[idx] = 255;
           atlasData[idx + 1] = 255;
           atlasData[idx + 2] = 255;
           atlasData[idx + 3] = Math.round(alpha * 255);
         } else {
-          // Right half: sculpted billowing warm desert peach-sand cumulus puff (SR3 09)
-          // Smooth 7-lobe swirling cloud silhouette with sunlit creamy-peach crests and warm terracotta-sand
-          // shadowed undersides, fading cleanly to zero before every quad border (zero blocky pixel flecks).
+          // Right half: sculpted billowing warm amber-tan desert sand cumulus puff (SR3 09)
+          // High-contrast volumetric shading: shaded warm sienna-amber bellies & swirling crevices
+          // contrasting against sunlit golden-tan billowing crests so puffs read clearly over bright sand.
           const nx = ((x - atlasH) / (atlasH - 1)) * 2 - 1;
           const r2 = nx * nx + ny * ny;
-          const turb = dustFbm(nx * 4.4 + 4.5, ny * 4.4 + 2.1);
-          const fine = dustNoise(nx * 11.5 + 11.3, ny * 11.5 + 7.9);
-          const detail = turb * 0.78 + fine * 0.22;
-          // 7 overlapping billowing cumulus lobes clustered low near the floor with turbulent puffs rising up
-          const lobe1 = Math.exp(-((nx + 0.42) ** 2 * 5.6 + (ny + 0.20) ** 2 * 5.6));
-          const lobe2 = Math.exp(-((nx - 0.40) ** 2 * 5.8 + (ny + 0.16) ** 2 * 5.8));
-          const lobe3 = Math.exp(-((nx + 0.02) ** 2 * 3.8 + (ny + 0.24) ** 2 * 4.4));
-          const lobe4 = Math.exp(-((nx - 0.22) ** 2 * 6.8 + (ny - 0.10) ** 2 * 6.2));
-          const lobe5 = Math.exp(-((nx + 0.24) ** 2 * 7.0 + (ny - 0.08) ** 2 * 6.4));
-          const lobe6 = Math.exp(-((nx + 0.56) ** 2 * 8.2 + (ny + 0.26) ** 2 * 7.8));
-          const lobe7 = Math.exp(-((nx - 0.54) ** 2 * 8.0 + (ny + 0.24) ** 2 * 7.6));
-          const baseCloud = 0.74 * lobe3 + 0.56 * lobe1 + 0.54 * lobe2 + 0.48 * lobe4 + 0.46 * lobe5 + 0.34 * lobe6 + 0.34 * lobe7;
-          const sculpted = Math.max(0, baseCloud * (0.45 + 1.05 * (detail ** 1.15)) - 0.05);
-          const edgeMask = Math.max(0, 1 - r2) ** 1.35 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 6);
-          const alpha = clamp(sculpted * 1.48 * edgeMask, 0, 0.90);
-          // High-relief warm desert sand-cloud volumetric shading:
-          // warm sienna-sand shadowed cloud bellies -> bright sunlit cream-peach cumulus crests
-          // so the billowing puffs read with unmistakable 3D cloud volume against both bright tiles & dark plinths.
-          const lit = clamp(0.18 + (ny + 0.30) * 0.62 + (detail - 0.45) * 0.72 + (lobe4 + lobe5) * 0.24, 0.08, 1.0);
-          atlasData[idx] = Math.round(120 + 135 * lit);
-          atlasData[idx + 1] = Math.round(78 + 154 * lit);
-          atlasData[idx + 2] = Math.round(45 + 148 * lit);
+          const turb = dustFbm(nx * 4.6 + 4.5, ny * 4.6 + 2.1);
+          const fine = dustNoise(nx * 12.5 + 11.3, ny * 12.5 + 7.9);
+          const detail = turb * 0.74 + fine * 0.26;
+          // 7 overlapping billowing cumulus lobes anchored low at the floor with turbulent crests rising up
+          const lobe1 = Math.exp(-((nx + 0.44) ** 2 * 5.2 + (ny + 0.22) ** 2 * 5.2));
+          const lobe2 = Math.exp(-((nx - 0.42) ** 2 * 5.4 + (ny + 0.18) ** 2 * 5.4));
+          const lobe3 = Math.exp(-((nx + 0.02) ** 2 * 3.4 + (ny + 0.26) ** 2 * 4.0));
+          const lobe4 = Math.exp(-((nx - 0.24) ** 2 * 6.0 + (ny - 0.14) ** 2 * 5.6));
+          const lobe5 = Math.exp(-((nx + 0.26) ** 2 * 6.2 + (ny - 0.12) ** 2 * 5.8));
+          const lobe6 = Math.exp(-((nx + 0.58) ** 2 * 7.6 + (ny + 0.28) ** 2 * 7.2));
+          const lobe7 = Math.exp(-((nx - 0.56) ** 2 * 7.4 + (ny + 0.26) ** 2 * 7.0));
+          const baseCloud = 0.80 * lobe3 + 0.62 * lobe1 + 0.60 * lobe2 + 0.54 * lobe4 + 0.52 * lobe5 + 0.38 * lobe6 + 0.38 * lobe7;
+          const sculpted = Math.max(0, baseCloud * (0.48 + 1.08 * (detail ** 1.12)) - 0.04);
+          const edgeMask = Math.max(0, 1 - r2) ** 1.25 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 6);
+          // Kicked-up dark sand specks near the billowing rim (SR3 09)
+          const speckBand = Math.exp(-(((Math.sqrt(r2) - 0.64) / 0.16) ** 2)) * (ny > -0.35 ? 1 : 0);
+          const speck = speckBand > 0.25 && dustNoise(nx * 24.0 + 3.1, ny * 24.0 + 9.7) > 0.84 ? 0.72 : 0;
+          const alpha = clamp(Math.max(sculpted * 1.65 * edgeMask, speck * edgeMask), 0, 0.94);
+          // Rich amber-ochre shaded bellies (118, 76, 38) -> sunlit golden-tan crests (238, 190, 126) in sRGB
+          const lit = clamp(0.16 + (ny + 0.26) * 0.56 + (detail - 0.48) * 0.80 + (lobe4 + lobe5) * 0.20, 0.04, 1.0);
+          const isSpeck = speck > 0.1 && sculpted * 1.65 < 0.25;
+          atlasData[idx] = isSpeck ? 82 : Math.round(118 + 120 * lit);
+          atlasData[idx + 1] = isSpeck ? 54 : Math.round(76 + 114 * lit);
+          atlasData[idx + 2] = isSpeck ? 30 : Math.round(38 + 88 * lit);
           atlasData[idx + 3] = Math.round(alpha * 255);
         }
       }
     }
     const shadowTex = new THREE.DataTexture(atlasData, atlasW, atlasH, THREE.RGBAFormat);
+    shadowTex.magFilter = THREE.LinearFilter;
+    shadowTex.minFilter = THREE.LinearFilter;
+    shadowTex.colorSpace = THREE.SRGBColorSpace;
     shadowTex.needsUpdate = true;
 
     const fxPositions: number[] = [];
@@ -728,18 +733,54 @@ export class ScorpionRig {
       fxIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
     };
 
-    // 7a. Grounded multi-point contact shadow spanning all 8 planted foot tips + leg-cast shadow bands + soft under-belly ambient
-    pushFxQuad(0, 0, 0, shadowW, shadowD, -Math.PI / 2, 0, 0.004, 0.496, 0.018, 0.012, 0.008);
+    // 7a. Grounded multi-point contact shadow contoured over the flanking gallery sand drifts:
+    // flat at y=+0.010 across the central paving tiles (|x| <= 1.70 m) and sloping smoothly
+    // up to y=+0.125 at |x|=2.50 m so all 8 planted foot-tip AO pools (|x|=1.98..2.24 m) sit
+    // cleanly ON TOP of the raised sand drift mesh instead of buried beneath it.
+    const pushContouredShadowStrip = (
+      x0: number,
+      y0: number,
+      u0: number,
+      x1: number,
+      y1: number,
+      u1: number,
+    ): void => {
+      const base = fxPositions.length / 3;
+      const hd = shadowHalfD;
+      const verts: [number, number, number, number, number][] = [
+        [x0, y0, hd, u0, 0],
+        [x1, y1, hd, u1, 0],
+        [x1, y1, -hd, u1, 1],
+        [x0, y0, -hd, u0, 1],
+      ];
+      for (const [vx, vy, vz, u, v] of verts) {
+        fxPositions.push(vx, vy, vz);
+        fxNormals.push(0, 1, 0);
+        fxUvs.push(u, v);
+        fxColors.push(0.022, 0.014, 0.008);
+      }
+      fxIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    };
+    const uMin = 0.004;
+    const uMax = 0.496;
+    const uForX = (xVal: number): number => uMin + ((xVal + shadowHalfW) / shadowW) * (uMax - uMin);
+    const wingX = 2.08;
+    const flatY = 0.010;
+    const outerY = 0.080;
+    pushContouredShadowStrip(-shadowHalfW, outerY, uMin, -wingX, flatY, uForX(-wingX));
+    pushContouredShadowStrip(-wingX, flatY, uForX(-wingX), wingX, flatY, uForX(wingX));
+    pushContouredShadowStrip(wingX, flatY, uForX(wingX), shadowHalfW, outerY, uMax);
 
-    // 7b. Sculpted warm desert-sand billowing puffs flanking outside/behind planted foot tips (7 compact FrontSide quads total, ZERO leg/contact-shadow wash)
+    // 7b. Sculpted billowing amber-tan sand puffs erupting around the planted feet (SR3 09)
+    // 6 compact FrontSide quads (3 per side), lifted cleanly above the sand slope, zero added draw calls.
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
-      // Floor-hugging textured sand-kick puff flanking outside front foot F0 (keeps F0's dark contact shadow crisp)
-      pushFxQuad(s * 2.38, 0.012, 1.22, 0.88, 0.74, -Math.PI / 2, 0, 0.506, 0.994, 0.96, 0.85, 0.70);
-      // Outer front-foot billowing cumulus puff erupting outward beside F0 (x=2.66 clears F0 & F1 completely, inside 3.4m plinth)
-      pushFxQuad(s * 2.66, 0.28, 1.02, 0.84, 0.50, 0, 0, 0.506, 0.994, 0.98, 0.88, 0.74);
-      // Rear billowing sand-dust plume strictly behind all 8 legs (z=-1.28 < -1.06, inside aisle, ZERO leg/plinth overlap)
-      pushFxQuad(s * 1.92, 0.34, -1.28, 1.12, 0.58, 0, 0, 0.506, 0.994, 0.96, 0.86, 0.72);
+      // Front-foot erupting sand puff flanking F0 (billowing outward & upward from the planted tarsus)
+      pushFxQuad(s * 2.18, 0.34, 1.18, 1.18, 0.68, 0, s * -0.18, 0.506, 0.994, 1.0, 0.92, 0.80);
+      // Mid-foot billowing cumulus cloud bridging F1 & F2
+      pushFxQuad(s * 2.34, 0.36, 0.36, 1.20, 0.66, 0, s * -0.12, 0.506, 0.994, 0.98, 0.90, 0.78);
+      // Rear-foot trailing sand-dust plume grounding F2/F3
+      pushFxQuad(s * 1.98, 0.32, -0.82, 1.12, 0.58, 0, 0, 0.506, 0.994, 0.96, 0.88, 0.76);
     }
 
     const shadowGeo = new THREE.BufferGeometry();
@@ -754,16 +795,18 @@ export class ScorpionRig {
       map: shadowTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.90,
+      opacity: 0.94,
       depthWrite: false,
       side: THREE.FrontSide,
       polygonOffset: true,
-      polygonOffsetFactor: -1,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
     });
     this.contactShadow = new THREE.Mesh(shadowGeo, shadowMat);
     markHeroPart(this.contactShadow, 'scorpion_contact_shadow');
     this.contactShadow.userData.scorpionFx = true;
-    this.contactShadow.renderOrder = 1;
+    // Draw AFTER gallery flanking sand drifts (arch_sand uses renderOrder = 2) so foot-tip shadows & puffs stay crisp
+    this.contactShadow.renderOrder = 3;
     this.root.add(this.contactShadow);
     this.disposables.push(shadowTex, shadowGeo, shadowMat);
 
