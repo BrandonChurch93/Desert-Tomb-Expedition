@@ -135,12 +135,18 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       vec3 pn = vFrontWorldNormal;
       vec2 pp = vec2(wx * 1.9 + wz * 2.2, wy * 5.1);
       float nPylonBed = frontStoneNoise(pp);
-      float bedCrack = smoothstep(0.26, 0.06, nPylonBed) * 0.28;
-      float innerCornerAO = smoothstep(2.55, 2.05, abs(wx)) * smoothstep(0.95, 0.25, wz) * 0.20;
-      float batterLit = clamp(pn.y * 0.35 + pn.z * 0.30, 0.0, 1.0) * 0.10;
-      float pylonRelief = (1.0 - bedCrack) * (1.0 - innerCornerAO)
-                        * (0.96 + (nPylonBed - 0.5) * 0.28 + grainA * 0.09 + batterLit);
-      stoneMod *= mix(1.0, clamp(pylonRelief, 0.44, 1.16), pylonMask);
+      // Rock-cut horizontal sandstone bedding ledges + raking-sun upper lip catchlights
+      float bedPhase = fract(wy * 1.85 + nPylonBed * 0.34 + wx * 0.05) - 0.5;
+      float strataGroove = smoothstep(0.37, 0.485, abs(bedPhase)) * 0.24;
+      float strataLip = smoothstep(0.10, 0.38, -bedPhase) * 0.10;
+      float vertFissure = smoothstep(0.465, 0.497, abs(fract(wx * 1.15 + nPylonBed * 0.28) - 0.5)) * 0.12;
+      float bedCrack = smoothstep(0.24, 0.05, nPylonBed) * 0.24 + strataGroove + vertFissure;
+      float innerCornerAO = smoothstep(2.58, 2.04, abs(wx)) * smoothstep(1.05, 0.22, wz) * 0.24;
+      float outerWallAO = smoothstep(2.90, 3.62, abs(wx)) * 0.34;
+      float batterLit = clamp(pn.y * 0.38 + pn.z * 0.30, 0.0, 1.0) * 0.10 + strataLip;
+      float pylonRelief = max(0.38, 1.0 - bedCrack) * (1.0 - innerCornerAO) * (1.0 - outerWallAO)
+                        * (0.95 + (nPylonBed - 0.5) * 0.28 + grainA * 0.10 + batterLit);
+      stoneMod *= mix(1.0, clamp(pylonRelief, 0.38, 1.18), pylonMask);
     }
     if (wy > 3.12 && abs(wx) < 2.52) {
       if (wy < 4.35) {
@@ -181,9 +187,17 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
           stoneMod *= mix(1.0, clamp(corniceShade, 0.34, 1.20), corniceMask);
         }
       } else {
-        float upperCliffMask = smoothstep(4.35, 4.65, wy);
-        float strataCrack = smoothstep(0.80, 0.98, abs(sin(wy * 3.8 + wx * 0.45)));
-        stoneMod *= 1.0 - upperCliffMask * strataCrack * 0.22;
+        // Rock-cut upper sandstone cliff face above the carved cavetto cornice (y >= 4.35):
+        // Broad geological horizontal bedding shelves, weathered vertical fractures, and cornice-base recess AO.
+        float upperCliffMask = smoothstep(4.30, 4.52, wy);
+        float geoWarp = sin(wx * 1.05 + wy * 0.35) * 0.08 + cos(wx * 2.3 - wy * 0.6) * 0.03;
+        float cBed = fract(wy * 1.55 + wx * 0.05 + geoWarp) - 0.5;
+        float cLedgeDark = smoothstep(0.36, 0.485, abs(cBed)) * 0.28;
+        float cLedgeLit = smoothstep(0.08, 0.36, -cBed) * 0.11;
+        float cCrack = smoothstep(0.465, 0.496, abs(fract(wx * 0.88 + geoWarp * 1.4) - 0.5)) * 0.18;
+        float crownRecess = smoothstep(4.68, 4.32, wy) * 0.24;
+        float cliffShade = (1.0 - cLedgeDark - cCrack - crownRecess) * (0.95 + cLedgeLit + grainA * 0.08);
+        stoneMod *= mix(1.0, clamp(cliffShade, 0.44, 1.16), upperCliffMask);
       }
     }
   }`
