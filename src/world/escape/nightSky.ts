@@ -82,60 +82,115 @@ function mulberry32(seed: number): () => number {
  * `depthTest: true, depthWrite: false, renderOrder: 890` so pixels occluded by
  * terrain/mesas are rejected by depth test.
  */
+/**
+ * Creates a banding-free pre-baked midnight sky + soft diagonal Milky Way dome.
+ * Evaluates the exact analytic midnight sky + Milky Way formula once into a
+ * 1024x256 DataTexture (1 MB, works in Node & browser) on a MeshBasicMaterial
+ * (`toneMapped: false`, `depthTest: true`, `depthWrite: false`, `renderOrder: 890`),
+ * eliminating ~200k per-pixel transcendental shader evaluations per frame.
+ */
 export function createNightSkyDome(): THREE.Mesh {
-  const geo = new THREE.SphereGeometry(190, 24, 16);
-  const mat = new THREE.ShaderMaterial({
+  const thetaMax = Math.PI * 0.56;
+  const geo = new THREE.SphereGeometry(190, 20, 10, 0, Math.PI * 2, 0, thetaMax);
+
+  const W = 1024;
+  const H = 256;
+  const data = new Uint8Array(W * H * 4);
+  const mwNx = 0.6777965, mwNy = -0.6458061, mwNz = -0.3518944;
+  const mwAx = -0.5255025, mwAy = -0.7607274, mwAz = 0.3843675;
+  const smoothstep = (e0: number, e1: number, x: number): number => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+  const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+  for (let iy = 0; iy < H; iy++) {
+    const uvY = (iy + 0.5) / H;
+    const v = 1 - uvY;
+    const theta = v * thetaMax;
+    const sinT = Math.sin(theta);
+    const dy = Math.cos(theta);
+    const h = Math.max(0, Math.min(1, dy));
+    const sMid = smoothstep(0.0, 0.24, h);
+    const sZen = smoothstep(0.20, 0.78, h);
+    const baseR = lerp(lerp(0.058, 0.018, sMid), 0.008, sZen);
+    const baseG = lerp(lerp(0.108, 0.045, sMid), 0.018, sZen);
+    const baseB = lerp(lerp(0.215, 0.115, sMid), 0.050, sZen);
+    const sBandH = smoothstep(0.015, 0.12, h);
+    const sHaloH = smoothstep(0.01, 0.10, h);
+    const sDustH = smoothstep(0.03, 0.14, h);
+
+    for (let ix = 0; ix < W; ix++) {
+      const phi = ((ix + 0.5) / W) * Math.PI * 2;
+      const dx = -Math.cos(phi) * sinT;
+      const dz = Math.sin(phi) * sinT;
+
+      let r = baseR;
+      let g = baseG;
+      let b = baseB;
+
+      const distBand = Math.abs(dx * mwNx + dy * mwNy + dz * mwNz);
+      const db2 = distBand * distBand;
+      const halo = Math.exp(-db2 * 11.0) * sHaloH;
+      r += 0.18 * halo * 0.22;
+      g += 0.27 * halo * 0.22;
+      b += 0.48 * halo * 0.22;
+
+      const band = Math.exp(-db2 * 42.0) * sBandH;
+      const along = dx * mwAx + dy * mwAy + dz * mwAz;
+      const cloud = 0.58 + 0.42 * Math.sin(along * 15.0 + dx * 9.0) * Math.cos(along * 8.5 - dz * 7.0);
+      const knot = 0.65 + 0.35 * Math.cos(along * 26.0 - dy * 14.0);
+      const aShift = along + 0.08;
+      const core = Math.exp(-aShift * aShift * 14.0);
+      const wMix = core * 0.68;
+      const mult = band * cloud * knot * 0.78;
+      r += lerp(0.18, 0.42, wMix) * mult;
+      g += lerp(0.27, 0.31, wMix) * mult;
+      b += lerp(0.48, 0.26, wMix) * mult;
+
+      const dOff = distBand - 0.018;
+      const dust = Math.exp(-dOff * dOff * 520.0) * (0.45 + 0.55 * core) * sDustH;
+      const dustKeep = 1.0 - 0.44 * dust;
+      r *= dustKeep;
+      g *= dustKeep;
+      b *= dustKeep;
+
+      // Deterministic triangular dither to eliminate 8-bit sky banding
+      const hVal = Math.sin(ix * 12.9898 + iy * 78.233) * 43758.5453;
+      const dither = (hVal - Math.floor(hVal) - 0.5) / 255.0;
+
+      // Store sRGB-encoded bytes with SRGBColorSpace so dark sky gradients keep
+      // full float-equivalent precision and match the analytic formula to <= 1/255.
+      const toSrgbByte = (lin: number): number => {
+        const c = Math.max(0, Math.min(1, lin));
+        const s = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+        return Math.max(0, Math.min(255, Math.round(s * 255)));
+      };
+
+      const off = (iy * W + ix) * 4;
+      data[off]     = toSrgbByte(r + dither);
+      data[off + 1] = toSrgbByte(g + dither);
+      data[off + 2] = toSrgbByte(b + dither);
+      data[off + 3] = 255;
+    }
+  }
+
+  const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
     side: THREE.BackSide,
     depthWrite: false,
     depthTest: true,
     fog: false,
-    vertexShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        vDir = normalize(position);
-        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-        gl_Position = projectionMatrix * mvPosition;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        vec3 d = normalize(vDir);
-        float h = clamp(d.y, 0.0, 1.0);
-
-        // Deep midnight zenith -> indigo mid-sky -> cool slate-blue horizon
-        vec3 horizonCol = vec3(0.058, 0.108, 0.215);
-        vec3 midCol     = vec3(0.018, 0.045, 0.115);
-        vec3 zenithCol  = vec3(0.008, 0.018, 0.050);
-        vec3 col = mix(horizonCol, midCol, smoothstep(0.0, 0.24, h));
-        col = mix(col, zenithCol, smoothstep(0.20, 0.78, h));
-
-        // Rich diagonal Milky Way arc crossing s13b's sky (upper-center to lower-right)
-        vec3 mwNormal = normalize(vec3(0.678, -0.646, -0.352));
-        float distBand = abs(dot(d, mwNormal));
-        float band = exp(-distBand * distBand * 42.0) * smoothstep(0.015, 0.12, h);
-        float halo = exp(-distBand * distBand * 11.0) * smoothstep(0.01, 0.10, h);
-        // Modulate along the arc with cheap trig (zero loops) for luminous cloud knots
-        float along = dot(d, normalize(vec3(-0.525, -0.760, 0.384)));
-        float cloud = 0.58 + 0.42 * sin(along * 15.0 + d.x * 9.0) * cos(along * 8.5 - d.z * 7.0);
-        float knot = 0.65 + 0.35 * cos(along * 26.0 - d.y * 14.0);
-        float core = exp(-pow(along + 0.08, 2.0) * 14.0);
-        vec3 mwCool = vec3(0.18, 0.27, 0.48);
-        vec3 mwWarm = vec3(0.42, 0.31, 0.26);
-        col += mwCool * halo * 0.22;
-        col += mix(mwCool, mwWarm, core * 0.68) * band * cloud * knot * 0.78;
-
-        // Crisp dark dust rift down the Milky Way core
-        float dust = exp(-pow(distBand - 0.018, 2.0) * 520.0) * (0.45 + 0.55 * core) * smoothstep(0.03, 0.14, h);
-        col *= (1.0 - 0.44 * dust);
-
-        // 1-bit triangular screen-space dither to eliminate 8-bit sky banding
-        float dither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-        col += dither / 255.0;
-
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `,
+    toneMapped: false,
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'escape_night_sky_dome';
@@ -229,10 +284,12 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
       varying vec3 vColor;
       void main() {
         vec2 p = gl_PointCoord - vec2(0.5);
-        float d = length(p);
-        if (d > 0.5) discard;
-        float core = exp(-d * d * 24.0);
-        float halo = exp(-d * d * 7.0) * 0.32;
+        float d2 = dot(p, p);
+        if (d2 > 0.25) discard;
+        float t = 1.0 - 4.0 * d2;
+        float t2 = t * t;
+        float core = t2 * t2 * t;
+        float halo = t2 * 0.32;
         gl_FragColor = vec4(vColor * (core + halo), 1.0);
       }
     `,
@@ -574,7 +631,9 @@ export class EscapeNightAtmosphereController {
     this.restore();
     if (this.skyDome) {
       this.skyDome.geometry.dispose();
-      (this.skyDome.material as THREE.Material).dispose();
+      const skyMat = this.skyDome.material as THREE.MeshBasicMaterial;
+      skyMat.map?.dispose();
+      skyMat.dispose();
       this.skyDome = null;
     }
     if (this.starfield) {

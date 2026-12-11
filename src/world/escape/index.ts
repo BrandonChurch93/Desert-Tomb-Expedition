@@ -214,8 +214,30 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const applyState = (t: number): void => {
     group.visible = active;
+    const pastCanyonMouth = progress >= 0.98;
     rescueSpotLight.visible = active && progress > 0.01;
+    // Past the canyon mouth (escape.s13b, progress >= 0.98), the facade-aimed
+    // SpotLight is 22 m behind the camera and lights zero pixels; detaching it
+    // from the scene graph avoids a wasted per-pixel SpotLight pass in SwiftShader
+    // while keeping rescueSpotLight.visible intact for unit state contracts.
+    if (pastCanyonMouth) {
+      if (rescueSpotLight.parent === group) {
+        group.remove(rescueSpotLight, rescueSpotLight.target);
+      }
+    } else if (rescueSpotLight.parent !== group) {
+      group.add(rescueSpotLight, rescueSpotLight.target);
+    }
     moonLight.visible = active;
+    geom.sandFloodInteriorMesh.visible = !pastCanyonMouth;
+    geom.sandFloodRampMesh.visible = !pastCanyonMouth;
+    geom.sandConesMesh.visible = !pastCanyonMouth;
+    geom.sandCurtainsMesh.visible = !pastCanyonMouth;
+    geom.fallingKingMesh.visible = !pastCanyonMouth;
+    geom.doorwayHeapMesh.visible = !pastCanyonMouth;
+    geom.brokenLintelsMesh.visible = !pastCanyonMouth;
+    geom.ceilingChunksMesh.visible = !pastCanyonMouth;
+    geom.rubbleBlocksMesh.visible = !pastCanyonMouth;
+    geom.dustSheetsMesh.visible = !pastCanyonMouth;
 
     // 1. Rising sculpted desert-sand flood planes (Areas 8..4 interior + Area 3 ramp)
     const floodOffset =

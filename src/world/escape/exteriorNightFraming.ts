@@ -545,6 +545,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   geometries.push(s13aCliffsMerged);
   const s13aCliffsMesh = new THREE.Mesh(s13aCliffsMerged, rockMat);
   s13aCliffsMesh.name = 'escape_night_canyon_s13a_cliffs';
+  s13aCliffsMesh.renderOrder = -10;
   group.add(s13aCliffsMesh);
 
   // -------------------------------------------------------------------------
@@ -598,6 +599,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   geometries.push(s13bCliffsMerged);
   const s13bCliffsMesh = new THREE.Mesh(s13bCliffsMerged, mouthRockMat);
   s13bCliffsMesh.name = 'escape_night_canyon_s13b_cliffs';
+  s13bCliffsMesh.renderOrder = -10;
   group.add(s13bCliffsMesh);
 
   group.add(s13bPivot);
