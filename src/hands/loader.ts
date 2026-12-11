@@ -135,11 +135,11 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Q3 Trial 2: warm sun-tanned expedition skin with micro-normal pores, varied roughness, and subtle grazing sheen (eliminates clay/plastic look)
-        color: new THREE.Color('#ccb5a0'),
+        // Q3 Trial 9: warm sun-tanned expedition skin with softened micro-normal pores and tamed daylight rim specular/sheen
+        color: new THREE.Color('#c2a48c'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.15, 1.15),
+        normalScale: new THREE.Vector2(0.72, 0.72),
         aoMap: orm,
         // Softened AO intensity preserves natural knuckle depth without dark-shadow pinching between curled fingertips
         aoMapIntensity: 0.42,
@@ -147,11 +147,11 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         roughness: 1.0,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.42,
-        envMapIntensity: 0.34,
-        sheen: 0.14,
-        sheenRoughness: 0.68,
-        sheenColor: new THREE.Color('#e0bfa8'),
+        specularIntensity: 0.22,
+        envMapIntensity: 0.22,
+        sheen: 0.04,
+        sheenRoughness: 0.78,
+        sheenColor: new THREE.Color('#c8a48c'),
       });
       // held beside the flame: keep ruled HANDS_UNDER_BASKET_SHARE (0.46) & knee (0.58); moderate chromaKeep (0.64) preserves natural skin tone under #ff9838
       applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.64);
@@ -209,6 +209,59 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
   return sharedMaterialPromise;
 }
 
+function smoothSkinNormals(geometry: THREE.BufferGeometry, passes = 2, blend = 0.45): void {
+  const nAttr = geometry.getAttribute('normal');
+  const idx = geometry.getIndex();
+  if (!nAttr || !idx) return;
+  const vCount = nAttr.count;
+  const arr = idx.array;
+  const adj: number[][] = Array.from({ length: vCount }, () => []);
+  for (let i = 0; i < arr.length; i += 3) {
+    const a = arr[i], b = arr[i + 1], c = arr[i + 2];
+    adj[a].push(b, c);
+    adj[b].push(a, c);
+    adj[c].push(a, b);
+  }
+  const cur = new Float32Array(vCount * 3);
+  const nxt = new Float32Array(vCount * 3);
+  for (let i = 0; i < vCount; i++) {
+    cur[i * 3] = nAttr.getX(i);
+    cur[i * 3 + 1] = nAttr.getY(i);
+    cur[i * 3 + 2] = nAttr.getZ(i);
+  }
+  for (let p = 0; p < passes; p++) {
+    for (let i = 0; i < vCount; i++) {
+      const nb = adj[i];
+      if (nb.length === 0) {
+        nxt[i * 3] = cur[i * 3];
+        nxt[i * 3 + 1] = cur[i * 3 + 1];
+        nxt[i * 3 + 2] = cur[i * 3 + 2];
+        continue;
+      }
+      let sx = 0, sy = 0, sz = 0;
+      for (let j = 0; j < nb.length; j++) {
+        const k = nb[j] * 3;
+        sx += cur[k];
+        sy += cur[k + 1];
+        sz += cur[k + 2];
+      }
+      const inv = 1 / nb.length;
+      let nx = cur[i * 3] * (1 - blend) + sx * inv * blend;
+      let ny = cur[i * 3 + 1] * (1 - blend) + sy * inv * blend;
+      let nz = cur[i * 3 + 2] * (1 - blend) + sz * inv * blend;
+      const len = Math.hypot(nx, ny, nz) || 1;
+      nxt[i * 3] = nx / len;
+      nxt[i * 3 + 1] = ny / len;
+      nxt[i * 3 + 2] = nz / len;
+    }
+    cur.set(nxt);
+  }
+  for (let i = 0; i < vCount; i++) {
+    nAttr.setXYZ(i, cur[i * 3], cur[i * 3 + 1], cur[i * 3 + 2]);
+  }
+  nAttr.needsUpdate = true;
+}
+
 export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand> {
   const gltfLoader = new GLTFLoader();
   const url = side === 'left' ? HANDS_ASSET_URLS.left : HANDS_ASSET_URLS.right;
@@ -249,6 +302,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
         obj.material = pbr.canvasCuffMaterial;
       } else {
         obj.material = pbr.material;
+        smoothSkinNormals(obj.geometry, 2, 0.45);
       }
       obj.castShadow = true;
       // Avoid low-res world shadow-map blotches & stair-stepped stripes across first-person hands and sleeve cuffs
