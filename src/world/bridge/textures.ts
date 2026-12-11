@@ -480,13 +480,22 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const rimRad = Math.hypot((u - 0.5) * 2.0, Math.max(0, (v - 0.05) / 0.93));
     const isCuttingEdge = rimRad > 0.915 && v > 0.14;
 
-    // Warm antique burnished bronze-gold half-disc hub at top centre
+    // Gleaming weathered antique brass half-disc hub at top centre (pale burnished brass dome + patina + dark rim crease, matching S06)
     if (isSunHub) {
       const bevel = Math.min(1, rad / 0.23);
-      out[0] = 186 - bevel * 46 + (grain - 0.5) * 20;
-      out[1] = 140 - bevel * 38 + (grain - 0.5) * 16;
-      out[2] = 60 - bevel * 20 + (micro - 0.5) * 10;
-      return { roughness: 0.24 + grain * 0.12, height: 0.86 };
+      const dome = Math.cos(bevel * Math.PI * 0.48);
+      const rimGroove = bevel > 0.80 ? Math.sin(((bevel - 0.80) / 0.20) * Math.PI) : 0;
+      const patina = Math.max(0, (macro - 0.46) * 1.9);
+      const hammer = (grain - 0.5) * 26 + (micro - 0.5) * 14;
+      const gleam = 0.62 + 0.38 * dome;
+      const grooveDark = 1.0 - rimGroove * 0.42;
+      // Pale antique brass/gold (high G & B relative to R so after 0xa48c6a tint it gleams brass, not orange-copper)
+      out[0] = (232 * gleam - patina * 64 + hammer) * grooveDark;
+      out[1] = (212 * gleam - patina * 66 + hammer * 0.92) * grooveDark;
+      out[2] = (128 * gleam - patina * 52 + hammer * 0.65) * grooveDark;
+      const rough = Math.min(0.68, Math.max(0.12, 0.14 + patina * 0.28 + bevel * 0.12 + rimGroove * 0.18 + (grain - 0.5) * 0.08));
+      const height = Math.max(0.45, Math.min(0.98, 0.92 - bevel * bevel * 0.18 - rimGroove * 0.22 + (grain - 0.5) * 0.09));
+      return { roughness: rough, height };
     }
 
     // Sleek, narrow honed worn-steel cutting bevel along the curved arc (smooth transition from dark bronze to gleaming steel)
