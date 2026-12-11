@@ -304,27 +304,28 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
 
   const lampGlass = new THREE.MeshStandardMaterial({
     name: 'camp_lamp_glass',
-    color: 0xffefd0,
-    emissive: 0x8a4a14,
-    emissiveIntensity: 0.55,
-    roughness: 0.1,
-    metalness: 0.05,
+    color: 0xc89a64,
+    emissive: 0x5c2e08,
+    emissiveIntensity: 0.16,
+    roughness: 0.06,
+    metalness: 0.12,
     transparent: true,
-    opacity: 0.44,
+    opacity: 0.22,
     depthWrite: false,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
   });
 
   const flameCore = new THREE.MeshBasicMaterial({
     name: 'camp_flame_core',
-    color: 0xfff4d6,
+    color: 0xfff8de,
   });
 
   const flameOuter = new THREE.MeshBasicMaterial({
     name: 'camp_flame_outer',
-    color: 0xff9f45,
+    color: 0xff8c24,
     transparent: true,
-    opacity: 0.86,
+    opacity: 0.78,
+    depthWrite: false,
   });
 
   // Wide, wind-streaked golden desert sand-drift veil texture (fades smoothly to zero at all edges — never a round smoke puff)
