@@ -672,19 +672,9 @@ export function buildBridgeGeometry(
       });
     }
 
-    const geo = mergeGeometryParts(parts);
-    disposables.push(geo);
-    staticMeshes.push(
-      tagMesh(new THREE.Mesh(geo, materials.hammeredGold), 'bridge_far_door_gilded', {
-        kind: 'prop',
-      }),
-    );
-  }
-
-  // 8. Flanking gilded pillars (gold shafts, stepped bases, flared lotus capitals)
-  // 9. Painted banded collars & dados on the two pillars
-  {
-    const goldParts: GeometryPart[] = [];
+    // 8. Flanking gilded pillars (gold shafts, stepped bases, flared lotus capitals)
+    // Merged into bridge_far_door_gilded so all hammeredGold shares one draw call.
+    // 9. Painted banded collars & dados on the two pillars
     const paintedParts: GeometryPart[] = [];
     const pillars = [BRIDGE_SOLIDS.leftPillar, BRIDGE_SOLIDS.rightPillar];
 
@@ -695,22 +685,22 @@ export function buildBridgeGeometry(
       const baseY = py - height * 0.5; // -3.5 m
 
       // Plinth base
-      goldParts.push({
+      parts.push({
         geometry: new THREE.CylinderGeometry(radius * 1.12, radius * 1.22, 0.42, rSeg),
         matrix: makeTransform(px, baseY + 0.21, pz),
       });
       // Main hammered gold shaft
-      goldParts.push({
+      parts.push({
         geometry: new THREE.CylinderGeometry(radius * 0.96, radius * 1.0, height - 1.5, rSeg),
         matrix: makeTransform(px, baseY + 0.42 + (height - 1.5) * 0.5, pz),
       });
       // Flared lotus bell capital at the top
-      goldParts.push({
+      parts.push({
         geometry: new THREE.CylinderGeometry(radius * 1.48, radius * 0.98, 0.95, rSeg),
         matrix: makeTransform(px, baseY + height - 0.62, pz),
       });
       // Abacus block
-      addBox(goldParts, [px, baseY + height - 0.1, pz], [radius * 2.4, 0.2, radius * 2.4]);
+      addBox(parts, [px, baseY + height - 0.1, pz], [radius * 2.4, 0.2, radius * 2.4]);
 
       // Painted banded collar (upper shaft, framed right beside the sun disc as in S06)
       // & painted dado (lower shaft, flanking the fire bowls)
@@ -728,13 +718,13 @@ export function buildBridgeGeometry(
       });
     }
 
-    const goldGeo = mergeGeometryParts(goldParts);
+    const geo = mergeGeometryParts(parts);
     const paintedGeo = mergeGeometryParts(paintedParts);
-    disposables.push(goldGeo, paintedGeo);
+    disposables.push(geo, paintedGeo);
 
     staticMeshes.push(
-      tagMesh(new THREE.Mesh(goldGeo, materials.hammeredGold), 'bridge_far_pillars_gold', {
-        kind: 'pillar',
+      tagMesh(new THREE.Mesh(geo, materials.hammeredGold), 'bridge_far_door_gilded', {
+        kind: 'prop',
       }),
       tagMesh(
         new THREE.Mesh(paintedGeo, materials.paintedPillar),
