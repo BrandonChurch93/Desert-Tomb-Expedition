@@ -341,22 +341,41 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     };
   });
 
-  // 3. Hammered antique gold with hand-beaten dimples, mottled patina & metallic sheen (matching S06)
-  const hammeredGold = buildPbrSet(size, size, 2, 2, (u, v, out) => {
+  // 3. Distressed antique gold leaf with hand-beaten dimples, leaf seams, dusty wear & bronze tarnish (matching S06)
+  const hammeredGold = buildPbrSet(size, size, 2, 3, (u, v, out) => {
     const dimple = fbmTiled(seed, hGold, u, v, 14);
     const macro = fbmTiled(seed, hGold ^ 0x3b15, u, v, 3);
-    const blotch = fbmTiled(seed, hGold ^ 0x91d7, u, v, 6);
+    const blotch = fbmTiled(seed, hGold ^ 0x91d7, u, v, 7);
+    const dustPatch = fbmTiled(seed, hGold ^ 0x4e21, u, v, 5);
     const fine = tiledNoise2D(seed, hGold ^ 0x71c3, u, v, 32);
-    const scratch = Math.abs(((u * 7 + v * 3) % 1) - 0.5) < 0.015 ? 0.14 : 0;
-    const tarnish = blotch < 0.38 ? (0.38 - blotch) * 1.45 : 0;
-    const sheen = (macro - 0.5) * 58 + (dimple - 0.5) * 34;
 
-    out[0] = Math.max(78, Math.min(244, 214 - tarnish * 72 + sheen));
-    out[1] = Math.max(66, Math.min(218, 186 - tarnish * 64 + sheen * 0.88));
-    out[2] = Math.max(38, Math.min(142, 104 - tarnish * 30 + (fine - 0.5) * 18));
+    // Subtle beaten gold-leaf square overlap seams
+    const leafU = Math.min((u * 4) % 1, 1 - ((u * 4) % 1));
+    const leafV = Math.min((v * 6) % 1, 1 - ((v * 6) % 1));
+    const leafSeam = (leafU < 0.022 || leafV < 0.022) ? 0.16 : 0;
+
+    // Fine directional abrasion scratches
+    const scratchA = Math.abs(((u * 9 + v * 3.5 + macro * 0.25) % 1) - 0.5) < 0.012 ? 0.18 : 0;
+    const scratchB = Math.abs(((u * 5 - v * 11 + blotch * 0.3) % 1) - 0.5) < 0.010 ? 0.14 : 0;
+    const scratch = Math.min(0.28, scratchA + scratchB);
+
+    // Antique bronze-umber tarnish & dusty matte ochre wear patches
+    const tarnish = blotch < 0.44 ? (0.44 - blotch) * 1.85 : 0;
+    const dustWear = dustPatch > 0.56 ? (dustPatch - 0.56) * 1.9 : 0;
+    const sheen = (macro - 0.5) * 52 + (dimple - 0.5) * 38;
+
+    // Warm antique burnished gold shifting to dusty ochre-bronze in worn/tarnished areas
+    const baseR = 204 - tarnish * 92 - dustWear * 54 - leafSeam * 42 + sheen;
+    const baseG = 166 - tarnish * 82 - dustWear * 48 - leafSeam * 38 + sheen * 0.84;
+    const baseB = 86 - tarnish * 42 + dustWear * 10 - leafSeam * 20 + (fine - 0.5) * 20;
+
+    out[0] = Math.max(58, Math.min(238, baseR));
+    out[1] = Math.max(46, Math.min(204, baseG));
+    out[2] = Math.max(26, Math.min(126, baseB));
+
     return {
-      roughness: Math.min(0.62, Math.max(0.16, 0.20 + dimple * 0.18 + scratch + tarnish * 0.36)),
-      height: 0.50 + dimple * 0.42 - scratch * 0.32,
+      roughness: Math.min(0.94, Math.max(0.22, 0.26 + dimple * 0.18 + scratch * 0.75 + tarnish * 0.42 + dustWear * 0.55 + leafSeam * 0.4)),
+      height: 0.52 + dimple * 0.40 - scratch * 0.36 - leafSeam * 0.28 - tarnish * 0.12,
     };
   });
 
