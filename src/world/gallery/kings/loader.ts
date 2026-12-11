@@ -12,7 +12,12 @@
 
 import * as THREE from 'three';
 import { isPartStandIn } from '../../../parts/register';
-import { applyGalleryKingClamp, seatKingOnPlinth } from '../polish';
+import {
+  applyGalleryKingClamp,
+  GALLERY_PLINTH_GRID,
+  seatKingOnPlinth,
+  type GallerySeatResult,
+} from '../polish';
 
 /** Keeps what the seating found for each king where a still's page can read it (window.__DTE_GALLERY_KING_SEATS__). */
 function reportSeat(id: string, root: THREE.Object3D): void {
@@ -1264,6 +1269,145 @@ export function buildKing3Rubble(): THREE.Mesh {
   return mesh;
 }
 
+/** Measured world-space foot footprint of King 1 (left_1) on plinth [-3.45, -75.4] at y = -2.8. */
+const KING1_FOOT_SEAT: GallerySeatResult = {
+  footprint: [-3.931, -3.479, -75.558, -75.242],
+  plinth: [-GALLERY_PLINTH_GRID.x, GALLERY_PLINTH_GRID.z0],
+  movedM: [0, 0],
+  wider: false,
+};
+
+/** Procedural 128x128 radial foot-contact AO texture (warm dark sandstone shadow, smooth falloff to 0 at edge). */
+function createFootContactAoTexture(): THREE.DataTexture {
+  const S = 128;
+  const data = new Uint8Array(S * S * 4);
+  for (let y = 0; y < S; y++) {
+    const v = ((y + 0.5) / S) * 2 - 1;
+    for (let x = 0; x < S; x++) {
+      const u = ((x + 0.5) / S) * 2 - 1;
+      const r = Math.pow(Math.pow(Math.abs(u), 2.4) + Math.pow(Math.abs(v), 2.4), 1 / 2.4);
+      let a = 0;
+      if (r < 1) {
+        const core = Math.exp(-2.3 * r * r) * 0.78;
+        const penumbra = Math.exp(-1.35 * r * r) * 0.24;
+        const t = Math.min(1, Math.max(0, (1 - r) / 0.3));
+        const edge = t * t * (3 - 2 * t);
+        a = Math.min(0.86, (core + penumbra) * edge);
+      }
+      const idx = (y * S + x) * 4;
+      data[idx] = 10;
+      data[idx + 1] = 6;
+      data[idx + 2] = 4;
+      data[idx + 3] = Math.round(a * 255);
+    }
+  }
+  const tex = new THREE.DataTexture(data, S, S, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Single merged mesh (1 draw call) placing soft contact-AO quads directly beneath every upright king's
+ * gilded sandals/feet on top of its dusty sandstone plinth, clamped strictly inside the plinth top.
+ */
+function buildKingsFootContactAO(kings: readonly LoadedGalleryKing[]): THREE.Mesh | null {
+  const seats: GallerySeatResult[] = [KING1_FOOT_SEAT];
+  for (const k of kings) {
+    const seat = k.root.userData.seat as GallerySeatResult | null | undefined;
+    if (seat) seats.push(seat);
+  }
+  if (seats.length === 0) return null;
+
+  const G = GALLERY_PLINTH_GRID;
+  const y = KING3_RUBBLE.plinthTopY + 0.006;
+  const padM = 0.21;
+  const edgeMarginM = 0.03;
+
+  const positions = new Float32Array(seats.length * 6 * 3);
+  const normals = new Float32Array(seats.length * 6 * 3);
+  const uvs = new Float32Array(seats.length * 6 * 2);
+  let vp = 0;
+  let vn = 0;
+  let vu = 0;
+
+  const pushVert = (x: number, z: number, u: number, v: number): void => {
+    positions[vp++] = x;
+    positions[vp++] = y;
+    positions[vp++] = z;
+    normals[vn++] = 0;
+    normals[vn++] = 1;
+    normals[vn++] = 0;
+    uvs[vu++] = u;
+    uvs[vu++] = v;
+  };
+
+  for (const seat of seats) {
+    const fx0 = seat.footprint[0] + seat.movedM[0];
+    const fx1 = seat.footprint[1] + seat.movedM[0];
+    const fz0 = seat.footprint[2] + seat.movedM[1];
+    const fz1 = seat.footprint[3] + seat.movedM[1];
+    const cx = 0.5 * (fx0 + fx1);
+    const cz = 0.5 * (fz0 + fz1);
+    const hx = Math.max(0.14, 0.5 * (fx1 - fx0)) + padM;
+    const hz = Math.max(0.14, 0.5 * (fz1 - fz0)) + padM;
+
+    const minX = seat.plinth[0] - G.halfX + edgeMarginM;
+    const maxX = seat.plinth[0] + G.halfX - edgeMarginM;
+    const minZ = seat.plinth[1] - G.halfZ + edgeMarginM;
+    const maxZ = seat.plinth[1] + G.halfZ - edgeMarginM;
+
+    const x0 = Math.max(minX, cx - hx);
+    const x1 = Math.min(maxX, cx + hx);
+    const z0 = Math.max(minZ, cz - hz);
+    const z1 = Math.min(maxZ, cz + hz);
+
+    const u0 = (x0 - (cx - hx)) / (2 * hx);
+    const u1 = (x1 - (cx - hx)) / (2 * hx);
+    const v0 = (z0 - (cz - hz)) / (2 * hz);
+    const v1 = (z1 - (cz - hz)) / (2 * hz);
+
+    // CCW upward-facing quad (+Y normal)
+    pushVert(x0, z0, u0, v0);
+    pushVert(x0, z1, u0, v1);
+    pushVert(x1, z1, u1, v1);
+    pushVert(x0, z0, u0, v0);
+    pushVert(x1, z1, u1, v1);
+    pushVert(x1, z0, u1, v0);
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geometry.computeBoundingSphere();
+
+  const aoMap = createFootContactAoTexture();
+  const material = new THREE.MeshBasicMaterial({
+    name: 'kings_foot_contact_ao_mat',
+    map: aoMap,
+    transparent: true,
+    depthWrite: false,
+  });
+
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'gallery_kings_foot_contact_ao';
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  mesh.userData = {
+    areaId: '7',
+    unit: 'gallery',
+    partId: 'gallery.gold-kings-eight-designs',
+    part: 'kings_foot_contact_ao',
+  };
+  return mesh;
+}
+
 export async function loadGalleryKings(
   options: LoadGalleryKingsOptions = {},
 ): Promise<LoadedGalleryKings> {
@@ -1305,6 +1449,9 @@ export async function loadGalleryKings(
   const king3Rubble = byId.has('king3') ? buildKing3Rubble() : null;
   if (king3Rubble) group.add(king3Rubble);
 
+  const footContactAo = buildKingsFootContactAO(kings);
+  if (footContactAo) group.add(footContactAo);
+
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
     for (const k of kings) {
       k.setLitTorches(litFlags, timeS);
@@ -1322,6 +1469,12 @@ export async function loadGalleryKings(
         const rubbleMat = king3Rubble.material as THREE.MeshBasicMaterial;
         rubbleMat.map?.dispose();
         rubbleMat.dispose();
+      }
+      if (footContactAo) {
+        footContactAo.geometry.dispose();
+        const aoMat = footContactAo.material as THREE.MeshBasicMaterial;
+        aoMat.map?.dispose();
+        aoMat.dispose();
       }
     },
   };
