@@ -150,36 +150,37 @@ export function makeScorpionChitin(
       chunk, chunk + '\nroughnessFactor = ' + remap + ';',
     );
     const outChunk = '#include <opaque_fragment>';
-    const rimScale = claw ? '0.48' : '0.92';
-    const kneeThreshold = claw ? '0.045' : '0.18';
-    const kneeHeadroom = claw ? '0.055' : '0.24';
-    const chromaKeep = claw ? '0.52' : '0.56';
+    const rimScale = claw ? '0.85' : '1.25';
+    const kneeThreshold = claw ? '0.055' : '0.22';
+    const kneeHeadroom = claw ? '0.085' : '0.32';
+    const chromaKeep = claw ? '0.46' : '0.44';
     const rimBoost = `
       {
-        // Restrain excessive orange-brown saturation from close gallery torches so dark chitin
-        // reads as gleaming S09 charcoal-obsidian armored plates rather than muddy brown.
+        // Restrain orange-brown saturation from gallery torches so dark chitin reads as
+        // jet-black S09 obsidian armored plates with crisp light-vs-dark sculptural contrast.
         float chitinLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
         outgoingLight = mix(vec3(chitinLum), outgoingLight, ${chromaKeep});
         vec3 nView = normalize(normal);
         float ndv = clamp(dot(nView, normalize(vViewPosition)), 0.0, 1.0);
-        float rim = pow(1.0 - ndv, 2.4);
-        float sharpRim = pow(1.0 - ndv, 4.8);
-        float upMask = clamp(nView.y * 0.55 + 0.50, 0.25, 1.0);
+        float rim = pow(1.0 - ndv, 2.3);
+        float sharpRim = pow(1.0 - ndv, 4.6);
+        float upMask = clamp(nView.y * 0.55 + 0.52, 0.28, 1.0);
         // Smooth scene-lit rim drive (strictly zero in pitch black, zero emissive)
         vec3 sceneLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
         float lightEnergy = max(max(sceneLight.r, sceneLight.g), sceneLight.b);
         float scaledLight = lightEnergy * 10.0;
         float rimDrive = clamp(scaledLight / (0.35 + scaledLight), 0.0, 1.0);
-        float closeDamp = ${claw ? '1.0 / (1.0 + lightEnergy * 12.0)' : '1.0 / (1.0 + lightEnergy * 2.5)'};
-        // Pale limestone-sand dorsal dust catch on upward-facing rough crevices (S09 dusty dorsal plates)
-        float dorsalDust = smoothstep(0.32, 0.85, nView.y) * smoothstep(0.42, 0.82, roughnessFactor);
-        vec3 dustTint = vec3(0.76, 0.68, 0.56) * dorsalDust * rimDrive * closeDamp * ${claw ? '0.04' : '0.12'};
-        // Sharp silvery-warm wet-obsidian Fresnel rim matching S09's gleaming tail, stinger, and pincer edges
-        vec3 rimTint = mix(vec3(0.78, 0.82, 0.90), vec3(1.00, 0.92, 0.80), sharpRim);
-        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * ${rimScale} * (0.36 * rim + 1.18 * sharpRim);
+        float closeDamp = ${claw ? '1.0 / (1.0 + lightEnergy * 12.0)' : '1.0 / (1.0 + lightEnergy * 4.5)'};
+        // Pale limestone-sand dorsal dust catch on upward-facing rough crevices (SR3 09 mottled dorsal plates)
+        float dorsalDust = smoothstep(0.28, 0.78, nView.y) * smoothstep(0.46, 0.80, roughnessFactor);
+        outgoingLight *= mix(${claw ? '0.92' : '0.80'}, 1.0, dorsalDust);
+        vec3 dustTint = vec3(0.86, 0.73, 0.54) * dorsalDust * rimDrive * closeDamp * ${claw ? '0.08' : '0.26'};
+        // Gleaming wet-obsidian warm torch Fresnel rim catching gallery torches along pincer palms, tail & carapace
+        vec3 rimTint = mix(vec3(0.96, 0.74, 0.48), vec3(1.00, 0.94, 0.84), sharpRim);
+        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * ${rimScale} * (0.34 * rim + 1.28 * sharpRim);
         outgoingLight += dustTint + warmRim;
-        // Branchless thresholded near-light shoulder knee applied AFTER rim so close-torch foreground claws
-        // stay rich dark pitted obsidian instead of blowing out to pale flat grey/yellow.
+        // Branchless thresholded near-light shoulder knee keeps close-torch foreground claw interiors
+        // rich dark pitted obsidian (zero side-view blowout) while letting crisp torch rim highlights glint.
         float kneeMax = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);
         float excess = max(0.0, kneeMax - ${kneeThreshold});
         float kneeTarget = ${kneeThreshold} + (excess * ${kneeHeadroom}) / (${kneeHeadroom} + excess);
@@ -190,7 +191,7 @@ export function makeScorpionChitin(
       outChunk, rimBoost + '\n' + outChunk,
     );
   };
-  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v6' : 'scorpion-chitin-satin-v6';
+  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v7' : 'scorpion-chitin-satin-v7';
   return material;
 }
 
