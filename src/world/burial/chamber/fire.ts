@@ -28,7 +28,7 @@ export const BURIAL_TRENCH_FIRE_ROWS: readonly BurialTrenchFireRow[] = [
 
 /** CHOSEN: the haze sheet's height (under the ceiling at +0.7) and its greatest strength (1 sheet keeps overdraw low). */
 export const BURIAL_HAZE_LEVELS: readonly { readonly y: number; readonly strength: number }[] = [
-  { y: 0.24, strength: 0.72 },
+  { y: 0.26, strength: 0.26 },
 ];
 
 /** A sculpted tongue one metre high and one metre in greatest radius (scaled per tongue); never a flat card. */
@@ -147,15 +147,16 @@ const HAZE_FRAG = /* glsl */ `
     vec2 c = (vUv - 0.5) * 2.0;
     float r = length(c);
     float fall = 1.0 - smoothstep(0.15, 0.92, r);
-    float w1 = sin(c.x * 3.4 + uPhase * 0.11) * cos(c.y * 2.7 - uPhase * 0.07);
-    float w2 = sin((c.x * 6.1 - c.y * 4.8) + uPhase * 0.08) * 0.55;
-    float billow = clamp(0.68 + 0.24 * w1 + 0.16 * w2, 0.25, 1.22);
-    // Cool moonlit blue-silver glow at the central vault zenith fading to deep smoky slate blue
-    float zenith = 1.0 - smoothstep(0.0, 0.72, r);
-    vec3 moonCol = mix(uColor, vec3(0.46, 0.62, 0.84), zenith * 0.72);
+    float w1 = sin(c.x * 4.2 + uPhase * 0.11 + cos(c.y * 3.1)) * cos(c.y * 3.5 - uPhase * 0.07);
+    float w2 = sin((c.x * 8.4 - c.y * 6.2) + uPhase * 0.09) * 0.52;
+    float w3 = cos((c.x * 13.0 + c.y * 11.0) - uPhase * 0.06) * 0.25;
+    float billow = smoothstep(-0.30, 0.95, 0.42 + 0.42 * w1 + 0.30 * w2 + 0.18 * w3);
+    // Soft translucent smoky twilight mist so the starry blue vault clearly shines through (S10)
+    float zenith = 1.0 - smoothstep(0.0, 0.78, r);
+    vec3 mistCol = mix(uColor, vec3(0.28, 0.34, 0.46), zenith * 0.62);
     float alpha = fall * fall * billow * uStrength;
     if (alpha < 0.005) discard;
-    gl_FragColor = vec4(moonCol, alpha);
+    gl_FragColor = vec4(mistCol, alpha);
   }
 `;
 
@@ -166,32 +167,32 @@ const SMOKE_VEIL_FRAG = /* glsl */ `
   void main() {
     vec2 c = (vUv - 0.5) * 2.0;
     // Cubic edge feathering reaching 0.0 well inside all four borders -> zero visible card edge
-    float ex = 1.0 - smoothstep(0.18, 0.92, abs(c.x));
-    float ey = smoothstep(0.04, 0.28, vUv.y) * (1.0 - smoothstep(0.68, 0.96, vUv.y));
+    float ex = 1.0 - smoothstep(0.16, 0.94, abs(c.x));
+    float ey = smoothstep(0.04, 0.24, vUv.y) * (1.0 - smoothstep(0.72, 0.96, vUv.y));
     float fall = ex * ex * ey;
     if (fall < 0.004) discard;
 
     float t = uPhase * 0.14;
-    float px = vUv.x * 6.8;
-    float py = vUv.y * 4.2 - t * 0.35;
-    // Multi-lobed turbulent billowing cumulus puffs
-    float n1 = sin(px * 1.45 + cos(py * 1.9 + 0.7)) * cos(py * 1.35 - sin(px * 0.85));
-    float n2 = sin(px * 3.1 - py * 2.7 + t * 0.45) * 0.52;
-    float n3 = cos(px * 5.7 + py * 4.9 - t * 0.30) * 0.26;
-    float billow = smoothstep(-0.35, 0.95, 0.42 + 0.48 * n1 + 0.32 * n2 + 0.18 * n3);
+    float px = vUv.x * 8.2;
+    float py = vUv.y * 4.8 - t * 0.35;
+    // Multi-frequency swirling wispy dark smoke tendrils with open gaps showing the starry vault
+    float n1 = sin(px * 1.55 + cos(py * 2.1 + 0.8)) * cos(py * 1.45 - sin(px * 0.95));
+    float n2 = sin(px * 3.6 - py * 3.1 + t * 0.45) * 0.54;
+    float n3 = cos(px * 6.9 + py * 5.8 - t * 0.30) * 0.28;
+    float billow = smoothstep(-0.18, 0.96, 0.36 + 0.46 * n1 + 0.34 * n2 + 0.20 * n3);
 
-    // Warm firelit amber-ochre smoke rising from the rear trench into thick luminous blue-white vault clouds (S10)
-    float upper = smoothstep(0.18, 0.62, vUv.y);
-    float centerMoon = (1.0 - smoothstep(0.0, 0.82, abs(c.x))) * smoothstep(0.30, 0.88, vUv.y);
-    vec3 warmSmoke = vec3(0.62, 0.35, 0.14);
-    vec3 slateSmoke = vec3(0.32, 0.44, 0.62);
-    vec3 moonCloud = vec3(0.76, 0.84, 0.94);
-    vec3 col = mix(warmSmoke, slateSmoke, upper);
-    col = mix(col, moonCloud, centerMoon * 0.68);
+    // Dark smoky soot rising from the rear fire into soft translucent misty slate-gray haze (S10)
+    float upper = smoothstep(0.16, 0.65, vUv.y);
+    float centerMist = (1.0 - smoothstep(0.0, 0.85, abs(c.x))) * smoothstep(0.35, 0.90, vUv.y);
+    vec3 warmSoot = vec3(0.32, 0.18, 0.09);
+    vec3 darkSmoke = vec3(0.16, 0.19, 0.26);
+    vec3 softMist = vec3(0.36, 0.41, 0.50);
+    vec3 col = mix(warmSoot, darkSmoke, upper);
+    col = mix(col, softMist, centerMist * 0.52);
 
-    float alpha = fall * billow * uStrength * (0.72 + 0.68 * centerMoon);
+    float alpha = fall * billow * uStrength * (0.78 + 0.32 * centerMist);
     if (alpha < 0.004) discard;
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.82));
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.42));
   }
 `;
 
@@ -297,8 +298,8 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     group.add(mesh);
   }
 
-  // soft haze under the ceiling (in place of the staging's flat smoke sheets)
-  const hazeGeometry = new THREE.PlaneGeometry(6.1, 7.3);
+  // soft translucent haze under the ceiling (smaller footprint reduces overdraw)
+  const hazeGeometry = new THREE.PlaneGeometry(5.2, 5.8);
   hazeGeometry.rotateX(Math.PI / 2); // level, facing down
   const hazeMaterials: THREE.ShaderMaterial[] = [];
   for (const level of BURIAL_HAZE_LEVELS) {
@@ -308,7 +309,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
       uniforms: {
         uPhase: { value: 0 },
         uStrength: { value: level.strength },
-        uColor: { value: new THREE.Color(0.20, 0.29, 0.44) },
+        uColor: { value: new THREE.Color(0.14, 0.18, 0.28) },
       },
       transparent: true,
       depthWrite: false,
@@ -323,14 +324,14 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     group.add(mesh);
   }
 
-  // Single wide seamless billowing smoke cloud veil across the upper rear vault (S10 smoky blue-white clouds)
-  const veilGeometry = new THREE.PlaneGeometry(5.6, 2.55);
+  // Single compact translucent wispy smoke veil across the upper rear vault (S10 dark smoky mist, smaller overdraw)
+  const veilGeometry = new THREE.PlaneGeometry(4.9, 2.05);
   const veilMat = new THREE.ShaderMaterial({
     vertexShader: HAZE_VERT,
     fragmentShader: SMOKE_VEIL_FRAG,
     uniforms: {
       uPhase: { value: 0 },
-      uStrength: { value: 0.64 },
+      uStrength: { value: 0.36 },
     },
     transparent: true,
     depthWrite: false,
