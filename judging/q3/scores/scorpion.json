@@ -1,39 +1,35 @@
 {
   "unit": "scorpion",
+  "name": "Scorpion",
   "branch": "quality3/scorpion",
-  "commit": "26b411205af845b6e0daef1e6c0ed59860a93249",
-  "shortCommit": "26b41120",
-  "rejudgeNumber": 106,
-  "timestamp": "2026-12-11 03:00 PM MST",
-  "score": 9.4,
-  "previousPassScore": 9.1,
-  "previousPassCommit": "275991ca",
-  "delta": 0.3,
-  "gateStatus": "PROVISIONAL (FAIL scorpion.test +2.53%)",
-  "baselineCommit": "242c116b",
-  "frameTime": {
-    "scorpion.test": {
-      "protocol": "5-leg 30-draw A/B/A/B/A",
-      "baseA1_ms": 2484.8,
-      "trialB1_ms": 2554.3,
-      "baseA2_ms": 2510.5,
-      "trialB2_ms": 2555.8,
-      "baseA3_ms": 2480.7,
-      "baseMean_ms": 2492.00,
-      "trialMean_ms": 2555.05,
-      "baseSpreadPct": 1.20,
-      "deltaPct": 2.53,
-      "drawCalls": 168,
-      "baseDrawCalls": 167,
-      "triangles": 408022,
-      "baseTriangles": 408004,
-      "pass": false
-    }
+  "commit": "01c23df304a5562878e34c1e10eef78d2b6ad337",
+  "baseline": "242c116b",
+  "rejudge": 112,
+  "timestamp_mt": "2026-12-11 04:05 PM MST",
+  "score": 9.5,
+  "previous_pass_score": 9.1,
+  "previous_provisional_score": 9.4,
+  "delta": 0.4,
+  "status": "PASS",
+  "sheet": "judging/q3/sheets/scorpion-01c23df3-sheet.jpg",
+  "frametime": {
+    "view": "scorpion.test",
+    "mode": "5-leg 30d A/B/A/B/A",
+    "base_legs_ms": [2443.4, 2460.1, 2458.0],
+    "trial_legs_ms": [2455.5, 2469.3],
+    "base_mean_ms": 2453.83,
+    "base_spread_pct": 0.68,
+    "trial_mean_ms": 2462.40,
+    "delta_pct": 0.35,
+    "base_draw_calls": 167,
+    "trial_draw_calls": 168,
+    "base_triangles": 408004,
+    "trial_triangles": 408022,
+    "pass": true
   },
-  "sheetPath": "judging/q3/sheets/scorpion-26b41120-sheet.jpg",
-  "topThreeGaps": [
-    "BLOCKER: scorpion.test frame-time gate FAIL at +2.53% (5-leg 30d A/B/A/B/A: 2555.05 ms vs 2492.00 ms, spread 1.20%, 168 vs 167 dc, 408,022 vs 408,004 tris). Needs a win-back bringing scorpion.test safely under +2.0% to clear PROVISIONAL.",
-    "Close-up pincer (03-scorpion-side-rough) still shows slightly patchy orange reflection blotches and a faceted outer rim curve where the claw meets the wrist joint.",
-    "Leg-to-thorax joints and segmented tail rings show slight smooth cylinder/sphere pinching at articulations; tighter dark inter-segment crevice shading and worn-chitin ridge specular would boost close-up realism."
+  "top_gaps": [
+    "Close-up outer claw palm reads slightly soft compared to the crisp carapace beads; sharper chitin keels, fine pit granulation, and distinct serrated inner pincer teeth would lift close-up fidelity.",
+    "Adding subtle individual tarsus contact shadows and faint sand disturbance around the frontmost leg tips would lock the eight-legged stance even harder into the flagstones.",
+    "Stinger vesicle and metasoma segments read strong in silhouette; adding a subtle dark-amber venom sheen near the barb junction and crisper chitin ring crevices would sharpen the focal apex."
   ]
 }
