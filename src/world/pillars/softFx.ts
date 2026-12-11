@@ -60,6 +60,8 @@ const PLUME_FRAGMENT = /* glsl */ `
   void main() {
     float x = (vUv.x - 0.5) * 2.0;
     float y = vUv.y;
+    float side = 1.0 - smoothstep(0.45, 1.0, abs(x));
+    if (side < 0.01 || y < 0.004 || y > 0.97) discard;
     float t = uTime * 1.35;
     vec2 q = vec2(vUv.x * uTongues + vPhase, y * 1.6 - t);
     // The fire leans and curls as it rises
@@ -71,7 +73,6 @@ const PLUME_FRAGMENT = /* glsl */ `
     float c1 = vnoise(vec2(uC * 1.2 + vPhase * 1.7, t * 0.55));
     float c2 = vnoise(vec2(uC * 2.6 - vPhase * 0.9, t * 0.92));
     float crest = 0.28 + 0.68 * (c1 * 0.65 + c2 * 0.35);
-    float side = 1.0 - smoothstep(0.45, 1.0, abs(x));
     float body = side * crest - y + (n1 - 0.5) * 0.40 + (n2 - 0.5) * 0.14;
     float alpha = smoothstep(-0.02, 0.26, body) * smoothstep(0.0, 0.06, y) * side;
     if (alpha * uOpacity < 0.004) discard;
@@ -175,27 +176,29 @@ const SHAFT_FRAGMENT = /* glsl */ `
   varying vec3 vWorld;
   varying vec2 vUv;
 
-  float hash(vec3 p) {
-    p = fract(p * 0.1031);
-    p += dot(p, p.zyx + 31.32);
-    return fract((p.x + p.y) * p.z);
+  float hash2(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
   }
-  float vnoise(vec3 p) {
-    vec3 i = floor(p);
-    vec3 f = fract(p);
-    vec3 u = f * f * (3.0 - 2.0 * f);
-    float a = mix(mix(hash(i), hash(i + vec3(1.0, 0.0, 0.0)), u.x), mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), u.x), u.y);
-    float b = mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), u.x), mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), u.x), u.y);
-    return mix(a, b, u.z);
+  float vnoise2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash2(i), hash2(i + vec2(1.0, 0.0)), u.x),
+      mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
   }
 
   void main() {
     float ndv = clamp(abs(dot(normalize(vNormalView), normalize(vViewDir))), 0.0, 1.0);
     // Double-feathered silhouette: pow curve plus smooth grazing fade so no hard edge ever appears
     float rim = pow(ndv, uRimPower) * smoothstep(0.0, 0.36, ndv);
-    if (rim * uOpacity < 0.0015) discard;
+    if (rim * uOpacity < 0.002) discard;
     // Slow dust drifting through the light plus subtle god-ray striations along the shaft
-    float dust = 0.74 + 0.50 * vnoise(vWorld * vec3(1.5, 0.85, 1.5) + vec3(0.0, -uTime * 0.045, uTime * 0.025));
+    float dust = 0.74 + 0.50 * vnoise2(vec2((vWorld.x + vWorld.z) * 1.15 + uTime * 0.025, vWorld.y * 0.85 - uTime * 0.045));
     float streakWave = 0.5 + 0.5 * sin(vUv.x * 37.6991 + 0.6 * sin(vUv.x * 18.8495));
     float streaks = mix(1.0, 0.78 + 0.44 * streakWave, uStreakStrength);
     // Height falloff (roof shaft) + along-cylinder UV falloff (vUv.y = 0 at origin -> 1 at target)
@@ -249,6 +252,6 @@ export function createShaftMaterial(o: ShaftOptions): THREE.ShaderMaterial {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
   });
 }
