@@ -34,6 +34,8 @@ export interface HeroToolSpec {
   readonly manifest: string;
   /** Optional local alignment offset applied to the mounted GLB root to match the stand-in grip/crate origin. */
   readonly localPosition?: readonly [number, number, number];
+  /** Optional local Y rotation (radians) applied to the mounted GLB root to orient hero profile features. */
+  readonly localRotationY?: number;
   /** Optional uniform local scale applied to the mounted GLB root. */
   readonly localScale?: number;
   /** Static stand-in child mesh names hidden when the Blender hero GLB mounts (keeps dynamic flames/lights/anchors). */
@@ -65,6 +67,8 @@ export const HERO_TOOL_SPECS: readonly HeroToolSpec[] = [
     normal: 'prybar/maps/prybar_normal.png',
     orm: 'prybar/maps/prybar_orm.png',
     manifest: 'prybar/manifest.json',
+    // Q3 Trial 1: orient gooseneck hook & riveted leather belt loop into a clear 3/4 hero profile catching torchlight
+    localRotationY: -0.78,
     standInMeshNames: [
       'prybar_forged_iron',
       'prybar_worn_edges',
@@ -195,8 +199,8 @@ export async function loadHeroTool(
           roughness: 1.0,
           metalnessMap: orm,
           metalness: 1.0,
-          specularIntensity: spec.id === 'prybar' ? 0.32 : 0.42,
-          envMapIntensity: spec.id === 'prybar' ? 0.34 : 0.82,
+          specularIntensity: spec.id === 'prybar' ? 0.85 : 0.42,
+          envMapIntensity: spec.id === 'prybar' ? 1.05 : 0.82,
           emissive: new THREE.Color(0x000000),
           emissiveIntensity: 0.0,
         })
@@ -216,14 +220,13 @@ export async function loadHeroTool(
           emissiveIntensity: 0.0,
         });
   // carried beside the flame: brass and steel roll off under the top of the grade instead of clipping to flat yellow;
-  // torch uses a 0.42 knee ceiling so upward-facing brass collar & iron ring rims stay dull aged metal instead of white-hot;
-  // prybar uses cool forged-iron chroma roll-off (0.45) so worn steel bevels stay silvery-iron rather than yellow under #ff9838.
+  // torch uses a 0.50 knee ceiling; prybar uses 0.82 ceiling & 0.65 chromaKeep so bright scraped steel highlights & brass rivets read clearly.
   applyNearLightKnee(
     material,
-    spec.id === 'torch' ? 0.50 : spec.id === 'prybar' ? 0.40 : NEAR_LIGHT_KNEE_CEILING,
+    spec.id === 'torch' ? 0.50 : spec.id === 'prybar' ? 0.82 : NEAR_LIGHT_KNEE_CEILING,
     TOOLS_BESIDE_FLAME_SHARE,
     spec.id === 'torch' ? 'torch' : 'tool',
-    spec.id === 'prybar' ? 0.44 : spec.id === 'torch' ? 0.78 : 1.0,
+    spec.id === 'prybar' ? 0.65 : spec.id === 'torch' ? 0.78 : 1.0,
   );
   disposables.push(material);
 
@@ -231,6 +234,9 @@ export async function loadHeroTool(
   root.name = `hero_tool_${spec.id}`;
   if (spec.localPosition) {
     root.position.set(spec.localPosition[0], spec.localPosition[1], spec.localPosition[2]);
+  }
+  if (spec.localRotationY !== undefined) {
+    root.rotation.y = spec.localRotationY;
   }
   if (spec.localScale !== undefined) {
     root.scale.setScalar(spec.localScale);

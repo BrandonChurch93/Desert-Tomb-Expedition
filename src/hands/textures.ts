@@ -507,45 +507,48 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       const slub = sampleGrid(gSlub, 18, u, v);
       const streak = sampleGrid(gFib, 24, (u * 0.45 + v * 0.12) % 1, v);
       const grit = pixelHash(x, y, salt ^ 0x55a1);
-      const clothGrain = slub * 0.42 + streak * 0.36 + grit * 0.22;
+      // Fine non-aliasing woven canvas twill + organic linen slub & fiber grain (zero plaid Moire)
+      const twill = 0.5 + 0.5 * Math.sin((u * 36.0 + v * 36.0) * Math.PI * 2.0 + slub * 1.1);
+      const crossFiber = 0.5 + 0.5 * Math.sin((u * 36.0 - v * 12.0) * Math.PI * 2.0 + streak * 0.9);
+      const weaveMicro = twill * 0.58 + crossFiber * 0.42;
+      const clothGrain = slub * 0.30 + streak * 0.24 + weaveMicro * 0.30 + grit * 0.16;
 
-      // Frayed stray threads along the cuff hem edge (v < 0.048)
+      // Subtle cuff hem ridge near edge (no cartoonish heavy black dashes mid-sleeve)
       const frayMask =
-        v < 0.048 &&
-        ((Math.abs(((u * 9.0 + 0.13) % 1) - 0.5) < 0.045 && v < 0.042) ||
-          (Math.abs(((u * 13.0 + 0.61) % 1) - 0.5) < 0.032 && v < 0.032))
+        v < 0.036 &&
+        ((Math.abs(((u * 11.0 + 0.13) % 1) - 0.5) < 0.032 && v < 0.030) ||
+          (Math.abs(((u * 17.0 + 0.61) % 1) - 0.5) < 0.024 && v < 0.024))
           ? 1.0
           : 0.0;
-      const hemEdgeShadow = v < 0.022 && frayMask < 0.5 ? 1.0 : 0.0;
-      const stitchDash = Math.abs(v - 0.115) < 0.006 && ((Math.floor(u * 23) & 1) === 0) ? 1.0 : 0.0;
+      const hemEdgeShadow = v < 0.016 && frayMask < 0.5 ? 1.0 : 0.0;
+      const stitchDash = Math.abs(v - 0.115) < 0.005 && ((Math.floor(u * 36) & 1) === 0) ? 1.0 : 0.0;
 
-      let h = foldWave * 0.42 + clothGrain * 0.36 + dust * 0.14 + grit * 0.08;
-      if (hemBand > 0.5) h += 0.08;
-      if (hemSeam > 0.5) h -= 0.26;
-      if (hemEdgeShadow > 0.5) h -= 0.24;
-      if (stitchDash > 0.5) h += 0.14;
-      if (frayMask > 0.5) h += 0.20;
+      let h = foldWave * 0.30 + clothGrain * 0.48 + dust * 0.12 + grit * 0.10;
+      if (hemBand > 0.5) h += 0.05;
+      if (hemSeam > 0.5) h -= 0.12;
+      if (hemEdgeShadow > 0.5) h -= 0.12;
+      if (stitchDash > 0.5) h += 0.08;
+      if (frayMask > 0.5) h += 0.14;
       height[y * size + x] = Math.max(0, Math.min(1, h));
 
-      // Darker dirt & sweat wear at cuffs and inside fold troughs, dusty limestone on high ridges
-      const foldDark = 0.74 + 0.26 * foldWave;
-      const cuffDark = 1.0 - cuffWear * (0.26 + 0.16 * grime);
-      let k = (0.60 + 0.16 * clothGrain + 0.12 * dust - 0.12 * grime) * foldDark * cuffDark;
-      if (hemSeam > 0.5 || hemEdgeShadow > 0.5) k *= 0.60;
-      if (stitchDash > 0.5) k *= 0.76;
-      if (frayMask > 0.5) k = Math.min(1.0, k * 1.20);
+      // Sun-faded khaki-canvas fold highlights with warm dusty sand settled in crevices
+      const foldDark = 0.78 + 0.22 * foldWave;
+      const cuffDark = 1.0 - cuffWear * (0.15 + 0.10 * grime);
+      let k = (0.67 + 0.19 * clothGrain + 0.12 * dust - 0.10 * grime) * foldDark * cuffDark;
+      if (hemSeam > 0.5 || hemEdgeShadow > 0.5) k *= 0.84;
+      if (stitchDash > 0.5) k *= 0.91;
+      if (frayMask > 0.5) k = Math.min(1.0, k * 1.14);
 
-      // Worn expedition khaki / dull olive canvas with crisp stitched hem bands near cuff edges (R19 item 2)
-      const hemLineA = Math.exp(-Math.pow((v - 0.10) / 0.012, 2));
-      const hemLineB = Math.exp(-Math.pow((v - 0.90) / 0.012, 2));
-      const cuffStitch = Math.sin(u * Math.PI * 48.0) > 0.05 ? 1.0 : 0.0;
-      const stitchDark = (hemLineA + hemLineB) * (0.38 + 0.50 * cuffStitch);
-      const dustLift = Math.max(0, dust - 0.50) * 28.0 * foldWave;
+      // Fine single-thread hem stitch (subtle 14% tonal dip, no heavy dark repeating stripes)
+      const hemLine = Math.exp(-Math.pow((v - 0.115) / 0.006, 2));
+      const cuffStitch = Math.sin(u * Math.PI * 72.0) > 0.20 ? 1.0 : 0.0;
+      const stitchDark = hemLine * (0.16 + 0.32 * cuffStitch);
+      const dustLift = Math.max(0, dust - 0.44) * 32.0 * foldWave;
       const o = (y * size + x) * 4;
-      const sMul = 1.0 - 0.48 * stitchDark;
-      albedo[o] = clampByte((158 * k + dustLift * 0.92) * sMul);
-      albedo[o + 1] = clampByte((168 * k + dustLift * 0.96) * sMul);
-      albedo[o + 2] = clampByte((174 * k + dustLift * 1.00) * sMul);
+      const sMul = 1.0 - 0.16 * stitchDark;
+      albedo[o] = clampByte((164 * k + dustLift * 0.94) * sMul);
+      albedo[o + 1] = clampByte((162 * k + dustLift * 0.96) * sMul);
+      albedo[o + 2] = clampByte((148 * k + dustLift * 0.92) * sMul);
       albedo[o + 3] = 255;
 
       const rVal = clampByte((0.90 + (1 - clothGrain) * 0.07 + grime * 0.03) * 255);
@@ -557,7 +560,7 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
   }
   return {
     map: makeDataTexture(albedo, size, size, true, true),
-    normalMap: heightToNormalMap(height, size, 1.05),
+    normalMap: heightToNormalMap(height, size, 1.32),
     roughnessMap: makeDataTexture(rough, size, size, false, true),
   };
 }
@@ -658,6 +661,7 @@ export class HandsMaterialLibrary {
   readonly leather: THREE.MeshStandardMaterial;
   readonly darkCord: THREE.MeshStandardMaterial;
   readonly forgedIron: THREE.MeshStandardMaterial;
+  readonly agedIron: THREE.MeshStandardMaterial;
   readonly wornSteel: THREE.MeshStandardMaterial;
   readonly agedBrass: THREE.MeshStandardMaterial;
   readonly verdigrisBronze: THREE.MeshStandardMaterial;
@@ -752,6 +756,18 @@ export class HandsMaterialLibrary {
       metalnessMap: iron.metalnessMap,
       roughness: 0.68,
       metalness: 0.86,
+    }));
+
+    this.agedIron = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_aged_iron',
+      color: new THREE.Color('#b6a490'),
+      map: iron.map,
+      normalMap: iron.normalMap,
+      normalScale: new THREE.Vector2(1.4, 1.4),
+      roughnessMap: iron.roughnessMap,
+      metalnessMap: iron.metalnessMap,
+      roughness: 0.60,
+      metalness: 0.42,
     }));
 
     this.wornSteel = regMat(new THREE.MeshStandardMaterial({

@@ -240,8 +240,17 @@ void main() {`,
       outgoingLight *= mix(1.0, 0.26, rimMask);
       // Flame-from-above directional falloff: upper turns catch stronger warm flame light, lower turns & folds fall off
       float headFalloff = 0.56 + 1.08 * smoothstep(0.162, 0.280, vTorchSelfLocalPos.y);
-      // Oil-soaked woven linen (dielectric): warm khaki-tan cloth catching flame light from above
-      outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * 4.6 * vec3(1.15, 0.82, 0.44);
+      // Oil-soaked charred woven burlap (dielectric): preserve weave & oil-soak contrast (do not clip to flat beige)
+      // + fine glowing crimson-orange ember seams peeking between the iron cage straps (DS T1)
+      outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * 2.15 * vec3(1.12, 0.76, 0.38);
+      float emberBand = smoothstep(0.178, 0.262, vTorchSelfLocalPos.y);
+      float w1 = sin(vTorchSelfLocalPos.x * 112.0 + vTorchSelfLocalPos.y * 64.0 + vTorchSelfLocalPos.z * 88.0);
+      float w2 = cos(vTorchSelfLocalPos.x * 74.0 - vTorchSelfLocalPos.y * 124.0 + vTorchSelfLocalPos.z * 96.0);
+      float w3 = sin(vTorchSelfLocalPos.x * 164.0 + vTorchSelfLocalPos.z * 148.0 - vTorchSelfLocalPos.y * 54.0);
+      float seamField = 0.45 * w1 + 0.35 * w2 + 0.20 * w3;
+      float emberSeam = pow(clamp(1.0 - abs(seamField) * 3.4, 0.0, 1.0), 2.1) * emberBand;
+      float emberCore = pow(emberSeam, 2.4) * smoothstep(0.205, 0.275, vTorchSelfLocalPos.y);
+      outgoingLight += headLinenMask * (emberSeam * 0.40 * vec3(2.35, 0.24, 0.01) + emberCore * 0.62 * vec3(2.90, 0.62, 0.05));
       // Forged black iron cage (metallic): dark charcoal body with narrow warm-flame bevel & rivet glints (no pale outer Fresnel halo)
       float ironSpec1 = pow(max(0.0, dot(nView, normalize(vDir + lFlameV))), 32.0);
       float ironSpec2 = pow(max(0.0, dot(nView, normalize(vDir + lSideV))), 24.0);
@@ -249,22 +258,28 @@ void main() {`,
         baseAlb * (0.09 * topWrap * camShade) * vec3(0.74, 0.70, 0.66) +
         (ironSpec1 * 0.34 + ironSpec2 * 0.18) * vec3(1.0, 0.74, 0.44)
       );
-      // Bright burnished antique brass ferrule collar: deeper antique-bronze sides + champagne-gold cylindrical specular gleam
+      // Tarnished metallic antique brass collar (DS T1): deep dark-bronze cylindrical edges + crisp gleaming champagne-gold specular band
       vec3 hBrass = normalize(vDir + lFlameV);
-      float brassBroad = pow(max(0.0, dot(nView, hBrass)), 10.0);
-      float brassSharp = pow(max(0.0, dot(nView, hBrass)), 42.0);
-      float brassSide = pow(max(0.0, dot(nView, normalize(vDir + vec3(-0.28, 0.62, 0.72)))), 18.0);
-      float brassWrap = clamp(0.32 + 0.68 * pow(max(0.0, nView.z), 1.6), 0.14, 1.0);
-      outgoingLight += baseAlb * brassMask * clamp(0.40 + 0.60 * nWorld.y, 0.20, 1.0) * brassWrap * 0.92 * vec3(1.10, 0.84, 0.38);
-      outgoingLight += baseAlb * brassMask * (brassBroad * 1.45 + brassSharp * 2.40 + brassSide * 0.95) * vec3(1.28, 1.04, 0.54);
+      vec3 hBrassSide = normalize(vDir + vec3(-0.34, 0.58, 0.74));
+      float brassBroad = pow(max(0.0, dot(nView, hBrass)), 16.0);
+      float brassSharp = pow(max(0.0, dot(nView, hBrass)), 64.0);
+      float brassSide = pow(max(0.0, dot(nView, hBrassSide)), 28.0);
+      float brassRim = pow(1.0 - max(0.0, dot(nView, vDir)), 3.0) * max(0.0, nWorld.y);
+      outgoingLight *= mix(1.0, 0.34 + 0.66 * pow(max(0.0, nView.z), 2.1), brassMask);
+      outgoingLight += baseAlb * brassMask * clamp(0.32 + 0.68 * nWorld.y, 0.14, 1.0) * pow(max(0.0, nView.z), 1.8) * 0.40 * vec3(0.96, 0.72, 0.30);
+      outgoingLight += brassMask * (
+        baseAlb * (brassBroad * 1.65 + brassSide * 1.15) * vec3(1.32, 1.04, 0.52) +
+        (brassSharp * 1.45 + brassRim * 0.28) * vec3(1.45, 1.24, 0.78)
+      );
       // Dark charred wood shaft stays genuinely dark charred wood with visible grain
       outgoingLight += baseAlb * shaftMask * camShade * 0.52 * vec3(1.0, 0.68, 0.36);
     }
     if (uIsHandRole > 0.5) {
-      // R29 Item 7: NO orange-red terminator boost; keep subtle neutral-warm skin roll-off so skin retains its own tone under #ff9838
+      // Warm skin subsurface wrap-fill so curled fingertip undersides & inter-finger creases stay warm shadowed skin instead of pure black
       float lumNow = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
       float terminator = smoothstep(0.015, 0.14, lumNow) * (1.0 - smoothstep(0.14, 0.40, lumNow));
-      outgoingLight += baseAlb * terminator * 0.032 * vec3(0.96, 0.88, 0.78);
+      float shadowLift = 1.0 - smoothstep(0.0, 0.18, lumNow);
+      outgoingLight += baseAlb * (terminator * 0.036 * vec3(0.98, 0.86, 0.74) + shadowLift * 0.28 * vec3(1.06, 0.74, 0.56));
     }
     if (uTorchBounceGain > 0.0) {
       float sleeveBounce = max(0.0, normalize(vNormal).z) * 0.72;
