@@ -186,17 +186,20 @@ export interface ChestPlacement {
   readonly yawDeg: number;
 }
 
-/** 7 dark wood treasure chests with metal bands heaped along left & right walls. */
+/** 8 dark wood treasure chests with brass bands heaped in tiered stacks along left & right walls, clear of braziers (S10). */
 export const BURIAL_CHESTS: readonly ChestPlacement[] = [
-  // Left wall stack (4 chests)
-  { pos: [-2.68, -3.24, -106.75], size: [0.64, 0.52, 0.96], yawDeg: 4 },
-  { pos: [-2.66, -2.77, -106.78], size: [0.56, 0.42, 0.84], yawDeg: -3 },
-  { pos: [-2.65, -2.42, -106.76], size: [0.42, 0.28, 0.56], yawDeg: 6 },
-  { pos: [-2.52, -3.3, -108.0], size: [0.54, 0.4, 0.72], yawDeg: 18 },
-  // Right wall stack (3 chests)
-  { pos: [2.68, -3.24, -107.45], size: [0.64, 0.52, 0.94], yawDeg: -5 },
-  { pos: [2.66, -2.77, -107.42], size: [0.54, 0.42, 0.8], yawDeg: 4 },
-  { pos: [2.56, -3.29, -108.65], size: [0.56, 0.42, 0.78], yawDeg: -14 },
+  // Left wall foreground stack (clear of front brazier)
+  { pos: [-2.68, -3.27, -107.18], size: [0.58, 0.46, 0.86], yawDeg: 6 },
+  { pos: [-2.70, -2.86, -107.20], size: [0.48, 0.36, 0.72], yawDeg: -4 },
+  // Left wall rear-flank 2-tier stack behind brazier (clearly framed in walker & ref views, S10)
+  { pos: [-2.68, -3.28, -110.05], size: [0.60, 0.44, 0.88], yawDeg: 10 },
+  { pos: [-2.71, -2.89, -110.08], size: [0.48, 0.34, 0.70], yawDeg: 4 },
+  // Right wall foreground stack
+  { pos: [2.68, -3.27, -107.22], size: [0.58, 0.46, 0.86], yawDeg: -6 },
+  { pos: [2.70, -2.86, -107.24], size: [0.48, 0.36, 0.72], yawDeg: 4 },
+  // Right wall rear-flank 2-tier stack behind brazier (clearly framed in walker & ref views, S10)
+  { pos: [2.68, -3.28, -110.10], size: [0.60, 0.44, 0.88], yawDeg: -10 },
+  { pos: [2.71, -2.89, -110.06], size: [0.48, 0.34, 0.70], yawDeg: -4 },
 ];
 
 export interface CanopicJarSpec {

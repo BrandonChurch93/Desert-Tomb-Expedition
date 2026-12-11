@@ -1030,25 +1030,44 @@ export function buildBurialGeometry(
         geometry: new THREE.BoxGeometry(c.size[0], c.size[1], c.size[2]),
         matrix: m,
       });
-      // Arched chest lid crown
+      // Gently arched domed chest lid crown along Z (length), bulging cleanly upward (+Y)
+      const lidGeo = new THREE.CylinderGeometry(
+        c.size[0] * 0.5,
+        c.size[0] * 0.5,
+        c.size[2],
+        10,
+        1,
+        false,
+        -Math.PI / 2,
+        Math.PI,
+      );
+      lidGeo.rotateX(-Math.PI / 2);
+      lidGeo.scale(1, 0.42, 1);
       woodParts.push({
-        geometry: new THREE.CylinderGeometry(
-          c.size[0] * 0.5,
-          c.size[0] * 0.5,
-          c.size[2],
-          8,
-          1,
-          false,
-          0,
-          Math.PI,
-        ),
-        matrix: m.clone().multiply(makeTransform(0, c.size[1] * 0.5, 0, Math.PI / 2, 0, Math.PI / 2)),
+        geometry: lidGeo,
+        matrix: m.clone().multiply(makeTransform(0, c.size[1] * 0.5, 0)),
       });
-      // Twin bronze straps + front clasp
+      // Twin bronze straps wrapping body + arched lid + front clasp
       for (const zOff of [-c.size[2] * 0.32, c.size[2] * 0.32]) {
         bronzeParts.push({
-          geometry: new THREE.BoxGeometry(c.size[0] + 0.025, c.size[1] + 0.02, 0.05),
+          geometry: new THREE.BoxGeometry(c.size[0] + 0.025, c.size[1] + 0.02, 0.048),
           matrix: m.clone().multiply(makeTransform(0, 0, zOff)),
+        });
+        const strapArc = new THREE.CylinderGeometry(
+          c.size[0] * 0.5 + 0.014,
+          c.size[0] * 0.5 + 0.014,
+          0.05,
+          10,
+          1,
+          false,
+          -Math.PI / 2,
+          Math.PI,
+        );
+        strapArc.rotateX(-Math.PI / 2);
+        strapArc.scale(1, 0.43, 1);
+        bronzeParts.push({
+          geometry: strapArc,
+          matrix: m.clone().multiply(makeTransform(0, c.size[1] * 0.5, zOff)),
         });
       }
       bronzeParts.push({
@@ -1057,28 +1076,31 @@ export function buildBurialGeometry(
       });
     }
 
-    // 12 amphorae/vases + 6 offering bowls distributed along left & right walls
+    // 14 amphorae/vases + 8 offering bowls + 6 tilted bronze platters clustered along left & right walls (S10)
     const vesselPositions: Array<{ pos: [number, number, number]; h: number; r: number; isBowl: boolean }> = [
       // Left side vases & bowls
       { pos: [-2.82, -3.5, -105.75], h: 0.72, r: 0.18, isBowl: false },
       { pos: [-2.42, -3.5, -106.05], h: 0.44, r: 0.14, isBowl: false },
       { pos: [-2.22, -3.5, -107.45], h: 0.56, r: 0.16, isBowl: false },
-      { pos: [-2.84, -3.5, -108.75], h: 0.64, r: 0.17, isBowl: false },
-      { pos: [-2.35, -3.5, -109.55], h: 0.48, r: 0.14, isBowl: false },
+      { pos: [-2.30, -3.5, -109.12], h: 0.56, r: 0.15, isBowl: false },
+      { pos: [-2.35, -3.5, -110.55], h: 0.48, r: 0.14, isBowl: false },
       { pos: [-2.78, -3.5, -111.15], h: 0.58, r: 0.16, isBowl: false },
       { pos: [-2.12, -3.5, -106.85], h: 0.14, r: 0.2, isBowl: true },
       { pos: [-2.15, -3.5, -107.85], h: 0.12, r: 0.17, isBowl: true },
-      { pos: [-2.28, -3.5, -110.95], h: 0.13, r: 0.18, isBowl: true },
-      // Right side vases & bowls
+      { pos: [-2.22, -3.5, -109.55], h: 0.13, r: 0.19, isBowl: true },
+      { pos: [-2.26, -3.5, -110.95], h: 0.13, r: 0.18, isBowl: true },
+      // Right side vases & bowls (including tall amphora perched atop right rear chest stack, S10)
       { pos: [2.82, -3.5, -105.85], h: 0.74, r: 0.18, isBowl: false },
       { pos: [2.38, -3.5, -106.45], h: 0.46, r: 0.14, isBowl: false },
-      { pos: [2.25, -3.5, -108.15], h: 0.58, r: 0.16, isBowl: false },
-      { pos: [2.84, -3.5, -109.45], h: 0.66, r: 0.17, isBowl: false },
-      { pos: [2.36, -3.5, -110.9], h: 0.5, r: 0.14, isBowl: false },
-      { pos: [2.8, -3.5, -111.45], h: 0.6, r: 0.16, isBowl: false },
+      { pos: [2.25, -3.5, -108.05], h: 0.58, r: 0.16, isBowl: false },
+      { pos: [2.70, -2.62, -110.12], h: 0.56, r: 0.14, isBowl: false },
+      { pos: [2.36, -3.5, -110.85], h: 0.50, r: 0.14, isBowl: false },
+      { pos: [2.80, -3.5, -111.45], h: 0.60, r: 0.16, isBowl: false },
+      { pos: [2.30, -3.5, -109.25], h: 0.46, r: 0.13, isBowl: false },
       { pos: [2.15, -3.5, -106.95], h: 0.15, r: 0.21, isBowl: true },
       { pos: [2.18, -3.5, -107.75], h: 0.12, r: 0.18, isBowl: true },
-      { pos: [2.12, -3.5, -109.05], h: 0.14, r: 0.19, isBowl: true },
+      { pos: [2.18, -3.5, -109.62], h: 0.14, r: 0.20, isBowl: true },
+      { pos: [2.22, -3.5, -110.45], h: 0.12, r: 0.17, isBowl: true },
     ];
     for (const v of vesselPositions) {
       if (v.isBowl) {
@@ -1097,6 +1119,22 @@ export function buildBurialGeometry(
           matrix: makeTransform(v.pos[0], v.pos[1] + v.h * 0.86, v.pos[2]),
         });
       }
+    }
+
+    // 6 tilted leaning bronze platters propped against left & right chest stacks (S10 foreground treasure gleam)
+    const tiltedPlatters: Array<{ pos: [number, number, number]; r: number; rot: [number, number, number] }> = [
+      { pos: [-2.22, -3.32, -109.72], r: 0.22, rot: [0.32, 0.55, -0.96] },
+      { pos: [-2.24, -3.34, -110.42], r: 0.20, rot: [0.28, 0.65, -1.04] },
+      { pos: [-2.30, -3.35, -111.05], r: 0.21, rot: [0.35, 0.45, -0.94] },
+      { pos: [2.22, -3.30, -109.70], r: 0.23, rot: [0.32, -0.55, 0.96] },
+      { pos: [2.24, -3.33, -110.38], r: 0.21, rot: [0.30, -0.48, 1.04] },
+      { pos: [2.30, -3.32, -111.00], r: 0.22, rot: [0.34, -0.60, 0.94] },
+    ];
+    for (const p of tiltedPlatters) {
+      bronzeParts.push({
+        geometry: new THREE.CylinderGeometry(p.r, p.r * 0.72, 0.045, cfg.radialSegments),
+        matrix: makeTransform(p.pos[0], p.pos[1], p.pos[2], p.rot[0], p.rot[1], p.rot[2]),
+      });
     }
 
     registerMesh(mergeGeometryParts(woodParts), materials.chestWood, 'burial_chests_wood', {
