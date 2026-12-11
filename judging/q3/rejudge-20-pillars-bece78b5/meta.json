@@ -1,0 +1,77 @@
+{
+  "code": "81465b6f1a1814c38e45952b4601ba7f8c0bd32c23c19a3e38b2708fec50abd0",
+  "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "results": [
+    {
+      "name": "01-refcam-rough",
+      "tier": "rough",
+      "kind": "still",
+      "seconds": 27.05,
+      "drawCalls": 94,
+      "triangles": 109858,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-pillars-r3/01-refcam-rough.png"
+    },
+    {
+      "name": "02-player-fwd-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 2.4,
+      "drawCalls": 77,
+      "triangles": 95868,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-pillars-r3/02-player-fwd-rough.png"
+    },
+    {
+      "name": "03-player-mid-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 1.97,
+      "drawCalls": 63,
+      "triangles": 72335,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-pillars-r3/03-player-mid-rough.png"
+    },
+    {
+      "name": "04-player-back-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 3.87,
+      "drawCalls": 72,
+      "triangles": 90497,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-pillars-r3/04-player-back-rough.png"
+    },
+    {
+      "name": "05-refcam-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 32.86,
+      "drawCalls": 94,
+      "triangles": 97193,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-pillars-r3/05-refcam-film.png"
+    },
+    {
+      "name": "06-player-fwd-film",
+      "tier": "film",
+      "kind": "camera",
+      "seconds": 28.68,
+      "drawCalls": 77,
+      "triangles": 115955,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-pillars-r3/06-player-fwd-film.png"
+    },
+    {
+      "name": "07-player-back-film",
+      "tier": "film",
+      "kind": "camera",
+      "seconds": 23.69,
+      "drawCalls": 72,
+      "triangles": 90497,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-pillars-r3/07-player-back-film.png"
+    }
+  ],
+  "consoleErrors": []
+}
