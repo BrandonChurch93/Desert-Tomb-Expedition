@@ -161,7 +161,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_tent_canvas',
     map: atlas.tentCanvas.map,
     normalMap: atlas.tentCanvas.normalMap ?? null,
-    normalScale: new THREE.Vector2(0.95, 0.95),
+    normalScale: new THREE.Vector2(0.85, 0.85),
     roughnessMap: atlas.tentCanvas.roughnessMap,
     roughness: 0.90,
     metalness: 0.0,
@@ -257,9 +257,10 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
 
   const metalCan = new THREE.MeshStandardMaterial({
     name: 'camp_metal_can',
-    color: 0x9aa0a4,
-    roughness: 0.36,
-    metalness: 0.62,
+    color: 0xa4a6a4,
+    roughness: 0.44,
+    metalness: 0.56,
+    vertexColors: true,
   });
 
   const ironTool = new THREE.MeshStandardMaterial({

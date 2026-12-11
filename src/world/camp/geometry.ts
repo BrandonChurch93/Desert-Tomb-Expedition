@@ -515,23 +515,22 @@ export function buildExpeditionTentGeometry(
   // Helper to apply tent local-to-world matrix
   const toWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(tentMat, local);
 
-  // Left & Right pitched roof slopes (subdivided with gravity catenary sag & guy-line tension folds)
-  const roofSegX = tier === 'film' ? 10 : 8;
-  const roofSegZ = tier === 'film' ? 10 : 8;
+  // Left & Right pitched roof slopes (smooth taut woven canvas with natural catenary sag & gentle guy-line tension folds)
+  const roofSegX = tier === 'film' ? 16 : 14;
+  const roofSegZ = tier === 'film' ? 16 : 14;
   for (const side of [-1, 1]) {
     const slope = new THREE.PlaneGeometry(roofLen, d + 0.16, roofSegX, roofSegZ);
     const sp = slope.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < sp.count; i++) {
       const u = sp.getX(i) / (roofLen * 0.5); // -1..1 (ridge <-> eave)
       const v = sp.getY(i) / ((d + 0.16) * 0.5); // -1..1 (rear <-> front)
-      // Natural inward fabric catenary sag between ridge pole and eaves
-      const catenary = (1 - u * u) * (1 - v * v * 0.28) * 0.088;
-      // Diagonal tension creases radiating from the 3 guy-line grommets (v = -0.9, 0, +0.9)
+      // Smooth gravity catenary sag between ridge pole and eaves (zero faceted ripples)
+      const catenary = (1 - u * u) * (1 - v * v * 0.22) * 0.082;
+      // Broad, smooth tension pulls aligned cleanly with the 3 guy-line grommets (v = -0.9, 0, +0.9)
       const eaveDist = side > 0 ? (u + 1) * 0.5 : (1 - u) * 0.5;
-      const tensionCrease =
-        Math.cos(v * Math.PI * 2.0) * 0.018 * (1 - u * u) +
-        Math.sin((v * 3.5 + u * 2.2) * Math.PI) * 0.01 * eaveDist;
-      sp.setZ(i, -catenary + tensionCrease);
+      const tensionFold =
+        Math.cos(v * Math.PI * 2.0) * 0.011 * (1 - u * u) * (0.45 + 0.55 * eaveDist);
+      sp.setZ(i, -catenary + tensionFold);
     }
     slope.computeVertexNormals();
     slope.rotateX(-Math.PI / 2);
@@ -947,56 +946,99 @@ export function buildCratesAndCansGeometry(
     }
   }
 
-  // 3. Two ribbed weathered galvanized expedition petrol/water cans (camp.metal-cans)
+  // 3. Two ribbed weathered galvanized expedition petrol/water cans with individual proportions & dusty tin patina (camp.metal-cans)
   {
     const [cx, cy, cz] = CAMP_METAL_CANS.centre;
     const baseMat = makeTransform(cx, cy, cz, 0, CAMP_METAL_CANS.turnYDeg * DEG2RAD, 0);
-    const offsets = [
-      [-0.155, 0, 0.02, 0.18],
-      [0.155, 0, -0.02, -0.28],
+    const canConfigs: Array<{
+      ox: number;
+      oy: number;
+      oz: number;
+      yaw: number;
+      rScale: number;
+      hScale: number;
+      spoutAngle: number;
+      tint: [number, number, number];
+    }> = [
+      // Left can: slightly taller, cooler weathered zinc-grey with dusty foot
+      { ox: -0.158, oy: 0.004, oz: 0.022, yaw: 0.24, rScale: 0.96, hScale: 1.04, spoutAngle: -0.38, tint: [0.88, 0.91, 0.93] },
+      // Right can: slightly stockier, warmer tarnished pewter-tin with heavier dust/rust shoulder patina
+      { ox: 0.156, oy: -0.008, oz: -0.024, yaw: -0.58, rScale: 1.04, hScale: 0.94, spoutAngle: -0.48, tint: [0.96, 0.88, 0.78] },
     ];
-    for (const [ox, oy, oz, yaw] of offsets) {
-      const cm = new THREE.Matrix4().multiplyMatrices(baseMat, makeTransform(ox, oy, oz, 0, yaw, 0));
-      // Main cylindrical body (0.245 m tall)
+    const paintCanPart = (
+      geo: THREE.BufferGeometry,
+      localY: number,
+      tint: [number, number, number],
+      isAccent = false,
+    ) => {
+      const pos = geo.attributes.position as THREE.BufferAttribute;
+      const cols = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) {
+        const py = pos.getY(i) + localY;
+        const px = pos.getX(i);
+        const pz = pos.getZ(i);
+        // Dust accumulation along bottom chime & lower body, dark grime in shoulder creases
+        const tH = Math.max(0, Math.min(1, (py + 0.175) / 0.36));
+        const dust = Math.pow(Math.max(0, 1 - tH * 2.1), 1.6);
+        const scuff = 0.90 + Math.sin(px * 38 + py * 24 + pz * 31) * 0.09;
+        const accentShade = isAccent ? 0.76 : 1.0;
+        const r = Math.min(1.05, (tint[0] * (1 - dust * 0.32) + 0.92 * dust * 0.36) * scuff * accentShade);
+        const g = Math.min(1.05, (tint[1] * (1 - dust * 0.32) + 0.78 * dust * 0.36) * scuff * accentShade);
+        const b = Math.min(1.05, (tint[2] * (1 - dust * 0.36) + 0.56 * dust * 0.34) * scuff * accentShade);
+        cols[i * 3] = r;
+        cols[i * 3 + 1] = g;
+        cols[i * 3 + 2] = b;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      return geo;
+    };
+    for (const cfgCan of canConfigs) {
+      const cm = new THREE.Matrix4().multiplyMatrices(
+        baseMat,
+        makeTransform(cfgCan.ox, cfgCan.oy, cfgCan.oz, 0, cfgCan.yaw, 0),
+      );
+      const rs = cfgCan.rScale;
+      const hs = cfgCan.hScale;
+      // Main cylindrical body
       canParts.push({
-        geometry: new THREE.CylinderGeometry(0.104, 0.108, 0.245, segs),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, -0.052, 0)),
+        geometry: paintCanPart(new THREE.CylinderGeometry(0.104 * rs, 0.108 * rs, 0.245 * hs, segs), -0.052 * hs, cfgCan.tint),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, -0.052 * hs, 0)),
       });
       // Raised bottom foot chime + 3 horizontal stiffening ribs around the body (S01 silhouette)
       for (const ribY of [-0.168, -0.095, -0.005, 0.066]) {
         canParts.push({
-          geometry: new THREE.TorusGeometry(0.106, 0.0065, 5, segs),
-          matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, ribY, 0, Math.PI / 2, 0, 0)),
+          geometry: paintCanPart(new THREE.TorusGeometry(0.106 * rs, 0.0065, 5, segs), ribY * hs, cfgCan.tint, true),
+          matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, ribY * hs, 0, Math.PI / 2, 0, 0)),
         });
       }
       // Tapered conical shoulder collar + top rim bead
       canParts.push({
-        geometry: new THREE.CylinderGeometry(0.068, 0.104, 0.058, segs),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.098, 0)),
+        geometry: paintCanPart(new THREE.CylinderGeometry(0.068 * rs, 0.104 * rs, 0.058 * hs, segs), 0.098 * hs, cfgCan.tint),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.098 * hs, 0)),
       });
       canParts.push({
-        geometry: new THREE.TorusGeometry(0.068, 0.0055, 5, segs),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.126, 0, Math.PI / 2, 0, 0)),
+        geometry: paintCanPart(new THREE.TorusGeometry(0.068 * rs, 0.0055, 5, segs), 0.126 * hs, cfgCan.tint, true),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.126 * hs, 0, Math.PI / 2, 0, 0)),
       });
       // Offset threaded filler cap + angled pouring spout
       canParts.push({
-        geometry: new THREE.CylinderGeometry(0.022, 0.024, 0.032, 8),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(-0.028, 0.142, 0.015)),
+        geometry: paintCanPart(new THREE.CylinderGeometry(0.022, 0.024, 0.032, 8), 0.142 * hs, cfgCan.tint, true),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(-0.028 * rs, 0.142 * hs, 0.015)),
       });
       canParts.push({
-        geometry: new THREE.CylinderGeometry(0.013, 0.019, 0.072, 8),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0.048, 0.136, -0.01, 0, 0, -0.42)),
+        geometry: paintCanPart(new THREE.CylinderGeometry(0.013, 0.019, 0.072, 8), 0.136 * hs, cfgCan.tint, true),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0.048 * rs, 0.136 * hs, -0.01, 0, 0, cfgCan.spoutAngle)),
       });
       // Heavy bent metal arch carry handle spanning the top
       for (const hSign of [-1, 1]) {
         canParts.push({
-          geometry: new THREE.CylinderGeometry(0.007, 0.007, 0.058, 6),
-          matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(hSign * 0.046, 0.152, 0)),
+          geometry: paintCanPart(new THREE.CylinderGeometry(0.007, 0.007, 0.058, 6), 0.152 * hs, cfgCan.tint, true),
+          matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(hSign * 0.046 * rs, 0.152 * hs, 0)),
         });
       }
       canParts.push({
-        geometry: new THREE.CylinderGeometry(0.0085, 0.0085, 0.098, 6),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.18, 0, 0, 0, Math.PI / 2)),
+        geometry: paintCanPart(new THREE.CylinderGeometry(0.0085, 0.0085, 0.098 * rs, 6), 0.18 * hs, cfgCan.tint, true),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.18 * hs, 0, 0, 0, Math.PI / 2)),
       });
     }
   }
