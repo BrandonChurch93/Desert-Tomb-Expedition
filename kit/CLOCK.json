@@ -15,14 +15,14 @@
         "words": "Brandon, Dec 10, 2026, 9:26 PM MT: \"You do another 36 hours of quality\""
       }
     ],
-    "usedHours": 72.46560944444445,
+    "usedHours": 72.94808472222223,
     "startedAt": "2026-12-04T21:21:29.034Z",
     "running": true,
     "buildTeamDone": false,
     "check": "answered"
   },
-  "lastTickAt": "2026-12-11T19:53:45.953Z",
-  "lastStatusAt": "2026-12-11T19:53:45.953Z",
+  "lastTickAt": "2026-12-11T20:22:42.864Z",
+  "lastStatusAt": "2026-12-11T20:22:42.864Z",
   "log": [
     {
       "at": "2026-12-03T00:50:04.081Z",
@@ -152,7 +152,7 @@
     "hoursByPhase": {
       "0": 3.4658802777777775,
       "2": 1.0691352777777778,
-      "3": 106.62034000000004
+      "3": 107.10281527777782
     }
   }
 }
