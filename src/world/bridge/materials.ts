@@ -283,12 +283,42 @@ float bDeckNoise(vec2 p) {
     roughnessMap: atlas.forgedIron.roughnessMap,
     bumpMap: atlas.forgedIron.bumpMap,
     bumpScale: 0.035,
-    color: 0x2e2924,
-    roughness: 0.58,
-    metalness: 0.78,
+    color: 0x483f36,
+    roughness: 0.34,
+    metalness: 0.90,
     envMap,
     envMapIntensity: 0,
   });
+  forgedIron.onBeforeCompile = (shader): void => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vIronWorldPos;\nvarying vec3 vIronWorldNormal;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvIronWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvIronWorldNormal = normalize(mat3(modelMatrix) * objectNormal);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vIronWorldPos;\nvarying vec3 vIronWorldNormal;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        // Warm brazier fire-glint specular catchlights on suspended iron chain links nearest the two far braziers
+        if (vIronWorldPos.z < -56.5 && vIronWorldPos.y < 1.8) {
+          vec3 bPos = vec3(vIronWorldPos.x >= 0.0 ? 2.1 : -2.1, -2.55, -64.2);
+          vec3 toFire = bPos - vIronWorldPos;
+          float dist2 = dot(toFire, toFire);
+          float atten = 1.0 / (1.0 + dist2 * 0.16);
+          vec3 fireDir = normalize(toFire);
+          vec3 viewDir = normalize(cameraPosition - vIronWorldPos);
+          vec3 halfV = normalize(fireDir + viewDir);
+          float nDotH = max(dot(normalize(vIronWorldNormal), halfV), 0.0);
+          float glint = pow(nDotH, 24.0) * atten;
+          float rim = pow(1.0 - max(dot(normalize(vIronWorldNormal), viewDir), 0.0), 2.5) * max(dot(normalize(vIronWorldNormal), fireDir), 0.0) * atten;
+          totalEmissiveRadiance += vec3(1.35, 0.68, 0.18) * (glint * 1.15 + rim * 0.42);
+        }
+        `,
+      );
+  };
+  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v1';
 
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'bridge_ember_bed',
@@ -477,7 +507,7 @@ float webNoise(vec2 p) {
     hammeredGold.envMapIntensity = 1.12 * f;
     bladeBronze.envMapIntensity = 1.24 * f;
     fireBowlBronze.envMapIntensity = 1.25 * f;
-    forgedIron.envMapIntensity = 0.42 * f;
+    forgedIron.envMapIntensity = 1.25 * f;
     dustMote.opacity = 0.56 * Math.min(1, f);
     cobweb.opacity = 0.15 * Math.min(1, f);
   };
