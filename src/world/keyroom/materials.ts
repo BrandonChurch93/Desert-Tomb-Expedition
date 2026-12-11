@@ -65,11 +65,13 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   const sandstonePedestal = new THREE.MeshStandardMaterial({
     name: 'keyroom_sandstone_pedestal',
-    map: atlas.roughMonolith.map,
-    roughnessMap: atlas.roughMonolith.roughnessMap,
-    color: 0xecdec6,
-    roughness: 0.94,
-    metalness: 0.01,
+    map: atlas.monolithStoneMap,
+    normalMap: atlas.monolithStoneNormal,
+    normalScale: new THREE.Vector2(1.25, 1.25),
+    color: 0xcab9a0,
+    roughness: 0.96,
+    metalness: 0.0,
+    vertexColors: true,
   });
 
   const recessStone = new THREE.MeshStandardMaterial({

@@ -28,6 +28,8 @@ export interface KeyroomTextureAtlas {
   readonly shellAshlarNormal: THREE.Texture;
   readonly frameStoneMap: THREE.Texture;
   readonly frameStoneNormal: THREE.Texture;
+  readonly monolithStoneMap: THREE.Texture;
+  readonly monolithStoneNormal: THREE.Texture;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -688,6 +690,80 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
   const frameStoneMap = createTextureFromRgba(frameAlbedo, frameSize, frameSize, THREE.SRGBColorSpace, 1, 1);
   const frameStoneNormal = createTextureFromRgba(frameNormal, frameSize, frameSize, THREE.NoColorSpace, 1, 1);
 
+  // 11. Rough-hewn chiseled monolith sandstone (albedo + tangent-space normal) for pedestal & ceiling slab (S07)
+  // Seam-free coarse desert limestone with horizontal sedimentary strata, chisel scoring, spalled pits, and mineral grain.
+  const monoSize = 256;
+  const hMonoStone = hashString('keyroom.tex.monolith_stone');
+  const monoAlbedo = new Uint8Array(monoSize * monoSize * 4);
+  const monoHeight = new Float32Array(monoSize * monoSize);
+  const monoNormal = new Uint8Array(monoSize * monoSize * 4);
+
+  for (let y = 0; y < monoSize; y++) {
+    const v = y / monoSize;
+    for (let x = 0; x < monoSize; x++) {
+      const u = x / monoSize;
+
+      const broad = fbmTiled(seed, hMonoStone ^ 0x1327, u, v, 4);
+      const strata = fbmTiled(seed, hMonoStone ^ 0x3b71, u * 0.65, v * 2.6, 8);
+      const chisel = tiledNoise2D(seed, hMonoStone ^ 0x5c19, u * 1.8, v * 0.7, 24);
+      const coarseGrit = tiledNoise2D(seed, hMonoStone ^ 0x7e41, u, v, 44);
+      const microGrit = tiledNoise2D(seed, hMonoStone ^ 0x99a3, u, v, 88);
+      const pitNoise = tiledNoise2D(seed, hMonoStone ^ 0xb129, u, v, 36);
+      const spallNoise = fbmTiled(seed, hMonoStone ^ 0xd417, u, v, 14);
+
+      const pitDip = pitNoise < 0.16 ? (0.16 - pitNoise) * 2.8 : 0;
+      const spallDip = spallNoise < 0.28 ? (0.28 - spallNoise) * 1.4 : 0;
+
+      // Dusty warm-ochre chiseled desert sandstone matching SR1 07 (avoiding bright pale cream)
+      const r = 154 + (broad - 0.5) * 44 + (strata - 0.5) * 32 + (chisel - 0.5) * 22 + (coarseGrit - 0.5) * 20 + (microGrit - 0.5) * 14 - pitDip * 58 - spallDip * 36;
+      const g = 132 + (broad - 0.5) * 38 + (strata - 0.5) * 27 + (chisel - 0.5) * 19 + (coarseGrit - 0.5) * 17 + (microGrit - 0.5) * 12 - pitDip * 50 - spallDip * 31;
+      const b = 102 + (broad - 0.5) * 30 + (strata - 0.5) * 21 + (chisel - 0.5) * 15 + (coarseGrit - 0.5) * 14 + (microGrit - 0.5) * 10 - pitDip * 40 - spallDip * 25;
+
+      const height = 0.68 + (broad - 0.5) * 0.16 + (strata - 0.5) * 0.14 + (chisel - 0.5) * 0.12 + (coarseGrit - 0.5) * 0.10 + (microGrit - 0.5) * 0.06 - pitDip * 0.40 - spallDip * 0.24;
+
+      const px = y * monoSize + x;
+      monoHeight[px] = Math.min(1, Math.max(0, height));
+      const idx = px * 4;
+      monoAlbedo[idx] = clampByte(r);
+      monoAlbedo[idx + 1] = clampByte(g);
+      monoAlbedo[idx + 2] = clampByte(b);
+      monoAlbedo[idx + 3] = 255;
+    }
+  }
+
+  const monoNormalStrength = 1.85;
+  for (let y = 0; y < monoSize; y++) {
+    const ym = (y - 1 + monoSize) % monoSize;
+    const yp = (y + 1) % monoSize;
+    for (let x = 0; x < monoSize; x++) {
+      const xm = (x - 1 + monoSize) % monoSize;
+      const xp = (x + 1) % monoSize;
+
+      const tl = monoHeight[ym * monoSize + xm];
+      const t = monoHeight[ym * monoSize + x];
+      const tr = monoHeight[ym * monoSize + xp];
+      const l = monoHeight[y * monoSize + xm];
+      const rVal = monoHeight[y * monoSize + xp];
+      const bl = monoHeight[yp * monoSize + xm];
+      const bVal = monoHeight[yp * monoSize + x];
+      const br = monoHeight[yp * monoSize + xp];
+
+      const dx = (tr + 2 * rVal + br - (tl + 2 * l + bl)) * monoNormalStrength;
+      const dy = (bl + 2 * bVal + br - (tl + 2 * t + tr)) * monoNormalStrength;
+      const dz = 1.0;
+      const invLen = 1 / Math.hypot(dx, dy, dz);
+
+      const idx = (y * monoSize + x) * 4;
+      monoNormal[idx] = clampByte((-dx * invLen * 0.5 + 0.5) * 255);
+      monoNormal[idx + 1] = clampByte((-dy * invLen * 0.5 + 0.5) * 255);
+      monoNormal[idx + 2] = clampByte((dz * invLen * 0.5 + 0.5) * 255);
+      monoNormal[idx + 3] = 255;
+    }
+  }
+
+  const monolithStoneMap = createTextureFromRgba(monoAlbedo, monoSize, monoSize, THREE.SRGBColorSpace, 2, 2);
+  const monolithStoneNormal = createTextureFromRgba(monoNormal, monoSize, monoSize, THREE.NoColorSpace, 2, 2);
+
   const sets: PbrTextureSet[] = [
     sandstoneBlock,
     roughMonolith,
@@ -704,7 +780,9 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     ashlarAlbedo.byteLength +
     ashlarNormal.byteLength +
     frameAlbedo.byteLength +
-    frameNormal.byteLength;
+    frameNormal.byteLength +
+    monoAlbedo.byteLength +
+    monoNormal.byteLength;
 
   return {
     sandstoneBlock,
@@ -720,6 +798,8 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     shellAshlarNormal,
     frameStoneMap,
     frameStoneNormal,
+    monolithStoneMap,
+    monolithStoneNormal,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
@@ -734,6 +814,8 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       shellAshlarNormal.dispose();
       frameStoneMap.dispose();
       frameStoneNormal.dispose();
+      monolithStoneMap.dispose();
+      monolithStoneNormal.dispose();
     },
   };
 }

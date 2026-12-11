@@ -445,20 +445,23 @@ export function buildKeyroomGeometry(
       const ax = Math.abs(x) / hw;
       const ay = Math.abs(y) / hh;
       const az = Math.abs(z) / hd;
-      // Soft hand-cut chamfer on outer corners/edges
-      const edgeFactor = Math.max(0, (ax + az - 1.65) * 0.12) + Math.max(0, (ay + Math.max(ax, az) - 1.72) * 0.10);
+      // Hand-hewn irregular chamfer on outer corners/edges (organic chiseled monolith, not sharp-cornered box)
+      const cornerEdge = Math.max(0, (ax + az - 1.52) * 0.24);
+      const topBottomEdge = Math.max(0, (ay + Math.max(ax, az) - 1.62) * 0.18);
+      const chipJagged = 0.72 + 0.56 * Math.abs(n2);
+      const edgeFactor = (cornerEdge + topBottomEdge) * chipJagged;
       if (edgeFactor > 0) {
-        x *= 1 - edgeFactor * 0.22;
-        z *= 1 - edgeFactor * 0.22;
-        if (!(keepTopFlat && y > hh - 0.015)) {
-          y *= 1 - edgeFactor * 0.14;
+        x *= 1 - Math.min(0.11, edgeFactor * 0.34);
+        z *= 1 - Math.min(0.11, edgeFactor * 0.34);
+        if (!(keepTopFlat && y > hh - 0.015 && ax < 0.78 && az < 0.78)) {
+          y *= 1 - Math.min(0.06, edgeFactor * 0.18);
         }
       }
-      // Subtle chiseled surface undulation clamped inside bounds
-      x += n1 * amp * (ax > 0.2 ? 1 : 0.4);
-      z += n3 * amp * (az > 0.2 ? 1 : 0.4);
-      if (!(keepTopFlat && y > hh - 0.015)) {
-        y += n2 * amp * 0.65;
+      // Chiseled surface undulation clamped inside bounds (center top stays flat under key)
+      x += n1 * amp * (ax > 0.2 ? 1 : 0.45);
+      z += n3 * amp * (az > 0.2 ? 1 : 0.45);
+      if (!(keepTopFlat && y > hh - 0.015 && ax < 0.78 && az < 0.78)) {
+        y += n2 * amp * 0.72;
       }
       pos.setXYZ(
         i,
@@ -496,14 +499,34 @@ export function buildKeyroomGeometry(
     return geo;
   };
 
+  const pedStoneGeo = mergeGeometryParts([
+    {
+      geometry: buildChiseledBlockGeo(0.78, 1.0, 0.78, 8, 10, 8, 17.3, 0.024, true),
+      matrix: makeTransform(0, 0.5, 0),
+    },
+  ]);
+  // Bake weathered stone foot darkening + chiseled-edge patina into vertex colors (0 extra draw calls)
+  {
+    const pPos = pedStoneGeo.attributes.position as THREE.BufferAttribute;
+    const pCol = new Float32Array(pPos.count * 3);
+    for (let i = 0; i < pPos.count; i++) {
+      const px = pPos.getX(i);
+      const py = pPos.getY(i); // 0..1
+      const pz = pPos.getZ(i);
+      const baseDark = Math.min(1, py / 0.42);
+      const edgeProx = Math.max(0, (Math.abs(px) / 0.39 + Math.abs(pz) / 0.39 - 1.55) / 0.45);
+      const hNoise = Math.sin(px * 27.1 + py * 19.3 + pz * 31.7) * 43758.5453;
+      const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.14;
+      const shade = Math.max(0.42, Math.min(1.06, (0.50 + 0.50 * baseDark) * (1.0 - edgeProx * 0.14) + grit));
+      pCol[i * 3] = shade;
+      pCol[i * 3 + 1] = shade * 0.96;
+      pCol[i * 3 + 2] = shade * 0.90;
+    }
+    pedStoneGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+  }
   const pedStoneMesh = registerMesh(
     'keyroom_pedestal_stone',
-    mergeGeometryParts([
-      {
-        geometry: buildChiseledBlockGeo(0.78, 1.0, 0.78, 6, 8, 6, 17.3, 0.014, true),
-        matrix: makeTransform(0, 0.5, 0),
-      },
-    ]),
+    pedStoneGeo,
     materials.sandstonePedestal,
     { solidName: 'Pedestal', kind: 'plinth' },
   );
