@@ -28,7 +28,7 @@ export const BURIAL_TRENCH_FIRE_ROWS: readonly BurialTrenchFireRow[] = [
 
 /** CHOSEN: the haze sheet's height (under the ceiling at +0.7) and its greatest strength (1 sheet keeps overdraw low). */
 export const BURIAL_HAZE_LEVELS: readonly { readonly y: number; readonly strength: number }[] = [
-  { y: 0.26, strength: 0.26 },
+  { y: 0.26, strength: 0.14 },
 ];
 
 /** A sculpted tongue one metre high and one metre in greatest radius (scaled per tongue); never a flat card. */
@@ -143,18 +143,19 @@ const HAZE_FRAG = /* glsl */ `
   uniform vec3 uColor;
   varying vec2 vUv;
   void main() {
-    // strength falls off smoothly from the middle and is nothing well before the sheet's edge: no outline can show
+    // Broad plateau falloff with no sharp bullseye peak at dead center; reaches 0 well before the sheet edge
     vec2 c = (vUv - 0.5) * 2.0;
     float r = length(c);
-    float fall = 1.0 - smoothstep(0.15, 0.92, r);
+    float fall = 1.0 - smoothstep(0.32, 0.96, r);
+    if (fall < 0.006) discard;
     float w1 = sin(c.x * 4.2 + uPhase * 0.11 + cos(c.y * 3.1)) * cos(c.y * 3.5 - uPhase * 0.07);
     float w2 = sin((c.x * 8.4 - c.y * 6.2) + uPhase * 0.09) * 0.52;
     float w3 = cos((c.x * 13.0 + c.y * 11.0) - uPhase * 0.06) * 0.25;
     float billow = smoothstep(-0.30, 0.95, 0.42 + 0.42 * w1 + 0.30 * w2 + 0.18 * w3);
-    // Soft translucent smoky twilight mist so the starry blue vault clearly shines through (S10)
-    float zenith = 1.0 - smoothstep(0.0, 0.78, r);
-    vec3 mistCol = mix(uColor, vec3(0.28, 0.34, 0.46), zenith * 0.62);
-    float alpha = fall * fall * billow * uStrength;
+    // Subtle, evenly faded twilight mist so the starry midnight-blue vault stays uniform with no bright oval center
+    float zenith = 1.0 - smoothstep(0.10, 0.88, r);
+    vec3 mistCol = mix(uColor, vec3(0.18, 0.23, 0.33), zenith * 0.32);
+    float alpha = fall * billow * uStrength;
     if (alpha < 0.005) discard;
     gl_FragColor = vec4(mistCol, alpha);
   }
@@ -185,16 +186,16 @@ const SMOKE_VEIL_FRAG = /* glsl */ `
     float upper = smoothstep(0.24, 0.68, vUv.y);
     float centerMist = (1.0 - smoothstep(0.0, 0.88, abs(c.x))) * smoothstep(0.38, 0.90, vUv.y);
     vec3 warmHaze = vec3(0.38, 0.20, 0.09);
-    vec3 coolVeil = vec3(0.22, 0.26, 0.35);
-    vec3 softMist = vec3(0.36, 0.41, 0.50);
+    vec3 coolVeil = vec3(0.20, 0.24, 0.33);
+    vec3 softMist = vec3(0.30, 0.35, 0.44);
     vec3 col = mix(warmHaze, coolVeil, upper);
-    col = mix(col, softMist, centerMist * 0.52);
+    col = mix(col, softMist, centerMist * 0.38);
 
     // Subtle clearing over the central winged sun disk so it stays crisp
     float sunClear = 1.0 - 0.28 * (1.0 - smoothstep(0.0, 0.34, abs(c.x))) * (1.0 - smoothstep(0.20, 0.56, vUv.y));
-    float alpha = fall * billow * uStrength * sunClear * (0.78 + 0.34 * centerMist);
+    float alpha = fall * billow * uStrength * sunClear * (0.82 + 0.20 * centerMist);
     if (alpha < 0.008) discard;
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.26));
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.21));
   }
 `;
 
