@@ -139,10 +139,10 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         color: new THREE.Color('#c2a48c'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(0.72, 0.72),
+        // Q3 Trial 19: bring out sculpted dorsal tendons, knuckle creases, and skin pore micro-relief in daylight
+        normalScale: new THREE.Vector2(1.55, 1.55),
         aoMap: orm,
-        // Softened AO intensity preserves natural knuckle depth without dark-shadow pinching between curled fingertips
-        aoMapIntensity: 0.42,
+        aoMapIntensity: 0.65,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
