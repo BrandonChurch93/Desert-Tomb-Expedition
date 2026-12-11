@@ -206,22 +206,25 @@ float bDeckNoise(vec2 p) {
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-  // Subtle crevice tarnish near painted column collars & dusty plinth base; keep portal surround & sun disc luminous
+  // Subtle crevice tarnish near painted column collars, dusty plinth base & soft upper entablature shadow falloff; keep portal surround & sun disc luminous
   float bGoldUpperCollar = 1.0 - smoothstep(0.0, 0.42, abs(vBridgeGoldWorldPos.y - 0.15));
   float bGoldLowerCollar = 1.0 - smoothstep(0.0, 0.38, abs(vBridgeGoldWorldPos.y + 1.85));
   float bGoldBaseDust = 1.0 - smoothstep(-3.45, -2.95, vBridgeGoldWorldPos.y);
   float bGoldIsPillar = smoothstep(1.35, 1.75, abs(vBridgeGoldWorldPos.x));
+  float bGoldUpperFade = smoothstep(0.95, 2.05, vBridgeGoldWorldPos.y) * bGoldIsPillar;
   float bGoldCrevice = clamp((bGoldUpperCollar * 0.42 + bGoldLowerCollar * 0.36 + bGoldBaseDust * 0.50) * bGoldIsPillar, 0.0, 1.0);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.68, 0.52, 0.26), bGoldBaseDust * 0.16 * bGoldIsPillar);
-  diffuseColor.rgb *= (1.0 - bGoldCrevice * 0.24);`,
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.42, 0.20), bGoldUpperFade * 0.48);
+  diffuseColor.rgb *= (1.0 - bGoldCrevice * 0.24) * (1.0 - bGoldUpperFade * 0.58);`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-  roughnessFactor = clamp(roughnessFactor + (1.0 - smoothstep(-3.45, -2.95, vBridgeGoldWorldPos.y)) * 0.16 * bGoldIsPillar, 0.20, 0.78);`,
+  float bGoldUpperRough = smoothstep(0.95, 2.05, vBridgeGoldWorldPos.y) * bGoldIsPillar;
+  roughnessFactor = clamp(roughnessFactor + (1.0 - smoothstep(-3.45, -2.95, vBridgeGoldWorldPos.y)) * 0.16 * bGoldIsPillar + bGoldUpperRough * 0.36, 0.20, 0.86);`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v4';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v6';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({

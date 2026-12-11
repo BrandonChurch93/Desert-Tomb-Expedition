@@ -42,9 +42,9 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
   void main() {
     if (uIntensity <= 0.001 || vViewProxFade < 0.002) discard;
 
-    // Soft dome/plume shape: widest and brightest above the far gilded doorway, tapering softly to edges
-    float borderX = smoothstep(0.0, 0.22, vUv.x) * smoothstep(1.0, 0.78, vUv.x);
-    float borderY = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.76, vUv.y);
+    // Soft dome/plume shape: widest and brightest above the far gilded doorway, tapering softly into upper entablature
+    float borderX = smoothstep(0.0, 0.22, vUv.x) * (1.0 - smoothstep(0.78, 1.0, vUv.x));
+    float borderY = smoothstep(0.0, 0.22, vUv.y) * (1.0 - smoothstep(0.66, 1.0, vUv.y));
     float maskBase = borderX * borderY * vViewProxFade;
     if (maskBase < 0.002) discard;
 

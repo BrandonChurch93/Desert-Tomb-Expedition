@@ -602,6 +602,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                       .replace(
                         '#include <emissivemap_fragment>',
                         `#include <emissivemap_fragment>
+                        // Subtle warm upward portal glow spill on the far upper entablature behind the gilded columns (softens column-to-entablature transition)
+                        if (vBridgeWorldPos.z < -64.1 && vBridgeWorldPos.y > 0.35 && vBridgeWorldPos.y < 3.4) {
+                          float entBack = 1.0 - smoothstep(-64.75, -64.10, vBridgeWorldPos.z);
+                          float entX = 1.0 - smoothstep(1.65, 2.85, abs(vBridgeWorldPos.x));
+                          float entY = smoothstep(0.35, 1.15, vBridgeWorldPos.y) * (1.0 - smoothstep(1.35, 3.25, vBridgeWorldPos.y));
+                          totalEmissiveRadiance += vec3(0.055, 0.036, 0.014) * entBack * entX * entY;
+                        }
                         // Warm-to-cool chasm depth mist & firelight falloff below the bridge deck (y < -3.45, 0 extra draw calls)
                         if (vBridgeWorldPos.y < -3.45) {
                           float rimBand = smoothstep(-4.85, -3.55, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.55, -3.45, vBridgeWorldPos.y));
@@ -623,7 +630,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v8_simd';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v9_simd';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
