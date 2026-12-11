@@ -472,12 +472,13 @@ export function buildTreasuryGeometry(
   );
   meshes.push(wallsMesh);
 
-  // Carved limestone threshold riser bridging the ~12 cm floor elevation step between
-  // treasury.glb (y = -3.498) and hall_pillars.glb (y ≈ -3.38) at x = 5.00 so no sky/void
-  // light-leak strip shows under the Hall floor when looking back through the return doorway.
+  // Carved limestone threshold slab spanning the full 60 cm doorway passage (x = 4.97..5.61)
+  // and bridging the ~12 cm floor elevation step between treasury.glb (y = -3.498) and
+  // hall_pillars.glb (y ≈ -3.38), sealing both the light-leak strip and the low-poly doorway
+  // sand-patch triangles (y <= -3.402) under clean continuous masonry.
   // Kept outside TREASURY_ASSET.replaces so it seals the threshold on both rough and film tiers.
-  const thresholdGeom = new THREE.BoxGeometry(0.1, 0.14, TREASURY_DOOR.width + 0.16);
-  thresholdGeom.translate(5.02, floorLevel + 0.05, TREASURY_DOOR.centre[2]);
+  const thresholdGeom = new THREE.BoxGeometry(0.64, 0.12, TREASURY_DOOR.width + 0.16);
+  thresholdGeom.translate(5.29, floorLevel + 0.06, TREASURY_DOOR.centre[2]);
   disposables.push(thresholdGeom);
   meshes.push(
     tagMesh(
