@@ -16,4 +16,4 @@ Updated: Dec 11, 2026, 6:19 AM MT (MEASURED from `quality3/judging` commits).
 | 8 | Treasury (`treasury`) | `3eb94e29` | **8.8** | `-14.46%` (30d) | PASS |
 | Scorpion | `quality3/scorpion` | `0e057741` | **7.5** | +0.19% PASS (30d, +1.21% vs faster A2) | `judging/q3/sheets/scorpion-0e057741-sheet.jpg` |
 | 12 | Gallery Hall (`hall`) | **7.0** | 6.5 | `32012cf5` | 4:34 AM | Polish toward 8-9: smooth orange aisle sand cone & flat flagstones; opaque cobweb strips & missing torch shafts; bright ceiling blue & near-door win-back (+0.67% PASS at gallery-back-rough) |
-| 13 | Escape (`escape`) | **6.4** | 2.5 | `97adde7a` | 6:05 AM | Only 0.6 from 7.0 (T11 cliffs + T11b slab closed!): s13a white sand mound/mist (T12); s12 collapse dust/debris (T13-T14); s13b Milky Way/dunes (T15) (s13a +1.30% PASS, s12 +0.12% PASS) |
+| 11 | Escape (`escape`) | `b1c20388` | **8.3** | `s13a -0.60%`, `s12 -0.59%` (30d) | PASS |
