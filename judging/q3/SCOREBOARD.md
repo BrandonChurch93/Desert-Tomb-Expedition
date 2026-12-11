@@ -10,7 +10,7 @@ Updated: Dec 11, 2026, 6:19 AM MT (MEASURED from `quality3/judging` commits).
 | 4 | Dig Camp (`camp`) | **8.4** | 3.5 | `b504eea7` | 5:34 AM | Polish toward 9.0: weathered foreground crate planks/props; right-notch sunset bloom & rays; softer draped tent flaps (-8.74% PASS) |
 | Gallery Kings | `quality3/kings` | `242ee2e2` | **8.8** | +1.06% PASS (0.47% spread) | `judging/q3/sheets/kings-242ee2e2-sheet.jpg` |
 | 6 | Hall of Pillars (`pillars`) | **8.2 PROVISIONAL** | 5.5 | `5eea6994` | 5:48 AM | **FT FAIL (+2.83%, 0.36% spread; last PASS 7.5 at `bece78b5`) — win-back required**; brighter sunbeam/far-door bounce; grittier floor & cobwebs |
-| 7 | Burial Chamber (`burial`) | **8.1** | 5.0 | `fb6a6a84` | 5:12 AM | Polish toward 8.5-9: S11 mask patina & dusty interior haze/granite; S10 bright cobalt vault & smoke; dark foreground braziers (-5.75% PASS) |
+| Burial Chamber | `quality3/burial` | `b38d05cd` | **8.6** | +0.80% PASS (5-leg 30d, 0.64% spread) | `judging/q3/sheets/burial-b38d05cd-sheet.jpg` |
 | 8 | Key Room (`keyroom`) | **7.9** | 4.5 | `39c21bd7` | 5:19 AM | Polish toward 8.5-9: rough-hewn weathered pedestal/ceiling slab & key rim; softer volumetric shafts; rougher gear architrave (+0.86% PASS) |
 | 9 | Tomb Front (`front`) | **7.9 PROVISIONAL** | 2.5 | `bdcd5195` | 5:41 AM | **FT FAIL (+3.21% 15d / +3.99% 30d; last PASS 7.2 at `87e7086e`) — win-back required**; foreground shadow/boulders; steeper left-colossus shadow |
 | 10 | Treasury (`treasury`) | **7.5** | 4.0 | `c7304bbe` | 3:58 AM | Polish toward 8.5-9: right altar slab/orange chalice; glossy orange statue & dark vault/dust orbs; chest wear & doorway sand decals (+1.67% PASS) |
