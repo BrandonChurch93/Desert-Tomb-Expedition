@@ -653,15 +653,24 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   root.rotation.x = RAMP_TILT_X_RAD;
   root.userData = { unit: 'ramp', areaId: '3', baked: true };
 
-  // Merge entire hero brazier (hammered antique bronze bowl + soot-darkened rim & forged-iron tripod) into 1 draw call
+  // Merge entire hero brazier (hammered antique bronze bowl + fire-lit burnished rim & forged-iron tripod) into 1 draw call
   const brazierMat = new THREE.MeshStandardMaterial({
     name: 'ramp_hero_brazier_mat',
     vertexColors: true,
-    roughness: 0.62,
-    metalness: 0.52,
-    emissive: new THREE.Color(0x5a2e10),
-    emissiveIntensity: 0.34,
+    roughness: 0.36,
+    metalness: 0.72,
+    emissive: new THREE.Color(0xffe0b0),
+    emissiveIntensity: 0.46,
   });
+  brazierMat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+      float brazierFres = pow( 1.0 - clamp( abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), 0.0, 1.0 ), 2.6 );
+      totalEmissiveRadiance *= vColor.rgb * ( 0.78 + 0.65 * brazierFres );`,
+    );
+  };
+  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v1';
   disposables.push(brazierMat);
 
   const tintGeo = (g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry => {
@@ -694,35 +703,67 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   ];
   const bowlGeo = new THREE.LatheGeometry(bowlProfile, 18);
   {
-    // Soot-darkened inner pit & warm fire-kissed bronze lip fading into hammered antique bronze belly (matches S03)
+    // Deep patinated antique bronze belly with warm fire-kissed upper shoulder (matches S03)
     const pos = bowlGeo.attributes.position;
     const n = pos.count;
     const rgb = new Float32Array(n * 3);
-    const cBelly = new THREE.Color(0x88562e);
-    const cBase = new THREE.Color(0x422a18);
-    const cSoot = new THREE.Color(0x3a2212);
+    const cLip = new THREE.Color(0x9a622a);
+    const cBelly = new THREE.Color(0x4e2e16);
+    const cBase = new THREE.Color(0x1f1209);
+    const cInner = new THREE.Color(0x52260e);
     const cTmp = new THREE.Color();
     for (let i = 0; i < n; i++) {
+      const px = pos.getX(i);
       const py = pos.getY(i);
-      const pr = Math.hypot(pos.getX(i), pos.getZ(i));
-      const sootT = Math.max(0, Math.min(1, (py - 0.46) / 0.055)) * 0.68;
-      const baseT = Math.max(0, Math.min(1, (0.32 - py) / 0.10));
-      const innerT = py > 0.36 && pr < 0.255 ? 0.85 : 0;
-      cTmp.copy(cBelly).lerp(cBase, baseT).lerp(cSoot, Math.max(sootT, innerT));
-      rgb[i * 3] = cTmp.r;
-      rgb[i * 3 + 1] = cTmp.g;
-      rgb[i * 3 + 2] = cTmp.b;
+      const pz = pos.getZ(i);
+      const pr = Math.hypot(px, pz);
+      const ang = Math.atan2(pz, px);
+      // Subtle hammered-bronze sheen + warm corridor key catch on the -x/+z shoulder
+      const hammer = 0.95 + 0.05 * Math.sin(ang * 6.0 + py * 28.0);
+      const keySide = 0.82 + 0.36 * Math.max(0, (-px * 0.75 + pz * 0.66) / Math.max(0.05, pr));
+      const lipT = Math.max(0, Math.min(1, (py - 0.47) / 0.048));
+      const baseT = Math.max(0, Math.min(1, (0.38 - py) / 0.14));
+      const innerT = py > 0.36 && pr < 0.255 ? 0.8 : 0;
+      cTmp.copy(cBelly).lerp(cBase, baseT).lerp(cLip, lipT * (1 - innerT * 0.5));
+      if (innerT > 0) cTmp.lerp(cInner, innerT * (1 - lipT * 0.6));
+      cTmp.multiplyScalar(hammer * keySide);
+      rgb[i * 3] = Math.min(1.3, cTmp.r);
+      rgb[i * 3 + 1] = Math.min(1.2, cTmp.g);
+      rgb[i * 3 + 2] = Math.min(1.0, cTmp.b);
     }
     bowlGeo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
   }
   const rimGeo = new THREE.TorusGeometry(0.286, 0.019, 8, 18);
   rimGeo.rotateX(Math.PI / 2);
   rimGeo.translate(0, 0.506, 0);
-  tintGeo(rimGeo, 0x4c2d17);
+  {
+    // Crisp blazing fire-lit gold-bronze highlight along the very top lip, dark antique bronze underside
+    const pos = rimGeo.attributes.position;
+    const n = pos.count;
+    const rgb = new Float32Array(n * 3);
+    const cTopFire = new THREE.Color(0xffd27a);
+    const cOuterRim = new THREE.Color(0x9a5f26);
+    const cUnderRim = new THREE.Color(0x2c180b);
+    const cTmp = new THREE.Color();
+    for (let i = 0; i < n; i++) {
+      const px = pos.getX(i);
+      const py = pos.getY(i);
+      const pz = pos.getZ(i);
+      const pr = Math.hypot(px, pz);
+      const topT = Math.max(0, Math.min(1, (py - 0.498) / 0.026));
+      const topPow = topT * topT;
+      const innerGlow = Math.max(0, Math.min(1, (0.305 - pr) / 0.036));
+      cTmp.copy(cUnderRim).lerp(cOuterRim, topT).lerp(cTopFire, topPow * (0.55 + 0.45 * innerGlow));
+      rgb[i * 3] = Math.min(1.5, cTmp.r);
+      rgb[i * 3 + 1] = Math.min(1.35, cTmp.g);
+      rgb[i * 3 + 2] = Math.min(1.1, cTmp.b);
+    }
+    rimGeo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+  }
   const collarGeo = new THREE.TorusGeometry(0.232, 0.013, 6, 16);
   collarGeo.rotateX(Math.PI / 2);
   collarGeo.translate(0, 0.385, 0);
-  tintGeo(collarGeo, 0x6a4222);
+  tintGeo(collarGeo, 0x5c371a);
 
   const legProto = new THREE.CylinderGeometry(0.014, 0.018, 0.88, 6);
   const strutProto = new THREE.CylinderGeometry(0.0085, 0.0085, 0.56, 5);
