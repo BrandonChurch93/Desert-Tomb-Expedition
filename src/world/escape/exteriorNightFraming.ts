@@ -520,21 +520,44 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   // In s13bPivot local space: +Z is forward toward camp, +X is camera-left, -X is camera-right
   // Keep a wide >= 7.2 m clear corridor so the canyon-exit player walk stays open
   // while both cliffs cleanly frame the outer ~18% edges of escape.s13b.
+  // Merged with cleaved angular canyon-mouth foreground boulders into one mesh (-1 draw call on s13b).
+  const s13bCliffParts: THREE.BufferGeometry[] = [];
   const mouthLeftGeo = buildSculptedCliffGeometry(3.0, 8.2, 4.6, -1, (seed ^ 505) >>> 0);
-  geometries.push(mouthLeftGeo);
-  const mouthLeft = new THREE.Mesh(mouthLeftGeo, mouthRockMat);
-  mouthLeft.name = 'escape_night_canyon_s13b_left';
-  mouthLeft.position.set(5.45, 2.2, 10.6);
-  mouthLeft.rotation.y = -0.20;
-  s13bPivot.add(mouthLeft);
+  mouthLeftGeo.rotateY(-0.20);
+  mouthLeftGeo.translate(5.45, 2.2, 10.6);
+  mouthLeftGeo.rotateY(s13bYaw);
+  mouthLeftGeo.translate(1.147, 0.0, 23.638);
+  s13bCliffParts.push(mouthLeftGeo);
 
   const mouthRightGeo = buildSculptedCliffGeometry(3.0, 8.2, 4.6, +1, (seed ^ 606) >>> 0);
-  geometries.push(mouthRightGeo);
-  const mouthRight = new THREE.Mesh(mouthRightGeo, mouthRockMat);
-  mouthRight.name = 'escape_night_canyon_s13b_right';
-  mouthRight.position.set(-5.45, 2.2, 10.6);
-  mouthRight.rotation.y = 0.20;
-  s13bPivot.add(mouthRight);
+  mouthRightGeo.rotateY(0.20);
+  mouthRightGeo.translate(-5.45, 2.2, 10.6);
+  mouthRightGeo.rotateY(s13bYaw);
+  mouthRightGeo.translate(1.147, 0.0, 23.638);
+  s13bCliffParts.push(mouthRightGeo);
+
+  // Cleaved angular moonlit sandstone boulders seating over the smooth camp talus
+  // boulders at the canyon-mouth exit (bottom-left & right foreground in s13b / canyon-out walk).
+  // Coordinates measured directly from camp_canyon_cliffs_hero low foreground clusters.
+  const s13bBoulderSpecs: Array<[number, number, number, number, number, number, number, number]> = [
+    [3.15, 1.56, 2.70, 6.38, -0.86, 28.12, 0.38, (seed ^ 801) >>> 0],
+    [1.08, 0.58, 0.94, 5.22, -1.04, 28.88, 0.72, (seed ^ 802) >>> 0],
+    [2.45, 1.38, 2.30, 7.95, -0.84, 28.05, -0.45, (seed ^ 803) >>> 0],
+    [2.75, 1.78, 2.40, 10.02, -0.74, 26.05, -0.58, (seed ^ 804) >>> 0],
+    [2.60, 1.68, 2.90, 1.98, -0.76, 32.80, 0.95, (seed ^ 805) >>> 0],
+  ];
+  for (const [sx, sy, sz, px, py, pz, ry, s] of s13bBoulderSpecs) {
+    const b = buildAngularBoulderGeometry(sx, sy, sz, s);
+    b.rotateY(ry);
+    b.translate(px, py, pz);
+    s13bCliffParts.push(b);
+  }
+  const s13bCliffsMerged = mergeIndexedGeometries(s13bCliffParts);
+  for (const g of s13bCliffParts) g.dispose();
+  geometries.push(s13bCliffsMerged);
+  const s13bCliffsMesh = new THREE.Mesh(s13bCliffsMerged, mouthRockMat);
+  s13bCliffsMesh.name = 'escape_night_canyon_s13b_cliffs';
+  group.add(s13bCliffsMesh);
 
   group.add(s13bPivot);
 
