@@ -392,8 +392,28 @@ export function createClayJarTextures(
     const dustMask =
       clamp01((fineGrit - 0.42) * 1.85 + Math.max(0, -wheelWave) * 0.42) *
       (0.38 + 0.50 * smoothstep(0.50, 0.88, v));
-    const footGrime = 1 - smoothstep(0.0, 0.14, v);
+    const footGrime = 1 - smoothstep(0.0, isR7 ? 0.17 : 0.14, v);
     const temperSpeck = temper > 0.84 ? 18 : temper < 0.14 ? -18 : 0;
+
+    // Kiln-fired clay micro-pitting & weathered spall pockets (SR2 05 terracotta surface grit)
+    const pitRawA = tiledNoise2D(seed, hClay ^ 0x4f3b, u, v, 56);
+    const pitRawB = tiledNoise2D(seed, hClay ^ 0x8d27, u * 1.3 + 0.19, v * 1.3 + 0.43, 88);
+    const microPit =
+      isR7
+        ? clamp01(smoothstep(0.84, 0.96, pitRawA) * 0.85 + smoothstep(0.86, 0.97, pitRawB) * 0.65)
+        : 0;
+    const spallField = isR7 ? fbmTiled(seed, hClay ^ 0x5e13, u, v, 12) : 0;
+    const spallPocket = isR7 ? smoothstep(0.68, 0.80, spallField) * (1 - dustMask * 0.4) : 0;
+    // Surviving burnished terracotta slip / weathered mineral glaze patches
+    const glazePatch = isR7
+      ? smoothstep(0.38, 0.70, kilnPatch * 0.56 + mottle * 0.44) *
+        smoothstep(0.14, 0.42, v) *
+        (1 - smoothstep(0.84, 0.95, v)) *
+        (1 - dustMask * 0.68) *
+        (1 - crack) *
+        (1 - spallPocket * 0.85) *
+        (1 - microPit * 0.9)
+      : 0;
 
     let r: number;
     let g: number;
@@ -402,14 +422,25 @@ export function createClayJarTextures(
     if (treatment === 'hand_turned_ovoid' || treatment === 'hand_turned_ovoid_r7') {
       // Authentic chalky dusty desert buff & weathered matte terracotta (matching S05, never pumpkin orange)
       const clayTone = 0.5 + (mottle - 0.5) * 0.55 + (kilnPatch - 0.5) * 0.45;
-      r = 134 + clayTone * 26 + wheelBand * 24 + (fineGrit - 0.5) * 18 + temperSpeck;
-      g = 126 + clayTone * 24 + wheelBand * 22 + (fineGrit - 0.5) * 16 + temperSpeck * 0.92;
-      b = 118 + clayTone * 22 + wheelBand * 20 + (fineGrit - 0.5) * 14 + temperSpeck * 0.84;
+      r = 134 + clayTone * 26 + wheelBand * 24 + (fineGrit - 0.5) * 20 + temperSpeck;
+      g = 126 + clayTone * 24 + wheelBand * 22 + (fineGrit - 0.5) * 18 + temperSpeck * 0.92;
+      b = 118 + clayTone * 22 + wheelBand * 20 + (fineGrit - 0.5) * 16 + temperSpeck * 0.84;
+
+      if (isR7) {
+        // Warm burnt-ochre/terracotta mineral glaze variation + darker exposed spall clay
+        r = lerp(r, r * 1.14 + 14, glazePatch * 0.72);
+        g = lerp(g, g * 1.03 + 3, glazePatch * 0.72);
+        b = lerp(b, b * 0.88 - 5, glazePatch * 0.72);
+        const spallDark = 1 - spallPocket * 0.28;
+        r *= spallDark;
+        g *= spallDark * 0.96;
+        b *= spallDark * 0.92;
+      }
 
       // Pale chalky limestone dust settling into throwing grooves and shoulders
-      r = lerp(r, 182, dustMask * 0.56);
-      g = lerp(g, 179, dustMask * 0.56);
-      b = lerp(b, 172, dustMask * 0.56);
+      r = lerp(r, 182, dustMask * 0.52);
+      g = lerp(g, 179, dustMask * 0.52);
+      b = lerp(b, 172, dustMask * 0.52);
     } else {
       // Calcareous pale lime-slip wash weathered away in patches over raw weathered terracotta
       const slipMask = smoothstep(
@@ -428,15 +459,26 @@ export function createClayJarTextures(
       b = lerp(rawB, slipB, slipMask);
     }
 
-    // Darken base foot contact & crisp recessed hairline cracks
-    const grimeFactor = 1 - footGrime * (isR7 ? 0.18 : 0.32);
-    const crackFactor = 1 - crack * 0.78;
-    r = r * grimeFactor * crackFactor;
-    g = g * grimeFactor * crackFactor;
-    b = b * grimeFactor * crackFactor;
+    // Darken base foot contact, micro-pits & crisp recessed hairline cracks
+    const grimeFactor = 1 - footGrime * (isR7 ? 0.54 : 0.32);
+    const crackFactor = 1 - crack * 0.80;
+    const pitFactor = 1 - microPit * 0.42;
+    r = r * grimeFactor * crackFactor * pitFactor;
+    g = g * grimeFactor * crackFactor * pitFactor;
+    b = b * grimeFactor * crackFactor * pitFactor;
 
-    const bump = clamp01(0.54 + wheelBand * 1.85 + (fineGrit - 0.5) * 0.26 - crack * 0.52);
-    const rough = clamp01(0.92 + (1 - fineGrit) * 0.06 + crack * 0.06 + dustMask * 0.04);
+    const bump = clamp01(
+      0.54 +
+        wheelBand * 2.05 +
+        (fineGrit - 0.5) * 0.32 -
+        crack * 0.54 -
+        microPit * 0.36 -
+        spallPocket * 0.24,
+    );
+    const baseRough = isR7
+      ? lerp(0.95, 0.56, glazePatch) + (1 - fineGrit) * 0.05 + crack * 0.07 + microPit * 0.08 + dustMask * 0.06
+      : 0.92 + (1 - fineGrit) * 0.06 + crack * 0.06 + dustMask * 0.04;
+    const rough = clamp01(baseRough);
     return { r, g, b, rough, bump };
   }, 1, 1, tier === 'rough' ? 128 : size, tier === 'rough' ? 128 : size);
 
@@ -543,9 +585,9 @@ export function createClayJarMaterials(textures: {
     map: textures.clay.map,
     roughnessMap: textures.clay.roughnessMap,
     bumpMap: textures.clay.bumpMap,
-    bumpScale: 0.068,
+    bumpScale: 0.118,
     vertexColors: true,
-    roughness: 0.96,
+    roughness: 0.90,
     metalness: 0.0,
   });
 
@@ -562,10 +604,10 @@ export function createClayJarMaterials(textures: {
     side: THREE.DoubleSide,
   });
 
-  // Grounded dusty-taupe foot collars (blends cleanly into the limestone flagstones)
+  // Grounded dark contact shadow collars hugging each amphora foot onto the limestone flagstones
   const contactShadowMaterial = new THREE.MeshStandardMaterial({
     name: 'treasury_amphora_dust_drift',
-    color: 0x5c5750,
+    color: 0x2e261e,
     vertexColors: true,
     roughness: 0.98,
     metalness: 0.0,
@@ -1730,13 +1772,13 @@ export function buildClayOfferingJars(options: ClayJarBuildOptions): ClayJarGeom
       const drift = 1.0 + 0.07 * Math.sin(ang * 3 + i * 2.1) + 0.04 * Math.cos(ang * 5 - i * 1.3);
       cPos.setX(vi, vx * drift);
       cPos.setZ(vi, vz * drift);
-      // Warm shaded ochre-umber sand matching the flagstones, deeper in the tight under-belly crease
+      // Deep grounded floor contact shadow hugging the jar foot, feathering smoothly outward into the flagstones
       const tOut = Math.max(0, Math.min(1, (r - footR * 0.92) / (footR * 0.56)));
-      const crease = 0.58 + 0.42 * Math.pow(tOut, 0.8);
+      const crease = 0.14 + 0.86 * Math.pow(tOut, 1.35);
       const grain = 0.96 + 0.04 * Math.sin(ang * 11 + vy * 90);
-      cCol[vi * 3] = Math.min(1, 0.42 * crease * grain);
-      cCol[vi * 3 + 1] = Math.min(1, 0.30 * crease * grain);
-      cCol[vi * 3 + 2] = Math.min(1, 0.16 * crease * grain);
+      cCol[vi * 3] = Math.min(1, 0.34 * crease * grain);
+      cCol[vi * 3 + 1] = Math.min(1, 0.25 * crease * grain);
+      cCol[vi * 3 + 2] = Math.min(1, 0.15 * crease * grain);
     }
     collarGeom.setAttribute('color', new THREE.BufferAttribute(cCol, 3));
     collarGeom.computeVertexNormals();
