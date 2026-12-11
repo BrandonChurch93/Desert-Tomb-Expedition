@@ -498,25 +498,25 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       return { roughness: rough, height };
     }
 
-    // Sleek, narrow honed worn-steel cutting bevel along the curved arc (smooth transition from dark bronze to gleaming steel)
+    // Sleek, narrow honed worn-steel cutting bevel along the curved arc (smooth transition from antique bronze to gleaming steel)
     if (isCuttingEdge) {
       const edgeGrad = Math.min(1, (rimRad - 0.915) / 0.075);
       const t = edgeGrad * edgeGrad;
       const hone = (micro - 0.5) * 14 + (grain - 0.5) * 10;
-      out[0] = 72 + t * 134 + hone;
-      out[1] = 68 + t * 130 + hone;
-      out[2] = 64 + t * 124 + hone;
-      return { roughness: 0.34 - t * 0.18 + micro * 0.05, height: 0.48 + t * 0.28 };
+      out[0] = 98 + t * 136 + hone;
+      out[1] = 92 + t * 132 + hone;
+      out[2] = 82 + t * 126 + hone;
+      return { roughness: 0.30 - t * 0.16 + micro * 0.05, height: 0.48 + t * 0.28 };
     }
 
-    // Deep smoked patinated bronze body with gleaming warm golden-bronze relief rays (matching S06)
-    const rib = rayWave > 0.76 ? (rayWave - 0.76) / 0.24 : 0.0;
-    const patina = 0.76 + grain * 0.24 + (macro - 0.5) * 0.20;
-    out[0] = (52 + rib * 102) * patina;
-    out[1] = (40 + rib * 76) * patina;
-    out[2] = (26 + rib * 32) * patina;
+    // Rich smoked antique bronze body with gleaming burnished-gold relief rays (matching S06)
+    const rib = rayWave > 0.74 ? (rayWave - 0.74) / 0.26 : 0.0;
+    const patina = 0.78 + grain * 0.22 + (macro - 0.5) * 0.22;
+    out[0] = (80 + rib * 108) * patina;
+    out[1] = (64 + rib * 86) * patina;
+    out[2] = (40 + rib * 44) * patina;
     return {
-      roughness: Math.min(0.70, Math.max(0.20, 0.52 - rib * 0.26 + micro * 0.12)),
+      roughness: Math.min(0.65, Math.max(0.18, 0.45 - rib * 0.23 + micro * 0.11)),
       height: 0.42 + rib * 0.44 + grain * 0.10,
     };
   });

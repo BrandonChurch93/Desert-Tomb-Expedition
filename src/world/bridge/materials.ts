@@ -250,16 +250,16 @@ float bDeckNoise(vec2 p) {
     envMapIntensity: 0,
   });
 
-  // Aged smoked antique bronze pendulum blades (deep dark bronze body, gleaming gold-bronze rays, honed steel bevel)
+  // Luminous antiqued hammered-bronze pendulum blades (warm mid-bronze body, gleaming gold-bronze rays, honed steel bevel)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
     bumpScale: 0.055,
-    color: 0xa48c6a,
-    roughness: 0.38,
-    metalness: 0.89,
+    color: 0xae9672,
+    roughness: 0.37,
+    metalness: 0.86,
     envMap,
     envMapIntensity: 0,
   });
@@ -270,8 +270,8 @@ float bDeckNoise(vec2 p) {
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
     bumpScale: 0.035,
-    color: 0x6b563c,
-    roughness: 0.40,
+    color: 0x463826,
+    roughness: 0.42,
     metalness: 0.82,
     envMap,
     envMapIntensity: 0,
@@ -434,7 +434,7 @@ float webNoise(vec2 p) {
     oilGutterStone.envMapIntensity = 0.04 * f;
     paintedPillar.envMapIntensity = 0.24 * f;
     hammeredGold.envMapIntensity = 1.12 * f;
-    bladeBronze.envMapIntensity = 1.15 * f;
+    bladeBronze.envMapIntensity = 1.24 * f;
     fireBowlBronze.envMapIntensity = 1.25 * f;
     forgedIron.envMapIntensity = 0.42 * f;
     dustMote.opacity = 0.56 * Math.min(1, f);
