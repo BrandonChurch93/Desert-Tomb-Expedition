@@ -209,36 +209,52 @@ const SHAFT_FRAGMENT = /* glsl */ `
   void main() {
     float ndv = clamp(abs(dot(normalize(vNormalView), normalize(vViewDir))), 0.0, 1.0);
     // Single-pass dual-profile silhouette: soft feathered outer halo + bright inner sunlit core
+    bool isMirrorBeam = (uEndFlare > 0.001);
     float outerRim = pow(ndv, uRimPower);
-    float coreGain = (uEndFlare < 0.001) ? 0.42 : 0.62;
-    float coreRim = pow(ndv, uRimPower * 2.1) * coreGain;
-    float rim = (outerRim + coreRim) * smoothstep(0.0, 0.54, ndv);
+    float coreGain = isMirrorBeam ? 0.44 : 0.42;
+    float coreRim = outerRim * outerRim * coreGain;
+    float rim = (outerRim + coreRim) * smoothstep(0.0, isMirrorBeam ? 0.68 : 0.54, ndv);
     // Optional warm bloom flare at the beam endpoints where horizontal rays strike each mirror face
     float flare = 0.0;
-    if (uEndFlare > 0.001) {
-      float endZone = exp(-vUv.y * 10.0) + exp(-(1.0 - vUv.y) * 10.0);
-      float endCap = smoothstep(0.0, 0.012, vUv.y) * smoothstep(1.0, 0.988, vUv.y);
-      float flareRim = pow(ndv, max(1.05, uRimPower * 0.36)) * smoothstep(0.0, 0.20, ndv);
+    if (isMirrorBeam) {
+      float e0 = max(0.0, 1.0 - vUv.y * 4.2);
+      float e1 = max(0.0, 1.0 - (1.0 - vUv.y) * 4.2);
+      float endZone = e0 * e0 * e0 + e1 * e1 * e1;
+      float endCap = smoothstep(0.0, 0.018, vUv.y) * smoothstep(1.0, 0.982, vUv.y);
+      float flareRim = ndv * smoothstep(0.0, 0.24, ndv);
       flare = endZone * endCap * flareRim * uEndFlare;
     }
     if ((rim + flare) * uOpacity < 0.002) discard;
     // Delicate reverse-view attenuation on the descending sunbeam so looking back toward the dark entry doorway stays airy
-    float backAtten = (uEndFlare < 0.001) ? mix(0.56, 1.0, smoothstep(-1.5, 1.5, cameraPosition.z - vWorld.z)) : 1.0;
+    float backAtten = isMirrorBeam ? 1.0 : mix(0.56, 1.0, smoothstep(-1.5, 1.5, cameraPosition.z - vWorld.z));
     // Slow dust drifting through the light plus subtle god-ray striations along the shaft
     float dust = 0.76 + 0.46 * vnoise2(vec2((vWorld.x + vWorld.z) * 1.15 + uTime * 0.025, vWorld.y * 0.85 - uTime * 0.045));
     float streakWave = 0.5 + 0.5 * sin(vUv.x * 37.6991 + 0.6 * sin(vUv.x * 18.8495));
     float streaks = mix(1.0, 0.78 + 0.44 * streakWave, uStreakStrength);
+    // Delicate sunlit dust sparkle suspended inside the horizontal mirror beams (zero sqrt)
+    float sparkle = 0.0;
+    if (isMirrorBeam) {
+      vec2 spCell = vec2((vWorld.x + vWorld.z) * 8.5 + uTime * 0.12, vWorld.y * 10.0 - uTime * 0.16);
+      float spRnd = hash2(floor(spCell));
+      if (spRnd > 0.91) {
+        vec2 d = fract(spCell) - 0.5;
+        sparkle = max(0.0, 1.0 - dot(d, d) * 28.0) * rim * 0.65;
+      }
+    }
     // Height falloff (roof shaft) + along-cylinder UV falloff (vUv.y = 0 at origin -> 1 at target)
     float alongY = mix(uLowLevel, 1.0, smoothstep(uFadeLowY, uFadeHighY, vWorld.y));
     float alongLen = mix(1.0, 1.0 - uLengthFalloff, smoothstep(0.0, 1.0, vUv.y));
     float endSoft = smoothstep(0.0, max(0.001, uEndFeather), vUv.y)
       * smoothstep(1.0, 1.0 - max(0.001, uEndFeather * 1.4), vUv.y);
     float baseAlpha = rim * dust * streaks * alongY * alongLen * endSoft * uOpacity * backAtten;
-    float flareAlpha = flare * uOpacity * 0.95;
-    float alpha = baseAlpha + flareAlpha;
+    float flareAlpha = flare * uOpacity * 0.88;
+    float alpha = baseAlpha + flareAlpha + sparkle * alongLen * endSoft * uOpacity;
     if (alpha < 0.002) discard;
     // Slightly warmer golden tint toward the feathered outer edge, brighter sunlit core, warm amber mirror-bounce flare
     vec3 col = mix(uColor * vec3(1.04, 0.88, 0.68), uColor, smoothstep(0.15, 0.85, rim));
+    if (sparkle > 0.001) {
+      col = mix(col, vec3(1.0, 0.96, 0.84), clamp(sparkle * 1.4, 0.0, 0.75));
+    }
     if (flareAlpha > 0.0005) {
       vec3 flareCol = uColor * vec3(1.18, 0.92, 0.58);
       col = mix(col, flareCol, clamp(flareAlpha / max(alpha, 0.001), 0.0, 1.0));
