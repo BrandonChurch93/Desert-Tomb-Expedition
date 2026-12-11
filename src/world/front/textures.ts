@@ -297,32 +297,32 @@ export function createFrontTextureAtlas(seed: number, tier: FrontTier): FrontTex
     };
   });
 
-  // 6. Feathered sunlit falling sand-plume curtain texture (128x256, zero hard borders)
+  // 6. Feathered sunlit falling sand-plume veil texture (128x256, soft organic wisps, zero stripes)
   const pw = 128;
   const ph = 256;
   const plumeBytes = new Uint8Array(pw * ph * 4);
   const hPlume = hashString('front.sand_plume');
   for (let y = 0; y < ph; y++) {
     const v = y / (ph - 1);
-    // Soft taper at top (cliff spill) and bottom (dissipating veil)
+    // Soft taper at top (cliff spill) and feathery dissipation downward
     const edgeV = Math.sin(v * Math.PI);
-    const vMask = Math.pow(edgeV, 0.85) * (0.45 + 0.55 * v);
+    const vMask = Math.pow(edgeV, 1.15) * (0.35 + 0.65 * Math.pow(v, 0.85));
     for (let x = 0; x < pw; x++) {
       const u = x / (pw - 1);
-      // Smooth bell fade to zero before left/right edges
+      // Wide Gaussian-like bell fade to zero well before left/right edges
       const dx = (u - 0.5) * 2;
       const edgeU = Math.max(0, 1 - dx * dx);
-      const uMask = edgeU * edgeU;
-      // Fine drifting vertical sand-curtain wisps
-      const driftU = u + (fbmTiled(seed, hPlume, u * 0.6, v * 0.35, 3) - 0.5) * 0.14;
-      const streakA = Math.pow(Math.sin(driftU * Math.PI * 5 + 0.7) * 0.5 + 0.5, 2.2);
-      const streakB = Math.pow(fbmTiled(seed, hPlume ^ 0x3131, driftU * 3.0, v * 0.55, 4), 1.4);
-      const grain = 0.82 + 0.18 * tiledNoise2D(seed, hPlume ^ 0x5252, u, v, 24);
-      const alpha = Math.max(0, Math.min(1, uMask * vMask * (0.35 * streakA + 0.65 * streakB) * grain * 1.45));
+      const uMask = Math.pow(edgeU, 2.35);
+      // Pure organic drifting vertical sand veil wisps (no rigid sine stripes)
+      const driftU = u + (fbmTiled(seed, hPlume, u * 0.75, v * 0.40, 3) - 0.5) * 0.22;
+      const veilBroad = Math.pow(fbmTiled(seed, hPlume ^ 0x3131, driftU * 1.85, v * 0.38, 4), 1.35);
+      const veilFine = Math.pow(fbmTiled(seed, hPlume ^ 0x6767, driftU * 4.2, v * 0.85, 3), 1.6);
+      const grain = 0.88 + 0.12 * tiledNoise2D(seed, hPlume ^ 0x5252, u, v, 18);
+      const alpha = Math.max(0, Math.min(1, uMask * vMask * (0.68 * veilBroad + 0.32 * veilFine) * grain * 1.32));
       const idx = (y * pw + x) * 4;
-      plumeBytes[idx] = 250;
-      plumeBytes[idx + 1] = 222;
-      plumeBytes[idx + 2] = 172;
+      plumeBytes[idx] = 255;
+      plumeBytes[idx + 1] = 232;
+      plumeBytes[idx + 2] = 186;
       plumeBytes[idx + 3] = clampByte(alpha * 255);
     }
   }

@@ -121,9 +121,9 @@ float frontStoneNoise(vec2 p) {
       : '';
 
     const zFadeExpr = isUnified
-      ? 'vFrontSand > 0.5 ? smoothstep(1.75, 0.90, wz) : smoothstep(2.45, 1.55, wz)'
-      : 'smoothstep(2.45, 1.55, wz)';
-    const bandWeightExpr = isUnified ? '(vFrontSand > 0.5 ? 0.50 : 0.72)' : '0.72';
+      ? 'vFrontSand > 0.5 ? smoothstep(1.90, 0.90, wz) : smoothstep(2.55, 1.55, wz)'
+      : 'smoothstep(2.55, 1.55, wz)';
+    const bandWeightExpr = isUnified ? '(vFrontSand > 0.5 ? 0.58 : 0.84)' : '0.84';
 
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -140,20 +140,20 @@ varying vec3 vFrontWorldPos;${isUnified ? '\nvarying vec3 vFrontWorldNormal;\nva
   float stoneMod = 1.0;
 ${surfaceDetailGlsl}
 
-  // Diagonal canyon shadow + deep foreground canyon-mouth shadow band (S02)
+  // Steeper diagonal canyon shadow across left colossus + deep foreground shadow band (S02)
   float fgEdge = (3.15 - wx * 0.46) - wz;
   float fgSun = smoothstep(-0.22, 0.22, fgEdge);
   float facadeBand = 0.0;
-  if (wz < 2.65) {
-    float upperDiag = (wy - 1.52) + (wx - 0.14) * 1.08;
+  if (wz < 2.75) {
+    float upperDiag = (wy - 0.86) + (wx - 0.04) * 1.24;
     float zFade = ${zFadeExpr};
-    facadeBand = smoothstep(0.18, -0.22, upperDiag)
+    facadeBand = smoothstep(0.15, -0.15, upperDiag)
                * zFade
-               * smoothstep(-2.32, -1.88, wx);
+               * smoothstep(-2.65, -2.10, wx);
   }
   float sunFactor = fgSun * (1.0 - facadeBand * ${bandWeightExpr});
-${sandRippleApply}  vec3 deepShadow = ${isUnified ? 'vFrontSand > 0.5 ? mix(vec3(0.095, 0.068, 0.062), vec3(0.05, 0.036, 0.034), smoothstep(3.8, 7.8, wz)) : vec3(0.23, 0.18, 0.17)' : 'vec3(0.23, 0.18, 0.17)'};
-  vec3 canyonTint = mix(deepShadow, vec3(1.16, 1.01, 0.85), sunFactor);
+${sandRippleApply}  vec3 deepShadow = ${isUnified ? 'vFrontSand > 0.5 ? mix(vec3(0.095, 0.068, 0.062), vec3(0.05, 0.036, 0.034), smoothstep(3.8, 7.8, wz)) : vec3(0.24, 0.18, 0.17)' : 'vec3(0.24, 0.18, 0.17)'};
+  vec3 canyonTint = mix(deepShadow, vec3(1.22, 1.05, 0.87), sunFactor);
   gl_FragColor.rgb *= canyonTint * stoneMod;
 }
 #include <tonemapping_fragment>`,
@@ -359,9 +359,9 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
   const sandWisp = new THREE.MeshBasicMaterial({
     name: 'front_sand_wisp',
     map: atlas.sandPlumeMap,
-    color: 0xf9dda8,
+    color: 0xffe8be,
     transparent: true,
-    opacity: 0.38,
+    opacity: 0.24,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
