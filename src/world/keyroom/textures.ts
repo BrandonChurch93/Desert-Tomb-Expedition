@@ -825,12 +825,20 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       const bitCore = Math.exp(-Math.pow(dBit / 0.020, 2)) * 0.92;
       const bitPenumbra = Math.exp(-Math.pow(dBit / 0.048, 2)) * 0.45;
 
-      const alpha = Math.min(1, Math.max(bowCore, bowFill, shaftCore, shaftPenumbra, bitCore, bitPenumbra)) * edgeMask;
+      const shadowAlpha = Math.min(1, Math.max(bowCore, bowFill, shaftCore, shaftPenumbra, bitCore, bitPenumbra));
+      // Whisper of settled limestone dust tucked along the outer shaft & bow contact fringe
+      const dustGrain = 0.65 + 0.35 * toUnit(hashInts(hSandstone, x, y, 77));
+      const shaftDustRing = Math.exp(-Math.pow((dShaft - 0.036) / 0.022, 2)) * 0.30;
+      const bowDustRing = Math.exp(-Math.pow((dBowRing - 0.034) / 0.020, 2)) * 0.22;
+      const dustAlpha = Math.max(shaftDustRing, bowDustRing) * dustGrain * (1 - Math.min(1, shadowAlpha * 1.15));
+
+      const totalAlpha = Math.min(1, shadowAlpha + dustAlpha) * edgeMask;
+      const dustMix = totalAlpha > 1e-4 ? dustAlpha / (shadowAlpha + dustAlpha) : 0;
       const idx = (y * keyShadowW + x) * 4;
-      keyShadowBytes[idx] = 20;
-      keyShadowBytes[idx + 1] = 14;
-      keyShadowBytes[idx + 2] = 8;
-      keyShadowBytes[idx + 3] = clampByte(alpha * 255);
+      keyShadowBytes[idx] = clampByte(20 * (1 - dustMix) + 194 * dustMix);
+      keyShadowBytes[idx + 1] = clampByte(14 * (1 - dustMix) + 168 * dustMix);
+      keyShadowBytes[idx + 2] = clampByte(8 * (1 - dustMix) + 132 * dustMix);
+      keyShadowBytes[idx + 3] = clampByte(totalAlpha * 255);
     }
   }
   const keyShadowMap = createTextureFromRgba(keyShadowBytes, keyShadowW, keyShadowH, THREE.SRGBColorSpace, 1, 1);
