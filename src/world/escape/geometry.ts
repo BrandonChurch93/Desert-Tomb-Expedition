@@ -577,7 +577,9 @@ function buildFallingRubbleBlocks(
   const seeds: FallingPieceSeed[] = [];
   for (let i = 0; i < rubbleBlockCount; i++) {
     const side = i % 2 === 0 ? -1 : 1;
-    const z = s.range(-108.0, 4.0);
+    // Keep falling ceiling/rubble slabs strictly inside the tomb (z <= -0.5) so no slab
+    // floats in open air above the exterior tomb facade or flanking colossi in s13a.
+    const z = s.range(-108.0, -0.5);
     // Respect corridor widths per Z band
     let maxAbsX = 3.6;
     let ceilY = 2.8;
