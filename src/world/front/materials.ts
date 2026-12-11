@@ -140,9 +140,9 @@ varying vec3 vFrontWorldPos;${isUnified ? '\nvarying vec3 vFrontWorldNormal;\nva
   float stoneMod = 1.0;
 ${surfaceDetailGlsl}
 
-  // Diagonal canyon shadow + foreground canyon-mouth shadow (S02)
-  float fgEdge = (3.48 - wx * 0.54) - wz;
-  float fgSun = smoothstep(-0.40, 0.40, fgEdge);
+  // Diagonal canyon shadow + deep foreground canyon-mouth shadow band (S02)
+  float fgEdge = (3.15 - wx * 0.46) - wz;
+  float fgSun = smoothstep(-0.22, 0.22, fgEdge);
   float facadeBand = 0.0;
   if (wz < 2.65) {
     float upperDiag = (wy - 1.52) + (wx - 0.14) * 1.08;
@@ -152,7 +152,8 @@ ${surfaceDetailGlsl}
                * smoothstep(-2.32, -1.88, wx);
   }
   float sunFactor = fgSun * (1.0 - facadeBand * ${bandWeightExpr});
-${sandRippleApply}  vec3 canyonTint = mix(vec3(0.23, 0.18, 0.17), vec3(1.14, 1.00, 0.85), sunFactor);
+${sandRippleApply}  vec3 deepShadow = ${isUnified ? 'vFrontSand > 0.5 ? mix(vec3(0.095, 0.068, 0.062), vec3(0.05, 0.036, 0.034), smoothstep(3.8, 7.8, wz)) : vec3(0.23, 0.18, 0.17)' : 'vec3(0.23, 0.18, 0.17)'};
+  vec3 canyonTint = mix(deepShadow, vec3(1.16, 1.01, 0.85), sunFactor);
   gl_FragColor.rgb *= canyonTint * stoneMod;
 }
 #include <tonemapping_fragment>`,
@@ -188,23 +189,24 @@ vRockWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
 vRockWorldNormal = normalize(mat3(modelMatrix) * normal);`,
       );
 
-    const outerContrastGlsl = `  // Unified S02 sandstone cliffs (z < 6.2) + dark slot-canyon walls & boulders (z >= 6.2) in 1 draw call
-  if (wz < 6.2) {
+    const outerContrastGlsl = `  // Unified S02 sandstone cliffs (z < 4.5) + dark silhouetted slot-canyon walls & boulders (z >= 4.5) in 1 draw call
+  if (wz < 4.5) {
     float cliffRim = clamp(max(0.0, nrm.y) * 0.55 + shelfLip * 0.45, 0.0, 1.0);
-    float mouthShade = smoothstep(6.2, 2.2, wz);
-    vec3 cliffShadow = mix(vec3(0.24, 0.19, 0.17), vec3(0.60, 0.50, 0.43), mouthShade);
-    vec3 cliffSun = mix(vec3(0.52, 0.42, 0.35), vec3(0.98, 0.84, 0.68), mouthShade);
+    float mouthShade = smoothstep(4.5, 1.9, wz);
+    vec3 cliffShadow = mix(vec3(0.24, 0.18, 0.16), vec3(0.64, 0.53, 0.45), mouthShade);
+    vec3 cliffSun = mix(vec3(0.58, 0.46, 0.38), vec3(1.04, 0.88, 0.70), mouthShade);
     vec3 cliffLight = mix(cliffShadow, cliffSun, cliffRim);
     gl_FragColor.rgb = gl_FragColor.rgb * strataHue * cliffLight * detailMod;
   } else {
-    float courtProx = smoothstep(13.2, 4.6, wz);
-    float rimAngle = clamp(-nrm.z * 0.85 + nrm.y * 0.34 + (1.0 - abs(nrm.x)) * 0.25, 0.0, 1.0);
-    float mouthRim = smoothstep(10.8, 6.2, wz) * smoothstep(3.2, 5.4, wz) * clamp(-nrm.z * 0.92 + 0.22, 0.0, 1.0);
-    float rimLight = clamp(courtProx * (0.08 + rimAngle * 0.78) + mouthRim * 0.45, 0.0, 1.0);
-    float lipCatch = clamp(shelfLip * (0.28 + courtProx * 0.72) + max(0.0, bumpSlope) * 0.48, 0.0, 1.0);
-    vec3 shadowTone = vec3(0.15, 0.12, 0.11);
-    vec3 bounceTone = vec3(0.56, 0.45, 0.38);
-    vec3 rimHighlight = vec3(1.18, 0.94, 0.70) * (rimLight * rimLight) * (0.25 + lipCatch * 0.75);
+    float courtProx = smoothstep(9.2, 4.4, wz);
+    float courtFace = max(0.0, -nrm.z);
+    float rimAngle = clamp(courtFace * 0.92 + max(0.0, nrm.y) * 0.18, 0.0, 1.0);
+    float mouthRim = smoothstep(7.8, 4.5, wz) * clamp(courtFace * 0.95 + 0.12, 0.0, 1.0);
+    float rimLight = clamp(courtProx * (0.06 + rimAngle * 0.72) + mouthRim * 0.36, 0.0, 1.0);
+    float lipCatch = clamp(shelfLip * (0.24 + courtProx * 0.68) + max(0.0, bumpSlope) * 0.42, 0.0, 1.0);
+    vec3 shadowTone = vec3(0.075, 0.055, 0.048);
+    vec3 bounceTone = vec3(0.36, 0.27, 0.22);
+    vec3 rimHighlight = vec3(1.18, 0.90, 0.64) * (rimLight * rimLight) * (0.22 + lipCatch * 0.72);
     vec3 rockShade = mix(shadowTone, bounceTone, rimLight) + rimHighlight * 0.48;
     gl_FragColor.rgb = gl_FragColor.rgb * strataHue * rockShade * detailMod;
   }`;

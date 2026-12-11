@@ -1861,9 +1861,31 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
   const parts: GeometryPart[] = [];
   const rockStream = rng.stream('front.angular_rocks');
 
-  for (const rock of FRONT_LOOSE_ROCKS) {
-    // Indexed higher-density sphere deformed with organic sandstone cleavage & bedding (zero flat low-poly triangle facets)
-    const g = new THREE.SphereGeometry(0.5, 12, 8);
+  // Foreground court/canyon-mouth framing boulders matching SR2 02 (margins |x| >= 1.04, clear of walking path):
+  // one sunlit sandstone catchlight boulder at the left shadow boundary + deep silhouetted angular boulders left & right.
+  const fgFramingRocks: ReadonlyArray<{ centre: readonly [number, number, number]; size: readonly [number, number, number]; sunlit?: boolean }> = [
+    // Left sunlit catchlight boulder at the shadow boundary (SR2 02 bottom-left)
+    { centre: [-1.52, -0.56, 3.82], size: [0.68, 0.42, 0.56], sunlit: true },
+    // Left silhouetted foreground boulder cluster (visible in both front.test and walking approach)
+    { centre: [-1.62, -0.78, 4.62], size: [0.88, 0.50, 0.68] },
+    { centre: [-1.08, -0.92, 4.72], size: [0.42, 0.24, 0.34] },
+    { centre: [-1.86, -0.90, 5.75], size: [0.92, 0.56, 0.74] },
+    { centre: [-1.24, -1.00, 6.35], size: [0.48, 0.26, 0.38] },
+    // Right bold flat-topped angular silhouetted boulder & companion stones (SR2 02 bottom-right)
+    { centre: [1.46, -0.70, 4.35], size: [0.98, 0.54, 0.74] },
+    { centre: [0.98, -0.88, 4.52], size: [0.44, 0.24, 0.36] },
+    { centre: [1.72, -0.86, 5.55], size: [0.98, 0.56, 0.76] },
+    { centre: [1.26, -0.98, 6.20], size: [0.48, 0.26, 0.38] },
+  ];
+
+  const allRocks: Array<{ centre: readonly [number, number, number]; size: readonly [number, number, number]; sunlit?: boolean }> = [
+    ...FRONT_LOOSE_ROCKS,
+    ...fgFramingRocks,
+  ];
+
+  for (const rock of allRocks) {
+    // Compact angular deformed sphere (9x6 segments -> ~90 tris each, keeping total tris well below 74,591)
+    const g = new THREE.SphereGeometry(0.5, 9, 6);
     const pos = g.attributes.position as THREE.BufferAttribute;
     const pA = rockStream.range(0, Math.PI * 2);
     const pB = rockStream.range(0, Math.PI * 2);
@@ -1881,19 +1903,20 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
 
     const uvs = new Float32Array(pos.count * 2);
     const colors = new Float32Array(pos.count * 3);
+    const isSilhouetted = !rock.sunlit && rock.centre[2] > 3.15 - rock.centre[0] * 0.46;
 
     for (let i = 0; i < pos.count; i++) {
       const nx = pos.getX(i) * 2.0;
       const ny = pos.getY(i) * 2.0;
       const nz = pos.getZ(i) * 2.0;
 
-      // Softly beveled sandstone cleavage planes + horizontal sedimentary shelf steps + organic crags
+      // Angular sandstone cleavage planes + horizontal sedimentary shelf steps + organic crags
       let rMod = 1.0;
       for (const d of dirs) {
         const proj = nx * d.x + ny * d.y + nz * d.z;
-        if (proj > 0.48) {
-          const excess = proj - 0.48;
-          rMod -= excess * excess * 0.62 + excess * 0.22;
+        if (proj > 0.42) {
+          const excess = proj - 0.42;
+          rMod -= excess * excess * 0.68 + excess * 0.26;
         }
       }
       const strataStep = Math.sin(ny * 8.5 + pA) * 0.048 + Math.sin(ny * 17.0 + nx * 3.0 + pC) * 0.018;
@@ -1904,31 +1927,39 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
       let vy = ny * 0.5 * scaleR * sy;
       const vz = (nz * 0.5 * scaleR + ny * 0.5 * skewZ) * sz;
 
-      // Broad weathered desert rock crown & firmly buried flared base
-      if (vy > sy * 0.30) {
-        vy = sy * 0.30 + (vy - sy * 0.30) * 0.38;
+      // Broad flat-topped angular desert rock crown & firmly buried flared base
+      if (vy > sy * 0.28) {
+        vy = sy * 0.28 + (vy - sy * 0.28) * 0.32;
       }
       if (vy < -sy * 0.34) {
         vy = -sy * 0.34;
       }
       pos.setXYZ(i, vx, vy, vz);
 
-      // Tight world-scale UVs so canyonRock roughnessMap & bumpMap show crisp sandstone grit close to camera
       uvs[i * 2] = (vx + vz * 0.65) * 2.35;
       uvs[i * 2 + 1] = (vy + vz * 0.35) * 2.35;
 
-      // Bake sand-dusted grounded base, fractured crevice AO, sedimentary sandstone strata, and dusty ochre crown
       const baseT = Math.max(0, Math.min(1, (-vy / Math.max(0.08, sy) - 0.02) / 0.32));
       const topDust = Math.max(0, Math.min(1, (ny - 0.20) / 0.80));
       const ao = 0.70 + 0.30 * Math.max(0, Math.min(1, (scaleR - 0.60) / 0.40));
       const strataBand = 0.86 + 0.14 * Math.sin(vy * 18.0 + pA) * Math.cos(vx * 7.0 - vz * 6.0 + pB);
-      // Warm dusty desert sandstone sitting in the same family as sand & canyon walls (no maroon-red bias)
-      const rRock = (0.86 + topDust * 0.16) * ao * strataBand;
-      const gRock = (0.82 + topDust * 0.16) * ao * strataBand;
-      const bRock = (0.74 + topDust * 0.14) * ao * strataBand;
-      colors[i * 3] = Math.min(1.0, rRock * (1 - baseT * 0.55) + 1.04 * (baseT * 0.55));
-      colors[i * 3 + 1] = Math.min(1.0, gRock * (1 - baseT * 0.55) + 0.99 * (baseT * 0.55));
-      colors[i * 3 + 2] = Math.min(1.0, bRock * (1 - baseT * 0.55) + 0.88 * (baseT * 0.55));
+      if (isSilhouetted) {
+        // Deep silhouetted dark-umber foreground boulder with subtle warm court-facing crown catchlight
+        const rimCatch = Math.max(0, Math.min(1, ny * 0.55 - nz * 0.45));
+        const shade = (0.14 + rimCatch * 0.18) * ao * strataBand;
+        colors[i * 3] = shade * 1.05;
+        colors[i * 3 + 1] = shade * 0.84;
+        colors[i * 3 + 2] = shade * 0.74;
+      } else {
+        // Sunlit warm golden desert sandstone catchlight rock at the shadow boundary (matches SR2 02)
+        const sunTop = Math.max(0, Math.min(1, ny * 0.65 + 0.35));
+        const rRock = (1.35 + sunTop * 0.55) * ao * strataBand;
+        const gRock = (1.10 + sunTop * 0.42) * ao * strataBand;
+        const bRock = (0.78 + sunTop * 0.28) * ao * strataBand;
+        colors[i * 3] = rRock * (1 - baseT * 0.30) + 1.15 * (baseT * 0.30);
+        colors[i * 3 + 1] = gRock * (1 - baseT * 0.30) + 0.96 * (baseT * 0.30);
+        colors[i * 3 + 2] = bRock * (1 - baseT * 0.30) + 0.72 * (baseT * 0.30);
+      }
     }
     pos.needsUpdate = true;
     g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
