@@ -481,7 +481,7 @@ export class ScorpionRig {
 
     const hipZ = [0.76, 0.32, -0.14, -0.60];
     const restFootZ = [1.22, 0.50, -0.22, -0.96];
-    const restFootXMag = [1.26, 1.38, 1.38, 1.24];
+    const restFootXMag = [1.68, 1.84, 1.82, 1.64];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
@@ -563,39 +563,132 @@ export class ScorpionRig {
       }
     }
 
-    // 7. Grounded contact shadow decal directly beneath carapace & splayed legs on floor (1 quad, 2 tris)
-    const shadowSize = 128;
-    const shadowData = new Uint8Array(shadowSize * shadowSize * 4);
-    for (let y = 0; y < shadowSize; y++) {
-      const ny = (y / (shadowSize - 1)) * 2 - 1;
-      for (let x = 0; x < shadowSize; x++) {
-        const nx = (x / (shadowSize - 1)) * 2 - 1;
-        // Core body shadow (elongated along Z) + wider lateral shadow under splayed legs & claws
-        const bodyR2 = (nx / 0.42) * (nx / 0.42) + (ny / 0.62) * (ny / 0.62);
-        const legR2 = (nx / 0.88) * (nx / 0.88) + ((ny + 0.04) / 0.68) * ((ny + 0.04) / 0.68);
-        const clawR2 = (nx / 0.96) * (nx / 0.96) + ((ny - 0.36) / 0.36) * ((ny - 0.36) / 0.36);
-        const bodyA = Math.exp(-bodyR2 * 1.85) * 0.88;
-        const legA = Math.exp(-legR2 * 2.2) * 0.42;
-        const clawA = Math.exp(-clawR2 * 2.6) * 0.28;
-        const edgeFade = Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 4);
-        const alpha = Math.min(1, (bodyA + legA + clawA) * edgeFade);
-        const idx = (y * shadowSize + x) * 4;
-        shadowData[idx] = 10;
-        shadowData[idx + 1] = 8;
-        shadowData[idx + 2] = 6;
-        shadowData[idx + 3] = Math.round(alpha * 255);
+    // 7. Grounded contact shadow + kicked-up desert sand dust clouds around the 8 feet
+    // Packed into a single merged vertex-colored mesh (1 draw call, <= 35 budget) using a
+    // 256x128 two-tile alpha atlas: left tile [0..0.5] = grounded body/leg shadow,
+    // right tile [0.5..1] = soft billowing desert sand dust puff.
+    const atlasW = 256;
+    const atlasH = 128;
+    const atlasData = new Uint8Array(atlasW * atlasH * 4);
+    for (let y = 0; y < atlasH; y++) {
+      const ny = (y / (atlasH - 1)) * 2 - 1;
+      for (let x = 0; x < atlasW; x++) {
+        const idx = (y * atlasW + x) * 4;
+        if (x < atlasH) {
+          // Left half: grounded contact shadow (core body + wide splayed legs + claws)
+          const nx = (x / (atlasH - 1)) * 2 - 1;
+          const bodyR2 = (nx / 0.38) * (nx / 0.38) + (ny / 0.60) * (ny / 0.60);
+          const legR2 = (nx / 0.90) * (nx / 0.90) + ((ny + 0.04) / 0.66) * ((ny + 0.04) / 0.66);
+          const clawR2 = (nx / 0.94) * (nx / 0.94) + ((ny - 0.36) / 0.36) * ((ny - 0.36) / 0.36);
+          const bodyA = Math.exp(-bodyR2 * 1.85) * 0.90;
+          const legA = Math.exp(-legR2 * 2.15) * 0.48;
+          const clawA = Math.exp(-clawR2 * 2.5) * 0.30;
+          const edgeFade = Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 4);
+          const alpha = Math.min(1, (bodyA + legA + clawA) * edgeFade);
+          atlasData[idx] = 255;
+          atlasData[idx + 1] = 255;
+          atlasData[idx + 2] = 255;
+          atlasData[idx + 3] = Math.round(alpha * 255);
+        } else {
+          // Right half: soft wispy multi-lobe sand dust puff with zero hard border
+          const nx = ((x - atlasH) / (atlasH - 1)) * 2 - 1;
+          const r2 = nx * nx + ny * ny;
+          const lobe1 = Math.exp(-((nx + 0.24) ** 2 + (ny + 0.10) ** 2) * 3.8);
+          const lobe2 = Math.exp(-((nx - 0.22) ** 2 + (ny - 0.06) ** 2) * 4.2);
+          const lobe3 = Math.exp(-(nx * nx * 2.2 + (ny + 0.18) ** 2 * 3.4));
+          const wisps = 0.62 * lobe3 + 0.38 * lobe1 + 0.34 * lobe2;
+          const radialFade = Math.max(0, 1 - r2) ** 1.65;
+          const alpha = Math.min(1, wisps * radialFade * 0.32);
+          atlasData[idx] = 255;
+          atlasData[idx + 1] = 255;
+          atlasData[idx + 2] = 255;
+          atlasData[idx + 3] = Math.round(alpha * 255);
+        }
       }
     }
-    const shadowTex = new THREE.DataTexture(shadowData, shadowSize, shadowSize, THREE.RGBAFormat);
+    const shadowTex = new THREE.DataTexture(atlasData, atlasW, atlasH, THREE.RGBAFormat);
     shadowTex.needsUpdate = true;
-    const shadowGeo = new THREE.PlaneGeometry(4.8, 4.4);
-    shadowGeo.rotateX(-Math.PI / 2);
+
+    const fxPositions: number[] = [];
+    const fxNormals: number[] = [];
+    const fxUvs: number[] = [];
+    const fxColors: number[] = [];
+    const fxIndices: number[] = [];
+
+    const pushFxQuad = (
+      cx: number,
+      cy: number,
+      cz: number,
+      w: number,
+      h: number,
+      pitchX: number,
+      yawY: number,
+      u0: number,
+      u1: number,
+      r: number,
+      g: number,
+      b: number,
+    ): void => {
+      const base = fxPositions.length / 3;
+      const hw = w * 0.5;
+      const hh = h * 0.5;
+      const cp = Math.cos(pitchX), sp = Math.sin(pitchX);
+      const cyw = Math.cos(yawY), syw = Math.sin(yawY);
+      const corners: [number, number, number, number][] = [
+        [-hw, -hh, u0, 0],
+        [hw, -hh, u1, 0],
+        [hw, hh, u1, 1],
+        [-hw, hh, u0, 1],
+      ];
+      for (const [lx, ly, u, v] of corners) {
+        // Rotate around X (pitch), then Y (yaw)
+        const y1 = ly * cp;
+        const z1 = ly * sp;
+        const x2 = lx * cyw + z1 * syw;
+        const z2 = -lx * syw + z1 * cyw;
+        fxPositions.push(cx + x2, cy + y1, cz + z2);
+        fxNormals.push(0, 1, 0);
+        fxUvs.push(u, v);
+        fxColors.push(r, g, b);
+      }
+      fxIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    };
+
+    // 7a. Grounded contact shadow quad on the floor beneath body & splayed legs
+    pushFxQuad(0, 0, 0, 5.4, 4.6, -Math.PI / 2, 0, 0.004, 0.496, 0.04, 0.03, 0.02);
+
+    // 7b. Kicked-up desert sand dust clouds around the 8 planted foot zones & lower flank
+    // Positioned in local XZ around restFootXMag / restFootZ, low to the floor (0.14..0.44 m)
+    for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
+      const s = sideIdx === 0 ? -1 : 1;
+      for (let i = 0; i < 4; i++) {
+        const fx = s * (restFootXMag[i] - 0.10 + (i % 2) * 0.14);
+        const fz = restFootZ[i] + (i === 0 ? 0.12 : -0.05);
+        // Forward-facing low dust puff right around the planted tarsus foot (linear warm sandstone)
+        pushFxQuad(fx, 0.22, fz + 0.08, 1.15, 0.58, -0.18, s * 0.22, 0.506, 0.994, 0.62, 0.37, 0.17);
+        // Ground-hugging horizontal sand drift skirt under the foot
+        pushFxQuad(fx, 0.035 + i * 0.004, fz, 1.35, 1.05, -Math.PI / 2, s * 0.35, 0.506, 0.994, 0.58, 0.34, 0.15);
+      }
+    }
+    // Two wider central kicked-up sand haze plumes drifting behind the front feet
+    pushFxQuad(-0.95, 0.30, 0.65, 1.85, 0.72, -0.12, 0.15, 0.506, 0.994, 0.64, 0.39, 0.18);
+    pushFxQuad(0.95, 0.30, 0.65, 1.85, 0.72, -0.12, -0.15, 0.506, 0.994, 0.64, 0.39, 0.18);
+
+    const shadowGeo = new THREE.BufferGeometry();
+    shadowGeo.setAttribute('position', new THREE.Float32BufferAttribute(fxPositions, 3));
+    shadowGeo.setAttribute('normal', new THREE.Float32BufferAttribute(fxNormals, 3));
+    shadowGeo.setAttribute('uv', new THREE.Float32BufferAttribute(fxUvs, 2));
+    shadowGeo.setAttribute('color', new THREE.Float32BufferAttribute(fxColors, 3));
+    shadowGeo.setIndex(fxIndices);
+
     const shadowMat = new THREE.MeshBasicMaterial({
       name: 'scorpion_contact_shadow_mat',
       map: shadowTex,
+      vertexColors: true,
       transparent: true,
-      opacity: 0.86,
+      opacity: 0.90,
       depthWrite: false,
+      side: THREE.DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: -1,
     });
