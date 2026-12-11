@@ -132,10 +132,14 @@ export const RAMP_LIGHT_CHUNK_SUM = `
 		float rampDepthFade = mix( 0.86, 0.24, smoothstep( 9.8, 24.5, -vRampWorldPos.z ) );
 		float rampRightWallTame = mix( 1.0, 0.82, smoothstep( 1.15, 2.1, vRampWorldPos.x ) * smoothstep( 0.35, 1.15, rampAboveFloor ) );
 		vec2 rampPoolD = vec2( ( vRampWorldPos.x - 0.22 ) / 1.52, ( vRampWorldPos.z + 7.80 ) / 2.25 );
-		float rampFloorMask = 1.0 - smoothstep( 0.22, 0.70, rampAboveFloor );
-		float rampSunPool = exp( -1.85 * dot( rampPoolD, rampPoolD ) ) * rampFloorMask;
+		float rampPoolR = max( 0.0, 1.0 - 0.42 * dot( rampPoolD, rampPoolD ) );
+		float rampPoolR2 = rampPoolR * rampPoolR;
+		float rampSunPool = rampPoolR2 * rampPoolR2 * clamp( ( 0.70 - rampAboveFloor ) * 2.08, 0.0, 1.0 );
+		vec2 rampSlotD = vec2( ( vRampWorldPos.x - 1.58 ) / 1.15, ( vRampWorldPos.z + 5.65 ) / 1.25 );
+		float rampSlotR = max( 0.0, 1.0 - dot( rampSlotD, rampSlotD ) );
+		float rampSlotRim = rampSlotR * rampSlotR * clamp( ( rampAboveFloor - 2.65 ) * 1.66, 0.0, 1.0 );
 		vec3 rampDayIrr = ( uRampTint[ 4 ] * ( rampP1.g * uRampB.y ) + uRampTint[ 5 ] * ( rampP1.b * uRampB.z ) ) * rampDayRelief * rampDepthFade * rampRightWallTame;
-		rampDayIrr += vec3( 1.18, 1.07, 0.90 ) * ( 0.16 * rampSunPool * uRampB.y ) * rampDayRelief;
+		rampDayIrr += ( vec3( 0.189, 0.171, 0.144 ) * rampSunPool + vec3( 0.300, 0.274, 0.228 ) * rampSlotRim ) * ( uRampB.y * rampDayRelief );
 		vec3 lightMapIrradiance = ( uRampTint[ 0 ] * ( rampP0.r * uRampA.x ) + uRampTint[ 1 ] * ( rampP0.g * uRampA.y )
 			+ uRampTint[ 2 ] * ( rampP0.b * uRampA.z ) + uRampTint[ 3 ] * ( rampP1.r * uRampB.x )
 			+ rampDayIrr ) * lightMapIntensity;`;
@@ -202,7 +206,10 @@ export const RAMP_DAY_SHAFT = {
 export function rampShaftProfile(u: number, v: number): number {
   const uc = Math.max(0, Math.min(1, u));
   const vc = Math.max(0, Math.min(1, v));
-  const edge = Math.sin(Math.PI * uc) ** 0.85;
+  // Soften the topmost outer edge where the beam leaves the upper-right ceiling slot
+  const topSoft = 1.0 - Math.min(1, vc / 0.28);
+  const topSoft2 = topSoft * topSoft;
+  const edge = Math.sin(Math.PI * uc) ** (0.85 + 0.85 * topSoft2);
   // Five distinct, slightly irregular diagonal ray bands separated by shadowed air troughs (matching S03's skylight shafts)
   const g = (c: number, w: number) => Math.exp(-(((uc - c) / w) ** 2));
   const bands =
@@ -211,9 +218,10 @@ export function rampShaftProfile(u: number, v: number): number {
     1.0 * g(0.51, 0.062) +
     0.92 * g(0.67, 0.054) +
     0.76 * g(0.81, 0.048);
-  const rays = Math.min(1.0, 0.13 + 0.87 * Math.min(1.0, bands));
+  const baseBloom = 0.13 + 0.14 * topSoft2;
+  const rays = Math.min(1.0, baseBloom + (1.0 - baseBloom) * Math.min(1.0, bands));
   const topIntensity = 1.0 - 0.38 * vc ** 0.85;
-  const rise = Math.max(0, Math.min(1, vc / 0.035));
+  const rise = Math.max(0, Math.min(1, vc / 0.075));
   const fall = Math.max(0, Math.min(1, (1 - vc) / 0.24));
   const riseSm = rise * rise * (3 - 2 * rise);
   const fallSm = fall * fall * (3 - 2 * fall);
@@ -311,10 +319,10 @@ function createRampDayShafts(): {
     for (let x = 0; x < skN; x++) {
       const nx = (x / (skN - 1)) * 2 - 1;
       const box = Math.max(Math.abs(nx), Math.abs(ny));
-      const soft = Math.max(0, Math.min(1, (1.0 - box) / 0.38));
+      const soft = Math.max(0, Math.min(1, (1.0 - box) / 0.52));
       const sm = soft * soft * (3 - 2 * soft);
-      const rad = Math.max(0, 1.0 - Math.sqrt(nx * nx + ny * ny) * 0.85);
-      const val = Math.min(1, sm * 0.85 + rad * rad * 0.35);
+      const rad = Math.max(0, 1.0 - Math.sqrt(nx * nx + ny * ny) * 0.92);
+      const val = Math.min(1, sm * 0.78 + rad * rad * 0.45);
       const idx = (y * skN + x) * 4;
       skData[idx] = 255;
       skData[idx + 1] = 246;
@@ -330,18 +338,18 @@ function createRampDayShafts(): {
   extraDisposables.push(skTex);
 
   // 1 & 2. Merge ceiling skylight breach + sunlit floor rectangle into 1 additive draw call (vertex-tinted RGBA)
-  const skyGeo = new THREE.PlaneGeometry(0.95, 0.72);
+  const skyGeo = new THREE.PlaneGeometry(1.18, 0.88);
   skyGeo.rotateX(Math.PI / 2 + RAMP_TILT_X_RAD);
   skyGeo.translate(1.58, 3.25, -5.65);
   {
     const n = skyGeo.attributes.position.count;
     const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xfff5d8);
+    const c = new THREE.Color(0xfff6dc);
     for (let i = 0; i < n; i++) {
       rgba[i * 4] = c.r;
       rgba[i * 4 + 1] = c.g;
       rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.72;
+      rgba[i * 4 + 3] = 0.78;
     }
     skyGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   }
