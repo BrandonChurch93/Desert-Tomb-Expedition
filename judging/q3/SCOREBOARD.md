@@ -1,19 +1,19 @@
-# Quality Round 3 Scoreboard (13 Units)
+# Quality 3 — 13-Unit Scoreboard
 
-Updated: Dec 11, 2026, 6:19 AM MT (MEASURED from `quality3/judging` commits).
+Updated: 2026-12-11 12:05 PM MST (`quality3/judging`)
 
-| # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
-|---|---|---:|---:|---|---|---|
-| Blade Bridge | `quality3/bridge` | `799457e6` | **9.3** | +0.18% PASS (5-leg 30d, 206 dc) | `judging/q3/sheets/bridge-799457e6-sheet.jpg` |
-| 1 | Entry Ramp (`ramp`) | `40af4a13` | **9.5** | `-7.56%` (5-leg 30d) | PASS |
-| 9 | Hands (`hands`) | **9.2** | `5a7dd40f` | -0.88% PASS (30d) | Re-Judge 87 (+0.3; T19–T23) |
-| Dig Camp | `quality3/camp` | `cbd02cd6` | **9.3** | -1.26% PASS | `judging/q3/sheets/camp-cbd02cd6-sheet.jpg` |
-| Gallery Kings | `quality3/kings` | `5412a213` | **9.1** | -0.15% PASS (30d) | `judging/q3/sheets/kings-5412a213-sheet.jpg` |
-| Hall of Pillars | `quality3/pillars` | `377facc3` | **8.5** | +1.29% PASS (5-leg 30d, 1.80% spread) | `judging/q3/sheets/pillars-377facc3-sheet.jpg` |
-| Burial Chamber | `quality3/burial` | `08ca05a4` | **9.1** | -39.56% PASS (30d) | `judging/q3/sheets/burial-08ca05a4-sheet.jpg` |
-| Key Room | `quality3/keyroom` | `8ce150f0` | **8.9** | -1.85% PASS | `judging/q3/sheets/keyroom-8ce150f0-sheet.jpg` |
-| Tomb Front | `quality3/front` | `1b48b063` | **8.3** | +1.91% PASS (5-leg 30d) | `judging/q3/sheets/front-1b48b063-sheet.jpg` |
-| 6 | Treasury (`treasury`) | `d4b3a774` | **9.0** | `walk -0.81%`, `s05 -14.00%` (30d) | PASS |
-| Scorpion | `quality3/scorpion` | `0e057741` | **7.5** | +0.19% PASS (30d, +1.21% vs faster A2) | `judging/q3/sheets/scorpion-0e057741-sheet.jpg` |
-| 12 | Gallery Hall (`hall`) | **7.0** | 6.5 | `32012cf5` | 4:34 AM | Polish toward 8-9: smooth orange aisle sand cone & flat flagstones; opaque cobweb strips & missing torch shafts; bright ceiling blue & near-door win-back (+0.67% PASS at gallery-back-rough) |
-| 11 | Escape (`escape`) | `b1c20388` | **8.3** | `s13a -0.60%`, `s12 -0.59%` (30d) | PASS |
+| Rank | Unit | Score | Commit | Frame-Time Gate (vs `242c116b`) | Notes |
+|---:|---|---:|---|---|---|
+| 1 | Dig Camp (`camp`) | **9.6** | `be315621` | -7.85% PASS (30d) | Re-Judge 89 (+0.3; T32–T39) |
+| 2 | Entry Ramp (`ramp`) | **9.5** | `40af4a13` | -7.56% PASS (5-leg 30d) | Gate Re-Check 81 (PROVISIONAL dropped) |
+| 2 | Blade Bridge (`bridge`) | **9.5** | `eaa02f88` | +0.63% PASS (30d) | Re-Judge 82 (+0.2; T23–T27) |
+| 4 | Gallery Kings (`kings`) | **9.3** | `74aa2462` | -0.34% PASS (30d) | Re-Judge 83 (+0.2; T20–T22) |
+| 4 | Key Room (`keyroom`) | **9.3** | `69e7fb0f` | -0.84% PASS (30d) | Re-Judge 88 (+0.4; T23–T28) |
+| 6 | Hands (`hands`) | **9.2** | `5a7dd40f` | -0.88% PASS (30d) | Re-Judge 87 (+0.3; T19–T23) |
+| 7 | Burial Chamber (`burial`) | **9.1** | `08ca05a4` | -39.56% PASS (30d) | Re-Judge 71 |
+| 8 | Hall of Pillars (`pillars`) | **9.0** | `27e2dd6b` | -0.59% PASS (30d) | Re-Judge 79 (+0.5; T21–T28) |
+| 8 | Treasury (`treasury`) | **9.0** | `d4b3a774` | walk -0.81% / s05 -14.00% PASS (30d) | Re-Judge 85 (+0.2; C34–C35) |
+| 8 | Tomb Front (`front`) | **9.0** | `53af967d` | -12.78% PASS (30d) | Re-Judge 86 (+0.7; T22–T29) |
+| 11 | Scorpion (`scorpion`) | **8.8** | `8dfe3caf` | +0.16% PASS (30d) | Re-Judge 84 (+0.4; T17–T18) |
+| 12 | Escape (`escape`) | **8.3** | `b1c20388` | s13a -0.60% / s12 -0.59% PASS (30d) | Gate Re-Check 80 (PROVISIONAL dropped) |
+| 13 | Gallery Hall (`hall`) | **7.4 PROVISIONAL** | `53f9fc8e` | gallery.look -1.16% PASS / near-door +18.76% FAIL (30d) | Last PASS 7.0 |
