@@ -188,20 +188,20 @@ export async function loadBurialMask(
     mesh.geometry.computeBoundingBox();
     mesh.geometry.computeBoundingSphere();
   }
-  // Recessed burnished-gold neck gorget sealing the under-chin hollow between jaw and collar (S11)
-  const gorgetGeo = new THREE.CylinderGeometry(0.036, 0.048, 0.052, 20);
+  // Sculpted burnished-gold neck gorget sealing the under-chin hollow cleanly from jawline into collar (S11)
+  const gorgetGeo = new THREE.CylinderGeometry(0.046, 0.059, 0.106, 24);
   gorgetGeo.rotateX(Math.PI / 2);
-  gorgetGeo.scale(1.04, 0.78, 1.0);
+  gorgetGeo.scale(1.14, 0.90, 1.0);
   const gorgetMat = new THREE.MeshStandardMaterial({
     name: 'burial_mask_neck_gorget',
-    color: new THREE.Color(0xc89634),
-    roughness: 0.34,
-    metalness: 0.90,
+    color: new THREE.Color(0xb88628),
+    roughness: 0.40,
+    metalness: 0.86,
   });
   const gorgetMesh = new THREE.Mesh(gorgetGeo, gorgetMat);
   gorgetMesh.name = 'burial_mask_gold_neck';
-  gorgetMesh.position.set(0, 0.020, 0.132);
-  gorgetMesh.rotation.x = -0.14;
+  gorgetMesh.position.set(0, 0.028, 0.098);
+  gorgetMesh.rotation.x = -0.05;
   gorgetMesh.castShadow = true;
   gorgetMesh.receiveShadow = true;
   gorgetMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
