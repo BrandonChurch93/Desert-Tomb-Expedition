@@ -1041,40 +1041,40 @@ function createRampDartBezels(): { group: THREE.Group; disposables: Array<{ disp
       let B = 0;
       let A = 0;
 
-      if (r < 0.44) {
-        // Deep dark stone bore — subtle cylindrical shading on the far (-z, nx < 0) inner tunnel wall
-        const cheek = Math.max(0, -nx * 0.65 - ny * 0.35) * Math.max(0, (r - 0.16) / 0.28);
-        R = 0.035 + 0.11 * cheek;
-        G = 0.026 + 0.08 * cheek;
-        B = 0.018 + 0.045 * cheek;
+      if (r < 0.50) {
+        // Deep dark recessed stone bore — subtle cylindrical shading on the far (-z, nx < 0) inner tunnel wall
+        const cheek = Math.max(0, -nx * 0.65 - ny * 0.35) * Math.max(0, (r - 0.24) / 0.26);
+        R = 0.012 + 0.055 * cheek;
+        G = 0.009 + 0.040 * cheek;
+        B = 0.006 + 0.024 * cheek;
         A = 1.0;
-      } else if (r < 0.58) {
-        // Recessed carved limestone bevel cheek: catches warm corridor light on far (-z) & lower (-y) inner cheek,
-        // deep shadow on near (+z) & upper (+y) cheek (gives genuine 3D wall thickness like S03)
-        const t = (r - 0.44) / 0.14; // 0 = bore edge, 1 = outer lip
-        const litCheek = 0.5 + 0.5 * (-nx * 0.72 - ny * 0.48); // bright on far/lower inner bevel
-        const base = 0.22 + 0.46 * t * (0.45 + 0.55 * litCheek);
-        R = base * 1.06;
-        G = base * 0.84;
-        B = base * 0.54;
+      } else if (r < 0.64) {
+        // Recessed carved limestone bevel cheek: deep shadow on near (+z) & upper (+y) cheek,
+        // crisp warm corridor highlight on far (-z) & lower (-y) inner lip (sharpens 3D wall thickness like S03)
+        const t = (r - 0.50) / 0.14; // 0 = bore edge, 1 = outer lip
+        const litCheek = 0.5 + 0.5 * (-nx * 0.75 - ny * 0.50);
+        const base = 0.09 + 0.49 * t * (0.28 + 0.72 * litCheek);
+        R = base * 1.05;
+        G = base * 0.82;
+        B = base * 0.52;
         A = 1.0;
-      } else if (r < 0.74) {
-        // Chiseled stucco rim transitioning into subtle weathered plaster contact shadow
-        const t = (r - 0.58) / 0.16;
+      } else if (r < 0.78) {
+        // Chiseled stucco rim transitioning into darker weathered plaster contact shadow
+        const t = (r - 0.64) / 0.14;
         const rimHi = Math.max(0, -nx * 0.55 - ny * 0.55) * (1 - t);
-        const shadow = 0.46 + 0.22 * rimHi;
+        const shadow = 0.34 + 0.24 * rimHi;
         R = shadow * 1.0;
-        G = shadow * 0.78;
-        B = shadow * 0.48;
-        A = 1.0 - 0.42 * t * t;
+        G = shadow * 0.76;
+        B = shadow * 0.46;
+        A = 1.0 - 0.38 * t * t;
       } else if (r < 0.98) {
         // Outer feathered AO collar — dissolves smoothly to alpha 0 with zero sticker seam
-        const t = (r - 0.74) / 0.24;
+        const t = (r - 0.78) / 0.20;
         const smooth = (1 - t) * (1 - t);
-        R = 0.42;
-        G = 0.32;
-        B = 0.19;
-        A = 0.58 * smooth;
+        R = 0.26;
+        G = 0.19;
+        B = 0.11;
+        A = 0.62 * smooth;
       }
 
       const idx = (py * size + px) * 4;
@@ -1103,7 +1103,7 @@ function createRampDartBezels(): { group: THREE.Group; disposables: Array<{ disp
   const y0 = 0.608;
   const dz = -0.6;
   const dy = -0.075;
-  const halfSize = 0.105;
+  const halfSize = 0.112;
 
   let vBase = 0;
   for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
