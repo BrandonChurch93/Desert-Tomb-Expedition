@@ -68,7 +68,7 @@ export interface TreasuryUnitResult {
   readonly blenderReady: Promise<boolean>;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
   readonly getFallenFigureAsset: () => LoadedTreasuryFallenFigure | null;
-  readonly setFigureTier: (tier: TreasuryTier) => Promise<boolean>;
+  readonly setFigureTier: (tier: TreasuryTier, opts?: { readonly keepCurrent?: boolean }) => Promise<boolean>;
   readonly setShellTier: (tier: TreasuryTier) => Promise<boolean>;
 }
 
@@ -82,7 +82,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const rng = new SeededRandom(seed);
 
   const atlas = createTreasuryTextureAtlas(seed, tier);
-  const materials = createTreasuryMaterials(atlas);
+  const materials = createTreasuryMaterials(atlas, tier);
   const built = buildTreasuryGeometry(materials, rng, tier);
 
   const group = new THREE.Group();
@@ -268,6 +268,156 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   let blenderAsset: LoadedBlenderAsset | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
+  const applyTreasuryDepthLighting = (mat: THREE.MeshStandardMaterial, isHeroProp = false): void => {
+    mat.onBeforeCompile = (shader) => {
+      if (isHeroProp) {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying float vTHeroBoost;')
+          .replace(
+            '#include <beginnormal_vertex>',
+            `#include <beginnormal_vertex>
+            vec3 _hn = normalize(mat3(modelMatrix) * objectNormal);
+            vTHeroBoost = 1.92 * (0.74 + 0.26 * clamp(_hn.y * 0.5 + 0.5, 0.0, 1.0)) * (0.80 + 0.20 * clamp(-_hn.x * 0.5 + 0.5, 0.0, 1.0));`,
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying float vTHeroBoost;')
+          .replace(
+            '#include <opaque_fragment>',
+            `outgoingLight *= vTHeroBoost * vec3(1.10, 1.01, 0.90);
+            #include <opaque_fragment>`,
+          );
+        return;
+      }
+      // Precompute all spatial masks & falloffs per-vertex into two vec4 varyings (zero vTWorldPos/vTWorldNorm)
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec4 vTMasks;\nvarying vec4 vTExtra;')
+        .replace(
+          '#include <beginnormal_vertex>',
+          '#include <beginnormal_vertex>\nvec3 _twn = normalize(mat3(modelMatrix) * objectNormal);',
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          vec3 _twp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+          float _onN = 1.0 - clamp((_twp.z + 42.30) * 1.724, 0.0, 1.0);
+          float _onS = clamp((_twp.z + 37.78) * 2.632, 0.0, 1.0);
+          float _onW = 1.0 - clamp((_twp.x - 5.55) * 2.326, 0.0, 1.0);
+          float _onE = clamp((_twp.x - 11.36) * 4.545, 0.0, 1.0);
+          float _outer = step(abs(_twn.y), 0.45) * max(max(_onN, _onS), max(_onW, _onE));
+          float _pedX = clamp((_twp.x - 6.28) * 3.333, 0.0, 1.0) * (1.0 - clamp((_twp.x - 8.25) * 2.857, 0.0, 1.0));
+          float _pedZ = clamp((_twp.z + 39.25) * 3.333, 0.0, 1.0) * (1.0 - clamp((_twp.z + 37.38) * 5.0, 0.0, 1.0));
+          float _pedY = 1.0 - clamp((_twp.y + 2.18) * 6.25, 0.0, 1.0);
+          float _depthFall = mix(1.0 - 0.93 * clamp((_twp.x - 10.55) * 1.111, 0.0, 1.0), 1.0 - 0.92 * clamp((_twp.x - 8.75) * 0.3846, 0.0, 1.0), _onN * 0.90);
+          float _ceilDark = 1.0 - 0.72 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0);
+          vec3 _hd = (_twp - vec3(10.85, -2.55, -39.96)) * vec3(1.0, 0.85, 0.95);
+          float _hero = (1.0 - clamp((dot(_hd, _hd) - 0.1225) * 0.4386, 0.0, 1.0)) * (1.0 - _onE);
+          _depthFall = mix(_depthFall, max(_depthFall, 0.84), _hero);
+          vec3 _sd = _twp - vec3(6.02, -1.72, -38.60);
+          float _sconce = (1.0 - clamp((dot(_sd, _sd) - 0.0784) * 0.494, 0.0, 1.0)) * (1.0 - clamp((_twp.x - 6.05) * 3.03, 0.0, 1.0));
+          // Lower-left sand/rubble mound mask covering full mound down to floor seam (elliptical footprint + raised y)
+          vec2 _sd2 = (_twp.xz - vec2(6.95, -41.15)) / vec2(1.62, 1.38);
+          float _sRad = 1.0 - clamp((dot(_sd2, _sd2) - 0.58) * 2.38, 0.0, 1.0);
+          float _sy = clamp((_twp.y + 3.505) * 80.0, 0.0, 1.0) * (1.0 - clamp((_twp.y + 2.98) * 5.0, 0.0, 1.0));
+          float _sand = _sRad * _sy * clamp((_twn.y - 0.12) * 2.5, 0.0, 1.0);
+          // Ground the mound perimeter into the flagstones with soft contact shadow
+          float _sandSkirt = _sand * (1.0 - clamp((_twp.y + 3.495) * 5.5, 0.0, 1.0));
+          _depthFall *= (1.0 - 0.42 * _sandSkirt);
+          vTMasks = vec4(_outer, _depthFall * _ceilDark, _hero, _pedX * _pedZ * _pedY);
+          vTExtra = vec4(_sconce, _sand, _twp.x, _twp.z);`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec4 vTMasks;
+          varying vec4 vTExtra;
+          float tHash21(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+          }
+          float tVNoise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(tHash21(i), tHash21(i + vec2(1.0, 0.0)), f.x),
+              mix(tHash21(i + vec2(0.0, 1.0)), tHash21(i + vec2(1.0, 1.0)), f.x),
+              f.y
+            );
+          }`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `// Cool grey-taupe stone balance + velvety black rear falloff behind chests (SR2 05 Treasury)
+          float depthMul = vTMasks.y;
+          if (depthMul < 0.04) {
+            outgoingLight *= depthMul;
+          } else {
+            float onOuterWall = vTMasks.x;
+            float heroMask = vTMasks.z;
+            float luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+            float isNonMetal = 0.0;
+            if (onOuterWall > 0.001) {
+              // Preserve lapis blue pigment while cooling warm orange torch spill on limestone walls (division-free)
+              float isBlue = step(outgoingLight.r * 0.82, outgoingLight.b);
+              outgoingLight = mix(outgoingLight, vec3(luma * 0.94, luma * 0.92, luma * 0.93), onOuterWall * 0.62 * (1.0 - 0.88 * isBlue));
+            }
+            if (onOuterWall < 0.999) {
+              // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
+              isNonMetal = step(metalnessFactor, 0.22) * step(0.55, roughnessFactor);
+              if (isNonMetal > 0.5) {
+                outgoingLight = mix(outgoingLight, vec3(luma, luma * 0.95, luma * 0.89), (1.0 - onOuterWall) * 0.38);
+                // Rough dusty desert sand & limestone silt mound on lower-left (guarded: 0 cost away from mound)
+                if (vTExtra.y > 0.001) {
+                  vec2 sp = vTExtra.zw;
+                  float nMacro = tVNoise(sp * 3.2);
+                  float nMid = tVNoise(sp * 11.5 + vec2(nMacro * 2.1, -nMacro * 1.4));
+                  float nMidB = tVNoise((sp + vec2(0.022, 0.014)) * 11.5 + vec2(nMacro * 2.1, -nMacro * 1.4));
+                  float r0 = sin(sp.x * 16.0 + sp.y * 9.0 + nMacro * 6.2 + nMid * 2.4);
+                  float r1 = sin((sp.x + 0.018) * 16.0 + (sp.y + 0.010) * 9.0 + nMacro * 6.2 + nMidB * 2.4);
+                  float ridgeShade = clamp(0.76 + (nMidB - nMid) * 1.45 + (r1 - r0) * 0.18 + (nMacro - 0.5) * 0.28, 0.40, 1.12);
+                  float nFine = tVNoise(sp * 68.0);
+                  float nGrit = tHash21(floor(sp * 240.0));
+                  float pebble = clamp((tVNoise(sp * 38.0 + vec2(2.7, 5.1)) - 0.74) * 4.0, 0.0, 1.0);
+                  float gritMod = mix(0.80, 1.14, nFine * 0.58 + nGrit * 0.42) * mix(1.0, 0.66, pebble);
+                  vec3 dustySand = outgoingLight * vec3(0.82, 0.75, 0.68) * ridgeShade * gritMod;
+                  outgoingLight = mix(outgoingLight, dustySand, vTExtra.y * 0.94);
+                }
+              } else if (metalnessFactor > 0.14 && luma > 0.012) {
+                // Fast analytic tarnished tomb bronze/brass patina on glossy orange offering vessels
+                float vesselMask = clamp((metalnessFactor - 0.14) * 6.25, 0.0, 1.0);
+                float tarnish = 0.5 + 0.32 * sin(vTExtra.z * 19.0 + sin(vTExtra.w * 15.0) * 1.8) * cos(vTExtra.w * 23.0)
+                  + 0.18 * sin((vTExtra.z - vTExtra.w) * 41.0);
+                vec3 antiqueBronze = vec3(luma * 1.02, luma * 0.56, luma * 0.19) * mix(0.44, 0.96, tarnish);
+                outgoingLight = mix(outgoingLight, antiqueBronze, vesselMask * 0.84);
+              }
+            }
+            if (vTExtra.x > 0.001 && metalnessFactor <= 0.25) {
+              outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 3.8)) * 0.85, vTExtra.x);
+            }
+            outgoingLight *= depthMul;
+            if (heroMask > 0.001) {
+              outgoingLight *= (1.0 + 1.05 * heroMask) * mix(vec3(1.0), vec3(1.12, 1.02, 0.88), heroMask);
+            }
+            if (vTMasks.w > 0.001 && isNonMetal > 0.5) {
+              outgoingLight *= mix(1.0, 0.34, vTMasks.w) * mix(vec3(1.0), vec3(0.92, 0.90, 0.91), vTMasks.w);
+            }
+            if (isNonMetal > 0.5) {
+              vec3 over = max(outgoingLight - vec3(0.38), vec3(0.0));
+              outgoingLight -= over * (0.48 * (1.0 - heroMask));
+            }
+          }
+          #include <opaque_fragment>`,
+        );
+    };
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v3' : 'treasury-depth-falloff-v14');
+    mat.needsUpdate = true;
+  };
+  applyTreasuryDepthLighting(materials.heroChestWood, true);
+  applyTreasuryDepthLighting(materials.lidBronze, true);
+  applyTreasuryDepthLighting(materials.tornChestCloth, true);
+
   let requested: 'play' | 'full' | undefined;
   let shellRevision = 0, shellReady = Promise.resolve(false);
   const setShellTier = (t: TreasuryTier): Promise<boolean> => {
@@ -285,6 +435,36 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         } else {
           const asset = await loadBlenderAsset(def, blenderIo);
           if (!current()) { asset.dispose(); return false; }
+          // Remove the flat untextured pale-grey rectangular backplate and chunky mounting blocks
+          // behind the left doorway torch sconce so the continuous carved west limestone wall shows cleanly.
+          asset.object.traverse((obj) => {
+            if (!(obj instanceof THREE.Mesh)) return;
+            const geom = obj.geometry;
+            const pos = geom.getAttribute('position');
+            const idx = geom.getIndex();
+            if (!pos || !idx) return;
+            const src = idx.array;
+            const kept: number[] = [];
+            let removed = 0;
+            for (let i = 0; i < src.length; i += 3) {
+              const a = src[i]!, b = src[i + 1]!, c = src[i + 2]!;
+              const ax = pos.getX(a), bx = pos.getX(b), cx = pos.getX(c);
+              const ay = pos.getY(a), by = pos.getY(b), cy = pos.getY(c);
+              const az = pos.getZ(a), bz = pos.getZ(b), cz = pos.getZ(c);
+              const minX = Math.min(ax, bx, cx), maxX = Math.max(ax, bx, cx);
+              const minY = Math.min(ay, by, cy), maxY = Math.max(ay, by, cy);
+              const minZ = Math.min(az, bz, cz), maxZ = Math.max(az, bz, cz);
+              const isSconcePlateBox =
+                maxX > 5.605 && maxX <= 5.81 && minX >= 5.595 &&
+                minY >= -2.36 && maxY <= -1.54 &&
+                minZ >= -38.84 && maxZ <= -38.36 &&
+                !(minY >= -2.038 && maxY <= -2.00 && minZ >= -38.63 && maxZ <= -38.57);
+              if (isSconcePlateBox) { removed++; continue; }
+              kept.push(a, b, c);
+            }
+            if (removed > 0) geom.setIndex(kept);
+          });
+          applyTreasuryDepthLighting(asset.material);
           blenderAsset = installBlenderAsset(group, asset);
         }
         return current();
@@ -298,20 +478,45 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   void setShellTier(options.shellTier ?? tier);
 
   let figure: LoadedTreasuryFallenFigure | null = null;
+  let figureDetail: 'rough' | 'film' | undefined;
   let detail: 'rough' | 'film' | undefined, revision = 0;
   let figureReady: Promise<boolean> = Promise.resolve(false);
-  const setFigureTier = (t: TreasuryTier): Promise<boolean> => {
+  const setFigureTier = (t: TreasuryTier, opts?: { readonly keepCurrent?: boolean }): Promise<boolean> => {
     if (disposed || options.figureTier === false) return Promise.resolve(false);
     const target = t === 'rough' ? 'rough' : 'film';
     if (detail === target) return figureReady;
+    const keepCurrent = opts?.keepCurrent === true && figure !== null;
     detail = target;
     const id = ++revision;
-    figure?.dispose(); figure = null;
+    if (!keepCurrent) {
+      figure?.dispose();
+      figure = null;
+      figureDetail = undefined;
+    } else if (figureDetail === target) {
+      return (figureReady = Promise.resolve(true));
+    }
     const current = () => !disposed && id === revision;
-    figureReady = attachTreasuryFallenFigure(group, atlas, blenderIo, t, current).then(f => {
-      if (!current()) { f?.dispose(); return false; }
-      figure = f;
-      return f !== null;
+    const onBeforeAttach = keepCurrent
+      ? () => {
+          figure?.dispose();
+          figure = null;
+          figureDetail = undefined;
+        }
+      : undefined;
+    figureReady = attachTreasuryFallenFigure(group, atlas, blenderIo, t, current, onBeforeAttach).then((f) => {
+      if (!current()) {
+        f?.dispose();
+        return false;
+      }
+      if (f !== null) {
+        figure = f;
+        figureDetail = target;
+        return true;
+      }
+      if (keepCurrent && figure !== null) {
+        detail = figureDetail;
+      }
+      return false;
     });
     return figureReady;
   };

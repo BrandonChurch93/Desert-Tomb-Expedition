@@ -2,9 +2,10 @@
 // Matches config/look.json recipes and kit/04-LOOK.md; all textures from createTreasuryTextureAtlas.
 
 import * as THREE from 'three';
-import { threadCobwebMaterial } from '../shared/softWebs';
 import { softenMoteMaterial } from '../shared/softMotes';
 import { createTorchPlumeMaterials } from '../shared/softFlames';
+import { createClayJarMaterials } from './clayJars';
+import type { TreasuryTier } from './spec';
 import type { TreasuryTextureAtlas } from './textures';
 
 export interface TreasuryMaterials {
@@ -25,6 +26,7 @@ export interface TreasuryMaterials {
   readonly lapisInlay: THREE.MeshStandardMaterial;
   readonly clayAmphora: THREE.MeshStandardMaterial;
   readonly linenCloth: THREE.MeshStandardMaterial;
+  readonly jarDustDrift: THREE.MeshStandardMaterial;
   readonly tornChestCloth: THREE.MeshStandardMaterial;
   readonly wallDustVeil: THREE.MeshStandardMaterial;
   readonly cobweb: THREE.MeshStandardMaterial;
@@ -36,12 +38,16 @@ export interface TreasuryMaterials {
   readonly dispose: () => void;
 }
 
-export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMaterials {
+export function createTreasuryMaterials(
+  atlas: TreasuryTextureAtlas,
+  tier: TreasuryTier = 'film',
+): TreasuryMaterials {
+  const isRough = tier === 'rough';
   const limestoneFloor = new THREE.MeshStandardMaterial({
     name: 'treasury_limestone_floor',
     map: atlas.limestoneFloor.map,
     roughnessMap: atlas.limestoneFloor.roughnessMap,
-    bumpMap: atlas.limestoneFloor.bumpMap,
+    bumpMap: isRough ? null : atlas.limestoneFloor.bumpMap,
     bumpScale: 0.04,
     roughness: 0.9,
     metalness: 0.04,
@@ -51,7 +57,7 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     name: 'treasury_carved_relief_wall',
     map: atlas.carvedReliefWall.map,
     roughnessMap: atlas.carvedReliefWall.roughnessMap,
-    bumpMap: atlas.carvedReliefWall.bumpMap,
+    bumpMap: isRough ? null : atlas.carvedReliefWall.bumpMap,
     bumpScale: 0.06,
     roughness: 0.86,
     metalness: 0.08,
@@ -61,7 +67,7 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     name: 'treasury_limestone_wall',
     map: atlas.limestoneFloor.map,
     roughnessMap: atlas.limestoneFloor.roughnessMap,
-    bumpMap: atlas.limestoneFloor.bumpMap,
+    bumpMap: isRough ? null : atlas.limestoneFloor.bumpMap,
     bumpScale: 0.045,
     color: 0xa6947c,
     roughness: 0.9,
@@ -72,7 +78,7 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     name: 'treasury_rough_rock_ceiling',
     map: atlas.roughRockCeiling.map,
     roughnessMap: atlas.roughRockCeiling.roughnessMap,
-    bumpMap: atlas.roughRockCeiling.bumpMap,
+    bumpMap: isRough ? null : atlas.roughRockCeiling.bumpMap,
     bumpScale: 0.08,
     roughness: 0.95,
     metalness: 0.02,
@@ -89,7 +95,7 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     name: 'treasury_chest_wood',
     map: atlas.chestWood.map,
     roughnessMap: atlas.chestWood.roughnessMap,
-    bumpMap: atlas.chestWood.bumpMap,
+    bumpMap: isRough ? null : atlas.chestWood.bumpMap,
     bumpScale: 0.035,
     roughness: 0.88,
     metalness: 0.04,
@@ -99,7 +105,7 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     name: 'treasury_patinated_bronze',
     map: atlas.patinatedBronze.map,
     roughnessMap: atlas.patinatedBronze.roughnessMap,
-    bumpMap: atlas.patinatedBronze.bumpMap,
+    bumpMap: isRough ? null : atlas.patinatedBronze.bumpMap,
     bumpScale: 0.028,
     roughness: 0.42,
     metalness: 0.78,
@@ -116,7 +122,7 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     name: 'treasury_hammered_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
-    bumpMap: atlas.hammeredGold.bumpMap,
+    bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
     bumpScale: 0.025,
     color: 0xf2c14e,
     roughness: 0.24,
@@ -127,7 +133,7 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     name: 'treasury_dusty_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
-    bumpMap: atlas.hammeredGold.bumpMap,
+    bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
     bumpScale: 0.03,
     color: 0xcfb274,
     roughness: 0.6,
@@ -141,59 +147,85 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     metalness: 0.14,
   });
 
-  const clayAmphora = new THREE.MeshStandardMaterial({
-    name: 'treasury_clay_amphora',
-    map: atlas.clayAmphora.map,
-    roughnessMap: atlas.clayAmphora.roughnessMap,
-    bumpMap: atlas.clayAmphora.bumpMap,
-    bumpScale: 0.04,
-    roughness: 0.86,
-    metalness: 0.02,
+  const jarMats = createClayJarMaterials({
+    clay: atlas.clayAmphora,
+    linen: atlas.jarLinen,
   });
-
-  const linenCloth = new THREE.MeshStandardMaterial({
-    name: 'treasury_linen_cloth',
-    color: 0xb8a484,
-    roughness: 0.94,
-    metalness: 0.0,
-  });
+  const clayAmphora = jarMats.clayMaterial;
+  const linenCloth = jarMats.clothMaterial;
+  const jarDustDrift = jarMats.contactShadowMaterial;
+  if (isRough) {
+    // Matte rough-tier clay & linen keep all cracks/weave in albedo while skipping screen-space bump derivatives
+    clayAmphora.bumpMap = null;
+    clayAmphora.roughnessMap = null;
+    linenCloth.bumpMap = null;
+    linenCloth.roughnessMap = null;
+  }
 
   const tornChestCloth = new THREE.MeshStandardMaterial({
     name: 'treasury_torn_chest_cloth',
     color: 0xffffff,
     map: atlas.chestCloth.map,
-    roughnessMap: atlas.chestCloth.roughnessMap,
-    bumpMap: atlas.chestCloth.bumpMap,
+    roughnessMap: isRough ? null : atlas.chestCloth.roughnessMap,
+    bumpMap: isRough ? null : atlas.chestCloth.bumpMap,
     bumpScale: 0.034,
     vertexColors: true,
     roughness: 0.95,
     metalness: 0.0,
-    side: THREE.DoubleSide,
+    side: isRough ? THREE.FrontSide : THREE.DoubleSide,
   });
 
   const wallDustVeil = new THREE.MeshStandardMaterial({
     name: 'treasury_wall_dust_veil',
-    color: 0x8f7d65,
+    color: 0x6b665f,
     roughness: 0.96,
     metalness: 0.0,
     transparent: true,
-    opacity: 0.62,
+    opacity: 0.22,
     depthWrite: false,
   });
 
-  // Threads only, fading out before the sheet's edge (shared/softWebs.ts): no see-through rectangle
-  const cobweb = threadCobwebMaterial(
-    new THREE.MeshStandardMaterial({
-      name: 'treasury_cobweb',
-      color: 0xd0c6b5,
-      roughness: 0.96,
-      metalness: 0.0,
-      transparent: true,
-      opacity: 0.28,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    }),
-  );
+  // Delicate wispy gossamer cobwebs (never cartoon radial stickers), fading softly before every edge
+  const cobweb = new THREE.MeshStandardMaterial({
+    name: 'treasury_cobweb',
+    color: 0xa6a4a0,
+    roughness: 0.96,
+    metalness: 0.0,
+    transparent: true,
+    opacity: 0.18,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  cobweb.userData.softWeb = true;
+  cobweb.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vGossUv;\nvarying float vGossDim;')
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vGossUv = uv;
+        float _gx = (modelMatrix * vec4(transformed, 1.0)).x;
+        vGossDim = 1.0 - 0.78 * clamp((_gx - 9.1) * 0.4545, 0.0, 1.0);`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vGossUv;\nvarying float vGossDim;')
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        vec2 gP = vGossUv * 2.0 - 1.0;
+        float gR2 = dot(gP, gP);
+        // Soft wispy layered gossamer silk threads (power-free squaring for lean software WebGL)
+        float w1 = sin(gP.x * 19.0 + sin(gP.y * 11.0) * 1.4) * 0.5 + 0.5;
+        float w2 = sin(gP.y * 23.0 + sin(gP.x * 13.0) * 1.6) * 0.5 + 0.5;
+        float w1p = w1 * w1; w1p *= w1p; w1p *= w1p;
+        float w2p = w2 * w2; w2p *= w2p; w2p *= w2p;
+        float silk = w1p * 0.60 + w2p * 0.45;
+        float veil = 0.09 * (0.5 + 0.5 * sin(gP.x * 5.0 - gP.y * 4.0));
+        float edgeFade = (1.0 - clamp((gR2 - 0.20) * 1.38, 0.0, 1.0)) * clamp(gR2 * 16.0, 0.0, 1.0);
+        diffuseColor.a *= clamp((silk + veil) * edgeFade * vGossDim, 0.0, 1.0);`,
+      );
+  };
+  cobweb.customProgramCacheKey = () => 'treasury-gossamer-web-v2';
 
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
@@ -227,7 +259,7 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     color: 0xe6c8a2,
     map: atlas.chestWood.map,
     roughnessMap: atlas.chestWood.roughnessMap,
-    bumpMap: atlas.chestWood.bumpMap,
+    bumpMap: isRough ? null : atlas.chestWood.bumpMap,
     bumpScale: 0.042,
     roughness: 0.80,
     metalness: 0.04,
@@ -237,7 +269,7 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     name: 'treasury_lid_bronze',
     map: atlas.patinatedBronze.map,
     roughnessMap: atlas.patinatedBronze.roughnessMap,
-    bumpMap: atlas.patinatedBronze.bumpMap,
+    bumpMap: isRough ? null : atlas.patinatedBronze.bumpMap,
     bumpScale: 0.028,
     color: 0xdcb782,
     roughness: 0.38,
@@ -248,20 +280,24 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     name: 'treasury_jewel_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
-    bumpMap: atlas.hammeredGold.bumpMap,
+    bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
     bumpScale: 0.018,
-    color: 0xffe484,
+    color: 0xffe896,
+    emissive: 0x9a6b18,
+    emissiveIntensity: 0.78,
     vertexColors: true,
-    roughness: 0.18,
-    metalness: 0.52,
+    roughness: 0.16,
+    metalness: 0.62,
   });
 
   const jewelLapis = new THREE.MeshStandardMaterial({
     name: 'treasury_jewel_lapis',
     color: 0xffffff,
+    emissive: 0x163878,
+    emissiveIntensity: 0.55,
     vertexColors: true,
-    roughness: 0.42,
-    metalness: 0.06,
+    roughness: 0.36,
+    metalness: 0.08,
   });
 
   const allMaterials: THREE.Material[] = [
@@ -282,6 +318,7 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     lapisInlay,
     clayAmphora,
     linenCloth,
+    jarDustDrift,
     tornChestCloth,
     wallDustVeil,
     cobweb,
@@ -310,6 +347,7 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     lapisInlay,
     clayAmphora,
     linenCloth,
+    jarDustDrift,
     tornChestCloth,
     wallDustVeil,
     cobweb,

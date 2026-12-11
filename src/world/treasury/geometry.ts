@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { createSoftMoteGeometry } from '../shared/softMotes';
 import { createTorchPlumeGeometry } from '../shared/softFlames';
 import { SeededRandom } from '../../core/random';
+import { ACTIVE_CLAY_JAR_TREATMENT, buildClayOfferingJars } from './clayJars';
 import type { TreasuryMaterials } from './materials';
 import {
   TREASURY_AMPHORAE,
@@ -468,6 +469,21 @@ export function buildTreasuryGeometry(
     'wall',
   );
   meshes.push(wallsMesh);
+
+  // Carved limestone threshold riser bridging the ~12 cm floor elevation step between
+  // treasury.glb (y = -3.498) and hall_pillars.glb (y ≈ -3.38) at x = 5.00 so no sky/void
+  // light-leak strip shows under the Hall floor when looking back through the return doorway.
+  // Kept outside TREASURY_ASSET.replaces so it seals the threshold on both rough and film tiers.
+  const thresholdGeom = new THREE.BoxGeometry(0.1, 0.14, TREASURY_DOOR.width + 0.16);
+  thresholdGeom.translate(5.02, floorLevel + 0.05, TREASURY_DOOR.centre[2]);
+  disposables.push(thresholdGeom);
+  meshes.push(
+    tagMesh(
+      new THREE.Mesh(thresholdGeom, materials.limestoneFloor),
+      'treasury_doorway_threshold',
+      'floor',
+    ),
+  );
 
   // 5. Drifted sand mound under gold heap + dusty corner sand drifts
   const sandParts: GeometryPart[] = [];
@@ -1117,41 +1133,45 @@ export function buildTreasuryGeometry(
   // 7. Bronze artifacts: Pedestal Bronze Sun Disc, Spoked Wheel, Bronze Offering Goblet, Wall Sconce Cone
   const bronzeArtifactParts: GeometryPart[] = [];
 
-  // 7a. Bronze Sun Disc on cradle atop carved limestone pedestal (py + ph = -2.55)
+  // 7a. Bronze Sun Disc on cradle resting against the south wall ([6.85, -3.5, -37.42]),
+  // kept clear of the walker path and out of the treasury.s05 right foreground.
   const pedTopY = py + ph;
   const discR = TREASURY_PEDESTAL.sunDiscDiameter / 2;
-  // Cradle base & twin uprights
+  const discX = 6.85;
+  const discBaseY = floorLevel;
+  const discZ = -37.42;
+  // Cradle base & twin uprights (oriented along X against south wall z = -37.25)
   bronzeArtifactParts.push({
-    geometry: new THREE.BoxGeometry(0.24, 0.035, 0.14),
-    matrix: makeTransform(px, pedTopY + 0.018, pz),
+    geometry: new THREE.BoxGeometry(0.14, 0.035, 0.24),
+    matrix: makeTransform(discX, discBaseY + 0.018, discZ),
   });
   for (const s of [-1, 1]) {
     bronzeArtifactParts.push({
-      geometry: new THREE.BoxGeometry(0.03, 0.14, 0.04),
-      matrix: makeTransform(px + s * 0.08, pedTopY + 0.09, pz),
+      geometry: new THREE.BoxGeometry(0.04, 0.14, 0.03),
+      matrix: makeTransform(discX, discBaseY + 0.09, discZ + s * 0.08),
     });
   }
-  // Sun disc core & embossed rim (facing toward doorway / -x)
-  const discCenterY = pedTopY + 0.24;
+  // Sun disc core & embossed rim (facing into the room / -z)
+  const discCenterY = discBaseY + 0.24;
   bronzeArtifactParts.push({
     geometry: new THREE.CylinderGeometry(discR, discR, 0.028, seg + 4),
-    matrix: makeTransform(px, discCenterY, pz, 0, 0, Math.PI / 2),
+    matrix: makeTransform(discX, discCenterY, discZ, Math.PI / 2, 0, 0),
   });
   bronzeArtifactParts.push({
     geometry: new THREE.SphereGeometry(discR * 0.34, 10, 8),
-    matrix: makeTransform(px - 0.01, discCenterY, pz, 0, 0, 0, 0.5, 1.0, 1.0),
+    matrix: makeTransform(discX, discCenterY, discZ - 0.01, 0, 0, 0, 1.0, 1.0, 0.5),
   });
-  // 12 sculpted rays around the sun disc perimeter
+  // 12 sculpted rays around the sun disc perimeter (in XY plane)
   for (let r = 0; r < 12; r++) {
     const a = (r / 12) * Math.PI * 2;
+    const rxOff = Math.cos(a) * (discR + 0.032);
     const ryOff = Math.sin(a) * (discR + 0.032);
-    const rzOff = Math.cos(a) * (discR + 0.032);
     bronzeArtifactParts.push({
       geometry: new THREE.ConeGeometry(0.022, 0.075, 4),
-      matrix: makeTransform(px, discCenterY + ryOff, pz + rzOff, a - Math.PI / 2, 0, 0),
+      matrix: makeTransform(discX + rxOff, discCenterY + ryOff, discZ, 0, 0, a - Math.PI / 2),
     });
   }
-  // Ceremonial bronze goblet beside the sun disc on the pedestal
+  // Ceremonial bronze goblet on the carved limestone pedestal
   bronzeArtifactParts.push(...buildGobletParts(px - 0.14, pedTopY, pz + 0.18, 0.92, seg));
 
   // 7b. Spoked wheel leaning on the carved north wall: [8.832, -3.0, -41.95], diameter 1.0 m, 8 spokes
@@ -1337,53 +1357,18 @@ export function buildTreasuryGeometry(
   statueMesh.rotation.x = TREASURY_TOPPLED_STATUE.tiltXDeg * DEG2RAD;
   meshes.push(statueMesh);
 
-  // 10. Three large cracked clay amphorae with tied linen cloth mouths
-  const amphoraParts: GeometryPart[] = [];
-  const clothParts: GeometryPart[] = [];
-  const amphoraProfile = [
-    new THREE.Vector2(0.13, 0.0),
-    new THREE.Vector2(0.22, 0.18),
-    new THREE.Vector2(0.275, 0.44),
-    new THREE.Vector2(0.24, 0.66),
-    new THREE.Vector2(0.135, 0.78),
-    new THREE.Vector2(0.15, 0.87),
-    new THREE.Vector2(0.125, 0.9),
-  ];
-  for (const jar of TREASURY_AMPHORAE) {
-    const [ax, ay, az] = jar.centre;
-    const baseY = ay - jar.height / 2;
-    const ry = jar.turnYDeg * DEG2RAD;
-    amphoraParts.push({
-      geometry: new THREE.LatheGeometry(amphoraProfile, seg),
-      matrix: makeTransform(ax, baseY, az, 0, ry, 0),
-    });
-    // Twin amphora handles
-    for (const s of [-1, 1]) {
-      amphoraParts.push({
-        geometry: new THREE.TorusGeometry(0.1, 0.022, 6, 10, Math.PI),
-        matrix: makeTransform(
-          ax + Math.cos(ry) * s * 0.18,
-          baseY + 0.68,
-          az - Math.sin(ry) * s * 0.18,
-          0,
-          ry,
-          s * -Math.PI / 2,
-        ),
-      });
-    }
-    // Tied linen cloth cap draped over amphora mouth
-    clothParts.push({
-      geometry: new THREE.CylinderGeometry(0.145, 0.17, 0.12, seg),
-      matrix: makeTransform(ax, baseY + 0.85, az, 0, ry, 0),
-    });
-    clothParts.push({
-      geometry: new THREE.TorusGeometry(0.142, 0.014, 6, seg),
-      matrix: makeTransform(ax, baseY + 0.81, az, Math.PI / 2, 0, 0),
-    });
-  }
-  const amphoraGeom = mergeGeometryParts(amphoraParts);
-  const amphoraClothGeom = mergeGeometryParts(clothParts);
-  disposables.push(amphoraGeom, amphoraClothGeom);
+  // 10. Three hand-turned clay offering jars with tied linen cloth mouths and sculpted dusty-sand foot collars
+  const jarBundle = buildClayOfferingJars({
+    specs: TREASURY_AMPHORAE,
+    floorLevel,
+    tier,
+    seed: Math.floor(rng.fresh('treasury.jars').next() * 0x7fffffff),
+    treatment: ACTIVE_CLAY_JAR_TREATMENT,
+  });
+  const amphoraGeom = jarBundle.jarsGeometry;
+  const amphoraClothGeom = jarBundle.clothsGeometry;
+  const amphoraDriftGeom = jarBundle.contactShadowGeometry;
+  disposables.push(amphoraGeom, amphoraClothGeom, amphoraDriftGeom);
   meshes.push(
     tagMesh(new THREE.Mesh(amphoraGeom, materials.clayAmphora), 'treasury_clay_amphorae', 'prop'),
     tagMesh(
@@ -1392,24 +1377,32 @@ export function buildTreasuryGeometry(
       'prop',
     ),
   );
+  if (tier !== 'rough') {
+    meshes.push(
+      tagMesh(
+        new THREE.Mesh(amphoraDriftGeom, materials.jarDustDrift),
+        'treasury_amphora_dust_drifts',
+        'prop',
+      ),
+    );
+  }
 
-  // 11. Heavy cobwebs in upper room corners, across chests, and between amphorae
+  // 11. Delicate gossamer cobwebs tucked tightly into upper room coves and jar corners (never floating across hero chest)
   const webParts: GeometryPart[] = [];
-  const cornerWebs: Array<[number, number, number, number, number, number]> = [
-    // [x, y, z, rx, ry, rz]
-    [5.95, ceilingLevel - 0.35, -41.9, 0.45, Math.PI / 4, 0.2],
-    [11.2, ceilingLevel - 0.4, -41.85, 0.45, -Math.PI / 4, -0.2],
-    [11.2, ceilingLevel - 0.38, -37.65, -0.45, Math.PI / 4, 0.2],
-    [6.0, ceilingLevel - 0.32, -37.65, -0.45, -Math.PI / 4, -0.2],
-    // Cobwebs draped between chests & amphorae
-    [9.45, -2.95, -39.68, 0.2, 0.6, 0.35],
-    [9.18, -2.85, -38.32, -0.25, -0.4, 0.3],
-    [10.45, -2.75, -40.75, 0.3, 0.8, -0.25],
+  const cornerWebs: Array<[number, number, number, number, number, number, number]> = [
+    // [x, y, z, rx, ry, rz, radius]
+    [5.82, ceilingLevel - 0.24, -42.02, 0.42, Math.PI / 4, 0.18, 0.46],
+    [11.32, ceilingLevel - 0.26, -41.98, 0.42, -Math.PI / 4, -0.18, 0.44],
+    [11.32, ceilingLevel - 0.26, -37.50, -0.42, Math.PI / 4, 0.18, 0.44],
+    [5.85, ceilingLevel - 0.24, -37.50, -0.42, -Math.PI / 4, -0.18, 0.46],
+    // Subtle gossamer tucked along north wall cove and beside right amphorae
+    [7.40, ceilingLevel - 0.22, -42.10, 0.35, 0.08, 0.12, 0.42],
+    [9.45, -3.12, -37.82, -0.22, -0.45, 0.24, 0.34],
   ];
-  for (const [cx, cy, cz, rx, ry, rz] of cornerWebs) {
-    const r = 0.48 + scatterRng.range(-0.08, 0.14);
+  for (const [cx, cy, cz, rx, ry, rz, baseR] of cornerWebs) {
+    const r = baseR + scatterRng.range(-0.04, 0.06);
     webParts.push({
-      geometry: new THREE.CircleGeometry(r, 7, 0, Math.PI * 0.65),
+      geometry: new THREE.CircleGeometry(r, 9, 0, Math.PI * 0.72),
       matrix: makeTransform(cx, cy, cz, rx, ry, rz),
     });
   }

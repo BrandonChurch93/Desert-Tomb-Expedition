@@ -80,6 +80,7 @@ export async function attachTreasuryFallenFigure(
   io: BlenderAssetIo | null,
   tier: TreasuryTier = 'film',
   stillWanted: () => boolean = () => true,
+  onBeforeAttach?: () => void,
 ): Promise<LoadedTreasuryFallenFigure | null> {
   if (!io) return null;
 
@@ -150,9 +151,13 @@ export async function attachTreasuryFallenFigure(
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
     mesh.material = material;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+    mesh.castShadow = tier !== 'rough';
+    mesh.receiveShadow = tier !== 'rough';
   });
+
+  // Dispose any previously mounted tier figure right before re-hiding the stand-in and adding the new root,
+  // so there are zero frames with the stand-in visible and never two figures in the group at once.
+  onBeforeAttach?.();
 
   // Replace ONLY the original treasury-figure stand-in after clean load.
   const hidden: THREE.Object3D[] = [];
