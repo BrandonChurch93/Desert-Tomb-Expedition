@@ -1,6 +1,6 @@
 # Quality Round 3 Scoreboard (13 Units)
 
-Updated: Dec 11, 2026, 3:18 AM MT (MEASURED from `quality3/judging` commits).
+Updated: Dec 11, 2026, 3:25 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
@@ -9,7 +9,7 @@ Updated: Dec 11, 2026, 3:18 AM MT (MEASURED from `quality3/judging` commits).
 | 3 | Gallery Kings (`kings`) | **7.7** | 6.0 | `68a9e28d` | 2:33 AM | Polish toward 8.5-9: King 3 cheek scratch/crown spikes/robe lattice; King 1 crown patina; plinth-top dark pebbles |
 | 4 | Hall of Pillars (`pillars`) | **7.5** | 5.5 | `bece78b5` | 1:48 AM | Polish toward 8-9: feathered floor sand patches, ragged oculus opening, far-door/mirror-back wear |
 | 5 | Hands (`hands`) | **7.2** | 6.0 | `710ab667` | 1:23 AM | Snugger pry-bar leather strap; softer left-hand fingertip creases; charred burlap ember glow |
-| 6 | Dig Camp (`camp`) | **7.1** | 3.5 | `e86eff5c` | 2:19 AM | Polish toward 8-9: sunlit stratified canyon cliffs; radiant sunset flare/ground haze; foreground crate detail |
+| 6 | Dig Camp (`camp`) | **7.8** | 3.5 | `30cedf6c` | 3:25 AM | Polish toward 8.5-9: cliff horizontal tiling/gap haze; tent canvas folds | 6 | Dig Camp (`camp`) | **7.1** | 3.5 | `e86eff5c` | 2:19 AM | Polish toward 8-9: sunlit stratified canyon cliffs; radiant sunset flare/ground haze; foreground crate detail | jugs; wind-buried pebbles (-14.4% PASS) |
 | 7 | Key Room (`keyroom`) | **7.0** | 4.5 | `e64e9caa` | 2:59 AM | Polish toward 8-9: gear alcove cream drum/oil oval; rougher chipped ashlar walls; finer falling sand streams |
 | 8 | Treasury (`treasury`) | **6.6** | 4.0 | `069a8e6f` | 1:43 AM | Smooth pale-grey left sand blob + glossy orange vases; grey plate behind doorway torch; right altar slab |
 | 9 | Gallery Hall (`hall`) | **6.5** | 6.5 | `242c116b` | 11:31 PM | Baseline only — cream doorway voids, bright blue end wall/torch halos, orange aisle sand cone |
