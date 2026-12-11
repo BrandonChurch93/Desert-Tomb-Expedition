@@ -1,6 +1,6 @@
 # Quality Round 3 Scoreboard (13 Units)
 
-Updated: Dec 11, 2026, 3:08 AM MT (MEASURED from `quality3/judging` commits).
+Updated: Dec 11, 2026, 3:18 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
@@ -14,6 +14,6 @@ Updated: Dec 11, 2026, 3:08 AM MT (MEASURED from `quality3/judging` commits).
 | 8 | Treasury (`treasury`) | **6.6** | 4.0 | `069a8e6f` | 1:43 AM | Smooth pale-grey left sand blob + glossy orange vases; grey plate behind doorway torch; right altar slab |
 | 9 | Gallery Hall (`hall`) | **6.5** | 6.5 | `242c116b` | 11:31 PM | Baseline only — cream doorway voids, bright blue end wall/torch halos, orange aisle sand cone |
 | 10 | Scorpion (`scorpion`) | **6.5** | 3.5 | `235a5269` | 2:13 AM | Front obsidian rim/dorsal dust contrast; faint foot-tip dust puffs; side-view claw specular blowout |
-| 11 | Burial Chamber (`burial`) | **6.4** | 5.0 | `ef208fba` | 1:13 AM | Mask floating cylinder beads/scattered petals/chin gap; smooth foreground jars/braziers; lighter smoke/rear fire |
+| 11 | Burial Chamber (`burial`) | **6.8** | 5.0 | `9b52dcee` | 3:18 AM | S11 mask chin gap/floating beads/flat linen; bright opaque S10 ceiling smoke blob; smooth jars + +3.0% frame-time FAIL |
 | 12 | Tomb Front (`front`) | **6.1** | 2.5 | `c15f57e2` | 2:38 AM | Blurry low-res framing canyon walls; smooth geometric colossi limbs/waist + right-hip stick; untextured boulders |
 | 13 | Escape (`escape`) | **4.0** | 2.5 | `e3e7e582` | 3:08 AM | s12 untouched; s13a crushed dark (51% luma<10) + orange floor leak; s13b Milky Way/dunes + z=7.45m night pop + floor sky hole |

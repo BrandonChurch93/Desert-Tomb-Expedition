@@ -1,0 +1,67 @@
+{
+  "code": "844a6269ff20ba36a1849120e489d513d5875e79ef457365773fb261c607a68a",
+  "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "results": [
+    {
+      "name": "burial-ref-rough",
+      "tier": "rough",
+      "kind": "still",
+      "seconds": 23.4,
+      "drawCalls": 60,
+      "triangles": 197354,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-burial-r2/burial-ref-rough.png"
+    },
+    {
+      "name": "burial-doorway-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 5.33,
+      "drawCalls": 61,
+      "triangles": 198734,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-burial-r2/burial-doorway-rough.png"
+    },
+    {
+      "name": "burial-fwd-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 4.49,
+      "drawCalls": 60,
+      "triangles": 197354,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-burial-r2/burial-fwd-rough.png"
+    },
+    {
+      "name": "burial-back-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 8.14,
+      "drawCalls": 223,
+      "triangles": 1200565,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-burial-r2/burial-back-rough.png"
+    },
+    {
+      "name": "burial-ref-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 14.45,
+      "drawCalls": 60,
+      "triangles": 197354,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-burial-r2/burial-ref-film.png"
+    },
+    {
+      "name": "burial-mask-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 51.32,
+      "drawCalls": 59,
+      "triangles": 187978,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-burial-r2/burial-mask-film.png"
+    }
+  ],
+  "consoleErrors": []
+}
