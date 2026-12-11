@@ -139,18 +139,28 @@ float bDeckHash(vec2 p) {
 float bDeckNoise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(bDeckHash(i), bDeckHash(i + vec2(1.0, 0.0)), f.x),
-    mix(bDeckHash(i + vec2(0.0, 1.0)), bDeckHash(i + vec2(1.0, 1.0)), f.x),
-    f.y
-  );
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  vec4 px = fract((i.xxxx + vec4(0.0, 1.0, 0.0, 1.0)) * 127.1);
+  vec4 py = fract((i.yyyy + vec4(0.0, 0.0, 1.0, 1.0)) * 311.7);
+  vec4 d = px * (px + 34.5) + py * (py + 34.5);
+  vec4 h = fract((px + d) * (py + d));
+  vec2 m = mix(h.xz, h.yw, u.x);
+  return mix(m.x, m.y, u.y);
 }`,
       )
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
   float bDeckAbsX = abs(vBridgeDeckWorldPos.x);
+  // Faint foot-polished wear path along the centre line of the span (slightly lighter & smoother than slab edges)
+  float bDeckCenterMask = 1.0 - smoothstep(0.10, 0.42, bDeckAbsX);
+  if (bDeckCenterMask > 0.001) {
+    float bDeckStepMod = 0.84 + 0.16 * sin(vBridgeDeckWorldPos.z * 2.1 + vBridgeDeckWorldPos.x * 3.5);
+    float bDeckWear = bDeckCenterMask * bDeckStepMod;
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.26, 1.23, 1.17) + vec3(0.032, 0.027, 0.020), bDeckWear);
+  }
+  float bDeckOuterTone = smoothstep(0.32, 0.56, bDeckAbsX) * (1.0 - smoothstep(0.56, 0.72, bDeckAbsX));
+  diffuseColor.rgb *= (1.0 - bDeckOuterTone * 0.14);
   if (bDeckAbsX > 0.40) {
     float bDeckChipN = bDeckNoise(vBridgeDeckWorldPos.xz * 5.2) * 0.6 + bDeckNoise(vBridgeDeckWorldPos.xz * 14.5) * 0.4;
     float bDeckGrit = bDeckNoise(vBridgeDeckWorldPos.xz * 19.0 + vec2(4.1, 2.7));
@@ -163,9 +173,14 @@ float bDeckNoise(vec2 p) {
     diffuseColor.rgb = mix(diffuseColor.rgb, bDeckDustCol, bDeckEdgeBand * bDeckGrit * 0.26);
     diffuseColor.rgb *= (1.0 - bDeckSpall * 0.40) * (1.0 - bDeckDarkLip * 0.46);
   }`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+  roughnessFactor = clamp(roughnessFactor - bDeckCenterMask * 0.34, 0.34, 0.96);`,
       );
   };
-  bridgeDeck.customProgramCacheKey = () => 'bridge_deck_chipped_v2';
+  bridgeDeck.customProgramCacheKey = () => 'bridge_deck_chipped_v4';
 
   const farWallStone = new THREE.MeshStandardMaterial({
     name: 'bridge_far_wall_stone',
