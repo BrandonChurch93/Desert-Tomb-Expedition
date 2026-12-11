@@ -1743,26 +1743,54 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
       }
       pos.setXYZ(i, vx, vy, vz);
 
-      // Tight world-scale UVs so canyonRock map & bumpMap stay razor-sharp close to camera
-      uvs[i * 2] = (vx + vz * 0.65) * 1.65;
-      uvs[i * 2 + 1] = (vy + vz * 0.35) * 1.65;
+      // Tight world-scale UVs so canyonRock roughnessMap & bumpMap show crisp sandstone grit close to camera
+      uvs[i * 2] = (vx + vz * 0.65) * 2.15;
+      uvs[i * 2 + 1] = (vy + vz * 0.35) * 2.15;
 
-      // Bake sand-dusted grounded base, dark crevice AO, and warm dusty sandstone crown
-      const baseT = Math.max(0, Math.min(1, (-vy / Math.max(0.08, sy) - 0.04) / 0.30));
-      const topDust = Math.max(0, Math.min(1, (ny - 0.25) / 0.75));
-      const ao = 0.68 + 0.32 * Math.max(0, Math.min(1, (scaleR - 0.62) / 0.38));
-      // Dark weathered desert rock (#8a5b42) blending into warm drifted sand (#d8b282) at base & dusty top
-      const rRock = (0.76 + topDust * 0.26) * ao;
-      const gRock = (0.64 + topDust * 0.24) * ao;
-      const bRock = (0.54 + topDust * 0.18) * ao;
-      colors[i * 3] = rRock * (1 - baseT * 0.55) + 1.05 * (baseT * 0.55);
-      colors[i * 3 + 1] = gRock * (1 - baseT * 0.55) + 0.90 * (baseT * 0.55);
-      colors[i * 3 + 2] = bRock * (1 - baseT * 0.55) + 0.70 * (baseT * 0.55);
+      // Bake sand-dusted grounded base, fractured crevice AO, subtle sandstone strata, and dusty ochre crown
+      const baseT = Math.max(0, Math.min(1, (-vy / Math.max(0.08, sy) - 0.02) / 0.32));
+      const topDust = Math.max(0, Math.min(1, (ny - 0.22) / 0.78));
+      const ao = 0.74 + 0.26 * Math.max(0, Math.min(1, (scaleR - 0.62) / 0.38));
+      const strataBand = 0.90 + 0.10 * Math.sin(vy * 16.0 + pA) * Math.cos(vx * 7.0 - vz * 6.0 + pB);
+      // Warm dusty desert sandstone sitting in the same family as sand & canyon walls (no maroon-red bias)
+      const rRock = (0.88 + topDust * 0.14) * ao * strataBand;
+      const gRock = (0.84 + topDust * 0.14) * ao * strataBand;
+      const bRock = (0.76 + topDust * 0.13) * ao * strataBand;
+      colors[i * 3] = Math.min(1.0, rRock * (1 - baseT * 0.55) + 1.04 * (baseT * 0.55));
+      colors[i * 3 + 1] = Math.min(1.0, gRock * (1 - baseT * 0.55) + 0.99 * (baseT * 0.55));
+      colors[i * 3 + 2] = Math.min(1.0, bRock * (1 - baseT * 0.55) + 0.88 * (baseT * 0.55));
     }
     pos.needsUpdate = true;
     g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     g.computeVertexNormals();
+    // Smooth-weld normals across shared vertex positions so low-poly triangle seams vanish while cleavage silhouettes stay angular
+    const norm = g.attributes.normal as THREE.BufferAttribute;
+    const acc = new Map<string, [number, number, number]>();
+    const keyOf = (idx: number): string =>
+      `${Math.round(pos.getX(idx) * 1000)},${Math.round(pos.getY(idx) * 1000)},${Math.round(pos.getZ(idx) * 1000)}`;
+    for (let i = 0; i < pos.count; i++) {
+      const k = keyOf(i);
+      const cur = acc.get(k);
+      if (cur) {
+        cur[0] += norm.getX(i);
+        cur[1] += norm.getY(i);
+        cur[2] += norm.getZ(i);
+      } else {
+        acc.set(k, [norm.getX(i), norm.getY(i), norm.getZ(i)]);
+      }
+    }
+    for (let i = 0; i < pos.count; i++) {
+      const s = acc.get(keyOf(i))!;
+      const len = Math.hypot(s[0], s[1], s[2]) || 1;
+      // Blend 72% smooth normal + 28% flat normal so rock facets read as weathered stone, not faceted triangles
+      const nx = (s[0] / len) * 0.72 + norm.getX(i) * 0.28;
+      const ny = (s[1] / len) * 0.72 + norm.getY(i) * 0.28;
+      const nz = (s[2] / len) * 0.72 + norm.getZ(i) * 0.28;
+      const nLen = Math.hypot(nx, ny, nz) || 1;
+      norm.setXYZ(i, nx / nLen, ny / nLen, nz / nLen);
+    }
+    norm.needsUpdate = true;
 
     parts.push({
       geometry: g,

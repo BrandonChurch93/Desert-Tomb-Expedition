@@ -237,11 +237,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               heroLooseRocks.geometry = angularRocksGeo;
               const rockMat = new THREE.MeshStandardMaterial({
                 name: 'front_angular_desert_boulders',
-                map: atlas.canyonRock.map,
                 roughnessMap: atlas.canyonRock.roughnessMap,
                 bumpMap: atlas.canyonRock.bumpMap,
-                bumpScale: 0.085,
-                color: 0xdcb48e,
+                bumpScale: 0.135,
+                color: 0xd6b084,
                 vertexColors: true,
                 roughness: 0.94,
                 metalness: 0.02,
