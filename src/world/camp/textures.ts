@@ -497,56 +497,99 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         }
       }
 
-      // 7. Worked camp sand: soft boot footprints and scuffs around the open crate, map table, and tent
-      if (wx > 18.2 && wx < 25.4 && wz > 49.4 && wz < 56.2) {
-        // Natural explorer work trails (x, z, headingRad, strength) across sunlit camp work lanes
+      // 7. Worked camp sand: continuous trampled footpath corridors, boot prints, and work scuffs between tent, crates, and map table
+      if (wx > 17.8 && wx < 25.4 && wz > 48.6 && wz < 56.2) {
+        const grain =
+          0.74 +
+          0.26 *
+            (0.6 * Math.sin(wx * 7.8 + wz * 5.6) * Math.cos(wx * 4.3 - wz * 7.1) +
+              0.4 * Math.sin(wx * 14.2 - wz * 11.4));
+
+        // Continuous, gently meandering trampled sand lanes connecting the main camp work stations
+        const trampleLanes: readonly (readonly [number, number, number, number, number, number])[] = [
+          // [ax, az, bx, bz, halfWidth, strength]
+          // Tent doorway -> foreground open tool crate
+          [19.35, 53.30, 22.10, 53.80, 0.45, 0.38],
+          // Tent doorway -> stacked crates & water cans
+          [19.60, 53.10, 20.85, 52.10, 0.42, 0.37],
+          // Stacked crates / water cans -> map table (prominent mid-camp sunlit footpath)
+          [20.85, 52.08, 23.55, 52.85, 0.48, 0.41],
+          // Foreground open crate -> map table
+          [22.15, 53.78, 23.65, 53.12, 0.44, 0.39],
+          // Camp hub -> trailhead heading out toward the canyon mouth
+          [21.45, 52.05, 19.35, 49.05, 0.50, 0.32],
+        ];
+        for (let l = 0; l < trampleLanes.length; l++) {
+          const [ax, az, bx, bz, halfW, str] = trampleLanes[l];
+          const meander = 0.12 * Math.sin((wx + wz) * 1.45 + l * 1.9);
+          const dLane = sdSegment2D(wx, wz, ax, az, bx, bz) - (halfW + meander);
+          if (dLane < 0.38) {
+            // Taper the canyon trailhead softly toward wz = 48.8
+            const trailFade = l === 4 ? Math.max(0, Math.min(1, (wz - 48.7) / 2.7)) : 1.0;
+            // Deeper compacted core down the middle of the footpath, feathered at the edges
+            const core = softShadowFactor(dLane + halfW * 0.42, 0.24) * 0.35 + 0.65;
+            const laneVal = softShadowFactor(dLane, 0.26) * str * core * grain * trailFade;
+            shadow = Math.max(shadow, laneVal);
+          }
+        }
+
+        // Natural alternating-stride explorer boot-print trails (x, z, headingRad, strength) along the trampled lanes
         const footprints: readonly (readonly [number, number, number, number])[] = [
-          // Tent doorway & shovel work area
-          [19.45, 53.35, -0.35, 0.40],
-          [19.95, 53.52, -0.25, 0.38],
-          [20.46, 53.36, -0.18, 0.42],
-          [20.98, 53.62, 0.08, 0.40],
+          // Tent doorway -> open crate
+          [19.45, 53.38, 0.16, 0.66],
+          [19.95, 53.26, 0.18, 0.64],
+          [20.46, 53.54, 0.15, 0.68],
+          [20.98, 53.44, 0.18, 0.66],
+          [21.48, 53.76, 0.20, 0.68],
+          // Tent doorway -> stacked crates & water cans
+          [19.86, 52.96, -0.68, 0.64],
+          [20.22, 52.58, -0.62, 0.66],
+          [20.64, 52.38, -0.55, 0.66],
           // Around foreground open crate (kneeling/packing side & front)
-          [21.48, 53.85, 0.22, 0.44],
-          [21.95, 53.55, 0.45, 0.42],
-          [22.48, 53.68, 0.18, 0.42],
-          [22.95, 53.92, -0.35, 0.44],
-          [22.72, 54.96, 0.95, 0.38],
-          [22.15, 55.12, 0.72, 0.36],
+          [21.95, 53.52, 0.42, 0.66],
+          [22.46, 53.74, 0.18, 0.66],
+          [22.92, 53.92, -0.35, 0.68],
+          [22.72, 54.96, 0.95, 0.60],
+          [22.15, 55.12, 0.72, 0.58],
           // Between open crate & map table
-          [23.22, 53.45, -0.78, 0.44],
-          [23.58, 53.14, -0.62, 0.46],
-          [23.96, 53.32, -1.15, 0.42],
-          [24.34, 53.08, -1.35, 0.40],
+          [23.02, 53.52, -0.48, 0.68],
+          [23.42, 53.22, -0.45, 0.70],
+          [23.76, 53.36, -0.82, 0.68],
+          [24.16, 53.10, -1.15, 0.64],
           // Between map table & stacked crates / metal cans (clearly visible sunlit mid-camp lane)
-          [22.96, 52.42, 2.85, 0.40],
-          [22.36, 52.28, 2.75, 0.42],
-          [21.80, 52.08, 2.68, 0.44],
-          [21.25, 52.24, 2.95, 0.40],
-          [20.66, 52.44, 2.55, 0.38],
-          // Trail heading out toward the canyon gap
-          [21.55, 51.15, -2.05, 0.34],
-          [21.18, 50.62, -2.18, 0.32],
-          [20.72, 50.10, -2.12, 0.30],
+          [23.38, 52.78, 2.86, 0.68],
+          [22.94, 52.54, 2.88, 0.70],
+          [22.52, 52.66, 2.82, 0.68],
+          [22.08, 52.32, 2.84, 0.72],
+          [21.66, 52.42, 2.78, 0.70],
+          [21.22, 52.10, 2.86, 0.68],
+          [20.86, 52.24, 2.95, 0.64],
+          // Trail heading out toward the canyon gap (alternating stride)
+          [21.48, 51.56, -2.08, 0.60],
+          [21.14, 51.14, -2.14, 0.58],
+          [20.92, 50.66, -2.10, 0.54],
+          [20.54, 50.26, -2.16, 0.50],
+          [20.30, 49.76, -2.12, 0.44],
+          [19.92, 49.36, -2.15, 0.38],
         ];
         for (let f = 0; f < footprints.length; f++) {
           const [fx, fz, ang, str] = footprints[f];
           const dx = wx - fx;
           const dz = wz - fz;
-          if (dx * dx + dz * dz > 0.22) continue;
+          if (dx * dx + dz * dz > 0.26) continue;
           const ca = Math.cos(ang);
           const sa = Math.sin(ang);
           // Local boot axes: lx along foot length, lz across width
           const lx = dx * ca + dz * sa;
           const lz = -dx * sa + dz * ca;
-          // Forefoot pad + slightly narrower heel cup
-          const foreD = Math.hypot((lx - 0.065) / 0.145, lz / 0.088) - 1.0;
-          const heelD = Math.hypot((lx + 0.095) / 0.095, lz / 0.072) - 1.0;
+          // Forefoot pad + slightly narrower heel cup (clear explorer boot silhouette)
+          const foreD = Math.hypot((lx - 0.072) / 0.165, lz / 0.102) - 1.0;
+          const heelD = Math.hypot((lx + 0.105) / 0.108, lz / 0.082) - 1.0;
           const bootD = Math.min(foreD, heelD);
           if (bootD < 0.65) {
             // Directional raking-light depression: deeper shadow on sun-facing inner wall of the footprint
-            const sunBias = 0.78 + 0.34 * Math.max(-0.6, Math.min(0.8, (dx * -shDirX + dz * -shDirZ) * 4.5));
-            const pit = softShadowFactor(bootD * 0.095, 0.065) * str * sunBias;
+            const sunBias = 0.78 + 0.42 * Math.max(-0.55, Math.min(0.85, (dx * -shDirX + dz * -shDirZ) * 4.8));
+            const pit = softShadowFactor(bootD * 0.105, 0.062) * str * sunBias;
             shadow = Math.max(shadow, pit);
           }
         }
@@ -554,17 +597,16 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         // Soft trampled/scuffed work patches where gear was set down, crates shifted, and people pivoted
         const scuffs: readonly (readonly [number, number, number, number, number, number])[] = [
           // Standing scuff arc in front of the map table
-          [23.72, 53.26, 0.72, 0.32, -0.18, 0.28],
+          [23.72, 53.26, 0.80, 0.38, -0.18, 0.42],
           // Working scuff beside the open crate & tool pickup zone
-          [21.85, 53.76, 0.68, 0.34, 0.42, 0.26],
+          [21.85, 53.76, 0.76, 0.38, 0.42, 0.40],
           // Scuffed sand beside tent flap & shovel
-          [20.15, 53.24, 0.78, 0.36, 0.25, 0.25],
+          [20.15, 53.24, 0.84, 0.42, 0.25, 0.40],
           // Scuffed ground in front of stacked crates & water cans
-          [21.05, 52.22, 0.74, 0.28, -0.30, 0.25],
+          [21.05, 52.18, 0.82, 0.34, -0.30, 0.40],
           // Crate-edge drag scuff beside the open crate
-          [22.58, 54.02, 0.55, 0.18, 1.08, 0.24],
+          [22.58, 54.02, 0.60, 0.22, 1.08, 0.36],
         ];
-        const grain = 0.68 + 0.32 * Math.sin(wx * 8.3 + wz * 5.9) * Math.cos(wx * 4.7 - wz * 7.6);
         for (let k = 0; k < scuffs.length; k++) {
           const [sx0, sz0, rx, rz, ang, str] = scuffs[k];
           const dx = wx - sx0;
@@ -654,7 +696,7 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
   );
 
   // 1b. Projected sunset cast-shadow + contact AO map for camp apron
-  const groundShadow = buildCampGroundShadowMap(size);
+  const groundShadow = buildCampGroundShadowMap(Math.max(size, 512));
 
   // 2. Monumental sunlit terracotta/ochre Petra/Wadi Rum fractured sandstone cliffs — 100% seamless domain-warped organic strata & soft fissures
   const cliffSandstone = buildPbrSet(
