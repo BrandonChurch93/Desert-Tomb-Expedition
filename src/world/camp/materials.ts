@@ -394,6 +394,7 @@ if (rearMask > 0.001) {
     color: 0x5c5854,
     roughness: 0.48,
     metalness: 0.35,
+    vertexColors: true,
   });
 
   const brassLamp = new THREE.MeshStandardMaterial({

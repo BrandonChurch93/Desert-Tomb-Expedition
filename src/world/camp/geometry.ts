@@ -917,8 +917,9 @@ export function buildExpeditionTentGeometry(
     geometry: new THREE.CylinderGeometry(0.024, 0.028, 0.11, 6),
     matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, -0.25, 0.008))),
   });
-  const bladeGeo = new THREE.BoxGeometry(0.22, 0.30, 0.014, 4, 3, 1);
+  const bladeGeo = new THREE.BoxGeometry(0.22, 0.30, 0.014, 8, 8, 1);
   const bp = bladeGeo.attributes.position as THREE.BufferAttribute;
+  const bColors = new Float32Array(bp.count * 3);
   for (let i = 0; i < bp.count; i++) {
     const bx = bp.getX(i);
     const by = bp.getY(i);
@@ -926,7 +927,40 @@ export function buildExpeditionTentGeometry(
     const tipTaper = by < 0 ? 1.0 - Math.pow(-by / 0.15, 1.8) * 0.42 : 1.0;
     bp.setX(i, bx * tipTaper);
     bp.setZ(i, bp.getZ(i) + (bx * bx) * 1.1);
+
+    // High-contrast dried desert sand/clay streaks, dark earthy mud grime & burnished steel digging edge
+    const lowerBand = smoothstep(0.10, -0.06, by);
+    const streakWave = Math.sin(bx * 54.0 + by * 11.0) * 0.6 + Math.cos(bx * 27.0 - by * 16.0) * 0.4;
+    const clayMask = Math.min(1, lowerBand * smoothstep(-0.25, 0.55, streakWave));
+    const mudMask = Math.min(1, smoothstep(0.06, -0.04, by) * smoothstep(0.15, -0.55, streakWave) * 0.85);
+    const edgeWear = smoothstep(-0.108, -0.145, by);
+    // Dark gunmetal iron upper blade -> warm dried ochre-sand clay streaks + dark mud grime -> scoured pale steel bevel
+    const baseR = 0.62;
+    const baseG = 0.60;
+    const baseB = 0.58;
+    const clayR = 2.08;
+    const clayG = 1.66;
+    const clayB = 0.96;
+    const mudR = 0.44;
+    const mudG = 0.34;
+    const mudB = 0.22;
+    const wearR = 1.92;
+    const wearG = 1.88;
+    const wearB = 1.82;
+    let cr = baseR * (1 - mudMask) + mudR * mudMask;
+    let cg = baseG * (1 - mudMask) + mudG * mudMask;
+    let cb = baseB * (1 - mudMask) + mudB * mudMask;
+    cr = cr * (1 - clayMask) + clayR * clayMask;
+    cg = cg * (1 - clayMask) + clayG * clayMask;
+    cb = cb * (1 - clayMask) + clayB * clayMask;
+    cr = cr * (1 - edgeWear) + wearR * edgeWear;
+    cg = cg * (1 - edgeWear) + wearG * edgeWear;
+    cb = cb * (1 - edgeWear) + wearB * edgeWear;
+    bColors[i * 3] = cr;
+    bColors[i * 3 + 1] = cg;
+    bColors[i * 3 + 2] = cb;
   }
+  bladeGeo.setAttribute('color', new THREE.BufferAttribute(bColors, 3));
   bladeGeo.computeVertexNormals();
   ironParts.push({
     geometry: bladeGeo,
