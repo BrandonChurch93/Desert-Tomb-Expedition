@@ -410,6 +410,23 @@ function createMummyGarlandsAndNecklaces(
      0.0,    0.0080, 0.0195,
   ]);
   petalGeo.setAttribute('position', new THREE.BufferAttribute(petalVerts, 3));
+  // Base-to-tip botanical occlusion gradient: deep desiccated umber at the cupped stem base,
+  // slightly darker along the inner trough, warming toward weathered parchment at the curled edges/tip (S11)
+  const petalColors = new Float32Array([
+    // 0: stem base (deep calyx shadow)
+    0.34, 0.25, 0.19,
+    // 1..3: lower-mid cupped cross-section (edges warmer, center trough shaded)
+    0.72, 0.62, 0.50,
+    0.52, 0.43, 0.34,
+    0.72, 0.62, 0.50,
+    // 4..6: upper-mid tapering cupped blade
+    0.92, 0.84, 0.72,
+    0.76, 0.66, 0.55,
+    0.92, 0.84, 0.72,
+    // 7: crisp pointed curled petal tip (slightly toasted/dried parchment edge)
+    0.84, 0.72, 0.58,
+  ]);
+  petalGeo.setAttribute('color', new THREE.BufferAttribute(petalColors, 3));
   petalGeo.setIndex([
     0, 2, 1,  0, 3, 2,
     1, 2, 5,  1, 5, 4,
@@ -421,7 +438,8 @@ function createMummyGarlandsAndNecklaces(
   const petalMat = new THREE.MeshStandardMaterial({
     name: 'burial_dried_garland_petal',
     color: 0xffffff,
-    roughness: 0.94,
+    vertexColors: true,
+    roughness: 0.96,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
@@ -432,7 +450,7 @@ function createMummyGarlandsAndNecklaces(
   const calyxMat = new THREE.MeshStandardMaterial({
     name: 'burial_dried_garland_calyx',
     color: 0xffffff,
-    roughness: 0.96,
+    roughness: 0.97,
     metalness: 0.0,
   });
   disposables.push(petalGeo, petalMat, calyxGeo, calyxMat);
@@ -440,27 +458,27 @@ function createMummyGarlandsAndNecklaces(
   const petalTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: THREE.Vector3; col: THREE.Color }> = [];
   const calyxTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: THREE.Vector3; col: THREE.Color }> = [];
 
-  // Museum dried-botanical palette matching SR1 11: aged parchment, warm sepia ochre, faded rose-brown
+  // Museum dried-botanical palette matching SR1 11: weathered desiccated parchment, sepia ochre, faded rose-umber
   const outerPalette = [
-    new THREE.Color(0xcab18a),
-    new THREE.Color(0xb89a70),
-    new THREE.Color(0xa6855b),
-    new THREE.Color(0x927049),
-    new THREE.Color(0xc0a57c),
+    new THREE.Color(0x9a7e5a),
+    new THREE.Color(0x886b49),
+    new THREE.Color(0x765a3c),
+    new THREE.Color(0x664b31),
+    new THREE.Color(0x907351),
   ];
   const innerPalette = [
-    new THREE.Color(0xb89c74),
-    new THREE.Color(0x8e6047),
-    new THREE.Color(0x764736),
-    new THREE.Color(0xa3815a),
-    new THREE.Color(0x633529),
+    new THREE.Color(0x866948),
+    new THREE.Color(0x694533),
+    new THREE.Color(0x563426),
+    new THREE.Color(0x78593c),
+    new THREE.Color(0x49271e),
   ];
   const calyxPalette = [
-    new THREE.Color(0x46231c),
-    new THREE.Color(0x341e15),
-    new THREE.Color(0x523020),
-    new THREE.Color(0x5e3126),
-    new THREE.Color(0x42311f),
+    new THREE.Color(0x361b15),
+    new THREE.Color(0x28160f),
+    new THREE.Color(0x402418),
+    new THREE.Color(0x4a261d),
+    new THREE.Color(0x322417),
   ];
 
   for (const side of [-1, 1] as const) {
