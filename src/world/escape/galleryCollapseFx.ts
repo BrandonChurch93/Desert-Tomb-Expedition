@@ -93,6 +93,55 @@ function createWallGlowTexture(): THREE.Texture | null {
 }
 
 /**
+ * Builds a single merged BufferGeometry containing all 20 crossed rear-gallery
+ * torch flame quads (5 pillars x 2 sides x 2 orthogonal quads) in 1 draw call.
+ */
+function buildMergedFlameGeometry(): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  let vertOffset = 0;
+
+  const halfW = 0.21;
+  const halfH = 0.36;
+
+  const pushQuad = (
+    cx: number,
+    cy: number,
+    cz: number,
+    ux: number,
+    uz: number,
+  ) => {
+    positions.push(
+      cx - ux, cy - halfH, cz - uz,
+      cx + ux, cy - halfH, cz + uz,
+      cx + ux, cy + halfH, cz + uz,
+      cx - ux, cy + halfH, cz - uz,
+    );
+    uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
+    indices.push(
+      vertOffset, vertOffset + 1, vertOffset + 2,
+      vertOffset, vertOffset + 2, vertOffset + 3,
+    );
+    vertOffset += 4;
+  };
+
+  for (const entry of GALLERY_REAR_TORCH_Z) {
+    for (const side of [-1, 1] as const) {
+      const x = side * 3.4;
+      pushQuad(x, -0.92, entry.z, halfW, 0);
+      pushQuad(x, -0.92, entry.z, 0, halfW);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  return geo;
+}
+
+/**
  * Builds a single merged BufferGeometry containing:
  * - 10 warm wall-wash quads hugging the left/right gallery walls behind each rear sconce
  * - 10 corridor-facing sconce bloom halos
@@ -187,21 +236,11 @@ export class EscapeGalleryCollapseController {
     });
     this.disposables.push(flameMat);
 
-    const flameGeo = new THREE.PlaneGeometry(0.42, 0.72);
+    const flameGeo = buildMergedFlameGeometry();
     this.disposables.push(flameGeo);
-
-    for (const entry of GALLERY_REAR_TORCH_Z) {
-      for (const side of [-1, 1] as const) {
-        const x = side * 3.4;
-        for (const rotY of [0, Math.PI * 0.5]) {
-          const flame = new THREE.Mesh(flameGeo, flameMat);
-          flame.name = `escape_torch_flame_${side < 0 ? 'L' : 'R'}_${entry.pillar}_${rotY === 0 ? 'a' : 'b'}`;
-          flame.position.set(x, -0.92, entry.z);
-          flame.rotation.y = rotY;
-          group.add(flame);
-        }
-      }
-    }
+    const flameMesh = new THREE.Mesh(flameGeo, flameMat);
+    flameMesh.name = 'escape_torch_flames';
+    group.add(flameMesh);
 
     const glowTex = createWallGlowTexture();
     if (glowTex) this.disposables.push(glowTex);
