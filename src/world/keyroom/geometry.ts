@@ -815,17 +815,26 @@ export function buildKeyroomGeometry(
       // Horizontal seam between main monolith and upper stepped stone tier + upper shaft shadow
       const seamDark = Math.max(0, 1 - Math.abs(my - monolithH) / 0.075) * 0.34;
       const upperDark = Math.max(0, (my - monolithH) / 0.40) * 0.32;
-      // Side edges slightly weathered darker where pouring sand streaks down
-      const sideDark = Math.max(0, (Math.abs(mx) - 0.82) / 0.30) * 0.22;
+      // Left side edge weathered darker where pouring sand streaks down in shadow;
+      // right-side chiseled corner & bevel catch strong warm golden torchlight from the right-wall torch (S07)
+      const leftSideDark = Math.max(0, (-mx - 0.78) / 0.34) * 0.24;
+      const rightEdgeT = Math.max(0, Math.min(1, (mx - 0.52) / 0.62));
+      const rightEdgeSmooth = rightEdgeT * rightEdgeT * (3 - 2 * rightEdgeT);
+      const frontCornerBias = 0.55 + 0.45 * Math.max(0, Math.min(1, (mz - 0.25) / 0.85));
+      const bevelBand = my < monolithH * 0.85 ? 1.0 : 0.45;
+      const rightTorchRim = rightEdgeSmooth * frontCornerBias * bevelBand * 0.46;
+      // Subtle pale limestone dust streak where left sand curtain pours off the front-left lip
+      const leftLipMask = Math.max(0, 1 - Math.abs(mx + 0.96) / 0.22) * Math.max(0, Math.min(1, (mz - 0.65) / 0.45));
+      const dustStreak = leftLipMask * (0.5 + 0.5 * Math.sin(mx * 46.0 + mz * 9.0)) * 0.14;
       const hNoise = Math.sin(mx * 23.7 + my * 29.3 + mz * 19.1) * 43758.5453;
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.16;
       const shade = Math.max(
         0.18,
-        Math.min(1.04, (1.0 - underDark - socketDark - crackDark - jointDark - seamDark - upperDark - sideDark) + strata + grit),
+        Math.min(1.48, (1.0 - underDark - socketDark - crackDark - jointDark - seamDark - upperDark - leftSideDark) + rightTorchRim + dustStreak + strata + grit),
       );
-      mCol[i * 3] = shade;
-      mCol[i * 3 + 1] = shade * 0.96;
-      mCol[i * 3 + 2] = shade * 0.90;
+      mCol[i * 3] = shade * (1.0 + rightTorchRim * 0.34 + dustStreak * 0.10);
+      mCol[i * 3 + 1] = shade * (0.96 + rightTorchRim * 0.14 + dustStreak * 0.12);
+      mCol[i * 3 + 2] = shade * (0.90 - rightTorchRim * 0.16 + dustStreak * 0.16);
     }
     slabMonolithGeo.setAttribute('color', new THREE.BufferAttribute(mCol, 3));
   }
