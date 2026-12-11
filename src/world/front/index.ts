@@ -181,9 +181,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               const posAttr = colGeo.getAttribute('position');
               const idxAttr = colGeo.getIndex();
               const isBrokenLowerVertex = (vi: number): boolean => {
+                const x = posAttr.getX(vi);
                 const y = posAttr.getY(vi);
-                const z = posAttr.getZ(vi);
-                return y < 0.36 || (y < 0.62 && z > 1.06);
+                // Clean waist clip at y < 0.38 plus lower arm/stick stubs below y < 0.68
+                return y < 0.38 || (y < 0.68 && Math.abs(Math.abs(x) - 1.40) > 0.42);
               };
               if (posAttr && idxAttr) {
                 const kept: number[] = [];
@@ -204,9 +205,9 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
 
               const lowerSculptMat = new THREE.MeshLambertMaterial({
                 name: 'front_colossi_lower_sandstone',
-                color: 0xc9a574,
+                color: 0xd0b084,
               });
-              applyFrontCanyonShadow(lowerSculptMat);
+              applyFrontCanyonShadow(lowerSculptMat, false);
               clonedHeroMaterials.push(lowerSculptMat);
 
               const lowerSculptGeo = buildColossiLowerSculpt();
