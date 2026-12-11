@@ -273,42 +273,123 @@ function buildForegroundFlagstonesGeometry(): THREE.BufferGeometry {
 
 function createFlagstoneTexture(): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
-  const size = 128;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
+  // Base warm weathered limestone grain with subtle mottling and mineral pitting
   const img = ctx.createImageData(size, size);
   const data = img.data;
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      // Smooth warm pale limestone variation + fine sand-dusted mineral grain
+      const nx = x / size;
+      const ny = y / size;
       const wave =
-        Math.sin(x * 0.075 + y * 0.04) * 5.5 +
-        Math.cos(x * 0.03 - y * 0.09) * 4.5;
+        Math.sin(x * 0.045 + y * 0.025) * 7.5 +
+        Math.cos(x * 0.02 - y * 0.055) * 6.0 +
+        Math.sin((x + y) * 0.085) * 3.5;
       const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-      const fine = ((hash - Math.floor(hash)) - 0.5) * 10;
+      const noise = (hash - Math.floor(hash)) - 0.5;
+      const fine = noise * 13;
+      // Subtle limestone pitting
+      const pit = noise < -0.45 ? -18 : 0;
+      // Slight darkening inside the carved inner recess bed (inset 15% from outer slab rim)
+      const inRecess = nx > 0.15 && nx < 0.85 && ny > 0.15 && ny < 0.85;
+      const recessShade = inRecess ? -15 : 4;
+      // Subtle top-left-to-bottom-right warm torch gradient across slab
+      const grad = (0.5 - nx) * 8 + (0.5 - ny) * 8;
       const idx = (y * size + x) * 4;
-      data[idx] = Math.min(255, Math.max(0, Math.round(224 + wave + fine)));
-      data[idx + 1] = Math.min(255, Math.max(0, Math.round(202 + wave * 0.9 + fine * 0.9)));
-      data[idx + 2] = Math.min(255, Math.max(0, Math.round(166 + wave * 0.75 + fine * 0.8)));
+      const delta = wave + fine + pit + recessShade + grad;
+      data[idx] = Math.min(255, Math.max(0, Math.round(218 + delta)));
+      data[idx + 1] = Math.min(255, Math.max(0, Math.round(193 + delta * 0.88)));
+      data[idx + 2] = Math.min(255, Math.max(0, Math.round(154 + delta * 0.74)));
       data[idx + 3] = 255;
     }
   }
   ctx.putImageData(img, 0, 0);
 
-  // Soft weathered slab edge & fine fracture line
-  ctx.strokeStyle = 'rgba(116, 94, 66, 0.42)';
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(2, 2, size - 4, size - 4);
+  // Outer chamfered slab perimeter occlusion + warm outer edge catch-light
+  ctx.strokeStyle = 'rgba(64, 46, 28, 0.72)';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(2.5, 2.5, size - 5, size - 5);
+  ctx.strokeStyle = 'rgba(255, 240, 210, 0.45)';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(16, 12);
-  ctx.lineTo(58, 56);
-  ctx.lineTo(112, 88);
-  ctx.lineWidth = 1.6;
+  ctx.moveTo(7, size - 7);
+  ctx.lineTo(7, 7);
+  ctx.lineTo(size - 7, 7);
   ctx.stroke();
+
+  // Inner carved rectangular recess (inset ~15% from edges) with directional bevel relief
+  const inset = Math.round(size * 0.15);
+  const inner = size - inset * 2;
+
+  // Soft cast shadow from raised top and left rims into the carved recessed bed
+  const topShadow = ctx.createLinearGradient(0, inset, 0, inset + 18);
+  topShadow.addColorStop(0, 'rgba(54, 38, 22, 0.72)');
+  topShadow.addColorStop(0.45, 'rgba(72, 52, 32, 0.34)');
+  topShadow.addColorStop(1, 'rgba(72, 52, 32, 0.0)');
+  ctx.fillStyle = topShadow;
+  ctx.fillRect(inset, inset, inner, 18);
+
+  const leftShadow = ctx.createLinearGradient(inset, 0, inset + 16, 0);
+  leftShadow.addColorStop(0, 'rgba(54, 38, 22, 0.66)');
+  leftShadow.addColorStop(0.45, 'rgba(72, 52, 32, 0.28)');
+  leftShadow.addColorStop(1, 'rgba(72, 52, 32, 0.0)');
+  ctx.fillStyle = leftShadow;
+  ctx.fillRect(inset, inset, 16, inner);
+
+  // Crisp dark carved inner step line along top & left of recess
+  ctx.strokeStyle = 'rgba(48, 34, 20, 0.85)';
+  ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.moveTo(inset, inset + inner);
+  ctx.lineTo(inset, inset);
+  ctx.lineTo(inset + inner, inset);
+  ctx.stroke();
+
+  // Warm torchlit bevel lip along bottom & right of carved recess
+  ctx.strokeStyle = 'rgba(255, 242, 214, 0.68)';
+  ctx.lineWidth = 3.0;
+  ctx.beginPath();
+  ctx.moveTo(inset + 2, inset + inner);
+  ctx.lineTo(inset + inner, inset + inner);
+  ctx.lineTo(inset + inner, inset + 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(78, 58, 36, 0.42)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(inset + 4, inset + inner + 3.5);
+  ctx.lineTo(inset + inner + 3.5, inset + inner + 3.5);
+  ctx.lineTo(inset + inner + 3.5, inset + 4);
+  ctx.stroke();
+
+  // Chiseled diagonal mason seam & secondary fracture with shadowed groove + lit opposite edge
+  const drawChiseledSeam = (pts: ReadonlyArray<readonly [number, number]>, width: number, alpha: number): void => {
+    // Warm lit edge offset (+2, +2)
+    ctx.strokeStyle = `rgba(252, 236, 206, ${(alpha * 0.58).toFixed(2)})`;
+    ctx.lineWidth = width * 0.85;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px + 2, py + 2) : ctx.lineTo(px + 2, py + 2)));
+    ctx.stroke();
+
+    // Deep recessed dark shadow groove
+    ctx.strokeStyle = `rgba(46, 32, 18, ${alpha.toFixed(2)})`;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.stroke();
+  };
+
+  drawChiseledSeam([[28, 22], [86, 78], [134, 122], [186, 174], [228, 214]], 3.0, 0.78);
+  drawChiseledSeam([[134, 122], [118, 166], [96, 208]], 1.8, 0.56);
+  // Secondary weathered cross-joint notch near upper-right rim
+  drawChiseledSeam([[182, 38], [164, 72], [148, 94]], 1.6, 0.46);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
