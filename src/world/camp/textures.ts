@@ -78,6 +78,39 @@ function tiledNoise2D(
   return nx0 + (nx1 - nx0) * sy;
 }
 
+/** Anisotropic 2D tiled value noise with independent integer U/V periods (100% seamless on [0,1]^2). */
+function tiledNoiseAniso(
+  seed: number,
+  streamHash: number,
+  u: number,
+  v: number,
+  periodU: number,
+  periodV: number,
+): number {
+  const x = u * periodU;
+  const y = v * periodV;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const fx = x - x0;
+  const fy = y - y0;
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+
+  const ix0 = ((x0 % periodU) + periodU) % periodU;
+  const iy0 = ((y0 % periodV) + periodV) % periodV;
+  const ix1 = (ix0 + 1) % periodU;
+  const iy1 = (iy0 + 1) % periodV;
+
+  const n00 = toUnit(hashInts(seed, streamHash, ix0, iy0));
+  const n10 = toUnit(hashInts(seed, streamHash, ix1, iy0));
+  const n01 = toUnit(hashInts(seed, streamHash, ix0, iy1));
+  const n11 = toUnit(hashInts(seed, streamHash, ix1, iy1));
+
+  const nx0 = n00 + (n10 - n00) * sx;
+  const nx1 = n01 + (n11 - n01) * sx;
+  return nx0 + (nx1 - nx0) * sy;
+}
+
 /** 3-octave tiled fractal noise in [0, 1]. */
 function fbmTiled(seed: number, streamHash: number, u: number, v: number, basePeriod: number): number {
   const n1 = tiledNoise2D(seed, streamHash, u, v, basePeriod);
@@ -504,54 +537,58 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
   // 1b. Projected sunset cast-shadow + contact AO map for camp apron
   const groundShadow = buildCampGroundShadowMap(size);
 
-  // 2. Monumental sunlit terracotta/ochre stratified sandstone cliffs with irregular natural sedimentary terraces & vertical buttress fissures (S01)
+  // 2. Monumental sunlit terracotta/ochre Petra/Wadi Rum fractured sandstone cliffs — 100% seamless anisotropic strata & vertical fissures
   const cliffSandstone = buildPbrSet(
     size,
     size,
     2,
     2,
     (u, v, out) => {
-      const macroWarp = fbmTiled(seed, hCliff, u, v, 3) * 0.14;
-      const microWarp = fbmTiled(seed, hCliff ^ 0x291a, u, v, 8) * 0.025;
-      const vWarped = v + macroWarp * 0.34 + microWarp;
-      const uWarped = u + macroWarp * 0.18 + microWarp * 0.5;
+      // Strictly seamless multi-scale sandstone rock body
+      const macroRock = fbmTiled(seed, hCliff, u, v, 4);
+      const fineTooth = fbmTiled(seed, hCliff ^ 0x772c, u, v, 16);
+      const microGrit = tiledNoise2D(seed, hCliff ^ 0x51a7, u, v, 48);
 
-      // Organic non-periodic sedimentary sandstone terraces (varying bed thicknesses, never evenly spaced brick lines)
-      const bedFbm = fbmTiled(seed, hCliff ^ 0x91c3, u * 0.22, vWarped * 6.5, 4);
-      const bedBroad = Math.sin((vWarped * 3.5 + bedFbm * 1.4) * Math.PI * 2) * 0.5 + 0.5;
-      const bedMid = Math.sin((vWarped * 10.5 + bedFbm * 2.2 + macroWarp * 3.0) * Math.PI * 2) * 0.5 + 0.5;
-      const tB = Math.max(0, Math.min(1, (bedBroad - 0.25) / 0.5));
-      const bedSmooth = tB * tB * (3 - 2 * tB);
-      const bedTerrace = bedSmooth * 0.52 + Math.pow(bedMid, 0.8) * 0.28 + bedFbm * 0.20;
-      // Natural eroded bedding-plane shadow clefts only where strata layers shift sharply
-      const ledgeCleft = Math.pow(Math.max(0, 1 - Math.abs(bedFbm - 0.5) * 9.5), 2.4) * 0.72;
+      // Crisp tall vertical sandstone buttress fissures (anisotropic integer periods: narrow U, tall V)
+      const vRibA = tiledNoiseAniso(seed, hCliff ^ 0x441b, u, v, 12, 2);
+      const vRibB = tiledNoiseAniso(seed, hCliff ^ 0x62d4, u, v, 24, 3);
+      const vCrack =
+        Math.pow(Math.max(0, 1 - vRibA * 2.5), 2.2) * 0.72 +
+        Math.pow(Math.max(0, 1 - vRibB * 2.8), 2.5) * 0.45;
 
-      // Bold vertical sandstone buttress joints & diagonal spall fractures
-      const jointFieldA = Math.abs(fbmTiled(seed, hCliff ^ 0x441b, uWarped * 3.0, v * 0.32, 6) - 0.5) * 2.0;
-      const jointFieldB = Math.abs(fbmTiled(seed, hCliff ^ 0x62d4, uWarped * 4.8 + v * 0.42, v * 0.82, 6) - 0.5) * 2.0;
-      const vJoint = Math.pow(Math.max(0, 1 - jointFieldA * 5.6), 2.1);
-      const diagJoint = Math.pow(Math.max(0, 1 - jointFieldB * 5.0), 2.3);
-      const fracture = Math.min(1, vJoint * 0.88 + diagJoint * 0.45 + ledgeCleft * 0.58);
+      // Crisp, level blocky horizontal sedimentary rock beds (wide U, stepped V — zero wavy wood-grain)
+      const bedBroad = tiledNoiseAniso(seed, hCliff ^ 0x91c3, u, v, 2, 10);
+      const bedFine = tiledNoiseAniso(seed, hCliff ^ 0xa41d, u, v, 4, 22);
+      const bedFace = bedBroad * 0.62 + bedFine * 0.38;
+      // Sharp chipped bedding-plane crevices broken across vertical columns
+      const ledgeShadow =
+        Math.pow(Math.max(0, 1 - bedFine * 2.9), 2.6) * (0.35 + vRibA * 0.65);
 
-      // Subtle weathered sandstone grain & pale sunlit ochre mineral streaks
-      const fineGrain = fbmTiled(seed, hCliff ^ 0x772c, u, v, 12);
-      const ochreBand = fbmTiled(seed, hCliff ^ 0x8b3e, u * 0.45, v * 2.4, 4);
+      // Broad warm ochre / terracotta mineral variation + chiseled block face contrast
+      const warmOchre = macroRock * 0.48 + bedBroad * 0.32 + vRibA * 0.20;
+      const rockRelief =
+        bedFace * 0.36 +
+        macroRock * 0.24 +
+        vRibA * 0.16 +
+        fineTooth * 0.16 +
+        microGrit * 0.08;
+      const crevice = Math.min(1, vCrack * 0.78 + ledgeShadow * 0.68);
 
-      // S01 palette: sunlit warm terracotta & pale peach-ochre sandstone faces with deep cool-umber fissures
-      const shade = (0.74 + bedTerrace * 0.30 + (fineGrain - 0.5) * 0.11) * (1 - fracture * 0.56);
-      out[0] = (212 + ochreBand * 36 + bedBroad * 18) * shade;
-      out[1] = (142 + ochreBand * 34 + bedBroad * 18) * shade;
-      out[2] = (100 + ochreBand * 26 + bedBroad * 14) * shade;
+      // S01 palette: sunlit warm terracotta & pale peach-ochre sandstone faces with crisp dark umber crevices
+      const shade = (0.72 + rockRelief * 0.38 + (microGrit - 0.5) * 0.14) * (1 - crevice * 0.60);
+      out[0] = (208 + warmOchre * 40) * shade;
+      out[1] = (135 + warmOchre * 38) * shade;
+      out[2] = (92 + warmOchre * 28) * shade;
 
       return {
-        roughness: 0.90 + fracture * 0.08 + (1 - bedTerrace) * 0.04,
+        roughness: 0.90 + crevice * 0.08 + (1 - fineTooth) * 0.04,
         height: Math.max(
           0.03,
-          Math.min(0.97, 0.40 + bedTerrace * 0.38 + (fineGrain - 0.5) * 0.08 - fracture * 0.50),
+          Math.min(0.97, 0.34 + rockRelief * 0.48 + (microGrit - 0.5) * 0.12 - crevice * 0.54),
         ),
       };
     },
-    3.4,
+    4.2,
   );
 
   // 3. Taut sun-bleached woven expedition tent canvas with stitched panel seams, crisp taut drape folds, and weathered desert grime (S01)
