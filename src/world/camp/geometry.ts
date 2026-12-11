@@ -35,6 +35,7 @@ export interface GeometryPart {
  */
 export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry {
   let totalVertices = 0;
+  let hasColor = false;
   const prepared: THREE.BufferGeometry[] = [];
 
   for (const part of parts) {
@@ -50,6 +51,9 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
       const uvs = new Float32Array(pos.count * 2);
       g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     }
+    if (g.attributes.color) {
+      hasColor = true;
+    }
     totalVertices += pos.count;
     prepared.push(g);
     part.geometry.dispose();
@@ -58,12 +62,14 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
   const positions = new Float32Array(totalVertices * 3);
   const normals = new Float32Array(totalVertices * 3);
   const uvs = new Float32Array(totalVertices * 2);
+  const colors = hasColor ? new Float32Array(totalVertices * 3) : null;
 
   let offset = 0;
   for (const g of prepared) {
     const pos = g.attributes.position as THREE.BufferAttribute;
     const norm = g.attributes.normal as THREE.BufferAttribute;
     const uv = g.attributes.uv as THREE.BufferAttribute;
+    const col = g.attributes.color as THREE.BufferAttribute | undefined;
     const count = pos.count;
 
     for (let i = 0; i < count; i++) {
@@ -77,6 +83,11 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
       normals[o3 + 2] = norm.getZ(i);
       uvs[o2] = uv.getX(i);
       uvs[o2 + 1] = uv.getY(i);
+      if (colors) {
+        colors[o3] = col ? col.getX(i) : 1;
+        colors[o3 + 1] = col ? col.getY(i) : 1;
+        colors[o3 + 2] = col ? col.getZ(i) : 1;
+      }
     }
 
     offset += count;
@@ -87,6 +98,9 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
   merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  if (colors) {
+    merged.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
   merged.computeBoundingBox();
   merged.computeBoundingSphere();
   return merged;
@@ -312,6 +326,7 @@ export function buildCanyonCliffsGeometry(
 
     const box = new THREE.BoxGeometry(sx, effSy, sz, segX, segY, segZ);
     const pos = box.attributes.position as THREE.BufferAttribute;
+    const colArr = new Float32Array(pos.count * 3);
 
     for (let i = 0; i < pos.count; i++) {
       let x = pos.getX(i);
@@ -372,8 +387,22 @@ export function buildCanyonCliffsGeometry(
       }
 
       pos.setXYZ(i, x, y, z);
+
+      // S01 sculptural sandstone vertex shading: pale sunlit ochre crests, protruding terracotta buttresses,
+      // deep shadowy cool-umber vertical recesses, and warm dusty sand-bounce at the cliff foot.
+      const sunlitCrest = smoothstep(0.42, 0.92, hNorm);
+      const footDust = 1 - smoothstep(0.0, 0.16, hNorm);
+      const recessDark = crevice * 0.52 + (1 - buttress) * 0.28;
+      const strataWarm = strataLedge * 0.12;
+      const vR = Math.max(0.32, Math.min(1.28, (0.86 + sunlitCrest * 0.34 + buttress * 0.12 + strataWarm + footDust * 0.10) * (1 - recessDark)));
+      const vG = Math.max(0.26, Math.min(1.18, (0.76 + sunlitCrest * 0.32 + buttress * 0.10 + strataWarm * 0.8 + footDust * 0.12) * (1 - recessDark * 1.08)));
+      const vB = Math.max(0.22, Math.min(1.06, (0.68 + sunlitCrest * 0.28 + buttress * 0.08 + strataWarm * 0.6 + footDust * 0.10) * (1 - recessDark * 1.12)));
+      colArr[i * 3] = vR;
+      colArr[i * 3 + 1] = vG;
+      colArr[i * 3 + 2] = vB;
     }
 
+    box.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
     // Smooth vertex normals paired with high-detail fractured sandstone normalMap (avoids low-poly faceted columns)
     box.computeVertexNormals();
 

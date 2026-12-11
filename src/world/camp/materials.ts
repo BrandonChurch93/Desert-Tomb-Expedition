@@ -149,9 +149,10 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_cliff_sandstone',
     map: atlas.cliffSandstone.map,
     normalMap: atlas.cliffSandstone.normalMap ?? null,
-    normalScale: new THREE.Vector2(0.95, 0.95),
-    roughness: 0.93,
+    normalScale: new THREE.Vector2(0.72, 0.72),
+    roughness: 0.92,
     metalness: 0.02,
+    vertexColors: true,
   });
 
   const tentCanvas = new THREE.MeshStandardMaterial({

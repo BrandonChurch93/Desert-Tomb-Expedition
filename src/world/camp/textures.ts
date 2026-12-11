@@ -504,50 +504,54 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
   // 1b. Projected sunset cast-shadow + contact AO map for camp apron
   const groundShadow = buildCampGroundShadowMap(size);
 
-  // 2. Weathered fractured red-terracotta desert sandstone cliffs with vertical/diagonal rock cracks, strata & high-relief normal map
+  // 2. Monumental sunlit terracotta/ochre stratified sandstone cliffs with horizontal ledges & clean vertical block joints (S01)
   const cliffSandstone = buildPbrSet(
     size,
     size,
     2,
     2,
     (u, v, out) => {
-      const macroWarp = fbmTiled(seed, hCliff, u, v, 3) * 0.16;
-      const microWarp = fbmTiled(seed, hCliff ^ 0x291a, u, v, 10) * 0.04;
-      const vWarped = v + macroWarp * 0.42 + microWarp;
-      const uWarped = u + macroWarp * 0.25 + microWarp * 0.8;
+      const macroWarp = fbmTiled(seed, hCliff, u, v, 3) * 0.11;
+      const microWarp = fbmTiled(seed, hCliff ^ 0x291a, u, v, 8) * 0.02;
+      const vWarped = v + macroWarp * 0.30 + microWarp;
+      const uWarped = u + macroWarp * 0.16 + microWarp * 0.5;
 
-      // Multi-scale weathered horizontal sedimentary bedding layers
-      const bedA = Math.sin(vWarped * 7.0 * Math.PI * 2) * 0.5 + 0.5;
-      const bedB = Math.sin((vWarped * 18.0 + macroWarp * 5.0) * Math.PI * 2) * 0.5 + 0.5;
-      const bedC = fbmTiled(seed, hCliff ^ 0x55a1, u * 0.5, vWarped * 4.5, 6);
-      const strata = bedA * 0.36 + bedB * 0.26 + bedC * 0.38;
+      // Distinct horizontal sedimentary sandstone beds (broad warm ochre bands alternating with recessed terracotta seams)
+      const bedBroad = Math.sin(vWarped * 5.0 * Math.PI * 2) * 0.5 + 0.5;
+      const bedMid = Math.sin((vWarped * 13.0 + macroWarp * 3.5) * Math.PI * 2) * 0.5 + 0.5;
+      const bedSharp = Math.pow(bedMid, 0.75);
+      const bedNoise = fbmTiled(seed, hCliff ^ 0x55a1, u * 0.35, vWarped * 4.0, 5);
+      const strata = bedBroad * 0.44 + bedSharp * 0.30 + bedNoise * 0.26;
+      // Crisp dark horizontal bedding-plane shadow seams between major sandstone slabs
+      const ledgeSeamRaw = Math.abs(((vWarped * 5.0) % 1 + 1) % 1 - 0.5) * 2.0;
+      const ledgeSeam = Math.pow(Math.max(0, 1 - ledgeSeamRaw * 8.5), 2.0);
 
-      // Crisp eroded vertical & diagonal rock fracture cracks (breaks up smooth surfaces into realistic fractured sandstone)
-      const crackFieldA = Math.abs(fbmTiled(seed, hCliff ^ 0x441b, uWarped * 3.5, v * 0.55, 8) - 0.5) * 2.0;
-      const crackFieldB = Math.abs(fbmTiled(seed, hCliff ^ 0x62d4, uWarped * 5.0 + v * 1.4, v * 1.8, 8) - 0.5) * 2.0;
-      const vCrack = Math.pow(Math.max(0, 1 - crackFieldA * 4.2), 2.0);
-      const diagCrack = Math.pow(Math.max(0, 1 - crackFieldB * 3.8), 2.0);
-      const fracture = Math.min(1, vCrack * 0.78 + diagCrack * 0.55);
+      // Clean architectural vertical joints/clefts separating sandstone buttresses (not uniform noisy gravel)
+      const jointFieldA = Math.abs(fbmTiled(seed, hCliff ^ 0x441b, uWarped * 2.8, v * 0.35, 6) - 0.5) * 2.0;
+      const jointFieldB = Math.abs(fbmTiled(seed, hCliff ^ 0x62d4, uWarped * 4.5 + v * 0.45, v * 0.85, 6) - 0.5) * 2.0;
+      const vJoint = Math.pow(Math.max(0, 1 - jointFieldA * 5.2), 2.2);
+      const diagJoint = Math.pow(Math.max(0, 1 - jointFieldB * 4.8), 2.4);
+      const fracture = Math.min(1, vJoint * 0.82 + diagJoint * 0.42 + ledgeSeam * 0.55);
 
-      // Rocky desert surface pitting, mineral patches, and sunlit ochre sandstone grain
-      const grit = fbmTiled(seed, hCliff ^ 0x772c, u, v, 18);
-      const mineralPatch = fbmTiled(seed, hCliff ^ 0x8b3e, u, v, 4);
+      // Subtle sandstone grain & desert patina (low-amplitude so rock faces read as smooth weathered stone, not bumpy noise)
+      const fineGrain = fbmTiled(seed, hCliff ^ 0x772c, u, v, 12);
+      const ochreBand = fbmTiled(seed, hCliff ^ 0x8b3e, u * 0.5, v * 2.2, 4);
 
-      // Rich S01 sandstone palette: sunlit warm terracotta-ochre rock facets with deep umber-rust fracture crevices
-      const shade = (0.58 + strata * 0.34 + (grit - 0.5) * 0.22) * (1 - fracture * 0.58);
-      out[0] = (168 + mineralPatch * 40 + bedA * 20) * shade;
-      out[1] = (92 + mineralPatch * 30 + bedA * 14) * shade;
-      out[2] = (56 + mineralPatch * 18 + bedA * 8) * shade;
+      // S01 palette: sunlit warm terracotta & pale ochre sandstone ledges with cool-umber crevices
+      const shade = (0.76 + strata * 0.26 + (fineGrain - 0.5) * 0.10) * (1 - fracture * 0.52);
+      out[0] = (206 + ochreBand * 34 + bedBroad * 18) * shade;
+      out[1] = (138 + ochreBand * 32 + bedBroad * 18) * shade;
+      out[2] = (98 + ochreBand * 24 + bedBroad * 14) * shade;
 
       return {
-        roughness: 0.90 + fracture * 0.08 + (1 - strata) * 0.05,
+        roughness: 0.90 + fracture * 0.08 + (1 - strata) * 0.04,
         height: Math.max(
-          0.02,
-          Math.min(0.98, 0.34 + strata * 0.44 + (grit - 0.5) * 0.22 - fracture * 0.42),
+          0.04,
+          Math.min(0.96, 0.42 + strata * 0.36 + (fineGrain - 0.5) * 0.08 - fracture * 0.46),
         ),
       };
     },
-    5.2,
+    3.0,
   );
 
   // 3. Dusty sun-bleached expedition tent canvas with linen weave, grime patches, and crisp drape folds (S01)
