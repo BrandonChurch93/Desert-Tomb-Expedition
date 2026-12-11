@@ -87,41 +87,48 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
                     * smoothstep(0.64, 0.78, wz)
                     * smoothstep(2.55, 2.38, wy);
       vec3 cn = vFrontWorldNormal;
-      // Monolithic sandstone pitting, fissures, sculpted facial planes, striped nemes headcloth & throne panel relief
+      // Monolithic sandstone pitting, chisel micro-pitting, fissures, sculpted facial planes, striped nemes headcloth & throne panel relief
       vec2 cp = vec2(wx * 16.0 + wz * 11.0, wy * 16.0);
       float nStone = frontStoneNoise(cp);
+      float nMicro = frontStoneNoise(vec2(wx * 38.0 + wz * 24.0, wy * 44.0));
       float strataCrack = smoothstep(0.92, 0.995, abs(sin(wy * 10.5 + nStone * 2.2 + wx * 0.8))) * 0.14;
-      float collarAO = smoothstep(0.14, 0.0, abs(wy - 1.26)) * smoothstep(0.34, 0.16, colDistX) * 0.22;
-      float waistAO = smoothstep(0.06, 0.0, abs(wy - 0.52)) * smoothstep(0.44, 0.32, colDistX) * 0.26;
+      float collarAO = max(0.0, 1.0 - abs(wy - 1.26) * 7.1) * clamp((0.34 - colDistX) * 5.5, 0.0, 1.0) * 0.22;
+      float waistAO = max(0.0, 1.0 - abs(wy - 0.52) * 16.6) * clamp((0.44 - colDistX) * 8.3, 0.0, 1.0) * 0.26;
       // Striped nemes headcloth lappets (flanking face & draping onto chest)
-      float nemesMask = smoothstep(0.12, 0.17, colDistX) * smoothstep(0.38, 0.31, colDistX)
-                      * smoothstep(1.16, 1.24, wy) * smoothstep(1.92, 1.84, wy)
-                      * smoothstep(0.88, 0.98, wz);
-      float nemesStripe = smoothstep(-0.15, 0.45, sin(wy * 54.0 + colDistX * 10.0)) * 0.34 * nemesMask;
+      float nemesMask = clamp((colDistX - 0.12) * 20.0, 0.0, 1.0) * clamp((0.38 - colDistX) * 14.2, 0.0, 1.0)
+                      * clamp((wy - 1.16) * 12.5, 0.0, 1.0) * clamp((1.92 - wy) * 12.5, 0.0, 1.0)
+                      * clamp((wz - 0.88) * 10.0, 0.0, 1.0);
+      float nemesStripe = clamp((sin(wy * 54.0 + colDistX * 10.0) + 0.15) * 1.66, 0.0, 1.0) * 0.34 * nemesMask;
       // Sculpted facial plane AO + sun-catching brow/nose/lip catchlights on the hero face
-      float faceMask = smoothstep(0.16, 0.11, colDistX) * smoothstep(1.46, 1.52, wy)
-                     * smoothstep(1.88, 1.82, wy) * smoothstep(1.06, 1.14, wz);
-      float eyeSocketAO = smoothstep(0.036, 0.0, abs(wy - 1.758))
-                        * smoothstep(0.015, 0.045, colDistX) * smoothstep(0.12, 0.08, colDistX) * 0.50;
-      float noseSideAO = smoothstep(0.025, 0.045, colDistX) * smoothstep(0.075, 0.050, colDistX)
-                       * smoothstep(1.66, 1.69, wy) * smoothstep(1.78, 1.75, wy) * 0.28;
-      float underNoseAO = smoothstep(0.022, 0.0, abs(wy - 1.662)) * smoothstep(0.075, 0.02, colDistX) * 0.42;
-      float lipLineAO = smoothstep(0.016, 0.0, abs(wy - 1.622)) * smoothstep(0.075, 0.02, colDistX) * 0.40;
-      float underChinAO = smoothstep(0.038, 0.0, abs(wy - 1.505)) * smoothstep(0.095, 0.03, colDistX) * 0.40;
+      float faceMask = clamp((0.16 - colDistX) * 20.0, 0.0, 1.0) * clamp((wy - 1.46) * 16.6, 0.0, 1.0)
+                     * clamp((1.88 - wy) * 16.6, 0.0, 1.0) * clamp((wz - 1.06) * 12.5, 0.0, 1.0);
+      float eyeSocketAO = max(0.0, 1.0 - abs(wy - 1.758) * 27.8)
+                        * clamp((colDistX - 0.015) * 33.3, 0.0, 1.0) * clamp((0.12 - colDistX) * 25.0, 0.0, 1.0) * 0.50;
+      float noseSideAO = clamp((colDistX - 0.025) * 50.0, 0.0, 1.0) * clamp((0.075 - colDistX) * 40.0, 0.0, 1.0)
+                       * clamp((wy - 1.66) * 33.3, 0.0, 1.0) * clamp((1.78 - wy) * 33.3, 0.0, 1.0) * 0.28;
+      float underNoseAO = max(0.0, 1.0 - abs(wy - 1.662) * 45.4) * clamp((0.075 - colDistX) * 18.2, 0.0, 1.0) * 0.42;
+      float lipLineAO = max(0.0, 1.0 - abs(wy - 1.622) * 62.5) * clamp((0.075 - colDistX) * 18.2, 0.0, 1.0) * 0.40;
+      float underChinAO = max(0.0, 1.0 - abs(wy - 1.505) * 26.3) * clamp((0.095 - colDistX) * 15.4, 0.0, 1.0) * 0.40;
       float faceAO = (eyeSocketAO + noseSideAO + underNoseAO + lipLineAO + underChinAO) * faceMask;
-      float browLit = smoothstep(0.024, 0.0, abs(wy - 1.792)) * smoothstep(0.115, 0.04, colDistX) * 0.24;
-      float noseLit = smoothstep(0.026, 0.0, colDistX) * smoothstep(1.665, 1.70, wy) * smoothstep(1.79, 1.76, wy) * 0.26;
-      float lipLit = smoothstep(0.014, 0.0, abs(wy - 1.638)) * smoothstep(0.068, 0.02, colDistX) * 0.18;
+      float browLit = max(0.0, 1.0 - abs(wy - 1.792) * 41.6) * clamp((0.115 - colDistX) * 13.3, 0.0, 1.0) * 0.24;
+      float noseLit = clamp((0.026 - colDistX) * 38.5, 0.0, 1.0) * clamp((wy - 1.665) * 28.6, 0.0, 1.0) * clamp((1.79 - wy) * 33.3, 0.0, 1.0) * 0.26;
+      float lipLit = max(0.0, 1.0 - abs(wy - 1.638) * 71.4) * clamp((0.068 - colDistX) * 20.8, 0.0, 1.0) * 0.18;
       float faceHighlight = (browLit + noseLit + lipLit) * faceMask;
       // Recessed throne side panel AO flanking the seated legs
-      float thronePanelAO = smoothstep(0.42, 0.48, colDistX) * smoothstep(0.56, 0.50, colDistX)
-                          * smoothstep(0.14, 0.04, wy) * smoothstep(0.60, 0.72, wz) * smoothstep(1.44, 1.32, wz)
-                          * smoothstep(0.55, 0.15, abs(cn.x)) * 0.34;
-      float pitDark = smoothstep(0.20, 0.03, nStone) * 0.24 + strataCrack + collarAO + waistAO
+      float thronePanelAO = clamp((colDistX - 0.42) * 16.6, 0.0, 1.0) * clamp((0.56 - colDistX) * 16.6, 0.0, 1.0)
+                          * clamp((0.14 - wy) * 10.0, 0.0, 1.0) * clamp((wz - 0.60) * 8.3, 0.0, 1.0) * clamp((1.44 - wz) * 8.3, 0.0, 1.0)
+                          * clamp((0.55 - abs(cn.x)) * 2.5, 0.0, 1.0) * 0.34;
+      // Subtle hand-carved sandstone chisel micro-pitting & weathered tooling patina (softened over hero face)
+      float patinaMask = 1.0 - faceMask * 0.72;
+      float microPit = clamp((0.26 - nMicro) * 3.8, 0.0, 1.0) * 0.24 * patinaMask;
+      float chiselMark = clamp((abs(fract(wx * 22.0 + wy * 15.0 + nStone * 2.1) - 0.5) - 0.36) * 7.2, 0.0, 1.0)
+                       * clamp((0.52 - nMicro) * 2.6, 0.0, 1.0) * 0.14 * patinaMask;
+      float speckLit = clamp((nMicro - 0.76) * 4.2, 0.0, 1.0) * 0.11 * patinaMask;
+      float pitDark = clamp((0.20 - nStone) * 5.8, 0.0, 1.0) * 0.24 + microPit + chiselMark + strataCrack + collarAO + waistAO
                     + nemesStripe + faceAO + thronePanelAO;
-      float underAO = smoothstep(0.32, -0.48, cn.y) * 0.54;
-      float sideAO = smoothstep(0.46, -0.26, cn.z) * 0.36;
-      float planeLit = clamp(cn.y * 0.58 + cn.z * 0.42, 0.0, 1.0) * 0.18 + faceHighlight;
+      float underAO = clamp((0.32 - cn.y) * 1.25, 0.0, 1.0) * 0.54;
+      float sideAO = clamp((0.46 - cn.z) * 1.39, 0.0, 1.0) * 0.36;
+      float planeLit = clamp(cn.y * 0.58 + cn.z * 0.42, 0.0, 1.0) * 0.18 + faceHighlight + speckLit;
       // Wind-blown desert sand dust settling softly over the lower throne plinth skirt & upward-facing colossi crevices
       // (lap/knee tops, shoulder/collarbone shelves, crown base, and throne joints) — cheap linear ramps inside colossi box only
       float plinthBaseY = wx < 0.0 ? -0.41 : -0.16;
