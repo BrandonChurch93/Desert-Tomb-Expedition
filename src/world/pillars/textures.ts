@@ -224,10 +224,10 @@ export function createPillarsTextureAtlas(
     return { roughness: 0.84 + grit * 0.12, height: 0.62 + n * 0.24 + grit * 0.08 };
   });
 
-  // 2. Carved sandstone ashlar wall with hieroglyphic relief registers & vertical soot darkening
-  const sandstoneWallRelief = buildPbrSet(size, size, 5, 2, (u, v, out) => {
+  // 2. Carved sandstone ashlar wall with hieroglyphic relief registers & rising vertical soot plumes behind flames
+  const sandstoneWallRelief = buildPbrSet(size, size, 5, 1, (u, v, out) => {
     const cols = 6;
-    const rows = 8;
+    const rows = 16;
     const rowIdx = Math.floor(v * rows);
     const stagger = (rowIdx % 2) * 0.5;
     const fu = (u * cols + stagger) % 1;
@@ -239,12 +239,13 @@ export function createPillarsTextureAtlas(
     const inJoint = fu < 0.028 || fu > 0.972 || fv < 0.036 || fv > 0.964;
 
     // Horizontal carved hieroglyphic frieze registers (invented geometric marks)
-    const inReliefBand = (v > 0.26 && v < 0.44) || (v > 0.58 && v < 0.74);
+    const vBand = (v * 2) % 1;
+    const inReliefBand = (vBand > 0.26 && vBand < 0.44) || (vBand > 0.58 && vBand < 0.74);
     let glyphDepth = 0;
     if (inReliefBand && !inJoint) {
       const gx = (u * 18) % 1;
-      const gy = ((v * 10) % 1);
-      const cellIdx = Math.floor(u * 18) + Math.floor(v * 10) * 31;
+      const gy = (v * 20) % 1;
+      const cellIdx = Math.floor(u * 18) + Math.floor(v * 20) * 31;
       const kind = hashInts(seed, hWall ^ 0x7711, cellIdx, 0) % 4;
       if (kind === 0) {
         // Stylized sun disc + bar
@@ -265,15 +266,25 @@ export function createPillarsTextureAtlas(
       }
     }
 
-    // Soot darkening rising from lower oil troughs (strongest v in [0.12, 0.65])
-    const sootPlume = Math.exp(-Math.pow((v - 0.36) / 0.28, 2)) * (0.38 + 0.32 * tiledNoise2D(seed, hWall ^ 0x2201, u, v, 6));
-    const sootMul = 1.0 - sootPlume * 0.68;
+    // Rising vertical charcoal soot plumes from oil-trough flames (CanvasTexture flipY=true: v=1 is floor, v=0 is ceiling)
+    const rise = Math.max(0, Math.min(1, (v - 0.14) / 0.84)); // 0 near upper wall/ceiling, 1 at floor/flame line
+    // Distinct billowing vertical smoke tongues along U so dark soot plumes alternate with firelit stone masonry (matching S04)
+    const tongueA = tiledNoise2D(seed, hWall ^ 0x2201, u, v * 0.14, 3);
+    const tongueB = tiledNoise2D(seed, hWall ^ 0x61a9, u, v * 0.24, 7);
+    const wisp = fbmTiled(seed, hWall ^ 0x3b47, u, v * 0.45, 6);
+    const tongueMask = Math.max(0, Math.min(1, (tongueA * 0.65 + tongueB * 0.35 - 0.18) / 0.68));
+    const plumeHeight = 0.34 + 0.66 * Math.pow(tongueMask, 1.35);
+    const heightEnvelope = Math.max(0, Math.min(1, (rise - (1.0 - plumeHeight) * 0.72) / (0.28 + 0.44 * plumeHeight)));
+    const baseChar = Math.pow(rise, 2.8) * 0.68; // continuous char right along the oil-flame line
+    const plumeChar = Math.pow(heightEnvelope, 1.25) * (0.48 + 0.52 * tongueMask) * (0.76 + 0.32 * wisp);
+    const sootIntensity = Math.max(0, Math.min(0.92, Math.max(baseChar, plumeChar)));
+    const sootMul = 1.0 - sootIntensity;
 
     let r = (128 + n * 24) * blockTint;
     let g = (104 + n * 20) * blockTint;
     let b = (76 + n * 15) * blockTint;
     let height = 0.66 + n * 0.18 + fine * 0.06;
-    let roughness = 0.88 + fine * 0.08;
+    let roughness = Math.min(0.98, 0.88 + fine * 0.08 + sootIntensity * 0.09);
 
     if (inJoint) {
       r *= 0.48;
@@ -289,9 +300,10 @@ export function createPillarsTextureAtlas(
       roughness = 0.92;
     }
 
-    out[0] = r * sootMul;
-    out[1] = g * sootMul;
-    out[2] = b * sootMul;
+    // Blend toward warm charcoal soot (slightly cooler/darker than stone so soot reads as burnt carbon, not brown mud)
+    out[0] = r * sootMul + 18 * sootIntensity;
+    out[1] = g * sootMul + 15 * sootIntensity;
+    out[2] = b * sootMul + 12 * sootIntensity;
     return { roughness, height };
   });
 
