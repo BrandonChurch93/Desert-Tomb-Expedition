@@ -230,14 +230,20 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             }
             const heroLooseRocks = hero.meshesByName.get('front_loose_rocks_hero') ?? null;
             if (heroLooseRocks) {
-              // Replace smooth potato-like GLB boulders with crisp angular faceted sandstone slabs
+              // Replace smooth potato-like GLB boulders with weathered fractured sandstone boulders grounded in sand
               const angularRocksGeo = buildAngularDesertBoulders(rng);
               clonedHeroGeometries.push(angularRocksGeo);
               heroLooseRocks.geometry = angularRocksGeo;
-              const rockMat = new THREE.MeshLambertMaterial({
+              const rockMat = new THREE.MeshStandardMaterial({
                 name: 'front_angular_desert_boulders',
-                color: 0xb8855f,
-                flatShading: true,
+                map: atlas.canyonRock.map,
+                roughnessMap: atlas.canyonRock.roughnessMap,
+                bumpMap: atlas.canyonRock.bumpMap,
+                bumpScale: 0.085,
+                color: 0xdcb48e,
+                vertexColors: true,
+                roughness: 0.94,
+                metalness: 0.02,
               });
               applyFrontCanyonShadow(rockMat, false);
               clonedHeroMaterials.push(rockMat);

@@ -1615,52 +1615,93 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
 }
 
 /**
- * Builds crisp, angular, faceted fractured sandstone slabs and desert boulders for the hero
- * canyon-mouth loose rocks (replacing smooth potato-like spheres while keeping exact layout positions).
+ * Builds weathered, fractured desert sandstone boulders half-buried in drifted sand for the hero
+ * canyon-mouth loose rocks (with world-space UVs, stratified cleavage, and sand-grounded vertex colors).
  */
 export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeometry {
   const parts: GeometryPart[] = [];
   const rockStream = rng.stream('front.angular_rocks');
 
   for (const rock of FRONT_LOOSE_ROCKS) {
-    const g = new THREE.DodecahedronGeometry(0.5, 0).toNonIndexed();
+    const g = new THREE.IcosahedronGeometry(0.5, 2);
     const pos = g.attributes.position as THREE.BufferAttribute;
     const pA = rockStream.range(0, Math.PI * 2);
     const pB = rockStream.range(0, Math.PI * 2);
+    const pC = rockStream.range(0, Math.PI * 2);
     const skewX = rockStream.range(-0.18, 0.18);
     const skewZ = rockStream.range(-0.18, 0.18);
     const [sx, sy, sz] = rock.size;
 
+    // Three random cleavage plane directions per boulder for authentic angular desert rock facets
+    const dirs = [
+      new THREE.Vector3(Math.cos(pA), 0.35, Math.sin(pA)).normalize(),
+      new THREE.Vector3(Math.cos(pB), -0.25, Math.sin(pB)).normalize(),
+      new THREE.Vector3(Math.cos(pC), 0.65, Math.sin(pC)).normalize(),
+    ];
+
+    const uvs = new Float32Array(pos.count * 2);
+    const colors = new Float32Array(pos.count * 3);
+
     for (let i = 0; i < pos.count; i++) {
-      let vx = pos.getX(i);
-      let vy = pos.getY(i);
-      let vz = pos.getZ(i);
-      // Angular cleaved fracture planes (no smooth sine rounding)
-      const planeCut = Math.sin(Math.round(vx * 3) * 1.7 + pA) * 0.14 + Math.cos(Math.round(vz * 3) * 1.9 + pB) * 0.12;
-      vx = (vx + vy * skewX) * sx * (0.92 + planeCut);
-      vy = vy * sy * (0.86 + Math.abs(planeCut) * 0.6);
-      vz = (vz + vy * skewZ) * sz * (0.92 - planeCut * 0.65);
-      // Flat fractured top slab feel + solidly seated bottom
+      let nx = pos.getX(i) * 2.0;
+      let ny = pos.getY(i) * 2.0;
+      let nz = pos.getZ(i) * 2.0;
+
+      // Carve angular sandstone cleavage planes + horizontal sedimentary shelf steps
+      let rMod = 1.0;
+      for (const d of dirs) {
+        const proj = nx * d.x + ny * d.y + nz * d.z;
+        if (proj > 0.52) {
+          rMod -= (proj - 0.52) * 0.48;
+        }
+      }
+      const strataStep = Math.sin(ny * 7.5 + pA) * 0.045;
+      const crag = Math.sin(nx * 5.2 + nz * 4.7 + pB) * Math.cos(ny * 6.1 - nx * 3.8 + pC) * 0.075;
+      const scaleR = Math.max(0.58, rMod + strataStep + crag);
+
+      let vx = (nx * 0.5 * scaleR + ny * 0.5 * skewX) * sx;
+      let vy = ny * 0.5 * scaleR * sy;
+      let vz = (nz * 0.5 * scaleR + ny * 0.5 * skewZ) * sz;
+
+      // Broad flat-ish fractured desert rock crown & firmly buried flared base
       if (vy > sy * 0.30) {
-        vy = sy * 0.30 + (vy - sy * 0.30) * 0.35;
+        vy = sy * 0.30 + (vy - sy * 0.30) * 0.38;
       }
       if (vy < -sy * 0.34) {
         vy = -sy * 0.34;
       }
       pos.setXYZ(i, vx, vy, vz);
+
+      // Tight world-scale UVs so canyonRock map & bumpMap stay razor-sharp close to camera
+      uvs[i * 2] = (vx + vz * 0.65) * 1.65;
+      uvs[i * 2 + 1] = (vy + vz * 0.35) * 1.65;
+
+      // Bake sand-dusted grounded base, dark crevice AO, and warm dusty sandstone crown
+      const baseT = Math.max(0, Math.min(1, (-vy / Math.max(0.08, sy) - 0.04) / 0.30));
+      const topDust = Math.max(0, Math.min(1, (ny - 0.25) / 0.75));
+      const ao = 0.68 + 0.32 * Math.max(0, Math.min(1, (scaleR - 0.62) / 0.38));
+      // Dark weathered desert rock (#8a5b42) blending into warm drifted sand (#d8b282) at base & dusty top
+      const rRock = (0.76 + topDust * 0.26) * ao;
+      const gRock = (0.64 + topDust * 0.24) * ao;
+      const bRock = (0.54 + topDust * 0.18) * ao;
+      colors[i * 3] = rRock * (1 - baseT * 0.55) + 1.05 * (baseT * 0.55);
+      colors[i * 3 + 1] = gRock * (1 - baseT * 0.55) + 0.90 * (baseT * 0.55);
+      colors[i * 3 + 2] = bRock * (1 - baseT * 0.55) + 0.70 * (baseT * 0.55);
     }
     pos.needsUpdate = true;
+    g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     g.computeVertexNormals();
 
     parts.push({
       geometry: g,
       matrix: makeTransform(
         rock.centre[0],
-        rock.centre[1] - rock.size[1] * 0.08,
+        rock.centre[1] - rock.size[1] * 0.10,
         rock.centre[2],
-        rockStream.range(-0.1, 0.1),
+        rockStream.range(-0.08, 0.08),
         rockStream.range(0, Math.PI * 2),
-        rockStream.range(-0.1, 0.1),
+        rockStream.range(-0.08, 0.08),
       ),
     });
   }
