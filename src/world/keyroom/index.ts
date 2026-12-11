@@ -143,6 +143,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     assembly.traverse((obj) => {
       if (!(obj instanceof THREE.SkinnedMesh) || !obj.skeleton) return;
       const cwBoneIdx = obj.skeleton.bones.findIndex((b) => b.name === 'counterweight_chain');
+      const largeBoneIdx = obj.skeleton.bones.findIndex((b) => b.name === 'gear_large');
+      const smallBoneIdx = obj.skeleton.bones.findIndex((b) => b.name === 'gear_small');
       if (cwBoneIdx < 0) return;
       const geo = obj.geometry;
       const skinIdx = geo.getAttribute('skinIndex');
@@ -151,44 +153,84 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const norm = geo.getAttribute('normal');
       if (!skinIdx || !skinWgt || !pos) return;
 
-      // Measure vertical span of the gear vertices so the upper-tooth catchlight scales cleanly
-      let gearMinY = Infinity;
-      let gearMaxY = -Infinity;
-      const isCw = new Uint8Array(pos.count);
+      // Classify each vertex by dominant bone so large gear, small gear, counterweight drum, and chain links
+      // each receive physically grounded torchlight rim catchlights around their own centers.
+      const boneRole = new Uint8Array(pos.count); // 0=chain/other, 1=gear_large, 2=gear_small, 3=counterweight
+      let lgMinY = Infinity, lgMaxY = -Infinity, lgMinZ = Infinity, lgMaxZ = -Infinity;
+      let smMinY = Infinity, smMaxY = -Infinity, smMinZ = Infinity, smMaxZ = -Infinity;
       for (let i = 0; i < pos.count; i++) {
-        let cwWeight = 0;
-        if (skinIdx.getX(i) === cwBoneIdx) cwWeight += skinWgt.getX(i);
-        if (skinIdx.getY(i) === cwBoneIdx) cwWeight += skinWgt.getY(i);
-        if (skinIdx.getZ(i) === cwBoneIdx) cwWeight += skinWgt.getZ(i);
-        if (skinIdx.getW(i) === cwBoneIdx) cwWeight += skinWgt.getW(i);
-        if (cwWeight > 0.5) {
-          isCw[i] = 1;
+        const idx4 = [skinIdx.getX(i), skinIdx.getY(i), skinIdx.getZ(i), skinIdx.getW(i)];
+        const wgt4 = [skinWgt.getX(i), skinWgt.getY(i), skinWgt.getZ(i), skinWgt.getW(i)];
+        let bestB = idx4[0];
+        let bestW = wgt4[0];
+        for (let k = 1; k < 4; k++) {
+          if (wgt4[k] > bestW) {
+            bestW = wgt4[k];
+            bestB = idx4[k];
+          }
+        }
+        const py = pos.getY(i);
+        const pz = pos.getZ(i);
+        if (bestB === cwBoneIdx) {
+          boneRole[i] = 3;
+        } else if (bestB === largeBoneIdx) {
+          boneRole[i] = 1;
+          if (py < lgMinY) lgMinY = py;
+          if (py > lgMaxY) lgMaxY = py;
+          if (pz < lgMinZ) lgMinZ = pz;
+          if (pz > lgMaxZ) lgMaxZ = pz;
+        } else if (bestB === smallBoneIdx) {
+          boneRole[i] = 2;
+          if (py < smMinY) smMinY = py;
+          if (py > smMaxY) smMaxY = py;
+          if (pz < smMinZ) smMinZ = pz;
+          if (pz > smMaxZ) smMaxZ = pz;
         } else {
-          const py = pos.getY(i);
-          if (py < gearMinY) gearMinY = py;
-          if (py > gearMaxY) gearMaxY = py;
+          boneRole[i] = 0;
         }
       }
-      const gearSpanY = Math.max(0.05, gearMaxY - gearMinY);
+      const lgMidY = 0.5 * (lgMinY + lgMaxY);
+      const lgMidZ = 0.5 * (lgMinZ + lgMaxZ);
+      const lgRad = Math.max(0.05, 0.5 * Math.max(lgMaxY - lgMinY, lgMaxZ - lgMinZ));
+      const smMidY = 0.5 * (smMinY + smMaxY);
+      const smMidZ = 0.5 * (smMinZ + smMaxZ);
+      const smRad = Math.max(0.05, 0.5 * Math.max(smMaxY - smMinY, smMaxZ - smMinZ));
 
       const colors = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
-        if (isCw[i]) {
-          // Dark oily cast-iron / soot-darkened stone instead of bright pale cream
+        const nx = norm ? norm.getX(i) : 0.5;
+        const ny = norm ? norm.getY(i) : 0.5;
+        const nz = norm ? norm.getZ(i) : 0.3;
+        const role = boneRole[i];
+        if (role === 3) {
+          // Dark oily cast-iron / soot-darkened counterweight drum
           colors[i * 3] = 0.16;
           colors[i * 3 + 1] = 0.14;
           colors[i * 3 + 2] = 0.12;
+        } else if (role === 0) {
+          // Subtle warm grazing rim-catch along the forged-iron chain links
+          const linkFacing = Math.max(0, Math.min(1, Math.max(0, nx) * 0.65 + Math.max(0, ny) * 0.55 + Math.abs(nz) * 0.45));
+          const chainRim = 0.18 + 0.82 * linkFacing * linkFacing;
+          colors[i * 3] = 0.24 + chainRim * 2.25;
+          colors[i * 3 + 1] = 0.21 + chainRim * 1.72;
+          colors[i * 3 + 2] = 0.18 + chainRim * 0.88;
         } else {
-          const yNorm = Math.max(0, Math.min(1, (pos.getY(i) - gearMinY) / gearSpanY));
-          const topBand = Math.max(0, Math.min(1, (yNorm - 0.32) / 0.68));
-          const rimFacing = norm
-            ? Math.max(0, Math.min(1, norm.getX(i) * 0.55 + norm.getY(i) * 0.65 + Math.abs(norm.getZ(i)) * 0.30))
-            : 0.65;
-          const catchlight = topBand * (0.45 + 0.55 * rimFacing);
-          // Warm golden-brass torch-bounce rim highlight on upper gear teeth over oxidized verdigris-bronze
-          colors[i * 3] = 0.88 + catchlight * 2.35;
-          colors[i * 3 + 1] = 0.96 + catchlight * 1.85;
-          colors[i * 3 + 2] = 0.90 + catchlight * 0.60;
+          const midY = role === 1 ? lgMidY : smMidY;
+          const midZ = role === 1 ? lgMidZ : smMidZ;
+          const rad = role === 1 ? lgRad : smRad;
+          const radial = Math.min(1, Math.hypot(pos.getY(i) - midY, pos.getZ(i) - midZ) / rad);
+          const yNorm = Math.max(0, Math.min(1, (pos.getY(i) - (midY - rad)) / (2 * rad)));
+          // Crisp warm amber torch-bounce rim along outer gear teeth & room-facing bevels over deep verdigris spokes
+          const toothBand = Math.max(0, Math.min(1, (radial - 0.66) / 0.34));
+          const topBand = Math.max(0, Math.min(1, (yNorm - 0.28) / 0.72));
+          const rimFacing = Math.max(
+            0,
+            Math.min(1, Math.max(0, nx) * 0.62 + Math.max(0, ny) * 0.58 + Math.abs(nz) * 0.38),
+          );
+          const catchlight = Math.min(1.6, (toothBand * 1.15 + topBand * 0.35) * (0.40 + 0.60 * rimFacing));
+          colors[i * 3] = 0.70 + catchlight * 3.85;
+          colors[i * 3 + 1] = 0.82 + catchlight * 2.90;
+          colors[i * 3 + 2] = 0.76 + catchlight * 1.05;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -197,10 +239,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
         cloned.vertexColors = true;
-        cloned.color.setRGB(1.36, 1.27, 1.04);
-        cloned.roughness = 0.35;
-        cloned.metalness = 0.24;
-        cloned.envMapIntensity = 2.40;
+        cloned.color.setRGB(1.42, 1.32, 1.08);
+        cloned.roughness = 0.26;
+        cloned.metalness = 0.36;
+        cloned.envMapIntensity = 2.85;
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
