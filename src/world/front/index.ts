@@ -8,6 +8,7 @@ import {
   buildColossiLowerSculpt,
   buildFrontGeometry,
   countGeometryTriangles,
+  mergeIndexedGeometryParts,
 } from './geometry';
 import { applyFrontCanyonShadow, createFrontMaterials } from './materials';
 import {
@@ -146,108 +147,102 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               clonedHeroGeometries.push(doorGeo);
               heroDoorSlab.geometry = doorGeo;
             }
-            // Apply world-space S02 diagonal canyon shadow + weathered sandstone strata to hero portal & colossi,
-            // and crisp world-space wind-rippled sand relief specifically to front_sand_drifts_hero.
-            let sharedShadowMat: THREE.MeshStandardMaterial | null = null;
-            for (const heroName of [
-              'front_facade_hero',
-              'front_colossi_hero',
-              'front_door_slab_hero',
-            ]) {
-              const hm = hero.meshesByName.get(heroName) ?? null;
-              if (hm && hm.material instanceof THREE.MeshStandardMaterial) {
-                if (!sharedShadowMat) {
-                  sharedShadowMat = hm.material.clone();
-                  sharedShadowMat.roughness = 0.93;
-                  applyFrontCanyonShadow(sharedShadowMat, false);
-                  clonedHeroMaterials.push(sharedShadowMat);
-                }
-                hm.material = sharedShadowMat;
-              }
-            }
-            const heroSandDrifts = hero.meshesByName.get('front_sand_drifts_hero') ?? null;
-            if (heroSandDrifts && heroSandDrifts.material instanceof THREE.MeshStandardMaterial) {
-              const sandShadowMat = heroSandDrifts.material.clone();
-              sandShadowMat.roughness = 0.95;
-              applyFrontCanyonShadow(sandShadowMat, true);
-              clonedHeroMaterials.push(sandShadowMat);
-              heroSandDrifts.material = sandShadowMat;
-            }
-            // Replace the broken lower limbs (striped lap plate, stick fingers, floating knee blocks) of
-            // front_colossi_hero with sculpted weathered sandstone seated thighs/knees/shins/forearms/hands
+            // Merge static hero court meshes (facade + clipped upper colossi + sculpted lower colossi limbs +
+            // sand drifts) into ONE draw call on front_facade_hero, and fold foreground boulders into
+            // front_slot_canyon_walls (reclaiming all +5 extra draw calls cleanly back to <= 44).
+            const heroFacade = hero.meshesByName.get('front_facade_hero') ?? null;
             const heroColossi = hero.meshesByName.get('front_colossi_hero') ?? null;
-            if (heroColossi && sharedShadowMat) {
-              const colGeo = heroColossi.geometry.clone();
-              const posAttr = colGeo.getAttribute('position');
-              const idxAttr = colGeo.getIndex();
-              const isBrokenLowerVertex = (vi: number): boolean => {
-                const x = posAttr.getX(vi);
-                const y = posAttr.getY(vi);
-                // Clean waist clip at y < 0.38 plus lower arm/stick stubs below y < 0.68
-                return y < 0.38 || (y < 0.68 && Math.abs(Math.abs(x) - 1.40) > 0.42);
-              };
-              if (posAttr && idxAttr) {
-                const kept: number[] = [];
-                for (let i = 0; i < idxAttr.count; i += 3) {
-                  const a = idxAttr.getX(i);
-                  const b = idxAttr.getX(i + 1);
-                  const c = idxAttr.getX(i + 2);
-                  if (!isBrokenLowerVertex(a) && !isBrokenLowerVertex(b) && !isBrokenLowerVertex(c)) {
-                    kept.push(a, b, c);
+            const heroSandDrifts = hero.meshesByName.get('front_sand_drifts_hero') ?? null;
+            if (heroDoorSlab && heroDoorSlab.material instanceof THREE.MeshStandardMaterial) {
+              const doorShadowMat = heroDoorSlab.material.clone();
+              doorShadowMat.roughness = 0.93;
+              doorShadowMat.metalness = 0.0;
+              doorShadowMat.roughnessMap = null;
+              doorShadowMat.metalnessMap = null;
+              doorShadowMat.aoMap = null;
+              applyFrontCanyonShadow(doorShadowMat, 'door');
+              clonedHeroMaterials.push(doorShadowMat);
+              heroDoorSlab.material = doorShadowMat;
+              heroDoorSlab.castShadow = false;
+            }
+            if (heroFacade && heroFacade.material instanceof THREE.MeshStandardMaterial) {
+              const unifiedCourtMat = heroFacade.material.clone();
+              unifiedCourtMat.roughness = 0.94;
+              unifiedCourtMat.metalness = 0.0;
+              unifiedCourtMat.roughnessMap = null;
+              unifiedCourtMat.metalnessMap = null;
+              unifiedCourtMat.aoMap = null;
+              unifiedCourtMat.vertexColors = true;
+              applyFrontCanyonShadow(unifiedCourtMat, 'unified');
+              clonedHeroMaterials.push(unifiedCourtMat);
+              heroFacade.castShadow = false;
+
+              const partsToMerge: Array<{ geo: THREE.BufferGeometry; isSand: number }> = [
+                { geo: heroFacade.geometry.clone(), isSand: 0 },
+              ];
+              if (heroColossi) {
+                const colGeo = heroColossi.geometry.clone();
+                const posAttr = colGeo.getAttribute('position');
+                const idxAttr = colGeo.getIndex();
+                const isBrokenLowerVertex = (vi: number): boolean => {
+                  const x = posAttr.getX(vi);
+                  const y = posAttr.getY(vi);
+                  return y < 0.38 || (y < 0.68 && Math.abs(Math.abs(x) - 1.40) > 0.42);
+                };
+                if (posAttr && idxAttr) {
+                  const kept: number[] = [];
+                  for (let i = 0; i < idxAttr.count; i += 3) {
+                    const a = idxAttr.getX(i);
+                    const b = idxAttr.getX(i + 1);
+                    const c = idxAttr.getX(i + 2);
+                    if (!isBrokenLowerVertex(a) && !isBrokenLowerVertex(b) && !isBrokenLowerVertex(c)) {
+                      kept.push(a, b, c);
+                    }
                   }
+                  colGeo.setIndex(kept);
+                  colGeo.computeBoundingBox();
+                  colGeo.computeBoundingSphere();
                 }
-                colGeo.setIndex(kept);
-                colGeo.computeBoundingBox();
-                colGeo.computeBoundingSphere();
+                partsToMerge.push({ geo: colGeo, isSand: 0 });
+                heroColossi.visible = false;
+
+                // Map lower sculpted sandstone limbs to uniform sandstone patch on front_albedo.png (variance 0.0)
+                const lowerSculptGeo = buildColossiLowerSculpt();
+                const lPos = lowerSculptGeo.getAttribute('position');
+                if (lPos) {
+                  const lUv = new Float32Array(lPos.count * 2);
+                  for (let i = 0; i < lPos.count; i++) {
+                    lUv[i * 2] = 0.78515625;
+                    lUv[i * 2 + 1] = 0.01171875;
+                  }
+                  lowerSculptGeo.setAttribute('uv', new THREE.BufferAttribute(lUv, 2));
+                }
+                partsToMerge.push({ geo: lowerSculptGeo, isSand: 0 });
               }
-              clonedHeroGeometries.push(colGeo);
-              heroColossi.geometry = colGeo;
+              if (heroSandDrifts) {
+                partsToMerge.push({ geo: heroSandDrifts.geometry.clone(), isSand: 1 });
+                heroSandDrifts.visible = false;
+              }
 
-              const lowerSculptMat = new THREE.MeshStandardMaterial({
-                name: 'front_colossi_lower_sandstone',
-                roughnessMap: atlas.carvedSandstone.roughnessMap,
-                bumpMap: atlas.carvedSandstone.bumpMap,
-                bumpScale: 0.085,
-                color: 0xd2b288,
-                vertexColors: true,
-                roughness: 0.94,
-                metalness: 0.02,
-              });
-              applyFrontCanyonShadow(lowerSculptMat, false);
-              clonedHeroMaterials.push(lowerSculptMat);
-
-              const lowerSculptGeo = buildColossiLowerSculpt();
-              clonedHeroGeometries.push(lowerSculptGeo);
-              const lowerSculptMesh = new THREE.Mesh(lowerSculptGeo, lowerSculptMat);
-              lowerSculptMesh.name = 'front_colossi_lower_sculpt';
-              lowerSculptMesh.castShadow = true;
-              lowerSculptMesh.receiveShadow = true;
-              lowerSculptMesh.userData = {
-                unit: FRONT_UNIT,
-                areaId: FRONT_AREA_ID,
-                isStandIn: false,
-              };
-              hero.group.add(lowerSculptMesh);
+              const mergedCourtGeo = mergeIndexedGeometryParts(
+                partsToMerge.map(({ geo, isSand }) => ({ geometry: geo, sandFlag: isSand })),
+                true,
+              );
+              clonedHeroGeometries.push(mergedCourtGeo);
+              heroFacade.geometry = mergedCourtGeo;
+              heroFacade.material = unifiedCourtMat;
             }
             const heroLooseRocks = hero.meshesByName.get('front_loose_rocks_hero') ?? null;
-            if (heroLooseRocks) {
-              // Replace smooth potato-like GLB boulders with weathered fractured sandstone boulders grounded in sand
+            const slotCanyonWalls = built.meshes.find((m) => m.name === 'front_slot_canyon_walls') ?? null;
+            if (heroLooseRocks && slotCanyonWalls) {
               const angularRocksGeo = buildAngularDesertBoulders(rng);
-              clonedHeroGeometries.push(angularRocksGeo);
-              heroLooseRocks.geometry = angularRocksGeo;
-              const rockMat = new THREE.MeshStandardMaterial({
-                name: 'front_angular_desert_boulders',
-                roughnessMap: atlas.canyonRock.roughnessMap,
-                bumpMap: atlas.canyonRock.bumpMap,
-                bumpScale: 0.135,
-                color: 0xd6b084,
-                vertexColors: true,
-                roughness: 0.94,
-                metalness: 0.02,
-              });
-              applyFrontCanyonShadow(rockMat, false);
-              clonedHeroMaterials.push(rockMat);
-              heroLooseRocks.material = rockMat;
+              const mergedCanyonGeo = mergeIndexedGeometryParts([
+                { geometry: slotCanyonWalls.geometry.clone() },
+                { geometry: angularRocksGeo },
+              ]);
+              clonedHeroGeometries.push(mergedCanyonGeo);
+              slotCanyonWalls.geometry = mergedCanyonGeo;
+              heroLooseRocks.visible = false;
             }
             group.traverse((obj) => {
               if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
