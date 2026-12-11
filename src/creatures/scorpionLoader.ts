@@ -124,79 +124,94 @@ export function makeScorpionChitin(
   const material = new THREE.MeshPhysicalMaterial({
     name: claw ? 'scorpion_claw_chitin_pbr' : 'scorpion_hero_chitin_pbr',
     map: albedo,
-    // Neutral multiplier over the cool charcoal-obsidian albedo map so warm orange
-    // gallery torchlight reflects as crisp dusty charcoal-obsidian instead of brown.
-    color: claw ? new THREE.Color(1.00, 1.00, 1.02) : new THREE.Color(1.08, 1.06, 1.04),
+    // Deep jet-obsidian albedo multiplier so specular glints and warm torch-gold
+    // rim highlights pop against rich black armored plates (SR3 09 Scorpion A).
+    color: claw ? new THREE.Color(0.56, 0.56, 0.58) : new THREE.Color(0.64, 0.64, 0.66),
     normalMap: normal,
-    normalScale: new THREE.Vector2(1, 1).multiplyScalar(claw ? 1.55 : 1.32),
+    normalScale: new THREE.Vector2(1, 1).multiplyScalar(claw ? 1.60 : 1.40),
     aoMap: orm,
-    aoMapIntensity: 0.52,
+    aoMapIntensity: 0.72,
     roughnessMap: orm,
     roughness: 1,
     metalness: 0,
-    ior: 1.54,
-    specularIntensity: claw ? 0.54 : 1.0,
+    ior: 1.66,
+    specularIntensity: claw ? 0.82 : 1.0,
     // Keep clearcoat at 0 so MeshPhysicalMaterial skips the second GGX BRDF + second PMREM
-    // lookup per light/pixel in SwiftShader; primary specular + polynomial Fresnel rim carry
-    // the wet-obsidian sheen at much lower fragment cost.
+    // lookup per light/pixel in SwiftShader; glossy roughness + enhanced specular + polynomial
+    // warm torch-gold Fresnel rim deliver the wet-obsidian sheen at zero extra BRDF cost.
     clearcoat: 0,
     clearcoatRoughness: claw ? 0.52 : 0.26,
     emissive: 0,
     emissiveIntensity: 0,
   });
-  // Remap roughness to keep crisp gritty obsidian chitin ridges and matte
-  // desert dust in crevices, plus a soft-kneed scene-lit silvery-warm Fresnel rim (zero emissive).
+  // Remap roughness for glossy wet-obsidian chitin ridges (0.14..0.18) contrasting with matte
+  // desert-dusted crevices (0.72..0.76), plus warm torch-gold specular & Fresnel rim (zero emissive).
   material.onBeforeCompile = shader => {
     const chunk = '#include <roughnessmap_fragment>';
-    const remap = claw ? 'mix(0.44, 0.92, smoothstep(0.22, 0.80, roughnessFactor))'
-      : 'mix(0.22, 0.82, roughnessFactor)';
+    const remap = claw ? 'mix(0.18, 0.76, smoothstep(0.20, 0.82, roughnessFactor))'
+      : 'mix(0.14, 0.72, smoothstep(0.18, 0.82, roughnessFactor))';
     shader.fragmentShader = shader.fragmentShader.replace(
       chunk, chunk + '\nroughnessFactor = ' + remap + ';',
     );
     const outChunk = '#include <opaque_fragment>';
-    const rimScale = claw ? '0.88' : '1.30';
-    const kneeThreshold = claw ? '0.055' : '0.22';
-    const kneeHeadroom = claw ? '0.085' : '0.32';
-    const chromaKeep = claw ? '0.46' : '0.44';
+    const rimScale = claw ? '1.35' : '1.65';
+    const diffKneeThreshold = claw ? '0.050' : '0.14';
+    const diffKneeHeadroom = claw ? '0.070' : '0.20';
+    const chromaKeep = claw ? '0.28' : '0.30';
+    const specKneeThreshold = claw ? '0.18' : '0.68';
+    const specKneeHeadroom = claw ? '0.16' : '0.62';
     const rimBoost = `
       {
-        // Restrain orange-brown saturation from gallery torches so dark chitin reads as
-        // jet-black S09 obsidian armored plates with crisp light-vs-dark sculptural contrast.
-        float chitinLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
-        outgoingLight = mix(vec3(chitinLum), outgoingLight, ${chromaKeep});
+        // Separate jet-obsidian diffuse base from wet-obsidian specular gloss so close-torch
+        // foreground claws stay deep black obsidian while catching sharp warm-gold torch glints.
+        vec3 rawDiff = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
+        float rawLightEnergy = max(max(rawDiff.r, rawDiff.g), rawDiff.b);
+        vec3 diffPart = rawDiff;
+        float diffLum = dot(diffPart, vec3(0.2126, 0.7152, 0.0722));
+        diffPart = mix(vec3(diffLum), diffPart, ${chromaKeep});
+        float diffMax = max(max(diffPart.r, diffPart.g), diffPart.b);
+        float diffExcess = max(0.0, diffMax - ${diffKneeThreshold});
+        float diffTarget = ${diffKneeThreshold} + (diffExcess * ${diffKneeHeadroom}) / (${diffKneeHeadroom} + diffExcess);
+        diffPart *= mix(1.0, diffTarget / max(diffMax, 1e-5), step(${diffKneeThreshold}, diffMax));
+
         vec3 nView = normalize(normal);
         float ndv = clamp(dot(nView, normalize(vViewPosition)), 0.0, 1.0);
         float f = 1.0 - ndv;
         float rim = f * f;
         float sharpRim = rim * rim;
         float upMask = clamp(nView.y * 0.55 + 0.52, 0.28, 1.0);
-        // Smooth scene-lit rim drive (strictly zero in pitch black, zero emissive)
-        vec3 sceneLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
-        float lightEnergy = max(max(sceneLight.r, sceneLight.g), sceneLight.b);
-        float scaledLight = lightEnergy * 10.0;
-        float rimDrive = clamp(scaledLight / (0.35 + scaledLight), 0.0, 1.0);
-        float closeDamp = ${claw ? '1.0 / (1.0 + lightEnergy * 12.0)' : '1.0 / (1.0 + lightEnergy * 4.5)'};
-        // Pale limestone-sand dorsal dust catch on upward-facing rough crevices (SR3 09 mottled dorsal plates)
-        float dorsalDust = smoothstep(0.28, 0.78, nView.y) * smoothstep(0.46, 0.80, roughnessFactor);
-        outgoingLight *= mix(${claw ? '0.92' : '0.80'}, 1.0, dorsalDust);
-        vec3 dustTint = vec3(0.86, 0.73, 0.54) * dorsalDust * rimDrive * closeDamp * ${claw ? '0.08' : '0.26'};
-        // Gleaming wet-obsidian warm torch Fresnel rim catching gallery torches along pincer palms, tail & carapace
-        vec3 rimTint = mix(vec3(0.96, 0.74, 0.48), vec3(1.00, 0.94, 0.84), sharpRim);
-        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * ${rimScale} * (0.30 * rim + 1.32 * sharpRim);
-        outgoingLight += dustTint + warmRim;
-        // Branchless thresholded near-light shoulder knee keeps close-torch foreground claw interiors
-        // rich dark pitted obsidian (zero side-view blowout) while letting crisp torch rim highlights glint.
-        float kneeMax = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);
-        float excess = max(0.0, kneeMax - ${kneeThreshold});
-        float kneeTarget = ${kneeThreshold} + (excess * ${kneeHeadroom}) / (${kneeHeadroom} + excess);
-        outgoingLight *= mix(1.0, kneeTarget / max(kneeMax, 1e-5), step(${kneeThreshold}, kneeMax));
+        // Smooth scene-lit rim drive from raw scene irradiance (strictly zero in pitch black, zero emissive)
+        float scaledLight = rawLightEnergy * 12.0;
+        float rimDrive = clamp(scaledLight / (0.28 + scaledLight), 0.0, 1.0);
+        float closeDamp = ${claw ? '1.0 / (1.0 + rawLightEnergy * 10.0)' : '1.0 / (1.0 + rawLightEnergy * 3.5)'};
+        // Subtle pale limestone-sand dorsal dust catch in rough upward-facing crevices (SR3 09)
+        float dorsalDust = smoothstep(0.32, 0.78, nView.y) * smoothstep(0.48, 0.74, roughnessFactor);
+        diffPart *= mix(${claw ? '0.84' : '0.76'}, 1.0, dorsalDust);
+        vec3 dustTint = vec3(0.84, 0.72, 0.54) * dorsalDust * rimDrive * closeDamp * ${claw ? '0.06' : '0.18'};
+
+        // Crisp wet-obsidian specular sheen with per-surface shoulder knee + near-camera torch glare clamp
+        float camDist = length(vViewPosition);
+        float nearCamDamp = ${claw ? 'mix(0.24, 1.0, smoothstep(0.55, 1.55, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
+        float glossMask = 1.0 - smoothstep(0.16, 0.54, roughnessFactor);
+        vec3 specPart = (reflectedLight.directSpecular * vec3(1.02, 0.86, 0.64) * ${claw ? '1.25' : '1.65'}
+          + reflectedLight.indirectSpecular * (1.20 + 0.50 * glossMask)) * nearCamDamp;
+        float specMax = max(max(specPart.r, specPart.g), specPart.b);
+        float specExcess = max(0.0, specMax - ${specKneeThreshold});
+        float specTarget = ${specKneeThreshold} + (specExcess * ${specKneeHeadroom}) / (${specKneeHeadroom} + specExcess);
+        specPart *= mix(1.0, specTarget / max(specMax, 1e-5), step(${specKneeThreshold}, specMax));
+
+        // Warm torch-gold Fresnel rim along curved obsidian carapace, tail, legs & pincer palms
+        vec3 rimTint = mix(vec3(1.00, 0.58, 0.20), vec3(1.00, 0.90, 0.64), sharpRim);
+        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * nearCamDamp * ${rimScale} * (0.24 * rim + 1.65 * sharpRim);
+
+        outgoingLight = diffPart * mix(${claw ? '0.68' : '0.88'}, 1.0, smoothstep(0.55, 1.45, camDist)) + specPart + dustTint + warmRim;
       }
     `;
     shader.fragmentShader = shader.fragmentShader.replace(
       outChunk, rimBoost + '\n' + outChunk,
     );
   };
-  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v8' : 'scorpion-chitin-satin-v8';
+  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v9' : 'scorpion-chitin-satin-v9';
   return material;
 }
 
