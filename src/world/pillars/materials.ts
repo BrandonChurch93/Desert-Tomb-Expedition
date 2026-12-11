@@ -25,14 +25,18 @@ export interface PillarsMaterials {
   readonly sunShaft: THREE.ShaderMaterial;
   readonly mirrorBeam: THREE.ShaderMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
+  readonly sunPoolUniform: { value: number };
   readonly dispose: () => void;
 }
 
 export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMaterials {
-  // Shared world-space contact-shadow AO for the hall floor and trough-side sand drifts:
-  // tight dark crevice shadows where the three oil-trough base plinths and four bronze mirror
-  // pedestals meet the dusty flagstones (respecting the 1.4 m right-side treasury doorway gap).
+  const sunPoolUniform = { value: 1.0 };
+
+  // Shared world-space contact-shadow AO + daylight sun-dappled floor pools for the hall floor
+  // and trough-side sand drifts: tight dark crevice shadows at oil-trough base plinths & mirror
+  // pedestals, plus soft warm oval sunlit spill pools matching S04 (zero in escape night).
   const FLOOR_CONTACT_AO_GLSL = `
+    uniform float uSunPoolIntensity;
     varying vec3 vContactWorldPos;
     float sdBox2D(vec2 p, vec2 b) {
       vec2 d = abs(p) - b;
@@ -58,9 +62,28 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
 
       return min(troughAo, mirrorAo);
     }
+    float pillarsFloorSunPool(vec2 xz) {
+      // Organic jagged-oculus edge ripple
+      float edgeWobble = 0.06 * sin(xz.x * 5.2 + xz.y * 3.7) + 0.04 * cos(xz.x * 8.1 - xz.y * 6.3);
+      // 1. Hero foreground right sunlit oval beside near-right mirror (matching S04)
+      vec2 p1 = xz - vec2(1.22, -31.82);
+      vec2 r1 = vec2(p1.x * 0.88 - p1.y * 0.47, p1.x * 0.47 + p1.y * 0.88);
+      float d1 = length(r1 / vec2(0.82, 0.50)) + edgeWobble;
+      float pool1 = (1.0 - smoothstep(0.32, 1.05, d1)) * 0.95;
+      // 2. Mid-aisle dappled mirror-bounce oval
+      vec2 p2 = xz - vec2(0.58, -38.65);
+      float d2 = length(p2 / vec2(0.88, 0.42)) + edgeWobble * 0.7;
+      float pool2 = (1.0 - smoothstep(0.28, 1.05, d2)) * 0.48;
+      // 3. Far-aisle subtle bounce pool
+      vec2 p3 = xz - vec2(0.95, -43.90);
+      float d3 = length(p3 / vec2(0.65, 0.34)) + edgeWobble * 0.6;
+      float pool3 = (1.0 - smoothstep(0.25, 1.05, d3)) * 0.34;
+      return clamp(pool1 + pool2 + pool3, 0.0, 1.0);
+    }
   `;
   const applyFloorContactAo = (mat: THREE.Material) => {
     mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uSunPoolIntensity = sunPoolUniform;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vContactWorldPos;')
         .replace(
@@ -73,7 +96,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
           '#include <map_fragment>',
           `
           #include <map_fragment>
-          diffuseColor.rgb *= pillarsFloorContactAo(vContactWorldPos.xz);
+          float cAo = pillarsFloorContactAo(vContactWorldPos.xz);
+          float sPool = pillarsFloorSunPool(vContactWorldPos.xz) * uSunPoolIntensity * smoothstep(0.25, 0.85, cAo);
+          diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * vec3(0.76, 0.64, 0.44));
           `,
         );
     };
@@ -547,6 +572,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     sunShaft,
     mirrorBeam,
     dustMote,
+    sunPoolUniform,
     dispose: () => {
       sandDriftMap.dispose();
       cobwebMap.dispose();

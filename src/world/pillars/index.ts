@@ -172,6 +172,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       materials.sunShaft.uniforms.uOpacity.value = 0.06;
       materials.dustMote.opacity = 0.14;
       materials.ceilingStone.emissiveIntensity = 0.0;
+      materials.sunPoolUniform.value = 0.0;
     } else {
       roofLight.color.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.dayIntensity;
@@ -179,6 +180,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       materials.sunShaft.uniforms.uOpacity.value = 0.42;
       materials.dustMote.opacity = 0.34;
       materials.ceilingStone.emissiveIntensity = 0.26;
+      materials.sunPoolUniform.value = 1.0;
     }
 
     // Reflected mirror beam, sunlit mirror plates & gold sun seal highlight (only active when daylight is present and beamActive)
