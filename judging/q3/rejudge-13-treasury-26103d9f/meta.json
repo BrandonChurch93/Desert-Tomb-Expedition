@@ -1,0 +1,67 @@
+{
+  "code": "cd8279a8d2b2fc77423ef24e651db17bb7adb8376f9d141dbacf1b6989414e4a",
+  "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "results": [
+    {
+      "name": "01-refcam-rough",
+      "tier": "rough",
+      "kind": "still",
+      "seconds": 26.58,
+      "drawCalls": 51,
+      "triangles": 84076,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-treasury-r2/01-refcam-rough.png"
+    },
+    {
+      "name": "02-player-in-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 1.44,
+      "drawCalls": 46,
+      "triangles": 77350,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-treasury-r2/02-player-in-rough.png"
+    },
+    {
+      "name": "03-player-statue-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 1.22,
+      "drawCalls": 40,
+      "triangles": 72606,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-treasury-r2/03-player-statue-rough.png"
+    },
+    {
+      "name": "04-player-back-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 2.81,
+      "drawCalls": 43,
+      "triangles": 55551,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-treasury-r2/04-player-back-rough.png"
+    },
+    {
+      "name": "05-refcam-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 19.94,
+      "drawCalls": 51,
+      "triangles": 84076,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-treasury-r2/05-refcam-film.png"
+    },
+    {
+      "name": "06-player-in-film",
+      "tier": "film",
+      "kind": "camera",
+      "seconds": 14.87,
+      "drawCalls": 46,
+      "triangles": 97437,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-treasury-r2/06-player-in-film.png"
+    }
+  ],
+  "consoleErrors": []
+}
