@@ -380,6 +380,15 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               outgoingLight = mix(outgoingLight, dustySand, onSand * 0.94);
             }
           }
+          // Antique tarnished tomb bronze/brass patina on glossy orange offering vessels (SR2 05 Treasury)
+          // Pure ORM metalness mask catches every vessel & specular highlight (no pink highlight cutouts) and 0% of stone/wood
+          float vesselMask = smoothstep(0.14, 0.30, metalnessFactor);
+          if (vesselMask > 0.001) {
+            float tarnish = tVNoise(vTExtra.zw * 9.5) * 0.62 + tVNoise(vTExtra.zw * 28.0) * 0.38;
+            // Desaturate bright tangerine-orange into warm aged burnished tomb bronze/brass with dark patina mottling
+            vec3 antiqueBronze = vec3(luma * 1.02, luma * 0.56, luma * 0.19) * mix(0.44, 0.96, tarnish);
+            outgoingLight = mix(outgoingLight, antiqueBronze, vesselMask * 0.84);
+          }
           if (vTExtra.x > 0.001) {
             float nearSconce = vTExtra.x * step(metalnessFactor, 0.25);
             outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 3.8)) * 0.85, nearSconce);
@@ -398,7 +407,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v3' : 'treasury-depth-falloff-v11');
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v3' : 'treasury-depth-falloff-v13');
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
