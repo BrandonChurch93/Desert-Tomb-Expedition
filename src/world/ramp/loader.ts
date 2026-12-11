@@ -505,6 +505,224 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   return { group: root, disposables };
 }
 
+/**
+ * Soft alpha-feathered windblown sand transition ribbons along both sides of the
+ * ramp floor (`|x| = 0.88..1.98`) that mask the low-poly serrated inner edge of
+ * `ramp_sand` and blend sand drifts organically across the limestone flagstones.
+ */
+function createRampSandFeatherStrips(): {
+  group: THREE.Group;
+  disposables: Array<{ dispose(): void }>;
+} {
+  const disposables: Array<{ dispose(): void }> = [];
+  const w = 128;
+  const h = 256;
+  const data = new Uint8Array(w * h * 4);
+
+  for (let y = 0; y < h; y++) {
+    const v = y / (h - 1); // along ramp z
+    // Smooth organic windblown undulation of the inner drift contour
+    const wave =
+      0.09 * Math.sin(v * Math.PI * 6.0 + 0.4) +
+      0.05 * Math.sin(v * Math.PI * 13.0 + 1.9) +
+      0.025 * Math.sin(v * Math.PI * 25.0 + 0.7);
+
+    for (let x = 0; x < w; x++) {
+      const u = x / (w - 1); // 0 = inner floor edge (|x|=0.88), 1 = upper sand drift (|x|=1.98)
+      const uShifted = u + wave;
+
+      // Smooth bell alpha: 0 at inner stone edge -> ~0.92 across jagged seam (u~0.42..0.72) -> 0 at upper drift
+      const rise = Math.max(0, Math.min(1, (uShifted - 0.08) / 0.34));
+      const riseSmooth = rise * rise * (3 - 2 * rise);
+      const fall = Math.max(0, Math.min(1, (0.98 - u) / 0.22));
+      const fallSmooth = fall * fall * (3 - 2 * fall);
+
+      // Subtle fine windblown sand ripples & grain — warm amber-ochre matching baked ramp_sand
+      const ripple = 0.5 + 0.5 * Math.sin(v * Math.PI * 44.0 + u * 5.0);
+      const grain = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 + 1) % 1;
+      const shade = 0.94 + 0.06 * ripple + (grain - 0.5) * 0.05;
+
+      const idx = (y * w + x) * 4;
+      data[idx] = Math.min(255, Math.round(158 * shade));
+      data[idx + 1] = Math.min(255, Math.round(104 * shade));
+      data[idx + 2] = Math.min(255, Math.round(52 * shade));
+      data[idx + 3] = Math.max(0, Math.min(255, Math.round(riseSmooth * fallSmooth * 0.88 * 255)));
+    }
+  }
+
+  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  disposables.push(tex);
+
+  const mat = new THREE.MeshBasicMaterial({
+    name: 'ramp_sand_feather_mat',
+    map: tex,
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+  disposables.push(mat);
+
+  const group = new THREE.Group();
+  group.name = 'ramp_sand_feather_strips';
+  group.userData = { unit: 'ramp', areaId: '3', baked: true };
+
+  const segZ = 56;
+  const segX = 6;
+  const zStart = -0.25;
+  const zEnd = -27.75;
+  const xInner = 1.06;
+  const xOuter = 1.94;
+
+  for (const side of [-1, 1] as const) {
+    const pos: number[] = [];
+    const uv: number[] = [];
+    const col: number[] = [];
+    const idx: number[] = [];
+
+    for (let iz = 0; iz <= segZ; iz++) {
+      const tz = iz / segZ;
+      const z = zStart + (zEnd - zStart) * tz;
+      const floorY = 0.125 * z;
+
+      // Match baked corridor lighting along z: sunlit gold near entrance -> warm torchlit mid -> dusky far end
+      const sunBoost = Math.exp(-((z + 6.5) ** 2) / 26.0);
+      const depthDim = Math.max(0.32, 0.86 - tz * 0.46);
+      const rLit = Math.min(0.96, (0.64 + 0.30 * sunBoost) * depthDim);
+      const gLit = Math.min(0.88, (0.58 + 0.26 * sunBoost) * depthDim);
+      const bLit = Math.min(0.76, (0.48 + 0.22 * sunBoost) * depthDim);
+
+      for (let ix = 0; ix <= segX; ix++) {
+        const tx = ix / segX; // 0 = inner floor edge, 1 = outer sand drift
+        const x = side * (xInner + (xOuter - xInner) * tx);
+        // Gently hug the floor at inner edge and lift subtly over the jagged mesh toe
+        const yLift = 0.012 + 0.044 * tx * tx;
+        pos.push(x, floorY + yLift, z);
+        uv.push(tx, tz * 2.0);
+        col.push(rLit, gLit, bLit);
+      }
+    }
+
+    const rowStride = segX + 1;
+    for (let iz = 0; iz < segZ; iz++) {
+      for (let ix = 0; ix < segX; ix++) {
+        const a = iz * rowStride + ix;
+        const b = a + 1;
+        const c = (iz + 1) * rowStride + ix;
+        const d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    disposables.push(geo);
+
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.name = side < 0 ? 'ramp_sand_feather_left' : 'ramp_sand_feather_right';
+    mesh.renderOrder = 2;
+    mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+    group.add(mesh);
+  }
+
+  return { group, disposables };
+}
+
+/**
+ * Layered warm atmospheric tomb-mist veils along the far half of the corridor
+ * (`z = -15.5 .. -27.5`), facing `+Z` (`FrontSide`) so they dissolve the sharp
+ * black rectangular doorway cut-out into S03's smooth depth fade when descending,
+ * while remaining completely invisible when looking back up the ramp (`ramp-back-rough`).
+ */
+function createRampDepthHaze(): {
+  group: THREE.Group;
+  disposables: Array<{ dispose(): void }>;
+} {
+  const disposables: Array<{ dispose(): void }> = [];
+  const size = 128;
+  const data = new Uint8Array(size * size * 4);
+
+  for (let y = 0; y < size; y++) {
+    const v = y / (size - 1); // 0 = bottom (floor), 1 = top (ceiling)
+    for (let x = 0; x < size; x++) {
+      const u = x / (size - 1);
+      const dx = (u - 0.5) * 2.0; // -1..1
+      // Soft horizontal taper near walls so no plane edge is visible
+      const horiz = Math.max(0, 1.0 - Math.pow(Math.abs(dx), 3.6) * 0.32);
+      // Warm dusty golden-sand mist near floor/mid-height melting into deep warm umber near ceiling
+      const vertGrad = Math.pow(1.0 - v, 1.15);
+      const r = 34 + 126 * vertGrad;
+      const g = 24 + 92 * vertGrad;
+      const b = 15 + 56 * vertGrad;
+      const alpha = horiz * (0.76 + 0.24 * vertGrad);
+
+      const idx = (y * size + x) * 4;
+      data[idx] = Math.round(r);
+      data[idx + 1] = Math.round(g);
+      data[idx + 2] = Math.round(b);
+      data[idx + 3] = Math.max(0, Math.min(255, Math.round(alpha * 255)));
+    }
+  }
+
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  disposables.push(tex);
+
+  const group = new THREE.Group();
+  group.name = 'ramp_depth_haze';
+  group.userData = { unit: 'ramp', areaId: '3', baked: true };
+
+  // 5 progressive atmospheric depth planes along the lower ramp (FrontSide -> +Z only)
+  const layers: Array<{ z: number; opacity: number; tint: number }> = [
+    { z: -15.5, opacity: 0.22, tint: 0xe6c08c },
+    { z: -19.5, opacity: 0.30, tint: 0xd0a46e },
+    { z: -23.0, opacity: 0.42, tint: 0xb08452 },
+    { z: -25.8, opacity: 0.58, tint: 0x86623a },
+    { z: -27.55, opacity: 0.78, tint: 0x5c4228 },
+  ];
+
+  const planeGeo = new THREE.PlaneGeometry(4.56, 4.32);
+  disposables.push(planeGeo);
+
+  for (let i = 0; i < layers.length; i++) {
+    const l = layers[i];
+    const mat = new THREE.MeshBasicMaterial({
+      name: `ramp_depth_haze_mat_${i}`,
+      map: tex,
+      color: l.tint,
+      transparent: true,
+      opacity: l.opacity,
+      side: THREE.FrontSide, // +Z normal -> visible walking down, invisible looking back up!
+      depthWrite: false,
+      fog: false,
+    });
+    disposables.push(mat);
+
+    const mesh = new THREE.Mesh(planeGeo, mat);
+    mesh.name = `ramp_depth_haze_${i}`;
+    mesh.position.set(0, 0.125 * l.z + 2.08, l.z);
+    mesh.renderOrder = 3;
+    mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+    group.add(mesh);
+  }
+
+  return { group, disposables };
+}
+
 export interface LoadedRampArchitecture {
   readonly group: THREE.Group;
   readonly meshes: THREE.Mesh[];
@@ -620,6 +838,12 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const heroBrazier = createRampHeroBrazier();
   group.add(heroBrazier.group);
 
+  const sandFeather = createRampSandFeatherStrips();
+  group.add(sandFeather.group);
+
+  const depthHaze = createRampDepthHaze();
+  group.add(depthHaze.group);
+
   const setLight = (fireStrengths: readonly number[], daylightStrength: number): void => {
     const day = Number.isFinite(daylightStrength) ? Math.max(0, Math.min(1.5, daylightStrength)) : 0;
     shafts.material.opacity = RAMP_DAY_SHAFT.opacity * day;
@@ -647,6 +871,8 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     shafts.texture.dispose();
     for (const d of entrancePortal.disposables) d.dispose();
     for (const d of heroBrazier.disposables) d.dispose();
+    for (const d of sandFeather.disposables) d.dispose();
+    for (const d of depthHaze.disposables) d.dispose();
   };
 
   return { group, meshes, manifest, uniforms, triangles, trapStone, setLight, setTrapPressed, dispose };

@@ -9,8 +9,8 @@
   "trapStone": "ramp_trap_stone"
  },
  "triangles": 1958,
- "bytes": 3364914,
- "textureBytes": 3257510,
+ "bytes": 3034578,
+ "textureBytes": 2927174,
  "budget": {
   "name": "rough",
   "triangles": 25000,
@@ -244,23 +244,23 @@
   },
   {
    "path": "maps/floor_albedo.jpg",
-   "bytes": 91117,
-   "sha256": "c53019f55f2cd3babbd8757a99b2d7c0bd2c6354c07bc092c3b4043361054228"
+   "bytes": 58360,
+   "sha256": "02aca0ba8d54d3247a34a044f6d9628183f6e66ee769b281e8d991ab4d104217"
   },
   {
    "path": "maps/floor_normal.jpg",
-   "bytes": 314866,
-   "sha256": "9c1762dafcc40032ad601c243131f1e2c6087a8d1c6fa480907b26ae18cf64df"
+   "bytes": 91184,
+   "sha256": "f9b51f2dbed2df2a26db33acbb1e64f391cb3cd6a93ad72b586374b95c7311bc"
   },
   {
    "path": "maps/sand_albedo.jpg",
-   "bytes": 25806,
-   "sha256": "45fc06d050a8a497c584ccbb082d337c66652e13c8d1079cc46ceb830f5613ea"
+   "bytes": 13779,
+   "sha256": "9a2a136725873596139f0061d835704cf40fcd90ee494516bcccc7811449232e"
   },
   {
    "path": "maps/sand_normal.jpg",
-   "bytes": 89153,
-   "sha256": "7614d95320201b2bd9e05626daf39501b128aedcc98bd9e6ad439f83d87fc1f9"
+   "bytes": 27283,
+   "sha256": "dfbd012552bb43024791abf892a10969c096f62517f01d2d531d3c8e873c4789"
   },
   {
    "path": "maps/stone_albedo.jpg",
