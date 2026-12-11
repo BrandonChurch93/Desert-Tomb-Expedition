@@ -1,0 +1,47 @@
+{
+  "code": "2ff0ce5f9a269e361000c7739aa9a451a029a9c130479a2068d19753048eafb3",
+  "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "results": [
+    {
+      "name": "hands-ref-rough",
+      "tier": "rough",
+      "kind": "still",
+      "seconds": 21.37,
+      "drawCalls": 143,
+      "triangles": 911654,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-hands/hands-ref-rough.png"
+    },
+    {
+      "name": "hands-camp-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 10.96,
+      "drawCalls": 76,
+      "triangles": 148107,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-hands/hands-camp-rough.png"
+    },
+    {
+      "name": "hands-gallery-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 24,
+      "drawCalls": 221,
+      "triangles": 922780,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-hands/hands-gallery-rough.png"
+    },
+    {
+      "name": "hands-ref-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 59.38,
+      "drawCalls": 143,
+      "triangles": 911654,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-hands/hands-ref-film.png"
+    }
+  ],
+  "consoleErrors": []
+}
