@@ -179,20 +179,20 @@ float bDeckNoise(vec2 p) {
     envMapIntensity: 0,
   });
 
-  // Distressed antique Egyptian gold leaf recipe: warm burnished gold with dusty wear & bronze tarnish (S06):
+  // Burnished antique Egyptian temple gold leaf (luminous hammered gold for portal surround, sun disc & column shafts — S06):
   const hammeredGold = new THREE.MeshStandardMaterial({
     name: 'bridge_hammered_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.092,
-    color: 0xc8a964,
-    roughness: 0.44,
-    metalness: 0.84,
+    bumpScale: 0.085,
+    color: 0xe4c26a,
+    roughness: 0.33,
+    metalness: 0.88,
     envMap,
     envMapIntensity: 0,
   });
-  // World-space antique gold-leaf distressing, dusty wear & collar/plinth crevice tarnish (zero extra draw calls)
+  // World-space subtle collar/plinth crevice tarnish (zero procedural noise lookups, zero extra draw calls)
   hammeredGold.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vBridgeGoldWorldPos;')
@@ -201,53 +201,26 @@ float bDeckNoise(vec2 p) {
         '#include <worldpos_vertex>\nvBridgeGoldWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-varying vec3 vBridgeGoldWorldPos;
-float bGoldHash(vec3 p) {
-  p = fract(p * 0.3183099 + vec3(0.11, 0.17, 0.23));
-  p *= 17.0;
-  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
-float bGoldNoise(vec3 x) {
-  vec3 i = floor(x);
-  vec3 f = fract(x);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(mix(bGoldHash(i + vec3(0,0,0)), bGoldHash(i + vec3(1,0,0)), f.x),
-        mix(bGoldHash(i + vec3(0,1,0)), bGoldHash(i + vec3(1,1,0)), f.x), f.y),
-    mix(mix(bGoldHash(i + vec3(0,0,1)), bGoldHash(i + vec3(1,0,1)), f.x),
-        mix(bGoldHash(i + vec3(0,1,1)), bGoldHash(i + vec3(1,1,1)), f.x), f.y),
-    f.z
-  );
-}`,
-      )
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBridgeGoldWorldPos;')
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-  float bGoldMacro = bGoldNoise(vBridgeGoldWorldPos * 2.35);
-  float bGoldFine = bGoldNoise(vBridgeGoldWorldPos * 7.2);
-  float bGoldWear = smoothstep(0.44, 0.80, bGoldMacro * 0.58 + bGoldFine * 0.42);
-  // Crevice tarnish near painted column collars (y ~ -0.45..0.55 and -2.9..-1.85) & dusty plinth base (y < -3.0)
-  float bGoldUpperCollar = 1.0 - smoothstep(0.0, 0.55, abs(vBridgeGoldWorldPos.y - 0.15));
-  float bGoldLowerCollar = 1.0 - smoothstep(0.0, 0.45, abs(vBridgeGoldWorldPos.y + 1.85));
-  float bGoldBaseDust = 1.0 - smoothstep(-3.45, -2.85, vBridgeGoldWorldPos.y);
+  // Subtle crevice tarnish near painted column collars & dusty plinth base; keep portal surround & sun disc luminous
+  float bGoldUpperCollar = 1.0 - smoothstep(0.0, 0.42, abs(vBridgeGoldWorldPos.y - 0.15));
+  float bGoldLowerCollar = 1.0 - smoothstep(0.0, 0.38, abs(vBridgeGoldWorldPos.y + 1.85));
+  float bGoldBaseDust = 1.0 - smoothstep(-3.45, -2.95, vBridgeGoldWorldPos.y);
   float bGoldIsPillar = smoothstep(1.35, 1.75, abs(vBridgeGoldWorldPos.x));
-  float bGoldCrevice = clamp((bGoldUpperCollar * 0.55 + bGoldLowerCollar * 0.45 + bGoldBaseDust * 0.65) * bGoldIsPillar, 0.0, 1.0);
-  // Distressed antique bronze-ochre mottling + subtle tomb dust glaze
-  vec3 bGoldDustCol = vec3(0.46, 0.36, 0.22);
-  diffuseColor.rgb = mix(diffuseColor.rgb, bGoldDustCol, bGoldWear * 0.30 + bGoldBaseDust * 0.22 * bGoldIsPillar);
-  diffuseColor.rgb *= (0.82 + 0.24 * bGoldMacro) * (1.0 - bGoldCrevice * 0.34);`,
+  float bGoldCrevice = clamp((bGoldUpperCollar * 0.42 + bGoldLowerCollar * 0.36 + bGoldBaseDust * 0.50) * bGoldIsPillar, 0.0, 1.0);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.68, 0.52, 0.26), bGoldBaseDust * 0.16 * bGoldIsPillar);
+  diffuseColor.rgb *= (1.0 - bGoldCrevice * 0.24);`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-  float bGoldR = bGoldNoise(vBridgeGoldWorldPos * 2.1 + vec3(3.1, 1.7, 4.3));
-  roughnessFactor = clamp(roughnessFactor + smoothstep(0.38, 0.78, bGoldR) * 0.34 + (1.0 - smoothstep(-3.45, -2.85, vBridgeGoldWorldPos.y)) * 0.22, 0.22, 0.96);`,
+  roughnessFactor = clamp(roughnessFactor + (1.0 - smoothstep(-3.45, -2.95, vBridgeGoldWorldPos.y)) * 0.16 * bGoldIsPillar, 0.20, 0.78);`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v2';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v4';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
@@ -375,7 +348,7 @@ float bGoldNoise(vec3 x) {
     farWallStone.envMapIntensity = 0.05 * f;
     oilGutterStone.envMapIntensity = 0.04 * f;
     paintedPillar.envMapIntensity = 0.24 * f;
-    hammeredGold.envMapIntensity = 0.82 * f;
+    hammeredGold.envMapIntensity = 1.12 * f;
     bladeBronze.envMapIntensity = 1.15 * f;
     fireBowlBronze.envMapIntensity = 1.25 * f;
     forgedIron.envMapIntensity = 0.42 * f;
