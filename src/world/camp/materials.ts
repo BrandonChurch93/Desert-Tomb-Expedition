@@ -71,22 +71,39 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     const v = y / (skyH - 1); // 0 = bottom (-8m), 1 = top (+44m); canyon gap sees v ~ 0.25..0.55
     for (let x = 0; x < skyW; x++) {
       const u = x / (skyW - 1);
-      // Warm sunset peach-gold near horizon (v ~ 0.30) transitioning smoothly into rich dusty apricot-amber above
-      const horizon = Math.exp(-Math.pow((v - 0.28) / 0.24, 2));
-      const upperSky = Math.max(0, Math.min(1, (v - 0.35) / 0.55));
+      // Warm sunset peach-gold near horizon (v ~ 0.28) transitioning into cooler dusty rose-apricot & pale dusk-lilac above
+      const horizon = Math.exp(-Math.pow((v - 0.28) / 0.23, 2));
+      const upperSky = Math.max(0, Math.min(1, (v - 0.34) / 0.56));
       // Sun glow centered toward the upper-right notch of the camp view (S01 radiant sunset bloom)
       const dx = (u - 0.60) * 1.85;
       const dy = (v - 0.34) * 1.55;
       const d = Math.hypot(dx, dy);
       const sunCore = Math.exp(-d * d * 12.0);
-      const sunHalo = Math.exp(-d * 2.1) * 0.85;
-      const r = Math.min(255, Math.round(190 - upperSky * 22 + horizon * 46 + sunHalo * 62 + sunCore * 80));
-      const g = Math.min(255, Math.round(130 - upperSky * 24 + horizon * 50 + sunHalo * 68 + sunCore * 102));
-      const b = Math.min(255, Math.round(86 - upperSky * 16 + horizon * 36 + sunHalo * 54 + sunCore * 118));
+      const sunHalo = Math.exp(-d * 2.1) * 0.88;
+      // Subtle cool atmospheric haze in the upper-left / far canyon gap without flattening the warm sunset glow
+      const coolAwayFromSun = Math.max(0, Math.min(1, (d - 0.28) / 0.65));
+      let r = 188 - upperSky * 28 + horizon * 46 + sunHalo * 64 + sunCore * 80;
+      let g = 132 - upperSky * 18 + horizon * 48 + sunHalo * 68 + sunCore * 102;
+      let b = 96 - upperSky * 2 + coolAwayFromSun * upperSky * 26 + horizon * 34 + sunHalo * 52 + sunCore * 118;
+
+      // Soft far-horizon layered mesa silhouettes in cool dusty rose-lavender mist (visible through canyon gap)
+      const farRidgeH =
+        0.275 +
+        0.032 * Math.sin(u * Math.PI * 3.4 + 0.7) +
+        0.016 * Math.sin(u * Math.PI * 8.2 - 0.4) +
+        0.008 * Math.cos(u * Math.PI * 15.0);
+      const ridgeMask = Math.max(0, Math.min(1, (farRidgeH - v) / 0.022)) * (1 - sunCore * 0.92) * (1 - sunHalo * 0.45);
+      if (ridgeMask > 0.001) {
+        const ridgeWeight = ridgeMask * 0.28;
+        r = r * (1 - ridgeWeight) + 162 * ridgeWeight;
+        g = g * (1 - ridgeWeight) + 126 * ridgeWeight;
+        b = b * (1 - ridgeWeight) + 118 * ridgeWeight;
+      }
+
       const idx = (y * skyW + x) * 4;
-      skyRgba[idx] = r;
-      skyRgba[idx + 1] = g;
-      skyRgba[idx + 2] = b;
+      skyRgba[idx] = Math.max(0, Math.min(255, Math.round(r)));
+      skyRgba[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+      skyRgba[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
       skyRgba[idx + 3] = 255;
     }
   }
@@ -190,7 +207,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     metalness: 0.02,
     vertexColors: true,
   });
-  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v2';
+  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v3';
   cliffRock.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -214,72 +231,101 @@ vCampWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`,
 varying vec3 vCampWorldPos;
 varying vec3 vCampWorldNormal;
 
-float campHash31(vec3 p) {
-  p = fract(p * 0.1031);
-  p += dot(p, p.yzx + 33.33);
-  return fract((p.x + p.y) * p.z);
+float campRockHash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
 }
 
-float campNoise3(vec3 p) {
-  vec3 i = floor(p);
-  vec3 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  float n000 = campHash31(i + vec3(0.0, 0.0, 0.0));
-  float n100 = campHash31(i + vec3(1.0, 0.0, 0.0));
-  float n010 = campHash31(i + vec3(0.0, 1.0, 0.0));
-  float n110 = campHash31(i + vec3(1.0, 1.0, 0.0));
-  float n001 = campHash31(i + vec3(0.0, 0.0, 1.0));
-  float n101 = campHash31(i + vec3(1.0, 0.0, 1.0));
-  float n011 = campHash31(i + vec3(0.0, 1.0, 1.0));
-  float n111 = campHash31(i + vec3(1.0, 1.0, 1.0));
-  float nx00 = mix(n000, n100, f.x);
-  float nx10 = mix(n010, n110, f.x);
-  float nx01 = mix(n001, n101, f.x);
-  float nx11 = mix(n011, n111, f.x);
-  float nxy0 = mix(nx00, nx10, f.y);
-  float nxy1 = mix(nx01, nx11, f.y);
-  return mix(nxy0, nxy1, f.z);
+float campRockNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(campRockHash(i), campRockHash(i + vec2(1.0, 0.0)), u.x),
+    mix(campRockHash(i + vec2(0.0, 1.0)), campRockHash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
 }`,
       )
       .replace(
-        '#include <map_fragment>',
-        `#include <map_fragment>
-float rearMask =
-  smoothstep(32.5, 27.0, vCampWorldPos.z) *
-  smoothstep(-5.5, -1.5, vCampWorldPos.x) *
-  smoothstep(8.5, 4.5, vCampWorldPos.x) *
-  smoothstep(-0.05, -0.50, vCampWorldNormal.z);
-if (rearMask > 0.001) {
-  vec3 wp = vCampWorldPos;
-  // Multi-scale anisotropic world-space sedimentary sandstone bedding (matches Front warm-brown canyon walls, zero grid lines)
-  float macroWarp = (campNoise3(wp * vec3(0.16, 0.12, 0.16)) - 0.5) * 1.4
-                  + (campNoise3(wp * vec3(0.42, 0.30, 0.42)) - 0.5) * 0.42;
-  float yBed = wp.y + macroWarp + wp.x * 0.06;
+        '#include <tonemapping_fragment>',
+        `{
+  float wx = vCampWorldPos.x;
+  float wy = vCampWorldPos.y;
+  float wz = vCampWorldPos.z;
+  vec3 nrm = normalize(vCampWorldNormal);
 
-  // Anisotropic stretched horizontal rock layers (broad strata + mid ledges + fine sedimentary laminae)
-  float broadLayer = campNoise3(vec3(wp.x * 0.14, yBed * 1.15, wp.z * 0.14));
-  float midLayer = campNoise3(vec3(wp.x * 0.34, yBed * 3.4, wp.z * 0.34));
-  float fineLam = campNoise3(vec3(wp.x * 0.85, yBed * 9.5, wp.z * 0.85));
-  float strataMix = clamp(broadLayer * 0.48 + midLayer * 0.34 + fineLam * 0.18, 0.0, 1.0);
+  // 1) Canyon bend past z = 21.5 seen looking back from Tomb Front (front-back view):
+  //    Match quality3/front (18ac51bd) crisp 3-tier horizontal sedimentary strata & canyon-exit tone
+  float bendMask =
+    smoothstep(33.5, 27.5, wz) *
+    smoothstep(-6.5, -2.5, wx) *
+    smoothstep(9.0, 5.0, wx) *
+    smoothstep(-0.20, -0.55, nrm.z) *
+    smoothstep(32.0, 24.0, cameraPosition.z);
 
-  // Rich warm-brown desert sandstone palette (linear RGB, matched to Front canyon-mouth sandstone)
-  vec3 strataDark = vec3(0.26, 0.17, 0.12);
-  vec3 strataMid  = vec3(0.46, 0.33, 0.24);
-  vec3 strataWarm = vec3(0.64, 0.49, 0.37);
-  vec3 rockCol = strataMix < 0.5
-    ? mix(strataDark, strataMid, strataMix * 2.0)
-    : mix(strataMid, strataWarm, (strataMix - 0.5) * 2.0);
+  if (bendMask > 0.001) {
+    vec2 rp = vec2(wz + wx * 0.65, wy);
+    float bedY = wy + wz * 0.045 + wx * 0.025;
+    float nBeds = campRockNoise(vec2(rp.x * 0.34, bedY * 4.6));
+    float nLedge = campRockNoise(vec2(rp.x * 1.45 - nBeds * 0.45, (bedY + (nBeds - 0.5) * 0.34) * 8.4 + 4.2));
 
-  // Organic discontinuous bedding recesses & rocky weathering pockets (no thin uniform grid lines)
-  float ledgeMask = smoothstep(0.32, 0.12, midLayer) * smoothstep(0.28, 0.68, broadLayer);
-  float pocketNoise = campNoise3(vec3(wp.x * 1.4, yBed * 4.8, wp.z * 1.4));
-  float microGrit = (campNoise3(wp * 5.5) - 0.5) * 0.18 + (campNoise3(wp * 13.0) - 0.5) * 0.10;
-  float creviceShade = 1.0 - ledgeMask * 0.44 - smoothstep(0.28, 0.08, pocketNoise) * 0.28;
-  float baseOcclusion = smoothstep(-1.4, 2.6, wp.y);
+    float bedCycle = fract(bedY * 1.25 + nBeds * 0.52);
+    float bedSeam = smoothstep(0.14, 0.02, abs(bedCycle - 0.5));
+    float shelfA = smoothstep(0.28, 0.58, nBeds);
+    float shelfB = smoothstep(0.32, 0.64, nLedge);
+    float undercut = smoothstep(0.36, 0.14, nBeds) * 0.56 + smoothstep(0.30, 0.10, nLedge) * 0.24 + bedSeam * 0.44;
+    float shelfLip = smoothstep(0.46, 0.60, nBeds) * (1.0 - smoothstep(0.60, 0.76, nBeds))
+                   + smoothstep(0.48, 0.64, nLedge) * (1.0 - smoothstep(0.64, 0.80, nLedge)) * 0.55
+                   + smoothstep(0.18, 0.06, abs(bedCycle - 0.38)) * 0.42;
 
-  rockCol *= (0.72 + 0.28 * baseOcclusion) * creviceShade * (1.0 + microGrit);
-  diffuseColor.rgb = mix(diffuseColor.rgb, rockCol, rearMask);
-}`,
+    float rockH = shelfA * 0.50 + shelfB * 0.42 - undercut * 0.30;
+    float bumpSlope = clamp(dFdy(rockH) * 24.0 - dFdx(rockH) * sign(wx + 0.001) * 14.0, -0.90, 0.98);
+
+    vec3 umberBed = vec3(0.40, 0.31, 0.28);
+    vec3 sandstoneBed = vec3(0.76, 0.60, 0.47);
+    vec3 ochreBed = vec3(1.02, 0.84, 0.64);
+    vec3 strataHue = mix(umberBed, sandstoneBed, shelfA);
+    strataHue = mix(strataHue, ochreBed, shelfB * (0.42 + shelfA * 0.58));
+
+    float creviceAO = 1.0 - min(0.72, undercut * 0.56);
+    float ledgeLight = clamp(0.44 + nrm.y * 0.40 - nrm.z * 0.24 + bumpSlope * 0.92 + shelfLip * 0.50, 0.06, 1.65);
+    float gritMod = 0.86 + ((nLedge * 0.65 + nBeds * 0.35) - 0.5) * 0.30;
+    float detailMod = clamp((0.34 + ledgeLight * 0.72) * creviceAO * gritMod, 0.10, 1.78);
+
+    // Match Front's canyon-exit rock base & warm sunset bounce (18ac51bd exitGlow tier)
+    float heightSun = smoothstep(-1.2, 7.5, wy);
+    float exitFace = clamp(max(0.0, -nrm.z) * 0.72 + max(0.0, nrm.y) * 0.28, 0.0, 1.0);
+    float rimLight = clamp(0.18 + heightSun * 0.44 + exitFace * 0.32, 0.0, 1.0);
+    float lipCatch = clamp(shelfLip * 0.72 + max(0.0, bumpSlope) * 0.40, 0.0, 1.0);
+    vec3 baseRock = vec3(0.50, 0.38, 0.29);
+    vec3 shadowTone = vec3(0.095, 0.068, 0.058);
+    vec3 bounceTone = vec3(0.56, 0.35, 0.21);
+    vec3 rimHighlight = vec3(1.16, 0.84, 0.56) * (rimLight * rimLight + 0.05) * (0.22 + lipCatch * 0.74);
+    vec3 bendCol = baseRock * strataHue * (mix(shadowTone, bounceTone, rimLight) + rimHighlight * 0.44) * detailMod;
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, bendCol, bendMask);
+  }
+
+  // 2) Camp-side atmospheric depth on far cliffs & deeper canyon layers:
+  //    Preserve rich near mouth cliffs; step farther cliff layers cooler & lighter without flattening sunset glow
+  float campSide = (1.0 - bendMask) * smoothstep(26.0, 38.0, cameraPosition.z);
+  if (campSide > 0.001) {
+    float camDist = length(cameraPosition - vCampWorldPos);
+    float nearMouthSoft = smoothstep(35.0, 46.0, camDist) * 0.08;
+    float farLayer = smoothstep(39.0, 52.0, camDist) * 0.18;
+    float deepGorge = smoothstep(28.5, 19.0, wz) * smoothstep(25.0, 36.0, camDist) * 0.30;
+    float upperLift = smoothstep(5.0, 14.5, wy) * smoothstep(34.0, 45.0, camDist) * 0.07;
+    float atmoAmt = clamp(nearMouthSoft + farLayer + deepGorge + upperLift, 0.0, 0.32) * campSide;
+    // Cooler dusty rose-lavender mist in linear RGB; keep warm golden-apricot sunset glow toward upper-right
+    float sunGlowZone = smoothstep(10.0, 26.0, wx) * smoothstep(3.0, 12.0, wy);
+    vec3 coolMist = vec3(0.24, 0.185, 0.205);
+    vec3 warmSunMist = vec3(0.46, 0.30, 0.18);
+    vec3 atmoCol = mix(coolMist, warmSunMist, sunGlowZone * 0.80);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, atmoCol, atmoAmt);
+  }
+}
+#include <tonemapping_fragment>`,
       );
   };
 
