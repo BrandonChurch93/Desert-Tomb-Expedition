@@ -536,6 +536,96 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
   };
 }
 
+/** Dedicated wrist-cuff hem band texture (u wraps circumference, v=0 wrist lip -> v=1 under sleeve): rolled hem thickness + double top-stitch line. */
+export function createCanvasCuffHemTextures(seed: number, size = 256): PbrTextureSet {
+  const salt = hashInts(seed, hashString('hands.cuff.hem.t22'));
+  const gDust = coarseGrid(seed, salt, 6);
+  const gGrime = coarseGrid(seed, salt ^ 0x2b71, 10);
+  const gSlub = coarseGrid(seed, salt ^ 0x41c3, 18);
+  const gFib = coarseGrid(seed, salt ^ 0x73e9, 24);
+  const albedo = new Uint8Array(size * size * 4);
+  const rough = new Uint8Array(size * size * 4);
+  const height = new Float32Array(size * size);
+
+  const smooth = (e0: number, e1: number, x: number): number => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  for (let y = 0; y < size; y++) {
+    const v = y / (size - 1);
+    // Rolled hem lip ridge at v ~ 0.08..0.24, stitch groove at v ~ 0.28..0.38
+    const lipCrease = smooth(0.0, 0.08, v) * (1 - smooth(0.08, 0.16, v));
+    const hemRidge = smooth(0.06, 0.16, v) * (1 - smooth(0.20, 0.30, v));
+    const hemStepDown = smooth(0.24, 0.30, v) * (1 - smooth(0.30, 0.36, v));
+    // Two parallel top-stitch rows right behind the folded hem edge
+    const stitchRow1 = Math.exp(-Math.pow((v - 0.275) / 0.011, 2));
+    const stitchRow2 = Math.exp(-Math.pow((v - 0.345) / 0.011, 2));
+    const stitchRow = Math.max(stitchRow1, stitchRow2);
+    // Slight cuff-edge wear & overlap shadow under the main sleeve
+    const edgeWear = smooth(0.08, 0.15, v) * (1 - smooth(0.18, 0.28, v));
+    const innerLipDark = 1 - smooth(0.0, 0.09, v);
+    const sleeveOverlapDark = smooth(0.72, 0.98, v);
+
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      // Match canvas sleeve weave frequency (u repeats 4x across circumference)
+      const uWeave = (u * 4.0) % 1.0;
+      const vWeave = (v * 1.5) % 1.0;
+      const dust = sampleGrid(gDust, 6, uWeave, vWeave);
+      const grime = sampleGrid(gGrime, 10, uWeave, vWeave);
+      const slub = sampleGrid(gSlub, 18, uWeave, vWeave);
+      const streak = sampleGrid(gFib, 24, (uWeave + 0.37) % 1, vWeave);
+      const grit = pixelHash(x, y, salt ^ 0x55a1);
+      const twill = 0.5 + 0.5 * Math.sin((uWeave * 36.0 + vWeave * 36.0) * Math.PI * 2.0 + slub * 1.1);
+      const crossFiber = 0.5 + 0.5 * Math.sin((uWeave * 36.0 - vWeave * 12.0) * Math.PI * 2.0 + streak * 0.9);
+      const weaveMicro = twill * 0.58 + crossFiber * 0.42;
+      const clothGrain = slub * 0.30 + streak * 0.24 + weaveMicro * 0.30 + grit * 0.16;
+
+      // Dashed linen thread stitches (~34 stitches around the wrist circumference)
+      const stPhase = (u * 34.0) % 1.0;
+      const stDash = smooth(0.10, 0.24, stPhase) * (1 - smooth(0.72, 0.86, stPhase));
+      const stitchThread = stitchRow * stDash;
+      const stitchHole = stitchRow * (1 - stDash);
+
+      const hBase = 0.42 + clothGrain * 0.26 + dust * 0.06 + grit * 0.04;
+      const h = hBase + hemRidge * 0.26 - hemStepDown * 0.14 - lipCrease * 0.10 + stitchThread * 0.22 - stitchHole * 0.12;
+      height[y * size + x] = Math.max(0, Math.min(1, h));
+
+      const shade =
+        (1 - 0.36 * innerLipDark) *
+        (1 - 0.18 * hemStepDown) *
+        (1 - 0.26 * sleeveOverlapDark) *
+        (1 - 0.28 * stitchHole) *
+        (1 + 0.10 * edgeWear);
+      const k = (0.64 + 0.19 * clothGrain + 0.11 * dust - 0.10 * grime) * shade;
+      const dustLift = Math.max(0, dust - 0.44) * 24.0;
+      const rBase = 164 * k + dustLift * 0.94;
+      const gBase = 162 * k + dustLift * 0.96;
+      const bBase = 148 * k + dustLift * 0.92;
+
+      // Sun-bleached tan-ecru linen thread for the double stitch line (readable at 960px without caricature)
+      const stMix = Math.min(1, stitchThread * 0.85);
+      const o = (y * size + x) * 4;
+      albedo[o] = clampByte(rBase * (1 - stMix) + 216 * stMix);
+      albedo[o + 1] = clampByte(gBase * (1 - stMix) + 196 * stMix);
+      albedo[o + 2] = clampByte(bBase * (1 - stMix) + 158 * stMix);
+      albedo[o + 3] = 255;
+
+      const rVal = clampByte((0.91 + (1 - clothGrain) * 0.06 + grime * 0.03 - stMix * 0.08) * 255);
+      rough[o] = rVal;
+      rough[o + 1] = rVal;
+      rough[o + 2] = rVal;
+      rough[o + 3] = 255;
+    }
+  }
+  return {
+    map: makeDataTexture(albedo, size, size, true, true),
+    normalMap: heightToNormalMap(height, size, 1.85),
+    roughnessMap: makeDataTexture(rough, size, size, false, true),
+  };
+}
+
 /** Soft luminous leaning torch flame texture (256x256, white-yellow root, warm orange tips, ZERO hard edge, ZERO red rim, T-A DS T1). */
 export function createFlameTexture(size = 256, seed = 20261202): THREE.DataTexture {
   const salt = hashInts(seed >>> 0, hashString('hands.flame.r3'));

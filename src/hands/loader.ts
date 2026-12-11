@@ -7,7 +7,7 @@ import { isPartStandIn } from '../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { HandGripPose, HandSide } from './models';
 import { HANDS_UNDER_BASKET_SHARE, NEAR_LIGHT_KNEE_CEILING, applyNearLightKnee } from './nearLightKnee';
-import { createCanvasCuffTextures } from './textures';
+import { createCanvasCuffHemTextures, createCanvasCuffTextures } from './textures';
 import { fitExplorerSleeve } from './sleeve';
 
 export const HANDS_ASSETS_BASE_URL = '/assets/hands';
@@ -186,23 +186,38 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       });
       applyNearLightKnee(canvasCuffMaterial, 0.34, 0.36, 'hand', 0.78);
 
-      // Stitched wrist cuff hem band (slightly lighter sun-faded khaki-linen edge)
-      const leatherCuffMaterial = new THREE.MeshPhysicalMaterial({
+      // Stitched wrist cuff hem band (dedicated rolled-hem & double-stitch canvas texture, seamless with sleeve)
+      // Use MeshStandardMaterial + 128x128 albedo/normal (scalar roughness) to avoid extra physical-shader cost on SwiftShader
+      const hemTex = createCanvasCuffHemTextures(20261205, 128);
+      for (const t of [hemTex.map, hemTex.normalMap]) {
+        if (t) {
+          t.wrapS = THREE.RepeatWrapping;
+          t.wrapT = THREE.ClampToEdgeWrapping;
+          t.repeat.set(1, 1);
+          t.generateMipmaps = true;
+          t.minFilter = THREE.LinearMipmapLinearFilter;
+          t.magFilter = THREE.LinearFilter;
+          t.anisotropy = 2;
+          t.needsUpdate = true;
+        }
+      }
+      hemTex.roughnessMap?.dispose();
+      const leatherCuffMaterial = new THREE.MeshStandardMaterial({
         name: 'explorer_cuff_leather_pbr',
-        color: new THREE.Color('#b4a078'),
-        map: canvasTex.map,
-        normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(0.75, 0.75),
-        roughnessMap: canvasTex.roughnessMap,
-        roughness: 0.94,
+        color: new THREE.Color('#a49b82'),
+        map: hemTex.map,
+        normalMap: hemTex.normalMap,
+        normalScale: new THREE.Vector2(1.38, 1.38),
+        roughness: 0.93,
         metalness: 0.0,
-        specularIntensity: 0.06,
-        envMapIntensity: 0.24,
+        envMapIntensity: 0.25,
+        vertexColors: true,
       });
-      applyNearLightKnee(leatherCuffMaterial, 0.26, 0.34, 'hand', 0.78);
+      applyNearLightKnee(leatherCuffMaterial, 0.34, 0.36, 'hand', 0.78);
 
       const extraTextures: THREE.Texture[] = [
         canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap,
+        hemTex.map, hemTex.normalMap,
       ].filter((t): t is THREE.DataTexture => Boolean(t));
 
       return { material, canvasCuffMaterial, leatherCuffMaterial, textures: [albedo, normal, orm, ...extraTextures] };
@@ -264,6 +279,39 @@ function smoothSkinNormals(geometry: THREE.BufferGeometry, passes = 2, blend = 0
   nAttr.needsUpdate = true;
 }
 
+function shapeWristCuffHem(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  if (!pos) return;
+  // Compute cuff centerline in XY so radial hem-thickness bulge expands evenly around the wrist
+  let cx = 0, cy = 0;
+  for (let i = 0; i < pos.count; i++) {
+    cx += pos.getX(i);
+    cy += pos.getY(i);
+  }
+  cx /= pos.count;
+  cy /= pos.count;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i) - cx;
+    const y = pos.getY(i) - cy;
+    const z = pos.getZ(i);
+    const r = Math.hypot(x, y);
+    if (r < 1e-4) continue;
+    // Physical folded-hem thickness lip peaking at z = 0.028..0.040 m (+2.4 mm), tucking back cleanly at the stitch groove
+    const tIn = Math.max(0, Math.min(1, (z - 0.020) / 0.009));
+    const tOut = 1 - Math.max(0, Math.min(1, (z - 0.036) / 0.016));
+    const sIn = tIn * tIn * (3 - 2 * tIn);
+    const sOut = tOut * tOut * (3 - 2 * tOut);
+    const bulge = 0.0024 * sIn * sOut;
+    // Subtle tuck-in at the very front inner edge (z = 0.020..0.024 m) so the hem reads as thick folded cloth
+    const tuck = 0.0014 * (1 - Math.max(0, Math.min(1, (z - 0.020) / 0.005)));
+    const nr = r + bulge - tuck;
+    const scale = nr / r;
+    pos.setXY(i, cx + x * scale, cy + y * scale);
+  }
+  pos.needsUpdate = true;
+  geometry.computeVertexNormals();
+}
+
 function applyWristCuffOcclusion(
   geometry: THREE.BufferGeometry,
   kind: 'skin' | 'cuff_opening' | 'cuff_sleeve',
@@ -276,26 +324,29 @@ function applyWristCuffOcclusion(
     const z = pos.getZ(i);
     let r = 1.0, g = 1.0, b = 1.0;
     if (kind === 'skin') {
-      // Deep warm contact shadow as the wrist tucks into the cloth cuff opening (z = 0.004..0.036 m)
-      const t = Math.max(0, Math.min(1, (z - 0.004) / 0.032));
+      // Soft warm contact shadow cast by the folded cuff hem onto the bare wrist skin (z = -0.014..0.034 m)
+      const t = Math.max(0, Math.min(1, (z + 0.014) / 0.048));
       const s = t * t * (3 - 2 * t);
-      r = 1.0 - 0.64 * s;
-      g = 1.0 - 0.69 * s;
-      b = 1.0 - 0.72 * s;
+      r = 1.0 - 0.68 * s;
+      g = 1.0 - 0.74 * s;
+      b = 1.0 - 0.78 * s;
     } else if (kind === 'cuff_opening') {
-      // Recessed interior lip shadow right at the front cuff opening edge (z = 0.020..0.031 m)
-      const t = Math.max(0, Math.min(1, (0.031 - z) / 0.011));
-      const s = t * t * (3 - 2 * t);
-      r = 1.0 - 0.40 * s;
-      g = 1.0 - 0.44 * s;
-      b = 1.0 - 0.48 * s;
+      // Recessed interior lip shadow right at the front cuff opening edge (z = 0.020..0.030 m) + rear overlap tuck
+      const tFront = Math.max(0, Math.min(1, (0.030 - z) / 0.010));
+      const sFront = tFront * tFront * (3 - 2 * tFront);
+      const tBack = Math.max(0, Math.min(1, (z - 0.078) / 0.024));
+      const sBack = tBack * tBack * (3 - 2 * tBack);
+      const s = Math.min(1, sFront * 0.56 + sBack * 0.26);
+      r = 1.0 - 0.88 * s;
+      g = 1.0 - 0.94 * s;
+      b = 1.0 - 1.00 * s;
     } else {
-      // Subtle overlap crease shadow where the main sleeve meets the wrist cuff (z = 0.080..0.090 m)
-      const t = Math.max(0, Math.min(1, (0.090 - z) / 0.010));
+      // Subtle overlap crease shadow where the main sleeve drapes over the wrist cuff (z = 0.080..0.094 m)
+      const t = Math.max(0, Math.min(1, (0.094 - z) / 0.014));
       const s = t * t * (3 - 2 * t);
-      r = 1.0 - 0.18 * s;
-      g = 1.0 - 0.21 * s;
-      b = 1.0 - 0.24 * s;
+      r = 1.0 - 0.24 * s;
+      g = 1.0 - 0.27 * s;
+      b = 1.0 - 0.30 * s;
     }
     colors[i * 3] = r;
     colors[i * 3 + 1] = g;
@@ -339,13 +390,14 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
     }
     if (obj instanceof THREE.Mesh) {
       if (obj.name === `explorer_cuff_canvas_${side}`) fitExplorerSleeve(obj.geometry);
-      if (obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather')) {
-        // Both sleeve and wrist hem cuff use the same worn khaki/dull-olive canvas cloth (R18 item 2)
+      if (obj.name.includes('cuff_leather')) {
+        // Q3 Trial 22: rolled hem thickness lip + stitched hem texture on the wrist cuff opening
+        shapeWristCuffHem(obj.geometry);
+        obj.material = pbr.leatherCuffMaterial;
+        applyWristCuffOcclusion(obj.geometry, 'cuff_opening');
+      } else if (obj.name.includes('cuff_canvas')) {
         obj.material = pbr.canvasCuffMaterial;
-        applyWristCuffOcclusion(
-          obj.geometry,
-          obj.name.includes('cuff_leather') ? 'cuff_opening' : 'cuff_sleeve',
-        );
+        applyWristCuffOcclusion(obj.geometry, 'cuff_sleeve');
       } else {
         obj.material = pbr.material;
         smoothSkinNormals(obj.geometry, 2, 0.45);
