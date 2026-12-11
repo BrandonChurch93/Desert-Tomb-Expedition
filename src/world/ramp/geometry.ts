@@ -500,8 +500,37 @@ export function buildRampGeometry(
     matrix: makeTransform(bx, by - 0.12, bz, Math.PI / 2 + RAMP_TILT_X_RAD),
   });
 
-  // Glowing ember bed inside brazier bowl
-  const emberGeom = new THREE.CylinderGeometry(0.2, 0.15, 0.06, cfg.radialSegments);
+  // Sculpted 3D mounded charcoal & ember bed inside brazier bowl (replaces flat orange circle)
+  const emberParts: GeometryPart[] = [
+    {
+      geometry: new THREE.CylinderGeometry(0.165, 0.145, 0.032, cfg.radialSegments),
+      matrix: makeTransform(0, -0.016, 0),
+    },
+  ];
+  for (let c = 0; c < 11; c++) {
+    const ang = (c / 11) * Math.PI * 2 + (c % 3) * 0.41;
+    const rad = c === 0 ? 0.0 : c < 5 ? 0.062 : 0.118;
+    const hOff = c === 0 ? 0.022 : c < 5 ? 0.016 : 0.004;
+    const sx = 0.044 + (c % 3) * 0.011;
+    const sy = 0.024 + (c % 2) * 0.01;
+    const sz = 0.038 + ((c + 1) % 3) * 0.01;
+    emberParts.push({
+      geometry: new THREE.DodecahedronGeometry(1, 0),
+      matrix: makeTransform(
+        Math.cos(ang) * rad,
+        hOff,
+        Math.sin(ang) * rad,
+        c * 0.7,
+        ang,
+        c * 0.5,
+        sx,
+        sy,
+        sz,
+      ),
+    });
+  }
+  const emberGeom = mergeGeometryParts(emberParts);
+  for (const p of emberParts) p.geometry.dispose();
   disposables.push(emberGeom);
   const emberMesh = tagMesh(
     new THREE.Mesh(emberGeom, materials.emberBed),
@@ -510,7 +539,7 @@ export function buildRampGeometry(
   );
   emberMesh.position.set(
     RAMP_BRAZIER.firePoint[0],
-    RAMP_BRAZIER.firePoint[1] - 0.05,
+    RAMP_BRAZIER.firePoint[1] - 0.095,
     RAMP_BRAZIER.firePoint[2],
   );
   emberMesh.rotation.order = 'YXZ';
