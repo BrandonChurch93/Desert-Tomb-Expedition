@@ -320,6 +320,8 @@ export class Engine {
   private deferredWarmupAreaIds: Array<Parameters<BlockoutScene['areas']['get']>[0]> = [];
   private warmupScheduled = false;
   private warmupTimer: ReturnType<typeof setTimeout> | null = null;
+  private warmupEnabled = true;
+  private warmupInvocationCount = 0;
   private carriedTorchLight: THREE.PointLight | null = null;
   private carriedTorchActive = false;
   private readonly desktopEncounter = new DesktopEncounter();
@@ -408,12 +410,9 @@ export class Engine {
     const initH = fillWindow && container.clientHeight >= 16 ? container.clientHeight : this.format.height;
     this.setFormat(initW, initH, this.format.fps);
     this.reset();
-    this.deferredWarmupAreaIds = [];
-    this.warmupScheduled = false;
-    if (this.warmupTimer !== null) {
-      clearTimeout(this.warmupTimer);
-      this.warmupTimer = null;
-    }
+    this.cancelBackgroundWarmup();
+    const search = typeof globalThis.location?.search === 'string' ? globalThis.location.search : '';
+    this.warmupEnabled = !new URLSearchParams(search).has('warmup') || new URLSearchParams(search).get('warmup') !== 'off';
     if (this.blockout && this.mode === 'live') {
       this.placeBlockoutCamera();
       this.camera.updateMatrixWorld(true);
@@ -443,18 +442,50 @@ export class Engine {
     return this.deferredWarmupAreaIds.length;
   }
 
+  /** Number of background room warm-up compilations invoked in this Engine instance. */
+  warmupInvocations(): number {
+    return this.warmupInvocationCount;
+  }
+
+  /** Cancel any pending background room warm-up timer and clear the warm-up queue. */
+  cancelBackgroundWarmup(): void {
+    if (this.warmupTimer !== null) {
+      clearTimeout(this.warmupTimer);
+      this.warmupTimer = null;
+    }
+    this.deferredWarmupAreaIds = [];
+    this.warmupScheduled = false;
+  }
+
+  /** Release timers and renderer resources when tearing down an Engine instance. */
+  dispose(): void {
+    this.cancelBackgroundWarmup();
+    this.renderer?.dispose();
+  }
+
+  private triggerBackgroundWarmupIfNeeded(): void {
+    if (this.mode === 'live' && this.warmupEnabled && !this.warmupScheduled && this.deferredWarmupAreaIds.length > 0) {
+      this.warmupScheduled = true;
+      this.scheduleBackgroundWarmup(120);
+    }
+  }
+
   private scheduleBackgroundWarmup(delayMs: number): void {
-    if (this.deferredWarmupAreaIds.length === 0 || !this.blockout) return;
+    if (this.mode !== 'live' || !this.warmupEnabled || this.deferredWarmupAreaIds.length === 0 || !this.blockout) return;
     this.warmupTimer = setTimeout(() => {
       this.warmupTimer = null;
+      if (this.mode !== 'live' || !this.warmupEnabled) {
+        this.cancelBackgroundWarmup();
+        return;
+      }
       const areaId = this.deferredWarmupAreaIds.shift();
       if (!areaId || !this.blockout || !this.renderer) return;
       const area = this.blockout.areas.get(areaId);
-      if (area) {
-        const prevVisible = area.group.visible;
+      if (area && !area.group.visible) {
         area.group.visible = true;
+        this.warmupInvocationCount += 1;
         this.renderer.compile(area.group, this.camera, this.scene);
-        area.group.visible = prevVisible;
+        area.group.visible = false;
       }
       if (this.deferredWarmupAreaIds.length > 0) {
         this.scheduleBackgroundWarmup(60);
@@ -845,10 +876,7 @@ export class Engine {
     handsPair.root.updateMatrixWorld(true);
 
     this.renderer.render(this.scene, this.camera);
-    if (this.mode === 'live' && !this.warmupScheduled && this.deferredWarmupAreaIds.length > 0) {
-      this.warmupScheduled = true;
-      this.scheduleBackgroundWarmup(120);
-    }
+    this.triggerBackgroundWarmupIfNeeded();
     if (this.sessionPace) {
       // The middle of the eye views as they were drawn, in the world: what the wearer's eye is carried by.
       const xr: any = this.renderer.xr;
@@ -2082,6 +2110,8 @@ export class Engine {
         }
       }, true, read);
     }
+
+    this.triggerBackgroundWarmupIfNeeded();
 
     const time = this.walkSim ? this.walkSim.state.tick : 0;
     this.lastPixels = pixels;
