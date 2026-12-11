@@ -5,7 +5,7 @@ Updated: Dec 11, 2026, 6:19 AM MT (MEASURED from `quality3/judging` commits).
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
 | Blade Bridge | `quality3/bridge` | `799457e6` | **9.3** | +0.18% PASS (5-leg 30d, 206 dc) | `judging/q3/sheets/bridge-799457e6-sheet.jpg` |
-| 2 | Entry Ramp (`ramp`) | **9.0** | 5.0 | `ab79b1c8` | 6:19 AM | Polish toward 9.5: chipped flaking mural plaster/ochre aging; brighter sun-shaft rays & pressure-plate hotspot; fire-lit brazier bronze rim (-0.17% PASS) |
+| 1 | Entry Ramp (`ramp`) | `97892efd` | **9.5 PROVISIONAL** (last PASS 9.4 @ `eb6d3146`) | `+2.69%` (5-leg 30d) | FAIL (win-back) |
 | 3 | Hands (`hands`) | **8.5** | 6.0 | `3bf9a9b0` | 5:55 AM | Polish toward 9.0: left cuff-seam bright patch; smoother pry-bar hook outer curve; subtle warm torch bounce on right hand (-1.25% PASS) |
 | Dig Camp | `quality3/camp` | `cbd02cd6` | **9.3** | -1.26% PASS | `judging/q3/sheets/camp-cbd02cd6-sheet.jpg` |
 | Gallery Kings | `quality3/kings` | `5412a213` | **9.1** | -0.15% PASS (30d) | `judging/q3/sheets/kings-5412a213-sheet.jpg` |
