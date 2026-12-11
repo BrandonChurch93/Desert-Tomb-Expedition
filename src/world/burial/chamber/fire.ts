@@ -170,34 +170,39 @@ const SMOKE_VEIL_FRAG = /* glsl */ `
   void main() {
     vec2 c = (vUv - 0.5) * 2.0;
     // Arched vault-following falloff reaching 0.0 well inside all borders -> zero visible card edge
-    float archTop = 0.94 - 0.28 * c.x * c.x;
-    float ex = 1.0 - smoothstep(0.24, 0.95, abs(c.x));
-    float ey = smoothstep(0.03, 0.26, vUv.y) * (1.0 - smoothstep(0.46, archTop, vUv.y));
+    float archTop = 0.97 - 0.22 * c.x * c.x;
+    float ex = 1.0 - smoothstep(0.50, 0.97, abs(c.x));
+    float ey = smoothstep(0.02, 0.24, vUv.y) * (1.0 - smoothstep(0.60, archTop, vUv.y));
     float fall = ex * ey;
     if (fall < 0.008) discard;
 
     float t = uPhase * 0.12;
-    float px = vUv.x * 4.2;
-    float py = vUv.y * 2.8 - t * 0.28;
-    // Broad, silky low-frequency rising smoke veil (no localized puffs, fast 4-trig evaluation, S10)
-    float n1 = sin(px * 1.4 + cos(py * 1.6 + 0.6)) * cos(py * 1.2 - sin(px * 0.85));
-    float n2 = sin(px * 2.7 - py * 2.1 + t * 0.35) * 0.45;
-    float billow = smoothstep(-0.42, 0.95, 0.34 + 0.50 * n1 + 0.34 * n2);
+    float px = vUv.x * 6.8;
+    float py = vUv.y * 4.4 - t * 0.30;
+    // Wispy, turbulent rising fire-smoke tendrils (domain-warped 5-trig evaluation, S10)
+    float wX = sin(py * 1.9 + px * 0.8) * 0.75;
+    float wY = cos(px * 2.1 - py * 1.1) * 0.65;
+    float n1 = sin((px + wX) * 1.45 + cos((py + wY) * 1.65)) * cos((py - wX) * 1.30);
+    float n2 = sin((px - wY) * 3.10 - (py + wX) * 2.45 + t * 0.35) * 0.42;
+    float n3 = cos(px * 5.6 + py * 3.9 - t * 0.50) * 0.22;
+    float billow = 0.26 + 0.74 * smoothstep(-0.58, 1.08, 0.28 + 0.44 * n1 + 0.30 * n2 + n3);
 
-    // Warm fire-lit amber haze over the upper gold wall -> cool smoky twilight mist in the starry vault (S10)
-    float upper = smoothstep(0.24, 0.68, vUv.y);
-    float centerMist = (1.0 - smoothstep(0.0, 0.88, abs(c.x))) * smoothstep(0.38, 0.90, vUv.y);
-    vec3 warmHaze = vec3(0.38, 0.20, 0.09);
-    vec3 coolVeil = vec3(0.20, 0.24, 0.33);
-    vec3 softMist = vec3(0.30, 0.35, 0.44);
+    // Warm fire-lit amber smoke plumes rising from the back trough -> luminous silver-blue mist in the starry vault (S10)
+    float upper = smoothstep(0.34, 0.74, vUv.y);
+    float centerMist = (1.0 - smoothstep(0.0, 0.86, abs(c.x))) * smoothstep(0.44, 0.92, vUv.y);
+    float flankPlume = smoothstep(0.14, 0.60, abs(c.x)) * (1.0 - smoothstep(0.40, 0.78, vUv.y));
+    vec3 warmHaze = vec3(0.46, 0.23, 0.095);
+    vec3 coolVeil = vec3(0.22, 0.27, 0.38);
+    vec3 softMist = vec3(0.34, 0.39, 0.50);
     vec3 col = mix(warmHaze, coolVeil, upper);
-    col = mix(col, softMist, centerMist * 0.38);
+    col = mix(col, softMist, centerMist * 0.44);
 
-    // Subtle clearing over the central winged sun disk so it stays crisp
-    float sunClear = 1.0 - 0.28 * (1.0 - smoothstep(0.0, 0.34, abs(c.x))) * (1.0 - smoothstep(0.20, 0.56, vUv.y));
-    float alpha = fall * billow * uStrength * sunClear * (0.82 + 0.20 * centerMist);
+    // Keep the central winged sun disk crisp while letting warm wispy plumes rise on both flanks
+    float sunClear = 1.0 - 0.56 * (1.0 - smoothstep(0.0, 0.34, abs(c.x))) * (1.0 - smoothstep(0.24, 0.58, vUv.y));
+    float density = 0.74 + 0.38 * flankPlume + 0.34 * centerMist;
+    float alpha = fall * billow * uStrength * sunClear * density;
     if (alpha < 0.008) discard;
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.21));
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.24));
   }
 `;
 
@@ -330,13 +335,13 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
   }
 
   // Broad, soft translucent rising smoke veil softening the upper back wall and barrel vault (S10)
-  const veilGeometry = new THREE.PlaneGeometry(4.9, 2.05);
+  const veilGeometry = new THREE.PlaneGeometry(6.0, 2.85);
   const veilMat = new THREE.ShaderMaterial({
     vertexShader: HAZE_VERT,
     fragmentShader: SMOKE_VEIL_FRAG,
     uniforms: {
       uPhase: { value: 0 },
-      uStrength: { value: 0.26 },
+      uStrength: { value: 0.30 },
     },
     transparent: true,
     depthWrite: false,
@@ -345,7 +350,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
   const veilMaterials: THREE.ShaderMaterial[] = [veilMat];
   const veilMesh = new THREE.Mesh(veilGeometry, veilMat);
   veilMesh.name = 'burial_chamber_smoke_veil';
-  veilMesh.position.set(0, -0.66, -111.76);
+  veilMesh.position.set(0, -0.82, -111.74);
   veilMesh.renderOrder = 5;
   veilMesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
   group.add(veilMesh);
