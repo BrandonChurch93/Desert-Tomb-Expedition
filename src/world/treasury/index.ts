@@ -379,18 +379,22 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               // Preserve lapis blue pigment while cooling warm orange torch spill on limestone walls (division-free)
               float isBlue = step(outgoingLight.r * 0.82, outgoingLight.b);
               outgoingLight = mix(outgoingLight, vec3(luma * 0.94, luma * 0.92, luma * 0.93), onOuterWall * 0.62 * (1.0 - 0.88 * isBlue));
-              // Chiseled relief bevel along carved hieroglyphs & ashlar seams (2-op screen-space derivative)
-              float _chisel = clamp((-dFdx(luma) * 1.65 - dFdy(luma) * 1.25) * 4.4, -0.32, 0.34);
-              outgoingLight *= (1.0 + _chisel * onOuterWall);
+              // Chiseled relief bevel along carved hieroglyphs & ashlar seams (skip on deep-shadow back wall where luma < 0.02)
+              float _chisel = 0.0;
+              if (depthMul > 0.22) {
+                _chisel = clamp((-dFdx(luma) * 1.65 - dFdy(luma) * 1.25) * 4.4, -0.32, 0.34);
+                outgoingLight *= (1.0 + _chisel * onOuterWall);
+              }
               // Subtle warm dusty atmospheric lift behind hero chest & upper-right wall so carved hieroglyphs & silhouette separate from black (SR2 05)
               if (vTExtra.z > 9.40 && vTExtra.w > -41.40) {
-                float _wy = -3.50 + vTMasks.w * 2.60;
-                float _eMask = clamp((vTExtra.z - 11.15) * 4.0, 0.0, 1.0);
-                vec2 _bd = vec2((vTExtra.w + 39.96) * 0.56, (_wy + 2.20) * 0.72);
-                float _chestRim = _eMask * (1.0 - clamp(dot(_bd, _bd), 0.0, 1.0));
+                float _chestRim = 0.0;
+                if (vTExtra.z > 11.15) {
+                  float _wy = -3.50 + vTMasks.w * 2.60;
+                  vec2 _bd = vec2((vTExtra.w + 39.96) * 0.56, (_wy + 2.20) * 0.72);
+                  _chestRim = clamp((vTExtra.z - 11.15) * 4.0, 0.0, 1.0) * (1.0 - clamp(dot(_bd, _bd), 0.0, 1.0));
+                }
                 float _urLift = clamp((vTExtra.z - 9.40) * 0.45, 0.0, 1.0) * clamp((vTExtra.w + 40.50) * 0.40, 0.0, 1.0);
-                vec3 _dustLift = vec3(0.052, 0.036, 0.021) * _chestRim + vec3(0.026, 0.021, 0.017) * _urLift;
-                outgoingLight += _dustLift * (1.0 + _chisel * 1.10) * onOuterWall;
+                outgoingLight += (vec3(0.052, 0.036, 0.021) * _chestRim + vec3(0.026, 0.021, 0.017) * _urLift) * onOuterWall;
               }
               // Faded matte Egyptian lapis-blue pigment strictly inside the carved grooves of the left-wall scorpion relief (SR2 05)
               if (vTExtra.w < -41.9 && vTExtra.z > 8.02 && vTExtra.z < 8.54) {
@@ -416,7 +420,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   ${tier === 'rough'
                     ? `float nMacro = tVNoise(sp * 3.8);
                   float nFine = tVNoise(sp * 28.0 + vec2(nMacro * 1.6, -nMacro * 1.1));
-                  float ridgeShade = clamp(0.74 + (nMacro - 0.5) * 0.36 + (nFine - 0.5) * 0.28, 0.44, 1.08);
+                  float ridgeShade = clamp(0.72 + (nMacro - 0.5) * 0.44 + (nFine - 0.5) * 0.34, 0.38, 1.10);
                   vec3 dustySand = outgoingLight * vec3(0.82, 0.75, 0.68) * ridgeShade;`
                     : `float nMacro = tVNoise(sp * 3.2);
                   float nMid = tVNoise(sp * 11.5 + vec2(nMacro * 2.1, -nMacro * 1.4));
@@ -474,7 +478,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v4' : `treasury-depth-falloff-v22-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v4' : `treasury-depth-falloff-v23-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
@@ -531,6 +535,125 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               kept.push(a, b, c);
             }
             if (removed > 0) geom.setIndex(kept);
+
+            // Change 36: sculpt the existing left-foreground sand mound connected component at load time
+            // into an irregular wind-shaped dune crest (0 added tris, 0 added draw calls, vessels untouched)
+            const curIdx = geom.getIndex();
+            const normAttr = geom.getAttribute('normal');
+            if (curIdx && normAttr) {
+              const nV = pos.count;
+              const parent = new Int32Array(nV);
+              for (let i = 0; i < nV; i++) parent[i] = i;
+              const find = (v: number): number => {
+                while (parent[v] !== v) {
+                  parent[v] = parent[parent[v]!]!;
+                  v = parent[v]!;
+                }
+                return v;
+              };
+              const idxArr = curIdx.array;
+              for (let i = 0; i < idxArr.length; i += 3) {
+                const a = find(idxArr[i]!);
+                const b = find(idxArr[i + 1]!);
+                const c = find(idxArr[i + 2]!);
+                if (a !== b) parent[b] = a;
+                if (a !== c) parent[c] = a;
+              }
+              const bounds = new Map<number, { n: number; minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }>();
+              for (let i = 0; i < nV; i++) {
+                const r = find(i);
+                let b = bounds.get(r);
+                if (!b) {
+                  b = { n: 0, minX: 99, maxX: -99, minY: 99, maxY: -99, minZ: 99, maxZ: -99 };
+                  bounds.set(r, b);
+                }
+                b.n++;
+                const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+                if (x < b.minX) b.minX = x;
+                if (x > b.maxX) b.maxX = x;
+                if (y < b.minY) b.minY = y;
+                if (y > b.maxY) b.maxY = y;
+                if (z < b.minZ) b.minZ = z;
+                if (z > b.maxZ) b.maxZ = z;
+              }
+              let sandRoot = -1;
+              for (const [r, b] of bounds) {
+                if (
+                  b.n >= 150 && b.n <= 400 &&
+                  b.minX >= 5.70 && b.maxX <= 8.75 &&
+                  b.minY <= -3.47 && b.maxY <= -3.00 &&
+                  b.minZ >= -42.30 && b.maxZ <= -40.35
+                ) {
+                  sandRoot = r;
+                  break;
+                }
+              }
+              if (sandRoot >= 0) {
+                const isSandVert = new Uint8Array(nV);
+                const cx = 7.12, cz = -41.28;
+                for (let i = 0; i < nV; i++) {
+                  if (find(i) !== sandRoot) continue;
+                  isSandVert[i] = 1;
+                  const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+                  const h = Math.max(0, y + 3.50);
+                  const dx = x - cx, dz = z - cz;
+                  const ang = Math.atan2(dz, dx);
+                  // Break elliptical dome footprint with asymmetric wind-blown lobes
+                  const lobe =
+                    1.0 +
+                    0.15 * Math.sin(ang * 2.0 - 0.55) +
+                    0.11 * Math.cos(ang * 3.0 + 1.25) +
+                    0.07 * Math.sin(ang * 5.0 - 0.35);
+                  const nx = cx + dx * lobe;
+                  const nz = cz + dz * lobe;
+                  // S-curved diagonal wind-blown dune crest + sharp slip-face shoulder on exposed slopes
+                  const crestLine = (nz + 40.78) - 0.30 * (nx - 7.15) - 0.14 * Math.sin((nx - 6.20) * 2.4);
+                  const ridge = Math.exp(-crestLine * crestLine * 12.0);
+                  const slipTrough = Math.exp(-Math.pow(crestLine - 0.24, 2) * 18.0);
+                  const sideWave =
+                    0.036 * Math.sin(nx * 4.1 + nz * 2.8) +
+                    0.022 * Math.cos(nx * 7.2 - nz * 5.4);
+                  // Keep sand strictly below the hollow interiors of the resting gold bowls (zero poke-through)
+                  const inBowl1 = Math.hypot((nx - 6.88) / 0.26, (nz + 41.10) / 0.26) < 1.0;
+                  const inBowl2 = Math.hypot((nx - 7.36) / 0.30, (nz + 40.91) / 0.30) < 1.0;
+                  const inBowl3 = Math.hypot((nx - 7.68) / 0.24, (nz + 41.65) / 0.24) < 1.0;
+                  const inBowl4 = Math.hypot((nx - 7.63) / 0.24, (nz + 40.90) / 0.24) < 1.0;
+                  const inBowl = inBowl1 || inBowl2 || inBowl3 || inBowl4;
+                  // Pin floor perimeter flush at -3.50; sculpt exposed foreground & flanks cleanly
+                  const hMask = Math.min(1, h / 0.07);
+                  let rawDy = hMask * (0.062 * ridge - 0.048 * slipTrough + sideWave);
+                  if (inBowl) rawDy = Math.min(0.0, Math.max(-0.012, rawDy));
+                  else if (h > 0.24) rawDy = Math.max(-0.012, rawDy);
+                  const ny = Math.max(-3.50, y + rawDy);
+                  pos.setXYZ(i, nx, ny, nz);
+                }
+                pos.needsUpdate = true;
+                // Recompute smooth vertex normals only for the sculpted sand mound component
+                const accN = new Float32Array(nV * 3);
+                const ab = new THREE.Vector3();
+                const ac = new THREE.Vector3();
+                const fn = new THREE.Vector3();
+                for (let i = 0; i < idxArr.length; i += 3) {
+                  const a = idxArr[i]!, b = idxArr[i + 1]!, c = idxArr[i + 2]!;
+                  if (!isSandVert[a] && !isSandVert[b] && !isSandVert[c]) continue;
+                  ab.set(pos.getX(b) - pos.getX(a), pos.getY(b) - pos.getY(a), pos.getZ(b) - pos.getZ(a));
+                  ac.set(pos.getX(c) - pos.getX(a), pos.getY(c) - pos.getY(a), pos.getZ(c) - pos.getZ(a));
+                  fn.crossVectors(ab, ac);
+                  for (const vi of [a, b, c]) {
+                    accN[vi * 3]! += fn.x;
+                    accN[vi * 3 + 1]! += fn.y;
+                    accN[vi * 3 + 2]! += fn.z;
+                  }
+                }
+                for (let i = 0; i < nV; i++) {
+                  if (!isSandVert[i]) continue;
+                  const nx = accN[i * 3]!, ny = accN[i * 3 + 1]!, nz = accN[i * 3 + 2]!;
+                  const len = Math.hypot(nx, ny, nz);
+                  if (len > 1e-6) normAttr.setXYZ(i, nx / len, ny / len, nz / len);
+                }
+                normAttr.needsUpdate = true;
+              }
+            }
           });
           asset.material.normalScale.set(2.35, 2.35);
           applyTreasuryDepthLighting(asset.material);
