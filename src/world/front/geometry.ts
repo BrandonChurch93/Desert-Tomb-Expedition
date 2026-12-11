@@ -450,13 +450,13 @@ function buildGroundAndDrifts(
     }
     // World-space UVs so sand ripples never stretch across the 22 m span
     sfUv.setXY(i, x / 2.6, wz / 2.6);
-    // Subtle canyon-shadow vertex colors: darker in narrow slot (z=10..22), wall-edge AO
+    // Subtle canyon-shadow vertex colors: darker in narrow slot (z=10..17), lifting warmly into sunlit exit haze (z=17..22)
     const wallAo = 1.0 - Math.min(0.28, Math.max(0, Math.abs(x) - 0.65) * 0.22);
-    const canyonShade = wz < 9.0 ? 0.96 : wz < 20.5 ? 0.68 : 0.68 + ((wz - 20.5) / 3.5) * 0.14;
+    const canyonShade = wz < 9.0 ? 0.96 : wz < 17.2 ? 0.68 : 0.68 + ((wz - 17.2) / 4.8) * 0.56;
     const s = canyonShade * wallAo;
-    sfCols[i * 3] = s * 1.02;
-    sfCols[i * 3 + 1] = s * 0.97;
-    sfCols[i * 3 + 2] = s * 0.9;
+    sfCols[i * 3] = s * 1.04;
+    sfCols[i * 3 + 1] = s * 0.96;
+    sfCols[i * 3 + 2] = s * 0.86;
   }
   straightFloor.setAttribute('color', new THREE.BufferAttribute(sfCols, 3));
   straightFloor.computeVertexNormals();

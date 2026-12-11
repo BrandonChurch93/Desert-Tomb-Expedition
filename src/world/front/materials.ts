@@ -312,7 +312,11 @@ ${surfaceDetailGlsl}
   }
   float sunFactor = fgSun * (1.0 - facadeBand * ${bandWeightExpr});
 ${sandRippleApply}  vec3 deepShadow = ${isUnified ? 'vFrontSand > 0.5 ? mix(vec3(0.095, 0.068, 0.062), vec3(0.05, 0.036, 0.034), smoothstep(3.8, 7.8, wz)) : vec3(0.24, 0.18, 0.17)' : 'vec3(0.24, 0.18, 0.17)'};
-  vec3 canyonTint = mix(deepShadow, vec3(1.22, 1.05, 0.87), sunFactor);
+${isUnified ? `  if (vFrontSand > 0.5 && wz > 12.8) {
+    // Warm backlit desert-exit bounce along the far canyon floor so it merges softly into the sunlit bend
+    float exitSandT = clamp((wz - 12.8) * 0.22, 0.0, 1.0);
+    deepShadow = mix(deepShadow, vec3(0.76, 0.44, 0.22), exitSandT * exitSandT);
+  }\n` : ''}  vec3 canyonTint = mix(deepShadow, vec3(1.22, 1.05, 0.87), sunFactor);
   gl_FragColor.rgb *= canyonTint * stoneMod;
 }
 #include <tonemapping_fragment>`,
@@ -594,13 +598,14 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
   float shaftB = smoothstep(0.54, 0.96, sin(shaftCoord * 4.6 - 1.1) * 0.5 + 0.5) * 0.52;
   float shafts = (shaftA + shaftB) * smoothstep(0.06, 0.88, hNorm);
   col = mix(col, vec3(1.00, 0.90, 0.66), clamp(shafts * 0.46, 0.0, 0.56));
-  // Both planes stay strictly inside the open canyon air (fade to 0 before |hx| = 1.0) so there are zero wall/cliff intersections
-  float xFade = smoothstep(1.02, 0.20, abs(hx));
-  float floorFade = smoothstep(-1.12, -0.38, hy);
+  // Both planes stay strictly inside the open canyon air (fade to 0 before |hx| = 1.0 and before plane bottom y = -1.15)
+  float xFade = smoothstep(1.02, 0.18, abs(hx));
+  float floorFade = smoothstep(-1.14, -0.76, hy);
+  float groundMist = smoothstep(-1.14, -0.82, hy) * smoothstep(-0.12, -0.82, hy) * 0.34;
   float topFade = smoothstep(4.2, 2.7, hy);
   float depthMix = mix(0.11, 0.25, smoothstep(10.6, 11.3, hz));
-  float baseAlpha = depthMix + hNorm * 0.13 + shafts * 0.15 + seamStrength * 0.24 + strataShelf * strataVis * 0.04;
-  float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.56);
+  float baseAlpha = depthMix + hNorm * 0.13 + shafts * 0.15 + seamStrength * 0.24 + strataShelf * strataVis * 0.04 + groundMist;
+  float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.64);
   gl_FragColor = vec4(col, alpha);
 }
 #include <tonemapping_fragment>`,
