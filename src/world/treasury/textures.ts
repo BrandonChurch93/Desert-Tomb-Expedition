@@ -339,10 +339,10 @@ export function createTreasuryTextureAtlas(
     }
     const edgeShade = bevel ? 0.84 : 1.0;
     const tone = plankTone * edgeShade * (0.86 + streak * 0.24);
-    out[0] = (68 + grain * 26 + dust * 16) * tone;
-    out[1] = (56 + grain * 21 + dust * 14) * tone;
-    out[2] = (43 + grain * 15 + dust * 12) * tone;
-    return { roughness: 0.85 + dust * 0.11 + (bevel ? 0.03 : 0), height: 0.42 + grain * 0.36 - (bevel ? 0.1 : 0) };
+    out[0] = (62 + grain * 24 + dust * 20) * tone;
+    out[1] = (57 + grain * 22 + dust * 19) * tone;
+    out[2] = (50 + grain * 18 + dust * 17) * tone;
+    return { roughness: 0.86 + dust * 0.10 + (bevel ? 0.03 : 0), height: 0.42 + grain * 0.36 - (bevel ? 0.1 : 0) };
   });
 
   // 5. Hand-turned weathered clay offering jars & matte woven flax linen wraps (R11 Jar-Contact-Only)
