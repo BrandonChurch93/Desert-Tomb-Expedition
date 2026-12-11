@@ -486,6 +486,121 @@ function createCampMoonShadowTexture(): THREE.Texture | null {
 }
 
 /**
+ * Generates a shadowed tomb-breach interior backdrop texture (256x256) with
+ * weathered sandstone ashlar courses, deep central falloff into tomb darkness,
+ * and a subtle moonlit collapse dust veil for escape.s13a.
+ */
+function createBreachInteriorTexture(seed: number): THREE.Texture | null {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return null;
+  }
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const rand = mulberry32(seed);
+  // Base deep shadowed chamber indigo-charcoal
+  ctx.fillStyle = '#090d16';
+  ctx.fillRect(0, 0, size, size);
+
+  // Monumental weathered sandstone courses (large Egyptian blocks, soft mortar)
+  const rows = 8;
+  const rowH = size / rows;
+  for (let r = 0; r < rows; r++) {
+    const y0 = r * rowH;
+    const cols = 3 + (r % 2);
+    const offset = (r % 2) * (size / (cols * 2));
+    for (let c = -1; c <= cols; c++) {
+      const x0 = c * (size / cols) + offset;
+      const bw = size / cols;
+      // Outer jamb courses catch faint cool moonlight; inner breach falls off to dark
+      const cx = (x0 + bw * 0.5) / size;
+      const edgeDist = Math.abs(cx - 0.5) * 2.0; // 0 center .. 1 outer jamb
+      const vTop = 1.0 - (y0 + rowH * 0.5) / size; // 1 top .. 0 bottom
+      const blockVar = (rand() - 0.5) * 10;
+      const lit = 0.14 + Math.pow(edgeDist, 1.8) * 0.42 + Math.pow(vTop, 2.0) * 0.14;
+      const baseR = Math.max(7, Math.min(64, Math.round(lit * 52 + blockVar)));
+      const baseG = Math.max(9, Math.min(72, Math.round(lit * 58 + blockVar)));
+      const baseB = Math.max(13, Math.min(88, Math.round(lit * 72 + blockVar)));
+      ctx.fillStyle = `rgb(${baseR}, ${baseG}, ${baseB})`;
+      ctx.fillRect(x0 + 1, y0 + 1, bw - 2, rowH - 2);
+
+      // Soft weathered horizontal sandstone strata inside each block
+      for (let s = 0; s < 3; s++) {
+        const sy = y0 + 4 + rand() * (rowH - 8);
+        ctx.fillStyle = `rgba(118, 138, 166, ${(0.03 + rand() * 0.04).toFixed(3)})`;
+        ctx.fillRect(x0 + 2, sy, bw - 4, 2 + rand() * 2);
+      }
+    }
+  }
+
+  // Deep central tomb-chamber void falloff (vignette into dark inside the breach)
+  const voidGrad = ctx.createRadialGradient(
+    size * 0.5,
+    size * 0.50,
+    size * 0.06,
+    size * 0.5,
+    size * 0.50,
+    size * 0.58,
+  );
+  voidGrad.addColorStop(0, 'rgba(3, 5, 10, 0.96)');
+  voidGrad.addColorStop(0.42, 'rgba(5, 9, 17, 0.84)');
+  voidGrad.addColorStop(0.76, 'rgba(10, 16, 28, 0.48)');
+  voidGrad.addColorStop(1, 'rgba(12, 18, 30, 0.14)');
+  ctx.fillStyle = voidGrad;
+  ctx.fillRect(0, 0, size, size);
+
+  // Top lintel overhang cast shadow
+  const topShadow = ctx.createLinearGradient(0, 0, 0, size * 0.30);
+  topShadow.addColorStop(0, 'rgba(3, 5, 10, 0.92)');
+  topShadow.addColorStop(0.6, 'rgba(4, 7, 13, 0.48)');
+  topShadow.addColorStop(1, 'rgba(4, 7, 13, 0)');
+  ctx.fillStyle = topShadow;
+  ctx.fillRect(0, 0, size, size * 0.30);
+
+  // Faint drifting moonlit collapse dust veil + subtle cool rim mist behind
+  // guardian crowns (keeps guardian sun-ray silhouettes crisp against dark breach)
+  for (const gx of [0.17, 0.83]) {
+    const halo = ctx.createRadialGradient(
+      size * gx,
+      size * 0.56,
+      size * 0.02,
+      size * gx,
+      size * 0.56,
+      size * 0.24,
+    );
+    halo.addColorStop(0, 'rgba(136, 158, 190, 0.22)');
+    halo.addColorStop(0.55, 'rgba(108, 128, 158, 0.09)');
+    halo.addColorStop(1, 'rgba(84, 104, 134, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(size * gx, size * 0.56, size * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (let i = 0; i < 10; i++) {
+    const cx = size * (0.20 + rand() * 0.60);
+    const cy = size * (0.54 + rand() * 0.34);
+    const rad = size * (0.14 + rand() * 0.16);
+    const dg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+    dg.addColorStop(0, 'rgba(138, 158, 184, 0.12)');
+    dg.addColorStop(0.6, 'rgba(110, 128, 156, 0.05)');
+    dg.addColorStop(1, 'rgba(90, 108, 136, 0)');
+    ctx.fillStyle = dg;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
  * Generates a subtle rippled moonlit desert-sand texture for the canyon-exit
  * floor apron (`escape_canyon_exit_sand_bridge`) so it blends seamlessly with
  * the canyon court floor and camp sand under moonlight.
@@ -657,6 +772,26 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   s13aCliffsMesh.renderOrder = -10;
   group.add(s13aCliffsMesh);
 
+  // Shadowed tomb-breach interior backdrop behind the guardian colossi (z = +0.82,
+  // colossi centred at z = +1.05; seals off bright flat tan diagonal beams of
+  // doorway_frame z<=0.68 / fractured_lintels z<=0.79 / area_3_ramp with weathered
+  // stone courses falling off into deep tomb darkness + faint collapse dust veil).
+  const breachTex = createBreachInteriorTexture((seed ^ 0x3b719) >>> 0);
+  if (breachTex) textures.push(breachTex);
+  const breachMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    fog: true,
+    ...(breachTex ? { map: breachTex } : { color: 0x0e1420 }),
+  });
+  materials.push(breachMat);
+  const breachGeo = new THREE.PlaneGeometry(4.6, 5.4);
+  geometries.push(breachGeo);
+  const breachMesh = new THREE.Mesh(breachGeo, breachMat);
+  breachMesh.name = 'escape_night_s13a_breach_backdrop';
+  breachMesh.position.set(0.0, 1.55, 0.82);
+  breachMesh.renderOrder = -5;
+  group.add(breachMesh);
+
   // -------------------------------------------------------------------------
   // 2. Canyon-mouth framing cliffs for escape.s13b
   //    Wide enough that the entire tent, crates, table, oil lamp, dunes, and
@@ -816,6 +951,21 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   crateShadow.rotateY((35 * Math.PI) / 180);
   crateShadow.translate(20.35, -1.16, 51.70);
   shadowParts.push(crateShadow);
+  // s13a doorway sand mound & foreground rubble contact shadows (beds mound & boulders into court floor y=-1.20)
+  const moundShadow = new THREE.PlaneGeometry(5.8, 4.6);
+  moundShadow.rotateX(-Math.PI / 2);
+  moundShadow.translate(-0.20, -1.14, 4.75);
+  shadowParts.push(moundShadow);
+  const rightRubbleShadow = new THREE.PlaneGeometry(4.0, 3.0);
+  rightRubbleShadow.rotateX(-Math.PI / 2);
+  rightRubbleShadow.rotateY(-0.18);
+  rightRubbleShadow.translate(1.85, -1.14, 6.55);
+  shadowParts.push(rightRubbleShadow);
+  const leftBoulderShadow = new THREE.PlaneGeometry(3.6, 2.4);
+  leftBoulderShadow.rotateX(-Math.PI / 2);
+  leftBoulderShadow.rotateY(0.22);
+  leftBoulderShadow.translate(-1.55, -1.14, 9.55);
+  shadowParts.push(leftBoulderShadow);
 
   const campShadowMerged = mergeIndexedGeometries(shadowParts);
   for (const g of shadowParts) g.dispose();
