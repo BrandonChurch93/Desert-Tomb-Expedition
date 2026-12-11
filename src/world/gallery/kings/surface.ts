@@ -131,6 +131,9 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   },
   // quality3 trial 1: King 5 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
   right_4: { exposure: 0.24, enamelSaturation: 1.55, enamelGain: 0.75, enamelRoughnessCap: 0.35, contrast: 1.45, blueLift: 0.7, saturation: 1.38 },
+  // quality3 trial 18: far-bay King 5 (left_6, unlit bay 6) sits in shadow without bay-4's 4 lit torches;
+  // lift its indirect dark-gold reflection (still zero emissive, zero new lights) so crown, face, collar, and wrap read as dark burnished gold in shadow.
+  left_6: { exposure: 1.15, enamelSaturation: 1.35, enamelGain: 0.88, enamelRoughnessCap: 0.38, contrast: 0.86, blueLift: 0.7, saturation: 1.15 },
 };
 
 /**
@@ -162,6 +165,7 @@ const FAR_BAY_SOURCE_SLOT: Readonly<Record<string, string>> = {
 };
 
 export function kingTuneForSlot(slot: string | undefined): KingSurfaceTune {
+  if (slot && KING_TUNE_BY_SLOT[slot]) return KING_TUNE_BY_SLOT[slot];
   const resolved = (slot && FAR_BAY_SOURCE_SLOT[slot]) || slot;
   if (resolved === 'right_2') return KING_TUNE_RIGHT_2;
   return (resolved && KING_TUNE_BY_SLOT[resolved]) || KING_TUNE_DEFAULT;
