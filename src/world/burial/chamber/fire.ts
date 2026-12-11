@@ -166,33 +166,35 @@ const SMOKE_VEIL_FRAG = /* glsl */ `
   varying vec2 vUv;
   void main() {
     vec2 c = (vUv - 0.5) * 2.0;
-    // Cubic edge feathering reaching 0.0 well inside all four borders -> zero visible card edge
-    float ex = 1.0 - smoothstep(0.16, 0.94, abs(c.x));
-    float ey = smoothstep(0.04, 0.24, vUv.y) * (1.0 - smoothstep(0.72, 0.96, vUv.y));
-    float fall = ex * ex * ey;
-    if (fall < 0.004) discard;
+    // Arched vault-following falloff reaching 0.0 well inside all borders -> zero visible card edge
+    float archTop = 0.94 - 0.28 * c.x * c.x;
+    float ex = 1.0 - smoothstep(0.24, 0.95, abs(c.x));
+    float ey = smoothstep(0.03, 0.26, vUv.y) * (1.0 - smoothstep(0.46, archTop, vUv.y));
+    float fall = ex * ey;
+    if (fall < 0.008) discard;
 
-    float t = uPhase * 0.14;
-    float px = vUv.x * 8.2;
-    float py = vUv.y * 4.8 - t * 0.35;
-    // Multi-frequency swirling wispy dark smoke tendrils with open gaps showing the starry vault
-    float n1 = sin(px * 1.55 + cos(py * 2.1 + 0.8)) * cos(py * 1.45 - sin(px * 0.95));
-    float n2 = sin(px * 3.6 - py * 3.1 + t * 0.45) * 0.54;
-    float n3 = cos(px * 6.9 + py * 5.8 - t * 0.30) * 0.28;
-    float billow = smoothstep(-0.18, 0.96, 0.36 + 0.46 * n1 + 0.34 * n2 + 0.20 * n3);
+    float t = uPhase * 0.12;
+    float px = vUv.x * 4.2;
+    float py = vUv.y * 2.8 - t * 0.28;
+    // Broad, silky low-frequency rising smoke veil (no localized puffs, fast 4-trig evaluation, S10)
+    float n1 = sin(px * 1.4 + cos(py * 1.6 + 0.6)) * cos(py * 1.2 - sin(px * 0.85));
+    float n2 = sin(px * 2.7 - py * 2.1 + t * 0.35) * 0.45;
+    float billow = smoothstep(-0.42, 0.95, 0.34 + 0.50 * n1 + 0.34 * n2);
 
-    // Dark smoky soot rising from the rear fire into soft translucent misty slate-gray haze (S10)
-    float upper = smoothstep(0.16, 0.65, vUv.y);
-    float centerMist = (1.0 - smoothstep(0.0, 0.85, abs(c.x))) * smoothstep(0.35, 0.90, vUv.y);
-    vec3 warmSoot = vec3(0.32, 0.18, 0.09);
-    vec3 darkSmoke = vec3(0.16, 0.19, 0.26);
+    // Warm fire-lit amber haze over the upper gold wall -> cool smoky twilight mist in the starry vault (S10)
+    float upper = smoothstep(0.24, 0.68, vUv.y);
+    float centerMist = (1.0 - smoothstep(0.0, 0.88, abs(c.x))) * smoothstep(0.38, 0.90, vUv.y);
+    vec3 warmHaze = vec3(0.38, 0.20, 0.09);
+    vec3 coolVeil = vec3(0.22, 0.26, 0.35);
     vec3 softMist = vec3(0.36, 0.41, 0.50);
-    vec3 col = mix(warmSoot, darkSmoke, upper);
+    vec3 col = mix(warmHaze, coolVeil, upper);
     col = mix(col, softMist, centerMist * 0.52);
 
-    float alpha = fall * billow * uStrength * (0.78 + 0.32 * centerMist);
-    if (alpha < 0.004) discard;
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.42));
+    // Subtle clearing over the central winged sun disk so it stays crisp
+    float sunClear = 1.0 - 0.28 * (1.0 - smoothstep(0.0, 0.34, abs(c.x))) * (1.0 - smoothstep(0.20, 0.56, vUv.y));
+    float alpha = fall * billow * uStrength * sunClear * (0.78 + 0.34 * centerMist);
+    if (alpha < 0.008) discard;
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.26));
   }
 `;
 
@@ -324,14 +326,14 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     group.add(mesh);
   }
 
-  // Single compact translucent wispy smoke veil across the upper rear vault (S10 dark smoky mist, smaller overdraw)
+  // Broad, soft translucent rising smoke veil softening the upper back wall and barrel vault (S10)
   const veilGeometry = new THREE.PlaneGeometry(4.9, 2.05);
   const veilMat = new THREE.ShaderMaterial({
     vertexShader: HAZE_VERT,
     fragmentShader: SMOKE_VEIL_FRAG,
     uniforms: {
       uPhase: { value: 0 },
-      uStrength: { value: 0.36 },
+      uStrength: { value: 0.26 },
     },
     transparent: true,
     depthWrite: false,
@@ -340,7 +342,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
   const veilMaterials: THREE.ShaderMaterial[] = [veilMat];
   const veilMesh = new THREE.Mesh(veilGeometry, veilMat);
   veilMesh.name = 'burial_chamber_smoke_veil';
-  veilMesh.position.set(0, -0.58, -111.78);
+  veilMesh.position.set(0, -0.66, -111.76);
   veilMesh.renderOrder = 5;
   veilMesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
   group.add(veilMesh);
