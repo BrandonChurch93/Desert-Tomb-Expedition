@@ -1,0 +1,47 @@
+{
+  "code": "ac5e92f769a3bcf557e4ee537f32b7376431cc9399704d2240706a038ac25ff7",
+  "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "results": [
+    {
+      "name": "scorpion-ref-rough",
+      "tier": "rough",
+      "kind": "still",
+      "seconds": 30.8,
+      "drawCalls": 169,
+      "triangles": 408056,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-scorpion/scorpion-ref-rough.png"
+    },
+    {
+      "name": "scorpion-fwd-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 9.3,
+      "drawCalls": 158,
+      "triangles": 408034,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-scorpion/scorpion-fwd-rough.png"
+    },
+    {
+      "name": "scorpion-side-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 8.87,
+      "drawCalls": 116,
+      "triangles": 288830,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-scorpion/scorpion-side-rough.png"
+    },
+    {
+      "name": "scorpion-ref-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 83.43,
+      "drawCalls": 169,
+      "triangles": 408056,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-scorpion/scorpion-ref-film.png"
+    }
+  ],
+  "consoleErrors": []
+}
