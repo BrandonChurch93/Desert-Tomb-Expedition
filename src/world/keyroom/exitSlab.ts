@@ -139,8 +139,6 @@ export function createExitSlab(width: number, height: number, depth: number) {
   const face = stone.clone();
   face.name = 'keyroom_carved_exit_face';
   face.map = map;
-  face.bumpMap = map;
-  face.bumpScale = 0.065;
   face.roughness = 0.96;
   const mesh = new THREE.Mesh(geo, [stone, face]);
   mesh.castShadow = true;

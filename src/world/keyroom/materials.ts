@@ -56,8 +56,6 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_sandstone_slab',
     map: atlas.roughMonolith.map,
     roughnessMap: atlas.roughMonolith.roughnessMap,
-    bumpMap: atlas.roughMonolith.bumpMap,
-    bumpScale: 0.085,
     color: 0xd0bc9d,
     roughness: 0.94,
     metalness: 0.02,
@@ -67,8 +65,6 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_sandstone_pedestal',
     map: atlas.roughMonolith.map,
     roughnessMap: atlas.roughMonolith.roughnessMap,
-    bumpMap: atlas.roughMonolith.bumpMap,
-    bumpScale: 0.11,
     color: 0xd4be9c,
     roughness: 0.96,
     metalness: 0.01,
@@ -87,13 +83,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   const ceilingCavity = new THREE.MeshStandardMaterial({
     name: 'keyroom_ceiling_cavity',
-    map: atlas.roughMonolith.map,
-    roughnessMap: atlas.roughMonolith.roughnessMap,
-    bumpMap: atlas.roughMonolith.bumpMap,
-    bumpScale: 0.04,
-    color: 0x261d14,
-    roughness: 0.98,
-    metalness: 0.01,
+    color: 0x1b1510,
+    roughness: 0.99,
+    metalness: 0.0,
   });
 
   const dropDoor = new THREE.MeshStandardMaterial({
@@ -218,9 +210,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'keyroom_dust_mote',
-      color: 0xf2d6a2,
+      color: 0xe8cc98,
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.36,
       depthWrite: false,
     }),
   );

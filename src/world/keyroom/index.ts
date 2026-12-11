@@ -100,13 +100,18 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   for (let i = 0; i < KEYROOM_TORCHES.length; i++) {
     const spec = KEYROOM_TORCHES[i];
     const light = new THREE.PointLight(
-      KEYROOM_TORCH_LIGHT.color,
-      KEYROOM_TORCH_LIGHT.baseIntensity,
+      0xffc272,
+      KEYROOM_TORCH_LIGHT.baseIntensity * 0.88,
       KEYROOM_TORCH_LIGHT.distance,
       KEYROOM_TORCH_LIGHT.decay,
     );
     light.name = `${spec.id}_light`;
-    light.position.set(spec.flamePos[0], spec.flamePos[1], spec.flamePos[2]);
+    // Offset light 0.24 m out from the wall normal so it warms the room without blowing out a yellow wall smear behind the flame
+    light.position.set(
+      spec.flamePos[0] + spec.wallNormal[0] * 0.24,
+      spec.flamePos[1] + 0.06,
+      spec.flamePos[2] + spec.wallNormal[2] * 0.24,
+    );
     light.userData = {
       isStandIn: true,
       standin: true,
@@ -120,6 +125,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let areTorchesLit = options.torchesLit ?? true;
   let currentCeilingY: number = KEYROOM_SPIKED_CEILING.restUndersideY;
   let lastTime = 0;
+  let blender: BkApplied | null = null;
   const tmpMatrix = new THREE.Matrix4();
 
   const setCeilingHeight = (y: number): void => {
@@ -168,13 +174,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       coreMesh.scale.set(1.0, scaleY, 1.0);
       coreMesh.position.set(
         spec.flamePos[0] + swayX * 0.5,
-        spec.flamePos[1] + 0.04,
+        spec.flamePos[1] + 0.05,
         spec.flamePos[2] + swayZ * 0.5,
       );
       outerMesh.scale.set(1.0 + (flicker - 1.0) * 0.4, scaleY * 1.05, 1.0 + (flicker - 1.0) * 0.4);
       outerMesh.position.set(
         spec.flamePos[0] + swayX,
-        spec.flamePos[1] + 0.08,
+        spec.flamePos[1] + 0.10,
         spec.flamePos[2] + swayZ,
       );
     }
@@ -261,7 +267,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   // In the browser the Blender-made shell, doorway frames, pedestal, slab and spikes are put on; any failure
   // leaves the unit as it is. (Gated on window, so the Node tests see the unit as built in code.)
   let disposed = false;
-  let blender: BkApplied | null = null;
+  const clonedShellMaterials: THREE.Material[] = [];
   const origSpikesMesh = built.meshes.find((m) => m.name === 'keyroom_bronze_spikes') as THREE.InstancedMesh | undefined;
   const origSpikesGeo = origSpikesMesh?.geometry ?? null;
   const origSlabMesh = built.meshes.find((m) => m.name === 'keyroom_spiked_slab') as THREE.Mesh | undefined;
@@ -289,6 +295,29 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             if (origPedestalMesh) {
               origPedestalMesh.visible = true;
             }
+            // Tone down flat orange brick-wallpaper walls & doorframes into weathered dusty tomb sandstone (S07)
+            const weatheredBySrc = new Map<THREE.MeshStandardMaterial, THREE.MeshStandardMaterial>();
+            for (const nodeName of ['bk_keyroom_shell', 'bk_keyroom_doorframes']) {
+              const node = group.getObjectByName(nodeName);
+              if (!node) continue;
+              node.traverse((obj) => {
+                if (!(obj instanceof THREE.Mesh) || !obj.material) return;
+                const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+                if (srcMat instanceof THREE.MeshStandardMaterial) {
+                  let weathered = weatheredBySrc.get(srcMat);
+                  if (!weathered) {
+                    weathered = srcMat.clone();
+                    weathered.color.setHex(0x9a9285);
+                    weathered.roughness = 0.96;
+                    weathered.metalness = 0.0;
+                    weathered.needsUpdate = true;
+                    weatheredBySrc.set(srcMat, weathered);
+                    clonedShellMaterials.push(weathered);
+                  }
+                  obj.material = weathered;
+                }
+              });
+            }
             return true;
           })
           .catch((err) => {
@@ -301,6 +330,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     disposed = true;
     blender?.undo();
     blender = null;
+    for (const m of clonedShellMaterials) m.dispose();
+    clonedShellMaterials.length = 0;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();

@@ -939,25 +939,25 @@ export function buildKeyroomGeometry(
       ),
     });
 
-    // Dual-layer animated flame cones
-    const coreGeo = createTorchPlumeGeometry(0.038, 0.16);
+    // Dual-layer animated crisp flame plumes seated atop the angled torch head
+    const coreGeo = createTorchPlumeGeometry(0.056, 0.24);
     const coreMesh = registerMesh(
       `keyroom_torch_flame_core_${i}`,
       coreGeo,
       materials.flameCore,
       { solidName: `${t.label} flame core`, kind: 'fire' },
     );
-    coreMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.04, t.flamePos[2]);
+    coreMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.05, t.flamePos[2]);
     flameCoreMeshes.push(coreMesh);
 
-    const outerGeo = createTorchPlumeGeometry(0.068, 0.28);
+    const outerGeo = createTorchPlumeGeometry(0.096, 0.36);
     const outerMesh = registerMesh(
       `keyroom_torch_flame_outer_${i}`,
       outerGeo,
       materials.flameOuter,
       { solidName: `${t.label} flame outer`, kind: 'fire' },
     );
-    outerMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.08, t.flamePos[2]);
+    outerMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.10, t.flamePos[2]);
     flameOuterMeshes.push(outerMesh);
   }
 
@@ -1077,25 +1077,17 @@ export function buildKeyroomGeometry(
     { solidName: 'Falling dust sheets and far-door haze', kind: 'effect' },
   );
 
-  // 13b. Lit falling sand & dust curtains pouring off both edges of the heavy slab (survives Blender swap)
+  // 13b. Lit falling sand & dust curtains pouring off both edges of the heavy slab (2 single non-overlapping cards)
   const sandCurtainParts: GeometryPart[] = [
-    // Left slab-edge pouring sand curtain (camera-angled front stream + depth veil)
+    // Left slab-edge pouring sand curtain
     {
-      geometry: new THREE.PlaneGeometry(0.68, 2.25),
-      matrix: makeTransform(-1.62, -2.02, -68.38, 0, 0.22, 0),
+      geometry: new THREE.PlaneGeometry(0.76, 2.22),
+      matrix: makeTransform(-1.62, -2.02, -68.42, 0, 0.24, 0),
     },
+    // Right slab-edge pouring sand curtain catching golden torchlight
     {
-      geometry: new THREE.PlaneGeometry(1.15, 2.25),
-      matrix: makeTransform(-1.68, -2.02, -68.85, 0, Math.PI * 0.40, 0),
-    },
-    // Right slab-edge pouring sand curtain catching golden torchlight (camera-angled front stream + depth veil)
-    {
-      geometry: new THREE.PlaneGeometry(0.66, 2.25),
-      matrix: makeTransform(0.46, -2.02, -68.42, 0, -0.24, 0),
-    },
-    {
-      geometry: new THREE.PlaneGeometry(1.15, 2.25),
-      matrix: makeTransform(0.50, -2.02, -68.88, 0, -Math.PI * 0.40, 0),
+      geometry: new THREE.PlaneGeometry(0.76, 2.22),
+      matrix: makeTransform(0.46, -2.02, -68.44, 0, -0.26, 0),
     },
   ];
   registerMesh(
@@ -1105,23 +1097,13 @@ export function buildKeyroomGeometry(
     { solidName: 'Falling sand and dust curtains from slab edges', kind: 'effect' },
   );
 
-  // 13c. Atmospheric dusty haze & diagonal torchlight shafts veiling the far exit doorway (S07)
-  const exitHazeParts: GeometryPart[] = [
-    {
-      geometry: new THREE.PlaneGeometry(1.75, 2.35),
-      matrix: makeTransform(0.04, -2.35, -69.52, 0, -0.06, 0),
-    },
-    {
-      geometry: new THREE.PlaneGeometry(1.85, 2.25),
-      matrix: makeTransform(0.18, -2.38, -69.08, 0, -0.18, 0),
-    },
-  ];
+  // 13c. Single-card atmospheric dusty haze & diagonal torchlight shaft veiling the far exit doorway (S07)
   registerMesh(
     'keyroom_exit_haze',
-    mergeGeometryParts(exitHazeParts),
+    new THREE.PlaneGeometry(1.65, 2.25),
     materials.exitHaze,
     { solidName: 'Far-door atmospheric dust haze and light shafts', kind: 'effect' },
-  );
+  ).position.set(0.08, -2.36, -69.42);
 
   // ---------------------------------------------------------------------------
   // 14. Instanced Falling Sand Grains & Drifting Air Motes (animated in update)
@@ -1151,7 +1133,7 @@ export function buildKeyroomGeometry(
       baseZ,
       fallSpeed: isFallingSheet ? moteStream.range(0.55, 1.15) : moteStream.range(0.05, 0.16),
       driftPhase: moteStream.range(0, Math.PI * 2),
-      size: moteStream.range(0.008, 0.018),
+      size: moteStream.range(0.0020, 0.0045),
       isFallingSheet,
     });
   }

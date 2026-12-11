@@ -154,15 +154,15 @@ export const KEYROOM_DOORS = {
 export const KEYROOM_TORCHES: readonly TorchSpec[] = [
   {
     id: 'torch_far_wall',
-    bracketPos: [-1.49, -1.6, -69.9],
-    flamePos: [-1.49, -1.3, -69.9],
+    bracketPos: [-1.49, -1.86, -69.88],
+    flamePos: [-1.49, -1.52, -69.82],
     wallNormal: [0, 0, 1],
     label: 'Wall torch, far wall',
   },
   {
     id: 'torch_right_wall',
-    bracketPos: [1.3, -1.6, -67.4],
-    flamePos: [1.3, -1.3, -67.4],
+    bracketPos: [1.28, -1.68, -67.4],
+    flamePos: [1.20, -1.34, -67.4],
     wallNormal: [-1, 0, 0],
     label: 'Wall torch, right wall',
   },
