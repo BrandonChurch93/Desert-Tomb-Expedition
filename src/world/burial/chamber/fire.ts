@@ -19,11 +19,13 @@ export interface BurialTrenchFireRow {
   readonly radius: readonly [number, number];
 }
 
-/** The three fires of the layout: the channel along the back wall and the two short troughs by the step. */
+/** The three fires of the layout plus the two foreground flanking tripod braziers. */
 export const BURIAL_TRENCH_FIRE_ROWS: readonly BurialTrenchFireRow[] = [
-  { id: 'back', from: [-2.95, -3.19, -112.25], to: [2.95, -3.19, -112.25], perMetre: 11, height: [0.56, 0.84], radius: [0.092, 0.145] },
-  { id: 'left', from: [-0.812, -3.19, -107.38], to: [-0.812, -3.19, -105.62], perMetre: 11, height: [0.34, 0.58], radius: [0.048, 0.076] },
-  { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 11, height: [0.34, 0.58], radius: [0.048, 0.076] },
+  { id: 'back', from: [-2.95, -3.19, -112.25], to: [2.95, -3.19, -112.25], perMetre: 9, height: [0.56, 0.84], radius: [0.098, 0.152] },
+  { id: 'left', from: [-0.812, -3.19, -107.38], to: [-0.812, -3.19, -105.62], perMetre: 9, height: [0.34, 0.58], radius: [0.052, 0.080] },
+  { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 9, height: [0.34, 0.58], radius: [0.052, 0.080] },
+  { id: 'brazier_left', from: [-2.44, -2.41, -109.25], to: [-2.26, -2.41, -109.25], perMetre: 18, height: [0.30, 0.48], radius: [0.070, 0.108] },
+  { id: 'brazier_right', from: [2.26, -2.41, -109.25], to: [2.44, -2.41, -109.25], perMetre: 18, height: [0.30, 0.48], radius: [0.070, 0.108] },
 ];
 
 /** CHOSEN: the haze sheet's height (under the ceiling at +0.7) and its greatest strength (1 sheet keeps overdraw low). */
@@ -32,7 +34,7 @@ export const BURIAL_HAZE_LEVELS: readonly { readonly y: number; readonly strengt
 ];
 
 /** A sculpted tongue one metre high and one metre in greatest radius (scaled per tongue); never a flat card. */
-function createTongueGeometry(radialSegs = 7, heightSegs = 8): THREE.BufferGeometry {
+function createTongueGeometry(radialSegs = 6, heightSegs = 8): THREE.BufferGeometry {
   const geo = new THREE.CylinderGeometry(0.002, 0.002, 1, radialSegs, heightSegs, true);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {

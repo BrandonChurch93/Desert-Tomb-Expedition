@@ -155,6 +155,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       const isGranite = name === 'burial_granite';
       const isStone = name === 'burial_stone';
       const isGold = name === 'burial_gold';
+      const isBronze = name === 'burial_bronze';
       const mat = new THREE.MeshStandardMaterial({
         name,
         map: albedo,
@@ -176,7 +177,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       // For flagstones (burial_stone), add subtle multiplicative contact darkening (AO) under the flanking jar bases.
       // For hammered gold walls (burial_gold), shift from dark copper toward luminous antique champagne gold with subtle soot patina.
       mat.onBeforeCompile = (shader) => {
-        if (isStone || isGold || isGranite) {
+        if (isStone || isGold || isGranite || isBronze) {
           const extraVarying = isGranite ? '\nvarying vec3 vBurialWorldNormal;' : '';
           const extraVertAssign = isGranite
             ? '\nvBurialWorldNormal = normalize( mat3( modelMatrix ) * objectNormal );'
@@ -214,17 +215,28 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
         const goldWallSheen = isGold
           ? `
             if ( abs( vBurialWorldPos.x ) > 2.6 || vBurialWorldPos.z < -111.9 ) {
-              vec2 _gp = vec2( vBurialWorldPos.x + vBurialWorldPos.z, vBurialWorldPos.y );
-              vec2 _gw = abs( fract( _gp * 0.43 + vec2( _gp.y * 0.27, -_gp.x * 0.19 ) ) * 2.0 - 1.0 );
-              float _gPat = _gw.x * 0.55 + _gw.y * 0.45;
               float _gH = clamp( ( vBurialWorldPos.y + 2.55 ) / 2.15, 0.0, 1.0 );
               float _gLit = step( 0.001, lightMapIntensity );
               // Keep far rear room corners darkly shadowed like S10; glow falls on center panel & side sun disks
               float _gCorner = smoothstep( 1.55, 2.95, abs( vBurialWorldPos.x ) ) * ( 1.0 - smoothstep( -112.2, -110.5, vBurialWorldPos.z ) );
-              float _gCenter = ( 1.0 - _gCorner * 0.92 );
               // Luminous hammered champagne-gold reflection modulated by specularColor so metallic grain stays crisp
-              reflectedLight.indirectSpecular += vec3( 0.064, 0.054, 0.032 ) * material.specularColor
-                * ( 0.22 + 0.78 * _gH ) * ( 0.74 + 0.44 * _gPat ) * _gCenter * _gLit;
+              reflectedLight.indirectSpecular += vec3( 0.062, 0.052, 0.031 ) * material.specularColor
+                * ( 0.22 + 0.78 * _gH ) * ( 1.0 - _gCorner * 0.92 ) * _gLit;
+            }`
+          : '';
+        const brazierRimGlow = isBronze
+          ? `
+            float _brDx = abs( abs( vBurialWorldPos.x ) - 2.35 );
+            float _brDz = abs( vBurialWorldPos.z + 109.25 );
+            if ( _brDx < 0.29 && _brDz < 0.29 && vBurialWorldPos.y > -2.54 ) {
+              float _brR = sqrt( _brDx * _brDx + _brDz * _brDz );
+              // Crisp warm firelight rim ONLY along the top lip of the dark bronze bowl, plus glowing red-orange coals inside
+              float _brLip = smoothstep( -2.445, -2.398, vBurialWorldPos.y );
+              float _brUpper = smoothstep( -2.53, -2.40, vBurialWorldPos.y ) * 0.22;
+              float _brCoals = ( 1.0 - smoothstep( 0.10, 0.22, _brR ) ) * smoothstep( -2.48, -2.41, vBurialWorldPos.y );
+              float _brLit = step( 0.001, lightMapIntensity );
+              reflectedLight.indirectSpecular += ( vec3( 0.34, 0.14, 0.025 ) * material.specularColor * ( _brLip + _brUpper )
+                + vec3( 0.55, 0.15, 0.015 ) * _brCoals ) * _brLit;
             }`
           : '';
         shader.fragmentShader = shader.fragmentShader.replace(
@@ -232,7 +244,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
           `#include <lights_fragment_maps>
           #ifdef USE_LIGHTMAP
             reflectedLight.indirectSpecular += texture2D( lightMap, vLightMapUv ).rgb * lightMapIntensity
-              * RECIPROCAL_PI * material.specularColor * ${BURIAL_CHAMBER_METAL_SHARE.toFixed(3)};${graniteGraze}${goldWallSheen}
+              * RECIPROCAL_PI * material.specularColor * ${BURIAL_CHAMBER_METAL_SHARE.toFixed(3)};${graniteGraze}${goldWallSheen}${brazierRimGlow}
           #endif`,
         );
         if (isGold) {
@@ -335,7 +347,9 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
             ? 'burial.chamber.stoneContactAo'
             : isGold
               ? 'burial.chamber.goldPatina'
-              : 'burial.chamber.metalShare';
+              : isBronze
+                ? 'burial.chamber.brazierGlow'
+                : 'burial.chamber.metalShare';
       disposables.push(mat);
       materials.set(name, mat);
     }),
