@@ -226,9 +226,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'pillars_dust_mote',
-      color: 0xf5d69e,
+      color: 0xffe4b0,
       transparent: true,
-      opacity: 0.56,
+      opacity: 0.34,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     }),

@@ -985,23 +985,24 @@ export function buildPillarsGeometry(
   meshes.push(mirrorBeamMesh);
 
   // -------------------------------------------------------------------------
-  // 12. Floating dust motes concentrated in the sun shaft and firelight pools
+  // 12. Fine floating dust motes concentrated inside the sun shaft & warm fire air
   // -------------------------------------------------------------------------
   const dustMoteSeeds: DustMoteSeed[] = [];
   for (let i = 0; i < cfg.dustMoteCount; i++) {
-    const inShaft = i < Math.floor(cfg.dustMoteCount * 0.55);
+    const inShaft = i < Math.floor(cfg.dustMoteCount * 0.88);
     let mx: number;
     let my: number;
     let mz: number;
     if (inShaft) {
-      const t = stream.next();
-      mx = PILLARS_LIGHTING.roofShaft.origin[0] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[0] * t + (stream.next() - 0.5) * 1.6;
-      my = PILLARS_LIGHTING.roofShaft.origin[1] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[1] * t + (stream.next() - 0.5) * 0.8;
-      mz = PILLARS_LIGHTING.roofShaft.origin[2] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[2] * t + (stream.next() - 0.5) * 1.6;
+      const t = 0.06 + stream.next() * 0.90;
+      const spread = 0.55 + t * 0.55;
+      mx = PILLARS_LIGHTING.roofShaft.origin[0] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[0] * t + (stream.next() - 0.5) * spread * 1.4;
+      my = PILLARS_LIGHTING.roofShaft.origin[1] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[1] * t + (stream.next() - 0.5) * 0.55;
+      mz = PILLARS_LIGHTING.roofShaft.origin[2] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[2] * t + (stream.next() - 0.5) * spread * 1.4;
     } else {
-      mx = (stream.next() - 0.5) * 5.2;
-      my = PILLARS_BOUNDS.floorLevel + 0.35 + stream.next() * 4.5;
-      mz = -29.5 - stream.next() * 22.0;
+      mx = (stream.next() - 0.5) * 4.4;
+      my = PILLARS_BOUNDS.floorLevel + 0.65 + stream.next() * 2.2;
+      mz = -33.0 - stream.next() * 18.0;
     }
     dustMoteSeeds.push({
       baseX: mx,
@@ -1009,7 +1010,7 @@ export function buildPillarsGeometry(
       baseZ: mz,
       phase: stream.next() * Math.PI * 2,
       speed: 0.35 + stream.next() * 0.65,
-      size: 0.014 + stream.next() * 0.022,
+      size: 0.0045 + stream.next() * 0.0075,
     });
   }
 
