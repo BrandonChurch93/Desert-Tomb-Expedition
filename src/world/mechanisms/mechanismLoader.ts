@@ -11,6 +11,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BRIDGE_SOLIDS } from '../bridge/spec';
 import { KEYROOM_DOORS, KEYROOM_GEAR_RECESS } from '../keyroom/spec';
 import { createExitSlab } from '../keyroom/exitSlab';
+import { createPillarsDoorLeaf } from '../pillars/farDoorSlab';
 import { PILLARS_BRAZIERS, PILLARS_FAR_DOOR } from '../pillars/spec';
 
 export type MechanismAssetId =
@@ -140,10 +141,13 @@ function mountGildedDoors(
 ): number {
   let count = 0;
 
-  // 1. Pillars monumental double far door (sliding left/right pivots)
+  // 1. Pillars monumental double far door (sliding left/right pivots — carved sandstone twin slabs matching S04)
   if (targets.pillarsRoot) {
     const leftPivot = targets.pillarsRoot.getObjectByName('pillars_far_door_left_pivot');
     const rightPivot = targets.pillarsRoot.getObjectByName('pillars_far_door_right_pivot');
+    const [leafW, leafH, leafD] = PILLARS_FAR_DOOR.leafSize;
+    const sealRelY = PILLARS_FAR_DOOR.sealCentre[1] - PILLARS_FAR_DOOR.leafLeftCentre[1];
+    const sealRadius = PILLARS_FAR_DOOR.sealDiameter * 0.5;
 
     if (leftPivot) {
       for (const child of leftPivot.children) {
@@ -151,13 +155,15 @@ function mountGildedDoors(
           child.visible = false;
         }
       }
-      const leftLeaf = doorTemplate.clone(true);
+      const slabL = createPillarsDoorLeaf(leafW, leafH, leafD, sealRelY, sealRadius);
+      const leftLeaf = slabL.group;
       leftLeaf.name = 'hero_gilded_tomb_door_pillars_left';
       leftLeaf.position.set(0, 0, 0);
       leftLeaf.scale.set(1, 1, 1);
       sanitizeHeroObject(leftLeaf, 'hero_door_left');
       leftPivot.add(leftLeaf);
       disposables.objects.push(leftLeaf);
+      disposables.cleanups.push(() => slabL.dispose());
       count++;
     }
 
@@ -167,14 +173,16 @@ function mountGildedDoors(
           child.visible = false;
         }
       }
-      const rightLeaf = doorTemplate.clone(true);
+      const slabR = createPillarsDoorLeaf(leafW, leafH, leafD, sealRelY, sealRadius);
+      const rightLeaf = slabR.group;
       rightLeaf.name = 'hero_gilded_tomb_door_pillars_right';
       rightLeaf.position.set(0, 0, 0);
-      // Mirror on X so inner meeting edge solar-ray relief & ring pulls face symmetrically inward
+      // Mirror on X so inner meeting seam & carved seal halo face symmetrically inward
       rightLeaf.scale.set(-1, 1, 1);
       sanitizeHeroObject(rightLeaf, 'hero_door_right');
       rightPivot.add(rightLeaf);
       disposables.objects.push(rightLeaf);
+      disposables.cleanups.push(() => slabR.dispose());
       count++;
     }
   }
@@ -348,7 +356,8 @@ function mountStandingBraziers(
 ): number {
   let count = 0;
 
-  // 1. Pillars ceremonial tripod braziers flanking the far gilded door
+  // 1. Pillars ceremonial tripod braziers flanking the far door:
+  // Not present in S04; hide both stand-in and tripod meshes while keeping the two far door-area lights active.
   if (targets.pillarsRoot) {
     const standIn = targets.pillarsRoot.getObjectByName('pillars_braziers_standin');
     if (standIn) standIn.visible = false;
@@ -359,6 +368,7 @@ function mountStandingBraziers(
       inst.position.set(br.basePos[0], br.basePos[1], br.basePos[2]);
       inst.scale.set(1, 1, 1);
       sanitizeHeroObject(inst, inst.name);
+      inst.visible = false;
       targets.pillarsRoot.add(inst);
       disposables.objects.push(inst);
       count++;

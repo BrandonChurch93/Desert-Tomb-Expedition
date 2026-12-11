@@ -18,7 +18,7 @@ export interface PillarsMaterials {
   readonly polishedMirrorBronze: THREE.MeshStandardMaterial;
   readonly forgedIron: THREE.MeshStandardMaterial;
   readonly darkOilBed: THREE.MeshStandardMaterial;
-  readonly sandDrift: THREE.MeshStandardMaterial;
+  readonly sandDrift: THREE.MeshLambertMaterial;
   readonly cobweb: THREE.MeshStandardMaterial;
   readonly flameCore: THREE.ShaderMaterial;
   readonly flameOuter: THREE.ShaderMaterial;
@@ -54,10 +54,11 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.sandstoneFloor.map,
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.04,
-    color: 0xa69072,
-    roughness: 0.88,
+    bumpScale: 0.055,
+    color: 0xd8c19a,
+    roughness: 0.85,
     metalness: 0.03,
+    vertexColors: true,
   });
 
   // Dedicated pale carved limestone for the monumental far door surround (zero emissive; catches existing fire & torch light)
@@ -92,32 +93,32 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.72,
   });
 
-  // Sun seal gold: rich hammered gold with beam-driven emissive modulation (starts 0 in dark state)
+  // Sun seal gold: rich hammered gold with beam-driven solar flare modulation (starts 0 in dark state)
   const sunSealGold = new THREE.MeshStandardMaterial({
     name: 'pillars_sun_seal_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.03,
-    color: 0xf4c450,
-    roughness: 0.2,
-    metalness: 0.95,
-    emissive: new THREE.Color(0xffd68c),
+    bumpScale: 0.035,
+    color: 0xf7cc5c,
+    roughness: 0.22,
+    metalness: 0.88,
+    emissive: new THREE.Color(0xffde85),
     emissiveMap: atlas.hammeredGold.map,
     emissiveIntensity: 0.0,
   });
 
   // The reflected shaft is a visible volume, not another scene light. Approximate
-  // its incident light on the struck relief only: the boss turns through the
-  // highlight and the ray flanks remain darker than their crests.
+  // its incident light on the struck relief only: the central boss blazes warm gold
+  // while the sculpted ray crests gleam brighter than their flanks.
   sunSealGold.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
       vec3 toMirror = normalize(mat3(viewMatrix) * vec3(2.0, -0.49, 7.93));
       vec3 halfway = normalize(toMirror + normalize(vViewPosition));
       float incidence = max(dot(normal, toMirror), 0.0);
-      float glint = pow(max(dot(normal, halfway), 0.0), 22.0);
-      totalEmissiveRadiance *= 0.055 + 0.34 * incidence + 1.65 * glint;
+      float glint = pow(max(dot(normal, halfway), 0.0), 12.0);
+      totalEmissiveRadiance *= 0.42 + 0.95 * incidence + 2.35 * glint;
     `);
   };
 
@@ -126,19 +127,47 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.patinatedBronze.map,
     roughnessMap: atlas.patinatedBronze.roughnessMap,
     bumpMap: atlas.patinatedBronze.bumpMap,
-    bumpScale: 0.028,
-    roughness: 0.42,
-    metalness: 0.74,
+    bumpScale: 0.042,
+    roughness: 0.62,
+    metalness: 0.54,
   });
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
-    color: 0xebd197,
-    roughness: 0.14,
-    metalness: 0.94,
+    color: 0xc99248,
+    roughness: 0.22,
+    metalness: 0.86,
+    emissive: new THREE.Color(0xffc966),
+    emissiveIntensity: 0.0,
   });
+  // Polished antique bronze mirror plate reflecting warm sunlight:
+  // radial sunlit hotspot slightly off-center, falling off into rich burnished bronze at the bezel rim
+  // with subtle hammered-metal micro-variation so mirrors never read as flat white ovals.
+  polishedMirrorBronze.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+      #include <emissivemap_fragment>
+      #ifdef USE_MAP
+        vec2 mPos = (vMapUv - vec2(0.5)) * 2.0;
+        float mRad = clamp(length(mPos), 0.0, 1.0);
+        // Slightly off-center reflected beam core for natural directional light catch
+        float mCoreDist = length((mPos - vec2(0.05, 0.08)) * vec2(1.02, 0.95));
+        float mHotspot = exp(-mCoreDist * mCoreDist * 1.45);
+        float mRimShadow = smoothstep(1.0, 0.44, mRad);
+        // Subtle burnished bronze texture variation from the hammered map
+        float mGrain = 0.90 + 0.20 * dot(diffuseColor.rgb, vec3(0.333));
+        float mView = 0.68 + 0.32 * pow(clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 0.55);
+        // Warm golden-cream hotspot shifting into burnished amber-bronze toward the rim
+        vec3 mTint = mix(vec3(0.86, 0.56, 0.22), vec3(1.08, 0.94, 0.68), mHotspot);
+        float mFalloff = (0.26 + 0.74 * mHotspot) * (0.38 + 0.62 * mRimShadow) * mGrain * mView;
+        totalEmissiveRadiance *= mTint * mFalloff;
+      #else
+        float mirrorFace = abs(dot(normalize(normal), normalize(vViewPosition)));
+        totalEmissiveRadiance *= 0.35 + 0.65 * pow(clamp(mirrorFace, 0.0, 1.0), 0.8);
+      #endif
+    `);
+  };
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'pillars_forged_iron',
@@ -154,11 +183,52 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.12,
   });
 
-  const sandDrift = new THREE.MeshStandardMaterial({
+  // Single RGBA feathered wind-blown sand drift texture (128x128: warm rippled sand RGB + organic feathered alpha)
+  const sandTexSize = 128;
+  const sandTexData = new Uint8Array(sandTexSize * sandTexSize * 4);
+  for (let py = 0; py < sandTexSize; py++) {
+    const dy = (py + 0.5) / sandTexSize * 2 - 1;
+    for (let px = 0; px < sandTexSize; px++) {
+      const dx = (px + 0.5) / sandTexSize * 2 - 1;
+      const r = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      // Organic wind-blown lobe undulation + fine sand-grain edge dither
+      const lobe = 0.09 * Math.sin(ang * 3.0 + 0.7) + 0.06 * Math.cos(ang * 5.0 - 1.2) + 0.03 * Math.sin(ang * 8.0 + 2.1);
+      const grainHash = Math.sin(px * 127.1 + py * 311.7) * 43758.5453;
+      const grain = grainHash - Math.floor(grainHash);
+      const edge = (r + lobe + (grain - 0.5) * 0.14 - 0.30) / 0.60;
+      const t = edge <= 0 ? 0 : edge >= 1 ? 1 : edge;
+      const smooth = 1 - t * t * (3 - 2 * t);
+      const alpha = Math.max(0, Math.min(255, Math.round(smooth * smooth * 235)));
+      // Subtle wind-rippled pale desert sand shading (brighter on crest, fine grain, no dark floor dots)
+      const ripple = Math.sin((dx * 11.0 + dy * 4.5) + Math.sin(dy * 5.0) * 0.6) * 0.045;
+      const crestLift = (1 - Math.min(1, r)) * 0.06;
+      const shade = 0.94 + ripple + crestLift + (grain - 0.5) * 0.06;
+      const idx = (py * sandTexSize + px) * 4;
+      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(220 * shade)));
+      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(184 * shade)));
+      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(128 * shade)));
+      sandTexData[idx + 3] = alpha;
+    }
+  }
+  const sandDriftMap = new THREE.DataTexture(sandTexData, sandTexSize, sandTexSize, THREE.RGBAFormat);
+  sandDriftMap.colorSpace = THREE.SRGBColorSpace;
+  sandDriftMap.wrapS = THREE.ClampToEdgeWrapping;
+  sandDriftMap.wrapT = THREE.ClampToEdgeWrapping;
+  sandDriftMap.magFilter = THREE.LinearFilter;
+  sandDriftMap.minFilter = THREE.LinearMipmapLinearFilter;
+  sandDriftMap.generateMipmaps = true;
+  sandDriftMap.needsUpdate = true;
+
+  const sandDrift = new THREE.MeshLambertMaterial({
     name: 'pillars_sand_drift',
-    color: 0xc9a675,
-    roughness: 0.94,
-    metalness: 0.0,
+    map: sandDriftMap,
+    color: 0xffffff,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
   });
 
   const cobweb = new THREE.MeshStandardMaterial({
@@ -172,52 +242,58 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     depthWrite: false,
   });
 
-  // Soft fire plumes (no cone): a hot pale core inside a wider amber body, both drawn by the plume shader
+  // Soft fire plumes (no cone): incandescent cream-gold oil-line core inside a warm amber body, both drawn by the plume shader
   const flameCore = createPlumeMaterial({
     name: 'pillars_flame_core',
-    core: 0xfff0c4,
-    mid: 0xffb040,
-    tip: 0xff6a12,
-    opacity: 0.5,
-    tongues: 2.2,
+    core: 0xfffce6,
+    mid: 0xffc84a,
+    tip: 0xff7a14,
+    opacity: 0.62,
+    tongues: 2.6,
   });
 
   const flameOuter = createPlumeMaterial({
     name: 'pillars_flame_outer',
-    core: 0xffa032,
-    mid: 0xf2590c,
-    tip: 0x8a1c02,
-    opacity: 0.5,
-    tongues: 3.0,
+    core: 0xffc048,
+    mid: 0xf46a10,
+    tip: 0x9c2404,
+    opacity: 0.44,
+    tongues: 3.4,
   });
 
-  // Light in dusty air: fades to nothing at the rim, so no tube edge is drawn
+  // Light in dusty air: soft feathered rim, natural falloff along length, subtle god-ray striations
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
-    color: 0xffe8c8,
-    opacity: 0.17,
-    rimPower: 2.6,
-    fadeLowY: -3.4,
-    fadeHighY: 5.2,
-    lowLevel: 0.3,
+    color: 0xffe4b8,
+    opacity: 0.22,
+    rimPower: 2.8,
+    fadeLowY: -3.2,
+    fadeHighY: 5.3,
+    lowLevel: 0.24,
+    lengthFalloff: 0.35,
+    endFeather: 0.06,
+    streakStrength: 0.18,
   });
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
-    color: 0xf8df9c,
-    opacity: 0.16,
-    rimPower: 3.0,
+    color: 0xffcd78,
+    opacity: 0.095,
+    rimPower: 3.5,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
+    lengthFalloff: 0.32,
+    endFeather: 0.06,
+    streakStrength: 0.10,
   });
 
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'pillars_dust_mote',
-      color: 0xf5d69e,
+      color: 0xffe4b0,
       transparent: true,
-      opacity: 0.56,
+      opacity: 0.34,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     }),
@@ -264,6 +340,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     mirrorBeam,
     dustMote,
     dispose: () => {
+      sandDriftMap.dispose();
       for (const m of all) m.dispose();
     },
   };

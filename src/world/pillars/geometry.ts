@@ -227,19 +227,19 @@ function makeColumnGeometry(shaftRadius: number, shaftHeight: number, radialSegm
   return lathe;
 }
 
-/** Builds half of the 1.0 m rayed gold sun seal mounted on either far door leaf. */
+/** Builds half of the sculpted rayed gold sun seal mounted on either far door leaf. */
 function buildSunSealHalfParts(side: -1 | 1): GeometryPart[] {
   const parts: GeometryPart[] = [];
   const radius = PILLARS_FAR_DOOR.sealDiameter * 0.5;
 
-  // Turned gold boss: a narrow undercut, a rolled shoulder, and a domed face.
+  // Prominent turned gold sun orb: stepped undercut, beaded bezel shoulder, and deep convex dome.
   // Lathe Y is depth toward the approaching player; no vertex crosses the seam.
   const profile = [
-    [0, 0.012], [radius * 0.38, 0.012], [radius * 0.40, 0.026],
-    [radius * 0.37, 0.037], [radius * 0.35, 0.055], [radius * 0.29, 0.079],
-    [radius * 0.19, 0.096], [radius * 0.09, 0.105], [0, 0.108],
+    [0, 0.014], [radius * 0.35, 0.014], [radius * 0.37, 0.034],
+    [radius * 0.33, 0.048], [radius * 0.31, 0.072], [radius * 0.25, 0.106],
+    [radius * 0.17, 0.130], [radius * 0.08, 0.143], [0, 0.148],
   ].map(([r, z]) => new THREE.Vector2(r, z));
-  const disc = new THREE.LatheGeometry(profile, 18, side === 1 ? 0 : Math.PI, Math.PI);
+  const disc = new THREE.LatheGeometry(profile, 20, side === 1 ? 0 : Math.PI, Math.PI);
   parts.push({
     geometry: disc,
     matrix: makeTransform(0, 0, 0, Math.PI / 2, 0, 0),
@@ -253,25 +253,26 @@ function buildSunSealHalfParts(side: -1 | 1): GeometryPart[] {
   cut.closePath();
   parts.push({ geometry: new THREE.ShapeGeometry(cut), matrix: makeTransform(0, 0, 0, 0, -side * Math.PI / 2, 0) });
   parts.push({
-    geometry: new THREE.TorusGeometry(radius * 0.415, 0.014, 6, 18, Math.PI),
-    matrix: makeTransform(0, 0, 0.032, 0, 0, -side * Math.PI / 2),
+    geometry: new THREE.TorusGeometry(radius * 0.365, 0.022, 8, 20, Math.PI),
+    matrix: makeTransform(0, 0, 0.036, 0, 0, -side * Math.PI / 2),
   });
 
-  // The R5 24-ray design, fitted to the layout's diameter rather than enlarged.
-  const rayCount = 12;
+  // 20 bold sculpted alternating long & medium golden rays (10 per half), matching S04 scale.
+  const rayCount = 10;
+  const innerR = radius * 0.35;
   for (let i = 0; i < rayCount; i++) {
     const frac = (i + 0.5) / rayCount;
     const angle = (side === 1 ? -Math.PI / 2 : Math.PI / 2) + frac * Math.PI;
     const isLong = i % 2 === 0;
-    const rayLen = radius * (isLong ? 0.60 : 0.44);
-    const rayW = isLong ? 0.024 : 0.019;
-    const dist = radius * 0.40 + rayLen * 0.5;
+    const rayLen = radius * (isLong ? 0.65 : 0.45);
+    const rayW = isLong ? 0.046 : 0.036;
+    const dist = innerR + rayLen * 0.5;
     const rx = Math.cos(angle) * dist;
     const ry = Math.sin(angle) * dist;
 
     parts.push({
       geometry: new THREE.ConeGeometry(rayW, rayLen, 4),
-      matrix: makeTransform(rx, ry, 0.028, 0, 0, angle - Math.PI / 2, 1, 1, 0.52),
+      matrix: makeTransform(rx, ry, 0.034, 0, 0, angle - Math.PI / 2, 1, 1, 0.58),
     });
   }
 
@@ -334,16 +335,8 @@ export function buildPillarsGeometry(
     matrix: makeTransform(PILLARS_BOUNDS.width * 0.5 - sideW * 0.5, ceilY, holeZ),
   });
 
-  // Ragged broken stone blocks around the roof hole edge
-  for (let i = 0; i < 12; i++) {
-    const ang = (i / 12) * Math.PI * 2;
-    const rx = Math.cos(ang) * (holeHalfX + 0.08 + stream.next() * 0.14);
-    const rz = holeZ + Math.sin(ang) * (holeHalfZ + 0.08 + stream.next() * 0.14);
-    ceilParts.push({
-      geometry: new THREE.BoxGeometry(0.28 + stream.next() * 0.24, 0.22 + stream.next() * 0.14, 0.24 + stream.next() * 0.2),
-      matrix: makeTransform(rx, PILLARS_BOUNDS.ceilingLevel + 0.02, rz, (stream.next() - 0.5) * 0.2, ang, (stream.next() - 0.5) * 0.2),
-    });
-  }
+  // Continuous ragged fractured limestone oculus collar is built into stoneworkGeom below
+  // (replaces the old 12 detached dark cubes around the roof hole).
 
   // Carved transverse ceiling beams spanning across each of the 4 column pairs
   for (const bz of [-31.5, -37.0, -42.5, -48.0]) {
@@ -545,38 +538,284 @@ export function buildPillarsGeometry(
     matrix: makeTransform(4.9, -1.33, -39.75),
   });
 
-  // Carved sandstone oil trough walls + coping rims (hollow top channel)
+  // Helper: build a box with only the visible faces (drops buried undersides, wall backs, and internal caps)
+  // and UV-tiled along Z so continuous sandstone strips never stretch texture or waste triangles.
+  const makeVisibleStoneBox = (
+    w: number,
+    h: number,
+    d: number,
+    opts: { skipBottom?: boolean; skipTop?: boolean; skipPosX?: boolean; skipNegX?: boolean; tileZ?: number } = {},
+  ): THREE.BufferGeometry => {
+    const hx = w * 0.5;
+    const hy = h * 0.5;
+    const hz = d * 0.5;
+    const tz = opts.tileZ ?? Math.max(1, d / 1.15);
+    const pos: number[] = [];
+    const nor: number[] = [];
+    const uv: number[] = [];
+    const idx: number[] = [];
+    const addQuad = (
+      p0: [number, number, number],
+      p1: [number, number, number],
+      p2: [number, number, number],
+      p3: [number, number, number],
+      n: [number, number, number],
+      uScale: number,
+      vScale: number,
+    ): void => {
+      const base = pos.length / 3;
+      pos.push(...p0, ...p1, ...p2, ...p3);
+      nor.push(...n, ...n, ...n, ...n);
+      uv.push(0, 0, uScale, 0, uScale, vScale, 0, vScale);
+      idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    };
+    if (!opts.skipPosX) {
+      addQuad([hx, -hy, hz], [hx, -hy, -hz], [hx, hy, -hz], [hx, hy, hz], [1, 0, 0], tz, Math.max(0.25, h / 0.8));
+    }
+    if (!opts.skipNegX) {
+      addQuad([-hx, -hy, -hz], [-hx, -hy, hz], [-hx, hy, hz], [-hx, hy, -hz], [-1, 0, 0], tz, Math.max(0.25, h / 0.8));
+    }
+    if (!opts.skipTop) {
+      addQuad([-hx, hy, hz], [hx, hy, hz], [hx, hy, -hz], [-hx, hy, -hz], [0, 1, 0], Math.max(0.25, w / 0.8), tz);
+    }
+    if (!opts.skipBottom) {
+      addQuad([-hx, -hy, -hz], [hx, -hy, -hz], [hx, -hy, hz], [-hx, -hy, hz], [0, -1, 0], Math.max(0.25, w / 0.8), tz);
+    }
+    // Front (+Z) and back (-Z) end caps
+    addQuad([-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz], [-hx, hy, hz], [0, 0, 1], Math.max(0.25, w / 0.8), Math.max(0.25, h / 0.8));
+    addQuad([hx, -hy, -hz], [-hx, -hy, -hz], [-hx, hy, -hz], [hx, hy, -hz], [0, 0, -1], Math.max(0.25, w / 0.8), Math.max(0.25, h / 0.8));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    return g;
+  };
+
+  // Carved warm sandstone oil trough walls: stepped base plinth, dressed ashlar body,
+  // vertical stone pilasters, and overhanging coping curbs with visible faces only (zero hidden underside/cap waste).
   for (const trough of PILLARS_OIL_TROUGHS) {
     const [tx, ty, tz] = trough.centre;
     const [tw, th, tl] = trough.size;
-    // Lower solid sandstone trough base
+    const baseY = ty - th * 0.5; // -3.50 (flush with floor)
+    const topY = ty + th * 0.5;  // -2.80 (coping top)
+    const aisleSign = trough.side === 'left' ? 1 : -1;
+    const blockCount = Math.max(4, Math.round(tl / 1.15));
+    const blockLen = tl / blockCount;
+    const zStart = tz - tl * 0.5;
+
+    // 1. Continuous stepped sandstone plinth foot along floor (skip buried bottom)
+    const plinthH = 0.11;
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw, th * 0.78, tl),
-      matrix: makeTransform(tx, ty - th * 0.11, tz),
+      geometry: makeVisibleStoneBox(tw + 0.07, plinthH, tl, { skipBottom: true }),
+      matrix: makeTransform(tx, baseY + plinthH * 0.5, tz),
     });
-    // Left & right raised coping curbs forming the recessed oil channel
-    const curbW = 0.11;
+
+    // 2. Main dressed sandstone trough body (1 Y-segment, drop buried floor bottom & oil-bed top)
+    const bodyH = th * 0.78 - plinthH;
+    const bodyY = baseY + plinthH + bodyH * 0.5;
+    const bodyGeo = new THREE.BoxGeometry(tw, bodyH, tl, 1, 1, blockCount);
+    const bodyPos = bodyGeo.attributes.position as THREE.BufferAttribute;
+    const bodyNor = bodyGeo.attributes.normal as THREE.BufferAttribute;
+    const bodyUv = bodyGeo.attributes.uv as THREE.BufferAttribute;
+    for (let vi = 0; vi < bodyPos.count; vi++) {
+      if (Math.abs(bodyNor.getX(vi)) > 0.5) {
+        bodyUv.setX(vi, ((bodyPos.getZ(vi) + tl * 0.5) / 1.15));
+      }
+    }
+    const bodyIdx = bodyGeo.getIndex()!;
+    const keptIdx: number[] = [];
+    for (let ii = 0; ii < bodyIdx.count; ii += 3) {
+      const a = bodyIdx.getX(ii);
+      if (Math.abs(bodyNor.getY(a)) > 0.5) continue; // drop buried bottom & oil-covered top
+      keptIdx.push(a, bodyIdx.getX(ii + 1), bodyIdx.getX(ii + 2));
+    }
+    bodyGeo.setIndex(keptIdx);
+    stoneParts.push({
+      geometry: bodyGeo,
+      matrix: makeTransform(tx, bodyY, tz),
+    });
+
+    // Subtle carved vertical stone pilaster ribs every 3 blocks on the aisle-facing side (drop hidden back & bottom)
+    for (let b = 3; b < blockCount; b += 3) {
+      stoneParts.push({
+        geometry: makeVisibleStoneBox(0.032, bodyH + 0.04, 0.14, {
+          skipBottom: true,
+          skipNegX: aisleSign > 0,
+          skipPosX: aisleSign < 0,
+          tileZ: 0.25,
+        }),
+        matrix: makeTransform(tx + aisleSign * (tw * 0.5 + 0.012), bodyY + 0.02, zStart + b * blockLen),
+      });
+    }
+
+    // 3. Left & right continuous overhanging coping curbs (drop buried bottoms)
+    const curbW = 0.12;
     const curbH = th * 0.24;
+    const curbY = topY - curbH * 0.5;
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(curbW, curbH, tl),
-      matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
+      geometry: makeVisibleStoneBox(curbW + 0.02, curbH, tl, { skipBottom: true }),
+      matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5) - 0.01, curbY, tz),
     });
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(curbW, curbH, tl),
-      matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
+      geometry: makeVisibleStoneBox(curbW + 0.02, curbH, tl, { skipBottom: true }),
+      matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5) + 0.01, curbY, tz),
     });
-    // End caps
+
+    // Moulded lower cornice trim strip under the overhanging aisle-side coping (drop hidden back)
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw, curbH, 0.12),
-      matrix: makeTransform(tx, ty + th * 0.38, tz - tl * 0.5 + 0.06),
+      geometry: makeVisibleStoneBox(0.055, 0.055, tl, {
+        skipNegX: aisleSign > 0,
+        skipPosX: aisleSign < 0,
+      }),
+      matrix: makeTransform(tx + aisleSign * (tw * 0.5 + 0.008), topY - curbH - 0.015, tz, 0, 0, aisleSign * 0.35),
+    });
+
+    // End caps (drop buried bottoms)
+    stoneParts.push({
+      geometry: makeVisibleStoneBox(tw + 0.04, curbH, 0.13, { skipBottom: true, tileZ: 0.2 }),
+      matrix: makeTransform(tx, curbY, tz - tl * 0.5 + 0.065),
     });
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw, curbH, 0.12),
-      matrix: makeTransform(tx, ty + th * 0.38, tz + tl * 0.5 - 0.06),
+      geometry: makeVisibleStoneBox(tw + 0.04, curbH, 0.13, { skipBottom: true, tileZ: 0.2 }),
+      matrix: makeTransform(tx, curbY, tz + tl * 0.5 - 0.065),
     });
   }
 
+  // Continuous ragged fractured limestone ceiling oculus around roof hole (0, 5.5, -40.0)
+  // Flush with ceiling underside (no protruding oval bowl) + flat-faceted broken stone inner rim
+  {
+    const segs = 32;
+    const pos: number[] = [];
+    const uv: number[] = [];
+    const idx: number[] = [];
+    const fractHash = (k: number): number => {
+      const s = Math.sin(k * 127.1 + 19.7) * 43758.5453;
+      return s - Math.floor(s);
+    };
+    const oculusR = (i: number): { rx: number; rz: number; stepY: number } => {
+      const k = i % segs;
+      const a = (k / segs) * Math.PI * 2;
+      // Crisp angular broken-slab silhouette matching S04 (wider in X, jagged fracture notch on left)
+      const h1 = fractHash(k * 1.37) - 0.5;
+      const h2 = fractHash(k * 3.11 + 5.2) - 0.5;
+      const jag =
+        0.13 * h1 +
+        0.07 * h2 +
+        0.08 * Math.sin(a * 3.0 + 0.5) +
+        0.05 * Math.cos(a * 5.0 - 0.9);
+      const leftNotch = Math.exp(-Math.pow(((a - Math.PI) + Math.PI * 3) % (Math.PI * 2) - Math.PI, 2) * 5.5) * 0.22;
+      const rx = Math.max(0.42, Math.min(0.74, 0.63 + jag + leftNotch));
+      const rz = Math.max(0.32, Math.min(0.68, 0.46 + jag * 0.72 + leftNotch * 0.35));
+      const stepY = 0.012 + Math.abs(h1) * 0.032;
+      return { rx, rz, stepY };
+    };
+    const ringCount = 4;
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const { rx, rz, stepY } = oculusR(i);
+      const u = (i / segs) * 4.0;
+      // Ring 0: flush outer square-covering skirt tucked into ceiling slab (invisible seam)
+      const outerX = Math.max(Math.abs(ca) > 0.001 ? Math.min(1.06, 0.76 / Math.max(Math.abs(ca), Math.abs(sa))) : 0.76, rx + 0.10);
+      const outerZ = outerX;
+      pos.push(ca * outerX, PILLARS_BOUNDS.ceilingLevel + 0.012, holeZ + sa * outerZ);
+      uv.push(u, 0.0);
+      // Ring 1: chipped ceiling underside fracture edge (almost flush, subtle chipped lip)
+      pos.push(ca * (rx + 0.09), PILLARS_BOUNDS.ceilingLevel - stepY, holeZ + sa * (rz + 0.08));
+      uv.push(u, 0.35);
+      // Ring 2: jagged inner broken limestone lip
+      pos.push(ca * rx, PILLARS_BOUNDS.ceilingLevel + 0.03 - stepY * 0.4, holeZ + sa * rz);
+      uv.push(u, 0.68);
+      // Ring 3: upper fractured roof-slab wall rising toward desert sky
+      pos.push(ca * (rx + 0.05), PILLARS_BOUNDS.ceilingLevel + 0.36, holeZ + sa * (rz + 0.04));
+      uv.push(u, 1.0);
+    }
+    for (let i = 0; i < segs; i++) {
+      const a0 = i * ringCount;
+      const b0 = (i + 1) * ringCount;
+      for (let r = 0; r < ringCount - 1; r++) {
+        idx.push(a0 + r, b0 + r, b0 + r + 1);
+        idx.push(a0 + r, b0 + r + 1, a0 + r + 1);
+      }
+    }
+    const indexedOculus = new THREE.BufferGeometry();
+    indexedOculus.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    indexedOculus.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    indexedOculus.setIndex(idx);
+    // Flat-faceted broken stone normals (crisp chiseled limestone, never a smooth torus)
+    const oculusGeom = indexedOculus.toNonIndexed();
+    indexedOculus.dispose();
+    oculusGeom.computeVertexNormals();
+    stoneParts.push({ geometry: oculusGeom, matrix: new THREE.Matrix4() });
+  }
+
   const stoneworkGeom = mergeGeometryParts(stoneParts);
+  // Bake per-block warm pale sandstone variation, base sand dusting, and charcoal oil-fire soot
+  // into vertex colors so carvedSandstone needs zero per-pixel shader math at runtime.
+  {
+    const pos = stoneworkGeom.attributes.position as THREE.BufferAttribute;
+    const colors = new Float32Array(pos.count * 3);
+    const hash2 = (a: number, b: number): number => {
+      const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+      return s - Math.floor(s);
+    };
+    const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+    const smoothstep = (e0: number, e1: number, x: number): number => {
+      const t = clamp01((x - e0) / (e1 - e0));
+      return t * t * (3 - 2 * t);
+    };
+    for (let i = 0; i < pos.count; i++) {
+      const wx = pos.getX(i);
+      const wy = pos.getY(i);
+      const wz = pos.getZ(i);
+      const inTroughX = smoothstep(1.95, 2.15, Math.abs(wx)) * (1 - smoothstep(2.92, 3.08, Math.abs(wx)));
+      const inTroughY = (1 - smoothstep(-2.78, -2.65, wy)) * smoothstep(-3.55, -3.48, wy);
+      const mask = inTroughX * inTroughY;
+      let r = 1.0;
+      let g = 1.0;
+      let b = 1.0;
+      if (mask > 0.01) {
+        const blockId = Math.floor((wz + 52.0) / 1.15);
+        const sideKey = wx >= 0 ? 7.3 : 0.0;
+        const blockTone = 0.92 + 0.16 * hash2(blockId, sideKey);
+        // Warm pale sandstone matching Trial 8's accepted masonry look
+        r = 1.72 * blockTone;
+        g = 1.58 * blockTone;
+        b = 1.32 * blockTone;
+        // Charcoal oil-fire soot strictly on the upper coping curb & inner lip (y > -2.93),
+        // keeping the lower dressed sandstone trough body bright pale sandstone
+        if (wy > -2.93) {
+          const sootVar = 0.68 + 0.32 * hash2(Math.floor(wz * 1.4), sideKey + 3.1);
+          const soot = clamp01(smoothstep(-2.93, -2.81, wy) * sootVar) * 0.82;
+          r = r * (1 - soot) + 0.06 * soot;
+          g = g * (1 - soot) + 0.05 * soot;
+          b = b * (1 - soot) + 0.04 * soot;
+        }
+        // Subtle warm golden sand dusting where base plinth meets floor
+        const baseSand = smoothstep(-3.36, -3.49, wy) * 0.22;
+        r = r * (1 - baseSand) + 1.05 * baseSand;
+        g = g * (1 - baseSand) + 0.90 * baseSand;
+        b = b * (1 - baseSand) + 0.66 * baseSand;
+      } else if (wy > 5.0 && Math.abs(wz - holeZ) < 1.5 && Math.abs(wx) < 1.5) {
+        // Ragged ceiling oculus: outer underside blends seamlessly into dark ceiling; only inner fractured lip catches warm sun
+        const dist = Math.hypot(wx * 0.94, (wz - holeZ) * 1.18);
+        const grain = 0.85 + 0.30 * hash2(Math.floor((wx + 5.0) * 8.0), Math.floor((wz + 55.0) * 8.0));
+        const rimLit = clamp01(1.0 - smoothstep(0.50, 0.86, dist));
+        const upperLit = smoothstep(5.50, 5.76, wy);
+        const sunAmt = clamp01(rimLit * 0.50 + upperLit * 0.88);
+        const outerFade = smoothstep(0.68, 0.90, dist) * (1 - upperLit);
+        r = ((0.24 + 1.52 * sunAmt) * (1 - outerFade) + 0.16 * outerFade) * grain;
+        g = ((0.20 + 1.38 * sunAmt) * (1 - outerFade) + 0.13 * outerFade) * grain;
+        b = ((0.16 + 1.14 * sunAmt) * (1 - outerFade) + 0.10 * outerFade) * grain;
+      }
+      colors[i * 3] = r;
+      colors[i * 3 + 1] = g;
+      colors[i * 3 + 2] = b;
+    }
+    stoneworkGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
   disposables.push(stoneworkGeom);
   meshes.push(tagMesh(new THREE.Mesh(stoneworkGeom, materials.carvedSandstone), 'pillars_carved_stonework', 'architecture'));
 
@@ -630,8 +869,8 @@ export function buildPillarsGeometry(
   const leafGeomR = leafGeomL.clone();
   disposables.push(leafGeomL, leafGeomR);
 
-  const leafMeshL = tagMesh(new THREE.Mesh(leafGeomL, materials.carvedSandstone), 'pillars_far_door_left_leaf', 'door', true);
-  const leafMeshR = tagMesh(new THREE.Mesh(leafGeomR, materials.carvedSandstone), 'pillars_far_door_right_leaf', 'door', true);
+  const leafMeshL = tagMesh(new THREE.Mesh(leafGeomL, materials.farDoorSurround), 'pillars_far_door_left_leaf', 'door', true);
+  const leafMeshR = tagMesh(new THREE.Mesh(leafGeomR, materials.farDoorSurround), 'pillars_far_door_right_leaf', 'door', true);
   farDoorLeftPivot.add(leafMeshL);
   farDoorRightPivot.add(leafMeshR);
   meshes.push(leafMeshL, leafMeshR);
@@ -815,31 +1054,62 @@ export function buildPillarsGeometry(
   meshes.push(tagMesh(new THREE.Mesh(ironGeom, materials.forgedIron), 'pillars_iron_sconces', 'prop'));
 
   // -------------------------------------------------------------------------
-  // 9. Sand drifts along plinths/troughs + instanced fallen rubble/stones + cobwebs
+  // 9. Soft feathered wind-blown sand drifts along plinths/troughs + fallen rubble + cobwebs
   // -------------------------------------------------------------------------
+  // Low organic domed drift disc (zero sharp polygonal rim; alphaMap feathers outer edge seamlessly)
+  const makeSandDriftDisc = (radius: number, crestH: number, segs = 12): THREE.BufferGeometry => {
+    const pos: number[] = [0, crestH, 0];
+    const nor: number[] = [0, 1, 0];
+    const uv: number[] = [0.5, 0.5];
+    const idx: number[] = [];
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      pos.push(ca * radius, 0.004, sa * radius);
+      nor.push(ca * 0.15, 0.988, sa * 0.15);
+      uv.push(0.5 + ca * 0.5, 0.5 + sa * 0.5);
+    }
+    for (let i = 1; i <= segs; i++) {
+      idx.push(0, i + 1, i);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    return g;
+  };
+
   const sandParts: GeometryPart[] = [];
   for (const col of PILLARS_COLUMNS) {
     const dir = col.side === 'left' ? 1 : -1;
     sandParts.push({
-      geometry: new THREE.ConeGeometry(0.75 + stream.next() * 0.35, 0.18 + stream.next() * 0.12, 8),
-      matrix: makeTransform(col.x + dir * 0.95, PILLARS_BOUNDS.floorLevel + 0.06, col.z + (stream.next() - 0.5) * 1.1, 0, stream.next() * Math.PI, 0, 1.3, 1.0, 1.6),
+      geometry: makeSandDriftDisc(0.95 + stream.next() * 0.35, 0.07 + stream.next() * 0.04, 12),
+      matrix: makeTransform(col.x + dir * 0.95, PILLARS_BOUNDS.floorLevel, col.z + (stream.next() - 0.5) * 1.1, 0, stream.next() * Math.PI, 0, 1.35, 1.0, 1.75),
     });
   }
-  // Sand banks along base of far door and trough edges
+  // Feathered sand banks along trough edges and far door threshold
   for (let i = 0; i < 6; i++) {
-    const sx = (i % 2 === 0 ? -1 : 1) * (2.15 + stream.next() * 0.25);
+    const sx = (i % 2 === 0 ? -1 : 1) * (2.05 + stream.next() * 0.22);
     const sz = -30.5 - i * 3.8;
     sandParts.push({
-      geometry: new THREE.ConeGeometry(0.65 + stream.next() * 0.3, 0.12 + stream.next() * 0.08, 7),
-      matrix: makeTransform(sx, PILLARS_BOUNDS.floorLevel + 0.04, sz, 0, stream.next() * Math.PI, 0, 0.9, 1.0, 2.2),
+      geometry: makeSandDriftDisc(0.85 + stream.next() * 0.3, 0.05 + stream.next() * 0.03, 12),
+      matrix: makeTransform(sx, PILLARS_BOUNDS.floorLevel, sz, 0, stream.next() * Math.PI, 0, 0.95, 1.0, 2.3),
     });
   }
   const sandGeom = mergeGeometryParts(sandParts);
   disposables.push(sandGeom);
   meshes.push(tagMesh(new THREE.Mesh(sandGeom, materials.sandDrift), 'pillars_sand_drifts', 'prop'));
 
-  // Instanced small stones & floor rubble scattered across flagstones
+  // Instanced small stones & floor rubble scattered across flagstones (vertex color = 1.0 for carvedSandstone)
   const debrisGeom = new THREE.DodecahedronGeometry(0.065, 0);
+  {
+    const count = debrisGeom.attributes.position.count;
+    const cols = new Float32Array(count * 3);
+    cols.fill(1.0);
+    debrisGeom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  }
   disposables.push(debrisGeom);
   const debrisMesh = new THREE.InstancedMesh(debrisGeom, materials.carvedSandstone, cfg.debrisCount);
   for (let i = 0; i < cfg.debrisCount; i++) {
@@ -914,7 +1184,7 @@ export function buildPillarsGeometry(
     });
   }
 
-  // Sconce and brazier flames
+  // Wall sconce flames (far-door braziers are hidden to match S04 while their lights stay active)
   for (const sc of PILLARS_SCONCES) {
     flameSeeds.push({
       x: sc.flamePos[0],
@@ -923,17 +1193,6 @@ export function buildPillarsGeometry(
       phase: stream.next() * Math.PI * 2,
       scaleX: 0.65,
       scaleY: 0.8,
-      isTrough: false,
-    });
-  }
-  for (const br of PILLARS_BRAZIERS) {
-    flameSeeds.push({
-      x: br.flamePos[0],
-      y: br.flamePos[1],
-      z: br.flamePos[2],
-      phase: stream.next() * Math.PI * 2,
-      scaleX: 1.05,
-      scaleY: 1.15,
       isTrough: false,
     });
   }
@@ -951,17 +1210,20 @@ export function buildPillarsGeometry(
   );
 
   // -------------------------------------------------------------------------
-  // 11. Volumetric sun shaft from roof hole + pale-gold mirror-to-seal light beams
+  // 11. Volumetric sun shaft from roof hole + warm golden mirror-to-seal light beams
+  // Note: makeBeamPart(a, b, radiusAtB, radiusAtA) maps +Y (radiusTop, v=1) to b and -Y (radiusBottom, v=0) to a.
   // -------------------------------------------------------------------------
   const sunShaftGeom = mergeGeometryParts([
-    makeBeamPart(PILLARS_LIGHTING.roofShaft.origin, PILLARS_LIGHTING.roofShaft.target, 0.68, 1.08, 16),
-    makeBeamPart(PILLARS_LIGHTING.roofShaft.origin, PILLARS_LIGHTING.roofShaft.target, 0.34, 0.52, 12),
+    // Outer soft feathered shaft: tight at ceiling opening (a), flaring gently down toward mirror 0 (b)
+    makeBeamPart(PILLARS_LIGHTING.roofShaft.origin, PILLARS_LIGHTING.roofShaft.target, 1.28, 0.56, 24),
+    // Inner warm sunlit core
+    makeBeamPart(PILLARS_LIGHTING.roofShaft.origin, PILLARS_LIGHTING.roofShaft.target, 0.62, 0.28, 16),
   ]);
   disposables.push(sunShaftGeom);
   const sunShaftMesh = tagMesh(new THREE.Mesh(sunShaftGeom, materials.sunShaft), 'pillars_sun_shaft', 'effect', true);
   meshes.push(sunShaftMesh);
 
-  // Mirror-to-mirror pale gold beam path landing on the far door gold sun seal
+  // Mirror-to-mirror warm golden beam path landing on the far door gold sun seal
   const m0Head: readonly [number, number, number] = [2.0, -2.05, -32.337];
   const m1Head: readonly [number, number, number] = [-1.867, -2.07, -37.996];
   const m2Head: readonly [number, number, number] = [2.0, -2.09, -38.382];
@@ -969,33 +1231,41 @@ export function buildPillarsGeometry(
   const sealHit: readonly [number, number, number] = [0.0, -1.65, -52.92];
 
   const mirrorBeamGeom = mergeGeometryParts([
-    makeBeamPart(m0Head, m1Head, 0.14, 0.16, 10),
-    makeBeamPart(m1Head, m2Head, 0.14, 0.15, 10),
-    makeBeamPart(m2Head, m3Head, 0.13, 0.15, 10),
-    makeBeamPart(m3Head, sealHit, 0.13, 0.24, 10),
+    // Tight inner luminous golden core of each mirror-to-mirror bounce (radiusAtB, radiusAtA)
+    makeBeamPart(m0Head, m1Head, 0.048, 0.042, 12),
+    makeBeamPart(m1Head, m2Head, 0.038, 0.034, 12),
+    makeBeamPart(m2Head, m3Head, 0.052, 0.046, 12),
+    // Final bounce m3 -> sealHit: 2 clean low-overdraw layers climbing directly into sun seal centre
+    makeBeamPart(sealHit, m3Head, 0.085, 0.165, 12),
+    makeBeamPart(sealHit, m3Head, 0.140, 0.275, 12),
+    // Soft feathered warm dusty halo around mirror-to-mirror bounces
+    makeBeamPart(m0Head, m1Head, 0.115, 0.095, 12),
+    makeBeamPart(m1Head, m2Head, 0.088, 0.080, 12),
+    makeBeamPart(m2Head, m3Head, 0.120, 0.102, 12),
   ]);
   disposables.push(mirrorBeamGeom);
   const mirrorBeamMesh = tagMesh(new THREE.Mesh(mirrorBeamGeom, materials.mirrorBeam), 'pillars_mirror_beams', 'effect', true);
   meshes.push(mirrorBeamMesh);
 
   // -------------------------------------------------------------------------
-  // 12. Floating dust motes concentrated in the sun shaft and firelight pools
+  // 12. Fine floating dust motes concentrated inside the sun shaft & warm fire air
   // -------------------------------------------------------------------------
   const dustMoteSeeds: DustMoteSeed[] = [];
   for (let i = 0; i < cfg.dustMoteCount; i++) {
-    const inShaft = i < Math.floor(cfg.dustMoteCount * 0.55);
+    const inShaft = i < Math.floor(cfg.dustMoteCount * 0.88);
     let mx: number;
     let my: number;
     let mz: number;
     if (inShaft) {
-      const t = stream.next();
-      mx = PILLARS_LIGHTING.roofShaft.origin[0] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[0] * t + (stream.next() - 0.5) * 1.6;
-      my = PILLARS_LIGHTING.roofShaft.origin[1] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[1] * t + (stream.next() - 0.5) * 0.8;
-      mz = PILLARS_LIGHTING.roofShaft.origin[2] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[2] * t + (stream.next() - 0.5) * 1.6;
+      const t = 0.06 + stream.next() * 0.90;
+      const spread = 0.55 + t * 0.55;
+      mx = PILLARS_LIGHTING.roofShaft.origin[0] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[0] * t + (stream.next() - 0.5) * spread * 1.4;
+      my = PILLARS_LIGHTING.roofShaft.origin[1] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[1] * t + (stream.next() - 0.5) * 0.55;
+      mz = PILLARS_LIGHTING.roofShaft.origin[2] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[2] * t + (stream.next() - 0.5) * spread * 1.4;
     } else {
-      mx = (stream.next() - 0.5) * 5.2;
-      my = PILLARS_BOUNDS.floorLevel + 0.35 + stream.next() * 4.5;
-      mz = -29.5 - stream.next() * 22.0;
+      mx = (stream.next() - 0.5) * 4.4;
+      my = PILLARS_BOUNDS.floorLevel + 0.65 + stream.next() * 2.2;
+      mz = -33.0 - stream.next() * 18.0;
     }
     dustMoteSeeds.push({
       baseX: mx,
@@ -1003,7 +1273,7 @@ export function buildPillarsGeometry(
       baseZ: mz,
       phase: stream.next() * Math.PI * 2,
       speed: 0.35 + stream.next() * 0.65,
-      size: 0.014 + stream.next() * 0.022,
+      size: 0.0045 + stream.next() * 0.0075,
     });
   }
 

@@ -158,7 +158,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     // meeting edges move beyond that footprint, no gold intercepts its light.
     const contact = 1 - THREE.MathUtils.smoothstep(farDoorOffset, 0, 0.24);
     materials.sunSealGold.emissiveIntensity = isBeamActive && !isEscapeNight
-      ? contact * (0.95 + Math.sin(t * 2.4) * 0.035) : 0;
+      ? contact * (2.15 + Math.sin(t * 2.4) * 0.06) : 0;
   };
 
   const tmpMatrix = new THREE.Matrix4();
@@ -170,16 +170,19 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.nightIntensity;
       materials.sunShaft.uniforms.uColor.value.setHex(PILLARS_LIGHTING.roofShaft.nightColor);
       materials.sunShaft.uniforms.uOpacity.value = 0.06;
+      materials.dustMote.opacity = 0.14;
     } else {
       roofLight.color.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.dayIntensity;
-      materials.sunShaft.uniforms.uColor.value.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
-      materials.sunShaft.uniforms.uOpacity.value = 0.17;
+      materials.sunShaft.uniforms.uColor.value.setHex(0xffe4b8);
+      materials.sunShaft.uniforms.uOpacity.value = 0.22;
+      materials.dustMote.opacity = 0.34;
     }
 
-    // Reflected mirror beam & gold sun seal highlight (only active when daylight is present and beamActive)
+    // Reflected mirror beam, sunlit mirror plates & gold sun seal highlight (only active when daylight is present and beamActive)
     const showBeam = isBeamActive && !isEscapeNight;
     built.mirrorBeamMesh.visible = showBeam;
+    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 1.1 : 0.0;
     updateSealLight(t);
 
     // Oil trough, sconce, and brazier fires

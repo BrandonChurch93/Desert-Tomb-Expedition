@@ -42,10 +42,10 @@ const PLUME_FRAGMENT = /* glsl */ `
     vec2 u = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
   }
-  float fbm(vec2 p) {
+  float fbm3(vec2 p) {
     float a = 0.5;
     float s = 0.0;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
       s += a * vnoise(p);
       p = p * 2.03 + vec2(17.3, 9.1);
       a *= 0.5;
@@ -59,19 +59,24 @@ const PLUME_FRAGMENT = /* glsl */ `
     float t = uTime * 1.35;
     vec2 q = vec2(vUv.x * uTongues + vPhase, y * 1.6 - t);
     // The fire leans and curls as it rises
-    float curl = (fbm(q * 0.9 + vec2(0.0, vPhase)) - 0.5) * 0.55 * y;
-    float n1 = fbm(vec2((vUv.x + curl) * uTongues * 1.7 + vPhase, y * 2.6 - t * 1.9));
-    float n2 = fbm(vec2((vUv.x + curl) * uTongues * 4.1 - vPhase, y * 5.2 - t * 3.1));
-    // Height of the fire across the card: tall tongues and low gaps that drift sideways
-    float crest = 0.30 + 0.62 * fbm(vec2((vUv.x + curl) * uTongues * 1.15 + vPhase * 1.7, t * 0.55));
+    float curl = (vnoise(q * 0.9 + vec2(0.0, vPhase)) - 0.5) * 0.52 * y;
+    float uC = (vUv.x + curl) * uTongues;
+    float n1 = fbm3(vec2(uC * 1.7 + vPhase, y * 2.6 - t * 1.9));
+    float n2 = vnoise(vec2(uC * 4.1 - vPhase, y * 5.2 - t * 3.1));
+    // Height of the fire across the card: tall lively tongues and low gaps that drift sideways
+    float c1 = vnoise(vec2(uC * 1.2 + vPhase * 1.7, t * 0.55));
+    float c2 = vnoise(vec2(uC * 2.6 - vPhase * 0.9, t * 0.92));
+    float crest = 0.28 + 0.68 * (c1 * 0.65 + c2 * 0.35);
     float side = 1.0 - smoothstep(0.45, 1.0, abs(x));
-    float body = side * crest - y + (n1 - 0.5) * 0.42 + (n2 - 0.5) * 0.16;
-    float alpha = smoothstep(-0.02, 0.30, body) * smoothstep(0.0, 0.07, y) * side;
-    float heat = clamp(body * 1.9 + (n1 - 0.5) * 0.3, 0.0, 1.0);
-    vec3 col = mix(uColorTip, uColorMid, smoothstep(0.0, 0.42, heat));
-    col = mix(col, uColorCore, smoothstep(0.50, 1.0, heat));
+    float body = side * crest - y + (n1 - 0.5) * 0.40 + (n2 - 0.5) * 0.14;
+    float alpha = smoothstep(-0.02, 0.26, body) * smoothstep(0.0, 0.06, y) * side;
+    if (alpha * uOpacity < 0.004) discard;
+    // Hot incandescent oil-line core transitioning cleanly to golden body and amber-orange licking tips
+    float baseHeat = (1.0 - smoothstep(0.08, 0.48, y)) * smoothstep(0.04, 0.28, body) * 0.42;
+    float heat = clamp(body * 2.05 + baseHeat + (n1 - 0.5) * 0.28, 0.0, 1.0);
+    vec3 col = mix(uColorTip, uColorMid, smoothstep(0.0, 0.38, heat));
+    col = mix(col, uColorCore, smoothstep(0.42, 0.92, heat));
     alpha *= uOpacity;
-    if (alpha < 0.004) discard;
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -137,8 +142,10 @@ const SHAFT_VERTEX = /* glsl */ `
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vWorld;
+  varying vec2 vUv;
 
   void main() {
+    vUv = uv;
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vWorld = wp.xyz;
     vec4 mv = viewMatrix * wp;
@@ -156,9 +163,13 @@ const SHAFT_FRAGMENT = /* glsl */ `
   uniform float uFadeLowY;
   uniform float uFadeHighY;
   uniform float uLowLevel;
+  uniform float uLengthFalloff;
+  uniform float uEndFeather;
+  uniform float uStreakStrength;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vWorld;
+  varying vec2 vUv;
 
   float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453123); }
   float vnoise(vec3 p) {
@@ -171,14 +182,23 @@ const SHAFT_FRAGMENT = /* glsl */ `
   }
 
   void main() {
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-    float rim = pow(clamp(ndv, 0.0, 1.0), uRimPower);
-    // Slow dust drifting through the light
-    float dust = 0.72 + 0.56 * vnoise(vWorld * vec3(1.7, 0.9, 1.7) + vec3(0.0, -uTime * 0.05, uTime * 0.03));
-    float along = mix(uLowLevel, 1.0, smoothstep(uFadeLowY, uFadeHighY, vWorld.y));
-    float alpha = rim * dust * along * uOpacity;
+    float ndv = clamp(abs(dot(normalize(vNormalView), normalize(vViewDir))), 0.0, 1.0);
+    // Double-feathered silhouette: pow curve plus smooth grazing fade so no hard edge ever appears
+    float rim = pow(ndv, uRimPower) * smoothstep(0.0, 0.36, ndv);
+    // Slow dust drifting through the light plus subtle god-ray striations along the shaft
+    float dust = 0.74 + 0.50 * vnoise(vWorld * vec3(1.5, 0.85, 1.5) + vec3(0.0, -uTime * 0.045, uTime * 0.025));
+    float streakWave = 0.5 + 0.5 * sin(vUv.x * 37.6991 + 0.6 * sin(vUv.x * 18.8495));
+    float streaks = mix(1.0, 0.78 + 0.44 * streakWave, uStreakStrength);
+    // Height falloff (roof shaft) + along-cylinder UV falloff (vUv.y = 0 at origin -> 1 at target)
+    float alongY = mix(uLowLevel, 1.0, smoothstep(uFadeLowY, uFadeHighY, vWorld.y));
+    float alongLen = mix(1.0, 1.0 - uLengthFalloff, smoothstep(0.0, 1.0, vUv.y));
+    float endSoft = smoothstep(0.0, max(0.001, uEndFeather), vUv.y)
+      * smoothstep(1.0, 1.0 - max(0.001, uEndFeather * 1.4), vUv.y);
+    float alpha = rim * dust * streaks * alongY * alongLen * endSoft * uOpacity;
     if (alpha < 0.002) discard;
-    gl_FragColor = vec4(uColor, alpha);
+    // Slightly warmer golden tint toward the feathered outer edge, brighter sunlit core
+    vec3 col = mix(uColor * vec3(1.04, 0.88, 0.68), uColor, smoothstep(0.15, 0.85, rim));
+    gl_FragColor = vec4(col, alpha);
   }
 `;
 
@@ -192,6 +212,12 @@ export interface ShaftOptions {
   readonly fadeLowY: number;
   readonly fadeHighY: number;
   readonly lowLevel: number;
+  /** Fractional density drop along the shaft from origin (v=0) to target (v=1). */
+  readonly lengthFalloff?: number;
+  /** Fractional UV feather at the origin and target ends to avoid hard cutoffs. */
+  readonly endFeather?: number;
+  /** Subtle angular god-ray striation strength (0..1). */
+  readonly streakStrength?: number;
 }
 
 export function createShaftMaterial(o: ShaftOptions): THREE.ShaderMaterial {
@@ -207,6 +233,9 @@ export function createShaftMaterial(o: ShaftOptions): THREE.ShaderMaterial {
       uFadeLowY: { value: o.fadeLowY },
       uFadeHighY: { value: o.fadeHighY },
       uLowLevel: { value: o.lowLevel },
+      uLengthFalloff: { value: o.lengthFalloff ?? 0.0 },
+      uEndFeather: { value: o.endFeather ?? 0.04 },
+      uStreakStrength: { value: o.streakStrength ?? 0.0 },
     },
     transparent: true,
     depthWrite: false,
