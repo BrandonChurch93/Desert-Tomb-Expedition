@@ -214,8 +214,19 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const applyState = (t: number): void => {
     group.visible = active;
+    const pastCanyonMouth = progress >= 0.98;
     rescueSpotLight.visible = active && progress > 0.01;
     moonLight.visible = active;
+    geom.sandFloodInteriorMesh.visible = !pastCanyonMouth;
+    geom.sandFloodRampMesh.visible = !pastCanyonMouth;
+    geom.sandConesMesh.visible = !pastCanyonMouth;
+    geom.sandCurtainsMesh.visible = !pastCanyonMouth;
+    geom.fallingKingMesh.visible = !pastCanyonMouth;
+    geom.doorwayHeapMesh.visible = !pastCanyonMouth;
+    geom.brokenLintelsMesh.visible = !pastCanyonMouth;
+    geom.ceilingChunksMesh.visible = !pastCanyonMouth;
+    geom.rubbleBlocksMesh.visible = !pastCanyonMouth;
+    geom.dustSheetsMesh.visible = !pastCanyonMouth;
 
     // 1. Rising sculpted desert-sand flood planes (Areas 8..4 interior + Area 3 ramp)
     const floodOffset =
