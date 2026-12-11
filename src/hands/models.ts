@@ -366,13 +366,20 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // Q3 Trial 3: Tall, multi-tongued translucent licking flames rising cleanly from the iron cage (matching DS T1)
-  const primaryTongue = createFlameEnvelope(0.036, 0.258, -0.044, 0.006, 0.0, 1.15, 26, 26, 0.76);
-  const leftTongue = createFlameEnvelope(0.025, 0.188, -0.068, 0.012, 2.1, -1.35, 20, 20, 0.68);
-  leftTongue.translate(-0.015, -0.006, 0.006);
-  const rightTongue = createFlameEnvelope(0.023, 0.172, -0.014, -0.010, 4.3, 1.45, 20, 20, 0.66);
-  rightTongue.translate(0.015, -0.008, -0.005);
-  const outerFlameGeo = mergeGeometries([primaryTongue, leftTongue, rightTongue]);
+  // Q3 Trial 3 + 26: Tall, multi-tongued translucent licking flames seated inside the upper cage with low tongues lapping behind the upper bars (DS T1)
+  const primaryTongue = createFlameEnvelope(0.039, 0.268, -0.044, 0.006, 0.0, 1.15, 26, 26, 0.78);
+  primaryTongue.translate(0, -0.014, 0);
+  const leftTongue = createFlameEnvelope(0.026, 0.198, -0.068, 0.012, 2.1, -1.35, 20, 20, 0.70);
+  leftTongue.translate(-0.015, -0.018, 0.006);
+  const rightTongue = createFlameEnvelope(0.024, 0.182, -0.014, -0.010, 4.3, 1.45, 20, 20, 0.68);
+  rightTongue.translate(0.015, -0.020, -0.005);
+  const cageLapLeft = createFlameEnvelope(0.016, 0.104, -0.022, 0.004, 1.2, -0.95, 16, 16, 0.72);
+  cageLapLeft.translate(-0.023, -0.026, 0.024);
+  const cageLapRight = createFlameEnvelope(0.016, 0.102, 0.014, 0.004, 3.4, 1.05, 16, 16, 0.72);
+  cageLapRight.translate(0.022, -0.026, 0.024);
+  const cageLapFront = createFlameEnvelope(0.018, 0.088, -0.008, 0.006, 5.1, 0.65, 16, 16, 0.74);
+  cageLapFront.translate(-0.001, -0.022, 0.026);
+  const outerFlameGeo = mergeGeometries([primaryTongue, leftTongue, rightTongue, cageLapLeft, cageLapRight, cageLapFront]);
 
   const FLAME_VERT = /* glsl */ `
     uniform float uTimeS;
@@ -481,7 +488,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       float fresnelSoft = pow(edgeErode, mix(1.42, 1.68, uCoreMode));
 
       float tornH = vH + (turbVal - 0.46) * (0.42 + 0.40 * vH);
-      float baseFade = smoothstep(0.0, 0.12, vH + (turbVal - 0.45) * 0.08);
+      float baseFade = smoothstep(0.0, 0.20, vH + (turbVal - 0.45) * 0.14);
       float tipFade = pow(1.0 - smoothstep(mix(0.38, 0.18, uCoreMode), mix(0.99, 0.78, uCoreMode), tornH), mix(1.22, 1.75, uCoreMode));
       float wispBreak = smoothstep(0.26 + 0.34 * vH, 0.84, turbVal + (1.0 - vH) * 0.28);
 
@@ -545,7 +552,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   const coreFlameMesh = new THREE.Mesh(coreFlameGeo, coreFlameShaderMat);
   coreFlameMesh.name = 'torch_flame_core';
-  coreFlameMesh.position.y = 0.012;
+  coreFlameMesh.position.y = -0.008;
   coreFlameMesh.castShadow = false;
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);

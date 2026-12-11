@@ -266,7 +266,7 @@ void main() {`,
         emberSpeckCore * 1.45 * vec3(3.40, 1.15, 0.10)
       );
       // Forged black iron cage (metallic): dark charcoal body with narrow warm-flame bevel & rivet glints (no pale outer Fresnel halo)
-      float topRingDarken = mix(1.0, 0.44, smoothstep(0.245, 0.278, vTorchSelfLocalPos.y));
+      float topRingDarken = mix(1.0, 0.54, smoothstep(0.245, 0.278, vTorchSelfLocalPos.y));
       float ironSpec1 = pow(max(0.0, dot(nView, normalize(vDir + lFlameV))), 32.0);
       float ironSpec2 = pow(max(0.0, dot(nView, normalize(vDir + lSideV))), 24.0);
       outgoingLight *= mix(1.0, topRingDarken, headIronMask);
@@ -347,9 +347,19 @@ void main() {`,
         float topLipScatter = clamp(0.28 + 0.72 * max(0.0, nWorldU.y), 0.0, 1.0);
         float flameBevel = pow(max(0.0, dot(nViewU, normalize(vDirU + normalize(vec3(0.06, 0.90, 0.42))))), 26.0);
         outgoingLight += upperIronMask * (
-          rimScatter * topLipScatter * 0.68 * vec3(1.48, 0.56, 0.10) +
-          topLipMask * upFace * 0.45 * vec3(1.52, 0.68, 0.16) +
-          flameBevel * 0.22 * vec3(1.46, 0.70, 0.20)
+          rimScatter * topLipScatter * 0.72 * vec3(1.48, 0.56, 0.10) +
+          topLipMask * (0.22 + 0.78 * upFace) * 0.58 * vec3(1.60, 0.72, 0.16) +
+          flameBevel * 0.26 * vec3(1.46, 0.70, 0.20)
+        );
+      }
+      // Q3 Trial 26: soft fiery inner-ember bloom right at the top basket mouth (post-chromaKeep so it stays fiery orange-amber, never salmon)
+      float topMouthLinen = smoothstep(0.252, 0.286, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.22, 0.52, metalnessFactor));
+      if (topMouthLinen > 0.001) {
+        float mWave = 0.55 + 0.45 * sin(vTorchSelfLocalPos.x * 95.0 + vTorchSelfLocalPos.z * 85.0 + vTorchSelfLocalPos.y * 50.0);
+        float mCore = smoothstep(0.264, 0.290, vTorchSelfLocalPos.y);
+        outgoingLight += topMouthLinen * mWave * (
+          0.32 * vec3(1.85, 0.34, 0.02) +
+          mCore * 0.48 * vec3(2.40, 0.92, 0.12)
         );
       }
     }
