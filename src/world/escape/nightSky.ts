@@ -249,6 +249,8 @@ interface SavedSceneState {
   fog: THREE.Fog | THREE.FogExp2 | null;
   sunLight: THREE.DirectionalLight | null;
   sunIntensity: number | null;
+  sunVisible: boolean | null;
+  sunCastShadow: boolean | null;
   hemiLight: THREE.HemisphereLight | null;
   hemiColor: THREE.Color | null;
   hemiGroundColor: THREE.Color | null;
@@ -356,6 +358,8 @@ export class EscapeNightAtmosphereController {
         fog: scene.fog,
         sunLight,
         sunIntensity: sunLight ? sunLight.intensity : null,
+        sunVisible: sunLight ? sunLight.visible : null,
+        sunCastShadow: sunLight ? sunLight.castShadow : null,
         hemiLight,
         hemiColor: hemiLight ? hemiLight.color.clone() : null,
         hemiGroundColor: hemiLight ? hemiLight.groundColor.clone() : null,
@@ -451,6 +455,13 @@ export class EscapeNightAtmosphereController {
 
     if (s.sunLight && s.sunIntensity !== null) {
       s.sunLight.intensity = s.sunIntensity * (1 - blend);
+      const sunOff = !isMidFade;
+      if (s.sunVisible !== null) {
+        s.sunLight.visible = sunOff ? false : s.sunVisible;
+      }
+      if (s.sunCastShadow !== null) {
+        s.sunLight.castShadow = sunOff ? false : s.sunCastShadow;
+      }
     }
     if (s.hemiLight && s.hemiColor && s.hemiGroundColor && s.hemiIntensity !== null) {
       s.hemiLight.color.lerpColors(s.hemiColor, this.tmpNightHemiSky, blend);
@@ -489,6 +500,8 @@ export class EscapeNightAtmosphereController {
     }
     if (s.sunLight && s.sunIntensity !== null) {
       s.sunLight.intensity = s.sunIntensity;
+      if (s.sunVisible !== null) s.sunLight.visible = s.sunVisible;
+      if (s.sunCastShadow !== null) s.sunLight.castShadow = s.sunCastShadow;
     }
     if (s.hemiLight && s.hemiColor && s.hemiGroundColor && s.hemiIntensity !== null) {
       s.hemiLight.color.copy(s.hemiColor);

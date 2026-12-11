@@ -13,6 +13,7 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
 
     const sun = new THREE.DirectionalLight(0xffdfb0, 2.5);
     sun.name = 'camp_sunset_sun';
+    sun.castShadow = true;
     const hemi = new THREE.HemisphereLight(0x88aadd, 0x554433, 0.9);
     hemi.name = 'camp_open_sky';
     const lamp = new THREE.PointLight(0xffbb66, 2.0, 10, 2.0);
@@ -57,6 +58,8 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     expect(scene.fog).toBeInstanceOf(THREE.Fog);
     expect((scene.fog as THREE.Fog).color.getHex()).toBe(ESCAPE_NIGHT_SPEC.fogColorHex);
     expect(sun.intensity).toBe(0);
+    expect(sun.visible).toBe(false);
+    expect(sun.castShadow).toBe(false);
     expect(hemi.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.hemiIntensity, 4);
     expect(lamp.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.campLampIntensity, 4);
     expect(escape.moonLight.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.moonIntensity, 4);
@@ -68,6 +71,8 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     expect(scene.background).toBe(dayBg);
     expect(scene.fog).toBe(dayFog);
     expect(sun.intensity).toBe(2.5);
+    expect(sun.visible).toBe(true);
+    expect(sun.castShadow).toBe(true);
     expect(hemi.intensity).toBeCloseTo(0.9, 4);
     expect(hemi.color.getHex()).toBe(0x88aadd);
     expect(lamp.intensity).toBeCloseTo(2.0, 4);
