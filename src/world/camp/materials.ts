@@ -128,8 +128,8 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
   const beamRgba = new Uint8Array(beamW * beamH * 4);
   for (let y = 0; y < beamH; y++) {
     const v = y / (beamH - 1); // 0 = far tip / bottom, 1 = sun origin / top
-    const tipFade = Math.pow(v, 1.18);
-    const topCap = v > 0.90 ? Math.max(0, (1 - v) / 0.10) : 1.0;
+    const tipFade = Math.pow(v, 1.48);
+    const topCap = v > 0.88 ? Math.max(0, (1 - v) / 0.12) : 1.0;
     const lenFade = tipFade * (0.35 + 0.65 * topCap);
     for (let x = 0; x < beamW; x++) {
       const u = x / (beamW - 1);
@@ -139,29 +139,30 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
         const bx = (u / 0.48) * 2 - 1;
         const by = v * 2 - 1;
         const r = Math.hypot(bx, by);
-        const edgeFade = Math.max(0, 1 - r * r);
-        const core = Math.exp(-r * r * 11.0);
-        const corona = Math.exp(-r * 2.6) * 0.78;
-        const a = Math.min(1, (core * 1.15 + corona) * edgeFade);
+        const edgeFade = Math.pow(Math.max(0, 1 - r * r), 1.6);
+        const core = Math.exp(-r * r * 9.5);
+        const corona = Math.exp(-r * 2.4) * 0.82;
+        const a = Math.min(1, (core * 1.08 + corona) * edgeFade);
         // Hot creamy-white solar core transitioning into warm sunlit apricot-gold corona
         beamRgba[idx] = 255;
         beamRgba[idx + 1] = Math.round(Math.min(255, 210 + core * 45));
         beamRgba[idx + 2] = Math.round(Math.min(255, 134 + core * 112));
         beamRgba[idx + 3] = Math.round(a * 255);
       } else if (u > 0.52) {
-        // Right half: sweeping diagonal golden-hour crepuscular shafts (S01)
+        // Right half: ultra-feathered diagonal golden-hour crepuscular shafts (S01)
         const nx = ((u - 0.52) / 0.48) * 2 - 1;
-        const envelope = Math.exp(-nx * nx * 2.8) * Math.max(0, 1 - nx * nx);
-        // Soft internal ray striations so shafts read as distinct volumetric sunbeams, never flat fog or hard stripes
+        const edgeFeather = Math.pow(Math.max(0, 1 - nx * nx), 2.4);
+        const envelope = Math.exp(-nx * nx * 2.1) * edgeFeather;
+        // Silky, low-contrast internal atmospheric drift so adjacent shafts blend seamlessly without hard stripe edges
         const rayMod =
-          0.70 +
-          0.20 * Math.cos(nx * Math.PI * 2.4) +
-          0.10 * Math.sin(nx * Math.PI * 4.8 + 0.6);
+          0.86 +
+          0.10 * Math.cos(nx * Math.PI * 1.35) +
+          0.04 * Math.sin(nx * Math.PI * 2.6 + 0.6);
         const a = envelope * rayMod * lenFade;
         // Creamy sunlit gold near origin, warm amber-gold sweeping down across table & sand
         beamRgba[idx] = 255;
-        beamRgba[idx + 1] = Math.round(206 + v * 38);
-        beamRgba[idx + 2] = Math.round(128 + v * 68);
+        beamRgba[idx + 1] = Math.round(206 + v * 36);
+        beamRgba[idx + 2] = Math.round(126 + v * 66);
         beamRgba[idx + 3] = Math.round(Math.min(1, a) * 255);
       } else {
         // Guard gutter between bloom and shaft halves
@@ -183,7 +184,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_sunset_sunbeam',
     map: beamTex,
     transparent: true,
-    opacity: 0.40,
+    opacity: 0.34,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,

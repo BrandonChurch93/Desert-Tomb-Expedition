@@ -2144,12 +2144,12 @@ export function buildDesertHazeGeometry(
   });
 
   // Sweeping diagonal golden-hour shafts radiating from the upper-right sun across right cliffs & far dune
-  // Sleeker widths keep rays crisp like S01 while minimizing transparent fill-rate overdraw.
+  // Slightly wider feathered widths let adjacent Gaussian envelopes blend smoothly with no crisp dark stripe gaps.
   const raySpecs: Array<{ wTop: number; wBot: number; len: number; rz: number; dz: number }> = [
-    { wTop: 1.5, wBot: 4.8, len: 16.0, rz: -0.34, dz: 0.24 },
-    { wTop: 1.8, wBot: 5.6, len: 18.8, rz: -0.66, dz: 0.18 },
-    { wTop: 1.9, wBot: 5.8, len: 19.5, rz: -0.98, dz: 0.12 },
-    { wTop: 1.6, wBot: 5.0, len: 17.5, rz: -1.30, dz: 0.06 },
+    { wTop: 2.0, wBot: 6.2, len: 16.4, rz: -0.34, dz: 0.24 },
+    { wTop: 2.4, wBot: 7.2, len: 19.2, rz: -0.66, dz: 0.18 },
+    { wTop: 2.5, wBot: 7.4, len: 19.8, rz: -0.98, dz: 0.12 },
+    { wTop: 2.1, wBot: 6.4, len: 17.8, rz: -1.30, dz: 0.06 },
   ];
   const activeRays = tier === 'film' ? raySpecs : raySpecs.slice(0, 3);
   for (const r of activeRays) {
