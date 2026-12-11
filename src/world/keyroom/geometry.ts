@@ -1075,6 +1075,24 @@ export function buildKeyroomGeometry(
       geometry: buildChiseledBlockGeo(0.12, 0.16, 1.32, 2, 3, 6, 35.6, 0.015, false),
       matrix: makeTransform(-2.50, -1.31, -69.0),
     },
+    // Recessed dark stone threshold sill and deep inner reveal pocket on Key Room's side of the far exit doorway
+    // (z in [-70.11, -69.98], strictly inside Key Room's recess so Gallery side z < -70.15 is untouched)
+    {
+      geometry: new THREE.BoxGeometry(1.06, 0.02, 0.13),
+      matrix: makeTransform(KEYROOM_DOORS.exit.x, KEYROOM_BOUNDS.floorLevel - 0.004, -70.045),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.03, 2.02, 0.11),
+      matrix: makeTransform(KEYROOM_DOORS.exit.x - 0.505, -2.49, -70.045),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.03, 2.02, 0.11),
+      matrix: makeTransform(KEYROOM_DOORS.exit.x + 0.505, -2.49, -70.045),
+    },
+    {
+      geometry: new THREE.BoxGeometry(1.04, 0.03, 0.11),
+      matrix: makeTransform(KEYROOM_DOORS.exit.x, -1.495, -70.045),
+    },
   ];
   const recessStoneGeo = mergeGeometryParts(sillStoneParts);
   // Bake stone-block course joints, inner-alcove shadow, and weathered corner grime into COLOR_0
@@ -1088,6 +1106,17 @@ export function buildKeyroomGeometry(
       const vz = pos.getZ(i);
       const nx = norm.getX(i);
       const ny = norm.getY(i);
+
+      if (vz < -69.92) {
+        // Deeply shadowed recessed stone threshold and inner pocket behind the far exit doorframe
+        const depthIn = Math.max(0, Math.min(1, (-69.98 - vz) / 0.12));
+        const floorDark = vy < -3.45 ? 0.10 : 0.0;
+        const shade = Math.max(0.18, 0.36 - depthIn * 0.14 - floorDark);
+        colors[i * 3] = shade * 1.04;
+        colors[i * 3 + 1] = shade * 0.90;
+        colors[i * 3 + 2] = shade * 0.76;
+        continue;
+      }
 
       // Stone block joints along vertical jambs and horizontal lintel/sill
       const isJamb = vy > -2.66 && vy < -1.42;

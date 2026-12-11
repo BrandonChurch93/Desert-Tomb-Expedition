@@ -626,13 +626,18 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const floorProx = Math.max(0, 1 - Math.abs(vy - floorY) / 0.64);
                       const ceilProx = Math.max(0, 1 - Math.abs(vy - ceilingY) / 0.72);
                       const doorCenterX = vz < -68 ? exitX : entryX;
-                      const innerReveal = Math.max(0, 1 - Math.abs(vx - doorCenterX) / 0.56);
-                      const deepJamb = Math.max(0, Math.min(1, (Math.abs(vz + 68) - 1.88) / 0.24));
-                      const revealShadow = innerReveal * deepJamb * 0.34;
+                      const halfOpening = vz < -68 ? 0.5 : 0.6;
+                      const innerJamb = Math.max(0, 1 - Math.max(0, Math.abs(vx - doorCenterX) - (halfOpening - 0.02)) / 0.14);
+                      const lintelY = vz < -68 ? -1.5 : -1.3;
+                      const innerLintel = Math.abs(vx - doorCenterX) < halfOpening + 0.14
+                        ? Math.max(0, 1 - Math.abs(vy - lintelY) / 0.16)
+                        : 0;
+                      const depthIn = Math.max(0, Math.min(1, (Math.abs(vz + 68) - 1.905) / 0.095));
+                      const revealShadow = Math.max(innerJamb, innerLintel) * (0.28 + 0.72 * depthIn) * 0.56;
                       const shade = vz < -70.15
                         ? 1.0
                         : Math.max(
-                            0.28,
+                            0.22,
                             Math.min(1.0, (1.0 - floorProx * 0.58) * (1.0 - ceilProx * 0.26) * (1.0 - revealShadow)),
                           );
                       const r0 = origCol ? origCol.getX(i) : 1;
