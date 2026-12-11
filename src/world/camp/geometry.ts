@@ -783,41 +783,116 @@ export function buildCanyonCliffsGeometry(
     });
   }
 
-  // Craggy stepped sandstone talus ledges & boulder outcrops breaking up the cliff-to-dune base seam (S01; all z >= 22.8, strictly outside straight canyon corridor)
-  const talusOffsets: readonly [number, number, number, number, number][] = [
-    [-0.2, -1.05, 32.5, 1.65, 1.05],
-    [8.4, -1.2, 26.0, 1.70, 0.96],
-    [-2.9, -1.0, 34.5, 1.75, 1.12],
-    [11.0, -1.2, 24.4, 1.85, 1.08],
-    [14.2, -1.2, 23.0, 1.55, 0.92],
-    [17.8, -1.2, 24.2, 2.10, 1.25],
-    [21.4, -1.2, 25.8, 2.35, 1.45],
-    [24.6, -1.2, 27.6, 1.95, 1.18],
-    [-5.8, -0.95, 36.4, 1.85, 1.18],
-    [-9.0, -0.95, 38.6, 2.00, 1.25],
+  // Craggy stepped sandstone talus ledges & angular boulder outcrops breaking up the cliff-to-dune base seam (S01; all z >= 22.8, strictly outside straight canyon corridor)
+  // Varied sizes, asymmetric clustering, burial depths, and tilts avoid any neat-row alignment in camp-back-rough.
+  const talusSpecs: readonly {
+    x: number;
+    y: number;
+    z: number;
+    rx: number;
+    ry: number;
+    rzScale: number;
+    pitch: number;
+    roll: number;
+    bury: number;
+  }[] = [
+    // Left side of canyon mouth (varied tall angular buttress, half-buried low slabs, clustered pair + wide gap)
+    { x: 0.45, y: -1.36, z: 31.85, rx: 1.25, ry: 0.62, rzScale: 0.78, pitch: 0.14, roll: -0.18, bury: 0.08 },
+    { x: -1.65, y: -1.14, z: 33.15, rx: 2.15, ry: 1.68, rzScale: 0.86, pitch: -0.16, roll: 0.22, bury: 0.24 },
+    { x: -4.15, y: -1.34, z: 36.55, rx: 0.92, ry: 0.58, rzScale: 0.74, pitch: 0.22, roll: 0.15, bury: 0.06 },
+    { x: -5.45, y: -1.08, z: 35.65, rx: 1.52, ry: 1.24, rzScale: 0.82, pitch: -0.12, roll: -0.24, bury: 0.20 },
+    { x: -8.65, y: -0.94, z: 38.15, rx: 2.45, ry: 1.82, rzScale: 0.90, pitch: 0.10, roll: 0.18, bury: 0.26 },
+    { x: -10.85, y: -1.26, z: 39.75, rx: 1.18, ry: 0.68, rzScale: 0.80, pitch: -0.18, roll: -0.12, bury: 0.10 },
+    // Right side of canyon mouth (staggered heights, burial depths, and irregular gaps)
+    { x: 7.95, y: -1.40, z: 26.45, rx: 1.32, ry: 0.66, rzScale: 0.82, pitch: 0.15, roll: 0.20, bury: 0.06 },
+    { x: 10.45, y: -1.14, z: 24.30, rx: 2.25, ry: 1.58, rzScale: 0.88, pitch: -0.14, roll: -0.16, bury: 0.24 },
+    { x: 12.35, y: -1.34, z: 24.95, rx: 1.08, ry: 0.66, rzScale: 0.76, pitch: 0.20, roll: -0.14, bury: 0.08 },
+    { x: 16.85, y: -1.12, z: 23.85, rx: 2.35, ry: 1.54, rzScale: 0.86, pitch: -0.10, roll: 0.18, bury: 0.24 },
+    { x: 19.65, y: -1.38, z: 25.45, rx: 1.45, ry: 0.74, rzScale: 0.78, pitch: 0.16, roll: -0.20, bury: 0.08 },
+    { x: 22.35, y: -1.14, z: 26.15, rx: 2.40, ry: 1.62, rzScale: 0.90, pitch: -0.12, roll: 0.14, bury: 0.24 },
+    { x: 25.05, y: -1.28, z: 27.85, rx: 1.62, ry: 0.96, rzScale: 0.84, pitch: 0.12, roll: -0.15, bury: 0.14 },
   ];
-  for (const [tx, ty, tz, rx, ry] of talusOffsets) {
+  for (const t of talusSpecs) {
     const yaw = stream.range(0, Math.PI * 2);
-    const slab = new THREE.DodecahedronGeometry(rx * 0.92, 1);
+    // Detail-0 dodecahedron gives crisp angular fractured sandstone planes (fewer tris & less pillowy)
+    const slab = new THREE.DodecahedronGeometry(t.rx * 0.92, 0);
     const rp = slab.attributes.position as THREE.BufferAttribute;
     const tCols = new Float32Array(rp.count * 3);
+    const phase = stream.range(0, Math.PI * 2);
     for (let i = 0; i < rp.count; i++) {
       const vx = rp.getX(i);
       const vy = rp.getY(i);
       const vz = rp.getZ(i);
-      const yScale = (ry / rx) * (vy > 0 ? 0.76 : 0.45);
-      const crag = 0.82 + Math.abs(Math.sin(vx * 1.9 + vz * 1.7 + vy)) * 0.34;
-      rp.setXYZ(i, vx * crag, vy * yScale, vz * crag * 0.88);
-      const topLit = vy > 0 ? 1.06 : 0.72;
-      tCols[i * 3] = 0.96 * topLit;
-      tCols[i * 3 + 1] = 0.84 * topLit;
-      tCols[i * 3 + 2] = 0.72 * topLit;
+      const yScale = (t.ry / t.rx) * (vy > 0 ? 0.84 : 0.48);
+      // Angular stepped cleavage rather than smooth sinusoid
+      const crag = 0.78 + Math.abs(Math.sin(vx * 2.1 + vz * 1.6 + phase)) * 0.42;
+      const flatTop = vy > t.rx * 0.45 ? 0.88 : 1.0;
+      rp.setXYZ(i, vx * crag, vy * yScale * flatTop, vz * crag * t.rzScale);
+      // Warm sunlit upper facets, cooler sand-buried base AO
+      const hFrac = Math.max(0, Math.min(1, (vy / Math.max(0.2, t.rx) + 0.55) / 1.15));
+      const lit = 0.66 + hFrac * 0.44;
+      tCols[i * 3] = 0.97 * lit;
+      tCols[i * 3 + 1] = 0.84 * lit;
+      tCols[i * 3 + 2] = 0.71 * lit;
     }
     slab.setAttribute('color', new THREE.BufferAttribute(tCols, 3));
     slab.computeVertexNormals();
     parts.push({
       geometry: slab,
-      matrix: makeTransform(tx, ty + ry * 0.22, tz, 0, yaw, 0),
+      matrix: makeTransform(t.x, t.y + t.ry * t.bury, t.z, t.pitch, yaw, t.roll),
+    });
+  }
+
+  // Smaller angular sandstone scree chips & fallen spalls clustered around canyon-mouth talus bases (0 extra draw calls)
+  const screeSpecs: readonly [number, number, number, number, number][] = [
+    // Left canyon mouth scree scatter
+    [1.35, -1.28, 32.35, 0.36, 0.22],
+    [-0.45, -1.24, 33.40, 0.48, 0.28],
+    [-2.85, -1.20, 34.45, 0.54, 0.34],
+    [-3.35, -1.24, 35.15, 0.32, 0.20],
+    [-4.80, -1.22, 37.15, 0.42, 0.25],
+    [-6.65, -1.16, 36.85, 0.58, 0.35],
+    [-7.15, -1.20, 37.75, 0.34, 0.21],
+    [-9.65, -1.16, 39.25, 0.46, 0.28],
+    [-2.15, -1.26, 34.85, 0.28, 0.18],
+    [-6.05, -1.18, 37.40, 0.30, 0.19],
+    // Right canyon mouth scree scatter
+    [6.95, -1.34, 27.10, 0.40, 0.24],
+    [9.10, -1.32, 25.85, 0.52, 0.30],
+    [11.45, -1.32, 25.50, 0.35, 0.22],
+    [13.40, -1.34, 24.85, 0.46, 0.26],
+    [15.40, -1.32, 24.45, 0.50, 0.30],
+    [18.25, -1.32, 25.15, 0.44, 0.26],
+    [20.95, -1.30, 26.35, 0.38, 0.22],
+    [23.70, -1.28, 27.45, 0.48, 0.28],
+  ];
+  for (const [sx, sy, sz, sr, sh] of screeSpecs) {
+    const chip = new THREE.DodecahedronGeometry(sr, 0);
+    const cp = chip.attributes.position as THREE.BufferAttribute;
+    const cCols = new Float32Array(cp.count * 3);
+    const stretch = stream.range(0.68, 1.28);
+    for (let i = 0; i < cp.count; i++) {
+      const vx = cp.getX(i);
+      const vy = cp.getY(i);
+      const vz = cp.getZ(i);
+      cp.setXYZ(i, vx * stretch, vy * (sh / sr) * (vy > 0 ? 0.9 : 0.5), vz / Math.sqrt(stretch));
+      const lit = vy > 0 ? 1.04 : 0.68;
+      cCols[i * 3] = 0.96 * lit;
+      cCols[i * 3 + 1] = 0.83 * lit;
+      cCols[i * 3 + 2] = 0.70 * lit;
+    }
+    chip.setAttribute('color', new THREE.BufferAttribute(cCols, 3));
+    chip.computeVertexNormals();
+    parts.push({
+      geometry: chip,
+      matrix: makeTransform(
+        sx,
+        sy + sh * 0.16,
+        sz,
+        stream.range(-0.35, 0.35),
+        stream.range(0, Math.PI * 2),
+        stream.range(-0.35, 0.35),
+      ),
     });
   }
 
