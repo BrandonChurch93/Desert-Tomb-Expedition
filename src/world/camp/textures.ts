@@ -660,39 +660,57 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
   const hStraw = hashString('camp-straw-bed');
   const hMap = hashString('camp-parchment-map');
 
-  // 1. Wind-rippled golden desert sand with asymmetric ridge/trough shading, grit flecks, and normal map
+  // 1. Fine wind-rippled golden desert sand with asymmetric ridge/trough shading, soft sunlit crest highlights, and normal/roughness maps
   const sandGround = buildPbrSet(
     size,
     size,
     22,
     20,
     (u, v, out) => {
-      const warp = fbmTiled(seed, hSand, u, v, 4) * 0.28;
+      const warp = fbmTiled(seed, hSand, u, v, 4) * 0.26;
       const crossWarp = fbmTiled(seed, hSand ^ 0x18e3, u, v, 6) * 0.14;
-      // Asymmetric wind-carved ripple wave: gentle windward rise, steeper leeward drop
-      const phase = ((v * 11 + u * 3 + warp * 6.5 + crossWarp * 3.0) % 1 + 1) % 1;
-      const asym = phase < 0.72 ? phase / 0.72 : (1 - phase) / 0.28;
-      const ridge = Math.pow(asym, 1.15);
-      // Secondary finer wind ripple
-      const fineRipple = Math.sin((v * 28 - u * 4 + warp * 9) * Math.PI * 2) * 0.5 + 0.5;
+      const microWarp = tiledNoise2D(seed, hSand ^ 0x5c29, u, v, 12) * 0.06;
+
+      // Primary fine wind-carved sand ripples (~18 cm wavelength): gentle windward climb, crisp leeward slip-face
+      const finePhase = ((v * 17 + u * 4 + warp * 5.8 + crossWarp * 2.6 + microWarp * 2.0) % 1 + 1) % 1;
+      const fineAsym = finePhase < 0.74 ? finePhase / 0.74 : (1 - finePhase) / 0.26;
+      const fineRidge = Math.pow(fineAsym, 1.25);
+
+      // Soft sunlit crest highlight hugging the upper windward lip of each fine ripple
+      const crestLipDist = Math.abs(finePhase - 0.71) / 0.17;
+      const crestHighlight = crestLipDist < 1 ? Math.pow(1 - crestLipDist, 2.1) : 0;
+
+      // Leeward trough micro-shadow just past the slip-face
+      const troughDist = Math.abs(finePhase - 0.88) / 0.14;
+      const leeShadow = troughDist < 1 ? Math.pow(1 - troughDist, 1.8) : 0;
+
+      // Broader underlying dune-flat undulation so ripples read as natural wind-swept sheets
+      const broadPhase = ((v * 7 + u * 2 + warp * 3.8 + crossWarp * 1.8) % 1 + 1) % 1;
+      const broadAsym = broadPhase < 0.70 ? broadPhase / 0.70 : (1 - broadPhase) / 0.30;
+      const broadRidge = Math.pow(broadAsym, 1.1);
+
       const grain = tiledNoise2D(seed, hSand ^ 0x913a, u, v, 48);
       const gritSpot = tiledNoise2D(seed, hSand ^ 0x4b77, u, v, 24);
       const pebbleFleck = gritSpot > 0.89 ? (gritSpot - 0.89) / 0.11 : 0;
 
-      // S01 palette: sunlit pale desert beige crest (#f2d6a8) vs warm sand-tan trough (#d4b48a)
-      const crest = ridge * 0.78 + fineRipple * 0.22;
-      const r = 212 + crest * 30 + (grain - 0.5) * 14 - pebbleFleck * 52;
-      const g = 184 + crest * 30 + (grain - 0.5) * 12 - pebbleFleck * 44;
-      const b = 142 + crest * 26 + (grain - 0.5) * 10 - pebbleFleck * 34;
+      // S01 palette: warm sand-tan trough (#d4b48a) -> sunlit golden beige -> soft warm-cream crest highlight (#f9e4be)
+      const crest = fineRidge * 0.64 + broadRidge * 0.36;
+      const r = 208 + crest * 26 + crestHighlight * 22 - leeShadow * 13 + (grain - 0.5) * 12 - pebbleFleck * 50;
+      const g = 180 + crest * 26 + crestHighlight * 20 - leeShadow * 15 + (grain - 0.5) * 11 - pebbleFleck * 42;
+      const b = 138 + crest * 22 + crestHighlight * 16 - leeShadow * 15 + (grain - 0.5) * 9 - pebbleFleck * 32;
       out[0] = r;
       out[1] = g;
       out[2] = b;
       return {
-        roughness: 0.86 + (1 - ridge) * 0.1 + pebbleFleck * 0.04,
-        height: Math.max(0.02, Math.min(0.98, 0.22 + ridge * 0.56 + fineRipple * 0.1 + (grain - 0.5) * 0.08)),
+        // Matte troughs (~0.95) with softly grazing specular sheen on fine wind-ripple crests (~0.70)
+        roughness: Math.max(0.66, Math.min(0.98, 0.94 - crestHighlight * 0.24 - fineRidge * 0.05 + pebbleFleck * 0.04)),
+        height: Math.max(
+          0.02,
+          Math.min(0.98, 0.18 + fineRidge * 0.48 + broadRidge * 0.24 + crestHighlight * 0.06 + (grain - 0.5) * 0.06),
+        ),
       };
     },
-    4.2,
+    4.6,
   );
 
   // 1b. Projected sunset cast-shadow + contact AO map for camp apron
