@@ -88,11 +88,15 @@ ${surfaceDetailGlsl}
   // Diagonal canyon shadow + foreground canyon-mouth shadow (S02)
   float fgEdge = (3.48 - wx * 0.54) - wz;
   float fgSun = smoothstep(-0.40, 0.40, fgEdge);
-  float upperDiag = (wy - 1.38) + (wx - 0.18) * 1.08;
-  float facadeBand = smoothstep(0.20, -0.30, upperDiag)
-                   * smoothstep(1.85, 0.72, wz)
-                   * smoothstep(-0.35, 0.45, wy);
-  float sunFactor = fgSun * (1.0 - facadeBand * 0.74);
+  float facadeBand = 0.0;
+  if (wz < 2.65) {
+    float upperDiag = (wy - 1.52) + (wx - 0.14) * 1.08;
+    float zFade = ${isSand ? 'smoothstep(1.75, 0.90, wz)' : 'smoothstep(2.45, 1.55, wz)'};
+    facadeBand = smoothstep(0.18, -0.22, upperDiag)
+               * zFade
+               * smoothstep(-2.32, -1.88, wx);
+  }
+  float sunFactor = fgSun * (1.0 - facadeBand * ${isSand ? '0.50' : '0.72'});
 ${sandRippleApply}  vec3 canyonTint = mix(vec3(0.23, 0.18, 0.17), vec3(1.14, 1.00, 0.85), sunFactor);
   gl_FragColor.rgb *= canyonTint * stoneMod;
 }
