@@ -205,27 +205,30 @@ vRockWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
 vRockWorldNormal = normalize(mat3(modelMatrix) * normal);`,
       );
 
-    const outerContrastGlsl = `  // Unified S02 sandstone cliffs (z < 4.5) + dark silhouetted slot-canyon walls & boulders (z >= 4.5) in 1 draw call
-  if (wz < 4.5) {
-    float cliffRim = clamp(max(0.0, nrm.y) * 0.55 + shelfLip * 0.45, 0.0, 1.0);
-    float mouthShade = smoothstep(4.5, 1.9, wz);
-    vec3 cliffShadow = mix(vec3(0.24, 0.18, 0.16), vec3(0.64, 0.53, 0.45), mouthShade);
-    vec3 cliffSun = mix(vec3(0.58, 0.46, 0.38), vec3(1.04, 0.88, 0.70), mouthShade);
-    vec3 cliffLight = mix(cliffShadow, cliffSun, cliffRim);
-    gl_FragColor.rgb = gl_FragColor.rgb * strataHue * cliffLight * detailMod;
-  } else {
-    float courtProx = smoothstep(9.2, 4.4, wz);
-    float courtFace = max(0.0, -nrm.z);
-    float rimAngle = clamp(courtFace * 0.92 + max(0.0, nrm.y) * 0.18, 0.0, 1.0);
-    float mouthRim = smoothstep(7.8, 4.5, wz) * clamp(courtFace * 0.95 + 0.12, 0.0, 1.0);
-    float rimLight = clamp(courtProx * (0.06 + rimAngle * 0.72) + mouthRim * 0.36, 0.0, 1.0);
-    float lipCatch = clamp(shelfLip * (0.24 + courtProx * 0.68) + max(0.0, bumpSlope) * 0.42, 0.0, 1.0);
-    vec3 shadowTone = vec3(0.075, 0.055, 0.048);
-    vec3 bounceTone = vec3(0.36, 0.27, 0.22);
-    vec3 rimHighlight = vec3(1.18, 0.90, 0.64) * (rimLight * rimLight) * (0.22 + lipCatch * 0.72);
-    vec3 rockShade = mix(shadowTone, bounceTone, rimLight) + rimHighlight * 0.48;
-    gl_FragColor.rgb = gl_FragColor.rgb * strataHue * rockShade * detailMod;
-  }`;
+    const outerContrastGlsl = `  // Front-to-back 3-tier depth layering: sunlit far court cliff (z < 4.5) -> warm court-bounced mid canyon (4.5..9.5) -> deep stratified foreground silhouette (z > 9.5) + exit sunset bounce (z > 16.5)
+  float midBlend = smoothstep(3.8, 5.1, wz);
+  float cliffRim = clamp(max(0.0, nrm.y) * 0.55 + shelfLip * 0.45, 0.0, 1.0);
+  float mouthShade = smoothstep(4.8, 1.8, wz);
+  float farDepthLift = smoothstep(2.2, -0.4, wz) * 0.06;
+  vec3 cliffShadow = mix(vec3(0.24, 0.18, 0.16), vec3(0.62, 0.50, 0.42), mouthShade) + farDepthLift;
+  vec3 cliffSun = mix(vec3(0.58, 0.46, 0.38), vec3(1.04, 0.88, 0.70), mouthShade) + farDepthLift;
+  vec3 courtShade = mix(cliffShadow, cliffSun, cliffRim);
+
+  float courtProx = smoothstep(10.4, 4.2, wz);
+  float exitGlow = smoothstep(16.5, 24.5, wz);
+  float courtFace = max(0.0, -nrm.z);
+  float exitFace = max(0.0, nrm.z);
+  float rimAngle = clamp(courtFace * 0.88 + max(0.0, nrm.y) * 0.22, 0.0, 1.0);
+  float mouthRim = smoothstep(8.2, 4.4, wz) * clamp(courtFace * 0.92 + 0.14, 0.0, 1.0);
+  float rimLight = clamp(courtProx * (0.08 + rimAngle * 0.70) + mouthRim * 0.34 + exitGlow * (0.14 + exitFace * 0.42), 0.0, 1.0);
+  float lipCatch = clamp(shelfLip * (0.34 + courtProx * 0.60 + exitGlow * 0.45) + max(0.0, bumpSlope) * 0.42, 0.0, 1.0);
+  vec3 shadowTone = vec3(0.082, 0.058, 0.050);
+  vec3 bounceTone = mix(vec3(0.40, 0.28, 0.21), vec3(0.56, 0.34, 0.20), exitGlow);
+  vec3 rimHighlight = vec3(1.22, 0.88, 0.60) * (rimLight * rimLight + 0.045) * (0.24 + lipCatch * 0.78);
+  vec3 canyonShade = mix(shadowTone, bounceTone, rimLight) + rimHighlight * 0.46;
+
+  vec3 finalRockShade = mix(courtShade, canyonShade, midBlend);
+  gl_FragColor.rgb = gl_FragColor.rgb * strataHue * finalRockShade * detailMod;`;
 
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -257,30 +260,33 @@ float frontRockNoise(vec2 p) {
   float wz = vRockWorldPos.z;
   vec3 nrm = vRockWorldNormal;
 
-  // Seamless world-space wall coordinates (2 sine-free noise taps + screen-space chiseled shelf relief, zero striping)
-  vec2 rp = vec2(wz + wx * 0.72, wy);
-  float bedY = wy + wz * 0.06 + wx * 0.035;
-  float nBeds = frontRockNoise(vec2(rp.x * 0.48, bedY * 3.4));
-  float nLedge = frontRockNoise(vec2(rp.x * 1.85 - nBeds * 0.55, (bedY + (nBeds - 0.5) * 0.45) * 7.8 + 4.2));
+  // Seamless world-space wall coordinates (2 sine-free noise taps + crisp horizontal sedimentary strata, zero striping)
+  vec2 rp = vec2(wz + wx * 0.65, wy);
+  float bedY = wy + wz * 0.045 + wx * 0.025;
+  float nBeds = frontRockNoise(vec2(rp.x * 0.34, bedY * 4.6));
+  float nLedge = frontRockNoise(vec2(rp.x * 1.45 - nBeds * 0.45, (bedY + (nBeds - 0.5) * 0.34) * 8.4 + 4.2));
 
-  float shelfA = smoothstep(0.30, 0.56, nBeds);
-  float shelfB = smoothstep(0.34, 0.62, nLedge);
-  float undercut = smoothstep(0.36, 0.14, nBeds) * 0.68 + smoothstep(0.30, 0.10, nLedge) * 0.32;
+  float bedCycle = fract(bedY * 1.25 + nBeds * 0.52);
+  float bedSeam = smoothstep(0.14, 0.02, abs(bedCycle - 0.5));
+  float shelfA = smoothstep(0.28, 0.58, nBeds);
+  float shelfB = smoothstep(0.32, 0.64, nLedge);
+  float undercut = smoothstep(0.36, 0.14, nBeds) * 0.56 + smoothstep(0.30, 0.10, nLedge) * 0.24 + bedSeam * 0.44;
   float shelfLip = smoothstep(0.46, 0.60, nBeds) * (1.0 - smoothstep(0.60, 0.76, nBeds))
-                 + smoothstep(0.48, 0.64, nLedge) * (1.0 - smoothstep(0.64, 0.80, nLedge)) * 0.55;
+                 + smoothstep(0.48, 0.64, nLedge) * (1.0 - smoothstep(0.64, 0.80, nLedge)) * 0.55
+                 + smoothstep(0.18, 0.06, abs(bedCycle - 0.38)) * 0.42;
 
-  float rockH = shelfA * 0.54 + shelfB * 0.46 - undercut * 0.24;
-  float bumpSlope = clamp((dFdy(rockH) * 24.0 - dFdx(rockH) * sign(wx + 0.001) * 16.0), -0.90, 0.98);
+  float rockH = shelfA * 0.50 + shelfB * 0.42 - undercut * 0.30;
+  float bumpSlope = clamp((dFdy(rockH) * 24.0 - dFdx(rockH) * sign(wx + 0.001) * 14.0), -0.90, 0.98);
 
-  vec3 umberBed = vec3(0.46, 0.39, 0.36);
-  vec3 sandstoneBed = vec3(0.76, 0.63, 0.52);
-  vec3 ochreBed = vec3(0.98, 0.84, 0.68);
+  vec3 umberBed = vec3(0.40, 0.31, 0.28);
+  vec3 sandstoneBed = vec3(0.76, 0.60, 0.47);
+  vec3 ochreBed = vec3(1.02, 0.84, 0.64);
   vec3 strataHue = mix(umberBed, sandstoneBed, shelfA);
   strataHue = mix(strataHue, ochreBed, shelfB * (0.42 + shelfA * 0.58));
 
-  float creviceAO = 1.0 - undercut * 0.54;
-  float ledgeLight = clamp(0.44 + nrm.y * 0.40 - nrm.z * 0.26 + bumpSlope * 0.92 + shelfLip * 0.52, 0.06, 1.65);
-  float gritMod = 0.84 + ((nLedge * 0.65 + nBeds * 0.35) - 0.5) * 0.32;
+  float creviceAO = 1.0 - min(0.72, undercut * 0.56);
+  float ledgeLight = clamp(0.44 + nrm.y * 0.40 - nrm.z * 0.24 + bumpSlope * 0.92 + shelfLip * 0.50, 0.06, 1.65);
+  float gritMod = 0.86 + ((nLedge * 0.65 + nBeds * 0.35) - 0.5) * 0.30;
   float detailMod = clamp((0.34 + ledgeLight * 0.72) * creviceAO * gritMod, 0.10, 1.78);
 
 ${outerContrastGlsl}
