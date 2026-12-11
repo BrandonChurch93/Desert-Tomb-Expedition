@@ -826,11 +826,13 @@ export function buildPillarsGeometry(
           b = 5.8 + 6.6 * core;
         } else {
           const grain = 0.85 + 0.30 * hash2(Math.floor((wx + 5.0) * 8.0), Math.floor((wz + 55.0) * 8.0));
-          const upperLit = smoothstep(5.52, 5.70, wy);
-          const outerFade = smoothstep(0.58, 0.78, dist) * (1 - upperLit);
-          r = ((0.14 + 1.85 * upperLit) * (1 - outerFade) + 0.075 * outerFade) * grain;
-          g = ((0.11 + 1.60 * upperLit) * (1 - outerFade) + 0.062 * outerFade) * grain;
-          b = ((0.09 + 1.25 * upperLit) * (1 - outerFade) + 0.048 * outerFade) * grain;
+          const upperLit = smoothstep(5.50, 5.68, wy);
+          const innerRim = 1.0 - smoothstep(0.46, 0.78, dist);
+          const outerFade = smoothstep(0.62, 0.86, dist) * (1 - upperLit);
+          const rimLift = innerRim * 0.62;
+          r = ((0.24 + rimLift + 2.05 * upperLit) * (1 - outerFade) + 0.16 * outerFade) * grain;
+          g = ((0.19 + rimLift * 0.86 + 1.76 * upperLit) * (1 - outerFade) + 0.13 * outerFade) * grain;
+          b = ((0.13 + rimLift * 0.62 + 1.32 * upperLit) * (1 - outerFade) + 0.095 * outerFade) * grain;
         }
       }
       colors[i * 3] = r;

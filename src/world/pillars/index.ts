@@ -179,7 +179,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       materials.sunShaft.uniforms.uColor.value.setHex(0xffe6b2);
       materials.sunShaft.uniforms.uOpacity.value = 0.38;
       materials.dustMote.opacity = 0.34;
-      materials.ceilingStone.emissiveIntensity = 0.26;
+      materials.ceilingStone.emissiveIntensity = 0.62;
       materials.sunPoolUniform.value = 1.0;
     }
 
