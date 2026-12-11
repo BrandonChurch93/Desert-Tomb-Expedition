@@ -1383,23 +1383,22 @@ export function buildTreasuryGeometry(
     ),
   );
 
-  // 11. Heavy cobwebs in upper room corners, across chests, and between amphorae
+  // 11. Delicate gossamer cobwebs tucked tightly into upper room coves and jar corners (never floating across hero chest)
   const webParts: GeometryPart[] = [];
-  const cornerWebs: Array<[number, number, number, number, number, number]> = [
-    // [x, y, z, rx, ry, rz]
-    [5.95, ceilingLevel - 0.35, -41.9, 0.45, Math.PI / 4, 0.2],
-    [11.2, ceilingLevel - 0.4, -41.85, 0.45, -Math.PI / 4, -0.2],
-    [11.2, ceilingLevel - 0.38, -37.65, -0.45, Math.PI / 4, 0.2],
-    [6.0, ceilingLevel - 0.32, -37.65, -0.45, -Math.PI / 4, -0.2],
-    // Cobwebs draped between chests & amphorae
-    [9.45, -2.95, -39.68, 0.2, 0.6, 0.35],
-    [9.18, -2.85, -38.32, -0.25, -0.4, 0.3],
-    [10.45, -2.75, -40.75, 0.3, 0.8, -0.25],
+  const cornerWebs: Array<[number, number, number, number, number, number, number]> = [
+    // [x, y, z, rx, ry, rz, radius]
+    [5.82, ceilingLevel - 0.24, -42.02, 0.42, Math.PI / 4, 0.18, 0.46],
+    [11.32, ceilingLevel - 0.26, -41.98, 0.42, -Math.PI / 4, -0.18, 0.44],
+    [11.32, ceilingLevel - 0.26, -37.50, -0.42, Math.PI / 4, 0.18, 0.44],
+    [5.85, ceilingLevel - 0.24, -37.50, -0.42, -Math.PI / 4, -0.18, 0.46],
+    // Subtle gossamer tucked along north wall cove and beside right amphorae
+    [7.40, ceilingLevel - 0.22, -42.10, 0.35, 0.08, 0.12, 0.42],
+    [9.45, -3.12, -37.82, -0.22, -0.45, 0.24, 0.34],
   ];
-  for (const [cx, cy, cz, rx, ry, rz] of cornerWebs) {
-    const r = 0.48 + scatterRng.range(-0.08, 0.14);
+  for (const [cx, cy, cz, rx, ry, rz, baseR] of cornerWebs) {
+    const r = baseR + scatterRng.range(-0.04, 0.06);
     webParts.push({
-      geometry: new THREE.CircleGeometry(r, 7, 0, Math.PI * 0.65),
+      geometry: new THREE.CircleGeometry(r, 9, 0, Math.PI * 0.72),
       matrix: makeTransform(cx, cy, cz, rx, ry, rz),
     });
   }

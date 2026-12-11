@@ -2,7 +2,6 @@
 // Matches config/look.json recipes and kit/04-LOOK.md; all textures from createTreasuryTextureAtlas.
 
 import * as THREE from 'three';
-import { threadCobwebMaterial } from '../shared/softWebs';
 import { softenMoteMaterial } from '../shared/softMotes';
 import { createTorchPlumeMaterials } from '../shared/softFlames';
 import { createClayJarMaterials } from './clayJars';
@@ -174,19 +173,46 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     depthWrite: false,
   });
 
-  // Threads only, fading out before the sheet's edge (shared/softWebs.ts): no see-through rectangle
-  const cobweb = threadCobwebMaterial(
-    new THREE.MeshStandardMaterial({
-      name: 'treasury_cobweb',
-      color: 0xd0c6b5,
-      roughness: 0.96,
-      metalness: 0.0,
-      transparent: true,
-      opacity: 0.28,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    }),
-  );
+  // Delicate wispy gossamer cobwebs (never cartoon radial stickers), fading softly before every edge
+  const cobweb = new THREE.MeshStandardMaterial({
+    name: 'treasury_cobweb',
+    color: 0xa6a4a0,
+    roughness: 0.96,
+    metalness: 0.0,
+    transparent: true,
+    opacity: 0.18,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  cobweb.userData.softWeb = true;
+  cobweb.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vGossUv;\nvarying vec3 vGossWorldPos;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvGossUv = uv;\nvGossWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vGossUv;\nvarying vec3 vGossWorldPos;')
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        vec2 gP = vGossUv * 2.0 - 1.0;
+        float gR = length(gP);
+        float gAng = atan(gP.y, gP.x);
+        // Soft wispy layered gossamer silk threads (irregular catenary drapes, no cartoon spokes)
+        float w1 = sin(gP.x * 19.0 + sin(gP.y * 11.0) * 1.4) * 0.5 + 0.5;
+        float w2 = sin(gP.y * 23.0 + sin(gP.x * 13.0) * 1.6) * 0.5 + 0.5;
+        float w3 = sin((gP.x * 0.7 + gP.y * 0.7) * 31.0 + gAng * 3.0) * 0.5 + 0.5;
+        float silk = pow(w1, 9.0) * 0.55 + pow(w2, 11.0) * 0.45 + pow(w3, 14.0) * 0.35;
+        float veil = 0.09 * (0.5 + 0.5 * sin(gP.x * 5.0 - gP.y * 4.0));
+        float edgeFade = (1.0 - smoothstep(0.45, 0.96, gR)) * smoothstep(0.05, 0.25, gR);
+        // Attenuate into rear black recess so gossamer never glows in pitch dark
+        float rearDim = 1.0 - 0.78 * smoothstep(9.1, 11.3, vGossWorldPos.x);
+        diffuseColor.a *= clamp((silk + veil) * edgeFade * rearDim, 0.0, 1.0);`,
+      );
+  };
+  cobweb.customProgramCacheKey = () => 'treasury-gossamer-web-v1';
 
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
