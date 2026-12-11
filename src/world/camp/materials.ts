@@ -333,17 +333,64 @@ float campRockNoise(vec2 p) {
     name: 'camp_tent_canvas',
     map: atlas.tentCanvas.map,
     normalMap: atlas.tentCanvas.normalMap ?? null,
-    normalScale: new THREE.Vector2(1.15, 1.15),
+    normalScale: new THREE.Vector2(1.25, 1.25),
     roughnessMap: atlas.tentCanvas.roughnessMap,
     roughness: 0.90,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
+  tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_translucency_v1';
+  tentCanvas.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vTentWorldPos;
+varying vec3 vTentWorldNormal;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vTentWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+vTentWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`,
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vTentWorldPos;
+varying vec3 vTentWorldNormal;`,
+      )
+      .replace(
+        '#include <tonemapping_fragment>',
+        `{
+  vec3 tNrm = normalize(vTentWorldNormal);
+  vec3 sunDir = normalize(vec3(0.66, 0.34, -0.67));
+  float heightLift = smoothstep(-1.18, 0.75, vTentWorldPos.y);
+  float hemDustShade = 1.0 - smoothstep(-0.62, -1.18, vTentWorldPos.y) * 0.24;
+  if (gl_FrontFacing) {
+    // Warm sunset backlit subsurface translucency through heavy expedition duck canvas
+    float backTransmit = clamp(-dot(tNrm, sunDir) * 0.65 + 0.35, 0.0, 1.0);
+    float sideSunCatch = clamp(dot(tNrm, sunDir) * 0.5 + 0.5, 0.0, 1.0);
+    vec3 warmTrans = vec3(0.18, 0.105, 0.048) * (0.30 + 0.70 * backTransmit) * (0.45 + 0.55 * heightLift);
+    // Warm desert-sand bounce tint on shadowed flaps so canvas reads sunlit linen, never flat olive-grey
+    vec3 sandBounce = vec3(0.045, 0.028, 0.015) * (1.0 - sideSunCatch) * (1.0 - heightLift * 0.45);
+    gl_FragColor.rgb = (gl_FragColor.rgb + warmTrans + sandBounce) * hemDustShade;
+  } else {
+    // Deep velvety interior tent shadow contrasting against the backlit outer canvas (SR1 01)
+    float deepInner = 0.20 + 0.14 * heightLift;
+    gl_FragColor.rgb = gl_FragColor.rgb * vec3(deepInner * 1.06, deepInner * 0.88, deepInner * 0.76);
+  }
+}
+#include <tonemapping_fragment>`,
+      );
+  };
 
   const tentInterior = new THREE.MeshStandardMaterial({
     name: 'camp_tent_interior',
-    color: 0x1c140d,
-    roughness: 0.96,
+    color: 0x0f0a06,
+    roughness: 0.97,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
