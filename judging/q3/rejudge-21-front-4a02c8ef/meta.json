@@ -1,0 +1,47 @@
+{
+  "code": "2e7150ed11de5856945b1478d6c750771d3bd35e319c0a1cf0c560c7867c0cdd",
+  "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "results": [
+    {
+      "name": "front-ref-rough",
+      "tier": "rough",
+      "kind": "still",
+      "seconds": 18.23,
+      "drawCalls": 49,
+      "triangles": 71561,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-front-r2/front-ref-rough.png"
+    },
+    {
+      "name": "front-fwd-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 0.62,
+      "drawCalls": 49,
+      "triangles": 71561,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-front-r2/front-fwd-rough.png"
+    },
+    {
+      "name": "front-back-rough",
+      "tier": "rough",
+      "kind": "camera",
+      "seconds": 1.98,
+      "drawCalls": 41,
+      "triangles": 69162,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-front-r2/front-back-rough.png"
+    },
+    {
+      "name": "front-ref-film",
+      "tier": "film",
+      "kind": "still",
+      "seconds": 10.17,
+      "drawCalls": 49,
+      "triangles": 71561,
+      "standinsCount": 0,
+      "outPath": "/dev/shm/tmp-q3/captures/rejudge-front-r2/front-ref-film.png"
+    }
+  ],
+  "consoleErrors": []
+}

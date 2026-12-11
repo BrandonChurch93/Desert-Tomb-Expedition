@@ -1,6 +1,6 @@
 # Quality Round 3 Scoreboard (13 Units)
 
-Updated: Dec 11, 2026, 1:48 AM MT (MEASURED from `quality3/judging` commits).
+Updated: Dec 11, 2026, 2:00 AM MT (MEASURED from `quality3/judging` commits).
 
 | # | Unit | Score | Baseline | Commit | Judged (MT) | Open Gaps |
 |---|---|---:|---:|---|---|---|
@@ -15,5 +15,5 @@ Updated: Dec 11, 2026, 1:48 AM MT (MEASURED from `quality3/judging` commits).
 | 9 | Burial Chamber (`burial`) | **6.4** | 5.0 | `ef208fba` | 1:13 AM | Mask floating cylinder beads/scattered petals/chin gap; smooth foreground jars/braziers; lighter smoke/rear fire |
 | 10 | Scorpion (`scorpion`) | **6.0** | 3.5 | `bf294496` | 1:34 AM | Dark muddy front chitin/rim contrast; pale foot-tip triangles vs floor dust clouds; close claw faceting |
 | 11 | Key Room (`keyroom`) | **5.7** | 4.5 | `d642d19f` | 12:48 AM | Monochrome orange-brown wash; swirly pedestal/slab texture; flat smooth chests/jars |
-| 12 | Tomb Front (`front`) | **4.8** | 2.5 | `b7f15c0c` | 1:02 AM | Diagonal canyon shadow & falling sand plumes; mannequin colossi/facade craft; blurry dark framing walls |
+| 12 | Tomb Front (`front`) | **5.5** | 2.5 | `4a02c8ef` | 2:00 AM | Colossi waist/forearm cylinder seams; blurry dark framing canyon walls; flat sand/pebble boulders |
 | 13 | Escape (`escape`) | **2.5** | 2.5 | `242c116b` | 11:31 PM | Baseline only — awaiting first kept look trial (jumps queue per Ruling 5) |
