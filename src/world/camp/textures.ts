@@ -607,24 +607,41 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const patch = fbmTiled(seed, hCanvas ^ 0x31a9, u, v, 3);
       const streak = fbmTiled(seed, hCanvas ^ 0x74c3, u * 1.4, v * 3.2, 5);
 
-      // Soft organic taut tension folds plus subtle woven-cloth patina (balanced for both roof and lower skirt UVs)
+      // Soft organic taut tension folds plus subtle wind-crease micro-relief across the sunlit flank
       const drapeA = Math.sin((v * 3.0 + (patch - 0.5) * 0.65) * Math.PI * 2);
       const drapeB = Math.sin((v * 6.0 + u * 0.75 + (dirt - 0.5) * 0.55) * Math.PI * 2);
       const wrinkle = Math.sin((v * 11.0 - u * 1.35 + (streak - 0.5) * 0.65) * Math.PI * 2);
+      // Faint diagonal wind-tension creases fanning gently across each canvas panel
+      const windCrease = Math.sin((u * 4.5 + v * 7.5 + (patch - 0.5) * 0.85) * Math.PI * 2);
+      const microRipple = Math.sin((u * 13.0 - v * 5.0 + (dirt - 0.5) * 0.7) * Math.PI * 2);
       const foldCrease =
-        Math.pow(Math.max(0, -drapeA), 2.1) * 0.26 +
-        Math.pow(Math.max(0, -drapeB), 2.2) * 0.14 +
-        Math.pow(Math.max(0, -wrinkle), 2.6) * 0.08;
+        Math.pow(Math.max(0, -drapeA), 2.0) * 0.28 +
+        Math.pow(Math.max(0, -drapeB), 2.1) * 0.16 +
+        Math.pow(Math.max(0, -wrinkle), 2.4) * 0.10 +
+        Math.pow(Math.max(0, -windCrease), 2.2) * 0.13 +
+        Math.pow(Math.max(0, -microRipple), 2.6) * 0.06;
       const foldRidge =
-        Math.max(0, drapeA) * 0.20 +
-        Math.max(0, drapeB) * 0.11 +
-        Math.max(0, wrinkle) * 0.06;
+        Math.max(0, drapeA) * 0.22 +
+        Math.max(0, drapeB) * 0.12 +
+        Math.max(0, wrinkle) * 0.07 +
+        Math.max(0, windCrease) * 0.11 +
+        Math.max(0, microRipple) * 0.04;
 
-      // Subtle stitched canvas panel seams (4 panels across the tent length) with lap shadow & stitch lines
+      // Crisp felled stitched canvas panel seams (4 panels across tent length) resolved cleanly at 256 & 512
       const panelPos = (v * 4) % 1;
-      const seamDist = Math.abs(panelPos - 0.5);
-      const seamLap = seamDist < 0.014 ? 0.28 : 0;
-      const stitchLine = Math.abs(seamDist - 0.009) < 0.003 ? 0.30 : 0;
+      const seamOffset = panelPos - 0.5;
+      // Soft lapped seam band: subtle dark shadow trough on one side, raised sunlit hem ridge on the other
+      const seamLapShadow = Math.exp(-Math.pow((seamOffset + 0.016) / 0.014, 2)) * 0.34;
+      const seamLapHighlight = Math.exp(-Math.pow((seamOffset - 0.012) / 0.015, 2)) * 0.18;
+      // Twin-needle stitched seam tracks running down each panel join
+      const stitchDash = 0.55 + 0.45 * Math.sin(u * 96 * Math.PI * 2);
+      const stitchTrackA = Math.exp(-Math.pow((seamOffset - 0.022) / 0.006, 2)) * 0.26 * stitchDash;
+      const stitchTrackB = Math.exp(-Math.pow((seamOffset + 0.004) / 0.006, 2)) * 0.22 * stitchDash;
+      const seamLap = seamLapShadow;
+      const stitchLine = stitchTrackA + stitchTrackB;
+      // Subtle tone variation between adjacent stitched canvas panels
+      const panelIdx = Math.floor(v * 4) % 4;
+      const panelTint = (panelIdx % 2 === 0 ? 1 : -1) * 3.5;
 
       // Rich weathered desert dust, sweat/water marks, and earthy darkening along lower eaves & hem
       const hemDust = Math.pow(Math.max(0, (0.40 - u) / 0.40), 1.4) * 0.46;
@@ -635,33 +652,34 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
         (streak - 0.48) * 0.24 +
         hemDust +
         seamLap +
-        stitchLine +
-        foldCrease * 0.42;
+        stitchLine * 0.65 +
+        foldCrease * 0.46;
 
       // S01 sun-bleached neutral-oatmeal expedition duck canvas (desaturated so golden sun doesn't turn it yellow)
-      const bleach = foldRidge * 9 - foldCrease * 8;
-      out[0] = Math.min(232, Math.max(66, 186 * (1 - stain * 0.46) + bleach + hemDust * 10));
-      out[1] = Math.min(224, Math.max(62, 178 * (1 - stain * 0.48) + bleach + hemDust * 4));
-      out[2] = Math.min(212, Math.max(56, 165 * (1 - stain * 0.51) + bleach - hemDust * 5));
+      const bleach = foldRidge * 10 - foldCrease * 9 + seamLapHighlight * 14 + panelTint;
+      out[0] = Math.min(234, Math.max(66, 186 * (1 - stain * 0.46) + bleach + hemDust * 10));
+      out[1] = Math.min(226, Math.max(62, 178 * (1 - stain * 0.48) + bleach + hemDust * 4));
+      out[2] = Math.min(214, Math.max(56, 165 * (1 - stain * 0.51) + bleach - hemDust * 5));
 
       return {
-        roughness: Math.min(0.99, 0.90 + hemDust * 0.08 + weave * 0.05),
+        roughness: Math.min(0.99, 0.89 + hemDust * 0.08 + weave * 0.05 + seamLap * 0.04),
         height: Math.max(
-          0.05,
+          0.04,
           Math.min(
-            0.95,
+            0.96,
             0.50 +
-              foldRidge * 0.20 -
-              foldCrease * 0.24 +
-              weave * 0.22 +
-              seamLap * 0.30 -
-              stitchLine * 0.20 +
-              (dirt - 0.5) * 0.16,
+              foldRidge * 0.24 -
+              foldCrease * 0.28 +
+              weave * 0.20 +
+              seamLapHighlight * 0.34 -
+              seamLap * 0.32 -
+              stitchLine * 0.22 +
+              (dirt - 0.5) * 0.14,
           ),
         ),
       };
     },
-    3.6,
+    4.2,
   );
 
   // 4. Rustic weathered drift-brown expedition crate & trestle wood planks with deep grain, knots, splits, iron nail dots, desert dust, and crisp normal map (S01)

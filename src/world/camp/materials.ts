@@ -287,7 +287,7 @@ if (rearMask > 0.001) {
     name: 'camp_tent_canvas',
     map: atlas.tentCanvas.map,
     normalMap: atlas.tentCanvas.normalMap ?? null,
-    normalScale: new THREE.Vector2(0.85, 0.85),
+    normalScale: new THREE.Vector2(1.15, 1.15),
     roughnessMap: atlas.tentCanvas.roughnessMap,
     roughness: 0.90,
     metalness: 0.0,
