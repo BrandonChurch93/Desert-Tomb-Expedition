@@ -582,22 +582,29 @@ export function buildExpeditionTentGeometry(
   // Helper to apply tent local-to-world matrix
   const toWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(tentMat, local);
 
-  // Left & Right pitched roof slopes (smooth taut woven canvas with natural catenary sag & gentle guy-line tension folds)
+  // Left & Right pitched roof slopes (smooth taut woven canvas with natural ridge sag, catenary & eave scallop)
   const roofSegX = tier === 'film' ? 16 : 14;
   const roofSegZ = tier === 'film' ? 16 : 14;
+  const ridgeSagMax = 0.075;
   for (const side of [-1, 1]) {
     const slope = new THREE.PlaneGeometry(roofLen, d + 0.16, roofSegX, roofSegZ);
     const sp = slope.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < sp.count; i++) {
       const u = sp.getX(i) / (roofLen * 0.5); // -1..1 (ridge <-> eave)
       const v = sp.getY(i) / ((d + 0.16) * 0.5); // -1..1 (rear <-> front)
-      // Smooth gravity catenary sag between ridge pole and eaves (zero faceted ripples)
-      const catenary = (1 - u * u) * (1 - v * v * 0.22) * 0.082;
-      // Broad, smooth tension pulls aligned cleanly with the 3 guy-line grommets (v = -0.9, 0, +0.9)
+      // eaveDist: 0 at top ridge, 1 at lower eave
       const eaveDist = side > 0 ? (u + 1) * 0.5 : (1 - u) * 0.5;
+      const ridgeWeight = 1 - eaveDist;
+      // Subtle gravity sag along the ridge between the front & rear upright poles (peaks stay at y = +1.20)
+      const ridgeSag = (1 - v * v) * ridgeSagMax * (0.35 + 0.65 * ridgeWeight);
+      // Smooth gravity catenary sag across the slope between ridge pole and eaves
+      const catenary = (1 - u * u) * (1 - v * v * 0.22) * 0.095;
+      // Gentle eave scallop between the 3 guy-line grommets (v = -0.9, 0, +0.9) + soft tension pulls
+      const eaveScallop =
+        Math.pow(Math.max(0, Math.sin(Math.min(1, Math.abs(v)) * Math.PI)), 1.4) * 0.032 * eaveDist;
       const tensionFold =
-        Math.cos(v * Math.PI * 2.0) * 0.011 * (1 - u * u) * (0.45 + 0.55 * eaveDist);
-      sp.setZ(i, -catenary + tensionFold);
+        Math.cos(v * Math.PI * 2.0) * 0.015 * (1 - u * u) * (0.4 + 0.6 * eaveDist);
+      sp.setZ(i, -(catenary + ridgeSag + eaveScallop) + tensionFold);
     }
     slope.computeVertexNormals();
     slope.rotateX(-Math.PI / 2);
@@ -609,18 +616,19 @@ export function buildExpeditionTentGeometry(
       matrix: toWorld(makeTransform(midX, midY, 0, 0, 0, -side * roofAngle)),
     });
 
-    // Vertical lower side canvas wall with soft vertical draped cloth folds & slight wind billow
-    const sideWall = new THREE.PlaneGeometry(d, wallH, 10, 5);
+    // Vertical lower side canvas wall with soft vertical draped cloth folds, eave scallop & flared sand skirt
+    const sideWall = new THREE.PlaneGeometry(d, wallH, 12, 6);
     const swp = sideWall.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < swp.count; i++) {
       const u = swp.getX(i) / halfD; // -1..1 along length
       const v = swp.getY(i) / (wallH * 0.5); // -1..1 bottom..top
-      const hang = 1 - Math.abs(v) * 0.65;
+      const hang = 1 - Math.max(0, v) * 0.62;
       const fold =
-        Math.sin(u * Math.PI * 3.5 + side * 0.7) * 0.032 * hang +
-        Math.cos(u * Math.PI * 6.0) * 0.012 * hang;
-      const billow = -(1 - u * u) * (1 - v * v) * 0.025;
-      swp.setZ(i, fold + billow);
+        Math.sin(u * Math.PI * 3.5 + side * 0.7) * 0.042 * hang +
+        Math.cos(u * Math.PI * 6.5) * 0.016 * hang;
+      const billow = -(1 - u * u) * (1 - v * v) * 0.032;
+      const skirtFlare = Math.pow(Math.max(0, -v), 2.0) * 0.045;
+      swp.setZ(i, fold + billow + skirtFlare);
     }
     sideWall.computeVertexNormals();
     sideWall.rotateY(side > 0 ? Math.PI / 2 : -Math.PI / 2);
@@ -650,16 +658,18 @@ export function buildExpeditionTentGeometry(
     matrix: toWorld(makeTransform(0, 0, -halfD)),
   });
 
-  // Front entrance gable: left semi-closed draped panel with vertical pleats
-  const frontLeftPanel = new THREE.PlaneGeometry(1, 1, 6, 8);
+  // Front entrance gable: left semi-closed draped panel with vertical pleats & fluttering inner edge
+  const frontLeftPanel = new THREE.PlaneGeometry(1, 1, 8, 10);
   const flp = frontLeftPanel.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < flp.count; i++) {
     const u = flp.getX(i) + 0.5; // 0 = outer left eave/wall, 1 = center doorway slit
     const v = flp.getY(i) + 0.5; // 0 = ground (-halfH), 1 = roof line
-    const x = -halfW * (1 - u) + (-0.16 - (1 - v) * 0.08) * u;
+    const x = -halfW * (1 - u) + (-0.22 - (1 - v) * 0.14) * u;
     const roofYAtX = ridgeY - (Math.abs(x) / halfW) * roofRise;
     const y = -halfH + v * (roofYAtX + halfH);
-    const pleat = Math.sin(u * Math.PI * 3.5) * 0.028 * (1 - v * 0.65) + u * (1 - v) * 0.04;
+    const pleat =
+      Math.sin(u * Math.PI * 4.0) * 0.042 * (1 - v * 0.55) +
+      u * (1 - v) * 0.10;
     flp.setXYZ(i, x, y, pleat);
   }
   frontLeftPanel.computeVertexNormals();
@@ -668,29 +678,47 @@ export function buildExpeditionTentGeometry(
     matrix: toWorld(makeTransform(0, 0, halfD)),
   });
 
-  // Tied-back right entrance curtain flap: gathered & pinched at mid-height like S01, flaring softly below
-  const frontRightPanel = new THREE.PlaneGeometry(1, 1, 6, 10);
+  // Draped, tied-back right entrance curtain flap: swept visibly outward & pinched at mid-height like S01, flaring softly below
+  const frontRightPanel = new THREE.PlaneGeometry(1, 1, 8, 12);
   const frp = frontRightPanel.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < frp.count; i++) {
     const u = frp.getX(i) + 0.5; // 0 = inner doorway edge, 1 = outer right wall
     const v = frp.getY(i) + 0.5; // 0 = ground (-halfH), 1 = roof slope
-    // Pinch waist around v = 0.36 (height y ≈ -0.25) where the tie-back strap gathers the canvas
-    const pinch = Math.exp(-Math.pow((v - 0.36) * 4.2, 2));
-    const innerX = (1 - v) * (0.62 + pinch * 0.34) + v * 0.02;
-    const outerX = halfW;
+    // Pinch waist around v = 0.38 (height y ≈ -0.22) where the hemp tie-back strap gathers the canvas
+    const pinch = Math.exp(-Math.pow((v - 0.38) * 3.8, 2));
+    const lowerFlare = Math.max(0, 1 - v * 2.4);
+    const innerX = (1 - v) * (0.68 + pinch * 0.44 - lowerFlare * 0.16) + v * 0.04;
+    const outerX = halfW + (1 - v) * 0.04;
     const x = innerX + u * (outerX - innerX);
     const roofYAtX = ridgeY - (Math.abs(x) / halfW) * roofRise;
     const y = -halfH + v * (roofYAtX + halfH);
+    // Outward draped billow (+Z) so the gathered curtain breaks the straight gable silhouette from camp.test
     const gatherFold =
-      Math.sin(u * Math.PI * 3.0) * 0.036 * (1 - v * 0.55) +
-      (1 - u) * (0.08 + pinch * 0.06) * (1 - v * 0.7);
+      Math.sin(u * Math.PI * 3.5) * 0.052 * (1 - v * 0.48) +
+      (1 - u) * (0.14 + pinch * 0.10 + lowerFlare * 0.06) * (1 - v * 0.65);
     frp.setXYZ(i, x, y, gatherFold);
   }
   frontRightPanel.computeVertexNormals();
   canvasParts.push({
     geometry: frontRightPanel,
-    matrix: toWorld(makeTransform(0, 0, halfD + 0.01)),
+    matrix: toWorld(makeTransform(0, 0, halfD + 0.02)),
   });
+
+  // Visible hemp tie-back cord cinching the gathered right entrance curtain to the front-right corner pole
+  {
+    const tieA = new THREE.Vector3(0.82, -0.26, halfD + 0.14);
+    const tieB = new THREE.Vector3(halfW - 0.02, -0.34, halfD + 0.02);
+    const tieDir = new THREE.Vector3().subVectors(tieB, tieA);
+    const tieMid = new THREE.Vector3().addVectors(tieA, tieB).multiplyScalar(0.5);
+    const tieQuat = new THREE.Quaternion().setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0),
+      tieDir.clone().normalize(),
+    );
+    ropeParts.push({
+      geometry: new THREE.CylinderGeometry(0.0085, 0.0085, tieDir.length(), 6),
+      matrix: toWorld(new THREE.Matrix4().compose(tieMid, tieQuat, new THREE.Vector3(1, 1, 1))),
+    });
+  }
 
   // Shadowed tent interior groundsheet & rear shadow curtain (recessed cleanly behind the entrance so barrel is visible)
   const innerFloor = new THREE.PlaneGeometry(w * 0.88, d * 0.88);
@@ -705,11 +733,20 @@ export function buildExpeditionTentGeometry(
     matrix: toWorld(makeTransform(0, -halfH + wallH * 0.58, -halfD + 0.12)),
   });
 
-  // Wooden ridge pole, front/rear upright poles, and 4 corner eave poles
+  // Wooden ridge pole (gently bowed to match canvas ridge sag), front/rear upright poles, and 4 corner eave poles
   const poleSegs = Math.max(6, Math.floor(cfg.radialSegments * 0.7));
+  const ridgePoleGeo = new THREE.CylinderGeometry(0.035, 0.035, d + 0.3, poleSegs, 6);
+  const rpp = ridgePoleGeo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < rpp.count; i++) {
+    const zNorm = Math.max(-1, Math.min(1, rpp.getY(i) / (halfD + 0.15)));
+    // Cylinder Y becomes local Z after rotateX(PI/2); Cylinder Z becomes -local Y
+    const sag = (1 - zNorm * zNorm) * (ridgeSagMax * 0.85);
+    rpp.setZ(i, rpp.getZ(i) + sag);
+  }
+  ridgePoleGeo.computeVertexNormals();
   woodParts.push({
-    geometry: new THREE.CylinderGeometry(0.035, 0.035, d + 0.3, poleSegs),
-    matrix: toWorld(makeTransform(0, ridgeY - 0.02, 0, Math.PI / 2, 0, 0)),
+    geometry: ridgePoleGeo,
+    matrix: toWorld(makeTransform(0, ridgeY - 0.025, 0, Math.PI / 2, 0, 0)),
   });
   for (const zSign of [-1, 1]) {
     woodParts.push({
@@ -762,21 +799,42 @@ export function buildExpeditionTentGeometry(
     }
   }
 
-  // Shovel leaning against the front-left tent wall (camp.shovel, 1.0 m long)
-  const shovelLocal = makeTransform(-0.72, -halfH + 0.52, halfD + 0.18, -0.22, 0.15, 0.12);
+  // Expedition shovel leaning against the sunlit front-right tent wall between front and mid guy-lines (camp.shovel, ~0.95 m long)
+  const shovelLocal = makeTransform(halfW + 0.10, -halfH + 0.44, halfD - 0.82, 0.06, Math.PI * 0.46, 0.26);
   woodParts.push({
-    geometry: new THREE.CylinderGeometry(0.018, 0.02, 0.78, 6),
+    geometry: new THREE.CylinderGeometry(0.016, 0.020, 0.66, 6),
     matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.08, 0))),
   });
-  // D-grip at top of shovel handle
+  // Sculpted D-grip handle at top of shovel shaft (crossbar + 2 side arms)
   woodParts.push({
-    geometry: new THREE.BoxGeometry(0.11, 0.024, 0.028),
-    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.49, 0))),
+    geometry: new THREE.CylinderGeometry(0.012, 0.012, 0.115, 6),
+    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.49, 0, 0, 0, Math.PI / 2))),
   });
-  // Steel shovel blade at bottom
+  for (const armX of [-0.050, 0.050]) {
+    woodParts.push({
+      geometry: new THREE.CylinderGeometry(0.010, 0.012, 0.095, 5),
+      matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(armX, 0.44, 0, 0, 0, armX > 0 ? 0.22 : -0.22))),
+    });
+  }
+  // Steel socket ferrule + slightly curved tapered spade blade resting on sand
   ironParts.push({
-    geometry: new THREE.BoxGeometry(0.21, 0.28, 0.018),
-    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, -0.36, 0.02, 0.12, 0, 0))),
+    geometry: new THREE.CylinderGeometry(0.024, 0.028, 0.11, 6),
+    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, -0.25, 0.008))),
+  });
+  const bladeGeo = new THREE.BoxGeometry(0.22, 0.30, 0.014, 4, 3, 1);
+  const bp = bladeGeo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < bp.count; i++) {
+    const bx = bp.getX(i);
+    const by = bp.getY(i);
+    // Taper blade smoothly toward rounded digging tip (by < 0) and give slight scoop dish
+    const tipTaper = by < 0 ? 1.0 - Math.pow(-by / 0.15, 1.8) * 0.42 : 1.0;
+    bp.setX(i, bx * tipTaper);
+    bp.setZ(i, bp.getZ(i) + (bx * bx) * 1.1);
+  }
+  bladeGeo.computeVertexNormals();
+  ironParts.push({
+    geometry: bladeGeo,
+    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, -0.38, 0.022, 0.10, 0, 0))),
   });
 
   // Small banded wooden barrel in tent mouth (camp.small-barrel-or-box-in-the-tent-mouth, 0.4 m tall)
