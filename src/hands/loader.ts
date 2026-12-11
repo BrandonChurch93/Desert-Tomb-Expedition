@@ -279,6 +279,67 @@ function smoothSkinNormals(geometry: THREE.BufferGeometry, passes = 2, blend = 0
   nAttr.needsUpdate = true;
 }
 
+function shapeLeftThumbSilhouette(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  const nrm = geometry.getAttribute('normal');
+  const skinIdx = geometry.getAttribute('skinIndex');
+  const skinWt = geometry.getAttribute('skinWeight');
+  if (!pos || !nrm || !skinIdx || !skinWt) return;
+
+  // hand_left.glb joint indices: 1=hand_l, 2=thumb_01_l, 3=thumb_02_l, 4=thumb_03_l
+  for (let i = 0; i < pos.count; i++) {
+    let wHand = 0, wT1 = 0, wT2 = 0, wT3 = 0;
+    for (let k = 0; k < 4; k++) {
+      const ji = Math.round(
+        k === 0 ? skinIdx.getX(i) : k === 1 ? skinIdx.getY(i) : k === 2 ? skinIdx.getZ(i) : skinIdx.getW(i),
+      );
+      const w =
+        k === 0 ? skinWt.getX(i) : k === 1 ? skinWt.getY(i) : k === 2 ? skinWt.getZ(i) : skinWt.getW(i);
+      if (ji === 1) wHand += w;
+      else if (ji === 2) wT1 += w;
+      else if (ji === 3) wT2 += w;
+      else if (ji === 4) wT3 += w;
+    }
+    const wThumb = wT1 + wT2 + wT3;
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    // Include adjacent hand_l vertices on the medial/thenar base (x > 0.008, z in [-0.055, +0.012])
+    const inThenarRegion = wHand > 0.15 && x > 0.008 && z > -0.055 && z < 0.012;
+    if (wThumb < 0.03 && !inThenarRegion) continue;
+
+    const nx = nrm.getX(i);
+    const ny = nrm.getY(i);
+    const nz = nrm.getZ(i);
+
+    // 1) Fleshy thenar muscle pad fullness at thumb base (palm-side + medial base across hand_l & thumb_01_l)
+    const xMask = Math.max(0, Math.min(1, (x - 0.008) / 0.030));
+    const zMask = Math.max(0, Math.min(1, (z + 0.055) / 0.030)) * Math.max(0, Math.min(1, (0.012 - z) / 0.022));
+    const baseZone = Math.min(1, wT1 * 1.1 + wHand * xMask * zMask);
+    const palmAndSide = Math.max(0, Math.min(1, (0.45 - ny) / 0.90));
+    const thenarPad = 0.0062 * baseZone * (0.40 + 0.60 * palmAndSide);
+
+    // 2) Articulated bony prominence at thumb MCP (T1<->T2) and IP (T2<->T3) knuckles + mid-phalanx waist taper
+    const mcpSeam = Math.min(1, 4 * wT1 * wT2);
+    const ipSeam = Math.min(1, 4 * wT2 * wT3);
+    const dorsalRadial = Math.max(0, nx * 0.68 + ny * 0.73);
+    const palmarCrease = Math.max(0, -ny * 0.80 - nx * 0.25);
+    const knuckleBump = (0.0034 * mcpSeam + 0.0030 * ipSeam) * dorsalRadial;
+    const creasePinch = -(0.0016 * mcpSeam + 0.0014 * ipSeam) * palmarCrease;
+    const midShaftTaper = -0.0022 * Math.max(0, wT2 - 0.55) * (1 - mcpSeam) * (1 - ipSeam);
+
+    // 3) Fleshy distal thumb pad pressing onto the torch shaft (underside/tip of thumb_03_l)
+    const distalPad = 0.0036 * Math.max(0, wT3 - 0.40) * Math.max(0, -ny * 0.75 + 0.25);
+
+    const disp = thenarPad + knuckleBump + creasePinch + midShaftTaper + distalPad;
+    if (Math.abs(disp) > 1e-6) {
+      pos.setXYZ(i, x + nx * disp, y + ny * disp, z + nz * disp);
+    }
+  }
+  pos.needsUpdate = true;
+  geometry.computeVertexNormals();
+}
+
 function shapeWristCuffHem(geometry: THREE.BufferGeometry): void {
   const pos = geometry.getAttribute('position');
   if (!pos) return;
@@ -336,7 +397,7 @@ function applyWristCuffOcclusion(
       r = 1.0 - 0.68 * s;
       g = 1.0 - 0.74 * s;
       b = 1.0 - 0.78 * s;
-      // Q3 Trial 23: warm amber-orange rim bounce on the flame-facing upper-front side of the torch hand
+      // Q3 Trial 23 + 25: warm flame-side rim + left-thumb joint crease shading & sunlit subsurface edge scatter
       if (side === 'left' && nrm) {
         const nd = Math.max(0, nrm.getX(i) * fdx + nrm.getY(i) * fdy + nrm.getZ(i) * fdz);
         const nt = Math.max(0, Math.min(1, (nd - 0.16) / 0.64));
@@ -347,6 +408,52 @@ function applyWristCuffOcclusion(
         r *= 1.0 + 0.72 * rim;
         g *= 1.0 + 0.24 * rim;
         b *= 1.0 - 0.44 * rim;
+
+        const skinIdx = geometry.getAttribute('skinIndex');
+        const skinWt = geometry.getAttribute('skinWeight');
+        if (skinIdx && skinWt) {
+          let wHand = 0, wT1 = 0, wT2 = 0, wT3 = 0;
+          for (let k = 0; k < 4; k++) {
+            const ji = Math.round(
+              k === 0 ? skinIdx.getX(i) : k === 1 ? skinIdx.getY(i) : k === 2 ? skinIdx.getZ(i) : skinIdx.getW(i),
+            );
+            const w =
+              k === 0 ? skinWt.getX(i) : k === 1 ? skinWt.getY(i) : k === 2 ? skinWt.getZ(i) : skinWt.getW(i);
+            if (ji === 1) wHand += w;
+            else if (ji === 2) wT1 += w;
+            else if (ji === 3) wT2 += w;
+            else if (ji === 4) wT3 += w;
+          }
+          const wThumb = wT1 + wT2 + wT3;
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          if (wThumb > 0.03 || (wHand > 0.15 && x > 0.004 && z > -0.055 && z < 0.015)) {
+            // Crisp warm-umber joint creases at thenar base (hand<->T1), MCP (T1<->T2), and IP (T2<->T3)
+            const thenarCrease = Math.min(1, 4 * wHand * wT1);
+            const mcpCrease = Math.min(1, 4 * wT1 * wT2);
+            const ipCrease = Math.min(1, 4 * wT2 * wT3);
+            // Palm-side thenar groove separating the fleshy thumb base pad from the lower palm/wrist
+            const palmGroove =
+              wHand *
+              Math.max(0, 1 - Math.abs(x - 0.018) / 0.016) *
+              Math.max(0, 1 - Math.abs(z + 0.018) / 0.026) *
+              Math.max(0, Math.min(1, (0.008 - y) / 0.022));
+            const crease = Math.min(1, thenarCrease * 0.92 + mcpCrease * 1.0 + ipCrease * 1.0 + palmGroove * 0.78);
+            r *= 1.0 - 0.36 * crease;
+            g *= 1.0 - 0.48 * crease;
+            b *= 1.0 - 0.56 * crease;
+
+            // Warmer sunlit subsurface edge scatter along the thin outer thumb silhouette & thumb-index web
+            const nx = nrm.getX(i);
+            const ny = nrm.getY(i);
+            const webMask = Math.min(1, 3.2 * wHand * (wT1 + wT2)) * Math.max(0, Math.min(1, (-0.018 - z) / 0.025));
+            const outerSilhouette = Math.max(0, Math.min(1, (nx * 0.70 + ny * 0.58 - 0.08) / 0.72)) * Math.min(1, wThumb * 1.35);
+            const edgeScatter = Math.min(1, outerSilhouette + webMask * 0.85) * (1.0 - crease * 0.62);
+            r *= 1.0 + 0.42 * edgeScatter;
+            g *= 1.0 + 0.08 * edgeScatter;
+            b *= 1.0 - 0.34 * edgeScatter;
+          }
+        }
       }
     } else if (kind === 'cuff_opening') {
       // Recessed interior lip shadow right at the front cuff opening edge (z = 0.020..0.030 m) + rear overlap tuck
@@ -418,6 +525,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
         applyWristCuffOcclusion(obj.geometry, 'cuff_sleeve');
       } else {
         obj.material = pbr.material;
+        if (side === 'left') shapeLeftThumbSilhouette(obj.geometry);
         smoothSkinNormals(obj.geometry, 2, 0.45);
         applyWristCuffOcclusion(obj.geometry, 'skin', side);
       }
