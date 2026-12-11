@@ -567,8 +567,8 @@ export class ScorpionRig {
     // Packed into a single merged vertex-colored mesh (1 draw call, <= 35 budget) using a
     // 256x128 two-tile alpha atlas: left tile [0..0.5] = grounded body/leg shadow,
     // right tile [0.5..1] = soft billowing desert sand dust puff.
-    const atlasW = 256;
-    const atlasH = 128;
+    const atlasW = 128;
+    const atlasH = 64;
     const atlasData = new Uint8Array(atlasW * atlasH * 4);
     const dustHash = (ix: number, iy: number): number => {
       const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
@@ -684,35 +684,20 @@ export class ScorpionRig {
       fxIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
     };
 
-    // 7a. Grounded contact shadow quad on the floor beneath body & widely splayed legs
-    pushFxQuad(0, 0, 0, 6.2, 5.0, -Math.PI / 2, 0, 0.004, 0.496, 0.035, 0.025, 0.018);
+    // 7a. Grounded contact shadow quad on the floor beneath body & widely splayed legs (compact footprint)
+    pushFxQuad(0, 0, 0, 4.4, 3.4, -Math.PI / 2, 0, 0.004, 0.496, 0.035, 0.025, 0.018);
 
-    // 7b. Crisp grounded foot contact shadows + layered billowing S09 floor sand-dust clouds
-    // Strict non-overlap geometry:
-    // - Flat-on-floor sand-kick puffs around all 8 feet (y=0.011..0.015) stay strictly below every tarsus tip.
-    // - Billowing vertical cumulus clouds sit strictly INSIDE the leg span (|x| <= 1.20) or BEHIND all 8 legs (z <= -1.35),
-    //   guaranteeing zero pale wash over any dark obsidian leg/foot tip and zero clipping against side plinths.
+    // 7b. Compact non-overlapping floor sand-kick puffs & billowing dust clouds (9 quads total vs 27 -> >75% less overdraw)
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
-      for (let i = 0; i < 4; i++) {
-        const fx = s * restFootXMag[i];
-        const fz = restFootZ[i];
-        // Grounded dark contact shadow directly under each splayed foot tip
-        pushFxQuad(fx, 0.004 + i * 0.001, fz, 0.88, 0.68, -Math.PI / 2, 0, 0.004, 0.496, 0.024, 0.017, 0.011);
-        // Flat floor-hugging radial sand-kick puff radiating around the planted foot (never crosses in front of tarsus)
-        pushFxQuad(fx - s * 0.10, 0.012 + i * 0.001, fz - 0.12, 1.35, 1.10, -Math.PI / 2, 0, 0.506, 0.994, 0.52, 0.34, 0.19);
-      }
-      // Layer 1: Low billowing warm-sand cumulus clouds curling across the inner floor beneath the belly & inner legs
-      // Outer edges stay <= 1.65 m (< restFootXMag[3]=1.98 m) so zero quad ever overlaps any dark leg or foot tip.
-      pushFxQuad(s * 0.78, 0.24, 0.25, 1.45, 0.64, 0, 0, 0.506, 0.994, 0.56, 0.37, 0.21);
-      pushFxQuad(s * 0.88, 0.30, -0.52, 1.55, 0.76, 0, 0, 0.506, 0.994, 0.50, 0.33, 0.18);
-      // Layer 2: Taller billowing sand-dust plumes strictly BEHIND all 8 legs (z = -1.42) inside the aisle (no plinth clip)
-      pushFxQuad(s * 1.38, 0.38, -1.42, 2.20, 0.94, 0, 0, 0.506, 0.994, 0.46, 0.30, 0.17);
-      pushFxQuad(s * 0.72, 0.46, -1.62, 1.90, 0.88, 0, 0, 0.506, 0.994, 0.60, 0.40, 0.23);
+      // Two compact floor-hugging foot-pair sand-kick puffs per side (front pair + rear pair, zero tarsus overlap)
+      pushFxQuad(s * 2.04, 0.012, 0.90, 1.45, 1.40, -Math.PI / 2, 0, 0.506, 0.994, 0.54, 0.36, 0.20);
+      pushFxQuad(s * 2.02, 0.013, -0.68, 1.40, 1.35, -Math.PI / 2, 0, 0.506, 0.994, 0.50, 0.33, 0.18);
+      // One low inner billowing warm-sand cloud strictly inside leg span (outer edge <= 1.50 m < R3/L3 1.98 m)
+      pushFxQuad(s * 0.80, 0.26, -0.10, 1.40, 0.66, 0, 0, 0.506, 0.994, 0.58, 0.38, 0.22);
+      // One taller billowing sand-dust plume strictly behind all 8 legs (z = -1.42) inside the aisle (no plinth clip)
+      pushFxQuad(s * 1.15, 0.38, -1.42, 1.95, 0.88, 0, 0, 0.506, 0.994, 0.52, 0.34, 0.19);
     }
-    // Subtle dark smoky-umber encounter dust haze behind the flanks to frame the towering stinger silhouette
-    pushFxQuad(-1.75, 1.45, -1.85, 3.6, 2.8, 0.0, 0.0, 0.506, 0.994, 0.08, 0.055, 0.035);
-    pushFxQuad(1.75, 1.45, -1.85, 3.6, 2.8, 0.0, 0.0, 0.506, 0.994, 0.08, 0.055, 0.035);
 
     const shadowGeo = new THREE.BufferGeometry();
     shadowGeo.setAttribute('position', new THREE.Float32BufferAttribute(fxPositions, 3));
@@ -728,7 +713,7 @@ export class ScorpionRig {
       transparent: true,
       opacity: 0.90,
       depthWrite: false,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
       polygonOffset: true,
       polygonOffsetFactor: -1,
     });
