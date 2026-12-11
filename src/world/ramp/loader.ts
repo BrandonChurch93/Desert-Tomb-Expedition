@@ -777,41 +777,49 @@ function createRampSandFeatherStrips(): {
   disposables: Array<{ dispose(): void }>;
 } {
   const disposables: Array<{ dispose(): void }> = [];
-  const w = 128;
-  const h = 256;
+
+  // Organic scalloped wind-blown desert sand drift texture (256x512):
+  // warm golden-ochre hue matched to baked GLB sand banks, soft wind-dust feathering at the inner stone edge,
+  // and irregular scalloped tongues so there is no straight ribbon seam along the paving.
+  const w = 256;
+  const h = 512;
   const data = new Uint8Array(w * h * 4);
 
   for (let y = 0; y < h; y++) {
-    const v = y / (h - 1); // along ramp z
-    // Smooth organic windblown undulation of the inner drift contour
+    const v = y / (h - 1); // along ramp z (periodic in 2*PI multiples for seamless wrapping)
+    const a1 = v * Math.PI * 2.0;
+    // Multi-harmonic scalloped drift tongues + fine wind-blown fingers
     const wave =
-      0.09 * Math.sin(v * Math.PI * 6.0 + 0.4) +
-      0.05 * Math.sin(v * Math.PI * 13.0 + 1.9) +
-      0.025 * Math.sin(v * Math.PI * 25.0 + 0.7);
+      0.16 * Math.sin(a1 * 2.0 + 0.5) +
+      0.10 * Math.sin(a1 * 5.0 + 1.9) +
+      0.055 * Math.sin(a1 * 9.0 + 0.7) +
+      0.025 * Math.cos(a1 * 17.0 + 2.3);
 
     for (let x = 0; x < w; x++) {
-      const u = x / (w - 1); // 0 = inner floor edge (|x|=0.88), 1 = upper sand drift (|x|=1.98)
+      const u = x / (w - 1); // 0 = inner paving dust edge, 1 = upper GLB sand bank
       const uShifted = u + wave;
 
-      // Smooth bell alpha: 0 at inner stone edge -> ~0.92 across jagged seam (u~0.42..0.72) -> 0 at upper drift
-      const rise = Math.max(0, Math.min(1, (uShifted - 0.08) / 0.34));
-      const riseSmooth = rise * rise * (3 - 2 * rise);
-      const fall = Math.max(0, Math.min(1, (0.98 - u) / 0.22));
+      // Whisper-soft wind-blown dust fade at inner stone edge -> solid drift across the toe -> soft blend into GLB bank
+      const rise = Math.max(0, Math.min(1, (uShifted - 0.14) / 0.42));
+      const riseSmooth = Math.pow(rise * rise * (3 - 2 * rise), 1.35);
+      const fall = Math.max(0, Math.min(1, (0.99 - u) / 0.24));
       const fallSmooth = fall * fall * (3 - 2 * fall);
 
-      // Windblown desert sand ripples & granular micro-grit — dusty desert limestone-sand matching S03
-      const warp = Math.sin(v * Math.PI * 10.0 + u * 2.5) * 0.65;
-      const phase = v * Math.PI * 52.0 + u * 6.0 + warp;
-      const ripple = 0.5 + 0.38 * Math.sin(phase) + 0.12 * Math.sin(2.0 * phase - 0.6);
+      // Subtle organic wind ripples (gentler and less stripey than before) + fine granular quartz/ochre sand grit
+      const warp = Math.sin(a1 * 4.0 + u * 3.0) * 0.55 + Math.cos(a1 * 7.0 - u * 2.0) * 0.25;
+      const phase = a1 * 22.0 + u * 5.5 + warp;
+      const ripple = 0.5 + 0.34 * Math.sin(phase) + 0.10 * Math.sin(2.0 * phase - 0.5);
       const grain = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 + 1) % 1;
-      const speck = grain > 0.965 ? 0.86 : grain < 0.03 ? 1.09 : 1.0;
-      const shade = (0.90 + 0.11 * ripple + (grain - 0.5) * 0.07) * speck;
+      const speck = grain > 0.96 ? 0.87 : grain < 0.035 ? 1.07 : 1.0;
+      // Slightly warmer & deeper in the thicker sand bank (u -> 0.8), slightly lighter dusty sandstone at the thin inner edge
+      const depthTone = 1.04 - 0.12 * Math.min(1, Math.max(0, (u - 0.25) / 0.65));
+      const shade = (0.91 + 0.08 * ripple + (grain - 0.5) * 0.06) * speck * depthTone;
 
       const idx = (y * w + x) * 4;
-      data[idx] = Math.min(255, Math.round(154 * shade));
-      data[idx + 1] = Math.min(255, Math.round(126 * shade));
-      data[idx + 2] = Math.min(255, Math.round(92 * shade));
-      data[idx + 3] = Math.max(0, Math.min(255, Math.round(riseSmooth * fallSmooth * 0.88 * 255)));
+      data[idx] = Math.min(255, Math.round(168 * shade));
+      data[idx + 1] = Math.min(255, Math.round(128 * shade));
+      data[idx + 2] = Math.min(255, Math.round(80 * shade));
+      data[idx + 3] = Math.max(0, Math.min(255, Math.round(riseSmooth * fallSmooth * 0.92 * 255)));
     }
   }
 
@@ -819,6 +827,8 @@ function createRampSandFeatherStrips(): {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.ClampToEdgeWrapping;
   tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
   disposables.push(tex);
 
@@ -839,12 +849,11 @@ function createRampSandFeatherStrips(): {
   group.name = 'ramp_sand_feather_strips';
   group.userData = { unit: 'ramp', areaId: '3', baked: true };
 
-  const segZ = 56;
-  const segX = 6;
+  const segZ = 72;
+  const segX = 8;
   const zStart = -0.25;
   const zEnd = -27.75;
-  const xInner = 1.06;
-  const xOuter = 1.94;
+  const xOuter = 2.02;
 
   const sandGeos: THREE.BufferGeometry[] = [];
   for (const side of [-1, 1] as const) {
@@ -852,27 +861,44 @@ function createRampSandFeatherStrips(): {
     const uv: number[] = [];
     const col: number[] = [];
     const idx: number[] = [];
+    // Independent phase offsets per wall so left and right sand drifts are naturally asymmetric
+    const p1 = side < 0 ? 0.35 : 2.25;
+    const p2 = side < 0 ? 1.70 : 4.10;
+    const vOffset = side < 0 ? 0.0 : 0.37;
 
     for (let iz = 0; iz <= segZ; iz++) {
       const tz = iz / segZ;
       const z = zStart + (zEnd - zStart) * tz;
       const floorY = 0.125 * z;
 
-      // Match baked corridor lighting along z: sunlit gold near entrance -> warm torchlit mid -> dusky far end
-      const sunBoost = Math.exp(-((z + 6.5) ** 2) / 26.0);
-      const depthDim = Math.max(0.32, 0.86 - tz * 0.46);
-      const rLit = Math.min(0.96, (0.64 + 0.30 * sunBoost) * depthDim);
-      const gLit = Math.min(0.88, (0.58 + 0.26 * sunBoost) * depthDim);
-      const bLit = Math.min(0.76, (0.48 + 0.22 * sunBoost) * depthDim);
+      // Irregular billowing inner edge: creeps organically onto the outer paving slabs (0.76..1.22 m from centerline),
+      // staying clear of the trigger stone (|x| <= 0.65) and tucking a soft drifted apron around the right-side brazier.
+      const lobe =
+        0.13 * Math.sin(z * 0.42 + p1) +
+        0.08 * Math.sin(z * 0.96 + p2) +
+        0.04 * Math.cos(z * 1.75 + p1 * 1.4);
+      const brazierApron = side > 0 ? -0.14 * Math.exp(-((z + 3.7) ** 2) / 2.2) : 0.0;
+      const xInnerZ = Math.max(0.76, Math.min(1.22, 0.96 + lobe + brazierApron));
+
+      // Match baked corridor lighting along z: sunlit golden-amber near entrance/sunbeam, warm brazier pool, dusky far end
+      const sunBoost = Math.exp(-((z + 7.4) ** 2) / 18.0);
+      const entryBoost = Math.exp(-((z + 2.2) ** 2) / 10.0) * 0.24;
+      const brazierGlow = side > 0 ? Math.exp(-((z + 3.6) ** 2) / 3.4) * 0.30 : Math.exp(-((z + 3.6) ** 2) / 5.5) * 0.08;
+      const depthDim = Math.max(0.28, 0.78 - tz * 0.44);
+      const rLit = Math.min(1.02, (0.68 + 0.32 * sunBoost + entryBoost + brazierGlow * 1.15) * depthDim);
+      const gLit = Math.min(0.90, (0.56 + 0.26 * sunBoost + entryBoost * 0.85 + brazierGlow * 0.72) * depthDim);
+      const bLit = Math.min(0.72, (0.40 + 0.20 * sunBoost + entryBoost * 0.65 + brazierGlow * 0.28) * depthDim);
 
       for (let ix = 0; ix <= segX; ix++) {
-        const tx = ix / segX; // 0 = inner floor edge, 1 = outer sand drift
-        const x = side * (xInner + (xOuter - xInner) * tx);
-        // Gently hug the floor at inner edge and lift subtly over the jagged mesh toe
-        const yLift = 0.012 + 0.044 * tx * tx;
-        pos.push(x, floorY + yLift, z);
-        uv.push(tx, tz * 2.0);
-        col.push(rLit, gLit, bLit);
+        const tx = ix / segX; // 0 = inner paving dust edge, 1 = outer sand drift
+        const x = side * (xInnerZ + (xOuter - xInnerZ) * tx);
+        // Gentle mound contour: flush dust at inner edge rising softly over the GLB sand toe
+        const mound = 0.008 + 0.052 * tx * tx * (1.0 + 0.16 * Math.sin(z * 0.75 + p2));
+        pos.push(x, floorY + mound, z);
+        uv.push(tx, tz * 1.65 + vOffset);
+        // Slightly darker warm contact tone right at the outer bank blend (tx > 0.65) to match baked wall AO
+        const bankShade = 1.0 - 0.14 * Math.max(0, (tx - 0.55) / 0.45);
+        col.push(rLit * bankShade, gLit * bankShade, bLit * bankShade);
       }
     }
 
