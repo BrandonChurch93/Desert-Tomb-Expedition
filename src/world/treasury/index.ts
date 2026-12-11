@@ -268,6 +268,55 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   let blenderAsset: LoadedBlenderAsset | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
+  const applyTreasuryDepthLighting = (mat: THREE.MeshStandardMaterial): void => {
+    mat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTWorldPos;\nvarying vec3 vTWorldNorm;')
+        .replace(
+          '#include <beginnormal_vertex>',
+          '#include <beginnormal_vertex>\nvTWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
+        )
+        .replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nvTWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTWorldPos;\nvarying vec3 vTWorldNorm;')
+        .replace(
+          '#include <opaque_fragment>',
+          `// Cool grey-taupe stone balance + velvety black rear falloff behind chests (SR2 05 Treasury)
+          float onNorth = 1.0 - smoothstep(-42.30, -41.72, vTWorldPos.z);
+          float onSouth = smoothstep(-37.78, -37.40, vTWorldPos.z);
+          float onWest = 1.0 - smoothstep(5.55, 5.98, vTWorldPos.x);
+          float onEast = smoothstep(11.15, 11.55, vTWorldPos.x);
+          float onOuterWall = step(abs(vTWorldNorm.y), 0.45) * max(max(onNorth, onSouth), max(onWest, onEast));
+          float luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+          // Preserve lapis blue pigment while cooling warm orange torch spill on limestone walls
+          float isBlue = smoothstep(0.55, 0.95, outgoingLight.b / max(outgoingLight.r, 0.001));
+          vec3 coolWall = vec3(luma * 0.94, luma * 0.92, luma * 0.93);
+          outgoingLight = mix(outgoingLight, coolWall, onOuterWall * 0.62 * (1.0 - 0.88 * isBlue));
+          // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
+          // while leaving metallic gold/brass bowls, vases and bronze hardware rich warm gold
+          float isNonMetal = (1.0 - smoothstep(0.12, 0.35, metalnessFactor)) * smoothstep(0.45, 0.72, roughnessFactor);
+          vec3 dustyNeutral = vec3(luma * 1.00, luma * 0.95, luma * 0.89);
+          outgoingLight = mix(outgoingLight, dustyNeutral, (1.0 - onOuterWall) * isNonMetal * 0.38);
+          // Smooth velvety black falloff behind the chests into the east/NE recess (no hard edge)
+          float wallDepth = 1.0 - 0.92 * smoothstep(8.75, 11.35, vTWorldPos.x);
+          float roomDepth = 1.0 - 0.93 * smoothstep(10.50, 11.45, vTWorldPos.x);
+          float depthFall = mix(roomDepth, wallDepth, onNorth * 0.90);
+          float ceilDark = 1.0 - 0.72 * smoothstep(-1.35, -0.86, vTWorldPos.y);
+          // Focal light pool on the open hero chest so it stands out against the black recess
+          float heroDist = length(vTWorldPos - vec3(10.25, -2.55, -40.35));
+          float heroLift = 1.0 + 0.95 * (1.0 - smoothstep(0.28, 1.42, heroDist)) * (1.0 - onEast);
+          outgoingLight *= depthFall * ceilDark * heroLift;
+          #include <opaque_fragment>`,
+        );
+    };
+    mat.customProgramCacheKey = () => 'treasury-depth-falloff-v3';
+    mat.needsUpdate = true;
+  };
+  applyTreasuryDepthLighting(materials.wallDustVeil);
+
   let requested: 'play' | 'full' | undefined;
   let shellRevision = 0, shellReady = Promise.resolve(false);
   const setShellTier = (t: TreasuryTier): Promise<boolean> => {
@@ -285,6 +334,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         } else {
           const asset = await loadBlenderAsset(def, blenderIo);
           if (!current()) { asset.dispose(); return false; }
+          applyTreasuryDepthLighting(asset.material);
           blenderAsset = installBlenderAsset(group, asset);
         }
         return current();

@@ -166,11 +166,11 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
 
   const wallDustVeil = new THREE.MeshStandardMaterial({
     name: 'treasury_wall_dust_veil',
-    color: 0x8f7d65,
+    color: 0x6b665f,
     roughness: 0.96,
     metalness: 0.0,
     transparent: true,
-    opacity: 0.62,
+    opacity: 0.22,
     depthWrite: false,
   });
 
@@ -243,18 +243,22 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
     bumpScale: 0.018,
-    color: 0xffe484,
+    color: 0xffe896,
+    emissive: 0x9a6b18,
+    emissiveIntensity: 0.78,
     vertexColors: true,
-    roughness: 0.18,
-    metalness: 0.52,
+    roughness: 0.16,
+    metalness: 0.62,
   });
 
   const jewelLapis = new THREE.MeshStandardMaterial({
     name: 'treasury_jewel_lapis',
     color: 0xffffff,
+    emissive: 0x163878,
+    emissiveIntensity: 0.55,
     vertexColors: true,
-    roughness: 0.42,
-    metalness: 0.06,
+    roughness: 0.36,
+    metalness: 0.08,
   });
 
   const allMaterials: THREE.Material[] = [
