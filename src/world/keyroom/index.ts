@@ -560,9 +560,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         * (1.0 - floorWallContact * 0.62)
                         * (1.0 - pedFloorContact * 0.54);
 
-                      // Charcoal soot plumes rising directly above each wall torch sconce
+                      // Charcoal soot plumes rising directly above each wall torch sconce + tight wall-contact AO behind brackets
                       for (let t = 0; t < KEYROOM_TORCHES.length; t++) {
                         const tf = KEYROOM_TORCHES[t].flamePos;
+                        const tb = KEYROOM_TORCHES[t].bracketPos;
                         const dy = vy - tf[1];
                         if (dy > 0.05 && dy < 1.85) {
                           const horizDist = Math.hypot(vx - tf[0], vz - tf[2]);
@@ -573,6 +574,17 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                             shade *= 1.0 - 0.56 * hFalloff * hFalloff * vRise;
                           }
                         }
+                        const bDist = Math.hypot(vx - tb[0], vy - tb[1], vz - tb[2]);
+                        if (bDist < 0.36) {
+                          const bf = 1 - bDist / 0.36;
+                          shade *= 1.0 - 0.38 * bf * bf;
+                        }
+                      }
+                      // Subtle wall-contact shadow under the iron holder bracket below the right-wall torch (visible in reverse view)
+                      const hDist = Math.hypot(vx - 1.4, vy - -2.08, vz - -67.05);
+                      if (hDist < 0.44) {
+                        const hf = 1 - hDist / 0.44;
+                        shade *= 1.0 - 0.46 * hf * hf;
                       }
 
                       shade = Math.max(0.18, Math.min(1.0, shade));
