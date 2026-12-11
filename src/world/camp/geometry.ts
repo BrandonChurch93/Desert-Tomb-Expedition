@@ -1278,35 +1278,110 @@ export function buildCratesAndCansGeometry(
       hScale: number;
       spoutAngle: number;
       tint: [number, number, number];
+      dents: Array<{ angle: number; y: number; depth: number; rAng: number; rY: number }>;
     }> = [
-      // Left can: slightly taller, cooler weathered zinc-grey with dusty foot
-      { ox: -0.158, oy: 0.004, oz: 0.022, yaw: 0.24, rScale: 0.96, hScale: 1.04, spoutAngle: -0.38, tint: [0.88, 0.91, 0.93] },
-      // Right can: slightly stockier, warmer tarnished pewter-tin with heavier dust/rust shoulder patina
-      { ox: 0.156, oy: -0.008, oz: -0.024, yaw: -0.58, rScale: 1.04, hScale: 0.94, spoutAngle: -0.48, tint: [0.96, 0.88, 0.78] },
+      // Left can: slightly taller, cooler weathered zinc-grey with small body dents & scuffed paint
+      {
+        ox: -0.158,
+        oy: 0.004,
+        oz: 0.022,
+        yaw: 0.24,
+        rScale: 0.96,
+        hScale: 1.04,
+        spoutAngle: -0.38,
+        tint: [0.84, 0.88, 0.86],
+        dents: [
+          { angle: 0.35, y: 0.035, depth: 0.013, rAng: 0.55, rY: 0.048 },
+          { angle: 1.45, y: -0.045, depth: 0.011, rAng: 0.48, rY: 0.042 },
+          { angle: -0.85, y: -0.015, depth: 0.010, rAng: 0.52, rY: 0.045 },
+        ],
+      },
+      // Right can: slightly stockier, warmer tarnished expedition tin with heavier scuffing & dings
+      {
+        ox: 0.156,
+        oy: -0.008,
+        oz: -0.024,
+        yaw: -0.58,
+        rScale: 1.04,
+        hScale: 0.94,
+        spoutAngle: -0.48,
+        tint: [0.94, 0.85, 0.72],
+        dents: [
+          { angle: 0.82, y: -0.025, depth: 0.014, rAng: 0.58, rY: 0.050 },
+          { angle: 1.95, y: 0.042, depth: 0.011, rAng: 0.46, rY: 0.040 },
+          { angle: -0.40, y: 0.012, depth: 0.010, rAng: 0.50, rY: 0.044 },
+        ],
+      },
     ];
     const paintCanPart = (
       geo: THREE.BufferGeometry,
       localY: number,
       tint: [number, number, number],
       isAccent = false,
+      dents?: Array<{ angle: number; y: number; depth: number; rAng: number; rY: number }>,
     ) => {
       const pos = geo.attributes.position as THREE.BufferAttribute;
       const cols = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
-        const py = pos.getY(i) + localY;
-        const px = pos.getX(i);
-        const pz = pos.getZ(i);
-        // Dust accumulation along bottom chime & lower body, dark grime in shoulder creases
+        let px = pos.getX(i);
+        const pyLocal = pos.getY(i);
+        let pz = pos.getZ(i);
+        let dentStrength = 0;
+        if (dents && dents.length > 0) {
+          const rad = Math.hypot(px, pz);
+          if (rad > 0.02) {
+            const ang = Math.atan2(px, pz);
+            for (const d of dents) {
+              let da = ang - d.angle;
+              while (da > Math.PI) da -= Math.PI * 2;
+              while (da < -Math.PI) da += Math.PI * 2;
+              const dy = pyLocal - d.y;
+              const dist2 = (da / d.rAng) * (da / d.rAng) + (dy / d.rY) * (dy / d.rY);
+              if (dist2 < 1.0) {
+                const falloff = (1 - dist2) * (1 - dist2);
+                const push = d.depth * falloff;
+                const scale = Math.max(0.75, (rad - push) / rad);
+                px *= scale;
+                pz *= scale;
+                dentStrength = Math.max(dentStrength, falloff);
+              }
+            }
+            pos.setXYZ(i, px, pyLocal, pz);
+          }
+        }
+        const py = pyLocal + localY;
+        // Dust accumulation along bottom chime & lower body, dark grime in dent hollows, scuffed paint patches
         const tH = Math.max(0, Math.min(1, (py + 0.175) / 0.36));
-        const dust = Math.pow(Math.max(0, 1 - tH * 2.1), 1.6);
-        const scuff = 0.90 + Math.sin(px * 38 + py * 24 + pz * 31) * 0.09;
-        const accentShade = isAccent ? 0.76 : 1.0;
-        const r = Math.min(1.05, (tint[0] * (1 - dust * 0.32) + 0.92 * dust * 0.36) * scuff * accentShade);
-        const g = Math.min(1.05, (tint[1] * (1 - dust * 0.32) + 0.78 * dust * 0.36) * scuff * accentShade);
-        const b = Math.min(1.05, (tint[2] * (1 - dust * 0.36) + 0.56 * dust * 0.34) * scuff * accentShade);
+        const dust = Math.pow(Math.max(0, 1 - tH * 2.0), 1.45);
+        const scuffWave = Math.sin(px * 44 + py * 31 + pz * 37) * 0.55 + Math.cos(px * 23 - py * 47 + pz * 19) * 0.45;
+        const paintChip = smoothstep(0.28, 0.72, scuffWave);
+        const darkGrime = smoothstep(-0.20, -0.70, scuffWave) * 0.32;
+        const accentShade = isAccent ? 0.72 : 1.0;
+        // Base weathered painted tin -> dark oxidized scuff/dent hollow -> dusty ochre foot -> scraped bright tin edge
+        let r = tint[0] * (1 - darkGrime) + 0.42 * darkGrime;
+        let g = tint[1] * (1 - darkGrime) + 0.36 * darkGrime;
+        let b = tint[2] * (1 - darkGrime) + 0.28 * darkGrime;
+        // Scuffed paint chips expose slightly lighter bare tin / worn primer
+        r = r * (1 - paintChip * 0.35) + 1.12 * (paintChip * 0.35);
+        g = g * (1 - paintChip * 0.35) + 1.08 * (paintChip * 0.35);
+        b = b * (1 - paintChip * 0.35) + 1.02 * (paintChip * 0.35);
+        // Dent hollows hold darker rusty grime
+        if (dentStrength > 0) {
+          const dm = dentStrength * 0.52;
+          r = r * (1 - dm) + 0.38 * dm;
+          g = g * (1 - dm) + 0.28 * dm;
+          b = b * (1 - dm) + 0.20 * dm;
+        }
+        // Lower chime desert sand dust
+        r = Math.min(1.08, (r * (1 - dust * 0.42) + 0.96 * dust * 0.46) * accentShade);
+        g = Math.min(1.08, (g * (1 - dust * 0.42) + 0.80 * dust * 0.46) * accentShade);
+        b = Math.min(1.08, (b * (1 - dust * 0.46) + 0.54 * dust * 0.42) * accentShade);
         cols[i * 3] = r;
         cols[i * 3 + 1] = g;
         cols[i * 3 + 2] = b;
+      }
+      if (dents && dents.length > 0) {
+        geo.computeVertexNormals();
       }
       geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
       return geo;
@@ -1318,9 +1393,15 @@ export function buildCratesAndCansGeometry(
       );
       const rs = cfgCan.rScale;
       const hs = cfgCan.hScale;
-      // Main cylindrical body
+      // Main cylindrical body (subdivided vertically to hold real concave tin dents & scuffed paint)
       canParts.push({
-        geometry: paintCanPart(new THREE.CylinderGeometry(0.104 * rs, 0.108 * rs, 0.245 * hs, segs), -0.052 * hs, cfgCan.tint),
+        geometry: paintCanPart(
+          new THREE.CylinderGeometry(0.104 * rs, 0.108 * rs, 0.245 * hs, Math.max(segs, 16), 6),
+          -0.052 * hs,
+          cfgCan.tint,
+          false,
+          cfgCan.dents,
+        ),
         matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, -0.052 * hs, 0)),
       });
       // Raised bottom foot chime + 3 horizontal stiffening ribs around the body (S01 silhouette)

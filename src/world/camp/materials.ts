@@ -383,9 +383,9 @@ if (rearMask > 0.001) {
 
   const metalCan = new THREE.MeshStandardMaterial({
     name: 'camp_metal_can',
-    color: 0xa4a6a4,
-    roughness: 0.44,
-    metalness: 0.56,
+    color: 0x989a94,
+    roughness: 0.66,
+    metalness: 0.34,
     vertexColors: true,
   });
 
