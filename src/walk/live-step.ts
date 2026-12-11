@@ -6,6 +6,7 @@ import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
+  MESSAGE_VISUAL_STYLE,
   dropTool,
   evaluateDoorSealGate,
   holsterTool,
@@ -17,9 +18,10 @@ import {
   takeTorchFromHolder,
   type ToolId,
   type Vec3,
+  type WorldMessagePlacement,
 } from '../hands/tools';
 import { checkTransitionTools, type HandSlot } from './state-table';
-import type { WalkSimulation } from './simulation';
+import type { FullWalkState, WalkSimulation } from './simulation';
 
 /** The move and turn asked for in a tick. The keys, the mouse, the sticks and the head all fill this one shape. */
 export interface LiveMoveInput {
@@ -107,6 +109,9 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
   w.y = floorHeightAt(res.x, res.z);
   w.eyeY = w.y + n.eyeHeightM;
   sim.state.areaId = areaIdAtPosition(w.x, w.z);
+  if (m.escapeActive && w.z >= 28.5 && sim.state.stateId !== 'escape_canyon_mouth') {
+    sim.performAction({ kind: 'action', action: 'transition_state', targetStateId: 'escape_canyon_mouth' });
+  }
 }
 
 /** Steps `ticks` whole ticks of the live walk from one input. Returns the ticks stepped. */
@@ -184,12 +189,29 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
       if (d < bestDist) { bestDist = d; bestId = id; }
     }
     if (bestId) {
-      const wasInHolder = bestId === 'torch' && (s.tools.torchHolderId !== null || s.tools.inventory.torch.location === 'door_seal_holder');
-      if (by && wasInHolder) takeTorchFromHolder(s.tools, by.hand);
-      else pickUpTool(s.tools, bestId, by ? by.hand : undefined);
-      s.tools.doorSealMessages = [];
-      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
-      return { action: 'pickup', detail: `Picked up ${bestId}` };
+      if (bestId === 'key' && s.tools.inventory.key.location === 'pedestal') {
+        sim.performAction({ kind: 'action', action: 'take_key', targetStateId: 'keyroom_trap_active' });
+        s.tools.doorSealMessages = [];
+        stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+        return { action: 'take_key', detail: 'Took tomb key — room trap triggered' };
+      }
+      if (bestId === 'mask' && s.tools.inventory.mask.location === 'sarcophagus') {
+        if (s.mechanisms.sarcophagusLidOpenProgress < 0.85) {
+          // Lid is still shut; fall through to sarcophagus unlock / lid push below.
+        } else {
+          sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start' });
+          s.tools.doorSealMessages = [];
+          stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+          return { action: 'lift_mask', detail: 'Lifted golden burial mask — escape begins' };
+        }
+      } else {
+        const wasInHolder = bestId === 'torch' && (s.tools.torchHolderId !== null || s.tools.inventory.torch.location === 'door_seal_holder');
+        if (by && wasInHolder) takeTorchFromHolder(s.tools, by.hand);
+        else pickUpTool(s.tools, bestId, by ? by.hand : undefined);
+        s.tools.doorSealMessages = [];
+        stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+        return { action: 'pickup', detail: `Picked up ${bestId}` };
+      }
     }
   }
 
@@ -259,7 +281,155 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
     }
   }
 
+  const m = s.mechanisms;
+  const dist2d = (tx: number, tz: number) => Math.hypot(tx - pos[0], tz - pos[2]);
+
+  // 5. Area 4 (Hall of Pillars): oil troughs, 4 mirrors & far door
+  if (s.areaId === '4') {
+    if (!m.pillarsOilLit && s.tools.inventory.torch.lit && dist2d(-1.9, -29.6) < 3.5) {
+      sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
+      return { action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' };
+    }
+    if (!m.sunBeamHitsSeal) {
+      const mirrorCoords: ReadonlyArray<readonly [number, number]> = [
+        [1.4, -32.037],
+        [-1.267, -37.696],
+        [1.4, -38.082],
+        [0, -51.5],
+      ];
+      const nearFarDoor = dist2d(0, -52.2) < 3.5;
+      const nearMirrorIdx = mirrorCoords.findIndex(([mx, mz]) => dist2d(mx, mz) < 3.5);
+      if (nearFarDoor || nearMirrorIdx >= 0) {
+        if (nearMirrorIdx >= 0 && nearMirrorIdx < 3 && !m.mirrorsAligned[nearMirrorIdx]) {
+          m.mirrorsAligned[nearMirrorIdx] = true;
+          if (!m.mirrorsAligned.every(Boolean)) {
+            return { action: 'align_mirror', detail: `Aligned mirror ${nearMirrorIdx + 1} of 4` };
+          }
+        }
+        sim.performAction({ kind: 'action', action: 'align_four_mirrors', targetStateId: 'pillars_mirrors_aligned' });
+        return { action: 'align_four_mirrors', detail: 'Aligned mirrors — sun beam opens far door' };
+      }
+    }
+  }
+
+  // 6. Area 5 (Blade Bridge): oil basin & pull chain
+  if (s.areaId === '5') {
+    if (!m.bridgeOilBasinLit && s.tools.inventory.torch.lit && dist2d(-1.75, -55.2) < 3.5) {
+      sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
+      return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
+    }
+    if (!m.bridgeChainPulled && dist2d(1.8, -55.4) < 3.5) {
+      sim.performAction({ kind: 'action', action: 'pull_bridge_chain', targetStateId: 'bridge_extended' });
+      return { action: 'pull_bridge_chain', detail: 'Pulled blade bridge chain' };
+    }
+  }
+
+  // 7. Area 6 (Key Room): jam gears with pry bar
+  if (s.areaId === '6' && m.keyRoomTrapActive && !m.keyRoomGearsJammed && dist2d(-1.9, -68.8) < 3.5) {
+    const ok = sim.performAction({ kind: 'action', action: 'jam_gears', targetStateId: 'keyroom_unlocked' });
+    return ok
+      ? { action: 'jam_gears', detail: 'Jammed key room gears with pry bar' }
+      : { action: 'jam_gears_blocked', detail: 'Missing: prybar' };
+  }
+
+  // 8. Area 7 (Gallery): pry-bar hits on giant scorpion
+  if (s.areaId === '7' && m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
+    if (dist2d(m.scorpionPosition[0], m.scorpionPosition[2]) < 4.2) {
+      const ok = sim.performAction({ kind: 'action', action: 'strike_scorpion' });
+      if (!ok) return { action: 'strike_scorpion_blocked', detail: 'Missing: prybar' };
+      if (m.scorpionDefeated) {
+        sim.performAction({ kind: 'action', action: 'transition_state', targetStateId: 'gallery_scorpion_defeated' });
+      }
+      return {
+        action: 'strike_scorpion',
+        detail: m.scorpionDefeated
+          ? 'Defeated giant scorpion'
+          : `Struck giant scorpion (${m.scorpionHitsTaken}/${m.scorpionHitsRequired})`,
+      };
+    }
+  }
+
+  // 9. Area 8 (Burial Chamber): oil channel, sarcophagus unlock, lid slide, mask lift
+  if (s.areaId === '8') {
+    if (!m.burialOilLit && s.tools.inventory.torch.lit && dist2d(-0.25, -105.375) < 3.2) {
+      sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
+      return { action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' };
+    }
+    const nearSarcophagus = dist2d(0, -109.6) < 3.8 || dist2d(-1.312, -110.5) < 3.5;
+    if (nearSarcophagus) {
+      if (!m.sarcophagusUnlocked) {
+        const ok = sim.performAction({ kind: 'action', action: 'unlock_sarcophagus', targetStateId: 'burial_unlocked' });
+        return ok
+          ? { action: 'unlock_sarcophagus', detail: 'Unlocked sarcophagus with tomb key' }
+          : { action: 'unlock_sarcophagus_blocked', detail: 'Missing: key' };
+      }
+      if (m.sarcophagusLidOpenProgress === 0) {
+        sim.performAction({ kind: 'action', action: 'push_sarcophagus_lid', targetStateId: 'burial_lid_open' });
+        return { action: 'push_sarcophagus_lid', detail: 'Pushed open sarcophagus lid' };
+      }
+      if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted) {
+        sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start' });
+        stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+        return { action: 'lift_mask', detail: 'Lifted golden burial mask — escape begins' };
+      }
+    }
+  }
+
   return { action: 'none', detail: 'Nothing within reach' };
+}
+
+/** World-space prompts for live E actions in the same style as the camp pickups. */
+export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number): WorldMessagePlacement[] {
+  const out: WorldMessagePlacement[] = [];
+  const w = state.walker;
+  const m = state.mechanisms;
+  const strongShadow = !isBrightArea(state.areaId);
+  const add = (thing: ToolId, text: string, x: number, y: number, z: number) => {
+    const d = Math.hypot(x - w.x, z - w.z);
+    if (d <= 3.5) {
+      out.push({
+        thing,
+        kind: 'take',
+        text,
+        worldPosition: [x, Math.max(y, w.y + eyeHeightM - 0.35), z],
+        atReadingDistance: true,
+        strongShadow,
+        style: MESSAGE_VISUAL_STYLE,
+        walkerDistanceM: d,
+        opacity: 1,
+      });
+    }
+  };
+
+  if (state.areaId === '4') {
+    if (!m.pillarsOilLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil trough', -1.9, -2.5, -29.6);
+    if (!m.sunBeamHitsSeal) {
+      const coords: ReadonlyArray<readonly [number, number]> = [
+        [1.4, -32.037],
+        [-1.267, -37.696],
+        [1.4, -38.082],
+        [0, -51.5],
+      ];
+      coords.forEach(([mx, mz], i) => {
+        if (!m.mirrorsAligned[i]) add('disc', i < 3 ? 'E: Align mirror' : 'E: Align sun beam', mx, -2.0, mz);
+      });
+    }
+  } else if (state.areaId === '5') {
+    if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil basin', -1.75, -2.5, -55.2);
+    if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
+  } else if (state.areaId === '6') {
+    if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8);
+  } else if (state.areaId === '7') {
+    if (m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
+      add('prybar', 'E: Strike scorpion', m.scorpionPosition[0], -2.0, m.scorpionPosition[2]);
+    }
+  } else if (state.areaId === '8') {
+    if (!m.burialOilLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
+    if (!m.sarcophagusUnlocked) add('key', 'E: Unlock sarcophagus', 0, -2.0, -108.5);
+    else if (m.sarcophagusLidOpenProgress === 0) add('prybar', 'E: Push sarcophagus lid', -1.312, -2.0, -110.25);
+    else if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted) add('mask', 'E: Lift golden mask', -1.312, -2.0, -111.0);
+  }
+  return out;
 }
 
 /**
