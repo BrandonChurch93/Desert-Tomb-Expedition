@@ -436,14 +436,17 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   outgoingLight = mix(outgoingLight, dustySand, vTExtra.y * 0.94);
                 }
               } else if (metalnessFactor > 0.14 && luma > 0.012) {
-                // Fast analytic tarnished tomb bronze/brass patina on glossy orange offering vessels
+                // Fast analytic tarnished bronze on vessels + branchless forged-iron rim glint on foreground closed chests
                 float vesselMask = clamp((metalnessFactor - 0.14) * 6.25, 0.0, 1.0);
+                float _isChestStrap = step(0.01, vTMasks.w) * step(vTMasks.w, 0.58) * step(vTExtra.z, 10.50);
+                float _glint = clamp((luma - 0.025) * 12.0 * (0.55 + 0.85 * clamp((vTMasks.w - 0.28) * 4.2, 0.0, 1.0)), 0.0, 1.0);
+                vec3 _iron = mix(vec3(luma * 0.82, luma * 0.74, luma * 0.64), vec3(luma * 1.78, luma * 1.50, luma * 1.14) + vec3(0.062, 0.049, 0.032) * _glint, _glint);
                 ${tier === 'rough'
                   ? `vec3 antiqueBronze = vec3(luma * 0.80, luma * 0.44, luma * 0.15);`
                   : `float tarnish = 0.5 + 0.32 * sin(vTExtra.z * 19.0 + sin(vTExtra.w * 15.0) * 1.8) * cos(vTExtra.w * 23.0)
                   + 0.18 * sin((vTExtra.z - vTExtra.w) * 41.0);
                 vec3 antiqueBronze = vec3(luma * 1.02, luma * 0.56, luma * 0.19) * mix(0.44, 0.96, tarnish);`}
-                outgoingLight = mix(outgoingLight, antiqueBronze, vesselMask * 0.84);
+                outgoingLight = mix(outgoingLight, mix(antiqueBronze, _iron, _isChestStrap), vesselMask * 0.86);
               }
             }
             if (vTExtra.x > 0.001 && metalnessFactor <= 0.25) {
@@ -465,8 +468,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             }
             if (vTMasks.w > 0.01 && onOuterWall < 0.5 && isNonMetal > 0.5) {
               float _pIdx = floor(vTMasks.w * 11.5);
-              float _pTone = 0.74 + 0.36 * fract(sin(_pIdx * 12.9898 + floor(vTExtra.z * 0.9) * 4.1414) * 43758.5453);
-              float _wAge = 0.84 + 0.16 * sin(vTExtra.w * 17.0 + _pIdx * 2.7) * cos(vTExtra.z * 11.0 - vTExtra.w * 5.3);
+              float _pTone = 0.74 + 0.36 * fract(_pIdx * 0.3717 + floor(vTExtra.z * 0.9) * 0.6183);
+              float _wAge = 0.84 + 0.16 * sin(vTExtra.w * 17.0 + _pIdx * 2.7);
               float _botAO = 0.74 + 0.26 * clamp((vTMasks.w - 0.05) * 4.0, 0.0, 1.0);
               outgoingLight *= _pTone * _wAge * _botAO * vec3(0.94, 0.89, 0.81);
             }
@@ -478,7 +481,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v4' : `treasury-depth-falloff-v23-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v4' : `treasury-depth-falloff-v25-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
