@@ -212,7 +212,7 @@ export const RAMP_DAY_SHAFT = {
   color: 0xffe6b6,
 } as const;
 
-/** How bright a shaft's sheet is at (u across, v along, both 0..1): crisp crepuscular ray bands in dusty sunlit air, gone at both ends. */
+/** How bright a shaft's sheet is at (u across, v along, both 0..1): organic crepuscular ray bands with longitudinal dusty-air turbulence, gone at both ends. */
 export function rampShaftProfile(u: number, v: number): number {
   const uc = Math.max(0, Math.min(1, u));
   const vc = Math.max(0, Math.min(1, v));
@@ -220,16 +220,25 @@ export function rampShaftProfile(u: number, v: number): number {
   const topSoft = 1.0 - Math.min(1, vc / 0.28);
   const topSoft2 = topSoft * topSoft;
   const edge = Math.sin(Math.PI * uc) ** (0.85 + 0.85 * topSoft2);
-  // Five distinct, slightly irregular diagonal ray bands separated by shadowed air troughs (matching S03's skylight shafts)
-  const g = (c: number, w: number) => Math.exp(-(((uc - c) / w) ** 2));
+  // Subtle organic band fanning and gentle wobble along the shaft so ribbons never read as ruler-parallel stripes
+  const wSpread = 1.0 + 0.34 * vc;
+  const drift = 0.016 * Math.sin(vc * 5.8 + 0.7) + 0.010 * Math.cos(vc * 10.4 - 1.1);
+  const g = (c: number, w: number, sway: number) =>
+    Math.exp(-(((uc - (c + drift * sway)) / (w * wSpread)) ** 2));
   const bands =
-    0.58 * g(0.21, 0.058) +
-    0.88 * g(0.36, 0.052) +
-    1.0 * g(0.51, 0.062) +
-    0.92 * g(0.67, 0.054) +
-    0.76 * g(0.81, 0.048);
-  const baseBloom = 0.13 + 0.14 * topSoft2;
-  const rays = Math.min(1.0, baseBloom + (1.0 - baseBloom) * Math.min(1.0, bands));
+    0.58 * g(0.21, 0.060, 0.8) +
+    0.88 * g(0.36, 0.056, -0.7) +
+    1.0 * g(0.51, 0.066, 0.5) +
+    0.92 * g(0.67, 0.058, -0.9) +
+    0.76 * g(0.81, 0.052, 0.6);
+  // Multi-octave longitudinal dusty-air density turbulence (soft clouding pockets along the descending sunbeam)
+  const turb =
+    0.84 +
+    0.11 * Math.sin(vc * 11.2 + uc * 7.5 + 0.4) +
+    0.07 * Math.cos(vc * 18.7 - uc * 13.4 + 1.3) +
+    0.05 * Math.sin(vc * 29.5 + uc * 21.0 - 0.8);
+  const baseBloom = 0.16 + 0.14 * topSoft2;
+  const rays = Math.min(1.0, (baseBloom + (1.0 - baseBloom) * Math.min(1.0, bands)) * turb);
   const topIntensity = 1.0 - 0.38 * vc ** 0.85;
   const rise = Math.max(0, Math.min(1, vc / 0.19));
   const fall = Math.max(0, Math.min(1, (1 - vc) / 0.24));
@@ -247,7 +256,7 @@ function createRampDayShafts(): {
   extraDisposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[];
 } {
   const nw = 128;
-  const nh = 64;
+  const nh = 128;
   const data = new Uint8Array(nw * nh * 4);
   for (let y = 0; y < nh; y++) {
     const vf = y / (nh - 1);
@@ -256,7 +265,16 @@ function createRampDayShafts(): {
     const gTint = 0.97 - 0.10 * vf;
     const bTint = 0.88 - 0.24 * vf;
     for (let x = 0; x < nw; x++) {
-      const p = rampShaftProfile(x / (nw - 1), vf);
+      const uf = x / (nw - 1);
+      let p = rampShaftProfile(uf, vf);
+      // Fine sunlit dust-mote sparkle speckles suspended inside the mid-beam air (deterministic hash, zero Math.random)
+      if (p > 0.14 && vf > 0.12 && vf < 0.88) {
+        const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+        const frac = h - Math.floor(h);
+        if (frac > 0.986) {
+          p = Math.min(1.0, p + (frac - 0.986) * 18.0 * p);
+        }
+      }
       const i = (y * nw + x) * 4;
       data[i] = Math.round(255 * p * rTint);
       data[i + 1] = Math.round(255 * p * gTint);

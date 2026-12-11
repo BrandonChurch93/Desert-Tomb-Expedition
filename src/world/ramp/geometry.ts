@@ -742,9 +742,9 @@ export function buildRampGeometry(
   );
   meshes.push(daylightShaftMesh);
 
-  // 15. Instanced hanging dust motes in doorway daylight shaft & firelight pools
+  // 15. Instanced hanging dust motes in diagonal skylight sunbeam & firelight pools
   const moteRng = rng.fresh('ramp.geom.motes');
-  const moteGeom = createSoftMoteGeometry(0.013);
+  const moteGeom = createSoftMoteGeometry(0.0085);
   disposables.push(moteGeom);
   const dustMotes = tagMesh(
     new THREE.InstancedMesh(moteGeom, materials.dustMote, cfg.dustMoteCount),
@@ -752,22 +752,35 @@ export function buildRampGeometry(
     'fx',
   );
   const dustMoteSeeds: DustMoteSeed[] = [];
+  const shaftCount = Math.floor(cfg.dustMoteCount * 0.45);
+  const daylightCount = Math.floor(cfg.dustMoteCount * 0.65);
   for (let i = 0; i < cfg.dustMoteCount; i++) {
-    // Half clustered in the doorway-to-brazier transition (z in [-9, -1]), half near wall torch pools
-    const inDaylightZone = i < Math.floor(cfg.dustMoteCount * 0.55);
-    const z = inDaylightZone
-      ? moteRng.range(-9.5, -1.0)
-      : moteRng.range(-26.5, -13.0);
-    const x = moteRng.range(-1.85, 1.85);
-    const hAboveFloor = moteRng.range(0.35, 3.25);
-    const [mx, my, mz] = rampSurfacePoint(x, z, hAboveFloor);
+    let mx: number;
+    let my: number;
+    let mz: number;
+    if (i < shaftCount) {
+      // Fine sunlit dust motes suspended directly inside the diagonal sunbeam shaft volume
+      const t = moteRng.range(0.12, 0.92);
+      const spread = 0.28 + 0.52 * t;
+      mx = 1.98 + (0.05 - 1.98) * t + moteRng.range(-spread, spread);
+      my = 3.05 + (-1.02 - 3.05) * t + moteRng.range(-0.32, 0.32);
+      mz = -6.75 + (-8.15 - -6.75) * t + moteRng.range(-spread * 0.85, spread * 0.85);
+    } else {
+      const inDaylightZone = i < daylightCount;
+      const z = inDaylightZone
+        ? moteRng.range(-9.5, -1.0)
+        : moteRng.range(-26.5, -13.0);
+      const x = moteRng.range(-1.85, 1.85);
+      const hAboveFloor = moteRng.range(0.35, 3.25);
+      [mx, my, mz] = rampSurfacePoint(x, z, hAboveFloor);
+    }
     dustMoteSeeds.push({
       baseX: mx,
       baseY: my,
       baseZ: mz,
       phase: moteRng.range(0, Math.PI * 2),
       speed: moteRng.range(0.25, 0.65),
-      scale: moteRng.range(0.65, 1.6),
+      scale: i < shaftCount ? moteRng.range(0.55, 1.15) : moteRng.range(0.55, 1.30),
     });
   }
   meshes.push(dustMotes);
