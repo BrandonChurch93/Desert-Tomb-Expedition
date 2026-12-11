@@ -118,11 +118,12 @@ export async function attachTreasuryFallenFigure(
   }
 
   // Localized antique yellow-gold finish tuned to match adjacent yellow vessels under existing room light.
+  const isRough = tier === 'rough';
   const material = new THREE.MeshStandardMaterial({
     name: `${TREASURY_FALLEN_FIGURE_ID}_antique_gold`,
     map: atlas.hammeredGold.map,
-    roughnessMap: atlas.hammeredGold.roughnessMap,
-    bumpMap: atlas.hammeredGold.bumpMap,
+    roughnessMap: isRough ? null : atlas.hammeredGold.roughnessMap,
+    bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
     bumpScale: 0.024,
     color: new THREE.Color('#dedcb5'),
     roughness: 0.65,

@@ -351,7 +351,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           '#include <opaque_fragment>',
           `// Cool grey-taupe stone balance + velvety black rear falloff behind chests (SR2 05 Treasury)
           float depthMul = vTMasks.y;
-          if (depthMul < 0.04) {
+          if (depthMul < ${tier === 'rough' ? '0.08' : '0.04'}) {
             outgoingLight *= depthMul;
           } else {
             float onOuterWall = vTMasks.x;
@@ -371,7 +371,12 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 // Rough dusty desert sand & limestone silt mound on lower-left (guarded: 0 cost away from mound)
                 if (vTExtra.y > 0.001) {
                   vec2 sp = vTExtra.zw;
-                  float nMacro = tVNoise(sp * 3.2);
+                  ${tier === 'rough'
+                    ? `float nMacro = tVNoise(sp * 3.8);
+                  float nFine = tVNoise(sp * 28.0 + vec2(nMacro * 1.6, -nMacro * 1.1));
+                  float ridgeShade = clamp(0.74 + (nMacro - 0.5) * 0.36 + (nFine - 0.5) * 0.28, 0.44, 1.08);
+                  vec3 dustySand = outgoingLight * vec3(0.82, 0.75, 0.68) * ridgeShade;`
+                    : `float nMacro = tVNoise(sp * 3.2);
                   float nMid = tVNoise(sp * 11.5 + vec2(nMacro * 2.1, -nMacro * 1.4));
                   float nMidB = tVNoise((sp + vec2(0.022, 0.014)) * 11.5 + vec2(nMacro * 2.1, -nMacro * 1.4));
                   float r0 = sin(sp.x * 16.0 + sp.y * 9.0 + nMacro * 6.2 + nMid * 2.4);
@@ -381,15 +386,17 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   float nGrit = tHash21(floor(sp * 240.0));
                   float pebble = clamp((tVNoise(sp * 38.0 + vec2(2.7, 5.1)) - 0.74) * 4.0, 0.0, 1.0);
                   float gritMod = mix(0.80, 1.14, nFine * 0.58 + nGrit * 0.42) * mix(1.0, 0.66, pebble);
-                  vec3 dustySand = outgoingLight * vec3(0.82, 0.75, 0.68) * ridgeShade * gritMod;
+                  vec3 dustySand = outgoingLight * vec3(0.82, 0.75, 0.68) * ridgeShade * gritMod;`}
                   outgoingLight = mix(outgoingLight, dustySand, vTExtra.y * 0.94);
                 }
               } else if (metalnessFactor > 0.14 && luma > 0.012) {
                 // Fast analytic tarnished tomb bronze/brass patina on glossy orange offering vessels
                 float vesselMask = clamp((metalnessFactor - 0.14) * 6.25, 0.0, 1.0);
-                float tarnish = 0.5 + 0.32 * sin(vTExtra.z * 19.0 + sin(vTExtra.w * 15.0) * 1.8) * cos(vTExtra.w * 23.0)
+                ${tier === 'rough'
+                  ? `vec3 antiqueBronze = vec3(luma * 0.80, luma * 0.44, luma * 0.15);`
+                  : `float tarnish = 0.5 + 0.32 * sin(vTExtra.z * 19.0 + sin(vTExtra.w * 15.0) * 1.8) * cos(vTExtra.w * 23.0)
                   + 0.18 * sin((vTExtra.z - vTExtra.w) * 41.0);
-                vec3 antiqueBronze = vec3(luma * 1.02, luma * 0.56, luma * 0.19) * mix(0.44, 0.96, tarnish);
+                vec3 antiqueBronze = vec3(luma * 1.02, luma * 0.56, luma * 0.19) * mix(0.44, 0.96, tarnish);`}
                 outgoingLight = mix(outgoingLight, antiqueBronze, vesselMask * 0.84);
               }
             }
@@ -411,7 +418,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v3' : 'treasury-depth-falloff-v14');
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v3' : `treasury-depth-falloff-v15-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);

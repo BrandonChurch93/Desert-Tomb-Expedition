@@ -46,7 +46,7 @@ export function createTreasuryMaterials(
   const limestoneFloor = new THREE.MeshStandardMaterial({
     name: 'treasury_limestone_floor',
     map: atlas.limestoneFloor.map,
-    roughnessMap: atlas.limestoneFloor.roughnessMap,
+    roughnessMap: isRough ? null : atlas.limestoneFloor.roughnessMap,
     bumpMap: isRough ? null : atlas.limestoneFloor.bumpMap,
     bumpScale: 0.04,
     roughness: 0.9,
@@ -56,7 +56,7 @@ export function createTreasuryMaterials(
   const carvedReliefWall = new THREE.MeshStandardMaterial({
     name: 'treasury_carved_relief_wall',
     map: atlas.carvedReliefWall.map,
-    roughnessMap: atlas.carvedReliefWall.roughnessMap,
+    roughnessMap: isRough ? null : atlas.carvedReliefWall.roughnessMap,
     bumpMap: isRough ? null : atlas.carvedReliefWall.bumpMap,
     bumpScale: 0.06,
     roughness: 0.86,
@@ -66,7 +66,7 @@ export function createTreasuryMaterials(
   const limestoneWall = new THREE.MeshStandardMaterial({
     name: 'treasury_limestone_wall',
     map: atlas.limestoneFloor.map,
-    roughnessMap: atlas.limestoneFloor.roughnessMap,
+    roughnessMap: isRough ? null : atlas.limestoneFloor.roughnessMap,
     bumpMap: isRough ? null : atlas.limestoneFloor.bumpMap,
     bumpScale: 0.045,
     color: 0xa6947c,
@@ -77,7 +77,7 @@ export function createTreasuryMaterials(
   const roughRockCeiling = new THREE.MeshStandardMaterial({
     name: 'treasury_rough_rock_ceiling',
     map: atlas.roughRockCeiling.map,
-    roughnessMap: atlas.roughRockCeiling.roughnessMap,
+    roughnessMap: isRough ? null : atlas.roughRockCeiling.roughnessMap,
     bumpMap: isRough ? null : atlas.roughRockCeiling.bumpMap,
     bumpScale: 0.08,
     roughness: 0.95,
@@ -94,7 +94,7 @@ export function createTreasuryMaterials(
   const chestWood = new THREE.MeshStandardMaterial({
     name: 'treasury_chest_wood',
     map: atlas.chestWood.map,
-    roughnessMap: atlas.chestWood.roughnessMap,
+    roughnessMap: isRough ? null : atlas.chestWood.roughnessMap,
     bumpMap: isRough ? null : atlas.chestWood.bumpMap,
     bumpScale: 0.035,
     roughness: 0.88,
@@ -104,7 +104,7 @@ export function createTreasuryMaterials(
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'treasury_patinated_bronze',
     map: atlas.patinatedBronze.map,
-    roughnessMap: atlas.patinatedBronze.roughnessMap,
+    roughnessMap: isRough ? null : atlas.patinatedBronze.roughnessMap,
     bumpMap: isRough ? null : atlas.patinatedBronze.bumpMap,
     bumpScale: 0.028,
     roughness: 0.42,
@@ -121,7 +121,7 @@ export function createTreasuryMaterials(
   const hammeredGold = new THREE.MeshStandardMaterial({
     name: 'treasury_hammered_gold',
     map: atlas.hammeredGold.map,
-    roughnessMap: atlas.hammeredGold.roughnessMap,
+    roughnessMap: isRough ? null : atlas.hammeredGold.roughnessMap,
     bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
     bumpScale: 0.025,
     color: 0xf2c14e,
@@ -132,7 +132,7 @@ export function createTreasuryMaterials(
   const dustyGold = new THREE.MeshStandardMaterial({
     name: 'treasury_dusty_gold',
     map: atlas.hammeredGold.map,
-    roughnessMap: atlas.hammeredGold.roughnessMap,
+    roughnessMap: isRough ? null : atlas.hammeredGold.roughnessMap,
     bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
     bumpScale: 0.03,
     color: 0xcfb274,
@@ -258,7 +258,7 @@ export function createTreasuryMaterials(
     name: 'treasury_hero_chest_wood',
     color: 0xe6c8a2,
     map: atlas.chestWood.map,
-    roughnessMap: atlas.chestWood.roughnessMap,
+    roughnessMap: isRough ? null : atlas.chestWood.roughnessMap,
     bumpMap: isRough ? null : atlas.chestWood.bumpMap,
     bumpScale: 0.042,
     roughness: 0.80,
@@ -268,7 +268,7 @@ export function createTreasuryMaterials(
   const lidBronze = new THREE.MeshStandardMaterial({
     name: 'treasury_lid_bronze',
     map: atlas.patinatedBronze.map,
-    roughnessMap: atlas.patinatedBronze.roughnessMap,
+    roughnessMap: isRough ? null : atlas.patinatedBronze.roughnessMap,
     bumpMap: isRough ? null : atlas.patinatedBronze.bumpMap,
     bumpScale: 0.028,
     color: 0xdcb782,
@@ -279,7 +279,7 @@ export function createTreasuryMaterials(
   const jewelGold = new THREE.MeshStandardMaterial({
     name: 'treasury_jewel_gold',
     map: atlas.hammeredGold.map,
-    roughnessMap: atlas.hammeredGold.roughnessMap,
+    roughnessMap: isRough ? null : atlas.hammeredGold.roughnessMap,
     bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
     bumpScale: 0.018,
     color: 0xffe896,
