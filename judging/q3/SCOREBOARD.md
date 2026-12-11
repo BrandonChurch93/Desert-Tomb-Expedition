@@ -1,6 +1,6 @@
 # Quality 3 — 13-Unit Scoreboard
 
-Updated: 2026-12-11 12:05 PM MST (`quality3/judging`)
+Updated: 2026-12-11 12:16 PM MST (`quality3/judging`)
 
 | Rank | Unit | Score | Commit | Frame-Time Gate (vs `242c116b`) | Notes |
 |---:|---|---:|---|---|---|
@@ -15,5 +15,5 @@ Updated: 2026-12-11 12:05 PM MST (`quality3/judging`)
 | 8 | Treasury (`treasury`) | **9.0** | `d4b3a774` | walk -0.81% / s05 -14.00% PASS (30d) | Re-Judge 85 (+0.2; C34–C35) |
 | 8 | Tomb Front (`front`) | **9.0** | `53af967d` | -12.78% PASS (30d) | Re-Judge 86 (+0.7; T22–T29) |
 | 11 | Scorpion (`scorpion`) | **8.8** | `8dfe3caf` | +0.16% PASS (30d) | Re-Judge 84 (+0.4; T17–T18) |
-| 12 | Escape (`escape`) | **8.3** | `b1c20388` | s13a -0.60% / s12 -0.59% PASS (30d) | Gate Re-Check 80 (PROVISIONAL dropped) |
+| 12 | Escape (`escape`) | **8.6** | `956563fc` | s13a +1.22% / s12 -0.90% PASS (30d) | Re-Judge 90 (+0.3; T20–T21) |
 | 13 | Gallery Hall (`hall`) | **7.4 PROVISIONAL** | `53f9fc8e` | gallery.look -1.16% PASS / near-door +18.76% FAIL (30d) | Last PASS 7.0 |
