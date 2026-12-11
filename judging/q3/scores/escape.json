@@ -1,0 +1,67 @@
+{
+  "unit": "escape",
+  "branch": "quality3/escape",
+  "commit": "4b3f62d31efc555f39727a1b12068e53c3b79bca",
+  "shortCommit": "4b3f62d3",
+  "rejudgeNumber": 99,
+  "timestamp": "2026-12-11 01:35 PM MST",
+  "score": 8.8,
+  "previousPassScore": 8.6,
+  "previousPassCommit": "956563fc",
+  "delta": 0.2,
+  "gateStatus": "PROVISIONAL (FAIL escape.s13b +5.01%)",
+  "baselineCommit": "242c116b",
+  "frameTime": {
+    "escape.s13b": {
+      "protocol": "5-leg 30-draw A/B/A/B/A",
+      "baseA1_ms": 427.5,
+      "trialB1_ms": 453.2,
+      "baseA2_ms": 420.0,
+      "trialB2_ms": 439.0,
+      "baseA3_ms": 427.0,
+      "baseMean_ms": 424.83,
+      "trialMean_ms": 446.10,
+      "baseSpreadPct": 1.77,
+      "deltaPct": 5.01,
+      "drawCalls": 45,
+      "baseDrawCalls": 45,
+      "triangles": 63658,
+      "baseTriangles": 62352,
+      "pass": false
+    },
+    "escape.s13a": {
+      "protocol": "3-leg 30-draw A/B/A",
+      "baseA1_ms": 791.6,
+      "trialB_ms": 797.7,
+      "baseA2_ms": 783.3,
+      "baseMean_ms": 787.45,
+      "baseSpreadPct": 1.05,
+      "deltaPct": 1.30,
+      "drawCalls": 65,
+      "baseDrawCalls": 66,
+      "triangles": 118696,
+      "baseTriangles": 117846,
+      "pass": true
+    },
+    "escape.s12": {
+      "protocol": "3-leg 30-draw A/B/A",
+      "baseA1_ms": 1809.9,
+      "trialB_ms": 1810.0,
+      "baseA2_ms": 1793.4,
+      "baseMean_ms": 1801.65,
+      "baseSpreadPct": 0.92,
+      "deltaPct": 0.46,
+      "drawCalls": 195,
+      "baseDrawCalls": 208,
+      "triangles": 1172602,
+      "baseTriangles": 1183130,
+      "pass": true
+    }
+  },
+  "sheetPath": "judging/q3/sheets/escape-4b3f62d3-sheet.jpg",
+  "topThreeGaps": [
+    "BLOCKER: escape.s13b frame-time gate FAIL at +5.01% (5-leg 30d A/B/A/B/A: 446.10 ms vs 424.83 ms, spread 1.77%, +1,306 tris at 45 dc); s13a (+1.30%) and s12 (+0.46%) pass — needs a win-back bringing escape.s13b safely under +2.0%.",
+    "escape.s13b twin mesas read as flat dark-navy faceted silhouettes against the moonlit sky, and the midground camp tent and desert floor lack fine moonlight rim relief and ground-contact dust/shadow blending.",
+    "escape.s13a bright beige doorway interior behind the colossi still reads flat/matte with a cleanly seated sand mound, and escape.s12 foreground fallen ceiling slabs look crisp/uncracked."
+  ]
+}
