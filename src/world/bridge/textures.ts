@@ -384,75 +384,79 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const flake = fbmTiled(seed, hPillar, u, v, 12);
     const micro = tiledNoise2D(seed, hPillar ^ 0x5529, u, v, 32);
 
-    // Horizontal decorative bands matching S06 pillars (luminous Egyptian lapis, terracotta-red, turquoise & gold)
-    let r = 38;
-    let g = 74;
-    let b = 128;
+    // Horizontal decorative bands matching S06 pillars (luminous Egyptian lapis, carnelian terracotta, turquoise & gold)
+    let r = 58;
+    let g = 108;
+    let b = 178;
     let rough = 0.72;
     let height = 0.55;
 
     if (v < 0.14 || v > 0.86) {
       // Gold trim fillets
-      r = 240;
-      g = 194;
-      b = 82;
+      r = 244;
+      g = 200;
+      b = 90;
       rough = 0.28;
       height = 0.74;
     } else if ((v >= 0.14 && v < 0.3) || (v > 0.7 && v <= 0.86)) {
-      // Lapis cobalt band with glinting gold stars
+      // Luminous lapis cobalt band with glinting gold stars
       const su = (u * 8) % 1;
       const sv = ((v < 0.5 ? v - 0.14 : v - 0.7) / 0.16) % 1;
       const dist = Math.hypot(su - 0.5, sv - 0.5);
       if (dist < 0.16) {
-        r = 244;
-        g = 200;
-        b = 88;
+        r = 248;
+        g = 208;
+        b = 98;
         rough = 0.3;
         height = 0.72;
       } else {
-        r = 38;
-        g = 74;
-        b = 128;
-        rough = 0.74;
+        r = 58;
+        g = 108;
+        b = 178;
+        rough = 0.72;
         height = 0.5;
       }
     } else {
-      // Central chevron / diamond band in terracotta red, turquoise-malachite, lapis blue, and gold ribs
+      // Central chevron / diamond band in carnelian terracotta, turquoise-malachite, lapis blue, and gold ribs
       const cu = (u * 12) % 1;
       const cv = (v - 0.3) / 0.4;
       const diamond = Math.abs(cu - 0.5) + Math.abs(cv - 0.5);
-      if (Math.abs(diamond - 0.48) < 0.05 || Math.abs(cu - 0.5) < 0.04) {
-        r = 236;
-        g = 190;
-        b = 78;
+      if (Math.abs(diamond - 0.48) < 0.055 || Math.abs(cu - 0.5) < 0.042) {
+        r = 242;
+        g = 198;
+        b = 92;
         rough = 0.32;
         height = 0.7;
       } else if (diamond < 0.32) {
-        r = 186;
-        g = 60;
-        b = 42;
-        rough = 0.74;
+        r = 204;
+        g = 72;
+        b = 46;
+        rough = 0.72;
         height = 0.56;
       } else if (cu < 0.5) {
-        r = 44;
-        g = 114;
-        b = 104;
-        rough = 0.74;
+        r = 54;
+        g = 144;
+        b = 132;
+        rough = 0.72;
         height = 0.54;
       } else {
-        r = 42;
-        g = 80;
-        b = 136;
-        rough = 0.74;
+        r = 62;
+        g = 114;
+        b = 182;
+        rough = 0.72;
         height = 0.54;
       }
     }
 
-    // Aged pigment flaking revealing buff stone underneath
+    // Subtle dusty mineral mottling & aged pigment flaking revealing warm buff stone underneath
+    const patinaMod = 0.90 + flake * 0.18;
+    r *= patinaMod;
+    g *= patinaMod;
+    b *= patinaMod;
     if (flake < 0.18) {
-      r = 136 + micro * 20;
-      g = 114 + micro * 16;
-      b = 86 + micro * 12;
+      r = 152 + micro * 20;
+      g = 128 + micro * 16;
+      b = 96 + micro * 12;
       rough = 0.92;
       height = 0.34;
     }
