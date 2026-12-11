@@ -370,6 +370,24 @@ void main() {`,
       float torchSideFace = clamp(dot(normalize(vNormal), normalize(vec3(-0.90, 0.26, 0.35))), 0.0, 1.0);
       if (uIsHandRole > 0.5) {
         outgoingLight += baseAlb * rightSideMask * pow(torchSideFace, 1.35) * 0.22 * vec3(1.42, 0.54, 0.08);
+        // Q3 Trial 29: warm translucent subsurface glow on the torch-hand (left hand) finger edges and thumb web nearest the flame
+        float leftSideMask = smoothstep(0.02, 0.14, vViewPosition.x);
+        float skinOnlyMask = 1.0 - smoothstep(0.70, 0.76, uChromaKeep);
+        float sssGate = leftSideMask * skinOnlyMask;
+        if (sssGate > 0.001) {
+          vec3 nH = normalize(vNormal);
+          vec3 vH = normalize(vViewPosition);
+          vec3 lFlameH = normalize(vec3(0.06, 0.94, 0.34));
+          float fresH = 1.0 - max(0.0, dot(nH, vH));
+          float ndlH = dot(nH, lFlameH);
+          float rimGlow = pow(fresH, 2.05) * smoothstep(-0.32, 0.45, ndlH);
+          float wrapGlow = smoothstep(-0.35, 0.28, ndlH) * (1.0 - smoothstep(0.32, 0.90, ndlH)) * (0.35 + 0.65 * fresH);
+          float nearFlameY = smoothstep(0.38, 0.14, vViewPosition.y);
+          outgoingLight += sssGate * (0.55 + 0.45 * nearFlameY) * (
+            rimGlow * 0.44 * vec3(1.92, 0.44, 0.05) +
+            baseAlb * wrapGlow * 0.52 * vec3(1.80, 0.46, 0.07)
+          );
+        }
       } else {
         outgoingLight += rightSideMask * pow(torchSideFace, 1.6) * (baseAlb * 0.09 + 0.035 * metalnessFactor) * vec3(1.46, 0.56, 0.08);
       }
