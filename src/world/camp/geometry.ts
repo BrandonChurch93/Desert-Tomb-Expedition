@@ -541,12 +541,19 @@ export function buildCanyonCliffsGeometry(
 
     const box = new THREE.BoxGeometry(sx, effSy, sz, segX, segY, segZ);
     const pos = box.attributes.position as THREE.BufferAttribute;
+    const origNorm = box.attributes.normal as THREE.BufferAttribute;
+    const uvAttr = box.attributes.uv as THREE.BufferAttribute;
     const colArr = new Float32Array(pos.count * 3);
+    // Match the far canyon walls (cliff_bend_fill_1: 29.81 m x 29.6 m per 1.0 UV) so horizontal
+    // sandstone strata band thickness and aspect ratio on the near mouth walls match the far walls.
+    const nearWallUvSpan = 29.6;
 
     for (let i = 0; i < pos.count; i++) {
       let x = pos.getX(i);
       let y = pos.getY(i);
       let z = pos.getZ(i);
+      const onx = origNorm.getX(i);
+      const onz = origNorm.getZ(i);
 
       // Normalize height in [0, 1] from base (-effSy/2) to summit (+effSy/2)
       const hNorm = (y + effSy * 0.5) / effSy;
@@ -613,6 +620,16 @@ export function buildCanyonCliffsGeometry(
       }
 
       pos.setXYZ(i, x, y, z);
+
+      if (isVisibleMouthCliff) {
+        if (Math.abs(onz) > 0.5) {
+          uvAttr.setXY(i, (x + sx * 0.5) / nearWallUvSpan, (y + effSy * 0.5) / nearWallUvSpan);
+        } else if (Math.abs(onx) > 0.5) {
+          uvAttr.setXY(i, (z + sz * 0.5) / nearWallUvSpan, (y + effSy * 0.5) / nearWallUvSpan);
+        } else {
+          uvAttr.setXY(i, (x + sx * 0.5) / nearWallUvSpan, (z + sz * 0.5) / nearWallUvSpan);
+        }
+      }
 
       // S01 sculptural sandstone vertex shading:
       // - Outer mouth cliffs: pale sunlit terracotta/ochre crests, warm protruding buttresses, deep cool-umber clefts
