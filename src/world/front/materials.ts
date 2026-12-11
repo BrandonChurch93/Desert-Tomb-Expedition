@@ -385,9 +385,9 @@ vRockWorldNormal = normalize(mat3(modelMatrix) * normal);`,
   float mouthRim = smoothstep(9.5, 4.4, wz) * clamp(courtFace * 0.88 + 0.18, 0.0, 1.0);
   float rimLight = clamp(courtProx * (0.14 + rimAngle * 0.68) + mouthRim * 0.30 + exitGlow * (0.18 + exitFace * 0.42), 0.0, 1.0);
   float lipCatch = clamp(shelfLip * (0.44 + courtProx * 0.52 + skyFill * 0.28 + exitGlow * 0.40) + max(0.0, bumpSlope) * 0.44, 0.0, 1.0);
-  vec3 shadowTone = vec3(0.165, 0.112, 0.092) + vec3(0.065, 0.048, 0.042) * skyFill;
+  vec3 shadowTone = vec3(0.168, 0.114, 0.092) + vec3(0.082, 0.056, 0.044) * skyFill;
   vec3 bounceTone = mix(vec3(0.46, 0.32, 0.23), vec3(0.58, 0.36, 0.21), exitGlow);
-  vec3 rimHighlight = vec3(1.18, 0.85, 0.58) * (rimLight * rimLight + 0.085 + skyFill * 0.055) * (0.26 + lipCatch * 0.78);
+  vec3 rimHighlight = vec3(1.18, 0.85, 0.58) * (rimLight * rimLight + 0.155 + skyFill * 0.065) * (0.26 + lipCatch * 0.86);
   vec3 canyonShade = mix(shadowTone, bounceTone, rimLight) + rimHighlight * 0.42;
 
   vec3 finalRockShade = mix(courtShade, canyonShade, midBlend);
