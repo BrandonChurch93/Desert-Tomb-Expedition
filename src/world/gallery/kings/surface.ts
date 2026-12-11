@@ -118,16 +118,16 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   left_4: { exposure: 0.24, enamelSaturation: 1.4, enamelGain: 0.72, enamelRoughnessCap: 0.42, contrast: 1.48, blueLift: 0.5, saturation: 1.38 },
   // quality3 trial 1: richer dark-to-bright antique gold depth on King 7 (right 1)
   right_1: { exposure: 0.86, enamelSaturation: 1.35, enamelGain: 0.82, enamelRoughnessCap: 0.42, contrast: 1.22, blueLift: 0.5, saturation: 1.15 },
-  // quality3 trial 1: deeper aged lapis-indigo robe (less neon royal blue) and richer antique-gold face/collar on King 8
+  // quality3 trial 5: cracked matte carved lapis stone robe (less glossy lacquer) and richer antique-gold face/collar on King 8
   right_3: {
-    exposure: 0.34,
-    enamelSaturation: 1.75,
-    enamelGain: 0.32,
-    enamelRoughnessCap: 0.28,
-    contrast: 1.45,
+    exposure: 0.36,
+    enamelSaturation: 1.45,
+    enamelGain: 0.44,
+    enamelRoughnessCap: 0.49,
+    contrast: 1.42,
     blueLift: 0.55,
-    blueTint: [0.35, 0.65, 1.35],
-    saturation: 1.25,
+    blueTint: [0.38, 0.68, 1.32],
+    saturation: 1.22,
   },
   // quality3 trial 1: King 5 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
   right_4: { exposure: 0.24, enamelSaturation: 1.55, enamelGain: 0.75, enamelRoughnessCap: 0.35, contrast: 1.45, blueLift: 0.7, saturation: 1.38 },

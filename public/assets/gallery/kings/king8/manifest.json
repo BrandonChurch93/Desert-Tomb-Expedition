@@ -39,8 +39,8 @@
         2048
       ],
       "colourSpace": "sRGB",
-      "bytes": 5166599,
-      "sha256": "f6780c760a457829448428069a5202e3c1aa4d7da5014223369806791b83e0aa"
+      "bytes": 5479544,
+      "sha256": "147b9295cabf6a8e85603290219e7b129a3319d53818aa998b1e416faea0b622"
     },
     {
       "path": "public/assets/gallery/kings/king8/king8_normal.png",
@@ -51,8 +51,8 @@
         2048
       ],
       "colourSpace": "linear, tangent space, +Y",
-      "bytes": 2388119,
-      "sha256": "74985a98582d52c052531b7b98bd5a1d8f34e146a8938d6694162a75645214bc"
+      "bytes": 4146941,
+      "sha256": "ac83f7fffb7f57bdd1ffbc6818ba6e9245d5e045b78f56d208c51006e953f57b"
     },
     {
       "path": "public/assets/gallery/kings/king8/king8_orm.png",
@@ -63,8 +63,8 @@
         2048
       ],
       "colourSpace": "linear: R occlusion, G roughness, B metal",
-      "bytes": 3794251,
-      "sha256": "aa5d095c317f6af96ca8216d21c943431dfcae5bac19b567958a40cc8469f01a"
+      "bytes": 3267399,
+      "sha256": "f3cae15bf059b8401d29dacc2b6510a8d388c89acdfd158e5a0444988b8a98b7"
     },
     {
       "path": "public/assets/gallery/kings/king8/king8_fires_right3.png",
