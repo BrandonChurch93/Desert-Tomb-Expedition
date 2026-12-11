@@ -295,7 +295,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             if (origPedestalMesh) {
               origPedestalMesh.visible = true;
             }
-            // Tone down flat orange brick-wallpaper walls & doorframes into weathered dusty tomb sandstone (S07)
+            // Replace clean uniform brick-wallpaper on bk_keyroom_shell with rough-hewn chipped ashlar +
+            // world-space torch soot plumes and corner/ceiling/floor grime baked into existing COLOR_0 (0 ms cost).
             const weatheredBySrc = new Map<THREE.MeshStandardMaterial, THREE.MeshStandardMaterial>();
             for (const nodeName of ['bk_keyroom_shell', 'bk_keyroom_doorframes']) {
               const node = group.getObjectByName(nodeName);
@@ -307,7 +308,14 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                   let weathered = weatheredBySrc.get(srcMat);
                   if (!weathered) {
                     weathered = srcMat.clone();
-                    weathered.color.setHex(0x766d60);
+                    if (nodeName === 'bk_keyroom_shell' && srcMat.name === 'bk_sandstone_blocks') {
+                      weathered.map = atlas.shellAshlarMap;
+                      weathered.normalMap = atlas.shellAshlarNormal;
+                      weathered.normalScale = new THREE.Vector2(0.95, 0.95);
+                      weathered.color.setHex(0xb8aea0);
+                    } else {
+                      weathered.color.setHex(0x766d60);
+                    }
                     weathered.roughness = 0.98;
                     weathered.metalness = 0.0;
                     weathered.needsUpdate = true;
@@ -315,6 +323,50 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                     clonedShellMaterials.push(weathered);
                   }
                   obj.material = weathered;
+                }
+                if (nodeName === 'bk_keyroom_shell' && obj.geometry instanceof THREE.BufferGeometry) {
+                  const pos = obj.geometry.getAttribute('position');
+                  const origCol = obj.geometry.getAttribute('color');
+                  if (pos && origCol) {
+                    const col = origCol.clone();
+                    const [xMin, , zMin] = KEYROOM_BOUNDS.min;
+                    const [xMax, , zMax] = KEYROOM_BOUNDS.max;
+                    const floorY = KEYROOM_BOUNDS.floorLevel;
+                    const ceilingY = KEYROOM_BOUNDS.fixedCeilingUnderside;
+                    for (let i = 0; i < pos.count; i++) {
+                      const vx = pos.getX(i);
+                      const vy = pos.getY(i);
+                      const vz = pos.getZ(i);
+
+                      // Vertical room corner grime & ambient occlusion
+                      const dxWall = Math.min(Math.abs(vx - xMin), Math.abs(vx - xMax));
+                      const dzWall = Math.min(Math.abs(vz - zMin), Math.abs(vz - zMax));
+                      const cornerProx = Math.max(0, 1 - dxWall / 0.85) * Math.max(0, 1 - dzWall / 0.85);
+                      const ceilProx = Math.max(0, 1 - Math.abs(vy - ceilingY) / 0.65);
+                      const floorProx = Math.max(0, 1 - Math.abs(vy - floorY) / 0.50);
+                      let shade = 1.0 - cornerProx * 0.34 - ceilProx * 0.24 - floorProx * 0.16;
+
+                      // Charcoal soot plumes rising directly above each wall torch sconce
+                      for (let t = 0; t < KEYROOM_TORCHES.length; t++) {
+                        const tf = KEYROOM_TORCHES[t].flamePos;
+                        const dy = vy - tf[1];
+                        if (dy > 0.05 && dy < 1.85) {
+                          const horizDist = Math.hypot(vx - tf[0], vz - tf[2]);
+                          const plumeW = 0.36 + dy * 0.28;
+                          if (horizDist < plumeW) {
+                            const hFalloff = 1 - horizDist / plumeW;
+                            const vRise = Math.min(1, dy / 0.32) * Math.max(0, 1 - (dy - 0.32) / 1.53);
+                            shade *= 1.0 - 0.56 * hFalloff * hFalloff * vRise;
+                          }
+                        }
+                      }
+
+                      shade = Math.max(0.32, Math.min(1.0, shade));
+                      col.setXYZ(i, origCol.getX(i) * shade, origCol.getY(i) * shade, origCol.getZ(i) * shade);
+                    }
+                    col.needsUpdate = true;
+                    obj.geometry.setAttribute('color', col);
+                  }
                 }
               });
             }
