@@ -550,12 +550,12 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Denser curling smoke wisp rising directly above the leaning flame tip inside the frame (R30 Item 2 matching T-A)
+  // Soft curling soot wisps rising directly above the leaning flame tip inside the frame (Q3 Trial 20 matching DS T1)
   const smokeTongues = [
-    createFlameEnvelope(0.048, 0.195, -0.028, 0.008, 0.7, 1.75, 22, 24, 0.56),
-    createFlameEnvelope(0.038, 0.175, 0.014, -0.006, 2.9, -1.90, 20, 22, 0.52),
+    createFlameEnvelope(0.042, 0.225, -0.026, 0.008, 0.7, 1.75, 22, 24, 0.56),
+    createFlameEnvelope(0.034, 0.205, 0.015, -0.006, 2.9, -1.90, 20, 22, 0.52),
   ];
-  for (const sg of smokeTongues) sg.translate(0, 0.058, 0);
+  for (const sg of smokeTongues) sg.translate(0, 0.062, 0);
   const smokeGeo = mergeGeometries(smokeTongues);
   const smokeShaderMat = new THREE.ShaderMaterial({
     name: 'torch_smoke_plume_shader',
@@ -592,17 +592,25 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       }
       void main() {
         float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
-        float edge = pow(smoothstep(0.20, 0.92, ndotv), 1.85);
-        vec3 p = vLocalPos * vec3(32.0, 17.0, 32.0) - vec3(0.0, uTimeS * 1.1, 0.0) + vec3(vPhase * 2.3);
-        float w1 = vnoise(p);
-        float w2 = vnoise(p * 2.3 + vec3(2.4, -1.7, 3.1));
-        float w3 = vnoise(p * 4.5 + vec3(-1.3, 2.8, -0.9));
-        float curl = pow(smoothstep(0.32, 0.78, w1 * 0.48 + w2 * 0.34 + w3 * 0.18), 1.65);
-        float fade = smoothstep(0.06, 0.22, vH) * pow(1.0 - smoothstep(0.40, 0.96, vH), 1.35);
-        float a = edge * curl * fade * 0.34;
-        if (a < 0.003) discard;
-        // Translucent dark-charcoal curling smoke wisp: visible over studio backdrop without turning cotton-white in the dark hall
-        vec3 col = mix(vec3(0.068, 0.064, 0.062), vec3(0.038, 0.040, 0.044), smoothstep(0.0, 0.78, vH));
+        float edge = pow(smoothstep(0.28, 0.96, ndotv), 2.45);
+        vec3 p = vLocalPos * vec3(38.0, 19.0, 38.0) - vec3(0.0, uTimeS * 1.15, 0.0) + vec3(vPhase * 2.3);
+        // Gentle domain-warped curl so wisps break into delicate rising soot tendrils instead of a solid puff
+        float swirlX = (vnoise(p * 0.85 + vec3(1.7, 0.4, -2.1)) - 0.5) * 1.35;
+        float swirlZ = (vnoise(p * 0.85 + vec3(-2.3, 1.1, 1.9)) - 0.5) * 1.35;
+        vec3 pw = p + vec3(swirlX, 0.0, swirlZ);
+        float w1 = vnoise(pw);
+        float w2 = vnoise(pw * 2.25 + vec3(2.4, -1.7, 3.1));
+        float w3 = vnoise(pw * 4.4 + vec3(-1.3, 2.8, -0.9));
+        float fbm = w1 * 0.44 + w2 * 0.36 + w3 * 0.20;
+        // Soft feathery wisps with delicate translucent filaments
+        float wisp = pow(smoothstep(0.36, 0.80, fbm), 1.85);
+        float fade = smoothstep(0.05, 0.24, vH) * pow(1.0 - smoothstep(0.28, 0.96, vH), 1.65);
+        float a = edge * wisp * fade * 0.24;
+        if (a < 0.002) discard;
+        // Faint warm flame under-scatter near the flame tips fading to soft dark-charcoal soot wisps above
+        float warmUnder = (1.0 - smoothstep(0.04, 0.46, vH)) * (0.55 + 0.45 * w2);
+        vec3 sootCol = mix(vec3(0.058, 0.054, 0.052), vec3(0.032, 0.034, 0.038), smoothstep(0.10, 0.82, vH));
+        vec3 col = mix(sootCol, vec3(0.145, 0.082, 0.044), warmUnder * 0.52);
         gl_FragColor = vec4(col, a);
       }
     `,

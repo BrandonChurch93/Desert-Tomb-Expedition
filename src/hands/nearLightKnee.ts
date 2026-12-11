@@ -252,11 +252,13 @@ void main() {`,
       float emberCore = pow(emberSeam, 2.4) * smoothstep(0.205, 0.275, vTorchSelfLocalPos.y);
       outgoingLight += headLinenMask * (emberSeam * 0.40 * vec3(2.35, 0.24, 0.01) + emberCore * 0.62 * vec3(2.90, 0.62, 0.05));
       // Forged black iron cage (metallic): dark charcoal body with narrow warm-flame bevel & rivet glints (no pale outer Fresnel halo)
+      float topRingDarken = mix(1.0, 0.44, smoothstep(0.245, 0.278, vTorchSelfLocalPos.y));
       float ironSpec1 = pow(max(0.0, dot(nView, normalize(vDir + lFlameV))), 32.0);
       float ironSpec2 = pow(max(0.0, dot(nView, normalize(vDir + lSideV))), 24.0);
+      outgoingLight *= mix(1.0, topRingDarken, headIronMask);
       outgoingLight += headIronMask * headFalloff * (
-        baseAlb * (0.09 * topWrap * camShade) * vec3(0.74, 0.70, 0.66) +
-        (ironSpec1 * 0.34 + ironSpec2 * 0.18) * vec3(1.0, 0.74, 0.44)
+        baseAlb * (0.06 * topWrap * camShade) * vec3(0.74, 0.70, 0.66) +
+        (ironSpec1 * 0.28 + ironSpec2 * 0.16) * vec3(1.0, 0.74, 0.44)
       );
       // Tarnished metallic antique brass collar (DS T1): deep dark-bronze cylindrical edges + crisp gleaming champagne-gold specular band
       vec3 hBrass = normalize(vDir + lFlameV);
@@ -315,6 +317,27 @@ void main() {`,
         ? uChromaKeep * mix(0.82, 1.0, smoothstep(0.04, 0.24, lum)) * mix(1.0, 0.86, smoothstep(0.28, 0.65, lum))
         : mix(mix(uChromaKeep, 1.0, collarPreserve), 0.35, ironDesat);
       outgoingLight = mix(vec3(lum), outgoingLight, cKeep);
+    }
+    if (uIsTorchRole > 0.5) {
+      // Q3 Trial 20: warm firelight rim-scatter on the upper forged-iron cage straps, rivets, and top lip right below the flame.
+      // Applied after uChromaKeep so the warm amber-orange grazing scatter stays rich while the flat iron body remains dark charcoal.
+      float upperIronMask = smoothstep(0.195, 0.268, vTorchSelfLocalPos.y) * smoothstep(0.22, 0.52, metalnessFactor);
+      if (upperIronMask > 0.001) {
+        vec3 nViewU = normalize(vNormal);
+        vec3 nWorldU = normalize(vTorchSelfWorldNormal);
+        vec3 vDirU = normalize(vViewPosition);
+        float fresU = 1.0 - max(0.0, dot(nViewU, vDirU));
+        float rimScatter = pow(fresU, 2.85);
+        float upFace = pow(max(0.0, nWorldU.y), 2.2);
+        float topLipMask = smoothstep(0.250, 0.280, vTorchSelfLocalPos.y);
+        float topLipScatter = clamp(0.28 + 0.72 * max(0.0, nWorldU.y), 0.0, 1.0);
+        float flameBevel = pow(max(0.0, dot(nViewU, normalize(vDirU + normalize(vec3(0.06, 0.90, 0.42))))), 26.0);
+        outgoingLight += upperIronMask * (
+          rimScatter * topLipScatter * 0.68 * vec3(1.48, 0.56, 0.10) +
+          topLipMask * upFace * 0.45 * vec3(1.52, 0.68, 0.16) +
+          flameBevel * 0.22 * vec3(1.46, 0.70, 0.20)
+        );
+      }
     }
     if (uIsTorchRole < 0.5) {
       // Q3 Trial 16: subtle warm firelight bounce on the inner (torch-facing) side of the right hand and pry bar in dark rooms
