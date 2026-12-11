@@ -925,7 +925,7 @@ export function buildBridgeGeometry(
     pullChainGroup.add(mesh);
   }
 
-  // 13. Ember beds (two far fire bowls + near oil basin + left wall oil gutter strip)
+  // 13. Ember beds (two far fire bowls + near oil basin; no bright glowing strip along the left pit wall ledge, matching S06)
   {
     const parts: GeometryPart[] = [];
     for (const b of [BRIDGE_SOLIDS.leftFireBowl, BRIDGE_SOLIDS.rightFireBowl]) {
@@ -942,7 +942,6 @@ export function buildBridgeGeometry(
         BRIDGE_SOLIDS.oilBasin.centre[2],
       ),
     });
-    addBox(parts, [-2.65, -3.49, -59.5], [0.1, 0.03, 10.6]);
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
