@@ -317,9 +317,6 @@ export class Engine {
   private readingTestMessages: WorldMessagePlacement[] = [];
   private readingTestCamera: { pos: Vec3; yaw: number; pitch: number } | null = null;
   private customCamera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg?: number } | null = null;
-  private deferredWarmupAreaIds: Array<Parameters<BlockoutScene['areas']['get']>[0]> = [];
-  private warmupScheduled = false;
-  private warmupTimer: ReturnType<typeof setTimeout> | null = null;
   private carriedTorchLight: THREE.PointLight | null = null;
   private carriedTorchActive = false;
   private readonly desktopEncounter = new DesktopEncounter();
@@ -408,12 +405,6 @@ export class Engine {
     const initH = fillWindow && container.clientHeight >= 16 ? container.clientHeight : this.format.height;
     this.setFormat(initW, initH, this.format.fps);
     this.reset();
-    this.deferredWarmupAreaIds = [];
-    this.warmupScheduled = false;
-    if (this.warmupTimer !== null) {
-      clearTimeout(this.warmupTimer);
-      this.warmupTimer = null;
-    }
     if (this.blockout && this.mode === 'live') {
       this.placeBlockoutCamera();
       this.camera.updateMatrixWorld(true);
@@ -421,45 +412,18 @@ export class Engine {
       const visibleAreaIds = new Set(
         (this.lastRoomVisibility?.visible ?? []).map((roomId) => CULL_ROOM_AREA_ID[roomId]),
       );
-      const detached: Array<{ areaId: Parameters<BlockoutScene['areas']['get']>[0]; group: THREE.Object3D; parent: THREE.Object3D }> = [];
+      const detached: Array<{ group: THREE.Object3D; parent: THREE.Object3D }> = [];
       for (const [areaId, area] of this.blockout.areas.entries()) {
         if (!visibleAreaIds.has(areaId) && area.group.parent) {
-          detached.push({ areaId, group: area.group, parent: area.group.parent });
+          detached.push({ group: area.group, parent: area.group.parent });
           area.group.parent.remove(area.group);
         }
       }
       r.compile(this.scene, this.camera);
-      for (const { areaId, group, parent } of detached) {
-        parent.add(group);
-        this.deferredWarmupAreaIds.push(areaId);
-      }
+      for (const { group, parent } of detached) parent.add(group);
     } else {
       r.compile(this.scene, this.camera);
     }
-  }
-
-  /** Number of detached rooms still queued for background shader warm-up after the first live frame. */
-  warmupPending(): number {
-    return this.deferredWarmupAreaIds.length;
-  }
-
-  private scheduleBackgroundWarmup(delayMs: number): void {
-    if (this.deferredWarmupAreaIds.length === 0 || !this.blockout) return;
-    this.warmupTimer = setTimeout(() => {
-      this.warmupTimer = null;
-      const areaId = this.deferredWarmupAreaIds.shift();
-      if (!areaId || !this.blockout || !this.renderer) return;
-      const area = this.blockout.areas.get(areaId);
-      if (area) {
-        const prevVisible = area.group.visible;
-        area.group.visible = true;
-        this.renderer.compile(area.group, this.camera, this.scene);
-        area.group.visible = prevVisible;
-      }
-      if (this.deferredWarmupAreaIds.length > 0) {
-        this.scheduleBackgroundWarmup(60);
-      }
-    }, delayMs);
   }
 
   reset(): void {
@@ -845,10 +809,6 @@ export class Engine {
     handsPair.root.updateMatrixWorld(true);
 
     this.renderer.render(this.scene, this.camera);
-    if (this.mode === 'live' && !this.warmupScheduled && this.deferredWarmupAreaIds.length > 0) {
-      this.warmupScheduled = true;
-      this.scheduleBackgroundWarmup(120);
-    }
     if (this.sessionPace) {
       // The middle of the eye views as they were drawn, in the world: what the wearer's eye is carried by.
       const xr: any = this.renderer.xr;
