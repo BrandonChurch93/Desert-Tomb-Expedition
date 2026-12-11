@@ -158,9 +158,9 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_tent_canvas',
     map: atlas.tentCanvas.map,
     normalMap: atlas.tentCanvas.normalMap ?? null,
-    normalScale: new THREE.Vector2(0.55, 0.55),
+    normalScale: new THREE.Vector2(0.95, 0.95),
     roughnessMap: atlas.tentCanvas.roughnessMap,
-    roughness: 0.88,
+    roughness: 0.90,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
@@ -192,22 +192,22 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
   const crateWood = new THREE.MeshStandardMaterial({
     name: 'camp_crate_wood',
     map: atlas.weatheredWood.map,
+    normalMap: atlas.weatheredWood.normalMap ?? null,
+    normalScale: new THREE.Vector2(1.1, 1.1),
     roughnessMap: atlas.weatheredWood.roughnessMap,
-    bumpMap: atlas.weatheredWood.bumpMap,
-    bumpScale: 0.035,
-    roughness: 0.86,
+    roughness: 0.88,
     metalness: 0.02,
   });
 
   const tableWood = new THREE.MeshStandardMaterial({
     name: 'camp_table_wood',
     map: atlas.weatheredWood.map,
+    normalMap: atlas.weatheredWood.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.85, 0.85),
     roughnessMap: atlas.weatheredWood.roughnessMap,
-    bumpMap: atlas.weatheredWood.bumpMap,
-    bumpScale: 0.028,
-    color: 0xd4be9c,
-    roughness: 0.82,
-    metalness: 0.03,
+    color: 0xd8c6aa,
+    roughness: 0.84,
+    metalness: 0.02,
   });
 
   const strawBed = new THREE.MeshStandardMaterial({

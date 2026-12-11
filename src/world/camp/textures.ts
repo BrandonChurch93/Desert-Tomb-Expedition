@@ -550,54 +550,111 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     5.2,
   );
 
-  // 3. Weathered cream expedition tent canvas with linen weave, soft dust weathering, and normal map
+  // 3. Dusty sun-bleached expedition tent canvas with linen weave, grime patches, and crisp drape folds (S01)
   const tentCanvas = buildPbrSet(
     size,
     size,
     3,
     3,
     (u, v, out) => {
-      const weaveU = Math.sin(u * 64 * Math.PI * 2) * 0.5 + 0.5;
-      const weaveV = Math.sin(v * 64 * Math.PI * 2) * 0.5 + 0.5;
+      const weaveU = Math.sin(u * 68 * Math.PI * 2) * 0.5 + 0.5;
+      const weaveV = Math.sin(v * 68 * Math.PI * 2) * 0.5 + 0.5;
       const weave = (weaveU + weaveV) * 0.5;
       const dirt = fbmTiled(seed, hCanvas, u, v, 6);
       const patch = fbmTiled(seed, hCanvas ^ 0x31a9, u, v, 3);
-      const hemDust = Math.max(0, (0.34 - v) / 0.34) * 0.34;
-      const seam = Math.abs(((u * 3) % 1) - 0.5) < 0.016 ? 0.16 : 0;
-      const stain = (dirt - 0.5) * 0.24 + (patch - 0.5) * 0.18 + hemDust + seam;
+      const streak = fbmTiled(seed, hCanvas ^ 0x74c3, u * 2.5, v * 0.7, 5);
+      // Organic fabric tension folds catching raking sunset light (low-frequency drape, not quilted ripples)
+      const foldWaveA = Math.sin((u * 3.0 + v * 0.8 + (patch - 0.5) * 1.3) * Math.PI * 2);
+      const foldWaveB = Math.sin((u * 5.0 - v * 1.2 + (dirt - 0.5) * 1.1) * Math.PI * 2);
+      const foldCrease = Math.pow(Math.max(0, -foldWaveA), 2.4) * 0.44 + Math.pow(Math.max(0, -foldWaveB), 2.8) * 0.22;
+      const foldRidge = Math.max(0, foldWaveA) * 0.36 + Math.max(0, foldWaveB) * 0.18;
+      const hemDust = Math.max(0, (0.42 - v) / 0.42) * 0.46;
+      const seam = Math.abs(((u * 3) % 1) - 0.5) < 0.014 ? 0.24 : 0;
+      const stain =
+        (dirt - 0.48) * 0.42 +
+        (patch - 0.48) * 0.34 +
+        (streak - 0.5) * 0.22 +
+        hemDust +
+        seam +
+        foldCrease * 0.48;
 
-      out[0] = 204 * (1 - stain * 0.52);
-      out[1] = 180 * (1 - stain * 0.6);
-      out[2] = 144 * (1 - stain * 0.72);
+      // S01 dusty sun-bleached khaki-oatmeal (neutralized blue channel so it reads dusty canvas, not bright lemon-yellow)
+      out[0] = 192 * (1 - stain * 0.44);
+      out[1] = 176 * (1 - stain * 0.48);
+      out[2] = 152 * (1 - stain * 0.52);
 
       return {
-        roughness: 0.85 + hemDust * 0.1 + weave * 0.05,
-        height: Math.max(0.05, Math.min(0.95, 0.45 + weave * 0.24 + seam * 0.25 + (dirt - 0.5) * 0.14)),
+        roughness: 0.88 + hemDust * 0.09 + weave * 0.04,
+        height: Math.max(
+          0.04,
+          Math.min(
+            0.96,
+            0.46 + foldRidge * 0.26 - foldCrease * 0.32 + weave * 0.16 + seam * 0.22 + (dirt - 0.5) * 0.14,
+          ),
+        ),
       };
     },
-    1.8,
+    3.4,
   );
 
-  // 4. Sun-dried grey-brown crate & trestle table wood planks
-  const weatheredWood = buildPbrSet(size, size, 2, 2, (u, v, out) => {
-    const plankCount = 5;
-    const plankPos = (v * plankCount) % 1;
-    const plankId = Math.floor(v * plankCount);
-    const seam = plankPos < 0.05 || plankPos > 0.95 ? 1 : 0;
-    const plankShift = toUnit(hashInts(seed, hWood, plankId, 7)) * 0.14 - 0.07;
-    const grain = fbmTiled(seed, hWood ^ (plankId * 31), u * 0.5, v * 5, 8);
-    const streak = Math.sin((v * 48 + grain * 4) * Math.PI * 2) * 0.5 + 0.5;
+  // 4. Rough-sawn sun-bleached expedition crate & trestle wood planks with grain, knots, dust, and normal map (S01)
+  const weatheredWood = buildPbrSet(
+    size,
+    size,
+    2,
+    2,
+    (u, v, out) => {
+      const plankCount = 5;
+      const plankPos = (v * plankCount) % 1;
+      const plankId = Math.floor(v * plankCount);
+      const seam = plankPos < 0.055 || plankPos > 0.945 ? 1 : 0;
+      const bevel = Math.min(plankPos, 1 - plankPos) < 0.12 ? 0.18 : 0;
+      const plankShift = toUnit(hashInts(seed, hWood, plankId, 7)) * 0.28 - 0.14;
+      const plankWarm = toUnit(hashInts(seed, hWood, plankId, 19)) * 0.14 - 0.07;
 
-    const shade = (0.82 + plankShift + streak * 0.18 + (grain - 0.5) * 0.14) * (1 - seam * 0.55);
-    out[0] = 118 * shade;
-    out[1] = 94 * shade;
-    out[2] = 68 * shade;
+      const grain = fbmTiled(seed, hWood ^ (plankId * 31), u * 0.65, v * 5.5, 8);
+      const fineFiber = tiledNoise2D(seed, hWood ^ (plankId * 53 + 11), u * 1.5, v * 14, 16);
+      const streak = Math.sin((v * 54 + grain * 5.5) * Math.PI * 2) * 0.5 + 0.5;
+      // Occasional dark wood knot and dry hairline split
+      const knotField = tiledNoise2D(seed, hWood ^ (plankId * 97), u * 3.0, v * 2.0, 6);
+      const knot = knotField > 0.86 ? (knotField - 0.86) / 0.14 : 0;
+      const splitField = tiledNoise2D(seed, hWood ^ 0x62a1, u * 0.8, v * 10, 12);
+      const split = splitField > 0.91 ? (splitField - 0.91) / 0.09 : 0;
+      // Dusty sun-bleached patina settling in grain & board edges
+      const dustPatch = fbmTiled(seed, hWood ^ 0x41d5, u, v, 5);
+      const dust = Math.max(0, dustPatch - 0.52) * 0.65 + (bevel > 0 ? 0.12 : 0);
 
-    return {
-      roughness: 0.8 + (1 - streak) * 0.12,
-      height: seam ? 0.12 : 0.42 + streak * 0.32 + (grain - 0.5) * 0.16,
-    };
-  });
+      const shade =
+        (0.76 + plankShift + streak * 0.22 + (grain - 0.5) * 0.24 + (fineFiber - 0.5) * 0.16) *
+        (1 - seam * 0.68 - bevel * 0.35 - knot * 0.42 - split * 0.45);
+      const rBase = 156 + plankWarm * 36;
+      const gBase = 130 + plankWarm * 26;
+      const bBase = 102 + plankWarm * 16;
+      out[0] = rBase * shade + dust * 62;
+      out[1] = gBase * shade + dust * 54;
+      out[2] = bBase * shade + dust * 42;
+
+      return {
+        roughness: 0.84 + (1 - streak) * 0.1 + dust * 0.06,
+        height: seam
+          ? 0.06
+          : Math.max(
+              0.08,
+              Math.min(
+                0.96,
+                0.44 +
+                  streak * 0.24 +
+                  (grain - 0.5) * 0.22 +
+                  (fineFiber - 0.5) * 0.14 -
+                  bevel * 0.25 -
+                  knot * 0.28 -
+                  split * 0.34,
+              ),
+            ),
+      };
+    },
+    3.8,
+  );
 
   // 5. Deeply textured golden-ochre fibrous straw bedding with crisp dark shadow crevices
   const strawBed = buildPbrSet(
