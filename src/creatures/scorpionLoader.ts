@@ -210,22 +210,39 @@ export function makeScorpionChitin(
     const clawMicroRough = claw ? `
       float _clawCamDist = vScorpCamDist;
       float clawGrain = 0.0;
+      float clawKeel = 0.0;
+      float clawPit = 0.0;
+      float clawTooth = 0.0;
       float clawNear = 0.0;
       float _cw1 = 0.0;
       float _cw2 = 0.0;
       float _cw3 = 0.0;
       {
-        // Fast zero-trig 3D fine hammered obsidian chitin grain (reused for roughness, micro-bump & specular breakup)
-        vec3 cp = vClawObjPos * 20.0;
-        _cw1 = abs(fract(dot(cp, vec3(1.00, 0.63, -0.41))) - 0.5) * 4.0 - 1.0;
-        _cw2 = abs(fract(dot(cp, vec3(-0.47, 0.93, 0.71)) + _cw1 * 0.11) - 0.5) * 4.0 - 1.0;
-        _cw3 = abs(fract(dot(cp, vec3(1.37, -1.19, 1.83)) - _cw2 * 0.09) - 0.5) * 4.0 - 1.0;
-        clawGrain = (_cw1 * 0.36 + _cw2 * 0.34 + _cw3 * 0.30);
-        clawNear = 1.0 - smoothstep(0.55, 2.20, _clawCamDist);
-        // Fine satin-obsidian roughness granulation keeps close-up reflections smooth without patchy blotches
-        float ridgeMask = smoothstep(-0.24, 0.54, clawGrain);
-        float targetRough = mix(0.66, 0.38, ridgeMask);
-        roughnessFactor = clamp(mix(roughnessFactor, targetRough, clawNear * 0.72) - clawGrain * 0.05, 0.28, 0.86);
+        // Fast zero-trig domain-warped organic chitin pit granulation & anatomical longitudinal carinae keels
+        vec3 warp = abs(fract(vClawObjPos * 6.7 + vec3(0.19, 0.53, 0.81)) - 0.5) * 0.42;
+        vec3 cp = vClawObjPos + warp * 0.12;
+        _cw1 = abs(fract(dot(cp * 31.0, vec3(1.00, 0.67, -0.43))) - 0.5) * 4.0 - 1.0;
+        _cw2 = abs(fract(dot(cp * 43.0, vec3(-0.51, 0.91, 0.69)) + _cw1 * 0.19) - 0.5) * 4.0 - 1.0;
+        _cw3 = abs(fract(dot(cp * 59.0, vec3(0.79, -0.61, 0.87)) - _cw2 * 0.17) - 0.5) * 4.0 - 1.0;
+        clawGrain = (_cw1 * 0.38 + _cw2 * 0.34 + _cw3 * 0.28);
+        clawNear = 1.0 - smoothstep(0.55, 2.25, _clawCamDist);
+        // Two distinct anatomical longitudinal chitin keels (dorsal & outer carinae) along the palm
+        float dk1 = vClawObjPos.y - 0.14 + _cw1 * 0.008;
+        float dk2 = abs(vClawObjPos.z) - 0.15 + _cw2 * 0.008;
+        float k1 = max(0.0, 1.0 - dk1 * dk1 * 210.0);
+        float k2 = max(0.0, 1.0 - dk2 * dk2 * 210.0);
+        float palmSpan = smoothstep(0.08, 0.24, vClawObjPos.x) * smoothstep(0.90, 0.66, vClawObjPos.x);
+        clawKeel = clamp(k1 * k1 + k2 * k2, 0.0, 1.0) * palmSpan;
+        // Crisp fine recessed chitin pits vs raised glossy bead crests
+        clawPit = smoothstep(-0.14, -0.66, clawGrain);
+        // Serrated inner biting denticles along distal pincer blades
+        float toothWave = 1.0 - abs(fract(vClawObjPos.x * 22.0) - 0.5) * 2.0;
+        float biteZone = smoothstep(0.54, 0.72, vClawObjPos.x) * (1.0 - smoothstep(0.08, 0.24, abs(vClawObjPos.y + 0.02)));
+        clawTooth = toothWave * toothWave * biteZone;
+        float ridgeMask = smoothstep(-0.18, 0.54, clawGrain);
+        float targetRough = mix(0.72, 0.28, ridgeMask);
+        targetRough = clamp(targetRough + clawPit * 0.14 - clawKeel * 0.18 - clawTooth * 0.14, 0.20, 0.88);
+        roughnessFactor = clamp(mix(roughnessFactor, targetRough, clawNear * 0.78) - clawKeel * 0.12, 0.20, 0.88);
       }` : telson ? `
       float telsonNeedle = smoothstep(0.34, 0.56, vTelsonObjPos.y);
       float telsonTip = smoothstep(0.56, 0.78, vTelsonObjPos.y);
@@ -278,9 +295,9 @@ export function makeScorpionChitin(
           float nearBlend = smoothstep(0.65, 2.15, _clawCamDist);
           mapN.xy *= normalScale * mix(0.16, 1.0, nearBlend);
           normal = normalize( tbn * mapN );
-          // Reuse zero-trig 3D hammered obsidian chitin micro-bump (zero sin/cos, zero cross products)
-          float microAmp = mix(0.20, 0.10, nearBlend);
-          vec3 bumpVec = vec3(_cw1 * 0.55 + _cw3 * 0.45, (_cw2 - _cw1) * 0.32, _cw2 * 0.55 - _cw3 * 0.45);
+          // Reuse zero-trig 3D hammered obsidian chitin micro-bump + longitudinal keel ridge relief (zero sin/cos)
+          float microAmp = mix(0.24, 0.12, nearBlend);
+          vec3 bumpVec = vec3(_cw1 * 0.55 + _cw3 * 0.45, (_cw2 - _cw1) * 0.36 + (clawKeel - 0.25) * 0.65, _cw2 * 0.55 - _cw3 * 0.45 + clawTooth * 0.42);
           bumpVec -= normal * dot(bumpVec, normal);
           normal = normalize(normal + bumpVec * microAmp);
         }
@@ -318,10 +335,10 @@ export function makeScorpionChitin(
         ? 'reflectedLight.indirectSpecular * vec3(1.10, 0.88, 0.62) * (1.15 + 0.65 * glossMask + 0.85 * telsonNeedle)'
         : 'reflectedLight.indirectSpecular * (1.20 + 0.50 * glossMask)';
     const clawGrainMod = claw ? `
-        // Smooth close-range satin-obsidian reflection & desaturate over-warm orange torch blotches
-        float ridgeGlint = smoothstep(-0.28, 0.58, clawGrain);
-        diffPart *= mix(1.0, 0.88 + 0.12 * ridgeGlint, clawNear * 0.65);
-        specPart *= mix(1.0, mix(0.68, 1.12, ridgeGlint), clawNear * 0.82);
+        // Crisp chitin keels, dark recessed pit granulation & serrated inner pincer denticles without orange blotches
+        float ridgeGlint = smoothstep(-0.22, 0.54, clawGrain);
+        diffPart *= mix(1.0, (0.86 + 0.14 * ridgeGlint) * (1.0 - clawPit * 0.28) + clawKeel * 0.10 + clawTooth * 0.14, clawNear * 0.78);
+        specPart *= mix(1.0, mix(0.56, 1.24, ridgeGlint) * (1.0 - clawPit * 0.42) + clawKeel * 0.55 + clawTooth * 0.48, clawNear * 0.88);
         float specLumClaw = dot(specPart, vec3(0.2126, 0.7152, 0.0722));
         specPart = mix(specPart, vec3(specLumClaw) * vec3(1.02, 0.94, 0.84), clawNear * 0.64);` : telson ? `
         // Wet obsidian-amber venom sheen: deep jet-obsidian vesicle with rich dark-amber lacquer sheen at the barb junction and curved aculeus needle
@@ -394,7 +411,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v16'
+    ? 'scorpion-claw-wear-v18'
     : telson
       ? 'scorpion-telson-venom-v4'
       : leg
