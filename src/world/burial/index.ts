@@ -115,6 +115,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   let trenchFire: BurialTrenchFireRig | null = null;
   let disposed = false;
   const tmpMatrix = new THREE.Matrix4();
+  const vesselFireLitUniform = { value: 0 };
 
   const applyFireState = (t: number): void => {
     // once the built chamber stands, its own trench fire and haze take the place of the staging's cones and sheets
@@ -143,6 +144,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     builtChamber?.setFiresLit(isFiresLit, meanFlicker);
     trenchFire?.setLit(isFiresLit, meanFlicker);
     trenchFire?.update(t);
+    vesselFireLitUniform.value = isFiresLit ? meanFlicker : 0;
 
     if (!isFiresLit) return;
 
@@ -200,7 +202,9 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     if (!propsGroup) return;
     const fl = propsGroup.getObjectByName('burial_dais_fl_canopic_jar');
     const fr = propsGroup.getObjectByName('burial_dais_fr_canopic_jar');
-    if (!fl && !fr) return;
+    const bl = propsGroup.getObjectByName('burial_dais_bl_offering_bowl');
+    const br = propsGroup.getObjectByName('burial_dais_br_urn_terracotta');
+    if (!fl && !fr && !bl && !br) return;
     canopicJarsRefined = true;
     const applyAlabasterShader = (mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
       const cloned = mat.clone();
@@ -229,6 +233,28 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
       refinedPropMats.push(cloned);
       return cloned;
     };
+    const applyVesselFireRimShader = (mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
+      const cloned = mat.clone();
+      cloned.customProgramCacheKey = () => 'burial.dais.vesselFireRim.v1';
+      cloned.onBeforeCompile = (shader) => {
+        shader.uniforms.uBurialVesselFireLit = vesselFireLitUniform;
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform float uBurialVesselFireLit;')
+          .replace(
+            '#include <lights_fragment_end>',
+            `#include <lights_fragment_end>
+            if ( uBurialVesselFireLit > 0.001 ) {
+              // Crisp warm rear-trough firelight Fresnel rim wrap modulated by vessel albedo (zero when fires are out)
+              float _vf1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+              float _vRim = _vf1 * _vf1 * _vf1;
+              reflectedLight.indirectDiffuse += ( vec3( 0.42, 0.16, 0.030 ) * _vRim * ( 0.25 + 1.35 * diffuseColor.rgb )
+                + vec3( 0.045, 0.018, 0.005 ) * diffuseColor.rgb ) * uBurialVesselFireLit;
+            }`,
+          );
+      };
+      refinedPropMats.push(cloned);
+      return cloned;
+    };
     for (const jar of [fl, fr]) {
       if (!jar) continue;
       jar.traverse((node) => {
@@ -240,6 +266,20 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
           );
         } else if (mesh.material instanceof THREE.MeshStandardMaterial) {
           mesh.material = applyAlabasterShader(mesh.material);
+        }
+      });
+    }
+    for (const vessel of [bl, br]) {
+      if (!vessel) continue;
+      vessel.traverse((node) => {
+        const mesh = node as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        if (Array.isArray(mesh.material)) {
+          mesh.material = mesh.material.map((m) =>
+            m instanceof THREE.MeshStandardMaterial ? applyVesselFireRimShader(m) : m,
+          );
+        } else if (mesh.material instanceof THREE.MeshStandardMaterial) {
+          mesh.material = applyVesselFireRimShader(mesh.material);
         }
       });
     }
