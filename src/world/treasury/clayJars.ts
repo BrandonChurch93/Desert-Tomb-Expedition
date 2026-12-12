@@ -590,7 +590,7 @@ export function createClayJarMaterials(textures: {
 } {
   const clayMaterial = new THREE.MeshStandardMaterial({
     name: 'treasury_clay_amphora',
-    color: 0xffffff,
+    color: 0xf4dac0,
     map: textures.clay.map,
     roughnessMap: textures.clay.roughnessMap,
     bumpMap: textures.clay.bumpMap,
@@ -602,7 +602,7 @@ export function createClayJarMaterials(textures: {
 
   const clothMaterial = new THREE.MeshStandardMaterial({
     name: 'treasury_linen_cloth',
-    color: 0xffffff,
+    color: 0xecd4b2,
     map: textures.linen.map,
     roughnessMap: textures.linen.roughnessMap,
     bumpMap: textures.linen.bumpMap,
