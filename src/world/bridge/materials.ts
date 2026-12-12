@@ -495,11 +495,12 @@ float bDeckNoise(vec2 p) {
   float bGoldUpperFade = smoothstep(0.95, 2.05, vBridgeGoldWorldPos.y) * bGoldIsPillar;
   float bPillarAO = 0.0;
   float bPillarPatina = 0.0;
+  float bPillarFireRib = 0.0;
   if (bGoldIsPillar > 0.01) {
     vec3 bGoldN = normalize(vBridgeGoldWorldNormal);
     // Cylindrical edge darkening weighted toward the outer wall-facing flank so the gilded column drums read round and sculptural (matching S06)
-    float bOuterSide = smoothstep(-0.25, 0.85, bGoldN.x * sign(vBridgeGoldWorldPos.x));
-    float bCylEdge = smoothstep(0.24, 0.92, abs(bGoldN.x)) * (0.68 + 0.42 * bOuterSide);
+    float bOuterSide = smoothstep(-0.22, 0.78, bGoldN.x * sign(vBridgeGoldWorldPos.x));
+    float bCylEdge = clamp(smoothstep(0.16, 0.88, abs(bGoldN.x)) * (0.62 + 0.56 * bOuterSide), 0.0, 1.0);
     // Hand-hammered gold-leaf mottling + vertical tarnish streaks + subtle foil-sheet seam lines
     float bMottle1 = 0.5 + 0.5 * sin(vBridgeGoldWorldPos.x * 16.5 + vBridgeGoldWorldPos.y * 9.2 + vBridgeGoldWorldPos.z * 11.3);
     float bMottle2 = 0.5 + 0.5 * cos(vBridgeGoldWorldPos.x * 29.0 - vBridgeGoldWorldPos.y * 17.5 + vBridgeGoldWorldPos.z * 21.0);
@@ -507,7 +508,7 @@ float bDeckNoise(vec2 p) {
     float bFoilSeam = 1.0 - smoothstep(0.0, 0.055, abs(fract((vBridgeGoldWorldPos.y + 3.5) * 2.85) - 0.5));
     bPillarPatina = clamp((bMottle1 * 0.45 + bMottle2 * 0.30 + bStreak * 0.25) * (0.65 + 0.35 * bCylEdge), 0.0, 1.0) * bGoldIsPillar;
     float bGoldCrevice = clamp(
-      (bGoldUpperCollar * 0.78 + bGoldLowerCollar * 0.72 + bGoldPlinthJoint * 0.56 + bGoldBaseDust * 0.54 + bFoilSeam * 0.24) * bGoldIsPillar,
+      (bGoldUpperCollar * 0.84 + bGoldLowerCollar * 0.78 + bGoldPlinthJoint * 0.62 + bGoldBaseDust * 0.54 + bFoilSeam * 0.24) * bGoldIsPillar,
       0.0,
       1.0
     );
@@ -517,12 +518,16 @@ float bDeckNoise(vec2 p) {
     float bColSeamV = (1.0 - smoothstep(0.0, 0.048, abs(fract(bColAngle * 1.273) - 0.5) * 2.0)) * bGoldIsPillar;
     float bColLeafRand = fract(sin(floor((vBridgeGoldWorldPos.y + 3.5) * 1.95) * 78.233 + floor(bColAngle * 1.273) * 12.9898) * 43758.5453);
     float bColSeam = clamp(bColSeamH * 0.68 + bColSeamV * 0.45, 0.0, 1.0);
-    bPillarAO = clamp((bGoldCrevice * 0.74 + bCylEdge * 0.54 + bPillarPatina * 0.18 + bColSeam * 0.20) * bGoldIsPillar, 0.0, 0.86);
-    // Shift from pale uniform lemon-gold to deeper burnished Egyptian antique gold with bronze flank depth & sheet-to-sheet tone shift
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.48, 0.29, 0.09), (bCylEdge * 0.46 + bPillarPatina * 0.26) * bGoldIsPillar);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.68, 0.52, 0.26), bGoldBaseDust * 0.16 * bGoldIsPillar);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.54, 0.38, 0.17), bGoldUpperFade * 0.52);
-    diffuseColor.rgb *= (0.92 + 0.16 * bColLeafRand) * (1.0 - bColSeam * 0.26) * (1.0 - bGoldCrevice * 0.38) * (1.0 - bCylEdge * 0.28 * bGoldIsPillar) * (1.0 - bGoldUpperFade * 0.60);
+    bPillarAO = clamp((bGoldCrevice * 0.78 + bCylEdge * 0.64 + bPillarPatina * 0.18 + bColSeam * 0.22) * bGoldIsPillar, 0.0, 0.90);
+    // Warm vertical molten-gold specular rib along the inner/front fire-lit cylinder curve
+    float bInnerCurve = smoothstep(-0.10, 0.65, -bGoldN.x * sign(vBridgeGoldWorldPos.x)) * smoothstep(0.20, 0.92, bGoldN.z);
+    bPillarFireRib = bInnerCurve * (1.0 - bGoldCrevice * 0.78) * (1.0 - bGoldUpperFade * 0.85) * (0.72 + 0.28 * bColLeafRand) * bGoldIsPillar;
+    // Shift from pale lemon-brass to rich burnished Egyptian antique gold with deep bronze flank roll-off
+    diffuseColor.rgb *= vec3(1.03, 0.93, 0.76);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.24, 0.07), (bCylEdge * 0.56 + bPillarPatina * 0.28) * bGoldIsPillar);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.64, 0.47, 0.22), bGoldBaseDust * 0.16 * bGoldIsPillar);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.34, 0.15), bGoldUpperFade * 0.56);
+    diffuseColor.rgb *= (0.91 + 0.18 * bColLeafRand) * (1.0 - bColSeam * 0.28) * (1.0 - bGoldCrevice * 0.42) * (1.0 - bCylEdge * 0.34 * bGoldIsPillar) * (1.0 - bGoldUpperFade * 0.62);
   }
   float bPortalAO = 0.0;
   float bSunCrownHighlight = 0.0;
@@ -622,27 +627,30 @@ float bDeckNoise(vec2 p) {
   }
   if (bSunCrownHighlight > 0.001) {
     totalEmissiveRadiance += vec3(0.24, 0.175, 0.056) * bSunCrownHighlight * (1.0 - bPortalAO * 0.75);
+  }
+  if (bPillarFireRib > 0.001) {
+    totalEmissiveRadiance += vec3(0.22, 0.135, 0.032) * bPillarFireRib * (1.0 - bPillarAO * 0.75);
   }`,
       )
       .replace(
         '#include <aomap_fragment>',
         `#include <aomap_fragment>
-  float bCombinedGoldAO = max(bPortalAO, bPillarAO * 0.62);
+  float bCombinedGoldAO = max(bPortalAO, bPillarAO * 0.72);
   if (bCombinedGoldAO > 0.001) {
-    float bGoldIndirect = mix(1.0, 0.20, bCombinedGoldAO);
+    float bGoldIndirect = mix(1.0, 0.18, bCombinedGoldAO);
     reflectedLight.indirectDiffuse *= bGoldIndirect;
     reflectedLight.indirectSpecular *= bGoldIndirect;
     if (bPortalAO > 0.001) {
       reflectedLight.directDiffuse *= mix(1.0, 0.30, bPortalAO);
       reflectedLight.directSpecular *= mix(1.0, 0.42, bPortalAO);
     } else if (bPillarAO > 0.001) {
-      reflectedLight.directDiffuse *= mix(1.0, 0.56, bPillarAO);
-      reflectedLight.directSpecular *= mix(1.0, 0.68, bPillarAO);
+      reflectedLight.directDiffuse *= mix(1.0, 0.36, bPillarAO);
+      reflectedLight.directSpecular *= mix(1.0, 0.48, bPillarAO);
     }
   }`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v19';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v20';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
