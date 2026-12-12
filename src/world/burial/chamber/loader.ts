@@ -844,7 +844,7 @@ varying vec3 vDiskWorldNormal;`,
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
           if ( uDiskFireLit > 0.001 ) {
-            // Upward brazier & perimeter firelight catch across the hammered-gold convex boss, bezel rings, and 28 radiating rays (S10, zero when unlit, T94)
+            // Upward brazier & perimeter firelight catch across the hammered-gold convex boss, bezel rings, and 28 radiating rays (S10, zero when unlit, T94/T102)
             vec2 _sdRel = vec2( vDiskWorldPos.z + 110.65, vDiskWorldPos.y + 1.68 );
             float _sdR = length( _sdRel );
             float _sdDown = clamp( -vDiskWorldNormal.y * 0.85 + 0.35, 0.0, 1.0 );
@@ -855,13 +855,19 @@ varying vec3 vDiskWorldNormal;`,
             float _sdBezel = exp( -pow( ( _sdR - 0.245 ) / 0.036, 2.0 ) );
             float _sdRays = smoothstep( 0.25, 0.33, _sdR ) * smoothstep( 0.72, 0.29, _sdR );
             float _sdLowBias = 0.52 + 0.48 * clamp( ( -1.45 - vDiskWorldPos.y ) * 1.15, 0.0, 1.0 );
+            // Broad warm hammered-gold firelight pool reflecting off the lower convex boss curve (S10, T102)
+            float _sdPool = _sdDome * exp( -pow( length( ( _sdRel - vec2( 0.0, -0.095 ) ) / vec2( 0.165, 0.135 ) ), 2.0 ) );
+            vec2 _sdDimpleW = abs( fract( _sdRel * 29.0 + vec2( _sdRel.y * 13.0, -_sdRel.x * 11.0 ) ) * 2.0 - 1.0 );
+            float _sdHammer = 0.80 + 0.40 * ( _sdDimpleW.x * 0.52 + _sdDimpleW.y * 0.48 );
             float _sdCatch = ( _sdDome * ( 0.42 + 0.58 * _sdDown ) + _sdBezel * 0.95 + _sdRays * ( 0.48 + 0.52 * _sdDown ) ) * _sdSouth * _sdLowBias;
-            reflectedLight.indirectSpecular += vec3( 0.28, 0.175, 0.048 ) * _sdCatch * ( 0.45 + 0.75 * _sdFres ) * uDiskFireLit;
-            reflectedLight.indirectDiffuse += vec3( 0.042, 0.024, 0.006 ) * _sdCatch * uDiskFireLit;
+            reflectedLight.indirectSpecular += ( vec3( 0.28, 0.175, 0.048 ) * _sdCatch * ( 0.45 + 0.75 * _sdFres )
+              + vec3( 0.25, 0.128, 0.022 ) * _sdPool * _sdHammer ) * uDiskFireLit;
+            reflectedLight.indirectDiffuse += ( vec3( 0.042, 0.024, 0.006 ) * _sdCatch
+              + vec3( 0.046, 0.021, 0.004 ) * _sdPool * _sdHammer ) * uDiskFireLit;
           }`,
         );
     };
-    diskMat.customProgramCacheKey = () => 'burial.chamber.sideSunDisk.v1';
+    diskMat.customProgramCacheKey = () => 'burial.chamber.sideSunDisk.v2';
     disposables.push(diskMat);
 
     const domeTemplate = new THREE.SphereGeometry(0.24, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5);
