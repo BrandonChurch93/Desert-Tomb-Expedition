@@ -2110,12 +2110,13 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
     const skewZ = rockStream.range(-0.22, 0.22);
     const [sx, sy, sz] = rock.size;
 
-    // Four true planar sandstone cleavage & fracture half-spaces for crisp angular rock facets
+    // Five true planar sandstone cleavage & fracture half-spaces for crisp angular talus rock facets
     const planes = [
-      { n: new THREE.Vector3(Math.cos(pA), 0.34, Math.sin(pA)).normalize(), d: 0.32 },
-      { n: new THREE.Vector3(Math.cos(pB), -0.14, Math.sin(pB)).normalize(), d: 0.34 },
-      { n: new THREE.Vector3(Math.cos(pC), 0.72, Math.sin(pC)).normalize(), d: 0.30 },
-      { n: new THREE.Vector3(-Math.sin(pA + 1.05), 0.22, Math.cos(pB - 0.85)).normalize(), d: 0.33 },
+      { n: new THREE.Vector3(Math.cos(pA), 0.36, Math.sin(pA)).normalize(), d: 0.29 },
+      { n: new THREE.Vector3(Math.cos(pB), -0.10, Math.sin(pB)).normalize(), d: 0.31 },
+      { n: new THREE.Vector3(Math.cos(pC), 0.78, Math.sin(pC)).normalize(), d: 0.26 },
+      { n: new THREE.Vector3(-Math.sin(pA + 1.05), 0.24, Math.cos(pB - 0.85)).normalize(), d: 0.30 },
+      { n: new THREE.Vector3(Math.cos(pB + 2.1), 0.08, Math.sin(pC - 1.4)).normalize(), d: 0.32 },
     ];
 
     const uvs = new Float32Array(pos.count * 2);
@@ -2131,8 +2132,8 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
         Math.sin(nx * 2.8 + pA) * Math.cos(nz * 2.5 - pB) * 0.085 +
         Math.sin(nz * 3.6 - nx * 2.3 + pC) * 0.05;
       const strataStep =
-        Math.tanh(Math.sin(ny * 9.2 + pA) * 2.6) * 0.068 +
-        Math.tanh(Math.sin(ny * 18.0 + nx * 2.4 + pC) * 2.1) * 0.028;
+        Math.tanh(Math.sin(ny * 10.4 + pA) * 3.1) * 0.075 +
+        Math.tanh(Math.sin(ny * 19.5 + nx * 2.4 + pC) * 2.4) * 0.032;
       const crag = Math.sin(nx * 5.0 + nz * 4.5 + pB) * Math.cos(ny * 5.6 - nx * 3.5 + pC) * 0.055;
       // Gently flare the lower skirt so every boulder seats heavily into the canyon sand
       const baseFlare = ny < -0.15 ? (-0.15 - ny) * 0.16 : 0;
@@ -2145,7 +2146,7 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
       for (const pl of planes) {
         const over = px * pl.n.x + py * pl.n.y + pz * pl.n.z - pl.d;
         if (over > 0) {
-          const cut = over * 0.84;
+          const cut = over * 0.96;
           px -= pl.n.x * cut;
           py -= pl.n.y * cut;
           pz -= pl.n.z * cut;
@@ -2186,7 +2187,7 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
     const fPos = g.attributes.position as THREE.BufferAttribute;
     const fNorm = g.attributes.normal as THREE.BufferAttribute;
     const fCols = new Float32Array(fPos.count * 3);
-    const sunDir = new THREE.Vector3(0.45, 0.72, -0.52).normalize();
+    const sunDir = new THREE.Vector3(-0.46, 0.78, -0.42).normalize();
 
     for (let i = 0; i < fPos.count; i++) {
       const vx = fPos.getX(i);
@@ -2197,31 +2198,32 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
       const fnz = fNorm.getZ(i);
 
       const sunDot = Math.max(0, fnx * sunDir.x + fny * sunDir.y + fnz * sunDir.z);
-      const rimDot = Math.max(0, fny * 0.62 - fnz * 0.58 + fnx * 0.25);
+      const rimDot = Math.max(0, fny * 0.68 - fnz * 0.56 - fnx * 0.22);
       // Deeper contact-shadow AO right where the boulder meets the drifted sand skirt
       const baseT = Math.max(0, Math.min(1, (-vy / Math.max(0.08, sy) - 0.02) / 0.40));
-      const baseAO = 1.0 - baseT * 0.72;
+      const baseAO = 1.0 - baseT * 0.76;
       // Stepped sedimentary strata ridges & fracture grooves matching the canyon walls
-      const bedStep = Math.tanh(Math.sin(vy * 22.0 + pA + vx * 1.4) * 2.2);
-      const fractureNotch = Math.sin(vx * 7.8 - vz * 6.4 + pB) * 0.06;
-      const strataBand = 0.84 + 0.17 * bedStep + fractureNotch;
+      const bedStep = Math.tanh(Math.sin(vy * 24.0 + pA + vx * 1.4) * 2.8);
+      const fractureNotch = Math.sin(vx * 8.4 - vz * 6.8 + pB) * 0.08;
+      const strataBand = 0.80 + 0.22 * bedStep + fractureNotch;
       // Crisp cleaved shoulder catchlight where upper horizontal cap meets steep fracture faces
-      const ridgeCatch = fny > 0.36 && fny < 0.84 ? (1.0 - Math.abs(fny - 0.60) / 0.24) * 0.18 : 0;
+      const ridgeCatch = fny > 0.34 && fny < 0.86 ? (1.0 - Math.abs(fny - 0.60) / 0.26) * 0.28 : 0;
 
       if (isSilhouetted) {
         // Deep canyon-shadow silhouetted sandstone boulder: rich dark umber flanks + crisp narrow bounced-light crown bevel
-        const lit = Math.pow(sunDot, 2.35) * 0.48 + Math.pow(rimDot, 2.10) * 0.24 + ridgeCatch;
-        const shade = (0.19 + lit) * baseAO * strataBand;
-        const rimWarm = Math.min(1, lit * 1.05);
-        fCols[i * 3] = shade * (0.94 + rimWarm * 0.30);
-        fCols[i * 3 + 1] = shade * (0.74 + rimWarm * 0.20);
-        fCols[i * 3 + 2] = shade * (0.62 + rimWarm * 0.10);
+        const lit = Math.pow(sunDot, 2.05) * 0.62 + Math.pow(rimDot, 1.95) * 0.34 + ridgeCatch * 1.15;
+        const shade = (0.16 + lit) * baseAO * strataBand;
+        const rimWarm = Math.min(1, lit * 1.15);
+        fCols[i * 3] = shade * (0.96 + rimWarm * 0.44);
+        fCols[i * 3 + 1] = shade * (0.72 + rimWarm * 0.28);
+        fCols[i * 3 + 2] = shade * (0.56 + rimWarm * 0.14);
       } else {
-        // Sunlit warm golden-ochre cleaved desert sandstone boulder at the shadow boundary
-        const lit = Math.pow(sunDot, 1.35) * 0.94 + Math.pow(rimDot, 1.50) * 0.26 + ridgeCatch * 1.20;
-        const rRock = (0.86 + lit * 0.94) * baseAO * strataBand;
-        const gRock = (0.68 + lit * 0.72) * baseAO * strataBand;
-        const bRock = (0.50 + lit * 0.45) * baseAO * strataBand;
+        // Sunlit warm golden-ochre cleaved desert sandstone boulder at the shadow boundary (compensating for outer canyon shade)
+        const sunPlane = Math.max(0, Math.min(1, (sunDot - 0.24) / 0.42));
+        const lit = sunPlane * sunPlane * 1.65 + Math.pow(rimDot, 1.45) * 0.42 + ridgeCatch * 1.45;
+        const rRock = (0.76 + lit * 1.38) * baseAO * strataBand;
+        const gRock = (0.54 + lit * 1.04) * baseAO * strataBand;
+        const bRock = (0.36 + lit * 0.62) * baseAO * strataBand;
         fCols[i * 3] = rRock;
         fCols[i * 3 + 1] = gRock;
         fCols[i * 3 + 2] = bRock;
