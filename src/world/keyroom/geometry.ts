@@ -1022,20 +1022,26 @@ export function buildKeyroomGeometry(
     },
   ];
   const spikeGeo = mergeGeometryParts(spikeUnitParts);
-  // Bake vertical patina gradient: dark socketed bronze collar -> cool dusty verdigris shaft -> burnished bronze tip (S07)
+  // Bake vertical patina gradient + subtle verdigris/bronze flutes: dark bronze collar with bright bevel lip -> chalky verdigris-streaked shaft -> burnished bronze tip (S07)
   {
     const sPos = spikeGeo.attributes.position as THREE.BufferAttribute;
     const sCol = new Float32Array(sPos.count * 3);
     for (let i = 0; i < sPos.count; i++) {
+      const sx = sPos.getX(i);
       const sy = sPos.getY(i); // 0 (collar top) down to -1.0 (tip)
+      const sz = sPos.getZ(i);
       const t = Math.max(0, Math.min(1, -sy));
-      const collarAO = Math.pow(Math.max(0, 1 - t / 0.13), 1.6) * 0.45;
-      const tipBlend = Math.pow(Math.max(0, (t - 0.56) / 0.44), 1.3);
-      // Cool dusty turquoise-verdigris oxidized patina on upper/mid shaft, warming to antique burnished bronze at tips
-      const shade = 1.0 - collarAO;
-      const r = shade * (0.74 + tipBlend * 0.34);
-      const g = shade * (0.94 + tipBlend * 0.02);
-      const b = shade * (1.06 - tipBlend * 0.24);
+      const ang = Math.atan2(sz, sx);
+      const collarAO = Math.pow(Math.max(0, 1 - t / 0.11), 1.6) * 0.44;
+      const collarLip = Math.exp(-Math.pow((t - 0.085) / 0.025, 2)) * 0.16;
+      const tipBlend = Math.pow(Math.max(0, (t - 0.54) / 0.46), 1.25);
+      // Deterministic longitudinal patina streaking: chalky turquoise-verdigris vs rubbed antique bronze flutes
+      const patinaStreak = 0.5 + 0.5 * Math.sin(ang * 3.0 + t * 5.2) * Math.cos(ang * 2.0 - t * 3.1);
+      const verdigrisBand = (1 - tipBlend) * Math.max(0, Math.min(1, (t - 0.10) / 0.25)) * patinaStreak;
+      const shade = 1.0 - collarAO + collarLip;
+      const r = shade * (0.70 - verdigrisBand * 0.10 + tipBlend * 0.38 + collarLip * 0.45);
+      const g = shade * (0.94 + verdigrisBand * 0.14 + tipBlend * 0.04 + collarLip * 0.25);
+      const b = shade * (1.06 + verdigrisBand * 0.18 - tipBlend * 0.26 - collarLip * 0.15);
       sCol[i * 3] = r;
       sCol[i * 3 + 1] = g;
       sCol[i * 3 + 2] = b;
