@@ -1,39 +1,39 @@
 {
   "unit": "keyroom",
   "branch": "quality3/keyroom",
-  "commit": "22a56957429a0d0bbe9721ba55b118fcd2624c7a",
-  "rejudge_number": 153,
-  "judged_at_mt": "2026-12-12 04:41 AM MST",
+  "commit": "d322e52167e3211301e6abd297e75ca14bd27ed0",
+  "rejudge_number": 166,
+  "judged_at_mt": "2026-12-12 08:23 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "303ab747cc6e5f94763eb44b81d1ccc6d39d7d54",
+  "previous_commit": "22a56957429a0d0bbe9721ba55b118fcd2624c7a",
   "frametime_5leg_vs_242c116b": {
     "keyroom.test": {
-      "legs_ms": { "A1": 2029.1, "B1": 1964.1, "A2": 2010.9, "B2": 1940.0, "A3": 1996.5 },
-      "base_median_ms": 2010.9,
-      "base_mean_ms": 2012.17,
-      "base_spread_ms": 32.6,
-      "base_spread_pct": 1.62,
-      "new_mean_ms": 1952.05,
-      "delta_pct": -2.93,
-      "delta_mean_pct": -2.99,
+      "legs_ms": { "A1": 1966.5, "B1": 1962.6, "A2": 1980.7, "B2": 1929.1, "A3": 1973.2 },
+      "base_median_ms": 1973.2,
+      "base_mean_ms": 1973.47,
+      "base_spread_ms": 14.2,
+      "base_spread_pct": 0.72,
+      "new_mean_ms": 1945.85,
+      "delta_pct": -1.39,
+      "delta_mean_pct": -1.40,
       "drawCalls": 177,
-      "triangles": 1120200,
+      "triangles": 1120350,
       "baseDrawCalls": 170,
       "baseTriangles": 1119186
     }
   },
-  "full_suite": "104/104 files, 687/687 tests PASS",
+  "full_suite": "103/104 files, 686/687 tests PASS (1 excluded known 1-px tools/still-fresh.test.mjs flake on gallery.look)",
   "lowest_resources": {
-    "root_free_mb": 1383,
-    "shm_free_mb": 840,
-    "mem_available_mb": 4023
+    "root_free_mb": 1381,
+    "shm_free_mb": 826,
+    "mem_available_mb": 4013
   },
-  "sheet": "judging/q3/sheets/keyroom-22a56957-sheet.jpg",
+  "sheet": "judging/q3/sheets/keyroom-d322e521-sheet.jpg",
   "top_three_gaps": [
-    "In 02-keyroom-fwd-rough and 01-keyroom-ref-rough, the oxidized bronze spikes hanging from the ceiling slab have a rich verdigris patina, while a touch more warm specular glint on the very tips of the foremost spikes will sharpen their lethal silhouettes against the sunlit ashlar behind them.",
-    "In 01-keyroom-ref-rough and 04-keyroom-ref-film, the hanging counterweight cylinder inside the left gear recess reads fairly dark in shadow; a hairline warm firelight graze along its bronze rim will help the gear-and-chain mechanism read at a glance.",
-    "In 03-keyroom-back-rough, the stone threshold beneath the reverse doorway looking out toward the Blade Bridge is slightly pale and uniform; subtle fine-sand drift and worn heel-track darkening across the sill will bridge the two rooms seamlessly."
+    "In 01-keyroom-ref-rough and 04-keyroom-ref-film, the carved gilded exit door's concentric solar rings and vertical lower panel grooves read cleanly; a touch more recessed crevice patina inside the outer solar ring and subtle vertical wear along the door's bottom threshold edge would further enrich the bronze relief.",
+    "In 02-keyroom-fwd-rough, the hanging oxidized-bronze spikes look lethal and well-patinated with crisp tip glints; a faint hint of dust/chisel-scar variation along the underside of the stone ceiling slab right between the spike collars would break up the slab soffit even more naturally.",
+    "In 03-keyroom-back-rough, the carved entry doorframe jambs and lintel read crisply; slightly warmer torch-bounce tint on the upper inner jamb bevel facing the left wall sconce would tie the reverse-view doorway into the room's warm firelight."
   ]
 }
