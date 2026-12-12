@@ -1056,7 +1056,7 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     const contourMajor = (contourField * 7.5) % 1;
     const contourMinor = (contourField * 15.0) % 1;
     const contourLine =
-      contourMajor < 0.068 ? 0.88 : contourMinor < 0.048 ? 0.48 : 0;
+      contourMajor < 0.088 ? 0.94 : contourMinor < 0.056 ? 0.54 : 0;
 
     // Fine inked expedition survey grid & intersection crosshair ticks inside the map border
     const inMapFrame = u > 0.065 && u < 0.935 && v > 0.065 && v < 0.935;
@@ -1066,51 +1066,64 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const gy = ((v - 0.065) / 0.87) * 4;
       const dxGrid = Math.abs(gx - Math.round(gx));
       const dyGrid = Math.abs(gy - Math.round(gy));
-      const gridLine = dxGrid < 0.022 || dyGrid < 0.020 ? 0.34 : 0;
+      const gridLine = dxGrid < 0.026 || dyGrid < 0.024 ? 0.42 : 0;
       const gridCross =
-        (dxGrid < 0.028 && dyGrid < 0.14) || (dyGrid < 0.026 && dxGrid < 0.14) ? 0.56 : 0;
+        (dxGrid < 0.034 && dyGrid < 0.16) || (dyGrid < 0.032 && dxGrid < 0.16) ? 0.68 : 0;
       surveyGrid = Math.max(gridLine, gridCross);
     }
+
+    // Inked tomb-chamber floorplan schematic & canyon passage near center-left (0.44, 0.46)
+    const tx = Math.abs(u - 0.44);
+    const ty = Math.abs(v - 0.46);
+    const tombOutline =
+      (Math.abs(tx - 0.095) < 0.010 && ty < 0.068) ||
+      (Math.abs(ty - 0.068) < 0.010 && tx < 0.095) ||
+      (tx < 0.095 && Math.abs(ty) < 0.009)
+        ? 0.92
+        : 0;
 
     // Dashed expedition route winding across the survey map
     const routeY = 0.52 + Math.sin(u * Math.PI * 2.2) * 0.16;
     const routeDash = Math.sin(u * 68) > 0.05 ? 1 : 0;
-    const routeLine = u > 0.12 && u < 0.88 && Math.abs(v - routeY) < 0.011 && routeDash ? 0.95 : 0;
+    const routeLine = u > 0.12 && u < 0.88 && Math.abs(v - routeY) < 0.015 && routeDash ? 0.98 : 0;
 
     // Compass rose crosshairs near corner (0.8, 0.24)
     const dx = u - 0.8;
     const dy = v - 0.24;
     const distCompass = Math.sqrt(dx * dx + dy * dy);
-    const compassRing = Math.abs(distCompass - 0.085) < 0.012 ? 1 : 0;
+    const compassRing = Math.abs(distCompass - 0.088) < 0.015 ? 1 : 0;
     const compassAxis =
-      distCompass < 0.098 && (Math.abs(dx) < 0.010 || Math.abs(dy) < 0.010) ? 1 : 0;
+      distCompass < 0.104 && (Math.abs(dx) < 0.013 || Math.abs(dy) < 0.013) ? 1 : 0;
 
     // Double-ruled border frame with subtle survey scale ticks
-    const outerBorder = edgeDist > 0.040 && edgeDist < 0.054 ? 0.90 : 0;
-    const innerBorder = edgeDist > 0.060 && edgeDist < 0.066 ? 0.52 : 0;
+    const outerBorder = edgeDist > 0.038 && edgeDist < 0.056 ? 0.94 : 0;
+    const innerBorder = edgeDist > 0.062 && edgeDist < 0.070 ? 0.62 : 0;
     const border = Math.max(outerBorder, innerBorder);
 
     const ink = Math.max(
       contourLine,
       Math.max(
         surveyGrid,
-        Math.max(routeLine, Math.max(compassRing, Math.max(compassAxis, border))),
+        Math.max(
+          tombOutline,
+          Math.max(routeLine, Math.max(compassRing, Math.max(compassAxis, border))),
+        ),
       ),
     );
     const wearDim =
-      edgeAge * 0.26 +
-      cornerWear * 0.22 +
-      rimBurn * 0.30 +
-      foldCrease * 0.34 +
-      foxing * 0.26 +
-      waterStain * 0.24;
+      edgeAge * 0.30 +
+      cornerWear * 0.24 +
+      rimBurn * 0.34 +
+      foldCrease * 0.40 +
+      foxing * 0.28 +
+      waterStain * 0.26;
     const paperShade =
-      (0.92 + (paper - 0.5) * 0.16 + (fineGrain - 0.5) * 0.09) * (1 - Math.min(0.46, wearDim));
+      (0.92 + (paper - 0.5) * 0.18 + (fineGrain - 0.5) * 0.10) * (1 - Math.min(0.50, wearDim));
 
-    // Warm aged-vellum parchment tone so sunlit center fold holds rich amber-sepia patina without clipping
-    out[0] = Math.min(236, 232 * paperShade * (1 - ink * 0.74) + edgeAge * 3);
-    out[1] = Math.min(216, 209 * paperShade * (1 - ink * 0.82));
-    out[2] = Math.min(180, 168 * paperShade * (1 - ink * 0.88) - edgeAge * 7);
+    // Warm aged-vellum parchment tone with crisp dark-sepia expedition ink
+    out[0] = Math.min(236, 232 * paperShade * (1 - ink * 0.84) + edgeAge * 3);
+    out[1] = Math.min(216, 209 * paperShade * (1 - ink * 0.90));
+    out[2] = Math.min(180, 168 * paperShade * (1 - ink * 0.94) - edgeAge * 7);
 
     return {
       roughness: Math.min(0.99, 0.90 + edgeAge * 0.08 + foldCrease * 0.06 + (1 - fineGrain) * 0.05),

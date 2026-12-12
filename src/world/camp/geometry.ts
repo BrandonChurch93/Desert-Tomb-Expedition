@@ -2599,20 +2599,48 @@ export function buildMapTableAndPropsGeometry(
     });
   }
 
-  // Open leather-bound field journal resting near front-left of tabletop
+  // Open leather-bound field journal resting near front-left of tabletop with arched pages & gutter crease AO
   const journalMat = toTableWorld(makeTransform(-0.46, th * 0.5 + 0.014, 0.21, 0, 0.28, 0));
   leatherParts.push({
     geometry: new THREE.BoxGeometry(0.28, 0.012, 0.2),
     matrix: journalMat,
   });
-  pageParts.push({
-    geometry: new THREE.BoxGeometry(0.125, 0.016, 0.18),
-    matrix: new THREE.Matrix4().multiplyMatrices(journalMat, makeTransform(-0.066, 0.011, 0, 0, 0, 0.05)),
-  });
-  pageParts.push({
-    geometry: new THREE.BoxGeometry(0.125, 0.016, 0.18),
-    matrix: new THREE.Matrix4().multiplyMatrices(journalMat, makeTransform(0.066, 0.011, 0, 0, 0, -0.05)),
-  });
+  for (const side of [-1, 1] as const) {
+    const pGeo = new THREE.BoxGeometry(0.125, 0.014, 0.18, 4, 1, 2);
+    const pos = pGeo.attributes.position as THREE.BufferAttribute;
+    const uv = pGeo.attributes.uv as THREE.BufferAttribute;
+    const colors = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const px = pos.getX(i);
+      const py = pos.getY(i);
+      // t = 0 at center bound spine, 1 at outer fore-edge
+      const t = side < 0 ? (0.0625 - px) / 0.125 : (px + 0.0625) / 0.125;
+      // Gentle natural page arch dipping into the center stitched gutter
+      if (py > 0) {
+        const arch = Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * 0.008 - (1 - t) * 0.004;
+        pos.setY(i, py + arch);
+      }
+      // Sample inked field-notes & tomb-plan region of parchmentMap
+      const u = uv.getX(i);
+      const v = uv.getY(i);
+      uv.setXY(i, (side < 0 ? 0.16 : 0.42) + u * 0.34, 0.22 + v * 0.48);
+      // Deep stitched spine gutter shadow + crisp page-stack fore-edge tint
+      const gutterAo = 0.48 + 0.52 * Math.min(1, Math.pow(Math.max(0, t), 0.55));
+      const edgeDim = py < 0 ? 0.72 : 1.0;
+      colors[i * 3] = gutterAo * edgeDim;
+      colors[i * 3 + 1] = gutterAo * edgeDim * 0.98;
+      colors[i * 3 + 2] = gutterAo * edgeDim * 0.94;
+    }
+    pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    pGeo.computeVertexNormals();
+    pageParts.push({
+      geometry: pGeo,
+      matrix: new THREE.Matrix4().multiplyMatrices(
+        journalMat,
+        makeTransform(side * 0.066, 0.011, 0, 0, 0, -side * 0.04),
+      ),
+    });
+  }
 
   // Lit brass-and-glass oil lamp at exact world coordinates CAMP_OIL_LAMP
   const [lx, ly, lz] = CAMP_OIL_LAMP.centre;
