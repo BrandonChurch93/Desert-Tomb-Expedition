@@ -739,24 +739,24 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const gritSpot = tiledNoise2D(seed, hSand ^ 0x4b77, u, v, 24);
       const pebbleFleck = gritSpot > 0.89 ? (gritSpot - 0.89) / 0.11 : 0;
 
-      // S01 palette: warm sand-tan trough (#d4b48a) -> sunlit golden beige -> soft warm-cream crest highlight (#f9e4be)
-      const crest = fineRidge * 0.64 + broadRidge * 0.36;
-      const r = 208 + crest * 26 + crestHighlight * 22 - leeShadow * 13 + (grain - 0.5) * 12 - pebbleFleck * 50;
-      const g = 180 + crest * 26 + crestHighlight * 20 - leeShadow * 15 + (grain - 0.5) * 11 - pebbleFleck * 42;
-      const b = 138 + crest * 22 + crestHighlight * 16 - leeShadow * 15 + (grain - 0.5) * 9 - pebbleFleck * 32;
+      // S01 palette: dusty warm apricot-beige sand trough -> sun-baked desert tan -> soft wind-swept cream crest
+      const crest = fineRidge * 0.56 + broadRidge * 0.44;
+      const r = 213 + crest * 18 + crestHighlight * 14 - leeShadow * 8 + (grain - 0.5) * 12 - pebbleFleck * 48;
+      const g = 179 + crest * 17 + crestHighlight * 12 - leeShadow * 9 + (grain - 0.5) * 11 - pebbleFleck * 40;
+      const b = 152 + crest * 15 + crestHighlight * 10 - leeShadow * 9 + (grain - 0.5) * 9 - pebbleFleck * 30;
       out[0] = r;
       out[1] = g;
       out[2] = b;
       return {
-        // Matte troughs (~0.95) with softly grazing specular sheen on fine wind-ripple crests (~0.70)
-        roughness: Math.max(0.66, Math.min(0.98, 0.94 - crestHighlight * 0.24 - fineRidge * 0.05 + pebbleFleck * 0.04)),
+        // Matte troughs (~0.96) with softly grazing sheen on fine wind-ripple crests (~0.76)
+        roughness: Math.max(0.72, Math.min(0.98, 0.95 - crestHighlight * 0.18 - fineRidge * 0.04 + pebbleFleck * 0.04)),
         height: Math.max(
           0.02,
-          Math.min(0.98, 0.18 + fineRidge * 0.48 + broadRidge * 0.24 + crestHighlight * 0.06 + (grain - 0.5) * 0.06),
+          Math.min(0.98, 0.24 + fineRidge * 0.34 + broadRidge * 0.22 + crestHighlight * 0.04 + (grain - 0.5) * 0.06),
         ),
       };
     },
-    4.6,
+    2.5,
   );
 
   // 1b. Projected sunset cast-shadow + contact AO map for camp apron
