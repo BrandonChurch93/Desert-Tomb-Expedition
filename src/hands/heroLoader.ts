@@ -636,16 +636,22 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         cb = cb * (1 - w) + ib * w;
       }
 
-      // 2) Oil-soaked burlap/pitch inner core: fibrous weave rib contrast, glowing amber-char in mid-basket, deeper soot near top lip
+      // 2) Oil-soaked burlap/pitch inner core: fibrous weave rib contrast, glowing amber-char in mid-basket,
+      //    deeper soot near top lip, & incandescent orange-red pitch ember-bed fissures on the flame-base crown (DS T1, Trial 108)
       if (burlapMask > 0.001) {
         const topChar = smoothstep01((y - 0.246) / 0.038);
         const midAmber =
           smoothstep01((y - 0.186) / 0.022) *
           smoothstep01((0.262 - y) / 0.026);
         const weaveRib = 0.88 + 0.12 * Math.sin(y * 310.0 + theta * 3.0) * Math.cos(theta * 17.0 - y * 120.0);
-        const br = (1.0 + 0.15 * midAmber) * weaveRib * (1.0 - 0.34 * topChar);
-        const bg = (1.0 + 0.04 * midAmber) * weaveRib * (1.0 - 0.40 * topChar);
-        const bb = (1.0 - 0.14 * midAmber) * weaveRib * (1.0 - 0.44 * topChar);
+        const emberFissure = Math.pow(0.5 + 0.5 * Math.cos(theta * 11.0 + y * 220.0) * Math.sin(y * 170.0 - theta * 5.0), 2.0);
+        const crownEmber =
+          smoothstep01((y - 0.222) / 0.028) *
+          smoothstep01((0.288 - y) / 0.014) *
+          (0.45 + 0.55 * emberFissure);
+        const br = (1.0 + 0.15 * midAmber) * weaveRib * (1.0 - 0.34 * topChar) + 2.45 * crownEmber;
+        const bg = (1.0 + 0.04 * midAmber) * weaveRib * (1.0 - 0.40 * topChar) + 0.78 * crownEmber;
+        const bb = (1.0 - 0.14 * midAmber) * weaveRib * (1.0 - 0.44 * topChar) + 0.08 * crownEmber;
         const w = headMask * burlapMask;
         cr = cr * (1 - w) + br * w;
         cg = cg * (1 - w) + bg * w;
