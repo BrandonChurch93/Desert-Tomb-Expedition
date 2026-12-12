@@ -275,17 +275,31 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
           : '';
         const brazierRimGlow = isBronze
           ? `
-            float _brDx = abs( abs( vBurialWorldPos.x ) - 2.35 );
-            float _brDz = abs( vBurialWorldPos.z + 109.25 );
-            if ( _brDx < 0.29 && _brDz < 0.29 && vBurialWorldPos.y > -2.54 ) {
+            float _brDxR = abs( abs( vBurialWorldPos.x ) - 2.35 );
+            float _brDzR = abs( vBurialWorldPos.z + 109.25 );
+            float _brDxF = abs( abs( vBurialWorldPos.x ) - 2.24 );
+            float _brDzF = abs( vBurialWorldPos.z + 106.15 );
+            bool _brIsRear = _brDxR < 0.29 && _brDzR < 0.29;
+            bool _brIsFront = _brDxF < 0.29 && _brDzF < 0.29;
+            if ( ( _brIsRear || _brIsFront ) && vBurialWorldPos.y > -3.15 ) {
+              float _brDx = _brIsRear ? _brDxR : _brDxF;
+              float _brDz = _brIsRear ? _brDzR : _brDzF;
               float _brR = sqrt( _brDx * _brDx + _brDz * _brDz );
-              // Crisp warm firelight rim ONLY along the top lip of the dark bronze bowl, plus glowing red-orange coals inside
-              float _brLip = smoothstep( -2.445, -2.398, vBurialWorldPos.y );
-              float _brUpper = smoothstep( -2.53, -2.40, vBurialWorldPos.y ) * 0.22;
-              float _brCoals = ( 1.0 - smoothstep( 0.10, 0.22, _brR ) ) * smoothstep( -2.48, -2.41, vBurialWorldPos.y );
               float _brLit = step( 0.001, lightMapIntensity );
-              reflectedLight.indirectSpecular += ( vec3( 0.34, 0.14, 0.025 ) * material.specularColor * ( _brLip + _brUpper )
-                + vec3( 0.55, 0.15, 0.015 ) * _brCoals ) * _brLit;
+              if ( vBurialWorldPos.y > -2.54 ) {
+                // Crisp warm firelight rim along the top lip of all four dark bronze bowls, plus glowing red-orange coals inside
+                float _brLip = smoothstep( -2.445, -2.398, vBurialWorldPos.y );
+                float _brUpper = smoothstep( -2.53, -2.40, vBurialWorldPos.y ) * 0.24;
+                float _brCoals = ( 1.0 - smoothstep( 0.10, 0.22, _brR ) ) * smoothstep( -2.48, -2.41, vBurialWorldPos.y );
+                reflectedLight.indirectSpecular += ( vec3( 0.36, 0.15, 0.026 ) * material.specularColor * ( _brLip + _brUpper )
+                  + vec3( 0.55, 0.15, 0.015 ) * _brCoals ) * _brLit;
+              } else if ( _brIsFront ) {
+                // Subtle warm firelight Fresnel glint on the fluted pedestal collar & stem of the two foreground braziers
+                float _brF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+                float _brRim = _brF1 * _brF1 * _brF1;
+                float _brStemH = smoothstep( -3.15, -2.54, vBurialWorldPos.y );
+                reflectedLight.indirectSpecular += vec3( 0.26, 0.11, 0.022 ) * material.specularColor * _brRim * ( 0.35 + 0.65 * _brStemH ) * _brLit;
+              }
             }`
           : '';
         shader.fragmentShader = shader.fragmentShader.replace(
@@ -577,7 +591,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
             : isGold
               ? 'burial.chamber.goldPatina'
               : isBronze
-                ? 'burial.chamber.brazierGlow'
+                ? 'burial.chamber.brazierGlow.v2'
                 : isTrim
                   ? 'burial.chamber.trimFrieze'
                   : 'burial.chamber.metalShare';
