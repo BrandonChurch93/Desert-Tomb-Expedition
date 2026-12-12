@@ -252,12 +252,17 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float hLip = clamp((-rowPhase - 0.33) * 12.0, 0.0, 1.0) * 0.145;
       float colCoord = wx * 0.74 + mod(rowId, 2.0) * 0.5;
       float vCourse = clamp((abs(fract(colCoord) - 0.5) - 0.458) * 34.0, 0.0, 1.0) * 0.28;
-      float blockTone = frontFastSin(rowId * 3.1 + floor(colCoord) * 5.7) * 0.115;
-      float dressGrain = frontFastSin(wy * 24.0 + wx * 2.2 + grainA * 1.5) * 0.068;
+      float jambGroove = clamp((0.026 - abs(ax - 0.725)) * 42.0, 0.0, 1.0) * clamp((3.04 - wy) * 6.0, 0.0, 1.0) * 0.38;
+      float jambBevelLit = clamp((0.032 - abs(ax - 0.762)) * 34.0, 0.0, 1.0) * clamp((3.04 - wy) * 6.0, 0.0, 1.0) * (wx > 0.0 ? 0.24 : 0.14);
+      float blockTone = frontFastSin(rowId * 3.1 + floor(colCoord) * 5.7) * 0.135;
+      float dressGrain = frontFastSin(wy * 24.0 + wx * 2.2 + grainA * 1.5) * 0.075;
+      float nicheStreak = clamp(frontFastSin(wx * 7.4 + grainA * 1.2) - 0.35, 0.0, 1.0) * clamp((wy - 1.65) * 0.85, 0.0, 1.0) * 0.13;
+      float courseLipDust = clamp((-rowPhase - 0.34) * 11.0, 0.0, 1.0) * clamp((2.90 - wy) * 0.65, 0.0, 1.0) * (1.0 - max(crownShadow, torsoShadow) * 0.85);
       // Continuous upper-left canyon-rim diagonal cast shadow sweeping across left niche wall & tomb door (matching SR2 02)
       float nicheDiag = clamp((1.48 - wx * 0.86 - wy) * 3.2, 0.0, 1.0) * clamp((0.40 - wx) * 2.5, 0.0, 1.0);
-      float wallShade = clamp(1.0 - max(crownShadow, torsoShadow) - friezeSoffitAO - cornerAO - hCourse - vCourse - nicheDiag * 0.22 + hLip, 0.24, 1.12);
-      stoneMod *= mix(1.0, wallShade * (0.98 + grainA * 0.085 + blockTone + dressGrain), wallMask);
+      float wallShade = clamp(1.0 - max(crownShadow, torsoShadow) - friezeSoffitAO - cornerAO - hCourse - vCourse - jambGroove - nicheStreak - nicheDiag * 0.22 + hLip + jambBevelLit, 0.22, 1.16);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.16, 1.05, 0.86) + vec3(0.028, 0.020, 0.010), courseLipDust * 0.38 * wallMask);
+      stoneMod *= mix(1.0, wallShade * (0.98 + grainA * 0.09 + blockTone + dressGrain), wallMask);
     }
     if (wy > 3.12 && abs(wx) < 2.52) {
       if (wy < 4.35) {
