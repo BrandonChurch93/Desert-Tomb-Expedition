@@ -792,15 +792,64 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   });
   materials.push(rockMat);
 
-  // Separate material for s13b canyon-mouth cliffs with subtle constant moonlit
-  // lift (no extra emissiveMap fetch) so the shadow-facing right cliff never
-  // crushes to solid black in the canyon-exit walk view.
+  // Separate material for s13b canyon-mouth cliffs with directional canyon-bounce
+  // fill (cool opposite-wall moonlit bounce + subtle warm camp-lamp bounce) modulated
+  // by the rock texture, cracks, and vertex-color grounding AO so the shadow-facing
+  // right canyon wall shows crisp 3D rock relief and crevices instead of flat dark fill.
   const mouthRockMat = new THREE.MeshLambertMaterial({
     color: 0xc4bcb0,
-    emissive: new THREE.Color(0x12151c),
+    emissive: new THREE.Color(0x000000),
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v1';
+  mouthRockMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vMrWorldPos;
+varying vec3 vMrWorldNorm;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vMrWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+vMrWorldNorm = normalize(mat3(modelMatrix) * objectNormal);`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vMrWorldPos;
+varying vec3 vMrWorldNorm;`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+{
+  vec3 wn = normalize(vMrWorldNorm);
+  // Cool sky/opposite-wall moonlit canyon bounce illuminating shadowed rock planes & cracks
+  vec3 coolBounceDir = normalize(vec3(0.76, 0.34, -0.55));
+  float coolNdotL = clamp(dot(wn, coolBounceDir) * 0.72 + 0.28, 0.0, 1.0);
+  // Crisp crevice modulation from rock texture luma so cracks stay deep dark
+  float texLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+  float crackMask = smoothstep(0.06, 0.42, texLuma);
+  vec3 coolBounce = diffuseColor.rgb * vec3(0.26, 0.31, 0.42) * coolNdotL * (0.35 + 0.85 * crackMask);
+
+  // Subtle warm camp oil-lamp bounce on lower inward-facing canyon-mouth rock facets
+  vec3 campLampPos = vec3(13.8, 0.55, 51.0);
+  vec3 toLamp = campLampPos - vMrWorldPos;
+  float lampDist = length(toLamp);
+  float warmNdotL = max(0.0, dot(wn, toLamp / max(lampDist, 0.001)));
+  float lowMask = 1.0 - smoothstep(-0.4, 3.2, vMrWorldPos.y);
+  float warmAtten = clamp(1.0 - lampDist / 38.0, 0.0, 1.0);
+  vec3 warmBounce = diffuseColor.rgb * vec3(0.42, 0.23, 0.09) * warmNdotL * lowMask * warmAtten * (0.4 + 0.7 * crackMask);
+
+  totalEmissiveRadiance += coolBounce + warmBounce;
+}`,
+      );
+  };
   materials.push(mouthRockMat);
 
   /**
@@ -927,6 +976,29 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   s13bCliffParts.push(mouthLeftGeo);
 
   const mouthRightGeo = buildSculptedCliffGeometry(3.0, 8.2, 4.6, +1, (seed ^ 606) >>> 0);
+  // Carve deeper sedimentary bedding ledges and vertical fracture crevices on the
+  // right canyon wall's inward face so grazing bounced fill catches crisp 3D rock relief.
+  {
+    const rp = mouthRightGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < rp.count; i++) {
+      let x = rp.getX(i);
+      const y = rp.getY(i);
+      const z = rp.getZ(i);
+      if (x > 0.35) {
+        const nz = z / 2.3;
+        const endMask = Math.max(0, 1 - 0.35 * nz * nz);
+        const shelf =
+          Math.sin(y * 2.15 + 0.9) * 0.16 +
+          Math.sin(y * 4.8 - z * 0.55 + 1.7) * 0.09;
+        // Sharp vertical-diagonal rock fracture grooves
+        const crackWave = Math.abs(Math.sin(z * 1.35 + y * 0.28 + 0.6));
+        const crack = Math.pow(1 - crackWave, 4.0) * -0.22;
+        x += (shelf + crack) * endMask;
+        rp.setX(i, x);
+      }
+    }
+    mouthRightGeo.computeVertexNormals();
+  }
   mouthRightGeo.rotateY(0.20);
   mouthRightGeo.translate(-5.45, 2.2, 10.6);
   mouthRightGeo.rotateY(s13bYaw);
