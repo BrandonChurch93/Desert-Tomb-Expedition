@@ -616,8 +616,9 @@ export function buildKeyroomGeometry(
       const cornerBevelWear = Math.pow(bevelProx, 1.15) * bevelChip * 0.26 * sideMask;
       const innerBevelGroove = Math.exp(-Math.pow((cornerSum - 1.48) / 0.14, 2)) * 0.24 * sideMask;
       const cornerShadow = innerBevelGroove;
-      // Deep carved upper collar & lower plinth step groove shadow (reads cleanly in wide views)
-      const upperGrooveAO = Math.exp(-Math.pow((py - 0.83) / 0.036, 2)) * 0.34 * (1 - topFace);
+      // Deep carved upper collar, top-lip under-bevel shadow, & lower plinth step groove shadow (reads cleanly in wide views)
+      const topLipUnderAO = Math.exp(-Math.pow((py - 0.94) / 0.042, 2)) * 0.22 * (1 - topFace);
+      const upperGrooveAO = Math.exp(-Math.pow((py - 0.83) / 0.036, 2)) * 0.34 * (1 - topFace) + topLipUnderAO;
       const lowerGrooveAO = Math.exp(-Math.pow((py - 0.16) / 0.034, 2)) * 0.30 * (1 - topFace);
       // Subtle weathered sandstone bedding strata & fracture crevices on vertical faces
       const strata = sideMask * Math.sin(py * 19.5 + Math.sin(px * 5.4 - pz * 4.9) * 0.75) * 0.085;
@@ -629,8 +630,8 @@ export function buildKeyroomGeometry(
       const fluteShade = sideMask * fluteEdgeFade * fluteWave * 0.055;
       // Right-to-left sculptural light gradient on vertical faces (left/front shadowed warm umber, right arris catching torchlight, S07)
       const rightGrad = Math.max(0, Math.min(1, (px + 0.39) / 0.78));
-      const rightFaceBoost = (1 - topFace) * (Math.max(0, nx) * 0.18 + Math.pow(rightGrad, 2.0) * 0.14);
-      const frontShade = (1 - topFace) * (1 - rightGrad * 0.68) * 0.38;
+      const rightFaceBoost = (1 - topFace) * (Math.max(0, nx) * 0.24 + Math.pow(rightGrad, 2.0) * 0.16);
+      const frontShade = (1 - topFace) * (1 - rightGrad * 0.70) * 0.45;
       // Dusty buff limestone top face: pale warm dusty sandstone framing the dark bronze key with a crisp under-key contact shadow (S07)
       const rimBand = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.19) / 0.18));
       const rightBias = 0.50 + 0.50 * rightGrad;
