@@ -1892,7 +1892,7 @@ function appendClosedCrate(
     const invH = 1 / Math.max(0.05, h);
     for (let i = 0; i < pos.count; i++) {
       const yFrac = Math.max(0, Math.min(1, (pos.getY(i) + localYOffset + h * 0.5) * invH));
-      const base = isRail ? 1.00 + yFrac * 0.24 : 0.78 + yFrac * 0.22;
+      const base = isRail ? 1.04 + yFrac * 0.22 : 0.92 + yFrac * 0.22;
       // Warm sun-bleached desert timber (slight golden-dust lift on upper edges)
       cols[i * 3] = base * 1.06;
       cols[i * 3 + 1] = base * 1.00;
@@ -1908,9 +1908,9 @@ function appendClosedCrate(
     return geo;
   };
 
-  // Recessed inner crate body (wide rough-sawn planks)
+  // Recessed inner crate body (3 wide rough-sawn sun-bleached pine boards per panel, crisp & alias-free)
   woodParts.push({
-    geometry: tintCrateBox(new THREE.BoxGeometry(w - 0.056, h - 0.056, d - 0.056), 0, false, 0.85, 0.48, 0.06),
+    geometry: tintCrateBox(new THREE.BoxGeometry(w - 0.056, h - 0.056, d - 0.056), 0, false, 0.72, 0.30, 0.04),
     matrix: worldMatrix.clone(),
   });
 
