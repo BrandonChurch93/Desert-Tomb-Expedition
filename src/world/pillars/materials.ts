@@ -225,16 +225,16 @@ float pillarsWallSootPlume(vec3 wp) {
   }
   if (vWallWorldPos.z < -52.1 && uSunPoolIntensity > 0.001) {
     float farWallMask = 1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z);
-    // Soft dusty sunlit atmospheric bounce across the far end wall matching S04
+    // Soft dusty sunlit atmospheric veil across the far end wall & upper wall above the door lintel matching S04
     // (warmer & brighter on the right side near the descending sunbeam, gentle cornice shadow just above y=2.7)
-    float farX = 1.0 - smoothstep(1.6, 5.2, abs(vWallWorldPos.x)) * 0.42;
-    float beamSide = 1.0 + smoothstep(-0.8, 3.2, vWallWorldPos.x) * 0.38;
-    float farY = 1.0 - smoothstep(0.6, 5.4, vWallWorldPos.y) * 0.32;
-    float corniceDip = mix(0.76, 1.0, smoothstep(2.65, 3.35, vWallWorldPos.y));
+    float farX = 1.0 - smoothstep(1.8, 5.2, abs(vWallWorldPos.x)) * 0.34;
+    float beamSide = 1.0 + smoothstep(-0.8, 3.2, vWallWorldPos.x) * 0.44;
+    float farY = 1.0 - smoothstep(3.8, 5.8, vWallWorldPos.y) * 0.16;
+    float corniceDip = mix(0.84, 1.0, smoothstep(2.65, 3.15, vWallWorldPos.y));
     float upperZone = step(2.55, vWallWorldPos.y);
     float farLift = mix(1.0, corniceDip, upperZone);
-    vec3 dustyStone = max(diffuseColor.rgb, vec3(0.024, 0.019, 0.014));
-    totalEmissiveRadiance += (dustyStone * vec3(1.85, 1.46, 1.02) + vec3(0.020, 0.015, 0.009))
+    vec3 dustyStone = max(diffuseColor.rgb, vec3(0.032, 0.026, 0.019));
+    totalEmissiveRadiance += (dustyStone * vec3(2.35, 1.92, 1.42) + vec3(0.048, 0.038, 0.025))
       * farWallMask * farX * beamSide * farY * farLift * uSunPoolIntensity;
   }
   if (vWallWorldPos.z > -28.65 && uSunPoolIntensity > 0.001) {
@@ -249,7 +249,7 @@ float pillarsWallSootPlume(vec3 wp) {
   }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v12';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v13';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
