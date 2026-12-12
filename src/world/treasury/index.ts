@@ -367,8 +367,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               float _rfV = 1.0 - clamp(dot(_bdV, _bdV), 0.0, 1.0);
               _cRimV = clamp((_twp.x - 11.15) * 4.0, 0.0, 1.0) * _rfV * _rfV;
             }
-            float _urVigV = clamp((_twp.x - 10.40) * 0.90, 0.0, 1.0) * clamp((_wallY - 0.24) * 1.45, 0.0, 1.0) * _zFadeV * (1.0 - 0.85 * _cRimV);
-            _depthFall *= (1.0 - 0.58 * _urVigV * _outer);
+            float _urVigV = clamp((_twp.x - 9.85) * 0.65, 0.0, 1.0) * clamp((_wallY - 0.24) * 1.45, 0.0, 1.0) * _zFadeV * (1.0 - 0.85 * _cRimV);
+            _depthFall *= (1.0 - 0.78 * _urVigV * _outer);
           }
           float _sconce = max((1.0 - clamp((dot(_sd, _sd) - 0.0784) * 0.494, 0.0, 1.0)) * (1.0 - clamp((_twp.x - 6.18) * 2.60, 0.0, 1.0)), max(_onW * 0.88, (1.0 - clamp((_twp.x - 5.95) * 3.2, 0.0, 1.0)) * 0.94));
           // Lower-left sand/rubble mound mask covering full mound down to floor seam (elliptical footprint + raised y)
@@ -627,7 +627,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v57-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v58-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
