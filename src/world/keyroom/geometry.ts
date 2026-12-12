@@ -1361,8 +1361,8 @@ export function buildKeyroomGeometry(
   // Feathered smeared glossy pitch-black oil/grease spill across the gear-recess stone sill (S07)
   const greaseParts: GeometryPart[] = [
     {
-      geometry: new THREE.PlaneGeometry(0.54, 1.04),
-      matrix: makeTransform(-2.56, KEYROOM_GEAR_RECESS.sillY + 0.005, -68.96, -Math.PI / 2, 0, 0),
+      geometry: new THREE.PlaneGeometry(0.46, 0.96),
+      matrix: makeTransform(-2.64, KEYROOM_GEAR_RECESS.sillY + 0.014, -68.98, -Math.PI / 2, 0, 0),
     },
   ];
   registerMesh(
