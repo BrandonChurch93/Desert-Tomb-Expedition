@@ -340,6 +340,7 @@ function buildForegroundFlagstonesGeometry(): THREE.BufferGeometry {
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
+  const colors: number[] = [];
   const indices: number[] = [];
   const mat = new THREE.Matrix4();
   const quat = new THREE.Quaternion();
@@ -370,11 +371,30 @@ function buildForegroundFlagstonesGeometry(): THREE.BufferGeometry {
     nMat.getNormalMatrix(mat);
     const baseIdx = positions.length / 3;
     for (let k = 0; k < pAttr.count; k++) {
+      const localY = pAttr.getY(k);
       v.fromBufferAttribute(pAttr, k).applyMatrix4(mat);
       positions.push(v.x, v.y, v.z);
       n.fromBufferAttribute(nAttr, k).applyMatrix3(nMat).normalize();
       normals.push(n.x, n.y, n.z);
       uvs.push(uvAttr ? uvAttr.getX(k) : 0.5, uvAttr ? uvAttr.getY(k) : 0.5);
+      // Crisp crevice shading & sand-bank grounding via vertex colors (0 extra draw calls):
+      // underside overhangs & steep fractured walls get deep umber crevice AO,
+      // sand-level buried flanks pick up fine warm golden sand-drift tinting,
+      // and upper cleaved shoulders keep crisp torchlit sandstone relief.
+      if (i < 5) {
+        const height01 = Math.max(0, Math.min(1, (v.y - (-2.80)) / 0.14));
+        const upMask = Math.max(0, Math.min(1, (n.y + 0.25) / 1.15));
+        const underAo = localY < -0.15 ? 0.54 : 0.68 + 0.36 * upMask * (0.45 + 0.55 * height01);
+        // Fine golden sand-drift banking dusting along the low sand-entry perimeter
+        const sandBank = (1 - height01) * Math.max(0, Math.min(1, n.y + 0.35)) * 0.42;
+        const cr = Math.min(1.08, underAo * (1.0 - sandBank) + 1.02 * sandBank);
+        const cg = Math.min(1.05, underAo * (0.97 - sandBank * 0.96) + 0.86 * sandBank);
+        const cb = Math.min(1.02, underAo * (0.93 - sandBank * 0.92) + 0.62 * sandBank);
+        colors.push(cr, cg, cb);
+      } else {
+        const chipAo = 0.72 + 0.30 * Math.max(0, n.y);
+        colors.push(chipAo, chipAo * 0.96, chipAo * 0.90);
+      }
       indices.push(baseIdx + k);
     }
     if (nonIdx !== baseGeo) nonIdx.dispose();
@@ -385,6 +405,7 @@ function buildForegroundFlagstonesGeometry(): THREE.BufferGeometry {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geo.setIndex(indices);
   return geo;
 }
@@ -428,26 +449,38 @@ function createFlagstoneTexture(): THREE.CanvasTexture | null {
   }
   ctx.putImageData(img, 0, 0);
 
-  // Natural branching sandstone fracture lines (no artificial rectangular picture-frame borders)
+  // Natural branching sandstone fracture lines with crisp crevice AO halo,
+  // deep umber crack core, and subtle torchlit bevel highlight lip
   const drawChiseledSeam = (pts: ReadonlyArray<readonly [number, number]>, width: number, alpha: number): void => {
-    ctx.strokeStyle = `rgba(218, 188, 144, ${(alpha * 0.30).toFixed(2)})`;
-    ctx.lineWidth = width * 0.8;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    // Soft recessed crevice ambient-occlusion halo
+    ctx.strokeStyle = `rgba(48, 32, 16, ${(alpha * 0.42).toFixed(2)})`;
+    ctx.lineWidth = width * 2.6;
     ctx.beginPath();
-    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px + 2, py + 2) : ctx.lineTo(px + 2, py + 2)));
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
     ctx.stroke();
 
-    ctx.strokeStyle = `rgba(48, 34, 18, ${alpha.toFixed(2)})`;
+    // Fine warm cleaved bevel highlight along upper edge
+    ctx.strokeStyle = `rgba(232, 202, 152, ${(alpha * 0.48).toFixed(2)})`;
+    ctx.lineWidth = width * 0.85;
+    ctx.beginPath();
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px + 1.8, py + 1.8) : ctx.lineTo(px + 1.8, py + 1.8)));
+    ctx.stroke();
+
+    // Crisp deep umber fracture crevice core
+    ctx.strokeStyle = `rgba(26, 17, 8, ${Math.min(0.90, alpha * 1.38).toFixed(2)})`;
     ctx.lineWidth = width;
     ctx.beginPath();
     pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
     ctx.stroke();
   };
 
-  drawChiseledSeam([[18, 42], [74, 88], [136, 118], [198, 168], [240, 212]], 2.1, 0.52);
-  drawChiseledSeam([[136, 118], [112, 168], [88, 224]], 1.5, 0.42);
-  drawChiseledSeam([[192, 26], [166, 68], [148, 98]], 1.3, 0.36);
+  drawChiseledSeam([[18, 42], [74, 88], [136, 118], [198, 168], [240, 212]], 2.3, 0.62);
+  drawChiseledSeam([[136, 118], [112, 168], [88, 224]], 1.7, 0.54);
+  drawChiseledSeam([[192, 26], [166, 68], [148, 98]], 1.4, 0.48);
+  drawChiseledSeam([[74, 88], [52, 134], [30, 178]], 1.2, 0.44);
+  drawChiseledSeam([[198, 168], [218, 138], [238, 118]], 1.1, 0.40);
 
   // Drifted warm sand-dust patches & fine rubble grit speckles over slab face and rims
   let s = 0x9b3e1741;
@@ -600,6 +633,36 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     vo += 4;
   };
 
+  // Fine sand-drift banking aprons & crisp contact-shadow collars hugging the 5
+  // fractured foreground slabs (merged into the same draw call; 0 added dc/tex)
+  const slabBankSpecs: Array<[number, number, number, number, number, number]> = [
+    [-1.44, -2.752, -102.62, 0.92, 0.72, 0.34],
+    [-0.06, -2.754, -102.48, 1.00, 0.68, -0.22],
+    [1.46, -2.750, -102.52, 0.90, 0.70, 0.42],
+    [-0.78, -2.754, -101.48, 0.84, 0.66, -0.35],
+    [0.86, -2.752, -101.38, 0.84, 0.68, 0.28],
+  ];
+  for (const [sx, sy, sz, rx, rz, yaw] of slabBankSpecs) {
+    const c = Math.cos(yaw);
+    const s = Math.sin(yaw);
+    // Warm golden sand drift banking up gently against the slab flank
+    pushQuad(
+      sx + 0.08 * c, sy, sz + 0.08 * s,
+      rx * c, 0.018, rx * s,
+      -rz * s, 0.014, rz * c,
+      [0.92, 0.72, 0.44],
+      [0.84, 0.64, 0.38],
+    );
+    // Tight dark crevice contact-shadow collar tucked right under the slab rim
+    pushQuad(
+      sx - 0.04 * c, sy - 0.004, sz - 0.04 * s,
+      rx * 0.72 * c, 0, rx * 0.72 * s,
+      -rz * 0.72 * s, 0, rz * 0.72 * c,
+      [0.24, 0.16, 0.09],
+      [0.24, 0.16, 0.09],
+    );
+  }
+
   // Two low-lying warm torchlit dust-haze falloff veils bridging the foreground
   // slabs smoothly into the mid-gallery collapse plume (no horizontal slab-slicing plane)
   pushQuad(-0.30, -2.42, -101.65, 3.25, 0, 0.22, 0, 0.46, 0);
@@ -704,8 +767,9 @@ export class EscapeGalleryCollapseController {
     if (flagTex) this.disposables.push(flagTex);
     const flagMat = new THREE.MeshLambertMaterial({
       color: 0xd8c29e,
+      vertexColors: true,
       emissive: new THREE.Color(0x3a2c1c),
-      emissiveIntensity: 0.22,
+      emissiveIntensity: 0.20,
       ...(flagTex ? { map: flagTex } : {}),
     });
     this.disposables.push(flagMat);
