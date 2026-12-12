@@ -644,6 +644,42 @@ function applyWristCuffOcclusion(
   const fx = 0.18, fy = 0.78, fz = -0.60;
   const fLen = Math.hypot(fx, fy, fz);
   const fdx = fx / fLen, fdy = fy / fLen, fdz = fz / fLen;
+  // Q3 Trial 88: precompute radial center and Z-ring mean radius for cloth cuffs/sleeves
+  // so sculpted cloth fold valleys get warm ambient occlusion and raised fold ridges get subtle desert-dust wear.
+  let sleeveCx = 0;
+  let sleeveCy = 0;
+  let sleeveZMin = 0;
+  let sleeveZSpan = 1;
+  let ringMeanR: Float32Array | null = null;
+  const RING_BINS = 28;
+  if (kind === 'cuff_sleeve' || kind === 'cuff_opening') {
+    let zMin = Infinity;
+    let zMax = -Infinity;
+    for (let i = 0; i < vCount; i++) {
+      sleeveCx += pos.getX(i);
+      sleeveCy += pos.getY(i);
+      const zi = pos.getZ(i);
+      if (zi < zMin) zMin = zi;
+      if (zi > zMax) zMax = zi;
+    }
+    if (vCount > 0) {
+      sleeveCx /= vCount;
+      sleeveCy /= vCount;
+    }
+    sleeveZMin = zMin;
+    sleeveZSpan = Math.max(1e-4, zMax - zMin);
+    const sumR = new Float32Array(RING_BINS);
+    const cntR = new Float32Array(RING_BINS);
+    for (let i = 0; i < vCount; i++) {
+      const bin = Math.min(RING_BINS - 1, Math.max(0, Math.floor(((pos.getZ(i) - sleeveZMin) / sleeveZSpan) * RING_BINS)));
+      sumR[bin] += Math.hypot(pos.getX(i) - sleeveCx, pos.getY(i) - sleeveCy);
+      cntR[bin] += 1;
+    }
+    ringMeanR = new Float32Array(RING_BINS);
+    for (let b = 0; b < RING_BINS; b++) {
+      ringMeanR[b] = cntR[b] > 0 ? sumR[b] / cntR[b] : 0;
+    }
+  }
   for (let i = 0; i < vCount; i++) {
     const z = pos.getZ(i);
     let r = 1.0, g = 1.0, b = 1.0;
@@ -938,24 +974,63 @@ function applyWristCuffOcclusion(
         }
       }
     } else if (kind === 'cuff_opening') {
-      // Q3 Trial 37 + Trial 62 + Trial 78 (Re-Judge 164 Gap #3): deep shadowed cuff-opening inner lip + rear sleeve overlap tuck
+      // Q3 Trial 37 + Trial 62 + Trial 78 (Re-Judge 164 Gap #3) + Trial 88: deep shadowed cuff-opening inner lip,
+      // rear sleeve overlap tuck, stitched hem-line groove shadow, and subtle rolled-lip wear
       const tFront = Math.max(0, Math.min(1, (0.033 - z) / 0.013));
       const sFront = tFront * tFront * (3 - 2 * tFront);
       const tInnerLip = Math.max(0, Math.min(1, (0.026 - z) / 0.006));
       const sInnerLip = tInnerLip * tInnerLip * (3 - 2 * tInnerLip);
       const tBack = Math.max(0, Math.min(1, (z - 0.076) / 0.024));
       const sBack = tBack * tBack * (3 - 2 * tBack);
+      // Stitched hem-seam crease shadow behind the rolled lip (z ~ 0.044..0.052 m)
+      const stitchGroove = Math.exp(-Math.pow((z - 0.047) / 0.0045, 2));
       const s = Math.min(1, sFront * 0.72 + sInnerLip * 0.36 + sBack * 0.34);
       r = 1.0 - 0.94 * s;
       g = 1.0 - 0.96 * s;
       b = 1.0 - 0.98 * s;
+      if (stitchGroove > 0.01) {
+        const gAO = stitchGroove * (1.0 - s * 0.75);
+        r *= 1.0 - 0.16 * gAO;
+        g *= 1.0 - 0.20 * gAO;
+        b *= 1.0 - 0.24 * gAO;
+      }
+      // Subtle sun-dusted highlight on the rolled hem crown (z ~ 0.033..0.041 m)
+      const hemCrown = Math.exp(-Math.pow((z - 0.0365) / 0.0045, 2)) * (1.0 - s * 0.85);
+      if (hemCrown > 0.01) {
+        r *= 1.0 + 0.09 * hemCrown;
+        g *= 1.0 + 0.08 * hemCrown;
+        b *= 1.0 + 0.05 * hemCrown;
+      }
+      if (ringMeanR) {
+        const bin = Math.min(RING_BINS - 1, Math.max(0, Math.floor(((z - sleeveZMin) / sleeveZSpan) * RING_BINS)));
+        const deltaR = Math.hypot(pos.getX(i) - sleeveCx, pos.getY(i) - sleeveCy) - ringMeanR[bin];
+        const valley = Math.max(0, Math.min(1, -deltaR / 0.0065)) * (1.0 - s * 0.80);
+        r *= 1.0 - 0.18 * valley;
+        g *= 1.0 - 0.22 * valley;
+        b *= 1.0 - 0.26 * valley;
+      }
     } else {
-      // Crisper overlap crease shadow where the main sleeve drapes over the stitched wrist cuff (z = 0.080..0.096 m)
+      // Q3 Trial 88: overlap crease shadow where the main sleeve drapes over the stitched wrist cuff (z = 0.080..0.096 m)
+      // plus geometric cloth-fold valley occlusion and sun-dusted desert khaki ridge wear along the forearm sleeve
       const t = Math.max(0, Math.min(1, (0.096 - z) / 0.016));
       const s = t * t * (3 - 2 * t);
       r = 1.0 - 0.36 * s;
       g = 1.0 - 0.40 * s;
       b = 1.0 - 0.44 * s;
+      if (ringMeanR) {
+        const bin = Math.min(RING_BINS - 1, Math.max(0, Math.floor(((z - sleeveZMin) / sleeveZSpan) * RING_BINS)));
+        const deltaR = Math.hypot(pos.getX(i) - sleeveCx, pos.getY(i) - sleeveCy) - ringMeanR[bin];
+        const foldValley = Math.max(0, Math.min(1, -deltaR / 0.0095));
+        const foldRidge = Math.max(0, Math.min(1, deltaR / 0.0110)) * (1.0 - s * 0.70);
+        // Deepen warm umber shadow inside sculpted cloth fold valleys
+        r *= 1.0 - 0.28 * foldValley;
+        g *= 1.0 - 0.33 * foldValley;
+        b *= 1.0 - 0.38 * foldValley;
+        // Subtle sun-faded desert khaki dust on raised cloth fold ridges
+        r *= 1.0 + 0.10 * foldRidge;
+        g *= 1.0 + 0.09 * foldRidge;
+        b *= 1.0 + 0.06 * foldRidge;
+      }
     }
     colors[i * 3] = r;
     colors[i * 3 + 1] = g;
