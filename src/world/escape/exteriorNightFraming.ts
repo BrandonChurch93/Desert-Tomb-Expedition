@@ -1868,9 +1868,12 @@ varying float vMrCliffMask;`,
     );
 
     // Subtle moonlit ripple crest/trough modulation that blends smoothly to neutral
-    // [1, 1, 1] at the perimeter (edgeMask -> 0) so no bright bluish island seam appears
+    // [1, 1, 1] at the perimeter (edgeMask -> 0) so no bright bluish island seam appears.
+    // On camera-left (+X) past the left canyon mouth (lz > 10.5) the desert opens wide,
+    // so fade cliff-foot shading out there to prevent a dark seam in the walking view (T126).
     const crestT = Math.cos(ripplePhase) * 0.5 + 0.5;
-    const cliffShade = 1.0 - 0.24 * smoothstep01(2.3, 4.5, Math.abs(lx));
+    const leftMouthOpen = lx > 0 ? 1.0 - smoothstep01(10.5, 14.5, lz) : 1.0;
+    const cliffShade = 1.0 - 0.24 * smoothstep01(2.3, 4.5, Math.abs(lx)) * leftMouthOpen;
     const campBlend = smoothstep01(12.5, 21.5, lz);
     const shade = cliffShade * (0.96 + 0.10 * campBlend);
     const sr = Math.min(1.12, (0.86 + 0.20 * crestT + 0.06 * campBlend) * shade);
