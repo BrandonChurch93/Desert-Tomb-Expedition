@@ -1448,58 +1448,60 @@ float webNoise(vec2 p) {
         // Organic domain warp so silk stays gossamer and irregular rather than geometric
         float warpA = webNoise(wuv * 3.8 + vec2(sideSeed, 1.3)) - 0.5;
         float warpB = webNoise(wuv * 8.5 + vec2(2.7, sideSeed)) - 0.5;
-        vec2 wp = wuv + vec2(warpA * 0.045 + warpB * 0.016, warpB * 0.038 - warpA * 0.018);
+        vec2 wp = wuv + vec2(warpA * 0.068 + warpB * 0.022, warpB * 0.052 - warpA * 0.024);
 
         // Sweeping diagonal catenary curve: spans wall (u~0, v~0.9) to floor/column (u~0.9, v~0)
         float diag = wp.x + wp.y;
         // Catenary sag pulls the open outer hypotenuse inward toward the corner
-        float sag = 0.25 * sin(clamp(wp.x / max(diag, 0.001), 0.0, 1.0) * 3.14159265);
-        float drapeBound = 0.90 - sag + 0.12 * (webNoise(wuv * 4.5 + sideSeed) - 0.5);
-        float drapeMask = 1.0 - smoothstep(drapeBound - 0.34, drapeBound, diag);
+        float sag = 0.28 * sin(clamp(wp.x / max(diag, 0.001), 0.0, 1.0) * 3.14159265);
+        float drapeBound = 0.90 - sag + 0.14 * (webNoise(wuv * 4.5 + sideSeed) - 0.5);
+        float drapeMask = 1.0 - smoothstep(drapeBound - 0.36, drapeBound, diag);
 
         // Soft border fade so the quad edges are completely invisible (extra soft top fade on mid-air upper wisps)
         float isUpper = step(-1.0, vWebWorldPos.y);
-        float topEdgeFade = smoothstep(0.0, mix(0.06, 0.28, isUpper), wuv.y);
-        float borderFade = smoothstep(0.0, 0.06, wuv.x) * topEdgeFade
-                         * (1.0 - smoothstep(0.76, 1.0, wuv.x)) * (1.0 - smoothstep(0.76, 1.0, wuv.y));
+        float topEdgeFade = smoothstep(0.0, mix(0.07, 0.30, isUpper), wuv.y);
+        float borderFade = smoothstep(0.0, 0.07, wuv.x) * topEdgeFade
+                         * (1.0 - smoothstep(0.74, 1.0, wuv.x)) * (1.0 - smoothstep(0.74, 1.0, wuv.y));
         if (borderFade * drapeMask < 0.002) discard;
 
-        // True radial spoke threads fanning from the stone corner (u=0, v=0) + fine scalloped spiral capture rings (matching S06 gossamer silk)
+        // Gossamer-fine radial silk threads + delicate sagging catenary drapery & secondary micro-filaments (matching S06)
         float webR = length(wp);
         float webAng = atan(wp.y + 0.001, wp.x + 0.001);
-        float spokePhase = webAng * 5.4 + 0.24 * warpA;
+        float spokePhase = webAng * 6.2 + 0.34 * warpA;
         float spokeDist = abs(fract(spokePhase) - 0.5);
-        float spokeLine = 1.0 - smoothstep(0.0, 0.016 + fwidth(spokePhase) * 0.95, spokeDist);
-        // Catenary scallop sag between radial spokes on concentric spiral capture threads
-        float scallop = 0.022 * abs(sin(spokePhase * 3.14159265));
-        float ringPhase = (webR + scallop) * 12.5 + 0.28 * warpB;
+        float spokeLine = 1.0 - smoothstep(0.0, 0.008 + fwidth(spokePhase) * 0.72, spokeDist);
+        // Catenary scallop sag between radial spokes on ultra-fine concentric capture threads
+        float scallop = 0.028 * abs(sin(spokePhase * 3.14159265));
+        float ringPhase = (webR + scallop) * 14.5 + 0.36 * warpB;
         float ringDist = abs(fract(ringPhase) - 0.5);
-        float ringLine = (1.0 - smoothstep(0.0, 0.018 + fwidth(ringPhase) * 0.95, ringDist)) * smoothstep(0.10, 0.26, webR);
+        float ringLine = (1.0 - smoothstep(0.0, 0.009 + fwidth(ringPhase) * 0.72, ringDist)) * smoothstep(0.10, 0.28, webR);
 
-        // Delicate sweeping outer catenary edge thread (signature S06 silhouette)
-        float edgeThread = exp(-pow((diag - (drapeBound - 0.05)) * 38.0, 2.0));
+        // Delicate sweeping outer & inner catenary silk curtains (signature S06 foreground corner silhouette)
+        float edgeThread = exp(-pow((diag - (drapeBound - 0.05)) * 46.0, 2.0));
+        float innerDrape = exp(-pow((diag - (drapeBound - 0.19 - 0.04 * warpA)) * 34.0, 2.0)) * 0.62;
+        float fineStrand = exp(-pow((diag - (drapeBound - 0.33 + 0.05 * warpB)) * 30.0, 2.0)) * 0.42;
 
         // Irregular ragged holes / tears in the ancient silk
         float tearNoise = webNoise(wuv * 6.5 + vec2(sideSeed * 1.9, 4.2))
                         * 0.65 + webNoise(wuv * 14.0 + sideSeed) * 0.35;
-        float intact = smoothstep(0.30, 0.66, tearNoise);
+        float intact = smoothstep(0.28, 0.68, tearNoise);
 
-        // Warm dusty gossamer veil concentrated toward the dark corner, fading out toward the chasm
-        float cornerMist = (1.0 - smoothstep(0.04, 0.68, webR)) * (0.30 + 0.70 * tearNoise);
+        // Silky silver-dust gossamer veil concentrated toward the dark corner, tapering smoothly into the chasm
+        float cornerMist = (1.0 - smoothstep(0.04, 0.72, webR)) * (0.34 + 0.66 * tearNoise) * (0.55 + 0.45 * smoothstep(0.20, 0.85, webNoise(wuv * 9.5 + sideSeed)));
 
-        // Blend silk warmly into shadowed sandstone corners with a warm dusty-ivory firelight catchlight along outer threads
-        diffuseColor.rgb *= mix(vec3(0.92, 0.80, 0.64), vec3(1.18, 1.06, 0.88), smoothstep(0.08, 0.72, webR));
+        // Cool dusty silver-pearl silk tint with delicate ivory catchlight along outer catenary strands (S06)
+        diffuseColor.rgb *= mix(vec3(0.84, 0.83, 0.82), vec3(1.12, 1.10, 1.07), smoothstep(0.08, 0.74, webR));
 
-        // Keep upper-column wisps ultra-delicate while foreground lower-corner radial silk drapes catch warm firelight (S06)
-        float upperBoost = mix(1.0, 0.44, isUpper);
-        float silk = (cornerMist * 0.38
-                   + max(spokeLine * 0.86, ringLine * 0.66 * tearNoise) * (0.34 + 0.66 * intact)
-                   + edgeThread * 0.88 * (0.48 + 0.52 * intact)) * upperBoost;
+        // Keep upper-column wisps ultra-delicate while foreground lower-corner gossamer curtains catch subtle rim light
+        float upperBoost = mix(1.0, 0.42, isUpper);
+        float silk = (cornerMist * 0.46
+                   + max(spokeLine * 0.68, ringLine * 0.46 * tearNoise) * (0.32 + 0.68 * intact)
+                   + (edgeThread * 0.82 + innerDrape + fineStrand) * (0.46 + 0.54 * intact)) * upperBoost;
         diffuseColor.a = clamp(diffuseColor.a * borderFade * drapeMask * silk, 0.0, 1.0);
         `,
       );
   };
-  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v6';
+  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v7';
 
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;
