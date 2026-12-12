@@ -1629,27 +1629,65 @@ export function buildExpeditionTentGeometry(
   const poleSegs = Math.max(6, Math.floor(cfg.radialSegments * 0.7));
   const ridgePoleGeo = new THREE.CylinderGeometry(0.035, 0.035, d + 0.3, poleSegs, 6);
   const rpp = ridgePoleGeo.attributes.position as THREE.BufferAttribute;
+  const rpCols = new Float32Array(rpp.count * 3);
   for (let i = 0; i < rpp.count; i++) {
     const zNorm = Math.max(-1, Math.min(1, rpp.getY(i) / (halfD + 0.15)));
     // Cylinder Y becomes local Z after rotateX(PI/2); Cylinder Z becomes -local Y
     const sag = (1 - zNorm * zNorm) * (ridgeSagMax * 0.85);
-    rpp.setZ(i, rpp.getZ(i) + sag);
+    const origZ = rpp.getZ(i);
+    rpp.setZ(i, origZ + sag);
+    // Sunlit bleached-cedar upper crown (-origZ = +worldY) vs shadowed underside gripping the canvas
+    const topFrac = Math.max(0, Math.min(1, (-origZ / 0.035) * 0.5 + 0.5));
+    const endWeather = 0.94 + 0.12 * Math.abs(zNorm);
+    const shade = (0.52 + topFrac * 0.68) * endWeather;
+    rpCols[i * 3] = Math.min(1.26, shade * 1.06);
+    rpCols[i * 3 + 1] = Math.min(1.18, shade * 0.98);
+    rpCols[i * 3 + 2] = Math.min(1.02, shade * 0.84);
   }
+  ridgePoleGeo.setAttribute('color', new THREE.BufferAttribute(rpCols, 3));
   ridgePoleGeo.computeVertexNormals();
   woodParts.push({
     geometry: ridgePoleGeo,
     matrix: toWorld(makeTransform(0, ridgeY - 0.025, 0, Math.PI / 2, 0, 0)),
   });
   for (const zSign of [-1, 1]) {
+    const upGeo = new THREE.CylinderGeometry(0.032, 0.038, h + 0.08, poleSegs, 5);
+    const up = upGeo.attributes.position as THREE.BufferAttribute;
+    const uCols = new Float32Array(up.count * 3);
+    for (let i = 0; i < up.count; i++) {
+      const yNorm = (up.getY(i) + (h + 0.08) * 0.5) / (h + 0.08);
+      const groundAo = 0.48 + 0.52 * smoothstep(0.0, 0.24, yNorm);
+      const topCapAo = 1.0 - smoothstep(0.86, 1.0, yNorm) * 0.24;
+      const sunSide = 0.86 + 0.26 * Math.max(0, Math.min(1, (up.getX(i) / 0.038) * 0.5 + 0.5));
+      const shade = groundAo * topCapAo * sunSide;
+      uCols[i * 3] = Math.min(1.22, shade * 1.05);
+      uCols[i * 3 + 1] = Math.min(1.14, shade * 0.97);
+      uCols[i * 3 + 2] = Math.min(0.98, shade * 0.83);
+    }
+    upGeo.setAttribute('color', new THREE.BufferAttribute(uCols, 3));
     woodParts.push({
-      geometry: new THREE.CylinderGeometry(0.032, 0.038, h + 0.08, poleSegs),
+      geometry: upGeo,
       matrix: toWorld(makeTransform(0, 0.02, zSign * (halfD - 0.02))),
     });
   }
   for (const xSign of [-1, 1]) {
     for (const zSign of [-1, 1]) {
+      const cpGeo = new THREE.CylinderGeometry(0.022, 0.026, wallH + 0.05, poleSegs, 4);
+      const cp = cpGeo.attributes.position as THREE.BufferAttribute;
+      const cCols = new Float32Array(cp.count * 3);
+      for (let i = 0; i < cp.count; i++) {
+        const yNorm = (cp.getY(i) + (wallH + 0.05) * 0.5) / (wallH + 0.05);
+        const groundAo = 0.46 + 0.54 * smoothstep(0.0, 0.26, yNorm);
+        const eaveAo = 1.0 - smoothstep(0.82, 1.0, yNorm) * 0.22;
+        const sunSide = 0.88 + 0.24 * Math.max(0, Math.min(1, (cp.getX(i) / 0.026) * 0.5 + 0.5));
+        const shade = groundAo * eaveAo * sunSide;
+        cCols[i * 3] = Math.min(1.20, shade * 1.05);
+        cCols[i * 3 + 1] = Math.min(1.12, shade * 0.97);
+        cCols[i * 3 + 2] = Math.min(0.96, shade * 0.84);
+      }
+      cpGeo.setAttribute('color', new THREE.BufferAttribute(cCols, 3));
       woodParts.push({
-        geometry: new THREE.CylinderGeometry(0.022, 0.026, wallH + 0.05, poleSegs),
+        geometry: cpGeo,
         matrix: toWorld(makeTransform(xSign * (halfW - 0.02), -halfH + wallH * 0.5, zSign * (halfD - 0.02))),
       });
     }
@@ -1728,14 +1766,24 @@ export function buildExpeditionTentGeometry(
       const pegGeo = new THREE.CylinderGeometry(0.0165, 0.0085, 0.21, 6, 3);
       {
         const pp = pegGeo.attributes.position as THREE.BufferAttribute;
+        const pCols = new Float32Array(pp.count * 3);
         for (let i = 0; i < pp.count; i++) {
           const py = pp.getY(i);
+          let pShade = 0.88;
           if (py > 0.065) {
             pp.setXYZ(i, pp.getX(i) * 1.16, py, pp.getZ(i) * 1.16);
+            pShade = 1.18; // mallet-worn sun-bleached cedar top head
           } else if (py > 0.015 && py < 0.055) {
             pp.setXYZ(i, pp.getX(i) * 0.84, py, pp.getZ(i) * 0.84);
+            pShade = 0.56; // rope-rubbed recessed notch groove
+          } else if (py < -0.015) {
+            pShade = 0.44 + 0.44 * smoothstep(-0.105, -0.015, py); // dark sand-contact base
           }
+          pCols[i * 3] = Math.min(1.24, pShade * 1.06);
+          pCols[i * 3 + 1] = Math.min(1.16, pShade * 0.97);
+          pCols[i * 3 + 2] = Math.min(0.98, pShade * 0.82);
         }
+        pegGeo.setAttribute('color', new THREE.BufferAttribute(pCols, 3));
         pegGeo.computeVertexNormals();
       }
       woodParts.push({
