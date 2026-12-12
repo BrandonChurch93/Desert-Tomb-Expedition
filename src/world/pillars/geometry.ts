@@ -427,6 +427,28 @@ export function buildPillarsGeometry(
   }
 
   const wallsGeom = mergeGeometryParts(wallParts);
+  // World-space triplanar UVs matching the 25 m x 9 m wall relief reference scale
+  // (repeat 5x1, 6x16 blocks -> uniform 0.83 m x 0.56 m horizontal ashlar courses on every wall & pilaster)
+  const wallPos = wallsGeom.getAttribute('position');
+  const wallNor = wallsGeom.getAttribute('normal');
+  const wallUv = wallsGeom.getAttribute('uv');
+  for (let i = 0; i < wallPos.count; i++) {
+    const wx = wallPos.getX(i);
+    const wy = wallPos.getY(i);
+    const wz = wallPos.getZ(i);
+    const nx = Math.abs(wallNor.getX(i));
+    const ny = Math.abs(wallNor.getY(i));
+    const nz = Math.abs(wallNor.getZ(i));
+    const vCoord = (wy + 3.5) / 9.0;
+    if (nx >= ny && nx >= nz) {
+      wallUv.setXY(i, (wz + 53.0) / 25.0, vCoord);
+    } else if (nz >= ny) {
+      wallUv.setXY(i, (wx + 5.0) / 25.0, vCoord);
+    } else {
+      wallUv.setXY(i, (wx + 5.0) / 25.0, (wz + 53.0) / 9.0);
+    }
+  }
+  wallUv.needsUpdate = true;
   disposables.push(wallsGeom);
   meshes.push(tagMesh(new THREE.Mesh(wallsGeom, materials.sandstoneWallRelief), 'pillars_walls_relief', 'wall'));
 
