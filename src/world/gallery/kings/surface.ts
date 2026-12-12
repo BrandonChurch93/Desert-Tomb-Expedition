@@ -131,16 +131,17 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   right_1: { exposure: 0.84, enamelSaturation: 1.35, enamelGain: 0.82, enamelRoughnessCap: 0.42, contrast: 1.34, blueLift: 0.5, saturation: 1.22, metalTint: [1.07, 0.96, 0.83] },
   // quality3 trial 5: cracked matte carved lapis stone robe (less glossy lacquer) and richer antique-gold face/collar on King 8
   // quality3 trial 24: warm burnished royal gold patina contrasting against King 8's cobalt-lapis robe and right_2's cool electrum
+  // quality3 trial 66: deepen sculpted hammered-gold contrast on King 8's face, cheekbones, and mirror rim while preserving cracked matte lapis robe
   right_3: {
-    exposure: 0.36,
+    exposure: 0.33,
     enamelSaturation: 1.45,
     enamelGain: 0.44,
     enamelRoughnessCap: 0.49,
-    contrast: 1.42,
+    contrast: 1.55,
     blueLift: 0.55,
     blueTint: [0.38, 0.68, 1.32],
     saturation: 1.22,
-    metalTint: [1.14, 0.96, 0.8],
+    metalTint: [1.08, 0.96, 0.82],
   },
   // quality3 trial 1: King 5 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
   // quality3 trial 24: cool tarnished electrum patina opposite left_4's warm copper-gold
