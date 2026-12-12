@@ -3219,6 +3219,20 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
           shader.fragmentShader = shader.fragmentShader
             .replace('#include <common>', '#include <common>\nvarying vec3 vRampStoneWPos;\nvarying vec3 vRampStoneWN;\nvarying float vRampStoneAbove;')
             .replace(
+              '#include <map_fragment>',
+              `#include <map_fragment>
+              {
+                // Warm the cool grey-ash overhead transverse ceiling lintel beams into weathered desert ochre-sandstone
+                // with softly dusted mortar seams so they sit cohesively inside the warm amber ceiling vault (S03).
+                float sBeamHigh = smoothstep( 2.25, 2.72, vRampStoneAbove );
+                float sPatina = 0.93 + 0.07 * sin( vRampStoneWPos.x * 4.1 + vRampStoneWPos.z * 2.7 ) * cos( vRampStoneWPos.x * 2.3 - vRampStoneWPos.y * 5.2 );
+                diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.08, 0.93, 0.74 ) * sPatina, sBeamHigh );
+                float sLum = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+                float sJoint = 1.0 - smoothstep( 0.008, 0.042, sLum );
+                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.072, 0.052, 0.034 ), sJoint * sBeamHigh * 0.42 );
+              }`,
+            )
+            .replace(
               '+ rampDayIrr ) * lightMapIntensity;',
               `+ rampDayIrr ) * lightMapIntensity;
               {
@@ -3265,7 +3279,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.stone.v6';
+        mat.customProgramCacheKey = () => 'ramp.baked.stone.v7';
       }
       if (name === 'ramp_ceiling') {
         // Compress bright mid-corridor baked coffer glare so the overhead ceiling recedes smoothly into warm umber shadow (S03),
