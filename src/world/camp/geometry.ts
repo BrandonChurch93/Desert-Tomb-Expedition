@@ -954,20 +954,22 @@ export function buildDesertSandGeometry(
       const strata = 1.0 + Math.sin(vx * 2.8 + ph) * 0.16 + Math.cos(vz * 3.1 - ph) * 0.14;
       vx *= strata;
       vz *= strata;
-      // Flat wind-planed desert caprock crown + gently stepped bedding ledge
+      // Flat wind-planed desert sandstone caprock crown + gently stepped bedding ledge
       if (vy > 0.22) {
         vy = 0.22 + (vy - 0.22) * 0.26;
       }
       sPos.setXYZ(v, vx, vy, vz);
-      const sandBlend = smoothstep(0.18, -0.38, vy) * 0.76;
-      const sunCrown = smoothstep(0.08, 0.42, vy) * 0.09;
-      const ledgeDark = Math.exp(-Math.pow((vy - 0.05) / 0.12, 2)) * 0.10;
-      const cr = Math.min(1, (0.48 - ledgeDark + sunCrown) * (1 - sandBlend) + 0.64 * sandBlend);
-      const cg = Math.min(1, (0.31 - ledgeDark * 0.8 + sunCrown * 0.82) * (1 - sandBlend) + 0.45 * sandBlend);
-      const cb = Math.min(1, (0.17 - ledgeDark * 0.6 + sunCrown * 0.55) * (1 - sandBlend) + 0.24 * sandBlend);
-      sCols[v * 3] = cr;
-      sCols[v * 3 + 1] = cg;
-      sCols[v * 3 + 2] = cb;
+      // Red-ochre desert sandstone bedrock matching the canyon talus, with wind-drifted sand only at buried skirt
+      const sandBlend = smoothstep(0.06, -0.42, vy) * 0.72;
+      const sunCrown = smoothstep(0.14, 0.40, vy) * 0.07;
+      const strataVein = (Math.sin(vx * 5.2 + vz * 3.7 + ph) * 0.5 + 0.5) * 0.06;
+      const ledgeDark = Math.exp(-Math.pow((vy - 0.06) / 0.10, 2)) * 0.13;
+      const rockR = 0.34 + strataVein + sunCrown - ledgeDark;
+      const rockG = 0.17 + strataVein * 0.65 + sunCrown * 0.72 - ledgeDark * 0.80;
+      const rockB = 0.085 + strataVein * 0.40 + sunCrown * 0.48 - ledgeDark * 0.55;
+      sCols[v * 3] = Math.max(0.05, Math.min(1, rockR * (1 - sandBlend) + 0.56 * sandBlend));
+      sCols[v * 3 + 1] = Math.max(0.04, Math.min(1, rockG * (1 - sandBlend) + 0.38 * sandBlend));
+      sCols[v * 3 + 2] = Math.max(0.02, Math.min(1, rockB * (1 - sandBlend) + 0.20 * sandBlend));
     }
     slabGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
     slabGeo.computeVertexNormals();
