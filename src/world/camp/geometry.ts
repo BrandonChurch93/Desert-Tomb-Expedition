@@ -2963,7 +2963,7 @@ export function buildMapTableAndPropsGeometry(
     const txL = -0.04 + mx * Math.cos(0.04) + mz * Math.sin(0.04);
     const tzL = 0.02 - mx * Math.sin(0.04) + mz * Math.cos(0.04);
 
-    let ao = 1.0 - edgeWear * 0.14;
+    let ao = 1.0 - edgeWear * 0.22;
     // Contact shadow under the 2 smooth map-holding stones
     const dStone1 = Math.hypot(txL - -0.38, tzL - -0.16);
     ao = Math.min(ao, 0.22 + 0.78 * smoothstep(0.032, 0.105, dStone1));
@@ -2986,12 +2986,12 @@ export function buildMapTableAndPropsGeometry(
       ao = Math.min(ao, 0.62 + 0.38 * smoothstep(0.0, 0.14, dRightScroll));
     }
 
-    // Crisp sunlit ivory-cream parchment center popping off the pine tabletop, with warm golden lamp spill on the right
+    // Crisp sunlit sun-bleached ivory-cream parchment center popping off the pine tabletop, with warm golden lamp spill on the right
     const dLamp = Math.hypot(txL - lampLocalX, tzL - lampLocalZ);
     const spill = Math.pow(Math.max(0, 1.0 - dLamp / 0.68), 1.65);
-    mCols[i * 3] = Math.min(1.38, ao * (1.24 + spill * 0.24));
-    mCols[i * 3 + 1] = Math.min(1.30, ao * (1.20 + spill * 0.14));
-    mCols[i * 3 + 2] = Math.min(1.18, ao * (1.12 - spill * 0.12));
+    mCols[i * 3] = Math.min(1.62, ao * (1.44 + spill * 0.18));
+    mCols[i * 3 + 1] = Math.min(1.54, ao * (1.41 + spill * 0.11));
+    mCols[i * 3 + 2] = Math.min(1.42, ao * (1.32 - spill * 0.06));
   }
   mapPlane.setAttribute('color', new THREE.BufferAttribute(mCols, 3));
   mapPlane.computeVertexNormals();
