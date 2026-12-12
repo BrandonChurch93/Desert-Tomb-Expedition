@@ -443,6 +443,36 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
     let cg = 1.0;
     let cb = 1.0;
 
+    // -1) Q3 Trial 97: Oiled hand-worn leather grip patina & wrap-seam grooves on the lower torch handle (y in [-0.125, +0.032])
+    if (y >= -0.128 && y <= 0.035) {
+      const gripBand =
+        smoothstep01((y + 0.126) / 0.010) *
+        smoothstep01((0.033 - y) / 0.010);
+      if (gripBand > 0.005) {
+        const thetaG = Math.atan2(z, x);
+        // Helical leather-strip wrap seam valleys & worn palm-polished strip crowns
+        const wrapSeam = Math.pow(0.5 - 0.5 * Math.cos(y * 310.0 + thetaG * 1.0), 3.0);
+        const leatherMottle =
+          0.90 +
+          0.07 * Math.sin(thetaG * 11.0 + y * 145.0) +
+          0.03 * Math.cos(thetaG * 23.0 - y * 240.0);
+        // Subtle warm hand-oil darkening at the center of the grip where the palm presses
+        const palmPress = 1.0 - 0.14 * Math.exp(-Math.pow((y + 0.042) / 0.048, 2));
+        // Crisp dark shadow at top/bottom leather-wrap terminations against the wooden shaft
+        const endSeam =
+          1.0 -
+          0.26 * Math.exp(-Math.pow((y - 0.026) / 0.007, 2)) -
+          0.26 * Math.exp(-Math.pow((y + 0.120) / 0.008, 2));
+        const seamShade = (1.0 - 0.24 * wrapSeam) * leatherMottle * palmPress * endSeam;
+        const gr = seamShade * 1.06;
+        const gg = seamShade * 0.96;
+        const gb = seamShade * 0.84;
+        cr = cr * (1 - gripBand) + gr * gripBand;
+        cg = cg * (1 - gripBand) + gg * gripBand;
+        cb = cb * (1 - gripBand) + gb * gripBand;
+      }
+    }
+
     // 0) Q3 Trial 91 + 94: Carved wooden shaft warm hardwood flute-grain patina, brass-collar contact AO,
     //    & hand-oil grip transition (y in [0.02, 0.125]), plus subtle antique-brass tarnish at collar seams (y in [0.120, 0.174])
     if (y >= 0.015 && y <= 0.176) {
