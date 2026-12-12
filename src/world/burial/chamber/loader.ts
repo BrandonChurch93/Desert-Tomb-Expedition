@@ -446,6 +446,13 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                   _soot = clamp( _soot + _sdHalo * 0.34, 0.0, 0.80 );
                 }
               }
+              if ( abs( vBurialWorldPos.x ) > 2.98 && abs( vBurialWorldPos.z + 110.65 ) < 0.58 && abs( vBurialWorldPos.y + 1.68 ) < 0.58 ) {
+                // Recessed contact shadow halo on both hammered-gold side walls grounding the flanking rayed sun disks in 3D relief
+                float _sideR = length( vec2( vBurialWorldPos.z + 110.65, vBurialWorldPos.y + 1.68 ) );
+                float _sideHalo = exp( -pow( ( _sideR - 0.305 ) / 0.088, 2.0 ) );
+                float _sideRays = clamp( ( 0.54 - _sideR ) * 2.6, 0.0, 1.0 );
+                _soot = clamp( _soot + _sideHalo * 0.42 + _sideRays * 0.14, 0.0, 0.84 );
+              }
               diffuseColor.rgb *= ( 1.06 + 0.14 * _wallH - _soot );
             }`,
           );
