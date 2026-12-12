@@ -403,7 +403,7 @@ if (fbStarMask > 0.01) {
  * 0 extra draw calls, triangles, or textures.
  */
 function finishTopplingColumn(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v1';
+  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v2';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -427,26 +427,26 @@ varying vec3 vTcLocalPos;`,
         `#include <map_fragment>
 // Warm gilded-ochre shaft matching the flanking torchlit Gallery of Kings columns
 float tcLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-vec3 tcWarmSand = diffuseColor.rgb * vec3(1.22, 1.00, 0.70);
-// Object-space axial painted Egyptian collar & capital bands (crimson, lapis, gold)
+vec3 tcWarmSand = diffuseColor.rgb * vec3(1.24, 1.02, 0.70);
+// Object-space axial painted Egyptian capital (y=2.42..3.16), neck collar (1.98..2.38) & base bands
 float tcY = vTcLocalPos.y;
 float tcAng = atan(vTcLocalPos.z, vTcLocalPos.x);
 float tcPetal = 0.5 + 0.5 * cos(tcAng * 12.0);
-float tcBandUpper = smoothstep(1.35, 1.48, tcY) * (1.0 - smoothstep(2.05, 2.20, tcY));
-float tcBandCollar = smoothstep(0.95, 1.04, tcY) * (1.0 - smoothstep(1.26, 1.35, tcY));
-float tcBandBase = smoothstep(-0.15, -0.02, tcY) * (1.0 - smoothstep(0.32, 0.45, tcY));
-float tcDustBreak = clamp(tcLum * 1.45, 0.25, 1.0);
-vec3 tcGold = vec3(0.62, 0.43, 0.12) * tcDustBreak;
-vec3 tcCrimson = vec3(0.46, 0.13, 0.08) * tcDustBreak;
-vec3 tcLapis = vec3(0.08, 0.19, 0.38) * tcDustBreak;
-vec3 tcTurq = vec3(0.09, 0.32, 0.28) * tcDustBreak;
-vec3 tcUpperColor = mix(tcLapis, mix(tcCrimson, tcGold, smoothstep(0.35, 0.75, tcPetal)), smoothstep(1.42, 1.98, tcY));
-vec3 tcCollarColor = mix(tcGold, tcCrimson, step(0.5, fract(tcY * 8.5)));
+float tcBandUpper = smoothstep(2.40, 2.50, tcY) * (1.0 - smoothstep(3.08, 3.18, tcY));
+float tcBandCollar = smoothstep(1.96, 2.04, tcY) * (1.0 - smoothstep(2.32, 2.40, tcY));
+float tcBandBase = smoothstep(0.04, 0.14, tcY) * (1.0 - smoothstep(0.46, 0.58, tcY));
+float tcDustBreak = clamp(tcLum * 1.55, 0.30, 1.0);
+vec3 tcGold = vec3(0.68, 0.47, 0.13) * tcDustBreak;
+vec3 tcCrimson = vec3(0.50, 0.14, 0.08) * tcDustBreak;
+vec3 tcLapis = vec3(0.08, 0.21, 0.44) * tcDustBreak;
+vec3 tcTurq = vec3(0.09, 0.35, 0.30) * tcDustBreak;
+vec3 tcUpperColor = mix(tcLapis, mix(tcCrimson, tcGold, smoothstep(0.35, 0.75, tcPetal)), smoothstep(2.48, 3.04, tcY));
+vec3 tcCollarColor = mix(tcGold, mix(tcCrimson, tcTurq, step(0.5, fract(tcY * 6.0))), step(0.45, fract(tcY * 11.0)));
 vec3 tcBaseColor = mix(tcTurq, tcGold, smoothstep(0.4, 0.7, tcPetal));
 diffuseColor.rgb = mix(diffuseColor.rgb, tcWarmSand, 0.78);
-diffuseColor.rgb = mix(diffuseColor.rgb, tcUpperColor, tcBandUpper * 0.68);
-diffuseColor.rgb = mix(diffuseColor.rgb, tcCollarColor, tcBandCollar * 0.62);
-diffuseColor.rgb = mix(diffuseColor.rgb, tcBaseColor, tcBandBase * 0.52);`,
+diffuseColor.rgb = mix(diffuseColor.rgb, tcUpperColor, tcBandUpper * 0.78);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcCollarColor, tcBandCollar * 0.74);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcBaseColor, tcBandBase * 0.56);`,
       )
       .replace(
         '#include <emissivemap_fragment>',
