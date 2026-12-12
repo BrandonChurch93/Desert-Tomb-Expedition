@@ -2,24 +2,24 @@
   "unit": "kings",
   "name": "Gallery Kings",
   "branch": "quality3/kings",
-  "commit": "a387e4aa022621d7cb1aadbef6858b82e66b77bb",
+  "commit": "fc6bca149577b8246dd608f017fc7184ebc34741",
   "baseline": "242c116b",
-  "rejudge": 113,
-  "timestamp_mt": "2026-12-11 04:21 PM MST",
-  "score": 9.7,
-  "previous_score": 9.5,
-  "delta": 0.2,
+  "rejudge": 125,
+  "timestamp_mt": "2026-12-11 07:30 PM MST",
+  "score": 9.9,
+  "previous_score": 9.7,
+  "delta": "+0.2",
   "status": "PASS",
-  "sheet": "judging/q3/sheets/kings-a387e4aa-sheet.jpg",
+  "sheet": "judging/q3/sheets/kings-fc6bca14-sheet.jpg",
   "frametime": {
     "gallery_test": {
-      "mode": "3-leg 30d A/B/A",
-      "base_A1_ms": 2278.8,
-      "trial_B_ms": 2284.7,
-      "base_A2_ms": 2272.2,
-      "base_mean_ms": 2275.50,
-      "base_spread_pct": 0.29,
-      "delta_pct": 0.40,
+      "mode": "5-leg 30d A/B/A/B/A",
+      "base_legs_ms": [2265.8, 2300.0, 2347.2],
+      "base_mean_ms": 2304.33,
+      "base_spread_pct": 3.53,
+      "trial_legs_ms": [2289.1, 2291.4],
+      "trial_mean_ms": 2290.25,
+      "delta_pct": -0.61,
       "base_draw_calls": 261,
       "trial_draw_calls": 257,
       "base_triangles": 1144942,
@@ -27,13 +27,13 @@
       "pass": true
     },
     "gallery_look": {
-      "mode": "3-leg 30d A/B/A",
-      "base_A1_ms": 2276.6,
-      "trial_B_ms": 2291.1,
-      "base_A2_ms": 2287.7,
-      "base_mean_ms": 2282.15,
-      "base_spread_pct": 0.49,
-      "delta_pct": 0.39,
+      "mode": "5-leg 30d A/B/A/B/A",
+      "base_legs_ms": [2365.7, 2346.6, 2334.8],
+      "base_mean_ms": 2349.03,
+      "base_spread_pct": 1.32,
+      "trial_legs_ms": [2358.2, 2330.1],
+      "trial_mean_ms": 2344.15,
+      "delta_pct": -0.21,
       "base_draw_calls": 251,
       "trial_draw_calls": 247,
       "base_triangles": 1138724,
@@ -41,9 +41,14 @@
       "pass": true
     }
   },
+  "fullSuite": {
+    "files": "104/104",
+    "tests": "687/687",
+    "pass": true
+  },
   "top_gaps": [
-    "King 1 close-up facial transitions (eyes, nostrils, mouth corners) read slightly smooth; fine hammered-gold micro-pitting, deeper facial crease patina, and a tighter crown-to-forehead contact shadow will elevate the hero close-up.",
-    "Mid-hall King 3 (second left bay) catches slightly uniform orange torchlight across its chest; stronger collar/armpit occlusion and subtle tarnished-bronze patina variation will match foreground statue depth.",
-    "Leaning statue in reverse view (top-right) shows a pale, smooth upper arm against its dark patterned robe; warmer weathered-gold metallic patina, crisper arm-to-robe contact occlusion, and subtle dust along its tilted base will unify the reverse view."
+    "King 1 close-up crown vertical flutes and upper rim (03-king1-film) read slightly smoother and cleaner than the newly pitted hammered-gold face below it; adding subtle hammered-gold micro-pitting and faint tarnish along the vertical flute valleys and inner crown point notches will match the face's tactile realism.",
+    "King 2 (second left bay in 01-gallery-look-rough / 04-gallery-look-film) sits right beside the bright bay-2 torch and still catches a slightly broad, uniform orange-gold specular band compared to the rich multi-tone patina now on Kings 1, 3, 4, 5, and 6; adding matching hammered patina, collar/arm crevice tarnish, and subtle roughness breakup will complete the full 6-king set.",
+    "King 1 plinth foot contact (01-gallery-look-rough / 04-gallery-look-film): adding a faint dusting of drifted sand granules tucked right against the gold ankle/plinth seam (matching the dusty plinth corners) will ground the hero statue even more naturally into the hall."
   ]
 }
