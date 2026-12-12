@@ -2230,37 +2230,37 @@ export function buildCratesAndCansGeometry(
           }
         }
         const py = pyLocal + localY;
-        // Dust accumulation along bottom chime & lower body, dark grime in dent hollows, scuffed zinc sheen
+        // Warm desert-dust settling along bottom chime & lower body, dark grime in dent hollows, scuffed zinc sheen
         const tH = Math.max(0, Math.min(1, (py + 0.175) / 0.36));
-        const dust = Math.pow(Math.max(0, 1 - tH * 1.55), 1.35);
-        const footContact = 1.0 - smoothstep(0.0, 0.12, tH);
+        const dust = Math.pow(Math.max(0, 1 - tH * 1.18), 1.15);
+        const footContact = 1.0 - smoothstep(0.0, 0.075, tH);
         const scuffWave = Math.sin(px * 44 + py * 31 + pz * 37) * 0.55 + Math.cos(px * 23 - py * 47 + pz * 19) * 0.45;
         const paintChip = smoothstep(0.18, 0.66, scuffWave);
-        const darkGrime = smoothstep(-0.22, -0.72, scuffWave) * 0.30;
+        const darkGrime = smoothstep(-0.22, -0.72, scuffWave) * 0.28;
         const upperWarmth = smoothstep(0.30, 0.94, tH);
-        // Proud rolled ribs & rims catch bright brushed-zinc sunlight; only bottom foot chime stays grounded dark
-        const accentShade = isAccent ? (tH < 0.14 ? 0.72 : 1.14) : 1.0;
-        // Base weathered galvanized tin -> subtle oxidized patina -> warm dusty foot -> bright brushed zinc sheen
-        let r = tint[0] * (1 - darkGrime) + 0.40 * darkGrime;
+        // Proud rolled ribs & rims catch warm sunlit zinc/tin sheen; bottom chime holds warm dust over grounded contact
+        const accentShade = isAccent ? (tH < 0.14 ? 0.88 : 1.14) : 1.0;
+        // Base weathered galvanized tin -> subtle oxidized patina -> warm sunlit desert-dust base -> brushed zinc sheen
+        let r = tint[0] * (1 - darkGrime) + 0.42 * darkGrime;
         let g = tint[1] * (1 - darkGrime) + 0.38 * darkGrime;
-        let b = tint[2] * (1 - darkGrime) + 0.35 * darkGrime;
-        // Scuffed highlights & upper shoulder expose bright warm-sunlit brushed zinc/tin sheen
-        r = r * (1 - paintChip * 0.48) + (1.22 + upperWarmth * 0.10) * (paintChip * 0.48);
-        g = g * (1 - paintChip * 0.48) + (1.21 + upperWarmth * 0.08) * (paintChip * 0.48);
-        b = b * (1 - paintChip * 0.48) + (1.19 + upperWarmth * 0.04) * (paintChip * 0.48);
-        // Dent hollows hold subtle oxidized grime
+        let b = tint[2] * (1 - darkGrime) + 0.33 * darkGrime;
+        // Scuffed highlights & upper shoulder expose warm-sunlit brushed zinc/tin sheen (softly warmed to match sunset camp)
+        r = r * (1 - paintChip * 0.46) + (1.24 + upperWarmth * 0.10) * (paintChip * 0.46);
+        g = g * (1 - paintChip * 0.46) + (1.20 + upperWarmth * 0.07) * (paintChip * 0.46);
+        b = b * (1 - paintChip * 0.46) + (1.12 + upperWarmth * 0.02) * (paintChip * 0.46);
+        // Dent hollows hold subtle warm oxidized grime
         if (dentStrength > 0) {
           const dm = dentStrength * 0.46;
-          r = r * (1 - dm) + 0.36 * dm;
-          g = g * (1 - dm) + 0.32 * dm;
-          b = b * (1 - dm) + 0.27 * dm;
+          r = r * (1 - dm) + 0.40 * dm;
+          g = g * (1 - dm) + 0.34 * dm;
+          b = b * (1 - dm) + 0.26 * dm;
         }
-        // Subtle windblown desert sand dust along bottom chime + grounded contact darkening
-        const sandCoat = dust * 0.46;
-        const baseShade = (1 - footContact * 0.34) * accentShade;
-        r = Math.min(1.26, (r * (1 - sandCoat) + 0.94 * sandCoat) * baseShade);
-        g = Math.min(1.24, (g * (1 - sandCoat) + 0.76 * sandCoat) * baseShade);
-        b = Math.min(1.22, (b * (1 - sandCoat) + 0.50 * sandCoat) * baseShade);
+        // Distinct warm Sahara desert-sand dust settling along lower bases & lower stiffening ribs
+        const sandCoat = dust * 0.72;
+        const baseShade = (1 - footContact * 0.18) * accentShade;
+        r = Math.min(1.28, (r * (1 - sandCoat) + 1.14 * sandCoat) * baseShade);
+        g = Math.min(1.24, (g * (1 - sandCoat) + 0.85 * sandCoat) * baseShade);
+        b = Math.min(1.18, (b * (1 - sandCoat) + 0.50 * sandCoat) * baseShade);
         cols[i * 3] = r;
         cols[i * 3 + 1] = g;
         cols[i * 3 + 2] = b;
@@ -2305,11 +2305,33 @@ export function buildCratesAndCansGeometry(
         geometry: paintCanPart(new THREE.TorusGeometry(0.068 * rs, 0.0060, 5, segs), 0.126 * hs, cfgCan.tint, true),
         matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.126 * hs, 0, Math.PI / 2, 0, 0)),
       });
-      // Offset threaded filler cap (with knurled lip ring) + angled pouring spout
+      // Offset filler neck collar with rolled lip rim + seated tapered natural cork stopper
       canParts.push({
-        geometry: paintCanPart(new THREE.CylinderGeometry(0.021, 0.024, 0.030, 8), 0.140 * hs, cfgCan.tint, false),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(-0.026 * rs, 0.140 * hs, 0.015)),
+        geometry: paintCanPart(new THREE.CylinderGeometry(0.023, 0.026, 0.024, 10), 0.136 * hs, cfgCan.tint, false),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(-0.026 * rs, 0.136 * hs, 0.015)),
       });
+      // Rolled metallic collar rim ring seated right beneath the cork stopper
+      canParts.push({
+        geometry: paintCanPart(new THREE.TorusGeometry(0.024, 0.0046, 5, 10), 0.148 * hs, [1.06, 0.94, 0.72], true),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(-0.026 * rs, 0.148 * hs, 0.015, Math.PI / 2, 0, 0)),
+      });
+      // Tapered porous warm cork stopper protruding from the filler collar (matte woodParts material, 0 extra draw calls)
+      const corkGeo = new THREE.CylinderGeometry(0.021, 0.017, 0.028, 10);
+      const corkPos = corkGeo.attributes.position as THREE.BufferAttribute;
+      const corkCols = new Float32Array(corkPos.count * 3);
+      for (let i = 0; i < corkPos.count; i++) {
+        const cyLocal = corkPos.getY(i);
+        const topWear = smoothstep(-0.008, 0.014, cyLocal);
+        corkCols[i * 3] = 1.24 - topWear * 0.18;
+        corkCols[i * 3 + 1] = 0.92 - topWear * 0.18;
+        corkCols[i * 3 + 2] = 0.56 - topWear * 0.14;
+      }
+      corkGeo.setAttribute('color', new THREE.BufferAttribute(corkCols, 3));
+      woodParts.push({
+        geometry: corkGeo,
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(-0.026 * rs, 0.160 * hs, 0.015)),
+      });
+      // Angled pouring spout with rolled lip rim
       canParts.push({
         geometry: paintCanPart(new THREE.CylinderGeometry(0.012, 0.019, 0.076, 8), 0.138 * hs, cfgCan.tint, true),
         matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0.048 * rs, 0.138 * hs, -0.01, 0, 0, cfgCan.spoutAngle)),
