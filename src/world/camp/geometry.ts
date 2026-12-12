@@ -1466,25 +1466,25 @@ export function buildExpeditionTentGeometry(
     bp.setX(i, bx * tipTaper);
     bp.setZ(i, bp.getZ(i) + (bx * bx) * 1.1);
 
-    // High-contrast dried desert sand/clay streaks, dark earthy mud grime & burnished steel digging edge
+    // Sunlit weathered brushed-steel spade with subtle dried sand-dust streaks & scoured steel digging bevel (S01)
     const lowerBand = smoothstep(0.10, -0.06, by);
     const streakWave = Math.sin(bx * 54.0 + by * 11.0) * 0.6 + Math.cos(bx * 27.0 - by * 16.0) * 0.4;
-    const clayMask = Math.min(1, lowerBand * smoothstep(-0.25, 0.55, streakWave));
-    const mudMask = Math.min(1, smoothstep(0.06, -0.04, by) * smoothstep(0.15, -0.55, streakWave) * 0.85);
-    const edgeWear = smoothstep(-0.108, -0.145, by);
-    // Dark gunmetal iron upper blade -> warm dried ochre-sand clay streaks + dark mud grime -> scoured pale steel bevel
-    const baseR = 0.62;
-    const baseG = 0.60;
-    const baseB = 0.58;
-    const clayR = 2.08;
-    const clayG = 1.66;
-    const clayB = 0.96;
-    const mudR = 0.44;
-    const mudG = 0.34;
-    const mudB = 0.22;
-    const wearR = 1.92;
-    const wearG = 1.88;
-    const wearB = 1.82;
+    const clayMask = Math.min(1, lowerBand * smoothstep(-0.20, 0.60, streakWave) * 0.55);
+    const mudMask = Math.min(1, smoothstep(0.06, -0.04, by) * smoothstep(0.15, -0.55, streakWave) * 0.45);
+    const edgeWear = smoothstep(-0.105, -0.145, by);
+    // Bright sunlit brushed steel upper blade -> light dusty sand streaks -> gleaming scoured steel digging edge
+    const baseR = 1.58;
+    const baseG = 1.54;
+    const baseB = 1.48;
+    const clayR = 1.95;
+    const clayG = 1.72;
+    const clayB = 1.32;
+    const mudR = 0.96;
+    const mudG = 0.86;
+    const mudB = 0.72;
+    const wearR = 2.15;
+    const wearG = 2.08;
+    const wearB = 1.98;
     let cr = baseR * (1 - mudMask) + mudR * mudMask;
     let cg = baseG * (1 - mudMask) + mudG * mudMask;
     let cb = baseB * (1 - mudMask) + mudB * mudMask;
