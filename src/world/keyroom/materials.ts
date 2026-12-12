@@ -186,7 +186,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   const rubbleAndSand = new THREE.MeshLambertMaterial({
     name: 'keyroom_rubble_and_sand',
-    color: 0x6f5b44,
+    map: atlas.monolithStoneMap,
+    color: 0xb6a895,
   });
 
   // Fine sifted pale desert limestone sand mound beneath the right falling sand curtain
