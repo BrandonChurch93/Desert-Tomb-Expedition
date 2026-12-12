@@ -295,18 +295,24 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _brR = sqrt( _brDx * _brDx + _brDz * _brDz );
               float _brLit = step( 0.001, lightMapIntensity );
               if ( vBurialWorldPos.y > -2.54 ) {
-                // Crisp warm firelight rim along the top lip of all four dark bronze bowls, plus glowing red-orange coals inside
-                float _brLip = smoothstep( -2.445, -2.398, vBurialWorldPos.y );
-                float _brUpper = smoothstep( -2.53, -2.40, vBurialWorldPos.y ) * 0.24;
+                // Crisp warm firelight rim along the top lip of all four dark bronze bowls, subtle hammered-bronze rib sheen, under-lip collar shadow, and glowing red-orange coals inside (T90; zero when unlit)
+                float _brLip = smoothstep( -2.442, -2.396, vBurialWorldPos.y );
+                float _brUnderLip = exp( -pow( ( vBurialWorldPos.y + 2.452 ) / 0.016, 2.0 ) );
+                float _brUpper = smoothstep( -2.53, -2.40, vBurialWorldPos.y ) * 0.28;
                 float _brCoals = ( 1.0 - smoothstep( 0.10, 0.22, _brR ) ) * smoothstep( -2.48, -2.41, vBurialWorldPos.y );
-                reflectedLight.indirectSpecular += ( vec3( 0.36, 0.15, 0.026 ) * material.specularColor * ( _brLip + _brUpper )
-                  + vec3( 0.55, 0.15, 0.015 ) * _brCoals ) * _brLit;
-              } else if ( _brIsFront ) {
-                // Subtle warm firelight Fresnel glint on the fluted pedestal collar & stem of the two foreground braziers
+                float _brF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+                float _brBowlRim = _brF1 * _brF1 * sqrt( _brF1 );
+                float _brFlute = 0.84 + 0.16 * cos( atan( _brDz, _brDx ) * 16.0 );
+                reflectedLight.indirectDiffuse *= ( 1.0 - 0.34 * _brUnderLip );
+                reflectedLight.indirectSpecular += ( vec3( 0.44, 0.19, 0.036 ) * material.specularColor * ( _brLip * 1.15 + _brUpper * _brFlute + _brBowlRim * 0.42 )
+                  + vec3( 0.58, 0.16, 0.016 ) * _brCoals ) * _brLit;
+              } else {
+                // Subtle warm firelight Fresnel glint on the fluted pedestal collar & stem of all four standing bronze braziers (T90; zero when unlit)
                 float _brF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
                 float _brRim = _brF1 * _brF1 * _brF1;
                 float _brStemH = smoothstep( -3.15, -2.54, vBurialWorldPos.y );
-                reflectedLight.indirectSpecular += vec3( 0.26, 0.11, 0.022 ) * material.specularColor * _brRim * ( 0.35 + 0.65 * _brStemH ) * _brLit;
+                float _brCollar = exp( -pow( ( vBurialWorldPos.y + 2.62 ) / 0.045, 2.0 ) );
+                reflectedLight.indirectSpecular += vec3( 0.34, 0.145, 0.028 ) * material.specularColor * ( _brRim * ( 0.40 + 0.60 * _brStemH ) + _brCollar * 0.32 ) * _brLit;
               }
             }`
           : '';
