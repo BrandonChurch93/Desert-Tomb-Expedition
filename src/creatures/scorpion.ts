@@ -615,21 +615,27 @@ export class ScorpionRig {
           const nx = (x / (atlasH - 1)) * 2 - 1;
           const localX = nx * shadowHalfW;
           const localZ = -ny * shadowHalfD;
-          // Anatomically contoured under-thorax/abdomen shadow (breaks up the single oval blob so
-          // lit flagstones separate the core body shadow from the 8 individual tarsus contact pools).
-          const thoraxUmbraR2 = (localX / 0.76) ** 2 + ((localZ - 0.30) / 0.96) ** 2;
-          const bellyCoreR2 = (localX / 1.06) ** 2 + ((localZ - 0.14) / 1.18) ** 2;
-          const bodyPenumbraR2 = (localX / 1.52) ** 2 + ((localZ - 0.06) / 1.44) ** 2;
-          const thoraxUmbraA = Math.exp(-thoraxUmbraR2 * 1.65) * 0.96;
-          const bellyCoreA = Math.exp(-bellyCoreR2 * 1.45) * 0.76;
-          const bodyPenumbraA = Math.exp(-bodyPenumbraR2 * 1.35) * 0.28;
-          const bodyA = Math.min(0.985, 1 - (1 - thoraxUmbraA) * (1 - bellyCoreA) * (1 - bodyPenumbraA));
-          // Subtle overhang shadows beneath the two heavy raised pincer palms
+          // Tighter, darker under-body core directly beneath the thorax/abdomen mass (matching the
+          // 0.46 m hip span, centered under the body rather than sticking out in front), feathered
+          // smoothly outward into the flagstones and tied into all 8 leg-cast ground shadow bands.
+          const thoraxUmbraR2 = (localX / 0.54) ** 2 + ((localZ + 0.04) / 0.72) ** 2;
+          const abdomenCoreR2 = (localX / 0.48) ** 2 + ((localZ + 0.44) / 0.68) ** 2;
+          const bodyMidR2 = (localX / 0.92) ** 2 + ((localZ + 0.06) / 1.05) ** 2;
+          const bodyPenumbraR2 = (localX / 1.72) ** 2 + ((localZ - 0.02) / 1.48) ** 2;
+          const thoraxUmbraA = Math.exp(-thoraxUmbraR2 * 2.10) * 0.78;
+          const abdomenCoreA = Math.exp(-abdomenCoreR2 * 2.00) * 0.68;
+          const bodyMidA = Math.exp(-bodyMidR2 * 1.45) * 0.46;
+          const bodyPenumbraA = Math.exp(-bodyPenumbraR2 * 1.15) * 0.24;
+          const bodyA = Math.min(
+            0.90,
+            1 - (1 - thoraxUmbraA) * (1 - abdomenCoreA) * (1 - bodyMidA) * (1 - bodyPenumbraA),
+          );
+          // Soft feathered overhang shadows beneath the two heavy raised pincer palms
           const absX = Math.abs(localX);
-          const clawLobeR2 = ((absX - 1.46) / 0.82) ** 2 + ((localZ - 1.32) / 0.56) ** 2;
-          const clawA = Math.exp(-clawLobeR2 * 1.65) * 0.36;
-          // 8 distinct individual tarsus contact shadows + slender leg-cast shadow bands linking each
-          // planted foot inward toward its hip so all eight leg tips lock visibly into the flagstones.
+          const clawLobeR2 = ((absX - 1.46) / 0.96) ** 2 + ((localZ - 1.32) / 0.72) ** 2;
+          const clawA = Math.exp(-clawLobeR2 * 1.35) * 0.22;
+          // 8 distinct individual tarsus contact shadows + leg-cast shadow bands tying each
+          // planted foot inward to the under-body core so the whole footprint locks onto the stone.
           let footA = 0;
           let legBandA = 0;
           for (let i = 0; i < 4; i++) {
@@ -640,13 +646,13 @@ export class ScorpionRig {
             const dx = absX - fx;
             const dz = localZ - fz;
             // Tight dark tarsus contact pin right where each claw tip meets the flagstone
-            const tipPin = Math.exp(-((dx / 0.16) ** 2 + (dz / 0.14) ** 2) * 1.95) * 0.985;
+            const tipPin = Math.exp(-((dx / 0.15) ** 2 + (dz / 0.13) ** 2) * 2.15) * 0.95;
             // Distinct individual tarsus contact pool around each planted foot
-            const tipCore = Math.exp(-((dx / 0.32) ** 2 + (dz / 0.26) ** 2) * 1.65) * 0.78;
+            const tipCore = Math.exp(-((dx / 0.30) ** 2 + (dz / 0.24) ** 2) * 1.70) * 0.74;
             // Soft outer contact feather
-            const tipHalo = Math.exp(-((dx / 0.52) ** 2 + (dz / 0.42) ** 2) * 1.55) * 0.32;
-            footA = Math.max(footA, Math.min(0.99, 1 - (1 - tipPin) * (1 - tipCore * 0.72) * (1 - tipHalo)));
-            // Slender leg-cast shadow band (distinct per leg, never merging into a single blob)
+            const tipHalo = Math.exp(-((dx / 0.54) ** 2 + (dz / 0.44) ** 2) * 1.45) * 0.30;
+            footA = Math.max(footA, Math.min(0.96, 1 - (1 - tipPin) * (1 - tipCore * 0.70) * (1 - tipHalo)));
+            // Leg-cast shadow band linking each planted foot smoothly into the under-body core
             const vx = fx - hx;
             const vz = fz - hz;
             const len2 = vx * vx + vz * vz;
@@ -654,14 +660,14 @@ export class ScorpionRig {
             const px = hx + vx * tProj;
             const pz = hz + vz * tProj;
             const dPerp2 = (absX - px) ** 2 + (localZ - pz) ** 2;
-            const halfWidth = 0.14 + 0.09 * (1 - tProj);
-            const groundWeight = 0.34 + 0.28 * tProj * tProj;
+            const halfWidth = 0.16 + 0.11 * (1 - tProj);
+            const groundWeight = 0.42 + 0.34 * tProj * tProj;
             legBandA = Math.max(legBandA, Math.exp(-dPerp2 / (halfWidth * halfWidth)) * groundWeight);
           }
-          // Full 100% shadow strength across all 8 feet; smooth fade only in the outer 8% border
+          // Full shadow strength across all 8 feet; smooth fade in the outer 8% border
           const edgeFade = Math.min(1, Math.max(0, (1 - Math.max(Math.abs(nx), Math.abs(ny))) * 12));
           const combinedShadow = 1 - (1 - bodyA) * (1 - clawA) * (1 - Math.max(footA, legBandA));
-          const alpha = Math.min(0.998, combinedShadow * edgeFade);
+          const alpha = Math.min(0.96, combinedShadow * edgeFade);
           atlasData[idx] = 255;
           atlasData[idx + 1] = 255;
           atlasData[idx + 2] = 255;
@@ -779,7 +785,7 @@ export class ScorpionRig {
         fxPositions.push(vx, vy, vz);
         fxNormals.push(0, 1, 0);
         fxUvs.push(u, v);
-        fxColors.push(0.001, 0.0006, 0.0004);
+        fxColors.push(0.028, 0.017, 0.009);
       }
       fxIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
     };
@@ -787,8 +793,8 @@ export class ScorpionRig {
     const uMax = 0.496;
     const uForX = (xVal: number): number => uMin + ((xVal + shadowHalfW) / shadowW) * (uMax - uMin);
     const wingX = 2.08;
-    const flatY = 0.010;
-    const outerY = 0.080;
+    const flatY = 0.001;
+    const outerY = 0.068;
     pushContouredShadowStrip(-shadowHalfW, outerY, uMin, -wingX, flatY, uForX(-wingX));
     pushContouredShadowStrip(-wingX, flatY, uForX(-wingX), wingX, flatY, uForX(wingX));
     pushContouredShadowStrip(wingX, flatY, uForX(wingX), shadowHalfW, outerY, uMax);
@@ -1257,8 +1263,11 @@ export class ScorpionRig {
     this.bodyGroup.position.set(this.posX, bodyY, this.posZ);
     this.bodyGroup.rotation.set(this.bodyPitch, this.yawRad, this.bodyRoll, 'YXZ');
     this.bodyGroup.updateMatrixWorld(true);
-    this.contactShadow.position.set(this.posX, GALLERY_FLOOR_Y + 0.008, this.posZ);
+    this.contactShadow.position.set(this.posX, GALLERY_FLOOR_Y + 0.001, this.posZ);
     this.contactShadow.rotation.set(0, this.yawRad, 0);
+    const shadowMat = this.contactShadow.material as THREE.MeshBasicMaterial;
+    const hNorm = clamp((bodyY - GALLERY_FLOOR_Y) / SCORPION_HIP_HEIGHT_M, 0.25, 1.85);
+    shadowMat.opacity = clamp(1.0 - Math.max(0, hNorm - 1.0) * 0.22, 0.72, 1.0);
   }
 
   private computeIdealFootWorld(
