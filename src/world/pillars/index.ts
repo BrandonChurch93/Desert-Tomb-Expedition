@@ -455,6 +455,16 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         colors[i * 3 + 1] = floorShade * 0.85 + sealPool * 0.78;
         colors[i * 3 + 2] = floorShade * 0.96 + sealPool * 0.40;
         touched = true;
+      } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y > -0.45 && y <= 2.35) {
+        // Middle hammered-gold column shafts: gently shift warm amber-copper tint toward luminous antique brassy-gold
+        // matching S04, smoothly feathered into the lower & upper lapis star bands with zero per-frame shader cost
+        const shaftBell = Math.sin(Math.max(0, Math.min(1, (y + 0.45) / 2.80)) * Math.PI);
+        const aisleFacing = Math.max(0, Math.min(1, (4.35 - Math.abs(x)) / 1.55));
+        const brassLift = shaftBell * (0.45 + 0.55 * aisleFacing);
+        colors[i * 3] = 1.0 + brassLift * 0.04;
+        colors[i * 3 + 1] = 1.0 + brassLift * 0.16;
+        colors[i * 3 + 2] = 1.0 + brassLift * 0.22;
+        touched = true;
       } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y > 2.35 && y < 4.55) {
         // Upper painted-band lotus collar transitions on mid-hall & far columns:
         // subtle warm upward flame-bounce glint catching the necking collar & flared capital underside
