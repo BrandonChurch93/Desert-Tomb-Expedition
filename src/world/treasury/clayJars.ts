@@ -601,7 +601,7 @@ export function createClayJarMaterials(textures: {
 
   const clothMaterial = new THREE.MeshStandardMaterial({
     name: 'treasury_linen_cloth',
-    color: 0xd4dfe8,
+    color: 0xe4dccb,
     map: textures.linen.map,
     roughnessMap: textures.linen.roughnessMap,
     bumpMap: textures.linen.bumpMap,
