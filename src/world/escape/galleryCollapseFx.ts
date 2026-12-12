@@ -419,8 +419,9 @@ function buildForegroundFlagstonesGeometry(): THREE.BufferGeometry {
             ? rimEdge * Math.max(0, Math.min(1, (n.y + 0.35) / 1.10))
             : 0;
         const sandGrain = 0.84 + 0.16 * Math.sin(v.x * 18.7 + v.z * 16.3 + i * 2.1);
-        const bevelDust = topBevelMask * (i === 0 ? 0.46 : 0.18) * sandGrain;
-        const underFloor = i === 0 ? 0.62 : 0.54;
+        const bevelWeight = i === 0 ? 0.46 : i === 2 ? 0.42 : 0.18;
+        const bevelDust = topBevelMask * bevelWeight * sandGrain;
+        const underFloor = i === 0 ? 0.62 : i === 2 ? 0.60 : 0.54;
         const underAo = localY < -0.15 ? underFloor : 0.68 + 0.36 * upMask * (0.45 + 0.55 * height01);
         // Fine golden sand-dust accumulation banking along the slab edges where they meet the sandy floor (Re-Judge 148 Gap 3)
         const sandBank = Math.min(
@@ -696,8 +697,9 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
       [0.92, 0.70, 0.42],
     );
     // Tight dark crevice contact-shadow collar tucked right under the slab rim
-    // (softened slightly on slab 0 — nearest right foreground — so settled ochre sand blends the shadow rim; Re-Judge 175 Gap 3)
-    const rimShadow: [number, number, number] = si === 0 ? [0.36, 0.25, 0.14] : [0.20, 0.13, 0.07];
+    // (softened slightly on slabs 0 & 2 — nearest right & left foreground — so settled ochre sand blends the shadow rim; T111 & T115)
+    const rimShadow: [number, number, number] =
+      si === 0 ? [0.36, 0.25, 0.14] : si === 2 ? [0.34, 0.24, 0.13] : [0.20, 0.13, 0.07];
     pushQuad(
       sx - 0.04 * c, sy + 0.004, sz - 0.04 * s,
       rx * 0.76 * c, 0, rx * 0.76 * s,
@@ -705,8 +707,8 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
       rimShadow,
       rimShadow,
     );
-    if (si === 0) {
-      // Light dusting of settled ochre sand grazing the top bevel of the nearest right foreground broken slab
+    if (si === 0 || si === 2) {
+      // Light dusting of settled ochre sand grazing the top bevel of the nearest right & left foreground broken slabs
       pushQuad(
         sx - 0.06 * c, sy + 0.072, sz - 0.06 * s,
         rx * 0.96 * c, 0.016, rx * 0.96 * s,
