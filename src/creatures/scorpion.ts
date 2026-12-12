@@ -638,6 +638,7 @@ export class ScorpionRig {
           // planted foot inward to the under-body core so the whole footprint locks onto the stone.
           let footA = 0;
           let footPin = 0;
+          let footCore = 0;
           let legBandA = 0;
           let footDustRim = 0;
           for (let i = 0; i < 4; i++) {
@@ -647,17 +648,19 @@ export class ScorpionRig {
             const fz = restFootZ[i];
             const dx = absX - fx;
             const dz = localZ - fz;
+            const frontBoost = i === 0 ? 1.24 : i === 1 ? 1.10 : 1.0;
             // Tight dark tarsus contact pin right where each claw tip meets the flagstone
-            const tipPin = Math.exp(-((dx / 0.19) ** 2 + (dz / 0.16) ** 2) * 1.95) * 0.995;
+            const tipPin = Math.exp(-((dx / (0.19 * frontBoost)) ** 2 + (dz / (0.16 * frontBoost)) ** 2) * 1.85) * 0.995;
             // Distinct individual tarsus contact pool around each planted foot
-            const tipCore = Math.exp(-((dx / 0.36) ** 2 + (dz / 0.30) ** 2) * 1.60) * 0.86;
+            const tipCore = Math.exp(-((dx / (0.36 * (i === 0 ? 1.16 : 1.0))) ** 2 + (dz / (0.30 * (i === 0 ? 1.16 : 1.0))) ** 2) * 1.50) * (i === 0 ? 0.95 : 0.88);
             // Soft outer contact feather
             const tipHalo = Math.exp(-((dx / 0.62) ** 2 + (dz / 0.50) ** 2) * 1.40) * 0.36;
             // Subtle settled sand-dust apron just outside each planted tarsus shadow pool
             const tipR = Math.hypot(dx / 0.44, dz / 0.36);
             footDustRim = Math.max(footDustRim, Math.exp(-(((tipR - 1.05) / 0.42) ** 2)));
             footPin = Math.max(footPin, tipPin);
-            footA = Math.max(footA, Math.min(0.995, 1 - (1 - tipPin) * (1 - tipCore * 0.78) * (1 - tipHalo)));
+            footCore = Math.max(footCore, tipCore);
+            footA = Math.max(footA, Math.min(0.995, 1 - (1 - tipPin) * (1 - tipCore * 0.88) * (1 - tipHalo)));
             // Leg-cast shadow band linking each planted foot smoothly into the under-body core
             const vx = fx - hx;
             const vz = fz - hz;
@@ -689,7 +692,7 @@ export class ScorpionRig {
           const alpha = Math.min(0.995, 1 - (1 - shadowA) * (1 - settledDustA));
           // Convert base dark-umber shadow color (0.028, 0.017, 0.009 linear -> 47, 36, 25 sRGB)
           // and blend warm golden-ochre tomb sand drifts matching the sunlit gallery flagstones.
-          const pinFactor = 1 - footPin * 0.72;
+          const pinFactor = 1 - Math.min(0.88, footPin * 0.78 + footCore * 0.30);
           const shR = 47 * pinFactor;
           const shG = 36 * pinFactor;
           const shB = 25 * pinFactor;
