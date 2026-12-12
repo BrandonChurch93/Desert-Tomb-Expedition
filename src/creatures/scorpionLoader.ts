@@ -236,28 +236,28 @@ export function makeScorpionChitin(
       float _cw3 = 0.0;
       vec3 _clawBumpGrad = vec3(0.0);
       {
-        // Fast zero-trig 3D isotropic organic chitin granulation (rounded carapace-matching tubercles, zero diagonal cross-hatch)
-        vec3 g1 = fract(vClawObjPos * 12.5 + vec3(0.17, 0.43, 0.71)) - 0.5;
+        // Fast zero-trig 3D isotropic organic chitin granulation (fine carapace-matching micro-pitting, zero broad blotches)
+        vec3 g1 = fract(vClawObjPos * 22.0 + vec3(0.17, 0.43, 0.71)) - 0.5;
         vec3 g2p = vec3(
-          vClawObjPos.x * 18.0 + vClawObjPos.y * 10.0 - vClawObjPos.z * 6.0,
-          -vClawObjPos.x * 8.0 + vClawObjPos.y * 20.0 + vClawObjPos.z * 11.0,
-          vClawObjPos.x * 9.0 - vClawObjPos.y * 7.0 + vClawObjPos.z * 19.0
+          vClawObjPos.x * 34.0 + vClawObjPos.y * 17.0 - vClawObjPos.z * 11.0,
+          -vClawObjPos.x * 15.0 + vClawObjPos.y * 36.0 + vClawObjPos.z * 19.0,
+          vClawObjPos.x * 16.0 - vClawObjPos.y * 13.0 + vClawObjPos.z * 35.0
         ) + vec3(0.37, 0.61, 0.19);
         vec3 g2 = fract(g2p) - 0.5;
         vec3 g3p = vec3(
-          vClawObjPos.x * 31.0 - vClawObjPos.y * 15.0 + vClawObjPos.z * 12.0,
-          vClawObjPos.x * 13.0 + vClawObjPos.y * 29.0 - vClawObjPos.z * 17.0,
-          -vClawObjPos.x * 14.0 + vClawObjPos.y * 12.0 + vClawObjPos.z * 33.0
+          vClawObjPos.x * 58.0 - vClawObjPos.y * 25.0 + vClawObjPos.z * 21.0,
+          vClawObjPos.x * 23.0 + vClawObjPos.y * 54.0 - vClawObjPos.z * 28.0,
+          -vClawObjPos.x * 24.0 + vClawObjPos.y * 21.0 + vClawObjPos.z * 60.0
         ) + vec3(0.73, 0.29, 0.53);
         vec3 g3 = fract(g3p) - 0.5;
-        float b1 = max(0.0, 1.0 - dot(g1, g1) * 2.6);
-        float b2 = max(0.0, 1.0 - dot(g2, g2) * 2.8);
-        float b3 = max(0.0, 1.0 - dot(g3, g3) * 3.0);
+        float b1 = max(0.0, 1.0 - dot(g1, g1) * 2.8);
+        float b2 = max(0.0, 1.0 - dot(g2, g2) * 3.1);
+        float b3 = max(0.0, 1.0 - dot(g3, g3) * 3.5);
         _cw1 = b1 * b1 * 2.2 - 0.72;
         _cw2 = b2 * b2 * 2.2 - 0.72;
-        _cw3 = b3 * b3 * 2.2 - 0.72;
-        clawGrain = _cw1 * 0.44 + _cw2 * 0.34 + _cw3 * 0.22;
-        _clawBumpGrad = -(g1 * b1 * 1.45 + g2 * b2 * 1.05 + g3 * b3 * 0.65);
+        _cw3 = b3 * b3 * 2.3 - 0.74;
+        clawGrain = _cw1 * 0.34 + _cw2 * 0.36 + _cw3 * 0.30;
+        _clawBumpGrad = -(g1 * b1 * 1.15 + g2 * b2 * 1.25 + g3 * b3 * 1.05);
         clawNear = 1.0 - smoothstep(0.55, 2.25, _clawCamDist);
         // Dark recessed wrist & elbow joint sockets where palm/forearm/upper arm articulate
         float axClaw = abs(vClawObjPos.x);
@@ -283,9 +283,9 @@ export function makeScorpionChitin(
         clawTooth = toothWave * toothWave * clamp(fixedBite + movableBite * 0.85, 0.0, 1.0) * clawMid;
         // Distal curved pincer tips on fixed (|x| > 0.84) and movable (|x| > 0.46, slender) fingers
         clawTip = clamp(smoothstep(0.84, 1.08, axClaw) + smoothstep(0.46, 0.61, axClaw) * slender, 0.0, 1.0);
-        float ridgeMask = smoothstep(-0.18, 0.54, clawGrain);
-        float targetRough = mix(0.68, 0.24, ridgeMask);
-        targetRough = clamp(targetRough + clawPit * 0.14 - clawKeel * 0.18 - clawTooth * 0.16 - clawTip * 0.14, 0.13, 0.88);
+        float ridgeMask = smoothstep(-0.20, 0.48, clawGrain);
+        float targetRough = mix(0.52, 0.16, ridgeMask);
+        targetRough = clamp(targetRough + clawPit * 0.18 - clawKeel * 0.18 - clawTooth * 0.16 - clawTip * 0.14, 0.12, 0.88);
         float clawFarRough = smoothstep(1.45, 2.45, _clawCamDist) * (1.0 - smoothstep(6.5, 9.0, _clawCamDist));
         float baseRough = mix(roughnessFactor, targetRough, clawNear * 0.72);
         baseRough = mix(baseRough, clamp(baseRough * 0.76 - 0.04, 0.12, 0.56), clawFarRough);
@@ -397,27 +397,27 @@ export function makeScorpionChitin(
     );
     const outChunk = '#include <opaque_fragment>';
     const rimScale = claw ? 'mix(1.48, 1.72, clawFar)' : telson ? '2.40' : chelicera ? '2.10' : '1.65';
-    const diffKneeThreshold = claw ? 'mix(0.022, 0.088, clawFar)' : telson ? '0.11' : chelicera ? '0.095' : '0.14';
-    const diffKneeHeadroom = claw ? 'mix(0.030, 0.135, clawFar)' : telson ? '0.16' : chelicera ? '0.14' : '0.20';
-    const chromaKeep = claw ? 'mix(0.28, 0.44, clawFar)' : telson ? '0.38' : chelicera ? '0.52' : '0.30';
-    const specKneeThreshold = claw ? 'mix(0.090, mix(0.52, 0.72, clawFar), smoothstep(1.10, 2.25, camDist))' : telson ? '0.82' : chelicera ? '0.86' : '0.68';
-    const specKneeHeadroom = claw ? 'mix(0.085, mix(0.46, 0.64, clawFar), smoothstep(1.10, 2.25, camDist))' : telson ? '0.78' : chelicera ? '0.80' : '0.62';
+    const diffKneeThreshold = claw ? 'mix(0.018, 0.088, clawFar)' : telson ? '0.11' : chelicera ? '0.095' : '0.14';
+    const diffKneeHeadroom = claw ? 'mix(0.024, 0.135, clawFar)' : telson ? '0.16' : chelicera ? '0.14' : '0.20';
+    const chromaKeep = claw ? 'mix(0.46, 0.44, clawFar)' : telson ? '0.38' : chelicera ? '0.52' : '0.30';
+    const specKneeThreshold = claw ? 'mix(0.24, mix(0.52, 0.72, clawFar), smoothstep(1.10, 2.25, camDist))' : telson ? '0.82' : chelicera ? '0.86' : '0.68';
+    const specKneeHeadroom = claw ? 'mix(0.22, mix(0.46, 0.64, clawFar), smoothstep(1.10, 2.25, camDist))' : telson ? '0.78' : chelicera ? '0.80' : '0.62';
     const indirectSpecExpr = claw
-      ? 'reflectedLight.indirectSpecular * mix(vec3(1.0), vec3(1.12, 0.90, 0.64), clawFar) * mix(0.06, mix(1.05, 1.42, clawFar), smoothstep(0.85, 2.20, camDist)) * (mix(0.45, 0.55, clawFar) + mix(0.85, 0.90, clawFar) * glossMask)'
+      ? 'reflectedLight.indirectSpecular * mix(vec3(1.18, 0.86, 0.48), vec3(1.12, 0.90, 0.64), clawFar) * mix(0.22, mix(1.05, 1.42, clawFar), smoothstep(0.85, 2.20, camDist)) * (mix(0.45, 0.55, clawFar) + mix(0.85, 0.90, clawFar) * glossMask)'
       : telson
         ? 'reflectedLight.indirectSpecular * vec3(1.10, 0.88, 0.62) * (1.15 + 0.65 * glossMask + 0.85 * telsonNeedle)'
         : chelicera
           ? 'reflectedLight.indirectSpecular * vec3(1.08, 0.88, 0.64) * (1.10 + 0.70 * glossMask + 0.80 * chelTip)'
           : 'reflectedLight.indirectSpecular * (1.20 + 0.50 * glossMask)';
     const clawGrainMod = claw ? `
-        // Deep jet-obsidian wrist/elbow sockets + broad palm curvature, soft keel highlight, one-sided torch-lit organic pits & far-view bronze unification
-        float ridgeGlint = smoothstep(-0.22, 0.54, clawGrain);
+        // Deep jet-obsidian wrist/elbow sockets + broad palm curvature, tighter micro-pitting, warm amber-chitin palm crown sheen & far-view bronze unification
+        float ridgeGlint = smoothstep(-0.22, 0.50, clawGrain);
         float clawCurve = smoothstep(-0.42, 0.72, nView.y * 0.78 + nView.x * 0.36);
         float clawEdgePop = clawKeel * 0.48 + clawTooth * 0.62 + clawTip * 0.66;
-        diffPart *= mix(vec3(1.0), vec3(1.16, 0.94, 0.72), clawFar * 0.72) * mix(1.0, (0.60 + 0.68 * clawCurve) * (0.86 + 0.14 * ridgeGlint) * (1.0 - clawPit * 0.32), clawNear * 0.82) * (1.0 + clawKeel * 0.10 + clawTooth * 0.16 + clawTip * 0.12) * mix(1.0, 0.18, clawSocket);
-        specPart *= (mix(1.0, mix(0.56, 1.24, ridgeGlint) * (1.0 - clawPit * 0.44) * (0.68 + 0.56 * clawCurve), clawNear * 0.88) + clawEdgePop) * mix(1.0, 0.14, clawSocket);
+        diffPart *= mix(vec3(1.0), vec3(1.16, 0.94, 0.72), clawFar * 0.72) * mix(vec3(1.0), vec3(1.14, 0.86, 0.56) * (0.56 + 0.70 * clawCurve) * (0.84 + 0.18 * ridgeGlint) * (1.0 - clawPit * 0.42), clawNear * 0.86) * (1.0 + clawKeel * 0.10 + clawTooth * 0.16 + clawTip * 0.12) * mix(1.0, 0.18, clawSocket);
+        specPart *= (mix(1.0, mix(0.62, 1.38, ridgeGlint) * (1.0 - clawPit * 0.48) * (0.72 + 0.58 * clawCurve), clawNear * 0.90) + clawEdgePop) * mix(1.0, 0.14, clawSocket);
         float specLumClaw = dot(specPart, vec3(0.2126, 0.7152, 0.0722));
-        specPart = mix(specPart, vec3(specLumClaw) * mix(vec3(1.04, 0.92, 0.76), vec3(1.14, 0.86, 0.54), clawFar), clamp(clawNear * 0.64 + clawEdgePop * 0.35 + clawFar * 0.48, 0.0, 0.84));` : telson ? `
+        specPart = mix(specPart, vec3(specLumClaw) * mix(vec3(1.14, 0.88, 0.54), vec3(1.14, 0.86, 0.54), clawFar), clamp(clawNear * 0.76 + clawEdgePop * 0.35 + clawFar * 0.48, 0.0, 0.86));` : telson ? `
         // Wet obsidian-amber venom sheen + deep articulated stinger-base socket where telson meets tail ring 4
         diffPart *= mix(vec3(0.84, 0.76, 0.72), vec3(0.76, 0.48, 0.24), clamp(telsonNeedle * 0.85 + telsonBarb * 0.55, 0.0, 1.0)) * mix(1.0, 0.08, telsonBase);
         specPart *= (mix(vec3(0.95), vec3(1.52, 1.24, 0.76), telsonNeedle) + vec3(0.58, 0.34, 0.08) * telsonBarb + 0.35 * telsonTip + 0.42 * telsonBaseLip) * mix(1.0, 0.06, telsonBase);` : chelicera ? `
@@ -530,7 +530,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v25'
+    ? 'scorpion-claw-wear-v26'
     : telson
       ? 'scorpion-telson-venom-v6'
       : leg
