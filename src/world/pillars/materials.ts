@@ -360,20 +360,21 @@ float pillarsWallSootPlume(vec3 wp) {
     roughnessMap: atlas.patinatedBronze.roughnessMap,
     bumpMap: atlas.patinatedBronze.bumpMap,
     bumpScale: 0.048,
-    color: 0x9ab09e,
-    roughness: 0.58,
-    metalness: 0.44,
+    color: 0x78b294,
+    roughness: 0.64,
+    metalness: 0.34,
     emissive: new THREE.Color(0xffb454),
     emissiveIntensity: 0.0,
   });
-  // Aged verdigris bronze patina on pedestals & collars (matching S04) with warm firelight grazing glints on burnished rims
+  // Aged verdigris bronze patina on pedestals, mirror backs & collars (matching S04) with warm firelight grazing glints on burnished rims
   patinatedBronze.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <map_fragment>', `
         #include <map_fragment>
         float bzFacing = clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0);
-        float bzPatina = smoothstep(0.18, 0.82, bzFacing) * 0.48;
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.56, 0.88, 0.72), bzPatina);
+        float bzPatina = smoothstep(0.14, 0.78, bzFacing) * 0.62;
+        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.48, 0.96, 0.76), vec3(0.18, 0.34, 0.27), 0.42);
+        diffuseColor.rgb = mix(diffuseColor.rgb, bzVerdigris, bzPatina);
       `)
       .replace('#include <emissivemap_fragment>', `
         #include <emissivemap_fragment>
@@ -384,7 +385,7 @@ float pillarsWallSootPlume(vec3 wp) {
         totalEmissiveRadiance *= bzRim2 * (0.28 + 1.45 * bzRim2) * (0.25 + 0.95 * bzBurnish);
       `);
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v2';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v3';
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
