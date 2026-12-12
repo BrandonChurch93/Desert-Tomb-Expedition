@@ -2641,6 +2641,72 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
     }
   }
 
+  // Scattered fallen charcoal bits, scorched cinder pebbles & dusty ash flecks resting on the sand
+  // directly beneath the hero standing brazier tripod legs (matching S03; merged into ramp_ceiling_corbels_merged, 0 added draw calls).
+  {
+    const [bx, , bz] = RAMP_BRAZIER.centre;
+    const xOuter = 2.26;
+    const sandY = (x: number, z: number): number => {
+      const tx = Math.max(0, Math.min(1, (x - 0.96) / (xOuter - 0.96)));
+      return 0.125 * z + 0.014 + 0.052 * tx * tx * (1.0 + 0.16 * Math.sin(z * 0.75 + 4.10)) + 0.008;
+    };
+    // [dx, dz, w, h, d, yaw, charTone] — charTone: lower = deep charred black-umber, higher = dusty grey-brown ash cinder
+    const cinders: Array<readonly [number, number, number, number, number, number, number]> = [
+      [-0.14, 0.16, 0.044, 0.020, 0.032, 0.4, 0.08],
+      [-0.26, 0.08, 0.036, 0.016, 0.028, 1.2, 0.12],
+      [-0.08, 0.28, 0.048, 0.022, 0.034, 2.1, 0.07],
+      [0.05, 0.20, 0.032, 0.015, 0.026, 0.9, 0.14],
+      [0.18, 0.24, 0.042, 0.018, 0.030, 2.7, 0.09],
+      [-0.32, 0.22, 0.030, 0.014, 0.024, 1.8, 0.11],
+      [-0.19, -0.05, 0.046, 0.021, 0.035, 0.3, 0.08],
+      [0.02, 0.04, 0.038, 0.017, 0.028, 2.4, 0.10],
+      [0.14, -0.06, 0.044, 0.019, 0.032, 1.5, 0.07],
+      [0.28, 0.08, 0.034, 0.015, 0.026, 0.6, 0.13],
+      [-0.06, -0.18, 0.040, 0.018, 0.030, 2.9, 0.09],
+      [0.09, -0.22, 0.032, 0.014, 0.025, 1.1, 0.12],
+      [-0.24, -0.20, 0.036, 0.016, 0.028, 2.2, 0.08],
+      [0.22, -0.18, 0.028, 0.013, 0.022, 0.7, 0.15],
+      [-0.36, -0.04, 0.026, 0.012, 0.020, 1.9, 0.11],
+      [0.01, 0.36, 0.030, 0.013, 0.024, 2.6, 0.10],
+    ];
+    for (const [dx, dz, w, h, d, yaw, charTone] of cinders) {
+      const cx = bx + dx;
+      const cz = bz + dz;
+      const cy = sandY(cx, cz) + h * 0.28;
+      const box = new THREE.BoxGeometry(w, h, d);
+      const pAttr = box.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < pAttr.count; i++) {
+        let px = pAttr.getX(i);
+        let py = pAttr.getY(i);
+        let pz = pAttr.getZ(i);
+        const topTap = py > 0 ? 0.70 : 1.12;
+        const skew = px * pz > 0 ? 0.84 : 1.08;
+        px *= topTap * skew;
+        pz *= topTap * (px > 0 ? 0.88 : 1.06);
+        pAttr.setXYZ(i, px, py, pz);
+      }
+      box.computeVertexNormals();
+      const uvAttr = box.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < uvAttr.count; i++) {
+        uvAttr.setXY(i, 0.40 + uvAttr.getX(i) * 0.20, 0.40 + uvAttr.getY(i) * 0.20);
+      }
+      box.rotateY(yaw);
+      box.rotateX(RAMP_TILT_X_RAD);
+      box.translate(cx, cy, cz);
+      const nAttr = box.attributes.normal as THREE.BufferAttribute;
+      const cols = new Float32Array(nAttr.count * 3);
+      for (let i = 0; i < nAttr.count; i++) {
+        const ny = nAttr.getY(i);
+        const shade = ny > 0.3 ? 1.15 : ny < -0.3 ? 0.28 : 0.65;
+        cols[i * 3] = charTone * 1.15 * shade;
+        cols[i * 3 + 1] = charTone * 0.84 * shade;
+        cols[i * 3 + 2] = charTone * 0.56 * shade;
+      }
+      box.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      geos.push(box);
+    }
+  }
+
   const merged = mergeGeometries(geos, false);
   for (const g of geos) g.dispose();
   if (merged) {
