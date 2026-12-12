@@ -341,7 +341,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _heroBack = _onE * (1.0 - clamp(dot(_hb, _hb), 0.0, 1.0));
           _depthFall = max(_depthFall + _heroBack * 0.48, _outer * (0.17 + 0.08 * _onS + 0.34 * _heroBack));
           float _westArchCeil = (1.0 - clamp((_twp.x - 5.65) * 0.72, 0.0, 1.0)) * clamp((_twp.y + 1.18) * 3.0, 0.0, 1.0);
-          float _ceilDark = (1.0 - 0.24 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0)) * (1.0 - 0.14 * _brCorner) * (1.0 - 0.28 * _westArchCeil);
+          float _sootPlume = (clamp((_twp.y + 1.58) * 1.45, 0.0, 1.0) * _onW + step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 5.55) * 0.72, 0.0, 1.0))) * (1.0 - clamp(abs(_twp.z + 38.75) * 0.78, 0.0, 1.0));
+          float _corniceJoint = (1.0 - clamp((_twp.x - 5.55) * 1.65, 0.0, 1.0)) * clamp((_twp.y + 1.25) * 2.8, 0.0, 1.0);
+          float _ceilDark = (1.0 - 0.24 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0)) * (1.0 - 0.14 * _brCorner) * (1.0 - 0.28 * _westArchCeil) * (1.0 - 0.30 * _sootPlume) * (1.0 - 0.26 * _corniceJoint);
           float _ceilBounce = step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 6.80) * 0.16, 0.0, 0.65));
           vec3 _hd = (_twp - vec3(10.75, -2.50, -39.96)) * vec3(0.92, 0.80, 0.90);
           float _hero = (1.0 - clamp((dot(_hd, _hd) - 0.14) * 0.40, 0.0, 1.0)) * (1.0 - _onE);
@@ -362,7 +364,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           // Ground the mound perimeter into the flagstones with soft contact shadow
           float _sandSkirt = _sand * (1.0 - clamp((_twp.y + 3.495) * 5.5, 0.0, 1.0));
           _depthFall *= (1.0 - 0.42 * _sandSkirt);
-          vTMasks = vec4(_outer, _depthFall * _ceilDark, _hero, _chestMask * _chestH + _outer * _wallY);
+          vTMasks = vec4(_outer, _depthFall * _ceilDark, _hero, _chestMask * _chestH + _outer * _wallY - step(0.5, -_twn.y));
           vTExtra = vec4(_sconce, _sand, _twp.x, _twp.z);`,
         );
       shader.fragmentShader = shader.fragmentShader
@@ -436,7 +438,16 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
               isNonMetal = step(metalnessFactor, 0.22) * step(0.55, roughnessFactor);
               if (isNonMetal > 0.5) {
-                outgoingLight = mix(outgoingLight, vec3(luma, luma * 0.95, luma * 0.89), (1.0 - onOuterWall) * 0.38) * (1.0 - step(vTMasks.w, 0.005) * 0.52 * max(max(1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(9.51, -39.74)) - vec2(0.25, 0.95), 0.0), max(abs(vTExtra.zw - vec2(9.51, -39.74)) - vec2(0.25, 0.95), 0.0)) * 38.0, 0.0, 1.0), 1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(10.65, -41.35)) - vec2(0.25, 0.43), 0.0), max(abs(vTExtra.zw - vec2(10.65, -41.35)) - vec2(0.25, 0.43), 0.0)) * 38.0, 0.0, 1.0)), max(1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(8.83, -41.92)) - vec2(0.28, 0.13), 0.0), max(abs(vTExtra.zw - vec2(8.83, -41.92)) - vec2(0.28, 0.13), 0.0)) * 22.0, 0.0, 1.0), 1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(9.72, -41.80)) - vec2(0.22, 0.15), 0.0), max(abs(vTExtra.zw - vec2(9.72, -41.80)) - vec2(0.22, 0.15), 0.0)) * 22.0, 0.0, 1.0))));
+                outgoingLight = mix(outgoingLight, vec3(luma, luma * 0.95, luma * 0.89), (1.0 - onOuterWall) * 0.38) * (1.0 - step(-0.1, vTMasks.w) * step(vTMasks.w, 0.005) * 0.52 * max(max(1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(9.51, -39.74)) - vec2(0.25, 0.95), 0.0), max(abs(vTExtra.zw - vec2(9.51, -39.74)) - vec2(0.25, 0.95), 0.0)) * 38.0, 0.0, 1.0), 1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(10.65, -41.35)) - vec2(0.25, 0.43), 0.0), max(abs(vTExtra.zw - vec2(10.65, -41.35)) - vec2(0.25, 0.43), 0.0)) * 38.0, 0.0, 1.0)), max(1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(8.83, -41.92)) - vec2(0.28, 0.13), 0.0), max(abs(vTExtra.zw - vec2(8.83, -41.92)) - vec2(0.28, 0.13), 0.0)) * 22.0, 0.0, 1.0), 1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(9.72, -41.80)) - vec2(0.22, 0.15), 0.0), max(abs(vTExtra.zw - vec2(9.72, -41.80)) - vec2(0.22, 0.15), 0.0)) * 22.0, 0.0, 1.0))));
+                // Ceiling beam/timber grain variation, joint grooves, and doorway-cornice soot (guarded: 0 cost off ceiling)
+                if (vTMasks.w < -0.5) {
+                  float _bIdx = floor(vTExtra.w * 2.15);
+                  float _bSeam = smoothstep(0.0, 0.075, fract(vTExtra.w * 2.15)) * smoothstep(0.0, 0.075, 1.0 - fract(vTExtra.w * 2.15));
+                  float _xSeam = smoothstep(0.0, 0.045, abs(fract(vTExtra.z * 0.78 + fract(_bIdx * 0.37) * 0.5) - 0.5));
+                  float _grain = tVNoise(vec2(vTExtra.z * 3.4, vTExtra.w * 19.0 + _bIdx * 1.7));
+                  float _cSoot = tVNoise(vec2(vTExtra.z * 2.6, vTExtra.w * 3.1)) * (1.0 - clamp((vTExtra.z - 5.55) * 0.95, 0.0, 1.0));
+                  outgoingLight *= (0.78 + 0.34 * fract(_bIdx * 0.3717 + 0.19)) * (0.76 + 0.24 * _bSeam) * (0.84 + 0.16 * _xSeam) * (0.82 + 0.34 * _grain) * (1.0 - 0.34 * _cSoot);
+                }
                 // Crisp wind-scalloped desert sand ridges & vessel-base shadow pockets on lower-left mound (guarded: 0 cost away from mound)
                 if (vTExtra.y > 0.001) {
                   vec2 sp = vTExtra.zw;
