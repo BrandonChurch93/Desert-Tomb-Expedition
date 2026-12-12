@@ -301,14 +301,15 @@ float pillarsWallSootPlume(vec3 wp) {
         '#include <emissivemap_fragment>',
         `
       #include <emissivemap_fragment>
-      // Focused warm bounced desert sunlight hugging the ragged roof skylight rim (0, 5.5, -40.0) against S04's dark ceiling
-      vec3 holeDelta = (vCeilWorldPos - vec3(0.0, 5.5, -40.0)) * vec3(0.85, 1.35, 0.72);
+      // Softly feathered warm bounced desert sunlight spreading from the ragged roof skylight rim (0, 5.5, -40.0) across surrounding coffers
+      vec3 holeDelta = (vCeilWorldPos - vec3(0.0, 5.5, -40.0)) * vec3(0.80, 1.35, 0.68);
       float holeDistSq = dot(holeDelta, holeDelta);
-      float rimBounce = 0.72 / (1.0 + holeDistSq * 1.45) + 0.14 / (1.0 + holeDistSq * 0.22);
+      float rimBounce = 0.58 / (1.0 + holeDistSq * 1.15) + 0.30 / (1.0 + holeDistSq * 0.14);
       totalEmissiveRadiance *= diffuseColor.rgb * rimBounce;
     `,
       );
   };
+  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-stone-v2';
 
   const gildedColumn = new THREE.MeshStandardMaterial({
     name: 'pillars_gilded_column',
