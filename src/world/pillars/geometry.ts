@@ -570,6 +570,12 @@ export function buildPillarsGeometry(
     matrix: makeTransform(4.9, -1.33, -39.75),
   });
 
+  // Carved sandstone entry threshold sill at z = -28.0 bridging the hall flagstones and the rising entry ramp
+  stoneParts.push({
+    geometry: new THREE.BoxGeometry(4.46, 0.055, 0.52, 16, 1, 4),
+    matrix: makeTransform(0.0, PILLARS_BOUNDS.floorLevel + 0.0275, -28.26),
+  });
+
   // Helper: build a box with only the visible faces (drops buried undersides, wall backs, and internal caps)
   // and UV-tiled along Z so continuous sandstone strips never stretch texture or waste triangles.
   // Shared deterministic oil-trough burn-intensity profile along Z: alternating tall surging flare clusters
@@ -954,6 +960,18 @@ export function buildPillarsGeometry(
         r = 0.34 * shade;
         g = 0.24 * shade;
         b = 0.15 * shade;
+      } else if (wz > -28.56 && Math.abs(wx) < 2.30 && wy < -3.38) {
+        // Entry doorway threshold sill (z ∈ [-28.52, -28.00]): subtle warm amber firelight graze
+        // across the central stone sill smoothing the transition from hall flagstones to the rising ramp,
+        // tapering into jamb-base shadow at |x| -> 2.23 and ramp shadow at z -> -28.00
+        const grain = 0.92 + 0.16 * hash2(Math.floor((wx + 4.0) * 2.4), Math.floor((wz + 30.0) * 6.0));
+        const centerSpan = 1.0 - smoothstep(1.25, 2.22, Math.abs(wx));
+        const rampFade = 1.0 - smoothstep(-28.26, -28.00, wz) * 0.58;
+        const topLip = smoothstep(-3.50, -3.445, wy);
+        const warmGraze = centerSpan * rampFade * (0.45 + 0.55 * topLip);
+        r = (0.72 + 2.45 * warmGraze) * grain;
+        g = (0.54 + 1.95 * warmGraze) * grain;
+        b = (0.34 + 1.18 * warmGraze) * grain;
       }
       colors[i * 3] = r;
       colors[i * 3 + 1] = g;
