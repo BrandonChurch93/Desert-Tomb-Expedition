@@ -722,7 +722,14 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _st1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.25 ) * 12.0 );
               float _st2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.00 ) * 12.0 );
               float _stTrough = 0.38 + 0.62 * max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 0.812 ) * 1.15 );
-              reflectedLight.indirectDiffuse += vec3( 0.195, 0.095, 0.022 ) * ( _st1 + _st2 * 0.85 ) * _stTrough * ( 1.0 - 0.55 * _stJoint ) * _stLit;
+              // Faint warm ember reflection along the lower vertical faces of both dais risers immediately behind the twin oil troughs (Re-Judge 170 Gap #1 / T105; zero when unlit)
+              float _rFace1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 12.0 ) * clamp( ( -3.27 - vBurialWorldPos.y ) * 5.2, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.y + 3.50 ) * 14.0, 0.0, 1.0 );
+              float _rFace2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 12.0 ) * clamp( ( -3.02 - vBurialWorldPos.y ) * 5.2, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.y + 3.26 ) * 14.0, 0.0, 1.0 );
+              float _rTroughGlow = 0.28 + 0.72 * exp( -pow( ( abs( vBurialWorldPos.x ) - 0.812 ) / 0.56, 2.0 ) );
+              float _rJointMask = 1.0 - 0.55 * _stJoint;
+              reflectedLight.indirectDiffuse += ( vec3( 0.195, 0.095, 0.022 ) * ( _st1 + _st2 * 0.85 ) * _stTrough
+                + vec3( 0.175, 0.068, 0.014 ) * ( _rFace1 + _rFace2 * 0.72 ) * _rTroughGlow ) * _rJointMask * _stLit;
+              reflectedLight.indirectSpecular += vec3( 0.042, 0.018, 0.005 ) * ( _rFace1 + _rFace2 * 0.65 ) * _rTroughGlow * _rJointMask * _stLit;
             }
             reflectedLight.directDiffuse *= _bAo;
             reflectedLight.indirectDiffuse *= _bAo;
