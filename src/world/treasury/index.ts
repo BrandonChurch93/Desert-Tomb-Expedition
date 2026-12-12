@@ -455,7 +455,12 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   vec2 _d3 = max(abs(vTExtra.zw - vec2(8.83, -41.92)) - vec2(0.28, 0.13), 0.0);
                   vec2 _d4 = max(abs(vTExtra.zw - vec2(9.72, -41.80)) - vec2(0.22, 0.15), 0.0);
                   float _fAO = max(max(1.0 - clamp(dot(_d1, _d1) * 38.0, 0.0, 1.0), 1.0 - clamp(dot(_d2, _d2) * 38.0, 0.0, 1.0)), max(1.0 - clamp(dot(_d3, _d3) * 22.0, 0.0, 1.0), 1.0 - clamp(dot(_d4, _d4) * 22.0, 0.0, 1.0)));
-                  outgoingLight *= 1.0 - 0.52 * _fAO;
+                  // Organic windblown pale-ochre dust drifts & subtle raking bevel along existing GLB flagstone seams (SR2 05)
+                  float _flPat = abs(fract(vTExtra.z * 0.43 + vTExtra.w * 0.31) * 2.0 - 1.0) * abs(fract(vTExtra.z * 0.67 - vTExtra.w * 0.53 + 0.25) * 2.0 - 1.0);
+                  float _flDrift = smoothstep(0.22, 0.78, _flPat) * (1.0 - 0.70 * _fAO);
+                  float _flBevel = clamp((-dFdx(luma) * 1.4 - dFdy(luma) * 1.1) * 5.0, -0.18, 0.24);
+                  vec3 _ochreFloor = mix(outgoingLight, vec3(luma * 1.06, luma * 0.96, luma * 0.81), 0.34);
+                  outgoingLight = (_ochreFloor * (1.0 + _flBevel) + vec3(0.028, 0.022, 0.014) * _flDrift) * (1.0 - 0.52 * _fAO);
                 }
                 // Ceiling beam/timber grain variation, joint grooves, and doorway-cornice soot (guarded: 0 cost off ceiling)
                 if (vTMasks.w < -0.5) {
