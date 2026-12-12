@@ -132,7 +132,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 1: King 4 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
   // quality3 trial 61: balance overly orange-clay metalTint to sculptural antique hammered gold with deeper contrast
   // quality3 trial 79: lift crushed Bay 4 reverse-view shadows on King 4's face, feathered crown, beaded collar, and lotus scepters while holding torch-facing rim below knee ceiling
-  left_4: { exposure: 0.34, enamelSaturation: 1.42, enamelGain: 0.88, enamelRoughnessCap: 0.40, contrast: 1.46, blueLift: 0.55, saturation: 1.18, metalTint: [1.03, 0.98, 0.88] },
+  // quality3 trial 101: lift King 4's dark charcoal collar/frieze inlays to aged lapis-turquoise and harmonize Bay 4 satin antique yellow-gold with King 5 and Bay 1-3
+  left_4: { exposure: 0.34, enamelSaturation: 1.46, enamelGain: 0.96, enamelRoughnessCap: 0.40, contrast: 1.48, blueLift: 0.92, blueTint: [0.45, 0.95, 2.15], saturation: 1.12, metalTint: [1.01, 0.99, 0.90] },
   // quality3 trial 1: richer dark-to-bright antique gold depth on King 7 (right 1)
   // quality3 trial 65: warm antique hammered gold balance & deeper sculpted contrast on forearms, daggers, and skull face
   // quality3 trial 78: shift King 7's orange-copper forearm/shoulder specular cast to burnished antique yellow-gold harmonizing with King 1 across Bay 1
