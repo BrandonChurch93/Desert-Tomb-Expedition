@@ -159,6 +159,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const boneRole = new Uint8Array(pos.count); // 0=chain/other, 1=gear_large, 2=gear_small, 3=counterweight
       let lgMinY = Infinity, lgMaxY = -Infinity, lgMinZ = Infinity, lgMaxZ = -Infinity;
       let smMinY = Infinity, smMaxY = -Infinity, smMinZ = Infinity, smMaxZ = -Infinity;
+      let cwMinY = Infinity, cwMaxY = -Infinity;
       for (let i = 0; i < pos.count; i++) {
         const idx4 = [skinIdx.getX(i), skinIdx.getY(i), skinIdx.getZ(i), skinIdx.getW(i)];
         const wgt4 = [skinWgt.getX(i), skinWgt.getY(i), skinWgt.getZ(i), skinWgt.getW(i)];
@@ -174,6 +175,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
         const pz = pos.getZ(i);
         if (bestB === cwBoneIdx) {
           boneRole[i] = 3;
+          if (py < cwMinY) cwMinY = py;
+          if (py > cwMaxY) cwMaxY = py;
         } else if (bestB === largeBoneIdx) {
           boneRole[i] = 1;
           if (py < lgMinY) lgMinY = py;
@@ -197,6 +200,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const smMidZ = 0.5 * (smMinZ + smMaxZ);
       const smRad = Math.max(0.05, 0.5 * Math.max(smMaxY - smMinY, smMaxZ - smMinZ));
 
+      const cwSpanY = Math.max(0.05, cwMaxY - cwMinY);
+
       const colors = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
         const nx = norm ? norm.getX(i) : 0.5;
@@ -204,12 +209,18 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
         const nz = norm ? norm.getZ(i) : 0.3;
         const role = boneRole[i];
         if (role === 3) {
-          // Heavy soot-blackened cast-iron counterweight drum with subtle hammered rim-catch on room-facing bevels and oily shadow underneath
-          const cwFacing = Math.max(0, Math.min(1, Math.max(0, nx) * 0.62 + Math.max(0, ny) * 0.58 + Math.abs(nz) * 0.35));
-          const cwRim = 0.10 + 0.90 * cwFacing * cwFacing;
-          colors[i * 3] = 0.08 + cwRim * 0.24;
-          colors[i * 3 + 1] = 0.08 + cwRim * 0.22;
-          colors[i * 3 + 2] = 0.09 + cwRim * 0.21;
+          // Heavy dark cast-iron counterweight drum with a hairline warm bronze firelight graze along its collar rims & room-facing bevel
+          const cwY = Math.max(0, Math.min(1, (pos.getY(i) - cwMinY) / cwSpanY));
+          const topCollar = Math.max(0, 1 - Math.abs(cwY - 0.86) / 0.13);
+          const lowCollar = Math.max(0, 1 - Math.abs(cwY - 0.19) / 0.11);
+          const capRim = Math.max(0, (cwY - 0.90) / 0.10);
+          const collarMask = Math.min(1, Math.max(topCollar, lowCollar, capRim));
+          const cwFacing = Math.max(0, Math.min(1, Math.max(0, nx) * 0.65 + Math.max(0, ny) * 0.55 + Math.abs(nz) * 0.35));
+          const bodyRim = 0.10 + 0.90 * cwFacing * cwFacing;
+          const fireGraze = collarMask * Math.pow(cwFacing, 1.45);
+          colors[i * 3] = 0.05 + bodyRim * 0.15 + fireGraze * 1.65;
+          colors[i * 3 + 1] = 0.055 + bodyRim * 0.15 + fireGraze * 1.08;
+          colors[i * 3 + 2] = 0.065 + bodyRim * 0.17 + fireGraze * 0.44;
         } else if (role === 0) {
           // Subtle warm grazing rim-catch along the forged-iron chain links
           const linkFacing = Math.max(0, Math.min(1, Math.max(0, nx) * 0.65 + Math.max(0, ny) * 0.55 + Math.abs(nz) * 0.45));
