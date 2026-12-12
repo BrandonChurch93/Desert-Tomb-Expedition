@@ -285,7 +285,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     metalness: 0.02,
     vertexColors: true,
   });
-  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v9';
+  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v10';
   cliffRock.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -475,13 +475,15 @@ float campRockNoise(vec2 p) {
 
     // Organic windblown sand-dust drift apron along the lower cliff-to-dune foot on near mouth walls
     if (wy < 1.35) {
-      float nearFootZone = smoothstep(22.5, 27.0, wz);
-      float driftWave = (sin(wx * 0.55 + wz * 0.42) * 0.5 + cos(wx * 1.1 - wz * 0.7) * 0.5) * 0.48;
-      float driftBreak = 0.28 + 0.72 * smoothstep(-0.35, 0.65, sin(wx * 0.36 - wz * 0.24) * cos(wx * 0.74 + 0.9));
-      float sandApron = smoothstep(0.55, -1.15, wy + driftWave) * nearFootZone * campSide * driftBreak;
-      float footAO = 1.0 - smoothstep(-0.35, -1.18, wy + driftWave * 0.4) * 0.18 * nearFootZone * campSide;
-      vec3 sandDriftCol = vec3(0.32, 0.21, 0.105);
-      gl_FragColor.rgb = mix(gl_FragColor.rgb * footAO, sandDriftCol, sandApron * 0.18);
+      float nearFootZone = smoothstep(20.5, 25.5, wz);
+      float driftWave = (sin(wx * 0.55 + wz * 0.42) * 0.5 + cos(wx * 1.1 - wz * 0.7) * 0.5) * 0.42;
+      float driftBreak = 0.42 + 0.58 * smoothstep(-0.35, 0.65, sin(wx * 0.36 - wz * 0.24) * cos(wx * 0.74 + 0.9));
+      float sandApron = smoothstep(0.60, -1.18, wy + driftWave) * nearFootZone * campSide * driftBreak;
+      float baseFeather = smoothstep(-0.48, -1.20, wy + driftWave * 0.45) * nearFootZone * campSide;
+      float footAO = 1.0 - smoothstep(-0.20, -0.95, wy + driftWave * 0.35) * (1.0 - baseFeather * 0.7) * 0.10 * nearFootZone * campSide;
+      vec3 sandDriftCol = vec3(0.32, 0.19, 0.068);
+      float dustBlend = clamp(sandApron * 0.18 + baseFeather * 0.24, 0.0, 0.36);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb * footAO, sandDriftCol, dustBlend);
     }
 
     gl_FragColor.rgb = mix(gl_FragColor.rgb, atmoCol, atmoAmt);
