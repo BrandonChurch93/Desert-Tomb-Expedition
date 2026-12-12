@@ -712,6 +712,15 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     [0.94, 0.75, 0.48],
     [0.82, 0.64, 0.40],
   );
+  // Warm golden sand-impact dust plume hugging the right-foreground fallen limestone slab
+  // (x ≈ -2.05 z ≈ -100.4; -X is camera-right in s12) where the right sand curtain splashes down
+  pushQuad(
+    -1.92, -2.32, -100.68,
+    1.52, 0, -0.16,
+    0, 0.44, 0,
+    [1.08, 0.88, 0.56],
+    [0.96, 0.76, 0.46],
+  );
 
   // Subtle trailing dust streaks rising behind the mid-air falling stone chunks
   // against the dark ceiling void (merged into the same draw call; 0 added dc/tex)
