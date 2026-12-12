@@ -72,19 +72,20 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     vec2 fp = vec2(wx * 9.2, wz * 9.2);
     float nSlab = frontStoneNoise(fp);
     float nFine = frontStoneNoise(fp * 2.7 + vec2(4.1, 7.3));
-    float hairCrack = smoothstep(0.92, 0.99, abs(frontFastSin(wx * 11.5 + wz * 6.8 + nSlab * 3.1))) * 0.20;
-    float chipPit = smoothstep(0.20, 0.03, nFine) * 0.22;
+    float hairCrack = smoothstep(0.915, 0.988, abs(frontFastSin(wx * 11.5 + wz * 6.8 + nSlab * 3.1))) * 0.24;
+    float chipPit = smoothstep(0.22, 0.03, nFine) * 0.25;
     // Raking-sun bevel lighting (upper-left sun: sunward -X/+Y/-Z bevels catch warm light; leeward +X/+Z darken)
-    float bevelMask = smoothstep(0.96, 0.56, fn.y);
-    float bevelSun = clamp(-fn.x * 0.58 - fn.z * 0.46 + fn.y * 0.32, -0.58, 0.62) * bevelMask;
-    float jointCreviceAO = smoothstep(0.84, 0.44, fn.y) * 0.18;
-    // Wind-blown sand-dust streaks on lower bevels & drifted outer apron corners while preserving crisp stone grain/bevels in shadow
-    float apronEdge = clamp((abs(wx) - 0.58) * 1.25 + max(0.0, wz - 3.15) * 0.65, 0.0, 1.0);
-    float sandDust = clamp(bevelMask * 0.52 + apronEdge * smoothstep(0.32, 0.86, nSlab) * 0.68, 0.0, 0.85);
-    float slabShade = (0.95 + (nSlab - 0.5) * 0.24 + (nFine - 0.5) * 0.14 + bevelSun * 0.48)
+    float bevelMask = smoothstep(0.965, 0.54, fn.y);
+    float bevelSun = clamp(-fn.x * 0.64 - fn.z * 0.50 + fn.y * 0.34, -0.64, 0.68) * bevelMask;
+    float jointCreviceAO = smoothstep(0.86, 0.42, fn.y) * 0.24;
+    // Wind-blown sand-dust streaks & diagonal aeolian drift tongues sweeping across lower bevels and outer apron slabs
+    float apronEdge = clamp((abs(wx) - 0.52) * 1.32 + max(0.0, wz - 3.05) * 0.68, 0.0, 1.0);
+    float windTongue = smoothstep(0.46, 0.90, vFrontSandDrift * 0.62 + nSlab * 0.38) * (0.28 + apronEdge * 0.72);
+    float sandDust = clamp(bevelMask * 0.56 + windTongue * 0.68, 0.0, 0.88);
+    float slabShade = (0.94 + (nSlab - 0.5) * 0.28 + (nFine - 0.5) * 0.16 + bevelSun * 0.58)
                     * (1.0 - hairCrack - chipPit - jointCreviceAO);
-    gl_FragColor.rgb *= mix(vec3(1.0), vec3(1.16, 1.04, 0.86), sandDust * 0.44);
-    stoneMod *= mix(clamp(slabShade, 0.58, 1.26), 1.08, sandDust * 0.34);
+    gl_FragColor.rgb *= mix(vec3(1.0), vec3(1.16, 1.04, 0.86), sandDust * 0.46);
+    stoneMod *= mix(clamp(slabShade, 0.52, 1.32), 1.09, sandDust * 0.38);
   } else if (vFrontSand > 0.5) {
     // Authentic wind-blown desert sand ripples: bifurcating crests, asymmetric lee/windward profile, and wind-scoured smooth patches
     // Low-frequency macro drift hoisted to vertex shader (vFrontSandDrift) to eliminate 4 per-pixel hashes on every floor pixel
