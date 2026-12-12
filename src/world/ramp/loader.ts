@@ -777,17 +777,17 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   const brazierMat = new THREE.MeshStandardMaterial({
     name: 'ramp_hero_brazier_mat',
     vertexColors: true,
-    roughness: 0.36,
-    metalness: 0.72,
+    roughness: 0.34,
+    metalness: 0.58,
     emissive: new THREE.Color(0xffe0b0),
-    emissiveIntensity: 0.46,
+    emissiveIntensity: 0.58,
   });
   brazierMat.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <emissivemap_fragment>',
       `#include <emissivemap_fragment>
-      float brazierFres = pow( 1.0 - clamp( abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), 0.0, 1.0 ), 2.6 );
-      totalEmissiveRadiance *= vColor.rgb * ( 0.78 + 0.65 * brazierFres );`,
+      float brazierFres = pow( 1.0 - clamp( abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), 0.0, 1.0 ), 2.4 );
+      totalEmissiveRadiance *= vColor.rgb * ( 0.80 + 0.72 * brazierFres );`,
     );
   };
   brazierMat.customProgramCacheKey = () => 'ramp.brazier.v1';
@@ -810,9 +810,9 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
     const pos = g.attributes.position;
     const n = pos.count;
     const rgb = new Float32Array(n * 3);
-    const cTop = new THREE.Color(0x6c4624);
-    const cMid = new THREE.Color(0x4a2f19);
-    const cBot = new THREE.Color(0x2d1d10);
+    const cTop = new THREE.Color(0x855a30);
+    const cMid = new THREE.Color(0x5c3c20);
+    const cBot = new THREE.Color(0x382414);
     const cTmp = new THREE.Color();
     for (let i = 0; i < n; i++) {
       const px = pos.getX(i);
@@ -857,10 +857,10 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
     const pos = bowlGeo.attributes.position;
     const n = pos.count;
     const rgb = new Float32Array(n * 3);
-    const cLip = new THREE.Color(0xb67736);
-    const cBelly = new THREE.Color(0x603b1d);
-    const cBase = new THREE.Color(0x28170b);
-    const cInner = new THREE.Color(0x5c2b10);
+    const cLip = new THREE.Color(0xd49648);
+    const cBelly = new THREE.Color(0x86562a);
+    const cBase = new THREE.Color(0x3b2311);
+    const cInner = new THREE.Color(0x6c3414);
     const cTmp = new THREE.Color();
     for (let i = 0; i < n; i++) {
       const px = pos.getX(i);
