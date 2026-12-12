@@ -221,18 +221,19 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           const rad = role === 1 ? lgRad : smRad;
           const radial = Math.min(1, Math.hypot(pos.getY(i) - midY, pos.getZ(i) - midZ) / rad);
           const yNorm = Math.max(0, Math.min(1, (pos.getY(i) - (midY - rad)) / (2 * rad)));
-          // Crisp warm amber torch-bounce rim along outer gear teeth & room-facing bevels over deep verdigris spokes
-          const toothBand = Math.max(0, Math.min(1, (radial - 0.66) / 0.34));
-          const topBand = Math.max(0, Math.min(1, (yNorm - 0.28) / 0.72));
+          // Crisp warm amber torch-bounce rim along outer gear teeth, central hub ring & room-facing bevels over deep verdigris spokes
+          const toothBand = Math.max(0, Math.min(1, (radial - 0.62) / 0.38));
+          const hubRing = Math.max(0, 1 - radial / 0.28) * 0.45;
+          const topBand = Math.max(0, Math.min(1, (yNorm - 0.22) / 0.78));
           const rimFacing = Math.max(
             0,
-            Math.min(1, Math.max(0, nx) * 0.62 + Math.max(0, ny) * 0.58 + Math.abs(nz) * 0.38),
+            Math.min(1, Math.max(0, nx) * 0.65 + Math.max(0, ny) * 0.56 + Math.abs(nz) * 0.40),
           );
-          const catchlight = Math.min(1.25, (toothBand * 1.05 + topBand * 0.30) * (0.35 + 0.65 * rimFacing));
-          // Deep aged tarnished bronze spokes with subtle cool patina, warming to burnished bronze on outer tooth crests
-          colors[i * 3] = 0.56 + catchlight * 1.75;
-          colors[i * 3 + 1] = 0.58 + catchlight * 1.12;
-          colors[i * 3 + 2] = 0.62 + catchlight * 0.58;
+          const catchlight = Math.min(1.65, (toothBand * 1.32 + hubRing + topBand * 0.36) * (0.38 + 0.62 * rimFacing));
+          // Deep aged verdigris-tarnished bronze spokes warming to crisp burnished antique bronze on outer tooth crests & hub rim
+          colors[i * 3] = 0.58 + catchlight * 2.25;
+          colors[i * 3 + 1] = 0.68 + catchlight * 1.48;
+          colors[i * 3 + 2] = 0.66 + catchlight * 0.68;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
