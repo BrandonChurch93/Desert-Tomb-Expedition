@@ -601,13 +601,13 @@ export function createClayJarMaterials(textures: {
 
   const clothMaterial = new THREE.MeshStandardMaterial({
     name: 'treasury_linen_cloth',
-    color: 0xaec0cc,
+    color: 0xdce6ee,
     map: textures.linen.map,
     roughnessMap: textures.linen.roughnessMap,
     bumpMap: textures.linen.bumpMap,
-    bumpScale: 0.032,
+    bumpScale: 0.036,
     vertexColors: true,
-    roughness: 0.97,
+    roughness: 0.96,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
