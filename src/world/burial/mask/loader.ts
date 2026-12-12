@@ -109,22 +109,48 @@ export function createBurialMaskMaterial(maps: BurialMaskMaps): THREE.MeshStanda
     emissive: new THREE.Color(0, 0, 0),
     emissiveIntensity: 0,
   });
-  // Refine antique burnished champagne-gold and muted, dusty ancient lapis/turquoise/carnelian inlays (S11)
+  // Refine antique burnished champagne-gold with fine hand-hammered patina, recessed cloisonne cell borders, and ancient lapis/turquoise/carnelian inlays (S11, T92)
   mat.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <metalnessmap_fragment>',
-      `#include <metalnessmap_fragment>
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vMaskLocalPos;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vMaskLocalPos = position;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vMaskLocalPos;`,
+      )
+      .replace(
+        '#include <metalnessmap_fragment>',
+        `#include <metalnessmap_fragment>
       float _mInlay = 1.0 - smoothstep( 0.35, 0.65, metalnessFactor );
+      float _mBorder = 4.0 * _mInlay * ( 1.0 - _mInlay );
       float _mLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
-      vec3 _mMuted = max( mix( vec3( _mLuma ), diffuseColor.rgb, 0.76 ), vec3( 0.0 ) );
+      vec3 _mMuted = max( mix( vec3( _mLuma ), diffuseColor.rgb, 0.78 ), vec3( 0.0 ) );
       float _mBlue = smoothstep( 0.008, 0.06, diffuseColor.b - diffuseColor.r );
-      vec3 _mGem = _mMuted * mix( vec3( 0.76, 0.75, 0.72 ), vec3( 0.58, 0.60, 0.76 ), _mBlue );
-      vec3 _mGold = _mMuted * vec3( 0.96, 0.91, 0.78 );
-      diffuseColor.rgb = mix( _mGold, _mGem, _mInlay );
-      roughnessFactor = clamp( roughnessFactor * mix( 0.72, 0.92, _mInlay ), 0.18, 0.94 );`,
-    );
+      vec3 _mGem = _mMuted * mix( vec3( 0.76, 0.74, 0.70 ), vec3( 0.54, 0.57, 0.78 ), _mBlue );
+      // Subtle hand-hammered funerary gold micro-patina & specular polish breakup
+      vec3 _mp = vMaskLocalPos * 145.0;
+      float _mH1 = 0.5 + 0.5 * ( sin( _mp.x + sin( _mp.z * 1.15 ) * 1.6 ) * cos( _mp.z - sin( _mp.y * 1.05 ) * 1.5 ) );
+      float _mH2 = 0.5 + 0.5 * ( sin( _mp.y * 1.9 - _mp.x * 1.4 ) * cos( _mp.z * 2.1 + _mp.x * 0.9 ) );
+      float _mHammer = _mH1 * 0.62 + _mH2 * 0.38;
+      vec3 _mGoldBase = _mMuted * vec3( 0.95, 0.89, 0.75 );
+      vec3 _mGold = _mGoldBase * mix( vec3( 0.80, 0.74, 0.60 ), vec3( 1.06, 1.03, 0.96 ), _mHammer );
+      diffuseColor.rgb = mix( _mGold, _mGem, _mInlay ) * ( 1.0 - 0.34 * _mBorder );
+      float _mGoldRough = clamp( roughnessFactor * 0.74 + 0.11 * ( 0.5 - _mHammer ), 0.18, 0.88 );
+      float _mGemRough = clamp( roughnessFactor * 0.90, 0.26, 0.94 );
+      roughnessFactor = clamp( mix( _mGoldRough, _mGemRough, _mInlay ) + 0.18 * _mBorder, 0.18, 0.96 );`,
+      );
   };
-  mat.customProgramCacheKey = () => 'burial.mask.inlayPolish';
+  mat.customProgramCacheKey = () => 'burial.mask.inlayPolish.v2';
   return mat;
 }
 
