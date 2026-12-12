@@ -858,8 +858,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         ? Math.max(0, Math.min(1, (vy + 3.10) / 1.70)) * 0.14
                         : 0;
                       const exitFrontLift = 1.0 + exitArrisBand * 0.16 + exitTorchSide;
-                      const entryGrazingLift = isEntryFrame && nz < -0.45
-                        ? 1.38 + entryTorchProx * 0.28
+                      // Stronger torch-side (+x, screen-left in reverse view) to shadow-side (-x) chiaroscuro + abraded inner arris catch on the entry doorframe front face
+                      const entryFrontFace = isEntryFrame && nz < -0.45;
+                      const entryArrisBand = entryFrontFace
+                        ? Math.exp(-Math.pow((Math.abs(vx - entryX) - 0.63) / 0.09, 2)) * (vy < -1.28 ? 1 : 0.5)
+                        : 0;
+                      const entryGrazingLift = entryFrontFace
+                        ? 1.14 + entryTorchProx * 0.52 + entryArrisBand * (0.10 + entryTorchProx * 0.12)
                         : 1.0 + entryInnerBevelTorch * 0.22;
                       const shade = vz < -70.15
                         ? 1.0
@@ -870,8 +875,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                             : Math.max(
                                 0.20,
                                 Math.min(
-                                  isEntryFrame ? 1.68 : 1.24,
-                                  (1.0 - floorProx * (isEntryFrame ? 0.42 : 0.58))
+                                  isEntryFrame ? 1.72 : 1.24,
+                                  (1.0 - floorProx * (isEntryFrame ? 0.56 : 0.58))
                                     * (1.0 - ceilProx * 0.26)
                                     * (1.0 - revealShadow)
                                     * (1.0 - lintelEdgeShadow)
