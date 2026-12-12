@@ -1279,39 +1279,35 @@ export function buildExpeditionTentGeometry(
     });
   }
 
-  // Rear gable wall (closed triangle + lower rectangle)
-  const rearWall = new THREE.PlaneGeometry(w, wallH, 4, 2);
-  rearWall.rotateY(Math.PI);
-  canvasParts.push({
-    geometry: rearWall,
-    matrix: toWorld(makeTransform(0, -halfH + wallH * 0.5, -halfD)),
-  });
-
-  const rearTriShape = new THREE.Shape();
-  rearTriShape.moveTo(-halfW, eaveY);
-  rearTriShape.lineTo(halfW, eaveY);
-  const gableSteps = 8;
+  // Unified wind-creased rear gable wall (single continuous canvas panel from ground hem to catenary-sagged roof line)
   const invCosRoof = 1 / Math.cos(roofAngle);
-  // Follow the roof slope's catenary sag at z = -halfD so the rear gable tucks cleanly beneath the canvas with zero poke-through
-  for (let s = 1; s <= gableSteps; s++) {
-    const t = s / gableSteps; // 0 = right eave, 1 = ridge
-    const gx = halfW * (1 - t);
-    const u = 1 - 2 * t; // +1 at eave, -1 at ridge
-    const sagY = (1 - u * u) * 0.085 * invCosRoof + 0.015;
-    rearTriShape.lineTo(gx, eaveY + t * roofRise - sagY);
+  const rearGable = new THREE.PlaneGeometry(1, 1, 12, 10);
+  const rgPos = rearGable.attributes.position as THREE.BufferAttribute;
+  const rgUv = rearGable.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < rgPos.count; i++) {
+    const uH = rgPos.getX(i) + 0.5; // 0 = left eave, 0.5 = center rear pole, 1 = right eave
+    const vV = rgPos.getY(i) + 0.5; // 0 = ground hem (-halfH), 1 = catenary-sagged roof gable seam
+    const x = (uH - 0.5) * w;
+    const tSlope = 1 - Math.abs(x) / halfW; // 0 at eaves, 1 at ridge
+    const uSlope = 1 - 2 * tSlope; // +1 at eaves, -1 at ridge
+    const sagY = (1 - uSlope * uSlope) * 0.085 * invCosRoof + 0.015;
+    const topY = eaveY + tSlope * roofRise - sagY;
+    const y = -halfH + vV * (topY + halfH);
+    // Pin taut at left/right corner poles, center rear pole, staked hem, and roof seam; soft wind-creased inward billow between
+    const halfSpan = Math.sin(Math.min(1, Math.abs(x) / halfW) * Math.PI);
+    const vertPin = Math.sin(vV * Math.PI);
+    const windBillow = -halfSpan * vertPin * 0.052;
+    const windCrease =
+      Math.sin(uH * Math.PI * 7.0 + vV * 2.3) * 0.013 * halfSpan * vertPin +
+      Math.cos(uH * Math.PI * 4.0 - vV * 3.1) * 0.009 * halfSpan * vertPin;
+    rgPos.setXYZ(i, x, y, windBillow + windCrease);
+    // Continuous vertical stitched canvas UVs: u = vertical height (ground hem dust -> ridge), v = horizontal 4-panel seams
+    rgUv.setXY(i, (y + halfH) / h, uH);
   }
-  for (let s = 1; s < gableSteps; s++) {
-    const t = s / gableSteps; // 0 = ridge, 1 = left eave
-    const gx = -halfW * t;
-    const u = -1 + 2 * t; // -1 at ridge, +1 at eave
-    const sagY = (1 - u * u) * 0.085 * invCosRoof + 0.015;
-    rearTriShape.lineTo(gx, ridgeY - t * roofRise - sagY);
-  }
-  rearTriShape.closePath();
-  const rearTri = new THREE.ShapeGeometry(rearTriShape);
-  rearTri.rotateY(Math.PI);
+  rearGable.rotateY(Math.PI);
+  rearGable.computeVertexNormals();
   canvasParts.push({
-    geometry: rearTri,
+    geometry: rearGable,
     matrix: toWorld(makeTransform(0, 0, -halfD)),
   });
 
