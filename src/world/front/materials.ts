@@ -900,14 +900,15 @@ float hazeFastSin(float x) {
   vec3 col = mix(lowMist, midHaze, smoothstep(0.03, 0.24, hNorm));
   col = mix(col, horizonGlow, smoothstep(0.20, 0.50, hNorm));
   col = mix(col, zenithSky, smoothstep(0.45, 0.94, hNorm) * 0.94);
-  // Delicate wind-swept high-altitude desert cirrus wisps across the upper azure sky
+  // Delicate wind-swept high-altitude desert cirrus wisps across the upper azure sky (warm apricot-gold underside low, pale cream high)
   float cirrusBand = smoothstep(0.76, 1.48, hy) * (1.0 - smoothstep(2.55, 3.40, hy));
   float cWarp = hazeFastSin(hx * 2.1 - hy * 1.4 + 0.8) * 0.45 + hazeFastSin(hx * 4.8 + hy * 2.9) * 0.18;
-  float cirrusA = smoothstep(0.62, 0.98, hazeFastSin(hy * 13.5 + hx * 1.6 + cWarp) * 0.5 + 0.5);
-  float cirrusB = smoothstep(0.46, 0.94, hazeFastSin(hy * 24.0 - hx * 2.8 + cWarp * 1.4) * 0.5 + 0.5);
-  float cirrusMask = cirrusBand * cirrusA * (0.40 + 0.60 * cirrusB);
-  col = mix(col, vec3(1.00, 0.95, 0.86), cirrusMask * 0.15);
-  // Distant asymmetric tabular desert escarpment & lone butte with crisp sandstone caprock ledges and raking sun vs terracotta shadow
+  float cirrusA = smoothstep(0.60, 0.97, hazeFastSin(hy * 13.5 + hx * 1.6 + cWarp) * 0.5 + 0.5);
+  float cirrusB = smoothstep(0.44, 0.93, hazeFastSin(hy * 24.0 - hx * 2.8 + cWarp * 1.4) * 0.5 + 0.5);
+  float cirrusMask = cirrusBand * cirrusA * (0.42 + 0.58 * cirrusB);
+  vec3 cirrusTint = mix(vec3(1.00, 0.89, 0.72), vec3(1.00, 0.97, 0.90), smoothstep(0.95, 2.20, hy));
+  col = mix(col, cirrusTint, cirrusMask * 0.19);
+  // Distant asymmetric tabular desert escarpment & lone butte with crisp sandstone caprock ledges and aerial perspective haze
   float farRidgeY = 0.26 + 0.24 * (1.0 - smoothstep(-0.34, 0.14, hx))
                   + 0.16 * smoothstep(0.34, 0.62, hx)
                   + hazeFastSin(hx * 6.8 - 0.9) * 0.018 + hazeFastSin(hx * 14.5 + 1.3) * 0.007;
@@ -918,14 +919,14 @@ float hazeFastSin(float x) {
   float farStrata = smoothstep(0.16, 0.86, 0.5 + 0.5 * hazeFastSin(hy * 42.0 + hazeFastSin(hy * 16.0) * 1.1 + hx * 0.9));
   // Upper-left sun grazes the left-facing escarpment facets while leeward flanks fall into hazy mauve-terracotta aerial shadow
   float farSunFace = clamp(smoothstep(0.28, -0.26, hx) * 0.82 + smoothstep(0.68, 0.36, hx) * smoothstep(0.22, 0.44, hx) * 0.72, 0.0, 1.0);
-  float farBaseMist = smoothstep(0.18, 0.58, farDepth) * farRidgeMask;
-  vec3 farShadow = mix(vec3(0.46, 0.28, 0.21), vec3(0.68, 0.45, 0.31), farStrata * 0.68);
-  vec3 farLit = mix(vec3(0.76, 0.50, 0.31), vec3(0.96, 0.74, 0.46), farStrata * 0.64);
-  vec3 farCol = mix(farShadow, farLit, farSunFace * 0.82);
-  farCol *= (1.0 - farUndercut * 0.32);
-  farCol = mix(farCol, vec3(1.00, 0.84, 0.56), farSunRim * (0.48 + farSunFace * 0.34));
-  farCol = mix(farCol, vec3(0.94, 0.79, 0.56), farBaseMist * 0.46);
-  col = mix(col, farCol, farRidgeMask * 0.76);
+  float farBaseMist = smoothstep(0.16, 0.56, farDepth) * farRidgeMask;
+  vec3 farShadow = mix(vec3(0.50, 0.34, 0.29), vec3(0.72, 0.51, 0.38), farStrata * 0.65);
+  vec3 farLit = mix(vec3(0.79, 0.56, 0.38), vec3(0.97, 0.78, 0.53), farStrata * 0.60);
+  vec3 farCol = mix(farShadow, farLit, farSunFace * 0.80);
+  farCol *= (1.0 - farUndercut * 0.28);
+  farCol = mix(farCol, vec3(1.00, 0.86, 0.60), farSunRim * (0.46 + farSunFace * 0.34));
+  farCol = mix(farCol, vec3(0.95, 0.82, 0.62), farBaseMist * 0.54);
+  col = mix(col, farCol, farRidgeMask * 0.72);
   float mesaY = -0.03 + 0.28 * smoothstep(-0.16, -0.04, hx) * (1.0 - smoothstep(0.22, 0.36, hx))
               + 0.15 * smoothstep(0.18, 0.28, hx) * (1.0 - smoothstep(0.46, 0.62, hx))
               + 0.13 * (1.0 - smoothstep(-0.60, -0.32, hx))
@@ -933,7 +934,7 @@ float hazeFastSin(float x) {
   float mesaMask = smoothstep(mesaY + 0.005, mesaY - 0.004, hy) * smoothstep(-0.88, -0.34, hy);
   float mesaBackGlow = smoothstep(0.22, 0.0, max(hy - mesaY, 0.0)) * (1.0 - mesaMask) * smoothstep(-0.60, 0.08, hy);
   float mesaDepth = max(mesaY - hy, 0.0);
-  // Stratified sandstone caprock rim, shadowed cliff undercut, crisp horizontal sedimentary beds, vertical erosional flutes, and warm talus apron
+  // Stratified sandstone caprock rim, shadowed cliff undercut, crisp horizontal sedimentary beds, vertical erosional flutes, and fluted talus scree fans
   float capRim = smoothstep(0.022, 0.0, mesaDepth) * mesaMask;
   float cliffUndercut = smoothstep(0.014, 0.040, mesaDepth) * (1.0 - smoothstep(0.072, 0.130, mesaDepth)) * mesaMask;
   float mesaBedA = 0.5 + 0.5 * hazeFastSin(hy * 46.0 + hazeFastSin(hy * 16.0 + hx * 0.8) * 1.1 + hx * 0.9);
@@ -943,18 +944,21 @@ float hazeFastSin(float x) {
   float fluteEnvelope = smoothstep(0.014, 0.055, mesaDepth) * (1.0 - smoothstep(0.15, 0.27, mesaDepth)) * mesaMask * (0.45 + 0.55 * smoothstep(0.20, 0.80, hazeFastSin(hx * 7.2 + 1.4) * 0.5 + 0.5));
   float fluteCrevice = smoothstep(0.36, 0.06, mesaFlute) * fluteEnvelope;
   float fluteRib = smoothstep(0.62, 0.94, mesaFlute) * fluteEnvelope;
-  float talusApron = smoothstep(0.15, 0.35, mesaDepth) * mesaMask;
+  float talusApron = smoothstep(0.13, 0.34, mesaDepth) * mesaMask;
+  float talusGully = 0.5 + 0.5 * hazeFastSin(hx * 26.0 + hy * 9.5 + hazeFastSin(hx * 8.5) * 1.2);
+  float talusRidge = smoothstep(0.55, 0.92, talusGully) * talusApron;
+  float talusShadow = smoothstep(0.42, 0.08, talusGully) * talusApron;
   float mesaSunFace = clamp(smoothstep(0.20, -0.14, hx) * smoothstep(-0.34, -0.02, hx)
                           + smoothstep(-0.28, -0.58, hx) * 0.62, 0.0, 1.0);
-  vec3 mesaShadow = mix(vec3(0.26, 0.12, 0.08), vec3(0.58, 0.31, 0.16), mesaBand * 0.78);
+  vec3 mesaShadow = mix(vec3(0.25, 0.12, 0.08), vec3(0.58, 0.31, 0.16), mesaBand * 0.78);
   vec3 mesaLit = mix(vec3(0.68, 0.38, 0.18), vec3(1.00, 0.75, 0.40), mesaBand * 0.74);
   vec3 mesaCol = mix(mesaShadow, mesaLit, mesaSunFace * 0.88);
-  mesaCol *= (1.0 - cliffUndercut * 0.50 - fluteCrevice * 0.22);
-  mesaCol = mix(mesaCol, vec3(0.98, 0.73, 0.40), fluteRib * (0.10 + mesaSunFace * 0.20));
-  mesaCol = mix(mesaCol, vec3(0.72, 0.44, 0.24), talusApron * 0.34);
+  mesaCol *= (1.0 - cliffUndercut * 0.52 - fluteCrevice * 0.24 - talusShadow * 0.18);
+  mesaCol = mix(mesaCol, vec3(0.98, 0.73, 0.40), fluteRib * (0.10 + mesaSunFace * 0.22));
+  mesaCol = mix(mesaCol, vec3(0.78, 0.49, 0.26), talusApron * 0.28 + talusRidge * (0.14 + mesaSunFace * 0.14));
   mesaCol = mix(mesaCol, vec3(1.00, 0.86, 0.54), capRim * (0.58 + mesaSunFace * 0.40));
-  col = mix(col, vec3(1.00, 0.88, 0.58), mesaBackGlow * 0.24);
-  col = mix(col, mesaCol, mesaMask * 0.94);
+  col = mix(col, vec3(1.00, 0.88, 0.58), mesaBackGlow * 0.26);
+  col = mix(col, mesaCol, mesaMask * 0.95);
   // Layered sunlit desert dune ridges with crisp asymmetric crests, sunlit windward slopes, and shaded terracotta slip faces
   float duneFarY = -0.34 + 0.068 * hazeFastSin(hx * 1.85 - 0.4) + 0.024 * hazeFastSin(hx * 4.3 + 1.1);
   float duneFarMask = smoothstep(duneFarY + 0.008, duneFarY - 0.004, hy) * smoothstep(-1.08, -0.58, hy);
