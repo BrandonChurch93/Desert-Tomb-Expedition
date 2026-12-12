@@ -967,7 +967,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v6';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v7';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -1021,6 +1021,15 @@ varying float vMrCliffMask;`,
   float cliffRimMask = clamp(edgeFresnel * 0.72 + upperLedge * 0.55, 0.0, 1.0) * (0.35 + 0.65 * rimHeight);
   vec3 cliffMoonRim = vec3(0.20, 0.27, 0.44) * cliffRimMask * cliffMask;
 
+  // Faint cool moonlit rim along the foreground right canyon wall's lower stepped limestone strata
+  // (mouthRightGeo inward face normal in world space is (+0.673, 0, -0.739); left wall is (-0.908, 0, +0.419))
+  float rightWallFace = smoothstep(0.25, 0.85, dot(wn, vec3(0.67, 0.0, -0.74))) * (1.0 - smoothstep(0.38, 0.78, wn.y));
+  float rightLowerBand = smoothstep(-1.18, -0.45, wp.y) * (1.0 - smoothstep(1.4, 3.6, wp.y));
+  float rightStrataRidge = 0.40 + 0.60 * smoothstep(-0.35, 0.75, sin(vMrStrataArg));
+  float rightWallRim = rightWallFace * rightLowerBand * clamp(edgeFresnel * 0.90 + upperLedge * 0.55 + 0.25, 0.0, 1.0) * rightStrataRidge;
+  vec3 rightWallCoolRim = vec3(0.11, 0.16, 0.27) * rightWallRim;
+  vec3 rightWallFill = vec3(0.10, 0.14, 0.24) * rightWallFace * rightLowerBand * (0.65 + 0.35 * rightStrataRidge);
+
   float mrDot = clamp(dot(wn, vec3(0.2804, 0.8211, 0.5007)), 0.0, 1.0);
   vec3 chippedCatch = vec3(0.18, 0.24, 0.36) * (mrDot * mrDot) * lowRockMask;
 
@@ -1034,8 +1043,8 @@ varying float vMrCliffMask;`,
   float sideFace = 1.0 - smoothstep(0.35, 0.82, wn.y);
   vec3 sandstoneWarmth = vec3(0.06, 0.035, 0.018) * sideFace * lowRockMask;
 
-  vMrEmisScale = coolBounce + skyFactor * 0.65 + chippedCatch + warmBounce + sandstoneWarmth;
-  vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim + vec3(0.018, 0.022, 0.032) * shelfSand;
+  vMrEmisScale = coolBounce + skyFactor * 0.65 + chippedCatch + warmBounce + sandstoneWarmth + rightWallFill;
+  vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim + rightWallCoolRim + vec3(0.018, 0.022, 0.032) * shelfSand;
 }`,
       );
     shader.fragmentShader = shader.fragmentShader
