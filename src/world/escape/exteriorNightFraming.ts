@@ -1398,11 +1398,12 @@ varying vec3 vMrWorldNorm;`,
   });
   materials.push(mistMat);
 
-  // Two soft, non-stacking dusty collapse mist billows wrapping colossi bases & mound toe (SR4 13a)
-  // Merged into one mesh to save 1 draw call on escape.s13a.
+  // Three soft, non-stacking dusty collapse mist billows wrapping colossi bases,
+  // mound toe, and the mid-court sand transition (SR4 13a; merged into 1 draw call).
   const s13aMistPositions: Array<[number, number, number, number, number, number]> = [
-    [-1.4, -0.05, 3.8, 1.12, 0.85, 0.08],
-    [1.1, -0.32, 7.0, 1.15, 0.72, -0.06],
+    [-1.55, -0.16, 4.4, 1.18, 0.85, 0.08],
+    [1.35, -0.36, 6.8, 1.22, 0.74, -0.06],
+    [-0.10, -0.62, 9.5, 1.46, 0.58, 0.03],
   ];
   const s13aMistParts: THREE.BufferGeometry[] = [];
   for (const [x, y, z, sx, sy, rotY] of s13aMistPositions) {
@@ -1621,13 +1622,14 @@ varying vec3 vMrWorldNorm;`,
     const wx = s13aPos.getX(i);
     const wz = s13aPos.getZ(i);
 
-    // Taper rear edge (z = 4.8..6.4) gently below the central sand mound toe
-    const frontFade = smoothstep01(4.8, 6.4, wz);
+    // Organic wavy rear taper reaching full height before z=9.1 so zero underlying tan peeks through
+    const waveEdge = Math.sin(wx * 1.15) * 0.38 + Math.cos(wx * 2.25 + 0.6) * 0.18;
+    const frontFade = smoothstep01(4.8 + waveEdge, 8.5 + waveEdge, wz);
 
     // Broad wind-swept desert swells + curved transverse sand ripples (SR4 13a)
     const swell =
-      Math.sin(wx * 0.62 + wz * 0.26) * 0.022 +
-      Math.cos(wx * 0.36 - wz * 0.42 + 0.85) * 0.016;
+      Math.sin(wx * 0.62 + wz * 0.26) * 0.024 +
+      Math.cos(wx * 0.36 - wz * 0.42 + 0.85) * 0.018;
     const ripplePhase =
       wz * 7.6 +
       Math.sin(wx * 0.85 + wz * 0.34) * 1.4 +
@@ -1637,7 +1639,7 @@ varying vec3 vMrWorldNorm;`,
     // Slight sand banking against the left/right slot-canyon cliff bases
     const wallBank = Math.pow(Math.max(0, (Math.abs(wx) - 2.1) / 2.3), 1.8) * 0.20;
 
-    const wy = -1.195 * (1 - frontFade) + (-1.105 + swell + ripple + wallBank) * frontFade;
+    const wy = -1.215 * (1 - frontFade) + (-1.085 + swell + ripple + wallBank) * frontFade;
     s13aPos.setY(i, wy);
     // World-scaled UVs (sandFloorTex has repeat 12x7) for crisp fine sand grain
     s13aUv.setXY(i, wx * 0.06, wz * 0.09);
