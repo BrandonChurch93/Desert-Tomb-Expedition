@@ -593,9 +593,9 @@ float pillarsWallSootPlume(vec3 wp) {
       const crestLift = (1 - Math.min(1, r)) * 0.045;
       const shade = (0.94 + ripple + microWindGrain + crestLift + (grain - 0.5) * 0.055) * pebbleShade * fineDarkGrit * finePaleGrit;
       const idx = (py * sandTexSize + px) * 4;
-      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(206 * shade)));
-      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(170 * shade)));
-      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(120 * shade)));
+      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(230 * shade)));
+      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(208 * shade)));
+      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(172 * shade)));
       sandTexData[idx + 3] = alpha;
     }
   }
