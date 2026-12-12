@@ -28,7 +28,7 @@ export interface TreasuryMaterials {
   readonly linenCloth: THREE.MeshStandardMaterial;
   readonly jarDustDrift: THREE.MeshStandardMaterial;
   readonly tornChestCloth: THREE.MeshStandardMaterial;
-  readonly wallDustVeil: THREE.MeshStandardMaterial;
+  readonly wallDustVeil: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial;
   readonly cobweb: THREE.MeshBasicMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly flameCore: THREE.ShaderMaterial;
@@ -176,15 +176,23 @@ export function createTreasuryMaterials(
     side: isRough ? THREE.FrontSide : THREE.DoubleSide,
   });
 
-  const wallDustVeil = new THREE.MeshStandardMaterial({
-    name: 'treasury_wall_dust_veil',
-    color: 0x6b665f,
-    roughness: 0.96,
-    metalness: 0.0,
-    transparent: true,
-    opacity: 0.22,
-    depthWrite: false,
-  });
+  const wallDustVeil = isRough
+    ? new THREE.MeshLambertMaterial({
+        name: 'treasury_wall_dust_veil',
+        color: 0x6b665f,
+        transparent: true,
+        opacity: 0.22,
+        depthWrite: false,
+      })
+    : new THREE.MeshStandardMaterial({
+        name: 'treasury_wall_dust_veil',
+        color: 0x6b665f,
+        roughness: 0.96,
+        metalness: 0.0,
+        transparent: true,
+        opacity: 0.22,
+        depthWrite: false,
+      });
 
   // Delicate wispy gossamer cobwebs (lean MeshBasicMaterial with vertex torch falloff, never cartoon radial stickers or uniform grids)
   const cobweb = new THREE.MeshBasicMaterial({
