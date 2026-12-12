@@ -1320,18 +1320,19 @@ export function buildKeyroomGeometry(
         Math.exp(-(jointY * jointY) / (0.024 * 0.024)) * 0.36
         + Math.exp(-(jointZ * jointZ) / (0.028 * 0.028)) * 0.34;
 
-      // Darken recessed interior faces, underside of lintel/sill, and wall-contact seam
-      const inwardDark = Math.max(0, (-2.46 - vx) / 0.35) * 0.30;
-      const underDark = Math.max(0, -ny) * 0.24;
-      // Pale dusty limestone outer sill ledge catches warm room light so the glistening black grease puddle pops cleanly against it (S07)
+      // Darken recessed interior reveals, underside of lintel/sill, and wall-contact seam for deep carved 3D relief (S07)
+      const inwardDark = Math.max(0, (-2.46 - vx) / 0.32) * 0.52;
+      const underDark = Math.max(0, -ny) * 0.38;
+      // Pale dusty limestone outer sill ledge & room-facing bevels catch warm torchlight so the glistening black grease puddle and recessed gears pop cleanly (S07)
       const outerSillBand = vy < -2.60 && ny > 0.5
         ? Math.max(0, Math.min(1, (vx + 2.74) / 0.34))
         : 0;
-      const topDustLift = Math.max(0, ny) * 0.10 + outerSillBand * 0.28;
+      const roomFaceLift = Math.max(0, nx) * Math.max(0, Math.min(1, (vx + 2.58) / 0.18)) * 0.10;
+      const topDustLift = Math.max(0, ny) * 0.10 + outerSillBand * 0.30 + roomFaceLift;
       // Subtle per-block sandstone tone variation across courses
       const blockTone = 0.88 + 0.14 * Math.sin(Math.floor((vy + 2.7) * 2.2) * 2.7 + Math.floor((vz + 69.7) * 2.1) * 3.1 + nx * 1.4);
 
-      const shade = Math.max(0.36, Math.min(1.18, blockTone + topDustLift - jointDip - inwardDark - underDark));
+      const shade = Math.max(0.18, Math.min(1.22, blockTone + topDustLift - jointDip - inwardDark - underDark));
       colors[i * 3] = shade * 1.04;
       colors[i * 3 + 1] = shade * 0.97;
       colors[i * 3 + 2] = shade * 0.88;
