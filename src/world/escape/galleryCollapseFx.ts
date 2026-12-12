@@ -715,11 +715,11 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
   // Warm golden sand-impact dust plume hugging the right-foreground fallen limestone slab
   // (x ≈ -2.05 z ≈ -100.4; -X is camera-right in s12) where the right sand curtain splashes down
   pushQuad(
-    -1.92, -2.32, -100.68,
-    1.52, 0, -0.16,
-    0, 0.44, 0,
-    [1.08, 0.88, 0.56],
-    [0.96, 0.76, 0.46],
+    -1.92, -1.98, -100.68,
+    1.80, 0, -0.18,
+    0, 0.92, 0,
+    [1.14, 0.90, 0.56],
+    [0.98, 0.76, 0.44],
   );
   // Warm amber-gold backlit dust billow around the crash base of the toppling mid-gallery column
   // (x ≈ -0.55, z ≈ -94.2) so the leaning column anchors into a dramatic torchlit collapse plume (SR3 12 B)
