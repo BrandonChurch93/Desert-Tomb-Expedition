@@ -840,20 +840,29 @@ export function buildPillarsGeometry(
         r = 1.72 * blockTone;
         g = 1.58 * blockTone;
         b = 1.32 * blockTone;
-        // Localized charcoal oil-fire soot & scorched char on the upper coping curb & lip,
-        // concentrated under the hottest flame clusters and licking softly under the overhanging cornice lip
+        // Localized charcoal oil-fire soot & scorched char on the upper coping curb & top inner lip,
+        // concentrated right beside the tallest flame tongues and settling softly into the top masonry joints
         const troughSide: 'left' | 'right' = wx < 0 ? 'left' : 'right';
         const heat = troughHeatAt(troughSide, wz);
-        const sootFloorY = -3.02 - heat * 0.11;
+        const flarePeak = smoothstep(0.26, 0.84, heat);
+        const sootFloorY = -2.99 - flarePeak * 0.14;
         if (wy > sootFloorY) {
-          const innerEdge = smoothstep(2.10, 2.38, Math.abs(wx));
-          const sootVar = 0.62 + 0.38 * hash2(Math.floor(wz * 2.1), sideKey + 3.1);
-          const hotChar = 0.24 + 0.76 * heat;
-          const heightGrad = smoothstep(sootFloorY, -2.81, wy);
-          const soot = clamp01(heightGrad * hotChar * (0.72 + 0.42 * innerEdge) * sootVar) * 0.92;
-          r = r * (1 - soot) + 0.04 * soot;
-          g = g * (1 - soot) + 0.035 * soot;
-          b = b * (1 - soot) + 0.03 * soot;
+          const innerEdge = smoothstep(2.14, 2.36, Math.abs(wx));
+          const topLip = smoothstep(-2.87, -2.80, wy);
+          const sootVar = 0.72 + 0.28 * hash2(Math.floor(wz * 2.1), sideKey + 3.1);
+          const heightGrad = smoothstep(sootFloorY, -2.802, wy);
+          // Deep burnt-charcoal soot clinging to the top inner lip right beside the tallest flame tongues
+          const innerLipSoot = topLip * innerEdge * (0.36 + 0.64 * flarePeak) * sootVar * 0.96;
+          // Smoky scorch licking across the top coping rim and upper lip face right beside surging flame peaks
+          const outerLickSoot = heightGrad * (0.18 + 0.82 * flarePeak) * (0.58 + 0.36 * innerEdge) * sootVar * 0.88;
+          // Subtle soot darkening tucked into the upper coping masonry seams beside the hottest flames
+          const seamPhase = (((wz + 52.0) / 1.15) % 1 + 1) % 1;
+          const seamDist = Math.min(seamPhase, 1 - seamPhase, Math.abs(seamPhase - 0.5));
+          const seamSoot = topLip * (0.35 + 0.65 * flarePeak) * (1 - smoothstep(0.0, 0.16, seamDist)) * 0.34;
+          const soot = clamp01(Math.max(innerLipSoot, outerLickSoot) + seamSoot);
+          r = r * (1 - soot) + 0.045 * soot;
+          g = g * (1 - soot) + 0.036 * soot;
+          b = b * (1 - soot) + 0.030 * soot;
         }
         // Subtle under-lip overhang contact shadow right beneath the projecting coping curb (y ~ -2.97..-3.06)
         const underLip = smoothstep(-3.12, -2.99, wy) * (1 - smoothstep(-2.98, -2.92, wy)) * 0.24;
