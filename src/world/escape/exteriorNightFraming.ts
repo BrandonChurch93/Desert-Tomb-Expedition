@@ -1598,9 +1598,12 @@ varying float vMrCliffMask;`,
   s13bApronGeo.rotateX(-Math.PI / 2);
   s13bApronGeo.translate(8.0, -1.215, 28.5);
 
-  const s13aSandGeo = new THREE.PlaneGeometry(8.8, 12.6, 18, 24);
+  // Extend the sculpted moonlit sand court seamlessly from the foreground (z = 17.4)
+  // all the way up to the base of the collapsed doorway sand mound (z = 2.2) so no
+  // flat pale-grey mid-court floor band interrupts the rippled desert floor (SR4 13a).
+  const s13aSandGeo = new THREE.PlaneGeometry(9.2, 15.2, 18, 24);
   s13aSandGeo.rotateX(-Math.PI / 2);
-  s13aSandGeo.translate(0.0, 0.0, 11.1);
+  s13aSandGeo.translate(0.0, 0.0, 9.8);
   const s13aPos = s13aSandGeo.attributes.position as THREE.BufferAttribute;
   const s13aUv = s13aSandGeo.attributes.uv as THREE.BufferAttribute;
   const s13aColors = new Float32Array(s13aPos.count * 3);
@@ -1614,27 +1617,32 @@ varying float vMrCliffMask;`,
     const wx = s13aPos.getX(i);
     const wz = s13aPos.getZ(i);
 
-    // Organic wavy rear taper reaching full height before z=9.1 so zero underlying tan peeks through
-    const waveEdge = Math.sin(wx * 1.15) * 0.38 + Math.cos(wx * 2.25 + 0.6) * 0.18;
-    const frontFade = smoothstep01(4.8 + waveEdge, 8.5 + waveEdge, wz);
+    // Organic wavy rear taper tucking cleanly beneath the collapsed doorway sand mound (z ≈ 2.2..3.8)
+    const waveEdge = Math.sin(wx * 1.15) * 0.35 + Math.cos(wx * 2.25 + 0.6) * 0.16;
+    const frontFade = smoothstep01(2.2 + waveEdge, 3.8 + waveEdge, wz);
 
     // Broad wind-swept desert swells + curved transverse sand ripples (SR4 13a)
     const swell =
-      Math.sin(wx * 0.62 + wz * 0.26) * 0.024 +
-      Math.cos(wx * 0.36 - wz * 0.42 + 0.85) * 0.018;
+      Math.sin(wx * 0.58 + wz * 0.24) * 0.026 +
+      Math.cos(wx * 0.34 - wz * 0.38 + 0.85) * 0.020;
     const ripplePhase =
-      wz * 7.6 +
-      Math.sin(wx * 0.85 + wz * 0.34) * 1.4 +
-      Math.cos(wx * 1.65 - wz * 0.24) * 0.42;
+      wz * 7.2 +
+      Math.sin(wx * 0.82 + wz * 0.30) * 1.65 +
+      Math.cos(wx * 1.55 - wz * 0.22) * 0.48;
     const ripple =
-      Math.sin(ripplePhase) * 0.012 + Math.sin(ripplePhase * 2.0 + 0.6) * 0.003;
-    // Slight sand banking against the left/right slot-canyon cliff bases
-    const wallBank = Math.pow(Math.max(0, (Math.abs(wx) - 2.1) / 2.3), 1.8) * 0.20;
+      Math.sin(ripplePhase) * 0.013 + Math.sin(ripplePhase * 2.0 + 0.6) * 0.003;
+    // Slight sand banking against the left/right slot-canyon cliff bases & rising slightly into mound skirt
+    const wallBank = Math.pow(Math.max(0, (Math.abs(wx) - 2.1) / 2.3), 1.8) * 0.22;
+    const moundSkirt = (1.0 - smoothstep01(3.4, 7.6, wz)) * Math.max(0, 1.0 - Math.abs(wx) / 3.8) * 0.09;
 
-    const wy = -1.215 * (1 - frontFade) + (-1.085 + swell + ripple + wallBank) * frontFade;
+    const wy = -1.215 * (1 - frontFade) + (-1.080 + swell + ripple + wallBank + moundSkirt) * frontFade;
     s13aPos.setY(i, wy);
-    // World-scaled UVs (sandFloorTex has repeat 12x7) for crisp fine sand grain
-    s13aUv.setXY(i, wx * 0.06, wz * 0.09);
+    // Gently warped world-scaled UVs so wind ripples sweep organically around boulders & walls
+    s13aUv.setXY(
+      i,
+      wx * 0.062 + Math.sin(wz * 0.26) * 0.028,
+      wz * 0.084 + Math.sin(wx * 0.52 + wz * 0.16) * 0.036,
+    );
 
     // Moonlit crest/trough shading across the ripples
     const rippleSlope = Math.cos(ripplePhase); // -1 trough .. +1 crest
