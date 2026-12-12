@@ -2243,9 +2243,13 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
             ? new THREE.Color(0.85, 0.79, 0.71)
             : name === 'ramp_sand'
               ? new THREE.Color(0.95, 0.90, 0.82)
-              : def.color
-                ? new THREE.Color(def.color[0], def.color[1], def.color[2])
-                : new THREE.Color(1, 1, 1),
+              : name === 'ramp_ceiling'
+                ? new THREE.Color(0.74, 0.69, 0.63)
+                : name === 'ramp_stone'
+                  ? new THREE.Color(0.50, 0.44, 0.37)
+                  : def.color
+                    ? new THREE.Color(def.color[0], def.color[1], def.color[2])
+                    : new THREE.Color(1, 1, 1),
         roughness: name === 'ramp_floor' ? 0.82 : def.roughness,
         metalness: def.metalness,
       });
