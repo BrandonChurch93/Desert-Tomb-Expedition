@@ -167,16 +167,16 @@ float pillarsWallSootPlume(vec3 wp) {
   float h = clamp((wp.y + 2.85) / 6.8, 0.0, 1.0);
   float maxH = 0.38 + 0.62 * tongueSharp;
   float vertFalloff = 1.0 - smoothstep(maxH * 0.28, maxH, h);
-  float baseChar = (1.0 - smoothstep(-2.7, -0.85, wp.y)) * 0.84;
-  float plume = vertFalloff * (0.42 + 0.58 * tongueSharp);
-  return clamp(max(baseChar, plume) * sideMask * zBand * rightDoorGap, 0.0, 0.94);
+  float baseChar = (1.0 - smoothstep(-2.7, -0.85, wp.y)) * 0.68;
+  float plume = vertFalloff * (0.36 + 0.50 * tongueSharp);
+  return clamp(max(baseChar, plume) * sideMask * zBand * rightDoorGap, 0.0, 0.78);
 }`,
       )
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
   float wallSoot = pillarsWallSootPlume(vWallWorldPos);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.008, 0.006, 0.005), wallSoot);`,
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.032, 0.024, 0.018), wallSoot);`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
@@ -184,7 +184,7 @@ float pillarsWallSootPlume(vec3 wp) {
   roughnessFactor = mix(roughnessFactor, 0.99, wallSoot * 0.9);`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v3';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v4';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
