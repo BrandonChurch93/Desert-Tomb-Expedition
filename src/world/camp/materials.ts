@@ -41,7 +41,6 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     map: atlas.sandGround.map,
     normalMap: atlas.sandGround.normalMap ?? null,
     normalScale: new THREE.Vector2(0.92, 0.92),
-    roughnessMap: atlas.sandGround.roughnessMap,
     roughness: 0.94,
     metalness: 0.0,
     vertexColors: true,
@@ -285,7 +284,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     metalness: 0.02,
     vertexColors: true,
   });
-  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v8';
+  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v8b';
   cliffRock.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -332,7 +331,7 @@ float campRockNoise(vec2 p) {
   float wx = vCampWorldPos.x;
   float wy = vCampWorldPos.y;
   float wz = vCampWorldPos.z;
-  vec3 nrm = normalize(vCampWorldNormal);
+  vec3 nrm = vCampWorldNormal;
 
   // 1) Canyon bend past z = 21.5 seen looking back from Tomb Front (front-back view):
   //    Match quality3/front (18ac51bd) crisp 3-tier horizontal sedimentary strata & canyon-exit tone
@@ -408,8 +407,8 @@ float campRockNoise(vec2 p) {
     if (cleftWall > 0.001) {
       float cleftBedY = wy + wx * 0.03 + wz * 0.02;
       float cleftN1 = campRockNoise(vec2((wx + wz * 0.6) * 0.24, cleftBedY * 1.25));
-      float cleftN2 = campRockNoise(vec2((wx - wz * 0.4) * 0.68, cleftBedY * 3.1 + cleftN1 * 0.45));
-      float cleftLedge = smoothstep(0.28, 0.72, cleftN1) * 0.64 + smoothstep(0.32, 0.70, cleftN2) * 0.36;
+      float cleftN2 = 0.5 + 0.5 * sin((wx - wz * 0.4) * 1.45 + cleftBedY * 4.2 + cleftN1 * 3.2);
+      float cleftLedge = smoothstep(0.28, 0.72, cleftN1) * 0.64 + cleftN2 * 0.36;
       float cleftSeam = smoothstep(0.16, 0.02, abs(fract(cleftBedY * 0.58 + cleftN1 * 0.34) - 0.5));
       float cleftRelief = mix(0.72, 1.16, cleftLedge) * (1.0 - cleftSeam * 0.30);
       float cleftDepthShade = mix(0.64, 1.06, smoothstep(-1.0, 9.5, wy));
@@ -447,9 +446,9 @@ float campRockNoise(vec2 p) {
 
       // Fine vertical manganese/iron-oxide desert-varnish streaks trickling down steep upper walls
       vec3 varnishTint = vec3(1.0);
-      if (upperFace > 0.001) {
+      if (wy > 0.8) {
         float streakX = alongWall * 1.65 + (nMacro - 0.5) * 0.75;
-        float vStreakA = campRockNoise(vec2(streakX, wy * 0.13 + nMed * 0.14));
+        float vStreakA = 0.5 + 0.5 * sin(streakX * 1.9 + wy * 0.18 + nMacro * 4.4);
         float vStreakFine = 0.5 + 0.5 * sin(streakX * 5.2 + wy * 0.38 + nMacro * 3.1);
         float steepWall = 1.0 - abs(nrm.y) * 0.65;
         float varnish =
@@ -489,55 +488,48 @@ float campRockNoise(vec2 p) {
     map: atlas.tentCanvas.map,
     normalMap: atlas.tentCanvas.normalMap ?? null,
     normalScale: new THREE.Vector2(1.25, 1.25),
-    roughnessMap: atlas.tentCanvas.roughnessMap,
     roughness: 0.90,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
-  tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_translucency_v1';
+  tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_translucency_v2';
   tentCanvas.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vTentWorldPos;
-varying vec3 vTentWorldNormal;`,
+varying vec3 vTentAdd;
+varying float vTentHem;
+varying vec3 vTentInner;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-vTentWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-vTentWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`,
+vec3 tentWp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+vec3 tentWn = normalize(mat3(modelMatrix) * objectNormal);
+vec3 tentSunDir = vec3(0.6601, 0.3401, -0.6701);
+float tentHeight = smoothstep(-1.18, 0.75, tentWp.y);
+vTentHem = 1.0 - smoothstep(-0.62, -1.18, tentWp.y) * 0.24;
+float tentBack = clamp(-dot(tentWn, tentSunDir) * 0.65 + 0.35, 0.0, 1.0);
+float tentSide = clamp(dot(tentWn, tentSunDir) * 0.5 + 0.5, 0.0, 1.0);
+vec3 tentWarm = vec3(0.18, 0.105, 0.048) * (0.30 + 0.70 * tentBack) * (0.45 + 0.55 * tentHeight);
+vec3 tentBounce = vec3(0.045, 0.028, 0.015) * (1.0 - tentSide) * (1.0 - tentHeight * 0.45);
+vTentAdd = tentWarm + tentBounce;
+float tentDeep = 0.20 + 0.14 * tentHeight;
+vTentInner = vec3(tentDeep * 1.06, tentDeep * 0.88, tentDeep * 0.76);`,
       );
 
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vTentWorldPos;
-varying vec3 vTentWorldNormal;`,
+varying vec3 vTentAdd;
+varying float vTentHem;
+varying vec3 vTentInner;`,
       )
       .replace(
         '#include <tonemapping_fragment>',
-        `{
-  vec3 tNrm = normalize(vTentWorldNormal);
-  vec3 sunDir = normalize(vec3(0.66, 0.34, -0.67));
-  float heightLift = smoothstep(-1.18, 0.75, vTentWorldPos.y);
-  float hemDustShade = 1.0 - smoothstep(-0.62, -1.18, vTentWorldPos.y) * 0.24;
-  if (gl_FrontFacing) {
-    // Warm sunset backlit subsurface translucency through heavy expedition duck canvas
-    float backTransmit = clamp(-dot(tNrm, sunDir) * 0.65 + 0.35, 0.0, 1.0);
-    float sideSunCatch = clamp(dot(tNrm, sunDir) * 0.5 + 0.5, 0.0, 1.0);
-    vec3 warmTrans = vec3(0.18, 0.105, 0.048) * (0.30 + 0.70 * backTransmit) * (0.45 + 0.55 * heightLift);
-    // Warm desert-sand bounce tint on shadowed flaps so canvas reads sunlit linen, never flat olive-grey
-    vec3 sandBounce = vec3(0.045, 0.028, 0.015) * (1.0 - sideSunCatch) * (1.0 - heightLift * 0.45);
-    gl_FragColor.rgb = (gl_FragColor.rgb + warmTrans + sandBounce) * hemDustShade;
-  } else {
-    // Deep velvety interior tent shadow contrasting against the backlit outer canvas (SR1 01)
-    float deepInner = 0.20 + 0.14 * heightLift;
-    gl_FragColor.rgb = gl_FragColor.rgb * vec3(deepInner * 1.06, deepInner * 0.88, deepInner * 0.76);
-  }
-}
+        `gl_FragColor.rgb = gl_FrontFacing ? (gl_FragColor.rgb + vTentAdd) * vTentHem : gl_FragColor.rgb * vTentInner;
 #include <tonemapping_fragment>`,
       );
   };
@@ -554,9 +546,8 @@ varying vec3 vTentWorldNormal;`,
   const woodPole = new THREE.MeshStandardMaterial({
     name: 'camp_wood_pole',
     map: atlas.weatheredWood.map,
-    roughnessMap: atlas.weatheredWood.roughnessMap,
     color: 0x8f7556,
-    roughness: 0.84,
+    roughness: 0.86,
     metalness: 0.02,
   });
 
@@ -573,7 +564,6 @@ varying vec3 vTentWorldNormal;`,
     map: atlas.weatheredWood.map,
     normalMap: atlas.weatheredWood.normalMap ?? null,
     normalScale: new THREE.Vector2(1.35, 1.35),
-    roughnessMap: atlas.weatheredWood.roughnessMap,
     roughness: 0.88,
     metalness: 0.02,
     vertexColors: true,
@@ -584,7 +574,6 @@ varying vec3 vTentWorldNormal;`,
     map: atlas.weatheredWood.map,
     normalMap: atlas.weatheredWood.normalMap ?? null,
     normalScale: new THREE.Vector2(0.85, 0.85),
-    roughnessMap: atlas.weatheredWood.roughnessMap,
     color: 0xd8c6aa,
     roughness: 0.84,
     metalness: 0.02,
@@ -596,8 +585,7 @@ varying vec3 vTentWorldNormal;`,
     map: atlas.strawBed.map,
     normalMap: atlas.strawBed.normalMap ?? null,
     normalScale: new THREE.Vector2(1.05, 1.05),
-    roughnessMap: atlas.strawBed.roughnessMap,
-    roughness: 0.9,
+    roughness: 0.92,
     metalness: 0.0,
     vertexColors: true,
   });
