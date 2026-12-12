@@ -71,9 +71,9 @@ function dustFallenGold(m: THREE.MeshStandardMaterial): void {
         float _bustMask = smoothstep(-2.82, -2.18, _gwp.y);
         float _keyDot = clamp(dot(_wnGold, normalize(vec3(-0.56, 0.44, 0.70))), 0.0, 1.0);
         float _k2 = _keyDot * _keyDot;
-        float _vCatch = _bustMask * (_k2 * _k2 * _keyDot * 1.15 + _k2 * 0.24);
+        float _vCatch = _bustMask * (_k2 * _k2 * _keyDot * 0.86 + _k2 * 0.24);
         float _contactAo = clamp(_floorAo * 0.64 + _wallAo * 0.60 * (1.0 - 0.36 * _vCatch), 0.0, 0.76);
-        vGoldData = vec4(_vDust * (1.0 - 0.62 * _vCatch), _vTarnish * (1.0 - 0.76 * _vCatch), _vChisel + 1.95 * _vCatch, _contactAo);`);
+        vGoldData = vec4(_vDust * (1.0 - 0.62 * _vCatch), _vTarnish * (1.0 - 0.76 * _vCatch), _vChisel + 1.65 * _vCatch, _contactAo);`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec4 vGoldData;')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -81,7 +81,7 @@ function dustFallenGold(m: THREE.MeshStandardMaterial): void {
         float _gTarnish = vGoldData.y;
         float _gChisel = min(vGoldData.z, 1.0);
         float _gBurnish = clamp((1.0 - _gTarnish) * (0.58 + 0.42 * _gChisel), 0.0, 1.0);
-        roughnessFactor = clamp(mix(0.80, 0.20, _gBurnish) + 0.14 * _gDust + 0.12 * _gTarnish, 0.18, 0.96);
+        roughnessFactor = clamp(mix(0.80, 0.27, _gBurnish) + 0.14 * _gDust + 0.12 * _gTarnish, 0.25, 0.96);
         vec3 _patinaTint = mix(vec3(0.18, 0.14, 0.08), vec3(0.19, 0.22, 0.14), _gTarnish * 0.45);
         diffuseColor.rgb = mix(diffuseColor.rgb, _patinaTint, 0.54 * _gTarnish);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.32, 0.28, 0.21), 0.20 * _gDust);`)
@@ -97,8 +97,8 @@ function dustFallenGold(m: THREE.MeshStandardMaterial): void {
         outgoingLight *= (1.0 - vGoldData.w);
         float _f0 = 1.0 - abs(dot(normal, normalize(vViewPosition)));
         float _rimGlint = _f0 * _f0 * _f0 * (1.0 - vGoldData.w) * (0.45 + 0.55 * min(vGoldData.z, 1.0)) * clamp(_fl * 5.0, 0.0, 1.0);
-        outgoingLight += vec3(0.25, 0.145, 0.030) * max(vGoldData.z - 1.0, 0.0) + vec3(0.44, 0.27, 0.065) * _rimGlint;
-        outgoingLight = outgoingLight / (1.0 + outgoingLight * 0.22);
+        outgoingLight += vec3(0.18, 0.105, 0.022) * max(vGoldData.z - 1.0, 0.0) + vec3(0.34, 0.21, 0.050) * _rimGlint;
+        outgoingLight = outgoingLight / (1.0 + outgoingLight * 0.58);
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'treasury-fallen-gold-dust-v1';
