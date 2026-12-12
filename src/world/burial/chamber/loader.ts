@@ -342,7 +342,16 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               diffuseColor.rgb = diffuseColor.rgb * ( 0.92 + 0.24 * _inGrain )
                 + vec3( 0.034, 0.024, 0.013 ) * ( 0.45 + 0.55 * _inGrain ) * ( 0.35 + 0.65 * _inTop ) * ( 0.55 + 0.45 * clamp( _inEdge, 0.0, 1.0 ) );
             } else if ( vBurialWorldPos.y > -2.17 && vBurialWorldNormal.y > 0.32 ) {
-              if ( vBurialWorldNormal.x < -0.25 || vBurialWorldPos.z < -110.20 ) {
+              if ( vBurialWorldNormal.y > 0.88 && vBurialWorldPos.y > -2.14 && abs( vBurialWorldPos.x ) < 0.78 && vBurialWorldPos.z < -109.02 && vBurialWorldPos.z > -111.65 ) {
+                // Flat honed black-speckled granite top slab of the closed sarcophagus lid (reverse view): macro mineral veining & crystal grain
+                vec2 _topP = vBurialWorldPos.xz;
+                float _tN1 = _bVNoise( _topP * 3.8 );
+                float _tN2 = _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _topP * 14.5 + vec2( _tN1 * 1.4, -_tN1 * 1.1 ) );
+                float _tN3 = _bVNoise( _topP * 42.0 );
+                float _tGrain = _tN1 * 0.45 + _tN2 * 0.35 + _tN3 * 0.20;
+                float _tDust = clamp( ( _tN1 - 0.56 ) * 2.4, 0.0, 1.0 ) * ( 0.35 + 0.65 * clamp( ( abs( _topP.x ) - 0.36 ) * 2.8, 0.0, 1.0 ) );
+                diffuseColor.rgb = diffuseColor.rgb * ( 0.46 + 0.84 * _tGrain ) + vec3( 0.045, 0.038, 0.028 ) * _tDust;
+              } else if ( vBurialWorldNormal.x < -0.25 || vBurialWorldPos.z < -110.20 ) {
                 // Slid-open lid upper bevel & top face (S11 top-right): speckled dark granite grain & dusty ash mottling
                 vec2 _lidP = vec2( vBurialWorldPos.x + vBurialWorldPos.z * 0.85, vBurialWorldPos.y * 1.4 - vBurialWorldPos.z * 0.52 );
                 float _lN1 = _bVNoise( _lidP * 14.0 );
