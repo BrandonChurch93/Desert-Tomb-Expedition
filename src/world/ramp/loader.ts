@@ -1879,21 +1879,21 @@ function createRampDepthHaze(): {
       const r = 22 + 88 * veilTone;
       const g = 18 + 70 * veilTone;
       const b = 14 + 52 * veilTone;
-      // Subtle translucent mid-height breathing without letting distant bright shafts/particles break the depth fade
-      const midWindow = Math.exp(-Math.pow((v - 0.48) / 0.26, 2)) * (1.0 - Math.abs(dx) * 0.52);
+      // Translucent central-aisle breathing so the Hall of Pillars recedes smoothly beyond the carved doorway threshold
+      const midWindow = Math.exp(-Math.pow((v - 0.46) / 0.30, 2)) * (1.0 - Math.abs(dx) * 0.48);
       const alpha =
         horiz *
         Math.max(
-          0.46,
+          0.32,
           Math.min(
-            0.94,
-            0.62 +
-              0.22 * floorMist +
+            0.86,
+            0.52 +
+              0.24 * floorMist +
               0.12 * dustCloud +
-              0.26 * upperDark +
-              0.14 * (jambShadow + lintelShadow) +
-              0.12 * colShadow -
-              0.08 * midWindow,
+              0.24 * upperDark +
+              0.16 * (jambShadow + lintelShadow) +
+              0.14 * colShadow -
+              0.20 * midWindow,
           ),
         );
 
@@ -1941,9 +1941,11 @@ function createRampDepthHaze(): {
   group.userData = { unit: 'ramp', areaId: '3', baked: true };
 
   // 2 progressive atmospheric depth planes merged back-to-front into 1 draw call (left atlas panel u=0.01..0.49)
+  // Place the deeper veil at z = -28.08 (just behind the carved far-doorway jambs/lintel/threshold at z = -27.5..-27.96)
+  // so the doorway surround stands in crisp relief while the Hall of Pillars falls off smoothly behind it.
   const layers: Array<{ z: number; opacity: number; tint: number }> = [
-    { z: -27.2, opacity: 0.78, tint: 0xa88660 },
-    { z: -20.4, opacity: 0.42, tint: 0xd8b588 },
+    { z: -28.08, opacity: 0.58, tint: 0xb08c64 },
+    { z: -20.4, opacity: 0.34, tint: 0xd8b588 },
   ];
 
   const planeProto = new THREE.PlaneGeometry(4.66, 4.88);
