@@ -406,19 +406,21 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               outgoingLight = mix(outgoingLight, vec3(luma * 1.08, luma * 0.96, luma * 0.80), onOuterWall * 0.52 * (1.0 - 0.88 * isBlue));
               // Chiseled relief bevel along carved hieroglyphs & ashlar seams with raking sandstone edge highlight & groove depth
               float _chisel = 0.0;
-              if (depthMul > 0.24) {
-                _chisel = clamp((-dFdx(luma) * 2.35 - dFdy(luma) * 1.85) * 6.8, -0.46, 0.56);
+              if (depthMul > 0.14) {
+                float _dFade = clamp((depthMul - 0.14) * 5.0, 0.0, 1.0);
+                _chisel = clamp((-dFdx(luma) * 2.35 - dFdy(luma) * 1.85) * 6.8, -0.46, 0.56) * _dFade;
                 float _wStreak = 0.94 + 0.12 * (0.5 + 0.5 * sin((vTExtra.z + vTExtra.w) * 24.0 + sin(vTMasks.w * 9.0)));
-                float _flatLift = mix(1.0, 1.38 * _wStreak, clamp((0.088 - luma) * 18.0, 0.0, 1.0) * clamp((luma - 0.006) * 120.0, 0.0, 1.0) * (1.0 - clamp(abs(_chisel) * 5.2, 0.0, 1.0)) * (1.0 - isBlue) * onOuterWall);
+                float _flatLift = mix(1.0, 1.38 * _wStreak, _dFade * clamp((0.088 - luma) * 18.0, 0.0, 1.0) * clamp((luma - 0.006) * 120.0, 0.0, 1.0) * (1.0 - clamp(abs(_chisel) * 5.2, 0.0, 1.0)) * (1.0 - isBlue) * onOuterWall);
                 outgoingLight = outgoingLight * (1.0 + _chisel * onOuterWall) * _flatLift + vec3(0.026, 0.018, 0.009) * max(_chisel, 0.0) * onOuterWall * (1.0 - isBlue);
               }
               // Subtle warm dusty atmospheric lift behind hero chest & upper-right wall so carved hieroglyphs & silhouette separate from black (SR2 05)
-              if (vTExtra.z > 9.40 && vTExtra.w > -41.40) {
+              if (vTExtra.z > 9.40 && vTExtra.w > -41.95) {
                 float _chestRim = 0.0;
                 if (vTExtra.z > 11.15) {
                   float _wy = -3.50 + vTMasks.w * 2.60;
                   vec2 _bd = vec2((vTExtra.w + 39.65) * 0.48, (_wy + 1.98) * 0.62);
-                  _chestRim = clamp((vTExtra.z - 11.15) * 4.0, 0.0, 1.0) * (1.0 - clamp(dot(_bd, _bd), 0.0, 1.0));
+                  float _rf = 1.0 - clamp(dot(_bd, _bd), 0.0, 1.0);
+                  _chestRim = clamp((vTExtra.z - 11.15) * 4.0, 0.0, 1.0) * _rf * _rf;
                 }
                 float _urLift = clamp((vTExtra.z - 9.40) * 0.45, 0.0, 1.0) * clamp((vTExtra.w + 40.50) * 0.40, 0.0, 1.0);
                 outgoingLight += (vec3(0.115, 0.072, 0.030) * _chestRim + vec3(0.038, 0.028, 0.018) * _urLift) * (0.76 + 0.72 * clamp(luma * 26.0, 0.0, 1.0)) * onOuterWall;
