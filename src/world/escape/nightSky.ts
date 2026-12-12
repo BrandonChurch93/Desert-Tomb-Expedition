@@ -319,6 +319,127 @@ interface SavedHorizonMaterial {
   color: THREE.Color;
   normalScale: THREE.Vector2;
   roughness: number;
+  nightBlendUniform: { value: number };
+}
+
+/**
+ * Installs a reversible night-only shader hook on distant desert-horizon mesa
+ * materials that breaks uniform horizontal texture stripe bands into natural
+ * warped sedimentary strata with vertical rain-cut erosion gullies and talus
+ * grounding (0 extra draw calls or textures; byte-identical at blend = 0).
+ */
+function ensureHorizonStrataBreakup(mat: THREE.MeshStandardMaterial): { value: number } {
+  const existing = mat.userData.escapeHorizonNightBlend as { value: number } | undefined;
+  if (existing) return existing;
+
+  const nightBlendUniform = { value: 0 };
+  mat.userData.escapeHorizonNightBlend = nightBlendUniform;
+  const prevCompile = mat.onBeforeCompile;
+  const prevKey = mat.customProgramCacheKey?.bind(mat);
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v5`;
+  mat.onBeforeCompile = (shader, renderer) => {
+    if (prevCompile) prevCompile(shader, renderer);
+    shader.uniforms.uEscapeHorizonNightBlend = nightBlendUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vEhWorldPos;
+varying vec3 vEhWorldNorm;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vec4 ehWp = modelMatrix * vec4(transformed, 1.0);
+vEhWorldPos = ehWp.xyz;
+vEhWorldNorm = normalize(mat3(modelMatrix) * objectNormal);`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform float uEscapeHorizonNightBlend;
+varying vec3 vEhWorldPos;
+varying vec3 vEhWorldNorm;
+float ehHash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float ehNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(ehHash(i), ehHash(i + vec2(1.0, 0.0)), f.x),
+    mix(ehHash(i + vec2(0.0, 1.0)), ehHash(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+float ehReliefVal = 0.0;
+if (uEscapeHorizonNightBlend > 0.001) {
+  vec3 wp = vEhWorldPos;
+  vec3 wn = normalize(vEhWorldNorm);
+  float wallMask = 1.0 - smoothstep(0.45, 0.80, wn.y);
+
+  // Irregular warped sedimentary strata + finer steep-flank rain-cut erosion gullies
+  float hCoord = wp.x * 0.044 + wp.z * 0.032;
+  float warp = ehNoise(vec2(hCoord * 1.45, wp.y * 0.048));
+  float strataY = wp.y * 0.24 + (warp - 0.5) * 4.4;
+  float bedA = ehNoise(vec2(hCoord * 0.65 + warp * 0.8, strataY * 1.35));
+  float bedB = ehNoise(vec2(hCoord * 2.4 - warp * 0.6, strataY * 3.6));
+  float strata = smoothstep(0.16, 0.86, bedA * 0.56 + bedB * 0.44);
+
+  float ang = atan(wp.z - 52.0, wp.x - 18.0);
+  float gullyA = ehNoise(vec2(ang * 118.0 + warp * 3.1, wp.y * 0.045));
+  float gullyB = ehNoise(vec2(ang * 255.0 - warp * 2.2, wp.y * 0.14));
+  float erosion = mix(0.5, gullyA * 0.55 + gullyB * 0.45, wallMask);
+  float gullyCrevice = smoothstep(0.20, 0.82, erosion);
+  ehReliefVal = (strata * 0.60 + erosion * 0.40) * wallMask;
+
+  // Muted nocturnal desert-sandstone slate matching the foreground canyon rock
+  float talusAO = mix(0.62, 1.06, smoothstep(-1.5, 16.0, wp.y));
+  float capSlope = smoothstep(0.50, 0.86, wn.y);
+  vec3 darkBed = vec3(0.036, 0.038, 0.048);
+  vec3 lightBed = vec3(0.086, 0.084, 0.095);
+  float bedTone = mix(0.32, clamp(strata * 0.72 + gullyCrevice * 0.28, 0.0, 1.0), wallMask);
+  vec3 erodedCol = mix(darkBed, lightBed, bedTone);
+  erodedCol *= talusAO * (0.84 + 0.28 * gullyCrevice);
+  erodedCol += vec3(0.008, 0.010, 0.014) * capSlope * (0.5 + 0.5 * strata);
+
+  diffuseColor.rgb = mix(diffuseColor.rgb, erodedCol, uEscapeHorizonNightBlend);
+}`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+if (uEscapeHorizonNightBlend > 0.001) {
+  vec3 wn = normalize(vEhWorldNorm);
+  // Dampen rhythmic horizontal ring oscillation in the GLB mesh geometric normal on flanks
+  float wallMask = 1.0 - smoothstep(0.50, 0.84, wn.y);
+  float smoothY = mix(0.14, 0.24, smoothstep(0.0, 26.0, vEhWorldPos.y));
+  vec3 flatWallN = normalize(vec3(wn.x, mix(wn.y, smoothY, wallMask * 0.92), wn.z));
+  vec3 baseViewN = normalize((viewMatrix * vec4(flatWallN, 0.0)).xyz);
+
+  // Zero-extra-noise screen-space bump from ehReliefVal derivatives
+  vec3 dPosX = dFdx(vViewPosition);
+  vec3 dPosY = dFdy(vViewPosition);
+  vec3 r1 = cross(dPosY, baseViewN);
+  vec3 r2 = cross(baseViewN, dPosX);
+  float det = dot(dPosX, r1);
+  vec3 surfGrad = sign(det) * (dFdx(ehReliefVal) * r1 + dFdy(ehReliefVal) * r2);
+  float gradScale = 0.34 * wallMask / max(abs(det), 1e-4);
+  vec3 erodedViewN = normalize(baseViewN - surfGrad * clamp(gradScale, 0.0, 2.4));
+  normal = normalize(mix(normal, erodedViewN, uEscapeHorizonNightBlend));
+}`,
+      );
+  };
+  mat.needsUpdate = true;
+  return nightBlendUniform;
 }
 
 interface SavedHorizonNormals {
@@ -630,11 +751,13 @@ export class EscapeNightAtmosphereController {
           for (const m of mats) {
             if (m instanceof THREE.MeshStandardMaterial && !seenHorizon.has(m)) {
               seenHorizon.add(m);
+              const nightBlendUniform = ensureHorizonStrataBreakup(m);
               s.savedHorizonMats.push({
                 mat: m,
                 color: m.color.clone(),
                 normalScale: m.normalScale.clone(),
                 roughness: m.roughness,
+                nightBlendUniform,
               });
             }
           }
@@ -723,10 +846,11 @@ export class EscapeNightAtmosphereController {
     for (const entry of s.savedHorizonMats) {
       entry.mat.color.lerpColors(entry.color, this.tmpNightHorizonColor, blend);
       entry.mat.normalScale.set(
-        entry.normalScale.x + (0.09 - entry.normalScale.x) * blend,
-        entry.normalScale.y + (0.09 - entry.normalScale.y) * blend,
+        entry.normalScale.x + (0.03 - entry.normalScale.x) * blend,
+        entry.normalScale.y + (0.03 - entry.normalScale.y) * blend,
       );
       entry.mat.roughness = entry.roughness + (0.95 - entry.roughness) * blend;
+      entry.nightBlendUniform.value = blend;
     }
     for (const entry of s.savedHorizonNormals) {
       if (!entry.applied) {
@@ -791,6 +915,7 @@ export class EscapeNightAtmosphereController {
       entry.mat.color.copy(entry.color);
       entry.mat.normalScale.copy(entry.normalScale);
       entry.mat.roughness = entry.roughness;
+      entry.nightBlendUniform.value = 0;
     }
     for (const entry of s.savedHorizonNormals) {
       if (entry.applied) {
