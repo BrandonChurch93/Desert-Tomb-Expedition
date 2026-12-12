@@ -1349,24 +1349,28 @@ export function buildKeyroomGeometry(
       const outerSillBand = vy < -2.60 && ny > 0.5
         ? Math.max(0, Math.min(1, (vx + 2.74) / 0.34))
         : 0;
-      const roomFaceLift = Math.max(0, nx) * Math.max(0, Math.min(1, (vx + 2.58) / 0.18)) * 0.13;
-      const topDustLift = Math.max(0, ny) * 0.12 + outerSillBand * 0.34 + roomFaceLift;
-      // Dark oily grease seep & twin vertical drip trails bleeding over the front lip of the gear-recess sill beneath the gears (S07)
+      const roomFaceLift = Math.max(0, nx) * Math.max(0, Math.min(1, (vx + 2.58) / 0.18)) * 0.14;
+      // Rich dark machine-grease pool soaking the center gear-recess sill top & twin viscous drip trails bleeding over the front stone lip beneath the gears (S07)
       let oilStain = 0;
-      if (vy < -2.64 && vx > -2.72) {
-        const dripA = Math.exp(-Math.pow((vz - -69.08) / 0.14, 2));
-        const dripB = Math.exp(-Math.pow((vz - -68.82) / 0.10, 2));
-        const lipZone = Math.exp(-Math.pow((vy - -2.71) / 0.10, 2));
-        const frontFace = Math.max(0, nx) * 0.85 + Math.max(0, ny) * 0.65;
-        oilStain = Math.min(0.68, (dripA * 0.66 + dripB * 0.44) * lipZone * frontFace);
+      if (vy < -2.62 && vx > -2.86 && vz > -69.42 && vz < -68.58) {
+        const poolMain = Math.exp(-Math.pow((vz - -69.04) / 0.24, 2));
+        const poolSide = Math.exp(-Math.pow((vz - -68.80) / 0.14, 2));
+        const topSoak = Math.max(0, ny) * Math.exp(-Math.pow((vy - -2.70) / 0.06, 2)) * Math.min(1, poolMain * 0.96 + poolSide * 0.72);
+        const dripA = Math.exp(-Math.pow((vz - -69.06) / 0.11, 2));
+        const dripB = Math.exp(-Math.pow((vz - -68.82) / 0.085, 2));
+        const dripC = Math.exp(-Math.pow((vz - -69.22) / 0.075, 2));
+        const lipZone = Math.exp(-Math.pow((vy - -2.735) / 0.085, 2));
+        const frontDrip = Math.max(0, nx) * Math.min(1, dripA * 0.92 + dripB * 0.72 + dripC * 0.56) * lipZone;
+        oilStain = Math.min(0.88, Math.max(topSoak * 0.86, frontDrip * 0.84));
       }
+      const topDustLift = (Math.max(0, ny) * 0.12 + outerSillBand * 0.36 + roomFaceLift) * (1 - oilStain * 0.85);
       // Subtle per-block sandstone tone variation across courses
       const blockTone = 0.88 + 0.15 * Math.sin(Math.floor((vy + 2.7) * 2.2) * 2.7 + Math.floor((vz + 69.7) * 2.1) * 3.1 + nx * 1.4);
 
-      const shade = Math.max(0.14, Math.min(1.24, (blockTone + topDustLift - jointDip - inwardDark - underDark) * (1 - oilStain)));
-      colors[i * 3] = shade * (1.04 - 0.10 * oilStain);
-      colors[i * 3 + 1] = shade * (0.97 - 0.08 * oilStain);
-      colors[i * 3 + 2] = shade * (0.88 - 0.04 * oilStain);
+      const shade = Math.max(0.08, Math.min(1.24, (blockTone + topDustLift - jointDip - inwardDark - underDark) * (1 - oilStain)));
+      colors[i * 3] = shade * (1.04 - 0.18 * oilStain);
+      colors[i * 3 + 1] = shade * (0.97 - 0.16 * oilStain);
+      colors[i * 3 + 2] = shade * (0.88 - 0.10 * oilStain);
     }
     uv.needsUpdate = true;
     recessStoneGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
