@@ -313,7 +313,7 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
     return { roughness: 0.2 + scratch * 0.16, height: 0.65 + scratch * 0.25 };
   });
 
-  // 5. Pouring sand curtain: vertical streaked golden-buff sand with horizontal edge feather
+  // 5. Pouring sand curtain: volumetric cascading sand filaments with feathered Gaussian dust edges
   const sandCurtainRes = buildRgbaTexture(
     s,
     s,
@@ -322,14 +322,28 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
     THREE.ClampToEdgeWrapping,
     THREE.RepeatWrapping,
     (u, v, out) => {
-      const edgeFade = Math.sin(Math.min(1, Math.max(0, u)) * Math.PI);
-      const streaks = fbmTiled(seed, hCurtain, u * 3.5, v * 0.6, 8);
-      const fineFall = tiledNoise2D(seed, hCurtain ^ 0x6b22c1, u * 4, v * 2, 16);
-      const density = edgeFade * edgeFade * (0.35 + streaks * 0.48 + fineFall * 0.22);
-      out[0] = 232;
-      out[1] = 202;
-      out[2] = 148;
-      out[3] = Math.min(255, density * 230);
+      const du = Math.abs(Math.min(1, Math.max(0, u)) - 0.5) * 2;
+      // Wide feathered outer dust halo reaching strict 0 well before quad edge (zero ribbon seam)
+      const outerFade = Math.max(0, 1 - du * du * du);
+      const dustEnvelope = Math.exp(-du * du * 3.8) * outerFade;
+      // Tighter dense inner cascade core for volumetric depth
+      const coreEnvelope = Math.exp(-du * du * 11.5);
+
+      const warpU = (fbmTiled(seed, hCurtain ^ 0x31a9, u * 2.0, v * 0.5, 4) - 0.5) * 0.08;
+      const streaks = fbmTiled(seed, hCurtain, (u + warpU) * 4.5, v * 0.55, 8);
+      const fineFall = tiledNoise2D(seed, hCurtain ^ 0x6b22c1, u * 6.5, v * 2.2, 16);
+      const wispBreakup = fbmTiled(seed, hCurtain ^ 0x94d3, u * 3.0, v * 1.1, 6);
+
+      const coreFilaments = coreEnvelope * (0.48 + streaks * 0.52 + fineFall * 0.24);
+      const outerDustVeil = dustEnvelope * (0.20 + wispBreakup * 0.44 + fineFall * 0.12);
+      const density = Math.min(1, coreFilaments * 0.78 + outerDustVeil * 0.55);
+
+      // Luminous backlit cream-gold inner cascade transitioning to deeper dusty ochre outer veil
+      const coreLit = Math.min(1, coreEnvelope * (0.55 + streaks * 0.55));
+      out[0] = Math.round(196 + coreLit * 59);
+      out[1] = Math.round(154 + coreLit * 82);
+      out[2] = Math.round(98 + coreLit * 96);
+      out[3] = Math.min(255, Math.round(density * 238));
     },
   );
 
