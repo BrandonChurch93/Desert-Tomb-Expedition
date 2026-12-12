@@ -150,7 +150,7 @@ export function makeScorpionChitin(
         ? new THREE.Color(0.52, 0.42, 0.36)
         : new THREE.Color(0.64, 0.64, 0.66),
     normalMap: normal,
-    normalScale: new THREE.Vector2(1, 1).multiplyScalar(claw ? 1.60 : telson ? 0.95 : leg ? 1.55 : 1.40),
+    normalScale: new THREE.Vector2(1, 1).multiplyScalar(claw ? 0.85 : telson ? 0.95 : leg ? 1.55 : 1.40),
     aoMap: orm,
     aoMapIntensity: telson ? 0.55 : 0.72,
     roughnessMap: orm,
@@ -411,7 +411,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v18'
+    ? 'scorpion-claw-wear-v19'
     : telson
       ? 'scorpion-telson-venom-v4'
       : leg
@@ -420,6 +420,113 @@ export function makeScorpionChitin(
           ? 'scorpion-tail-ring-v1'
           : 'scorpion-chitin-satin-v12';
   return material;
+}
+
+/**
+ * Applies gentle volume-preserving Taubin fairing (+lambda / -mu) to the sculpted
+ * claw palm body (|x| in [0.14, 0.72]) to remove mid-frequency clay lumps while
+ * pinning the proximal wrist socket and distal pincer blade/tip verbatim.
+ */
+function fairClawPalmSurface(geo: THREE.BufferGeometry): void {
+  const posAttr = geo.getAttribute('position');
+  if (!posAttr) return;
+  const n = posAttr.count;
+  const posToUid = new Map<string, number>();
+  const vertUid = new Int32Array(n);
+  let uidCount = 0;
+  for (let i = 0; i < n; i++) {
+    const k = `${Math.round(posAttr.getX(i) * 1e4)},${Math.round(posAttr.getY(i) * 1e4)},${Math.round(posAttr.getZ(i) * 1e4)}`;
+    let uid = posToUid.get(k);
+    if (uid === undefined) {
+      uid = uidCount++;
+      posToUid.set(k, uid);
+    }
+    vertUid[i] = uid;
+  }
+
+  const px = new Float32Array(uidCount);
+  const py = new Float32Array(uidCount);
+  const pz = new Float32Array(uidCount);
+  const weight = new Float32Array(uidCount);
+  for (let i = 0; i < n; i++) {
+    const u = vertUid[i];
+    const x = posAttr.getX(i);
+    const y = posAttr.getY(i);
+    const z = posAttr.getZ(i);
+    px[u] = x;
+    py[u] = y;
+    pz[u] = z;
+    // Smoothly ramp fairing weight inside the bulbous palm body, 0 at wrist socket and pincer blade
+    const ax = Math.abs(x);
+    const wIn = Math.max(0, Math.min(1, (ax - 0.14) / 0.14));
+    const wOut = Math.max(0, Math.min(1, (0.72 - ax) / 0.14));
+    const sIn = wIn * wIn * (3 - 2 * wIn);
+    const sOut = wOut * wOut * (3 - 2 * wOut);
+    weight[u] = sIn * sOut;
+  }
+
+  // Build deduplicated welded adjacency edge list
+  const index = geo.getIndex();
+  const triCount = index ? Math.floor(index.count / 3) : Math.floor(n / 3);
+  const edgeSet = new Set<number>();
+  const edgeA: number[] = [];
+  const edgeB: number[] = [];
+  const addEdge = (a: number, b: number) => {
+    if (a === b) return;
+    const lo = a < b ? a : b;
+    const hi = a < b ? b : a;
+    const key = lo * uidCount + hi;
+    if (!edgeSet.has(key)) {
+      edgeSet.add(key);
+      edgeA.push(lo);
+      edgeB.push(hi);
+    }
+  };
+  for (let t = 0; t < triCount; t++) {
+    const ia = index ? index.getX(t * 3) : t * 3;
+    const ib = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+    const ic = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+    addEdge(vertUid[ia], vertUid[ib]);
+    addEdge(vertUid[ib], vertUid[ic]);
+    addEdge(vertUid[ic], vertUid[ia]);
+  }
+
+  const accX = new Float32Array(uidCount);
+  const accY = new Float32Array(uidCount);
+  const accZ = new Float32Array(uidCount);
+  const deg = new Int32Array(uidCount);
+  const applyStep = (factor: number) => {
+    accX.fill(0); accY.fill(0); accZ.fill(0); deg.fill(0);
+    for (let e = 0; e < edgeA.length; e++) {
+      const a = edgeA[e];
+      const b = edgeB[e];
+      accX[a] += px[b]; accY[a] += py[b]; accZ[a] += pz[b]; deg[a]++;
+      accX[b] += px[a]; accY[b] += py[a]; accZ[b] += pz[a]; deg[b]++;
+    }
+    for (let u = 0; u < uidCount; u++) {
+      const w = weight[u];
+      if (w > 0 && deg[u] > 0) {
+        const s = factor * w;
+        px[u] += (accX[u] / deg[u] - px[u]) * s;
+        py[u] += (accY[u] / deg[u] - py[u]) * s;
+        pz[u] += (accZ[u] / deg[u] - pz[u]) * s;
+      }
+    }
+  };
+
+  // 4 Taubin passes (+0.45 / -0.47): damps clay lumps while preserving palm volume & silhouette
+  for (let pass = 0; pass < 4; pass++) {
+    applyStep(0.45);
+    applyStep(-0.47);
+  }
+
+  for (let i = 0; i < n; i++) {
+    const u = vertUid[i];
+    if (weight[u] > 0) {
+      posAttr.setXYZ(i, px[u], py[u], pz[u]);
+    }
+  }
+  posAttr.needsUpdate = true;
 }
 
 /**
@@ -552,6 +659,9 @@ export async function loadScorpionHeroIntoRig(
       // Convert the clone once (including normals), not the animated joint.
       const geo = scorpionJointGeometry(obj.geometry);
       const surfaceKind = scorpionSurfaceForPart(key);
+      if (key.startsWith('scorpion_claw_palm_mesh_')) {
+        fairClawPalmSurface(geo);
+      }
       if (surfaceKind === 'claw' || surfaceKind === 'telson') {
         smoothSplitClawNormals(geo);
       }
