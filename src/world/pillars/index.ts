@@ -389,6 +389,47 @@ function softenHallFloorCracks(map: THREE.Texture | null): void {
   map.needsUpdate = true;
 }
 
+/**
+ * Tones down the four bright side-wall mural relief panels baked into the
+ * Blender hall_pillars mesh (|x| > 4.78, y in (-2.95, 3.6)) via vertex colors
+ * so they seat into S04's dark soot-streaked side walls without glowing at the
+ * frame edges. Columns, lintels, and floor vertices stay untouched (1, 1, 1).
+ */
+function toneHallWallPanels(asset: LoadedBlenderAsset): void {
+  let touched = false;
+  asset.object.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return;
+    const geom = child.geometry as THREE.BufferGeometry | undefined;
+    const pos = geom?.getAttribute('position');
+    if (!geom || !pos) return;
+    const colors = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      if (Math.abs(x) > 4.78 && y > -2.95 && y < 3.6) {
+        const h = Math.max(0, Math.min(1, (y + 2.85) / 6.4));
+        const upperShade = 1.0 - 0.34 * Math.max(0, Math.min(1, (y + 0.2) / 3.8));
+        const sootWave = 0.5 + 0.5 * Math.cos((z + 31.6) * 1.32 + Math.sin(y * 1.1) * 0.28);
+        const base = (0.28 - 0.10 * sootWave * (1.0 - h * 0.55)) * upperShade;
+        colors[i * 3] = base * 1.04;
+        colors[i * 3 + 1] = base * 0.94;
+        colors[i * 3 + 2] = base * 0.84;
+        touched = true;
+      } else {
+        colors[i * 3] = 1;
+        colors[i * 3 + 1] = 1;
+        colors[i * 3 + 2] = 1;
+      }
+    }
+    geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  });
+  if (touched) {
+    asset.material.vertexColors = true;
+    asset.material.needsUpdate = true;
+  }
+}
+
   let blenderAsset: LoadedBlenderAsset | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
@@ -400,6 +441,7 @@ function softenHallFloorCracks(map: THREE.Texture | null): void {
     }
     if (asset) {
       softenHallFloorCracks(asset.material.map);
+      toneHallWallPanels(asset);
     }
     blenderAsset = asset;
     return blenderAsset !== null;
