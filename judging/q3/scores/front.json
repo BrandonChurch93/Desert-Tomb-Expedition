@@ -1,40 +1,40 @@
 {
   "unit": "front",
   "branch": "quality3/front",
-  "commit": "6f9615a5a0e2c780059d5313c0ba0c00a3d25128",
-  "rejudge_number": 131,
-  "judged_at_mt": "2026-12-11 09:42 PM MST",
+  "commit": "af42aa1cfa69b6501146139cd7a7a2c100d9c54f",
+  "rejudge_number": 137,
+  "judged_at_mt": "2026-12-11 11:36 PM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "8d3ab24d74b0ec9b2628972f6c0e0a35d8bd9748",
+  "previous_commit": "6f9615a5a0e2c780059d5313c0ba0c00a3d25128",
   "frametime_5leg_vs_242c116b": {
     "front.test": {
-      "legs_ms": { "A1": 490.0, "B1": 496.2, "A2": 479.2, "B2": 487.5, "A3": 491.7 },
-      "base_median_ms": 490.0,
-      "base_spread_ms": 12.5,
-      "base_spread_pct": 2.55,
-      "new_median_ms": 491.85,
-      "delta_pct": 0.38,
+      "legs_ms": { "A1": 468.5, "B1": 467.4, "A2": 478.1, "B2": 469.7, "A3": 476.7 },
+      "base_median_ms": 476.7,
+      "base_spread_ms": 9.6,
+      "base_spread_pct": 2.01,
+      "new_median_ms": 468.55,
+      "delta_pct": -1.71,
       "drawCalls": 45,
-      "triangles": 80789
+      "triangles": 80787
     },
     "front-back": {
-      "legs_ms": { "A1": 608.7, "B1": 595.5, "A2": 601.6, "B2": 593.5, "A3": 604.4 },
-      "base_median_ms": 604.4,
-      "base_spread_ms": 7.1,
-      "base_spread_pct": 1.17,
-      "new_median_ms": 594.5,
-      "delta_pct": -1.64,
-      "drawCalls": 39,
-      "triangles": 87416
+      "legs_ms": { "A1": 549.1, "B1": 553.1, "A2": 549.6, "B2": 553.9, "A3": 553.3 },
+      "base_median_ms": 549.6,
+      "base_spread_ms": 4.2,
+      "base_spread_pct": 0.76,
+      "new_median_ms": 553.5,
+      "delta_pct": 0.71,
+      "drawCalls": 41,
+      "triangles": 87446
     }
   },
-  "full_suite": "103/104 files, 686/687 tests PASS (ex-known 1-px gallery.look still-fresh flake)",
-  "sheet": "judging/q3/sheets/front-6f9615a5-sheet.jpg",
+  "full_suite": "104/104 files, 687/687 tests PASS",
+  "sheet": "judging/q3/sheets/front-af42aa1c-sheet.jpg",
   "top_three_gaps": [
-    "Foreground rocks on the sunlit left sand bank and shadowed right sand bank (01-front-ref-rough / 04-front-ref-film) read slightly smooth and rounded compared to the sharp layered sandstone canyon walls; sharper cleaved angular sandstone facet planes and strata ridges would match the canyon geology.",
-    "In 02-front-walk-rough, the very bottom-right foreground corner of the near canyon wall shows a small flat-shaded triangular plane edge; smoothing or tucking that near-wall lip will keep the walking approach 100% seamless.",
-    "The central doorway sun-disc medallion (01-front-ref-rough / 04-front-ref-film) would gain extra carved depth from a warm raking-sun highlight rim on the upper-right beveled ring and faint desert dust settled in the lower recessed spoke valleys."
+    "Reverse-view exit sky/haze top edge (03-front-back-rough, bottom-left): the T69 single-plane exit haze card ends along a sharp horizontal line near the top of the canyon slot, revealing warm brown rock above the blue sky edge; raising the top of the exit haze plane past the top of the slot (or feathering its upper edge seamlessly into the sky) will remove that horizontal cutoff.",
+    "Sunlit rock-cut pylon cheeks (01-front-ref-rough / 04-front-ref-film): break up evenly spaced wavy horizontal strata into non-uniform sedimentary beds (note: T70 9ff4a255 arrived mid-judge and targets this; will verify on next pass).",
+    "Shadowed canyon foreground sand ripples (01-front-ref-rough / 02-front-walk-rough): subtle warm bounced-sky dust contrast in the shadowed foreground sand troughs beside the sunlit threshold edge will give the dark foreground sand extra depth without lifting the dramatic shadow contrast."
   ]
 }
