@@ -1384,14 +1384,14 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
       const speck = grain > 0.96 ? 0.90 : grain < 0.035 ? 1.06 : 1.0;
       // Slightly warmer & deeper in the thicker sand bank (u -> 0.8), slightly lighter dusty sandstone at the thin inner edge
       const depthTone = 1.04 - 0.12 * Math.min(1, Math.max(0, (u - 0.25) / 0.65));
-      const billowShade = (billow - 0.5) * 0.075;
-      const shade = (0.945 + billowShade - 0.068 * trough + 0.036 * crest + (grain - 0.5) * 0.048) * speck * depthTone;
+      const billowShade = (billow - 0.5) * 0.145;
+      const shade = (0.945 + billowShade - 0.135 * trough + 0.078 * crest + (grain - 0.5) * 0.072) * speck * depthTone;
 
       const idx = (y * w + x) * 4;
       // Weathered pale desert sandstone-buff sand matched to baked ramp_sand and S03's drifts
-      data[idx] = Math.min(255, Math.round(176 * shade + 9 * crest));
-      data[idx + 1] = Math.min(255, Math.round(143 * shade + 7 * crest));
-      data[idx + 2] = Math.min(255, Math.round(98 * shade + 5 * crest));
+      data[idx] = Math.min(255, Math.round(176 * shade + 15 * crest));
+      data[idx + 1] = Math.min(255, Math.round(143 * shade + 11 * crest));
+      data[idx + 2] = Math.min(255, Math.round(98 * shade + 7 * crest));
       // Subtle grain-dithered powdery dust alpha at the thin flagstone boundary
       const dustDither = 1.0 - (1.0 - riseSmooth) * (grain - 0.5) * 0.12;
       data[idx + 3] = Math.max(0, Math.min(255, Math.round(riseSmooth * fallSmooth * dustDither * 0.93 * 255)));
