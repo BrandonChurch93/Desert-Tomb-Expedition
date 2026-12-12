@@ -285,15 +285,15 @@ const SHAFT_FRAGMENT = /* glsl */ `
       float coreRim = outerRim * outerRim * mix(0.38, 0.68 + 0.48 * oculusHot, sunFwd);
       rim = (outerRim + coreRim) * smoothstep(0.0, mix(0.76, 0.52, sunFwd), ndv);
     }
-    // Tight warm bloom flare at the beam endpoints where horizontal rays strike each mirror face
+    // Soft warm golden scatter bloom at the beam endpoints where horizontal rays strike each mirror face
     float flare = 0.0;
     if (isMirrorBeam) {
-      float e0 = max(0.0, 1.0 - vUv.y * 6.5);
-      float e1 = max(0.0, 1.0 - (1.0 - vUv.y) * 6.5);
+      float e0 = max(0.0, 1.0 - vUv.y * 4.8);
+      float e1 = max(0.0, 1.0 - (1.0 - vUv.y) * 4.8);
       float endZone = e0 * e0 * e0 + e1 * e1 * e1;
-      float endCap = smoothstep(0.0, 0.024, vUv.y) * smoothstep(1.0, 0.976, vUv.y);
-      float flareRim = pow(ndv, 2.6) * smoothstep(0.0, 0.42, ndv);
-      flare = endZone * endCap * flareRim * uEndFlare * mix(0.28, 1.0, nearTight);
+      float endCap = smoothstep(0.0, 0.022, vUv.y) * smoothstep(1.0, 0.978, vUv.y);
+      float flareRim = pow(ndv, 2.05) * smoothstep(0.0, 0.40, ndv);
+      flare = endZone * endCap * flareRim * uEndFlare * mix(0.26, 1.0, nearTight);
     }
     if ((rim + flare) * uOpacity < 0.0015) discard;
     // Delicate reverse-view attenuation: keep descending sunbeam airy and soften mirror beams in both walk directions
@@ -320,7 +320,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float endSoft = smoothstep(0.0, max(0.001, uEndFeather), vUv.y)
       * smoothstep(1.0, 1.0 - max(0.001, uEndFeather * 1.4), vUv.y);
     float baseAlpha = rim * spanDip * dust * vStreaks * vAlongFactor * endSoft * uOpacity * backAtten;
-    float flareAlpha = flare * uOpacity * 0.82 * mix(revProximity * revProximity * 0.72, 1.0, revSide);
+    float flareAlpha = flare * uOpacity * 0.94 * mix(revProximity * revProximity * 0.72, 1.0, revSide);
     float alpha = baseAlpha + flareAlpha + sparkle * vAlongFactor * endSoft * uOpacity * backAtten;
     if (alpha < 0.0015) discard;
     // Warm golden-amber outer dusty halo, warm sunlit ivory core, warm amber mirror-bounce flare
@@ -336,7 +336,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
       col = mix(col, vec3(1.0, 0.96, 0.84), clamp(sparkle * 1.4, 0.0, 0.75));
     }
     if (flareAlpha > 0.0005) {
-      vec3 flareCol = uColor * vec3(1.18, 0.92, 0.58);
+      vec3 flareCol = uColor * vec3(1.22, 0.88, 0.42);
       col = mix(col, flareCol, clamp(flareAlpha / max(alpha, 0.001), 0.0, 1.0));
     }
     gl_FragColor = vec4(col, alpha);
