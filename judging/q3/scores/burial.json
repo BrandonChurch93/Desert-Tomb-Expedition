@@ -1,40 +1,34 @@
 {
   "unit": "burial",
   "branch": "quality3/burial",
-  "commit": "32ed921690a69f304601b96fa2a80b3e3e0ea6eb",
-  "rejudge_number": 138,
-  "judged_at_mt": "2026-12-11 11:54 PM MST",
+  "commit": "cd49ea266f2a15ed7aa076236ea3b5e96a25e1cd",
+  "rejudge_number": 142,
+  "judged_at_mt": "2026-12-12 12:57 AM MST",
   "score": 9.9,
-  "verdict": "FAIL (frame-time gate +3.31% > +2.0% ceiling)",
-  "last_passing_score": 9.9,
-  "last_passing_commit": "3868f52a3d16d5e18875d7859a9c52d1811d9e84",
+  "verdict": "PASS",
+  "previous_score": 9.9,
+  "previous_commit": "32ed921690a69f304601b96fa2a80b3e3e0ea6eb",
+  "previous_verdict": "FAIL (frame-time gate +3.31%)",
   "frametime_5leg_vs_242c116b": {
-    "burial.walker_run1": {
-      "legs_ms": { "A1": 1119.3, "B1": 1122.7, "A2": 1092.6, "B2": 1117.7, "A3": 1097.3 },
-      "base_median_ms": 1097.3,
-      "base_spread_ms": 26.7,
-      "base_spread_pct": 2.43,
-      "new_median_ms": 1120.2,
-      "delta_pct": 2.09,
+    "burial.walker": {
+      "legs_ms": { "A1": 1092.8, "B1": 1077.6, "A2": 1070.8, "B2": 1068.4, "A3": 1096.6 },
+      "base_median_ms": 1092.8,
+      "base_mean_ms": 1086.73,
+      "base_spread_ms": 25.8,
+      "base_spread_pct": 2.36,
+      "new_mean_ms": 1073.0,
+      "delta_pct": -1.81,
       "drawCalls": 63,
-      "triangles": 167898
-    },
-    "burial.walker_run2": {
-      "legs_ms": { "A1": 1062.8, "B1": 1097.3, "A2": 1068.7, "B2": 1104.0, "A3": 1065.4 },
-      "base_median_ms": 1065.4,
-      "base_spread_ms": 5.9,
-      "base_spread_pct": 0.55,
-      "new_median_ms": 1100.65,
-      "delta_pct": 3.31,
-      "drawCalls": 63,
-      "triangles": 167898
+      "triangles": 167898,
+      "baseDrawCalls": 62,
+      "baseTriangles": 206022
     }
   },
-  "full_suite": "104/104 files, 687/687 tests PASS",
-  "sheet": "judging/q3/sheets/burial-32ed9216-sheet.jpg",
+  "full_suite": "104/104 files, 687/687 tests PASS (npx vitest run --maxWorkers=2)",
+  "sheet": "judging/q3/sheets/burial-cd49ea26-sheet.jpg",
   "top_three_gaps": [
-    "BLOCKER — Frame-time gate FAIL (+3.31% vs 242c116b on burial.walker, reproduced across 2 consecutive 5-leg runs; ceiling is +2.0%): win back ~25-35 ms (~2-3%) of fragment ALU/overdraw in burial.walker against baseline 242c116b (not branch point ccb370ec), focusing on the multi-octave procedural noise added in T44/T46/T50/T53/T56-T57 across the large wall, vault, and granite surfaces.",
-    "Reverse-view foreground sarcophagus lid (03-burial-back-rough, bottom edge): the near top of the lid reads nearly pure black along the bottom frame edge; a whisper of warm reflected doorway/brazier graze on the granite lid lip will separate it cleanly from the floor shadow.",
-    "South entrance doorway threshold (03-burial-back-rough, center): adding subtle warm firelight bounce onto the inner doorway reveal jambs will tie the antique gold south walls smoothly into the dark gallery threshold."
+    "Reverse-view foreground sarcophagus lid (03-burial-back-rough, lower half): the broad dark-granite top plane of the lid reads very smooth and dark matte gray; a whisper of warm reflected doorway/brazier graze and subtle granite grain on the lid lip will separate it cleanly from shadow.",
+    "South entrance doorway threshold (03-burial-back-rough, center): adding subtle warm firelight bounce onto the inner doorway reveal jambs will tie the antique gold south walls smoothly into the dark gallery threshold.",
+    "Close-up mask shroud interior (04-burial-mask-film, upper-left dark granite inner wall): the inner sarcophagus cavity wall beside the golden mask reads slightly uniform dark charcoal; a faint warm gold bounce from the mask cheek onto the adjacent carved granite interior would heighten depth."
   ]
 }
