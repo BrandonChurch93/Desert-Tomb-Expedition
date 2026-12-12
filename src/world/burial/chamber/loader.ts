@@ -621,10 +621,21 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _sSide = max( 0.0, 1.0 - abs( abs( _p.x ) - 1.88 ) * 2.8 ) * step( -111.8, _p.y );
                 _occ += 0.48 * _sFront * _sFront + 0.42 * _sSide * _sSide;
               }
-              if ( _p.y > -107.55 && _p.y < -105.05 ) {
-                // Trough curb-to-floor contact AO along the two front fire troughs
-                float _sTrough = max( 0.0, 1.0 - abs( abs( _p.x ) - 0.82 ) * 3.0 );
-                _occ += 0.34 * _sTrough * _sTrough;
+              if ( _p.y > -107.58 && _p.y < -105.05 ) {
+                // Grounded curb-to-floor contact AO hugging both inner (|x|=0.56) and outer (|x|=1.06) seams of the two front oil troughs, plus front brazier & outer-bay floor grounding (S10, T103)
+                float _tIn = max( 0.0, 1.0 - abs( abs( _p.x ) - 0.56 ) * 5.2 );
+                float _tOut = max( 0.0, 1.0 - abs( abs( _p.x ) - 1.07 ) * 3.8 );
+                float _tEnd = clamp( ( _p.y + 107.58 ) * 5.0, 0.0, 1.0 ) * clamp( ( -105.34 - _p.y ) * 5.0, 0.0, 1.0 );
+                _occ += ( 0.44 * _tIn * _tIn + 0.52 * _tOut * _tOut ) * _tEnd;
+                if ( abs( _p.x ) > 1.35 ) {
+                  vec2 _ap = vec2( abs( _p.x ), _p.y );
+                  vec2 _fb = _ap - vec2( 2.24, -106.15 );
+                  vec2 _fj = _ap - vec2( 2.45, -106.85 );
+                  float _tb = max( 0.0, 1.0 - dot( _fb, _fb ) * 3.8 );
+                  float _tj = max( 0.0, 1.0 - dot( _fj, _fj ) * 4.5 );
+                  float _bayEdge = clamp( ( abs( _p.x ) - 1.65 ) * 0.65, 0.0, 1.0 );
+                  _occ += 0.54 * _tb * _tb + 0.46 * _tj * _tj + 0.24 * _bayEdge;
+                }
               }
               if ( _p.y > -105.95 ) {
                 // Doorway jamb-foot & threshold sill contact AO grounding the entry frame into the floor
