@@ -305,11 +305,13 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _wallH = clamp( ( vBurialWorldPos.y + 3.20 ) / 2.75, 0.0, 1.0 );
               // Gentle soot tarnish rising from the back/side fire channels, plus darker heat/soot plumes right above the rear floor flames
               float _soot = clamp( ( 0.85 - _wallH * 1.25 ) * ( 0.42 + 0.58 * _gPat ), 0.0, 0.36 );
-              if ( vBurialWorldPos.z < -111.9 && vBurialWorldPos.y < -1.55 ) {
-                float _rBand = clamp( ( -1.55 - vBurialWorldPos.y ) * 0.74, 0.0, 1.0 )
-                  * ( 0.35 + 0.65 * clamp( ( vBurialWorldPos.y + 3.05 ) * 2.2, 0.0, 1.0 ) );
-                float _rLick = 0.50 * _gPat + 0.50 * abs( fract( vBurialWorldPos.x * 2.15 + vBurialWorldPos.y * 0.24 ) * 2.0 - 1.0 );
-                _soot = clamp( _soot + _rBand * ( 0.36 + 0.64 * _rLick ) * 0.56, 0.0, 0.70 );
+              if ( vBurialWorldPos.z < -111.9 && vBurialWorldPos.y < -0.95 ) {
+                float _rLow = clamp( ( -1.55 - vBurialWorldPos.y ) * 0.74, 0.0, 1.0 );
+                float _rFlank = clamp( ( abs( vBurialWorldPos.x ) - 0.92 ) * 0.88, 0.0, 1.0 )
+                  * clamp( ( 2.88 - abs( vBurialWorldPos.x ) ) * 0.95, 0.0, 1.0 )
+                  * clamp( ( -0.95 - vBurialWorldPos.y ) * 0.48, 0.0, 1.0 );
+                float _rLift = 0.35 + 0.65 * clamp( ( vBurialWorldPos.y + 3.05 ) * 2.2, 0.0, 1.0 );
+                _soot = clamp( _soot + ( _rLow * 0.48 + _rFlank * 0.44 ) * _rLift * ( 0.42 + 0.58 * _gPat ), 0.0, 0.72 );
               }
               diffuseColor.rgb *= ( 1.06 + 0.14 * _wallH - _soot );
             }`,
