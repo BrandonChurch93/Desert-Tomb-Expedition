@@ -391,8 +391,8 @@ float pillarsWallSootPlume(vec3 wp) {
       // Recessed far door leaves (front face at z ~ -53.00): pale dusty sandstone slab lift in the middle
       // while preserving crisp jamb perimeter AO, center meeting seam, and weathered threshold darkening
       float doorLeafMask = (1.0 - smoothstep(-52.98, -52.92, fdZ)) * (1.0 - smoothstep(1.36, 1.44, fdAx)) * (1.0 - smoothstep(1.36, 1.44, fdY));
-      float leafCenterField = doorLeafMask * (1.0 - jambPerimeter * 0.78) * smoothstep(-3.48, -2.85, fdY);
-      vec3 leafSandLift = mix(vec3(1.0), vec3(1.24, 1.18, 1.08), leafCenterField * 0.75);
+      float leafCenterField = doorLeafMask * (1.0 - jambPerimeter * 0.72) * smoothstep(-3.48, -2.85, fdY);
+      vec3 leafSandLift = mix(vec3(1.0), vec3(1.38, 1.36, 1.32), leafCenterField * 0.82);
       diffuseColor.rgb *= portalAo * outerPierTone * fireTint * leafSandLift * (1.0 + reliefHighlight * 0.55);
     `,
       )
@@ -408,14 +408,14 @@ float pillarsWallSootPlume(vec3 wp) {
       float pylonFill = exp(-sealDist * 0.26) * 0.38;
       // Broad luminous golden-sandstone bounce across the recessed door leaves around the struck sun seal (S04 centerpiece)
       float leafSealDist = length((vFarDoorWorldPos.xy - vec2(0.0, -1.65)) * vec2(0.78, 0.56));
-      float leafSealBounce = doorLeafMask * (exp(-leafSealDist * 0.85) * 1.35 + exp(-leafSealDist * 0.34) * 0.42) * (1.0 - jambPerimeter * 0.52);
+      float leafSealBounce = doorLeafMask * (exp(-leafSealDist * 0.85) * 1.42 + exp(-leafSealDist * 0.34) * 0.62) * (1.0 - jambPerimeter * 0.48);
       // Modulate bounce by jamb recess AO & warm firelit bevel catch so the portal frame reads with sculpted depth
       float baseGround = smoothstep(-3.55, -2.95, vFarDoorWorldPos.y);
       totalEmissiveRadiance *= (sealHalo + pylonFill + leafSealBounce) * (0.62 + 0.38 * baseGround) * portalAo * (1.0 + bevelCatch * 0.62 + reliefHighlight * 0.85);
     `,
       );
   };
-  farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-v5';
+  farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-v6';
 
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'pillars_ceiling_stone',
