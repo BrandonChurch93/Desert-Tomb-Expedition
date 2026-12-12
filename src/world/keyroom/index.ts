@@ -230,21 +230,24 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           const rad = role === 1 ? lgRad : smRad;
           const radial = Math.min(1, Math.hypot(pos.getY(i) - midY, pos.getZ(i) - midZ) / rad);
           const yNorm = Math.max(0, Math.min(1, (pos.getY(i) - (midY - rad)) / (2 * rad)));
-          // Crisp warm antique-bronze tooth/hub catchlight over luminous oxidized verdigris-patina spokes & inner rim (S07)
-          const toothBand = Math.max(0, Math.min(1, (radial - 0.64) / 0.36));
-          const rimBand = Math.max(0, Math.min(1, (radial - 0.46) / 0.24)) * (1 - toothBand * 0.5);
-          const hubRing = Math.max(0, 1 - radial / 0.30) * 0.58;
-          const topBand = Math.max(0, Math.min(1, (yNorm - 0.18) / 0.82));
+          // Weathered dark antique-bronze gears with localized dusty teal-verdigris patina & warm burnished tooth/hub highlights (S07)
+          const ang = Math.atan2(pos.getY(i) - midY, pos.getZ(i) - midZ);
+          const patinaWave = 0.5 + 0.5 * Math.sin(ang * 5.0 + radial * 7.5) * Math.cos(ang * 3.0 - radial * 4.2);
+          const toothBand = Math.max(0, Math.min(1, (radial - 0.66) / 0.34));
+          const rimBand = Math.max(0, Math.min(1, (radial - 0.46) / 0.24)) * (1 - toothBand * 0.55);
+          const hubRing = Math.max(0, 1 - radial / 0.30) * 0.62;
+          const topBand = Math.max(0, Math.min(1, (yNorm - 0.16) / 0.84));
           const rimFacing = Math.max(
             0,
-            Math.min(1, Math.max(0, nx) * 0.72 + Math.max(0, ny) * 0.50 + Math.abs(nz) * 0.36),
+            Math.min(1, Math.max(0, nx) * 0.74 + Math.max(0, ny) * 0.52 + Math.abs(nz) * 0.34),
           );
-          const patinaLift = (0.38 + 0.62 * rimFacing) * (0.48 + 0.34 * topBand + 0.34 * rimBand);
-          const catchlight = Math.min(2.05, (toothBand * 1.62 + hubRing * 1.15 + topBand * 0.34) * (0.44 + 0.56 * rimFacing));
-          // Deep oxidized verdigris-teal spokes/web contrasting with crisp burnished antique-bronze tooth crests & hub rim (S07)
-          colors[i * 3] = 0.34 + patinaLift * 0.24 + catchlight * 2.45;
-          colors[i * 3 + 1] = 0.82 + patinaLift * 0.66 + catchlight * 1.68;
-          colors[i * 3 + 2] = 0.86 + patinaLift * 0.68 + catchlight * 0.68;
+          // Verdigris settles in the recessed web/spokes & inner rim; outer teeth & raised hub rub back to warm antique bronze
+          const verdMask = (1 - toothBand * 0.78) * (0.28 + 0.72 * patinaWave) * (0.35 + 0.65 * rimBand + 0.25 * (1 - radial));
+          const bronzeLift = Math.min(1.35, (toothBand * 1.18 + hubRing * 0.82 + topBand * 0.26) * (0.36 + 0.64 * rimFacing));
+          const baseShade = 0.34 + 0.42 * rimFacing + 0.18 * topBand;
+          colors[i * 3] = baseShade * (0.68 - verdMask * 0.34) + bronzeLift * 0.86;
+          colors[i * 3 + 1] = baseShade * (0.58 + verdMask * 0.18) + bronzeLift * 0.64;
+          colors[i * 3 + 2] = baseShade * (0.38 + verdMask * 0.36) + bronzeLift * 0.30;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -253,10 +256,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
         cloned.vertexColors = true;
-        cloned.color.setRGB(0.98, 1.04, 1.06);
-        cloned.roughness = 0.34;
-        cloned.metalness = 0.38;
-        cloned.envMapIntensity = 1.95;
+        cloned.color.setRGB(1.0, 0.98, 0.94);
+        cloned.roughness = 0.38;
+        cloned.metalness = 0.48;
+        cloned.envMapIntensity = 2.05;
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
