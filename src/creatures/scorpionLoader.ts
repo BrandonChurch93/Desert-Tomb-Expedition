@@ -225,6 +225,7 @@ export function makeScorpionChitin(
       float _clawCamDist = vScorpCamDist;
       float clawGrain = 0.0;
       float clawKeel = 0.0;
+      float clawBroadKeel = 0.0;
       float clawPit = 0.0;
       float clawTooth = 0.0;
       float clawTip = 0.0;
@@ -269,6 +270,9 @@ export function makeScorpionChitin(
         float k2 = max(0.0, 1.0 - dk2 * dk2 * 185.0);
         float palmSpan = smoothstep(0.08, 0.22, axClaw) * smoothstep(0.96, 0.68, axClaw);
         clawKeel = clamp(k1 * k1 + k2 * k2, 0.0, 1.0) * palmSpan;
+        float bk1 = max(0.0, 1.0 - dk1 * dk1 * 24.0);
+        float bk2 = max(0.0, 1.0 - dk2 * dk2 * 24.0);
+        clawBroadKeel = clamp(bk1 * bk1 + bk2 * bk2, 0.0, 1.0) * palmSpan;
         // Crisp fine recessed chitin pits vs raised glossy bead crests
         clawPit = smoothstep(-0.14, -0.66, clawGrain);
         // Serrated inner biting denticles along both fixed (|x| 0.56..1.06) and slender movable (|x| 0.22..0.60) pincer blades
@@ -394,11 +398,12 @@ export function makeScorpionChitin(
           ? 'reflectedLight.indirectSpecular * vec3(1.08, 0.88, 0.64) * (1.10 + 0.70 * glossMask + 0.80 * chelTip)'
           : 'reflectedLight.indirectSpecular * (1.20 + 0.50 * glossMask)';
     const clawGrainMod = claw ? `
-        // Deep jet-obsidian wrist/elbow sockets + crisp chitin keels, dark recessed pits, serrated denticles & far-view bronze-obsidian unification
+        // Deep jet-obsidian wrist/elbow sockets + broad palm curvature, soft keel highlight, one-sided torch-lit organic pits & far-view bronze unification
         float ridgeGlint = smoothstep(-0.22, 0.54, clawGrain);
+        float clawCurve = smoothstep(-0.42, 0.72, nView.y * 0.78 + nView.x * 0.36);
         float clawEdgePop = clawKeel * 0.48 + clawTooth * 0.62 + clawTip * 0.66;
-        diffPart *= mix(vec3(1.0), vec3(1.16, 0.94, 0.72), clawFar * 0.72) * mix(1.0, (0.86 + 0.14 * ridgeGlint) * (1.0 - clawPit * 0.28), clawNear * 0.78) * (1.0 + clawKeel * 0.10 + clawTooth * 0.16 + clawTip * 0.12) * mix(1.0, 0.18, clawSocket);
-        specPart *= (mix(1.0, mix(0.56, 1.24, ridgeGlint) * (1.0 - clawPit * 0.42), clawNear * 0.88) + clawEdgePop) * mix(1.0, 0.14, clawSocket);
+        diffPart *= mix(vec3(1.0), vec3(1.16, 0.94, 0.72), clawFar * 0.72) * mix(1.0, (0.60 + 0.68 * clawCurve) * (0.86 + 0.14 * ridgeGlint) * (1.0 - clawPit * 0.32), clawNear * 0.82) * (1.0 + clawKeel * 0.10 + clawTooth * 0.16 + clawTip * 0.12) * mix(1.0, 0.18, clawSocket);
+        specPart *= (mix(1.0, mix(0.56, 1.24, ridgeGlint) * (1.0 - clawPit * 0.44) * (0.68 + 0.56 * clawCurve), clawNear * 0.88) + clawEdgePop) * mix(1.0, 0.14, clawSocket);
         float specLumClaw = dot(specPart, vec3(0.2126, 0.7152, 0.0722));
         specPart = mix(specPart, vec3(specLumClaw) * mix(vec3(1.04, 0.92, 0.76), vec3(1.14, 0.86, 0.54), clawFar), clamp(clawNear * 0.64 + clawEdgePop * 0.35 + clawFar * 0.48, 0.0, 0.84));` : telson ? `
         // Wet obsidian-amber venom sheen + deep articulated stinger-base socket where telson meets tail ring 4
@@ -474,7 +479,10 @@ export function makeScorpionChitin(
         float needleGrazing = needleR2 * needleR2;
         float needleOuterArc = smoothstep(-0.22, 0.42, nView.y + nView.x * 0.45);
         float needleCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
-        warmRim += vec3(1.00, 0.88, 0.50) * needleGrazing * needleOuterArc * telsonNeedle * (2.85 + 1.65 * telsonTip) * (0.62 + 0.38 * rimDrive) * nearCamDamp * needleCloseMask;` : ''}
+        warmRim += vec3(1.00, 0.88, 0.50) * needleGrazing * needleOuterArc * telsonNeedle * (2.85 + 1.65 * telsonTip) * (0.62 + 0.38 * rimDrive) * nearCamDamp * needleCloseMask;` : claw ? `
+        // Soft broad keel highlight + one-sided torch-lit organic pit lips on near claw (no tiled pattern)
+        float pitTorchLip = clamp(dot(_clawBumpGrad, vec3(0.45, 0.78, 0.35)), 0.0, 1.0) * clawPit;
+        warmRim += (vec3(1.00, 0.80, 0.48) * clawBroadKeel * (0.045 + 0.065 * clawCurve) + vec3(1.00, 0.76, 0.42) * pitTorchLip * (0.065 + 0.055 * clawCurve)) * clawNear * (1.0 - clawSocket);` : ''}
 
         outgoingLight = diffPart * mix(${claw ? '0.52' : '0.88'}, 1.0, smoothstep(0.55, 1.55, camDist)) + specPart + dustTint + warmRim;
       }
@@ -484,7 +492,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v24'
+    ? 'scorpion-claw-wear-v25'
     : telson
       ? 'scorpion-telson-venom-v6'
       : leg
