@@ -120,9 +120,10 @@ export function createNightSkyDome(): THREE.Mesh {
     const h = Math.max(0, Math.min(1, dy));
     const sMid = smoothstep(0.0, 0.24, h);
     const sZen = smoothstep(0.20, 0.78, h);
-    const baseR = lerp(lerp(0.058, 0.018, sMid), 0.008, sZen);
-    const baseG = lerp(lerp(0.108, 0.045, sMid), 0.018, sZen);
-    const baseB = lerp(lerp(0.215, 0.115, sMid), 0.050, sZen);
+    // Deep desert midnight-navy sky gradient matching SR4 13b Last View Take 3
+    const baseR = lerp(lerp(0.022, 0.008, sMid), 0.004, sZen);
+    const baseG = lerp(lerp(0.042, 0.017, sMid), 0.009, sZen);
+    const baseB = lerp(lerp(0.095, 0.046, sMid), 0.025, sZen);
     const sBandH = smoothstep(0.015, 0.12, h);
     const sHaloH = smoothstep(0.01, 0.10, h);
     const sDustH = smoothstep(0.03, 0.14, h);
@@ -138,26 +139,26 @@ export function createNightSkyDome(): THREE.Mesh {
 
       const distBand = Math.abs(dx * mwNx + dy * mwNy + dz * mwNz);
       const db2 = distBand * distBand;
-      const halo = Math.exp(-db2 * 11.0) * sHaloH;
-      r += 0.18 * halo * 0.22;
-      g += 0.27 * halo * 0.22;
-      b += 0.48 * halo * 0.22;
+      const halo = Math.exp(-db2 * 18.0) * sHaloH;
+      r += 0.15 * halo * 0.14;
+      g += 0.22 * halo * 0.14;
+      b += 0.42 * halo * 0.14;
 
-      const band = Math.exp(-db2 * 42.0) * sBandH;
+      const band = Math.exp(-db2 * 52.0) * sBandH;
       const along = dx * mwAx + dy * mwAy + dz * mwAz;
-      const cloud = 0.58 + 0.42 * Math.sin(along * 15.0 + dx * 9.0) * Math.cos(along * 8.5 - dz * 7.0);
-      const knot = 0.65 + 0.35 * Math.cos(along * 26.0 - dy * 14.0);
+      const cloud = 0.52 + 0.48 * Math.sin(along * 16.0 + dx * 10.0) * Math.cos(along * 9.0 - dz * 7.5);
+      const knot = 0.58 + 0.42 * Math.cos(along * 28.0 - dy * 15.0);
       const aShift = along + 0.08;
       const core = Math.exp(-aShift * aShift * 14.0);
-      const wMix = core * 0.68;
-      const mult = band * cloud * knot * 0.78;
-      r += lerp(0.18, 0.42, wMix) * mult;
-      g += lerp(0.27, 0.31, wMix) * mult;
-      b += lerp(0.48, 0.26, wMix) * mult;
+      const wMix = core * 0.78;
+      const mult = band * cloud * knot * 0.88;
+      r += lerp(0.14, 0.54, wMix) * mult;
+      g += lerp(0.20, 0.35, wMix) * mult;
+      b += lerp(0.38, 0.23, wMix) * mult;
 
-      const dOff = distBand - 0.018;
-      const dust = Math.exp(-dOff * dOff * 520.0) * (0.45 + 0.55 * core) * sDustH;
-      const dustKeep = 1.0 - 0.44 * dust;
+      const dOff = distBand - 0.016;
+      const dust = Math.exp(-dOff * dOff * 560.0) * (0.48 + 0.52 * core) * sDustH;
+      const dustKeep = 1.0 - 0.62 * dust;
       r *= dustKeep;
       g *= dustKeep;
       b *= dustKeep;
