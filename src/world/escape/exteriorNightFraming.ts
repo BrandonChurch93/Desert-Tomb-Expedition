@@ -1192,20 +1192,21 @@ varying float vMrCliffMask;`,
       const rimT = Math.max(0, Math.min(1, (ny - 0.25) / 0.65));
       const rim = rimT * rimT * 0.16;
 
-      // Low foreground cobbles & talus stones at the s13b canyon exit (pz > 16, py < -0.82)
-      // catch a whisper of cool-dusty moonlight on their upward-facing facets so they read as
-      // weathered sandstone without double-brightening s13a court limestone chips (Trial 123).
+      // Low foreground cobbles & talus stones at the s13b canyon exit (pz > 16, py < -0.78)
+      // catch soft dusty moonlight across both upper shoulders and grazing flanks so the
+      // scattered sand-path pebbles read as weathered desert sandstone instead of dark coal
+      // chips, without double-brightening s13a court limestone chips (Trials 123 & 125).
       const lowCobbleMask =
         pz > 16.0
-          ? Math.max(0, Math.min(1, (-0.80 - py) / 0.28)) *
-            Math.max(0, Math.min(1, (ny - 0.30) / 0.55))
+          ? Math.max(0, Math.min(1, (-0.78 - py) / 0.30)) *
+            Math.max(0, Math.min(1, (ny + 0.18) / 0.78))
           : 0;
-      const cobbleDust = lowCobbleMask * 0.26;
+      const cobbleDust = lowCobbleMask * 0.38;
 
       const base = Math.min(1.08, groundAO * patina + cobbleDust);
-      colors[i * 3] = Math.min(1.15, base * (1.0 + rim * 0.75) + cobbleDust * 0.08);
-      colors[i * 3 + 1] = Math.min(1.15, base * (1.0 + rim * 0.95) + cobbleDust * 0.06);
-      colors[i * 3 + 2] = Math.min(1.20, base * (1.0 + rim * 1.25) + cobbleDust * 0.10);
+      colors[i * 3] = Math.min(1.15, base * (1.0 + rim * 0.75) + cobbleDust * 0.14);
+      colors[i * 3 + 1] = Math.min(1.15, base * (1.0 + rim * 0.95) + cobbleDust * 0.10);
+      colors[i * 3 + 2] = Math.min(1.20, base * (1.0 + rim * 1.25) + cobbleDust * 0.09);
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   };
