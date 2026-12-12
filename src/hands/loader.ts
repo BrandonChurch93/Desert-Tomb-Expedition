@@ -460,20 +460,23 @@ function applyWristCuffOcclusion(
     const z = pos.getZ(i);
     let r = 1.0, g = 1.0, b = 1.0;
     if (kind === 'skin') {
-      // Soft warm contact shadow cast by the folded cuff hem onto the bare wrist skin (z = -0.014..0.034 m)
-      const t = Math.max(0, Math.min(1, (z + 0.014) / 0.048));
+      // Q3 Trial 37 (Gap 2): crisp grounded contact shadow cast by the folded khaki cuff lip onto the wrist skin (z = -0.012..0.028 m)
+      const t = Math.max(0, Math.min(1, (z + 0.012) / 0.040));
       const s = t * t * (3 - 2 * t);
-      r = 1.0 - 0.68 * s;
-      g = 1.0 - 0.74 * s;
-      b = 1.0 - 0.78 * s;
+      const tLip = Math.max(0, Math.min(1, (z - 0.002) / 0.022));
+      const sLip = tLip * tLip * (3 - 2 * tLip);
+      const cuffShadow = Math.min(1, s * 0.62 + sLip * 0.46);
+      r = 1.0 - 0.78 * cuffShadow;
+      g = 1.0 - 0.83 * cuffShadow;
+      b = 1.0 - 0.86 * cuffShadow;
       // Q3 Trial 23 + 25: warm flame-side rim + left-thumb joint crease shading & sunlit subsurface edge scatter
       if (side === 'left' && nrm) {
         const nd = Math.max(0, nrm.getX(i) * fdx + nrm.getY(i) * fdy + nrm.getZ(i) * fdz);
         const nt = Math.max(0, Math.min(1, (nd - 0.16) / 0.64));
         const ns = nt * nt * (3 - 2 * nt);
-        const dt = Math.max(0, Math.min(1, (0.032 - z) / 0.105));
+        const dt = Math.max(0, Math.min(1, (0.020 - z) / 0.095));
         const ds = dt * dt * (3 - 2 * dt);
-        const rim = ns * ds * (1.0 - s * 0.72);
+        const rim = ns * ds * (1.0 - cuffShadow * 0.96);
         r *= 1.0 + 0.72 * rim;
         g *= 1.0 + 0.24 * rim;
         b *= 1.0 - 0.44 * rim;
@@ -577,12 +580,12 @@ function applyWristCuffOcclusion(
         }
       }
     } else if (kind === 'cuff_opening') {
-      // Recessed interior lip shadow right at the front cuff opening edge (z = 0.020..0.030 m) + rear overlap tuck
-      const tFront = Math.max(0, Math.min(1, (0.030 - z) / 0.010));
+      // Q3 Trial 37 (Gap 2): deeper cuff-edge contact shadow right at the front linen cuff lip (z = 0.020..0.034 m) + rear overlap tuck
+      const tFront = Math.max(0, Math.min(1, (0.034 - z) / 0.014));
       const sFront = tFront * tFront * (3 - 2 * tFront);
       const tBack = Math.max(0, Math.min(1, (z - 0.078) / 0.024));
       const sBack = tBack * tBack * (3 - 2 * tBack);
-      const s = Math.min(1, sFront * 0.56 + sBack * 0.26);
+      const s = Math.min(1, sFront * 0.72 + sBack * 0.28);
       r = 1.0 - 0.88 * s;
       g = 1.0 - 0.94 * s;
       b = 1.0 - 1.00 * s;
