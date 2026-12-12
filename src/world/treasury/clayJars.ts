@@ -95,7 +95,7 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     phase: 0.4,
     tintRgb: [0.80, 0.82, 0.83],
     blushRgb: [0.66, 0.64, 0.60],
-    clothTintRgb: [0.78, 0.80, 0.82],
+    clothTintRgb: [0.88, 0.90, 0.93],
   },
   {
     // amphora_mid: slightly taller & slimmer waist, muted weathered dusty terracotta
@@ -108,7 +108,7 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     phase: 2.35,
     tintRgb: [0.75, 0.69, 0.66],
     blushRgb: [0.60, 0.51, 0.47],
-    clothTintRgb: [0.74, 0.75, 0.76],
+    clothTintRgb: [0.84, 0.86, 0.89],
   },
   {
     // amphora_rear: squatter broader belly, cooler dusty ash-grey limestone clay
@@ -121,7 +121,7 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     phase: 4.15,
     tintRgb: [0.72, 0.74, 0.76],
     blushRgb: [0.58, 0.58, 0.58],
-    clothTintRgb: [0.73, 0.75, 0.76],
+    clothTintRgb: [0.82, 0.85, 0.88],
   },
 ];
 
@@ -602,7 +602,7 @@ export function createClayJarMaterials(textures: {
 
   const clothMaterial = new THREE.MeshStandardMaterial({
     name: 'treasury_linen_cloth',
-    color: 0xecd4b2,
+    color: 0xdce6f0,
     map: textures.linen.map,
     roughnessMap: textures.linen.roughnessMap,
     bumpMap: textures.linen.bumpMap,
