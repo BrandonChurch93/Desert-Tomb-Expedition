@@ -415,9 +415,12 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         const lowerSoot = 1.0 - 0.24 * Math.max(0, Math.min(1, (-1.1 - y) / 1.8));
         const sootWave = 0.5 + 0.5 * Math.cos((z + 31.6) * 1.32 + Math.sin(y * 1.1) * 0.28);
         const base = (0.22 - 0.09 * sootWave * (1.0 - h * 0.45)) * upperShade * lowerSoot;
-        colors[i * 3] = base * 1.05;
-        colors[i * 3 + 1] = base * 0.92;
-        colors[i * 3 + 2] = base * 0.80;
+        // Warm amber firelight grazing the lower carved registers between dark vertical soot plumes
+        const fireZone = Math.max(0, Math.min(1, (0.45 - y) / 3.2)) * Math.max(0, Math.min(1, (y + 2.95) / 0.55));
+        const fireLick = fireZone * (1.0 - sootWave * 0.72) * 0.13;
+        colors[i * 3] = base * 1.05 + fireLick * 1.25;
+        colors[i * 3 + 1] = base * 0.92 + fireLick * 0.78;
+        colors[i * 3 + 2] = base * 0.80 + fireLick * 0.30;
         touched = true;
       } else if (y > 4.88) {
         // Upper longitudinal ceiling architrave lintels (y in [4.94, 5.50], cleanly above column capitals <= 4.75):
