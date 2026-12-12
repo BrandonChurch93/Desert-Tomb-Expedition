@@ -589,13 +589,13 @@ export function createClayJarMaterials(textures: {
 } {
   const clayMaterial = new THREE.MeshStandardMaterial({
     name: 'treasury_clay_amphora',
-    color: 0xc8d0d6,
+    color: 0xdad4ca,
     map: textures.clay.map,
     roughnessMap: textures.clay.roughnessMap,
     bumpMap: textures.clay.bumpMap,
     bumpScale: 0.118,
     vertexColors: true,
-    roughness: 0.92,
+    roughness: 0.88,
     metalness: 0.0,
   });
 
