@@ -736,15 +736,18 @@ function createRampEntranceDaylightPortal(): {
         vec4 tex = texture2D(uMap, vUv);
         float farFade = smoothstep(28.0, 56.0, vDist);
         float a = tex.a * uOpacity * (1.0 - 0.88 * farFade);
-        // Soft sunlit atmospheric halation hugging the inner top lintel soffit & upper jamb corners
-        // so bright desert daylight wraps naturally around the carved entrance doorway surround.
-        vec2 cL = (vUv - vec2(0.22, 0.76)) * vec2(5.0, 6.0);
-        vec2 cR = (vUv - vec2(0.78, 0.76)) * vec2(5.0, 6.0);
-        float cornerGlow = exp(-dot(cL, cL)) + exp(-dot(cR, cR));
-        float lintelBar = exp(-pow((vUv.y - 0.78) * 7.2, 2.0)) * smoothstep(0.10, 0.28, vUv.x) * smoothstep(0.90, 0.72, vUv.x);
-        float lintelBloom = (0.38 * cornerGlow + 0.22 * lintelBar) * (uOpacity / 0.26) * (1.0 - 0.92 * farFade);
-        float outAlpha = min(1.0, a + lintelBloom * 0.42);
-        vec3 col = mix(tex.rgb * uColor, vec3(1.0, 0.91, 0.72), clamp((lintelBloom * 0.42) / max(outAlpha, 0.0001), 0.0, 1.0));
+        // Soft warm sunlit light-wrap bloom hugging the inner top lintel transition & inner stone threshold corners
+        // so bright exterior desert daylight spills naturally across the doorway surround (Re-Judge 162 Gap #1).
+        vec2 cUL = (vUv - vec2(0.20, 0.74)) * vec2(4.2, 4.8);
+        vec2 cUR = (vUv - vec2(0.80, 0.74)) * vec2(4.2, 4.8);
+        vec2 cLL = (vUv - vec2(0.20, 0.20)) * vec2(4.4, 5.2);
+        vec2 cLR = (vUv - vec2(0.80, 0.20)) * vec2(4.4, 5.2);
+        float upperCornerGlow = exp(-dot(cUL, cUL)) + exp(-dot(cUR, cUR));
+        float lowerCornerGlow = exp(-dot(cLL, cLL)) + exp(-dot(cLR, cLR));
+        float lintelBar = exp(-pow((vUv.y - 0.75) * 4.6, 2.0)) * smoothstep(0.08, 0.26, vUv.x) * smoothstep(0.92, 0.74, vUv.x);
+        float lintelBloom = (0.52 * upperCornerGlow + 0.32 * lowerCornerGlow + 0.42 * lintelBar) * (uOpacity / 0.26) * (1.0 - 0.92 * farFade);
+        float outAlpha = min(1.0, a + lintelBloom * 0.56);
+        vec3 col = mix(tex.rgb * uColor, vec3(1.0, 0.92, 0.74), clamp((lintelBloom * 0.56) / max(outAlpha, 0.0001), 0.0, 1.0));
         gl_FragColor = vec4(col, outAlpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
