@@ -733,11 +733,36 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     map: atlas.canyonRock.map,
     roughnessMap: atlas.canyonRock.roughnessMap,
     bumpMap: atlas.canyonRock.bumpMap,
-    bumpScale: 0.065,
-    color: 0x7a4634,
-    roughness: 0.85,
-    metalness: 0.03,
+    bumpScale: 0.085,
+    color: 0x7c4835,
+    roughness: 0.88,
+    metalness: 0.02,
   });
+  looseBoulderRock.customProgramCacheKey = () => 'MeshStandardMaterial_front_boulder_strata_v1';
+  looseBoulderRock.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBldPos;\nvarying vec3 vBldNorm;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvBldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvBldNorm = normalize(mat3(modelMatrix) * objectNormal);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBldPos;\nvarying vec3 vBldNorm;')
+      .replace(
+        '#include <dithering_fragment>',
+        `{
+  // Stratified desert sandstone ledges, fine mineral pitting, and golden wind-blown sand dust on boulder tops
+  float bStrata = 0.5 + 0.5 * sin(vBldPos.y * 26.0 + sin(vBldPos.x * 5.2 + vBldPos.z * 4.7) * 1.4);
+  float bSeam = smoothstep(0.24, 0.04, bStrata) * 0.34;
+  float bPit = 0.5 + 0.5 * sin(vBldPos.x * 19.0 - vBldPos.z * 17.0 + vBldPos.y * 34.0);
+  float bUpDust = smoothstep(0.42, 0.88, vBldNorm.y) * (0.45 + 0.55 * bPit);
+  float bUnderAO = smoothstep(0.10, -0.45, vBldNorm.y) * 0.42;
+  gl_FragColor.rgb *= (1.0 - bSeam - bUnderAO) * (0.90 + 0.22 * bStrata + (bPit - 0.5) * 0.14);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.38, 1.24, 0.94), bUpDust * 0.44);
+}
+#include <dithering_fragment>`,
+      );
+  };
 
   // Matte golden-tan wind-rippled desert sand with baked canyon-shadow vertex colors
   const rippledSand = new THREE.MeshBasicMaterial({
