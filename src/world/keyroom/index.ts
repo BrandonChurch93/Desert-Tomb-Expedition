@@ -282,11 +282,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
-        // Luminous oxidized turquoise-verdigris bronze with matte-satin patina and warm antique-bronze crest wear (S07)
-        cloned.metalness = 0.24;
-        cloned.roughness = 0.44;
-        cloned.envMapIntensity = 2.15;
-        cloned.color.setRGB(0.86, 1.32, 1.12);
+        // Luminous chalky sage-turquoise verdigris bronze catching warm torchlight on the sun-ray bow, shaft & bit (S07)
+        cloned.metalness = 0.18;
+        cloned.roughness = 0.48;
+        cloned.envMapIntensity = 2.25;
+        cloned.color.setRGB(1.24, 1.56, 1.44);
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
 
@@ -318,12 +318,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               const torchCatch = Math.max(0, nx * 0.34 + ny * 0.84 + Math.abs(nz) * 0.24);
               const crestGlint = Math.pow(topCatch, 2.2) * (0.42 + 0.58 * endFeature);
               const rim = 0.84 + topCatch * 0.58 + torchCatch * 0.32 + crestGlint * 0.42;
-              // Rich dark antique verdigris in recesses, luminous sage-turquoise patina on top planes, subtle warm bronze edge rub on crests
-              const patinaMix = Math.min(1, topCatch * 0.78 + torchCatch * 0.28);
-              const bronzeEdge = Math.min(1, crestGlint * 0.62);
-              colors[i * 3] = rim * (0.52 + patinaMix * 0.34 + bronzeEdge * 0.46);
-              colors[i * 3 + 1] = rim * (0.76 + patinaMix * 0.46 + bronzeEdge * 0.16);
-              colors[i * 3 + 2] = rim * (0.66 + patinaMix * 0.38 - bronzeEdge * 0.14);
+              // Anchored dark verdigris in recesses, powdery pale sage-turquoise patina on top planes, subtle warm bronze edge rub on crests
+              const patinaMix = Math.min(1, topCatch * 0.80 + torchCatch * 0.28);
+              const bronzeEdge = Math.min(1, crestGlint * 0.56);
+              colors[i * 3] = rim * (0.68 + patinaMix * 0.42 + bronzeEdge * 0.36);
+              colors[i * 3 + 1] = rim * (0.84 + patinaMix * 0.44 + bronzeEdge * 0.14);
+              colors[i * 3 + 2] = rim * (0.78 + patinaMix * 0.42 - bronzeEdge * 0.10);
             }
             obj.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
             cloned.vertexColors = true;
