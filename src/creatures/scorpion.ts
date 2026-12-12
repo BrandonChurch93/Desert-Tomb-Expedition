@@ -615,21 +615,21 @@ export class ScorpionRig {
           const nx = (x / (atlasH - 1)) * 2 - 1;
           const localX = nx * shadowHalfW;
           const localZ = -ny * shadowHalfD;
-          // Deep, grounded under-thorax/belly umbra + abdomen core shadow + soft outer penumbra + twin pincer overhang shadows
-          // (Near-1.0 linear alpha is required before ACES tone-mapping so bright HDR sandstone flagstones under the thorax read deeply occluded.)
-          const thoraxUmbraR2 = (localX / 1.02) ** 2 + ((localZ - 0.34) / 1.20) ** 2;
-          const bellyCoreR2 = (localX / 1.42) ** 2 + ((localZ - 0.16) / 1.44) ** 2;
-          const bodyPenumbraR2 = (localX / 2.02) ** 2 + ((localZ - 0.08) / 1.72) ** 2;
-          const thoraxUmbraA = Math.exp(-thoraxUmbraR2 * 1.45) * 0.995;
-          const bellyCoreA = Math.exp(-bellyCoreR2 * 1.28) * 0.93;
-          const bodyPenumbraA = Math.exp(-bodyPenumbraR2 * 1.15) * 0.58;
-          const bodyA = Math.min(0.998, 1 - (1 - thoraxUmbraA) * (1 - bellyCoreA) * (1 - bodyPenumbraA));
-          // Symmetrical overhang shadows directly beneath the two heavy raised pincer palms
+          // Anatomically contoured under-thorax/abdomen shadow (breaks up the single oval blob so
+          // lit flagstones separate the core body shadow from the 8 individual tarsus contact pools).
+          const thoraxUmbraR2 = (localX / 0.76) ** 2 + ((localZ - 0.30) / 0.96) ** 2;
+          const bellyCoreR2 = (localX / 1.06) ** 2 + ((localZ - 0.14) / 1.18) ** 2;
+          const bodyPenumbraR2 = (localX / 1.52) ** 2 + ((localZ - 0.06) / 1.44) ** 2;
+          const thoraxUmbraA = Math.exp(-thoraxUmbraR2 * 1.65) * 0.96;
+          const bellyCoreA = Math.exp(-bellyCoreR2 * 1.45) * 0.76;
+          const bodyPenumbraA = Math.exp(-bodyPenumbraR2 * 1.35) * 0.28;
+          const bodyA = Math.min(0.985, 1 - (1 - thoraxUmbraA) * (1 - bellyCoreA) * (1 - bodyPenumbraA));
+          // Subtle overhang shadows beneath the two heavy raised pincer palms
           const absX = Math.abs(localX);
-          const clawLobeR2 = ((absX - 1.46) / 0.94) ** 2 + ((localZ - 1.32) / 0.68) ** 2;
-          const clawA = Math.exp(-clawLobeR2 * 1.50) * 0.56;
-          // 8 crisp dark foot-tip ground-contact AO pools + leg-cast shadow bands linking each
-          // planted tarsus inward toward its hip so every leg visibly grounds on the stone/sand.
+          const clawLobeR2 = ((absX - 1.46) / 0.82) ** 2 + ((localZ - 1.32) / 0.56) ** 2;
+          const clawA = Math.exp(-clawLobeR2 * 1.65) * 0.36;
+          // 8 distinct individual tarsus contact shadows + slender leg-cast shadow bands linking each
+          // planted foot inward toward its hip so all eight leg tips lock visibly into the flagstones.
           let footA = 0;
           let legBandA = 0;
           for (let i = 0; i < 4; i++) {
@@ -639,14 +639,14 @@ export class ScorpionRig {
             const fz = restFootZ[i];
             const dx = absX - fx;
             const dz = localZ - fz;
-            // Tight dark tarsus impact pin right where the claw tip pierces the flagstone/sand
-            const tipPin = Math.exp(-((dx / 0.22) ** 2 + (dz / 0.19) ** 2) * 1.70) * 0.97;
-            // Firm contact pool centered on the planted tarsus tip (clearly legible at walking height)
-            const tipCore = Math.exp(-((dx / 0.42) ** 2 + (dz / 0.35) ** 2) * 1.45) * 0.88;
-            // Broad outer AO feather around the foot tip pressing into the sand/stone
-            const tipHalo = Math.exp(-((dx / 0.72) ** 2 + (dz / 0.58) ** 2) * 1.35) * 0.50;
-            footA = Math.max(footA, Math.min(0.99, 1 - (1 - tipPin) * (1 - tipCore * 0.65) * (1 - tipHalo)));
-            // Distance from (absX, localZ) to leg segment (hx, hz) -> (fx, fz), strongest near foot (t -> 1)
+            // Tight dark tarsus contact pin right where each claw tip meets the flagstone
+            const tipPin = Math.exp(-((dx / 0.16) ** 2 + (dz / 0.14) ** 2) * 1.95) * 0.985;
+            // Distinct individual tarsus contact pool around each planted foot
+            const tipCore = Math.exp(-((dx / 0.32) ** 2 + (dz / 0.26) ** 2) * 1.65) * 0.78;
+            // Soft outer contact feather
+            const tipHalo = Math.exp(-((dx / 0.52) ** 2 + (dz / 0.42) ** 2) * 1.55) * 0.32;
+            footA = Math.max(footA, Math.min(0.99, 1 - (1 - tipPin) * (1 - tipCore * 0.72) * (1 - tipHalo)));
+            // Slender leg-cast shadow band (distinct per leg, never merging into a single blob)
             const vx = fx - hx;
             const vz = fz - hz;
             const len2 = vx * vx + vz * vz;
@@ -654,8 +654,8 @@ export class ScorpionRig {
             const px = hx + vx * tProj;
             const pz = hz + vz * tProj;
             const dPerp2 = (absX - px) ** 2 + (localZ - pz) ** 2;
-            const halfWidth = 0.30 + 0.18 * (1 - tProj);
-            const groundWeight = 0.52 + 0.44 * tProj * tProj;
+            const halfWidth = 0.14 + 0.09 * (1 - tProj);
+            const groundWeight = 0.34 + 0.28 * tProj * tProj;
             legBandA = Math.max(legBandA, Math.exp(-dPerp2 / (halfWidth * halfWidth)) * groundWeight);
           }
           // Full 100% shadow strength across all 8 feet; smooth fade only in the outer 8% border
@@ -793,16 +793,16 @@ export class ScorpionRig {
     pushContouredShadowStrip(-wingX, flatY, uForX(-wingX), wingX, flatY, uForX(wingX));
     pushContouredShadowStrip(wingX, flatY, uForX(wingX), shadowHalfW, outerY, uMax);
 
-    // 7b. Crisp low-hugging displaced sand-clump collars anchored directly around the planted tarsus tips
-    // 6 compact FrontSide quads (3 per side), tight to the flagstone contour, zero added draws.
+    // 7b. Low-hugging displaced sand-disturbance collars anchored directly around the frontmost & mid tarsus tips
+    // 6 compact FrontSide quads (3 per side), hugging the flagstone surface tightly, zero added draws.
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
-      // Front-foot displaced sand clump centered tightly on F0 (|x|=2.04, z=+1.34)
-      pushFxQuad(s * 2.04, 0.11, 1.34, 0.58, 0.24, -0.44, s * -0.14, 0.506, 0.994, 0.94, 0.86, 0.74);
-      // Mid-foot displaced sand clump centered tightly on F1 (|x|=2.22, z=+0.54)
-      pushFxQuad(s * 2.22, 0.11, 0.54, 0.58, 0.24, -0.42, s * -0.10, 0.506, 0.994, 0.92, 0.84, 0.72);
-      // Rear-foot displaced sand clump hugging F2/F3 (|x|=2.06, z=-0.76)
-      pushFxQuad(s * 2.06, 0.10, -0.76, 0.54, 0.22, -0.42, 0, 0.506, 0.994, 0.90, 0.82, 0.70);
+      // Front-foot disturbed sand scuff & displaced pebbles centered tightly on F0 (|x|=2.04, z=+1.34)
+      pushFxQuad(s * 2.04, 0.055, 1.34, 0.62, 0.36, -1.08, s * -0.14, 0.506, 0.994, 0.90, 0.80, 0.66);
+      // Mid-foot disturbed sand scuff centered tightly on F1 (|x|=2.24, z=+0.54)
+      pushFxQuad(s * 2.24, 0.055, 0.54, 0.58, 0.32, -1.08, s * -0.10, 0.506, 0.994, 0.88, 0.78, 0.64);
+      // Rear-foot disturbed sand collar hugging F2/F3 (|x|=2.06, z=-0.76)
+      pushFxQuad(s * 2.06, 0.050, -0.76, 0.52, 0.28, -1.08, 0, 0.506, 0.994, 0.86, 0.76, 0.62);
     }
 
     const shadowGeo = new THREE.BufferGeometry();
