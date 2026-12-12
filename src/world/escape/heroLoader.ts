@@ -301,18 +301,20 @@ export function applyEscapeHeroAsset(
  * Leaves floor-resting chunks (`y < -1.55`) untouched; 0 extra draw calls/textures.
  */
 function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v2';
+  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v3';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
 varying float vFbWorldY;
-varying vec3 vFbWorldNormal;`,
+varying vec3 vFbWorldNormal;
+varying vec3 vFbLocalPos;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+vFbLocalPos = transformed;
 vec4 fbLocalPos = vec4(transformed, 1.0);
 vec3 fbLocalNorm = objectNormal;
 #ifdef USE_INSTANCING
@@ -328,7 +330,31 @@ vFbWorldNormal = normalize(mat3(modelMatrix) * fbLocalNorm);`,
         '#include <common>',
         `#include <common>
 varying float vFbWorldY;
-varying vec3 vFbWorldNormal;`,
+varying vec3 vFbWorldNormal;
+varying vec3 vFbLocalPos;`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+// Enhance the painted blue ceiling plaster face on falling chunks with deeper lapis-indigo
+// and crisp 5-pointed gold tomb stars matching the gallery ceiling (SR3 12 Escape Inside B).
+float fbBlueFace = smoothstep(0.025, 0.12, diffuseColor.b - max(diffuseColor.r, diffuseColor.g * 0.94));
+float fbStarMask = 0.0;
+if (fbBlueFace > 0.01) {
+  vec2 fbGrid = vFbLocalPos.xz * 2.65;
+  float fbRow = floor(fbGrid.y);
+  fbGrid.x += mod(fbRow, 2.0) * 0.5;
+  vec2 fbCell = fract(fbGrid) - 0.5;
+  float fbRad = length(fbCell);
+  float fbAng = atan(fbCell.y, fbCell.x) + 1.5707963;
+  float fbStarR = 0.165 + 0.095 * cos(fbAng * 5.0);
+  float fbEdge = max(0.02, fwidth(fbRad) * 1.35);
+  fbStarMask = (1.0 - smoothstep(fbStarR - fbEdge, fbStarR + fbEdge, fbRad)) * fbBlueFace;
+  vec3 fbLapis = vec3(0.038, 0.088, 0.255) * (0.72 + 0.65 * diffuseColor.b);
+  vec3 fbGoldStar = vec3(0.84, 0.62, 0.16);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbLapis, fbBlueFace * 0.85);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbGoldStar, fbStarMask * 0.92);
+}`,
       )
       .replace(
         '#include <emissivemap_fragment>',
@@ -340,6 +366,9 @@ if (fbMidAir > 0.001) {
   float fbRimCatch = fbMidAir * (fbDown * 0.36 + fbFresnel * (0.28 + 0.72 * fbDown));
   vec3 fbWarmTorch = vec3(0.115, 0.052, 0.013);
   totalEmissiveRadiance += fbWarmTorch * (vec3(0.35) + diffuseColor.rgb * 0.65) * fbRimCatch;
+}
+if (fbStarMask > 0.01) {
+  totalEmissiveRadiance += vec3(0.16, 0.105, 0.022) * fbStarMask;
 }`,
       );
   };
