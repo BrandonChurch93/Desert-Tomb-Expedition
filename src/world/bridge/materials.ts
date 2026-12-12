@@ -408,15 +408,24 @@ float bDeckNoise(vec2 p) {
   }
   float bPortalAO = 0.0;
   float bSunCrownHighlight = 0.0;
+  float bPortalArrisGlint = 0.0;
   if (bGoldIsPortal > 0.01) {
-    // Sculpted bronze-gold bezel, embossed inner solar ring, ray-root patina & cornice-seat AO on the sun disc centered at (0, -0.28)
-    float bSunR = length(vBridgeGoldWorldPos.xy - vec2(0.0, -0.28));
+    // Sculpted 3D convex bronze-gold dome, embossed inner solar ring, ray-root & inter-ray crevices on the sun disc centered at (0, -0.28)
+    vec2 bSunRel = vBridgeGoldWorldPos.xy - vec2(0.0, -0.28);
+    float bSunR = length(bSunRel);
     float bSunMask = smoothstep(-0.74, -0.56, vBridgeGoldWorldPos.y);
     float bSunInnerRing = (1.0 - smoothstep(0.0, 0.045, abs(bSunR - 0.30))) * bSunMask;
-    float bSunBezel = (1.0 - smoothstep(0.0, 0.085, abs(bSunR - 0.43))) * bSunMask;
-    float bSunRayRoot = smoothstep(0.43, 0.49, bSunR) * (1.0 - smoothstep(0.54, 0.65, bSunR)) * bSunMask;
+    float bSunBezel = (1.0 - smoothstep(0.0, 0.095, abs(bSunR - 0.43))) * bSunMask;
+    float bSunRayRoot = smoothstep(0.42, 0.49, bSunR) * (1.0 - smoothstep(0.55, 0.68, bSunR)) * bSunMask;
+    // Directional convex dome crescent: lower rim settles into rich antique bronze, upper-center crown catches burnished gold light
+    float bDomeMask = (1.0 - smoothstep(0.32, 0.44, bSunR)) * bSunMask;
+    float bDomeLowerCrescent = (1.0 - smoothstep(-0.34, -0.04, bSunRel.y)) * smoothstep(0.14, 0.38, bSunR) * bDomeMask;
+    float bCrownDist = length(bSunRel - vec2(-0.04, 0.11));
+    bSunCrownHighlight = (1.0 - smoothstep(0.03, 0.25, bCrownDist)) * bDomeMask * bGoldIsPortal;
+    // Subtle radial bronze-crevice modulation between the radiating sun rays (12-fold symmetry)
+    float bRayAngle = atan(bSunRel.y, bSunRel.x);
+    float bRayValley = (0.5 - 0.5 * cos(bRayAngle * 12.0)) * smoothstep(0.41, 0.50, bSunR) * (1.0 - smoothstep(0.68, 0.88, bSunR)) * bSunMask;
     float bSunSeatAO = (1.0 - smoothstep(-0.70, -0.48, vBridgeGoldWorldPos.y)) * (1.0 - smoothstep(0.28, 0.62, abs(vBridgeGoldWorldPos.x))) * bSunMask;
-    bSunCrownHighlight = (1.0 - smoothstep(0.06, 0.27, bSunR)) * bSunMask * bGoldIsPortal;
     // Under-cornice & under-lintel shadow bands + recessed vertical jamb channels on the gilded surround
     float bDoorMask = 1.0 - smoothstep(-0.62, -0.52, vBridgeGoldWorldPos.y);
     float bUnderCornice = (1.0 - smoothstep(0.0, 0.14, abs(vBridgeGoldWorldPos.y + 0.78))) * bDoorMask;
@@ -425,15 +434,18 @@ float bDeckNoise(vec2 p) {
     float bAbsX = abs(vBridgeGoldWorldPos.x);
     float bJambGroove = ((1.0 - smoothstep(0.0, 0.06, abs(bAbsX - 0.77))) + (1.0 - smoothstep(0.0, 0.06, abs(bAbsX - 0.94)))) * bJambY;
     float bDoorFoot = (1.0 - smoothstep(-3.48, -2.98, vBridgeGoldWorldPos.y)) * bDoorMask;
+    float bCorniceLip = (1.0 - smoothstep(0.0, 0.06, abs(vBridgeGoldWorldPos.y + 0.66))) * (1.0 - smoothstep(1.05, 1.28, bAbsX)) * bDoorMask;
+    float bTorusCrest = (1.0 - smoothstep(0.0, 0.05, abs(vBridgeGoldWorldPos.y + 0.94))) * (1.0 - smoothstep(0.95, 1.18, bAbsX)) * bDoorMask;
+    bPortalArrisGlint = clamp(bSunCrownHighlight * 0.90 + bCorniceLip * 0.45 + bTorusCrest * 0.38, 0.0, 1.0) * bGoldIsPortal;
     bPortalAO = clamp(
-      bSunInnerRing * 0.52 + bSunBezel * 0.82 + bSunRayRoot * 0.56 + bSunSeatAO * 0.62 +
-      bUnderCornice * 0.76 + bUnderTorus * 0.60 + bJambGroove * 0.50 + bDoorFoot * 0.44,
+      bSunInnerRing * 0.58 + bSunBezel * 0.88 + bSunRayRoot * 0.64 + bDomeLowerCrescent * 0.66 + bRayValley * 0.54 + bSunSeatAO * 0.68 +
+      bUnderCornice * 0.86 + bUnderTorus * 0.72 + bJambGroove * 0.64 + bDoorFoot * 0.48,
       0.0,
-      0.90
+      0.94
     ) * bGoldIsPortal;
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26, 0.15, 0.045), bPortalAO * 0.78);
-    diffuseColor.rgb *= (1.0 - bPortalAO * 0.52);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 1.08, 0.86) + vec3(0.04, 0.025, 0.005), bSunCrownHighlight * 0.75);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.22, 0.12, 0.032), bPortalAO * 0.84);
+    diffuseColor.rgb *= (1.0 - bPortalAO * 0.56);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.24, 1.12, 0.84) + vec3(0.06, 0.038, 0.008), bSunCrownHighlight * 0.85);
     // Recessed inner passage jamb returns & soffit (z in [-65.90, -64.99]):
     // warm firelit sandstone-bronze at the front lip fading smoothly into deep tomb shadow with masonry courses
     if (vBridgeGoldWorldPos.z < -64.99 && vBridgeGoldWorldPos.z > -65.91 && bAbsX < 0.70) {
@@ -458,6 +470,13 @@ float bDeckNoise(vec2 p) {
   metalnessFactor = clamp(metalnessFactor * (1.0 - bPortalAO * 0.48 - bPillarAO * 0.18), 0.26, 0.95);`,
       )
       .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+  if (bPortalArrisGlint > 0.001) {
+    totalEmissiveRadiance += vec3(0.22, 0.145, 0.036) * bPortalArrisGlint * (1.0 - bPortalAO * 0.65);
+  }`,
+      )
+      .replace(
         '#include <aomap_fragment>',
         `#include <aomap_fragment>
   float bCombinedGoldAO = max(bPortalAO, bPillarAO * 0.62);
@@ -468,7 +487,7 @@ float bDeckNoise(vec2 p) {
   }`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v11';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v12';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
