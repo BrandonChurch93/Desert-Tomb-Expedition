@@ -462,7 +462,9 @@ export function makeScorpionChitin(
         float legSandDust = legJointCrevice * (1.0 - legSocket * 0.65) * clamp(nView.y * 0.45 + 0.68, 0.38, 1.0);
         diffPart *= mix(0.76, 1.0, max(dorsalDust, legSandDust * 0.90)) * mix(1.0, mix(0.24, 0.14, legCloseMask), legSocket);
         vec3 legMembraneTint = vec3(0.44, 0.26, 0.13) * legMembrane * (0.35 + 0.65 * rimDrive) * closeDamp * 0.32 * legCloseMask;
-        vec3 dustTint = vec3(0.86, 0.73, 0.52) * (dorsalDust * 0.14 + legSandDust * 0.22) * rimDrive * closeDamp * (1.0 - legSocket * 0.75) + legMembraneTint;` : tail ? `
+        float legFloorFacing = (1.0 - smoothstep(-0.58, 0.18, nView.y)) * (1.0 - legSocket * 0.55);
+        vec3 legFloorBounce = vec3(0.90, 0.68, 0.40) * legFloorFacing * (0.38 + 0.62 * rim) * (0.45 + 0.55 * rimDrive) * closeDamp * 0.26 * legCloseMask;
+        vec3 dustTint = vec3(0.86, 0.73, 0.52) * (dorsalDust * 0.14 + legSandDust * 0.22) * rimDrive * closeDamp * (1.0 - legSocket * 0.75) + legMembraneTint + legFloorBounce;` : tail ? `
         float tailDust = dorsalDust * (1.0 - tailSocket * 0.88);
         diffPart *= mix(0.74, 1.0, tailDust) * mix(1.0, 0.06, tailSocket) * (1.0 + 0.18 * tailLip);
         vec3 dustTint = vec3(0.86, 0.74, 0.54) * (tailDust * 0.14 + tailSocket * 0.015) * rimDrive * closeDamp;` : !claw && !telson && !chelicera ? `
@@ -539,7 +541,7 @@ export function makeScorpionChitin(
     : telson
       ? 'scorpion-telson-venom-v6'
       : leg
-        ? 'scorpion-leg-joint-v5'
+        ? 'scorpion-leg-joint-v6'
         : tail
           ? 'scorpion-tail-ring-v2'
           : chelicera
