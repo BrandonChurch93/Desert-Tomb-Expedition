@@ -1077,6 +1077,72 @@ export function buildCanyonCliffsGeometry(
     });
   }
 
+  // Low, stepped, hazed sandstone mesas & distant butte silhouettes beyond the open-desert rim
+  // behind camp (visible across the flat right-center horizon in camp-back-rough; frustum-culled
+  // in camp.test / camp-fwd-rough; merged into camp_red_rock_cliffs for 0 extra draw calls)
+  const distantMesaSpecs: ReadonlyArray<{
+    x: number;
+    z: number;
+    rx: number;
+    rz: number;
+    h: number;
+    yaw: number;
+    capScale: number;
+  }> = [
+    // Broad flat-topped tableland mesa anchoring the open right-center horizon gap in atmospheric haze
+    { x: -13.5, z: 168.0, rx: 16.5, rz: 8.5, h: 15.2, yaw: 0.14, capScale: 0.64 },
+    // Secondary stepped sandstone butte behind and right of the gap for layered canyon-country depth
+    { x: -31.0, z: 180.0, rx: 14.0, rz: 7.5, h: 18.8, yaw: -0.22, capScale: 0.56 },
+    // Lower eroded sandstone bench bridging the flat saddle toward center-right
+    { x: 3.5, z: 176.0, rx: 15.0, rz: 7.8, h: 13.4, yaw: 0.08, capScale: 0.68 },
+    // Far-left low hazed mesa silhouette visible between the eastern sandstone pillars
+    { x: 34.0, z: 178.0, rx: 16.5, rz: 8.0, h: 15.6, yaw: -0.16, capScale: 0.60 },
+  ];
+  for (const m of distantMesaSpecs) {
+    const mesa = new THREE.CylinderGeometry(1, 1, m.h, 12, 4, false);
+    const mp = mesa.attributes.position as THREE.BufferAttribute;
+    const mCols = new Float32Array(mp.count * 3);
+    const phase = stream.range(0, Math.PI * 2);
+    for (let i = 0; i < mp.count; i++) {
+      const vx = mp.getX(i);
+      const vy = mp.getY(i);
+      const vz = mp.getZ(i);
+      const hFrac = Math.max(0, Math.min(1, (vy + m.h * 0.5) / m.h));
+      const ang = Math.atan2(vz, vx);
+      // Flared talus skirt at base -> steep stepped sandstone cliffs -> flat weathered mesa cap
+      let profile: number;
+      if (hFrac < 0.36) {
+        const t = hFrac / 0.36;
+        profile = 1.32 - t * 0.40;
+      } else if (hFrac < 0.74) {
+        const t = (hFrac - 0.36) / 0.38;
+        profile = 0.92 - t * (0.92 - m.capScale * 1.12);
+      } else {
+        const t = (hFrac - 0.74) / 0.26;
+        profile = m.capScale * (1.12 - t * 0.14);
+      }
+      const crag =
+        1.0 +
+        Math.sin(ang * 3.0 + phase) * 0.11 +
+        Math.cos(ang * 5.0 - phase * 0.7 + hFrac * 2.4) * 0.055;
+      const flatMesaTop =
+        hFrac > 0.95 ? (Math.sin(ang * 2.0 + phase) * 0.42 + Math.cos(ang * 3.0 - phase) * 0.24) : 0;
+      const rScale = profile * crag;
+      mp.setXYZ(i, vx * m.rx * rScale, vy + flatMesaTop, vz * m.rz * rScale);
+      // Sun-washed golden ochre sandstone matching desert_horizon.glb so distance fog hazes it seamlessly
+      const shade = 0.90 + hFrac * 0.14;
+      mCols[i * 3] = Math.min(1, 1.0 * shade);
+      mCols[i * 3 + 1] = Math.min(1, 0.90 * shade);
+      mCols[i * 3 + 2] = Math.min(1, 0.72 * shade);
+    }
+    mesa.setAttribute('color', new THREE.BufferAttribute(mCols, 3));
+    mesa.computeVertexNormals();
+    parts.push({
+      geometry: mesa,
+      matrix: makeTransform(m.x, -2.6 + m.h * 0.5, m.z, 0, m.yaw, 0),
+    });
+  }
+
   const merged = mergeGeometryParts(parts);
   clearStraightCanyonCorridor(merged);
   return merged;
