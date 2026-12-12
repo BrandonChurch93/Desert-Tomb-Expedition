@@ -278,29 +278,29 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       smoothstep01((0.032 - z) / 0.006) *
       smoothstep01((r - 0.0126) / 0.0016);
 
-    // 3) Q3 Trial 48: cool charcoal-gunmetal forged iron base so warm torchlight & baked rust don't turn the shaft muddy bronze (DS P1)
-    let cr = 0.16;
-    let cg = 0.30;
-    let cb = 0.78;
+    // 3) Q3 Trial 48 + Trial 56: weathered gunmetal-pewter forged iron base so the shaft reads as steel instead of a near-black silhouette in daylight (DS P1)
+    let cr = 0.30;
+    let cg = 0.48;
+    let cb = 0.96;
 
-    // 4) Signature DS P1 scraped bare-steel wear along the upper gooseneck shoulder, outer bend, and camera-facing octagonal ridge
-    const shoulderY = smoothstep01((y - 0.148) / 0.020) * smoothstep01((0.222 - y) / 0.008);
-    const outerCurve = smoothstep01((0.064 - z) / 0.036) * smoothstep01((z + 0.016) / 0.018);
+    // 4) Signature DS P1 scraped bare-steel wear along the upper gooseneck shoulder, outer bend arch, and camera-facing octagonal ridges
+    const shoulderY = smoothstep01((y - 0.140) / 0.020) * smoothstep01((0.258 - y) / 0.012);
+    const outerCurve = smoothstep01((0.068 - z) / 0.040) * smoothstep01((z + 0.024) / 0.022);
     const scrapeNoise =
       0.5 +
       0.30 * Math.sin(y * 165.0 + z * 135.0 + x * 195.0) +
       0.20 * Math.cos(y * 305.0 - z * 185.0 + 1.4);
-    const scrapePatch = shoulderY * outerCurve * smoothstep01((scrapeNoise - 0.34) / 0.26);
-    // Crisp worn steel highlight along the octagonal shaft bevels above the riveted belt loop
+    const scrapePatch = shoulderY * outerCurve * smoothstep01((scrapeNoise - 0.30) / 0.24);
+    // Crisp worn steel highlight along the octagonal shaft bevels above the riveted belt loop and outer hook ridge
     const octBevel =
-      smoothstep01((y - 0.126) / 0.010) *
-      smoothstep01((0.205 - y) / 0.018) *
-      smoothstep01((Math.abs(nx) * 0.55 + Math.abs(nz) * 0.45 - 0.48) / 0.30) *
-      0.56;
-    const steelWear = Math.min(1, scrapePatch * 1.22 + octBevel);
-    cr += steelWear * 0.85;
-    cg += steelWear * 1.25;
-    cb += steelWear * 1.95;
+      smoothstep01((y - 0.122) / 0.010) *
+      smoothstep01((0.248 - y) / 0.018) *
+      smoothstep01((Math.abs(nx) * 0.55 + Math.abs(nz) * 0.45 - 0.44) / 0.28) *
+      0.72;
+    const steelWear = Math.min(1, scrapePatch * 1.32 + octBevel);
+    cr += steelWear * 1.15;
+    cg += steelWear * 1.55;
+    cb += steelWear * 2.25;
 
     // 5) Nail-puller claw tips (z > 0.038, y < 0.175): crisp cool brushed steel instead of chalky yellow-cream
     const clawMask = smoothstep01((z - 0.038) / 0.012) * smoothstep01((0.175 - y) / 0.018);
@@ -310,13 +310,13 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       cb = cb * (1 - clawMask) + 1.06 * clawMask;
     }
 
-    // Blend leather belt loop (deep oiled dark-saddle brown: neutral-low multiplier lets baked (120,79,33) leather albedo read as rich dark-chocolate leather instead of terracotta-salmon)
+    // Blend leather belt loop (rich warm saddle-chestnut leather separating cleanly from the cool gunmetal shaft, matching DS P1)
     if (loopMask > 0.001) {
       const loopEdge = smoothstep01((y - 0.088) / 0.006) * smoothstep01((0.126 - y) / 0.006);
-      const edgeShade = 0.66 + 0.34 * loopEdge;
-      cr = cr * (1 - loopMask) + 0.22 * edgeShade * loopMask;
-      cg = cg * (1 - loopMask) + 0.21 * edgeShade * loopMask;
-      cb = cb * (1 - loopMask) + 0.20 * edgeShade * loopMask;
+      const edgeShade = 0.68 + 0.32 * loopEdge;
+      cr = cr * (1 - loopMask) + 0.62 * edgeShade * loopMask;
+      cg = cg * (1 - loopMask) + 0.44 * edgeShade * loopMask;
+      cb = cb * (1 - loopMask) + 0.28 * edgeShade * loopMask;
     }
 
     // Blend charcoal-black cord-wrapped grip (DS P1 dark coarse twine wrap)
