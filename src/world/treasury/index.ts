@@ -401,14 +401,16 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             float luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
             float isNonMetal = 0.0;
             if (onOuterWall > 0.001) {
-              // Preserve lapis blue pigment while cooling warm orange torch spill on limestone walls (division-free)
+              // Preserve lapis blue pigment while giving carved limestone walls warm sandstone tone (division-free)
               float isBlue = step(outgoingLight.r * 0.82, outgoingLight.b);
-              outgoingLight = mix(outgoingLight, vec3(luma * 0.94, luma * 0.92, luma * 0.93), onOuterWall * 0.62 * (1.0 - 0.88 * isBlue));
-              // Chiseled relief bevel along carved hieroglyphs & ashlar seams + blotch reduction with fine vertical soot/water streaks
+              outgoingLight = mix(outgoingLight, vec3(luma * 1.08, luma * 0.96, luma * 0.80), onOuterWall * 0.52 * (1.0 - 0.88 * isBlue));
+              // Chiseled relief bevel along carved hieroglyphs & ashlar seams with raking sandstone edge highlight & groove depth
               float _chisel = 0.0;
               if (depthMul > 0.24) {
-                _chisel = clamp((-dFdx(luma) * 1.65 - dFdy(luma) * 1.25) * 4.4, -0.32, 0.34);
-                outgoingLight *= (1.0 + _chisel * onOuterWall) * mix(1.0, 1.54 * (0.93 + 0.14 * tVNoise(vec2((vTExtra.z + vTExtra.w) * 18.0, vTMasks.w * 1.8))), clamp((0.092 - luma) * 18.0, 0.0, 1.0) * clamp((luma - 0.006) * 120.0, 0.0, 1.0) * (1.0 - clamp(abs(_chisel) * 5.2, 0.0, 1.0)) * (1.0 - isBlue) * onOuterWall);
+                _chisel = clamp((-dFdx(luma) * 2.35 - dFdy(luma) * 1.85) * 6.8, -0.46, 0.56);
+                float _wStreak = 0.94 + 0.12 * (0.5 + 0.5 * sin((vTExtra.z + vTExtra.w) * 24.0 + sin(vTMasks.w * 9.0)));
+                float _flatLift = mix(1.0, 1.38 * _wStreak, clamp((0.088 - luma) * 18.0, 0.0, 1.0) * clamp((luma - 0.006) * 120.0, 0.0, 1.0) * (1.0 - clamp(abs(_chisel) * 5.2, 0.0, 1.0)) * (1.0 - isBlue) * onOuterWall);
+                outgoingLight = outgoingLight * (1.0 + _chisel * onOuterWall) * _flatLift + vec3(0.026, 0.018, 0.009) * max(_chisel, 0.0) * onOuterWall * (1.0 - isBlue);
               }
               // Subtle warm dusty atmospheric lift behind hero chest & upper-right wall so carved hieroglyphs & silhouette separate from black (SR2 05)
               if (vTExtra.z > 9.40 && vTExtra.w > -41.40) {
