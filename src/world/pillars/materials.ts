@@ -532,20 +532,20 @@ float pillarsWallSootPlume(vec3 wp) {
       const fineDarkGrit = speck > 0.89 && smooth > 0.12 ? 0.44 + grain * 0.24 : 1.0;
       const finePaleGrit = speck < 0.06 && smooth > 0.18 ? 1.13 : 1.0;
 
-      // Soft feathered perimeter alpha with faint wind-grain density variation
+      // Soft feathered perimeter alpha with faint wind-grain density variation so patches melt into flagstones
       const windDensity = 0.84 + 0.28 * (windWisps + 0.5);
-      const baseAlpha = Math.pow(smooth, 2.35) * 212 * windDensity;
-      const alpha = Math.max(0, Math.min(255, Math.round(Math.max(baseAlpha, pebbleMask * Math.pow(smooth, 1.25) * 230))));
+      const baseAlpha = Math.pow(smooth, 2.85) * 158 * windDensity;
+      const alpha = Math.max(0, Math.min(255, Math.round(Math.max(baseAlpha, pebbleMask * Math.pow(smooth, 1.55) * 205))));
 
-      // Warm pale wind-rippled desert sand with faint directional wind-grain striations & warm/pale mineral drift
+      // Warm dusty tomb sand matching flagstones (not bright cream) with directional wind-grain striations & dark grit
       const ripple = Math.sin(dx * 15.0 + dy * 4.8 + windCloud * 3.2) * 0.052;
       const microWindGrain = (sandVNoise(dx * 18.0 + dy * 4.0 + 2.3, dy * 38.0 + 6.1) - 0.5) * 0.075;
-      const crestLift = (1 - Math.min(1, r)) * 0.055;
-      const shade = (0.95 + ripple + microWindGrain + crestLift + (grain - 0.5) * 0.055) * pebbleShade * fineDarkGrit * finePaleGrit;
+      const crestLift = (1 - Math.min(1, r)) * 0.045;
+      const shade = (0.94 + ripple + microWindGrain + crestLift + (grain - 0.5) * 0.055) * pebbleShade * fineDarkGrit * finePaleGrit;
       const idx = (py * sandTexSize + px) * 4;
-      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(236 * shade)));
-      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(205 * shade)));
-      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(153 * shade)));
+      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(206 * shade)));
+      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(170 * shade)));
+      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(120 * shade)));
       sandTexData[idx + 3] = alpha;
     }
   }
