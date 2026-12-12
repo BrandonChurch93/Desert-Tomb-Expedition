@@ -1249,10 +1249,10 @@ function createRampSandFeatherStrips(): {
       const shade = (0.945 + billowShade - 0.048 * trough + 0.026 * crest + (grain - 0.5) * 0.045) * speck * depthTone;
 
       const idx = (y * w + x) * 4;
-      // Gentle pale-gold sunlit catch on soft powdery crests
-      data[idx] = Math.min(255, Math.round(168 * shade + 7 * crest));
-      data[idx + 1] = Math.min(255, Math.round(128 * shade + 5 * crest));
-      data[idx + 2] = Math.min(255, Math.round(80 * shade + 3 * crest));
+      // Warm sunlit golden-buff desert sand matched to both sunlit flagstones and firelit sand banks
+      data[idx] = Math.min(255, Math.round(180 * shade + 8 * crest));
+      data[idx + 1] = Math.min(255, Math.round(141 * shade + 6 * crest));
+      data[idx + 2] = Math.min(255, Math.round(90 * shade + 4 * crest));
       // Subtle grain-dithered powdery dust alpha at the thin flagstone boundary
       const dustDither = 1.0 - (1.0 - riseSmooth) * (grain - 0.5) * 0.12;
       data[idx + 3] = Math.max(0, Math.min(255, Math.round(riseSmooth * fallSmooth * dustDither * 0.93 * 255)));
@@ -2241,9 +2241,11 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
         color:
           name === 'ramp_floor'
             ? new THREE.Color(0.85, 0.79, 0.71)
-            : def.color
-              ? new THREE.Color(def.color[0], def.color[1], def.color[2])
-              : new THREE.Color(1, 1, 1),
+            : name === 'ramp_sand'
+              ? new THREE.Color(0.95, 0.90, 0.82)
+              : def.color
+                ? new THREE.Color(def.color[0], def.color[1], def.color[2])
+                : new THREE.Color(1, 1, 1),
         roughness: name === 'ramp_floor' ? 0.82 : def.roughness,
         metalness: def.metalness,
       });
