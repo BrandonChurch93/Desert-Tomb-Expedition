@@ -663,10 +663,10 @@ varying vec3 vStrawRim;`,
 
   const mapStone = new THREE.MeshStandardMaterial({
     name: 'camp_map_stone',
-    color: 0x867767,
+    color: 0xbda98e,
     normalMap: atlas.cliffSandstone.normalMap ?? null,
-    normalScale: new THREE.Vector2(0.45, 0.45),
-    roughness: 0.93,
+    normalScale: new THREE.Vector2(0.35, 0.35),
+    roughness: 0.84,
     metalness: 0.0,
     vertexColors: true,
   });

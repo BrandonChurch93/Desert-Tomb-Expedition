@@ -2798,12 +2798,12 @@ export function buildMapTableAndPropsGeometry(
       }
       sp.setXYZ(i, vx * facet, modY * facet, vz * facet);
       // Grounded base contact darkening + sun-bleached pale desert limestone/sandstone crown
-      const baseAO = 0.42 + 0.66 * smoothstep(-0.72, 0.58, ny);
-      const grain = 0.92 + 0.16 * Math.sin(nx * 5.6 - nz * 4.3 + ny * 3.1 + st.seed);
-      const dustRim = smoothstep(0.30, 0.92, ny) * 0.10;
-      sCols[i * 3] = Math.min(1.30, baseAO * grain * st.tone[0] + dustRim);
-      sCols[i * 3 + 1] = Math.min(1.24, baseAO * grain * st.tone[1] + dustRim * 0.92);
-      sCols[i * 3 + 2] = Math.min(1.14, baseAO * grain * st.tone[2] + dustRim * 0.78);
+      const baseAO = 0.36 + 0.72 * smoothstep(-0.70, 0.52, ny);
+      const grain = 0.93 + 0.14 * Math.sin(nx * 5.6 - nz * 4.3 + ny * 3.1 + st.seed);
+      const dustRim = smoothstep(0.24, 0.88, ny) * 0.14;
+      sCols[i * 3] = Math.min(1.0, baseAO * grain * st.tone[0] + dustRim);
+      sCols[i * 3 + 1] = Math.min(1.0, baseAO * grain * st.tone[1] + dustRim * 0.94);
+      sCols[i * 3 + 2] = Math.min(1.0, baseAO * grain * st.tone[2] + dustRim * 0.84);
     }
     stoneGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
     stoneGeo.computeVertexNormals();
