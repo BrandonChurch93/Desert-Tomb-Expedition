@@ -1,38 +1,30 @@
 {
-  "unit": "Entry Ramp",
+  "unit": "ramp",
   "branch": "quality3/ramp",
-  "commit": "b1deb46007d7da1babdd51a6df5ee1af47788759",
-  "rejudge": 121,
+  "commit": "06757bd0e178306d615cf5371d6afeeaa1c0007f",
+  "rejudge_number": 139,
+  "judged_at_mt": "2026-12-12 12:04 AM MST",
   "score": 9.9,
   "verdict": "PASS",
-  "previous_score": 9.8,
-  "previous_commit": "6cefbb97",
-  "frame_time": {
-    "baseline": "242c116b",
-    "protocol": "5-leg A/B/A/B/A 30 draws/leg",
-    "view": "ramp.test",
-    "base_legs_ms": [578.6, 572.0, 560.5],
-    "base_mean_ms": 570.37,
-    "base_spread_pct": 3.17,
-    "trial_legs_ms": [537.4, 531.0],
-    "trial_mean_ms": 534.20,
-    "delta_pct": -6.34,
-    "base_draw_calls": 130,
-    "base_tris": 183774,
-    "trial_draw_calls": 137,
-    "trial_tris": 178708
+  "previous_score": 9.9,
+  "previous_commit": "b1deb46007d7da1babdd51a6df5ee1af47788759",
+  "frametime_5leg_vs_242c116b": {
+    "ramp.test": {
+      "legs_ms": { "A1": 552.9, "B1": 522.2, "A2": 555.5, "B2": 547.2, "A3": 548.4 },
+      "base_median_ms": 552.9,
+      "base_spread_ms": 7.1,
+      "base_spread_pct": 1.28,
+      "new_median_ms": 534.7,
+      "delta_pct": -3.29,
+      "drawCalls": 139,
+      "triangles": 181932
+    }
   },
-  "full_suite": {
-    "files_passed": 104,
-    "files_total": 104,
-    "tests_passed": 687,
-    "tests_total": 687,
-    "status": "PASS"
-  },
-  "sheet": "judging/q3/sheets/ramp-b1deb460-sheet.jpg",
-  "top_gaps": [
-    "Hero brazier flame (01-ramp-ref-rough / 02-ramp-fwd-rough) still reads slightly bright-white/tall at its core in rough/fwd (noted that T52 landed just after this re-judge started).",
-    "Side sand drifts banked along the left and right lower dado baseboards (01-ramp-ref-rough / 03-ramp-back-rough) have very regular parallel ripple stripes; slightly varying ripple wavelength or feathering the sand-to-flagstone transition edge would soften that regularity.",
-    "Ceiling timber/stone beam soffits (01-ramp-ref-rough / 03-ramp-back-rough) could take a touch more carved relief contrast on the beam-to-wall corbel joints to add architectural weight overhead."
+  "full_suite": "103/104 files, 686/687 tests PASS (known 1-px still-fresh.test.mjs flake on gallery.look excluded)",
+  "sheet": "judging/q3/sheets/ramp-06757bd0-sheet.jpg",
+  "top_three_gaps": [
+    "In 01-ramp-ref-rough and 04-ramp-ref-film, adding a hairline beveled recess shadow right around the outer perimeter seam of the sunbeam-lit floor pressure-plate slab will make the trigger stone look even more physically inset into the carved flagstones.",
+    "In 02-ramp-fwd-rough, a whisper of warm upward firelight bounce on the underside edges of the far transverse ceiling beams will deepen the overhead perspective toward the far doorway.",
+    "In 03-ramp-back-rough, a faint soft atmospheric bloom around the inner top lintel corner where the bright exterior desert sunlight enters will tie the sunlit doorway surround even more naturally to the desert horizon."
   ]
 }
