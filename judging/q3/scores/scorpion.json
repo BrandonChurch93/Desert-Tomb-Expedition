@@ -1,23 +1,23 @@
 {
   "unit": "scorpion",
   "branch": "quality3/scorpion",
-  "commit": "2520397ba1962d2c8ef5323e92bd755e381792ad",
-  "rejudge_number": 157,
-  "judged_at_mt": "2026-12-12 05:42 AM MST",
+  "commit": "e770716435f866b1887cad12fcdc9817f8b11cd5",
+  "rejudge_number": 172,
+  "judged_at_mt": "2026-12-12 10:07 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "c149f1fa9aeffb79a549064c89b2d792c5162c1c",
+  "previous_commit": "2520397ba1962d2c8ef5323e92bd755e381792ad",
   "frametime_5leg_vs_242c116b": {
     "scorpion.test": {
-      "legs_ms": { "A1": 2512.1, "B1": 2460.8, "A2": 2464.0, "B2": 2464.6, "A3": 2479.7 },
-      "base_median_ms": 2479.7,
-      "base_mean_ms": 2485.27,
-      "base_spread_ms": 48.1,
-      "base_spread_pct": 1.94,
-      "new_mean_ms": 2462.7,
-      "delta_pct": -0.69,
-      "delta_mean_pct": -0.91,
+      "legs_ms": { "A1": 2409.6, "B1": 2450.5, "A2": 2452.8, "B2": 2480.1, "A3": 2478.8 },
+      "base_median_ms": 2452.8,
+      "base_mean_ms": 2447.07,
+      "base_spread_ms": 69.2,
+      "base_spread_pct": 2.82,
+      "new_mean_ms": 2465.30,
+      "delta_pct": 0.51,
+      "delta_mean_pct": 0.75,
       "drawCalls": 168,
       "triangles": 408022,
       "baseDrawCalls": 167,
@@ -26,14 +26,14 @@
   },
   "full_suite": "104/104 files, 687/687 tests PASS",
   "lowest_resources": {
-    "root_free_mb": 1383,
-    "shm_free_mb": 690,
-    "mem_available_mb": 3818
+    "root_free_mb": 1380,
+    "shm_free_mb": 812,
+    "mem_available_mb": 3998
   },
-  "sheet": "judging/q3/sheets/scorpion-2520397b-sheet.jpg",
+  "sheet": "judging/q3/sheets/scorpion-e7707164-sheet.jpg",
   "top_three_gaps": [
-    "In 03-scorpion-side-rough, the foreground pincer palm micro-pitting and obsidian depth look dramatically sharper, while the nearest lower-right foreground curve of the palm still has a couple of slightly oversized soft dark blotches; refining the coarsest pit-cluster scale on the close-up palm UV will make extreme close-ups look razor-sharp.",
-    "In 01-scorpion-ref-rough and 04-scorpion-ref-film, the raised inner pincer teeth and dark outer tarsus claws read crisp against the floor, while a hairline warm torchlight specular glint along the inner serrated cutting edge of the left claw would accentuate its menacing silhouette.",
-    "In 02-scorpion-fwd-rough, the front pair of chelicerae pincers beneath the ocular tubercle catch clean gold highlights, while a subtle dark chitinous crease shadow separating the two chelicerae from the overhanging carapace brow would sharpen the creature's face read."
+    "In 01-scorpion-ref-rough and 04-scorpion-ref-film, the deepened metasoma tail-ring sulci, warm-gold carina rims, and aculeus stinger catchlight look awesome, while the undersides of both massive raised pincer palms read slightly dark silhouette against the wall torches; a touch of warm sandstone bounce reflection on the lower palm bellies would give them even richer 3D volume.",
+    "In 02-scorpion-fwd-rough, the tapered distal leg tarsi plant cleanly on the flagstone paving, while slightly darker contact-shadow pools right under each front tarsus tip will anchor the creature's weight even more firmly on the sunlit-warm flagstones.",
+    "In 03-scorpion-side-rough, the obsidian dorsal tergite plates and warm seam dust look razor-sharp, while the narrow intersegmental membrane bands between tergites could show a faint translucent dark-amber sheen in grazing torchlight."
   ]
 }
