@@ -87,9 +87,9 @@ function buildSculptedCliffGeometry(
 }
 
 /**
- * Builds a sharp-faceted, cleaved angular sandstone boulder with flat fracture
- * planes and subtle sedimentary strata steps (unshared per-triangle vertices so
- * flat normals stay razor-sharp after merging into `mergeIndexedGeometries`).
+ * Builds a naturally weathered, smoothly shaded stratified sandstone boulder
+ * with eroded cleavage planes, sedimentary bedding ribs, and welded smooth
+ * vertex normals (eliminating low-poly triangular facets in s13a and s13b).
  */
 function buildAngularBoulderGeometry(
   sx: number,
@@ -97,55 +97,60 @@ function buildAngularBoulderGeometry(
   sz: number,
   seed: number,
 ): THREE.BufferGeometry {
-  // Coarse dodecahedron base gives bold, planar broken-sandstone facets (low tri count)
-  const base = new THREE.DodecahedronGeometry(0.60, 0);
+  // Subdivided icosahedron base gives organic weathered-sandstone curvature without sharp poly facets
+  const base = new THREE.IcosahedronGeometry(0.60, 2);
   const pos = base.attributes.position as THREE.BufferAttribute;
   const rand = mulberry32(seed);
 
-  // 5 cleavage planes (including a tilted fractured top slab) keeping full envelope over seated rocks
+  // 5 weathered cleavage planes (softly beveled rather than knife-cut)
   const planes: Array<{ nx: number; ny: number; nz: number; d: number }> = [
     {
-      nx: (rand() - 0.5) * 0.40,
+      nx: (rand() - 0.5) * 0.36,
       ny: 0.92,
-      nz: (rand() - 0.5) * 0.40,
-      d: 0.36 + rand() * 0.08,
+      nz: (rand() - 0.5) * 0.36,
+      d: 0.37 + rand() * 0.08,
     },
   ];
   for (let p = 0; p < 4; p++) {
     const theta = (p * Math.PI * 0.5) + (rand() - 0.5) * 0.7;
-    const ny = 0.08 + rand() * 0.55;
+    const ny = 0.08 + rand() * 0.52;
     const r = Math.sqrt(Math.max(0.01, 1 - ny * ny));
     planes.push({
       nx: Math.cos(theta) * r,
       ny,
       nz: Math.sin(theta) * r,
-      d: 0.35 + rand() * 0.10,
+      d: 0.36 + rand() * 0.10,
     });
   }
 
   const phaseA = rand() * Math.PI * 2;
   const phaseB = rand() * Math.PI * 2;
+  const phaseC = rand() * Math.PI * 2;
 
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
     let y = pos.getY(i);
     let z = pos.getZ(i);
 
-    // Cleave against fracture planes for sharp chiseled sandstone edges
+    // Softly erode against fracture planes so boulder keeps realistic sandstone planes without harsh poly creases
     for (const pl of planes) {
       const proj = x * pl.nx + y * pl.ny + z * pl.nz;
       if (proj > pl.d) {
-        const excess = proj - pl.d;
+        const excess = (proj - pl.d) * 0.74;
         x -= pl.nx * excess;
         y -= pl.ny * excess;
         z -= pl.nz * excess;
       }
     }
 
-    // Subtle sedimentary bedding step without rounding edges
-    const strataStep = Math.sin(y * 10.0 + phaseA) * 0.035 + Math.cos(x * 5.0 - z * 5.0 + phaseB) * 0.025;
+    // Organic sedimentary bedding ribs + wind-carved sandstone relief
+    const strataStep =
+      Math.sin(y * 11.0 + phaseA) * 0.042 +
+      Math.cos(x * 5.5 - z * 5.0 + phaseB) * 0.036 +
+      Math.sin((x + z) * 8.5 + y * 4.0 + phaseC) * 0.022;
     x *= 1 + strataStep;
     z *= 1 + strataStep;
+    y += Math.sin(x * 6.0 + z * 5.5 + phaseC) * 0.018;
 
     // Flatten underside so boulder seats solidly into the sand
     if (y < -0.26) y = -0.26 + (y + 0.26) * 0.15;
@@ -153,26 +158,77 @@ function buildAngularBoulderGeometry(
     pos.setXYZ(i, x * sx, y * sy, z * sz);
   }
 
-  // Convert to unshared-vertex indexed geometry so every facet keeps a crisp flat normal
-  const flat = base.toNonIndexed();
-  base.dispose();
-  flat.computeVertexNormals();
-  const count = flat.attributes.position.count;
-  const indices = new Uint32Array(count);
-  for (let i = 0; i < count; i++) indices[i] = i;
-  flat.setIndex(new THREE.BufferAttribute(indices, 1));
-  // Broad horizontal sedimentary strata UV projection
-  const fPos = flat.attributes.position as THREE.BufferAttribute;
-  const uvs = new Float32Array(count * 2);
-  for (let i = 0; i < count; i++) {
-    const px = fPos.getX(i);
-    const py = fPos.getY(i);
-    const pz = fPos.getZ(i);
+  // Weld vertices by quantized position to compute smooth, facet-free sandstone normals
+  const vertCount = pos.count;
+  const keyToBucket = new Map<string, number>();
+  const vertBucket = new Int32Array(vertCount);
+  const nxAcc: number[] = [];
+  const nyAcc: number[] = [];
+  const nzAcc: number[] = [];
+
+  for (let i = 0; i < vertCount; i++) {
+    const key = `${Math.round(pos.getX(i) * 1000)},${Math.round(pos.getY(i) * 1000)},${Math.round(pos.getZ(i) * 1000)}`;
+    let b = keyToBucket.get(key);
+    if (b === undefined) {
+      b = nxAcc.length;
+      keyToBucket.set(key, b);
+      nxAcc.push(0);
+      nyAcc.push(0);
+      nzAcc.push(0);
+    }
+    vertBucket[i] = b;
+  }
+
+  const index = base.getIndex();
+  const triCount = index ? Math.floor(index.count / 3) : Math.floor(vertCount / 3);
+  const v0 = new THREE.Vector3();
+  const v1 = new THREE.Vector3();
+  const v2 = new THREE.Vector3();
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+  const fn = new THREE.Vector3();
+
+  for (let t = 0; t < triCount; t++) {
+    const i0 = index ? index.getX(t * 3) : t * 3;
+    const i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+    const i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+    v0.fromBufferAttribute(pos, i0);
+    v1.fromBufferAttribute(pos, i1);
+    v2.fromBufferAttribute(pos, i2);
+    e1.subVectors(v1, v0);
+    e2.subVectors(v2, v0);
+    fn.crossVectors(e1, e2);
+    for (const idx of [i0, i1, i2]) {
+      const b = vertBucket[idx];
+      nxAcc[b] += fn.x;
+      nyAcc[b] += fn.y;
+      nzAcc[b] += fn.z;
+    }
+  }
+
+  const normals = new Float32Array(vertCount * 3);
+  const uvs = new Float32Array(vertCount * 2);
+  for (let i = 0; i < vertCount; i++) {
+    const b = vertBucket[i];
+    const len = Math.hypot(nxAcc[b], nyAcc[b], nzAcc[b]) || 1;
+    normals[i * 3] = nxAcc[b] / len;
+    normals[i * 3 + 1] = nyAcc[b] / len;
+    normals[i * 3 + 2] = nzAcc[b] / len;
+    const px = pos.getX(i);
+    const py = pos.getY(i);
+    const pz = pos.getZ(i);
     uvs[i * 2] = (px + pz) * 0.45;
     uvs[i * 2 + 1] = py * 0.52;
   }
-  flat.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  return flat;
+
+  base.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  base.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  if (!base.getIndex()) {
+    const indices = new Uint32Array(vertCount);
+    for (let i = 0; i < vertCount; i++) indices[i] = i;
+    base.setIndex(new THREE.BufferAttribute(indices, 1));
+  }
+  return base;
 }
 
 /** Deterministic 2D tileable value noise helper for crisp procedural sandstone. */
