@@ -100,10 +100,12 @@ const PLUME_FRAGMENT = /* glsl */ `
     // The fire leans and curls wildly as it rises, varying per instance down the trough
     float curl = ((vnoise(q * 0.95 + vec2(0.0, vPhase)) - 0.5) * 0.68 + vLeanDir) * y;
     float uC = (vUv.x + curl) * uTongues;
-    // Wilder per-card height variation: tall surging tongues alternating with lower flickering troughs (1D crest noise)
-    float c1 = vnoise1(uC * 1.15 + vPhase * 1.7, floor(t * 0.55));
-    float c2 = vnoise1(uC * 2.75 - vPhase * 0.9, floor(t * 0.96));
-    float crest = (0.20 + 0.76 * (c1 * 0.62 + c2 * 0.38)) * vInstHeight;
+    // Wilder per-card height variation: tall surging tongues separated by deep clefts (1D crest noise)
+    float c1 = vnoise1(uC * 1.25 + vPhase * 1.7, floor(t * 0.55));
+    float c2 = vnoise1(uC * 3.15 - vPhase * 0.9, floor(t * 0.96));
+    float tl = clamp(c1 * 0.54 + c2 * 0.46, 0.0, 1.0);
+    float tongueLobe = tl * (0.45 + 0.55 * tl);
+    float crest = (0.09 + 0.88 * tongueLobe) * vInstHeight;
 
     // Early-out above the actual flame crest: skip body fbm on empty upper air pixels
     float maxBody = side * crest - y;
@@ -113,18 +115,19 @@ const PLUME_FRAGMENT = /* glsl */ `
       return;
     }
 
-    float n1 = fbm2(vec2(uC * 1.7 + vPhase, y * 2.6 - t * 1.9));
-    float body = maxBody + (n1 - 0.45) * 0.50;
-    float alpha = smoothstep(-0.02, 0.26, body) * smoothstep(0.0, 0.06, y) * side;
+    float n1 = fbm2(vec2(uC * 1.85 + vPhase, y * 2.8 - t * 1.9));
+    float rib = smoothstep(0.22, 0.76, n1);
+    float body = maxBody + (n1 - 0.46) * 0.56;
+    float alpha = smoothstep(0.0, 0.22, body) * smoothstep(0.0, 0.05, y) * side * (0.64 + 0.36 * rib);
 
     float totalAlpha = max(alpha * uOpacity, spark * 0.55);
     if (totalAlpha < 0.004) discard;
-    // Hot incandescent oil-line core transitioning cleanly to golden body and amber-orange licking tips
-    float baseHeat = (1.0 - smoothstep(0.08, 0.48, y)) * smoothstep(0.04, 0.28, body) * 0.42;
-    float heat = clamp(body * 2.05 + baseHeat + (n1 - 0.45) * 0.28, 0.0, 1.0);
-    vec3 col = mix(uColorTip, uColorMid, smoothstep(0.0, 0.38, heat));
-    col = mix(col, uColorCore, smoothstep(0.42, 0.92, heat));
-    col = mix(col, vec3(1.0, 0.78, 0.32), clamp(spark * 1.5, 0.0, 1.0));
+    // Hot orange-yellow tongue spines transitioning cleanly to deep orange body and ember-vermilion tips
+    float baseHeat = (1.0 - smoothstep(0.06, 0.38, y)) * smoothstep(0.05, 0.26, body) * rib * 0.38;
+    float heat = clamp(body * 1.88 + baseHeat + (rib - 0.42) * 0.34, 0.0, 1.0);
+    vec3 col = mix(uColorTip, uColorMid, smoothstep(0.0, 0.40, heat));
+    col = mix(col, uColorCore, smoothstep(0.38, 0.88, heat));
+    col = mix(col, vec3(1.0, 0.72, 0.24), clamp(spark * 1.5, 0.0, 1.0));
     gl_FragColor = vec4(col, totalAlpha);
   }
 `;

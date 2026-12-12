@@ -608,23 +608,23 @@ float pillarsWallSootPlume(vec3 wp) {
     depthWrite: false,
   });
 
-  // Soft fire plumes (no cone): luminous gold-amber core inside a rich orange-vermilion outer body, both drawn by the plume shader
+  // Soft fire plumes (no cone): hot orange-yellow core with distinct licking tongues inside a rich amber-vermilion outer body
   const flameCore = createPlumeMaterial({
     name: 'pillars_flame_core',
-    core: 0xfff3c4,
-    mid: 0xff9a24,
-    tip: 0xe64608,
-    opacity: 0.48,
-    tongues: 3.2,
+    core: 0xffd248,
+    mid: 0xff8214,
+    tip: 0xd43204,
+    opacity: 0.39,
+    tongues: 4.4,
   });
 
   const flameOuter = createPlumeMaterial({
     name: 'pillars_flame_outer',
-    core: 0xff9c28,
-    mid: 0xdc4408,
-    tip: 0x7c1602,
-    opacity: 0.42,
-    tongues: 4.2,
+    core: 0xff8418,
+    mid: 0xd03806,
+    tip: 0x6c1201,
+    opacity: 0.33,
+    tongues: 5.2,
   });
 
   // Light in dusty air: airy feathered upper rim near ceiling oculus, natural falloff along length, subtle god-ray striations
