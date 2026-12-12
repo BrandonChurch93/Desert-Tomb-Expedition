@@ -142,7 +142,9 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   },
   // quality3 trial 1: King 5 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
   // quality3 trial 24: cool tarnished electrum patina opposite left_4's warm copper-gold
-  right_4: { exposure: 0.24, enamelSaturation: 1.55, enamelGain: 0.75, enamelRoughnessCap: 0.35, contrast: 1.45, blueLift: 0.7, saturation: 1.38, metalTint: [0.84, 1.08, 1.3] },
+  // quality3 trial 52: lift crushed Bay 4 reverse-view shadows on King 5 (face, beaded collar, rosette robe)
+  // while keeping torch-facing rim below the knee ceiling and preserving luminous turquoise enamel
+  right_4: { exposure: 0.48, enamelSaturation: 1.48, enamelGain: 1.02, enamelRoughnessCap: 0.36, contrast: 1.16, blueLift: 0.7, saturation: 1.28, metalTint: [0.96, 1.04, 1.12] },
   // quality3 trial 18: far-bay King 5 (left_6, unlit bay 6) sits in shadow without bay-4's 4 lit torches;
   // lift its indirect dark-gold reflection (still zero emissive, zero new lights) so crown, face, collar, and wrap read as dark burnished gold in shadow.
   left_6: { exposure: 1.15, enamelSaturation: 1.35, enamelGain: 0.88, enamelRoughnessCap: 0.38, contrast: 0.86, blueLift: 0.7, saturation: 1.15, metalTint: [0.84, 1.08, 1.3] },
