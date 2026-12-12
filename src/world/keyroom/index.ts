@@ -759,7 +759,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         ? Math.max(0, 1 - Math.abs(vy - lintelY) / 0.16)
                         : 0;
                       const depthIn = Math.max(0, Math.min(1, (Math.abs(vz + 68) - 1.905) / 0.095));
-                      const revealShadow = Math.max(innerJamb, innerLintel) * (0.28 + 0.72 * depthIn) * 0.56;
+                      const revealShadow = Math.max(innerJamb, innerLintel) * (0.28 + 0.72 * depthIn) * (vz > -67.0 ? 0.66 : 0.56);
                       // Eliminate the crisp bright horizontal highlight line along the entry doorway lintel underside & soffit lip (reverse view)
                       const isEntryFrame = vz > -67.0;
                       const entryLintelBand = vz > -66.25 && Math.abs(vy - -1.3) < 0.045;
@@ -767,10 +767,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const lintelEdgeShadow = entryLintelBand && ny > 0.5 ? 0.58 : 0;
                       // Sculptural cornice lip shadow, bearing-seat seam, and subtle weathered tone variation on the entry & Key Room-side exit lintels/jambs
                       const isExitFrame = vz < -69.5 && vz >= -70.10;
-                      // Suppress the bright grazing 1px outer-side rim line where the entry doorframe jambs meet the rear wall (reverse view)
-                      const outerJambSideShadow = isEntryFrame && Math.abs(nx) > 0.45 && Math.abs(vx - entryX) > 0.68
-                        ? 0.68
-                        : 0;
+                      // Suppress the bright grazing 1px outer-side rim alias line where the entry doorframe jambs meet the rear wall (reverse view)
+                      const isOuterJambSide = isEntryFrame && Math.abs(nx) > 0.45 && Math.abs(vx - entryX) > 0.68;
+                      const outerJambSideShadow = isOuterJambSide ? 0.88 : 0;
                       const wallSeatShadow = isEntryFrame
                         ? Math.max(0, 1 - Math.abs(vz - -66.0) / 0.06) * 0.40
                         : isExitFrame
@@ -830,24 +829,26 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         ? 1.0
                         : isLintelUnderside
                           ? 0.05
-                          : Math.max(
-                              0.20,
-                              Math.min(
-                                isEntryFrame ? 1.68 : 1.08,
-                                (1.0 - floorProx * 0.58)
-                                  * (1.0 - ceilProx * 0.26)
-                                  * (1.0 - revealShadow)
-                                  * (1.0 - lintelEdgeShadow)
-                                  * (1.0 - outerJambSideShadow)
-                                  * (1.0 - exitInnerFace)
-                                  * (1.0 - wallSeatShadow)
-                                  * (1.0 - lintelCorniceShadow)
-                                  * (1.0 - lintelBearingSeam)
-                                  * (1.0 - jambCourse)
-                                  * stoneWeather
-                                  * entryGrazingLift,
-                              ),
-                            );
+                          : isOuterJambSide
+                            ? 0.07
+                            : Math.max(
+                                0.20,
+                                Math.min(
+                                  isEntryFrame ? 1.68 : 1.08,
+                                  (1.0 - floorProx * (isEntryFrame ? 0.42 : 0.58))
+                                    * (1.0 - ceilProx * 0.26)
+                                    * (1.0 - revealShadow)
+                                    * (1.0 - lintelEdgeShadow)
+                                    * (1.0 - outerJambSideShadow)
+                                    * (1.0 - exitInnerFace)
+                                    * (1.0 - wallSeatShadow)
+                                    * (1.0 - lintelCorniceShadow)
+                                    * (1.0 - lintelBearingSeam)
+                                    * (1.0 - jambCourse)
+                                    * stoneWeather
+                                    * entryGrazingLift,
+                                ),
+                              );
                       const r0 = origCol ? origCol.getX(i) : 1;
                       const g0 = origCol ? origCol.getY(i) : 1;
                       const b0 = origCol ? origCol.getZ(i) : 1;
