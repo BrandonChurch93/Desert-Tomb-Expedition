@@ -724,21 +724,21 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     [2.25, 2.58, -80.4, 0.92, 0.70],
   ];
   for (const [bx, by, bz, bw, bh] of breachGlowSpecs) {
-    // Soft horizontal breach-mouth dust halo just beneath the broken ceiling rim
+    // Soft horizontal sunlit breach-mouth halo just beneath the broken ceiling rim
     pushQuad(
       bx, by, bz,
-      bw, 0, 0,
-      0, 0, bw * 0.95,
-      [1.0, 0.82, 0.50],
-      [1.0, 0.82, 0.50],
+      bw * 1.08, 0, 0,
+      0, 0, bw * 1.02,
+      [1.0, 0.93, 0.72],
+      [1.0, 0.90, 0.66],
     );
-    // Vertical warm dust-lit shaft bloom catching the torchlight just under the breach
+    // Vertical sunlit ivory-gold shaft bloom pouring straight down from the breach
     pushQuad(
-      bx, by - bh * 0.45, bz,
-      bw * 0.85, 0, 0.08,
-      0, bh, 0,
-      [0.72, 0.52, 0.28],
-      [1.0, 0.86, 0.56],
+      bx, by - bh * 0.48, bz,
+      bw * 0.88, 0, 0.08,
+      0, bh * 1.15, 0,
+      [0.82, 0.62, 0.34],
+      [1.0, 0.95, 0.76],
     );
   }
 
@@ -853,43 +853,68 @@ function createCeilingVaultRemnantTexture(): THREE.CanvasTexture | null {
     }
   }
 
-  // Fractured ceiling breach openings with broken ochre-sandstone rims & warm dust-lit void cores
+  // Fractured ceiling breach openings with sunlit desert-sky breakthroughs,
+  // dark torn-plaster undercuts, pale broken-sandstone bevels & radial bloom
   const drawBreach = (cx: number, cy: number, rx: number, ry: number): void => {
-    ctx.fillStyle = 'rgba(176, 128, 72, 0.72)';
+    const maxR = Math.max(rx, ry);
+    // Outer warm sunlight bloom spilling onto the surrounding starry indigo vault
+    const outerBloom = ctx.createRadialGradient(cx, cy, maxR * 0.45, cx, cy, maxR * 1.65);
+    outerBloom.addColorStop(0, 'rgba(255, 224, 152, 0.52)');
+    outerBloom.addColorStop(0.55, 'rgba(232, 168, 86, 0.24)');
+    outerBloom.addColorStop(1, 'rgba(232, 168, 86, 0)');
+    ctx.fillStyle = outerBloom;
     ctx.beginPath();
-    const pts = 11;
-    for (let i = 0; i < pts; i++) {
-      const a = (i / pts) * Math.PI * 2;
-      const jag = 0.84 + ((i * 37 + Math.round(cx)) % 7) * 0.055;
-      const px = cx + Math.cos(a) * rx * jag;
-      const py = cy + Math.sin(a) * ry * jag;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
+    ctx.arc(cx, cy, maxR * 1.65, 0, Math.PI * 2);
     ctx.fill();
 
-    const vg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(rx, ry) * 0.88);
-    vg.addColorStop(0, 'rgba(255, 224, 160, 0.82)');
-    vg.addColorStop(0.55, 'rgba(196, 138, 68, 0.52)');
-    vg.addColorStop(1, 'rgba(48, 34, 20, 0)');
+    const traceJagged = (scale: number): void => {
+      ctx.beginPath();
+      const pts = 13;
+      for (let i = 0; i < pts; i++) {
+        const a = (i / pts) * Math.PI * 2;
+        const jag = 0.78 + ((i * 37 + Math.round(cx)) % 7) * 0.068;
+        const px = cx + Math.cos(a) * rx * scale * jag;
+        const py = cy + Math.sin(a) * ry * scale * jag;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    };
+
+    // Crisp dark torn-plaster shadow undercut rim
+    ctx.fillStyle = 'rgba(22, 15, 10, 0.88)';
+    traceJagged(1.12);
+    ctx.fill();
+
+    // Fractured pale-sandstone masonry bevel catching direct desert sunlight
+    ctx.fillStyle = 'rgba(228, 192, 138, 0.96)';
+    traceJagged(0.96);
+    ctx.fill();
+
+    // Luminous sunlit ivory-gold desert-sky breakthrough core
+    const vg = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.82);
+    vg.addColorStop(0, 'rgba(255, 252, 236, 1.0)');
+    vg.addColorStop(0.45, 'rgba(255, 232, 168, 0.98)');
+    vg.addColorStop(0.82, 'rgba(232, 174, 88, 0.84)');
+    vg.addColorStop(1, 'rgba(186, 128, 62, 0.25)');
     ctx.fillStyle = vg;
-    ctx.beginPath();
-    ctx.arc(cx, cy, Math.max(rx, ry) * 0.88, 0, Math.PI * 2);
+    traceJagged(0.82);
     ctx.fill();
   };
-  drawBreach(42, 86, 18, 22);
-  drawBreach(88, 182, 16, 20);
+  drawBreach(42, 86, 19, 23);
+  drawBreach(88, 182, 17, 21);
 
   // Branching ceiling stress cracks radiating from the breaches
-  ctx.strokeStyle = 'rgba(22, 16, 12, 0.62)';
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = 'rgba(18, 12, 8, 0.78)';
+  ctx.lineWidth = 1.9;
   ctx.lineCap = 'round';
   const cracks: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = [
     [[42, 86], [24, 58], [8, 42]],
     [[42, 86], [64, 108], [86, 122]],
+    [[42, 86], [56, 54], [74, 34]],
     [[88, 182], [108, 156], [122, 140]],
     [[88, 182], [68, 214], [54, 240]],
+    [[88, 182], [60, 168], [38, 152]],
   ];
   for (const seg of cracks) {
     ctx.beginPath();
