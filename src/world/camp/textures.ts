@@ -737,13 +737,13 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
 
       const grain = tiledNoise2D(seed, hSand ^ 0x913a, u, v, 48);
       const gritSpot = tiledNoise2D(seed, hSand ^ 0x4b77, u, v, 24);
-      const pebbleFleck = gritSpot > 0.89 ? (gritSpot - 0.89) / 0.11 : 0;
+      const pebbleFleck = gritSpot > 0.87 ? (gritSpot - 0.87) / 0.13 : 0;
 
-      // S01 palette: dusty warm apricot-beige sand trough -> sun-baked desert tan -> soft wind-swept cream crest
-      const crest = fineRidge * 0.56 + broadRidge * 0.44;
-      const r = 213 + crest * 18 + crestHighlight * 14 - leeShadow * 8 + (grain - 0.5) * 12 - pebbleFleck * 48;
-      const g = 179 + crest * 17 + crestHighlight * 12 - leeShadow * 9 + (grain - 0.5) * 11 - pebbleFleck * 40;
-      const b = 152 + crest * 15 + crestHighlight * 10 - leeShadow * 9 + (grain - 0.5) * 9 - pebbleFleck * 30;
+      // S01 palette: dusty warm apricot-beige sand trough -> sun-baked desert tan -> crisp sunlit wind-ripple crest
+      const crest = fineRidge * 0.58 + broadRidge * 0.42;
+      const r = 211 + crest * 20 + crestHighlight * 19 - leeShadow * 15 + (grain - 0.5) * 16 - pebbleFleck * 52;
+      const g = 177 + crest * 18 + crestHighlight * 16 - leeShadow * 16 + (grain - 0.5) * 14 - pebbleFleck * 44;
+      const b = 150 + crest * 16 + crestHighlight * 13 - leeShadow * 15 + (grain - 0.5) * 12 - pebbleFleck * 34;
       out[0] = r;
       out[1] = g;
       out[2] = b;
@@ -752,11 +752,11 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
         roughness: Math.max(0.72, Math.min(0.98, 0.95 - crestHighlight * 0.18 - fineRidge * 0.04 + pebbleFleck * 0.04)),
         height: Math.max(
           0.02,
-          Math.min(0.98, 0.24 + fineRidge * 0.34 + broadRidge * 0.22 + crestHighlight * 0.04 + (grain - 0.5) * 0.06),
+          Math.min(0.98, 0.22 + fineRidge * 0.38 + broadRidge * 0.22 + crestHighlight * 0.05 + (grain - 0.5) * 0.08),
         ),
       };
     },
-    2.5,
+    3.1,
   );
 
   // 1b. Projected sunset cast-shadow + contact AO map for camp apron

@@ -40,7 +40,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_sand_ground',
     map: atlas.sandGround.map,
     normalMap: atlas.sandGround.normalMap ?? null,
-    normalScale: new THREE.Vector2(0.92, 0.92),
+    normalScale: new THREE.Vector2(1.06, 1.06),
     roughness: 0.94,
     metalness: 0.0,
     vertexColors: true,
