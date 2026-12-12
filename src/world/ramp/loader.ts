@@ -210,8 +210,8 @@ export const RAMP_DAY_SHAFT = {
   source: [1.82, 3.38, -5.65] as readonly [number, number, number],
   target: [-0.05, -0.96, -7.85] as readonly [number, number, number],
   sheets: 3,
-  opacity: 0.195,
-  color: 0xffdc9e,
+  opacity: 0.165,
+  color: 0xffd284,
 } as const;
 
 /** How bright a shaft's sheet is at (u across, v along, both 0..1): organic crepuscular ray bands with longitudinal dusty-air turbulence, gone at both ends. */
@@ -221,27 +221,27 @@ export function rampShaftProfile(u: number, v: number): number {
   // Soften the topmost outer edge where the beam leaves the upper-right ceiling slot
   const topSoft = 1.0 - Math.min(1, vc / 0.28);
   const topSoft2 = topSoft * topSoft;
-  const edge = Math.sin(Math.PI * uc) ** (0.85 + 0.85 * topSoft2);
+  const edge = Math.sin(Math.PI * uc) ** (0.95 + 0.85 * topSoft2);
   // Subtle organic band fanning and gentle wobble along the shaft so ribbons never read as ruler-parallel stripes
-  const wSpread = 1.0 + 0.34 * vc;
+  const wSpread = 1.0 + 0.28 * vc;
   const drift = 0.016 * Math.sin(vc * 5.8 + 0.7) + 0.010 * Math.cos(vc * 10.4 - 1.1);
   const g = (c: number, w: number, sway: number) =>
     Math.exp(-(((uc - (c + drift * sway)) / (w * wSpread)) ** 2));
   const bands =
-    0.58 * g(0.21, 0.060, 0.8) +
-    0.88 * g(0.36, 0.056, -0.7) +
-    1.0 * g(0.51, 0.066, 0.5) +
-    0.92 * g(0.67, 0.058, -0.9) +
-    0.76 * g(0.81, 0.052, 0.6);
+    0.52 * g(0.21, 0.044, 0.8) +
+    0.88 * g(0.36, 0.042, -0.7) +
+    1.0 * g(0.51, 0.048, 0.5) +
+    0.92 * g(0.67, 0.043, -0.9) +
+    0.72 * g(0.81, 0.039, 0.6);
   // Multi-octave longitudinal dusty-air density turbulence (soft clouding pockets along the descending sunbeam)
   const turb =
     0.84 +
     0.11 * Math.sin(vc * 11.2 + uc * 7.5 + 0.4) +
     0.07 * Math.cos(vc * 18.7 - uc * 13.4 + 1.3) +
     0.05 * Math.sin(vc * 29.5 + uc * 21.0 - 0.8);
-  const baseBloom = 0.07 + 0.08 * topSoft2;
-  const rays = Math.min(1.0, (baseBloom + (1.0 - baseBloom) * Math.min(1.0, bands)) * turb);
-  const topIntensity = 1.0 - 0.38 * vc ** 0.85;
+  const baseBloom = 0.025 + 0.05 * topSoft2;
+  const rays = Math.min(1.0, (baseBloom + (1.0 - baseBloom) * Math.min(1.0, bands) ** 1.15) * turb);
+  const topIntensity = 1.0 - 0.36 * vc ** 0.85;
   const rise = Math.max(0, Math.min(1, vc / 0.19));
   const fall = Math.max(0, Math.min(1, (1 - vc) / 0.24));
   const riseSm = rise * rise * (3 - 2 * rise);
@@ -301,8 +301,8 @@ function createRampDayShafts(): {
     side.set(1, 0, 0).applyAxisAngle(axis, t * 0.10).normalize();
     const a = src.clone().addScaledVector(side, t * 0.02);
     const b = tgt.clone().addScaledVector(side, t * 0.05);
-    const wa = 0.34;
-    const wb = 1.02;
+    const wa = 0.32;
+    const wb = 0.88;
     const base = positions.length / 3;
     for (const [p, w, v] of [
       [a, -wa, 0],
