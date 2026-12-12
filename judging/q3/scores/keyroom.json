@@ -1,36 +1,38 @@
 {
-  "unit": "keyroom",
+  "unit": "Key Room",
   "branch": "quality3/keyroom",
-  "commit": "aa3fd60de2f30ed4bdabd50a9e175898010f3d98",
-  "shortCommit": "aa3fd60d",
-  "rejudgeNumber": 107,
-  "timestamp": "2026-12-11 03:08 PM MST",
-  "score": 9.7,
-  "previousScore": 9.6,
-  "previousCommit": "fa038f5a",
-  "delta": 0.1,
-  "gateStatus": "PASS",
-  "baselineCommit": "242c116b",
-  "frameTime": {
-    "keyroom.test": {
-      "protocol": "3-leg 30-draw A/B/A",
-      "baseA1_ms": 2013.1,
-      "trialB_ms": 1978.3,
-      "baseA2_ms": 2005.6,
-      "baseMean_ms": 2009.35,
-      "baseSpreadPct": 0.37,
-      "deltaPct": -1.55,
-      "drawCalls": 177,
-      "baseDrawCalls": 170,
-      "triangles": 1119686,
-      "baseTriangles": 1119186,
-      "pass": true
-    }
+  "commit": "2f410c32da7e0ff62f2c791bed7ca555cf3507cb",
+  "rejudge": 119,
+  "score": 9.9,
+  "verdict": "PASS",
+  "previous_score": 9.7,
+  "previous_commit": "aa3fd60d",
+  "frame_time": {
+    "baseline": "242c116b",
+    "protocol": "5-leg A/B/A/B/A 30 draws/leg",
+    "view": "keyroom.test",
+    "base_legs_ms": [2016.2, 2039.1, 2006.3],
+    "base_mean_ms": 2020.53,
+    "base_spread_pct": 1.62,
+    "trial_legs_ms": [1996.7, 2026.4],
+    "trial_mean_ms": 2011.55,
+    "delta_pct": -0.44,
+    "base_draw_calls": 170,
+    "base_tris": 1119186,
+    "trial_draw_calls": 177,
+    "trial_tris": 1119734
   },
-  "sheetPath": "judging/q3/sheets/keyroom-aa3fd60d-sheet.jpg",
-  "topThreeGaps": [
-    "Left-wall gear alcove (01/04) sits in dim flat shadow; a subtle warm grazing rim-catch along the gear teeth and chain links would give the trap mechanism richer mechanical depth.",
-    "Reverse-view (03-keyroom-back-rough) closest foreground ceiling spikes read very dark against the warm lintel, and the small metal lever bracket below the left torch looks slightly flat/unshadowed on the wall.",
-    "Closer forward view (02-keyroom-fwd-rough) hero bronze key could catch slightly crisper warm specular glints on its raised bow/teeth with a whisper of dust contact under the shaft."
+  "full_suite": {
+    "files_passed": 104,
+    "files_total": 104,
+    "tests_passed": 687,
+    "tests_total": 687,
+    "status": "PASS"
+  },
+  "sheet": "judging/q3/sheets/keyroom-2f410c32-sheet.jpg",
+  "top_gaps": [
+    "Reverse-view doorway lintel horizontal thin bright edge line (03-keyroom-back-rough, just above the warm doorway top frame) — softening that crisp seam against the stone wall would make the reverse frame spotless.",
+    "Center pedestal stone vertical front face (01-keyroom-ref-rough / 04-keyroom-ref-film) reads slightly uniform warm mottled tan; subtle carved corner bevel wear and deeper floor-contact AO around the pedestal base would heighten monumentality.",
+    "Far exit doorway recessed stone slab surface (01-keyroom-ref-rough / 02-keyroom-fwd-rough) could take a whisper of warm torchlight rim catch along its carved concentric seal rings to deepen relief."
   ]
 }
