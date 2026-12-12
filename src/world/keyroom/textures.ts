@@ -480,14 +480,17 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       const n1 = fbmTiled(seed, hOil, u, v, 5);
       const n2 = fbmTiled(seed, hOil ^ 0x5c3a, u, v, 11);
       // Irregular radial distance warped by noise so edges feather organically into stone pores
-      const dist = Math.hypot(dx * 1.08, dy * 1.02) + (n1 - 0.5) * 0.58 + (n2 - 0.5) * 0.24;
-      const body = Math.max(0, Math.min(1, (0.86 - dist) / 0.42));
-      const splatter = Math.max(0, (n2 - 0.66) * 2.4) * Math.max(0, 1 - Math.hypot(dx, dy) * 0.92);
-      const alpha = Math.min(0.88, Math.pow(body, 1.35) * 0.84 + splatter * 0.45);
+      const dist = Math.hypot(dx * 1.04, dy * 0.98) + (n1 - 0.5) * 0.62 + (n2 - 0.5) * 0.28;
+      const body = Math.max(0, Math.min(1, (0.90 - dist) / 0.36));
+      const corePool = Math.max(0, Math.min(1, (0.58 - dist) / 0.26));
+      const splatter = Math.max(0, (n2 - 0.62) * 2.8) * Math.max(0, 1 - Math.hypot(dx, dy) * 0.88);
+      const alpha = Math.min(0.97, Math.pow(body, 1.2) * 0.92 + corePool * 0.08 + splatter * 0.58);
       const idx = (y * oilSize + x) * 4;
-      oilBytes[idx] = clampByte(24 + n2 * 18);
-      oilBytes[idx + 1] = clampByte(19 + n2 * 14);
-      oilBytes[idx + 2] = clampByte(15 + n2 * 10);
+      // Pitch-black viscous machine oil with subtle wet meniscus tonal variation
+      const sheen = corePool * 4 + n2 * 7;
+      oilBytes[idx] = clampByte(5 + sheen);
+      oilBytes[idx + 1] = clampByte(4 + sheen * 0.88);
+      oilBytes[idx + 2] = clampByte(4 + sheen * 0.78);
       oilBytes[idx + 3] = clampByte(alpha * 255);
     }
   }

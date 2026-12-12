@@ -168,13 +168,16 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const blackGrease = new THREE.MeshStandardMaterial({
     name: 'keyroom_black_grease',
     map: atlas.oilStain,
+    bumpMap: atlas.oilStain,
+    bumpScale: 0.012,
     color: 0xffffff,
     transparent: true,
     depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -1,
-    roughness: 0.22,
-    metalness: 0.06,
+    roughness: 0.07,
+    metalness: 0.16,
+    envMapIntensity: 2.8,
   });
 
   const torchWood = new THREE.MeshStandardMaterial({
