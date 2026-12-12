@@ -568,7 +568,10 @@ float bDeckNoise(vec2 p) {
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
   if (bPortalArrisGlint > 0.001) {
-    totalEmissiveRadiance += vec3(0.22, 0.145, 0.036) * bPortalArrisGlint * (1.0 - bPortalAO * 0.65);
+    totalEmissiveRadiance += vec3(0.24, 0.160, 0.040) * bPortalArrisGlint * (1.0 - bPortalAO * 0.68);
+  }
+  if (bSunCrownHighlight > 0.001) {
+    totalEmissiveRadiance += vec3(0.24, 0.175, 0.056) * bSunCrownHighlight * (1.0 - bPortalAO * 0.75);
   }`,
       )
       .replace(
@@ -576,13 +579,17 @@ float bDeckNoise(vec2 p) {
         `#include <aomap_fragment>
   float bCombinedGoldAO = max(bPortalAO, bPillarAO * 0.62);
   if (bCombinedGoldAO > 0.001) {
-    float bGoldIndirect = mix(1.0, 0.26, bCombinedGoldAO);
+    float bGoldIndirect = mix(1.0, 0.20, bCombinedGoldAO);
     reflectedLight.indirectDiffuse *= bGoldIndirect;
     reflectedLight.indirectSpecular *= bGoldIndirect;
+    if (bPortalAO > 0.001) {
+      reflectedLight.directDiffuse *= mix(1.0, 0.40, bPortalAO);
+      reflectedLight.directSpecular *= mix(1.0, 0.52, bPortalAO);
+    }
   }`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v16';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v17';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
