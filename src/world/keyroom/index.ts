@@ -750,19 +750,32 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const entryLintelBand = vz > -66.25 && Math.abs(vy - -1.3) < 0.045;
                       const isLintelUnderside = entryLintelBand && ny < -0.5;
                       const lintelEdgeShadow = entryLintelBand && ny > 0.5 ? 0.58 : 0;
-                      // Sculptural cornice lip shadow, bearing-seat seam, and subtle weathered tone variation on the entry lintel & jambs
+                      // Sculptural cornice lip shadow, bearing-seat seam, and subtle weathered tone variation on the entry & Key Room-side exit lintels/jambs
+                      const isExitFrame = vz < -69.5 && vz >= -70.10;
                       const wallSeatShadow = isEntryFrame
                         ? Math.max(0, 1 - Math.abs(vz - -66.0) / 0.05) * 0.30
-                        : 0;
+                        : isExitFrame
+                          ? Math.max(0, 1 - Math.abs(vz - -70.0) / 0.055) * 0.28
+                          : 0;
                       const lintelCorniceShadow = isEntryFrame && vy > -1.04
                         ? Math.min(1, (vy + 1.04) / 0.16) * 0.24
-                        : 0;
+                        : isExitFrame && vy > -1.24
+                          ? Math.min(1, (vy + 1.24) / 0.16) * 0.22
+                          : 0;
                       const lintelBearingSeam = isEntryFrame && Math.abs(vy - -1.30) < 0.08 && Math.abs(vx - entryX) > 0.54
                         ? (1 - Math.abs(vy - -1.30) / 0.08) * 0.28
+                        : isExitFrame && Math.abs(vy - -1.50) < 0.075 && Math.abs(vx - exitX) > 0.44
+                          ? (1 - Math.abs(vy - -1.50) / 0.075) * 0.34
+                          : 0;
+                      // Subtle horizontal ashlar course joints on Key Room-side exit jambs (vy < -1.52) so the frame reads as stacked carved monolith blocks
+                      const exitJambCourse = isExitFrame && vy < -1.52 && Math.abs(vx - exitX) > 0.46
+                        ? Math.exp(-Math.pow(((((vy + 3.40) % 0.46) + 0.46) % 0.46) - 0.02, 2) / 0.00055) * 0.24
                         : 0;
                       const stoneWeather = isEntryFrame
                         ? 0.96 + 0.12 * Math.sin(vx * 3.7 + vy * 2.3) * Math.cos(vx * 1.9 - vy * 4.1)
-                        : 1.0;
+                        : isExitFrame
+                          ? 0.94 + 0.11 * Math.sin(vx * 4.3 + vy * 2.9) * Math.cos(vx * 2.1 - vy * 3.7)
+                          : 1.0;
                       // Warm grazing torchlight lift on Key Room-facing entry lintel & jamb faces (+x side closer to torch_right_wall) so the carved monolith reads as desert limestone matching the ashlar wall
                       const entryTorchProx = isEntryFrame
                         ? Math.max(0, Math.min(1, (vx + 1.1) / 2.2))
@@ -777,7 +790,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                           : Math.max(
                               0.20,
                               Math.min(
-                                isEntryFrame ? 1.68 : 1.0,
+                                isEntryFrame ? 1.68 : 1.08,
                                 (1.0 - floorProx * 0.58)
                                   * (1.0 - ceilProx * 0.26)
                                   * (1.0 - revealShadow)
@@ -785,6 +798,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                                   * (1.0 - wallSeatShadow)
                                   * (1.0 - lintelCorniceShadow)
                                   * (1.0 - lintelBearingSeam)
+                                  * (1.0 - exitJambCourse)
                                   * stoneWeather
                                   * entryGrazingLift,
                               ),
