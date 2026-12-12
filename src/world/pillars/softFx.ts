@@ -50,25 +50,29 @@ const PLUME_FRAGMENT = /* glsl */ `
   float vnoise1(float x, float yConst) {
     float i = floor(x);
     float f = fract(x);
-    float u = f * f * (3.0 - 2.0 * f);
+    float u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
     return mix(hash(vec2(i, yConst)), hash(vec2(i + 1.0, yConst)), u);
   }
   float vnoise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
+    vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
     return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
   }
-  float fbm2(vec2 p) {
-    float s = 0.56 * vnoise(p);
-    s += 0.34 * vnoise(p * 2.25 + vec2(17.3, 9.1));
+  float fbm3(vec2 p) {
+    const mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+    float s = 0.54 * vnoise(p);
+    vec2 p2 = rot * p * 2.18 + vec2(17.3, 9.1);
+    s += 0.31 * vnoise(p2);
+    vec2 p3 = rot * p2 * 2.12 + vec2(5.7, 13.4);
+    s += 0.15 * vnoise(p3);
     return s;
   }
 
   void main() {
     float x = (vUv.x - 0.5) * 2.0;
     float y = vUv.y;
-    float side = 1.0 - smoothstep(0.45, 1.0, abs(x));
+    float side = 1.0 - smoothstep(0.32, 0.98, abs(x));
     if (side < 0.01 || y < 0.004 || y > 0.97) discard;
     float t = uTime * 1.35;
 
@@ -115,16 +119,19 @@ const PLUME_FRAGMENT = /* glsl */ `
       return;
     }
 
-    float n1 = fbm2(vec2(uC * 1.85 + vPhase, y * 2.8 - t * 1.9));
-    float rib = smoothstep(0.22, 0.76, n1);
-    float body = maxBody + (n1 - 0.46) * 0.56;
-    float alpha = smoothstep(0.0, 0.22, body) * smoothstep(0.0, 0.05, y) * side * (0.64 + 0.36 * rib);
+    float n1 = fbm3(vec2(uC * 2.05 + vPhase, y * 3.15 - t * 1.9));
+    float rib = smoothstep(0.24, 0.78, n1);
+    float body = maxBody + (n1 - 0.48) * 0.54;
+    // Soft feathered flame silhouette & wispy tip dissipation (no hard stair-stepped edges at close range)
+    float edgeFeather = smoothstep(-0.02, 0.30, body);
+    float tipSoft = 1.0 - smoothstep(0.58, 0.96, y) * 0.42;
+    float alpha = (edgeFeather * (0.42 + 0.58 * edgeFeather)) * smoothstep(0.0, 0.075, y) * side * tipSoft * (0.62 + 0.38 * rib);
 
     float totalAlpha = max(alpha * uOpacity, spark * 0.55);
     if (totalAlpha < 0.004) discard;
     // Hot orange-yellow tongue spines transitioning cleanly to deep orange body and ember-vermilion tips
-    float baseHeat = (1.0 - smoothstep(0.06, 0.38, y)) * smoothstep(0.05, 0.26, body) * rib * 0.38;
-    float heat = clamp(body * 1.88 + baseHeat + (rib - 0.42) * 0.34, 0.0, 1.0);
+    float baseHeat = (1.0 - smoothstep(0.06, 0.38, y)) * smoothstep(0.05, 0.28, body) * rib * 0.36;
+    float heat = clamp(body * 1.84 + baseHeat + (rib - 0.44) * 0.32, 0.0, 1.0);
     vec3 col = mix(uColorTip, uColorMid, smoothstep(0.0, 0.40, heat));
     col = mix(col, uColorCore, smoothstep(0.38, 0.88, heat));
     col = mix(col, vec3(1.0, 0.72, 0.24), clamp(spark * 1.5, 0.0, 1.0));
