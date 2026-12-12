@@ -350,7 +350,7 @@ float sandEdgeFbm(vec2 p) {
 function applySouthDoorArchitrave(material: THREE.MeshStandardMaterial): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r2`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r3`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
@@ -358,9 +358,9 @@ function applySouthDoorArchitrave(material: THREE.MeshStandardMaterial): void {
         '#include <common>',
         `#include <common>
 varying vec3 vArchPos;
-varying vec3 vArchNormal;
-varying vec3 vArchAxisX;
-varying vec3 vArchAxisY;`,
+flat varying vec3 vArchNormal;
+flat varying vec3 vArchAxisX;
+flat varying vec3 vArchAxisY;`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -380,9 +380,9 @@ vArchAxisY = normalize(normalMatrix * vec3(0.0, 1.0, 0.0));
         '#include <common>',
         `#include <common>
 varying vec3 vArchPos;
-varying vec3 vArchNormal;
-varying vec3 vArchAxisX;
-varying vec3 vArchAxisY;
+flat varying vec3 vArchNormal;
+flat varying vec3 vArchAxisX;
+flat varying vec3 vArchAxisY;
 float archBand(float a, float b, float x) {
   return smoothstep(a - 0.004, a + 0.004, x) - smoothstep(b - 0.004, b + 0.004, x);
 }
@@ -421,15 +421,9 @@ float archStone = 0.0;
 {
   vec3 ap = vArchPos;
   float ax = abs(ap.x);
-  // Take only screen-space derivatives before the branch so textureGrad is valid inside the gated stone/glyph paths
-  // and the rest of the 8.8 x 6.5 m south wall pays zero extra map reads.
-  vec3 dApX = dFdx(ap);
-  vec3 dApY = dFdy(ap);
-  vec2 dMapX = dFdx(vMapUv);
-  vec2 dMapY = dFdy(vMapUv);
-  float archTone = 1.0;
-  float archGlyph = 0.0;
   if (ax < 1.0 && ap.y < 4.25) {
+    float archTone = 1.0;
+    float archGlyph = 0.0;
     if (vArchNormal.z > 0.5) {
       if (ap.z > 0.04) {
         // the hood's face: its lowest 0.165 m (the tile's stripes) is the lintel; over it the painted panel
@@ -468,28 +462,26 @@ float archStone = 0.0;
       archStone = 1.0;
       archTone = mix(0.36, 0.78, smoothstep(-0.32, 0.0, ap.z));
     }
-  }
-  if (archStone > 0.5) {
-    // limestone, toned to sit with the hall's plinths and column shafts under this wall's stronger light; grained
-    // and cracked by the tile's own dado plaster (same map), read only inside the stone branch via textureGrad
-    vec2 grainUv = vec2((ap.x + ap.z) / 3.5 + 0.37, 0.775 + mod(ap.y, 1.1) / 5.5);
-    vec2 dGrainX = vec2((dApX.x + dApX.z) / 3.5, dApX.y / 5.5);
-    vec2 dGrainY = vec2((dApY.x + dApY.z) / 3.5, dApY.y / 5.5);
-    vec3 grainRgb = textureGrad(map, grainUv, dGrainX, dGrainY).rgb;
-    float grain = dot(grainRgb, vec3(0.3, 0.5, 0.2)) / 0.036;
-    vec3 stone = vec3(0.094, 0.069, 0.041) * (0.45 + 0.55 * clamp(grain, 0.4, 1.7));
-    if (archGlyph > 0.0) {
-      // the jamb's column of signs is cut into the stone: darker in the cut, shade under its upper edge, light on
-      // its lower one, a trace of the gilding left in it
-      vec3 above = textureGrad(map, vMapUv + vec2(0.0, -0.003), dMapX, dMapY).rgb;
-      float cut = smoothstep(0.0, 0.2, diffuseColor.r - diffuseColor.b) * archGlyph;
-      float cutAbove = smoothstep(0.0, 0.2, above.r - above.b) * archGlyph;
-      archTone *= 1.0 - 0.50 * cut - 0.35 * max(cut - cutAbove, 0.0) + 0.30 * max(cutAbove - cut, 0.0);
-      stone = mix(stone, diffuseColor.rgb * 0.5, 0.10 * cut);
+    if (archStone > 0.5) {
+      // limestone, toned to sit with the hall's plinths and column shafts under this wall's stronger light; grained
+      // and cracked by the tile's own dado plaster (same map), read via textureLod inside the stone branch (zero dFdx/dFdy)
+      vec2 grainUv = vec2((ap.x + ap.z) / 3.5 + 0.37, 0.775 + mod(ap.y, 1.1) / 5.5);
+      vec3 grainRgb = textureLod(map, grainUv, 1.0).rgb;
+      float grain = dot(grainRgb, vec3(0.3, 0.5, 0.2)) / 0.036;
+      vec3 stone = vec3(0.094, 0.069, 0.041) * (0.45 + 0.55 * clamp(grain, 0.4, 1.7));
+      if (archGlyph > 0.0) {
+        // the jamb's column of signs is cut into the stone: darker in the cut, shade under its upper edge, light on
+        // its lower one, a trace of the gilding left in it
+        vec3 above = textureLod(map, vMapUv + vec2(0.0, -0.003), 1.0).rgb;
+        float cut = smoothstep(0.0, 0.2, diffuseColor.r - diffuseColor.b) * archGlyph;
+        float cutAbove = smoothstep(0.0, 0.2, above.r - above.b) * archGlyph;
+        archTone *= 1.0 - 0.50 * cut - 0.35 * max(cut - cutAbove, 0.0) + 0.30 * max(cutAbove - cut, 0.0);
+        stone = mix(stone, diffuseColor.rgb * 0.5, 0.10 * cut);
+      }
+      diffuseColor.rgb = stone * archTone;
+    } else {
+      diffuseColor.rgb *= archTone;
     }
-    diffuseColor.rgb = stone * archTone;
-  } else {
-    diffuseColor.rgb *= archTone;
   }
 }`,
       )
