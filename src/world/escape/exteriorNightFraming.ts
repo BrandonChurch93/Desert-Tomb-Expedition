@@ -967,7 +967,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v5';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v6';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -994,11 +994,16 @@ varying float vMrCliffMask;`,
   // Deep nocturnal umber-slate sandstone in shadowed flanks transitioning to cool moonlit indigo-silver on upward facets
   float moonShift = smoothstep(0.18, 0.85, wn.y);
   vec3 tint = mix(vec3(0.58, 0.54, 0.58), vec3(0.62, 0.72, 0.90), moonShift * (0.64 + 0.24 * lowRockMask));
-  float baseCrease = smoothstep(-1.22, -0.82, wp.y);
+  float baseCrease = smoothstep(-1.22, -0.78, wp.y);
   // Deepen foreground bottom-left rock & flanking silhouettes so the lit camp & Milky Way pop (SR4 13b)
-  float fgRockDepth = mix(0.84, 0.64, lowRockMask);
-  vMrTint = mix(vec3(0.68, 0.70, 0.78), tint, 0.48 + 0.52 * lowRockMask) * mix(0.42, 1.0, baseCrease) * fgRockDepth;
-  vMrSandDust = (1.0 - smoothstep(-1.20, -1.00, wp.y)) * smoothstep(-0.15, 0.55, wn.y) * lowRockMask * 0.38;
+  float fgRockDepth = mix(0.84, 0.66, lowRockMask);
+  vMrTint = mix(vec3(0.68, 0.70, 0.78), tint, 0.48 + 0.52 * lowRockMask) * mix(0.56, 1.0, baseCrease) * fgRockDepth;
+  // Subtle wind-blown moonlit sand drift settling into the foreground left rock shelf crevice
+  // and boulder bases without washing out the dark textured sandstone cobbles (SR4 13b)
+  float driftWave = 0.72 + 0.28 * sin(wp.x * 2.1 + wp.z * 1.7);
+  float baseSand = (1.0 - smoothstep(-1.20, -1.02, wp.y)) * smoothstep(0.05, 0.65, wn.y) * lowRockMask * 0.26 * driftWave;
+  float shelfSand = smoothstep(-0.92, -0.62, wp.y) * (1.0 - smoothstep(-0.55, -0.25, wp.y)) * smoothstep(0.32, 0.84, wn.y) * lowRockMask * 0.28 * driftWave;
+  vMrSandDust = clamp(baseSand + shelfSand, 0.0, 0.42);
 
   // Hoist smooth geometric bounce/rim/sky-fill lighting to vertex shader (200x fewer ALU ops on software renderer)
   float coolNdotL = clamp(dot(wn, vec3(0.7618, 0.3408, -0.5513)) * 0.72 + 0.28, 0.0, 1.0);
@@ -1030,7 +1035,7 @@ varying float vMrCliffMask;`,
   vec3 sandstoneWarmth = vec3(0.06, 0.035, 0.018) * sideFace * lowRockMask;
 
   vMrEmisScale = coolBounce + skyFactor * 0.65 + chippedCatch + warmBounce + sandstoneWarmth;
-  vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim;
+  vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim + vec3(0.018, 0.022, 0.032) * shelfSand;
 }`,
       );
     shader.fragmentShader = shader.fragmentShader
@@ -1049,7 +1054,7 @@ varying float vMrCliffMask;`,
         `#include <map_fragment>
 {
   float strata = 1.0 + sin(vMrStrataArg) * 0.12 * vMrCliffMask;
-  diffuseColor.rgb = mix(diffuseColor.rgb * vMrTint * strata, vec3(0.18, 0.21, 0.26), vMrSandDust);
+  diffuseColor.rgb = mix(diffuseColor.rgb * vMrTint * strata, vec3(0.22, 0.25, 0.31), vMrSandDust);
 }`,
       )
       .replace(
