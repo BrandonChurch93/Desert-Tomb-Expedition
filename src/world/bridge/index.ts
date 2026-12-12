@@ -528,12 +528,15 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         float colCoord = wallCoord.x * 1.15 + mod(rowIdx, 2.0) * 0.47;
                         float colIdx = floor(colCoord);
                         float blockRand = bkHash21(vec2(colIdx, rowIdx));
-                        float blockTone = 0.78 + blockRand * 0.34;
+                        float blockHueRand = bkHash21(vec2(colIdx + 19.3, rowIdx + 7.1));
+                        float sideWallMask = smoothstep(2.15, 2.55, abs(vBridgeWorldPos.x));
+                        float upperMidMask = sideWallMask * smoothstep(-2.85, -1.35, vBridgeWorldPos.y);
+                        // Stronger weathered block-to-block tonal variation on upper side ashlar walls (Re-Judge 179 Gap 1)
+                        float blockTone = mix(0.78 + blockRand * 0.34, 0.60 + blockRand * 0.68, upperMidMask);
                         float macroPatch = bkNoise2(wallCoord * 0.42) * 0.58 + bkNoise2(wallCoord * 1.18) * 0.42;
                         float fineDust = bkNoise2(wallCoord * 3.85);
                         float grimeStreak = bkNoise2(vec2(wallCoord.x * 2.1, wallCoord.y * 0.28));
                         // Side-wall ashlar block wear, spalled corners, dusty mortar ledges & brazier soot (only on side walls)
-                        float sideWallMask = smoothstep(2.15, 2.55, abs(vBridgeWorldPos.x));
                         float edgeWear = 0.0;
                         float pitWear = 0.0;
                         float ledgeDust = 0.0;
@@ -546,8 +549,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         if (sideWallMask > 0.001) {
                           // Deepen the baked ashlar texture's own mortar seams & lift stone arris faces without introducing a second grid
                           float bakedLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-                          texMortarDeep = (1.0 - smoothstep(0.16, 0.40, bakedLuma)) * sideWallMask;
-                          texArrisLift = smoothstep(0.46, 0.72, bakedLuma) * sideWallMask * (0.55 + 0.45 * macroPatch);
+                          texMortarDeep = (1.0 - smoothstep(0.14, 0.44, bakedLuma)) * sideWallMask;
+                          texArrisLift = smoothstep(0.45, 0.72, bakedLuma) * sideWallMask * (0.50 + 0.50 * macroPatch);
                           // Architectural corner AO where side walls meet the south entry jamb (z ~ -54.8) & far portal wall (z ~ -64.8)
                           float southCorner = smoothstep(-56.2, -54.7, vBridgeWorldPos.z);
                           float northCorner = 1.0 - smoothstep(-64.85, -63.45, vBridgeWorldPos.z);
@@ -611,14 +614,16 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                             brinkDust = (1.0 - brinkSpall) * bkNoise2(vBridgeWorldPos.xz * 12.0 + vec2(2.3, 5.1)) * brinkMask;
                           }
                         }
-                        float weather = blockTone * (0.68 + macroPatch * 0.52) * (0.82 + grimeStreak * 0.28) * (0.88 + fineDust * 0.24) * upperSoot * lowerDamp * (1.0 - brinkSpall * 0.42) * (1.0 - edgeWear * 0.38 - pitWear * 0.22);
-                        // Dusty cool-buff to pale-limestone shift (matches S06 weathered desert ashlar away from fire pockets)
-                        vec3 stoneTint = mix(vec3(0.70, 0.85, 1.10), vec3(0.91, 0.96, 1.04), blockRand * 0.65 + macroPatch * 0.35);
+                        float weather = blockTone * (0.68 + macroPatch * 0.52) * (0.82 + grimeStreak * 0.28) * (0.88 + fineDust * 0.24) * upperSoot * lowerDamp * (1.0 - brinkSpall * 0.42) * (1.0 - edgeWear * (0.38 + 0.14 * upperMidMask) - pitWear * (0.22 + 0.16 * upperMidMask));
+                        // Dusty cool-buff to pale-limestone shift with per-block weathered mineral variation on upper side walls
+                        vec3 stoneTint = mix(vec3(0.68, 0.84, 1.12), vec3(0.94, 0.96, 1.02), blockRand * 0.65 + macroPatch * 0.35);
+                        vec3 blockMineralTint = mix(vec3(0.84, 0.90, 1.02), vec3(1.12, 1.03, 0.90), blockHueRand);
+                        stoneTint *= mix(vec3(1.0), blockMineralTint, upperMidMask * 0.72);
                         float dustDesat = clamp(0.68 + 0.18 * fineDust + 0.22 * brinkDust + 0.16 * ledgeDust, 0.0, 0.95);
                         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(0.96, 1.00, 1.07), dustDesat);
                         diffuseColor.rgb *= stoneTint * weather;
                         // Sharpen baked side-wall ashlar mortar seams & stone arris relief + corner junction AO
-                        diffuseColor.rgb *= (1.0 - texMortarDeep * 0.46) * (1.0 + texArrisLift * 0.20) * (1.0 - sideCornerAO);
+                        diffuseColor.rgb *= (1.0 - texMortarDeep * (0.50 + 0.18 * upperMidMask)) * (1.0 + texArrisLift * (0.20 + 0.08 * upperMidMask)) * (1.0 - sideCornerAO);
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.38, 0.34, 0.31), clamp(brazierSoot * 0.72 + gutterSoot * 0.42, 0.0, 0.78));
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.30, 0.27, 0.25), corniceStreak * 0.58);
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.22, 0.19, 0.17), clamp(farBrazierSoot * 0.88, 0.0, 0.88));
@@ -747,8 +752,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           vec3 mistCol = mix(vec3(0.010, 0.006, 0.004), vec3(0.003, 0.004, 0.008), coolShift);
                           totalEmissiveRadiance += mistCol * mistDepth * mistWisp * chasmInterior * (0.60 + 0.40 * farFireWarmth);
                         }
-                        // Smooth radially graded brazier firelight bloom climbing the far wall & flanking side walls (softens blocky patches into graded firelight)
-                        vec3 smoothStone = mix(diffuseColor.rgb, vec3(0.52, 0.42, 0.30), 0.52);
+                        // Smooth radially graded brazier firelight bloom climbing the far wall & flanking side walls
+                        // Preserve mortar groove depth & block-to-block weathered variation on the flanking ashlar walls (Re-Judge 179 Gap 1)
+                        vec3 farStone = mix(diffuseColor.rgb, vec3(0.46, 0.37, 0.27), 0.24) * (1.0 - texMortarDeep * 0.56);
                         {
                           vec3 dFar = vec3(abs(vBridgeWorldPos.x) - 2.15, (vBridgeWorldPos.y + 1.95) * 0.76, (vBridgeWorldPos.z + 64.10) * 0.68);
                           float farDist2 = dot(dFar, dFar);
@@ -757,7 +763,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float farUpPlume = smoothstep(-3.55, -2.25, vBridgeWorldPos.y) * (1.0 - smoothstep(0.55, 3.15, vBridgeWorldPos.y));
                           float farGrad = (farCore * 0.68 + farHalo * 0.38) * farUpPlume * (1.0 - farBrazierSoot * 0.38);
                           vec3 farFireCol = mix(vec3(0.36, 0.155, 0.036), vec3(0.60, 0.29, 0.072), farCore);
-                          totalEmissiveRadiance += smoothStone * farFireCol * farGrad;
+                          totalEmissiveRadiance += farStone * farFireCol * farGrad;
                         }
                         // Warm golden-amber brazier bounce across the far threshold stone slab between the twin fire bowls & painted columns (S06)
                         if (vBridgeWorldPos.z < -63.32 && vBridgeWorldPos.z > -65.15 && abs(vBridgeWorldPos.y + 3.52) < 0.22) {
@@ -789,7 +795,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v27_reverse_wall';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v28_ashlar_variation';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
