@@ -425,16 +425,22 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 float _urLift = clamp((vTExtra.z - 9.40) * 0.45, 0.0, 1.0) * clamp((vTExtra.w + 40.50) * 0.40, 0.0, 1.0);
                 outgoingLight += (vec3(0.115, 0.072, 0.030) * _chestRim + vec3(0.038, 0.028, 0.018) * _urLift) * (0.76 + 0.72 * clamp(luma * 26.0, 0.0, 1.0)) * onOuterWall;
               }
-              // Faded matte Egyptian lapis-blue pigment strictly inside the carved grooves of the left-wall scorpion relief (SR2 05)
+              // Chalky faded Egyptian mineral-lapis pigment in grooves + flaking lower-panel wash on left-wall scorpion relief (SR2 05)
               if (vTExtra.w < -41.9 && vTExtra.z > 8.02 && vTExtra.z < 8.54) {
                 float _wy = -3.50 + vTMasks.w * 2.60;
                 vec2 _lp = (vec2(vTExtra.z, _wy) - vec2(8.28, -2.30)) / vec2(0.24, 0.40);
                 float _lMask = 1.0 - clamp((dot(_lp, _lp) - 0.35) * 1.55, 0.0, 1.0);
                 if (_lMask > 0.01) {
                   float _inGroove = clamp((0.036 - luma) * 55.0, 0.0, 1.0);
-                  float _pigment = _lMask * _inGroove;
-                  vec3 _lapis = vec3(luma * 0.24, luma * 0.72, luma * 1.95);
-                  outgoingLight = mix(outgoingLight, _lapis, _pigment * 0.92);
+                  // Flaky dusty cerulean wash concentrated around lower body & tail as in SR2 05
+                  vec2 _wp = (vec2(vTExtra.z, _wy) - vec2(8.27, -2.43)) / vec2(0.16, 0.23);
+                  float _wMask = (1.0 - clamp(dot(_wp, _wp), 0.0, 1.0));
+                  float _flake = 0.68 + 0.32 * abs(fract((vTExtra.z * 19.3 + _wy * 13.7)) * 2.0 - 1.0);
+                  float _wash = _wMask * _wMask * _flake * (1.0 - _inGroove) * 0.42;
+                  vec3 _grooveLapis = vec3(luma * 0.46 + 0.006, luma * 0.88 + 0.014, luma * 1.46 + 0.024);
+                  vec3 _washLapis = vec3(luma * 0.56 + 0.008, luma * 0.94 + 0.015, luma * 1.44 + 0.025);
+                  outgoingLight = mix(outgoingLight, _grooveLapis, _lMask * _inGroove * 0.82);
+                  outgoingLight = mix(outgoingLight, _washLapis, _wash);
                 }
               }
             }
