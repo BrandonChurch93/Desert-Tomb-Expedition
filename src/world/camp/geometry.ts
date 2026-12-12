@@ -1553,61 +1553,86 @@ export function buildExpeditionTentGeometry(
     geometry: new THREE.CylinderGeometry(0.016, 0.020, 0.66, 6),
     matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.08, 0))),
   });
-  // Sculpted D-grip handle at top of shovel shaft (crossbar + 2 side arms)
+  // Smooth curved D-grip handle at top of shovel shaft (wooden crossbar + curved yoke + neck ferrule)
   woodParts.push({
-    geometry: new THREE.CylinderGeometry(0.012, 0.012, 0.115, 6),
-    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.49, 0, 0, 0, Math.PI / 2))),
+    geometry: new THREE.CylinderGeometry(0.012, 0.012, 0.108, 6),
+    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.495, 0, 0, 0, Math.PI / 2))),
   });
-  for (const armX of [-0.050, 0.050]) {
-    woodParts.push({
-      geometry: new THREE.CylinderGeometry(0.010, 0.012, 0.095, 5),
-      matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(armX, 0.44, 0, 0, 0, armX > 0 ? 0.22 : -0.22))),
+  woodParts.push({
+    geometry: new THREE.TorusGeometry(0.052, 0.011, 5, 10, Math.PI),
+    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.488, 0, 0, 0, Math.PI))),
+  });
+  ironParts.push({
+    geometry: new THREE.CylinderGeometry(0.019, 0.020, 0.032, 6),
+    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.415, 0))),
+  });
+  // Forged steel socket ferrule + tapered strap + rolled foot-tread lip + pointed scooped spade blade
+  ironParts.push({
+    geometry: new THREE.CylinderGeometry(0.023, 0.029, 0.125, 7),
+    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, -0.245, 0.008))),
+  });
+  // Rolled top foot-tread shoulders on left & right of the socket
+  for (const sgn of [-1, 1]) {
+    ironParts.push({
+      geometry: new THREE.CylinderGeometry(0.008, 0.009, 0.088, 5),
+      matrix: toWorld(
+        new THREE.Matrix4().multiplyMatrices(
+          shovelLocal,
+          makeTransform(sgn * 0.064, -0.238, 0.014, 0, 0, Math.PI / 2 - sgn * 0.08),
+        ),
+      ),
     });
   }
-  // Steel socket ferrule + slightly curved tapered spade blade resting on sand
-  ironParts.push({
-    geometry: new THREE.CylinderGeometry(0.024, 0.028, 0.11, 6),
-    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, -0.25, 0.008))),
-  });
-  const bladeGeo = new THREE.BoxGeometry(0.22, 0.30, 0.014, 8, 8, 1);
+  const bladeGeo = new THREE.BoxGeometry(0.23, 0.31, 0.012, 10, 10, 1);
   const bp = bladeGeo.attributes.position as THREE.BufferAttribute;
   const bColors = new Float32Array(bp.count * 3);
   for (let i = 0; i < bp.count; i++) {
     const bx = bp.getX(i);
     const by = bp.getY(i);
-    // Taper blade smoothly toward rounded digging tip (by < 0) and give slight scoop dish
-    const tipTaper = by < 0 ? 1.0 - Math.pow(-by / 0.15, 1.8) * 0.42 : 1.0;
-    bp.setX(i, bx * tipTaper);
-    bp.setZ(i, bp.getZ(i) + (bx * bx) * 1.1);
+    const absX = Math.abs(bx) / 0.115; // 0 at center spine, 1 at outer edge
+    // Heart/spade silhouette: slight shoulder rounding at top, smooth V-rounded digging point at bottom
+    const topShoulder = by > 0.11 ? 1.0 - Math.pow((by - 0.11) / 0.045, 2) * 0.12 : 1.0;
+    const tipTaper = by < -0.01 ? 1.0 - Math.pow((-by - 0.01) / 0.145, 1.55) * 0.78 : topShoulder;
+    const sx = bx * tipTaper;
+    // Slight downward point extension along centerline so the tip reads as a forged spade point
+    const pointDrop = by < -0.04 ? -(1 - absX * absX) * smoothstep(-0.04, -0.155, by) * 0.024 : 0;
+    const sy = by + pointDrop;
+    // Concave scoop dish + central forged reinforcing spine tapering down from socket
+    const scoopZ = (sx * sx) * 1.65;
+    const spineMask = Math.exp(-absX * absX * 14.0) * smoothstep(-0.08, 0.13, by);
+    const spineZ = spineMask * 0.015;
+    bp.setXYZ(i, sx, sy, bp.getZ(i) + scoopZ + spineZ);
 
-    // Sunlit weathered brushed-steel spade with subtle dried sand-dust streaks & scoured steel digging bevel (S01)
+    // Sunlit weathered brushed-steel spade with forged spine highlight, dried sand-dust streaks & bright scoured bevel
     const lowerBand = smoothstep(0.10, -0.06, by);
     const streakWave = Math.sin(bx * 54.0 + by * 11.0) * 0.6 + Math.cos(bx * 27.0 - by * 16.0) * 0.4;
-    const clayMask = Math.min(1, lowerBand * smoothstep(-0.20, 0.60, streakWave) * 0.55);
-    const mudMask = Math.min(1, smoothstep(0.06, -0.04, by) * smoothstep(0.15, -0.55, streakWave) * 0.45);
-    const edgeWear = smoothstep(-0.105, -0.145, by);
-    // Bright sunlit brushed steel upper blade -> light dusty sand streaks -> gleaming scoured steel digging edge
-    const baseR = 1.46;
-    const baseG = 1.49;
-    const baseB = 1.55;
+    const clayMask = Math.min(1, lowerBand * smoothstep(-0.20, 0.60, streakWave) * 0.52);
+    const mudMask = Math.min(1, smoothstep(0.06, -0.04, by) * smoothstep(0.15, -0.55, streakWave) * 0.48);
+    const edgeWear = smoothstep(-0.095, -0.145, by);
+    // Socket collar AO darkening near top center + bright spine ridge catchlight
+    const collarAo = 1.0 - Math.exp(-absX * absX * 6.0) * smoothstep(0.06, 0.15, by) * 0.28;
+    const spineLift = 1.0 + spineMask * 0.22;
+    const baseR = 1.44;
+    const baseG = 1.47;
+    const baseB = 1.54;
     const clayR = 1.88;
-    const clayG = 1.66;
-    const clayB = 1.28;
-    const mudR = 0.88;
-    const mudG = 0.80;
-    const mudB = 0.68;
-    const wearR = 2.18;
-    const wearG = 2.18;
-    const wearB = 2.22;
+    const clayG = 1.65;
+    const clayB = 1.26;
+    const mudR = 0.84;
+    const mudG = 0.76;
+    const mudB = 0.64;
+    const wearR = 2.24;
+    const wearG = 2.24;
+    const wearB = 2.28;
     let cr = baseR * (1 - mudMask) + mudR * mudMask;
     let cg = baseG * (1 - mudMask) + mudG * mudMask;
     let cb = baseB * (1 - mudMask) + mudB * mudMask;
     cr = cr * (1 - clayMask) + clayR * clayMask;
     cg = cg * (1 - clayMask) + clayG * clayMask;
     cb = cb * (1 - clayMask) + clayB * clayMask;
-    cr = cr * (1 - edgeWear) + wearR * edgeWear;
-    cg = cg * (1 - edgeWear) + wearG * edgeWear;
-    cb = cb * (1 - edgeWear) + wearB * edgeWear;
+    cr = (cr * (1 - edgeWear) + wearR * edgeWear) * collarAo * spineLift;
+    cg = (cg * (1 - edgeWear) + wearG * edgeWear) * collarAo * spineLift;
+    cb = (cb * (1 - edgeWear) + wearB * edgeWear) * collarAo * spineLift;
     bColors[i * 3] = cr;
     bColors[i * 3 + 1] = cg;
     bColors[i * 3 + 2] = cb;
@@ -1616,7 +1641,7 @@ export function buildExpeditionTentGeometry(
   bladeGeo.computeVertexNormals();
   ironParts.push({
     geometry: bladeGeo,
-    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, -0.38, 0.022, 0.10, 0, 0))),
+    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, -0.385, 0.022, 0.10, 0, 0))),
   });
 
   // Small banded wooden barrel in tent mouth (camp.small-barrel-or-box-in-the-tent-mouth, 0.4 m tall)
