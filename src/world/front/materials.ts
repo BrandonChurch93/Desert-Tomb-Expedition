@@ -283,25 +283,25 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       : `  if (wz < 0.65 && abs(wx) < 0.82) {
     vec2 sd = vec2(wx, wy - 0.96);
     float sunDist = length(sd);
-    // Deep recessed inner hub ring & crisp undercut outer rim channel of the carved solar wheel
-    float innerGroove = smoothstep(0.058, 0.0, abs(sunDist - 0.145));
-    float outerGroove = smoothstep(0.072, 0.0, abs(sunDist - 0.378));
-    // Crisp raking-sun lower-right bezel cast shadow onto the stone door slab (matches cavetto cornice shadow depth)
-    float castDist = length(sd - vec2(0.036, -0.042));
-    float rimCastShadow = smoothstep(0.425, 0.382, castDist) * smoothstep(0.355, 0.388, sunDist) * 0.56;
-    float hubBowl = smoothstep(0.14, 0.045, sunDist) * 0.30;
+    // Crisp chiseled inner hub ring & clean undercut outer rim groove of the carved sandstone solar wheel (SR2 02)
+    float innerGroove = smoothstep(0.036, 0.0, abs(sunDist - 0.145));
+    float outerGroove = smoothstep(0.042, 0.0, abs(sunDist - 0.378));
+    // Soft directional lower-right bezel cast shadow onto the stone door slab (warm carved relief, not black outline)
+    float castDist = length(sd - vec2(0.026, -0.032));
+    float rimCastShadow = smoothstep(0.418, 0.382, castDist) * smoothstep(0.358, 0.388, sunDist) * 0.26;
+    float hubBowl = smoothstep(0.14, 0.045, sunDist) * 0.20;
     // 16 carved triangular radial sun-rays recessed between inner & outer rings
     float rayBand = smoothstep(0.15, 0.19, sunDist) * smoothstep(0.38, 0.34, sunDist);
     float ang = atan(sd.y, sd.x);
     float rayNotch = smoothstep(0.18, 0.86, cos(ang * 16.0)) * rayBand;
-    // Crisp sun-lit upper-left bevel catchlight vs deep lower-right carved undercut shadow
+    // Crisp sun-lit upper-left bevel catchlight vs warm lower-right carved undercut shadow
     float sunAlign = clamp((-sd.x * 0.65 + sd.y * 0.75) * 2.1, -1.0, 1.0);
-    float bevelLit = sunAlign * 0.24 * (innerGroove + outerGroove * 1.15);
-    float rimCrestLit = smoothstep(0.032, 0.0, abs(sunDist - 0.342)) * max(0.0, sunAlign) * 0.18;
+    float bevelLit = sunAlign * 0.28 * (innerGroove + outerGroove * 1.15);
+    float rimCrestLit = smoothstep(0.036, 0.0, abs(sunDist - 0.342)) * max(0.0, sunAlign) * 0.24;
     // Warm raking-sun highlight rim along the upper-right beveled ring + faint desert dust in lower spoke valleys
     float urBevel = clamp((sd.x * 0.72 + sd.y * 0.69) * 2.4, 0.0, 1.0) * smoothstep(0.036, 0.0, abs(sunDist - 0.348));
     float lowerSpokeDust = rayNotch * smoothstep(0.06, -0.32, sd.y);
-    float sunRelief = innerGroove * 0.66 + outerGroove * 0.76 + rimCastShadow + rayNotch * (0.52 - 0.18 * lowerSpokeDust) + hubBowl;
+    float sunRelief = innerGroove * 0.42 + outerGroove * 0.44 + rimCastShadow + rayNotch * (0.38 - 0.14 * lowerSpokeDust) + hubBowl;
     // Weathered ancient-gold inlay patina along the raised solar hub ring, central boss & raised sun-ray crests
     float hubBossGold = smoothstep(0.115, 0.055, sunDist);
     float ringCrestGold = smoothstep(0.034, 0.0, abs(sunDist - 0.335)) + smoothstep(0.028, 0.0, abs(sunDist - 0.182));
