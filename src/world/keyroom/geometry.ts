@@ -933,6 +933,26 @@ export function buildKeyroomGeometry(
     },
   ];
   const spikeGeo = mergeGeometryParts(spikeUnitParts);
+  // Bake vertical patina gradient: dark socketed bronze collar -> cool dusty verdigris shaft -> burnished bronze tip (S07)
+  {
+    const sPos = spikeGeo.attributes.position as THREE.BufferAttribute;
+    const sCol = new Float32Array(sPos.count * 3);
+    for (let i = 0; i < sPos.count; i++) {
+      const sy = sPos.getY(i); // 0 (collar top) down to -1.0 (tip)
+      const t = Math.max(0, Math.min(1, -sy));
+      const collarAO = Math.pow(Math.max(0, 1 - t / 0.14), 1.6) * 0.52;
+      const tipBlend = Math.pow(Math.max(0, (t - 0.58) / 0.42), 1.35);
+      // Aged oxidized bronze along upper/mid shaft, transitioning to neutral warm burnished bronze at the sharp point
+      const shade = 1.0 - collarAO;
+      const r = shade * (0.86 + tipBlend * 0.20);
+      const g = shade * (0.91 + tipBlend * 0.02);
+      const b = shade * (0.93 - tipBlend * 0.14);
+      sCol[i * 3] = r;
+      sCol[i * 3 + 1] = g;
+      sCol[i * 3 + 2] = b;
+    }
+    spikeGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
+  }
   const spikesInstanced = new THREE.InstancedMesh(
     spikeGeo,
     materials.spikeBronze,

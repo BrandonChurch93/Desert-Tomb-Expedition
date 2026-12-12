@@ -134,10 +134,11 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_spike_bronze',
     map: atlas.verdigrisBronze.map,
     roughnessMap: atlas.verdigrisBronze.roughnessMap,
-    color: 0x7cb08e,
-    roughness: 0.36,
-    metalness: 0.42,
-    envMapIntensity: 2.35,
+    color: 0x7a8a86,
+    roughness: 0.44,
+    metalness: 0.22,
+    envMapIntensity: 1.35,
+    vertexColors: true,
   });
 
   const keyBronze = new THREE.MeshStandardMaterial({
