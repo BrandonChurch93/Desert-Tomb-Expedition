@@ -429,8 +429,13 @@ export function makeScorpionChitin(
         float ridgeGlint = smoothstep(-0.22, 0.50, clawGrain);
         float clawCurve = smoothstep(-0.42, 0.72, nView.y * 0.78 + nView.x * 0.36);
         float clawEdgePop = clawKeel * 0.48 + clawTooth * 0.62 + clawTip * 0.66;
+        float clawMidBridge = smoothstep(0.95, 1.55, camDist) * (1.0 - smoothstep(1.95, 2.65, camDist));
         diffPart *= mix(vec3(1.0), vec3(0.84, 0.60, 0.36), clawFar * 0.84) * mix(vec3(1.0), vec3(1.06, 0.78, 0.46) * (0.46 + 0.48 * clawCurve) * (0.84 + 0.18 * ridgeGlint) * (1.0 - clawPit * 0.44), clawNear * 0.88) * (1.0 + clawKeel * 0.10 + clawTooth * 0.16 + clawTip * 0.12) * mix(1.0, 0.18, clawSocket);
         specPart *= (mix(1.0, mix(0.62, 1.38, ridgeGlint) * (0.36 + 1.15 * glossMask) * (1.0 - clawPit * 0.48) * (0.72 + 0.58 * clawCurve), clawNear * 0.90) + clawEdgePop) * mix(1.0, 0.14, clawSocket);
+        if (clawMidBridge > 0.001) {
+          diffPart *= mix(vec3(1.0), vec3(0.64, 0.44, 0.24), clawMidBridge);
+          specPart *= mix(1.0, 0.76, clawMidBridge);
+        }
         float specLumClaw = dot(specPart, vec3(0.2126, 0.7152, 0.0722));
         specPart = mix(specPart, vec3(specLumClaw) * mix(vec3(1.14, 0.88, 0.54), vec3(1.14, 0.86, 0.54), clawFar), clamp(clawNear * 0.76 + clawEdgePop * 0.35 + clawFar * 0.48, 0.0, 0.86));` : telson ? `
         // Wet obsidian-amber venom sheen + deep articulated stinger-base socket, sub-aculeus neck groove & lethal dark-obsidian needle tip
@@ -571,7 +576,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v32'
+    ? 'scorpion-claw-wear-v33'
     : telson
       ? 'scorpion-telson-venom-v8'
       : leg
