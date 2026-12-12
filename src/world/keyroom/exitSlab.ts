@@ -3,11 +3,11 @@ import * as THREE from 'three';
 // Exit panel art: deeply shadowed ancient carved sandstone monolith (matches S07).
 const FAR_DOOR = {
   baseLinear: [0.048, 0.038, 0.027] as readonly [number, number, number],
-  // 2x linear headroom so dark carved stone stays identically deep (base * 0.47) while torch-grazed ring lips catch warm light
-  faceLinear: [0.072, 0.056, 0.040] as readonly [number, number, number],
+  // ~4.4x linear headroom so dark carved stone stays identically deep (base * 0.225) while torch-grazed seal ring lips catch warm amber light
+  faceLinear: [0.150, 0.117, 0.083] as readonly [number, number, number],
   grooveShade: 0.80,
   jointShade: 0.90,
-  lipLift: 0.34,
+  lipLift: 0.36,
   wear: 0.38,
   streakShade: 0.34,
   footShade: 0.48,
@@ -113,15 +113,37 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       let v = (1 - f.grooveShade * c) * (1 + f.lipLift * Math.max(-1, Math.min(1, slope * 2.6)));
       v *= (1 - f.streakShade * Math.min(1, streak * 1.7)) * (0.74 + 0.26 * blotch) * (0.88 + 0.18 * grit) * (1 - pitDark) * (1 - f.footShade * foot * foot) * (1 - 0.54 * edge) * (1 - f.jointShade * joint);
 
-      // Faint warm amber rim-catch along the carved concentric rings where the diagonal torch shaft crosses from upper-right
+      // Faint warm amber torchlight rim-catch along the carved concentric seal rings (lit from upper-right torch shaft)
+      const dxR = x;
+      const dyR = y - 0.3;
+      const rDist = Math.hypot(dxR, dyR);
+      const ux = rDist > 1e-4 ? dxR / rDist : 0;
+      const uy = rDist > 1e-4 ? dyR / rDist : 0;
+      const lightDot = ux * 0.76 + uy * 0.65;
+      const posArc = Math.pow(Math.max(0, lightDot), 1.35);
+      const negArc = Math.pow(Math.max(0, -lightDot), 1.65) * 0.52;
+      const rings: ReadonlyArray<readonly [number, number, number]> = [
+        [0.2, 0.011, 1.0],
+        [0.135, 0.009, 0.82],
+        [0.05, 0.009, 0.90],
+      ];
+      let analyticalRim = 0;
+      for (const [r0, hw, weight] of rings) {
+        // Upper-right raised inner lip + softer opposite groove wall catchlight
+        const innerLip = Math.exp(-Math.pow((rDist - (r0 - hw * 1.05)) / (hw * 0.85), 2)) * posArc;
+        const outerWall = Math.exp(-Math.pow((rDist - (r0 + hw * 1.05)) / (hw * 0.85), 2)) * negArc;
+        analyticalRim = Math.max(analyticalRim, weight * (innerLip + outerWall));
+      }
       const shaftAxisDist = Math.abs((y - 0.30) - 0.88 * (x - 0.08));
-      const shaftBand = Math.exp(-(shaftAxisDist * shaftAxisDist) / (0.36 * 0.36)) * Math.max(0.28, Math.min(1, 0.66 + x * 1.15 + (y - 0.20) * 0.65));
-      const litLip = Math.max(0, Math.min(1, ringSlope * 3.8));
-      const catchlight = litLip * shaftBand * (1 - 0.45 * c) * (0.80 + 0.20 * grit);
+      const shaftBand = Math.exp(-(shaftAxisDist * shaftAxisDist) / (0.42 * 0.42)) * Math.max(0.45, Math.min(1, 0.78 + x * 0.95 + (y - 0.20) * 0.55));
+      const wornRim = 0.5 + 0.5 * keyroomNoise3(x * 5.5 + 3.1, y * 5.5 - 1.7, 0.37, 20011);
+      const rimWear = 1 - f.wear * 0.75 * Math.min(1, Math.max(0, (wornRim - 0.35) / 0.4));
+      const litLip = Math.max(analyticalRim, Math.max(0, Math.min(1, ringSlope * 3.8)) * 0.65);
+      const catchlight = litLip * shaftBand * rimWear * (1 - 0.35 * c) * (0.78 + 0.22 * grit);
 
-      const base = Math.min(1, Math.max(0, v * 0.47));
-      const rCh = Math.min(1, base + catchlight * 0.62);
-      const gCh = Math.min(1, base + catchlight * 0.44);
+      const base = Math.min(1, Math.max(0, v * 0.225));
+      const rCh = Math.min(1, base + catchlight * 0.78);
+      const gCh = Math.min(1, base + catchlight * 0.54);
       const bCh = Math.min(1, base + catchlight * 0.20);
       const o = (j * w + i) * 4;
       data[o] = Math.round(255 * rCh);
@@ -163,8 +185,8 @@ export function createExitSlab(width: number, height: number, depth: number) {
   face.color.setRGB(...FAR_DOOR.faceLinear);
   face.map = map;
   face.bumpMap = map;
-  face.bumpScale = 0.036;
-  face.roughness = 0.94;
+  face.bumpScale = 0.048;
+  face.roughness = 0.92;
   const mesh = new THREE.Mesh(geo, [stone, face]);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
