@@ -782,6 +782,29 @@ function applyWristCuffOcclusion(
             r *= 1.0 + 0.42 * edgeScatter;
             g *= 1.0 + 0.08 * edgeScatter;
             b *= 1.0 - 0.34 * edgeScatter;
+
+            // Q3 Trial 92: subtle dorsal thumb-knuckle skin-fold lines & extensor-tendon micro-modeling on the
+            // firelit left thumb/back-of-hand so it matches the right hand's weathered explorer skin realism
+            const dorsalThumb = smooth01((ny * 0.65 + nx * 0.35 + 0.08) / 0.75) * (1.0 - cuffShadow * 0.90);
+            const ipWrinkle = Math.min(1, 4.0 * wT2 * wT3) * dorsalThumb;
+            const mcpWrinkle = Math.min(1, 3.6 * wT1 * wT2) * dorsalThumb;
+            const wrinkleShade = Math.min(1, ipWrinkle * 0.55 + mcpWrinkle * 0.42);
+            if (wrinkleShade > 0.005) {
+              r *= 1.0 - 0.14 * wrinkleShade;
+              g *= 1.0 - 0.20 * wrinkleShade;
+              b *= 1.0 - 0.24 * wrinkleShade;
+            }
+          }
+          // Subtle dorsal extensor-tendon & weathered skin-tone modeling across the back of the left hand
+          const dorsalSpanL = smooth01((0.018 - z) / 0.032) * smooth01((z + 0.092) / 0.028) * (1.0 - cuffShadow * 0.90);
+          const dorsalUpL = smooth01((ny + 0.10) / 0.78);
+          if (wHand > 0.20 && dorsalSpanL > 0.01 && dorsalUpL > 0.01) {
+            const tendonWave = Math.cos((x - 0.008) * 145.0 + z * 18.0);
+            const tendonValley = Math.max(0, -tendonWave) * wHand * dorsalSpanL * dorsalUpL;
+            const tendonRidge = Math.max(0, tendonWave) * wHand * dorsalSpanL * dorsalUpL;
+            r *= 1.0 - 0.10 * tendonValley + 0.06 * tendonRidge;
+            g *= 1.0 - 0.14 * tendonValley + 0.05 * tendonRidge;
+            b *= 1.0 - 0.17 * tendonValley + 0.02 * tendonRidge;
           }
           // Q3 Trial 40 + Trial 81: torch-hand finger separation with warm subsurface-scattered flesh creases
           // and dorsal fingernail-plate protection so curled distal tips never crush to dead-black charcoal
