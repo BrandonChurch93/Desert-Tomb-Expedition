@@ -1,36 +1,39 @@
 {
-  "unit": "camp",
+  "unit": "Dig Camp",
   "branch": "quality3/camp",
-  "commit": "4cc7265847f5cbf331d5f96d75379103975d89b1",
-  "shortCommit": "4cc72658",
-  "rejudgeNumber": 108,
-  "timestamp": "2026-12-11 03:14 PM MST",
-  "score": 9.7,
-  "previousScore": 9.6,
-  "previousCommit": "be315621",
-  "delta": 0.1,
-  "gateStatus": "PASS",
-  "baselineCommit": "242c116b",
-  "frameTime": {
-    "camp.test": {
-      "protocol": "3-leg 30-draw A/B/A",
-      "baseA1_ms": 639.2,
-      "trialB_ms": 610.4,
-      "baseA2_ms": 631.4,
-      "baseMean_ms": 635.30,
-      "baseSpreadPct": 1.23,
-      "deltaPct": -3.92,
-      "drawCalls": 73,
-      "baseDrawCalls": 76,
-      "triangles": 102094,
-      "baseTriangles": 109299,
-      "pass": true
-    }
+  "commit": "3bad92cd586cd8df5f8d53f80ce27285bb95a64e",
+  "rejudge": 120,
+  "score": 9.9,
+  "verdict": "PASS",
+  "previous_score": 9.7,
+  "previous_commit": "4cc72658",
+  "frame_time": {
+    "baseline": "242c116b",
+    "protocol": "5-leg A/B/A/B/A 30 draws/leg",
+    "view": "camp.test",
+    "base_legs_ms": [636.0, 632.7, 628.1],
+    "base_mean_ms": 632.27,
+    "base_spread_pct": 1.25,
+    "trial_legs_ms": [621.3, 615.0],
+    "trial_mean_ms": 618.15,
+    "delta_pct": -2.23,
+    "base_draw_calls": 76,
+    "base_tris": 109299,
+    "trial_draw_calls": 73,
+    "trial_tris": 102922
   },
-  "sheetPath": "judging/q3/sheets/camp-4cc72658-sheet.jpg",
-  "topThreeGaps": [
-    "Canyon mouth left-side talus boulders in camp-back-rough read slightly evenly sized/spaced in a neat row; varying burial depth, angularity, and adding smaller scree chips would break up the alignment.",
-    "Upper sandstone faces of the near canyon cliffs in camp-back-rough read slightly soft after grid removal; fine desert-varnish vertical streaks or crisp micro-strata ledges would restore rock sharpness cleanly.",
-    "Expedition table parchment map/scrolls read slightly bright/smooth, and the two metal canteens beside the crates could use dusty base wear and warmer metallic highlight variation."
+  "full_suite": {
+    "files_passed": 103,
+    "files_total": 104,
+    "tests_passed": 688,
+    "tests_total": 689,
+    "notes": "Only failure is known 1-px tools/still-fresh.test.mjs flake on gallery.look (not counted per Lead ruling).",
+    "status": "PASS"
+  },
+  "sheet": "judging/q3/sheets/camp-3bad92cd-sheet.jpg",
+  "top_gaps": [
+    "Open foreground sand basin in camp-back-rough reads slightly smooth/uniform in the mid-left corridor between the foreground ripples and the canyon mouth; a few subtle wind-blown gravel patches or faint boot/wheel tracks leading toward the canyon entrance would tie the camp to the gorge.",
+    "Tent canvas front slope (camp-ref-rough / camp-fwd-rough) has a slightly clean ivory tone near the upper ridge; subtle sun-bleached weave variation and light windblown dust accumulation along the lower hem and guy-rope grommets would add lived-in expedition patina.",
+    "Foreground open tool crate (camp-ref-rough / camp-ref-film) could use a touch of warm metallic rim glint on the coiled rope/compass/lantern fittings inside the shadow pocket so the props read even more crisply at wide framing."
   ]
 }
