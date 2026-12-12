@@ -809,9 +809,19 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const entryTorchProx = isEntryFrame
                         ? Math.max(0, Math.min(1, (vx + 1.1) / 2.2))
                         : 0;
+                      // Warm torch-bounce on the upper inner jamb bevel facing the +x wall sconce (screen-left in reverse view, Re-Judge 166 Gap #3)
+                      const entryUpperMask = isEntryFrame
+                        ? Math.max(0, Math.min(1, (vy + 2.55) / 1.25))
+                        : 0;
+                      const entryInnerBevelTorch = isEntryFrame && vx < entryX && innerJamb > 0.12 && nx > 0.22
+                        ? entryUpperMask * innerJamb
+                        : 0;
+                      const entryWarmBounce = isEntryFrame
+                        ? Math.min(1, entryInnerBevelTorch * 1.2 + (vx > entryX && nz < -0.45 ? entryUpperMask * entryTorchProx * 0.48 : 0))
+                        : 0;
                       const entryGrazingLift = isEntryFrame && nz < -0.45
                         ? 1.38 + entryTorchProx * 0.28
-                        : 1.0;
+                        : 1.0 + entryInnerBevelTorch * 0.22;
                       const shade = vz < -70.15
                         ? 1.0
                         : isLintelUnderside
@@ -837,10 +847,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const r0 = origCol ? origCol.getX(i) : 1;
                       const g0 = origCol ? origCol.getY(i) : 1;
                       const b0 = origCol ? origCol.getZ(i) : 1;
-                      // Pale weathered desert limestone balance on the entry doorway frame so it separates cleanly from the shadowed rear ashlar wall
-                      const rEntry = isEntryFrame ? 1.00 : 1.0;
-                      const gEntry = isEntryFrame ? 1.04 : 1.0;
-                      const bEntry = isEntryFrame ? 1.06 : 1.0;
+                      // Pale weathered desert limestone balance on the entry doorway frame, warming into torchlight bounce on the upper inner jamb bevel
+                      const rEntry = isEntryFrame ? 1.00 + entryWarmBounce * 0.26 : 1.0;
+                      const gEntry = isEntryFrame ? 1.04 + entryWarmBounce * 0.04 : 1.0;
+                      const bEntry = isEntryFrame ? 1.06 - entryWarmBounce * 0.30 : 1.0;
                       colArr[i * 3] = r0 * shade * (isLintelUnderside ? 1.15 : rEntry);
                       colArr[i * 3 + 1] = g0 * shade * (isLintelUnderside ? 0.85 : gEntry);
                       colArr[i * 3 + 2] = b0 * shade * (isLintelUnderside ? 0.45 : bEntry);
