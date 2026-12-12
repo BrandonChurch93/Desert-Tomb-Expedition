@@ -335,7 +335,12 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     float rAmp = 0.29 - 0.05 * fgSun;
     float tWarm = clamp(-ripple * 0.85, 0.0, 1.0) * (0.32 + 0.26 * fgSun);
     gl_FragColor.rgb *= vec3(1.0 - 0.06 * tWarm, 1.0 - 0.24 * tWarm, 1.0 - 0.44 * tWarm);
-    stoneMod *= (1.0 + ripple * rAmp) * (1.0 - 0.11 * fgSun) * (1.0 - pContact);
+    // Subtle warm bounced-sky dust contrast across shadowed foreground sand ripples beside the sunlit threshold edge
+    float shFg = (1.0 - fgSun) * smoothstep(2.6, 5.2, wz) * (1.0 - smoothstep(10.8, 12.6, wz));
+    float shCrest = clamp(ripple, 0.0, 1.0) * shFg;
+    float shTrough = clamp(-ripple, 0.0, 1.0) * shFg;
+    gl_FragColor.rgb += vec3(0.055, 0.036, 0.018) * shCrest + vec3(0.010, 0.007, 0.006) * shTrough;
+    stoneMod *= (1.0 + ripple * rAmp + shCrest * 0.16 - shTrough * 0.14) * (1.0 - 0.11 * fgSun) * (1.0 - pContact);
   }\n`
       : '';
 
