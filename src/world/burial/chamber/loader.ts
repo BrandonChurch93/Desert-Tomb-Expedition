@@ -291,6 +291,36 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _inEdge = smoothstep( 0.53, 0.63, abs( vBurialWorldPos.x ) ) + smoothstep( -111.50, -111.56, vBurialWorldPos.z );
               diffuseColor.rgb = diffuseColor.rgb * ( 0.92 + 0.24 * _inGrain )
                 + vec3( 0.034, 0.024, 0.013 ) * ( 0.45 + 0.55 * _inGrain ) * ( 0.35 + 0.65 * _inTop ) * ( 0.55 + 0.45 * clamp( _inEdge, 0.0, 1.0 ) );
+            } else if ( vBurialWorldPos.y > -2.17 && vBurialWorldNormal.y > 0.45 ) {
+              // Lid upper bevel & top face (S11 top-right): match neighbouring speckled dark granite grain & dusty ash mottling
+              vec2 _lidP = vec2( vBurialWorldPos.x + vBurialWorldPos.z * 0.85, vBurialWorldPos.y * 1.4 - vBurialWorldPos.z * 0.52 );
+              float _lN1 = _bVNoise( _lidP * 14.0 );
+              float _lN2 = _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _lidP * 38.0 + vec2( _lN1 * 1.5, -_lN1 * 1.2 ) );
+              float _lGrain = _lN1 * 0.54 + _lN2 * 0.46;
+              float _lDust = smoothstep( 0.56, 0.88, _lGrain );
+              diffuseColor.rgb = diffuseColor.rgb * ( 0.48 + 0.76 * _lGrain ) + vec3( 0.036, 0.031, 0.024 ) * _lDust;
+            }`,
+          )
+          .replace(
+            '#include <roughnessmap_fragment>',
+            `#include <roughnessmap_fragment>
+            if ( vBurialWorldPos.y > -2.17 && vBurialWorldNormal.y > 0.45 ) {
+              roughnessFactor = max( roughnessFactor, 0.88 );
+            }`,
+          )
+          .replace(
+            '#include <lights_fragment_end>',
+            `#include <lights_fragment_end>
+            if ( vBurialWorldPos.y > -2.17 && vBurialWorldNormal.y > 0.45 && ( vBurialWorldNormal.x < -0.25 || vBurialWorldNormal.y > 0.90 ) ) {
+              // Tame close-range reveal-key blowout on the slid-open lid bevel & top face (S11 top-right):
+              // warm firelight falloff near the lower rim, soot/contact darkening toward the upper-right corner
+              float _bevH = clamp( ( vBurialWorldPos.y + 2.165 ) * 22.0, 0.0, 1.0 );
+              float _bevCorner = clamp( ( vBurialWorldPos.z + 111.02 ) * 4.5, 0.0, 1.0 );
+              float _falloff = mix( 0.34, 0.12, clamp( _bevH * 0.72 + _bevCorner * 0.42, 0.0, 1.0 ) );
+              vec3 _fireTint = mix( vec3( 1.05, 0.84, 0.60 ), vec3( 0.58, 0.55, 0.52 ), _bevH );
+              reflectedLight.directDiffuse *= _falloff * _fireTint;
+              reflectedLight.directSpecular *= _falloff * 0.22;
+              reflectedLight.indirectSpecular *= mix( 0.52, 0.20, _bevH );
             }`,
           );
         }
