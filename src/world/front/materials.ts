@@ -413,10 +413,12 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     gl_FragColor.rgb *= vec3(1.0 - 0.05 * tWarm + 0.07 * sunCrest, 1.0 - 0.27 * tWarm + 0.05 * sunCrest, 1.0 - 0.50 * tWarm + 0.01 * sunCrest);
     float wallCove = smoothstep(0.60, 1.28, abs(wx)) * smoothstep(3.0, 4.6, wz) * (1.0 - smoothstep(13.6, 15.2, wz));
     float courtBounce = (1.0 - fgSun) * smoothstep(10.6, 3.0, wz) * (1.0 - wallCove * 0.65);
+    float exitBounce = (1.0 - fgSun) * smoothstep(9.2, 13.5, wz) * (1.0 - smoothstep(13.9, 15.2, wz)) * (1.0 - wallCove * 0.60);
+    float shBounce = max(courtBounce, exitBounce * 1.15);
     float shCrest = clamp(combRip * 0.94, 0.0, 1.0) * shFg;
     float shTrough = clamp(-combRip * 0.92, 0.0, 1.0) * shFg;
-    gl_FragColor.rgb += (vec3(0.092, 0.059, 0.026) + vec3(0.068, 0.039, 0.014) * courtBounce) * shCrest + vec3(0.007, 0.005, 0.004) * shTrough;
-    stoneMod *= (1.0 + combRip * rAmp + sunCrest * 0.14 - sunTrough * 0.22 + shCrest * (0.32 + 0.22 * courtBounce) - shTrough * 0.26) * (1.0 - 0.11 * fgSun) * (1.0 - pContact) * (1.0 - wallCove * 0.42);
+    gl_FragColor.rgb += (vec3(0.092, 0.059, 0.026) + vec3(0.072, 0.042, 0.015) * shBounce) * shCrest + vec3(0.007, 0.005, 0.004) * shTrough + vec3(0.036, 0.022, 0.009) * exitBounce;
+    stoneMod *= (1.0 + combRip * rAmp + sunCrest * 0.14 - sunTrough * 0.22 + shCrest * (0.32 + 0.24 * shBounce) - shTrough * 0.26 + exitBounce * 0.18) * (1.0 - 0.11 * fgSun) * (1.0 - pContact) * (1.0 - wallCove * 0.42);
   }\n`
       : '';
 
@@ -518,13 +520,14 @@ varying vec4 vRockShadeB;`
   float vMouthRim = clamp((9.4 - rwz) * 0.21, 0.0, 1.0) * clamp(vCourtFace * 0.92 + 0.14, 0.0, 1.0);
   float vCourtEdgeRim = clamp((8.2 - rwz) * 0.34, 0.0, 1.0) * clamp(vCourtFace * 0.86 + vInwardFace * 0.42 + max(0.0, rn.y) * 0.22, 0.0, 1.0);
   float vExitMouthRim = clamp((rwz - 8.2) * 0.38, 0.0, 1.0) * (1.0 - clamp((rwz - 11.6) * 0.42, 0.0, 1.0)) * clamp(vExitFace * 0.86 + vInwardFace * 0.32, 0.0, 1.0);
+  float vExitAperture = clamp((rwz - 11.2) * 0.30, 0.0, 1.0) * clamp(vInwardFace * 0.75 + vExitFace * 0.35 + max(0.0, rn.y) * 0.25, 0.0, 1.0);
   float vFloorCove = clamp((0.75 - rwy) * 0.85, 0.0, 1.0) * clamp((rwz - 4.2) * 0.35, 0.0, 1.0) * 0.28;
-  float vRimLight = clamp(vCourtProx * (0.09 + vRimAngle * 0.80) + vMouthRim * 0.52 + vCourtEdgeRim * 0.36 + vExitGlow * (0.08 + vExitFace * 0.26 + max(0.0, rn.y) * 0.10) + vExitMouthRim * 0.34, 0.0, 1.0);
-  float vLipGain = 0.40 + vCourtProx * 0.64 + vCourtEdgeRim * 0.32 + vSkyFill * 0.24 + vExitGlow * 0.26 + vExitMouthRim * 0.36;
-  vec3 vShadowTone = (vec3(0.118, 0.080, 0.064) + vec3(0.068, 0.046, 0.033) * vSkyFill + vec3(0.046, 0.030, 0.020) * vInwardFace * (1.0 - vSkyFill * 0.45) + vec3(0.044, 0.028, 0.016) * vExitGlow * (0.40 + vExitFace * 0.60)) * (1.0 - vFloorCove);
-  vec3 vBounceTone = (mix(vec3(0.62, 0.40, 0.24), vec3(0.78, 0.49, 0.26), clamp(vExitGlow * 0.65 + vExitMouthRim * 0.45, 0.0, 1.0)) + vec3(0.24, 0.14, 0.06) * vCourtEdgeRim + vec3(0.20, 0.12, 0.05) * vExitMouthRim) * (1.0 - vFloorCove * 0.65);
+  float vRimLight = clamp(vCourtProx * (0.09 + vRimAngle * 0.80) + vMouthRim * 0.52 + vCourtEdgeRim * 0.36 + vExitGlow * (0.08 + vExitFace * 0.26 + max(0.0, rn.y) * 0.10) + vExitMouthRim * 0.34 + vExitAperture * 0.26, 0.0, 1.0);
+  float vLipGain = 0.40 + vCourtProx * 0.64 + vCourtEdgeRim * 0.32 + vSkyFill * 0.24 + vExitGlow * 0.26 + vExitMouthRim * 0.36 + vExitAperture * 0.32;
+  vec3 vShadowTone = (vec3(0.118, 0.080, 0.064) + vec3(0.068, 0.046, 0.033) * vSkyFill + vec3(0.046, 0.030, 0.020) * vInwardFace * (1.0 - vSkyFill * 0.45) + vec3(0.044, 0.028, 0.016) * vExitGlow * (0.40 + vExitFace * 0.60) + vec3(0.072, 0.044, 0.022) * vExitAperture) * (1.0 - vFloorCove);
+  vec3 vBounceTone = (mix(vec3(0.62, 0.40, 0.24), vec3(0.78, 0.49, 0.26), clamp(vExitGlow * 0.65 + vExitMouthRim * 0.45 + vExitAperture * 0.55, 0.0, 1.0)) + vec3(0.24, 0.14, 0.06) * vCourtEdgeRim + vec3(0.20, 0.12, 0.05) * vExitMouthRim + vec3(0.18, 0.11, 0.05) * vExitAperture) * (1.0 - vFloorCove * 0.65);
   vec3 vBaseShade = mix(vShadowTone, vBounceTone, vRimLight);
-  vec3 vRimScale = vec3(1.52, 1.04, 0.62) * ((vRimLight * vRimLight + 0.10 + vSkyFill * 0.055 + vCourtEdgeRim * 0.26 + vExitMouthRim * 0.22) * 0.46);
+  vec3 vRimScale = vec3(1.52, 1.04, 0.62) * ((vRimLight * vRimLight + 0.10 + vSkyFill * 0.055 + vCourtEdgeRim * 0.26 + vExitMouthRim * 0.22 + vExitAperture * 0.20) * 0.46);
   vRockShadeA = vec4(vBaseShade, vLipGain);
   vRockShadeB = vec4(vRimScale, 0.44 + rn.y * 0.40 - rn.z * 0.24);`
       : `  vRockWorldNormal = normalize(mat3(modelMatrix) * normal);`;
