@@ -372,13 +372,15 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float dzP = max(0.0, max(0.55 - wz, wz - 1.95));
       pContact = exp(-(dxP * dxP + dzP * dzP) / 0.032) * 0.16;
     }
-    // Crisp raking-sun aeolian sand ripples & warm golden-ochre leeward trough shading on the sunlit court dune (matching SR2 02)
-    float sunCourt = fgSun * smoothstep(4.6, 1.4, wz);
-    float microRip = frontFastSin((wz * 22.0 - wx * 10.5) + frontFastSin(wx * 4.4 + wz * 3.1) * 1.35) * sunCourt;
-    float combRip = ripple + microRip * 0.42;
-    float rAmp = 0.29 - 0.04 * fgSun;
-    float tWarm = clamp(-combRip * 0.88, 0.0, 1.0) * (0.32 + 0.34 * fgSun);
-    gl_FragColor.rgb *= vec3(1.0 - 0.06 * tWarm, 1.0 - 0.25 * tWarm, 1.0 - 0.46 * tWarm);
+    // Crisp asymmetric raking-sun aeolian sand ripples & warm golden-ochre leeward trough shading across the sunlit court dune (matching SR2 02)
+    float sunCourt = fgSun * smoothstep(6.4, 2.0, wz);
+    float rawMicro = frontFastSin((wz * 18.5 - wx * 8.8) + frontFastSin(wx * 3.8 + wz * 2.7) * 1.45);
+    float driftPatch = 0.68 + 0.32 * frontFastSin(wx * 1.9 - wz * 1.4 + 0.7);
+    float microRip = (rawMicro + 0.30 * (rawMicro * rawMicro - 0.5)) * driftPatch * sunCourt;
+    float combRip = ripple + microRip * 0.46;
+    float rAmp = 0.30 - 0.04 * fgSun;
+    float tWarm = clamp(-combRip * 0.92, 0.0, 1.0) * (0.34 + 0.36 * fgSun);
+    gl_FragColor.rgb *= vec3(1.0 - 0.06 * tWarm, 1.0 - 0.25 * tWarm, 1.0 - 0.47 * tWarm);
     // Shadowed canyon-throat sand: canyon-wall contact cove AO + warm court-bounce glow on near shadowed ripples
     float shFg = (1.0 - fgSun) * smoothstep(2.6, 5.2, wz) * (1.0 - smoothstep(10.8, 12.6, wz));
     float wallCove = smoothstep(0.66, 1.34, abs(wx)) * smoothstep(3.0, 4.6, wz) * (1.0 - smoothstep(10.0, 12.2, wz));
