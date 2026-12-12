@@ -530,9 +530,36 @@ float bDeckNoise(vec2 p) {
           roughnessFactor = mix(max(roughnessFactor, 0.88), 0.52, innerTroughR * 0.65);
         }
         `,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        {
+          vec3 wpE = vGutterWorldPos;
+          vec3 wnE = normalize(vGutterWorldNrm);
+          // Warm firelight bounce from the near oil-basin flame (-2.3, -3.3, -55.2) & far left brazier onto the carved stone oil gutter
+          float wallRunE = 1.0 - smoothstep(-2.40, -2.25, wpE.x);
+          float blockFracE = fract(mix(wpE.x / 0.72, wpE.z / 0.86, wallRunE));
+          float seamE = (1.0 - smoothstep(0.0, 0.06, blockFracE)) + smoothstep(0.94, 1.0, blockFracE);
+          float grainE = 0.78 + 0.22 * sin(wpE.z * 13.1 + wpE.x * 11.7 - wpE.y * 17.3);
+          // Distance falloff from near oil basin (-2.3, -55.2) and far left fire bowl (-2.1, -64.1)
+          float dNear = length(vec2(wpE.x - (-2.3), wpE.z - (-55.2)));
+          float nearFire = exp(-dNear * 0.34);
+          float dFar = length(vec2(wpE.x - (-2.1), wpE.z - (-64.1)));
+          float farFire = exp(-dFar * 0.42);
+          float fireProx = clamp(nearFire + farFire * 0.65, 0.0, 1.15);
+          // Chiseled upper lip & chasm-facing bevel catch warm golden-amber firelight; recessed mortar seams stay dark
+          float upLip = smoothstep(-0.15, 0.75, wnE.y) * smoothstep(-3.65, -3.46, wpE.y);
+          float sideBevel = smoothstep(0.20, 0.85, wnE.x) * smoothstep(-3.72, -3.48, wpE.y);
+          float oilTrough = wallRunE * (1.0 - smoothstep(-2.60, -2.53, wpE.x)) * smoothstep(-3.60, -3.49, wpE.y);
+          vec3 lipFire = vec3(0.145, 0.075, 0.020) * (upLip * 0.85 + sideBevel * 0.55) * (1.0 - seamE * 0.85) * grainE;
+          vec3 oilGlint = vec3(0.17, 0.075, 0.014) * oilTrough * (0.45 + 0.55 * upLip) * nearFire;
+          totalEmissiveRadiance += (lipFire * fireProx + oilGlint);
+        }
+        `,
       );
   };
-  oilGutterStone.customProgramCacheKey = () => 'bridge_oil_gutter_chiseled_v1';
+  oilGutterStone.customProgramCacheKey = () => 'bridge_oil_gutter_chiseled_v2';
 
   // Luminous antiqued hammered-bronze pendulum blades (warm mid-bronze body, gleaming gold-bronze rays, honed steel bevel)
   const bladeBronze = new THREE.MeshStandardMaterial({
