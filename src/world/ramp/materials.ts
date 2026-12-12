@@ -229,9 +229,9 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'ramp_dust_mote',
-      color: 0xeec47d,
+      color: 0xe4b668,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.14,
       depthWrite: false,
     }),
   );

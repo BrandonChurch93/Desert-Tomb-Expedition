@@ -744,7 +744,7 @@ export function buildRampGeometry(
 
   // 15. Instanced hanging dust motes in diagonal skylight sunbeam & firelight pools
   const moteRng = rng.fresh('ramp.geom.motes');
-  const moteGeom = createSoftMoteGeometry(0.0085);
+  const moteGeom = createSoftMoteGeometry(0.0058);
   disposables.push(moteGeom);
   const dustMotes = tagMesh(
     new THREE.InstancedMesh(moteGeom, materials.dustMote, cfg.dustMoteCount),
@@ -780,7 +780,7 @@ export function buildRampGeometry(
       baseZ: mz,
       phase: moteRng.range(0, Math.PI * 2),
       speed: moteRng.range(0.25, 0.65),
-      scale: i < shaftCount ? moteRng.range(0.55, 1.15) : moteRng.range(0.55, 1.30),
+      scale: i < shaftCount ? moteRng.range(0.42, 0.88) : moteRng.range(0.45, 0.96),
     });
   }
   meshes.push(dustMotes);
