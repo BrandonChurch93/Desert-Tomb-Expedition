@@ -874,10 +874,10 @@ export function buildPillarsGeometry(
         const blockId = Math.floor((wz + 52.0) / 1.15);
         const sideKey = wx >= 0 ? 7.3 : 0.0;
         const blockTone = 0.92 + 0.16 * hash2(blockId, sideKey);
-        // Warm pale sandstone matching Trial 8's accepted masonry look
-        r = 1.72 * blockTone;
-        g = 1.58 * blockTone;
-        b = 1.32 * blockTone;
+        // Weathered dusty warm sandstone trough masonry matching S04's fire-aged curbs
+        r = 0.96 * blockTone;
+        g = 0.82 * blockTone;
+        b = 0.64 * blockTone;
         // Localized charcoal oil-fire soot & scorched char on the upper coping curb & top inner lip,
         // concentrated right beside the tallest flame tongues and settling softly into the top masonry joints
         const troughSide: 'left' | 'right' = wx < 0 ? 'left' : 'right';
@@ -903,17 +903,17 @@ export function buildPillarsGeometry(
           b = b * (1 - soot) + 0.030 * soot;
         }
         // Subtle under-lip overhang contact shadow right beneath the projecting coping curb (y ~ -2.97..-3.06)
-        const underLip = smoothstep(-3.12, -2.99, wy) * (1 - smoothstep(-2.98, -2.92, wy)) * 0.24;
+        const underLip = smoothstep(-3.12, -2.99, wy) * (1 - smoothstep(-2.98, -2.92, wy)) * 0.36;
         r *= 1 - underLip;
         g *= 1 - underLip;
         b *= 1 - underLip;
         // Grounded dusty-umber contact shadow + warm sand dusting where base plinth meets floor flagstones
         const baseContact = smoothstep(-3.32, -3.50, wy);
-        const baseAo = 1 - baseContact * 0.34;
-        const baseSand = baseContact * 0.18;
-        r = (r * (1 - baseSand) + 0.96 * baseSand) * baseAo;
-        g = (g * (1 - baseSand) + 0.80 * baseSand) * baseAo;
-        b = (b * (1 - baseSand) + 0.56 * baseSand) * baseAo;
+        const baseAo = 1 - baseContact * 0.44;
+        const baseSand = baseContact * 0.22;
+        r = (r * (1 - baseSand) + 0.86 * baseSand) * baseAo;
+        g = (g * (1 - baseSand) + 0.70 * baseSand) * baseAo;
+        b = (b * (1 - baseSand) + 0.48 * baseSand) * baseAo;
       } else if (wy > 5.0 && Math.abs(wz - holeZ) < 1.5 && Math.abs(wx) < 1.5) {
         // Ragged ceiling oculus: blazing sunlit desert-sky aperture inside the hole, crisp sunlit inner fracture bevel,
         // and dark ceiling-blended outer skirt matching S04
