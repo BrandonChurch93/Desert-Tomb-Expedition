@@ -437,19 +437,27 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               reflectedLight.directSpecular *= _falloff * 0.22;
               reflectedLight.indirectSpecular *= mix( 0.52, 0.20, _bevH );
             }
-            if ( vBurialWorldPos.y > -2.17 && vBurialWorldNormal.y > 0.65 && vBurialWorldPos.z > -110.48 && vBurialWorldPos.z < -108.85 && abs( vBurialWorldPos.x ) < 0.80 ) {
-              // Whisper of warm reflected doorway & brazier graze with fine sub-centimeter honed black-granite mineral crystal grain on the closed lid deck (T89; zero when unlit)
+            if ( vBurialWorldPos.y > -2.17 && vBurialWorldNormal.y > 0.65 && vBurialWorldPos.z > -111.65 && vBurialWorldPos.z < -108.85 && abs( vBurialWorldPos.x ) < 0.80 ) {
+              // Closed sarcophagus lid honed dark-granite deck: fine mineral crystal grain, subtle carved bevel shadow beside inlaid gold channels, and warm reflected firelight/gold-inlay grazing sheen (T89/T108; zero when unlit)
               float _lipLit = step( 0.001, lightMapIntensity );
               float _lipEdge = 0.35 + 0.65 * clamp( ( abs( vBurialWorldPos.x ) - 0.32 ) * 2.1, 0.0, 1.0 );
-              float _lipSouth = 0.55 + 0.45 * clamp( ( vBurialWorldPos.z + 110.45 ) * 0.68, 0.0, 1.0 );
+              float _lipSouth = 0.42 + 0.58 * clamp( ( vBurialWorldPos.z + 111.55 ) * 0.38, 0.0, 1.0 );
               vec2 _gp = vBurialWorldPos.xz;
               float _gH1 = fract( sin( dot( floor( _gp * 95.0 ), vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
               float _gH2 = fract( sin( dot( floor( _gp * 185.0 + vec2( 17.3, 41.9 ) ), vec2( 269.5, 183.3 ) ) ) * 43758.5453 );
               float _gMica = step( 0.84, _gH1 ) * 0.55 + step( 0.88, _gH2 ) * 0.45;
-              float _gVeil = 0.90 + 0.18 * ( _gH1 * 0.6 + _gH2 * 0.4 );
-              reflectedLight.indirectDiffuse *= _gVeil;
-              reflectedLight.indirectSpecular += ( vec3( 0.064, 0.036, 0.016 ) * ( 0.28 + 0.72 * _bFresnel ) * _gVeil
-                + vec3( 0.052, 0.034, 0.016 ) * _gMica * _bFresnel ) * _lipEdge * _lipSouth * _lipLit;
+              float _gPatina = _bVNoise( _gp * 2.4 + vec2( 3.1, -1.7 ) );
+              float _gVeil = ( 0.86 + 0.22 * _gPatina ) * ( 0.91 + 0.16 * ( _gH1 * 0.6 + _gH2 * 0.4 ) );
+              // Recessed carved-channel shadow & warm gold-inlay lip bounce along the lid's outer & inner perimeter grooves
+              float _chOuter = exp( -pow( ( abs( vBurialWorldPos.x ) - 0.615 ) / 0.045, 2.0 ) ) * step( -111.42, vBurialWorldPos.z ) * step( vBurialWorldPos.z, -109.08 );
+              float _chInner = exp( -pow( ( abs( vBurialWorldPos.x ) - 0.355 ) / 0.042, 2.0 ) ) * step( -111.20, vBurialWorldPos.z ) * step( vBurialWorldPos.z, -109.30 );
+              float _chSeamAo = 1.0 - 0.34 * max( _chOuter, _chInner );
+              float _chGoldBounce = ( _chOuter * 0.85 + _chInner * 0.70 ) * _lipLit;
+              reflectedLight.indirectDiffuse *= _gVeil * _chSeamAo;
+              reflectedLight.indirectDiffuse += vec3( 0.036, 0.019, 0.005 ) * _chGoldBounce;
+              reflectedLight.indirectSpecular += ( vec3( 0.068, 0.039, 0.017 ) * ( 0.28 + 0.72 * _bFresnel ) * _gVeil
+                + vec3( 0.056, 0.036, 0.017 ) * _gMica * _bFresnel
+                + vec3( 0.048, 0.028, 0.008 ) * _chGoldBounce * ( 0.35 + 0.65 * _bFresnel ) ) * _lipEdge * _lipSouth * _lipLit;
             }
             if ( vBurialWorldPos.z < -110.45 && vBurialWorldPos.y > -2.78 && vBurialWorldPos.y < -2.23 && abs( vBurialWorldPos.x ) < 0.72 && ( vBurialWorldNormal.y > 0.65 || abs( vBurialWorldPos.x ) < 0.63 || vBurialWorldPos.z > -111.58 ) ) {
               // Faint warm gold bounce from the burial mask cheek + whisper of fine carved chisel grain in the grazing highlight along the inner dark granite trough rim (Re-Judge 170 Gap #3 / T107; zero when unlit)
