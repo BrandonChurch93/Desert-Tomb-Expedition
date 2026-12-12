@@ -5,7 +5,7 @@
   "madeBy": "pipeline/blender/gallery/architecture/",
   "placings": 71,
   "triangles": 87032,
-  "bytes": 40086469,
+  "bytes": 39960989,
   "files": [
     {
       "path": "public/assets/gallery/architecture/beam.glb",
@@ -130,26 +130,26 @@
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
       "kind": "baked light",
-      "bytes": 893625,
-      "sha256": "b6e6f978be2b52f98ddc87481ef2f75e166f642934c81e43c216b942d626ca29"
+      "bytes": 862572,
+      "sha256": "7a675815fc09fc2e39aca328692d5950016a54ff10d56cefb4e27bd48ffe275e"
     },
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
       "kind": "baked light",
-      "bytes": 958171,
-      "sha256": "928a7a46344cb9765e6ed3d8bb823c9567b9b1344e374340ecc8c392020399fd"
+      "bytes": 926359,
+      "sha256": "af49ffdf2c6cd89cb484109ac16a853e6377000bcb0e7db75119a64eeffd066c"
     },
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
       "kind": "baked light",
-      "bytes": 913596,
-      "sha256": "82d1e8ace0596f8156c925a708a7d0448baa6507f3330e1b26be79f1ee702efe"
+      "bytes": 881482,
+      "sha256": "504681edaecc2336fd575d9d9efe8183179a54c2ea02b089c42ac47e297c8b45"
     },
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
       "kind": "baked light",
-      "bytes": 772255,
-      "sha256": "ede71b59429cf36077f84df6324e7562f96016de46ffc0badd76fcde1ddc7a2c"
+      "bytes": 741754,
+      "sha256": "2a29e6bc9b93670dfe524a43b512d901e4760f939db59848ab78522a9e446c61"
     },
     {
       "path": "public/assets/gallery/architecture/maps/beam_albedo.png",
