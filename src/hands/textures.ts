@@ -524,19 +524,21 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       const creaseDepth = Math.max(0, 1.0 - wrinkleHeight);
       const creaseTrough = creaseDepth * creaseDepth;
 
-      // Fine non-aliasing woven canvas twill + organic linen slub & fiber grain (zero plaid Moire, zero UV seam)
-      const twill = 0.5 + 0.5 * Math.sin((u * 36.0 + v * 36.0) * Math.PI * 2.0 + slub * 1.1);
-      const crossFiber = 0.5 + 0.5 * Math.sin((u * 36.0 - v * 12.0) * Math.PI * 2.0 + streak * 0.9);
-      const weaveMicro = twill * 0.58 + crossFiber * 0.42;
-      const clothGrain = slub * 0.30 + streak * 0.24 + weaveMicro * 0.30 + grit * 0.16;
+      // Q3 Trial 69: crisp mipmap-safe woven desert-linen warp/weft slub + twill fiber grain (survives 1280x720 without Moire, zero UV seam)
+      const warpThread = 0.5 + 0.5 * Math.sin(u * 18.0 * Math.PI * 2.0 + slub * 0.9);
+      const weftThread = 0.5 + 0.5 * Math.sin(v * 22.0 * Math.PI * 2.0 + streak * 0.9);
+      const twill = 0.5 + 0.5 * Math.sin((u * 32.0 + v * 32.0) * Math.PI * 2.0 + slub * 1.1);
+      const crossFiber = 0.5 + 0.5 * Math.sin((u * 32.0 - v * 12.0) * Math.PI * 2.0 + streak * 0.9);
+      const weaveMicro = warpThread * 0.34 + weftThread * 0.30 + twill * 0.22 + crossFiber * 0.14;
+      const clothGrain = slub * 0.24 + streak * 0.20 + weaveMicro * 0.42 + grit * 0.14;
 
-      const h = foldWave * 0.16 + wrinkleHeight * 0.28 + clothGrain * 0.44 + dust * 0.06 + grit * 0.06;
+      const h = foldWave * 0.15 + wrinkleHeight * 0.31 + clothGrain * 0.44 + dust * 0.05 + grit * 0.05;
       height[y * size + x] = Math.max(0, Math.min(1, h));
 
-      // Q3 Trial 49 + 52: sun-faded desert khaki-linen with crisp twill weave, soft natural drape ripples, and warm shadowed folds (no harsh charcoal normal-cliff stripes)
-      const foldDark = (0.88 + 0.12 * foldWave) * (0.88 + 0.16 * wrinkleHeight) * (1.0 - 0.10 * creaseTrough);
-      const k = (0.76 + 0.16 * clothGrain + 0.10 * dust - 0.06 * grime) * foldDark;
-      const ridgeDust = Math.max(0, wrinkleHeight - 0.58) * 18.0;
+      // Q3 Trial 49 + 52 + 69: sun-faded desert khaki-linen with tactile woven warp/weft texture, soft natural drape ripples, and grounded shadowed folds
+      const foldDark = (0.86 + 0.14 * foldWave) * (0.84 + 0.20 * wrinkleHeight) * (1.0 - 0.18 * creaseTrough);
+      const k = (0.72 + 0.22 * clothGrain + 0.10 * dust - 0.07 * grime) * foldDark;
+      const ridgeDust = Math.max(0, wrinkleHeight - 0.56) * 20.0;
       const dustLift = Math.max(0, dust - 0.42) * 22.0 * foldWave + ridgeDust;
       const o = (y * size + x) * 4;
       albedo[o] = clampByte(178 * k + dustLift * 0.98);
@@ -544,7 +546,7 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       albedo[o + 2] = clampByte(148 * k + dustLift * 0.86);
       albedo[o + 3] = 255;
 
-      const rVal = clampByte((0.89 + (1 - clothGrain) * 0.06 + creaseTrough * 0.04 + grime * 0.02) * 255);
+      const rVal = clampByte((0.88 + (1 - clothGrain) * 0.07 + creaseTrough * 0.04 + grime * 0.02) * 255);
       rough[o] = rVal;
       rough[o + 1] = rVal;
       rough[o + 2] = rVal;
@@ -553,7 +555,7 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
   }
   return {
     map: makeDataTexture(albedo, size, size, true, true),
-    normalMap: heightToNormalMap(height, size, 1.05),
+    normalMap: heightToNormalMap(height, size, 1.48),
     roughnessMap: makeDataTexture(rough, size, size, false, true),
   };
 }
