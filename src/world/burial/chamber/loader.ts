@@ -633,17 +633,23 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               _bAo = min( _bAo, clamp( 1.0 - ( 0.42 * _cJoint + 0.38 * _cFoot * _cFoot + 0.26 * _cChar ), 0.36, 1.0 ) );
               reflectedLight.indirectDiffuse += vec3( 0.24, 0.112, 0.024 ) * _cInner * _cLip * _cEnds * _cLit;
             } else if ( vBurialWorldPos.z < -107.38 && vBurialWorldPos.z > -108.14 && abs( vBurialWorldPos.x ) < 1.90 && vBurialWorldPos.y > -3.49 && vBurialWorldPos.y < -2.95 ) {
-              // Front dais step risers & nosings: riser-foot & under-nosing crevice AO plus fire-gated warm amber firelight catch along both leading nosing lips (zero when unlit)
+              // Front dais step risers & nosings: staggered ashlar riser-block joints, per-block tone, riser-foot & under-nosing crevice AO, and fire-gated warm amber firelight catch along both leading nosing lips (zero when unlit, T87)
               float _rFoot1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 11.0 ) * clamp( ( -3.37 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 );
               float _rFoot2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 11.0 ) * clamp( ( -3.13 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 ) * step( -3.26, vBurialWorldPos.y );
               float _rUnder1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 11.0 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.295 ) * 22.0 );
               float _rUnder2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 11.0 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.045 ) * 22.0 );
-              _bAo = min( _bAo, clamp( 1.0 - ( 0.44 * ( _rFoot1 * _rFoot1 + _rFoot2 * _rFoot2 ) + 0.28 * ( _rUnder1 + _rUnder2 ) ), 0.44, 1.0 ) );
+              float _stStep2 = step( -3.24, vBurialWorldPos.y );
+              float _stOff = mix( 0.19, 0.58, _stStep2 );
+              float _stCell = ( vBurialWorldPos.x + _stOff ) / 0.78;
+              float _stJf = fract( _stCell );
+              float _stJoint = clamp( 1.0 - min( _stJf, 1.0 - _stJf ) * 30.0, 0.0, 1.0 );
+              float _stBlockTone = 0.06 * sin( floor( _stCell ) * 4.73 + _stStep2 * 2.1 );
+              _bAo = min( _bAo, clamp( 1.0 - ( 0.46 * ( _rFoot1 * _rFoot1 + _rFoot2 * _rFoot2 ) + 0.34 * ( _rUnder1 + _rUnder2 ) + 0.36 * _stJoint + _stBlockTone ), 0.38, 1.0 ) );
               float _stLit = step( 0.001, lightMapIntensity );
               float _st1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.25 ) * 12.0 );
               float _st2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.00 ) * 12.0 );
               float _stTrough = 0.38 + 0.62 * max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 0.812 ) * 1.15 );
-              reflectedLight.indirectDiffuse += vec3( 0.18, 0.088, 0.020 ) * ( _st1 + _st2 * 0.82 ) * _stTrough * _stLit;
+              reflectedLight.indirectDiffuse += vec3( 0.195, 0.095, 0.022 ) * ( _st1 + _st2 * 0.85 ) * _stTrough * ( 1.0 - 0.55 * _stJoint ) * _stLit;
             }
             reflectedLight.directDiffuse *= _bAo;
             reflectedLight.indirectDiffuse *= _bAo;
