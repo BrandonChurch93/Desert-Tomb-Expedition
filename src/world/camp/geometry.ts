@@ -2401,10 +2401,10 @@ export function buildCratesAndCansGeometry(
             smoothstep(1.18, 0.18, dTorch) * 0.52,
             smoothstep(1.18, 0.18, dPry) * 0.50,
           );
-        const shade = Math.max(0.14, 0.68 * wallAo * heightAo * toolAo);
-        cols[i * 3] = shade * 1.06;
-        cols[i * 3 + 1] = shade * 0.86;
-        cols[i * 3 + 2] = shade * 0.60;
+        const shade = Math.max(0.11, 0.56 * wallAo * heightAo * toolAo);
+        cols[i * 3] = shade * 1.02;
+        cols[i * 3 + 1] = shade * 0.78;
+        cols[i * 3 + 2] = shade * 0.48;
       }
       bedGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     }
@@ -2445,16 +2445,16 @@ export function buildCratesAndCansGeometry(
           (1.0 - depthFrac * 0.38);
       // Warm sunset light enters from +X/-Z; inner -X/+Z crate corner holds deeper amber cavity shadow
       const sunBias = 0.86 + 0.22 * smoothstep(-w * 0.45, w * 0.45, sx - sz * 0.5);
-      const tipTone = i % 4 === 0 ? 1.30 : i % 4 === 1 ? 1.12 : i % 4 === 2 ? 0.90 : 0.74;
-      const sShade = Math.min(1.44, (0.38 + depthFrac * 0.92) * rimDim * stalkToolAo * sunBias * tipTone);
+      const tipTone = i % 4 === 0 ? 1.42 : i % 4 === 1 ? 1.18 : i % 4 === 2 ? 0.86 : 0.64;
+      const sShade = Math.min(1.52, (0.30 + depthFrac * 1.02) * rimDim * stalkToolAo * sunBias * tipTone);
       const sPos = stalkGeo.attributes.position as THREE.BufferAttribute;
       const sCols = new Float32Array(sPos.count * 3);
       for (let v = 0; v < sPos.count; v++) {
         // Crisp sunlit golden-wheat tip brightening toward ends of each stalk
-        const endLift = 0.88 + 0.24 * (Math.abs(sPos.getX(v)) / (len * 0.5));
-        sCols[v * 3] = Math.min(1.48, sShade * endLift * 1.10);
-        sCols[v * 3 + 1] = Math.min(1.38, sShade * endLift * 1.01);
-        sCols[v * 3 + 2] = Math.min(1.06, sShade * endLift * 0.74);
+        const endLift = 0.86 + 0.28 * (Math.abs(sPos.getX(v)) / (len * 0.5));
+        sCols[v * 3] = Math.min(1.56, sShade * endLift * 1.14);
+        sCols[v * 3 + 1] = Math.min(1.44, sShade * endLift * 1.05);
+        sCols[v * 3 + 2] = Math.min(1.12, sShade * endLift * 0.78);
       }
       stalkGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
       strawParts.push({
