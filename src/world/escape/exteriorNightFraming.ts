@@ -412,36 +412,66 @@ function createMistWispTexture(seed: number): THREE.Texture | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.clearRect(0, 0, size, size);
-  const rand = mulberry32(seed);
-  // Neutral dusty silver-grey billowing collapse puffs (SR4 13a), taller in center,
-  // tapering softly down at left/right flanks so no flat horizontal top band forms.
-  for (let i = 0; i < 24; i++) {
-    const u = rand(); // 0..1 across width
-    const arch = Math.sin(u * Math.PI); // taller in center, lower at sides
-    const cx = size * (0.18 + u * 0.64);
-    const cy = size * (0.64 - arch * (0.14 + rand() * 0.20) + (rand() - 0.5) * 0.10);
-    const r = size * (0.12 + rand() * 0.14);
-    const peak = 0.16 + rand() * 0.14;
-    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    g.addColorStop(0, `rgba(206, 210, 214, ${peak.toFixed(3)})`);
-    g.addColorStop(0.5, `rgba(176, 182, 190, ${(peak * 0.45).toFixed(3)})`);
-    g.addColorStop(1, 'rgba(140, 148, 158, 0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  // Multi-octave wispy collapse dust veil with clear torn pockets and
+  // warm sandstone-dust base transitioning to cool silver-blue moonlit tendrils.
+  const img = ctx.createImageData(size, size);
+  const d = img.data;
+  const hash = (ix: number, iy: number): number => {
+    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+    n = (n ^ (n >>> 13)) * 1274126177;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  };
+  const vnoise = (x: number, y: number): number => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy);
+    const b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1);
+    const e = hash(ix + 1, iy + 1);
+    return (a * (1 - ux) + b * ux) * (1 - uy) + (c * (1 - ux) + e * ux) * uy;
+  };
 
-  // Soft elliptical feather so alpha reaches 0 well inside all 4 edges
-  ctx.globalCompositeOperation = 'destination-in';
-  const mask = ctx.createRadialGradient(size * 0.5, size * 0.56, size * 0.08, size * 0.5, size * 0.56, size * 0.46);
-  mask.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  mask.addColorStop(0.62, 'rgba(255, 255, 255, 0.65)');
-  mask.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  ctx.fillStyle = mask;
-  ctx.fillRect(0, 0, size, size);
-  ctx.globalCompositeOperation = 'source-over';
+  for (let py = 0; py < size; py++) {
+    const v = py / (size - 1); // 0 = top, 1 = bottom
+    for (let px = 0; px < size; px++) {
+      const u = px / (size - 1);
+      // Soft arched silhouette: taller near center, feathered low at flanks & edges
+      const dx = (u - 0.5) / 0.46;
+      const archCenter = 0.62 - Math.sin(u * Math.PI) * 0.12;
+      const dy = (v - archCenter) / 0.36;
+      const r2 = dx * dx + dy * dy;
+      const env = r2 >= 1 ? 0 : Math.pow(1 - r2, 1.65);
+
+      // Wind-sheared multi-octave wisps with clear gaps so mist never reads as a uniform grey slab
+      const shearU = u * 5.2 + v * 1.1;
+      const shearV = v * 4.4 - u * 0.6;
+      const n1 = vnoise(shearU, shearV);
+      const n2 = vnoise(shearU * 2.3 + 7.1, shearV * 2.4 + 3.7);
+      const n3 = vnoise(shearU * 4.8 + 13.4, shearV * 4.6 + 9.2);
+      const fbm = n1 * 0.54 + n2 * 0.30 + n3 * 0.16;
+      // Carve wispy tendrils and translucent pockets
+      const wisp = Math.max(0, Math.min(1, (fbm - 0.32) / 0.52));
+      const alpha = env * (0.28 + 0.72 * wisp * wisp);
+
+      // Subtle color stratification: warm dusty limestone near lower mound base (v -> 1),
+      // cool moonlit silver-blue in upper airy tendrils (v -> 0)
+      const warmMix = Math.max(0, Math.min(1, (v - 0.35) * 1.35)) * (0.55 + 0.45 * n2);
+      const rCol = Math.round(146 + warmMix * 52 + wisp * 18);
+      const gCol = Math.round(160 + warmMix * 36 + wisp * 16);
+      const bCol = Math.round(186 + warmMix * 4 + wisp * 14);
+
+      const idx = (py * size + px) * 4;
+      d[idx] = Math.min(255, rCol);
+      d[idx + 1] = Math.min(255, gCol);
+      d[idx + 2] = Math.min(255, bCol);
+      d[idx + 3] = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -927,6 +957,42 @@ varying vec3 vMrWorldNorm;`,
     b.translate(px, py, pz);
     s13aCliffParts.push(b);
   }
+  // Scatter fractured limestone chips & cobbles around the s13a foreground boulder feet
+  // on the flat slate-blue court slab (merged into s13aCliffsMerged: 0 extra draw calls).
+  {
+    const chipRand = mulberry32((seed ^ 0x51a7c) >>> 0);
+    for (let bi = 0; bi < s13aBoulderSpecs.length; bi++) {
+      const [bsx, , bsz, bpx, , bpz] = s13aBoulderSpecs[bi];
+      const chipCount = bi === 0 || bi === 2 ? 6 : 4;
+      for (let ci = 0; ci < chipCount; ci++) {
+        const ang = (ci / chipCount) * Math.PI * 2 + (chipRand() - 0.5) * 0.75;
+        const rad = Math.max(bsx, bsz) * (0.48 + chipRand() * 0.42);
+        const cx = bpx + Math.cos(ang) * rad;
+        const cz = bpz + Math.sin(ang) * rad;
+        if (cx < -3.05 || cx > 3.05 || cz < 6.4 || cz > 12.2) continue;
+        const csx = 0.14 + chipRand() * 0.22;
+        const csy = 0.055 + chipRand() * 0.085;
+        const csz = 0.12 + chipRand() * 0.20;
+        const chip = new THREE.IcosahedronGeometry(0.5, 0);
+        const cp = chip.attributes.position as THREE.BufferAttribute;
+        for (let vi = 0; vi < cp.count; vi++) {
+          let vx = cp.getX(vi) * csx;
+          let vy = cp.getY(vi) * csy;
+          let vz = cp.getZ(vi) * csz;
+          // Flatten underside so each limestone chip seats flush on the court slab (y = -1.20)
+          if (vy < 0) vy *= 0.35;
+          const jitter = 0.85 + chipRand() * 0.30;
+          vx *= jitter;
+          vz *= jitter;
+          cp.setXYZ(vi, vx, vy, vz);
+        }
+        chip.computeVertexNormals();
+        chip.rotateY(chipRand() * Math.PI * 2);
+        chip.translate(cx, -1.165 + csy * 0.18, cz);
+        s13aCliffParts.push(chip);
+      }
+    }
+  }
   const s13aCliffsMerged = mergeIndexedGeometries(s13aCliffParts);
   for (const g of s13aCliffParts) g.dispose();
   applyRockGroundingVertexColors(s13aCliffsMerged);
@@ -1043,10 +1109,10 @@ varying vec3 vMrWorldNorm;`,
   if (mistTex) textures.push(mistTex);
 
   const mistMat = new THREE.MeshBasicMaterial({
-    color: 0xc2c8d0,
-    ...(mistTex ? { map: mistTex } : {}),
+    color: 0xffffff,
+    ...(mistTex ? { map: mistTex } : { color: 0xc2c8d0 }),
     transparent: true,
-    opacity: 0.36,
+    opacity: 0.34,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
@@ -1171,10 +1237,15 @@ varying vec3 vMrWorldNorm;`,
   pushDecal(5.6, 6.2, leftFootX, -1.162, leftFootZ, s13bYaw - 0.20, deepContactInk);
   pushDecal(5.6, 6.2, rightFootX, -1.162, rightFootZ, s13bYaw + 0.20, deepContactInk);
 
-  // s13a doorway sand mound & foreground rubble contact shadows (beds mound & boulders into court floor y=-1.20)
+  // s13a doorway sand mound & per-boulder foreground contact shadows (beds mound & boulders into court slab y=-1.20)
   pushDecal(5.8, 4.6, -0.20, -1.14, 4.75, 0, shadowInk);
   pushDecal(4.0, 3.0, 1.85, -1.14, 6.55, -0.18, shadowInk);
-  pushDecal(3.6, 2.4, -1.55, -1.14, 9.55, 0.22, shadowInk);
+  pushDecal(2.2, 1.8, -2.55, -1.182, 9.05, 0.35, deepContactInk);
+  pushDecal(1.4, 1.2, -1.88, -1.182, 7.45, -0.48, deepContactInk);
+  pushDecal(2.4, 2.0, -0.88, -1.182, 11.22, 0.82, deepContactInk);
+  pushDecal(1.2, 1.0, -0.90, -1.182, 10.58, -0.22, deepContactInk);
+  pushDecal(1.5, 1.25, 0.92, -1.182, 10.82, 1.15, deepContactInk);
+  pushDecal(1.7, 1.4, 2.02, -1.182, 9.45, -0.74, deepContactInk);
 
   const campShadowMerged = mergeIndexedGeometries(shadowParts);
   const shadowVertColors = new Float32Array(campShadowMerged.attributes.position.count * 3);
