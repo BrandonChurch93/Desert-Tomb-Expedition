@@ -183,6 +183,10 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // and crushed to a pitch-black silhouette; calibrate its unlit-bay indirect reflection (zero emissive, zero new lights)
   // so sunburst crown, face, emerald-gold scale robe, and mace/spear read as dark burnished antique gold in shadow.
   right_8: { exposure: 0.68, enamelSaturation: 1.25, enamelGain: 0.56, enamelRoughnessCap: 0.44, contrast: 1.08, blueLift: 0.5, saturation: 1.12, metalTint: [1.06, 0.96, 0.84] },
+  // quality3 trial 73: far-bay King 4 (left_8, unlit bay 8) inherited bay-4's heavy 4-torch attenuation (exposure 0.27, contrast 1.58)
+  // and crushed its face, feathers, collar, and lotus scepters into deep dark bronze; calibrate its unlit-bay indirect reflection
+  // (zero emissive, zero new lights) so it reads as dark burnished antique gold in shadow.
+  left_8: { exposure: 0.62, enamelSaturation: 1.28, enamelGain: 0.58, enamelRoughnessCap: 0.44, contrast: 1.06, blueLift: 0.55, saturation: 1.12, metalTint: [1.06, 0.96, 0.84] },
 };
 
 /**
