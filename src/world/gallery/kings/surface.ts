@@ -289,6 +289,18 @@ export function applyKingSatinGold(
     const footDustMetalCode = hasVertex
       ? `\n        metalnessFactor *= 1.0 - ( 1.0 - smoothstep( -2.80, -2.64, vKingWorldY ) ) * mix( 0.34, 1.0, kingCavity ) * 0.72;`
       : '';
+    const hemBounceCode = hasVertex
+      ? `
+        // quality3 trial 88 (Re-Judge 173 gap 2): faint warm sand-floor bounce rim along the lower drapery hem (y = -2.80..-1.05)
+        // so shadowed far-side rear pleats keep a sculpted silhouette against the dark tomb wall without brightening upper bodies
+        {
+          float kingHemBand = ( 1.0 - smoothstep( -1.95, -1.05, vKingWorldY ) ) * smoothstep( -2.84, -2.68, vKingWorldY );
+          float kingRim = pow( clamp( 1.0 - abs( dot( geometryNormal, geometryViewDir ) ), 0.0, 1.0 ), 1.7 );
+          vec3 kingSandBounce = galleryLight * uGalleryGain * vec3( 1.15, 1.25, 1.30 ) * kingHemBand * kingRim;
+          irradiance += kingSandBounce * 2.2;
+          radiance += kingSandBounce * 1.8;
+        }`
+      : '';
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <metalnessmap_fragment>',
@@ -341,7 +353,7 @@ export function applyKingSatinGold(
       )
       .replace(
         '#include <lights_fragment_end>',
-        `radiance = mix( radiance, galleryLight * uGalleryGain * ${KING_SATIN.mirrorFillGain.toFixed(3)}, ${KING_SATIN.mirrorFill.toFixed(3)} );
+        `radiance = mix( radiance, galleryLight * uGalleryGain * ${KING_SATIN.mirrorFillGain.toFixed(3)}, ${KING_SATIN.mirrorFill.toFixed(3)} );${hemBounceCode}
         #include <lights_fragment_end>`,
       );
   };
