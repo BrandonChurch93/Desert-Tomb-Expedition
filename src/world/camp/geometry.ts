@@ -2616,31 +2616,41 @@ export function buildMapTableAndPropsGeometry(
       geometry: outerGeo,
       matrix: scrollMat,
     });
-    // Nested inner paper coil (slightly recessed so ends read as thick rolled parchment)
-    const innerGeo = new THREE.CylinderGeometry(sc.r * 0.66, sc.r * 0.68, sc.len * 0.96, Math.max(8, segs - 2), 1, true);
-    {
+    // Nested intermediate & inner paper coils (recessed concentric wraps so ends read as thick rolled parchment)
+    for (const [radScale, lenScale, shade] of [
+      [0.84, 0.985, 0.90],
+      [0.64, 0.955, 0.72],
+    ] as const) {
+      const innerGeo = new THREE.CylinderGeometry(
+        sc.r * radScale,
+        sc.r * (radScale + 0.02),
+        sc.len * lenScale,
+        Math.max(8, segs - 2),
+        1,
+        true,
+      );
       const ip = innerGeo.attributes.position as THREE.BufferAttribute;
       const iCols = new Float32Array(ip.count * 3);
       for (let i = 0; i < ip.count; i++) {
-        iCols[i * 3] = 0.78;
-        iCols[i * 3 + 1] = 0.74;
-        iCols[i * 3 + 2] = 0.68;
+        iCols[i * 3] = shade * 1.02;
+        iCols[i * 3 + 1] = shade * 0.96;
+        iCols[i * 3 + 2] = shade * 0.86;
       }
       innerGeo.setAttribute('color', new THREE.BufferAttribute(iCols, 3));
+      parchmentParts.push({
+        geometry: innerGeo,
+        matrix: scrollMat,
+      });
     }
-    parchmentParts.push({
-      geometry: innerGeo,
-      matrix: scrollMat,
-    });
     // Darkened recessed core cap inside the scroll ends so it never looks see-through
-    const coreGeo = new THREE.CylinderGeometry(sc.r * 0.34, sc.r * 0.34, sc.len * 0.88, 8, 1, false);
+    const coreGeo = new THREE.CylinderGeometry(sc.r * 0.36, sc.r * 0.36, sc.len * 0.88, 8, 1, false);
     {
       const cp = coreGeo.attributes.position as THREE.BufferAttribute;
       const cCols = new Float32Array(cp.count * 3);
       for (let i = 0; i < cp.count; i++) {
-        cCols[i * 3] = 0.36;
-        cCols[i * 3 + 1] = 0.32;
-        cCols[i * 3 + 2] = 0.28;
+        cCols[i * 3] = 0.22;
+        cCols[i * 3 + 1] = 0.19;
+        cCols[i * 3 + 2] = 0.16;
       }
       coreGeo.setAttribute('color', new THREE.BufferAttribute(cCols, 3));
     }
@@ -2650,13 +2660,15 @@ export function buildMapTableAndPropsGeometry(
     });
   }
 
-  // 2 Weathered desert river stones holding the map down (camp.stones-holding-the-map-down)
+  // 2 Weathered desert sandstone/limestone cobbles holding the map down (camp.stones-holding-the-map-down)
   const mapStoneSpecs = [
-    { r: 0.058, x: -0.38, y: th * 0.5 + 0.023, z: -0.16, yaw: 0.4, sx: 1.12, sy: 0.58, sz: 0.92, seed: 1.3 },
-    { r: 0.052, x: -0.14, y: th * 0.5 + 0.021, z: -0.20, yaw: 1.2, sx: 1.02, sy: 0.60, sz: 1.16, seed: 3.7 },
+    // Left stone: broader, flatter wind-faceted buff desert river cobble
+    { r: 0.059, x: -0.38, y: th * 0.5 + 0.020, z: -0.16, yaw: 0.42, sx: 1.18, sy: 0.52, sz: 0.88, seed: 1.3, tone: [1.14, 1.08, 0.98] as const },
+    // Right stone: slightly taller blocky-rounded weathered sandstone paperweight
+    { r: 0.054, x: -0.14, y: th * 0.5 + 0.023, z: -0.20, yaw: 1.28, sx: 1.00, sy: 0.68, sz: 1.12, seed: 3.7, tone: [1.06, 0.99, 0.90] as const },
   ];
   for (const st of mapStoneSpecs) {
-    const stoneGeo = new THREE.SphereGeometry(st.r, 10, 7);
+    const stoneGeo = new THREE.IcosahedronGeometry(st.r, 1);
     const sp = stoneGeo.attributes.position as THREE.BufferAttribute;
     const sCols = new Float32Array(sp.count * 3);
     for (let i = 0; i < sp.count; i++) {
@@ -2667,19 +2679,26 @@ export function buildMapTableAndPropsGeometry(
       const nx = vx / len;
       const ny = vy / len;
       const nz = vz / len;
-      // Subtle weathered river-cobble facets (3D xyz so seam stays watertight) + flattened resting base
+      // Asymmetric wind-worn desert cobble cleavage planes + flat resting bottom & broad weathered top table
       const facet =
         1.0 +
-        Math.sin(nx * 3.1 + st.seed) * Math.cos(nz * 2.9 - st.seed * 0.6) * 0.08 +
-        Math.sin(ny * 4.2 + nx * 2.4 + st.seed) * 0.04;
-      const flatY = ny < -0.15 ? vy * (0.66 + 0.34 * smoothstep(-0.7, -0.15, ny)) : vy;
-      sp.setXYZ(i, vx * facet, flatY * facet, vz * facet);
-      // Grounded base contact darkening + subtle sunlit mineral variation on the upper crown
-      const baseAO = 0.46 + 0.58 * smoothstep(-0.75, 0.55, ny);
-      const grain = 0.94 + 0.12 * Math.sin(nx * 5.2 - nz * 4.1 + st.seed);
-      sCols[i * 3] = baseAO * grain * 1.02;
-      sCols[i * 3 + 1] = baseAO * grain * 0.98;
-      sCols[i * 3 + 2] = baseAO * grain * 0.93;
+        Math.sin(nx * 2.7 + st.seed) * Math.cos(nz * 2.5 - st.seed * 0.7) * 0.16 +
+        Math.sin(ny * 3.8 + nx * 2.9 + st.seed * 1.4) * 0.09 +
+        (nx > 0.25 ? -0.06 * (nx - 0.25) : 0);
+      let modY = vy;
+      if (ny < -0.12) {
+        modY = vy * (0.56 + 0.44 * smoothstep(-0.78, -0.12, ny));
+      } else if (ny > 0.48) {
+        modY = vy * (0.86 + 0.14 * (1 - smoothstep(0.48, 0.95, ny)));
+      }
+      sp.setXYZ(i, vx * facet, modY * facet, vz * facet);
+      // Grounded base contact darkening + sun-bleached pale desert limestone/sandstone crown
+      const baseAO = 0.42 + 0.66 * smoothstep(-0.72, 0.58, ny);
+      const grain = 0.92 + 0.16 * Math.sin(nx * 5.6 - nz * 4.3 + ny * 3.1 + st.seed);
+      const dustRim = smoothstep(0.30, 0.92, ny) * 0.10;
+      sCols[i * 3] = Math.min(1.30, baseAO * grain * st.tone[0] + dustRim);
+      sCols[i * 3 + 1] = Math.min(1.24, baseAO * grain * st.tone[1] + dustRim * 0.92);
+      sCols[i * 3 + 2] = Math.min(1.14, baseAO * grain * st.tone[2] + dustRim * 0.78);
     }
     stoneGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
     stoneGeo.computeVertexNormals();
