@@ -336,16 +336,16 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _brF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
                 float _brBowlRim = _brF1 * _brF1 * sqrt( _brF1 );
                 float _brFlute = 0.84 + 0.16 * cos( atan( _brDz, _brDx ) * 16.0 );
-                reflectedLight.indirectDiffuse *= ( 1.0 - 0.34 * _brUnderLip );
-                reflectedLight.indirectSpecular += ( vec3( 0.44, 0.19, 0.036 ) * material.specularColor * ( _brLip * 1.15 + _brUpper * _brFlute + _brBowlRim * 0.42 )
-                  + vec3( 0.58, 0.16, 0.016 ) * _brCoals ) * _brLit;
+                reflectedLight.indirectDiffuse *= ( 1.0 - 0.42 * _brUnderLip );
+                reflectedLight.indirectSpecular += ( vec3( 0.56, 0.25, 0.048 ) * material.specularColor * ( _brLip * 1.45 + _brUpper * _brFlute * 1.30 + _brBowlRim * 0.58 )
+                  + vec3( 0.68, 0.20, 0.020 ) * _brCoals ) * _brLit;
               } else {
-                // Subtle warm firelight Fresnel glint on the fluted pedestal collar & stem of all four standing bronze braziers (T90; zero when unlit)
+                // Subtle warm firelight Fresnel glint on the fluted pedestal collar & stem of all four standing bronze braziers (T90/T120; zero when unlit)
                 float _brF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
                 float _brRim = _brF1 * _brF1 * _brF1;
                 float _brStemH = smoothstep( -3.15, -2.54, vBurialWorldPos.y );
                 float _brCollar = exp( -pow( ( vBurialWorldPos.y + 2.62 ) / 0.045, 2.0 ) );
-                reflectedLight.indirectSpecular += vec3( 0.34, 0.145, 0.028 ) * material.specularColor * ( _brRim * ( 0.40 + 0.60 * _brStemH ) + _brCollar * 0.32 ) * _brLit;
+                reflectedLight.indirectSpecular += vec3( 0.42, 0.18, 0.036 ) * material.specularColor * ( _brRim * ( 0.45 + 0.65 * _brStemH ) + _brCollar * 0.44 ) * _brLit;
               }
             }`
           : '';
@@ -787,6 +787,31 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
             reflectedLight.indirectSpecular *= _bAo;`,
             );
         }
+        if (isBronze) {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+            // Hand-hammered dark antique Egyptian bronze patina, decorative turned bowl bands, and soot-charred rim shading on braziers & bronze hardware (S10 / T120)
+            vec2 _bzP = vec2( vBurialWorldPos.x * 16.0 + vBurialWorldPos.z * 14.0, vBurialWorldPos.y * 22.0 );
+            float _bzHam1 = 0.5 + 0.5 * ( sin( _bzP.x * 2.1 + sin( _bzP.y * 1.9 ) * 1.3 ) * cos( _bzP.y * 2.3 - sin( _bzP.x * 1.7 ) * 1.2 ) );
+            float _bzHam2 = 0.5 + 0.5 * ( sin( _bzP.x * 6.4 - _bzP.y * 5.8 ) * cos( _bzP.y * 7.1 + _bzP.x * 4.9 ) );
+            float _bzHam = _bzHam1 * 0.58 + _bzHam2 * 0.42;
+            // Subtle aged dark bronze / faint verdigris-patina mottling in recessed hollows
+            float _bzAge = 0.5 + 0.5 * sin( vBurialWorldPos.x * 4.3 + vBurialWorldPos.z * 3.9 + vBurialWorldPos.y * 5.2 );
+            // Decorative turned horizontal relief grooves around the brazier bowl belly & upper rim lip
+            float _bzGroove1 = exp( -pow( ( vBurialWorldPos.y + 2.455 ) / 0.011, 2.0 ) );
+            float _bzGroove2 = exp( -pow( ( vBurialWorldPos.y + 2.525 ) / 0.013, 2.0 ) );
+            float _bzGroove3 = exp( -pow( ( vBurialWorldPos.y + 2.615 ) / 0.014, 2.0 ) );
+            float _bzBandDark = clamp( _bzGroove1 * 0.52 + _bzGroove2 * 0.42 + _bzGroove3 * 0.36, 0.0, 0.65 );
+            // Burnished antique bronze crest highlights between turned bands & along the top rim
+            float _bzBandLift = exp( -pow( ( vBurialWorldPos.y + 2.415 ) / 0.012, 2.0 ) ) * 0.28
+                              + exp( -pow( ( vBurialWorldPos.y + 2.488 ) / 0.015, 2.0 ) ) * 0.18;
+            // Darken uniform tan-brown bronze toward deeper oil-rubbed antique bronze with hammered sheen breakup
+            vec3 _bzPatina = mix( vec3( 0.46, 0.40, 0.32 ), vec3( 1.06, 0.90, 0.68 ), _bzHam );
+            vec3 _bzOxid = mix( vec3( 0.88, 0.96, 0.88 ), vec3( 1.04, 0.96, 0.86 ), _bzAge );
+            diffuseColor.rgb = diffuseColor.rgb * _bzPatina * _bzOxid * ( 1.0 - _bzBandDark ) + vec3( 0.055, 0.036, 0.016 ) * _bzBandLift * ( 0.55 + 0.45 * _bzHam );`,
+          );
+        }
         if (isStar) {
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <map_fragment>',
@@ -822,7 +847,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
             : isGold
               ? 'burial.chamber.goldPatina.v2'
               : isBronze
-                ? 'burial.chamber.brazierGlow.v2'
+                ? 'burial.chamber.brazierGlow.v3'
                 : isTrim
                   ? 'burial.chamber.trimFrieze.v2'
                   : isStar
