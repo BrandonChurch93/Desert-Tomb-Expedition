@@ -1,55 +1,40 @@
 {
   "unit": "front",
   "branch": "quality3/front",
-  "commit": "8d3ab24d74b0ec9b2628972f6c0e0a35d8bd9748",
-  "shortCommit": "8d3ab24d",
-  "rejudgeNumber": 126,
-  "timestamp": "2026-12-11 07:43 PM MST",
+  "commit": "6f9615a5a0e2c780059d5313c0ba0c00a3d25128",
+  "rejudge_number": 131,
+  "judged_at_mt": "2026-12-11 09:42 PM MST",
   "score": 9.9,
-  "previousScore": 9.7,
-  "previousCommit": "6668f622",
-  "delta": "+0.2",
-  "gateStatus": "PASS",
-  "baselineCommit": "242c116b",
-  "frameTime": {
+  "verdict": "PASS",
+  "previous_score": 9.9,
+  "previous_commit": "8d3ab24d74b0ec9b2628972f6c0e0a35d8bd9748",
+  "frametime_5leg_vs_242c116b": {
     "front.test": {
-      "protocol": "5-leg 30-draw A/B/A/B/A",
-      "baseLegs_ms": [483.7, 485.8, 482.0],
-      "baseMean_ms": 483.83,
-      "baseSpreadPct": 0.79,
-      "trialLegs_ms": [475.8, 478.5],
-      "trialMean_ms": 477.15,
-      "deltaPct": -1.38,
+      "legs_ms": { "A1": 490.0, "B1": 496.2, "A2": 479.2, "B2": 487.5, "A3": 491.7 },
+      "base_median_ms": 490.0,
+      "base_spread_ms": 12.5,
+      "base_spread_pct": 2.55,
+      "new_median_ms": 491.85,
+      "delta_pct": 0.38,
       "drawCalls": 45,
-      "baseDrawCalls": 44,
-      "triangles": 80789,
-      "baseTriangles": 74591,
-      "pass": true
+      "triangles": 80789
     },
     "front-back": {
-      "protocol": "5-leg 30-draw A/B/A/B/A",
-      "baseLegs_ms": [647.4, 639.5, 665.2],
-      "baseMean_ms": 650.70,
-      "baseSpreadPct": 3.95,
-      "trialLegs_ms": [615.5, 627.2],
-      "trialMean_ms": 621.35,
-      "deltaPct": -4.51,
+      "legs_ms": { "A1": 608.7, "B1": 595.5, "A2": 601.6, "B2": 593.5, "A3": 604.4 },
+      "base_median_ms": 604.4,
+      "base_spread_ms": 7.1,
+      "base_spread_pct": 1.17,
+      "new_median_ms": 594.5,
+      "delta_pct": -1.64,
       "drawCalls": 39,
-      "baseDrawCalls": 39,
-      "triangles": 87416,
-      "baseTriangles": 67126,
-      "pass": true
+      "triangles": 87416
     }
   },
-  "fullSuite": {
-    "files": "103/104 (PASS ex-known 1-px gallery.look still-fresh flake)",
-    "tests": "686/687",
-    "pass": true
-  },
-  "sheetPath": "judging/q3/sheets/front-8d3ab24d-sheet.jpg",
-  "topThreeGaps": [
-    "Colossi chest and shoulder musculature (01-front-ref-rough / 04-front-ref-film): the newly sculpted pharaonic facial planes and weathered plinths look terrific; adding subtle pectoral/collarbone stone relief and weathered vertical chisel striations down the forearms and knees will bring the seated bodies up to the same sculpted crispness as the faces.",
-    "Doorway central vertical seam and threshold (01-front-ref-rough / 04-front-ref-film): where the stone door meets the sandstone paving stones at the bottom, adding a thin dark recessed threshold shadow slot and a slight wind-drifted sand wedge tucked against the lower door corners will anchor the monumental slab even more physically.",
-    "Reverse-view sunlit canyon mouth (03-front-back-rough): the backlit desert sky gradient and sunlit dust plumes eliminated the old V-edge cleanly; adding a faint distant sunlit canyon-rim/mesa horizon silhouette peeking low through the golden haze will give the exit even stronger outdoor depth."
+  "full_suite": "103/104 files, 686/687 tests PASS (ex-known 1-px gallery.look still-fresh flake)",
+  "sheet": "judging/q3/sheets/front-6f9615a5-sheet.jpg",
+  "top_three_gaps": [
+    "Foreground rocks on the sunlit left sand bank and shadowed right sand bank (01-front-ref-rough / 04-front-ref-film) read slightly smooth and rounded compared to the sharp layered sandstone canyon walls; sharper cleaved angular sandstone facet planes and strata ridges would match the canyon geology.",
+    "In 02-front-walk-rough, the very bottom-right foreground corner of the near canyon wall shows a small flat-shaded triangular plane edge; smoothing or tucking that near-wall lip will keep the walking approach 100% seamless.",
+    "The central doorway sun-disc medallion (01-front-ref-rough / 04-front-ref-film) would gain extra carved depth from a warm raking-sun highlight rim on the upper-right beveled ring and faint desert dust settled in the lower recessed spoke valleys."
   ]
 }
