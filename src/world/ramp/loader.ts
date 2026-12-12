@@ -3004,6 +3004,11 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float windRipple = 0.72 + 0.28 * sin( vRampFloorXZ.y * 1.9 + vRampFloorXZ.x * 4.3 );
                 float sandFill = crevice * sideDrift * windRipple * ( 1.0 - groove ) * 0.58;
                 diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.30, 0.20, 0.105 ), sandFill );
+                // Inside the direct skylight sunbeam pool around the trigger stone, windblown dust & bright solar bounce
+                // soften harsh dark mortar seams so the sunlit flagstones read as luminous cream-ivory sandstone (S03).
+                float sunPoolCore = clamp( vRampDayMod.y * 1.18, 0.0, 1.0 );
+                float sunMortarLift = crevice * sunPoolCore * ( 1.0 - groove ) * 0.62;
+                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.36, 0.27, 0.165 ), sunMortarLift );
               }`,
             )
             .replace(
@@ -3018,11 +3023,14 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   exp( -fL1 * fL1 ) * min( 1.25, uRampA.y * 0.62 ) +
                   exp( -fR1 * fR1 ) * min( 1.25, uRampA.z * 0.68 ) +
                   exp( -fL2 * fL2 ) * min( 1.25, uRampB.x * 0.74 );
-                lightMapIrradiance += vec3( 0.44, 0.22, 0.062 ) * ( fTorchSpill * lightMapIntensity );
+                // Luminous cream-ivory desert sun glare core on the flagstones inside the diagonal sunbeam pool (S03)
+                float sunGlare = clamp( vRampDayMod.y, 0.0, 1.0 );
+                lightMapIrradiance += ( vec3( 0.44, 0.22, 0.062 ) * fTorchSpill
+                                      + vec3( 0.40, 0.33, 0.205 ) * ( sunGlare * sunGlare * min( 1.20, uRampA.x ) ) ) * lightMapIntensity;
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.floor.v4';
+        mat.customProgramCacheKey = () => 'ramp.baked.floor.v5';
       }
       if (name === 'ramp_sand') {
         // Subtle wind-blown desert sand ripples, warm sunlit ripple crests, and wall-cove shadow
