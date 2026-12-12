@@ -189,13 +189,14 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
               '#include <begin_vertex>',
               `#include <begin_vertex>\nvBurialWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;${extraVertAssign}`,
             );
-          const graniteNoiseHelper = isGranite
-            ? `\nfloat _bHash( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
+          const valueNoiseHelper =
+            isGranite || isGold
+              ? `\nfloat _bHash( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
 float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( _bHash( i ), _bHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( _bHash( i + vec2( 0.0, 1.0 ) ), _bHash( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }`
-            : '';
+              : '';
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <common>',
-            `#include <common>\nvarying vec3 vBurialWorldPos;${extraVarying}${graniteNoiseHelper}`,
+            `#include <common>\nvarying vec3 vBurialWorldPos;${extraVarying}${valueNoiseHelper}`,
           );
         }
         const graniteGraze = isGranite
@@ -299,9 +300,9 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
             float _gLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
             diffuseColor.rgb = mix( diffuseColor.rgb, vec3( _gLuma ) * vec3( 1.24, 1.08, 0.74 ), 0.36 );
             if ( abs( vBurialWorldPos.x ) > 2.6 || vBurialWorldPos.z < -111.9 ) {
-              vec2 _gp = vec2( vBurialWorldPos.x + vBurialWorldPos.z, vBurialWorldPos.y );
-              vec2 _gw1 = abs( fract( _gp * 0.31 + vec2( _gp.y * 0.21, -_gp.x * 0.17 ) ) * 2.0 - 1.0 );
-              float _gPat = _gw1.x * 0.55 + _gw1.y * 0.45;
+              vec2 _gp = abs( vBurialWorldPos.x ) > 2.6 ? vBurialWorldPos.zy : vBurialWorldPos.xy;
+              float _gN1 = _bVNoise( _gp * 0.72 );
+              float _gPat = _gN1 * 0.56 + _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _gp * 1.95 + vec2( _gN1 * 1.4, -_gN1 * 1.1 ) ) * 0.44;
               float _wallH = clamp( ( vBurialWorldPos.y + 3.20 ) / 2.75, 0.0, 1.0 );
               // Gentle soot tarnish rising from the back/side fire channels, plus darker heat/soot plumes right above the rear floor flames
               float _soot = clamp( ( 0.85 - _wallH * 1.25 ) * ( 0.42 + 0.58 * _gPat ), 0.0, 0.36 );
