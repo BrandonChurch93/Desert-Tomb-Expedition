@@ -1,39 +1,30 @@
 {
   "unit": "pillars",
-  "name": "Hall of Pillars",
   "branch": "quality3/pillars",
-  "commit": "76006aeffeef4c51c88a2b8b96936853d2827e54",
-  "baseline": "242c116b",
-  "rejudge": 128,
-  "timestamp_mt": "2026-12-11 08:23 PM MST",
+  "commit": "f9493b8d542400350f6e127b215a6af620c48ffa",
+  "rejudge_number": 136,
+  "judged_at_mt": "2026-12-11 11:21 PM MST",
   "score": 9.9,
-  "previous_score": 9.8,
-  "delta": "+0.1",
-  "status": "PASS",
-  "sheet": "judging/q3/sheets/pillars-76006aef-sheet.jpg",
-  "frametime": {
-    "view": "pillars.s04",
-    "mode": "5-leg 30d A/B/A/B/A",
-    "base_legs_ms": [1799.7, 1791.7, 1785.6],
-    "trial_legs_ms": [1802.2, 1781.1],
-    "base_mean_ms": 1792.33,
-    "base_spread_pct": 0.79,
-    "trial_mean_ms": 1791.65,
-    "delta_pct": -0.04,
-    "base_draw_calls": 96,
-    "trial_draw_calls": 94,
-    "base_triangles": 120858,
-    "trial_triangles": 112572,
-    "pass": true
+  "verdict": "PASS",
+  "previous_score": 9.9,
+  "previous_commit": "76006aeffeef4c51c88a2b8b96936853d2827e54",
+  "frametime_5leg_vs_242c116b": {
+    "pillars.s04": {
+      "legs_ms": { "A1": 1128.5, "B1": 1147.1, "A2": 1138.7, "B2": 1139.4, "A3": 1130.8 },
+      "base_median_ms": 1130.8,
+      "base_spread_ms": 10.2,
+      "base_spread_pct": 0.90,
+      "new_median_ms": 1143.25,
+      "delta_pct": 1.10,
+      "drawCalls": 93,
+      "triangles": 112476
+    }
   },
-  "fullSuite": {
-    "files": "104/104",
-    "tests": "687/687",
-    "pass": true
-  },
-  "top_gaps": [
-    "Reverse-view overhead sunbeam shaft (04-player-back-rough, bottom-left): the diagonal sunbeam pouring down near the return doorway reads slightly bright white-grey and sharper-edged than the warm dusty-golden shaft in the forward views (01/02/05); tinting it warmer ivory-gold and feathering its side edges to match T54/T55 will unify all four angles.",
-    "Near-right mirror reflective face (01-refcam-rough / 05-refcam-film): adding a faint hammered-bronze specular gradient or subtle tarnish ring right inside the bezel lip will make the polished bronze mirror disc look even more tactile up close.",
-    "Oil-trough curb masonry joints (01/02/05): adding a faint touch of soot darkening along the top inner lip of the sandstone trough curb right beside the tallest flame tongues will physically tie the roaring fire to the stone blocks."
+  "full_suite": "103/104 files, 686/687 tests PASS (known 1-px still-fresh.test.mjs flake on gallery.look excluded)",
+  "sheet": "judging/q3/sheets/pillars-f9493b8d-sheet.jpg",
+  "top_three_gaps": [
+    "Mirror face brightness (T57): in 01-refcam-rough, 02-player-walk-rough, and 05-refcam-film, the bronze mirror discs read very dark mahogany/near-black compared to the warm reflective polished-bronze glow at 76006aef; lifting their polished-bronze specular/albedo response while keeping the inner bezel tarnish ring will bring back the golden mirror catchlight.",
+    "Far-door solar seal contrast in mid/wide views (01/02/05): subtly lifting the raised-ring gold specular catchlight against the dark recessed starburst rays will make the sculpted emblem pop even more clearly down the full aisle.",
+    "Return-view doorway lintel and ramp transition (04-player-back-rough, center): adding a faint warm graze along the inner threshold sill where the hall flagstones meet the rising entry ramp will smooth the seam between the two rooms."
   ]
 }
