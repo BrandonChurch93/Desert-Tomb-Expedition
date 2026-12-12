@@ -264,6 +264,15 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _tRim = ( 0.45 + 0.70 * ( 4.0 * _tV * ( 1.0 - _tV ) ) )
                 * ( 0.72 + 0.52 * clamp( abs( vBurialWorldPos.x ) * 1.32, 0.0, 1.0 ) );
               reflectedLight.indirectSpecular += vec3( 0.24, 0.135, 0.038 ) * _tBevel * _tRim * _tLit;
+            } else if ( vBurialWorldPos.y > -0.75 ) {
+              // Upper wall starry frieze band: moody weathered midnight-indigo recessed band with subtle antique-gold firelight catch on the five-pointed stars & double borders, fading into corner shadow (S10, zero when unlit, T93)
+              float _uLit = step( 0.001, lightMapIntensity );
+              float _uLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+              float _uGold = smoothstep( 0.055, 0.20, _uLuma );
+              float _uCorner = clamp( ( abs( vBurialWorldPos.x ) - 1.65 ) * 0.65, 0.0, 1.0 ) * clamp( ( max( -111.5 - vBurialWorldPos.z, vBurialWorldPos.z + 106.2 ) ) * 0.90, 0.0, 1.0 );
+              float _uFade = 1.0 - 0.68 * _uCorner;
+              reflectedLight.indirectDiffuse += ( vec3( 0.0025, 0.0055, 0.017 ) * ( 1.0 - _uGold ) + vec3( 0.024, 0.015, 0.0045 ) * _uGold ) * _uFade * _uLit;
+              reflectedLight.indirectSpecular += vec3( 0.072, 0.046, 0.014 ) * _uGold * _uFade * _uLit;
             }`
           : '';
         const goldWallSheen = isGold
@@ -693,7 +702,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               : isBronze
                 ? 'burial.chamber.brazierGlow.v2'
                 : isTrim
-                  ? 'burial.chamber.trimFrieze'
+                  ? 'burial.chamber.trimFrieze.v2'
                   : 'burial.chamber.metalShare';
       disposables.push(mat);
       materials.set(name, mat);
