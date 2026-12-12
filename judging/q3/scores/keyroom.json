@@ -1,39 +1,48 @@
 {
   "unit": "keyroom",
+  "unit_name": "Key Room",
   "branch": "quality3/keyroom",
-  "commit": "d322e52167e3211301e6abd297e75ca14bd27ed0",
-  "rejudge_number": 166,
-  "judged_at_mt": "2026-12-12 08:23 AM MST",
+  "commit": "1e2398b631bd5aa61c3d4ddcc691cec011c73427",
+  "rejudge": 181,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "22a56957429a0d0bbe9721ba55b118fcd2624c7a",
-  "frametime_5leg_vs_242c116b": {
-    "keyroom.test": {
-      "legs_ms": { "A1": 1966.5, "B1": 1962.6, "A2": 1980.7, "B2": 1929.1, "A3": 1973.2 },
-      "base_median_ms": 1973.2,
-      "base_mean_ms": 1973.47,
-      "base_spread_ms": 14.2,
-      "base_spread_pct": 0.72,
-      "new_mean_ms": 1945.85,
-      "delta_pct": -1.39,
-      "delta_mean_pct": -1.40,
-      "drawCalls": 177,
-      "triangles": 1120350,
-      "baseDrawCalls": 170,
-      "baseTriangles": 1119186
+  "previous_commit": "d322e52167e3211301e6abd297e75ca14bd27ed0",
+  "sheet": "judging/q3/sheets/keyroom-1e2398b6-sheet.jpg",
+  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "frametime": {
+    "method": "5-leg 30-draw A/B/A/B/A",
+    "views": {
+      "keyroom.test": {
+        "legs_ms": { "A1": 1983.6, "B1": 1932.0, "A2": 1965.4, "B2": 1965.4, "A3": 1986.2 },
+        "base_median_ms": 1983.6,
+        "base_mean_ms": 1978.40,
+        "base_spread_ms": 20.8,
+        "base_spread_pct": 1.05,
+        "trial_mean_ms": 1948.70,
+        "delta_vs_base_median_pct": -1.76,
+        "delta_vs_base_mean_pct": -1.50,
+        "draw_calls": 177,
+        "triangles": 1120350,
+        "base_draw_calls": 170,
+        "base_triangles": 1119186,
+        "verdict": "PASS"
+      }
     }
   },
-  "full_suite": "103/104 files, 686/687 tests PASS (1 excluded known 1-px tools/still-fresh.test.mjs flake on gallery.look)",
-  "lowest_resources": {
-    "root_free_mb": 1381,
-    "shm_free_mb": 826,
-    "mem_available_mb": 4013
+  "tests": {
+    "command": "npx vitest run --maxWorkers=1",
+    "files_passed": 104,
+    "files_total": 104,
+    "tests_passed": 687,
+    "tests_total": 687,
+    "verdict": "PASS"
   },
-  "sheet": "judging/q3/sheets/keyroom-d322e521-sheet.jpg",
+  "notes": "Batch T126–T129 visibly lifts verdigris-bronze gear teeth and spokes inside the left stone recess, deepens ceiling spike collar socket AO while removing rim highlights, grounds the torch timber and forged iron bracket in matte soot patina, and calms the dressed-limestone relief on pedestal and slab. Clean rough/film agreement; zero regressions.",
   "top_three_gaps": [
-    "In 01-keyroom-ref-rough and 04-keyroom-ref-film, the carved gilded exit door's concentric solar rings and vertical lower panel grooves read cleanly; a touch more recessed crevice patina inside the outer solar ring and subtle vertical wear along the door's bottom threshold edge would further enrich the bronze relief.",
-    "In 02-keyroom-fwd-rough, the hanging oxidized-bronze spikes look lethal and well-patinated with crisp tip glints; a faint hint of dust/chisel-scar variation along the underside of the stone ceiling slab right between the spike collars would break up the slab soffit even more naturally.",
-    "In 03-keyroom-back-rough, the carved entry doorframe jambs and lintel read crisply; slightly warmer torch-bounce tint on the upper inner jamb bevel facing the left wall sconce would tie the reverse-view doorway into the room's warm firelight."
-  ]
+    "In 01-keyroom-ref-rough and 04-keyroom-ref-film, the stone floor slabs immediately around the base of the central key pedestal have a slightly crisp dark-to-light step along the pedestal foot; softer dust-drift feathering around the lower plinth corners would blend the pedestal even more naturally into the flagstones.",
+    "In 02-keyroom-fwd-rough, the recessed gilded bronze exit door shows crisp concentric solar rings, while the lower vertical fluted panel below the rings reads slightly smooth; fine vertical brush/patina grain in those lower flutes would balance the upper solar medallion.",
+    "In 03-keyroom-back-rough, the ashlar blocks flanking the reverse entry doorway to Blade Bridge read slightly uniform brown in shadow; subtle stone-to-stone value variation and deeper mortar crevice occlusion along the right-hand return wall would enrich the reverse sightline."
+  ],
+  "timestamp_mt": "2026-12-12 13:45 MT"
 }
