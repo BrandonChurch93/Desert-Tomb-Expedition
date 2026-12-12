@@ -69,22 +69,28 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       vec3 coolMist = vec3(0.46, 0.38, 0.28);
       col = mix(warmJamb, coolMist, clamp(farChamberMist * 1.15 * (1.0 - jambReturn * 0.55), 0.0, 0.68));
     } else {
-      // Overhead luminous golden sunbeam shaft with fanning crepuscular rays descending onto the sun-disc portal (matching S06)
-      float fanX = (vUv.x - 0.5) / (0.68 + 0.58 * (1.0 - vUv.y));
-      float fx = fanX * 1.48;
+      // Overhead luminous desert-ivory crepuscular sunbeam shafts descending onto the sun-disc portal (matching S06)
+      float fanX = (vUv.x - 0.5) / (0.58 + 0.68 * (1.0 - vUv.y));
+      float fx = fanX * 1.56;
       float coneX = exp(-fx * fx);
-      float shaftCoord = fanX * 3.1 + (vUv.y - 0.5) * 0.22;
-      vec4 rv = (shaftCoord + vec4(0.92, 0.36, -0.08, -0.48)) * vec4(3.6, 3.4, 3.1, 3.5);
-      float r5 = (shaftCoord - 0.96) * 3.8;
-      float rays = 0.42
-        + dot(vec4(0.34, 0.48, 0.58, 0.44), exp(-rv * rv))
-        + 0.30 * exp(-r5 * r5);
-      float vertGrad = 0.26 + 0.74 * smoothstep(0.08, 0.88, vUv.y);
-      // Carve subtle contrast around the shadowed doorway aperture (|x| < 0.62, y < -1.25) so the interior recession stays deep
+      float shaftCoord = fanX * 3.15 + (vUv.y - 0.5) * 0.16;
+      vec4 rv = (shaftCoord + vec4(0.96, 0.40, -0.06, -0.48)) * vec4(5.8, 5.4, 5.0, 5.6);
+      float r5 = (shaftCoord - 0.94) * 6.0;
+      float rays = 0.16
+        + dot(vec4(0.46, 0.68, 0.84, 0.62), exp(-rv * rv))
+        + 0.42 * exp(-r5 * r5);
+      // Fine sparkling sunlit dust motes suspended inside the upper sunbeam cone (zero extra geometry)
+      vec2 speckCell = floor(vec2(vWorldPos.x * 13.5, vWorldPos.y * 13.5 - uTimeS * 0.18 + vWorldPos.z * 3.7));
+      vec2 speckFrac = fract(vec2(vWorldPos.x * 13.5, vWorldPos.y * 13.5 - uTimeS * 0.18 + vWorldPos.z * 3.7)) - 0.5;
+      float speckHash = fract(sin(dot(speckCell, vec2(127.1, 311.7)) + uSeed * 7.3) * 43758.5453);
+      float speckMask = smoothstep(0.92, 0.995, speckHash) * exp(-dot(speckFrac, speckFrac) * 42.0);
+      float topAperture = smoothstep(0.28, 0.92, vUv.y);
+      float vertGrad = 0.18 + 0.82 * smoothstep(0.10, 0.88, vUv.y);
+      // Carve contrast around the shadowed doorway aperture (|x| < 0.62, y < -1.25) so the interior recession stays deep
       float doorHole = (1.0 - smoothstep(0.45, 0.72, abs(vWorldPos.x))) * (1.0 - smoothstep(-1.42, -1.10, vWorldPos.y));
-      finalShape = coneX * rays * vertGrad * 1.72 * (1.0 - 0.58 * doorHole);
-      // Linear-space warm golden sunbeam (low linear blue preserves rich sunlit gold after ACES/sRGB encoding)
-      col = mix(vec3(1.0, 0.52, 0.09), vec3(1.0, 0.72, 0.22), smoothstep(0.18, 0.90, vUv.y));
+      finalShape = (coneX * rays * vertGrad * 1.62 + coneX * speckMask * topAperture * 2.4) * (1.0 - 0.66 * doorHole);
+      // Luminous warm desert-ivory daylight at the ceiling shaft warming to pale sunlit gold over the sun disc (S06)
+      col = mix(vec3(1.0, 0.72, 0.34), vec3(1.0, 0.92, 0.70), smoothstep(0.20, 0.92, vUv.y));
     }
 
     float alpha = finalShape * maskBase * wisp * uIntensity * uOpacity;
