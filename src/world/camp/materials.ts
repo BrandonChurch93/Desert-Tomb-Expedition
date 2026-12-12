@@ -607,8 +607,8 @@ varying vec3 vTentWorldNormal;`,
     map: atlas.parchmentMap.map,
     roughnessMap: atlas.parchmentMap.roughnessMap,
     bumpMap: atlas.parchmentMap.bumpMap,
-    bumpScale: 0.016,
-    roughness: 0.89,
+    bumpScale: 0.032,
+    roughness: 0.94,
     metalness: 0.0,
     side: THREE.DoubleSide,
     vertexColors: true,
@@ -623,8 +623,8 @@ varying vec3 vTentWorldNormal;`,
 
   const journalPages = new THREE.MeshStandardMaterial({
     name: 'camp_journal_pages',
-    color: 0xe6d7b4,
-    roughness: 0.9,
+    color: 0xd6c39c,
+    roughness: 0.93,
     metalness: 0.0,
   });
 
@@ -637,9 +637,9 @@ varying vec3 vTentWorldNormal;`,
 
   const metalCan = new THREE.MeshStandardMaterial({
     name: 'camp_metal_can',
-    color: 0x989a94,
-    roughness: 0.66,
-    metalness: 0.34,
+    color: 0xb8a686,
+    roughness: 0.42,
+    metalness: 0.56,
     vertexColors: true,
   });
 

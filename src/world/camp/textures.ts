@@ -1022,46 +1022,63 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     const rimBurn = edgeDist < 0.022 ? (0.022 - edgeDist) / 0.022 : 0;
 
     // Field-satchel fold creases (vertical & horizontal crease lines with subtle highlight/shadow lip)
-    const foldV1 = Math.exp(-Math.pow((u - 0.34) / 0.012, 2));
-    const foldV2 = Math.exp(-Math.pow((u - 0.67) / 0.012, 2));
-    const foldH1 = Math.exp(-Math.pow((v - 0.50) / 0.014, 2));
-    const foldCrease = Math.max(Math.max(foldV1, foldV2), foldH1) * 0.22;
+    const foldV1 = Math.exp(-Math.pow((u - 0.34) / 0.015, 2));
+    const foldV2 = Math.exp(-Math.pow((u - 0.67) / 0.015, 2));
+    const foldH1 = Math.exp(-Math.pow((v - 0.50) / 0.017, 2));
+    const foldCrease = Math.max(Math.max(foldV1, foldV2), foldH1) * 0.42;
 
-    // Subtle aged foxing / coffee-ring / desert dust speckles
-    const foxField = fbmTiled(seed, hMap ^ 0x3a9f, u * 3.0, v * 3.0, 10);
-    const foxing = foxField > 0.68 ? ((foxField - 0.68) / 0.32) * 0.26 : 0;
+    // Aged foxing, water-ring stains, and desert dust speckles
+    const foxField = fbmTiled(seed, hMap ^ 0x3a9f, u * 3.2, v * 3.2, 10);
+    const foxing = foxField > 0.60 ? ((foxField - 0.60) / 0.40) * 0.38 : 0;
+    const stainField = fbmTiled(seed, hMap ^ 0x82b4, u * 1.8, v * 1.8, 5);
+    const waterStain = Math.max(0, stainField - 0.56) * 0.42;
 
     // Topographic contour rings & canyon route line
     const contourField = fbmTiled(seed, hMap ^ 0x55a1, u * 1.4, v * 1.4, 4);
     const contourPhase = (contourField * 8) % 1;
-    const contourLine = contourPhase < 0.065 ? 1 : 0;
+    const contourLine = contourPhase < 0.085 ? 1 : 0;
+
+    // Dashed expedition route winding across the survey map
+    const routeY = 0.52 + Math.sin(u * Math.PI * 2.2) * 0.16;
+    const routeDash = Math.sin(u * 68) > 0.05 ? 1 : 0;
+    const routeLine = u > 0.12 && u < 0.88 && Math.abs(v - routeY) < 0.011 && routeDash ? 0.92 : 0;
 
     // Compass rose crosshairs near corner (0.8, 0.24)
     const dx = u - 0.8;
     const dy = v - 0.24;
     const distCompass = Math.sqrt(dx * dx + dy * dy);
-    const compassRing = Math.abs(distCompass - 0.085) < 0.009 ? 1 : 0;
+    const compassRing = Math.abs(distCompass - 0.085) < 0.012 ? 1 : 0;
     const compassAxis =
-      distCompass < 0.095 && (Math.abs(dx) < 0.008 || Math.abs(dy) < 0.008) ? 1 : 0;
+      distCompass < 0.098 && (Math.abs(dx) < 0.010 || Math.abs(dy) < 0.010) ? 1 : 0;
 
     // Border frame
-    const border = edgeDist > 0.045 && edgeDist < 0.056 ? 1 : 0;
+    const border = edgeDist > 0.042 && edgeDist < 0.058 ? 1 : 0;
 
-    const ink = Math.max(contourLine * 0.58, Math.max(compassRing, Math.max(compassAxis, border * 0.72)));
-    const wearDim = edgeAge * 0.34 + cornerWear * 0.28 + rimBurn * 0.38 + foldCrease * 0.32 + foxing * 0.42;
-    const paperShade = (0.93 + (paper - 0.5) * 0.16 + (fineGrain - 0.5) * 0.07) * (1 - Math.min(0.58, wearDim));
+    const ink = Math.max(
+      contourLine * 0.72,
+      Math.max(routeLine, Math.max(compassRing, Math.max(compassAxis, border * 0.82))),
+    );
+    const wearDim =
+      edgeAge * 0.40 +
+      cornerWear * 0.34 +
+      rimBurn * 0.44 +
+      foldCrease * 0.44 +
+      foxing * 0.48 +
+      waterStain * 0.45;
+    const paperShade =
+      (0.84 + (paper - 0.5) * 0.24 + (fineGrain - 0.5) * 0.13) * (1 - Math.min(0.64, wearDim));
 
-    out[0] = Math.min(245, 232 * paperShade * (1 - ink * 0.52) + edgeAge * 10);
-    out[1] = Math.min(232, 210 * paperShade * (1 - ink * 0.64));
-    out[2] = Math.min(200, 168 * paperShade * (1 - ink * 0.74) - edgeAge * 10);
+    out[0] = Math.min(226, 206 * paperShade * (1 - ink * 0.58) + edgeAge * 8);
+    out[1] = Math.min(204, 176 * paperShade * (1 - ink * 0.70));
+    out[2] = Math.min(162, 130 * paperShade * (1 - ink * 0.80) - edgeAge * 10);
 
     return {
-      roughness: Math.min(0.98, 0.85 + edgeAge * 0.10 + foldCrease * 0.06 + (1 - fineGrain) * 0.04),
+      roughness: Math.min(0.99, 0.90 + edgeAge * 0.08 + foldCrease * 0.06 + (1 - fineGrain) * 0.05),
       height: Math.max(
-        0.05,
+        0.04,
         Math.min(
-          0.95,
-          0.52 + (paper - 0.5) * 0.24 + (fineGrain - 0.5) * 0.10 - foldCrease * 0.45 - rimBurn * 0.28 - ink * 0.06,
+          0.96,
+          0.52 + (paper - 0.5) * 0.30 + (fineGrain - 0.5) * 0.16 - foldCrease * 0.58 - rimBurn * 0.32 - ink * 0.08,
         ),
       ),
     };

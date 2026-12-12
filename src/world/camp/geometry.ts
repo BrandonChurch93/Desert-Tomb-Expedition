@@ -1805,30 +1805,34 @@ export function buildCratesAndCansGeometry(
         const py = pyLocal + localY;
         // Dust accumulation along bottom chime & lower body, dark grime in dent hollows, scuffed paint patches
         const tH = Math.max(0, Math.min(1, (py + 0.175) / 0.36));
-        const dust = Math.pow(Math.max(0, 1 - tH * 2.0), 1.45);
+        const dust = Math.pow(Math.max(0, 1 - tH * 1.65), 1.35);
+        const footContact = 1.0 - smoothstep(0.0, 0.11, tH);
         const scuffWave = Math.sin(px * 44 + py * 31 + pz * 37) * 0.55 + Math.cos(px * 23 - py * 47 + pz * 19) * 0.45;
-        const paintChip = smoothstep(0.28, 0.72, scuffWave);
-        const darkGrime = smoothstep(-0.20, -0.70, scuffWave) * 0.32;
-        const accentShade = isAccent ? 0.72 : 1.0;
-        // Base weathered painted tin -> dark oxidized scuff/dent hollow -> dusty ochre foot -> scraped bright tin edge
-        let r = tint[0] * (1 - darkGrime) + 0.42 * darkGrime;
-        let g = tint[1] * (1 - darkGrime) + 0.36 * darkGrime;
-        let b = tint[2] * (1 - darkGrime) + 0.28 * darkGrime;
-        // Scuffed paint chips expose slightly lighter bare tin / worn primer
-        r = r * (1 - paintChip * 0.35) + 1.12 * (paintChip * 0.35);
-        g = g * (1 - paintChip * 0.35) + 1.08 * (paintChip * 0.35);
-        b = b * (1 - paintChip * 0.35) + 1.02 * (paintChip * 0.35);
+        const paintChip = smoothstep(0.24, 0.70, scuffWave);
+        const darkGrime = smoothstep(-0.18, -0.68, scuffWave) * 0.36;
+        const upperWarmth = smoothstep(0.35, 0.92, tH);
+        const accentShade = isAccent ? 0.78 : 1.0;
+        // Base weathered painted tin -> dark oxidized scuff/dent hollow -> dusty ochre foot -> warm scraped tin edge
+        let r = tint[0] * (1 - darkGrime) + 0.40 * darkGrime;
+        let g = tint[1] * (1 - darkGrime) + 0.33 * darkGrime;
+        let b = tint[2] * (1 - darkGrime) + 0.25 * darkGrime;
+        // Scuffed paint chips & upper ribs expose warmer burnished tin/brass highlights
+        r = r * (1 - paintChip * 0.38) + (1.16 + upperWarmth * 0.08) * (paintChip * 0.38);
+        g = g * (1 - paintChip * 0.38) + (1.04 + upperWarmth * 0.04) * (paintChip * 0.38);
+        b = b * (1 - paintChip * 0.38) + (0.86 - upperWarmth * 0.04) * (paintChip * 0.38);
         // Dent hollows hold darker rusty grime
         if (dentStrength > 0) {
-          const dm = dentStrength * 0.52;
-          r = r * (1 - dm) + 0.38 * dm;
-          g = g * (1 - dm) + 0.28 * dm;
-          b = b * (1 - dm) + 0.20 * dm;
+          const dm = dentStrength * 0.56;
+          r = r * (1 - dm) + 0.36 * dm;
+          g = g * (1 - dm) + 0.25 * dm;
+          b = b * (1 - dm) + 0.17 * dm;
         }
-        // Lower chime desert sand dust
-        r = Math.min(1.08, (r * (1 - dust * 0.42) + 0.96 * dust * 0.46) * accentShade);
-        g = Math.min(1.08, (g * (1 - dust * 0.42) + 0.80 * dust * 0.46) * accentShade);
-        b = Math.min(1.08, (b * (1 - dust * 0.46) + 0.54 * dust * 0.42) * accentShade);
+        // Thick desert sand dust coat along lower 38% + grounded bottom chime contact darkening
+        const sandCoat = dust * 0.72;
+        const baseShade = (1 - footContact * 0.28) * accentShade;
+        r = Math.min(1.12, (r * (1 - sandCoat) + 0.92 * sandCoat) * baseShade);
+        g = Math.min(1.06, (g * (1 - sandCoat) + 0.73 * sandCoat) * baseShade);
+        b = Math.min(0.98, (b * (1 - sandCoat) + 0.44 * sandCoat) * baseShade);
         cols[i * 3] = r;
         cols[i * 3 + 1] = g;
         cols[i * 3 + 2] = b;
@@ -2152,14 +2156,16 @@ export function buildMapTableAndPropsGeometry(
       const op = outerGeo.attributes.position as THREE.BufferAttribute;
       const oCols = new Float32Array(op.count * 3);
       for (let i = 0; i < op.count; i++) {
-        // After rotateX(PI/2), cylinder local +Z points downward toward the tabletop
+        // After rotateX(PI/2), cylinder local +Z points downward toward the tabletop; local Y runs along roll length
         const cz = op.getZ(i) / (sc.r * 1.04);
         const cx = op.getX(i) / (sc.r * 1.04);
-        const underAO = 1.0 - smoothstep(0.25, 1.0, cz) * 0.44;
-        const lampSide = isRight ? Math.max(0, -cx) * smoothstep(0.35, -0.35, cz) * 0.34 : 0;
-        oCols[i * 3] = Math.min(1.36, underAO * (1.0 + lampSide * 1.15));
-        oCols[i * 3 + 1] = Math.min(1.20, underAO * (1.0 + lampSide * 0.58));
-        oCols[i * 3 + 2] = Math.min(1.04, underAO * (1.0 - lampSide * 0.35));
+        const endNorm = Math.abs(op.getY(i)) / (sc.len * 0.5);
+        const endWear = smoothstep(0.62, 1.0, endNorm) * 0.22;
+        const underAO = (1.0 - smoothstep(0.20, 1.0, cz) * 0.48) * (1.0 - endWear) * 0.92;
+        const lampSide = isRight ? Math.max(0, -cx) * smoothstep(0.35, -0.35, cz) * 0.32 : 0;
+        oCols[i * 3] = Math.min(1.26, underAO * (1.0 + lampSide * 1.10));
+        oCols[i * 3 + 1] = Math.min(1.12, underAO * (1.0 + lampSide * 0.54));
+        oCols[i * 3 + 2] = Math.min(0.96, underAO * (1.0 - lampSide * 0.35));
       }
       outerGeo.setAttribute('color', new THREE.BufferAttribute(oCols, 3));
     }
