@@ -245,12 +245,15 @@ void main() {`,
       outgoingLight *= mix(vec3(1.0), vec3(0.09, 0.13, 0.10), rimMask);
       // Flame-from-above directional falloff: upper turns catch stronger warm flame light, lower turns & folds fall off
       float headFalloff = 0.56 + 1.08 * smoothstep(0.162, 0.280, vTorchSelfLocalPos.y);
-      // Q3 Trial 47 + 54 + 66: pitch-soaked charred burlap inside the iron cage — dark oil-tarred espresso wrap rising into deep fire-blackened soot & incandescent amber-orange ember seams beneath the flame (no uncharred pale patches, DS T1)
+      // Q3 Trial 47 + 54 + 66 + 68: pitch-soaked charred burlap inside the iron cage — weathered woven khaki-brown below transitioning into soot-blackened upper char (compressing near-flame PointLight blowout) with incandescent amber-orange ember seams beneath the flame (DS T1)
       if (headLinenMask > 0.001) {
-        float pitchGrad = smoothstep(0.168, 0.236, vTorchSelfLocalPos.y);
-        float topCharDark = 1.0 - 0.88 * smoothstep(0.202, 0.265, vTorchSelfLocalPos.y);
-        float tarSoot = mix(0.42, 0.84, pitchGrad) * topCharDark;
-        outgoingLight *= mix(1.0, 0.22 + 0.40 * tarSoot, headLinenMask);
+        float upperChar = smoothstep(0.204, 0.258, vTorchSelfLocalPos.y);
+        float pitchGrad = smoothstep(0.168, 0.224, vTorchSelfLocalPos.y);
+        float topCharDark = 1.0 - 0.94 * upperChar;
+        float tarSoot = mix(0.48, 0.84, pitchGrad) * topCharDark;
+        float linenLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+        float upperBlowoutCap = mix(1.0, 1.0 / (1.0 + linenLum * 12.0), upperChar);
+        outgoingLight *= mix(1.0, (0.045 + 0.48 * tarSoot) * upperBlowoutCap, headLinenMask);
         outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * (0.76 * tarSoot) * vec3(1.20, 0.56, 0.14);
         float emberBand = smoothstep(0.188, 0.258, vTorchSelfLocalPos.y);
         if (emberBand > 0.001) {
@@ -403,7 +406,9 @@ void main() {`,
       float floorBounce = max(0.0, -nWorld.y) * 0.45;
       float bounceW = min(1.0, sleeveBounce + floorBounce);
       float ironBounceSuppress = tHeadMask * tMetal;
-      outgoingLight += baseAlb * uTorchBounceGain * bounceW * mix(1.0, 0.03, ironBounceSuppress) * vec3(1.0, 0.86, 0.72);
+      float upperCharBounceSuppress = tHeadMask * (1.0 - tMetal) * smoothstep(0.198, 0.248, vTorchSelfLocalPos.y);
+      float headBounceKeep = mix(1.0, 0.03, ironBounceSuppress) * mix(1.0, 0.04, upperCharBounceSuppress);
+      outgoingLight += baseAlb * uTorchBounceGain * bounceW * headBounceKeep * vec3(1.0, 0.86, 0.72);
     }
     if (uChromaKeep < 0.999) {
       float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
