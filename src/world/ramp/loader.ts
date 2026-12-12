@@ -2925,10 +2925,10 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
       if (name === 'ramp_iron') {
         // Cycles baked near-zero lightmap texels under the torch cups; keep the vertical forged-iron shaft
         // deep hand-forged dark iron with a subtle warm bronze-iron firelight sheen along upward bevels.
-        mat.roughness = 0.42;
-        mat.metalness = 0.64;
-        mat.emissive = new THREE.Color(0xa86430);
-        mat.emissiveIntensity = 0.36;
+        mat.roughness = 0.38;
+        mat.metalness = 0.68;
+        mat.emissive = new THREE.Color(0xc47e42);
+        mat.emissiveIntensity = 0.96;
         const baseCompile = mat.onBeforeCompile;
         mat.onBeforeCompile = (shader, renderer) => {
           baseCompile(shader, renderer);
@@ -2952,15 +2952,15 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               vec3 ironN = normalize( vNormal );
               vec3 ironV = normalize( vViewPosition );
               float ironUp = clamp( vRampIronWN.y * 0.5 + 0.5, 0.0, 1.0 );
-              float ironFace = 0.68 + 0.32 * abs( vRampIronWN.z );
-              float ironFres = pow( 1.0 - clamp( abs( dot( ironN, ironV ) ), 0.0, 1.0 ), 2.2 );
-              float ironHam = 0.86 + 0.14 * sin( vRampIronWPos.y * 54.0 + vRampIronWPos.z * 41.0 );
-              float ironLive = clamp( ( uRampA.y + uRampA.z + uRampB.x ) * 0.40, 0.0, 1.10 );
-              float ironFire = ( 0.20 + 0.58 * ironUp * ironUp ) * ironFace + 0.52 * ironFres * ( 0.45 + 0.55 * ironUp );
-              totalEmissiveRadiance *= vec3( 1.02, 0.82, 0.58 ) * ( ironFire * ironHam * ironLive );`,
+              float ironFace = 0.62 + 0.38 * abs( vRampIronWN.z );
+              float ironFres = pow( 1.0 - clamp( abs( dot( ironN, ironV ) ), 0.0, 1.0 ), 2.0 );
+              float ironHam = 0.80 + 0.20 * sin( vRampIronWPos.y * 58.0 + vRampIronWPos.z * 43.0 );
+              float ironLive = clamp( ( uRampA.y + uRampA.z + uRampB.x ) * 0.42, 0.0, 1.15 );
+              float ironFire = ( 0.14 + 0.92 * ironUp * ironUp ) * ironFace + 0.78 * ironFres * ( 0.38 + 0.62 * ironUp );
+              totalEmissiveRadiance *= vec3( 1.06, 0.80, 0.50 ) * ( ironFire * ironHam * ironLive );`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.iron.v3';
+        mat.customProgramCacheKey = () => 'ramp.baked.iron.v4';
       }
       if (name === 'ramp_stone') {
         // Whisper of warm upward wall-torch firelight bounce on the underside soffits & lower edges of the
