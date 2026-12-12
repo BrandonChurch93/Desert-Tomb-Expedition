@@ -2587,28 +2587,29 @@ export function buildCratesAndCansGeometry(
           }
         }
         const py = pyLocal + localY;
-        // Warm desert-dust settling along bottom chime, dark grime in dent hollows, bright brushed galvanized-tin sheen
+        // Warm sun-baked Sahara dust gradient along lower body, dark grime in dent hollows, crisp sunlit top shoulder bevel rim
         const tH = Math.max(0, Math.min(1, (py + 0.175) / 0.36));
-        const dust = Math.pow(Math.max(0, 1 - tH * 1.95), 1.45);
+        const dust = Math.pow(Math.max(0, 1 - tH * 1.55), 1.35);
         const footContact = 1.0 - smoothstep(0.0, 0.135, tH);
         const scuffWave = Math.sin(px * 44 + py * 31 + pz * 37) * 0.55 + Math.cos(px * 23 - py * 47 + pz * 19) * 0.45;
         const paintChip = smoothstep(0.10, 0.58, scuffWave);
         const darkGrime = smoothstep(-0.22, -0.72, scuffWave) * 0.16;
         const upperWarmth = smoothstep(0.28, 0.90, tH);
         // Subtle rolled shoulder weld crease & soft shadow grooves tucked under the two swaged belly strengthening ribs
-        const shoulderSeam = Math.exp(-Math.pow((tH - 0.67) / 0.042, 2)) * 0.28;
+        const shoulderSeam = Math.exp(-Math.pow((tH - 0.65) / 0.036, 2)) * 0.24;
+        const shoulderBevelRim = Math.exp(-Math.pow((tH - 0.78) / 0.088, 2)) * 0.28;
         const bellyRibSeam =
           (Math.exp(-Math.pow((tH - 0.27) / 0.028, 2)) + Math.exp(-Math.pow((tH - 0.49) / 0.028, 2))) * 0.18;
         // Proud rolled ribs & upper neck rims catch bright sunlit brushed-tin sheen; bottom chime holds grounded shadow
-        const accentShade = isAccent ? (tH < 0.14 ? 0.72 : 1.24) : 1.0;
+        const accentShade = isAccent ? (tH < 0.14 ? 0.72 : 1.28) : 1.0;
         // Base weathered galvanized tin -> light oxidized patina -> brushed silver-zinc sheen
         let r = tint[0] * (1 - darkGrime) + 0.54 * darkGrime;
         let g = tint[1] * (1 - darkGrime) + 0.52 * darkGrime;
         let b = tint[2] * (1 - darkGrime) + 0.50 * darkGrime;
-        // Scuffed highlights & upper shoulder expose bright sunlit brushed aluminum/zinc sheen
-        r = r * (1 - paintChip * 0.36) + (1.26 + upperWarmth * 0.12) * (paintChip * 0.36);
-        g = g * (1 - paintChip * 0.36) + (1.24 + upperWarmth * 0.10) * (paintChip * 0.36);
-        b = b * (1 - paintChip * 0.36) + (1.20 + upperWarmth * 0.08) * (paintChip * 0.36);
+        // Scuffed highlights & sunlit top shoulder bevel rim expose bright warm-silver brushed metal sheen
+        r = r * (1 - paintChip * 0.36) + (1.26 + upperWarmth * 0.12) * (paintChip * 0.36) + shoulderBevelRim * 1.15;
+        g = g * (1 - paintChip * 0.36) + (1.24 + upperWarmth * 0.10) * (paintChip * 0.36) + shoulderBevelRim * 1.08;
+        b = b * (1 - paintChip * 0.36) + (1.20 + upperWarmth * 0.08) * (paintChip * 0.36) + shoulderBevelRim * 0.96;
         // Dent hollows hold subtle warm oxidized grime
         if (dentStrength > 0) {
           const dm = dentStrength * 0.36;
@@ -2616,12 +2617,12 @@ export function buildCratesAndCansGeometry(
           g = g * (1 - dm) + 0.43 * dm;
           b = b * (1 - dm) + 0.40 * dm;
         }
-        // Grounded warm Sahara ochre dust & soft sand-contact chime AO along the lower rim
-        const sandCoat = dust * 0.54;
+        // Sun-baked warm Sahara ochre dust gradient along lower third & soft sand-contact chime AO along the base rim
+        const sandCoat = dust * 0.68;
         const baseShade = (1 - footContact * 0.34) * (1 - shoulderSeam) * (1 - bellyRibSeam) * accentShade;
-        r = Math.min(1.36, (r * (1 - sandCoat) + 0.98 * sandCoat) * baseShade);
-        g = Math.min(1.32, (g * (1 - sandCoat) + 0.78 * sandCoat) * baseShade);
-        b = Math.min(1.26, (b * (1 - sandCoat) + 0.54 * sandCoat) * baseShade);
+        r = Math.min(1.44, (r * (1 - sandCoat) + 1.02 * sandCoat) * baseShade);
+        g = Math.min(1.38, (g * (1 - sandCoat) + 0.80 * sandCoat) * baseShade);
+        b = Math.min(1.30, (b * (1 - sandCoat) + 0.54 * sandCoat) * baseShade);
         cols[i * 3] = r;
         cols[i * 3 + 1] = g;
         cols[i * 3 + 2] = b;
