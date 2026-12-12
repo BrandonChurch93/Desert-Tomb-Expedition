@@ -1,40 +1,53 @@
 {
   "unit": "front",
   "branch": "quality3/front",
-  "commit": "af42aa1cfa69b6501146139cd7a7a2c100d9c54f",
-  "rejudge_number": 137,
-  "judged_at_mt": "2026-12-11 11:36 PM MST",
+  "commit": "954213f0468dec4cee7f4a356484b70638aeae05",
+  "rejudge_number": 154,
+  "judged_at_mt": "2026-12-12 04:56 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "6f9615a5a0e2c780059d5313c0ba0c00a3d25128",
+  "previous_commit": "af42aa1cfa69b6501146139cd7a7a2c100d9c54f",
   "frametime_5leg_vs_242c116b": {
     "front.test": {
-      "legs_ms": { "A1": 468.5, "B1": 467.4, "A2": 478.1, "B2": 469.7, "A3": 476.7 },
-      "base_median_ms": 476.7,
-      "base_spread_ms": 9.6,
-      "base_spread_pct": 2.01,
-      "new_median_ms": 468.55,
-      "delta_pct": -1.71,
+      "legs_ms": { "A1": 471.4, "B1": 481.1, "A2": 499.8, "B2": 495.4, "A3": 482.4 },
+      "base_median_ms": 482.4,
+      "base_mean_ms": 484.53,
+      "base_spread_ms": 28.4,
+      "base_spread_pct": 5.89,
+      "new_mean_ms": 488.25,
+      "delta_pct": 1.21,
+      "delta_mean_pct": 0.77,
       "drawCalls": 45,
-      "triangles": 80787
+      "triangles": 80931,
+      "baseDrawCalls": 44,
+      "baseTriangles": 74591
     },
     "front-back": {
-      "legs_ms": { "A1": 549.1, "B1": 553.1, "A2": 549.6, "B2": 553.9, "A3": 553.3 },
-      "base_median_ms": 549.6,
-      "base_spread_ms": 4.2,
-      "base_spread_pct": 0.76,
-      "new_median_ms": 553.5,
-      "delta_pct": 0.71,
-      "drawCalls": 41,
-      "triangles": 87446
+      "legs_ms": { "A1": 642.8, "B1": 625.9, "A2": 637.4, "B2": 628.3, "A3": 633.3 },
+      "base_median_ms": 637.4,
+      "base_mean_ms": 637.83,
+      "base_spread_ms": 9.5,
+      "base_spread_pct": 1.49,
+      "new_mean_ms": 627.1,
+      "delta_pct": -1.62,
+      "delta_mean_pct": -1.68,
+      "drawCalls": 39,
+      "triangles": 87558,
+      "baseDrawCalls": 39,
+      "baseTriangles": 67126
     }
   },
   "full_suite": "104/104 files, 687/687 tests PASS",
-  "sheet": "judging/q3/sheets/front-af42aa1c-sheet.jpg",
+  "lowest_resources": {
+    "root_free_mb": 1383,
+    "shm_free_mb": 840,
+    "mem_available_mb": 4023
+  },
+  "sheet": "judging/q3/sheets/front-954213f0-sheet.jpg",
   "top_three_gaps": [
-    "Reverse-view exit sky/haze top edge (03-front-back-rough, bottom-left): the T69 single-plane exit haze card ends along a sharp horizontal line near the top of the canyon slot, revealing warm brown rock above the blue sky edge; raising the top of the exit haze plane past the top of the slot (or feathering its upper edge seamlessly into the sky) will remove that horizontal cutoff.",
-    "Sunlit rock-cut pylon cheeks (01-front-ref-rough / 04-front-ref-film): break up evenly spaced wavy horizontal strata into non-uniform sedimentary beds (note: T70 9ff4a255 arrived mid-judge and targets this; will verify on next pass).",
-    "Shadowed canyon foreground sand ripples (01-front-ref-rough / 02-front-walk-rough): subtle warm bounced-sky dust contrast in the shadowed foreground sand troughs beside the sunlit threshold edge will give the dark foreground sand extra depth without lifting the dramatic shadow contrast."
+    "In 01-front-ref-rough and 04-front-ref-film, the seated guardian colossi look strong and monumental, while a subtle warm-sandstone dust veil tucked into the inner elbow crooks and lap creases would break up the uniform shadow tone across the left shadowed statue's torso.",
+    "In 03-front-back-rough, the exit sky and stratified mesas are now completely clean with no cutoff, while the two small flanking pebbles at the very bottom left and right of the sunlit canyon floor edge could use slightly softer contact-shadow feathering into the bright sand.",
+    "In 02-front-fwd-rough, the near right shadowed canyon wall shows broad smooth vertical shading bands; subtle micro-fracture grain in the shadowed rock normal/albedo would give the close foreground wall more geological bite."
   ]
 }
