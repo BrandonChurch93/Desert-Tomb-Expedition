@@ -2903,10 +2903,17 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float bevelLip = smoothstep( 0.028, 0.052, fSd ) * ( 1.0 - smoothstep( 0.052, 0.095, fSd ) );
                 float recessAO = mix( 1.0, 0.56, groove ) * mix( 1.0, 0.58, innerSeam );
                 diffuseColor.rgb *= recessAO * ( 1.0 + 0.045 * bevelLip );
+                // Subtle windblown golden desert sand settling into outer flagstone mortar crevices near the side drifts (S03).
+                float fLum = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+                float crevice = 1.0 - smoothstep( 0.035, 0.145, fLum );
+                float sideDrift = smoothstep( 0.62, 1.52, abs( vRampFloorXZ.x ) );
+                float windRipple = 0.72 + 0.28 * sin( vRampFloorXZ.y * 1.9 + vRampFloorXZ.x * 4.3 );
+                float sandFill = crevice * sideDrift * windRipple * ( 1.0 - groove ) * 0.58;
+                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.30, 0.20, 0.105 ), sandFill );
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.floor.v1';
+        mat.customProgramCacheKey = () => 'ramp.baked.floor.v2';
       }
       if (name === 'ramp_bronze') {
         // Give the 3 tapered wall-torch bronze cups hammered antique-bronze patina and a crisp firelit
