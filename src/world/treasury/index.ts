@@ -521,12 +521,12 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 if (vTMasks.w < -0.5${tier === 'rough' ? ' && luma > 0.008' : ''}) {
                   float _bIdx = floor(vTExtra.w * 2.15);
                   float _bf = fract(vTExtra.w * 2.15);
-                  float _bSeam = clamp(min(_bf, 1.0 - _bf) * 11.5, 0.0, 1.0);
-                  float _xSeam = clamp(abs(fract(vTExtra.z * 0.78 + fract(_bIdx * 0.37) * 0.5) - 0.5) * 19.0, 0.0, 1.0);
+                  float _bSeam = clamp(min(_bf, 1.0 - _bf) * 8.5, 0.0, 1.0);
+                  float _xSeam = clamp(abs(fract(vTExtra.z * 0.78 + fract(_bIdx * 0.37) * 0.5) - 0.5) * 14.0, 0.0, 1.0);
                   float _grain = abs(fract(vTExtra.z * 1.51 + abs(fract(vTExtra.w * 6.05 + _bIdx * 0.27) * 2.0 - 1.0) * 0.16) * 2.0 - 1.0);
-                  float _cBand = 1.0 - clamp((vTExtra.z - 5.65) * 0.62, 0.0, 1.0);
-                  float _cSoot = _cBand * (0.48 + 0.52 * abs(fract(vTExtra.z * 1.08 + vTExtra.w * 1.30) * 2.0 - 1.0));
-                  outgoingLight *= (0.76 + 0.34 * fract(_bIdx * 0.3717 + 0.19)) * (0.48 + 0.52 * _bSeam) * (0.68 + 0.32 * _xSeam) * (0.82 + 0.34 * _grain) * mix(vec3(1.0), vec3(0.54, 0.51, 0.46), _cSoot * 0.78);
+                  float _cBand = 1.0 - clamp((vTExtra.z - 5.85) * 0.48, 0.0, 1.0);
+                  float _cSoot = _cBand * (0.52 + 0.48 * abs(fract(vTExtra.z * 1.08 + vTExtra.w * 1.30) * 2.0 - 1.0));
+                  outgoingLight *= (0.72 + 0.38 * fract(_bIdx * 0.3717 + 0.19)) * (0.34 + 0.66 * _bSeam) * (0.54 + 0.46 * _xSeam) * (0.80 + 0.36 * _grain) * mix(vec3(1.0), vec3(0.42, 0.39, 0.35), _cSoot * 0.88);
                 }
                 // Crisp wind-scalloped desert sand ridges & vessel-base shadow pockets on lower-left mound (guarded: 0 cost away from mound)
                 if (vTExtra.y > 0.001) {
@@ -612,7 +612,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v40-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v41-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
