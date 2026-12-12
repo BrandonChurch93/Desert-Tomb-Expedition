@@ -874,10 +874,10 @@ export function buildPillarsGeometry(
         const blockId = Math.floor((wz + 52.0) / 1.15);
         const sideKey = wx >= 0 ? 7.3 : 0.0;
         const blockTone = 0.92 + 0.16 * hash2(blockId, sideKey);
-        // Weathered dusty warm sandstone trough masonry matching S04's fire-aged curbs
-        r = 0.96 * blockTone;
-        g = 0.82 * blockTone;
-        b = 0.64 * blockTone;
+        // Weathered dusty limestone-tan trough masonry matching S04's fire-aged curbs
+        r = 0.90 * blockTone;
+        g = 0.84 * blockTone;
+        b = 0.75 * blockTone;
         // Localized charcoal oil-fire soot & scorched char on the upper coping curb & top inner lip,
         // concentrated right beside the tallest flame tongues and settling softly into the top masonry joints
         const troughSide: 'left' | 'right' = wx < 0 ? 'left' : 'right';
@@ -911,9 +911,9 @@ export function buildPillarsGeometry(
         const baseContact = smoothstep(-3.32, -3.50, wy);
         const baseAo = 1 - baseContact * 0.44;
         const baseSand = baseContact * 0.22;
-        r = (r * (1 - baseSand) + 0.86 * baseSand) * baseAo;
-        g = (g * (1 - baseSand) + 0.70 * baseSand) * baseAo;
-        b = (b * (1 - baseSand) + 0.48 * baseSand) * baseAo;
+        r = (r * (1 - baseSand) + 0.84 * baseSand) * baseAo;
+        g = (g * (1 - baseSand) + 0.76 * baseSand) * baseAo;
+        b = (b * (1 - baseSand) + 0.64 * baseSand) * baseAo;
       } else if (wy > 5.0 && Math.abs(wz - holeZ) < 1.5 && Math.abs(wx) < 1.5) {
         // Ragged ceiling oculus: blazing sunlit desert-sky aperture inside the hole, crisp sunlit inner fracture bevel,
         // and dark ceiling-blended outer skirt matching S04
