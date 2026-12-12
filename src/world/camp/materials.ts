@@ -592,6 +592,35 @@ varying vec3 vTentInner;`,
     metalness: 0.0,
     vertexColors: true,
   });
+  strawBed.customProgramCacheKey = () => 'camp_straw_warm_rim_v1';
+  strawBed.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vStrawRim;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vec3 strawWp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+vec3 strawWn = normalize(mat3(modelMatrix) * objectNormal);
+float tipMask = smoothstep(-1.055, -0.965, strawWp.y);
+float rimDot = clamp(dot(strawWn, vec3(0.6601, 0.54, -0.52)), 0.0, 1.0);
+vStrawRim = vec3(0.24, 0.155, 0.048) * tipMask * (0.28 + 0.72 * rimDot);`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vStrawRim;`,
+      )
+      .replace(
+        '#include <tonemapping_fragment>',
+        `gl_FragColor.rgb += vStrawRim;
+#include <tonemapping_fragment>`,
+      );
+  };
 
   const parchmentMap = new THREE.MeshStandardMaterial({
     name: 'camp_parchment_map',
@@ -658,9 +687,9 @@ varying vec3 vTentInner;`,
 
   const goldBoss = new THREE.MeshStandardMaterial({
     name: 'camp_gold_boss',
-    color: 0xf5c85a,
-    roughness: 0.28,
-    metalness: 0.48,
+    color: 0xd8a84e,
+    roughness: 0.30,
+    metalness: 0.56,
   });
 
   const lampGlass = new THREE.MeshStandardMaterial({

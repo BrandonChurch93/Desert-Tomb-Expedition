@@ -1632,12 +1632,16 @@ export function buildCratesAndCansGeometry(
       });
     }
     for (const xSign of [-1, 1]) {
+      // On the sunward right end (+X), keep the inner liner below the straw line so real sunset
+      // sunlight slices cleanly through the upper slat gaps onto the metallic props inside the crate.
+      const endLinerH = xSign > 0 ? linerHeight * 0.48 : linerHeight;
+      const endLinerY = xSign > 0 ? -linerHeight * 0.26 : 0;
       woodParts.push({
         geometry: shadeOpenCrateGeo(
-          mapSlatUv(new THREE.BoxGeometry(0.008, linerHeight, d - wallT * 2, 1, 3, 1), 0.4, 0.012, 0.3, 0.006),
-          (x, y) => linerAo(x, y),
+          mapSlatUv(new THREE.BoxGeometry(0.008, endLinerH, d - wallT * 2, 1, 3, 1), 0.4, 0.012, 0.3, 0.006),
+          (x, y) => linerAo(x, y + endLinerY),
         ),
-        matrix: toWorld(makeTransform(xSign * (w * 0.5 - wallT + 0.005), 0, 0)),
+        matrix: toWorld(makeTransform(xSign * (w * 0.5 - wallT + 0.005), endLinerY, 0)),
       });
     }
 
@@ -1706,6 +1710,20 @@ export function buildCratesAndCansGeometry(
             ),
           });
         }
+        // Subtle burnished-brass corner reinforcing L-strap & upper rivet capping the outer upper corner batten
+        // (strictly outside inner crate footprint so interactive tools stay 100% clear)
+        goldParts.push({
+          geometry: new THREE.BoxGeometry(0.054, 0.012, 0.022),
+          matrix: toWorld(
+            makeTransform(xSign * (w * 0.5 - 0.022), h * 0.5 - 0.006, zSign * (d * 0.5 + 0.009)),
+          ),
+        });
+        goldParts.push({
+          geometry: new THREE.BoxGeometry(0.014, 0.012, 0.056),
+          matrix: toWorld(
+            makeTransform(xSign * (w * 0.5 + 0.002), h * 0.5 - 0.006, zSign * (d * 0.5 - 0.020)),
+          ),
+        });
       }
       // End-wall top & bottom rustic frame cleats framing a recessed dark hand-grip slot (S01 left end of crate)
       woodParts.push({
