@@ -481,20 +481,20 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       const n2 = fbmTiled(seed, hOil ^ 0x5c3a, u, v, 11);
       // Irregular radial distance warped by noise so edges feather organically into stone pores
       const dist = Math.hypot(dx * 1.04, dy * 0.98) + (n1 - 0.5) * 0.62 + (n2 - 0.5) * 0.28;
-      const body = Math.max(0, Math.min(1, (0.90 - dist) / 0.36));
-      const corePool = Math.max(0, Math.min(1, (0.58 - dist) / 0.26));
-      const splatter = Math.max(0, (n2 - 0.62) * 2.8) * Math.max(0, 1 - Math.hypot(dx, dy) * 0.88);
-      const alpha = Math.min(0.97, Math.pow(body, 1.2) * 0.92 + corePool * 0.08 + splatter * 0.58);
+      const body = Math.max(0, Math.min(1, (0.86 - dist) / 0.40));
+      const corePool = Math.max(0, Math.min(1, (0.52 - dist) / 0.28));
+      const splatter = Math.max(0, (n2 - 0.64) * 2.4) * Math.max(0, 1 - Math.hypot(dx, dy) * 0.90);
+      const alpha = Math.min(0.78, Math.pow(body, 1.45) * 0.56 + corePool * 0.26 + splatter * 0.34);
       const idx = (y * oilSize + x) * 4;
-      // Pitch-black viscous machine oil with glistening wet specular meniscus glints catching room torchlight (S07)
+      // Warm dark-umber soaked machine oil letting sill sandstone grain show through the outer stain (S07)
       const rippleRidge = Math.max(0, Math.sin(u * 26.0 + n1 * 7.5) * Math.cos(v * 22.0 - n2 * 6.5));
       const glintSpot = Math.pow(Math.max(0, rippleRidge * 0.72 + (n2 - 0.52) * 0.95), 4.2) * corePool;
-      const edgeMeniscus = Math.pow(Math.max(0, 1 - Math.abs(body - 0.68) / 0.16), 3.0) * Math.max(0, n1 - 0.42) * 0.85;
-      const wetGlint = Math.min(1.0, glintSpot * 2.6 + edgeMeniscus * 0.75);
-      const sheen = corePool * 5 + n2 * 8;
-      oilBytes[idx] = clampByte(5 + sheen + wetGlint * 158);
-      oilBytes[idx + 1] = clampByte(4 + sheen * 0.88 + wetGlint * 136);
-      oilBytes[idx + 2] = clampByte(4 + sheen * 0.78 + wetGlint * 108);
+      const edgeMeniscus = Math.pow(Math.max(0, 1 - Math.abs(body - 0.66) / 0.18), 3.0) * Math.max(0, n1 - 0.42) * 0.75;
+      const wetGlint = Math.min(1.0, glintSpot * 2.2 + edgeMeniscus * 0.65);
+      const soak = (1 - corePool) * 14 + n2 * 10;
+      oilBytes[idx] = clampByte(14 + soak * 1.15 + wetGlint * 148);
+      oilBytes[idx + 1] = clampByte(10 + soak * 0.85 + wetGlint * 124);
+      oilBytes[idx + 2] = clampByte(7 + soak * 0.60 + wetGlint * 94);
       oilBytes[idx + 3] = clampByte(alpha * 255);
     }
   }
