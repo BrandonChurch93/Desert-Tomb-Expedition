@@ -18,8 +18,8 @@
       "path": "public/assets/gallery/kings/king6/king6_albedo.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "albedo",
-      "bytes": 4140300,
-      "sha256": "dc911226069217ad8c8ce2a1163d3dbfb50fdf061627e11ae471c7518e274ade"
+      "bytes": 4276807,
+      "sha256": "6db7070797a2116355bb6d64ce9636721af31665ef30435f3aa907cc46f8b189"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_normal.png",
@@ -32,8 +32,8 @@
       "path": "public/assets/gallery/kings/king6/king6_orm.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "orm",
-      "bytes": 4363487,
-      "sha256": "5e6fe8726d84100529b487de14e5dbcad9a7aca238bc68ef065716764f066ee7"
+      "bytes": 4269459,
+      "sha256": "a605aaae98f3d22425b369e91322f83959a145b800113d934f5501080ed3caf6"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_fires_left2.png",
