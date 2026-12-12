@@ -1417,24 +1417,25 @@ varying float vMrCliffMask;`,
   s13aMistMesh.name = 'escape_night_mist_s13a';
   group.add(s13aMistMesh);
 
-  // Faint drifting dust halo where the vertical golden sand column (x=0.15, z=1.05)
-  // strikes the top of the central sand cone (apex x=0.0, y=0.36, z=2.35) in s13a.
-  // Two softly angled planes merged into 1 draw call; fades within ~1 cone-width.
+  // Drifting moonlit dust plume where the pouring doorway sand curtain strikes
+  // the central doorway sand mound peak (Re-Judge 148 Gap 2, SR4 13a).
+  // Three softly angled planes merged into 1 draw call; 0 extra textures.
   const impactHaloTex = createSandImpactHaloTexture((seed ^ 0x5c3a7) >>> 0);
   if (impactHaloTex) textures.push(impactHaloTex);
   const impactHaloMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
-    ...(impactHaloTex ? { map: impactHaloTex } : { color: 0xafa69a }),
+    color: 0xd6e0ec,
+    ...(impactHaloTex ? { map: impactHaloTex } : { color: 0xb6c0cc }),
     transparent: true,
-    opacity: 0.30,
+    opacity: 0.48,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
   materials.push(impactHaloMat);
 
   const impactHaloSpecs: Array<[number, number, number, number, number, number]> = [
-    [0.15, 0.92, 1.24, 3.2, 1.65, 0.05],
-    [0.38, 0.68, 1.92, 2.6, 1.25, -0.07],
+    [0.12, 1.05, 1.65, 3.6, 1.85, 0.06],
+    [0.18, 0.72, 2.38, 3.1, 1.45, -0.08],
+    [-0.28, 0.92, 2.05, 2.5, 1.35, 0.14],
   ];
   const impactHaloParts: THREE.BufferGeometry[] = [];
   for (const [hx, hy, hz, hw, hh, hRotY] of impactHaloSpecs) {
