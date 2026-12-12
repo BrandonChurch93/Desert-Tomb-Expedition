@@ -742,27 +742,47 @@ float bDeckNoise(vec2 p) {
         varying vec3 vBladeLocalNrm;`,
       )
       .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-        // Break up the uniform forged crossbar spine & shackle lugs with hand-hammered patina, forged collar straps, and bevel wear
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        // Break up the forged crossbar spine & shackle lugs with hand-hammered patina, quenched collar straps, stepped flange groove, and forged rivet studs
+        float bSpineArris = 0.0;
+        float bSpineRivetHi = 0.0;
         if (vMapUv.x < 0.16 && vMapUv.y > 0.84) {
           vec3 lp = vBladeLocalPos;
           vec3 ln = normalize(vBladeLocalNrm);
           float ax = abs(lp.x);
           // Forged dark-quenched collar bands around the twin shackle lugs (|x| = 0.56) and central tie-strap
-          float lugBand = 1.0 - smoothstep(0.065, 0.115, abs(ax - 0.56));
-          float centerStrap = 1.0 - smoothstep(0.050, 0.090, ax);
-          float collarMask = clamp(lugBand + centerStrap * 0.72, 0.0, 1.0);
+          float lugBand = 1.0 - smoothstep(0.062, 0.108, abs(ax - 0.56));
+          float centerStrap = 1.0 - smoothstep(0.048, 0.086, ax);
+          float strapEdge = (1.0 - smoothstep(0.0, 0.014, abs(abs(ax - 0.56) - 0.085))) + (1.0 - smoothstep(0.0, 0.014, abs(ax - 0.068)));
+          float collarMask = clamp(lugBand + centerStrap * 0.78, 0.0, 1.0);
+          // Stepped seam groove where upper spine cap (y ~ 0.378) overhangs lower spine bar
+          float flangeGroove = (1.0 - smoothstep(0.0, 0.016, abs(lp.y - 0.379))) * smoothstep(0.35, 0.85, abs(ln.z));
+          // Forged bronze rivet studs along the spine web at |x| = 0.19, 0.37, 0.67 (y ~ 0.360)
+          float rivDx = min(min(abs(ax - 0.19), abs(ax - 0.37)), abs(ax - 0.67));
+          float rivDist = length(vec2(rivDx, lp.y - 0.356));
+          float rivMask = (1.0 - smoothstep(0.016, 0.025, rivDist)) * smoothstep(0.45, 0.90, abs(ln.z));
+          float rivRing = (1.0 - smoothstep(0.0, 0.011, abs(rivDist - 0.025))) * smoothstep(0.45, 0.90, abs(ln.z));
+          bSpineRivetHi = rivMask * smoothstep(-0.018, 0.016, lp.y - 0.356);
           // Hand-hammered dimple mottling locked to local blade coordinates
-          float dimple = 0.5 + 0.5 * sin(lp.x * 38.0 + lp.y * 24.0) * cos(lp.x * 19.0 - lp.z * 31.0);
+          float dimple = 0.5 + 0.5 * sin(lp.x * 42.0 + lp.y * 28.0) * cos(lp.x * 21.0 - lp.z * 34.0);
           float patina = 0.5 + 0.5 * sin(lp.x * 9.5 - lp.y * 14.0 + lp.z * 11.0);
-          // Subtle crease darkening on downward faces and burnished warm edge on top flange
-          float underCrease = (1.0 - smoothstep(-0.70, -0.15, ln.y)) * 0.34;
+          // Deep crease darkening on downward faces and crisp burnished edge on top flange arris
+          float underCrease = (1.0 - smoothstep(-0.70, -0.15, ln.y)) * 0.42;
           float topBurnish = smoothstep(0.45, 0.85, ln.y) * (0.45 + 0.55 * dimple);
-          vec3 sootTone = vec3(0.46, 0.42, 0.36);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * sootTone, collarMask * 0.62);
-          diffuseColor.rgb *= (0.78 + 0.30 * dimple) * (0.88 + 0.18 * patina) * (1.0 - underCrease);
-          diffuseColor.rgb += vec3(0.065, 0.048, 0.024) * topBurnish * (1.0 - collarMask * 0.7);
+          bSpineArris = (1.0 - smoothstep(0.0, 0.018, abs(lp.y - 0.431))) * smoothstep(0.20, 0.90, abs(ln.z) + ln.y * 0.6) * (0.65 + 0.35 * dimple);
+          vec3 sootTone = vec3(0.38, 0.34, 0.28);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * sootTone, collarMask * 0.68);
+          diffuseColor.rgb *= (0.74 + 0.34 * dimple) * (0.86 + 0.20 * patina) * (1.0 - underCrease) * (1.0 - flangeGroove * 0.52) * (1.0 - clamp(strapEdge, 0.0, 1.0) * 0.45) * (1.0 - rivRing * 0.58);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.45 + vec3(0.09, 0.062, 0.026), clamp(topBurnish * 0.45 * (1.0 - collarMask * 0.65) + bSpineRivetHi * 0.72 + bSpineArris * 0.55, 0.0, 1.0));
+        }
+        `,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        if (bSpineArris > 0.01 || bSpineRivetHi > 0.01) {
+          totalEmissiveRadiance += vec3(0.11, 0.068, 0.022) * clamp(bSpineArris * 0.75 + bSpineRivetHi * 0.85, 0.0, 1.0);
         }
         `,
       )
@@ -773,9 +793,10 @@ float bDeckNoise(vec2 p) {
         if (vMapUv.x < 0.16 && vMapUv.y > 0.84) {
           float axR = abs(vBladeLocalPos.x);
           float lugBandR = 1.0 - smoothstep(0.065, 0.115, abs(axR - 0.56));
-          float dimpleR = 0.5 + 0.5 * sin(vBladeLocalPos.x * 38.0 + vBladeLocalPos.y * 24.0) * cos(vBladeLocalPos.x * 19.0 - vBladeLocalPos.z * 31.0);
-          float spineRough = mix(0.70, 0.86, 1.0 - dimpleR * 0.55);
+          float dimpleR = 0.5 + 0.5 * sin(vBladeLocalPos.x * 42.0 + vBladeLocalPos.y * 28.0) * cos(vBladeLocalPos.x * 21.0 - vBladeLocalPos.z * 34.0);
+          float spineRough = mix(0.66, 0.84, 1.0 - dimpleR * 0.55);
           roughnessFactor = max(roughnessFactor, mix(spineRough, 0.90, lugBandR * 0.65));
+          roughnessFactor = clamp(roughnessFactor - bSpineArris * 0.22 - bSpineRivetHi * 0.24, 0.26, 0.94);
         }
         `,
       )
@@ -785,12 +806,12 @@ float bDeckNoise(vec2 p) {
         if (vMapUv.x < 0.16 && vMapUv.y > 0.84) {
           float axM = abs(vBladeLocalPos.x);
           float lugBandM = 1.0 - smoothstep(0.065, 0.115, abs(axM - 0.56));
-          metalnessFactor *= mix(0.66, 0.44, lugBandM);
+          metalnessFactor *= mix(0.68, 0.44, lugBandM);
         }
         `,
       );
   };
-  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v2';
+  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v3';
 
   const fireBowlBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_fire_bowl_bronze',
