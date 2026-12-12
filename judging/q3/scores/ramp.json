@@ -1,37 +1,37 @@
 {
   "unit": "ramp",
   "branch": "quality3/ramp",
-  "commit": "60750421cdb6a8ad4fe3869d4fd3aa278240c64f",
-  "rejudge_number": 149,
-  "judged_at_mt": "2026-12-12 03:39 AM MST",
+  "commit": "1793f85631e298782fce9730559a54b3203791a5",
+  "rejudge_number": 162,
+  "judged_at_mt": "2026-12-12 07:17 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "06757bd0e178306d615cf5371d6afeeaa1c0007f",
+  "previous_commit": "60750421cdb6a8ad4fe3869d4fd3aa278240c64f",
   "frametime_5leg_vs_242c116b": {
     "ramp.test": {
-      "legs_ms": { "A1": 570.3, "B1": 526.5, "A2": 553.0, "B2": 542.4, "A3": 550.6 },
-      "base_median_ms": 553.0,
-      "base_mean_ms": 557.97,
-      "base_spread_ms": 19.7,
-      "base_spread_pct": 3.56,
-      "new_mean_ms": 534.45,
-      "delta_pct": -3.35,
-      "delta_mean_pct": -4.21,
-      "drawCalls": 139,
-      "triangles": 182004
+      "legs_ms": { "A1": 568.7, "B1": 559.4, "A2": 572.5, "B2": 542.4, "A3": 576.4 },
+      "base_median_ms": 572.5,
+      "base_spread_ms": 7.7,
+      "base_spread_pct": 1.35,
+      "new_mean_ms": 550.90,
+      "delta_pct": -3.77,
+      "drawCalls": 140,
+      "triangles": 183266,
+      "baseDrawCalls": 130,
+      "baseTriangles": 183774
     }
   },
-  "full_suite": "104/104 files, 687/687 tests PASS",
+  "full_suite": "104/104 files, 687/687 tests PASS (npx vitest run --maxWorkers=2)",
   "lowest_resources": {
-    "root_free_mb": 1384,
-    "shm_free_mb": 843,
-    "mem_available_mb": 4017
+    "root_free_mb": 1382,
+    "shm_free_mb": 834,
+    "mem_available_mb": 4037
   },
-  "sheet": "judging/q3/sheets/ramp-60750421-sheet.jpg",
+  "sheet": "judging/q3/sheets/ramp-1793f856-sheet.jpg",
   "top_three_gaps": [
-    "In 03-ramp-back-rough, the foreground right iron wall-torch bracket reads very dark in silhouette against the bright ochre wall; catching a hairline warm copper-iron rim specular along its top collar ring will separate it from the painted mural.",
-    "In 01-ramp-ref-rough and 04-ramp-ref-film, the sunlit tripod brazier legs cast a crisp shadow, while a subtle warm ember glow reflected on the inner bowl rim will enrich the firelight transition from flame to clay.",
-    "In 02-ramp-fwd-rough, the far dark doorway opening into the Hall of Pillars has a crisp rectangular lintel edge; a whisper of cool interior dust-haze gradient just past the threshold will deepen the transition into the next chamber."
+    "In 03-ramp-back-rough (reverse view looking up toward the desert exit), the pale sunlit desert opening at the top of the ramp has a slightly crisp straight top-lintel transition; a faint warm light-wrap bloom along the inner stone threshold corners would soften the bright exterior spill.",
+    "In 01-ramp-ref-rough and 04-ramp-ref-film (right wall foreground), the red-and-white horizontal band above the starry indigo dado reads slightly clean across the plaster cracks; a whisper of dusty mortar flaking along the band seam would match the aged stucco above it.",
+    "In 02-ramp-fwd-rough (foreground lower-right brazier), the outer terracotta bowl curve reads slightly smooth near the bottom shadow; subtle soot-darkened firing mottling near the tripod collar ring would add close-up material richness."
   ]
 }
