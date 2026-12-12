@@ -967,107 +967,99 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v3';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v4';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vMrWorldPos;
-varying vec3 vMrWorldNorm;`,
+varying vec3 vMrTint;
+varying float vMrSandDust;
+varying vec3 vMrEmisScale;
+varying vec3 vMrEmisAdd;
+varying float vMrStrataArg;
+varying float vMrCliffMask;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-vMrWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-vMrWorldNorm = normalize(mat3(modelMatrix) * objectNormal);`,
+{
+  vec3 wp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+  vec3 wn = normalize(mat3(modelMatrix) * objectNormal);
+  float lowRockMask = 1.0 - smoothstep(0.15, 1.15, wp.y);
+  float cliffMask = 1.0 - lowRockMask;
+  vMrCliffMask = cliffMask;
+  vMrStrataArg = wp.y * 5.2 + sin(wp.x * 0.55 + wp.z * 0.45) * 1.1;
+
+  // Warm terracotta/ochre sandstone in shadowed flanks transitioning to cool moonlit silver-blue on upward facets
+  float moonShift = smoothstep(0.18, 0.85, wn.y);
+  vec3 tint = mix(vec3(0.92, 0.72, 0.56), vec3(0.74, 0.84, 0.98), moonShift * (0.62 + 0.25 * lowRockMask));
+  float baseCrease = smoothstep(-1.22, -0.82, wp.y);
+  // Deepen foreground bottom-left rock slightly so it reads as sculpted dark night sandstone (SR4 13b)
+  float fgRockDepth = mix(1.0, 0.84, lowRockMask);
+  vMrTint = mix(vec3(0.84, 0.82, 0.86), tint, 0.42 + 0.58 * lowRockMask) * mix(0.46, 1.0, baseCrease) * fgRockDepth;
+  vMrSandDust = (1.0 - smoothstep(-1.20, -1.00, wp.y)) * smoothstep(-0.15, 0.55, wn.y) * lowRockMask * 0.38;
+
+  // Hoist smooth geometric bounce/rim/sky-fill lighting to vertex shader (200x fewer ALU ops on software renderer)
+  float coolNdotL = clamp(dot(wn, vec3(0.7618, 0.3408, -0.5513)) * 0.72 + 0.28, 0.0, 1.0);
+  vec3 coolBounce = vec3(0.22, 0.28, 0.40) * coolNdotL;
+
+  float skyHeight = smoothstep(-0.9, 5.8, wp.y);
+  float skyFacing = clamp(wn.y * 0.55 + 0.55, 0.18, 1.0);
+  vec3 skyFactor = vec3(0.14, 0.19, 0.31) * (0.35 + 0.65 * skyHeight) * skyFacing * cliffMask;
+
+  vec3 viewDir = normalize(cameraPosition - wp);
+  float ndv = 1.0 - max(0.0, dot(wn, viewDir));
+  float edgeFresnel = ndv * ndv * ndv;
+  float upperLedge = smoothstep(0.06, 0.72, wn.y);
+  float rimHeight = smoothstep(-0.35, 3.6, wp.y);
+  float cliffRimMask = clamp(edgeFresnel * 0.72 + upperLedge * 0.55, 0.0, 1.0) * (0.35 + 0.65 * rimHeight);
+  vec3 cliffMoonRim = vec3(0.18, 0.25, 0.40) * cliffRimMask * cliffMask;
+
+  float mrDot = clamp(dot(wn, vec3(0.2804, 0.8211, 0.5007)), 0.0, 1.0);
+  vec3 chippedCatch = vec3(0.24, 0.31, 0.44) * (mrDot * mrDot) * lowRockMask;
+
+  vec3 toLamp = vec3(13.8, 0.55, 51.0) - wp;
+  float lampDist = length(toLamp);
+  float warmNdotL = max(0.0, dot(wn, toLamp / max(lampDist, 0.001)));
+  float lowMask = 1.0 - smoothstep(-0.4, 3.2, wp.y);
+  float warmAtten = clamp(1.0 - lampDist / 42.0, 0.0, 1.0);
+  vec3 warmBounce = vec3(0.48, 0.26, 0.11) * warmNdotL * lowMask * warmAtten;
+
+  float sideFace = 1.0 - smoothstep(0.35, 0.82, wn.y);
+  vec3 sandstoneWarmth = vec3(0.16, 0.09, 0.04) * sideFace * lowRockMask;
+
+  vMrEmisScale = coolBounce + skyFactor * 0.65 + chippedCatch + warmBounce + sandstoneWarmth;
+  vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim;
+}`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vMrWorldPos;
-varying vec3 vMrWorldNorm;`,
+varying vec3 vMrTint;
+varying float vMrSandDust;
+varying vec3 vMrEmisScale;
+varying vec3 vMrEmisAdd;
+varying float vMrStrataArg;
+varying float vMrCliffMask;`,
       )
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
 {
-  vec3 wn0 = normalize(vMrWorldNorm);
-  float lowRockMask = 1.0 - smoothstep(0.15, 1.15, vMrWorldPos.y);
-  float cliffMask = 1.0 - lowRockMask;
-  // Warm terracotta/ochre sandstone in shadowed flanks transitioning to cool moonlit silver-blue on upward facets
-  float moonShift = smoothstep(0.18, 0.85, wn0.y);
-  vec3 warmSandstone = vec3(0.92, 0.72, 0.56);
-  vec3 coolMoonStone = vec3(0.74, 0.84, 0.98);
-  vec3 tint = mix(warmSandstone, coolMoonStone, moonShift * (0.62 + 0.25 * lowRockMask));
-  diffuseColor.rgb *= mix(vec3(0.84, 0.82, 0.86), tint, 0.42 + 0.58 * lowRockMask);
-
-  // Subtle horizontal sedimentary strata on tall canyon-mouth walls (smooth multi-frequency, zero banding)
-  float strataWave = sin(vMrWorldPos.y * 5.2 + sin(vMrWorldPos.x * 0.55 + vMrWorldPos.z * 0.45) * 1.1) * 0.65
-                   + sin(vMrWorldPos.y * 12.6 + vMrWorldPos.z * 0.75) * 0.35;
-  float strataMod = 1.0 + strataWave * 0.14 * cliffMask;
-  diffuseColor.rgb *= strataMod;
-
-  // Tight sand-contact grounding crease + subtle wind-blown moonlit sand dusting along base (y ≈ -1.20)
-  float baseCrease = smoothstep(-1.22, -0.82, vMrWorldPos.y);
-  diffuseColor.rgb *= mix(0.46, 1.0, baseCrease);
-  float sandDust = (1.0 - smoothstep(-1.20, -1.00, vMrWorldPos.y)) * smoothstep(-0.15, 0.55, wn0.y) * lowRockMask;
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.18, 0.21, 0.26), sandDust * 0.38);
+  float strata = 1.0 + sin(vMrStrataArg) * 0.12 * vMrCliffMask;
+  diffuseColor.rgb = mix(diffuseColor.rgb * vMrTint * strata, vec3(0.18, 0.21, 0.26), vMrSandDust);
 }`,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
 {
-  vec3 wn = normalize(vMrWorldNorm);
-  float lowRockMask = 1.0 - smoothstep(0.15, 1.15, vMrWorldPos.y);
-  float cliffMask = 1.0 - lowRockMask;
-  // Cool sky/opposite-wall moonlit canyon bounce illuminating shadowed rock planes & cracks
-  vec3 coolBounceDir = normalize(vec3(0.76, 0.34, -0.55));
-  float coolNdotL = clamp(dot(wn, coolBounceDir) * 0.72 + 0.28, 0.0, 1.0);
-  // Crisp crevice modulation from rock texture luma so cracks stay deep dark
   float texLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
   float crackMask = smoothstep(0.06, 0.42, texLuma);
-  vec3 coolBounce = diffuseColor.rgb * vec3(0.22, 0.28, 0.40) * coolNdotL * (0.32 + 0.82 * crackMask);
-
-  // Soft cool sky-fill gradient + faint strata on tall canyon-mouth walls so faces read as rock (darker than sky)
-  float skyHeight = smoothstep(-0.9, 5.8, vMrWorldPos.y);
-  float cliffStrata = 0.86 + 0.14 * sin(vMrWorldPos.y * 5.2 + sin(vMrWorldPos.x * 0.55 + vMrWorldPos.z * 0.45) * 1.1);
-  float skyFacing = clamp(wn.y * 0.55 + 0.55, 0.18, 1.0);
-  vec3 cliffSkyFill = (diffuseColor.rgb * 0.65 + vec3(0.06, 0.075, 0.11))
-                    * vec3(0.14, 0.19, 0.31)
-                    * (0.35 + 0.65 * skyHeight)
-                    * skyFacing * cliffStrata
-                    * (0.35 + 0.65 * crackMask)
-                    * cliffMask;
-
-  // Cool moonlit rim along upper ledges and inner silhouette edges of the canyon walls
-  vec3 viewDir = normalize(cameraPosition - vMrWorldPos);
-  float edgeFresnel = pow(1.0 - max(0.0, dot(wn, viewDir)), 2.6);
-  float upperLedge = smoothstep(0.06, 0.72, wn.y);
-  float rimHeight = smoothstep(-0.35, 3.6, vMrWorldPos.y);
-  float cliffRimMask = clamp(edgeFresnel * 0.72 + upperLedge * 0.55, 0.0, 1.0) * (0.35 + 0.65 * rimHeight);
-  vec3 cliffMoonRim = vec3(0.18, 0.25, 0.40) * cliffRimMask * cliffStrata * (0.28 + 0.72 * crackMask) * cliffMask;
-
-  // Chipped-edge moonlit sandstone rim catchlight on low foreground boulders (breaks up flat grey mass)
-  vec3 moonRimDir = normalize(vec3(0.28, 0.82, 0.50));
-  float moonRim = pow(clamp(dot(wn, moonRimDir), 0.0, 1.0), 2.2) * smoothstep(0.15, 0.72, crackMask);
-  vec3 chippedCatch = diffuseColor.rgb * vec3(0.24, 0.31, 0.44) * moonRim * lowRockMask;
-
-  // Warm desert sandstone reflected glow on lower shadowed/camp-facing flanks + camp oil-lamp bounce
-  vec3 campLampPos = vec3(13.8, 0.55, 51.0);
-  vec3 toLamp = campLampPos - vMrWorldPos;
-  float lampDist = length(toLamp);
-  float warmNdotL = max(0.0, dot(wn, toLamp / max(lampDist, 0.001)));
-  float lowMask = 1.0 - smoothstep(-0.4, 3.2, vMrWorldPos.y);
-  float warmAtten = clamp(1.0 - lampDist / 42.0, 0.0, 1.0);
-  vec3 warmBounce = diffuseColor.rgb * vec3(0.48, 0.26, 0.11) * warmNdotL * lowMask * warmAtten * (0.42 + 0.68 * crackMask);
-  // Warm sandstone side-plane bounce on foreground rocks so side facets contrast warmly against cool moonlit tops
-  float sideFace = 1.0 - smoothstep(0.35, 0.82, wn.y);
-  vec3 sandstoneWarmth = diffuseColor.rgb * vec3(0.16, 0.09, 0.04) * sideFace * lowRockMask * (0.35 + 0.65 * crackMask);
-
-  totalEmissiveRadiance += coolBounce + cliffSkyFill + cliffMoonRim + chippedCatch + warmBounce + sandstoneWarmth;
+  float crevice = 0.34 + 0.72 * crackMask;
+  totalEmissiveRadiance += (diffuseColor.rgb * vMrEmisScale + vMrEmisAdd) * crevice;
 }`,
       );
   };
