@@ -476,13 +476,76 @@ float bDeckNoise(vec2 p) {
     map: atlas.paintedPillar.map,
     roughnessMap: atlas.paintedPillar.roughnessMap,
     bumpMap: atlas.paintedPillar.bumpMap,
-    bumpScale: 0.038,
+    bumpScale: 0.045,
     color: 0xc8c0b4,
-    roughness: 0.78,
-    metalness: 0.14,
+    roughness: 0.80,
+    metalness: 0.12,
     envMap,
     envMapIntensity: 0,
   });
+  paintedPillar.onBeforeCompile = (shader): void => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vPaintedWorldPos;
+        varying vec3 vPaintedWorldNrm;`,
+      )
+      .replace(
+        '#include <worldpos_vertex>',
+        `#include <worldpos_vertex>
+        vPaintedWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        vPaintedWorldNrm = normalize(mat3(modelMatrix) * objectNormal);`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vPaintedWorldPos;
+        varying vec3 vPaintedWorldNrm;`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        {
+          vec3 wp = vPaintedWorldPos;
+          vec3 wn = normalize(vPaintedWorldNrm);
+          // 3D cylindrical flank wrap darkening (outer wall-facing flank darker than front/inner face)
+          float flankWrap = 1.0 - smoothstep(0.18, 0.92, clamp(wn.z, 0.0, 1.0));
+          float outerWallSide = smoothstep(-0.15, 0.85, wn.x * sign(wp.x));
+          float cylShadow = clamp(flankWrap * (0.42 + 0.34 * outerWallSide), 0.0, 0.72);
+          // Recessed seam AO at the top & bottom borders of the lower dado (-3.025..-1.875) and upper collar (-0.475..0.575)
+          float seamAO = max(
+            max(1.0 - smoothstep(0.0, 0.065, abs(wp.y + 3.025)), 1.0 - smoothstep(0.0, 0.065, abs(wp.y + 1.875))),
+            max(1.0 - smoothstep(0.0, 0.065, abs(wp.y + 0.475)), 1.0 - smoothstep(0.0, 0.075, abs(wp.y - 0.575)))
+          );
+          // Upper ceiling-shadow falloff on the flared lotus bell collar (y > 0.50)
+          float upperShade = smoothstep(0.48, 1.12, wp.y);
+          // Subtle ancient mineral-pigment dust & flaking micro-variation
+          float pigmentWear = 0.5 + 0.5 * sin(wp.y * 23.0 + wp.x * 17.5) * cos(wp.y * 11.3 - wp.z * 19.0);
+          float dustVeil = (1.0 - smoothstep(-3.05, -2.55, wp.y)) * 0.14 + pigmentWear * 0.05;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.44, 0.28), dustVeil);
+          diffuseColor.rgb *= (1.0 - cylShadow * 0.48) * (1.0 - seamAO * 0.36) * (1.0 - upperShade * 0.28);
+        }`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        {
+          vec3 wp = vPaintedWorldPos;
+          vec3 wn = normalize(vPaintedWorldNrm);
+          // Warm brazier firelight bounce on the lower painted dado next to the twin fire bowls (x = +/-2.1, y ~ -2.35, z = -64.1)
+          vec3 firePos = vec3(sign(wp.x) * 2.1, -2.35, -64.1);
+          vec3 toFire = firePos - wp;
+          float fireDist = length(toFire);
+          float fireFacing = max(dot(wn, normalize(toFire)), 0.0);
+          float lowerDadoMask = 1.0 - smoothstep(-2.05, -1.55, wp.y);
+          float fireBounce = (1.0 - smoothstep(0.35, 1.95, fireDist)) * (0.35 + 0.65 * fireFacing) * lowerDadoMask;
+          totalEmissiveRadiance += vec3(0.24, 0.115, 0.025) * fireBounce * (0.45 + 0.55 * diffuseColor.rgb);
+        }`,
+      );
+  };
+  paintedPillar.customProgramCacheKey = () => 'bridge_painted_pillar_v1';
 
   const oilGutterStone = new THREE.MeshStandardMaterial({
     name: 'bridge_oil_gutter_stone',
