@@ -1024,7 +1024,7 @@ varying float vRkBaseDust;`,
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v7';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v8';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -1089,6 +1089,11 @@ varying float vMrCliffMask;`,
 
   float mrDot = clamp(dot(wn, vec3(0.2804, 0.8211, 0.5007)), 0.0, 1.0);
   vec3 chippedCatch = vec3(0.18, 0.24, 0.36) * (mrDot * mrDot) * lowRockMask;
+  // Subtle moonlit upper-shoulder catchlight on foreground canyon-mouth boulders (especially
+  // lower-right talus boulders whose facets face away from primary +Z bounce) so they read as
+  // weathered sandstone rather than flat dark silhouettes against the rippled sand
+  float lowBoulderRim = smoothstep(0.20, 0.88, wn.y) * smoothstep(-1.14, -0.52, wp.y) * (0.35 + 0.65 * edgeFresnel) * lowRockMask;
+  vec3 lowBoulderMoonCatch = vec3(0.055, 0.075, 0.125) * lowBoulderRim;
 
   vec3 toLamp = vec3(13.8, 0.55, 51.0) - wp;
   float lampDist = length(toLamp);
@@ -1101,7 +1106,7 @@ varying float vMrCliffMask;`,
   vec3 sandstoneWarmth = vec3(0.06, 0.035, 0.018) * sideFace * lowRockMask;
 
   vMrEmisScale = coolBounce + skyFactor * 0.65 + chippedCatch + warmBounce + sandstoneWarmth + rightWallFill;
-  vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim + rightWallCoolRim + vec3(0.018, 0.022, 0.032) * shelfSand;
+  vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim + rightWallCoolRim + lowBoulderMoonCatch + vec3(0.018, 0.022, 0.032) * shelfSand;
 }`,
       );
     shader.fragmentShader = shader.fragmentShader
