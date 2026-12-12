@@ -307,10 +307,28 @@ void main() {`,
           (brassSharp * 1.45 + brassRim * 0.28) * vec3(1.45, 1.24, 0.78)
         );
       }
-      // Dark charred wood shaft (Y = 0.040..0.122) with subtle organic weathered wood grain & soot darkening near the brass collar (DS T1)
+      // Dark charred wood shaft (Y = 0.040..0.122) & stitched cognac-brown leather grip wrap (Y = -0.105..0.040, DS T1)
       if (shaftMask > 0.001) {
         float woodMask = shaftMask * smoothstep(0.038, 0.044, vTorchSelfLocalPos.y) * (1.0 - metalMask);
-        outgoingLight += baseAlb * shaftMask * (1.0 - woodMask) * camShade * 0.62 * vec3(1.0, 0.68, 0.36);
+        float leatherMask = shaftMask * (1.0 - woodMask) * (1.0 - metalMask) * smoothstep(-0.112, -0.098, vTorchSelfLocalPos.y);
+        float otherShaftMask = shaftMask * (1.0 - woodMask) * (1.0 - leatherMask);
+        outgoingLight += baseAlb * otherShaftMask * camShade * 0.62 * vec3(1.0, 0.68, 0.36);
+        // Q3 Trial 44: bring out DS T1's warm weathered cognac-chestnut stitched leather grip & soft satin leather sheen
+        if (leatherMask > 0.001) {
+          float gripAngle = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
+          float leatherRib = 0.88 + 0.12 * sin(vTorchSelfLocalPos.y * 145.0 + gripAngle * 2.0);
+          float stitchSeam = smoothstep(0.92, 0.99, cos(gripAngle - 0.35)) * (0.5 + 0.5 * sin(vTorchSelfLocalPos.y * 420.0));
+          float ndhL = max(0.0, dot(nView, hFlame));
+          float ndhL2 = ndhL * ndhL;
+          float ndhL4 = ndhL2 * ndhL2;
+          float leatherSpec = ndhL4 * ndhL4 * ndhL2;
+          float topFade = 0.72 + 0.28 * smoothstep(-0.100, 0.035, vTorchSelfLocalPos.y);
+          outgoingLight += leatherMask * topFade * (
+            (baseAlb * 3.25 + vec3(0.0085, 0.0028, 0.0007)) * leatherRib * camShade * vec3(1.34, 0.64, 0.22) +
+            stitchSeam * camShade * 0.014 * vec3(1.18, 0.82, 0.44) +
+            leatherSpec * 0.16 * vec3(1.36, 0.80, 0.36)
+          );
+        }
         if (woodMask > 0.001) {
           float shaftAngle = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
           float grainWarp = sin(vTorchSelfLocalPos.y * 42.0 + shaftAngle * 4.0) * 1.4;
