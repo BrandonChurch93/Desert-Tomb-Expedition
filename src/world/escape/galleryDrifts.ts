@@ -91,7 +91,7 @@ export function shapeGalleryDrifts(g: THREE.BufferGeometry): void {
 /** Matte sand with fine, distance-filtered grains instead of radial atlas stripes.
  * No added draw or texture. All original map paths remain in use outdoors. */
 export function finishGalleryDrifts(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-interior-drift-v7';
+  m.customProgramCacheKey = () => 'escape-interior-drift-v8';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute float galleryDrift;
@@ -177,10 +177,14 @@ if (vGalleryDrift > .5) {
   float toeNoise = (moundVar - .5) * .12;
   float toeBlend = mix(.38, 1., smoothstep(-.82 + toeNoise, -.12, vDriftPoint.y));
 
-  vec3 moonSand = mix(vec3(.28, .29, .32), vec3(.43, .41, .38), moundVar * .55 + extSlip * .45);
-  vec3 contactTint = mix(vec3(.78, .82, .92), vec3(1.), rubbleAO * toeBlend);
+  // Cool moonlit silver-slate sand matching the s13a court (desaturate warm ochre albedo
+  // under night moonlight so the doorway drift integrates seamlessly into the rippled court)
+  float baseLum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
+  vec3 coolAlbedo = mix(diffuseColor.rgb, vec3(baseLum), .72);
+  vec3 moonSand = mix(vec3(.27, .28, .31), vec3(.43, .44, .47), moundVar * .55 + extSlip * .45);
+  vec3 contactTint = mix(vec3(.82, .85, .90), vec3(1.), rubbleAO * toeBlend);
   float grainMod = 1. + extSlopeMask * (.24 * (extSlip - .5) + .46 * extGrit);
-  diffuseColor.rgb = diffuseColor.rgb * moonSand * contactTint * rubbleAO * backPocket * toeBlend * grainMod;
+  diffuseColor.rgb = coolAlbedo * moonSand * contactTint * rubbleAO * backPocket * toeBlend * grainMod;
 }`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = vGalleryDrift > .5 ? .97 : .96;`)
     .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
