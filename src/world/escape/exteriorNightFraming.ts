@@ -836,26 +836,42 @@ function createNightSandFloorTexture(seed: number): THREE.Texture | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  const rand = mulberry32(seed);
-  ctx.fillStyle = '#333840';
-  ctx.fillRect(0, 0, size, size);
+  const img = ctx.createImageData(size, size);
+  const d = img.data;
+  const TAU = Math.PI * 2;
+  const nWarp = makeTileableNoise(4, (seed ^ 0x2419) >>> 0);
+  const nDrift = makeTileableNoise(6, (seed ^ 0x8b73) >>> 0);
+  const nFine = makeTileableNoise(24, (seed ^ 0x55a1) >>> 0);
 
-  // Subtle wind-blown moonlit desert sand ripples matched to court & camp night tone
-  for (let y = 0; y < size; y += 2) {
-    const wave = Math.sin(y * 0.24) * 2.5 + Math.sin(y * 0.62) * 1.2;
-    const v = Math.max(44, Math.min(64, Math.round(53 + wave + (rand() - 0.5) * 3)));
-    ctx.fillStyle = `rgb(${v - 2}, ${v + 1}, ${v + 6})`;
-    ctx.fillRect(0, y, size, 2);
-  }
+  // Sinuous, wind-sculpted moonlit desert sand ripples (tileable in both U and V,
+  // zero ruler-straight horizontal stripes, soft crest highlights & shadowed troughs)
+  for (let py = 0; py < size; py++) {
+    const v = py / size;
+    for (let px = 0; px < size; px++) {
+      const u = px / size;
+      // Smooth tileable domain warp so ripple crests curve & branch naturally like wind-blown sand
+      const warp =
+        Math.sin(u * TAU * 1.0 + v * TAU * 1.0 + 0.4) * 0.14 +
+        Math.cos(u * TAU * 2.0 - v * TAU * 1.0 + 1.1) * 0.08 +
+        (nWarp(u, v) - 0.5) * 0.22;
+      const phase = (v * 6.0 + warp) * TAU;
+      // Asymmetric wind-ripple profile (sharper moonlit crest, broader shadowed trough)
+      const primary = Math.sin(phase) * 0.65 + Math.sin(phase * 2.0 - 0.45) * 0.22;
+      // Secondary cross-swell & wind-drift variation so no uniform repeating pattern
+      const drift = (nDrift(u, v) - 0.5) * 0.55;
+      const fine = (nFine(u, v) - 0.5) * 0.24;
 
-  // Fine sand grain speckle
-  for (let i = 0; i < 500; i++) {
-    const x = rand() * size;
-    const y = rand() * size;
-    const dark = rand() < 0.5;
-    ctx.fillStyle = dark ? 'rgba(26, 30, 36, 0.16)' : 'rgba(84, 90, 98, 0.14)';
-    ctx.fillRect(x, y, 2, 2);
+      const lum = Math.max(36, Math.min(76, 53 + primary * 11.5 + drift * 9.0 + fine * 7.5));
+      // Cool moonlit silver-blue tint on ripple crests, deeper slate-indigo in troughs
+      const crestBoost = Math.max(0, primary) * 3.5;
+      const idx = (py * size + px) * 4;
+      d[idx] = Math.round(Math.max(0, Math.min(255, lum - 2 + crestBoost * 0.5)));
+      d[idx + 1] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.8)));
+      d[idx + 2] = Math.round(Math.max(0, Math.min(255, lum + 7 + crestBoost * 1.3)));
+      d[idx + 3] = 255;
+    }
   }
+  ctx.putImageData(img, 0, 0);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
@@ -1486,15 +1502,15 @@ varying vec3 vMrWorldNorm;`,
   pushDecal(5.6, 6.2, leftFootX, -1.162, leftFootZ, s13bYaw - 0.20, deepContactInk);
   pushDecal(5.6, 6.2, rightFootX, -1.162, rightFootZ, s13bYaw + 0.20, deepContactInk);
 
-  // s13a doorway sand mound & per-boulder foreground contact shadows (beds mound & boulders into court slab y=-1.20)
+  // s13a doorway sand mound & per-boulder foreground contact shadows (soft moonlit grounding on rippled sand bed)
   pushDecal(5.8, 4.6, -0.20, -1.14, 4.75, 0, shadowInk);
   pushDecal(4.0, 3.0, 1.85, -1.14, 6.55, -0.18, shadowInk);
-  pushDecal(2.2, 1.8, -2.55, -1.182, 9.05, 0.35, deepContactInk);
-  pushDecal(1.4, 1.2, -1.88, -1.182, 7.45, -0.48, deepContactInk);
-  pushDecal(2.4, 2.0, -0.88, -1.182, 11.22, 0.82, deepContactInk);
-  pushDecal(1.2, 1.0, -0.90, -1.182, 10.58, -0.22, deepContactInk);
-  pushDecal(1.5, 1.25, 0.92, -1.182, 10.82, 1.15, deepContactInk);
-  pushDecal(1.7, 1.4, 2.02, -1.182, 9.45, -0.74, deepContactInk);
+  pushDecal(2.6, 2.1, -2.52, -1.062, 9.10, 0.35, deepContactInk);
+  pushDecal(1.6, 1.4, -1.86, -1.062, 7.50, -0.48, deepContactInk);
+  pushDecal(2.9, 2.4, -0.84, -1.062, 11.28, 0.82, deepContactInk);
+  pushDecal(1.5, 1.2, -0.88, -1.062, 10.62, -0.22, deepContactInk);
+  pushDecal(1.9, 1.55, 0.94, -1.062, 10.88, 1.15, deepContactInk);
+  pushDecal(2.1, 1.7, 2.04, -1.062, 9.52, -0.74, deepContactInk);
 
   const campShadowMerged = mergeIndexedGeometries(shadowParts);
   const shadowVertColors = new Float32Array(campShadowMerged.attributes.position.count * 3);
