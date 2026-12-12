@@ -919,14 +919,14 @@ export function buildKeyroomGeometry(
   );
   spikedCeiling.add(slabMonolithMesh);
 
-  // Dark recessed ceiling shaft border framing the heavy stone slab above the room
+  // Recessed stone trap-shaft masonry & stepped soffit beams framing the heavy stone slab above the room
   const cavityParts: GeometryPart[] = [
-    // Overhead dark ceiling shaft backing
+    // Overhead recessed shaft masonry ceiling
     {
       geometry: new THREE.BoxGeometry(3.8, 0.14, 3.8),
       matrix: makeTransform(-0.6, -0.18, -68.0),
     },
-    // Left, right, front, and back shadow beams framing the recessed ceiling cavity
+    // Left, right, front, and back ashlar soffit beams framing the recessed ceiling cavity
     {
       geometry: new THREE.BoxGeometry(0.32, 0.36, 3.6),
       matrix: makeTransform(-2.44, -0.44, -68.0),
@@ -943,10 +943,58 @@ export function buildKeyroomGeometry(
       geometry: new THREE.BoxGeometry(3.8, 0.36, 0.38),
       matrix: makeTransform(-0.6, -0.44, -69.81),
     },
+    // Recessed stepped stone corbel ledges inside the left and right shaft walls grounding the trap housing
+    {
+      geometry: new THREE.BoxGeometry(0.18, 0.14, 3.36),
+      matrix: makeTransform(-2.22, -0.34, -68.0),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.18, 0.14, 3.36),
+      matrix: makeTransform(1.02, -0.34, -68.0),
+    },
+    {
+      geometry: new THREE.BoxGeometry(3.36, 0.14, 0.18),
+      matrix: makeTransform(-0.6, -0.34, -69.56),
+    },
   ];
+  const cavityGeo = mergeGeometryParts(cavityParts);
+  // World-space box-projected UVs + subtle upward torch-bounce & deep-shaft AO vertex shading
+  {
+    const cPos = cavityGeo.attributes.position as THREE.BufferAttribute;
+    const cNorm = cavityGeo.attributes.normal as THREE.BufferAttribute;
+    const cUv = cavityGeo.attributes.uv as THREE.BufferAttribute;
+    const cCol = new Float32Array(cPos.count * 3);
+    const uvScale = 0.55;
+    for (let i = 0; i < cPos.count; i++) {
+      const px = cPos.getX(i);
+      const py = cPos.getY(i);
+      const pz = cPos.getZ(i);
+      const nx = Math.abs(cNorm.getX(i));
+      const ny = cNorm.getY(i);
+      const nz = Math.abs(cNorm.getZ(i));
+      if (Math.abs(ny) >= nx && Math.abs(ny) >= nz) {
+        cUv.setXY(i, px * uvScale, pz * uvScale);
+      } else if (nx >= nz) {
+        cUv.setXY(i, pz * uvScale, py * uvScale);
+      } else {
+        cUv.setXY(i, px * uvScale, py * uvScale);
+      }
+      // Deeper shadow high in the shaft (-0.18) with soft warm upward torchlight bounce on lower soffits (-0.62)
+      const hFrac = Math.max(0, Math.min(1, (-0.18 - py) / 0.44));
+      const soffitCatch = ny < -0.35 ? 0.24 : 0.08;
+      // Gentle warm bias toward the right-wall torch (+x) and far-wall torch (-z)
+      const torchProx = Math.max(0, Math.min(1, (px + 1.8) / 3.2)) * 0.22;
+      const shade = 0.46 + hFrac * 0.46 + soffitCatch + torchProx;
+      cCol[i * 3] = Math.min(1.18, shade * 1.06);
+      cCol[i * 3 + 1] = Math.min(1.06, shade * 0.94);
+      cCol[i * 3 + 2] = Math.min(0.92, shade * 0.78);
+    }
+    cUv.needsUpdate = true;
+    cavityGeo.setAttribute('color', new THREE.BufferAttribute(cCol, 3));
+  }
   registerMesh(
     'keyroom_ceiling_cavity',
-    mergeGeometryParts(cavityParts),
+    cavityGeo,
     materials.ceilingCavity,
     { solidName: 'Recessed ceiling cavity', kind: 'ceiling' },
   );

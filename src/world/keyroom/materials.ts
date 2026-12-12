@@ -103,7 +103,11 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   const ceilingCavity = new THREE.MeshLambertMaterial({
     name: 'keyroom_ceiling_cavity',
-    color: 0x1b1510,
+    map: atlas.monolithStoneMap,
+    color: 0x7c6850,
+    emissive: new THREE.Color(0x261c11),
+    emissiveIntensity: 0.34,
+    vertexColors: true,
   });
 
   const dropDoor = new THREE.MeshStandardMaterial({
