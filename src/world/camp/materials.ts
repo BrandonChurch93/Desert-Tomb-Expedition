@@ -394,28 +394,29 @@ float campRockNoise(vec2 p) {
     // so their camp-facing front wall lies along the constant plane mouthPlane = wz + wx * tan(35 deg) ~= 31.77.
     float mouthPlane = wz + wx * 0.70;
     float behindMouth = 1.0 - smoothstep(25.5, 29.0, mouthPlane);
-    float nearMouthSoft = smoothstep(35.0, 46.0, camDist) * 0.08 * behindMouth;
-    float farLayer = smoothstep(39.0, 52.0, camDist) * 0.18 * (0.28 + 0.72 * behindMouth);
-    float deepGorge = smoothstep(28.5, 19.0, wz) * smoothstep(25.0, 36.0, camDist) * 0.30;
-    float upperLift = smoothstep(5.0, 14.5, wy) * smoothstep(34.0, 45.0, camDist) * 0.07 * behindMouth;
-    float atmoAmt = clamp(nearMouthSoft + farLayer + deepGorge + upperLift, 0.0, 0.32) * campSide;
-    // Cooler dusty rose-lavender mist in linear RGB; keep warm golden-apricot sunset glow toward upper-right
+    float nearMouthSoft = smoothstep(35.0, 46.0, camDist) * 0.06 * behindMouth;
+    float farLayer = smoothstep(39.0, 52.0, camDist) * 0.14 * (0.28 + 0.72 * behindMouth);
+    float deepGorge = smoothstep(28.5, 19.0, wz) * smoothstep(25.0, 36.0, camDist) * 0.14;
+    float upperLift = smoothstep(5.0, 14.5, wy) * smoothstep(34.0, 45.0, camDist) * 0.05 * behindMouth;
+    float atmoAmt = clamp(nearMouthSoft + farLayer + deepGorge + upperLift, 0.0, 0.24) * campSide;
+    // Deeper dusty canyon-shadow umber-mauve mist in linear RGB; keep warm golden-apricot sunset glow toward upper-right
     float sunGlowZone = smoothstep(10.0, 26.0, wx) * smoothstep(3.0, 12.0, wy);
-    vec3 coolMist = vec3(0.24, 0.185, 0.205);
+    vec3 coolMist = vec3(0.145, 0.105, 0.115);
     vec3 warmSunMist = vec3(0.46, 0.30, 0.18);
-    vec3 atmoCol = mix(coolMist, warmSunMist, sunGlowZone * 0.80);
-    // Subtle horizontal sandstone strata relief and deep canyon-floor recess inside the central cleft
+    vec3 atmoCol = mix(coolMist, warmSunMist, sunGlowZone * 0.82);
+    // Rich shadowed sandstone strata, vertical fissure cracks, and deep canyon-floor recess inside the central cleft
     float cleftWall = smoothstep(27.0, 22.5, mouthPlane) * campSide;
     if (cleftWall > 0.001) {
       float cleftBedY = wy + wx * 0.03 + wz * 0.02;
-      float cleftN1 = campRockNoise(vec2((wx + wz * 0.6) * 0.24, cleftBedY * 1.25));
-      float cleftN2 = 0.5 + 0.5 * sin((wx - wz * 0.4) * 1.45 + cleftBedY * 4.2 + cleftN1 * 3.2);
-      float cleftLedge = smoothstep(0.28, 0.72, cleftN1) * 0.64 + cleftN2 * 0.36;
-      float cleftSeam = smoothstep(0.16, 0.02, abs(fract(cleftBedY * 0.58 + cleftN1 * 0.34) - 0.5));
-      float cleftRelief = mix(0.72, 1.16, cleftLedge) * (1.0 - cleftSeam * 0.30);
-      float cleftDepthShade = mix(0.64, 1.06, smoothstep(-1.0, 9.5, wy));
-      vec3 cleftTint = mix(vec3(0.84, 0.79, 0.90), vec3(1.10, 0.94, 0.80), smoothstep(1.5, 11.5, wy));
-      gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * cleftRelief * cleftDepthShade * cleftTint, cleftWall * 0.88);
+      float cleftN1 = campRockNoise(vec2((wx + wz * 0.6) * 0.26, cleftBedY * 1.25));
+      float cleftN2 = 0.5 + 0.5 * sin((wx - wz * 0.4) * 1.45 + cleftBedY * 4.4 + cleftN1 * 3.4);
+      float cleftLedge = smoothstep(0.24, 0.76, cleftN1) * 0.62 + cleftN2 * 0.38;
+      float cleftSeam = smoothstep(0.18, 0.02, abs(fract(cleftBedY * 0.62 + cleftN1 * 0.36) - 0.5));
+      float cleftJoint = smoothstep(0.11, 0.015, abs(fract((wx * 0.48 - wz * 0.36) + cleftN1 * 0.32 + wy * 0.04) - 0.5));
+      float cleftRelief = mix(0.62, 1.14, cleftLedge) * (1.0 - cleftSeam * 0.42) * (1.0 - cleftJoint * 0.34);
+      float cleftDepthShade = mix(0.38, 0.80, smoothstep(-1.0, 10.5, wy));
+      vec3 cleftTint = mix(vec3(0.76, 0.65, 0.68), vec3(0.96, 0.80, 0.68), smoothstep(1.5, 11.5, wy));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * cleftRelief * cleftDepthShade * cleftTint, cleftWall * 0.92);
     }
 
     // Continuous per-pixel world-space horizontal sandstone strata, crisp micro-strata ledges,
