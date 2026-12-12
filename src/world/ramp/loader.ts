@@ -393,35 +393,35 @@ function createRampDayShafts(): {
   }
 
   // Broad warm sunlit floor bounce wrapping the flagstones around the pressure stone (S03 floor pool)
-  const fpGeo = new THREE.PlaneGeometry(3.65, 3.15);
+  const fpGeo = new THREE.PlaneGeometry(3.55, 3.05);
   fpGeo.rotateX(-Math.PI / 2 + RAMP_TILT_X_RAD);
-  fpGeo.translate(0.10, 0.125 * -7.55 + 0.006, -7.55);
+  fpGeo.translate(0.14, 0.125 * -7.55 + 0.006, -7.55);
   {
     const n = fpGeo.attributes.position.count;
     const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xffeed2);
+    const c = new THREE.Color(0xffe9c2);
     for (let i = 0; i < n; i++) {
       rgba[i * 4] = c.r;
       rgba[i * 4 + 1] = c.g;
       rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.42;
+      rgba[i * 4 + 3] = 0.28;
     }
     fpGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   }
 
   // Focused luminous ivory-gold sunlit core directly bathing the paving slabs flanking the pressure stone
-  const fpCoreGeo = new THREE.PlaneGeometry(2.55, 2.05);
+  const fpCoreGeo = new THREE.PlaneGeometry(2.35, 1.88);
   fpCoreGeo.rotateX(-Math.PI / 2 + RAMP_TILT_X_RAD);
-  fpCoreGeo.translate(0.16, 0.125 * -7.62 + 0.008, -7.62);
+  fpCoreGeo.translate(0.24, 0.125 * -7.62 + 0.008, -7.62);
   {
     const n = fpCoreGeo.attributes.position.count;
     const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xfff0c6);
+    const c = new THREE.Color(0xffeec0);
     for (let i = 0; i < n; i++) {
       rgba[i * 4] = c.r;
       rgba[i * 4 + 1] = c.g;
       rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.56;
+      rgba[i * 4 + 3] = 0.34;
     }
     fpCoreGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   }
