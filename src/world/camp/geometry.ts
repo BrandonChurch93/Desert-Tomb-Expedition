@@ -1559,9 +1559,31 @@ function appendClosedCrate(
 ): void {
   const toWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(worldMatrix, local);
 
+  // Per-vertex weathered desert-timber shading: proud outer rails catch sun-bleached dust
+  // while the recessed panel body sits slightly deeper with grounded sand-base AO.
+  const tintCrateBox = (
+    geo: THREE.BoxGeometry,
+    localYOffset: number,
+    isRail: boolean,
+  ): THREE.BoxGeometry => {
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const cols = new Float32Array(pos.count * 3);
+    const invH = 1 / Math.max(0.05, h);
+    for (let i = 0; i < pos.count; i++) {
+      const yFrac = Math.max(0, Math.min(1, (pos.getY(i) + localYOffset + h * 0.5) * invH));
+      const base = isRail ? 0.96 + yFrac * 0.24 : 0.84 + yFrac * 0.20;
+      // Warm sun-bleached desert timber (slight golden-dust lift on upper edges)
+      cols[i * 3] = base * 1.05;
+      cols[i * 3 + 1] = base * 1.00;
+      cols[i * 3 + 2] = base * 0.92;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    return geo;
+  };
+
   // Recessed inner crate body
   woodParts.push({
-    geometry: new THREE.BoxGeometry(w - 0.05, h - 0.05, d - 0.05),
+    geometry: tintCrateBox(new THREE.BoxGeometry(w - 0.05, h - 0.05, d - 0.05), 0, false),
     matrix: worldMatrix.clone(),
   });
 
@@ -1570,19 +1592,19 @@ function appendClosedCrate(
   for (const ySign of [-1, 1]) {
     const ry = ySign * (h * 0.5 - rail * 0.5);
     woodParts.push({
-      geometry: new THREE.BoxGeometry(w, rail, rail),
+      geometry: tintCrateBox(new THREE.BoxGeometry(w, rail, rail), ry, true),
       matrix: toWorld(makeTransform(0, ry, d * 0.5 - rail * 0.5)),
     });
     woodParts.push({
-      geometry: new THREE.BoxGeometry(w, rail, rail),
+      geometry: tintCrateBox(new THREE.BoxGeometry(w, rail, rail), ry, true),
       matrix: toWorld(makeTransform(0, ry, -d * 0.5 + rail * 0.5)),
     });
     woodParts.push({
-      geometry: new THREE.BoxGeometry(rail, rail, d),
+      geometry: tintCrateBox(new THREE.BoxGeometry(rail, rail, d), ry, true),
       matrix: toWorld(makeTransform(w * 0.5 - rail * 0.5, ry, 0)),
     });
     woodParts.push({
-      geometry: new THREE.BoxGeometry(rail, rail, d),
+      geometry: tintCrateBox(new THREE.BoxGeometry(rail, rail, d), ry, true),
       matrix: toWorld(makeTransform(-w * 0.5 + rail * 0.5, ry, 0)),
     });
   }
@@ -1590,7 +1612,7 @@ function appendClosedCrate(
   for (const xSign of [-1, 1]) {
     for (const zSign of [-1, 1]) {
       woodParts.push({
-        geometry: new THREE.BoxGeometry(rail, h, rail),
+        geometry: tintCrateBox(new THREE.BoxGeometry(rail, h, rail), 0, true),
         matrix: toWorld(makeTransform(xSign * (w * 0.5 - rail * 0.5), 0, zSign * (d * 0.5 - rail * 0.5))),
       });
     }
