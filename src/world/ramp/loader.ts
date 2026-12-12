@@ -1182,54 +1182,74 @@ function createRampSandFeatherStrips(): {
   for (let y = 0; y < h; y++) {
     const v = y / (h - 1); // along ramp z (periodic in 2*PI multiples for seamless wrapping)
     const a1 = v * Math.PI * 2.0;
-    // Multi-harmonic scalloped drift tongues + fine wind-blown fingers
+    // Multi-harmonic scalloped drift tongues + fine powdery wind-blown fingers
     const wave =
-      0.16 * Math.sin(a1 * 2.0 + 0.5) +
-      0.10 * Math.sin(a1 * 5.0 + 1.9) +
+      0.15 * Math.sin(a1 * 2.0 + 0.5) +
+      0.095 * Math.sin(a1 * 5.0 + 1.9) +
       0.055 * Math.sin(a1 * 9.0 + 0.7) +
-      0.025 * Math.cos(a1 * 17.0 + 2.3);
+      0.03 * Math.cos(a1 * 15.0 + 2.3) +
+      0.018 * Math.sin(a1 * 23.0 + 0.4);
 
     for (let x = 0; x < w; x++) {
       const u = x / (w - 1); // 0 = inner paving dust edge, 1 = upper GLB sand bank
       const uShifted = u + wave;
 
-      // Whisper-soft wind-blown dust fade at inner stone edge -> solid drift across the toe -> soft blend into GLB bank
-      const rise = Math.max(0, Math.min(1, (uShifted - 0.14) / 0.42));
-      const riseSmooth = Math.pow(rise * rise * (3 - 2 * rise), 1.35);
+      // Extra-wide whisper-soft wind-blown dust apron at inner flagstone edge -> powdery drift -> soft blend into GLB bank
+      const rise = Math.max(0, Math.min(1, (uShifted - 0.05) / 0.58));
+      const riseSmooth = Math.pow(rise * rise * (3 - 2 * rise), 1.55);
       const fall = Math.max(0, Math.min(1, (0.99 - u) / 0.24));
       const fallSmooth = fall * fall * (3 - 2 * fall);
 
-      // Fine diagonal wind-blown aeolian sand ripples (strongly domain-warped so they sweep and
-      // bifurcate organically rather than forming ladder rungs), with a soft sunlit crest.
-      const rippleEnv = Math.max(0, Math.min(1, (uShifted - 0.22) / 0.32));
+      // Broad, soft wind-sculpted powdery dune billows + subtle variable-wavelength aeolian ripple patches
+      // (avoids uniform corduroy stripes while preserving natural desert sand relief against the dado).
+      const rippleEnv = Math.max(0, Math.min(1, (uShifted - 0.28) / 0.36));
       const rippleFade = rippleEnv * rippleEnv * (3 - 2 * rippleEnv);
-      const warp =
-        1.85 * Math.sin(a1 * 2.0 + u * 3.8 + 0.6) +
-        1.05 * Math.cos(a1 * 5.0 - u * 4.4 + 1.2) +
-        0.55 * Math.sin(a1 * 11.0 + u * 8.2);
-      // Sweeping diagonal fine ripples (~0.25 m pitch) angled with the doorway wind draft
-      const phase = a1 * 62.0 + u * 15.5 + warp;
-      const waveH = 0.5 + 0.38 * Math.sin(phase) + 0.12 * Math.sin(2.0 * phase - 0.55);
-      // Organic patchiness so ripples pinch, fade, and re-form smoothly across the drift
-      const ridgeBreak =
-        0.52 +
-        0.28 * Math.sin(a1 * 4.0 + u * 6.5 + 0.9 * Math.cos(a1 * 9.0)) +
-        0.20 * Math.cos(a1 * 7.0 - u * 11.0);
-      const crest = Math.pow(Math.max(0, (waveH - 0.48) / 0.52), 1.55) * rippleFade * Math.max(0.15, ridgeBreak);
-      const trough = Math.pow(Math.max(0, (0.52 - waveH) / 0.52), 1.35) * rippleFade * Math.max(0.15, ridgeBreak);
+
+      // Broad powdery sand mound undulations (soft 2-4 m wind pillows)
+      const billow =
+        0.5 +
+        0.26 * Math.sin(a1 * 3.0 + u * 4.2 + 0.8 * Math.cos(a1 * 2.0)) +
+        0.16 * Math.cos(a1 * 7.0 - u * 5.1 + 1.4) +
+        0.08 * Math.sin(a1 * 13.0 + u * 6.5);
+
+      // Variable-wavelength broken ripples: strong low-frequency phase warp varies pitch organically
+      // and a patchy wind-pocket mask lets ripples fade into smooth powdery sand between pockets.
+      const warpA =
+        5.8 * Math.sin(a1 * 2.0 + u * 3.1 + 0.6) +
+        3.4 * Math.cos(a1 * 5.0 - u * 3.9 + 1.3) +
+        1.6 * Math.sin(a1 * 9.0 + u * 6.4);
+      const phaseA = a1 * 26.0 + u * 9.5 + warpA;
+      const phaseB = a1 * 39.0 - u * 5.2 + 4.4 * Math.cos(a1 * 3.0 + u * 4.7 + 2.1);
+      const blendAB = 0.5 + 0.5 * Math.sin(a1 * 3.0 - u * 4.0 + 0.9);
+      const waveH =
+        0.5 +
+        0.34 * ((1.0 - blendAB) * Math.sin(phaseA) + blendAB * Math.sin(phaseB)) +
+        0.09 * Math.sin(2.0 * phaseA - 0.6);
+
+      // Patchy mask so ripples emerge softly on windward shoulders and dissolve into smooth sand elsewhere
+      const patchRaw =
+        0.42 +
+        0.34 * Math.sin(a1 * 4.0 + u * 5.8 + 1.1 * Math.cos(a1 * 7.0)) +
+        0.24 * Math.cos(a1 * 6.0 - u * 8.4 + 0.5);
+      const patchMask = Math.max(0, Math.min(1, (patchRaw - 0.28) / 0.55));
+      const crest = Math.pow(Math.max(0, (waveH - 0.5) / 0.5), 1.65) * rippleFade * patchMask;
+      const trough = Math.pow(Math.max(0, (0.5 - waveH) / 0.5), 1.45) * rippleFade * patchMask;
 
       const grain = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 + 1) % 1;
-      const speck = grain > 0.96 ? 0.88 : grain < 0.035 ? 1.07 : 1.0;
+      const speck = grain > 0.96 ? 0.90 : grain < 0.035 ? 1.06 : 1.0;
       // Slightly warmer & deeper in the thicker sand bank (u -> 0.8), slightly lighter dusty sandstone at the thin inner edge
       const depthTone = 1.04 - 0.12 * Math.min(1, Math.max(0, (u - 0.25) / 0.65));
-      const shade = (0.94 - 0.11 * trough + 0.05 * crest + (grain - 0.5) * 0.05) * speck * depthTone;
+      const billowShade = (billow - 0.5) * 0.075;
+      const shade = (0.945 + billowShade - 0.048 * trough + 0.026 * crest + (grain - 0.5) * 0.045) * speck * depthTone;
 
       const idx = (y * w + x) * 4;
-      // Soft pale-gold sunlit crest catch on the windward ripple ridge
-      data[idx] = Math.min(255, Math.round(168 * shade + 19 * crest));
-      data[idx + 1] = Math.min(255, Math.round(128 * shade + 15 * crest));
-      data[idx + 2] = Math.min(255, Math.round(80 * shade + 8 * crest));
-      data[idx + 3] = Math.max(0, Math.min(255, Math.round(riseSmooth * fallSmooth * 0.93 * 255)));
+      // Gentle pale-gold sunlit catch on soft powdery crests
+      data[idx] = Math.min(255, Math.round(168 * shade + 7 * crest));
+      data[idx + 1] = Math.min(255, Math.round(128 * shade + 5 * crest));
+      data[idx + 2] = Math.min(255, Math.round(80 * shade + 3 * crest));
+      // Subtle grain-dithered powdery dust alpha at the thin flagstone boundary
+      const dustDither = 1.0 - (1.0 - riseSmooth) * (grain - 0.5) * 0.12;
+      data[idx + 3] = Math.max(0, Math.min(255, Math.round(riseSmooth * fallSmooth * dustDither * 0.93 * 255)));
     }
   }
 
