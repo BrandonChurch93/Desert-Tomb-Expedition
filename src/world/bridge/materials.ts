@@ -385,6 +385,65 @@ float bDeckNoise(vec2 p) {
     envMap,
     envMapIntensity: 0,
   });
+  oilGutterStone.onBeforeCompile = (shader): void => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vGutterWorldPos;
+        varying vec3 vGutterWorldNrm;`,
+      )
+      .replace(
+        '#include <worldpos_vertex>',
+        `#include <worldpos_vertex>
+        vGutterWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        vGutterWorldNrm = normalize(mat3(modelMatrix) * objectNormal);`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vGutterWorldPos;
+        varying vec3 vGutterWorldNrm;`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        {
+          vec3 wp = vGutterWorldPos;
+          vec3 wn = normalize(vGutterWorldNrm);
+          // Break the 11 m stretched UV plank into carved limestone gutter blocks along Z (wall run) and X (far channel)
+          float wallRun = 1.0 - smoothstep(-2.40, -2.25, wp.x);
+          float spanCoord = mix(wp.x / 0.72, wp.z / 0.86, wallRun);
+          float blockId = floor(spanCoord);
+          float blockFrac = fract(spanCoord);
+          float seam = (1.0 - smoothstep(0.0, 0.055, blockFrac)) + smoothstep(0.945, 1.0, blockFrac);
+          float blockTone = 0.85 + 0.24 * fract(sin(blockId * 12.9898 + 4.1414) * 43758.5453);
+          float grain = 0.5 + 0.5 * sin(wp.z * 9.7 + wp.y * 14.3 + wp.x * 11.1) * cos(wp.z * 4.3 - wp.x * 7.9);
+          // Darkened soot-and-oil trough interior + wall-contact & bracket overhang AO
+          float innerTrough = wallRun * (1.0 - smoothstep(-2.60, -2.54, wp.x)) * smoothstep(-3.62, -3.50, wp.y);
+          float undersideAO = (1.0 - smoothstep(-0.75, -0.15, wn.y)) * 0.42 + (1.0 - smoothstep(-3.76, -3.62, wp.y)) * wallRun * 0.28;
+          float wallContact = wallRun * (1.0 - smoothstep(-2.82, -2.68, wp.x)) * 0.36;
+          float shade = blockTone * (0.88 + 0.20 * grain) * (1.0 - seam * 0.38) * (1.0 - innerTrough * 0.46) * (1.0 - clamp(undersideAO + wallContact, 0.0, 0.68));
+          // Subtle warm chipped-edge catchlight on the outer top lip facing the chasm fire bowls
+          float outerLip = wallRun * smoothstep(-2.59, -2.54, wp.x) * smoothstep(-3.54, -3.45, wp.y) * (0.45 + 0.55 * grain);
+          diffuseColor.rgb = diffuseColor.rgb * shade + vec3(0.036, 0.024, 0.014) * outerLip * (1.0 - seam);
+        }
+        `,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        {
+          float wallRunR = 1.0 - smoothstep(-2.40, -2.25, vGutterWorldPos.x);
+          float innerTroughR = wallRunR * (1.0 - smoothstep(-2.60, -2.54, vGutterWorldPos.x)) * smoothstep(-3.62, -3.50, vGutterWorldPos.y);
+          // Slight residual oil sheen inside the dark trough, rougher chiseled limestone on the outer lip
+          roughnessFactor = mix(max(roughnessFactor, 0.88), 0.52, innerTroughR * 0.65);
+        }
+        `,
+      );
+  };
+  oilGutterStone.customProgramCacheKey = () => 'bridge_oil_gutter_chiseled_v1';
 
   // Luminous antiqued hammered-bronze pendulum blades (warm mid-bronze body, gleaming gold-bronze rays, honed steel bevel)
   const bladeBronze = new THREE.MeshStandardMaterial({
