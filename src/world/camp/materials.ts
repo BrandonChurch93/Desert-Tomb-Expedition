@@ -710,27 +710,28 @@ varying vec3 vStrawRim;`,
 
   const lampGlass = new THREE.MeshStandardMaterial({
     name: 'camp_lamp_glass',
-    color: 0xd89038,
-    emissive: 0xc45e0a,
-    emissiveIntensity: 0.58,
-    roughness: 0.08,
-    metalness: 0.14,
+    color: 0xffe6bc,
+    emissive: 0xc86412,
+    emissiveIntensity: 0.24,
+    roughness: 0.06,
+    metalness: 0.18,
     transparent: true,
-    opacity: 0.44,
+    opacity: 0.30,
     depthWrite: false,
     side: THREE.FrontSide,
+    vertexColors: true,
   });
 
   const flameCore = new THREE.MeshBasicMaterial({
     name: 'camp_flame_core',
-    color: 0xfffef2,
+    color: 0xfffef4,
   });
 
   const flameOuter = new THREE.MeshBasicMaterial({
     name: 'camp_flame_outer',
-    color: 0xff9a28,
+    color: 0xff9620,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.56,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });

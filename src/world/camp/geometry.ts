@@ -2654,47 +2654,70 @@ export function buildMapTableAndPropsGeometry(
     geometry: new THREE.SphereGeometry(0.056, segs, 8),
     matrix: makeTransform(lx, lampBaseY + 0.056, lz, 0, 0, 0, 1, 0.68, 1),
   });
-  // Burner collar & curved brass carry ring
+  // Burner collar, serrated gallery ring, wick-adjuster thumbwheel & curved brass carry ring
   brassParts.push({
     geometry: new THREE.CylinderGeometry(0.032, 0.038, 0.032, segs),
     matrix: makeTransform(lx, lampBaseY + 0.105, lz),
+  });
+  brassParts.push({
+    geometry: new THREE.CylinderGeometry(0.041, 0.036, 0.012, segs),
+    matrix: makeTransform(lx, lampBaseY + 0.116, lz),
+  });
+  brassParts.push({
+    geometry: new THREE.CylinderGeometry(0.008, 0.008, 0.026, 6),
+    matrix: makeTransform(lx - 0.042, lampBaseY + 0.105, lz, 0, 0, Math.PI / 2),
   });
   brassParts.push({
     geometry: new THREE.TorusGeometry(0.022, 0.004, 5, 10),
     matrix: makeTransform(lx + 0.062, lampBaseY + 0.062, lz),
   });
 
-  // Flared hourglass glass chimney around the flame (SR1 01 tall classic oil lamp silhouette)
+  // Flared hourglass glass chimney around the flame with subtle warm belly & soot-tinted upper rim
   const chimneyPoints = [
     new THREE.Vector2(0.032, 0.0),
-    new THREE.Vector2(0.049, 0.042),
-    new THREE.Vector2(0.053, 0.082),
-    new THREE.Vector2(0.042, 0.125),
-    new THREE.Vector2(0.026, 0.172),
-    new THREE.Vector2(0.025, 0.216),
-    new THREE.Vector2(0.03, 0.24),
+    new THREE.Vector2(0.047, 0.040),
+    new THREE.Vector2(0.050, 0.078),
+    new THREE.Vector2(0.039, 0.122),
+    new THREE.Vector2(0.024, 0.170),
+    new THREE.Vector2(0.023, 0.214),
+    new THREE.Vector2(0.028, 0.238),
   ];
+  const chimneyGeo = new THREE.LatheGeometry(chimneyPoints, segs);
+  {
+    const pos = chimneyGeo.attributes.position as THREE.BufferAttribute;
+    const colors = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const t = Math.max(0, Math.min(1, pos.getY(i) / 0.238));
+      // Warm amber-clear belly near the flame, subtle smoked-soot tint toward the upper flue rim
+      const soot = Math.pow(Math.max(0, (t - 0.62) / 0.38), 1.6);
+      const belly = Math.exp(-Math.pow((t - 0.30) / 0.22, 2));
+      colors[i * 3] = (0.86 + belly * 0.14) * (1 - soot * 0.52);
+      colors[i * 3 + 1] = (0.76 + belly * 0.16) * (1 - soot * 0.58);
+      colors[i * 3 + 2] = (0.60 + belly * 0.12) * (1 - soot * 0.62);
+    }
+    chimneyGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
   glassParts.push({
-    geometry: new THREE.LatheGeometry(chimneyPoints, segs),
+    geometry: chimneyGeo,
     matrix: makeTransform(lx, lampBaseY + 0.116, lz),
   });
 
   // Sculpted glowing teardrop inner & outer flame meshes nestled inside the chimney belly
   const corePts = [
     new THREE.Vector2(0.0, -0.072),
-    new THREE.Vector2(0.016, -0.062),
-    new THREE.Vector2(0.021, -0.045),
-    new THREE.Vector2(0.015, -0.024),
-    new THREE.Vector2(0.006, -0.008),
-    new THREE.Vector2(0.0, 0.002),
+    new THREE.Vector2(0.013, -0.062),
+    new THREE.Vector2(0.017, -0.045),
+    new THREE.Vector2(0.012, -0.024),
+    new THREE.Vector2(0.005, -0.008),
+    new THREE.Vector2(0.0, 0.004),
   ];
   const outerPts = [
-    new THREE.Vector2(0.0, -0.095),
-    new THREE.Vector2(0.029, -0.08),
-    new THREE.Vector2(0.036, -0.056),
-    new THREE.Vector2(0.027, -0.028),
-    new THREE.Vector2(0.012, -0.004),
-    new THREE.Vector2(0.0, 0.012),
+    new THREE.Vector2(0.0, -0.092),
+    new THREE.Vector2(0.023, -0.078),
+    new THREE.Vector2(0.029, -0.054),
+    new THREE.Vector2(0.021, -0.026),
+    new THREE.Vector2(0.009, -0.004),
+    new THREE.Vector2(0.0, 0.014),
   ];
   const flameCore = new THREE.LatheGeometry(corePts, 10);
   const flameOuter = new THREE.LatheGeometry(outerPts, 10);
