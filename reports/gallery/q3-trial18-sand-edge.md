@@ -89,7 +89,16 @@ typecheck exit 0; `npm test` 108 files, 728 of 728; `node tools/gate.mjs --start
 - The look: the drift now ends on the paving in a scalloped lip a few centimetres wide instead of a haze; the joints
   beside the drifts hold pale gold sand while the middle of the aisle keeps dark joints; each plinth sits in the sand
   with a dark line at the stone and a pale banked ridge just out from it.
-- No seam or halo was seen by eye in near-door, gallery.look or the reverse view, fires lit or out. With the fires out
-  (camp sun) the floor is darker than the sand, so the lip reads as a sharp change of tone there.
-- The sand now covers a little more of the paving at its edge than the old feather did.
+- No seam (a line across one surface) and no halo (a pale or dark band that follows the edge) was seen by eye in
+  near-door, gallery.look, gallery-fwd or the reverse view with the fires lit.
+- With the fires out (camp sun) the paving the lip uncovers is darker than the sand beside it (the floor's baked light
+  is dark under the drifts), so the lip reads there as a hard step of tone, not a soft one: in near-door the strip of
+  paving along the foot of the south wall left of the doorway is dark, and the lip right of the doorway runs nearly
+  straight for about a metre; in gallery-fwd the nearest row of paving is darker than at the head. Whether that
+  counts as a seam is the lead's and the judge's call, not this unit's.
+- Where the sand lies. By the formula the sand now begins at 7 mm of height divided by the wind scale and is whole at
+  14 mm divided by it (scale 0.275 to 1.725): sand thinner than 4 to 25 mm, by the noise, no longer shows, where the
+  old feather showed it as a film (8 % at 7 mm, 31 % at 14 mm, 80 % at 26 mm); thicker sand is whole sooner. So the
+  thin film over the paving is gone and the paving reads a little wider at the foot of gallery-fwd, while the body of
+  each drift ends more firmly.
 - The plinths' crease and crest are quiet (a few of 255 in the judge's views); they show best at walking height.
