@@ -176,8 +176,6 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 name: srcFacade.name || 'front_unified_court_lambert',
                 color: srcFacade.color.clone(),
                 map: srcFacade.map,
-                normalMap: srcFacade.normalMap,
-                normalScale: srcFacade.normalScale.clone(),
                 vertexColors: true,
               });
               applyFrontCanyonShadow(unifiedCourtMat, 'unified');
