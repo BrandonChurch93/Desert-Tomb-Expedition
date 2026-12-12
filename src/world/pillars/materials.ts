@@ -75,7 +75,14 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       return min(troughAo, mirrorAo);
     }
     float pillarsFloorSunPool(vec2 xz) {
-      if (xz.x < -0.40 || xz.y > -30.5 || xz.y < -44.6) return 0.0;
+      if (xz.y > -30.5) return 0.0;
+      // 4. Far-door aisle warm circular reflection halo beneath the sunbeam's final bounce onto the gold sun seal
+      if (xz.y < -48.2 && xz.y > -53.2 && abs(xz.x) < 2.15) {
+        vec2 p4 = xz - vec2(0.0, -51.25);
+        float d4 = length(p4 / vec2(1.48, 1.42));
+        return (1.0 - smoothstep(0.12, 1.0, d4)) * 0.62;
+      }
+      if (xz.x < -0.40 || xz.y < -44.6) return 0.0;
       // Organic jagged-oculus edge ripple
       float edgeWobble = 0.06 * sin(xz.x * 5.2 + xz.y * 3.7) + 0.04 * cos(xz.x * 8.1 - xz.y * 6.3);
       // 1. Hero foreground right sunlit oval beside near-right mirror (matching S04)
@@ -111,18 +118,21 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
           #include <map_fragment>
           float cAo = pillarsFloorContactAo(vContactWorldPos.xz);
           float sPool = pillarsFloorSunPool(vContactWorldPos.xz) * uSunPoolIntensity * smoothstep(0.25, 0.85, cAo);
-          diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * vec3(0.75, 0.82, 0.92));
+          float farSealZone = step(vContactWorldPos.z, -48.0);
+          vec3 poolDiffTint = mix(vec3(0.75, 0.82, 0.92), vec3(0.96, 0.78, 0.46), farSealZone);
+          diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * poolDiffTint);
           `,
         )
         .replace(
           '#include <emissivemap_fragment>',
           `
           #include <emissivemap_fragment>
-          totalEmissiveRadiance += diffuseColor.rgb * sPool * vec3(0.34, 0.31, 0.25);
+          vec3 poolEmTint = mix(vec3(0.34, 0.31, 0.25), vec3(0.46, 0.34, 0.18), farSealZone);
+          totalEmissiveRadiance += diffuseColor.rgb * sPool * poolEmTint;
           `,
         );
     };
-    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v2';
+    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v3';
   };
 
   const sandstoneFloor = new THREE.MeshStandardMaterial({

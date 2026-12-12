@@ -445,10 +445,15 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         const dxPool = (x - 1.15) / 1.15;
         const dzPool = (z + 32.0) / 1.45;
         const sunSpill = 0.14 * Math.exp(-(dxPool * dxPool + dzPool * dzPool));
+        // Faint circular warm reflection halo on the central limestone aisle in front of the double doors
+        // beneath the sunbeam's final bounce onto the glowing solar seal (x ~ 0, z ~ -50.6)
+        const dxSeal = x / 1.55;
+        const dzSeal = (z + 50.6) / 2.25;
+        const sealPool = Math.exp(-(dxSeal * dxSeal + dzSeal * dzSeal));
         const floorShade = contactShade + sunSpill;
-        colors[i * 3] = Math.min(1, floorShade * 0.80);
-        colors[i * 3 + 1] = Math.min(1, floorShade * 0.85);
-        colors[i * 3 + 2] = Math.min(1, floorShade * 0.96);
+        colors[i * 3] = floorShade * 0.80 + sealPool * 0.96;
+        colors[i * 3 + 1] = floorShade * 0.85 + sealPool * 0.78;
+        colors[i * 3 + 2] = floorShade * 0.96 + sealPool * 0.40;
         touched = true;
       } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y > 2.35 && y < 4.55) {
         // Upper painted-band lotus collar transitions on mid-hall & far columns:
