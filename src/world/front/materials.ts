@@ -725,59 +725,61 @@ float hazeFastSin(float x) {
   float hz = vHazeWorldPos.z;
   float hNorm = clamp((hy + 1.15) / 2.75, 0.0, 1.0);
   // Late-afternoon desert sky & horizon gradient at the canyon mouth:
-  // warm backlit amber ground dust -> glowing apricot-gold horizon -> richer dusty-cerulean desert zenith
-  vec3 lowMist = vec3(0.76, 0.38, 0.14);
-  vec3 midHaze = vec3(0.96, 0.56, 0.22);
-  vec3 horizonGlow = vec3(0.99, 0.75, 0.40);
-  vec3 zenithSky = vec3(0.21, 0.43, 0.69);
-  vec3 col = mix(lowMist, midHaze, smoothstep(0.03, 0.26, hNorm));
-  col = mix(col, horizonGlow, smoothstep(0.22, 0.52, hNorm));
-  col = mix(col, zenithSky, smoothstep(0.46, 0.94, hNorm) * 0.90);
+  // warm backlit amber ground dust -> glowing apricot-gold horizon -> crisp dusty-cerulean desert zenith
+  vec3 lowMist = vec3(0.80, 0.42, 0.16);
+  vec3 midHaze = vec3(0.96, 0.60, 0.26);
+  vec3 horizonGlow = vec3(1.00, 0.80, 0.48);
+  vec3 zenithSky = vec3(0.20, 0.42, 0.70);
+  vec3 col = mix(lowMist, midHaze, smoothstep(0.03, 0.24, hNorm));
+  col = mix(col, horizonGlow, smoothstep(0.20, 0.50, hNorm));
+  col = mix(col, zenithSky, smoothstep(0.45, 0.94, hNorm) * 0.92);
   // Distant asymmetric tabular desert escarpment & lone butte peeking through backlit golden canyon-mouth haze
-  float farRidgeY = 0.24 + 0.26 * (1.0 - smoothstep(-0.34, 0.14, hx))
-                  + 0.16 * smoothstep(0.36, 0.62, hx)
+  float farRidgeY = 0.26 + 0.24 * (1.0 - smoothstep(-0.34, 0.14, hx))
+                  + 0.16 * smoothstep(0.34, 0.62, hx)
                   + hazeFastSin(hx * 6.8 - 0.9) * 0.018 + hazeFastSin(hx * 14.5 + 1.3) * 0.007;
-  float farRidgeMask = smoothstep(farRidgeY + 0.024, farRidgeY - 0.014, hy) * smoothstep(-0.84, -0.22, hy);
-  col = mix(col, vec3(0.74, 0.48, 0.30), farRidgeMask * 0.42);
-  float mesaY = -0.05 + 0.27 * smoothstep(-0.14, 0.04, hx) * (1.0 - smoothstep(0.34, 0.56, hx))
+  float farRidgeMask = smoothstep(farRidgeY + 0.022, farRidgeY - 0.012, hy) * smoothstep(-0.84, -0.22, hy);
+  col = mix(col, vec3(0.70, 0.46, 0.30), farRidgeMask * 0.46);
+  float mesaY = -0.02 + 0.26 * smoothstep(-0.14, 0.04, hx) * (1.0 - smoothstep(0.34, 0.56, hx))
               + 0.11 * (1.0 - smoothstep(-0.62, -0.28, hx))
-              + hazeFastSin(hx * 8.4 + 0.7) * 0.016 + hazeFastSin(hx * 17.0 - 0.5) * 0.006;
-  float mesaMask = smoothstep(mesaY + 0.018, mesaY - 0.012, hy) * smoothstep(-0.88, -0.34, hy);
-  float mesaBackGlow = smoothstep(0.24, 0.0, max(hy - mesaY, 0.0)) * (1.0 - mesaMask) * smoothstep(-0.60, 0.05, hy);
-  float mesaBand = 0.5 + 0.5 * hazeFastSin(hy * 28.0 + hx * 1.8);
-  vec3 mesaCol = mix(vec3(0.48, 0.23, 0.11), vec3(0.72, 0.40, 0.21), mesaBand * 0.58);
-  col = mix(col, vec3(1.00, 0.84, 0.52), mesaBackGlow * 0.15);
-  col = mix(col, mesaCol, mesaMask * 0.56);
-  // Subtle distant far-canyon sandstone strata peeking softly through the lower-mid desert haze
-  float bedY = hy + hazeFastSin(hx * 1.15 + hy * 0.25) * 0.06 + hx * 0.03;
-  float bedWave = hazeFastSin(bedY * 3.3 + 0.4) * 0.55 + hazeFastSin(bedY * 7.9 - 1.1) * 0.30 + hazeFastSin(bedY * 15.2 + 0.8) * 0.15;
-  float strataSeam = smoothstep(-0.10, -0.68, bedWave);
-  float strataShelf = smoothstep(0.18, 0.72, bedWave);
-  float strataVis = smoothstep(-1.08, -0.52, hy) * (1.0 - smoothstep(0.34, 0.58, hNorm));
-  float seamStrength = clamp(strataSeam * 0.36, 0.0, 0.40) * strataVis;
-  col = mix(col, vec3(0.48, 0.22, 0.11), seamStrength);
-  col = mix(col, vec3(0.99, 0.74, 0.40), strataShelf * strataVis * 0.18);
-  // Sunlit drifting desert dust billows hovering across the lower-to-mid canyon exit air
-  float dustWaveA = hazeFastSin(hx * 2.5 + hy * 1.8 + hz * 0.8) * 0.5 + 0.5;
-  float dustWaveB = hazeFastSin(hx * 5.6 - hy * 3.4 + 1.4) * 0.5 + 0.5;
-  float dustPlume = smoothstep(0.34, 0.88, dustWaveA * 0.60 + dustWaveB * 0.40)
-                  * smoothstep(-1.14, -0.78, hy) * (1.0 - smoothstep(0.14, 0.48, hNorm));
-  col = mix(col, vec3(1.00, 0.80, 0.44), dustPlume * 0.44);
-  // Soft diagonal sunset light shafts slanting down from upper-left across the canyon exit slot
+              + hazeFastSin(hx * 8.4 + 0.7) * 0.015 + hazeFastSin(hx * 17.0 - 0.5) * 0.005;
+  float mesaMask = smoothstep(mesaY + 0.016, mesaY - 0.010, hy) * smoothstep(-0.88, -0.34, hy);
+  float mesaBackGlow = smoothstep(0.24, 0.0, max(hy - mesaY, 0.0)) * (1.0 - mesaMask) * smoothstep(-0.60, 0.08, hy);
+  float mesaBand = 0.5 + 0.5 * hazeFastSin(hy * 30.0 + hx * 1.8);
+  vec3 mesaCol = mix(vec3(0.46, 0.24, 0.13), vec3(0.72, 0.42, 0.23), mesaBand * 0.56);
+  col = mix(col, vec3(1.00, 0.86, 0.56), mesaBackGlow * 0.18);
+  col = mix(col, mesaCol, mesaMask * 0.62);
+  // Layered sunlit desert dune ridges stepping toward the canyon mouth (replaces flat lower wash with clear depth planes)
+  float duneFarY = -0.34 + 0.065 * hazeFastSin(hx * 1.85 - 0.4) + 0.022 * hazeFastSin(hx * 4.3 + 1.1);
+  float duneFarMask = smoothstep(duneFarY + 0.020, duneFarY - 0.014, hy) * smoothstep(-1.08, -0.58, hy);
+  float duneFarCrest = smoothstep(0.036, 0.0, abs(hy - duneFarY)) * smoothstep(-1.00, -0.50, hy);
+  col = mix(col, vec3(0.84, 0.56, 0.30), duneFarMask * 0.52);
+  col = mix(col, vec3(1.00, 0.84, 0.52), duneFarCrest * 0.30);
+  float duneNearY = -0.58 + 0.055 * hazeFastSin(hx * 2.1 + 1.35) + 0.018 * hazeFastSin(hx * 5.2 - 0.6);
+  float duneNearMask = smoothstep(duneNearY + 0.024, duneNearY - 0.018, hy) * smoothstep(-1.14, -0.76, hy);
+  float duneNearCrest = smoothstep(0.040, 0.0, abs(hy - duneNearY)) * smoothstep(-1.08, -0.68, hy);
+  col = mix(col, vec3(0.74, 0.44, 0.21), duneNearMask * 0.56);
+  col = mix(col, vec3(1.00, 0.80, 0.46), duneNearCrest * 0.34);
+  // Sunlit drifting desert dust veil skimming low across the canyon exit floor
+  float dustWaveA = hazeFastSin(hx * 2.4 + hy * 1.6 + hz * 0.8) * 0.5 + 0.5;
+  float dustWaveB = hazeFastSin(hx * 5.2 - hy * 3.0 + 1.4) * 0.5 + 0.5;
+  float dustPlume = smoothstep(0.38, 0.90, dustWaveA * 0.62 + dustWaveB * 0.38)
+                  * smoothstep(-1.14, -0.78, hy) * (1.0 - smoothstep(0.10, 0.42, hNorm));
+  col = mix(col, vec3(1.00, 0.82, 0.48), dustPlume * 0.32);
+  // Delicate sun-ward upper-left atmospheric scatter (replaces heavy striped sky bands)
+  float sunScatter = smoothstep(-0.95, 0.95, -hx * 0.55 + hy * 0.32) * smoothstep(0.24, 0.92, hNorm);
   float shaftCoord = hx * 0.95 + hy * 0.50 - hz * 0.12;
-  float shaftA = smoothstep(0.36, 0.88, hazeFastSin(shaftCoord * 2.5 + 0.7) * 0.5 + 0.5);
-  float shaftB = smoothstep(0.52, 0.96, hazeFastSin(shaftCoord * 4.6 - 1.1) * 0.5 + 0.5) * 0.52;
-  float shafts = (shaftA + shaftB) * smoothstep(0.06, 0.76, hNorm) * (1.0 - smoothstep(0.72, 0.98, hNorm) * 0.55);
-  col = mix(col, vec3(1.00, 0.89, 0.60), clamp(shafts * 0.38, 0.0, 0.46));
+  float shaftSoft = smoothstep(0.30, 0.92, hazeFastSin(shaftCoord * 2.2 + 0.7) * 0.5 + 0.5)
+                  * smoothstep(0.10, 0.68, hNorm) * (1.0 - smoothstep(0.62, 0.96, hNorm) * 0.75);
+  col = mix(col, vec3(1.00, 0.90, 0.66), clamp(sunScatter * 0.14 + shaftSoft * 0.16, 0.0, 0.28));
   // Tuck lateral fade behind the opaque ragged canyon walls so no flat-tan border strip shows,
   // and widen floorFade so the sunlit exit haze dissolves organically into the shadowed canyon floor
   float edgeRipple = hazeFastSin(hy * 2.6 + (hx >= 0.0 ? 1.2 : -1.2)) * 0.035;
   float xFade = smoothstep(1.28 + edgeRipple, 0.96 + edgeRipple, abs(hx));
   float mistFloorY = -1.16 + hx * hx * 0.08 + hazeFastSin(hx * 3.8) * 0.035;
   float floorFade = smoothstep(mistFloorY, mistFloorY + 0.58, hy);
-  float groundMist = smoothstep(mistFloorY, mistFloorY + 0.44, hy) * smoothstep(-0.08, -0.82, hy) * 0.36;
+  float groundMist = smoothstep(mistFloorY, mistFloorY + 0.44, hy) * smoothstep(-0.08, -0.82, hy) * 0.34;
   float topFade = smoothstep(8.7, 7.2, hy);
-  float baseAlpha = 0.72 + hNorm * 0.24 + shafts * 0.10 + dustPlume * 0.16 + seamStrength * 0.12 + groundMist;
+  float baseAlpha = 0.74 + hNorm * 0.22 + shaftSoft * 0.06 + dustPlume * 0.14 + groundMist;
   float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.96);
   gl_FragColor = vec4(col, alpha);
 }
