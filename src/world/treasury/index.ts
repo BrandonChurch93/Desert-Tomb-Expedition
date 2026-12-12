@@ -474,10 +474,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               }
             }
             if (onOuterWall < 0.999) {
-              // Weathered taupe-brown aging on left-foreground chariot wheel wood (SR2 05; 1-cmp early-out off north wall)
-              if (vTExtra.w < -41.55 && vTExtra.z > 8.15 && vTExtra.z < 9.35 && vTMasks.w > -0.1 && vTMasks.w < 0.005) {
-                float _rw = clamp((outgoingLight.r - outgoingLight.b * 1.45) * 10.0, 0.0, 0.64);
-                outgoingLight = mix(outgoingLight, vec3(luma * 1.06, luma * 0.97, luma * 0.80), _rw);
+              // Weathered taupe-ochre aging on left-foreground chariot wheel wood (SR2 05; excludes north wall & limestone floor)
+              if (vTExtra.w < -41.55 && vTExtra.w > -42.18 && vTExtra.z > 8.25 && vTExtra.z < 9.38 && vTMasks.w < 0.38) {
+                float _rw = clamp((outgoingLight.r - outgoingLight.b * 1.85) * 18.0, 0.0, 0.84);
+                outgoingLight = mix(outgoingLight, vec3(luma * 1.28, luma * 1.14, luma * 0.80), _rw);
               }
               // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
               isNonMetal = step(metalnessFactor, 0.22) * step(0.55, roughnessFactor);
@@ -624,7 +624,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v46-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v47-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
