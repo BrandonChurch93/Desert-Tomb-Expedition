@@ -847,6 +847,15 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const entryWarmBounce = isEntryFrame
                         ? Math.min(1, entryInnerBevelTorch * 1.2 + (vx > entryX && nz < -0.45 ? entryUpperMask * entryTorchProx * 0.48 : 0))
                         : 0;
+                      // Subtle warm torchlight & abraded limestone arris highlight on the Key Room-side exit doorframe front face (strictly vz >= -70.10)
+                      const exitFrontFace = isExitFrame && nz > 0.45;
+                      const exitArrisBand = exitFrontFace
+                        ? Math.exp(-Math.pow((Math.abs(vx - exitX) - 0.53) / 0.08, 2)) * (vy < -1.48 ? 1 : 0.45)
+                        : 0;
+                      const exitTorchSide = exitFrontFace && vx < exitX
+                        ? Math.max(0, Math.min(1, (vy + 3.10) / 1.70)) * 0.14
+                        : 0;
+                      const exitFrontLift = 1.0 + exitArrisBand * 0.16 + exitTorchSide;
                       const entryGrazingLift = isEntryFrame && nz < -0.45
                         ? 1.38 + entryTorchProx * 0.28
                         : 1.0 + entryInnerBevelTorch * 0.22;
@@ -859,7 +868,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                             : Math.max(
                                 0.20,
                                 Math.min(
-                                  isEntryFrame ? 1.68 : 1.08,
+                                  isEntryFrame ? 1.68 : 1.24,
                                   (1.0 - floorProx * (isEntryFrame ? 0.42 : 0.58))
                                     * (1.0 - ceilProx * 0.26)
                                     * (1.0 - revealShadow)
@@ -871,7 +880,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                                     * (1.0 - lintelBearingSeam)
                                     * (1.0 - jambCourse)
                                     * stoneWeather
-                                    * entryGrazingLift,
+                                    * entryGrazingLift
+                                    * exitFrontLift,
                                 ),
                               );
                       const r0 = origCol ? origCol.getX(i) : 1;
