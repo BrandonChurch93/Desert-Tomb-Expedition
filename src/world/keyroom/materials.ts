@@ -61,8 +61,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_sandstone_slab',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(1.15, 1.15),
-    color: 0xd8d1c5,
+    normalScale: new THREE.Vector2(0.58, 0.58),
+    color: 0xe2d8c8,
     vertexColors: true,
   });
 
