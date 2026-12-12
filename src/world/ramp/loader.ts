@@ -2402,10 +2402,17 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
       // Stepped corbel capital supporting the entrance lintel ends
       addLitBox(side * 1.97, 3.58, -0.56, 0.56, 0.28, 0.64, ejR * 0.96, ejG * 0.92, ejB * 0.86, 1.00);
     }
-    // Lower recessed soffit lintel beam framing the top of the sunlit desert opening
-    addLitBox(0.0, 3.68, -0.38, 3.88, 0.20, 0.46, ejR * 0.88, ejG * 0.82, ejB * 0.74, 0.92);
-    // Upper projecting cornice architrave with warm sandstone bevel
-    addLitBox(0.0, 3.89, -0.60, 4.50, 0.24, 0.56, ejR * 0.94, ejG * 0.88, ejB * 0.80, 0.96);
+    // Lower recessed 3-block carved warm sandstone lintel beam framing the top of the sunlit desert opening
+    // (solid continuous mortar core behind + 3 flush dressed blocks with warm desert-bounce hue, zero sky leaks)
+    addLitBox(0.0, 3.685, -0.35, 3.88, 0.19, 0.40, ejR * 0.52, ejG * 0.38, ejB * 0.24, 0.72);
+    addLitBox(-1.285, 3.68, -0.40, 1.275, 0.20, 0.44, ejR * 0.80, ejG * 0.58, ejB * 0.36, 0.84);
+    addLitBox(0.0, 3.68, -0.40, 1.265, 0.20, 0.44, ejR * 0.74, ejG * 0.53, ejB * 0.32, 0.78);
+    addLitBox(1.285, 3.68, -0.40, 1.275, 0.20, 0.44, ejR * 0.80, ejG * 0.58, ejB * 0.36, 0.84);
+    // Upper projecting 3-block cornice architrave with warm sandstone bevel & crisp mortar joints
+    addLitBox(0.0, 3.89, -0.57, 4.48, 0.23, 0.50, ejR * 0.54, ejG * 0.40, ejB * 0.26, 0.74);
+    addLitBox(-1.50, 3.89, -0.61, 1.485, 0.24, 0.54, ejR * 0.84, ejG * 0.62, ejB * 0.40, 0.88);
+    addLitBox(0.0, 3.89, -0.61, 1.485, 0.24, 0.54, ejR * 0.78, ejG * 0.57, ejB * 0.36, 0.84);
+    addLitBox(1.50, 3.89, -0.61, 1.485, 0.24, 0.54, ejR * 0.84, ejG * 0.62, ejB * 0.40, 0.88);
     // Worn 3-block sunlit carved stone entrance threshold sill bridging exterior desert sand and tomb flagstones
     addLitBox(-1.26, -0.036, -0.44, 1.24, 0.056, 0.64, ejR * 1.05, ejG * 0.98, ejB * 0.88, 2.25);
     addLitBox(0.0, -0.038, -0.44, 1.22, 0.050, 0.64, ejR * 1.12, ejG * 1.04, ejB * 0.94, 2.35);
