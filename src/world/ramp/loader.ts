@@ -1967,11 +1967,11 @@ function createRampDepthHaze(): {
             aisleRecess * 1.15,
         ),
       );
-      // Deep warm umber-charcoal dust-haze gradient beneath the upper doorway lintel fading into muted dusty warm-taupe at floor level (S03)
+      // Warm dusty sandstone-taupe mist at floor level fading smoothly into muted charcoal-umber beneath the far lintel (S03)
       const upperHaze = Math.max(0, Math.min(1, (v - 0.36) / 0.42)) * (1.0 - Math.abs(dx) * 0.35);
-      const r = 22 + 78 * veilTone + 16 * upperHaze;
-      const g = 18 + 60 * veilTone + 14 * upperHaze;
-      const b = 15 + 42 * veilTone + 14 * upperHaze;
+      const r = 34 + 104 * veilTone + 22 * upperHaze;
+      const g = 28 + 82 * veilTone + 18 * upperHaze;
+      const b = 23 + 60 * veilTone + 16 * upperHaze;
       // Rich atmospheric tomb-depth veil so the Hall of Pillars recedes smoothly beyond the carved doorway threshold without bright specks
       const midWindow = Math.exp(-Math.pow((v - 0.46) / 0.30, 2)) * (1.0 - Math.abs(dx) * 0.48);
       const alpha =
@@ -2045,9 +2045,9 @@ function createRampDepthHaze(): {
     tintTop: number;
     tintBot: number;
   }> = [
-    { z: -28.65, opacityTop: 0.56, opacityBot: 0.24, tintTop: 0x8ea6be, tintBot: 0x9c9890 },
-    { z: -28.08, opacityTop: 0.52, opacityBot: 0.50, tintTop: 0x98948e, tintBot: 0xb08c64 },
-    { z: -20.4, opacityTop: 0.32, opacityBot: 0.34, tintTop: 0xd8b588, tintBot: 0xd8b588 },
+    { z: -28.65, opacityTop: 0.56, opacityBot: 0.32, tintTop: 0x94a4b4, tintBot: 0xaea08e },
+    { z: -28.08, opacityTop: 0.54, opacityBot: 0.62, tintTop: 0xa0988e, tintBot: 0xc8a47c },
+    { z: -20.4, opacityTop: 0.32, opacityBot: 0.42, tintTop: 0xd8b588, tintBot: 0xdcb98c },
   ];
 
   const planeProto = new THREE.PlaneGeometry(4.66, 4.88);
