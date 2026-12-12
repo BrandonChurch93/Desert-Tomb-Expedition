@@ -1228,13 +1228,13 @@ export function buildTreasuryGeometry(
         const dy = y - wy;
         const dz = z - wz;
         const r = Math.hypot(dx, dy);
-        // Deep mortise crevice where the 8 spokes enter the central hub (r ~ 0.08..0.22 m)
-        const hubSocket = Math.max(0, 1 - Math.abs(r - 0.125) / 0.115);
+        // Deep mortise crevice where the 8 spokes enter the central hub (r ~ 0.07..0.21 m)
+        const hubSocket = Math.max(0, 1 - Math.abs(r - 0.105) / 0.11);
         // Subtler tenon crevice where spokes meet the inner felloe rim (r ~ 0.36..0.44 m)
         const rimSocket = Math.max(0, 1 - Math.abs(r - 0.405) / 0.065);
-        // Slight rear-face ambient occlusion along the hub barrel facing the north wall
-        const hubShadow = r < 0.11 && dz < 0.02 ? 0.22 : 0;
-        ao = 1.0 - Math.min(0.68, Math.max(hubSocket * 0.62, rimSocket * 0.32, hubShadow));
+        // Deeper rear-face & collar ambient occlusion along the hub barrel facing the north wall
+        const hubShadow = r < 0.11 && dz < 0.03 ? 0.38 : 0;
+        ao = 1.0 - Math.min(0.86, Math.max(hubSocket * 0.84, rimSocket * 0.48, hubShadow));
       }
       bCol[i * 3] = ao;
       bCol[i * 3 + 1] = ao * (0.94 + 0.06 * ao);
