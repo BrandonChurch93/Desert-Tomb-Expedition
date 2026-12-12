@@ -1605,7 +1605,7 @@ export function buildPillarsGeometry(
   // -------------------------------------------------------------------------
   const dustMoteSeeds: DustMoteSeed[] = [];
   for (let i = 0; i < cfg.dustMoteCount; i++) {
-    const inShaft = i < Math.floor(cfg.dustMoteCount * 0.88);
+    const inShaft = i < Math.floor(cfg.dustMoteCount * 0.72);
     let mx: number;
     let my: number;
     let mz: number;
@@ -1616,9 +1616,18 @@ export function buildPillarsGeometry(
       my = PILLARS_LIGHTING.roofShaft.origin[1] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[1] * t + (stream.next() - 0.5) * 0.55;
       mz = PILLARS_LIGHTING.roofShaft.origin[2] * (1 - t) + PILLARS_LIGHTING.roofShaft.target[2] * t + (stream.next() - 0.5) * spread * 1.4;
     } else {
-      mx = (stream.next() - 0.5) * 4.4;
-      my = PILLARS_BOUNDS.floorLevel + 0.65 + stream.next() * 2.2;
-      mz = -33.0 - stream.next() * 18.0;
+      // Cluster the remaining fine sunlit dust motes right around the four beam-to-mirror impact spots
+      // and along the central horizontal mirror-beam path for subtle dust-mote shimmer (zero extra instances)
+      const anchorIdx = i % 5;
+      const anchor =
+        anchorIdx === 0 ? m0Head :
+        anchorIdx === 1 ? m1Head :
+        anchorIdx === 2 ? m2Head :
+        anchorIdx === 3 ? m3Head :
+        sealHit;
+      mx = anchor[0] + (stream.next() - 0.5) * 0.85;
+      my = anchor[1] + (stream.next() - 0.5) * 0.42;
+      mz = anchor[2] + (stream.next() - 0.5) * 0.95;
     }
     dustMoteSeeds.push({
       baseX: mx,
@@ -1626,7 +1635,7 @@ export function buildPillarsGeometry(
       baseZ: mz,
       phase: stream.next() * Math.PI * 2,
       speed: 0.35 + stream.next() * 0.65,
-      size: 0.0045 + stream.next() * 0.0075,
+      size: inShaft ? (0.0045 + stream.next() * 0.0075) : (0.0070 + stream.next() * 0.0085),
     });
   }
 
