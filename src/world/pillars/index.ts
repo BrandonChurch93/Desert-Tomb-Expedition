@@ -411,12 +411,13 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
       const z = pos.getZ(i);
       if (Math.abs(x) > 4.78 && y > -2.95 && y < 3.6) {
         const h = Math.max(0, Math.min(1, (y + 2.85) / 6.4));
-        const upperShade = 1.0 - 0.34 * Math.max(0, Math.min(1, (y + 0.2) / 3.8));
+        const upperShade = 1.0 - 0.42 * Math.max(0, Math.min(1, (y + 0.35) / 3.8));
+        const lowerSoot = 1.0 - 0.24 * Math.max(0, Math.min(1, (-1.1 - y) / 1.8));
         const sootWave = 0.5 + 0.5 * Math.cos((z + 31.6) * 1.32 + Math.sin(y * 1.1) * 0.28);
-        const base = (0.28 - 0.10 * sootWave * (1.0 - h * 0.55)) * upperShade;
-        colors[i * 3] = base * 1.04;
-        colors[i * 3 + 1] = base * 0.94;
-        colors[i * 3 + 2] = base * 0.84;
+        const base = (0.22 - 0.09 * sootWave * (1.0 - h * 0.45)) * upperShade * lowerSoot;
+        colors[i * 3] = base * 1.05;
+        colors[i * 3 + 1] = base * 0.92;
+        colors[i * 3 + 2] = base * 0.80;
         touched = true;
       } else if (y > 4.88) {
         // Upper longitudinal ceiling architrave lintels (y in [4.94, 5.50], cleanly above column capitals <= 4.75):
