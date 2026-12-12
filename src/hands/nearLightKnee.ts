@@ -215,24 +215,28 @@ void main() {`,
     vec3 baseAlb = diffuseColor.rgb;
     vec3 nView = normalize(vNormal);
     vec3 nWorld = normalize(vTorchSelfWorldNormal);
+    float tMetal = 0.0;
+    float tHeadMask = 0.0;
+    vec3 tVDir = vec3(0.0, 0.0, 1.0);
+    vec3 tHFlame = vec3(0.0, 0.0, 1.0);
     if (uIsTorchRole > 0.5) {
       // Physical wrap-diffuse grazing light from the finite-radius flame above the torch cylinder,
       // separated by PBR metalnessFactor so dark forged iron straps stay black iron with crisp bevel glints,
       // dielectric oil-soaked linen reads warm khaki-tan inside the cage, and the brass ferrule gleams bright gold.
-      vec3 vDir = normalize(vViewPosition);
+      tVDir = normalize(vViewPosition);
       vec3 lFlameV = vec3(0.0803, 0.8835, 0.4618);
       vec3 lSideV = vec3(-0.3497, 0.7193, 0.5994);
-      vec3 hFlame = normalize(vDir + lFlameV);
-      float metalMask = smoothstep(0.22, 0.52, metalnessFactor);
+      tHFlame = normalize(tVDir + lFlameV);
+      tMetal = smoothstep(0.22, 0.52, metalnessFactor);
       float topWrap = clamp(0.38 + 0.62 * nWorld.y, 0.10, 1.0);
       float camShade = clamp(0.30 + 0.70 * max(0.0, nView.z), 0.14, 1.0);
-      float headMask = smoothstep(0.156, 0.168, vTorchSelfLocalPos.y);
+      tHeadMask = smoothstep(0.156, 0.168, vTorchSelfLocalPos.y);
       float rimMask = smoothstep(0.152, 0.156, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.162, 0.168, vTorchSelfLocalPos.y));
       float collarMask = smoothstep(0.122, 0.128, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.153, 0.159, vTorchSelfLocalPos.y));
       float shaftMask = 1.0 - smoothstep(0.122, 0.128, vTorchSelfLocalPos.y);
-      float headIronMask = headMask * metalMask;
-      float headLinenMask = headMask * (1.0 - metalMask);
-      float brassMask = collarMask * metalMask;
+      float headIronMask = tHeadMask * tMetal;
+      float headLinenMask = tHeadMask * (1.0 - tMetal);
+      float brassMask = collarMask * tMetal;
       // Only a metallic ferrule beside the carried flame gets the brighter shoulder.
       // Out, stowed, or on another object: keep the material's original ceiling.
       localKnee = mix(uNearLightKnee, 0.78, brassMask);
@@ -254,7 +258,8 @@ void main() {`,
           float w2 = cos(vTorchSelfLocalPos.x * 74.0 - vTorchSelfLocalPos.y * 124.0 + vTorchSelfLocalPos.z * 96.0);
           float w3 = sin(vTorchSelfLocalPos.x * 164.0 + vTorchSelfLocalPos.z * 148.0 - vTorchSelfLocalPos.y * 54.0);
           float seamField = 0.45 * w1 + 0.35 * w2 + 0.20 * w3;
-          float emberSeam = pow(clamp(1.0 - abs(seamField) * 3.4, 0.0, 1.0), 2.5) * emberBand;
+          float seamRaw = clamp(1.0 - abs(seamField) * 3.4, 0.0, 1.0);
+          float emberSeam = seamRaw * seamRaw * sqrt(seamRaw) * emberBand;
           float coreGlow = smoothstep(0.228, 0.276, vTorchSelfLocalPos.y) * (0.35 + 0.65 * clamp(0.5 + 0.5 * w1 * w2, 0.0, 1.0));
           // Discrete glowing ember specks scattered on the charred wrap inside the cage (deterministic 3D cell hash)
           vec3 eGrid = vTorchSelfLocalPos * vec3(62.0, 56.0, 62.0);
@@ -282,14 +287,17 @@ void main() {`,
         float topRingMask = smoothstep(0.258, 0.272, vTorchSelfLocalPos.y);
         float topRingDarken = mix(1.0, 0.14, topRingMask);
         float backCageShade = mix(0.12, 1.0, smoothstep(-0.024, 0.014, vTorchSelfLocalPos.z));
-        float ironGrazing = 1.0 - max(0.0, dot(nView, vDir));
+        float ironGrazing = 1.0 - max(0.0, dot(nView, tVDir));
         float grazingMask = smoothstep(0.35, 0.85, ironGrazing);
         float grazingDarken = mix(1.0, 0.14, grazingMask);
-        float ndh1 = max(0.0, dot(nView, hFlame));
+        float ndh1 = max(0.0, dot(nView, tHFlame));
         float ndh1_4 = ndh1 * ndh1; ndh1_4 *= ndh1_4;
         float ndh1_16 = ndh1_4 * ndh1_4; ndh1_16 *= ndh1_16;
         float ironSpec1 = ndh1_16 * ndh1_16;
-        float ironSpec2 = pow(max(0.0, dot(nView, normalize(vDir + lSideV))), 32.0);
+        float ndh2 = max(0.0, dot(nView, normalize(tVDir + lSideV)));
+        float ndh2_4 = ndh2 * ndh2; ndh2_4 *= ndh2_4;
+        float ndh2_16 = ndh2_4 * ndh2_4; ndh2_16 *= ndh2_16;
+        float ironSpec2 = ndh2_16 * ndh2_16;
         outgoingLight *= mix(1.0, topRingDarken * grazingDarken * backCageShade, headIronMask);
         float ironLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
         float ironCapScale = mix(6.5, 14.0, max(topRingMask, max(grazingMask, 1.0 - backCageShade)));
@@ -301,13 +309,15 @@ void main() {`,
       }
       // Tarnished metallic antique brass collar (DS T1): deep dark-bronze cylindrical edges + crisp gleaming champagne-gold specular band
       if (brassMask > 0.001) {
-        vec3 hBrassSide = normalize(vDir + vec3(-0.34, 0.58, 0.74));
-        float ndhB = max(0.0, dot(nView, hFlame));
+        vec3 hBrassSide = normalize(tVDir + vec3(-0.34, 0.58, 0.74));
+        float ndhB = max(0.0, dot(nView, tHFlame));
         float ndhB4 = ndhB * ndhB; ndhB4 *= ndhB4;
         float brassBroad = ndhB4 * ndhB4; brassBroad *= brassBroad;
         float brassSharp = brassBroad * brassBroad; brassSharp *= brassSharp;
-        float brassSide = pow(max(0.0, dot(nView, hBrassSide)), 28.0);
-        float fRim = 1.0 - max(0.0, dot(nView, vDir));
+        float ndhBS = max(0.0, dot(nView, hBrassSide));
+        float ndhBS2 = ndhBS * ndhBS; float ndhBS4 = ndhBS2 * ndhBS2; float ndhBS8 = ndhBS4 * ndhBS4;
+        float brassSide = ndhBS8 * ndhBS8 * ndhBS8 * ndhBS4;
+        float fRim = 1.0 - max(0.0, dot(nView, tVDir));
         float brassRim = fRim * fRim * fRim * max(0.0, nWorld.y);
         float nzPos = max(0.0, nView.z);
         float nzSq = nzPos * nzPos;
@@ -320,24 +330,25 @@ void main() {`,
       }
       // Dark charred wood shaft (Y = 0.040..0.122) & stitched cognac-brown leather grip wrap (Y = -0.105..0.040, DS T1)
       if (shaftMask > 0.001) {
-        float woodMask = shaftMask * smoothstep(0.038, 0.044, vTorchSelfLocalPos.y) * (1.0 - metalMask);
-        float leatherMask = shaftMask * (1.0 - woodMask) * (1.0 - metalMask) * smoothstep(-0.112, -0.098, vTorchSelfLocalPos.y);
+        float woodMask = shaftMask * smoothstep(0.038, 0.044, vTorchSelfLocalPos.y) * (1.0 - tMetal);
+        float leatherMask = shaftMask * (1.0 - woodMask) * (1.0 - tMetal) * smoothstep(-0.112, -0.098, vTorchSelfLocalPos.y);
         float otherShaftMask = shaftMask * (1.0 - woodMask) * (1.0 - leatherMask);
         outgoingLight += baseAlb * otherShaftMask * camShade * 0.62 * vec3(1.0, 0.68, 0.36);
-        // Q3 Trial 44: bring out DS T1's warm weathered cognac-chestnut stitched leather grip & soft satin leather sheen
+        // Q3 Trial 44 + Trial 58: deepen pale grey-taupe leather wrap into DS T1's rich oiled saddle-chestnut leather with crisp cross-stitching & satin sheen
         if (leatherMask > 0.001) {
           float gripAngle = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
-          float leatherRib = 0.88 + 0.12 * sin(vTorchSelfLocalPos.y * 145.0 + gripAngle * 2.0);
+          float leatherRib = 0.86 + 0.14 * sin(vTorchSelfLocalPos.y * 145.0 + gripAngle * 2.0);
           float stitchSeam = smoothstep(0.92, 0.99, cos(gripAngle - 0.35)) * (0.5 + 0.5 * sin(vTorchSelfLocalPos.y * 420.0));
-          float ndhL = max(0.0, dot(nView, hFlame));
+          float ndhL = max(0.0, dot(nView, tHFlame));
           float ndhL2 = ndhL * ndhL;
           float ndhL4 = ndhL2 * ndhL2;
           float leatherSpec = ndhL4 * ndhL4 * ndhL2;
           float topFade = 0.72 + 0.28 * smoothstep(-0.100, 0.035, vTorchSelfLocalPos.y);
+          outgoingLight *= mix(vec3(1.0), vec3(0.54, 0.24, 0.09), leatherMask);
           outgoingLight += leatherMask * topFade * (
-            (baseAlb * 3.25 + vec3(0.0085, 0.0028, 0.0007)) * leatherRib * camShade * vec3(1.34, 0.64, 0.22) +
-            stitchSeam * camShade * 0.014 * vec3(1.18, 0.82, 0.44) +
-            leatherSpec * 0.16 * vec3(1.36, 0.80, 0.36)
+            (baseAlb * 1.10 + vec3(0.0055, 0.0014, 0.0002)) * leatherRib * camShade * vec3(1.48, 0.50, 0.12) +
+            stitchSeam * camShade * 0.022 * vec3(1.36, 0.94, 0.50) +
+            leatherSpec * 0.15 * vec3(1.48, 0.80, 0.28)
           );
         }
         // Q3 Trial 45: warm weathered walnut-chestnut wood shaft with organic fiber grooves, recessed leather-edge AO, and wavy soot charring under the brass collar (DS T1)
@@ -347,12 +358,14 @@ void main() {`,
                           + sin(vTorchSelfLocalPos.y * 85.0 - shaftAngle * 5.0) * 0.45;
           float f1 = 0.5 + 0.5 * sin(shaftAngle * 11.0 + grainWarp);
           float f2 = 0.5 + 0.5 * sin(shaftAngle * 29.0 - vTorchSelfLocalPos.y * 19.0 + grainWarp * 0.8);
-          float crack = pow(0.5 + 0.5 * sin(shaftAngle * 19.0 + vTorchSelfLocalPos.y * 11.0 + grainWarp * 1.3), 5.0);
+          float crackBase = 0.5 + 0.5 * sin(shaftAngle * 19.0 + vTorchSelfLocalPos.y * 11.0 + grainWarp * 1.3);
+          float crack2 = crackBase * crackBase;
+          float crack = crack2 * crack2 * crackBase;
           float woodGrain = mix(0.68, 1.24, f1 * 0.52 + f2 * 0.48) * (1.0 - crack * 0.48);
           float charEdge = 0.094 + 0.007 * sin(shaftAngle * 5.0 + 1.2) + 0.004 * sin(shaftAngle * 11.0);
           float charNearCollar = mix(1.0, 0.24, smoothstep(charEdge - 0.014, 0.122, vTorchSelfLocalPos.y));
           float leatherEdgeAO = mix(0.62, 1.0, smoothstep(0.039, 0.049, vTorchSelfLocalPos.y));
-          float ndhW = max(0.0, dot(nView, hFlame));
+          float ndhW = max(0.0, dot(nView, tHFlame));
           float ndhW4 = ndhW * ndhW; ndhW4 *= ndhW4;
           float woodSpec = ndhW4 * ndhW4 * ndhW4 * ndhW4;
           outgoingLight += woodMask * charNearCollar * leatherEdgeAO * woodGrain * (
@@ -376,62 +389,59 @@ void main() {`,
       float sleeveBounce = max(0.0, nView.z) * 0.72;
       float floorBounce = max(0.0, -nWorld.y) * 0.45;
       float bounceW = min(1.0, sleeveBounce + floorBounce);
-      float ironBounceSuppress = uIsTorchRole > 0.5
-        ? smoothstep(0.156, 0.168, vTorchSelfLocalPos.y) * smoothstep(0.22, 0.52, metalnessFactor)
-        : 0.0;
+      float ironBounceSuppress = tHeadMask * tMetal;
       outgoingLight += baseAlb * uTorchBounceGain * bounceW * mix(1.0, 0.03, ironBounceSuppress) * vec3(1.0, 0.86, 0.72);
     }
     if (uChromaKeep < 0.999) {
       float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
       float collarPreserve = uIsTorchRole > 0.5
-        ? smoothstep(0.122, 0.128, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.153, 0.159, vTorchSelfLocalPos.y))
+        ? max(
+            smoothstep(0.122, 0.128, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.153, 0.159, vTorchSelfLocalPos.y)),
+            smoothstep(-0.110, -0.098, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.036, 0.044, vTorchSelfLocalPos.y))
+          )
         : 0.0;
-      float ironDesat = uIsTorchRole > 0.5
-        ? smoothstep(0.156, 0.168, vTorchSelfLocalPos.y) * smoothstep(0.22, 0.52, metalnessFactor)
-        : 0.0;
+      float ironDesat = tHeadMask * tMetal;
       float cKeep = uIsHandRole > 0.5
         ? uChromaKeep * mix(0.82, 1.0, smoothstep(0.04, 0.24, lum)) * mix(1.0, 0.86, smoothstep(0.28, 0.65, lum))
         : mix(mix(uChromaKeep, 1.0, collarPreserve), 0.35, ironDesat);
       outgoingLight = mix(vec3(lum), outgoingLight, cKeep);
     }
-    if (uIsTorchRole > 0.5) {
+    if (uIsTorchRole > 0.5 && tHeadMask > 0.001) {
       // Q3 Trial 57: DS T1 dark forged wrought-iron cage straps, wire bindings & rivets (y >= 0.160, above the brass collar)
-      float cageIronMask = smoothstep(0.160, 0.170, vTorchSelfLocalPos.y) * smoothstep(0.22, 0.52, metalnessFactor);
+      float cageIronMask = smoothstep(0.160, 0.170, vTorchSelfLocalPos.y) * tMetal;
       if (cageIronMask > 0.001) {
-        vec3 vDirC = normalize(vViewPosition);
-        float ndvC = max(0.0, dot(nView, vDirC));
+        float ndvC = max(0.0, dot(nView, tVDir));
         float upYC = max(0.0, nWorld.y);
         // Dark forged gunmetal base (stays deep charcoal on flat faces; crisp hammered-steel & firelight glints on curved straps & rivets)
-        float specBroad = pow(max(0.0, dot(nView, normalize(vDirC + vec3(-0.22, 0.68, 0.70)))), 14.0);
-        float specSharp = pow(max(0.0, dot(nView, normalize(vDirC + vec3(0.10, 0.80, 0.59)))), 42.0);
-        float hammerVar = 0.62 + 0.38 * sin(vTorchSelfLocalPos.y * 260.0 + vTorchSelfLocalPos.x * 190.0) * cos(vTorchSelfLocalPos.z * 210.0 - vTorchSelfLocalPos.y * 140.0);
+        float b1 = max(0.0, dot(nView, normalize(tVDir + vec3(-0.22, 0.68, 0.70))));
+        float b2 = b1 * b1; float b4 = b2 * b2; float specBroad = b4 * b4 * b4 * b2;
+        float s1 = max(0.0, dot(nView, tHFlame));
+        float s2 = s1 * s1; float s4 = s2 * s2; float s8 = s4 * s4; float specSharp = s8 * s8 * s8 * s4 * s2;
+        float hammerVar = 0.78 + 0.22 * sin(vTorchSelfLocalPos.y * 240.0 + vTorchSelfLocalPos.x * 180.0);
         outgoingLight += cageIronMask * hammerVar * (
           (0.008 + 0.022 * ndvC * ndvC) * vec3(0.88, 0.80, 0.72) +
           specBroad * 0.075 * vec3(1.06, 0.84, 0.62) +
           specSharp * 0.16 * vec3(1.22, 0.98, 0.74) +
           upYC * upYC * 0.045 * vec3(1.28, 0.72, 0.30)
         );
-      }
-      // Q3 Trial 20 + 42: warm firelight rim-scatter on the upper forged-iron cage straps, rivets, and top bevel lip right below the flame.
-      // Applied after uChromaKeep so the warm amber-orange grazing scatter stays rich while the flat iron body remains dark charcoal.
-      float upperIronMask = smoothstep(0.195, 0.268, vTorchSelfLocalPos.y) * smoothstep(0.22, 0.52, metalnessFactor);
-      if (upperIronMask > 0.001) {
-        vec3 vDirU = normalize(vViewPosition);
-        float fresU = 1.0 - max(0.0, dot(nView, vDirU));
-        float rimScatter = fresU * fresU * fresU;
-        float upY = max(0.0, nWorld.y);
-        float upBevel = smoothstep(0.32, 0.78, upY);
-        float topLipMask = smoothstep(0.260, 0.280, vTorchSelfLocalPos.y);
-        float topLipScatter = clamp(0.18 + 0.82 * upY, 0.0, 1.0);
-        float flameBevel = pow(max(0.0, dot(nView, normalize(vDirU + vec3(0.0603, 0.9045, 0.4221)))), 26.0);
-        outgoingLight += upperIronMask * (
-          rimScatter * topLipScatter * 0.48 * vec3(1.48, 0.56, 0.10) +
-          topLipMask * upBevel * 0.36 * vec3(1.56, 0.64, 0.12) +
-          flameBevel * 0.20 * vec3(1.46, 0.70, 0.20)
-        );
+        // Q3 Trial 20 + 42: warm firelight rim-scatter on the upper forged-iron cage straps, rivets, and top bevel lip right below the flame.
+        float upperIronMask = smoothstep(0.195, 0.268, vTorchSelfLocalPos.y) * tMetal;
+        if (upperIronMask > 0.001) {
+          float fresU = 1.0 - ndvC;
+          float rimScatter = fresU * fresU * fresU;
+          float upBevel = smoothstep(0.32, 0.78, upYC);
+          float topLipMask = smoothstep(0.260, 0.280, vTorchSelfLocalPos.y);
+          float topLipScatter = clamp(0.18 + 0.82 * upYC, 0.0, 1.0);
+          float flameBevel = s8 * s8 * s8 * s2;
+          outgoingLight += upperIronMask * (
+            rimScatter * topLipScatter * 0.48 * vec3(1.48, 0.56, 0.10) +
+            topLipMask * upBevel * 0.36 * vec3(1.56, 0.64, 0.12) +
+            flameBevel * 0.20 * vec3(1.46, 0.70, 0.20)
+          );
+        }
       }
       // Q3 Trial 26: soft fiery inner-ember bloom right at the top basket mouth (post-chromaKeep so it stays fiery orange-amber, never salmon)
-      float topMouthLinen = smoothstep(0.252, 0.286, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.22, 0.52, metalnessFactor));
+      float topMouthLinen = smoothstep(0.252, 0.286, vTorchSelfLocalPos.y) * (1.0 - tMetal);
       if (topMouthLinen > 0.001) {
         float mWave = 0.55 + 0.45 * sin(vTorchSelfLocalPos.x * 95.0 + vTorchSelfLocalPos.z * 85.0 + vTorchSelfLocalPos.y * 50.0);
         float mCore = smoothstep(0.264, 0.290, vTorchSelfLocalPos.y);
