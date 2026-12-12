@@ -486,11 +486,15 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       const splatter = Math.max(0, (n2 - 0.62) * 2.8) * Math.max(0, 1 - Math.hypot(dx, dy) * 0.88);
       const alpha = Math.min(0.97, Math.pow(body, 1.2) * 0.92 + corePool * 0.08 + splatter * 0.58);
       const idx = (y * oilSize + x) * 4;
-      // Pitch-black viscous machine oil with subtle wet meniscus tonal variation
-      const sheen = corePool * 4 + n2 * 7;
-      oilBytes[idx] = clampByte(5 + sheen);
-      oilBytes[idx + 1] = clampByte(4 + sheen * 0.88);
-      oilBytes[idx + 2] = clampByte(4 + sheen * 0.78);
+      // Pitch-black viscous machine oil with glistening wet specular meniscus glints catching room torchlight (S07)
+      const rippleRidge = Math.max(0, Math.sin(u * 26.0 + n1 * 7.5) * Math.cos(v * 22.0 - n2 * 6.5));
+      const glintSpot = Math.pow(Math.max(0, rippleRidge * 0.72 + (n2 - 0.52) * 0.95), 4.2) * corePool;
+      const edgeMeniscus = Math.pow(Math.max(0, 1 - Math.abs(body - 0.68) / 0.16), 3.0) * Math.max(0, n1 - 0.42) * 0.85;
+      const wetGlint = Math.min(1.0, glintSpot * 2.6 + edgeMeniscus * 0.75);
+      const sheen = corePool * 5 + n2 * 8;
+      oilBytes[idx] = clampByte(5 + sheen + wetGlint * 158);
+      oilBytes[idx + 1] = clampByte(4 + sheen * 0.88 + wetGlint * 136);
+      oilBytes[idx + 2] = clampByte(4 + sheen * 0.78 + wetGlint * 108);
       oilBytes[idx + 3] = clampByte(alpha * 255);
     }
   }
