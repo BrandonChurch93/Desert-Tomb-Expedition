@@ -592,14 +592,14 @@ float bDeckNoise(vec2 p) {
     diffuseColor.rgb *= (1.0 - bPortalAO * 0.62);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.32, 1.16, 0.82) + vec3(0.088, 0.054, 0.012), clamp(bSunCrownHighlight * 0.92 + bSunBezelCrest * 0.72 + bRayCrest * 0.44 + bInnerJambArris * 0.42 + bLintelArris * 0.36, 0.0, 1.0));
     // Recessed inner passage jamb returns & soffit (z in [-65.90, -64.99]):
-    // warm firelit sandstone-bronze at the front lip fading smoothly into deep tomb shadow with masonry courses
+    // crisp burnished-gold threshold lip stepping sharply into deep shadowed tomb-interior stone with masonry courses
     if (vBridgeGoldWorldPos.z < -64.99 && vBridgeGoldWorldPos.z > -65.91 && bAbsX < 0.70) {
       float bDepthT = 1.0 - smoothstep(-65.88, -64.99, vBridgeGoldWorldPos.z);
       float bCourse = 1.0 - smoothstep(0.0, 0.09, abs(fract((vBridgeGoldWorldPos.y + 3.5) * 2.4) - 0.5));
-      float bFrontWarm = (1.0 - smoothstep(0.0, 0.55, bDepthT)) * (0.65 + 0.35 * (1.0 - smoothstep(-3.4, -1.3, vBridgeGoldWorldPos.y)));
-      vec3 bRevealStone = mix(vec3(0.36, 0.22, 0.10), vec3(0.055, 0.038, 0.024), smoothstep(0.0, 0.92, bDepthT));
-      diffuseColor.rgb = bRevealStone * (1.0 - bCourse * 0.32) + vec3(0.11, 0.058, 0.020) * bFrontWarm;
-      bPortalAO = max(bPortalAO, 0.82);
+      float bFrontLip = (1.0 - smoothstep(0.0, 0.18, bDepthT)) * (0.70 + 0.30 * (1.0 - smoothstep(-3.4, -1.3, vBridgeGoldWorldPos.y)));
+      vec3 bRevealStone = mix(vec3(0.20, 0.13, 0.052), vec3(0.024, 0.018, 0.012), smoothstep(0.0, 0.62, bDepthT));
+      diffuseColor.rgb = bRevealStone * (1.0 - bCourse * 0.36) + vec3(0.065, 0.040, 0.012) * bFrontLip;
+      bPortalAO = max(bPortalAO, mix(0.76, 0.96, smoothstep(0.08, 0.55, bDepthT)));
     }
   }`,
       )
@@ -633,8 +633,8 @@ float bDeckNoise(vec2 p) {
     reflectedLight.indirectDiffuse *= bGoldIndirect;
     reflectedLight.indirectSpecular *= bGoldIndirect;
     if (bPortalAO > 0.001) {
-      reflectedLight.directDiffuse *= mix(1.0, 0.40, bPortalAO);
-      reflectedLight.directSpecular *= mix(1.0, 0.52, bPortalAO);
+      reflectedLight.directDiffuse *= mix(1.0, 0.30, bPortalAO);
+      reflectedLight.directSpecular *= mix(1.0, 0.42, bPortalAO);
     } else if (bPillarAO > 0.001) {
       reflectedLight.directDiffuse *= mix(1.0, 0.56, bPillarAO);
       reflectedLight.directSpecular *= mix(1.0, 0.68, bPillarAO);
@@ -642,7 +642,7 @@ float bDeckNoise(vec2 p) {
   }`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v18';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v19';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
