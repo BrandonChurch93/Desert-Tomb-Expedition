@@ -288,11 +288,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
         // Powdery matte celadon-verdigris patina over weathered antique bronze (S07),
-        // balancing R/B against the base map so the key reads dusty oxidized bronze rather than saturated emerald
-        cloned.metalness = 0.12;
-        cloned.roughness = 0.66;
-        cloned.envMapIntensity = 1.65;
-        cloned.color.setRGB(1.38, 1.32, 1.26);
+        // with cool turquoise-sage dust on upward crests and deep dark bronze on undersides
+        cloned.metalness = 0.14;
+        cloned.roughness = 0.62;
+        cloned.envMapIntensity = 1.75;
+        cloned.color.setRGB(1.24, 1.48, 1.36);
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
 
@@ -311,7 +311,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             const spanX = Math.max(0.05, maxX - minX);
             const colors = new Float32Array(norm.count * 3);
             for (let i = 0; i < norm.count; i++) {
-              // Soft powdery celadon highlight on upward & torch-facing ridges, grounded dark bronze-verdigris in recesses
+              // Powdery celadon-verdigris highlight on upward & torch-facing ridges, grounded dark cast-bronze underside
               const nx = norm.getX(i);
               const ny = norm.getY(i);
               const nz = norm.getZ(i);
@@ -320,15 +320,16 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 Math.max(0, 1 - xNorm / 0.34), // sun-ray bow end
                 Math.max(0, (xNorm - 0.68) / 0.32), // stepped bit teeth end
               );
-              const topCatch = Math.max(0, Math.min(1, (ny + 0.22) / 0.96));
-              const torchCatch = Math.max(0, nx * 0.34 + ny * 0.84 + Math.abs(nz) * 0.24);
-              const crestGlint = Math.pow(topCatch, 2.2) * (0.42 + 0.58 * endFeature);
-              const rim = 0.78 + topCatch * 0.46 + torchCatch * 0.24 + crestGlint * 0.30;
-              const patinaMix = Math.min(1, topCatch * 0.78 + torchCatch * 0.26);
-              const bronzeEdge = Math.min(1, crestGlint * 0.52);
-              colors[i * 3] = rim * (0.78 + patinaMix * 0.36 + bronzeEdge * 0.26);
-              colors[i * 3 + 1] = rim * (0.84 + patinaMix * 0.34 + bronzeEdge * 0.10);
-              colors[i * 3 + 2] = rim * (0.78 + patinaMix * 0.32 - bronzeEdge * 0.08);
+              const topCatch = Math.max(0, Math.min(1, (ny + 0.20) / 0.92));
+              const underAO = Math.max(0, Math.min(1, (-ny - 0.18) / 0.72));
+              const torchCatch = Math.max(0, nx * 0.36 + ny * 0.84 + Math.abs(nz) * 0.24);
+              const crestGlint = Math.pow(topCatch, 2.0) * (0.46 + 0.54 * endFeature);
+              const rim = (0.76 + topCatch * 0.52 + torchCatch * 0.26 + crestGlint * 0.32) * (1.0 - underAO * 0.44);
+              const patinaMix = Math.min(1, topCatch * 0.84 + torchCatch * 0.24);
+              const bronzeEdge = Math.min(1, crestGlint * 0.44);
+              colors[i * 3] = rim * (0.68 + patinaMix * 0.32 + bronzeEdge * 0.28);
+              colors[i * 3 + 1] = rim * (0.86 + patinaMix * 0.42 + bronzeEdge * 0.12);
+              colors[i * 3 + 2] = rim * (0.82 + patinaMix * 0.40 - bronzeEdge * 0.06);
             }
             obj.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
             cloned.vertexColors = true;
