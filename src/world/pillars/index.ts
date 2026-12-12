@@ -416,6 +416,18 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         colors[i * 3 + 1] = base * 0.94;
         colors[i * 3 + 2] = base * 0.84;
         touched = true;
+      } else if (y > 4.88) {
+        // Upper longitudinal ceiling architrave lintels (y in [4.94, 5.50], cleanly above column capitals <= 4.75):
+        // deepen into S04's dark shadowed temple stone with a subtle warm rim bounce near the roof oculus (z = -40)
+        const dz = z + 40.0;
+        const dx = Math.abs(x) - 2.6;
+        const rim = 0.14 / (1.0 + (dz * dz + dx * dx) * 0.08);
+        const topShade = 1.0 - 0.24 * Math.max(0, Math.min(1, (y - 4.94) / 0.56));
+        const base = (0.34 + rim) * topShade;
+        colors[i * 3] = base * 1.06;
+        colors[i * 3 + 1] = base * 0.94;
+        colors[i * 3 + 2] = base * 0.80;
+        touched = true;
       } else {
         colors[i * 3] = 1;
         colors[i * 3 + 1] = 1;
