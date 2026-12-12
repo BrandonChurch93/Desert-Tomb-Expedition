@@ -842,11 +842,11 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
       float bInnerBand = smoothstep( 0.40, 0.47, vBrazierLPos.y ) * ( 1.0 - smoothstep( 0.275, 0.312, bRad ) );
       float bEmberBounce = bInnerBand * bInnerFace * ( 0.88 + 0.12 * sin( atan( vBrazierLPos.z, vBrazierLPos.x ) * 7.0 ) );
       totalEmissiveRadiance = totalEmissiveRadiance * vColor.rgb * bSheen
-        + vec3( 0.78, 0.24, 0.038 ) * ( bEmberBounce * bHam )
-        + vec3( 0.20, 0.12, 0.055 ) * ( bStandSpec * ( 0.65 + 0.75 * brazierFres ) );`,
+        + vec3( 0.86, 0.44, 0.11 ) * ( bEmberBounce * bHam )
+        + vec3( 0.20, 0.13, 0.06 ) * ( bStandSpec * ( 0.65 + 0.75 * brazierFres ) );`,
       );
   };
-  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v6';
+  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v7';
   disposables.push(brazierMat);
 
   const tintGeo = (g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry => {
@@ -913,10 +913,10 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
     const pos = bowlGeo.attributes.position;
     const n = pos.count;
     const rgb = new Float32Array(n * 3);
-    const cLip = new THREE.Color(0x9e6328);
-    const cBelly = new THREE.Color(0x5a3619);
-    const cBase = new THREE.Color(0x201107);
-    const cInner = new THREE.Color(0x8c3a12);
+    const cLip = new THREE.Color(0xc4944c);
+    const cBelly = new THREE.Color(0x6e4e2a);
+    const cBase = new THREE.Color(0x261a0e);
+    const cInner = new THREE.Color(0xb46822);
     const cTmp = new THREE.Color();
     for (let i = 0; i < n; i++) {
       const px = pos.getX(i);
