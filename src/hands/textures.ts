@@ -576,19 +576,19 @@ export function createCanvasCuffHemTextures(seed: number, size = 256): PbrTextur
 
   for (let y = 0; y < size; y++) {
     const v = y / (size - 1);
-    // Q3 Trial 37 (Gap 2): darker cuff-edge contact lip + crisp folded-hem tuck seam + stitched cuff hem rows
-    const lipCrease = smooth(0.0, 0.09, v) * (1 - smooth(0.09, 0.18, v));
-    const hemRidge = smooth(0.06, 0.16, v) * (1 - smooth(0.20, 0.29, v));
-    const hemStepDown = smooth(0.22, 0.28, v) * (1 - smooth(0.28, 0.35, v));
-    const hemSeamGroove = Math.exp(-Math.pow((v - 0.245) / 0.016, 2));
-    // Two parallel top-stitch rows right behind the folded hem seam
-    const stitchRow1 = Math.exp(-Math.pow((v - 0.285) / 0.013, 2));
-    const stitchRow2 = Math.exp(-Math.pow((v - 0.355) / 0.013, 2));
+    // Q3 Trial 46: tailored folded khaki-linen expedition cuff hem — crisp rolled-lip crease & fine tonal double top-stitch (no aliased dark dot holes)
+    const lipCrease = smooth(0.0, 0.08, v) * (1 - smooth(0.08, 0.16, v));
+    const hemRidge = smooth(0.05, 0.17, v) * (1 - smooth(0.22, 0.32, v));
+    const hemStepDown = smooth(0.24, 0.31, v) * (1 - smooth(0.31, 0.40, v));
+    const hemSeamGroove = Math.exp(-Math.pow((v - 0.27) / 0.022, 2));
+    // Two subtle parallel top-stitch lines right behind the folded hem seam
+    const stitchRow1 = Math.exp(-Math.pow((v - 0.315) / 0.014, 2));
+    const stitchRow2 = Math.exp(-Math.pow((v - 0.385) / 0.014, 2));
     const stitchRow = Math.max(stitchRow1, stitchRow2);
-    // Slight cuff-edge wear & overlap shadow under the main sleeve
-    const edgeWear = smooth(0.09, 0.16, v) * (1 - smooth(0.18, 0.25, v));
-    const innerLipDark = 1 - smooth(0.0, 0.13, v);
-    const sleeveOverlapDark = smooth(0.72, 0.98, v);
+    // Sun-dusted rolled-lip wear & overlap shadow under the main sleeve
+    const edgeWear = smooth(0.08, 0.17, v) * (1 - smooth(0.19, 0.27, v));
+    const innerLipDark = 1 - smooth(0.0, 0.12, v);
+    const sleeveOverlapDark = smooth(0.70, 0.98, v);
 
     for (let x = 0; x < size; x++) {
       const u = x / size;
@@ -600,50 +600,49 @@ export function createCanvasCuffHemTextures(seed: number, size = 256): PbrTextur
       const slub = sampleGrid(gSlub, 18, uWeave, vWeave);
       const streak = sampleGrid(gFib, 24, (uWeave + 0.37) % 1, vWeave);
       const grit = pixelHash(x, y, salt ^ 0x55a1);
-      const twill = 0.5 + 0.5 * Math.sin((uWeave * 36.0 + vWeave * 36.0) * Math.PI * 2.0 + slub * 1.1);
-      const crossFiber = 0.5 + 0.5 * Math.sin((uWeave * 36.0 - vWeave * 12.0) * Math.PI * 2.0 + streak * 0.9);
+      const twill = 0.5 + 0.5 * Math.sin((uWeave * 32.0 + vWeave * 32.0) * Math.PI * 2.0 + slub * 1.1);
+      const crossFiber = 0.5 + 0.5 * Math.sin((uWeave * 32.0 - vWeave * 12.0) * Math.PI * 2.0 + streak * 0.9);
       const weaveMicro = twill * 0.58 + crossFiber * 0.42;
       const clothGrain = slub * 0.30 + streak * 0.24 + weaveMicro * 0.30 + grit * 0.16;
 
-      // Dashed linen thread stitches (~30 crisp stitches around the wrist circumference)
-      const stPhase = (u * 30.0) % 1.0;
-      const stDash = smooth(0.10, 0.22, stPhase) * (1 - smooth(0.68, 0.80, stPhase));
+      // Fine tonal linen top-stitch (gentle continuous seam modulation — avoids 128px dot aliasing)
+      const stDash = 0.65 + 0.35 * Math.sin(u * 22.0 * Math.PI * 2.0);
       const stitchThread = stitchRow * stDash;
-      const stitchHole = stitchRow * (1 - stDash);
+      const stitchGroove = stitchRow * (1 - stDash) * 0.35;
 
-      const hBase = 0.42 + clothGrain * 0.26 + dust * 0.06 + grit * 0.04;
+      const hBase = 0.44 + clothGrain * 0.22 + dust * 0.06 + grit * 0.03;
       const h =
         hBase +
-        hemRidge * 0.28 -
-        hemStepDown * 0.18 -
-        hemSeamGroove * 0.26 -
-        lipCrease * 0.14 +
-        stitchThread * 0.30 -
-        stitchHole * 0.20;
+        hemRidge * 0.26 -
+        hemStepDown * 0.14 -
+        hemSeamGroove * 0.18 -
+        lipCrease * 0.12 +
+        stitchThread * 0.09 -
+        stitchGroove * 0.05;
       height[y * size + x] = Math.max(0, Math.min(1, h));
 
       const shade =
-        (1 - 0.52 * innerLipDark) *
-        (1 - 0.24 * hemStepDown) *
-        (1 - 0.34 * hemSeamGroove) *
+        (1 - 0.48 * innerLipDark) *
+        (1 - 0.18 * hemStepDown) *
+        (1 - 0.24 * hemSeamGroove) *
         (1 - 0.26 * sleeveOverlapDark) *
-        (1 - 0.46 * stitchHole) *
-        (1 + 0.08 * edgeWear);
-      const k = (0.64 + 0.19 * clothGrain + 0.11 * dust - 0.10 * grime) * shade;
-      const dustLift = Math.max(0, dust - 0.44) * 24.0;
-      const rBase = 164 * k + dustLift * 0.94;
-      const gBase = 162 * k + dustLift * 0.96;
-      const bBase = 148 * k + dustLift * 0.92;
+        (1 - 0.10 * stitchGroove) *
+        (1 + 0.10 * edgeWear);
+      const k = (0.65 + 0.18 * clothGrain + 0.11 * dust - 0.09 * grime) * shade;
+      const dustLift = Math.max(0, dust - 0.42) * 24.0;
+      const rBase = 166 * k + dustLift * 0.95;
+      const gBase = 162 * k + dustLift * 0.95;
+      const bBase = 146 * k + dustLift * 0.90;
 
-      // Subtle weathered ecru-brown stitched hem thread contrasting cleanly against the tucked khaki linen seam
-      const stMix = Math.min(1, stitchThread * 0.88);
+      // Subtle tonal ecru linen top-stitch blending naturally into the weathered khaki cuff
+      const stMix = Math.min(1, stitchThread * 0.32);
       const o = (y * size + x) * 4;
-      albedo[o] = clampByte(rBase * (1 - stMix) + 196 * stMix);
+      albedo[o] = clampByte(rBase * (1 - stMix) + 188 * stMix);
       albedo[o + 1] = clampByte(gBase * (1 - stMix) + 174 * stMix);
-      albedo[o + 2] = clampByte(bBase * (1 - stMix) + 136 * stMix);
+      albedo[o + 2] = clampByte(bBase * (1 - stMix) + 146 * stMix);
       albedo[o + 3] = 255;
 
-      const rVal = clampByte((0.91 + (1 - clothGrain) * 0.06 + grime * 0.03 - stMix * 0.08) * 255);
+      const rVal = clampByte((0.91 + (1 - clothGrain) * 0.06 + grime * 0.03 - stMix * 0.05) * 255);
       rough[o] = rVal;
       rough[o + 1] = rVal;
       rough[o + 2] = rVal;
@@ -652,7 +651,7 @@ export function createCanvasCuffHemTextures(seed: number, size = 256): PbrTextur
   }
   return {
     map: makeDataTexture(albedo, size, size, true, true),
-    normalMap: heightToNormalMap(height, size, 2.35),
+    normalMap: heightToNormalMap(height, size, 1.55),
     roughnessMap: makeDataTexture(rough, size, size, false, true),
   };
 }
