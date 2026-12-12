@@ -1041,7 +1041,7 @@ totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim;`,
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v11';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v12';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -1095,14 +1095,16 @@ varying float vMrCliffMask;`,
   float cliffRimMask = clamp(edgeFresnel * 0.72 + upperLedge * 0.55, 0.0, 1.0) * (0.35 + 0.65 * rimHeight);
   vec3 cliffMoonRim = vec3(0.20, 0.27, 0.44) * cliffRimMask * cliffMask;
 
-  // Faint cool moonlit rim along the foreground right canyon wall's lower stepped limestone strata
-  // (mouthRightGeo inward face normal in world space is (+0.673, 0, -0.739); left wall is (-0.908, 0, +0.419))
-  float rightWallFace = smoothstep(0.25, 0.85, dot(wn, vec3(0.67, 0.0, -0.74))) * (1.0 - smoothstep(0.38, 0.78, wn.y));
-  float rightLowerBand = smoothstep(-1.18, -0.45, wp.y) * (1.0 - smoothstep(1.4, 3.6, wp.y));
-  float rightStrataRidge = 0.40 + 0.60 * smoothstep(-0.35, 0.75, sin(vMrStrataArg));
-  float rightWallRim = rightWallFace * rightLowerBand * clamp(edgeFresnel * 0.90 + upperLedge * 0.55 + 0.25, 0.0, 1.0) * rightStrataRidge;
+  // Cool moonlit bounce along the far-right canyon wall's lower stepped limestone strata
+  // (mouthRightGeo sits at world x ≈ 1..5.5 vs mouthLeftGeo at x ≈ 10..14; both inward and camera-facing
+  // facets on the right cliff have wn.z < 0)
+  float rightWallSide = 1.0 - smoothstep(5.8, 8.2, wp.x);
+  float rightWallFace = smoothstep(0.05, 0.72, -wn.z) * (1.0 - smoothstep(0.45, 0.85, wn.y)) * rightWallSide;
+  float rightLowerBand = smoothstep(-1.35, -0.55, wp.y) * (1.0 - smoothstep(1.8, 4.4, wp.y));
+  float rightStrataRidge = 0.35 + 0.65 * smoothstep(-0.35, 0.75, sin(vMrStrataArg));
+  float rightWallRim = rightWallFace * rightLowerBand * clamp(edgeFresnel * 0.85 + upperLedge * 0.55 + 0.35, 0.0, 1.0) * rightStrataRidge;
   vec3 rightWallCoolRim = vec3(0.11, 0.16, 0.27) * rightWallRim;
-  vec3 rightWallFill = vec3(0.10, 0.14, 0.24) * rightWallFace * rightLowerBand * (0.65 + 0.35 * rightStrataRidge);
+  vec3 rightWallFill = vec3(0.14, 0.19, 0.31) * rightWallFace * rightLowerBand * (0.60 + 0.40 * rightStrataRidge);
 
   float mrDot = clamp(dot(wn, vec3(0.2804, 0.8211, 0.5007)), 0.0, 1.0);
   vec3 chippedCatch = vec3(0.095, 0.13, 0.20) * (mrDot * mrDot) * lowRockMask;
