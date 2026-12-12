@@ -594,19 +594,19 @@ export function createClayJarMaterials(
   const clayMaterial = isRough
     ? new THREE.MeshLambertMaterial({
         name: 'treasury_clay_amphora',
-        color: 0xdad4ca,
+        color: 0xc2c8cc,
         map: textures.clay.map,
         vertexColors: true,
       })
     : new THREE.MeshStandardMaterial({
         name: 'treasury_clay_amphora',
-        color: 0xdad4ca,
+        color: 0xc2c8cc,
         map: textures.clay.map,
         roughnessMap: textures.clay.roughnessMap,
         bumpMap: textures.clay.bumpMap,
         bumpScale: 0.118,
         vertexColors: true,
-        roughness: 0.88,
+        roughness: 0.92,
         metalness: 0.0,
       });
 
