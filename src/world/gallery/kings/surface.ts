@@ -203,14 +203,14 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
  * and gently lifting shadow readability on the brow and cheekbones while keeping the aged indigo beard.
  */
 const KING_TUNE_RIGHT_2: KingSurfaceTune = {
-  exposure: 0.62,
-  enamelSaturation: 1.18,
-  enamelGain: 0.62,
+  exposure: 0.52,
+  enamelSaturation: 1.20,
+  enamelGain: 0.68,
   enamelRoughnessCap: 0.44,
-  contrast: 1.38,
+  contrast: 1.54,
   blueLift: 1,
   blueTint: [0.28, 0.55, 0.8],
-  saturation: 1.24,
+  saturation: 1.22,
   metalTint: [1.06, 0.96, 0.84],
 };
 
