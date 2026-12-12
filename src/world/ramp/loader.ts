@@ -1914,10 +1914,11 @@ function createRampDepthHaze(): {
             aisleRecess * 1.15,
         ),
       );
-      // Deep smoky umber tomb recession above fading into muted dusty warm-taupe at floor level (matching S03)
-      const r = 22 + 88 * veilTone;
-      const g = 18 + 70 * veilTone;
-      const b = 14 + 52 * veilTone;
+      // Cool smoky dust-haze gradient beneath the upper doorway lintel fading into muted dusty warm-taupe at floor level
+      const upperHaze = Math.max(0, Math.min(1, (v - 0.36) / 0.42)) * (1.0 - Math.abs(dx) * 0.35);
+      const r = 28 + 86 * veilTone + 28 * upperHaze;
+      const g = 26 + 70 * veilTone + 34 * upperHaze;
+      const b = 28 + 52 * veilTone + 44 * upperHaze;
       // Translucent central-aisle breathing so the Hall of Pillars recedes smoothly beyond the carved doorway threshold
       const midWindow = Math.exp(-Math.pow((v - 0.46) / 0.30, 2)) * (1.0 - Math.abs(dx) * 0.48);
       const alpha =
@@ -1979,17 +1980,27 @@ function createRampDepthHaze(): {
   group.name = 'ramp_depth_haze';
   group.userData = { unit: 'ramp', areaId: '3', baked: true };
 
-  // 2 progressive atmospheric depth planes merged back-to-front into 1 draw call (left atlas panel u=0.01..0.49)
-  // Place the deeper veil at z = -28.08 (just behind the carved far-doorway jambs/lintel/threshold at z = -27.5..-27.96)
-  // so the doorway surround stands in crisp relief while the Hall of Pillars falls off smoothly behind it.
-  const layers: Array<{ z: number; opacity: number; tint: number }> = [
-    { z: -28.08, opacity: 0.58, tint: 0xb08c64 },
-    { z: -20.4, opacity: 0.34, tint: 0xd8b588 },
+  // 3 progressive atmospheric depth planes merged back-to-front into 1 draw call (left atlas panel u=0.01..0.49):
+  // - z = -28.65: whisper of cool interior dust-haze gradient just past the far doorway threshold (softens the
+  //   crisp rectangular lintel cut-out and deepens the atmospheric transition into the Hall of Pillars, Re-Judge 149 Gap #3)
+  // - z = -28.08: warm doorway veil right behind the carved far-doorway jambs/lintel/threshold (z = -27.5..-27.96)
+  // - z = -20.4: subtle mid-corridor warm depth haze
+  const layers: Array<{
+    z: number;
+    opacityTop: number;
+    opacityBot: number;
+    tintTop: number;
+    tintBot: number;
+  }> = [
+    { z: -28.65, opacityTop: 0.56, opacityBot: 0.24, tintTop: 0x8ea6be, tintBot: 0x9c9890 },
+    { z: -28.08, opacityTop: 0.52, opacityBot: 0.50, tintTop: 0x98948e, tintBot: 0xb08c64 },
+    { z: -20.4, opacityTop: 0.32, opacityBot: 0.34, tintTop: 0xd8b588, tintBot: 0xd8b588 },
   ];
 
   const planeProto = new THREE.PlaneGeometry(4.66, 4.88);
   const hazeGeos: THREE.BufferGeometry[] = [];
-  const tmpColor = new THREE.Color();
+  const tmpColorTop = new THREE.Color();
+  const tmpColorBot = new THREE.Color();
   const remapU = (g: THREE.BufferGeometry, u0: number, u1: number): void => {
     const uv = g.attributes.uv as THREE.BufferAttribute;
     for (let i = 0; i < uv.count; i++) {
@@ -1999,20 +2010,26 @@ function createRampDepthHaze(): {
   for (const l of layers) {
     const g = planeProto.clone();
     remapU(g, 0.01, 0.49);
-    g.translate(0, 0.125 * l.z + 2.26, l.z);
-    tmpColor.setHex(l.tint);
-    const vCount = g.attributes.position.count;
+    const centerY = 0.125 * l.z + 2.26;
+    g.translate(0, centerY, l.z);
+    tmpColorTop.setHex(l.tintTop);
+    tmpColorBot.setHex(l.tintBot);
+    const posAttr = g.attributes.position as THREE.BufferAttribute;
+    const vCount = posAttr.count;
     const rgba = new Float32Array(vCount * 4);
     for (let v = 0; v < vCount; v++) {
-      rgba[v * 4] = tmpColor.r;
-      rgba[v * 4 + 1] = tmpColor.g;
-      rgba[v * 4 + 2] = tmpColor.b;
-      rgba[v * 4 + 3] = l.opacity;
+      const isTop = posAttr.getY(v) >= centerY;
+      const c = isTop ? tmpColorTop : tmpColorBot;
+      rgba[v * 4] = c.r;
+      rgba[v * 4 + 1] = c.g;
+      rgba[v * 4 + 2] = c.b;
+      rgba[v * 4 + 3] = isTop ? l.opacityTop : l.opacityBot;
     }
     g.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
     hazeGeos.push(g);
   }
   planeProto.dispose();
+  const tmpColor = tmpColorTop;
 
   // Merge 2 softly crossed rising smoke wisps above the foreground brazier flame (right atlas panel u=0.51..0.99, 0 extra draw calls)
   const [fx, fy, fz] = RAMP_BRAZIER.firePoint;
