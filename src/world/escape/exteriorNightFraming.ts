@@ -1192,10 +1192,18 @@ varying float vMrCliffMask;`,
       const rimT = Math.max(0, Math.min(1, (ny - 0.25) / 0.65));
       const rim = rimT * rimT * 0.16;
 
-      const base = groundAO * patina;
-      colors[i * 3] = Math.min(1.15, base * (1.0 + rim * 0.75));
-      colors[i * 3 + 1] = Math.min(1.15, base * (1.0 + rim * 0.95));
-      colors[i * 3 + 2] = Math.min(1.20, base * (1.0 + rim * 1.25));
+      // Low foreground cobbles & talus stones (py < -0.82) catch a whisper of cool-dusty
+      // moonlight on their upward-facing facets so they read as weathered sandstone
+      // instead of flat charcoal silhouettes on the rippled exit sand (Trial 112).
+      const lowCobbleMask =
+        Math.max(0, Math.min(1, (-0.80 - py) / 0.28)) *
+        Math.max(0, Math.min(1, (ny - 0.30) / 0.55));
+      const cobbleDust = lowCobbleMask * 0.26;
+
+      const base = Math.min(1.08, groundAO * patina + cobbleDust);
+      colors[i * 3] = Math.min(1.15, base * (1.0 + rim * 0.75) + cobbleDust * 0.08);
+      colors[i * 3 + 1] = Math.min(1.15, base * (1.0 + rim * 0.95) + cobbleDust * 0.06);
+      colors[i * 3 + 2] = Math.min(1.20, base * (1.0 + rim * 1.25) + cobbleDust * 0.10);
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   };
@@ -1642,6 +1650,19 @@ varying float vMrCliffMask;`,
   const rightFootZ = 23.638 + 5.45 * sinYaw + 10.6 * cosYaw;
   pushDecal(5.6, 6.2, leftFootX, -1.162, leftFootZ, s13bYaw - 0.20, deepContactInk);
   pushDecal(5.6, 6.2, rightFootX, -1.162, rightFootZ, s13bYaw + 0.20, deepContactInk);
+  // Contact-shadow aprons under the 4 right canyon-mouth threshold talus boulders
+  // so they seat solidly into the moonlit rippled exit sand in both the walking view and s13b (Trial 112)
+  const rightTalusShadowSpecs: Array<[number, number, number, number, number]> = [
+    [1.15, 0.92, -3.18, 11.35, 0.48],
+    [0.78, 0.66, -2.55, 12.65, -0.62],
+    [0.92, 0.74, -3.45, 14.10, 1.15],
+    [0.54, 0.46, -1.62, 11.85, -0.35],
+  ];
+  for (const [sx, sz, lx, lz, ry] of rightTalusShadowSpecs) {
+    const wx = 1.147 + lx * cosYaw + lz * sinYaw;
+    const wz = 23.638 - lx * sinYaw + lz * cosYaw;
+    pushDecal(sx * 1.95, sz * 1.95, wx, -1.162, wz, s13bYaw + ry, deepContactInk);
+  }
 
   // s13a doorway sand mound & per-boulder foreground contact shadows (soft moonlit grounding on rippled sand bed)
   pushDecal(5.8, 4.6, -0.20, -1.14, 4.75, 0, shadowInk);
