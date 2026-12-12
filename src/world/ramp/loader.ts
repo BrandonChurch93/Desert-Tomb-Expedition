@@ -2982,12 +2982,12 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
         mat.customProgramCacheKey = () => 'ramp.baked.floor.v2';
       }
       if (name === 'ramp_bronze') {
-        // Give the 3 tapered wall-torch bronze cups hammered antique-bronze patina and a crisp firelit
+        // Give the 3 tapered wall-torch bronze cups rich dark hammered antique-bronze patina and a crisp firelit
         // metallic rim catchlight along the upper flared lip, modulated by live wall-torch weights.
-        mat.roughness = 0.30;
-        mat.metalness = 0.68;
-        mat.emissive = new THREE.Color(0xe69c46);
-        mat.emissiveIntensity = 0.68;
+        mat.roughness = 0.26;
+        mat.metalness = 0.78;
+        mat.emissive = new THREE.Color(0xe6963c);
+        mat.emissiveIntensity = 0.74;
         const baseCompile = mat.onBeforeCompile;
         mat.onBeforeCompile = (shader, renderer) => {
           baseCompile(shader, renderer);
@@ -3011,9 +3011,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               {
                 float bHam = 0.5 + 0.5 * sin( vRampBronzeWPos.y * 64.0 + vRampBronzeWPos.z * 49.0 )
                                  * cos( vRampBronzeWPos.x * 57.0 - vRampBronzeWPos.y * 41.0 );
-                // Richer dark antique patina on the underside of the flared cup collar
-                float bUnder = 1.0 - smoothstep( -0.68, -0.10, vRampBronzeWN.y );
-                diffuseColor.rgb *= ( 0.84 + 0.24 * bHam ) * mix( 1.0, 0.56, bUnder );
+                // Deep dark hammered antique-bronze body & richer aged patina on the underside of the flared cup collar
+                float bUnder = 1.0 - smoothstep( -0.68, -0.05, vRampBronzeWN.y );
+                diffuseColor.rgb *= vec3( 0.54, 0.42, 0.28 ) * ( 0.80 + 0.36 * bHam ) * mix( 1.0, 0.46, bUnder );
               }`,
             )
             .replace(
@@ -3023,16 +3023,16 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 vec3 bN = normalize( vNormal );
                 vec3 bV = normalize( vViewPosition );
                 float bUp = clamp( vRampBronzeWN.y * 0.5 + 0.5, 0.0, 1.0 );
-                float bFres = pow( 1.0 - clamp( abs( dot( bN, bV ) ), 0.0, 1.0 ), 2.4 );
-                float bHam = 0.82 + 0.18 * sin( vRampBronzeWPos.y * 68.0 + vRampBronzeWPos.z * 51.0 );
+                float bFres = pow( 1.0 - clamp( abs( dot( bN, bV ) ), 0.0, 1.0 ), 2.2 );
+                float bHam = 0.80 + 0.20 * sin( vRampBronzeWPos.y * 68.0 + vRampBronzeWPos.z * 51.0 );
                 float bLive = clamp( ( uRampA.y + uRampA.z + uRampB.x ) * 0.42, 0.0, 1.15 );
-                // Tight metallic firelight glint along the upper flared bowl rim & grazing bronze bevels
-                float bLip = smoothstep( 0.54, 0.92, bUp ) * 0.92 + bFres * smoothstep( 0.28, 0.78, bUp ) * 0.78;
-                totalEmissiveRadiance *= vec3( 1.10, 0.76, 0.34 ) * ( bLip * bHam * bLive );
+                // Crisp molten-gold metallic firelight glint hugging the upper flared bronze rim & grazing bevels
+                float bLip = smoothstep( 0.60, 0.94, bUp ) * 1.12 + bFres * smoothstep( 0.34, 0.82, bUp ) * 0.92;
+                totalEmissiveRadiance *= vec3( 1.16, 0.74, 0.28 ) * ( bLip * bHam * bLive );
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.bronze.v3';
+        mat.customProgramCacheKey = () => 'ramp.baked.bronze.v4';
       }
       if (name === 'ramp_iron') {
         // Cycles baked near-zero lightmap texels under the torch cups; keep the vertical forged-iron shaft
