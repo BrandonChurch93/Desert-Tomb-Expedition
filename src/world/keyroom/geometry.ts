@@ -634,7 +634,7 @@ export function buildKeyroomGeometry(
       // Dusty buff limestone top face: pale warm dusty sandstone framing the dark bronze key (S07)
       const rimBand = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.20) / 0.17));
       const rightBias = 0.55 + 0.45 * rightGrad;
-      const topLift = topFace * (0.14 + rimBand * 0.14 * rightBias);
+      const topLift = topFace * (0.24 + rimBand * 0.16 * rightBias);
       // Patchy chalky limestone dust pockets & brighter spall chips gathered along the top rim
       const dustWave = 0.5 + 0.5 * Math.sin(px * 15.7 + pz * 19.3) * Math.cos(px * 11.2 - pz * 13.8);
       const isChip = py > 1.0015;
@@ -649,11 +649,11 @@ export function buildKeyroomGeometry(
             * (1.0 - footAO),
         ),
       );
-      // Unify warm umber-sandstone vertical sides with pale dusty buff top (matching S07)
+      // Pale weathered desert buff-limestone matching S07 (neutral dusty tan sides, chalky buff top framing the dark bronze key)
       const sideWarmth = 1 - topFace;
-      pCol[i * 3] = shade * (0.94 + sideWarmth * 0.14 + rightFaceBoost * 0.16 + rimDust * 0.06);
-      pCol[i * 3 + 1] = shade * (0.90 + sideWarmth * 0.01 + rightFaceBoost * 0.08 + rimDust * 0.08);
-      pCol[i * 3 + 2] = shade * (0.76 - sideWarmth * 0.14 - rightFaceBoost * 0.06 + topFace * 0.14 + rimDust * 0.10);
+      pCol[i * 3] = shade * (0.96 + sideWarmth * 0.03 + rightFaceBoost * 0.08 + rimDust * 0.05);
+      pCol[i * 3 + 1] = shade * (0.94 - sideWarmth * 0.01 + rightFaceBoost * 0.06 + rimDust * 0.06);
+      pCol[i * 3 + 2] = shade * (0.86 - sideWarmth * 0.06 - rightFaceBoost * 0.02 + topFace * 0.08 + rimDust * 0.08);
     }
     pedStoneGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
   }
