@@ -513,11 +513,21 @@ export function buildPillarsGeometry(
     { geometry: new THREE.BoxGeometry(6.16, 0.26, 0.38), matrix: makeTransform(0.0, 2.54, -52.64, -0.46, 0, 0) },
   ];
   const farSurroundGeom = mergeGeometryParts(farSurroundParts);
-  // Scale UVs so the shared floor sandstone repeat (tiled for a 25 m floor) reads as monumental ashlar blocks on the pylon piers
+  // World-space proportional UVs so the shared floor sandstone repeat (6x15 tiles of 4x4 blocks = 24x60)
+  // reads as monumental ~0.85m x 0.70m dressed sandstone ashlar courses across piers, lintel, and cornice
+  const surroundPos = farSurroundGeom.getAttribute('position');
+  const surroundNor = farSurroundGeom.getAttribute('normal');
   const surroundUv = farSurroundGeom.getAttribute('uv');
-  if (surroundUv) {
+  if (surroundPos && surroundNor && surroundUv) {
     for (let i = 0; i < surroundUv.count; i++) {
-      surroundUv.setXY(i, surroundUv.getX(i) * 0.25, surroundUv.getY(i) * 0.25);
+      const wx = surroundPos.getX(i);
+      const wy = surroundPos.getY(i);
+      const wz = surroundPos.getZ(i);
+      const nx = Math.abs(surroundNor.getX(i));
+      const ny = Math.abs(surroundNor.getY(i));
+      const uWorld = nx > 0.5 ? wz : wx;
+      const vWorld = ny > 0.5 ? wz : wy;
+      surroundUv.setXY(i, (uWorld + 12.0) / 20.5, (vWorld + 8.0) / 42.0);
     }
     surroundUv.needsUpdate = true;
   }

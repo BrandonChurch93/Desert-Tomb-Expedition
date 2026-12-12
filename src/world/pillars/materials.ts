@@ -205,9 +205,9 @@ float pillarsWallSootPlume(vec3 wp) {
     map: atlas.sandstoneFloor.map,
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.065,
-    color: 0xf5e2bc,
-    roughness: 0.72,
+    bumpScale: 0.08,
+    color: 0xd8c19c,
+    roughness: 0.78,
     metalness: 0.04,
     emissive: new THREE.Color(0xffdea0),
     emissiveMap: atlas.sandstoneFloor.map,
@@ -266,7 +266,7 @@ float pillarsWallSootPlume(vec3 wp) {
       vec3 sealDelta = vFarDoorWorldPos - vec3(0.0, -1.65, -52.85);
       float sealDist = length(sealDelta * vec3(0.82, 0.68, 1.0));
       float sealHalo = exp(-sealDist * 0.72) * 1.45;
-      float pylonFill = exp(-sealDist * 0.21) * 0.60;
+      float pylonFill = exp(-sealDist * 0.22) * 0.42;
       // Modulate bounce by jamb recess AO & warm firelit bevel catch so the portal frame reads with sculpted depth
       float baseGround = smoothstep(-3.55, -2.95, vFarDoorWorldPos.y);
       totalEmissiveRadiance *= (sealHalo + pylonFill) * (0.62 + 0.38 * baseGround) * portalAo * (1.0 + bevelCatch * 0.62);
