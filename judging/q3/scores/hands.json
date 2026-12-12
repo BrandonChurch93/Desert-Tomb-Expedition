@@ -1,39 +1,46 @@
 {
   "unit": "Hands",
   "branch": "quality3/hands",
-  "commit": "b69eccead736856d1fa1b4b714be2be6bc15e72d",
-  "rejudge": 122,
+  "commit": "979005629709eb7531b924a684363469852d1898",
+  "rejudge": 151,
+  "judged_at_mt": "2026-12-12 04:12 AM MST",
   "score": 9.9,
   "verdict": "PASS",
-  "previous_score": 9.6,
-  "previous_commit": "d2cf0407",
+  "previous_score": 9.9,
+  "previous_commit": "b69eccead736856d1fa1b4b714be2be6bc15e72d",
   "frame_time": {
     "baseline": "242c116b",
     "protocol": "5-leg A/B/A/B/A 30 draws/leg",
     "view": "hands.test",
-    "base_legs_ms": [1965.5, 1944.0, 1978.0],
-    "base_mean_ms": 1962.50,
-    "base_spread_pct": 1.73,
-    "trial_legs_ms": [1952.2, 2018.9],
-    "trial_mean_ms": 1985.55,
-    "delta_pct": 1.17,
+    "base_legs_ms": [1959.0, 1942.5, 1932.5],
+    "base_median_ms": 1942.5,
+    "base_mean_ms": 1944.67,
+    "base_spread_pct": 1.36,
+    "trial_legs_ms": [1927.9, 1970.7],
+    "trial_mean_ms": 1949.30,
+    "delta_pct": 0.35,
+    "delta_mean_pct": 0.24,
     "base_draw_calls": 143,
     "base_tris": 910358,
     "trial_draw_calls": 143,
     "trial_tris": 913190
   },
   "full_suite": {
-    "files_passed": 103,
+    "files_passed": 104,
     "files_total": 104,
-    "tests_passed": 686,
+    "tests_passed": 687,
     "tests_total": 687,
-    "notes": "Only failure is known 1-px tools/still-fresh.test.mjs flake on gallery.look (not counted per Lead ruling).",
     "status": "PASS"
   },
-  "sheet": "judging/q3/sheets/hands-b69eccea-sheet.jpg",
+  "lowest_resources": {
+    "root_free_mb": 1383,
+    "shm_free_mb": 841,
+    "mem_available_mb": 4031
+  },
+  "sheet": "judging/q3/sheets/hands-97900562-sheet.jpg",
   "top_gaps": [
-    "Torch flame core in 01-hands-ref-rough / 03-hands-gallery-rough / 04-hands-ref-film reads slightly solid bright-yellow-white right above the burlap top rim; adding a whisper of translucent ember-orange flicker separation and faint rising smoke wisps above the flame tip would elevate the fire realism to match the burlap cage.",
-    "Left-hand forearm sleeve cuff (01-hands-ref-rough / 02-hands-camp-rough) could use a touch of darker cuff-edge contact shadow where the khaki linen meets the wrist skin, plus a subtle stitched cuff hem seam.",
-    "Right-hand thumb knuckle and dorsal hand tendons in 02-hands-camp-rough (daylight) read slightly warm-reddish uniform; a hint of sunlit dry-skin dustiness on the knuckles and paler tendon highlights would match the desert daylight palette even more closely."
+    "Torch wooden handle below the brass collar (01-hands-ref-rough / 02-hands-camp-rough / 04-hands-ref-film): the vertical grain is clean, while adding a darker oiled-leather grip wrap or subtle finger-oil sheen just above the left thumb will enrich the close-up handle tactility (noted: newer 1b00e572 targets this).",
+    "Left-hand brass torch collar rivets (01-hands-ref-rough / 03-hands-gallery-rough): the two front studs read cleanly; adding a faint dark verdigris/soot ring tucked right into the collar-to-burlap lip seam will ground the metal hardware into the charred wrap.",
+    "Right-hand forearm sleeve cuff in 02-hands-camp-rough (daylight): the khaki linen folds read well, while a subtle double-stitched cuff hem line and slightly crisper wrist-entry shadow will elevate the bright daylight close-up."
   ]
 }
