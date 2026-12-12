@@ -402,9 +402,11 @@ float pillarsWallSootPlume(vec3 wp) {
       .replace('#include <map_fragment>', `
         #include <map_fragment>
         float bzFacing = clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0);
-        float bzPatina = smoothstep(0.10, 0.72, bzFacing) * 0.68;
+        float bzBezelZone = smoothstep(-2.58, -2.28, vBronzeWorldPos.y);
+        float bzPatina = smoothstep(0.10, 0.72, bzFacing) * 0.68 * (1.0 - 0.38 * bzBezelZone * (1.0 - bzFacing));
         vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.54, 0.96, 0.78), vec3(0.24, 0.42, 0.34), 0.56);
         diffuseColor.rgb = mix(diffuseColor.rgb, bzVerdigris, bzPatina);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.38, 1.06, 0.62), bzBezelZone * (1.0 - bzFacing) * 0.62);
         float bzFootAo = mix(0.46, 1.0, smoothstep(-3.50, -3.28, vBronzeWorldPos.y));
         diffuseColor.rgb *= bzFootAo;
       `)
@@ -416,11 +418,12 @@ float pillarsWallSootPlume(vec3 wp) {
         float bzHairline = pow(bzRim, 3.0);
         float bzBurnish = clamp(1.25 - roughnessFactor * 1.45, 0.0, 1.0);
         float bzFootRimFade = smoothstep(-3.48, -3.22, vBronzeWorldPos.y);
-        vec3 bzRimTint = mix(vec3(1.0), vec3(1.24, 0.98, 0.58), smoothstep(0.45, 0.92, bzRim));
-        totalEmissiveRadiance *= bzFootRimFade * bzRimTint * (bzRim2 * (0.24 + 1.05 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.45);
+        float bzBezelEm = smoothstep(-2.58, -2.28, vBronzeWorldPos.y);
+        vec3 bzRimTint = mix(vec3(1.0), mix(vec3(1.24, 0.98, 0.58), vec3(1.42, 0.96, 0.44), bzBezelEm), smoothstep(0.42, 0.90, bzRim));
+        totalEmissiveRadiance *= bzFootRimFade * (1.0 + 0.55 * bzBezelEm) * bzRimTint * (bzRim2 * (0.24 + 1.05 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.45);
       `);
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v6';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v7';
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
