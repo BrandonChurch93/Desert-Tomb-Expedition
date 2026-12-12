@@ -2007,15 +2007,44 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
     const underKiltAO = vy > -0.10 && vy < 0.34 && vz > 1.05 && ny < -0.15 ? 0.76 : 1.0;
     const downwardAO = 0.80 + 0.20 * Math.max(0, Math.min(1, ny * 0.5 + 0.5));
 
-    // Carved weathered sandstone strata & mineral pitting (breaks up uniform pale smooth tone)
+    // Carved weathered sandstone strata, mineral pitting & vertical chisel striations down forearms and knees
     const strata = 0.90 + 0.10 * Math.sin(vy * 9.2 + vx * 1.8) * Math.cos(vz * 4.5 - vy * 3.1);
     const pit = 0.92 + 0.08 * Math.sin(vx * 19.3 + vy * 17.7) * Math.cos(vz * 21.1 - vx * 13.4);
+    const forearmMask = vy > 0.20 && vy < 0.72 && dxCenter > 0.22 ? 1.0 : 0.0;
+    const kneeShinMask = vy > -0.62 && vy < 0.26 && vz > 1.15 ? 1.0 : 0.0;
+    const verticalChisel =
+      1.0 +
+      (Math.sin(vx * 68.0 + vz * 18.0) * 0.65 + Math.sin(vx * 124.0 - vy * 11.0) * 0.35) *
+        (0.085 * forearmMask + 0.095 * kneeShinMask);
+    // Sculpted patella kneecap catchlight + under-knee shadow crease + forearm top ridge
+    const patellaLit =
+      kneeShinMask *
+      Math.max(0, 1.0 - Math.abs(vy - 0.09) * 12.0) *
+      Math.max(0, Math.min(1, (vz - 1.38) * 6.0)) *
+      0.16;
+    const underKneeAO =
+      kneeShinMask *
+      Math.max(0, 1.0 - Math.abs(vy + 0.04) * 16.0) *
+      Math.max(0, Math.min(1, (vz - 1.32) * 5.0)) *
+      0.18;
+    const forearmRidgeLit = forearmMask * Math.max(0, ny - 0.25) * 0.14;
     // Warm sand-dusting near the sand-buried shins + slightly darker stone face toward sides
     const sideShade = 0.86 + 0.14 * Math.max(0, nz * 0.65 + 0.35);
     const frontLit = 0.96 + 0.04 * Math.max(0, -nx * (vx < 0 ? -1 : 1));
     const sandBase = vy < -0.45 ? Math.max(0, Math.min(1, (-vy - 0.45) / 0.55)) : 0;
 
-    const shade = betweenLegsAO * behindKneeAO * underKiltAO * downwardAO * strata * pit * sideShade * frontLit;
+    const shade =
+      betweenLegsAO *
+      behindKneeAO *
+      underKiltAO *
+      downwardAO *
+      strata *
+      pit *
+      verticalChisel *
+      (1.0 - underKneeAO) *
+      (1.0 + patellaLit + forearmRidgeLit) *
+      sideShade *
+      frontLit;
     // Neutral weathered sandstone multiplier blending seamlessly with front_colossi_hero upper torso
     // while keeping deep recessed crevice AO between legs, under kilt, and behind knees
     const bicepJoin = vy > 0.62 ? Math.max(0, Math.min(1, (vy - 0.62) / 0.20)) : 0;

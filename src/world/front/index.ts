@@ -300,6 +300,67 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       r = Math.min(1.42, shade * (1.0 + faceAO * 0.06));
                       g = Math.min(1.38, shade);
                       b = Math.min(1.32, shade * (1.0 - faceAO * 0.08));
+                    } else if (vy >= 0.56 && vy <= 1.44 && vz > 0.74 && colDistX < 0.64) {
+                      // Sculpted monumental Egyptian torso, collarbone, pectoral plates, deltoid separation,
+                      // and weathered vertical chisel striations down the upper arms (zero fragment shader cost)
+                      const frontMask = clamp01((vz - 0.76) * 5.0);
+                      const torsoMask = clamp01((0.40 - colDistX) * 8.0) * frontMask;
+                      // Clavicle / collarbone shelf catchlight + suprasternal & sub-clavicle hollow AO
+                      const clavicleLit =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.335) * 28.0) *
+                        clamp01((colDistX - 0.06) * 14.0) *
+                        clamp01((0.42 - colDistX) * 12.0) *
+                        0.26;
+                      const clavicleHollowAO =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.295) * 26.0) *
+                        clamp01((0.36 - colDistX) * 9.0) *
+                        0.24;
+                      // Broad carved pectoral chest planes: bright upper shelf, vertical sternum furrow, crisp lower crease
+                      const pecLit =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.135) * 14.0) *
+                        clamp01((colDistX - 0.055) * 16.0) *
+                        clamp01((0.32 - colDistX) * 12.0) *
+                        0.24;
+                      const sternumAO =
+                        Math.max(0, 1.0 - colDistX * 19.0) *
+                        clamp01((vy - 0.88) * 10.0) *
+                        clamp01((1.22 - vy) * 12.0) *
+                        0.32;
+                      const underPecAO =
+                        Math.max(0, 1.0 - Math.abs(vy - 0.985) * 22.0) *
+                        clamp01((colDistX - 0.03) * 16.0) *
+                        clamp01((0.35 - colDistX) * 10.0) *
+                        0.34;
+                      // Subtle linea alba & carved ribcage horizontal relief below pectorals
+                      const abdomenCreaseAO =
+                        Math.max(0, 1.0 - colDistX * 18.0) *
+                        clamp01((vy - 0.62) * 8.0) *
+                        clamp01((0.94 - vy) * 12.0) *
+                        0.20;
+                      // Anterior deltoid / shoulder-cap separation furrow + rounded shoulder highlight
+                      const deltoidFurrowAO =
+                        Math.max(0, 1.0 - Math.abs(colDistX - 0.375) * 17.0) *
+                        clamp01((vy - 1.02) * 10.0) *
+                        clamp01((1.36 - vy) * 12.0) *
+                        frontMask *
+                        0.34;
+                      const shoulderCapLit =
+                        Math.max(0, 1.0 - Math.abs(colDistX - 0.475) * 12.0) *
+                        Math.max(0, 1.0 - Math.abs(vy - 1.26) * 10.0) *
+                        frontMask *
+                        0.24;
+                      // Weathered vertical chisel striations down the carved sandstone arms & torso sides
+                      const armMask = clamp01((colDistX - 0.36) * 10.0) * clamp01((1.22 - vy) * 6.0);
+                      const chiselVert =
+                        (Math.sin(vx * 64.0 + vz * 22.0) * 0.6 + Math.sin(vx * 118.0 - vy * 9.0) * 0.4) *
+                        (0.055 * torsoMask + 0.095 * armMask);
+                      const bodyAO =
+                        (clavicleHollowAO + sternumAO + underPecAO + abdomenCreaseAO) * torsoMask + deltoidFurrowAO;
+                      const bodyLit = (clavicleLit + pecLit) * torsoMask + shoulderCapLit;
+                      const bodyShade = Math.max(0.46, 1.0 - bodyAO) * (1.0 + bodyLit) + chiselVert;
+                      r = Math.min(1.36, bodyShade * (1.0 + bodyAO * 0.05));
+                      g = Math.min(1.32, bodyShade);
+                      b = Math.min(1.26, bodyShade * (1.0 - bodyAO * 0.07));
                     }
                     colColors[i * 3] = r;
                     colColors[i * 3 + 1] = g;
