@@ -552,20 +552,20 @@ export function createPillarsTextureAtlas(
     const n = fbmTiled(seed, hBronze, u, v, 8);
     const fine = fbmTiled(seed, hBronze ^ 0x51a3, u * 3.0, v * 3.0, 5);
     const pits = fbmTiled(seed, hBronze ^ 0x9b4d, u * 6.0, v * 6.0, 4);
-    // Rich oxidized verdigris patina across recessed surfaces & vertical streaks, leaving rubbed bronze on crests
-    const patRaw = Math.max(0, Math.min(1, (n - 0.32) / 0.34));
-    const patina = patRaw * patRaw * (3 - 2 * patRaw) * 0.86;
-    const chalk = Math.max(0, Math.min(1, (n - 0.56) / 0.28)) * 0.48;
+    // Authentic aged temple bronze with muted olive-verdigris patina in recesses and warm burnished crests
+    const patRaw = Math.max(0, Math.min(1, (n - 0.36) / 0.36));
+    const patina = patRaw * patRaw * (3 - 2 * patRaw) * 0.58;
+    const chalk = Math.max(0, Math.min(1, (n - 0.58) / 0.30)) * 0.36;
     // Deep dark-bronze tarnish in hammered pits and streaks
     const tarnish = Math.max(0, Math.min(1, (0.44 - fine) * 2.2)) * 0.42;
     const pitDark = pits < 0.28 ? (0.28 - pits) * 1.1 : 0;
-    // Warm burnished antique bronze (#a88048 -> #4e3a22) blended with oxidized verdigris-green (#3aba9e -> chalky #60dac4)
+    // Warm burnished antique bronze (#a88048 -> #4e3a22) blended with aged olive-verdigris (#4e8c72 -> dusty #78a890)
     const bronzeR = 168 * (1 - tarnish) + 78 * tarnish;
     const bronzeG = 128 * (1 - tarnish) + 58 * tarnish;
     const bronzeB = 72 * (1 - tarnish) + 34 * tarnish;
-    const verdR = 58 * (1 - chalk) + 96 * chalk;
-    const verdG = 186 * (1 - chalk) + 218 * chalk;
-    const verdB = 162 * (1 - chalk) + 196 * chalk;
+    const verdR = 78 * (1 - chalk) + 116 * chalk;
+    const verdG = 138 * (1 - chalk) + 166 * chalk;
+    const verdB = 108 * (1 - chalk) + 136 * chalk;
     const shade = 0.92 + fine * 0.16 - pitDark * 0.24;
     out[0] = (bronzeR * (1 - patina) + verdR * patina) * shade;
     out[1] = (bronzeG * (1 - patina) + verdG * patina) * shade;

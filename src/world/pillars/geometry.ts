@@ -1047,6 +1047,29 @@ export function buildPillarsGeometry(
       geometry: new THREE.CylinderGeometry(0.28, 0.28, 0.03, cfg.mirrorRadialSegments),
       matrix: makeTransform(0, 0.46, -0.015, Math.PI / 2, 0, 0, 0.92, 1.0, 1.36),
     },
+    // Recessed forged-bronze back molding ring (visible on return walk)
+    {
+      geometry: new THREE.TorusGeometry(0.235, 0.018, 6, 16),
+      matrix: makeTransform(0, 0.46, -0.028, 0, 0, 0, 0.92, 1.36, 1.0),
+    },
+    // Structural cross-bracing ribs tying the mirror back into the forked yoke pivot pins
+    {
+      geometry: new THREE.BoxGeometry(0.52, 0.034, 0.024),
+      matrix: makeTransform(0, 0.46, -0.032),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.034, 0.72, 0.024),
+      matrix: makeTransform(0, 0.46, -0.032),
+    },
+    // Raised central Egyptian solar medallion boss & domed stud on the mirror back
+    {
+      geometry: new THREE.CylinderGeometry(0.082, 0.112, 0.026, 12),
+      matrix: makeTransform(0, 0.46, -0.036, Math.PI / 2, 0, 0),
+    },
+    {
+      geometry: new THREE.SphereGeometry(0.064, 10, 6),
+      matrix: makeTransform(0, 0.46, -0.044, 0, 0, 0, 1.0, 1.0, 0.55),
+    },
   ];
   const bezelGeom = mergeGeometryParts(bezelParts);
   disposables.push(bezelGeom);
