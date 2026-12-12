@@ -210,8 +210,8 @@ export const RAMP_DAY_SHAFT = {
   source: [1.82, 3.38, -5.65] as readonly [number, number, number],
   target: [-0.05, -0.96, -7.85] as readonly [number, number, number],
   sheets: 3,
-  opacity: 0.155,
-  color: 0xffd68e,
+  opacity: 0.142,
+  color: 0xffefd6,
 } as const;
 
 /** How bright a shaft's sheet is at (u across, v along, both 0..1): silky, broad crepuscular Tyndall shafts suspended in warm dusty air, gone at both ends. */
@@ -261,10 +261,10 @@ function createRampDayShafts(): {
   const data = new Uint8Array(nw * nh * 4);
   for (let y = 0; y < nh; y++) {
     const vf = y / (nh - 1);
-    // Warm desert-daylight ivory-gold near the skylight (vf=0) -> soft sunlit sandstone dust near floor (vf=1)
+    // Creamy desert-daylight ivory near the skylight (vf=0) -> warm dusty parchment toward floor (vf=1)
     const rTint = 1.0;
-    const gTint = 0.96 - 0.05 * vf;
-    const bTint = 0.86 - 0.12 * vf;
+    const gTint = 0.96 - 0.03 * vf;
+    const bTint = 0.91 - 0.07 * vf;
     for (let x = 0; x < nw; x++) {
       const uf = x / (nw - 1);
       const p = rampShaftProfile(uf, vf);
@@ -292,8 +292,8 @@ function createRampDayShafts(): {
     side.set(1, 0, 0).applyAxisAngle(axis, t * 0.10).normalize();
     const a = src.clone().addScaledVector(side, t * 0.02);
     const b = tgt.clone().addScaledVector(side, t * 0.05);
-    const wa = 0.32;
-    const wb = 0.88;
+    const wa = 0.40;
+    const wb = 1.08;
     const base = positions.length / 3;
     for (const [p, w, v] of [
       [a, -wa, 0],
@@ -312,7 +312,7 @@ function createRampDayShafts(): {
   geometry.setIndex(indices);
   const material = new THREE.MeshBasicMaterial({
     map: texture,
-    color: 0xffe0a8,
+    color: 0xffefd6,
     transparent: true,
     opacity: RAMP_DAY_SHAFT.opacity,
     blending: THREE.AdditiveBlending,
