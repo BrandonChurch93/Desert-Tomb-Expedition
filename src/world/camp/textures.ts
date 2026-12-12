@@ -1008,16 +1008,16 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const s3 = tiledNoise2D(seed, hStraw ^ 0x6f29, u * 0.95, v * 7, 16);
       const s4 = tiledNoise2D(seed, hStraw ^ 0x9c41, (u - v) * 3.8, (u + v) * 0.9, 16);
       const blade = Math.max(Math.max(s1, s2), Math.max(s3, s4));
-      const shadowGap = Math.pow(blade, 2.3);
-      const shade = 0.14 + shadowGap * 1.02;
+      const shadowGap = Math.pow(blade, 2.45);
+      const shade = 0.10 + shadowGap * 1.12;
 
-      out[0] = Math.min(255, 240 * shade);
-      out[1] = Math.min(255, 188 * shade);
-      out[2] = Math.min(255, 80 * shade);
+      out[0] = Math.min(255, 250 * shade);
+      out[1] = Math.min(242, 210 * shade);
+      out[2] = Math.min(168, 114 * shade);
 
       return {
-        roughness: 0.88 + (1 - blade) * 0.10,
-        height: Math.max(0.03, Math.min(0.98, 0.06 + shadowGap * 0.92)),
+        roughness: 0.84 + (1 - blade) * 0.13,
+        height: Math.max(0.03, Math.min(0.98, 0.05 + shadowGap * 0.93)),
       };
     },
     4.2,
