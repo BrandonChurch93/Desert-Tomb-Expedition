@@ -329,20 +329,24 @@ void main() {`,
             leatherSpec * 0.16 * vec3(1.36, 0.80, 0.36)
           );
         }
+        // Q3 Trial 45: warm weathered walnut-chestnut wood shaft with organic fiber grooves, recessed leather-edge AO, and wavy soot charring under the brass collar (DS T1)
         if (woodMask > 0.001) {
           float shaftAngle = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
-          float grainWarp = sin(vTorchSelfLocalPos.y * 42.0 + shaftAngle * 4.0) * 1.4;
-          float g1 = 0.5 + 0.5 * sin(shaftAngle * 13.0 + grainWarp);
-          float g2 = 0.5 + 0.5 * sin(shaftAngle * 31.0 - vTorchSelfLocalPos.y * 24.0 + grainWarp * 0.7);
-          float g3 = 0.5 + 0.5 * sin(shaftAngle * 67.0 + vTorchSelfLocalPos.y * 15.0);
-          float woodGrain = mix(0.76, 1.22, g1 * 0.45 + g2 * 0.35 + g3 * 0.20);
-          float charNearCollar = mix(1.0, 0.34, smoothstep(0.082, 0.120, vTorchSelfLocalPos.y));
+          float grainWarp = sin(vTorchSelfLocalPos.y * 36.0 + shaftAngle * 3.0) * 1.15
+                          + sin(vTorchSelfLocalPos.y * 85.0 - shaftAngle * 5.0) * 0.45;
+          float f1 = 0.5 + 0.5 * sin(shaftAngle * 11.0 + grainWarp);
+          float f2 = 0.5 + 0.5 * sin(shaftAngle * 29.0 - vTorchSelfLocalPos.y * 19.0 + grainWarp * 0.8);
+          float crack = pow(0.5 + 0.5 * sin(shaftAngle * 19.0 + vTorchSelfLocalPos.y * 11.0 + grainWarp * 1.3), 5.0);
+          float woodGrain = mix(0.68, 1.24, f1 * 0.52 + f2 * 0.48) * (1.0 - crack * 0.48);
+          float charEdge = 0.094 + 0.007 * sin(shaftAngle * 5.0 + 1.2) + 0.004 * sin(shaftAngle * 11.0);
+          float charNearCollar = mix(1.0, 0.24, smoothstep(charEdge - 0.014, 0.122, vTorchSelfLocalPos.y));
+          float leatherEdgeAO = mix(0.62, 1.0, smoothstep(0.039, 0.049, vTorchSelfLocalPos.y));
           float ndhW = max(0.0, dot(nView, hFlame));
           float ndhW4 = ndhW * ndhW; ndhW4 *= ndhW4;
-          float woodSpec = ndhW4 * ndhW4 * ndhW4 * ndhW4 * ndhW4;
-          outgoingLight += woodMask * charNearCollar * woodGrain * (
-            baseAlb * camShade * 1.95 * vec3(1.18, 0.78, 0.42) +
-            woodSpec * 0.09 * vec3(1.15, 0.74, 0.36)
+          float woodSpec = ndhW4 * ndhW4 * ndhW4 * ndhW4;
+          outgoingLight += woodMask * charNearCollar * leatherEdgeAO * woodGrain * (
+            (baseAlb * 2.45 + vec3(0.0055, 0.0022, 0.0006)) * camShade * vec3(1.30, 0.68, 0.26) +
+            woodSpec * 0.12 * vec3(1.32, 0.78, 0.34)
           );
         }
       }
