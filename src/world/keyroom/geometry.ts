@@ -1356,10 +1356,23 @@ export function buildKeyroomGeometry(
     const [nx, , nz] = t.wallNormal;
     const yaw = Math.atan2(nx, nz);
 
-    // Wall mounting plate + projecting square iron ring bracket
+    // Wall mounting plate, forged rear seat flange, mounting bolt studs, and projecting iron ring bracket
+    bracketParts.push({
+      geometry: new THREE.BoxGeometry(0.11, 0.30, 0.014),
+      matrix: makeTransform(bx - nx * 0.106, by, bz - nz * 0.106, 0, yaw, 0),
+    });
     bracketParts.push({
       geometry: new THREE.BoxGeometry(0.08, 0.26, 0.03),
       matrix: makeTransform(bx - nx * 0.09, by, bz - nz * 0.09, 0, yaw, 0),
+    });
+    // Forged square iron mounting bolts top & bottom of backplate
+    bracketParts.push({
+      geometry: new THREE.BoxGeometry(0.022, 0.022, 0.018),
+      matrix: makeTransform(bx - nx * 0.072, by + 0.098, bz - nz * 0.072, 0, yaw, 0),
+    });
+    bracketParts.push({
+      geometry: new THREE.BoxGeometry(0.022, 0.022, 0.018),
+      matrix: makeTransform(bx - nx * 0.072, by - 0.102, bz - nz * 0.072, 0, yaw, 0),
     });
     bracketParts.push({
       geometry: new THREE.BoxGeometry(0.09, 0.03, 0.14),
@@ -1409,12 +1422,12 @@ export function buildKeyroomGeometry(
     flameOuterMeshes.push(outerMesh);
   }
 
-  // Rising charcoal soot plumes directly on the sandstone masonry above each wall torch bracket
+  // Rising charcoal soot plumes + tight bracket-to-wall contact shadows on sandstone masonry (single merged mesh)
   const sootParts: GeometryPart[] = [];
   for (let i = 0; i < KEYROOM_TORCHES.length; i++) {
     const t = KEYROOM_TORCHES[i];
     const [nx, , nz] = t.wallNormal;
-    // Project flame centre onto the chamber wall surface (offset 0.008 m into the room)
+    // Project flame & bracket centres onto the chamber wall surface (offset 0.006..0.008 m into the room)
     const wallX = nx !== 0 ? (nx < 0 ? KEYROOM_BOUNDS.max[0] - 0.008 : KEYROOM_BOUNDS.min[0] + 0.008) : t.flamePos[0];
     const wallZ = nz !== 0 ? (nz > 0 ? KEYROOM_BOUNDS.min[2] + 0.008 : KEYROOM_BOUNDS.max[2] - 0.008) : t.flamePos[2];
     const rotY = Math.atan2(nx, nz);
@@ -1422,7 +1435,19 @@ export function buildKeyroomGeometry(
       geometry: new THREE.PlaneGeometry(0.92, 1.32),
       matrix: makeTransform(wallX, t.flamePos[1] + 0.44, wallZ, 0, rotY, 0),
     });
+    // Tight downward-feathered wall-contact shadow directly behind each iron torch mounting plate
+    const bWallX = nx !== 0 ? (nx < 0 ? KEYROOM_BOUNDS.max[0] - 0.006 : KEYROOM_BOUNDS.min[0] + 0.006) : t.bracketPos[0];
+    const bWallZ = nz !== 0 ? (nz > 0 ? KEYROOM_BOUNDS.min[2] + 0.006 : KEYROOM_BOUNDS.max[2] - 0.006) : t.bracketPos[2];
+    sootParts.push({
+      geometry: new THREE.PlaneGeometry(0.42, 0.68),
+      matrix: makeTransform(bWallX, t.bracketPos[1] - 0.14, bWallZ, 0, rotY, Math.PI),
+    });
   }
+  // Tight wall-contact shadow behind the right-wall iron torch holder bracket (visible in reverse view)
+  sootParts.push({
+    geometry: new THREE.PlaneGeometry(0.36, 0.56),
+    matrix: makeTransform(KEYROOM_BOUNDS.max[0] - 0.006, -2.18, -67.05, 0, -Math.PI * 0.5, Math.PI),
+  });
   registerMesh(
     'keyroom_torch_soot_plumes',
     mergeGeometryParts(sootParts),
