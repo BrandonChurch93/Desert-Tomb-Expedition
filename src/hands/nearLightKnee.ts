@@ -473,7 +473,21 @@ void main() {`,
         if (uIsHandRole > 0.5) {
           outgoingLight += baseAlb * rightSideMask * (torchSideFace * sqrt(torchSideFace)) * 0.22 * vec3(1.42, 0.54, 0.08);
         } else {
-          outgoingLight += rightSideMask * (torchSideFace * sqrt(torchSideFace)) * (baseAlb * 0.09 + 0.035 * metalnessFactor) * vec3(1.46, 0.56, 0.08);
+          // Q3 Trial 67: crisp narrow steel-bevel torchlight glint along hammered high spots & scraped gooseneck edges (preserving forge-scale mottle, DS P1)
+          vec3 vPry = normalize(vViewPosition);
+          vec3 hPry = normalize(vPry + vec3(-0.84, 0.34, 0.42));
+          float ndhP = max(0.0, dot(nView, hPry));
+          float ndhP2 = ndhP * ndhP;
+          float ndhP4 = ndhP2 * ndhP2;
+          float ndhP16 = ndhP4 * ndhP4 * ndhP4 * ndhP4;
+          float ndhP32 = ndhP16 * ndhP16;
+          float metalRim = smoothstep(0.25, 0.75, metalnessFactor);
+          float steelLum = dot(baseAlb, vec3(0.299, 0.587, 0.114));
+          float scrapedBevel = 0.22 + 0.78 * smoothstep(0.03, 0.18, steelLum);
+          outgoingLight += rightSideMask * (
+            (torchSideFace * sqrt(torchSideFace)) * (baseAlb * 0.095 + 0.036 * metalRim) * vec3(1.46, 0.57, 0.09) +
+            ndhP32 * metalRim * scrapedBevel * (0.28 + 0.72 * baseAlb) * 0.095 * vec3(1.28, 1.08, 0.84)
+          );
         }
       }
       if (uIsHandRole > 0.5) {
