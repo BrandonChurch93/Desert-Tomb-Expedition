@@ -363,28 +363,49 @@ float bDeckNoise(vec2 p) {
   // World-space subtle collar/plinth crevice tarnish (zero procedural noise lookups, zero extra draw calls)
   hammeredGold.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBridgeGoldWorldPos;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBridgeGoldWorldPos;\nvarying vec3 vBridgeGoldWorldNormal;')
       .replace(
         '#include <worldpos_vertex>',
-        '#include <worldpos_vertex>\nvBridgeGoldWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+        '#include <worldpos_vertex>\nvBridgeGoldWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvBridgeGoldWorldNormal = normalize(mat3(modelMatrix) * objectNormal);',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBridgeGoldWorldPos;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBridgeGoldWorldPos;\nvarying vec3 vBridgeGoldWorldNormal;')
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-  // Subtle crevice tarnish near painted column collars, dusty plinth base & soft upper entablature shadow falloff,
+  // Sculpted antique hammered gold-leaf patina, cylindrical flank depth & collar-junction AO on flanking column shafts,
   // plus sculpted antique bronze-gold relief shading on the far gilded doorway surround & rayed sun disc (S06)
-  float bGoldUpperCollar = 1.0 - smoothstep(0.0, 0.42, abs(vBridgeGoldWorldPos.y - 0.15));
-  float bGoldLowerCollar = 1.0 - smoothstep(0.0, 0.38, abs(vBridgeGoldWorldPos.y + 1.85));
+  float bGoldUpperCollar = 1.0 - smoothstep(0.0, 0.24, abs(vBridgeGoldWorldPos.y + 0.475));
+  float bGoldLowerCollar = 1.0 - smoothstep(0.0, 0.24, abs(vBridgeGoldWorldPos.y + 1.875));
+  float bGoldPlinthJoint = 1.0 - smoothstep(0.0, 0.16, abs(vBridgeGoldWorldPos.y + 3.04));
   float bGoldBaseDust = 1.0 - smoothstep(-3.45, -2.95, vBridgeGoldWorldPos.y);
-  float bGoldIsPillar = smoothstep(1.35, 1.75, abs(vBridgeGoldWorldPos.x));
+  float bGoldIsPillar = smoothstep(1.13, 1.21, abs(vBridgeGoldWorldPos.x)) * smoothstep(-64.96, -64.86, vBridgeGoldWorldPos.z);
   float bGoldIsPortal = 1.0 - bGoldIsPillar;
   float bGoldUpperFade = smoothstep(0.95, 2.05, vBridgeGoldWorldPos.y) * bGoldIsPillar;
-  float bGoldCrevice = clamp((bGoldUpperCollar * 0.42 + bGoldLowerCollar * 0.36 + bGoldBaseDust * 0.50) * bGoldIsPillar, 0.0, 1.0);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.68, 0.52, 0.26), bGoldBaseDust * 0.16 * bGoldIsPillar);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.42, 0.20), bGoldUpperFade * 0.48);
-  diffuseColor.rgb *= (1.0 - bGoldCrevice * 0.24) * (1.0 - bGoldUpperFade * 0.58);
+  float bPillarAO = 0.0;
+  float bPillarPatina = 0.0;
+  if (bGoldIsPillar > 0.01) {
+    vec3 bGoldN = normalize(vBridgeGoldWorldNormal);
+    // Cylindrical edge darkening so the gilded column drums read round and sculptural (matching S06)
+    float bCylEdge = smoothstep(0.32, 0.94, abs(bGoldN.x));
+    // Hand-hammered gold-leaf mottling + vertical tarnish streaks + subtle foil-sheet seam lines
+    float bMottle1 = 0.5 + 0.5 * sin(vBridgeGoldWorldPos.x * 16.5 + vBridgeGoldWorldPos.y * 9.2 + vBridgeGoldWorldPos.z * 11.3);
+    float bMottle2 = 0.5 + 0.5 * cos(vBridgeGoldWorldPos.x * 29.0 - vBridgeGoldWorldPos.y * 17.5 + vBridgeGoldWorldPos.z * 21.0);
+    float bStreak = 0.5 + 0.5 * sin(vBridgeGoldWorldPos.x * 24.0 + vBridgeGoldWorldPos.z * 19.0 + sin(vBridgeGoldWorldPos.y * 4.5) * 1.4);
+    float bFoilSeam = 1.0 - smoothstep(0.0, 0.055, abs(fract((vBridgeGoldWorldPos.y + 3.5) * 2.85) - 0.5));
+    bPillarPatina = clamp((bMottle1 * 0.45 + bMottle2 * 0.30 + bStreak * 0.25) * (0.65 + 0.35 * bCylEdge), 0.0, 1.0) * bGoldIsPillar;
+    float bGoldCrevice = clamp(
+      (bGoldUpperCollar * 0.68 + bGoldLowerCollar * 0.62 + bGoldPlinthJoint * 0.48 + bGoldBaseDust * 0.52 + bFoilSeam * 0.22) * bGoldIsPillar,
+      0.0,
+      1.0
+    );
+    bPillarAO = clamp((bGoldCrevice * 0.65 + bCylEdge * 0.42 + bPillarPatina * 0.16) * bGoldIsPillar, 0.0, 0.78);
+    // Shift from pale uniform lemon-gold to deeper burnished Egyptian antique gold with bronze flank depth
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.36, 0.12), (bCylEdge * 0.34 + bPillarPatina * 0.22) * bGoldIsPillar);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.68, 0.52, 0.26), bGoldBaseDust * 0.16 * bGoldIsPillar);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.42, 0.20), bGoldUpperFade * 0.48);
+    diffuseColor.rgb *= (1.0 - bGoldCrevice * 0.32) * (1.0 - bCylEdge * 0.20 * bGoldIsPillar) * (1.0 - bGoldUpperFade * 0.58);
+  }
   float bPortalAO = 0.0;
   float bSunCrownHighlight = 0.0;
   if (bGoldIsPortal > 0.01) {
@@ -429,24 +450,25 @@ float bDeckNoise(vec2 p) {
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
   float bGoldUpperRough = smoothstep(0.95, 2.05, vBridgeGoldWorldPos.y) * bGoldIsPillar;
-  roughnessFactor = clamp(roughnessFactor + (1.0 - smoothstep(-3.45, -2.95, vBridgeGoldWorldPos.y)) * 0.16 * bGoldIsPillar + bGoldUpperRough * 0.36 + bPortalAO * 0.44 - bSunCrownHighlight * 0.10, 0.18, 0.92);`,
+  roughnessFactor = clamp(roughnessFactor + (1.0 - smoothstep(-3.45, -2.95, vBridgeGoldWorldPos.y)) * 0.16 * bGoldIsPillar + bGoldUpperRough * 0.36 + bPillarPatina * 0.16 + bPillarAO * 0.22 + bPortalAO * 0.44 - bSunCrownHighlight * 0.10, 0.18, 0.92);`,
       )
       .replace(
         '#include <metalnessmap_fragment>',
         `#include <metalnessmap_fragment>
-  metalnessFactor = clamp(metalnessFactor * (1.0 - bPortalAO * 0.48), 0.26, 0.95);`,
+  metalnessFactor = clamp(metalnessFactor * (1.0 - bPortalAO * 0.48 - bPillarAO * 0.18), 0.26, 0.95);`,
       )
       .replace(
         '#include <aomap_fragment>',
         `#include <aomap_fragment>
-  if (bPortalAO > 0.001) {
-    float bPortalIndirect = mix(1.0, 0.26, bPortalAO);
-    reflectedLight.indirectDiffuse *= bPortalIndirect;
-    reflectedLight.indirectSpecular *= bPortalIndirect;
+  float bCombinedGoldAO = max(bPortalAO, bPillarAO * 0.62);
+  if (bCombinedGoldAO > 0.001) {
+    float bGoldIndirect = mix(1.0, 0.26, bCombinedGoldAO);
+    reflectedLight.indirectDiffuse *= bGoldIndirect;
+    reflectedLight.indirectSpecular *= bGoldIndirect;
   }`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v10';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v11';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
