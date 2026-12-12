@@ -354,11 +354,11 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           vec3 _sd = _twp - vec3(6.02, -1.72, -38.60);
           float _sconceSpot = (1.0 - clamp((dot(_sd, _sd) - 0.04) * 0.58, 0.0, 1.0)) * _onW;
           float _westVig = _onW * (0.46 * clamp((_twp.y + 1.52) * 1.45, 0.0, 1.0) + 0.42 * clamp((-2.58 - _twp.y) * 1.30, 0.0, 1.0));
-          float _doorFrame = (1.0 - clamp((_twp.x - 5.95) * 2.30, 0.0, 1.0)) * (1.0 - clamp(abs(_twp.z + 39.75) * 0.52, 0.0, 1.0));
-          float _lintelSoot = _doorFrame * max(clamp((_twp.y + 2.00) * 1.45, 0.0, 1.0), step(0.5, -_twn.y) * 0.90);
+          float _doorFrame = (1.0 - clamp((_twp.x - 5.95) * 2.30, 0.0, 1.0)) * (1.0 - clamp(abs(_twp.z + 39.75) * 0.44, 0.0, 1.0));
+          float _lintelSoot = _doorFrame * max(clamp((_twp.y + 2.00) * 1.45, 0.0, 1.0), step(0.5, -_twn.y) * 0.96);
           float _jambDado = _doorFrame * clamp((-2.55 - _twp.y) * 1.30, 0.0, 1.0);
           float _jambReveal = _doorFrame * step(0.45, abs(_twn.z)) * (1.0 - clamp((_twp.x - 5.85) * 3.0, 0.0, 1.0));
-          _depthFall *= (1.0 - 0.64 * _sconceSpot) * (1.0 - _westVig) * (1.0 - 0.58 * _doorFrame) * (1.0 - 0.78 * _lintelSoot) * (1.0 - 0.34 * _jambDado) * (1.0 - 0.52 * _jambReveal);
+          _depthFall *= (1.0 - 0.64 * _sconceSpot) * (1.0 - _westVig) * (1.0 - 0.58 * _doorFrame) * (1.0 - 0.88 * _lintelSoot) * (1.0 - 0.34 * _jambDado) * (1.0 - 0.52 * _jambReveal);
           if (_twp.x > 10.40 && _outer > 0.01) {
             float _zFadeV = clamp((_twp.z + 42.35) * 0.85, 0.0, 1.0);
             float _cRimV = 0.0;
@@ -627,7 +627,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v52-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v53-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
