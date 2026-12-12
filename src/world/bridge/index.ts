@@ -629,6 +629,27 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float bWallAO = exp(-(bDy * bDy + bDz * bDz) * 1.15) * smoothstep(2.45, 2.70, vBridgeWorldPos.x);
                           diffuseColor.rgb *= 1.0 - 0.58 * bWallAO;
                         }
+                        // Crisp coursed ashlar relief, jamb-return AO & corner shadow depth on the reverse south wall flanking the Hall of Pillars doorway (Re-Judge 179 Gap 2)
+                        float revWallMask = smoothstep(-54.45, -54.02, vBridgeWorldPos.z) * smoothstep(-3.55, -3.20, vBridgeWorldPos.y) * smoothstep(1.22, 1.38, abs(vBridgeWorldPos.x));
+                        float revMortar = 0.0;
+                        float revArris = 0.0;
+                        float revJambAO = 0.0;
+                        float revBlockVar = 1.0;
+                        if (revWallMask > 0.001) {
+                          float revRow = floor((vBridgeWorldPos.y + 3.55) * 1.65);
+                          float revStagger = mod(revRow, 2.0) * 0.5;
+                          vec2 revCell = vec2(vBridgeWorldPos.x * 1.25 + revStagger, (vBridgeWorldPos.y + 3.55) * 1.65);
+                          vec2 revFrac = fract(revCell);
+                          float revBlockHash = fract(sin(dot(floor(revCell), vec2(127.1, 311.7))) * 43758.5453);
+                          float revMortarH = 1.0 - smoothstep(0.0, 0.085, min(revFrac.y, 1.0 - revFrac.y));
+                          float revMortarV = 1.0 - smoothstep(0.0, 0.065, min(revFrac.x, 1.0 - revFrac.x));
+                          revMortar = clamp(max(revMortarH, revMortarV * 0.88), 0.0, 1.0);
+                          revArris = smoothstep(0.07, 0.15, revFrac.y) * (1.0 - smoothstep(0.15, 0.28, revFrac.y));
+                          revJambAO = (1.0 - smoothstep(1.36, 1.82, abs(vBridgeWorldPos.x))) * 0.68;
+                          float revCornerAO = smoothstep(2.35, 2.75, abs(vBridgeWorldPos.x)) * 0.56;
+                          revBlockVar = 0.72 + 0.52 * revBlockHash;
+                          diffuseColor.rgb *= mix(1.0, revBlockVar * (1.0 - revMortar * 0.74) * (1.0 + revArris * 0.28) * (1.0 - max(revJambAO, revCornerAO)), revWallMask);
+                        }
                         // Architectural contact AO on the far sandstone wall behind the gilded sun disc, portal architrave, and flanking columns (SR3 06)
                         if (vBridgeWorldPos.z < -64.45 && vBridgeWorldPos.y > -3.55) {
                           float farBackMask = 1.0 - smoothstep(-64.88, -64.45, vBridgeWorldPos.z);
@@ -749,6 +770,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           totalEmissiveRadiance += (diffuseColor.rgb * 0.72 + vec3(0.11, 0.075, 0.035)) * threshGlow * threshY * threshZ * threshFlank * threshDoorFade * threshGrain * (1.0 - farBrazierSoot * 0.42);
                         }
                         // Smooth radially graded near-ledge oil-basin firelight bloom climbing the near side walls & entry archway flanks
+                        // Preserve mortar-groove & reverse-wall ashlar block contrast instead of washing out with uniform smoothStone
                         if (vBridgeWorldPos.z > -60.5 && vBridgeWorldPos.y > -3.65 && vBridgeWorldPos.y < 3.15) {
                           vec3 dNear = vec3((vBridgeWorldPos.x + 2.30) * 0.64, (vBridgeWorldPos.y + 2.15) * 0.76, (vBridgeWorldPos.z + 55.25) * 0.62);
                           float nearDist2 = dot(dNear, dNear);
@@ -757,12 +779,17 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float nearUpPlume = smoothstep(-3.65, -2.25, vBridgeWorldPos.y) * (1.0 - smoothstep(0.35, 2.85, vBridgeWorldPos.y));
                           float nearGrad = (nearCore * 0.60 + nearHalo * 0.34) * nearUpPlume * (1.0 - gutterSoot * 0.28);
                           vec3 nearFireCol = mix(vec3(0.40, 0.175, 0.042), vec3(0.64, 0.31, 0.082), nearCore);
-                          totalEmissiveRadiance += smoothStone * nearFireCol * nearGrad;
+                          vec3 nearStone = mix(diffuseColor.rgb, vec3(0.44, 0.35, 0.25), 0.22);
+                          float revRelief = mix(1.0, (1.0 - revMortar * 0.85) * (1.0 - revJambAO * 0.65) * revBlockVar, revWallMask);
+                          totalEmissiveRadiance += nearStone * nearFireCol * nearGrad * revRelief;
+                          if (revWallMask > 0.001) {
+                            totalEmissiveRadiance += vec3(0.055, 0.036, 0.018) * revArris * (1.0 - revJambAO * 0.75) * revWallMask * nearUpPlume;
+                          }
                         }
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v26_limestone_contrast';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v27_reverse_wall';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
