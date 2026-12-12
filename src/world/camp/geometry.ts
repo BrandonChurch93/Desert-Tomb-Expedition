@@ -203,14 +203,53 @@ export function buildDesertSandGeometry(
   const plane = new THREE.PlaneGeometry(sx, sz, cfg.sandSegmentsX, cfg.sandSegmentsZ);
   plane.rotateX(-Math.PI / 2);
 
+  const mouthCliffs = CAMP_CLIFFS.filter(
+    (c) => c.id === 'cliff_bent_left' || c.id === 'cliff_bent_right',
+  );
+  const evalCliffFootShade = (wx: number, wz: number): [number, number, number] => {
+    let dCliff = 999;
+    for (let c = 0; c < mouthCliffs.length; c++) {
+      const cf = mouthCliffs[c];
+      const cRad = cf.turnYDeg * DEG2RAD;
+      const cc = Math.cos(cRad);
+      const cs = Math.sin(cRad);
+      const dx = wx - cf.centre[0];
+      const dz = wz - cf.centre[2];
+      const clx = dx * cc - dz * cs;
+      const clz = dx * cs + dz * cc;
+      const d = Math.hypot(
+        Math.max(0, Math.abs(clx) - cf.size[0] * 0.5),
+        Math.max(0, Math.abs(clz) - cf.size[2] * 0.5),
+      );
+      if (d < dCliff) dCliff = d;
+    }
+    const wave = 0.85 * Math.sin(wx * 0.28 + wz * 0.22 + phaseA);
+    const cliffFoot = smoothstep(0.0, 10.5, dCliff + wave);
+    const dGap = Math.hypot(
+      wx - CAMP_CANYON_OPENING.centre[0],
+      wz - CAMP_CANYON_OPENING.centre[2],
+    );
+    const gapShade = 0.62 + 0.38 * smoothstep(1.0, 8.5, dGap);
+    const footShade = (0.48 + 0.52 * cliffFoot) * gapShade;
+    const shAmt = 1 - footShade;
+    return [1 - shAmt * 0.94, 1 - shAmt * 1.05, 1 - shAmt * 1.15];
+  };
+
   const pos = plane.attributes.position as THREE.BufferAttribute;
+  const sandCols = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) {
     const lx = pos.getX(i);
     const lz = pos.getZ(i);
     const wx = cx + lx * cosY + lz * sinY;
     const wz = cz - lx * sinY + lz * cosY;
     pos.setY(i, evalSandHeightOffset(wx, wz));
+
+    const [sr, sg, sb] = evalCliffFootShade(wx, wz);
+    sandCols[i * 3] = sr;
+    sandCols[i * 3 + 1] = sg;
+    sandCols[i * 3 + 2] = sb;
   }
+  plane.setAttribute('color', new THREE.BufferAttribute(sandCols, 3));
   plane.computeVertexNormals();
 
   // Shadowed canyon-throat sand-drift tongue blending the camp sand floor cleanly into the shadowed cleft foot
@@ -233,9 +272,9 @@ export function buildDesertSandGeometry(
     tPos.setY(i, 0.002 + 0.009 * endFade + edgeRise);
     // Match main sand slab world-space UV scale so wind ripples continue seamlessly
     tUv.setXY(i, (lx / sx) * 1.0 + 0.5, (lz / sz) * 1.0 + 0.5);
-    // Smooth canyon-throat umber shadow gradient: sunny camp sand at mouth (1.0) -> cool shadowed rock-foot (~0.36)
-    const wallShadow = 1 - Math.pow(Math.abs(uNorm - 0.5) * 2, 1.8) * 0.24 * (1 - vNorm * 0.5);
-    const depthShade = 0.36 + 0.64 * smoothstep(0.18, 0.94, vNorm);
+    // Smooth canyon-throat umber shadow gradient: shadowed canyon mouth (~0.82) -> cool shadowed rock-foot (~0.32)
+    const wallShadow = 1 - Math.pow(Math.abs(uNorm - 0.5) * 2, 1.8) * 0.26 * (1 - vNorm * 0.4);
+    const depthShade = 0.32 + 0.52 * smoothstep(0.16, 0.96, vNorm);
     const mottle = 0.94 + 0.06 * Math.sin(lx * 1.9 + lz * 1.3 + phaseA);
     const s = depthShade * wallShadow * mottle;
     tCol[i * 3] = Math.min(1, s * 0.96);
@@ -310,9 +349,10 @@ export function buildDesertSandGeometry(
     // Subtle shadowed ochre-umber trough shading inside the wheel ruts & boot scuffs + slight sunlit rim lift
     const troughShade = (rutTrough * 0.16 + bootScuff * 0.10) * mask * driftFade;
     const rimLift = rutRim * 0.03 * mask * driftFade;
-    const rCol = Math.min(1, 1.0 - troughShade * 0.88 + rimLift);
-    const gCol = Math.min(1, 1.0 - troughShade * 1.04 + rimLift * 0.85);
-    const bCol = Math.min(1, 1.0 - troughShade * 1.18 + rimLift * 0.65);
+    const [fr, fg, fb] = evalCliffFootShade(wx, wz);
+    const rCol = Math.min(1, 1.0 - troughShade * 0.88 + rimLift) * fr;
+    const gCol = Math.min(1, 1.0 - troughShade * 1.04 + rimLift * 0.85) * fg;
+    const bCol = Math.min(1, 1.0 - troughShade * 1.18 + rimLift * 0.65) * fb;
     trCol[i * 3] = rCol;
     trCol[i * 3 + 1] = gCol;
     trCol[i * 3 + 2] = bCol;
