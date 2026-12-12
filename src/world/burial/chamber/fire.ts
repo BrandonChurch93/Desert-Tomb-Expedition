@@ -154,9 +154,9 @@ const HAZE_FRAG = /* glsl */ `
     float w2 = sin((c.x * 8.4 - c.y * 6.2) + uPhase * 0.09) * 0.52;
     float w3 = cos((c.x * 13.0 + c.y * 11.0) - uPhase * 0.06) * 0.25;
     float billow = smoothstep(-0.30, 0.95, 0.42 + 0.42 * w1 + 0.30 * w2 + 0.18 * w3);
-    // Subtle, evenly faded twilight mist so the starry midnight-blue vault stays uniform with no bright oval center
+    // Subtle, evenly faded smoke under the starry vault: warm dark charcoal-grey with only a faint cool tint at zenith
     float zenith = 1.0 - smoothstep(0.10, 0.88, r);
-    vec3 mistCol = mix(uColor, vec3(0.18, 0.23, 0.33), zenith * 0.32);
+    vec3 mistCol = mix(uColor, vec3(0.20, 0.22, 0.26), zenith * 0.28);
     float alpha = fall * billow * uStrength;
     if (alpha < 0.005) discard;
     gl_FragColor = vec4(mistCol, alpha);
@@ -202,20 +202,19 @@ const SMOKE_VEIL_FRAG = /* glsl */ `
     float fall = ex * ey;
     if (fall < 0.008) discard;
 
-    // Warm fire-lit amber smoke rising from the back trough -> continuous uneven silver-blue mist in the starry vault (S10)
-    float upper = smoothstep(0.32, 0.72, vUv.y);
+    // Warm fire-lit amber smoke rising from the back trough -> darker amber-grey mid-wall -> neutral/faintly-cool mist only in the star vault (S10)
+    float ax = abs(c.x);
+    float upper = clamp((vUv.y - 0.20) * 2.2, 0.0, 1.0);
+    float vaultZone = clamp((vUv.y - 0.64) * 3.3, 0.0, 1.0);
     float baseFloor = mix(0.34, 0.48, upper);
     float billow = baseFloor + (1.0 - baseFloor) * smoothstep(0.18, 0.86, fbm);
-    float centerMist = (1.0 - smoothstep(0.0, 0.92, abs(c.x))) * smoothstep(0.42, 0.92, vUv.y);
-    float flankPlume = smoothstep(0.14, 0.62, abs(c.x)) * (1.0 - smoothstep(0.40, 0.78, vUv.y));
-    vec3 warmHaze = vec3(0.46, 0.23, 0.095);
-    vec3 coolVeil = vec3(0.21, 0.26, 0.37);
-    vec3 softMist = vec3(0.32, 0.38, 0.49);
-    vec3 col = mix(warmHaze, coolVeil, upper);
-    col = mix(col, softMist, centerMist * 0.42);
+    float centerMist = (1.0 - clamp(ax * 1.12, 0.0, 1.0)) * vaultZone;
+    float flankPlume = clamp((ax - 0.14) * 2.1, 0.0, 1.0) * (1.0 - clamp((vUv.y - 0.40) * 2.6, 0.0, 1.0));
+    vec3 col = mix(vec3(0.58, 0.34, 0.14), vec3(0.24, 0.19, 0.15), upper);
+    col = mix(col, vec3(0.21, 0.23, 0.27), vaultZone);
 
     // Keep the central winged sun disk crisp while letting warm wispy plumes rise on both flanks
-    float sunClear = 1.0 - 0.56 * (1.0 - smoothstep(0.0, 0.34, abs(c.x))) * (1.0 - smoothstep(0.24, 0.58, vUv.y));
+    float sunClear = 1.0 - 0.56 * (1.0 - clamp(ax * 2.94, 0.0, 1.0)) * (1.0 - clamp((vUv.y - 0.24) * 2.94, 0.0, 1.0));
     float density = 0.66 + 0.32 * flankPlume + 0.28 * centerMist;
     float alpha = fall * billow * uStrength * sunClear * density;
     if (alpha < 0.008) discard;
@@ -336,7 +335,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
       uniforms: {
         uPhase: { value: 0 },
         uStrength: { value: level.strength },
-        uColor: { value: new THREE.Color(0.14, 0.18, 0.28) },
+        uColor: { value: new THREE.Color(0.16, 0.14, 0.13) },
       },
       transparent: true,
       depthWrite: false,
