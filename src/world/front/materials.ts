@@ -109,13 +109,15 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float d2 = min(min(dot(b0, b0), dot(b1, b1)), min(dot(b2, b2), dot(b3, b3)));
       stoneMod *= mix(0.42, 1.0, smoothstep(0.38, 1.15, d2));
     } else if (wz > 9.5 && wz < 12.6) {
-      // Grounding contact shadows on canyon sand hugging the reverse-view canyon-mouth boulders (Rocks 5, 6, 7, 8)
-      vec2 r5 = (vec2(wx, wz) - vec2(-0.90, 10.60)) / vec2(0.32, 0.26);
-      vec2 r6 = (vec2(wx, wz) - vec2(-0.90, 11.20)) / vec2(0.68, 0.56);
-      vec2 r7 = (vec2(wx, wz) - vec2(0.90, 10.80)) / vec2(0.38, 0.32);
-      vec2 r8 = (vec2(wx, wz) - vec2(-1.00, 11.60)) / vec2(0.28, 0.22);
+      // Softly feathered grounding contact shadows on canyon sand hugging the reverse-view canyon-mouth pebbles (Rocks 5, 6, 7, 8)
+      vec2 r5 = (vec2(wx, wz) - vec2(-0.90, 10.60)) / vec2(0.38, 0.32);
+      vec2 r6 = (vec2(wx, wz) - vec2(-0.90, 11.20)) / vec2(0.74, 0.62);
+      vec2 r7 = (vec2(wx, wz) - vec2(0.90, 10.80)) / vec2(0.44, 0.38);
+      vec2 r8 = (vec2(wx, wz) - vec2(-1.00, 11.60)) / vec2(0.34, 0.28);
       float d2 = min(min(dot(r5, r5), dot(r6, r6)), min(dot(r7, r7), dot(r8, r8)));
-      stoneMod *= mix(0.34, 1.0, clamp((d2 - 0.32) * 0.92, 0.0, 1.0));
+      float coreAO = mix(0.58, 1.0, smoothstep(0.14, 1.10, d2));
+      float penumbraAO = mix(0.84, 1.0, smoothstep(0.35, 2.95, d2));
+      stoneMod *= coreAO * penumbraAO;
     }
   } else if (wz < 2.2) {
     float grainA = frontFastSin(wx * 11.7 + wy * 9.3) * frontFastSin(wx * 17.3 - wy * 13.1 + 1.5707963);
@@ -364,7 +366,7 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     gl_FragColor.rgb *= vec3(1.0 - 0.06 * tWarm, 1.0 - 0.25 * tWarm, 1.0 - 0.46 * tWarm);
     // Shadowed canyon-throat sand: canyon-wall contact cove AO + warm court-bounce glow on near shadowed ripples
     float shFg = (1.0 - fgSun) * smoothstep(2.6, 5.2, wz) * (1.0 - smoothstep(10.8, 12.6, wz));
-    float wallCove = smoothstep(0.66, 1.34, abs(wx)) * smoothstep(3.0, 4.6, wz) * (1.0 - smoothstep(11.4, 12.6, wz));
+    float wallCove = smoothstep(0.66, 1.34, abs(wx)) * smoothstep(3.0, 4.6, wz) * (1.0 - smoothstep(10.0, 12.2, wz));
     float courtBounce = (1.0 - fgSun) * smoothstep(8.6, 3.1, wz) * (1.0 - wallCove * 0.65);
     float shCrest = clamp(ripple, 0.0, 1.0) * shFg;
     float shTrough = clamp(-ripple, 0.0, 1.0) * shFg;
