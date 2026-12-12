@@ -492,14 +492,14 @@ float campRockNoise(vec2 p) {
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
-  tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_translucency_v2';
+  tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_translucency_v3';
   tentCanvas.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
 varying vec3 vTentAdd;
-varying float vTentHem;
+varying vec3 vTentHem;
 varying vec3 vTentInner;`,
       )
       .replace(
@@ -509,10 +509,13 @@ vec3 tentWp = (modelMatrix * vec4(transformed, 1.0)).xyz;
 vec3 tentWn = normalize(mat3(modelMatrix) * objectNormal);
 vec3 tentSunDir = vec3(0.6601, 0.3401, -0.6701);
 float tentHeight = smoothstep(-1.18, 0.75, tentWp.y);
-vTentHem = 1.0 - smoothstep(-0.62, -1.18, tentWp.y) * 0.24;
+float hemAmt = smoothstep(-0.32, -1.18, tentWp.y);
+float ridgePatina = smoothstep(0.55, 1.22, tentWp.y) * 0.08;
+// Warm windblown ochre desert-sand dust accumulation along lower hem & subtle ridge weathering
+vTentHem = mix(vec3(1.0 - ridgePatina * 0.7, 1.0 - ridgePatina * 0.9, 1.0 - ridgePatina * 1.3), vec3(0.82, 0.69, 0.52), hemAmt * 0.68);
 float tentBack = clamp(-dot(tentWn, tentSunDir) * 0.65 + 0.35, 0.0, 1.0);
 float tentSide = clamp(dot(tentWn, tentSunDir) * 0.5 + 0.5, 0.0, 1.0);
-vec3 tentWarm = vec3(0.18, 0.105, 0.048) * (0.30 + 0.70 * tentBack) * (0.45 + 0.55 * tentHeight);
+vec3 tentWarm = vec3(0.165, 0.098, 0.044) * (0.30 + 0.70 * tentBack) * (0.45 + 0.55 * tentHeight);
 vec3 tentBounce = vec3(0.045, 0.028, 0.015) * (1.0 - tentSide) * (1.0 - tentHeight * 0.45);
 vTentAdd = tentWarm + tentBounce;
 float tentDeep = 0.20 + 0.14 * tentHeight;
@@ -524,7 +527,7 @@ vTentInner = vec3(tentDeep * 1.06, tentDeep * 0.88, tentDeep * 0.76);`,
         '#include <common>',
         `#include <common>
 varying vec3 vTentAdd;
-varying float vTentHem;
+varying vec3 vTentHem;
 varying vec3 vTentInner;`,
       )
       .replace(

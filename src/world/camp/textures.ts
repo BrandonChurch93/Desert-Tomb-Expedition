@@ -872,27 +872,45 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const stitchTrackB = Math.exp(-Math.pow((seamOffset + 0.004) / 0.006, 2)) * 0.22 * stitchDash;
       const seamLap = seamLapShadow;
       const stitchLine = stitchTrackA + stitchTrackB;
-      // Subtle tone variation between adjacent stitched canvas panels
+      // Subtle tone variation between adjacent stitched canvas panels (sun-aged expedition duck panels)
       const panelIdx = Math.floor(v * 4) % 4;
-      const panelTint = (panelIdx % 2 === 0 ? 1 : -1) * 3.5;
+      const panelTint = (panelIdx % 2 === 0 ? 1 : -1) * 5.2 + (panelIdx === 1 ? -3.0 : panelIdx === 2 ? 2.5 : 0);
+
+      // Sun-bleached weave slub & mottled desert-sun fading across upper & mid canvas slopes
+      const slubWarp = Math.sin(u * 48 * Math.PI * 2 + (dirt - 0.5) * 4.5) * 0.5 + 0.5;
+      const slubWeft = Math.sin(v * 64 * Math.PI * 2 + (patch - 0.5) * 3.8) * 0.5 + 0.5;
+      const weaveVar = (weave - 0.5) * 10 + (slubWarp * 0.55 + slubWeft * 0.45 - 0.5) * 9;
+      const sunFade = (patch - 0.5) * 16 + (streak - 0.5) * 10;
+
+      // Light windblown dust & weathered grommet tie-point patina at the 3 guy-rope grommets (v = 0.05, 0.50, 0.95)
+      const edgeU = Math.min(u, 1 - u);
+      let grommetPatina = 0;
+      for (const gv of [0.05, 0.50, 0.95]) {
+        const dv = Math.min(Math.abs(v - gv), 1 - Math.abs(v - gv));
+        const du = Math.max(0, edgeU - 0.015);
+        const dGrom = Math.hypot(du * 1.45, dv * 1.35);
+        grommetPatina += Math.exp(-Math.pow(dGrom / 0.068, 2)) * 0.42;
+      }
+      grommetPatina = Math.min(0.65, grommetPatina);
 
       // Rich weathered desert dust, sweat/water marks, and earthy darkening along lower eaves & hem
-      const hemDust = Math.pow(Math.max(0, (0.40 - u) / 0.40), 1.4) * 0.46;
-      const grimePatch = Math.pow(Math.max(0, patch - 0.44) * 1.8, 1.45) * 0.46;
+      const hemDust = Math.pow(Math.max(0, (0.36 - edgeU) / 0.36), 1.45) * 0.42 + grommetPatina * 0.35;
+      const grimePatch = Math.pow(Math.max(0, patch - 0.42) * 1.85, 1.45) * 0.48;
       const stain =
-        (dirt - 0.48) * 0.44 +
+        (dirt - 0.46) * 0.48 +
         grimePatch +
-        (streak - 0.48) * 0.24 +
-        hemDust +
+        (streak - 0.48) * 0.28 +
+        hemDust * 0.85 +
+        grommetPatina * 0.55 +
         seamLap +
         stitchLine * 0.65 +
-        foldCrease * 0.46;
+        foldCrease * 0.48;
 
-      // S01 warm sun-bleached oatmeal expedition duck canvas with crisp drape fold contrast
-      const bleach = foldRidge * 13 - foldCrease * 14 + seamLapHighlight * 14 + panelTint;
-      out[0] = Math.min(238, Math.max(62, 192 * (1 - stain * 0.48) + bleach + hemDust * 12));
-      out[1] = Math.min(226, Math.max(58, 179 * (1 - stain * 0.50) + bleach + hemDust * 5));
-      out[2] = Math.min(210, Math.max(52, 161 * (1 - stain * 0.54) + bleach - hemDust * 6));
+      // S01 warm sun-bleached oatmeal expedition duck canvas with weathered weave variation & dusty hem patina
+      const bleach = foldRidge * 13 - foldCrease * 14 + seamLapHighlight * 14 + panelTint + weaveVar + sunFade * 0.55;
+      out[0] = Math.min(230, Math.max(60, 186 * (1 - stain * 0.46) + bleach + hemDust * 18));
+      out[1] = Math.min(216, Math.max(56, 172 * (1 - stain * 0.49) + bleach + hemDust * 8));
+      out[2] = Math.min(196, Math.max(48, 151 * (1 - stain * 0.55) + bleach - hemDust * 10));
 
       return {
         roughness: Math.min(0.99, 0.89 + hemDust * 0.08 + weave * 0.05 + seamLap * 0.04),
