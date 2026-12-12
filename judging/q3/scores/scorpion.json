@@ -1,30 +1,32 @@
 {
   "unit": "scorpion",
   "branch": "quality3/scorpion",
-  "commit": "d4b790178728f12c95a2bc770c17252a65f2fc77",
-  "rejudge_number": 130,
-  "judged_at_mt": "2026-12-11 09:01 PM MST",
+  "commit": "c149f1fa9aeffb79a549064c89b2d792c5162c1c",
+  "rejudge_number": 143,
+  "judged_at_mt": "2026-12-12 01:23 AM MST",
   "score": 9.9,
   "verdict": "PASS",
-  "previous_score": 9.8,
-  "previous_commit": "18b803d431ef42a561fcc5eaceaacbe49ada3239",
+  "previous_score": 9.9,
+  "previous_commit": "d4b79017",
   "frametime_5leg_vs_242c116b": {
     "scorpion.test": {
-      "legs_ms": { "A1": 2487.3, "B1": 2515.5, "A2": 2511.8, "B2": 2483.4, "A3": 2473.1 },
-      "base_median_ms": 2487.3,
-      "base_spread_ms": 38.7,
-      "base_spread_pct": 1.56,
-      "new_median_ms": 2499.45,
-      "delta_pct": 0.49,
+      "legs_ms": { "A1": 2475.1, "B1": 2452.1, "A2": 2451.7, "B2": 2472.4, "A3": 2475.0 },
+      "base_median_ms": 2475.0,
+      "base_spread_ms": 23.4,
+      "base_spread_pct": 0.95,
+      "new_mean_ms": 2462.25,
+      "delta_pct": -0.52,
       "drawCalls": 168,
-      "triangles": 408022
+      "triangles": 408022,
+      "baseDrawCalls": 167,
+      "baseTriangles": 408004
     }
   },
-  "full_suite": "104/104 files, 687/687 tests PASS",
-  "sheet": "judging/q3/sheets/scorpion-d4b79017-sheet.jpg",
+  "full_suite": "103/104 files, 686/687 tests PASS (npx vitest run --maxWorkers=2; only failure: known 1-px tools/still-fresh.test.mjs flake on gallery.look, not counted per Lead ruling)",
+  "sheet": "judging/q3/sheets/scorpion-c149f1fa-sheet.jpg",
   "top_three_gaps": [
-    "In 03-scorpion-side-rough close-up, the upper forearm-to-wrist chitin surface shows a slightly coarse diagonal cross-hatch bump pattern compared to the organic granulation on the carapace; softening or organicizing that micro-bump will make close-up inspection seamless.",
-    "In 01-scorpion-ref-rough and 04-scorpion-ref-film, adding a faint localized contact-shadow darkening directly under each walking-leg tarsal claw tip will anchor the hero even harder to the gallery floor.",
-    "In 02-scorpion-fwd-rough, a razor-thin warm torchlight specular catch along the curved outer arc of the telson stinger needle will make the stinger silhouette pop instantaneously against the dark doorway behind it."
+    "In 03-scorpion-side-rough (lower-right foreground), the close-up pedipalp pincer palm still shows a couple of broad soft gray-olive patches facing the camera; tighter micro-pitting and subtle warm amber-chitin sheen on the rounded palm crown will keep the close-up shell crisp.",
+    "In 01-scorpion-ref-rough and 04-scorpion-ref-film, the raised inner pincer serrations read very dark against the sunlit sandstone/cobalt backdrop; a whisper of warm torchlight rim highlight along the inner claw teeth will sharpen the silhouette from the entrance.",
+    "In 02-scorpion-fwd-rough, the lower leg segments near the sternum/coxa junction drop into near-solid black; a subtle warm sandy floor-bounce onto the lower leg bevels will separate the leg articulation cleanly in the close walking view."
   ]
 }
