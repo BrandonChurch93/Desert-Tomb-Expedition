@@ -285,7 +285,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     metalness: 0.02,
     vertexColors: true,
   });
-  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v7';
+  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v8';
   cliffRock.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -419,24 +419,25 @@ float campRockNoise(vec2 p) {
 
     // Continuous per-pixel world-space horizontal sandstone strata, crisp micro-strata ledges,
     // and fine vertical desert-varnish mineral streaks on BOTH near mouth cliff walls
+    // (2 noise lookups max, fast analytic micro-strata & gated foot drift for frame-time efficiency)
     float nearStrataMask = smoothstep(25.0, 28.8, mouthPlane) * campSide;
     if (nearStrataMask > 0.001) {
-      float strataFade = 1.0 - smoothstep(30.0, 62.0, camDist) * 0.42;
+      float strataFade = 1.0 - smoothstep(32.0, 66.0, camDist) * 0.36;
       float alongWall = wx * 0.82 - wz * 0.57;
       float nBedY = wy + sin(alongWall * 0.16) * 0.26;
       float nMacro = campRockNoise(vec2(alongWall * 0.20, nBedY * 1.10));
-      float nMed = campRockNoise(vec2(alongWall * 0.56 + nMacro * 0.6, nBedY * 2.55 + nMacro * 0.35));
-      float nShelf = smoothstep(0.24, 0.76, nMacro) * 0.62 + smoothstep(0.26, 0.74, nMed) * 0.38;
+      float nMed = 0.5 + 0.5 * sin(alongWall * 1.15 + nMacro * 3.8 + nBedY * 2.6);
+      float nShelf = smoothstep(0.24, 0.76, nMacro) * 0.68 + nMed * 0.32;
       float nBedCycle = fract(nBedY * 0.56 + nMacro * 0.32);
       float nSeam = smoothstep(0.15, 0.02, abs(nBedCycle - 0.5));
       float nLip = smoothstep(0.16, 0.05, abs(nBedCycle - 0.36));
 
       // Fine crisp micro-strata ledges & undercut hairlines across upper sandstone faces
       float upperFace = smoothstep(0.4, 3.8, wy);
-      float nMicro = campRockNoise(vec2(alongWall * 1.25 - nMacro * 0.8, nBedY * 5.8 + nMed * 0.45));
-      float microCycle = fract(nBedY * 1.90 + nMacro * 0.42 + nMed * 0.24);
+      float nMicro = 0.5 + 0.5 * sin(alongWall * 2.1 - nMacro * 4.2 + nBedY * 5.4);
+      float microCycle = fract(nBedY * 1.90 + nMacro * 0.48 + nMed * 0.16);
       float microUndercut = smoothstep(0.10, 0.015, abs(microCycle - 0.52)) * (0.45 + 0.55 * nMicro);
-      float microLip = smoothstep(0.11, 0.025, abs(microCycle - 0.38)) * (0.40 + 0.60 * smoothstep(0.28, 0.76, nMicro));
+      float microLip = smoothstep(0.11, 0.025, abs(microCycle - 0.38)) * (0.40 + 0.60 * nMicro);
 
       float nearStrataMod =
         mix(0.76, 1.16, nShelf) *
@@ -445,16 +446,19 @@ float campRockNoise(vec2 p) {
         microLip * (0.06 + upperFace * 0.08);
 
       // Fine vertical manganese/iron-oxide desert-varnish streaks trickling down steep upper walls
-      float streakX = alongWall * 1.65 + (nMacro - 0.5) * 0.75;
-      float vStreakA = campRockNoise(vec2(streakX, wy * 0.13 + nMed * 0.18));
-      float vStreakB = campRockNoise(vec2(streakX * 2.6 + 7.1, wy * 0.20 + 3.4));
-      float steepWall = 1.0 - abs(nrm.y) * 0.65;
-      float varnish =
-        smoothstep(0.46, 0.82, vStreakA) *
-        smoothstep(0.36, 0.78, vStreakB) *
-        upperFace *
-        steepWall;
-      vec3 varnishTint = mix(vec3(1.0), vec3(0.48, 0.42, 0.45), varnish * 0.72);
+      vec3 varnishTint = vec3(1.0);
+      if (upperFace > 0.001) {
+        float streakX = alongWall * 1.65 + (nMacro - 0.5) * 0.75;
+        float vStreakA = campRockNoise(vec2(streakX, wy * 0.13 + nMed * 0.14));
+        float vStreakFine = 0.5 + 0.5 * sin(streakX * 5.2 + wy * 0.38 + nMacro * 3.1);
+        float steepWall = 1.0 - abs(nrm.y) * 0.65;
+        float varnish =
+          smoothstep(0.46, 0.82, vStreakA) *
+          smoothstep(0.28, 0.82, vStreakFine) *
+          upperFace *
+          steepWall;
+        varnishTint = mix(vec3(1.0), vec3(0.48, 0.42, 0.45), varnish * 0.72);
+      }
 
       gl_FragColor.rgb = mix(
         gl_FragColor.rgb,
@@ -464,12 +468,14 @@ float campRockNoise(vec2 p) {
     }
 
     // Organic windblown sand-dust drift apron along the lower cliff-to-dune foot on near mouth walls
-    float nearFootZone = smoothstep(22.5, 27.0, wz);
-    float driftWave = (campRockNoise(vec2(wx * 0.28 + wz * 0.22, wy * 0.5)) - 0.5) * 0.72;
-    float sandApron = smoothstep(0.65, -1.05, wy + driftWave) * nearFootZone * campSide;
-    float footAO = 1.0 - smoothstep(-0.35, -1.18, wy + driftWave * 0.4) * 0.16 * nearFootZone * campSide;
-    vec3 sandDriftCol = vec3(0.44, 0.31, 0.145);
-    gl_FragColor.rgb = mix(gl_FragColor.rgb * footAO, sandDriftCol, sandApron * 0.36);
+    if (wy < 1.35) {
+      float nearFootZone = smoothstep(22.5, 27.0, wz);
+      float driftWave = (sin(wx * 0.55 + wz * 0.42) * 0.5 + cos(wx * 1.1 - wz * 0.7) * 0.5) * 0.36;
+      float sandApron = smoothstep(0.65, -1.05, wy + driftWave) * nearFootZone * campSide;
+      float footAO = 1.0 - smoothstep(-0.35, -1.18, wy + driftWave * 0.4) * 0.16 * nearFootZone * campSide;
+      vec3 sandDriftCol = vec3(0.44, 0.31, 0.145);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb * footAO, sandDriftCol, sandApron * 0.36);
+    }
 
     gl_FragColor.rgb = mix(gl_FragColor.rgb, atmoCol, atmoAmt);
   }
