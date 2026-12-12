@@ -2150,7 +2150,16 @@ export function buildMapTableAndPropsGeometry(
   const topY = th * 0.5 - 0.018;
   for (let p = 0; p < plankCount; p++) {
     const pz = -td * 0.5 + 0.02 + plankD * (p + 0.5);
-    const plankGeo = new THREE.BoxGeometry(tw, 0.036, plankD * 0.93, 24, 1, 3);
+    const plankGeo = new THREE.BoxGeometry(tw, 0.036, plankD * 0.988, 24, 1, 3);
+    // Remap each tabletop plank UV to a single distinct plank band in weatheredWood (repeat 2x2)
+    // and keep texture u strictly inside [0.12, 0.86] so painted end-nail dots & fake sub-plank seams don't alias on the tabletop
+    const pUv = plankGeo.attributes.uv as THREE.BufferAttribute;
+    const uOffset = 0.06 + (p % 2) * 0.03;
+    const vOffset = p * 0.1 + 0.01;
+    for (let i = 0; i < pUv.count; i++) {
+      pUv.setXY(i, pUv.getX(i) * 0.34 + uOffset, pUv.getY(i) * 0.08 + vOffset);
+    }
+    pUv.needsUpdate = true;
     const pp = plankGeo.attributes.position as THREE.BufferAttribute;
     const pCols = new Float32Array(pp.count * 3);
     for (let i = 0; i < pp.count; i++) {
