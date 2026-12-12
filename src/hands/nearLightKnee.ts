@@ -272,16 +272,20 @@ void main() {`,
       }
       // Forged black iron cage (metallic): dark charcoal body with narrow warm-flame bevel & rivet glints (no pale outer Fresnel halo)
       if (headIronMask > 0.001) {
-        float topRingDarken = mix(1.0, 0.54, smoothstep(0.245, 0.278, vTorchSelfLocalPos.y));
+        // Q3 Trial 42: counter 1/d^2 point-light blowout on the top iron band (y = 0.265..0.290) so it matches the dark forged iron straps below (DS T1)
+        float topRingMask = smoothstep(0.258, 0.272, vTorchSelfLocalPos.y);
+        float topRingDarken = mix(1.0, 0.16, topRingMask);
         float ndh1 = max(0.0, dot(nView, hFlame));
         float ndh1_4 = ndh1 * ndh1; ndh1_4 *= ndh1_4;
         float ndh1_16 = ndh1_4 * ndh1_4; ndh1_16 *= ndh1_16;
         float ironSpec1 = ndh1_16 * ndh1_16;
         float ironSpec2 = pow(max(0.0, dot(nView, normalize(vDir + lSideV))), 24.0);
         outgoingLight *= mix(1.0, topRingDarken, headIronMask);
+        float topIronLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+        outgoingLight *= mix(1.0, 1.0 / (1.0 + topIronLum * 3.2), headIronMask * topRingMask);
         outgoingLight += headIronMask * headFalloff * (
-          baseAlb * (0.06 * topWrap * camShade) * vec3(0.74, 0.70, 0.66) +
-          (ironSpec1 * 0.28 + ironSpec2 * 0.16) * vec3(1.0, 0.74, 0.44)
+          baseAlb * (0.06 * topRingDarken * topWrap * camShade) * vec3(0.74, 0.70, 0.66) +
+          (ironSpec1 * 0.28 + ironSpec2 * 0.16) * mix(1.0, 0.55, topRingMask) * vec3(1.0, 0.74, 0.44)
         );
       }
       // Tarnished metallic antique brass collar (DS T1): deep dark-bronze cylindrical edges + crisp gleaming champagne-gold specular band
@@ -355,7 +359,7 @@ void main() {`,
       outgoingLight = mix(vec3(lum), outgoingLight, cKeep);
     }
     if (uIsTorchRole > 0.5) {
-      // Q3 Trial 20: warm firelight rim-scatter on the upper forged-iron cage straps, rivets, and top lip right below the flame.
+      // Q3 Trial 20 + 42: warm firelight rim-scatter on the upper forged-iron cage straps, rivets, and top bevel lip right below the flame.
       // Applied after uChromaKeep so the warm amber-orange grazing scatter stays rich while the flat iron body remains dark charcoal.
       float upperIronMask = smoothstep(0.195, 0.268, vTorchSelfLocalPos.y) * smoothstep(0.22, 0.52, metalnessFactor);
       if (upperIronMask > 0.001) {
@@ -363,14 +367,14 @@ void main() {`,
         float fresU = 1.0 - max(0.0, dot(nView, vDirU));
         float rimScatter = fresU * fresU * fresU;
         float upY = max(0.0, nWorld.y);
-        float upFace = upY * upY;
-        float topLipMask = smoothstep(0.250, 0.280, vTorchSelfLocalPos.y);
-        float topLipScatter = clamp(0.28 + 0.72 * upY, 0.0, 1.0);
+        float upBevel = smoothstep(0.32, 0.78, upY);
+        float topLipMask = smoothstep(0.260, 0.280, vTorchSelfLocalPos.y);
+        float topLipScatter = clamp(0.18 + 0.82 * upY, 0.0, 1.0);
         float flameBevel = pow(max(0.0, dot(nView, normalize(vDirU + vec3(0.0603, 0.9045, 0.4221)))), 26.0);
         outgoingLight += upperIronMask * (
-          rimScatter * topLipScatter * 0.72 * vec3(1.48, 0.56, 0.10) +
-          topLipMask * (0.22 + 0.78 * upFace) * 0.58 * vec3(1.60, 0.72, 0.16) +
-          flameBevel * 0.26 * vec3(1.46, 0.70, 0.20)
+          rimScatter * topLipScatter * 0.48 * vec3(1.48, 0.56, 0.10) +
+          topLipMask * upBevel * 0.36 * vec3(1.56, 0.64, 0.12) +
+          flameBevel * 0.20 * vec3(1.46, 0.70, 0.20)
         );
       }
       // Q3 Trial 26: soft fiery inner-ember bloom right at the top basket mouth (post-chromaKeep so it stays fiery orange-amber, never salmon)
