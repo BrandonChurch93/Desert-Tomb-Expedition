@@ -798,6 +798,36 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
     return g;
   };
 
+  const tintTripodMetal = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
+    const pos = g.attributes.position;
+    const n = pos.count;
+    const rgb = new Float32Array(n * 3);
+    const cTop = new THREE.Color(0x6c4624);
+    const cMid = new THREE.Color(0x4a2f19);
+    const cBot = new THREE.Color(0x2d1d10);
+    const cTmp = new THREE.Color();
+    for (let i = 0; i < n; i++) {
+      const px = pos.getX(i);
+      const py = pos.getY(i);
+      const pz = pos.getZ(i);
+      const pr = Math.hypot(px, pz);
+      const hT = Math.max(0, Math.min(1, (py + 0.52) / 0.86));
+      if (hT < 0.5) {
+        cTmp.copy(cBot).lerp(cMid, hT * 2.0);
+      } else {
+        cTmp.copy(cMid).lerp(cTop, (hT - 0.5) * 2.0);
+      }
+      // Subtle warm corridor sunlight + fire-bounce catch on the camera-facing (-x/+z) sides of the rods
+      const keyCatch = 0.86 + 0.34 * Math.max(0, (-px * 0.72 + pz * 0.69) / Math.max(0.06, pr));
+      cTmp.multiplyScalar(keyCatch);
+      rgb[i * 3] = Math.min(1.15, cTmp.r);
+      rgb[i * 3 + 1] = Math.min(1.05, cTmp.g);
+      rgb[i * 3 + 2] = Math.min(0.95, cTmp.b);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+    return g;
+  };
+
   const bowlProfile = [
     new THREE.Vector2(0.0, 0.22),
     new THREE.Vector2(0.095, 0.225),
@@ -815,14 +845,14 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   ];
   const bowlGeo = new THREE.LatheGeometry(bowlProfile, 18);
   {
-    // Deep patinated antique bronze belly with warm fire-kissed upper shoulder (matches S03)
+    // Burnished antique bronze belly with warm fire-kissed upper shoulder and sunlit left-front sheen (matches S03)
     const pos = bowlGeo.attributes.position;
     const n = pos.count;
     const rgb = new Float32Array(n * 3);
-    const cLip = new THREE.Color(0x9a622a);
-    const cBelly = new THREE.Color(0x4e2e16);
-    const cBase = new THREE.Color(0x1f1209);
-    const cInner = new THREE.Color(0x52260e);
+    const cLip = new THREE.Color(0xb67736);
+    const cBelly = new THREE.Color(0x603b1d);
+    const cBase = new THREE.Color(0x28170b);
+    const cInner = new THREE.Color(0x5c2b10);
     const cTmp = new THREE.Color();
     for (let i = 0; i < n; i++) {
       const px = pos.getX(i);
@@ -831,16 +861,16 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
       const pr = Math.hypot(px, pz);
       const ang = Math.atan2(pz, px);
       // Subtle hammered-bronze sheen + warm corridor key catch on the -x/+z shoulder
-      const hammer = 0.95 + 0.05 * Math.sin(ang * 6.0 + py * 28.0);
-      const keySide = 0.82 + 0.36 * Math.max(0, (-px * 0.75 + pz * 0.66) / Math.max(0.05, pr));
-      const lipT = Math.max(0, Math.min(1, (py - 0.47) / 0.048));
+      const hammer = 0.94 + 0.06 * Math.sin(ang * 6.0 + py * 28.0);
+      const keySide = 0.78 + 0.46 * Math.max(0, (-px * 0.78 + pz * 0.63) / Math.max(0.05, pr));
+      const lipT = Math.max(0, Math.min(1, (py - 0.465) / 0.052));
       const baseT = Math.max(0, Math.min(1, (0.38 - py) / 0.14));
       const innerT = py > 0.36 && pr < 0.255 ? 0.8 : 0;
       cTmp.copy(cBelly).lerp(cBase, baseT).lerp(cLip, lipT * (1 - innerT * 0.5));
       if (innerT > 0) cTmp.lerp(cInner, innerT * (1 - lipT * 0.6));
       cTmp.multiplyScalar(hammer * keySide);
-      rgb[i * 3] = Math.min(1.3, cTmp.r);
-      rgb[i * 3 + 1] = Math.min(1.2, cTmp.g);
+      rgb[i * 3] = Math.min(1.35, cTmp.r);
+      rgb[i * 3 + 1] = Math.min(1.22, cTmp.g);
       rgb[i * 3 + 2] = Math.min(1.0, cTmp.b);
     }
     bowlGeo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
@@ -849,13 +879,13 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   rimGeo.rotateX(Math.PI / 2);
   rimGeo.translate(0, 0.506, 0);
   {
-    // Crisp blazing fire-lit gold-bronze highlight along the very top lip, dark antique bronze underside
+    // Crisp blazing fire-lit gold-bronze highlight along the very top lip, warm antique bronze underside
     const pos = rimGeo.attributes.position;
     const n = pos.count;
     const rgb = new Float32Array(n * 3);
-    const cTopFire = new THREE.Color(0xffd27a);
-    const cOuterRim = new THREE.Color(0x9a5f26);
-    const cUnderRim = new THREE.Color(0x2c180b);
+    const cTopFire = new THREE.Color(0xffda86);
+    const cOuterRim = new THREE.Color(0xb06e2e);
+    const cUnderRim = new THREE.Color(0x361e0e);
     const cTmp = new THREE.Color();
     for (let i = 0; i < n; i++) {
       const px = pos.getX(i);
@@ -865,7 +895,7 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
       const topT = Math.max(0, Math.min(1, (py - 0.498) / 0.026));
       const topPow = topT * topT;
       const innerGlow = Math.max(0, Math.min(1, (0.305 - pr) / 0.036));
-      cTmp.copy(cUnderRim).lerp(cOuterRim, topT).lerp(cTopFire, topPow * (0.55 + 0.45 * innerGlow));
+      cTmp.copy(cUnderRim).lerp(cOuterRim, topT).lerp(cTopFire, topPow * (0.58 + 0.42 * innerGlow));
       rgb[i * 3] = Math.min(1.5, cTmp.r);
       rgb[i * 3 + 1] = Math.min(1.35, cTmp.g);
       rgb[i * 3 + 2] = Math.min(1.1, cTmp.b);
@@ -875,7 +905,7 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   const collarGeo = new THREE.TorusGeometry(0.232, 0.013, 6, 16);
   collarGeo.rotateX(Math.PI / 2);
   collarGeo.translate(0, 0.385, 0);
-  tintGeo(collarGeo, 0x5c371a);
+  tintGeo(collarGeo, 0x6c4220);
 
   const legProto = new THREE.CylinderGeometry(0.014, 0.018, 0.88, 6);
   const strutProto = new THREE.CylinderGeometry(0.0085, 0.0085, 0.56, 5);
@@ -883,7 +913,7 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   const ringGeo = new THREE.TorusGeometry(0.195, 0.011, 6, 16);
   ringGeo.rotateX(Math.PI / 2);
   ringGeo.translate(0, -0.24, 0);
-  tintGeo(ringGeo, 0x26201a);
+  tintTripodMetal(ringGeo);
 
   const allGeos: THREE.BufferGeometry[] = [bowlGeo, rimGeo, collarGeo, ringGeo];
   const upVec = new THREE.Vector3(0, 1, 0);
@@ -904,12 +934,12 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
     quat.setFromUnitVectors(upVec, pTop.clone().sub(pBot).normalize());
     mat4.compose(pTop.clone().add(pBot).multiplyScalar(0.5), quat, scaleOne);
     leg.applyMatrix4(mat4);
-    allGeos.push(tintGeo(leg, 0x26201a));
+    allGeos.push(tintTripodMetal(leg));
 
     const foot = footProto.clone();
     foot.rotateY(-a + Math.PI / 2);
     foot.translate(pBot.x + Math.cos(a) * 0.018, pBot.y + 0.012, pBot.z + Math.sin(a) * 0.018);
-    allGeos.push(tintGeo(foot, 0x26201a));
+    allGeos.push(tintTripodMetal(foot));
   }
 
   for (let i = 0; i < 3; i++) {
@@ -928,7 +958,7 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
       quat.setFromUnitVectors(upVec, dir.normalize());
       mat4.compose(p1.clone().add(p2).multiplyScalar(0.5), quat, new THREE.Vector3(1, len / 0.56, 1));
       bar.applyMatrix4(mat4);
-      allGeos.push(tintGeo(bar, 0x26201a));
+      allGeos.push(tintTripodMetal(bar));
     }
   }
   legProto.dispose();
