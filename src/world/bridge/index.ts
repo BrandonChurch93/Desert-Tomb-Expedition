@@ -677,24 +677,25 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float chasmInterior = 1.0 - smoothstep(-57.6, -55.8, vBridgeWorldPos.z);
                           float farFireWarmth = 0.42 + 0.58 * (1.0 - smoothstep(-63.5, -58.0, vBridgeWorldPos.z));
                           totalEmissiveRadiance += diffuseColor.rgb * vec3(0.26, 0.155, 0.078) * rimBand * farFireWarmth * (0.48 + 0.52 * chasmInterior);
-                          // Warm brazier bounce & chiseled edge catchlight on far pit-ledge & brazier pedestal masonry courses (y = -3.48..-5.15, fading into abyss)
+                          // Warm brazier bounce & chiseled edge catchlight on far pit-ledge & brazier pedestal masonry courses (y = -3.48..-4.85, sinking into deep abyss)
                           float farPedestalZ = 1.0 - smoothstep(-63.75, -61.80, vBridgeWorldPos.z);
                           float nearPedestalZ = smoothstep(-57.80, -55.85, vBridgeWorldPos.z);
-                          float pedestalDepth = smoothstep(-5.25, -3.60, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.52, -3.45, vBridgeWorldPos.y));
-                          float underBrazierX = 0.52 + 0.48 * smoothstep(0.75, 2.15, abs(vBridgeWorldPos.x));
+                          float pedestalDepth = smoothstep(-4.85, -3.56, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.52, -3.45, vBridgeWorldPos.y));
+                          float underBrazierX = 0.44 + 0.56 * smoothstep(0.70, 2.10, abs(vBridgeWorldPos.x));
+                          float bridgeDeckShadow = 1.0 - (1.0 - smoothstep(0.55, 1.30, abs(vBridgeWorldPos.x))) * smoothstep(-4.95, -3.65, vBridgeWorldPos.y) * 0.48;
                           float nearBasinX = 0.56 + 0.44 * (1.0 - smoothstep(-2.45, 0.95, vBridgeWorldPos.x));
-                          float courseCatch = (1.0 - pitMortarMask * 0.88) * (0.48 + 1.25 * pitBevelCatch + 0.58 * pitEdgeWear);
-                          float copingLip = smoothstep(-3.92, -3.50, vBridgeWorldPos.y) * (1.0 - pitMortarMask * 0.65);
-                          vec3 pedestalBounce = vec3(0.215, 0.122, 0.046) * courseCatch + vec3(0.235, 0.135, 0.048) * copingLip;
-                          float pedestalMask = clamp(farPedestalZ * underBrazierX + nearPedestalZ * nearBasinX * 1.25, 0.0, 1.35);
-                          totalEmissiveRadiance += (diffuseColor.rgb * 0.72 + vec3(0.16, 0.11, 0.06)) * pedestalBounce * pedestalDepth * pedestalMask;
-                          // Subtle recessed pit-wall ashlar masonry courses & top-bevel catchlight fading smoothly into chasm mist
-                          float strataDepth = (1.0 - smoothstep(-3.85, -3.50, vBridgeWorldPos.y)) * smoothstep(-5.85, -4.05, vBridgeWorldPos.y);
-                          float coolShift = 1.0 - smoothstep(-5.75, -3.90, vBridgeWorldPos.y);
-                          vec3 strataGlow = mix(vec3(0.125, 0.074, 0.032), vec3(0.014, 0.018, 0.026), coolShift);
+                          float courseCatch = (1.0 - pitMortarMask * 0.84) * (0.44 + 1.15 * pitBevelCatch + 0.52 * pitEdgeWear);
+                          float copingLip = smoothstep(-3.88, -3.50, vBridgeWorldPos.y) * (1.0 - pitMortarMask * 0.62);
+                          vec3 pedestalBounce = vec3(0.205, 0.114, 0.040) * courseCatch + vec3(0.230, 0.130, 0.044) * copingLip;
+                          float pedestalMask = clamp(farPedestalZ * underBrazierX * bridgeDeckShadow + nearPedestalZ * nearBasinX * 1.18, 0.0, 1.30);
+                          totalEmissiveRadiance += (diffuseColor.rgb * 0.76 + vec3(0.085, 0.055, 0.026)) * pedestalBounce * pedestalDepth * pedestalMask;
+                          // Subtle recessed pit-wall ashlar masonry courses & top-bevel catchlight fading smoothly into deep chasm abyss
+                          float strataDepth = (1.0 - smoothstep(-3.85, -3.50, vBridgeWorldPos.y)) * smoothstep(-5.55, -4.05, vBridgeWorldPos.y);
+                          float coolShift = 1.0 - smoothstep(-5.45, -3.90, vBridgeWorldPos.y);
+                          vec3 strataGlow = mix(vec3(0.110, 0.064, 0.026), vec3(0.010, 0.013, 0.020), coolShift);
                           float subtleStrata = 0.50 + 0.50 * pitStrataBand;
-                          float masonryRelief = (1.0 - pitMortarMask * 0.82) + pitBevelCatch * 0.92 + pitEdgeWear * 0.42;
-                          totalEmissiveRadiance += diffuseColor.rgb * strataGlow * subtleStrata * masonryRelief * strataDepth * chasmInterior * (0.55 + 0.45 * farFireWarmth);
+                          float masonryRelief = (1.0 - pitMortarMask * 0.80) + pitBevelCatch * 0.86 + pitEdgeWear * 0.38;
+                          totalEmissiveRadiance += diffuseColor.rgb * strataGlow * subtleStrata * masonryRelief * strataDepth * bridgeDeckShadow * chasmInterior * (0.55 + 0.45 * farFireWarmth);
                           // Velvety warm-umber-to-cool-slate chasm depth haze hanging below the bridge deck, fading into deep abyss below y = -6.1
                           float mistDepth = (1.0 - smoothstep(-4.35, -3.65, vBridgeWorldPos.y)) * smoothstep(-6.20, -4.55, vBridgeWorldPos.y);
                           float mistWisp = 0.62 + 0.38 * (macroPatch * 0.65 + grimeStreak * 0.35);
@@ -727,7 +728,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v20_cornice_soot_streaks';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v21_chasm_depth';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
