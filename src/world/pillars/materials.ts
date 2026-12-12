@@ -111,10 +111,18 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
           #include <map_fragment>
           float cAo = pillarsFloorContactAo(vContactWorldPos.xz);
           float sPool = pillarsFloorSunPool(vContactWorldPos.xz) * uSunPoolIntensity * smoothstep(0.25, 0.85, cAo);
-          diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * vec3(1.18, 1.02, 0.74));
+          diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * vec3(0.75, 0.82, 0.92));
+          `,
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          `
+          #include <emissivemap_fragment>
+          totalEmissiveRadiance += diffuseColor.rgb * sPool * vec3(0.34, 0.31, 0.25);
           `,
         );
     };
+    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v2';
   };
 
   const sandstoneFloor = new THREE.MeshStandardMaterial({
@@ -123,6 +131,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
     bumpScale: 0.045,
+    color: new THREE.Color(0xc2ccd6),
     roughness: 0.88,
     metalness: 0.03,
   });
