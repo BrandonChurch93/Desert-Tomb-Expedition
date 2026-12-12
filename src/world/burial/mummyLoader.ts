@@ -450,20 +450,20 @@ function createMummyGarlandsAndNecklaces(
   ]);
   petalGeo.setAttribute('position', new THREE.BufferAttribute(petalVerts, 3));
   // Base-to-tip botanical occlusion gradient: deep desiccated umber at the cupped stem base,
-  // slightly darker along the inner trough, warming toward weathered parchment at the curled edges/tip (S11)
+  // darker dried-sepia along the inner trough, warming to bleached parchment-ivory at the curled edges/tip (S11 / T100)
   const petalColors = new Float32Array([
     // 0: stem base (deep calyx shadow)
-    0.34, 0.25, 0.19,
-    // 1..3: lower-mid cupped cross-section (edges warmer, center trough shaded)
-    0.72, 0.62, 0.50,
-    0.52, 0.43, 0.34,
-    0.72, 0.62, 0.50,
+    0.24, 0.17, 0.12,
+    // 1..3: lower-mid cupped cross-section (edges warmer parchment, center trough shaded)
+    0.66, 0.56, 0.44,
+    0.38, 0.30, 0.22,
+    0.66, 0.56, 0.44,
     // 4..6: upper-mid tapering cupped blade
-    0.92, 0.84, 0.72,
-    0.76, 0.66, 0.55,
-    0.92, 0.84, 0.72,
-    // 7: crisp pointed curled petal tip (slightly toasted/dried parchment edge)
-    0.84, 0.72, 0.58,
+    0.94, 0.86, 0.72,
+    0.68, 0.58, 0.46,
+    0.94, 0.86, 0.72,
+    // 7: crisp pointed curled petal tip (sun-bleached dry parchment edge)
+    0.98, 0.90, 0.76,
   ]);
   petalGeo.setAttribute('color', new THREE.BufferAttribute(petalColors, 3));
   petalGeo.setIndex([
@@ -482,6 +482,31 @@ function createMummyGarlandsAndNecklaces(
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
+  petalMat.customProgramCacheKey = () => 'burial.mummy.driedPetal.v1';
+  petalMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vPetalLocalPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPetalLocalPos = position;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vPetalLocalPos;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        {
+          // Fine longitudinal botanical veins & papery desiccated-petal mottling (S11 / T100)
+          float vein = 0.5 + 0.5 * sin(vPetalLocalPos.x * 2600.0 + sin(vPetalLocalPos.z * 320.0) * 1.4);
+          float tipT = clamp(vPetalLocalPos.z / 0.0195, 0.0, 1.0);
+          float edgeT = clamp(abs(vPetalLocalPos.x) / 0.0042, 0.0, 1.0);
+          float mottle = 0.5 + 0.5 * sin(vPetalLocalPos.z * 480.0 + vPetalLocalPos.x * 920.0);
+          // Desaturate warm peach toward dry antique parchment-sepia with subtle bleached curled tips
+          float pLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+          vec3 dryCol = mix(diffuseColor.rgb, vec3(pLuma * 1.04, pLuma * 0.95, pLuma * 0.78), 0.38);
+          dryCol *= (0.86 + 0.24 * vein) * (0.90 + 0.18 * mottle);
+          dryCol = mix(dryCol, dryCol * vec3(1.14, 1.12, 1.06), smoothstep(0.62, 0.98, tipT) * (0.55 + 0.45 * edgeT));
+          diffuseColor.rgb = max(dryCol, vec3(0.0));
+        }`,
+      );
+  };
 
   // Dark dried calyx / bud core & narrow dried persea leaf cluster geometry
   const calyxGeo = new THREE.DodecahedronGeometry(0.0048, 0);
@@ -497,20 +522,20 @@ function createMummyGarlandsAndNecklaces(
   const petalTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: THREE.Vector3; col: THREE.Color }> = [];
   const calyxTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: THREE.Vector3; col: THREE.Color }> = [];
 
-  // Museum dried-botanical palette matching SR1 11: weathered desiccated parchment, sepia ochre, faded rose-umber (T88)
+  // Museum dried-botanical palette matching SR1 11: weathered bleached parchment, sepia ochre, desiccated umber (T100)
   const outerPalette = [
-    new THREE.Color(0x826849),
-    new THREE.Color(0x72583c),
-    new THREE.Color(0x634a31),
-    new THREE.Color(0x553d27),
-    new THREE.Color(0x795f42),
+    new THREE.Color(0x988263),
+    new THREE.Color(0x826a4d),
+    new THREE.Color(0x6e573d),
+    new THREE.Color(0x5b442d),
+    new THREE.Color(0x8b7456),
   ];
   const innerPalette = [
-    new THREE.Color(0x70563a),
-    new THREE.Color(0x5a3b2b),
-    new THREE.Color(0x4a2c20),
-    new THREE.Color(0x664b32),
-    new THREE.Color(0x3e2119),
+    new THREE.Color(0x765d42),
+    new THREE.Color(0x5e4130),
+    new THREE.Color(0x4b2f22),
+    new THREE.Color(0x6b5239),
+    new THREE.Color(0x3f241a),
   ];
   const calyxPalette = [
     new THREE.Color(0x361b15),
