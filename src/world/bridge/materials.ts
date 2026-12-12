@@ -61,6 +61,44 @@ export function createBridgeMaterials(
     envMap,
     envMapIntensity: 0,
   });
+  chasmArch.onBeforeCompile = (shader): void => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vArchWorldPos;\nvarying vec3 vArchWorldNormal;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvArchWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvArchWorldNormal = normalize(mat3(modelMatrix) * objectNormal);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vArchWorldPos;\nvarying vec3 vArchWorldNormal;')
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        // Match bk_bridge_shell weathered cool-buff sandstone + fire-soot darkening & tight wall-contact AO on torch corbels
+        float bArchLuma = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(bArchLuma) * vec3(0.90, 0.94, 1.00), 0.72);
+        float bIsCorbel = step(-2.78, vArchWorldPos.x) * (1.0 - step(-2.48, vArchWorldPos.x))
+          * step(-2.35, vArchWorldPos.y) * (1.0 - step(-1.75, vArchWorldPos.y));
+        float bCorbelWallAO = 1.0;
+        if (bIsCorbel > 0.5) {
+          float bWallSeat = 1.0 - smoothstep(-2.75, -2.56, vArchWorldPos.x);
+          float bUnderShadow = 1.0 - smoothstep(-2.22, -1.96, vArchWorldPos.y);
+          float bFarBrazierSmoke = 1.0 - smoothstep(-64.9, -63.4, vArchWorldPos.z);
+          bCorbelWallAO = (1.0 - 0.52 * bWallSeat) * (1.0 - 0.34 * bUnderShadow) * (1.0 - 0.38 * bFarBrazierSmoke);
+          diffuseColor.rgb *= bCorbelWallAO * vec3(0.56, 0.54, 0.52);
+        }
+        `,
+      )
+      .replace(
+        '#include <aomap_fragment>',
+        `#include <aomap_fragment>
+        if (bIsCorbel > 0.5) {
+          reflectedLight.indirectDiffuse *= bCorbelWallAO;
+          reflectedLight.indirectSpecular *= bCorbelWallAO;
+        }
+        `,
+      );
+  };
+  chasmArch.customProgramCacheKey = (): string => 'bridge_chasm_arch_weather_v1';
 
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'bridge_ceiling_stone',
