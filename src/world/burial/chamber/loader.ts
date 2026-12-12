@@ -239,6 +239,18 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               }
               reflectedLight.indirectSpecular += vec3( 0.088, 0.050, 0.020 ) * _lidMask
                 * ( _bevel * 0.58 + _rimGraze * 0.88 ) * _frontTilt * _stoneGrain * _chipBreak * _bLit;
+            }
+            if ( vBurialWorldPos.z > -109.25 && vBurialWorldNormal.z > 0.35 && vBurialWorldPos.y < -2.38 && vBurialWorldPos.y > -3.02 && abs( vBurialWorldPos.x ) < 0.85 ) {
+              // Warm golden firelight specular bloom from the two flanking oil troughs onto the lower-left & lower-right honed black-granite front corners of the sarcophagus (S10, zero when unlit, T91)
+              float _scEdge = clamp( ( abs( vBurialWorldPos.x ) - 0.34 ) * 2.25, 0.0, 1.0 );
+              float _scLow = clamp( ( -2.48 - vBurialWorldPos.y ) * 2.15, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.y + 3.01 ) * 8.5, 0.0, 1.0 );
+              float _scCorner = _scEdge * _scEdge * _scLow;
+              vec2 _scP = vBurialWorldPos.xy;
+              vec2 _scW = abs( fract( _scP * 24.0 + vec2( _scP.y * 11.3, -_scP.x * 13.7 ) ) * 2.0 - 1.0 );
+              float _scGrain = 0.68 + 0.64 * ( _scW.x * 0.54 + _scW.y * 0.46 );
+              float _scFres = 0.45 + 0.55 * _bFresnel;
+              reflectedLight.indirectSpecular += vec3( 0.28, 0.145, 0.036 ) * _scCorner * _scGrain * _scFres * _bLit;
+              reflectedLight.indirectDiffuse += vec3( 0.048, 0.024, 0.006 ) * _scCorner * _scGrain * _bLit;
             }`
           : '';
         const trimFriezeSheen = isTrim
