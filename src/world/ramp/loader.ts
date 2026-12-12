@@ -2238,8 +2238,13 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     Object.entries(manifest.materials).map(async ([name, def]) => {
       const mat = new THREE.MeshStandardMaterial({
         name,
-        color: def.color ? new THREE.Color(def.color[0], def.color[1], def.color[2]) : new THREE.Color(1, 1, 1),
-        roughness: def.roughness,
+        color:
+          name === 'ramp_floor'
+            ? new THREE.Color(0.85, 0.79, 0.71)
+            : def.color
+              ? new THREE.Color(def.color[0], def.color[1], def.color[2])
+              : new THREE.Color(1, 1, 1),
+        roughness: name === 'ramp_floor' ? 0.82 : def.roughness,
         metalness: def.metalness,
       });
       if (def.albedo) mat.map = keep(await loadTexture(texLoader, `${baseUrl}/${def.albedo}`, THREE.SRGBColorSpace, true));
@@ -2250,11 +2255,13 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
             ? 2.15
             : name === 'ramp_stone'
               ? 1.85
-              : name === 'ramp_ceiling'
-                ? 1.45
-                : name === 'ramp_sand'
+              : name === 'ramp_floor'
+                ? 1.80
+                : name === 'ramp_ceiling'
                   ? 1.45
-                  : 0.9;
+                  : name === 'ramp_sand'
+                    ? 1.45
+                    : 0.9;
         mat.normalScale.set(ns, -ns);
       }
       applyRampBakedLight(mat, pack0, uniforms);
