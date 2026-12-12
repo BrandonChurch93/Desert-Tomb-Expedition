@@ -589,6 +589,13 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _cLip = clamp( ( vBurialWorldPos.y + 3.32 ) * 6.5, 0.0, 1.0 );
               float _cEnds = clamp( ( vBurialWorldPos.z + 107.58 ) * 4.0, 0.0, 1.0 ) * clamp( ( -105.42 - vBurialWorldPos.z ) * 4.0, 0.0, 1.0 );
               reflectedLight.indirectDiffuse += vec3( 0.22, 0.105, 0.022 ) * _cInner * _cLip * _cEnds * _cLit;
+            } else if ( vBurialWorldPos.z < -107.38 && vBurialWorldPos.z > -108.14 && abs( vBurialWorldPos.x ) < 1.90 && vBurialWorldPos.y > -3.35 && vBurialWorldPos.y < -2.95 ) {
+              // Warm firelight catch along the chiseled leading nosing edges of both front dais steps opposite the foreground oil troughs (zero when unlit)
+              float _stLit = step( 0.001, lightMapIntensity );
+              float _st1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.25 ) * 12.0 );
+              float _st2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.00 ) * 12.0 );
+              float _stTrough = 0.38 + 0.62 * max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 0.812 ) * 1.15 );
+              reflectedLight.indirectDiffuse += vec3( 0.18, 0.088, 0.020 ) * ( _st1 + _st2 * 0.82 ) * _stTrough * _stLit;
             }
             reflectedLight.directDiffuse *= _bAo;
             reflectedLight.indirectDiffuse *= _bAo;
@@ -601,7 +608,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
         isGranite
           ? 'burial.chamber.graniteGraze'
           : isStone
-            ? 'burial.chamber.stoneContactAo'
+            ? 'burial.chamber.stoneContactAo.v2'
             : isGold
               ? 'burial.chamber.goldPatina.v2'
               : isBronze
