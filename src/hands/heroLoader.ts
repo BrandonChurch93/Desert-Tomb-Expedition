@@ -310,25 +310,33 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       cb = cb * (1 - clawMask) + 1.14 * clawMask;
     }
 
-    // Blend leather belt loop (rich dark oiled saddle-chestnut leather with burnished edges & recessed antique-brass rivets, DS P1)
+    // Blend leather belt loop (rich dark oiled saddle-chestnut leather with burnished top/bottom edges & 3D molded antique-brass rivets, DS P1, Q3 Trial 71)
     if (loopMask > 0.001) {
-      const loopEdge = smoothstep01((y - 0.088) / 0.007) * smoothstep01((0.126 - y) / 0.007);
-      const leatherGrain = 0.90 + 0.10 * Math.sin(y * 420.0 + x * 310.0 + z * 270.0);
-      const edgeShade = (0.36 + 0.64 * loopEdge) * leatherGrain;
-      // Crisp small antique-brass rivet studs with dark recessed leather socket rings (DS P1)
-      const sideRivetDist = Math.hypot(y - 0.111, z);
-      const sideZone = smoothstep01((Math.abs(x) - 0.0112) / 0.0018);
-      const sideRivet = sideZone * smoothstep01((0.0030 - sideRivetDist) / 0.0011);
-      const sideRing = sideZone * smoothstep01((0.0046 - sideRivetDist) / 0.0012) * (1 - sideRivet);
-      const earRivetDist = Math.hypot(x + 0.0025, y - 0.111);
-      const earZone = smoothstep01((Math.abs(z) - 0.0152) / 0.0020);
-      const earRivet = earZone * smoothstep01((0.0030 - earRivetDist) / 0.0011);
-      const earRing = earZone * smoothstep01((0.0046 - earRivetDist) / 0.0012) * (1 - earRivet);
-      const brassRivet = Math.min(1, sideRivet + earRivet);
-      const socketShade = 1.0 - 0.55 * Math.min(1, sideRing + earRing);
-      const lr = 0.44 * edgeShade * socketShade * (1 - brassRivet) + 1.65 * brassRivet;
-      const lg = 0.27 * edgeShade * socketShade * (1 - brassRivet) + 1.25 * brassRivet;
-      const lb = 0.15 * edgeShade * socketShade * (1 - brassRivet) + 0.42 * brassRivet;
+      // Belt loop spans y = [0.103, 0.125]; darken both top and bottom burnished leather edges symmetrically
+      const loopEdge = smoothstep01((y - 0.103) / 0.0042) * smoothstep01((0.125 - y) / 0.0042);
+      const leatherGrain = 0.88 + 0.12 * Math.sin(y * 420.0 + x * 310.0 + z * 270.0);
+      const edgeShade = (0.34 + 0.66 * loopEdge) * leatherGrain;
+      // Exact 3D molded rivet domes on both ±Z leather strap ears at (y = 0.1140, |z| = 0.0147, x < -0.0068 or x > +0.0038)
+      const az = Math.abs(z);
+      const rivetDist = Math.hypot(y - 0.114, az - 0.0147);
+      const rivetFace = Math.max(
+        smoothstep01((-0.0056 - x) / 0.0014),
+        smoothstep01((x - 0.0026) / 0.0014)
+      );
+      const brassRivet = rivetFace * smoothstep01((0.0034 - rivetDist) / 0.0009);
+      const rivetCrown = rivetFace * smoothstep01((0.0022 - rivetDist) / 0.0015);
+      const socketRing =
+        rivetFace *
+        smoothstep01((0.0050 - rivetDist) / 0.0012) *
+        (1 - brassRivet);
+      const socketShade = 1.0 - 0.68 * socketRing;
+      // Warm saddle-chestnut leather body (DS P1) + gleaming yellow-gold antique-brass domed rivet studs (compensating reddish-brown leather map)
+      const br = 2.55 + 1.15 * rivetCrown;
+      const bg = 2.48 + 1.32 * rivetCrown;
+      const bb = 0.68 + 0.48 * rivetCrown;
+      const lr = 0.56 * edgeShade * socketShade * (1 - brassRivet) + br * brassRivet;
+      const lg = 0.30 * edgeShade * socketShade * (1 - brassRivet) + bg * brassRivet;
+      const lb = 0.14 * edgeShade * socketShade * (1 - brassRivet) + bb * brassRivet;
       cr = cr * (1 - loopMask) + lr * loopMask;
       cg = cg * (1 - loopMask) + lg * loopMask;
       cb = cb * (1 - loopMask) + lb * loopMask;
