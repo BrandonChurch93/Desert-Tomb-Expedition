@@ -486,11 +486,11 @@ float bDeckNoise(vec2 p) {
     float bUnderTorus = (1.0 - smoothstep(0.0, 0.12, abs(vBridgeGoldWorldPos.y + 1.04))) * bDoorMask;
     float bJambY = 1.0 - smoothstep(-1.18, -1.04, vBridgeGoldWorldPos.y);
     float bAbsX = abs(vBridgeGoldWorldPos.x);
-    float bJambGroove = ((1.0 - smoothstep(0.0, 0.06, abs(bAbsX - 0.77))) + (1.0 - smoothstep(0.0, 0.06, abs(bAbsX - 0.94)))) * bJambY;
+    float bJambGroove = ((1.0 - smoothstep(0.0, 0.055, abs(bAbsX - 0.77))) + (1.0 - smoothstep(0.0, 0.055, abs(bAbsX - 0.94))) + (1.0 - smoothstep(0.0, 0.048, abs(bAbsX - 1.08))) * 0.85) * bJambY;
     float bDoorFoot = (1.0 - smoothstep(-3.48, -2.98, vBridgeGoldWorldPos.y)) * bDoorMask;
     float bCorniceLip = (1.0 - smoothstep(0.0, 0.055, abs(vBridgeGoldWorldPos.y + 0.66))) * (1.0 - smoothstep(1.05, 1.28, bAbsX)) * bDoorMask;
     float bTorusCrest = (1.0 - smoothstep(0.0, 0.048, abs(vBridgeGoldWorldPos.y + 0.94))) * (1.0 - smoothstep(0.95, 1.18, bAbsX)) * bDoorMask;
-    // Hand-beaten antique gold-leaf sheet seams, hammered tarnish blotches & inner jamb arris catchlights (S06)
+    // Hand-beaten antique gold-leaf sheet seams, hammered tarnish blotches & inner/outer jamb arris catchlights (S06)
     float bLeafCellY = floor((vBridgeGoldWorldPos.y + 3.5) * 2.35);
     float bLeafCellX = floor((vBridgeGoldWorldPos.x + 2.0) * 2.65);
     float bLeafRand = fract(sin(bLeafCellX * 12.9898 + bLeafCellY * 78.233) * 43758.5453);
@@ -500,22 +500,24 @@ float bDeckNoise(vec2 p) {
     float bLeafBlotch = (0.5 + 0.5 * sin(vBridgeGoldWorldPos.x * 7.8 + vBridgeGoldWorldPos.y * 5.4 + bLeafRand * 6.283)) *
       (0.5 + 0.5 * cos(vBridgeGoldWorldPos.x * 13.5 - vBridgeGoldWorldPos.y * 11.2));
     float bLeafPatina = smoothstep(0.32, 0.86, bLeafBlotch * 0.65 + bLeafRand * 0.35) * bDoorMask;
+    float bBrushedSheen = (0.88 + 0.12 * sin(vBridgeGoldWorldPos.x * 58.0 + bLeafRand * 6.283)) * bDoorMask;
     float bInnerJambArris = (1.0 - smoothstep(0.0, 0.036, abs(bAbsX - 0.665))) * bJambY * smoothstep(0.25, 0.80, bPortalN.z);
+    float bOuterJambArris = (1.0 - smoothstep(0.0, 0.032, abs(bAbsX - 1.015))) * bJambY * smoothstep(0.25, 0.80, bPortalN.z);
     float bLintelArris = (1.0 - smoothstep(0.0, 0.036, abs(vBridgeGoldWorldPos.y + 1.15))) * (1.0 - smoothstep(0.64, 0.84, bAbsX)) * bDoorMask;
     bPortalArrisGlint = clamp(
       bSunCrownHighlight * 1.10 + bSunBezelCrest * 0.95 + bRayCrest * smoothstep(0.0, 0.65, bPortalN.z) * 0.85 +
-      bCorniceLip * 0.56 + bTorusCrest * 0.44 + bInnerJambArris * 0.58 + bLintelArris * 0.48,
+      bCorniceLip * 0.64 + bTorusCrest * 0.52 + bInnerJambArris * 0.62 + bOuterJambArris * 0.44 + bLintelArris * 0.52,
       0.0,
       1.0
     ) * bGoldIsPortal;
     bPortalAO = clamp(
       bSunInnerGroove * 0.95 + bSunRayRoot * 0.90 + bDomePerimeter * 0.46 + bDomeLowerCrescent * 0.82 + bRayValley * 0.78 + bRayShadowSide * 0.72 + bSunSeatAO * 0.74 +
-      bUnderCornice * 0.92 + bUnderTorus * 0.78 + bJambGroove * 0.68 + bDoorFoot * 0.52 + bLeafSeam * 0.24 + bLeafPatina * 0.16,
+      bUnderCornice * 0.96 + bUnderTorus * 0.82 + bJambGroove * 0.74 + bDoorFoot * 0.54 + bLeafSeam * 0.28 + bLeafPatina * 0.18,
       0.0,
       0.95
     ) * bGoldIsPortal;
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.76, 0.58, 0.32), bLeafPatina * 0.52);
-    diffuseColor.rgb *= (0.91 + 0.16 * bLeafRand) * (1.0 - bLeafSeam * 0.24) * mix(1.0, bDomeHammer, bDomeMask);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.76, 0.58, 0.32), bLeafPatina * 0.54);
+    diffuseColor.rgb *= (0.90 + 0.18 * bLeafRand) * (1.0 - bLeafSeam * 0.26) * mix(1.0, bBrushedSheen, bDoorMask) * mix(1.0, bDomeHammer, bDomeMask);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.18, 0.095, 0.024), bPortalAO * 0.88);
     diffuseColor.rgb *= (1.0 - bPortalAO * 0.62);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.32, 1.16, 0.82) + vec3(0.088, 0.054, 0.012), clamp(bSunCrownHighlight * 0.92 + bSunBezelCrest * 0.72 + bRayCrest * 0.44 + bInnerJambArris * 0.42 + bLintelArris * 0.36, 0.0, 1.0));
@@ -560,7 +562,7 @@ float bDeckNoise(vec2 p) {
   }`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v15';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v16';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
