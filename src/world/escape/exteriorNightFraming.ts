@@ -1496,12 +1496,13 @@ varying float vMrCliffMask;`,
   });
   materials.push(mistMat);
 
-  // Three soft, non-stacking dusty collapse mist billows wrapping both colossi bases
-  // and the mid-court sand transition cleanly clear of foreground rubble (SR4 13a; 1 draw call).
+  // Four soft, non-stacking dusty collapse mist billows wrapping both colossi bases,
+  // the mid-court sand transition, and the right rubble apron / cliff foot (SR4 13a; 1 draw call; Trial 114).
   const s13aMistPositions: Array<[number, number, number, number, number, number]> = [
     [-1.65, -0.16, 4.3, 1.16, 0.84, 0.08],
     [1.65, -0.18, 4.7, 1.14, 0.82, -0.08],
     [-0.15, -0.68, 8.6, 1.38, 0.48, 0.03],
+    [2.45, -0.56, 7.6, 0.98, 0.58, -0.16],
   ];
   const s13aMistParts: THREE.BufferGeometry[] = [];
   for (const [x, y, z, sx, sy, rotY] of s13aMistPositions) {
