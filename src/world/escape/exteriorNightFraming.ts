@@ -1617,9 +1617,17 @@ varying float vMrCliffMask;`,
     const wx = s13aPos.getX(i);
     const wz = s13aPos.getZ(i);
 
-    // Organic wavy rear taper tucking cleanly beneath the collapsed doorway sand mound (z ≈ 2.2..3.8)
-    const waveEdge = Math.sin(wx * 1.15) * 0.35 + Math.cos(wx * 2.25 + 0.6) * 0.16;
-    const frontFade = smoothstep01(2.2 + waveEdge, 3.8 + waveEdge, wz);
+    // Follow the underlying front court's tilted sandDriftMain ramp (centre z=3.837,
+    // tilt +10.62°, rightRise +0.14m) from z ≈ 7.2 up to z ≈ 2.2 so the wind-rippled
+    // moonlit sand drapes seamlessly over the pale-grey ramp into the doorway mound.
+    const rightRise = Math.max(0, (wx + 1.0) / 4.5) * 0.14;
+    const driftTopY = -0.595 - (wz - 3.874) * 0.1875 + rightRise + 0.068;
+    const driftMask = (1.0 - smoothstep01(6.5, 7.6, wz)) * (1.0 - smoothstep01(3.2, 4.2, Math.abs(wx)));
+    const slopeBaseY = Math.max(-1.080, -1.080 * (1.0 - driftMask) + driftTopY * driftMask);
+
+    // Organic wavy rear taper tucking cleanly beneath the collapsed doorway mound (z ≈ 2.2..3.0)
+    const waveEdge = Math.sin(wx * 1.15) * 0.24 + Math.cos(wx * 2.25 + 0.6) * 0.12;
+    const frontFade = smoothstep01(2.15 + waveEdge, 3.05 + waveEdge, wz);
 
     // Broad wind-swept desert swells + curved transverse sand ripples (SR4 13a)
     const swell =
@@ -1631,11 +1639,10 @@ varying float vMrCliffMask;`,
       Math.cos(wx * 1.55 - wz * 0.22) * 0.48;
     const ripple =
       Math.sin(ripplePhase) * 0.013 + Math.sin(ripplePhase * 2.0 + 0.6) * 0.003;
-    // Slight sand banking against the left/right slot-canyon cliff bases & rising slightly into mound skirt
+    // Slight sand banking against the left/right slot-canyon cliff bases
     const wallBank = Math.pow(Math.max(0, (Math.abs(wx) - 2.1) / 2.3), 1.8) * 0.22;
-    const moundSkirt = (1.0 - smoothstep01(3.4, 7.6, wz)) * Math.max(0, 1.0 - Math.abs(wx) / 3.8) * 0.09;
 
-    const wy = -1.215 * (1 - frontFade) + (-1.080 + swell + ripple + wallBank + moundSkirt) * frontFade;
+    const wy = (slopeBaseY - 0.18) * (1 - frontFade) + (slopeBaseY + swell + ripple + wallBank) * frontFade;
     s13aPos.setY(i, wy);
     // Gently warped world-scaled UVs so wind ripples sweep organically around boulders & walls
     s13aUv.setXY(
