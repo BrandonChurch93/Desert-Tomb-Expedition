@@ -964,36 +964,36 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const dust = Math.max(0, dustPatch - 0.40) * 0.82 + (bevel > 0 ? 0.22 : 0);
 
       const shade =
-        (0.78 + plankShift * 0.85 + streak * 0.22 + (grain - 0.5) * 0.24 + (fineFiber - 0.5) * 0.16) *
-        (1 - seam * 0.68 - bevel * 0.30 - knot * 0.42 - split * 0.44 - nail * 0.58);
-      const rBase = 178 + plankWarm * 38;
-      const gBase = 148 + plankWarm * 30;
-      const bBase = 114 + plankWarm * 20;
-      out[0] = Math.min(255, rBase * shade + dust * 68);
-      out[1] = Math.min(255, gBase * shade + dust * 58);
-      out[2] = Math.min(255, bBase * shade + dust * 44);
+        (0.75 + plankShift * 0.92 + streak * 0.28 + (grain - 0.5) * 0.30 + (fineFiber - 0.5) * 0.20) *
+        (1 - seam * 0.78 - bevel * 0.34 - knot * 0.50 - split * 0.56 - nail * 0.68);
+      const rBase = 176 + plankWarm * 42;
+      const gBase = 144 + plankWarm * 32;
+      const bBase = 109 + plankWarm * 22;
+      out[0] = Math.min(255, rBase * shade + dust * 64);
+      out[1] = Math.min(255, gBase * shade + dust * 54);
+      out[2] = Math.min(255, bBase * shade + dust * 40);
 
       return {
         roughness: 0.86 + (1 - streak) * 0.09 + dust * 0.05,
         height: seam
-          ? 0.04
+          ? 0.03
           : Math.max(
-              0.06,
+              0.05,
               Math.min(
                 0.98,
                 0.46 +
-                  streak * 0.26 +
-                  (grain - 0.5) * 0.26 +
-                  (fineFiber - 0.5) * 0.16 -
-                  bevel * 0.28 -
-                  knot * 0.32 -
-                  split * 0.38 -
-                  nail * 0.25,
+                  streak * 0.30 +
+                  (grain - 0.5) * 0.30 +
+                  (fineFiber - 0.5) * 0.20 -
+                  bevel * 0.30 -
+                  knot * 0.36 -
+                  split * 0.44 -
+                  nail * 0.30,
               ),
             ),
       };
     },
-    4.6,
+    5.2,
   );
 
   // 5. Crisp high-contrast golden-ochre fibrous straw bedding with deep dark shadow crevices (S01)
@@ -1008,19 +1008,19 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const s3 = tiledNoise2D(seed, hStraw ^ 0x6f29, u * 0.95, v * 7, 16);
       const s4 = tiledNoise2D(seed, hStraw ^ 0x9c41, (u - v) * 3.8, (u + v) * 0.9, 16);
       const blade = Math.max(Math.max(s1, s2), Math.max(s3, s4));
-      const shadowGap = Math.pow(blade, 2.1);
-      const shade = 0.20 + shadowGap * 0.96;
+      const shadowGap = Math.pow(blade, 2.3);
+      const shade = 0.14 + shadowGap * 1.02;
 
-      out[0] = 238 * shade;
-      out[1] = 190 * shade;
-      out[2] = 84 * shade;
+      out[0] = Math.min(255, 240 * shade);
+      out[1] = Math.min(255, 188 * shade);
+      out[2] = Math.min(255, 80 * shade);
 
       return {
         roughness: 0.88 + (1 - blade) * 0.10,
-        height: Math.max(0.03, Math.min(0.98, 0.08 + shadowGap * 0.90)),
+        height: Math.max(0.03, Math.min(0.98, 0.06 + shadowGap * 0.92)),
       };
     },
-    3.8,
+    4.2,
   );
 
   // 6. Aged parchment survey map with tattered edge wear, fold creases, foxing, sepia contours, and warm patina

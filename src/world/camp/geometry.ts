@@ -1906,7 +1906,7 @@ export function buildCratesAndCansGeometry(
           ),
         });
       }
-      // End-wall top & bottom rustic frame cleats framing a recessed dark hand-grip slot (S01 left end of crate)
+      // End-wall top & bottom rustic frame cleats + dark recessed hand-hold slot pocket (S01 left end of crate)
       woodParts.push({
         geometry: mapSlatUv(new THREE.BoxGeometry(0.018, 0.040, d * 0.62), 0.32, 0.08, 0.25, 0.11),
         matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.008), h * 0.27, 0)),
@@ -1914,6 +1914,13 @@ export function buildCratesAndCansGeometry(
       woodParts.push({
         geometry: mapSlatUv(new THREE.BoxGeometry(0.018, 0.036, d * 0.62), 0.32, 0.08, 0.45, 0.21),
         matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.008), -h * 0.28, 0)),
+      });
+      woodParts.push({
+        geometry: shadeOpenCrateGeo(
+          mapSlatUv(new THREE.BoxGeometry(0.008, 0.036, 0.14), 0.15, 0.04, 0.10, 0.02),
+          () => [0.14, 0.11, 0.09],
+        ),
+        matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.002), h * 0.02, 0)),
       });
     }
 
