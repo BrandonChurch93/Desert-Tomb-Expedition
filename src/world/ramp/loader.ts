@@ -239,12 +239,13 @@ export function rampShaftProfile(u: number, v: number): number {
     0.04 * Math.cos(vc * 13.5 - uc * 8.8 + 1.3);
   const baseBloom = 0.14 + 0.10 * topSoft2;
   const rays = Math.min(1.0, (baseBloom + (1.0 - baseBloom) * Math.min(1.0, bands) ** 0.96) * turb);
-  const topIntensity = 1.0 - 0.34 * vc ** 0.85;
+  const topIntensity = 1.0 - 0.44 * vc ** 0.85;
   const rise = Math.max(0, Math.min(1, vc / 0.18));
-  const fall = Math.max(0, Math.min(1, (1 - vc) / 0.26));
+  const fall = Math.max(0, Math.min(1, (1 - vc) / 0.40));
   const riseSm = rise * rise * (3 - 2 * rise);
   const fallSm = fall * fall * (3 - 2 * fall);
-  return Math.max(0, Math.min(1, edge * rays * topIntensity * riseSm * fallSm));
+  const floorFeather = fallSm * (0.65 + 0.35 * fallSm);
+  return Math.max(0, Math.min(1, edge * rays * topIntensity * riseSm * floorFeather));
 }
 
 function createRampDayShafts(): {
