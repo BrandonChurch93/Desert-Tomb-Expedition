@@ -3343,10 +3343,18 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               {
                 // Warm golden-amber brazier firelight bloom on the right fresco wall behind the tripod brazier (S03)
                 float rightWall = smoothstep( 1.2, 2.0, vRampWallX );
+                float leftWall = smoothstep( 1.2, 2.0, -vRampWallX );
                 float bdz = ( vRampWallZY.x + 5.40 ) * 0.44;
                 float bdy = ( vRampWallZY.y - 1.52 ) * 0.78;
                 float bGlow = exp( -( bdz * bdz + bdy * bdy ) ) * rightWall * min( 1.25, uRampA.x );
-                lightMapIrradiance += vec3( 0.56, 0.24, 0.045 ) * ( bGlow * lightMapIntensity );
+                // Localized warm golden-orange firelight halos washing across the ochre mural walls directly behind
+                // the three wall torches (z = -15.22 left, -20.18 right, -25.14 left; y_above = 2.72 m; S03)
+                float tdy = ( vRampWallZY.y - 2.66 ) * 0.84;
+                float tL1 = exp( -( pow( ( vRampWallZY.x + 15.22 ) * 0.62, 2.0 ) + tdy * tdy ) ) * leftWall * min( 1.25, uRampA.y * 0.65 );
+                float tR1 = exp( -( pow( ( vRampWallZY.x + 20.18 ) * 0.62, 2.0 ) + tdy * tdy ) ) * rightWall * min( 1.25, uRampA.z * 0.70 );
+                float tL2 = exp( -( pow( ( vRampWallZY.x + 25.14 ) * 0.62, 2.0 ) + tdy * tdy ) ) * leftWall * min( 1.25, uRampB.x * 0.74 );
+                lightMapIrradiance += ( vec3( 0.56, 0.24, 0.045 ) * bGlow
+                                      + vec3( 0.88, 0.40, 0.085 ) * ( tL1 + tR1 + tL2 ) ) * lightMapIntensity;
               }`,
             )
             .replace(
@@ -3453,7 +3461,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.wall.v8';
+        mat.customProgramCacheKey = () => 'ramp.baked.wall.v9';
       }
       materials.set(name, mat);
     }),
