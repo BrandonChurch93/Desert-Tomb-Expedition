@@ -908,22 +908,22 @@ function applyWristCuffOcclusion(
         }
       }
     } else if (kind === 'cuff_opening') {
-      // Q3 Trial 37 (Gap 2): deeper cuff-edge contact shadow right at the front linen cuff lip (z = 0.020..0.034 m) + rear overlap tuck
-      const tFront = Math.max(0, Math.min(1, (0.034 - z) / 0.014));
+      // Q3 Trial 37 + Trial 62 (Judge Gap #3): crisp grounded wrist-entry shadow right inside the front linen cuff lip (z = 0.020..0.036 m) + rear sleeve overlap tuck
+      const tFront = Math.max(0, Math.min(1, (0.036 - z) / 0.016));
       const sFront = tFront * tFront * (3 - 2 * tFront);
-      const tBack = Math.max(0, Math.min(1, (z - 0.078) / 0.024));
+      const tBack = Math.max(0, Math.min(1, (z - 0.076) / 0.024));
       const sBack = tBack * tBack * (3 - 2 * tBack);
-      const s = Math.min(1, sFront * 0.72 + sBack * 0.28);
-      r = 1.0 - 0.88 * s;
-      g = 1.0 - 0.94 * s;
+      const s = Math.min(1, sFront * 0.84 + sBack * 0.34);
+      r = 1.0 - 0.92 * s;
+      g = 1.0 - 0.96 * s;
       b = 1.0 - 1.00 * s;
     } else {
-      // Subtle overlap crease shadow where the main sleeve drapes over the wrist cuff (z = 0.080..0.094 m)
-      const t = Math.max(0, Math.min(1, (0.094 - z) / 0.014));
+      // Crisper overlap crease shadow where the main sleeve drapes over the stitched wrist cuff (z = 0.080..0.096 m)
+      const t = Math.max(0, Math.min(1, (0.096 - z) / 0.016));
       const s = t * t * (3 - 2 * t);
-      r = 1.0 - 0.24 * s;
-      g = 1.0 - 0.27 * s;
-      b = 1.0 - 0.30 * s;
+      r = 1.0 - 0.36 * s;
+      g = 1.0 - 0.40 * s;
+      b = 1.0 - 0.44 * s;
     }
     colors[i * 3] = r;
     colors[i * 3 + 1] = g;
