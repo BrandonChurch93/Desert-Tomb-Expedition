@@ -764,8 +764,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       // Sculptural cornice lip shadow, bearing-seat seam, and subtle weathered tone variation on the entry & Key Room-side exit lintels/jambs
                       const isExitFrame = vz < -69.5 && vz >= -70.10;
                       // Suppress the bright grazing 1px outer-side rim line where the entry doorframe jambs meet the rear wall (reverse view)
-                      const outerJambSideShadow = isEntryFrame && Math.abs(nx) > 0.5 && Math.abs(vx - entryX) > 0.70
-                        ? 0.48
+                      const outerJambSideShadow = isEntryFrame && Math.abs(nx) > 0.45 && Math.abs(vx - entryX) > 0.68
+                        ? 0.68
                         : 0;
                       const wallSeatShadow = isEntryFrame
                         ? Math.max(0, 1 - Math.abs(vz - -66.0) / 0.06) * 0.40
@@ -778,7 +778,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                           ? Math.min(1, (vy + 1.24) / 0.16) * 0.30
                           : 0;
                       const lintelBearingSeam = isEntryFrame && Math.abs(vy - -1.30) < 0.08 && Math.abs(vx - entryX) > 0.54
-                        ? (1 - Math.abs(vy - -1.30) / 0.08) * 0.34
+                        ? (1 - Math.abs(vy - -1.30) / 0.08) * 0.42
                         : isExitFrame && Math.abs(vy - -1.50) < 0.09
                           ? (ny < -0.45 ? 0.56 : (Math.abs(vx - exitX) > 0.44 ? (1 - Math.abs(vy - -1.50) / 0.09) * 0.46 : 0.22))
                           : 0;
@@ -788,16 +788,20 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         : 0;
                       // Horizontal ashlar course joints and stacked block tonal variation on Key Room-side entry & exit jambs
                       const exitCourseIdx = Math.floor((vy + 3.40) / 0.48);
+                      const entryCourseIdx = Math.floor((vy + 3.40) / 0.52);
                       const jambCourse = isExitFrame && vy < -1.52 && Math.abs(vx - exitX) > 0.46
                         ? Math.exp(-Math.pow(((((vy + 3.40) % 0.48) + 0.48) % 0.48) - 0.03, 2) / 0.0022) * 0.32
                         : isEntryFrame && vy < -1.32 && Math.abs(vx - entryX) > 0.56
-                          ? Math.exp(-Math.pow(((((vy + 3.40) % 0.52) + 0.52) % 0.52) - 0.025, 2) / 0.00065) * 0.24
+                          ? Math.exp(-Math.pow(((((vy + 3.40) % 0.52) + 0.52) % 0.52) - 0.03, 2) / 0.0022) * 0.30
                           : 0;
                       const exitBlockTone = isExitFrame && vy < -1.52
                         ? 0.93 + 0.09 * Math.sin(exitCourseIdx * 2.4 + (vx > exitX ? 1.1 : -0.7))
                         : 1.0;
+                      const entryBlockTone = isEntryFrame && vy < -1.32
+                        ? 0.93 + 0.09 * Math.sin(entryCourseIdx * 2.3 + (vx > entryX ? 0.9 : -1.1))
+                        : 1.0;
                       const stoneWeather = isEntryFrame
-                        ? 0.96 + 0.12 * Math.sin(vx * 3.7 + vy * 2.3) * Math.cos(vx * 1.9 - vy * 4.1)
+                        ? (0.95 + 0.12 * Math.sin(vx * 3.7 + vy * 2.3) * Math.cos(vx * 1.9 - vy * 4.1)) * entryBlockTone
                         : isExitFrame
                           ? (0.93 + 0.13 * Math.sin(vx * 4.3 + vy * 2.9) * Math.cos(vx * 2.1 - vy * 3.7)) * exitBlockTone
                           : 1.0;
