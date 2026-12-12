@@ -224,10 +224,13 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float batterLit = clamp(pn.y * 0.46 - pn.x * 0.26 + pn.z * 0.28, -0.18, 0.85) * 0.26 + strataLip;
       float pylonRelief = max(0.26, 1.0 - bedCrack) * (1.0 - innerCornerAO) * (1.0 - outerWallAO)
                         * (0.96 + bedTone + (nPylonBed - 0.5) * 0.24 + (nPylonFine - 0.5) * 0.13 + grainA * 0.11 + batterLit);
-      // Subtle wind-blown golden sand patina hugging the lowest 35 cm where the court drift meets the cliff cheeks
-      float pylonSandDust = clamp((0.52 - wy + (nPylonBed - 0.5) * 0.16) * 2.2, 0.0, 1.0) * pylonMask;
-      pylonRelief = mix(pylonRelief, max(pylonRelief, 0.98), pylonSandDust * 0.36);
-      gl_FragColor.rgb *= mix(vec3(1.0), vec3(1.08, 1.02, 0.90), pylonSandDust * 0.42);
+      // Wind-packed golden sand collar & pale wind-scoured dust apron climbing the lowest pylon masonry course where the court drift meets both cheeks
+      float pylonDriftH = 0.42 + 0.26 * clamp((wx + 0.6) * 0.45, 0.0, 1.0) + (nPylonBed - 0.5) * 0.16;
+      float pylonSandCollar = clamp((pylonDriftH + 0.20 - wy) * 3.2, 0.0, 1.0) * pylonMask;
+      float pylonSandApron = clamp((pylonDriftH + 0.62 - wy) * 1.4, 0.0, 1.0) * (0.52 + 0.48 * nPylonFine) * pylonMask;
+      float pylonSandBlend = clamp(pylonSandCollar * 0.72 + pylonSandApron * 0.28, 0.0, 0.84);
+      pylonRelief = mix(pylonRelief, max(pylonRelief, 1.04), pylonSandBlend * 0.58);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.16, 1.06, 0.86) + vec3(0.055, 0.040, 0.020), pylonSandBlend * 0.64);
       stoneMod *= mix(1.0, clamp(pylonRelief, 0.28, 1.28), pylonMask);
     } else if (wz < 0.72 && wy < 3.16 && abs(wx) > 0.54) {
       // Recessed tomb-niche back wall behind both guardian colossi:
