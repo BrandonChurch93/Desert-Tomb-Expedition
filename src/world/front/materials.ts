@@ -158,22 +158,23 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.98, 0.86, 0.64), colDust * 0.72);
       stoneMod *= mix(1.0, clamp(colRelief, 0.24, 1.30), colMask);
     } else if (abs(wx) > 2.00) {
-      float pylonMask = smoothstep(2.00, 2.22, abs(wx));
+      float pylonMask = smoothstep(2.00, 2.18, abs(wx));
       vec3 pn = vFrontWorldNormal;
-      vec2 pp = vec2(wx * 1.9 + wz * 2.2, wy * 5.1);
+      vec2 pp = vec2(wx * 1.7 + wz * 2.1, wy * 4.4);
       float nPylonBed = frontStoneNoise(pp);
-      // Rock-cut horizontal sandstone bedding ledges + raking-sun upper lip catchlights
-      float bedPhase = fract(wy * 1.85 + nPylonBed * 0.34 + wx * 0.05) - 0.5;
-      float strataGroove = smoothstep(0.37, 0.485, abs(bedPhase)) * 0.24;
-      float strataLip = smoothstep(0.10, 0.38, -bedPhase) * 0.10;
-      float vertFissure = smoothstep(0.465, 0.497, abs(fract(wx * 1.15 + nPylonBed * 0.28) - 0.5)) * 0.12;
-      float bedCrack = smoothstep(0.24, 0.05, nPylonBed) * 0.24 + strataGroove + vertFissure;
-      float innerCornerAO = smoothstep(2.58, 2.04, abs(wx)) * smoothstep(1.05, 0.22, wz) * 0.24;
-      float outerWallAO = smoothstep(2.90, 3.62, abs(wx)) * 0.34;
-      float batterLit = clamp(pn.y * 0.38 + pn.z * 0.30, 0.0, 1.0) * 0.10 + strataLip;
-      float pylonRelief = max(0.38, 1.0 - bedCrack) * (1.0 - innerCornerAO) * (1.0 - outerWallAO)
-                        * (0.95 + (nPylonBed - 0.5) * 0.28 + grainA * 0.10 + batterLit);
-      stoneMod *= mix(1.0, clamp(pylonRelief, 0.38, 1.18), pylonMask);
+      // Bold rock-cut horizontal sandstone bedding ledges, deep undercuts & raking-sun upper lip catchlights (matching SR2 02 cheeks)
+      float bedPhase = fract(wy * 1.48 + nPylonBed * 0.42 + wx * 0.06) - 0.5;
+      float strataGroove = smoothstep(0.32, 0.48, abs(bedPhase)) * 0.44;
+      float strataLip = smoothstep(0.06, 0.36, -bedPhase) * 0.22;
+      float vertFissure = smoothstep(0.455, 0.496, abs(fract(wx * 1.28 + nPylonBed * 0.34) - 0.5)) * 0.22;
+      float bedCrack = smoothstep(0.28, 0.06, nPylonBed) * 0.30 + strataGroove + vertFissure;
+      // Crisp recessed portal-corner shadow carving the tomb niche out of the cliff face
+      float innerCornerAO = smoothstep(2.68, 2.02, abs(wx)) * smoothstep(1.25, 0.18, wz) * 0.42;
+      float outerWallAO = smoothstep(2.86, 3.58, abs(wx)) * 0.40;
+      float batterLit = clamp(pn.y * 0.42 + pn.z * 0.34, 0.0, 1.0) * 0.14 + strataLip;
+      float pylonRelief = max(0.28, 1.0 - bedCrack) * (1.0 - innerCornerAO) * (1.0 - outerWallAO)
+                        * (0.94 + (nPylonBed - 0.5) * 0.34 + grainA * 0.12 + batterLit);
+      stoneMod *= mix(1.0, clamp(pylonRelief, 0.28, 1.24), pylonMask);
     }
     if (wy > 3.12 && abs(wx) < 2.52) {
       if (wy < 4.35) {
