@@ -962,12 +962,12 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   // warm-to-cool moonlit sandstone shading, chipped-edge catchlights, sand-contact
   // grounding, and directional canyon-bounce fill (0 extra draw calls/textures).
   const mouthRockMat = new THREE.MeshLambertMaterial({
-    color: 0xd0b89e,
+    color: 0x9a9496,
     emissive: new THREE.Color(0x000000),
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v4';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v5';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -991,22 +991,22 @@ varying float vMrCliffMask;`,
   vMrCliffMask = cliffMask;
   vMrStrataArg = wp.y * 5.2 + sin(wp.x * 0.55 + wp.z * 0.45) * 1.1;
 
-  // Warm terracotta/ochre sandstone in shadowed flanks transitioning to cool moonlit silver-blue on upward facets
+  // Deep nocturnal umber-slate sandstone in shadowed flanks transitioning to cool moonlit indigo-silver on upward facets
   float moonShift = smoothstep(0.18, 0.85, wn.y);
-  vec3 tint = mix(vec3(0.92, 0.72, 0.56), vec3(0.74, 0.84, 0.98), moonShift * (0.62 + 0.25 * lowRockMask));
+  vec3 tint = mix(vec3(0.58, 0.54, 0.58), vec3(0.62, 0.72, 0.90), moonShift * (0.64 + 0.24 * lowRockMask));
   float baseCrease = smoothstep(-1.22, -0.82, wp.y);
-  // Deepen foreground bottom-left rock slightly so it reads as sculpted dark night sandstone (SR4 13b)
-  float fgRockDepth = mix(1.0, 0.84, lowRockMask);
-  vMrTint = mix(vec3(0.84, 0.82, 0.86), tint, 0.42 + 0.58 * lowRockMask) * mix(0.46, 1.0, baseCrease) * fgRockDepth;
+  // Deepen foreground bottom-left rock & flanking silhouettes so the lit camp & Milky Way pop (SR4 13b)
+  float fgRockDepth = mix(0.84, 0.64, lowRockMask);
+  vMrTint = mix(vec3(0.68, 0.70, 0.78), tint, 0.48 + 0.52 * lowRockMask) * mix(0.42, 1.0, baseCrease) * fgRockDepth;
   vMrSandDust = (1.0 - smoothstep(-1.20, -1.00, wp.y)) * smoothstep(-0.15, 0.55, wn.y) * lowRockMask * 0.38;
 
   // Hoist smooth geometric bounce/rim/sky-fill lighting to vertex shader (200x fewer ALU ops on software renderer)
   float coolNdotL = clamp(dot(wn, vec3(0.7618, 0.3408, -0.5513)) * 0.72 + 0.28, 0.0, 1.0);
-  vec3 coolBounce = vec3(0.22, 0.28, 0.40) * coolNdotL;
+  vec3 coolBounce = vec3(0.16, 0.22, 0.34) * coolNdotL;
 
   float skyHeight = smoothstep(-0.9, 5.8, wp.y);
   float skyFacing = clamp(wn.y * 0.55 + 0.55, 0.18, 1.0);
-  vec3 skyFactor = vec3(0.14, 0.19, 0.31) * (0.35 + 0.65 * skyHeight) * skyFacing * cliffMask;
+  vec3 skyFactor = vec3(0.12, 0.17, 0.28) * (0.35 + 0.65 * skyHeight) * skyFacing * cliffMask;
 
   vec3 viewDir = normalize(cameraPosition - wp);
   float ndv = 1.0 - max(0.0, dot(wn, viewDir));
@@ -1014,20 +1014,20 @@ varying float vMrCliffMask;`,
   float upperLedge = smoothstep(0.06, 0.72, wn.y);
   float rimHeight = smoothstep(-0.35, 3.6, wp.y);
   float cliffRimMask = clamp(edgeFresnel * 0.72 + upperLedge * 0.55, 0.0, 1.0) * (0.35 + 0.65 * rimHeight);
-  vec3 cliffMoonRim = vec3(0.18, 0.25, 0.40) * cliffRimMask * cliffMask;
+  vec3 cliffMoonRim = vec3(0.20, 0.27, 0.44) * cliffRimMask * cliffMask;
 
   float mrDot = clamp(dot(wn, vec3(0.2804, 0.8211, 0.5007)), 0.0, 1.0);
-  vec3 chippedCatch = vec3(0.24, 0.31, 0.44) * (mrDot * mrDot) * lowRockMask;
+  vec3 chippedCatch = vec3(0.18, 0.24, 0.36) * (mrDot * mrDot) * lowRockMask;
 
   vec3 toLamp = vec3(13.8, 0.55, 51.0) - wp;
   float lampDist = length(toLamp);
   float warmNdotL = max(0.0, dot(wn, toLamp / max(lampDist, 0.001)));
   float lowMask = 1.0 - smoothstep(-0.4, 3.2, wp.y);
   float warmAtten = clamp(1.0 - lampDist / 42.0, 0.0, 1.0);
-  vec3 warmBounce = vec3(0.48, 0.26, 0.11) * warmNdotL * lowMask * warmAtten;
+  vec3 warmBounce = vec3(0.20, 0.11, 0.045) * warmNdotL * lowMask * warmAtten;
 
   float sideFace = 1.0 - smoothstep(0.35, 0.82, wn.y);
-  vec3 sandstoneWarmth = vec3(0.16, 0.09, 0.04) * sideFace * lowRockMask;
+  vec3 sandstoneWarmth = vec3(0.06, 0.035, 0.018) * sideFace * lowRockMask;
 
   vMrEmisScale = coolBounce + skyFactor * 0.65 + chippedCatch + warmBounce + sandstoneWarmth;
   vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim;
