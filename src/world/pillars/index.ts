@@ -363,22 +363,22 @@ function softenHallFloorCracks(map: THREE.Texture | null): void {
       const g = d[idx + 1]!;
       const b = d[idx + 2]!;
       const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-      if (luma >= 118) continue;
+      if (luma >= 126) continue;
 
-      const t = Math.max(0, Math.min(1, (118 - luma) / 60));
+      const t = Math.max(0, Math.min(1, (126 - luma) / 66));
       const fCrack = t * t * (3 - 2 * t);
       const wx = px + startX;
       const pocket = valueNoise(wx, py, 44);
       const grain = valueNoise(wx + 19, py + 7, 5);
-      const pocketBlend = Math.max(0, Math.min(1, (pocket - 0.30) / 0.46));
-      const grainMod = 0.90 + 0.20 * grain;
+      const pocketBlend = Math.max(0, Math.min(1, (pocket - 0.28) / 0.46));
+      const grainMod = 0.92 + 0.16 * grain;
 
-      // Warm settled desert dust: deep ochre-umber in crevice core, pale sand in dust pockets
-      const dustR = (116 + 24 * pocketBlend) * grainMod;
-      const dustG = (97 + 25 * pocketBlend) * grainMod;
-      const dustB = (73 + 24 * pocketBlend) * grainMod;
+      // Warm settled desert sand dust filling drawn floor fractures into natural sandstone crevices
+      const dustR = (136 + 26 * pocketBlend) * grainMod;
+      const dustG = (114 + 26 * pocketBlend) * grainMod;
+      const dustB = (86 + 24 * pocketBlend) * grainMod;
 
-      const mixAmt = Math.min(0.86, fCrack * (0.58 + 0.32 * pocket) * (0.86 + 0.26 * grain));
+      const mixAmt = Math.min(0.94, fCrack * (0.74 + 0.24 * pocket) * (0.90 + 0.20 * grain));
       d[idx] = Math.round(r + (dustR - r) * mixAmt);
       d[idx + 1] = Math.round(g + (dustG - g) * mixAmt);
       d[idx + 2] = Math.round(b + (dustB - b) * mixAmt);
