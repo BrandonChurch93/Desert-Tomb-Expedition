@@ -438,9 +438,10 @@ function createFlagstoneTexture(): THREE.CanvasTexture | null {
       const grad = (0.5 - nx) * 5 + (0.5 - ny) * 5;
       const idx = (y * size + x) * 4;
       const delta = wave + fine + pit + grad;
-      const r = 174 + delta;
-      const g = 146 + delta * 0.86;
-      const b = 110 + delta * 0.72;
+      // Dusty weathered Egyptian limestone/sandstone matching the mid-ground gallery rubble
+      const r = 182 + delta * 0.88;
+      const g = 171 + delta * 0.84;
+      const b = 151 + delta * 0.78;
       data[idx] = Math.min(255, Math.max(0, Math.round(r)));
       data[idx + 1] = Math.min(255, Math.max(0, Math.round(g)));
       data[idx + 2] = Math.min(255, Math.max(0, Math.round(b)));
@@ -449,40 +450,39 @@ function createFlagstoneTexture(): THREE.CanvasTexture | null {
   }
   ctx.putImageData(img, 0, 0);
 
-  // Natural branching sandstone fracture lines with crisp crevice AO halo,
-  // deep umber crack core, and subtle torchlit bevel highlight lip
+  // Subtle weathered sandstone hairline fissures with soft dusty crevice shading
   const drawChiseledSeam = (pts: ReadonlyArray<readonly [number, number]>, width: number, alpha: number): void => {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    // Soft recessed crevice ambient-occlusion halo
-    ctx.strokeStyle = `rgba(48, 32, 16, ${(alpha * 0.42).toFixed(2)})`;
-    ctx.lineWidth = width * 2.6;
+    // Soft dusty crevice shadow
+    ctx.strokeStyle = `rgba(74, 62, 48, ${(alpha * 0.34).toFixed(2)})`;
+    ctx.lineWidth = width * 2.1;
     ctx.beginPath();
     pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
     ctx.stroke();
 
-    // Fine warm cleaved bevel highlight along upper edge
-    ctx.strokeStyle = `rgba(232, 202, 152, ${(alpha * 0.48).toFixed(2)})`;
-    ctx.lineWidth = width * 0.85;
+    // Subtle cleaved limestone rim catch
+    ctx.strokeStyle = `rgba(226, 214, 190, ${(alpha * 0.36).toFixed(2)})`;
+    ctx.lineWidth = width * 0.75;
     ctx.beginPath();
-    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px + 1.8, py + 1.8) : ctx.lineTo(px + 1.8, py + 1.8)));
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px + 1.3, py + 1.3) : ctx.lineTo(px + 1.3, py + 1.3)));
     ctx.stroke();
 
-    // Crisp deep umber fracture crevice core
-    ctx.strokeStyle = `rgba(26, 17, 8, ${Math.min(0.90, alpha * 1.38).toFixed(2)})`;
+    // Fine weathered fracture hairline
+    ctx.strokeStyle = `rgba(52, 42, 30, ${Math.min(0.54, alpha * 0.92).toFixed(2)})`;
     ctx.lineWidth = width;
     ctx.beginPath();
     pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
     ctx.stroke();
   };
 
-  drawChiseledSeam([[18, 42], [74, 88], [136, 118], [198, 168], [240, 212]], 2.3, 0.62);
-  drawChiseledSeam([[136, 118], [112, 168], [88, 224]], 1.7, 0.54);
-  drawChiseledSeam([[192, 26], [166, 68], [148, 98]], 1.4, 0.48);
-  drawChiseledSeam([[74, 88], [52, 134], [30, 178]], 1.2, 0.44);
-  drawChiseledSeam([[198, 168], [218, 138], [238, 118]], 1.1, 0.40);
+  drawChiseledSeam([[18, 42], [74, 88], [136, 118], [198, 168], [240, 212]], 1.25, 0.44);
+  drawChiseledSeam([[136, 118], [112, 168], [88, 224]], 1.0, 0.38);
+  drawChiseledSeam([[192, 26], [166, 68], [148, 98]], 0.9, 0.34);
+  drawChiseledSeam([[74, 88], [52, 134], [30, 178]], 0.85, 0.32);
+  drawChiseledSeam([[198, 168], [218, 138], [238, 118]], 0.8, 0.30);
 
-  // Drifted warm sand-dust patches & fine rubble grit speckles over slab face and rims
+  // Drifted pale tomb sand-dust patches & fine limestone grit speckles over slab face and rims
   let s = 0x9b3e1741;
   const rand = (): number => {
     s = (s + 0x6d2b79f5) | 0;
@@ -490,27 +490,27 @@ function createFlagstoneTexture(): THREE.CanvasTexture | null {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 16; i++) {
     const cx = rand() * size;
     const cy = rand() * size;
-    const rad = 18 + rand() * 36;
+    const rad = 20 + rand() * 38;
     const dg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
-    dg.addColorStop(0, `rgba(164, 124, 76, ${(0.24 + rand() * 0.22).toFixed(3)})`);
-    dg.addColorStop(0.6, `rgba(148, 110, 66, ${(0.10 + rand() * 0.10).toFixed(3)})`);
-    dg.addColorStop(1, 'rgba(138, 102, 60, 0)');
+    dg.addColorStop(0, `rgba(198, 182, 152, ${(0.24 + rand() * 0.22).toFixed(3)})`);
+    dg.addColorStop(0.6, `rgba(176, 160, 132, ${(0.10 + rand() * 0.10).toFixed(3)})`);
+    dg.addColorStop(1, 'rgba(164, 148, 122, 0)');
     ctx.fillStyle = dg;
     ctx.beginPath();
     ctx.arc(cx, cy, rad, 0, Math.PI * 2);
     ctx.fill();
   }
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < 180; i++) {
     const gx = rand() * size;
     const gy = rand() * size;
-    const gr = 0.8 + rand() * 2.2;
-    const dark = rand() < 0.58;
+    const gr = 0.8 + rand() * 2.0;
+    const dark = rand() < 0.54;
     ctx.fillStyle = dark
-      ? `rgba(68, 48, 28, ${(0.28 + rand() * 0.32).toFixed(2)})`
-      : `rgba(218, 186, 138, ${(0.24 + rand() * 0.28).toFixed(2)})`;
+      ? `rgba(82, 70, 56, ${(0.22 + rand() * 0.24).toFixed(2)})`
+      : `rgba(222, 208, 182, ${(0.22 + rand() * 0.24).toFixed(2)})`;
     ctx.fillRect(gx, gy, gr, gr);
   }
 
@@ -766,10 +766,10 @@ export class EscapeGalleryCollapseController {
     const flagTex = createFlagstoneTexture();
     if (flagTex) this.disposables.push(flagTex);
     const flagMat = new THREE.MeshLambertMaterial({
-      color: 0xd8c29e,
+      color: 0xded4c2,
       vertexColors: true,
-      emissive: new THREE.Color(0x3a2c1c),
-      emissiveIntensity: 0.20,
+      emissive: new THREE.Color(0x302b22),
+      emissiveIntensity: 0.16,
       ...(flagTex ? { map: flagTex } : {}),
     });
     this.disposables.push(flagMat);
