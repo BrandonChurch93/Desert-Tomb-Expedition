@@ -548,32 +548,39 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
       const cageMask = smoothstep01((r - 0.0398) / 0.0024);
       const burlapMask = 1.0 - cageMask;
 
-      // 1) Blackened iron basket cage straps & rings: subtle forged-soot mottle + hot upper-rim heat-blued sheen
+      // 1) Blackened iron basket cage straps & rings: forged-soot mottle, outer hoop/stave edge burnish,
+      //    and a clear heat-blued/soot thermal oxidation gradient along the flame-licked top iron rim
+      //    (Re-Judge 180 Gap #1, DS T1, Trial 90 + 101)
       if (cageMask > 0.001) {
         const forgeMottle =
           0.5 +
           0.30 * Math.sin(y * 210.0 + theta * 5.0) +
           0.20 * Math.cos(y * 370.0 - theta * 9.0);
-        const topRimHeat = smoothstep01((y - 0.252) / 0.032) * (0.55 + 0.45 * Math.max(0, ny));
-        const strapShade = 0.80 + 0.26 * forgeMottle;
-        const ir = strapShade * (1.0 - 0.06 * topRimHeat);
-        const ig = strapShade * (1.0 - 0.02 * topRimHeat);
-        const ib = strapShade * (1.0 + 0.18 * topRimHeat);
+        const topRimHeat = smoothstep01((y - 0.250) / 0.030) * (0.62 + 0.38 * Math.max(0, ny));
+        const rimCrownBlue = smoothstep01((y - 0.264) / 0.024) * (0.68 + 0.32 * Math.max(0, ny));
+        const outerEdgeBurnish = smoothstep01((r - 0.0440) / 0.0038) * (0.55 + 0.45 * forgeMottle);
+        const underRimSoot =
+          Math.exp(-Math.pow((y - 0.252) / 0.014, 2)) * (0.45 + 0.55 * smoothstep01((-ny - 0.04) / 0.45));
+        const strapShade = (0.78 + 0.26 * forgeMottle + 0.16 * outerEdgeBurnish) * (1.0 - 0.34 * underRimSoot);
+        const ir = strapShade * (1.0 - 0.14 * topRimHeat - 0.16 * rimCrownBlue);
+        const ig = strapShade * (1.0 - 0.05 * topRimHeat - 0.04 * rimCrownBlue);
+        const ib = strapShade * (1.0 + 0.22 * topRimHeat + 0.34 * rimCrownBlue);
         const w = headMask * cageMask;
         cr = cr * (1 - w) + ir * w;
         cg = cg * (1 - w) + ig * w;
         cb = cb * (1 - w) + ib * w;
       }
 
-      // 2) Oil-soaked burlap/pitch inner core: warmer glowing amber-char in the mid-basket, deeper soot char near top lip
+      // 2) Oil-soaked burlap/pitch inner core: fibrous weave rib contrast, glowing amber-char in mid-basket, deeper soot near top lip
       if (burlapMask > 0.001) {
         const topChar = smoothstep01((y - 0.246) / 0.038);
         const midAmber =
           smoothstep01((y - 0.186) / 0.022) *
           smoothstep01((0.262 - y) / 0.026);
-        const br = (1.0 + 0.14 * midAmber) * (1.0 - 0.34 * topChar);
-        const bg = (1.0 + 0.04 * midAmber) * (1.0 - 0.40 * topChar);
-        const bb = (1.0 - 0.14 * midAmber) * (1.0 - 0.44 * topChar);
+        const weaveRib = 0.88 + 0.12 * Math.sin(y * 310.0 + theta * 3.0) * Math.cos(theta * 17.0 - y * 120.0);
+        const br = (1.0 + 0.15 * midAmber) * weaveRib * (1.0 - 0.34 * topChar);
+        const bg = (1.0 + 0.04 * midAmber) * weaveRib * (1.0 - 0.40 * topChar);
+        const bb = (1.0 - 0.14 * midAmber) * weaveRib * (1.0 - 0.44 * topChar);
         const w = headMask * burlapMask;
         cr = cr * (1 - w) + br * w;
         cg = cg * (1 - w) + bg * w;
