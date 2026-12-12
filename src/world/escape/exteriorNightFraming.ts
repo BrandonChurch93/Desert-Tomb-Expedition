@@ -1741,7 +1741,19 @@ varying float vMrCliffMask;`,
     // Slight sand banking against the left/right slot-canyon cliff bases
     const wallBank = Math.pow(Math.max(0, (Math.abs(wx) - 2.1) / 2.3), 1.8) * 0.22;
 
-    const wy = (slopeBaseY - 0.18) * (1 - frontFade) + (slopeBaseY + swell + ripple + wallBank) * frontFade;
+    // Deeper wind-drifted sand skirts banking up against the lower edges of the right
+    // mid-ground squared rubble blocks (ESCAPE_COURT_BOULDERS [2.2, 6.5] & [2.6, 9.0])
+    const cos20 = Math.cos(20 * Math.PI / 180);
+    const sin20 = Math.sin(20 * Math.PI / 180);
+    const r1dx = (wx - 2.2) * cos20 - (wz - 6.5) * sin20;
+    const r1dz = (wx - 2.2) * sin20 + (wz - 6.5) * cos20;
+    const r1Dist = Math.hypot(r1dx / 1.55, r1dz / 1.08);
+    const r1Skirt = Math.pow(1.0 - smoothstep01(0.58, 1.58, r1Dist), 1.65) * 0.34;
+    const r2Dist = Math.hypot((wx - 2.6) / 1.30, (wz - 9.0) / 0.88);
+    const r2Skirt = Math.pow(1.0 - smoothstep01(0.56, 1.54, r2Dist), 1.65) * 0.26;
+    const rubbleSkirt = Math.max(r1Skirt, r2Skirt);
+
+    const wy = (slopeBaseY - 0.18) * (1 - frontFade) + (slopeBaseY + swell + ripple + wallBank + rubbleSkirt) * frontFade;
     s13aPos.setY(i, wy);
     // Gently warped world-scaled UVs so wind ripples sweep organically around boulders & walls
     s13aUv.setXY(
@@ -1762,6 +1774,13 @@ varying float vMrCliffMask;`,
     const nearDim = 1.0 - 0.18 * smoothstep01(12.8, 16.8, wz);
     const courtPool = 0.92 + 0.16 * (1.0 - smoothstep01(5.2, 11.8, wz));
     let shade = wallShadow * nearDim * courtPool;
+
+    // Soft moonlit catch on the sloped windward shoulder of the drifted-sand skirts
+    // with a crisp contact-shadow tuck right where the sand meets the squared block faces
+    const r1Tuck = 0.62 + 0.38 * smoothstep01(0.68, 1.02, r1Dist);
+    const r2Tuck = 0.66 + 0.34 * smoothstep01(0.66, 1.00, r2Dist);
+    const skirtRimBoost = 1.0 + Math.min(0.24, rubbleSkirt * 0.85);
+    shade *= Math.min(r1Tuck, r2Tuck) * skirtRimBoost;
 
     // Grounded boulder-foot contact AO pockets around each s13a foreground boulder
     for (let bi = 0; bi < s13aBoulderSpecs.length; bi++) {
