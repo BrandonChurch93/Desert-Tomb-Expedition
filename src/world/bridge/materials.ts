@@ -183,33 +183,41 @@ export function createBridgeMaterials(
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-        // Foreground entry flagstones (z > -57.0): cool weathered limestone, doorway-jamb/outer-corner framing shadow & worn centre brink (S06)
+        // Foreground entry flagstones (z > -57.0): cool weathered limestone, chipped light-rimmed chasm brink & cracked slab joints (S06)
+        float bBrinkCatch = 0.0;
         if (vBrinkWorldPos.z > -57.0) {
           float bAbsX = abs(vBrinkWorldPos.x);
           float bWallAO = smoothstep(0.92, 2.12, bAbsX);
           float bArchAO = smoothstep(-55.35, -54.55, vBrinkWorldPos.z);
           float bLeftBasinDamp = (1.0 - smoothstep(-2.10, -1.15, vBrinkWorldPos.x)) * (1.0 - smoothstep(-56.10, -54.85, vBrinkWorldPos.z) * 0.25);
-          float bJointWarp = 0.025 * sin(vBrinkWorldPos.z * 6.4 + vBrinkWorldPos.x * 3.1);
-          float bCenterJoint = 1.0 - smoothstep(0.015, 0.075, abs(vBrinkWorldPos.x + bJointWarp));
-          float bSideJoint = 1.0 - smoothstep(0.015, 0.080, abs(bAbsX - 1.21 + bJointWarp));
+          float bJointWarp = 0.028 * sin(vBrinkWorldPos.z * 6.4 + vBrinkWorldPos.x * 3.1) + 0.012 * cos(vBrinkWorldPos.z * 14.2);
+          float bCenterJoint = 1.0 - smoothstep(0.012, 0.068, abs(vBrinkWorldPos.x + bJointWarp));
+          float bSideJoint = 1.0 - smoothstep(0.014, 0.074, abs(bAbsX - 1.21 + bJointWarp));
           float bJointMask = clamp(bCenterJoint + bSideJoint, 0.0, 1.0);
-          float bBrinkLip = (1.0 - smoothstep(0.0, 0.16, abs(vBrinkWorldPos.z + 56.02))) * smoothstep(-3.55, -3.47, vBrinkWorldPos.y);
+          float bJointShoulder = (1.0 - smoothstep(0.055, 0.145, abs(vBrinkWorldPos.x + bJointWarp))) * (1.0 - bCenterJoint);
+          float bChipMod = 0.65 + 0.35 * sin(vBrinkWorldPos.x * 16.5 + vBrinkWorldPos.z * 11.3) * cos(vBrinkWorldPos.x * 9.2 - vBrinkWorldPos.z * 19.7);
+          float bGritPit = smoothstep(0.68, 0.94, 0.5 + 0.5 * sin(vBrinkWorldPos.x * 29.0 + vBrinkWorldPos.z * 23.0) * cos(vBrinkWorldPos.x * 17.0 - vBrinkWorldPos.z * 31.0));
+          float bBrinkLip = (1.0 - smoothstep(0.0, 0.15, abs(vBrinkWorldPos.z + 55.98))) * smoothstep(-3.55, -3.47, vBrinkWorldPos.y);
           float bSlabHash = fract(sin(floor((vBrinkWorldPos.x + 2.42) / 1.21) * 43.17) * 23421.63);
-          float bSlabTone = 0.88 + 0.18 * bSlabHash;
-          float bWalkWear = (1.0 - smoothstep(0.18, 0.82, bAbsX)) * (1.0 - bCenterJoint * 0.75);
-          float bContactDark = clamp(bWallAO * 0.68 + bArchAO * 0.40 + bLeftBasinDamp * 0.34, 0.0, 0.84);
-          // Shift foreground ledge from warm orange-brown toward cool dusty weathered limestone matching S06
+          float bSlabTone = 0.86 + 0.22 * bSlabHash;
+          float bWalkWear = (1.0 - smoothstep(0.16, 0.86, bAbsX)) * (1.0 - bCenterJoint * 0.82);
+          float bContactDark = clamp(bWallAO * 0.70 + bArchAO * 0.42 + bLeftBasinDamp * 0.34, 0.0, 0.85);
+          // Shift foreground ledge from warm orange-brown toward cool dusty weathered desert limestone matching S06
           float bLuma = dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(bLuma) * vec3(0.94, 0.91, 0.86), 0.48);
-          diffuseColor.rgb *= bSlabTone * (1.0 - bContactDark) * (1.0 - bJointMask * 0.46);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 1.04, 1.00), bWalkWear * 0.36);
-          diffuseColor.rgb *= (1.0 - bBrinkLip * 0.18);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(bLuma) * vec3(0.95, 0.93, 0.89), 0.64);
+          diffuseColor.rgb *= bSlabTone * (1.0 - bContactDark) * (1.0 - bJointMask * 0.66) * (1.0 - bGritPit * 0.24);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.10, 1.08, 1.03), clamp(bWalkWear * 0.40 + bJointShoulder * 0.32, 0.0, 1.0));
+          bBrinkCatch = bBrinkLip * smoothstep(0.45, 0.85, vBrinkWorldNormal.y) * (1.0 - bContactDark * 0.75) * (1.0 - bJointMask * 0.85) * bChipMod;
+          diffuseColor.rgb += vec3(0.115, 0.102, 0.082) * bBrinkCatch;
         }
         `,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
+        if (bBrinkCatch > 0.01) {
+          totalEmissiveRadiance += vec3(0.085, 0.068, 0.046) * bBrinkCatch;
+        }
         // Warm brazier bounce & worn limestone edge catchlight along the vertical front face of the far coping / pedestal blocks
         if (vBrinkWorldPos.z < -63.0) {
           float frontFace = smoothstep(0.28, 0.78, vBrinkWorldNormal.z);
@@ -235,7 +243,7 @@ export function createBridgeMaterials(
         `,
       );
   };
-  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v4';
+  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v5';
   // World-space chipped broken-stone shoulder edges, dusty limestone grit & spalled chasm lip (zero extra draw calls)
   bridgeDeck.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
