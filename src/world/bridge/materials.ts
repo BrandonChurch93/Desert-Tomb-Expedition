@@ -813,8 +813,15 @@ float bDeckNoise(vec2 p) {
         float bChainOxide = 0.0;
         float bNearChain = 0.0;
         if (bBracketMask > 0.5) {
-          float bFlangeAO = mix(0.44, 0.12, bWallProx);
-          diffuseColor.rgb *= bFlangeAO * vec3(0.96, 0.68, 0.42);
+          float bFlangeAO = mix(0.76, 0.22, bWallProx);
+          // Concentric forged-iron pulley sheave groove & raised axle boss around (2.20, -0.50, -55.60)
+          float bPulleyR = length(vec2(vIronWorldPos.y + 0.50, vIronWorldPos.z + 55.60));
+          float bIsWheel = (1.0 - smoothstep(2.28, 2.36, vIronWorldPos.x)) * (1.0 - smoothstep(0.18, 0.24, bPulleyR));
+          float bSheaveGroove = smoothstep(0.075, 0.115, bPulleyR) * (1.0 - smoothstep(0.135, 0.165, bPulleyR)) * bIsWheel;
+          float bAxleBoss = (1.0 - smoothstep(0.045, 0.075, bPulleyR)) * bIsWheel;
+          float bWheelRim = smoothstep(0.145, 0.175, bPulleyR) * bIsWheel;
+          float bPulleyRelief = (1.0 - 0.48 * bSheaveGroove) * (1.0 + 0.28 * bAxleBoss + 0.24 * bWheelRim);
+          diffuseColor.rgb *= bFlangeAO * bPulleyRelief * vec3(1.06, 0.82, 0.56);
         } else if (vIronWorldPos.z < -56.5) {
           // Faint warm iron-oxide patina variation across pendulum chain links, richest on the nearest hero-shot chains
           bNearChain = smoothstep(-62.5, -57.2, vIronWorldPos.z);
@@ -830,9 +837,9 @@ float bDeckNoise(vec2 p) {
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-        // Matte oil-blackened wrought iron on the near wall pulley bracket & base flange (eliminates pale grey-taupe glare)
+        // Forged satin wrought iron on the near wall pulley wheel/bracket, matte oil-blackened only at wall-contact base flange
         if (bBracketMask > 0.5) {
-          roughnessFactor = max(roughnessFactor, mix(0.72, 0.94, bWallProx));
+          roughnessFactor = mix(0.44, 0.88, bWallProx);
         } else if (bChainOxide > 0.001) {
           roughnessFactor = clamp(roughnessFactor + bChainOxide * 0.24, 0.28, 0.88);
         }
@@ -842,7 +849,7 @@ float bDeckNoise(vec2 p) {
         '#include <metalnessmap_fragment>',
         `#include <metalnessmap_fragment>
         if (bBracketMask > 0.5) {
-          metalnessFactor *= mix(0.65, 0.16, bWallProx);
+          metalnessFactor *= mix(0.84, 0.24, bWallProx);
         } else if (bChainOxide > 0.001) {
           metalnessFactor *= (1.0 - bChainOxide * 0.34);
         }
@@ -852,10 +859,10 @@ float bDeckNoise(vec2 p) {
         '#include <aomap_fragment>',
         `#include <aomap_fragment>
         if (bBracketMask > 0.5) {
-          float bContactAO = mix(0.44, 0.08, bWallProx);
+          float bContactAO = mix(0.76, 0.16, bWallProx);
           reflectedLight.indirectDiffuse *= bContactAO;
           reflectedLight.indirectSpecular *= bContactAO;
-          reflectedLight.directDiffuse *= mix(0.72, 0.24, bWallProx);
+          reflectedLight.directDiffuse *= mix(0.88, 0.32, bWallProx);
         }
         `,
       )
@@ -881,19 +888,23 @@ float bDeckNoise(vec2 p) {
             totalEmissiveRadiance += vec3(0.38, 0.16, 0.055) * bOxRim;
           }
         } else if (vIronWorldPos.y < 1.5) {
-          // Subtle warm chamber firelight wrap on outer pulley rim & pull chain, suppressed at wall-contact base flange
-          float outerVis = 1.0 - bWallProx * 0.94;
+          // Warm firelight edge-bevel & forged-iron rim catchlight on the pulley wheel, axle boss, diagonal brace & hanging pull chain
+          float outerVis = 1.0 - bWallProx * 0.88;
           vec3 nW = normalize(vIronWorldNormal);
           vec3 viewDir = normalize(cameraPosition - vIronWorldPos);
-          vec3 fireDir = normalize(vec3(-0.35, -0.30, -0.88));
-          float wrap = max(dot(nW, fireDir) * 0.55 + 0.45, 0.18);
-          float rim = pow(1.0 - max(dot(nW, viewDir), 0.0), 2.2);
-          totalEmissiveRadiance += (vec3(0.024, 0.013, 0.005) * wrap + vec3(0.044, 0.022, 0.008) * rim) * outerVis;
+          vec3 fireDir = normalize(vec3(-0.62, -0.45, -0.64));
+          vec3 halfV = normalize(fireDir + viewDir);
+          float wrap = max(dot(nW, fireDir) * 0.55 + 0.45, 0.15);
+          float spec = pow(max(dot(nW, halfV), 0.0), 16.0);
+          float rim = pow(1.0 - max(dot(nW, viewDir), 0.0), 2.0);
+          float bPulleyR2 = length(vec2(vIronWorldPos.y + 0.50, vIronWorldPos.z + 55.60));
+          float bGrooveCut = 1.0 - 0.62 * smoothstep(0.075, 0.115, bPulleyR2) * (1.0 - smoothstep(0.135, 0.165, bPulleyR2)) * (1.0 - smoothstep(2.28, 2.36, vIronWorldPos.x));
+          totalEmissiveRadiance += (vec3(0.14, 0.078, 0.032) * wrap + vec3(0.34, 0.18, 0.062) * (spec * 0.85 + rim * 0.58)) * outerVis * bGrooveCut;
         }
         `,
       );
   };
-  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v4';
+  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v5';
 
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'bridge_ember_bed',
