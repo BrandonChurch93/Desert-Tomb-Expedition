@@ -2,13 +2,14 @@
 
 Unit: Gallery Hall, branch `quality3/hall`. Written Dec 11, 2026 (Mountain Time). Status: in work.
 
-This is the recipe for the wall that closes the hall's near end round the doorway from the Key Room. It covers both
-kept trials:
+This is the recipe for the wall that closes the hall's near end round the doorway from the Key Room. It covers the
+kept trials on the wall:
 
 | Trial | Commit | What |
 | --- | --- | --- |
 | 1 | `f1b2b3f4b988292078436d7837c1489adf4d48d6` | the wall itself (50 triangles), its baked torch light, its placing |
 | 2 | `6fac7e343ec5ec4a42bb2653d8775956a3c65017` | the panel over the door stands 0.075 m proud (54 triangles), light baked again |
+| 15 | the commit that carries this line | the baked torch light pools round the doorway (step 5 below); glb, placing and triangles as before |
 
 Looks only. No collision, layout, route, timing, sound or camera file is touched by any step.
 
@@ -26,7 +27,7 @@ Looks only. No collision, layout, route, timing, sound or camera file is touched
   its raised top, 5 mm from its top and bottom planes. No face shares a plane with the slab or the Key Room shell.
 - No sill: the doorway already has a drawn threshold (`corridors_portals_minor`), which is not the hall's.
 
-## The four scripts (`pipeline/blender/gallery_hall/`)
+## The scripts (`pipeline/blender/gallery_hall/`)
 
 | Script | Runs under | Does |
 | --- | --- | --- |
@@ -34,6 +35,7 @@ Looks only. No collision, layout, route, timing, sound or camera file is touched
 | `bake_end_wall_south.py` | Blender 4.5 (`-b --python`) | bakes each torch's light on the wall, the hall as it stands in `public/` standing by as the room; writes one `.npy` sheet a torch |
 | `write_end_wall_south_light.py` | python3 + numpy + Pillow | cleans the sixteen sheets surface by surface and writes them into the rectangle of the four packs |
 | `place_end_wall_south.py` | python3 | copies glb and packs into `public/`, enters part and placing in `placement.json`, names the part in `loader.ts` |
+| `shade_end_wall_south_light.py` | python3 + numpy + Pillow | trial 15: scales the wall's front chart in the four packs by one field (pool of light round the doorway, contact shade beside the pier, dim foot, corners and head, uneven plaster) |
 
 ## Steps (from the repo's root)
 
@@ -60,6 +62,12 @@ python3 $G/write_end_wall_south_light.py $W/raw $W/packs_in $W/packs 0.55,0.25,0
 # 4. into the tree, then the inventory.
 python3 $G/place_end_wall_south.py $W/packs $W/end_wall_south.glb 54
 node tools/gallery-architecture-inventory.mjs --write
+
+# 5. trial 15: the pool of light round the doorway. ONCE, on the packs of step 3 (= the packs as at 523077d0);
+#    a second run on its own output would shade twice. Then the four sheets into the tree and the inventory again.
+python3 $G/shade_end_wall_south_light.py $W/packs $W/packs_shaded
+for i in 0 1 2 3; do cp $W/packs_shaded/pack_$i.png public/assets/gallery/architecture/lightmaps/pack_$i.png; done
+node tools/gallery-architecture-inventory.mjs --write
 ```
 
 Never run step 2 while a browser job or the tests run.
@@ -82,6 +90,13 @@ MEASURED on Dec 11, from this folder's scripts:
 - Lightmap, trial 2 against trial 1: texels changed per sheet 16,987 / 16,509 / 15,301 / 9,829; past the rectangle plus
   the 2-texel sampler margin: 0. Trial 1 against the base: 948 texels a sheet lie in that margin outside the exact
   rectangle (they were empty; nearest other content 78.7 texels away).
+
+- Step 5 (Dec 12), fed the four packs as at `523077d0fdcf8b987d24173cd2b36625150cf567`, gives the four committed
+  packs byte for byte (sha256 begin `bc7dd6fb1473abf6bca3`, `75045f3bce7a286ef176`, `c1f3b0f8f3d682e3cf40`,
+  `c89b7bc54b00ad919b3f`). Texels changed per sheet 51,806 / 51,712 / 51,554 / 51,293, all inside the window of the
+  front chart and its margin (columns 560..830, rows 569..771); outside it 0 (the script asserts this). The field runs
+  from 0.116 to 7.976 (mean 1.553); the greatest channel in the window goes 105 -> 175 of 255. The reveals, the thin
+  sides and the PNGs' side chunks keep their bytes. Report: `reports/gallery/q3-trial15-end-wall-light-pool.md`.
 
 STATED, not measured:
 
