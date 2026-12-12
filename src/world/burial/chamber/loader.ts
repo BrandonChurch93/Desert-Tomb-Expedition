@@ -140,6 +140,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
   const light = await loadTexture(texLoader, `${base}/${manifest.light.file}`, true);
   light.wrapS = THREE.ClampToEdgeWrapping;
   light.wrapT = THREE.ClampToEdgeWrapping;
+  light.anisotropy = 1;
   light.channel = manifest.light.uvSet;
   disposables.push(light);
 
@@ -151,6 +152,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
         loadTexture(texLoader, `${base}/${def.normal}`, false),
         loadTexture(texLoader, `${base}/${def.orm}`, false),
       ]);
+      orm.anisotropy = 1;
       disposables.push(albedo, normal, orm);
       const isGranite = name === 'burial_granite';
       const isStone = name === 'burial_stone';
@@ -367,6 +369,13 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               reflectedLight.directDiffuse *= _falloff * _fireTint;
               reflectedLight.directSpecular *= _falloff * 0.22;
               reflectedLight.indirectSpecular *= mix( 0.52, 0.20, _bevH );
+            }
+            if ( vBurialWorldPos.y > -2.17 && vBurialWorldNormal.y > 0.65 && vBurialWorldPos.z > -110.48 && vBurialWorldPos.z < -108.85 && abs( vBurialWorldPos.x ) < 0.80 ) {
+              // Whisper of warm reflected doorway & brazier graze on the closed granite lid lip (separates reverse-view foreground lid from floor shadow; zero when unlit)
+              float _lipLit = step( 0.001, lightMapIntensity );
+              float _lipEdge = 0.35 + 0.65 * clamp( ( abs( vBurialWorldPos.x ) - 0.32 ) * 2.1, 0.0, 1.0 );
+              float _lipSouth = 0.55 + 0.45 * clamp( ( vBurialWorldPos.z + 110.45 ) * 0.68, 0.0, 1.0 );
+              reflectedLight.indirectSpecular += vec3( 0.068, 0.039, 0.017 ) * ( 0.28 + 0.72 * _bFresnel ) * _lipEdge * _lipSouth * _lipLit;
             }`,
           );
         }
