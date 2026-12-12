@@ -254,21 +254,28 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
           stoneMod *= mix(1.0, clamp(corniceShade, 0.26, 1.22), corniceMask);
         }
       } else {
-        // Rock-cut upper sandstone cliff face above the carved cavetto cornice (y >= 4.35):
-        // Irregular sedimentary ledges, razor-thin strata fractures, staggered vertical fissures & per-block tonal variation (matching SR2 02).
-        float upperCliffMask = smoothstep(4.28, 4.48, wy);
-        float geoWarp = frontFastSin(wx * 1.15 + wy * 0.42) * 0.14 + frontFastSin(wx * 2.4 - wy * 0.65 + 1.5707963) * 0.06;
-        float bedCoord = wy * 1.06 + frontFastSin(wy * 0.86 + 0.9) * 0.42 + wx * 0.05 + geoWarp;
-        float rowId = floor(bedCoord);
-        float cBed = fract(bedCoord) - 0.5;
-        float cLedgeDark = smoothstep(0.430, 0.495, abs(cBed)) * 0.48;
-        float cLedgeLit = smoothstep(0.24, 0.46, -cBed) * 0.24;
-        float jCoord = wx * 0.82 + rowId * 0.39 + geoWarp * 1.4;
-        float cCrack = smoothstep(0.460, 0.496, abs(fract(jCoord) - 0.5)) * 0.36;
-        float cBlockVar = (fract(rowId * 0.37 + floor(jCoord) * 0.23) - 0.5) * 0.22;
-        float crownRecess = smoothstep(4.78, 4.32, wy) * 0.38;
-        float cliffShade = max(0.30, 1.0 - cLedgeDark - cCrack - crownRecess) * (0.96 + cBlockVar + cLedgeLit + grainA * 0.12);
-        stoneMod *= mix(1.0, clamp(cliffShade, 0.30, 1.28), upperCliffMask);
+        // Raw, uncarved natural sandstone cliff bedrock above the carved cavetto cornice (y >= 4.35):
+        // Irregular sun-bleached sedimentary overhangs, wavy horizontal bedding ledges, deep shadowed
+        // undercuts & organic diagonal rock fractures — no regular ashlar masonry grid (matching SR2 02).
+        float upperCliffMask = smoothstep(4.28, 4.46, wy);
+        vec2 cpUpper = vec2(wx * 1.15 + 3.7, wy * 2.45);
+        float nCliffA = frontStoneNoise(cpUpper);
+        float nCliffB = frontStoneNoise(vec2(wx * 2.9 - nCliffA * 1.1, wy * 5.6 + nCliffA * 0.8) + 6.4);
+        float geoWarp = (nCliffA - 0.5) * 0.55 + frontFastSin(wx * 0.95 + wy * 0.35) * 0.18;
+        float strataY = wy * 1.48 + geoWarp + (nCliffB - 0.5) * 0.22;
+        float strataWave = frontFastSin(strataY * 3.14159) * 0.62 + frontFastSin(strataY * 6.9 + nCliffA * 2.4) * 0.38;
+        // Overhanging horizontal sandstone ledges: dark shadowed undercut below, warm sunlit rim lip above
+        float ledgeUndercut = smoothstep(-0.18, -0.78, strataWave) * (0.40 + 0.22 * nCliffB);
+        float ledgeRimLit = smoothstep(0.28, 0.86, strataWave) * (0.20 + 0.14 * nCliffA);
+        // Organic craggy diagonal rock fractures (broken by noise so they never form brick columns)
+        float diagCrack = smoothstep(0.92, 0.992, abs(frontFastSin(wx * 1.65 - wy * 1.15 + nCliffA * 3.6)))
+                        * smoothstep(0.32, 0.78, nCliffB) * 0.44;
+        float crownRecess = smoothstep(4.72, 4.32, wy) * 0.42;
+        // Subtle sun-bleached warmth increasing higher up the exposed cliff face
+        float sunBleach = smoothstep(4.45, 6.40, wy) * 0.14;
+        float cliffShade = max(0.26, 1.0 - ledgeUndercut - diagCrack - crownRecess)
+                         * (0.94 + (nCliffA - 0.5) * 0.22 + (nCliffB - 0.5) * 0.16 + ledgeRimLit + sunBleach + grainA * 0.10);
+        stoneMod *= mix(1.0, clamp(cliffShade, 0.26, 1.32), upperCliffMask);
       }
     }
   }`
