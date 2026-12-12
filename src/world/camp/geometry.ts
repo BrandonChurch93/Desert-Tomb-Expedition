@@ -1955,15 +1955,20 @@ function appendClosedCrate(
     vOffset = 0.08,
   ): THREE.BoxGeometry => {
     const pos = geo.attributes.position as THREE.BufferAttribute;
+    const nrm = geo.attributes.normal as THREE.BufferAttribute;
     const cols = new Float32Array(pos.count * 3);
     const invH = 1 / Math.max(0.05, h);
     for (let i = 0; i < pos.count; i++) {
       const yFrac = Math.max(0, Math.min(1, (pos.getY(i) + localYOffset + h * 0.5) * invH));
-      const base = isRail ? 1.04 + yFrac * 0.22 : 0.92 + yFrac * 0.22;
-      // Warm sun-bleached desert timber (slight golden-dust lift on upper edges)
-      cols[i * 3] = base * 1.06;
-      cols[i * 3 + 1] = base * 1.00;
-      cols[i * 3 + 2] = base * 0.91;
+      const upFace = Math.max(0, nrm.getY(i));
+      // Grounded inter-crate / sand-contact AO at bottom seam + recessed pocket depth on inner panels
+      const seamAo = 0.64 + 0.36 * smoothstep(0.0, 0.28, yFrac);
+      const lidSun = upFace * (isRail ? 0.22 : 0.14);
+      const base = (isRail ? 1.00 + yFrac * 0.24 : 0.84 + yFrac * 0.22) * seamAo + lidSun;
+      // Warm sun-bleached desert timber with cooler umber contact shadow at base
+      cols[i * 3] = Math.min(1.42, base * (1.04 + upFace * 0.04));
+      cols[i * 3 + 1] = Math.min(1.36, base * (0.98 + upFace * 0.03));
+      cols[i * 3 + 2] = Math.min(1.22, base * (0.87 + upFace * 0.02));
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
 
