@@ -2009,14 +2009,18 @@ function appendClosedCrate(
     for (let i = 0; i < pos.count; i++) {
       const yFrac = Math.max(0, Math.min(1, (pos.getY(i) + localYOffset + h * 0.5) * invH));
       const upFace = Math.max(0, nrm.getY(i));
-      // Grounded inter-crate / sand-contact AO at bottom seam + recessed pocket depth on inner panels
-      const seamAo = 0.64 + 0.36 * smoothstep(0.0, 0.28, yFrac);
-      const lidSun = upFace * (isRail ? 0.22 : 0.14);
-      const base = (isRail ? 1.00 + yFrac * 0.24 : 0.84 + yFrac * 0.22) * seamAo + lidSun;
-      // Warm sun-bleached desert timber with cooler umber contact shadow at base
-      cols[i * 3] = Math.min(1.42, base * (1.04 + upFace * 0.04));
-      cols[i * 3 + 1] = Math.min(1.36, base * (0.98 + upFace * 0.03));
-      cols[i * 3 + 2] = Math.min(1.22, base * (0.87 + upFace * 0.02));
+      // Grounded inter-crate / sand-contact AO at bottom seam + warm Sahara dust collar + sunlit honey-pine rail lift
+      const seamAo = 0.56 + 0.44 * smoothstep(0.0, 0.24, yFrac);
+      const lidSun = upFace * (isRail ? 0.26 : 0.18);
+      const sandDust = Math.exp(-Math.pow((yFrac - 0.12) / 0.10, 2)) * 0.22;
+      const base = (isRail ? 1.08 + yFrac * 0.24 : 0.92 + yFrac * 0.22) * seamAo + lidSun;
+      // Warm sun-bleached desert pine with subtle dusty ochre near the base and crisp rail/panel separation
+      const r = base * (1.06 + upFace * 0.04);
+      const g = base * (0.99 + upFace * 0.03);
+      const b = base * (0.86 + upFace * 0.02);
+      cols[i * 3] = Math.min(1.46, r * (1 - sandDust) + 1.18 * sandDust);
+      cols[i * 3 + 1] = Math.min(1.40, g * (1 - sandDust) + 1.00 * sandDust);
+      cols[i * 3 + 2] = Math.min(1.24, b * (1 - sandDust) + 0.72 * sandDust);
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
 
