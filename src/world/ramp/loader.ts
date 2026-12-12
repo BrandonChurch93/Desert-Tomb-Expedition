@@ -3279,6 +3279,12 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float notGoldStar = 1.0 - smoothstep( 0.30, 0.48, wLum );
                 float dustNoise = 0.68 + 0.32 * sin( vRampWallZY.x * 6.4 + vRampWallZY.y * 9.2 ) * cos( vRampWallZY.x * 11.7 - vRampWallZY.y * 13.5 );
                 float dadoDust = dadoDustY * notGoldStar * ( 1.0 - pMask ) * dustNoise * 0.42;
+                // Lift the crushed dark-navy dado toward S03's rich aged lapis-sapphire blue and warm its pale chalky stars to burnished antique gold.
+                float dadoZone = ( 1.0 - smoothstep( 0.88, 1.02, vRampWallZY.y ) ) * ( 1.0 - pMask );
+                float dadoBlue = dadoZone * smoothstep( -0.02, 0.08, wGam.b - wGam.r ) * ( 1.0 - smoothstep( 0.24, 0.36, wLum ) );
+                diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 1.24, 1.46, 1.94 ) + vec3( 0.006, 0.014, 0.028 ), dadoBlue * 0.72 );
+                float dadoStar = dadoZone * smoothstep( 0.34, 0.52, wLum );
+                diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.08, 0.82, 0.42 ), dadoStar );
                 diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.28, 0.19, 0.10 ), dadoDust );
                 // Weather & deepen the bright pale rings around the recessed wall dart-holes (just above the dado frieze)
                 // into dusty carved sandstone bevels so they read as recessed stone arrow-ports rather than painted rings (S03).
@@ -3290,7 +3296,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.wall.v6';
+        mat.customProgramCacheKey = () => 'ramp.baked.wall.v7';
       }
       materials.set(name, mat);
     }),
