@@ -1569,11 +1569,13 @@ varying float vMrCliffMask;`,
   });
   materials.push(s13bMistMat);
 
-  // Asymmetric, broken, wind-swept moonlit mist drifts hugging the foreground sand floor (SR4 13b)
+  // Asymmetric, broken, wind-swept moonlit mist drifts hugging the foreground sand floor
+  // plus a soft distant horizon mist veil separating the camp tent from the mesa bases (SR4 13b; Trial 117)
   const s13bMistSpecs: Array<[number, number, number, number, number, number]> = [
     [1.15, -1.00, 8.2, 1.20, 0.34, Math.PI + 0.18],
     [-1.25, -0.98, 12.6, 1.28, 0.32, Math.PI - 0.14],
     [0.55, -0.92, 18.8, 1.56, 0.38, Math.PI + 0.08],
+    [0.0, 0.35, 42.0, 5.4, 1.35, Math.PI],
   ];
   const s13bMistParts: THREE.BufferGeometry[] = [];
   for (const [lx, ly, lz, sx, sy, rotY] of s13bMistSpecs) {
