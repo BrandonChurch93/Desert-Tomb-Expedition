@@ -92,17 +92,17 @@ function mulberry32(seed: number): () => number {
 /**
  * Creates a banding-free pre-baked midnight sky + structured diagonal Milky Way dome.
  * Evaluates the midnight sky, multi-octave galactic star clouds, branching dark cosmic
- * dust rifts, and dense faint background star-dust once into a 1536x384 DataTexture
+ * dust rifts, and dense faint background star-dust once into a 1024x256 DataTexture
  * (works in Node & browser) on a MeshBasicMaterial (`toneMapped: false`,
  * `depthTest: true`, `depthWrite: false`, `renderOrder: 890`), giving sharp
- * telephoto detail in s13b with zero extra draw calls or per-frame shader loops.
+ * telephoto detail in s13b while staying L2-cache-friendly with zero extra draw calls.
  */
 export function createNightSkyDome(): THREE.Mesh {
   const thetaMax = Math.PI * 0.56;
   const geo = new THREE.SphereGeometry(190, 20, 10, 0, Math.PI * 2, 0, thetaMax);
 
-  const W = 1536;
-  const H = 384;
+  const W = 1024;
+  const H = 256;
   const data = new Uint8Array(W * H * 4);
   const mwNx = 0.6777965, mwNy = -0.6458061, mwNz = -0.3518944;
   const mwAx = -0.5255025, mwAy = -0.7607274, mwAz = 0.3843675;
@@ -272,7 +272,7 @@ export function createNightSkyDome(): THREE.Mesh {
  */
 export function createNightStarfieldPoints(seed = 1): THREE.Points {
   const rand = mulberry32((seed ^ 42913013) >>> 0);
-  const starCount = 4500;
+  const starCount = 2600;
   const positions = new Float32Array(starCount * 3);
   const colors = new Float32Array(starCount * 3);
   const sizes = new Float32Array(starCount);
