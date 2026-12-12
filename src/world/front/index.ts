@@ -233,10 +233,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       const browOverhang =
                         Math.max(0, 1.0 - Math.abs(vy - 1.766) * 30.0) * clamp01((0.13 - colDistX) * 16.0) * 0.50;
                       const eyeSocketAO =
-                        Math.max(0, 1.0 - Math.abs(vy - 1.748) * 32.0) *
-                        clamp01((colDistX - 0.020) * 36.0) *
-                        clamp01((0.12 - colDistX) * 24.0) *
-                        0.62;
+                        Math.max(0, 1.0 - Math.abs(vy - 1.734) * 22.0) *
+                        clamp01((colDistX - 0.018) * 38.0) *
+                        clamp01((0.126 - colDistX) * 26.0) *
+                        0.72;
                       const noseRightCast =
                         clamp01((colRelX - 0.010) * 40.0) *
                         clamp01((0.088 - colRelX) * 26.0) *
@@ -277,27 +277,39 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                           jawFrameAO) *
                         faceMask;
                       const browLit =
-                        Math.max(0, 1.0 - Math.abs(vy - 1.798) * 36.0) * clamp01((0.125 - colDistX) * 13.0) * 0.36;
+                        Math.max(0, 1.0 - Math.abs(vy - 1.798) * 36.0) * clamp01((0.125 - colDistX) * 13.0) * 0.30;
                       const noseLit =
                         clamp01((0.028 - Math.abs(colRelX + 0.006)) * 38.0) *
                         clamp01((vy - 1.668) * 26.0) *
                         clamp01((1.794 - vy) * 30.0) *
-                        0.40;
+                        0.34;
                       const cheekLit =
-                        Math.max(0, 1.0 - Math.abs(vy - 1.698) * 25.0) *
-                        clamp01((colDistX - 0.040) * 28.0) *
+                        Math.max(0, 1.0 - Math.abs(vy - 1.678) * 26.0) *
+                        clamp01((colDistX - 0.044) * 28.0) *
                         clamp01((0.125 - colDistX) * 22.0) *
-                        0.30;
+                        0.24;
                       const lipLit =
-                        Math.max(0, 1.0 - Math.abs(vy - 1.635) * 62.0) * clamp01((0.072 - colDistX) * 20.0) * 0.24;
+                        Math.max(0, 1.0 - Math.abs(vy - 1.635) * 62.0) * clamp01((0.072 - colDistX) * 20.0) * 0.20;
                       const chinLit =
-                        Math.max(0, 1.0 - Math.abs(vy - 1.562) * 30.0) * clamp01((0.064 - colDistX) * 22.0) * 0.28;
+                        Math.max(0, 1.0 - Math.abs(vy - 1.562) * 30.0) * clamp01((0.064 - colDistX) * 22.0) * 0.24;
                       const faceHighlight = (browLit + noseLit + cheekLit + lipLit + chinLit) * faceMask;
-                      const shade = Math.max(0.28, 1.0 - faceAO) * (1.0 + faceHighlight);
-                      // Subtle warm sandstone tint in carved facial shadows
-                      r = Math.min(1.42, shade * (1.0 + faceAO * 0.06));
-                      g = Math.min(1.38, shade);
-                      b = Math.min(1.32, shade * (1.0 - faceAO * 0.08));
+                      const shade = Math.max(0.24, 1.0 - faceAO) * (1.0 + faceHighlight);
+                      // Warm desert sandstone tone in carved facial planes & shadows (avoids pale chalky highlight)
+                      r = Math.min(1.22, shade * (1.02 + faceAO * 0.08));
+                      g = Math.min(1.16, shade * 0.97);
+                      b = Math.min(1.06, shade * (0.90 - faceAO * 0.10));
+                    } else if (vy >= 1.64 && vz < 1.16) {
+                      // 17-ray carved sandstone sun headdress: deep radial root-crevice AO at helmet band
+                      // rising to warm sunlit carved sandstone tips (zero fragment shader cost)
+                      const colRelX = vx - (vx < 0 ? -1.40 : 1.40);
+                      const rRay = Math.hypot(colDistX, vy - 1.82);
+                      const rootAO = Math.max(0, 1.0 - Math.abs(rRay - 0.26) * 5.2) * 0.42;
+                      const tipLit = clamp01((rRay - 0.40) * 2.4) * 0.10;
+                      const rakeSun = clamp01(0.5 - colRelX * 0.55) * 0.06;
+                      const rayShade = Math.max(0.46, 1.0 - rootAO) * (1.0 + tipLit + rakeSun);
+                      r = Math.min(1.14, rayShade * (1.01 + rootAO * 0.08));
+                      g = Math.min(1.08, rayShade * 0.96);
+                      b = Math.min(0.98, rayShade * (0.89 - rootAO * 0.10));
                     } else if (vy >= 0.56 && vy <= 1.44 && vz > 0.74 && colDistX < 0.64) {
                       // Sculpted monumental Egyptian torso, collarbone, pectoral plates, deltoid separation,
                       // and weathered vertical chisel striations down the upper arms (zero fragment shader cost)
@@ -308,45 +320,45 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                         Math.max(0, 1.0 - Math.abs(vy - 1.335) * 28.0) *
                         clamp01((colDistX - 0.06) * 14.0) *
                         clamp01((0.42 - colDistX) * 12.0) *
-                        0.26;
+                        0.18;
                       const clavicleHollowAO =
                         Math.max(0, 1.0 - Math.abs(vy - 1.295) * 26.0) *
                         clamp01((0.36 - colDistX) * 9.0) *
-                        0.24;
-                      // Broad carved pectoral chest planes: bright upper shelf, vertical sternum furrow, crisp lower crease
+                        0.28;
+                      // Broad carved pectoral chest planes: warm upper shelf, vertical sternum furrow, crisp lower crease
                       const pecLit =
                         Math.max(0, 1.0 - Math.abs(vy - 1.135) * 14.0) *
                         clamp01((colDistX - 0.055) * 16.0) *
                         clamp01((0.32 - colDistX) * 12.0) *
-                        0.24;
+                        0.16;
                       const sternumAO =
                         Math.max(0, 1.0 - colDistX * 19.0) *
                         clamp01((vy - 0.88) * 10.0) *
                         clamp01((1.22 - vy) * 12.0) *
-                        0.32;
+                        0.36;
                       const underPecAO =
                         Math.max(0, 1.0 - Math.abs(vy - 0.985) * 22.0) *
                         clamp01((colDistX - 0.03) * 16.0) *
                         clamp01((0.35 - colDistX) * 10.0) *
-                        0.34;
+                        0.38;
                       // Subtle linea alba & carved ribcage horizontal relief below pectorals
                       const abdomenCreaseAO =
                         Math.max(0, 1.0 - colDistX * 18.0) *
                         clamp01((vy - 0.62) * 8.0) *
                         clamp01((0.94 - vy) * 12.0) *
-                        0.20;
+                        0.24;
                       // Anterior deltoid / shoulder-cap separation furrow + rounded shoulder highlight
                       const deltoidFurrowAO =
                         Math.max(0, 1.0 - Math.abs(colDistX - 0.375) * 17.0) *
                         clamp01((vy - 1.02) * 10.0) *
                         clamp01((1.36 - vy) * 12.0) *
                         frontMask *
-                        0.34;
+                        0.38;
                       const shoulderCapLit =
                         Math.max(0, 1.0 - Math.abs(colDistX - 0.475) * 12.0) *
                         Math.max(0, 1.0 - Math.abs(vy - 1.26) * 10.0) *
                         frontMask *
-                        0.24;
+                        0.16;
                       // Weathered vertical chisel striations down the carved sandstone arms & torso sides
                       const armMask = clamp01((colDistX - 0.36) * 10.0) * clamp01((1.22 - vy) * 6.0);
                       const chiselVert =
@@ -355,10 +367,11 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       const bodyAO =
                         (clavicleHollowAO + sternumAO + underPecAO + abdomenCreaseAO) * torsoMask + deltoidFurrowAO;
                       const bodyLit = (clavicleLit + pecLit) * torsoMask + shoulderCapLit;
-                      const bodyShade = Math.max(0.46, 1.0 - bodyAO) * (1.0 + bodyLit) + chiselVert;
-                      r = Math.min(1.36, bodyShade * (1.0 + bodyAO * 0.05));
-                      g = Math.min(1.32, bodyShade);
-                      b = Math.min(1.26, bodyShade * (1.0 - bodyAO * 0.07));
+                      const bodyShade = Math.max(0.42, 1.0 - bodyAO) * (1.0 + bodyLit) + chiselVert;
+                      // Warm sunlit desert sandstone (prevents pale chalky washout on the sunlit right guardian)
+                      r = Math.min(1.16, bodyShade * (1.00 + bodyAO * 0.07));
+                      g = Math.min(1.10, bodyShade * 0.95);
+                      b = Math.min(0.99, bodyShade * (0.87 - bodyAO * 0.10));
                     }
                     colColors[i * 3] = r;
                     colColors[i * 3 + 1] = g;
@@ -370,15 +383,54 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 heroColossi.visible = false;
 
                 // Map lower sculpted sandstone limbs to uniform sandstone patch on front_albedo.png (variance 0.0)
+                // and bake carved knee-gap, under-knee, pleated-kilt, and throne-recess AO into vertex colors
+                // (zero fragment shader cost, zero extra draw calls)
                 const lowerSculptGeo = buildColossiLowerSculpt();
                 const lPos = lowerSculptGeo.getAttribute('position');
                 if (lPos) {
+                  const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
                   const lUv = new Float32Array(lPos.count * 2);
+                  const lColors = new Float32Array(lPos.count * 3);
                   for (let i = 0; i < lPos.count; i++) {
                     lUv[i * 2] = 0.78515625;
                     lUv[i * 2 + 1] = 0.01171875;
+                    const vx = lPos.getX(i);
+                    const vy = lPos.getY(i);
+                    const vz = lPos.getZ(i);
+                    const colDistX = Math.abs(Math.abs(vx) - 1.40);
+                    const plinthTopY = vx < 0 ? -0.41 : -0.16;
+                    // Deep vertical carved groove between the seated thighs, knees, and vertical shins
+                    const centerLegGapAO =
+                      Math.max(0, 1.0 - colDistX * 8.2) *
+                      clamp01((vy - (plinthTopY - 0.05)) * 4.0) *
+                      clamp01((0.30 - vy) * 4.5) *
+                      clamp01((vz - 1.05) * 4.0) *
+                      0.46;
+                    // Shadowed undercut tucked under the seated thighs/knees and throne seat overhang
+                    const underKneeAO =
+                      clamp01((0.12 - vy) * 4.5) *
+                      clamp01((vy - (plinthTopY - 0.08)) * 5.0) *
+                      clamp01((1.48 - vz) * 4.5) *
+                      0.32;
+                    // Recessed carved throne side panels flanking the outer thighs/shins
+                    const throneSideAO =
+                      clamp01((colDistX - 0.36) * 8.0) *
+                      clamp01((0.28 - vy) * 4.0) *
+                      0.26;
+                    // Subtle warm raking highlight on the upper kneecaps & carved waist/kilt ridge
+                    const kneeCapLit =
+                      Math.max(0, 1.0 - Math.abs(colDistX - 0.23) * 7.5) *
+                      Math.max(0, 1.0 - Math.abs(vy - 0.16) * 7.0) *
+                      clamp01((vz - 1.32) * 5.0) *
+                      0.14;
+                    const lowAO = Math.min(0.62, centerLegGapAO + underKneeAO + throneSideAO);
+                    const lowShade = Math.max(0.42, 1.0 - lowAO) * (1.0 + kneeCapLit);
+                    lColors[i * 3] = Math.min(1.12, lowShade * (1.00 + lowAO * 0.08));
+                    lColors[i * 3 + 1] = Math.min(1.06, lowShade * 0.95);
+                    lColors[i * 3 + 2] = Math.min(0.96, lowShade * (0.88 - lowAO * 0.10));
                   }
                   lowerSculptGeo.setAttribute('uv', new THREE.BufferAttribute(lUv, 2));
+                  lowerSculptGeo.setAttribute('color', new THREE.BufferAttribute(lColors, 3));
                 }
                 partsToMerge.push({ geo: lowerSculptGeo, isSand: 0 });
               }
