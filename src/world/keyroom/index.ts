@@ -522,13 +522,15 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       weathered.normalScale = new THREE.Vector2(0.78, 0.78);
                       weathered.color.setHex(0xc8c2b8);
                     } else if (srcMat.name === 'bk_sandstone_slab') {
-                      weathered.map = atlas.frameStoneMap;
-                      weathered.normalMap = atlas.frameStoneNormal;
                       if (nodeName === 'bk_keyroom_doorframes') {
-                        weathered.normalScale = new THREE.Vector2(0.78, 0.78);
-                        weathered.color.setHex(0xb2a18d);
+                        weathered.map = atlas.monolithStoneMap;
+                        weathered.normalMap = atlas.monolithStoneNormal;
+                        weathered.normalScale = new THREE.Vector2(0.95, 0.95);
+                        weathered.color.setHex(0xbcb1a0);
                         weathered.vertexColors = true;
                       } else {
+                        weathered.map = atlas.frameStoneMap;
+                        weathered.normalMap = atlas.frameStoneNormal;
                         weathered.normalScale = new THREE.Vector2(0.74, 0.74);
                         weathered.color.setHex(0xcac6be);
                       }
@@ -652,9 +654,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 } else if (nodeName === 'bk_keyroom_doorframes' && obj.geometry instanceof THREE.BufferGeometry) {
                   const pos = obj.geometry.getAttribute('position');
                   const norm = obj.geometry.getAttribute('normal');
+                  const origUv = obj.geometry.getAttribute('uv');
                   if (pos) {
                     const origCol = obj.geometry.getAttribute('color');
                     const colArr = new Float32Array(pos.count * 3);
+                    const uvArr = origUv ? new Float32Array(pos.count * 2) : null;
                     const floorY = KEYROOM_BOUNDS.floorLevel;
                     const ceilingY = KEYROOM_BOUNDS.fixedCeilingUnderside;
                     const exitX = KEYROOM_DOORS.exit.x;
@@ -663,7 +667,31 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const vx = pos.getX(i);
                       const vy = pos.getY(i);
                       const vz = pos.getZ(i);
+                      const nx = norm ? norm.getX(i) : 0;
                       const ny = norm ? norm.getY(i) : 0;
+                      const nz = norm ? norm.getZ(i) : 0;
+                      // Tighten entry doorway lintel & jamb UVs (reverse view) to crisp world-space box-projected scale
+                      if (uvArr && origUv) {
+                        if (vz > -67.0) {
+                          const ax = Math.abs(nx);
+                          const ay = Math.abs(ny);
+                          const az = Math.abs(nz);
+                          const uvScale = 1.15;
+                          if (ax >= ay && ax >= az) {
+                            uvArr[i * 2] = vz * uvScale;
+                            uvArr[i * 2 + 1] = vy * uvScale;
+                          } else if (ay >= ax && ay >= az) {
+                            uvArr[i * 2] = vx * uvScale;
+                            uvArr[i * 2 + 1] = vz * uvScale;
+                          } else {
+                            uvArr[i * 2] = vx * uvScale;
+                            uvArr[i * 2 + 1] = vy * uvScale;
+                          }
+                        } else {
+                          uvArr[i * 2] = origUv.getX(i);
+                          uvArr[i * 2 + 1] = origUv.getY(i);
+                        }
+                      }
                       // Ground doorframe jamb feet solidly into the dark floor flags & shadow upper lintel/inner reveal
                       const floorProx = Math.max(0, 1 - Math.abs(vy - floorY) / 0.64);
                       const ceilProx = Math.max(0, 1 - Math.abs(vy - ceilingY) / 0.72);
@@ -677,31 +705,56 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const depthIn = Math.max(0, Math.min(1, (Math.abs(vz + 68) - 1.905) / 0.095));
                       const revealShadow = Math.max(innerJamb, innerLintel) * (0.28 + 0.72 * depthIn) * 0.56;
                       // Eliminate the crisp bright horizontal highlight line along the entry doorway lintel underside & soffit lip (reverse view)
+                      const isEntryFrame = vz > -67.0;
                       const entryLintelBand = vz > -66.25 && Math.abs(vy - -1.3) < 0.045;
                       const isLintelUnderside = entryLintelBand && ny < -0.5;
                       const lintelEdgeShadow = entryLintelBand && ny > 0.5 ? 0.58 : 0;
+                      // Sculptural cornice lip shadow, bearing-seat seam, and subtle weathered tone variation on the entry lintel & jambs
+                      const wallSeatShadow = isEntryFrame
+                        ? Math.max(0, 1 - Math.abs(vz - -66.0) / 0.05) * 0.30
+                        : 0;
+                      const lintelCorniceShadow = isEntryFrame && vy > -1.04
+                        ? Math.min(1, (vy + 1.04) / 0.16) * 0.24
+                        : 0;
+                      const lintelBearingSeam = isEntryFrame && Math.abs(vy - -1.30) < 0.08 && Math.abs(vx - entryX) > 0.54
+                        ? (1 - Math.abs(vy - -1.30) / 0.08) * 0.28
+                        : 0;
+                      const stoneWeather = isEntryFrame
+                        ? 0.90 + 0.12 * Math.sin(vx * 3.7 + vy * 2.3) * Math.cos(vx * 1.9 - vy * 4.1)
+                        : 1.0;
                       const shade = vz < -70.15
                         ? 1.0
                         : isLintelUnderside
                           ? 0.05
                           : Math.max(
-                              0.22,
+                              0.20,
                               Math.min(
                                 1.0,
                                 (1.0 - floorProx * 0.58)
                                   * (1.0 - ceilProx * 0.26)
                                   * (1.0 - revealShadow)
-                                  * (1.0 - lintelEdgeShadow),
+                                  * (1.0 - lintelEdgeShadow)
+                                  * (1.0 - wallSeatShadow)
+                                  * (1.0 - lintelCorniceShadow)
+                                  * (1.0 - lintelBearingSeam)
+                                  * stoneWeather,
                               ),
                             );
                       const r0 = origCol ? origCol.getX(i) : 1;
                       const g0 = origCol ? origCol.getY(i) : 1;
                       const b0 = origCol ? origCol.getZ(i) : 1;
-                      colArr[i * 3] = r0 * shade * (isLintelUnderside ? 1.15 : 1.0);
-                      colArr[i * 3 + 1] = g0 * shade * (isLintelUnderside ? 0.85 : 1.0);
-                      colArr[i * 3 + 2] = b0 * shade * (isLintelUnderside ? 0.45 : 1.0);
+                      // Slightly cooler dusty limestone balance on the entry doorway frame so it matches the surrounding ashlar wall
+                      const rEntry = isEntryFrame ? 0.96 : 1.0;
+                      const gEntry = isEntryFrame ? 0.99 : 1.0;
+                      const bEntry = isEntryFrame ? 1.05 : 1.0;
+                      colArr[i * 3] = r0 * shade * (isLintelUnderside ? 1.15 : rEntry);
+                      colArr[i * 3 + 1] = g0 * shade * (isLintelUnderside ? 0.85 : gEntry);
+                      colArr[i * 3 + 2] = b0 * shade * (isLintelUnderside ? 0.45 : bEntry);
                     }
                     obj.geometry.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+                    if (uvArr) {
+                      obj.geometry.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+                    }
                   }
                 }
               });
