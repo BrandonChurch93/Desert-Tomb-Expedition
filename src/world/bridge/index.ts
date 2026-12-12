@@ -667,12 +667,15 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           totalEmissiveRadiance += diffuseColor.rgb * vec3(0.26, 0.155, 0.078) * rimBand * farFireWarmth * (0.48 + 0.52 * chasmInterior);
                           // Warm brazier bounce & chiseled edge catchlight on far pit-ledge & brazier pedestal masonry courses (y = -3.48..-5.15, fading into abyss)
                           float farPedestalZ = 1.0 - smoothstep(-63.75, -61.80, vBridgeWorldPos.z);
-                          float pedestalDepth = smoothstep(-5.20, -3.62, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.52, -3.45, vBridgeWorldPos.y));
+                          float nearPedestalZ = smoothstep(-57.80, -55.85, vBridgeWorldPos.z);
+                          float pedestalDepth = smoothstep(-5.25, -3.60, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.52, -3.45, vBridgeWorldPos.y));
                           float underBrazierX = 0.52 + 0.48 * smoothstep(0.75, 2.15, abs(vBridgeWorldPos.x));
+                          float nearBasinX = 0.56 + 0.44 * (1.0 - smoothstep(-2.45, 0.95, vBridgeWorldPos.x));
                           float courseCatch = (1.0 - pitMortarMask * 0.78) * (0.42 + 0.95 * pitBevelCatch + 0.48 * pitEdgeWear);
                           float copingLip = smoothstep(-3.88, -3.50, vBridgeWorldPos.y) * (1.0 - pitMortarMask * 0.45);
                           vec3 pedestalBounce = vec3(0.115, 0.064, 0.025) * courseCatch + vec3(0.085, 0.048, 0.018) * copingLip;
-                          totalEmissiveRadiance += (diffuseColor.rgb * 0.65 + vec3(0.14, 0.10, 0.06)) * pedestalBounce * farPedestalZ * pedestalDepth * underBrazierX;
+                          float pedestalMask = clamp(farPedestalZ * underBrazierX + nearPedestalZ * nearBasinX * 1.25, 0.0, 1.35);
+                          totalEmissiveRadiance += (diffuseColor.rgb * 0.65 + vec3(0.14, 0.10, 0.06)) * pedestalBounce * pedestalDepth * pedestalMask;
                           // Subtle recessed pit-wall ashlar masonry courses & top-bevel catchlight fading smoothly into chasm mist
                           float strataDepth = (1.0 - smoothstep(-3.85, -3.50, vBridgeWorldPos.y)) * smoothstep(-5.85, -4.05, vBridgeWorldPos.y);
                           float coolShift = 1.0 - smoothstep(-5.75, -3.90, vBridgeWorldPos.y);
@@ -692,10 +695,18 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         float nearBowlX = smoothstep(0.55, 2.35, abs(vBridgeWorldPos.x));
                         float farWallBounce = farBounceZ * farBounceY * (0.38 + 0.62 * nearBowlX) * (1.0 - farBrazierSoot * 0.42);
                         totalEmissiveRadiance += diffuseColor.rgb * vec3(0.46, 0.20, 0.045) * farWallBounce;
+                        // Warm near-ledge oil-basin firelight bounce climbing the near side walls & entry archway flanks for the return crossing
+                        if (vBridgeWorldPos.z > -59.5 && vBridgeWorldPos.y > -3.55 && vBridgeWorldPos.y < 2.65) {
+                          float nearBounceZ = smoothstep(-59.5, -54.8, vBridgeWorldPos.z);
+                          float nearBounceY = smoothstep(-3.55, -2.05, vBridgeWorldPos.y) * (1.0 - smoothstep(-0.15, 2.55, vBridgeWorldPos.y));
+                          float basinSide = 0.50 + 0.50 * (1.0 - smoothstep(-2.45, 1.55, vBridgeWorldPos.x));
+                          float nearWallBounce = nearBounceZ * nearBounceY * basinSide * (1.0 - gutterSoot * 0.30);
+                          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.56, 0.255, 0.064) * nearWallBounce;
+                        }
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v16_ledge_bounce';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v17_return_bounce';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);

@@ -202,10 +202,21 @@ export function createBridgeMaterials(
             totalEmissiveRadiance += (diffuseColor.rgb * 0.75 + vec3(0.12, 0.09, 0.05)) * lipBounce * frontFace * underBrazier * chipMod;
           }
         }
+        // Warm oil-basin firelight graze & worn sandy-limestone arris catchlight on the near chasm-facing coping lip (return crossing)
+        if (vBrinkWorldPos.z > -56.4 && vBrinkWorldPos.z < -55.7) {
+          float returnFace = smoothstep(0.28, 0.78, -vBrinkWorldNormal.z);
+          if (returnFace > 0.001) {
+            float upperArris = smoothstep(-3.61, -3.485, vBrinkWorldPos.y);
+            float nearBasin = 0.58 + 0.42 * (1.0 - smoothstep(-2.40, 1.10, vBrinkWorldPos.x));
+            float chipMod = 0.78 + 0.22 * sin(vBrinkWorldPos.x * 11.9 - vBrinkWorldPos.y * 19.7);
+            vec3 lipBounce = mix(vec3(0.075, 0.042, 0.018), vec3(0.195, 0.120, 0.052), upperArris);
+            totalEmissiveRadiance += (diffuseColor.rgb * 0.75 + vec3(0.11, 0.08, 0.045)) * lipBounce * returnFace * nearBasin * chipMod;
+          }
+        }
         `,
       );
   };
-  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v2';
+  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v3';
   // World-space chipped broken-stone shoulder edges, dusty limestone grit & spalled chasm lip (zero extra draw calls)
   bridgeDeck.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
