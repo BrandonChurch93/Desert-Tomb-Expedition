@@ -376,6 +376,17 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _lipEdge = 0.35 + 0.65 * clamp( ( abs( vBurialWorldPos.x ) - 0.32 ) * 2.1, 0.0, 1.0 );
               float _lipSouth = 0.55 + 0.45 * clamp( ( vBurialWorldPos.z + 110.45 ) * 0.68, 0.0, 1.0 );
               reflectedLight.indirectSpecular += vec3( 0.068, 0.039, 0.017 ) * ( 0.28 + 0.72 * _bFresnel ) * _lipEdge * _lipSouth * _lipLit;
+            }
+            if ( vBurialWorldPos.z < -110.45 && vBurialWorldPos.y > -2.78 && vBurialWorldPos.y < -2.23 && abs( vBurialWorldPos.x ) < 0.72 && ( vBurialWorldNormal.y > 0.65 || abs( vBurialWorldPos.x ) < 0.63 || vBurialWorldPos.z > -111.58 ) ) {
+              // Faint warm gold bounce from the burial mask cheek onto the adjacent carved granite inner cavity wall (S11 mask close-up; zero when unlit)
+              vec3 _mVec = vec3( -0.08, -2.44, -111.18 ) - vBurialWorldPos;
+              float _mDist2 = dot( _mVec, _mVec );
+              float _mFall = clamp( 1.0 - _mDist2 * 1.15, 0.0, 1.0 );
+              _mFall *= _mFall;
+              float _mFace = clamp( dot( vBurialWorldNormal, normalize( _mVec ) ) * 0.85 + 0.35, 0.15, 1.0 );
+              float _mTex = 0.58 + 2.6 * dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+              float _mLit = clamp( dot( reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, vec3( 1.0 ) ) * 12.0, 0.0, 1.0 );
+              reflectedLight.indirectDiffuse += vec3( 0.072, 0.048, 0.016 ) * _mFall * _mFace * _mTex * _mLit;
             }`,
           );
         }
