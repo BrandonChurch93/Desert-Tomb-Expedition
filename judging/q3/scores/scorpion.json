@@ -1,39 +1,48 @@
 {
   "unit": "scorpion",
+  "unit_name": "Scorpion",
   "branch": "quality3/scorpion",
-  "commit": "e770716435f866b1887cad12fcdc9817f8b11cd5",
-  "rejudge_number": 172,
-  "judged_at_mt": "2026-12-12 10:07 AM MST",
+  "commit": "0c74449560e77af0ca6f61194112bdd30389983b",
+  "rejudge": 186,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "2520397ba1962d2c8ef5323e92bd755e381792ad",
-  "frametime_5leg_vs_242c116b": {
-    "scorpion.test": {
-      "legs_ms": { "A1": 2409.6, "B1": 2450.5, "A2": 2452.8, "B2": 2480.1, "A3": 2478.8 },
-      "base_median_ms": 2452.8,
-      "base_mean_ms": 2447.07,
-      "base_spread_ms": 69.2,
-      "base_spread_pct": 2.82,
-      "new_mean_ms": 2465.30,
-      "delta_pct": 0.51,
-      "delta_mean_pct": 0.75,
-      "drawCalls": 168,
-      "triangles": 408022,
-      "baseDrawCalls": 167,
-      "baseTriangles": 408004
+  "previous_commit": "e770716435f866b1887cad12fcdc9817f8b11cd5",
+  "sheet": "judging/q3/sheets/scorpion-0c744495-sheet.jpg",
+  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "frametime": {
+    "method": "5-leg 30-draw A/B/A/B/A",
+    "views": {
+      "scorpion.test": {
+        "legs_ms": { "A1": 2485.2, "B1": 2505.7, "A2": 2462.7, "B2": 2461.5, "A3": 2476.6 },
+        "base_median_ms": 2476.6,
+        "base_mean_ms": 2474.83,
+        "base_spread_ms": 22.5,
+        "base_spread_pct": 0.91,
+        "trial_mean_ms": 2483.60,
+        "delta_vs_base_median_pct": 0.28,
+        "delta_vs_base_mean_pct": 0.35,
+        "draw_calls": 168,
+        "triangles": 408022,
+        "base_draw_calls": 167,
+        "base_triangles": 408004,
+        "verdict": "PASS"
+      }
     }
   },
-  "full_suite": "104/104 files, 687/687 tests PASS",
-  "lowest_resources": {
-    "root_free_mb": 1380,
-    "shm_free_mb": 812,
-    "mem_available_mb": 3998
+  "tests": {
+    "command": "npx vitest run --maxWorkers=1",
+    "files_passed": 104,
+    "files_total": 104,
+    "tests_passed": 687,
+    "tests_total": 687,
+    "verdict": "PASS"
   },
-  "sheet": "judging/q3/sheets/scorpion-e7707164-sheet.jpg",
+  "notes": "Batch T77–T80 adds warm sandstone bounce reflection on the lower pincer palm bellies for richer 3D volume, deepens front tarsus contact-shadow pools on the gallery flagstones, adds a translucent dark-amber grazing sheen on tergite intersegmental membranes, and unifies the walking legs into rich obsidian-amber chitin matching the prosoma. Clean rough/film agreement; zero regressions.",
   "top_three_gaps": [
-    "In 01-scorpion-ref-rough and 04-scorpion-ref-film, the deepened metasoma tail-ring sulci, warm-gold carina rims, and aculeus stinger catchlight look awesome, while the undersides of both massive raised pincer palms read slightly dark silhouette against the wall torches; a touch of warm sandstone bounce reflection on the lower palm bellies would give them even richer 3D volume.",
-    "In 02-scorpion-fwd-rough, the tapered distal leg tarsi plant cleanly on the flagstone paving, while slightly darker contact-shadow pools right under each front tarsus tip will anchor the creature's weight even more firmly on the sunlit-warm flagstones.",
-    "In 03-scorpion-side-rough, the obsidian dorsal tergite plates and warm seam dust look razor-sharp, while the narrow intersegmental membrane bands between tergites could show a faint translucent dark-amber sheen in grazing torchlight."
-  ]
+    "In 01-scorpion-ref-rough and 04-scorpion-ref-film, the warm sandstone bounce on the lower pincer palm bellies and unified obsidian-amber walking legs look awesome, while the inner cutting edges of the twin open pincer fingers (chelae) could carry a crisp warm specular edge-highlight along their serrated teeth so the claw silhouette reads even sharper against the dark blue wall.",
+    "In 02-scorpion-fwd-rough, the deeper front tarsus contact-shadow pools firmly anchor the legs on the flagstones, while a whisper of fine kicked-up sand dust right along the outer ankle joints and lower tibiae would blend the chitin into the dusty gallery floor even more organically.",
+    "In 03-scorpion-side-rough, the prosoma furrows, intersegmental tergite membrane sheen, and carved carapace specular look museum-grade, while the broad foreground chela palm surface filling the lower-right corner shows slightly circular dimple specular spots; breaking those into finer elongated chitin micro-scratches and irregular carapace pitting would heighten the close-up realism."
+  ],
+  "timestamp_mt": "2026-12-12 15:22:21 MST"
 }
