@@ -336,7 +336,7 @@ function ensureHorizonStrataBreakup(mat: THREE.MeshStandardMaterial): { value: n
   mat.userData.escapeHorizonNightBlend = nightBlendUniform;
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v6`;
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v7`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uEscapeHorizonNightBlend = nightBlendUniform;
@@ -344,12 +344,37 @@ function ensureHorizonStrataBreakup(mat: THREE.MeshStandardMaterial): { value: n
       .replace(
         '#include <common>',
         `#include <common>
+uniform float uEscapeHorizonNightBlend;
 varying vec3 vEhWorldPos;
 varying vec3 vEhWorldNorm;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+vec4 ehWp0 = modelMatrix * vec4(transformed, 1.0);
+if (uEscapeHorizonNightBlend > 0.001 && ehWp0.z >= 20.0 && ehWp0.y > 4.0) {
+  // Escape-only night stepped-plateau silhouette & rim variation on northern mesas
+  // (0 displacement in daytime Dig Camp / Tomb Front views when uEscapeHorizonNightBlend == 0).
+  vec3 wNorm0 = normalize(mat3(modelMatrix) * objectNormal);
+  vec2 horizN = vec2(wNorm0.x, wNorm0.z);
+  float hLen = length(horizN);
+  vec2 radDir = hLen > 0.01 ? horizN / hLen : vec2(0.0, -1.0);
+  float az = atan(ehWp0.z - 52.0, ehWp0.x - 18.0);
+  // Crisp stepped sedimentary cliff benches along steep flanks
+  float flankMask = smoothstep(5.0, 11.0, ehWp0.y) * (1.0 - smoothstep(26.5, 31.5, ehWp0.y));
+  float tierPhase = fract((ehWp0.y + sin(az * 5.0) * 1.4) / 6.2);
+  float benchStep = smoothstep(0.18, 0.34, tierPhase) - smoothstep(0.72, 0.90, tierPhase);
+  float buttress = sin(az * 9.0 + 0.7) * 0.60 + sin(az * 19.0 - 1.1) * 0.40;
+  float radialPush = (benchStep * 1.65 + buttress * 0.95) * flankMask * uEscapeHorizonNightBlend;
+  // Stepped caprock rim notches along the top plateau skyline
+  float rimMask = smoothstep(22.0, 28.5, ehWp0.y);
+  float rimWave = sin(ehWp0.x * 0.095 + ehWp0.z * 0.045) * 0.65 + sin(ehWp0.x * 0.21 - ehWp0.z * 0.11) * 0.35;
+  float rimStep = (floor(rimWave * 2.2 + 0.5) / 2.2) * 1.75 * rimMask * uEscapeHorizonNightBlend;
+  // Slightly widen upper caprock shoulder into a crisper stepped mesa brow
+  float browPush = smoothstep(20.0, 27.0, ehWp0.y) * (1.0 - smoothstep(28.5, 32.5, ehWp0.y)) * 1.45 * uEscapeHorizonNightBlend;
+  vec3 worldDelta = vec3(radDir.x * (radialPush + browPush), rimStep, radDir.y * (radialPush + browPush));
+  transformed += (inverse(modelMatrix) * vec4(worldDelta, 0.0)).xyz;
+}
 vec4 ehWp = modelMatrix * vec4(transformed, 1.0);
 vEhWorldPos = ehWp.xyz;
 vEhWorldNorm = normalize(mat3(modelMatrix) * objectNormal);`,
@@ -404,12 +429,21 @@ if (uEscapeHorizonNightBlend > 0.001) {
 
     // Muted nocturnal desert-sandstone slate matching the foreground canyon rock
     float talusAO = mix(0.62, 1.06, smoothstep(-1.5, 16.0, wp.y));
-    float capSlope = smoothstep(0.50, 0.86, wn.y);
-    vec3 darkBed = vec3(0.036, 0.038, 0.048);
-    vec3 lightBed = vec3(0.086, 0.084, 0.095);
+    float capSlope = smoothstep(0.42, 0.84, wn.y);
+    // Stepped sedimentary bench overhang shadow (mesa steep cliffs only, warped so no
+    // regular horizontal bands form on the distant left ridge) + starlit plateau rim variation
+    float benchPhase = fract((wp.y + (warp - 0.5) * 4.2) / 6.2);
+    float overhangAO = mix(1.0, mix(0.84, 1.05, smoothstep(0.14, 0.34, benchPhase)), wallMask * smoothstep(10.0, 18.0, wp.y));
+    float rimHeight = smoothstep(19.0, 29.0, wp.y);
+    float moonFace = clamp(dot(wn, normalize(vec3(-0.72, 0.48, -0.50))), 0.0, 1.0);
+    float starlitRim = rimHeight * (capSlope * 0.80 + moonFace * 0.65) * (0.55 + 0.65 * strata);
+
+    vec3 darkBed = vec3(0.034, 0.036, 0.048);
+    vec3 lightBed = vec3(0.088, 0.086, 0.098);
     float bedTone = mix(0.32, clamp(strata * 0.72 + gullyCrevice * 0.28, 0.0, 1.0), wallMask);
     vec3 erodedCol = mix(darkBed, lightBed, bedTone);
-    erodedCol *= talusAO * (0.84 + 0.28 * gullyCrevice);
+    erodedCol *= talusAO * overhangAO * (0.84 + 0.28 * gullyCrevice);
+    erodedCol += vec3(0.024, 0.030, 0.044) * starlitRim;
     erodedCol += vec3(0.008, 0.010, 0.014) * capSlope * (0.5 + 0.5 * strata);
 
     diffuseColor.rgb = mix(diffuseColor.rgb, erodedCol, uEscapeHorizonNightBlend);
