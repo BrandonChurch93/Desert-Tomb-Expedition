@@ -759,7 +759,7 @@ float hazeFastSin(float x) {
   float mistFloorY = -1.16 + hx * hx * 0.08 + hazeFastSin(hx * 3.8) * 0.035;
   float floorFade = smoothstep(mistFloorY, mistFloorY + 0.58, hy);
   float groundMist = smoothstep(mistFloorY, mistFloorY + 0.44, hy) * smoothstep(-0.08, -0.82, hy) * 0.36;
-  float topFade = smoothstep(4.6, 3.2, hy);
+  float topFade = smoothstep(8.7, 7.2, hy);
   float baseAlpha = 0.72 + hNorm * 0.24 + shafts * 0.10 + dustPlume * 0.16 + seamStrength * 0.12 + groundMist;
   float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.96);
   gl_FragColor = vec4(col, alpha);
