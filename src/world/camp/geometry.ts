@@ -253,10 +253,10 @@ export function buildDesertSandGeometry(
   plane.computeVertexNormals();
 
   // Shadowed canyon-throat sand-drift tongue blending the camp sand floor cleanly into the shadowed cleft foot
-  // (eliminates the sharp orange-ochre floor seam at the base of the central canyon cleft in views 02-04; zero added draw calls)
+  // (carries faint wind-blown sand-ripple micro-relief right up to the cliff threshold; zero added draw calls)
   const throatW = 5.8;
   const throatL = 11.4;
-  const throatPlane = new THREE.PlaneGeometry(throatW, throatL, 6, 10);
+  const throatPlane = new THREE.PlaneGeometry(throatW, throatL, 12, 28);
   throatPlane.rotateX(-Math.PI / 2);
   const tPos = throatPlane.attributes.position as THREE.BufferAttribute;
   const tUv = throatPlane.attributes.uv as THREE.BufferAttribute;
@@ -269,14 +269,20 @@ export function buildDesertSandGeometry(
     // Taper elevation gently from +0.009 m inside throat down to +0.001 m at both ends for seamless join
     const endFade = smoothstep(0.0, 0.12, vNorm) * smoothstep(1.0, 0.88, vNorm);
     const edgeRise = Math.pow(Math.abs(uNorm - 0.5) * 2, 2) * 0.018 * (1 - vNorm * 0.6);
-    tPos.setY(i, 0.002 + 0.009 * endFade + edgeRise);
+    // Faint wind-blown transverse sand-ripple micro-relief carried right up to the cliff threshold
+    const throatRipple =
+      Math.sin(lz * 5.2 + lx * 1.45 + Math.sin(lx * 0.95 + phaseA) * 0.85) * 0.75 +
+      Math.sin(lz * 9.6 - lx * 2.1 + phaseB) * 0.25;
+    const rippleAmp = 0.0095 * endFade * (0.45 + 0.55 * vNorm);
+    tPos.setY(i, 0.002 + 0.009 * endFade + edgeRise + throatRipple * rippleAmp);
     // Match main sand slab world-space UV scale so wind ripples continue seamlessly
     tUv.setXY(i, (lx / sx) * 1.0 + 0.5, (lz / sz) * 1.0 + 0.5);
-    // Smooth canyon-throat umber shadow gradient: shadowed canyon mouth (~0.82) -> cool shadowed rock-foot (~0.32)
+    // Smooth canyon-throat umber shadow gradient + sun-raked ripple crest/trough micro-shading
     const wallShadow = 1 - Math.pow(Math.abs(uNorm - 0.5) * 2, 1.8) * 0.26 * (1 - vNorm * 0.4);
     const depthShade = 0.32 + 0.52 * smoothstep(0.16, 0.96, vNorm);
     const mottle = 0.94 + 0.06 * Math.sin(lx * 1.9 + lz * 1.3 + phaseA);
-    const s = depthShade * wallShadow * mottle;
+    const rippleShade = 1.0 + throatRipple * 0.065 * endFade * (0.4 + 0.6 * vNorm);
+    const s = depthShade * wallShadow * mottle * rippleShade;
     tCol[i * 3] = Math.min(1, s * 0.96);
     tCol[i * 3 + 1] = Math.min(1, s * 0.91);
     tCol[i * 3 + 2] = Math.min(1, s * 0.88);
@@ -334,10 +340,17 @@ export function buildDesertSandGeometry(
     const bootScuff =
       Math.exp(-Math.pow((uNorm - bootSide) / 0.048, 2)) * Math.pow(bootPulse, 2.2) * 0.65;
 
+    // Faint wind-blown sand-ripple micro-relief swept across the canyon approach corridor
+    const approachRipple =
+      Math.sin(lz * 4.5 + lx * 1.4 + Math.sin(lx * 0.85 + phaseB) * 0.75) * 0.76 +
+      Math.sin(lz * 8.4 - lx * 1.9 + phaseA) * 0.24;
+    const rippleRelief = approachRipple * 0.0085 * mask * (0.55 + 0.45 * (1 - driftFade * 0.5));
+
     // Slight elevation envelope above base sand (feathered cleanly below at outer rim so edges are invisible)
     const yLift =
       -0.004 +
       mask * 0.012 +
+      rippleRelief +
       mask * driftFade * (rutRim * 0.017 - rutTrough * 0.016 - bootScuff * 0.008);
     trPos.setXYZ(i, wx, baseSandY + yLift, wz);
 
@@ -346,19 +359,72 @@ export function buildDesertSandGeometry(
     const dlz = (wx - cx) * sinY + (wz - cz) * cosY;
     trUv.setXY(i, dlx / sx + 0.5, 0.5 - dlz / sz);
 
-    // Sun-raked ochre-umber trough shading inside the wheel ruts & boot scuffs + crisp sunlit rim lift
+    // Sun-raked ochre-umber trough shading inside the wheel ruts & boot scuffs + crisp sunlit rim & ripple lift
     const troughShade = (rutTrough * 0.26 + bootScuff * 0.16) * mask * driftFade;
     const rimLift = rutRim * 0.065 * mask * driftFade;
+    const rippleCrest = Math.max(0, approachRipple) * 0.048 * mask;
+    const rippleTrough = Math.max(0, -approachRipple) * 0.062 * mask;
     const [fr, fg, fb] = evalCliffFootShade(wx, wz);
-    const rCol = Math.min(1, 1.0 - troughShade * 0.88 + rimLift) * fr;
-    const gCol = Math.min(1, 1.0 - troughShade * 1.04 + rimLift * 0.85) * fg;
-    const bCol = Math.min(1, 1.0 - troughShade * 1.18 + rimLift * 0.65) * fb;
+    const rCol = Math.min(1, 1.0 - troughShade * 0.88 - rippleTrough * 0.85 + rimLift + rippleCrest) * fr;
+    const gCol = Math.min(1, 1.0 - troughShade * 1.04 - rippleTrough * 1.02 + rimLift * 0.85 + rippleCrest * 0.86) * fg;
+    const bCol = Math.min(1, 1.0 - troughShade * 1.18 - rippleTrough * 1.18 + rimLift * 0.65 + rippleCrest * 0.64) * fb;
     trCol[i * 3] = rCol;
     trCol[i * 3 + 1] = gCol;
     trCol[i * 3 + 2] = bCol;
   }
   trailPlane.setAttribute('color', new THREE.BufferAttribute(trCol, 3));
   trailPlane.computeVertexNormals();
+
+  // Sunlit wind-rippled desert sand approach apron carrying crisp wind-blown sand-ripple micro-relief
+  // across the wide canyon-mouth threshold (z ≈ 28..42) where distant texture mipmaps otherwise smooth out
+  const apronW = 15.6;
+  const apronL = 14.8;
+  const apronCx = 10.2;
+  const apronCz = 35.8;
+  const apronPlane = new THREE.PlaneGeometry(apronW, apronL, 18, 36);
+  apronPlane.rotateX(-Math.PI / 2);
+  const apPos = apronPlane.attributes.position as THREE.BufferAttribute;
+  const apUv = apronPlane.attributes.uv as THREE.BufferAttribute;
+  const apCol = new Float32Array(apPos.count * 3);
+  for (let i = 0; i < apPos.count; i++) {
+    const lx = apPos.getX(i);
+    const lz = apPos.getZ(i);
+    const uNorm = (lx + apronW * 0.5) / apronW;
+    const vNorm = (lz + apronL * 0.5) / apronL;
+    const wx = apronCx + lx * cosY + lz * sinY;
+    const wz = apronCz - lx * sinY + lz * cosY;
+    const baseSandY = evalSandHeightOffset(wx, wz);
+
+    // Feather invisibly to base sand around all 4 edges
+    const edgeFade =
+      smoothstep(0.0, 0.20, uNorm) *
+      smoothstep(1.0, 0.80, uNorm) *
+      smoothstep(0.0, 0.16, vNorm) *
+      smoothstep(1.0, 0.84, vNorm);
+
+    // Natural asymmetric wind-blown desert ripples (~0.76 m wavelength with gentle lateral drift & harmonic)
+    const drift = Math.sin(lx * 0.55 + lz * 0.18 + phaseA) * 1.15 + Math.cos(lx * 1.15 - phaseB) * 0.45;
+    const phase = lz * 8.2 + lx * 0.9 + drift;
+    // Asymmetric windward slope / steeper lee trough (characteristic of real aeolian sand ripples)
+    const ripple = Math.sin(phase) * 0.78 + Math.sin(phase * 2.0 - 0.55) * 0.22;
+    const yLift = -0.003 + edgeFade * (0.009 + ripple * 0.017);
+    apPos.setXYZ(i, wx, baseSandY + yLift, wz);
+
+    // Exact world-space sand UV so procedural grain aligns 100% seamlessly
+    const dlx = (wx - cx) * cosY - (wz - cz) * sinY;
+    const dlz = (wx - cx) * sinY + (wz - cz) * cosY;
+    apUv.setXY(i, dlx / sx + 0.5, 0.5 - dlz / sz);
+
+    // Sun-raked golden crest highlight + warm ochre lee-trough shading
+    const crestLift = Math.max(0, ripple) * 0.068 * edgeFade;
+    const troughDrop = Math.max(0, -ripple) * 0.095 * edgeFade;
+    const [fr, fg, fb] = evalCliffFootShade(wx, wz);
+    apCol[i * 3] = Math.min(1.04, (1.0 - troughDrop * 0.86 + crestLift) * fr);
+    apCol[i * 3 + 1] = Math.min(1.02, (1.0 - troughDrop * 1.04 + crestLift * 0.88) * fg);
+    apCol[i * 3 + 2] = Math.min(1.0, (1.0 - troughDrop * 1.22 + crestLift * 0.65) * fb);
+  }
+  apronPlane.setAttribute('color', new THREE.BufferAttribute(apCol, 3));
+  apronPlane.computeVertexNormals();
 
   const sandParts: GeometryPart[] = [
     {
@@ -373,6 +439,10 @@ export function buildDesertSandGeometry(
     {
       geometry: throatPlane,
       matrix: makeTransform(1.95, CAMP_BOUNDS.floorLevel, 24.75, 0, rotY, 0),
+    },
+    {
+      geometry: apronPlane,
+      matrix: makeTransform(0, CAMP_BOUNDS.floorLevel, 0),
     },
     {
       geometry: trailPlane,
