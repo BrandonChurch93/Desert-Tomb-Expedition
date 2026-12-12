@@ -464,14 +464,19 @@ void main() {`,
           );
         }
       }
-      // Q3 Trial 26: soft fiery inner-ember bloom right at the top basket mouth (post-chromaKeep so it stays fiery orange-amber, never salmon)
-      float topMouthLinen = smoothstep(0.252, 0.286, vTorchSelfLocalPos.y) * (1.0 - tMetal);
+      // Q3 Trial 26 + 76 (Re-Judge 164 Gap #1): glowing-ember charcoal lip where the flame tongue hugs the charred burlap crest (post-chromaKeep so deep crimson-orange & amber-gold coals stay rich and ground the live fire into the cloth)
+      float topMouthLinen = smoothstep(0.236, 0.278, vTorchSelfLocalPos.y) * (1.0 - tMetal);
       if (topMouthLinen > 0.001) {
-        float mWave = 0.55 + 0.45 * sin(vTorchSelfLocalPos.x * 95.0 + vTorchSelfLocalPos.z * 85.0 + vTorchSelfLocalPos.y * 50.0);
-        float mCore = smoothstep(0.264, 0.290, vTorchSelfLocalPos.y);
-        outgoingLight += topMouthLinen * mWave * (
-          0.32 * vec3(1.85, 0.34, 0.02) +
-          mCore * 0.48 * vec3(2.40, 0.92, 0.12)
+        float upCrest = smoothstep(0.14, 0.72, max(0.0, nWorld.y));
+        float mWave = 0.52 + 0.48 * sin(vTorchSelfLocalPos.x * 115.0 + vTorchSelfLocalPos.z * 98.0 + vTorchSelfLocalPos.y * 62.0);
+        float coalCrackle = 0.55 + 0.45 * cos(vTorchSelfLocalPos.x * 260.0 - vTorchSelfLocalPos.z * 230.0 + vTorchSelfLocalPos.y * 140.0);
+        float charCrust = smoothstep(0.234, 0.258, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.264, 0.284, vTorchSelfLocalPos.y));
+        float emberLip = smoothstep(0.242, 0.274, vTorchSelfLocalPos.y) * (0.38 + 0.62 * upCrest) * mWave * coalCrackle;
+        float mCore = smoothstep(0.262, 0.288, vTorchSelfLocalPos.y) * (0.45 + 0.55 * upCrest);
+        outgoingLight *= mix(1.0, 0.52, charCrust * (1.0 - mCore));
+        outgoingLight += topMouthLinen * (
+          emberLip * 0.46 * vec3(2.25, 0.34, 0.02) +
+          mCore * mWave * 0.58 * vec3(2.75, 1.02, 0.12)
         );
       }
     }
