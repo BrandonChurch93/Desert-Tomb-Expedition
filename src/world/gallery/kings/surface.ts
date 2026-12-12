@@ -120,8 +120,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 24: warm rose-coppery antique gold patina for mid-row warm-vs-cool colonnade differentiation
   left_2: { exposure: 0.36, enamelSaturation: 2.2, enamelGain: 1.2, enamelRoughnessCap: 0.3, contrast: 1.65, blueLift: 1, saturation: 1.5, metalTint: [1.16, 0.93, 0.76] },
   // quality3 trial 1: pull King 3 down from pale butter-yellow to hammered burnished gold with deeper shadow contrast
-  // quality3 trial 24: cool aged electrum-bronze patina to alternate against left_2 and right_3
-  left_3: { exposure: 0.28, enamelSaturation: 1.55, enamelGain: 0.78, enamelRoughnessCap: 0.38, contrast: 1.48, blueLift: 0.5, saturation: 1.35, metalTint: [0.87, 1.06, 1.24] },
+  // quality3 trial 57: remove greenish-chartreuse cast on arms/shoulders/feet by warming metalTint to antique burnished gold
+  left_3: { exposure: 0.30, enamelSaturation: 1.55, enamelGain: 0.78, enamelRoughnessCap: 0.38, contrast: 1.56, blueLift: 0.5, saturation: 1.26, metalTint: [1.08, 0.95, 0.80] },
   // quality3 trial 1: King 4 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
   // quality3 trial 24: warm deep burnished copper-gold patina
   left_4: { exposure: 0.24, enamelSaturation: 1.4, enamelGain: 0.72, enamelRoughnessCap: 0.42, contrast: 1.48, blueLift: 0.5, saturation: 1.38, metalTint: [1.18, 0.91, 0.74] },
