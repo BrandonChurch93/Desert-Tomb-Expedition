@@ -433,7 +433,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
               isNonMetal = step(metalnessFactor, 0.22) * step(0.55, roughnessFactor);
               if (isNonMetal > 0.5) {
-                outgoingLight = mix(outgoingLight, vec3(luma, luma * 0.95, luma * 0.89), (1.0 - onOuterWall) * 0.38);
+                outgoingLight = mix(outgoingLight, vec3(luma, luma * 0.95, luma * 0.89), (1.0 - onOuterWall) * 0.38) * (1.0 - step(vTMasks.w, 0.005) * 0.52 * max(1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(9.51, -39.74)) - vec2(0.25, 0.95), 0.0), max(abs(vTExtra.zw - vec2(9.51, -39.74)) - vec2(0.25, 0.95), 0.0)) * 38.0, 0.0, 1.0), 1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(10.65, -41.35)) - vec2(0.25, 0.43), 0.0), max(abs(vTExtra.zw - vec2(10.65, -41.35)) - vec2(0.25, 0.43), 0.0)) * 38.0, 0.0, 1.0)));
                 // Rough dusty desert sand & limestone silt mound on lower-left (guarded: 0 cost away from mound)
                 if (vTExtra.y > 0.001) {
                   vec2 sp = vTExtra.zw;
@@ -460,7 +460,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 float vesselMask = clamp((metalnessFactor - 0.14) * 6.25, 0.0, 1.0);
                 float _isChestStrap = step(0.01, vTMasks.w) * step(vTMasks.w, 0.58) * step(vTExtra.z, 10.50);
                 float _glint = clamp((luma - 0.025) * 12.0 * (0.55 + 0.85 * clamp((vTMasks.w - 0.28) * 4.2, 0.0, 1.0)), 0.0, 1.0);
-                vec3 _iron = mix(vec3(luma * 0.62, luma * 0.46, luma * 0.28), vec3(luma * 1.38, luma * 0.96, luma * 0.48) + vec3(0.042, 0.025, 0.008) * _glint, _glint);
+                vec3 _iron = mix(vec3(luma * 0.62, luma * 0.46, luma * 0.28), vec3(luma * 1.38, luma * 0.96, luma * 0.48) + vec3(0.042, 0.025, 0.008) * _glint, _glint) * (0.52 + 0.48 * clamp((vTMasks.w - 0.05) * 5.0, 0.0, 1.0));
                 ${tier === 'rough'
                   ? `vec3 antiqueBronze = vec3(luma * 0.80, luma * 0.44, luma * 0.15);`
                   : `float tarnish = 0.5 + 0.32 * sin(vTExtra.z * 19.0 + sin(vTExtra.w * 15.0) * 1.8) * cos(vTExtra.w * 23.0)
@@ -490,7 +490,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               float _pIdx = floor(vTMasks.w * 11.5);
               float _pTone = 0.74 + 0.36 * fract(_pIdx * 0.3717 + floor(vTExtra.z * 0.9) * 0.6183);
               float _wAge = 0.84 + 0.16 * sin(vTExtra.w * 17.0 + _pIdx * 2.7);
-              float _botAO = 0.74 + 0.26 * clamp((vTMasks.w - 0.05) * 4.0, 0.0, 1.0);
+              float _botAO = 0.48 + 0.52 * clamp((vTMasks.w - 0.05) * 5.0, 0.0, 1.0);
               outgoingLight *= _pTone * _wAge * _botAO * vec3(0.94, 0.89, 0.81);
             }
             if (isNonMetal > 0.5) {
