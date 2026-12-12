@@ -1430,13 +1430,13 @@ export function buildPillarsGeometry(
     const count = pos.count;
     const cols = new Float32Array(count * 3);
     for (let v = 0; v < count; v++) {
-      // Darken underside vertices for floor contact shadow and dust top facets with pale desert limestone sand
+      // Darken underside vertices for crisp floor contact shadow and dust top facets with cool pale desert limestone
       const ny = Math.max(0, Math.min(1, (pos.getY(v) + 0.065) / 0.13));
-      const baseAo = 0.36 + 0.64 * Math.sqrt(ny);
-      const topDust = 1.0 + ny * 0.32;
-      cols[v * 3] = 0.94 * baseAo * topDust;
-      cols[v * 3 + 1] = 0.91 * baseAo * topDust;
-      cols[v * 3 + 2] = 0.85 * baseAo * topDust;
+      const baseAo = 0.28 + 0.72 * Math.sqrt(ny);
+      const topDust = 1.0 + ny * 0.34;
+      cols[v * 3] = 0.78 * baseAo * topDust;
+      cols[v * 3 + 1] = 0.88 * baseAo * topDust;
+      cols[v * 3 + 2] = 1.08 * baseAo * topDust;
     }
     debrisGeom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
   }
@@ -1451,11 +1451,11 @@ export function buildPillarsGeometry(
       i,
       makeTransform(rx, PILLARS_BOUNDS.floorLevel + 0.018 * s, rz, stream.next() * 3, stream.next() * 3, stream.next() * 3, s * 1.15, s * 0.48, s * 0.95),
     );
-    // Deterministic per-chip mineral variation (mostly pale dusty limestone with occasional dark umber pebbles, matching S04)
+    // Deterministic per-chip mineral variation (mostly cool dusty pale limestone with occasional dark umber pebbles, matching S04)
     const h = Math.sin(i * 127.1 + 311.7) * 43758.5453;
     const tone = h - Math.floor(h);
-    const luma = tone < 0.18 ? 0.58 + tone * 0.85 : 0.84 + (tone - 0.18) * 0.46;
-    debrisCol.setRGB(luma * 0.98, luma * 0.96, luma * 0.92);
+    const luma = tone < 0.18 ? 0.54 + tone * 0.85 : 0.82 + (tone - 0.18) * 0.44;
+    debrisCol.setRGB(luma * 0.84, luma * 0.91, luma * 1.04);
     debrisMesh.setColorAt(i, debrisCol);
   }
   debrisMesh.instanceMatrix.needsUpdate = true;
