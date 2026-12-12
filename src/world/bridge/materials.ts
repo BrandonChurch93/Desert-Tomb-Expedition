@@ -80,11 +80,26 @@ export function createBridgeMaterials(
           * step(-2.35, vArchWorldPos.y) * (1.0 - step(-1.75, vArchWorldPos.y));
         float bCorbelWallAO = 1.0;
         if (bIsCorbel > 0.5) {
-          float bWallSeat = 1.0 - smoothstep(-2.75, -2.56, vArchWorldPos.x);
-          float bUnderShadow = 1.0 - smoothstep(-2.22, -1.96, vArchWorldPos.y);
+          float bWallSeat = 1.0 - smoothstep(-2.75, -2.62, vArchWorldPos.x);
+          float bUnderShadow = 1.0 - smoothstep(-2.24, -2.06, vArchWorldPos.y);
+          float bTopArris = smoothstep(-1.93, -1.85, vArchWorldPos.y) * smoothstep(-2.72, -2.55, vArchWorldPos.x);
           float bFarBrazierSmoke = 1.0 - smoothstep(-64.9, -63.4, vArchWorldPos.z);
-          bCorbelWallAO = (1.0 - 0.52 * bWallSeat) * (1.0 - 0.34 * bUnderShadow) * (1.0 - 0.38 * bFarBrazierSmoke);
-          diffuseColor.rgb *= bCorbelWallAO * vec3(0.56, 0.54, 0.52);
+          bCorbelWallAO = (1.0 - 0.34 * bWallSeat) * (1.0 - 0.24 * bUnderShadow) * (1.0 - 0.14 * bFarBrazierSmoke);
+          // Match warm weathered sandstone ashlar wall tone with crisp carved bevel & grounded wall-seat shadow
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.43, 0.26), 0.55);
+          diffuseColor.rgb *= bCorbelWallAO * (0.94 + 0.22 * bTopArris);
+        }
+        `,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        if (bIsCorbel > 0.5) {
+          vec3 bCN = normalize(vArchWorldNormal);
+          float bFaceWarm = clamp(max(bCN.x, 0.0) * 0.72 + max(bCN.y, 0.0) * 0.55 + abs(bCN.z) * 0.38, 0.0, 1.0);
+          float bEdgeArris = smoothstep(-2.70, -2.55, vArchWorldPos.x);
+          float bFireGlow = (0.30 + 0.70 * bFaceWarm) * bEdgeArris * bCorbelWallAO;
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.46, 0.23, 0.065) * bFireGlow;
         }
         `,
       )
@@ -98,7 +113,7 @@ export function createBridgeMaterials(
         `,
       );
   };
-  chasmArch.customProgramCacheKey = (): string => 'bridge_chasm_arch_weather_v1';
+  chasmArch.customProgramCacheKey = (): string => 'bridge_chasm_arch_weather_v2';
 
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'bridge_ceiling_stone',
