@@ -366,18 +366,20 @@ function createRampDayShafts(): {
   extraDisposables.push(skTex);
 
   // 1 & 2. Merge ceiling skylight breach + upper-right cornice daylight bounce + sunlit floor rectangle into 1 additive draw call
-  const skyGeo = new THREE.PlaneGeometry(1.12, 1.56);
+  // Seat the skylight glow flush inside the ceiling coffer (y = 3.365, between the z=-4 and z=-8 beams) with soft golden roll-off
+  // so it reads as warm coffer daylight bounce rather than a floating white disc in reverse view (ramp-back-rough)
+  const skyGeo = new THREE.PlaneGeometry(1.18, 1.48);
   skyGeo.rotateX(Math.PI / 2 + RAMP_TILT_X_RAD);
-  skyGeo.translate(1.68, 3.185, -6.25);
+  skyGeo.translate(1.68, 3.365, -6.25);
   {
     const n = skyGeo.attributes.position.count;
     const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xfff1ce);
+    const c = new THREE.Color(0xffe4ad);
     for (let i = 0; i < n; i++) {
       rgba[i * 4] = c.r;
       rgba[i * 4 + 1] = c.g;
       rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.80;
+      rgba[i * 4 + 3] = 0.28;
     }
     skyGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   }
