@@ -465,8 +465,9 @@ export function makeScorpionChitin(
         float legFloorFacing = (1.0 - smoothstep(-0.58, 0.18, nView.y)) * (1.0 - legSocket * 0.55);
         vec3 legFloorBounce = vec3(0.90, 0.68, 0.40) * legFloorFacing * (0.38 + 0.62 * rim) * (0.45 + 0.55 * rimDrive) * closeDamp * 0.26 * legCloseMask;
         vec3 dustTint = vec3(0.86, 0.73, 0.52) * (dorsalDust * 0.14 + legSandDust * 0.22) * rimDrive * closeDamp * (1.0 - legSocket * 0.75) + legMembraneTint + legFloorBounce;` : tail ? `
+        float tailCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
         float tailDust = dorsalDust * (1.0 - tailSocket * 0.88);
-        diffPart *= mix(0.74, 1.0, tailDust) * mix(1.0, 0.06, tailSocket) * (1.0 + 0.18 * tailLip);
+        diffPart *= mix(0.74, 1.0, tailDust) * mix(1.0, 0.06, tailSocket) * mix(1.0, 0.68, (1.0 - tailLip) * tailCloseMask) * (1.0 + 0.24 * tailLip);
         vec3 dustTint = vec3(0.86, 0.74, 0.54) * (tailDust * 0.14 + tailSocket * 0.015) * rimDrive * closeDamp;` : !claw && !telson && !chelicera ? `
         float bodyCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
         float seamOcc = 0.0;
@@ -527,7 +528,9 @@ export function makeScorpionChitin(
         warmRim += (vec3(1.00, 0.94, 0.76) * (c1 + c2) * 2.10 * rimDrive * isEyeMesh
           + vec3(1.00, 0.90, 0.66) * sharpRim * chelTip * 0.65 * rimDrive * closeDamp * nearCamDamp * (1.0 - isEyeMesh)) * chelCloseMask;` : !tail ? `
         // Worn bronze-amber beveled plate edges along dorsal tergite lips
-        warmRim += vec3(0.98, 0.76, 0.44) * plateLip * (0.45 + 0.55 * rim) * rimDrive * closeDamp * nearCamDamp * 0.68 * bodyCloseMask;` : ''}
+        warmRim += vec3(0.98, 0.76, 0.44) * plateLip * (0.45 + 0.55 * rim) * rimDrive * closeDamp * nearCamDamp * 0.68 * bodyCloseMask;` : `
+        // Crisp warm torch-gold grazing bevel highlights along overhanging metasoma tail-ring lips & lateral carina keels
+        warmRim += vec3(1.00, 0.72, 0.30) * (tailLip * 0.75 + tailKeel * 0.38) * sharpRim * rimDrive * closeDamp * nearCamDamp * 0.68 * (1.0 - tailSocket * 0.90) * tailCloseMask;`}
 
         outgoingLight = diffPart * mix(${claw ? '0.52' : '0.88'}, 1.0, smoothstep(0.55, 1.55, camDist)) + specPart + dustTint + warmRim;
       }
@@ -543,7 +546,7 @@ export function makeScorpionChitin(
       : leg
         ? 'scorpion-leg-joint-v6'
         : tail
-          ? 'scorpion-tail-ring-v2'
+          ? 'scorpion-tail-ring-v3'
           : chelicera
             ? 'scorpion-chelicera-v3'
             : 'scorpion-chitin-satin-v13';
