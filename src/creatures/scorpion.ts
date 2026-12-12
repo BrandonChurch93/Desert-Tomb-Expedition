@@ -639,6 +639,7 @@ export class ScorpionRig {
           let footA = 0;
           let footPin = 0;
           let legBandA = 0;
+          let footDustRim = 0;
           for (let i = 0; i < 4; i++) {
             const hx = 0.46;
             const hz = hipZ[i];
@@ -652,6 +653,9 @@ export class ScorpionRig {
             const tipCore = Math.exp(-((dx / 0.36) ** 2 + (dz / 0.30) ** 2) * 1.60) * 0.86;
             // Soft outer contact feather
             const tipHalo = Math.exp(-((dx / 0.62) ** 2 + (dz / 0.50) ** 2) * 1.40) * 0.36;
+            // Subtle settled sand-dust apron just outside each planted tarsus shadow pool
+            const tipR = Math.hypot(dx / 0.44, dz / 0.36);
+            footDustRim = Math.max(footDustRim, Math.exp(-(((tipR - 1.05) / 0.42) ** 2)));
             footPin = Math.max(footPin, tipPin);
             footA = Math.max(footA, Math.min(0.995, 1 - (1 - tipPin) * (1 - tipCore * 0.78) * (1 - tipHalo)));
             // Leg-cast shadow band linking each planted foot smoothly into the under-body core
@@ -669,12 +673,34 @@ export class ScorpionRig {
           // Full shadow strength across all 8 feet; smooth fade in the outer 8% border
           const edgeFade = Math.min(1, Math.max(0, (1 - Math.max(Math.abs(nx), Math.abs(ny))) * 12));
           const combinedShadow = 1 - (1 - bodyA) * (1 - clawA) * (1 - Math.max(footA, legBandA));
-          const alpha = Math.min(0.995, combinedShadow * edgeFade);
-          // Deepen localized RGB right inside the 8 tarsal-tip contact pins so each claw tip locks hard onto the stone
-          const pinShade = Math.round(255 * (1 - footPin * 0.72));
-          atlasData[idx] = pinShade;
-          atlasData[idx + 1] = pinShade;
-          atlasData[idx + 2] = pinShade;
+          // Settled desert limestone/sand dust drifts along the resting body perimeter & outer foot skirts
+          const bodyRimR = Math.hypot(localX / 1.06, (localZ + 0.08) / 1.22);
+          const bodyDustBelt = Math.exp(-(((bodyRimR - 1.02) / 0.36) ** 2));
+          const dustDrift = dustFbm(localX * 2.5 + 5.7, localZ * 2.5 + 3.3);
+          const dustRipple = dustNoise(localX * 6.5 + dustDrift * 1.6, localZ * 3.2 + 4.1);
+          const dustGrain = dustNoise(localX * 16.0 + 1.9, localZ * 16.0 + 8.4);
+          const driftMask = clamp((dustDrift * 0.58 + dustRipple * 0.26 + dustGrain * 0.16 - 0.34) / 0.38, 0, 1);
+          // Keep core under-body umbra & foot pins 100% dark; settle warm golden sand pockets cleanly inside the outer shadow penumbra
+          // (gating by combinedShadow >= 0.02 guarantees zero extra pixels pass alphaTest: 0.015 vs baseline).
+          const penumbraGate = clamp((combinedShadow - 0.02) / 0.10, 0, 1);
+          const umbraSuppress = clamp(1 - Math.max(bodyA * 1.45, footPin * 1.55, legBandA * 1.10), 0, 1);
+          const settledDustA = clamp((bodyDustBelt * 0.56 + footDustRim * 0.46) * driftMask * umbraSuppress * penumbraGate * edgeFade, 0, 0.50);
+          const shadowA = Math.min(0.995, combinedShadow * edgeFade);
+          const alpha = Math.min(0.995, 1 - (1 - shadowA) * (1 - settledDustA));
+          // Convert base dark-umber shadow color (0.028, 0.017, 0.009 linear -> 47, 36, 25 sRGB)
+          // and blend warm golden-ochre tomb sand drifts matching the sunlit gallery flagstones.
+          const pinFactor = 1 - footPin * 0.72;
+          const shR = 47 * pinFactor;
+          const shG = 36 * pinFactor;
+          const shB = 25 * pinFactor;
+          const crestShade = 0.84 + 0.22 * dustRipple + 0.12 * dustGrain;
+          const duR = clamp(216 * crestShade, 146, 236);
+          const duG = clamp(168 * crestShade, 108, 192);
+          const duB = clamp(106 * crestShade, 64, 128);
+          const dustMix = alpha > 1e-4 ? clamp((settledDustA / alpha) * (1 - footPin * 0.94), 0, 0.88) : 0;
+          atlasData[idx] = Math.round(shR + (duR - shR) * dustMix);
+          atlasData[idx + 1] = Math.round(shG + (duG - shG) * dustMix);
+          atlasData[idx + 2] = Math.round(shB + (duB - shB) * dustMix);
           atlasData[idx + 3] = Math.round(alpha * 255);
         } else {
           // Right half: crisp, low-hugging displaced sand-clump collar & dark-umber foot-impact rim (no fuzzy puffs)
@@ -789,7 +815,7 @@ export class ScorpionRig {
         fxPositions.push(vx, vy, vz);
         fxNormals.push(0, 1, 0);
         fxUvs.push(u, v);
-        fxColors.push(0.028, 0.017, 0.009);
+        fxColors.push(1.0, 1.0, 1.0);
       }
       fxIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
     };
