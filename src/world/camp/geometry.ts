@@ -912,13 +912,13 @@ export function buildDesertSandGeometry(
         gPos.setXYZ(v, vx, vy, vz);
 
         const sandBlend = smoothstep(0.24, -0.45, vy) * 0.68;
-        const topSun = smoothstep(0.12, 0.50, vy) * 0.06;
-        const cr = Math.min(1, baseR * shadeJitter + topSun);
-        const cg = Math.min(1, baseG * shadeJitter + topSun * 0.85);
-        const cb = Math.min(1, baseB * shadeJitter + topSun * 0.65);
-        gColors[v * 3] = cr * (1 - sandBlend) + 0.58 * sandBlend;
-        gColors[v * 3 + 1] = cg * (1 - sandBlend) + 0.40 * sandBlend;
-        gColors[v * 3 + 2] = cb * (1 - sandBlend) + 0.21 * sandBlend;
+        const topSun = smoothstep(0.08, 0.42, vy) * 0.16;
+        const cr = Math.min(1, baseR * shadeJitter + topSun * 1.10);
+        const cg = Math.min(1, baseG * shadeJitter + topSun * 0.96);
+        const cb = Math.min(1, baseB * shadeJitter + topSun * 0.72);
+        gColors[v * 3] = cr * (1 - sandBlend) + 0.62 * sandBlend;
+        gColors[v * 3 + 1] = cg * (1 - sandBlend) + 0.45 * sandBlend;
+        gColors[v * 3 + 2] = cb * (1 - sandBlend) + 0.25 * sandBlend;
       }
       chipGeo.setAttribute('color', new THREE.BufferAttribute(gColors, 3));
       chipGeo.computeVertexNormals();
@@ -965,18 +965,18 @@ export function buildDesertSandGeometry(
         vy = 0.22 + (vy - 0.22) * 0.26 + facetWave;
       }
       sPos.setXYZ(v, vx, vy, vz);
-      // Layered red-ochre sandstone bedrock with desert-varnish streaks, sunlit wind-etched ridges & buried sand collar
+      // Layered sun-baked desert sandstone bedrock with bright buff wind-planed crown, terracotta strata & buried sand collar
       const sandBlend = smoothstep(0.08, -0.40, vy) * 0.76;
-      const sunCrown = smoothstep(0.14, 0.42, vy) * (0.09 + Math.max(0, facetWave) * 1.4);
-      const varnishHollow = Math.max(0, -facetWave) * 2.1;
-      const strataVein = (Math.sin(vx * 5.2 + vz * 3.7 + ph) * 0.5 + 0.5) * 0.12;
-      const ledgeDark = Math.exp(-Math.pow((vy - 0.07) / 0.095, 2)) * 0.21;
-      const rockR = 0.33 + strataVein + sunCrown - ledgeDark - varnishHollow * 0.10;
-      const rockG = 0.165 + strataVein * 0.64 + sunCrown * 0.74 - ledgeDark * 0.82 - varnishHollow * 0.08;
-      const rockB = 0.082 + strataVein * 0.40 + sunCrown * 0.50 - ledgeDark * 0.56 - varnishHollow * 0.05;
-      sCols[v * 3] = Math.max(0.05, Math.min(1, rockR * (1 - sandBlend) + 0.55 * sandBlend));
-      sCols[v * 3 + 1] = Math.max(0.04, Math.min(1, rockG * (1 - sandBlend) + 0.37 * sandBlend));
-      sCols[v * 3 + 2] = Math.max(0.02, Math.min(1, rockB * (1 - sandBlend) + 0.19 * sandBlend));
+      const sunCrown = smoothstep(0.10, 0.36, vy) * (0.24 + Math.max(0, facetWave) * 2.2);
+      const varnishHollow = Math.max(0, -facetWave) * 2.4;
+      const strataVein = (Math.sin(vx * 5.2 + vz * 3.7 + ph) * 0.5 + 0.5) * 0.16;
+      const ledgeDark = Math.exp(-Math.pow((vy - 0.06) / 0.085, 2)) * 0.24;
+      const rockR = 0.40 + strataVein + sunCrown * 1.10 - ledgeDark - varnishHollow * 0.11;
+      const rockG = 0.23 + strataVein * 0.72 + sunCrown * 0.92 - ledgeDark * 0.82 - varnishHollow * 0.09;
+      const rockB = 0.125 + strataVein * 0.48 + sunCrown * 0.66 - ledgeDark * 0.56 - varnishHollow * 0.06;
+      sCols[v * 3] = Math.max(0.05, Math.min(1, rockR * (1 - sandBlend) + 0.60 * sandBlend));
+      sCols[v * 3 + 1] = Math.max(0.04, Math.min(1, rockG * (1 - sandBlend) + 0.43 * sandBlend));
+      sCols[v * 3 + 2] = Math.max(0.02, Math.min(1, rockB * (1 - sandBlend) + 0.23 * sandBlend));
     }
     slabGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
     slabGeo.computeVertexNormals();
