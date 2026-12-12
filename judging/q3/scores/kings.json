@@ -1,54 +1,40 @@
 {
   "unit": "kings",
-  "name": "Gallery Kings",
   "branch": "quality3/kings",
-  "commit": "fc6bca149577b8246dd608f017fc7184ebc34741",
-  "baseline": "242c116b",
-  "rejudge": 125,
-  "timestamp_mt": "2026-12-11 07:30 PM MST",
+  "commit": "b2062306a0092148c88d66296e2a2c96ac2ca507",
+  "rejudge_number": 132,
+  "judged_at_mt": "2026-12-11 10:08 PM MST",
   "score": 9.9,
-  "previous_score": 9.7,
-  "delta": "+0.2",
-  "status": "PASS",
-  "sheet": "judging/q3/sheets/kings-fc6bca14-sheet.jpg",
-  "frametime": {
-    "gallery_test": {
-      "mode": "5-leg 30d A/B/A/B/A",
-      "base_legs_ms": [2265.8, 2300.0, 2347.2],
-      "base_mean_ms": 2304.33,
-      "base_spread_pct": 3.53,
-      "trial_legs_ms": [2289.1, 2291.4],
-      "trial_mean_ms": 2290.25,
-      "delta_pct": -0.61,
-      "base_draw_calls": 261,
-      "trial_draw_calls": 257,
-      "base_triangles": 1144942,
-      "trial_triangles": 1141995,
-      "pass": true
+  "verdict": "PASS",
+  "previous_score": 9.9,
+  "previous_commit": "fc6bca149577b8246dd608f017fc7184ebc34741",
+  "frametime_5leg_vs_242c116b": {
+    "gallery.test": {
+      "legs_ms": { "A1": 2278.4, "B1": 2311.3, "A2": 2315.2, "B2": 2316.3, "A3": 2293.8 },
+      "base_median_ms": 2293.8,
+      "base_spread_ms": 36.8,
+      "base_spread_pct": 1.60,
+      "new_median_ms": 2313.8,
+      "delta_pct": 0.87,
+      "drawCalls": 257,
+      "triangles": 1142931
     },
-    "gallery_look": {
-      "mode": "5-leg 30d A/B/A/B/A",
-      "base_legs_ms": [2365.7, 2346.6, 2334.8],
-      "base_mean_ms": 2349.03,
-      "base_spread_pct": 1.32,
-      "trial_legs_ms": [2358.2, 2330.1],
-      "trial_mean_ms": 2344.15,
-      "delta_pct": -0.21,
-      "base_draw_calls": 251,
-      "trial_draw_calls": 247,
-      "base_triangles": 1138724,
-      "trial_triangles": 1135777,
-      "pass": true
+    "gallery.look": {
+      "legs_ms": { "A1": 2288.0, "B1": 2306.2, "A2": 2309.5, "B2": 2316.6, "A3": 2309.1 },
+      "base_median_ms": 2309.1,
+      "base_spread_ms": 21.5,
+      "base_spread_pct": 0.93,
+      "new_median_ms": 2311.4,
+      "delta_pct": 0.10,
+      "drawCalls": 247,
+      "triangles": 1136713
     }
   },
-  "fullSuite": {
-    "files": "104/104",
-    "tests": "687/687",
-    "pass": true
-  },
-  "top_gaps": [
-    "King 1 close-up crown vertical flutes and upper rim (03-king1-film) read slightly smoother and cleaner than the newly pitted hammered-gold face below it; adding subtle hammered-gold micro-pitting and faint tarnish along the vertical flute valleys and inner crown point notches will match the face's tactile realism.",
-    "King 2 (second left bay in 01-gallery-look-rough / 04-gallery-look-film) sits right beside the bright bay-2 torch and still catches a slightly broad, uniform orange-gold specular band compared to the rich multi-tone patina now on Kings 1, 3, 4, 5, and 6; adding matching hammered patina, collar/arm crevice tarnish, and subtle roughness breakup will complete the full 6-king set.",
-    "King 1 plinth foot contact (01-gallery-look-rough / 04-gallery-look-film): adding a faint dusting of drifted sand granules tucked right against the gold ankle/plinth seam (matching the dusty plinth corners) will ground the hero statue even more naturally into the hall."
+  "full_suite": "103/104 files, 686/687 tests PASS (ex-known 1-px gallery.look still-fresh flake)",
+  "sheet": "judging/q3/sheets/kings-b2062306-sheet.jpg",
+  "top_three_gaps": [
+    "King 1 close-up (03-king1-film) right shoulder and upper arm catch a slightly smooth bright specular patch under the collar rim compared to the satin-burnished face and hammered crown; subtle hammered-gold micro-grain and collar-cast AO on the upper shoulders will unify the close-up.",
+    "Fallen/leaning King 5 (mid-left bay in 01-gallery-look-rough, 02-gallery-back-rough, 04-gallery-look-film) reads slightly heavy dark brown-olive on its upper torso and robe; subtle warm antique-gold shoulder/arm catchlights and crisper patterned robe trim will make it read cleanly from both directions.",
+    "Foreground right King 2 (01-gallery-look-rough / 04-gallery-look-film) lower patterned skirt reads slightly flat near the plinth; subtle vertical fabric-drape shading and gold-trim specular glint near the hem will give the foreground right hero extra sculpted dimensionality."
   ]
 }
