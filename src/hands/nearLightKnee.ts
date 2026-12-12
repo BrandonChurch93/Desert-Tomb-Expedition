@@ -307,25 +307,31 @@ void main() {`,
           (ironSpec1 * 0.10 + ironSpec2 * 0.06) * mix(1.0, 0.35, topRingMask) * vec3(1.0, 0.70, 0.38)
         );
       }
-      // Tarnished metallic antique brass collar (DS T1): deep dark-bronze cylindrical edges + crisp gleaming champagne-gold specular band
+      // Q3 Trial 61: Tarnished machined antique-brass collar (DS T1) — dark recessed top/bottom lathe patina seams, subtle horizontal brushed-brass grain, deep olive-bronze cylindrical falloff, and crisp pale-champagne vertical specular ribbon
       if (brassMask > 0.001) {
-        vec3 hBrassSide = normalize(tVDir + vec3(-0.34, 0.58, 0.74));
-        float ndhB = max(0.0, dot(nView, tHFlame));
-        float ndhB4 = ndhB * ndhB; ndhB4 *= ndhB4;
-        float brassBroad = ndhB4 * ndhB4; brassBroad *= brassBroad;
-        float brassSharp = brassBroad * brassBroad; brassSharp *= brassSharp;
+        vec3 hBrassCyl = normalize(tVDir + vec3(-0.18, 0.26, 0.95));
+        vec3 hBrassSide = normalize(tVDir + vec3(0.42, 0.32, 0.85));
+        float ndhBC = max(0.0, dot(nView, hBrassCyl));
+        float ndhBC2 = ndhBC * ndhBC;
+        float ndhBC4 = ndhBC2 * ndhBC2;
+        float brassBroad = ndhBC4 * ndhBC2;
+        float brassSharp = ndhBC4 * ndhBC4 * ndhBC4 * ndhBC4;
         float ndhBS = max(0.0, dot(nView, hBrassSide));
-        float ndhBS2 = ndhBS * ndhBS; float ndhBS4 = ndhBS2 * ndhBS2; float ndhBS8 = ndhBS4 * ndhBS4;
-        float brassSide = ndhBS8 * ndhBS8 * ndhBS8 * ndhBS4;
+        float ndhBS2 = ndhBS * ndhBS;
+        float ndhBS4 = ndhBS2 * ndhBS2;
+        float brassSide = ndhBS4 * ndhBS4 * ndhBS2;
+        float collarBand = smoothstep(0.123, 0.130, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.149, 0.156, vTorchSelfLocalPos.y));
+        float latheSeam = mix(0.42, 1.0, collarBand);
+        float brushGrain = 0.92 + 0.08 * sin(vTorchSelfLocalPos.y * 880.0);
         float fRim = 1.0 - max(0.0, dot(nView, tVDir));
         float brassRim = fRim * fRim * fRim * max(0.0, nWorld.y);
         float nzPos = max(0.0, nView.z);
         float nzSq = nzPos * nzPos;
-        outgoingLight *= mix(1.0, 0.34 + 0.66 * nzSq, brassMask);
-        outgoingLight += baseAlb * brassMask * clamp(0.32 + 0.68 * nWorld.y, 0.14, 1.0) * (nzSq * 0.92 + nzPos * 0.08) * 0.40 * vec3(0.96, 0.72, 0.30);
-        outgoingLight += brassMask * (
-          baseAlb * (brassBroad * 1.65 + brassSide * 1.15) * vec3(1.32, 1.04, 0.52) +
-          (brassSharp * 1.45 + brassRim * 0.28) * vec3(1.45, 1.24, 0.78)
+        outgoingLight *= mix(1.0, (0.28 + 0.68 * nzSq) * latheSeam, brassMask);
+        outgoingLight += baseAlb * brassMask * latheSeam * brushGrain * clamp(0.32 + 0.68 * nWorld.y, 0.16, 1.0) * (nzSq * 0.88 + nzPos * 0.12) * 0.36 * vec3(0.88, 0.68, 0.28);
+        outgoingLight += brassMask * latheSeam * brushGrain * (
+          baseAlb * (brassBroad * 0.58 + brassSide * 0.34) * vec3(1.20, 0.94, 0.40) +
+          (brassSharp * 0.36 + brassRim * 0.28) * vec3(1.42, 1.12, 0.54)
         );
       }
       // Dark charred wood shaft (Y = 0.040..0.122) & stitched cognac-brown leather grip wrap (Y = -0.105..0.040, DS T1)
