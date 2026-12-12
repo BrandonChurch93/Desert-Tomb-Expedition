@@ -2407,27 +2407,27 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
 
   for (const bz of beamZs) {
     const ySoffit = 0.125 * bz + 3.85;
-    // Match baked ceiling/beam luminance along z (deep shadowed vault with warm sunbeam/torch bounce)
+    // Match dark weathered limestone ceiling/beam luminance along z (deep shadowed vault with subtle warm bounce)
     const tz = Math.max(0, Math.min(1, -bz / 28));
-    const sunBoost = Math.exp(-((bz + 6.5) ** 2) / 22.0) * 0.24;
-    const entryBoost = Math.exp(-((bz + 2.0) ** 2) / 14.0) * 0.14;
-    const torchL = Math.exp(-((bz + 14.2) ** 2) / 12.0) * 0.20 + Math.exp(-((bz + 23.0) ** 2) / 10.0) * 0.16;
-    const torchR = Math.exp(-((bz + 18.8) ** 2) / 12.0) * 0.20 + Math.exp(-((bz + 5.2) ** 2) / 9.0) * 0.12;
-    const depthDim = Math.max(0.24, 0.62 - tz * 0.34);
+    const sunBoost = Math.exp(-((bz + 6.5) ** 2) / 22.0) * 0.14;
+    const entryBoost = Math.exp(-((bz + 2.0) ** 2) / 14.0) * 0.08;
+    const torchL = Math.exp(-((bz + 14.2) ** 2) / 12.0) * 0.16 + Math.exp(-((bz + 23.0) ** 2) / 10.0) * 0.13;
+    const torchR = Math.exp(-((bz + 18.8) ** 2) / 12.0) * 0.16 + Math.exp(-((bz + 5.2) ** 2) / 9.0) * 0.09;
+    const depthDim = Math.max(0.18, 0.42 - tz * 0.24);
 
     for (const side of [-1, 1] as const) {
       const torchBoost = side < 0 ? torchL : torchR;
-      const skyBias = side > 0 ? 1.08 : 0.94;
-      const litR = Math.min(0.88, (0.58 + sunBoost * skyBias + entryBoost + torchBoost * 1.18) * depthDim);
-      const litG = Math.min(0.74, (0.46 + sunBoost * 0.86 * skyBias + entryBoost * 0.86 + torchBoost * 0.72) * depthDim);
-      const litB = Math.min(0.56, (0.31 + sunBoost * 0.62 * skyBias + entryBoost * 0.64 + torchBoost * 0.28) * depthDim);
+      const skyBias = side > 0 ? 1.06 : 0.94;
+      const litR = Math.min(0.68, (0.50 + sunBoost * skyBias + entryBoost + torchBoost * 1.12) * depthDim);
+      const litG = Math.min(0.58, (0.41 + sunBoost * 0.86 * skyBias + entryBoost * 0.86 + torchBoost * 0.68) * depthDim);
+      const litB = Math.min(0.46, (0.30 + sunBoost * 0.64 * skyBias + entryBoost * 0.66 + torchBoost * 0.28) * depthDim);
 
       // Dark recessed shadow-reveal collar right where the beam meets the corbel top (crisp relief contrast)
-      addLitBox(side * (2.25 - 0.145), ySoffit - 0.008, bz, 0.29, 0.022, 0.51, litR * 0.42, litG * 0.40, litB * 0.38, 1.0);
+      addLitBox(side * (2.25 - 0.145), ySoffit - 0.008, bz, 0.29, 0.022, 0.51, litR * 0.32, litG * 0.30, litB * 0.28, 1.0);
       // Upper corbel step: 0.27 m inward from wall (|x|=1.98..2.25), 0.11 m tall, 0.50 m deep
-      addLitBox(side * (2.25 - 0.135), ySoffit - 0.072, bz, 0.27, 0.11, 0.50, litR, litG, litB, 1.0);
+      addLitBox(side * (2.25 - 0.135), ySoffit - 0.072, bz, 0.27, 0.11, 0.50, litR, litG, litB, 0.94);
       // Lower corbel step: 0.14 m inward from wall (|x|=2.11..2.25), 0.10 m tall, 0.42 m deep
-      addLitBox(side * (2.25 - 0.07), ySoffit - 0.175, bz, 0.14, 0.10, 0.42, litR, litG, litB, 0.86);
+      addLitBox(side * (2.25 - 0.07), ySoffit - 0.175, bz, 0.14, 0.10, 0.42, litR, litG, litB, 0.80);
     }
   }
 
