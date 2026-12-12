@@ -906,6 +906,18 @@ export function buildPillarsGeometry(
           g = ((0.19 + rimLift * 0.86 + 1.76 * upperLit) * (1 - outerFade) + 0.13 * outerFade) * grain;
           b = ((0.13 + rimLift * 0.62 + 1.32 * upperLit) * (1 - outerFade) + 0.095 * outerFade) * grain;
         }
+      } else if (wx > 4.65 && wz > -40.8 && wz < -38.7 && wy < -0.9) {
+        // Treasury side doorway carved surround (x ~ 4.92, z ~ -39.75): warm weathered temple sandstone
+        // with floor-contact AO, wall-recess shadow, and under-lintel overhang darkening so it blends
+        // into the firelit sandstone wall instead of reading stark pale-white in the return view
+        const grain = 0.90 + 0.18 * hash2(Math.floor((wy + 4.0) * 3.2), Math.floor((wz + 42.0) * 3.2));
+        const baseAo = 1.0 - smoothstep(-3.12, -3.50, wy) * 0.36;
+        const wallRecess = 1.0 - smoothstep(4.86, 5.04, wx) * 0.24;
+        const underLintel = 1.0 - smoothstep(-1.72, -1.48, wy) * (1.0 - smoothstep(-1.48, -1.36, wy)) * 0.32;
+        const shade = grain * baseAo * wallRecess * underLintel;
+        r = 0.56 * shade;
+        g = 0.44 * shade;
+        b = 0.31 * shade;
       }
       colors[i * 3] = r;
       colors[i * 3 + 1] = g;
