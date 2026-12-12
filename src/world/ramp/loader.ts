@@ -2993,10 +2993,10 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float beamFar = smoothstep( 10.5, 13.5, -vRampStoneWPos.z );
                 vec3 stN = normalize( vRampStoneWN );
                 float underFace = clamp( -stN.y, 0.0, 1.0 );
-                float lowerLip = clamp( stN.z, 0.0, 1.0 ) * ( 1.0 - smoothstep( 3.65, 4.10, vRampStoneAbove ) );
+                float lowerLip = clamp( stN.z, 0.0, 1.0 ) * ( 1.0 - smoothstep( 4.25, 4.60, vRampStoneAbove ) );
                 // Compress HDR lightmap spikes and tame bright horizontal glare bars on receding ceiling beams
-                // so the overhead stone vault deepens smoothly into warm umber shadow like S03.
-                float underMask = beamHigh * clamp( underFace * 1.0 + lowerLip * 0.38, 0.0, 1.0 );
+                // (including their +z front faces near the mid-corridor wall torches) so the overhead stone vault deepens smoothly like S03.
+                float underMask = beamHigh * clamp( underFace * 1.0 + lowerLip * ( 0.44 + 0.46 * beamMidFar ), 0.0, 1.0 );
                 lightMapIrradiance = lightMapIrradiance / ( vec3( 1.0 ) + lightMapIrradiance * ( 1.85 * underMask ) );
                 float centerShade = mix( 1.0, 0.24, underMask * ( 0.45 + 0.55 * beamMidFar ) );
                 lightMapIrradiance *= centerShade;
@@ -3013,7 +3013,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.stone.v2';
+        mat.customProgramCacheKey = () => 'ramp.baked.stone.v3';
       }
       if (name === 'ramp_ceiling') {
         // Compress bright mid-corridor baked coffer glare so the overhead ceiling recedes smoothly into warm umber shadow (S03).
@@ -3033,13 +3033,13 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               '+ rampDayIrr ) * lightMapIntensity;',
               `+ rampDayIrr ) * lightMapIntensity;
               {
-                float cDepth = smoothstep( 7.0, 21.0, -vRampCeilZ );
-                lightMapIrradiance = lightMapIrradiance / ( vec3( 1.0 ) + lightMapIrradiance * ( 0.90 * cDepth ) );
-                lightMapIrradiance *= mix( 1.0, 0.52, cDepth );
+                float cDepth = smoothstep( 6.5, 16.5, -vRampCeilZ );
+                lightMapIrradiance = lightMapIrradiance / ( vec3( 1.0 ) + lightMapIrradiance * ( 1.85 * cDepth ) );
+                lightMapIrradiance *= mix( 1.0, 0.36, cDepth );
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v1';
+        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v2';
       }
       if (name === 'ramp_wall') {
         // Break up the large flat pale bare-plaster patches on the mural walls with chipped spall edges,
