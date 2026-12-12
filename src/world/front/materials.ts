@@ -804,28 +804,29 @@ float hazeFastSin(float x) {
   float farStrata = 0.5 + 0.5 * hazeFastSin(hy * 38.0 + hazeFastSin(hy * 15.0) * 1.2 + hx * 0.9);
   vec3 farCol = mix(vec3(0.62, 0.39, 0.25), vec3(0.89, 0.63, 0.38), farSunRim * 0.58 + farStrata * 0.16);
   col = mix(col, farCol, farRidgeMask * 0.66);
-  float mesaY = -0.02 + 0.26 * smoothstep(-0.14, 0.02, hx) * (1.0 - smoothstep(0.34, 0.52, hx))
-              + 0.12 * (1.0 - smoothstep(-0.62, -0.28, hx))
-              + hazeFastSin(hx * 8.4 + 0.7) * 0.014 + hazeFastSin(hx * 17.0 - 0.5) * 0.005;
-  float mesaMask = smoothstep(mesaY + 0.009, mesaY - 0.005, hy) * smoothstep(-0.88, -0.34, hy);
+  float mesaY = -0.03 + 0.28 * smoothstep(-0.16, -0.04, hx) * (1.0 - smoothstep(0.22, 0.36, hx))
+              + 0.15 * smoothstep(0.18, 0.28, hx) * (1.0 - smoothstep(0.46, 0.62, hx))
+              + 0.13 * (1.0 - smoothstep(-0.60, -0.32, hx))
+              + hazeFastSin(hx * 9.2 + 0.7) * 0.014 + hazeFastSin(hx * 19.0 - 0.5) * 0.006;
+  float mesaMask = smoothstep(mesaY + 0.005, mesaY - 0.004, hy) * smoothstep(-0.88, -0.34, hy);
   float mesaBackGlow = smoothstep(0.22, 0.0, max(hy - mesaY, 0.0)) * (1.0 - mesaMask) * smoothstep(-0.60, 0.08, hy);
   float mesaDepth = max(mesaY - hy, 0.0);
   // Stratified sandstone caprock rim, shadowed cliff undercut, irregular sedimentary beds, and warm talus apron
-  float capRim = smoothstep(0.032, 0.0, mesaDepth) * mesaMask;
-  float cliffUndercut = smoothstep(0.022, 0.058, mesaDepth) * (1.0 - smoothstep(0.090, 0.150, mesaDepth)) * mesaMask;
-  float mesaBedA = 0.5 + 0.5 * hazeFastSin(hy * 34.0 + hazeFastSin(hy * 13.0 + hx * 0.8) * 1.4 + hx * 1.1);
-  float mesaBedB = 0.5 + 0.5 * hazeFastSin(hy * 78.0 - hx * 1.9);
-  float mesaBand = mesaBedA * 0.70 + mesaBedB * 0.30;
+  float capRim = smoothstep(0.028, 0.0, mesaDepth) * mesaMask;
+  float cliffUndercut = smoothstep(0.018, 0.048, mesaDepth) * (1.0 - smoothstep(0.082, 0.145, mesaDepth)) * mesaMask;
+  float mesaBedA = 0.5 + 0.5 * hazeFastSin(hy * 42.0 + hazeFastSin(hy * 15.0 + hx * 0.8) * 1.3 + hx * 1.2);
+  float mesaBedB = 0.5 + 0.5 * hazeFastSin(hy * 86.0 - hx * 2.1);
+  float mesaBand = mesaBedA * 0.68 + mesaBedB * 0.32;
   float talusApron = smoothstep(0.14, 0.34, mesaDepth) * mesaMask;
-  float mesaSunFace = smoothstep(0.26, -0.08, hx) * smoothstep(-0.22, 0.06, hx);
-  vec3 mesaShadow = mix(vec3(0.36, 0.18, 0.11), vec3(0.56, 0.32, 0.18), mesaBand * 0.48);
-  vec3 mesaLit = mix(vec3(0.75, 0.46, 0.24), vec3(0.95, 0.71, 0.41), mesaBand * 0.46);
-  vec3 mesaCol = mix(mesaShadow, mesaLit, mesaSunFace * 0.80);
-  mesaCol *= (1.0 - cliffUndercut * 0.30);
-  mesaCol = mix(mesaCol, vec3(0.72, 0.44, 0.25), talusApron * 0.36);
-  mesaCol = mix(mesaCol, vec3(0.99, 0.80, 0.50), capRim * (0.42 + mesaSunFace * 0.38));
+  float mesaSunFace = smoothstep(0.22, -0.10, hx) * smoothstep(-0.24, 0.02, hx);
+  vec3 mesaShadow = mix(vec3(0.32, 0.16, 0.10), vec3(0.55, 0.30, 0.17), mesaBand * 0.58);
+  vec3 mesaLit = mix(vec3(0.74, 0.44, 0.22), vec3(0.97, 0.72, 0.40), mesaBand * 0.54);
+  vec3 mesaCol = mix(mesaShadow, mesaLit, mesaSunFace * 0.86);
+  mesaCol *= (1.0 - cliffUndercut * 0.42);
+  mesaCol = mix(mesaCol, vec3(0.70, 0.42, 0.23), talusApron * 0.38);
+  mesaCol = mix(mesaCol, vec3(1.00, 0.82, 0.50), capRim * (0.48 + mesaSunFace * 0.42));
   col = mix(col, vec3(1.00, 0.88, 0.58), mesaBackGlow * 0.24);
-  col = mix(col, mesaCol, mesaMask * 0.88);
+  col = mix(col, mesaCol, mesaMask * 0.92);
   // Layered sunlit desert dune ridges with crisp asymmetric crests, sunlit windward slopes, and shaded terracotta slip faces
   float duneFarY = -0.34 + 0.065 * hazeFastSin(hx * 1.85 - 0.4) + 0.022 * hazeFastSin(hx * 4.3 + 1.1);
   float duneFarMask = smoothstep(duneFarY + 0.010, duneFarY - 0.005, hy) * smoothstep(-1.08, -0.58, hy);
