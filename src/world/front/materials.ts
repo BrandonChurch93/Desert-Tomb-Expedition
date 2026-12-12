@@ -477,16 +477,19 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
         vec2 pebCenter = vec2(0.24 + 0.52 * fract(h0 * 17.3), 0.24 + 0.52 * fract(h0 * 43.7));
         vec2 pd = (fract(gp) - pebCenter) * vec2(1.0, 1.25);
         float pebR = 0.085 + 0.085 * fract(h0 * 91.1);
-        float pebBody = smoothstep(pebR, pebR * 0.42, length(pd));
-        float pebShad = smoothstep(pebR * 1.38, pebR * 0.55, length(pd - vec2(0.035, 0.045))) * (1.0 - pebBody * 0.7);
+        float pebR2 = pebR * pebR;
+        float pebBody = smoothstep(pebR2, pebR2 * 0.1764, dot(pd, pd));
+        vec2 pdSh = pd - vec2(0.035, 0.045);
+        float pebShad = smoothstep(pebR2 * 1.9044, pebR2 * 0.3025, dot(pdSh, pdSh)) * (1.0 - pebBody * 0.7);
         float pebRim = pebBody * clamp((-pd.x - pd.y) / max(pebR, 0.01), 0.0, 1.0);
         float pebMask = shFg * (1.0 - shCrest * 0.35);
-        pebLit = pebRim * 0.85 * pebMask;
-        pebDark = (pebBody * 0.26 + pebShad * 0.38) * pebMask;
+        pebLit = pebRim * (0.95 + 0.35 * shBounce) * pebMask;
+        pebDark = (pebBody * 0.28 + pebShad * 0.40) * pebMask;
       }
     }
-    gl_FragColor.rgb += (vec3(0.092, 0.059, 0.026) + vec3(0.072, 0.042, 0.015) * shBounce) * shCrest + vec3(0.007, 0.005, 0.004) * shTrough + vec3(0.036, 0.022, 0.009) * exitBounce + vec3(0.022, 0.014, 0.006) * blownPatch * (0.45 + 0.55 * shBounce) + vec3(0.095, 0.064, 0.034) * pebLit;
-    stoneMod *= (1.0 + combRip * rAmp + sunCrest * 0.14 - sunTrough * 0.22 + shCrest * (0.32 + 0.24 * shBounce) - shTrough * 0.26 + exitBounce * 0.18 + blownPatch * 0.07 - pebDark) * (1.0 - 0.11 * fgSun) * (1.0 - pContact) * (1.0 - wallCove * 0.42);
+    float trailSpill = courtBounce * (1.0 - wallCove * 0.85) * smoothstep(1.15, 0.15, abs(wx));
+    gl_FragColor.rgb += (vec3(0.092, 0.059, 0.026) + vec3(0.072, 0.042, 0.015) * shBounce) * shCrest + vec3(0.007, 0.005, 0.004) * shTrough + vec3(0.036, 0.022, 0.009) * exitBounce + vec3(0.026, 0.016, 0.007) * blownPatch * (0.45 + 0.55 * shBounce) + vec3(0.024, 0.014, 0.005) * trailSpill + vec3(0.105, 0.070, 0.036) * pebLit;
+    stoneMod *= (1.0 + combRip * rAmp + sunCrest * 0.14 - sunTrough * 0.22 + shCrest * (0.32 + 0.24 * shBounce) - shTrough * 0.26 + exitBounce * 0.18 + blownPatch * 0.08 + trailSpill * 0.07 - pebDark) * (1.0 - 0.11 * fgSun) * (1.0 - pContact) * (1.0 - wallCove * 0.44);
   }\n`
       : '';
 
