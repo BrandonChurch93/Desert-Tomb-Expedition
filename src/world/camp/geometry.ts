@@ -3168,22 +3168,39 @@ export function buildMapTableAndPropsGeometry(
   // Lit brass-and-glass oil lamp at exact world coordinates CAMP_OIL_LAMP
   const [lx, ly, lz] = CAMP_OIL_LAMP.centre;
   const lampBaseY = ly - CAMP_OIL_LAMP.size[1] * 0.5; // -0.45 (tabletop surface)
+  // Burnished brass shading: antique-bronze tarnish & tabletop contact AO at foot/waist, flame-lit golden crown at collar
+  const shadeLampBrass = (geo: THREE.BufferGeometry, yOffset: number, yScale = 1): THREE.BufferGeometry => {
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const cols = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const h = yOffset + pos.getY(i) * yScale; // 0.0 at tabletop .. 0.122 at gallery rim
+      const footAo = 0.46 + 0.54 * smoothstep(0.0, 0.024, h);
+      const waistTarnish = 1.0 - Math.exp(-Math.pow((h - 0.026) / 0.015, 2)) * 0.34;
+      const flameGlow = smoothstep(0.055, 0.120, h) * 0.38;
+      const v = footAo * waistTarnish;
+      cols[i * 3] = Math.min(1.42, v * 0.96 + flameGlow * 1.15);
+      cols[i * 3 + 1] = Math.min(1.30, v * 0.88 + flameGlow * 0.96);
+      cols[i * 3 + 2] = Math.min(1.06, v * 0.72 + flameGlow * 0.58);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    return geo;
+  };
   // Stepped brass base & bulbous fuel reservoir
   brassParts.push({
-    geometry: new THREE.CylinderGeometry(0.048, 0.06, 0.022, segs),
+    geometry: shadeLampBrass(new THREE.CylinderGeometry(0.048, 0.06, 0.022, segs), 0.011),
     matrix: makeTransform(lx, lampBaseY + 0.011, lz),
   });
   brassParts.push({
-    geometry: new THREE.SphereGeometry(0.056, segs, 8),
+    geometry: shadeLampBrass(new THREE.SphereGeometry(0.056, segs, 8), 0.056, 0.68),
     matrix: makeTransform(lx, lampBaseY + 0.056, lz, 0, 0, 0, 1, 0.68, 1),
   });
   // Burner collar, serrated gallery ring, wick-adjuster thumbwheel & curved brass carry ring
   brassParts.push({
-    geometry: new THREE.CylinderGeometry(0.032, 0.038, 0.032, segs),
+    geometry: shadeLampBrass(new THREE.CylinderGeometry(0.032, 0.038, 0.032, segs), 0.105),
     matrix: makeTransform(lx, lampBaseY + 0.105, lz),
   });
   brassParts.push({
-    geometry: new THREE.CylinderGeometry(0.041, 0.036, 0.012, segs),
+    geometry: shadeLampBrass(new THREE.CylinderGeometry(0.041, 0.036, 0.012, segs), 0.116),
     matrix: makeTransform(lx, lampBaseY + 0.116, lz),
   });
   brassParts.push({

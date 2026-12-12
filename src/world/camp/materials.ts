@@ -693,6 +693,7 @@ varying vec3 vStrawRim;`,
     color: 0xe6b655,
     roughness: 0.26,
     metalness: 0.52,
+    vertexColors: true,
   });
 
   const bronzeDisc = new THREE.MeshStandardMaterial({
