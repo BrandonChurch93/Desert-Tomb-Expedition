@@ -419,13 +419,23 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                   + vec3( 0.072, 0.062, 0.048 ) * _tDust
                   + vec3( 0.042, 0.038, 0.033 ) * ( _tVeinBand * 0.55 + _tSpark * 0.75 );
               } else if ( vBurialWorldNormal.x < -0.25 || vBurialWorldPos.z < -110.20 ) {
-                // Slid-open lid upper bevel & top face (S11 top-right): speckled dark granite grain & dusty ash mottling
+                // Slid-open lid upper bevel & top face (S11 top-right): speckled obsidian-diorite quartz flecks & powdery windswept tomb-dust streaks (T127)
                 vec2 _lidP = vec2( vBurialWorldPos.x + vBurialWorldPos.z * 0.85, vBurialWorldPos.y * 1.4 - vBurialWorldPos.z * 0.52 );
                 float _lN1 = _bVNoise( _lidP * 14.0 );
                 float _lN2 = _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _lidP * 38.0 + vec2( _lN1 * 1.5, -_lN1 * 1.2 ) );
+                float _lN3 = _bVNoise( _lidP * 115.0 );
+                // Directional swept dust smudge bands matching SR1 11's pale powdery streaks across the slid-open lid bevel
+                vec2 _sP = vec2( _lidP.x * 2.2 + _lidP.y * 5.4, _lidP.x * 16.5 - _lidP.y * 6.8 );
+                float _lSweep = _bVNoise( _sP + vec2( _lN1 * 2.1, _lN2 * 1.3 ) );
+                float _lPatch = _bVNoise( _lidP * 3.6 + vec2( 1.4, -2.1 ) );
                 float _lGrain = _lN1 * 0.54 + _lN2 * 0.46;
-                float _lDust = clamp( ( _lGrain - 0.56 ) * 3.125, 0.0, 1.0 );
-                diffuseColor.rgb = diffuseColor.rgb * ( 0.48 + 0.76 * _lGrain ) + vec3( 0.036, 0.031, 0.024 ) * _lDust;
+                float _lDust = clamp( ( _lGrain - 0.54 ) * 2.9, 0.0, 1.0 );
+                float _lSmudge = smoothstep( 0.48, 0.82, _lSweep ) * smoothstep( 0.34, 0.72, _lPatch );
+                float _lFleck = smoothstep( 0.84, 0.96, _lN3 ) * ( 0.45 + 0.55 * _lN2 );
+                diffuseColor.rgb = diffuseColor.rgb * ( 0.44 + 0.72 * _lGrain )
+                  + vec3( 0.044, 0.039, 0.032 ) * _lDust
+                  + vec3( 0.145, 0.132, 0.112 ) * _lSmudge
+                  + vec3( 0.085, 0.080, 0.070 ) * _lFleck;
               } else {
                 // S10 closed-lid front bevel (zero-trig): pale ash-dust drift & chipped front edge
                 vec2 _lp = vBurialWorldPos.xz;
