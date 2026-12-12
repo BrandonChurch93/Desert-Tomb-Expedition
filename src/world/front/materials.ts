@@ -432,17 +432,17 @@ vRockWorldNormal = normalize(mat3(modelMatrix) * normal);
   vec3 courtShade = mix(cliffShadow, cliffSun, cliffRim);
 
   float courtProx = smoothstep(13.5, 4.2, wz);
-  float exitGlow = smoothstep(16.5, 24.5, wz);
+  float exitGlow = smoothstep(7.0, 11.2, wz) * (1.0 - smoothstep(11.6, 14.2, wz) * 0.72);
   float courtFace = max(0.0, -nrm.z);
   float exitFace = max(0.0, nrm.z);
   float inwardFace = clamp(-nrm.x * sign(wx + 0.001) * 0.55 + courtFace * 0.45, 0.0, 1.0);
   float skyFill = clamp(max(0.0, nrm.y) * 0.62 + smoothstep(-0.6, 5.2, wy) * 0.38, 0.0, 1.0);
   float rimAngle = clamp(courtFace * 0.78 + max(0.0, nrm.y) * 0.24 + inwardFace * 0.22, 0.0, 1.0);
   float mouthRim = smoothstep(9.5, 4.4, wz) * clamp(courtFace * 0.88 + 0.18, 0.0, 1.0);
-  float rimLight = clamp(courtProx * (0.14 + rimAngle * 0.68) + mouthRim * 0.30 + exitGlow * (0.18 + exitFace * 0.42), 0.0, 1.0);
-  float lipCatch = clamp(shelfLip * (0.44 + courtProx * 0.52 + skyFill * 0.28 + exitGlow * 0.40) + max(0.0, bumpSlope) * 0.44, 0.0, 1.0);
-  vec3 shadowTone = vec3(0.228, 0.156, 0.118) + vec3(0.105, 0.072, 0.052) * skyFill + vec3(0.068, 0.044, 0.028) * inwardFace * (1.0 - skyFill * 0.45);
-  vec3 bounceTone = mix(vec3(0.50, 0.35, 0.25), vec3(0.62, 0.39, 0.23), exitGlow);
+  float rimLight = clamp(courtProx * (0.14 + rimAngle * 0.68) + mouthRim * 0.30 + exitGlow * (0.24 + exitFace * 0.68 + max(0.0, nrm.y) * 0.16), 0.0, 1.0);
+  float lipCatch = clamp(shelfLip * (0.44 + courtProx * 0.52 + skyFill * 0.28 + exitGlow * 0.58) + max(0.0, bumpSlope) * 0.44, 0.0, 1.0);
+  vec3 shadowTone = vec3(0.228, 0.156, 0.118) + vec3(0.105, 0.072, 0.052) * skyFill + vec3(0.068, 0.044, 0.028) * inwardFace * (1.0 - skyFill * 0.45) + vec3(0.085, 0.052, 0.030) * exitGlow * (0.45 + exitFace * 0.55);
+  vec3 bounceTone = mix(vec3(0.50, 0.35, 0.25), vec3(0.74, 0.48, 0.28), exitGlow);
   vec3 rimHighlight = vec3(1.18, 0.85, 0.58) * (rimLight * rimLight + 0.175 + skyFill * 0.075) * (0.26 + lipCatch * 0.86);
   vec3 canyonShade = mix(shadowTone, bounceTone, rimLight) + rimHighlight * 0.42;
 
