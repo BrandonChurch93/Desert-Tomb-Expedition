@@ -2491,20 +2491,20 @@ export function buildDesertHazeGeometry(
           // Low warm backlit dust hugging right edge of foreground open crate & sunlit sand
           { x: 22.8, y: CAMP_BOUNDS.floorLevel + 0.30, z: 54.5, len: 6.2, h: 0.95, yaw: 0.26 },
           // Wide sunlit golden wind-drift sheet sweeping across mid-ground dune valley & right cliff foot
-          { x: 18.8, y: CAMP_BOUNDS.floorLevel + 0.80, z: 42.6, len: 15.5, h: 2.15, yaw: 0.20 },
-          { x: 24.4, y: CAMP_BOUNDS.floorLevel + 0.72, z: 45.2, len: 12.8, h: 1.90, yaw: 0.22 },
-          // Soft translucent sunset haze veil inside the canyon gap mouth & wide low cliff-base seam (z >= 27.5, clear of straight corridor)
+          { x: 19.6, y: CAMP_BOUNDS.floorLevel + 1.05, z: 42.6, len: 13.5, h: 2.85, yaw: 0.24 },
+          { x: 24.4, y: CAMP_BOUNDS.floorLevel + 0.78, z: 45.2, len: 11.2, h: 2.10, yaw: 0.19 },
+          // Soft translucent sunset haze veil inside the canyon gap mouth & staggered low cliff-base drift (z >= 27.5, clear of straight corridor)
           { x: 5.8, y: CAMP_BOUNDS.floorLevel + 2.5, z: 27.5, len: 9.2, h: 5.2, yaw: 0.46 },
-          { x: 14.5, y: CAMP_BOUNDS.floorLevel + 0.95, z: 35.8, len: 16.5, h: 2.35, yaw: 0.22 },
+          { x: 13.8, y: CAMP_BOUNDS.floorLevel + 1.25, z: 35.4, len: 14.2, h: 3.10, yaw: 0.16 },
         ]
       : [
           ...fgLowVeils,
           { x: 16.8, y: CAMP_BOUNDS.floorLevel + 0.34, z: 53.0, len: 6.4, h: 1.05, yaw: 0.22 },
           { x: 22.8, y: CAMP_BOUNDS.floorLevel + 0.30, z: 54.5, len: 6.2, h: 0.95, yaw: 0.26 },
-          { x: 18.8, y: CAMP_BOUNDS.floorLevel + 0.80, z: 42.6, len: 15.5, h: 2.15, yaw: 0.20 },
-          // Soft translucent sunset haze veil inside the canyon gap mouth & wide low cliff-base seam on rough tier too
+          { x: 19.6, y: CAMP_BOUNDS.floorLevel + 1.05, z: 42.6, len: 13.5, h: 2.85, yaw: 0.24 },
+          // Soft translucent sunset haze veil inside the canyon gap mouth & staggered low cliff-base drift on rough tier too
           { x: 5.8, y: CAMP_BOUNDS.floorLevel + 2.5, z: 27.5, len: 9.2, h: 5.2, yaw: 0.46 },
-          { x: 14.5, y: CAMP_BOUNDS.floorLevel + 0.95, z: 35.8, len: 16.5, h: 2.35, yaw: 0.22 },
+          { x: 13.8, y: CAMP_BOUNDS.floorLevel + 1.25, z: 35.4, len: 14.2, h: 3.10, yaw: 0.16 },
         ];
   for (const w of wispSpecs) {
     const ribbon = new THREE.PlaneGeometry(w.len, w.h, 3, 2);

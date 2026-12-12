@@ -474,11 +474,12 @@ float campRockNoise(vec2 p) {
     // Organic windblown sand-dust drift apron along the lower cliff-to-dune foot on near mouth walls
     if (wy < 1.35) {
       float nearFootZone = smoothstep(22.5, 27.0, wz);
-      float driftWave = (sin(wx * 0.55 + wz * 0.42) * 0.5 + cos(wx * 1.1 - wz * 0.7) * 0.5) * 0.36;
-      float sandApron = smoothstep(0.65, -1.05, wy + driftWave) * nearFootZone * campSide;
-      float footAO = 1.0 - smoothstep(-0.35, -1.18, wy + driftWave * 0.4) * 0.16 * nearFootZone * campSide;
-      vec3 sandDriftCol = vec3(0.44, 0.31, 0.145);
-      gl_FragColor.rgb = mix(gl_FragColor.rgb * footAO, sandDriftCol, sandApron * 0.36);
+      float driftWave = (sin(wx * 0.55 + wz * 0.42) * 0.5 + cos(wx * 1.1 - wz * 0.7) * 0.5) * 0.48;
+      float driftBreak = 0.28 + 0.72 * smoothstep(-0.35, 0.65, sin(wx * 0.36 - wz * 0.24) * cos(wx * 0.74 + 0.9));
+      float sandApron = smoothstep(0.55, -1.15, wy + driftWave) * nearFootZone * campSide * driftBreak;
+      float footAO = 1.0 - smoothstep(-0.35, -1.18, wy + driftWave * 0.4) * 0.18 * nearFootZone * campSide;
+      vec3 sandDriftCol = vec3(0.32, 0.21, 0.105);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb * footAO, sandDriftCol, sandApron * 0.18);
     }
 
     gl_FragColor.rgb = mix(gl_FragColor.rgb, atmoCol, atmoAmt);
@@ -724,29 +725,30 @@ varying vec3 vStrawRim;`,
     blending: THREE.AdditiveBlending,
   });
 
-  // Wide, wind-streaked golden desert sand-drift veil texture (fades smoothly to zero at all edges — never a round smoke puff)
+  // Wide, wind-streaked golden desert sand-drift veil texture (feathered top edge + broken wind-gust wisps along length)
   const hazeW = 64;
   const hazeH = 32;
   const hazeRgba = new Uint8Array(hazeW * hazeH * 4);
   for (let y = 0; y < hazeH; y++) {
     const v = y / (hazeH - 1); // 0 = bottom (dune crest), 1 = top (sky)
-    const ny = v * 2 - 1;
-    // Soft bottom-weighted mist profile that peaks gently near lower-mid height and vanishes cleanly at top & bottom
-    const edgeV = Math.pow(Math.max(0, 1 - ny * ny), 1.75) * (1.18 - 0.58 * v);
+    // Soft bottom entry + long, deeply feathered top rolloff so the veil dissolves cleanly instead of forming a strip
+    const bottomFade = Math.pow(Math.min(1, v / 0.28), 1.45);
+    const topFade = Math.pow(Math.max(0, 1 - v), 2.45);
+    const edgeV = bottomFade * topFade * 2.15;
     for (let x = 0; x < hazeW; x++) {
       const u = x / (hazeW - 1);
       const nx = u * 2 - 1;
-      const edgeU = Math.pow(Math.max(0, 1 - nx * nx), 1.85);
-      // Gentle wind-blown horizontal dust wisps
-      const streak =
-        0.74 +
-        0.16 * Math.sin(v * Math.PI * 5.0 + u * Math.PI * 2.0) +
-        0.10 * Math.sin(v * Math.PI * 9.0 - u * Math.PI * 3.0);
+      const edgeU = Math.pow(Math.max(0, 1 - nx * nx), 2.1);
+      // Organic wind-gust pockets along length so the dust breaks up into drifting wisps rather than an even band
+      const gustA = 0.5 + 0.5 * Math.sin(u * Math.PI * 3.2 + 0.4 + v * 1.4);
+      const gustB = 0.5 + 0.5 * Math.sin(u * Math.PI * 6.8 - v * Math.PI * 2.6 + 1.1);
+      const fineWisp = 0.5 + 0.5 * Math.sin(v * Math.PI * 7.0 + u * Math.PI * 4.0);
+      const streak = (0.28 + 0.44 * gustA + 0.28 * gustB) * (0.72 + 0.28 * fineWisp);
       const alpha = Math.min(1, Math.max(0, edgeU * edgeV * streak));
       const idx = (y * hazeW + x) * 4;
-      hazeRgba[idx] = 248;
-      hazeRgba[idx + 1] = 204;
-      hazeRgba[idx + 2] = 138;
+      hazeRgba[idx] = 238;
+      hazeRgba[idx + 1] = 184;
+      hazeRgba[idx + 2] = 114;
       hazeRgba[idx + 3] = Math.round(alpha * 255);
     }
   }
@@ -761,7 +763,7 @@ varying vec3 vStrawRim;`,
     name: 'camp_desert_haze',
     map: hazeTex,
     transparent: true,
-    opacity: 0.13,
+    opacity: 0.095,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
