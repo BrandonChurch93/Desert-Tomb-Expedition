@@ -184,7 +184,7 @@ export function applyRampBakedLight(
         vRampDayDir = normalize( mat3( viewMatrix ) * vec3( 0.12, 0.72, 0.68 ) );
         float rampAboveFloor = rampWPos.y - 0.125 * rampWPos.z;
         float rampDepthFade = mix( 0.86, 0.24, smoothstep( 9.8, 24.5, -rampWPos.z ) );
-        float rampRightWallTame = mix( 1.0, 0.82, smoothstep( 1.15, 2.1, rampWPos.x ) * smoothstep( 0.35, 1.15, rampAboveFloor ) );
+        float rampRightWallTame = mix( 1.0, 0.72, smoothstep( 1.15, 2.1, rampWPos.x ) * smoothstep( 0.35, 1.15, rampAboveFloor ) );
         vec2 rampPoolD = vec2( ( rampWPos.x - 0.22 ) / 1.52, ( rampWPos.z + 7.80 ) / 2.25 );
         float rampPoolR = max( 0.0, 1.0 - 0.42 * dot( rampPoolD, rampPoolD ) );
         float rampPoolR2 = rampPoolR * rampPoolR;
@@ -2243,13 +2243,15 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
             ? new THREE.Color(0.85, 0.79, 0.71)
             : name === 'ramp_sand'
               ? new THREE.Color(0.95, 0.90, 0.82)
-              : name === 'ramp_ceiling'
-                ? new THREE.Color(0.74, 0.69, 0.63)
-                : name === 'ramp_stone'
-                  ? new THREE.Color(0.50, 0.44, 0.37)
-                  : def.color
-                    ? new THREE.Color(def.color[0], def.color[1], def.color[2])
-                    : new THREE.Color(1, 1, 1),
+              : name === 'ramp_wall'
+                ? new THREE.Color(0.95, 0.90, 0.82)
+                : name === 'ramp_ceiling'
+                  ? new THREE.Color(0.74, 0.69, 0.63)
+                  : name === 'ramp_stone'
+                    ? new THREE.Color(0.50, 0.44, 0.37)
+                    : def.color
+                      ? new THREE.Color(def.color[0], def.color[1], def.color[2])
+                      : new THREE.Color(1, 1, 1),
         roughness: name === 'ramp_floor' ? 0.82 : def.roughness,
         metalness: def.metalness,
       });
