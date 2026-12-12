@@ -445,15 +445,16 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         const dxPool = (x - 1.15) / 1.15;
         const dzPool = (z + 32.0) / 1.45;
         const sunSpill = 0.14 * Math.exp(-(dxPool * dxPool + dzPool * dzPool));
-        // Faint circular warm reflection halo on the central limestone aisle in front of the double doors
-        // beneath the sunbeam's final bounce onto the glowing solar seal (x ~ 0, z ~ -50.6)
-        const dxSeal = x / 1.55;
-        const dzSeal = (z + 50.6) / 2.25;
+        // Soft circular warm reflection halo on the central limestone aisle in front of the double doors
+        // beneath the sunbeam's final bounce onto the glowing solar seal (x ~ 0, z ~ -50.45)
+        const dxSeal = x / 1.62;
+        const dzSeal = (z + 50.45) / 2.65;
         const sealPool = Math.exp(-(dxSeal * dxSeal + dzSeal * dzSeal));
+        const sealCore = sealPool * sealPool;
         const floorShade = contactShade + sunSpill;
-        colors[i * 3] = floorShade * 0.74 + sealPool * 0.92;
-        colors[i * 3 + 1] = floorShade * 0.86 + sealPool * 0.78;
-        colors[i * 3 + 2] = floorShade * 1.08 + sealPool * 0.44;
+        colors[i * 3] = floorShade * 0.74 + sealPool * 2.15 + sealCore * 1.15;
+        colors[i * 3 + 1] = floorShade * 0.86 + sealPool * 1.78 + sealCore * 0.90;
+        colors[i * 3 + 2] = floorShade * 1.08 + sealPool * 0.88 + sealCore * 0.36;
         touched = true;
       } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y > -0.45 && y <= 2.35) {
         // Middle hammered-gold column shafts: gently shift warm amber-copper tint toward luminous antique brassy-gold
