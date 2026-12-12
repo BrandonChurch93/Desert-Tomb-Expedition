@@ -508,15 +508,16 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   float _flBevel = clamp((-dFdx(luma) * 1.4 - dFdy(luma) * 1.1) * 5.0, -0.18, 0.24);
                   outgoingLight = (_ochreFloor * (1.0 + _flBevel) + vec3(0.028, 0.022, 0.014) * _flDrift + vec3(0.036, 0.028, 0.017) * _jarSand * (0.65 + 0.55 * _flPat)) * (1.0 - 0.52 * _fAO);`}
                 }
-                // Ceiling beam/timber grain variation, joint grooves, and doorway-cornice soot (guarded: 0 cost off ceiling)
+                // Ceiling beam/timber grain variation, recessed plank seams, and doorway lintel cornice soot/dust (guarded: 0 cost off ceiling)
                 if (vTMasks.w < -0.5${tier === 'rough' ? ' && luma > 0.008' : ''}) {
                   float _bIdx = floor(vTExtra.w * 2.15);
                   float _bf = fract(vTExtra.w * 2.15);
-                  float _bSeam = clamp(min(_bf, 1.0 - _bf) * 13.3, 0.0, 1.0);
-                  float _xSeam = clamp(abs(fract(vTExtra.z * 0.78 + fract(_bIdx * 0.37) * 0.5) - 0.5) * 22.2, 0.0, 1.0);
+                  float _bSeam = clamp(min(_bf, 1.0 - _bf) * 11.5, 0.0, 1.0);
+                  float _xSeam = clamp(abs(fract(vTExtra.z * 0.78 + fract(_bIdx * 0.37) * 0.5) - 0.5) * 19.0, 0.0, 1.0);
                   float _grain = abs(fract(vTExtra.z * 1.51 + abs(fract(vTExtra.w * 6.05 + _bIdx * 0.27) * 2.0 - 1.0) * 0.16) * 2.0 - 1.0);
-                  float _cSoot = abs(fract(vTExtra.z * 1.08 + vTExtra.w * 1.30) * 2.0 - 1.0) * (1.0 - clamp((vTExtra.z - 5.55) * 0.95, 0.0, 1.0));
-                  outgoingLight *= (0.78 + 0.34 * fract(_bIdx * 0.3717 + 0.19)) * (0.76 + 0.24 * _bSeam) * (0.84 + 0.16 * _xSeam) * (0.82 + 0.34 * _grain) * (1.0 - 0.34 * _cSoot);
+                  float _cBand = 1.0 - clamp((vTExtra.z - 5.65) * 0.62, 0.0, 1.0);
+                  float _cSoot = _cBand * (0.48 + 0.52 * abs(fract(vTExtra.z * 1.08 + vTExtra.w * 1.30) * 2.0 - 1.0));
+                  outgoingLight *= (0.76 + 0.34 * fract(_bIdx * 0.3717 + 0.19)) * (0.48 + 0.52 * _bSeam) * (0.68 + 0.32 * _xSeam) * (0.82 + 0.34 * _grain) * mix(vec3(1.0), vec3(0.54, 0.51, 0.46), _cSoot * 0.78);
                 }
                 // Crisp wind-scalloped desert sand ridges & vessel-base shadow pockets on lower-left mound (guarded: 0 cost away from mound)
                 if (vTExtra.y > 0.001) {
@@ -602,7 +603,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v32-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v33-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
