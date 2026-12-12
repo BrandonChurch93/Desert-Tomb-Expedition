@@ -98,10 +98,11 @@ const FLAME_FRAG = /* glsl */ `
     // Crisp yet softly feathered organic Fresnel contour with AdditiveBlending -> distinct licking tongues
     float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.45) * (0.82 + 0.36 * wisp);
 
-    // Incandescent white-gold heart -> luminous amber-orange mid-body -> fiery orange-red tips
-    float thermalH = clamp(vH + (0.5 - wisp) * 0.30 - (finger - 0.5) * 0.18, 0.0, 1.0);
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.16, 0.56, thermalH));
-    col = mix(col, uColorTip, smoothstep(0.62, 0.92, thermalH));
+    // Broad thermal gradient: incandescent white-yellow core -> luminous orange mid-body -> deep ember-red outer rim & tips
+    float thermalH = clamp(vH + (0.5 - wisp) * 0.28 - (finger - 0.5) * 0.16, 0.0, 1.0);
+    float gradT = clamp(thermalH * 0.90 + (1.0 - ndv) * 0.34, 0.0, 1.0);
+    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.08, 0.44, gradT));
+    col = mix(col, uColorTip, smoothstep(0.42, 0.82, gradT));
     col *= (0.90 + 0.22 * uHeat) * (0.80 + 0.40 * wisp) * uIntensityScale;
 
     // Carved flame-tongue tips so individual licking flames separate cleanly into pointed luminous tips
@@ -128,11 +129,11 @@ export interface RampFlameSpec {
  * middle body burn lower than the gallery's, 1.75 and 2.4 for 2.65 and 3.85: at `ramp.s03` the brazier stands a
  * few metres from the lens and the gallery's numbers left it white through and through.) */
 export const RAMP_FLAME_LAYERS = [
-  { radius: 0.128, height: 0.86, wobble: 0.115, base: 0xff8c18, mid: 0xe84404, tip: 0x9c1000, opacity: 0.58, offset: [0, -0.01, 0], gain: 0.82 },
-  { radius: 0.092, height: 1.06, wobble: 0.132, base: 0xffd252, mid: 0xf87010, tip: 0xc82000, opacity: 0.74, offset: [0.004, 0.015, 0.008], gain: 1.02 },
-  { radius: 0.078, height: 0.90, wobble: 0.145, base: 0xffa624, mid: 0xee4c06, tip: 0xb21400, opacity: 0.66, offset: [-0.078, 0.012, -0.016], gain: 0.88 },
-  { radius: 0.074, height: 0.80, wobble: 0.138, base: 0xff9e20, mid: 0xea4804, tip: 0xac1200, opacity: 0.64, offset: [0.080, 0.008, 0.014], gain: 0.86 },
-  { radius: 0.072, height: 0.52, wobble: 0.058, base: 0xfff0a8, mid: 0xffbc3c, tip: 0xe85408, opacity: 0.84, offset: [0.002, 0.004, -0.004], gain: 1.28 },
+  { radius: 0.128, height: 0.86, wobble: 0.115, base: 0xe85a08, mid: 0xc42200, tip: 0x680600, opacity: 0.62, offset: [0, -0.01, 0], gain: 0.72 },
+  { radius: 0.092, height: 1.06, wobble: 0.132, base: 0xffc840, mid: 0xee5406, tip: 0x9c0e00, opacity: 0.74, offset: [0.004, 0.015, 0.008], gain: 0.82 },
+  { radius: 0.078, height: 0.90, wobble: 0.145, base: 0xf87810, mid: 0xd82c02, tip: 0x7c0800, opacity: 0.68, offset: [-0.078, 0.012, -0.016], gain: 0.76 },
+  { radius: 0.074, height: 0.80, wobble: 0.138, base: 0xf4700c, mid: 0xd22802, tip: 0x760800, opacity: 0.66, offset: [0.080, 0.008, 0.014], gain: 0.74 },
+  { radius: 0.072, height: 0.52, wobble: 0.058, base: 0xfff2b0, mid: 0xff9a18, tip: 0xc82400, opacity: 0.76, offset: [0.002, 0.004, -0.004], gain: 0.96 },
 ] as const;
 
 /** The gallery's flicker law reads a torch index; the ramp's fires take indices of their own, clear of its sixteen. */
