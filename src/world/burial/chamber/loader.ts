@@ -606,8 +606,13 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _cLip = clamp( ( vBurialWorldPos.y + 3.32 ) * 6.5, 0.0, 1.0 );
               float _cEnds = clamp( ( vBurialWorldPos.z + 107.58 ) * 4.0, 0.0, 1.0 ) * clamp( ( -105.42 - vBurialWorldPos.z ) * 4.0, 0.0, 1.0 );
               reflectedLight.indirectDiffuse += vec3( 0.22, 0.105, 0.022 ) * _cInner * _cLip * _cEnds * _cLit;
-            } else if ( vBurialWorldPos.z < -107.38 && vBurialWorldPos.z > -108.14 && abs( vBurialWorldPos.x ) < 1.90 && vBurialWorldPos.y > -3.35 && vBurialWorldPos.y < -2.95 ) {
-              // Warm firelight catch along the chiseled leading nosing edges of both front dais steps opposite the foreground oil troughs (zero when unlit)
+            } else if ( vBurialWorldPos.z < -107.38 && vBurialWorldPos.z > -108.14 && abs( vBurialWorldPos.x ) < 1.90 && vBurialWorldPos.y > -3.49 && vBurialWorldPos.y < -2.95 ) {
+              // Front dais step risers & nosings: riser-foot & under-nosing crevice AO plus fire-gated warm amber firelight catch along both leading nosing lips (zero when unlit)
+              float _rFoot1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 11.0 ) * clamp( ( -3.37 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 );
+              float _rFoot2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 11.0 ) * clamp( ( -3.13 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 ) * step( -3.26, vBurialWorldPos.y );
+              float _rUnder1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 11.0 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.295 ) * 22.0 );
+              float _rUnder2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 11.0 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.045 ) * 22.0 );
+              _bAo = min( _bAo, clamp( 1.0 - ( 0.44 * ( _rFoot1 * _rFoot1 + _rFoot2 * _rFoot2 ) + 0.28 * ( _rUnder1 + _rUnder2 ) ), 0.44, 1.0 ) );
               float _stLit = step( 0.001, lightMapIntensity );
               float _st1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.25 ) * 12.0 );
               float _st2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.00 ) * 12.0 );
