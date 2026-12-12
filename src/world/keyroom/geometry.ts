@@ -839,9 +839,10 @@ export function buildKeyroomGeometry(
       const mx = mPos.getX(i);
       const my = mPos.getY(i);
       const mz = mPos.getZ(i);
-      // Dark underside around spike collars so the slab bottom doesn't read as pale cream
+      // Underside around spike collars: keep sockets deeply shadowed while rough-hewn stone ribs between collars
+      // catch warm upward torch bounce from the far-wall and right-wall torches (Re-Judge 133 Gap #3)
       const underFactor = Math.max(0, 1 - Math.max(0, my) / 0.11);
-      const underDark = underFactor * 0.34;
+      const underDark = underFactor * 0.25;
       // Localized dark socket shadows where each bronze spike collar seats into the limestone underside
       let socketDark = 0;
       if (my < 0.09) {
@@ -854,8 +855,24 @@ export function buildKeyroomGeometry(
           if (d2 < minDistSq) minDistSq = d2;
         }
         const socketWeight = Math.max(0, 1 - Math.max(0, my) / 0.085);
-        socketDark = socketWeight * Math.exp(-minDistSq / (0.095 * 0.095)) * 0.52;
+        socketDark = socketWeight * Math.exp(-minDistSq / (0.092 * 0.092)) * 0.56;
       }
+      // Sculpted rough-hewn limestone ridges between spike collars catching warm upward torch bounce
+      const ridgeField =
+        0.5 +
+        0.5 *
+          Math.sin(mx * 11.4 + Math.sin(mz * 8.6) * 0.85) *
+          Math.cos(mz * 9.8 - mx * 3.4);
+      const betweenCollars = Math.max(0, 1 - socketDark * 1.9);
+      const rightTorchBounce = Math.max(0, Math.min(1, (mx + 0.45) / 1.55));
+      const farTorchBounce =
+        Math.exp(-Math.pow((mx + 0.22) / 0.85, 2)) *
+        Math.max(0, Math.min(1, (-mz - 0.65) / 1.15));
+      const underWarmBounce =
+        underFactor *
+        betweenCollars *
+        (0.28 + 0.72 * ridgeField) *
+        (0.14 + 0.22 * rightTorchBounce + 0.16 * farTorchBounce);
       // Carved limestone fissures & hairline cracks across underside and rough-hewn front face
       const warpA = Math.sin(mx * 13.1 - mz * 9.7 + my * 7.3) * 0.65;
       const crackA = Math.abs(Math.sin(mx * 5.8 + mz * 4.3 + warpA));
@@ -886,11 +903,11 @@ export function buildKeyroomGeometry(
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.16;
       const shade = Math.max(
         0.18,
-        Math.min(1.48, (1.0 - underDark - socketDark - crackDark - jointDark - seamDark - upperDark - leftSideDark) + rightTorchRim + dustStreak + strata + grit),
+        Math.min(1.48, (1.0 - underDark - socketDark - crackDark - jointDark - seamDark - upperDark - leftSideDark) + rightTorchRim + underWarmBounce + dustStreak + strata + grit),
       );
-      mCol[i * 3] = shade * (1.0 + rightTorchRim * 0.34 + dustStreak * 0.10);
-      mCol[i * 3 + 1] = shade * (0.96 + rightTorchRim * 0.14 + dustStreak * 0.12);
-      mCol[i * 3 + 2] = shade * (0.90 - rightTorchRim * 0.16 + dustStreak * 0.16);
+      mCol[i * 3] = shade * (1.0 + rightTorchRim * 0.34 + underWarmBounce * 0.42 + dustStreak * 0.10);
+      mCol[i * 3 + 1] = shade * (0.96 + rightTorchRim * 0.14 + underWarmBounce * 0.18 + dustStreak * 0.12);
+      mCol[i * 3 + 2] = shade * (0.90 - rightTorchRim * 0.16 - underWarmBounce * 0.14 + dustStreak * 0.16);
     }
     slabMonolithGeo.setAttribute('color', new THREE.BufferAttribute(mCol, 3));
   }
