@@ -501,9 +501,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                       vec2 _j2 = vTExtra.zw - vec2(9.394, -38.025);
                       vec2 _j3 = vTExtra.zw - vec2(9.994, -37.875);
                       float _jr = min(dot(_j1, _j1), min(dot(_j2, _j2), dot(_j3, _j3)));
-                      float _jAO = 1.0 - clamp((_jr - 0.022) * 18.0, 0.0, 1.0);
-                      _fAO = max(_fAO, _jAO * 1.18);
-                      _jarSand = clamp((_jr - 0.024) * 22.0, 0.0, 1.0) * (1.0 - clamp((_jr - 0.055) * 7.5, 0.0, 1.0));
+                      float _jAO = 1.0 - clamp((_jr - 0.036) * 13.5, 0.0, 1.0);
+                      _fAO = max(_fAO, _jAO * 1.52);
+                      _jarSand = clamp((_jr - 0.032) * 16.0, 0.0, 1.0) * (1.0 - clamp((_jr - 0.085) * 5.2, 0.0, 1.0));
                     }
                   }
                   // Organic windblown pale-ochre dust drifts & subtle raking bevel along existing GLB flagstone seams (SR2 05)
@@ -511,11 +511,11 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   ${tier === 'rough'
                     ? `float _flPat = abs(fract(vTExtra.z * 0.43 + vTExtra.w * 0.31) * 2.0 - 1.0);
                   float _flDrift = clamp((_flPat - 0.36) * 1.56, 0.0, 1.0) * (1.0 - 0.70 * _fAO);
-                  outgoingLight = (_ochreFloor + vec3(0.028, 0.022, 0.014) * (_flDrift + _jarSand * 1.25)) * (1.0 - 0.52 * _fAO);`
+                  outgoingLight = (_ochreFloor + vec3(0.028, 0.022, 0.014) * (_flDrift + _jarSand * 2.15)) * (1.0 - 0.52 * _fAO);`
                     : `float _flPat = abs(fract(vTExtra.z * 0.43 + vTExtra.w * 0.31) * 2.0 - 1.0) * abs(fract(vTExtra.z * 0.67 - vTExtra.w * 0.53 + 0.25) * 2.0 - 1.0);
                   float _flDrift = smoothstep(0.22, 0.78, _flPat) * (1.0 - 0.70 * _fAO);
                   float _flBevel = clamp((-dFdx(luma) * 1.4 - dFdy(luma) * 1.1) * 5.0, -0.18, 0.24);
-                  outgoingLight = (_ochreFloor * (1.0 + _flBevel) + vec3(0.028, 0.022, 0.014) * _flDrift + vec3(0.036, 0.028, 0.017) * _jarSand * (0.65 + 0.55 * _flPat)) * (1.0 - 0.52 * _fAO);`}
+                  outgoingLight = (_ochreFloor * (1.0 + _flBevel) + vec3(0.028, 0.022, 0.014) * _flDrift + vec3(0.058, 0.045, 0.028) * _jarSand * (0.65 + 0.55 * _flPat)) * (1.0 - 0.52 * _fAO);`}
                 }
                 // Ceiling beam/timber grain variation, recessed plank seams, and doorway lintel cornice soot/dust (guarded: 0 cost off ceiling)
                 if (vTMasks.w < -0.5${tier === 'rough' ? ' && luma > 0.008' : ''}) {
@@ -612,7 +612,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v41-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v42-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
