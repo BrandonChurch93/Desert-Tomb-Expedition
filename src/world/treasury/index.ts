@@ -355,7 +355,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _sconceSpot = (1.0 - clamp((dot(_sd, _sd) - 0.04) * 0.58, 0.0, 1.0)) * _onW;
           float _doorFrame = (1.0 - clamp((_twp.x - 5.85) * 2.40, 0.0, 1.0)) * (1.0 - clamp(abs(_twp.z + 39.75) * 0.62, 0.0, 1.0));
           float _lintelSoot = _doorFrame * clamp((_twp.y + 2.25) * 1.10, 0.0, 1.0);
-          _depthFall *= (1.0 - 0.56 * _sconceSpot) * (1.0 - 0.34 * _doorFrame) * (1.0 - 0.24 * _lintelSoot);
+          _depthFall *= (1.0 - 0.64 * _sconceSpot) * (1.0 - 0.34 * _doorFrame) * (1.0 - 0.24 * _lintelSoot);
           if (_twp.x > 10.40 && _outer > 0.01) {
             float _zFadeV = clamp((_twp.z + 42.35) * 0.85, 0.0, 1.0);
             float _cRimV = 0.0;
@@ -572,7 +572,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               }
             }
             if (vTExtra.x > 0.001 && metalnessFactor <= 0.25) {
-              outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 4.8)) * vec3(1.04, 0.77, 0.47), vTExtra.x);
+              outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 4.8)) * vec3(1.08, 0.74, 0.40), vTExtra.x);
             }
             outgoingLight *= depthMul;
             if (heroMask > 0.001) {
@@ -603,7 +603,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v35-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v36-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
