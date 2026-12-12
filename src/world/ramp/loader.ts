@@ -506,13 +506,13 @@ function createRampEntranceDaylightPortal(): {
       const u = x / (w - 1);
       const dx = (u - 0.5) * 2.0; // -1..1
 
-      // 1. Sunlit Egyptian desert sky: warm azure zenith -> blazing golden-cream horizon haze
+      // 1. Sunlit Egyptian desert sky: warm azure-cerulean zenith -> golden-apricot horizon haze (rolled off to preserve detail)
       const skyT = Math.max(0, Math.min(1, (v - 0.34) / 0.66));
-      const skyCurve = Math.pow(skyT, 0.78);
+      const skyCurve = Math.pow(skyT, 0.72);
       const sunGlow = Math.exp(-((u - 0.6) ** 2 * 4.5 + (v - 0.66) ** 2 * 5.0));
-      let r = 244 * (1 - skyCurve) + 132 * skyCurve + 32 * sunGlow;
-      let g = 212 * (1 - skyCurve) + 178 * skyCurve + 26 * sunGlow;
-      let b = 152 * (1 - skyCurve) + 218 * skyCurve + 18 * sunGlow;
+      let r = 216 * (1 - skyCurve) + 94 * skyCurve + 24 * sunGlow;
+      let g = 178 * (1 - skyCurve) + 146 * skyCurve + 20 * sunGlow;
+      let b = 122 * (1 - skyCurve) + 196 * skyCurve + 12 * sunGlow;
 
       // 2. Distant sunlit sandstone mesa ridge across the horizon (depth cue)
       const mesaHeight =
@@ -522,10 +522,10 @@ function createRampEntranceDaylightPortal(): {
         0.02 * Math.cos(u * Math.PI * 13.0);
       if (v < mesaHeight) {
         const edge = Math.min(1, (mesaHeight - v) / 0.025);
-        const strata = 0.94 + 0.06 * Math.sin(v * 95.0 + u * 6.0);
-        const mr = 198 * strata;
-        const mg = 152 * strata;
-        const mb = 104 * strata;
+        const strata = 0.92 + 0.08 * Math.sin(v * 95.0 + u * 6.0);
+        const mr = 178 * strata;
+        const mg = 128 * strata;
+        const mb = 80 * strata;
         r = r * (1 - edge) + mr * edge;
         g = g * (1 - edge) + mg * edge;
         b = b * (1 - edge) + mb * edge;
@@ -536,12 +536,12 @@ function createRampEntranceDaylightPortal(): {
       if (v < sandHeight) {
         const edge = Math.min(1, (sandHeight - v) / 0.035);
         const sandT = v / sandHeight; // 0 = near tomb threshold, 1 = distant horizon sand
-        const ripple = 0.97 + 0.03 * Math.sin(v * 110.0 + u * 8.0);
-        // Subtle warm threshold shadow at very bottom (v < 0.07) grounding the sand
-        const threshShade = 0.78 + 0.22 * Math.min(1, v / 0.08);
-        const sr = (188 + 46 * sandT) * ripple * threshShade;
-        const sg = (146 + 44 * sandT) * ripple * threshShade;
-        const sb = (96 + 38 * sandT) * ripple * threshShade;
+        const ripple = 0.96 + 0.04 * Math.sin(v * 110.0 + u * 8.0);
+        // Warm threshold shadow at bottom sill (v < 0.10) grounding the interior flagstones
+        const threshShade = 0.68 + 0.32 * Math.min(1, v / 0.10);
+        const sr = (164 + 44 * sandT) * ripple * threshShade;
+        const sg = (122 + 40 * sandT) * ripple * threshShade;
+        const sb = (76 + 32 * sandT) * ripple * threshShade;
         r = r * (1 - edge) + sr * edge;
         g = g * (1 - edge) + sg * edge;
         b = b * (1 - edge) + sb * edge;
@@ -554,43 +554,45 @@ function createRampEntranceDaylightPortal(): {
       const inRight = Math.max(0, Math.min(1, (u - cliffRight) / 0.035));
       const cliffMask = Math.max(inLeft, inRight);
       if (cliffMask > 0) {
-        const strata = 0.88 + 0.12 * Math.sin(v * 68.0 + u * 10.0);
-        const sunRim = inRight > 0 ? 1.12 : 0.94; // sun from upper right warms right cliff face
-        const cr = 158 * strata * sunRim;
-        const cg = 114 * strata * sunRim;
-        const cb = 70 * strata * sunRim;
+        const strata = 0.86 + 0.14 * Math.sin(v * 68.0 + u * 10.0);
+        const sunRim = inRight > 0 ? 1.12 : 0.92; // sun from upper right warms right cliff face
+        const cr = 138 * strata * sunRim;
+        const cg = 96 * strata * sunRim;
+        const cb = 56 * strata * sunRim;
         r = r * (1 - cliffMask) + cr * cliffMask;
         g = g * (1 - cliffMask) + cg * cliffMask;
         b = b * (1 - cliffMask) + cb * cliffMask;
       }
 
-      // 5. Subtle warm atmospheric daylight haze bloom near the center-top of the opening
-      const haze = 0.18 * Math.exp(-((dx * 0.8) ** 2 + ((v - 0.56) * 1.4) ** 2));
-      r = r * (1 - haze) + 252 * haze;
-      g = g * (1 - haze) + 234 * haze;
-      b = b * (1 - haze) + 194 * haze;
+      // 5. Gentle warm atmospheric daylight haze near the center-top (kept well below clip)
+      const haze = 0.10 * Math.exp(-((dx * 0.9) ** 2 + ((v - 0.56) * 1.5) ** 2));
+      r = r * (1 - haze) + 232 * haze;
+      g = g * (1 - haze) + 206 * haze;
+      b = b * (1 - haze) + 158 * haze;
 
-      // 6. Weathered sandstone doorway jamb/lintel chips aligned to the visible corridor aperture (u in 0.061..0.939, v <= 0.91)
-      const chipWaveL = 0.078 + 0.011 * Math.sin(v * 33.0 + 0.8) + 0.007 * Math.cos(v * 71.0);
-      const chipWaveR = 0.078 + 0.012 * Math.sin(v * 29.0 + 2.3) + 0.007 * Math.cos(v * 63.0);
-      const chipWaveT = 0.115 + 0.010 * Math.sin(u * 27.0 + 1.1) + 0.006 * Math.cos(u * 59.0);
-      const jambL = Math.max(0, Math.min(1, (chipWaveL - u) / 0.009));
-      const jambR = Math.max(0, Math.min(1, (u - (1.0 - chipWaveR)) / 0.009));
-      const lintelT = Math.max(0, Math.min(1, (v - (1.0 - chipWaveT)) / 0.011));
+      // 6. Weathered sandstone doorway jamb/lintel chips + soft architectural frame roll-off so edges & lintel keep detail
+      const chipWaveL = 0.082 + 0.011 * Math.sin(v * 33.0 + 0.8) + 0.007 * Math.cos(v * 71.0);
+      const chipWaveR = 0.082 + 0.012 * Math.sin(v * 29.0 + 2.3) + 0.007 * Math.cos(v * 63.0);
+      const chipWaveT = 0.122 + 0.010 * Math.sin(u * 27.0 + 1.1) + 0.006 * Math.cos(u * 59.0);
+      const jambL = Math.max(0, Math.min(1, (chipWaveL - u) / 0.010));
+      const jambR = Math.max(0, Math.min(1, (u - (1.0 - chipWaveR)) / 0.010));
+      const lintelT = Math.max(0, Math.min(1, (v - (1.0 - chipWaveT)) / 0.012));
       const chipMask = Math.max(jambL, jambR, lintelT);
       if (chipMask > 0) {
-        const chipShade = 0.84 + 0.16 * Math.sin((u + v) * 92.0);
-        r = r * (1 - chipMask * 0.84) + 74 * chipShade * (chipMask * 0.84);
-        g = g * (1 - chipMask * 0.84) + 52 * chipShade * (chipMask * 0.84);
-        b = b * (1 - chipMask * 0.84) + 32 * chipShade * (chipMask * 0.84);
+        const chipShade = 0.82 + 0.18 * Math.sin((u + v) * 92.0);
+        r = r * (1 - chipMask * 0.88) + 60 * chipShade * (chipMask * 0.88);
+        g = g * (1 - chipMask * 0.88) + 42 * chipShade * (chipMask * 0.88);
+        b = b * (1 - chipMask * 0.88) + 24 * chipShade * (chipMask * 0.88);
       }
-      // Soft golden sunlit threshold sand-dust glow along bottom sill (v = 0..0.14) blending into interior floor spill
-      if (v < 0.14) {
-        const sillT = Math.pow(1.0 - v / 0.14, 1.35) * 0.48;
-        r = r * (1 - sillT) + 250 * sillT;
-        g = g * (1 - sillT) + 216 * sillT;
-        b = b * (1 - sillT) + 154 * sillT;
-      }
+      // Soft architectural highlight roll-off near top lintel, side jambs, and bottom threshold sill
+      const frameVignette =
+        1.0 -
+        0.22 * Math.pow(Math.max(0, (v - 0.72) / 0.28), 1.6) -
+        0.16 * Math.pow(Math.max(0, (Math.abs(dx) - 0.68) / 0.32), 1.6) -
+        0.14 * Math.pow(Math.max(0, (0.14 - v) / 0.14), 1.5);
+      r *= frameVignette;
+      g *= frameVignette;
+      b *= frameVignette;
 
       const idx = (y * w + x) * 4;
       data[idx] = Math.max(0, Math.min(255, Math.round(r)));
@@ -612,13 +614,13 @@ function createRampEntranceDaylightPortal(): {
     const ny = (y / 63) * 2 - 1;
     for (let x = 0; x < 64; x++) {
       const nx = (x / 63) * 2 - 1;
-      const d = Math.sqrt(nx * nx * 0.85 + ny * ny * 0.85);
+      const d = Math.sqrt(nx * nx * 0.92 + ny * ny * 0.92);
       const falloff = Math.max(0, 1 - d);
-      const a = Math.round(255 * falloff * falloff);
+      const a = Math.round(255 * falloff * falloff * falloff);
       const idx = (y * 64 + x) * 4;
-      haloData[idx] = 255;
-      haloData[idx + 1] = 232;
-      haloData[idx + 2] = 186;
+      haloData[idx] = 248;
+      haloData[idx + 1] = 216;
+      haloData[idx + 2] = 158;
       haloData[idx + 3] = a;
     }
   }
@@ -661,8 +663,10 @@ function createRampEntranceDaylightPortal(): {
       void main() {
         vec4 tex = texture2D(uMap, vUv);
         float farFade = smoothstep(28.0, 56.0, vDist);
-        // Near range (~24 m, ramp-back-rough): full warm exterior daylight scaled by uDay (dark when uDay=0).
-        vec3 nearCol = mix(vec3(0.012, 0.010, 0.008), tex.rgb, clamp(uDay, 0.0, 1.0));
+        // Near range (~24 m, ramp-back-rough): warm exterior daylight with smooth filmic highlight roll-off
+        // so the sky, cliffs, jambs, lintel, and threshold flagstones retain detail instead of clipping flat white.
+        vec3 rolled = (tex.rgb / (vec3(1.0) + tex.rgb * 0.45)) * 1.18;
+        vec3 nearCol = mix(vec3(0.012, 0.010, 0.008), rolled, clamp(uDay, 0.0, 1.0));
         // Far range (~63 m, bridge-back-rough): soft distant warm daylight aperture with radial/edge falloff,
         // occluding the unlit exterior horizon sky dome so it never reads as a flat glowing white card.
         vec2 centered = (vUv - vec2(0.5, 0.56)) * vec2(1.85, 1.75);
@@ -2377,7 +2381,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     // see soft distant warm daylight with falloff rather than the unlit exterior horizon sky dome.
     entrancePortal.group.visible = true;
     entrancePortal.portalMat.uniforms.uDay.value = Math.min(1, day);
-    entrancePortal.haloMat.uniforms.uOpacity.value = 0.32 * Math.min(1, day);
+    entrancePortal.haloMat.uniforms.uOpacity.value = 0.075 * Math.min(1, day);
     const w = rampLayerWeights(manifest.lightmaps, fireStrengths, daylightStrength);
     uniforms.uRampA.value.set(w[0], w[1], w[2]);
     uniforms.uRampB.value.set(w[3], w[4], w[5]);
