@@ -991,8 +991,8 @@ export function buildCanyonCliffsGeometry(
   ];
   for (const t of talusSpecs) {
     const yaw = stream.range(0, Math.PI * 2);
-    // Detail-0 dodecahedron gives crisp angular fractured sandstone planes (fewer tris & less pillowy)
-    const slab = new THREE.DodecahedronGeometry(t.rx * 0.92, 0);
+    // Indexed weathered sandstone boulder (smooth normals across eroded shoulders, layered strata cleavage, zero flat origami creases)
+    const slab = new THREE.SphereGeometry(t.rx * 0.92, 9, 6);
     const rp = slab.attributes.position as THREE.BufferAttribute;
     const tCols = new Float32Array(rp.count * 3);
     const phase = stream.range(0, Math.PI * 2);
@@ -1001,11 +1001,14 @@ export function buildCanyonCliffsGeometry(
       const vy = rp.getY(i);
       const vz = rp.getZ(i);
       const yScale = (t.ry / t.rx) * (vy > 0 ? 0.84 : 0.48);
-      // Angular stepped cleavage rather than smooth sinusoid
-      const crag = 0.78 + Math.abs(Math.sin(vx * 2.1 + vz * 1.6 + phase)) * 0.42;
-      const flatTop = vy > t.rx * 0.45 ? 0.88 : 1.0;
+      // Stratified desert sandstone cleavage + wind-worn bevels (evaluated from 3D xyz so UV seam stays watertight)
+      const crag =
+        0.82 +
+        Math.sin(vx * 2.2 + vz * 1.7 + phase) * 0.18 +
+        Math.cos(vy * 5.2 + vx * 1.3 - phase) * 0.10;
+      const flatTop = vy > t.rx * 0.42 ? 0.86 : 1.0;
       rp.setXYZ(i, vx * crag, vy * yScale * flatTop, vz * crag * t.rzScale);
-      // Weathered terracotta-umber sandstone facets grounded into cliff-foot shadow with subtle strata variation
+      // Weathered terracotta-umber sandstone grounded into cliff-foot shadow with subtle strata variation
       const hFrac = Math.max(0, Math.min(1, (vy / Math.max(0.2, t.rx) + 0.55) / 1.15));
       const strataVar = 0.88 + 0.22 * Math.sin(vy * 5.8 + vx * 1.9 + phase);
       const lit = (0.38 + hFrac * 0.38) * strataVar;
