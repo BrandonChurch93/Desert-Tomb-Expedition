@@ -253,7 +253,7 @@ function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
   material.polygonOffsetUnits = -2;
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r11`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r14`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
@@ -270,7 +270,7 @@ vSandLocalPos = position;
 // and float it slightly above y=0 so the feathered alpha apron blends over bright stone
 // while thicker drifts (y >= 0.048m) stay 100% opaque over the dark baked floor shadow.
 float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
-transformed.x -= sign(position.x) * 0.52 * sandLipT;
+transformed.x -= sign(position.x) * 0.60 * sandLipT;
 transformed.y = max(transformed.y, 0.005 * sandLipT);`,
       );
     shader.fragmentShader = shader.fragmentShader
@@ -305,33 +305,38 @@ float sandEdgeFbm(vec2 p) {
         '#include <alphamap_fragment>',
         `#include <alphamap_fragment>
 {
-  float sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
-  float sandGrainN = sandValNoise(vSandLocalPos.xz * 28.0);
-  // A drift ends in a lip, not a haze: the sand comes in over 7 mm of its height (it was 35 mm), along a line the
-  // wind noise scallops. The noise scales the height instead of adding to it, so at the mesh's own rim (height 0,
-  // give or take 4 mm; the scale is under 1.73) the sand is never there and the rim's straight runs never show.
-  float edgeScale = 1.0 + (sandDriftN - 0.5) * 1.1 + (sandGrainN - 0.5) * 0.35;
-  // With the fires out the 7 mm lip read as a cut line against the darker slabs. It now comes in over 14 mm
-  // (0.006 to 0.020 m; the old haze was 35 mm), so the edge is a few centimetres of floor wide, still a lip.
-  float sandLipH = vSandLocalPos.y * edgeScale;
-  float edgeAlpha = smoothstep(0.006, 0.020, sandLipH);
-  // Keep everything above y=0.040m 100% opaque so dark baked floor shadows stay completely covered.
-  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.034, 0.046, vSandLocalPos.y));
-  diffuseColor.a *= edgeAlpha;
+  float sandDriftN = -1.0;
+  // Only evaluate multi-octave edge-feather noise in the thin inner apron (y < 0.048 m); thicker outer drifts are 100% opaque.
+  if (vSandLocalPos.y < 0.048) {
+    sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
+    float sandGrainN = sandValNoise(vSandLocalPos.xz * 28.0);
+    // Feather the sand-drift margin softly across the flagstone joints: scalloped wind tongues (sandDriftN)
+    // plus fine blown-sand grain breakup (sandGrainN) over a 25 mm lip, with a thin wind-blown dust wisp
+    // extending slightly onto the adjacent paving before fading completely to zero at the mesh rim.
+    float edgeScale = 1.0 + (sandDriftN - 0.5) * 1.30 + (sandGrainN - 0.5) * 0.50;
+    float sandLipH = vSandLocalPos.y * edgeScale;
+    float coreAlpha = smoothstep(0.004, 0.029, sandLipH);
+    float dustWisp = 0.36 * smoothstep(0.0012, 0.014, sandLipH) * smoothstep(0.25, 0.78, sandDriftN * 0.65 + sandGrainN * 0.35);
+    float edgeAlpha = max(coreAlpha, dustWisp);
+    edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.034, 0.046, vSandLocalPos.y));
+    diffuseColor.a *= edgeAlpha;
+  }
   // Sand banked against the plinths' bases (1.6 m x 1.2 m, every 3.5 m, inner faces 2.65 m from the middle line; the
-  // broken one on the left is left alone): a dark crease where sand meets stone, a pale crest the wind has banked
-  // just out from it, strongest at the corners, and fine ripples that follow the base round and die out by 0.34 m.
-  float plinthZ = vSandLocalPos.z - 1.45;
-  float plinthK = clamp(floor(plinthZ / 3.5 + 0.5), -4.0, 3.0);
-  vec2 plinthD = max(abs(vec2(abs(vSandLocalPos.x) - 3.45, plinthZ - 3.5 * plinthK)) - vec2(0.8, 0.6), 0.0);
-  float bankD = length(plinthD);
-  if (bankD < 0.42 && !(vSandLocalPos.x < 0.0 && plinthK == 1.0)) {
-    float bankCrest = (bankD - 0.045 - 0.06 * sandDriftN) / 0.035;
-    float bankCorner = 1.0 + 0.55 * clamp(min(plinthD.x, plinthD.y) * 25.0, 0.0, 1.0);
-    float bank = -0.36 * exp(-bankD / 0.022)
-      + 0.16 * exp(-bankCrest * bankCrest) * bankCorner
-      + 0.05 * sin(bankD * 174.5 + 6.0 * sandDriftN) * clamp(1.0 - bankD / 0.34, 0.0, 1.0) * clamp(bankD * 10.0, 0.0, 1.0);
-    diffuseColor.rgb *= 1.0 + bank * clamp((0.42 - bankD) * 12.5, 0.0, 1.0);
+  // broken one on the left is left alone): only near the plinth zone (|x| > 2.22 m) can bankD < 0.42.
+  if (abs(vSandLocalPos.x) > 2.22) {
+    float plinthZ = vSandLocalPos.z - 1.45;
+    float plinthK = clamp(floor(plinthZ / 3.5 + 0.5), -4.0, 3.0);
+    vec2 plinthD = max(abs(vec2(abs(vSandLocalPos.x) - 3.45, plinthZ - 3.5 * plinthK)) - vec2(0.8, 0.6), 0.0);
+    float bankD = length(plinthD);
+    if (bankD < 0.42 && !(vSandLocalPos.x < 0.0 && plinthK == 1.0)) {
+      if (sandDriftN < 0.0) sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
+      float bankCrest = (bankD - 0.045 - 0.06 * sandDriftN) / 0.035;
+      float bankCorner = 1.0 + 0.55 * clamp(min(plinthD.x, plinthD.y) * 25.0, 0.0, 1.0);
+      float bank = -0.36 * exp(-bankD / 0.022)
+        + 0.16 * exp(-bankCrest * bankCrest) * bankCorner
+        + 0.05 * sin(bankD * 174.5 + 6.0 * sandDriftN) * clamp(1.0 - bankD / 0.34, 0.0, 1.0) * clamp(bankD * 10.0, 0.0, 1.0);
+      diffuseColor.rgb *= 1.0 + bank * clamp((0.42 - bankD) * 12.5, 0.0, 1.0);
+    }
   }
 }`,
       );
@@ -350,7 +355,7 @@ float sandEdgeFbm(vec2 p) {
 function applySouthDoorArchitrave(material: THREE.MeshStandardMaterial): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r4`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r5`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
@@ -464,12 +469,9 @@ float archStone = 0.0;
     }
     if (archStone > 0.5) {
       // limestone, toned to sit with the hall's plinths and column shafts under this wall's stronger light;
-      // zero extra texture fetches: subtle horizontal sedimentary limestone strata + existing diffuseColor glyph cut
-      float s1 = sin(ap.y * 19.0 + sin(ap.x * 4.5 + ap.z * 3.0) * 0.9);
-      float s2 = sin(ap.y * 47.0 - ap.x * 11.0 + sin(ap.y * 13.0) * 1.4);
-      float s3 = sin((ap.x * 23.0 + ap.z * 17.0) + sin(ap.y * 31.0));
-      float grain = 0.88 + 0.06 * s1 + 0.04 * s2 + 0.03 * s3;
-      vec3 stone = vec3(0.094, 0.069, 0.041) * clamp(grain, 0.72, 1.08);
+      // zero extra texture fetches: lightweight horizontal sedimentary limestone strata + existing diffuseColor glyph cut
+      float grain = 0.88 + 0.07 * sin(ap.y * 21.0 + ap.x * 3.5) + 0.05 * sin(ap.y * 53.0 - ap.z * 11.0);
+      vec3 stone = vec3(0.094, 0.069, 0.041) * grain;
       if (archGlyph > 0.0) {
         // the jamb's column of signs is cut into the stone: darker in the cut, a trace of gilding left in it
         float cut = smoothstep(0.0, 0.2, diffuseColor.r - diffuseColor.b) * archGlyph;
