@@ -1265,6 +1265,13 @@ export function buildExpeditionTentGeometry(
       swp.setZ(i, fold + billow + skirtFlare);
     }
     sideWall.computeVertexNormals();
+    // Align side-wall UVs with roof slope (u = vertical bottom..top so hem dust hits the sand skirt, v = along tent length so stitched panel seams continue straight down from the roof)
+    const swUv = sideWall.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < swUv.count; i++) {
+      const oldU = swUv.getX(i);
+      const oldV = swUv.getY(i);
+      swUv.setXY(i, oldV, oldU);
+    }
     sideWall.rotateY(side > 0 ? Math.PI / 2 : -Math.PI / 2);
     canvasParts.push({
       geometry: sideWall,
