@@ -929,10 +929,14 @@ float hazeFastSin(float x) {
   float duneFarDrop = max(duneFarY - hy, 0.0);
   float duneFarCrest = smoothstep(0.024, 0.0, duneFarDrop) * duneFarMask;
   float duneFarLee = smoothstep(0.004, 0.10, duneFarDrop) * smoothstep(-0.26, 0.34, hx);
-  float duneFarRip = 0.5 + 0.5 * hazeFastSin(hy * 52.0 - hx * 4.4 + hazeFastSin(hx * 2.6) * 0.85);
+  float duneFarWave = hazeFastSin(hy * 66.0 - hx * 5.2 + hazeFastSin(hx * 3.4 + hy * 8.0) * 0.95);
+  float duneFarRipCrest = max(duneFarWave, 0.0);
+  duneFarRipCrest = duneFarRipCrest * duneFarRipCrest;
+  float duneFarRipTrough = max(-duneFarWave, 0.0);
+  float duneFarShoulder = smoothstep(0.20, 0.015, duneFarDrop) * (1.0 - duneFarLee * 0.65);
   vec3 duneFarCol = mix(vec3(0.80, 0.48, 0.20), vec3(0.24, 0.10, 0.04), duneFarLee * 0.90);
-  duneFarCol *= (0.85 + 0.28 * duneFarRip);
-  duneFarCol = mix(duneFarCol, vec3(1.00, 0.86, 0.48), duneFarCrest * 0.80);
+  duneFarCol *= (0.90 + 0.22 * duneFarRipCrest - 0.18 * duneFarRipTrough * (0.55 + 0.45 * duneFarShoulder));
+  duneFarCol = mix(duneFarCol, vec3(1.00, 0.87, 0.52), duneFarCrest * (0.72 + 0.22 * duneFarRipCrest));
   // Soft distance veil on the far dune itself so foreground dune crest pops forward with desert depth
   float duneFarVeil = smoothstep(0.18, 0.0, duneFarDrop) * 0.16 + smoothstep(-0.64, -0.34, hy) * 0.09;
   duneFarCol = mix(duneFarCol, vec3(0.96, 0.82, 0.58), clamp(duneFarVeil, 0.0, 0.22));
@@ -943,12 +947,18 @@ float hazeFastSin(float x) {
   float duneNearCrest = smoothstep(0.026, 0.0, duneNearDrop) * duneNearMask;
   // Upper-left sun casts a crisp terracotta-ochre leeward slip-face shadow on the right-facing slope of the near dune
   float duneNearLee = smoothstep(0.004, 0.085, duneNearDrop) * smoothstep(-0.22, 0.36, hx);
-  float duneNearRipA = 0.5 + 0.5 * hazeFastSin(hy * 44.0 + hx * 4.8 + hazeFastSin(hx * 3.1) * 0.95);
-  float duneNearRipB = 0.5 + 0.5 * hazeFastSin(hy * 88.0 + hx * 9.6 - 0.6);
-  float duneNearRip = duneNearRipA * 0.74 + duneNearRipB * 0.26;
+  float duneNearPhase = hy * 58.0 + hx * 5.6 + hazeFastSin(hx * 3.6 - hy * 6.5) * 1.15;
+  float duneNearWaveA = hazeFastSin(duneNearPhase);
+  float duneNearWaveB = hazeFastSin(duneNearPhase * 2.05 - 0.7 + hazeFastSin(hx * 7.2) * 0.55);
+  float duneNearComb = duneNearWaveA * 0.72 + duneNearWaveB * 0.28;
+  float duneNearRipCrest = max(duneNearComb, 0.0);
+  duneNearRipCrest = duneNearRipCrest * duneNearRipCrest;
+  float duneNearRipTrough = max(-duneNearComb, 0.0);
+  float duneNearDrift = 0.62 + 0.38 * hazeFastSin(hx * 4.8 + hy * 9.0 + 0.8);
+  float duneNearShoulder = smoothstep(0.28, 0.012, duneNearDrop) * (1.0 - duneNearLee * 0.55) * duneNearDrift;
   vec3 duneNearCol = mix(vec3(0.76, 0.42, 0.16), vec3(0.19, 0.08, 0.03), duneNearLee * 0.92);
-  duneNearCol *= (0.74 + 0.44 * duneNearRip);
-  duneNearCol = mix(duneNearCol, vec3(1.00, 0.85, 0.44), duneNearCrest * 0.84);
+  duneNearCol *= (0.86 + 0.34 * duneNearRipCrest * (0.45 + 0.55 * duneNearShoulder) - 0.28 * duneNearRipTrough * (0.40 + 0.60 * duneNearShoulder));
+  duneNearCol = mix(duneNearCol, vec3(1.00, 0.89, 0.52), clamp(duneNearCrest * (0.68 + 0.28 * duneNearRipCrest) + duneNearRipCrest * duneNearShoulder * 0.24, 0.0, 0.92));
   col = mix(col, duneNearCol, duneNearMask * 0.96);
   // Sunlit drifting desert dust veil skimming low across the canyon exit floor
   float dustWaveA = hazeFastSin(hx * 2.4 + hy * 1.6 + hz * 0.8) * 0.5 + 0.5;
