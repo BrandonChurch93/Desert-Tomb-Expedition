@@ -433,8 +433,8 @@ export function makeScorpionChitin(
         diffPart *= mix(vec3(1.0), vec3(0.76, 0.50, 0.24), clawFar * 0.88) * mix(vec3(1.0), vec3(0.76, 0.50, 0.24) * (0.34 + 0.46 * clawCurve) * (0.84 + 0.18 * ridgeGlint) * (1.0 - clawPit * 0.56), clawNear * 0.94) * (1.0 + clawKeel * 0.10 + clawTooth * 0.16 + clawTip * 0.12) * mix(1.0, 0.18, clawSocket);
         specPart *= (mix(1.0, mix(0.46, 1.24, ridgeGlint) * (0.36 + 1.15 * glossMask) * (1.0 - clawPit * 0.54) * (0.72 + 0.58 * clawCurve), clawNear * 0.92) + clawEdgePop) * mix(1.0, 0.14, clawSocket);
         if (clawMidBridge > 0.001) {
-          diffPart *= mix(vec3(1.0), vec3(0.64, 0.44, 0.24), clawMidBridge);
-          specPart *= mix(1.0, 0.76, clawMidBridge);
+          diffPart *= mix(vec3(1.0), vec3(0.56, 0.38, 0.20), clawMidBridge);
+          specPart *= mix(vec3(1.0), mix(vec3(0.72, 0.66, 0.58), vec3(1.18, 0.88, 0.48), clamp(clawKeel + clawTooth + clawTip, 0.0, 1.0)), clawMidBridge);
         }
         float specLumClaw = dot(specPart, vec3(0.2126, 0.7152, 0.0722));
         specPart = mix(specPart, vec3(specLumClaw) * mix(vec3(1.14, 0.88, 0.54), vec3(1.18, 0.78, 0.38), clawFar), clamp(clawNear * 0.84 + clawEdgePop * 0.35 + clawFar * 0.82, 0.0, 0.88));` : telson ? `
@@ -587,7 +587,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v37'
+    ? 'scorpion-claw-wear-v38'
     : telson
       ? 'scorpion-telson-venom-v10'
       : leg
