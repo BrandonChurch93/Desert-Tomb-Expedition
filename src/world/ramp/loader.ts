@@ -2273,6 +2273,40 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
         mat.normalScale.set(ns, -ns);
       }
       applyRampBakedLight(mat, pack0, uniforms);
+      if (name === 'ramp_iron') {
+        // Cycles baked near-zero lightmap texels under the torch cups, leaving the forged-iron wall sconces
+        // as flat black silhouettes in reverse and walking views. Add directional upward firelight + grazing
+        // hammered-iron rim bounce so the sconce struts and wall plates read as hand-forged antique iron/bronze.
+        mat.roughness = 0.42;
+        mat.metalness = 0.62;
+        mat.emissive = new THREE.Color(0x9e602c);
+        mat.emissiveIntensity = 0.36;
+        const baseCompile = mat.onBeforeCompile;
+        mat.onBeforeCompile = (shader, renderer) => {
+          baseCompile(shader, renderer);
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vRampIronWN;')
+            .replace(
+              '#include <beginnormal_vertex>',
+              `#include <beginnormal_vertex>
+              vRampIronWN = normalize( mat3( modelMatrix ) * objectNormal );`,
+            );
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vRampIronWN;')
+            .replace(
+              '#include <emissivemap_fragment>',
+              `#include <emissivemap_fragment>
+              vec3 ironN = normalize( vNormal );
+              vec3 ironV = normalize( vViewPosition );
+              float ironUp = clamp( vRampIronWN.y * 0.5 + 0.5, 0.0, 1.0 );
+              float ironFace = 0.68 + 0.32 * abs( vRampIronWN.z );
+              float ironFres = pow( 1.0 - clamp( abs( dot( ironN, ironV ) ), 0.0, 1.0 ), 2.0 );
+              float ironFire = ( 0.28 + 0.58 * ironUp * ironUp ) * ironFace + 0.42 * ironFres * ( 0.45 + 0.55 * ironUp );
+              totalEmissiveRadiance *= vec3( 1.02, 0.84, 0.62 ) * ironFire;`,
+            );
+        };
+        mat.customProgramCacheKey = () => 'ramp.baked.iron.v1';
+      }
       materials.set(name, mat);
     }),
   );
