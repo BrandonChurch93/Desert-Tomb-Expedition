@@ -232,6 +232,41 @@ float pillarsWallSootPlume(vec3 wp) {
     metalness: 0.03,
     vertexColors: true,
   });
+  // Crisp transverse ashlar block joints, subtle per-block limestone variation, and scorched inner fire-edge
+  // along the oil-trough coping rims so they read as dressed individual sandstone blocks in walk.forward & S04.
+  carvedSandstone.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCarvedWorldPos;\nvarying vec3 vCarvedWorldNorm;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvCarvedWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvCarvedWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCarvedWorldPos;\nvarying vec3 vCarvedWorldNorm;')
+      .replace(
+        '#include <map_fragment>',
+        `
+      #include <map_fragment>
+      float csAx = abs(vCarvedWorldPos.x);
+      float csY = vCarvedWorldPos.y;
+      float csZ = vCarvedWorldPos.z;
+      if (csAx > 2.10 && csAx < 2.98 && csY > -2.96 && csY < -2.68 && csZ > -52.2 && csZ < -28.8) {
+        float csTopMask = smoothstep(0.35, 0.80, normalize(vCarvedWorldNorm).y);
+        float csLipMask = smoothstep(-2.94, -2.84, csY);
+        float csBlock = floor((csZ + 29.0) / 0.94);
+        float csPhase = fract((csZ + 29.0) / 0.94);
+        float csSeamDist = min(csPhase, 1.0 - csPhase);
+        float csJoint = (1.0 - smoothstep(0.008, 0.032, csSeamDist)) * csLipMask;
+        float csHash = fract(sin(csBlock * 12.9898 + sign(vCarvedWorldPos.x) * 4.1414) * 43758.5453);
+        float csTone = mix(0.90, 1.08, csHash);
+        // Heat-darkened inner rim right beside the molten oil bed
+        float csInnerChar = smoothstep(2.26, 2.40, csAx) * (1.0 - smoothstep(2.68, 2.84, csAx)) * csTopMask * 0.36;
+        diffuseColor.rgb *= mix(1.0, csTone, csLipMask * 0.85) * (1.0 - csJoint * (0.44 + 0.18 * csTopMask)) * (1.0 - csInnerChar);
+      }
+    `,
+      );
+  };
+  carvedSandstone.customProgramCacheKey = () => 'pillars-carved-sandstone-coping-v1';
 
   // Dedicated pale carved limestone for the monumental far door surround and leaves,
   // with beam-driven radial sunlight bounce radiating softly from the struck sun seal (0 in dark/escape state)
