@@ -190,8 +190,8 @@ float pillarsWallSootPlume(vec3 wp) {
   float h = clamp((wp.y + 2.85) / 7.4, 0.0, 1.0);
   float maxH = 0.46 + 0.54 * tongueSharp;
   float vertFalloff = 1.0 - smoothstep(maxH * 0.30, maxH, h);
-  float baseChar = (1.0 - smoothstep(-2.7, -0.55, wp.y)) * 0.82;
-  float plume = vertFalloff * (0.46 + 0.50 * tongueSharp);
+  float baseChar = (1.0 - smoothstep(-2.7, -0.55, wp.y)) * (0.28 + 0.56 * tongueSharp);
+  float plume = vertFalloff * (0.42 + 0.54 * tongueSharp);
   return clamp(max(baseChar, plume) * sideMask * zBand * rightDoorGap, 0.0, 0.91);
 }`,
       )
@@ -211,6 +211,17 @@ float pillarsWallSootPlume(vec3 wp) {
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
+  // Warm amber firelight bounce grazing lower side-wall ashlar blocks between rising soot plumes (matching S04)
+  if (abs(vWallWorldPos.x) > 4.55 && uSunPoolIntensity > 0.001) {
+    float sideW = smoothstep(4.55, 4.78, abs(vWallWorldPos.x));
+    float zW = smoothstep(-51.8, -50.2, vWallWorldPos.z) * (1.0 - smoothstep(-28.6, -27.8, vWallWorldPos.z));
+    float rGap = (vWallWorldPos.x > 0.0)
+      ? (1.0 - smoothstep(-40.5, -40.0, vWallWorldPos.z) * (1.0 - smoothstep(-39.5, -39.0, vWallWorldPos.z)))
+      : 1.0;
+    float fireH = smoothstep(-3.05, -2.55, vWallWorldPos.y) * (1.0 - smoothstep(-2.05, 0.25, vWallWorldPos.y));
+    float uncharred = pow(max(0.0, 1.0 - wallSoot * 0.86), 1.35);
+    totalEmissiveRadiance += max(diffuseColor.rgb, vec3(0.04, 0.032, 0.024)) * vec3(2.15, 0.96, 0.24) * fireH * uncharred * sideW * zW * rGap * uSunPoolIntensity;
+  }
   float farWallMask = 1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z);
   if (farWallMask > 0.001 && uSunPoolIntensity > 0.001) {
     // Soft dusty sunlit atmospheric bounce across the far end wall matching S04
@@ -227,7 +238,7 @@ float pillarsWallSootPlume(vec3 wp) {
   }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v9';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v10';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
