@@ -1,45 +1,50 @@
 {
   "unit": "treasury",
   "branch": "quality3/treasury",
-  "commit": "d6061167f88f81c887d93934ad0e934e61a8ffcf",
-  "rejudge_number": 145,
-  "judged_at_mt": "2026-12-12 02:32 AM MST",
+  "commit": "de55fd291329110c8bb97a0892d8947555170bc3",
+  "rejudge_number": 160,
+  "judged_at_mt": "2026-12-12 06:44 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "3746d2d8",
+  "previous_commit": "d6061167",
   "frametime_5leg_vs_242c116b": {
     "walk": {
       "view_spec": "treasury.s05 setup at pos [6.2,-1.85,-39.5], lookAt [10.5,-2.3,-40.5], vfov 43 (02-player-in-rough)",
-      "legs_ms": { "A1": 874.0, "B1": 833.9, "A2": 871.3, "B2": 844.9, "A3": 879.7 },
-      "base_median_ms": 874.0,
-      "base_spread_ms": 8.4,
-      "base_spread_pct": 0.96,
-      "new_mean_ms": 839.4,
-      "delta_pct": -3.96,
+      "legs_ms": { "A1": 899.1, "B1": 869.1, "A2": 888.1, "B2": 862.0, "A3": 882.3 },
+      "base_median_ms": 888.1,
+      "base_spread_ms": 16.8,
+      "base_spread_pct": 1.89,
+      "new_mean_ms": 865.55,
+      "delta_pct": -2.54,
       "drawCalls": 46,
       "triangles": 74725,
       "baseDrawCalls": 45,
       "baseTriangles": 74124
     },
     "treasury.s05": {
-      "legs_ms": { "A1": 1058.7, "B1": 895.0, "A2": 1074.7, "B2": 896.5, "A3": 1072.5 },
-      "base_median_ms": 1072.5,
-      "base_spread_ms": 16.0,
-      "base_spread_pct": 1.49,
-      "new_mean_ms": 895.75,
-      "delta_pct": -16.48,
+      "legs_ms": { "A1": 1082.8, "B1": 901.1, "A2": 1084.8, "B2": 915.4, "A3": 1089.5 },
+      "base_median_ms": 1084.8,
+      "base_spread_ms": 6.7,
+      "base_spread_pct": 0.62,
+      "new_mean_ms": 908.25,
+      "delta_pct": -16.27,
       "drawCalls": 50,
       "triangles": 79299,
       "baseDrawCalls": 50,
       "baseTriangles": 80850
     }
   },
-  "full_suite": "106/106 files, 694/694 tests PASS (npx vitest run --maxWorkers=2)",
-  "sheet": "judging/q3/sheets/treasury-d6061167-sheet.jpg",
+  "full_suite": "105/106 files, 693/694 tests PASS (npx vitest run --maxWorkers=2; sole failure is the known 1-px gallery.look flake in tools/still-fresh.test.mjs, not counted per Lead ruling)",
+  "lowest_resources_mb": {
+    "root_free": 1382,
+    "shm_free": 820,
+    "mem_available": 4024
+  },
+  "sheet": "judging/q3/sheets/treasury-de55fd29-sheet.jpg",
   "top_three_gaps": [
     "In 04-player-back-rough (reverse view looking toward the Hall doorway), the timber ceiling planks above the doorway read slightly uniform warm brown; subtle recessed plank seams and faint soot/dust darkening near the stone lintel cornice would tie the ceiling into the weathered doorway arch.",
     "In 01-refcam-rough and 05-refcam-film (right foreground), the two tall terracotta amphorae meet the flagstones with only a thin base shadow; a subtle ring of drifted fine sand and slightly deeper crevice AO around each jar foot would seat them even more firmly.",
-    "In 02-player-in-rough (left-center), the fallen gilded figure behind the chariot wheel catches a slightly bright specular hot spot near the upper shoulder/collar; softening the peak highlight knee slightly while keeping the burnished antique-gold sheen would preserve the sculpted pectoral relief."
+    "In 01-refcam-rough and 05-refcam-film (center foreground), the two lower banded treasure chests read with slightly uniform wood plank brightness across their curved lids; a whisper of worn edge patina and darker crevice shadow along the iron strap seams would heighten close-up tactile depth."
   ]
 }
