@@ -443,23 +443,42 @@ vRockWorldNormal = normalize(mat3(modelMatrix) * normal);
 }`,
       );
 
-    const outerContrastGlsl = `  // Front-to-back 3-tier depth layering: sunlit far court cliff (z < 4.5) -> warm court-bounced mid canyon (4.5..9.5) -> deep stratified foreground silhouette (z > 9.5) + exit sunset bounce (z > 16.5)
-  float midBlend = smoothstep(3.8, 5.1, wz);
+    const canyonOnlyGlsl = `  // Outer slot canyon (z >= 6.4): midBlend === 1.0 identically, so skip courtShade entirely
+  float courtProx = clamp((13.5 - wz) * 0.107527, 0.0, 1.0);
+  float exitGlow = clamp((wz - 7.0) * 0.238095, 0.0, 1.0) * (1.0 - clamp((wz - 11.6) * 0.384615, 0.0, 1.0) * 0.72);
+  float courtFace = max(0.0, -nrm.z);
+  float exitFace = max(0.0, nrm.z);
+  float inwardFace = clamp(-nrm.x * sideSign * 0.55 + courtFace * 0.45, 0.0, 1.0);
+  float skyFill = clamp(max(0.0, nrm.y) * 0.62 + clamp((wy + 0.6) * 0.172414, 0.0, 1.0) * 0.38, 0.0, 1.0);
+  float rimAngle = clamp(courtFace * 0.78 + max(0.0, nrm.y) * 0.24 + inwardFace * 0.22, 0.0, 1.0);
+  float mouthRim = clamp((9.5 - wz) * 0.196078, 0.0, 1.0) * clamp(courtFace * 0.88 + 0.18, 0.0, 1.0);
+  float rimLight = clamp(courtProx * (0.14 + rimAngle * 0.68) + mouthRim * 0.30 + exitGlow * (0.24 + exitFace * 0.68 + max(0.0, nrm.y) * 0.16), 0.0, 1.0);
+  float lipCatch = clamp(shelfLip * (0.44 + courtProx * 0.52 + skyFill * 0.28 + exitGlow * 0.58) + max(0.0, bumpSlope) * 0.44, 0.0, 1.0);
+  vec3 shadowTone = vec3(0.228, 0.156, 0.118) + vec3(0.105, 0.072, 0.052) * skyFill + vec3(0.068, 0.044, 0.028) * inwardFace * (1.0 - skyFill * 0.45) + vec3(0.085, 0.052, 0.030) * exitGlow * (0.45 + exitFace * 0.55);
+  vec3 bounceTone = mix(vec3(0.50, 0.35, 0.25), vec3(0.74, 0.48, 0.28), exitGlow);
+  vec3 rimHighlight = vec3(1.18, 0.85, 0.58) * (rimLight * rimLight + 0.175 + skyFill * 0.075) * (0.26 + lipCatch * 0.86);
+  vec3 finalRockShade = mix(shadowTone, bounceTone, rimLight) + rimHighlight * 0.42;
+  gl_FragColor.rgb = gl_FragColor.rgb * strataHue * finalRockShade * detailMod;`;
+
+    const outerContrastGlsl = isOuterCanyon
+      ? canyonOnlyGlsl
+      : `  // Front-to-back 3-tier depth layering: sunlit far court cliff (z < 4.5) -> warm court-bounced mid canyon (4.5..9.5)
+  float midBlend = clamp((wz - 3.8) * 0.769231, 0.0, 1.0);
   float cliffRim = clamp(max(0.0, nrm.y) * 0.55 + shelfLip * 0.45, 0.0, 1.0);
-  float mouthShade = smoothstep(4.8, 1.8, wz);
-  float farDepthLift = smoothstep(2.2, -0.4, wz) * 0.06;
+  float mouthShade = clamp((4.8 - wz) * 0.333333, 0.0, 1.0);
+  float farDepthLift = clamp((2.2 - wz) * 0.384615, 0.0, 1.0) * 0.06;
   vec3 cliffShadow = mix(vec3(0.24, 0.18, 0.16), vec3(0.62, 0.50, 0.42), mouthShade) + farDepthLift;
   vec3 cliffSun = mix(vec3(0.58, 0.46, 0.38), vec3(1.04, 0.88, 0.70), mouthShade) + farDepthLift;
   vec3 courtShade = mix(cliffShadow, cliffSun, cliffRim);
 
-  float courtProx = smoothstep(13.5, 4.2, wz);
-  float exitGlow = smoothstep(7.0, 11.2, wz) * (1.0 - smoothstep(11.6, 14.2, wz) * 0.72);
+  float courtProx = clamp((13.5 - wz) * 0.107527, 0.0, 1.0);
+  float exitGlow = clamp((wz - 7.0) * 0.238095, 0.0, 1.0) * (1.0 - clamp((wz - 11.6) * 0.384615, 0.0, 1.0) * 0.72);
   float courtFace = max(0.0, -nrm.z);
   float exitFace = max(0.0, nrm.z);
-  float inwardFace = clamp(-nrm.x * sign(wx + 0.001) * 0.55 + courtFace * 0.45, 0.0, 1.0);
-  float skyFill = clamp(max(0.0, nrm.y) * 0.62 + smoothstep(-0.6, 5.2, wy) * 0.38, 0.0, 1.0);
+  float inwardFace = clamp(-nrm.x * sideSign * 0.55 + courtFace * 0.45, 0.0, 1.0);
+  float skyFill = clamp(max(0.0, nrm.y) * 0.62 + clamp((wy + 0.6) * 0.172414, 0.0, 1.0) * 0.38, 0.0, 1.0);
   float rimAngle = clamp(courtFace * 0.78 + max(0.0, nrm.y) * 0.24 + inwardFace * 0.22, 0.0, 1.0);
-  float mouthRim = smoothstep(9.5, 4.4, wz) * clamp(courtFace * 0.88 + 0.18, 0.0, 1.0);
+  float mouthRim = clamp((9.5 - wz) * 0.196078, 0.0, 1.0) * clamp(courtFace * 0.88 + 0.18, 0.0, 1.0);
   float rimLight = clamp(courtProx * (0.14 + rimAngle * 0.68) + mouthRim * 0.30 + exitGlow * (0.24 + exitFace * 0.68 + max(0.0, nrm.y) * 0.16), 0.0, 1.0);
   float lipCatch = clamp(shelfLip * (0.44 + courtProx * 0.52 + skyFill * 0.28 + exitGlow * 0.58) + max(0.0, bumpSlope) * 0.44, 0.0, 1.0);
   vec3 shadowTone = vec3(0.228, 0.156, 0.118) + vec3(0.105, 0.072, 0.052) * skyFill + vec3(0.068, 0.044, 0.028) * inwardFace * (1.0 - skyFill * 0.45) + vec3(0.085, 0.052, 0.030) * exitGlow * (0.45 + exitFace * 0.55);
@@ -478,9 +497,8 @@ varying vec3 vRockWorldPos;
 varying vec3 vRockWorldNormal;
 varying vec4 vRockMacro;
 float frontRockHash(vec2 p) {
-  vec2 q = fract(p * vec2(0.1031, 0.11369));
-  float d = q.x * (q.y + 19.19) + q.y * (q.x + 33.33);
-  return fract((q.x + q.y) * d);
+  vec2 q = fract(p * vec2(0.1031, 0.1618034));
+  return fract((q.x + q.y) * (q.x * 33.33 + q.y * 19.19 + 1.0));
 }
 float frontRockNoise(vec2 p) {
   vec2 i = floor(p);
@@ -490,6 +508,15 @@ float frontRockNoise(vec2 p) {
     mix(frontRockHash(i), frontRockHash(i + vec2(1.0, 0.0)), u.x),
     mix(frontRockHash(i + vec2(0.0, 1.0)), frontRockHash(i + vec2(1.0, 1.0)), u.x),
     u.y
+  );
+}
+float frontRockNoiseLin(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  return mix(
+    mix(frontRockHash(i), frontRockHash(i + vec2(1.0, 0.0)), f.x),
+    mix(frontRockHash(i + vec2(0.0, 1.0)), frontRockHash(i + vec2(1.0, 1.0)), f.x),
+    f.y
   );
 }
 float frontRockFastSin(float x) {
@@ -516,16 +543,16 @@ float frontRockFastSin(float x) {
   // Subtle ~9 deg geological dip + natural ~2.5:1-3:1 sedimentary block proportions (fixes 10:1-12:1 Z-streaking in front.back without dFdx vertical hatching)
   vec2 rotLedge = vec2(rp.x * 0.988 - bedY * 0.156 + vRockMacro.w, rp.x * 0.156 * sideSign + bedY * 0.988);
   float nLedge = frontRockNoise(vec2(rotLedge.x * 2.05 - nBeds * 0.62, (rotLedge.y + (nBeds - 0.5) * 0.42) * 5.2) + sideOff * 0.7 + 4.2);
-  float nGrit = frontRockNoise(vec2(rp.x * 8.5 + nBeds * 2.1, bedY * 14.0 - nLedge * 1.8) + sideOff * 0.35 + 5.1);
+  float nGrit = frontRockNoiseLin(vec2(rp.x * 8.5 + nBeds * 2.1, bedY * 14.0 - nLedge * 1.8) + sideOff * 0.35 + 5.1);
 
   float bedWave = frontRockFastSin(bedY * 2.15 + nBeds * 1.85 + wz * 0.42) * 0.56 + frontRockFastSin(bedY * 5.35 - nBeds * 1.35 + wz * 0.85) * 0.44;
-  float bedSeam = smoothstep(-0.32, -0.78, bedWave);
-  float bedCrest = smoothstep(0.30, 0.76, bedWave);
-  float shelfA = smoothstep(0.26, 0.60, nBeds);
-  float shelfB = smoothstep(0.30, 0.66, nLedge);
-  float undercut = smoothstep(0.36, 0.14, nBeds) * 0.52 + smoothstep(0.30, 0.10, nLedge) * 0.22 + bedSeam * 0.46;
-  float shelfLip = smoothstep(0.45, 0.60, nBeds) * (1.0 - smoothstep(0.60, 0.76, nBeds))
-                 + smoothstep(0.46, 0.64, nLedge) * (1.0 - smoothstep(0.64, 0.80, nLedge)) * 0.50
+  float bedSeam = clamp((-0.32 - bedWave) * 2.173913, 0.0, 1.0);
+  float bedCrest = clamp((bedWave - 0.30) * 2.173913, 0.0, 1.0);
+  float shelfA = clamp((nBeds - 0.26) * 2.941176, 0.0, 1.0);
+  float shelfB = clamp((nLedge - 0.30) * 2.777778, 0.0, 1.0);
+  float undercut = clamp((0.36 - nBeds) * 4.545455, 0.0, 1.0) * 0.52 + clamp((0.30 - nLedge) * 5.0, 0.0, 1.0) * 0.22 + bedSeam * 0.46;
+  float shelfLip = clamp((nBeds - 0.45) * 6.666667, 0.0, 1.0) * (1.0 - clamp((nBeds - 0.60) * 6.25, 0.0, 1.0))
+                 + clamp((nLedge - 0.46) * 5.555556, 0.0, 1.0) * (1.0 - clamp((nLedge - 0.64) * 6.25, 0.0, 1.0)) * 0.50
                  + bedCrest * 0.36;
 
   float roughScale = mix(0.70, 1.22, macroRough);
@@ -541,7 +568,7 @@ float frontRockFastSin(float x) {
 
   float creviceAO = 1.0 - min(0.70, undercut * 0.54);
   float ledgeLight = clamp(0.44 + nrm.y * 0.40 - nrm.z * 0.24 + bumpSlope * 0.86 + shelfLip * 0.48 * roughScale, 0.08, 1.65);
-  float gritPit = smoothstep(0.22, 0.03, nGrit) * 0.22;
+  float gritPit = clamp((0.22 - nGrit) * 5.263158, 0.0, 1.0) * 0.22;
   float gritMod = (0.87 + (nGrit - 0.5) * 0.44) * (1.0 - gritPit);
   float detailMod = clamp((0.35 + ledgeLight * 0.70) * creviceAO * gritMod, 0.12, 1.80);
 
