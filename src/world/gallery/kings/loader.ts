@@ -1312,13 +1312,13 @@ function plinthNoise2(x: number, y: number): number {
 }
 
 /**
- * Procedural 256x128 2-tile atlas (1 draw call):
- * - Left tile  (u in [0, 0.5]): tight, deep foot-sole & rubble contact AO (smooth falloff to 0 at border).
- * - Right tile (u in [0.5, 1]): plinth-top weathered edge-wear band & subtle drifted warm tomb sand.
+ * Procedural 512x256 2-tile atlas (1 draw call):
+ * - Left tile  (u in [0, 0.5]): tight, deep foot-sole & pedestal-lip contact AO (smooth falloff to 0 at border).
+ * - Right tile (u in [0.5, 1]): plinth-top weathered stone bevel-wear, fine sand-grain pitting & drifted warm tomb sand.
  */
 function createFootContactAoTexture(): THREE.DataTexture {
-  const H = 128;
-  const W = 256;
+  const H = 256;
+  const W = 512;
   const data = new Uint8Array(W * H * 4);
 
   for (let y = 0; y < H; y++) {
@@ -1326,51 +1326,59 @@ function createFootContactAoTexture(): THREE.DataTexture {
     for (let x = 0; x < H; x++) {
       const u = ((x + 0.5) / H) * 2 - 1;
 
-      // Left tile: tighter, deeper foot-sole contact occlusion + soft outer penumbra
-      const r = Math.pow(Math.pow(Math.abs(u), 2.5) + Math.pow(Math.abs(v), 2.5), 1 / 2.5);
+      // Left tile: deeper, tighter foot-sole & pedestal-lip contact occlusion + soft outer penumbra
+      const r = Math.pow(Math.pow(Math.abs(u), 2.6) + Math.pow(Math.abs(v), 2.6), 1 / 2.6);
       let a = 0;
       if (r < 1) {
-        const tightCore = Math.exp(-4.4 * r * r) * 0.90;
-        const penumbra = Math.exp(-1.75 * r * r) * 0.24;
-        const t = Math.min(1, Math.max(0, (1 - r) / 0.26));
+        const contactCore = Math.exp(-5.4 * r * r) * 0.96;
+        const innerRing = Math.exp(-2.6 * r * r) * 0.28;
+        const penumbra = Math.exp(-1.55 * r * r) * 0.16;
+        const t = Math.min(1, Math.max(0, (1 - r) / 0.24));
         const edge = t * t * (3 - 2 * t);
-        a = Math.min(0.94, (tightCore + penumbra) * edge);
+        a = Math.min(0.96, (contactCore + innerRing + penumbra) * edge);
       }
       const lIdx = (y * W + x) * 4;
-      data[lIdx] = 8;
-      data[lIdx + 1] = 5;
-      data[lIdx + 2] = 3;
+      data[lIdx] = 6;
+      data[lIdx + 1] = 4;
+      data[lIdx + 2] = 2;
       data[lIdx + 3] = Math.round(a * 255);
 
-      // Right tile: plinth-top edge-wear darkening + drifted warm sandstone dust in corners & perimeter
+      // Right tile: plinth-top weathered edge-wear darkening, fine drifted tomb sand & stone micro-grit
       const edgeDist = Math.min(1 - Math.abs(u), 1 - Math.abs(v)); // 0 at outer border, 1 at center
-      const outerFade = Math.min(1, Math.max(0, edgeDist / 0.08));
+      const outerFade = Math.min(1, Math.max(0, edgeDist / 0.065));
       const smoothOuter = outerFade * outerFade * (3 - 2 * outerFade);
 
-      const n1 = plinthNoise2(u * 3.2 + 5.1, v * 3.2 + 2.7);
-      const n2 = plinthNoise2(u * 8.5 + 11.3, v * 8.5 + 7.9);
-      const fbm = n1 * 0.65 + n2 * 0.35;
+      const n1 = plinthNoise2(u * 3.4 + 5.1, v * 3.4 + 2.7);
+      const n2 = plinthNoise2(u * 9.2 + 11.3, v * 9.2 + 7.9);
+      const n3 = plinthNoise2(u * 26.0 + 19.7, v * 26.0 + 31.3); // fine drifted sand grain & micro-pitting
+      const fbm = n1 * 0.56 + n2 * 0.30 + n3 * 0.14;
 
-      // Subtle weathered dark stone edge wear hugging the outer bevel lip (edgeDist in 0.04..0.24)
-      const rimBand = Math.exp(-Math.pow((edgeDist - 0.10) / 0.09, 2)) * (0.45 + 0.55 * fbm);
-      const wearA = rimBand * 0.34 * smoothOuter;
+      // Weathered warm-dark stone bevel wear hugging the outer perimeter (edgeDist in 0.03..0.26)
+      const rimBand = Math.exp(-Math.pow((edgeDist - 0.11) / 0.10, 2)) * (0.48 + 0.52 * fbm);
+      const wearA = rimBand * 0.44 * smoothOuter;
 
-      // Subtle drifted warm ochre sand wisps collecting near corners & inner stone edges
-      const cornerFactor = Math.pow(Math.min(1, Math.hypot(u, v) / 1.15), 1.6);
-      const sandPatch = Math.max(0, fbm - 0.36) / 0.64;
-      const sandA = Math.min(0.42, (0.12 + cornerFactor * 0.38) * sandPatch * smoothOuter);
+      // Drifted warm ochre tomb-sand wisps & fine grains collecting in corners and along stone bevels
+      const cornerFactor = Math.pow(Math.min(1, Math.hypot(u, v) / 1.12), 1.45);
+      const sandPatch = Math.max(0, fbm - 0.34) / 0.66;
+      const grainSpark = Math.max(0, n3 - 0.65) / 0.35;
+      const sandA = Math.min(
+        0.46,
+        ((0.12 + cornerFactor * 0.38) * sandPatch + grainSpark * (0.05 + cornerFactor * 0.08)) * smoothOuter,
+      );
 
-      // Composite wear (dark warm stone) + drifted sand (warm tomb sandstone ochre) cleanly
-      const totalA = Math.min(0.55, wearA + sandA * (1 - wearA));
-      let sr = 42;
-      let sg = 29;
-      let sb = 18;
+      // Composite weathered dark limestone bevel + warm drifted desert sand ochre cleanly
+      // Keep sand ochre muted (unlit MeshBasicMaterial) so dim far-bay plinths never glow pale
+      const totalA = Math.min(0.60, wearA + sandA * (1 - wearA));
+      let sr = 36;
+      let sg = 24;
+      let sb = 15;
       if (totalA > 1e-4) {
         const wSand = (sandA * (1 - wearA)) / totalA;
         const wWear = wearA / totalA;
-        sr = Math.round(wWear * 36 + wSand * 164);
-        sg = Math.round(wWear * 25 + wSand * 126);
-        sb = Math.round(wWear * 16 + wSand * 82);
+        const gLift = grainSpark * 12;
+        sr = Math.min(255, Math.round(wWear * 28 + wSand * (126 + gLift)));
+        sg = Math.min(255, Math.round(wWear * 19 + wSand * (94 + gLift * 0.78)));
+        sb = Math.min(255, Math.round(wWear * 12 + wSand * (58 + gLift * 0.52)));
       }
 
       const rIdx = (y * W + (x + H)) * 4;
@@ -1439,17 +1447,35 @@ function buildKingsFootContactAO(kings: readonly LoadedGalleryKing[]): THREE.Mes
   };
 
   // Pass 1: plinth-top weathered edge-wear & subtle drifted sand (right tile: u in [0.505, 0.995])
-  for (const seat of seats) {
+  // Vary tile orientation deterministically per plinth so adjacent/opposite far-bay plinth tops never repeat identically.
+  const rightTileCorners: readonly (readonly [number, number])[] = [
+    [0.505, 0.005],
+    [0.505, 0.995],
+    [0.995, 0.995],
+    [0.995, 0.005],
+  ];
+  for (let si = 0; si < seats.length; si++) {
+    const seat = seats[si];
     const px0 = seat.plinth[0] - G.halfX + wearMarginM;
     const px1 = seat.plinth[0] + G.halfX - wearMarginM;
     const pz0 = seat.plinth[1] - G.halfZ + wearMarginM;
     const pz1 = seat.plinth[1] + G.halfZ - wearMarginM;
-    pushVert(px0, plinthWearY, pz0, 0.505, 0.005);
-    pushVert(px0, plinthWearY, pz1, 0.505, 0.995);
-    pushVert(px1, plinthWearY, pz1, 0.995, 0.995);
-    pushVert(px0, plinthWearY, pz0, 0.505, 0.005);
-    pushVert(px1, plinthWearY, pz1, 0.995, 0.995);
-    pushVert(px1, plinthWearY, pz0, 0.995, 0.005);
+    const rot = (si * 3 + (seat.plinth[0] > 0 ? 1 : 0)) & 3;
+    const flip = ((si >> 1) & 1) === 1;
+    const pick = (k: number): readonly [number, number] => {
+      const idx = (flip ? (4 - k) & 3 : k + rot) & 3;
+      return rightTileCorners[(idx + (flip ? rot : 0)) & 3];
+    };
+    const [u0, v0] = pick(0);
+    const [u1, v1] = pick(1);
+    const [u2, v2] = pick(2);
+    const [u3, v3] = pick(3);
+    pushVert(px0, plinthWearY, pz0, u0, v0);
+    pushVert(px0, plinthWearY, pz1, u1, v1);
+    pushVert(px1, plinthWearY, pz1, u2, v2);
+    pushVert(px0, plinthWearY, pz0, u0, v0);
+    pushVert(px1, plinthWearY, pz1, u2, v2);
+    pushVert(px1, plinthWearY, pz0, u3, v3);
   }
 
   // Pass 2: tight foot-sole contact AO directly under each king's feet (left tile: u in [0.005, 0.495])
