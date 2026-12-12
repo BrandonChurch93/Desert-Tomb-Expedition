@@ -1458,20 +1458,20 @@ varying float vMrCliffMask;`,
   if (s13bDustTex) textures.push(s13bDustTex);
 
   const s13bMistMat = new THREE.MeshBasicMaterial({
-    color: 0x9cb8dc,
+    color: 0xb4cef0,
     ...(s13bDustTex ? { map: s13bDustTex } : {}),
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.38,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
   materials.push(s13bMistMat);
 
-  // Asymmetric, broken, wind-swept dust drifts hugging the sand floor
+  // Asymmetric, broken, wind-swept moonlit mist drifts hugging the foreground sand floor (SR4 13b)
   const s13bMistSpecs: Array<[number, number, number, number, number, number]> = [
-    [1.85, -0.90, 9.2, 0.88, 0.38, Math.PI + 0.22],
-    [-1.45, -0.92, 13.8, 0.94, 0.36, Math.PI - 0.16],
-    [0.45, -0.84, 19.5, 1.38, 0.44, Math.PI + 0.08],
+    [1.15, -0.96, 8.2, 1.05, 0.42, Math.PI + 0.18],
+    [-1.25, -0.94, 12.6, 1.12, 0.40, Math.PI - 0.14],
+    [0.55, -0.86, 18.8, 1.48, 0.46, Math.PI + 0.08],
   ];
   const s13bMistParts: THREE.BufferGeometry[] = [];
   for (const [lx, ly, lz, sx, sy, rotY] of s13bMistSpecs) {
