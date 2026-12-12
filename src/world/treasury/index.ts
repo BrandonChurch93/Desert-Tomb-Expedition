@@ -325,7 +325,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           vec3 _twp = (modelMatrix * vec4(transformed, 1.0)).xyz;
           float _onN = 1.0 - clamp((_twp.z + 42.30) * 1.724, 0.0, 1.0);
           float _onS = clamp((_twp.z + 37.78) * 2.632, 0.0, 1.0);
-          float _onW = 1.0 - clamp((_twp.x - 5.55) * 2.326, 0.0, 1.0);
+          float _onW = 1.0 - clamp((_twp.x - 5.72) * 2.10, 0.0, 1.0);
           float _onE = clamp((_twp.x - 11.36) * 4.545, 0.0, 1.0);
           float _outer = step(abs(_twn.y), 0.45) * max(max(_onN, _onS), max(_onW, _onE));
           float _chestMask = step(9.20, _twp.x) * step(-3.485, _twp.y) * step(_twp.y, -2.45) * step(-41.65, _twp.z) * step(_twp.z, -38.20) * (1.0 - _outer);
@@ -353,8 +353,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           _depthFall = mix(_depthFall, max(_depthFall, 0.96), _hero);
           vec3 _sd = _twp - vec3(6.02, -1.72, -38.60);
           float _sconceSpot = (1.0 - clamp((dot(_sd, _sd) - 0.04) * 0.58, 0.0, 1.0)) * _onW;
-          float _doorSpill = _onW * (1.0 - clamp(abs(_twp.z + 39.75) * 0.52, 0.0, 1.0)) * (1.0 - clamp((_twp.y + 1.45) * 0.90, 0.0, 1.0));
-          _depthFall *= (1.0 - 0.54 * _sconceSpot) * (1.0 + 0.14 * _doorSpill);
+          float _doorFrame = (1.0 - clamp((_twp.x - 5.85) * 2.40, 0.0, 1.0)) * (1.0 - clamp(abs(_twp.z + 39.75) * 0.62, 0.0, 1.0));
+          float _lintelSoot = _doorFrame * clamp((_twp.y + 2.25) * 1.10, 0.0, 1.0);
+          _depthFall *= (1.0 - 0.56 * _sconceSpot) * (1.0 - 0.24 * _doorFrame) * (1.0 - 0.22 * _lintelSoot);
           float _sconce = max((1.0 - clamp((dot(_sd, _sd) - 0.0784) * 0.494, 0.0, 1.0)) * (1.0 - clamp((_twp.x - 6.18) * 2.60, 0.0, 1.0)), max(_onW * 0.88, (1.0 - clamp((_twp.x - 5.95) * 3.2, 0.0, 1.0)) * 0.78));
           // Lower-left sand/rubble mound mask covering full mound down to floor seam (elliptical footprint + raised y)
           vec2 _sd2 = (_twp.xz - vec2(6.95, -41.15)) / vec2(1.62, 1.38);
@@ -413,7 +414,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   ? `float _flatLift = mix(1.0, 1.38, _dFade * clamp((0.088 - luma) * 18.0, 0.0, 1.0) * clamp((luma - 0.006) * 120.0, 0.0, 1.0) * (1.0 - clamp(abs(_chisel) * 5.2, 0.0, 1.0)) * (1.0 - isBlue) * onOuterWall);`
                   : `float _wStreak = 0.94 + 0.12 * abs(fract((vTExtra.z + vTExtra.w) * 3.82 + abs(fract(vTMasks.w * 1.43) * 2.0 - 1.0) * 0.16) * 2.0 - 1.0);
                 float _flatLift = mix(1.0, 1.38 * _wStreak, _dFade * clamp((0.088 - luma) * 18.0, 0.0, 1.0) * clamp((luma - 0.006) * 120.0, 0.0, 1.0) * (1.0 - clamp(abs(_chisel) * 5.2, 0.0, 1.0)) * (1.0 - isBlue) * onOuterWall);`}
-                outgoingLight = outgoingLight * (1.0 + _chisel * onOuterWall) * _flatLift + vec3(0.026, 0.018, 0.009) * max(_chisel, 0.0) * onOuterWall * (1.0 - isBlue);
+                float _hiGuard = clamp(1.0 - luma * 1.35, 0.22, 1.0);
+                outgoingLight = outgoingLight * (1.0 + _chisel * onOuterWall * (0.55 + 0.45 * _hiGuard)) * _flatLift + vec3(0.026, 0.018, 0.009) * max(_chisel, 0.0) * _hiGuard * onOuterWall * (1.0 - isBlue);
               }
               // Warm dusty halo rimming the open hero chest + moody upper-rear chiaroscuro vignette framing the chest silhouette (SR2 05)
               if (vTExtra.z > 9.40 && vTExtra.w > -41.95) {

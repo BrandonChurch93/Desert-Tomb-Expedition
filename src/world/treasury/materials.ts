@@ -114,9 +114,9 @@ export function createTreasuryMaterials(
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'treasury_forged_iron',
-    color: 0x262422,
-    roughness: 0.58,
-    metalness: 0.84,
+    color: 0x332b24,
+    roughness: 0.72,
+    metalness: 0.52,
   });
 
   const hammeredGold = new THREE.MeshStandardMaterial({
