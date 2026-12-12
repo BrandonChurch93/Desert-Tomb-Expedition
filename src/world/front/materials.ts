@@ -289,20 +289,20 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
         // with sunlit overhang rims, and sparse vertical geological fracture joints (matching SR2 02).
         float upperCliffMask = clamp((wy - 4.28) * 5.555556, 0.0, 1.0);
         float nCliffA = frontStoneNoise(vec2(wx * 0.85 + 3.7, wy * 1.45));
-        float geoWarp = (nCliffA - 0.5) * 0.34 + frontFastSin(wx * 0.62 + 1.1) * 0.11;
-        float strataY = wy * 1.42 + geoWarp + frontFastSin(wy * 2.15 + wx * 0.35) * 0.14;
+        float geoWarp = (nCliffA - 0.5) * 0.36 + frontFastSin(wx * 0.62 + 1.1) * 0.12;
+        float strataY = wy * 1.48 + geoWarp + frontFastSin(wy * 2.15 + wx * 0.35) * 0.15;
         float bedIdx = floor(strataY);
         float bedFrac = fract(strataY);
-        float bedSeam = clamp((0.11 - bedFrac) * 9.5, 0.0, 1.0) * (0.46 + 0.24 * nCliffA);
-        float bedLipLit = clamp((bedFrac - 0.10) * 5.2, 0.0, 1.0) * clamp((0.42 - bedFrac) * 3.8, 0.0, 1.0) * (0.24 + 0.12 * nCliffA);
-        float fineLam = clamp((0.08 - fract(strataY * 3.0 + nCliffA * 0.4)) * 12.5, 0.0, 1.0) * 0.15 * nCliffA;
-        float vertFract = clamp((abs(frontFastSin(wx * 1.55 + bedIdx * 2.15 + nCliffA * 1.6)) - 0.945) * 18.2, 0.0, 1.0)
-                        * (0.38 + 0.18 * nCliffA);
-        float crownRecess = clamp((4.60 - wy) * 3.2, 0.0, 1.0) * 0.36;
-        float sunBleach = clamp((wy - 4.42) * 0.52, 0.0, 1.0) * 0.19;
-        float cliffShade = max(0.32, 1.0 - bedSeam - fineLam - vertFract - crownRecess)
-                         * (0.98 + (nCliffA - 0.5) * 0.16 + bedLipLit + sunBleach + grainA * 0.09);
-        stoneMod *= mix(1.0, clamp(cliffShade, 0.32, 1.30), upperCliffMask);
+        float bedSeam = clamp((0.14 - bedFrac) * 8.2, 0.0, 1.0) * (0.56 + 0.26 * nCliffA);
+        float bedLipLit = clamp((bedFrac - 0.12) * 5.4, 0.0, 1.0) * clamp((0.46 - bedFrac) * 3.6, 0.0, 1.0) * (0.32 + 0.14 * nCliffA);
+        float fineLam = clamp((0.09 - fract(strataY * 3.0 + nCliffA * 0.4)) * 11.5, 0.0, 1.0) * 0.19 * nCliffA;
+        float vertFract = clamp((abs(frontFastSin(wx * 1.55 + bedIdx * 2.15 + nCliffA * 1.6)) - 0.930) * 14.3, 0.0, 1.0)
+                        * (0.48 + 0.22 * nCliffA);
+        float crownRecess = clamp((4.62 - wy) * 3.2, 0.0, 1.0) * 0.42;
+        float sunBleach = clamp((wy - 4.44) * 0.52, 0.0, 1.0) * 0.17;
+        float cliffShade = max(0.26, 1.0 - bedSeam - fineLam - vertFract - crownRecess)
+                         * (0.96 + (nCliffA - 0.5) * 0.22 + bedLipLit + sunBleach + grainA * 0.10);
+        stoneMod *= mix(1.0, clamp(cliffShade, 0.26, 1.32), upperCliffMask);
       }
     }
   }`
