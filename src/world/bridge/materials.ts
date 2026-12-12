@@ -166,6 +166,29 @@ export function createBridgeMaterials(
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vBrinkWorldPos;\nvarying vec3 vBrinkWorldNormal;')
       .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        // Foreground entry flagstones (z > -57.0): doorway-jamb/wall contact AO, per-slab stone variation, recessed joints & worn centre walkway
+        if (vBrinkWorldPos.z > -57.0) {
+          float bAbsX = abs(vBrinkWorldPos.x);
+          float bWallAO = smoothstep(1.02, 2.18, bAbsX);
+          float bArchAO = smoothstep(-55.20, -54.58, vBrinkWorldPos.z);
+          float bJointWarp = 0.025 * sin(vBrinkWorldPos.z * 6.4 + vBrinkWorldPos.x * 3.1);
+          float bCenterJoint = 1.0 - smoothstep(0.015, 0.075, abs(vBrinkWorldPos.x + bJointWarp));
+          float bSideJoint = 1.0 - smoothstep(0.015, 0.080, abs(bAbsX - 1.21 + bJointWarp));
+          float bJointMask = clamp(bCenterJoint + bSideJoint, 0.0, 1.0);
+          float bBrinkLip = (1.0 - smoothstep(0.0, 0.16, abs(vBrinkWorldPos.z + 56.02))) * smoothstep(-3.55, -3.47, vBrinkWorldPos.y);
+          float bSlabHash = fract(sin(floor((vBrinkWorldPos.x + 2.42) / 1.21) * 43.17) * 23421.63);
+          float bSlabTone = 0.90 + 0.18 * bSlabHash;
+          float bWalkWear = (1.0 - smoothstep(0.18, 0.78, bAbsX)) * (1.0 - bCenterJoint * 0.8);
+          float bContactDark = clamp(bWallAO * 0.56 + bArchAO * 0.34, 0.0, 0.68);
+          diffuseColor.rgb *= bSlabTone * (1.0 - bContactDark) * (1.0 - bJointMask * 0.44);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.10, 1.06, 0.98), bWalkWear * 0.42);
+          diffuseColor.rgb *= (1.0 - bBrinkLip * 0.18);
+        }
+        `,
+      )
+      .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
         // Warm brazier bounce & worn limestone edge catchlight along the vertical front face of the far coping / pedestal blocks
@@ -182,7 +205,7 @@ export function createBridgeMaterials(
         `,
       );
   };
-  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v1';
+  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v2';
   // World-space chipped broken-stone shoulder edges, dusty limestone grit & spalled chasm lip (zero extra draw calls)
   bridgeDeck.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
