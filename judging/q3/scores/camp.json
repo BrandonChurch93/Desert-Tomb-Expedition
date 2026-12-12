@@ -1,46 +1,48 @@
 {
-  "unit": "Dig Camp",
+  "unit": "camp",
+  "unit_name": "Dig Camp",
   "branch": "quality3/camp",
-  "commit": "b22eb586a09a8040c973894195586ee6d1d3990b",
-  "rejudge": 167,
-  "judged_at_mt": "2026-12-12 08:36 AM MST",
+  "commit": "fab3eea5318ab75a8268c376ffe5cae574e68e19",
+  "rejudge": 182,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "e0ab57319f9526756965b2d78e21025936f059b8",
-  "frame_time": {
-    "baseline": "242c116b",
-    "protocol": "5-leg A/B/A/B/A 30 draws/leg",
-    "view": "camp.test",
-    "base_legs_ms": [625.5, 644.9, 647.5],
-    "base_median_ms": 644.9,
-    "base_mean_ms": 639.30,
-    "base_spread_pct": 3.41,
-    "trial_legs_ms": [640.1, 639.6],
-    "trial_mean_ms": 639.85,
-    "delta_pct": -0.78,
-    "delta_mean_pct": 0.09,
-    "base_draw_calls": 76,
-    "base_tris": 109299,
-    "trial_draw_calls": 73,
-    "trial_tris": 113303
+  "previous_commit": "b22eb586a09a8040c973894195586ee6d1d3990b",
+  "sheet": "judging/q3/sheets/camp-fab3eea5-sheet.jpg",
+  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "frametime": {
+    "method": "5-leg 30-draw A/B/A/B/A",
+    "views": {
+      "camp.test": {
+        "legs_ms": { "A1": 639.6, "B1": 630.1, "A2": 631.0, "B2": 628.0, "A3": 645.0 },
+        "base_median_ms": 639.6,
+        "base_mean_ms": 638.53,
+        "base_spread_ms": 14.0,
+        "base_spread_pct": 2.19,
+        "trial_mean_ms": 629.05,
+        "delta_vs_base_median_pct": -1.65,
+        "delta_vs_base_mean_pct": -1.48,
+        "draw_calls": 73,
+        "triangles": 115515,
+        "base_draw_calls": 76,
+        "base_triangles": 109299,
+        "verdict": "PASS"
+      }
+    }
   },
-  "full_suite": {
+  "tests": {
+    "command": "npx vitest run --maxWorkers=1",
     "files_passed": 104,
     "files_total": 104,
     "tests_passed": 689,
     "tests_total": 689,
-    "status": "PASS"
+    "verdict": "PASS"
   },
-  "lowest_resources": {
-    "root_free_mb": 1381,
-    "shm_free_mb": 826,
-    "mem_available_mb": 4019
-  },
-  "sheet": "judging/q3/sheets/camp-b22eb586-sheet.jpg",
-  "top_gaps": [
-    "In 03-camp-back-rough, the distant sandstone mesas along the desert horizon still show slightly faceted polygonal vertical silhouettes; softening their silhouette ridge normals or adding faint wind-haze softening at the mesa shoulders would blend them even more naturally into the sunlit desert sky.",
-    "In 01-camp-ref-rough and 04-camp-ref-film, the sunlit canvas tent roof slope and side-wall folds read richly, while adding subtle rope-eyelet brass grommets and taut guy-line shadow streaks across the sand would sharpen the camp's hand-built craft.",
-    "In 02-camp-fwd-rough, the wind-rippled sand and half-buried caprock slabs approach the canyon mouth cleanly; a faint narrow shadow-pool gradient just inside the dark canyon slot floor will deepen the transition from blinding desert sun into the shaded rock corridor."
-  ]
+  "notes": "Batch T146–T149 visibly brightens and warms the open cedar tool crate planks and sunlit straw bed, pops the ivory-cream map parchment and scrolls, refines the sun-bleached ash shovel handle and brushed steel blade, and adds stepped sedimentary ledges on cliff-foot talus boulders. Clean rough/film agreement; zero regressions.",
+  "top_three_gaps": [
+    "In 02-camp-fwd-rough, the small sand aprons around the base of the cliff-foot talus boulders have a slightly lighter, crisp scalloped contact ring against the surrounding darker wind-rippled sand; softening that apron-to-dune edge feathering would blend the boulders seamlessly into the canyon floor.",
+    "In 03-camp-back-rough, the distant sandstone mesas along the desert horizon still show slightly faceted polygonal vertical silhouettes; softening their silhouette ridge shading or adding a touch more atmospheric desert haze around the mesa shoulders would blend them more naturally into the sky.",
+    "In 01-camp-ref-rough and 04-camp-ref-film, the twin metal water jerrycans beside the stacked crates read slightly matte grey-olive in direct sun; a faint sun-baked dust gradient near their bases plus a subtle sunlit rim highlight along the top shoulder bevels would sharpen their metallic read."
+  ],
+  "timestamp_mt": "2026-12-12 14:00 MT"
 }
