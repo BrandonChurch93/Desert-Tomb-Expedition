@@ -2810,16 +2810,20 @@ export function buildMapTableAndPropsGeometry(
           const d = Math.hypot(Math.max(0, Math.abs(dx) - 0.455), Math.max(0, Math.abs(dz) - 0.255));
           ao = Math.min(ao, 0.76 + 0.24 * smoothstep(0.0, 0.055, d));
         }
+        // Subtle plank-to-plank seam bevel darkening & natural per-plank weathered timber tone variation
+        const plankEdge = smoothstep(plankD * 0.36, plankD * 0.495, Math.abs(pp.getZ(i)));
+        ao *= 1.0 - plankEdge * 0.22;
+        const plankTone = 0.94 + ((p * 37) % 5) * 0.03;
         // Warm golden-amber lamp spill across the right half of the tabletop (outside the brass foot shadow)
         const spill = Math.pow(Math.max(0, 1.0 - dLamp / 0.62), 1.65) * smoothstep(0.048, 0.10, dLamp);
-        r = ao * (1.0 + spill * 0.48);
-        g = ao * (1.0 + spill * 0.24);
-        b = ao * (1.0 - spill * 0.16);
+        r = ao * plankTone * (1.0 + spill * 0.48);
+        g = ao * plankTone * (1.0 + spill * 0.24);
+        b = ao * plankTone * (1.0 - spill * 0.16);
       } else {
-        // Underside & side edges slightly shaded under the overhang
-        r = 0.78;
-        g = 0.76;
-        b = 0.74;
+        // Underside & side edges deeply shaded under the overhanging tabletop lip
+        r = 0.58;
+        g = 0.54;
+        b = 0.50;
       }
       pCols[i * 3] = Math.min(1.45, r);
       pCols[i * 3 + 1] = Math.min(1.25, g);
@@ -2843,14 +2847,14 @@ export function buildMapTableAndPropsGeometry(
     for (let i = 0; i < pos.count; i++) {
       const wy = localYCenter + pos.getY(i); // approximate table-local Y (-0.375 at sand .. +0.355 under top)
       // Deep shadow directly beneath tabletop overhang, opening into warm sunlit timber mid-leg
-      const underTopShade = 1.0 - smoothstep(0.08, 0.35, wy) * 0.52;
+      const underTopShade = 1.0 - smoothstep(0.06, 0.35, wy) * 0.64;
       // Deeper scissor-pivot crossing AO at mid-leg crossing (wy ~ -0.02)
-      const pivotAo = isVerticalLeg ? 1.0 - Math.exp(-Math.pow((wy + 0.02) / 0.085, 2)) * 0.24 : 1.0;
+      const pivotAo = isVerticalLeg ? 1.0 - Math.exp(-Math.pow((wy + 0.02) / 0.085, 2)) * 0.36 : 1.0;
       // Grounded dark sand-contact AO right where the wooden feet enter the desert sand (wy < -0.29)
-      const footContactAo = 0.46 + 0.54 * smoothstep(-0.375, -0.285, wy);
+      const footContactAo = 0.30 + 0.70 * smoothstep(-0.375, -0.275, wy);
       // Warm wind-blown Sahara sand dusting hovering just above the contact shadow (-0.30 .. -0.20)
-      const dustMask = Math.exp(-Math.pow((wy + 0.26) / 0.055, 2)) * 0.18;
-      const base = 0.94 * underTopShade * pivotAo * footContactAo;
+      const dustMask = Math.exp(-Math.pow((wy + 0.25) / 0.055, 2)) * 0.22;
+      const base = 0.96 * underTopShade * pivotAo * footContactAo;
       cols[i * 3] = base * (1 - dustMask) + 1.16 * dustMask;
       cols[i * 3 + 1] = base * 0.96 * (1 - dustMask) + 1.00 * dustMask;
       cols[i * 3 + 2] = base * 0.90 * (1 - dustMask) + 0.74 * dustMask;
