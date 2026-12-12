@@ -525,6 +525,14 @@ export function buildKeyroomGeometry(
           const flute = Math.sin(bz * 42.0 + Math.sin(by * 5.2 + 1.1) * 0.45) * 0.0052 * vMask * edgeFade * wear;
           bx += Math.sign(bx) * flute;
         }
+        // Subtle abraded corner bevel chamfer along the four vertical arrises (catches grazing torchlight)
+        const cornerChamfer = Math.max(0, (ax + az - 1.62) / 0.38);
+        if (cornerChamfer > 0) {
+          const chipMod = 0.68 + 0.32 * Math.sin(by * 19.3 + bx * 13.7 - bz * 11.1);
+          const inset = cornerChamfer * cornerChamfer * 0.020 * chipMod * vMask;
+          bx -= Math.sign(bx) * inset;
+          bz -= Math.sign(bz) * inset;
+        }
         bPos.setXYZ(
           i,
           Math.max(-0.39, Math.min(0.39, bx)),
@@ -573,16 +581,25 @@ export function buildKeyroomGeometry(
       const pz = pPos.getZ(i);
       const ny = pNorm ? pNorm.getY(i) : 0;
       const nx = pNorm ? pNorm.getX(i) : 0;
-      const baseDark = Math.min(1, py / 0.42);
+      const baseDark = Math.min(1, py / 0.56);
+      // Deep floor-contact AO band grounding the monolith base onto the flagstones
+      const footAO = Math.min(
+        0.78,
+        Math.pow(Math.max(0, 1 - py / 0.42), 1.45) * 0.56 + Math.pow(Math.max(0, 1 - py / 0.18), 1.8) * 0.28,
+      );
       const ax = Math.abs(px) / 0.39;
       const az = Math.abs(pz) / 0.39;
       const topFace = Math.max(0, Math.min(1, (ny - 0.45) / 0.45));
       const sideMask = (1 - topFace) * Math.max(0, Math.min(1, (0.94 - py) / 0.10)) * Math.max(0, Math.min(1, (py - 0.04) / 0.08));
-      // Deeper weathered corner bevel shadowing along the monolith's four vertical arrises
+      // Subtle carved corner bevel wear: pale abraded limestone arris highlight framed by a shallow recessed bevel groove
       const cornerSum = ax + az;
-      const edgeProx = Math.max(0, (cornerSum - 1.48) / 0.52);
-      const cornerShadow = edgeProx * (0.14 + 0.18 * sideMask);
-      // Subtle vertical chisel-flute crevice shading under grazing torchlight
+      const bevelProx = Math.max(0, (cornerSum - 1.58) / 0.42);
+      const bevelChip = 0.62 + 0.38 * Math.sin(py * 17.3 + px * 11.1 - pz * 9.7);
+      const cornerBevelWear = Math.pow(bevelProx, 1.15) * bevelChip * 0.26 * sideMask;
+      const innerBevelGroove = Math.exp(-Math.pow((cornerSum - 1.48) / 0.14, 2)) * 0.24 * sideMask;
+      const cornerShadow = innerBevelGroove;
+      // Subtle weathered sandstone bedding strata & vertical chisel-flute crevice shading on vertical faces
+      const strata = sideMask * Math.sin(py * 21.0 + Math.sin(px * 6.8 + pz * 5.3) * 0.65) * 0.055;
       const fluteCoord = az > ax ? px : pz;
       const fluteWave = Math.sin(fluteCoord * 42.0 + Math.sin((py - 0.5) * 5.2) * 0.45);
       const fluteEdgeFade = Math.max(0, Math.min(1, (0.86 - Math.min(ax, az)) / 0.16));
@@ -602,13 +619,17 @@ export function buildKeyroomGeometry(
       const hNoise = Math.sin(px * 27.1 + py * 19.3 + pz * 31.7) * 43758.5453;
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.14;
       const shade = Math.max(
-        0.28,
-        Math.min(1.26, (0.50 + 0.50 * baseDark) * (1.0 - cornerShadow) - frontShade + rightFaceBoost + fluteShade + topLift + rimDust + grit),
+        0.10,
+        Math.min(
+          1.26,
+          ((0.38 + 0.62 * baseDark) * (1.0 - cornerShadow) - frontShade + rightFaceBoost + fluteShade + strata + cornerBevelWear + topLift + rimDust + grit)
+            * (1.0 - footAO),
+        ),
       );
-      // Keep top face pale dusty warm limestone (avoid rusty orange saturation); warm right vertical bevel slightly
-      pCol[i * 3] = shade * (1.0 + rightFaceBoost * 0.22 + topFace * 0.04 + rimDust * 0.08);
-      pCol[i * 3 + 1] = shade * (0.96 + rightFaceBoost * 0.10 + topFace * 0.06 + rimDust * 0.10);
-      pCol[i * 3 + 2] = shade * (0.90 - rightFaceBoost * 0.08 + topFace * 0.10 + rimDust * 0.14);
+      // Keep top face & worn corner arrises pale dusty warm limestone; warm right vertical bevel slightly
+      pCol[i * 3] = shade * (1.0 + rightFaceBoost * 0.22 + topFace * 0.04 + rimDust * 0.08 + cornerBevelWear * 0.14);
+      pCol[i * 3 + 1] = shade * (0.96 + rightFaceBoost * 0.10 + topFace * 0.06 + rimDust * 0.10 + cornerBevelWear * 0.16);
+      pCol[i * 3 + 2] = shade * (0.90 - rightFaceBoost * 0.08 + topFace * 0.10 + rimDust * 0.14 + cornerBevelWear * 0.22);
     }
     pedStoneGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
   }
