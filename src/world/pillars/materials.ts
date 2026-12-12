@@ -82,15 +82,15 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       vec2 p1 = xz - vec2(1.22, -31.82);
       vec2 r1 = vec2(p1.x * 0.88 - p1.y * 0.47, p1.x * 0.47 + p1.y * 0.88);
       float d1 = length(r1 / vec2(0.82, 0.50)) + edgeWobble;
-      float pool1 = (1.0 - smoothstep(0.32, 1.05, d1)) * 0.95;
+      float pool1 = (1.0 - smoothstep(0.38, 1.02, d1)) * 0.98;
       // 2. Mid-aisle dappled mirror-bounce oval
       vec2 p2 = xz - vec2(0.58, -38.65);
       float d2 = length(p2 / vec2(0.88, 0.42)) + edgeWobble * 0.7;
-      float pool2 = (1.0 - smoothstep(0.28, 1.05, d2)) * 0.48;
+      float pool2 = (1.0 - smoothstep(0.30, 1.04, d2)) * 0.56;
       // 3. Far-aisle subtle bounce pool
       vec2 p3 = xz - vec2(0.95, -43.90);
       float d3 = length(p3 / vec2(0.65, 0.34)) + edgeWobble * 0.6;
-      float pool3 = (1.0 - smoothstep(0.25, 1.05, d3)) * 0.34;
+      float pool3 = (1.0 - smoothstep(0.28, 1.04, d3)) * 0.42;
       return clamp(pool1 + pool2 + pool3, 0.0, 1.0);
     }
   `;
@@ -111,7 +111,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
           #include <map_fragment>
           float cAo = pillarsFloorContactAo(vContactWorldPos.xz);
           float sPool = pillarsFloorSunPool(vContactWorldPos.xz) * uSunPoolIntensity * smoothstep(0.25, 0.85, cAo);
-          diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * vec3(0.76, 0.64, 0.44));
+          diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * vec3(1.18, 1.02, 0.74));
           `,
         );
     };
@@ -627,18 +627,18 @@ float pillarsWallSootPlume(vec3 wp) {
     tongues: 5.2,
   });
 
-  // Light in dusty air: airy feathered upper rim near ceiling oculus, natural falloff along length, subtle god-ray striations
+  // Light in dusty air: luminous sunlit shaft pouring from ceiling oculus to near-right mirror, god-ray striations
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
-    color: 0xffe6b2,
-    opacity: 0.38,
-    rimPower: 3.35,
+    color: 0xffefc8,
+    opacity: 0.56,
+    rimPower: 2.55,
     fadeLowY: -3.2,
     fadeHighY: 5.3,
-    lowLevel: 0.46,
-    lengthFalloff: 0.20,
-    endFeather: 0.14,
-    streakStrength: 0.26,
+    lowLevel: 0.56,
+    lengthFalloff: 0.16,
+    endFeather: 0.035,
+    streakStrength: 0.32,
   });
 
   const mirrorBeam = createShaftMaterial({

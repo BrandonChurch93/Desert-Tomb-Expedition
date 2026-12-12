@@ -261,7 +261,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
     if (isMirrorBeam) {
       outerRim = mix(outerRim * outerRim, outerRim, nearTight);
     }
-    float coreGain = isMirrorBeam ? 0.44 : 0.42;
+    float coreGain = isMirrorBeam ? 0.44 : 0.62;
     float coreRim = outerRim * outerRim * coreGain;
     float rim = (outerRim + coreRim) * smoothstep(0.0, isMirrorBeam ? 0.68 : 0.54, ndv);
     // Tight warm bloom flare at the beam endpoints where horizontal rays strike each mirror face
@@ -278,9 +278,10 @@ const SHAFT_FRAGMENT = /* glsl */ `
     // Delicate reverse-view attenuation: keep descending sunbeam airy and fade out close behind-shoulder mirror beams
     float revProximity = smoothstep(7.0, 17.5, vCamDistSq);
     float revSide = smoothstep(-0.5, 0.5, cameraPosition.z - vWorld.z);
+    float sunNearFade = mix(0.28, 1.0, smoothstep(5.0, 26.0, vCamDistSq));
     float backAtten = isMirrorBeam
       ? mix(revProximity * revProximity, mix(0.48, 1.0, nearTight), revSide)
-      : mix(0.56, 1.0, smoothstep(-1.5, 1.5, cameraPosition.z - vWorld.z));
+      : mix(0.34, 1.0, smoothstep(-1.5, 1.5, cameraPosition.z - vWorld.z)) * sunNearFade;
     // Slow dust drifting through the light plus subtle god-ray striations along the shaft
     float dust = 0.76 + 0.46 * vnoise2(vec2((vWorld.x + vWorld.z) * 1.15 + uTime * 0.025, vWorld.y * 0.85 - uTime * 0.045));
     // Delicate sunlit dust sparkle suspended inside the horizontal mirror beams (zero sqrt)
