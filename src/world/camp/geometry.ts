@@ -1215,22 +1215,28 @@ export function buildCanyonCliffsGeometry(
       const vx = rp.getX(i);
       const vy = rp.getY(i);
       const vz = rp.getZ(i);
-      const yScale = (t.ry / t.rx) * (vy > 0 ? 0.84 : 0.48);
-      // Stratified desert sandstone cleavage + wind-worn bevels (evaluated from 3D xyz so UV seam stays watertight)
+      const yScale = (t.ry / t.rx) * (vy > 0 ? 0.86 : 0.48);
+      // Stepped sedimentary canyon-sandstone bedding ledges & angular fracture facets (watertight 3D xyz evaluation)
+      const bedStep = Math.sin(vy * 7.8 + vx * 1.4 + phase) * 0.11;
+      const fracture = Math.abs(Math.sin(vx * 2.4 - vz * 2.1 + phase)) * 0.14;
       const crag =
-        0.82 +
+        0.76 +
         Math.sin(vx * 2.2 + vz * 1.7 + phase) * 0.18 +
-        Math.cos(vy * 5.2 + vx * 1.3 - phase) * 0.10;
-      const flatTop = vy > t.rx * 0.42 ? 0.86 : 1.0;
+        bedStep +
+        fracture;
+      const flatTop = vy > t.rx * 0.40 ? 0.82 : 1.0;
       rp.setXYZ(i, vx * crag, vy * yScale * flatTop, vz * crag * t.rzScale);
-      // Weathered terracotta-umber sandstone grounded into cliff-foot shadow with warm wind-blown sand-dusted lower skirt
+      // Stratified red-ochre / desert-varnish cliff-foot sandstone with grounded sand-seam AO & sunlit upper ledge bevels
       const hFrac = Math.max(0, Math.min(1, (vy / Math.max(0.2, t.rx) + 0.55) / 1.15));
-      const strataVar = 0.88 + 0.22 * Math.sin(vy * 5.8 + vx * 1.9 + phase);
-      const lit = (0.40 + hFrac * 0.42) * strataVar;
-      const skirtDust = (1 - smoothstep(0.08, 0.50, hFrac)) * 0.42;
-      tCols[i * 3] = 0.86 * lit * (1 - skirtDust) + 1.06 * skirtDust;
-      tCols[i * 3 + 1] = 0.68 * lit * (1 - skirtDust) + 0.88 * skirtDust;
-      tCols[i * 3 + 2] = 0.55 * lit * (1 - skirtDust) + 0.62 * skirtDust;
+      const strataBand = Math.sin(vy * 8.4 + vx * 1.6 + phase);
+      const fissureDark = smoothstep(-0.20, -0.82, strataBand) * 0.36;
+      const ledgeLight = smoothstep(0.30, 0.88, strataBand) * 0.22;
+      const seamAo = 0.68 + 0.32 * smoothstep(0.0, 0.22, hFrac);
+      const lit = (0.34 + hFrac * 0.50 + ledgeLight) * (1 - fissureDark) * seamAo;
+      const skirtDust = Math.exp(-Math.pow((hFrac - 0.18) / 0.16, 2)) * 0.36;
+      tCols[i * 3] = Math.min(1.24, (0.94 * lit) * (1 - skirtDust) + 1.08 * skirtDust);
+      tCols[i * 3 + 1] = Math.min(1.06, (0.66 * lit) * (1 - skirtDust) + 0.88 * skirtDust);
+      tCols[i * 3 + 2] = Math.min(0.84, (0.48 * lit) * (1 - skirtDust) + 0.60 * skirtDust);
     }
     slab.setAttribute('color', new THREE.BufferAttribute(tCols, 3));
     slab.computeVertexNormals();
