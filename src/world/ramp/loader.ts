@@ -260,10 +260,10 @@ function createRampDayShafts(): {
   const data = new Uint8Array(nw * nh * 4);
   for (let y = 0; y < nh; y++) {
     const vf = y / (nh - 1);
-    // Warm vertical shift: luminous ivory-gold near the skylight (vf=0) -> soft dusty gold near floor (vf=1)
+    // Warm desert-daylight ivory-gold near the skylight (vf=0) -> soft sunlit sandstone dust near floor (vf=1)
     const rTint = 1.0;
-    const gTint = 0.96 - 0.08 * vf;
-    const bTint = 0.86 - 0.20 * vf;
+    const gTint = 0.96 - 0.05 * vf;
+    const bTint = 0.86 - 0.12 * vf;
     for (let x = 0; x < nw; x++) {
       const uf = x / (nw - 1);
       const p = rampShaftProfile(uf, vf);
@@ -311,7 +311,7 @@ function createRampDayShafts(): {
   geometry.setIndex(indices);
   const material = new THREE.MeshBasicMaterial({
     map: texture,
-    color: RAMP_DAY_SHAFT.color,
+    color: 0xffe0a8,
     transparent: true,
     opacity: RAMP_DAY_SHAFT.opacity,
     blending: THREE.AdditiveBlending,
@@ -364,12 +364,12 @@ function createRampDayShafts(): {
   {
     const n = skyGeo.attributes.position.count;
     const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xffe4ad);
+    const c = new THREE.Color(0xfff0d2);
     for (let i = 0; i < n; i++) {
       rgba[i * 4] = c.r;
       rgba[i * 4 + 1] = c.g;
       rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.28;
+      rgba[i * 4 + 3] = 0.30;
     }
     skyGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   }
@@ -382,7 +382,7 @@ function createRampDayShafts(): {
   {
     const n = wallBreachGeo.attributes.position.count;
     const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xffdfa4);
+    const c = new THREE.Color(0xffecd0);
     for (let i = 0; i < n; i++) {
       rgba[i * 4] = c.r;
       rgba[i * 4 + 1] = c.g;
@@ -399,7 +399,7 @@ function createRampDayShafts(): {
   {
     const n = fpGeo.attributes.position.count;
     const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xffdfa0);
+    const c = new THREE.Color(0xffeed2);
     for (let i = 0; i < n; i++) {
       rgba[i * 4] = c.r;
       rgba[i * 4 + 1] = c.g;
