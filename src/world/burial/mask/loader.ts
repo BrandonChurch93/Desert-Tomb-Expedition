@@ -109,19 +109,19 @@ export function createBurialMaskMaterial(maps: BurialMaskMaps): THREE.MeshStanda
     emissive: new THREE.Color(0, 0, 0),
     emissiveIntensity: 0,
   });
-  // Refine antique burnished-gold contrast and semiprecious lapis/turquoise/carnelian inlay saturation & polish (S11)
+  // Refine antique burnished champagne-gold and muted, dusty ancient lapis/turquoise/carnelian inlays (S11)
   mat.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <metalnessmap_fragment>',
       `#include <metalnessmap_fragment>
       float _mInlay = 1.0 - smoothstep( 0.35, 0.65, metalnessFactor );
       float _mLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
-      vec3 _mSat = max( mix( vec3( _mLuma ), diffuseColor.rgb, 1.55 ), vec3( 0.0 ) );
+      vec3 _mMuted = max( mix( vec3( _mLuma ), diffuseColor.rgb, 0.76 ), vec3( 0.0 ) );
       float _mBlue = smoothstep( 0.008, 0.06, diffuseColor.b - diffuseColor.r );
-      vec3 _mGem = _mSat * mix( vec3( 0.84, 0.82, 0.80 ), vec3( 0.52, 0.58, 0.86 ), _mBlue );
-      vec3 _mGold = diffuseColor.rgb * vec3( 0.90, 0.82, 0.70 );
+      vec3 _mGem = _mMuted * mix( vec3( 0.76, 0.75, 0.72 ), vec3( 0.58, 0.60, 0.76 ), _mBlue );
+      vec3 _mGold = _mMuted * vec3( 0.96, 0.91, 0.78 );
       diffuseColor.rgb = mix( _mGold, _mGem, _mInlay );
-      roughnessFactor = clamp( roughnessFactor * mix( 0.64, 0.58, _mInlay ), 0.14, 0.92 );`,
+      roughnessFactor = clamp( roughnessFactor * mix( 0.72, 0.92, _mInlay ), 0.18, 0.94 );`,
     );
   };
   mat.customProgramCacheKey = () => 'burial.mask.inlayPolish';
