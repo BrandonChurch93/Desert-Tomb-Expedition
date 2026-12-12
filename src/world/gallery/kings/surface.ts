@@ -120,7 +120,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 24: warm rose-coppery antique gold patina for mid-row warm-vs-cool colonnade differentiation
   // quality3 trial 58: tone electric-cobalt zigzag stripe toward aged dusty mineral lapis matching King 1
   // quality3 trial 76: deepen hammered antique gold contrast & curb lemon-orange wash behind Bay 2 torch while keeping exposure 0.36 and aged lapis zigzag
-  left_2: { exposure: 0.36, enamelSaturation: 1.48, enamelGain: 1.15, enamelRoughnessCap: 0.42, contrast: 1.82, blueLift: 1, blueTint: [1.35, 1.55, 2.05], saturation: 1.28, metalTint: [1.08, 0.94, 0.80] },
+  // quality3 trial 97: harmonize King 6's warm amber-copper cast beside Bay 2 torch with Bay 1/Bay 3 satin antique yellow-gold while keeping exposure 0.36 and aged lapis zigzag
+  left_2: { exposure: 0.36, enamelSaturation: 1.48, enamelGain: 1.15, enamelRoughnessCap: 0.42, contrast: 1.84, blueLift: 1, blueTint: [1.35, 1.55, 2.05], saturation: 1.16, metalTint: [1.02, 0.98, 0.89] },
   // quality3 trial 1: pull King 3 down from pale butter-yellow to hammered burnished gold with deeper shadow contrast
   // quality3 trial 57: remove greenish-chartreuse cast on arms/shoulders/feet by warming metalTint to antique burnished gold
   // quality3 trial 74: pull bright lemon-yellow shoulder/arm specular hotspot under Bay 4 reverse torch into sculpted antique hammered gold while preserving vivid emerald-gold lattice
