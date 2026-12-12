@@ -242,12 +242,14 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             Math.min(1, Math.max(0, nx) * 0.74 + Math.max(0, ny) * 0.52 + Math.abs(nz) * 0.34),
           );
           // Verdigris settles in the recessed web/spokes & inner rim; outer teeth & raised hub rub back to warm antique bronze
-          const verdMask = (1 - toothBand * 0.78) * (0.28 + 0.72 * patinaWave) * (0.35 + 0.65 * rimBand + 0.25 * (1 - radial));
-          const bronzeLift = Math.min(1.85, (toothBand * 1.48 + hubRing * 1.05 + topBand * 0.34) * (0.42 + 0.58 * rimFacing));
-          const baseShade = 0.52 + 0.64 * rimFacing + 0.24 * topBand;
-          colors[i * 3] = baseShade * (0.76 - verdMask * 0.28) + bronzeLift * 0.96;
-          colors[i * 3 + 1] = baseShade * (0.68 + verdMask * 0.38) + bronzeLift * 0.76;
-          colors[i * 3 + 2] = baseShade * (0.48 + verdMask * 0.44) + bronzeLift * 0.36;
+          const toothTip = Math.max(0, Math.min(1, (radial - 0.78) / 0.22));
+          const webRecess = Math.max(0, 1 - Math.abs(radial - 0.44) / 0.22) * 0.22;
+          const verdMask = (1 - toothBand * 0.84) * (0.28 + 0.72 * patinaWave) * (0.35 + 0.65 * rimBand + 0.25 * (1 - radial));
+          const bronzeLift = Math.min(2.15, (toothBand * 1.56 + toothTip * 0.68 + hubRing * 1.18 + topBand * 0.34) * (0.44 + 0.56 * rimFacing));
+          const baseShade = (0.52 + 0.64 * rimFacing + 0.24 * topBand) * (1 - webRecess);
+          colors[i * 3] = baseShade * (0.76 - verdMask * 0.28) + bronzeLift * 1.02;
+          colors[i * 3 + 1] = baseShade * (0.68 + verdMask * 0.38) + bronzeLift * 0.78;
+          colors[i * 3 + 2] = baseShade * (0.48 + verdMask * 0.44) + bronzeLift * 0.34;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
