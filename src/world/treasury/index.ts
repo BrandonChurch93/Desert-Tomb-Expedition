@@ -478,6 +478,15 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               isNonMetal = step(metalnessFactor, 0.22) * step(0.55, roughnessFactor);
               if (isNonMetal > 0.5) {
                 outgoingLight = mix(outgoingLight, vec3(luma, luma * 0.95, luma * 0.89), (1.0 - onOuterWall) * 0.38);
+                if (vTMasks.w > 0.02 && vTExtra.z < 10.65) {
+                  // Re-Judge 160 Gap 3: worn lid-crest patina, plank-to-plank tonal variation, and darker crevice AO along iron strap seams
+                  float _lidC = clamp((vTMasks.w - 0.32) * 4.4, 0.0, 1.0);
+                  float _strapCrevice = clamp((metalnessFactor - 0.018) * 8.5, 0.0, 1.0);
+                  float _plankTone = 0.86 + 0.24 * fract(floor(vTMasks.w * 26.0 + vTExtra.z * 3.1) * 0.3717 + floor(vTExtra.w * 1.08) * 0.23);
+                  float _lipSeam = 1.0 - 0.28 * (1.0 - clamp(abs(vTMasks.w - 0.355) * 28.0, 0.0, 1.0));
+                  float _edgePatina = _lidC * (0.45 + 0.55 * abs(fract(vTExtra.w * 2.3 + vTExtra.z * 3.7) * 2.0 - 1.0));
+                  outgoingLight *= mix(1.0, _plankTone, 0.42 + 0.36 * _lidC) * _lipSeam * (1.0 - 0.42 * _strapCrevice) * mix(vec3(1.0), vec3(0.94, 0.87, 0.78), _edgePatina * 0.38);
+                }
                 if (vTMasks.w > -0.1 && vTMasks.w < 0.005) {
                   float _fAO = 0.0;
                   float _jarSand = 0.0;
@@ -603,7 +612,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v39-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v40-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
