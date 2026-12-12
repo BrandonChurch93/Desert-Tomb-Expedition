@@ -998,13 +998,12 @@ export function buildBridgeGeometry(
   // 14b. Crumbly cracked-stone foreground entry brink slabs (z ~ -56.0 to -54.45) matching S06's weathered entry flagstones
   {
     const parts: GeometryPart[] = [];
-    // 5 uneven weathered flagstones spanning the foreground entry ledge with chipped, jagged chasm-brink front edges
+    // 4 wide, closely fitted weathered flagstones spanning the foreground entry ledge with tight natural joints & chipped chasm brink (S06)
     const slabDefs: ReadonlyArray<{ x: number; w: number; d: number; zOff: number; yOff: number; tilt: number; seed: number }> = [
-      { x: -1.86, w: 0.94, d: 1.44, zOff: 0.03, yOff: 0.008, tilt: 0.012, seed: 11 },
-      { x: -0.92, w: 0.88, d: 1.48, zOff: -0.02, yOff: 0.003, tilt: -0.008, seed: 23 },
-      { x: 0.01, w: 0.92, d: 1.42, zOff: 0.04, yOff: 0.006, tilt: 0.006, seed: 37 },
-      { x: 0.95, w: 0.90, d: 1.47, zOff: -0.03, yOff: 0.002, tilt: -0.010, seed: 53 },
-      { x: 1.88, w: 0.92, d: 1.43, zOff: 0.02, yOff: 0.009, tilt: 0.014, seed: 71 },
+      { x: -1.82, w: 1.21, d: 1.46, zOff: 0.02, yOff: 0.006, tilt: 0.008, seed: 11 },
+      { x: -0.60, w: 1.19, d: 1.48, zOff: -0.02, yOff: 0.002, tilt: -0.006, seed: 23 },
+      { x: 0.60, w: 1.19, d: 1.44, zOff: 0.03, yOff: 0.005, tilt: 0.005, seed: 37 },
+      { x: 1.82, w: 1.21, d: 1.47, zOff: -0.02, yOff: 0.007, tilt: -0.009, seed: 53 },
     ];
     for (const s of slabDefs) {
       const box = new THREE.BoxGeometry(s.w, 0.14, s.d, 6, 1, 3);
@@ -1025,10 +1024,10 @@ export function buildBridgeGeometry(
             vy -= (0.018 + Math.abs(h1) * 0.028) * edgeFrac;
           }
         }
-        // Subtle weathered chip & joint bevel along side edges
+        // Subtle weathered chip & tight natural joint bevel along side edges
         if (Math.abs(vx) > halfW - 0.06) {
-          vx += Math.sign(vx) * (h2 * 0.016 - 0.012);
-          if (vy > 0.01) vy -= 0.012 + Math.abs(h2) * 0.012;
+          vx += Math.sign(vx) * (h2 * 0.009 - 0.005);
+          if (vy > 0.01) vy -= 0.009 + Math.abs(h2) * 0.009;
         }
         // Gentle surface undulation on top face
         if (vy > 0.01) {
