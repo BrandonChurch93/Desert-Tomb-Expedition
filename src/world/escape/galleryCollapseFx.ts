@@ -203,18 +203,92 @@ function buildMergedWallGlowGeometry(): THREE.BufferGeometry {
 }
 
 /**
- * Builds a single lightweight merged mesh of the 5 weathered sandstone foreground
- * ceiling slabs, 5 limestone pebbles, and 38 fine angular rubble grit chips
+ * Builds a single irregular fractured sandstone slab with jagged broken corners
+ * and rough cleaved edges so foreground collapse slabs never read as flat rectangular tiles.
+ */
+function buildFracturedSlabGeometry(slabIndex: number): THREE.BufferGeometry {
+  const geo = new THREE.BoxGeometry(1, 1, 1, 4, 2, 4);
+  const pos = geo.getAttribute('position');
+  const uv = geo.getAttribute('uv');
+  // Deterministic per-slab corner-break plane (cuts off 1-2 corners diagonally)
+  const breakAngles = [0.65, -0.78, 2.35, -2.15, 0.92];
+  const breakAng = breakAngles[slabIndex % breakAngles.length];
+  const bCos = Math.cos(breakAng);
+  const bSin = Math.sin(breakAng);
+  const breakAng2 = breakAng + 2.45;
+  const bCos2 = Math.cos(breakAng2);
+  const bSin2 = Math.sin(breakAng2);
+  const phase = slabIndex * 2.17 + 0.8;
+
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+
+    // Jagged diagonal fracture plane clipping one corner into a broken stone shard
+    const proj1 = x * bCos + z * bSin;
+    if (proj1 > 0.34) {
+      const pull = (proj1 - 0.34) * 0.62;
+      x -= bCos * pull;
+      z -= bSin * pull;
+    }
+    const proj2 = x * bCos2 + z * bSin2;
+    if (proj2 > 0.42) {
+      const pull2 = (proj2 - 0.42) * 0.48;
+      x -= bCos2 * pull2;
+      z -= bSin2 * pull2;
+    }
+
+    // Chipped rough perimeter and uneven cleaved stone top/bottom relief
+    const edgeFactor = Math.max(Math.abs(x), Math.abs(z)) * 2.0;
+    const chipX =
+      (Math.sin(z * 7.3 + y * 5.1 + phase) * 0.048 +
+        Math.cos(z * 14.1 - phase * 1.7) * 0.022) *
+      edgeFactor;
+    const chipZ =
+      (Math.cos(x * 6.9 + y * 4.7 + phase * 1.3) * 0.048 +
+        Math.sin(x * 13.7 + phase) * 0.022) *
+      edgeFactor;
+    const topRelief =
+      (Math.sin(x * 5.8 + z * 4.3 + phase) * 0.14 +
+        Math.cos(x * 11.4 - z * 9.2 + phase) * 0.065) *
+      (y > 0 ? 1.0 : 0.35);
+    // Slightly bevel/erode the upper outer lip so edges catch warm torchlight naturally
+    const rimBevel = y > 0 && edgeFactor > 0.82 ? -0.14 * (edgeFactor - 0.82) / 0.18 : 0;
+
+    pos.setXYZ(i, x + chipX, y + topRelief + rimBevel, z + chipZ);
+
+    // Unique UV offset/rotation per slab so no two slabs share the same texture pattern
+    if (uv) {
+      const u = uv.getX(i);
+      const v = uv.getY(i);
+      const rot = (slabIndex % 4) * (Math.PI * 0.5);
+      const cu = u - 0.5;
+      const cv = v - 0.5;
+      const ru = cu * Math.cos(rot) - cv * Math.sin(rot) + 0.5;
+      const rv = cu * Math.sin(rot) + cv * Math.cos(rot) + 0.5;
+      uv.setXY(i, (ru + slabIndex * 0.19) % 1.0, (rv + slabIndex * 0.27) % 1.0);
+    }
+  }
+  pos.needsUpdate = true;
+  if (uv) uv.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Builds a single lightweight merged mesh of the 5 fractured weathered sandstone
+ * foreground rubble slabs, 5 limestone pebbles, and 64 fine angular rubble grit chips
  * embedded in the Area 7 foreground sand strip (z = -103.5..-100.3) in ONE draw call.
  */
 function buildForegroundFlagstonesGeometry(): THREE.BufferGeometry {
   const specs: Array<[number, number, number, number, number, number, number, number, number]> = [
-    // 5 foreground cracked ceiling slabs half-buried in the sand strip
-    [-1.42, -2.742, -102.6, 1.16, 0.085, 0.88, 0.06, 0.24, -0.05],
-    [-0.08, -2.746, -102.5, 1.24, 0.080, 0.84, -0.05, -0.14, 0.04],
-    [1.48, -2.740, -102.5, 1.12, 0.085, 0.86, 0.05, 0.31, -0.06],
-    [-0.78, -2.744, -101.5, 1.06, 0.080, 0.80, -0.04, -0.26, 0.05],
-    [0.86, -2.743, -101.4, 1.02, 0.080, 0.82, 0.05, 0.18, -0.05],
+    // 5 fractured sandstone ceiling rubble slabs half-buried at natural collapse angles in the sand
+    [-1.44, -2.756, -102.62, 1.08, 0.155, 0.82, 0.11, 0.34, -0.09],
+    [-0.06, -2.762, -102.48, 1.18, 0.145, 0.78, -0.09, -0.22, 0.08],
+    [1.46, -2.754, -102.52, 1.04, 0.160, 0.80, 0.10, 0.42, -0.11],
+    [-0.78, -2.760, -101.48, 0.98, 0.140, 0.76, -0.08, -0.35, 0.09],
+    [0.86, -2.758, -101.38, 0.96, 0.145, 0.78, 0.09, 0.28, -0.10],
     // 5 small angular limestone rubble pebbles tucked into the foreground sand
     [-2.05, -2.705, -102.2, 0.24, 0.18, 0.20, 0.42, 0.85, -0.36],
     [-0.74, -2.710, -102.9, 0.20, 0.15, 0.18, -0.38, 1.25, 0.32],
@@ -280,7 +354,7 @@ function buildForegroundFlagstonesGeometry(): THREE.BufferGeometry {
     const [x, y, z, sx, sy, sz, rx, ry, rz] = specs[i];
     const baseGeo =
       i < 5
-        ? new THREE.BoxGeometry(1, 1, 1)
+        ? buildFracturedSlabGeometry(i)
         : i < 10
           ? new THREE.DodecahedronGeometry(0.55, 0)
           : new THREE.TetrahedronGeometry(0.65, 0);
@@ -324,7 +398,7 @@ function createFlagstoneTexture(): THREE.CanvasTexture | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  // Base dusty weathered sandstone with heavier limestone grain, pitting, and sand-veiled edges
+  // Rough-hewn weathered desert sandstone with organic mottling, limestone pitting, and sand-dusted grain
   const img = ctx.createImageData(size, size);
   const data = img.data;
   for (let y = 0; y < size; y++) {
@@ -332,26 +406,20 @@ function createFlagstoneTexture(): THREE.CanvasTexture | null {
       const nx = x / size;
       const ny = y / size;
       const wave =
-        Math.sin(x * 0.045 + y * 0.025) * 9.0 +
-        Math.cos(x * 0.02 - y * 0.055) * 7.5 +
-        Math.sin((x + y) * 0.095) * 5.0;
+        Math.sin(x * 0.045 + y * 0.025) * 11.0 +
+        Math.cos(x * 0.022 - y * 0.058) * 9.0 +
+        Math.sin((x - y) * 0.085) * 6.5;
       const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
       const noise = (hash - Math.floor(hash)) - 0.5;
-      const fine = noise * 22;
+      const fine = noise * 24;
       // Limestone pitting & fine dark mineral grit speckles
-      const pit = noise < -0.42 ? -28 : noise > 0.46 ? 14 : 0;
-      // Subtle darkening inside the carved inner recess bed (inset 15% from outer slab rim)
-      const inRecess = nx > 0.15 && nx < 0.85 && ny > 0.15 && ny < 0.85;
-      const recessShade = inRecess ? -11 : 2;
-      // Dusty sand-drift accumulation near outer slab rims
-      const edgeDist = Math.min(nx, 1 - nx, ny, 1 - ny);
-      const rimDust = Math.max(0, 1 - edgeDist / 0.16);
-      const grad = (0.5 - nx) * 6 + (0.5 - ny) * 6;
+      const pit = noise < -0.40 ? -32 : noise > 0.45 ? 15 : 0;
+      const grad = (0.5 - nx) * 5 + (0.5 - ny) * 5;
       const idx = (y * size + x) * 4;
-      const delta = wave + fine + pit + recessShade + grad;
-      const r = 186 + delta - rimDust * 14;
-      const g = 158 + delta * 0.86 - rimDust * 18;
-      const b = 120 + delta * 0.72 - rimDust * 22;
+      const delta = wave + fine + pit + grad;
+      const r = 174 + delta;
+      const g = 146 + delta * 0.86;
+      const b = 110 + delta * 0.72;
       data[idx] = Math.min(255, Math.max(0, Math.round(r)));
       data[idx + 1] = Math.min(255, Math.max(0, Math.round(g)));
       data[idx + 2] = Math.min(255, Math.max(0, Math.round(b)));
@@ -360,50 +428,9 @@ function createFlagstoneTexture(): THREE.CanvasTexture | null {
   }
   ctx.putImageData(img, 0, 0);
 
-  // Soft weathered slab perimeter occlusion (broken/dusty instead of crisp frame)
-  ctx.strokeStyle = 'rgba(58, 40, 22, 0.58)';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(3, 3, size - 6, size - 6);
-
-  // Inner carved rectangular recess with softened, dust-choked bevel relief
-  const inset = Math.round(size * 0.15);
-  const inner = size - inset * 2;
-
-  const topShadow = ctx.createLinearGradient(0, inset, 0, inset + 20);
-  topShadow.addColorStop(0, 'rgba(54, 38, 22, 0.48)');
-  topShadow.addColorStop(0.5, 'rgba(72, 52, 32, 0.22)');
-  topShadow.addColorStop(1, 'rgba(72, 52, 32, 0.0)');
-  ctx.fillStyle = topShadow;
-  ctx.fillRect(inset, inset, inner, 20);
-
-  const leftShadow = ctx.createLinearGradient(inset, 0, inset + 18, 0);
-  leftShadow.addColorStop(0, 'rgba(54, 38, 22, 0.44)');
-  leftShadow.addColorStop(0.5, 'rgba(72, 52, 32, 0.18)');
-  leftShadow.addColorStop(1, 'rgba(72, 52, 32, 0.0)');
-  ctx.fillStyle = leftShadow;
-  ctx.fillRect(inset, inset, 18, inner);
-
-  // Weathered inner step line (muted so tiles no longer look crisp/clean)
-  ctx.strokeStyle = 'rgba(52, 36, 20, 0.52)';
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(inset, inset + inner);
-  ctx.lineTo(inset, inset);
-  ctx.lineTo(inset + inner, inset);
-  ctx.stroke();
-
-  // Muted dusty bevel lip along bottom & right of carved recess
-  ctx.strokeStyle = 'rgba(226, 198, 156, 0.34)';
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.moveTo(inset + 2, inset + inner);
-  ctx.lineTo(inset + inner, inset + inner);
-  ctx.lineTo(inset + inner, inset + 2);
-  ctx.stroke();
-
-  // Weathered fracture seams
+  // Natural branching sandstone fracture lines (no artificial rectangular picture-frame borders)
   const drawChiseledSeam = (pts: ReadonlyArray<readonly [number, number]>, width: number, alpha: number): void => {
-    ctx.strokeStyle = `rgba(224, 196, 152, ${(alpha * 0.36).toFixed(2)})`;
+    ctx.strokeStyle = `rgba(218, 188, 144, ${(alpha * 0.30).toFixed(2)})`;
     ctx.lineWidth = width * 0.8;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -418,9 +445,9 @@ function createFlagstoneTexture(): THREE.CanvasTexture | null {
     ctx.stroke();
   };
 
-  drawChiseledSeam([[28, 22], [86, 78], [134, 122], [186, 174], [228, 214]], 2.6, 0.62);
-  drawChiseledSeam([[134, 122], [118, 166], [96, 208]], 1.7, 0.48);
-  drawChiseledSeam([[182, 38], [164, 72], [148, 94]], 1.5, 0.40);
+  drawChiseledSeam([[18, 42], [74, 88], [136, 118], [198, 168], [240, 212]], 2.1, 0.52);
+  drawChiseledSeam([[136, 118], [112, 168], [88, 224]], 1.5, 0.42);
+  drawChiseledSeam([[192, 26], [166, 68], [148, 98]], 1.3, 0.36);
 
   // Drifted warm sand-dust patches & fine rubble grit speckles over slab face and rims
   let s = 0x9b3e1741;
