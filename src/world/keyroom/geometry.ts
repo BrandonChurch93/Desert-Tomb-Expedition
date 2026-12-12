@@ -628,39 +628,39 @@ export function buildKeyroomGeometry(
       const fluteWave = Math.sin(fluteCoord * 32.0 + Math.sin((py - 0.5) * 4.8) * 0.55);
       const fluteEdgeFade = Math.max(0, Math.min(1, (0.88 - Math.min(ax, az)) / 0.18));
       const fluteShade = sideMask * fluteEdgeFade * fluteWave * 0.055;
-      // Right-to-left sculptural light gradient on vertical faces (left/front shadowed warm umber, right arris catching torchlight, S07)
+      // Right-to-left sculptural chiaroscuro on vertical faces (deeply shadowed front-left umber, warm torchlit right face & front-right arris, S07)
       const rightGrad = Math.max(0, Math.min(1, (px + 0.39) / 0.78));
-      const rightFaceBoost = (1 - topFace) * (Math.max(0, nx) * 0.24 + Math.pow(rightGrad, 2.0) * 0.16);
-      const frontShade = (1 - topFace) * (1 - rightGrad * 0.70) * 0.45;
-      // Dusty buff limestone top face: pale warm dusty sandstone framing the dark bronze key with a crisp under-key contact shadow (S07)
+      const rightFaceBoost = (1 - topFace) * (Math.max(0, nx) * 0.44 + Math.pow(rightGrad, 2.2) * 0.24);
+      const frontShade = (1 - topFace) * Math.pow(1 - rightGrad * 0.78, 1.15) * 0.56;
+      // Dusty buff limestone top face: pale warm dusty sandstone framing the verdigris bronze key with a bright right-side torch catch (S07)
       const rimBand = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.19) / 0.18));
-      const rightBias = 0.50 + 0.50 * rightGrad;
-      const topLift = topFace * (0.34 + rimBand * 0.18 * rightBias);
+      const rightBias = 0.38 + 0.62 * rightGrad;
+      const topLift = topFace * (0.34 + rimBand * 0.28 * rightBias + Math.pow(rightGrad, 1.8) * 0.14);
       // Soft contact AO directly beneath the resting bronze key on the pedestal top
       const keyDx = (px - 0.01) / 0.23;
       const keyDz = (pz - 0.005) / 0.072;
       const keyDist2 = keyDx * keyDx + keyDz * keyDz;
-      const keyContactAO = topFace * (py > 0.99 ? Math.exp(-keyDist2 * 1.65) * 0.36 : 0);
+      const keyContactAO = topFace * (py > 0.99 ? Math.exp(-keyDist2 * 1.65) * 0.38 : 0);
       // Patchy chalky limestone dust pockets & brighter spall chips gathered along the top rim
       const dustWave = 0.5 + 0.5 * Math.sin(px * 15.7 + pz * 19.3) * Math.cos(px * 11.2 - pz * 13.8);
       const isChip = py > 1.0015;
-      const rimDust = isChip ? 0.18 : topFace * rimBand * Math.max(0, dustWave - 0.34) * 0.20;
+      const rimDust = isChip ? 0.20 : topFace * rimBand * Math.max(0, dustWave - 0.34) * 0.22;
       const hNoise = Math.sin(px * 27.1 + py * 19.3 + pz * 31.7) * 43758.5453;
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.14;
       const shade = Math.max(
         0.10,
         Math.min(
-          1.32,
+          1.46,
           ((0.36 + 0.54 * baseDark) * (1.0 - cornerShadow) - frontShade - upperGrooveAO - lowerGrooveAO - crackAO + rightFaceBoost + fluteShade + strata + cornerBevelWear * 0.85 + topLift + rimDust + grit)
             * (1.0 - footAO)
             * (1.0 - keyContactAO),
         ),
       );
-      // Pale weathered desert buff-limestone matching S07 (neutral dusty tan sides, chalky buff top framing the dark bronze key)
+      // Pale weathered desert buff-limestone matching S07 (warm torchlit right face & chalky buff top framing the verdigris bronze key)
       const sideWarmth = 1 - topFace;
-      pCol[i * 3] = shade * (0.94 + sideWarmth * 0.04 + rightFaceBoost * 0.08 + rimDust * 0.05);
-      pCol[i * 3 + 1] = shade * (0.95 - sideWarmth * 0.01 + topFace * 0.06 + rightFaceBoost * 0.06 + rimDust * 0.06);
-      pCol[i * 3 + 2] = shade * (0.87 - sideWarmth * 0.06 - rightFaceBoost * 0.02 + topFace * 0.19 + rimDust * 0.09);
+      pCol[i * 3] = shade * (0.94 + sideWarmth * 0.04 + rightFaceBoost * 0.14 + rimDust * 0.05);
+      pCol[i * 3 + 1] = shade * (0.95 - sideWarmth * 0.01 + topFace * 0.06 + rightFaceBoost * 0.08 + rimDust * 0.06);
+      pCol[i * 3 + 2] = shade * (0.87 - sideWarmth * 0.06 - rightFaceBoost * 0.04 + topFace * 0.19 + rimDust * 0.09);
     }
     pedStoneGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
   }
