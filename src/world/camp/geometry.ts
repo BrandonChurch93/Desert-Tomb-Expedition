@@ -2933,9 +2933,9 @@ export function buildMapTableAndPropsGeometry(
     let ao = 1.0 - edgeWear * 0.14;
     // Contact shadow under the 2 smooth map-holding stones
     const dStone1 = Math.hypot(txL - -0.38, tzL - -0.16);
-    ao = Math.min(ao, 0.34 + 0.66 * smoothstep(0.038, 0.095, dStone1));
+    ao = Math.min(ao, 0.22 + 0.78 * smoothstep(0.032, 0.105, dStone1));
     const dStone2 = Math.hypot(txL - -0.14, tzL - -0.20);
-    ao = Math.min(ao, 0.36 + 0.64 * smoothstep(0.036, 0.092, dStone2));
+    ao = Math.min(ao, 0.24 + 0.76 * smoothstep(0.030, 0.102, dStone2));
     // Contact shadow where the open leather journal overlaps the front-left corner
     {
       const dx = txL - -0.46;
@@ -3124,13 +3124,16 @@ export function buildMapTableAndPropsGeometry(
         modY = vy * (0.86 + 0.14 * (1 - smoothstep(0.48, 0.95, ny)));
       }
       sp.setXYZ(i, vx * facet, modY * facet, vz * facet);
-      // Grounded base contact darkening + sun-bleached pale desert limestone/sandstone crown
-      const baseAO = 0.36 + 0.72 * smoothstep(-0.70, 0.52, ny);
-      const grain = 0.93 + 0.14 * Math.sin(nx * 5.6 - nz * 4.3 + ny * 3.1 + st.seed);
-      const dustRim = smoothstep(0.24, 0.88, ny) * 0.14;
-      sCols[i * 3] = Math.min(1.0, baseAO * grain * st.tone[0] + dustRim);
-      sCols[i * 3 + 1] = Math.min(1.0, baseAO * grain * st.tone[1] + dustRim * 0.94);
-      sCols[i * 3 + 2] = Math.min(1.0, baseAO * grain * st.tone[2] + dustRim * 0.84);
+      // Grounded base contact darkening + layered sedimentary limestone/sandstone banding + warm sunlit desert crown
+      const baseAO = 0.22 + 0.84 * smoothstep(-0.68, 0.48, ny);
+      const strataBand = 0.86 + 0.24 * (Math.sin(ny * 10.5 + nx * 3.8 + st.seed) * 0.5 + 0.5);
+      const grain = 0.90 + 0.18 * Math.sin(nx * 6.4 - nz * 4.8 + ny * 3.4 + st.seed);
+      const sunFace = smoothstep(-0.15, 0.75, nx * 0.55 + ny * 0.85) * 0.16;
+      const dustRim = smoothstep(0.28, 0.90, ny) * 0.12;
+      const shade = baseAO * strataBand * grain;
+      sCols[i * 3] = Math.min(1.0, shade * st.tone[0] + dustRim + sunFace * 0.95);
+      sCols[i * 3 + 1] = Math.min(1.0, shade * st.tone[1] + dustRim * 0.92 + sunFace * 0.74);
+      sCols[i * 3 + 2] = Math.min(1.0, shade * st.tone[2] + dustRim * 0.80 + sunFace * 0.48);
     }
     stoneGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
     stoneGeo.computeVertexNormals();
