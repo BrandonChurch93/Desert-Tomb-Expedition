@@ -527,8 +527,8 @@ ${outerVertexBody}
       );
 
     const canyonOnlyGlsl = `  // Outer slot canyon (z >= 6.4): macro directional/bounce lighting hoisted to vertex shader via vRockShadeA/B
-  float lipCatch = clamp(shelfLip * vRockShadeA.w + max(0.0, bumpSlope) * 0.44, 0.0, 1.0);
-  vec3 finalRockShade = vRockShadeA.rgb + vRockShadeB.rgb * (0.26 + lipCatch * 0.86);
+  float lipCatch = clamp(shelfLip * vRockShadeA.w + max(0.0, bumpSlope) * 0.50 + max(0.0, microGrain) * 0.16, 0.0, 1.0);
+  vec3 finalRockShade = vRockShadeA.rgb + vRockShadeB.rgb * (0.26 + lipCatch * 0.88);
   gl_FragColor.rgb = gl_FragColor.rgb * strataHue * finalRockShade * detailMod;`;
 
     const outerContrastGlsl = isOuterCanyon
@@ -551,7 +551,7 @@ ${outerVertexBody}
   float rimAngle = clamp(courtFace * 0.78 + max(0.0, nrm.y) * 0.24 + inwardFace * 0.22, 0.0, 1.0);
   float mouthRim = clamp((9.5 - wz) * 0.196078, 0.0, 1.0) * clamp(courtFace * 0.88 + 0.18, 0.0, 1.0);
   float rimLight = clamp(courtProx * (0.14 + rimAngle * 0.68) + mouthRim * 0.30 + exitGlow * (0.24 + exitFace * 0.68 + max(0.0, nrm.y) * 0.16), 0.0, 1.0);
-  float lipCatch = clamp(shelfLip * (0.44 + courtProx * 0.52 + skyFill * 0.28 + exitGlow * 0.58) + max(0.0, bumpSlope) * 0.44, 0.0, 1.0);
+  float lipCatch = clamp(shelfLip * (0.44 + courtProx * 0.52 + skyFill * 0.28 + exitGlow * 0.58) + max(0.0, bumpSlope) * 0.50 + max(0.0, microGrain) * 0.16, 0.0, 1.0);
   vec3 shadowTone = vec3(0.228, 0.156, 0.118) + vec3(0.105, 0.072, 0.052) * skyFill + vec3(0.068, 0.044, 0.028) * inwardFace * (1.0 - skyFill * 0.45) + vec3(0.085, 0.052, 0.030) * exitGlow * (0.45 + exitFace * 0.55);
   vec3 bounceTone = mix(vec3(0.50, 0.35, 0.25), vec3(0.74, 0.48, 0.28), exitGlow);
   vec3 rimHighlight = vec3(1.18, 0.85, 0.58) * (rimLight * rimLight + 0.175 + skyFill * 0.075) * (0.26 + lipCatch * 0.86);
@@ -628,14 +628,14 @@ ${nrmDeclGlsl}
                  + clamp((nLedge - 0.46) * 5.555556, 0.0, 1.0) * (1.0 - clamp((nLedge - 0.64) * 6.25, 0.0, 1.0)) * 0.50
                  + bedCrest * 0.36;
 
-  // Subtle horizontal sedimentary micro-laminae & fine sandstone spall grain (geological bite on near shadowed walls)
-  float microLam = frontRockFastSin(bedY * 24.0 + nBeds * 3.2 + rp.x * 1.4);
-  float microSpall = frontRockFastSin(rp.x * 19.0 + nGrit * 4.2) * frontRockFastSin(bedY * 29.0 - nLedge * 3.6);
-  float microGrain = microLam * 0.55 + microSpall * 0.45;
+  // Stratified horizontal sedimentary micro-laminae & fine sandstone spall grain (crisp geological bite across shadowed canyon walls)
+  float microLam = frontRockFastSin(bedY * 28.0 + nBeds * 3.4 + rp.x * 1.6);
+  float microSpall = frontRockFastSin(rp.x * 21.0 + nGrit * 4.4) * frontRockFastSin(bedY * 33.0 - nLedge * 3.8);
+  float microGrain = microLam * 0.60 + microSpall * 0.40;
 
-  float rockH = shelfA * 0.46 + shelfB * 0.34 + nGrit * 0.20 + microGrain * 0.085 - undercut * 0.30;
+  float rockH = shelfA * 0.44 + shelfB * 0.34 + nGrit * 0.22 + microGrain * 0.135 - undercut * 0.30;
   // Pure vertical strata derivative (dFdy only — removes grazing-angle dFdx vertical hatch lines on near canyon walls)
-  float bumpSlope = clamp(dFdy(rockH) * 24.0 * roughScale, -0.84, 0.94);
+  float bumpSlope = clamp(dFdy(rockH) * 26.0 * roughScale, -0.88, 1.04);
 
   vec3 umberBed = mix(vec3(0.36, 0.27, 0.25), vec3(0.46, 0.33, 0.26), macroCol);
   vec3 sandstoneBed = mix(vec3(0.72, 0.55, 0.43), vec3(0.84, 0.65, 0.48), macroCol);
@@ -644,10 +644,10 @@ ${nrmDeclGlsl}
   strataHue = mix(strataHue, ochreBed, shelfB * (0.40 + shelfA * 0.56));
 
   float creviceAO = 1.0 - min(0.70, undercut * 0.54);
-  float ledgeLight = clamp(${ledgeLightBaseGlsl} + bumpSlope * 0.86 + shelfLip * 0.48 * roughScale, 0.08, 1.65);
-  float gritPit = clamp((0.24 - nGrit) * 4.8, 0.0, 1.0) * (0.24 + bedSeam * 0.14);
-  float gritMod = (0.87 + (nGrit - 0.5) * 0.44 + microGrain * 0.13) * (1.0 - gritPit);
-  float detailMod = clamp((0.35 + ledgeLight * 0.70) * creviceAO * gritMod, 0.12, 1.80);
+  float ledgeLight = clamp(${ledgeLightBaseGlsl} + bumpSlope * 0.90 + shelfLip * 0.50 * roughScale, 0.10, 1.68);
+  float gritPit = clamp((0.26 - nGrit) * 4.8, 0.0, 1.0) * (0.30 + bedSeam * 0.16);
+  float gritMod = (0.86 + (nGrit - 0.5) * 0.56 + microGrain * 0.21) * (1.0 - gritPit);
+  float detailMod = clamp((0.35 + ledgeLight * 0.70) * creviceAO * gritMod, 0.145, 1.82);
 
 ${outerContrastGlsl}
 }
