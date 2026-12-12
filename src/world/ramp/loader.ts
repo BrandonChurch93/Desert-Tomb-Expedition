@@ -499,13 +499,13 @@ function createRampEntranceDaylightPortal(): {
       const u = x / (w - 1);
       const dx = (u - 0.5) * 2.0; // -1..1
 
-      // 1. Sunlit Egyptian desert sky: warm azure-cerulean zenith -> golden-apricot horizon haze (rolled off to preserve detail)
-      const skyT = Math.max(0, Math.min(1, (v - 0.34) / 0.66));
-      const skyCurve = Math.pow(skyT, 0.72);
-      const sunGlow = Math.exp(-((u - 0.6) ** 2 * 4.5 + (v - 0.66) ** 2 * 5.0));
-      let r = 216 * (1 - skyCurve) + 94 * skyCurve + 24 * sunGlow;
-      let g = 178 * (1 - skyCurve) + 146 * skyCurve + 20 * sunGlow;
-      let b = 122 * (1 - skyCurve) + 196 * skyCurve + 12 * sunGlow;
+      // 1. Sunlit Egyptian desert sky: luminous cerulean-azure zenith -> warm golden-apricot horizon haze
+      const skyT = Math.max(0, Math.min(1, (v - 0.34) / 0.60));
+      const skyCurve = Math.pow(skyT, 0.62);
+      const sunGlow = Math.exp(-((u - 0.6) ** 2 * 4.5 + (v - 0.64) ** 2 * 5.0));
+      let r = 224 * (1 - skyCurve) + 66 * skyCurve + 24 * sunGlow;
+      let g = 178 * (1 - skyCurve) + 128 * skyCurve + 18 * sunGlow;
+      let b = 118 * (1 - skyCurve) + 206 * skyCurve + 10 * sunGlow;
 
       // 2a. Far atmospheric desert ridge in warm aerial perspective behind the midground mesas
       const farRidgeHeight =
@@ -536,9 +536,9 @@ function createRampEntranceDaylightPortal(): {
         const sunFace = Math.max(0.84, Math.min(1.16, 1.0 - slope * 0.14)); // sun from upper right
         const strata = 0.89 + 0.11 * Math.sin(v * 115.0 + u * 5.5) + 0.04 * Math.cos(v * 230.0);
         const crestRim = Math.exp(-Math.max(0, mesaHeight - v) / 0.016) * 0.12;
-        const mr = Math.min(242, (176 * strata * sunFace) + 28 * crestRim);
-        const mg = Math.min(212, (128 * strata * sunFace) + 22 * crestRim);
-        const mb = Math.min(168, (80 * strata * sunFace) + 14 * crestRim);
+        const mr = Math.min(242, (186 * strata * sunFace) + 26 * crestRim);
+        const mg = Math.min(212, (126 * strata * sunFace) + 18 * crestRim);
+        const mb = Math.min(168, (72 * strata * sunFace) + 10 * crestRim);
         r = r * (1 - edge) + mr * edge;
         g = g * (1 - edge) + mg * edge;
         b = b * (1 - edge) + mb * edge;
