@@ -351,7 +351,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _sconceSpot = (1.0 - clamp((dot(_sd, _sd) - 0.04) * 0.58, 0.0, 1.0)) * _onW;
           float _doorSpill = _onW * (1.0 - clamp(abs(_twp.z + 39.75) * 0.52, 0.0, 1.0)) * (1.0 - clamp((_twp.y + 1.45) * 0.90, 0.0, 1.0));
           _depthFall *= (1.0 - 0.54 * _sconceSpot) * (1.0 + 0.14 * _doorSpill);
-          float _sconce = max((1.0 - clamp((dot(_sd, _sd) - 0.0784) * 0.494, 0.0, 1.0)) * (1.0 - clamp((_twp.x - 6.05) * 3.03, 0.0, 1.0)), _onW * 0.72);
+          float _sconce = max((1.0 - clamp((dot(_sd, _sd) - 0.0784) * 0.494, 0.0, 1.0)) * (1.0 - clamp((_twp.x - 6.18) * 2.60, 0.0, 1.0)), max(_onW * 0.88, (1.0 - clamp((_twp.x - 5.95) * 3.2, 0.0, 1.0)) * 0.78));
           // Lower-left sand/rubble mound mask covering full mound down to floor seam (elliptical footprint + raised y)
           vec2 _sd2 = (_twp.xz - vec2(6.95, -41.15)) / vec2(1.62, 1.38);
           float _sRad = 1.0 - clamp((dot(_sd2, _sd2) - 0.58) * 2.38, 0.0, 1.0);
@@ -471,7 +471,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               }
             }
             if (vTExtra.x > 0.001 && metalnessFactor <= 0.25) {
-              outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 5.0)) * vec3(0.98, 0.82, 0.62), vTExtra.x);
+              outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 3.4)) * vec3(1.05, 0.78, 0.48), vTExtra.x);
             }
             outgoingLight *= depthMul;
             if (heroMask > 0.001) {
