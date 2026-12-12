@@ -180,7 +180,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_torch_wood',
     map: atlas.torchWood.map,
     bumpMap: atlas.torchWood.bumpMap,
-    bumpScale: 0.035,
+    bumpScale: 0.042,
+    color: 0x948272,
   });
 
   const rubbleAndSand = new THREE.MeshLambertMaterial({
