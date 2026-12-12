@@ -14,6 +14,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ESCAPE_AREA_ID, ESCAPE_UNIT } from './spec';
 import { setEscapeSandGrowth } from './sandGrowth';
 import { shapeGalleryDrifts, finishGalleryDrifts } from './galleryDrifts';
+import { shapeDoorwayMasonry, finishDoorwayMasonry } from './doorwayMasonry';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 
 export type EscapeHeroAssetId =
@@ -308,6 +309,8 @@ export function applyEscapeHeroAsset(
       tagHero(targets.rubbleBlocksMesh);
       break;
     case 'doorway_masonry':
+      shapeDoorwayMasonry(loaded.geometry);
+      finishDoorwayMasonry(loaded.material);
       targets.doorwayHeapMesh.geometry = loaded.geometry;
       targets.doorwayHeapMesh.material = loaded.material;
       tagHero(targets.doorwayHeapMesh);
