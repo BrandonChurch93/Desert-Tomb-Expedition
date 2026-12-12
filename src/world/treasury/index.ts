@@ -409,7 +409,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               if (depthMul > 0.14) {
                 float _dFade = clamp((depthMul - 0.14) * 5.0, 0.0, 1.0);
                 _chisel = clamp((-dFdx(luma) * 2.35 - dFdy(luma) * 1.85) * 6.8, -0.46, 0.56) * _dFade;
-                float _wStreak = 0.94 + 0.12 * (0.5 + 0.5 * sin((vTExtra.z + vTExtra.w) * 24.0 + sin(vTMasks.w * 9.0)));
+                float _wStreak = 0.94 + 0.12 * abs(fract((vTExtra.z + vTExtra.w) * 3.82 + abs(fract(vTMasks.w * 1.43) * 2.0 - 1.0) * 0.16) * 2.0 - 1.0);
                 float _flatLift = mix(1.0, 1.38 * _wStreak, _dFade * clamp((0.088 - luma) * 18.0, 0.0, 1.0) * clamp((luma - 0.006) * 120.0, 0.0, 1.0) * (1.0 - clamp(abs(_chisel) * 5.2, 0.0, 1.0)) * (1.0 - isBlue) * onOuterWall);
                 outgoingLight = outgoingLight * (1.0 + _chisel * onOuterWall) * _flatLift + vec3(0.026, 0.018, 0.009) * max(_chisel, 0.0) * onOuterWall * (1.0 - isBlue);
               }
@@ -457,8 +457,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   float _bf = fract(vTExtra.w * 2.15);
                   float _bSeam = smoothstep(0.0, 0.075, _bf) * smoothstep(0.0, 0.075, 1.0 - _bf);
                   float _xSeam = smoothstep(0.0, 0.045, abs(fract(vTExtra.z * 0.78 + fract(_bIdx * 0.37) * 0.5) - 0.5));
-                  float _grain = 0.5 + 0.5 * sin(vTExtra.z * 9.5 + sin(vTExtra.w * 38.0 + _bIdx * 1.7));
-                  float _cSoot = (0.5 + 0.5 * sin(vTExtra.z * 6.8) * cos(vTExtra.w * 8.2)) * (1.0 - clamp((vTExtra.z - 5.55) * 0.95, 0.0, 1.0));
+                  float _grain = abs(fract(vTExtra.z * 1.51 + abs(fract(vTExtra.w * 6.05 + _bIdx * 0.27) * 2.0 - 1.0) * 0.16) * 2.0 - 1.0);
+                  float _cSoot = abs(fract(vTExtra.z * 1.08 + vTExtra.w * 1.30) * 2.0 - 1.0) * (1.0 - clamp((vTExtra.z - 5.55) * 0.95, 0.0, 1.0));
                   outgoingLight *= (0.78 + 0.34 * fract(_bIdx * 0.3717 + 0.19)) * (0.76 + 0.24 * _bSeam) * (0.84 + 0.16 * _xSeam) * (0.82 + 0.34 * _grain) * (1.0 - 0.34 * _cSoot);
                 }
                 // Crisp wind-scalloped desert sand ridges & vessel-base shadow pockets on lower-left mound (guarded: 0 cost away from mound)
@@ -471,8 +471,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   float _crest = mix(0.46 + 0.68 * (_wf / 0.72), 1.14 - 0.68 * ((_wf - 0.72) / 0.28), step(0.72, _wf));
                   float _vAO = 1.0 - 0.54 * max(max(max(1.0 - clamp(dot((sp - vec2(6.60, -40.95)) * 2.7, (sp - vec2(6.60, -40.95)) * 2.7), 0.0, 1.0), 1.0 - clamp(dot((sp - vec2(7.18, -41.70)) * 3.5, (sp - vec2(7.18, -41.70)) * 3.5), 0.0, 1.0)), max(1.0 - clamp(dot((sp - vec2(7.22, -41.05)) * 2.4, (sp - vec2(7.22, -41.05)) * 2.4), 0.0, 1.0), 1.0 - clamp(dot((sp - vec2(7.88, -41.72)) * 2.8, (sp - vec2(7.88, -41.72)) * 2.8), 0.0, 1.0))), 1.0 - clamp(dot((sp - vec2(7.82, -41.22)) * 3.0, (sp - vec2(7.82, -41.22)) * 3.0), 0.0, 1.0));
                   ${tier === 'rough'
-                    ? `float nFine = tVNoise(sp * 42.0 + vec2(nMacro * 1.4, -nMacro * 1.1));
-                  float ridgeShade = clamp(_crest * (0.82 + 0.34 * nFine) * (0.90 + 0.20 * tHash21(floor(sp * 170.0))), 0.32, 1.18) * _vAO;
+                    ? `float nFine = tHash21(floor(sp * 95.0));
+                  float ridgeShade = clamp(_crest * (0.82 + 0.34 * nFine), 0.32, 1.18) * _vAO;
                   vec3 dustySand = outgoingLight * vec3(0.80, 0.76, 0.70) * ridgeShade;`
                     : `float nFine = tVNoise(sp * 64.0);
                   float nGrit = tHash21(floor(sp * 240.0));
@@ -523,7 +523,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             if (vTMasks.w > 0.01 && onOuterWall < 0.5 && isNonMetal > 0.5) {
               float _pIdx = floor(vTMasks.w * 11.5);
               float _pTone = 0.82 + 0.28 * fract(_pIdx * 0.3717 + floor(vTExtra.z * 0.9) * 0.6183);
-              float _wAge = 0.88 + 0.12 * sin(vTExtra.w * 17.0 + _pIdx * 2.7);
+              float _wAge = 0.82 + 0.18 * abs(fract(vTExtra.w * 2.71 + _pIdx * 0.43) * 2.0 - 1.0);
               float _botAO = 0.72 + 0.28 * clamp(vTMasks.w * 11.0, 0.0, 1.0);
               outgoingLight *= _pTone * _wAge * _botAO * vec3(1.02, 0.94, 0.83);
             }
@@ -535,7 +535,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v6' : `treasury-depth-falloff-v29-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v6' : `treasury-depth-falloff-v30-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
