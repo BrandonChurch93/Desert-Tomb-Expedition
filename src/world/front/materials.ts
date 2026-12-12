@@ -176,33 +176,28 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.98, 0.86, 0.64), colDust * 0.72);
       stoneMod *= mix(1.0, clamp(colRelief, 0.24, 1.30), colMask);
     } else if (abs(wx) > 2.00) {
-      float pylonMask = smoothstep(2.00, 2.18, abs(wx));
+      float ax = abs(wx);
+      float pylonMask = clamp((ax - 2.00) * 5.555556, 0.0, 1.0);
       vec3 pn = vFrontWorldNormal;
       float pSide = wx >= 0.0 ? 1.7 : 0.0;
-      vec2 pp = vec2(wx * 1.10 + wz * 1.50 + pSide, wy * 3.4);
-      float nPylonBed = frontStoneNoise(pp);
-      float nPylonFine = frontStoneNoise(vec2(wx * 3.2 + wz * 2.6, wy * 9.5) + pSide * 2.3 + 4.1);
+      float nPylonBed = frontStoneNoise(vec2(wx * 1.10 + wz * 1.50 + pSide, wy * 3.4));
+      float nPylonFine = 0.5 + 0.5 * frontFastSin(wx * 9.6 + wz * 7.8 + wy * 28.5 + nPylonBed * 4.2 + pSide);
       // Natural weathered rock-cut sandstone cliff cheeks flanking the carved tomb niche (matching SR2 02):
-      // Crisp, tight near-horizontal sedimentary bedding planes, thin shadowed ledge undercuts & fine sandstone laminations
-      // (no stacked brick grid and no wide blobby camo bands).
+      // Crisp, tight near-horizontal sedimentary bedding planes, thin shadowed ledge undercuts & fine sandstone laminations.
       float strataWarp = (nPylonBed - 0.5) * 0.16 + frontFastSin(wx * 0.85 + wz * 0.65 + pSide) * 0.08;
       float bedCoord = wy * 1.85 + frontFastSin(wy * 0.95 + pSide) * 0.24 + strataWarp;
       float bedPhase = fract(bedCoord) - 0.5;
-      // Thin crisp horizontal bedding fracture + narrow sun-raked terrace lip right above each seam
-      float strataGroove = smoothstep(0.435, 0.496, abs(bedPhase)) * (0.34 + 0.18 * nPylonFine);
-      float strataLip = smoothstep(0.30, 0.47, -bedPhase) * (0.18 + 0.08 * nPylonBed);
-      // Subtle secondary micro-laminations running horizontally through the sandstone beds
-      float microLam = smoothstep(0.42, 0.495, abs(fract(wy * 5.6 + strataWarp * 1.8) - 0.5)) * 0.14 * nPylonFine;
-      // Occasional broken diagonal rock stress fissure (never a regular vertical mortar column)
-      float cleft = smoothstep(0.945, 0.994, abs(frontFastSin(wx * 1.25 + wz * 0.95 - wy * 0.58 + nPylonBed * 2.6 + pSide)))
-                  * smoothstep(0.42, 0.82, nPylonFine) * 0.30;
-      float bedCrack = smoothstep(0.18, 0.04, nPylonBed) * 0.16 + strataGroove + microLam + cleft;
-      // Crisp recessed portal-corner shadow carving the tomb niche out of the cliff face
-      float innerCornerAO = smoothstep(2.62, 2.02, abs(wx)) * smoothstep(1.22, 0.18, wz) * 0.44;
-      float outerWallAO = smoothstep(2.88, 3.60, abs(wx)) * 0.40;
+      float strataGroove = clamp((abs(bedPhase) - 0.435) * 16.393443, 0.0, 1.0) * (0.34 + 0.18 * nPylonFine);
+      float strataLip = clamp((-bedPhase - 0.30) * 5.882353, 0.0, 1.0) * (0.18 + 0.08 * nPylonBed);
+      float microLam = clamp((abs(fract(wy * 5.6 + strataWarp * 1.8) - 0.5) - 0.42) * 13.333333, 0.0, 1.0) * 0.14 * nPylonFine;
+      float cleft = clamp((abs(frontFastSin(wx * 1.25 + wz * 0.95 - wy * 0.58 + nPylonBed * 2.6 + pSide)) - 0.945) * 20.408163, 0.0, 1.0)
+                  * clamp((nPylonFine - 0.42) * 2.5, 0.0, 1.0) * 0.30;
+      float bedCrack = clamp((0.18 - nPylonBed) * 7.142857, 0.0, 1.0) * 0.16 + strataGroove + microLam + cleft;
+      float innerCornerAO = clamp((2.62 - ax) * 1.666667, 0.0, 1.0) * clamp((1.22 - wz) * 0.961538, 0.0, 1.0) * 0.44;
+      float outerWallAO = clamp((ax - 2.88) * 1.388889, 0.0, 1.0) * 0.40;
       float batterLit = clamp(pn.y * 0.46 - pn.x * 0.24 + pn.z * 0.28, -0.18, 0.85) * 0.22 + strataLip;
       float pylonRelief = max(0.30, 1.0 - bedCrack) * (1.0 - innerCornerAO) * (1.0 - outerWallAO)
-                        * (0.97 + (nPylonBed - 0.5) * 0.18 + (nPylonFine - 0.5) * 0.12 + grainA * 0.09 + batterLit);
+                        * (0.97 + (nPylonBed - 0.5) * 0.18 + (nPylonFine - 0.5) * 0.10 + grainA * 0.09 + batterLit);
       stoneMod *= mix(1.0, clamp(pylonRelief, 0.30, 1.26), pylonMask);
     } else if (wz < 0.72 && wy < 3.16 && abs(wx) > 0.54) {
       // Recessed tomb-niche back wall behind both guardian colossi:
@@ -263,24 +258,20 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
         // Raw, uncarved natural sandstone cliff bedrock above the carved cavetto cornice (y >= 4.35):
         // Irregular sun-bleached sedimentary overhangs, wavy horizontal bedding ledges, deep shadowed
         // undercuts & organic diagonal rock fractures — no regular ashlar masonry grid (matching SR2 02).
-        float upperCliffMask = smoothstep(4.28, 4.46, wy);
-        vec2 cpUpper = vec2(wx * 1.15 + 3.7, wy * 2.45);
-        float nCliffA = frontStoneNoise(cpUpper);
-        float nCliffB = frontStoneNoise(vec2(wx * 2.9 - nCliffA * 1.1, wy * 5.6 + nCliffA * 0.8) + 6.4);
+        float upperCliffMask = clamp((wy - 4.28) * 5.555556, 0.0, 1.0);
+        float nCliffA = frontStoneNoise(vec2(wx * 1.15 + 3.7, wy * 2.45));
+        float nCliffB = 0.5 + 0.5 * frontFastSin(wx * 8.4 + wy * 16.2 + nCliffA * 4.5 + 2.1);
         float geoWarp = (nCliffA - 0.5) * 0.55 + frontFastSin(wx * 0.95 + wy * 0.35) * 0.18;
         float strataY = wy * 1.48 + geoWarp + (nCliffB - 0.5) * 0.22;
         float strataWave = frontFastSin(strataY * 3.14159) * 0.62 + frontFastSin(strataY * 6.9 + nCliffA * 2.4) * 0.38;
-        // Overhanging horizontal sandstone ledges: dark shadowed undercut below, warm sunlit rim lip above
-        float ledgeUndercut = smoothstep(-0.18, -0.78, strataWave) * (0.40 + 0.22 * nCliffB);
-        float ledgeRimLit = smoothstep(0.28, 0.86, strataWave) * (0.20 + 0.14 * nCliffA);
-        // Organic craggy diagonal rock fractures (broken by noise so they never form brick columns)
-        float diagCrack = smoothstep(0.92, 0.992, abs(frontFastSin(wx * 1.65 - wy * 1.15 + nCliffA * 3.6)))
-                        * smoothstep(0.32, 0.78, nCliffB) * 0.44;
-        float crownRecess = smoothstep(4.72, 4.32, wy) * 0.42;
-        // Subtle sun-bleached warmth increasing higher up the exposed cliff face
-        float sunBleach = smoothstep(4.45, 6.40, wy) * 0.14;
+        float ledgeUndercut = clamp((-0.18 - strataWave) * 1.666667, 0.0, 1.0) * (0.40 + 0.22 * nCliffB);
+        float ledgeRimLit = clamp((strataWave - 0.28) * 1.724138, 0.0, 1.0) * (0.20 + 0.14 * nCliffA);
+        float diagCrack = clamp((abs(frontFastSin(wx * 1.65 - wy * 1.15 + nCliffA * 3.6)) - 0.92) * 13.888889, 0.0, 1.0)
+                        * clamp((nCliffB - 0.32) * 2.173913, 0.0, 1.0) * 0.44;
+        float crownRecess = clamp((4.72 - wy) * 2.5, 0.0, 1.0) * 0.42;
+        float sunBleach = clamp((wy - 4.45) * 0.512821, 0.0, 1.0) * 0.14;
         float cliffShade = max(0.26, 1.0 - ledgeUndercut - diagCrack - crownRecess)
-                         * (0.94 + (nCliffA - 0.5) * 0.22 + (nCliffB - 0.5) * 0.16 + ledgeRimLit + sunBleach + grainA * 0.10);
+                         * (0.94 + (nCliffA - 0.5) * 0.22 + (nCliffB - 0.5) * 0.14 + ledgeRimLit + sunBleach + grainA * 0.10);
         stoneMod *= mix(1.0, clamp(cliffShade, 0.26, 1.32), upperCliffMask);
       }
     }
@@ -441,51 +432,63 @@ export function applyCanyonRockDetail(
   isOuterCanyon: boolean,
 ): void {
   const prevCacheKey = mat.customProgramCacheKey?.bind(mat);
-  const tag = isOuterCanyon ? '_front_canyon_rock_v2' : '_front_cliff_rock_v2';
+  const tag = isOuterCanyon ? '_front_canyon_rock_v3' : '_front_cliff_rock_v3';
   mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}${tag}`;
   mat.onBeforeCompile = (shader) => {
+    const outerVertexDecls = isOuterCanyon
+      ? `varying vec4 vRockShadeA;
+varying vec4 vRockShadeB;`
+      : `varying vec3 vRockWorldNormal;`;
+    const outerVertexBody = isOuterCanyon
+      ? `  vec3 rn = normalize(mat3(modelMatrix) * normal);
+  float vCourtProx = clamp((13.5 - rwz) * 0.107527, 0.0, 1.0);
+  float vExitGlow = clamp((rwz - 7.0) * 0.238095, 0.0, 1.0) * (1.0 - clamp((rwz - 11.6) * 0.384615, 0.0, 1.0) * 0.72);
+  float vCourtFace = max(0.0, -rn.z);
+  float vExitFace = max(0.0, rn.z);
+  float vInwardFace = clamp(-rn.x * rSide * 0.55 + vCourtFace * 0.45, 0.0, 1.0);
+  float vSkyFill = clamp(max(0.0, rn.y) * 0.62 + clamp((rwy + 0.6) * 0.172414, 0.0, 1.0) * 0.38, 0.0, 1.0);
+  float vRimAngle = clamp(vCourtFace * 0.78 + max(0.0, rn.y) * 0.24 + vInwardFace * 0.22, 0.0, 1.0);
+  float vMouthRim = clamp((9.5 - rwz) * 0.196078, 0.0, 1.0) * clamp(vCourtFace * 0.88 + 0.18, 0.0, 1.0);
+  float vRimLight = clamp(vCourtProx * (0.14 + vRimAngle * 0.68) + vMouthRim * 0.30 + vExitGlow * (0.24 + vExitFace * 0.68 + max(0.0, rn.y) * 0.16), 0.0, 1.0);
+  float vLipGain = 0.44 + vCourtProx * 0.52 + vSkyFill * 0.28 + vExitGlow * 0.58;
+  vec3 vShadowTone = vec3(0.228, 0.156, 0.118) + vec3(0.105, 0.072, 0.052) * vSkyFill + vec3(0.068, 0.044, 0.028) * vInwardFace * (1.0 - vSkyFill * 0.45) + vec3(0.085, 0.052, 0.030) * vExitGlow * (0.45 + vExitFace * 0.55);
+  vec3 vBounceTone = mix(vec3(0.50, 0.35, 0.25), vec3(0.74, 0.48, 0.28), vExitGlow);
+  vec3 vBaseShade = mix(vShadowTone, vBounceTone, vRimLight);
+  vec3 vRimScale = vec3(1.18, 0.85, 0.58) * ((vRimLight * vRimLight + 0.175 + vSkyFill * 0.075) * 0.42);
+  vRockShadeA = vec4(vBaseShade, vLipGain);
+  vRockShadeB = vec4(vRimScale, 0.44 + rn.y * 0.40 - rn.z * 0.24);`
+      : `  vRockWorldNormal = normalize(mat3(modelMatrix) * normal);`;
+
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
 varying vec3 vRockWorldPos;
-varying vec3 vRockWorldNormal;
-varying vec4 vRockMacro;`,
+varying vec4 vRockMacro;
+${outerVertexDecls}`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
 vRockWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-vRockWorldNormal = normalize(mat3(modelMatrix) * normal);
 {
   float rwx = vRockWorldPos.x;
   float rwy = vRockWorldPos.y;
   float rwz = vRockWorldPos.z;
   float rSide = rwx >= 0.0 ? 1.0 : -1.0;
   float vMacroCol = 0.5 + 0.5 * sin(rwz * 0.37 + rwy * 0.29 + rwx * 0.19);
-  float vMacroRough = 0.5 + 0.5 * sin(rwz * 0.61 - rwy * 0.43 + rSide * 1.35);
+  float vRoughScale = mix(0.70, 1.22, 0.5 + 0.5 * sin(rwz * 0.61 - rwy * 0.43 + rSide * 1.35));
   float vBedY = rwy + sin(rwy * 0.73 + rwz * 0.21 + rSide * 0.8) * 0.26
               + sin(rwy * 1.61 - rwz * 0.14) * 0.11 + rwz * 0.032 * rSide;
   float vLedgeWarp = sin(vBedY * 1.37 + rSide) * 0.48;
-  vRockMacro = vec4(vMacroCol, vMacroRough, vBedY, vLedgeWarp);
+  vRockMacro = vec4(vMacroCol, vRoughScale, vBedY, vLedgeWarp);
+${outerVertexBody}
 }`,
       );
 
-    const canyonOnlyGlsl = `  // Outer slot canyon (z >= 6.4): midBlend === 1.0 identically, so skip courtShade entirely
-  float courtProx = clamp((13.5 - wz) * 0.107527, 0.0, 1.0);
-  float exitGlow = clamp((wz - 7.0) * 0.238095, 0.0, 1.0) * (1.0 - clamp((wz - 11.6) * 0.384615, 0.0, 1.0) * 0.72);
-  float courtFace = max(0.0, -nrm.z);
-  float exitFace = max(0.0, nrm.z);
-  float inwardFace = clamp(-nrm.x * sideSign * 0.55 + courtFace * 0.45, 0.0, 1.0);
-  float skyFill = clamp(max(0.0, nrm.y) * 0.62 + clamp((wy + 0.6) * 0.172414, 0.0, 1.0) * 0.38, 0.0, 1.0);
-  float rimAngle = clamp(courtFace * 0.78 + max(0.0, nrm.y) * 0.24 + inwardFace * 0.22, 0.0, 1.0);
-  float mouthRim = clamp((9.5 - wz) * 0.196078, 0.0, 1.0) * clamp(courtFace * 0.88 + 0.18, 0.0, 1.0);
-  float rimLight = clamp(courtProx * (0.14 + rimAngle * 0.68) + mouthRim * 0.30 + exitGlow * (0.24 + exitFace * 0.68 + max(0.0, nrm.y) * 0.16), 0.0, 1.0);
-  float lipCatch = clamp(shelfLip * (0.44 + courtProx * 0.52 + skyFill * 0.28 + exitGlow * 0.58) + max(0.0, bumpSlope) * 0.44, 0.0, 1.0);
-  vec3 shadowTone = vec3(0.228, 0.156, 0.118) + vec3(0.105, 0.072, 0.052) * skyFill + vec3(0.068, 0.044, 0.028) * inwardFace * (1.0 - skyFill * 0.45) + vec3(0.085, 0.052, 0.030) * exitGlow * (0.45 + exitFace * 0.55);
-  vec3 bounceTone = mix(vec3(0.50, 0.35, 0.25), vec3(0.74, 0.48, 0.28), exitGlow);
-  vec3 rimHighlight = vec3(1.18, 0.85, 0.58) * (rimLight * rimLight + 0.175 + skyFill * 0.075) * (0.26 + lipCatch * 0.86);
-  vec3 finalRockShade = mix(shadowTone, bounceTone, rimLight) + rimHighlight * 0.42;
+    const canyonOnlyGlsl = `  // Outer slot canyon (z >= 6.4): macro directional/bounce lighting hoisted to vertex shader via vRockShadeA/B
+  float lipCatch = clamp(shelfLip * vRockShadeA.w + max(0.0, bumpSlope) * 0.44, 0.0, 1.0);
+  vec3 finalRockShade = vRockShadeA.rgb + vRockShadeB.rgb * (0.26 + lipCatch * 0.86);
   gl_FragColor.rgb = gl_FragColor.rgb * strataHue * finalRockShade * detailMod;`;
 
     const outerContrastGlsl = isOuterCanyon
@@ -517,13 +520,16 @@ vRockWorldNormal = normalize(mat3(modelMatrix) * normal);
   vec3 finalRockShade = mix(courtShade, canyonShade, midBlend);
   gl_FragColor.rgb = gl_FragColor.rgb * strataHue * finalRockShade * detailMod;`;
 
+    const nrmDeclGlsl = isOuterCanyon ? '' : '  vec3 nrm = vRockWorldNormal;\n';
+    const ledgeLightBaseGlsl = isOuterCanyon ? 'vRockShadeB.w' : '(0.44 + nrm.y * 0.40 - nrm.z * 0.24)';
+
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
 varying vec3 vRockWorldPos;
-varying vec3 vRockWorldNormal;
 varying vec4 vRockMacro;
+${outerVertexDecls}
 float frontRockHash(vec2 p) {
   vec2 q = fract(p * vec2(0.1031, 0.1618034));
   return fract((q.x + q.y) * (q.x * 33.33 + q.y * 19.19 + 1.0));
@@ -558,14 +564,13 @@ float frontRockFastSin(float x) {
   float wx = vRockWorldPos.x;
   float wy = vRockWorldPos.y;
   float wz = vRockWorldPos.z;
-  vec3 nrm = vRockWorldNormal;
-
+${nrmDeclGlsl}
   // Seamless world-space wall coordinates (macro sin folds hoisted to vertex shader via vRockMacro)
   float sideSign = wx >= 0.0 ? 1.0 : -1.0;
   vec2 sideOff = wx >= 0.0 ? vec2(17.3, 9.1) : vec2(0.0, 0.0);
   vec2 rp = vec2(wz + wx * 0.65, wy);
   float macroCol = vRockMacro.x;
-  float macroRough = vRockMacro.y;
+  float roughScale = vRockMacro.y;
   float bedY = vRockMacro.z;
   float nBeds = frontRockNoise(vec2(rp.x * 1.15 + sideOff.x, bedY * 3.6 + sideOff.y));
   // Subtle ~9 deg geological dip + natural ~2.5:1-3:1 sedimentary block proportions (fixes 10:1-12:1 Z-streaking in front.back without dFdx vertical hatching)
@@ -583,7 +588,6 @@ float frontRockFastSin(float x) {
                  + clamp((nLedge - 0.46) * 5.555556, 0.0, 1.0) * (1.0 - clamp((nLedge - 0.64) * 6.25, 0.0, 1.0)) * 0.50
                  + bedCrest * 0.36;
 
-  float roughScale = mix(0.70, 1.22, macroRough);
   float rockH = shelfA * 0.46 + shelfB * 0.34 + nGrit * 0.20 - undercut * 0.30;
   // Pure vertical strata derivative (dFdy only — removes grazing-angle dFdx vertical hatch lines on near canyon walls)
   float bumpSlope = clamp(dFdy(rockH) * 24.0 * roughScale, -0.84, 0.94);
@@ -595,7 +599,7 @@ float frontRockFastSin(float x) {
   strataHue = mix(strataHue, ochreBed, shelfB * (0.40 + shelfA * 0.56));
 
   float creviceAO = 1.0 - min(0.70, undercut * 0.54);
-  float ledgeLight = clamp(0.44 + nrm.y * 0.40 - nrm.z * 0.24 + bumpSlope * 0.86 + shelfLip * 0.48 * roughScale, 0.08, 1.65);
+  float ledgeLight = clamp(${ledgeLightBaseGlsl} + bumpSlope * 0.86 + shelfLip * 0.48 * roughScale, 0.08, 1.65);
   float gritPit = clamp((0.22 - nGrit) * 5.263158, 0.0, 1.0) * 0.22;
   float gritMod = (0.87 + (nGrit - 0.5) * 0.44) * (1.0 - gritPit);
   float detailMod = clamp((0.35 + ledgeLight * 0.70) * creviceAO * gritMod, 0.12, 1.80);
