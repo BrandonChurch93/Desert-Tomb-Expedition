@@ -956,6 +956,63 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
+  rockMat.customProgramCacheKey = () => 'escape-s13a-rock-sandstone-v1';
+  rockMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vRkWp;
+varying float vRkLowMask;
+varying float vRkBaseDust;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+{
+  vec3 wp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+  vec3 wn = normalize(mat3(modelMatrix) * objectNormal);
+  vRkWp = wp;
+  // Isolate low foreground court boulders (y < 0.35) without altering tall slot-canyon cliffs
+  float lowMask = 1.0 - smoothstep(-0.25, 0.35, wp.y);
+  vRkLowMask = lowMask;
+  // Whisper of wind-blown moonlit sand/dust settling along foreground boulder bases (y ≈ -1.20)
+  float driftWave = 0.68 + 0.32 * sin(wp.x * 2.6 + wp.z * 1.9 + 0.5);
+  float baseHeight = 1.0 - smoothstep(-1.20, -0.82, wp.y);
+  float baseFacing = smoothstep(-0.22, 0.62, wn.y);
+  vRkBaseDust = clamp(baseHeight * (0.48 + 0.52 * baseFacing) * lowMask * driftWave * 0.56, 0.0, 0.58);
+}`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vRkWp;
+varying float vRkLowMask;
+varying float vRkBaseDust;`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+{
+  if (vRkLowMask > 0.01) {
+    // Crisp world-space fractured sandstone bedding + fine mineral grain on s13a foreground boulders
+    float bedPhase = vRkWp.y * 24.0 + sin(vRkWp.x * 5.2 + vRkWp.z * 4.7) * 1.4;
+    float bedding = sin(bedPhase) * 0.5 + sin(bedPhase * 2.3 + 0.8) * 0.3;
+    float fracture = abs(sin(vRkWp.x * 9.5 + vRkWp.y * 6.2 - vRkWp.z * 8.1));
+    float crackLine = 1.0 - smoothstep(0.0, 0.14, fracture);
+    float microGrain = sin(vRkWp.x * 38.0 + vRkWp.z * 33.0) * cos(vRkWp.y * 41.0 - vRkWp.x * 27.0);
+    float grainMod = 1.0 + (bedding * 0.14 + microGrain * 0.10 - crackLine * 0.28) * vRkLowMask;
+    // Slight warm-sandstone mineral undertone under cool moonlight so boulders read as fractured sandstone, not smooth gray-slate
+    vec3 sandstoneTint = mix(vec3(1.0), vec3(1.04, 1.00, 0.94), vRkLowMask * 0.55);
+    diffuseColor.rgb *= sandstoneTint * clamp(grainMod, 0.62, 1.24);
+    // Whisper of blown moonlit sand/dust grounding the boulder bases into the wind-rippled court sand
+    vec3 blownDustCol = vec3(0.30, 0.33, 0.40);
+    diffuseColor.rgb = mix(diffuseColor.rgb, blownDustCol, vRkBaseDust);
+  }
+}`,
+      );
+  };
   materials.push(rockMat);
 
   // Separate material for s13b canyon-mouth cliffs & low foreground boulders with
