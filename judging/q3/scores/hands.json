@@ -1,25 +1,25 @@
 {
   "unit": "Hands",
   "branch": "quality3/hands",
-  "commit": "979005629709eb7531b924a684363469852d1898",
-  "rejudge": 151,
-  "judged_at_mt": "2026-12-12 04:12 AM MST",
+  "commit": "835214fcd6471a188c5d029baf3f06eb275d545c",
+  "rejudge": 164,
+  "judged_at_mt": "2026-12-12 07:51 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "b69eccead736856d1fa1b4b714be2be6bc15e72d",
+  "previous_commit": "979005629709eb7531b924a684363469852d1898",
   "frame_time": {
     "baseline": "242c116b",
     "protocol": "5-leg A/B/A/B/A 30 draws/leg",
     "view": "hands.test",
-    "base_legs_ms": [1959.0, 1942.5, 1932.5],
-    "base_median_ms": 1942.5,
-    "base_mean_ms": 1944.67,
-    "base_spread_pct": 1.36,
-    "trial_legs_ms": [1927.9, 1970.7],
-    "trial_mean_ms": 1949.30,
-    "delta_pct": 0.35,
-    "delta_mean_pct": 0.24,
+    "base_legs_ms": [1968.7, 2010.1, 1977.8],
+    "base_median_ms": 1977.8,
+    "base_mean_ms": 1985.53,
+    "base_spread_pct": 2.09,
+    "trial_legs_ms": [1992.9, 1985.7],
+    "trial_mean_ms": 1989.30,
+    "delta_pct": 0.58,
+    "delta_mean_pct": 0.19,
     "base_draw_calls": 143,
     "base_tris": 910358,
     "trial_draw_calls": 143,
@@ -33,14 +33,14 @@
     "status": "PASS"
   },
   "lowest_resources": {
-    "root_free_mb": 1383,
-    "shm_free_mb": 841,
-    "mem_available_mb": 4031
+    "root_free_mb": 1382,
+    "shm_free_mb": 832,
+    "mem_available_mb": 4025
   },
-  "sheet": "judging/q3/sheets/hands-97900562-sheet.jpg",
+  "sheet": "judging/q3/sheets/hands-835214fc-sheet.jpg",
   "top_gaps": [
-    "Torch wooden handle below the brass collar (01-hands-ref-rough / 02-hands-camp-rough / 04-hands-ref-film): the vertical grain is clean, while adding a darker oiled-leather grip wrap or subtle finger-oil sheen just above the left thumb will enrich the close-up handle tactility (noted: newer 1b00e572 targets this).",
-    "Left-hand brass torch collar rivets (01-hands-ref-rough / 03-hands-gallery-rough): the two front studs read cleanly; adding a faint dark verdigris/soot ring tucked right into the collar-to-burlap lip seam will ground the metal hardware into the charred wrap.",
-    "Right-hand forearm sleeve cuff in 02-hands-camp-rough (daylight): the khaki linen folds read well, while a subtle double-stitched cuff hem line and slightly crisper wrist-entry shadow will elevate the bright daylight close-up."
+    "Torch flame-to-burlap contact rim (01-hands-ref-rough / 03-hands-gallery-rough / 04-hands-ref-film): the soot-charred upper burlap wrap and brass collar transition read cleanly with zero blowout; adding a subtle glowing-ember charcoal lip right where the flame tongue hugs the charred burlap crest would further ground the live fire into the cloth.",
+    "Left-hand brass torch collar rivets (01-hands-ref-rough / 04-hands-ref-film): the two front studs and collar soot ring read well; giving the lower rivet heads a slightly tighter warm specular glint and recessed shadow collar in close-up gallery light would sharpen the hardware relief.",
+    "Right-hand forearm wrist-to-cuff crease in 02-hands-camp-rough (daylight): the khaki linen weave and double top-stitched cuff hem read clearly; a slightly deeper cast crease shadow inside the open cuff opening against the wrist skin would add extra daylight depth."
   ]
 }
