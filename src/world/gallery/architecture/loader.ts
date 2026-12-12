@@ -565,17 +565,28 @@ export async function loadGalleryArchitecture(
   const lampListFor = (partName: string): GalleryLampList | undefined =>
     Object.prototype.hasOwnProperty.call(lampLists, partName) ? lampLists[partName] : undefined;
 
-  await Promise.all(
-    [...byPart.entries()].map(async ([partName, placings]) => {
+  // The parts' files are fetched all at once, but the parts are BUILT in one fixed order, the placement file's.
+  // Solid things are drawn in the order their materials were made, and where two parts of the stone meet at one
+  // depth in a pixel the later one wins it: built as each file arrived, single pixels at the stone's joints changed
+  // from page to page with the order of arrival (measured in reports/gallery, quality 3, stone build order).
+  const partEntries = [...byPart.entries()];
+  const partFiles = await Promise.all(
+    partEntries.map(([partName]) => {
       const def = placement.parts[partName];
       if (!def) throw new Error(`gallery architecture: no part ${partName}`);
       const mapsOf = def.mapsOf ?? partName;
-      const [gltf, albedo, normal, orm] = await Promise.all([
+      return Promise.all([
         gltfLoader.loadAsync(`${baseUrl}/${def.glb}`),
         loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_albedo.png`, THREE.SRGBColorSpace, def.wrap),
         loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_normal.png`, THREE.NoColorSpace, def.wrap),
         loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_orm.png`, THREE.NoColorSpace, def.wrap),
       ]);
+    }),
+  );
+  partEntries.forEach(([partName, placings], at) => {
+    {
+      const def = placement.parts[partName]!;
+      const [gltf, albedo, normal, orm] = partFiles[at]!;
       disposables.push(albedo, normal, orm);
       let geometry: THREE.BufferGeometry | null = null;
       gltf.scene.traverse((child) => {
@@ -717,8 +728,8 @@ export async function loadGalleryArchitecture(
       triangles += def.triangles * placings.length;
       meshes.push(mesh);
       group.add(mesh);
-    }),
-  );
+    }
+  });
 
   if (opening) {
     group.add(opening.group);
