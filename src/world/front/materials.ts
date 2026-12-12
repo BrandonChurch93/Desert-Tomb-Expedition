@@ -314,19 +314,20 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
         float bedIdx = floor(strataY);
         float bedFrac = fract(strataY);
         float bedTone = (frontFastSin(bedIdx * 2.7 + 0.9) * 0.5) * 0.16;
-        float bedSeam = clamp((0.12 - bedFrac) * 11.0, 0.0, 1.0) * (0.64 + 0.26 * nCliffA);
-        float bedUndercut = clamp((bedFrac - 0.80) * 5.2, 0.0, 1.0) * (0.24 + 0.12 * nCliffA);
-        float bedLipLit = clamp((bedFrac - 0.09) * 7.2, 0.0, 1.0) * clamp((0.38 - bedFrac) * 4.2, 0.0, 1.0) * (0.44 + 0.18 * nCliffA);
-        float fineLam = clamp((0.08 - fract(strataY * 3.0 + nCliffA * 0.4)) * 12.5, 0.0, 1.0) * 0.24 * nCliffA;
-        float vertFract = clamp((abs(frontFastSin(wx * 1.55 + bedIdx * 2.15 + nCliffA * 1.6)) - 0.958) * 26.0, 0.0, 1.0)
-                        * (0.58 + 0.24 * nCliffA);
-        float diagCrack = clamp((abs(frontFastSin(wx * 2.4 - wy * 1.35 + bedIdx * 1.7 + nCliffA * 1.2)) - 0.972) * 36.0, 0.0, 1.0)
-                        * (0.42 + 0.20 * nCliffA);
-        float crownRecess = clamp((4.62 - wy) * 3.2, 0.0, 1.0) * 0.46;
-        float sunBleach = clamp((wy - 4.44) * 0.52, 0.0, 1.0) * 0.22;
-        float cliffShade = max(0.22, 1.0 - bedSeam - bedUndercut - fineLam - vertFract - diagCrack - crownRecess)
-                         * (0.96 + bedTone + (nCliffA - 0.5) * 0.24 + bedLipLit + sunBleach + grainA * 0.11);
-        stoneMod *= mix(1.0, clamp(cliffShade, 0.22, 1.36), upperCliffMask);
+        float bedSeam = clamp((0.085 - bedFrac) * 14.0, 0.0, 1.0) * (0.44 + 0.20 * nCliffA);
+        float bedUndercut = clamp((bedFrac - 0.83) * 6.0, 0.0, 1.0) * (0.20 + 0.10 * nCliffA);
+        float bedLipLit = clamp((bedFrac - 0.07) * 8.5, 0.0, 1.0) * clamp((0.34 - bedFrac) * 4.6, 0.0, 1.0) * (0.38 + 0.16 * nCliffA);
+        float fineLam = clamp((0.065 - fract(strataY * 3.0 + nCliffA * 0.4)) * 15.0, 0.0, 1.0) * 0.18 * nCliffA;
+        float vertFract = clamp((abs(frontFastSin(wx * 1.55 + bedIdx * 2.15 + nCliffA * 1.6)) - 0.984) * 64.0, 0.0, 1.0)
+                        * (0.36 + 0.16 * nCliffA);
+        float diagCrack = clamp((abs(frontFastSin(wx * 2.4 - wy * 1.35 + bedIdx * 1.7 + nCliffA * 1.2)) - 0.988) * 82.0, 0.0, 1.0)
+                        * (0.22 + 0.12 * nCliffA);
+        float rainStreak = clamp(frontFastSin(wx * 4.2 + nCliffA * 1.8), 0.0, 1.0) * 0.10 * clamp((wy - 4.42) * 0.8, 0.0, 1.0);
+        float crownRecess = clamp((4.60 - wy) * 3.2, 0.0, 1.0) * 0.44;
+        float sunBleach = clamp((wy - 4.44) * 0.52, 0.0, 1.0) * 0.18;
+        float cliffShade = max(0.32, 1.0 - bedSeam - bedUndercut - fineLam - vertFract - diagCrack - rainStreak - crownRecess)
+                         * (0.97 + bedTone + (nCliffA - 0.5) * 0.20 + bedLipLit + sunBleach + grainA * 0.11);
+        stoneMod *= mix(1.0, clamp(cliffShade, 0.32, 1.32), upperCliffMask);
       }
     }
   }`
