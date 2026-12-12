@@ -898,12 +898,18 @@ export function buildPillarsGeometry(
           const seamDist = Math.min(seamPhase, 1 - seamPhase, Math.abs(seamPhase - 0.5));
           const seamSoot = topLip * (0.30 + 0.55 * flarePeak) * (1 - smoothstep(0.0, 0.16, seamDist)) * 0.28;
           const soot = clamp01(Math.max(innerLipSoot, outerLickSoot) + seamSoot);
-          r = r * (1 - soot) + 0.20 * soot;
-          g = g * (1 - soot) + 0.135 * soot;
-          b = b * (1 - soot) + 0.088 * soot;
+          r = r * (1 - soot) + 0.30 * soot;
+          g = g * (1 - soot) + 0.205 * soot;
+          b = b * (1 - soot) + 0.125 * soot;
+          // Faint warm golden flame-bounce along the bevelled upper inner edge of the trough curbs
+          const innerBevel = topLip * smoothstep(2.08, 2.26, Math.abs(wx)) * (1 - smoothstep(2.26, 2.40, Math.abs(wx)));
+          const flameBounce = innerBevel * (0.55 + 0.45 * flarePeak);
+          r += flameBounce * 0.28;
+          g += flameBounce * 0.18;
+          b += flameBounce * 0.06;
         }
         // Subtle under-lip overhang contact shadow right beneath the projecting coping curb (y ~ -2.97..-3.06)
-        const underLip = smoothstep(-3.12, -2.99, wy) * (1 - smoothstep(-2.98, -2.92, wy)) * 0.36;
+        const underLip = smoothstep(-3.12, -2.99, wy) * (1 - smoothstep(-2.98, -2.92, wy)) * 0.24;
         r *= 1 - underLip;
         g *= 1 - underLip;
         b *= 1 - underLip;
