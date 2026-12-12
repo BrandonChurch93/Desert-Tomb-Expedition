@@ -233,14 +233,30 @@ export function makeScorpionChitin(
       float _cw1 = 0.0;
       float _cw2 = 0.0;
       float _cw3 = 0.0;
+      vec3 _clawBumpGrad = vec3(0.0);
       {
-        // Fast zero-trig domain-warped organic chitin pit granulation & anatomical longitudinal carinae keels
-        vec3 warp = abs(fract(vClawObjPos * 6.7 + vec3(0.19, 0.53, 0.81)) - 0.5) * 0.42;
-        vec3 cp = vClawObjPos + warp * 0.12;
-        _cw1 = abs(fract(dot(cp * 31.0, vec3(1.00, 0.67, -0.43))) - 0.5) * 4.0 - 1.0;
-        _cw2 = abs(fract(dot(cp * 43.0, vec3(-0.51, 0.91, 0.69)) + _cw1 * 0.19) - 0.5) * 4.0 - 1.0;
-        _cw3 = abs(fract(dot(cp * 59.0, vec3(0.79, -0.61, 0.87)) - _cw2 * 0.17) - 0.5) * 4.0 - 1.0;
-        clawGrain = (_cw1 * 0.38 + _cw2 * 0.34 + _cw3 * 0.28);
+        // Fast zero-trig 3D isotropic organic chitin granulation (rounded carapace-matching tubercles, zero diagonal cross-hatch)
+        vec3 g1 = fract(vClawObjPos * 12.5 + vec3(0.17, 0.43, 0.71)) - 0.5;
+        vec3 g2p = vec3(
+          vClawObjPos.x * 18.0 + vClawObjPos.y * 10.0 - vClawObjPos.z * 6.0,
+          -vClawObjPos.x * 8.0 + vClawObjPos.y * 20.0 + vClawObjPos.z * 11.0,
+          vClawObjPos.x * 9.0 - vClawObjPos.y * 7.0 + vClawObjPos.z * 19.0
+        ) + vec3(0.37, 0.61, 0.19);
+        vec3 g2 = fract(g2p) - 0.5;
+        vec3 g3p = vec3(
+          vClawObjPos.x * 31.0 - vClawObjPos.y * 15.0 + vClawObjPos.z * 12.0,
+          vClawObjPos.x * 13.0 + vClawObjPos.y * 29.0 - vClawObjPos.z * 17.0,
+          -vClawObjPos.x * 14.0 + vClawObjPos.y * 12.0 + vClawObjPos.z * 33.0
+        ) + vec3(0.73, 0.29, 0.53);
+        vec3 g3 = fract(g3p) - 0.5;
+        float b1 = max(0.0, 1.0 - dot(g1, g1) * 2.6);
+        float b2 = max(0.0, 1.0 - dot(g2, g2) * 2.8);
+        float b3 = max(0.0, 1.0 - dot(g3, g3) * 3.0);
+        _cw1 = b1 * b1 * 2.2 - 0.72;
+        _cw2 = b2 * b2 * 2.2 - 0.72;
+        _cw3 = b3 * b3 * 2.2 - 0.72;
+        clawGrain = _cw1 * 0.44 + _cw2 * 0.34 + _cw3 * 0.22;
+        _clawBumpGrad = -(g1 * b1 * 1.45 + g2 * b2 * 1.05 + g3 * b3 * 0.65);
         clawNear = 1.0 - smoothstep(0.55, 2.25, _clawCamDist);
         // Dark recessed wrist & elbow joint sockets where palm/forearm/upper arm articulate
         float axClaw = abs(vClawObjPos.x);
@@ -334,11 +350,11 @@ export function makeScorpionChitin(
         {
           vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
           float nearBlend = smoothstep(0.65, 2.15, _clawCamDist);
-          mapN.xy *= normalScale * mix(0.16, 1.0, nearBlend);
+          mapN.xy *= normalScale * mix(0.28, 1.0, nearBlend);
           normal = normalize( tbn * mapN );
-          // Reuse zero-trig 3D hammered obsidian chitin micro-bump + longitudinal keel ridge relief (zero sin/cos)
-          float microAmp = mix(0.24, 0.12, nearBlend);
-          vec3 bumpVec = vec3(_cw1 * 0.55 + _cw3 * 0.45, (_cw2 - _cw1) * 0.36 + (clawKeel - 0.25) * 0.65, _cw2 * 0.55 - _cw3 * 0.45 + clawTooth * 0.42);
+          // Reuse zero-trig 3D isotropic organic chitin granulation gradient + longitudinal keel ridge relief (zero cross-hatch)
+          float microAmp = mix(0.24, 0.13, nearBlend);
+          vec3 bumpVec = _clawBumpGrad + vec3(0.0, (clawKeel - 0.20) * 0.56, clawTooth * 0.38);
           bumpVec -= normal * dot(bumpVec, normal);
           normal = normalize(normal + bumpVec * microAmp);
         }
@@ -462,7 +478,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v22'
+    ? 'scorpion-claw-wear-v24'
     : telson
       ? 'scorpion-telson-venom-v5'
       : leg
