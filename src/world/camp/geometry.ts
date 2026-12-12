@@ -2395,20 +2395,33 @@ export function buildCratesAndCansGeometry(
       const ry = stream.range(0, Math.PI);
       const rx = isTuft ? stream.range(-0.52, 0.52) : stream.range(-0.24, 0.24);
       const rz = isTuft ? stream.range(-0.42, 0.42) : stream.range(-0.20, 0.20);
-      // Darker shaded stalks deeper in the cavity & near the crate walls; bright sunlit pale-wheat golden stalks on top
+      // Darker shaded stalks deeper in the cavity, nestled under the three tools & in the shadowed -X/+Z corner; bright sunlit pale-wheat tips on top
       const stalkGeo = new THREE.BoxGeometry(len, thick, width);
       const depthFrac = Math.max(0, Math.min(1, (sy - 0.022) / 0.095));
-      const rimDim = 1.0 - smoothstep(0.64, 1.0, rimFrac) * 0.42;
-      const tipTone = i % 4 === 0 ? 1.28 : i % 4 === 1 ? 1.12 : i % 4 === 2 ? 0.92 : 0.78;
-      const sShade = Math.min(1.42, (0.44 + depthFrac * 0.86) * rimDim * tipTone);
+      const rimDim = 1.0 - smoothstep(0.60, 1.0, rimFrac) * 0.46;
+      const dDiscS = Math.hypot((sx - 0.26) / 0.21, (sz + 0.06) / 0.19);
+      const dTorchS = Math.hypot((sx + 0.02) / 0.35, (sz - 0.08) / 0.13);
+      const dPryS = Math.hypot((sx + 0.16) / 0.33, (sz + 0.12) / 0.11);
+      const stalkToolAo =
+        1.0 -
+        Math.max(
+          smoothstep(1.15, 0.20, dDiscS) * 0.44,
+          smoothstep(1.15, 0.20, dTorchS) * 0.40,
+          smoothstep(1.15, 0.20, dPryS) * 0.38,
+        ) *
+          (1.0 - depthFrac * 0.38);
+      // Warm sunset light enters from +X/-Z; inner -X/+Z crate corner holds deeper amber cavity shadow
+      const sunBias = 0.86 + 0.22 * smoothstep(-w * 0.45, w * 0.45, sx - sz * 0.5);
+      const tipTone = i % 4 === 0 ? 1.30 : i % 4 === 1 ? 1.12 : i % 4 === 2 ? 0.90 : 0.74;
+      const sShade = Math.min(1.44, (0.38 + depthFrac * 0.92) * rimDim * stalkToolAo * sunBias * tipTone);
       const sPos = stalkGeo.attributes.position as THREE.BufferAttribute;
       const sCols = new Float32Array(sPos.count * 3);
       for (let v = 0; v < sPos.count; v++) {
         // Crisp sunlit golden-wheat tip brightening toward ends of each stalk
-        const endLift = 0.90 + 0.20 * (Math.abs(sPos.getX(v)) / (len * 0.5));
-        sCols[v * 3] = Math.min(1.46, sShade * endLift * 1.10);
-        sCols[v * 3 + 1] = Math.min(1.36, sShade * endLift * 1.02);
-        sCols[v * 3 + 2] = Math.min(1.06, sShade * endLift * 0.76);
+        const endLift = 0.88 + 0.24 * (Math.abs(sPos.getX(v)) / (len * 0.5));
+        sCols[v * 3] = Math.min(1.48, sShade * endLift * 1.10);
+        sCols[v * 3 + 1] = Math.min(1.38, sShade * endLift * 1.01);
+        sCols[v * 3 + 2] = Math.min(1.06, sShade * endLift * 0.74);
       }
       stalkGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
       strawParts.push({
