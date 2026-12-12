@@ -103,13 +103,13 @@ export function createTreasuryMaterials(
 
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'treasury_patinated_bronze',
-    color: 0xc6d49c,
+    color: 0xdccaa0,
     map: atlas.patinatedBronze.map,
     roughnessMap: isRough ? null : atlas.patinatedBronze.roughnessMap,
     bumpMap: isRough ? null : atlas.patinatedBronze.bumpMap,
     bumpScale: 0.036,
     roughness: 0.30,
-    metalness: 0.36,
+    metalness: 0.38,
   });
 
   const forgedIron = new THREE.MeshStandardMaterial({
