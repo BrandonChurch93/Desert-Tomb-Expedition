@@ -616,6 +616,17 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float bWallAO = exp(-(bDy * bDy + bDz * bDz) * 1.15) * smoothstep(2.45, 2.70, vBridgeWorldPos.x);
                           diffuseColor.rgb *= 1.0 - 0.58 * bWallAO;
                         }
+                        // Architectural contact AO on the far sandstone wall behind the gilded sun disc, portal architrave, and flanking columns (SR3 06)
+                        if (vBridgeWorldPos.z < -64.45 && vBridgeWorldPos.y > -3.55) {
+                          float farBackMask = 1.0 - smoothstep(-64.88, -64.45, vBridgeWorldPos.z);
+                          float sunDist = length(vBridgeWorldPos.xy - vec2(0.0, -0.28));
+                          float sunBackAO = (1.0 - smoothstep(0.42, 0.92, sunDist)) * 0.62;
+                          float portalRimAO = (1.0 - smoothstep(0.95, 1.48, abs(vBridgeWorldPos.x))) * (1.0 - smoothstep(-0.78, -0.40, vBridgeWorldPos.y)) * 0.56;
+                          float colDx = abs(abs(vBridgeWorldPos.x) - 1.66);
+                          float colBackAO = (1.0 - smoothstep(0.32, 0.88, colDx)) * smoothstep(-3.55, -2.90, vBridgeWorldPos.y) * 0.68;
+                          float archAO = clamp(max(max(sunBackAO, portalRimAO), colBackAO) * farBackMask, 0.0, 0.76);
+                          diffuseColor.rgb *= (1.0 - archAO);
+                        }
                         // Stepped stone doorway reveal recession just past the far gilded threshold (z < -64.95):
                         // warm grazing firelight on the front lip (z > -65.25) stepping into deep shadow toward z = -65.95
                         if (vBridgeWorldPos.z < -64.95 && abs(vBridgeWorldPos.x) < 0.78 && vBridgeWorldPos.y < -1.12) {
@@ -738,7 +749,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v22_far_threshold';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v23_far_arch_ao';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
