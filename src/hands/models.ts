@@ -490,15 +490,17 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       float tornH = vH + (turbVal - 0.46) * (0.42 + 0.40 * vH);
       float baseFade = smoothstep(0.0, 0.20, vH + (turbVal - 0.45) * 0.14);
       float tipFade = pow(1.0 - smoothstep(mix(0.38, 0.18, uCoreMode), mix(0.99, 0.78, uCoreMode), tornH), mix(1.22, 1.75, uCoreMode));
-      float wispBreak = smoothstep(0.26 + 0.34 * vH, 0.84, turbVal + (1.0 - vH) * 0.28);
+      float wispBreak = smoothstep(0.28 + 0.34 * vH, 0.86, turbVal + (1.0 - vH) * 0.24);
 
-      float alpha = fresnelSoft * baseFade * tipFade * mix(0.10 + 0.90 * wispBreak, 0.36 + 0.64 * wispBreak, uCoreMode);
+      // Q3 Trial 36: softer core floor & translucent ember-orange flicker separation above the burlap top rim (DS T1)
+      float flickerSep = mix(0.76, 1.08, smoothstep(0.24, 0.78, nFine));
+      float alpha = fresnelSoft * baseFade * tipFade * mix(0.08 + 0.92 * wispBreak, 0.18 + 0.82 * wispBreak, uCoreMode) * flickerSep;
       if (alpha < 0.003) discard;
 
-      // Continuous thermal gradient: incandescent yellow-white foot -> translucent golden-amber mid -> deep fire-orange wispy tips
-      float thermal = clamp(vH * 1.08 - (turbVal - 0.50) * 0.42 + (1.0 - fresnelSoft) * 0.45, 0.0, 1.0);
-      vec3 col = mix(uColBase, uColMid, smoothstep(0.06, 0.44, thermal));
-      col = mix(col, uColTip, smoothstep(0.42, 0.88, thermal));
+      // Continuous thermal gradient: incandescent yellow-white heart -> translucent ember-orange flicker -> deep fire-orange wispy tips
+      float thermal = clamp(vH * 1.12 - (turbVal - 0.48) * 0.52 + (1.0 - fresnelSoft) * 0.48 + (0.5 - nFine) * 0.26, 0.0, 1.0);
+      vec3 col = mix(uColBase, uColMid, smoothstep(0.05, 0.40, thermal));
+      col = mix(col, uColTip, smoothstep(0.38, 0.86, thermal));
       gl_FragColor = vec4(col * alpha * uStrength, alpha);
     }
   `;
@@ -510,10 +512,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     uniforms: {
       uTimeS: { value: 0 },
       uHeightScale: { value: 0.96 },
-      uColBase: { value: new THREE.Color('#fff0a4') },
-      uColMid: { value: new THREE.Color('#ff8e1e') },
-      uColTip: { value: new THREE.Color('#c83404') },
-      uStrength: { value: 2.55 },
+      uColBase: { value: new THREE.Color('#ffe892') },
+      uColMid: { value: new THREE.Color('#ff7a14') },
+      uColTip: { value: new THREE.Color('#c42e04') },
+      uStrength: { value: 2.15 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -538,10 +540,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     uniforms: {
       uTimeS: { value: 0 },
       uHeightScale: { value: 0.88 },
-      uColBase: { value: new THREE.Color('#fffef0') },
-      uColMid: { value: new THREE.Color('#ffd658') },
-      uColTip: { value: new THREE.Color('#f46c10') },
-      uStrength: { value: 5.2 },
+      uColBase: { value: new THREE.Color('#fff9dc') },
+      uColMid: { value: new THREE.Color('#ffae34') },
+      uColTip: { value: new THREE.Color('#dc4408') },
+      uStrength: { value: 2.75 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
@@ -609,15 +611,15 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
         float w2 = vnoise(pw * 2.25 + vec3(2.4, -1.7, 3.1));
         float w3 = vnoise(pw * 4.4 + vec3(-1.3, 2.8, -0.9));
         float fbm = w1 * 0.44 + w2 * 0.36 + w3 * 0.20;
-        // Soft feathery wisps with delicate translucent filaments
-        float wisp = pow(smoothstep(0.36, 0.80, fbm), 1.85);
-        float fade = smoothstep(0.05, 0.24, vH) * pow(1.0 - smoothstep(0.28, 0.96, vH), 1.65);
-        float a = edge * wisp * fade * 0.24;
+        // Soft feathery wisps with delicate translucent filaments (Q3 Trial 36: DS T1 backlit curling smoke)
+        float wisp = pow(smoothstep(0.32, 0.78, fbm), 1.65);
+        float fade = smoothstep(0.04, 0.22, vH) * pow(1.0 - smoothstep(0.32, 0.96, vH), 1.45);
+        float a = edge * wisp * fade * 0.28;
         if (a < 0.002) discard;
-        // Faint warm flame under-scatter near the flame tips fading to soft dark-charcoal soot wisps above
-        float warmUnder = (1.0 - smoothstep(0.04, 0.46, vH)) * (0.55 + 0.45 * w2);
-        vec3 sootCol = mix(vec3(0.058, 0.054, 0.052), vec3(0.032, 0.034, 0.038), smoothstep(0.10, 0.82, vH));
-        vec3 col = mix(sootCol, vec3(0.145, 0.082, 0.044), warmUnder * 0.52);
+        // Faint warm flame under-scatter near the flame tips fading to soft backlit warm-ash wisps above (DS T1)
+        float warmUnder = (1.0 - smoothstep(0.04, 0.48, vH)) * (0.55 + 0.45 * w2);
+        vec3 sootCol = mix(vec3(0.20, 0.19, 0.185), vec3(0.13, 0.135, 0.145), smoothstep(0.12, 0.85, vH));
+        vec3 col = mix(sootCol, vec3(0.42, 0.24, 0.11), warmUnder * 0.56);
         gl_FragColor = vec4(col, a);
       }
     `,
