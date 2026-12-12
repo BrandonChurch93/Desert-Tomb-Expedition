@@ -624,14 +624,14 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
         float ribbon = 1.0 - abs(sin(pw.x * 2.1 + pw.z * 1.8 + w1 * 4.2));
         ribbon *= ribbon;
         float wisp = ribbon * smoothstep(0.26, 0.78, w1 * 0.55 + w2 * 0.45);
-        float fade = smoothstep(0.04, 0.22, vH) * (1.0 - smoothstep(0.32, 0.96, vH));
+        float fade = smoothstep(0.04, 0.20, vH) * (1.0 - smoothstep(0.28, 0.88, vH));
         fade *= fade;
-        float a = edge * wisp * fade * 0.26;
+        float a = edge * wisp * fade * 0.21;
         if (a < 0.002) discard;
-        // Cool-neutral translucent silver-grey wisps with only a faint warm flame kiss right at the bottom root (DS T1)
-        float warmUnder = (1.0 - smoothstep(0.02, 0.24, vH)) * (0.5 + 0.5 * w2);
-        vec3 smokeCol = mix(vec3(0.24, 0.24, 0.25), vec3(0.14, 0.14, 0.16), smoothstep(0.14, 0.88, vH));
-        vec3 col = mix(smokeCol, vec3(0.68, 0.34, 0.10), warmUnder * 0.38);
+        // Q3 Trial 87: warmer charcoal-soot translucent wisps catching firelit amber under-glow at the base (DS T1)
+        float warmUnder = (1.0 - smoothstep(0.02, 0.34, vH)) * (0.5 + 0.5 * w2);
+        vec3 smokeCol = mix(vec3(0.18, 0.16, 0.15), vec3(0.09, 0.085, 0.09), smoothstep(0.14, 0.84, vH));
+        vec3 col = mix(smokeCol, vec3(0.86, 0.42, 0.10), warmUnder * 0.56);
         gl_FragColor = vec4(col, a);
       }
     `,
@@ -662,15 +662,15 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     const sz = (0.0013 + (i % 2) * 0.0004) * (0.55 + 0.45 * fade);
     const spGeo = new THREE.SphereGeometry(sz, 6, 5);
     const spMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(0.95 * fade, 0.34 * fade * fade, 0.02),
+      color: new THREE.Color(1.45 * fade, 0.56 * fade * fade, 0.06 * fade),
       transparent: true,
-      opacity: 0.85 * fade,
+      opacity: 0.92 * fade,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const spDot = new THREE.Mesh(spGeo, spMat);
     spDot.position.set(-0.022 - 0.022 * u3 + Math.cos(ang) * rad, sy, 0.005 + Math.sin(ang) * rad);
-    spDot.scale.set(1, 1.25, 1);
+    spDot.scale.set(1, 1.55, 1);
     spDot.castShadow = false;
     spDot.receiveShadow = false;
     sparksMesh.add(spDot);
