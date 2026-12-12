@@ -182,7 +182,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         roughness: 0.93,
         metalness: 0.0,
         specularIntensity: 0.06,
-        envMapIntensity: 0.46,
+        envMapIntensity: 0.14,
         vertexColors: true,
       });
       applyNearLightKnee(canvasCuffMaterial, 0.34, 0.36, 'hand', 0.78);

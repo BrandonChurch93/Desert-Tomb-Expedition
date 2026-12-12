@@ -622,12 +622,12 @@ export function createCanvasCuffHemTextures(seed: number, size = 256): PbrTextur
       height[y * size + x] = Math.max(0, Math.min(1, h));
 
       const shade =
-        (1 - 0.48 * innerLipDark) *
-        (1 - 0.18 * hemStepDown) *
-        (1 - 0.24 * hemSeamGroove) *
-        (1 - 0.26 * sleeveOverlapDark) *
-        (1 - 0.10 * stitchGroove) *
-        (1 + 0.10 * edgeWear);
+        (1 - 0.64 * innerLipDark) *
+        (1 - 0.22 * hemStepDown) *
+        (1 - 0.34 * hemSeamGroove) *
+        (1 - 0.28 * sleeveOverlapDark) *
+        (1 - 0.14 * stitchGroove) *
+        (1 + 0.08 * edgeWear);
       const k = (0.65 + 0.18 * clothGrain + 0.11 * dust - 0.09 * grime) * shade;
       const dustLift = Math.max(0, dust - 0.42) * 24.0;
       const rBase = 166 * k + dustLift * 0.95;
@@ -635,7 +635,7 @@ export function createCanvasCuffHemTextures(seed: number, size = 256): PbrTextur
       const bBase = 146 * k + dustLift * 0.90;
 
       // Subtle tonal ecru linen top-stitch blending naturally into the weathered khaki cuff
-      const stMix = Math.min(1, stitchThread * 0.32);
+      const stMix = Math.min(1, stitchThread * 0.44);
       const o = (y * size + x) * 4;
       albedo[o] = clampByte(rBase * (1 - stMix) + 188 * stMix);
       albedo[o + 1] = clampByte(gBase * (1 - stMix) + 174 * stMix);

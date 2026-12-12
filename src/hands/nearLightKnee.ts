@@ -368,9 +368,9 @@ void main() {`,
       float lumNow = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
       float clothMask = 1.0 - smoothstep(0.35, 0.39, uNearLightKnee);
       float terminator = smoothstep(0.015, 0.14, lumNow) * (1.0 - smoothstep(0.14, 0.40, lumNow));
-      float shadowLift = 1.0 - smoothstep(0.0, mix(0.18, 0.28, clothMask), lumNow);
-      vec3 wrapTint = mix(vec3(1.06, 0.74, 0.56), vec3(1.04, 0.90, 0.72), clothMask);
-      outgoingLight += baseAlb * (terminator * 0.036 * vec3(0.98, 0.86, 0.74) + shadowLift * mix(0.28, 0.72, clothMask) * wrapTint);
+      float shadowLift = 1.0 - smoothstep(0.0, mix(0.18, 0.34, clothMask), lumNow);
+      vec3 wrapTint = mix(vec3(1.06, 0.74, 0.56), vec3(1.18, 0.78, 0.42), clothMask);
+      outgoingLight += baseAlb * (terminator * 0.036 * vec3(0.98, 0.86, 0.74) + shadowLift * mix(0.28, 0.78, clothMask) * wrapTint);
     }
     if (uTorchBounceGain > 0.0) {
       float sleeveBounce = max(0.0, nView.z) * 0.72;
