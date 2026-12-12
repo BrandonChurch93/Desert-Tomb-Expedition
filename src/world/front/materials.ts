@@ -333,16 +333,19 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float dzP = max(0.0, max(0.55 - wz, wz - 1.95));
       pContact = exp(-(dxP * dxP + dzP * dzP) / 0.032) * 0.16;
     }
-    // Crisp raking-sun aeolian sand ripples & warm golden-ochre trough warmth (prevents pale sunlit clipping, matching SR2 02)
-    float rAmp = 0.29 - 0.05 * fgSun;
-    float tWarm = clamp(-ripple * 0.85, 0.0, 1.0) * (0.32 + 0.26 * fgSun);
-    gl_FragColor.rgb *= vec3(1.0 - 0.06 * tWarm, 1.0 - 0.24 * tWarm, 1.0 - 0.44 * tWarm);
+    // Crisp raking-sun aeolian sand ripples & warm golden-ochre leeward trough shading on the sunlit court dune (matching SR2 02)
+    float sunCourt = fgSun * smoothstep(4.6, 1.4, wz);
+    float microRip = frontFastSin((wz * 22.0 - wx * 10.5) + frontFastSin(wx * 4.4 + wz * 3.1) * 1.35) * sunCourt;
+    float combRip = ripple + microRip * 0.42;
+    float rAmp = 0.29 - 0.04 * fgSun;
+    float tWarm = clamp(-combRip * 0.88, 0.0, 1.0) * (0.32 + 0.34 * fgSun);
+    gl_FragColor.rgb *= vec3(1.0 - 0.06 * tWarm, 1.0 - 0.25 * tWarm, 1.0 - 0.46 * tWarm);
     // Subtle warm bounced-sky dust contrast across shadowed foreground sand ripples beside the sunlit threshold edge
     float shFg = (1.0 - fgSun) * smoothstep(2.6, 5.2, wz) * (1.0 - smoothstep(10.8, 12.6, wz));
     float shCrest = clamp(ripple, 0.0, 1.0) * shFg;
     float shTrough = clamp(-ripple, 0.0, 1.0) * shFg;
     gl_FragColor.rgb += vec3(0.055, 0.036, 0.018) * shCrest + vec3(0.010, 0.007, 0.006) * shTrough;
-    stoneMod *= (1.0 + ripple * rAmp + shCrest * 0.16 - shTrough * 0.14) * (1.0 - 0.11 * fgSun) * (1.0 - pContact);
+    stoneMod *= (1.0 + combRip * rAmp + shCrest * 0.16 - shTrough * 0.14) * (1.0 - 0.12 * fgSun) * (1.0 - pContact);
   }\n`
       : '';
 
