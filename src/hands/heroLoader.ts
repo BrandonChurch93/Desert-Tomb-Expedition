@@ -582,12 +582,13 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         cb *= 1.0 - shaftAO * 1.00;
       }
       // Subtle antique-brass tarnish at lower/upper collar seams, hand-hammered brass micro-patina,
-      // and burnished gold-brass crown gleam on protruding collar rivets (DS T1, Trial 91 + 98)
+      // vertical heat-tarnish plumes from the iron basket, upper-rim firelight catchlight,
+      // and burnished gold-brass crown gleam on protruding collar rivets (DS T1, Trial 91 + 98 + 111)
       const collarBand = smoothstep01((y - 0.121) / 0.005) * smoothstep01((0.175 - y) / 0.005);
       if (collarBand > 0.005) {
         const thetaC = Math.atan2(z, x);
         const lowerTarnish = Math.exp(-Math.pow((y - 0.126) / 0.0065, 2));
-        const upperTarnish = Math.exp(-Math.pow((y - 0.169) / 0.0060, 2));
+        const upperTarnish = Math.exp(-Math.pow((y - 0.1705) / 0.0052, 2));
         const patina = 0.5 + 0.5 * Math.sin(thetaC * 7.0 + y * 140.0);
         const hammerMottle =
           0.94 +
@@ -597,13 +598,42 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         const tCollar = Math.max(0, Math.min(1, (y - 0.121) / 0.054));
         const coneR = 0.0255 + 0.0155 * tCollar;
         const rivetProud = smoothstep01((r - coneR - 0.0006) / 0.0020) * collarBand;
+        // Vertical heat-tarnish & soot-run plumes descending from the iron basket base between rivets
+        const streakWave = Math.pow(
+          Math.max(0, 0.5 + 0.36 * Math.sin(thetaC * 9.0 + 0.6) + 0.26 * Math.cos(thetaC * 15.0 - 1.1)),
+          1.8,
+        );
+        const heatStreak = smoothstep01((y - 0.132) / 0.032) * streakWave * (1.0 - rivetProud * 0.85) * collarBand;
         const midBellyPolish = Math.exp(-Math.pow((y - 0.148) / 0.013, 2)) * (1.0 - rivetProud * 0.7) * collarBand;
         const lowerBevelGleam = Math.exp(-Math.pow((y - 0.1235) / 0.0032, 2)) * (0.75 + 0.25 * Math.cos(thetaC * 6.0)) * collarBand;
-        const tarnish = Math.min(1, (lowerTarnish * 0.26 + upperTarnish * 0.34) * (0.72 + 0.28 * patina)) * collarBand;
-        const brassShade = (1.0 - tarnish * 0.86) * hammerMottle + 0.10 * midBellyPolish + 0.22 * rivetProud + 0.14 * lowerBevelGleam;
+        // Crisp turned-out upper collar lip catching warm flame light just below the iron basket contact seam
+        const upperRimGleam =
+          Math.exp(-Math.pow((y - 0.1635) / 0.0040, 2)) *
+          (0.75 + 0.25 * Math.cos(thetaC * 5.0 - 0.4)) *
+          (1.0 - rivetProud * 0.5) *
+          collarBand;
+        const tarnish = Math.min(
+          1,
+          (lowerTarnish * 0.26 + upperTarnish * 0.40 + heatStreak * 0.48) * (0.72 + 0.28 * patina),
+        ) * collarBand;
+        const brassShade =
+          (1.0 - tarnish * 0.86) * hammerMottle +
+          0.10 * midBellyPolish +
+          0.22 * rivetProud +
+          0.14 * lowerBevelGleam +
+          0.28 * upperRimGleam;
         cr *= brassShade * (1.0 + 0.04 * rivetProud);
-        cg *= (1.0 - tarnish * 0.92) * hammerMottle + 0.08 * midBellyPolish + 0.18 * rivetProud + 0.11 * lowerBevelGleam;
-        cb *= (1.0 - tarnish * 1.00) * hammerMottle * (1.0 - 0.08 * midBellyPolish) + 0.04 * rivetProud + 0.02 * lowerBevelGleam;
+        cg *=
+          (1.0 - tarnish * 0.92) * hammerMottle +
+          0.08 * midBellyPolish +
+          0.18 * rivetProud +
+          0.11 * lowerBevelGleam +
+          0.21 * upperRimGleam;
+        cb *=
+          (1.0 - tarnish * 1.00) * hammerMottle * (1.0 - 0.08 * midBellyPolish) +
+          0.04 * rivetProud +
+          0.02 * lowerBevelGleam +
+          0.04 * upperRimGleam;
       }
     }
 
