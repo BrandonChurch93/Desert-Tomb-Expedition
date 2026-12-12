@@ -195,6 +195,32 @@ function buildMergedWallGlowGeometry(): THREE.BufferGeometry {
     }
   }
 
+  // Warm firelight falloff washes on the 4 far gallery column pairs (pillars 1..4:
+  // z = -84.35, -80.85, -77.35, -73.85) + soft amber firelight depth glow at the
+  // far gallery doorway (z = -71.5), merged into the same 1 draw call (SR3 12).
+  const farColumnFalloffZ: ReadonlyArray<{ z: number; rx: number; ry: number }> = [
+    { z: -84.35, rx: 0.92, ry: 1.85 },
+    { z: -80.85, rx: 0.88, ry: 1.75 },
+    { z: -77.35, rx: 0.84, ry: 1.65 },
+    { z: -73.85, rx: 0.80, ry: 1.55 },
+  ];
+  for (const col of farColumnFalloffZ) {
+    for (const side of [-1, 1] as const) {
+      // Soft firelight wrap along the inward/corridor-facing shaft of each far column
+      pushQuad(
+        side * 2.52, -0.72, col.z - 0.18,
+        col.rx, 0, 0,
+        0, col.ry, 0,
+      );
+    }
+  }
+  // Broad warm firelight atmospheric falloff framing the far gallery doorway recess
+  pushQuad(
+    0.0, -0.88, -71.8,
+    3.1, 0, 0,
+    0, 2.35, 0,
+  );
+
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
