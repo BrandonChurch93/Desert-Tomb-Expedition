@@ -1002,16 +1002,17 @@ export function buildPillarsGeometry(
         b = (0.38 + 0.42 * warmGraze) * grain;
       } else if (wz > -28.45 && Math.abs(wx) > 1.78 && Math.abs(wx) < 2.02 && wy >= -3.52 && wy < 0.25) {
         // Stepped inner entry door-jamb bevels (z ∈ [-28.39, -28.13]): warm upward oil-trough flame graze
-        // catching the lower hall-facing bevel edges and tapering smoothly into shadowed upper lintel stone
+        // plus subtle warm floor bounce right inside the lower recessed jambs to ease the doorway transition
         const grain = 0.90 + 0.18 * hash2(Math.floor((wx + 4.0) * 5.0), Math.floor((wy + 4.0) * 3.2));
         const upwardFade = 1.0 - smoothstep(-3.20, -0.05, wy);
-        const footContact = 0.56 + 0.44 * smoothstep(-3.50, -3.12, wy);
-        const hallSide = 1.0 - smoothstep(-28.39, -28.13, wz) * 0.72;
-        const innerEdge = 1.0 - smoothstep(1.825, 1.935, Math.abs(wx)) * 0.42;
+        const footContact = 0.64 + 0.36 * smoothstep(-3.50, -3.15, wy);
+        const hallSide = 1.0 - smoothstep(-28.39, -28.13, wz) * 0.56;
+        const innerEdge = 1.0 - smoothstep(1.825, 1.935, Math.abs(wx)) * 0.36;
         const flameGraze = upwardFade * footContact * hallSide * innerEdge;
-        r = (0.48 + 2.85 * flameGraze) * grain;
-        g = (0.38 + 1.82 * flameGraze) * grain;
-        b = (0.26 + 0.74 * flameGraze) * grain;
+        const floorBounce = (1.0 - smoothstep(-3.42, -1.55, wy)) * (0.48 + 0.52 * smoothstep(-28.39, -28.13, wz));
+        r = (0.52 + 2.85 * flameGraze + 1.45 * floorBounce) * grain;
+        g = (0.41 + 1.82 * flameGraze + 0.96 * floorBounce) * grain;
+        b = (0.28 + 0.74 * flameGraze + 0.42 * floorBounce) * grain;
       } else if (wx > 4.65 && wz > -40.75 && wz < -38.75 && wy >= -3.55 && wy < -1.05) {
         // Treasury doorway carved surround on right wall (x ~ 4.92, z ~ -39.75):
         // warm oil-trough firelight grazing lower hall-facing jambs, deep lintel-soffit shadow, and floor-contact AO
