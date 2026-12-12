@@ -539,11 +539,12 @@ export function buildDesertSandGeometry(
       const my = slopeDelta + bell * peakHeight - (1 - bell) * 0.006;
       bp.setXYZ(i, mx, my, mz);
       bUv.setXY(i, (wx - (cx - sx * 0.5)) / sx, (wz - (cz - sz * 0.5)) / sz);
-      // Warm contact-AO + shadow-side shading so banked sand never pops unshadowed above groundShadowMesh
-      const s = sunShade * (1.0 - bell * 0.22);
-      bCol[i * 3] = Math.min(1, s * 1.02);
-      bCol[i * 3 + 1] = Math.min(1, s * 0.96);
-      bCol[i * 3 + 2] = Math.min(1, s * 0.89);
+      // Match underlying cliff-foot shadow gradient so outer skirts feather seamlessly into the surrounding sand plane
+      const [cr, cg, cb] = evalCliffFootShade(wx, wz);
+      const bankShade = 1.0 - bell * (1.0 - sunShade * 0.78);
+      bCol[i * 3] = Math.min(1, cr * bankShade);
+      bCol[i * 3 + 1] = Math.min(1, cg * bankShade * (1.0 - bell * 0.04));
+      bCol[i * 3 + 2] = Math.min(1, cb * bankShade * (1.0 - bell * 0.08));
     }
     bank.setAttribute('color', new THREE.BufferAttribute(bCol, 3));
     bank.computeVertexNormals();
@@ -664,14 +665,14 @@ export function buildDesertSandGeometry(
       addSandBank(px, pz, rx, rz, peak, cYaw, shade, 6);
     }
   }
-  // Wind-banked sand aprons hugging the camp-facing toes of the canyon-mouth cliff talus boulders (camp-back-rough)
+  // Wind-banked sand aprons hugging the camp-facing toes of the canyon-mouth cliff talus boulders (camp-back-rough & 02-camp-fwd-rough)
   const talusSandDrifts: readonly (readonly [number, number, number, number, number, number, number])[] = [
     // [px, pz, rx, rz, peakHeight, yawRad, sunShade]
-    [-1.15, 34.45, 2.35, 1.35, 0.24, 0.52, 0.90],
-    [-4.95, 36.85, 1.95, 1.15, 0.20, 0.44, 0.92],
-    [-8.15, 39.25, 2.45, 1.35, 0.24, 0.36, 0.93],
-    [7.85, 27.95, 1.65, 1.05, 0.18, -0.45, 0.89],
-    [10.25, 26.05, 2.25, 1.25, 0.22, -0.38, 0.91],
+    [-1.15, 34.45, 2.55, 1.48, 0.14, 0.52, 0.88],
+    [-4.95, 36.85, 2.15, 1.28, 0.12, 0.44, 0.90],
+    [-8.15, 39.25, 2.65, 1.48, 0.14, 0.36, 0.90],
+    [7.85, 27.95, 1.85, 1.18, 0.11, -0.45, 0.88],
+    [10.25, 26.05, 2.45, 1.38, 0.13, -0.38, 0.89],
   ];
   for (const [px, pz, rx, rz, peak, yaw, shade] of talusSandDrifts) {
     addSandBank(px, pz, rx, rz, peak, yaw, shade, 7);
