@@ -335,7 +335,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     const brokenDrums = group.getObjectByName('escape_hero_broken_pillar_drums');
     if (brokenDrums) brokenDrums.visible = showDeepInterior;
 
-    nightAtmosphere.apply(group, nightBlend);
+    nightAtmosphere.apply(group, nightBlend, t);
     galleryCollapseFx.apply(group, active, progress);
     if (nightBlend > 0.001) {
       // Smoothly swing moonlight to grazing high-left-behind-camera angle past s13a

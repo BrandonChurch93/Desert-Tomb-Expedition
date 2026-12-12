@@ -500,6 +500,101 @@ function createMistWispTexture(seed: number): THREE.Texture | null {
 }
 
 /**
+ * Generates a faint, low-contrast, dithered sand-impact dust halo texture for
+ * the point where the vertical golden sand column strikes the central sand cone
+ * in escape.s13a. Zero hard card edges (strict 0 alpha before quad border) and
+ * triangular dither to prevent 8-bit banding against the dark tomb breach.
+ */
+function createSandImpactHaloTexture(seed: number): THREE.Texture | null {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return null;
+  }
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const img = ctx.createImageData(size, size);
+  const d = img.data;
+  const hash = (ix: number, iy: number): number => {
+    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+    n = (n ^ (n >>> 13)) * 1274126177;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  };
+  const vnoise = (x: number, y: number): number => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy);
+    const b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1);
+    const e = hash(ix + 1, iy + 1);
+    return (a * (1 - ux) + b * ux) * (1 - uy) + (c * (1 - ux) + e * ux) * uy;
+  };
+  const smoothstep = (e0: number, e1: number, x: number): number => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  for (let py = 0; py < size; py++) {
+    const v = py / (size - 1);
+    for (let px = 0; px < size; px++) {
+      const u = px / (size - 1);
+      // Elliptical Gaussian-like envelope that reaches strict 0 inside the quad border
+      const dx = (u - 0.50) / 0.45;
+      const dy = (v - 0.58) / 0.38;
+      const r2 = dx * dx + dy * dy;
+      const env = r2 >= 1 ? 0 : Math.pow(1 - r2, 2.35);
+
+      // Gentle sideways-sheared multi-octave fine dust wisps
+      const su = u * 5.8 + v * 1.4;
+      const sv = v * 4.6 - u * 0.5;
+      const n1 = vnoise(su, sv);
+      const n2 = vnoise(su * 2.1 + 5.3, sv * 2.2 + 2.9);
+      const n3 = vnoise(su * 4.4 + 11.7, sv * 4.3 + 8.1);
+      const n4 = vnoise(su * 8.9 + 19.1, sv * 8.7 + 14.3);
+      const fbm = n1 * 0.48 + n2 * 0.28 + n3 * 0.16 + n4 * 0.08;
+      const wisp = 0.42 + 0.58 * smoothstep(0.24, 0.78, fbm);
+
+      // Subtle denser sand-kickup core right at impact point, fading into cool air
+      const du = u - 0.50;
+      const dv = v - 0.60;
+      const core = Math.exp(-(du * du * 14.0 + dv * dv * 20.0));
+      const rawAlpha = env * (0.62 * wisp + 0.38 * core);
+
+      // Muted warm sand-dust at column impact -> cool moonlit haze outward (no bright bloom)
+      const warm = Math.min(1, core * 0.72 + (1 - Math.min(1, Math.sqrt(r2))) * 0.22);
+      const rBase = 138 + warm * 48 + (wisp - 0.5) * 10;
+      const gBase = 148 + warm * 14 + (wisp - 0.5) * 8;
+      const bBase = 166 - warm * 46 + (wisp - 0.5) * 8;
+
+      // Zero-mean triangular dither to eliminate 8-bit banding against dark breach
+      const tri = (hash(px * 3 + 17, py * 3 + 29) + hash(px * 3 + 71, py * 3 + 43) - 1.0) * 0.75;
+      const idx = (py * size + px) * 4;
+      d[idx] = Math.max(0, Math.min(255, Math.round(rBase + tri)));
+      d[idx + 1] = Math.max(0, Math.min(255, Math.round(gBase + tri)));
+      d[idx + 2] = Math.max(0, Math.min(255, Math.round(bBase + tri)));
+      d[idx + 3] = env <= 0 ? 0 : Math.max(0, Math.min(255, Math.round(rawAlpha * 255 + tri * 0.6)));
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
  * Generates a wispy, wind-streaked organic low desert dust texture with
  * multi-scale value-noise breakup so s13b ground mist never reads as smooth
  * horizontal gradient ribbons.
@@ -773,6 +868,7 @@ function createNightSandFloorTexture(seed: number): THREE.Texture | null {
 
 export interface ExteriorNightFramingBundle {
   group: THREE.Group;
+  update: (t: number) => void;
   dispose: () => void;
 }
 
@@ -1231,6 +1327,40 @@ varying vec3 vMrWorldNorm;`,
   s13aMistMesh.name = 'escape_night_mist_s13a';
   group.add(s13aMistMesh);
 
+  // Faint drifting dust halo where the vertical golden sand column (x=0.15, z=1.05)
+  // strikes the top of the central sand cone (apex x=0.0, y=0.36, z=2.35) in s13a.
+  // Two softly angled planes merged into 1 draw call; fades within ~1 cone-width.
+  const impactHaloTex = createSandImpactHaloTexture((seed ^ 0x5c3a7) >>> 0);
+  if (impactHaloTex) textures.push(impactHaloTex);
+  const impactHaloMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    ...(impactHaloTex ? { map: impactHaloTex } : { color: 0xafa69a }),
+    transparent: true,
+    opacity: 0.30,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  materials.push(impactHaloMat);
+
+  const impactHaloSpecs: Array<[number, number, number, number, number, number]> = [
+    [0.15, 0.92, 1.24, 3.2, 1.65, 0.05],
+    [0.38, 0.68, 1.92, 2.6, 1.25, -0.07],
+  ];
+  const impactHaloParts: THREE.BufferGeometry[] = [];
+  for (const [hx, hy, hz, hw, hh, hRotY] of impactHaloSpecs) {
+    const g = new THREE.PlaneGeometry(hw, hh);
+    g.rotateY(hRotY);
+    g.translate(hx, hy, hz);
+    impactHaloParts.push(g);
+  }
+  const impactHaloMerged = mergeIndexedGeometries(impactHaloParts);
+  for (const g of impactHaloParts) g.dispose();
+  geometries.push(impactHaloMerged);
+  const impactHaloMesh = new THREE.Mesh(impactHaloMerged, impactHaloMat);
+  impactHaloMesh.name = 'escape_night_sand_impact_mist_s13a';
+  impactHaloMesh.renderOrder = 1;
+  group.add(impactHaloMesh);
+
   // Wispy wind-broken cool silver-blue ground dust drifting across the canyon mouth
   // and camp desert floor in s13b (dedicated organic noise texture, 1 draw call).
   const s13bDustTex = createNightGroundDustTexture((seed ^ 0x44f91) >>> 0);
@@ -1386,6 +1516,11 @@ varying vec3 vMrWorldNorm;`,
 
   return {
     group,
+    update: (t: number) => {
+      // Slow sideways drift of the sand-column impact dust halo
+      impactHaloMesh.position.x = Math.sin(t * 0.24) * 0.22;
+      impactHaloMesh.position.y = Math.sin(t * 0.33 + 0.8) * 0.03;
+    },
     dispose: () => {
       for (const g of geometries) g.dispose();
       for (const m of materials) m.dispose();

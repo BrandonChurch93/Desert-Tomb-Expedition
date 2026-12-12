@@ -669,14 +669,17 @@ export class EscapeNightAtmosphereController {
     return this.currentBlend;
   }
 
-  public apply(anchor: THREE.Object3D, enableOrBlend: boolean | number): void {
+  public apply(anchor: THREE.Object3D, enableOrBlend: boolean | number, t = 0): void {
     const raw = typeof enableOrBlend === 'boolean' ? (enableOrBlend ? 1 : 0) : enableOrBlend;
     const blend = Math.max(0, Math.min(1, raw));
     if (blend <= 0.001) {
       this.restore();
       return;
     }
-    if (this.nightApplied && Math.abs(blend - this.currentBlend) < 1e-4) return;
+    if (this.nightApplied && Math.abs(blend - this.currentBlend) < 1e-4) {
+      this.framing?.update(t);
+      return;
+    }
 
     const scene = findAncestorScene(anchor);
     if (!scene) return;
@@ -854,6 +857,7 @@ export class EscapeNightAtmosphereController {
     if (!this.framing) {
       this.framing = createExteriorNightFraming(this.seed);
     }
+    this.framing.update(t);
     if (this.framing.group.parent !== scene) {
       scene.add(this.framing.group);
     }
