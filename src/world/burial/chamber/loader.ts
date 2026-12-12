@@ -425,7 +425,26 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                     _weathered *= 0.54 * ( 0.78 + 0.38 * _g2 );
                   }
                 }
+                if ( _sp.y > -105.85 ) {
+                  // Threshold dust & jamb-base weathering where the doorway meets the chamber floor
+                  float _jBase = clamp( ( abs( _sp.x ) - 0.82 ) * 3.8, 0.0, 1.0 ) * clamp( ( _sp.y + 105.78 ) * 2.8, 0.0, 1.0 );
+                  float _thSill = clamp( ( _sp.y + 105.52 ) * 2.4, 0.0, 1.0 );
+                  float _thDust = clamp( ( _jBase * 0.65 + _thSill * 0.38 ) * ( 0.45 + 0.65 * _g1 ), 0.0, 0.72 );
+                  _weathered = mix( _weathered, vec3( 0.23, 0.21, 0.19 ) * ( 0.80 + 0.32 * _g2 ), _thDust );
+                }
                 diffuseColor.rgb = _weathered;
+              } else if ( vBurialWorldPos.z > -105.62 && abs( vBurialWorldPos.x ) < 1.85 ) {
+                // Weather the burial doorway jambs & lintel into dark aged sandstone matching S10's framing blocks
+                vec2 _jp = vec2( vBurialWorldPos.x + vBurialWorldPos.z, vBurialWorldPos.y );
+                vec2 _jw1 = abs( fract( _jp * 0.52 + vec2( _jp.y * 0.21, -_jp.x * 0.17 ) ) * 2.0 - 1.0 );
+                vec2 _jw2 = abs( fract( _jp * 1.85 + vec2( -_jp.y * 0.43, _jp.x * 0.37 ) ) * 2.0 - 1.0 );
+                float _jg = ( _jw1.x * 0.55 + _jw1.y * 0.45 ) * 0.65 + ( _jw2.x * 0.50 + _jw2.y * 0.50 ) * 0.35;
+                float _jluma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+                vec3 _jStone = mix( diffuseColor.rgb, vec3( _jluma ), 0.62 ) * vec3( 0.58, 0.59, 0.62 );
+                float _course = fract( ( vBurialWorldPos.y + 3.50 ) * 1.45 );
+                float _mortar = 1.0 - 0.36 * clamp( 1.0 - min( _course, 1.0 - _course ) * 16.0, 0.0, 1.0 );
+                float _outerDark = 1.0 - 0.32 * clamp( ( vBurialWorldPos.z + 105.28 ) * 3.6, 0.0, 1.0 );
+                diffuseColor.rgb = _jStone * ( 0.72 + 0.36 * _jg ) * _mortar * _outerDark;
               }`,
             )
             .replace(
@@ -478,7 +497,18 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _sTrough = max( 0.0, 1.0 - abs( abs( _p.x ) - 0.82 ) * 3.0 );
                 _occ += 0.34 * _sTrough * _sTrough;
               }
-              _bAo = clamp( 1.0 - _occ, 0.36, 1.0 );
+              if ( _p.y > -105.95 ) {
+                // Doorway jamb-foot & threshold sill contact AO grounding the entry frame into the floor
+                float _jFoot = clamp( ( abs( _p.x ) - 0.82 ) * 3.4, 0.0, 1.0 ) * clamp( ( _p.y + 105.78 ) * 2.6, 0.0, 1.0 );
+                float _thCrease = max( 0.0, 1.0 - abs( _p.y + 105.12 ) * 2.8 );
+                _occ += 0.58 * _jFoot * _jFoot + 0.36 * _thCrease * _thCrease;
+              }
+              _bAo = clamp( 1.0 - _occ, 0.30, 1.0 );
+            } else if ( vBurialWorldPos.z > -105.62 && abs( vBurialWorldPos.x ) > 0.90 && abs( vBurialWorldPos.x ) < 1.85 ) {
+              // Vertical doorway jamb base-to-floor contact shadow & wall-reveal seam AO
+              float _jFloor = clamp( ( -2.92 - vBurialWorldPos.y ) * 1.72, 0.0, 1.0 );
+              float _jSeam = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 105.34 ) * 5.5 );
+              _bAo = clamp( 1.0 - ( 0.62 * _jFloor * _jFloor + 0.24 * _jSeam ), 0.34, 1.0 );
             }
             reflectedLight.directDiffuse *= _bAo;
             reflectedLight.indirectDiffuse *= _bAo;
