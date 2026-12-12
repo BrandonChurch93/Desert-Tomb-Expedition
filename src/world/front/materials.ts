@@ -204,20 +204,24 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float bedCoord = wy * 1.85 + frontFastSin(wy * 0.95 + pSide) * 0.24 + strataWarp;
       float bedId = floor(bedCoord);
       float bedPhase = fract(bedCoord) - 0.5;
-      float bedTone = (fract(bedId * 0.381966 + pSide * 0.19) - 0.5) * 0.24;
-      float strataGroove = clamp((abs(bedPhase) - 0.415) * 13.5, 0.0, 1.0) * (0.42 + 0.22 * nPylonFine);
-      float strataLip = clamp((-bedPhase - 0.26) * 5.0, 0.0, 1.0) * (0.28 + 0.12 * nPylonBed);
-      float vertJointPhase = abs(fract((wx * 0.95 + wz * 1.15) * 0.82 + bedId * 0.417 + strataWarp * 0.35) - 0.5);
-      float vertJoint = clamp((vertJointPhase - 0.455) * 24.0, 0.0, 1.0) * (0.24 + 0.16 * nPylonBed);
-      float microLam = clamp((abs(fract(wy * 5.6 + strataWarp * 1.8) - 0.5) - 0.41) * 13.333333, 0.0, 1.0) * 0.18 * nPylonFine;
-      float cleft = clamp((abs(frontFastSin(wx * 1.25 + wz * 0.95 - wy * 0.58 + nPylonBed * 2.6 + pSide)) - 0.942) * 20.408163, 0.0, 1.0)
-                  * clamp((nPylonFine - 0.40) * 2.5, 0.0, 1.0) * 0.34;
-      float bedCrack = clamp((0.18 - nPylonBed) * 7.142857, 0.0, 1.0) * 0.18 + strataGroove + vertJoint + microLam + cleft;
+      float blockCoord = (wx * 0.95 + wz * 1.15) * 0.82 + bedId * 0.417 + strataWarp * 0.35;
+      float blockId = floor(blockCoord);
+      float bedTone = (fract(bedId * 0.381966 + pSide * 0.19) - 0.5) * 0.24
+                    + (fract(blockId * 0.618034 + bedId * 0.2718 + pSide * 0.31) - 0.5) * 0.18;
+      float strataGroove = clamp((abs(bedPhase) - 0.415) * 14.5, 0.0, 1.0) * (0.46 + 0.22 * nPylonFine);
+      float strataUndercut = clamp((bedPhase - 0.28) * 5.8, 0.0, 1.0) * (0.20 + 0.10 * nPylonFine);
+      float strataLip = clamp((-bedPhase - 0.26) * 5.4, 0.0, 1.0) * (0.34 + 0.14 * nPylonBed);
+      float vertJointPhase = abs(fract(blockCoord) - 0.5);
+      float vertJoint = clamp((vertJointPhase - 0.455) * 24.0, 0.0, 1.0) * (0.28 + 0.16 * nPylonBed);
+      float microLam = clamp((abs(fract(wy * 5.6 + strataWarp * 1.8) - 0.5) - 0.41) * 13.333333, 0.0, 1.0) * 0.19 * nPylonFine;
+      float cleft = clamp((abs(frontFastSin(wx * 1.25 + wz * 0.95 - wy * 0.58 + nPylonBed * 2.6 + pSide)) - 0.940) * 20.408163, 0.0, 1.0)
+                  * clamp((nPylonFine - 0.38) * 2.5, 0.0, 1.0) * 0.42;
+      float bedCrack = clamp((0.18 - nPylonBed) * 7.142857, 0.0, 1.0) * 0.20 + strataGroove + strataUndercut + vertJoint + microLam + cleft;
       float innerCornerAO = clamp((2.62 - ax) * 1.666667, 0.0, 1.0) * clamp((1.22 - wz) * 0.961538, 0.0, 1.0) * 0.44;
       float outerWallAO = clamp((ax - 2.88) * 1.388889, 0.0, 1.0) * 0.40;
-      float batterLit = clamp(pn.y * 0.46 - pn.x * 0.24 + pn.z * 0.28, -0.18, 0.85) * 0.24 + strataLip;
-      float pylonRelief = max(0.28, 1.0 - bedCrack) * (1.0 - innerCornerAO) * (1.0 - outerWallAO)
-                        * (0.96 + bedTone + (nPylonBed - 0.5) * 0.22 + (nPylonFine - 0.5) * 0.12 + grainA * 0.10 + batterLit);
+      float batterLit = clamp(pn.y * 0.46 - pn.x * 0.26 + pn.z * 0.28, -0.18, 0.85) * 0.26 + strataLip;
+      float pylonRelief = max(0.26, 1.0 - bedCrack) * (1.0 - innerCornerAO) * (1.0 - outerWallAO)
+                        * (0.96 + bedTone + (nPylonBed - 0.5) * 0.24 + (nPylonFine - 0.5) * 0.13 + grainA * 0.11 + batterLit);
       // Subtle wind-blown golden sand patina hugging the lowest 35 cm where the court drift meets the cliff cheeks
       float pylonSandDust = clamp((0.52 - wy + (nPylonBed - 0.5) * 0.16) * 2.2, 0.0, 1.0) * pylonMask;
       pylonRelief = mix(pylonRelief, max(pylonRelief, 0.98), pylonSandDust * 0.36);
