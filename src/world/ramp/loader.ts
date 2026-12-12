@@ -3207,10 +3207,17 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   * ( 1.0 - smoothstep( 0.78, 0.90, wLum ) )
                   * ( 1.0 - smoothstep( 0.52, 0.66, wSat ) );
                 diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.08, 0.96, 0.74 ), upperZone * ochreBg );
+                // Subtle windblown desert dust-haze clinging to the lower blue star dado where the side sand drifts meet the wall (S03).
+                float dustCrest = 0.48 + 0.11 * sin( vRampWallZY.x * 1.35 ) + 0.06 * cos( vRampWallZY.x * 3.15 + 0.7 );
+                float dadoDustY = 1.0 - smoothstep( 0.14, dustCrest, vRampWallZY.y );
+                float notGoldStar = 1.0 - smoothstep( 0.30, 0.48, wLum );
+                float dustNoise = 0.68 + 0.32 * sin( vRampWallZY.x * 6.4 + vRampWallZY.y * 9.2 ) * cos( vRampWallZY.x * 11.7 - vRampWallZY.y * 13.5 );
+                float dadoDust = dadoDustY * notGoldStar * ( 1.0 - pMask ) * dustNoise * 0.42;
+                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.28, 0.19, 0.10 ), dadoDust );
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.wall.v4';
+        mat.customProgramCacheKey = () => 'ramp.baked.wall.v5';
       }
       materials.set(name, mat);
     }),
