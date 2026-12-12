@@ -413,17 +413,17 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 float _flatLift = mix(1.0, 1.38 * _wStreak, _dFade * clamp((0.088 - luma) * 18.0, 0.0, 1.0) * clamp((luma - 0.006) * 120.0, 0.0, 1.0) * (1.0 - clamp(abs(_chisel) * 5.2, 0.0, 1.0)) * (1.0 - isBlue) * onOuterWall);
                 outgoingLight = outgoingLight * (1.0 + _chisel * onOuterWall) * _flatLift + vec3(0.026, 0.018, 0.009) * max(_chisel, 0.0) * onOuterWall * (1.0 - isBlue);
               }
-              // Subtle warm dusty atmospheric lift behind hero chest & upper-right wall so carved hieroglyphs & silhouette separate from black (SR2 05)
+              // Warm dusty halo rimming the open hero chest + moody upper-rear chiaroscuro vignette framing the chest silhouette (SR2 05)
               if (vTExtra.z > 9.40 && vTExtra.w > -41.95) {
                 float _chestRim = 0.0;
                 if (vTExtra.z > 11.15) {
                   float _wy = -3.50 + vTMasks.w * 2.60;
-                  vec2 _bd = vec2((vTExtra.w + 39.65) * 0.48, (_wy + 1.98) * 0.62);
+                  vec2 _bd = vec2((vTExtra.w + 39.65) * 0.56, (_wy + 2.02) * 0.70);
                   float _rf = 1.0 - clamp(dot(_bd, _bd), 0.0, 1.0);
                   _chestRim = clamp((vTExtra.z - 11.15) * 4.0, 0.0, 1.0) * _rf * _rf;
                 }
-                float _urLift = clamp((vTExtra.z - 9.40) * 0.45, 0.0, 1.0) * clamp((vTExtra.w + 40.50) * 0.40, 0.0, 1.0);
-                outgoingLight += (vec3(0.115, 0.072, 0.030) * _chestRim + vec3(0.038, 0.028, 0.018) * _urLift) * (0.76 + 0.72 * clamp(luma * 26.0, 0.0, 1.0)) * onOuterWall;
+                float _urVig = clamp((vTExtra.z - 10.40) * 0.90, 0.0, 1.0) * clamp((vTMasks.w - 0.24) * 1.45, 0.0, 1.0) * (1.0 - 0.85 * _chestRim);
+                outgoingLight = outgoingLight * (1.0 - 0.58 * _urVig * onOuterWall) + vec3(0.095, 0.060, 0.024) * _chestRim * (0.76 + 0.72 * clamp(luma * 26.0, 0.0, 1.0)) * onOuterWall;
               }
               // Chalky faded Egyptian mineral-lapis pigment in grooves + flaking lower-panel wash on left-wall scorpion relief (SR2 05)
               if (vTExtra.w < -41.9 && vTExtra.z > 8.02 && vTExtra.z < 8.54) {
