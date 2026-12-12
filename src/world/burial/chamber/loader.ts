@@ -330,18 +330,18 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 vec2 _w2 = abs( fract( _sp * 1.13 + vec2( -_sp.y * 0.61, _sp.x * 0.47 ) ) * 2.0 - 1.0 );
                 float _g1 = _w1.x * 0.55 + _w1.y * 0.45;
                 float _g2 = _w2.x * 0.50 + _w2.y * 0.50;
-                // Cool overly warm orange-tan stone into dusty ancient sandstone
+                // Cool overly warm orange-tan stone into dark ash-dusted weathered sandstone (S10)
                 float _luma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
-                vec3 _weathered = mix( diffuseColor.rgb, vec3( _luma ), 0.36 ) * vec3( 0.82, 0.84, 0.87 );
+                vec3 _weathered = mix( diffuseColor.rgb, vec3( _luma ), 0.64 ) * vec3( 0.64, 0.66, 0.70 );
                 // Desert sand & ash drift banked only around the dais perimeter (skip on foreground floor)
                 if ( _sp.y < -107.0 ) {
                   float _dFront = max( 0.0, 1.0 - abs( _sp.y + 107.50 ) * 2.1 ) * step( abs( _sp.x ), 2.05 );
                   float _dStep = max( 0.0, 1.0 - abs( _sp.y + 108.00 ) * 2.8 ) * step( abs( _sp.x ), 1.95 );
                   float _dSide = max( 0.0, 1.0 - abs( abs( _sp.x ) - 1.88 ) * 2.5 ) * step( -111.8, _sp.y ) * step( _sp.y, -107.3 );
                   float _drift = clamp( ( _dFront + _dStep * 0.85 + _dSide * 0.75 ) * ( 0.45 + 0.70 * _g1 ), 0.0, 1.0 );
-                  _weathered = mix( _weathered, vec3( 0.34, 0.30, 0.25 ) * ( 0.84 + 0.28 * _g2 ), _drift * 0.52 );
+                  _weathered = mix( _weathered, vec3( 0.28, 0.26, 0.24 ) * ( 0.82 + 0.30 * _g2 ), _drift * 0.54 );
                 }
-                _weathered *= 0.86 + 0.22 * ( _g1 * 0.65 + _g2 * 0.35 );
+                _weathered *= 0.78 + 0.30 * ( _g1 * 0.65 + _g2 * 0.35 );
                 // Oil-soot scorching, chiseled block joints & sandstone weathering on the two front fire-trench curbs
                 // and front dais steps (linear clamp ramps, zero smoothstep overhead)
                 if ( vBurialWorldPos.y > -3.49 && _sp.y > -108.06 && _sp.y < -105.42 ) {
@@ -352,10 +352,10 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                     float _soot = clamp( ( _inWall * 0.90 + _topLip * 0.55 ) * ( 0.55 + 0.58 * _g1 ), 0.0, 0.92 );
                     float _blk = fract( ( _sp.y + 107.50 ) * 2.0 );
                     float _joint = 1.0 - 0.68 * clamp( 1.0 - min( _blk, 1.0 - _blk ) * 15.4, 0.0, 1.0 );
-                    _weathered *= mix( vec3( 0.88, 0.84, 0.80 ), vec3( 0.56, 0.54, 0.52 ), _soot )
-                      * ( 0.34 * ( 0.72 + 0.42 * _g2 ) * _joint * ( 1.0 - _soot * 0.72 ) );
+                    _weathered *= mix( vec3( 0.88, 0.85, 0.82 ), vec3( 0.52, 0.51, 0.50 ), _soot )
+                      * ( 0.40 * ( 0.72 + 0.42 * _g2 ) * _joint * ( 1.0 - _soot * 0.70 ) );
                   } else if ( _sp.y < -107.45 && abs( _sp.x ) < 1.92 && vBurialWorldPos.y < -2.98 ) {
-                    _weathered *= 0.58 * ( 0.80 + 0.36 * _g2 );
+                    _weathered *= 0.54 * ( 0.78 + 0.38 * _g2 );
                   }
                 }
                 diffuseColor.rgb = _weathered;
