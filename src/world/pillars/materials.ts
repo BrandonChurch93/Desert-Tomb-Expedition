@@ -701,9 +701,9 @@ float pillarsWallSootPlume(vec3 wp) {
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'pillars_dust_mote',
-      color: 0xffe4b0,
+      color: 0xffd690,
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.25,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     }),
