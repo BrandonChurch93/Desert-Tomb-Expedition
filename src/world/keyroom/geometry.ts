@@ -860,8 +860,8 @@ export function buildKeyroomGeometry(
           const d2 = dx * dx + dz * dz;
           if (d2 < minDistSq) minDistSq = d2;
         }
-        const socketWeight = Math.max(0, 1 - Math.max(0, my) / 0.085);
-        socketDark = socketWeight * Math.exp(-minDistSq / (0.092 * 0.092)) * 0.56;
+        const socketWeight = Math.max(0, 1 - Math.max(0, my) / 0.092);
+        socketDark = socketWeight * Math.exp(-minDistSq / (0.105 * 0.105)) * 0.70;
       }
       // Sculpted rough-hewn limestone ridges between spike collars catching warm upward torch bounce
       const ridgeField =
@@ -878,7 +878,7 @@ export function buildKeyroomGeometry(
         underFactor *
         betweenCollars *
         (0.28 + 0.72 * ridgeField) *
-        (0.14 + 0.22 * rightTorchBounce + 0.16 * farTorchBounce);
+        (0.16 + 0.25 * rightTorchBounce + 0.18 * farTorchBounce);
       // Carved limestone fissures & hairline cracks across underside and rough-hewn front face
       const warpA = Math.sin(mx * 13.1 - mz * 9.7 + my * 7.3) * 0.65;
       const crackA = Math.abs(Math.sin(mx * 5.8 + mz * 4.3 + warpA));
@@ -908,7 +908,7 @@ export function buildKeyroomGeometry(
       const hNoise = Math.sin(mx * 23.7 + my * 29.3 + mz * 19.1) * 43758.5453;
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.16;
       const shade = Math.max(
-        0.18,
+        0.12,
         Math.min(1.48, (1.0 - underDark - socketDark - crackDark - jointDark - seamDark - upperDark - leftSideDark) + rightTorchRim + underWarmBounce + dustStreak + strata + grit),
       );
       mCol[i * 3] = shade * (1.0 + rightTorchRim * 0.34 + underWarmBounce * 0.42 + dustStreak * 0.10);
