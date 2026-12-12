@@ -2634,10 +2634,12 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float wMin = min( wGam.r, min( wGam.g, wGam.b ) );
                 float wSat = ( wMax - wMin ) / max( wMax, 0.001 );
                 float wLum = dot( wGam, vec3( 0.299, 0.587, 0.114 ) );
+                float warmNeutral = smoothstep( -0.02, 0.04, wGam.r - wGam.b );
                 float pMask = smoothstep( 0.30, 0.22, wSat )
-                  * smoothstep( 0.36, 0.44, wLum )
-                  * smoothstep( 0.78, 0.70, wLum )
-                  * smoothstep( 0.86, 1.02, vRampWallZY.y );
+                  * smoothstep( 0.35, 0.43, wLum )
+                  * smoothstep( 0.76, 0.68, wLum )
+                  * warmNeutral
+                  * smoothstep( 0.06, 0.14, vRampWallZY.y );
                 if ( pMask > 0.002 ) {
                   float zW = vRampWallZY.x;
                   float yW = vRampWallZY.y;
