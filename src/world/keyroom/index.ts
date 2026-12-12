@@ -566,10 +566,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const dzWall = Math.min(Math.abs(vz - zMin), Math.abs(vz - zMax));
                       const cornerProx = Math.max(0, 1 - dxWall / 0.85) * Math.max(0, 1 - dzWall / 0.85);
                       const ceilProx = Math.max(0, 1 - Math.abs(vy - ceilingY) / 0.65);
-                      const floorProx = Math.max(0, 1 - Math.abs(vy - floorY) / 0.58);
+                      const floorProx = Math.max(0, 1 - Math.abs(vy - floorY) / 0.50);
                       const wallEdgeProx = Math.max(
-                        Math.max(0, 1 - dxWall / 0.68),
-                        Math.max(0, 1 - dzWall / 0.68),
+                        Math.max(0, 1 - dxWall / 0.58),
+                        Math.max(0, 1 - dzWall / 0.58),
                       );
                       const floorWallContact = floorProx * wallEdgeProx;
 
@@ -578,7 +578,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const pedFloorContact = floorProx * Math.max(0, 1 - Math.hypot(pdx, pdz) / 0.64);
 
                       let shade = (1.0 - cornerProx * 0.34 - ceilProx * 0.24)
-                        * (1.0 - floorWallContact * 0.62)
+                        * (1.0 - floorWallContact * 0.74)
                         * (1.0 - pedFloorContact * 0.72);
 
                       // Faint worn pale-dust walking path across the flagstones from entry (0,-66) to pedestal (-0.6,-68) and exit (0,-70)

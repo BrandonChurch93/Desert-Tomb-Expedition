@@ -1513,75 +1513,103 @@ export function buildKeyroomGeometry(
     { solidName: 'Floor sand drifts and sandstone rubble', kind: 'prop' },
   );
 
-  // Subtle sifted pale limestone floor sand mound grounding the base of the right falling sand curtain
+  // Sifted pale limestone floor sand mound under right falling curtain + organic windblown floor-to-wall dust drifts
   {
-    const rings = 8;
-    const segs = 24;
-    const rx = 0.56;
-    const rz = 0.48;
-    const peakH = 0.072;
-    const positions: number[] = [];
-    const uvs: number[] = [];
-    const indices: number[] = [];
+    const buildSandDriftGeo = (
+      rx: number,
+      rz: number,
+      peakH: number,
+      phaseA: number,
+      phaseB: number,
+      rings = 6,
+      segs = 20,
+    ): THREE.BufferGeometry => {
+      const positions: number[] = [];
+      const uvs: number[] = [];
+      const indices: number[] = [];
 
-    // Center apex vertex
-    positions.push(0, peakH, 0);
-    uvs.push(0.5, 0.5);
+      positions.push(0, peakH, 0);
+      uvs.push(0.5, 0.5);
 
-    for (let r = 1; r <= rings; r++) {
-      const t = r / rings; // 0..1
-      const profile = Math.pow(Math.cos(t * Math.PI * 0.5), 2.1);
-      for (let s = 0; s < segs; s++) {
-        const theta = (s / segs) * Math.PI * 2;
-        const lobe =
-          1 +
-          0.14 * Math.sin(theta * 2 + 0.6) +
-          0.09 * Math.cos(theta * 3 - 0.9);
-        const radScale = t * (0.88 + 0.12 * lobe);
-        const px = Math.cos(theta) * rx * radScale;
-        const pz = Math.sin(theta) * rz * radScale;
-        const ripple = t < 0.85 ? Math.sin(t * 14 + theta * 2) * 0.003 * (1 - t) : 0;
-        const py = Math.max(0.001, peakH * profile * (0.90 + 0.10 * lobe) + ripple);
-        positions.push(px, py, pz);
-        // Map [-rx..rx, -rz..rz] onto [0..1, 0..1] so alpha feathers cleanly to 0 before mesh edge
-        uvs.push(0.5 + (px / (rx * 1.05)) * 0.5, 0.5 + (pz / (rz * 1.05)) * 0.5);
+      for (let r = 1; r <= rings; r++) {
+        const t = r / rings;
+        const profile = Math.pow(Math.cos(t * Math.PI * 0.5), 2.1);
+        for (let s = 0; s < segs; s++) {
+          const theta = (s / segs) * Math.PI * 2;
+          const lobe =
+            1 +
+            0.14 * Math.sin(theta * 2 + phaseA) +
+            0.09 * Math.cos(theta * 3 + phaseB);
+          const radScale = t * (0.88 + 0.12 * lobe);
+          const px = Math.cos(theta) * rx * radScale;
+          const pz = Math.sin(theta) * rz * radScale;
+          const ripple = t < 0.85 ? Math.sin(t * 14 + theta * 2 + phaseA) * 0.0025 * (1 - t) : 0;
+          const py = Math.max(0.001, peakH * profile * (0.90 + 0.10 * lobe) + ripple);
+          positions.push(px, py, pz);
+          uvs.push(0.5 + (px / (rx * 1.05)) * 0.5, 0.5 + (pz / (rz * 1.05)) * 0.5);
+        }
       }
-    }
 
-    // Center fan
-    for (let s = 0; s < segs; s++) {
-      const next = (s + 1) % segs;
-      indices.push(0, 1 + next, 1 + s);
-    }
-    // Concentric rings
-    for (let r = 1; r < rings; r++) {
-      const rowA = 1 + (r - 1) * segs;
-      const rowB = 1 + r * segs;
       for (let s = 0; s < segs; s++) {
         const next = (s + 1) % segs;
-        const a0 = rowA + s;
-        const a1 = rowA + next;
-        const b0 = rowB + s;
-        const b1 = rowB + next;
-        indices.push(a0, a1, b1);
-        indices.push(a0, b1, b0);
+        indices.push(0, 1 + next, 1 + s);
       }
-    }
+      for (let r = 1; r < rings; r++) {
+        const rowA = 1 + (r - 1) * segs;
+        const rowB = 1 + r * segs;
+        for (let s = 0; s < segs; s++) {
+          const next = (s + 1) % segs;
+          const a0 = rowA + s;
+          const a1 = rowA + next;
+          const b0 = rowB + s;
+          const b1 = rowB + next;
+          indices.push(a0, a1, b1);
+          indices.push(a0, b1, b0);
+        }
+      }
 
-    const moundGeo = new THREE.BufferGeometry();
-    moundGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    moundGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    moundGeo.setIndex(indices);
-    moundGeo.computeVertexNormals();
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    };
+
+    const floorY = KEYROOM_BOUNDS.floorLevel + 0.002;
+    const sandDriftParts: GeometryPart[] = [
+      // Right-corner sifted sand mound grounding the right falling sand curtain
+      {
+        geometry: buildSandDriftGeo(0.56, 0.48, 0.072, 0.6, -0.9, 8, 24),
+        matrix: makeTransform(0.95, floorY, -69.58, 0, -0.26, 0),
+      },
+      // Back-left corner & left-wall base dust line under the gear recess
+      {
+        geometry: buildSandDriftGeo(0.46, 0.42, 0.052, 1.4, 0.7, 6, 18),
+        matrix: makeTransform(-2.26, floorY, -69.66, 0, 0.34, 0),
+      },
+      {
+        geometry: buildSandDriftGeo(0.26, 0.96, 0.036, 2.1, -1.3, 5, 16),
+        matrix: makeTransform(-2.42, floorY, -68.75, 0, 0.04, 0),
+      },
+      // Far-wall base dust drift to the left of the exit doorway
+      {
+        geometry: buildSandDriftGeo(0.68, 0.25, 0.034, -0.8, 1.9, 5, 16),
+        matrix: makeTransform(-1.46, floorY, -69.80, 0, -0.05, 0),
+      },
+      // Right-wall base dust drift extending forward from the right corner mound
+      {
+        geometry: buildSandDriftGeo(0.24, 0.88, 0.032, 0.9, -2.2, 5, 16),
+        matrix: makeTransform(1.24, floorY, -68.58, 0, -0.04, 0),
+      },
+    ];
 
     const sandMoundMesh = registerMesh(
       'keyroom_right_sand_mound',
-      moundGeo,
+      mergeGeometryParts(sandDriftParts),
       materials.sandMound,
-      { solidName: 'Floor limestone sand mound under right falling curtain', kind: 'prop' },
+      { solidName: 'Floor limestone sand mound and wall-base dust drifts', kind: 'prop' },
     );
-    sandMoundMesh.position.set(0.95, KEYROOM_BOUNDS.floorLevel + 0.002, -69.58);
-    sandMoundMesh.rotation.y = -0.26;
     sandMoundMesh.renderOrder = 1;
   }
 
