@@ -278,52 +278,67 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       smoothstep01((0.032 - z) / 0.006) *
       smoothstep01((r - 0.0126) / 0.0016);
 
-    // 3) Q3 Trial 48 + Trial 56: weathered gunmetal-pewter forged iron base so the shaft reads as steel instead of a near-black silhouette in daylight (DS P1)
-    let cr = 0.30;
-    let cg = 0.48;
-    let cb = 0.96;
+    // 3) Q3 Trial 48 + 56 + 60: cool weathered gunmetal-pewter forged iron base neutralizing the warm rust-brown map so the shaft reads as dark forged steel (DS P1)
+    let cr = 0.22;
+    let cg = 0.46;
+    let cb = 1.16;
 
     // 4) Signature DS P1 scraped bare-steel wear along the upper gooseneck shoulder, outer bend arch, and camera-facing octagonal ridges
-    const shoulderY = smoothstep01((y - 0.140) / 0.020) * smoothstep01((0.258 - y) / 0.012);
-    const outerCurve = smoothstep01((0.068 - z) / 0.040) * smoothstep01((z + 0.024) / 0.022);
+    const shoulderY = smoothstep01((y - 0.136) / 0.018) * smoothstep01((0.262 - y) / 0.012);
+    const outerCurve = smoothstep01((0.072 - z) / 0.042) * smoothstep01((z + 0.026) / 0.022);
     const scrapeNoise =
       0.5 +
       0.30 * Math.sin(y * 165.0 + z * 135.0 + x * 195.0) +
       0.20 * Math.cos(y * 305.0 - z * 185.0 + 1.4);
-    const scrapePatch = shoulderY * outerCurve * smoothstep01((scrapeNoise - 0.30) / 0.24);
+    const scrapePatch = shoulderY * outerCurve * smoothstep01((scrapeNoise - 0.28) / 0.22);
     // Crisp worn steel highlight along the octagonal shaft bevels above the riveted belt loop and outer hook ridge
     const octBevel =
-      smoothstep01((y - 0.122) / 0.010) *
-      smoothstep01((0.248 - y) / 0.018) *
-      smoothstep01((Math.abs(nx) * 0.55 + Math.abs(nz) * 0.45 - 0.44) / 0.28) *
-      0.72;
-    const steelWear = Math.min(1, scrapePatch * 1.32 + octBevel);
-    cr += steelWear * 1.15;
-    cg += steelWear * 1.55;
-    cb += steelWear * 2.25;
+      smoothstep01((y - 0.120) / 0.010) *
+      smoothstep01((0.252 - y) / 0.018) *
+      smoothstep01((Math.abs(nx) * 0.55 + Math.abs(nz) * 0.45 - 0.42) / 0.26) *
+      0.78;
+    const steelWear = Math.min(1, scrapePatch * 1.45 + octBevel);
+    cr += steelWear * 1.45;
+    cg += steelWear * 1.85;
+    cb += steelWear * 2.65;
 
     // 5) Nail-puller claw tips (z > 0.038, y < 0.175): crisp cool brushed steel instead of chalky yellow-cream
     const clawMask = smoothstep01((z - 0.038) / 0.012) * smoothstep01((0.175 - y) / 0.018);
     if (clawMask > 0.001) {
-      cr = cr * (1 - clawMask) + 0.42 * clawMask;
-      cg = cg * (1 - clawMask) + 0.64 * clawMask;
-      cb = cb * (1 - clawMask) + 1.06 * clawMask;
+      cr = cr * (1 - clawMask) + 0.44 * clawMask;
+      cg = cg * (1 - clawMask) + 0.68 * clawMask;
+      cb = cb * (1 - clawMask) + 1.14 * clawMask;
     }
 
     // Blend leather belt loop (rich warm saddle-chestnut leather separating cleanly from the cool gunmetal shaft, matching DS P1)
     if (loopMask > 0.001) {
       const loopEdge = smoothstep01((y - 0.088) / 0.006) * smoothstep01((0.126 - y) / 0.006);
-      const edgeShade = 0.68 + 0.32 * loopEdge;
-      cr = cr * (1 - loopMask) + 0.62 * edgeShade * loopMask;
-      cg = cg * (1 - loopMask) + 0.44 * edgeShade * loopMask;
-      cb = cb * (1 - loopMask) + 0.28 * edgeShade * loopMask;
+      const edgeShade = 0.64 + 0.36 * loopEdge;
+      // Q3 Trial 60: gleaming burnished antique-brass rivet buttons on the leather belt-loop ears (DS P1)
+      const sideRivetDist = Math.hypot(y - 0.114, z);
+      const sideRivet =
+        smoothstep01((Math.abs(x) - 0.0102) / 0.0020) * smoothstep01((0.0056 - sideRivetDist) / 0.0022);
+      const earRivetDist = Math.hypot(x + 0.0025, y - 0.114);
+      const earRivet =
+        smoothstep01((Math.abs(z) - 0.0145) / 0.0022) * smoothstep01((0.0056 - earRivetDist) / 0.0022);
+      const brassRivet = Math.min(1, sideRivet + earRivet);
+      const lr = 0.68 * edgeShade * (1 - brassRivet) + 3.20 * brassRivet;
+      const lg = 0.46 * edgeShade * (1 - brassRivet) + 2.35 * brassRivet;
+      const lb = 0.26 * edgeShade * (1 - brassRivet) + 0.68 * brassRivet;
+      cr = cr * (1 - loopMask) + lr * loopMask;
+      cg = cg * (1 - loopMask) + lg * loopMask;
+      cb = cb * (1 - loopMask) + lb * loopMask;
     }
 
-    // Blend charcoal-black cord-wrapped grip (DS P1 dark coarse twine wrap)
+    // Blend charcoal-black cord-wrapped grip with crisp braided coarse-twine rib contrast (DS P1, Trial 60)
     if (wrapMask > 0.001) {
-      cr = cr * (1 - wrapMask) + 0.14 * wrapMask;
-      cg = cg * (1 - wrapMask) + 0.18 * wrapMask;
-      cb = cb * (1 - wrapMask) + 0.24 * wrapMask;
+      const wrapAngle = Math.atan2(z, x);
+      const cordRib = 0.5 + 0.5 * Math.sin(y * 920.0 + wrapAngle * 2.0);
+      const cordTwist = 0.5 + 0.5 * Math.cos(wrapAngle * 14.0 - y * 260.0);
+      const twineShade = 0.62 + 0.68 * cordRib * (0.72 + 0.28 * cordTwist);
+      cr = cr * (1 - wrapMask) + 0.14 * twineShade * wrapMask;
+      cg = cg * (1 - wrapMask) + 0.17 * twineShade * wrapMask;
+      cb = cb * (1 - wrapMask) + 0.23 * twineShade * wrapMask;
     }
 
     colors[i * 3] = cr;
