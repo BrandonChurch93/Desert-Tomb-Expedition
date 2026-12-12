@@ -592,10 +592,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                             float backSootY = smoothstep(-3.75, -3.15, vBridgeWorldPos.y) * (1.0 - smoothstep(-1.10, 1.15, vBridgeWorldPos.y));
                             float backSoot = backWallMask * backSootY * exp(-plumeX * plumeX * 1.05) * (0.64 + 0.36 * grimeStreak);
                             float ledgeBandY = 1.0 - smoothstep(0.0, 0.34, abs(vBridgeWorldPos.y + 3.52));
-                            float ledgeDz = (vBridgeWorldPos.z + 64.35) / 0.72;
-                            float ledgeDx = bxDist / 0.68;
-                            float ledgeScorch = ledgeBandY * exp(-(ledgeDx * ledgeDx + ledgeDz * ledgeDz) * 0.95) * (0.65 + 0.35 * macroPatch);
-                            farBrazierSoot = clamp(backSoot * 0.95 + ledgeScorch * 0.90, 0.0, 1.0);
+                            float ledgeDz = (vBridgeWorldPos.z + 63.92) / 0.80;
+                            float ledgeDx = bxDist / 0.82;
+                            float ledgeScorch = ledgeBandY * exp(-(ledgeDx * ledgeDx + ledgeDz * ledgeDz) * 0.88) * (0.68 + 0.32 * macroPatch);
+                            farBrazierSoot = clamp(backSoot * 0.95 + ledgeScorch * 0.96, 0.0, 1.0);
                           }
                         }
                         // Smoke/soot darkening toward upper vault & damp lower chasm walls
@@ -735,7 +735,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float bridgeDeckShadow = 1.0 - (1.0 - smoothstep(0.55, 1.35, abs(vBridgeWorldPos.x))) * smoothstep(-4.85, -3.58, vBridgeWorldPos.y) * 0.68;
                           float nearBasinX = 0.50 + 0.50 * (1.0 - smoothstep(-2.45, 0.95, vBridgeWorldPos.x));
                           float courseCatch = (1.0 - pitMortarMask * 0.72) * (0.38 + 0.52 * pitBevelCatch + 0.28 * pitEdgeWear);
-                          float copingLip = smoothstep(-3.82, -3.50, vBridgeWorldPos.y) * (1.0 - pitMortarMask * 0.50);
+                          float copingLip = smoothstep(-3.82, -3.50, vBridgeWorldPos.y) * (1.0 - pitMortarMask * 0.50) * (1.0 - farBrazierSoot * 0.80);
                           vec3 pedestalBounce = vec3(0.115, 0.062, 0.022) * courseCatch + vec3(0.155, 0.086, 0.028) * copingLip;
                           float pedestalMask = clamp(farPedestalZ * underBrazierX * bridgeDeckShadow + nearPedestalZ * nearBasinX * 0.92, 0.0, 1.15);
                           totalEmissiveRadiance += (diffuseColor.rgb * 0.80 + vec3(0.036, 0.022, 0.010)) * pedestalBounce * pedestalDepth * pedestalMask;
@@ -773,7 +773,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float threshDoorFade = 1.0 - (1.0 - smoothstep(-65.12, -64.86, vBridgeWorldPos.z)) * (1.0 - smoothstep(0.55, 0.85, abs(vBridgeWorldPos.x)));
                           float threshGrain = 0.80 + 0.20 * macroPatch;
                           vec3 threshGlow = mix(vec3(0.34, 0.185, 0.046), vec3(0.46, 0.255, 0.066), smoothstep(0.55, 2.05, abs(vBridgeWorldPos.x)));
-                          totalEmissiveRadiance += (diffuseColor.rgb * 0.72 + vec3(0.11, 0.075, 0.035)) * threshGlow * threshY * threshZ * threshFlank * threshDoorFade * threshGrain * (1.0 - farBrazierSoot * 0.42);
+                          totalEmissiveRadiance += (diffuseColor.rgb * 0.72 + vec3(0.09, 0.062, 0.028)) * threshGlow * threshY * threshZ * threshFlank * threshDoorFade * threshGrain * (1.0 - farBrazierSoot * 0.88);
                         }
                         // Smooth radially graded near-ledge oil-basin firelight bloom climbing the near side walls & entry archway flanks
                         // Preserve mortar-groove & reverse-wall ashlar block contrast instead of washing out with uniform smoothStone
@@ -795,7 +795,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v28_ashlar_variation';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v29_brazier_ledge_soot';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);

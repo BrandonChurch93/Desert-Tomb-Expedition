@@ -220,6 +220,18 @@ export function createBridgeMaterials(
           bBrinkCatch = bBrinkLip * smoothstep(0.45, 0.85, vBrinkWorldNormal.y) * (1.0 - bContactDark * 0.70) * (1.0 - bJointMask * 0.85) * bChipMod;
           diffuseColor.rgb += vec3(0.155, 0.142, 0.118) * bBrinkCatch;
         }
+        // Soot & ash contact falloff on the narrow far stone coping lip directly beneath the left & right fire-bowl tripods (Re-Judge 179 Gap 3)
+        float farBrazierAsh = 0.0;
+        if (vBrinkWorldPos.z < -63.0) {
+          float bTripodDx = (abs(vBrinkWorldPos.x) - 2.08) / 0.82;
+          float bTripodDz = (vBrinkWorldPos.z + 63.76) / 0.56;
+          float bAshMottle = 0.78 + 0.22 * sin(vBrinkWorldPos.x * 13.7 + vBrinkWorldPos.z * 17.3) * cos(vBrinkWorldPos.x * 7.9 - vBrinkWorldPos.z * 11.1);
+          float bLipAsh = exp(-(bTripodDx * bTripodDx + bTripodDz * bTripodDz) * 0.92) * bAshMottle;
+          float bUnderSpan = smoothstep(1.18, 1.82, abs(vBrinkWorldPos.x)) * (1.0 - smoothstep(2.65, 2.85, abs(vBrinkWorldPos.x)));
+          farBrazierAsh = clamp(bLipAsh * 0.92 + bUnderSpan * 0.36 * bAshMottle, 0.0, 1.0);
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.24, 0.22, 0.21), farBrazierAsh * 0.84);
+          bCreviceAO = max(bCreviceAO, farBrazierAsh * 0.86);
+        }
         `,
       )
       .replace(
@@ -247,28 +259,30 @@ export function createBridgeMaterials(
           totalEmissiveRadiance += vec3(0.095, 0.056, 0.022) * leftGutterSpan * chamferEdge * clamp(chamferBevel, 0.0, 1.0) * chipVar;
         }
         // Warm brazier bounce & worn limestone edge catchlight along the vertical front face, top paving & chamfered left corner of the far coping / threshold blocks
+        // Grounded with charred soot/ash falloff beneath the left & right fire-bowl tripods (farBrazierAsh)
         if (vBrinkWorldPos.z < -63.0) {
+          float ashDamp = 1.0 - farBrazierAsh * 0.88;
           float topFace = smoothstep(0.40, 0.90, vBrinkWorldNormal.y);
           if (topFace > 0.001) {
-            float farBrazierProx = 0.62 + 0.38 * smoothstep(0.35, 2.05, abs(vBrinkWorldPos.x));
+            float farBrazierProx = 0.56 + 0.34 * smoothstep(0.35, 1.55, abs(vBrinkWorldPos.x));
             float farSlabGrain = 0.82 + 0.18 * sin(vBrinkWorldPos.x * 11.3 + vBrinkWorldPos.z * 9.7);
-            vec3 farTopGlow = mix(vec3(0.30, 0.165, 0.042), vec3(0.44, 0.240, 0.062), smoothstep(0.45, 2.05, abs(vBrinkWorldPos.x)));
-            totalEmissiveRadiance += (diffuseColor.rgb * 0.72 + vec3(0.10, 0.070, 0.032)) * farTopGlow * topFace * farBrazierProx * farSlabGrain;
+            vec3 farTopGlow = mix(vec3(0.28, 0.155, 0.040), vec3(0.40, 0.215, 0.055), smoothstep(0.45, 1.65, abs(vBrinkWorldPos.x)));
+            totalEmissiveRadiance += (diffuseColor.rgb * 0.72 + vec3(0.08, 0.055, 0.024)) * farTopGlow * topFace * farBrazierProx * farSlabGrain * ashDamp;
           }
           float frontFace = smoothstep(0.28, 0.78, vBrinkWorldNormal.z);
           if (frontFace > 0.001) {
             float upperArris = smoothstep(-3.61, -3.485, vBrinkWorldPos.y);
-            float underBrazier = 0.55 + 0.45 * smoothstep(0.65, 2.05, abs(vBrinkWorldPos.x));
+            float underBrazier = 0.50 + 0.36 * smoothstep(0.55, 1.45, abs(vBrinkWorldPos.x));
             float chipMod = 0.78 + 0.22 * sin(vBrinkWorldPos.x * 13.7 + vBrinkWorldPos.y * 21.3);
-            vec3 lipBounce = mix(vec3(0.055, 0.032, 0.014), vec3(0.145, 0.092, 0.044), upperArris);
-            totalEmissiveRadiance += (diffuseColor.rgb * 0.75 + vec3(0.12, 0.09, 0.05)) * lipBounce * frontFace * underBrazier * chipMod;
+            vec3 lipBounce = mix(vec3(0.048, 0.028, 0.012), vec3(0.115, 0.072, 0.032), upperArris);
+            totalEmissiveRadiance += (diffuseColor.rgb * 0.75 + vec3(0.09, 0.068, 0.036)) * lipBounce * frontFace * underBrazier * chipMod * ashDamp;
           }
           if (vBrinkWorldPos.x < -0.55 && vBrinkWorldPos.z > -63.85) {
             float farLeftCorner = smoothstep(-2.65, -2.05, vBrinkWorldPos.x) * (1.0 - smoothstep(-1.10, -0.55, vBrinkWorldPos.x));
             float farChamfer = (1.0 - smoothstep(0.0, 0.26, abs(vBrinkWorldPos.z + 63.48))) * smoothstep(-3.60, -3.48, vBrinkWorldPos.y);
             float farBevel = smoothstep(0.25, 0.92, vBrinkWorldNormal.y) + smoothstep(0.25, 0.85, vBrinkWorldNormal.z) * 0.75;
             float farChip = 0.80 + 0.20 * sin(vBrinkWorldPos.x * 13.1 - vBrinkWorldPos.z * 11.4);
-            totalEmissiveRadiance += vec3(0.110, 0.066, 0.026) * farLeftCorner * farChamfer * clamp(farBevel, 0.0, 1.0) * farChip;
+            totalEmissiveRadiance += vec3(0.075, 0.044, 0.018) * farLeftCorner * farChamfer * clamp(farBevel, 0.0, 1.0) * farChip * (1.0 - farBrazierAsh * 0.92);
           }
         }
         // Warm oil-basin firelight graze & worn sandy-limestone arris catchlight on the near chasm-facing coping lip (return crossing)
@@ -285,7 +299,7 @@ export function createBridgeMaterials(
         `,
       );
   };
-  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v8';
+  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v9_brazier_ash';
   // World-space chipped broken-stone shoulder edges, dusty limestone grit & spalled chasm lip (zero extra draw calls)
   bridgeDeck.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
