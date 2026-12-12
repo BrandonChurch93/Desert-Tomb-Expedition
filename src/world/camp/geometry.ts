@@ -3240,15 +3240,15 @@ export function buildMapTableAndPropsGeometry(
       const u = uv.getX(i);
       const v = uv.getY(i);
       uv.setXY(i, (side < 0 ? 0.16 : 0.42) + u * 0.34, 0.22 + v * 0.48);
-      // Deep stitched spine gutter crease, warm sun-tanned fore-edge/margin foxing & layered page-stack shadow
-      const gutterAo = 0.18 + 0.84 * smoothstep(0.0, 0.36, t);
-      const crownLift = py > 0 ? Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * 0.19 : 0;
-      const edgeTan = Math.max(smoothstep(0.74, 1.0, t), smoothstep(0.055, 0.09, Math.abs(pz)));
-      const edgeDim = py < 0 ? 0.64 : 1.0;
+      // Crisp stitched spine gutter crease, sun-bleached ivory page crown & bright layered paper-stack edges
+      const gutterAo = 0.34 + 0.72 * smoothstep(0.0, 0.34, t);
+      const crownLift = py > 0 ? Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * 0.34 : 0.08;
+      const edgeTan = Math.max(smoothstep(0.76, 1.0, t), smoothstep(0.058, 0.09, Math.abs(pz)));
+      const edgeDim = py < 0 ? 0.84 : 1.0;
       const base = (gutterAo + crownLift) * edgeDim;
-      colors[i * 3] = Math.min(1.36, base * (1.12 - edgeTan * 0.06));
-      colors[i * 3 + 1] = Math.min(1.30, base * (1.09 - edgeTan * 0.11));
-      colors[i * 3 + 2] = Math.min(1.20, base * (1.02 - edgeTan * 0.18));
+      colors[i * 3] = Math.min(1.62, base * (1.30 - edgeTan * 0.05));
+      colors[i * 3 + 1] = Math.min(1.56, base * (1.27 - edgeTan * 0.08));
+      colors[i * 3 + 2] = Math.min(1.44, base * (1.20 - edgeTan * 0.13));
     }
     pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     pGeo.computeVertexNormals();
