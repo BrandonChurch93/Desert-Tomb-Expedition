@@ -250,20 +250,34 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     };
     const applyVesselFireRimShader = (mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
       const cloned = mat.clone();
-      cloned.customProgramCacheKey = () => 'burial.dais.vesselFireRim.v1';
+      cloned.customProgramCacheKey = () => 'burial.dais.vesselFireRim.v2';
       cloned.onBeforeCompile = (shader) => {
         shader.uniforms.uBurialVesselFireLit = vesselFireLitUniform;
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vVesselPos;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvVesselPos = position;');
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nuniform float uBurialVesselFireLit;')
+          .replace('#include <common>', '#include <common>\nvarying vec3 vVesselPos;\nuniform float uBurialVesselFireLit;')
+          .replace(
+            '#include <color_fragment>',
+            `#include <color_fragment>
+            // Wheel-thrown terracotta lathe rings, shoulder patina band, and base-to-dais contact shadow (T82)
+            float _vLathe = 0.94 + 0.06 * sin( vVesselPos.y * 92.0 );
+            float _vBaseAo = mix( 0.34, 1.0, smoothstep( 0.0, 0.085, vVesselPos.y ) );
+            float _vBand = 1.0 - 0.18 * exp( -pow( ( vVesselPos.y - 0.34 ) * 22.0, 2.0 ) );
+            diffuseColor.rgb *= _vLathe * _vBaseAo * _vBand;`,
+          )
           .replace(
             '#include <lights_fragment_end>',
             `#include <lights_fragment_end>
             if ( uBurialVesselFireLit > 0.001 ) {
-              // Crisp warm rear-trough firelight Fresnel rim wrap modulated by vessel albedo (zero when fires are out)
+              // Crisp warm rear-trough firelight Fresnel rim wrap + glazed terracotta/bronze specular edge catch (zero when fires are out, T82)
               float _vf1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
               float _vRim = _vf1 * _vf1 * _vf1;
-              reflectedLight.indirectDiffuse += ( vec3( 0.42, 0.16, 0.030 ) * _vRim * ( 0.25 + 1.35 * diffuseColor.rgb )
-                + vec3( 0.045, 0.018, 0.005 ) * diffuseColor.rgb ) * uBurialVesselFireLit;
+              float _vShoulder = smoothstep( 0.06, 0.24, vVesselPos.y );
+              reflectedLight.indirectDiffuse += ( vec3( 0.56, 0.22, 0.040 ) * _vRim * ( 0.30 + 1.45 * diffuseColor.rgb )
+                + vec3( 0.070, 0.028, 0.007 ) * diffuseColor.rgb * _vShoulder ) * uBurialVesselFireLit;
+              reflectedLight.indirectSpecular += vec3( 0.26, 0.11, 0.024 ) * _vRim * _vShoulder * uBurialVesselFireLit;
             }`,
           );
       };
