@@ -811,10 +811,18 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
       float bBowlMask = smoothstep( 0.20, 0.30, vBrazierLPos.y );
       float bHam = 0.90 + 0.14 * sin( vBrazierLPos.y * 58.0 + atan( vBrazierLPos.z, vBrazierLPos.x ) * 11.0 );
       float bSheen = ( 0.54 + 0.58 * brazierFres + ( 0.62 * bSpec + 0.34 * bLipBand ) * bBowlMask ) * bHam;
-      totalEmissiveRadiance *= vColor.rgb * bSheen;`,
+      // Subtle warm ember-firelight bounce reflected ONLY on the inward-facing inner bowl wall & inner rolled rim
+      float bRad = length( vBrazierLPos.xz );
+      vec2 bOutXZ = vBrazierLPos.xz / max( bRad, 0.001 );
+      float bInward = clamp( -dot( bLN.xz, bOutXZ ), 0.0, 1.0 );
+      float bInnerFace = smoothstep( 0.08, 0.70, bInward );
+      float bInnerBand = smoothstep( 0.40, 0.47, vBrazierLPos.y ) * ( 1.0 - smoothstep( 0.275, 0.312, bRad ) );
+      float bEmberBounce = bInnerBand * bInnerFace * ( 0.88 + 0.12 * sin( atan( vBrazierLPos.z, vBrazierLPos.x ) * 7.0 ) );
+      totalEmissiveRadiance = totalEmissiveRadiance * vColor.rgb * bSheen
+        + vec3( 0.78, 0.24, 0.038 ) * ( bEmberBounce * bHam );`,
       );
   };
-  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v3';
+  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v5';
   disposables.push(brazierMat);
 
   const tintGeo = (g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry => {
@@ -884,7 +892,7 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
     const cLip = new THREE.Color(0x9e6328);
     const cBelly = new THREE.Color(0x5a3619);
     const cBase = new THREE.Color(0x201107);
-    const cInner = new THREE.Color(0x4a200b);
+    const cInner = new THREE.Color(0x8c3a12);
     const cTmp = new THREE.Color();
     for (let i = 0; i < n; i++) {
       const px = pos.getX(i);
