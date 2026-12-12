@@ -575,6 +575,13 @@ export function buildPillarsGeometry(
     geometry: new THREE.BoxGeometry(4.46, 0.055, 0.52, 16, 1, 4),
     matrix: makeTransform(0.0, PILLARS_BOUNDS.floorLevel + 0.0275, -28.26),
   });
+  // Stepped inner stone door-jamb bevels at the entrance threshold (z ∈ [-28.39, -28.13]) catching upward trough-flame graze
+  for (const sx of [-1, 1]) {
+    stoneParts.push({
+      geometry: new THREE.BoxGeometry(0.11, 3.66, 0.26, 1, 8, 2),
+      matrix: makeTransform(sx * 1.88, PILLARS_BOUNDS.floorLevel + 1.83, -28.26),
+    });
+  }
 
   // Helper: build a box with only the visible faces (drops buried undersides, wall backs, and internal caps)
   // and UV-tiled along Z so continuous sandstone strips never stretch texture or waste triangles.
@@ -993,6 +1000,18 @@ export function buildPillarsGeometry(
         r = (0.72 + 2.45 * warmGraze) * grain;
         g = (0.54 + 1.95 * warmGraze) * grain;
         b = (0.34 + 1.18 * warmGraze) * grain;
+      } else if (wz > -28.45 && Math.abs(wx) > 1.78 && Math.abs(wx) < 2.02 && wy >= -3.52 && wy < 0.25) {
+        // Stepped inner entry door-jamb bevels (z ∈ [-28.39, -28.13]): warm upward oil-trough flame graze
+        // catching the lower hall-facing bevel edges and tapering smoothly into shadowed upper lintel stone
+        const grain = 0.90 + 0.18 * hash2(Math.floor((wx + 4.0) * 5.0), Math.floor((wy + 4.0) * 3.2));
+        const upwardFade = 1.0 - smoothstep(-3.20, -0.05, wy);
+        const footContact = 0.56 + 0.44 * smoothstep(-3.50, -3.12, wy);
+        const hallSide = 1.0 - smoothstep(-28.39, -28.13, wz) * 0.72;
+        const innerEdge = 1.0 - smoothstep(1.825, 1.935, Math.abs(wx)) * 0.42;
+        const flameGraze = upwardFade * footContact * hallSide * innerEdge;
+        r = (0.48 + 2.85 * flameGraze) * grain;
+        g = (0.38 + 1.82 * flameGraze) * grain;
+        b = (0.26 + 0.74 * flameGraze) * grain;
       }
       colors[i * 3] = r;
       colors[i * 3 + 1] = g;
