@@ -951,7 +951,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v2';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v3';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -979,12 +979,19 @@ varying vec3 vMrWorldNorm;`,
 {
   vec3 wn0 = normalize(vMrWorldNorm);
   float lowRockMask = 1.0 - smoothstep(0.15, 1.15, vMrWorldPos.y);
+  float cliffMask = 1.0 - lowRockMask;
   // Warm terracotta/ochre sandstone in shadowed flanks transitioning to cool moonlit silver-blue on upward facets
   float moonShift = smoothstep(0.18, 0.85, wn0.y);
   vec3 warmSandstone = vec3(0.92, 0.72, 0.56);
   vec3 coolMoonStone = vec3(0.74, 0.84, 0.98);
   vec3 tint = mix(warmSandstone, coolMoonStone, moonShift * (0.62 + 0.25 * lowRockMask));
-  diffuseColor.rgb *= mix(vec3(0.95, 0.88, 0.82), tint, 0.52 + 0.48 * lowRockMask);
+  diffuseColor.rgb *= mix(vec3(0.84, 0.82, 0.86), tint, 0.42 + 0.58 * lowRockMask);
+
+  // Subtle horizontal sedimentary strata on tall canyon-mouth walls (smooth multi-frequency, zero banding)
+  float strataWave = sin(vMrWorldPos.y * 5.2 + sin(vMrWorldPos.x * 0.55 + vMrWorldPos.z * 0.45) * 1.1) * 0.65
+                   + sin(vMrWorldPos.y * 12.6 + vMrWorldPos.z * 0.75) * 0.35;
+  float strataMod = 1.0 + strataWave * 0.14 * cliffMask;
+  diffuseColor.rgb *= strataMod;
 
   // Tight sand-contact grounding crease + subtle wind-blown moonlit sand dusting along base (y ≈ -1.20)
   float baseCrease = smoothstep(-1.22, -0.82, vMrWorldPos.y);
@@ -999,6 +1006,7 @@ varying vec3 vMrWorldNorm;`,
 {
   vec3 wn = normalize(vMrWorldNorm);
   float lowRockMask = 1.0 - smoothstep(0.15, 1.15, vMrWorldPos.y);
+  float cliffMask = 1.0 - lowRockMask;
   // Cool sky/opposite-wall moonlit canyon bounce illuminating shadowed rock planes & cracks
   vec3 coolBounceDir = normalize(vec3(0.76, 0.34, -0.55));
   float coolNdotL = clamp(dot(wn, coolBounceDir) * 0.72 + 0.28, 0.0, 1.0);
@@ -1006,6 +1014,25 @@ varying vec3 vMrWorldNorm;`,
   float texLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
   float crackMask = smoothstep(0.06, 0.42, texLuma);
   vec3 coolBounce = diffuseColor.rgb * vec3(0.22, 0.28, 0.40) * coolNdotL * (0.32 + 0.82 * crackMask);
+
+  // Soft cool sky-fill gradient + faint strata on tall canyon-mouth walls so faces read as rock (darker than sky)
+  float skyHeight = smoothstep(-0.9, 5.8, vMrWorldPos.y);
+  float cliffStrata = 0.86 + 0.14 * sin(vMrWorldPos.y * 5.2 + sin(vMrWorldPos.x * 0.55 + vMrWorldPos.z * 0.45) * 1.1);
+  float skyFacing = clamp(wn.y * 0.55 + 0.55, 0.18, 1.0);
+  vec3 cliffSkyFill = (diffuseColor.rgb * 0.65 + vec3(0.06, 0.075, 0.11))
+                    * vec3(0.14, 0.19, 0.31)
+                    * (0.35 + 0.65 * skyHeight)
+                    * skyFacing * cliffStrata
+                    * (0.35 + 0.65 * crackMask)
+                    * cliffMask;
+
+  // Cool moonlit rim along upper ledges and inner silhouette edges of the canyon walls
+  vec3 viewDir = normalize(cameraPosition - vMrWorldPos);
+  float edgeFresnel = pow(1.0 - max(0.0, dot(wn, viewDir)), 2.6);
+  float upperLedge = smoothstep(0.06, 0.72, wn.y);
+  float rimHeight = smoothstep(-0.35, 3.6, vMrWorldPos.y);
+  float cliffRimMask = clamp(edgeFresnel * 0.72 + upperLedge * 0.55, 0.0, 1.0) * (0.35 + 0.65 * rimHeight);
+  vec3 cliffMoonRim = vec3(0.18, 0.25, 0.40) * cliffRimMask * cliffStrata * (0.28 + 0.72 * crackMask) * cliffMask;
 
   // Chipped-edge moonlit sandstone rim catchlight on low foreground boulders (breaks up flat grey mass)
   vec3 moonRimDir = normalize(vec3(0.28, 0.82, 0.50));
@@ -1024,7 +1051,7 @@ varying vec3 vMrWorldNorm;`,
   float sideFace = 1.0 - smoothstep(0.35, 0.82, wn.y);
   vec3 sandstoneWarmth = diffuseColor.rgb * vec3(0.16, 0.09, 0.04) * sideFace * lowRockMask * (0.35 + 0.65 * crackMask);
 
-  totalEmissiveRadiance += coolBounce + chippedCatch + warmBounce + sandstoneWarmth;
+  totalEmissiveRadiance += coolBounce + cliffSkyFill + cliffMoonRim + chippedCatch + warmBounce + sandstoneWarmth;
 }`,
       );
   };
