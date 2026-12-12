@@ -454,6 +454,15 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.65 + 0.55 * _lGrain ), vec3( 0.26, 0.23, 0.19 ) * ( 0.78 + 0.36 * _lN2 ), _dustAmt );
                 diffuseColor.rgb = diffuseColor.rgb * ( 1.0 - 0.55 * _chipNotch ) + vec3( 0.075, 0.064, 0.050 ) * _chipScuff;
               }
+            } else if ( vBurialWorldPos.y > -2.26 && vBurialWorldPos.x > -0.40 && vBurialWorldPos.z < -110.15 && vBurialWorldNormal.y < 0.35 && ( vBurialWorldNormal.x < -0.15 || vBurialWorldNormal.y < -0.15 ) ) {
+              // Dark granite underside bevel of the lifted sarcophagus lid (burial-mask-film upper right): fine carved granite grain & subtle micro-chisel striations (Re-Judge 183 Gap #3 / T130)
+              vec2 _ubP = vec2( vBurialWorldPos.z * 1.15 + vBurialWorldPos.x * 0.65, vBurialWorldPos.y * 2.2 - vBurialWorldPos.x * 0.45 );
+              float _ubN1 = _bVNoise( _ubP * 18.0 );
+              float _ubN2 = _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _ubP * 54.0 + vec2( _ubN1 * 1.4, -_ubN1 * 1.1 ) );
+              float _ubN3 = _bVNoise( mat2( 0.52, 0.85, -0.85, 0.52 ) * _ubP * 165.0 + vec2( _ubN2 * 2.1, -_ubN1 * 1.7 ) );
+              float _ubChisel = abs( fract( ( _ubP.x * 0.88 + _ubP.y * 0.47 ) * 86.0 ) * 2.0 - 1.0 );
+              float _ubGrain = _ubN1 * 0.44 + _ubN2 * 0.34 + _ubN3 * 0.10 + _ubChisel * 0.12;
+              diffuseColor.rgb = diffuseColor.rgb * ( 0.48 + 0.68 * _ubGrain );
             } else if ( vBurialWorldPos.y < -2.23 && vBurialWorldNormal.y > 0.45 && vBurialWorldPos.z > -109.15 ) {
               // Settled tomb dust in upward-facing sarcophagus base recesses (zero-trig low-frequency drift)
               vec2 _rp = vBurialWorldPos.xz;
@@ -522,6 +531,22 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _chDark = smoothstep( 0.28, 0.10, dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) ) * smoothstep( 0.14, 0.05, reflectedLight.directDiffuse.r );
               reflectedLight.indirectDiffuse += vec3( 0.072, 0.048, 0.016 ) * _mFall * _mFace * _mTex * _mLit;
               reflectedLight.indirectSpecular += vec3( 0.056, 0.040, 0.024 ) * _chRidge * _chRim * _chDark * ( 0.30 + 0.70 * _bFresnel ) * _mLit;
+            }
+            if ( vBurialWorldPos.y > -2.26 && vBurialWorldPos.x > -0.40 && vBurialWorldPos.z < -110.15 && vBurialWorldNormal.y < 0.35 && ( vBurialWorldNormal.x < -0.15 || vBurialWorldNormal.y < -0.15 ) ) {
+              // Whisper of fine carved granite grain & warm gold-mask bounce along the lower bevel edge of the lifted sarcophagus lid (Re-Judge 183 Gap #3 / T130; zero when unlit)
+              vec3 _ubVec = vec3( -0.08, -2.44, -111.18 ) - vBurialWorldPos;
+              float _ubDist2 = dot( _ubVec, _ubVec );
+              float _ubFall = clamp( 1.0 - _ubDist2 * 0.72, 0.0, 1.0 );
+              _ubFall *= _ubFall;
+              float _ubFace = clamp( dot( vBurialWorldNormal, normalize( _ubVec ) ) * 0.75 + 0.42, 0.20, 1.0 );
+              float _ubEdge = 0.38 + 0.62 * clamp( ( -2.14 - vBurialWorldPos.y ) * 9.5, 0.0, 1.0 );
+              vec2 _ubLp = vec2( vBurialWorldPos.z * 1.15 + vBurialWorldPos.x * 0.65, vBurialWorldPos.y * 2.2 );
+              float _ubStroke = abs( fract( ( _ubLp.x * 0.86 + _ubLp.y * 0.51 ) * 112.0 ) * 2.0 - 1.0 );
+              float _ubBreak = _bVNoise( _ubLp * 28.0 );
+              float _ubRidge = smoothstep( 0.40, 0.92, _ubStroke ) * ( 0.40 + 0.60 * _ubBreak );
+              float _ubLit = clamp( dot( reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, vec3( 1.0 ) ) * 12.0, 0.0, 1.0 );
+              reflectedLight.indirectDiffuse += vec3( 0.105, 0.066, 0.018 ) * _ubFall * _ubFace * _ubEdge * ( 0.78 + 0.22 * _ubBreak ) * _ubLit;
+              reflectedLight.indirectSpecular += vec3( 0.058, 0.038, 0.016 ) * _ubRidge * _ubFall * _ubEdge * ( 0.35 + 0.65 * _bFresnel ) * _ubLit;
             }`,
           );
         }
