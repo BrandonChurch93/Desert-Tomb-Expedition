@@ -1,44 +1,49 @@
 {
   "unit": "kings",
   "branch": "quality3/kings",
-  "commit": "85b76fe67ffe418d957dc677f2ff1a805ba4f894",
-  "rejudge_number": 144,
-  "judged_at_mt": "2026-12-12 02:13 AM MST",
+  "commit": "7dff3a7de4914af8969ed8d3b25ddd6f20d87e46",
+  "rejudge_number": 159,
+  "judged_at_mt": "2026-12-12 06:27 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "b2062306",
+  "previous_commit": "85b76fe6",
   "frametime_5leg_vs_242c116b": {
     "gallery.test": {
-      "legs_ms": { "A1": 2267.4, "B1": 2251.0, "A2": 2235.0, "B2": 2243.7, "A3": 2258.8 },
-      "base_median_ms": 2258.8,
-      "base_spread_ms": 32.4,
-      "base_spread_pct": 1.43,
-      "new_mean_ms": 2247.35,
-      "delta_pct": -0.51,
+      "legs_ms": { "A1": 2344.4, "B1": 2332.7, "A2": 2343.7, "B2": 2303.4, "A3": 2376.2 },
+      "base_median_ms": 2344.4,
+      "base_spread_ms": 32.5,
+      "base_spread_pct": 1.39,
+      "new_mean_ms": 2318.05,
+      "delta_pct": -1.12,
       "drawCalls": 257,
       "triangles": 1142931,
       "baseDrawCalls": 261,
       "baseTriangles": 1144942
     },
     "gallery.look": {
-      "legs_ms": { "A1": 2302.5, "B1": 2318.5, "A2": 2306.6, "B2": 2322.3, "A3": 2320.9 },
-      "base_median_ms": 2306.6,
-      "base_spread_ms": 18.4,
-      "base_spread_pct": 0.80,
-      "new_mean_ms": 2320.4,
-      "delta_pct": 0.60,
+      "legs_ms": { "A1": 2423.3, "B1": 2429.0, "A2": 2389.9, "B2": 2392.7, "A3": 2351.7 },
+      "base_median_ms": 2389.9,
+      "base_spread_ms": 71.6,
+      "base_spread_pct": 3.00,
+      "new_mean_ms": 2410.85,
+      "delta_pct": 0.88,
       "drawCalls": 247,
       "triangles": 1136713,
       "baseDrawCalls": 251,
       "baseTriangles": 1138724
     }
   },
-  "full_suite": "103/104 files, 686/687 tests PASS (npx vitest run --maxWorkers=2; standalone tools/still-fresh.test.mjs hit only the known 1-px gallery.look flake, not counted per Lead ruling)",
-  "sheet": "judging/q3/sheets/kings-85b76fe6-sheet.jpg",
+  "full_suite": "104/104 files, 687/687 tests PASS (npx vitest run --maxWorkers=2)",
+  "lowest_resources_mb": {
+    "root_free": 1382,
+    "shm_free": 825,
+    "mem_available": 3992
+  },
+  "sheet": "judging/q3/sheets/kings-7dff3a7d-sheet.jpg",
   "top_three_gaps": [
-    "In 03-king1-film (close-up on King 1), the hammered-gold cheeks and brow catch a slightly smooth broad specular wash from the right torch; a whisper of fine carved micro-relief around the cheekbones and nose bridge would heighten close-up tactile realism.",
-    "In 01-gallery-look-rough and 04-gallery-look-film (left foreground, King 1's striped robe), the royal-blue stripes read slightly higher-chroma than the aged mineral lapis on the adjacent murals; toning the blue stripe saturation subtly toward dusty mineral lapis would unify King 1 even more closely with the gallery palette.",
-    "In 02-player-back-rough (left foreground, King 7), the dark indigo lower tunic drops slightly deep in shadow facing away from the far torch; a faint warm bounced-sand rim highlight along the lower vertical pleats would keep the sculpted drape crisp in reverse view."
+    "In 02-player-back-rough (left foreground, King 7), the dark indigo lower tunic drops slightly deep in shadow facing away from the far torch; a subtle warm bounced-sand rim along the lower vertical pleats would keep the sculpted drape crisp in reverse view.",
+    "In 01-gallery-look-rough and 04-gallery-look-film (right foreground, King 2), the lower brown-red dotted robe has slightly low highlight-to-shadow separation near the ankle; a whisper of warm torchlight grazing across the lower hem pleats would sharpen silhouette depth against the plinth.",
+    "In 03-king1-film (close-up on King 1), the inner rim of the broad polychrome collar catches a slightly uniform sheen across the turquoise and ochre bands; faint incised bead-groove shadow between the collar tiers would heighten close-up craft realism."
   ]
 }
