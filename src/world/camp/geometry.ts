@@ -2019,18 +2019,18 @@ function appendClosedCrate(
     for (let i = 0; i < pos.count; i++) {
       const yFrac = Math.max(0, Math.min(1, (pos.getY(i) + localYOffset + h * 0.5) * invH));
       const upFace = Math.max(0, nrm.getY(i));
-      // Grounded inter-crate / sand-contact AO at bottom seam + warm Sahara dust collar + sun-bleached cedar/pine rail lift
-      const seamAo = 0.72 + 0.28 * smoothstep(0.0, 0.22, yFrac);
-      const lidSun = upFace * (isRail ? 0.24 : 0.20);
-      const sandDust = Math.exp(-Math.pow((yFrac - 0.14) / 0.14, 2)) * 0.28;
-      const base = (isRail ? 1.24 + yFrac * 0.20 : 1.12 + yFrac * 0.20) * seamAo + lidSun;
-      // Warm sun-bleached desert pine with dusty Sahara ochre patina near the base and crisp rail/panel separation
-      const r = base * (1.09 + upFace * 0.04);
-      const g = base * (1.03 + upFace * 0.03);
-      const b = base * (0.90 + upFace * 0.02);
-      cols[i * 3] = Math.min(1.54, r * (1 - sandDust) + 1.26 * sandDust);
-      cols[i * 3 + 1] = Math.min(1.46, g * (1 - sandDust) + 1.09 * sandDust);
-      cols[i * 3 + 2] = Math.min(1.30, b * (1 - sandDust) + 0.80 * sandDust);
+      // Grounded inter-crate / sand-contact AO at bottom seam + soft Sahara dust collar + weathered driftwood-oak rail tone
+      const seamAo = 0.68 + 0.32 * smoothstep(0.0, 0.24, yFrac);
+      const lidSun = upFace * (isRail ? 0.14 : 0.12);
+      const sandDust = Math.exp(-Math.pow((yFrac - 0.14) / 0.14, 2)) * 0.22;
+      const base = (isRail ? 0.96 + yFrac * 0.14 : 0.88 + yFrac * 0.14) * seamAo + lidSun;
+      // Grounded weathered desert timber (driftwood-oak) with gentle sunlit top bevels and cohesive rail/panel balance
+      const r = base * (1.03 + upFace * 0.03);
+      const g = base * (0.96 + upFace * 0.02);
+      const b = base * (0.85 + upFace * 0.01);
+      cols[i * 3] = Math.min(1.24, r * (1 - sandDust) + 1.12 * sandDust);
+      cols[i * 3 + 1] = Math.min(1.16, g * (1 - sandDust) + 0.96 * sandDust);
+      cols[i * 3 + 2] = Math.min(1.04, b * (1 - sandDust) + 0.72 * sandDust);
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
 
