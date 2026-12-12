@@ -437,15 +437,15 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         .setHex(0xe6c893)
         .lerp(new THREE.Color(0x8eaad6), nightBlend);
       materials.dustHazeSheet.opacity *= 1 - 0.72 * nightBlend;
-      // Neutralize the doorway pouring sand curtain at night to dusty limestone-ash so cool
-      // moonlight tints it subtly silver-grey instead of double-multiplying into neon blue (SR4 13a)
+      // Compensate the warm golden sandCurtain texture with a cool silver-blue multiplier at night
+      // so the pouring doorway sand stream reads as moonlit limestone dust instead of yellow (SR4 13a)
       materials.sandCurtain.color
         .setHex(0xf4dca8)
-        .lerp(new THREE.Color(0x9a9894), nightBlend);
+        .lerp(new THREE.Color(0x768ca8), nightBlend);
       materials.sandCurtain.emissive
         .setHex(0x6e5128)
-        .lerp(new THREE.Color(0x16181c), nightBlend);
-      materials.sandCurtain.emissiveIntensity = 0.42 + (0.06 - 0.42) * nightBlend;
+        .lerp(new THREE.Color(0x182230), nightBlend);
+      materials.sandCurtain.emissiveIntensity = 0.42 + (0.14 - 0.42) * nightBlend;
       materials.sandCurtain.opacity *= 1 - 0.46 * nightBlend;
     } else {
       moonLight.color.setHex(ESCAPE_LIGHTING.nightMoon.color);
