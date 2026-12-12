@@ -722,13 +722,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const nx = norm ? norm.getX(i) : 0;
                       const ny = norm ? norm.getY(i) : 0;
                       const nz = norm ? norm.getZ(i) : 0;
-                      // Tighten entry doorway lintel & jamb UVs (reverse view) to crisp world-space box-projected scale
+                      // Tighten entry & Key Room-side exit doorway lintel/jamb UVs (strictly vz >= -70.10) to crisp world-space box-projected sandstone scale
                       if (uvArr && origUv) {
-                        if (vz > -67.0) {
+                        if (vz > -67.0 || (vz < -69.5 && vz >= -70.10)) {
                           const ax = Math.abs(nx);
                           const ay = Math.abs(ny);
                           const az = Math.abs(nz);
-                          const uvScale = 1.15;
+                          const uvScale = vz > -67.0 ? 1.15 : 1.02;
                           if (ax >= ay && ax >= az) {
                             uvArr[i * 2] = vz * uvScale;
                             uvArr[i * 2 + 1] = vy * uvScale;
