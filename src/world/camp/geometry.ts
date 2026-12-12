@@ -583,6 +583,18 @@ export function buildDesertSandGeometry(
       const pz = tz - lx * sinY + lz * cosY;
       addSandBank(px, pz, rx, rz, peak, tYaw, shade, 7);
     }
+    // Wind-drifted sand banking along the sunlit right side canvas hem (between front corner, shovel & stacked crates)
+    const sideHemDrifts: readonly (readonly [number, number, number, number, number, number])[] = [
+      // [lx, lz, rx, rz, peakHeight, sunShade]
+      [tw * 0.5 + 0.05, td * 0.28, 0.26, 0.72, 0.058, 0.94],
+      [tw * 0.5 + 0.06, -td * 0.04, 0.28, 0.78, 0.066, 0.93],
+      [tw * 0.5 + 0.05, -td * 0.34, 0.26, 0.68, 0.056, 0.92],
+    ];
+    for (const [lx, lz, rx, rz, peak, shade] of sideHemDrifts) {
+      const px = tx + lx * cosY + lz * sinY;
+      const pz = tz - lx * sinY + lz * cosY;
+      addSandBank(px, pz, rx, rz, peak, tYaw, shade, 7);
+    }
   }
 
   // Sand collars banked around the map table's sunlit right-end X-trestle feet (shadow-side feet grounded cleanly by groundShadowMesh)
