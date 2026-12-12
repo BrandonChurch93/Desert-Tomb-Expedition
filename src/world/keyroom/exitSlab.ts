@@ -3,14 +3,14 @@ import * as THREE from 'three';
 // Exit panel art: deeply shadowed ancient carved sandstone monolith (matches S07).
 const FAR_DOOR = {
   baseLinear: [0.048, 0.038, 0.027] as readonly [number, number, number],
-  // ~4.4x linear headroom so dark carved stone stays identically deep (base * 0.225) while torch-grazed seal ring lips catch warm amber light
-  faceLinear: [0.150, 0.117, 0.083] as readonly [number, number, number],
-  grooveShade: 0.80,
+  // Shadowed warm sandstone headroom so the recessed slab stays moody while all carved relief catches torchlight
+  faceLinear: [0.225, 0.175, 0.122] as readonly [number, number, number],
+  grooveShade: 0.82,
   jointShade: 0.90,
-  lipLift: 0.36,
-  wear: 0.38,
-  streakShade: 0.34,
-  footShade: 0.48,
+  lipLift: 0.48,
+  wear: 0.36,
+  streakShade: 0.30,
+  footShade: 0.44,
   size: [256, 512] as readonly [number, number],
 } as const;
 
@@ -139,11 +139,12 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       const wornRim = 0.5 + 0.5 * keyroomNoise3(x * 5.5 + 3.1, y * 5.5 - 1.7, 0.37, 20011);
       const rimWear = 1 - f.wear * 0.75 * Math.min(1, Math.max(0, (wornRim - 0.35) / 0.4));
       const litLip = Math.max(analyticalRim, Math.max(0, Math.min(1, ringSlope * 3.8)) * 0.65);
-      const catchlight = litLip * shaftBand * rimWear * (1 - 0.35 * c) * (0.78 + 0.22 * grit);
+      const generalReliefLip = Math.max(0, Math.min(1, slope * 3.2)) * 0.36 * (0.65 + 0.35 * shaftBand);
+      const catchlight = Math.max(litLip * shaftBand, generalReliefLip) * rimWear * (1 - 0.32 * c) * (0.78 + 0.22 * grit);
 
-      const base = Math.min(1, Math.max(0, v * 0.225));
-      const rCh = Math.min(1, base + catchlight * 0.78);
-      const gCh = Math.min(1, base + catchlight * 0.54);
+      const base = Math.min(1, Math.max(0, v * 0.285));
+      const rCh = Math.min(1, base + catchlight * 0.68);
+      const gCh = Math.min(1, base + catchlight * 0.48);
       const bCh = Math.min(1, base + catchlight * 0.20);
       const o = (j * w + i) * 4;
       data[o] = Math.round(255 * rCh);
@@ -185,7 +186,7 @@ export function createExitSlab(width: number, height: number, depth: number) {
   face.color.setRGB(...FAR_DOOR.faceLinear);
   face.map = map;
   face.bumpMap = map;
-  face.bumpScale = 0.048;
+  face.bumpScale = 0.055;
   face.roughness = 0.92;
   const mesh = new THREE.Mesh(geo, [stone, face]);
   mesh.castShadow = true;
