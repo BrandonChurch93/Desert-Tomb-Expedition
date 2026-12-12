@@ -1586,8 +1586,7 @@ function buildSandWisps(
   // and the angled distant bend) for 03-front-back-rough. FrontSide planes rotated Math.PI around Y to face -Z so they
   // are 100% backface-culled on all forward views (front.test / front-fwd-rough / front-walk-rough) and non-colliding.
   const hazeParts: GeometryPart[] = [
-    { geometry: new THREE.PlaneGeometry(2.05, 5.2, 1, 1), matrix: makeTransform(0, 1.45, 10.65, 0, Math.PI, 0) },
-    { geometry: new THREE.PlaneGeometry(2.05, 5.4, 1, 1), matrix: makeTransform(0, 1.5, 11.25, 0, Math.PI, 0) },
+    { geometry: new THREE.PlaneGeometry(2.60, 5.4, 1, 1), matrix: makeTransform(0, 1.5, 10.65, 0, Math.PI, 0) },
   ];
   const exitHazeGeom = mergeGeometryParts(hazeParts);
   const exitHazeMesh = tagFrontMesh(

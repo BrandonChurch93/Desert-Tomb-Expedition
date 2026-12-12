@@ -747,16 +747,16 @@ float hazeFastSin(float x) {
   float shaftB = smoothstep(0.52, 0.96, hazeFastSin(shaftCoord * 4.6 - 1.1) * 0.5 + 0.5) * 0.52;
   float shafts = (shaftA + shaftB) * smoothstep(0.06, 0.76, hNorm) * (1.0 - smoothstep(0.72, 0.98, hNorm) * 0.55);
   col = mix(col, vec3(1.00, 0.89, 0.60), clamp(shafts * 0.38, 0.0, 0.46));
-  // Tighter organic edge fade so the open desert vista reads cleanly between the canyon walls instead of a blurred vertical panel
+  // Tuck lateral fade behind the opaque ragged canyon walls so no flat-tan border strip shows,
+  // and widen floorFade so the sunlit exit haze dissolves organically into the shadowed canyon floor
   float edgeRipple = hazeFastSin(hy * 2.6 + (hx >= 0.0 ? 1.2 : -1.2)) * 0.035;
-  float xFade = smoothstep(1.02 + edgeRipple, 0.74 + edgeRipple, abs(hx));
-  float mistFloorY = -1.14 + hx * hx * 0.09 + hazeFastSin(hx * 3.8) * 0.035;
-  float floorFade = smoothstep(mistFloorY, mistFloorY + 0.28, hy);
-  float groundMist = smoothstep(mistFloorY, mistFloorY + 0.24, hy) * smoothstep(-0.10, -0.82, hy) * 0.50;
+  float xFade = smoothstep(1.28 + edgeRipple, 0.96 + edgeRipple, abs(hx));
+  float mistFloorY = -1.16 + hx * hx * 0.08 + hazeFastSin(hx * 3.8) * 0.035;
+  float floorFade = smoothstep(mistFloorY, mistFloorY + 0.58, hy);
+  float groundMist = smoothstep(mistFloorY, mistFloorY + 0.44, hy) * smoothstep(-0.08, -0.82, hy) * 0.36;
   float topFade = smoothstep(4.6, 3.2, hy);
-  float depthMix = mix(0.28, 0.62, smoothstep(10.6, 11.3, hz));
-  float baseAlpha = depthMix + hNorm * 0.28 + shafts * 0.12 + dustPlume * 0.20 + seamStrength * 0.14 + groundMist;
-  float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.94);
+  float baseAlpha = 0.72 + hNorm * 0.24 + shafts * 0.10 + dustPlume * 0.16 + seamStrength * 0.12 + groundMist;
+  float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.96);
   gl_FragColor = vec4(col, alpha);
 }
 #include <tonemapping_fragment>`,
