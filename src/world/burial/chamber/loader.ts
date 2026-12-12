@@ -553,6 +553,15 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _jHeight = clamp( ( vBurialWorldPos.y + 3.45 ) * 1.35, 0.0, 1.0 ) * clamp( ( -0.45 - vBurialWorldPos.y ) * 0.55, 0.0, 1.0 );
               reflectedLight.indirectDiffuse += vec3( 0.095, 0.048, 0.016 ) * _jDepth * _jInner * _jHeight * _jLit;
             }
+            if ( vBurialWorldPos.y > -3.34 && vBurialWorldPos.y < -3.08 && vBurialWorldPos.z > -107.58 && vBurialWorldPos.z < -105.42 && abs( abs( vBurialWorldPos.x ) - 0.812 ) < 0.26 ) {
+              // Warm amber firelight lip-bounce from the flames licking the inner edges of the two foreground oil-trough curbs (zero when unlit)
+              float _cLit = step( 0.001, lightMapIntensity );
+              float _cTx = abs( abs( vBurialWorldPos.x ) - 0.812 );
+              float _cInner = clamp( ( 0.23 - _cTx ) * 6.5, 0.0, 1.0 );
+              float _cLip = clamp( ( vBurialWorldPos.y + 3.32 ) * 6.5, 0.0, 1.0 );
+              float _cEnds = clamp( ( vBurialWorldPos.z + 107.58 ) * 4.0, 0.0, 1.0 ) * clamp( ( -105.42 - vBurialWorldPos.z ) * 4.0, 0.0, 1.0 );
+              reflectedLight.indirectDiffuse += vec3( 0.22, 0.105, 0.022 ) * _cInner * _cLip * _cEnds * _cLit;
+            }
             reflectedLight.directDiffuse *= _bAo;
             reflectedLight.indirectDiffuse *= _bAo;
             reflectedLight.directSpecular *= _bAo;
