@@ -518,8 +518,10 @@ function createNightGroundDustTexture(seed: number): THREE.Texture | null {
 }
 
 /**
- * Generates a soft feathered elliptical dark-indigo moon-shadow texture for
- * grounding the camp tent and crates onto the moonlit desert floor in s13b.
+ * Generates a soft feathered elliptical radial-alpha mask texture tinted by
+ * vertex colors on the merged ground decal mesh (deep indigo contact shadows
+ * under the tent, crates, and foreground rocks + warm amber oil-lamp ground
+ * spill across the camp sand in s13b; 0 extra draw calls or textures).
  */
 function createCampMoonShadowTexture(): THREE.Texture | null {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
@@ -536,15 +538,15 @@ function createCampMoonShadowTexture(): THREE.Texture | null {
   const g = ctx.createRadialGradient(
     size * 0.5,
     size * 0.5,
-    size * 0.08,
+    size * 0.06,
     size * 0.5,
     size * 0.5,
     size * 0.48,
   );
-  g.addColorStop(0, 'rgba(6, 11, 22, 0.72)');
-  g.addColorStop(0.55, 'rgba(8, 15, 30, 0.42)');
-  g.addColorStop(0.82, 'rgba(10, 18, 36, 0.14)');
-  g.addColorStop(1, 'rgba(10, 18, 36, 0)');
+  g.addColorStop(0, 'rgba(255, 255, 255, 0.80)');
+  g.addColorStop(0.50, 'rgba(255, 255, 255, 0.44)');
+  g.addColorStop(0.80, 'rgba(255, 255, 255, 0.14)');
+  g.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
 
@@ -1031,13 +1033,14 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   s13bMistMesh.name = 'escape_night_mist_s13b_0';
   s13bPivot.add(s13bMistMesh);
 
-  // Soft moon-shadow grounding decal beneath the camp tent & adjacent crates
-  // (world coordinates from CAMP_TENT [17.497, -1.20, 52.397] and crates [20.021, -1.20, 51.375],
-  // cast gently toward +X/+Z away from the grazing left-shoulder moonlight).
+  // Soft moon-shadow grounding decals (tent base, crates, s13b foreground boulders,
+  // canyon-mouth feet, and s13a mound/boulders) + warm amber oil-lamp ground spill
+  // merged into ONE draw call via vertex colors (0 extra draw calls or textures).
   const campShadowTex = createCampMoonShadowTexture();
   if (campShadowTex) textures.push(campShadowTex);
   const campShadowMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
+    vertexColors: true,
     ...(campShadowTex ? { map: campShadowTex } : { color: 0x080f1e }),
     transparent: true,
     opacity: 0.78,
@@ -1049,36 +1052,69 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   materials.push(campShadowMat);
 
   const shadowParts: THREE.BufferGeometry[] = [];
-  // Tent contact + cast moon shadow
-  const tentShadow = new THREE.PlaneGeometry(6.2, 5.4);
-  tentShadow.rotateX(-Math.PI / 2);
-  tentShadow.rotateY((10 * Math.PI) / 180);
-  tentShadow.translate(18.15, -1.16, 52.95);
-  shadowParts.push(tentShadow);
-  // Adjacent closed crates contact + cast moon shadow
-  const crateShadow = new THREE.PlaneGeometry(3.0, 2.2);
-  crateShadow.rotateX(-Math.PI / 2);
-  crateShadow.rotateY((35 * Math.PI) / 180);
-  crateShadow.translate(20.35, -1.16, 51.70);
-  shadowParts.push(crateShadow);
+  const shadowColorVecs: Array<[number, number, number]> = [];
+  const pushDecal = (
+    w: number,
+    d: number,
+    x: number,
+    y: number,
+    z: number,
+    rotY: number,
+    rgb: [number, number, number],
+  ): void => {
+    const g = new THREE.PlaneGeometry(w, d);
+    g.rotateX(-Math.PI / 2);
+    if (rotY !== 0) g.rotateY(rotY);
+    g.translate(x, y, z);
+    shadowParts.push(g);
+    shadowColorVecs.push(rgb);
+  };
+
+  const shadowInk: [number, number, number] = [0.024, 0.042, 0.086];
+  const deepContactInk: [number, number, number] = [0.014, 0.026, 0.056];
+
+  // Tent tight base contact + softer cast moon shadow (CAMP_TENT [17.497, -1.20, 52.397])
+  pushDecal(4.6, 4.0, 17.55, -1.168, 52.45, (10 * Math.PI) / 180, deepContactInk);
+  pushDecal(6.8, 5.8, 18.25, -1.170, 53.05, (10 * Math.PI) / 180, shadowInk);
+  // Adjacent closed crates contact + cast moon shadow ([20.021, -1.20, 51.375])
+  pushDecal(3.2, 2.4, 20.28, -1.168, 51.62, (35 * Math.PI) / 180, deepContactInk);
+
+  // s13b foreground boulders & canyon-mouth cliff base grounding shadows (y = -1.16)
+  pushDecal(5.0, 4.2, 6.45, -1.162, 28.25, 0.38, deepContactInk);
+  pushDecal(2.5, 2.1, 5.25, -1.162, 28.95, 0.72, deepContactInk);
+  pushDecal(4.0, 3.4, 8.05, -1.162, 28.15, -0.45, shadowInk);
+  pushDecal(4.2, 3.4, 10.10, -1.162, 26.15, -0.58, shadowInk);
+  pushDecal(4.2, 4.0, 2.05, -1.162, 32.85, 0.95, shadowInk);
+  // Left & right canyon-mouth cliff base aprons in world space
+  const cosYaw = Math.cos(s13bYaw);
+  const sinYaw = Math.sin(s13bYaw);
+  const leftFootX = 1.147 + 5.45 * cosYaw + 10.6 * sinYaw;
+  const leftFootZ = 23.638 - 5.45 * sinYaw + 10.6 * cosYaw;
+  const rightFootX = 1.147 - 5.45 * cosYaw + 10.6 * sinYaw;
+  const rightFootZ = 23.638 + 5.45 * sinYaw + 10.6 * cosYaw;
+  pushDecal(5.6, 6.2, leftFootX, -1.162, leftFootZ, s13bYaw - 0.20, deepContactInk);
+  pushDecal(5.6, 6.2, rightFootX, -1.162, rightFootZ, s13bYaw + 0.20, deepContactInk);
+
   // s13a doorway sand mound & foreground rubble contact shadows (beds mound & boulders into court floor y=-1.20)
-  const moundShadow = new THREE.PlaneGeometry(5.8, 4.6);
-  moundShadow.rotateX(-Math.PI / 2);
-  moundShadow.translate(-0.20, -1.14, 4.75);
-  shadowParts.push(moundShadow);
-  const rightRubbleShadow = new THREE.PlaneGeometry(4.0, 3.0);
-  rightRubbleShadow.rotateX(-Math.PI / 2);
-  rightRubbleShadow.rotateY(-0.18);
-  rightRubbleShadow.translate(1.85, -1.14, 6.55);
-  shadowParts.push(rightRubbleShadow);
-  const leftBoulderShadow = new THREE.PlaneGeometry(3.6, 2.4);
-  leftBoulderShadow.rotateX(-Math.PI / 2);
-  leftBoulderShadow.rotateY(0.22);
-  leftBoulderShadow.translate(-1.55, -1.14, 9.55);
-  shadowParts.push(leftBoulderShadow);
+  pushDecal(5.8, 4.6, -0.20, -1.14, 4.75, 0, shadowInk);
+  pushDecal(4.0, 3.0, 1.85, -1.14, 6.55, -0.18, shadowInk);
+  pushDecal(3.6, 2.4, -1.55, -1.14, 9.55, 0.22, shadowInk);
 
   const campShadowMerged = mergeIndexedGeometries(shadowParts);
-  for (const g of shadowParts) g.dispose();
+  const shadowVertColors = new Float32Array(campShadowMerged.attributes.position.count * 3);
+  let svOff = 0;
+  for (let p = 0; p < shadowParts.length; p++) {
+    const count = shadowParts[p].attributes.position.count;
+    const [r, g, b] = shadowColorVecs[p];
+    for (let k = 0; k < count; k++) {
+      shadowVertColors[(svOff + k) * 3] = r;
+      shadowVertColors[(svOff + k) * 3 + 1] = g;
+      shadowVertColors[(svOff + k) * 3 + 2] = b;
+    }
+    svOff += count;
+    shadowParts[p].dispose();
+  }
+  campShadowMerged.setAttribute('color', new THREE.BufferAttribute(shadowVertColors, 3));
   geometries.push(campShadowMerged);
   const campShadowMesh = new THREE.Mesh(campShadowMerged, campShadowMat);
   campShadowMesh.name = 'escape_night_camp_moon_shadow';
