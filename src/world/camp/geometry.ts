@@ -1583,18 +1583,18 @@ export function buildExpeditionTentGeometry(
     const mudMask = Math.min(1, smoothstep(0.06, -0.04, by) * smoothstep(0.15, -0.55, streakWave) * 0.45);
     const edgeWear = smoothstep(-0.105, -0.145, by);
     // Bright sunlit brushed steel upper blade -> light dusty sand streaks -> gleaming scoured steel digging edge
-    const baseR = 1.58;
-    const baseG = 1.54;
-    const baseB = 1.48;
-    const clayR = 1.95;
-    const clayG = 1.72;
-    const clayB = 1.32;
-    const mudR = 0.96;
-    const mudG = 0.86;
-    const mudB = 0.72;
-    const wearR = 2.15;
-    const wearG = 2.08;
-    const wearB = 1.98;
+    const baseR = 1.46;
+    const baseG = 1.49;
+    const baseB = 1.55;
+    const clayR = 1.88;
+    const clayG = 1.66;
+    const clayB = 1.28;
+    const mudR = 0.88;
+    const mudG = 0.80;
+    const mudB = 0.68;
+    const wearR = 2.18;
+    const wearG = 2.18;
+    const wearB = 2.22;
     let cr = baseR * (1 - mudMask) + mudR * mudMask;
     let cg = baseG * (1 - mudMask) + mudG * mudMask;
     let cb = baseB * (1 - mudMask) + mudB * mudMask;
@@ -2061,7 +2061,7 @@ export function buildCratesAndCansGeometry(
       tint: [number, number, number];
       dents: Array<{ angle: number; y: number; depth: number; rAng: number; rY: number }>;
     }> = [
-      // Left can: slightly taller, cooler weathered zinc-grey with small body dents & scuffed paint
+      // Left can: slightly taller, cool galvanized pewter-zinc with small body dents & brushed sheen
       {
         ox: -0.158,
         oy: 0.004,
@@ -2070,14 +2070,14 @@ export function buildCratesAndCansGeometry(
         rScale: 0.96,
         hScale: 1.04,
         spoutAngle: -0.38,
-        tint: [0.84, 0.88, 0.86],
+        tint: [0.86, 0.90, 0.94],
         dents: [
           { angle: 0.35, y: 0.035, depth: 0.013, rAng: 0.55, rY: 0.048 },
           { angle: 1.45, y: -0.045, depth: 0.011, rAng: 0.48, rY: 0.042 },
           { angle: -0.85, y: -0.015, depth: 0.010, rAng: 0.52, rY: 0.045 },
         ],
       },
-      // Right can: slightly stockier, warmer tarnished expedition tin with heavier scuffing & dings
+      // Right can: slightly stockier, weathered brushed tin-steel with subtle scuffing & dings
       {
         ox: 0.156,
         oy: -0.008,
@@ -2086,7 +2086,7 @@ export function buildCratesAndCansGeometry(
         rScale: 1.04,
         hScale: 0.94,
         spoutAngle: -0.48,
-        tint: [0.94, 0.85, 0.72],
+        tint: [0.91, 0.90, 0.87],
         dents: [
           { angle: 0.82, y: -0.025, depth: 0.014, rAng: 0.58, rY: 0.050 },
           { angle: 1.95, y: 0.042, depth: 0.011, rAng: 0.46, rY: 0.040 },
@@ -2139,28 +2139,28 @@ export function buildCratesAndCansGeometry(
         const paintChip = smoothstep(0.24, 0.70, scuffWave);
         const darkGrime = smoothstep(-0.18, -0.68, scuffWave) * 0.36;
         const upperWarmth = smoothstep(0.35, 0.92, tH);
-        const accentShade = isAccent ? 0.78 : 1.0;
-        // Base weathered painted tin -> dark oxidized scuff/dent hollow -> dusty ochre foot -> warm scraped tin edge
-        let r = tint[0] * (1 - darkGrime) + 0.40 * darkGrime;
+        const accentShade = isAccent ? 0.68 : 1.0;
+        // Base weathered galvanized tin -> dark oxidized scuff/dent hollow -> subtle dusty foot -> bright brushed steel edge
+        let r = tint[0] * (1 - darkGrime) + 0.34 * darkGrime;
         let g = tint[1] * (1 - darkGrime) + 0.33 * darkGrime;
-        let b = tint[2] * (1 - darkGrime) + 0.25 * darkGrime;
-        // Scuffed paint chips & upper ribs expose warmer burnished tin/brass highlights
-        r = r * (1 - paintChip * 0.38) + (1.16 + upperWarmth * 0.08) * (paintChip * 0.38);
-        g = g * (1 - paintChip * 0.38) + (1.04 + upperWarmth * 0.04) * (paintChip * 0.38);
-        b = b * (1 - paintChip * 0.38) + (0.86 - upperWarmth * 0.04) * (paintChip * 0.38);
-        // Dent hollows hold darker rusty grime
+        let b = tint[2] * (1 - darkGrime) + 0.32 * darkGrime;
+        // Scuffed highlights & upper ribs expose bright brushed zinc/tin sheen
+        r = r * (1 - paintChip * 0.42) + (1.14 + upperWarmth * 0.06) * (paintChip * 0.42);
+        g = g * (1 - paintChip * 0.42) + (1.16 + upperWarmth * 0.06) * (paintChip * 0.42);
+        b = b * (1 - paintChip * 0.42) + (1.20 + upperWarmth * 0.04) * (paintChip * 0.42);
+        // Dent hollows hold darker oxidized grime
         if (dentStrength > 0) {
-          const dm = dentStrength * 0.56;
-          r = r * (1 - dm) + 0.36 * dm;
-          g = g * (1 - dm) + 0.25 * dm;
-          b = b * (1 - dm) + 0.17 * dm;
+          const dm = dentStrength * 0.54;
+          r = r * (1 - dm) + 0.32 * dm;
+          g = g * (1 - dm) + 0.28 * dm;
+          b = b * (1 - dm) + 0.24 * dm;
         }
-        // Thick desert sand dust coat along lower 38% + grounded bottom chime contact darkening
-        const sandCoat = dust * 0.72;
-        const baseShade = (1 - footContact * 0.28) * accentShade;
-        r = Math.min(1.12, (r * (1 - sandCoat) + 0.92 * sandCoat) * baseShade);
-        g = Math.min(1.06, (g * (1 - sandCoat) + 0.73 * sandCoat) * baseShade);
-        b = Math.min(0.98, (b * (1 - sandCoat) + 0.44 * sandCoat) * baseShade);
+        // Subtle windblown desert sand dust along bottom chime + grounded contact darkening
+        const sandCoat = dust * 0.42;
+        const baseShade = (1 - footContact * 0.32) * accentShade;
+        r = Math.min(1.18, (r * (1 - sandCoat) + 0.88 * sandCoat) * baseShade);
+        g = Math.min(1.18, (g * (1 - sandCoat) + 0.72 * sandCoat) * baseShade);
+        b = Math.min(1.18, (b * (1 - sandCoat) + 0.48 * sandCoat) * baseShade);
         cols[i * 3] = r;
         cols[i * 3 + 1] = g;
         cols[i * 3 + 2] = b;
