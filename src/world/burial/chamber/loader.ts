@@ -288,6 +288,14 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _gSouth = 1.0 + 0.85 * clamp( ( vBurialWorldPos.z + 106.0 ) * 2.0, 0.0, 1.0 );
               reflectedLight.indirectSpecular += vec3( 0.088, 0.078, 0.042 ) * _gSouth * material.specularColor
                 * ( 0.24 + 0.76 * _gH ) * ( 1.0 - _gCorner * 0.92 ) * _gLit;
+              if ( vBurialWorldPos.z > -105.35 && abs( vBurialWorldPos.x ) > 1.38 ) {
+                // Warm antique-gold firelight pool from the twin foreground bronze braziers (x = +-2.24, y ~ -2.32) & horizontal dado-seam catchlight across the south hammered-gold wall (burial-back-rough; zero when unlit, T126)
+                vec2 _sbD = vec2( abs( vBurialWorldPos.x ) - 2.24, ( vBurialWorldPos.y + 1.98 ) * 0.82 );
+                float _sbPool = exp( -dot( _sbD, _sbD ) * 1.45 );
+                float _sbDadoLip = exp( -pow( ( vBurialWorldPos.y + 2.025 ) / 0.032, 2.0 ) ) * clamp( ( abs( vBurialWorldPos.x ) - 1.52 ) * 3.5, 0.0, 1.0 );
+                float _sbJambFade = clamp( ( abs( vBurialWorldPos.x ) - 1.48 ) * 2.4, 0.0, 1.0 ) * clamp( ( 2.92 - abs( vBurialWorldPos.x ) ) * 2.2, 0.0, 1.0 );
+                reflectedLight.indirectSpecular += vec3( 0.195, 0.135, 0.048 ) * material.specularColor * ( _sbPool * 0.95 + _sbDadoLip * 0.65 ) * _sbJambFade * _gLit;
+              }
               // Crisp sculptural firelight catch & antique-bronze recessed bezel-groove tarnish on the raised central back-wall sun disk convex dome, bezel & rays (z > -112.476; firelight zero when unlit, T98/T112)
               if ( vBurialWorldPos.z < -112.2 && vBurialWorldPos.z > -112.476 && abs( vBurialWorldPos.x ) < 0.92 && abs( vBurialWorldPos.y + 1.72 ) < 0.82 ) {
                 float _sdR = length( vec2( vBurialWorldPos.x, vBurialWorldPos.y + 1.72 ) );
