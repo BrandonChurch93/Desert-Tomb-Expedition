@@ -2618,6 +2618,51 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
         };
         mat.customProgramCacheKey = () => 'ramp.baked.iron.v1';
       }
+      if (name === 'ramp_stone') {
+        // Whisper of warm upward wall-torch firelight bounce on the underside soffits & lower edges of the
+        // far transverse ceiling beams (z = -12..-24), modulated by the live baked torch weights so overhead
+        // perspective toward the far doorway deepens naturally whenever the ramp torches burn.
+        const baseCompile = mat.onBeforeCompile;
+        mat.onBeforeCompile = (shader, renderer) => {
+          baseCompile(shader, renderer);
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vRampStoneWPos;\nvarying vec3 vRampStoneWN;\nvarying float vRampStoneAbove;')
+            .replace(
+              '#include <beginnormal_vertex>',
+              `#include <beginnormal_vertex>
+              vRampStoneWN = normalize( mat3( modelMatrix ) * objectNormal );`,
+            )
+            .replace(
+              'vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );',
+              `vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );
+              vRampStoneWPos = rampWPos;
+              vRampStoneAbove = rampAboveFloor;`,
+            );
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vRampStoneWPos;\nvarying vec3 vRampStoneWN;\nvarying float vRampStoneAbove;')
+            .replace(
+              '+ rampDayIrr ) * lightMapIntensity;',
+              `+ rampDayIrr ) * lightMapIntensity;
+              {
+                float beamHigh = smoothstep( 2.25, 2.72, vRampStoneAbove );
+                float beamFar = smoothstep( -10.5, -13.5, vRampStoneWPos.z );
+                vec3 stN = normalize( vRampStoneWN );
+                float underFace = clamp( -stN.y, 0.0, 1.0 );
+                float lowerLip = clamp( stN.z, 0.0, 1.0 ) * smoothstep( 3.28, 2.86, vRampStoneAbove );
+                float edgeMask = beamHigh * beamFar * clamp( underFace * 0.85 + lowerLip * 0.55, 0.0, 1.0 );
+                float dL1 = length( vec2( ( vRampStoneWPos.x + 1.85 ) * 0.58, ( vRampStoneWPos.z + 14.2 ) * 0.30 ) );
+                float dR1 = length( vec2( ( vRampStoneWPos.x - 1.85 ) * 0.58, ( vRampStoneWPos.z + 18.8 ) * 0.30 ) );
+                float dL2 = length( vec2( ( vRampStoneWPos.x + 1.85 ) * 0.58, ( vRampStoneWPos.z + 23.0 ) * 0.30 ) );
+                float bounce =
+                  exp( -dL1 * dL1 ) * min( 1.2, uRampA.y * 0.48 ) +
+                  exp( -dR1 * dR1 ) * min( 1.2, uRampA.z * 0.52 ) +
+                  exp( -dL2 * dL2 ) * min( 1.2, uRampB.x * 0.58 );
+                lightMapIrradiance += vec3( 0.56, 0.27, 0.085 ) * ( edgeMask * bounce * lightMapIntensity );
+              }`,
+            );
+        };
+        mat.customProgramCacheKey = () => 'ramp.baked.stone.v1';
+      }
       if (name === 'ramp_wall') {
         // Break up the large flat pale bare-plaster patches on the mural walls with chipped spall edges,
         // subtle underlying ashlar sandstone courses & mortar joints, per-block tone variation, and soft dust shading.
