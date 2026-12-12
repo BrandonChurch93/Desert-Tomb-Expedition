@@ -962,6 +962,17 @@ export function buildPillarsGeometry(
         r = 0.34 * shade;
         g = 0.24 * shade;
         b = 0.15 * shade;
+      } else if (wy < -2.80 && Math.abs(wx) > 2.75 && Math.abs(wx) < 5.05) {
+        // 8 round sandstone column plinths & bevelled collar steps (y ~ -3.50..-2.92):
+        // fire-aged dusty limestone with grounded floor contact AO and column-foot collar shadow matching S04
+        const grain = 0.90 + 0.18 * hash2(Math.floor((wx + 6.0) * 3.5), Math.floor((wz + 55.0) * 3.5));
+        const floorAo = 1.0 - smoothstep(-3.30, -3.50, wy) * 0.42;
+        const collarAo = 1.0 - smoothstep(-3.04, -2.92, wy) * 0.36;
+        const aisleSoot = 1.0 - (1.0 - smoothstep(2.80, 3.55, Math.abs(wx))) * smoothstep(-3.26, -2.94, wy) * 0.24;
+        const shade = grain * floorAo * collarAo * aisleSoot;
+        r = 0.80 * shade;
+        g = 0.72 * shade;
+        b = 0.60 * shade;
       } else if (wz > -28.56 && Math.abs(wx) < 2.30 && wy < -3.38) {
         // Entry doorway threshold sill (z ∈ [-28.52, -28.00]): subtle warm amber firelight graze
         // across the central stone sill smoothing the transition from hall flagstones to the rising ramp,
