@@ -2793,14 +2793,14 @@ export function buildMapTableAndPropsGeometry(
       });
     }
     // Darkened recessed core cap inside the scroll ends so it never looks see-through
-    const coreGeo = new THREE.CylinderGeometry(sc.r * 0.36, sc.r * 0.36, sc.len * 0.88, 8, 1, false);
+    const coreGeo = new THREE.CylinderGeometry(sc.r * 0.40, sc.r * 0.40, sc.len * 0.88, 8, 1, false);
     {
       const cp = coreGeo.attributes.position as THREE.BufferAttribute;
       const cCols = new Float32Array(cp.count * 3);
       for (let i = 0; i < cp.count; i++) {
-        cCols[i * 3] = 0.22;
-        cCols[i * 3 + 1] = 0.19;
-        cCols[i * 3 + 2] = 0.16;
+        cCols[i * 3] = 0.14;
+        cCols[i * 3 + 1] = 0.11;
+        cCols[i * 3 + 2] = 0.08;
       }
       coreGeo.setAttribute('color', new THREE.BufferAttribute(cCols, 3));
     }
@@ -2808,6 +2808,45 @@ export function buildMapTableAndPropsGeometry(
       geometry: coreGeo,
       matrix: scrollMat,
     });
+    // Coiled parchment end-face annuli at both ends so scroll thickness & concentric paper spiral layers read crisply
+    for (const endSign of [-1, 1] as const) {
+      const endY = endSign * (sc.len * 0.5 - 0.002);
+      const endRotX = endSign > 0 ? -Math.PI / 2 : Math.PI / 2;
+      const ringSpecs: readonly (readonly [number, number, number, number])[] = [
+        // [innerR, outerR, yInset, shade]
+        [sc.r * 0.80, sc.r * 1.02, 0.0, 1.06],
+        [sc.r * 0.56, sc.r * 0.75, -0.004 * endSign, 0.82],
+        [sc.r * 0.36, sc.r * 0.52, -0.009 * endSign, 0.54],
+      ];
+      for (const [rIn, rOut, yOff, sh] of ringSpecs) {
+        const ringGeo = new THREE.RingGeometry(rIn, rOut, Math.max(10, segs));
+        const rp = ringGeo.attributes.position as THREE.BufferAttribute;
+        const ruv = ringGeo.attributes.uv as THREE.BufferAttribute;
+        const rCols = new Float32Array(rp.count * 3);
+        for (let i = 0; i < rp.count; i++) {
+          ruv.setXY(i, 0.18, 0.18);
+          rCols[i * 3] = Math.min(1.18, sh * 1.04);
+          rCols[i * 3 + 1] = Math.min(1.10, sh * 0.96);
+          rCols[i * 3 + 2] = Math.min(0.96, sh * 0.82);
+        }
+        ringGeo.setAttribute('color', new THREE.BufferAttribute(rCols, 3));
+        parchmentParts.push({
+          geometry: ringGeo,
+          matrix: new THREE.Matrix4().multiplyMatrices(
+            scrollMat,
+            makeTransform(0, endY + yOff, 0, endRotX, 0, 0),
+          ),
+        });
+      }
+    }
+    // Weathered dark-leather tie strap cinching the left expedition scroll (merged into journalLeather, 0 extra draw calls)
+    if (!isRight) {
+      const strapGeo = new THREE.CylinderGeometry(sc.r * 1.075, sc.r * 1.075, 0.026, Math.max(10, segs));
+      leatherParts.push({
+        geometry: strapGeo,
+        matrix: new THREE.Matrix4().multiplyMatrices(scrollMat, makeTransform(0, -0.015, 0)),
+      });
+    }
   }
 
   // 2 Weathered desert sandstone/limestone cobbles holding the map down (camp.stones-holding-the-map-down)
