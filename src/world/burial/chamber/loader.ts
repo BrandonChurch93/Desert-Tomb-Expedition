@@ -733,10 +733,12 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _cChar = clamp( ( 0.14 - _cTx ) * 11.0, 0.0, 1.0 ) * _cLip * _cEnds;
               _bAo = min( _bAo, clamp( 1.0 - ( 0.42 * _cJoint + 0.38 * _cFoot * _cFoot + 0.26 * _cChar ), 0.36, 1.0 ) );
               reflectedLight.indirectDiffuse += vec3( 0.24, 0.112, 0.024 ) * _cInner * _cLip * _cEnds * _cLit;
-            } else if ( vBurialWorldPos.z < -107.38 && vBurialWorldPos.z > -108.14 && abs( vBurialWorldPos.x ) < 1.90 && vBurialWorldPos.y > -3.49 && vBurialWorldPos.y < -2.95 ) {
-              // Front dais step risers & nosings: staggered ashlar riser-block joints, per-block tone, riser-foot & under-nosing crevice AO, and fire-gated warm amber firelight catch along both leading nosing lips (zero when unlit, T87)
+            } else if ( vBurialWorldPos.z < -107.26 && vBurialWorldPos.z > -108.14 && abs( vBurialWorldPos.x ) < 1.92 && vBurialWorldPos.y > -3.51 && vBurialWorldPos.y < -2.95 ) {
+              // Front dais step risers, treads & nosings: staggered ashlar riser-block joints, per-block tone, riser-foot / tread-crease / under-nosing crevice AO, and fire-gated warm amber firelight catch along nosing lips, treads & lower risers (zero when unlit, T87/T105/T110)
               float _rFoot1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 11.0 ) * clamp( ( -3.37 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 );
               float _rFoot2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 11.0 ) * clamp( ( -3.13 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 ) * step( -3.26, vBurialWorldPos.y );
+              float _rFloorCrease = clamp( ( -3.44 - vBurialWorldPos.y ) * 16.0, 0.0, 1.0 ) * clamp( ( -107.28 - vBurialWorldPos.z ) * 4.8, 0.0, 1.0 ) * step( -107.52, vBurialWorldPos.z );
+              float _rTreadCrease = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.25 ) * 18.0 ) * clamp( ( -107.78 - vBurialWorldPos.z ) * 4.8, 0.0, 1.0 ) * step( -108.02, vBurialWorldPos.z );
               float _rUnder1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 11.0 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.295 ) * 22.0 );
               float _rUnder2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 11.0 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.045 ) * 22.0 );
               float _stStep2 = step( -3.24, vBurialWorldPos.y );
@@ -745,19 +747,21 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _stJf = fract( _stCell );
               float _stJoint = clamp( 1.0 - min( _stJf, 1.0 - _stJf ) * 30.0, 0.0, 1.0 );
               float _stBlockTone = 0.06 * sin( floor( _stCell ) * 4.73 + _stStep2 * 2.1 );
-              _bAo = min( _bAo, clamp( 1.0 - ( 0.46 * ( _rFoot1 * _rFoot1 + _rFoot2 * _rFoot2 ) + 0.34 * ( _rUnder1 + _rUnder2 ) + 0.36 * _stJoint + _stBlockTone ), 0.38, 1.0 ) );
+              _bAo = min( _bAo, clamp( 1.0 - ( 0.46 * ( _rFoot1 * _rFoot1 + _rFoot2 * _rFoot2 ) + 0.48 * _rFloorCrease * _rFloorCrease + 0.52 * _rTreadCrease * _rTreadCrease + 0.34 * ( _rUnder1 + _rUnder2 ) + 0.36 * _stJoint + _stBlockTone ), 0.32, 1.0 ) );
               float _stLit = step( 0.001, lightMapIntensity );
               float _st1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.25 ) * 12.0 );
               float _st2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.00 ) * 12.0 );
               float _stTrough = 0.38 + 0.62 * max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 0.812 ) * 1.15 );
-              // Faint warm ember reflection along the lower vertical faces of both dais risers immediately behind the twin oil troughs (Re-Judge 170 Gap #1 / T105; zero when unlit)
+              // Faint warm ember reflection along the lower vertical faces of both dais risers & worn lower step tread immediately behind the twin oil troughs (Re-Judge 170 Gap #1 / T105 / T110; zero when unlit)
               float _rFace1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 12.0 ) * clamp( ( -3.27 - vBurialWorldPos.y ) * 5.2, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.y + 3.50 ) * 14.0, 0.0, 1.0 );
               float _rFace2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 12.0 ) * clamp( ( -3.02 - vBurialWorldPos.y ) * 5.2, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.y + 3.26 ) * 14.0, 0.0, 1.0 );
+              float _rTreadSheen = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.25 ) * 20.0 ) * clamp( ( vBurialWorldPos.z + 107.92 ) * 3.0, 0.0, 1.0 ) * step( vBurialWorldPos.z, -107.50 );
               float _rTroughGlow = 0.28 + 0.72 * exp( -pow( ( abs( vBurialWorldPos.x ) - 0.812 ) / 0.56, 2.0 ) );
               float _rJointMask = 1.0 - 0.55 * _stJoint;
               reflectedLight.indirectDiffuse += ( vec3( 0.195, 0.095, 0.022 ) * ( _st1 + _st2 * 0.85 ) * _stTrough
-                + vec3( 0.175, 0.068, 0.014 ) * ( _rFace1 + _rFace2 * 0.72 ) * _rTroughGlow ) * _rJointMask * _stLit;
-              reflectedLight.indirectSpecular += vec3( 0.042, 0.018, 0.005 ) * ( _rFace1 + _rFace2 * 0.65 ) * _rTroughGlow * _rJointMask * _stLit;
+                + vec3( 0.175, 0.068, 0.014 ) * ( _rFace1 + _rFace2 * 0.72 ) * _rTroughGlow
+                + vec3( 0.115, 0.052, 0.012 ) * _rTreadSheen * _rTroughGlow ) * _rJointMask * _stLit;
+              reflectedLight.indirectSpecular += vec3( 0.042, 0.018, 0.005 ) * ( _rFace1 + _rFace2 * 0.65 + _rTreadSheen * 0.85 ) * _rTroughGlow * _rJointMask * _stLit;
             }
             reflectedLight.directDiffuse *= _bAo;
             reflectedLight.indirectDiffuse *= _bAo;
