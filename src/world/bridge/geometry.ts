@@ -864,15 +864,33 @@ export function buildBridgeGeometry(
     addBox(parts, [2.44, pulleyY, pcz], [0.56, 0.055, 0.065]);
     // Diagonal forged-iron gusset brace from lower wall plate to underside of cantilever arm
     addBox(parts, [2.56, pulleyY - 0.13, pcz], [0.36, 0.045, 0.05], 0, 0, 0.62);
-    // Pulley wheel & axle boss seated on the cantilever arm end at x = pcx (2.2)
+    // Grooved forged-iron pulley sheave (recessed inner drum + twin cheek flanges + axle boss) at x = pcx (2.2)
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.115, 0.115, 0.055, 10),
+      geometry: new THREE.CylinderGeometry(0.095, 0.095, 0.052, 10),
       matrix: makeTransform(pcx, pulleyY, pcz, Math.PI * 0.5, 0, 0),
+    });
+    parts.push({
+      geometry: new THREE.CylinderGeometry(0.118, 0.118, 0.014, 10),
+      matrix: makeTransform(pcx, pulleyY, pcz - 0.024, Math.PI * 0.5, 0, 0),
+    });
+    parts.push({
+      geometry: new THREE.CylinderGeometry(0.118, 0.118, 0.014, 10),
+      matrix: makeTransform(pcx, pulleyY, pcz + 0.024, Math.PI * 0.5, 0, 0),
     });
     parts.push({
       geometry: new THREE.CylinderGeometry(0.036, 0.036, 0.095, 8),
       matrix: makeTransform(pcx, pulleyY, pcz, Math.PI * 0.5, 0, 0),
     });
+    // Static upper pull-chain feed seated directly in the pulley sheave groove so deployed (0.5 m drop) & retracted states never show an air gap
+    const upperStep = BRIDGE_SOLIDS.pullChain.size[1] / 24; // 0.125 m, matching pullChainGroup link pitch
+    for (let j = 0; j < 4; j++) {
+      const ly = pulleyY - (j + 0.5) * upperStep;
+      const yaw = (j & 1) === 0 ? 0 : Math.PI * 0.5;
+      parts.push({
+        geometry: new THREE.TorusGeometry(0.044, 0.017, 4, 6),
+        matrix: makeTransform(pcx, ly, pcz, 0, yaw, 0, 1.0, 1.48, 1.0),
+      });
+    }
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
@@ -908,7 +926,7 @@ export function buildBridgeGeometry(
       const ly = chainHeight * 0.5 - (i + 0.5) * step;
       const yaw = (i & 1) === 0 ? 0 : Math.PI * 0.5;
       parts.push({
-        geometry: new THREE.TorusGeometry(0.044, 0.017, 5, 8),
+        geometry: new THREE.TorusGeometry(0.044, 0.017, 4, 6),
         matrix: makeTransform(0, ly, 0, 0, yaw, 0, 1.0, pullStretchY, 1.0),
       });
     }
