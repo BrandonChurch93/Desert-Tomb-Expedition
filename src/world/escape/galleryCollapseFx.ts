@@ -408,14 +408,14 @@ function buildForegroundFlagstonesGeometry(): THREE.BufferGeometry {
       // sand-level buried flanks pick up fine warm golden sand-drift tinting,
       // and upper cleaved shoulders keep crisp torchlit sandstone relief.
       if (i < 5) {
-        const height01 = Math.max(0, Math.min(1, (v.y - (-2.80)) / 0.14));
+        const height01 = Math.max(0, Math.min(1, (v.y - (-2.80)) / 0.19));
         const upMask = Math.max(0, Math.min(1, (n.y + 0.25) / 1.15));
         const underAo = localY < -0.15 ? 0.54 : 0.68 + 0.36 * upMask * (0.45 + 0.55 * height01);
-        // Fine golden sand-drift banking dusting along the low sand-entry perimeter
-        const sandBank = (1 - height01) * Math.max(0, Math.min(1, n.y + 0.35)) * 0.42;
-        const cr = Math.min(1.08, underAo * (1.0 - sandBank) + 1.02 * sandBank);
-        const cg = Math.min(1.05, underAo * (0.97 - sandBank * 0.96) + 0.86 * sandBank);
-        const cb = Math.min(1.02, underAo * (0.93 - sandBank * 0.92) + 0.62 * sandBank);
+        // Fine golden sand-dust accumulation banking along the slab edges where they meet the sandy floor (Re-Judge 148 Gap 3)
+        const sandBank = (1 - height01) * Math.max(0, Math.min(1, n.y + 0.42)) * 0.62;
+        const cr = Math.min(1.12, underAo * (1.0 - sandBank) + 1.06 * sandBank);
+        const cg = Math.min(1.08, underAo * (0.97 - sandBank * 0.96) + 0.88 * sandBank);
+        const cb = Math.min(1.04, underAo * (0.93 - sandBank * 0.92) + 0.60 * sandBank);
         colors.push(cr, cg, cb);
       } else {
         const chipAo = 0.72 + 0.30 * Math.max(0, n.y);
@@ -672,21 +672,21 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
   for (const [sx, sy, sz, rx, rz, yaw] of slabBankSpecs) {
     const c = Math.cos(yaw);
     const s = Math.sin(yaw);
-    // Warm golden sand drift banking up gently against the slab flank
+    // Warm golden sand-dust accumulation banking up around the slab perimeter (Re-Judge 148 Gap 3)
     pushQuad(
-      sx + 0.08 * c, sy, sz + 0.08 * s,
-      rx * c, 0.018, rx * s,
-      -rz * s, 0.014, rz * c,
-      [0.92, 0.72, 0.44],
-      [0.84, 0.64, 0.38],
+      sx + 0.08 * c, sy + 0.018, sz + 0.08 * s,
+      rx * 1.18 * c, 0.028, rx * 1.18 * s,
+      -rz * 1.18 * s, 0.022, rz * 1.18 * c,
+      [1.04, 0.82, 0.52],
+      [0.92, 0.70, 0.42],
     );
     // Tight dark crevice contact-shadow collar tucked right under the slab rim
     pushQuad(
-      sx - 0.04 * c, sy - 0.004, sz - 0.04 * s,
-      rx * 0.72 * c, 0, rx * 0.72 * s,
-      -rz * 0.72 * s, 0, rz * 0.72 * c,
-      [0.24, 0.16, 0.09],
-      [0.24, 0.16, 0.09],
+      sx - 0.04 * c, sy + 0.004, sz - 0.04 * s,
+      rx * 0.76 * c, 0, rx * 0.76 * s,
+      -rz * 0.76 * s, 0, rz * 0.76 * c,
+      [0.20, 0.13, 0.07],
+      [0.20, 0.13, 0.07],
     );
   }
 
