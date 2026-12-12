@@ -1,23 +1,23 @@
 {
   "unit": "hall",
   "branch": "quality3/hall",
-  "commit": "636f6a88d936f3c01005b144073baffd9038d424",
-  "rejudge_number": 165,
-  "judged_at_mt": "2026-12-12 08:06 AM MST",
-  "score": 9.4,
+  "commit": "b8487652db2b5e5ebcf4a2766380c4f427789945",
+  "rejudge_number": 168,
+  "judged_at_mt": "2026-12-12 09:02 AM MST",
+  "score": 9.6,
   "verdict": "PASS",
-  "previous_score": 9.0,
-  "previous_commit": "54858084624d9b7678375cc824993840b5cc3fcd",
+  "previous_score": 9.4,
+  "previous_commit": "636f6a88d936f3c01005b144073baffd9038d424",
   "frametime_5leg_vs_242c116b": {
     "near-door": {
-      "legs_ms": { "A1": 1598.9, "B1": 976.3, "A2": 1561.2, "B2": 975.5, "A3": 1580.9 },
-      "base_median_ms": 1580.9,
-      "base_mean_ms": 1580.33,
-      "base_spread_ms": 37.7,
-      "base_spread_pct": 2.38,
-      "new_mean_ms": 975.9,
-      "delta_pct": -38.27,
-      "delta_mean_pct": -38.25,
+      "legs_ms": { "A1": 1577.1, "B1": 973.1, "A2": 1555.2, "B2": 975.1, "A3": 1563.0 },
+      "base_median_ms": 1563.0,
+      "base_mean_ms": 1565.10,
+      "base_spread_ms": 21.9,
+      "base_spread_pct": 1.40,
+      "new_mean_ms": 974.1,
+      "delta_pct": -37.68,
+      "delta_mean_pct": -37.76,
       "drawCalls": 144,
       "triangles": 356313,
       "baseDrawCalls": 142,
@@ -27,14 +27,14 @@
   "full_suite": "108/108 files, 728/728 tests PASS",
   "lowest_resources": {
     "root_free_mb": 1381,
-    "shm_free_mb": 833,
-    "mem_available_mb": 3998
+    "shm_free_mb": 825,
+    "mem_available_mb": 4015
   },
-  "fires_out_sand_edge_finding": "In both fires-out views (near-door and gallery-fwd), the trial 18 sand lip reads as a hard step of tone where it uncovers darker baked outer paving beside the lighter sand (a dark strip left of the south doorway and a dark scalloped border along the aisle in gallery-fwd), not as a mesh or texture seam, and it reads cleanly in all fires-lit views.",
-  "sheet": "judging/q3/sheets/hall-636f6a88-sheet.jpg",
+  "fires_out_sand_edge_finding": "Trial 19 (14 mm lip fade) cleanly removes the fires-out cut line in both near-door and gallery-fwd (now a soft-edged wind-drifted lip with no seam, under camp sun/sky — noting the light sheets hold torch light only), while retaining a crisp scalloped sand lip in all four fires-lit views.",
+  "sheet": "judging/q3/sheets/hall-b8487652-sheet.jpg",
   "top_three_gaps": [
-    "In 03-near-door-rough, the Key Room doorway opening is still framed by flat painted blue-plaster jambs and lintel flush with the mural; adding subtle recessed stone architrave bevels / carved limestone trim and deeper aged plaster crack variation across the blue wall will make the south portal feel as solid as the colonnade.",
-    "In fires-out views (near-door and gallery-fwd), the trial 18 scalloped sand lip uncovers darker baked outer paving beside the lighter sand, creating a noticeable hard step of tone along the drift margin (and a dark strip along the foot of the south wall left of the doorway); lifting or softening the floor lightmap darkness right beneath the thin sand margin will let the crisp lip read naturally in both lit and fires-out states.",
-    "In 01-gallery-test-rough, 02-gallery-look-rough, and 04-gallery-back-rough, trial 17's warm baked torchlight bounce on the aisle soffit beams is a strong improvement, while the illuminated beam undersides still read fairly smooth; subtle carved coffer/timber grain relief and darker beam-to-wall corner contact shade will give the upper hall more architectural richness."
+    "In 03-near-door-rough, the Key Room doorway opening is still framed by flat painted blue-plaster jambs and lintel flush with the mural; adding recessed carved limestone architrave trim / stone jamb bevels and aged plaster crack relief across the blue south wall will make the portal feel as solid as the colonnade.",
+    "In 01-gallery-test-rough, 02-gallery-look-rough, and 04-gallery-back-rough, trial 17's warm baked torchlight bounce on the aisle soffit beams reads well, while the illuminated beam undersides still read fairly smooth; subtle carved coffer/timber grain relief and darker beam-to-wall corner contact shade will give the upper hall more architectural richness.",
+    "In 01-gallery-test-rough and 02-gallery-look-rough, the foreground limestone statue plinths read cleanly against the banked sand; a touch more fine chipped-edge weathering and warm torch-graze relief along the upper plinth bevels will bring their close-up stone tactility up to the level of the colonnade shafts."
   ]
 }
