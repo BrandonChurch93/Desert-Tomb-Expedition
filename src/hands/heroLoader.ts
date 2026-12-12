@@ -306,9 +306,21 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       smoothstep01((Math.abs(nx) * 0.55 + Math.abs(nz) * 0.45 - 0.52) / 0.22) *
       (0.32 + 0.28 * forgeDimple);
     const steelWear = Math.min(1, scrapePatch * 1.42 + octBevel);
-    cr += steelWear * 0.60;
-    cg += steelWear * 1.18;
-    cb += steelWear * 2.62;
+    // Gooseneck U-bend inner-arch charcoal forge-scale shadow (ny < -0.2) & outer fulcrum scraped-steel crest (ny > 0.35, DS P1, Trial 99)
+    const hookInnerArch =
+      smoothstep01((y - 0.172) / 0.014) *
+      smoothstep01((0.246 - y) / 0.014) *
+      smoothstep01((z - 0.002) / 0.012) *
+      smoothstep01((0.058 - z) / 0.012) *
+      smoothstep01((-ny - 0.18) / 0.35);
+    const hookOuterCrest =
+      smoothstep01((y - 0.218) / 0.016) *
+      smoothstep01((ny - 0.32) / 0.38) *
+      (0.70 + 0.30 * scrapeNoise);
+    const innerScale = 1.0 - 0.56 * hookInnerArch;
+    cr = (cr + (steelWear + hookOuterCrest * 0.42) * 0.60) * innerScale;
+    cg = (cg + (steelWear + hookOuterCrest * 0.42) * 1.18) * innerScale;
+    cb = (cb + (steelWear + hookOuterCrest * 0.42) * 2.62) * innerScale;
 
     // 5) Nail-puller claw tips (z > 0.038, y < 0.175): ground bare-steel chisel tips, longitudinal
     //    pry-scuff striations, recessed V-slot shadow, & dark forged-scale bevel shoulder (DS P1, Trial 95)
