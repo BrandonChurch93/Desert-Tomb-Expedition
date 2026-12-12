@@ -320,29 +320,35 @@ float pillarsWallSootPlume(vec3 wp) {
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.045,
-    color: 0xd99b38,
-    roughness: 0.24,
-    metalness: 0.88,
-    emissive: new THREE.Color(0xffb848),
+    bumpScale: 0.048,
+    color: 0xf4c458,
+    roughness: 0.20,
+    metalness: 0.56,
+    emissive: new THREE.Color(0xffc04e),
     emissiveMap: atlas.hammeredGold.map,
     emissiveIntensity: 0.0,
   });
 
-  // The reflected shaft is a visible volume, not another scene light. Approximate
-  // its incident light on the struck relief only: the central boss blazes warm gold
-  // while the sculpted ray crests gleam brighter than their shadowed bronze flanks.
+  // Sculpted 3D relief contrast in both unaligned and beam-lit states:
+  // raised sun-boss and ring crests gleam bright burnished gold against dark recessed starburst flanks,
+  // while the reflected solar shaft adds a blazing directional specular glint on struck crests only.
   sunSealGold.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
-      #include <emissivemap_fragment>
-      vec3 toMirror = normalize(mat3(viewMatrix) * vec3(2.0, -0.49, 7.93));
-      vec3 halfway = normalize(toMirror + normalize(vViewPosition));
-      float incidence = max(dot(normal, toMirror), 0.0);
-      float glint = pow(max(dot(normal, halfway), 0.0), 22.0);
-      totalEmissiveRadiance *= 0.14 + 0.52 * incidence + 1.85 * glint;
-    `);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <map_fragment>', `
+        #include <map_fragment>
+        float sealCrest = pow(clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0), 1.65);
+        diffuseColor.rgb *= mix(vec3(0.50, 0.36, 0.18), vec3(1.36, 1.22, 0.88), sealCrest);
+      `)
+      .replace('#include <emissivemap_fragment>', `
+        #include <emissivemap_fragment>
+        vec3 toMirror = normalize(mat3(viewMatrix) * vec3(2.0, -0.49, 7.93));
+        vec3 halfway = normalize(toMirror + normalize(vViewPosition));
+        float incidence = max(dot(normal, toMirror), 0.0);
+        float glint = pow(max(dot(normal, halfway), 0.0), 18.0);
+        totalEmissiveRadiance *= 0.14 + 0.56 * incidence + 2.35 * glint;
+      `);
   };
-  sunSealGold.customProgramCacheKey = () => 'pillars-sun-seal-gold-v2';
+  sunSealGold.customProgramCacheKey = () => 'pillars-sun-seal-gold-v3';
 
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_patinated_bronze',
