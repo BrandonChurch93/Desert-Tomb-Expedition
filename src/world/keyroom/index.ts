@@ -650,6 +650,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                   }
                 } else if (nodeName === 'bk_keyroom_doorframes' && obj.geometry instanceof THREE.BufferGeometry) {
                   const pos = obj.geometry.getAttribute('position');
+                  const norm = obj.geometry.getAttribute('normal');
                   if (pos) {
                     const origCol = obj.geometry.getAttribute('color');
                     const colArr = new Float32Array(pos.count * 3);
@@ -661,6 +662,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const vx = pos.getX(i);
                       const vy = pos.getY(i);
                       const vz = pos.getZ(i);
+                      const ny = norm ? norm.getY(i) : 0;
                       // Ground doorframe jamb feet solidly into the dark floor flags & shadow upper lintel/inner reveal
                       const floorProx = Math.max(0, 1 - Math.abs(vy - floorY) / 0.64);
                       const ceilProx = Math.max(0, 1 - Math.abs(vy - ceilingY) / 0.72);
@@ -673,18 +675,30 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         : 0;
                       const depthIn = Math.max(0, Math.min(1, (Math.abs(vz + 68) - 1.905) / 0.095));
                       const revealShadow = Math.max(innerJamb, innerLintel) * (0.28 + 0.72 * depthIn) * 0.56;
+                      // Eliminate the crisp bright horizontal highlight line along the entry doorway lintel underside & soffit lip (reverse view)
+                      const entryLintelBand = vz > -66.25 && Math.abs(vy - -1.3) < 0.045;
+                      const isLintelUnderside = entryLintelBand && ny < -0.5;
+                      const lintelEdgeShadow = entryLintelBand && ny > 0.5 ? 0.58 : 0;
                       const shade = vz < -70.15
                         ? 1.0
-                        : Math.max(
-                            0.22,
-                            Math.min(1.0, (1.0 - floorProx * 0.58) * (1.0 - ceilProx * 0.26) * (1.0 - revealShadow)),
-                          );
+                        : isLintelUnderside
+                          ? 0.05
+                          : Math.max(
+                              0.22,
+                              Math.min(
+                                1.0,
+                                (1.0 - floorProx * 0.58)
+                                  * (1.0 - ceilProx * 0.26)
+                                  * (1.0 - revealShadow)
+                                  * (1.0 - lintelEdgeShadow),
+                              ),
+                            );
                       const r0 = origCol ? origCol.getX(i) : 1;
                       const g0 = origCol ? origCol.getY(i) : 1;
                       const b0 = origCol ? origCol.getZ(i) : 1;
-                      colArr[i * 3] = r0 * shade;
-                      colArr[i * 3 + 1] = g0 * shade;
-                      colArr[i * 3 + 2] = b0 * shade;
+                      colArr[i * 3] = r0 * shade * (isLintelUnderside ? 1.15 : 1.0);
+                      colArr[i * 3 + 1] = g0 * shade * (isLintelUnderside ? 0.85 : 1.0);
+                      colArr[i * 3 + 2] = b0 * shade * (isLintelUnderside ? 0.45 : 1.0);
                     }
                     obj.geometry.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
                   }
