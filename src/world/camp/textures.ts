@@ -1073,22 +1073,22 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     const border = edgeDist > 0.042 && edgeDist < 0.058 ? 1 : 0;
 
     const ink = Math.max(
-      contourLine * 0.72,
-      Math.max(routeLine, Math.max(compassRing, Math.max(compassAxis, border * 0.82))),
+      contourLine * 0.78,
+      Math.max(routeLine * 1.0, Math.max(compassRing, Math.max(compassAxis, border * 0.88))),
     );
     const wearDim =
-      edgeAge * 0.40 +
-      cornerWear * 0.34 +
-      rimBurn * 0.44 +
-      foldCrease * 0.44 +
-      foxing * 0.48 +
-      waterStain * 0.45;
+      edgeAge * 0.24 +
+      cornerWear * 0.20 +
+      rimBurn * 0.30 +
+      foldCrease * 0.26 +
+      foxing * 0.24 +
+      waterStain * 0.22;
     const paperShade =
-      (0.84 + (paper - 0.5) * 0.24 + (fineGrain - 0.5) * 0.13) * (1 - Math.min(0.64, wearDim));
+      (0.95 + (paper - 0.5) * 0.14 + (fineGrain - 0.5) * 0.08) * (1 - Math.min(0.42, wearDim));
 
-    out[0] = Math.min(226, 206 * paperShade * (1 - ink * 0.58) + edgeAge * 8);
-    out[1] = Math.min(204, 176 * paperShade * (1 - ink * 0.70));
-    out[2] = Math.min(162, 130 * paperShade * (1 - ink * 0.80) - edgeAge * 10);
+    out[0] = Math.min(252, 248 * paperShade * (1 - ink * 0.72) + edgeAge * 4);
+    out[1] = Math.min(242, 234 * paperShade * (1 - ink * 0.80));
+    out[2] = Math.min(212, 200 * paperShade * (1 - ink * 0.86) - edgeAge * 8);
 
     return {
       roughness: Math.min(0.99, 0.90 + edgeAge * 0.08 + foldCrease * 0.06 + (1 - fineGrain) * 0.05),
