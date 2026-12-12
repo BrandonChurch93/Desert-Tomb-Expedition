@@ -179,25 +179,31 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float pylonMask = smoothstep(2.00, 2.18, abs(wx));
       vec3 pn = vFrontWorldNormal;
       float pSide = wx >= 0.0 ? 1.7 : 0.0;
-      vec2 pp = vec2(wx * 1.65 + wz * 2.05 + pSide, wy * 3.8);
+      vec2 pp = vec2(wx * 1.10 + wz * 1.50 + pSide, wy * 3.4);
       float nPylonBed = frontStoneNoise(pp);
-      // Irregular rock-cut sandstone ledges, crisp thin bedding fractures & staggered block joints (breaks regular horizontal zebra bands)
-      float bedCoord = wy * 1.18 + frontFastSin(wy * 0.92 + pSide) * 0.38 + nPylonBed * 0.26 + wx * 0.05;
-      float rowId = floor(bedCoord);
+      float nPylonFine = frontStoneNoise(vec2(wx * 3.2 + wz * 2.6, wy * 9.5) + pSide * 2.3 + 4.1);
+      // Natural weathered rock-cut sandstone cliff cheeks flanking the carved tomb niche (matching SR2 02):
+      // Crisp, tight near-horizontal sedimentary bedding planes, thin shadowed ledge undercuts & fine sandstone laminations
+      // (no stacked brick grid and no wide blobby camo bands).
+      float strataWarp = (nPylonBed - 0.5) * 0.16 + frontFastSin(wx * 0.85 + wz * 0.65 + pSide) * 0.08;
+      float bedCoord = wy * 1.85 + frontFastSin(wy * 0.95 + pSide) * 0.24 + strataWarp;
       float bedPhase = fract(bedCoord) - 0.5;
-      float strataGroove = smoothstep(0.425, 0.495, abs(bedPhase)) * 0.48;
-      float strataLip = smoothstep(0.28, 0.47, -bedPhase) * 0.24;
-      float jointCoord = wx * 0.96 + wz * 0.72 + rowId * 0.39 + nPylonBed * 0.16;
-      float vertFissure = smoothstep(0.455, 0.496, abs(fract(jointCoord) - 0.5)) * 0.34;
-      float blockVar = (fract(rowId * 0.37 + floor(jointCoord) * 0.23) - 0.5) * 0.18;
-      float bedCrack = smoothstep(0.24, 0.05, nPylonBed) * 0.28 + strataGroove + vertFissure;
+      // Thin crisp horizontal bedding fracture + narrow sun-raked terrace lip right above each seam
+      float strataGroove = smoothstep(0.435, 0.496, abs(bedPhase)) * (0.34 + 0.18 * nPylonFine);
+      float strataLip = smoothstep(0.30, 0.47, -bedPhase) * (0.18 + 0.08 * nPylonBed);
+      // Subtle secondary micro-laminations running horizontally through the sandstone beds
+      float microLam = smoothstep(0.42, 0.495, abs(fract(wy * 5.6 + strataWarp * 1.8) - 0.5)) * 0.14 * nPylonFine;
+      // Occasional broken diagonal rock stress fissure (never a regular vertical mortar column)
+      float cleft = smoothstep(0.945, 0.994, abs(frontFastSin(wx * 1.25 + wz * 0.95 - wy * 0.58 + nPylonBed * 2.6 + pSide)))
+                  * smoothstep(0.42, 0.82, nPylonFine) * 0.30;
+      float bedCrack = smoothstep(0.18, 0.04, nPylonBed) * 0.16 + strataGroove + microLam + cleft;
       // Crisp recessed portal-corner shadow carving the tomb niche out of the cliff face
-      float innerCornerAO = smoothstep(2.62, 2.02, abs(wx)) * smoothstep(1.22, 0.18, wz) * 0.42;
+      float innerCornerAO = smoothstep(2.62, 2.02, abs(wx)) * smoothstep(1.22, 0.18, wz) * 0.44;
       float outerWallAO = smoothstep(2.88, 3.60, abs(wx)) * 0.40;
       float batterLit = clamp(pn.y * 0.46 - pn.x * 0.24 + pn.z * 0.28, -0.18, 0.85) * 0.22 + strataLip;
-      float pylonRelief = max(0.28, 1.0 - bedCrack) * (1.0 - innerCornerAO) * (1.0 - outerWallAO)
-                        * (0.96 + blockVar + (nPylonBed - 0.5) * 0.30 + grainA * 0.12 + batterLit);
-      stoneMod *= mix(1.0, clamp(pylonRelief, 0.28, 1.28), pylonMask);
+      float pylonRelief = max(0.30, 1.0 - bedCrack) * (1.0 - innerCornerAO) * (1.0 - outerWallAO)
+                        * (0.97 + (nPylonBed - 0.5) * 0.18 + (nPylonFine - 0.5) * 0.12 + grainA * 0.09 + batterLit);
+      stoneMod *= mix(1.0, clamp(pylonRelief, 0.30, 1.26), pylonMask);
     } else if (wz < 0.72 && wy < 3.16 && abs(wx) > 0.54) {
       // Recessed tomb-niche back wall behind both guardian colossi:
       // Raking upper-left sun casts a soft diagonal shadow from each colossus's sunburst crown, head & torso
