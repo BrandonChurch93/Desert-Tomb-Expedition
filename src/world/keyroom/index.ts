@@ -615,6 +615,21 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         rTint = 0.98 + wear * 0.06;
                         gTint = 0.97 + wear * 0.11;
                         bTint = 0.95 + wear * 0.20;
+                        // Worn heel-track darkening & dusty edge contrast across the reverse entry doorway threshold (z near -66)
+                        if (vz > -67.30) {
+                          const zEntry = Math.max(0, Math.min(1, (vz - -67.30) / 1.30));
+                          const dxEntry = vx - KEYROOM_DOORS.entry.x;
+                          const heelCenter = Math.exp(-(dxEntry * dxEntry) / (0.44 * 0.44));
+                          const scuffL = Math.exp(-Math.pow((dxEntry + 0.17) / 0.14, 2));
+                          const scuffR = Math.exp(-Math.pow((dxEntry - 0.17) / 0.14, 2));
+                          const apronTone = 0.32 * zEntry; // calm the pale uniform entry apron so the threshold bridges into the Bridge
+                          const heelWear = zEntry * Math.min(1, heelCenter * 0.78 + (scuffL + scuffR) * 0.42);
+                          const grit = 0.06 * Math.sin(vx * 9.5 + vz * 11.2) * zEntry;
+                          shade *= 1.0 - apronTone - 0.36 * heelWear + grit;
+                          rTint *= 1.0 - 0.05 * heelWear - 0.02 * apronTone;
+                          gTint *= 1.0 - 0.10 * heelWear - 0.08 * apronTone;
+                          bTint *= 1.0 - 0.20 * heelWear - 0.18 * apronTone;
+                        }
                       }
 
                       // Charcoal soot plumes rising directly on each wall above the torch flames + tight wall-contact AO behind brackets
