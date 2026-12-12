@@ -121,16 +121,17 @@ export function createBridgeMaterials(
   // World-space chipped broken-stone shoulder edges, dusty limestone grit & spalled chasm lip (zero extra draw calls)
   bridgeDeck.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBridgeDeckWorldPos;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBridgeDeckWorldPos;\nvarying vec3 vBridgeDeckWorldNormal;')
       .replace(
         '#include <worldpos_vertex>',
-        '#include <worldpos_vertex>\nvBridgeDeckWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+        '#include <worldpos_vertex>\nvBridgeDeckWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvBridgeDeckWorldNormal = normalize(mat3(modelMatrix) * objectNormal);',
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
 varying vec3 vBridgeDeckWorldPos;
+varying vec3 vBridgeDeckWorldNormal;
 float bDeckHash(vec2 p) {
   p = fract(p * vec2(127.1, 311.7));
   p += dot(p, p + 34.5);
@@ -152,6 +153,7 @@ float bDeckNoise(vec2 p) {
         '#include <map_fragment>',
         `#include <map_fragment>
   float bDeckAbsX = abs(vBridgeDeckWorldPos.x);
+  float bDeckEdgeChip = 0.0;
   // Faint foot-polished wear path along the centre line of the span (slightly lighter & smoother than slab edges)
   float bDeckCenterMask = 1.0 - smoothstep(0.10, 0.42, bDeckAbsX);
   if (bDeckCenterMask > 0.001) {
@@ -163,6 +165,7 @@ float bDeckNoise(vec2 p) {
   diffuseColor.rgb *= (1.0 - bDeckOuterTone * 0.14);
   if (bDeckAbsX > 0.40) {
     float bDeckChipN = bDeckNoise(vBridgeDeckWorldPos.xz * 5.2) * 0.6 + bDeckNoise(vBridgeDeckWorldPos.xz * 14.5) * 0.4;
+    bDeckEdgeChip = bDeckChipN;
     float bDeckGrit = bDeckNoise(vBridgeDeckWorldPos.xz * 19.0 + vec2(4.1, 2.7));
     // Irregular chipped-edge spalling along outer bridge chasm edges (|x| in [0.52, 0.80])
     float bDeckEdgeBand = smoothstep(0.50, 0.78, bDeckAbsX + (bDeckChipN - 0.5) * 0.16);
@@ -178,9 +181,25 @@ float bDeckNoise(vec2 p) {
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
   roughnessFactor = clamp(roughnessFactor - bDeckCenterMask * 0.34, 0.34, 0.96);`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+  // Subtle firelit rim catchlights along the rough-hewn outer bridge slab edges over the dark chasm
+  if (bDeckAbsX > 0.52 && vBridgeDeckWorldPos.y > -3.76 && vBridgeDeckWorldPos.z < -55.8 && vBridgeDeckWorldPos.z > -63.8) {
+    float bEdgeBand = smoothstep(0.54, 0.79, bDeckAbsX) * smoothstep(-3.74, -3.50, vBridgeDeckWorldPos.y);
+    vec3 bN = normalize(vBridgeDeckWorldNormal);
+    vec3 bV = normalize(cameraPosition - vBridgeDeckWorldPos);
+    float bRim = pow(1.0 - max(dot(bN, bV), 0.0), 1.75);
+    vec3 bFireDir = normalize(vec3(sign(vBridgeDeckWorldPos.x) * 0.58, 0.46, -0.67));
+    float bFireFace = 0.40 + 0.60 * max(dot(bN, bFireDir), 0.0);
+    float bBrazierZ = 0.42 + 0.58 * (1.0 - smoothstep(-63.8, -56.2, vBridgeDeckWorldPos.z));
+    float bFacet = 0.45 + 0.55 * smoothstep(0.28, 0.78, bDeckEdgeChip);
+    totalEmissiveRadiance += vec3(0.26, 0.135, 0.042) * bEdgeBand * (0.34 + 0.66 * bRim) * bFireFace * bBrazierZ * bFacet;
+  }`,
       );
   };
-  bridgeDeck.customProgramCacheKey = () => 'bridge_deck_chipped_v4';
+  bridgeDeck.customProgramCacheKey = () => 'bridge_deck_chipped_v5';
 
   const farWallStone = new THREE.MeshStandardMaterial({
     name: 'bridge_far_wall_stone',
@@ -404,9 +423,20 @@ float bDeckNoise(vec2 p) {
         // Darken near wall pulley bracket base flange with tight wall-contact AO so it grounds into shadowed ashlar
         float bBracketMask = step(-56.5, vIronWorldPos.z) * (1.0 - step(1.5, vIronWorldPos.y));
         float bWallProx = smoothstep(2.30, 2.72, vIronWorldPos.x) * bBracketMask;
+        float bChainOxide = 0.0;
+        float bNearChain = 0.0;
         if (bBracketMask > 0.5) {
           float bFlangeAO = mix(0.44, 0.12, bWallProx);
           diffuseColor.rgb *= bFlangeAO * vec3(0.96, 0.68, 0.42);
+        } else if (vIronWorldPos.z < -56.5) {
+          // Faint warm iron-oxide patina variation across pendulum chain links, richest on the nearest hero-shot chains
+          bNearChain = smoothstep(-62.5, -57.2, vIronWorldPos.z);
+          float bLinkIdx = floor(vIronWorldPos.y * 5.2 + vIronWorldPos.z * 1.7);
+          float bLinkRand = fract(sin(bLinkIdx * 12.9898 + floor(vIronWorldPos.x * 2.5) * 78.233) * 43758.5453);
+          float bPatina = 0.5 + 0.5 * sin(vIronWorldPos.y * 11.5 + vIronWorldPos.x * 6.3 + vIronWorldPos.z * 4.1);
+          bChainOxide = smoothstep(0.28, 0.86, bLinkRand * 0.62 + bPatina * 0.38) * (0.28 + 0.44 * bNearChain);
+          vec3 bOxideCol = mix(vec3(0.42, 0.21, 0.10), vec3(0.56, 0.29, 0.13), bLinkRand);
+          diffuseColor.rgb = mix(diffuseColor.rgb, bOxideCol, bChainOxide * 0.62);
         }
         `,
       )
@@ -416,6 +446,8 @@ float bDeckNoise(vec2 p) {
         // Matte oil-blackened wrought iron on the near wall pulley bracket & base flange (eliminates pale grey-taupe glare)
         if (bBracketMask > 0.5) {
           roughnessFactor = max(roughnessFactor, mix(0.72, 0.94, bWallProx));
+        } else if (bChainOxide > 0.001) {
+          roughnessFactor = clamp(roughnessFactor + bChainOxide * 0.24, 0.28, 0.88);
         }
         `,
       )
@@ -424,6 +456,8 @@ float bDeckNoise(vec2 p) {
         `#include <metalnessmap_fragment>
         if (bBracketMask > 0.5) {
           metalnessFactor *= mix(0.65, 0.16, bWallProx);
+        } else if (bChainOxide > 0.001) {
+          metalnessFactor *= (1.0 - bChainOxide * 0.34);
         }
         `,
       )
@@ -441,7 +475,7 @@ float bDeckNoise(vec2 p) {
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-        // Warm brazier fire-glint specular catchlights on suspended iron chain links nearest the two far braziers
+        // Warm brazier fire-glint specular catchlights + faint warm oxide rim on suspended iron chain links
         if (vIronWorldPos.z < -56.5 && vIronWorldPos.y < 1.8) {
           vec3 bPos = vec3(vIronWorldPos.x >= 0.0 ? 2.1 : -2.1, -2.55, -64.2);
           vec3 toFire = bPos - vIronWorldPos;
@@ -449,11 +483,16 @@ float bDeckNoise(vec2 p) {
           float atten = 1.0 / (1.0 + dist2 * 0.16);
           vec3 fireDir = normalize(toFire);
           vec3 viewDir = normalize(cameraPosition - vIronWorldPos);
+          vec3 nW = normalize(vIronWorldNormal);
           vec3 halfV = normalize(fireDir + viewDir);
-          float nDotH = max(dot(normalize(vIronWorldNormal), halfV), 0.0);
+          float nDotH = max(dot(nW, halfV), 0.0);
           float glint = pow(nDotH, 24.0) * atten;
-          float rim = pow(1.0 - max(dot(normalize(vIronWorldNormal), viewDir), 0.0), 2.5) * max(dot(normalize(vIronWorldNormal), fireDir), 0.0) * atten;
+          float rim = pow(1.0 - max(dot(nW, viewDir), 0.0), 2.5) * max(dot(nW, fireDir), 0.0) * atten;
           totalEmissiveRadiance += vec3(1.35, 0.68, 0.18) * (glint * 1.15 + rim * 0.42);
+          if (bNearChain > 0.001) {
+            float bOxRim = pow(1.0 - max(dot(nW, viewDir), 0.0), 2.1) * bNearChain * (0.28 + 0.72 * bChainOxide);
+            totalEmissiveRadiance += vec3(0.38, 0.16, 0.055) * bOxRim;
+          }
         } else if (vIronWorldPos.y < 1.5) {
           // Subtle warm chamber firelight wrap on outer pulley rim & pull chain, suppressed at wall-contact base flange
           float outerVis = 1.0 - bWallProx * 0.94;
@@ -467,7 +506,7 @@ float bDeckNoise(vec2 p) {
         `,
       );
   };
-  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v3';
+  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v4';
 
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'bridge_ember_bed',
