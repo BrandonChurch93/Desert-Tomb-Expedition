@@ -152,16 +152,42 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       const base = Math.min(1, Math.max(0, v * 0.285));
       // Recessed oxidized crevice patina inside the outer solar ring groove (Re-Judge 166 Gap #1)
       const outerRingCrevice = Math.exp(-Math.pow((rDist - 0.2) / 0.015, 2)) * (0.68 + 0.32 * grit) * (1 - 0.45 * analyticalRim);
+      // Fine vertical brushed-bronze grain & oxidized flute patina in the lower fluted panel (Re-Judge 181 Gap #2)
+      const lowerPanelMask =
+        Math.max(0, Math.min(1, (-0.11 - y) / 0.05)) *
+        Math.max(0, Math.min(1, (y - -0.82) / 0.05)) *
+        Math.max(0, Math.min(1, (0.32 - Math.abs(x)) / 0.04));
+      let fluteGroove = 0;
+      let fluteLip = 0;
+      if (lowerPanelMask > 0) {
+        for (const sx of [-0.15, 0, 0.15]) {
+          const dFlute = seg(x, y, sx, -0.62, sx, -0.3);
+          fluteGroove = Math.max(fluteGroove, Math.exp(-(dFlute * dFlute) / (0.014 * 0.014)));
+          const dRightLip = seg(x, y, sx + 0.013, -0.62, sx + 0.013, -0.3);
+          const dLeftLip = seg(x, y, sx - 0.013, -0.62, sx - 0.013, -0.3);
+          fluteLip = Math.max(
+            fluteLip,
+            Math.exp(-(dRightLip * dRightLip) / (0.008 * 0.008)) * 0.72,
+            Math.exp(-(dLeftLip * dLeftLip) / (0.008 * 0.008)) * 0.36,
+          );
+        }
+      }
+      const brushCoarse = 0.5 + 0.5 * keyroomNoise3(x * 74.0 + 1.9, y * 4.8 - 2.3, 3.7, 20201);
+      const brushFine = 0.5 + 0.5 * keyroomNoise3(x * 138.0 - 3.1, y * 8.5 + 1.4, 7.1, 20219);
+      const brushGrain = (brushCoarse * 0.62 + brushFine * 0.38 - 0.5) * lowerPanelMask;
+      const flutePatina = fluteGroove * lowerPanelMask * (0.62 + 0.38 * brushCoarse);
+      const fluteCatch = fluteLip * lowerPanelMask * (0.70 + 0.30 * shaftBand) * rimWear * (0.72 + 0.28 * brushFine);
       // Subtle vertical abrasion & burnished wear along the door's bottom threshold edge where it slides into the floor slot
       const threshMask = Math.max(0, Math.min(1, (-0.56 - y) / 0.38)) * Math.max(0, Math.min(1, (0.43 - Math.abs(x)) / 0.08));
       const vertScrape = Math.pow(0.5 + 0.5 * keyroomNoise3(x * 36.0 + 2.3, y * 3.8 - 1.1, 6.4, 20107), 1.9);
       const threshWear = threshMask * vertScrape * 0.14;
       const threshScuff = threshMask * (1 - vertScrape) * 0.18;
       // Warm worn bronze-ochre tint on raised edges and ring crests over deeply shadowed matte sandstone recesses
-      const basePatina = base * (1 - 0.28 * outerRingCrevice) * (1 - threshScuff);
-      const rCh = Math.min(1, basePatina * (1 - 0.12 * outerRingCrevice) + catchlight * 0.92 + ringBronze * 0.22 + threshWear * 0.95);
-      const gCh = Math.min(1, basePatina * (1 + 0.14 * outerRingCrevice) + catchlight * 0.66 + ringBronze * 0.15 + threshWear * 0.72 + outerRingCrevice * 0.022);
-      const bCh = Math.min(1, basePatina * (1 + 0.10 * outerRingCrevice) + catchlight * 0.24 + ringBronze * 0.04 + threshWear * 0.34 + outerRingCrevice * 0.016);
+      const basePatina = base * (1 - 0.28 * outerRingCrevice - 0.24 * flutePatina + 0.34 * brushGrain) * (1 - threshScuff);
+      const totalCrevice = Math.min(1, outerRingCrevice + flutePatina * 0.72);
+      const rCh = Math.min(1, basePatina * (1 - 0.12 * totalCrevice) + (catchlight + fluteCatch * 0.34) * 0.92 + ringBronze * 0.22 + threshWear * 0.95);
+      const gCh = Math.min(1, basePatina * (1 + 0.14 * totalCrevice) + (catchlight + fluteCatch * 0.34) * 0.66 + ringBronze * 0.15 + threshWear * 0.72 + totalCrevice * 0.020);
+      const bCh = Math.min(1, basePatina * (1 + 0.10 * totalCrevice) + (catchlight + fluteCatch * 0.34) * 0.24 + ringBronze * 0.04 + threshWear * 0.34 + totalCrevice * 0.015);
       const o = (j * w + i) * 4;
       data[o] = Math.round(255 * rCh);
       data[o + 1] = Math.round(255 * gCh);
