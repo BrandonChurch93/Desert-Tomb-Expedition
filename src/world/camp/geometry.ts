@@ -3021,16 +3021,16 @@ export function buildMapTableAndPropsGeometry(
         const cz = op.getZ(i) / (sc.r * 1.04);
         const cx = op.getX(i) / (sc.r * 1.04);
         const endNorm = Math.abs(op.getY(i)) / (sc.len * 0.5);
-        const endWear = smoothstep(0.60, 1.0, endNorm) * 0.24;
+        const endWear = smoothstep(0.66, 1.0, endNorm) * 0.10;
         // Cinched leather-strap contact shadow groove around the middle of the left expedition scroll
-        const strapShadow = !isRight ? Math.exp(-Math.pow((op.getY(i) + 0.015) / 0.032, 2)) * 0.36 : 0;
-        const underAO = (1.0 - smoothstep(0.14, 1.0, cz) * 0.58) * (1.0 - endWear) * (1.0 - strapShadow) * 0.96;
-        const crownWarm = smoothstep(0.35, -0.85, cz) * (isRight ? 0.18 : 0.30);
-        const lampSide = isRight ? Math.max(0, -cx) * smoothstep(0.35, -0.35, cz) * 0.36 : 0;
+        const strapShadow = !isRight ? Math.exp(-Math.pow((op.getY(i) + 0.015) / 0.030, 2)) * 0.24 : 0;
+        const underAO = (1.0 - smoothstep(0.18, 1.0, cz) * 0.50) * (1.0 - endWear) * (1.0 - strapShadow) * 0.98;
+        const crownWarm = smoothstep(0.35, -0.85, cz) * (isRight ? 0.24 : 0.34);
+        const lampSide = isRight ? Math.max(0, -cx) * smoothstep(0.35, -0.35, cz) * 0.32 : 0;
         const warmLift = crownWarm + lampSide;
-        oCols[i * 3] = Math.min(1.38, underAO * (1.18 + warmLift * 1.04));
-        oCols[i * 3 + 1] = Math.min(1.28, underAO * (1.13 + warmLift * 0.64));
-        oCols[i * 3 + 2] = Math.min(1.12, underAO * (1.02 - warmLift * 0.14));
+        oCols[i * 3] = Math.min(1.54, underAO * (1.28 + warmLift * 0.92));
+        oCols[i * 3 + 1] = Math.min(1.48, underAO * (1.25 + warmLift * 0.72));
+        oCols[i * 3 + 2] = Math.min(1.36, underAO * (1.17 + warmLift * 0.28));
       }
       outerGeo.setAttribute('color', new THREE.BufferAttribute(oCols, 3));
     }
@@ -3085,10 +3085,10 @@ export function buildMapTableAndPropsGeometry(
       const endY = endSign * (sc.len * 0.5 - 0.002);
       const endRotX = endSign > 0 ? -Math.PI / 2 : Math.PI / 2;
       const ringSpecs: readonly (readonly [number, number, number, number])[] = [
-        // [innerR, outerR, yInset, shade] — high-contrast concentric paper spiral ends
-        [sc.r * 0.80, sc.r * 1.02, 0.0, 1.14],
-        [sc.r * 0.56, sc.r * 0.75, -0.004 * endSign, 0.72],
-        [sc.r * 0.36, sc.r * 0.52, -0.009 * endSign, 0.38],
+        // [innerR, outerR, yInset, shade] — crisp sun-bleached ivory concentric paper spiral ends
+        [sc.r * 0.80, sc.r * 1.02, 0.0, 1.44],
+        [sc.r * 0.56, sc.r * 0.75, -0.004 * endSign, 1.02],
+        [sc.r * 0.36, sc.r * 0.52, -0.009 * endSign, 0.52],
       ];
       for (const [rIn, rOut, yOff, sh] of ringSpecs) {
         const ringGeo = new THREE.RingGeometry(rIn, rOut, Math.max(10, segs));
@@ -3097,9 +3097,9 @@ export function buildMapTableAndPropsGeometry(
         const rCols = new Float32Array(rp.count * 3);
         for (let i = 0; i < rp.count; i++) {
           ruv.setXY(i, 0.18, 0.18);
-          rCols[i * 3] = Math.min(1.18, sh * 1.04);
-          rCols[i * 3 + 1] = Math.min(1.10, sh * 0.96);
-          rCols[i * 3 + 2] = Math.min(0.96, sh * 0.82);
+          rCols[i * 3] = Math.min(1.52, sh * 1.06);
+          rCols[i * 3 + 1] = Math.min(1.46, sh * 1.02);
+          rCols[i * 3 + 2] = Math.min(1.34, sh * 0.94);
         }
         ringGeo.setAttribute('color', new THREE.BufferAttribute(rCols, 3));
         parchmentParts.push({
