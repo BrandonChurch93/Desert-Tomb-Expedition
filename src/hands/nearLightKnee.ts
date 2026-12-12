@@ -241,22 +241,21 @@ void main() {`,
       outgoingLight *= mix(1.0, 0.26, rimMask);
       // Flame-from-above directional falloff: upper turns catch stronger warm flame light, lower turns & folds fall off
       float headFalloff = 0.56 + 1.08 * smoothstep(0.162, 0.280, vTorchSelfLocalPos.y);
-      // Q3 Trial 24: charred oil-soaked burlap wrap inside the iron cage + a few discrete glowing ember specks (material only)
-      // Q3 Trial 47: pitch-soaked charred burlap inside the iron cage — dark oil-tarred lower wrap rising into smoldering charcoal & incandescent orange-red ember seams beneath the flame (DS T1)
+      // Q3 Trial 47 + 54: pitch-soaked charred burlap inside the iron cage — dark oil-tarred espresso wrap rising into deep charred soot & incandescent amber-orange ember seams beneath the flame (no salmon-pink wash, DS T1)
       if (headLinenMask > 0.001) {
-        float pitchGrad = smoothstep(0.168, 0.250, vTorchSelfLocalPos.y);
-        float topCharDark = 1.0 - 0.58 * smoothstep(0.228, 0.278, vTorchSelfLocalPos.y);
-        float tarSoot = mix(0.46, 0.94, pitchGrad) * topCharDark;
-        outgoingLight *= mix(1.0, 0.52 + 0.48 * tarSoot, headLinenMask);
-        outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * (1.55 * tarSoot) * vec3(1.16, 0.66, 0.26);
-        float emberBand = smoothstep(0.185, 0.258, vTorchSelfLocalPos.y);
+        float pitchGrad = smoothstep(0.168, 0.246, vTorchSelfLocalPos.y);
+        float topCharDark = 1.0 - 0.72 * smoothstep(0.208, 0.274, vTorchSelfLocalPos.y);
+        float tarSoot = mix(0.42, 0.90, pitchGrad) * topCharDark;
+        outgoingLight *= mix(1.0, 0.36 + 0.44 * tarSoot, headLinenMask);
+        outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * (0.92 * tarSoot) * vec3(1.22, 0.62, 0.16);
+        float emberBand = smoothstep(0.188, 0.258, vTorchSelfLocalPos.y);
         if (emberBand > 0.001) {
           float w1 = sin(vTorchSelfLocalPos.x * 112.0 + vTorchSelfLocalPos.y * 64.0 + vTorchSelfLocalPos.z * 88.0);
           float w2 = cos(vTorchSelfLocalPos.x * 74.0 - vTorchSelfLocalPos.y * 124.0 + vTorchSelfLocalPos.z * 96.0);
           float w3 = sin(vTorchSelfLocalPos.x * 164.0 + vTorchSelfLocalPos.z * 148.0 - vTorchSelfLocalPos.y * 54.0);
           float seamField = 0.45 * w1 + 0.35 * w2 + 0.20 * w3;
-          float emberSeam = pow(clamp(1.0 - abs(seamField) * 3.2, 0.0, 1.0), 2.1) * emberBand;
-          float coreGlow = smoothstep(0.215, 0.275, vTorchSelfLocalPos.y) * (0.45 + 0.55 * clamp(0.5 + 0.5 * w1 * w2, 0.0, 1.0));
+          float emberSeam = pow(clamp(1.0 - abs(seamField) * 3.4, 0.0, 1.0), 2.5) * emberBand;
+          float coreGlow = smoothstep(0.228, 0.276, vTorchSelfLocalPos.y) * (0.35 + 0.65 * clamp(0.5 + 0.5 * w1 * w2, 0.0, 1.0));
           // Discrete glowing ember specks scattered on the charred wrap inside the cage (deterministic 3D cell hash)
           vec3 eGrid = vTorchSelfLocalPos * vec3(62.0, 56.0, 62.0);
           vec3 eCell = floor(eGrid);
@@ -270,10 +269,10 @@ void main() {`,
           float emberSpeckCore = eKeep * (1.0 - smoothstep(0.05, 0.16, eDist)) * emberBand;
           float emberSpeckHalo = eKeep * (1.0 - smoothstep(0.10, 0.34, eDist)) * emberBand;
           outgoingLight += headLinenMask * (
-            coreGlow * 0.24 * vec3(2.20, 0.32, 0.015) +
-            emberSeam * 0.36 * vec3(2.60, 0.38, 0.02) +
-            emberSpeckHalo * 0.72 * vec3(2.50, 0.38, 0.02) +
-            emberSpeckCore * 1.55 * vec3(3.50, 1.25, 0.12)
+            coreGlow * 0.16 * vec3(2.30, 0.68, 0.05) +
+            emberSeam * 0.46 * vec3(2.90, 0.72, 0.04) +
+            emberSpeckHalo * 0.68 * vec3(2.60, 0.56, 0.03) +
+            emberSpeckCore * 1.65 * vec3(3.60, 1.45, 0.16)
           );
         }
       }
