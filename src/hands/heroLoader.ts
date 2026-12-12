@@ -430,9 +430,27 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
     let cg = 1.0;
     let cb = 1.0;
 
-    // 0) Q3 Trial 91: Brass-collar contact AO & hand-oil grip transition on upper wooden shaft (y in [0.02, 0.125])
-    //    plus subtle antique-brass tarnish at the collar's bottom and top seat seams (y in [0.120, 0.174])
+    // 0) Q3 Trial 91 + 94: Carved wooden shaft warm hardwood flute-grain patina, brass-collar contact AO,
+    //    & hand-oil grip transition (y in [0.02, 0.125]), plus subtle antique-brass tarnish at collar seams (y in [0.120, 0.174])
     if (y >= 0.015 && y <= 0.176) {
+      // Warm cedar-walnut carved-flute grain contrast along the exposed upper wooden shaft (DS T1, Trial 94)
+      const woodShaftBand =
+        smoothstep01((y - 0.024) / 0.012) *
+        smoothstep01((0.121 - y) / 0.008) *
+        smoothstep01((0.0250 - r) / 0.0032);
+      if (woodShaftBand > 0.005) {
+        const thetaW = Math.atan2(z, x);
+        const fluteGrain = 0.5 + 0.5 * Math.sin(thetaW * 16.0 + 0.55 * Math.sin(y * 62.0 + thetaW * 2.0));
+        const fineFiber = 0.5 + 0.5 * Math.cos(thetaW * 38.0 - y * 95.0);
+        const grainShade = 0.86 + 0.24 * fluteGrain * (0.76 + 0.24 * fineFiber);
+        // Warm aged-walnut wood tone (slight warm lift on ridges, deeper umber in carved flute valleys)
+        const wr = grainShade * (1.06 + 0.05 * fluteGrain);
+        const wg = grainShade * (1.00 + 0.02 * fluteGrain);
+        const wb = grainShade * (0.87 - 0.04 * (1.0 - fluteGrain));
+        cr = cr * (1 - woodShaftBand) + wr * woodShaftBand;
+        cg = cg * (1 - woodShaftBand) + wg * woodShaftBand;
+        cb = cb * (1 - woodShaftBand) + wb * woodShaftBand;
+      }
       // Crisp contact shadow cast directly under the flared brass collar lip onto the carved wooden shaft
       const collarLipAO = Math.exp(-Math.pow((y - 0.120) / 0.0095, 2)) * smoothstep01((0.0255 - r) / 0.0035);
       // Hand-oil & palm-edge contact shadow where the left hand grips the lower-mid wood shaft transition
