@@ -1651,55 +1651,66 @@ function appendClosedCrate(
   w: number,
   h: number,
   d: number,
+  diagDir: -1 | 0 | 1 = 1,
 ): void {
   const toWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(worldMatrix, local);
 
-  // Per-vertex weathered desert-timber shading: proud outer rails catch sun-bleached dust
-  // while the recessed panel body sits slightly deeper with grounded sand-base AO.
+  // Per-vertex weathered desert-timber shading + plank-scale UV mapping:
+  // proud outer rails & battens catch sun-bleached dust as single solid timber strips,
+  // while the recessed panel body shows 4-5 wide rough-sawn planks with deeper pocket AO.
   const tintCrateBox = (
     geo: THREE.BoxGeometry,
     localYOffset: number,
     isRail: boolean,
+    uScale: number,
+    vScale: number,
+    vOffset = 0.08,
   ): THREE.BoxGeometry => {
     const pos = geo.attributes.position as THREE.BufferAttribute;
     const cols = new Float32Array(pos.count * 3);
     const invH = 1 / Math.max(0.05, h);
     for (let i = 0; i < pos.count; i++) {
       const yFrac = Math.max(0, Math.min(1, (pos.getY(i) + localYOffset + h * 0.5) * invH));
-      const base = isRail ? 0.96 + yFrac * 0.24 : 0.84 + yFrac * 0.20;
+      const base = isRail ? 1.00 + yFrac * 0.24 : 0.78 + yFrac * 0.22;
       // Warm sun-bleached desert timber (slight golden-dust lift on upper edges)
-      cols[i * 3] = base * 1.05;
+      cols[i * 3] = base * 1.06;
       cols[i * 3 + 1] = base * 1.00;
-      cols[i * 3 + 2] = base * 0.92;
+      cols[i * 3 + 2] = base * 0.91;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+
+    const uv = geo.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, uv.getX(i) * uScale, uv.getY(i) * vScale + vOffset);
+    }
+    uv.needsUpdate = true;
     return geo;
   };
 
-  // Recessed inner crate body
+  // Recessed inner crate body (wide rough-sawn planks)
   woodParts.push({
-    geometry: tintCrateBox(new THREE.BoxGeometry(w - 0.05, h - 0.05, d - 0.05), 0, false),
+    geometry: tintCrateBox(new THREE.BoxGeometry(w - 0.056, h - 0.056, d - 0.056), 0, false, 0.85, 0.48, 0.06),
     matrix: worldMatrix.clone(),
   });
 
   // Horizontal & vertical corner battens framing all sides
-  const rail = 0.045;
+  const rail = 0.048;
   for (const ySign of [-1, 1]) {
     const ry = ySign * (h * 0.5 - rail * 0.5);
     woodParts.push({
-      geometry: tintCrateBox(new THREE.BoxGeometry(w, rail, rail), ry, true),
+      geometry: tintCrateBox(new THREE.BoxGeometry(w, rail, rail), ry, true, 0.82, 0.14, 0.18),
       matrix: toWorld(makeTransform(0, ry, d * 0.5 - rail * 0.5)),
     });
     woodParts.push({
-      geometry: tintCrateBox(new THREE.BoxGeometry(w, rail, rail), ry, true),
+      geometry: tintCrateBox(new THREE.BoxGeometry(w, rail, rail), ry, true, 0.82, 0.14, 0.34),
       matrix: toWorld(makeTransform(0, ry, -d * 0.5 + rail * 0.5)),
     });
     woodParts.push({
-      geometry: tintCrateBox(new THREE.BoxGeometry(rail, rail, d), ry, true),
+      geometry: tintCrateBox(new THREE.BoxGeometry(rail, rail, d), ry, true, 0.65, 0.14, 0.52),
       matrix: toWorld(makeTransform(w * 0.5 - rail * 0.5, ry, 0)),
     });
     woodParts.push({
-      geometry: tintCrateBox(new THREE.BoxGeometry(rail, rail, d), ry, true),
+      geometry: tintCrateBox(new THREE.BoxGeometry(rail, rail, d), ry, true, 0.65, 0.14, 0.68),
       matrix: toWorld(makeTransform(-w * 0.5 + rail * 0.5, ry, 0)),
     });
   }
@@ -1707,7 +1718,7 @@ function appendClosedCrate(
   for (const xSign of [-1, 1]) {
     for (const zSign of [-1, 1]) {
       woodParts.push({
-        geometry: tintCrateBox(new THREE.BoxGeometry(rail, h, rail), 0, true),
+        geometry: tintCrateBox(new THREE.BoxGeometry(rail, h, rail), 0, true, 0.16, 0.42, 0.12),
         matrix: toWorld(makeTransform(xSign * (w * 0.5 - rail * 0.5), 0, zSign * (d * 0.5 - rail * 0.5))),
       });
     }
@@ -1715,6 +1726,35 @@ function appendClosedCrate(
     ropeParts.push({
       geometry: new THREE.TorusGeometry(0.055, 0.01, 5, 8, Math.PI),
       matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.005), 0.02, 0, Math.PI, Math.PI / 2, 0)),
+    });
+  }
+
+  // Proud diagonal cross-brace batten (front & back recessed panels) or vertical center cleat
+  const innerW = Math.max(0.12, w - rail * 2 - 0.012);
+  const innerH = Math.max(0.12, h - rail * 2 - 0.012);
+  if (diagDir !== 0) {
+    const diagLen = Math.hypot(innerW, innerH) * 0.94;
+    const diagAngle = Math.atan2(innerH, innerW) * diagDir;
+    for (const zSign of [-1, 1]) {
+      woodParts.push({
+        geometry: tintCrateBox(new THREE.BoxGeometry(diagLen, 0.036, 0.022), 0, true, 0.78, 0.13, 0.28),
+        matrix: toWorld(makeTransform(0, 0, zSign * (d * 0.5 - 0.016), 0, 0, diagAngle)),
+      });
+    }
+  } else {
+    for (const zSign of [-1, 1]) {
+      woodParts.push({
+        geometry: tintCrateBox(new THREE.BoxGeometry(0.034, innerH, 0.020), 0, true, 0.14, 0.36, 0.42),
+        matrix: toWorld(makeTransform(0, 0, zSign * (d * 0.5 - 0.016))),
+      });
+    }
+  }
+
+  // Subtle top lid battens so the top surface reads as planked & framed in elevated/walking views
+  for (const xFrac of [-0.24, 0.24]) {
+    woodParts.push({
+      geometry: tintCrateBox(new THREE.BoxGeometry(0.034, 0.018, d - rail * 1.8), h * 0.5 - 0.018, true, 0.15, 0.44, 0.22),
+      matrix: toWorld(makeTransform(w * xFrac, h * 0.5 - 0.018, 0)),
     });
   }
 }
@@ -2042,9 +2082,9 @@ export function buildCratesAndCansGeometry(
         baseMat,
         makeTransform(-0.08, 0.225, -0.01, 0, -0.06, 0),
       );
-      appendClosedCrate(woodParts, ropeParts, leftBottom, 0.78, 0.45, 0.5);
-      appendClosedCrate(woodParts, ropeParts, rightBottom, 0.78, 0.45, 0.5);
-      appendClosedCrate(woodParts, ropeParts, topCrate, 0.78, 0.45, 0.5);
+      appendClosedCrate(woodParts, ropeParts, leftBottom, 0.78, 0.45, 0.5, 1);
+      appendClosedCrate(woodParts, ropeParts, rightBottom, 0.78, 0.45, 0.5, -1);
+      appendClosedCrate(woodParts, ropeParts, topCrate, 0.78, 0.45, 0.5, 0);
     } else {
       appendClosedCrate(
         woodParts,
@@ -2053,6 +2093,7 @@ export function buildCratesAndCansGeometry(
         groupSpec.size[0],
         groupSpec.size[1],
         groupSpec.size[2],
+        groupSpec.id.includes('table') ? 1 : 0,
       );
     }
   }
