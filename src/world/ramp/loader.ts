@@ -2634,26 +2634,84 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
         };
         mat.customProgramCacheKey = () => 'ramp.baked.floor.v1';
       }
-      if (name === 'ramp_iron') {
-        // Cycles baked near-zero lightmap texels under the torch cups, leaving the forged-iron wall sconces
-        // as flat black silhouettes in reverse and walking views. Add directional upward firelight + grazing
-        // hammered-iron rim bounce so the sconce struts and wall plates read as hand-forged antique iron/bronze.
-        mat.roughness = 0.42;
+      if (name === 'ramp_bronze') {
+        // Give the 3 tapered wall-torch bronze cups hammered antique-bronze patina and a crisp firelit
+        // metallic rim catchlight along the upper flared lip, modulated by live wall-torch weights.
+        mat.roughness = 0.34;
         mat.metalness = 0.62;
-        mat.emissive = new THREE.Color(0x9e602c);
-        mat.emissiveIntensity = 0.36;
+        mat.emissive = new THREE.Color(0xe09542);
+        mat.emissiveIntensity = 0.34;
         const baseCompile = mat.onBeforeCompile;
         mat.onBeforeCompile = (shader, renderer) => {
           baseCompile(shader, renderer);
           shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', '#include <common>\nvarying vec3 vRampIronWN;')
+            .replace('#include <common>', '#include <common>\nvarying vec3 vRampBronzeWPos;\nvarying vec3 vRampBronzeWN;')
+            .replace(
+              '#include <beginnormal_vertex>',
+              `#include <beginnormal_vertex>
+              vRampBronzeWN = normalize( mat3( modelMatrix ) * objectNormal );`,
+            )
+            .replace(
+              'vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );',
+              `vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );
+              vRampBronzeWPos = rampWPos;`,
+            );
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vRampBronzeWPos;\nvarying vec3 vRampBronzeWN;')
+            .replace(
+              '#include <map_fragment>',
+              `#include <map_fragment>
+              {
+                float bHam = 0.5 + 0.5 * sin( vRampBronzeWPos.y * 64.0 + vRampBronzeWPos.z * 49.0 )
+                                 * cos( vRampBronzeWPos.x * 57.0 - vRampBronzeWPos.y * 41.0 );
+                // Richer dark antique patina on the underside of the flared cup collar
+                float bUnder = smoothstep( -0.10, -0.68, vRampBronzeWN.y );
+                diffuseColor.rgb *= ( 0.86 + 0.22 * bHam ) * mix( 1.0, 0.72, bUnder );
+              }`,
+            )
+            .replace(
+              '#include <emissivemap_fragment>',
+              `#include <emissivemap_fragment>
+              {
+                vec3 bN = normalize( vNormal );
+                vec3 bV = normalize( vViewPosition );
+                float bUp = clamp( vRampBronzeWN.y * 0.5 + 0.5, 0.0, 1.0 );
+                float bFres = pow( 1.0 - clamp( abs( dot( bN, bV ) ), 0.0, 1.0 ), 2.8 );
+                float bHam = 0.84 + 0.16 * sin( vRampBronzeWPos.y * 68.0 + vRampBronzeWPos.z * 51.0 );
+                float bLive = clamp( ( uRampA.y + uRampA.z + uRampB.x ) * 0.40, 0.0, 1.10 );
+                // Tight metallic firelight glint along the upper flared bowl rim & grazing bronze bevels
+                float bLip = smoothstep( 0.58, 0.94, bUp ) * 0.72 + bFres * smoothstep( 0.35, 0.80, bUp ) * 0.55;
+                totalEmissiveRadiance *= vec3( 1.08, 0.76, 0.36 ) * ( bLip * bHam * bLive );
+              }`,
+            );
+        };
+        mat.customProgramCacheKey = () => 'ramp.baked.bronze.v2';
+      }
+      if (name === 'ramp_iron') {
+        // Cycles baked near-zero lightmap texels under the torch cups, leaving the forged-iron wall sconces
+        // as flat black silhouettes in reverse and walking views. Keep the body deep hand-forged wrought iron
+        // with a crisp live-torch grazing rim glint along upward bevels.
+        mat.roughness = 0.42;
+        mat.metalness = 0.62;
+        mat.emissive = new THREE.Color(0xa6642e);
+        mat.emissiveIntensity = 0.34;
+        const baseCompile = mat.onBeforeCompile;
+        mat.onBeforeCompile = (shader, renderer) => {
+          baseCompile(shader, renderer);
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vRampIronWPos;\nvarying vec3 vRampIronWN;')
             .replace(
               '#include <beginnormal_vertex>',
               `#include <beginnormal_vertex>
               vRampIronWN = normalize( mat3( modelMatrix ) * objectNormal );`,
+            )
+            .replace(
+              'vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );',
+              `vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );
+              vRampIronWPos = rampWPos;`,
             );
           shader.fragmentShader = shader.fragmentShader
-            .replace('#include <common>', '#include <common>\nvarying vec3 vRampIronWN;')
+            .replace('#include <common>', '#include <common>\nvarying vec3 vRampIronWPos;\nvarying vec3 vRampIronWN;')
             .replace(
               '#include <emissivemap_fragment>',
               `#include <emissivemap_fragment>
@@ -2661,12 +2719,14 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               vec3 ironV = normalize( vViewPosition );
               float ironUp = clamp( vRampIronWN.y * 0.5 + 0.5, 0.0, 1.0 );
               float ironFace = 0.68 + 0.32 * abs( vRampIronWN.z );
-              float ironFres = pow( 1.0 - clamp( abs( dot( ironN, ironV ) ), 0.0, 1.0 ), 2.0 );
-              float ironFire = ( 0.28 + 0.58 * ironUp * ironUp ) * ironFace + 0.42 * ironFres * ( 0.45 + 0.55 * ironUp );
-              totalEmissiveRadiance *= vec3( 1.02, 0.84, 0.62 ) * ironFire;`,
+              float ironFres = pow( 1.0 - clamp( abs( dot( ironN, ironV ) ), 0.0, 1.0 ), 2.2 );
+              float ironHam = 0.86 + 0.14 * sin( vRampIronWPos.y * 54.0 + vRampIronWPos.z * 41.0 );
+              float ironLive = clamp( ( uRampA.y + uRampA.z + uRampB.x ) * 0.40, 0.0, 1.10 );
+              float ironFire = ( 0.20 + 0.58 * ironUp * ironUp ) * ironFace + 0.52 * ironFres * ( 0.45 + 0.55 * ironUp );
+              totalEmissiveRadiance *= vec3( 1.02, 0.82, 0.58 ) * ( ironFire * ironHam * ironLive );`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.iron.v1';
+        mat.customProgramCacheKey = () => 'ramp.baked.iron.v3';
       }
       if (name === 'ramp_stone') {
         // Whisper of warm upward wall-torch firelight bounce on the underside soffits & lower edges of the
