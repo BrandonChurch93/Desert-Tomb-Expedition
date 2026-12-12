@@ -310,12 +310,25 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
     cg += steelWear * 1.18;
     cb += steelWear * 2.62;
 
-    // 5) Nail-puller claw tips (z > 0.038, y < 0.175): crisp cool brushed steel instead of warm tan/cream (DS P1)
+    // 5) Nail-puller claw tips (z > 0.038, y < 0.175): ground bare-steel chisel tips, longitudinal
+    //    pry-scuff striations, recessed V-slot shadow, & dark forged-scale bevel shoulder (DS P1, Trial 95)
     const clawMask = smoothstep01((z - 0.038) / 0.012) * smoothstep01((0.175 - y) / 0.018);
     if (clawMask > 0.001) {
-      cr = cr * (1 - clawMask) + 0.36 * clawMask;
-      cg = cg * (1 - clawMask) + 0.72 * clawMask;
-      cb = cb * (1 - clawMask) + 1.48 * clawMask;
+      // Brighter freshly scraped chisel edge toward the very tips of the twin prongs
+      const tipBright = smoothstep01((0.156 - y) / 0.022) * smoothstep01((z - 0.046) / 0.014);
+      // Dark forged-scale transition right where the ground bevel meets the hammered iron neck
+      const bevelShoulder = Math.exp(-Math.pow((y - 0.167) / 0.0085, 2)) * smoothstep01((0.056 - z) / 0.010);
+      // Recessed shadow inside the central nail-puller V-slot (|x| small)
+      const slotShadow = smoothstep01((0.0048 - Math.abs(x)) / 0.0028) * smoothstep01((y - 0.132) / 0.014);
+      // Fine longitudinal grind/pry striations along the steel bevel face
+      const grindScratch =
+        0.92 +
+        0.08 * Math.sin(x * 780.0 + y * 140.0) +
+        0.05 * Math.cos(x * 1340.0 - z * 220.0);
+      const clawTone = (0.88 + 0.36 * tipBright) * (1.0 - 0.36 * bevelShoulder) * (1.0 - 0.28 * slotShadow) * grindScratch;
+      cr = cr * (1 - clawMask) + 0.34 * clawTone * clawMask;
+      cg = cg * (1 - clawMask) + 0.69 * clawTone * clawMask;
+      cb = cb * (1 - clawMask) + 1.44 * clawTone * clawMask;
     }
 
     // Blend leather belt loop (rich dark oiled saddle-chestnut leather with burnished top/bottom edges,
