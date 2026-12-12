@@ -3115,9 +3115,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float wSat = ( wMax - wMin ) / max( wMax, 0.001 );
                 float wLum = dot( wGam, vec3( 0.299, 0.587, 0.114 ) );
                 float warmNeutral = smoothstep( -0.02, 0.04, wGam.r - wGam.b );
-                float pMask = smoothstep( 0.30, 0.22, wSat )
+                float pMask = ( 1.0 - smoothstep( 0.22, 0.30, wSat ) )
                   * smoothstep( 0.35, 0.43, wLum )
-                  * smoothstep( 0.76, 0.68, wLum )
+                  * ( 1.0 - smoothstep( 0.68, 0.76, wLum ) )
                   * warmNeutral
                   * smoothstep( 0.06, 0.14, vRampWallZY.y );
                 if ( pMask > 0.002 ) {
@@ -3140,10 +3140,10 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   float vMortar = 1.0 - smoothstep( 0.016, 0.062, vDist );
                   float mortar = clamp( max( hMortar, vMortar * 0.85 ), 0.0, 1.0 );
 
-                  // Deterministic per-block sandstone tone & subtle warmth variation
+                  // Deterministic per-block warm sun-washed limestone-buff tone (matching S03's pale chalky plaster spalls)
                   float bh = fract( sin( dot( vec2( rowId, colId ), vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
-                  float blockTone = 0.86 + 0.20 * bh;
-                  vec3 stoneTint = mix( vec3( 0.92, 0.84, 0.73 ), vec3( 0.83, 0.74, 0.62 ), bh );
+                  float blockTone = 0.92 + 0.18 * bh;
+                  vec3 stoneTint = mix( vec3( 1.18, 1.04, 0.84 ), vec3( 1.04, 0.90, 0.72 ), bh );
 
                   // Chipped plaster rim bevel: dark undercut at top spall lip, warm catch-light at bottom lip
                   float gx = dFdx( pMask );
@@ -3189,7 +3189,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.wall.v3';
+        mat.customProgramCacheKey = () => 'ramp.baked.wall.v4';
       }
       materials.set(name, mat);
     }),
