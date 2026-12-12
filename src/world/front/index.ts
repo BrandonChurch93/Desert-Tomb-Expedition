@@ -395,9 +395,17 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                     const vx = sPos.getX(i);
                     const vy = sPos.getY(i);
                     const vz = sPos.getZ(i);
-                    if (vz > 0.35 && vz < 3.45 && Math.abs(vx) > 0.45 && Math.abs(vx) < 2.85) {
+                    if (vz > 0.24 && vz < 3.45 && Math.abs(vx) > 0.28 && Math.abs(vx) < 2.85) {
                       let lift = 0;
                       let cornerWrap = 0;
+                      // Subtle wind-drifted sand wedge tucked into both lower tomb-door corners
+                      if (vz < 0.92 && Math.abs(vx) < 0.88) {
+                        const dxDoor = Math.abs(vx) - 0.58;
+                        const dzDoor = vz - 0.46;
+                        const doorCornerBank = Math.exp(-(dxDoor * dxDoor / 0.055 + dzDoor * dzDoor / 0.075)) * 0.15;
+                        lift = Math.max(lift, doorCornerBank);
+                        cornerWrap = Math.max(cornerWrap, Math.min(1, doorCornerBank * 5.0));
+                      }
                       for (const side of [-1, 1] as const) {
                         const cx = side * 1.40;
                         // Distance to the plinth rectangle [cx - 0.58..cx + 0.58] x [0.55..1.96]

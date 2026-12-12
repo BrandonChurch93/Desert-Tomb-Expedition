@@ -283,11 +283,18 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     float pRightLit = smoothstep(0.24, 0.35, wx) * pMaskX * pMaskY * 0.12;
     float pBorder = (smoothstep(0.026, 0.0, abs(abs(wx) - 0.35)) * pMaskY + smoothstep(0.026, 0.0, abs(wy - 1.52)) * pMaskX + smoothstep(0.026, 0.0, abs(wy - 2.14)) * pMaskX) * 0.24;
     // Deep recessed portal shadows: vertical jamb seams + bold raking left-jamb shadow + deep under-lintel cast shadow
+    // + central vertical door-slab joint + thin dark recessed threshold shadow slot where the slab meets the paving
     float sideSeam = smoothstep(0.45, 0.65, abs(wx)) * 0.52;
     float leftJambCast = smoothstep(-0.26, -0.58, wx) * 0.24;
     float topShadow = smoothstep(2.08, 2.46, wy) * 0.56;
+    float centerSeam = smoothstep(0.022, 0.0, abs(wx)) * smoothstep(0.38, 0.44, sunDist) * 0.30;
+    float thresholdSlot = smoothstep(0.16, 0.015, wy) * 0.68;
+    // Subtle warm golden-ochre wind-drifted sand wedge tucked low against both lower door jamb corners
+    float cornerSand = smoothstep(0.18, 0.01, wy + (0.66 - abs(wx)) * 0.46) * smoothstep(0.32, 0.64, abs(wx));
     float slabGrain = sin(wx * 13.0 + wy * 11.0) * cos(wx * 19.0 - wy * 15.0) * 0.05;
-    stoneMod *= clamp(1.0 - sunRelief - sideSeam - leftJambCast - topShadow - pTopShadow - pLeftShadow - pBorder + bevelLit + rimCrestLit + pBotLit + pRightLit + slabGrain, 0.14, 1.18);
+    float doorShade = clamp(1.0 - sunRelief - sideSeam - leftJambCast - topShadow - centerSeam - thresholdSlot - pTopShadow - pLeftShadow - pBorder + bevelLit + rimCrestLit + pBotLit + pRightLit + slabGrain, 0.10, 1.18);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.18, 0.96, 0.62), cornerSand * 0.65);
+    stoneMod *= mix(doorShade, max(doorShade, 0.58), cornerSand * 0.55);
   }`;
 
     const sandRippleApply = isUnified

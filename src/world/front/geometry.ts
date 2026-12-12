@@ -2405,7 +2405,8 @@ export function buildCourtFlagstonePaving(
       const outLen = Math.max(1e-4, Math.hypot(ox, oz));
       const enx = (ox / outLen) * 0.28 + tiltX * 0.4;
       const enz = (oz / outLen) * 0.28 + tiltZ * 0.4;
-      const edgeDark = 0.93 + (hash(slab.seed * 23 + i) - 0.5) * 0.06;
+      const thresholdAO = tz < 0.62 ? 0.52 + 0.48 * Math.max(0, Math.min(1, (tz - 0.46) / 0.16)) : 1.0;
+      const edgeDark = (0.93 + (hash(slab.seed * 23 + i) - 0.5) * 0.06) * thresholdAO;
       topRing.push(pushVert(tx, topY, tz, enx, 0.94, enz, baseR * edgeDark, baseG * edgeDark, baseB * edgeDark));
 
       // Lower chamfered skirt flares 0.032 m outward and sinks 0.085 m into the sand
