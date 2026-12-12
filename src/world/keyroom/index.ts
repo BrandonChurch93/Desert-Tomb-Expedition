@@ -227,10 +227,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             0,
             Math.min(1, Math.max(0, nx) * 0.62 + Math.max(0, ny) * 0.58 + Math.abs(nz) * 0.38),
           );
-          const catchlight = Math.min(1.6, (toothBand * 1.15 + topBand * 0.35) * (0.40 + 0.60 * rimFacing));
-          colors[i * 3] = 0.70 + catchlight * 3.85;
-          colors[i * 3 + 1] = 0.82 + catchlight * 2.90;
-          colors[i * 3 + 2] = 0.76 + catchlight * 1.05;
+          const catchlight = Math.min(1.25, (toothBand * 1.05 + topBand * 0.30) * (0.35 + 0.65 * rimFacing));
+          // Deep aged tarnished bronze spokes with subtle cool patina, warming to burnished bronze on outer tooth crests
+          colors[i * 3] = 0.56 + catchlight * 1.75;
+          colors[i * 3 + 1] = 0.58 + catchlight * 1.12;
+          colors[i * 3 + 2] = 0.62 + catchlight * 0.58;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -239,10 +240,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
         cloned.vertexColors = true;
-        cloned.color.setRGB(1.42, 1.32, 1.08);
-        cloned.roughness = 0.26;
-        cloned.metalness = 0.36;
-        cloned.envMapIntensity = 2.85;
+        cloned.color.setRGB(1.10, 0.96, 0.88);
+        cloned.roughness = 0.40;
+        cloned.metalness = 0.30;
+        cloned.envMapIntensity = 1.65;
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
