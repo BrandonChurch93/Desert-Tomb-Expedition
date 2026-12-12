@@ -658,8 +658,8 @@ varying vec3 vStrawRim;`,
 
   const mapStone = new THREE.MeshStandardMaterial({
     name: 'camp_map_stone',
-    color: 0x7b756c,
-    roughness: 0.85,
+    color: 0xc2ae93,
+    roughness: 0.90,
     metalness: 0.02,
   });
 
