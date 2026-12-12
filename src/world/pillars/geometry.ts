@@ -558,15 +558,15 @@ export function buildPillarsGeometry(
 
   // Treasury doorway carved surround on right wall (x = 5.0, z = -39.75)
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(0.18, 2.25, 0.22),
+    geometry: new THREE.BoxGeometry(0.18, 2.25, 0.22, 1, 6, 1),
     matrix: makeTransform(4.92, -2.375, -40.46),
   });
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(0.18, 2.25, 0.22),
+    geometry: new THREE.BoxGeometry(0.18, 2.25, 0.22, 1, 6, 1),
     matrix: makeTransform(4.92, -2.375, -39.04),
   });
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(0.24, 0.34, 1.72),
+    geometry: new THREE.BoxGeometry(0.24, 0.34, 1.72, 1, 2, 6),
     matrix: makeTransform(4.9, -1.33, -39.75),
   });
 
@@ -1012,6 +1012,19 @@ export function buildPillarsGeometry(
         r = (0.48 + 2.85 * flameGraze) * grain;
         g = (0.38 + 1.82 * flameGraze) * grain;
         b = (0.26 + 0.74 * flameGraze) * grain;
+      } else if (wx > 4.65 && wz > -40.75 && wz < -38.75 && wy >= -3.55 && wy < -1.05) {
+        // Treasury doorway carved surround on right wall (x ~ 4.92, z ~ -39.75):
+        // warm oil-trough firelight grazing lower hall-facing jambs, deep lintel-soffit shadow, and floor-contact AO
+        const grain = 0.88 + 0.20 * hash2(Math.floor((wz + 42.0) * 4.5), Math.floor((wy + 4.0) * 4.5));
+        const footAo = 0.48 + 0.52 * smoothstep(-3.50, -3.12, wy);
+        const underLintelAo = 1.0 - smoothstep(-1.82, -1.48, wy) * (1.0 - smoothstep(-1.46, -1.34, wy)) * 0.46;
+        const lintelTopShade = 1.0 - smoothstep(-1.32, -1.16, wy) * 0.30;
+        const hallFace = 1.0 - smoothstep(4.78, 5.02, wx) * 0.38;
+        const fireWarm = (1.0 - smoothstep(-3.15, -1.55, wy)) * footAo * hallFace;
+        const baseShade = grain * footAo * underLintelAo * lintelTopShade * (0.68 + 0.32 * hallFace);
+        r = (0.86 * baseShade + 0.52 * fireWarm);
+        g = (0.72 * baseShade + 0.30 * fireWarm);
+        b = (0.54 * baseShade + 0.11 * fireWarm);
       }
       colors[i * 3] = r;
       colors[i * 3 + 1] = g;
