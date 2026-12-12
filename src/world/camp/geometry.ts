@@ -908,6 +908,10 @@ export function buildCanyonCliffsGeometry(
         const crestWeight = smoothstep(0.30, 1.0, hNorm);
         y -= crestDrop * crestWeight;
       }
+      if (isVisibleMouthCliff && hNorm < 0.01) {
+        // Sink the mouth-cliff bottom skirt below the sand trough so no sky sliver leaks beneath the rock foot
+        y -= 0.55;
+      }
 
       pos.setXYZ(i, x, y, z);
 
