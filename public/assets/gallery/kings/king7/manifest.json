@@ -34,13 +34,10 @@
       "path": "public/assets/gallery/kings/king7/king7_albedo.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map.albedo",
-      "size": [
-        2048,
-        2048
-      ],
+      "size": 4464011,
       "colourSpace": "sRGB",
-      "bytes": 4442497,
-      "sha256": "5b3ff00ca88e205baf3a40e7cb84af6b276b2cc3a2ecb3e2e5e9724490d2387b"
+      "bytes": 4464011,
+      "sha256": "aac920fc6491ddbb8fe866b07e1c5e949a09b9d31d87026818921a30c67b50c0"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_normal.png",
@@ -58,13 +55,10 @@
       "path": "public/assets/gallery/kings/king7/king7_orm.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map.orm",
-      "size": [
-        2048,
-        2048
-      ],
+      "size": 5009940,
       "colourSpace": "linear: R occlusion, G roughness, B metal",
-      "bytes": 5296077,
-      "sha256": "8a342584f1cdb03ae9b94bc96d5b9728c5f16f090154464ef06a2993087c66d8"
+      "bytes": 5009940,
+      "sha256": "87fa8be37ab17055626bb3be20b4fddb996727e024dbc7d8cd44deab51e486cb"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_fires_right2.png",
