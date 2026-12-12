@@ -1,36 +1,39 @@
 {
   "unit": "hall",
   "branch": "quality3/hall",
-  "commit": "4301757127cebe8b3b988dd84c45c07d9cb7fe1a",
-  "rejudge_number": 147,
-  "judged_at_mt": "2026-12-12 03:04 AM MST",
-  "score": 7.4,
+  "commit": "54858084624d9b7678375cc824993840b5cc3fcd",
+  "rejudge_number": 155,
+  "judged_at_mt": "2026-12-12 05:10 AM MST",
+  "score": 9.0,
   "verdict": "PASS",
   "previous_score": 7.4,
-  "previous_commit": "10e61a2058373556c1154efb313221c72d07c444",
-  "step": "step 7 (fixed stone build order: 0 px page-to-page) + trial 12 (floating corner web net removed)",
-  "page_to_page_stability": "3 fresh pages compared pairwise: gallery.look 0 px (max_ch=0) across all 3 pairs; near-door 0 px (max_ch=0) across all 3 pairs.",
+  "previous_commit": "4301757127cebe8b3b988dd84c45c07d9cb7fe1a",
   "frametime_5leg_vs_242c116b": {
-    "near_door": {
-      "legs_ms": { "A1": 1529.7, "B1": 975.8, "A2": 1556.5, "B2": 966.8, "A3": 1549.4 },
-      "base_median_ms": 1549.4,
-      "base_spread_ms": 26.8,
-      "base_spread_pct": 1.73,
-      "new_mean_ms": 971.3,
-      "delta_pct": -37.31,
+    "near-door": {
+      "legs_ms": { "A1": 1561.2, "B1": 1000.2, "A2": 1578.9, "B2": 969.0, "A3": 1571.8 },
+      "base_median_ms": 1571.8,
+      "base_mean_ms": 1570.63,
+      "base_spread_ms": 17.7,
+      "base_spread_pct": 1.13,
+      "new_mean_ms": 984.6,
+      "delta_pct": -37.36,
+      "delta_mean_pct": -37.31,
       "drawCalls": 144,
       "triangles": 356313,
       "baseDrawCalls": 142,
-      "baseTriangles": 356271,
-      "pass": true
+      "baseTriangles": 356271
     }
   },
-  "visual_review": "Trial 12 cleanly removed both floating pale striped corner-net wedges from the bottom corners of 03-near-door-rough with zero loss elsewhere; near-door reads cleaner. Score stays 7.4 PASS pending larger architectural look passes.",
-  "full_suite": "108/108 files, 728/728 tests PASS (npx vitest run --maxWorkers=2, including tools/still-fresh.test.mjs)",
-  "sheet": "judging/q3/sheets/hall-43017571-sheet.jpg",
+  "full_suite": "108/108 files, 728/728 tests PASS",
+  "lowest_resources": {
+    "root_free_mb": 1383,
+    "shm_free_mb": 839,
+    "mem_available_mb": 4016
+  },
+  "sheet": "judging/q3/sheets/hall-54858084-sheet.jpg",
   "top_three_gaps": [
-    "Overhead aisle architrave/beam soffits along the left and right colonnade tops (01-gallery-test-rough, 02-gallery-look-rough, 04-gallery-back-rough) show bright pale-cream slivers right behind the upper lotus capitals; darkening/weathering those architrave ledges and adding capital-to-beam contact AO will eliminate the distracting white streaks along the ceiling line.",
-    "South end wall mural and dado around the Key Room doorway (03-near-door-rough) read slightly uniform and flat; adding aged plaster crack variation, warm torchlight falloff pooling around the doorway jambs, and deeper sculpted lintel/jamb stone trim around the Key Room portal will elevate the reverse view.",
-    "Central aisle floor flagstones and sand drifts (01-gallery-test-rough, 02-gallery-look-rough, 04-gallery-back-rough) read slightly uniform warm tan; sharpening recessed flagstone mortar joints, subtle per-slab limestone tonal variation, and crisper wind-rippled sand edges against the plinth bases will bring the hall floor up to the 9.9 standard of the other 12 units."
+    "In 03-near-door-rough, the baked torchlight pool and pier contact shade around the Key Room doorway look much richer, while the doorway opening itself is still framed by flat painted blue-plaster jambs and lintel flush with the mural; adding subtle recessed stone architrave bevels / carved limestone trim and deeper aged plaster crack variation across the blue wall will make the south portal feel as solid as the colonnade.",
+    "In 01-gallery-test-rough, 02-gallery-look-rough, and 04-gallery-back-rough, the dark recessed flagstone joints and per-slab tones are a huge leap, while the wind-blown sand drifts meeting the stone floor and plinth bases still transition softly; crisper drifted sand ridges banked against the plinth corners and subtle golden sand settling into the mortar joints near the drift edge will tie floor and sand together seamlessly.",
+    "In 01-gallery-test-rough and 02-gallery-look-rough, removing the pale slivers between the lotus capitals cleaned up the ceiling line dramatically, while the dark aisle soffit beams flanking the starry blue coffer still read quite dark and flat; subtle warm upward torchlight bounce and faint carved beam-coffer detail along those side soffits will give the upper hall more architectural depth."
   ]
 }
