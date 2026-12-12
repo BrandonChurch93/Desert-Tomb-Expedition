@@ -237,15 +237,16 @@ float pillarsWallSootPlume(vec3 wp) {
       // 1. Deep recessed jamb & lintel-soffit contact AO where the surround meets the recessed door leaves
       //    (inner reveal return faces at |x| ~ 1.40, lintel soffit at y ~ 1.40, and stepped pilaster seam at |x| ~ 1.62)
       float jambDepthAo = 1.0 - smoothstep(-52.95, -52.68, fdZ);
-      float innerEdgeMask = 1.0 - smoothstep(1.38, 1.56, fdAx);
-      float jambRevealAo = 1.0 - jambDepthAo * (0.58 * innerEdgeMask + 0.36);
+      float jambPerimeter = max(smoothstep(0.92, 1.38, fdAx), smoothstep(0.85, 1.40, fdY));
+      float jambRevealAo = 1.0 - jambDepthAo * (0.44 * jambPerimeter + 0.24);
+      float centerSeamAo = 1.0 - jambDepthAo * (1.0 - smoothstep(0.015, 0.07, fdAx)) * 0.34;
       float pilasterSeam = (1.0 - smoothstep(0.0, 0.14, abs(fdAx - 1.62))) * step(fdY, 1.42) * smoothstep(-52.78, -52.70, fdZ) * (1.0 - smoothstep(-52.70, -52.66, fdZ));
       // 2. Crisp architectural overhang shadows under cavetto cornice (y < 2.46) and under architrave (y < 1.42)
       float underCornice = (1.0 - smoothstep(0.0, 0.44, 2.45 - fdY)) * step(fdY, 2.45) * (1.0 - smoothstep(-52.71, -52.58, fdZ));
       float underArch = (1.0 - smoothstep(0.0, 0.28, 1.42 - fdY)) * step(fdY, 1.42) * (1.0 - smoothstep(-52.70, -52.64, fdZ));
       float underLintelSoffit = smoothstep(0.35, 0.85, -fdN.y) * (1.0 - smoothstep(0.0, 0.18, abs(fdY - 1.40)));
       float sillAo = 1.0 - (1.0 - smoothstep(-3.52, -2.96, fdY)) * 0.38;
-      float portalAo = jambRevealAo * (1.0 - pilasterSeam * 0.44) * (1.0 - underCornice * 0.64) * (1.0 - underArch * 0.44) * (1.0 - underLintelSoffit * 0.48) * sillAo;
+      float portalAo = jambRevealAo * centerSeamAo * (1.0 - pilasterSeam * 0.44) * (1.0 - underCornice * 0.64) * (1.0 - underArch * 0.44) * (1.0 - underLintelSoffit * 0.48) * sillAo;
       // 3. Firelit warm bevel relief catching the stepped reveal pilasters, architrave lip, torus roll, and cavetto bevel
       float fireWarmthY = 1.0 - smoothstep(-3.4, 2.2, fdY);
       float sideBevel = smoothstep(0.30, 0.85, abs(fdN.x));
@@ -268,14 +269,15 @@ float pillarsWallSootPlume(vec3 wp) {
       // with tighter pylon falloff so the outer sandstone piers stay weathered and monumental (matching S04)
       vec3 sealDelta = vFarDoorWorldPos - vec3(0.0, -1.65, -52.85);
       float sealDist = length(sealDelta * vec3(0.82, 0.68, 1.0));
-      float sealHalo = exp(-sealDist * 0.72) * 1.55;
-      float pylonFill = exp(-sealDist * 0.34) * 0.24;
+      float sealHalo = exp(-sealDist * 0.65) * 1.15;
+      float pylonFill = exp(-sealDist * 0.26) * 0.38;
       // Modulate bounce by jamb recess AO & warm firelit bevel catch so the portal frame reads with sculpted depth
       float baseGround = smoothstep(-3.55, -2.95, vFarDoorWorldPos.y);
       totalEmissiveRadiance *= (sealHalo + pylonFill) * (0.62 + 0.38 * baseGround) * portalAo * (1.0 + bevelCatch * 0.62);
     `,
       );
   };
+  farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-v3';
 
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'pillars_ceiling_stone',
