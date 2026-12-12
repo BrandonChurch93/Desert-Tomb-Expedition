@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
+  RAMP_BOUNDS,
   RAMP_BRAZIER,
   RAMP_DART_HOLES,
   RAMP_SLOPE_COS,
@@ -17,6 +18,7 @@ import {
   RAMP_TILT_X_RAD,
   RAMP_TRAP_STONE,
   RAMP_WALL_TORCHES,
+  rampSurfacePoint,
 } from './spec';
 
 export const RAMP_BASE_URL = '/assets/ramp';
@@ -1869,6 +1871,127 @@ function createRampDepthHaze(): {
   return { group, disposables };
 }
 
+/**
+ * Delicate corner-draped gossamer cobwebs tucked tightly into the upper wall-to-ceiling corners (matching S03),
+ * merged into a single draw call (8 tris) using a corner-anchored catenary silk shader (zero circular bullseyes).
+ */
+function createRampCornerCobwebs(): {
+  group: THREE.Group;
+  disposables: (THREE.BufferGeometry | THREE.Material)[];
+} {
+  const disposables: (THREE.BufferGeometry | THREE.Material)[] = [];
+  const group = new THREE.Group();
+  group.name = 'ramp_corner_cobwebs';
+  group.userData = { unit: 'ramp', areaId: '3', baked: true };
+
+  const mat = new THREE.ShaderMaterial({
+    name: 'ramp_baked_cobwebs_mat',
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    uniforms: {
+      uColor: { value: new THREE.Color(0xdecba8) },
+      uOpacity: { value: 0.24 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      varying vec2 vUv;
+
+      void main() {
+        // Corner anchor sits at UV (0.0, 1.0): u runs inward along ceiling, (1-v) runs downward along wall
+        float cx = vUv.x;
+        float cy = 1.0 - vUv.y;
+        float r = length(vec2(cx, cy));
+        float ang = atan(cy, max(cx, 0.0001)); // 0 along ceiling -> pi/2 along wall
+
+        // Soft triangular corner envelope fading smoothly to zero well before all quad edges
+        float diag = cx + cy;
+        float env = (1.0 - smoothstep(0.45, 0.92, diag))
+          * smoothstep(0.01, 0.09, cx)
+          * smoothstep(0.01, 0.09, cy)
+          * smoothstep(0.03, 0.14, r);
+
+        // 5 irregular radial silk anchor threads radiating from the wall-ceiling corner
+        float spokePhase = ang * (5.2 / 1.5707963) + 0.16 * sin(ang * 4.0 + 0.9);
+        float spokeDist = abs(fract(spokePhase) - 0.5);
+        float spoke = 1.0 - smoothstep(0.0, 0.022 / max(r, 0.12) + 0.025, spokeDist);
+
+        // Sagging catenary cross-strands draped between the wall and ceiling
+        float sag = 0.075 * sin(ang * 2.0) + 0.022 * sin(ang * 10.0);
+        float catR = r + sag;
+        float ringPhase = catR * 5.6;
+        float ringDist = abs(fract(ringPhase) - 0.5);
+        float ring = (1.0 - smoothstep(0.0, 0.055, ringDist)) * smoothstep(0.14, 0.24, r);
+
+        // Subtle gossamer dust film near the corner vertex
+        float veil = 0.14 * (1.0 - smoothstep(0.08, 0.58, r));
+        float alpha = clamp((veil + spoke * 0.52 + ring * 0.68) * env * uOpacity, 0.0, 1.0);
+        if (alpha < 0.004) discard;
+        gl_FragColor = vec4(uColor, alpha);
+      }
+    `,
+  });
+  mat.userData.softWeb = true;
+  disposables.push(mat);
+
+  const placements: Array<{ side: -1 | 1; z: number; w: number; h: number }> = [
+    { side: -1, z: -8.56, w: 0.88, h: 0.78 },
+    { side: -1, z: -12.06, w: 0.76, h: 0.68 },
+    { side: 1, z: -8.56, w: 0.80, h: 0.72 },
+    { side: 1, z: -15.56, w: 0.72, h: 0.64 },
+  ];
+
+  const geos: THREE.BufferGeometry[] = [];
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const e = new THREE.Euler(0, 0, 0, 'YXZ');
+  const s = new THREE.Vector3(1, 1, 1);
+
+  for (const p of placements) {
+    // Pin UV (0, 1) directly into the wall-ceiling corner (x = ±2.25, y = 4.18 above floor)
+    const [wx, wy, wz] = rampSurfacePoint(
+      p.side * (RAMP_BOUNDS.halfWidth - p.w * 0.48),
+      p.z,
+      4.18 - p.h * 0.48,
+    );
+    const geo = new THREE.PlaneGeometry(p.w, p.h);
+    // For right-side webs (side === +1), flip U so u=0 sits against the +X wall
+    if (p.side === 1) {
+      const uvAttr = geo.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < uvAttr.count; i++) {
+        uvAttr.setX(i, 1.0 - uvAttr.getX(i));
+      }
+      uvAttr.needsUpdate = true;
+    }
+    e.set(RAMP_TILT_X_RAD, -p.side * 0.10, 0, 'YXZ');
+    q.setFromEuler(e);
+    m.compose(new THREE.Vector3(wx, wy, wz), q, s);
+    geo.applyMatrix4(m);
+    geos.push(geo);
+  }
+
+  const merged = mergeGeometries(geos, false);
+  for (const g of geos) g.dispose();
+  if (merged) {
+    disposables.push(merged);
+    const mesh = new THREE.Mesh(merged, mat);
+    mesh.name = 'ramp_corner_cobwebs_merged';
+    mesh.renderOrder = 5;
+    mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+    group.add(mesh);
+  }
+
+  return { group, disposables };
+}
+
 export interface LoadedRampArchitecture {
   readonly group: THREE.Group;
   readonly meshes: THREE.Mesh[];
@@ -2056,6 +2179,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const depthHaze = createRampDepthHaze();
   group.add(depthHaze.group);
 
+  const cornerCobwebs = createRampCornerCobwebs();
+  group.add(cornerCobwebs.group);
+
   const setLight = (fireStrengths: readonly number[], daylightStrength: number): void => {
     const day = Number.isFinite(daylightStrength) ? Math.max(0, Math.min(1.5, daylightStrength)) : 0;
     shafts.material.opacity = RAMP_DAY_SHAFT.opacity * day;
@@ -2091,6 +2217,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     for (const d of sandFeather.disposables) d.dispose();
     for (const d of dartBezels.disposables) d.dispose();
     for (const d of depthHaze.disposables) d.dispose();
+    for (const d of cornerCobwebs.disposables) d.dispose();
   };
 
   return { group, meshes, manifest, uniforms, triangles, trapStone, setLight, setTrapPressed, dispose };
