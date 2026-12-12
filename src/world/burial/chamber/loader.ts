@@ -266,6 +266,14 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _gSouth = 1.0 + 0.85 * clamp( ( vBurialWorldPos.z + 106.0 ) * 2.0, 0.0, 1.0 );
               reflectedLight.indirectSpecular += vec3( 0.088, 0.078, 0.042 ) * _gSouth * material.specularColor
                 * ( 0.24 + 0.76 * _gH ) * ( 1.0 - _gCorner * 0.92 ) * _gLit;
+              // Crisp sculptural firelight catch on the raised central back-wall sun disk bezel & rays (z > -112.476; zero when unlit)
+              if ( vBurialWorldPos.z < -112.2 && vBurialWorldPos.z > -112.476 && abs( vBurialWorldPos.x ) < 0.92 && abs( vBurialWorldPos.y + 1.72 ) < 0.82 ) {
+                float _sdR = length( vec2( vBurialWorldPos.x, vBurialWorldPos.y + 1.72 ) );
+                float _sdBezel = exp( -pow( ( _sdR - 0.265 ) / 0.048, 2.0 ) );
+                float _sdRays = smoothstep( 0.28, 0.42, _sdR ) * smoothstep( 0.88, 0.36, _sdR ) * 0.65;
+                float _sdRelief = clamp( ( vBurialWorldPos.z + 112.476 ) * 26.0, 0.0, 1.0 );
+                reflectedLight.indirectSpecular += vec3( 0.30, 0.21, 0.075 ) * material.specularColor * ( _sdBezel + _sdRays ) * ( 0.35 + 0.65 * _sdRelief ) * _gLit;
+              }
             } else if ( vBurialWorldPos.y > -2.22 && abs( vBurialWorldPos.x ) < 0.82 && vBurialWorldPos.z < -108.75 && vBurialWorldPos.z > -111.75 ) {
               // Subtle warm firelight catch on the closed sarcophagus lid's inlaid gold top plaque & channels (zero when unlit)
               float _lLit = step( 0.001, lightMapIntensity );
@@ -431,6 +439,12 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                   * clamp( ( -0.95 - vBurialWorldPos.y ) * 0.48, 0.0, 1.0 );
                 float _rLift = 0.35 + 0.65 * clamp( ( vBurialWorldPos.y + 3.05 ) * 2.2, 0.0, 1.0 );
                 _soot = clamp( _soot + ( _rLow * 0.48 + _rFlank * 0.44 ) * _rLift * ( 0.42 + 0.58 * _gPat ), 0.0, 0.72 );
+                // Subtle recessed contact shadow halo on the flat back wall immediately framing the central sun disk bezel
+                if ( vBurialWorldPos.z <= -112.476 && abs( vBurialWorldPos.x ) < 0.44 && abs( vBurialWorldPos.y + 1.72 ) < 0.44 ) {
+                  float _sdWallR = length( vec2( vBurialWorldPos.x, vBurialWorldPos.y + 1.72 ) );
+                  float _sdHalo = exp( -pow( ( _sdWallR - 0.285 ) / 0.070, 2.0 ) );
+                  _soot = clamp( _soot + _sdHalo * 0.34, 0.0, 0.80 );
+                }
               }
               diffuseColor.rgb *= ( 1.06 + 0.14 * _wallH - _soot );
             }`,
@@ -589,7 +603,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
           : isStone
             ? 'burial.chamber.stoneContactAo'
             : isGold
-              ? 'burial.chamber.goldPatina'
+              ? 'burial.chamber.goldPatina.v2'
               : isBronze
                 ? 'burial.chamber.brazierGlow.v2'
                 : isTrim
