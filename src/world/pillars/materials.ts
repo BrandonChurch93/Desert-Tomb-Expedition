@@ -258,23 +258,35 @@ float pillarsWallSootPlume(vec3 wp) {
       float csAx = abs(vCarvedWorldPos.x);
       float csY = vCarvedWorldPos.y;
       float csZ = vCarvedWorldPos.z;
-      if (csAx > 2.10 && csAx < 2.98 && csY > -2.96 && csY < -2.68 && csZ > -52.2 && csZ < -28.8) {
-        float csTopMask = smoothstep(0.35, 0.80, normalize(vCarvedWorldNorm).y);
-        float csLipMask = smoothstep(-2.94, -2.84, csY);
-        float csBlock = floor((csZ + 29.0) / 0.94);
-        float csPhase = fract((csZ + 29.0) / 0.94);
-        float csSeamDist = min(csPhase, 1.0 - csPhase);
-        float csJoint = (1.0 - smoothstep(0.008, 0.032, csSeamDist)) * csLipMask;
-        float csHash = fract(sin(csBlock * 12.9898 + sign(vCarvedWorldPos.x) * 4.1414) * 43758.5453);
-        float csTone = mix(0.90, 1.08, csHash);
-        // Heat-darkened inner rim right beside the molten oil bed
-        float csInnerChar = smoothstep(2.26, 2.40, csAx) * (1.0 - smoothstep(2.68, 2.84, csAx)) * csTopMask * 0.36;
-        diffuseColor.rgb *= mix(1.0, csTone, csLipMask * 0.85) * (1.0 - csJoint * (0.44 + 0.18 * csTopMask)) * (1.0 - csInnerChar);
+      if (csAx > 2.08 && csAx < 2.98 && csY > -3.52 && csY < -2.68 && csZ > -52.2 && csZ < -28.8) {
+        vec3 csN = normalize(vCarvedWorldNorm);
+        float csTopMask = smoothstep(0.35, 0.80, csN.y);
+        if (csY > -2.96) {
+          float csLipMask = smoothstep(-2.94, -2.84, csY);
+          float csBlock = floor((csZ + 29.0) / 0.94);
+          float csPhase = fract((csZ + 29.0) / 0.94);
+          float csSeamDist = min(csPhase, 1.0 - csPhase);
+          float csJoint = (1.0 - smoothstep(0.008, 0.032, csSeamDist)) * csLipMask;
+          float csHash = fract(sin(csBlock * 12.9898 + sign(vCarvedWorldPos.x) * 4.1414) * 43758.5453);
+          float csTone = mix(0.90, 1.08, csHash);
+          // Heat-darkened inner rim right beside the molten oil bed
+          float csInnerChar = smoothstep(2.26, 2.40, csAx) * (1.0 - smoothstep(2.68, 2.84, csAx)) * csTopMask * 0.36;
+          diffuseColor.rgb *= mix(1.0, csTone, csLipMask * 0.85) * (1.0 - csJoint * (0.44 + 0.18 * csTopMask)) * (1.0 - csInnerChar);
+        } else {
+          // Crisp under-coping overhang shadow groove (y ~ -2.96..-3.10) on the aisle-facing trough wall
+          float csSideWall = smoothstep(0.45, 0.85, abs(csN.x)) * (1.0 - smoothstep(2.38, 2.48, csAx));
+          float csUnderShadow = smoothstep(-3.11, -2.965, csY) * csSideWall * 0.42;
+          // Subtle plinth-step ledge dust & floor-contact crease (y = -3.39 plinth top, y = -3.50 floor)
+          float csPlinthDust = smoothstep(-3.43, -3.385, csY) * (1.0 - smoothstep(-3.385, -3.35, csY)) * csTopMask * 0.22;
+          float csFloorToe = (1.0 - smoothstep(-3.50, -3.44, csY)) * csSideWall * 0.24;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.48, 0.38, 0.27), csPlinthDust);
+          diffuseColor.rgb *= (1.0 - csUnderShadow) * (1.0 - csFloorToe);
+        }
       }
     `,
       );
   };
-  carvedSandstone.customProgramCacheKey = () => 'pillars-carved-sandstone-coping-v1';
+  carvedSandstone.customProgramCacheKey = () => 'pillars-carved-sandstone-coping-v2';
 
   // Dedicated pale carved limestone for the monumental far door surround and leaves,
   // with beam-driven radial sunlight bounce radiating softly from the struck sun seal (0 in dark/escape state)
