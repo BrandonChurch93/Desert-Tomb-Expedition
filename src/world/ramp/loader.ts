@@ -3002,6 +3002,49 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
         };
         mat.customProgramCacheKey = () => 'ramp.baked.floor.v3';
       }
+      if (name === 'ramp_sand') {
+        // Subtle wind-blown desert sand ripples, warm sunlit ripple crests, and wall-cove shadow
+        // along the side sand drifts so they read as sculpted drifted sand rather than smooth matte banks (S03).
+        const baseCompile = mat.onBeforeCompile;
+        mat.onBeforeCompile = (shader, renderer) => {
+          baseCompile(shader, renderer);
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec2 vRampSandXZ;')
+            .replace(
+              'vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );',
+              `vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );
+              vRampSandXZ = rampWPos.xz;`,
+            );
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying vec2 vRampSandXZ;')
+            .replace(
+              '#include <map_fragment>',
+              `#include <map_fragment>
+              {
+                float sx = vRampSandXZ.x;
+                float sz = vRampSandXZ.y;
+                float sSide = sign( sx );
+                // Organic diagonal wind-blown ripple trains curving subtly along each wall drift
+                float warp = 0.72 * sin( sz * 1.45 - sx * 1.85 ) + 0.34 * cos( sz * 3.10 + sx * 4.20 );
+                float rPhase = sz * 12.4 + sx * ( 4.2 * sSide ) + warp;
+                float ripple = sin( rPhase ) * 0.65 + sin( rPhase * 2.0 + 0.9 ) * 0.35;
+                // Fine desert-sand grain micro-variation
+                float grain = fract( sin( dot( floor( vRampSandXZ * 46.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - 0.5;
+                // Soft warm shadow right where the drift meets the fresco wall base (|x| ~ 2.0..2.25)
+                float wallCove = smoothstep( 1.94, 2.24, abs( sx ) );
+                float crest = clamp( ripple, 0.0, 1.0 );
+                float trough = clamp( -ripple, 0.0, 1.0 );
+                vec3 sandMod = vec3( 1.0 )
+                  + vec3( 0.11, 0.095, 0.065 ) * crest
+                  - vec3( 0.10, 0.11, 0.13 ) * trough
+                  + vec3( 0.045 ) * grain;
+                sandMod *= ( 1.0 - 0.16 * wallCove );
+                diffuseColor.rgb *= sandMod;
+              }`,
+            );
+        };
+        mat.customProgramCacheKey = () => 'ramp.baked.sand.v1';
+      }
       if (name === 'ramp_bronze') {
         // Give the 3 tapered wall-torch bronze cups rich dark hammered antique-bronze patina and a crisp firelit
         // metallic rim catchlight along the upper flared lip, modulated by live wall-torch weights.
