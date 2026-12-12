@@ -213,13 +213,21 @@ float pillarsWallSootPlume(vec3 wp) {
         `#include <emissivemap_fragment>
   float farWallMask = 1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z);
   if (farWallMask > 0.001 && uSunPoolIntensity > 0.001) {
-    float farX = 1.0 - smoothstep(1.2, 5.2, abs(vWallWorldPos.x)) * 0.48;
-    float farY = 1.0 - smoothstep(-1.0, 5.4, vWallWorldPos.y) * 0.45;
-    totalEmissiveRadiance += diffuseColor.rgb * vec3(0.46, 0.38, 0.28) * farWallMask * farX * farY * uSunPoolIntensity;
+    // Soft dusty sunlit atmospheric bounce across the far end wall matching S04
+    // (warmer & brighter on the right side near the descending sunbeam, gentle cornice shadow just above y=2.7)
+    float farX = 1.0 - smoothstep(1.6, 5.2, abs(vWallWorldPos.x)) * 0.42;
+    float beamSide = 1.0 + smoothstep(-0.8, 3.2, vWallWorldPos.x) * 0.38;
+    float farY = 1.0 - smoothstep(0.6, 5.4, vWallWorldPos.y) * 0.32;
+    float corniceDip = mix(0.76, 1.0, smoothstep(2.65, 3.35, vWallWorldPos.y));
+    float upperZone = step(2.55, vWallWorldPos.y);
+    float farLift = mix(1.0, corniceDip, upperZone);
+    vec3 dustyStone = max(diffuseColor.rgb, vec3(0.024, 0.019, 0.014));
+    totalEmissiveRadiance += (dustyStone * vec3(1.85, 1.46, 1.02) + vec3(0.020, 0.015, 0.009))
+      * farWallMask * farX * beamSide * farY * farLift * uSunPoolIntensity;
   }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v8';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v9';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
