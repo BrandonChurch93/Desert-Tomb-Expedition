@@ -1,53 +1,63 @@
 {
   "unit": "front",
+  "unit_name": "Tomb Front",
   "branch": "quality3/front",
-  "commit": "f8836c9c53080714945be6364e2f0ddb968a9b3f",
-  "rejudge_number": 169,
-  "judged_at_mt": "2026-12-12 09:20 AM MST",
+  "commit": "a21ba78cea69a153ac49a6498ebc55128195358f",
+  "rejudge": 184,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "954213f0468dec4cee7f4a356484b70638aeae05",
-  "frametime_5leg_vs_242c116b": {
-    "front.test": {
-      "legs_ms": { "A1": 479.3, "B1": 451.2, "A2": 480.8, "B2": 474.1, "A3": 478.4 },
-      "base_median_ms": 479.3,
-      "base_mean_ms": 479.50,
-      "base_spread_ms": 2.4,
-      "base_spread_pct": 0.50,
-      "new_mean_ms": 462.65,
-      "delta_pct": -3.47,
-      "delta_mean_pct": -3.51,
-      "drawCalls": 45,
-      "triangles": 80931,
-      "baseDrawCalls": 44,
-      "baseTriangles": 74591
-    },
-    "front-back": {
-      "legs_ms": { "A1": 642.4, "B1": 606.9, "A2": 627.8, "B2": 602.8, "A3": 629.6 },
-      "base_median_ms": 629.6,
-      "base_mean_ms": 633.27,
-      "base_spread_ms": 14.6,
-      "base_spread_pct": 2.32,
-      "new_mean_ms": 604.85,
-      "delta_pct": -3.93,
-      "delta_mean_pct": -4.49,
-      "drawCalls": 39,
-      "triangles": 87558,
-      "baseDrawCalls": 39,
-      "baseTriangles": 67126
+  "previous_commit": "f8836c9c53080714945be6364e2f0ddb968a9b3f",
+  "sheet": "judging/q3/sheets/front-a21ba78c-sheet.jpg",
+  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "frametime": {
+    "method": "5-leg 30-draw A/B/A/B/A",
+    "views": {
+      "front.test": {
+        "legs_ms": { "A1": 482.1, "B1": 473.1, "A2": 483.5, "B2": 476.0, "A3": 482.2 },
+        "base_median_ms": 482.2,
+        "base_mean_ms": 482.60,
+        "base_spread_ms": 1.4,
+        "base_spread_pct": 0.29,
+        "trial_mean_ms": 474.55,
+        "delta_vs_base_median_pct": -1.59,
+        "delta_vs_base_mean_pct": -1.67,
+        "draw_calls": 45,
+        "triangles": 81531,
+        "base_draw_calls": 44,
+        "base_triangles": 74591,
+        "verdict": "PASS"
+      },
+      "front-back": {
+        "legs_ms": { "A1": 633.1, "B1": 614.8, "A2": 647.3, "B2": 615.7, "A3": 626.1 },
+        "base_median_ms": 633.1,
+        "base_mean_ms": 635.50,
+        "base_spread_ms": 21.2,
+        "base_spread_pct": 3.35,
+        "trial_mean_ms": 615.25,
+        "delta_vs_base_median_pct": -2.82,
+        "delta_vs_base_mean_pct": -3.19,
+        "draw_calls": 39,
+        "triangles": 88158,
+        "base_draw_calls": 39,
+        "base_triangles": 67126,
+        "verdict": "PASS"
+      }
     }
   },
-  "full_suite": "104/104 files, 687/687 tests PASS",
-  "lowest_resources": {
-    "root_free_mb": 1381,
-    "shm_free_mb": 813,
-    "mem_available_mb": 3972
+  "tests": {
+    "command": "npx vitest run --maxWorkers=1",
+    "files_passed": 104,
+    "files_total": 104,
+    "tests_passed": 687,
+    "tests_total": 687,
+    "verdict": "PASS"
   },
-  "sheet": "judging/q3/sheets/front-f8836c9c-sheet.jpg",
+  "notes": "Batch T135–T138 resolves the right-edge canyon wall in 02-front-fwd-rough into deeply stratified rock with warm court-bounce ledge highlights, sharpens the 11-star lintel frieze grooves and sunlit court sand ripples, adds sun-shadow strata and valley haze to the distant exit escarpment, and enriches boulder bedding and tomb-niche ashlar joints. Clean rough/film agreement; zero regressions.",
   "top_three_gaps": [
-    "In 01-front-ref-rough and 04-front-ref-film, the seated guardian colossi and central sun-seal doors look commanding, while the lower knees and shins of both statues sit slightly cleanly into the drifted sand; a faint wind-packed sand collar right where the stone ankles meet the drift would ground them even more naturally.",
-    "In 02-front-fwd-rough, the deepened upper cliff sandstone ledge undercuts, sunlit rims, and rock fissures above the portal read with great geological drama, while the lower right shadowed canyon wall still shows slightly broader smooth shadow gradients that could carry finer stratified rock-grain relief.",
-    "In 03-front-back-rough, the sharpened distant desert mesa silhouette and sunlit dunes read cleanly with zero sky cutoff, while a subtle atmospheric dust haze gradient along the far dune horizon base would add one more notch of desert depth."
-  ]
+    "In 01-front-ref-rough and 04-front-ref-film, the seated guardian colossi and central sun-seal doors look commanding, while the stone ankles and shins of both statues still meet the bright drifted sand with a fairly crisp line; a subtle wind-packed sand collar and pale dust dusting right along the lower knees/shins would ground them even more naturally into the drift.",
+    "In 02-front-fwd-rough, the right canyon wall now reads cleanly with zero clipping and rich rock stratification, while the deep shadowed foreground canyon floor sand ripples still show a slightly uniform rhythmic sine pattern; subtle blown sand-drift patches or scattered pebble flecks breaking up a few ripple troughs would add natural desert irregularity.",
+    "In 03-front-back-rough, the distant escarpment strata, caprock undercuts, and valley haze look crisp, while the sunlit sand-dune ridge in the lower mid-ground just outside the canyon mouth reads slightly smooth and creamy; faint wind-etched crest ripples catching the sunlight along that dune ridge would tie it seamlessly to the court sand."
+  ],
+  "timestamp_mt": "2026-12-12 14:37:09 MST"
 }
