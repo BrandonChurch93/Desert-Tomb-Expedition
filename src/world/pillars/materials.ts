@@ -651,13 +651,13 @@ float pillarsWallSootPlume(vec3 wp) {
     depthWrite: false,
   });
 
-  // Soft fire plumes (no cone): hot orange-yellow core with distinct licking tongues inside a rich amber-vermilion outer body
+  // Soft fire plumes (no cone): incandescent creamy white-gold hearts with distinct licking tongues inside a rich amber-vermilion outer body
   const flameCore = createPlumeMaterial({
     name: 'pillars_flame_core',
-    core: 0xffd248,
-    mid: 0xff8214,
-    tip: 0xd43204,
-    opacity: 0.39,
+    core: 0xfff2a8,
+    mid: 0xff9e22,
+    tip: 0xde4208,
+    opacity: 0.46,
     tongues: 4.4,
   });
 
