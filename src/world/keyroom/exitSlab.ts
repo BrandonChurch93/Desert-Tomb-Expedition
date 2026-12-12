@@ -150,8 +150,22 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       const catchlight = Math.max(ringBronze * 1.18, generalReliefLip * rimWear, jambLip * 0.62) * (1 - 0.26 * c);
 
       const base = Math.min(1, Math.max(0, v * 0.285));
-      // Recessed oxidized crevice patina inside the outer solar ring groove (Re-Judge 166 Gap #1)
+      // Recessed oxidized crevice patina inside all three concentric solar ring grooves & recessed panel inner corners
       const outerRingCrevice = Math.exp(-Math.pow((rDist - 0.2) / 0.015, 2)) * (0.68 + 0.32 * grit) * (1 - 0.45 * analyticalRim);
+      const innerRingsCrevice =
+        (Math.exp(-Math.pow((rDist - 0.135) / 0.012, 2)) * 0.76
+          + Math.exp(-Math.pow((rDist - 0.05) / 0.011, 2)) * 0.82)
+        * (0.65 + 0.35 * grit)
+        * (1 - 0.45 * analyticalRim);
+      const upperFieldX = Math.max(0, Math.min(1, (0.355 - Math.abs(x)) / 0.04));
+      const upperFieldY = Math.max(0, Math.min(1, (y - -0.09) / 0.04)) * Math.max(0, Math.min(1, (0.81 - y) / 0.04));
+      const upperCornerProx =
+        Math.exp(-Math.pow((0.355 - Math.abs(x)) / 0.055, 2))
+        * (Math.exp(-Math.pow((0.81 - y) / 0.085, 2)) + Math.exp(-Math.pow((y - -0.09) / 0.075, 2)));
+      const upperRailCrevice =
+        (Math.exp(-Math.pow((0.81 - y) / 0.022, 2)) + Math.exp(-Math.pow((y - -0.09) / 0.020, 2)))
+        * upperFieldX * 0.42;
+      const panelCornerPatina = Math.min(1, (upperCornerProx * 0.68 + upperRailCrevice) * upperFieldX * upperFieldY) * (0.72 + 0.28 * grit);
       // Fine vertical brushed-bronze grain & oxidized flute patina in the lower fluted panel (Re-Judge 181 Gap #2)
       const lowerPanelMask =
         Math.max(0, Math.min(1, (-0.11 - y) / 0.05)) *
@@ -183,8 +197,8 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       const threshWear = threshMask * vertScrape * 0.14;
       const threshScuff = threshMask * (1 - vertScrape) * 0.18;
       // Warm worn bronze-ochre tint on raised edges and ring crests over deeply shadowed matte sandstone recesses
-      const basePatina = base * (1 - 0.28 * outerRingCrevice - 0.24 * flutePatina + 0.34 * brushGrain) * (1 - threshScuff);
-      const totalCrevice = Math.min(1, outerRingCrevice + flutePatina * 0.72);
+      const basePatina = base * (1 - 0.28 * outerRingCrevice - 0.22 * innerRingsCrevice - 0.24 * flutePatina - 0.26 * panelCornerPatina + 0.34 * brushGrain) * (1 - threshScuff);
+      const totalCrevice = Math.min(1, outerRingCrevice + innerRingsCrevice * 0.85 + flutePatina * 0.72 + panelCornerPatina * 0.65);
       const rCh = Math.min(1, basePatina * (1 - 0.12 * totalCrevice) + (catchlight + fluteCatch * 0.34) * 0.92 + ringBronze * 0.22 + threshWear * 0.95);
       const gCh = Math.min(1, basePatina * (1 + 0.14 * totalCrevice) + (catchlight + fluteCatch * 0.34) * 0.66 + ringBronze * 0.15 + threshWear * 0.72 + totalCrevice * 0.020);
       const bCh = Math.min(1, basePatina * (1 + 0.10 * totalCrevice) + (catchlight + fluteCatch * 0.34) * 0.24 + ringBronze * 0.04 + threshWear * 0.34 + totalCrevice * 0.015);
