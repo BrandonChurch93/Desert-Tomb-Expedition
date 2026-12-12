@@ -520,8 +520,8 @@ export function makeScorpionChitin(
         float browBevel = smoothstep(1.00, 1.18, vBodyObjPos.z) * smoothstep(0.03, 0.16, vBodyObjPos.y) * (1.0 - smoothstep(0.24, 0.34, vBodyObjPos.y));
         float browCrease = smoothstep(0.92, 1.14, vBodyObjPos.z) * (1.0 - smoothstep(-0.04, 0.11, vBodyObjPos.y)) * (1.0 - smoothstep(0.18, 0.38, abs(vBodyObjPos.x)));
         float prosomaRidge = clamp(supraCarina * 0.65 + browBevel * 0.90, 0.0, 1.0);
-        diffPart *= mix(0.74, 1.0, max(dorsalDust, seamCrevice * 0.85)) * mix(1.0, 0.18, deepSeam * bodyCloseMask) * mix(1.0, 0.44, ocularFurrow * bodyCloseMask) * mix(1.0, 0.14, browCrease * bodyCloseMask) * mix(1.0, 0.54, plateCrown * bodyCloseMask) * (1.0 + 0.18 * plateLip * bodyCloseMask);
-        vec3 dustTint = vec3(0.88, 0.76, 0.56) * (dorsalDust * mix(0.16, 0.09, bodyCloseMask) + seamCrevice * 0.20 + seamDustShoulder * 0.30 * bodyCloseMask) * rimDrive * closeDamp;` : `
+        diffPart *= mix(0.74, 1.0, max(dorsalDust, seamCrevice * 0.85)) * mix(1.0, 0.18, deepSeam * bodyCloseMask) * mix(1.0, 0.44, ocularFurrow * bodyCloseMask) * mix(1.0, 0.14, browCrease * bodyCloseMask) * mix(1.0, 0.42, plateCrown * bodyCloseMask) * (1.0 + 0.14 * plateLip * bodyCloseMask);
+        vec3 dustTint = mix(vec3(0.88, 0.76, 0.56), vec3(0.76, 0.58, 0.36), bodyCloseMask) * (dorsalDust * mix(0.16, 0.07, bodyCloseMask) + seamCrevice * mix(0.20, 0.11, bodyCloseMask) + seamDustShoulder * 0.11 * bodyCloseMask) * rimDrive * closeDamp;` : `
         diffPart *= mix(${claw ? '0.84' : '0.76'}, 1.0, dorsalDust);
         vec3 dustTint = vec3(0.84, 0.72, 0.54) * dorsalDust * rimDrive * closeDamp * ${claw ? '0.06' : chelicera ? '0.02 * (1.0 - isEyeMesh)' : '0.02'};`}
 
@@ -529,7 +529,7 @@ export function makeScorpionChitin(
         float nearCamDamp = ${claw ? 'mix(0.30, 1.0, smoothstep(0.55, 1.65, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
         float glossMask = 1.0 - smoothstep(${claw ? '0.16, 0.52' : telson || chelicera ? '0.05, 0.34' : '0.16, 0.54'}, roughnessFactor);
         vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(1.12, 0.88, 0.56) * 2.05' : chelicera ? 'vec3(1.10, 0.90, 0.62) * 1.95' : claw ? 'mix(vec3(1.02, 0.86, 0.64), vec3(1.18, 0.80, 0.40), clawFar) * mix(0.95, mix(1.58, 0.78 + 1.10 * glossMask, clawFar), smoothstep(1.10, 2.25, camDist))' : 'vec3(1.02, 0.86, 0.64) * 1.65'}
-          + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.72 * legRidge + 0.45 * legProximalCrest * legCloseMask - 0.35 * legJointCrevice) * mix(vec3(1.0), vec3(1.06, 0.86, 0.62), legDistalShin * legCloseMask) * mix(1.0, 0.52, legUnderShadow * legCloseMask) * mix(1.0, 0.18, legSocket)' : tail ? ' * (1.0 + 0.78 * tailKeel + 0.55 * tailLip + 0.50 * tailCarina * tailCloseMask) * mix(1.0, 0.40, tailSulcus * tailCloseMask) * mix(1.0, 0.05, tailSocket)' : !claw && !telson && !chelicera ? ' * (1.0 + 0.32 * ridgeGloss + (0.65 * plateLip + 0.38 * prosomaRidge + 0.35 * plateCrown * ridgeGloss) * bodyCloseMask) * mix(1.0, 0.14, deepSeam * bodyCloseMask) * mix(1.0, 0.38, ocularFurrow * bodyCloseMask) * mix(1.0, 0.12, browCrease * bodyCloseMask)' : ''};${clawGrainMod}
+          + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.72 * legRidge + 0.45 * legProximalCrest * legCloseMask - 0.35 * legJointCrevice) * mix(vec3(1.0), vec3(1.06, 0.86, 0.62), legDistalShin * legCloseMask) * mix(1.0, 0.52, legUnderShadow * legCloseMask) * mix(1.0, 0.18, legSocket)' : tail ? ' * (1.0 + 0.78 * tailKeel + 0.55 * tailLip + 0.50 * tailCarina * tailCloseMask) * mix(1.0, 0.40, tailSulcus * tailCloseMask) * mix(1.0, 0.05, tailSocket)' : !claw && !telson && !chelicera ? ' * (1.0 + 0.32 * ridgeGloss + (0.42 * plateLip + 0.46 * prosomaRidge + 0.24 * plateCrown * ridgeGloss) * bodyCloseMask) * mix(1.0, 0.14, deepSeam * bodyCloseMask) * mix(1.0, 0.38, ocularFurrow * bodyCloseMask) * mix(1.0, 0.12, browCrease * bodyCloseMask)' : ''};${clawGrainMod}
         float specMax = max(max(specPart.r, specPart.g), specPart.b);
         float _specThresh = ${specKneeThreshold};
         float _specHeadroom = ${specKneeHeadroom};
@@ -588,7 +588,7 @@ export function makeScorpionChitin(
           ? 'scorpion-tail-ring-v5'
           : chelicera
             ? 'scorpion-chelicera-v5'
-            : 'scorpion-chitin-satin-v17';
+            : 'scorpion-chitin-satin-v18';
   return material;
 }
 
