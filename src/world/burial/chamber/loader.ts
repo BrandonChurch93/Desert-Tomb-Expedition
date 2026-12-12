@@ -585,6 +585,13 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 _occ += 0.58 * _jFoot * _jFoot + 0.36 * _thCrease * _thCrease;
               }
               _bAo = clamp( 1.0 - _occ, 0.30, 1.0 );
+              if ( abs( _p.x ) < 0.62 && _p.y > -107.52 && _p.y < -105.40 ) {
+                // Fire-gated warm amber bounce across the central flagstone aisle flanked by the two foreground oil troughs (zero when unlit, T79)
+                float _aLit = step( 0.001, lightMapIntensity );
+                float _aSide = 0.52 + 0.48 * smoothstep( 0.05, 0.46, abs( _p.x ) );
+                float _aLen = clamp( ( _p.y + 107.52 ) * 2.8, 0.0, 1.0 ) * clamp( ( -105.40 - _p.y ) * 2.8, 0.0, 1.0 );
+                reflectedLight.indirectDiffuse += vec3( 0.088, 0.042, 0.011 ) * _aSide * _aLen * _aLit;
+              }
             } else if ( vBurialWorldPos.z > -105.62 && abs( vBurialWorldPos.x ) < 1.85 && vBurialWorldPos.y > -0.96 ) {
               // South doorway lintel & inner soffit: recede soffit into dark gallery and catch warm firelight along chamber-facing lower lintel lip (zero when unlit)
               float _lDepth = clamp( ( vBurialWorldPos.z + 105.24 ) * 2.4, 0.0, 1.0 );
