@@ -414,24 +414,47 @@ float pillarsWallSootPlume(vec3 wp) {
     metalness: 0.12,
   });
 
-  // Single RGBA feathered wind-blown sand drift texture (256x256: warm rippled sand RGB + dense multi-scale desert grit/pebbles + feathered alpha)
+  // Single RGBA feathered wind-blown sand drift texture (256x256: warm rippled sand RGB + dense multi-scale desert grit/pebbles + wind-feathered alpha)
   const sandTexSize = 256;
   const sandTexData = new Uint8Array(sandTexSize * sandTexSize * 4);
   const sandHash = (a: number, b: number): number => {
     const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
     return h - Math.floor(h);
   };
+  const sandVNoise = (x: number, y: number): number => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = sandHash(ix, iy);
+    const b = sandHash(ix + 1, iy);
+    const c = sandHash(ix, iy + 1);
+    const d = sandHash(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  };
+  const sandFbm = (x: number, y: number): number =>
+    sandVNoise(x, y) * 0.54 +
+    sandVNoise(x * 2.07 + 11.3, y * 2.07 + 5.7) * 0.30 +
+    sandVNoise(x * 4.19 + 23.1, y * 4.19 + 17.9) * 0.16;
+
   for (let py = 0; py < sandTexSize; py++) {
     const dy = ((py + 0.5) / sandTexSize) * 2 - 1;
     for (let px = 0; px < sandTexSize; px++) {
       const dx = ((px + 0.5) / sandTexSize) * 2 - 1;
       const r = Math.hypot(dx, dy);
       const ang = Math.atan2(dy, dx);
-      // Organic wind-blown lobe undulation + fine sand-grain edge dither
-      const lobe = 0.09 * Math.sin(ang * 3.0 + 0.7) + 0.06 * Math.cos(ang * 5.0 - 1.2) + 0.03 * Math.sin(ang * 8.0 + 2.1);
+      // Anisotropic wind-swept fBm breaks up the circular pool silhouette into feathered wisps
+      const wx = dx * 2.15 + dy * 0.65;
+      const wy = -dx * 0.55 + dy * 4.60;
+      const windCloud = sandFbm(wx + 4.2, wy + 7.8) - 0.5;
+      const windWisps = sandVNoise(dx * 5.2 + dy * 1.4 + 9.1, dy * 11.5 + 3.4) - 0.5;
+      const lobe = 0.11 * Math.sin(ang * 3.0 + 0.7) + 0.07 * Math.cos(ang * 5.0 - 1.2) + 0.04 * Math.sin(ang * 7.0 + 2.1);
       const grain = sandHash(px, py);
       const speck = sandHash(px * 1.7 + 13.1, py * 1.9 + 7.3);
-      const edge = (r + lobe + (grain - 0.5) * 0.14 - 0.20) / 0.70;
+      // Wide feathered perimeter modulated by coherent wind wisps so sand melts into flagstones
+      const edge = (r + lobe + windCloud * 0.38 + windWisps * 0.16 + (grain - 0.5) * 0.08 - 0.12) / 0.76;
       const t = edge <= 0 ? 0 : edge >= 1 ? 1 : edge;
       const smooth = 1 - t * t * (3 - 2 * t);
 
@@ -444,7 +467,7 @@ float pillarsWallSootPlume(vec3 wp) {
         const cy = Math.floor(py / cellSz);
         const present = sandHash(cx + scale * 71, cy + scale * 43);
         const threshold = scale === 0 ? 0.62 : 0.70;
-        if (present > threshold && smooth > 0.12) {
+        if (present > threshold && smooth > 0.08) {
           const jx = (cx + 0.22 + 0.56 * sandHash(cx * 3 + 1, cy * 5 + scale)) * cellSz;
           const jy = (cy + 0.22 + 0.56 * sandHash(cx * 7 + 2, cy * 2 + scale)) * cellSz;
           const pr = (scale === 0 ? 1.55 : 0.95) * (0.75 + 0.5 * sandHash(cx + 19, cy + 29));
@@ -462,21 +485,23 @@ float pillarsWallSootPlume(vec3 wp) {
       }
 
       // Fine high-frequency dark/light desert grit specks across the sand sheet
-      const fineDarkGrit = speck > 0.89 && smooth > 0.15 ? 0.42 + grain * 0.24 : 1.0;
-      const finePaleGrit = speck < 0.06 && smooth > 0.20 ? 1.14 : 1.0;
+      const fineDarkGrit = speck > 0.89 && smooth > 0.12 ? 0.44 + grain * 0.24 : 1.0;
+      const finePaleGrit = speck < 0.06 && smooth > 0.18 ? 1.13 : 1.0;
 
-      // Boost alpha slightly on pebbles near drift edges so scattered stones sit cleanly on the flagstones
-      const baseAlpha = Math.pow(smooth, 1.95) * 238;
-      const alpha = Math.max(0, Math.min(255, Math.round(Math.max(baseAlpha, pebbleMask * smooth * 255))));
+      // Soft feathered perimeter alpha with faint wind-grain density variation
+      const windDensity = 0.84 + 0.28 * (windWisps + 0.5);
+      const baseAlpha = Math.pow(smooth, 2.35) * 212 * windDensity;
+      const alpha = Math.max(0, Math.min(255, Math.round(Math.max(baseAlpha, pebbleMask * Math.pow(smooth, 1.25) * 230))));
 
-      // Warm pale wind-rippled desert sand modulated by multi-scale gravel & grit
-      const ripple = Math.sin((dx * 12.0 + dy * 4.5) + Math.sin(dy * 5.0) * 0.6) * 0.045;
-      const crestLift = (1 - Math.min(1, r)) * 0.06;
-      const shade = (0.95 + ripple + crestLift + (grain - 0.5) * 0.07) * pebbleShade * fineDarkGrit * finePaleGrit;
+      // Warm pale wind-rippled desert sand with faint directional wind-grain striations & warm/pale mineral drift
+      const ripple = Math.sin(dx * 15.0 + dy * 4.8 + windCloud * 3.2) * 0.052;
+      const microWindGrain = (sandVNoise(dx * 18.0 + dy * 4.0 + 2.3, dy * 38.0 + 6.1) - 0.5) * 0.075;
+      const crestLift = (1 - Math.min(1, r)) * 0.055;
+      const shade = (0.95 + ripple + microWindGrain + crestLift + (grain - 0.5) * 0.055) * pebbleShade * fineDarkGrit * finePaleGrit;
       const idx = (py * sandTexSize + px) * 4;
-      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(238 * shade)));
-      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(208 * shade)));
-      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(156 * shade)));
+      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(236 * shade)));
+      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(205 * shade)));
+      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(153 * shade)));
       sandTexData[idx + 3] = alpha;
     }
   }
