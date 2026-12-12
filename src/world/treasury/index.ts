@@ -538,13 +538,13 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   ${tier === 'rough'
                     ? `float nFine = tHash21(floor(sp * 95.0));
                   float ridgeShade = clamp(_crest * (0.82 + 0.34 * nFine), 0.32, 1.18) * _vAO;
-                  vec3 dustySand = outgoingLight * vec3(0.80, 0.76, 0.70) * ridgeShade;`
+                  vec3 dustySand = outgoingLight * vec3(0.80, 0.80, 0.64) * ridgeShade;`
                     : `float nFine = tVNoise(sp * 64.0);
                   float nGrit = tHash21(floor(sp * 240.0));
                   float pebble = clamp((tVNoise(sp * 38.0 + vec2(2.7, 5.1)) - 0.74) * 4.0, 0.0, 1.0);
                   float gritMod = mix(0.82, 1.14, nFine * 0.55 + nGrit * 0.45) * mix(1.0, 0.64, pebble);
                   float ridgeShade = clamp(_crest * (0.88 + 0.24 * nMacro), 0.34, 1.18) * gritMod * _vAO;
-                  vec3 dustySand = outgoingLight * vec3(0.80, 0.76, 0.70) * ridgeShade;`}
+                  vec3 dustySand = outgoingLight * vec3(0.80, 0.80, 0.64) * ridgeShade;`}
                   outgoingLight = mix(outgoingLight, dustySand, clamp((vTExtra.y - 0.04) * 1.70 + (nMacro - 0.5) * 0.55, 0.0, 1.0) * 0.96);
                 }
               } else if (metalnessFactor > 0.14 && luma > 0.012) {
@@ -603,7 +603,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v34-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v35-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
