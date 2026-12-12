@@ -1904,28 +1904,29 @@ export function buildExpeditionTentGeometry(
     const spineZ = spineMask * 0.015;
     bp.setXYZ(i, sx, sy, bp.getZ(i) + scoopZ + spineZ);
 
-    // Sunlit brushed expedition steel spade matching approved reference: bright scoured steel body, dark socket weld, light desert dust near tip
-    const lowerBand = smoothstep(0.06, -0.11, by);
+    // Sunlit brushed expedition steel spade matching approved reference: weathered forged steel body, deep socket/tread AO, warm Sahara dust in scoop & honed tip
+    const lowerBand = smoothstep(0.05, -0.115, by);
     const streakWave = Math.sin(bx * 54.0 + by * 11.0) * 0.6 + Math.cos(bx * 27.0 - by * 16.0) * 0.4;
-    const clayMask = Math.min(0.65, lowerBand * (0.28 + smoothstep(-0.35, 0.55, streakWave) * 0.32));
-    const mudMask = Math.min(0.28, smoothstep(0.08, -0.02, by) * smoothstep(0.25, -0.55, streakWave) * 0.28);
-    const edgeWear = smoothstep(-0.095, -0.150, by);
-    // Socket collar AO & oxidized forged iron near top center + bright forged spine & bevel catchlight
-    const collarMask = Math.exp(-absX * absX * 5.2) * smoothstep(0.04, 0.15, by);
-    const collarAo = 1.0 - collarMask * 0.42;
-    const spineLift = 1.0 + spineMask * 0.22;
-    const baseR = 2.38;
-    const baseG = 2.40;
-    const baseB = 2.44;
-    const clayR = 2.42;
-    const clayG = 2.10;
-    const clayB = 1.62;
-    const mudR = 1.28;
-    const mudG = 1.14;
-    const mudB = 0.96;
-    const wearR = 2.95;
-    const wearG = 2.98;
-    const wearB = 3.04;
+    const clayMask = Math.min(0.72, lowerBand * (0.34 + smoothstep(-0.35, 0.55, streakWave) * 0.34));
+    const mudMask = Math.min(0.36, smoothstep(0.09, -0.02, by) * smoothstep(0.25, -0.55, streakWave) * 0.36);
+    const edgeWear = smoothstep(-0.105, -0.155, by);
+    // Socket collar AO & oxidized forged iron near top center + top tread shadow + bright forged spine catchlight
+    const collarMask = Math.exp(-absX * absX * 4.6) * smoothstep(0.02, 0.15, by);
+    const topTreadShadow = smoothstep(0.115, 0.155, by) * 0.24;
+    const collarAo = Math.max(0.32, 1.0 - collarMask * 0.56 - topTreadShadow);
+    const spineLift = 1.0 + spineMask * 0.36;
+    const baseR = 1.72;
+    const baseG = 1.76;
+    const baseB = 1.84;
+    const clayR = 2.18;
+    const clayG = 1.74;
+    const clayB = 1.22;
+    const mudR = 0.96;
+    const mudG = 0.84;
+    const mudB = 0.70;
+    const wearR = 2.68;
+    const wearG = 2.72;
+    const wearB = 2.80;
     let cr = baseR * (1 - mudMask) + mudR * mudMask;
     let cg = baseG * (1 - mudMask) + mudG * mudMask;
     let cb = baseB * (1 - mudMask) + mudB * mudMask;
