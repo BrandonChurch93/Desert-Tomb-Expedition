@@ -1376,14 +1376,11 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     uv.push(0, 0.5, 1, 0, 1, 1);
     kind.push(1, 1, 1);
     sheets++;
-    // low dusty nets: the Bay 2 plinth's front outer corner down to the column foot in front of it, and a small
-    // net in the corner where the Bay 1 column meets the floor
+    // low dusty net: the Bay 2 plinth's front outer corner down to the column foot in front of it
+    // (the small net beside the foot of the Bay 1 column is gone: it touched neither the column nor the wall, and
+    // from the walk toward the Key Room door it stood in the picture's bottom corners as a pale striped wedge)
     const pz2 = pz - (pillarZ[0] - pillarZ[1]);
     pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.07, pz2 + 0.01, side * 3.52, top - 0.1, pillarZ[1] - 0.3, side * 3.56, floorY + 0.06, pillarZ[1] - 0.3);
-    uv.push(0, 0.5, 1, 0, 1, 1);
-    kind.push(1, 1, 1);
-    lowDrapes++;
-    pos.push(side * 3.05, floorY + 0.03, pillarZ[0] + 0.62, side * 3.5, floorY + 0.62, pillarZ[0] + 0.34, side * 3.5, floorY + 0.05, pillarZ[0] + 0.34);
     uv.push(0, 0.5, 1, 0, 1, 1);
     kind.push(1, 1, 1);
     lowDrapes++;
