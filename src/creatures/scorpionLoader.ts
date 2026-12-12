@@ -403,7 +403,7 @@ export function makeScorpionChitin(
     const specKneeThreshold = claw ? 'mix(0.24, mix(0.52, 0.72, clawFar), smoothstep(1.10, 2.25, camDist))' : telson ? '0.82' : chelicera ? '0.86' : '0.68';
     const specKneeHeadroom = claw ? 'mix(0.22, mix(0.46, 0.64, clawFar), smoothstep(1.10, 2.25, camDist))' : telson ? '0.78' : chelicera ? '0.80' : '0.62';
     const indirectSpecExpr = claw
-      ? 'reflectedLight.indirectSpecular * mix(vec3(1.18, 0.86, 0.48), vec3(1.12, 0.90, 0.64), clawFar) * mix(0.22, mix(1.05, 1.42, clawFar), smoothstep(0.85, 2.20, camDist)) * (mix(0.45, 0.55, clawFar) + mix(0.85, 0.90, clawFar) * glossMask)'
+      ? 'reflectedLight.indirectSpecular * mix(vec3(1.18, 0.84, 0.44), vec3(1.12, 0.90, 0.64), clawFar) * mix(0.34, mix(1.05, 1.42, clawFar), smoothstep(0.85, 2.20, camDist)) * (mix(0.48, 0.55, clawFar) + mix(0.88, 0.90, clawFar) * glossMask)'
       : telson
         ? 'reflectedLight.indirectSpecular * vec3(1.10, 0.88, 0.62) * (1.15 + 0.65 * glossMask + 0.85 * telsonNeedle)'
         : chelicera
@@ -414,7 +414,7 @@ export function makeScorpionChitin(
         float ridgeGlint = smoothstep(-0.22, 0.50, clawGrain);
         float clawCurve = smoothstep(-0.42, 0.72, nView.y * 0.78 + nView.x * 0.36);
         float clawEdgePop = clawKeel * 0.48 + clawTooth * 0.62 + clawTip * 0.66;
-        diffPart *= mix(vec3(1.0), vec3(1.16, 0.94, 0.72), clawFar * 0.72) * mix(vec3(1.0), vec3(1.14, 0.86, 0.56) * (0.56 + 0.70 * clawCurve) * (0.84 + 0.18 * ridgeGlint) * (1.0 - clawPit * 0.42), clawNear * 0.86) * (1.0 + clawKeel * 0.10 + clawTooth * 0.16 + clawTip * 0.12) * mix(1.0, 0.18, clawSocket);
+        diffPart *= mix(vec3(1.0), vec3(1.16, 0.94, 0.72), clawFar * 0.72) * mix(vec3(1.0), vec3(1.06, 0.78, 0.46) * (0.46 + 0.48 * clawCurve) * (0.84 + 0.18 * ridgeGlint) * (1.0 - clawPit * 0.44), clawNear * 0.88) * (1.0 + clawKeel * 0.10 + clawTooth * 0.16 + clawTip * 0.12) * mix(1.0, 0.18, clawSocket);
         specPart *= (mix(1.0, mix(0.62, 1.38, ridgeGlint) * (1.0 - clawPit * 0.48) * (0.72 + 0.58 * clawCurve), clawNear * 0.90) + clawEdgePop) * mix(1.0, 0.14, clawSocket);
         float specLumClaw = dot(specPart, vec3(0.2126, 0.7152, 0.0722));
         specPart = mix(specPart, vec3(specLumClaw) * mix(vec3(1.14, 0.88, 0.54), vec3(1.14, 0.86, 0.54), clawFar), clamp(clawNear * 0.76 + clawEdgePop * 0.35 + clawFar * 0.48, 0.0, 0.86));` : telson ? `
@@ -496,7 +496,7 @@ export function makeScorpionChitin(
         vec3 dustTint = vec3(0.84, 0.72, 0.54) * dorsalDust * rimDrive * closeDamp * ${claw ? '0.06' : chelicera ? '0.02 * (1.0 - isEyeMesh)' : '0.02'};`}
 
         // Crisp wet-obsidian specular sheen with per-surface shoulder knee + near-camera torch glare clamp
-        float nearCamDamp = ${claw ? 'mix(0.20, 1.0, smoothstep(0.55, 1.65, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
+        float nearCamDamp = ${claw ? 'mix(0.30, 1.0, smoothstep(0.55, 1.65, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
         float glossMask = 1.0 - smoothstep(${claw ? '0.16, 0.52' : telson || chelicera ? '0.05, 0.34' : '0.16, 0.54'}, roughnessFactor);
         vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(1.12, 0.88, 0.56) * 2.05' : chelicera ? 'vec3(1.10, 0.90, 0.62) * 1.95' : claw ? 'mix(vec3(1.02, 0.86, 0.64), vec3(1.12, 0.84, 0.52), clawFar) * mix(0.95, mix(1.58, 1.92, clawFar), smoothstep(1.10, 2.25, camDist))' : 'vec3(1.02, 0.86, 0.64) * 1.65'}
           + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.72 * legRidge - 0.35 * legJointCrevice) * mix(1.0, 0.18, legSocket)' : tail ? ' * (1.0 + 0.78 * tailKeel + 0.55 * tailLip) * mix(1.0, 0.05, tailSocket)' : !claw && !telson && !chelicera ? ' * (1.0 + 0.32 * ridgeGloss + (0.65 * plateLip + 0.38 * prosomaRidge) * bodyCloseMask) * mix(1.0, 0.14, deepSeam * bodyCloseMask) * mix(1.0, 0.38, ocularFurrow * bodyCloseMask)' : ''};${clawGrainMod}
@@ -547,7 +547,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v27'
+    ? 'scorpion-claw-wear-v28'
     : telson
       ? 'scorpion-telson-venom-v6'
       : leg
