@@ -733,22 +733,23 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       const u = x / monoSize;
 
       const broad = fbmTiled(seed, hMonoStone ^ 0x1327, u, v, 4);
-      const strata = fbmTiled(seed, hMonoStone ^ 0x3b71, u * 0.65, v * 2.6, 8);
-      const chisel = tiledNoise2D(seed, hMonoStone ^ 0x5c19, u * 1.8, v * 0.7, 24);
-      const coarseGrit = tiledNoise2D(seed, hMonoStone ^ 0x7e41, u, v, 44);
-      const microGrit = tiledNoise2D(seed, hMonoStone ^ 0x99a3, u, v, 88);
-      const pitNoise = tiledNoise2D(seed, hMonoStone ^ 0xb129, u, v, 36);
-      const spallNoise = fbmTiled(seed, hMonoStone ^ 0xd417, u, v, 14);
+      const strata = fbmTiled(seed, hMonoStone ^ 0x3b71, u * 0.85, v * 3.8, 12);
+      const chisel = tiledNoise2D(seed, hMonoStone ^ 0x5c19, u * 2.4, v * 0.9, 42);
+      const chiselFine = tiledNoise2D(seed, hMonoStone ^ 0x6f23, u * 1.1, v * 2.6, 56);
+      const coarseGrit = tiledNoise2D(seed, hMonoStone ^ 0x7e41, u, v, 68);
+      const microGrit = tiledNoise2D(seed, hMonoStone ^ 0x99a3, u, v, 116);
+      const pitNoise = tiledNoise2D(seed, hMonoStone ^ 0xb129, u, v, 64);
+      const spallNoise = fbmTiled(seed, hMonoStone ^ 0xd417, u, v, 20);
 
-      const pitDip = pitNoise < 0.16 ? (0.16 - pitNoise) * 2.8 : 0;
-      const spallDip = spallNoise < 0.28 ? (0.28 - spallNoise) * 1.4 : 0;
+      const pitDip = pitNoise < 0.15 ? (0.15 - pitNoise) * 3.2 : 0;
+      const spallDip = spallNoise < 0.25 ? (0.25 - spallNoise) * 1.35 : 0;
 
-      // Dusty pale sun-bleached desert limestone matching SR1 07 (neutral-cool stone so torchlight adds natural gold)
-      const r = 148 + (broad - 0.5) * 40 + (strata - 0.5) * 30 + (chisel - 0.5) * 20 + (coarseGrit - 0.5) * 18 + (microGrit - 0.5) * 14 - pitDip * 56 - spallDip * 34;
-      const g = 143 + (broad - 0.5) * 38 + (strata - 0.5) * 28 + (chisel - 0.5) * 19 + (coarseGrit - 0.5) * 17 + (microGrit - 0.5) * 13 - pitDip * 54 - spallDip * 33;
-      const b = 133 + (broad - 0.5) * 35 + (strata - 0.5) * 26 + (chisel - 0.5) * 18 + (coarseGrit - 0.5) * 16 + (microGrit - 0.5) * 12 - pitDip * 48 - spallDip * 30;
+      // Crisp dressed desert limestone matching ashlar walls (tighter chisel tooling & micro-pitting, minimal broad blotching)
+      const r = 150 + (broad - 0.5) * 16 + (strata - 0.5) * 24 + (chisel - 0.5) * 24 + (chiselFine - 0.5) * 16 + (coarseGrit - 0.5) * 20 + (microGrit - 0.5) * 18 - pitDip * 60 - spallDip * 28;
+      const g = 145 + (broad - 0.5) * 15 + (strata - 0.5) * 22 + (chisel - 0.5) * 22 + (chiselFine - 0.5) * 15 + (coarseGrit - 0.5) * 19 + (microGrit - 0.5) * 17 - pitDip * 56 - spallDip * 26;
+      const b = 135 + (broad - 0.5) * 14 + (strata - 0.5) * 20 + (chisel - 0.5) * 20 + (chiselFine - 0.5) * 14 + (coarseGrit - 0.5) * 17 + (microGrit - 0.5) * 15 - pitDip * 50 - spallDip * 23;
 
-      const height = 0.68 + (broad - 0.5) * 0.16 + (strata - 0.5) * 0.14 + (chisel - 0.5) * 0.12 + (coarseGrit - 0.5) * 0.10 + (microGrit - 0.5) * 0.06 - pitDip * 0.40 - spallDip * 0.24;
+      const height = 0.68 + (broad - 0.5) * 0.08 + (strata - 0.5) * 0.13 + (chisel - 0.5) * 0.15 + (chiselFine - 0.5) * 0.09 + (coarseGrit - 0.5) * 0.11 + (microGrit - 0.5) * 0.08 - pitDip * 0.44 - spallDip * 0.22;
 
       const px = y * monoSize + x;
       monoHeight[px] = Math.min(1, Math.max(0, height));
