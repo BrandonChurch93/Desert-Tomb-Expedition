@@ -413,9 +413,29 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         smoothstep01((ny - 0.12) / 0.42) *
         (0.70 + 0.30 * Math.sin(Math.atan2(z, x) * 11.0 + x * 240.0)) *
         (1 - brassRivet);
-      const lr = 0.54 * edgeShade * socketShade * (1 - brassRivet) + br * brassRivet + 0.24 * upperChamferGlint;
-      const lg = 0.28 * edgeShade * socketShade * (1 - brassRivet) + bg * brassRivet + 0.48 * upperChamferGlint;
-      const lb = 0.13 * edgeShade * socketShade * (1 - brassRivet) + bb * brassRivet + 0.96 * upperChamferGlint;
+      // Q3 Trial 110: sun-worn saddle-tan leather bend burnish & waxed-linen saddle-stitch thread highlights
+      const strapBendWear =
+        smoothstep01((r - 0.0148) / 0.0028) *
+        loopEdge *
+        (0.65 + 0.35 * leatherGrain) *
+        (1 - brassRivet) *
+        (1 - socketRing);
+      const stitchThread =
+        stitchRow *
+        smoothstep01((stitchDash - 0.72) / 0.24) *
+        (1 - brassRivet);
+      const lr =
+        (0.54 * edgeShade * socketShade + 0.22 * strapBendWear + 0.18 * stitchThread) * (1 - brassRivet) +
+        br * brassRivet +
+        0.24 * upperChamferGlint;
+      const lg =
+        (0.28 * edgeShade * socketShade + 0.13 * strapBendWear + 0.14 * stitchThread) * (1 - brassRivet) +
+        bg * brassRivet +
+        0.48 * upperChamferGlint;
+      const lb =
+        (0.13 * edgeShade * socketShade + 0.05 * strapBendWear + 0.09 * stitchThread) * (1 - brassRivet) +
+        bb * brassRivet +
+        0.96 * upperChamferGlint;
       cr = cr * (1 - loopMask) + lr * loopMask;
       cg = cg * (1 - loopMask) + lg * loopMask;
       cb = cb * (1 - loopMask) + lb * loopMask;
