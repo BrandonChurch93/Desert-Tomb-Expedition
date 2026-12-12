@@ -235,17 +235,29 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   );
 
   // Lit falling pale limestone sand & dust curtains pouring off both edges of the heavy spiked slab (S07)
+  // Includes a gentle near-camera distance fade so close reverse/walking angles never show harsh foreground streaks
   const sandCurtain = new THREE.MeshLambertMaterial({
     name: 'keyroom_sand_curtain',
     map: atlas.sandCurtain,
     color: 0xede6d8,
     emissive: new THREE.Color(0x8a8070),
-    emissiveIntensity: 0.31,
+    emissiveIntensity: 0.30,
     transparent: true,
-    opacity: 0.67,
+    opacity: 0.65,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
+  sandCurtain.onBeforeCompile = (shader): void => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <dithering_fragment>',
+      /* glsl */ `
+      float camDist = length(vViewPosition);
+      gl_FragColor.a *= smoothstep(1.15, 1.88, camDist);
+      #include <dithering_fragment>
+      `,
+    );
+  };
+  sandCurtain.customProgramCacheKey = (): string => 'keyroom_sand_curtain_nearfade_v1';
 
   // Soft volumetric dusty haze & diagonal golden torchlight shafts veiling the far exit doorway (S07)
   const exitHaze = new THREE.MeshBasicMaterial({

@@ -386,15 +386,15 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       const wisp = fbmTiled(seed, hCurtain ^ 0x6b19, u * 1.1, v * 0.45, 5);
       const filament = Math.pow(Math.max(0, streamNarrow * 0.50 + streamMicro * 0.50 - 0.22) / 0.78, 1.75);
 
-      // Pixel-sharp falling limestone sand grains & tiny dark stone-chip specks near the upper lip
+      // Refined fine falling limestone powder grains & subtle stone-chip specks near the upper lip
       const grainRand = toUnit(hashInts(seed, hCurtain ^ 0x9f33, x, y));
-      const grainBand = envX * envY * (0.26 + 0.74 * filament + 0.28 * topPlume);
-      const isBrightGrain = grainRand > 0.962 && grainBand > 0.09;
-      const isDarkGrain = grainRand < 0.022 && grainBand > 0.12 && v < 0.56;
+      const grainBand = envX * envY * (0.28 + 0.72 * filament + 0.30 * topPlume);
+      const isBrightGrain = grainRand > 0.968 && grainBand > 0.11;
+      const isDarkGrain = grainRand < 0.018 && grainBand > 0.14 && v < 0.52;
 
-      const plumeAlpha = envX * topPlume * (0.08 + 0.16 * wisp);
-      const baseAlpha = envX * envY * (0.09 * wisp + 0.64 * filament) + plumeAlpha;
-      const alpha = Math.min(0.94, Math.max(0, baseAlpha + (isBrightGrain ? 0.54 : 0) + (isDarkGrain ? 0.42 : 0)));
+      const plumeAlpha = envX * topPlume * (0.11 + 0.20 * wisp);
+      const baseAlpha = envX * envY * (0.13 * wisp + 0.58 * filament) + plumeAlpha;
+      const alpha = Math.min(0.90, Math.max(0, baseAlpha + (isBrightGrain ? 0.32 : 0) + (isDarkGrain ? 0.30 : 0)));
 
       const idx = (y * size + x) * 4;
       if (isDarkGrain) {
