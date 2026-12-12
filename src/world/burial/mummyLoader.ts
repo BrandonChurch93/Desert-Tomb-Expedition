@@ -147,9 +147,9 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
     name: `burial_${id}_mat`,
     map: maps.albedo,
     normalMap: maps.normal,
-    normalScale: isMummy ? new THREE.Vector2(2.25, 2.25) : new THREE.Vector2(1, 1),
+    normalScale: isMummy ? new THREE.Vector2(2.55, 2.55) : new THREE.Vector2(1, 1),
     aoMap: maps.orm,
-    aoMapIntensity: isMummy ? 1.65 : 1.0,
+    aoMapIntensity: isMummy ? 1.72 : 1.0,
     roughnessMap: maps.orm,
     roughness: 1.0,
     metalnessMap: maps.orm,
@@ -159,9 +159,13 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
   });
 
   if (isMummy) {
-    mat.customProgramCacheKey = () => 'burial.mummy.linenWeave.v2';
+    mat.customProgramCacheKey = () => 'burial.mummy.linenWeave.v3';
     mat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vMummyLocalPos;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMummyLocalPos = position;');
       shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vMummyLocalPos;')
         .replace(
           '#include <map_fragment>',
           `#include <map_fragment>
@@ -171,24 +175,37 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
             vec3 muted = mix(diffuseColor.rgb, vec3(luma), 0.74);
             // Deepen fold crease shadows so crumpled pillow & bandage folds read crisply under firelight
             float crease = smoothstep(0.08, 0.54, luma);
-            vec3 khaki = muted * vec3(0.75, 0.71, 0.59) * mix(0.30, 1.15, crease);
+            vec3 khaki = muted * vec3(0.75, 0.71, 0.59) * mix(0.28, 1.15, crease);
             #ifdef USE_MAP
-              // Lean zero-trig over-under plain-weave warp & weft linen threads + irregular hand-loomed slubs (S11)
+              // Lean zero-trig over-under plain-weave warp & weft linen threads + fine micro-fiber weave + hand-loomed slubs (S11 / T84)
               vec2 wUv = vMapUv * vec2(480.0, 440.0);
               vec2 cell = floor(wUv);
               vec2 tf = abs(fract(wUv) * 2.0 - 1.0);
               float thread = mix(tf.x, tf.y, mod(cell.x + cell.y, 2.0)) * 0.62 + min(tf.x, tf.y) * 0.38;
+              vec2 fUv = vMapUv * vec2(860.0, 800.0);
+              vec2 ff = abs(fract(fUv) * 2.0 - 1.0);
+              float microFiber = mix(ff.x, ff.y, mod(floor(fUv.x) + floor(fUv.y), 2.0));
               float slub = 0.5 * (abs(fract(vMapUv.x * 155.0 + vMapUv.y * 7.0) * 2.0 - 1.0)
                                 + abs(fract(vMapUv.y * 185.0 - vMapUv.x * 9.0) * 2.0 - 1.0));
-              khaki *= (0.76 + 0.38 * thread) * (0.89 + 0.18 * slub);
+              khaki *= (0.71 + 0.42 * thread) * (0.86 + 0.24 * microFiber) * (0.88 + 0.19 * slub);
             #endif
+            // Deeper contact & fold shadow along the curved hem where the beaded broad collar rests on the burial shroud (Re-Judge 156 Gap #3 / T84)
+            if (vMummyLocalPos.z > -0.88 && vMummyLocalPos.z < -0.50 && abs(vMummyLocalPos.x) < 0.28) {
+              vec2 cOff = vec2(vMummyLocalPos.x * 1.04, (vMummyLocalPos.z + 0.84) * 1.06);
+              float cRad = length(cOff);
+              float cHem = exp(-pow((cRad - 0.185) / 0.042, 2.0)) * smoothstep(-0.88, -0.80, vMummyLocalPos.z);
+              float cUnder = smoothstep(0.225, 0.155, cRad) * smoothstep(-0.88, -0.80, vMummyLocalPos.z);
+              float foldBoost = mix(1.32, 0.78, crease);
+              float collarAo = clamp(1.0 - (0.50 * cHem + 0.24 * cUnder) * foldBoost, 0.34, 1.0);
+              khaki *= collarAo;
+            }
             diffuseColor.rgb = max(khaki, vec3(0.0));
           }`,
         )
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-          roughnessFactor = max(roughnessFactor, 0.90);`,
+          roughnessFactor = max(roughnessFactor, 0.92);`,
         );
     };
   }
