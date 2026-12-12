@@ -1012,17 +1012,22 @@ function applyWristCuffOcclusion(
       g = 1.0 - 0.96 * s;
       b = 1.0 - 0.98 * s;
       if (stitchGroove > 0.01) {
-        const gAO = stitchGroove * (1.0 - s * 0.75);
-        r *= 1.0 - 0.16 * gAO;
-        g *= 1.0 - 0.20 * gAO;
-        b *= 1.0 - 0.24 * gAO;
+        // Q3 Trial 96: intermittent heavy-cotton running-stitch dashes along the rolled cuff hem groove
+        const cuffAngle = Math.atan2(pos.getY(i) - sleeveCy, pos.getX(i) - sleeveCx);
+        const stitchDash = 0.55 + 0.45 * Math.sin(cuffAngle * 34.0);
+        const gAO = stitchGroove * stitchDash * (1.0 - s * 0.75);
+        r *= 1.0 - 0.22 * gAO;
+        g *= 1.0 - 0.27 * gAO;
+        b *= 1.0 - 0.32 * gAO;
       }
-      // Subtle sun-dusted highlight on the rolled hem crown (z ~ 0.033..0.041 m)
+      // Subtle sun-dusted highlight on the rolled hem crown (z ~ 0.033..0.041 m), plus warm torch-rim
+      // bounce on the left sleeve's forward-facing cuff lip (Q3 Trial 96)
       const hemCrown = Math.exp(-Math.pow((z - 0.0365) / 0.0045, 2)) * (1.0 - s * 0.85);
       if (hemCrown > 0.01) {
-        r *= 1.0 + 0.09 * hemCrown;
-        g *= 1.0 + 0.08 * hemCrown;
-        b *= 1.0 + 0.05 * hemCrown;
+        const fireRim = side === 'left' && nrm ? Math.max(0, nrm.getX(i) * fdx + nrm.getY(i) * fdy + nrm.getZ(i) * fdz) : 0;
+        r *= 1.0 + 0.09 * hemCrown + 0.14 * hemCrown * fireRim;
+        g *= 1.0 + 0.08 * hemCrown + 0.07 * hemCrown * fireRim;
+        b *= 1.0 + 0.05 * hemCrown - 0.04 * hemCrown * fireRim;
       }
       if (ringMeanR) {
         const bin = Math.min(RING_BINS - 1, Math.max(0, Math.floor(((z - sleeveZMin) / sleeveZSpan) * RING_BINS)));
