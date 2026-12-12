@@ -366,13 +366,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // Q3 Trial 3 + 26: Tall, multi-tongued translucent licking flames seated inside the upper cage with low tongues lapping behind the upper bars (DS T1)
-  const primaryTongue = createFlameEnvelope(0.039, 0.268, -0.044, 0.006, 0.0, 1.15, 26, 26, 0.78);
+  // Q3 Trial 3 + 26 + 59: Tall, slender multi-tongued translucent licking flames seated inside the upper cage with low tongues lapping behind the upper bars (DS T1)
+  const primaryTongue = createFlameEnvelope(0.036, 0.315, -0.048, 0.006, 0.0, 1.35, 26, 26, 0.72);
   primaryTongue.translate(0, -0.014, 0);
-  const leftTongue = createFlameEnvelope(0.026, 0.198, -0.068, 0.012, 2.1, -1.35, 20, 20, 0.70);
-  leftTongue.translate(-0.015, -0.018, 0.006);
-  const rightTongue = createFlameEnvelope(0.024, 0.182, -0.014, -0.010, 4.3, 1.45, 20, 20, 0.68);
-  rightTongue.translate(0.015, -0.020, -0.005);
+  const leftTongue = createFlameEnvelope(0.023, 0.232, -0.072, 0.012, 2.1, -1.55, 20, 20, 0.64);
+  leftTongue.translate(-0.014, -0.018, 0.006);
+  const rightTongue = createFlameEnvelope(0.022, 0.215, -0.014, -0.010, 4.3, 1.65, 20, 20, 0.62);
+  rightTongue.translate(0.014, -0.020, -0.005);
   const cageLapLeft = createFlameEnvelope(0.016, 0.104, -0.022, 0.004, 1.2, -0.95, 16, 16, 0.72);
   cageLapLeft.translate(-0.023, -0.026, 0.024);
   const cageLapRight = createFlameEnvelope(0.016, 0.102, 0.014, 0.004, 3.4, 1.05, 16, 16, 0.72);
@@ -451,6 +451,17 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       return mix(nxy0, nxy1, f.z);
     }
 
+    float fbm3(vec3 p) {
+      float v = 0.0;
+      float a = 0.54;
+      for (int i = 0; i < 3; i++) {
+        v += a * vnoise(p);
+        p = p * 2.08 + vec3(1.7, -2.3, 1.1);
+        a *= 0.5;
+      }
+      return v;
+    }
+
     float fbm(vec3 p) {
       float v = 0.0;
       float a = 0.52;
@@ -467,40 +478,40 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       vec3 V = normalize(vViewPos);
       float ndotv = abs(dot(N, V));
 
-      // Domain-warped 3D FBM turbulence scrolling upward along the flame for torn, billowy edges
+      // Domain-warped 3D FBM turbulence scrolling upward along the flame for crisp, licking tongues (DS T1)
       float tSpd = 2.6 + fract(vPhase * 0.37) * 0.8;
-      vec3 q = vLocalPos * vec3(32.0, 16.0, 32.0) - vec3(0.0, uTimeS * tSpd, 0.0) + vec3(vPhase * 3.1);
+      vec3 q = vLocalPos * vec3(30.0, 14.5, 30.0) - vec3(0.0, uTimeS * tSpd, 0.0) + vec3(vPhase * 3.1);
       vec3 warp = vec3(
-        fbm(q + vec3(0.0, 0.0, 0.0)) - 0.5,
-        fbm(q + vec3(5.2, 1.3, 2.8)) - 0.5,
-        fbm(q + vec3(2.1, 4.7, 6.3)) - 0.5
+        fbm3(q + vec3(0.0, 0.0, 0.0)) - 0.5,
+        fbm3(q + vec3(5.2, 1.3, 2.8)) - 0.5,
+        fbm3(q + vec3(2.1, 4.7, 6.3)) - 0.5
       );
-      float n = fbm(q + warp * 1.85);
-      float nFine = fbm(q * 2.3 - warp * 1.15);
-      float turbVal = n * 0.64 + nFine * 0.36;
+      float n = fbm(q + warp * 1.95);
+      float nFine = fbm3(q * 2.35 - warp * 1.25);
+      float turbVal = n * 0.62 + nFine * 0.38;
 
-      // Translucent torn licking silhouette: crisp wispy tongues rising tall with translucent amber-gold edges (DS T1)
+      // Translucent torn licking silhouette: crisp tapered tongues rising tall with translucent amber-gold edges (DS T1)
       float edgeErode = smoothstep(
-        mix(0.24, 0.28, uCoreMode) + (1.0 - turbVal) * mix(0.62, 0.36, uCoreMode) * (0.24 + 0.76 * vH),
-        0.96,
+        mix(0.28, 0.32, uCoreMode) + (1.0 - turbVal) * mix(0.58, 0.34, uCoreMode) * (0.20 + 0.80 * vH),
+        0.92,
         ndotv
       );
-      float fresnelSoft = pow(edgeErode, mix(1.42, 1.68, uCoreMode));
+      float fresnelSoft = pow(edgeErode, mix(1.30, 1.55, uCoreMode));
 
-      float tornH = vH + (turbVal - 0.46) * (0.42 + 0.40 * vH);
-      float baseFade = smoothstep(0.0, 0.20, vH + (turbVal - 0.45) * 0.14);
-      float tipFade = pow(1.0 - smoothstep(mix(0.38, 0.18, uCoreMode), mix(0.99, 0.78, uCoreMode), tornH), mix(1.22, 1.75, uCoreMode));
-      float wispBreak = smoothstep(0.28 + 0.34 * vH, 0.86, turbVal + (1.0 - vH) * 0.24);
+      float tornH = vH + (turbVal - 0.46) * (0.44 + 0.42 * vH);
+      float baseFade = smoothstep(0.0, 0.18, vH + (turbVal - 0.45) * 0.14);
+      float tipFade = pow(1.0 - smoothstep(mix(0.42, 0.22, uCoreMode), mix(0.99, 0.82, uCoreMode), tornH), mix(1.18, 1.65, uCoreMode));
+      float wispBreak = smoothstep(0.30 + 0.36 * vH, 0.84, turbVal + (1.0 - vH) * 0.22);
 
-      // Q3 Trial 36: softer core floor & translucent ember-orange flicker separation above the burlap top rim (DS T1)
-      float flickerSep = mix(0.76, 1.08, smoothstep(0.24, 0.78, nFine));
-      float alpha = fresnelSoft * baseFade * tipFade * mix(0.08 + 0.92 * wispBreak, 0.18 + 0.82 * wispBreak, uCoreMode) * flickerSep;
+      // Q3 Trial 36 + 59: crisper translucent ribbon separation with bright incandescent inner spire (DS T1)
+      float flickerSep = mix(0.72, 1.14, smoothstep(0.26, 0.76, nFine));
+      float alpha = fresnelSoft * baseFade * tipFade * mix(0.06 + 0.94 * wispBreak, 0.20 + 0.80 * wispBreak, uCoreMode) * flickerSep;
       if (alpha < 0.003) discard;
 
-      // Continuous thermal gradient: incandescent yellow-white heart -> translucent ember-orange flicker -> deep fire-orange wispy tips
-      float thermal = clamp(vH * 1.12 - (turbVal - 0.48) * 0.52 + (1.0 - fresnelSoft) * 0.48 + (0.5 - nFine) * 0.26, 0.0, 1.0);
-      vec3 col = mix(uColBase, uColMid, smoothstep(0.05, 0.40, thermal));
-      col = mix(col, uColTip, smoothstep(0.38, 0.86, thermal));
+      // Continuous thermal gradient: incandescent yellow-white heart -> translucent amber-orange flicker -> deep fire-orange wispy tips
+      float thermal = clamp(vH * 1.06 - (turbVal - 0.48) * 0.56 + (1.0 - fresnelSoft) * 0.52 + (0.5 - nFine) * 0.28, 0.0, 1.0);
+      vec3 col = mix(uColBase, uColMid, smoothstep(0.08, 0.44, thermal));
+      col = mix(col, uColTip, smoothstep(0.42, 0.88, thermal));
       gl_FragColor = vec4(col * alpha * uStrength, alpha);
     }
   `;
@@ -511,11 +522,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 0.96 },
-      uColBase: { value: new THREE.Color('#ffe892') },
-      uColMid: { value: new THREE.Color('#ff7a14') },
-      uColTip: { value: new THREE.Color('#c42e04') },
-      uStrength: { value: 2.15 },
+      uHeightScale: { value: 0.98 },
+      uColBase: { value: new THREE.Color('#fff0a8') },
+      uColMid: { value: new THREE.Color('#ff7612') },
+      uColTip: { value: new THREE.Color('#c82c02') },
+      uStrength: { value: 2.22 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -531,7 +542,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   flameGroup.add(outerFlameMesh);
 
   // Tall slender incandescent yellow-white heart nested inside the primary licking spine
-  const coreFlameGeo = createFlameEnvelope(0.020, 0.168, -0.032, 0.005, 0.4, 0.72, 22, 22, 0.70);
+  const coreFlameGeo = createFlameEnvelope(0.022, 0.205, -0.036, 0.005, 0.4, 0.85, 22, 22, 0.66);
 
   const coreFlameShaderMat = new THREE.ShaderMaterial({
     name: 'torch_flame_core_shader',
@@ -539,11 +550,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 0.88 },
-      uColBase: { value: new THREE.Color('#fff9dc') },
-      uColMid: { value: new THREE.Color('#ffae34') },
-      uColTip: { value: new THREE.Color('#dc4408') },
-      uStrength: { value: 2.75 },
+      uHeightScale: { value: 0.92 },
+      uColBase: { value: new THREE.Color('#fffce6') },
+      uColMid: { value: new THREE.Color('#ffb438') },
+      uColTip: { value: new THREE.Color('#df4608') },
+      uStrength: { value: 2.85 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
@@ -559,12 +570,12 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Soft curling soot wisps rising directly above the leaning flame tip inside the frame (Q3 Trial 20 matching DS T1)
+  // Delicate translucent curling silver-grey smoke wisps rising above the leaning flame tip (Q3 Trial 59 matching DS T1)
   const smokeTongues = [
-    createFlameEnvelope(0.042, 0.225, -0.026, 0.008, 0.7, 1.75, 22, 24, 0.56),
-    createFlameEnvelope(0.034, 0.205, 0.015, -0.006, 2.9, -1.90, 20, 22, 0.52),
+    createFlameEnvelope(0.046, 0.255, -0.032, 0.008, 0.7, 2.05, 22, 24, 0.52),
+    createFlameEnvelope(0.036, 0.230, 0.018, -0.006, 2.9, -2.15, 20, 22, 0.48),
   ];
-  for (const sg of smokeTongues) sg.translate(0, 0.062, 0);
+  for (const sg of smokeTongues) sg.translate(0, 0.088, 0);
   const smokeGeo = mergeGeometries(smokeTongues);
   const smokeShaderMat = new THREE.ShaderMaterial({
     name: 'torch_smoke_plume_shader',
@@ -601,29 +612,30 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       }
       void main() {
         float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
-        float edge = pow(smoothstep(0.28, 0.96, ndotv), 2.45);
-        vec3 p = vLocalPos * vec3(38.0, 19.0, 38.0) - vec3(0.0, uTimeS * 1.15, 0.0) + vec3(vPhase * 2.3);
-        // Gentle domain-warped curl so wisps break into delicate rising soot tendrils instead of a solid puff
-        float swirlX = (vnoise(p * 0.85 + vec3(1.7, 0.4, -2.1)) - 0.5) * 1.35;
-        float swirlZ = (vnoise(p * 0.85 + vec3(-2.3, 1.1, 1.9)) - 0.5) * 1.35;
+        float edge = smoothstep(0.24, 0.92, ndotv);
+        edge *= edge;
+        vec3 p = vLocalPos * vec3(42.0, 20.0, 42.0) - vec3(0.0, uTimeS * 1.15, 0.0) + vec3(vPhase * 2.3);
+        // Sinuous domain-warped curl ribbons so smoke reads as DS T1's delicate translucent grey tendrils, not a brown smudge
+        float swirlX = (vnoise(p * 0.80 + vec3(1.7, 0.4, -2.1)) - 0.5) * 1.65;
+        float swirlZ = (vnoise(p * 0.80 + vec3(-2.3, 1.1, 1.9)) - 0.5) * 1.65;
         vec3 pw = p + vec3(swirlX, 0.0, swirlZ);
         float w1 = vnoise(pw);
         float w2 = vnoise(pw * 2.25 + vec3(2.4, -1.7, 3.1));
-        float w3 = vnoise(pw * 4.4 + vec3(-1.3, 2.8, -0.9));
-        float fbm = w1 * 0.44 + w2 * 0.36 + w3 * 0.20;
-        // Q3 Trial 50: delicate translucent warm-soot tendrils (replaces chalky cool-grey cloud above flame in DS T1)
-        float wisp = pow(smoothstep(0.35, 0.80, fbm), 1.72);
-        float fade = smoothstep(0.05, 0.24, vH) * pow(1.0 - smoothstep(0.28, 0.94, vH), 1.55);
-        float a = edge * wisp * fade * 0.22;
+        float ribbon = 1.0 - abs(sin(pw.x * 2.1 + pw.z * 1.8 + w1 * 4.2));
+        ribbon *= ribbon;
+        float wisp = ribbon * smoothstep(0.26, 0.78, w1 * 0.55 + w2 * 0.45);
+        float fade = smoothstep(0.04, 0.22, vH) * (1.0 - smoothstep(0.32, 0.96, vH));
+        fade *= fade;
+        float a = edge * wisp * fade * 0.26;
         if (a < 0.002) discard;
-        // Linear-space warm amber flame uplight near the flame tips dissolving into dark warm-charcoal soot above
-        float warmUnder = (1.0 - smoothstep(0.04, 0.52, vH)) * (0.55 + 0.45 * w2);
-        vec3 sootCol = mix(vec3(0.065, 0.052, 0.042), vec3(0.028, 0.025, 0.024), smoothstep(0.12, 0.85, vH));
-        vec3 col = mix(sootCol, vec3(0.55, 0.22, 0.05), warmUnder * 0.68);
+        // Cool-neutral translucent silver-grey wisps with only a faint warm flame kiss right at the bottom root (DS T1)
+        float warmUnder = (1.0 - smoothstep(0.02, 0.24, vH)) * (0.5 + 0.5 * w2);
+        vec3 smokeCol = mix(vec3(0.24, 0.24, 0.25), vec3(0.14, 0.14, 0.16), smoothstep(0.14, 0.88, vH));
+        vec3 col = mix(smokeCol, vec3(0.68, 0.34, 0.10), warmUnder * 0.38);
         gl_FragColor = vec4(col, a);
       }
     `,
-    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 1.12 } },
+    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 1.14 } },
     transparent: true,
     depthWrite: false,
     blending: THREE.NormalBlending,
