@@ -271,15 +271,16 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       smoothstep01((0.076 - y) / 0.008) *
       smoothstep01((r - 0.0102) / 0.0012);
 
-    // 2) Riveted leather belt loop collar (Y in [0.086, 0.128], protruding beyond shaft r > 0.0128)
+    // 2) Riveted leather belt loop collar (Y in [0.086, 0.128], z < 0.032 so claw tips are excluded, protruding beyond shaft r > 0.0128)
     const loopMask =
       smoothstep01((y - 0.086) / 0.006) *
       smoothstep01((0.128 - y) / 0.006) *
+      smoothstep01((0.032 - z) / 0.006) *
       smoothstep01((r - 0.0126) / 0.0016);
 
-    // 3) Forged iron body base: cool dark charcoal-gunmetal iron (strong cool ratio counters warm torch/desert reflections so iron separates cleanly from leather & skin)
-    let cr = 0.34;
-    let cg = 0.47;
+    // 3) Q3 Trial 48: cool charcoal-gunmetal forged iron base so warm torchlight & baked rust don't turn the shaft muddy bronze (DS P1)
+    let cr = 0.16;
+    let cg = 0.30;
     let cb = 0.78;
 
     // 4) Signature DS P1 scraped bare-steel wear along the upper gooseneck shoulder, outer bend, and camera-facing octagonal ridge
@@ -295,25 +296,27 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       smoothstep01((y - 0.126) / 0.010) *
       smoothstep01((0.205 - y) / 0.018) *
       smoothstep01((Math.abs(nx) * 0.55 + Math.abs(nz) * 0.45 - 0.48) / 0.30) *
-      0.48;
-    const steelWear = Math.min(1, scrapePatch * 1.15 + octBevel);
-    cr += steelWear * 0.92;
-    cg += steelWear * 1.18;
-    cb += steelWear * 1.65;
+      0.56;
+    const steelWear = Math.min(1, scrapePatch * 1.22 + octBevel);
+    cr += steelWear * 0.85;
+    cg += steelWear * 1.25;
+    cb += steelWear * 1.95;
 
     // 5) Nail-puller claw tips (z > 0.038, y < 0.175): crisp cool brushed steel instead of chalky yellow-cream
     const clawMask = smoothstep01((z - 0.038) / 0.012) * smoothstep01((0.175 - y) / 0.018);
     if (clawMask > 0.001) {
-      cr = cr * (1 - clawMask) + 0.50 * clawMask;
-      cg = cg * (1 - clawMask) + 0.66 * clawMask;
-      cb = cb * (1 - clawMask) + 0.96 * clawMask;
+      cr = cr * (1 - clawMask) + 0.42 * clawMask;
+      cg = cg * (1 - clawMask) + 0.64 * clawMask;
+      cb = cb * (1 - clawMask) + 1.06 * clawMask;
     }
 
-    // Blend leather belt loop (rich warm saddle brown + bright brass rivets contrasting against cool gunmetal iron)
+    // Blend leather belt loop (deep oiled dark-saddle brown: neutral-low multiplier lets baked (120,79,33) leather albedo read as rich dark-chocolate leather instead of terracotta-salmon)
     if (loopMask > 0.001) {
-      cr = cr * (1 - loopMask) + 1.24 * loopMask;
-      cg = cg * (1 - loopMask) + 0.90 * loopMask;
-      cb = cb * (1 - loopMask) + 0.62 * loopMask;
+      const loopEdge = smoothstep01((y - 0.088) / 0.006) * smoothstep01((0.126 - y) / 0.006);
+      const edgeShade = 0.66 + 0.34 * loopEdge;
+      cr = cr * (1 - loopMask) + 0.22 * edgeShade * loopMask;
+      cg = cg * (1 - loopMask) + 0.21 * edgeShade * loopMask;
+      cb = cb * (1 - loopMask) + 0.20 * edgeShade * loopMask;
     }
 
     // Blend charcoal-black cord-wrapped grip (DS P1 dark coarse twine wrap)
