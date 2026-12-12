@@ -32,6 +32,7 @@ export interface KeyroomTextureAtlas {
   readonly monolithStoneNormal: THREE.Texture;
   readonly keyShadowMap: THREE.Texture;
   readonly sandMoundMap: THREE.Texture;
+  readonly sootPlumeMap: THREE.Texture;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -895,6 +896,48 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
   sandMoundMap.wrapS = THREE.ClampToEdgeWrapping;
   sandMoundMap.wrapT = THREE.ClampToEdgeWrapping;
 
+  // Soft feathered rising charcoal soot plume decal for wall-torch sconces (128x128 RGBA)
+  const sootSize = 128;
+  const sootBytes = new Uint8Array(sootSize * sootSize * 4);
+  const sootHash = hashString('keyroom-soot-plume');
+  for (let y = 0; y < sootSize; y++) {
+    // v = 0 at bottom (near flame), v = 1 at top (rising smoke fan)
+    const v = 1 - y / (sootSize - 1);
+    for (let x = 0; x < sootSize; x++) {
+      const u = x / (sootSize - 1) - 0.5; // [-0.5, 0.5]
+      // Organic smoke meander + rising fan width
+      const wispLow = tiledNoise2D(seed, sootHash, (x / sootSize) * 5, (y / sootSize) * 5, 5);
+      const wispMid = tiledNoise2D(seed, sootHash + 19, (x / sootSize) * 11, (y / sootSize) * 11, 11);
+      const wispNoise = wispLow * 0.65 + wispMid * 0.35;
+      const fineGrain = tiledNoise2D(seed, sootHash + 37, (x / sootSize) * 18, (y / sootSize) * 18, 18);
+      const drift = (wispNoise - 0.5) * 0.14 * v;
+      const halfW = 0.13 + Math.pow(v, 0.72) * 0.28;
+      const dx = Math.abs(u - drift) / halfW;
+      const horiz = dx >= 1 ? 0 : Math.pow(1 - dx * dx, 2.2);
+      // Rise smoothly from flame base (v=0.04..0.28) and feather softly out toward top (v=0.30..0.98)
+      const vRise = Math.min(1, Math.max(0, (v - 0.03) / 0.24));
+      const vFade = Math.max(0, 1 - Math.max(0, v - 0.22) / 0.76);
+      const vert = Math.pow(vRise, 1.3) * Math.pow(vFade, 1.45);
+      // Outer edge safety margin so quad edges are guaranteed alpha=0
+      const edgeMask = Math.min(
+        1,
+        Math.min(x / 10, (sootSize - 1 - x) / 10, y / 10, (sootSize - 1 - y) / 10),
+      );
+      const density = horiz * vert * (0.72 + wispNoise * 0.36) * (0.86 + fineGrain * 0.20) * Math.max(0, edgeMask);
+      const alpha = Math.min(0.66, density * 0.78);
+      const idx = (y * sootSize + x) * 4;
+      // Deep warm charcoal soot (#18130f) with subtle stone-ash variation
+      const ash = 0.85 + fineGrain * 0.3;
+      sootBytes[idx] = clampByte(24 * ash);
+      sootBytes[idx + 1] = clampByte(19 * ash);
+      sootBytes[idx + 2] = clampByte(15 * ash);
+      sootBytes[idx + 3] = clampByte(alpha * 255);
+    }
+  }
+  const sootPlumeMap = createTextureFromRgba(sootBytes, sootSize, sootSize, THREE.SRGBColorSpace, 1, 1);
+  sootPlumeMap.wrapS = THREE.ClampToEdgeWrapping;
+  sootPlumeMap.wrapT = THREE.ClampToEdgeWrapping;
+
   const sets: PbrTextureSet[] = [
     sandstoneBlock,
     roughMonolith,
@@ -915,7 +958,8 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     monoAlbedo.byteLength +
     monoNormal.byteLength +
     keyShadowBytes.byteLength +
-    moundBytes.byteLength;
+    moundBytes.byteLength +
+    sootBytes.byteLength;
 
   return {
     sandstoneBlock,
@@ -935,6 +979,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     monolithStoneNormal,
     keyShadowMap,
     sandMoundMap,
+    sootPlumeMap,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
@@ -953,6 +998,7 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       monolithStoneNormal.dispose();
       keyShadowMap.dispose();
       sandMoundMap.dispose();
+      sootPlumeMap.dispose();
     },
   };
 }

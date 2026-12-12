@@ -30,6 +30,7 @@ export interface KeyroomMaterials {
   readonly exitHaze: THREE.MeshBasicMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly keyContactShadow: THREE.MeshBasicMaterial;
+  readonly torchSootPlume: THREE.MeshBasicMaterial;
   readonly flameCore: THREE.ShaderMaterial;
   readonly flameOuter: THREE.ShaderMaterial;
   readonly dispose: () => void;
@@ -277,6 +278,17 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   });
 
   // Soft fire plumes (no cone): a hot pale core inside a wider amber body (shared/softFlames.ts)
+  const torchSootPlume = new THREE.MeshBasicMaterial({
+    name: 'keyroom_torch_soot_plume',
+    map: atlas.sootPlumeMap,
+    transparent: true,
+    opacity: 0.92,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+
   const { flameCore, flameOuter } = createTorchPlumeMaterials('keyroom');
 
   const all: THREE.Material[] = [
@@ -302,6 +314,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     exitHaze,
     dustMote,
     keyContactShadow,
+    torchSootPlume,
     flameCore,
     flameOuter,
   ];
@@ -329,6 +342,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     exitHaze,
     dustMote,
     keyContactShadow,
+    torchSootPlume,
     flameCore,
     flameOuter,
     dispose: () => {

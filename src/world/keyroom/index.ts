@@ -371,13 +371,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       coreMesh.scale.set(1.0, scaleY, 1.0);
       coreMesh.position.set(
         spec.flamePos[0] + swayX * 0.5,
-        spec.flamePos[1] + 0.05,
+        spec.flamePos[1] + 0.01,
         spec.flamePos[2] + swayZ * 0.5,
       );
       outerMesh.scale.set(1.0 + (flicker - 1.0) * 0.4, scaleY * 1.05, 1.0 + (flicker - 1.0) * 0.4);
       outerMesh.position.set(
         spec.flamePos[0] + swayX,
-        spec.flamePos[1] + 0.10,
+        spec.flamePos[1] + 0.05,
         spec.flamePos[2] + swayZ,
       );
     }
@@ -599,18 +599,29 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         bTint = 0.95 + wear * 0.20;
                       }
 
-                      // Charcoal soot plumes rising directly above each wall torch sconce + tight wall-contact AO behind brackets
+                      // Charcoal soot plumes rising directly on each wall above the torch flames + tight wall-contact AO behind brackets
                       for (let t = 0; t < KEYROOM_TORCHES.length; t++) {
                         const tf = KEYROOM_TORCHES[t].flamePos;
                         const tb = KEYROOM_TORCHES[t].bracketPos;
+                        const wn = KEYROOM_TORCHES[t].wallNormal;
                         const dy = vy - tf[1];
-                        if (dy > 0.05 && dy < 1.85) {
-                          const horizDist = Math.hypot(vx - tf[0], vz - tf[2]);
-                          const plumeW = 0.36 + dy * 0.28;
-                          if (horizDist < plumeW) {
-                            const hFalloff = 1 - horizDist / plumeW;
-                            const vRise = Math.min(1, dy / 0.32) * Math.max(0, 1 - (dy - 0.32) / 1.53);
-                            shade *= 1.0 - 0.56 * hFalloff * hFalloff * vRise;
+                        const dxF = vx - tf[0];
+                        const dzF = vz - tf[2];
+                        // Separate wall-normal standoff from in-plane lateral distance so 0.20 m flame standoff doesn't shrink the plume
+                        const normalOff = Math.abs(dxF * wn[0] + dzF * wn[2]);
+                        const lateralDist = Math.abs(dxF * wn[2] - dzF * wn[0]);
+                        if (dy > -0.18 && dy < 1.85 && normalOff < 0.36) {
+                          const dyShift = dy + 0.18;
+                          const plumeW = 0.46 + Math.max(0, dy) * 0.34;
+                          if (lateralDist < plumeW) {
+                            const hFalloff = 1 - lateralDist / plumeW;
+                            const vRise = Math.min(1, dyShift / 0.38) * Math.max(0, 1 - Math.max(0, dy - 0.32) / 1.53);
+                            const wallGate = 1 - normalOff / 0.36;
+                            const soot = hFalloff * hFalloff * vRise * (0.65 + 0.35 * wallGate);
+                            shade *= 1.0 - 0.84 * soot;
+                            rTint *= 1.0 - 0.22 * soot;
+                            gTint *= 1.0 - 0.20 * soot;
+                            bTint *= 1.0 - 0.12 * soot;
                           }
                         }
                         const bDist = Math.hypot(vx - tb[0], vy - tb[1], vz - tb[2]);
@@ -626,7 +637,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         shade *= 1.0 - 0.46 * hf * hf;
                       }
 
-                      shade = Math.max(0.18, Math.min(1.42, shade));
+                      shade = Math.max(0.10, Math.min(1.42, shade));
                       col.setXYZ(
                         i,
                         origCol.getX(i) * shade * rTint,

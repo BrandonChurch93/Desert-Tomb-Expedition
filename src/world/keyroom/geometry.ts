@@ -1251,27 +1251,48 @@ export function buildKeyroomGeometry(
       ),
     });
 
-    // Dual-layer animated crisp flame plumes seated atop the angled torch head
-    const coreGeo = createTorchPlumeGeometry(0.056, 0.24);
+    // Dual-layer animated crisp flame plumes seated snugly atop the angled wrapped torch head
+    const coreGeo = createTorchPlumeGeometry(0.064, 0.28);
     const coreMesh = registerMesh(
       `keyroom_torch_flame_core_${i}`,
       coreGeo,
       materials.flameCore,
       { solidName: `${t.label} flame core`, kind: 'fire' },
     );
-    coreMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.05, t.flamePos[2]);
+    coreMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.01, t.flamePos[2]);
     flameCoreMeshes.push(coreMesh);
 
-    const outerGeo = createTorchPlumeGeometry(0.096, 0.36);
+    const outerGeo = createTorchPlumeGeometry(0.112, 0.42);
     const outerMesh = registerMesh(
       `keyroom_torch_flame_outer_${i}`,
       outerGeo,
       materials.flameOuter,
       { solidName: `${t.label} flame outer`, kind: 'fire' },
     );
-    outerMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.10, t.flamePos[2]);
+    outerMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.05, t.flamePos[2]);
     flameOuterMeshes.push(outerMesh);
   }
+
+  // Rising charcoal soot plumes directly on the sandstone masonry above each wall torch bracket
+  const sootParts: GeometryPart[] = [];
+  for (let i = 0; i < KEYROOM_TORCHES.length; i++) {
+    const t = KEYROOM_TORCHES[i];
+    const [nx, , nz] = t.wallNormal;
+    // Project flame centre onto the chamber wall surface (offset 0.008 m into the room)
+    const wallX = nx !== 0 ? (nx < 0 ? KEYROOM_BOUNDS.max[0] - 0.008 : KEYROOM_BOUNDS.min[0] + 0.008) : t.flamePos[0];
+    const wallZ = nz !== 0 ? (nz > 0 ? KEYROOM_BOUNDS.min[2] + 0.008 : KEYROOM_BOUNDS.max[2] - 0.008) : t.flamePos[2];
+    const rotY = Math.atan2(nx, nz);
+    sootParts.push({
+      geometry: new THREE.PlaneGeometry(0.92, 1.32),
+      matrix: makeTransform(wallX, t.flamePos[1] + 0.44, wallZ, 0, rotY, 0),
+    });
+  }
+  registerMesh(
+    'keyroom_torch_soot_plumes',
+    mergeGeometryParts(sootParts),
+    materials.torchSootPlume,
+    { solidName: 'Wall torch soot plumes', kind: 'wall' },
+  );
 
   registerMesh(
     'keyroom_torch_brackets_iron',
