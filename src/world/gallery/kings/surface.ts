@@ -307,16 +307,27 @@ export function applyKingSatinGold(
           radiance += kingSandBounce * 2.0;
         }`
       : '';
+    const grainGuard = hasVertex ? 'metalnessFactor > 0.001 || vKingWorldY < -2.64' : 'metalnessFactor > 0.001';
+    const exposureCode = Math.abs(tune.exposure - 1) > 1e-4
+      ? `\n          outgoingLight *= ${tune.exposure.toFixed(3)};`
+      : '';
+    const contrastCode = Math.abs(tune.contrast - 1) > 1e-4
+      ? `\n          outgoingLight *= pow( max( kingMax, 1e-4 ) / ${KING_SATIN.kneeStart.toFixed(3)}, ${(tune.contrast - 1).toFixed(3)} );
+          kingMax = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );`
+      : '';
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <metalnessmap_fragment>',
         `#include <metalnessmap_fragment>
         #ifdef USE_METALNESSMAP
           float kingCavity = 1.0 - smoothstep( 0.05, 0.6, texelMetalness.r );
-          vec2 kingCellA = floor( vMetalnessMapUv * ${KING_SATIN.grainCells[0].toFixed(1)} );
-          vec2 kingCellB = floor( vMetalnessMapUv * ${KING_SATIN.grainCells[1].toFixed(1)} );
-          float kingGrain = 0.6 * fract( sin( dot( kingCellA, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 )
-            + 0.4 * fract( sin( dot( kingCellB, vec2( 39.3468, 11.135 ) ) ) * 24634.6345 ) - 0.5;
+          float kingGrain = 0.0;
+          if ( ${grainGuard} ) {
+            vec2 kingCellA = floor( vMetalnessMapUv * ${KING_SATIN.grainCells[0].toFixed(1)} );
+            vec2 kingCellB = floor( vMetalnessMapUv * ${KING_SATIN.grainCells[1].toFixed(1)} );
+            kingGrain = 0.6 * fract( sin( dot( kingCellA, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 )
+              + 0.4 * fract( sin( dot( kingCellB, vec2( 39.3468, 11.135 ) ) ) * 24634.6345 ) - 0.5;
+          }
         #else
           float kingCavity = 0.0;
           float kingGrain = 0.0;
@@ -345,15 +356,14 @@ export function applyKingSatinGold(
           // all three channels scaled alike, so the gold rolls off as gold, not to pale yellow
           float kingLuma2 = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
           outgoingLight = mix( vec3( kingLuma2 ), outgoingLight, ${(KING_SATIN.outSaturation * tune.saturation).toFixed(3)} );
-          outgoingLight = max( outgoingLight, vec3( 0.0 ) );
-          outgoingLight *= ${tune.exposure.toFixed(3)};
-          float kingMax = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );
-          outgoingLight *= pow( max( kingMax, 1e-4 ) / ${KING_SATIN.kneeStart.toFixed(3)}, ${(tune.contrast - 1).toFixed(3)} );
-          kingMax = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );
-          float kingSpan = ${(KING_SATIN.kneeCeiling - KING_SATIN.kneeStart).toFixed(3)};
-          float kingOver = max( kingMax - ${KING_SATIN.kneeStart.toFixed(3)}, 0.0 );
-          float kingNew = kingMax - kingOver + kingSpan * ( 1.0 - exp( -kingOver / kingSpan ) );
-          outgoingLight *= kingNew / max( kingMax, 1e-4 );
+          outgoingLight = max( outgoingLight, vec3( 0.0 ) );${exposureCode}
+          float kingMax = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );${contrastCode}
+          if ( kingMax > ${KING_SATIN.kneeStart.toFixed(3)} ) {
+            float kingSpan = ${(KING_SATIN.kneeCeiling - KING_SATIN.kneeStart).toFixed(3)};
+            float kingOver = kingMax - ${KING_SATIN.kneeStart.toFixed(3)};
+            float kingNew = ${KING_SATIN.kneeStart.toFixed(3)} + kingSpan * ( 1.0 - exp( -kingOver / kingSpan ) );
+            outgoingLight *= kingNew / kingMax;
+          }
         }
         #include <opaque_fragment>`,
       )
