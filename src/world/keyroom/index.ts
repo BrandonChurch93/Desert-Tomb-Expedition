@@ -680,6 +680,17 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         gTint *= 1.0 - 0.10 * cavAO;
                         bTint *= 1.0 - 0.14 * cavAO;
                       }
+                      // Warm sandstone corner grounding on the pale cool near-entry left wall (x near -2.4, z near -66) so it harmonizes with the torch-lit chamber (keyroom-back-rough)
+                      if (vz > -67.85 && vy > floorY + 0.08) {
+                        const zNearEntry = Math.max(0, Math.min(1, (vz - -67.85) / 1.85));
+                        if (vx < -2.20) {
+                          const leftNear = Math.max(0, Math.min(1, (-2.20 - vx) / 0.25)) * zNearEntry;
+                          shade *= 1.0 - 0.28 * leftNear;
+                          rTint *= 1.0 + 0.05 * leftNear;
+                          gTint *= 1.0 - 0.05 * leftNear;
+                          bTint *= 1.0 - 0.20 * leftNear;
+                        }
+                      }
 
                       shade = Math.max(0.10, Math.min(1.42, shade));
                       col.setXYZ(
