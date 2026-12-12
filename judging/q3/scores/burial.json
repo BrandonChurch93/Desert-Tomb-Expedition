@@ -1,34 +1,40 @@
 {
   "unit": "burial",
-  "name": "Burial Chamber",
   "branch": "quality3/burial",
-  "commit": "3868f52a3d16d5e18875d7859a9c52d1811d9e84",
-  "baseline": "242c116b",
-  "rejudge": 117,
-  "timestamp_mt": "2026-12-11 04:56 PM MST",
+  "commit": "32ed921690a69f304601b96fa2a80b3e3e0ea6eb",
+  "rejudge_number": 138,
+  "judged_at_mt": "2026-12-11 11:54 PM MST",
   "score": 9.9,
-  "previous_score": 9.8,
-  "delta": 0.1,
-  "status": "PASS",
-  "sheet": "judging/q3/sheets/burial-3868f52a-sheet.jpg",
-  "frametime": {
-    "view": "burial.walker",
-    "mode": "3-leg 30d A/B/A",
-    "base_A1_ms": 1107.9,
-    "trial_B_ms": 1084.7,
-    "base_A2_ms": 1090.8,
-    "base_mean_ms": 1099.35,
-    "base_spread_pct": 1.56,
-    "delta_pct": -1.33,
-    "base_draw_calls": 62,
-    "trial_draw_calls": 63,
-    "base_triangles": 206022,
-    "trial_triangles": 167898,
-    "pass": true
+  "verdict": "FAIL (frame-time gate +3.31% > +2.0% ceiling)",
+  "last_passing_score": 9.9,
+  "last_passing_commit": "3868f52a3d16d5e18875d7859a9c52d1811d9e84",
+  "frametime_5leg_vs_242c116b": {
+    "burial.walker_run1": {
+      "legs_ms": { "A1": 1119.3, "B1": 1122.7, "A2": 1092.6, "B2": 1117.7, "A3": 1097.3 },
+      "base_median_ms": 1097.3,
+      "base_spread_ms": 26.7,
+      "base_spread_pct": 2.43,
+      "new_median_ms": 1120.2,
+      "delta_pct": 2.09,
+      "drawCalls": 63,
+      "triangles": 167898
+    },
+    "burial.walker_run2": {
+      "legs_ms": { "A1": 1062.8, "B1": 1097.3, "A2": 1068.7, "B2": 1104.0, "A3": 1065.4 },
+      "base_median_ms": 1065.4,
+      "base_spread_ms": 5.9,
+      "base_spread_pct": 0.55,
+      "new_median_ms": 1100.65,
+      "delta_pct": 3.31,
+      "drawCalls": 63,
+      "triangles": 167898
+    }
   },
-  "top_gaps": [
-    "Subtle firelit bevel catchlights along the sarcophagus carved zigzag frieze and deeper base-step contact AO would sharpen the central monument.",
-    "Shadowed inner stone wall of the open sarcophagus in mask close-up reads slightly uniform dark slate; a whisper of chiselled grain or faint warm rim bounce would match the linen and mask detail.",
-    "Adding subtle dark heat/soot darkening right above the rear floor-level flame tips along the lower golden wall border would anchor the oil fire even more physically."
+  "full_suite": "104/104 files, 687/687 tests PASS",
+  "sheet": "judging/q3/sheets/burial-32ed9216-sheet.jpg",
+  "top_three_gaps": [
+    "BLOCKER — Frame-time gate FAIL (+3.31% vs 242c116b on burial.walker, reproduced across 2 consecutive 5-leg runs; ceiling is +2.0%): win back ~25-35 ms (~2-3%) of fragment ALU/overdraw in burial.walker against baseline 242c116b (not branch point ccb370ec), focusing on the multi-octave procedural noise added in T44/T46/T50/T53/T56-T57 across the large wall, vault, and granite surfaces.",
+    "Reverse-view foreground sarcophagus lid (03-burial-back-rough, bottom edge): the near top of the lid reads nearly pure black along the bottom frame edge; a whisper of warm reflected doorway/brazier graze on the granite lid lip will separate it cleanly from the floor shadow.",
+    "South entrance doorway threshold (03-burial-back-rough, center): adding subtle warm firelight bounce onto the inner doorway reveal jambs will tie the antique gold south walls smoothly into the dark gallery threshold."
   ]
 }
