@@ -729,17 +729,19 @@ float bDeckNoise(vec2 p) {
           float blockTone = 0.78 + 0.34 * fract(sin(blockId * 12.9898 + 4.1414) * 43758.5453);
           float grain = 0.5 + 0.5 * sin(wp.z * 9.7 + wp.y * 14.3 + wp.x * 11.1) * cos(wp.z * 4.3 - wp.x * 7.9);
           float chipNoise = 0.5 + 0.5 * sin(wp.z * 23.5 - wp.x * 19.2) * cos(wp.y * 27.1 + wp.z * 11.4);
-          // Deepened blackened oil-and-soot trough interior + scorched near oil-basin rim
-          float innerTrough = wallRun * (1.0 - smoothstep(-2.60, -2.55, wp.x)) * smoothstep(-3.60, -3.48, wp.y);
+          // Deepened blackened oil-and-soot trough interior + scorched near oil-basin rim + oil-drip stains below block joints
+          float innerTrough = wallRun * (1.0 - smoothstep(-2.60, -2.54, wp.x)) * smoothstep(-3.60, -3.47, wp.y);
           float dBasin = length(vec2(wp.x - (-2.30), wp.z - (-55.20)));
-          float basinChar = (1.0 - smoothstep(0.18, 0.72, dBasin)) * smoothstep(-3.55, -3.12, wp.y);
+          float basinChar = (1.0 - smoothstep(0.18, 0.74, dBasin)) * smoothstep(-3.55, -3.12, wp.y);
+          float outerFace = wallRun * smoothstep(0.35, 0.85, wn.x);
+          float jointDrip = outerFace * clamp(seam * 1.45, 0.0, 1.0) * smoothstep(-3.82, -3.48, wp.y) * (0.45 + 0.55 * chipNoise);
           // Corbelled bracket & overhang underside AO + wall-seat crease
-          float undersideAO = (1.0 - smoothstep(-0.75, -0.10, wn.y)) * 0.52 + (1.0 - smoothstep(-3.78, -3.58, wp.y)) * wallRun * 0.38;
-          float wallContact = wallRun * (1.0 - smoothstep(-2.82, -2.66, wp.x)) * 0.44;
-          float shade = blockTone * (0.84 + 0.24 * grain) * (1.0 - clamp(seam, 0.0, 1.0) * 0.62) * (1.0 - innerTrough * 0.64) * (1.0 - basinChar * 0.56) * (1.0 - clamp(undersideAO + wallContact, 0.0, 0.76));
+          float undersideAO = (1.0 - smoothstep(-0.75, -0.10, wn.y)) * 0.56 + (1.0 - smoothstep(-3.78, -3.56, wp.y)) * wallRun * 0.42;
+          float wallContact = wallRun * (1.0 - smoothstep(-2.82, -2.66, wp.x)) * 0.46;
+          float shade = blockTone * (0.82 + 0.24 * grain) * (1.0 - clamp(seam, 0.0, 1.0) * 0.76) * (1.0 - innerTrough * 0.72) * (1.0 - basinChar * 0.62) * (1.0 - jointDrip * 0.46) * (1.0 - clamp(undersideAO + wallContact, 0.0, 0.80));
           // Chiseled warm sandstone arris wear on the outer top lip facing the chasm fire bowls
-          float outerLip = wallRun * smoothstep(-2.59, -2.54, wp.x) * smoothstep(-3.54, -3.44, wp.y) * (0.55 + 0.45 * chipNoise);
-          diffuseColor.rgb = diffuseColor.rgb * shade + vec3(0.068, 0.048, 0.026) * outerLip * (1.0 - clamp(seam, 0.0, 1.0));
+          float outerLip = wallRun * smoothstep(-2.56, -2.50, wp.x) * smoothstep(-3.52, -3.43, wp.y) * (0.50 + 0.50 * chipNoise);
+          diffuseColor.rgb = diffuseColor.rgb * shade + vec3(0.072, 0.050, 0.026) * outerLip * (1.0 - clamp(seam, 0.0, 1.0));
         }
         `,
       )
@@ -782,7 +784,7 @@ float bDeckNoise(vec2 p) {
         `,
       );
   };
-  oilGutterStone.customProgramCacheKey = () => 'bridge_oil_gutter_chiseled_v3';
+  oilGutterStone.customProgramCacheKey = () => 'bridge_oil_gutter_chiseled_v4';
 
   // Luminous antiqued hammered-bronze pendulum blades (warm mid-bronze body, gleaming gold-bronze rays, honed steel bevel)
   const bladeBronze = new THREE.MeshStandardMaterial({
