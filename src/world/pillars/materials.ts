@@ -424,13 +424,27 @@ float pillarsWallSootPlume(vec3 wp) {
   });
   ceilingStone.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCeilWorldPos;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCeilWorldPos;\nvarying vec3 vCeilWorldNorm;')
       .replace(
         '#include <worldpos_vertex>',
-        '#include <worldpos_vertex>\nvCeilWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+        '#include <worldpos_vertex>\nvCeilWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvCeilWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCeilWorldPos;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCeilWorldPos;\nvarying vec3 vCeilWorldNorm;')
+      .replace(
+        '#include <map_fragment>',
+        `
+      #include <map_fragment>
+      // Architectural coffer-recess depth and transverse/longitudinal beam soffit relief (ceiling slab at y=5.5, beams y=4.86..5.5)
+      float ceilVertFace = 1.0 - smoothstep(0.25, 0.70, abs(vCeilWorldNorm.y));
+      float beamSoffit = 1.0 - smoothstep(4.96, 5.22, vCeilWorldPos.y);
+      float upperCoffer = smoothstep(5.36, 5.48, vCeilWorldPos.y);
+      float beamWallCrease = mix(1.0, 0.84 + 0.16 * (1.0 - smoothstep(2.6, 4.6, abs(vCeilWorldPos.x))), upperCoffer);
+      // Warm upward fire-and-sandstone bounce catching the lower moulded beam trim & beam flanks
+      vec3 beamWarm = mix(vec3(1.0), vec3(1.18, 1.06, 0.90), clamp(beamSoffit * 0.70 + ceilVertFace * 0.45, 0.0, 1.0));
+      diffuseColor.rgb *= beamWallCrease * beamWarm * (1.0 - ceilVertFace * 0.14);
+    `,
+      )
       .replace(
         '#include <emissivemap_fragment>',
         `
@@ -442,11 +456,12 @@ float pillarsWallSootPlume(vec3 wp) {
       float broadWash = 0.96 / (1.0 + holeDistSq * 0.085);
       float rimBounce = nearHalo + broadWash;
       vec3 bounceTint = mix(vec3(1.0, 0.90, 0.72), vec3(1.0, 0.96, 0.88), clamp(nearHalo * 0.42, 0.0, 1.0));
-      totalEmissiveRadiance *= (diffuseColor.rgb + vec3(0.028, 0.025, 0.020)) * bounceTint * rimBounce;
+      float beamBounceBoost = 1.0 + beamSoffit * 0.28 + ceilVertFace * 0.18;
+      totalEmissiveRadiance *= (diffuseColor.rgb + vec3(0.028, 0.025, 0.020)) * bounceTint * rimBounce * beamBounceBoost;
     `,
       );
   };
-  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-stone-v4';
+  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-stone-v5';
 
   const gildedColumn = new THREE.MeshStandardMaterial({
     name: 'pillars_gilded_column',
