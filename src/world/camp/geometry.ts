@@ -864,6 +864,8 @@ export function buildDesertSandGeometry(
     [6.6, 33.0, 1.45, 16],  // canyon-mouth washout scree & sandstone cobbles
     [-1.2, 34.8, 1.65, 16], // fallen sandstone scree hugging left canyon-mouth talus boulder
     [-4.8, 37.0, 1.55, 14], // weathered spall & cobbles around mid-left cliff-base boulder
+    [8.2, 28.9, 1.45, 14],  // fallen sandstone scree around right canyon-mouth talus boulder
+    [13.4, 38.4, 1.60, 14], // right dune-toe wind-scoured gravel pocket along approach
   ];
   const corridorScale = tier === 'film' ? 1.35 : tier === 'preview' ? 1.15 : 1.0;
   for (const [patchX, patchZ, patchR, baseCount] of corridorPatches) {
@@ -926,6 +928,54 @@ export function buildDesertSandGeometry(
         matrix: makeTransform(gx, embedY, gz, pitch, yaw, roll, rx, ry, rz),
       });
     }
+  }
+
+  // Low half-buried weathered desert sandstone caprock slabs peeking from the dune flanks framing the canyon approach
+  // (camp-back-rough foreground/midground depth; merged into camp_desert_pebbles, 0 extra draw calls)
+  const caprockSlabs: ReadonlyArray<readonly [number, number, number, number, number, number, number]> = [
+    // [x, z, rx, ry, rz, yaw, pitch]
+    [13.2, 43.8, 0.56, 0.11, 0.34, 0.62, 0.08],   // near-left dune toe slab
+    [10.4, 41.2, 0.68, 0.13, 0.40, 0.45, 0.06],   // mid-left dune flank outcrop
+    [16.2, 41.6, 0.52, 0.10, 0.32, -0.48, -0.07], // near-right dune toe slab
+    [13.6, 36.4, 0.64, 0.12, 0.38, -0.64, -0.06], // mid-right dune flank outcrop
+    [7.8, 34.2, 0.58, 0.11, 0.36, 0.32, 0.05],    // far-left canyon approach bedrock lip
+    [9.8, 31.8, 0.62, 0.12, 0.35, -0.36, -0.05],  // far-right canyon approach bedrock lip
+  ];
+  for (let sIdx = 0; sIdx < caprockSlabs.length; sIdx++) {
+    const [sxPos, szPos, rx, ry, rz, yaw, pitch] = caprockSlabs[sIdx];
+    const slabGeo = new THREE.IcosahedronGeometry(1, 1);
+    const sPos = slabGeo.attributes.position as THREE.BufferAttribute;
+    const sCols = new Float32Array(sPos.count * 3);
+    const ph = sIdx * 1.9 + 0.4;
+    for (let v = 0; v < sPos.count; v++) {
+      let vx = sPos.getX(v);
+      let vy = sPos.getY(v);
+      let vz = sPos.getZ(v);
+      const strata = 1.0 + Math.sin(vx * 2.8 + ph) * 0.16 + Math.cos(vz * 3.1 - ph) * 0.14;
+      vx *= strata;
+      vz *= strata;
+      // Flat wind-planed desert caprock crown + gently stepped bedding ledge
+      if (vy > 0.22) {
+        vy = 0.22 + (vy - 0.22) * 0.26;
+      }
+      sPos.setXYZ(v, vx, vy, vz);
+      const sandBlend = smoothstep(0.18, -0.38, vy) * 0.76;
+      const sunCrown = smoothstep(0.08, 0.42, vy) * 0.09;
+      const ledgeDark = Math.exp(-Math.pow((vy - 0.05) / 0.12, 2)) * 0.10;
+      const cr = Math.min(1, (0.48 - ledgeDark + sunCrown) * (1 - sandBlend) + 0.64 * sandBlend);
+      const cg = Math.min(1, (0.31 - ledgeDark * 0.8 + sunCrown * 0.82) * (1 - sandBlend) + 0.45 * sandBlend);
+      const cb = Math.min(1, (0.17 - ledgeDark * 0.6 + sunCrown * 0.55) * (1 - sandBlend) + 0.24 * sandBlend);
+      sCols[v * 3] = cr;
+      sCols[v * 3 + 1] = cg;
+      sCols[v * 3 + 2] = cb;
+    }
+    slabGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
+    slabGeo.computeVertexNormals();
+    const sandY = CAMP_BOUNDS.floorLevel + evalSandHeightOffset(sxPos, szPos);
+    pebbleParts.push({
+      geometry: slabGeo,
+      matrix: makeTransform(sxPos, sandY - ry * 0.22, szPos, pitch, yaw, 0, rx, ry, rz),
+    });
   }
 
   const pebbles = mergeGeometryParts(pebbleParts);
