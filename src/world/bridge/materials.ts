@@ -639,9 +639,9 @@ float bDeckNoise(vec2 p) {
           vec3 wp = vPaintedWorldPos;
           vec3 wn = normalize(vPaintedWorldNrm);
           // 3D cylindrical flank wrap darkening (outer wall-facing flank darker than front/inner face, matching SR3 06)
-          float flankWrap = 1.0 - smoothstep(0.10, 0.88, clamp(wn.z, 0.0, 1.0));
-          float outerWallSide = smoothstep(-0.20, 0.80, wn.x * sign(wp.x));
-          bPillarCylShadow = clamp(flankWrap * (0.58 + 0.36 * outerWallSide), 0.0, 0.86);
+          float flankWrap = 1.0 - smoothstep(0.08, 0.86, clamp(wn.z, 0.0, 1.0));
+          float outerWallSide = smoothstep(-0.22, 0.78, wn.x * sign(wp.x));
+          bPillarCylShadow = clamp(flankWrap * (0.64 + 0.36 * outerWallSide), 0.0, 0.90);
           // Recessed seam AO at the top & bottom borders of the lower dado (-3.025..-1.875) and upper collar (-0.475..0.575)
           bPillarSeamAO = max(
             max(1.0 - smoothstep(0.0, 0.075, abs(wp.y + 3.025)), 1.0 - smoothstep(0.0, 0.075, abs(wp.y + 1.875))),
@@ -668,7 +668,7 @@ float bDeckNoise(vec2 p) {
           diffuseColor.rgb = mix(vec3(pLuma), diffuseColor.rgb, 1.32);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.43, 0.26), dustVeil);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.90, 0.70, 0.26), bPillarGoldFillet * 0.86);
-          diffuseColor.rgb *= (1.0 - bPillarCylShadow * 0.66) * (1.0 - bPillarSeamAO * 0.48 * (1.0 - bPillarGoldFillet * 0.85)) * (1.0 - regGroove * 0.34) * (1.0 - upperShade * 0.42);
+          diffuseColor.rgb *= (1.0 - bPillarCylShadow * 0.72) * (1.0 - bPillarSeamAO * 0.56 * (1.0 - bPillarGoldFillet * 0.85)) * (1.0 - regGroove * 0.40) * (1.0 - upperShade * 0.48);
         }`,
       )
       .replace(
@@ -689,9 +689,11 @@ float bDeckNoise(vec2 p) {
         '#include <aomap_fragment>',
         `#include <aomap_fragment>
         {
-          float pAO = (1.0 - bPillarCylShadow * 0.54) * (1.0 - bPillarSeamAO * 0.42 * (1.0 - bPillarGoldFillet * 0.8));
+          float pSeamMask = bPillarSeamAO * (1.0 - bPillarGoldFillet * 0.82);
+          float pAO = (1.0 - bPillarCylShadow * 0.62) * (1.0 - pSeamMask * 0.52);
           reflectedLight.indirectDiffuse *= pAO;
           reflectedLight.indirectSpecular *= pAO;
+          reflectedLight.directDiffuse *= (1.0 - bPillarCylShadow * 0.50) * (1.0 - pSeamMask * 0.54);
         }`,
       )
       .replace(
@@ -709,14 +711,14 @@ float bDeckNoise(vec2 p) {
           float lowerDadoMask = 1.0 - smoothstep(-2.05, -1.55, wp.y);
           float upperRimMask = (1.0 - smoothstep(-0.48, 0.15, wp.y)) * smoothstep(-0.60, -0.45, wp.y);
           float fireBounce = (1.0 - smoothstep(0.35, 2.05, fireDist)) * (0.35 + 0.65 * fireFacing) * lowerDadoMask;
-          float upperBounce = (0.30 + 0.70 * fireFacing) * upperRimMask * 0.28;
-          totalEmissiveRadiance += vec3(0.32, 0.155, 0.034) * (fireBounce + upperBounce) * (0.45 + 0.55 * diffuseColor.rgb);
-          totalEmissiveRadiance += vec3(0.22, 0.145, 0.034) * bPillarGoldFillet * (0.45 + 0.55 * innerPortalRim + 0.35 * fireFacing) * (1.0 - bPillarCylShadow * 0.65);
-          totalEmissiveRadiance += vec3(0.11, 0.072, 0.024) * innerPortalRim * (0.35 + 0.65 * diffuseColor.rgb) * (1.0 - bPillarSeamAO * 0.7);
+          float upperBounce = (0.30 + 0.70 * fireFacing) * upperRimMask * 0.30;
+          totalEmissiveRadiance += vec3(0.40, 0.195, 0.042) * (fireBounce + upperBounce) * (0.45 + 0.55 * diffuseColor.rgb);
+          totalEmissiveRadiance += vec3(0.24, 0.158, 0.036) * bPillarGoldFillet * (0.45 + 0.55 * innerPortalRim + 0.35 * fireFacing) * (1.0 - bPillarCylShadow * 0.68);
+          totalEmissiveRadiance += vec3(0.13, 0.084, 0.028) * innerPortalRim * (0.35 + 0.65 * diffuseColor.rgb) * (1.0 - bPillarSeamAO * 0.72);
         }`,
       );
   };
-  paintedPillar.customProgramCacheKey = () => 'bridge_painted_pillar_v4';
+  paintedPillar.customProgramCacheKey = () => 'bridge_painted_pillar_v5';
 
   const oilGutterStone = new THREE.MeshStandardMaterial({
     name: 'bridge_oil_gutter_stone',
