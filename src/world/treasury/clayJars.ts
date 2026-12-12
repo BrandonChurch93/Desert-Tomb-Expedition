@@ -464,13 +464,14 @@ export function createClayJarTextures(
       b = lerp(rawB, slipB, slipMask);
     }
 
-    // Subtle tight foot contact shadow, fine clay pores & restrained hairline crazing
-    const grimeFactor = 1 - footGrime * (isR7 ? 0.22 : 0.26);
-    const crackFactor = 1 - crack * 0.36;
-    const pitFactor = 1 - microPit * 0.12;
-    r = r * grimeFactor * crackFactor * pitFactor;
-    g = g * grimeFactor * crackFactor * pitFactor;
-    b = b * grimeFactor * crackFactor * pitFactor;
+    // Subtle tight foot contact shadow, kiln-fire soot mottling, fine clay pores & crisp hairline crazing (SR2 05)
+    const grimeFactor = 1 - footGrime * (isR7 ? 0.24 : 0.26);
+    const sootFactor = isR7 ? 1 - smoothstep(0.54, 0.84, kilnPatch) * 0.28 : 1;
+    const crackFactor = 1 - crack * (isR7 ? 0.56 : 0.36);
+    const pitFactor = 1 - microPit * 0.14;
+    r = r * grimeFactor * sootFactor * crackFactor * pitFactor;
+    g = g * grimeFactor * sootFactor * crackFactor * pitFactor;
+    b = b * grimeFactor * sootFactor * crackFactor * pitFactor;
 
     const bump = clamp01(
       0.54 +
@@ -588,19 +589,19 @@ export function createClayJarMaterials(textures: {
 } {
   const clayMaterial = new THREE.MeshStandardMaterial({
     name: 'treasury_clay_amphora',
-    color: 0xf4dac0,
+    color: 0xc8d0d6,
     map: textures.clay.map,
     roughnessMap: textures.clay.roughnessMap,
     bumpMap: textures.clay.bumpMap,
     bumpScale: 0.118,
     vertexColors: true,
-    roughness: 0.90,
+    roughness: 0.92,
     metalness: 0.0,
   });
 
   const clothMaterial = new THREE.MeshStandardMaterial({
     name: 'treasury_linen_cloth',
-    color: 0xdce6f0,
+    color: 0xaec0cc,
     map: textures.linen.map,
     roughnessMap: textures.linen.roughnessMap,
     bumpMap: textures.linen.bumpMap,
