@@ -690,8 +690,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         gTint *= 1.0 - 0.10 * cavAO;
                         bTint *= 1.0 - 0.14 * cavAO;
                       }
-                      // Warm sandstone corner grounding on the pale cool near-entry left wall (x near -2.4, z near -66) so it harmonizes with the torch-lit chamber (keyroom-back-rough)
-                      if (vz > -67.85 && vy > floorY + 0.08) {
+                      // Warm sandstone corner grounding, subtle per-block stone value variation, and entry-jamb occlusion on walls flanking the reverse entry doorway (keyroom-back-rough)
+                      if (vz > -67.85 && vy > floorY + 0.08 && Math.abs(ny) < 0.5) {
                         const zNearEntry = Math.max(0, Math.min(1, (vz - -67.85) / 1.85));
                         if (vx < -2.20) {
                           const leftNear = Math.max(0, Math.min(1, (-2.20 - vx) / 0.25)) * zNearEntry;
@@ -699,6 +699,25 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                           rTint *= 1.0 + 0.05 * leftNear;
                           gTint *= 1.0 - 0.05 * leftNear;
                           bTint *= 1.0 - 0.20 * leftNear;
+                        }
+                        // Per-course & per-block stone-to-stone value variation across the entry-flanking ashlar and return walls
+                        const courseIdx = Math.floor((vy - floorY) / 0.60);
+                        const alongCoord = vz > -66.25 ? vx : vz;
+                        const blockIdx = Math.floor((alongCoord + (courseIdx & 1) * 0.375) / 0.75);
+                        const blockWave = Math.sin(blockIdx * 2.71 + courseIdx * 4.19);
+                        const toneShift = 0.13 * blockWave * (0.60 + 0.40 * zNearEntry);
+                        shade *= 1.0 + toneShift;
+                        rTint *= 1.0 + 0.048 * Math.cos(blockIdx * 1.93 - courseIdx * 3.11) * zNearEntry;
+                        bTint *= 1.0 - 0.062 * Math.sin(blockIdx * 3.37 + courseIdx * 2.07) * zNearEntry;
+                        // Deeper mortar-course crevice shading near horizontal bed joints
+                        const courseFrac = (((vy - floorY) / 0.60) % 1 + 1) % 1;
+                        const bedJoint = Math.exp(-Math.pow(Math.min(courseFrac, 1 - courseFrac) / 0.14, 2));
+                        shade *= 1.0 - 0.18 * bedJoint * zNearEntry;
+                        // Tight contact occlusion where the entry doorway stone surround meets the flanking ashlar wall
+                        if (vz > -66.30) {
+                          const jambDist = Math.abs(Math.abs(vx - KEYROOM_DOORS.entry.x) - 0.88);
+                          const jambAO = Math.exp(-(jambDist * jambDist) / (0.34 * 0.34)) * (vy < floorY + 2.85 ? 1 : 0.45);
+                          shade *= 1.0 - 0.30 * jambAO;
                         }
                       }
 
