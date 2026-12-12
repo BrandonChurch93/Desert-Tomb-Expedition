@@ -1217,14 +1217,14 @@ varying float vMrCliffMask;`,
   // while both cliffs cleanly frame the outer ~18% edges of escape.s13b.
   // Merged with cleaved angular canyon-mouth foreground boulders into one mesh (-1 draw call on s13b).
   const s13bCliffParts: THREE.BufferGeometry[] = [];
-  const mouthLeftGeo = buildSculptedCliffGeometry(3.0, 8.2, 4.6, -1, (seed ^ 505) >>> 0);
+  const mouthLeftGeo = buildSculptedCliffGeometry(3.0, 8.2, 4.6, -1, (seed ^ 505) >>> 0, 1, 10, 6);
   mouthLeftGeo.rotateY(-0.20);
   mouthLeftGeo.translate(5.45, 2.2, 10.6);
   mouthLeftGeo.rotateY(s13bYaw);
   mouthLeftGeo.translate(1.147, 0.0, 23.638);
   s13bCliffParts.push(mouthLeftGeo);
 
-  const mouthRightGeo = buildSculptedCliffGeometry(3.0, 8.2, 4.6, +1, (seed ^ 606) >>> 0);
+  const mouthRightGeo = buildSculptedCliffGeometry(3.0, 8.2, 4.6, +1, (seed ^ 606) >>> 0, 1, 10, 6);
   // Carve deeper sedimentary bedding ledges and vertical fracture crevices on the
   // right canyon wall's inward face so grazing bounced fill catches crisp 3D rock relief.
   {
@@ -1266,9 +1266,9 @@ varying float vMrCliffMask;`,
   ];
   for (let bi = 0; bi < s13bBoulderSpecs.length; bi++) {
     const [sx, sy, sz, px, py, pz, ry, s] = s13bBoulderSpecs[bi];
-    // Close foreground boulders [0] & [1] use detail=3 + chipped spall ledges so their
-    // silhouette and top face never read coarse or stretched in escape.s13b.
-    const detail = bi < 2 ? 3 : 2;
+    // Foreground hero boulder [0] keeps detail=2 (320 tris, welded smooth normals + normalMap);
+    // smaller flanking boulders use detail=1 (80 tris) to save ~2,880 triangles on escape.s13b.
+    const detail = bi === 0 ? 2 : 1;
     const b = buildAngularBoulderGeometry(sx, sy, sz, s, detail, true);
     b.rotateY(ry);
     b.translate(px, py, pz);
@@ -1326,7 +1326,7 @@ varying float vMrCliffMask;`,
     ];
     for (let ti = 0; ti < rightTalusSpecs.length; ti++) {
       const [sx, sy, sz, lx, ly, lz, ry] = rightTalusSpecs[ti];
-      const tb = buildAngularBoulderGeometry(sx, sy, sz, (seed ^ (0x9201 + ti * 37)) >>> 0, 2, true);
+      const tb = buildAngularBoulderGeometry(sx, sy, sz, (seed ^ (0x9201 + ti * 37)) >>> 0, 1, true);
       tb.rotateY(ry);
       tb.translate(lx, ly, lz);
       tb.rotateY(s13bYaw);
