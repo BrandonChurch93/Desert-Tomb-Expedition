@@ -2012,6 +2012,159 @@ function createRampCornerCobwebs(): {
   return { group, disposables };
 }
 
+/**
+ * Carved two-step sandstone corbel brackets seated at the 12 ceiling beam-to-wall joints
+ * (`z = -4, -8, -12, -16, -20, -24`, left & right walls) plus shallow soffit shadow-reveal lips,
+ * merged into a single draw call to give the overhead stone beams crisp architectural weight.
+ */
+function createRampCeilingCorbels(): {
+  group: THREE.Group;
+  disposables: Array<{ dispose(): void }>;
+} {
+  const disposables: Array<{ dispose(): void }> = [];
+  const group = new THREE.Group();
+  group.name = 'ramp_ceiling_corbels';
+  group.userData = { unit: 'ramp', areaId: '3', baked: true };
+
+  // Procedural 128x128 carved-sandstone block texture with chiseled bevel frame & weathered grain
+  const size = 128;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const v = y / (size - 1);
+    for (let x = 0; x < size; x++) {
+      const u = x / (size - 1);
+      const edgeU = Math.min(u, 1 - u);
+      const edgeV = Math.min(v, 1 - v);
+      const edge = Math.min(edgeU, edgeV);
+
+      // Carved recessed frame groove (~0.10..0.15 from edge) + crisp dark joint seam at border
+      const outerSeam = edge < 0.045 ? 0.52 + 0.48 * (edge / 0.045) : 1.0;
+      const grooveDist = Math.abs(edge - 0.13);
+      const groove = grooveDist < 0.032 ? 0.68 + 0.32 * (grooveDist / 0.032) : 1.0;
+      // Subtle highlight lip right inside the carved groove
+      const lipDist = Math.abs(edge - 0.175);
+      const lip = lipDist < 0.025 ? 1.0 + 0.12 * (1 - lipDist / 0.025) : 1.0;
+
+      // Deterministic limestone pitting & sedimentary horizontal stratification
+      const strata = 0.96 + 0.04 * Math.sin(v * Math.PI * 14.0 + Math.sin(u * Math.PI * 6.0) * 0.7);
+      const h1 = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 + 1) % 1;
+      const h2 = ((Math.sin(x * 39.346 + y * 11.135) * 19283.412) % 1 + 1) % 1;
+      const pit = h1 > 0.94 ? 0.76 : h2 < 0.05 ? 1.08 : 1.0;
+      const shade = outerSeam * groove * lip * strata * pit * (0.94 + (h1 - 0.5) * 0.08);
+
+      const idx = (y * size + x) * 4;
+      // Rich warm burnt-ochre / weathered umber sandstone matched to baked ramp_stone ceiling beams
+      data[idx] = Math.min(255, Math.round(138 * shade));
+      data[idx + 1] = Math.min(255, Math.round(98 * shade));
+      data[idx + 2] = Math.min(255, Math.round(56 * shade));
+      data[idx + 3] = 255;
+    }
+  }
+
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  disposables.push(tex);
+
+  const mat = new THREE.MeshBasicMaterial({
+    name: 'ramp_ceiling_corbels_mat',
+    map: tex,
+    vertexColors: true,
+    side: THREE.FrontSide,
+  });
+  disposables.push(mat);
+
+  // Corridor beam centers from public/assets/ramp/ramp.glb (ramp_stone)
+  const beamZs = [-4, -8, -12, -16, -20, -24];
+  const geos: THREE.BufferGeometry[] = [];
+
+  const addLitBox = (
+    cx: number,
+    cy: number,
+    cz: number,
+    sx: number,
+    sy: number,
+    sz: number,
+    litR: number,
+    litG: number,
+    litB: number,
+    shadeScale: number,
+  ): void => {
+    const g = new THREE.BoxGeometry(sx, sy, sz);
+    g.translate(cx, cy, cz);
+    const nAttr = g.attributes.normal as THREE.BufferAttribute;
+    const colors = new Float32Array(nAttr.count * 3);
+    for (let i = 0; i < nAttr.count; i++) {
+      const nx = nAttr.getX(i);
+      const ny = nAttr.getY(i);
+      const nz = nAttr.getZ(i);
+      // Directional architectural relief: deep shadowed soffit & beam-joint AO, warm torch/sunlit vertical faces
+      let faceMul = 0.78;
+      if (ny < -0.5) {
+        faceMul = 0.44; // deep carved soffit underside shadow
+      } else if (ny > 0.5) {
+        faceMul = 0.32; // tucked tight against beam underside
+      } else if (Math.abs(nx) > 0.5) {
+        // Inward-facing carved corbel nose catches warm corridor bounce
+        faceMul = 0.96;
+      } else if (nz > 0.5) {
+        faceMul = 0.86; // entrance-facing corbel cheek
+      } else {
+        faceMul = 0.68; // far-facing corbel cheek
+      }
+      const m = faceMul * shadeScale;
+      colors[i * 3] = Math.min(1.0, litR * m);
+      colors[i * 3 + 1] = Math.min(1.0, litG * m);
+      colors[i * 3 + 2] = Math.min(1.0, litB * m);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geos.push(g);
+  };
+
+  for (const bz of beamZs) {
+    const ySoffit = 0.125 * bz + 3.85;
+    // Match baked ceiling/beam luminance along z (deep shadowed vault with warm sunbeam/torch bounce)
+    const tz = Math.max(0, Math.min(1, -bz / 28));
+    const sunBoost = Math.exp(-((bz + 6.5) ** 2) / 22.0) * 0.24;
+    const entryBoost = Math.exp(-((bz + 2.0) ** 2) / 14.0) * 0.14;
+    const torchL = Math.exp(-((bz + 14.2) ** 2) / 12.0) * 0.20 + Math.exp(-((bz + 23.0) ** 2) / 10.0) * 0.16;
+    const torchR = Math.exp(-((bz + 18.8) ** 2) / 12.0) * 0.20 + Math.exp(-((bz + 5.2) ** 2) / 9.0) * 0.12;
+    const depthDim = Math.max(0.24, 0.62 - tz * 0.34);
+
+    for (const side of [-1, 1] as const) {
+      const torchBoost = side < 0 ? torchL : torchR;
+      const skyBias = side > 0 ? 1.08 : 0.94;
+      const litR = Math.min(0.88, (0.58 + sunBoost * skyBias + entryBoost + torchBoost * 1.18) * depthDim);
+      const litG = Math.min(0.74, (0.46 + sunBoost * 0.86 * skyBias + entryBoost * 0.86 + torchBoost * 0.72) * depthDim);
+      const litB = Math.min(0.56, (0.31 + sunBoost * 0.62 * skyBias + entryBoost * 0.64 + torchBoost * 0.28) * depthDim);
+
+      // Dark recessed shadow-reveal collar right where the beam meets the corbel top (crisp relief contrast)
+      addLitBox(side * (2.25 - 0.145), ySoffit - 0.008, bz, 0.29, 0.022, 0.51, litR * 0.42, litG * 0.40, litB * 0.38, 1.0);
+      // Upper corbel step: 0.27 m inward from wall (|x|=1.98..2.25), 0.11 m tall, 0.50 m deep
+      addLitBox(side * (2.25 - 0.135), ySoffit - 0.072, bz, 0.27, 0.11, 0.50, litR, litG, litB, 1.0);
+      // Lower corbel step: 0.14 m inward from wall (|x|=2.11..2.25), 0.10 m tall, 0.42 m deep
+      addLitBox(side * (2.25 - 0.07), ySoffit - 0.175, bz, 0.14, 0.10, 0.42, litR, litG, litB, 0.86);
+    }
+  }
+
+  const merged = mergeGeometries(geos, false);
+  for (const g of geos) g.dispose();
+  if (merged) {
+    disposables.push(merged);
+    const mesh = new THREE.Mesh(merged, mat);
+    mesh.name = 'ramp_ceiling_corbels_merged';
+    mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+    group.add(mesh);
+  }
+
+  return { group, disposables };
+}
+
 export interface LoadedRampArchitecture {
   readonly group: THREE.Group;
   readonly meshes: THREE.Mesh[];
@@ -2086,7 +2239,16 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
       if (def.albedo) mat.map = keep(await loadTexture(texLoader, `${baseUrl}/${def.albedo}`, THREE.SRGBColorSpace, true));
       if (def.normal) {
         mat.normalMap = keep(await loadTexture(texLoader, `${baseUrl}/${def.normal}`, THREE.NoColorSpace, true));
-        const ns = name === 'ramp_wall' ? 2.15 : name === 'ramp_sand' ? 1.45 : 0.9;
+        const ns =
+          name === 'ramp_wall'
+            ? 2.15
+            : name === 'ramp_stone'
+              ? 1.85
+              : name === 'ramp_ceiling'
+                ? 1.45
+                : name === 'ramp_sand'
+                  ? 1.45
+                  : 0.9;
         mat.normalScale.set(ns, -ns);
       }
       applyRampBakedLight(mat, pack0, uniforms);
@@ -2202,6 +2364,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const cornerCobwebs = createRampCornerCobwebs();
   group.add(cornerCobwebs.group);
 
+  const ceilingCorbels = createRampCeilingCorbels();
+  group.add(ceilingCorbels.group);
+
   const setLight = (fireStrengths: readonly number[], daylightStrength: number): void => {
     const day = Number.isFinite(daylightStrength) ? Math.max(0, Math.min(1.5, daylightStrength)) : 0;
     shafts.material.opacity = RAMP_DAY_SHAFT.opacity * day;
@@ -2238,6 +2403,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     for (const d of dartBezels.disposables) d.dispose();
     for (const d of depthHaze.disposables) d.dispose();
     for (const d of cornerCobwebs.disposables) d.dispose();
+    for (const d of ceilingCorbels.disposables) d.dispose();
   };
 
   return { group, meshes, manifest, uniforms, triangles, trapStone, setLight, setTrapPressed, dispose };
