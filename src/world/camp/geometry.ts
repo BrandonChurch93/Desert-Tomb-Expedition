@@ -748,24 +748,40 @@ export function buildDesertSandGeometry(
       const gx = patchX + Math.cos(ang) * dist * 1.25;
       const gz = patchZ + Math.sin(ang) * dist * 0.85;
 
-      const isCobble = pebbleStream.range(0, 1) > 0.74;
-      const rx = isCobble ? pebbleStream.range(0.075, 0.145) : pebbleStream.range(0.026, 0.068);
-      const ry = isCobble ? pebbleStream.range(0.028, 0.056) : pebbleStream.range(0.011, 0.025);
-      const rz = rx * pebbleStream.range(0.62, 1.28);
+      const isCobble = i % 4 === 0;
+      const rx = isCobble ? pebbleStream.range(0.085, 0.165) : pebbleStream.range(0.026, 0.068);
+      const ry = isCobble ? pebbleStream.range(0.026, 0.052) : pebbleStream.range(0.010, 0.022);
+      const rz = rx * pebbleStream.range(0.60, 1.32);
       const yaw = pebbleStream.range(0, Math.PI * 2);
-      const pitch = pebbleStream.range(-0.16, 0.16);
-      const roll = pebbleStream.range(-0.16, 0.16);
+      const pitch = pebbleStream.range(-0.14, 0.14);
+      const roll = pebbleStream.range(-0.14, 0.14);
+      const chipPhase = pebbleStream.range(0, Math.PI * 2);
       const toneIdx = Math.floor(pebbleStream.range(0, chipPalette.length)) % chipPalette.length;
       const [baseR, baseG, baseB] = chipPalette[toneIdx];
-      const shadeJitter = pebbleStream.range(0.84, 1.16);
+      const shadeJitter = pebbleStream.range(0.82, 1.16);
 
-      const chipGeo = new THREE.OctahedronGeometry(1, 0);
+      // Sculpted wind-eroded flat-topped sandstone cobbles (no pointy pyramid peaks)
+      const chipGeo = isCobble
+        ? new THREE.IcosahedronGeometry(1, 0)
+        : new THREE.OctahedronGeometry(1, 0);
       const gPos = chipGeo.attributes.position as THREE.BufferAttribute;
       const gColors = new Float32Array(gPos.count * 3);
       for (let v = 0; v < gPos.count; v++) {
-        const vy = gPos.getY(v);
-        const sandBlend = smoothstep(0.22, -0.45, vy) * 0.62;
-        const topSun = smoothstep(0.15, 0.65, vy) * 0.05;
+        let vx = gPos.getX(v);
+        let vy = gPos.getY(v);
+        let vz = gPos.getZ(v);
+        const edgeWarp = 1.0 + Math.sin(vx * 3.0 + chipPhase) * 0.18 + Math.cos(vz * 2.7 - chipPhase) * 0.15;
+        vx *= edgeWarp;
+        vz *= edgeWarp;
+        if (vy > 0.28) {
+          vy = 0.28 + (vy - 0.28) * 0.34;
+        } else if (vy < -0.25) {
+          vy *= 0.85;
+        }
+        gPos.setXYZ(v, vx, vy, vz);
+
+        const sandBlend = smoothstep(0.24, -0.45, vy) * 0.68;
+        const topSun = smoothstep(0.12, 0.50, vy) * 0.06;
         const cr = Math.min(1, baseR * shadeJitter + topSun);
         const cg = Math.min(1, baseG * shadeJitter + topSun * 0.85);
         const cb = Math.min(1, baseB * shadeJitter + topSun * 0.65);
