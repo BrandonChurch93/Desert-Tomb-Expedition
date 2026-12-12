@@ -210,40 +210,38 @@ export const RAMP_DAY_SHAFT = {
   source: [1.82, 3.38, -5.65] as readonly [number, number, number],
   target: [-0.05, -0.96, -7.85] as readonly [number, number, number],
   sheets: 3,
-  opacity: 0.165,
-  color: 0xffd284,
+  opacity: 0.155,
+  color: 0xffd68e,
 } as const;
 
-/** How bright a shaft's sheet is at (u across, v along, both 0..1): organic crepuscular ray bands with longitudinal dusty-air turbulence, gone at both ends. */
+/** How bright a shaft's sheet is at (u across, v along, both 0..1): silky, broad crepuscular Tyndall shafts suspended in warm dusty air, gone at both ends. */
 export function rampShaftProfile(u: number, v: number): number {
   const uc = Math.max(0, Math.min(1, u));
   const vc = Math.max(0, Math.min(1, v));
   // Soften the topmost outer edge where the beam leaves the upper-right ceiling slot
-  const topSoft = 1.0 - Math.min(1, vc / 0.28);
+  const topSoft = 1.0 - Math.min(1, vc / 0.30);
   const topSoft2 = topSoft * topSoft;
-  const edge = Math.sin(Math.PI * uc) ** (0.95 + 0.85 * topSoft2);
-  // Subtle organic band fanning and gentle wobble along the shaft so ribbons never read as ruler-parallel stripes
-  const wSpread = 1.0 + 0.28 * vc;
-  const drift = 0.016 * Math.sin(vc * 5.8 + 0.7) + 0.010 * Math.cos(vc * 10.4 - 1.1);
+  const edge = Math.sin(Math.PI * uc) ** (1.15 + 0.75 * topSoft2);
+  // Broad, creamy crepuscular ray bands that fan gently along the shaft (matching S03's atmospheric Tyndall shafts)
+  const wSpread = 1.0 + 0.32 * vc;
+  const drift = 0.012 * Math.sin(vc * 4.6 + 0.7) + 0.007 * Math.cos(vc * 8.2 - 1.1);
   const g = (c: number, w: number, sway: number) =>
     Math.exp(-(((uc - (c + drift * sway)) / (w * wSpread)) ** 2));
   const bands =
-    0.52 * g(0.21, 0.044, 0.8) +
-    0.88 * g(0.36, 0.042, -0.7) +
-    1.0 * g(0.51, 0.048, 0.5) +
-    0.92 * g(0.67, 0.043, -0.9) +
-    0.72 * g(0.81, 0.039, 0.6);
-  // Multi-octave longitudinal dusty-air density turbulence (soft clouding pockets along the descending sunbeam)
+    0.58 * g(0.23, 0.066, 0.7) +
+    0.92 * g(0.41, 0.072, -0.5) +
+    0.96 * g(0.60, 0.076, 0.4) +
+    0.64 * g(0.78, 0.064, -0.6);
+  // Gentle atmospheric dust-veil variation along the beam without harsh stripes
   const turb =
-    0.84 +
-    0.11 * Math.sin(vc * 11.2 + uc * 7.5 + 0.4) +
-    0.07 * Math.cos(vc * 18.7 - uc * 13.4 + 1.3) +
-    0.05 * Math.sin(vc * 29.5 + uc * 21.0 - 0.8);
-  const baseBloom = 0.025 + 0.05 * topSoft2;
-  const rays = Math.min(1.0, (baseBloom + (1.0 - baseBloom) * Math.min(1.0, bands) ** 1.15) * turb);
-  const topIntensity = 1.0 - 0.36 * vc ** 0.85;
-  const rise = Math.max(0, Math.min(1, vc / 0.19));
-  const fall = Math.max(0, Math.min(1, (1 - vc) / 0.24));
+    0.90 +
+    0.06 * Math.sin(vc * 8.4 + uc * 5.2 + 0.4) +
+    0.04 * Math.cos(vc * 13.5 - uc * 8.8 + 1.3);
+  const baseBloom = 0.14 + 0.10 * topSoft2;
+  const rays = Math.min(1.0, (baseBloom + (1.0 - baseBloom) * Math.min(1.0, bands) ** 0.96) * turb);
+  const topIntensity = 1.0 - 0.34 * vc ** 0.85;
+  const rise = Math.max(0, Math.min(1, vc / 0.18));
+  const fall = Math.max(0, Math.min(1, (1 - vc) / 0.26));
   const riseSm = rise * rise * (3 - 2 * rise);
   const fallSm = fall * fall * (3 - 2 * fall);
   return Math.max(0, Math.min(1, edge * rays * topIntensity * riseSm * fallSm));
@@ -262,21 +260,13 @@ function createRampDayShafts(): {
   const data = new Uint8Array(nw * nh * 4);
   for (let y = 0; y < nh; y++) {
     const vf = y / (nh - 1);
-    // Warm vertical shift: bright sunlit ivory-gold near the skylight (vf=0) -> dusty warm gold near floor (vf=1)
+    // Warm vertical shift: luminous ivory-gold near the skylight (vf=0) -> soft dusty gold near floor (vf=1)
     const rTint = 1.0;
-    const gTint = 0.97 - 0.10 * vf;
-    const bTint = 0.88 - 0.24 * vf;
+    const gTint = 0.96 - 0.08 * vf;
+    const bTint = 0.86 - 0.20 * vf;
     for (let x = 0; x < nw; x++) {
       const uf = x / (nw - 1);
-      let p = rampShaftProfile(uf, vf);
-      // Fine sunlit dust-mote sparkle speckles suspended inside the mid-beam air (deterministic hash, zero Math.random)
-      if (p > 0.14 && vf > 0.12 && vf < 0.88) {
-        const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-        const frac = h - Math.floor(h);
-        if (frac > 0.986) {
-          p = Math.min(1.0, p + (frac - 0.986) * 18.0 * p);
-        }
-      }
+      const p = rampShaftProfile(uf, vf);
       const i = (y * nw + x) * 4;
       data[i] = Math.round(255 * p * rTint);
       data[i + 1] = Math.round(255 * p * gTint);
