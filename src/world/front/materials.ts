@@ -286,16 +286,18 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
         float nCliffA = frontStoneNoise(vec2(wx * 0.85 + 3.7, wy * 1.45));
         float geoWarp = (nCliffA - 0.5) * 0.34 + frontFastSin(wx * 0.62 + 1.1) * 0.11;
         float strataY = wy * 1.42 + geoWarp + frontFastSin(wy * 2.15 + wx * 0.35) * 0.14;
+        float bedIdx = floor(strataY);
         float bedFrac = fract(strataY);
-        float bedSeam = clamp((0.10 - bedFrac) * 10.0, 0.0, 1.0) * (0.40 + 0.24 * nCliffA);
-        float bedLipLit = clamp((bedFrac - 0.10) * 4.6, 0.0, 1.0) * clamp((0.46 - bedFrac) * 3.4, 0.0, 1.0) * (0.19 + 0.11 * nCliffA);
-        float vertFract = clamp((abs(frontFastSin(wx * 1.38 + nCliffA * 1.95 + wy * 0.18)) - 0.948) * 19.23, 0.0, 1.0)
-                        * (0.32 + 0.18 * nCliffA);
-        float crownRecess = clamp((4.60 - wy) * 3.2, 0.0, 1.0) * 0.35;
-        float sunBleach = clamp((wy - 4.42) * 0.52, 0.0, 1.0) * 0.17;
-        float cliffShade = max(0.34, 1.0 - bedSeam - vertFract - crownRecess)
+        float bedSeam = clamp((0.11 - bedFrac) * 9.5, 0.0, 1.0) * (0.46 + 0.24 * nCliffA);
+        float bedLipLit = clamp((bedFrac - 0.10) * 5.2, 0.0, 1.0) * clamp((0.42 - bedFrac) * 3.8, 0.0, 1.0) * (0.24 + 0.12 * nCliffA);
+        float fineLam = clamp((0.08 - fract(strataY * 3.0 + nCliffA * 0.4)) * 12.5, 0.0, 1.0) * 0.15 * nCliffA;
+        float vertFract = clamp((abs(frontFastSin(wx * 1.55 + bedIdx * 2.15 + nCliffA * 1.6)) - 0.945) * 18.2, 0.0, 1.0)
+                        * (0.38 + 0.18 * nCliffA);
+        float crownRecess = clamp((4.60 - wy) * 3.2, 0.0, 1.0) * 0.36;
+        float sunBleach = clamp((wy - 4.42) * 0.52, 0.0, 1.0) * 0.19;
+        float cliffShade = max(0.32, 1.0 - bedSeam - fineLam - vertFract - crownRecess)
                          * (0.98 + (nCliffA - 0.5) * 0.16 + bedLipLit + sunBleach + grainA * 0.09);
-        stoneMod *= mix(1.0, clamp(cliffShade, 0.34, 1.28), upperCliffMask);
+        stoneMod *= mix(1.0, clamp(cliffShade, 0.32, 1.30), upperCliffMask);
       }
     }
   }`
