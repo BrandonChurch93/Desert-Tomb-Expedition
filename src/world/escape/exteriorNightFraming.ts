@@ -1568,7 +1568,7 @@ varying float vMrCliffMask;`,
     color: 0x9eb8da,
     ...(s13bDustTex ? { map: s13bDustTex } : {}),
     transparent: true,
-    opacity: 0.21,
+    opacity: 0.29,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
@@ -1580,7 +1580,7 @@ varying float vMrCliffMask;`,
     [1.15, -1.00, 8.2, 1.20, 0.34, Math.PI + 0.18],
     [-1.25, -0.98, 12.6, 1.28, 0.32, Math.PI - 0.14],
     [0.55, -0.92, 18.8, 1.56, 0.38, Math.PI + 0.08],
-    [0.0, 0.35, 42.0, 5.4, 1.35, Math.PI],
+    [0.0, 0.65, 42.0, 6.8, 1.75, Math.PI],
   ];
   const s13bMistParts: THREE.BufferGeometry[] = [];
   for (const [lx, ly, lz, sx, sy, rotY] of s13bMistSpecs) {
