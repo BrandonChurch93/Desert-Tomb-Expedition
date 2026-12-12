@@ -213,7 +213,9 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float friezeSoffitAO = clamp((wy - 2.82) * 3.12, 0.0, 1.0) * 0.36;
       float cornerAO = clamp((ax - 1.66) * 2.86, 0.0, 1.0) * 0.28 + clamp((0.74 - ax) * 5.55, 0.0, 1.0) * 0.22;
       float hCourse = clamp((abs(fract(wy * 1.42) - 0.5) - 0.455) * 25.0, 0.0, 1.0) * 0.12;
-      float wallShade = clamp(1.0 - max(crownShadow, torsoShadow) - friezeSoffitAO - cornerAO - hCourse, 0.32, 1.0);
+      // Continuous upper-left canyon-rim diagonal cast shadow sweeping across left niche wall & tomb door (matching SR2 02)
+      float nicheDiag = clamp((1.48 - wx * 0.86 - wy) * 3.2, 0.0, 1.0) * clamp((0.40 - wx) * 2.5, 0.0, 1.0);
+      float wallShade = clamp(1.0 - max(crownShadow, torsoShadow) - friezeSoffitAO - cornerAO - hCourse - nicheDiag * 0.22, 0.28, 1.05);
       stoneMod *= mix(1.0, wallShade * (0.98 + grainA * 0.06), wallMask);
     }
     if (wy > 3.12 && abs(wx) < 2.52) {
@@ -323,8 +325,13 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     float thresholdSlot = smoothstep(0.16, 0.015, wy) * 0.68;
     // Subtle warm golden-ochre wind-drifted sand wedge tucked low against both lower door jamb corners
     float cornerSand = smoothstep(0.18, 0.01, wy + (0.66 - abs(wx)) * 0.46) * smoothstep(0.32, 0.64, abs(wx));
+    // Continuous upper-left canyon-rim diagonal shadow across lower-left door & solar wheel vs sunlit upper-right slab (SR2 02)
+    float doorDiagShadow = clamp((1.46 - wx * 0.86 - wy) * 3.4, 0.0, 1.0);
+    float doorSunWedge = (1.0 - doorDiagShadow) * clamp((wy - 0.72) * 2.2, 0.0, 1.0);
     float slabGrain = sin(wx * 13.0 + wy * 11.0) * cos(wx * 19.0 - wy * 15.0) * 0.05;
     float doorShade = clamp(1.0 - sunRelief - sideSeam - leftJambCast - topShadow - centerSeam - thresholdSlot - pTopShadow - pLeftShadow - pBorder + bevelLit + rimCrestLit + pBotLit + pRightLit + slabGrain, 0.10, 1.18);
+    doorShade *= (1.0 - doorDiagShadow * 0.24 + doorSunWedge * 0.10);
+    gl_FragColor.rgb *= mix(vec3(1.03, 1.01, 0.96), vec3(0.95, 0.89, 0.83), doorDiagShadow);
     gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.18, 0.96, 0.62), cornerSand * 0.65);
     stoneMod *= mix(doorShade, max(doorShade, 0.58), cornerSand * 0.55);
   }`;
