@@ -1307,10 +1307,10 @@ export function buildPillarsGeometry(
     for (let v = 0; v < count; v++) {
       // Darken underside vertices so every stone chip grounds into the floor sand with baked contact shadow
       const ny = Math.max(0, Math.min(1, (pos.getY(v) + 0.065) / 0.13));
-      const baseAo = 0.34 + 0.66 * Math.sqrt(ny);
-      cols[v * 3] = 0.62 * baseAo;
-      cols[v * 3 + 1] = 0.53 * baseAo;
-      cols[v * 3 + 2] = 0.42 * baseAo;
+      const baseAo = 0.38 + 0.62 * Math.sqrt(ny);
+      cols[v * 3] = 0.84 * baseAo;
+      cols[v * 3 + 1] = 0.82 * baseAo;
+      cols[v * 3 + 2] = 0.78 * baseAo;
     }
     debrisGeom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
   }
@@ -1325,11 +1325,11 @@ export function buildPillarsGeometry(
       i,
       makeTransform(rx, PILLARS_BOUNDS.floorLevel + 0.018 * s, rz, stream.next() * 3, stream.next() * 3, stream.next() * 3, s * 1.15, s * 0.48, s * 0.95),
     );
-    // Deterministic per-chip mineral variation (dark charcoal-umber to dusty warm sandstone, without consuming stream)
+    // Deterministic per-chip mineral variation (weathered grey-tan limestone to pale dusty sandstone, matching S04)
     const h = Math.sin(i * 127.1 + 311.7) * 43758.5453;
     const tone = h - Math.floor(h);
-    const luma = 0.48 + tone * 0.40;
-    debrisCol.setRGB(luma, luma * 0.94, luma * 0.86);
+    const luma = 0.56 + tone * 0.48;
+    debrisCol.setRGB(luma * 0.96, luma * 0.95, luma * 0.93);
     debrisMesh.setColorAt(i, debrisCol);
   }
   debrisMesh.instanceMatrix.needsUpdate = true;
