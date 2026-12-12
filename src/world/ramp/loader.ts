@@ -1277,7 +1277,7 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
       // Extra-wide whisper-soft wind-blown dust apron at inner flagstone edge -> powdery drift -> soft blend into GLB bank
       const rise = Math.max(0, Math.min(1, (uShifted - 0.04) / 0.64));
       const riseSmooth = Math.pow(rise * rise * (3 - 2 * rise), 1.70);
-      const fall = Math.max(0, Math.min(1, (0.99 - u) / 0.24));
+      const fall = Math.max(0, Math.min(1, (0.96 - u) / 0.44));
       const fallSmooth = fall * fall * (3 - 2 * fall);
 
       // Broad, soft wind-sculpted powdery dune billows + subtle variable-wavelength aeolian ripple patches
@@ -1408,13 +1408,16 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
       for (let ix = 0; ix <= segX; ix++) {
         const tx = ix / segX; // 0 = inner paving dust edge, 1 = outer sand drift
         const x = side * (xInnerZ + (xOuter - xInnerZ) * tx);
-        // Gentle mound contour: flush dust at inner edge rising softly over the GLB sand toe
-        const mound = 0.008 + 0.052 * tx * tx * (1.0 + 0.16 * Math.sin(z * 0.75 + p2));
+        // Gentle mound contour: flush dust at inner edge gliding softly over the GLB sand toe (no hard Z-clip line)
+        const mound = 0.008 + 0.068 * tx * tx * (1.0 + 0.16 * Math.sin(z * 0.75 + p2));
         pos.push(x, floorY + mound, z);
         uv.push(tx, tz * 1.65 + vOffset);
-        // Slightly darker warm contact tone right at the outer bank blend (tx > 0.65) to match baked wall AO
-        const bankShade = 1.0 - 0.14 * Math.max(0, (tx - 0.55) / 0.45);
-        col.push(rLit * bankShade, gLit * bankShade, bLit * bankShade);
+        // Warm, deeper ochre bank blend (tx = 0.30..1.0) so the feathered apron matches baked ramp_sand seamlessly
+        const tBank = Math.max(0, (tx - 0.30) / 0.70);
+        const bankR = 1.0 - 0.14 * tBank;
+        const bankG = 1.0 - 0.22 * tBank;
+        const bankB = 1.0 - 0.34 * tBank;
+        col.push(rLit * bankR, gLit * bankG, bLit * bankB);
       }
     }
 
