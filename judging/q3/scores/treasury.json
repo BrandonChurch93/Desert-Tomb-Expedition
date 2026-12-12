@@ -1,50 +1,40 @@
 {
   "unit": "treasury",
-  "name": "Treasury",
   "branch": "quality3/treasury",
-  "commit": "fee2ad9d75562043583ceaa921d2a135901638ca",
-  "baseline": "242c116b",
-  "rejudge": 115,
-  "timestamp_mt": "2026-12-11 04:41 PM MST",
-  "score": 9.8,
-  "previous_score": 9.6,
-  "delta": 0.2,
-  "status": "PASS",
-  "sheet": "judging/q3/sheets/treasury-fee2ad9d-sheet.jpg",
-  "test_file_ruling": "ACCEPTABLE — src/world/treasury/clayJars.test.ts and src/world/treasury/fallenFigureSwap.test.ts are strictly added (A) unit-internal test files inside src/world/treasury/ with zero edits to any existing test, gate, or shared test harness.",
-  "frametime": {
+  "commit": "3746d2d80f0206a7a0a1469cd32efdef469de3cc",
+  "rejudge_number": 129,
+  "judged_at_mt": "2026-12-11 08:41 PM MST",
+  "score": 9.9,
+  "verdict": "PASS",
+  "previous_score": 9.8,
+  "previous_commit": "fee2ad9d5491178c62f8c1d1332c7f333a923730",
+  "frametime_5leg_vs_242c116b": {
     "walk": {
-      "mode": "3-leg 30d A/B/A",
-      "base_A1_ms": 882.8,
-      "trial_B_ms": 889.7,
-      "base_A2_ms": 893.4,
-      "base_mean_ms": 888.10,
-      "base_spread_pct": 1.19,
-      "delta_pct": 0.18,
-      "base_draw_calls": 45,
-      "trial_draw_calls": 46,
-      "base_triangles": 74124,
-      "trial_triangles": 74533,
-      "pass": true
+      "legs_ms": { "A1": 885.2, "B1": 821.3, "A2": 875.4, "B2": 845.3, "A3": 887.8 },
+      "base_median_ms": 885.2,
+      "base_spread_ms": 12.4,
+      "base_spread_pct": 1.40,
+      "new_median_ms": 833.3,
+      "delta_pct": -5.86,
+      "drawCalls": 46,
+      "triangles": 74533
     },
-    "treasury_s05": {
-      "mode": "3-leg 30d A/B/A",
-      "base_A1_ms": 1083.7,
-      "trial_B_ms": 939.4,
-      "base_A2_ms": 1088.2,
-      "base_mean_ms": 1085.95,
-      "base_spread_pct": 0.41,
-      "delta_pct": -13.50,
-      "base_draw_calls": 50,
-      "trial_draw_calls": 50,
-      "base_triangles": 80850,
-      "trial_triangles": 79107,
-      "pass": true
+    "treasury.s05": {
+      "legs_ms": { "A1": 1086.0, "B1": 877.8, "A2": 1078.2, "B2": 879.5, "A3": 1078.3 },
+      "base_median_ms": 1078.3,
+      "base_spread_ms": 7.8,
+      "base_spread_pct": 0.72,
+      "new_median_ms": 878.65,
+      "delta_pct": -18.52,
+      "drawCalls": 50,
+      "triangles": 79107
     }
   },
-  "top_gaps": [
-    "Reverse-view west wall still shows a localized bright glow patch right behind the unlit sconce bowl; softening that highlight or tying it to the open doorway's warm Hall-of-Pillars spill will make the lighting completely physical.",
-    "Upper-right back wall behind the main open treasure chest drops quite dim and flat; a subtle warm upward bounce from the gold-filled chest onto the nearest hieroglyph panels would deepen focal pull.",
-    "Foreground wooden chests in player-in view would gain extra tactile weight from subtle warm edge glints along the iron rivets/straps and tighter floor-contact AO under the bottom chest edges."
+  "full_suite": "106/106 files, 694/694 tests PASS",
+  "sheet": "judging/q3/sheets/treasury-3746d2d8-sheet.jpg",
+  "top_three_gaps": [
+    "Left sand mound in treasury.s05 (rough and film) has slightly soft, pillowy radial ripple shading around the brass vessels; crisper wind-scalloped sand ridges and deeper shadow pockets around vessel bases would sharpen foreground grounding.",
+    "Leaning gilded sarcophagus/mummy figure against the left-rear wall reads slightly smooth and matte in the walking view; sharper sculpted facial/collar relief and subtle burnished-gold edge glints would elevate it as a hero artifact.",
+    "Reverse-view ceiling beams and plaster panels directly above the Key Room doorway read slightly uniform compared to the richly carved walls below; subtle timber grain variation and soot/joint shading along the doorway cornice would tie the upper frame together."
   ]
 }
