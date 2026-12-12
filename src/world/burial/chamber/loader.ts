@@ -156,6 +156,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       const isStone = name === 'burial_stone';
       const isGold = name === 'burial_gold';
       const isBronze = name === 'burial_bronze';
+      const isTrim = name === 'burial_trim';
       const mat = new THREE.MeshStandardMaterial({
         name,
         map: albedo,
@@ -177,7 +178,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       // For flagstones (burial_stone), add subtle multiplicative contact darkening (AO) under the flanking jar bases.
       // For hammered gold walls (burial_gold), shift from dark copper toward luminous antique champagne gold with subtle soot patina.
       mat.onBeforeCompile = (shader) => {
-        if (isStone || isGold || isGranite || isBronze) {
+        if (isStone || isGold || isGranite || isBronze || isTrim) {
           const extraVarying = isGranite ? '\nvarying vec3 vBurialWorldNormal;' : '';
           const extraVertAssign = isGranite
             ? '\nvBurialWorldNormal = normalize( mat3( modelMatrix ) * objectNormal );'
@@ -199,7 +200,8 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
             float _bFresnel = pow( 1.0 - clamp( dot( normal, _bView ), 0.0, 1.0 ), 2.5 );
             reflectedLight.indirectSpecular += texture2D( lightMap, vLightMapUv ).rgb * lightMapIntensity
               * RECIPROCAL_PI * vec3( 0.080, 0.048, 0.022 ) * ( 0.14 + 0.95 * _bFresnel );
-            // Warm firelight edge-graze along the stepped basalt sarcophagus lid bevels & cornices (zero when unlit)
+            // Warm firelight edge-graze along the stepped basalt sarcophagus lid bevels & carved zigzag frieze (zero when unlit)
+            float _bLit = step( 0.001, lightMapIntensity );
             float _lidMask = smoothstep( -2.20, -2.12, vBurialWorldPos.y );
             if ( _lidMask > 0.001 ) {
               float _up = clamp( vBurialWorldNormal.y, 0.0, 1.0 );
@@ -207,9 +209,27 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
               float _rimGraze = _bFresnel * ( 0.35 + 0.65 * smoothstep( 0.08, 0.60, _up ) );
               float _frontTilt = 0.58 + 0.42 * clamp( vBurialWorldNormal.z, 0.0, 1.0 );
               float _stoneGrain = 0.55 + 1.9 * dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
-              float _bLit = step( 0.001, lightMapIntensity );
               reflectedLight.indirectSpecular += vec3( 0.088, 0.050, 0.020 ) * _lidMask
                 * ( _bevel * 0.58 + _rimGraze * 0.88 ) * _frontTilt * _stoneGrain * _bLit;
+            } else if ( vBurialWorldPos.y > -2.58 && vBurialWorldPos.y < -2.32 && abs( vBurialWorldNormal.y ) < 0.72 ) {
+              // Subtle firelit bevel catchlights along the carved zigzag frieze band & upper cornice relief
+              float _fBand = clamp( 1.0 - abs( vBurialWorldPos.y + 2.45 ) * 7.8, 0.0, 1.0 );
+              float _fLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+              float _fRidge = smoothstep( 0.055, 0.19, _fLuma );
+              reflectedLight.indirectSpecular += vec3( 0.26, 0.145, 0.042 ) * _fBand * _fRidge * ( 0.55 + 0.65 * _bFresnel ) * _bLit;
+            }`
+          : '';
+        const trimFriezeSheen = isTrim
+          ? `
+            if ( abs( vBurialWorldPos.x ) < 0.85 && vBurialWorldPos.z < -108.6 && vBurialWorldPos.y > -2.52 && vBurialWorldPos.y < -2.33 ) {
+              float _tLit = step( 0.001, lightMapIntensity );
+              float _tLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+              // Crisp warm firelit bevel catchlights strictly on the raised carved zigzag chevron ridges (zero when unlit)
+              float _tBevel = smoothstep( 0.045, 0.20, _tLuma );
+              float _tV = clamp( ( vBurialWorldPos.y + 2.486 ) / 0.132, 0.0, 1.0 );
+              float _tRim = ( 0.45 + 0.70 * ( 4.0 * _tV * ( 1.0 - _tV ) ) )
+                * ( 0.72 + 0.52 * clamp( abs( vBurialWorldPos.x ) * 1.32, 0.0, 1.0 ) );
+              reflectedLight.indirectSpecular += vec3( 0.24, 0.135, 0.038 ) * _tBevel * _tRim * _tLit;
             }`
           : '';
         const goldWallSheen = isGold
@@ -244,7 +264,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
           `#include <lights_fragment_maps>
           #ifdef USE_LIGHTMAP
             reflectedLight.indirectSpecular += texture2D( lightMap, vLightMapUv ).rgb * lightMapIntensity
-              * RECIPROCAL_PI * material.specularColor * ${BURIAL_CHAMBER_METAL_SHARE.toFixed(3)};${graniteGraze}${goldWallSheen}${brazierRimGlow}
+              * RECIPROCAL_PI * material.specularColor * ${BURIAL_CHAMBER_METAL_SHARE.toFixed(3)};${graniteGraze}${goldWallSheen}${brazierRimGlow}${trimFriezeSheen}
           #endif`,
         );
         if (isGranite) {
@@ -258,6 +278,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
             vec2 _bFL = fract( _bFP ) - 0.5;
             float _bFR = fract( dot( floor( _bFP ), vec2( 0.75487766, 0.56984029 ) ) * 43.7585 );
             diffuseColor.rgb = diffuseColor.rgb * ( 0.80 + 0.40 * ( _bW.x * 0.42 + _bW.y * 0.58 ) )
+              * mix( 0.48, 1.0, clamp( ( vBurialWorldPos.y + 3.00 ) * 9.5, 0.0, 1.0 ) )
               + vec3( 0.068, 0.060, 0.050 ) * smoothstep( 0.945, 0.992, _bFR ) * smoothstep( 0.072, 0.004, dot( _bFL, _bFL ) );`,
           );
         }
@@ -327,6 +348,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
             float _bAo = 1.0;
             if ( abs( vBurialWorldPos.y + 3.00 ) < 0.08 ) {
               vec2 _p = vBurialWorldPos.xz;
+              float _occ = 0.0;
               if ( abs( _p.x ) > 0.95 ) {
                 vec2 _d1 = _p - vec2( -1.48, -108.38 );
                 vec2 _d2 = _p - vec2(  1.48, -108.38 );
@@ -338,13 +360,17 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
                 float _c2 = max( 0.0, 1.0 - dot( _d2, _d2 ) * 20.0 );
                 float _t3 = max( 0.0, 1.0 - dot( _d3, _d3 ) * 9.0 );
                 float _t4 = max( 0.0, 1.0 - dot( _d4, _d4 ) * 7.2 );
-                float _occ = 0.52 * _t1 * _t1 + 0.56 * _c1 + 0.52 * _t2 * _t2 + 0.56 * _c2 + 0.54 * _t3 * _t3 + 0.66 * _t4 * _t4;
-                _bAo = clamp( 1.0 - _occ, 0.14, 1.0 );
+                _occ = 0.52 * _t1 * _t1 + 0.56 * _c1 + 0.52 * _t2 * _t2 + 0.56 * _c2 + 0.54 * _t3 * _t3 + 0.66 * _t4 * _t4;
               }
+              // Tight sarcophagus plinth-to-dais contact AO around the monument base step
+              vec2 _sd = max( abs( _p - vec2( 0.0, -110.25 ) ) - vec2( 0.78, 1.40 ), vec2( 0.0 ) );
+              float _sBase = max( 0.0, 1.0 - ( _sd.x + _sd.y ) * 4.4 );
+              _occ += 0.74 * _sBase * _sBase;
+              _bAo = clamp( 1.0 - _occ, 0.14, 1.0 );
             } else if ( abs( vBurialWorldPos.y + 3.25 ) < 0.08 ) {
-              // Step-to-riser crevice grounding along the upper dais riser (z = -108.00)
+              // Deeper step-to-riser crevice grounding along the upper dais riser (z = -108.00)
               float _sRiser = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 3.8 ) * step( abs( vBurialWorldPos.x ), 1.92 );
-              _bAo = clamp( 1.0 - 0.44 * _sRiser * _sRiser, 0.48, 1.0 );
+              _bAo = clamp( 1.0 - 0.58 * _sRiser * _sRiser, 0.36, 1.0 );
             } else if ( abs( vBurialWorldPos.y + 3.50 ) < 0.08 ) {
               vec2 _p = vBurialWorldPos.xz;
               float _occ = 0.0;
@@ -387,7 +413,9 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
               ? 'burial.chamber.goldPatina'
               : isBronze
                 ? 'burial.chamber.brazierGlow'
-                : 'burial.chamber.metalShare';
+                : isTrim
+                  ? 'burial.chamber.trimFrieze'
+                  : 'burial.chamber.metalShare';
       disposables.push(mat);
       materials.set(name, mat);
     }),
