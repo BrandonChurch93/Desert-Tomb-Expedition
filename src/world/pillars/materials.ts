@@ -486,11 +486,19 @@ float pillarsWallSootPlume(vec3 wp) {
   const darkOilBed = new THREE.MeshStandardMaterial({
     name: 'pillars_dark_oil_bed',
     color: 0x3a2414,
-    emissive: 0xd96818,
-    emissiveIntensity: 0.72,
-    roughness: 0.22,
+    emissive: 0xd47824,
+    emissiveIntensity: 0.58,
+    roughness: 0.24,
     metalness: 0.14,
+    vertexColors: true,
   });
+  darkOilBed.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n#ifdef USE_COLOR\ntotalEmissiveRadiance *= vColor.rgb;\n#endif',
+    );
+  };
+  darkOilBed.customProgramCacheKey = () => 'pillars-dark-oil-bed-v1';
 
   // Single RGBA feathered wind-blown sand drift texture (256x256: warm rippled sand RGB + dense multi-scale desert grit/pebbles + wind-feathered alpha)
   const sandTexSize = 256;

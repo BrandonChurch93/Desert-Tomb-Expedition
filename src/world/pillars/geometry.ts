@@ -1077,18 +1077,37 @@ export function buildPillarsGeometry(
   meshes.push(sealLeftMesh, sealRightMesh);
 
   // -------------------------------------------------------------------------
-  // 7. Recessed dark oil beds inside the troughs
+  // 7. Recessed molten-oil beds inside the troughs (subdivided along Z for organic flame-cluster glow variation)
   // -------------------------------------------------------------------------
   const oilBedParts: GeometryPart[] = [];
   for (const trough of PILLARS_OIL_TROUGHS) {
     const [tx, ty, tz] = trough.centre;
     const [tw, th, tl] = trough.size;
+    const segsZ = Math.max(8, Math.round(tl / 0.55));
     oilBedParts.push({
-      geometry: new THREE.BoxGeometry(tw - 0.24, 0.04, tl - 0.26),
+      geometry: new THREE.BoxGeometry(tw - 0.24, 0.04, tl - 0.26, 2, 1, segsZ),
       matrix: makeTransform(tx, ty + th * 0.32, tz),
     });
   }
   const oilBedGeom = mergeGeometryParts(oilBedParts);
+  {
+    const oPos = oilBedGeom.getAttribute('position');
+    const oColors = new Float32Array(oPos.count * 3);
+    for (let i = 0; i < oPos.count; i++) {
+      const ox = oPos.getX(i);
+      const oz = oPos.getZ(i);
+      const side: 'left' | 'right' = ox < 0 ? 'left' : 'right';
+      const heat = troughHeatAt(side, oz);
+      // Darker glowing umber along the outer curb edges and in simmering pockets; warm molten amber under tall flame clusters
+      const centerDist = Math.abs(Math.abs(ox) - 2.50) / 0.28;
+      const edgeCool = 1.0 - Math.min(1, centerDist * centerDist) * 0.50;
+      const pulse = (0.24 + 0.76 * heat) * edgeCool;
+      oColors[i * 3] = Math.min(1, 0.22 + 0.78 * pulse);
+      oColors[i * 3 + 1] = Math.min(1, 0.18 + 0.76 * pulse);
+      oColors[i * 3 + 2] = Math.min(1, 0.12 + 0.62 * pulse);
+    }
+    oilBedGeom.setAttribute('color', new THREE.BufferAttribute(oColors, 3));
+  }
   disposables.push(oilBedGeom);
   meshes.push(tagMesh(new THREE.Mesh(oilBedGeom, materials.darkOilBed), 'pillars_oil_beds', 'prop'));
 
