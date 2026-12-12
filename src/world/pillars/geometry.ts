@@ -944,6 +944,16 @@ export function buildPillarsGeometry(
         r = 0.56 * shade;
         g = 0.44 * shade;
         b = 0.31 * shade;
+      } else if (wy > 4.5 && Math.abs(wx) > 2.5) {
+        // Column square abacus blocks (y ~ 4.83..5.05 under longitudinal architraves):
+        // warm shadowed temple sandstone with architrave contact AO so they seat naturally
+        // between the gilded lotus capitals and dark ceiling beams instead of reading pale grey
+        const grain = 0.90 + 0.18 * hash2(Math.floor((wx + 6.0) * 3.1), Math.floor((wz + 55.0) * 3.1));
+        const topAo = 1.0 - smoothstep(4.85, 5.05, wy) * 0.34;
+        const shade = grain * topAo;
+        r = 0.34 * shade;
+        g = 0.24 * shade;
+        b = 0.15 * shade;
       }
       colors[i * 3] = r;
       colors[i * 3 + 1] = g;
