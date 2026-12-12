@@ -492,12 +492,12 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
         starMat.needsUpdate = true;
       }
       starMat.lightMapIntensity = v * 0.14;
-      starMat.emissive.setHex(lit ? 0x4c628a : 0x000000);
-      starMat.emissiveIntensity = lit ? 0.56 : 0;
+      starMat.emissive.setHex(lit ? 0x5a7cb8 : 0x000000);
+      starMat.emissiveIntensity = lit ? 0.84 : 0;
     }
     if (vaultMatRef) {
-      vaultMatRef.emissive.setHex(lit ? 0x36445c : 0x000000);
-      vaultMatRef.emissiveIntensity = lit ? 0.36 : 0;
+      vaultMatRef.emissive.setHex(lit ? 0x5678b5 : 0x000000);
+      vaultMatRef.emissiveIntensity = lit ? 0.95 : 0;
     }
   };
   setFiresLit(options.lit ?? false);
@@ -585,7 +585,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
   if (starBase) {
     const vaultMat = new THREE.MeshLambertMaterial({
       name: 'burial_star_vault_cove',
-      color: new THREE.Color(0x6e7684),
+      color: new THREE.Color(0x8ca6d0),
       map: starBase.map,
       emissiveMap: starBase.map,
       vertexColors: true,
@@ -609,14 +609,14 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
       const sinT = Math.sin(theta);
       // Elliptical barrel-vault arch rising from wall cornice (-0.18) to smooth crown (+0.66, 4 cm below flat panel)
       const y = -0.18 + Math.pow(sinT, 0.72) * 0.84;
-      // Dark smoky midnight haunches at walls (0.38) brightening softly toward cool smoky zenith (1.0)
-      const shade = 0.38 + 0.62 * Math.pow(sinT, 1.35);
+      // Dark smoky midnight haunches at walls (0.36) brightening smoothly toward cobalt-slate zenith (1.30)
+      const shade = 0.36 + 0.94 * Math.pow(sinT, 1.45);
       for (let j = 0; j <= zSegs; j++) {
         const tz = j / zSegs;
         const z = zMin + (zMax - zMin) * tz;
         positions.push(x, y, z);
         uvs.push(t * 2.4, tz * 3.2);
-        colors.push(shade * 0.92, shade * 0.96, shade * 1.04);
+        colors.push(shade * 0.88, shade * 1.00, shade * 1.24);
       }
     }
     const stride = zSegs + 1;
