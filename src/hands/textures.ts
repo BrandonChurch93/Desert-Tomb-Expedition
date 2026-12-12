@@ -530,21 +530,21 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       const weaveMicro = twill * 0.58 + crossFiber * 0.42;
       const clothGrain = slub * 0.30 + streak * 0.24 + weaveMicro * 0.30 + grit * 0.16;
 
-      const h = foldWave * 0.16 + wrinkleHeight * 0.46 + clothGrain * 0.28 + dust * 0.05 + grit * 0.05;
+      const h = foldWave * 0.16 + wrinkleHeight * 0.28 + clothGrain * 0.44 + dust * 0.06 + grit * 0.06;
       height[y * size + x] = Math.max(0, Math.min(1, h));
 
-      // Q3 Trial 49: sun-faded desert khaki-linen fold highlights with crisp twill weave & warm sandy dust settled on fold crests
-      const foldDark = (0.83 + 0.17 * foldWave) * (0.78 + 0.28 * wrinkleHeight) * (1.0 - 0.22 * creaseTrough);
-      const k = (0.70 + 0.18 * clothGrain + 0.11 * dust - 0.09 * grime) * foldDark;
-      const ridgeDust = Math.max(0, wrinkleHeight - 0.58) * 24.0;
-      const dustLift = Math.max(0, dust - 0.42) * 26.0 * foldWave + ridgeDust;
+      // Q3 Trial 49 + 52: sun-faded desert khaki-linen with crisp twill weave, soft natural drape ripples, and warm shadowed folds (no harsh charcoal normal-cliff stripes)
+      const foldDark = (0.88 + 0.12 * foldWave) * (0.88 + 0.16 * wrinkleHeight) * (1.0 - 0.10 * creaseTrough);
+      const k = (0.76 + 0.16 * clothGrain + 0.10 * dust - 0.06 * grime) * foldDark;
+      const ridgeDust = Math.max(0, wrinkleHeight - 0.58) * 18.0;
+      const dustLift = Math.max(0, dust - 0.42) * 22.0 * foldWave + ridgeDust;
       const o = (y * size + x) * 4;
       albedo[o] = clampByte(178 * k + dustLift * 0.98);
       albedo[o + 1] = clampByte(170 * k + dustLift * 0.95);
       albedo[o + 2] = clampByte(148 * k + dustLift * 0.86);
       albedo[o + 3] = 255;
 
-      const rVal = clampByte((0.89 + (1 - clothGrain) * 0.06 + creaseTrough * 0.05 + grime * 0.02) * 255);
+      const rVal = clampByte((0.89 + (1 - clothGrain) * 0.06 + creaseTrough * 0.04 + grime * 0.02) * 255);
       rough[o] = rVal;
       rough[o + 1] = rVal;
       rough[o + 2] = rVal;
@@ -553,7 +553,7 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
   }
   return {
     map: makeDataTexture(albedo, size, size, true, true),
-    normalMap: heightToNormalMap(height, size, 1.45),
+    normalMap: heightToNormalMap(height, size, 1.05),
     roughnessMap: makeDataTexture(rough, size, size, false, true),
   };
 }

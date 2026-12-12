@@ -177,12 +177,12 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         color: new THREE.Color('#c2b599'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(1.28, 1.28),
+        normalScale: new THREE.Vector2(0.55, 0.55),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.93,
         metalness: 0.0,
         specularIntensity: 0.06,
-        envMapIntensity: 0.34,
+        envMapIntensity: 0.46,
         vertexColors: true,
       });
       applyNearLightKnee(canvasCuffMaterial, 0.34, 0.36, 'hand', 0.78);
@@ -974,6 +974,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
         applyWristCuffOcclusion(obj.geometry, 'cuff_opening');
       } else if (obj.name.includes('cuff_canvas')) {
         obj.material = pbr.canvasCuffMaterial;
+        smoothSkinNormals(obj.geometry, 2, 0.35);
         applyWristCuffOcclusion(obj.geometry, 'cuff_sleeve');
       } else {
         obj.material = pbr.material;
