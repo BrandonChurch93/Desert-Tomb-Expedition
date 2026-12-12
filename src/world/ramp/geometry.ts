@@ -500,20 +500,20 @@ export function buildRampGeometry(
     matrix: makeTransform(bx, by - 0.12, bz, Math.PI / 2 + RAMP_TILT_X_RAD),
   });
 
-  // Sculpted 3D mounded charcoal & ember bed inside brazier bowl (replaces flat orange circle)
+  // Sculpted 3D mounded charcoal & ember bed nestled cleanly inside brazier bowl below the bronze lip
   const emberParts: GeometryPart[] = [
     {
-      geometry: new THREE.CylinderGeometry(0.185, 0.155, 0.036, cfg.radialSegments),
-      matrix: makeTransform(0, -0.016, 0),
+      geometry: new THREE.CylinderGeometry(0.175, 0.145, 0.032, cfg.radialSegments),
+      matrix: makeTransform(0, -0.014, 0),
     },
   ];
   for (let c = 0; c < 13; c++) {
     const ang = (c / 13) * Math.PI * 2 + (c % 3) * 0.41;
-    const rad = c === 0 ? 0.0 : c < 5 ? 0.068 : 0.135;
-    const hOff = c === 0 ? 0.026 : c < 5 ? 0.020 : 0.006;
-    const sx = 0.046 + (c % 3) * 0.012;
-    const sy = 0.026 + (c % 2) * 0.011;
-    const sz = 0.040 + ((c + 1) % 3) * 0.011;
+    const rad = c === 0 ? 0.0 : c < 5 ? 0.060 : 0.118;
+    const hOff = c === 0 ? 0.018 : c < 5 ? 0.013 : 0.002;
+    const sx = 0.042 + (c % 3) * 0.010;
+    const sy = 0.019 + (c % 2) * 0.008;
+    const sz = 0.036 + ((c + 1) % 3) * 0.010;
     emberParts.push({
       geometry: new THREE.DodecahedronGeometry(1, 0),
       matrix: makeTransform(
@@ -539,7 +539,7 @@ export function buildRampGeometry(
   );
   emberMesh.position.set(
     RAMP_BRAZIER.firePoint[0],
-    RAMP_BRAZIER.firePoint[1] - 0.072,
+    RAMP_BRAZIER.firePoint[1] - 0.105,
     RAMP_BRAZIER.firePoint[2],
   );
   emberMesh.rotation.order = 'YXZ';

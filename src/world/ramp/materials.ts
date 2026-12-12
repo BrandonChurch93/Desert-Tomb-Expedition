@@ -173,11 +173,11 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
       // Radial heat boost toward center of the coal bed
       const rad = Math.hypot((u - 0.5) * 2, (v - 0.5) * 2);
       const centerHeat = Math.max(0.28, 1.0 - rad * 0.58);
-      const glow = Math.min(1, (0.04 + 0.96 * hotSpot) * centerHeat);
+      const glow = Math.min(1, (0.02 + 0.94 * hotSpot) * centerHeat);
       const idx = (y * emN + x) * 4;
-      emData[idx] = Math.round(255 * Math.min(1, glow * 1.15));
-      emData[idx + 1] = Math.round(255 * Math.pow(glow, 1.55) * 0.72);
-      emData[idx + 2] = Math.round(255 * Math.pow(glow, 2.6) * 0.24);
+      emData[idx] = Math.round(255 * Math.min(1, glow * 1.12));
+      emData[idx + 1] = Math.round(255 * Math.pow(glow, 1.85) * 0.54);
+      emData[idx + 2] = Math.round(255 * Math.pow(glow, 3.0) * 0.14);
       emData[idx + 3] = 255;
     }
   }
@@ -189,10 +189,10 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
 
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'ramp_ember_bed',
-    color: 0x16100c,
-    emissive: new THREE.Color(0xff7218),
+    color: 0x120c08,
+    emissive: new THREE.Color(0xff5a12),
     emissiveMap: emberEmissiveMap,
-    emissiveIntensity: 1.48,
+    emissiveIntensity: 1.38,
     roughness: 0.95,
     metalness: 0.04,
   });
