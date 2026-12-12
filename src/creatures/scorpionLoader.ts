@@ -418,7 +418,7 @@ export function makeScorpionChitin(
     const specKneeThreshold = claw ? 'mix(0.24, mix(0.52, 0.72, clawFar), smoothstep(1.10, 2.25, camDist))' : telson ? '0.82' : chelicera ? '0.86' : '0.68';
     const specKneeHeadroom = claw ? 'mix(0.22, mix(0.46, 0.64, clawFar), smoothstep(1.10, 2.25, camDist))' : telson ? '0.78' : chelicera ? '0.80' : '0.62';
     const indirectSpecExpr = claw
-      ? 'reflectedLight.indirectSpecular * mix(vec3(1.18, 0.84, 0.44), vec3(1.12, 0.90, 0.64), clawFar) * mix(0.34, mix(1.05, 1.42, clawFar), smoothstep(0.85, 2.20, camDist)) * (mix(0.48, 0.55, clawFar) + mix(0.88, 0.90, clawFar) * glossMask)'
+      ? 'reflectedLight.indirectSpecular * mix(vec3(1.18, 0.84, 0.44), vec3(1.16, 0.82, 0.46), clawFar) * mix(0.34, mix(1.05, 1.12, clawFar), smoothstep(0.85, 2.20, camDist)) * (mix(0.48, 0.55, clawFar) + mix(0.88, 0.90, clawFar) * glossMask)'
       : telson
         ? 'reflectedLight.indirectSpecular * vec3(1.10, 0.88, 0.62) * (1.15 + 0.65 * glossMask + 0.85 * telsonNeedle)'
         : chelicera
@@ -437,7 +437,7 @@ export function makeScorpionChitin(
           specPart *= mix(1.0, 0.76, clawMidBridge);
         }
         float specLumClaw = dot(specPart, vec3(0.2126, 0.7152, 0.0722));
-        specPart = mix(specPart, vec3(specLumClaw) * mix(vec3(1.14, 0.88, 0.54), vec3(1.14, 0.86, 0.54), clawFar), clamp(clawNear * 0.76 + clawEdgePop * 0.35 + clawFar * 0.48, 0.0, 0.86));` : telson ? `
+        specPart = mix(specPart, vec3(specLumClaw) * mix(vec3(1.14, 0.88, 0.54), vec3(1.16, 0.82, 0.44), clawFar), clamp(clawNear * 0.76 + clawEdgePop * 0.35 + clawFar * 0.74, 0.0, 0.86));` : telson ? `
         // Wet obsidian-amber venom sheen + deep articulated stinger-base socket, sub-aculeus neck groove & lethal dark-obsidian needle tip
         float telsonClose = 1.0 - smoothstep(6.5, 9.0, camDist);
         diffPart *= mix(vec3(0.84, 0.76, 0.72), vec3(0.76, 0.48, 0.24), clamp(telsonNeedle * 0.85 + telsonBarb * 0.55, 0.0, 1.0)) * mix(vec3(1.0), vec3(0.44, 0.26, 0.14), telsonNeedle * telsonClose) * mix(1.0, 0.48, telsonTip * telsonClose) * mix(1.0, 0.08, telsonBase) * mix(1.0, 0.22, telsonNeckGroove * telsonClose);
@@ -579,7 +579,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v33'
+    ? 'scorpion-claw-wear-v34'
     : telson
       ? 'scorpion-telson-venom-v8'
       : leg
