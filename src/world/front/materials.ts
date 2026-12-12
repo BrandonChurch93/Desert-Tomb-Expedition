@@ -848,11 +848,21 @@ float hazeFastSin(float x) {
   float farRidgeY = 0.26 + 0.24 * (1.0 - smoothstep(-0.34, 0.14, hx))
                   + 0.16 * smoothstep(0.34, 0.62, hx)
                   + hazeFastSin(hx * 6.8 - 0.9) * 0.018 + hazeFastSin(hx * 14.5 + 1.3) * 0.007;
-  float farRidgeMask = smoothstep(farRidgeY + 0.014, farRidgeY - 0.007, hy) * smoothstep(-0.84, -0.22, hy);
-  float farSunRim = smoothstep(0.044, 0.0, max(farRidgeY - hy, 0.0)) * farRidgeMask;
-  float farStrata = 0.5 + 0.5 * hazeFastSin(hy * 38.0 + hazeFastSin(hy * 15.0) * 1.2 + hx * 0.9);
-  vec3 farCol = mix(vec3(0.62, 0.39, 0.25), vec3(0.89, 0.63, 0.38), farSunRim * 0.58 + farStrata * 0.16);
-  col = mix(col, farCol, farRidgeMask * 0.66);
+  float farRidgeMask = smoothstep(farRidgeY + 0.011, farRidgeY - 0.005, hy) * smoothstep(-0.84, -0.22, hy);
+  float farDepth = max(farRidgeY - hy, 0.0);
+  float farSunRim = smoothstep(0.036, 0.0, farDepth) * farRidgeMask;
+  float farUndercut = smoothstep(0.020, 0.055, farDepth) * (1.0 - smoothstep(0.095, 0.170, farDepth)) * farRidgeMask;
+  float farStrata = smoothstep(0.16, 0.86, 0.5 + 0.5 * hazeFastSin(hy * 42.0 + hazeFastSin(hy * 16.0) * 1.1 + hx * 0.9));
+  // Upper-left sun grazes the left-facing escarpment facets while leeward flanks fall into hazy mauve-terracotta aerial shadow
+  float farSunFace = clamp(smoothstep(0.28, -0.26, hx) * 0.82 + smoothstep(0.68, 0.36, hx) * smoothstep(0.22, 0.44, hx) * 0.72, 0.0, 1.0);
+  float farBaseMist = smoothstep(0.18, 0.58, farDepth) * farRidgeMask;
+  vec3 farShadow = mix(vec3(0.46, 0.28, 0.21), vec3(0.68, 0.45, 0.31), farStrata * 0.68);
+  vec3 farLit = mix(vec3(0.76, 0.50, 0.31), vec3(0.96, 0.74, 0.46), farStrata * 0.64);
+  vec3 farCol = mix(farShadow, farLit, farSunFace * 0.82);
+  farCol *= (1.0 - farUndercut * 0.32);
+  farCol = mix(farCol, vec3(1.00, 0.84, 0.56), farSunRim * (0.48 + farSunFace * 0.34));
+  farCol = mix(farCol, vec3(0.94, 0.79, 0.56), farBaseMist * 0.46);
+  col = mix(col, farCol, farRidgeMask * 0.76);
   float mesaY = -0.03 + 0.28 * smoothstep(-0.16, -0.04, hx) * (1.0 - smoothstep(0.22, 0.36, hx))
               + 0.15 * smoothstep(0.18, 0.28, hx) * (1.0 - smoothstep(0.46, 0.62, hx))
               + 0.13 * (1.0 - smoothstep(-0.60, -0.32, hx))
