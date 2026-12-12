@@ -732,20 +732,28 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               reflectedLight.indirectDiffuse += vec3( 0.068, 0.034, 0.011 ) * _jDepth * _jInner * _jHeight * ( 1.0 - 0.85 * _jRecess ) * ( 1.0 - 0.55 * _jCourseJoint ) * _jLit;
             }
             if ( vBurialWorldPos.y > -3.48 && vBurialWorldPos.y < -3.08 && vBurialWorldPos.z > -107.58 && vBurialWorldPos.z < -105.42 && abs( abs( vBurialWorldPos.x ) - 0.812 ) < 0.28 ) {
-              // Monumental fitted ashlar stone curb-block mortar joints, wavy inner flame-rim soot char, base-to-floor footing AO, and fire-gated molten-oil inner-channel glow on the two foreground oil-trough curbs (zero when unlit, T83/T113)
+              // Monumental fitted ashlar stone curb-block mortar joints, block-to-block sandstone tone & mineral weathering, organic smoky flame-rim soot staining across the top coping, base-to-floor footing AO, and fire-gated molten-oil inner-channel glow (zero when unlit, T83/T113/T121)
               float _cLit = step( 0.001, lightMapIntensity );
               float _cTx = abs( abs( vBurialWorldPos.x ) - 0.812 );
-              float _cInner = clamp( ( 0.21 - _cTx ) * 7.2, 0.0, 1.0 );
+              float _cInner = clamp( ( 0.22 - _cTx ) * 6.8, 0.0, 1.0 );
               float _cLip = clamp( ( vBurialWorldPos.y + 3.30 ) * 7.0, 0.0, 1.0 );
               float _cDeep = clamp( ( -3.19 - vBurialWorldPos.y ) * 6.5, 0.0, 1.0 );
               float _cEnds = clamp( ( vBurialWorldPos.z + 107.58 ) * 4.0, 0.0, 1.0 ) * clamp( ( -105.42 - vBurialWorldPos.z ) * 4.0, 0.0, 1.0 );
-              float _cJointF = fract( ( vBurialWorldPos.z + 107.56 ) / 0.54 );
-              float _cJoint = clamp( 1.0 - min( _cJointF, 1.0 - _cJointF ) * 26.0, 0.0, 1.0 );
+              float _cCell = ( vBurialWorldPos.z + 107.56 ) / 0.54;
+              float _cJointF = fract( _cCell );
+              float _cJoint = clamp( 1.0 - min( _cJointF, 1.0 - _cJointF ) * 24.0, 0.0, 1.0 );
+              float _cBlockTone = 0.11 * sin( floor( _cCell ) * 4.37 + sign( vBurialWorldPos.x ) * 1.9 );
+              vec2 _cWp = vec2( vBurialWorldPos.z * 3.4 + vBurialWorldPos.x * 2.1, vBurialWorldPos.y * 6.5 );
+              float _cM1 = 0.5 + 0.5 * ( sin( _cWp.x * 2.1 + sin( _cWp.y * 1.8 ) * 1.4 ) * cos( _cWp.y * 2.4 - sin( _cWp.x * 1.7 ) * 1.2 ) );
+              float _cM2 = 0.5 + 0.5 * ( sin( _cWp.x * 7.8 - _cWp.y * 6.2 ) * cos( _cWp.y * 8.1 + _cWp.x * 5.9 ) );
+              float _cWeath = 0.24 * ( 1.0 - ( _cM1 * 0.58 + _cM2 * 0.42 ) );
               float _cFoot = clamp( ( -3.34 - vBurialWorldPos.y ) * 7.2, 0.0, 1.0 );
-              float _cSootW = 0.62 + 0.38 * abs( fract( vBurialWorldPos.z * 1.85 + vBurialWorldPos.x * 2.4 ) * 2.0 - 1.0 );
-              float _cChar = clamp( ( 0.175 - _cTx ) * 9.5, 0.0, 1.0 ) * _cLip * _cEnds * _cSootW;
-              _bAo = min( _bAo, clamp( 1.0 - ( 0.44 * _cJoint + 0.40 * _cFoot * _cFoot + 0.54 * _cChar ), 0.26, 1.0 ) );
-              reflectedLight.indirectDiffuse += ( vec3( 0.30, 0.118, 0.018 ) * _cDeep + vec3( 0.09, 0.042, 0.010 ) * _cLip * ( 1.0 - 0.65 * _cChar ) ) * _cInner * _cEnds * _cLit;
+              float _cSootW = 0.55 + 0.45 * _cM1;
+              float _cChar = clamp( ( 0.225 - _cTx ) * 6.8, 0.0, 1.0 ) * _cLip * _cEnds * _cSootW;
+              float _cOuterEdge = clamp( ( _cTx - 0.225 ) * 18.0, 0.0, 1.0 ) * _cLip * 0.24;
+              _bAo = min( _bAo, clamp( 1.0 - ( 0.50 * _cJoint + 0.44 * _cFoot * _cFoot + 0.64 * _cChar + _cBlockTone + _cWeath + _cOuterEdge ), 0.18, 1.0 ) );
+              reflectedLight.indirectDiffuse += ( vec3( 0.38, 0.145, 0.022 ) * _cDeep + vec3( 0.115, 0.052, 0.012 ) * _cLip * ( 1.0 - 0.72 * _cChar ) * ( 0.72 + 0.28 * _cM1 ) ) * _cInner * _cEnds * ( 1.0 - 0.60 * _cJoint ) * _cLit;
+              reflectedLight.indirectSpecular += vec3( 0.055, 0.024, 0.005 ) * ( _cDeep * 0.85 + _cLip * 0.45 * ( 1.0 - _cChar ) ) * _cInner * _cEnds * _cLit;
             } else if ( vBurialWorldPos.z < -107.26 && vBurialWorldPos.z > -108.14 && abs( vBurialWorldPos.x ) < 1.92 && vBurialWorldPos.y > -3.51 && vBurialWorldPos.y < -2.95 ) {
               // Front dais step risers, treads & nosings: staggered ashlar riser-block joints, per-block tone, riser-foot / tread-crease / under-nosing crevice AO, and fire-gated warm amber firelight catch along nosing lips, treads & lower risers (zero when unlit, T87/T105/T110)
               float _rFoot1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 11.0 ) * clamp( ( -3.37 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 );
