@@ -1968,26 +1968,26 @@ function createRampDepthHaze(): {
             aisleRecess * 1.15,
         ),
       );
-      // Warm dusty sandstone-taupe mist at floor level fading smoothly into muted charcoal-umber beneath the far lintel (S03)
+      // Warm dusty sandstone-taupe mist at floor level fading smoothly into deep velvety charcoal-umber shadow beneath the far lintel (S03)
       const upperHaze = Math.max(0, Math.min(1, (v - 0.36) / 0.42)) * (1.0 - Math.abs(dx) * 0.35);
-      const r = 34 + 104 * veilTone + 22 * upperHaze;
-      const g = 28 + 82 * veilTone + 18 * upperHaze;
-      const b = 23 + 60 * veilTone + 16 * upperHaze;
-      // Rich atmospheric tomb-depth veil so the Hall of Pillars recedes smoothly beyond the carved doorway threshold without bright specks
+      const r = 18 + 108 * veilTone + 8 * upperHaze;
+      const g = 13 + 84 * veilTone + 6 * upperHaze;
+      const b = 10 + 58 * veilTone + 5 * upperHaze;
+      // Rich atmospheric tomb-depth veil so the Hall of Pillars recedes smoothly into deep shadowed mystery without distracting bright streaks
       const midWindow = Math.exp(-Math.pow((v - 0.46) / 0.30, 2)) * (1.0 - Math.abs(dx) * 0.48);
       const alpha =
         horiz *
         Math.max(
-          0.48,
+          0.54,
           Math.min(
-            0.92,
-            0.66 +
-              0.20 * floorMist +
+            0.97,
+            0.74 +
+              0.18 * floorMist +
               0.10 * dustCloud +
-              0.20 * upperDark +
-              0.14 * (jambShadow + lintelShadow) +
+              0.22 * upperDark +
+              0.16 * (jambShadow + lintelShadow) +
               0.12 * colShadow -
-              0.12 * midWindow,
+              0.06 * midWindow,
           ),
         );
 
@@ -2046,8 +2046,8 @@ function createRampDepthHaze(): {
     tintTop: number;
     tintBot: number;
   }> = [
-    { z: -28.65, opacityTop: 0.56, opacityBot: 0.32, tintTop: 0x94a4b4, tintBot: 0xaea08e },
-    { z: -28.08, opacityTop: 0.54, opacityBot: 0.62, tintTop: 0xa0988e, tintBot: 0xc8a47c },
+    { z: -28.65, opacityTop: 0.74, opacityBot: 0.44, tintTop: 0x483e36, tintBot: 0x9c866e },
+    { z: -28.08, opacityTop: 0.68, opacityBot: 0.64, tintTop: 0x5c4c3e, tintBot: 0xc0986e },
     { z: -20.4, opacityTop: 0.32, opacityBot: 0.42, tintTop: 0xd8b588, tintBot: 0xdcb98c },
   ];
 
