@@ -3247,19 +3247,20 @@ export function buildMapTableAndPropsGeometry(
   // Lit brass-and-glass oil lamp at exact world coordinates CAMP_OIL_LAMP
   const [lx, ly, lz] = CAMP_OIL_LAMP.centre;
   const lampBaseY = ly - CAMP_OIL_LAMP.size[1] * 0.5; // -0.45 (tabletop surface)
-  // Burnished brass shading: antique-bronze tarnish & tabletop contact AO at foot/waist, flame-lit golden crown at collar
+  // Burnished antique-brass shading: deep oil-bronze tabletop contact AO at foot/waist, flame-lit golden crown at collar
   const shadeLampBrass = (geo: THREE.BufferGeometry, yOffset: number, yScale = 1): THREE.BufferGeometry => {
     const pos = geo.attributes.position as THREE.BufferAttribute;
     const cols = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) {
       const h = yOffset + pos.getY(i) * yScale; // 0.0 at tabletop .. 0.122 at gallery rim
-      const footAo = 0.46 + 0.54 * smoothstep(0.0, 0.024, h);
-      const waistTarnish = 1.0 - Math.exp(-Math.pow((h - 0.026) / 0.015, 2)) * 0.34;
-      const flameGlow = smoothstep(0.055, 0.120, h) * 0.38;
+      const footAo = 0.26 + 0.74 * smoothstep(0.0, 0.026, h);
+      const waistTarnish = 1.0 - Math.exp(-Math.pow((h - 0.028) / 0.016, 2)) * 0.48;
+      const shoulderSheen = Math.exp(-Math.pow((h - 0.074) / 0.022, 2)) * 0.26;
+      const flameGlow = smoothstep(0.060, 0.120, h) * 0.52;
       const v = footAo * waistTarnish;
-      cols[i * 3] = Math.min(1.42, v * 0.96 + flameGlow * 1.15);
-      cols[i * 3 + 1] = Math.min(1.30, v * 0.88 + flameGlow * 0.96);
-      cols[i * 3 + 2] = Math.min(1.06, v * 0.72 + flameGlow * 0.58);
+      cols[i * 3] = Math.min(1.48, v * 0.88 + shoulderSheen * 1.08 + flameGlow * 1.24);
+      cols[i * 3 + 1] = Math.min(1.34, v * 0.76 + shoulderSheen * 0.90 + flameGlow * 0.98);
+      cols[i * 3 + 2] = Math.min(1.04, v * 0.54 + shoulderSheen * 0.52 + flameGlow * 0.50);
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     return geo;
@@ -3283,11 +3284,11 @@ export function buildMapTableAndPropsGeometry(
     matrix: makeTransform(lx, lampBaseY + 0.116, lz),
   });
   brassParts.push({
-    geometry: new THREE.CylinderGeometry(0.008, 0.008, 0.026, 6),
+    geometry: shadeLampBrass(new THREE.CylinderGeometry(0.008, 0.008, 0.026, 6), 0.105),
     matrix: makeTransform(lx - 0.042, lampBaseY + 0.105, lz, 0, 0, Math.PI / 2),
   });
   brassParts.push({
-    geometry: new THREE.TorusGeometry(0.022, 0.004, 5, 10),
+    geometry: shadeLampBrass(new THREE.TorusGeometry(0.022, 0.004, 5, 10), 0.062),
     matrix: makeTransform(lx + 0.062, lampBaseY + 0.062, lz),
   });
 
