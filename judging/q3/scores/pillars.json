@@ -1,30 +1,32 @@
 {
   "unit": "pillars",
   "branch": "quality3/pillars",
-  "commit": "f9493b8d542400350f6e127b215a6af620c48ffa",
-  "rejudge_number": 136,
-  "judged_at_mt": "2026-12-11 11:21 PM MST",
+  "commit": "d4f97fed75ccc979ca879d830646147d16a87857",
+  "rejudge_number": 146,
+  "judged_at_mt": "2026-12-12 02:48 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "76006aeffeef4c51c88a2b8b96936853d2827e54",
+  "previous_commit": "f9493b8d",
   "frametime_5leg_vs_242c116b": {
     "pillars.s04": {
-      "legs_ms": { "A1": 1128.5, "B1": 1147.1, "A2": 1138.7, "B2": 1139.4, "A3": 1130.8 },
-      "base_median_ms": 1130.8,
-      "base_spread_ms": 10.2,
-      "base_spread_pct": 0.90,
-      "new_median_ms": 1143.25,
-      "delta_pct": 1.10,
-      "drawCalls": 93,
-      "triangles": 112476
+      "legs_ms": { "A1": 1773.4, "B1": 1751.6, "A2": 1766.2, "B2": 1762.5, "A3": 1769.5 },
+      "base_median_ms": 1769.5,
+      "base_spread_ms": 7.2,
+      "base_spread_pct": 0.41,
+      "new_mean_ms": 1757.05,
+      "delta_pct": -0.70,
+      "drawCalls": 94,
+      "triangles": 112908,
+      "baseDrawCalls": 96,
+      "baseTriangles": 120858
     }
   },
-  "full_suite": "103/104 files, 686/687 tests PASS (known 1-px still-fresh.test.mjs flake on gallery.look excluded)",
-  "sheet": "judging/q3/sheets/pillars-f9493b8d-sheet.jpg",
+  "full_suite": "104/104 files, 687/687 tests PASS (npx vitest run --maxWorkers=2)",
+  "sheet": "judging/q3/sheets/pillars-d4f97fed-sheet.jpg",
   "top_three_gaps": [
-    "Mirror face brightness (T57): in 01-refcam-rough, 02-player-walk-rough, and 05-refcam-film, the bronze mirror discs read very dark mahogany/near-black compared to the warm reflective polished-bronze glow at 76006aef; lifting their polished-bronze specular/albedo response while keeping the inner bezel tarnish ring will bring back the golden mirror catchlight.",
-    "Far-door solar seal contrast in mid/wide views (01/02/05): subtly lifting the raised-ring gold specular catchlight against the dark recessed starburst rays will make the sculpted emblem pop even more clearly down the full aisle.",
-    "Return-view doorway lintel and ramp transition (04-player-back-rough, center): adding a faint warm graze along the inner threshold sill where the hall flagstones meet the rising entry ramp will smooth the seam between the two rooms."
+    "In 01-refcam-rough and 05-refcam-film (upper ceiling coffers), the recessed ceiling panels around the glowing oculus read slightly bright uniform beige; subtle soot/shadow chiaroscuro deepening toward the outer beam pockets will make the sunlit oculus shaft pop with even more drama.",
+    "In 02-player-fwd-rough (center aisle flagstones), the small scattered floor rubble stones sit with slightly light contact bases; a whisper of ochre dust drift and tighter floor-contact AO around each stone will seat them seamlessly into the swept sand.",
+    "In 04-player-back-rough (side walls above the fire troughs), the dressed ashlar courses directly above the roaring trough flames read clean uniform tan; faint rising vertical soot plumes and warm scorch gradients above the fire line will heighten lived-in antiquity."
   ]
 }
