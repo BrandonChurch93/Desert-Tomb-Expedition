@@ -465,7 +465,7 @@ export function createClayJarTextures(
     }
 
     // Subtle tight foot contact shadow, kiln-fire soot mottling, fine clay pores & crisp hairline crazing (SR2 05)
-    const grimeFactor = 1 - footGrime * (isR7 ? 0.24 : 0.26);
+    const grimeFactor = 1 - footGrime * (isR7 ? 0.38 : 0.26);
     const sootFactor = isR7 ? 1 - smoothstep(0.54, 0.84, kilnPatch) * 0.28 : 1;
     const crackFactor = 1 - crack * (isR7 ? 0.56 : 0.36);
     const pitFactor = 1 - microPit * 0.14;

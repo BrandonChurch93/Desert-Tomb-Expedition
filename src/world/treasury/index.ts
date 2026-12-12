@@ -456,22 +456,32 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 outgoingLight = mix(outgoingLight, vec3(luma, luma * 0.95, luma * 0.89), (1.0 - onOuterWall) * 0.38);
                 if (vTMasks.w > -0.1 && vTMasks.w < 0.005) {
                   float _fAO = 0.0;
+                  float _jarSand = 0.0;
                   if (vTExtra.z > 8.35 && vTExtra.z < 11.25) {
                     vec2 _d1 = max(abs(vTExtra.zw - vec2(9.51, -39.74)) - vec2(0.25, 0.95), 0.0);
                     vec2 _d2 = max(abs(vTExtra.zw - vec2(10.65, -41.35)) - vec2(0.25, 0.43), 0.0);
                     vec2 _d3 = max(abs(vTExtra.zw - vec2(8.83, -41.92)) - vec2(0.28, 0.13), 0.0);
                     vec2 _d4 = max(abs(vTExtra.zw - vec2(9.72, -41.80)) - vec2(0.22, 0.15), 0.0);
                     _fAO = max(max(1.0 - clamp(dot(_d1, _d1) * 38.0, 0.0, 1.0), 1.0 - clamp(dot(_d2, _d2) * 38.0, 0.0, 1.0)), max(1.0 - clamp(dot(_d3, _d3) * 22.0, 0.0, 1.0), 1.0 - clamp(dot(_d4, _d4) * 22.0, 0.0, 1.0)));
+                    if (vTExtra.w > -39.05 && vTExtra.z < 10.45) {
+                      vec2 _j1 = vTExtra.zw - vec2(8.894, -38.575);
+                      vec2 _j2 = vTExtra.zw - vec2(9.394, -38.025);
+                      vec2 _j3 = vTExtra.zw - vec2(9.994, -37.875);
+                      float _jr = min(dot(_j1, _j1), min(dot(_j2, _j2), dot(_j3, _j3)));
+                      float _jAO = 1.0 - clamp((_jr - 0.022) * 18.0, 0.0, 1.0);
+                      _fAO = max(_fAO, _jAO * 1.18);
+                      _jarSand = clamp((_jr - 0.024) * 22.0, 0.0, 1.0) * (1.0 - clamp((_jr - 0.055) * 7.5, 0.0, 1.0));
+                    }
                   }
                   // Organic windblown pale-ochre dust drifts & subtle raking bevel along existing GLB flagstone seams (SR2 05)
                   float _flPat = abs(fract(vTExtra.z * 0.43 + vTExtra.w * 0.31) * 2.0 - 1.0) * abs(fract(vTExtra.z * 0.67 - vTExtra.w * 0.53 + 0.25) * 2.0 - 1.0);
                   vec3 _ochreFloor = mix(outgoingLight, vec3(luma * 1.06, luma * 0.96, luma * 0.81), 0.34);
                   ${tier === 'rough'
                     ? `float _flDrift = clamp((_flPat - 0.22) * 1.78, 0.0, 1.0) * (1.0 - 0.70 * _fAO);
-                  outgoingLight = (_ochreFloor + vec3(0.028, 0.022, 0.014) * _flDrift) * (1.0 - 0.52 * _fAO);`
+                  outgoingLight = (_ochreFloor + vec3(0.028, 0.022, 0.014) * _flDrift + vec3(0.036, 0.028, 0.017) * _jarSand * (0.65 + 0.55 * _flPat)) * (1.0 - 0.52 * _fAO);`
                     : `float _flDrift = smoothstep(0.22, 0.78, _flPat) * (1.0 - 0.70 * _fAO);
                   float _flBevel = clamp((-dFdx(luma) * 1.4 - dFdy(luma) * 1.1) * 5.0, -0.18, 0.24);
-                  outgoingLight = (_ochreFloor * (1.0 + _flBevel) + vec3(0.028, 0.022, 0.014) * _flDrift) * (1.0 - 0.52 * _fAO);`}
+                  outgoingLight = (_ochreFloor * (1.0 + _flBevel) + vec3(0.028, 0.022, 0.014) * _flDrift + vec3(0.036, 0.028, 0.017) * _jarSand * (0.65 + 0.55 * _flPat)) * (1.0 - 0.52 * _fAO);`}
                 }
                 // Ceiling beam/timber grain variation, joint grooves, and doorway-cornice soot (guarded: 0 cost off ceiling)
                 if (vTMasks.w < -0.5) {
