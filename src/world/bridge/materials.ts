@@ -617,21 +617,27 @@ float bDeckNoise(vec2 p) {
             max(1.0 - smoothstep(0.0, 0.075, abs(wp.y + 0.475)), 1.0 - smoothstep(0.0, 0.085, abs(wp.y - 0.575)))
           );
           // Raised burnished antique-gold fillet divider rings just inside the recessed collar/dado borders (matching SR3 06)
-          float fLowerBot = 1.0 - smoothstep(0.0, 0.036, abs(wp.y + 2.955));
-          float fLowerTop = 1.0 - smoothstep(0.0, 0.036, abs(wp.y + 1.945));
-          float fUpperBot = 1.0 - smoothstep(0.0, 0.036, abs(wp.y + 0.405));
-          float fUpperTop = 1.0 - smoothstep(0.0, 0.038, abs(wp.y - 0.500));
+          float fLowerBot = 1.0 - smoothstep(0.0, 0.038, abs(wp.y + 2.955));
+          float fLowerTop = 1.0 - smoothstep(0.0, 0.038, abs(wp.y + 1.945));
+          float fUpperBot = 1.0 - smoothstep(0.0, 0.038, abs(wp.y + 0.405));
+          float fUpperTop = 1.0 - smoothstep(0.0, 0.040, abs(wp.y - 0.500));
           bPillarGoldFillet = max(max(fLowerBot, fLowerTop), max(fUpperBot, fUpperTop));
-          // Upper ceiling-shadow falloff on the flared lotus bell collar (y > 0.48)
-          float upperShade = smoothstep(0.45, 1.12, wp.y);
-          // Rich jewel-toned Egyptian mineral pigments (cobalt, carnelian, emerald) with subtle base dust & flaking wear
+          // Subtle carved horizontal register bead-grooves separating star/chevron/lotus sub-bands (matching SR3 06)
+          float regGroove = max(
+            max(1.0 - smoothstep(0.0, 0.022, abs(wp.y + 2.66)), 1.0 - smoothstep(0.0, 0.022, abs(wp.y + 2.24))),
+            max(1.0 - smoothstep(0.0, 0.022, abs(wp.y + 0.14)), 1.0 - smoothstep(0.0, 0.022, abs(wp.y - 0.24)))
+          );
+          // Upper ceiling-shadow falloff & smoky plaster patina on the flared lotus bell collar (y > 0.42)
+          float upperShade = smoothstep(0.38, 1.08, wp.y);
+          // Rich jewel-toned Egyptian mineral pigments (cobalt, carnelian, emerald) with subtle fresco chalk wear & flaking
           float pigmentWear = 0.5 + 0.5 * sin(wp.y * 23.0 + wp.x * 17.5) * cos(wp.y * 11.3 - wp.z * 19.0);
-          float dustVeil = (1.0 - smoothstep(-3.05, -2.62, wp.y)) * 0.14 + pigmentWear * 0.04;
+          float frescoCraze = 0.5 + 0.5 * sin(wp.x * 38.0 + wp.z * 31.0 + wp.y * 7.5);
+          float dustVeil = (1.0 - smoothstep(-3.05, -2.58, wp.y)) * 0.15 + pigmentWear * 0.045 + smoothstep(0.84, 0.99, frescoCraze) * 0.035;
           float pLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-          diffuseColor.rgb = mix(vec3(pLuma), diffuseColor.rgb, 1.24);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.54, 0.41, 0.24), dustVeil);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.66, 0.24), bPillarGoldFillet * 0.82);
-          diffuseColor.rgb *= (1.0 - bPillarCylShadow * 0.62) * (1.0 - bPillarSeamAO * 0.46 * (1.0 - bPillarGoldFillet * 0.85)) * (1.0 - upperShade * 0.34);
+          diffuseColor.rgb = mix(vec3(pLuma), diffuseColor.rgb, 1.32);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.43, 0.26), dustVeil);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.90, 0.70, 0.26), bPillarGoldFillet * 0.86);
+          diffuseColor.rgb *= (1.0 - bPillarCylShadow * 0.66) * (1.0 - bPillarSeamAO * 0.48 * (1.0 - bPillarGoldFillet * 0.85)) * (1.0 - regGroove * 0.34) * (1.0 - upperShade * 0.42);
         }`,
       )
       .replace(
@@ -673,13 +679,13 @@ float bDeckNoise(vec2 p) {
           float upperRimMask = (1.0 - smoothstep(-0.48, 0.15, wp.y)) * smoothstep(-0.60, -0.45, wp.y);
           float fireBounce = (1.0 - smoothstep(0.35, 2.05, fireDist)) * (0.35 + 0.65 * fireFacing) * lowerDadoMask;
           float upperBounce = (0.30 + 0.70 * fireFacing) * upperRimMask * 0.28;
-          totalEmissiveRadiance += vec3(0.28, 0.135, 0.030) * (fireBounce + upperBounce) * (0.45 + 0.55 * diffuseColor.rgb);
-          totalEmissiveRadiance += vec3(0.18, 0.115, 0.028) * bPillarGoldFillet * (0.45 + 0.55 * innerPortalRim + 0.35 * fireFacing) * (1.0 - bPillarCylShadow * 0.65);
-          totalEmissiveRadiance += vec3(0.10, 0.068, 0.022) * innerPortalRim * (0.35 + 0.65 * diffuseColor.rgb) * (1.0 - bPillarSeamAO * 0.7);
+          totalEmissiveRadiance += vec3(0.32, 0.155, 0.034) * (fireBounce + upperBounce) * (0.45 + 0.55 * diffuseColor.rgb);
+          totalEmissiveRadiance += vec3(0.22, 0.145, 0.034) * bPillarGoldFillet * (0.45 + 0.55 * innerPortalRim + 0.35 * fireFacing) * (1.0 - bPillarCylShadow * 0.65);
+          totalEmissiveRadiance += vec3(0.11, 0.072, 0.024) * innerPortalRim * (0.35 + 0.65 * diffuseColor.rgb) * (1.0 - bPillarSeamAO * 0.7);
         }`,
       );
   };
-  paintedPillar.customProgramCacheKey = () => 'bridge_painted_pillar_v3';
+  paintedPillar.customProgramCacheKey = () => 'bridge_painted_pillar_v4';
 
   const oilGutterStone = new THREE.MeshStandardMaterial({
     name: 'bridge_oil_gutter_stone',
