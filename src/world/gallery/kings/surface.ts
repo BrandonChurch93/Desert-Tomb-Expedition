@@ -149,7 +149,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 52: lift crushed Bay 4 reverse-view shadows on King 5 (face, beaded collar, rosette robe)
   // while keeping torch-facing rim below the knee ceiling and preserving luminous turquoise enamel
   // quality3 trial 60: deepen metallic contrast & pull flat matte orange-yellow plastic look to burnished antique gold
-  right_4: { exposure: 0.36, enamelSaturation: 1.42, enamelGain: 0.96, enamelRoughnessCap: 0.38, contrast: 1.48, blueLift: 0.7, saturation: 1.22, metalTint: [1.05, 0.97, 0.86] },
+  // quality3 trial 75: pull torch-facing arm, cylindrical crown, and upper rosette robe deeper into sculpted hammered antique gold while keeping turquoise collar & crown band luminous
+  right_4: { exposure: 0.31, enamelSaturation: 1.44, enamelGain: 1.02, enamelRoughnessCap: 0.38, contrast: 1.62, blueLift: 0.72, saturation: 1.18, metalTint: [1.04, 0.97, 0.88] },
   // quality3 trial 18: far-bay King 5 (left_6, unlit bay 6) sits in shadow without bay-4's 4 lit torches;
   // lift its indirect dark-gold reflection (still zero emissive, zero new lights) so crown, face, collar, and wrap read as dark burnished gold in shadow.
   left_6: { exposure: 1.15, enamelSaturation: 1.35, enamelGain: 0.88, enamelRoughnessCap: 0.38, contrast: 0.86, blueLift: 0.7, saturation: 1.15, metalTint: [0.84, 1.08, 1.3] },
