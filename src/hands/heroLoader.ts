@@ -565,17 +565,22 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         const thetaW = Math.atan2(z, x);
         const fluteGrain = 0.5 + 0.5 * Math.sin(thetaW * 16.0 + 0.55 * Math.sin(y * 62.0 + thetaW * 2.0));
         const fineFiber = 0.5 + 0.5 * Math.cos(thetaW * 38.0 - y * 95.0);
-        const grainShade = 0.86 + 0.24 * fluteGrain * (0.76 + 0.24 * fineFiber);
-        // Warm aged-walnut wood tone (slight warm lift on ridges, deeper umber in carved flute valleys)
+        // Trial 115: hand-hewn gouge-flute ridge catchlights, soot/oil-darkened flute valleys, & subtle adze scallops
+        const fluteCrest = Math.pow(fluteGrain, 1.55);
+        const fluteValley = Math.pow(1.0 - fluteGrain, 1.85);
+        const adzeScallop = 0.94 + 0.06 * Math.sin(y * 155.0 + thetaW * 7.0) * Math.cos(y * 85.0 - thetaW * 5.0);
+        const grainShade =
+          (0.84 + 0.30 * fluteCrest * (0.74 + 0.26 * fineFiber) - 0.16 * fluteValley) * adzeScallop;
+        // Warm aged-walnut wood tone (warm heartwood lift on flute crests, deeper soot-umber in carved flute valleys)
         // Q3 Trial 104: subtle heat-scorched pitch-drip patina & hand-fitted chisel ring wear right under the brass collar neck
         const neckScorch =
           smoothstep01((y - 0.096) / 0.022) *
           (0.62 + 0.38 * Math.sin(thetaW * 5.0 + y * 48.0));
         const chiselRing = Math.exp(-Math.pow((y - 0.109) / 0.0038, 2)) * (0.70 + 0.30 * fluteGrain);
         const woodShade = grainShade * (1.0 - 0.16 * neckScorch) * (1.0 - 0.14 * chiselRing);
-        const wr = woodShade * (1.06 + 0.05 * fluteGrain);
-        const wg = woodShade * (1.00 + 0.02 * fluteGrain - 0.03 * neckScorch);
-        const wb = woodShade * (0.87 - 0.04 * (1.0 - fluteGrain) - 0.05 * neckScorch);
+        const wr = woodShade * (1.07 + 0.08 * fluteCrest - 0.05 * fluteValley);
+        const wg = woodShade * (1.00 + 0.04 * fluteCrest - 0.08 * fluteValley - 0.03 * neckScorch);
+        const wb = woodShade * (0.86 - 0.10 * fluteValley - 0.05 * neckScorch);
         cr = cr * (1 - woodShaftBand) + wr * woodShaftBand;
         cg = cg * (1 - woodShaftBand) + wg * woodShaftBand;
         cb = cb * (1 - woodShaftBand) + wb * woodShaftBand;
