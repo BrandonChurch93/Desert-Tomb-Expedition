@@ -210,8 +210,8 @@ export const RAMP_DAY_SHAFT = {
   source: [1.82, 3.38, -5.65] as readonly [number, number, number],
   target: [-0.05, -0.96, -7.85] as readonly [number, number, number],
   sheets: 3,
-  opacity: 0.235,
-  color: 0xffe6b6,
+  opacity: 0.195,
+  color: 0xffdc9e,
 } as const;
 
 /** How bright a shaft's sheet is at (u across, v along, both 0..1): organic crepuscular ray bands with longitudinal dusty-air turbulence, gone at both ends. */
@@ -239,7 +239,7 @@ export function rampShaftProfile(u: number, v: number): number {
     0.11 * Math.sin(vc * 11.2 + uc * 7.5 + 0.4) +
     0.07 * Math.cos(vc * 18.7 - uc * 13.4 + 1.3) +
     0.05 * Math.sin(vc * 29.5 + uc * 21.0 - 0.8);
-  const baseBloom = 0.16 + 0.14 * topSoft2;
+  const baseBloom = 0.07 + 0.08 * topSoft2;
   const rays = Math.min(1.0, (baseBloom + (1.0 - baseBloom) * Math.min(1.0, bands)) * turb);
   const topIntensity = 1.0 - 0.38 * vc ** 0.85;
   const rise = Math.max(0, Math.min(1, vc / 0.19));
