@@ -419,9 +419,9 @@ function buildForegroundFlagstonesGeometry(): THREE.BufferGeometry {
             ? rimEdge * Math.max(0, Math.min(1, (n.y + 0.35) / 1.10))
             : 0;
         const sandGrain = 0.84 + 0.16 * Math.sin(v.x * 18.7 + v.z * 16.3 + i * 2.1);
-        const bevelWeight = i === 0 ? 0.46 : i === 2 ? 0.42 : 0.18;
+        const bevelWeight = i === 0 ? 0.46 : i === 2 ? 0.42 : i === 1 ? 0.40 : 0.18;
         const bevelDust = topBevelMask * bevelWeight * sandGrain;
-        const underFloor = i === 0 ? 0.62 : i === 2 ? 0.60 : 0.54;
+        const underFloor = i === 0 ? 0.62 : i === 1 || i === 2 ? 0.60 : 0.54;
         const underAo = localY < -0.15 ? underFloor : 0.68 + 0.36 * upMask * (0.45 + 0.55 * height01);
         // Fine golden sand-dust accumulation banking along the slab edges where they meet the sandy floor (Re-Judge 148 Gap 3)
         const sandBank = Math.min(
