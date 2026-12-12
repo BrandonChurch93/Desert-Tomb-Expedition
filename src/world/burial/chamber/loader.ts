@@ -266,6 +266,11 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _gSouth = 1.0 + 0.85 * clamp( ( vBurialWorldPos.z + 106.0 ) * 2.0, 0.0, 1.0 );
               reflectedLight.indirectSpecular += vec3( 0.088, 0.078, 0.042 ) * _gSouth * material.specularColor
                 * ( 0.24 + 0.76 * _gH ) * ( 1.0 - _gCorner * 0.92 ) * _gLit;
+            } else if ( vBurialWorldPos.y > -2.22 && abs( vBurialWorldPos.x ) < 0.82 && vBurialWorldPos.z < -108.75 && vBurialWorldPos.z > -111.75 ) {
+              // Subtle warm firelight catch on the closed sarcophagus lid's inlaid gold top plaque & channels (zero when unlit)
+              float _lLit = step( 0.001, lightMapIntensity );
+              float _lSouth = 0.55 + 0.45 * clamp( ( vBurialWorldPos.z + 111.65 ) * 0.36, 0.0, 1.0 );
+              reflectedLight.indirectSpecular += vec3( 0.46, 0.29, 0.095 ) * material.specularColor * _lSouth * _lLit;
             }`
           : '';
         const brazierRimGlow = isBronze
