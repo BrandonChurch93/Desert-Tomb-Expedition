@@ -713,7 +713,7 @@ function createRampEntranceDaylightPortal(): {
     name: 'ramp_entrance_daylight_halo_mat',
     uniforms: {
       uMap: { value: haloTex },
-      uColor: { value: new THREE.Color(0xffd288) },
+      uColor: { value: new THREE.Color(0xffbe68) },
       uOpacity: { value: 0.26 },
     },
     vertexShader: `
@@ -745,9 +745,9 @@ function createRampEntranceDaylightPortal(): {
         float upperCornerGlow = exp(-dot(cUL, cUL)) + exp(-dot(cUR, cUR));
         float lowerCornerGlow = exp(-dot(cLL, cLL)) + exp(-dot(cLR, cLR));
         float lintelBar = exp(-pow((vUv.y - 0.75) * 4.6, 2.0)) * smoothstep(0.08, 0.26, vUv.x) * (1.0 - smoothstep(0.74, 0.92, vUv.x));
-        float lintelBloom = (0.52 * upperCornerGlow + 0.32 * lowerCornerGlow + 0.42 * lintelBar) * (uOpacity / 0.26) * (1.0 - 0.92 * farFade);
-        float outAlpha = min(1.0, a + lintelBloom * 0.56);
-        vec3 col = mix(tex.rgb * uColor, vec3(1.0, 0.88, 0.64), clamp((lintelBloom * 0.56) / max(outAlpha, 0.0001), 0.0, 1.0));
+        float lintelBloom = (0.48 * upperCornerGlow + 0.28 * lowerCornerGlow + 0.36 * lintelBar) * (uOpacity / 0.26) * (1.0 - 0.92 * farFade);
+        float outAlpha = min(1.0, a + lintelBloom * 0.38);
+        vec3 col = mix(tex.rgb * uColor, vec3(1.0, 0.78, 0.44), clamp((lintelBloom * 0.38) / max(outAlpha, 0.0001), 0.0, 1.0));
         gl_FragColor = vec4(col, outAlpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -2514,18 +2514,18 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
   // 2-tier lintel architrave, and worn 3-block threshold sill at z = -0.16..-0.80 (visible in reverse view
   // ramp-back-rough, framing the bright exterior daylight portal; merged into ramp_ceiling_corbels_merged, 0 added draw calls).
   {
-    const ejR = 0.46;
-    const ejG = 0.31;
-    const ejB = 0.17;
+    const ejR = 0.58;
+    const ejG = 0.39;
+    const ejB = 0.20;
     for (const side of [-1, 1] as const) {
       // Solid deep-umber mortar core behind coursed outer pilaster (|x| = 1.90..2.25, y = -0.06..+3.72, z = -0.50)
-      addLitBox(side * 2.075, 1.83, -0.50, 0.34, 3.74, 0.52, ejR * 0.42, ejG * 0.34, ejB * 0.25, 0.68);
-      // 4 stacked carved backlit warm sandstone ashlar courses on the outer pilaster jamb
+      addLitBox(side * 2.075, 1.83, -0.50, 0.34, 3.74, 0.52, ejR * 0.26, ejG * 0.20, ejB * 0.14, 0.62);
+      // 4 stacked carved backlit warm sandstone ashlar courses on the outer pilaster jamb with crisp mortar seams
       const courses: Array<readonly [number, number, number]> = [
-        [0.64, 0.82, 0.94],
-        [1.49, 0.82, 0.84],
-        [2.34, 0.82, 0.96],
-        [3.13, 0.70, 0.86],
+        [0.64, 0.78, 0.94],
+        [1.49, 0.78, 0.82],
+        [2.34, 0.78, 0.98],
+        [3.13, 0.66, 0.86],
       ];
       for (const [cy, ch, tone] of courses) {
         addLitBox(
@@ -2536,29 +2536,29 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
           ch,
           0.565,
           ejR * tone,
-          ejG * tone,
-          ejB * tone,
-          0.86,
+          ejG * tone * 0.96,
+          ejB * tone * 0.90,
+          0.88,
         );
       }
       // Inner recessed sunlit sandstone reveal jamb step (|x| = 1.76..1.92, y = -0.04..+3.60, z = -0.34) catching warm golden desert bounce
-      addLitBox(side * 1.84, 1.78, -0.34, 0.16, 3.64, 0.38, ejR * 1.38, ejG * 1.30, ejB * 1.15, 0.94);
+      addLitBox(side * 1.84, 1.78, -0.34, 0.16, 3.64, 0.38, ejR * 1.30, ejG * 1.18, ejB * 0.96, 0.94);
       // Carved jamb base plinth grounding each pilaster into the drifted sand & threshold
-      addLitBox(side * 1.98, 0.14, -0.54, 0.54, 0.38, 0.66, ejR * 0.96, ejG * 0.92, ejB * 0.84, 0.90);
+      addLitBox(side * 1.98, 0.14, -0.54, 0.54, 0.38, 0.66, ejR * 0.96, ejG * 0.90, ejB * 0.78, 0.90);
       // Stepped backlit sandstone corbel capital supporting the entrance lintel ends
-      addLitBox(side * 1.97, 3.58, -0.56, 0.56, 0.28, 0.64, ejR * 0.92, ejG * 0.88, ejB * 0.80, 0.88);
+      addLitBox(side * 1.97, 3.58, -0.56, 0.56, 0.28, 0.64, ejR * 0.92, ejG * 0.86, ejB * 0.74, 0.88);
     }
     // Lower recessed 3-block carved sandstone lintel beam framing the top of the sunlit desert opening
-    // (solid continuous mortar core behind + 3 flush dressed blocks with warm backlit sandstone hue, zero sky leaks)
-    addLitBox(0.0, 3.685, -0.35, 3.88, 0.19, 0.40, ejR * 0.42, ejG * 0.34, ejB * 0.25, 0.66);
-    addLitBox(-1.285, 3.68, -0.40, 1.275, 0.20, 0.44, ejR * 1.02, ejG * 0.96, ejB * 0.86, 0.90);
-    addLitBox(0.0, 3.68, -0.40, 1.265, 0.20, 0.44, ejR * 0.94, ejG * 0.88, ejB * 0.78, 0.86);
-    addLitBox(1.285, 3.68, -0.40, 1.275, 0.20, 0.44, ejR * 1.02, ejG * 0.96, ejB * 0.86, 0.90);
+    // (solid continuous dark mortar core behind + 3 dressed blocks with crisp vertical mortar seams)
+    addLitBox(0.0, 3.685, -0.35, 3.88, 0.19, 0.40, ejR * 0.24, ejG * 0.18, ejB * 0.12, 0.60);
+    addLitBox(-1.29, 3.68, -0.40, 1.24, 0.20, 0.44, ejR * 1.02, ejG * 0.94, ejB * 0.80, 0.90);
+    addLitBox(0.0, 3.68, -0.40, 1.24, 0.20, 0.44, ejR * 0.92, ejG * 0.84, ejB * 0.72, 0.86);
+    addLitBox(1.29, 3.68, -0.40, 1.24, 0.20, 0.44, ejR * 1.02, ejG * 0.94, ejB * 0.80, 0.90);
     // Upper projecting 3-block cornice architrave with warm sandstone bevel & crisp mortar joints
-    addLitBox(0.0, 3.89, -0.57, 4.48, 0.23, 0.50, ejR * 0.40, ejG * 0.32, ejB * 0.24, 0.64);
-    addLitBox(-1.50, 3.89, -0.61, 1.485, 0.24, 0.54, ejR * 0.86, ejG * 0.80, ejB * 0.72, 0.82);
-    addLitBox(0.0, 3.89, -0.61, 1.485, 0.24, 0.54, ejR * 0.78, ejG * 0.72, ejB * 0.64, 0.78);
-    addLitBox(1.50, 3.89, -0.61, 1.485, 0.24, 0.54, ejR * 0.86, ejG * 0.80, ejB * 0.72, 0.82);
+    addLitBox(0.0, 3.89, -0.57, 4.48, 0.23, 0.50, ejR * 0.22, ejG * 0.16, ejB * 0.11, 0.58);
+    addLitBox(-1.51, 3.89, -0.61, 1.44, 0.24, 0.54, ejR * 0.88, ejG * 0.80, ejB * 0.68, 0.84);
+    addLitBox(0.0, 3.89, -0.61, 1.44, 0.24, 0.54, ejR * 0.78, ejG * 0.70, ejB * 0.58, 0.80);
+    addLitBox(1.51, 3.89, -0.61, 1.44, 0.24, 0.54, ejR * 0.88, ejG * 0.80, ejB * 0.68, 0.84);
     // Worn 3-block sunlit carved stone entrance threshold sill bridging exterior desert sand and tomb flagstones
     addLitBox(-1.26, -0.036, -0.44, 1.24, 0.056, 0.64, 0.90, 0.67, 0.40, 2.20);
     addLitBox(0.0, -0.038, -0.44, 1.22, 0.050, 0.64, 0.96, 0.71, 0.43, 2.30);
