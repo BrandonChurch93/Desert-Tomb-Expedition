@@ -1309,7 +1309,7 @@ export function buildCanyonCliffsGeometry(
     { x: 34.0, z: 178.0, rx: 16.5, rz: 8.0, h: 15.6, yaw: -0.16, capScale: 0.60 },
   ];
   for (const m of distantMesaSpecs) {
-    const mesa = new THREE.CylinderGeometry(1, 1, m.h, 12, 4, false);
+    const mesa = new THREE.CylinderGeometry(1, 1, m.h, 24, 6, false);
     const mp = mesa.attributes.position as THREE.BufferAttribute;
     const mCols = new Float32Array(mp.count * 3);
     const phase = stream.range(0, Math.PI * 2);
@@ -1319,31 +1319,29 @@ export function buildCanyonCliffsGeometry(
       const vz = mp.getZ(i);
       const hFrac = Math.max(0, Math.min(1, (vy + m.h * 0.5) / m.h));
       const ang = Math.atan2(vz, vx);
-      // Flared talus skirt at base -> steep stepped sandstone cliffs -> flat weathered mesa cap
-      let profile: number;
-      if (hFrac < 0.36) {
-        const t = hFrac / 0.36;
-        profile = 1.32 - t * 0.40;
-      } else if (hFrac < 0.74) {
-        const t = (hFrac - 0.36) / 0.38;
-        profile = 0.92 - t * (0.92 - m.capScale * 1.12);
-      } else {
-        const t = (hFrac - 0.74) / 0.26;
-        profile = m.capScale * (1.12 - t * 0.14);
-      }
+      // Smooth wind-eroded talus apron -> stepped sandstone slope -> softly rounded mesa shoulder
+      const apronT = smoothstep(0.0, 0.40, hFrac);
+      const cliffT = smoothstep(0.32, 0.80, hFrac);
+      const shoulderT = smoothstep(0.74, 1.0, hFrac);
+      const profile =
+        1.34 - apronT * 0.36 - cliffT * (0.98 - m.capScale * 1.14) - shoulderT * (m.capScale * 0.22);
       const crag =
         1.0 +
-        Math.sin(ang * 3.0 + phase) * 0.11 +
-        Math.cos(ang * 5.0 - phase * 0.7 + hFrac * 2.4) * 0.055;
+        Math.sin(ang * 3.0 + phase) * 0.08 +
+        Math.cos(ang * 5.0 - phase * 0.7 + hFrac * 2.0) * 0.038;
       const flatMesaTop =
-        hFrac > 0.95 ? (Math.sin(ang * 2.0 + phase) * 0.42 + Math.cos(ang * 3.0 - phase) * 0.24) : 0;
+        hFrac > 0.92
+          ? (Math.sin(ang * 2.0 + phase) * 0.34 + Math.cos(ang * 3.0 - phase) * 0.18) *
+            smoothstep(0.92, 1.0, hFrac)
+          : 0;
       const rScale = profile * crag;
       mp.setXYZ(i, vx * m.rx * rScale, vy + flatMesaTop, vz * m.rz * rScale);
-      // Sun-washed golden ochre sandstone matching desert_horizon.glb so distance fog hazes it seamlessly
-      const shade = 0.90 + hFrac * 0.14;
-      mCols[i * 3] = Math.min(1, 1.0 * shade);
-      mCols[i * 3 + 1] = Math.min(1, 0.90 * shade);
-      mCols[i * 3 + 2] = Math.min(1, 0.72 * shade);
+      // Sun-washed golden-apricot wind-haze lift on upper mesa shoulders so they blend softly into the desert sky
+      const shoulderHaze = smoothstep(0.55, 1.0, hFrac);
+      const shade = 0.90 + hFrac * 0.10 + shoulderHaze * 0.08;
+      mCols[i * 3] = Math.min(1, (1.0 + shoulderHaze * 0.04) * shade);
+      mCols[i * 3 + 1] = Math.min(1, (0.90 + shoulderHaze * 0.04) * shade);
+      mCols[i * 3 + 2] = Math.min(1, (0.74 + shoulderHaze * 0.08) * shade);
     }
     mesa.setAttribute('color', new THREE.BufferAttribute(mCols, 3));
     mesa.computeVertexNormals();
@@ -3221,6 +3219,11 @@ export function buildDesertHazeGeometry(
           // Soft translucent sunset haze veil inside the canyon gap mouth & staggered low cliff-base drift (z >= 27.5, clear of straight corridor)
           { x: 5.8, y: CAMP_BOUNDS.floorLevel + 2.5, z: 27.5, len: 9.2, h: 5.2, yaw: 0.46 },
           { x: 13.8, y: CAMP_BOUNDS.floorLevel + 1.25, z: 35.4, len: 14.2, h: 3.10, yaw: 0.16 },
+          // Distant rear-horizon golden wind-haze veils softening the sandstone mesa shoulders in 03-camp-back-rough (frustum-culled in camp.test)
+          { x: 24.0, y: CAMP_BOUNDS.floorLevel + 6.5, z: 78.0, len: 86.0, h: 20.0, yaw: 0.26 },
+          { x: 27.5, y: CAMP_BOUNDS.floorLevel + 9.0, z: 92.0, len: 100.0, h: 25.0, yaw: 0.24 },
+          { x: 31.0, y: CAMP_BOUNDS.floorLevel + 11.5, z: 106.0, len: 114.0, h: 29.0, yaw: 0.22 },
+          { x: 34.5, y: CAMP_BOUNDS.floorLevel + 13.5, z: 120.0, len: 128.0, h: 33.0, yaw: 0.20 },
         ]
       : [
           ...fgLowVeils,
@@ -3230,6 +3233,11 @@ export function buildDesertHazeGeometry(
           // Soft translucent sunset haze veil inside the canyon gap mouth & staggered low cliff-base drift on rough tier too
           { x: 5.8, y: CAMP_BOUNDS.floorLevel + 2.5, z: 27.5, len: 9.2, h: 5.2, yaw: 0.46 },
           { x: 13.8, y: CAMP_BOUNDS.floorLevel + 1.25, z: 35.4, len: 14.2, h: 3.10, yaw: 0.16 },
+          // Distant rear-horizon golden wind-haze veils softening the sandstone mesa shoulders in 03-camp-back-rough (frustum-culled in camp.test)
+          { x: 24.0, y: CAMP_BOUNDS.floorLevel + 6.5, z: 78.0, len: 86.0, h: 20.0, yaw: 0.26 },
+          { x: 27.5, y: CAMP_BOUNDS.floorLevel + 9.0, z: 92.0, len: 100.0, h: 25.0, yaw: 0.24 },
+          { x: 31.0, y: CAMP_BOUNDS.floorLevel + 11.5, z: 106.0, len: 114.0, h: 29.0, yaw: 0.22 },
+          { x: 34.5, y: CAMP_BOUNDS.floorLevel + 13.5, z: 120.0, len: 128.0, h: 33.0, yaw: 0.20 },
         ];
   for (const w of wispSpecs) {
     const ribbon = new THREE.PlaneGeometry(w.len, w.h, 3, 2);
