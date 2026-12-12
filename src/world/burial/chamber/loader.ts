@@ -536,6 +536,16 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                   float _dSide = max( 0.0, 1.0 - abs( abs( _sp.x ) - 1.88 ) * 2.5 ) * step( -111.8, _sp.y ) * step( _sp.y, -107.3 );
                   float _drift = clamp( ( _dFront + _dStep * 0.85 + _dSide * 0.75 ) * ( 0.45 + 0.70 * _g1 ), 0.0, 1.0 );
                   _weathered = mix( _weathered, vec3( 0.28, 0.26, 0.24 ) * ( 0.82 + 0.30 * _g2 ), _drift * 0.54 );
+                  // Subtle joint-line grout dust & settled sand in the dark recessed dais tiles directly beneath the sarcophagus front plinth (Re-Judge 170 Gap #2 / T106)
+                  if ( vBurialWorldPos.y > -3.06 && _sp.y > -109.05 && _sp.y < -108.02 && abs( _sp.x ) < 1.38 ) {
+                    float _plProximity = clamp( 1.0 - abs( _sp.y + 108.76 ) * 1.45, 0.0, 1.0 ) * clamp( ( 1.38 - abs( _sp.x ) ) * 2.2, 0.0, 1.0 );
+                    float _groutMask = clamp( ( 0.24 - _luma ) * 6.5, 0.0, 1.0 );
+                    float _seamX = fract( ( _sp.x + 1.875 ) * 1.60 );
+                    float _seamZ = fract( ( _sp.y + 111.75 ) * 1.60 );
+                    float _tileSeam = max( clamp( 1.0 - min( _seamX, 1.0 - _seamX ) * 22.0, 0.0, 1.0 ), clamp( 1.0 - min( _seamZ, 1.0 - _seamZ ) * 22.0, 0.0, 1.0 ) );
+                    float _groutDust = clamp( ( _groutMask * 0.62 + _tileSeam * 0.48 ) * _plProximity * ( 0.48 + 0.68 * _g2 ), 0.0, 0.68 );
+                    _weathered = mix( _weathered, vec3( 0.31, 0.27, 0.22 ) * ( 0.84 + 0.28 * _g1 ), _groutDust );
+                  }
                 }
                 _weathered *= 0.78 + 0.30 * ( _g1 * 0.65 + _g2 * 0.35 );
                 // Oil-soot scorching, chiseled block joints & sandstone weathering on the two front fire-trench curbs
@@ -593,11 +603,14 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _t3 = max( 0.0, 1.0 - dot( _d3, _d3 ) * ( _p.x > 0.0 ? 7.2 : 9.0 ) );
                 _occ = 0.52 * _t1 * _t1 + 0.56 * _c1 + ( _p.x > 0.0 ? 0.66 : 0.54 ) * _t3 * _t3;
               }
-              // Tight sarcophagus plinth-to-dais contact AO around the monument base step
+              // Tight sarcophagus plinth-to-dais contact AO & front plinth corner grounding around the monument base step (Re-Judge 170 Gap #2 / T106)
               vec2 _sd = max( abs( _p - vec2( 0.0, -110.25 ) ) - vec2( 0.78, 1.40 ), vec2( 0.0 ) );
               float _sBase = max( 0.0, 1.0 - ( _sd.x + _sd.y ) * 4.4 );
-              _occ += 0.74 * _sBase * _sBase;
-              _bAo = clamp( 1.0 - _occ, 0.14, 1.0 );
+              vec2 _fc = vec2( abs( _p.x ), _p.y ) - vec2( 0.80, -108.84 );
+              float _sCorner = max( 0.0, 1.0 - dot( _fc, _fc ) * 16.0 );
+              float _sFrontSeam = max( 0.0, 1.0 - abs( _p.y + 108.84 ) * 9.0 ) * step( abs( _p.x ), 0.86 );
+              _occ += 0.74 * _sBase * _sBase + 0.42 * _sCorner * _sCorner + 0.28 * _sFrontSeam * _sFrontSeam;
+              _bAo = clamp( 1.0 - _occ, 0.12, 1.0 );
             } else if ( abs( vBurialWorldPos.y + 3.25 ) < 0.08 ) {
               // Deeper step-to-riser crevice grounding along the upper dais riser (z = -108.00)
               float _sRiser = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 3.8 ) * step( abs( vBurialWorldPos.x ), 1.92 );
