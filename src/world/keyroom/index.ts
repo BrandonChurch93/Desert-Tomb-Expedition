@@ -239,12 +239,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             0,
             Math.min(1, Math.max(0, nx) * 0.72 + Math.max(0, ny) * 0.50 + Math.abs(nz) * 0.36),
           );
-          const patinaLift = (0.34 + 0.66 * rimFacing) * (0.45 + 0.35 * topBand + 0.30 * rimBand);
-          const catchlight = Math.min(1.85, (toothBand * 1.48 + hubRing + topBand * 0.38) * (0.42 + 0.58 * rimFacing));
-          // Luminous verdigris-patinated bronze spokes/web transitioning to warm burnished antique bronze on outer tooth crests & hub rim
-          colors[i * 3] = 0.52 + patinaLift * 0.26 + catchlight * 2.38;
-          colors[i * 3 + 1] = 0.84 + patinaLift * 0.56 + catchlight * 1.56;
-          colors[i * 3 + 2] = 0.76 + patinaLift * 0.46 + catchlight * 0.64;
+          const patinaLift = (0.38 + 0.62 * rimFacing) * (0.48 + 0.34 * topBand + 0.34 * rimBand);
+          const catchlight = Math.min(2.05, (toothBand * 1.62 + hubRing * 1.15 + topBand * 0.34) * (0.44 + 0.56 * rimFacing));
+          // Deep oxidized verdigris-teal spokes/web contrasting with crisp burnished antique-bronze tooth crests & hub rim (S07)
+          colors[i * 3] = 0.34 + patinaLift * 0.24 + catchlight * 2.45;
+          colors[i * 3 + 1] = 0.82 + patinaLift * 0.66 + catchlight * 1.68;
+          colors[i * 3 + 2] = 0.86 + patinaLift * 0.68 + catchlight * 0.68;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -253,10 +253,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
         cloned.vertexColors = true;
-        cloned.color.setRGB(1.10, 0.96, 0.88);
-        cloned.roughness = 0.40;
-        cloned.metalness = 0.30;
-        cloned.envMapIntensity = 1.65;
+        cloned.color.setRGB(0.98, 1.04, 1.06);
+        cloned.roughness = 0.34;
+        cloned.metalness = 0.38;
+        cloned.envMapIntensity = 1.95;
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
