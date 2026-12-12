@@ -133,9 +133,9 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       vec2 cp = vec2(wx * 16.0 + wz * 11.0, wy * 16.0);
       float nStone = frontStoneNoise(cp);
       float nMicro = fract(nStone * 7.31 + fract(wx * 19.3 + wy * 23.7 + wz * 11.1) * 1.73);
-      float strataCrack = smoothstep(0.92, 0.995, abs(frontFastSin(wy * 10.5 + nStone * 2.2 + wx * 0.8))) * 0.14;
-      float collarAO = max(0.0, 1.0 - abs(wy - 1.26) * 7.1) * clamp((0.34 - colDistX) * 5.5, 0.0, 1.0) * 0.22;
-      float waistAO = max(0.0, 1.0 - abs(wy - 0.52) * 16.6) * clamp((0.44 - colDistX) * 8.3, 0.0, 1.0) * 0.26;
+      float strataCrack = smoothstep(0.90, 0.992, abs(frontFastSin(wy * 10.5 + nStone * 2.2 + wx * 0.8))) * 0.20;
+      float collarAO = max(0.0, 1.0 - abs(wy - 1.26) * 7.1) * clamp((0.34 - colDistX) * 5.5, 0.0, 1.0) * 0.24;
+      float waistAO = max(0.0, 1.0 - abs(wy - 0.52) * 16.6) * clamp((0.44 - colDistX) * 8.3, 0.0, 1.0) * 0.28;
       // Striped nemes headcloth lappets (flanking face & draping onto chest)
       float nemesMask = clamp((colDistX - 0.12) * 20.0, 0.0, 1.0) * clamp((0.38 - colDistX) * 14.2, 0.0, 1.0)
                       * clamp((wy - 1.16) * 12.5, 0.0, 1.0) * clamp((1.92 - wy) * 12.5, 0.0, 1.0)
@@ -151,15 +151,17 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
                           * clamp((0.55 - abs(cn.x)) * 2.5, 0.0, 1.0) * 0.34;
       // Subtle hand-carved sandstone chisel micro-pitting & weathered tooling patina (softened over hero face)
       float patinaMask = 1.0 - faceMask * 0.72;
-      float microPit = clamp((0.26 - nMicro) * 3.8, 0.0, 1.0) * 0.24 * patinaMask;
-      float chiselMark = clamp((abs(fract(wx * 22.0 + wy * 15.0 + nStone * 2.1) - 0.5) - 0.36) * 7.2, 0.0, 1.0)
-                       * clamp((0.52 - nMicro) * 2.6, 0.0, 1.0) * 0.14 * patinaMask;
-      float speckLit = clamp((nMicro - 0.76) * 4.2, 0.0, 1.0) * 0.11 * patinaMask;
-      float pitDark = clamp((0.20 - nStone) * 5.8, 0.0, 1.0) * 0.24 + microPit + chiselMark + strataCrack + collarAO + waistAO
+      float microPit = clamp((0.28 - nMicro) * 3.8, 0.0, 1.0) * 0.28 * patinaMask;
+      float chiselMark = clamp((abs(fract(wx * 22.0 + wy * 15.0 + nStone * 2.1) - 0.5) - 0.34) * 7.2, 0.0, 1.0)
+                       * clamp((0.54 - nMicro) * 2.6, 0.0, 1.0) * 0.17 * patinaMask;
+      float speckLit = clamp((nMicro - 0.74) * 4.2, 0.0, 1.0) * 0.13 * patinaMask;
+      float pitDark = clamp((0.24 - nStone) * 5.2, 0.0, 1.0) * 0.28 + microPit + chiselMark + strataCrack + collarAO + waistAO
                     + nemesStripe + thronePanelAO;
       float underAO = clamp((0.32 - cn.y) * 1.25, 0.0, 1.0) * 0.54;
       float sideAO = clamp((0.46 - cn.z) * 1.39, 0.0, 1.0) * 0.36;
-      float planeLit = clamp(cn.y * 0.58 + cn.z * 0.42, 0.0, 1.0) * 0.18 + speckLit;
+      // Upper-left raking sun sculpts sandstone cheek/shoulder/forearm planes vs warm leeward shadow (SR2 02)
+      float rakingKing = clamp(-cn.x * 0.52 + cn.y * 0.44 + cn.z * 0.24, -0.34, 0.52) * 0.22;
+      float planeLit = clamp(cn.y * 0.52 + cn.z * 0.36, 0.0, 1.0) * 0.14 + rakingKing + speckLit;
       // Wind-blown desert sand dust settling softly over the lower throne plinth skirt & upward-facing colossi crevices
       // (lap/knee tops, shoulder/collarbone shelves, crown base, and throne joints) — cheap linear ramps inside colossi box only
       float plinthBaseY = wx < 0.0 ? -0.41 : -0.16;
