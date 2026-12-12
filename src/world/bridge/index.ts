@@ -604,11 +604,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float bWallAO = exp(-(bDy * bDy + bDz * bDz) * 1.15) * smoothstep(2.45, 2.70, vBridgeWorldPos.x);
                           diffuseColor.rgb *= 1.0 - 0.58 * bWallAO;
                         }
-                        // Deepened shadowed recession on the stone doorway reveal just past the far gilded threshold (z < -64.95)
+                        // Stepped stone doorway reveal recession just past the far gilded threshold (z < -64.95):
+                        // warm grazing firelight on the front lip (z > -65.25) stepping into deep shadow toward z = -65.95
                         if (vBridgeWorldPos.z < -64.95 && abs(vBridgeWorldPos.x) < 0.78 && vBridgeWorldPos.y < -1.12) {
                           float doorDepth = 1.0 - smoothstep(-65.95, -64.95, vBridgeWorldPos.z);
                           float doorFrame = (1.0 - smoothstep(0.58, 0.78, abs(vBridgeWorldPos.x))) * (1.0 - smoothstep(-1.32, -1.12, vBridgeWorldPos.y));
-                          diffuseColor.rgb *= mix(1.0, 0.22, doorDepth * doorFrame);
+                          float frontLip = smoothstep(-65.30, -64.96, vBridgeWorldPos.z) * doorFrame;
+                          diffuseColor.rgb = diffuseColor.rgb * mix(1.0, 0.24, doorDepth * doorFrame) + vec3(0.075, 0.042, 0.016) * frontLip;
                         }
                         // Recessed ashlar pit masonry courses & horizontal sedimentary strata below the deck, fading into chasm mist
                         float pitStrataBand = 0.0;

@@ -58,11 +58,16 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
     float finalShape;
     vec3 col;
     if (vWorldPos.z < -64.9) {
-      // Deep shadowed doorway recession: soft low-intensity warm umber-amber tomb haze so the interior reads deep behind the gold lintel without turning flat black
-      vec2 centered = vec2((vUv.x - 0.5) * 1.55, (vUv.y - 0.42) * 1.48);
-      float threshRadial = exp(-dot(centered, centered) * 1.05);
-      finalShape = threshRadial * (0.48 + 0.52 * (1.0 - smoothstep(0.28, 0.92, vUv.y))) * 0.58;
-      col = mix(vec3(0.78, 0.28, 0.04), vec3(0.92, 0.44, 0.08), smoothstep(0.08, 0.78, vUv.y));
+      // Recessed passage depth inside the far doorway: subtle warm firelit jamb-return spill along the inner edges
+      // plus a dim floor-anchored misty chamber gradient that falls off into deep shadow under the lintel
+      float ax = abs(vUv.x - 0.5) * 2.0; // 0 at centreline, 1 at quad edge
+      float jambReturn = smoothstep(0.32, 0.76, ax) * (1.0 - smoothstep(0.76, 0.96, ax)) * (0.45 + 0.55 * (1.0 - smoothstep(0.25, 0.88, vUv.y)));
+      float floorBounce = exp(-pow((vUv.x - 0.5) * 1.45, 2.0)) * (1.0 - smoothstep(0.08, 0.76, vUv.y));
+      float farChamberMist = exp(-pow((vUv.x - 0.5) * 1.65, 2.0)) * smoothstep(0.10, 0.45, vUv.y) * (1.0 - smoothstep(0.50, 0.94, vUv.y));
+      finalShape = jambReturn * 1.45 + floorBounce * 1.65 + farChamberMist * 1.25;
+      vec3 warmJamb = vec3(0.86, 0.42, 0.13);
+      vec3 coolMist = vec3(0.46, 0.38, 0.28);
+      col = mix(warmJamb, coolMist, clamp(farChamberMist * 1.15 * (1.0 - jambReturn * 0.55), 0.0, 0.68));
     } else {
       // Overhead luminous golden sunbeam shaft with fanning crepuscular rays descending onto the sun-disc portal (matching S06)
       float fanX = (vUv.x - 0.5) / (0.68 + 0.58 * (1.0 - vUv.y));

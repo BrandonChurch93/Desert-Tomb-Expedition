@@ -628,6 +628,10 @@ export function buildBridgeGeometry(
     addBox(parts, [-0.66, -2.25, -64.91], [0.14, 2.5, 0.14]);
     addBox(parts, [0.66, -2.25, -64.91], [0.14, 2.5, 0.14]);
     addBox(parts, [0, -1.24, -64.91], [1.46, 0.16, 0.14]);
+    // Recessed 0.88 m doorway jamb returns & soffit stepping back into the Key Room passage (z = -65.00..-65.88)
+    addBox(parts, [-0.61, -2.37, -65.44], [0.06, 2.26, 0.88]);
+    addBox(parts, [0.61, -2.37, -65.44], [0.06, 2.26, 0.88]);
+    addBox(parts, [0, -1.27, -65.44], [1.26, 0.06, 0.88]);
     // Recessed decorative Egyptian frieze fillets & torus roll moulding catching specular highlights
     addBox(parts, [-0.84, -2.22, -64.90], [0.06, 2.46, 0.08]);
     addBox(parts, [0.84, -2.22, -64.90], [0.06, 2.46, 0.08]);

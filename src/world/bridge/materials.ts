@@ -343,6 +343,16 @@ float bDeckNoise(vec2 p) {
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.32, 0.20, 0.07), bPortalAO * 0.72);
     diffuseColor.rgb *= (1.0 - bPortalAO * 0.48);
     diffuseColor.rgb *= (1.0 + bSunDomeGlow * 0.16 * bGoldIsPortal);
+    // Recessed inner passage jamb returns & soffit (z in [-65.90, -64.99]):
+    // warm firelit sandstone-bronze at the front lip fading smoothly into deep tomb shadow with masonry courses
+    if (vBridgeGoldWorldPos.z < -64.99 && vBridgeGoldWorldPos.z > -65.91 && bAbsX < 0.70) {
+      float bDepthT = 1.0 - smoothstep(-65.88, -64.99, vBridgeGoldWorldPos.z);
+      float bCourse = 1.0 - smoothstep(0.0, 0.09, abs(fract((vBridgeGoldWorldPos.y + 3.5) * 2.4) - 0.5));
+      float bFrontWarm = (1.0 - smoothstep(0.0, 0.55, bDepthT)) * (0.65 + 0.35 * (1.0 - smoothstep(-3.4, -1.3, vBridgeGoldWorldPos.y)));
+      vec3 bRevealStone = mix(vec3(0.36, 0.22, 0.10), vec3(0.055, 0.038, 0.024), smoothstep(0.0, 0.92, bDepthT));
+      diffuseColor.rgb = bRevealStone * (1.0 - bCourse * 0.32) + vec3(0.11, 0.058, 0.020) * bFrontWarm;
+      bPortalAO = max(bPortalAO, 0.82);
+    }
   }`,
       )
       .replace(
@@ -357,7 +367,7 @@ float bDeckNoise(vec2 p) {
   metalnessFactor = clamp(metalnessFactor * (1.0 - bPortalAO * 0.45), 0.28, 0.95);`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v8';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v9';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
