@@ -734,12 +734,30 @@ float bDeckNoise(vec2 p) {
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'bridge_dust_mote',
-      color: 0xffe6a6,
+      color: 0xdc9442,
       transparent: true,
-      opacity: 0.56,
+      opacity: 0.36,
       depthWrite: false,
     }),
   );
+  const baseMoteCompile = dustMote.onBeforeCompile;
+  dustMote.onBeforeCompile = (shader, renderer): void => {
+    baseMoteCompile(shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vBridgeMoteProx;')
+      .replace(
+        'vMoteUv = uv * 2.0 - 1.0;',
+        'vMoteUv = uv * 2.0 - 1.0;\n        vBridgeMoteProx = smoothstep(1.6, 4.4, -mvPosition.z);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vBridgeMoteProx;')
+      .replace(
+        'diffuseColor.rgb *= 1.0 + 0.6 * exp(-moteR2 * 16.0);',
+        // Soften core falloff and fade near-camera motes so they read as delicate warm firelit dust rather than hard white dots
+        'diffuseColor.a *= exp(-moteR2 * 2.2) * vBridgeMoteProx;\n        diffuseColor.rgb *= 0.86 + 0.18 * exp(-moteR2 * 10.0);',
+      );
+  };
+  dustMote.customProgramCacheKey = (): string => 'bridge_soft_mote_warm_v1';
 
   // Tattered, irregular catenary cobweb veils (crisp silvery-ivory silk corner drapes + delicate upper-column wisps, matching S06)
   const cobweb = new THREE.MeshBasicMaterial({
@@ -856,7 +874,7 @@ float webNoise(vec2 p) {
     bladeBronze.envMapIntensity = 1.24 * f;
     fireBowlBronze.envMapIntensity = 1.25 * f;
     forgedIron.envMapIntensity = 1.25 * f;
-    dustMote.opacity = 0.56 * Math.min(1, f);
+    dustMote.opacity = 0.36 * Math.min(1, f);
     cobweb.opacity = 0.13 * Math.min(1, f);
   };
 

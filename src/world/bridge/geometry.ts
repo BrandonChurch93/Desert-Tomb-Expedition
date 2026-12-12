@@ -1282,22 +1282,22 @@ export function buildBridgeGeometry(
   );
 
   // 18. Instanced firelit hanging dust motes (concentrated above far gilded surround & chasm)
-  const dustGeo = createSoftMoteGeometry(0.010);
+  const dustGeo = createSoftMoteGeometry(0.0062);
   disposables.push(dustGeo);
 
   const dustStream = rng.stream('bridge.dust');
   const dustMoteSeeds: DustMoteSeed[] = [];
   for (let i = 0; i < tierCfg.dustMoteCount; i++) {
     // 68% concentrated inside the overhead golden sunbeam shaft descending onto the sun-disc portal (S06),
-    // 32% drifting gently across the chasm and flanking braziers
+    // 32% drifting gently across the chasm and flanking braziers (kept past z = -58.0 so none blow up near the lens)
     const inSunbeam = i < Math.floor(tierCfg.dustMoteCount * 0.68);
     dustMoteSeeds.push({
-      baseX: inSunbeam ? (dustStream.next() - 0.5) * 2.3 : (dustStream.next() - 0.5) * 4.6,
-      baseY: inSunbeam ? -1.1 + dustStream.next() * 3.5 : -3.2 + dustStream.next() * 5.2,
-      baseZ: inSunbeam ? -64.85 + dustStream.next() * 2.5 : -63.5 + dustStream.next() * 7.5,
+      baseX: inSunbeam ? (dustStream.next() - 0.5) * 2.3 : (dustStream.next() - 0.5) * 4.4,
+      baseY: inSunbeam ? -1.1 + dustStream.next() * 3.5 : -3.1 + dustStream.next() * 5.0,
+      baseZ: inSunbeam ? -64.85 + dustStream.next() * 2.5 : -63.8 + dustStream.next() * 5.8,
       phase: dustStream.next() * Math.PI * 2,
       speed: 0.35 + dustStream.next() * 0.55,
-      scale: inSunbeam ? 0.55 + dustStream.next() * 0.85 : 0.65 + dustStream.next() * 0.85,
+      scale: inSunbeam ? 0.45 + dustStream.next() * 0.62 : 0.42 + dustStream.next() * 0.55,
     });
   }
 
