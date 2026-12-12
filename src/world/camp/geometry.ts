@@ -1795,33 +1795,52 @@ export function buildExpeditionTentGeometry(
 
   // Expedition shovel leaning against the sunlit front-right tent wall between front and mid guy-lines (camp.shovel, ~0.95 m long)
   const shovelLocal = makeTransform(halfW + 0.10, -halfH + 0.44, halfD - 0.82, 0.06, Math.PI * 0.46, 0.26);
-  // Warm sun-bleached desert ash-wood shaft with hand-oiled mid-grip wear
-  const paintShovelAsh = (geo: THREE.BufferGeometry, isShaft: boolean): THREE.BufferGeometry => {
+  // Warm sun-bleached desert ash-wood shaft with hand-oiled mid-grip patina & iron-ferrule contact AO
+  const paintShovelAsh = (
+    geo: THREE.BufferGeometry,
+    part: 'shaft' | 'crossbar' | 'yoke',
+  ): THREE.BufferGeometry => {
     const pos = geo.attributes.position as THREE.BufferAttribute;
     const cols = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) {
       const py = pos.getY(i);
-      const gripWear = isShaft ? Math.exp(-Math.pow((py - 0.04) / 0.14, 2)) * 0.14 : 0.06;
-      const sunLift = isShaft ? smoothstep(-0.33, 0.30, py) * 0.14 : 0.12;
-      const v = 1.56 + sunLift - gripWear;
-      cols[i * 3] = v * 1.14;
-      cols[i * 3 + 1] = v * 1.05;
-      cols[i * 3 + 2] = v * 0.88;
+      let v = 1.14;
+      let warmOil = 0.0;
+      if (part === 'shaft') {
+        const socketAo = 0.56 + 0.44 * smoothstep(-0.33, -0.16, py);
+        const ferruleAo = 1.0 - smoothstep(0.22, 0.33, py) * 0.26;
+        const palmBand = Math.exp(-Math.pow((py - 0.02) / 0.13, 2));
+        const sunLift = smoothstep(-0.24, 0.26, py) * 0.24;
+        v = (1.06 + sunLift - palmBand * 0.34) * socketAo * ferruleAo;
+        warmOil = palmBand;
+      } else if (part === 'crossbar') {
+        // Crossbar local Y runs left-to-right across the D-grip; center is dark palm-worn
+        const palmWear = Math.exp(-Math.pow(py / 0.034, 2));
+        v = 1.18 - palmWear * 0.36;
+        warmOil = palmWear;
+      } else {
+        // Curved D-grip yoke: darker at neck ferrule base, sunlit bleached ash at upper shoulders
+        const shoulderSun = smoothstep(-0.04, 0.05, py) * 0.26;
+        v = 0.92 + shoulderSun;
+      }
+      cols[i * 3] = Math.min(1.36, v * (1.10 + warmOil * 0.06));
+      cols[i * 3 + 1] = Math.min(1.26, v * (1.00 - warmOil * 0.04));
+      cols[i * 3 + 2] = Math.min(1.06, v * (0.84 - warmOil * 0.10));
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     return geo;
   };
   woodParts.push({
-    geometry: paintShovelAsh(new THREE.CylinderGeometry(0.016, 0.020, 0.66, 6), true),
+    geometry: paintShovelAsh(new THREE.CylinderGeometry(0.016, 0.020, 0.66, 6, 6), 'shaft'),
     matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.08, 0))),
   });
   // Smooth curved D-grip handle at top of shovel shaft (wooden crossbar + curved yoke + neck ferrule)
   woodParts.push({
-    geometry: paintShovelAsh(new THREE.CylinderGeometry(0.012, 0.012, 0.108, 6), false),
+    geometry: paintShovelAsh(new THREE.CylinderGeometry(0.012, 0.012, 0.108, 6, 4), 'crossbar'),
     matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.495, 0, 0, 0, Math.PI / 2))),
   });
   woodParts.push({
-    geometry: paintShovelAsh(new THREE.TorusGeometry(0.052, 0.011, 5, 10, Math.PI), false),
+    geometry: paintShovelAsh(new THREE.TorusGeometry(0.052, 0.011, 5, 10, Math.PI), 'yoke'),
     matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.488, 0, 0, 0, Math.PI))),
   });
   ironParts.push({
