@@ -126,7 +126,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 74: pull bright lemon-yellow shoulder/arm specular hotspot under Bay 4 reverse torch into sculpted antique hammered gold while preserving vivid emerald-gold lattice
   // quality3 trial 81: finish taming King 3's reverse-view shoulder/bicep specular hotspot into deep hammered antique bronze-gold while lifting emerald-gold lattice vibrancy
   // quality3 trial 86 (Re-Judge 173 gap 3): lift warm antique-gold torch-graze highlight on leaning King 3's upper chest pectoral for stronger focal depth against the dark column behind it
-  left_3: { exposure: 0.26, enamelSaturation: 1.54, enamelGain: 0.96, enamelRoughnessCap: 0.38, contrast: 1.66, blueLift: 0.5, saturation: 1.24, metalTint: [1.04, 0.96, 0.84] },
+  // quality3 trial 96: harmonize leaning King 3's orange-copper face/arm/sunburst cast with Bay 1 satin antique gold while preserving pectoral torch-graze and emerald scale vibrancy
+  left_3: { exposure: 0.26, enamelSaturation: 1.56, enamelGain: 0.98, enamelRoughnessCap: 0.38, contrast: 1.66, blueLift: 0.5, saturation: 1.15, metalTint: [1.01, 0.99, 0.90] },
   // quality3 trial 1: King 4 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
   // quality3 trial 61: balance overly orange-clay metalTint to sculptural antique hammered gold with deeper contrast
   // quality3 trial 79: lift crushed Bay 4 reverse-view shadows on King 4's face, feathered crown, beaded collar, and lotus scepters while holding torch-facing rim below knee ceiling
