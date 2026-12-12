@@ -1344,19 +1344,19 @@ float webNoise(vec2 p) {
         // Warm dusty gossamer veil concentrated toward the dark corner, fading out toward the chasm
         float cornerMist = (1.0 - smoothstep(0.04, 0.68, webR)) * (0.30 + 0.70 * tearNoise);
 
-        // Blend silk warmly into shadowed sandstone corners with a delicate silvery-ivory dust sheen along outer threads
-        diffuseColor.rgb *= mix(vec3(0.84, 0.78, 0.70), vec3(1.06, 1.00, 0.90), smoothstep(0.08, 0.72, webR));
+        // Blend silk warmly into shadowed sandstone corners with a warm dusty-ivory firelight catchlight along outer threads
+        diffuseColor.rgb *= mix(vec3(0.92, 0.80, 0.64), vec3(1.18, 1.06, 0.88), smoothstep(0.08, 0.72, webR));
 
-        // Keep upper-column wisps gossamer-delicate while foreground lower-corner radial silk threads read fine and authentic (S06)
-        float upperBoost = mix(1.0, 0.56, isUpper);
-        float silk = (cornerMist * 0.30
-                   + max(spokeLine * 0.72, ringLine * 0.56 * tearNoise) * (0.30 + 0.70 * intact)
-                   + edgeThread * 0.68 * (0.45 + 0.55 * intact)) * upperBoost;
+        // Keep upper-column wisps ultra-delicate while foreground lower-corner radial silk drapes catch warm firelight (S06)
+        float upperBoost = mix(1.0, 0.44, isUpper);
+        float silk = (cornerMist * 0.38
+                   + max(spokeLine * 0.86, ringLine * 0.66 * tearNoise) * (0.34 + 0.66 * intact)
+                   + edgeThread * 0.88 * (0.48 + 0.52 * intact)) * upperBoost;
         diffuseColor.a = clamp(diffuseColor.a * borderFade * drapeMask * silk, 0.0, 1.0);
         `,
       );
   };
-  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v5';
+  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v6';
 
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;
@@ -1373,7 +1373,7 @@ float webNoise(vec2 p) {
     fireBowlBronze.envMapIntensity = 0.58 * f;
     forgedIron.envMapIntensity = 1.25 * f;
     dustMote.opacity = 0.36 * Math.min(1, f);
-    cobweb.opacity = 0.13 * Math.min(1, f);
+    cobweb.opacity = 0.19 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [
