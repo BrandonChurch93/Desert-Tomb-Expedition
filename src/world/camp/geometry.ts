@@ -2846,10 +2846,10 @@ export function buildMapTableAndPropsGeometry(
         g = ao * plankTone * (1.0 + spill * 0.24);
         b = ao * plankTone * (1.0 - spill * 0.16);
       } else {
-        // Underside & side edges deeply shaded under the overhanging tabletop lip
-        r = 0.58;
-        g = 0.54;
-        b = 0.50;
+        // Underside & side edges softly shaded with warm desert sand-bounce under the overhanging tabletop lip
+        r = 0.78;
+        g = 0.72;
+        b = 0.62;
       }
       pCols[i * 3] = Math.min(1.45, r);
       pCols[i * 3 + 1] = Math.min(1.25, g);
@@ -2862,7 +2862,7 @@ export function buildMapTableAndPropsGeometry(
     });
   }
 
-  // Helper to shade trestle under-structure with realistic under-tabletop shadow AO, pivot AO, & grounded sand-contact shadow
+  // Helper to shade trestle under-structure with soft under-tabletop shadow AO, pivot AO, & warm Sahara sand-bounce
   const shadeTrestleWood = (
     geo: THREE.BufferGeometry,
     localYCenter: number,
@@ -2872,18 +2872,18 @@ export function buildMapTableAndPropsGeometry(
     const cols = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) {
       const wy = localYCenter + pos.getY(i); // approximate table-local Y (-0.375 at sand .. +0.355 under top)
-      // Deep shadow directly beneath tabletop overhang, opening into warm sunlit timber mid-leg
-      const underTopShade = 1.0 - smoothstep(0.06, 0.35, wy) * 0.64;
-      // Deeper scissor-pivot crossing AO at mid-leg crossing (wy ~ -0.02)
-      const pivotAo = isVerticalLeg ? 1.0 - Math.exp(-Math.pow((wy + 0.02) / 0.085, 2)) * 0.36 : 1.0;
-      // Grounded dark sand-contact AO right where the wooden feet enter the desert sand (wy < -0.29)
-      const footContactAo = 0.30 + 0.70 * smoothstep(-0.375, -0.275, wy);
-      // Warm wind-blown Sahara sand dusting hovering just above the contact shadow (-0.30 .. -0.20)
-      const dustMask = Math.exp(-Math.pow((wy + 0.25) / 0.055, 2)) * 0.22;
-      const base = 0.96 * underTopShade * pivotAo * footContactAo;
-      cols[i * 3] = base * (1 - dustMask) + 1.16 * dustMask;
-      cols[i * 3 + 1] = base * 0.96 * (1 - dustMask) + 1.00 * dustMask;
-      cols[i * 3 + 2] = base * 0.90 * (1 - dustMask) + 0.74 * dustMask;
+      // Soft overhang shadow directly beneath tabletop, opening into warm sun-bleached dry-oak timber mid-leg
+      const underTopShade = 1.0 - smoothstep(0.06, 0.35, wy) * 0.44;
+      // Subtle scissor-pivot crossing AO at mid-leg crossing (wy ~ -0.02)
+      const pivotAo = isVerticalLeg ? 1.0 - Math.exp(-Math.pow((wy + 0.02) / 0.085, 2)) * 0.20 : 1.0;
+      // Grounded sand-contact AO right where the wooden feet enter the desert sand (wy < -0.29)
+      const footContactAo = 0.56 + 0.44 * smoothstep(-0.375, -0.275, wy);
+      // Warm wind-blown Sahara sand dusting & desert floor bounce along the lower legs (-0.32 .. -0.16)
+      const dustMask = Math.exp(-Math.pow((wy + 0.24) / 0.075, 2)) * 0.30;
+      const base = 1.16 * underTopShade * pivotAo * footContactAo;
+      cols[i * 3] = Math.min(1.42, base * 1.04 * (1 - dustMask) + 1.24 * dustMask);
+      cols[i * 3 + 1] = Math.min(1.34, base * 0.98 * (1 - dustMask) + 1.07 * dustMask);
+      cols[i * 3 + 2] = Math.min(1.18, base * 0.88 * (1 - dustMask) + 0.78 * dustMask);
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     return geo;
