@@ -421,13 +421,17 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     float lapCrease = smoothstep(0.11, 0.0, abs(wy - 0.76)) * smoothstep(0.50, 0.14, abs(sx)) * 0.22;
     float underArmAO = smoothstep(0.20, 0.0, abs(wy - 1.08)) * smoothstep(0.10, 0.30, abs(sx)) * smoothstep(0.48, 0.34, abs(sx)) * 0.20;
     float chinShadow = smoothstep(0.08, 0.0, abs(wy - 1.68)) * smoothstep(0.26, 0.06, abs(sx)) * 0.24;
-    float crownRim = smoothstep(1.92, 2.38, wy) * 0.10;
+    float shoulderDust = smoothstep(0.075, 0.0, abs(wy - 1.54)) * smoothstep(0.10, 0.22, abs(sx)) * smoothstep(0.48, 0.34, abs(sx));
+    float lapDust = smoothstep(0.065, 0.0, abs(wy - 0.84)) * smoothstep(0.38, 0.10, abs(sx));
+    float ledgeDust = clamp(shoulderDust * 0.68 + lapDust * 0.56, 0.0, 0.80);
+    float crownRim = smoothstep(1.92, 2.38, wy) * 0.14;
     float chiselGrain = sin(wy * 34.0 + sin(wx * 8.0 + wz * 6.0) * 1.3) * 0.045 + sin(wx * 19.0 - wy * 15.0 + wz * 11.0) * 0.032;
     float sunlitWarm = smoothstep(0.15, 0.65, wx);
     gl_FragColor.rgb *= mix(vec3(1.01, 0.98, 0.93), vec3(0.99, 0.92, 0.80), sunlitWarm * 0.75);
     vec3 sandCoat = gl_FragColor.rgb * vec3(1.24, 1.10, 0.84) + vec3(0.065, 0.046, 0.022) * (0.55 + 0.45 * sunlitWarm);
-    gl_FragColor.rgb = mix(gl_FragColor.rgb, sandCoat, clamp(sandCollar * 0.78 + shinDust * 0.30, 0.0, 0.86));
-    stoneMod *= clamp(0.97 - sunlitWarm * 0.07 - plinthAO - lapCrease - underArmAO - chinShadow + crownRim + chiselGrain + sandCollar * 0.16 + shinDust * 0.05, 0.56, 1.20);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, sandCoat, clamp(sandCollar * 0.78 + shinDust * 0.30 + ledgeDust * 0.38, 0.0, 0.86));
+    gl_FragColor.rgb += vec3(0.055, 0.038, 0.014) * crownRim * (0.55 + 0.45 * sunlitWarm);
+    stoneMod *= clamp(0.97 - sunlitWarm * 0.07 - plinthAO - lapCrease - underArmAO - chinShadow + crownRim + chiselGrain + sandCollar * 0.16 + shinDust * 0.05 + ledgeDust * 0.06, 0.56, 1.22);
   }`;
 
     const sandRippleApply = isUnified
