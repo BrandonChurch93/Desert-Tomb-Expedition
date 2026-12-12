@@ -777,34 +777,44 @@ function applyWristCuffOcclusion(
 
             // Warmer sunlit subsurface edge scatter along the thin outer thumb silhouette & thumb-index web
             const webMask = Math.min(1, 3.2 * wHand * (wT1 + wT2)) * Math.max(0, Math.min(1, (-0.018 - z) / 0.025));
-            const outerSilhouette = Math.max(0, Math.min(1, (nx * 0.70 + ny * 0.58 - 0.08) / 0.72)) * Math.min(1, wThumb * 1.35);
-            const edgeScatter = Math.min(1, outerSilhouette + webMask * 0.85) * (1.0 - crease * 0.62);
-            r *= 1.0 + 0.42 * edgeScatter;
-            g *= 1.0 + 0.08 * edgeScatter;
+            const outerSilhouette = Math.max(0, Math.min(1, (nx * 0.70 + ny * 0.58 - 0.14) / 0.72)) * Math.min(1, wThumb * 1.25);
+            const edgeScatter = Math.min(1, outerSilhouette + webMask * 0.85) * (1.0 - crease * 0.65);
+            r *= 1.0 + 0.28 * edgeScatter;
+            g *= 1.0 + 0.02 * edgeScatter;
             b *= 1.0 - 0.34 * edgeScatter;
 
-            // Q3 Trial 92: subtle dorsal thumb-knuckle skin-fold lines & extensor-tendon micro-modeling on the
-            // firelit left thumb/back-of-hand so it matches the right hand's weathered explorer skin realism
-            const dorsalThumb = smooth01((ny * 0.65 + nx * 0.35 + 0.08) / 0.75) * (1.0 - cuffShadow * 0.90);
+            // Q3 Trial 92 + 113: dorsal thumb-knuckle skin-fold lines, sun-tanned radial-thumb grounding,
+            // & extensor-pollicis tendon/snuffbox modeling on the firelit left thumb/back-of-hand
+            const dorsalThumb = smooth01((ny * 0.55 + nx * 0.55 + 0.18) / 0.78) * (1.0 - cuffShadow * 0.90);
             const ipWrinkle = Math.min(1, 4.0 * wT2 * wT3) * dorsalThumb;
-            const mcpWrinkle = Math.min(1, 3.6 * wT1 * wT2) * dorsalThumb;
-            const wrinkleShade = Math.min(1, ipWrinkle * 0.55 + mcpWrinkle * 0.42);
-            if (wrinkleShade > 0.005) {
-              r *= 1.0 - 0.14 * wrinkleShade;
-              g *= 1.0 - 0.20 * wrinkleShade;
-              b *= 1.0 - 0.24 * wrinkleShade;
+            const mcpWrinkle = Math.min(1, 3.8 * wT1 * wT2) * dorsalThumb;
+            const cmcHollow = Math.min(1, 3.4 * wHand * wT1) * dorsalThumb;
+            const wrinkleShade = Math.min(1, ipWrinkle * 0.72 + mcpWrinkle * 0.62 + cmcHollow * 0.44);
+            // Sun-tanned warm radial-dorsal skin grounding so direct torchlight doesn't wash out the thumb back
+            const radialTan = (wT1 * 0.85 + wT2 * 0.65 + wHand * 0.45) * dorsalThumb;
+            if (wrinkleShade > 0.005 || radialTan > 0.005) {
+              r *= (1.0 - 0.08 * radialTan) * (1.0 - 0.18 * wrinkleShade);
+              g *= (1.0 - 0.14 * radialTan) * (1.0 - 0.26 * wrinkleShade);
+              b *= (1.0 - 0.18 * radialTan) * (1.0 - 0.32 * wrinkleShade);
             }
           }
-          // Subtle dorsal extensor-tendon & weathered skin-tone modeling across the back of the left hand
-          const dorsalSpanL = smooth01((0.018 - z) / 0.032) * smooth01((z + 0.092) / 0.028) * (1.0 - cuffShadow * 0.90);
-          const dorsalUpL = smooth01((ny + 0.10) / 0.78);
+          // Subtle dorsal extensor-tendon & weathered sun-tanned skin-tone modeling across the back of the left hand (Trial 92 + 113)
+          const dorsalSpanL = smooth01((0.022 - z) / 0.032) * smooth01((z + 0.094) / 0.028) * (1.0 - cuffShadow * 0.90);
+          const dorsalUpL = smooth01((ny + 0.12) / 0.76);
           if (wHand > 0.20 && dorsalSpanL > 0.01 && dorsalUpL > 0.01) {
+            const dorsalMask = wHand * dorsalSpanL * dorsalUpL;
             const tendonWave = Math.cos((x - 0.008) * 145.0 + z * 18.0);
-            const tendonValley = Math.max(0, -tendonWave) * wHand * dorsalSpanL * dorsalUpL;
-            const tendonRidge = Math.max(0, tendonWave) * wHand * dorsalSpanL * dorsalUpL;
-            r *= 1.0 - 0.10 * tendonValley + 0.06 * tendonRidge;
-            g *= 1.0 - 0.14 * tendonValley + 0.05 * tendonRidge;
-            b *= 1.0 - 0.17 * tendonValley + 0.02 * tendonRidge;
+            const tendonValley = Math.max(0, -tendonWave) * dorsalMask;
+            const tendonRidge = Math.max(0, tendonWave) * dorsalMask;
+            // Anatomical snuffbox / dorsal thumb-metacarpal hollow just behind the thumb base
+            const snuffboxHollow =
+              Math.exp(-Math.pow((x - 0.016) / 0.013, 2)) *
+              Math.exp(-Math.pow((z + 0.018) / 0.016, 2)) *
+              dorsalMask;
+            // Sun-weathered warm tan grounding so direct torchlight doesn't wash out the dorsal skin plane
+            r *= (1.0 - 0.06 * dorsalMask) * (1.0 - 0.18 * tendonValley - 0.16 * snuffboxHollow + 0.07 * tendonRidge);
+            g *= (1.0 - 0.10 * dorsalMask) * (1.0 - 0.24 * tendonValley - 0.22 * snuffboxHollow + 0.05 * tendonRidge);
+            b *= (1.0 - 0.13 * dorsalMask) * (1.0 - 0.28 * tendonValley - 0.26 * snuffboxHollow + 0.02 * tendonRidge);
           }
           // Q3 Trial 40 + Trial 81: torch-hand finger separation with warm subsurface-scattered flesh creases
           // and dorsal fingernail-plate protection so curled distal tips never crush to dead-black charcoal
