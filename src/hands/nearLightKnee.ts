@@ -240,9 +240,9 @@ void main() {`,
       // Only a metallic ferrule beside the carried flame gets the brighter shoulder.
       // Out, stowed, or on another object: keep the material's original ceiling.
       localKnee = mix(uNearLightKnee, 0.78, brassMask);
-      // Darken forged black-iron cage straps and rolled rim so iron frames the lighter linen instead of reading flat grey
+      // Darken forged black-iron cage straps and tuck a dark verdigris-soot patina ring into the collar-to-burlap lip seam (Q3 Trial 64, Judge Gap #2)
       outgoingLight *= mix(1.0, 0.24, headIronMask);
-      outgoingLight *= mix(1.0, 0.26, rimMask);
+      outgoingLight *= mix(vec3(1.0), vec3(0.09, 0.13, 0.10), rimMask);
       // Flame-from-above directional falloff: upper turns catch stronger warm flame light, lower turns & folds fall off
       float headFalloff = 0.56 + 1.08 * smoothstep(0.162, 0.280, vTorchSelfLocalPos.y);
       // Q3 Trial 47 + 54: pitch-soaked charred burlap inside the iron cage — dark oil-tarred espresso wrap rising into deep charred soot & incandescent amber-orange ember seams beneath the flame (no salmon-pink wash, DS T1)
@@ -320,15 +320,17 @@ void main() {`,
         float ndhBS2 = ndhBS * ndhBS;
         float ndhBS4 = ndhBS2 * ndhBS2;
         float brassSide = ndhBS4 * ndhBS4 * ndhBS2;
-        float collarBand = smoothstep(0.123, 0.130, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.149, 0.156, vTorchSelfLocalPos.y));
-        float latheSeam = mix(0.42, 1.0, collarBand);
+        float collarBand = smoothstep(0.123, 0.130, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.146, 0.155, vTorchSelfLocalPos.y));
+        float verdigrisLip = smoothstep(0.145, 0.155, vTorchSelfLocalPos.y);
+        float latheSeam = mix(0.36, 1.0, collarBand);
         float brushGrain = 0.92 + 0.08 * sin(vTorchSelfLocalPos.y * 880.0);
         float fRim = 1.0 - max(0.0, dot(nView, tVDir));
         float brassRim = fRim * fRim * fRim * max(0.0, nWorld.y);
         float nzPos = max(0.0, nView.z);
         float nzSq = nzPos * nzPos;
-        outgoingLight *= mix(1.0, (0.28 + 0.68 * nzSq) * latheSeam, brassMask);
-        outgoingLight += baseAlb * brassMask * latheSeam * brushGrain * clamp(0.32 + 0.68 * nWorld.y, 0.16, 1.0) * (nzSq * 0.88 + nzPos * 0.12) * 0.36 * vec3(0.88, 0.68, 0.28);
+        vec3 lipPatinaTint = mix(vec3(1.0), vec3(0.58, 0.78, 0.66), verdigrisLip);
+        outgoingLight *= mix(vec3(1.0), vec3((0.28 + 0.68 * nzSq) * latheSeam) * lipPatinaTint, brassMask);
+        outgoingLight += baseAlb * brassMask * latheSeam * brushGrain * lipPatinaTint * clamp(0.32 + 0.68 * nWorld.y, 0.16, 1.0) * (nzSq * 0.88 + nzPos * 0.12) * 0.36 * vec3(0.88, 0.68, 0.28);
         outgoingLight += brassMask * latheSeam * brushGrain * (
           baseAlb * (brassBroad * 0.58 + brassSide * 0.34) * vec3(1.20, 0.94, 0.40) +
           (brassSharp * 0.36 + brassRim * 0.28) * vec3(1.42, 1.12, 0.54)
