@@ -242,8 +242,8 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 * ( _bevel * 0.58 + _rimGraze * 0.88 ) * _frontTilt * _stoneGrain * _chipBreak * _bLit;
             }
             if ( vBurialWorldPos.z > -109.25 && vBurialWorldNormal.z > 0.35 && vBurialWorldPos.y < -2.38 && vBurialWorldPos.y > -3.02 && abs( vBurialWorldPos.x ) < 0.85 ) {
-              // Warm golden firelight specular bloom from the two flanking oil troughs onto the lower-left & lower-right honed black-granite front corners of the sarcophagus (S10, zero when unlit, T91)
-              float _scEdge = clamp( ( abs( vBurialWorldPos.x ) - 0.34 ) * 2.25, 0.0, 1.0 );
+              // Warm golden firelight specular bloom from the two flanking oil troughs onto the lower-left & lower-right honed black-granite front corners of the sarcophagus (S10, zero when unlit, T91/T124)
+              float _scEdge = clamp( ( abs( vBurialWorldPos.x ) - 0.46 ) * 2.85, 0.0, 1.0 );
               float _scLow = clamp( ( -2.48 - vBurialWorldPos.y ) * 2.15, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.y + 3.01 ) * 8.5, 0.0, 1.0 );
               float _scCorner = _scEdge * _scEdge * _scLow;
               vec2 _scP = vBurialWorldPos.xy;
@@ -251,7 +251,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _scGrain = 0.68 + 0.64 * ( _scW.x * 0.54 + _scW.y * 0.46 );
               float _scFres = 0.45 + 0.55 * _bFresnel;
               reflectedLight.indirectSpecular += vec3( 0.28, 0.145, 0.036 ) * _scCorner * _scGrain * _scFres * _bLit;
-              reflectedLight.indirectDiffuse += vec3( 0.048, 0.024, 0.006 ) * _scCorner * _scGrain * _bLit;
+              reflectedLight.indirectDiffuse += vec3( 0.042, 0.021, 0.005 ) * _scCorner * _scGrain * _bLit;
             }`
           : '';
         const trimFriezeSheen = isTrim
@@ -367,9 +367,16 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
             vec2 _bFP = _bUV * 380.0;
             vec2 _bFL = fract( _bFP ) - 0.5;
             float _bFR = fract( dot( floor( _bFP ), vec2( 0.75487766, 0.56984029 ) ) * 43.7585 );
+            float _bSpark = clamp( ( _bFR - 0.945 ) * 21.3, 0.0, 1.0 ) * clamp( ( 0.072 - dot( _bFL, _bFL ) ) * 14.7, 0.0, 1.0 );
             diffuseColor.rgb = diffuseColor.rgb * ( 0.80 + 0.40 * ( _bW.x * 0.42 + _bW.y * 0.58 ) )
               * mix( 0.48, 1.0, clamp( ( vBurialWorldPos.y + 3.00 ) * 9.5, 0.0, 1.0 ) )
-              + vec3( 0.068, 0.060, 0.050 ) * clamp( ( _bFR - 0.945 ) * 21.3, 0.0, 1.0 ) * clamp( ( 0.072 - dot( _bFL, _bFL ) ) * 14.7, 0.0, 1.0 );
+              + vec3( 0.068, 0.060, 0.050 ) * _bSpark;
+            if ( abs( vBurialWorldNormal.y ) < 0.45 && vBurialWorldPos.y < -2.25 && vBurialWorldPos.y > -3.08 && ( vBurialWorldPos.z > -109.10 || abs( vBurialWorldPos.x ) > 0.66 || vBurialWorldPos.z < -111.50 ) ) {
+              // Exterior vertical black-granite sarcophagus chest walls (S10): deeper velvety obsidian-diorite stone so inlaid gold trim pops, with crisp quartz/mica flecks (T124)
+              float _extLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+              vec3 _extObs = mix( diffuseColor.rgb, vec3( _extLuma * 0.92, _extLuma * 0.93, _extLuma * 0.96 ), 0.36 ) * 0.52;
+              diffuseColor.rgb = _extObs + vec3( 0.052, 0.048, 0.042 ) * _bSpark;
+            }
             if ( vBurialWorldPos.z < -108.95 && vBurialWorldPos.y > -2.78 && vBurialWorldPos.y < -2.24 && abs( vBurialWorldPos.x ) < 0.72 && ( vBurialWorldNormal.y > 0.65 || abs( vBurialWorldPos.x ) < 0.63 || vBurialWorldPos.z > -111.55 ) ) {
               // Inner sarcophagus cavity wall & top lip (S11 mask close-up): irregular domain-warped two-scale stone grain & warm rim bounce
               vec2 _inP = vBurialWorldNormal.y > 0.5 ? vBurialWorldPos.xz : vec2( vBurialWorldPos.x + vBurialWorldPos.z, vBurialWorldPos.y );
