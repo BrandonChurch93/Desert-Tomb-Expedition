@@ -488,12 +488,13 @@ varying vec4 vRockShadeB;`
   float vSkyFill = clamp(max(0.0, rn.y) * 0.62 + clamp((rwy + 0.6) * 0.172414, 0.0, 1.0) * 0.38, 0.0, 1.0);
   float vRimAngle = clamp(vCourtFace * 0.88 + max(0.0, rn.y) * 0.20 + vInwardFace * 0.18, 0.0, 1.0);
   float vMouthRim = clamp((9.4 - rwz) * 0.21, 0.0, 1.0) * clamp(vCourtFace * 0.92 + 0.14, 0.0, 1.0);
-  float vRimLight = clamp(vCourtProx * (0.10 + vRimAngle * 0.76) + vMouthRim * 0.46 + vExitGlow * (0.08 + vExitFace * 0.24 + max(0.0, rn.y) * 0.10), 0.0, 1.0);
-  float vLipGain = 0.36 + vCourtProx * 0.58 + vSkyFill * 0.22 + vExitGlow * 0.24;
+  float vCourtEdgeRim = clamp((7.8 - rwz) * 0.36, 0.0, 1.0) * clamp(vCourtFace * 0.82 + vInwardFace * 0.38, 0.0, 1.0);
+  float vRimLight = clamp(vCourtProx * (0.10 + vRimAngle * 0.76) + vMouthRim * 0.48 + vCourtEdgeRim * 0.28 + vExitGlow * (0.08 + vExitFace * 0.24 + max(0.0, rn.y) * 0.10), 0.0, 1.0);
+  float vLipGain = 0.36 + vCourtProx * 0.58 + vCourtEdgeRim * 0.24 + vSkyFill * 0.22 + vExitGlow * 0.24;
   vec3 vShadowTone = vec3(0.142, 0.098, 0.078) + vec3(0.072, 0.050, 0.036) * vSkyFill + vec3(0.048, 0.032, 0.022) * vInwardFace * (1.0 - vSkyFill * 0.45) + vec3(0.038, 0.024, 0.015) * vExitGlow * (0.40 + vExitFace * 0.60);
-  vec3 vBounceTone = mix(vec3(0.56, 0.38, 0.26), vec3(0.72, 0.46, 0.27), vExitGlow * 0.65);
+  vec3 vBounceTone = mix(vec3(0.58, 0.39, 0.26), vec3(0.72, 0.46, 0.27), vExitGlow * 0.65) + vec3(0.18, 0.11, 0.05) * vCourtEdgeRim;
   vec3 vBaseShade = mix(vShadowTone, vBounceTone, vRimLight);
-  vec3 vRimScale = vec3(1.36, 0.96, 0.62) * ((vRimLight * vRimLight + 0.105 + vSkyFill * 0.055) * 0.44);
+  vec3 vRimScale = vec3(1.40, 0.99, 0.64) * ((vRimLight * vRimLight + 0.105 + vSkyFill * 0.055 + vCourtEdgeRim * 0.18) * 0.44);
   vRockShadeA = vec4(vBaseShade, vLipGain);
   vRockShadeB = vec4(vRimScale, 0.44 + rn.y * 0.40 - rn.z * 0.24);`
       : `  vRockWorldNormal = normalize(mat3(modelMatrix) * normal);`;
