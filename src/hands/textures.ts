@@ -510,14 +510,17 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       const warpB = (grime - 0.5) * 2.5 + (slub - 0.5) * 1.3;
       const diagA = Math.sin((u * 1.0 + v * 2.0) * Math.PI * 2.0 + warpA);
       const diagB = Math.sin((u * 2.0 - v * 3.0) * Math.PI * 2.0 + warpB + 1.1);
-      const pinchA = Math.pow(Math.abs(diagA), 0.72); // narrow dark crease near 0, rounded ridge near 1
-      const pinchB = Math.pow(Math.abs(diagB), 0.78);
+      // Q3 Trial 41: smooth rounded crease troughs (sqrt(d^2 + eps)) prevent sharp normal-map cusps that crush linen folds to black
+      const pinchA = Math.pow(Math.sqrt(diagA * diagA + 0.10) / Math.sqrt(1.10), 0.86);
+      const pinchB = Math.pow(Math.sqrt(diagB * diagB + 0.12) / Math.sqrt(1.12), 0.90);
       // Secondary finer linen micro-crumples crossing the main tension folds
       const microA = Math.sin((u * 3.0 + v * 5.0) * Math.PI * 2.0 + warpB * 1.2 + 0.4);
       const microB = Math.sin((u * 2.0 - v * 6.0) * Math.PI * 2.0 + warpA * 1.1 - 0.8);
-      const microPinch = 0.55 * Math.pow(Math.abs(microA), 0.82) + 0.45 * Math.pow(Math.abs(microB), 0.85);
+      const microPinch =
+        0.55 * Math.sqrt(microA * microA + 0.14) / Math.sqrt(1.14) +
+        0.45 * Math.sqrt(microB * microB + 0.14) / Math.sqrt(1.14);
       const wrinkleHeight = pinchA * 0.48 + pinchB * 0.30 + microPinch * 0.22;
-      // Crease cavity mask (peaks sharply inside pinched micro-wrinkle troughs for realistic cloth AO)
+      // Crease cavity mask (softly darkens folded linen troughs without pitch-black stripes)
       const creaseDepth = Math.max(0, 1.0 - wrinkleHeight);
       const creaseTrough = creaseDepth * creaseDepth;
 
@@ -527,12 +530,12 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       const weaveMicro = twill * 0.58 + crossFiber * 0.42;
       const clothGrain = slub * 0.30 + streak * 0.24 + weaveMicro * 0.30 + grit * 0.16;
 
-      const h = foldWave * 0.16 + wrinkleHeight * 0.50 + clothGrain * 0.24 + dust * 0.05 + grit * 0.05;
+      const h = foldWave * 0.16 + wrinkleHeight * 0.46 + clothGrain * 0.28 + dust * 0.05 + grit * 0.05;
       height[y * size + x] = Math.max(0, Math.min(1, h));
 
       // Sun-faded khaki-canvas fold highlights with warm dusty sand settled in crevices (seamless, no bright seam band)
-      const foldDark = (0.82 + 0.16 * foldWave) * (0.76 + 0.32 * wrinkleHeight) * (1.0 - 0.22 * creaseTrough);
-      const k = (0.66 + 0.17 * clothGrain + 0.11 * dust - 0.10 * grime) * foldDark;
+      const foldDark = (0.84 + 0.15 * foldWave) * (0.80 + 0.26 * wrinkleHeight) * (1.0 - 0.16 * creaseTrough);
+      const k = (0.68 + 0.16 * clothGrain + 0.11 * dust - 0.08 * grime) * foldDark;
       const ridgeDust = Math.max(0, wrinkleHeight - 0.62) * 14.0;
       const dustLift = Math.max(0, dust - 0.44) * 24.0 * foldWave + ridgeDust;
       const o = (y * size + x) * 4;
@@ -550,7 +553,7 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
   }
   return {
     map: makeDataTexture(albedo, size, size, true, true),
-    normalMap: heightToNormalMap(height, size, 2.35),
+    normalMap: heightToNormalMap(height, size, 1.45),
     roughnessMap: makeDataTexture(rough, size, size, false, true),
   };
 }

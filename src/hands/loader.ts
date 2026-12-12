@@ -176,12 +176,12 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         color: new THREE.Color('#9c947d'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(1.58, 1.58),
+        normalScale: new THREE.Vector2(1.05, 1.05),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.93,
         metalness: 0.0,
         specularIntensity: 0.06,
-        envMapIntensity: 0.25,
+        envMapIntensity: 0.34,
         vertexColors: true,
       });
       applyNearLightKnee(canvasCuffMaterial, 0.34, 0.36, 'hand', 0.78);
