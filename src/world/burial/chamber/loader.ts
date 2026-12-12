@@ -159,6 +159,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       const isGold = name === 'burial_gold';
       const isBronze = name === 'burial_bronze';
       const isTrim = name === 'burial_trim';
+      const isStar = name === 'burial_star';
       const mat = new THREE.MeshStandardMaterial({
         name,
         map: albedo,
@@ -180,7 +181,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       // For flagstones (burial_stone), add subtle multiplicative contact darkening (AO) under the flanking jar bases.
       // For hammered gold walls (burial_gold), shift from dark copper toward luminous antique champagne gold with subtle soot patina.
       mat.onBeforeCompile = (shader) => {
-        if (isStone || isGold || isGranite || isBronze || isTrim) {
+        if (isStone || isGold || isGranite || isBronze || isTrim || isStar) {
           const extraVarying = isGranite ? '\nvarying vec3 vBurialWorldNormal;' : '';
           const extraVertAssign = isGranite
             ? '\nvBurialWorldNormal = normalize( mat3( modelMatrix ) * objectNormal );'
@@ -778,6 +779,32 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
             reflectedLight.indirectSpecular *= _bAo;`,
             );
         }
+        if (isStar) {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+            // Aged Egyptian lapis-blue vault plaster grain, upper-corner soot vignette, and weathered hand-gilded star patina (S10 / T116)
+            vec2 _stP = vec2( vBurialWorldPos.x + vBurialWorldPos.y * 0.45, vBurialWorldPos.z - vBurialWorldPos.y * 0.35 );
+            float _stM1 = 0.5 + 0.5 * ( sin( _stP.x * 1.45 + sin( _stP.y * 1.15 ) * 1.4 ) * cos( _stP.y * 1.35 - sin( _stP.x * 1.05 ) * 1.3 ) );
+            float _stM2 = 0.5 + 0.5 * ( sin( _stP.x * 6.8 - _stP.y * 5.2 ) * cos( _stP.y * 7.4 + _stP.x * 4.5 ) );
+            float _stPlaster = _stM1 * 0.62 + _stM2 * 0.38;
+            // Corner smoke/soot vignette strongest where walls meet ceiling corners (S10 smoky upper corners)
+            float _stEdgeX = smoothstep( 1.8, 4.35, abs( vBurialWorldPos.x ) );
+            float _stEdgeZ = max( 1.0 - smoothstep( -112.45, -109.5, vBurialWorldPos.z ), smoothstep( -107.2, -104.55, vBurialWorldPos.z ) );
+            float _stCorner = clamp( _stEdgeX * _stEdgeZ * 0.92 + max( _stEdgeX, _stEdgeZ ) * 0.30, 0.0, 1.0 );
+            float _stSoot = 1.0 - _stCorner * ( 0.46 + 0.24 * ( 1.0 - _stM1 ) );
+            // Distinguish gold-leaf stars & frieze borders from matte lapis-indigo background
+            float _stGold = smoothstep( 0.05, 0.22, diffuseColor.r + diffuseColor.g - diffuseColor.b * 1.35 );
+            // Antique star-to-star gold leaf tarnish & uneven age wear
+            float _stWear = 0.5 + 0.5 * ( sin( vBurialWorldPos.x * 3.7 + vBurialWorldPos.z * 3.1 ) * cos( vBurialWorldPos.z * 4.3 - vBurialWorldPos.x * 2.6 ) );
+            vec3 _stLapisCol = diffuseColor.rgb * mix( vec3( 0.56, 0.62, 0.74 ), vec3( 1.16, 1.14, 1.18 ), _stPlaster );
+            // Subtle warm tomb-smoke & mineral dust veil rising across the lower frieze and central vault
+            float _stDust = ( 1.0 - smoothstep( 0.30, 2.00, vBurialWorldPos.y ) ) * ( 0.40 + 0.60 * _stM2 );
+            _stLapisCol = mix( _stLapisCol, _stLapisCol * vec3( 1.08, 0.96, 0.86 ) + vec3( 0.022, 0.017, 0.012 ), _stDust * 0.65 );
+            vec3 _stGoldCol = diffuseColor.rgb * mix( vec3( 0.42, 0.35, 0.24 ), vec3( 1.16, 1.02, 0.74 ), 0.18 + 0.82 * _stWear );
+            diffuseColor.rgb = mix( _stLapisCol, _stGoldCol, _stGold ) * _stSoot;`,
+          );
+        }
       };
       mat.customProgramCacheKey = () =>
         isGranite
@@ -790,7 +817,9 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 ? 'burial.chamber.brazierGlow.v2'
                 : isTrim
                   ? 'burial.chamber.trimFrieze.v2'
-                  : 'burial.chamber.metalShare';
+                  : isStar
+                    ? 'burial.chamber.starVault.v1'
+                    : 'burial.chamber.metalShare';
       disposables.push(mat);
       materials.set(name, mat);
     }),
