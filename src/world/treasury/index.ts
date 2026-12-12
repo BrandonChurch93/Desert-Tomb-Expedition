@@ -418,7 +418,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 outgoingLight = outgoingLight * (1.0 + _chisel * onOuterWall * (0.55 + 0.45 * _hiGuard)) * _flatLift + vec3(0.026, 0.018, 0.009) * max(_chisel, 0.0) * _hiGuard * onOuterWall * (1.0 - isBlue);
               }
               // Warm dusty halo rimming the open hero chest + moody upper-rear chiaroscuro vignette framing the chest silhouette (SR2 05)
-              if (vTExtra.z > 9.40 && vTExtra.w > -41.95) {
+              if (vTExtra.z > 9.40) {
                 float _chestRim = 0.0;
                 if (vTExtra.z > 11.15) {
                   float _wy = -3.50 + vTMasks.w * 2.60;
@@ -426,7 +426,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   float _rf = 1.0 - clamp(dot(_bd, _bd), 0.0, 1.0);
                   _chestRim = clamp((vTExtra.z - 11.15) * 4.0, 0.0, 1.0) * _rf * _rf;
                 }
-                float _urVig = clamp((vTExtra.z - 10.40) * 0.90, 0.0, 1.0) * clamp((vTMasks.w - 0.24) * 1.45, 0.0, 1.0) * (1.0 - 0.85 * _chestRim);
+                float _zFade = clamp((vTExtra.w + 42.35) * 0.85, 0.0, 1.0);
+                float _urVig = clamp((vTExtra.z - 10.40) * 0.90, 0.0, 1.0) * clamp((vTMasks.w - 0.24) * 1.45, 0.0, 1.0) * _zFade * (1.0 - 0.85 * _chestRim);
                 outgoingLight = outgoingLight * (1.0 - 0.58 * _urVig * onOuterWall) + vec3(0.095, 0.060, 0.024) * _chestRim * (0.76 + 0.72 * clamp(luma * 26.0, 0.0, 1.0)) * onOuterWall;
               }
               // Chalky faded Egyptian mineral-lapis pigment in grooves + flaking lower-panel wash on left-wall scorpion relief (SR2 05)
@@ -508,7 +509,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 float vesselMask = clamp((metalnessFactor - 0.14) * 6.25, 0.0, 1.0);
                 float _isChestStrap = step(8.80, vTExtra.z) * step(0.01, vTMasks.w) * step(vTMasks.w, 0.58) * step(vTExtra.z, 10.50);
                 float _glint = clamp((luma - 0.025) * 12.0 * (0.55 + 0.85 * clamp((vTMasks.w - 0.28) * 4.2, 0.0, 1.0)), 0.0, 1.0);
-                vec3 _iron = mix(vec3(luma * 0.62, luma * 0.46, luma * 0.28), vec3(luma * 1.38, luma * 0.96, luma * 0.48) + vec3(0.042, 0.025, 0.008) * _glint, _glint) * (0.72 + 0.28 * clamp(vTMasks.w * 11.0, 0.0, 1.0));
+                vec3 _iron = mix(vec3(luma * 0.44, luma * 0.34, luma * 0.22), vec3(luma * 1.15, luma * 0.78, luma * 0.38) + vec3(0.030, 0.017, 0.005) * _glint, _glint * _glint) * (0.72 + 0.28 * clamp(vTMasks.w * 11.0, 0.0, 1.0));
                 ${tier === 'rough'
                   ? `vec3 antiqueBronze = vec3(luma * 0.80, luma * 0.44, luma * 0.15);`
                   : `float tarnish = 0.5 + 0.32 * sin(vTExtra.z * 19.0 + sin(vTExtra.w * 15.0) * 1.8) * cos(vTExtra.w * 23.0)
