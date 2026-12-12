@@ -731,7 +731,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         ? Math.max(0, Math.min(1, (vx + 1.1) / 2.2))
                         : 0;
                       const entryGrazingLift = isEntryFrame && (nz < -0.45 || nx > 0.45)
-                        ? 1.14 + entryTorchProx * 0.24
+                        ? 1.38 + entryTorchProx * 0.28
                         : 1.0;
                       const shade = vz < -70.15
                         ? 1.0
@@ -740,7 +740,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                           : Math.max(
                               0.20,
                               Math.min(
-                                isEntryFrame ? 1.38 : 1.0,
+                                isEntryFrame ? 1.68 : 1.0,
                                 (1.0 - floorProx * 0.58)
                                   * (1.0 - ceilProx * 0.26)
                                   * (1.0 - revealShadow)
@@ -755,10 +755,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const r0 = origCol ? origCol.getX(i) : 1;
                       const g0 = origCol ? origCol.getY(i) : 1;
                       const b0 = origCol ? origCol.getZ(i) : 1;
-                      // Warm sandy limestone balance on the entry doorway frame so it harmonizes with the surrounding ashlar wall
-                      const rEntry = isEntryFrame ? 1.04 : 1.0;
-                      const gEntry = isEntryFrame ? 1.02 : 1.0;
-                      const bEntry = isEntryFrame ? 0.96 : 1.0;
+                      // Pale weathered desert limestone balance on the entry doorway frame so it separates cleanly from the shadowed rear ashlar wall
+                      const rEntry = isEntryFrame ? 1.00 : 1.0;
+                      const gEntry = isEntryFrame ? 1.04 : 1.0;
+                      const bEntry = isEntryFrame ? 1.06 : 1.0;
                       colArr[i * 3] = r0 * shade * (isLintelUnderside ? 1.15 : rEntry);
                       colArr[i * 3 + 1] = g0 * shade * (isLintelUnderside ? 0.85 : gEntry);
                       colArr[i * 3 + 2] = b0 * shade * (isLintelUnderside ? 0.45 : bEntry);
