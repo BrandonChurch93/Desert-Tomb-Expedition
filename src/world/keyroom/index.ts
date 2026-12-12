@@ -669,6 +669,17 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         const hf = 1 - hDist / 0.44;
                         shade *= 1.0 - 0.46 * hf * hf;
                       }
+                      // Deep cavernous AO inside the left gear-mechanism wall recess (vx < -2.60) so gears, chain, and counterweight rim pop in silhouette (S07)
+                      if (vx < -2.60 && vz > -69.75 && vz < -68.25 && vy > -2.85 && vy < -1.15) {
+                        const recDepth = Math.max(0, Math.min(1, (-2.60 - vx) / 0.34));
+                        const topPocket = Math.max(0, Math.min(1, (vy - -1.95) / 0.72));
+                        const backPocket = Math.max(0, Math.min(1, (-68.65 - vz) / 0.90));
+                        const cavAO = Math.min(0.76, recDepth * (0.46 + 0.24 * topPocket + 0.14 * backPocket));
+                        shade *= 1.0 - cavAO;
+                        rTint *= 1.0 - 0.08 * cavAO;
+                        gTint *= 1.0 - 0.10 * cavAO;
+                        bTint *= 1.0 - 0.14 * cavAO;
+                      }
 
                       shade = Math.max(0.10, Math.min(1.42, shade));
                       col.setXYZ(
