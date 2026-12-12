@@ -1326,10 +1326,25 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
       ironParts.push(finial);
     }
 
-    // Raised central forge-welded mounting boss
+    // Raised central forge-welded mounting boss + chamfered escutcheon edge catchlight strips
     const boss = new THREE.BoxGeometry(0.058, 0.118, 0.012);
     transformGeometry(boss, [0, -0.005, plateZ + 0.015]);
     ironParts.push(boss);
+
+    const bossEdge = new THREE.BoxGeometry(0.062, 0.122, 0.005);
+    transformGeometry(bossEdge, [0, -0.005, plateZ + 0.020]);
+    rivetParts.push(bossEdge);
+
+    for (const sx of [-1, 1]) {
+      const sideBevel = new THREE.BoxGeometry(0.007, 0.278, 0.006);
+      transformGeometry(sideBevel, [sx * 0.051, 0, plateZ + 0.010]);
+      rivetParts.push(sideBevel);
+    }
+    for (const sy of [-1, 1]) {
+      const capBevel = new THREE.BoxGeometry(0.104, 0.007, 0.006);
+      transformGeometry(capBevel, [0, sy * 0.141, plateZ + 0.010]);
+      rivetParts.push(capBevel);
+    }
 
     // 6 prominent forged dome rivets with washer collars (4 corners + 2 waist bolts)
     const rivetCoords: [number, number][] = [
@@ -1355,6 +1370,10 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
     transformGeometry(arm, [0, 0.032, -0.070]);
     ironParts.push(arm);
 
+    const armRidge = new THREE.BoxGeometry(0.015, 0.006, 0.142);
+    transformGeometry(armRidge, [0, 0.045, -0.070]);
+    rivetParts.push(armRidge);
+
     // Lower diagonal brace strut + tucked forged scroll volute
     const brace = new THREE.BoxGeometry(0.020, 0.018, 0.168);
     transformGeometry(brace, [0, -0.032, -0.076], [-0.56, 0, 0]);
@@ -1369,13 +1388,17 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
     transformGeometry(topRing, [0, 0.034, 0.002], [Math.PI / 2 - 0.14, 0, 0]);
     ironParts.push(topRing);
 
-    const rimHighlight = new THREE.TorusGeometry(0.041, 0.0042, 6, 18);
+    const rimHighlight = new THREE.TorusGeometry(0.041, 0.0046, 6, 18);
     transformGeometry(rimHighlight, [0, 0.037, 0.003], [Math.PI / 2 - 0.14, 0, 0]);
     rivetParts.push(rimHighlight);
 
     const cup = new THREE.CylinderGeometry(0.038, 0.023, 0.088, 14, 1, true);
     transformGeometry(cup, [0, -0.006, -0.004], [-0.14, 0, 0]);
     ironParts.push(cup);
+
+    const cupCollar = new THREE.TorusGeometry(0.026, 0.0042, 6, 14);
+    transformGeometry(cupCollar, [0, -0.038, -0.008], [Math.PI / 2 - 0.14, 0, 0]);
+    rivetParts.push(cupCollar);
 
     const cupFinial = new THREE.SphereGeometry(0.012, 8, 6);
     transformGeometry(cupFinial, [0, -0.055, -0.010]);

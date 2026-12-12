@@ -851,14 +851,13 @@ export class HandsMaterialLibrary {
 
     this.agedIron = regMat(new THREE.MeshStandardMaterial({
       name: 'hands_aged_iron',
-      color: new THREE.Color('#b6a490'),
-      map: iron.map,
+      color: new THREE.Color('#7a6c5e'),
       normalMap: iron.normalMap,
-      normalScale: new THREE.Vector2(1.4, 1.4),
+      normalScale: new THREE.Vector2(1.25, 1.25),
       roughnessMap: iron.roughnessMap,
-      metalnessMap: iron.metalnessMap,
-      roughness: 0.60,
-      metalness: 0.42,
+      roughness: 0.56,
+      metalness: 0.62,
+      envMapIntensity: 1.45,
     }));
 
     this.wornSteel = regMat(new THREE.MeshStandardMaterial({
