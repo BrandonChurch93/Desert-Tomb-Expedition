@@ -695,9 +695,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       shade = Math.max(0.10, Math.min(1.42, shade));
                       col.setXYZ(
                         i,
-                        origCol.getX(i) * shade * rTint,
-                        origCol.getY(i) * shade * gTint,
-                        origCol.getZ(i) * shade * bTint,
+                        Math.max(0, Math.min(1, origCol.getX(i) * shade * rTint)),
+                        Math.max(0, Math.min(1, origCol.getY(i) * shade * gTint)),
+                        Math.max(0, Math.min(1, origCol.getZ(i) * shade * bTint)),
                       );
                     }
                     col.needsUpdate = true;
