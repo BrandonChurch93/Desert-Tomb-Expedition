@@ -730,6 +730,15 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     [1.12, 0.88, 0.52],
     [0.98, 0.74, 0.42],
   );
+  // Warm amber-gold backlit collapse-dust veil framing the far gallery doorway aperture
+  // (z ≈ -74.5) so the corridor vanishing point glows with backlit golden dust (SR3 12 B)
+  pushQuad(
+    0.0, -0.85, -74.5,
+    2.65, 0, 0,
+    0, 1.95, 0,
+    [1.14, 0.88, 0.50],
+    [1.00, 0.72, 0.38],
+  );
 
   // Subtle trailing dust streaks rising behind the mid-air falling stone chunks
   // against the dark ceiling void (merged into the same draw call; 0 added dc/tex)
