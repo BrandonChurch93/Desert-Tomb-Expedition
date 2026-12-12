@@ -1676,13 +1676,17 @@ export function buildExpeditionTentGeometry(
     const uCols = new Float32Array(up.count * 3);
     for (let i = 0; i < up.count; i++) {
       const yNorm = (up.getY(i) + (h + 0.08) * 0.5) / (h + 0.08);
-      const groundAo = 0.48 + 0.52 * smoothstep(0.0, 0.24, yNorm);
-      const topCapAo = 1.0 - smoothstep(0.86, 1.0, yNorm) * 0.24;
-      const sunSide = 0.86 + 0.26 * Math.max(0, Math.min(1, (up.getX(i) / 0.038) * 0.5 + 0.5));
+      const groundAo = 0.28 + 0.72 * smoothstep(0.0, 0.20, yNorm);
+      const topCapAo = 1.0 - smoothstep(0.84, 1.0, yNorm) * 0.40;
+      const sunSide = 0.84 + 0.36 * Math.max(0, Math.min(1, (up.getX(i) / 0.038) * 0.5 + 0.5));
+      const sandDust = Math.exp(-Math.pow((yNorm - 0.12) / 0.075, 2)) * 0.26;
       const shade = groundAo * topCapAo * sunSide;
-      uCols[i * 3] = Math.min(1.22, shade * 1.05);
-      uCols[i * 3 + 1] = Math.min(1.14, shade * 0.97);
-      uCols[i * 3 + 2] = Math.min(0.98, shade * 0.83);
+      const r = shade * 1.12;
+      const g = shade * 1.02;
+      const b = shade * 0.86;
+      uCols[i * 3] = Math.min(1.30, r * (1 - sandDust) + 1.18 * sandDust);
+      uCols[i * 3 + 1] = Math.min(1.22, g * (1 - sandDust) + 1.00 * sandDust);
+      uCols[i * 3 + 2] = Math.min(1.04, b * (1 - sandDust) + 0.72 * sandDust);
     }
     upGeo.setAttribute('color', new THREE.BufferAttribute(uCols, 3));
     woodParts.push({
@@ -1697,13 +1701,17 @@ export function buildExpeditionTentGeometry(
       const cCols = new Float32Array(cp.count * 3);
       for (let i = 0; i < cp.count; i++) {
         const yNorm = (cp.getY(i) + (wallH + 0.05) * 0.5) / (wallH + 0.05);
-        const groundAo = 0.46 + 0.54 * smoothstep(0.0, 0.26, yNorm);
-        const eaveAo = 1.0 - smoothstep(0.82, 1.0, yNorm) * 0.22;
-        const sunSide = 0.88 + 0.24 * Math.max(0, Math.min(1, (cp.getX(i) / 0.026) * 0.5 + 0.5));
+        const groundAo = 0.26 + 0.74 * smoothstep(0.0, 0.22, yNorm);
+        const eaveAo = 1.0 - smoothstep(0.80, 1.0, yNorm) * 0.36;
+        const sunSide = 0.86 + 0.32 * Math.max(0, Math.min(1, (cp.getX(i) / 0.026) * 0.5 + 0.5));
+        const sandDust = Math.exp(-Math.pow((yNorm - 0.14) / 0.08, 2)) * 0.26;
         const shade = groundAo * eaveAo * sunSide;
-        cCols[i * 3] = Math.min(1.20, shade * 1.05);
-        cCols[i * 3 + 1] = Math.min(1.12, shade * 0.97);
-        cCols[i * 3 + 2] = Math.min(0.96, shade * 0.84);
+        const r = shade * 1.10;
+        const g = shade * 1.00;
+        const b = shade * 0.85;
+        cCols[i * 3] = Math.min(1.26, r * (1 - sandDust) + 1.18 * sandDust);
+        cCols[i * 3 + 1] = Math.min(1.18, g * (1 - sandDust) + 1.00 * sandDust);
+        cCols[i * 3 + 2] = Math.min(1.02, b * (1 - sandDust) + 0.72 * sandDust);
       }
       cpGeo.setAttribute('color', new THREE.BufferAttribute(cCols, 3));
       woodParts.push({
