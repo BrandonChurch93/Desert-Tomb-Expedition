@@ -1038,12 +1038,14 @@ export function buildKeyroomGeometry(
       ),
       matrix: makeTransform(0, -KEYROOM_SPIKED_CEILING.spikeCollarHeight * 0.5, 0),
     },
-    // Long slender tapered bronze spike pointing straight down (-y), unit length 1.0 scaled per instance
+    // Long slender tapered bronze spike pointing straight down (-y), unit length 1.0 scaled per instance;
+    // 4 height rings let collar AO, mid-shaft verdigris patina bands, and lower-taper bronze burnish resolve instead of interpolating straight from base to tip
     {
       geometry: new THREE.ConeGeometry(
         KEYROOM_SPIKED_CEILING.spikeBaseRadius,
         1.0,
         tierCfg.spikeRadialSegments,
+        4,
       ),
       matrix: makeTransform(0, -0.5, 0, Math.PI, 0, 0),
     },
