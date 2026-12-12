@@ -654,9 +654,9 @@ varying vec3 vStrawRim;`,
 
   const journalPages = new THREE.MeshStandardMaterial({
     name: 'camp_journal_pages',
-    color: 0xe8d9bc,
+    color: 0xf7ebd2,
     map: atlas.parchmentMap.map,
-    roughness: 0.93,
+    roughness: 0.88,
     metalness: 0.0,
     vertexColors: true,
   });
