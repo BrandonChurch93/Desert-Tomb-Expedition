@@ -440,8 +440,8 @@ export function makeScorpionChitin(
         specPart = mix(specPart, vec3(specLumClaw) * mix(vec3(1.14, 0.88, 0.54), vec3(1.18, 0.78, 0.38), clawFar), clamp(clawNear * 0.84 + clawEdgePop * 0.35 + clawFar * 0.82, 0.0, 0.88));` : telson ? `
         // Wet obsidian-amber venom sheen + deep articulated stinger-base socket, sub-aculeus neck groove & lethal dark-obsidian needle tip
         float telsonClose = 1.0 - smoothstep(6.5, 9.0, camDist);
-        diffPart *= mix(vec3(0.84, 0.76, 0.72), vec3(0.76, 0.48, 0.24), clamp(telsonNeedle * 0.85 + telsonBarb * 0.55, 0.0, 1.0)) * mix(vec3(1.0), vec3(0.28, 0.15, 0.07), telsonNeedle * telsonClose) * mix(1.0, 0.32, telsonTip * telsonClose) * mix(1.0, 0.08, telsonBase) * mix(1.0, 0.14, telsonNeckGroove * telsonClose);
-        specPart *= (mix(vec3(0.95), vec3(1.52, 1.24, 0.76), telsonNeedle) + vec3(0.58, 0.34, 0.08) * telsonBarb + 0.35 * telsonTip + 0.42 * telsonBaseLip + vec3(0.68, 0.46, 0.20) * telsonCarina * telsonClose) * mix(1.0, 0.06, telsonBase) * mix(1.0, 0.16, telsonNeckGroove * telsonClose);` : chelicera ? `
+        diffPart *= mix(vec3(0.84, 0.76, 0.72), vec3(0.76, 0.48, 0.24), clamp(telsonNeedle * 0.85 + telsonBarb * 0.55, 0.0, 1.0)) * mix(vec3(1.0), vec3(0.24, 0.13, 0.06), telsonNeedle * telsonClose) * mix(1.0, 0.26, telsonTip * telsonClose) * mix(1.0, 0.08, telsonBase) * mix(1.0, 0.08, telsonNeckGroove * telsonClose);
+        specPart *= (mix(vec3(0.95), vec3(1.52, 1.24, 0.76), telsonNeedle) + vec3(0.58, 0.34, 0.08) * telsonBarb + 0.35 * telsonTip + 0.42 * telsonBaseLip + vec3(0.92, 0.62, 0.26) * telsonCarina * telsonClose) * mix(1.0, 0.06, telsonBase) * mix(1.0, 0.10, telsonNeckGroove * telsonClose);` : chelicera ? `
         // Dark-obsidian-amber base-to-tip chitin gradient + deeper oral-cavity depth + glassy black ocellus beads
         float chelCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
         float chelOral = (1.0 - isEyeMesh) * (1.0 - smoothstep(-0.02, 0.08, abs(vChelObjPos.x))) * (1.0 - smoothstep(0.02, 0.20, vChelObjPos.z));
@@ -545,8 +545,8 @@ export function makeScorpionChitin(
         float needleGrazing = needleR2 * needleR2;
         float needleOuterArc = smoothstep(-0.22, 0.42, nView.y + nView.x * 0.45);
         float needleCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
-        warmRim += (vec3(1.00, 0.88, 0.50) * needleGrazing * needleOuterArc * telsonNeedle * (3.45 + 2.15 * telsonTip) * (0.62 + 0.38 * rimDrive)
-          + vec3(1.00, 0.74, 0.32) * telsonCarina * sharpRim * 1.25 * rimDrive * closeDamp) * nearCamDamp * needleCloseMask;` : claw ? `
+        warmRim += (vec3(1.00, 0.88, 0.50) * needleGrazing * needleOuterArc * telsonNeedle * (4.35 + 2.85 * telsonTip) * (0.62 + 0.38 * rimDrive)
+          + vec3(1.00, 0.74, 0.32) * telsonCarina * sharpRim * 1.65 * rimDrive * closeDamp) * nearCamDamp * needleCloseMask;` : claw ? `
         // Soft broad keel highlight + one-sided torch-lit organic pit lips on near claw + crisp grazing torchlight rim along raised pincer jaw serrations
         float pitTorchLip = clamp(dot(_clawBumpGrad, vec3(0.45, 0.78, 0.35)), 0.0, 1.0) * clawPit;
         float axJaw = abs(vClawObjPos.x);
@@ -589,7 +589,7 @@ export function makeScorpionChitin(
   material.customProgramCacheKey = () => claw
     ? 'scorpion-claw-wear-v37'
     : telson
-      ? 'scorpion-telson-venom-v9'
+      ? 'scorpion-telson-venom-v10'
       : leg
         ? 'scorpion-leg-joint-v12'
         : tail
