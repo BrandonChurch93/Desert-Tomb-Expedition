@@ -1843,17 +1843,17 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
       });
     }
 
-    // Seamless lower torso / abdomen rising inside front_colossi_hero chest (y = 0.36..0.68)
+    // Seamless lower torso / abdomen tapered inside front_colossi_hero waist (y = 0.10..0.58)
     // Rotated ry = Math.PI so CylinderGeometry UV/normal seam sits hidden at the back (-Z)
     parts.push({
-      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.355, 0.402, 0.60, 12, 2), 0.011, pW + 0.3),
-      matrix: makeTransform(cx, 0.36, 0.918, 0, Math.PI, 0, 1.0, 1.0, 0.70),
+      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.255, 0.335, 0.48, 12, 2), 0.009, pW + 0.3),
+      matrix: makeTransform(cx, 0.34, 0.918, 0, Math.PI, 0, 1.0, 1.0, 0.66),
     });
 
-    // Carved sandstone royal kilt waistband with chiseled horizontal belt grooves (y = 0.30..0.48)
+    // Fitted sandstone royal kilt waistband around the tapered waist (y = 0.27..0.43)
     parts.push({
-      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.376, 0.404, 0.19, 12, 2), 0.013, pW + 0.5),
-      matrix: makeTransform(cx, 0.38, 0.93, 0, Math.PI, 0, 1.02, 1.0, 0.74),
+      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.312, 0.342, 0.16, 12, 2), 0.010, pW + 0.5),
+      matrix: makeTransform(cx, 0.35, 0.93, 0, Math.PI, 0, 1.0, 1.0, 0.70),
     });
 
     // Pleated Egyptian royal shendyt kilt / lap apron nested between the seated thighs
