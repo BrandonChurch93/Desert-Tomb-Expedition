@@ -390,6 +390,76 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 }
 
+/**
+ * Q3 Trial 90: add load-time fire-soot, heat-blued iron rim patina, and charred burlap depth
+ * to the hero torch basket head (y >= 0.175 m) matching DS T1 with zero runtime cost.
+ */
+function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  const norm = geometry.getAttribute('normal');
+  if (!pos) return;
+  const smoothstep01 = (t: number): number => {
+    const c = Math.max(0, Math.min(1, t));
+    return c * c * (3 - 2 * c);
+  };
+  const colors = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const ny = norm ? norm.getY(i) : 0;
+    const r = Math.hypot(x, z);
+    let cr = 1.0;
+    let cg = 1.0;
+    let cb = 1.0;
+
+    // Iron basket cage & oil-soaked burlap head (y in [0.175, 0.295])
+    const headMask = smoothstep01((y - 0.172) / 0.010);
+    if (headMask > 0.001) {
+      const theta = Math.atan2(z, x);
+      const cageMask = smoothstep01((r - 0.0398) / 0.0024);
+      const burlapMask = 1.0 - cageMask;
+
+      // 1) Blackened iron basket cage straps & rings: subtle forged-soot mottle + hot upper-rim heat-blued sheen
+      if (cageMask > 0.001) {
+        const forgeMottle =
+          0.5 +
+          0.30 * Math.sin(y * 210.0 + theta * 5.0) +
+          0.20 * Math.cos(y * 370.0 - theta * 9.0);
+        const topRimHeat = smoothstep01((y - 0.252) / 0.032) * (0.55 + 0.45 * Math.max(0, ny));
+        const strapShade = 0.80 + 0.26 * forgeMottle;
+        const ir = strapShade * (1.0 - 0.06 * topRimHeat);
+        const ig = strapShade * (1.0 - 0.02 * topRimHeat);
+        const ib = strapShade * (1.0 + 0.18 * topRimHeat);
+        const w = headMask * cageMask;
+        cr = cr * (1 - w) + ir * w;
+        cg = cg * (1 - w) + ig * w;
+        cb = cb * (1 - w) + ib * w;
+      }
+
+      // 2) Oil-soaked burlap/pitch inner core: warmer glowing amber-char in the mid-basket, deeper soot char near top lip
+      if (burlapMask > 0.001) {
+        const topChar = smoothstep01((y - 0.246) / 0.038);
+        const midAmber =
+          smoothstep01((y - 0.186) / 0.022) *
+          smoothstep01((0.262 - y) / 0.026);
+        const br = (1.0 + 0.14 * midAmber) * (1.0 - 0.34 * topChar);
+        const bg = (1.0 + 0.04 * midAmber) * (1.0 - 0.40 * topChar);
+        const bb = (1.0 - 0.14 * midAmber) * (1.0 - 0.44 * topChar);
+        const w = headMask * burlapMask;
+        cr = cr * (1 - w) + br * w;
+        cg = cg * (1 - w) + bg * w;
+        cb = cb * (1 - w) + bb * w;
+      }
+    }
+
+    colors[i * 3] = cr;
+    colors[i * 3 + 1] = cg;
+    colors[i * 3 + 2] = cb;
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+}
+
 export async function loadHeroTool(
   spec: HeroToolSpec,
   baseUrl: string = HERO_TOOLS_BASE_URL,
@@ -423,7 +493,7 @@ export async function loadHeroTool(
           roughness: 1.0,
           metalnessMap: orm,
           metalness: 1.0,
-          vertexColors: spec.id === 'prybar',
+          vertexColors: spec.id === 'prybar' || spec.id === 'torch',
           specularIntensity: spec.id === 'prybar' ? 0.85 : 0.42,
           envMapIntensity: spec.id === 'prybar' ? 1.05 : 0.82,
           emissive: new THREE.Color(0x000000),
@@ -473,6 +543,8 @@ export async function loadHeroTool(
       if (spec.id === 'prybar') {
         irregularizePrybarWrap(geom);
         tintPrybarMaterials(geom);
+      } else if (spec.id === 'torch') {
+        tintTorchMaterials(geom);
       }
       if (geom.attributes.uv && !geom.attributes.uv1) {
         geom.setAttribute('uv1', geom.attributes.uv);
