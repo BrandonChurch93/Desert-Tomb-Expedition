@@ -382,18 +382,22 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     // Carved sunken rectangular upper-door relief panel (breaks plain slab above medallion at walking distance)
     float pMaskX = smoothstep(0.40, 0.35, abs(wx));
     float pMaskY = smoothstep(1.48, 1.53, wy) * smoothstep(2.20, 2.15, wy);
-    float pTopShadow = smoothstep(2.05, 2.18, wy) * pMaskX * pMaskY * 0.38;
-    float pLeftShadow = smoothstep(-0.22, -0.37, wx) * pMaskX * pMaskY * 0.30;
-    float pBotLit = smoothstep(1.61, 1.51, wy) * pMaskX * pMaskY * 0.24;
-    float pRightLit = smoothstep(0.24, 0.37, wx) * pMaskX * pMaskY * 0.21;
-    float pBorder = (smoothstep(0.028, 0.0, abs(abs(wx) - 0.36)) * pMaskY + smoothstep(0.028, 0.0, abs(wy - 1.51)) * pMaskX + smoothstep(0.028, 0.0, abs(wy - 2.17)) * pMaskX) * 0.24;
+    float pTopShadow = smoothstep(2.05, 2.18, wy) * pMaskX * pMaskY * 0.42;
+    float pLeftShadow = smoothstep(-0.22, -0.37, wx) * pMaskX * pMaskY * 0.32;
+    float pBotLit = smoothstep(1.61, 1.51, wy) * pMaskX * pMaskY * 0.28;
+    float pRightLit = smoothstep(0.24, 0.37, wx) * pMaskX * pMaskY * 0.23;
+    float pBorder = (smoothstep(0.028, 0.0, abs(abs(wx) - 0.36)) * pMaskY + smoothstep(0.028, 0.0, abs(wy - 1.51)) * pMaskX + smoothstep(0.028, 0.0, abs(wy - 2.17)) * pMaskX) * 0.26;
+    // Pale wind-blown sand dust settled on the horizontal lower step of the recessed upper panel
+    float pSillDust = smoothstep(0.038, 0.0, abs(wy - 1.525)) * pMaskX;
     // Deep recessed portal shadows: vertical jamb seams + bold raking left-jamb shadow + deep under-lintel cast shadow
     // + central vertical door-slab joint with sun-raked right-leaf bevel catchlight + recessed threshold shadow slot
     float sideSeam = smoothstep(0.45, 0.65, abs(wx)) * 0.54;
     float leftJambCast = smoothstep(-0.26, -0.58, wx) * 0.25;
     float topShadow = smoothstep(2.08, 2.46, wy) * 0.56;
+    // Subtle vertical desert-rain drip stains descending from the shadowed door lintel onto the upper stone slab
+    float lintelDrip = smoothstep(1.68, 2.38, wy) * pow(max(0.0, 0.5 + 0.5 * sin(wx * 23.0 + 0.9) * sin(wx * 9.5 - 0.4)), 2.0) * 0.13;
     float centerSeam = smoothstep(0.024, 0.0, abs(wx)) * smoothstep(0.38, 0.44, sunDist) * 0.38;
-    float centerSeamLit = smoothstep(0.026, 0.0, abs(wx - 0.026)) * smoothstep(0.38, 0.45, sunDist) * 0.14;
+    float centerSeamLit = smoothstep(0.026, 0.0, abs(wx - 0.026)) * smoothstep(0.38, 0.45, sunDist) * 0.15;
     float thresholdSlot = smoothstep(0.16, 0.015, wy) * 0.68;
     // Subtle warm golden-ochre wind-drifted sand wedge tucked low against both lower door jamb corners
     float cornerSand = smoothstep(0.18, 0.01, wy + (0.66 - abs(wx)) * 0.46) * smoothstep(0.32, 0.64, abs(wx));
@@ -401,9 +405,10 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     float doorDiagShadow = clamp((1.46 - wx * 0.86 - wy) * 3.4, 0.0, 1.0);
     float doorSunWedge = (1.0 - doorDiagShadow) * clamp((wy - 0.72) * 2.2, 0.0, 1.0);
     float slabGrain = sin(wy * 28.0 + sin(wx * 5.2) * 1.4) * 0.056 + sin(wx * 11.0 + wy * 9.0) * 0.042;
-    float doorShade = clamp(1.0 - sunRelief - sideSeam - leftJambCast - topShadow - centerSeam - thresholdSlot - pTopShadow - pLeftShadow - pBorder + bevelLit + rimCrestLit + pBotLit + pRightLit + centerSeamLit + slabGrain, 0.10, 1.24);
+    float doorShade = clamp(1.0 - sunRelief - sideSeam - leftJambCast - topShadow - lintelDrip - centerSeam - thresholdSlot - pTopShadow - pLeftShadow - pBorder + bevelLit + rimCrestLit + pBotLit + pRightLit + centerSeamLit + slabGrain, 0.10, 1.24);
     doorShade *= (1.0 - doorDiagShadow * 0.24 + doorSunWedge * 0.10);
     gl_FragColor.rgb *= mix(vec3(1.03, 1.00, 0.94), vec3(0.97, 0.88, 0.78), doorDiagShadow);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.14, 1.04, 0.86) + vec3(0.032, 0.024, 0.012), pSillDust * 0.46);
     gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.18, 0.96, 0.62), cornerSand * 0.65);
     stoneMod *= mix(doorShade, max(doorShade, 0.58), cornerSand * 0.55);
   } else if (wz > 0.62 && wy < 2.55 && abs(wx) > 0.68 && abs(wx) < 2.15) {
