@@ -1,54 +1,65 @@
 {
   "unit": "treasury",
+  "unit_name": "Treasury",
   "branch": "quality3/treasury",
-  "commit": "ba26bdecf8c12ceaa5692d06ab0c9e89e6a07030",
-  "rejudge_number": 174,
-  "judged_at_mt": "2026-12-12 10:54 AM MST",
+  "commit": "91605050566178f34e919de37761d0a899cc183c",
+  "owner": "/root/treasury_unit_builder",
+  "rejudge": 188,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "de55fd291329110c8bb97a0892d8947555170bc3",
-  "frametime_5leg_vs_242c116b": {
-    "walk": {
-      "view_spec": "treasury.s05 setup at pos [6.2,-1.85,-39.5], lookAt [10.5,-2.3,-40.5], vfov 43 (02-player-in-rough)",
-      "legs_ms": { "A1": 885.9, "B1": 820.8, "A2": 867.9, "B2": 816.2, "A3": 881.2 },
-      "base_median_ms": 881.2,
-      "base_mean_ms": 878.33,
-      "base_spread_ms": 18.0,
-      "base_spread_pct": 2.04,
-      "new_mean_ms": 818.50,
-      "delta_pct": -7.12,
-      "delta_mean_pct": -6.81,
-      "drawCalls": 46,
-      "triangles": 74725,
-      "baseDrawCalls": 45,
-      "baseTriangles": 74124
-    },
-    "treasury.s05": {
-      "legs_ms": { "A1": 1091.0, "B1": 866.2, "A2": 1086.7, "B2": 867.8, "A3": 1079.2 },
-      "base_median_ms": 1086.7,
-      "base_mean_ms": 1085.63,
-      "base_spread_ms": 11.8,
-      "base_spread_pct": 1.09,
-      "new_mean_ms": 867.00,
-      "delta_pct": -20.22,
-      "delta_mean_pct": -20.14,
-      "drawCalls": 50,
-      "triangles": 79299,
-      "baseDrawCalls": 50,
-      "baseTriangles": 80850
+  "previous_commit": "ba26bdecf8c12ceaa5692d06ab0c9e89e6a07030",
+  "sheet": "judging/q3/sheets/treasury-91605050-sheet.jpg",
+  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "frametime": {
+    "method": "5-leg 30-draw A/B/A/B/A",
+    "views": {
+      "walk": {
+        "view_spec": "treasury.s05 setup at pos [6.2,-1.85,-39.5], lookAt [10.5,-2.3,-40.5], vfov 43",
+        "legs_ms": { "A1": 879.1, "B1": 827.3, "A2": 876.8, "B2": 829.6, "A3": 868.0 },
+        "base_median_ms": 876.8,
+        "base_mean_ms": 874.63,
+        "base_spread_ms": 11.1,
+        "base_spread_pct": 1.27,
+        "trial_mean_ms": 828.45,
+        "delta_vs_base_median_pct": -5.51,
+        "delta_vs_base_mean_pct": -5.28,
+        "draw_calls": 46,
+        "triangles": 75205,
+        "base_draw_calls": 45,
+        "base_triangles": 74124,
+        "verdict": "PASS"
+      },
+      "treasury.s05": {
+        "legs_ms": { "A1": 1074.0, "B1": 849.6, "A2": 1083.2, "B2": 867.2, "A3": 1074.9 },
+        "base_median_ms": 1074.9,
+        "base_mean_ms": 1077.37,
+        "base_spread_ms": 9.2,
+        "base_spread_pct": 0.86,
+        "trial_mean_ms": 858.40,
+        "delta_vs_base_median_pct": -20.14,
+        "delta_vs_base_mean_pct": -20.32,
+        "draw_calls": 50,
+        "triangles": 79779,
+        "base_draw_calls": 50,
+        "base_triangles": 80850,
+        "verdict": "PASS"
+      }
     }
   },
-  "full_suite": "106/106 files, 694/694 tests PASS",
-  "lowest_resources": {
-    "root_free_mb": 1380,
-    "shm_free_mb": 768,
-    "mem_available_mb": 3961
+  "tests": {
+    "command": "npx vitest run --maxWorkers=1",
+    "files_passed": 106,
+    "files_total": 106,
+    "tests_passed": 694,
+    "tests_total": 694,
+    "verdict": "PASS"
   },
-  "sheet": "judging/q3/sheets/treasury-ba26bdec-sheet.jpg",
+  "notes": "Batch 131–134 cools closed chest planks to weathered antique cedar, deepens the recessed doorway jamb reveal, shifts clay jar linen caps to dusty neutral weathered flax, and cools clay jar bodies to weathered buff-ochre. Holds a rock-solid 9.9 PASS with clean rough/film agreement and large frame-time headroom (-5.51% walk, -20.14% treasury.s05).",
   "top_three_gaps": [
-    "In 01-refcam-rough and 05-refcam-film (right foreground), the two tall terracotta amphorae sit convincingly on the flagstones with matte clay and cream linen seals, while a whisper more drifted fine sand right around each jar foot would soften the contact edge further.",
-    "In 04-player-back-rough (looking back across the open hero chest toward the Hall doorway), the timber ceiling planks and iron-banded chest lid read richly, while a faint extra soot/dust darkening at the doorway stone lintel cornice would blend the ceiling into the weathered arch.",
-    "In 02-player-in-rough (left foreground), the spoked chariot wheel and leaning gilded statue catch warm torchlight cleanly, while slightly deeper crevice shadow along the chariot wheel hub spokes would sharpen the wooden joinery."
-  ]
+    "In 01-refcam-rough and 05-refcam-film (right foreground), the weathered buff-ochre clay jars and neutral flax linen caps look convincing and grounded, while a whisper of drifted fine sand pooling right against each jar's stone contact foot would blend them even more organically into the flagstones.",
+    "In 02-player-in-rough (left foreground), the cooled antique-bronze chariot wheel and gilded statue look crisp and rich under torchlight, while slightly deeper crevice AO inside the wheel hub spoke sockets would sharpen the joinery silhouette further.",
+    "In 04-player-back-rough (looking back toward the Hall doorway), the recessed dark doorway jamb reveal and wall sconce frame the opening cleanly, while a subtle warm-soot darkening along the timber ceiling planks immediately above the torch flame would tie the sconce into the ceiling."
+  ],
+  "timestamp_mt": "2026-12-12 16:11:03 MST"
 }
