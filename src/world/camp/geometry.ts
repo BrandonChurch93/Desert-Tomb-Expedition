@@ -2796,7 +2796,7 @@ export function buildMapTableAndPropsGeometry(
     });
   }
 
-  // Helper to shade trestle under-structure with realistic under-tabletop shadow AO & light desert dust at feet
+  // Helper to shade trestle under-structure with realistic under-tabletop shadow AO, pivot AO, & grounded sand-contact shadow
   const shadeTrestleWood = (
     geo: THREE.BufferGeometry,
     localYCenter: number,
@@ -2807,15 +2807,17 @@ export function buildMapTableAndPropsGeometry(
     for (let i = 0; i < pos.count; i++) {
       const wy = localYCenter + pos.getY(i); // approximate table-local Y (-0.375 at sand .. +0.355 under top)
       // Deep shadow directly beneath tabletop overhang, opening into warm sunlit timber mid-leg
-      const underTopShade = 1.0 - smoothstep(0.10, 0.35, wy) * 0.44;
-      // Subtle pivot-joint AO at mid-leg crossing (wy ~ -0.02)
-      const pivotAo = isVerticalLeg ? 1.0 - Math.exp(-Math.pow((wy + 0.02) / 0.08, 2)) * 0.14 : 1.0;
-      // Light wind-blown Sahara sand dusting near the bottom 12 cm of feet
-      const dustMask = smoothstep(-0.22, -0.37, wy) * 0.24;
-      const base = 0.90 * underTopShade * pivotAo;
-      cols[i * 3] = base * (1 - dustMask) + 1.18 * dustMask;
-      cols[i * 3 + 1] = base * 0.98 * (1 - dustMask) + 1.04 * dustMask;
-      cols[i * 3 + 2] = base * 0.95 * (1 - dustMask) + 0.78 * dustMask;
+      const underTopShade = 1.0 - smoothstep(0.08, 0.35, wy) * 0.52;
+      // Deeper scissor-pivot crossing AO at mid-leg crossing (wy ~ -0.02)
+      const pivotAo = isVerticalLeg ? 1.0 - Math.exp(-Math.pow((wy + 0.02) / 0.085, 2)) * 0.24 : 1.0;
+      // Grounded dark sand-contact AO right where the wooden feet enter the desert sand (wy < -0.29)
+      const footContactAo = 0.46 + 0.54 * smoothstep(-0.375, -0.285, wy);
+      // Warm wind-blown Sahara sand dusting hovering just above the contact shadow (-0.30 .. -0.20)
+      const dustMask = Math.exp(-Math.pow((wy + 0.26) / 0.055, 2)) * 0.18;
+      const base = 0.94 * underTopShade * pivotAo * footContactAo;
+      cols[i * 3] = base * (1 - dustMask) + 1.16 * dustMask;
+      cols[i * 3 + 1] = base * 0.96 * (1 - dustMask) + 1.00 * dustMask;
+      cols[i * 3 + 2] = base * 0.90 * (1 - dustMask) + 0.74 * dustMask;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     return geo;
