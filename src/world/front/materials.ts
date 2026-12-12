@@ -422,10 +422,14 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     float sunCourt = fgSun * smoothstep(6.4, 2.0, wz);
     float rawMicro = frontFastSin((wz * 20.5 - wx * 7.4) + frontFastSin(wx * 3.8 + wz * 2.7) * 1.45);
     float driftPatch = 0.68 + 0.32 * frontFastSin(wx * 1.9 - wz * 1.4 + 0.7);
-    // Shadowed canyon-throat sand: canyon-wall contact cove AO + warm court-bounce glow on near shadowed ripples
+    // Shadowed canyon-throat sand: wind-swept smooth blown sand-drift patches breaking up uniform ripples,
+    // scattered wind-lag pebble flecks, canyon-wall contact cove AO & warm court/exit bounce glow
     float shFg = (1.0 - fgSun) * smoothstep(2.6, 5.2, wz) * (1.0 - smoothstep(13.8, 15.2, wz));
-    float microRip = (rawMicro + 0.40 * (rawMicro * rawMicro - 0.5)) * driftPatch * (sunCourt + shFg * 0.58);
-    float combRip = ripple + microRip * 0.60;
+    float driftWave = 0.5 + 0.5 * frontFastSin(wx * 1.45 + wz * 0.92 + vFrontSandDrift * 3.1);
+    float blownPatch = smoothstep(0.46, 0.78, vFrontSandDrift * 0.60 + driftWave * 0.40) * shFg;
+    float shDrift = mix(driftPatch, clamp(0.18 + 0.82 * driftWave, 0.16, 1.0), shFg * 0.75);
+    float microRip = (rawMicro + 0.40 * (rawMicro * rawMicro - 0.5)) * shDrift * (sunCourt + shFg * 0.58);
+    float combRip = (ripple + microRip * 0.60) * (1.0 - blownPatch * 0.72);
     float rAmp = 0.34 - 0.04 * fgSun;
     float sunCrest = clamp(combRip * 0.88, 0.0, 1.0);
     sunCrest = sunCrest * sunCrest * sunCourt;
@@ -438,8 +442,27 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     float shBounce = max(courtBounce, exitBounce * 1.15);
     float shCrest = clamp(combRip * 0.94, 0.0, 1.0) * shFg;
     float shTrough = clamp(-combRip * 0.92, 0.0, 1.0) * shFg;
-    gl_FragColor.rgb += (vec3(0.092, 0.059, 0.026) + vec3(0.072, 0.042, 0.015) * shBounce) * shCrest + vec3(0.007, 0.005, 0.004) * shTrough + vec3(0.036, 0.022, 0.009) * exitBounce;
-    stoneMod *= (1.0 + combRip * rAmp + sunCrest * 0.14 - sunTrough * 0.22 + shCrest * (0.32 + 0.24 * shBounce) - shTrough * 0.26 + exitBounce * 0.18) * (1.0 - 0.11 * fgSun) * (1.0 - pContact) * (1.0 - wallCove * 0.42);
+    float pebLit = 0.0;
+    float pebDark = 0.0;
+    if (shFg > 0.02) {
+      vec2 gp = vec2(wx * 4.4, wz * 4.4);
+      vec2 gi = floor(gp);
+      float h0 = frontStoneHash(gi);
+      float pebThresh = 0.80 - 0.10 * smoothstep(0.35, 1.05, abs(wx));
+      if (h0 > pebThresh) {
+        vec2 pebCenter = vec2(0.24 + 0.52 * fract(h0 * 17.3), 0.24 + 0.52 * fract(h0 * 43.7));
+        vec2 pd = (fract(gp) - pebCenter) * vec2(1.0, 1.25);
+        float pebR = 0.085 + 0.085 * fract(h0 * 91.1);
+        float pebBody = smoothstep(pebR, pebR * 0.42, length(pd));
+        float pebShad = smoothstep(pebR * 1.38, pebR * 0.55, length(pd - vec2(0.035, 0.045))) * (1.0 - pebBody * 0.7);
+        float pebRim = pebBody * clamp((-pd.x - pd.y) / max(pebR, 0.01), 0.0, 1.0);
+        float pebMask = shFg * (1.0 - shCrest * 0.35);
+        pebLit = pebRim * 0.85 * pebMask;
+        pebDark = (pebBody * 0.26 + pebShad * 0.38) * pebMask;
+      }
+    }
+    gl_FragColor.rgb += (vec3(0.092, 0.059, 0.026) + vec3(0.072, 0.042, 0.015) * shBounce) * shCrest + vec3(0.007, 0.005, 0.004) * shTrough + vec3(0.036, 0.022, 0.009) * exitBounce + vec3(0.022, 0.014, 0.006) * blownPatch * (0.45 + 0.55 * shBounce) + vec3(0.095, 0.064, 0.034) * pebLit;
+    stoneMod *= (1.0 + combRip * rAmp + sunCrest * 0.14 - sunTrough * 0.22 + shCrest * (0.32 + 0.24 * shBounce) - shTrough * 0.26 + exitBounce * 0.18 + blownPatch * 0.07 - pebDark) * (1.0 - 0.11 * fgSun) * (1.0 - pContact) * (1.0 - wallCove * 0.42);
   }\n`
       : '';
 
