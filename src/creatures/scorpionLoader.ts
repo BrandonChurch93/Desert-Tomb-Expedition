@@ -555,7 +555,11 @@ export function makeScorpionChitin(
         float jawRim = sharpRim * (0.45 + 0.55 * rim);
         float jawEdgeArc = smoothstep(-0.18, 0.52, nView.y + 0.22);
         warmRim += ((vec3(1.00, 0.80, 0.48) * clawBroadKeel * (0.045 + 0.065 * clawCurve) + vec3(1.00, 0.76, 0.42) * pitTorchLip * (0.065 + 0.055 * clawCurve)) * clawNear
-          + vec3(1.00, 0.88, 0.52) * jawBlade * jawRim * (1.45 + 1.65 * jawEdgeArc * (0.45 + 0.55 * clawTip)) * (0.62 + 0.38 * rimDrive) * nearCamDamp * (0.35 + 0.95 * clawFar)) * (1.0 - clawSocket);` : leg ? `
+          + vec3(1.00, 0.88, 0.52) * jawBlade * jawRim * (1.45 + 1.65 * jawEdgeArc * (0.45 + 0.55 * clawTip)) * (0.62 + 0.38 * rimDrive) * nearCamDamp * (0.35 + 0.95 * clawFar)) * (1.0 - clawSocket);
+        if (clawFar > 0.001) {
+          float palmBelly = (1.0 - smoothstep(-0.78, -0.08, nView.y)) * (1.0 - clawSocket) * (1.0 - smoothstep(0.55, 0.85, axJaw));
+          warmRim += vec3(0.96, 0.58, 0.22) * palmBelly * (0.25 + 0.75 * rim) * (0.55 + 0.45 * glossMask) * (0.48 + 0.52 * rimDrive) * closeDamp * nearCamDamp * 0.048 * clawFar;
+        }` : leg ? `
         // Thin grazing torchlight rim separating overlapping leg segments, femur arches & joints cleanly from the body
         warmRim += vec3(1.00, 0.80, 0.44) * sharpRim * (1.0 - legSocket * 0.72) * (0.56 + 0.78 * legKnuckleLip + 0.72 * legProximalCrest) * (0.45 + 0.55 * rimDrive) * nearCamDamp * legCloseMask;` : chelicera ? `
         // Pinpoint warm torchlight catchlights on glassy black scorpion ocelli + forward bevel catchlight on mouthpart fangs
@@ -579,7 +583,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v36'
+    ? 'scorpion-claw-wear-v37'
     : telson
       ? 'scorpion-telson-venom-v9'
       : leg
