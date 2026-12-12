@@ -625,13 +625,21 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     depthWrite: false,
     side: THREE.FrontSide,
   });
-  exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v6';
+  exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v7';
   exitHaze.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vHazeWorldPos;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHazeWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vHazeWorldPos;')
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vHazeWorldPos;
+float hazeFastSin(float x) {
+  float t = fract(x * 0.15915494) * 2.0 - 1.0;
+  return -4.0 * t * (1.0 - abs(t));
+}`,
+      )
       .replace(
         '#include <tonemapping_fragment>',
         `{
@@ -641,42 +649,44 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
   float hNorm = clamp((hy + 1.15) / 2.75, 0.0, 1.0);
   // Late-afternoon desert sky & horizon gradient at the canyon mouth:
   // warm backlit amber ground dust -> glowing apricot-gold horizon -> soft dusty-cerulean desert zenith
-  vec3 lowMist = vec3(0.58, 0.26, 0.10);
-  vec3 midHaze = vec3(0.96, 0.56, 0.22);
-  vec3 horizonGlow = vec3(0.98, 0.74, 0.42);
-  vec3 zenithSky = vec3(0.38, 0.56, 0.74);
-  vec3 col = mix(lowMist, midHaze, smoothstep(0.04, 0.32, hNorm));
-  col = mix(col, horizonGlow, smoothstep(0.28, 0.60, hNorm));
-  col = mix(col, zenithSky, smoothstep(0.56, 0.98, hNorm) * 0.76);
-  // Subtle distant far-canyon sandstone strata peeking through the lower-mid desert haze
-  float bedY = hy + sin(hx * 1.15 + hy * 0.25) * 0.06 + hx * 0.03;
-  float bedWave = sin(bedY * 3.3 + 0.4) * 0.55 + sin(bedY * 7.9 - 1.1) * 0.30 + sin(bedY * 15.2 + 0.8) * 0.15;
+  vec3 lowMist = vec3(0.74, 0.38, 0.16);
+  vec3 midHaze = vec3(0.97, 0.60, 0.26);
+  vec3 horizonGlow = vec3(0.99, 0.77, 0.45);
+  vec3 zenithSky = vec3(0.33, 0.52, 0.72);
+  vec3 col = mix(lowMist, midHaze, smoothstep(0.03, 0.28, hNorm));
+  col = mix(col, horizonGlow, smoothstep(0.24, 0.56, hNorm));
+  col = mix(col, zenithSky, smoothstep(0.52, 0.96, hNorm) * 0.84);
+  // Subtle distant far-canyon sandstone strata peeking softly through the lower-mid desert haze
+  float bedY = hy + hazeFastSin(hx * 1.15 + hy * 0.25) * 0.06 + hx * 0.03;
+  float bedWave = hazeFastSin(bedY * 3.3 + 0.4) * 0.55 + hazeFastSin(bedY * 7.9 - 1.1) * 0.30 + hazeFastSin(bedY * 15.2 + 0.8) * 0.15;
   float strataSeam = smoothstep(-0.10, -0.68, bedWave);
   float strataShelf = smoothstep(0.18, 0.72, bedWave);
-  float strataVis = smoothstep(-1.06, -0.46, hy) * (1.0 - smoothstep(0.36, 0.60, hNorm));
-  float seamStrength = clamp(strataSeam * 0.46, 0.0, 0.50) * strataVis;
-  col = mix(col, vec3(0.44, 0.19, 0.09), seamStrength);
-  col = mix(col, vec3(0.98, 0.72, 0.38), strataShelf * strataVis * 0.20);
+  float strataVis = smoothstep(-1.08, -0.52, hy) * (1.0 - smoothstep(0.34, 0.58, hNorm));
+  float seamStrength = clamp(strataSeam * 0.36, 0.0, 0.40) * strataVis;
+  col = mix(col, vec3(0.48, 0.22, 0.11), seamStrength);
+  col = mix(col, vec3(0.99, 0.74, 0.40), strataShelf * strataVis * 0.18);
   // Sunlit drifting desert dust billows hovering across the lower-to-mid canyon exit air
-  float dustWaveA = sin(hx * 2.5 + hy * 1.8 + hz * 0.8) * 0.5 + 0.5;
-  float dustWaveB = sin(hx * 5.6 - hy * 3.4 + 1.4) * 0.5 + 0.5;
-  float dustPlume = smoothstep(0.34, 0.88, dustWaveA * 0.60 + dustWaveB * 0.40)
-                  * smoothstep(-1.12, -0.64, hy) * (1.0 - smoothstep(0.16, 0.56, hNorm));
-  col = mix(col, vec3(1.00, 0.80, 0.44), dustPlume * 0.50);
+  float dustWaveA = hazeFastSin(hx * 2.5 + hy * 1.8 + hz * 0.8) * 0.5 + 0.5;
+  float dustWaveB = hazeFastSin(hx * 5.6 - hy * 3.4 + 1.4) * 0.5 + 0.5;
+  float dustPlume = smoothstep(0.30, 0.86, dustWaveA * 0.60 + dustWaveB * 0.40)
+                  * smoothstep(-1.14, -0.78, hy) * (1.0 - smoothstep(0.18, 0.58, hNorm));
+  col = mix(col, vec3(1.00, 0.82, 0.48), dustPlume * 0.54);
   // Soft diagonal sunset light shafts slanting down from upper-left across the canyon exit slot
   float shaftCoord = hx * 0.95 + hy * 0.50 - hz * 0.12;
-  float shaftA = smoothstep(0.36, 0.88, sin(shaftCoord * 2.5 + 0.7) * 0.5 + 0.5);
-  float shaftB = smoothstep(0.52, 0.96, sin(shaftCoord * 4.6 - 1.1) * 0.5 + 0.5) * 0.52;
+  float shaftA = smoothstep(0.36, 0.88, hazeFastSin(shaftCoord * 2.5 + 0.7) * 0.5 + 0.5);
+  float shaftB = smoothstep(0.52, 0.96, hazeFastSin(shaftCoord * 4.6 - 1.1) * 0.5 + 0.5) * 0.52;
   float shafts = (shaftA + shaftB) * smoothstep(0.06, 0.76, hNorm) * (1.0 - smoothstep(0.72, 0.98, hNorm) * 0.55);
-  col = mix(col, vec3(1.00, 0.88, 0.58), clamp(shafts * 0.46, 0.0, 0.54));
-  // Both planes stay strictly inside the open canyon air (fade smoothly before |hx| = 1.04 and before plane bottom y = -1.15)
-  float xFade = smoothstep(1.04, 0.14, abs(hx));
-  float floorFade = smoothstep(-1.14, -0.74, hy);
-  float groundMist = smoothstep(-1.14, -0.80, hy) * smoothstep(-0.08, -0.78, hy) * 0.36;
+  col = mix(col, vec3(1.00, 0.89, 0.60), clamp(shafts * 0.44, 0.0, 0.52));
+  // Both planes stay strictly inside the open canyon air; higher core atmospheric density swallows
+  // the hard geometric edge of the distant canyon bend while hugging the low sunlit floor dust seamlessly
+  float xFade = smoothstep(1.03, 0.56, abs(hx));
+  float mistFloorY = -1.14 + hx * hx * 0.09 + hazeFastSin(hx * 3.8) * 0.035;
+  float floorFade = smoothstep(mistFloorY, mistFloorY + 0.28, hy);
+  float groundMist = smoothstep(mistFloorY, mistFloorY + 0.24, hy) * smoothstep(-0.10, -0.82, hy) * 0.50;
   float topFade = smoothstep(4.6, 3.2, hy);
-  float depthMix = mix(0.14, 0.30, smoothstep(10.6, 11.3, hz));
-  float baseAlpha = depthMix + hNorm * 0.22 + shafts * 0.14 + dustPlume * 0.18 + seamStrength * 0.20 + groundMist;
-  float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.72);
+  float depthMix = mix(0.28, 0.62, smoothstep(10.6, 11.3, hz));
+  float baseAlpha = depthMix + hNorm * 0.28 + shafts * 0.12 + dustPlume * 0.20 + seamStrength * 0.14 + groundMist;
+  float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.94);
   gl_FragColor = vec4(col, alpha);
 }
 #include <tonemapping_fragment>`,
