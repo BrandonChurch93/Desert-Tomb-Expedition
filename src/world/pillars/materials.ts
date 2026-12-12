@@ -393,11 +393,13 @@ float pillarsWallSootPlume(vec3 wp) {
         float bzNdv = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0);
         float bzRim = 1.0 - bzNdv;
         float bzRim2 = bzRim * bzRim;
+        float bzHairline = pow(bzRim, 3.0);
         float bzBurnish = clamp(1.25 - roughnessFactor * 1.45, 0.0, 1.0);
-        totalEmissiveRadiance *= bzRim2 * (0.20 + 0.95 * bzRim2) * (0.28 + 0.85 * bzBurnish);
+        vec3 bzRimTint = mix(vec3(1.0), vec3(1.24, 0.98, 0.58), smoothstep(0.45, 0.92, bzRim));
+        totalEmissiveRadiance *= bzRimTint * (bzRim2 * (0.24 + 1.05 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.45);
       `);
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v4';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v5';
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
