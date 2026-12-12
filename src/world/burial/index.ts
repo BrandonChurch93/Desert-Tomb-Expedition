@@ -209,13 +209,14 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     const applyAlabasterShader = (mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
       const cloned = mat.clone();
       cloned.roughness = 0.56;
-      cloned.customProgramCacheKey = () => 'burial.canopic.alabasterVeins.v2';
+      cloned.customProgramCacheKey = () => 'burial.canopic.alabasterVeins.v3';
       cloned.onBeforeCompile = (shader) => {
+        shader.uniforms.uBurialVesselFireLit = vesselFireLitUniform;
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', '#include <common>\nvarying vec3 vAlabPos;')
           .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlabPos = position;');
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nvarying vec3 vAlabPos;')
+          .replace('#include <common>', '#include <common>\nvarying vec3 vAlabPos;\nuniform float uBurialVesselFireLit;')
           .replace(
             '#include <map_fragment>',
             `#include <map_fragment>
@@ -227,6 +228,20 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               vec3 _vein = mix( vec3( 0.48, 0.37, 0.25 ), vec3( 0.86, 0.76, 0.58 ), _w * 0.65 + _v * 0.35 );
               float _baseAo = mix( 0.24, 1.0, smoothstep( 0.0, 0.16, _y ) );
               diffuseColor.rgb *= _vein * _baseAo;
+            }`,
+          )
+          .replace(
+            '#include <lights_fragment_end>',
+            `#include <lights_fragment_end>
+            if ( uBurialVesselFireLit > 0.001 ) {
+              // Warm oil-flame rim catch on the sculpted dark animal-head canopic lid (zero when fires are out)
+              float _lidMask = smoothstep( 0.265, 0.305, vAlabPos.y );
+              if ( _lidMask > 0.001 ) {
+                float _jf1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+                float _jRim = _jf1 * _jf1 * _jf1;
+                reflectedLight.indirectSpecular += ( vec3( 0.16, 0.070, 0.016 ) * _jRim
+                  + vec3( 0.016, 0.007, 0.002 ) * _jf1 ) * _lidMask * uBurialVesselFireLit;
+              }
             }`,
           );
       };
