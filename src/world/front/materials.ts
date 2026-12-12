@@ -201,20 +201,24 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float bedCoord = wy * 1.85 + frontFastSin(wy * 0.95 + pSide) * 0.24 + strataWarp;
       float bedId = floor(bedCoord);
       float bedPhase = fract(bedCoord) - 0.5;
-      float bedTone = (fract(bedId * 0.381966 + pSide * 0.19) - 0.5) * 0.16;
-      float strataGroove = clamp((abs(bedPhase) - 0.425) * 14.5, 0.0, 1.0) * (0.40 + 0.20 * nPylonFine);
-      float strataLip = clamp((-bedPhase - 0.28) * 5.2, 0.0, 1.0) * (0.24 + 0.10 * nPylonBed);
+      float bedTone = (fract(bedId * 0.381966 + pSide * 0.19) - 0.5) * 0.24;
+      float strataGroove = clamp((abs(bedPhase) - 0.415) * 13.5, 0.0, 1.0) * (0.42 + 0.22 * nPylonFine);
+      float strataLip = clamp((-bedPhase - 0.26) * 5.0, 0.0, 1.0) * (0.28 + 0.12 * nPylonBed);
       float vertJointPhase = abs(fract((wx * 0.95 + wz * 1.15) * 0.82 + bedId * 0.417 + strataWarp * 0.35) - 0.5);
-      float vertJoint = clamp((vertJointPhase - 0.455) * 24.0, 0.0, 1.0) * (0.28 + 0.16 * nPylonBed);
-      float microLam = clamp((abs(fract(wy * 5.6 + strataWarp * 1.8) - 0.5) - 0.42) * 13.333333, 0.0, 1.0) * 0.15 * nPylonFine;
-      float cleft = clamp((abs(frontFastSin(wx * 1.25 + wz * 0.95 - wy * 0.58 + nPylonBed * 2.6 + pSide)) - 0.945) * 20.408163, 0.0, 1.0)
-                  * clamp((nPylonFine - 0.42) * 2.5, 0.0, 1.0) * 0.30;
-      float bedCrack = clamp((0.18 - nPylonBed) * 7.142857, 0.0, 1.0) * 0.16 + strataGroove + vertJoint + microLam + cleft;
+      float vertJoint = clamp((vertJointPhase - 0.455) * 24.0, 0.0, 1.0) * (0.24 + 0.16 * nPylonBed);
+      float microLam = clamp((abs(fract(wy * 5.6 + strataWarp * 1.8) - 0.5) - 0.41) * 13.333333, 0.0, 1.0) * 0.18 * nPylonFine;
+      float cleft = clamp((abs(frontFastSin(wx * 1.25 + wz * 0.95 - wy * 0.58 + nPylonBed * 2.6 + pSide)) - 0.942) * 20.408163, 0.0, 1.0)
+                  * clamp((nPylonFine - 0.40) * 2.5, 0.0, 1.0) * 0.34;
+      float bedCrack = clamp((0.18 - nPylonBed) * 7.142857, 0.0, 1.0) * 0.18 + strataGroove + vertJoint + microLam + cleft;
       float innerCornerAO = clamp((2.62 - ax) * 1.666667, 0.0, 1.0) * clamp((1.22 - wz) * 0.961538, 0.0, 1.0) * 0.44;
       float outerWallAO = clamp((ax - 2.88) * 1.388889, 0.0, 1.0) * 0.40;
-      float batterLit = clamp(pn.y * 0.46 - pn.x * 0.24 + pn.z * 0.28, -0.18, 0.85) * 0.22 + strataLip;
+      float batterLit = clamp(pn.y * 0.46 - pn.x * 0.24 + pn.z * 0.28, -0.18, 0.85) * 0.24 + strataLip;
       float pylonRelief = max(0.28, 1.0 - bedCrack) * (1.0 - innerCornerAO) * (1.0 - outerWallAO)
-                        * (0.97 + bedTone + (nPylonBed - 0.5) * 0.18 + (nPylonFine - 0.5) * 0.10 + grainA * 0.09 + batterLit);
+                        * (0.96 + bedTone + (nPylonBed - 0.5) * 0.22 + (nPylonFine - 0.5) * 0.12 + grainA * 0.10 + batterLit);
+      // Subtle wind-blown golden sand patina hugging the lowest 35 cm where the court drift meets the cliff cheeks
+      float pylonSandDust = clamp((0.52 - wy + (nPylonBed - 0.5) * 0.16) * 2.2, 0.0, 1.0) * pylonMask;
+      pylonRelief = mix(pylonRelief, max(pylonRelief, 0.98), pylonSandDust * 0.36);
+      gl_FragColor.rgb *= mix(vec3(1.0), vec3(1.08, 1.02, 0.90), pylonSandDust * 0.42);
       stoneMod *= mix(1.0, clamp(pylonRelief, 0.28, 1.28), pylonMask);
     } else if (wz < 0.72 && wy < 3.16 && abs(wx) > 0.54) {
       // Recessed tomb-niche back wall behind both guardian colossi:
