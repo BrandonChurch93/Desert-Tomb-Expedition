@@ -324,26 +324,29 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
     (u, v, out) => {
       const du = Math.abs(Math.min(1, Math.max(0, u)) - 0.5) * 2;
       // Wide feathered outer dust halo reaching strict 0 well before quad edge (zero ribbon seam)
-      const outerFade = Math.max(0, 1 - du * du * du);
-      const dustEnvelope = Math.exp(-du * du * 3.8) * outerFade;
-      // Tighter dense inner cascade core for volumetric depth
-      const coreEnvelope = Math.exp(-du * du * 11.5);
+      const outerFade = du >= 0.94 ? 0 : Math.pow(1 - Math.pow(du / 0.94, 2.2), 1.35);
+      const dustEnvelope = Math.exp(-du * du * 2.5) * outerFade;
+      // Fuller multi-strand inner cascade core for silky sunlit volume (SR3 12)
+      const coreEnvelope = Math.exp(-du * du * 6.8) * outerFade;
 
-      const warpU = (fbmTiled(seed, hCurtain ^ 0x31a9, u * 2.0, v * 0.5, 4) - 0.5) * 0.08;
-      const streaks = fbmTiled(seed, hCurtain, (u + warpU) * 4.5, v * 0.55, 8);
-      const fineFall = tiledNoise2D(seed, hCurtain ^ 0x6b22c1, u * 6.5, v * 2.2, 16);
+      const warpU = (fbmTiled(seed, hCurtain ^ 0x31a9, u * 2.0, v * 0.5, 4) - 0.5) * 0.095;
+      const streaks = fbmTiled(seed, hCurtain, (u + warpU) * 4.8, v * 0.55, 8);
+      const fineFall = tiledNoise2D(seed, hCurtain ^ 0x6b22c1, u * 7.2, v * 2.4, 16);
       const wispBreakup = fbmTiled(seed, hCurtain ^ 0x94d3, u * 3.0, v * 1.1, 6);
+      // Braided vertical sand filaments catching desert sunlight down the cascade
+      const braid = 0.5 + 0.5 * Math.sin(((u + warpU * 0.85) * 9.0 + streaks * 0.7) * Math.PI * 2);
+      const filamentBoost = 0.62 + braid * 0.38;
 
-      const coreFilaments = coreEnvelope * (0.48 + streaks * 0.52 + fineFall * 0.24);
-      const outerDustVeil = dustEnvelope * (0.20 + wispBreakup * 0.44 + fineFall * 0.12);
-      const density = Math.min(1, coreFilaments * 0.78 + outerDustVeil * 0.55);
+      const coreFilaments = coreEnvelope * filamentBoost * (0.54 + streaks * 0.46 + fineFall * 0.24);
+      const outerDustVeil = dustEnvelope * (0.26 + wispBreakup * 0.48 + fineFall * 0.14);
+      const density = Math.min(1, coreFilaments * 0.86 + outerDustVeil * 0.62);
 
-      // Luminous backlit cream-gold inner cascade transitioning to deeper dusty ochre outer veil
-      const coreLit = Math.min(1, coreEnvelope * (0.55 + streaks * 0.55));
-      out[0] = Math.round(196 + coreLit * 59);
-      out[1] = Math.round(154 + coreLit * 82);
-      out[2] = Math.round(98 + coreLit * 96);
-      out[3] = Math.min(255, Math.round(density * 238));
+      // Luminous sunlit ivory-cream inner sand strands transitioning to warm golden-sand outer dust veil
+      const coreLit = Math.min(1, coreEnvelope * (0.58 + streaks * 0.38 + braid * 0.24));
+      out[0] = Math.round(208 + coreLit * 47);
+      out[1] = Math.round(174 + coreLit * 74);
+      out[2] = Math.round(122 + coreLit * 102);
+      out[3] = Math.min(255, Math.round(density * 246));
     },
   );
 
