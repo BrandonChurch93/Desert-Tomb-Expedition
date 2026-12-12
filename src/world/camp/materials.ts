@@ -284,7 +284,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     metalness: 0.02,
     vertexColors: true,
   });
-  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v8b';
+  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v9';
   cliffRock.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -389,10 +389,14 @@ float campRockNoise(vec2 p) {
   float campSide = (1.0 - bendMask) * smoothstep(26.0, 38.0, cameraPosition.z);
   if (campSide > 0.001) {
     float camDist = length(cameraPosition - vCampWorldPos);
-    float nearMouthSoft = smoothstep(35.0, 46.0, camDist) * 0.08;
-    float farLayer = smoothstep(39.0, 52.0, camDist) * 0.18;
+    // Both near mouth cliffs (cliff_bent_left & cliff_bent_right) are rotated 35 deg around Y,
+    // so their camp-facing front wall lies along the constant plane mouthPlane = wz + wx * tan(35 deg) ~= 31.77.
+    float mouthPlane = wz + wx * 0.70;
+    float behindMouth = 1.0 - smoothstep(25.5, 29.0, mouthPlane);
+    float nearMouthSoft = smoothstep(35.0, 46.0, camDist) * 0.08 * behindMouth;
+    float farLayer = smoothstep(39.0, 52.0, camDist) * 0.18 * (0.28 + 0.72 * behindMouth);
     float deepGorge = smoothstep(28.5, 19.0, wz) * smoothstep(25.0, 36.0, camDist) * 0.30;
-    float upperLift = smoothstep(5.0, 14.5, wy) * smoothstep(34.0, 45.0, camDist) * 0.07;
+    float upperLift = smoothstep(5.0, 14.5, wy) * smoothstep(34.0, 45.0, camDist) * 0.07 * behindMouth;
     float atmoAmt = clamp(nearMouthSoft + farLayer + deepGorge + upperLift, 0.0, 0.32) * campSide;
     // Cooler dusty rose-lavender mist in linear RGB; keep warm golden-apricot sunset glow toward upper-right
     float sunGlowZone = smoothstep(10.0, 26.0, wx) * smoothstep(3.0, 12.0, wy);
@@ -400,9 +404,6 @@ float campRockNoise(vec2 p) {
     vec3 warmSunMist = vec3(0.46, 0.30, 0.18);
     vec3 atmoCol = mix(coolMist, warmSunMist, sunGlowZone * 0.80);
     // Subtle horizontal sandstone strata relief and deep canyon-floor recess inside the central cleft
-    // Both near mouth cliffs (cliff_bent_left & cliff_bent_right) are rotated 35 deg around Y,
-    // so their camp-facing front wall lies along the constant plane mouthPlane = wz + wx * tan(35 deg) ~= 31.77.
-    float mouthPlane = wz + wx * 0.70;
     float cleftWall = smoothstep(27.0, 22.5, mouthPlane) * campSide;
     if (cleftWall > 0.001) {
       float cleftBedY = wy + wx * 0.03 + wz * 0.02;
@@ -417,52 +418,56 @@ float campRockNoise(vec2 p) {
     }
 
     // Continuous per-pixel world-space horizontal sandstone strata, crisp micro-strata ledges,
-    // and fine vertical desert-varnish mineral streaks on BOTH near mouth cliff walls
-    // (2 noise lookups max, fast analytic micro-strata & gated foot drift for frame-time efficiency)
+    // vertical fracture joints, and desert-varnish streaks on BOTH near mouth cliff walls
+    // (1 noise lookup max + fast analytic micro-strata/joints/varnish for frame-time efficiency)
     float nearStrataMask = smoothstep(25.0, 28.8, mouthPlane) * campSide;
     if (nearStrataMask > 0.001) {
-      float strataFade = 1.0 - smoothstep(32.0, 66.0, camDist) * 0.36;
+      float strataFade = 1.0 - smoothstep(50.0, 76.0, camDist) * 0.24;
       float alongWall = wx * 0.82 - wz * 0.57;
       float nBedY = wy + sin(alongWall * 0.16) * 0.26;
       float nMacro = campRockNoise(vec2(alongWall * 0.20, nBedY * 1.10));
       float nMed = 0.5 + 0.5 * sin(alongWall * 1.15 + nMacro * 3.8 + nBedY * 2.6);
-      float nShelf = smoothstep(0.24, 0.76, nMacro) * 0.68 + nMed * 0.32;
+      float nShelf = smoothstep(0.22, 0.78, nMacro) * 0.66 + nMed * 0.34;
       float nBedCycle = fract(nBedY * 0.56 + nMacro * 0.32);
-      float nSeam = smoothstep(0.15, 0.02, abs(nBedCycle - 0.5));
-      float nLip = smoothstep(0.16, 0.05, abs(nBedCycle - 0.36));
+      float nSeam = smoothstep(0.14, 0.02, abs(nBedCycle - 0.5));
+      float nLip = smoothstep(0.15, 0.04, abs(nBedCycle - 0.36));
 
-      // Fine crisp micro-strata ledges & undercut hairlines across upper sandstone faces
-      float upperFace = smoothstep(0.4, 3.8, wy);
+      // Fine crisp micro-strata ledges & vertical fracture fissures across upper sandstone faces
+      float upperFace = smoothstep(0.8, 3.6, wy);
       float nMicro = 0.5 + 0.5 * sin(alongWall * 2.1 - nMacro * 4.2 + nBedY * 5.4);
-      float microCycle = fract(nBedY * 1.90 + nMacro * 0.48 + nMed * 0.16);
-      float microUndercut = smoothstep(0.10, 0.015, abs(microCycle - 0.52)) * (0.45 + 0.55 * nMicro);
-      float microLip = smoothstep(0.11, 0.025, abs(microCycle - 0.38)) * (0.40 + 0.60 * nMicro);
+      float microCycle = fract(nBedY * 1.65 + nMacro * 0.48 + nMed * 0.16);
+      float microUndercut = smoothstep(0.11, 0.015, abs(microCycle - 0.52)) * (0.48 + 0.52 * nMicro);
+      float microLip = smoothstep(0.12, 0.025, abs(microCycle - 0.36)) * (0.45 + 0.55 * nMicro);
+      float jointCrack =
+        smoothstep(0.075, 0.014, abs(fract(alongWall * 0.28 + nMacro * 0.42) - 0.5)) *
+        (0.45 + 0.55 * nMed) *
+        upperFace;
 
       float nearStrataMod =
-        mix(0.76, 1.16, nShelf) *
-        (1.0 - nSeam * 0.24 - microUndercut * (0.16 + upperFace * 0.15)) +
-        nLip * 0.07 +
-        microLip * (0.06 + upperFace * 0.08);
+        mix(0.70, 1.22, nShelf) *
+        (1.0 - nSeam * (0.28 + upperFace * 0.14) - microUndercut * (0.18 + upperFace * 0.20) - jointCrack * 0.28) +
+        nLip * (0.10 + upperFace * 0.10) +
+        microLip * (0.08 + upperFace * 0.12);
 
       // Fine vertical manganese/iron-oxide desert-varnish streaks trickling down steep upper walls
       vec3 varnishTint = vec3(1.0);
-      if (wy > 0.8) {
-        float streakX = alongWall * 1.65 + (nMacro - 0.5) * 0.75;
+      if (wy > 1.0) {
+        float streakX = alongWall * 1.55 + (nMacro - 0.5) * 0.75;
         float vStreakA = 0.5 + 0.5 * sin(streakX * 1.9 + wy * 0.18 + nMacro * 4.4);
-        float vStreakFine = 0.5 + 0.5 * sin(streakX * 5.2 + wy * 0.38 + nMacro * 3.1);
+        float vStreakFine = 0.5 + 0.5 * sin(streakX * 4.8 + wy * 0.36 + nMacro * 3.1);
         float steepWall = 1.0 - abs(nrm.y) * 0.65;
         float varnish =
-          smoothstep(0.46, 0.82, vStreakA) *
-          smoothstep(0.28, 0.82, vStreakFine) *
+          smoothstep(0.38, 0.84, vStreakA) *
+          smoothstep(0.24, 0.80, vStreakFine) *
           upperFace *
           steepWall;
-        varnishTint = mix(vec3(1.0), vec3(0.48, 0.42, 0.45), varnish * 0.72);
+        varnishTint = mix(vec3(1.0), vec3(0.42, 0.36, 0.40), varnish * 0.84);
       }
 
       gl_FragColor.rgb = mix(
         gl_FragColor.rgb,
         gl_FragColor.rgb * nearStrataMod * varnishTint,
-        nearStrataMask * strataFade * 0.90
+        nearStrataMask * strataFade * 0.94
       );
     }
 
