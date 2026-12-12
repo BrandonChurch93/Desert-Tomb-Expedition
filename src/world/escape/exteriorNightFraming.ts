@@ -1693,29 +1693,42 @@ varying float vMrCliffMask;`,
   for (let i = 0; i < spPos.count; i++) {
     const lx = spPos.getX(i);
     const lz = spPos.getZ(i);
-    // Smooth radial taper so the sand spill tucks cleanly below y = -1.20 at outer edges
-    const nx = lx / 4.8;
-    const nz = (lz - 14.8) / 7.5;
-    const edgeMask = Math.max(0, 1 - Math.pow(nx * nx * 0.85 + nz * nz * 0.95, 1.35));
+    // Organic wavy radial taper so the wind-rippled sand spill blends seamlessly into
+    // the camp floor without a dark oval puddle seam (SR4 13b Last View)
+    const contourWarp = Math.sin(lx * 0.85 + 0.4) * 0.10 + Math.cos(lz * 0.52 - 0.3) * 0.08;
+    const nx = lx / (4.9 + contourWarp);
+    const nz = (lz - 14.8) / (7.6 + contourWarp * 1.4);
+    const edgeMask = Math.max(0, 1 - Math.pow(nx * nx * 0.82 + nz * nz * 0.90, 1.45));
     const swell =
-      Math.sin(lx * 0.68 + lz * 0.32) * 0.022 +
-      Math.cos(lx * 0.44 - lz * 0.51 + 0.6) * 0.016;
-    const ripplePhase = lz * 6.4 + Math.sin(lx * 0.92 + lz * 0.28) * 1.25;
-    const ripple = Math.sin(ripplePhase) * 0.011;
+      Math.sin(lx * 0.62 + lz * 0.30) * 0.022 +
+      Math.cos(lx * 0.41 - lz * 0.48 + 0.6) * 0.016;
+    const ripplePhase =
+      lz * 6.0 +
+      lx * 1.35 +
+      Math.sin(lx * 0.88 + lz * 0.26) * 1.45 +
+      Math.cos(lx * 1.42 - lz * 0.20) * 0.42;
+    const ripple = Math.sin(ripplePhase) * 0.012;
     // Slight sand banking near right & left canyon-mouth cliff feet
     const footBank = Math.pow(Math.max(0, (Math.abs(lx) - 2.3) / 2.5), 1.6) * 0.09 * smoothstep01(8.0, 13.5, lz) * (1 - smoothstep01(14.5, 20.5, lz));
     const wy = -1.235 * (1 - edgeMask) + (-1.138 + swell + ripple + footBank) * edgeMask;
     spPos.setY(i, wy);
-    spUv.setXY(i, lx * 0.055, lz * 0.075);
+    // Gently diagonal, wind-curved world-scaled UVs so ripples sweep naturally across the canyon exit
+    spUv.setXY(
+      i,
+      lx * 0.058 + Math.sin(lz * 0.28) * 0.036,
+      lz * 0.076 + lx * 0.024 + Math.sin(lx * 0.55 + lz * 0.20) * 0.042,
+    );
 
-    // Cool moonlit ripple crest/trough shading with deeper shadow near cliff feet
+    // Moonlit ripple crest/trough shading that warms and lifts smoothly toward the camp sand
+    // so there is no dark blue-grey boundary step at the canyon threshold
     const crestT = Math.cos(ripplePhase) * 0.5 + 0.5;
-    const cliffShade = 1.0 - 0.36 * smoothstep01(2.2, 4.4, Math.abs(lx));
-    const distShade = 0.88 + 0.14 * (1 - smoothstep01(9.5, 20.5, lz));
-    const shade = cliffShade * distShade;
-    s13bSpillColors[i * 3] = (0.58 + 0.34 * crestT) * shade;
-    s13bSpillColors[i * 3 + 1] = (0.65 + 0.34 * crestT) * shade;
-    s13bSpillColors[i * 3 + 2] = (0.78 + 0.36 * crestT) * shade;
+    const cliffShade = 1.0 - 0.30 * smoothstep01(2.3, 4.5, Math.abs(lx));
+    const campBlend = smoothstep01(12.5, 21.5, lz);
+    const outerLift = 1.0 + 0.22 * campBlend + 0.14 * (1 - edgeMask);
+    const shade = cliffShade * outerLift;
+    s13bSpillColors[i * 3] = Math.min(1.22, (0.76 + 0.32 * crestT + 0.10 * campBlend) * shade);
+    s13bSpillColors[i * 3 + 1] = Math.min(1.22, (0.80 + 0.31 * crestT + 0.07 * campBlend) * shade);
+    s13bSpillColors[i * 3 + 2] = Math.min(1.24, (0.86 + 0.30 * crestT) * shade);
   }
   s13bSpillGeo.rotateY(s13bYaw);
   s13bSpillGeo.translate(1.147, 0.0, 23.638);
