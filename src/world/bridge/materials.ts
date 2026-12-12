@@ -459,20 +459,35 @@ float bDeckNoise(vec2 p) {
     float bDoorFoot = (1.0 - smoothstep(-3.48, -2.98, vBridgeGoldWorldPos.y)) * bDoorMask;
     float bCorniceLip = (1.0 - smoothstep(0.0, 0.055, abs(vBridgeGoldWorldPos.y + 0.66))) * (1.0 - smoothstep(1.05, 1.28, bAbsX)) * bDoorMask;
     float bTorusCrest = (1.0 - smoothstep(0.0, 0.048, abs(vBridgeGoldWorldPos.y + 0.94))) * (1.0 - smoothstep(0.95, 1.18, bAbsX)) * bDoorMask;
+    // Hand-beaten antique gold-leaf sheet seams, hammered tarnish blotches & inner jamb arris catchlights (S06)
+    float bLeafCellY = floor((vBridgeGoldWorldPos.y + 3.5) * 2.35);
+    float bLeafCellX = floor((vBridgeGoldWorldPos.x + 2.0) * 2.65);
+    float bLeafRand = fract(sin(bLeafCellX * 12.9898 + bLeafCellY * 78.233) * 43758.5453);
+    float bLeafSeamH = (1.0 - smoothstep(0.0, 0.045, abs(fract((vBridgeGoldWorldPos.y + 3.5) * 2.35) - 0.5) * 2.0)) * bDoorMask;
+    float bLeafSeamV = (1.0 - smoothstep(0.0, 0.050, abs(fract((vBridgeGoldWorldPos.x + 2.0) * 2.65) - 0.5) * 2.0)) * bDoorMask * (1.0 - bJambY * 0.55);
+    float bLeafSeam = clamp(bLeafSeamH * 0.72 + bLeafSeamV * 0.52, 0.0, 1.0);
+    float bLeafBlotch = (0.5 + 0.5 * sin(vBridgeGoldWorldPos.x * 7.8 + vBridgeGoldWorldPos.y * 5.4 + bLeafRand * 6.283)) *
+      (0.5 + 0.5 * cos(vBridgeGoldWorldPos.x * 13.5 - vBridgeGoldWorldPos.y * 11.2));
+    float bLeafPatina = smoothstep(0.32, 0.86, bLeafBlotch * 0.65 + bLeafRand * 0.35) * bDoorMask;
+    float bInnerJambArris = (1.0 - smoothstep(0.0, 0.036, abs(bAbsX - 0.665))) * bJambY * smoothstep(0.25, 0.80, bPortalN.z);
+    float bLintelArris = (1.0 - smoothstep(0.0, 0.036, abs(vBridgeGoldWorldPos.y + 1.15))) * (1.0 - smoothstep(0.64, 0.84, bAbsX)) * bDoorMask;
     bPortalArrisGlint = clamp(
-      bSunCrownHighlight * 0.95 + bSunBezelCrest * 0.85 + bRayCrest * smoothstep(0.0, 0.65, bPortalN.z) * 0.72 + bCorniceLip * 0.56 + bTorusCrest * 0.44,
+      bSunCrownHighlight * 0.95 + bSunBezelCrest * 0.85 + bRayCrest * smoothstep(0.0, 0.65, bPortalN.z) * 0.72 +
+      bCorniceLip * 0.56 + bTorusCrest * 0.44 + bInnerJambArris * 0.58 + bLintelArris * 0.48,
       0.0,
       1.0
     ) * bGoldIsPortal;
     bPortalAO = clamp(
       bSunInnerGroove * 0.92 + bSunRayRoot * 0.86 + bDomeLowerCrescent * 0.78 + bRayValley * 0.72 + bRayShadowSide * 0.68 + bSunSeatAO * 0.74 +
-      bUnderCornice * 0.92 + bUnderTorus * 0.78 + bJambGroove * 0.68 + bDoorFoot * 0.48,
+      bUnderCornice * 0.92 + bUnderTorus * 0.78 + bJambGroove * 0.68 + bDoorFoot * 0.52 + bLeafSeam * 0.24 + bLeafPatina * 0.16,
       0.0,
       0.95
     ) * bGoldIsPortal;
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.76, 0.58, 0.32), bLeafPatina * 0.52);
+    diffuseColor.rgb *= (0.91 + 0.16 * bLeafRand) * (1.0 - bLeafSeam * 0.24);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.18, 0.095, 0.024), bPortalAO * 0.88);
     diffuseColor.rgb *= (1.0 - bPortalAO * 0.62);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.28, 1.14, 0.82) + vec3(0.075, 0.046, 0.010), clamp(bSunCrownHighlight * 0.85 + bSunBezelCrest * 0.65 + bRayCrest * 0.35, 0.0, 1.0));
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.28, 1.14, 0.82) + vec3(0.075, 0.046, 0.010), clamp(bSunCrownHighlight * 0.85 + bSunBezelCrest * 0.65 + bRayCrest * 0.35 + bInnerJambArris * 0.42 + bLintelArris * 0.36, 0.0, 1.0));
     // Recessed inner passage jamb returns & soffit (z in [-65.90, -64.99]):
     // warm firelit sandstone-bronze at the front lip fading smoothly into deep tomb shadow with masonry courses
     if (vBridgeGoldWorldPos.z < -64.99 && vBridgeGoldWorldPos.z > -65.91 && bAbsX < 0.70) {
@@ -514,7 +529,7 @@ float bDeckNoise(vec2 p) {
   }`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v13';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v14';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
