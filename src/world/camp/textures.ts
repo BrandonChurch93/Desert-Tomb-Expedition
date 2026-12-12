@@ -995,17 +995,17 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const nail = nailDist < 0.018 ? 1 - nailDist / 0.018 : 0;
       // Dusty sun-bleached desert patina settling in grain crevices & weathered plank edges (S01 expedition pine)
       const dustPatch = fbmTiled(seed, hWood ^ 0x41d5, u, v, 5);
-      const dust = Math.max(0, dustPatch - 0.40) * 0.82 + (bevel > 0 ? 0.22 : 0);
+      const dust = Math.max(0, dustPatch - 0.36) * 0.88 + (bevel > 0 ? 0.28 : 0);
 
       const shade =
-        (0.75 + plankShift * 0.92 + streak * 0.28 + (grain - 0.5) * 0.30 + (fineFiber - 0.5) * 0.20) *
-        (1 - seam * 0.78 - bevel * 0.34 - knot * 0.50 - split * 0.56 - nail * 0.68);
-      const rBase = 176 + plankWarm * 42;
-      const gBase = 144 + plankWarm * 32;
-      const bBase = 109 + plankWarm * 22;
-      out[0] = Math.min(255, rBase * shade + dust * 64);
-      out[1] = Math.min(255, gBase * shade + dust * 54);
-      out[2] = Math.min(255, bBase * shade + dust * 40);
+        (0.80 + plankShift * 0.78 + streak * 0.24 + (grain - 0.5) * 0.24 + (fineFiber - 0.5) * 0.16) *
+        (1 - seam * 0.72 - bevel * 0.28 - knot * 0.42 - split * 0.48 - nail * 0.62);
+      const rBase = 186 + plankWarm * 30;
+      const gBase = 166 + plankWarm * 24;
+      const bBase = 138 + plankWarm * 18;
+      out[0] = Math.min(255, rBase * shade + dust * 70);
+      out[1] = Math.min(255, gBase * shade + dust * 63);
+      out[2] = Math.min(255, bBase * shade + dust * 52);
 
       return {
         roughness: 0.86 + (1 - streak) * 0.09 + dust * 0.05,
