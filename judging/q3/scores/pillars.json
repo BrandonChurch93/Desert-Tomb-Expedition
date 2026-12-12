@@ -1,32 +1,39 @@
 {
   "unit": "pillars",
   "branch": "quality3/pillars",
-  "commit": "d4f97fed75ccc979ca879d830646147d16a87857",
-  "rejudge_number": 146,
-  "judged_at_mt": "2026-12-12 02:48 AM MST",
+  "commit": "110cdd640d295b5d99c98cf31c8bcac350101c80",
+  "rejudge_number": 158,
+  "judged_at_mt": "2026-12-12 05:58 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "f9493b8d",
+  "previous_commit": "d4f97fed75ccc979ca879d830646147d16a87857",
   "frametime_5leg_vs_242c116b": {
     "pillars.s04": {
-      "legs_ms": { "A1": 1773.4, "B1": 1751.6, "A2": 1766.2, "B2": 1762.5, "A3": 1769.5 },
-      "base_median_ms": 1769.5,
-      "base_spread_ms": 7.2,
-      "base_spread_pct": 0.41,
-      "new_mean_ms": 1757.05,
-      "delta_pct": -0.70,
+      "legs_ms": { "A1": 1785.4, "B1": 1787.0, "A2": 1801.0, "B2": 1766.8, "A3": 1811.4 },
+      "base_median_ms": 1801.0,
+      "base_mean_ms": 1799.27,
+      "base_spread_ms": 26.0,
+      "base_spread_pct": 1.44,
+      "new_mean_ms": 1776.9,
+      "delta_pct": -1.34,
+      "delta_mean_pct": -1.24,
       "drawCalls": 94,
       "triangles": 112908,
       "baseDrawCalls": 96,
       "baseTriangles": 120858
     }
   },
-  "full_suite": "104/104 files, 687/687 tests PASS (npx vitest run --maxWorkers=2)",
-  "sheet": "judging/q3/sheets/pillars-d4f97fed-sheet.jpg",
+  "full_suite": "104/104 files, 687/687 tests PASS",
+  "lowest_resources": {
+    "root_free_mb": 1382,
+    "shm_free_mb": 877,
+    "mem_available_mb": 4053
+  },
+  "sheet": "judging/q3/sheets/pillars-110cdd64-sheet.jpg",
   "top_three_gaps": [
-    "In 01-refcam-rough and 05-refcam-film (upper ceiling coffers), the recessed ceiling panels around the glowing oculus read slightly bright uniform beige; subtle soot/shadow chiaroscuro deepening toward the outer beam pockets will make the sunlit oculus shaft pop with even more drama.",
-    "In 02-player-fwd-rough (center aisle flagstones), the small scattered floor rubble stones sit with slightly light contact bases; a whisper of ochre dust drift and tighter floor-contact AO around each stone will seat them seamlessly into the swept sand.",
-    "In 04-player-back-rough (side walls above the fire troughs), the dressed ashlar courses directly above the roaring trough flames read clean uniform tan; faint rising vertical soot plumes and warm scorch gradients above the fire line will heighten lived-in antiquity."
+    "In 01-refcam-rough and 05-refcam-film, the feathered skylight bounce and deep coffer shadow pockets around the oculus look dramatically richer, while the narrow painted-band lotus collar transitions near the top of the far-right and far-left mid-hall columns could hold a whisper more warm upward flame-bounce glint.",
+    "In 02-player-fwd-rough, the weathered dusty limestone floor debris chips seat much more naturally, while a faint warm golden bounce along the bevelled inner edge of the right-hand fire-trough curb will soften the crisp dark vertical corner seam.",
+    "In 04-player-back-rough, the incandescent white-gold trough flame hearts pop vividly, while the back of the foreground bronze mirror disc on the left reads quite dark matte olive; a hairline warm rim catchlight along its chased back-plate bezel will separate it even more cleanly from the column behind it."
   ]
 }
