@@ -567,11 +567,11 @@ function createSandImpactHaloTexture(seed: number): THREE.Texture | null {
       const core = Math.exp(-(du * du * 14.0 + dv * dv * 20.0));
       const rawAlpha = env * (0.62 * wisp + 0.38 * core);
 
-      // Muted warm sand-dust at column impact -> cool moonlit haze outward (no bright bloom)
-      const warm = Math.min(1, core * 0.72 + (1 - Math.min(1, Math.sqrt(r2))) * 0.22);
-      const rBase = 138 + warm * 48 + (wisp - 0.5) * 10;
-      const gBase = 148 + warm * 14 + (wisp - 0.5) * 8;
-      const bBase = 166 - warm * 46 + (wisp - 0.5) * 8;
+      // Cool moonlit limestone-dust plume with a subtle pale dusty-stone core (SR4 13a; no yellow bloom)
+      const coreLift = Math.min(1, core * 0.75 + (1 - Math.min(1, Math.sqrt(r2))) * 0.20);
+      const rBase = 136 + coreLift * 22 + (wisp - 0.5) * 10;
+      const gBase = 148 + coreLift * 20 + (wisp - 0.5) * 9;
+      const bBase = 168 + coreLift * 14 + (wisp - 0.5) * 8;
 
       // Zero-mean triangular dither to eliminate 8-bit banding against dark breach
       const tri = (hash(px * 3 + 17, py * 3 + 29) + hash(px * 3 + 71, py * 3 + 43) - 1.0) * 0.75;
