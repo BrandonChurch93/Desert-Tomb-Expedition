@@ -245,25 +245,30 @@ void main() {`,
       outgoingLight *= mix(vec3(1.0), vec3(0.09, 0.13, 0.10), rimMask);
       // Flame-from-above directional falloff: upper turns catch stronger warm flame light, lower turns & folds fall off
       float headFalloff = 0.56 + 1.08 * smoothstep(0.162, 0.280, vTorchSelfLocalPos.y);
-      // Q3 Trial 47 + 54 + 66 + 68: pitch-soaked charred burlap inside the iron cage — weathered woven khaki-brown below transitioning into soot-blackened upper char (compressing near-flame PointLight blowout) with incandescent amber-orange ember seams beneath the flame (DS T1)
+      // Q3 Trial 47 + 54 + 66 + 68 + 74: pitch-soaked charred woven burlap inside the iron cage — crisp warp/weft hemp weave across lower & upper folds, soot-charred upper burlap (no smooth caramel wash), and tight smoldering ember seams tucked between threads (DS T1)
       if (headLinenMask > 0.001) {
+        float bAngle = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
+        float weftThread = 0.5 + 0.5 * sin(vTorchSelfLocalPos.y * 360.0 + sin(bAngle * 9.0) * 1.1);
+        float warpThread = 0.5 + 0.5 * sin(bAngle * 48.0 + sin(vTorchSelfLocalPos.y * 65.0) * 0.7);
+        float burlapWeave = mix(0.58, 1.24, 0.58 * weftThread + 0.42 * warpThread);
+        float threadGap = 1.0 - smoothstep(0.25, 0.72, 0.58 * weftThread + 0.42 * warpThread);
         float upperChar = smoothstep(0.204, 0.258, vTorchSelfLocalPos.y);
         float pitchGrad = smoothstep(0.168, 0.224, vTorchSelfLocalPos.y);
-        float topCharDark = 1.0 - 0.94 * upperChar;
+        float topCharDark = 1.0 - 0.78 * upperChar;
         float tarSoot = mix(0.48, 0.84, pitchGrad) * topCharDark;
         float linenLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
-        float upperBlowoutCap = mix(1.0, 1.0 / (1.0 + linenLum * 12.0), upperChar);
-        outgoingLight *= mix(1.0, (0.045 + 0.48 * tarSoot) * upperBlowoutCap, headLinenMask);
-        outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * (0.76 * tarSoot) * vec3(1.20, 0.56, 0.14);
-        float emberBand = smoothstep(0.188, 0.258, vTorchSelfLocalPos.y);
+        float upperBlowoutCap = mix(1.0, 1.0 / (1.0 + linenLum * 10.0), upperChar);
+        outgoingLight *= mix(1.0, (0.065 + 0.48 * tarSoot) * upperBlowoutCap * mix(1.0, burlapWeave, 0.55 + 0.35 * upperChar), headLinenMask);
+        outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * (0.78 * tarSoot) * burlapWeave * vec3(1.14, 0.60, 0.20);
+        float emberBand = smoothstep(0.194, 0.260, vTorchSelfLocalPos.y);
         if (emberBand > 0.001) {
           float w1 = sin(vTorchSelfLocalPos.x * 112.0 + vTorchSelfLocalPos.y * 64.0 + vTorchSelfLocalPos.z * 88.0);
           float w2 = cos(vTorchSelfLocalPos.x * 74.0 - vTorchSelfLocalPos.y * 124.0 + vTorchSelfLocalPos.z * 96.0);
           float w3 = sin(vTorchSelfLocalPos.x * 164.0 + vTorchSelfLocalPos.z * 148.0 - vTorchSelfLocalPos.y * 54.0);
           float seamField = 0.45 * w1 + 0.35 * w2 + 0.20 * w3;
-          float seamRaw = clamp(1.0 - abs(seamField) * 3.4, 0.0, 1.0);
-          float emberSeam = seamRaw * seamRaw * sqrt(seamRaw) * emberBand;
-          float coreGlow = smoothstep(0.224, 0.274, vTorchSelfLocalPos.y) * (0.35 + 0.65 * clamp(0.5 + 0.5 * w1 * w2, 0.0, 1.0));
+          float seamRaw = clamp(1.0 - abs(seamField) * 6.2, 0.0, 1.0);
+          float emberSeam = seamRaw * seamRaw * sqrt(seamRaw) * emberBand * (0.35 + 0.65 * threadGap);
+          float coreGlow = smoothstep(0.244, 0.282, vTorchSelfLocalPos.y) * (0.30 + 0.70 * threadGap) * clamp(0.45 + 0.55 * w1 * w2, 0.0, 1.0);
           // Discrete glowing ember specks scattered on the charred wrap inside the cage (deterministic 3D cell hash)
           vec3 eGrid = vTorchSelfLocalPos * vec3(62.0, 56.0, 62.0);
           vec3 eCell = floor(eGrid);
@@ -273,14 +278,14 @@ void main() {`,
           float eHash3 = fract(sin(dot(eCell, vec3(113.5, 271.9, 124.6))) * 43758.5453);
           vec3 eJitter = (vec3(eHash1, eHash2, eHash3) - 0.5) * 0.48;
           float eDist = length(eFrac - eJitter);
-          float eKeep = step(0.66, fract(eHash1 * 17.3 + eHash2 * 9.1));
-          float emberSpeckCore = eKeep * (1.0 - smoothstep(0.05, 0.16, eDist)) * emberBand;
-          float emberSpeckHalo = eKeep * (1.0 - smoothstep(0.10, 0.34, eDist)) * emberBand;
+          float eKeep = step(0.68, fract(eHash1 * 17.3 + eHash2 * 9.1));
+          float emberSpeckCore = eKeep * (1.0 - smoothstep(0.04, 0.14, eDist)) * emberBand;
+          float emberSpeckHalo = eKeep * (1.0 - smoothstep(0.08, 0.28, eDist)) * emberBand;
           outgoingLight += headLinenMask * (
-            coreGlow * 0.24 * vec3(2.40, 0.72, 0.05) +
-            emberSeam * 0.56 * vec3(3.00, 0.74, 0.04) +
-            emberSpeckHalo * 0.72 * vec3(2.60, 0.56, 0.03) +
-            emberSpeckCore * 1.70 * vec3(3.60, 1.45, 0.16)
+            coreGlow * 0.12 * vec3(2.20, 0.40, 0.02) +
+            emberSeam * 0.34 * vec3(2.80, 0.54, 0.03) +
+            emberSpeckHalo * 0.55 * vec3(2.50, 0.48, 0.02) +
+            emberSpeckCore * 1.55 * vec3(3.60, 1.35, 0.14)
           );
         }
       }
