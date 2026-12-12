@@ -243,16 +243,16 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float rowCoord = wy * 1.42;
       float rowId = floor(rowCoord);
       float rowPhase = fract(rowCoord) - 0.5;
-      float hCourse = clamp((abs(rowPhase) - 0.446) * 26.0, 0.0, 1.0) * 0.28;
-      float hLip = clamp((-rowPhase - 0.34) * 11.0, 0.0, 1.0) * 0.095;
+      float hCourse = clamp((abs(rowPhase) - 0.442) * 28.0, 0.0, 1.0) * 0.36;
+      float hLip = clamp((-rowPhase - 0.33) * 12.0, 0.0, 1.0) * 0.145;
       float colCoord = wx * 0.74 + mod(rowId, 2.0) * 0.5;
-      float vCourse = clamp((abs(fract(colCoord) - 0.5) - 0.460) * 32.0, 0.0, 1.0) * 0.20;
-      float blockTone = frontFastSin(rowId * 3.1 + floor(colCoord) * 5.7) * 0.072;
-      float dressGrain = frontFastSin(wy * 24.0 + wx * 2.2 + grainA * 1.5) * 0.044;
+      float vCourse = clamp((abs(fract(colCoord) - 0.5) - 0.458) * 34.0, 0.0, 1.0) * 0.28;
+      float blockTone = frontFastSin(rowId * 3.1 + floor(colCoord) * 5.7) * 0.115;
+      float dressGrain = frontFastSin(wy * 24.0 + wx * 2.2 + grainA * 1.5) * 0.068;
       // Continuous upper-left canyon-rim diagonal cast shadow sweeping across left niche wall & tomb door (matching SR2 02)
       float nicheDiag = clamp((1.48 - wx * 0.86 - wy) * 3.2, 0.0, 1.0) * clamp((0.40 - wx) * 2.5, 0.0, 1.0);
-      float wallShade = clamp(1.0 - max(crownShadow, torsoShadow) - friezeSoffitAO - cornerAO - hCourse - vCourse - nicheDiag * 0.22 + hLip, 0.26, 1.10);
-      stoneMod *= mix(1.0, wallShade * (0.98 + grainA * 0.075 + blockTone + dressGrain), wallMask);
+      float wallShade = clamp(1.0 - max(crownShadow, torsoShadow) - friezeSoffitAO - cornerAO - hCourse - vCourse - nicheDiag * 0.22 + hLip, 0.24, 1.12);
+      stoneMod *= mix(1.0, wallShade * (0.98 + grainA * 0.085 + blockTone + dressGrain), wallMask);
     }
     if (wy > 3.12 && abs(wx) < 2.52) {
       if (wy < 4.35) {
