@@ -571,7 +571,11 @@ export function makeScorpionChitin(
           + vec3(1.00, 0.90, 0.66) * sharpRim * chelTip * 0.65 * rimDrive * closeDamp * nearCamDamp * (1.0 - isEyeMesh)) * chelCloseMask;` : !tail ? `
         // Worn bronze-amber beveled plate edges along dorsal tergite lips + crisp grazing brow & supra-ocular carinae
         warmRim += (vec3(0.98, 0.76, 0.44) * plateLip * (0.45 + 0.55 * rim) * 0.86
-          + vec3(1.00, 0.72, 0.32) * prosomaRidge * sharpRim * 1.05) * rimDrive * closeDamp * nearCamDamp * bodyCloseMask;` : `
+          + vec3(1.00, 0.72, 0.32) * prosomaRidge * sharpRim * 1.05) * rimDrive * closeDamp * nearCamDamp * bodyCloseMask;
+        if (bodyCloseMask > 0.001) {
+          float tergiteMembrane = (1.0 - smoothstep(0.025, 0.085, seamDist)) * tergiteSpan;
+          warmRim += vec3(0.82, 0.38, 0.08) * tergiteMembrane * (0.28 + 0.72 * rim) * (0.40 + 0.60 * rimDrive) * closeDamp * nearCamDamp * 0.22 * bodyCloseMask;
+        }` : `
         // Crisp warm torch-gold grazing bevel highlights along overhanging metasoma tail-ring lips & twin lateral carina ridges
         warmRim += vec3(1.00, 0.72, 0.30) * (tailLip * 0.92 + tailKeel * 0.42 + tailCarina * 0.72) * sharpRim * rimDrive * closeDamp * nearCamDamp * 0.68 * (1.0 - tailSocket * 0.90) * tailCloseMask;`}
 
@@ -592,7 +596,7 @@ export function makeScorpionChitin(
           ? 'scorpion-tail-ring-v6'
           : chelicera
             ? 'scorpion-chelicera-v6'
-            : 'scorpion-chitin-satin-v19';
+            : 'scorpion-chitin-satin-v20';
   return material;
 }
 
