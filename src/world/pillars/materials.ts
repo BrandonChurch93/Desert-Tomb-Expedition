@@ -568,11 +568,12 @@ float pillarsWallSootPlume(vec3 wp) {
         // Keep the dusty stepped pedestal base matte and grounded while letting the stem & mirror bezel catch warm bronze rim glint
         float bzUpMask = smoothstep(0.32, 0.76, normalize(vBronzeWorldNorm).y) * (1.0 - bzBezelEm);
         float bzFootRimFade = smoothstep(-3.34, -2.92, vBronzeWorldPos.y) * (1.0 - bzUpMask * 0.85);
-        vec3 bzRimTint = mix(vec3(1.0), mix(vec3(1.24, 0.98, 0.58), vec3(1.42, 0.96, 0.44), bzBezelEm), smoothstep(0.42, 0.90, bzRim));
-        totalEmissiveRadiance *= bzFootRimFade * (1.0 + 0.55 * bzBezelEm) * bzRimTint * (bzRim2 * (0.24 + 1.05 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.45);
+        float bzEdgeGate = smoothstep(0.36, 0.82, bzRim);
+        vec3 bzRimTint = mix(vec3(0.92, 0.78, 0.54), mix(vec3(1.24, 0.98, 0.58), vec3(1.42, 0.96, 0.44), bzBezelEm), smoothstep(0.42, 0.90, bzRim));
+        totalEmissiveRadiance *= bzFootRimFade * (0.35 + 0.65 * bzEdgeGate) * (1.0 + 0.50 * bzBezelEm * bzEdgeGate) * bzRimTint * (bzRim2 * (0.24 + 1.05 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.45);
       `);
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v10';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v11';
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
