@@ -395,6 +395,23 @@ void main() {`,
       outgoingLight = mix(vec3(lum), outgoingLight, cKeep);
     }
     if (uIsTorchRole > 0.5) {
+      // Q3 Trial 57: DS T1 dark forged wrought-iron cage straps, wire bindings & rivets (y >= 0.160, above the brass collar)
+      float cageIronMask = smoothstep(0.160, 0.170, vTorchSelfLocalPos.y) * smoothstep(0.22, 0.52, metalnessFactor);
+      if (cageIronMask > 0.001) {
+        vec3 vDirC = normalize(vViewPosition);
+        float ndvC = max(0.0, dot(nView, vDirC));
+        float upYC = max(0.0, nWorld.y);
+        // Dark forged gunmetal base (stays deep charcoal on flat faces; crisp hammered-steel & firelight glints on curved straps & rivets)
+        float specBroad = pow(max(0.0, dot(nView, normalize(vDirC + vec3(-0.22, 0.68, 0.70)))), 14.0);
+        float specSharp = pow(max(0.0, dot(nView, normalize(vDirC + vec3(0.10, 0.80, 0.59)))), 42.0);
+        float hammerVar = 0.62 + 0.38 * sin(vTorchSelfLocalPos.y * 260.0 + vTorchSelfLocalPos.x * 190.0) * cos(vTorchSelfLocalPos.z * 210.0 - vTorchSelfLocalPos.y * 140.0);
+        outgoingLight += cageIronMask * hammerVar * (
+          (0.008 + 0.022 * ndvC * ndvC) * vec3(0.88, 0.80, 0.72) +
+          specBroad * 0.075 * vec3(1.06, 0.84, 0.62) +
+          specSharp * 0.16 * vec3(1.22, 0.98, 0.74) +
+          upYC * upYC * 0.045 * vec3(1.28, 0.72, 0.30)
+        );
+      }
       // Q3 Trial 20 + 42: warm firelight rim-scatter on the upper forged-iron cage straps, rivets, and top bevel lip right below the flame.
       // Applied after uChromaKeep so the warm amber-orange grazing scatter stays rich while the flat iron body remains dark charcoal.
       float upperIronMask = smoothstep(0.195, 0.268, vTorchSelfLocalPos.y) * smoothstep(0.22, 0.52, metalnessFactor);
