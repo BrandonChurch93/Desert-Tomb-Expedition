@@ -215,12 +215,14 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   const applyState = (t: number): void => {
     group.visible = active;
     const pastCanyonMouth = progress >= 0.98;
+    const deepInteriorEscape = progress < 0.60;
     rescueSpotLight.visible = active && progress > 0.01;
-    // Past the canyon mouth (escape.s13b, progress >= 0.98), the facade-aimed
-    // SpotLight is 22 m behind the camera and lights zero pixels; detaching it
-    // from the scene graph avoids a wasted per-pixel SpotLight pass in SwiftShader
+    // Past the canyon mouth (escape.s13b, progress >= 0.98) or deep inside the
+    // tomb (escape.s12, progress < 0.60, >110 m from canyon-mouth light with
+    // distance 34 m), rescueSpotLight lights zero pixels; detaching it from the
+    // scene graph avoids a wasted per-pixel SpotLight PBR pass in SwiftShader
     // while keeping rescueSpotLight.visible intact for unit state contracts.
-    if (pastCanyonMouth) {
+    if (pastCanyonMouth || deepInteriorEscape) {
       if (rescueSpotLight.parent === group) {
         group.remove(rescueSpotLight, rescueSpotLight.target);
       }
@@ -229,15 +231,23 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     }
     moonLight.visible = active;
     geom.sandFloodInteriorMesh.visible = !pastCanyonMouth;
-    geom.sandFloodRampMesh.visible = !pastCanyonMouth;
+    geom.sandFloodRampMesh.visible = !pastCanyonMouth && !deepInteriorEscape;
     geom.sandConesMesh.visible = !pastCanyonMouth;
     geom.sandCurtainsMesh.visible = !pastCanyonMouth;
     geom.fallingKingMesh.visible = !pastCanyonMouth;
-    geom.doorwayHeapMesh.visible = !pastCanyonMouth;
-    geom.brokenLintelsMesh.visible = !pastCanyonMouth;
+    geom.doorwayHeapMesh.visible = !pastCanyonMouth && !deepInteriorEscape;
+    geom.brokenLintelsMesh.visible = !pastCanyonMouth && !deepInteriorEscape;
     geom.ceilingChunksMesh.visible = !pastCanyonMouth;
     geom.rubbleBlocksMesh.visible = !pastCanyonMouth;
     geom.dustSheetsMesh.visible = !pastCanyonMouth;
+    for (const heroName of [
+      'escape_hero_doorway_frame',
+      'escape_hero_doorway_masonry',
+      'escape_hero_fractured_lintels',
+    ]) {
+      const h = group.getObjectByName(heroName);
+      if (h) h.visible = !deepInteriorEscape;
+    }
 
     // 1. Rising sculpted desert-sand flood planes (Areas 8..4 interior + Area 3 ramp)
     const floodOffset =
@@ -439,8 +449,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[1],
         ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2],
       );
-      geom.daylightShaftOuterMesh.visible = true;
-      geom.daylightShaftCoreMesh.visible = true;
+      geom.daylightShaftOuterMesh.visible = !deepInteriorEscape;
+      geom.daylightShaftCoreMesh.visible = !deepInteriorEscape;
       geom.debrisSparksMesh.visible = active;
       materials.debrisSpark.opacity = 0.92;
       materials.dustHazeSheet.color.setHex(0xf4dfb4);
