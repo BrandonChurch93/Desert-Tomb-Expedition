@@ -373,11 +373,11 @@ export function createTreasuryTextureAtlas(
     const burnish = n > 0.5 ? (n - 0.5) * 1.9 : 0;
     const verdigris = patina > 0.68 ? (patina - 0.68) * 1.6 : 0;
     const dustVeil = dust > 0.62 ? (dust - 0.62) * 0.85 : 0;
-    out[0] = 152 + n * 30 + burnish * 26 - verdigris * 28 + dustVeil * 22;
-    out[1] = 136 + n * 28 + burnish * 24 + verdigris * 16 + dustVeil * 20;
-    out[2] = 86 + n * 18 + burnish * 12 + verdigris * 18 + dustVeil * 16;
+    out[0] = 114 + n * 28 + burnish * 24 - verdigris * 24 + dustVeil * 20;
+    out[1] = 104 + n * 26 + burnish * 20 + verdigris * 14 + dustVeil * 18;
+    out[2] = 74 + n * 18 + burnish * 12 + verdigris * 16 + dustVeil * 16;
     return {
-      roughness: Math.max(0.24, 0.42 + n * 0.14 - burnish * 0.18 + verdigris * 0.22 + dustVeil * 0.18),
+      roughness: Math.max(0.32, 0.52 + n * 0.14 - burnish * 0.16 + verdigris * 0.20 + dustVeil * 0.18),
       height: 0.44 + n * 0.34 + burnish * 0.12,
     };
   });
