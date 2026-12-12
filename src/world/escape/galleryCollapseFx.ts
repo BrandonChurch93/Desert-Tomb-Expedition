@@ -397,7 +397,9 @@ function buildForegroundFlagstonesGeometry(): THREE.BufferGeometry {
     nMat.getNormalMatrix(mat);
     const baseIdx = positions.length / 3;
     for (let k = 0; k < pAttr.count; k++) {
+      const localX = pAttr.getX(k);
       const localY = pAttr.getY(k);
+      const localZ = pAttr.getZ(k);
       v.fromBufferAttribute(pAttr, k).applyMatrix4(mat);
       positions.push(v.x, v.y, v.z);
       n.fromBufferAttribute(nAttr, k).applyMatrix3(nMat).normalize();
@@ -406,16 +408,28 @@ function buildForegroundFlagstonesGeometry(): THREE.BufferGeometry {
       // Crisp crevice shading & sand-bank grounding via vertex colors (0 extra draw calls):
       // underside overhangs & steep fractured walls get deep umber crevice AO,
       // sand-level buried flanks pick up fine warm golden sand-drift tinting,
-      // and upper cleaved shoulders keep crisp torchlit sandstone relief.
+      // and upper cleaved bevels carry a light dusting of settled ochre sand
+      // (Re-Judge 175 Gap 3 — softens the crisp shadow rim on the nearest right foreground slab).
       if (i < 5) {
         const height01 = Math.max(0, Math.min(1, (v.y - (-2.80)) / 0.19));
         const upMask = Math.max(0, Math.min(1, (n.y + 0.25) / 1.15));
-        const underAo = localY < -0.15 ? 0.54 : 0.68 + 0.36 * upMask * (0.45 + 0.55 * height01);
+        const rimEdge = Math.max(0, Math.min(1, (Math.max(Math.abs(localX), Math.abs(localZ)) * 2.0 - 0.58) / 0.42));
+        const topBevelMask =
+          localY > -0.04
+            ? rimEdge * Math.max(0, Math.min(1, (n.y + 0.35) / 1.10))
+            : 0;
+        const sandGrain = 0.84 + 0.16 * Math.sin(v.x * 18.7 + v.z * 16.3 + i * 2.1);
+        const bevelDust = topBevelMask * (i === 0 ? 0.46 : 0.18) * sandGrain;
+        const underFloor = i === 0 ? 0.62 : 0.54;
+        const underAo = localY < -0.15 ? underFloor : 0.68 + 0.36 * upMask * (0.45 + 0.55 * height01);
         // Fine golden sand-dust accumulation banking along the slab edges where they meet the sandy floor (Re-Judge 148 Gap 3)
-        const sandBank = (1 - height01) * Math.max(0, Math.min(1, n.y + 0.42)) * 0.62;
-        const cr = Math.min(1.12, underAo * (1.0 - sandBank) + 1.06 * sandBank);
-        const cg = Math.min(1.08, underAo * (0.97 - sandBank * 0.96) + 0.88 * sandBank);
-        const cb = Math.min(1.04, underAo * (0.93 - sandBank * 0.92) + 0.60 * sandBank);
+        const sandBank = Math.min(
+          0.78,
+          (1 - height01) * Math.max(0, Math.min(1, n.y + 0.42)) * 0.62 + bevelDust,
+        );
+        const cr = Math.min(1.14, underAo * (1.0 - sandBank) + 1.09 * sandBank);
+        const cg = Math.min(1.08, underAo * (0.97 - sandBank * 0.96) + 0.89 * sandBank);
+        const cb = Math.min(1.04, underAo * (0.93 - sandBank * 0.92) + 0.58 * sandBank);
         colors.push(cr, cg, cb);
       } else {
         const chipAo = 0.72 + 0.30 * Math.max(0, n.y);
@@ -669,7 +683,8 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     [-0.78, -2.754, -101.48, 0.84, 0.66, -0.35],
     [0.86, -2.752, -101.38, 0.84, 0.68, 0.28],
   ];
-  for (const [sx, sy, sz, rx, rz, yaw] of slabBankSpecs) {
+  for (let si = 0; si < slabBankSpecs.length; si++) {
+    const [sx, sy, sz, rx, rz, yaw] = slabBankSpecs[si];
     const c = Math.cos(yaw);
     const s = Math.sin(yaw);
     // Warm golden sand-dust accumulation banking up around the slab perimeter (Re-Judge 148 Gap 3)
@@ -681,13 +696,25 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
       [0.92, 0.70, 0.42],
     );
     // Tight dark crevice contact-shadow collar tucked right under the slab rim
+    // (softened slightly on slab 0 — nearest right foreground — so settled ochre sand blends the shadow rim; Re-Judge 175 Gap 3)
+    const rimShadow: [number, number, number] = si === 0 ? [0.36, 0.25, 0.14] : [0.20, 0.13, 0.07];
     pushQuad(
       sx - 0.04 * c, sy + 0.004, sz - 0.04 * s,
       rx * 0.76 * c, 0, rx * 0.76 * s,
       -rz * 0.76 * s, 0, rz * 0.76 * c,
-      [0.20, 0.13, 0.07],
-      [0.20, 0.13, 0.07],
+      rimShadow,
+      rimShadow,
     );
+    if (si === 0) {
+      // Light dusting of settled ochre sand grazing the top bevel of the nearest right foreground broken slab
+      pushQuad(
+        sx - 0.06 * c, sy + 0.072, sz - 0.06 * s,
+        rx * 0.96 * c, 0.016, rx * 0.96 * s,
+        -rz * 0.92 * s, 0.014, rz * 0.92 * c,
+        [1.08, 0.86, 0.55],
+        [0.96, 0.74, 0.44],
+      );
+    }
   }
 
   // Two low-lying warm torchlit dust-haze falloff veils bridging the foreground
