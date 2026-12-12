@@ -406,93 +406,103 @@ export function makeScorpionChitin(
 }
 
 /**
- * Smooths split vertex normals across coincident positions on curved pincer faces
- * (angle < ~93 deg) while preserving razor-sharp opposing pincer blade tips.
+ * Computes welded area-weighted smooth normals across coincident UV-seam vertices
+ * and runs two welded-graph Laplacian relaxation passes on curved pincer palms/wrists
+ * so close-up foreground claws show zero polygonal facet edges without altering silhouette.
  */
 function smoothSplitClawNormals(geo: THREE.BufferGeometry): void {
   const posAttr = geo.getAttribute('position');
   const normAttr = geo.getAttribute('normal');
   if (!posAttr || !normAttr || posAttr.count !== normAttr.count) return;
   const n = posAttr.count;
-  const groups = new Map<string, number[]>();
+  const posToUid = new Map<string, number>();
+  const vertUid = new Int32Array(n);
+  let uidCount = 0;
   for (let i = 0; i < n; i++) {
     const k = `${Math.round(posAttr.getX(i) * 1e4)},${Math.round(posAttr.getY(i) * 1e4)},${Math.round(posAttr.getZ(i) * 1e4)}`;
-    let list = groups.get(k);
-    if (!list) {
-      list = [];
-      groups.set(k, list);
+    let uid = posToUid.get(k);
+    if (uid === undefined) {
+      uid = uidCount++;
+      posToUid.set(k, uid);
     }
-    list.push(i);
+    vertUid[i] = uid;
   }
-  const origNx = new Float32Array(n);
-  const origNy = new Float32Array(n);
-  const origNz = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    origNx[i] = normAttr.getX(i);
-    origNy[i] = normAttr.getY(i);
-    origNz[i] = normAttr.getZ(i);
-  }
-  for (const list of groups.values()) {
-    if (list.length < 2) continue;
-    for (const i of list) {
-      let sx = 0;
-      let sy = 0;
-      let sz = 0;
-      const ix = origNx[i];
-      const iy = origNy[i];
-      const iz = origNz[i];
-      for (const j of list) {
-        const dot = ix * origNx[j] + iy * origNy[j] + iz * origNz[j];
-        if (dot >= -0.25) {
-          sx += origNx[j];
-          sy += origNy[j];
-          sz += origNz[j];
-        }
-      }
-      const len = Math.hypot(sx, sy, sz);
-      if (len > 1e-6) {
-        normAttr.setXYZ(i, sx / len, sy / len, sz / len);
-      }
-    }
-  }
-  // One-pass load-time edge-connected normal relaxation across curved wrist/palm rings
-  // softens low-poly faceted outer rim curves at zero runtime cost.
+
+  // Step 1: Area-weighted welded normals from triangle geometry (welds all UV seams cleanly)
+  const ux = new Float32Array(uidCount);
+  const uy = new Float32Array(uidCount);
+  const uz = new Float32Array(uidCount);
   const index = geo.getIndex();
   const triCount = index ? Math.floor(index.count / 3) : Math.floor(n / 3);
-  const accX = new Float32Array(n);
-  const accY = new Float32Array(n);
-  const accZ = new Float32Array(n);
-  const curNx = new Float32Array(n);
-  const curNy = new Float32Array(n);
-  const curNz = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    curNx[i] = normAttr.getX(i);
-    curNy[i] = normAttr.getY(i);
-    curNz[i] = normAttr.getZ(i);
-  }
-  const addEdge = (a: number, b: number): void => {
-    const dot = curNx[a] * curNx[b] + curNy[a] * curNy[b] + curNz[a] * curNz[b];
-    if (dot >= 0.40) {
-      accX[a] += curNx[b]; accY[a] += curNy[b]; accZ[a] += curNz[b];
-      accX[b] += curNx[a]; accY[b] += curNy[a]; accZ[b] += curNz[a];
-    }
-  };
+  const edgeA: number[] = [];
+  const edgeB: number[] = [];
   for (let t = 0; t < triCount; t++) {
-    const a = index ? index.getX(t * 3) : t * 3;
-    const b = index ? index.getX(t * 3 + 1) : t * 3 + 1;
-    const c = index ? index.getX(t * 3 + 2) : t * 3 + 2;
-    addEdge(a, b);
-    addEdge(b, c);
-    addEdge(c, a);
+    const ia = index ? index.getX(t * 3) : t * 3;
+    const ib = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+    const ic = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+    const ax = posAttr.getX(ia); const ay = posAttr.getY(ia); const az = posAttr.getZ(ia);
+    const bx = posAttr.getX(ib); const by = posAttr.getY(ib); const bz = posAttr.getZ(ib);
+    const cx = posAttr.getX(ic); const cy = posAttr.getY(ic); const cz = posAttr.getZ(ic);
+    const e1x = bx - ax; const e1y = by - ay; const e1z = bz - az;
+    const e2x = cx - ax; const e2y = cy - ay; const e2z = cz - az;
+    const fnx = e1y * e2z - e1z * e2y;
+    const fny = e1z * e2x - e1x * e2z;
+    const fnz = e1x * e2y - e1y * e2x;
+    const area2 = Math.hypot(fnx, fny, fnz);
+    if (area2 > 1e-10) {
+      const ua = vertUid[ia];
+      const ub = vertUid[ib];
+      const uc = vertUid[ic];
+      ux[ua] += fnx; uy[ua] += fny; uz[ua] += fnz;
+      ux[ub] += fnx; uy[ub] += fny; uz[ub] += fnz;
+      ux[uc] += fnx; uy[uc] += fny; uz[uc] += fnz;
+      if (ua !== ub) { edgeA.push(ua); edgeB.push(ub); }
+      if (ub !== uc) { edgeA.push(ub); edgeB.push(uc); }
+      if (uc !== ua) { edgeA.push(uc); edgeB.push(ua); }
+    }
   }
+  for (let u = 0; u < uidCount; u++) {
+    const len = Math.hypot(ux[u], uy[u], uz[u]);
+    if (len > 1e-8) {
+      ux[u] /= len; uy[u] /= len; uz[u] /= len;
+    }
+  }
+
+  // Step 2: Two-pass welded-graph Laplacian normal relaxation (never re-splits UV seams)
+  const accX = new Float32Array(uidCount);
+  const accY = new Float32Array(uidCount);
+  const accZ = new Float32Array(uidCount);
+  for (let pass = 0; pass < 2; pass++) {
+    accX.fill(0); accY.fill(0); accZ.fill(0);
+    for (let e = 0; e < edgeA.length; e++) {
+      const a = edgeA[e];
+      const b = edgeB[e];
+      const dot = ux[a] * ux[b] + uy[a] * uy[b] + uz[a] * uz[b];
+      if (dot >= 0.18) {
+        accX[a] += ux[b]; accY[a] += uy[b]; accZ[a] += uz[b];
+        accX[b] += ux[a]; accY[b] += uy[a]; accZ[b] += uz[a];
+      }
+    }
+    for (let u = 0; u < uidCount; u++) {
+      const alen = Math.hypot(accX[u], accY[u], accZ[u]);
+      if (alen > 1e-6) {
+        const bx = ux[u] * 0.56 + (accX[u] / alen) * 0.44;
+        const by = uy[u] * 0.56 + (accY[u] / alen) * 0.44;
+        const bz = uz[u] * 0.56 + (accZ[u] / alen) * 0.44;
+        const blen = Math.hypot(bx, by, bz);
+        if (blen > 1e-6) {
+          ux[u] = bx / blen; uy[u] = by / blen; uz[u] = bz / blen;
+        }
+      }
+    }
+  }
+
+  // Step 3: Write welded smooth normals back to every vertex (preserving flipped/degenerate fallback)
   for (let i = 0; i < n; i++) {
-    const alen = Math.hypot(accX[i], accY[i], accZ[i]);
-    if (alen > 1e-6) {
-      const bx = curNx[i] * 0.72 + (accX[i] / alen) * 0.28;
-      const by = curNy[i] * 0.72 + (accY[i] / alen) * 0.28;
-      const bz = curNz[i] * 0.72 + (accZ[i] / alen) * 0.28;
-      const blen = Math.hypot(bx, by, bz);
-      if (blen > 1e-6) normAttr.setXYZ(i, bx / blen, by / blen, bz / blen);
+    const u = vertUid[i];
+    const len = Math.hypot(ux[u], uy[u], uz[u]);
+    if (len > 1e-6) {
+      normAttr.setXYZ(i, ux[u], uy[u], uz[u]);
     }
   }
   normAttr.needsUpdate = true;
