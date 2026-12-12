@@ -2557,6 +2557,78 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
         };
         mat.customProgramCacheKey = () => 'ramp.baked.iron.v1';
       }
+      if (name === 'ramp_wall') {
+        // Break up the large flat pale bare-plaster patches on the mural walls with chipped spall edges,
+        // subtle underlying ashlar sandstone courses & mortar joints, per-block tone variation, and soft dust shading.
+        const baseCompile = mat.onBeforeCompile;
+        mat.onBeforeCompile = (shader, renderer) => {
+          baseCompile(shader, renderer);
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec2 vRampWallZY;')
+            .replace(
+              'vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );',
+              `vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );
+              vRampWallZY = vec2( rampWPos.z, rampAboveFloor );`,
+            );
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying vec2 vRampWallZY;')
+            .replace(
+              '#include <map_fragment>',
+              `#include <map_fragment>
+              {
+                vec3 wGam = sqrt( max( diffuseColor.rgb / max( diffuse, vec3( 0.001 ) ), vec3( 0.0001 ) ) );
+                float wMax = max( wGam.r, max( wGam.g, wGam.b ) );
+                float wMin = min( wGam.r, min( wGam.g, wGam.b ) );
+                float wSat = ( wMax - wMin ) / max( wMax, 0.001 );
+                float wLum = dot( wGam, vec3( 0.299, 0.587, 0.114 ) );
+                float pMask = smoothstep( 0.30, 0.22, wSat )
+                  * smoothstep( 0.36, 0.44, wLum )
+                  * smoothstep( 0.78, 0.70, wLum )
+                  * smoothstep( 0.86, 1.02, vRampWallZY.y );
+                if ( pMask > 0.002 ) {
+                  float zW = vRampWallZY.x;
+                  float yW = vRampWallZY.y;
+                  // Subtle hand-dressed ashlar stone courses beneath the fallen plaster
+                  float wobble = 0.011 * sin( zW * 4.7 + yW * 3.1 ) + 0.006 * cos( zW * 9.3 - yW * 6.2 );
+                  float courseH = 0.38;
+                  float yC = ( yW + wobble ) / courseH;
+                  float rowId = floor( yC );
+                  float fy = fract( yC );
+                  float hDist = min( fy, 1.0 - fy );
+                  float hMortar = 1.0 - smoothstep( 0.022, 0.085, hDist );
+
+                  float blockW = 0.72;
+                  float zC = ( zW + mod( rowId, 2.0 ) * 0.36 + wobble * 1.4 ) / blockW;
+                  float colId = floor( zC );
+                  float fz = fract( zC );
+                  float vDist = min( fz, 1.0 - fz );
+                  float vMortar = 1.0 - smoothstep( 0.016, 0.062, vDist );
+                  float mortar = clamp( max( hMortar, vMortar * 0.85 ), 0.0, 1.0 );
+
+                  // Deterministic per-block sandstone tone & subtle warmth variation
+                  float bh = fract( sin( dot( vec2( rowId, colId ), vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
+                  float blockTone = 0.86 + 0.20 * bh;
+                  vec3 stoneTint = mix( vec3( 0.92, 0.84, 0.73 ), vec3( 0.83, 0.74, 0.62 ), bh );
+
+                  // Chipped plaster rim bevel: dark undercut at top spall lip, warm catch-light at bottom lip
+                  float gx = dFdx( pMask );
+                  float gy = dFdy( pMask );
+                  float edgeMag = clamp( length( vec2( gx, gy ) ) * 5.2, 0.0, 1.0 );
+                  float topUndercut = clamp( -gy * 5.5, 0.0, 1.0 );
+                  float botLip = clamp( gy * 4.2, 0.0, 1.0 );
+
+                  // Soft vertical dust settling & weathered grain
+                  float dustGrad = mix( 0.84, 1.02, smoothstep( 1.0, 2.8, yW ) );
+                  float grain = 0.94 + 0.12 * fract( sin( dot( floor( vRampWallZY * 28.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+                  float shade = blockTone * dustGrad * grain * ( 1.0 - 0.32 * mortar - 0.34 * edgeMag - 0.18 * topUndercut + 0.12 * botLip );
+                  vec3 dressed = diffuseColor.rgb * stoneTint * shade;
+                  diffuseColor.rgb = mix( diffuseColor.rgb, dressed, pMask * 0.90 );
+                }
+              }`,
+            );
+        };
+        mat.customProgramCacheKey = () => 'ramp.baked.wall.v1';
+      }
       materials.set(name, mat);
     }),
   );
