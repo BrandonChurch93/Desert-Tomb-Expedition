@@ -604,7 +604,18 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                     _weathered *= mix( vec3( 0.88, 0.85, 0.82 ), vec3( 0.52, 0.51, 0.50 ), _soot )
                       * ( 0.40 * ( 0.72 + 0.42 * _g2 ) * _joint * ( 1.0 - _soot * 0.70 ) );
                   } else if ( _sp.y < -107.45 && abs( _sp.x ) < 1.92 && vBurialWorldPos.y < -2.98 ) {
-                    _weathered *= 0.54 * ( 0.78 + 0.38 * _g2 );
+                    // Front stepped dais risers & treads (burial-walker-rough): per-block sandstone tone variation, recessed vertical joints, under-nosing shadow & settled tomb-dust/trough-abutment soot (T125)
+                    float _dCourse = step( -3.24, vBurialWorldPos.y );
+                    float _dBlkU = fract( ( _sp.x + 1.90 ) * 1.35 + _dCourse * 0.43 );
+                    float _dBlkId = floor( ( _sp.x + 1.90 ) * 1.35 + _dCourse * 0.43 );
+                    float _dBlkHash = fract( _dBlkId * 0.75487766 + _dCourse * 0.317 );
+                    float _dBlkTone = 0.80 + 0.34 * _dBlkHash;
+                    float _dJoint = 1.0 - 0.56 * clamp( 1.0 - min( _dBlkU, 1.0 - _dBlkU ) * 18.0, 0.0, 1.0 );
+                    float _dUnderLip = 1.0 - 0.42 * max( clamp( 1.0 - abs( vBurialWorldPos.y + 3.035 ) * 22.0, 0.0, 1.0 ), clamp( 1.0 - abs( vBurialWorldPos.y + 3.285 ) * 22.0, 0.0, 1.0 ) );
+                    float _dTroughSoot = clamp( ( 0.36 - _tx ) * 3.1, 0.0, 1.0 ) * clamp( ( _sp.y + 107.98 ) * 2.1, 0.0, 1.0 );
+                    float _dDust = clamp( ( _g1 * 0.62 + _g2 * 0.38 - 0.46 ) * 2.2, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.y + 3.44 ) * 5.0, 0.0, 1.0 );
+                    _weathered *= 0.50 * ( 0.74 + 0.42 * _g2 ) * _dBlkTone * _dJoint * _dUnderLip * ( 1.0 - 0.38 * _dTroughSoot );
+                    _weathered = mix( _weathered, vec3( 0.19, 0.16, 0.13 ) * ( 0.84 + 0.28 * _g1 ), _dDust * 0.34 );
                   }
                 }
                 if ( _sp.y > -105.85 ) {
