@@ -502,11 +502,11 @@ function createRampEntranceDaylightPortal(): {
 
       // 1. Sunlit Egyptian desert sky: luminous cerulean-azure zenith -> warm golden-apricot horizon haze
       const skyT = Math.max(0, Math.min(1, (v - 0.34) / 0.60));
-      const skyCurve = Math.pow(skyT, 0.62);
+      const skyCurve = Math.pow(skyT, 0.58);
       const sunGlow = Math.exp(-((u - 0.6) ** 2 * 4.5 + (v - 0.64) ** 2 * 5.0));
-      let r = 224 * (1 - skyCurve) + 66 * skyCurve + 24 * sunGlow;
-      let g = 178 * (1 - skyCurve) + 128 * skyCurve + 18 * sunGlow;
-      let b = 118 * (1 - skyCurve) + 206 * skyCurve + 10 * sunGlow;
+      let r = 228 * (1 - skyCurve) + 52 * skyCurve + 24 * sunGlow;
+      let g = 176 * (1 - skyCurve) + 116 * skyCurve + 18 * sunGlow;
+      let b = 108 * (1 - skyCurve) + 204 * skyCurve + 8 * sunGlow;
 
       // 2a. Far atmospheric desert ridge in warm aerial perspective behind the midground mesas
       const farRidgeHeight =
@@ -515,12 +515,12 @@ function createRampEntranceDaylightPortal(): {
         0.022 * Math.cos(u * Math.PI * 5.2 + 0.4);
       if (v < farRidgeHeight) {
         const farEdge = Math.min(1, (farRidgeHeight - v) / 0.014);
-        const fr = 202;
-        const fg = 166;
-        const fb = 122;
-        r = r * (1 - farEdge * 0.68) + fr * (farEdge * 0.68);
-        g = g * (1 - farEdge * 0.68) + fg * (farEdge * 0.68);
-        b = b * (1 - farEdge * 0.68) + fb * (farEdge * 0.68);
+        const fr = 194;
+        const fg = 152;
+        const fb = 106;
+        r = r * (1 - farEdge * 0.72) + fr * (farEdge * 0.72);
+        g = g * (1 - farEdge * 0.72) + fg * (farEdge * 0.72);
+        b = b * (1 - farEdge * 0.72) + fb * (farEdge * 0.72);
       }
 
       // 2b. Distant sunlit sandstone mesa ridge across the horizon with crisp crest, strata & sunward slope shading
@@ -534,12 +534,12 @@ function createRampEntranceDaylightPortal(): {
         const slope =
           0.075 * Math.PI * 2.4 * Math.cos(u * Math.PI * 2.4 + 0.5) +
           0.045 * Math.PI * 6.2 * Math.cos(u * Math.PI * 6.2 + 1.8);
-        const sunFace = Math.max(0.84, Math.min(1.16, 1.0 - slope * 0.14)); // sun from upper right
-        const strata = 0.89 + 0.11 * Math.sin(v * 115.0 + u * 5.5) + 0.04 * Math.cos(v * 230.0);
-        const crestRim = Math.exp(-Math.max(0, mesaHeight - v) / 0.016) * 0.12;
-        const mr = Math.min(242, (186 * strata * sunFace) + 26 * crestRim);
-        const mg = Math.min(212, (126 * strata * sunFace) + 18 * crestRim);
-        const mb = Math.min(168, (72 * strata * sunFace) + 10 * crestRim);
+        const sunFace = Math.max(0.74, Math.min(1.22, 1.0 - slope * 0.20)); // sun from upper right
+        const strata = 0.87 + 0.13 * Math.sin(v * 115.0 + u * 5.5) + 0.05 * Math.cos(v * 230.0);
+        const crestRim = Math.exp(-Math.max(0, mesaHeight - v) / 0.015) * 0.16;
+        const mr = Math.min(244, (174 * strata * sunFace) + 32 * crestRim);
+        const mg = Math.min(210, (112 * strata * sunFace) + 22 * crestRim);
+        const mb = Math.min(162, (58 * strata * sunFace) + 12 * crestRim);
         r = r * (1 - edge) + mr * edge;
         g = g * (1 - edge) + mg * edge;
         b = b * (1 - edge) + mb * edge;
@@ -550,12 +550,12 @@ function createRampEntranceDaylightPortal(): {
       if (v < sandHeight) {
         const edge = Math.min(1, (sandHeight - v) / 0.035);
         const sandT = v / sandHeight; // 0 = near tomb threshold, 1 = distant horizon sand
-        const ripple = 0.96 + 0.04 * Math.sin(v * 110.0 + u * 8.0);
+        const ripple = 0.94 + 0.06 * Math.sin(v * 110.0 + u * 8.0);
         // Warm threshold shadow at bottom sill (v < 0.10) grounding the interior flagstones
-        const threshShade = 0.68 + 0.32 * Math.min(1, v / 0.10);
-        const sr = (164 + 44 * sandT) * ripple * threshShade;
-        const sg = (122 + 40 * sandT) * ripple * threshShade;
-        const sb = (76 + 32 * sandT) * ripple * threshShade;
+        const threshShade = 0.64 + 0.36 * Math.min(1, v / 0.10);
+        const sr = (158 + 50 * sandT) * ripple * threshShade;
+        const sg = (112 + 42 * sandT) * ripple * threshShade;
+        const sb = (64 + 32 * sandT) * ripple * threshShade;
         r = r * (1 - edge) + sr * edge;
         g = g * (1 - edge) + sg * edge;
         b = b * (1 - edge) + sb * edge;
@@ -568,21 +568,21 @@ function createRampEntranceDaylightPortal(): {
       const inRight = Math.max(0, Math.min(1, (u - cliffRight) / 0.035));
       const cliffMask = Math.max(inLeft, inRight);
       if (cliffMask > 0) {
-        const strata = 0.86 + 0.14 * Math.sin(v * 68.0 + u * 10.0);
-        const sunRim = inRight > 0 ? 1.12 : 0.92; // sun from upper right warms right cliff face
-        const cr = 138 * strata * sunRim;
-        const cg = 96 * strata * sunRim;
-        const cb = 56 * strata * sunRim;
+        const strata = 0.84 + 0.16 * Math.sin(v * 68.0 + u * 10.0);
+        const sunRim = inRight > 0 ? 1.14 : 0.88; // sun from upper right warms right cliff face
+        const cr = 124 * strata * sunRim;
+        const cg = 82 * strata * sunRim;
+        const cb = 44 * strata * sunRim;
         r = r * (1 - cliffMask) + cr * cliffMask;
         g = g * (1 - cliffMask) + cg * cliffMask;
         b = b * (1 - cliffMask) + cb * cliffMask;
       }
 
-      // 5. Gentle warm atmospheric daylight haze near the center-top (kept well below clip)
-      const haze = 0.10 * Math.exp(-((dx * 0.9) ** 2 + ((v - 0.56) * 1.5) ** 2));
-      r = r * (1 - haze) + 232 * haze;
+      // 5. Gentle warm atmospheric daylight haze near the center-top (kept subtle so desert mesas & sky stay crisp)
+      const haze = 0.045 * Math.exp(-((dx * 0.9) ** 2 + ((v - 0.56) * 1.5) ** 2));
+      r = r * (1 - haze) + 236 * haze;
       g = g * (1 - haze) + 206 * haze;
-      b = b * (1 - haze) + 158 * haze;
+      b = b * (1 - haze) + 150 * haze;
 
       // 6. Weathered sandstone doorway jamb/lintel chips + soft architectural frame roll-off so edges & lintel keep detail
       const chipWaveL = 0.082 + 0.011 * Math.sin(v * 33.0 + 0.8) + 0.007 * Math.cos(v * 71.0);
@@ -715,7 +715,7 @@ function createRampEntranceDaylightPortal(): {
     uniforms: {
       uMap: { value: haloTex },
       uColor: { value: new THREE.Color(0xffbe68) },
-      uOpacity: { value: 0.26 },
+      uOpacity: { value: 0.20 },
     },
     vertexShader: `
       varying vec2 vUv;
