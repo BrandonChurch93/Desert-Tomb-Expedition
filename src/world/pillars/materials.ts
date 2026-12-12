@@ -363,20 +363,20 @@ float pillarsWallSootPlume(vec3 wp) {
     roughnessMap: atlas.patinatedBronze.roughnessMap,
     bumpMap: atlas.patinatedBronze.bumpMap,
     bumpScale: 0.048,
-    color: 0x78b294,
-    roughness: 0.64,
-    metalness: 0.34,
-    emissive: new THREE.Color(0xffb454),
+    color: 0x86c4a8,
+    roughness: 0.62,
+    metalness: 0.28,
+    emissive: new THREE.Color(0xdccba0),
     emissiveIntensity: 0.0,
   });
-  // Aged verdigris bronze patina on pedestals, mirror backs & collars (matching S04) with warm firelight grazing glints on burnished rims
+  // Aged verdigris bronze patina on pedestals, mirror backs & collars (matching S04) with gentle warm bronze rim glint
   patinatedBronze.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <map_fragment>', `
         #include <map_fragment>
         float bzFacing = clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0);
-        float bzPatina = smoothstep(0.14, 0.78, bzFacing) * 0.62;
-        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.48, 0.96, 0.76), vec3(0.18, 0.34, 0.27), 0.42);
+        float bzPatina = smoothstep(0.10, 0.72, bzFacing) * 0.72;
+        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.54, 1.02, 0.84), vec3(0.28, 0.48, 0.40), 0.56);
         diffuseColor.rgb = mix(diffuseColor.rgb, bzVerdigris, bzPatina);
       `)
       .replace('#include <emissivemap_fragment>', `
@@ -385,10 +385,10 @@ float pillarsWallSootPlume(vec3 wp) {
         float bzRim = 1.0 - bzNdv;
         float bzRim2 = bzRim * bzRim;
         float bzBurnish = clamp(1.25 - roughnessFactor * 1.45, 0.0, 1.0);
-        totalEmissiveRadiance *= bzRim2 * (0.28 + 1.45 * bzRim2) * (0.25 + 0.95 * bzBurnish);
+        totalEmissiveRadiance *= bzRim2 * (0.20 + 0.95 * bzRim2) * (0.28 + 0.85 * bzBurnish);
       `);
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v3';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v4';
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
