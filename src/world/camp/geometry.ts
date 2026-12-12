@@ -645,6 +645,23 @@ export function buildDesertSandGeometry(
       }
     }
   }
+  // Wind-drifted sand collars seating the two expedition metal water cans into the camp basin (0 extra draw calls)
+  {
+    const [cxCan, , czCan] = CAMP_METAL_CANS.centre;
+    const cYaw = CAMP_METAL_CANS.turnYDeg * DEG2RAD;
+    const cosY = Math.cos(cYaw);
+    const sinY = Math.sin(cYaw);
+    const canDrifts: readonly (readonly [number, number, number, number, number, number])[] = [
+      // [lx, lz, rx, rz, peakHeight, sunShade] — offset slightly toward sunlit windward face so shadow side stays flush
+      [-0.145, 0.014, 0.195, 0.180, 0.032, 0.92],
+      [0.168, -0.032, 0.205, 0.185, 0.034, 0.94],
+    ];
+    for (const [lx, lz, rx, rz, peak, shade] of canDrifts) {
+      const px = cxCan + lx * cosY + lz * sinY;
+      const pz = czCan - lx * sinY + lz * cosY;
+      addSandBank(px, pz, rx, rz, peak, cYaw, shade, 6);
+    }
+  }
   // Wind-banked sand aprons hugging the camp-facing toes of the canyon-mouth cliff talus boulders (camp-back-rough)
   const talusSandDrifts: readonly (readonly [number, number, number, number, number, number, number])[] = [
     // [px, pz, rx, rz, peakHeight, yawRad, sunShade]
@@ -2342,35 +2359,37 @@ export function buildCratesAndCansGeometry(
         const py = pyLocal + localY;
         // Warm desert-dust settling along bottom chime & lower body, dark grime in dent hollows, scuffed zinc sheen
         const tH = Math.max(0, Math.min(1, (py + 0.175) / 0.36));
-        const dust = Math.pow(Math.max(0, 1 - tH * 1.18), 1.15);
-        const footContact = 1.0 - smoothstep(0.0, 0.075, tH);
+        const dust = Math.pow(Math.max(0, 1 - tH * 1.12), 1.08);
+        const footContact = 1.0 - smoothstep(0.0, 0.085, tH);
         const scuffWave = Math.sin(px * 44 + py * 31 + pz * 37) * 0.55 + Math.cos(px * 23 - py * 47 + pz * 19) * 0.45;
-        const paintChip = smoothstep(0.18, 0.66, scuffWave);
-        const darkGrime = smoothstep(-0.22, -0.72, scuffWave) * 0.28;
-        const upperWarmth = smoothstep(0.30, 0.94, tH);
-        // Proud rolled ribs & rims catch warm sunlit zinc/tin sheen; bottom chime holds warm dust over grounded contact
-        const accentShade = isAccent ? (tH < 0.14 ? 0.88 : 1.14) : 1.0;
+        const paintChip = smoothstep(0.16, 0.64, scuffWave);
+        const darkGrime = smoothstep(-0.20, -0.70, scuffWave) * 0.32;
+        const upperWarmth = smoothstep(0.32, 0.92, tH);
+        // Dark rolled shoulder weld crease right where the cylindrical drum meets the tapered upper cone
+        const shoulderSeam = Math.exp(-Math.pow((tH - 0.67) / 0.042, 2)) * 0.24;
+        // Proud rolled ribs & upper neck rims catch warm sunlit brushed-tin sheen; bottom chime holds grounded shadow
+        const accentShade = isAccent ? (tH < 0.14 ? 0.80 : 1.22) : 1.0;
         // Base weathered galvanized tin -> subtle oxidized patina -> warm sunlit desert-dust base -> brushed zinc sheen
-        let r = tint[0] * (1 - darkGrime) + 0.42 * darkGrime;
-        let g = tint[1] * (1 - darkGrime) + 0.38 * darkGrime;
-        let b = tint[2] * (1 - darkGrime) + 0.33 * darkGrime;
+        let r = tint[0] * (1 - darkGrime) + 0.40 * darkGrime;
+        let g = tint[1] * (1 - darkGrime) + 0.36 * darkGrime;
+        let b = tint[2] * (1 - darkGrime) + 0.31 * darkGrime;
         // Scuffed highlights & upper shoulder expose warm-sunlit brushed zinc/tin sheen (softly warmed to match sunset camp)
-        r = r * (1 - paintChip * 0.46) + (1.24 + upperWarmth * 0.10) * (paintChip * 0.46);
-        g = g * (1 - paintChip * 0.46) + (1.20 + upperWarmth * 0.07) * (paintChip * 0.46);
-        b = b * (1 - paintChip * 0.46) + (1.12 + upperWarmth * 0.02) * (paintChip * 0.46);
+        r = r * (1 - paintChip * 0.48) + (1.30 + upperWarmth * 0.14) * (paintChip * 0.48);
+        g = g * (1 - paintChip * 0.48) + (1.24 + upperWarmth * 0.10) * (paintChip * 0.48);
+        b = b * (1 - paintChip * 0.48) + (1.14 + upperWarmth * 0.04) * (paintChip * 0.48);
         // Dent hollows hold subtle warm oxidized grime
         if (dentStrength > 0) {
-          const dm = dentStrength * 0.46;
-          r = r * (1 - dm) + 0.40 * dm;
-          g = g * (1 - dm) + 0.34 * dm;
-          b = b * (1 - dm) + 0.26 * dm;
+          const dm = dentStrength * 0.48;
+          r = r * (1 - dm) + 0.38 * dm;
+          g = g * (1 - dm) + 0.32 * dm;
+          b = b * (1 - dm) + 0.24 * dm;
         }
         // Distinct warm Sahara desert-sand dust settling along lower bases & lower stiffening ribs
-        const sandCoat = dust * 0.72;
-        const baseShade = (1 - footContact * 0.18) * accentShade;
-        r = Math.min(1.28, (r * (1 - sandCoat) + 1.14 * sandCoat) * baseShade);
-        g = Math.min(1.24, (g * (1 - sandCoat) + 0.85 * sandCoat) * baseShade);
-        b = Math.min(1.18, (b * (1 - sandCoat) + 0.50 * sandCoat) * baseShade);
+        const sandCoat = dust * 0.82;
+        const baseShade = (1 - footContact * 0.22) * (1 - shoulderSeam) * accentShade;
+        r = Math.min(1.34, (r * (1 - sandCoat) + 1.18 * sandCoat) * baseShade);
+        g = Math.min(1.28, (g * (1 - sandCoat) + 0.88 * sandCoat) * baseShade);
+        b = Math.min(1.20, (b * (1 - sandCoat) + 0.52 * sandCoat) * baseShade);
         cols[i * 3] = r;
         cols[i * 3 + 1] = g;
         cols[i * 3 + 2] = b;
