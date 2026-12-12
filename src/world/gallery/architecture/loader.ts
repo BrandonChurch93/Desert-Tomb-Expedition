@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { isPartStandIn } from '../../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { createSouthDoorwayScissor } from './doorwayScissor';
 import { createShellLiner } from './shellLiner';
 import {
   applyGalleryGrounding,
@@ -795,9 +796,16 @@ export async function loadGalleryArchitecture(
       wallFront.ready = true;
     }
   };
+  // What stands beyond the south end wall is drawn only inside the Key Room doorway's rectangle while the camera
+  // stands in the hall and the hall is closed: its own stone, and the liner behind the stone's seams
+  // (doorwayScissor.ts).
+  const shellParts = new Set(['arch_end_wall_south', 'arch_wall_side', 'arch_floor', 'arch_ceiling', 'arch_beam', 'arch_end_wall']);
+  const doorwayScissor = createSouthDoorwayScissor([...meshes.filter((mesh) => shellParts.has(mesh.name)), shellLiner.mesh]);
+  disposables.push(doorwayScissor);
   for (const mesh of meshes) {
     const lampList = lampListOfMesh.get(mesh);
     mesh.onBeforeRender = (renderer, scene, camera) => {
+      doorwayScissor.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
       if (!(envCapture.isCapturing() || scene.userData?.skipEnvCapture === true)) {
         sumLayers(renderer as THREE.WebGLRenderer);
         envCapture.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
