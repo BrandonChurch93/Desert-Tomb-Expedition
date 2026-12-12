@@ -1039,7 +1039,7 @@ export function buildKeyroomGeometry(
     },
   ];
   const spikeGeo = mergeGeometryParts(spikeUnitParts);
-  // Bake vertical patina gradient + subtle verdigris/bronze flutes: dark bronze collar with bright bevel lip -> chalky verdigris-streaked shaft -> burnished bronze tip (S07)
+  // Bake vertical patina gradient + subtle verdigris/bronze flutes: deeply shadowed socket collar -> chalky verdigris-streaked shaft -> burnished bronze tip (S07)
   {
     const sPos = spikeGeo.attributes.position as THREE.BufferAttribute;
     const sCol = new Float32Array(sPos.count * 3);
@@ -1049,18 +1049,17 @@ export function buildKeyroomGeometry(
       const sz = sPos.getZ(i);
       const t = Math.max(0, Math.min(1, -sy));
       const ang = Math.atan2(sz, sx);
-      const collarAO = Math.pow(Math.max(0, 1 - t / 0.18), 1.35) * 0.68;
-      const collarLip = Math.exp(-Math.pow((t - 0.085) / 0.025, 2)) * 0.08;
+      const collarAO = Math.pow(Math.max(0, 1 - t / 0.20), 1.25) * 0.90;
       const tipBlend = Math.pow(Math.max(0, (t - 0.58) / 0.42), 1.35);
       // Restrained tarnished antique-bronze edge catch at the needle tip (no super-1.0 yellow-olive glow)
       const tipGlint = Math.pow(Math.max(0, (t - 0.80) / 0.20), 1.85);
       // Deterministic longitudinal patina streaking: cool powdery blue-teal verdigris vs dark oxidized bronze flutes (S07)
       const patinaStreak = 0.5 + 0.5 * Math.sin(ang * 3.0 + t * 5.2) * Math.cos(ang * 2.0 - t * 3.1);
-      const verdigrisBand = (1 - tipBlend * 0.85) * Math.max(0, Math.min(1, (t - 0.12) / 0.22)) * patinaStreak;
-      const shade = Math.max(0.18, 1.0 - collarAO + collarLip);
-      const r = Math.min(0.95, shade * (0.40 - verdigrisBand * 0.12 + tipBlend * 0.26 + tipGlint * 0.28 + collarLip * 0.20));
-      const g = Math.min(0.98, shade * (0.58 + verdigrisBand * 0.16 + tipBlend * 0.04 + tipGlint * 0.22 + collarLip * 0.14));
-      const b = Math.min(1.00, shade * (0.72 + verdigrisBand * 0.28 - tipBlend * 0.16 + tipGlint * 0.14 - collarLip * 0.06));
+      const verdigrisBand = (1 - tipBlend * 0.85) * Math.max(0, Math.min(1, (t - 0.14) / 0.22)) * patinaStreak;
+      const shade = Math.max(0.06, 1.0 - collarAO);
+      const r = Math.min(0.95, shade * (0.40 - verdigrisBand * 0.12 + tipBlend * 0.26 + tipGlint * 0.28));
+      const g = Math.min(0.98, shade * (0.58 + verdigrisBand * 0.16 + tipBlend * 0.04 + tipGlint * 0.22));
+      const b = Math.min(1.00, shade * (0.72 + verdigrisBand * 0.28 - tipBlend * 0.16 + tipGlint * 0.14));
       sCol[i * 3] = r;
       sCol[i * 3 + 1] = g;
       sCol[i * 3 + 2] = b;
