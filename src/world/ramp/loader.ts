@@ -1707,39 +1707,40 @@ function createRampDepthHaze(): {
         Math.exp(-Math.pow((v - 0.54) / 0.30, 2)) *
         0.20;
       // Soft diagonal warm dust scatter from upper-right skylight crossing the far threshold
-      const diag = Math.exp(-Math.pow((u * 0.82 - v * 0.72 - 0.06) / 0.32, 2)) * (1.0 - upperDark * 0.46);
+      const diag = Math.exp(-Math.pow((u * 0.82 - v * 0.72 - 0.06) / 0.32, 2)) * (1.0 - upperDark * 0.62);
       const veilTone = Math.max(
         0,
         Math.min(
           1,
-          floorMist * 0.80 +
-            dustCloud * 0.38 +
-            diag * 0.34 -
-            colShadow * 0.38 -
-            jambShadow * 0.34 -
-            lintelShadow * 0.34 -
+          floorMist * 0.64 +
+            dustCloud * 0.24 +
+            diag * 0.22 -
+            colShadow * 0.34 -
+            jambShadow * 0.36 -
+            lintelShadow * 0.38 -
             sillBand -
-            aisleRecess,
+            aisleRecess * 1.15,
         ),
       );
-      const r = 36 + 130 * veilTone;
-      const g = 27 + 99 * veilTone;
-      const b = 19 + 66 * veilTone;
-      // Translucent mid-height window lets distant Hall of Pillars architecture breathe through the recessed threshold mist
+      // Deep smoky umber tomb recession above fading into muted dusty warm-taupe at floor level (matching S03)
+      const r = 22 + 88 * veilTone;
+      const g = 18 + 70 * veilTone;
+      const b = 14 + 52 * veilTone;
+      // Subtle translucent mid-height breathing without letting distant bright shafts/particles break the depth fade
       const midWindow = Math.exp(-Math.pow((v - 0.48) / 0.26, 2)) * (1.0 - Math.abs(dx) * 0.52);
       const alpha =
         horiz *
         Math.max(
-          0.36,
+          0.46,
           Math.min(
-            0.90,
-            0.52 +
-              0.26 * floorMist +
-              0.16 * dustCloud +
-              0.22 * upperDark +
+            0.94,
+            0.62 +
+              0.22 * floorMist +
+              0.12 * dustCloud +
+              0.26 * upperDark +
               0.14 * (jambShadow + lintelShadow) +
-              0.14 * colShadow -
-              0.20 * midWindow,
+              0.12 * colShadow -
+              0.08 * midWindow,
           ),
         );
 
