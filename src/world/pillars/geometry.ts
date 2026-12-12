@@ -1360,12 +1360,12 @@ export function buildPillarsGeometry(
   const sealHit: readonly [number, number, number] = [0.0, -1.65, -52.92];
 
   const mirrorBeamGeom = mergeGeometryParts([
-    // Single-pass dual-profile (luminous core + dusty halo) cylinder per mirror bounce
-    makeBeamPart(m0Head, m1Head, 0.11, 0.092, 12),
-    makeBeamPart(m1Head, m2Head, 0.088, 0.078, 12),
-    makeBeamPart(m2Head, m3Head, 0.115, 0.098, 12),
-    // Final bounce m3 -> sealHit climbing directly into sun seal centre
-    makeBeamPart(sealHit, m3Head, 0.098, 0.145, 12),
+    // Single-pass dual-profile (slender warm core + wide feathered dusty halo) cylinder per mirror bounce
+    makeBeamPart(m0Head, m1Head, 0.115, 0.095, 12),
+    makeBeamPart(m1Head, m2Head, 0.092, 0.080, 12),
+    makeBeamPart(m2Head, m3Head, 0.120, 0.098, 12),
+    // Final bounce m3 -> sealHit opening softly into a warm golden atmospheric bloom on the sun seal
+    makeBeamPart(sealHit, m3Head, 0.098, 0.175, 12),
   ]);
   disposables.push(mirrorBeamGeom);
   const mirrorBeamMesh = tagMesh(new THREE.Mesh(mirrorBeamGeom, materials.mirrorBeam), 'pillars_mirror_beams', 'effect', true);
