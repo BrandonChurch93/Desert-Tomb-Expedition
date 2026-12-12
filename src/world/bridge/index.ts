@@ -540,7 +540,18 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         float brazierSoot = 0.0;
                         float gutterSoot = 0.0;
                         float corniceStreak = 0.0;
+                        float texMortarDeep = 0.0;
+                        float texArrisLift = 0.0;
+                        float sideCornerAO = 0.0;
                         if (sideWallMask > 0.001) {
+                          // Deepen the baked ashlar texture's own mortar seams & lift stone arris faces without introducing a second grid
+                          float bakedLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+                          texMortarDeep = (1.0 - smoothstep(0.16, 0.40, bakedLuma)) * sideWallMask;
+                          texArrisLift = smoothstep(0.46, 0.72, bakedLuma) * sideWallMask * (0.55 + 0.45 * macroPatch);
+                          // Architectural corner AO where side walls meet the south entry jamb (z ~ -54.8) & far portal wall (z ~ -64.8)
+                          float southCorner = smoothstep(-56.2, -54.7, vBridgeWorldPos.z);
+                          float northCorner = 1.0 - smoothstep(-64.85, -63.45, vBridgeWorldPos.z);
+                          sideCornerAO = clamp(max(southCorner * 0.44, northCorner * 0.34), 0.0, 0.50) * sideWallMask;
                           vec2 bFrac = vec2(fract(colCoord), fract(wallCoord.y * 2.15));
                           float edgeDist = min(min(bFrac.x, 1.0 - bFrac.x), min(bFrac.y, 1.0 - bFrac.y));
                           edgeWear = (1.0 - smoothstep(0.02, 0.17, edgeDist)) * smoothstep(0.28, 0.74, fineDust) * sideWallMask;
@@ -606,6 +617,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         float dustDesat = clamp(0.62 + 0.20 * fineDust + 0.24 * brinkDust + 0.16 * ledgeDust, 0.0, 0.92);
                         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(0.98, 1.00, 1.04), dustDesat);
                         diffuseColor.rgb *= stoneTint * weather;
+                        // Sharpen baked side-wall ashlar mortar seams & stone arris relief + corner junction AO
+                        diffuseColor.rgb *= (1.0 - texMortarDeep * 0.46) * (1.0 + texArrisLift * 0.20) * (1.0 - sideCornerAO);
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.38, 0.34, 0.31), clamp(brazierSoot * 0.72 + gutterSoot * 0.42, 0.0, 0.78));
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.30, 0.27, 0.25), corniceStreak * 0.58);
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.22, 0.19, 0.17), clamp(farBrazierSoot * 0.88, 0.0, 0.88));
@@ -749,7 +762,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v23_far_arch_ao';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v24_side_ashlar';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
