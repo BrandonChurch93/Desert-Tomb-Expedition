@@ -239,9 +239,9 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               // Keep far rear room corners darkly shadowed like S10; glow falls on center panel & side sun disks
               float _gCorner = clamp( ( abs( vBurialWorldPos.x ) - 1.55 ) * 0.714, 0.0, 1.0 )
                 * ( 1.0 - clamp( ( vBurialWorldPos.z + 112.2 ) * 0.588, 0.0, 1.0 ) );
-              // Luminous hammered champagne-gold reflection modulated by specularColor (which already carries rear-wall soot)
-              reflectedLight.indirectSpecular += vec3( 0.062, 0.052, 0.031 ) * material.specularColor
-                * ( 0.22 + 0.78 * _gH ) * ( 1.0 - _gCorner * 0.92 ) * _gLit;
+              // Luminous hammered antique brass-gold reflection modulated by specularColor (which already carries rear-wall soot)
+              reflectedLight.indirectSpecular += vec3( 0.088, 0.078, 0.042 ) * material.specularColor
+                * ( 0.24 + 0.76 * _gH ) * ( 1.0 - _gCorner * 0.92 ) * _gLit;
             }`
           : '';
         const brazierRimGlow = isBronze
@@ -298,7 +298,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
             '#include <map_fragment>',
             `#include <map_fragment>
             float _gLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
-            diffuseColor.rgb = mix( diffuseColor.rgb, vec3( _gLuma ) * vec3( 1.24, 1.08, 0.74 ), 0.36 );
+            diffuseColor.rgb = mix( diffuseColor.rgb, vec3( _gLuma ) * vec3( 1.24, 1.15, 0.72 ), 0.56 );
             if ( abs( vBurialWorldPos.x ) > 2.6 || vBurialWorldPos.z < -111.9 ) {
               vec2 _gp = abs( vBurialWorldPos.x ) > 2.6 ? vBurialWorldPos.zy : vBurialWorldPos.xy;
               float _gN1 = _bVNoise( _gp * 0.72 );
