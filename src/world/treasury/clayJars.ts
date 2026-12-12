@@ -613,14 +613,14 @@ export function createClayJarMaterials(
   const clothMaterial = isRough
     ? new THREE.MeshLambertMaterial({
         name: 'treasury_linen_cloth',
-        color: 0xc2b5a0,
+        color: 0xb0b5b6,
         map: textures.linen.map,
         vertexColors: true,
         side: THREE.DoubleSide,
       })
     : new THREE.MeshStandardMaterial({
         name: 'treasury_linen_cloth',
-        color: 0xc2b5a0,
+        color: 0xb0b5b6,
         map: textures.linen.map,
         roughnessMap: textures.linen.roughnessMap,
         bumpMap: textures.linen.bumpMap,
