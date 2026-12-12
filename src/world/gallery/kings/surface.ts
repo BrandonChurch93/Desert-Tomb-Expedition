@@ -152,17 +152,20 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
  * Round 8: the ram-horned king, second on the right, wore a flat neon-purple beard. Its blue-dominant paint is
  * pulled to a deep aged lapis-indigo (red and green cut, no extra blue), dimmer and less saturated.
  * Quality3 trial 1: richer gold contrast & slight exposure pull on the arms/horns while keeping aged lapis beard.
+ * Quality3 trial 49: pull bay-2 torch exposure down out of the flat chalky knee ceiling and boost metallic
+ * contrast/saturation so King 2's crossed arms, hands, scroll, and face read as hammered antique electrum-gold
+ * rather than matte yellow plastic in gallery.look.
  */
 const KING_TUNE_RIGHT_2: KingSurfaceTune = {
-  exposure: 0.85,
-  enamelSaturation: 1.05,
-  enamelGain: 0.55,
-  enamelRoughnessCap: 0.48,
-  contrast: 1.22,
+  exposure: 0.56,
+  enamelSaturation: 1.18,
+  enamelGain: 0.62,
+  enamelRoughnessCap: 0.44,
+  contrast: 1.48,
   blueLift: 1,
   blueTint: [0.28, 0.55, 0.8],
-  saturation: 1.12,
-  metalTint: [0.85, 1.08, 1.28],
+  saturation: 1.34,
+  metalTint: [0.92, 1.04, 1.16],
 };
 
 /** Far-bay clones (bays 5..8) inherit the calibrated surface tune of their source king slot. */
