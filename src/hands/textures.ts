@@ -537,16 +537,18 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       const h = foldWave * 0.15 + wrinkleHeight * 0.29 + clothGrain * 0.46 + (slubYarn * 0.045 + crossSlub * 0.035) + dust * 0.04 + grit * 0.04;
       height[y * size + x] = Math.max(0, Math.min(1, h));
 
-      // Q3 Trial 49 + 52 + 69 + 103: sun-faded desert khaki-linen with tactile woven warp/weft micro-slub, soft drape ripples, and grounded shadowed folds
-      const foldDark = (0.86 + 0.14 * foldWave) * (0.84 + 0.20 * wrinkleHeight) * (1.0 - 0.18 * creaseTrough);
-      const k = (0.71 + 0.24 * clothGrain + 0.10 * dust - 0.07 * grime) * foldDark;
-      const ridgeDust = Math.max(0, wrinkleHeight - 0.56) * 20.0;
-      const slubLift = (slubYarn * 9.0 + crossSlub * 6.0) * (0.55 + 0.45 * wrinkleHeight);
+      // Q3 Trial 49 + 52 + 69 + 103 + 109: sun-faded desert khaki-linen with tactile woven warp/weft micro-slub,
+      // soft drape ripples, warm-umber shadowed fold valleys, and subtle Saharan sand-dust catch on fold crests
+      const foldDark = (0.83 + 0.17 * foldWave) * (0.80 + 0.24 * wrinkleHeight) * (1.0 - 0.26 * creaseTrough);
+      const k = (0.71 + 0.24 * clothGrain + 0.10 * dust - 0.08 * grime) * foldDark;
+      const ridgeDust = Math.max(0, wrinkleHeight - 0.50) * 36.0;
+      const slubLift = (slubYarn * 11.0 + crossSlub * 7.5) * (0.55 + 0.45 * wrinkleHeight);
+      const sandCatch = Math.max(0, dust - 0.40) * wrinkleHeight * 24.0;
       const dustLift = Math.max(0, dust - 0.42) * 22.0 * foldWave + ridgeDust + slubLift;
       const o = (y * size + x) * 4;
-      albedo[o] = clampByte(178 * k + dustLift * 0.98);
-      albedo[o + 1] = clampByte(170 * k + dustLift * 0.95);
-      albedo[o + 2] = clampByte(148 * k + dustLift * 0.86);
+      albedo[o] = clampByte(181 * k + dustLift * 1.04 + sandCatch * 1.12);
+      albedo[o + 1] = clampByte(168 * k + dustLift * 0.93 + sandCatch * 0.90 - creaseTrough * 5.0);
+      albedo[o + 2] = clampByte(144 * k + dustLift * 0.78 + sandCatch * 0.58 - creaseTrough * 9.0);
       albedo[o + 3] = 255;
 
       const rVal = clampByte((0.88 + (1 - clothGrain) * 0.07 + creaseTrough * 0.04 + grime * 0.02) * 255);
