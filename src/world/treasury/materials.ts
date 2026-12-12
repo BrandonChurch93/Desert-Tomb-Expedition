@@ -108,6 +108,7 @@ export function createTreasuryMaterials(
     roughnessMap: isRough ? null : atlas.patinatedBronze.roughnessMap,
     bumpMap: isRough ? null : atlas.patinatedBronze.bumpMap,
     bumpScale: 0.036,
+    vertexColors: true,
     roughness: 0.30,
     metalness: 0.38,
   });
