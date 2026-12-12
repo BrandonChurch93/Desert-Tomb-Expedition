@@ -2969,6 +2969,13 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float bevelLip = smoothstep( 0.028, 0.052, fSd ) * ( 1.0 - smoothstep( 0.052, 0.095, fSd ) );
                 float recessAO = mix( 1.0, 0.56, groove ) * mix( 1.0, 0.58, innerSeam );
                 diffuseColor.rgb *= recessAO * ( 1.0 + 0.045 * bevelLip );
+                // Fine windblown golden desert sand collecting in the recessed perimeter seam & corners around the trap stone (Re-Judge 177 Gap #1)
+                float seamBand = smoothstep( 0.006, 0.026, fSd ) * ( 1.0 - smoothstep( 0.042, 0.135, fSd ) );
+                float cornerPocket = smoothstep( -0.14, 0.02, fp.x ) * smoothstep( -0.14, 0.02, fp.y );
+                float seamDrift = 0.52 + 0.48 * sin( vRampFloorXZ.x * 9.5 - vRampFloorXZ.y * 7.2 + 0.9 ) * cos( vRampFloorXZ.x * 16.0 + vRampFloorXZ.y * 13.5 );
+                float seamGrain = 0.92 + 0.16 * fract( sin( dot( floor( vRampFloorXZ * 65.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+                float seamSand = seamBand * clamp( 0.46 + 0.54 * cornerPocket, 0.0, 1.0 ) * seamDrift * ( 1.0 - innerSeam * 0.55 ) * 0.58;
+                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.46, 0.34, 0.195 ) * seamGrain, seamSand );
                 // Subtle windblown golden desert sand settling into outer flagstone mortar crevices near the side drifts (S03).
                 float fLum = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
                 float crevice = 1.0 - smoothstep( 0.035, 0.145, fLum );
@@ -2979,7 +2986,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.floor.v2';
+        mat.customProgramCacheKey = () => 'ramp.baked.floor.v3';
       }
       if (name === 'ramp_bronze') {
         // Give the 3 tapered wall-torch bronze cups rich dark hammered antique-bronze patina and a crisp firelit
