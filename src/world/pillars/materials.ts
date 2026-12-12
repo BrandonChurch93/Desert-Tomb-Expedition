@@ -391,15 +391,22 @@ float pillarsWallSootPlume(vec3 wp) {
     emissive: new THREE.Color(0xdccba0),
     emissiveIntensity: 0.0,
   });
-  // Aged verdigris bronze patina on pedestals, mirror backs & collars (matching S04) with gentle warm bronze rim glint
+  // Aged verdigris bronze patina on pedestals, mirror backs & collars (matching S04) with grounded floor-contact AO
+  // and warm bronze rim glint
   patinatedBronze.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBronzeWorldPos;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvBronzeWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBronzeWorldPos;')
       .replace('#include <map_fragment>', `
         #include <map_fragment>
         float bzFacing = clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0);
-        float bzPatina = smoothstep(0.10, 0.72, bzFacing) * 0.72;
-        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.54, 1.02, 0.84), vec3(0.28, 0.48, 0.40), 0.56);
+        float bzPatina = smoothstep(0.10, 0.72, bzFacing) * 0.68;
+        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.54, 0.96, 0.78), vec3(0.24, 0.42, 0.34), 0.56);
         diffuseColor.rgb = mix(diffuseColor.rgb, bzVerdigris, bzPatina);
+        float bzFootAo = mix(0.46, 1.0, smoothstep(-3.50, -3.28, vBronzeWorldPos.y));
+        diffuseColor.rgb *= bzFootAo;
       `)
       .replace('#include <emissivemap_fragment>', `
         #include <emissivemap_fragment>
@@ -408,11 +415,12 @@ float pillarsWallSootPlume(vec3 wp) {
         float bzRim2 = bzRim * bzRim;
         float bzHairline = pow(bzRim, 3.0);
         float bzBurnish = clamp(1.25 - roughnessFactor * 1.45, 0.0, 1.0);
+        float bzFootRimFade = smoothstep(-3.48, -3.22, vBronzeWorldPos.y);
         vec3 bzRimTint = mix(vec3(1.0), vec3(1.24, 0.98, 0.58), smoothstep(0.45, 0.92, bzRim));
-        totalEmissiveRadiance *= bzRimTint * (bzRim2 * (0.24 + 1.05 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.45);
+        totalEmissiveRadiance *= bzFootRimFade * bzRimTint * (bzRim2 * (0.24 + 1.05 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.45);
       `);
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v5';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v6';
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
