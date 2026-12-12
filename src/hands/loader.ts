@@ -739,7 +739,8 @@ function applyWristCuffOcclusion(
             g *= 1.0 + 0.08 * edgeScatter;
             b *= 1.0 - 0.34 * edgeScatter;
           }
-          // Q3 Trial 40: torch-hand finger separation (dark creases between fingers, distinct MCP/PIP knuckles) without changing grip pose
+          // Q3 Trial 40 + Trial 81: torch-hand finger separation with warm subsurface-scattered flesh creases
+          // and dorsal fingernail-plate protection so curled distal tips never crush to dead-black charcoal
           if (wFour > 0.04) {
             const facingNeighbor = Math.min(
               1,
@@ -750,10 +751,22 @@ function applyWristCuffOcclusion(
             const interWeb = Math.min(1, 4.0 * (wIdx * wMid + wMid * wRng + wRng * wPnk));
             const palmar = smooth01((-ny * 0.75 + 0.25) / 0.90);
             const jointFold = Math.min(1, 4.0 * wF1 * wF2 + 4.0 * wF2 * wF3) * (0.28 + 0.72 * palmar);
-            const fingerCreaseAO = Math.min(0.86, Math.max(facingNeighbor * 0.82 + interWeb * 0.88, jointFold * 0.42));
-            r *= 1.0 - fingerCreaseAO * 0.82;
-            g *= 1.0 - fingerCreaseAO * 0.90;
-            b *= 1.0 - fingerCreaseAO * 0.95;
+            const dorsalNailKeep = 1.0 - smooth01((ny - 0.28) / 0.36) * (0.48 + 0.52 * wF3);
+            const fingerCreaseAO = Math.min(
+              0.76,
+              Math.max((facingNeighbor * 0.72 + interWeb * 0.84) * dorsalNailKeep, jointFold * 0.38),
+            );
+            r *= 1.0 - fingerCreaseAO * 0.62;
+            g *= 1.0 - fingerCreaseAO * 0.76;
+            b *= 1.0 - fingerCreaseAO * 0.86;
+
+            // Natural weathered keratin tone on dorsal distal fingernail plates (matching right hand)
+            const nailPlateL = smooth01((wF3 - 0.42) / 0.36) * smooth01((ny - 0.34) / 0.36) * (1.0 - fingerCreaseAO * 0.85);
+            if (nailPlateL > 0.005) {
+              r *= 1.0 + 0.20 * nailPlateL;
+              g *= 1.0 + 0.24 * nailPlateL;
+              b *= 1.0 + 0.26 * nailPlateL;
+            }
 
             // Crisp dorsal knuckle-line crowns across index-pinky MCP & PIP joints
             const dorsalCenter = smooth01((ny - 0.12) / 0.52) * (1.0 - smooth01((Math.abs(nx) - 0.38) / 0.36));
