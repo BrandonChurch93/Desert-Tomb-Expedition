@@ -204,25 +204,26 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
   const beamRgba = new Uint8Array(beamW * beamH * 4);
   for (let y = 0; y < beamH; y++) {
     const v = y / (beamH - 1); // 0 = far tip / bottom, 1 = sun origin / top
-    const tipFade = Math.pow(v, 1.48);
-    const topCap = v > 0.88 ? Math.max(0, (1 - v) / 0.12) : 1.0;
-    const lenFade = tipFade * (0.35 + 0.65 * topCap);
+    const tipFade = Math.pow(v, 1.42);
+    // Gentle root rolloff where multiple rays converge over the bloom so additive stacking stays warm gold instead of clipping white
+    const topCap = v > 0.70 ? Math.pow(Math.max(0, (1 - v) / 0.30), 0.75) : 1.0;
+    const lenFade = tipFade * (0.18 + 0.82 * topCap);
     for (let x = 0; x < beamW; x++) {
       const u = x / (beamW - 1);
       const idx = (y * beamW + x) * 4;
       if (u < 0.48) {
-        // Left half: radiant circular upper-right sunset bloom / solar flare (S01)
+        // Left half: warm golden-apricot upper-right sunset bloom (capped below white clip)
         const bx = (u / 0.48) * 2 - 1;
         const by = v * 2 - 1;
         const r = Math.hypot(bx, by);
-        const edgeFade = Math.pow(Math.max(0, 1 - r * r), 1.6);
-        const core = Math.exp(-r * r * 9.5);
-        const corona = Math.exp(-r * 2.4) * 0.82;
-        const a = Math.min(1, (core * 1.08 + corona) * edgeFade);
-        // Hot creamy-white solar core transitioning into warm sunlit apricot-gold corona
+        const edgeFade = Math.pow(Math.max(0, 1 - r * r), 1.65);
+        const core = Math.exp(-r * r * 8.0);
+        const corona = Math.exp(-r * 2.3) * 0.66;
+        const a = Math.min(1, (core * 0.60 + corona) * edgeFade);
+        // Warm golden solar glow transitioning into rich apricot-amber corona (never bleaching to plain white)
         beamRgba[idx] = 255;
-        beamRgba[idx + 1] = Math.round(Math.min(255, 210 + core * 45));
-        beamRgba[idx + 2] = Math.round(Math.min(255, 134 + core * 112));
+        beamRgba[idx + 1] = Math.round(Math.min(232, 182 + core * 36));
+        beamRgba[idx + 2] = Math.round(Math.min(168, 86 + core * 58));
         beamRgba[idx + 3] = Math.round(a * 255);
       } else if (u > 0.52) {
         // Right half: ultra-feathered diagonal golden-hour crepuscular shafts (S01)
@@ -235,16 +236,16 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
           0.10 * Math.cos(nx * Math.PI * 1.35) +
           0.04 * Math.sin(nx * Math.PI * 2.6 + 0.6);
         const a = envelope * rayMod * lenFade;
-        // Creamy sunlit gold near origin, warm amber-gold sweeping down across table & sand
+        // Warm golden-apricot shafts sweeping down across cliffs, table & sand without white washout
         beamRgba[idx] = 255;
-        beamRgba[idx + 1] = Math.round(206 + v * 36);
-        beamRgba[idx + 2] = Math.round(126 + v * 66);
+        beamRgba[idx + 1] = Math.round(180 + v * 28);
+        beamRgba[idx + 2] = Math.round(86 + v * 42);
         beamRgba[idx + 3] = Math.round(Math.min(1, a) * 255);
       } else {
         // Guard gutter between bloom and shaft halves
         beamRgba[idx] = 255;
-        beamRgba[idx + 1] = 220;
-        beamRgba[idx + 2] = 150;
+        beamRgba[idx + 1] = 200;
+        beamRgba[idx + 2] = 115;
         beamRgba[idx + 3] = 0;
       }
     }
@@ -260,7 +261,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_sunset_sunbeam',
     map: beamTex,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.25,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,
