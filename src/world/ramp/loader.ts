@@ -725,7 +725,16 @@ function createRampEntranceDaylightPortal(): {
         vec4 tex = texture2D(uMap, vUv);
         float farFade = smoothstep(28.0, 56.0, vDist);
         float a = tex.a * uOpacity * (1.0 - 0.88 * farFade);
-        gl_FragColor = vec4(tex.rgb * uColor, a);
+        // Soft sunlit atmospheric halation hugging the inner top lintel soffit & upper jamb corners
+        // so bright desert daylight wraps naturally around the carved entrance doorway surround.
+        vec2 cL = (vUv - vec2(0.22, 0.76)) * vec2(5.0, 6.0);
+        vec2 cR = (vUv - vec2(0.78, 0.76)) * vec2(5.0, 6.0);
+        float cornerGlow = exp(-dot(cL, cL)) + exp(-dot(cR, cR));
+        float lintelBar = exp(-pow((vUv.y - 0.78) * 7.2, 2.0)) * smoothstep(0.10, 0.28, vUv.x) * smoothstep(0.90, 0.72, vUv.x);
+        float lintelBloom = (0.38 * cornerGlow + 0.22 * lintelBar) * (uOpacity / 0.26) * (1.0 - 0.92 * farFade);
+        float outAlpha = min(1.0, a + lintelBloom * 0.42);
+        vec3 col = mix(tex.rgb * uColor, vec3(1.0, 0.91, 0.72), clamp((lintelBloom * 0.42) / max(outAlpha, 0.0001), 0.0, 1.0));
+        gl_FragColor = vec4(col, outAlpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }
