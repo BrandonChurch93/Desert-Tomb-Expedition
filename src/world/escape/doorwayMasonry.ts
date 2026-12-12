@@ -136,7 +136,7 @@ export function finishDoorwayMasonry(m: THREE.MeshStandardMaterial): void {
   m.normalScale.set(0.42, 0.42);
   m.roughness = 0.96;
   m.metalness = 0.0;
-  m.customProgramCacheKey = () => 'escape-doorway-masonry-v4';
+  m.customProgramCacheKey = () => 'escape-doorway-masonry-v5';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -188,17 +188,17 @@ float masonryNoise(vec2 p) {
   float grit = masonryNoise(rockUV2);
   float fineVein = abs(masonryNoise(rockUV1 * 5.6 + vec2(mottle * 1.6, grit * 1.1)) - 0.5) * 2.0;
   // Crisp hairline fissures broken by grit (replaces wide marbled bands)
-  float crackDark = mix(0.70, 1.0, smoothstep(0.012, 0.068, fineVein + (grit - 0.5) * 0.04));
+  float crackDark = mix(0.56, 1.0, smoothstep(0.012, 0.072, fineVein + (grit - 0.5) * 0.04));
   float stoneVar = clamp(mottle * 0.58 + grit * 0.42, 0.0, 1.0);
 
-  // Linear-space weathered desert sandstone palette: dark moonlit limestone matching
-  // SR4 13a guardians, collapsed facade blocks, and foreground canyon rocks
-  vec3 deepStone = vec3(0.024, 0.023, 0.022);
-  vec3 midStone = vec3(0.102, 0.093, 0.080);
-  vec3 dustyTop = vec3(0.142, 0.128, 0.108);
+  // Linear-space weathered moonlit limestone palette: deep nocturnal crevices contrasting
+  // against pale moonlit top bevels & sand-dusted ledges (SR4 13a Front Falls Take 2)
+  vec3 deepStone = vec3(0.020, 0.023, 0.030);
+  vec3 midStone = vec3(0.115, 0.118, 0.126);
+  vec3 dustyTop = vec3(0.245, 0.258, 0.285);
   float isCourt = step(4.0, vMasonryPos.z);
-  float topMask = smoothstep(0.30, 0.90, vMasonryLocalNormal.y);
-  float dustAmt = topMask * mix(0.34, 0.18, isCourt) * (0.72 + 0.28 * grit);
+  float topMask = smoothstep(0.22, 0.85, vMasonryLocalNormal.y);
+  float dustAmt = topMask * mix(0.68, 0.26, isCourt) * (0.72 + 0.28 * grit);
   vec3 stoneTint = mix(mix(deepStone, midStone, stoneVar), dustyTop, dustAmt);
 
   // Ground lower block edges into moonlit court floor and doorway sand mound
