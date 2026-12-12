@@ -195,19 +195,21 @@ float masonryNoise(vec2 p) {
   float stoneVar = clamp(mottle * 0.58 + grit * 0.42, 0.0, 1.0);
 
   // Warm-neutral desert sandstone albedo so cool blue moonlight yields natural silver-taupe
-  // limestone rubble matching the s13a guardians and tomb facade (SR4 13a Front Falls Take 2)
-  vec3 deepStone = vec3(0.026, 0.023, 0.020);
-  vec3 midStone = vec3(0.132, 0.118, 0.100);
-  vec3 dustyTop = vec3(0.285, 0.262, 0.232);
+  // limestone rubble matching the s13a guardians and tomb facade (SR4 13a Front Falls Take 2).
+  // Doorway heap blocks (isCourt == 0) catch slightly brighter moonlit chalk-limestone fill
+  // on their steep cleaved flanks so they tie into the guardian statues (Trial 127).
+  vec3 deepStone = mix(vec3(0.038, 0.034, 0.030), vec3(0.026, 0.023, 0.020), isCourt);
+  vec3 midStone = mix(vec3(0.168, 0.152, 0.132), vec3(0.132, 0.118, 0.100), isCourt);
+  vec3 dustyTop = mix(vec3(0.315, 0.292, 0.262), vec3(0.285, 0.262, 0.232), isCourt);
   float topMask = smoothstep(0.22, 0.85, vMasonryLocalNormal.y);
   // Wind-blown silver-taupe sand drift patches across the flat upper face of fallen court slabs
   float courtDrift = smoothstep(0.40, 0.78, mottle * 0.72 + grit * 0.28);
-  float dustAmt = topMask * mix(0.68 * (0.72 + 0.28 * grit), 0.16 + 0.46 * courtDrift, isCourt);
+  float dustAmt = topMask * mix(0.72 * (0.72 + 0.28 * grit), 0.16 + 0.46 * courtDrift, isCourt);
   vec3 stoneTint = mix(mix(deepStone, midStone, stoneVar), dustyTop, dustAmt);
 
   // Ground lower block edges into moonlit court floor and doorway sand mound
   float courtGround = mix(0.24, 1.0, smoothstep(-1.20, -0.32, vMasonryPos.y));
-  float heapGround = mix(0.42, 1.0, smoothstep(-0.72, 0.24, vMasonryPos.y));
+  float heapGround = mix(0.56, 1.0, smoothstep(-0.72, 0.24, vMasonryPos.y));
   float groundAO = mix(heapGround, courtGround, isCourt);
 
   // Keep foreground court blocks grounded in value beside the dark foreground canyon boulders
