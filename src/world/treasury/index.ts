@@ -402,11 +402,11 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               // Preserve lapis blue pigment while cooling warm orange torch spill on limestone walls (division-free)
               float isBlue = step(outgoingLight.r * 0.82, outgoingLight.b);
               outgoingLight = mix(outgoingLight, vec3(luma * 0.94, luma * 0.92, luma * 0.93), onOuterWall * 0.62 * (1.0 - 0.88 * isBlue));
-              // Chiseled relief bevel along carved hieroglyphs & ashlar seams (run on lit foreground walls where bevels read)
+              // Chiseled relief bevel along carved hieroglyphs & ashlar seams + blotch reduction with fine vertical soot/water streaks
               float _chisel = 0.0;
               if (depthMul > 0.24) {
                 _chisel = clamp((-dFdx(luma) * 1.65 - dFdy(luma) * 1.25) * 4.4, -0.32, 0.34);
-                outgoingLight *= (1.0 + _chisel * onOuterWall);
+                outgoingLight *= (1.0 + _chisel * onOuterWall) * mix(1.0, 1.54 * (0.93 + 0.14 * tVNoise(vec2((vTExtra.z + vTExtra.w) * 18.0, vTMasks.w * 1.8))), clamp((0.092 - luma) * 18.0, 0.0, 1.0) * clamp((luma - 0.006) * 120.0, 0.0, 1.0) * (1.0 - clamp(abs(_chisel) * 5.2, 0.0, 1.0)) * (1.0 - isBlue) * onOuterWall);
               }
               // Subtle warm dusty atmospheric lift behind hero chest & upper-right wall so carved hieroglyphs & silhouette separate from black (SR2 05)
               if (vTExtra.z > 9.40 && vTExtra.w > -41.40) {
@@ -417,7 +417,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   _chestRim = clamp((vTExtra.z - 11.15) * 4.0, 0.0, 1.0) * (1.0 - clamp(dot(_bd, _bd), 0.0, 1.0));
                 }
                 float _urLift = clamp((vTExtra.z - 9.40) * 0.45, 0.0, 1.0) * clamp((vTExtra.w + 40.50) * 0.40, 0.0, 1.0);
-                outgoingLight += (vec3(0.115, 0.072, 0.030) * _chestRim + vec3(0.038, 0.028, 0.018) * _urLift) * (0.35 + 1.85 * clamp(luma * 14.0, 0.0, 1.0)) * onOuterWall;
+                outgoingLight += (vec3(0.115, 0.072, 0.030) * _chestRim + vec3(0.038, 0.028, 0.018) * _urLift) * (0.76 + 0.72 * clamp(luma * 26.0, 0.0, 1.0)) * onOuterWall;
               }
               // Faded matte Egyptian lapis-blue pigment strictly inside the carved grooves of the left-wall scorpion relief (SR2 05)
               if (vTExtra.w < -41.9 && vTExtra.z > 8.02 && vTExtra.z < 8.54) {
