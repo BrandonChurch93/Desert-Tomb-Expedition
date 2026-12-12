@@ -337,9 +337,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _backEast = _onE * (0.36 + 0.30 * clamp((_twp.z + 40.30) * 0.42, 0.0, 1.0));
           _depthFall *= (1.0 - 0.36 * max(_brCorner * max(_onS * 0.72, _onE), _backEast * 0.72));
           // Subtle warm bounce lift on back east wall behind hero chest + ambient readability lift on walls & props (SR2 05)
-          vec2 _hb = vec2((_twp.z + 39.96) * 0.58, (_twp.y + 2.22) * 0.78);
+          vec2 _hb = vec2((_twp.z + 39.72) * 0.48, (_twp.y + 2.02) * 0.66);
           float _heroBack = _onE * (1.0 - clamp(dot(_hb, _hb), 0.0, 1.0));
-          _depthFall = max(_depthFall + _heroBack * 0.22, _outer * (0.17 + 0.08 * _onS + 0.15 * _heroBack));
+          _depthFall = max(_depthFall + _heroBack * 0.34, _outer * (0.17 + 0.08 * _onS + 0.24 * _heroBack));
           float _westArchCeil = (1.0 - clamp((_twp.x - 5.65) * 0.72, 0.0, 1.0)) * clamp((_twp.y + 1.18) * 3.0, 0.0, 1.0);
           float _ceilDark = (1.0 - 0.24 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0)) * (1.0 - 0.14 * _brCorner) * (1.0 - 0.28 * _westArchCeil);
           vec3 _hd = (_twp - vec3(10.75, -2.50, -39.96)) * vec3(0.92, 0.80, 0.90);
@@ -410,11 +410,11 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 float _chestRim = 0.0;
                 if (vTExtra.z > 11.15) {
                   float _wy = -3.50 + vTMasks.w * 2.60;
-                  vec2 _bd = vec2((vTExtra.w + 39.96) * 0.56, (_wy + 2.20) * 0.72);
+                  vec2 _bd = vec2((vTExtra.w + 39.65) * 0.48, (_wy + 1.98) * 0.62);
                   _chestRim = clamp((vTExtra.z - 11.15) * 4.0, 0.0, 1.0) * (1.0 - clamp(dot(_bd, _bd), 0.0, 1.0));
                 }
                 float _urLift = clamp((vTExtra.z - 9.40) * 0.45, 0.0, 1.0) * clamp((vTExtra.w + 40.50) * 0.40, 0.0, 1.0);
-                outgoingLight += (vec3(0.052, 0.036, 0.021) * _chestRim + vec3(0.026, 0.021, 0.017) * _urLift) * onOuterWall;
+                outgoingLight += (vec3(0.115, 0.072, 0.030) * _chestRim + vec3(0.038, 0.028, 0.018) * _urLift) * (0.35 + 1.85 * clamp(luma * 14.0, 0.0, 1.0)) * onOuterWall;
               }
               // Faded matte Egyptian lapis-blue pigment strictly inside the carved grooves of the left-wall scorpion relief (SR2 05)
               if (vTExtra.w < -41.9 && vTExtra.z > 8.02 && vTExtra.z < 8.54) {
