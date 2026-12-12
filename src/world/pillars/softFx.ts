@@ -218,8 +218,9 @@ const SHAFT_VERTEX = /* glsl */ `
     vNormalView = normalize(normalMatrix * normal);
     vViewDir = normalize(-mv.xyz);
     vCamDistSq = dot(mv.xyz, mv.xyz);
-    float streakWave = 0.5 + 0.5 * sin(uv.x * 37.6991 + 0.6 * sin(uv.x * 18.8495));
-    vStreaks = mix(1.0, 0.78 + 0.44 * streakWave, uStreakStrength);
+    float streakWave = 0.5 + 0.34 * sin(uv.x * 25.1327 + 0.55 * sin(uv.x * 12.5664))
+      + 0.16 * sin(uv.x * 37.6991 + 1.2);
+    vStreaks = mix(1.0, 0.64 + 0.68 * streakWave, uStreakStrength);
     float alongY = mix(uLowLevel, 1.0, smoothstep(uFadeLowY, uFadeHighY, wp.y));
     float alongLen = mix(1.0, 1.0 - uLengthFalloff, smoothstep(0.0, 1.0, uv.y));
     vAlongFactor = alongY * alongLen;
@@ -280,8 +281,9 @@ const SHAFT_FRAGMENT = /* glsl */ `
       // Softer, wider-feathered side edges in reverse view so the descending sunbeam dissolves into dusty air
       float effRimPower = mix(uRimPower * 1.48, uRimPower, sunFwd);
       float outerRim = pow(ndv, effRimPower);
-      float coreRim = outerRim * outerRim * mix(0.38, 0.62, sunFwd);
-      rim = (outerRim + coreRim) * smoothstep(0.0, mix(0.76, 0.54, sunFwd), ndv);
+      float oculusHot = 1.0 - smoothstep(0.0, 0.38, vUv.y);
+      float coreRim = outerRim * outerRim * mix(0.38, 0.68 + 0.48 * oculusHot, sunFwd);
+      rim = (outerRim + coreRim) * smoothstep(0.0, mix(0.76, 0.52, sunFwd), ndv);
     }
     // Tight warm bloom flare at the beam endpoints where horizontal rays strike each mirror face
     float flare = 0.0;
@@ -322,9 +324,14 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float alpha = baseAlpha + flareAlpha + sparkle * vAlongFactor * endSoft * uOpacity * backAtten;
     if (alpha < 0.0015) discard;
     // Warm golden-amber outer dusty halo, warm sunlit ivory core, warm amber mirror-bounce flare
+    float oculusCoreTint = isMirrorBeam ? 0.0 : (1.0 - smoothstep(0.0, 0.40, vUv.y)) * smoothstep(0.35, 1.15, rim) * sunFwd;
     vec3 col = isMirrorBeam
       ? mix(uColor * vec3(1.08, 0.76, 0.38), uColor * vec3(1.05, 0.96, 0.80), smoothstep(0.08, 0.72, tightCore))
-      : mix(uColor * vec3(1.06, 0.84, 0.54), mix(uColor * vec3(1.05, 0.86, 0.56), uColor, sunFwd), smoothstep(0.15, 0.85, rim));
+      : mix(
+          mix(uColor * vec3(1.06, 0.84, 0.54), mix(uColor * vec3(1.05, 0.86, 0.56), uColor, sunFwd), smoothstep(0.15, 0.85, rim)),
+          vec3(1.0, 0.985, 0.935),
+          oculusCoreTint * 0.58
+        );
     if (sparkle > 0.001) {
       col = mix(col, vec3(1.0, 0.96, 0.84), clamp(sparkle * 1.4, 0.0, 0.75));
     }

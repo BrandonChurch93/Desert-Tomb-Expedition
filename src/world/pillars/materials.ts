@@ -726,7 +726,7 @@ float pillarsWallSootPlume(vec3 wp) {
     lowLevel: 0.68,
     lengthFalloff: 0.14,
     endFeather: 0.035,
-    streakStrength: 0.46,
+    streakStrength: 0.78,
   });
 
   const mirrorBeam = createShaftMaterial({
