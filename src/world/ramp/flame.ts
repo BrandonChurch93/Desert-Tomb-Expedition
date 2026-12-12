@@ -123,6 +123,8 @@ export interface RampFlameSpec {
   /** Width and height of the flame against the recipe's tongue (0.15 m across, 0.96 m high at 1). */
   readonly width: number;
   readonly height: number;
+  /** Optional per-fire luminous intensity multiplier (defaults to 1.0). */
+  readonly gain?: number;
 }
 
 /** The tongues of one fire: a wide outer body, two licks to the sides, a bright heart. (The heart and the
@@ -174,7 +176,7 @@ export function createRampFlames(specs: readonly RampFlameSpec[], seed: number):
           uColorTip: { value: new THREE.Color(l.tip) },
           uOpacity: { value: l.opacity },
           uHeat: { value: 0.5 },
-          uIntensityScale: { value: l.gain },
+          uIntensityScale: { value: l.gain * (spec.gain ?? 1) },
         },
         transparent: true,
         depthWrite: false,
