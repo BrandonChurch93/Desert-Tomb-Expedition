@@ -464,10 +464,11 @@ function createFlagstoneTexture(): THREE.CanvasTexture | null {
       const grad = (0.5 - nx) * 5 + (0.5 - ny) * 5;
       const idx = (y * size + x) * 4;
       const delta = wave + fine + pit + grad;
-      // Dusty weathered Egyptian limestone/sandstone matching the mid-ground gallery rubble
-      const r = 182 + delta * 0.88;
-      const g = 171 + delta * 0.84;
-      const b = 151 + delta * 0.78;
+      // Richer weathered torchlit Egyptian sandstone with deeper mineral strata & pitting
+      const strata = Math.sin(ny * 28 + Math.sin(nx * 9.5) * 1.4) * 9.5;
+      const r = 158 + (delta + strata) * 1.05;
+      const g = 136 + (delta + strata) * 0.96;
+      const b = 104 + (delta + strata) * 0.82;
       data[idx] = Math.min(255, Math.max(0, Math.round(r)));
       data[idx + 1] = Math.min(255, Math.max(0, Math.round(g)));
       data[idx + 2] = Math.min(255, Math.max(0, Math.round(b)));
@@ -476,37 +477,37 @@ function createFlagstoneTexture(): THREE.CanvasTexture | null {
   }
   ctx.putImageData(img, 0, 0);
 
-  // Subtle weathered sandstone hairline fissures with soft dusty crevice shading
+  // Bold weathered sandstone fractures with warm torchlit rim catch & deep crevice shadows
   const drawChiseledSeam = (pts: ReadonlyArray<readonly [number, number]>, width: number, alpha: number): void => {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    // Soft dusty crevice shadow
-    ctx.strokeStyle = `rgba(74, 62, 48, ${(alpha * 0.34).toFixed(2)})`;
-    ctx.lineWidth = width * 2.1;
+    // Broad dusty crevice shadow
+    ctx.strokeStyle = `rgba(54, 38, 24, ${(alpha * 0.56).toFixed(2)})`;
+    ctx.lineWidth = width * 2.6;
     ctx.beginPath();
     pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
     ctx.stroke();
 
-    // Subtle cleaved limestone rim catch
-    ctx.strokeStyle = `rgba(226, 214, 190, ${(alpha * 0.36).toFixed(2)})`;
-    ctx.lineWidth = width * 0.75;
+    // Warm torchlit cleaved sandstone rim catch
+    ctx.strokeStyle = `rgba(238, 212, 166, ${(alpha * 0.58).toFixed(2)})`;
+    ctx.lineWidth = width * 0.95;
     ctx.beginPath();
-    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px + 1.3, py + 1.3) : ctx.lineTo(px + 1.3, py + 1.3)));
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px + 1.5, py + 1.5) : ctx.lineTo(px + 1.5, py + 1.5)));
     ctx.stroke();
 
-    // Fine weathered fracture hairline
-    ctx.strokeStyle = `rgba(52, 42, 30, ${Math.min(0.54, alpha * 0.92).toFixed(2)})`;
-    ctx.lineWidth = width;
+    // Deep fracture hairline
+    ctx.strokeStyle = `rgba(38, 26, 15, ${Math.min(0.82, alpha * 1.35).toFixed(2)})`;
+    ctx.lineWidth = width * 1.2;
     ctx.beginPath();
     pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
     ctx.stroke();
   };
 
-  drawChiseledSeam([[18, 42], [74, 88], [136, 118], [198, 168], [240, 212]], 1.25, 0.44);
-  drawChiseledSeam([[136, 118], [112, 168], [88, 224]], 1.0, 0.38);
-  drawChiseledSeam([[192, 26], [166, 68], [148, 98]], 0.9, 0.34);
-  drawChiseledSeam([[74, 88], [52, 134], [30, 178]], 0.85, 0.32);
-  drawChiseledSeam([[198, 168], [218, 138], [238, 118]], 0.8, 0.30);
+  drawChiseledSeam([[18, 42], [74, 88], [136, 118], [198, 168], [240, 212]], 1.7, 0.62);
+  drawChiseledSeam([[136, 118], [112, 168], [88, 224]], 1.4, 0.54);
+  drawChiseledSeam([[192, 26], [166, 68], [148, 98]], 1.25, 0.48);
+  drawChiseledSeam([[74, 88], [52, 134], [30, 178]], 1.2, 0.46);
+  drawChiseledSeam([[198, 168], [218, 138], [238, 118]], 1.1, 0.44);
 
   // Drifted pale tomb sand-dust patches & fine limestone grit speckles over slab face and rims
   let s = 0x9b3e1741;
