@@ -124,8 +124,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 57: remove greenish-chartreuse cast on arms/shoulders/feet by warming metalTint to antique burnished gold
   left_3: { exposure: 0.30, enamelSaturation: 1.55, enamelGain: 0.78, enamelRoughnessCap: 0.38, contrast: 1.56, blueLift: 0.5, saturation: 1.26, metalTint: [1.08, 0.95, 0.80] },
   // quality3 trial 1: King 4 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
-  // quality3 trial 24: warm deep burnished copper-gold patina
-  left_4: { exposure: 0.24, enamelSaturation: 1.4, enamelGain: 0.72, enamelRoughnessCap: 0.42, contrast: 1.48, blueLift: 0.5, saturation: 1.38, metalTint: [1.18, 0.91, 0.74] },
+  // quality3 trial 61: balance overly orange-clay metalTint to sculptural antique hammered gold with deeper contrast
+  left_4: { exposure: 0.27, enamelSaturation: 1.4, enamelGain: 0.72, enamelRoughnessCap: 0.42, contrast: 1.58, blueLift: 0.5, saturation: 1.22, metalTint: [1.06, 0.96, 0.84] },
   // quality3 trial 1: richer dark-to-bright antique gold depth on King 7 (right 1)
   right_1: { exposure: 0.86, enamelSaturation: 1.35, enamelGain: 0.82, enamelRoughnessCap: 0.42, contrast: 1.22, blueLift: 0.5, saturation: 1.15 },
   // quality3 trial 5: cracked matte carved lapis stone robe (less glossy lacquer) and richer antique-gold face/collar on King 8
