@@ -723,21 +723,21 @@ float hazeFastSin(float x) {
   vec3 col = mix(lowMist, midHaze, smoothstep(0.03, 0.26, hNorm));
   col = mix(col, horizonGlow, smoothstep(0.22, 0.52, hNorm));
   col = mix(col, zenithSky, smoothstep(0.46, 0.94, hNorm) * 0.90);
-  // Crisp distant two-tier sunlit desert mesa / canyon-rim horizon peeking low through the golden haze
-  float farRidgeY = 0.24 + 0.22 * smoothstep(-0.84, -0.32, hx) * (1.0 - smoothstep(-0.04, 0.30, hx))
-                  + 0.14 * smoothstep(0.28, 0.62, hx)
-                  + hazeFastSin(hx * 3.8 - 1.1) * 0.032;
-  float farRidgeMask = smoothstep(farRidgeY + 0.038, farRidgeY - 0.016, hy) * smoothstep(-0.80, -0.24, hy);
-  col = mix(col, vec3(0.66, 0.38, 0.24), farRidgeMask * 0.54);
-  float mesaY = -0.02 + 0.24 * smoothstep(-0.28, -0.02, hx) * (1.0 - smoothstep(0.32, 0.56, hx))
-              + 0.14 * smoothstep(-0.80, -0.50, hx) * (1.0 - smoothstep(-0.34, -0.14, hx))
-              + hazeFastSin(hx * 5.6 + 0.7) * 0.024;
-  float mesaMask = smoothstep(mesaY + 0.024, mesaY - 0.014, hy) * smoothstep(-0.88, -0.42, hy);
-  float mesaRim = smoothstep(0.032, 0.0, abs(hy - mesaY)) * smoothstep(-0.80, -0.30, hy);
-  float mesaBand = 0.5 + 0.5 * hazeFastSin(hy * 26.0 + hx * 2.2);
-  vec3 mesaCol = mix(vec3(0.46, 0.21, 0.10), vec3(0.66, 0.35, 0.18), mesaBand * 0.65);
-  col = mix(col, mesaCol, mesaMask * 0.66);
-  col = mix(col, vec3(1.00, 0.85, 0.50), mesaRim * 0.42);
+  // Distant asymmetric tabular desert escarpment & lone butte peeking through backlit golden canyon-mouth haze
+  float farRidgeY = 0.24 + 0.26 * (1.0 - smoothstep(-0.34, 0.14, hx))
+                  + 0.16 * smoothstep(0.36, 0.62, hx)
+                  + hazeFastSin(hx * 6.8 - 0.9) * 0.018 + hazeFastSin(hx * 14.5 + 1.3) * 0.007;
+  float farRidgeMask = smoothstep(farRidgeY + 0.024, farRidgeY - 0.014, hy) * smoothstep(-0.84, -0.22, hy);
+  col = mix(col, vec3(0.74, 0.48, 0.30), farRidgeMask * 0.42);
+  float mesaY = -0.05 + 0.27 * smoothstep(-0.14, 0.04, hx) * (1.0 - smoothstep(0.34, 0.56, hx))
+              + 0.11 * (1.0 - smoothstep(-0.62, -0.28, hx))
+              + hazeFastSin(hx * 8.4 + 0.7) * 0.016 + hazeFastSin(hx * 17.0 - 0.5) * 0.006;
+  float mesaMask = smoothstep(mesaY + 0.018, mesaY - 0.012, hy) * smoothstep(-0.88, -0.34, hy);
+  float mesaBackGlow = smoothstep(0.24, 0.0, max(hy - mesaY, 0.0)) * (1.0 - mesaMask) * smoothstep(-0.60, 0.05, hy);
+  float mesaBand = 0.5 + 0.5 * hazeFastSin(hy * 28.0 + hx * 1.8);
+  vec3 mesaCol = mix(vec3(0.48, 0.23, 0.11), vec3(0.72, 0.40, 0.21), mesaBand * 0.58);
+  col = mix(col, vec3(1.00, 0.84, 0.52), mesaBackGlow * 0.15);
+  col = mix(col, mesaCol, mesaMask * 0.56);
   // Subtle distant far-canyon sandstone strata peeking softly through the lower-mid desert haze
   float bedY = hy + hazeFastSin(hx * 1.15 + hy * 0.25) * 0.06 + hx * 0.03;
   float bedWave = hazeFastSin(bedY * 3.3 + 0.4) * 0.55 + hazeFastSin(bedY * 7.9 - 1.1) * 0.30 + hazeFastSin(bedY * 15.2 + 0.8) * 0.15;
