@@ -570,6 +570,19 @@ export function buildDesertSandGeometry(
       const pz = tz - lx * sinY + lz * cosY;
       addSandBank(px, pz, rad, rad, peak, tYaw, shade, 6);
     }
+    // Wind-drifted sand banking along the rear tent gable hem & rear center pole so the lower canvas skirt beds naturally into the desert floor
+    const rearHemDrifts: readonly (readonly [number, number, number, number, number, number])[] = [
+      // [lx, lz, rx, rz, peakHeight, sunShade]
+      [-tw * 0.34, -td * 0.5 - 0.05, 0.74, 0.28, 0.068, 0.90],
+      [0.02, -td * 0.5 - 0.06, 0.64, 0.32, 0.080, 0.92],
+      [tw * 0.32, -td * 0.5 - 0.05, 0.74, 0.29, 0.066, 0.94],
+      [tw * 0.48, -td * 0.5 - 0.02, 0.36, 0.30, 0.052, 0.95],
+    ];
+    for (const [lx, lz, rx, rz, peak, shade] of rearHemDrifts) {
+      const px = tx + lx * cosY + lz * sinY;
+      const pz = tz - lx * sinY + lz * cosY;
+      addSandBank(px, pz, rx, rz, peak, tYaw, shade, 7);
+    }
   }
 
   // Sand collars banked around the map table's sunlit right-end X-trestle feet (shadow-side feet grounded cleanly by groundShadowMesh)
