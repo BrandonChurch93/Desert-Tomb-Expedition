@@ -269,11 +269,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
-        // Oxidized verdigris in recesses with crisp warm golden-bronze specular glints on raised bow, shaft & teeth ridges (S07)
-        cloned.metalness = 0.44;
-        cloned.roughness = 0.17;
-        cloned.envMapIntensity = 3.05;
-        cloned.color.setRGB(1.74, 1.94, 1.46);
+        // Aged bronze with only a trace of verdigris in the crevices and crisp warm gold catchlight on raised bow, shaft & teeth ridges (S07)
+        cloned.metalness = 0.46;
+        cloned.roughness = 0.22;
+        cloned.envMapIntensity = 2.65;
+        cloned.color.setRGB(1.38, 1.04, 0.76);
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
 
@@ -292,7 +292,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             const spanX = Math.max(0.05, maxX - minX);
             const colors = new Float32Array(norm.count * 3);
             for (let i = 0; i < norm.count; i++) {
-              // Emphasize upward & right-torch-facing ridges on the raised sun-ray bow & bit teeth with crisp warm bronze glints
+              // Emphasize upward & right-torch-facing ridges on the raised sun-ray bow & bit teeth with crisp warm gold catchlights
               const nx = norm.getX(i);
               const ny = norm.getY(i);
               const xNorm = pos ? Math.max(0, Math.min(1, (pos.getX(i) - minX) / spanX)) : 0.5;
@@ -302,13 +302,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               );
               const topCatch = Math.max(0, Math.min(1, (ny + 0.15) / 0.95));
               const torchCatch = Math.max(0, nx * 0.48 + ny * 0.86);
-              const crestGlint = Math.pow(topCatch, 2.2) * (0.45 + 0.55 * endFeature);
-              const rim = 0.76 + topCatch * 0.54 + torchCatch * 0.32 + crestGlint * 0.65;
-              // Blend from cool oxidized verdigris on sides to crisp worn golden-bronze on raised bow/teeth crests
-              const warmMix = Math.min(1, topCatch * topCatch + crestGlint * 0.65);
-              colors[i * 3] = rim * (0.86 + warmMix * 0.62);
-              colors[i * 3 + 1] = rim * (1.02 + warmMix * 0.30);
-              colors[i * 3 + 2] = rim * (0.92 - warmMix * 0.24);
+              const crestGlint = Math.pow(topCatch, 2.0) * (0.48 + 0.52 * endFeature);
+              const rim = 0.68 + topCatch * 0.48 + torchCatch * 0.30 + crestGlint * 0.78;
+              // Blend from dark aged bronze (trace verdigris in recesses) to warm burnished gold on raised bow/teeth crests
+              const warmMix = Math.min(1, topCatch * topCatch * 0.85 + crestGlint * 0.75);
+              colors[i * 3] = rim * (0.64 + warmMix * 0.86);
+              colors[i * 3 + 1] = rim * (0.62 + warmMix * 0.56);
+              colors[i * 3 + 2] = rim * (0.56 + warmMix * 0.12);
             }
             obj.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
             cloned.vertexColors = true;
