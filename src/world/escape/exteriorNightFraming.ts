@@ -957,7 +957,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  rockMat.customProgramCacheKey = () => 'escape-s13a-rock-sandstone-v1';
+  rockMat.customProgramCacheKey = () => 'escape-s13a-rock-sandstone-v2';
   rockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -965,7 +965,8 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
         `#include <common>
 varying vec3 vRkWp;
 varying float vRkLowMask;
-varying float vRkBaseDust;`,
+varying float vRkBaseDust;
+varying float vRkCliffRim;`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -982,6 +983,15 @@ varying float vRkBaseDust;`,
   float baseHeight = 1.0 - smoothstep(-1.20, -0.82, wp.y);
   float baseFacing = smoothstep(-0.22, 0.62, wn.y);
   vRkBaseDust = clamp(baseHeight * (0.48 + 0.52 * baseFacing) * lowMask * driftWave * 0.56, 0.0, 0.58);
+  // Subtle cool silvery-blue moonlit grazing rim along the jagged vertical ribs of the flanking
+  // slot-canyon walls (SR4 13a Front Falls Take 2)
+  float cliffMask = smoothstep(-0.15, 0.55, wp.y);
+  vec3 viewDir = normalize(cameraPosition - wp);
+  float ndv = 1.0 - max(0.0, dot(wn, viewDir));
+  float rim = ndv * ndv * ndv;
+  float moonGrazing = smoothstep(-0.10, 0.72, wn.y) * 0.45 + rim * 0.85;
+  float heightFade = smoothstep(-0.5, 4.0, wp.y);
+  vRkCliffRim = clamp(moonGrazing * heightFade * cliffMask, 0.0, 1.0);
 }`,
       );
     shader.fragmentShader = shader.fragmentShader
@@ -990,7 +1000,13 @@ varying float vRkBaseDust;`,
         `#include <common>
 varying vec3 vRkWp;
 varying float vRkLowMask;
-varying float vRkBaseDust;`,
+varying float vRkBaseDust;
+varying float vRkCliffRim;`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim;`,
       )
       .replace(
         '#include <map_fragment>',
