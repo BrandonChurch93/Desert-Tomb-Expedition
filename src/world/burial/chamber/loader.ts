@@ -530,6 +530,12 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _jFloor = clamp( ( -2.92 - vBurialWorldPos.y ) * 1.72, 0.0, 1.0 );
               float _jSeam = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 105.34 ) * 5.5 );
               _bAo = clamp( 1.0 - ( 0.62 * _jFloor * _jFloor + 0.24 * _jSeam ), 0.34, 1.0 );
+              // Subtle warm firelight bounce onto the inner south doorway reveal jambs tying antique gold walls into the dark gallery threshold (zero when unlit)
+              float _jLit = step( 0.001, lightMapIntensity );
+              float _jDepth = clamp( ( -105.06 - vBurialWorldPos.z ) * 1.85, 0.0, 1.0 );
+              float _jInner = 0.45 + 0.55 * clamp( ( 1.48 - abs( vBurialWorldPos.x ) ) * 2.2, 0.0, 1.0 );
+              float _jHeight = clamp( ( vBurialWorldPos.y + 3.45 ) * 1.35, 0.0, 1.0 ) * clamp( ( -0.45 - vBurialWorldPos.y ) * 0.55, 0.0, 1.0 );
+              reflectedLight.indirectDiffuse += vec3( 0.095, 0.048, 0.016 ) * _jDepth * _jInner * _jHeight * _jLit;
             }
             reflectedLight.directDiffuse *= _bAo;
             reflectedLight.indirectDiffuse *= _bAo;
