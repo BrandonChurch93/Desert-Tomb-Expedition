@@ -91,11 +91,15 @@ typecheck exit 0; `npm test` 108 files, 728 of 728; `node tools/gate.mjs --start
   with a dark line at the stone and a pale banked ridge just out from it.
 - No seam (a line across one surface) and no halo (a pale or dark band that follows the edge) was seen by eye in
   near-door, gallery.look, gallery-fwd or the reverse view with the fires lit.
-- With the fires out (camp sun) the paving the lip uncovers is darker than the sand beside it (the floor's baked light
-  is dark under the drifts), so the lip reads there as a hard step of tone, not a soft one: in near-door the strip of
-  paving along the foot of the south wall left of the doorway is dark, and the lip right of the doorway runs nearly
-  straight for about a metre; in gallery-fwd the nearest row of paving is darker than at the head. Whether that
-  counts as a seam is the lead's and the judge's call, not this unit's.
+- With the fires out (camp sun) the sand is far lighter than the paving beside it (luma about 108 against 70 at the
+  lip in gallery-fwd), so the 1 to 2 px lip reads there as a cut line with near-straight runs of half a metre to a
+  metre. CORRECTED Dec 12, 8:40 AM MT: an earlier wording of this line said the lip uncovers darker paving, that the
+  strip of paving at the foot of the south wall left of the doorway is dark because of this trial, and that the
+  nearest row of paving in gallery-fwd is darker than at the head. MEASURED afterwards on the chain's own pictures,
+  none of that holds: the middle paving is the same at `ec2f5f1f` and at this trial (gallery-fwd fires out, x 600-680,
+  y 690-715: 115,69,28 in both), the strip at the foot of the south wall is the same in both within 3 of 255, and the
+  trial makes 5,693 px lighter and 827 px darker (by over 8) in near-door fires out. The lip itself is taken up in
+  trial 19 (`q3-trial19-sand-lip-fires-out.md`).
 - Where the sand lies. By the formula the sand now begins at 7 mm of height divided by the wind scale and is whole at
   14 mm divided by it (scale 0.275 to 1.725): sand thinner than 4 to 25 mm, by the noise, no longer shows, where the
   old feather showed it as a film (8 % at 7 mm, 31 % at 14 mm, 80 % at 26 mm); thicker sand is whole sooner. So the

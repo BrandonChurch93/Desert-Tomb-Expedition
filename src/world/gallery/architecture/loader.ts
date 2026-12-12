@@ -253,7 +253,7 @@ function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
   material.polygonOffsetUnits = -2;
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r10`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r11`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
@@ -311,7 +311,10 @@ float sandEdgeFbm(vec2 p) {
   // wind noise scallops. The noise scales the height instead of adding to it, so at the mesh's own rim (height 0,
   // give or take 4 mm; the scale is under 1.73) the sand is never there and the rim's straight runs never show.
   float edgeScale = 1.0 + (sandDriftN - 0.5) * 1.1 + (sandGrainN - 0.5) * 0.35;
-  float edgeAlpha = smoothstep(0.007, 0.014, vSandLocalPos.y * edgeScale);
+  // With the fires out the 7 mm lip read as a cut line against the darker slabs. It now comes in over 14 mm
+  // (0.006 to 0.020 m; the old haze was 35 mm), so the edge is a few centimetres of floor wide, still a lip.
+  float sandLipH = vSandLocalPos.y * edgeScale;
+  float edgeAlpha = smoothstep(0.006, 0.020, sandLipH);
   // Keep everything above y=0.040m 100% opaque so dark baked floor shadows stay completely covered.
   edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.034, 0.046, vSandLocalPos.y));
   diffuseColor.a *= edgeAlpha;
