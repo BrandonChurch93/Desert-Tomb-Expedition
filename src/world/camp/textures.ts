@@ -339,6 +339,33 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
   ]);
   const legTops = legFeet.map(([fx, fz]) => [fx + shDirX * tblTopLen, fz + shDirZ * tblTopLen]);
 
+  // Precompute tent guy-line shadow segments (from ground stake to sun-projected eave grommet)
+  const tentRad = (CAMP_TENT.turnYDeg * Math.PI) / 180;
+  const tentCos = Math.cos(tentRad);
+  const tentSin = Math.sin(tentRad);
+  const tentCx = CAMP_TENT.centre[0];
+  const tentCz = CAMP_TENT.centre[2];
+  const tentHalfW = CAMP_TENT.size[0] * 0.5;
+  const tentHalfD = CAMP_TENT.size[2] * 0.5;
+  const guyShadowSegs: Array<[number, number, number, number]> = [];
+  const guyEaveProj = 0.92 * 2.15; // eave height 0.92m projected along low sunset sun
+  for (const xSign of [-1, 1]) {
+    for (const gz of [-tentHalfD + 0.12, 0, tentHalfD - 0.12]) {
+      const eaveLx = xSign * tentHalfW;
+      const stakeLx = xSign * (tentHalfW + 0.88);
+      const eaveWx = tentCx + eaveLx * tentCos + gz * tentSin;
+      const eaveWz = tentCz - eaveLx * tentSin + gz * tentCos;
+      const stakeWx = tentCx + stakeLx * tentCos + gz * tentSin;
+      const stakeWz = tentCz - stakeLx * tentSin + gz * tentCos;
+      guyShadowSegs.push([
+        stakeWx,
+        stakeWz,
+        eaveWx + shDirX * guyEaveProj,
+        eaveWz + shDirZ * guyEaveProj,
+      ]);
+    }
+  }
+
   for (let py = 0; py < size; py++) {
     // PlaneGeometry rotated -PI/2 around X maps v=1 to minZ (north) and v=0 to maxZ (south)
     const v = py / (size - 1);
@@ -374,6 +401,13 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
           CAMP_TENT.turnYDeg,
         );
         shadow = Math.max(shadow, softShadowFactor(td, 0.26 + s * 0.07) * (0.76 - s * 0.06));
+      }
+      // 1b. Taut tent guy-line cast shadow streaks across the sand + grounded peg contact AO
+      for (const [sx, sz, ex, ez] of guyShadowSegs) {
+        const ropeShD = sdSegment2D(wx, wz, sx, sz, ex, ez) - 0.014;
+        shadow = Math.max(shadow, softShadowFactor(ropeShD, 0.044) * 0.44);
+        const pegD = Math.hypot(wx - sx, wz - sz) - 0.048;
+        shadow = Math.max(shadow, softShadowFactor(pegD, 0.058) * 0.62);
       }
 
       // 2. Folding trestle map table: feathered tabletop shadow + soft X-leg shadow lines + grounded foot contact AO

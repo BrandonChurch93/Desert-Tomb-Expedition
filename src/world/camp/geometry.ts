@@ -3163,6 +3163,34 @@ export function buildMapTableAndPropsGeometry(
   const flameCore = new THREE.LatheGeometry(corePts, 10);
   const flameOuter = new THREE.LatheGeometry(outerPts, 10);
 
+  // 6 burnished brass rope-eyelet grommets reinforcing the tent's eave guy-line tie points (0 extra draw calls)
+  {
+    const [tcx, tcy, tcz] = CAMP_TENT.centre;
+    const [tw, th, td] = CAMP_TENT.size;
+    const tentMat = makeTransform(tcx, tcy, tcz, 0, CAMP_TENT.turnYDeg * DEG2RAD, 0);
+    const tHalfW = tw * 0.5;
+    const tHalfH = th * 0.5;
+    const tHalfD = td * 0.5;
+    const tEaveY = -tHalfH + 0.92;
+    const guyZ = [-tHalfD + 0.12, 0, tHalfD - 0.12];
+    for (const xSign of [-1, 1]) {
+      for (const gz of guyZ) {
+        const grommetLocal = makeTransform(
+          xSign * (tHalfW + 0.008),
+          tEaveY,
+          gz,
+          0,
+          Math.PI / 2,
+          0,
+        );
+        brassParts.push({
+          geometry: new THREE.TorusGeometry(0.024, 0.0075, 6, 12),
+          matrix: new THREE.Matrix4().multiplyMatrices(tentMat, grommetLocal),
+        });
+      }
+    }
+  }
+
   return {
     tableWood: mergeGeometryParts(woodParts),
     parchment: mergeGeometryParts(parchmentParts),
