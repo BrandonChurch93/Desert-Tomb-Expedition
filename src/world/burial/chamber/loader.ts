@@ -211,12 +211,6 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
               float _stoneGrain = 0.55 + 1.9 * dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
               reflectedLight.indirectSpecular += vec3( 0.088, 0.050, 0.020 ) * _lidMask
                 * ( _bevel * 0.58 + _rimGraze * 0.88 ) * _frontTilt * _stoneGrain * _bLit;
-            } else if ( vBurialWorldPos.y > -2.58 && vBurialWorldPos.y < -2.32 && abs( vBurialWorldNormal.y ) < 0.72 ) {
-              // Subtle firelit bevel catchlights along the carved zigzag frieze band & upper cornice relief
-              float _fBand = clamp( 1.0 - abs( vBurialWorldPos.y + 2.45 ) * 7.8, 0.0, 1.0 );
-              float _fLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
-              float _fRidge = smoothstep( 0.055, 0.19, _fLuma );
-              reflectedLight.indirectSpecular += vec3( 0.26, 0.145, 0.042 ) * _fBand * _fRidge * ( 0.55 + 0.65 * _bFresnel ) * _bLit;
             }`
           : '';
         const trimFriezeSheen = isTrim
@@ -238,8 +232,9 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
               float _gH = clamp( ( vBurialWorldPos.y + 2.55 ) / 2.15, 0.0, 1.0 );
               float _gLit = step( 0.001, lightMapIntensity );
               // Keep far rear room corners darkly shadowed like S10; glow falls on center panel & side sun disks
-              float _gCorner = smoothstep( 1.55, 2.95, abs( vBurialWorldPos.x ) ) * ( 1.0 - smoothstep( -112.2, -110.5, vBurialWorldPos.z ) );
-              // Luminous hammered champagne-gold reflection modulated by specularColor so metallic grain stays crisp
+              float _gCorner = clamp( ( abs( vBurialWorldPos.x ) - 1.55 ) * 0.714, 0.0, 1.0 )
+                * ( 1.0 - clamp( ( vBurialWorldPos.z + 112.2 ) * 0.588, 0.0, 1.0 ) );
+              // Luminous hammered champagne-gold reflection modulated by specularColor (which already carries rear-wall soot)
               reflectedLight.indirectSpecular += vec3( 0.062, 0.052, 0.031 ) * material.specularColor
                 * ( 0.22 + 0.78 * _gH ) * ( 1.0 - _gCorner * 0.92 ) * _gLit;
             }`
@@ -302,8 +297,14 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
               vec2 _gw1 = abs( fract( _gp * 0.31 + vec2( _gp.y * 0.21, -_gp.x * 0.17 ) ) * 2.0 - 1.0 );
               float _gPat = _gw1.x * 0.55 + _gw1.y * 0.45;
               float _wallH = clamp( ( vBurialWorldPos.y + 3.20 ) / 2.75, 0.0, 1.0 );
-              // Gentle soot tarnish rising from the back/side fire channels, lighter antique gold leaf above
+              // Gentle soot tarnish rising from the back/side fire channels, plus darker heat/soot plumes right above the rear floor flames
               float _soot = clamp( ( 0.85 - _wallH * 1.25 ) * ( 0.42 + 0.58 * _gPat ), 0.0, 0.36 );
+              if ( vBurialWorldPos.z < -111.9 && vBurialWorldPos.y < -1.55 ) {
+                float _rBand = clamp( ( -1.55 - vBurialWorldPos.y ) * 0.74, 0.0, 1.0 )
+                  * ( 0.35 + 0.65 * clamp( ( vBurialWorldPos.y + 3.05 ) * 2.2, 0.0, 1.0 ) );
+                float _rLick = 0.50 * _gPat + 0.50 * abs( fract( vBurialWorldPos.x * 2.15 + vBurialWorldPos.y * 0.24 ) * 2.0 - 1.0 );
+                _soot = clamp( _soot + _rBand * ( 0.36 + 0.64 * _rLick ) * 0.56, 0.0, 0.70 );
+              }
               diffuseColor.rgb *= ( 1.06 + 0.14 * _wallH - _soot );
             }`,
           );
@@ -359,17 +360,14 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
               vec2 _p = vBurialWorldPos.xz;
               float _occ = 0.0;
               if ( abs( _p.x ) > 0.95 ) {
-                vec2 _d1 = _p - vec2( -1.48, -108.38 );
-                vec2 _d2 = _p - vec2(  1.48, -108.38 );
-                vec2 _d3 = _p - vec2( -1.42, -111.35 );
-                vec2 _d4 = _p - vec2(  1.42, -111.35 );
-                float _t1 = max( 0.0, 1.0 - dot( _d1, _d1 ) * 7.0 );
-                float _t2 = max( 0.0, 1.0 - dot( _d2, _d2 ) * 7.0 );
-                float _c1 = max( 0.0, 1.0 - dot( _d1, _d1 ) * 20.0 );
-                float _c2 = max( 0.0, 1.0 - dot( _d2, _d2 ) * 20.0 );
-                float _t3 = max( 0.0, 1.0 - dot( _d3, _d3 ) * 9.0 );
-                float _t4 = max( 0.0, 1.0 - dot( _d4, _d4 ) * 7.2 );
-                _occ = 0.52 * _t1 * _t1 + 0.56 * _c1 + 0.52 * _t2 * _t2 + 0.56 * _c2 + 0.54 * _t3 * _t3 + 0.66 * _t4 * _t4;
+                vec2 _ap = vec2( abs( _p.x ), _p.y );
+                vec2 _d1 = _ap - vec2( 1.48, -108.38 );
+                vec2 _d3 = _ap - vec2( 1.42, -111.35 );
+                float _dd1 = dot( _d1, _d1 );
+                float _t1 = max( 0.0, 1.0 - _dd1 * 7.0 );
+                float _c1 = max( 0.0, 1.0 - _dd1 * 20.0 );
+                float _t3 = max( 0.0, 1.0 - dot( _d3, _d3 ) * ( _p.x > 0.0 ? 7.2 : 9.0 ) );
+                _occ = 0.52 * _t1 * _t1 + 0.56 * _c1 + ( _p.x > 0.0 ? 0.66 : 0.54 ) * _t3 * _t3;
               }
               // Tight sarcophagus plinth-to-dais contact AO around the monument base step
               vec2 _sd = max( abs( _p - vec2( 0.0, -110.25 ) ) - vec2( 0.78, 1.40 ), vec2( 0.0 ) );
@@ -384,26 +382,26 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
               vec2 _p = vBurialWorldPos.xz;
               float _occ = 0.0;
               if ( _p.y < -107.0 && abs( _p.x ) > 1.55 ) {
-                vec2 _f1 = _p - vec2( -2.08, -108.55 );
-                vec2 _f2 = _p - vec2(  2.08, -108.55 );
-                vec2 _f3 = _p - vec2( -2.08, -111.35 );
-                vec2 _f4 = _p - vec2(  2.08, -111.35 );
-                vec2 _f5 = _p - vec2( -2.22, -107.45 );
-                vec2 _f6 = _p - vec2(  2.25, -108.05 );
+                vec2 _ap = vec2( abs( _p.x ), _p.y );
+                vec2 _f1 = _ap - vec2( 2.08, -108.55 );
+                vec2 _f3 = _ap - vec2( 2.08, -111.35 );
+                vec2 _f5 = _p.x < 0.0 ? _p - vec2( -2.22, -107.45 ) : _p - vec2( 2.25, -108.05 );
                 float _t1 = max( 0.0, 1.0 - dot( _f1, _f1 ) * 7.8 );
-                float _t2 = max( 0.0, 1.0 - dot( _f2, _f2 ) * 7.8 );
                 float _t3 = max( 0.0, 1.0 - dot( _f3, _f3 ) * 7.8 );
-                float _t4 = max( 0.0, 1.0 - dot( _f4, _f4 ) * 7.8 );
                 float _t5 = max( 0.0, 1.0 - dot( _f5, _f5 ) * 7.8 );
-                float _t6 = max( 0.0, 1.0 - dot( _f6, _f6 ) * 7.8 );
-                _occ = 0.56 * ( _t1 * _t1 + _t2 * _t2 + _t3 * _t3 + _t4 * _t4 ) + 0.52 * ( _t5 * _t5 + _t6 * _t6 );
+                _occ = 0.56 * ( _t1 * _t1 + _t3 * _t3 ) + 0.52 * _t5 * _t5;
               }
-              // Dais-to-floor seam contact AO (front step z = -107.50 & side dais edges |x| = 1.875)
-              float _sFront = max( 0.0, 1.0 - abs( _p.y + 107.50 ) * 2.5 ) * step( abs( _p.x ), 1.98 );
-              float _sSide = max( 0.0, 1.0 - abs( abs( _p.x ) - 1.88 ) * 2.8 ) * step( -111.8, _p.y ) * step( _p.y, -107.35 );
-              // Trough curb-to-floor contact AO along the two front fire troughs
-              float _sTrough = max( 0.0, 1.0 - abs( abs( _p.x ) - 0.82 ) * 3.0 ) * step( -107.55, _p.y ) * step( _p.y, -105.05 );
-              _occ += 0.48 * _sFront * _sFront + 0.42 * _sSide * _sSide + 0.34 * _sTrough * _sTrough;
+              if ( _p.y < -107.10 ) {
+                // Dais-to-floor seam contact AO (front step z = -107.50 & side dais edges |x| = 1.875)
+                float _sFront = max( 0.0, 1.0 - abs( _p.y + 107.50 ) * 2.5 ) * step( abs( _p.x ), 1.98 );
+                float _sSide = max( 0.0, 1.0 - abs( abs( _p.x ) - 1.88 ) * 2.8 ) * step( -111.8, _p.y );
+                _occ += 0.48 * _sFront * _sFront + 0.42 * _sSide * _sSide;
+              }
+              if ( _p.y > -107.55 && _p.y < -105.05 ) {
+                // Trough curb-to-floor contact AO along the two front fire troughs
+                float _sTrough = max( 0.0, 1.0 - abs( abs( _p.x ) - 0.82 ) * 3.0 );
+                _occ += 0.34 * _sTrough * _sTrough;
+              }
               _bAo = clamp( 1.0 - _occ, 0.36, 1.0 );
             }
             reflectedLight.directDiffuse *= _bAo;
