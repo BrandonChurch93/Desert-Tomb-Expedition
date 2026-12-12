@@ -1298,26 +1298,42 @@ export function buildPillarsGeometry(
   disposables.push(sandGeom);
   meshes.push(tagMesh(new THREE.Mesh(sandGeom, materials.sandDrift), 'pillars_sand_drifts', 'prop'));
 
-  // Instanced small stones & floor rubble scattered across flagstones (vertex color = 1.0 for carvedSandstone)
+  // Instanced small weathered limestone chips & floor rubble embedded in the sand (matching S04)
   const debrisGeom = new THREE.DodecahedronGeometry(0.065, 0);
   {
-    const count = debrisGeom.attributes.position.count;
+    const pos = debrisGeom.attributes.position as THREE.BufferAttribute;
+    const count = pos.count;
     const cols = new Float32Array(count * 3);
-    cols.fill(1.0);
+    for (let v = 0; v < count; v++) {
+      // Darken underside vertices so every stone chip grounds into the floor sand with baked contact shadow
+      const ny = Math.max(0, Math.min(1, (pos.getY(v) + 0.065) / 0.13));
+      const baseAo = 0.34 + 0.66 * Math.sqrt(ny);
+      cols[v * 3] = 0.62 * baseAo;
+      cols[v * 3 + 1] = 0.53 * baseAo;
+      cols[v * 3 + 2] = 0.42 * baseAo;
+    }
     debrisGeom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
   }
   disposables.push(debrisGeom);
   const debrisMesh = new THREE.InstancedMesh(debrisGeom, materials.carvedSandstone, cfg.debrisCount);
+  const debrisCol = new THREE.Color();
   for (let i = 0; i < cfg.debrisCount; i++) {
     const rx = (stream.next() - 0.5) * 4.4;
     const rz = -28.8 - stream.next() * 23.4;
     const s = 0.5 + stream.next() * 1.4;
     debrisMesh.setMatrixAt(
       i,
-      makeTransform(rx, PILLARS_BOUNDS.floorLevel + 0.03 * s, rz, stream.next() * 3, stream.next() * 3, stream.next() * 3, s * 1.2, s * 0.65, s),
+      makeTransform(rx, PILLARS_BOUNDS.floorLevel + 0.018 * s, rz, stream.next() * 3, stream.next() * 3, stream.next() * 3, s * 1.15, s * 0.48, s * 0.95),
     );
+    // Deterministic per-chip mineral variation (dark charcoal-umber to dusty warm sandstone, without consuming stream)
+    const h = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+    const tone = h - Math.floor(h);
+    const luma = 0.48 + tone * 0.40;
+    debrisCol.setRGB(luma, luma * 0.94, luma * 0.86);
+    debrisMesh.setColorAt(i, debrisCol);
   }
   debrisMesh.instanceMatrix.needsUpdate = true;
+  if (debrisMesh.instanceColor) debrisMesh.instanceColor.needsUpdate = true;
   meshes.push(tagMesh(debrisMesh, 'pillars_floor_debris', 'prop'));
 
   // Gossamer cobwebs draped from the aisle-side oil-trough lip down to the floor near each column bay (matching S04)
