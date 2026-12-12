@@ -43,26 +43,39 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
     }
     float pillarsFloorContactAo(vec2 xz) {
-      float dLeft   = sdBox2D(xz - vec2(-2.55, -40.50),  vec2(0.335, 11.50));
-      float dRNear  = sdBox2D(xz - vec2( 2.55, -34.025), vec2(0.335,  5.025));
-      float dRFar   = sdBox2D(xz - vec2( 2.55, -46.225), vec2(0.335,  5.775));
-      float dTrough = min(dLeft, min(dRNear, dRFar));
-      float troughCrevice = 1.0 - smoothstep(0.0, 0.14, dTrough);
-      float troughSoft    = 1.0 - smoothstep(0.0, 0.44, dTrough);
-      float troughAo = 1.0 - (0.58 * troughCrevice + 0.20 * troughSoft);
+      float ax = abs(xz.x);
+      if (ax < 1.20) return 1.0;
+      float troughAo = 1.0;
+      if (ax > 1.77) {
+        float dLeft   = sdBox2D(xz - vec2(-2.55, -40.50),  vec2(0.335, 11.50));
+        float dRNear  = sdBox2D(xz - vec2( 2.55, -34.025), vec2(0.335,  5.025));
+        float dRFar   = sdBox2D(xz - vec2( 2.55, -46.225), vec2(0.335,  5.775));
+        float dTrough = min(dLeft, min(dRNear, dRFar));
+        float troughCrevice = 1.0 - smoothstep(0.0, 0.14, dTrough);
+        float troughSoft    = 1.0 - smoothstep(0.0, 0.44, dTrough);
+        troughAo = 1.0 - (0.58 * troughCrevice + 0.20 * troughSoft);
+      }
 
-      float dM0 = length(xz - vec2( 2.000, -32.337)) - 0.300;
-      float dM1 = length(xz - vec2(-1.867, -37.996)) - 0.288;
-      float dM2 = length(xz - vec2( 2.000, -38.382)) - 0.276;
-      float dM3 = length(xz - vec2( 2.000, -44.993)) - 0.246;
-      float dMirror = min(min(dM0, dM1), min(dM2, dM3));
-      float mirrorCrevice = 1.0 - smoothstep(0.0, 0.13, dMirror);
-      float mirrorSoft    = 1.0 - smoothstep(0.0, 0.36, dMirror);
-      float mirrorAo = 1.0 - (0.64 * mirrorCrevice + 0.22 * mirrorSoft);
+      float dMirror = 1.0;
+      vec2 v0 = xz - vec2( 2.000, -32.337);
+      if (dot(v0, v0) < 0.44) dMirror = min(dMirror, length(v0) - 0.300);
+      vec2 v1 = xz - vec2(-1.867, -37.996);
+      if (dot(v1, v1) < 0.43) dMirror = min(dMirror, length(v1) - 0.288);
+      vec2 v2 = xz - vec2( 2.000, -38.382);
+      if (dot(v2, v2) < 0.41) dMirror = min(dMirror, length(v2) - 0.276);
+      vec2 v3 = xz - vec2( 2.000, -44.993);
+      if (dot(v3, v3) < 0.38) dMirror = min(dMirror, length(v3) - 0.246);
+      float mirrorAo = 1.0;
+      if (dMirror < 0.36) {
+        float mirrorCrevice = 1.0 - smoothstep(0.0, 0.13, dMirror);
+        float mirrorSoft    = 1.0 - smoothstep(0.0, 0.36, dMirror);
+        mirrorAo = 1.0 - (0.64 * mirrorCrevice + 0.22 * mirrorSoft);
+      }
 
       return min(troughAo, mirrorAo);
     }
     float pillarsFloorSunPool(vec2 xz) {
+      if (xz.x < -0.40 || xz.y > -30.5 || xz.y < -44.6) return 0.0;
       // Organic jagged-oculus edge ripple
       float edgeWobble = 0.06 * sin(xz.x * 5.2 + xz.y * 3.7) + 0.04 * cos(xz.x * 8.1 - xz.y * 6.3);
       // 1. Hero foreground right sunlit oval beside near-right mirror (matching S04)
@@ -118,9 +131,6 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   const sandstoneWallRelief = new THREE.MeshStandardMaterial({
     name: 'pillars_sandstone_wall_relief',
     map: atlas.sandstoneWallRelief.map,
-    roughnessMap: atlas.sandstoneWallRelief.roughnessMap,
-    bumpMap: atlas.sandstoneWallRelief.bumpMap,
-    bumpScale: 0.06,
     roughness: 0.9,
     metalness: 0.02,
   });
@@ -153,7 +163,7 @@ float pillarsWallSootPlume(vec3 wp) {
   float p2 = 0.5 + 0.5 * sin(zS * 2.85 - 0.8 + 0.45 * sin(wp.y * 0.9));
   float p3 = 0.5 + 0.5 * sin(zS * 5.8 + wp.y * 0.75);
   float tongue = clamp(p1 * 0.58 + p2 * 0.27 + p3 * 0.15, 0.0, 1.0);
-  float tongueSharp = pow(smoothstep(0.12, 0.84, tongue), 1.05);
+  float tongueSharp = smoothstep(0.12, 0.84, tongue);
   float h = clamp((wp.y + 2.85) / 6.8, 0.0, 1.0);
   float maxH = 0.38 + 0.62 * tongueSharp;
   float vertFalloff = 1.0 - smoothstep(maxH * 0.28, maxH, h);
@@ -267,13 +277,9 @@ float pillarsWallSootPlume(vec3 wp) {
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'pillars_ceiling_stone',
     map: atlas.ceilingStone.map,
-    roughnessMap: atlas.ceilingStone.roughnessMap,
-    bumpMap: atlas.ceilingStone.bumpMap,
-    bumpScale: 0.065,
     roughness: 0.9,
     metalness: 0.02,
     emissive: new THREE.Color(0xffe0a4),
-    emissiveMap: atlas.ceilingStone.map,
     emissiveIntensity: 0.0,
   });
   ceilingStone.onBeforeCompile = (shader) => {
@@ -293,7 +299,7 @@ float pillarsWallSootPlume(vec3 wp) {
       vec3 holeDelta = (vCeilWorldPos - vec3(0.0, 5.5, -40.0)) * vec3(0.85, 1.35, 0.72);
       float holeDistSq = dot(holeDelta, holeDelta);
       float rimBounce = 1.65 / (1.0 + holeDistSq * 0.75) + 0.42 / (1.0 + holeDistSq * 0.09);
-      totalEmissiveRadiance *= rimBounce;
+      totalEmissiveRadiance *= diffuseColor.rgb * rimBounce;
     `,
       );
   };

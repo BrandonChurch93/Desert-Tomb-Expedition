@@ -7,6 +7,8 @@ import * as THREE from 'three';
 const PLUME_VERTEX = /* glsl */ `
   varying vec2 vUv;
   varying float vPhase;
+  varying float vInstHeight;
+  varying float vLeanDir;
 
   void main() {
     vUv = uv;
@@ -20,7 +22,10 @@ const PLUME_VERTEX = /* glsl */ `
     float sy = length(inst[1].xyz);
     // The cards keep to the trough's line: the instance turn is left out on purpose
     vec3 wp = origin.xyz + vec3(position.x * sx, position.y * sy, position.z * sx);
-    vPhase = fract(sin(dot(origin.xz, vec2(12.9898, 78.233))) * 43758.5453) * 40.0 + step(1e-4, abs(position.z)) * 7.3;
+    float phase = fract(sin(dot(origin.xz, vec2(12.9898, 78.233))) * 43758.5453) * 40.0 + step(1e-4, abs(position.z)) * 7.3;
+    vPhase = phase;
+    vInstHeight = 0.66 + 0.48 * fract(phase * 0.37);
+    vLeanDir = (fract(phase * 0.23) - 0.5) * 0.34;
     gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
   }
 `;
@@ -34,11 +39,19 @@ const PLUME_FRAGMENT = /* glsl */ `
   uniform float uTongues;
   varying vec2 vUv;
   varying float vPhase;
+  varying float vInstHeight;
+  varying float vLeanDir;
 
   float hash(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
     p3 += dot(p3, p3.yzx + 33.33);
     return fract((p3.x + p3.y) * p3.z);
+  }
+  float vnoise1(float x, float yConst) {
+    float i = floor(x);
+    float f = fract(x);
+    float u = f * f * (3.0 - 2.0 * f);
+    return mix(hash(vec2(i, yConst)), hash(vec2(i + 1.0, yConst)), u);
   }
   float vnoise(vec2 p) {
     vec2 i = floor(p);
@@ -48,7 +61,7 @@ const PLUME_FRAGMENT = /* glsl */ `
   }
   float fbm2(vec2 p) {
     float s = 0.56 * vnoise(p);
-    s += 0.30 * vnoise(p * 2.03 + vec2(17.3, 9.1));
+    s += 0.34 * vnoise(p * 2.25 + vec2(17.3, 9.1));
     return s;
   }
 
@@ -58,21 +71,11 @@ const PLUME_FRAGMENT = /* glsl */ `
     float side = 1.0 - smoothstep(0.45, 1.0, abs(x));
     if (side < 0.01 || y < 0.004 || y > 0.97) discard;
     float t = uTime * 1.35;
-    vec2 q = vec2(vUv.x * uTongues + vPhase, y * 1.6 - t);
-    // The fire leans and curls wildly as it rises, varying per instance down the trough
-    float leanDir = (fract(vPhase * 0.23) - 0.5) * 0.34;
-    float curl = ((vnoise(q * 0.95 + vec2(0.0, vPhase)) - 0.5) * 0.68 + leanDir) * y;
-    float uC = (vUv.x + curl) * uTongues;
-    // Wilder per-card height variation: tall surging tongues alternating with lower flickering troughs
-    float instHeight = 0.66 + 0.48 * fract(vPhase * 0.37);
-    float c1 = vnoise(vec2(uC * 1.15 + vPhase * 1.7, t * 0.55));
-    float c2 = vnoise(vec2(uC * 2.75 - vPhase * 0.9, t * 0.96));
-    float crest = (0.20 + 0.76 * (c1 * 0.62 + c2 * 0.38)) * instHeight;
 
     // Faint rising ember sparks drifting above the flame tips (only compute sqrt on the 8% cells that hold a spark)
     float spark = 0.0;
     if (y > 0.28 && y < 0.95) {
-      vec2 sparkCell = vec2((vUv.x + curl * 0.5) * 14.0 + vPhase, y * 11.0 - t * 1.45);
+      vec2 sparkCell = vec2((vUv.x + vLeanDir * y * 0.5) * 14.0 + vPhase, y * 11.0 - t * 1.45);
       vec2 sId = floor(sparkCell);
       float sRnd = hash(sId + vec2(vPhase * 0.13, 3.7));
       if (sRnd > 0.92) {
@@ -86,7 +89,23 @@ const PLUME_FRAGMENT = /* glsl */ `
       }
     }
 
-    // Early-out above the flame crest: skip expensive body fbm/vnoise on empty upper air pixels
+    // Fast upper-bound early-out BEFORE curl/crest/body noise on empty upper air pixels
+    if (side * 0.96 * vInstHeight - y < -0.32) {
+      if (spark < 0.008) discard;
+      gl_FragColor = vec4(1.0, 0.78, 0.32, spark * 0.55);
+      return;
+    }
+
+    vec2 q = vec2(vUv.x * uTongues + vPhase, y * 1.6 - t);
+    // The fire leans and curls wildly as it rises, varying per instance down the trough
+    float curl = ((vnoise(q * 0.95 + vec2(0.0, vPhase)) - 0.5) * 0.68 + vLeanDir) * y;
+    float uC = (vUv.x + curl) * uTongues;
+    // Wilder per-card height variation: tall surging tongues alternating with lower flickering troughs (1D crest noise)
+    float c1 = vnoise1(uC * 1.15 + vPhase * 1.7, floor(t * 0.55));
+    float c2 = vnoise1(uC * 2.75 - vPhase * 0.9, floor(t * 0.96));
+    float crest = (0.20 + 0.76 * (c1 * 0.62 + c2 * 0.38)) * vInstHeight;
+
+    // Early-out above the actual flame crest: skip body fbm on empty upper air pixels
     float maxBody = side * crest - y;
     if (maxBody < -0.32) {
       if (spark < 0.008) discard;
@@ -95,15 +114,14 @@ const PLUME_FRAGMENT = /* glsl */ `
     }
 
     float n1 = fbm2(vec2(uC * 1.7 + vPhase, y * 2.6 - t * 1.9));
-    float n2 = vnoise(vec2(uC * 4.1 - vPhase, y * 5.2 - t * 3.1));
-    float body = maxBody + (n1 - 0.43) * 0.44 + (n2 - 0.5) * 0.16;
+    float body = maxBody + (n1 - 0.45) * 0.50;
     float alpha = smoothstep(-0.02, 0.26, body) * smoothstep(0.0, 0.06, y) * side;
 
     float totalAlpha = max(alpha * uOpacity, spark * 0.55);
     if (totalAlpha < 0.004) discard;
     // Hot incandescent oil-line core transitioning cleanly to golden body and amber-orange licking tips
     float baseHeat = (1.0 - smoothstep(0.08, 0.48, y)) * smoothstep(0.04, 0.28, body) * 0.42;
-    float heat = clamp(body * 2.05 + baseHeat + (n1 - 0.43) * 0.28, 0.0, 1.0);
+    float heat = clamp(body * 2.05 + baseHeat + (n1 - 0.45) * 0.28, 0.0, 1.0);
     vec3 col = mix(uColorTip, uColorMid, smoothstep(0.0, 0.38, heat));
     col = mix(col, uColorCore, smoothstep(0.42, 0.92, heat));
     col = mix(col, vec3(1.0, 0.78, 0.32), clamp(spark * 1.5, 0.0, 1.0));
@@ -169,11 +187,18 @@ export function createPlumeCardGeometry(across: number, along: number, height: n
 
 /** Light in dusty air: bright where the eye looks through the thick middle, fading to nothing at the rim. */
 const SHAFT_VERTEX = /* glsl */ `
+  uniform float uFadeLowY;
+  uniform float uFadeHighY;
+  uniform float uLowLevel;
+  uniform float uLengthFalloff;
+  uniform float uStreakStrength;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vWorld;
   varying vec2 vUv;
   varying float vCamDistSq;
+  varying float vStreaks;
+  varying float vAlongFactor;
 
   void main() {
     vUv = uv;
@@ -183,6 +208,11 @@ const SHAFT_VERTEX = /* glsl */ `
     vNormalView = normalize(normalMatrix * normal);
     vViewDir = normalize(-mv.xyz);
     vCamDistSq = dot(mv.xyz, mv.xyz);
+    float streakWave = 0.5 + 0.5 * sin(uv.x * 37.6991 + 0.6 * sin(uv.x * 18.8495));
+    vStreaks = mix(1.0, 0.78 + 0.44 * streakWave, uStreakStrength);
+    float alongY = mix(uLowLevel, 1.0, smoothstep(uFadeLowY, uFadeHighY, wp.y));
+    float alongLen = mix(1.0, 1.0 - uLengthFalloff, smoothstep(0.0, 1.0, uv.y));
+    vAlongFactor = alongY * alongLen;
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -192,18 +222,15 @@ const SHAFT_FRAGMENT = /* glsl */ `
   uniform float uOpacity;
   uniform float uRimPower;
   uniform float uTime;
-  uniform float uFadeLowY;
-  uniform float uFadeHighY;
-  uniform float uLowLevel;
-  uniform float uLengthFalloff;
   uniform float uEndFeather;
-  uniform float uStreakStrength;
   uniform float uEndFlare;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vWorld;
   varying vec2 vUv;
   varying float vCamDistSq;
+  varying float vStreaks;
+  varying float vAlongFactor;
 
   float hash2(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -223,6 +250,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
 
   void main() {
     float ndv = clamp(abs(dot(normalize(vNormalView), normalize(vViewDir))), 0.0, 1.0);
+    if (ndv < 0.02) discard;
     // Single-pass dual-profile silhouette: soft feathered outer halo + bright inner sunlit core
     bool isMirrorBeam = (uEndFlare > 0.001);
     float nearTight = isMirrorBeam ? smoothstep(3.5, 20.0, vCamDistSq) : 1.0;
@@ -252,8 +280,6 @@ const SHAFT_FRAGMENT = /* glsl */ `
       : mix(0.56, 1.0, smoothstep(-1.5, 1.5, cameraPosition.z - vWorld.z));
     // Slow dust drifting through the light plus subtle god-ray striations along the shaft
     float dust = 0.76 + 0.46 * vnoise2(vec2((vWorld.x + vWorld.z) * 1.15 + uTime * 0.025, vWorld.y * 0.85 - uTime * 0.045));
-    float streakWave = 0.5 + 0.5 * sin(vUv.x * 37.6991 + 0.6 * sin(vUv.x * 18.8495));
-    float streaks = mix(1.0, 0.78 + 0.44 * streakWave, uStreakStrength);
     // Delicate sunlit dust sparkle suspended inside the horizontal mirror beams (zero sqrt)
     float sparkle = 0.0;
     if (isMirrorBeam) {
@@ -264,14 +290,12 @@ const SHAFT_FRAGMENT = /* glsl */ `
         sparkle = max(0.0, 1.0 - dot(d, d) * 28.0) * rim * 0.65;
       }
     }
-    // Height falloff (roof shaft) + along-cylinder UV falloff (vUv.y = 0 at origin -> 1 at target)
-    float alongY = mix(uLowLevel, 1.0, smoothstep(uFadeLowY, uFadeHighY, vWorld.y));
-    float alongLen = mix(1.0, 1.0 - uLengthFalloff, smoothstep(0.0, 1.0, vUv.y));
+    // End feather along cylinder UV (vUv.y = 0 at origin -> 1 at target)
     float endSoft = smoothstep(0.0, max(0.001, uEndFeather), vUv.y)
       * smoothstep(1.0, 1.0 - max(0.001, uEndFeather * 1.4), vUv.y);
-    float baseAlpha = rim * dust * streaks * alongY * alongLen * endSoft * uOpacity * backAtten;
+    float baseAlpha = rim * dust * vStreaks * vAlongFactor * endSoft * uOpacity * backAtten;
     float flareAlpha = flare * uOpacity * 0.88 * mix(revProximity * revProximity, 1.0, revSide);
-    float alpha = baseAlpha + flareAlpha + sparkle * alongLen * endSoft * uOpacity * backAtten;
+    float alpha = baseAlpha + flareAlpha + sparkle * vAlongFactor * endSoft * uOpacity * backAtten;
     if (alpha < 0.002) discard;
     // Slightly warmer golden tint toward the feathered outer edge, brighter sunlit core, warm amber mirror-bounce flare
     vec3 col = mix(uColor * vec3(1.04, 0.88, 0.68), uColor, smoothstep(0.15, 0.85, rim));
