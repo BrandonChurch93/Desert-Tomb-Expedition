@@ -193,6 +193,22 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float pylonRelief = max(0.28, 1.0 - bedCrack) * (1.0 - innerCornerAO) * (1.0 - outerWallAO)
                         * (0.94 + (nPylonBed - 0.5) * 0.34 + grainA * 0.12 + batterLit);
       stoneMod *= mix(1.0, clamp(pylonRelief, 0.28, 1.24), pylonMask);
+    } else if (wz < 0.72 && wy < 3.16 && abs(wx) > 0.54) {
+      // Recessed tomb-niche back wall behind both guardian colossi:
+      // Raking upper-left sun casts a soft diagonal shadow from each colossus's sunburst crown, head & torso
+      // down-and-right onto the sunlit carved wall, plus under-frieze soffit AO, pylon-niche corner AO & faint ashlar courses (SR2 02).
+      float ax = abs(wx);
+      float wallMask = clamp((0.72 - wz) * 5.0, 0.0, 1.0) * clamp((3.16 - wy) * 8.0, 0.0, 1.0) * clamp((ax - 0.54) * 10.0, 0.0, 1.0);
+      float sx = wx >= 0.0 ? 1.40 : -1.40;
+      vec2 dCrown = vec2((wx - (sx + 0.24)) * 2.0, (wy - 1.66) * 1.92);
+      vec2 dTorso = vec2((wx - (sx + 0.22)) * 1.61, (wy - 0.82) * 1.22);
+      float crownShadow = clamp((1.39 - dot(dCrown, dCrown)) * 0.78, 0.0, 1.0) * 0.42;
+      float torsoShadow = clamp((1.35 - dot(dTorso, dTorso)) * 0.82, 0.0, 1.0) * 0.46;
+      float friezeSoffitAO = clamp((wy - 2.82) * 3.12, 0.0, 1.0) * 0.36;
+      float cornerAO = clamp((ax - 1.66) * 2.86, 0.0, 1.0) * 0.28 + clamp((0.74 - ax) * 5.55, 0.0, 1.0) * 0.22;
+      float hCourse = clamp((abs(fract(wy * 1.42) - 0.5) - 0.455) * 25.0, 0.0, 1.0) * 0.12;
+      float wallShade = clamp(1.0 - max(crownShadow, torsoShadow) - friezeSoffitAO - cornerAO - hCourse, 0.32, 1.0);
+      stoneMod *= mix(1.0, wallShade * (0.98 + grainA * 0.06), wallMask);
     }
     if (wy > 3.12 && abs(wx) < 2.52) {
       if (wy < 4.35) {
