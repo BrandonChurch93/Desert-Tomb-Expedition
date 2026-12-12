@@ -459,13 +459,61 @@ float bDeckNoise(vec2 p) {
     envMapIntensity: 0,
   });
   bladeBronze.onBeforeCompile = (shader): void => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vBladeLocalPos;
+        varying vec3 vBladeLocalNrm;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vBladeLocalPos = position;
+        vBladeLocalNrm = normalize(objectNormal);`,
+      );
     shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vBladeLocalPos;
+        varying vec3 vBladeLocalNrm;`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        // Break up the uniform forged crossbar spine & shackle lugs with hand-hammered patina, forged collar straps, and bevel wear
+        if (vMapUv.x < 0.16 && vMapUv.y > 0.84) {
+          vec3 lp = vBladeLocalPos;
+          vec3 ln = normalize(vBladeLocalNrm);
+          float ax = abs(lp.x);
+          // Forged dark-quenched collar bands around the twin shackle lugs (|x| = 0.56) and central tie-strap
+          float lugBand = 1.0 - smoothstep(0.065, 0.115, abs(ax - 0.56));
+          float centerStrap = 1.0 - smoothstep(0.050, 0.090, ax);
+          float collarMask = clamp(lugBand + centerStrap * 0.72, 0.0, 1.0);
+          // Hand-hammered dimple mottling locked to local blade coordinates
+          float dimple = 0.5 + 0.5 * sin(lp.x * 38.0 + lp.y * 24.0) * cos(lp.x * 19.0 - lp.z * 31.0);
+          float patina = 0.5 + 0.5 * sin(lp.x * 9.5 - lp.y * 14.0 + lp.z * 11.0);
+          // Subtle crease darkening on downward faces and burnished warm edge on top flange
+          float underCrease = (1.0 - smoothstep(-0.70, -0.15, ln.y)) * 0.34;
+          float topBurnish = smoothstep(0.45, 0.85, ln.y) * (0.45 + 0.55 * dimple);
+          vec3 sootTone = vec3(0.46, 0.42, 0.36);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * sootTone, collarMask * 0.62);
+          diffuseColor.rgb *= (0.78 + 0.30 * dimple) * (0.88 + 0.18 * patina) * (1.0 - underCrease);
+          diffuseColor.rgb += vec3(0.065, 0.048, 0.024) * topBurnish * (1.0 - collarMask * 0.7);
+        }
+        `,
+      )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-        // Keep the top forged crossbar spine & shackles satin-matte aged bronze so the top edge does not flash crisp specular
+        // Keep the top forged crossbar spine & shackles satin-matte aged bronze with rougher quenched collars and slightly burnished hammer highs
         if (vMapUv.x < 0.16 && vMapUv.y > 0.84) {
-          roughnessFactor = max(roughnessFactor, 0.74);
+          float axR = abs(vBladeLocalPos.x);
+          float lugBandR = 1.0 - smoothstep(0.065, 0.115, abs(axR - 0.56));
+          float dimpleR = 0.5 + 0.5 * sin(vBladeLocalPos.x * 38.0 + vBladeLocalPos.y * 24.0) * cos(vBladeLocalPos.x * 19.0 - vBladeLocalPos.z * 31.0);
+          float spineRough = mix(0.70, 0.86, 1.0 - dimpleR * 0.55);
+          roughnessFactor = max(roughnessFactor, mix(spineRough, 0.90, lugBandR * 0.65));
         }
         `,
       )
@@ -473,12 +521,14 @@ float bDeckNoise(vec2 p) {
         '#include <metalnessmap_fragment>',
         `#include <metalnessmap_fragment>
         if (vMapUv.x < 0.16 && vMapUv.y > 0.84) {
-          metalnessFactor *= 0.62;
+          float axM = abs(vBladeLocalPos.x);
+          float lugBandM = 1.0 - smoothstep(0.065, 0.115, abs(axM - 0.56));
+          metalnessFactor *= mix(0.66, 0.44, lugBandM);
         }
         `,
       );
   };
-  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v1';
+  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v2';
 
   const fireBowlBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_fire_bowl_bronze',
