@@ -226,11 +226,11 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const sandCurtain = new THREE.MeshLambertMaterial({
     name: 'keyroom_sand_curtain',
     map: atlas.sandCurtain,
-    color: 0xede6d8,
-    emissive: new THREE.Color(0x8a8070),
-    emissiveIntensity: 0.30,
+    color: 0xe6dbc8,
+    emissive: new THREE.Color(0x857865),
+    emissiveIntensity: 0.20,
     transparent: true,
-    opacity: 0.65,
+    opacity: 0.50,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
