@@ -2452,26 +2452,44 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
     }
   }
 
-  // Far doorway monumental sandstone jambs, stepped lintel architrave, corbel capitals, and worn threshold sill
+  // Far doorway monumental coursed sandstone jambs, stepped lintel architrave, corbel capitals, and worn threshold sill
   // at z = -27.5..-27.96 (merged into ramp_ceiling_corbels_merged, 0 added draw calls).
   {
     const djR = 0.56;
     const djG = 0.42;
     const djB = 0.28;
     for (const side of [-1, 1] as const) {
-      // Outer stepped pilaster jamb (|x| = 1.88..2.25, y = -3.50..+0.28)
-      addLitBox(side * 2.065, -1.61, -27.66, 0.37, 3.78, 0.56, djR * 0.92, djG * 0.90, djB * 0.88, 0.92);
+      // Recessed warm-umber mortar core behind coursed outer pilaster (|x| = 1.89..2.25, y = -3.48..+0.26)
+      addLitBox(side * 2.07, -1.61, -27.68, 0.35, 3.74, 0.50, djR * 0.42, djG * 0.38, djB * 0.34, 0.72);
+      // 4 stacked carved sandstone ashlar courses on the outer pilaster jamb with crisp mortar shadow seams
+      const farCourses: Array<readonly [number, number, number]> = [
+        [-2.74, 0.76, 0.90],
+        [-1.93, 0.76, 0.84],
+        [-1.12, 0.76, 0.94],
+        [-0.32, 0.74, 0.88],
+      ];
+      for (let ci = 0; ci < farCourses.length; ci++) {
+        const [cy, ch, tone] = farCourses[ci];
+        const sideTint = side < 0 ? 1.0 : 0.96;
+        const t = tone * sideTint;
+        addLitBox(side * 2.065, cy, -27.64, 0.37, ch, 0.57, djR * t, djG * t * 0.96, djB * t * 0.92, 0.92);
+      }
       // Inner recessed reveal jamb step (|x| = 1.76..1.90, y = -3.48..+0.18, deeper in doorway throat)
       addLitBox(side * 1.83, -1.65, -27.80, 0.14, 3.66, 0.44, djR * 0.62, djG * 0.58, djB * 0.54, 0.72);
       // Carved jamb base plinth grounding each pilaster into the sand & threshold
       addLitBox(side * 1.985, -3.33, -27.60, 0.53, 0.38, 0.64, djR * 0.96, djG * 0.92, djB * 0.86, 0.96);
-      // Stepped corbel capital supporting the lintel ends
-      addLitBox(side * 1.975, 0.155, -27.58, 0.55, 0.27, 0.62, djR * 1.06, djG * 1.02, djB * 0.96, 1.04);
+      // Stepped corbel capital supporting the lintel ends + thin top shadow reveal
+      addLitBox(side * 1.975, 0.155, -27.58, 0.55, 0.25, 0.62, djR * 1.04, djG * 1.00, djB * 0.94, 1.02);
+      addLitBox(side * 1.975, 0.295, -27.60, 0.52, 0.032, 0.58, djR * 0.40, djG * 0.36, djB * 0.32, 0.70);
     }
     // Lower recessed soffit lintel beam spanning the opening
     addLitBox(0.0, 0.25, -27.76, 3.88, 0.18, 0.52, djR * 0.74, djG * 0.70, djB * 0.65, 0.82);
-    // Upper projecting cornice architrave with warm sandstone front bevel
-    addLitBox(0.0, 0.46, -27.50, 4.50, 0.24, 0.56, djR * 1.12, djG * 1.06, djB * 0.98, 1.10);
+    // Thin dark shadow-reveal groove beneath the projecting cornice architrave
+    addLitBox(0.0, 0.345, -27.56, 4.34, 0.032, 0.52, djR * 0.38, djG * 0.34, djB * 0.30, 0.68);
+    // Upper projecting 3-block coursed cornice architrave with subtle central keystone relief
+    addLitBox(-1.49, 0.46, -27.50, 1.48, 0.23, 0.56, djR * 1.08, djG * 1.02, djB * 0.94, 1.06);
+    addLitBox(0.0, 0.465, -27.49, 1.44, 0.24, 0.58, djR * 1.14, djG * 1.08, djB * 1.00, 1.12);
+    addLitBox(1.49, 0.46, -27.50, 1.48, 0.23, 0.56, djR * 1.06, djG * 1.00, djB * 0.92, 1.04);
     // Worn 3-block carved stone threshold sill at the doorway floor (y = -3.505..-3.455)
     addLitBox(-1.26, -3.480, -27.72, 1.24, 0.052, 0.68, djR * 1.05, djG * 0.98, djB * 0.88, 1.04);
     addLitBox(0.0, -3.482, -27.72, 1.22, 0.048, 0.68, djR * 1.10, djG * 1.02, djB * 0.92, 1.08);
