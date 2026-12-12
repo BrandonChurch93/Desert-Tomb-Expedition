@@ -440,6 +440,13 @@ function computeWeldedSmoothNormals(geo: THREE.BufferGeometry): THREE.BufferAttr
   return new THREE.BufferAttribute(out, 3);
 }
 
+interface SavedDaytimeHaze {
+  obj: THREE.Object3D;
+  visible: boolean;
+  mat: THREE.Material | null;
+  opacity: number;
+}
+
 interface SavedSceneState {
   scene: THREE.Scene;
   background: THREE.Color | THREE.Texture | THREE.CubeTexture | null;
@@ -459,6 +466,7 @@ interface SavedSceneState {
   savedGroundColors: SavedMaterialColor[];
   savedHorizonMats: SavedHorizonMaterial[];
   savedHorizonNormals: SavedHorizonNormals[];
+  savedDaytimeHaze: SavedDaytimeHaze[];
 }
 
 function findAncestorScene(obj: THREE.Object3D): THREE.Scene | null {
@@ -552,6 +560,25 @@ export class EscapeNightAtmosphereController {
         }
       });
 
+      // Fade out sunlit daytime desert haze wisps & motes during night escape so
+      // the 32x32 golden sunset haze ribbons never paint vertical bands across s13b sand.
+      const savedDaytimeHaze: SavedDaytimeHaze[] = [];
+      for (const hazeName of ['camp_desert_haze_wisps', 'camp_sunlit_dust_motes']) {
+        const hazeObj = scene.getObjectByName(hazeName);
+        if (hazeObj) {
+          const mat =
+            hazeObj instanceof THREE.Mesh && hazeObj.material instanceof THREE.Material
+              ? hazeObj.material
+              : null;
+          savedDaytimeHaze.push({
+            obj: hazeObj,
+            visible: hazeObj.visible,
+            mat,
+            opacity: mat ? mat.opacity : 1,
+          });
+        }
+      }
+
       this.saved = {
         scene,
         background: scene.background,
@@ -571,6 +598,7 @@ export class EscapeNightAtmosphereController {
         savedGroundColors,
         savedHorizonMats: [],
         savedHorizonNormals: [],
+        savedDaytimeHaze,
       };
     }
 
@@ -731,6 +759,13 @@ export class EscapeNightAtmosphereController {
       s.lampLight.color.lerpColors(s.lampColor, this.tmpNightLampColor, blend);
     }
 
+    for (const entry of s.savedDaytimeHaze) {
+      if (entry.mat) {
+        entry.mat.opacity = entry.opacity * (1 - blend);
+      }
+      entry.obj.visible = entry.visible && blend < 0.95;
+    }
+
     this.nightApplied = true;
     this.currentBlend = blend;
   }
@@ -777,6 +812,12 @@ export class EscapeNightAtmosphereController {
       s.lampLight.intensity = s.lampIntensity;
       s.lampLight.distance = s.lampDistance;
       s.lampLight.color.copy(s.lampColor);
+    }
+    for (const entry of s.savedDaytimeHaze) {
+      entry.obj.visible = entry.visible;
+      if (entry.mat) {
+        entry.mat.opacity = entry.opacity;
+      }
     }
     this.saved = null;
     this.nightApplied = false;
