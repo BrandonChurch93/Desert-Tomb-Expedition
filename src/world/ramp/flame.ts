@@ -108,7 +108,7 @@ const FLAME_FRAG = /* glsl */ `
     // Carved flame-tongue tips so individual licking flames separate cleanly into pointed luminous tips
     float tipCut = vH + (wisp - 0.5) * 0.44 - (finger - 0.5) * 0.30;
     float baseFade = smoothstep(0.0, 0.08, vH);
-    float tipFade = 1.0 - smoothstep(0.46, 0.90, tipCut);
+    float tipFade = 1.0 - smoothstep(0.42, 0.82, tipCut);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity;
     if (alpha < 0.008) discard;
 
@@ -131,11 +131,11 @@ export interface RampFlameSpec {
  * middle body burn lower than the gallery's, 1.75 and 2.4 for 2.65 and 3.85: at `ramp.s03` the brazier stands a
  * few metres from the lens and the gallery's numbers left it white through and through.) */
 export const RAMP_FLAME_LAYERS = [
-  { radius: 0.128, height: 0.86, wobble: 0.115, base: 0xe85a08, mid: 0xc42200, tip: 0x680600, opacity: 0.62, offset: [0, -0.01, 0], gain: 0.72 },
-  { radius: 0.092, height: 1.06, wobble: 0.132, base: 0xffc840, mid: 0xee5406, tip: 0x9c0e00, opacity: 0.74, offset: [0.004, 0.015, 0.008], gain: 0.82 },
-  { radius: 0.078, height: 0.90, wobble: 0.145, base: 0xf87810, mid: 0xd82c02, tip: 0x7c0800, opacity: 0.68, offset: [-0.078, 0.012, -0.016], gain: 0.76 },
-  { radius: 0.074, height: 0.80, wobble: 0.138, base: 0xf4700c, mid: 0xd22802, tip: 0x760800, opacity: 0.66, offset: [0.080, 0.008, 0.014], gain: 0.74 },
-  { radius: 0.072, height: 0.52, wobble: 0.058, base: 0xfff2b0, mid: 0xff9a18, tip: 0xc82400, opacity: 0.76, offset: [0.002, 0.004, -0.004], gain: 0.96 },
+  { radius: 0.122, height: 0.78, wobble: 0.115, base: 0xff9a18, mid: 0xec6208, tip: 0xb82e02, opacity: 0.58, offset: [0, -0.01, 0], gain: 0.74 },
+  { radius: 0.092, height: 0.92, wobble: 0.132, base: 0xffe478, mid: 0xff9c16, tip: 0xd84604, opacity: 0.76, offset: [0.004, 0.015, 0.008], gain: 0.86 },
+  { radius: 0.076, height: 0.78, wobble: 0.145, base: 0xffb428, mid: 0xf46c0a, tip: 0xc83804, opacity: 0.66, offset: [-0.074, 0.012, -0.016], gain: 0.78 },
+  { radius: 0.072, height: 0.70, wobble: 0.138, base: 0xffae24, mid: 0xee6608, tip: 0xc23404, opacity: 0.64, offset: [0.076, 0.008, 0.014], gain: 0.76 },
+  { radius: 0.074, height: 0.50, wobble: 0.058, base: 0xfff8cc, mid: 0xffbe2c, tip: 0xe65808, opacity: 0.80, offset: [0.002, 0.004, -0.004], gain: 1.00 },
 ] as const;
 
 /** The gallery's flicker law reads a torch index; the ramp's fires take indices of their own, clear of its sixteen. */
