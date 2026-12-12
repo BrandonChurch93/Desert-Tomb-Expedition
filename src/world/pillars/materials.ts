@@ -550,8 +550,8 @@ float pillarsWallSootPlume(vec3 wp) {
         #include <map_fragment>
         float bzFacing = clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0);
         float bzBezelZone = smoothstep(-2.58, -2.28, vBronzeWorldPos.y);
-        float bzPatina = smoothstep(0.08, 0.70, bzFacing) * 0.78 * (1.0 - 0.40 * bzBezelZone * (1.0 - bzFacing));
-        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.56, 1.00, 0.80), vec3(0.24, 0.44, 0.35), 0.62);
+        float bzPatina = smoothstep(0.06, 0.66, bzFacing) * 0.86 * (1.0 - 0.40 * bzBezelZone * (1.0 - bzFacing));
+        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.42, 1.04, 0.92), vec3(0.16, 0.48, 0.42), 0.68);
         diffuseColor.rgb = mix(diffuseColor.rgb, bzVerdigris, bzPatina);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.38, 1.06, 0.62), bzBezelZone * (1.0 - bzFacing) * 0.62);
         // Settled desert sand dust on upward-facing stepped pedestal base ledges (matching S04)
@@ -577,7 +577,7 @@ float pillarsWallSootPlume(vec3 wp) {
         totalEmissiveRadiance *= bzFootRimFade * (0.35 + 0.65 * bzEdgeGate) * (1.0 + 0.50 * bzBezelEm * bzEdgeGate) * bzRimTint * (bzRim2 * (0.24 + 1.05 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.45);
       `);
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v11';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v12';
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
