@@ -127,7 +127,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 61: balance overly orange-clay metalTint to sculptural antique hammered gold with deeper contrast
   left_4: { exposure: 0.27, enamelSaturation: 1.4, enamelGain: 0.72, enamelRoughnessCap: 0.42, contrast: 1.58, blueLift: 0.5, saturation: 1.22, metalTint: [1.06, 0.96, 0.84] },
   // quality3 trial 1: richer dark-to-bright antique gold depth on King 7 (right 1)
-  right_1: { exposure: 0.86, enamelSaturation: 1.35, enamelGain: 0.82, enamelRoughnessCap: 0.42, contrast: 1.22, blueLift: 0.5, saturation: 1.15 },
+  // quality3 trial 65: warm antique hammered gold balance & deeper sculpted contrast on forearms, daggers, and skull face
+  right_1: { exposure: 0.84, enamelSaturation: 1.35, enamelGain: 0.82, enamelRoughnessCap: 0.42, contrast: 1.34, blueLift: 0.5, saturation: 1.22, metalTint: [1.07, 0.96, 0.83] },
   // quality3 trial 5: cracked matte carved lapis stone robe (less glossy lacquer) and richer antique-gold face/collar on King 8
   // quality3 trial 24: warm burnished royal gold patina contrasting against King 8's cobalt-lapis robe and right_2's cool electrum
   right_3: {
