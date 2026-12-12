@@ -187,11 +187,52 @@ export function createBurialMaterials(atlas: BurialTextureAtlas): BurialMaterial
     map: atlas.agedWood.map,
     roughnessMap: atlas.agedWood.roughnessMap,
     bumpMap: atlas.agedWood.bumpMap,
-    bumpScale: 0.03,
-    color: 0x866546,
-    roughness: 0.74,
-    metalness: 0.06,
+    bumpScale: 0.036,
+    color: 0x987450,
+    roughness: 0.62,
+    metalness: 0.08,
   });
+  chestWood.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vChestWorldPos;
+varying vec3 vChestWorldNormal;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vChestWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+vChestWorldNormal = normalize( mat3( modelMatrix ) * objectNormal );`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vChestWorldPos;
+varying vec3 vChestWorldNormal;`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        // Oiled ancient cedar horizontal plank joinery, floor contact darkening, and warm bevel sheen (T81)
+        float _cwPlank = smoothstep( 0.86, 0.99, abs( sin( vChestWorldPos.y * 28.0 ) ) );
+        float _cwFloorAo = mix( 0.52, 1.0, smoothstep( -3.50, -3.12, vChestWorldPos.y ) );
+        float _cwInward = clamp( -vChestWorldNormal.x * sign( vChestWorldPos.x ), 0.0, 1.0 );
+        float _cwLid = clamp( vChestWorldNormal.y, 0.0, 1.0 );
+        float _cwWarmth = 1.0 + 0.16 * _cwLid + 0.12 * _cwInward - 0.32 * _cwPlank;
+        diffuseColor.rgb *= vec3( 1.04, 0.98, 0.88 ) * _cwFloorAo * max( _cwWarmth, 0.38 );`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        float _cwRPlank = smoothstep( 0.86, 0.99, abs( sin( vChestWorldPos.y * 28.0 ) ) );
+        float _cwRLid = clamp( vChestWorldNormal.y, 0.0, 1.0 );
+        roughnessFactor = clamp( roughnessFactor - 0.10 * _cwRLid + 0.18 * _cwRPlank, 0.36, 0.92 );`,
+      );
+  };
+  chestWood.customProgramCacheKey = () => 'burial.chestWood.polish.v1';
 
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'burial_patinated_bronze',
