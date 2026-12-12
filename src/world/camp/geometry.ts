@@ -2693,10 +2693,35 @@ export function buildMapTableAndPropsGeometry(
     });
   }
 
-  // Underside cross cleats
+  // Helper to shade trestle under-structure with realistic under-tabletop shadow AO & light desert dust at feet
+  const shadeTrestleWood = (
+    geo: THREE.BufferGeometry,
+    localYCenter: number,
+    isVerticalLeg = false,
+  ): THREE.BufferGeometry => {
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const cols = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const wy = localYCenter + pos.getY(i); // approximate table-local Y (-0.375 at sand .. +0.355 under top)
+      // Deep shadow directly beneath tabletop overhang, opening into warm sunlit timber mid-leg
+      const underTopShade = 1.0 - smoothstep(0.10, 0.35, wy) * 0.44;
+      // Subtle pivot-joint AO at mid-leg crossing (wy ~ -0.02)
+      const pivotAo = isVerticalLeg ? 1.0 - Math.exp(-Math.pow((wy + 0.02) / 0.08, 2)) * 0.14 : 1.0;
+      // Light wind-blown Sahara sand dusting near the bottom 12 cm of feet
+      const dustMask = smoothstep(-0.22, -0.37, wy) * 0.24;
+      const base = 0.90 * underTopShade * pivotAo;
+      cols[i * 3] = base * (1 - dustMask) + 1.18 * dustMask;
+      cols[i * 3 + 1] = base * 0.98 * (1 - dustMask) + 1.04 * dustMask;
+      cols[i * 3 + 2] = base * 0.95 * (1 - dustMask) + 0.78 * dustMask;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    return geo;
+  };
+
+  // Underside cross cleats (deeply shaded directly beneath the overhanging planks)
   for (const xSign of [-1, 1]) {
     woodParts.push({
-      geometry: new THREE.BoxGeometry(0.05, 0.04, td * 0.88),
+      geometry: shadeTrestleWood(new THREE.BoxGeometry(0.05, 0.04, td * 0.88), topY - 0.038),
       matrix: toTableWorld(makeTransform(xSign * (tw * 0.34), topY - 0.038, 0)),
     });
   }
@@ -2712,29 +2737,34 @@ export function buildMapTableAndPropsGeometry(
       const lz = zSign * (td * 0.30);
       // Outer & inner scissor legs offset slightly in Z so they cross cleanly at the pivot bolt
       woodParts.push({
-        geometry: new THREE.BoxGeometry(0.042, legLen, 0.032),
+        geometry: shadeTrestleWood(new THREE.BoxGeometry(0.042, legLen, 0.032, 1, 6, 1), -0.02, true),
         matrix: toTableWorld(makeTransform(lx, -0.02, lz + zSign * 0.016, 0, 0, legTiltZ)),
       });
       woodParts.push({
-        geometry: new THREE.BoxGeometry(0.042, legLen, 0.032),
+        geometry: shadeTrestleWood(new THREE.BoxGeometry(0.042, legLen, 0.032, 1, 6, 1), -0.02, true),
         matrix: toTableWorld(makeTransform(lx, -0.02, lz - zSign * 0.016, 0, 0, -legTiltZ)),
+      });
+      // Forged brass scissor pivot bolt & washer head at each X-trestle crossing
+      brassParts.push({
+        geometry: new THREE.CylinderGeometry(0.014, 0.014, 0.072, 7),
+        matrix: toTableWorld(makeTransform(lx, -0.02, lz, Math.PI / 2, 0, 0)),
       });
     }
     // Front-to-back cross-tie bars at lower leg base & central pivot axis
     woodParts.push({
-      geometry: new THREE.BoxGeometry(0.034, 0.034, td * 0.64),
+      geometry: shadeTrestleWood(new THREE.BoxGeometry(0.034, 0.034, td * 0.64), -0.02),
       matrix: toTableWorld(makeTransform(lx, -0.02, 0)),
     });
     for (const footSign of [-1, 1]) {
       woodParts.push({
-        geometry: new THREE.BoxGeometry(0.032, 0.032, td * 0.64),
+        geometry: shadeTrestleWood(new THREE.BoxGeometry(0.032, 0.032, td * 0.64), -th * 0.36),
         matrix: toTableWorld(makeTransform(lx + footSign * (xSpan * 0.36), -th * 0.36, 0)),
       });
     }
   }
   // Slender recessed longitudinal bottom stretcher rail connecting left and right X-trestles cleanly
   woodParts.push({
-    geometry: new THREE.BoxGeometry(tw * 0.58, 0.030, 0.032),
+    geometry: shadeTrestleWood(new THREE.BoxGeometry(tw * 0.58, 0.030, 0.032), -th * 0.36),
     matrix: toTableWorld(makeTransform(0, -th * 0.36, 0)),
   });
 
