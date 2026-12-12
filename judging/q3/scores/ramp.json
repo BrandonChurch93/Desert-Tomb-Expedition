@@ -1,37 +1,39 @@
 {
   "unit": "ramp",
   "branch": "quality3/ramp",
-  "commit": "1793f85631e298782fce9730559a54b3203791a5",
-  "rejudge_number": 162,
-  "judged_at_mt": "2026-12-12 07:17 AM MST",
+  "commit": "6faf5c09b2e0f2d6c3c64bb33025c417cfdb1386",
+  "rejudge_number": 177,
+  "judged_at_mt": "2026-12-12 12:18 PM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "60750421cdb6a8ad4fe3869d4fd3aa278240c64f",
+  "previous_commit": "1793f85631e298782fce9730559a54b3203791a5",
   "frametime_5leg_vs_242c116b": {
     "ramp.test": {
-      "legs_ms": { "A1": 568.7, "B1": 559.4, "A2": 572.5, "B2": 542.4, "A3": 576.4 },
-      "base_median_ms": 572.5,
-      "base_spread_ms": 7.7,
-      "base_spread_pct": 1.35,
-      "new_mean_ms": 550.90,
-      "delta_pct": -3.77,
+      "legs_ms": { "A1": 569.5, "B1": 541.9, "A2": 553.3, "B2": 532.7, "A3": 560.0 },
+      "base_median_ms": 560.0,
+      "base_mean_ms": 560.93,
+      "base_spread_ms": 16.2,
+      "base_spread_pct": 2.89,
+      "new_mean_ms": 537.30,
+      "delta_pct": -4.05,
+      "delta_mean_pct": -4.21,
       "drawCalls": 140,
-      "triangles": 183266,
+      "triangles": 183614,
       "baseDrawCalls": 130,
       "baseTriangles": 183774
     }
   },
-  "full_suite": "104/104 files, 687/687 tests PASS (npx vitest run --maxWorkers=2)",
+  "full_suite": "104/104 files, 687/687 tests PASS (npx vitest run --maxWorkers=1)",
   "lowest_resources": {
-    "root_free_mb": 1382,
-    "shm_free_mb": 834,
-    "mem_available_mb": 4037
+    "root_free_mb": 1379,
+    "shm_free_mb": 763,
+    "mem_available_mb": 3930
   },
-  "sheet": "judging/q3/sheets/ramp-1793f856-sheet.jpg",
+  "sheet": "judging/q3/sheets/ramp-6faf5c09-sheet.jpg",
   "top_three_gaps": [
-    "In 03-ramp-back-rough (reverse view looking up toward the desert exit), the pale sunlit desert opening at the top of the ramp has a slightly crisp straight top-lintel transition; a faint warm light-wrap bloom along the inner stone threshold corners would soften the bright exterior spill.",
-    "In 01-ramp-ref-rough and 04-ramp-ref-film (right wall foreground), the red-and-white horizontal band above the starry indigo dado reads slightly clean across the plaster cracks; a whisper of dusty mortar flaking along the band seam would match the aged stucco above it.",
-    "In 02-ramp-fwd-rough (foreground lower-right brazier), the outer terracotta bowl curve reads slightly smooth near the bottom shadow; subtle soot-darkened firing mottling near the tripod collar ring would add close-up material richness."
+    "In 01-ramp-ref-rough and 04-ramp-ref-film, the broad creamy-ivory Tyndall sunbeam, burnished bronze brazier rim, incandescent flame, and warm sun-washed plaster spalls read cohesively, while the raised limestone trap stone in the middle of the sunbeam could carry a whisper more fine blown-sand accumulation in its recessed perimeter seam.",
+    "In 02-ramp-fwd-rough (looking down into the Hall of Pillars portal), the warm dusty mist and distant sunbeam look atmospheric, while the carved limestone portal lintel faces could carry slightly deeper vertical mortar-joint shadows to match the weathered fresco walls beside them.",
+    "In 03-ramp-back-rough (looking up toward the desert exit), the azure-to-gold desert sky and mesas glow warmly through the threshold bloom, while the dark timber ceiling beams immediately above the exit opening could catch a slightly softer warm sky-bounce gradient along their lower edges."
   ]
 }
