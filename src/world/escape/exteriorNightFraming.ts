@@ -861,13 +861,14 @@ function createNightSandFloorTexture(seed: number): THREE.Texture | null {
       const drift = (nDrift(u, v) - 0.5) * 0.55;
       const fine = (nFine(u, v) - 0.5) * 0.24;
 
-      const lum = Math.max(36, Math.min(76, 53 + primary * 11.5 + drift * 9.0 + fine * 7.5));
-      // Cool moonlit silver-blue tint on ripple crests, deeper slate-indigo in troughs
-      const crestBoost = Math.max(0, primary) * 3.5;
+      // Natural low-contrast wind-sculpted desert sand ripples that blend smoothly
+      // into the surrounding camp sand in both the walking view and s13b
+      const lum = Math.max(44, Math.min(69, 55 + primary * 6.5 + drift * 7.0 + fine * 5.0));
+      const crestBoost = Math.max(0, primary) * 2.2;
       const idx = (py * size + px) * 4;
-      d[idx] = Math.round(Math.max(0, Math.min(255, lum - 2 + crestBoost * 0.5)));
-      d[idx + 1] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.8)));
-      d[idx + 2] = Math.round(Math.max(0, Math.min(255, lum + 7 + crestBoost * 1.3)));
+      d[idx] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.6)));
+      d[idx + 1] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.7)));
+      d[idx + 2] = Math.round(Math.max(0, Math.min(255, lum + 3 + crestBoost * 0.9)));
       d[idx + 3] = 255;
     }
   }
