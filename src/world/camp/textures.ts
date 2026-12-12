@@ -1051,15 +1051,31 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     const stainField = fbmTiled(seed, hMap ^ 0x82b4, u * 1.8, v * 1.8, 5);
     const waterStain = Math.max(0, stainField - 0.56) * 0.42;
 
-    // Topographic contour rings & canyon route line
+    // Topographic contour rings (crisp primary index contours + finer secondary elevation lines)
     const contourField = fbmTiled(seed, hMap ^ 0x55a1, u * 1.4, v * 1.4, 4);
-    const contourPhase = (contourField * 8) % 1;
-    const contourLine = contourPhase < 0.085 ? 1 : 0;
+    const contourMajor = (contourField * 7.5) % 1;
+    const contourMinor = (contourField * 15.0) % 1;
+    const contourLine =
+      contourMajor < 0.068 ? 0.88 : contourMinor < 0.048 ? 0.48 : 0;
+
+    // Fine inked expedition survey grid & intersection crosshair ticks inside the map border
+    const inMapFrame = u > 0.065 && u < 0.935 && v > 0.065 && v < 0.935;
+    let surveyGrid = 0;
+    if (inMapFrame) {
+      const gx = ((u - 0.065) / 0.87) * 6;
+      const gy = ((v - 0.065) / 0.87) * 4;
+      const dxGrid = Math.abs(gx - Math.round(gx));
+      const dyGrid = Math.abs(gy - Math.round(gy));
+      const gridLine = dxGrid < 0.022 || dyGrid < 0.020 ? 0.34 : 0;
+      const gridCross =
+        (dxGrid < 0.028 && dyGrid < 0.14) || (dyGrid < 0.026 && dxGrid < 0.14) ? 0.56 : 0;
+      surveyGrid = Math.max(gridLine, gridCross);
+    }
 
     // Dashed expedition route winding across the survey map
     const routeY = 0.52 + Math.sin(u * Math.PI * 2.2) * 0.16;
     const routeDash = Math.sin(u * 68) > 0.05 ? 1 : 0;
-    const routeLine = u > 0.12 && u < 0.88 && Math.abs(v - routeY) < 0.011 && routeDash ? 0.92 : 0;
+    const routeLine = u > 0.12 && u < 0.88 && Math.abs(v - routeY) < 0.011 && routeDash ? 0.95 : 0;
 
     // Compass rose crosshairs near corner (0.8, 0.24)
     const dx = u - 0.8;
@@ -1069,26 +1085,32 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     const compassAxis =
       distCompass < 0.098 && (Math.abs(dx) < 0.010 || Math.abs(dy) < 0.010) ? 1 : 0;
 
-    // Border frame
-    const border = edgeDist > 0.042 && edgeDist < 0.058 ? 1 : 0;
+    // Double-ruled border frame with subtle survey scale ticks
+    const outerBorder = edgeDist > 0.040 && edgeDist < 0.054 ? 0.90 : 0;
+    const innerBorder = edgeDist > 0.060 && edgeDist < 0.066 ? 0.52 : 0;
+    const border = Math.max(outerBorder, innerBorder);
 
     const ink = Math.max(
-      contourLine * 0.78,
-      Math.max(routeLine * 1.0, Math.max(compassRing, Math.max(compassAxis, border * 0.88))),
+      contourLine,
+      Math.max(
+        surveyGrid,
+        Math.max(routeLine, Math.max(compassRing, Math.max(compassAxis, border))),
+      ),
     );
     const wearDim =
-      edgeAge * 0.24 +
-      cornerWear * 0.20 +
+      edgeAge * 0.26 +
+      cornerWear * 0.22 +
       rimBurn * 0.30 +
-      foldCrease * 0.26 +
-      foxing * 0.24 +
-      waterStain * 0.22;
+      foldCrease * 0.34 +
+      foxing * 0.26 +
+      waterStain * 0.24;
     const paperShade =
-      (0.95 + (paper - 0.5) * 0.14 + (fineGrain - 0.5) * 0.08) * (1 - Math.min(0.42, wearDim));
+      (0.92 + (paper - 0.5) * 0.16 + (fineGrain - 0.5) * 0.09) * (1 - Math.min(0.46, wearDim));
 
-    out[0] = Math.min(252, 248 * paperShade * (1 - ink * 0.72) + edgeAge * 4);
-    out[1] = Math.min(242, 234 * paperShade * (1 - ink * 0.80));
-    out[2] = Math.min(212, 200 * paperShade * (1 - ink * 0.86) - edgeAge * 8);
+    // Warm aged-vellum parchment tone so sunlit center fold holds rich amber-sepia patina without clipping
+    out[0] = Math.min(236, 232 * paperShade * (1 - ink * 0.74) + edgeAge * 3);
+    out[1] = Math.min(216, 209 * paperShade * (1 - ink * 0.82));
+    out[2] = Math.min(180, 168 * paperShade * (1 - ink * 0.88) - edgeAge * 7);
 
     return {
       roughness: Math.min(0.99, 0.90 + edgeAge * 0.08 + foldCrease * 0.06 + (1 - fineGrain) * 0.05),

@@ -2440,12 +2440,12 @@ export function buildMapTableAndPropsGeometry(
       ao = Math.min(ao, 0.62 + 0.38 * smoothstep(0.0, 0.14, dRightScroll));
     }
 
-    // Warm golden lamp spill illuminating the right half of the unrolled map
+    // Warm golden lamp spill illuminating the right half of the unrolled map without blowing out the sunlit center fold
     const dLamp = Math.hypot(txL - lampLocalX, tzL - lampLocalZ);
-    const spill = Math.pow(Math.max(0, 1.0 - dLamp / 0.68), 1.55);
-    mCols[i * 3] = Math.min(1.38, ao * (1.0 + spill * 0.40));
-    mCols[i * 3 + 1] = Math.min(1.22, ao * (1.0 + spill * 0.20));
-    mCols[i * 3 + 2] = Math.min(1.04, ao * (1.0 - spill * 0.14));
+    const spill = Math.pow(Math.max(0, 1.0 - dLamp / 0.68), 1.65);
+    mCols[i * 3] = Math.min(1.16, ao * (0.94 + spill * 0.24));
+    mCols[i * 3 + 1] = Math.min(1.04, ao * (0.90 + spill * 0.13));
+    mCols[i * 3 + 2] = Math.min(0.90, ao * (0.84 - spill * 0.12));
   }
   mapPlane.setAttribute('color', new THREE.BufferAttribute(mCols, 3));
   mapPlane.computeVertexNormals();
