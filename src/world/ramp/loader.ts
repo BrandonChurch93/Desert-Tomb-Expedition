@@ -833,6 +833,12 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
         float bMottle2 = sin( bAngM * 17.0 + vBrazierLPos.y * 64.0 + 0.6 );
         float bSootMask = bLowBowl * smoothstep( -0.15, 0.65, bMottle1 * 0.72 + bMottle2 * 0.28 );
         diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.46, 0.40, 0.35 ), bSootMask * 0.78 );
+        // Hand-hammered antique bronze patina & subtle dimple micro-variation across the upper bowl belly & rolled rim
+        float bUpperBowl = smoothstep( 0.35, 0.44, vBrazierLPos.y );
+        float bDimple = 0.5 + 0.5 * sin( bAngM * 23.0 + vBrazierLPos.y * 92.0 ) * cos( bAngM * 19.0 - vBrazierLPos.y * 78.0 );
+        float bRimTop = smoothstep( 0.495, 0.525, vBrazierLPos.y );
+        diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.80, 0.74, 0.66 ) * ( 0.88 + 0.22 * bDimple ), bUpperBowl * 0.72 );
+        diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.84, 0.76, 0.66 ), bRimTop * 0.65 );
       }`,
       )
       .replace(
@@ -844,7 +850,7 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
       float brazierFres = pow( 1.0 - clamp( abs( dot( bN, bV ) ), 0.0, 1.0 ), 2.4 );
       // Burnished metallic firelight & sunbeam specular sheen on the upper bronze lip and -x/+z bowl shoulder
       vec3 bKeyDir = normalize( vec3( -0.52, 0.72, 0.46 ) );
-      float bSpec = pow( max( 0.0, dot( bLN, bKeyDir ) ), 12.0 );
+      float bSpec = pow( max( 0.0, dot( bLN, bKeyDir ) ), 14.0 );
       float bUpRim = smoothstep( 0.35, 0.92, bLN.y );
       float bLipBand = smoothstep( 0.46, 0.52, vBrazierLPos.y ) * bUpRim;
       float bBowlMask = smoothstep( 0.20, 0.30, vBrazierLPos.y );
@@ -852,10 +858,10 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
       vec3 bStandKey = normalize( vec3( -0.78, 0.32, 0.54 ) );
       float bStandSpec = pow( max( 0.0, dot( bLN, bStandKey ) ), 9.0 ) * ( 1.0 - bBowlMask );
       float bAng = atan( vBrazierLPos.z, vBrazierLPos.x );
-      float bHam = 0.90 + 0.14 * sin( vBrazierLPos.y * 58.0 + bAng * 11.0 );
+      float bHam = 0.86 + 0.18 * sin( vBrazierLPos.y * 58.0 + bAng * 11.0 ) * cos( vBrazierLPos.y * 44.0 - bAng * 17.0 );
       float bLowSootBand = smoothstep( 0.20, 0.27, vBrazierLPos.y ) * ( 1.0 - smoothstep( 0.30, 0.43, vBrazierLPos.y ) );
       float bSootPat = bLowSootBand * smoothstep( -0.15, 0.65, sin( bAng * 5.0 + vBrazierLPos.y * 28.0 ) * cos( bAng * 11.0 - vBrazierLPos.y * 42.0 + 1.1 ) * 0.72 + sin( bAng * 17.0 + vBrazierLPos.y * 64.0 + 0.6 ) * 0.28 );
-      float bSheen = ( 0.54 + 0.58 * brazierFres + ( 0.62 * bSpec + 0.14 * bLipBand ) * bBowlMask ) * bHam * ( 1.0 - 0.52 * bSootPat );
+      float bSheen = ( 0.46 + 0.54 * brazierFres + ( 0.78 * bSpec + 0.08 * bLipBand ) * bBowlMask ) * bHam * ( 1.0 - 0.52 * bSootPat );
       // Subtle warm ember-firelight bounce reflected ONLY on the inward-facing inner bowl wall & inner rolled rim
       float bRad = length( vBrazierLPos.xz );
       vec2 bOutXZ = vBrazierLPos.xz / max( bRad, 0.001 );
@@ -864,11 +870,11 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
       float bInnerBand = smoothstep( 0.40, 0.47, vBrazierLPos.y ) * ( 1.0 - smoothstep( 0.275, 0.312, bRad ) );
       float bEmberBounce = bInnerBand * bInnerFace * ( 0.88 + 0.12 * sin( bAng * 7.0 ) );
       totalEmissiveRadiance = totalEmissiveRadiance * vColor.rgb * bSheen
-        + vec3( 0.86, 0.44, 0.11 ) * ( bEmberBounce * bHam )
+        + vec3( 0.92, 0.46, 0.11 ) * ( bEmberBounce * bHam )
         + vec3( 0.20, 0.13, 0.06 ) * ( bStandSpec * ( 0.65 + 0.75 * brazierFres ) );`,
       );
   };
-  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v9';
+  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v10';
   disposables.push(brazierMat);
 
   const tintGeo = (g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry => {
