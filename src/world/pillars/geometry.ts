@@ -939,19 +939,19 @@ export function buildPillarsGeometry(
           b = (baseB + 1.50 * upperLit) * grain;
         }
       } else if (wx > 4.65 && wz > -40.8 && wz < -38.7 && wy < -0.9) {
-        // Treasury side doorway carved surround (x ~ 4.92, z ~ -39.75): deep warm weathered sandstone
-        // with floor-contact AO, wall-recess shadow, under-lintel overhang darkening, top-cap shadow,
-        // and low-elevation trough firelight warmth so it seats seamlessly into the firelit wall
-        const grain = 0.90 + 0.18 * hash2(Math.floor((wy + 4.0) * 3.2), Math.floor((wz + 42.0) * 3.2));
-        const baseAo = 1.0 - smoothstep(-3.12, -3.50, wy) * 0.36;
-        const wallRecess = 1.0 - smoothstep(4.84, 5.04, wx) * 0.30;
-        const underLintel = 1.0 - smoothstep(-1.72, -1.48, wy) * (1.0 - smoothstep(-1.48, -1.34, wy)) * 0.36;
-        const topCapAo = 1.0 - smoothstep(-1.26, -0.92, wy) * 0.32;
-        const troughWarm = (1.0 - smoothstep(-3.10, -1.95, wy)) * 0.18;
-        const shade = grain * baseAo * wallRecess * underLintel * topCapAo;
-        r = (0.40 + troughWarm * 0.55) * shade;
-        g = (0.28 + troughWarm * 0.30) * shade;
-        b = (0.16 + troughWarm * 0.10) * shade;
+        // Treasury side doorway carved surround (x ~ 4.92, z ~ -39.75): deep soot-weathered sandstone
+        // seated into the darkened oil-fire wall with crisp under-lintel shadow, jamb-recess AO, and floor contact
+        const grain = 0.88 + 0.20 * hash2(Math.floor((wy + 4.0) * 3.2), Math.floor((wz + 42.0) * 3.2));
+        const baseAo = 1.0 - smoothstep(-3.05, -3.50, wy) * 0.46;
+        const wallRecess = 1.0 - smoothstep(4.82, 5.04, wx) * 0.42;
+        const underLintel = 1.0 - smoothstep(-1.76, -1.48, wy) * (1.0 - smoothstep(-1.48, -1.32, wy)) * 0.56;
+        const topCapAo = 1.0 - smoothstep(-1.26, -0.92, wy) * 0.44;
+        const sootChar = 1.0 - (1.0 - smoothstep(-3.15, -1.55, wy)) * 0.34;
+        const troughWarm = (1.0 - smoothstep(-3.10, -2.05, wy)) * 0.09;
+        const shade = grain * baseAo * wallRecess * underLintel * topCapAo * sootChar;
+        r = (0.21 + troughWarm * 0.45) * shade;
+        g = (0.145 + troughWarm * 0.24) * shade;
+        b = (0.088 + troughWarm * 0.08) * shade;
       } else if (wy > 4.5 && Math.abs(wx) > 2.5) {
         // Column square abacus blocks (y ~ 4.83..5.05 under longitudinal architraves):
         // warm shadowed temple sandstone with architrave contact AO so they seat naturally
