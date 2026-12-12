@@ -382,13 +382,13 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     float tWarm = clamp(-combRip * 0.92, 0.0, 1.0) * (0.34 + 0.36 * fgSun);
     gl_FragColor.rgb *= vec3(1.0 - 0.06 * tWarm, 1.0 - 0.25 * tWarm, 1.0 - 0.47 * tWarm);
     // Shadowed canyon-throat sand: canyon-wall contact cove AO + warm court-bounce glow on near shadowed ripples
-    float shFg = (1.0 - fgSun) * smoothstep(2.6, 5.2, wz) * (1.0 - smoothstep(10.8, 12.6, wz));
-    float wallCove = smoothstep(0.66, 1.34, abs(wx)) * smoothstep(3.0, 4.6, wz) * (1.0 - smoothstep(10.0, 12.2, wz));
-    float courtBounce = (1.0 - fgSun) * smoothstep(8.6, 3.1, wz) * (1.0 - wallCove * 0.65);
+    float shFg = (1.0 - fgSun) * smoothstep(2.6, 5.2, wz) * (1.0 - smoothstep(13.8, 15.2, wz));
+    float wallCove = smoothstep(0.64, 1.32, abs(wx)) * smoothstep(3.0, 4.6, wz) * (1.0 - smoothstep(13.6, 15.2, wz));
+    float courtBounce = (1.0 - fgSun) * smoothstep(9.6, 3.1, wz) * (1.0 - wallCove * 0.65);
     float shCrest = clamp(ripple, 0.0, 1.0) * shFg;
     float shTrough = clamp(-ripple, 0.0, 1.0) * shFg;
-    gl_FragColor.rgb += (vec3(0.055, 0.036, 0.018) + vec3(0.038, 0.022, 0.008) * courtBounce) * shCrest + vec3(0.010, 0.007, 0.006) * shTrough;
-    stoneMod *= (1.0 + combRip * rAmp + shCrest * (0.16 + 0.14 * courtBounce) - shTrough * 0.15) * (1.0 - 0.12 * fgSun) * (1.0 - pContact) * (1.0 - wallCove * 0.34);
+    gl_FragColor.rgb += (vec3(0.064, 0.042, 0.020) + vec3(0.044, 0.025, 0.009) * courtBounce) * shCrest + vec3(0.010, 0.007, 0.006) * shTrough;
+    stoneMod *= (1.0 + combRip * rAmp + shCrest * (0.20 + 0.16 * courtBounce) - shTrough * 0.17) * (1.0 - 0.12 * fgSun) * (1.0 - pContact) * (1.0 - wallCove * 0.36);
   }\n`
       : '';
 
