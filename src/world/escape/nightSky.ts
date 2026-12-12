@@ -90,18 +90,19 @@ function mulberry32(seed: number): () => number {
  * terrain/mesas are rejected by depth test.
  */
 /**
- * Creates a banding-free pre-baked midnight sky + soft diagonal Milky Way dome.
- * Evaluates the exact analytic midnight sky + Milky Way formula once into a
- * 1024x256 DataTexture (1 MB, works in Node & browser) on a MeshBasicMaterial
- * (`toneMapped: false`, `depthTest: true`, `depthWrite: false`, `renderOrder: 890`),
- * eliminating ~200k per-pixel transcendental shader evaluations per frame.
+ * Creates a banding-free pre-baked midnight sky + structured diagonal Milky Way dome.
+ * Evaluates the midnight sky, multi-octave galactic star clouds, branching dark cosmic
+ * dust rifts, and dense faint background star-dust once into a 1536x384 DataTexture
+ * (works in Node & browser) on a MeshBasicMaterial (`toneMapped: false`,
+ * `depthTest: true`, `depthWrite: false`, `renderOrder: 890`), giving sharp
+ * telephoto detail in s13b with zero extra draw calls or per-frame shader loops.
  */
 export function createNightSkyDome(): THREE.Mesh {
   const thetaMax = Math.PI * 0.56;
   const geo = new THREE.SphereGeometry(190, 20, 10, 0, Math.PI * 2, 0, thetaMax);
 
-  const W = 1024;
-  const H = 256;
+  const W = 1536;
+  const H = 384;
   const data = new Uint8Array(W * H * 4);
   const mwNx = 0.6777965, mwNy = -0.6458061, mwNz = -0.3518944;
   const mwAx = -0.5255025, mwAy = -0.7607274, mwAz = 0.3843675;
@@ -110,6 +111,34 @@ export function createNightSkyDome(): THREE.Mesh {
     return t * t * (3 - 2 * t);
   };
   const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+  const hash2 = (ix: number, iy: number): number => {
+    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263);
+    n = (n ^ (n >>> 13)) >>> 0;
+    n = Math.imul(n, 1274126177) >>> 0;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  };
+  const vnoise2 = (x: number, y: number): number => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy);
+    const b = hash2(ix + 1, iy);
+    const c = hash2(ix, iy + 1);
+    const d = hash2(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  };
+  const fbm2 = (x: number, y: number): number =>
+    0.54 * vnoise2(x, y) +
+    0.30 * vnoise2(x * 2.07 + 13.4, y * 2.03 - 7.1) +
+    0.16 * vnoise2(x * 4.19 - 5.2, y * 4.11 + 19.3);
+  const toSrgbByte = (lin: number): number => {
+    const c = Math.max(0, Math.min(1, lin));
+    const s = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+    return Math.max(0, Math.min(255, Math.round(s * 255)));
+  };
 
   for (let iy = 0; iy < H; iy++) {
     const uvY = (iy + 0.5) / H;
@@ -118,15 +147,15 @@ export function createNightSkyDome(): THREE.Mesh {
     const sinT = Math.sin(theta);
     const dy = Math.cos(theta);
     const h = Math.max(0, Math.min(1, dy));
-    const sMid = smoothstep(0.0, 0.24, h);
-    const sZen = smoothstep(0.20, 0.78, h);
-    // Deep desert midnight-navy sky gradient matching SR4 13b Last View Take 3
-    const baseR = lerp(lerp(0.018, 0.006, sMid), 0.003, sZen);
-    const baseG = lerp(lerp(0.036, 0.014, sMid), 0.007, sZen);
-    const baseB = lerp(lerp(0.086, 0.040, sMid), 0.022, sZen);
-    const sBandH = smoothstep(0.015, 0.12, h);
-    const sHaloH = smoothstep(0.01, 0.10, h);
-    const sDustH = smoothstep(0.03, 0.14, h);
+    const sMid = smoothstep(0.0, 0.22, h);
+    const sZen = smoothstep(0.18, 0.76, h);
+    // Crisp deep midnight-navy sky gradient matching SR4 13b Last View Take 3
+    const baseR = lerp(lerp(0.015, 0.0045, sMid), 0.0022, sZen);
+    const baseG = lerp(lerp(0.032, 0.0115, sMid), 0.0058, sZen);
+    const baseB = lerp(lerp(0.078, 0.0340, sMid), 0.0190, sZen);
+    const sBandH = smoothstep(0.015, 0.11, h);
+    const sHaloH = smoothstep(0.01, 0.09, h);
+    const sDustH = smoothstep(0.025, 0.13, h);
 
     for (let ix = 0; ix < W; ix++) {
       const phi = ((ix + 0.5) / W) * Math.PI * 2;
@@ -140,47 +169,67 @@ export function createNightSkyDome(): THREE.Mesh {
       const signedDist = dx * mwNx + dy * mwNy + dz * mwNz;
       const distBand = Math.abs(signedDist);
       const db2 = distBand * distBand;
-      const halo = Math.exp(-db2 * 26.0) * sHaloH;
-      r += 0.12 * halo * 0.13;
-      g += 0.19 * halo * 0.13;
-      b += 0.40 * halo * 0.13;
 
-      const band = Math.exp(-db2 * 76.0) * sBandH;
-      const along = dx * mwAx + dy * mwAy + dz * mwAz;
-      const cloudA = 0.50 + 0.50 * Math.sin(along * 17.5 + dx * 11.0) * Math.cos(along * 10.5 - dz * 8.5);
-      const cloudB = 0.55 + 0.45 * Math.cos(along * 31.0 - dy * 17.0 + signedDist * 24.0);
-      const wisp = 0.62 + 0.38 * Math.sin(along * 53.0 + signedDist * 42.0);
-      const aShift = along + 0.08;
-      const core = Math.exp(-aShift * aShift * 13.0);
-      const wMix = core * 0.84;
-      const mult = band * cloudA * cloudB * wisp * 1.15;
-      r += lerp(0.11, 0.64, wMix) * mult;
-      g += lerp(0.19, 0.43, wMix) * mult;
-      b += lerp(0.40, 0.27, wMix) * mult;
+      // Soft blue-indigo outer galactic halo
+      const halo = Math.exp(-db2 * 24.0) * sHaloH;
+      r += 0.11 * halo * 0.15;
+      g += 0.19 * halo * 0.15;
+      b += 0.42 * halo * 0.15;
 
-      // Branching dark cosmic dust rift cutting through the bright Milky Way core (SR4 13b)
-      const riftWarp =
-        0.017 * Math.sin(along * 19.0 + dx * 12.0) +
-        0.008 * Math.cos(along * 39.0 - dz * 18.0);
-      const dOff = signedDist - 0.012 + riftWarp;
-      const dustMain = Math.exp(-dOff * dOff * 520.0) * (0.50 + 0.50 * core) * sDustH;
-      const dBranch = signedDist + 0.036 - riftWarp * 0.7;
-      const dustBranch = Math.exp(-dBranch * dBranch * 1050.0) * 0.42 * core * sDustH;
-      const dustKeep = Math.max(0.26, 1.0 - 0.68 * dustMain - 0.44 * dustBranch);
-      r *= dustKeep;
-      g *= dustKeep;
-      b *= dustKeep;
+      // Structured Milky Way star clouds & bright nebular knots (only compute fbm near band)
+      let dustKeep = 1.0;
+      let bandStrength = 0.0;
+      if (distBand < 0.36 && sBandH > 0.001) {
+        const along = dx * mwAx + dy * mwAy + dz * mwAz;
+        const nWarp = fbm2(along * 7.5 + 3.1, signedDist * 9.5 - 1.7) - 0.5;
+        const warpedDist = signedDist + nWarp * 0.055;
+        const wdb2 = warpedDist * warpedDist;
+        const band = Math.exp(-wdb2 * 96.0) * sBandH;
+
+        const cloudMacro = fbm2(along * 11.0 + nWarp * 2.2, warpedDist * 18.0 + 4.3);
+        const cloudDetail = fbm2(along * 26.0 - 5.1, warpedDist * 38.0 + nWarp * 3.0);
+        const knots = smoothstep(0.48, 0.86, cloudMacro * 0.58 + cloudDetail * 0.42);
+        const aShift = along + 0.07;
+        const core = Math.exp(-aShift * aShift * 14.0);
+
+        // Luminous silver-blue star clouds along the full band + warm amber-cream core knots
+        const blueCloud = band * (0.28 + 0.88 * knots) * 0.40;
+        const warmCore = band * core * (0.24 + 1.08 * knots) * 0.52;
+        r += 0.15 * blueCloud + 0.66 * warmCore;
+        g += 0.24 * blueCloud + 0.44 * warmCore;
+        b += 0.48 * blueCloud + 0.30 * warmCore;
+        bandStrength = Math.min(1.0, (blueCloud + warmCore) * 1.25);
+
+        // Gnarled, branching dark cosmic dust rift carving through the Milky Way core
+        const riftNoise = fbm2(along * 14.5 + 9.2, signedDist * 22.0 - 4.4) - 0.5;
+        const dOff = signedDist - 0.008 + riftNoise * 0.052;
+        const dustMain = Math.exp(-dOff * dOff * 720.0) * (0.48 + 0.52 * core) * sDustH;
+        const dBranch = signedDist + 0.034 - riftNoise * 0.038;
+        const dustBranch = Math.exp(-dBranch * dBranch * 1300.0) * (0.42 + 0.35 * cloudDetail) * sDustH;
+        const dustMottle = 0.72 + 0.55 * cloudDetail;
+        dustKeep = Math.max(0.18, 1.0 - (0.76 * dustMain + 0.50 * dustBranch) * dustMottle);
+        r *= dustKeep;
+        g *= dustKeep;
+        b *= dustKeep;
+      }
+
+      // Faint high-altitude desert micro-star dust baked at texel resolution (0 extra draw cost)
+      const starHash = hash2(ix * 3 + 17, iy * 5 + 31);
+      const starThresh = 0.9968 - bandStrength * 0.0115;
+      if (starHash > starThresh && h > 0.03) {
+        const starMag = (starHash - starThresh) / (1.0 - starThresh);
+        const lum = Math.pow(starMag, 1.6) * (0.22 + 0.55 * bandStrength) * dustKeep * smoothstep(0.03, 0.10, h);
+        const tint = hash2(ix + 101, iy + 211);
+        const sr = tint > 0.78 ? 1.0 : tint < 0.30 ? 0.76 : 0.92;
+        const sg = tint > 0.78 ? 0.88 : tint < 0.30 ? 0.88 : 0.96;
+        const sb = tint > 0.78 ? 0.72 : 1.0;
+        r += sr * lum;
+        g += sg * lum;
+        b += sb * lum;
+      }
 
       const hVal = Math.sin(ix * 12.9898 + iy * 78.233) * 43758.5453;
       const dither = (hVal - Math.floor(hVal) - 0.5) / 255.0;
-
-      // Store sRGB-encoded bytes with SRGBColorSpace so dark sky gradients keep
-      // full float-equivalent precision and match the analytic formula to <= 1/255.
-      const toSrgbByte = (lin: number): number => {
-        const c = Math.max(0, Math.min(1, lin));
-        const s = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
-        return Math.max(0, Math.min(255, Math.round(s * 255)));
-      };
 
       const off = (iy * W + ix) * 4;
       data[off]     = toSrgbByte(r + dither);
