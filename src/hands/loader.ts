@@ -531,33 +531,37 @@ function applyWristCuffOcclusion(
           }
         }
       } else if (side === 'right' && nrm) {
-        // Q3 Trial 33 (Gap 3b): tighter contact occlusion where the right-hand fingertips & thumb press onto the pry-bar wrap,
-        // plus inter-finger & palmar joint crease shadowing while keeping dorsal nail plates cleanly lit for daylight catchlights.
+        // Q3 Trial 33 (Gap 3b) + Trial 38 (Re-Judge 122 Gap 3):
+        // - tighter fingertip/thumb contact occlusion onto the pry-bar wrap
+        // - sunlit dry-skin dustiness on the right thumb knuckle & paler dorsal hand tendon highlights in desert daylight
         const skinIdx = geometry.getAttribute('skinIndex');
         const skinWt = geometry.getAttribute('skinWeight');
         if (skinIdx && skinWt) {
-          let wT2 = 0, wT3 = 0, wF1 = 0, wF2 = 0, wF3 = 0;
+          let wHand = 0, wT1 = 0, wT2 = 0, wT3 = 0, wF1 = 0, wF2 = 0, wF3 = 0;
           for (let k = 0; k < 4; k++) {
             const ji = Math.round(
               k === 0 ? skinIdx.getX(i) : k === 1 ? skinIdx.getY(i) : k === 2 ? skinIdx.getZ(i) : skinIdx.getW(i),
             );
             const w =
               k === 0 ? skinWt.getX(i) : k === 1 ? skinWt.getY(i) : k === 2 ? skinWt.getZ(i) : skinWt.getW(i);
-            if (ji === 3) wT2 += w;
+            if (ji === 1) wHand += w;
+            else if (ji === 2) wT1 += w;
+            else if (ji === 3) wT2 += w;
             else if (ji === 4) wT3 += w;
             else if (ji === 5 || ji === 8 || ji === 11 || ji === 14) wF1 += w;
             else if (ji === 6 || ji === 9 || ji === 12 || ji === 15) wF2 += w;
             else if (ji === 7 || ji === 10 || ji === 13 || ji === 16) wF3 += w;
           }
+          const nx = nrm.getX(i);
+          const ny = nrm.getY(i);
+          const nz = nrm.getZ(i);
+          const smooth01 = (v: number): number => {
+            const c = Math.max(0, Math.min(1, v));
+            return c * c * (3 - 2 * c);
+          };
+
           const wDigits = wT2 + wT3 + wF1 + wF2 + wF3;
           if (wDigits > 0.04) {
-            const nx = nrm.getX(i);
-            const ny = nrm.getY(i);
-            const nz = nrm.getZ(i);
-            const smooth01 = (v: number): number => {
-              const c = Math.max(0, Math.min(1, v));
-              return c * c * (3 - 2 * c);
-            };
             // Palmar & distal tip pad facing directly into the pry-bar wrap (visible rim where fingertips press into the bar)
             const palmar = smooth01((-ny * 0.72 - nz * 0.62 + 0.30) / 0.88);
             const tipRim = smooth01((-nz * 0.85 - ny * 0.35 + 0.22) / 0.82);
@@ -576,6 +580,32 @@ function applyWristCuffOcclusion(
             r *= 1.0 - contactAO * 0.86;
             g *= 1.0 - contactAO * 0.95;
             b *= 1.0 - contactAO * 1.00;
+          }
+
+          // Q3 Trial 38 (Re-Judge 122 Gap 3): sunlit dry-skin dustiness on right thumb knuckle & paler dorsal hand tendon highlights
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          const dryFade = 1.0 - cuffShadow * 0.90;
+          // In the rolled pry-bar grip pose, the camera-facing sunlit dorsal/radial face spans both +Y (dorsal) and -X (thumb/radial)
+          const radialDorsal = smooth01((ny * 0.62 - nx * 0.78 + 0.34) / 0.92);
+          // 1) Thumb knuckle & metacarpal ridge sunlit dry-skin dustiness (breaks up uniform warm-reddish cast)
+          const thumbKnuckleJoint = Math.min(1, 2.6 * (wT1 * wT2 + wT2 * wT3) + wT2 * 0.88 + wT1 * 0.78);
+          const knuckleDust = thumbKnuckleJoint * radialDorsal * dryFade;
+          // 2) Dorsal hand extensor tendon ridges (paler sun-dusted highlights along raised metacarpal tendons)
+          const dorsalSpan = smooth01((0.018 - z) / 0.032) * smooth01((z + 0.095) / 0.028);
+          // Modulate across dorsal extensor tendon ridges running longitudinally from wrist toward knuckles
+          const extensorRipples = 0.42 + 0.58 * Math.pow(0.5 + 0.5 * Math.cos((x + 0.010) * 150.0 + z * 16.0), 1.35);
+          const tendonCrest = smooth01((y * 0.75 - x * 0.55 + 0.018) / 0.042);
+          const tendonLight = wHand * radialDorsal * dorsalSpan * tendonCrest * extensorRipples * dryFade;
+          // 3) Subtle knuckle-ridge dry dust across dorsal MCP knuckles (index-pinky)
+          const mcpKnuckle = Math.min(1, 3.4 * wHand * wF1 + wF1 * 0.42) * radialDorsal * dryFade;
+
+          const paleLift = Math.min(1.0, knuckleDust * 0.96 + tendonLight * 1.0 + mcpKnuckle * 0.65);
+          if (paleLift > 0.001) {
+            // Lift G and B more than R to replace uniform warm-reddish cast with pale, dry sun-dusted desert skin highlights
+            r *= 1.0 + 0.22 * paleLift;
+            g *= 1.0 + 0.68 * paleLift;
+            b *= 1.0 + 1.10 * paleLift;
           }
         }
       }
