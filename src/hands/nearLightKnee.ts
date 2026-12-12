@@ -308,11 +308,12 @@ void main() {`,
         float ironSpec2 = ndh2_16 * ndh2_16;
         outgoingLight *= mix(1.0, topRingDarken * grazingDarken * backCageShade, headIronMask);
         float ironLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
-        float ironCapScale = mix(6.5, 14.0, max(topRingMask, max(grazingMask, 1.0 - backCageShade)));
+        // Q3 Trial 79: tighten asymptotic blowout cap on soot-blackened wrought-iron cage so outer vertical straps & lower ring never clip to flat pale grey
+        float ironCapScale = mix(24.0, 40.0, max(topRingMask, max(grazingMask, 1.0 - backCageShade)));
         outgoingLight *= mix(1.0, 1.0 / (1.0 + ironLum * ironCapScale), headIronMask);
         outgoingLight += headIronMask * headFalloff * backCageShade * (
-          baseAlb * (0.032 * topRingDarken * topWrap * camShade) * vec3(0.74, 0.68, 0.62) +
-          (ironSpec1 * 0.10 + ironSpec2 * 0.06) * mix(1.0, 0.35, topRingMask) * vec3(1.0, 0.70, 0.38)
+          baseAlb * (0.018 * topRingDarken * topWrap * camShade) * vec3(0.74, 0.68, 0.62) +
+          (ironSpec1 * 0.035 + ironSpec2 * 0.022) * mix(1.0, 0.35, topRingMask) * vec3(1.0, 0.70, 0.38)
         );
       }
       // Q3 Trial 61 + 77 (Re-Judge 164 Gap #2): Tarnished machined antique-brass collar (DS T1) — dark recessed top/bottom lathe patina seams, 6-fold recessed shadow collars & tight warm specular glints on the 3D lower rivets (y=0.1363, ±30/±90/±150 deg), horizontal brushed-brass grain, and pale-champagne specular ribbon
@@ -447,17 +448,18 @@ void main() {`,
       if (cageIronMask > 0.001) {
         float ndvC = max(0.0, dot(nView, tVDir));
         float upYC = max(0.0, nWorld.y);
-        // Dark forged gunmetal base (stays deep charcoal on flat faces; crisp hammered-steel & firelight glints on curved straps & rivets)
+        // Q3 Trial 57 + 79: DS T1 dark forged wrought-iron cage straps, wire bindings & rivets (keep flat outer side-walls deep soot-blackened iron instead of pale grey slabs, with tight warm-flame bevel glints)
+        float sideWallAO = mix(0.28, 1.0, smoothstep(-0.004, 0.020, vTorchSelfLocalPos.z));
         float b1 = max(0.0, dot(nView, normalize(tVDir + vec3(-0.22, 0.68, 0.70))));
-        float b2 = b1 * b1; float b4 = b2 * b2; float specBroad = b4 * b4 * b4 * b2;
+        float b2 = b1 * b1; float b4 = b2 * b2; float b8 = b4 * b4; float specBroad = b8 * b8 * b4;
         float s1 = max(0.0, dot(nView, tHFlame));
-        float s2 = s1 * s1; float s4 = s2 * s2; float s8 = s4 * s4; float specSharp = s8 * s8 * s8 * s4 * s2;
+        float s2 = s1 * s1; float s4 = s2 * s2; float s8 = s4 * s4; float specSharp = s8 * s8 * s8 * s8;
         float hammerVar = 0.78 + 0.22 * sin(vTorchSelfLocalPos.y * 240.0 + vTorchSelfLocalPos.x * 180.0);
-        outgoingLight += cageIronMask * hammerVar * (
-          (0.008 + 0.022 * ndvC * ndvC) * vec3(0.88, 0.80, 0.72) +
-          specBroad * 0.075 * vec3(1.06, 0.84, 0.62) +
-          specSharp * 0.16 * vec3(1.22, 0.98, 0.74) +
-          upYC * upYC * 0.045 * vec3(1.28, 0.72, 0.30)
+        outgoingLight += cageIronMask * hammerVar * sideWallAO * (
+          (0.005 + 0.008 * ndvC * ndvC) * vec3(0.88, 0.80, 0.72) +
+          specBroad * 0.026 * vec3(1.06, 0.84, 0.62) +
+          specSharp * 0.068 * vec3(1.22, 0.98, 0.74) +
+          upYC * upYC * 0.042 * vec3(1.28, 0.72, 0.30)
         );
         // Q3 Trial 20 + 42: warm firelight rim-scatter on the upper forged-iron cage straps, rivets, and top bevel lip right below the flame.
         float upperIronMask = smoothstep(0.195, 0.268, vTorchSelfLocalPos.y) * tMetal;
