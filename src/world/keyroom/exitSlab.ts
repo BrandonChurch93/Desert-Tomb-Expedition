@@ -138,14 +138,18 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       const shaftBand = Math.exp(-(shaftAxisDist * shaftAxisDist) / (0.42 * 0.42)) * Math.max(0.45, Math.min(1, 0.78 + x * 0.95 + (y - 0.20) * 0.55));
       const wornRim = 0.5 + 0.5 * keyroomNoise3(x * 5.5 + 3.1, y * 5.5 - 1.7, 0.37, 20011);
       const rimWear = 1 - f.wear * 0.75 * Math.min(1, Math.max(0, (wornRim - 0.35) / 0.4));
-      const litLip = Math.max(analyticalRim, Math.max(0, Math.min(1, ringSlope * 3.8)) * 0.65);
-      const generalReliefLip = Math.max(0, Math.min(1, slope * 3.2)) * 0.36 * (0.65 + 0.35 * shaftBand);
-      const catchlight = Math.max(litLip * shaftBand, generalReliefLip) * rimWear * (1 - 0.32 * c) * (0.78 + 0.22 * grit);
+      const litLip = Math.max(analyticalRim, Math.max(0, Math.min(1, ringSlope * 3.8)) * 0.72);
+      const generalReliefLip = Math.max(0, Math.min(1, slope * 3.4)) * 0.56 * (0.68 + 0.32 * shaftBand);
+      // Worn bronze-ochre edge highlight along raised concentric seal rings, inner frame, and recessed jamb bevels
+      const jambLip = Math.exp(-Math.pow((rimD - 0.055) / 0.022, 2)) * (0.55 + 0.45 * Math.max(0, x * 1.4 + y * 0.35)) * (0.65 + 0.35 * grit);
+      const ringBronze = litLip * (0.72 + 0.48 * shaftBand) * rimWear * (0.78 + 0.22 * grit);
+      const catchlight = Math.max(ringBronze * 1.18, generalReliefLip * rimWear, jambLip * 0.62) * (1 - 0.26 * c);
 
       const base = Math.min(1, Math.max(0, v * 0.285));
-      const rCh = Math.min(1, base + catchlight * 0.68);
-      const gCh = Math.min(1, base + catchlight * 0.48);
-      const bCh = Math.min(1, base + catchlight * 0.20);
+      // Warm worn bronze-ochre tint on raised edges and ring crests over deeply shadowed matte sandstone recesses
+      const rCh = Math.min(1, base + catchlight * 0.92 + ringBronze * 0.22);
+      const gCh = Math.min(1, base + catchlight * 0.66 + ringBronze * 0.15);
+      const bCh = Math.min(1, base + catchlight * 0.24 + ringBronze * 0.04);
       const o = (j * w + i) * 4;
       data[o] = Math.round(255 * rCh);
       data[o + 1] = Math.round(255 * gCh);
@@ -186,8 +190,9 @@ export function createExitSlab(width: number, height: number, depth: number) {
   face.color.setRGB(...FAR_DOOR.faceLinear);
   face.map = map;
   face.bumpMap = map;
-  face.bumpScale = 0.055;
-  face.roughness = 0.92;
+  face.bumpScale = 0.068;
+  face.roughness = 0.78;
+  face.metalness = 0.08;
   const mesh = new THREE.Mesh(geo, [stone, face]);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
