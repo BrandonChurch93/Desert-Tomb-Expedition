@@ -94,25 +94,25 @@ function createDoorLeafTextures(width: number, height: number, sealRelY: number,
       if (v > 0.16 && v < 0.40 && c2 < 0.0065) crack = Math.max(crack, (1 - c2 / 0.0065) * 0.34);
       if (v > 0.74 && v < 0.89 && c3 < 0.006) crack = Math.max(crack, (1 - c3 / 0.006) * 0.28);
 
-      // Subtle recessed circular stone halo behind the sculpted gold sun seal
+      // Subtle recessed circular stone groove + warm sunlit sandstone radial lift around the sculpted gold sun seal
       const dxSeal = (1.0 - u) * width;
       const dySeal = ly - sealRelY;
       const rSeal = Math.hypot(dxSeal, dySeal);
       const sealRing =
-        Math.exp(-((rSeal - sealRadius * 0.48) * (rSeal - sealRadius * 0.48)) / (0.060 * 0.060)) * 0.18 +
-        Math.exp(-(rSeal * rSeal) / (sealRadius * sealRadius * 0.36)) * 0.11;
+        Math.exp(-((rSeal - sealRadius * 0.48) * (rSeal - sealRadius * 0.48)) / (0.055 * 0.055)) * 0.14;
+      const sealBounce = Math.exp(-(rSeal * rSeal) / (sealRadius * sealRadius * 1.45)) * 0.30;
 
       // Combine luminance modulation
       let shade = 1.0 + bedding + 0.13 * broad + 0.065 * med + 0.035 * grit;
       shade *= 1.0 - lintelStreak - pitting;
       shade *= 1.0 - crack;
       shade *= 1.0 - seamBevel - outerEdgeShade - topShadow - footDark - sealRing;
-      shade = Math.max(0.22, Math.min(1.14, shade));
+      shade = Math.max(0.24, Math.min(1.32, shade + sealBounce));
 
-      // Weathered dusty grey-tan Egyptian limestone/sandstone matching S04
-      const r = Math.min(255, Math.max(0, Math.round(178 * shade + 6 * broad)));
-      const g = Math.min(255, Math.max(0, Math.round(158 * shade + 5 * broad)));
-      const b = Math.min(255, Math.max(0, Math.round(130 * shade - 4 * foot)));
+      // Weathered dusty pale-tan Egyptian limestone/sandstone matching S04's luminous far door slabs
+      const r = Math.min(255, Math.max(0, Math.round((204 + 26 * sealBounce) * shade + 6 * broad)));
+      const g = Math.min(255, Math.max(0, Math.round((186 + 18 * sealBounce) * shade + 5 * broad)));
+      const b = Math.min(255, Math.max(0, Math.round((158 + 4 * sealBounce) * shade - 4 * foot)));
 
       const o = (j * TEX_W + i) * 4;
       colorData[o] = r;
