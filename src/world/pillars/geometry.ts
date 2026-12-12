@@ -997,9 +997,9 @@ export function buildPillarsGeometry(
         const rampFade = 1.0 - smoothstep(-28.26, -28.00, wz) * 0.58;
         const topLip = smoothstep(-3.50, -3.445, wy);
         const warmGraze = centerSpan * rampFade * (0.45 + 0.55 * topLip);
-        r = (0.72 + 2.45 * warmGraze) * grain;
-        g = (0.54 + 1.95 * warmGraze) * grain;
-        b = (0.34 + 1.18 * warmGraze) * grain;
+        r = (0.68 + 0.95 * warmGraze) * grain;
+        g = (0.54 + 0.72 * warmGraze) * grain;
+        b = (0.38 + 0.42 * warmGraze) * grain;
       } else if (wz > -28.45 && Math.abs(wx) > 1.78 && Math.abs(wx) < 2.02 && wy >= -3.52 && wy < 0.25) {
         // Stepped inner entry door-jamb bevels (z ∈ [-28.39, -28.13]): warm upward oil-trough flame graze
         // catching the lower hall-facing bevel edges and tapering smoothly into shadowed upper lintel stone
