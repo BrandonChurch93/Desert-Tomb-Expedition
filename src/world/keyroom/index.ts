@@ -230,19 +230,21 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           const rad = role === 1 ? lgRad : smRad;
           const radial = Math.min(1, Math.hypot(pos.getY(i) - midY, pos.getZ(i) - midZ) / rad);
           const yNorm = Math.max(0, Math.min(1, (pos.getY(i) - (midY - rad)) / (2 * rad)));
-          // Crisp warm amber torch-bounce rim along outer gear teeth, central hub ring & room-facing bevels over deep verdigris spokes
-          const toothBand = Math.max(0, Math.min(1, (radial - 0.62) / 0.38));
-          const hubRing = Math.max(0, 1 - radial / 0.28) * 0.45;
-          const topBand = Math.max(0, Math.min(1, (yNorm - 0.22) / 0.78));
+          // Crisp warm antique-bronze tooth/hub catchlight over luminous oxidized verdigris-patina spokes & inner rim (S07)
+          const toothBand = Math.max(0, Math.min(1, (radial - 0.64) / 0.36));
+          const rimBand = Math.max(0, Math.min(1, (radial - 0.46) / 0.24)) * (1 - toothBand * 0.5);
+          const hubRing = Math.max(0, 1 - radial / 0.30) * 0.58;
+          const topBand = Math.max(0, Math.min(1, (yNorm - 0.18) / 0.82));
           const rimFacing = Math.max(
             0,
-            Math.min(1, Math.max(0, nx) * 0.65 + Math.max(0, ny) * 0.56 + Math.abs(nz) * 0.40),
+            Math.min(1, Math.max(0, nx) * 0.72 + Math.max(0, ny) * 0.50 + Math.abs(nz) * 0.36),
           );
-          const catchlight = Math.min(1.65, (toothBand * 1.32 + hubRing + topBand * 0.36) * (0.38 + 0.62 * rimFacing));
-          // Deep aged verdigris-tarnished bronze spokes warming to crisp burnished antique bronze on outer tooth crests & hub rim
-          colors[i * 3] = 0.58 + catchlight * 2.25;
-          colors[i * 3 + 1] = 0.68 + catchlight * 1.48;
-          colors[i * 3 + 2] = 0.66 + catchlight * 0.68;
+          const patinaLift = (0.34 + 0.66 * rimFacing) * (0.45 + 0.35 * topBand + 0.30 * rimBand);
+          const catchlight = Math.min(1.85, (toothBand * 1.48 + hubRing + topBand * 0.38) * (0.42 + 0.58 * rimFacing));
+          // Luminous verdigris-patinated bronze spokes/web transitioning to warm burnished antique bronze on outer tooth crests & hub rim
+          colors[i * 3] = 0.52 + patinaLift * 0.26 + catchlight * 2.38;
+          colors[i * 3 + 1] = 0.84 + patinaLift * 0.56 + catchlight * 1.56;
+          colors[i * 3 + 2] = 0.76 + patinaLift * 0.46 + catchlight * 0.64;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
