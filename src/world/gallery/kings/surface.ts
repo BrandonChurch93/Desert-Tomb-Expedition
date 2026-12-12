@@ -181,15 +181,16 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 71: far-bay King 8 (right_7, unlit bay 7) inherited bay-3's heavy torch attenuation (exposure 0.33, contrast 1.55, enamelGain 0.44)
   // and crushed to a pitch-black void; calibrate its unlit-bay indirect reflection (zero emissive, zero new lights)
   // so beaded cap, face, handheld mirror, and starry indigo tunic read as dark burnished gold & nocturnal lapis in shadow.
+  // quality3 trial 91: restore nocturnal lapis-indigo stone hue and gold constellation filigree clarity on right_7's tunic in Bay 7 shadow
   right_7: {
-    exposure: 0.70,
-    enamelSaturation: 1.30,
-    enamelGain: 0.60,
+    exposure: 0.78,
+    enamelSaturation: 1.56,
+    enamelGain: 1.05,
     enamelRoughnessCap: 0.48,
-    contrast: 1.05,
-    blueLift: 0.62,
-    blueTint: [0.46, 0.74, 1.38],
-    saturation: 1.14,
+    contrast: 1.14,
+    blueLift: 1.0,
+    blueTint: [0.40, 0.88, 3.20],
+    saturation: 1.20,
     metalTint: [1.06, 0.96, 0.84],
   },
   // quality3 trial 72: far-bay King 3 (right_8, unlit bay 8) inherited bay-3's heavy torch attenuation (exposure 0.30, contrast 1.56)
