@@ -1174,40 +1174,42 @@ float webNoise(vec2 p) {
                          * (1.0 - smoothstep(0.76, 1.0, wuv.x)) * (1.0 - smoothstep(0.76, 1.0, wuv.y));
         if (borderFade * drapeMask < 0.002) discard;
 
-        // Soft sweeping catenary anchor strands across the corner
-        float c1 = (wp.x * 0.92 + wp.y * 1.04) + 0.18 * pow(wp.x - wp.y, 2.0);
-        float strandA = abs(fract(c1 * 7.2 + 0.28 * warpA) - 0.5);
-        float lineA = 1.0 - smoothstep(0.0, 0.034 + fwidth(c1 * 7.2) * 1.4, strandA);
+        // True radial spoke threads fanning from the stone corner (u=0, v=0) + fine scalloped spiral capture rings (matching S06 gossamer silk)
+        float webR = length(wp);
+        float webAng = atan(wp.y + 0.001, wp.x + 0.001);
+        float spokePhase = webAng * 5.4 + 0.24 * warpA;
+        float spokeDist = abs(fract(spokePhase) - 0.5);
+        float spokeLine = 1.0 - smoothstep(0.0, 0.016 + fwidth(spokePhase) * 0.95, spokeDist);
+        // Catenary scallop sag between radial spokes on concentric spiral capture threads
+        float scallop = 0.022 * abs(sin(spokePhase * 3.14159265));
+        float ringPhase = (webR + scallop) * 12.5 + 0.28 * warpB;
+        float ringDist = abs(fract(ringPhase) - 0.5);
+        float ringLine = (1.0 - smoothstep(0.0, 0.018 + fwidth(ringPhase) * 0.95, ringDist)) * smoothstep(0.10, 0.26, webR);
 
-        // Delicate broken cross-strands fanning asymmetrically from the wall corner
-        float c2 = wp.x * 1.45 - wp.y * 0.38 + 0.08 * sin(wp.y * 5.0 + sideSeed);
-        float strandB = abs(fract(c2 * 5.8 + 0.30 * warpB) - 0.5);
-        float lineB = 1.0 - smoothstep(0.0, 0.036 + fwidth(c2 * 5.8) * 1.5, strandB);
-
-        // Soft sweeping outer catenary edge thread (signature S06 silhouette)
-        float edgeThread = exp(-pow((diag - (drapeBound - 0.05)) * 30.0, 2.0));
+        // Delicate sweeping outer catenary edge thread (signature S06 silhouette)
+        float edgeThread = exp(-pow((diag - (drapeBound - 0.05)) * 38.0, 2.0));
 
         // Irregular ragged holes / tears in the ancient silk
         float tearNoise = webNoise(wuv * 6.5 + vec2(sideSeed * 1.9, 4.2))
                         * 0.65 + webNoise(wuv * 14.0 + sideSeed) * 0.35;
-        float intact = smoothstep(0.32, 0.68, tearNoise);
+        float intact = smoothstep(0.30, 0.66, tearNoise);
 
         // Warm dusty gossamer veil concentrated toward the dark corner, fading out toward the chasm
-        float cornerMist = (1.0 - smoothstep(0.06, 0.70, diag)) * (0.28 + 0.72 * tearNoise);
+        float cornerMist = (1.0 - smoothstep(0.04, 0.68, webR)) * (0.30 + 0.70 * tearNoise);
 
-        // Blend silk warmly into shadowed sandstone corners with a crisp silvery-ivory firelit dust sheen along outer threads
-        diffuseColor.rgb *= mix(vec3(0.86, 0.80, 0.72), vec3(1.10, 1.04, 0.94), smoothstep(0.08, 0.72, diag));
+        // Blend silk warmly into shadowed sandstone corners with a delicate silvery-ivory dust sheen along outer threads
+        diffuseColor.rgb *= mix(vec3(0.84, 0.78, 0.70), vec3(1.06, 1.00, 0.90), smoothstep(0.08, 0.72, webR));
 
-        // Keep upper-column wisps gossamer-delicate while foreground lower-corner silk threads read crisply (S06)
-        float upperBoost = mix(1.0, 0.58, isUpper);
-        float silk = (cornerMist * 0.24
-                   + max(lineA * 0.85, lineB * 0.48 * tearNoise) * (0.28 + 0.72 * intact)
-                   + edgeThread * 0.78 * (0.45 + 0.55 * intact)) * upperBoost;
+        // Keep upper-column wisps gossamer-delicate while foreground lower-corner radial silk threads read fine and authentic (S06)
+        float upperBoost = mix(1.0, 0.56, isUpper);
+        float silk = (cornerMist * 0.30
+                   + max(spokeLine * 0.72, ringLine * 0.56 * tearNoise) * (0.30 + 0.70 * intact)
+                   + edgeThread * 0.68 * (0.45 + 0.55 * intact)) * upperBoost;
         diffuseColor.a = clamp(diffuseColor.a * borderFade * drapeMask * silk, 0.0, 1.0);
         `,
       );
   };
-  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v4';
+  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v5';
 
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;
