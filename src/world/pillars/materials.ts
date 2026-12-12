@@ -275,22 +275,39 @@ float pillarsWallSootPlume(vec3 wp) {
       float pilasterSeam = (1.0 - smoothstep(0.0, 0.14, abs(fdAx - 1.62))) * step(fdY, 1.42) * smoothstep(-52.78, -52.70, fdZ) * (1.0 - smoothstep(-52.70, -52.66, fdZ));
       // 2. Crisp architectural overhang shadows under cavetto cornice (y < 2.46) and under architrave (y < 1.42)
       float underCornice = (1.0 - smoothstep(0.0, 0.44, 2.45 - fdY)) * step(fdY, 2.45) * (1.0 - smoothstep(-52.71, -52.58, fdZ));
+      float corniceShadowLine = exp(-pow((fdY - 2.35) / 0.065, 2.0)) * step(fdAx, 2.96) * smoothstep(0.5, 0.9, fdN.z);
       float underArch = (1.0 - smoothstep(0.0, 0.28, 1.42 - fdY)) * step(fdY, 1.42) * (1.0 - smoothstep(-52.70, -52.64, fdZ));
       float underLintelSoffit = smoothstep(0.35, 0.85, -fdN.y) * (1.0 - smoothstep(0.0, 0.18, abs(fdY - 1.40)));
       float sillAo = 1.0 - (1.0 - smoothstep(-3.52, -2.96, fdY)) * 0.38;
-      float portalAo = jambRevealAo * centerSeamAo * (1.0 - pilasterSeam * 0.44) * (1.0 - underCornice * 0.64) * (1.0 - underArch * 0.44) * (1.0 - underLintelSoffit * 0.48) * sillAo;
-      // 3. Firelit warm bevel relief catching the stepped reveal pilasters, architrave lip, torus roll, and cavetto bevel
+      // 2b. Carved Egyptian winged-sun bas-relief & cavetto-cornice reed fluting on the upper lintel frieze (y ~ 2.02)
+      float frontLintelFace = smoothstep(0.5, 0.9, fdN.z) * smoothstep(1.66, 1.72, fdY) * (1.0 - smoothstep(2.36, 2.42, fdY));
+      float dSunDisk = length(vec2(fdAx, fdY - 2.02));
+      float sunDiskFill = smoothstep(0.17, 0.125, dSunDisk) * frontLintelFace;
+      float sunDiskGroove = exp(-pow((dSunDisk - 0.172) / 0.028, 2.0)) * frontLintelFace;
+      float wingT = clamp((fdAx - 0.18) / 1.66, 0.0, 1.0);
+      float wingMidY = 2.03 + 0.055 * sin(wingT * 3.14159) - 0.03 * wingT;
+      float wingHalfH = mix(0.135, 0.032, pow(wingT, 0.85));
+      float dyWing = (fdY - wingMidY) / max(wingHalfH, 0.01);
+      float wingSpan = smoothstep(0.16, 0.22, fdAx) * (1.0 - smoothstep(1.62, 1.84, fdAx)) * frontLintelFace;
+      float wingFill = wingSpan * (1.0 - smoothstep(0.76, 1.02, abs(dyWing)));
+      float wingGroove = wingSpan * exp(-pow((abs(dyWing) - 1.02) / 0.22, 2.0));
+      float featherFlute = (0.5 + 0.5 * sin(fdAx * 17.0 - (fdY - 2.02) * 11.0)) * (0.65 + 0.35 * sin(dyWing * 6.28318));
+      float cavettoFlute = smoothstep(2.50, 2.55, fdY) * (1.0 - smoothstep(2.74, 2.82, fdY)) * step(fdAx, 3.04) * smoothstep(0.4, 0.9, fdN.z) * (0.5 + 0.5 * sin(fdAx * 18.0));
+      float reliefShadow = clamp(sunDiskGroove * 0.44 + wingGroove * 0.40 + corniceShadowLine * 0.42 + cavettoFlute * 0.14, 0.0, 0.62);
+      float reliefHighlight = clamp(sunDiskFill * 0.30 + wingFill * (0.16 + 0.14 * featherFlute) + (1.0 - cavettoFlute) * smoothstep(2.52, 2.58, fdY) * (1.0 - smoothstep(2.74, 2.80, fdY)) * step(fdAx, 3.04) * smoothstep(0.4, 0.9, fdN.z) * 0.12, 0.0, 0.36);
+      float portalAo = jambRevealAo * centerSeamAo * (1.0 - pilasterSeam * 0.44) * (1.0 - underCornice * 0.64) * (1.0 - underArch * 0.44) * (1.0 - underLintelSoffit * 0.48) * sillAo * (1.0 - reliefShadow);
+      // 3. Firelit warm bevel relief catching the stepped reveal pilasters, architrave lip, torus roll, cavetto bevel & winged-sun carving
       float fireWarmthY = 1.0 - smoothstep(-3.4, 2.2, fdY);
       float sideBevel = smoothstep(0.30, 0.85, abs(fdN.x));
       float underBevel = smoothstep(0.18, 0.72, -fdN.y) * smoothstep(2.35, 2.48, fdY);
       float pilasterFrontEdge = (1.0 - smoothstep(0.0, 0.09, abs(fdAx - 1.44))) * step(fdY, 1.42) * smoothstep(-52.70, -52.66, fdZ);
       float archEdge = (1.0 - smoothstep(0.0, 0.08, abs(fdY - 1.44))) * smoothstep(-52.68, -52.64, fdZ);
       float torusBand = (1.0 - smoothstep(0.0, 0.11, abs(fdY - 2.45))) * smoothstep(-52.68, -52.62, fdZ);
-      float bevelCatch = clamp(sideBevel * (0.55 + 0.45 * fireWarmthY) + underBevel * 0.88 + pilasterFrontEdge * (0.55 + 0.45 * fireWarmthY) + archEdge * 0.65 + torusBand * 0.72, 0.0, 1.0);
+      float bevelCatch = clamp(sideBevel * (0.55 + 0.45 * fireWarmthY) + underBevel * 0.88 + pilasterFrontEdge * (0.55 + 0.45 * fireWarmthY) + archEdge * 0.65 + torusBand * 0.82 + reliefHighlight * 1.15, 0.0, 1.0);
       vec3 fireTint = mix(vec3(1.0), vec3(1.36, 1.04, 0.66), bevelCatch * 0.85);
       // Warm-dark tonal separation on outer pylon piers so the inner reveal pilasters & sun seal read with monumental contrast
       float outerPierTone = 1.0 - smoothstep(1.58, 1.72, fdAx) * step(fdY, 1.40) * 0.22;
-      diffuseColor.rgb *= portalAo * outerPierTone * fireTint;
+      diffuseColor.rgb *= portalAo * outerPierTone * fireTint * (1.0 + reliefHighlight * 0.55);
     `,
       )
       .replace(
@@ -305,11 +322,11 @@ float pillarsWallSootPlume(vec3 wp) {
       float pylonFill = exp(-sealDist * 0.26) * 0.38;
       // Modulate bounce by jamb recess AO & warm firelit bevel catch so the portal frame reads with sculpted depth
       float baseGround = smoothstep(-3.55, -2.95, vFarDoorWorldPos.y);
-      totalEmissiveRadiance *= (sealHalo + pylonFill) * (0.62 + 0.38 * baseGround) * portalAo * (1.0 + bevelCatch * 0.62);
+      totalEmissiveRadiance *= (sealHalo + pylonFill) * (0.62 + 0.38 * baseGround) * portalAo * (1.0 + bevelCatch * 0.62 + reliefHighlight * 0.85);
     `,
       );
   };
-  farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-v3';
+  farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-v4';
 
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'pillars_ceiling_stone',
