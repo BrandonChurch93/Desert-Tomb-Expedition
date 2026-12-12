@@ -145,7 +145,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.02,
   });
   // World-space rising charcoal oil-fire soot plumes on left & right side walls behind the oil troughs (matching S04)
+  // plus subtle dusty atmospheric ambient bounce on the far end wall (z < -52.2) so it reads as shadowed masonry rather than pitch-black void
   sandstoneWallRelief.onBeforeCompile = (shader) => {
+    shader.uniforms.uSunPoolIntensity = sunPoolUniform;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWallWorldPos;')
       .replace(
@@ -156,6 +158,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       .replace(
         '#include <common>',
         `#include <common>
+uniform float uSunPoolIntensity;
 varying vec3 vWallWorldPos;
 float pillarsWallSootPlume(vec3 wp) {
   if (abs(wp.x) < 4.55) return 0.0;
@@ -194,9 +197,19 @@ float pillarsWallSootPlume(vec3 wp) {
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
   roughnessFactor = mix(roughnessFactor, 0.99, wallSoot * 0.92);`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+  float farWallMask = 1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z);
+  if (farWallMask > 0.001 && uSunPoolIntensity > 0.001) {
+    float farX = 1.0 - smoothstep(1.2, 5.2, abs(vWallWorldPos.x)) * 0.48;
+    float farY = 1.0 - smoothstep(-1.0, 5.4, vWallWorldPos.y) * 0.45;
+    totalEmissiveRadiance += diffuseColor.rgb * vec3(0.46, 0.38, 0.28) * farWallMask * farX * farY * uSunPoolIntensity;
+  }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v5';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v8';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
