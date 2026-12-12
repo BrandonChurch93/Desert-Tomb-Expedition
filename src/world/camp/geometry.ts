@@ -2396,22 +2396,27 @@ export function buildMapTableAndPropsGeometry(
   for (const sc of scrollConfigs) {
     const scrollMat = toTableWorld(makeTransform(sc.x, sc.y, sc.z, Math.PI / 2, sc.yaw, 0));
     const isRight = sc.x > 0;
-    // Outer parchment wrap with underside tabletop contact AO & warm lamp glow on the lamp-facing flank
+    // Outer parchment wrap with underside tabletop contact AO & warm sunlit parchment crown
     const outerGeo = new THREE.CylinderGeometry(sc.r, sc.r * 1.04, sc.len, segs, 4, true);
     {
       const op = outerGeo.attributes.position as THREE.BufferAttribute;
+      const ouv = outerGeo.attributes.uv as THREE.BufferAttribute;
       const oCols = new Float32Array(op.count * 3);
       for (let i = 0; i < op.count; i++) {
+        // Sample clean un-inked parchment back region (avoids heavy map border/compass ink on the roll exterior)
+        ouv.setXY(i, 0.14 + ouv.getX(i) * 0.16, 0.14 + ouv.getY(i) * 0.24);
         // After rotateX(PI/2), cylinder local +Z points downward toward the tabletop; local Y runs along roll length
         const cz = op.getZ(i) / (sc.r * 1.04);
         const cx = op.getX(i) / (sc.r * 1.04);
         const endNorm = Math.abs(op.getY(i)) / (sc.len * 0.5);
-        const endWear = smoothstep(0.62, 1.0, endNorm) * 0.22;
-        const underAO = (1.0 - smoothstep(0.20, 1.0, cz) * 0.48) * (1.0 - endWear) * 0.92;
-        const lampSide = isRight ? Math.max(0, -cx) * smoothstep(0.35, -0.35, cz) * 0.32 : 0;
-        oCols[i * 3] = Math.min(1.26, underAO * (1.0 + lampSide * 1.10));
-        oCols[i * 3 + 1] = Math.min(1.12, underAO * (1.0 + lampSide * 0.54));
-        oCols[i * 3 + 2] = Math.min(0.96, underAO * (1.0 - lampSide * 0.35));
+        const endWear = smoothstep(0.62, 1.0, endNorm) * 0.18;
+        const underAO = (1.0 - smoothstep(0.18, 1.0, cz) * 0.50) * (1.0 - endWear) * 0.96;
+        const crownWarm = smoothstep(0.35, -0.85, cz) * (isRight ? 0.10 : 0.22);
+        const lampSide = isRight ? Math.max(0, -cx) * smoothstep(0.35, -0.35, cz) * 0.30 : 0;
+        const warmLift = crownWarm + lampSide;
+        oCols[i * 3] = Math.min(1.26, underAO * (1.04 + warmLift * 1.05));
+        oCols[i * 3 + 1] = Math.min(1.14, underAO * (0.99 + warmLift * 0.58));
+        oCols[i * 3 + 2] = Math.min(0.96, underAO * (0.89 - warmLift * 0.22));
       }
       outerGeo.setAttribute('color', new THREE.BufferAttribute(oCols, 3));
     }
