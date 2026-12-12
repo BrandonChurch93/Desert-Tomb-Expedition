@@ -194,10 +194,56 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   const refinedPropMats: THREE.Material[] = [];
   let canopicJarsRefined = false;
+  let torchStandRefined = false;
   const refineDaisCanopicJars = (): void => {
-    if (canopicJarsRefined || !group.parent) return;
+    if ((canopicJarsRefined && torchStandRefined) || !group.parent) return;
     let root: THREE.Object3D = group;
     while (root.parent) root = root.parent;
+    if (!torchStandRefined) {
+      const holdersGroup = root.getObjectByName('iron-torch-holders');
+      const stand = holdersGroup?.getObjectByName('holder_sarcophagus');
+      if (stand) {
+        torchStandRefined = true;
+        const applyTorchStandRimShader = (mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
+          const cloned = mat.clone();
+          cloned.customProgramCacheKey = () => 'burial.dais.torchStandRim.v2';
+          cloned.onBeforeCompile = (shader) => {
+            shader.uniforms.uBurialVesselFireLit = vesselFireLitUniform;
+            shader.fragmentShader = shader.fragmentShader
+              .replace('#include <common>', '#include <common>\nuniform float uBurialVesselFireLit;')
+              .replace(
+                '#include <lights_fragment_end>',
+                `#include <lights_fragment_end>
+                if ( uBurialVesselFireLit > 0.001 ) {
+                  // Hairline warm rear-trough firelight cylindrical specular rim on the dais standing torch pole (Re-Judge 156 Gap #2 / T86; zero when unlit)
+                  float _tsNdv = clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+                  float _tsF1 = 1.0 - _tsNdv;
+                  float _tsVert = 1.0 - smoothstep( 0.42, 0.82, abs( normal.y ) );
+                  float _tsRim = _tsF1 * _tsF1 * sqrt( _tsF1 ) * ( 0.22 + 0.78 * _tsVert );
+                  float _tsHair = _tsRim * _tsF1 * _tsF1;
+                  reflectedLight.indirectSpecular += ( vec3( 0.56, 0.23, 0.042 ) * _tsHair
+                    + vec3( 0.16, 0.068, 0.015 ) * _tsRim ) * uBurialVesselFireLit;
+                  reflectedLight.indirectDiffuse += vec3( 0.048, 0.019, 0.005 ) * _tsRim * uBurialVesselFireLit;
+                }`,
+              );
+          };
+          refinedPropMats.push(cloned);
+          return cloned;
+        };
+        stand.traverse((node) => {
+          const mesh = node as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          if (Array.isArray(mesh.material)) {
+            mesh.material = mesh.material.map((m) =>
+              m instanceof THREE.MeshStandardMaterial ? applyTorchStandRimShader(m) : m,
+            );
+          } else if (mesh.material instanceof THREE.MeshStandardMaterial) {
+            mesh.material = applyTorchStandRimShader(mesh.material);
+          }
+        });
+      }
+    }
+    if (canopicJarsRefined) return;
     const propsGroup = root.getObjectByName('world_props_dressing');
     if (!propsGroup) return;
     const fl = propsGroup.getObjectByName('burial_dais_fl_canopic_jar');
@@ -409,7 +455,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               if ((o as THREE.Mesh).isMesh) {
                 const prev = o.onBeforeRender;
                 o.onBeforeRender = (renderer, scene, camera, geometry, material, renderGroup) => {
-                  if (!canopicJarsRefined) refineDaisCanopicJars();
+                  if (!canopicJarsRefined || !torchStandRefined) refineDaisCanopicJars();
                   prev.call(o, renderer, scene, camera, geometry, material, renderGroup);
                 };
               }
