@@ -145,7 +145,7 @@ export function createBridgeMaterials(
     envMap,
     envMapIntensity: 0,
   });
-  // Foreground entry brink slabs: same pale cracked limestone albedo/roughness without per-pixel bump/noise cost
+  // Foreground entry brink & far coping slabs: pale cracked limestone with warm brazier edge bounce & arris wear on the far chasm lip
   const entryBrink = new THREE.MeshStandardMaterial({
     name: 'bridge_entry_brink_mat',
     map: atlas.deckPaving.map,
@@ -156,6 +156,33 @@ export function createBridgeMaterials(
     envMap,
     envMapIntensity: 0,
   });
+  entryBrink.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBrinkWorldPos;\nvarying vec3 vBrinkWorldNormal;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvBrinkWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvBrinkWorldNormal = normalize(mat3(modelMatrix) * objectNormal);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBrinkWorldPos;\nvarying vec3 vBrinkWorldNormal;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        // Warm brazier bounce & worn limestone edge catchlight along the vertical front face of the far coping / pedestal blocks
+        if (vBrinkWorldPos.z < -63.0) {
+          float frontFace = smoothstep(0.28, 0.78, vBrinkWorldNormal.z);
+          if (frontFace > 0.001) {
+            float upperArris = smoothstep(-3.61, -3.485, vBrinkWorldPos.y);
+            float underBrazier = 0.55 + 0.45 * smoothstep(0.65, 2.05, abs(vBrinkWorldPos.x));
+            float chipMod = 0.78 + 0.22 * sin(vBrinkWorldPos.x * 13.7 + vBrinkWorldPos.y * 21.3);
+            vec3 lipBounce = mix(vec3(0.055, 0.032, 0.014), vec3(0.145, 0.092, 0.044), upperArris);
+            totalEmissiveRadiance += (diffuseColor.rgb * 0.75 + vec3(0.12, 0.09, 0.05)) * lipBounce * frontFace * underBrazier * chipMod;
+          }
+        }
+        `,
+      );
+  };
+  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v1';
   // World-space chipped broken-stone shoulder edges, dusty limestone grit & spalled chasm lip (zero extra draw calls)
   bridgeDeck.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
