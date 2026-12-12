@@ -14,7 +14,7 @@ export interface KeyroomMaterials {
   readonly sandstonePedestal: THREE.MeshStandardMaterial;
   readonly recessStone: THREE.MeshStandardMaterial;
   readonly fixedCeiling: THREE.MeshStandardMaterial;
-  readonly ceilingCavity: THREE.MeshStandardMaterial;
+  readonly ceilingCavity: THREE.MeshLambertMaterial;
   readonly dropDoor: THREE.MeshStandardMaterial;
   readonly verdigrisBronze: THREE.MeshStandardMaterial;
   readonly spikeBronze: THREE.MeshStandardMaterial;
@@ -22,9 +22,9 @@ export interface KeyroomMaterials {
   readonly forgedIron: THREE.MeshStandardMaterial;
   readonly blackGrease: THREE.MeshStandardMaterial;
   readonly torchWood: THREE.MeshStandardMaterial;
-  readonly rubbleAndSand: THREE.MeshStandardMaterial;
-  readonly sandMound: THREE.MeshStandardMaterial;
-  readonly cobweb: THREE.MeshStandardMaterial;
+  readonly rubbleAndSand: THREE.MeshLambertMaterial;
+  readonly sandMound: THREE.MeshLambertMaterial;
+  readonly cobweb: THREE.MeshLambertMaterial;
   readonly dustSheet: THREE.MeshBasicMaterial;
   readonly sandCurtain: THREE.MeshLambertMaterial;
   readonly exitHaze: THREE.MeshBasicMaterial;
@@ -101,11 +101,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     metalness: 0.02,
   });
 
-  const ceilingCavity = new THREE.MeshStandardMaterial({
+  const ceilingCavity = new THREE.MeshLambertMaterial({
     name: 'keyroom_ceiling_cavity',
     color: 0x1b1510,
-    roughness: 0.99,
-    metalness: 0.0,
   });
 
   const dropDoor = new THREE.MeshStandardMaterial({
@@ -190,31 +188,25 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     metalness: 0.02,
   });
 
-  const rubbleAndSand = new THREE.MeshStandardMaterial({
+  const rubbleAndSand = new THREE.MeshLambertMaterial({
     name: 'keyroom_rubble_and_sand',
     color: 0x6f5b44,
-    roughness: 0.96,
-    metalness: 0.0,
   });
 
   // Fine sifted pale desert limestone sand mound beneath the right falling sand curtain
-  const sandMound = new THREE.MeshStandardMaterial({
+  const sandMound = new THREE.MeshLambertMaterial({
     name: 'keyroom_sand_mound',
     color: 0xe6ddd0,
     map: atlas.sandMoundMap,
-    roughness: 0.98,
-    metalness: 0.0,
     transparent: true,
     depthWrite: false,
   });
 
   // Threads only, fading out before the sheet's edge (shared/softWebs.ts): no see-through rectangle
   const cobweb = threadCobwebMaterial(
-    new THREE.MeshStandardMaterial({
+    new THREE.MeshLambertMaterial({
       name: 'keyroom_cobweb',
       color: 0x9e8f77,
-      roughness: 0.96,
-      metalness: 0.0,
       transparent: true,
       opacity: 0.14,
       side: THREE.DoubleSide,

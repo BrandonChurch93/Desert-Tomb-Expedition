@@ -1104,12 +1104,7 @@ export function buildKeyroomGeometry(
     );
   }
   // (Corner counterweight guide rods removed: they read as stray black vertical poles in the corner.)
-  registerMesh(
-    'keyroom_chains_iron',
-    mergeGeometryParts(chainParts),
-    materials.forgedIron,
-    { solidName: 'Iron chains and ceiling pulleys', kind: 'prop' },
-  );
+  // Static wall torch iron brackets are appended to chainParts below so all static forged iron renders in one draw call.
 
   // Movable iron counterweights (rise inversely as the spiked ceiling descends)
   const cwParts: GeometryPart[] = [];
@@ -1455,11 +1450,12 @@ export function buildKeyroomGeometry(
     { solidName: 'Wall torch soot plumes', kind: 'wall' },
   );
 
+  chainParts.push(...bracketParts);
   registerMesh(
-    'keyroom_torch_brackets_iron',
-    mergeGeometryParts(bracketParts),
+    'keyroom_chains_iron',
+    mergeGeometryParts(chainParts),
     materials.forgedIron,
-    { solidName: 'Wall torch iron brackets', kind: 'prop' },
+    { solidName: 'Iron chains, ceiling pulleys, and wall torch brackets', kind: 'prop' },
   );
   registerMesh(
     'keyroom_torch_shafts_wood',
@@ -1580,26 +1576,26 @@ export function buildKeyroomGeometry(
     const sandDriftParts: GeometryPart[] = [
       // Right-corner sifted sand mound grounding the right falling sand curtain
       {
-        geometry: buildSandDriftGeo(0.56, 0.48, 0.072, 0.6, -0.9, 8, 24),
+        geometry: buildSandDriftGeo(0.56, 0.48, 0.072, 0.6, -0.9, 4, 14),
         matrix: makeTransform(0.95, floorY, -69.58, 0, -0.26, 0),
       },
       // Back-left corner & left-wall base dust line under the gear recess
       {
-        geometry: buildSandDriftGeo(0.46, 0.42, 0.052, 1.4, 0.7, 6, 18),
+        geometry: buildSandDriftGeo(0.46, 0.42, 0.052, 1.4, 0.7, 4, 12),
         matrix: makeTransform(-2.26, floorY, -69.66, 0, 0.34, 0),
       },
       {
-        geometry: buildSandDriftGeo(0.26, 0.96, 0.036, 2.1, -1.3, 5, 16),
+        geometry: buildSandDriftGeo(0.26, 0.96, 0.036, 2.1, -1.3, 3, 10),
         matrix: makeTransform(-2.42, floorY, -68.75, 0, 0.04, 0),
       },
       // Far-wall base dust drift to the left of the exit doorway
       {
-        geometry: buildSandDriftGeo(0.68, 0.25, 0.034, -0.8, 1.9, 5, 16),
+        geometry: buildSandDriftGeo(0.68, 0.25, 0.034, -0.8, 1.9, 3, 10),
         matrix: makeTransform(-1.46, floorY, -69.80, 0, -0.05, 0),
       },
       // Right-wall base dust drift extending forward from the right corner mound
       {
-        geometry: buildSandDriftGeo(0.24, 0.88, 0.032, 0.9, -2.2, 5, 16),
+        geometry: buildSandDriftGeo(0.24, 0.88, 0.032, 0.9, -2.2, 3, 10),
         matrix: makeTransform(1.24, floorY, -68.58, 0, -0.04, 0),
       },
     ];
