@@ -307,7 +307,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           .replace('#include <common>', '#include <common>\nvarying vec3 vTHeroPool;')
           .replace(
             '#include <opaque_fragment>',
-            `outgoingLight = outgoingLight * (vTHeroPool.x * vec3(1.18, 1.05, 0.87)) + diffuseColor.rgb * (vTHeroPool.y * vec3(0.135, 0.098, 0.058) + vTHeroPool.z * vec3(0.56, 0.35, 0.115)) + vTHeroPool.z * vec3(0.082, 0.049, 0.015);
+            `outgoingLight = outgoingLight * (vTHeroPool.x * vec3(1.00, 0.98, 0.94)) + diffuseColor.rgb * (vTHeroPool.y * vec3(0.105, 0.098, 0.088) + vTHeroPool.z * vec3(0.56, 0.35, 0.115)) + vTHeroPool.z * vec3(0.082, 0.049, 0.015);
             #include <opaque_fragment>`,
           );
         return;
@@ -627,7 +627,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v57-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v57-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
