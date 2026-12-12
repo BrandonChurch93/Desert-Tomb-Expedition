@@ -452,7 +452,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 + vec3( 0.052, 0.034, 0.016 ) * _gMica * _bFresnel ) * _lipEdge * _lipSouth * _lipLit;
             }
             if ( vBurialWorldPos.z < -110.45 && vBurialWorldPos.y > -2.78 && vBurialWorldPos.y < -2.23 && abs( vBurialWorldPos.x ) < 0.72 && ( vBurialWorldNormal.y > 0.65 || abs( vBurialWorldPos.x ) < 0.63 || vBurialWorldPos.z > -111.58 ) ) {
-              // Faint warm gold bounce from the burial mask cheek onto the adjacent carved granite inner cavity wall (S11 mask close-up; zero when unlit)
+              // Faint warm gold bounce from the burial mask cheek + whisper of fine carved chisel grain in the grazing highlight along the inner dark granite trough rim (Re-Judge 170 Gap #3 / T107; zero when unlit)
               vec3 _mVec = vec3( -0.08, -2.44, -111.18 ) - vBurialWorldPos;
               float _mDist2 = dot( _mVec, _mVec );
               float _mFall = clamp( 1.0 - _mDist2 * 1.15, 0.0, 1.0 );
@@ -460,7 +460,14 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _mFace = clamp( dot( vBurialWorldNormal, normalize( _mVec ) ) * 0.85 + 0.35, 0.15, 1.0 );
               float _mTex = 0.58 + 2.6 * dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
               float _mLit = clamp( dot( reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, vec3( 1.0 ) ) * 12.0, 0.0, 1.0 );
+              vec2 _chP = vBurialWorldNormal.y > 0.5 ? vBurialWorldPos.xz : vec2( vBurialWorldPos.x + vBurialWorldPos.z, vBurialWorldPos.y );
+              float _chStroke = abs( fract( ( _chP.x * 0.86 + _chP.y * 0.51 ) * 124.0 ) * 2.0 - 1.0 );
+              float _chBreak = _bVNoise( _chP * 26.0 );
+              float _chRidge = smoothstep( 0.42, 0.94, _chStroke ) * ( 0.35 + 0.65 * _chBreak );
+              float _chRim = smoothstep( -2.62, -2.25, vBurialWorldPos.y ) * step( -111.72, vBurialWorldPos.z );
+              float _chDark = smoothstep( 0.28, 0.10, dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) ) * smoothstep( 0.14, 0.05, reflectedLight.directDiffuse.r );
               reflectedLight.indirectDiffuse += vec3( 0.072, 0.048, 0.016 ) * _mFall * _mFace * _mTex * _mLit;
+              reflectedLight.indirectSpecular += vec3( 0.056, 0.040, 0.024 ) * _chRidge * _chRim * _chDark * ( 0.30 + 0.70 * _bFresnel ) * _mLit;
             }`,
           );
         }
