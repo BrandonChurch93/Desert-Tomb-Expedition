@@ -2452,23 +2452,39 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
       const sunBoost = Math.exp(-((cz + 7.4) ** 2) / 18.0);
       const entryBoost = Math.exp(-((cz + 2.2) ** 2) / 10.0) * 0.24;
       const brazierGlow = side > 0 ? Math.exp(-((cz + 3.6) ** 2) / 3.4) * 0.30 : Math.exp(-((cz + 3.6) ** 2) / 5.5) * 0.08;
-      const depthDim = Math.max(0.30, 0.82 - tz * 0.44);
-      const litR = Math.min(1.42, (0.78 + 0.32 * sunBoost + entryBoost + brazierGlow * 1.1) * depthDim * tintScale);
-      const litG = Math.min(1.36, (0.74 + 0.28 * sunBoost + entryBoost * 0.88 + brazierGlow * 0.72) * depthDim * tintScale);
-      const litB = Math.min(1.28, (0.68 + 0.22 * sunBoost + entryBoost * 0.70 + brazierGlow * 0.32) * depthDim * tintScale);
+      const depthDim = Math.max(0.28, 0.78 - tz * 0.42);
+      // Warm dust-coated weathered ochre-sandstone tint (eliminates pale white-grey square tile highlights on sand)
+      const warmScale = tintScale * 0.68;
+      const litR = Math.min(0.96, (0.76 + 0.30 * sunBoost + entryBoost + brazierGlow * 1.1) * depthDim * warmScale);
+      const litG = Math.min(0.78, (0.62 + 0.24 * sunBoost + entryBoost * 0.85 + brazierGlow * 0.70) * depthDim * warmScale);
+      const litB = Math.min(0.54, (0.42 + 0.16 * sunBoost + entryBoost * 0.62 + brazierGlow * 0.28) * depthDim * warmScale);
 
       const hCrest = crestFn(side, cz);
       const slopeFrac = Math.max(0.45, 1.0 - xOff * 2.1);
       const cx = side * (2.25 - xOff);
-      const cy = 0.125 * cz + hCrest * slopeFrac + 0.005;
+      const cy = 0.125 * cz + hCrest * slopeFrac - 0.001;
 
       const box = new THREE.BoxGeometry(w, h, d);
+      // Irregularly taper & skew the shard silhouette so fragments read as fractured plaster/sandstone, not rectangles
+      const pAttr = box.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < pAttr.count; i++) {
+        let px = pAttr.getX(i);
+        let py = pAttr.getY(i);
+        let pz = pAttr.getZ(i);
+        const topBias = py > 0 ? 0.76 : 1.08;
+        const cornerSkew = px * pz > 0 ? 0.82 : 1.06;
+        px *= topBias * cornerSkew;
+        pz *= topBias * (px > 0 ? 0.90 : 1.05);
+        if (py > 0 && px > 0) py *= 0.68;
+        pAttr.setXYZ(i, px, py, pz);
+      }
+      box.computeVertexNormals();
       const uvAttr = box.attributes.uv as THREE.BufferAttribute;
       for (let i = 0; i < uvAttr.count; i++) {
         uvAttr.setXY(i, 0.32 + uvAttr.getX(i) * 0.36, 0.32 + uvAttr.getY(i) * 0.36);
       }
       box.rotateY(yaw);
-      box.rotateZ(side * 0.24);
+      box.rotateZ(side * (0.28 + 0.08 * Math.sin(yaw * 3.0)));
       box.rotateX(RAMP_TILT_X_RAD);
       box.translate(cx, cy, cz);
 
@@ -2476,7 +2492,7 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
       const cols = new Float32Array(nAttr.count * 3);
       for (let i = 0; i < nAttr.count; i++) {
         const ny = nAttr.getY(i);
-        const shade = ny > 0.3 ? 1.04 : ny < -0.3 ? 0.38 : 0.72;
+        const shade = ny > 0.3 ? 0.96 : ny < -0.3 ? 0.30 : 0.62;
         cols[i * 3] = litR * shade;
         cols[i * 3 + 1] = litG * shade;
         cols[i * 3 + 2] = litB * shade;
