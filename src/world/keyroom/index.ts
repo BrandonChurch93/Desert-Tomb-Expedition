@@ -610,25 +610,25 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         const dFrontPed = Math.hypot(vx - -0.42, vz - -67.15);
                         const pedApron = Math.exp(-(dFrontPed * dFrontPed) / (0.78 * 0.78));
                         const wear = Math.min(1, pathBand * 0.92 + pedApron * 0.55) * (1 - pedFloorContact * 0.72) * (1 - floorWallContact * 0.65);
-                        // Subtle contrast: gently lift the worn pale-dust walking track and slightly deepen untrodden outer flagstones
-                        shade *= (0.88 + wear * 0.52);
-                        rTint = 0.98 + wear * 0.06;
-                        gTint = 0.97 + wear * 0.11;
-                        bTint = 0.95 + wear * 0.20;
-                        // Worn heel-track darkening & dusty edge contrast across the reverse entry doorway threshold (z near -66)
-                        if (vz > -67.30) {
-                          const zEntry = Math.max(0, Math.min(1, (vz - -67.30) / 1.30));
+                        // Subtle contrast: gently lift the worn warm-sand walking track and slightly deepen untrodden outer flagstones
+                        shade *= (0.88 + wear * 0.44);
+                        rTint = 1.03 + wear * 0.09;
+                        gTint = 0.95 + wear * 0.05;
+                        bTint = 0.82 + wear * 0.02;
+                        // Warm torchlit sandstone grounding & heel-track patina across the reverse entry doorway threshold (z near -66)
+                        if (vz > -67.60) {
+                          const zEntry = Math.max(0, Math.min(1, (vz - -67.60) / 1.60));
                           const dxEntry = vx - KEYROOM_DOORS.entry.x;
-                          const heelCenter = Math.exp(-(dxEntry * dxEntry) / (0.44 * 0.44));
+                          const heelCenter = Math.exp(-(dxEntry * dxEntry) / (0.48 * 0.48));
                           const scuffL = Math.exp(-Math.pow((dxEntry + 0.17) / 0.14, 2));
                           const scuffR = Math.exp(-Math.pow((dxEntry - 0.17) / 0.14, 2));
-                          const apronTone = 0.32 * zEntry; // calm the pale uniform entry apron so the threshold bridges into the Bridge
+                          const apronTone = 0.38 * zEntry; // calm the pale entry apron so the threshold harmonizes with the warm torchlit chamber
                           const heelWear = zEntry * Math.min(1, heelCenter * 0.78 + (scuffL + scuffR) * 0.42);
                           const grit = 0.06 * Math.sin(vx * 9.5 + vz * 11.2) * zEntry;
-                          shade *= 1.0 - apronTone - 0.36 * heelWear + grit;
-                          rTint *= 1.0 - 0.05 * heelWear - 0.02 * apronTone;
-                          gTint *= 1.0 - 0.10 * heelWear - 0.08 * apronTone;
-                          bTint *= 1.0 - 0.20 * heelWear - 0.18 * apronTone;
+                          shade *= 1.0 - apronTone - 0.32 * heelWear + grit;
+                          rTint *= 1.0 + 0.12 * apronTone - 0.04 * heelWear;
+                          gTint *= 1.0 - 0.04 * apronTone - 0.10 * heelWear;
+                          bTint *= 1.0 - 0.28 * apronTone - 0.22 * heelWear;
                         }
                       }
 
