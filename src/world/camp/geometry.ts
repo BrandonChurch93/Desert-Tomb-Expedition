@@ -1692,35 +1692,36 @@ export function buildExpeditionTentGeometry(
     const spineZ = spineMask * 0.015;
     bp.setXYZ(i, sx, sy, bp.getZ(i) + scoopZ + spineZ);
 
-    // Sunlit weathered brushed-steel spade with forged spine highlight, dried sand-dust streaks & bright scoured bevel
-    const lowerBand = smoothstep(0.10, -0.06, by);
+    // Sunlit weathered forged-iron expedition spade with caked desert-ochre digging dust, dark socket patina & scoured bevel
+    const lowerBand = smoothstep(0.11, -0.08, by);
     const streakWave = Math.sin(bx * 54.0 + by * 11.0) * 0.6 + Math.cos(bx * 27.0 - by * 16.0) * 0.4;
-    const clayMask = Math.min(1, lowerBand * smoothstep(-0.20, 0.60, streakWave) * 0.52);
-    const mudMask = Math.min(1, smoothstep(0.06, -0.04, by) * smoothstep(0.15, -0.55, streakWave) * 0.48);
-    const edgeWear = smoothstep(-0.095, -0.145, by);
-    // Socket collar AO darkening near top center + bright spine ridge catchlight
-    const collarAo = 1.0 - Math.exp(-absX * absX * 6.0) * smoothstep(0.06, 0.15, by) * 0.28;
-    const spineLift = 1.0 + spineMask * 0.22;
-    const baseR = 1.44;
-    const baseG = 1.47;
-    const baseB = 1.54;
-    const clayR = 1.88;
-    const clayG = 1.65;
-    const clayB = 1.26;
-    const mudR = 0.84;
-    const mudG = 0.76;
-    const mudB = 0.64;
-    const wearR = 2.24;
-    const wearG = 2.24;
-    const wearB = 2.28;
+    const clayMask = Math.min(1, lowerBand * (0.42 + smoothstep(-0.35, 0.55, streakWave) * 0.46));
+    const mudMask = Math.min(1, smoothstep(0.08, -0.03, by) * smoothstep(0.18, -0.58, streakWave) * 0.45);
+    const edgeWear = smoothstep(-0.115, -0.152, by);
+    // Socket collar AO & oxidized rust-umber patina near top center + crisp forged spine catchlight
+    const collarMask = Math.exp(-absX * absX * 5.2) * smoothstep(0.04, 0.15, by);
+    const collarAo = 1.0 - collarMask * 0.34;
+    const spineLift = 1.0 + spineMask * 0.24;
+    const baseR = 1.32;
+    const baseG = 1.24;
+    const baseB = 1.12;
+    const clayR = 2.04;
+    const clayG = 1.56;
+    const clayB = 0.96;
+    const mudR = 0.82;
+    const mudG = 0.66;
+    const mudB = 0.48;
+    const wearR = 1.98;
+    const wearG = 1.88;
+    const wearB = 1.72;
     let cr = baseR * (1 - mudMask) + mudR * mudMask;
     let cg = baseG * (1 - mudMask) + mudG * mudMask;
     let cb = baseB * (1 - mudMask) + mudB * mudMask;
     cr = cr * (1 - clayMask) + clayR * clayMask;
     cg = cg * (1 - clayMask) + clayG * clayMask;
     cb = cb * (1 - clayMask) + clayB * clayMask;
-    cr = (cr * (1 - edgeWear) + wearR * edgeWear) * collarAo * spineLift;
-    cg = (cg * (1 - edgeWear) + wearG * edgeWear) * collarAo * spineLift;
+    cr = (cr * (1 - edgeWear) + wearR * edgeWear) * collarAo * spineLift + collarMask * 0.12;
+    cg = (cg * (1 - edgeWear) + wearG * edgeWear) * collarAo * spineLift + collarMask * 0.04;
     cb = (cb * (1 - edgeWear) + wearB * edgeWear) * collarAo * spineLift;
     bColors[i * 3] = cr;
     bColors[i * 3 + 1] = cg;
