@@ -1118,28 +1118,6 @@ export function buildKeyroomGeometry(
   // 8. Carved Stone Gear-Recess Sill Ledge & Flush Dark Grease Spill (S07)
   // ---------------------------------------------------------------------------
   const sillStoneParts: GeometryPart[] = [
-    // Solid rough-hewn sandstone sill slab closing the bottom of the gear recess
-    {
-      geometry: buildChiseledBlockGeo(0.68, 0.16, 1.26, 2, 2, 5, 31.1, 0.012, true),
-      matrix: makeTransform(-2.72, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.0),
-    },
-    // Hand-hewn rough-chiseled sandstone sill lip, jamb blocks & lintel (S07 rough masonry, no smooth bevelled frame)
-    {
-      geometry: buildChiseledBlockGeo(0.14, 0.16, 1.32, 2, 3, 6, 32.4, 0.015, false),
-      matrix: makeTransform(-2.49, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.0),
-    },
-    {
-      geometry: buildChiseledBlockGeo(0.10, 1.36, 0.13, 2, 6, 2, 33.7, 0.014, false),
-      matrix: makeTransform(-2.51, -2.06, -68.39),
-    },
-    {
-      geometry: buildChiseledBlockGeo(0.11, 1.36, 0.15, 2, 6, 2, 34.9, 0.014, false),
-      matrix: makeTransform(-2.50, -2.06, -69.59),
-    },
-    {
-      geometry: buildChiseledBlockGeo(0.12, 0.16, 1.32, 2, 3, 6, 35.6, 0.015, false),
-      matrix: makeTransform(-2.50, -1.31, -69.0),
-    },
     // Recessed dark stone threshold sill and deep inner reveal pocket on Key Room's side of the far exit doorway
     // (z in [-70.11, -69.98], strictly inside Key Room's recess so Gallery side z < -70.15 is untouched)
     {
@@ -1158,19 +1136,80 @@ export function buildKeyroomGeometry(
       geometry: new THREE.BoxGeometry(1.04, 0.03, 0.11),
       matrix: makeTransform(KEYROOM_DOORS.exit.x, -1.495, -70.045),
     },
+    // Solid rough-hewn sandstone sill slab closing the bottom of the gear recess
+    {
+      geometry: buildChiseledBlockGeo(0.68, 0.16, 1.26, 2, 2, 5, 31.1, 0.012, true),
+      matrix: makeTransform(-2.72, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.0),
+    },
+    // 5-block stacked hand-hewn sandstone ashlar sill lip with real physical mortar reveals (S07)
+    {
+      geometry: buildChiseledBlockGeo(0.15, 0.165, 0.43, 2, 3, 3, 32.1, 0.014, false),
+      matrix: makeTransform(-2.485, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.44),
+    },
+    {
+      geometry: buildChiseledBlockGeo(0.155, 0.16, 0.43, 2, 3, 3, 32.5, 0.014, false),
+      matrix: makeTransform(-2.482, KEYROOM_GEAR_RECESS.sillY - 0.082, -69.0),
+    },
+    {
+      geometry: buildChiseledBlockGeo(0.148, 0.165, 0.43, 2, 3, 3, 32.9, 0.014, false),
+      matrix: makeTransform(-2.486, KEYROOM_GEAR_RECESS.sillY - 0.08, -68.56),
+    },
+    // Near (front) jamb: 3 stacked ashlar blocks with slight alternating proudness & real course gaps
+    {
+      geometry: buildChiseledBlockGeo(0.115, 0.44, 0.145, 2, 3, 2, 33.2, 0.013, false),
+      matrix: makeTransform(-2.502, -2.47, -68.39),
+    },
+    {
+      geometry: buildChiseledBlockGeo(0.105, 0.43, 0.138, 2, 3, 2, 33.7, 0.013, false),
+      matrix: makeTransform(-2.508, -2.025, -68.395),
+    },
+    {
+      geometry: buildChiseledBlockGeo(0.118, 0.43, 0.148, 2, 3, 2, 34.1, 0.013, false),
+      matrix: makeTransform(-2.500, -1.585, -68.39),
+    },
+    // Far (back) jamb: 3 stacked ashlar blocks with alternating depth & course gaps
+    {
+      geometry: buildChiseledBlockGeo(0.118, 0.44, 0.155, 2, 3, 2, 34.4, 0.013, false),
+      matrix: makeTransform(-2.498, -2.47, -69.59),
+    },
+    {
+      geometry: buildChiseledBlockGeo(0.108, 0.43, 0.148, 2, 3, 2, 34.9, 0.013, false),
+      matrix: makeTransform(-2.505, -2.025, -69.595),
+    },
+    {
+      geometry: buildChiseledBlockGeo(0.120, 0.43, 0.158, 2, 3, 2, 35.2, 0.013, false),
+      matrix: makeTransform(-2.496, -1.585, -69.59),
+    },
+    // 3-stone projecting lintel across recess top with a slightly proud center keystone block
+    {
+      geometry: buildChiseledBlockGeo(0.132, 0.175, 0.43, 2, 3, 3, 35.6, 0.014, false),
+      matrix: makeTransform(-2.494, -1.295, -69.44),
+    },
+    {
+      geometry: buildChiseledBlockGeo(0.148, 0.190, 0.42, 2, 3, 3, 36.1, 0.015, false),
+      matrix: makeTransform(-2.486, -1.290, -69.0),
+    },
+    {
+      geometry: buildChiseledBlockGeo(0.130, 0.175, 0.43, 2, 3, 3, 36.6, 0.014, false),
+      matrix: makeTransform(-2.495, -1.295, -68.56),
+    },
   ];
   const recessStoneGeo = mergeGeometryParts(sillStoneParts);
-  // Bake stone-block course joints, inner-alcove shadow, and weathered corner grime into COLOR_0
+  // Apply uniform world-space box-projected UVs on the gear-recess ashlar blocks (leaving doorway pocket UVs untouched)
+  // and bake stone-block course joints, inner-alcove shadow, and weathered corner grime into COLOR_0
   {
     const pos = recessStoneGeo.attributes.position as THREE.BufferAttribute;
     const norm = recessStoneGeo.attributes.normal as THREE.BufferAttribute;
+    const uv = recessStoneGeo.attributes.uv as THREE.BufferAttribute;
     const colors = new Float32Array(pos.count * 3);
+    const uvScale = 0.85;
     for (let i = 0; i < pos.count; i++) {
       const vx = pos.getX(i);
       const vy = pos.getY(i);
       const vz = pos.getZ(i);
       const nx = norm.getX(i);
       const ny = norm.getY(i);
+      const nz = norm.getZ(i);
 
       if (vz < -69.92) {
         // Deeply shadowed recessed stone threshold and inner pocket behind the far exit doorframe
@@ -1183,28 +1222,43 @@ export function buildKeyroomGeometry(
         continue;
       }
 
-      // Stone block joints along vertical jambs and horizontal lintel/sill
-      const isJamb = vy > -2.66 && vy < -1.42;
+      // World-space box-projected UVs so ashlar sandstone grain stays crisp on jambs, sill, and lintel
+      const ax = Math.abs(nx);
+      const ay = Math.abs(ny);
+      const az = Math.abs(nz);
+      if (ax >= ay && ax >= az) {
+        uv.setXY(i, (vz + 69.0) * uvScale, (vy + 2.0) * uvScale);
+      } else if (ay >= ax && ay >= az) {
+        uv.setXY(i, (vz + 69.0) * uvScale, (vx + 2.5) * uvScale);
+      } else {
+        uv.setXY(i, (vx + 2.5) * uvScale, (vy + 2.0) * uvScale);
+      }
+
+      // Stone block mortar seams along stacked jamb courses and 3-block lintel/sill joints
+      const isJamb = vy > -2.66 && vy < -1.39;
       const jointY = isJamb
-        ? Math.min(Math.abs(vy - -2.26), Math.abs(vy - -1.84))
+        ? Math.min(Math.abs(vy - -2.245), Math.abs(vy - -1.805))
         : 1.0;
       const jointZ = !isJamb
-        ? Math.min(Math.abs(vz - -69.28), Math.abs(vz - -68.72))
+        ? Math.min(Math.abs(vz - -69.22), Math.abs(vz - -68.78))
         : 1.0;
       const jointDip =
-        Math.exp(-(jointY * jointY) / (0.022 * 0.022)) * 0.34
-        + Math.exp(-(jointZ * jointZ) / (0.026 * 0.026)) * 0.32;
+        Math.exp(-(jointY * jointY) / (0.024 * 0.024)) * 0.36
+        + Math.exp(-(jointZ * jointZ) / (0.028 * 0.028)) * 0.34;
 
       // Darken recessed interior faces, underside of lintel/sill, and wall-contact seam
-      const inwardDark = Math.max(0, (-2.46 - vx) / 0.35) * 0.28;
-      const underDark = Math.max(0, -ny) * 0.22;
-      const faceVariation = 0.88 + 0.14 * Math.sin(vy * 5.7 + vz * 4.3 + nx * 2.1);
+      const inwardDark = Math.max(0, (-2.46 - vx) / 0.35) * 0.30;
+      const underDark = Math.max(0, -ny) * 0.24;
+      const topDustLift = Math.max(0, ny) * 0.08;
+      // Subtle per-block sandstone tone variation across courses
+      const blockTone = 0.86 + 0.14 * Math.sin(Math.floor((vy + 2.7) * 2.2) * 2.7 + Math.floor((vz + 69.7) * 2.1) * 3.1 + nx * 1.4);
 
-      const shade = Math.max(0.38, (faceVariation - jointDip - inwardDark - underDark));
-      colors[i * 3] = shade * 1.02;
+      const shade = Math.max(0.36, Math.min(1.06, blockTone + topDustLift - jointDip - inwardDark - underDark));
+      colors[i * 3] = shade * 1.03;
       colors[i * 3 + 1] = shade * 0.94;
-      colors[i * 3 + 2] = shade * 0.84;
+      colors[i * 3 + 2] = shade * 0.83;
     }
+    uv.needsUpdate = true;
     recessStoneGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   }
   registerMesh(
