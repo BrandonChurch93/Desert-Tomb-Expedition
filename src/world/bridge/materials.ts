@@ -624,13 +624,52 @@ float bDeckNoise(vec2 p) {
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
-    bumpScale: 0.035,
-    color: 0x463826,
-    roughness: 0.42,
-    metalness: 0.82,
+    bumpScale: 0.038,
+    color: 0x5c3e22,
+    roughness: 0.44,
+    metalness: 0.84,
     envMap,
     envMapIntensity: 0,
   });
+  fireBowlBronze.onBeforeCompile = (shader): void => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBowlWorldPos;\nvarying vec3 vBowlWorldNormal;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvBowlWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvBowlWorldNormal = normalize(mat3(modelMatrix) * objectNormal);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBowlWorldPos;\nvarying vec3 vBowlWorldNormal;')
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        // Rich dark hammered antique bronze patina with soot darkening on lower belly & lion-paw foot contact AO (S06)
+        float bowlHammer = 0.90 + 0.10 * sin(vBowlWorldPos.x * 38.0 + vBowlWorldPos.z * 34.0) * cos(vBowlWorldPos.y * 44.0);
+        float footAO = smoothstep(-3.50, -3.41, vBowlWorldPos.y);
+        float bellyShade = mix(0.62, 1.05, smoothstep(-3.26, -2.92, vBowlWorldPos.y));
+        diffuseColor.rgb *= bowlHammer * bellyShade * mix(0.55, 1.0, footAO);
+        `,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        // Warm golden-amber firelight rim highlight around the rolled bronze lip (y ~ -2.96..-2.86)
+        // plus subtle warm hammered-bronze firelight wrap along the flared bowl belly and tripod stand (S06)
+        vec3 bowlN = normalize(vBowlWorldNormal);
+        float upFace = smoothstep(-0.30, 0.65, bowlN.y);
+        float camSide = smoothstep(-0.35, 0.70, bowlN.z);
+        float rimBand = smoothstep(-2.98, -2.90, vBowlWorldPos.y);
+        float bellyBand = smoothstep(-3.26, -3.02, vBowlWorldPos.y) * (1.0 - smoothstep(-2.95, -2.88, vBowlWorldPos.y));
+        float standBand = (1.0 - smoothstep(-3.28, -3.18, vBowlWorldPos.y)) * smoothstep(-3.50, -3.40, vBowlWorldPos.y);
+        float patinaGrain = 0.84 + 0.16 * sin(vBowlWorldPos.x * 29.0 - vBowlWorldPos.z * 23.0 + vBowlWorldPos.y * 31.0);
+        vec3 rimGlow = vec3(0.24, 0.105, 0.018) * rimBand * (0.48 + 0.52 * upFace) * patinaGrain;
+        vec3 bellyGlow = vec3(0.085, 0.036, 0.008) * bellyBand * (0.42 + 0.58 * camSide) * patinaGrain;
+        vec3 standGlow = vec3(0.048, 0.021, 0.005) * standBand * (0.48 + 0.52 * camSide);
+        totalEmissiveRadiance += rimGlow + bellyGlow + standGlow;
+        `,
+      );
+  };
+  fireBowlBronze.customProgramCacheKey = (): string => 'bridge_fire_bowl_bronze_v2';
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'bridge_forged_iron',
@@ -951,7 +990,7 @@ float webNoise(vec2 p) {
     paintedPillar.envMapIntensity = 0.24 * f;
     hammeredGold.envMapIntensity = 1.12 * f;
     bladeBronze.envMapIntensity = 1.24 * f;
-    fireBowlBronze.envMapIntensity = 1.25 * f;
+    fireBowlBronze.envMapIntensity = 0.58 * f;
     forgedIron.envMapIntensity = 1.25 * f;
     dustMote.opacity = 0.36 * Math.min(1, f);
     cobweb.opacity = 0.13 * Math.min(1, f);
