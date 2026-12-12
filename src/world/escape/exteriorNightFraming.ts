@@ -1041,7 +1041,7 @@ totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim;`,
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v10';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v11';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -1070,8 +1070,8 @@ varying float vMrCliffMask;`,
   vec3 tint = mix(vec3(0.58, 0.54, 0.58), vec3(0.62, 0.72, 0.90), moonShift * (0.64 + 0.24 * lowRockMask));
   float baseCrease = smoothstep(-1.22, -0.78, wp.y);
   // Deepen foreground bottom-left rock & flanking silhouettes so the lit camp & Milky Way pop (SR4 13b)
-  float fgRockDepth = mix(0.84, 0.66, lowRockMask);
-  vMrTint = mix(vec3(0.68, 0.70, 0.78), tint, 0.48 + 0.52 * lowRockMask) * mix(0.56, 1.0, baseCrease) * fgRockDepth;
+  float fgRockDepth = mix(0.84, 0.62, lowRockMask);
+  vMrTint = mix(vec3(0.68, 0.70, 0.78), tint, 0.48 + 0.52 * lowRockMask) * mix(0.46, 1.0, baseCrease) * fgRockDepth;
   // Subtle wind-blown moonlit sand drift settling into the foreground left rock shelf crevice
   // and boulder bases without washing out the dark textured sandstone cobbles (SR4 13b)
   float driftWave = 0.72 + 0.28 * sin(wp.x * 2.1 + wp.z * 1.7);
@@ -1105,7 +1105,7 @@ varying float vMrCliffMask;`,
   vec3 rightWallFill = vec3(0.10, 0.14, 0.24) * rightWallFace * rightLowerBand * (0.65 + 0.35 * rightStrataRidge);
 
   float mrDot = clamp(dot(wn, vec3(0.2804, 0.8211, 0.5007)), 0.0, 1.0);
-  vec3 chippedCatch = vec3(0.18, 0.24, 0.36) * (mrDot * mrDot) * lowRockMask;
+  vec3 chippedCatch = vec3(0.095, 0.13, 0.20) * (mrDot * mrDot) * lowRockMask;
   // Subtle moonlit upper-shoulder catchlight on foreground canyon-mouth boulders (especially
   // lower-right talus boulders whose facets face away from primary +Z bounce) so they read as
   // weathered sandstone rather than flat dark silhouettes against the rippled sand
