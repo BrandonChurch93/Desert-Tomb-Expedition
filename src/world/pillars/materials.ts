@@ -374,14 +374,15 @@ float pillarsWallSootPlume(vec3 wp) {
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
     bumpScale: 0.008,
-    color: 0xdcb46c,
-    roughness: 0.20,
-    metalness: 0.88,
+    color: 0xffdfa0,
+    roughness: 0.16,
+    metalness: 0.48,
     emissive: new THREE.Color(0xfff2cc),
     emissiveIntensity: 0.0,
   });
-  // Polished antique bronze mirror plate reflecting blazing white-gold sunlight:
-  // intense sunlit white-gold core slightly off-center, diagonal hand-burnished hammered-bronze specular gradient,
+  // Polished antique bronze mirror plate reflecting warm firelight & blazing white-gold sunlight:
+  // bright burnished-bronze specular/albedo response (never dark mahogany when unaligned),
+  // intense sunlit white-gold core when aligned, diagonal hammered-bronze sheen gradient,
   // and a subtle antique olive-bronze tarnish ring tucked right inside the bezel lip.
   polishedMirrorBronze.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader
@@ -392,8 +393,10 @@ float pillarsWallSootPlume(vec3 wp) {
           float mDiffRad = clamp(length(mDiffPos), 0.0, 1.0);
           float mDiffAng = atan(mDiffPos.y, mDiffPos.x);
           float mLipWobble = 0.055 * sin(mDiffAng * 7.0 + mDiffRad * 11.0) + 0.035 * cos(mDiffAng * 13.0 - mDiffRad * 8.0);
-          float mLipTarnish = smoothstep(0.70, 0.99, mDiffRad + mLipWobble);
-          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.42, 0.38, 0.26), mLipTarnish * 0.82);
+          float mLipTarnish = smoothstep(0.75, 0.99, mDiffRad + mLipWobble);
+          float mDiffSheen = 0.96 + 0.38 * smoothstep(-0.75, 0.85, dot(mDiffPos, vec2(0.58, 0.81)));
+          float mDiffCenter = 1.0 + 0.24 * exp(-dot(mDiffPos - vec2(0.05, 0.08), mDiffPos - vec2(0.05, 0.08)) * 1.4);
+          diffuseColor.rgb *= mDiffSheen * mDiffCenter * mix(vec3(1.0), vec3(0.46, 0.40, 0.26), mLipTarnish * 0.78);
         #endif
       `)
       .replace('#include <emissivemap_fragment>', `
@@ -403,21 +406,21 @@ float pillarsWallSootPlume(vec3 wp) {
           float mRad = clamp(length(mPos), 0.0, 1.0);
           float mAng = atan(mPos.y, mPos.x);
           float mTarnishWobble = 0.055 * sin(mAng * 7.0 + mRad * 11.0) + 0.035 * cos(mAng * 13.0 - mRad * 8.0);
-          float mTarnishRing = smoothstep(0.72, 0.99, mRad + mTarnishWobble);
+          float mTarnishRing = smoothstep(0.75, 0.99, mRad + mTarnishWobble);
           // Slightly off-center reflected beam core + diagonal hammered-bronze specular gradient
-          float mCoreDist = length((mPos - vec2(0.05, 0.08)) * vec2(1.04, 0.92));
-          float mHotspot = exp(-mCoreDist * mCoreDist * 2.65);
-          float mHalo = exp(-mCoreDist * mCoreDist * 0.88);
-          float mRimShadow = smoothstep(1.0, 0.44, mRad) * (1.0 - 0.72 * mTarnishRing);
-          float mSpecGrad = 0.84 + 0.28 * smoothstep(-0.8, 0.85, dot(mPos, vec2(0.58, 0.81)));
+          float mCoreDist = length((mPos - vec2(0.05, 0.08)) * vec2(1.02, 0.94));
+          float mHotspot = exp(-mCoreDist * mCoreDist * 2.45);
+          float mHalo = exp(-mCoreDist * mCoreDist * 0.82);
+          float mRimShadow = smoothstep(1.0, 0.40, mRad) * (1.0 - 0.58 * mTarnishRing);
+          float mSpecGrad = 0.90 + 0.24 * smoothstep(-0.8, 0.85, dot(mPos, vec2(0.58, 0.81)));
           // Tactile hammered-bronze micro-variation from the hammered map
-          float mGrain = 0.84 + 0.30 * dot(diffuseColor.rgb, vec3(0.333));
-          float mView = 0.70 + 0.30 * pow(clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 0.52);
+          float mGrain = 0.90 + 0.20 * dot(diffuseColor.rgb, vec3(0.333));
+          float mView = 0.74 + 0.26 * pow(clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 0.48);
           // Blazing white-gold solar strike core surrounded by warm burnished bronze halo & tarnished lip vignette
-          vec3 mTint = mix(vec3(0.84, 0.56, 0.22), vec3(1.16, 0.93, 0.56), mHalo);
-          mTint = mix(mTint, vec3(1.40, 1.30, 1.04), mHotspot);
-          mTint = mix(mTint, vec3(0.52, 0.42, 0.20), mTarnishRing * 0.65);
-          float mFalloff = (0.24 + 0.36 * mHalo + 0.58 * mHotspot) * (0.26 + 0.74 * mRimShadow) * mSpecGrad * mGrain * mView;
+          vec3 mTint = mix(vec3(0.96, 0.69, 0.30), vec3(1.20, 0.98, 0.62), mHalo);
+          mTint = mix(mTint, vec3(1.44, 1.34, 1.08), mHotspot);
+          mTint = mix(mTint, vec3(0.56, 0.44, 0.22), mTarnishRing * 0.58);
+          float mFalloff = (0.30 + 0.38 * mHalo + 0.58 * mHotspot) * (0.42 + 0.58 * mRimShadow) * mSpecGrad * mGrain * mView;
           totalEmissiveRadiance *= mTint * mFalloff;
         #else
           float mirrorFace = abs(dot(normalize(normal), normalize(vViewPosition)));
@@ -425,7 +428,7 @@ float pillarsWallSootPlume(vec3 wp) {
         #endif
       `);
   };
-  polishedMirrorBronze.customProgramCacheKey = () => 'pillars-polished-mirror-bronze-v2';
+  polishedMirrorBronze.customProgramCacheKey = () => 'pillars-polished-mirror-bronze-v3';
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'pillars_forged_iron',
