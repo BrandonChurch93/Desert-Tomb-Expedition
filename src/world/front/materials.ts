@@ -599,7 +599,12 @@ ${nrmDeclGlsl}
                  + clamp((nLedge - 0.46) * 5.555556, 0.0, 1.0) * (1.0 - clamp((nLedge - 0.64) * 6.25, 0.0, 1.0)) * 0.50
                  + bedCrest * 0.36;
 
-  float rockH = shelfA * 0.46 + shelfB * 0.34 + nGrit * 0.20 - undercut * 0.30;
+  // Subtle horizontal sedimentary micro-laminae & fine sandstone spall grain (geological bite on near shadowed walls)
+  float microLam = frontRockFastSin(bedY * 24.0 + nBeds * 3.2 + rp.x * 1.4);
+  float microSpall = frontRockFastSin(rp.x * 19.0 + nGrit * 4.2) * frontRockFastSin(bedY * 29.0 - nLedge * 3.6);
+  float microGrain = microLam * 0.55 + microSpall * 0.45;
+
+  float rockH = shelfA * 0.46 + shelfB * 0.34 + nGrit * 0.20 + microGrain * 0.085 - undercut * 0.30;
   // Pure vertical strata derivative (dFdy only — removes grazing-angle dFdx vertical hatch lines on near canyon walls)
   float bumpSlope = clamp(dFdy(rockH) * 24.0 * roughScale, -0.84, 0.94);
 
@@ -611,8 +616,8 @@ ${nrmDeclGlsl}
 
   float creviceAO = 1.0 - min(0.70, undercut * 0.54);
   float ledgeLight = clamp(${ledgeLightBaseGlsl} + bumpSlope * 0.86 + shelfLip * 0.48 * roughScale, 0.08, 1.65);
-  float gritPit = clamp((0.22 - nGrit) * 5.263158, 0.0, 1.0) * 0.22;
-  float gritMod = (0.87 + (nGrit - 0.5) * 0.44) * (1.0 - gritPit);
+  float gritPit = clamp((0.24 - nGrit) * 4.8, 0.0, 1.0) * (0.24 + bedSeam * 0.14);
+  float gritMod = (0.87 + (nGrit - 0.5) * 0.44 + microGrain * 0.13) * (1.0 - gritPit);
   float detailMod = clamp((0.35 + ledgeLight * 0.70) * creviceAO * gritMod, 0.12, 1.80);
 
 ${outerContrastGlsl}
