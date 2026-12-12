@@ -784,8 +784,8 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
       cx, cy, cz,
       hw, 0, 0.06,
       skewX, hh, 0,
-      [0.50, 0.37, 0.23],
-      [0.10, 0.07, 0.04],
+      [0.88, 0.68, 0.38],
+      [0.36, 0.26, 0.14],
     );
   }
 
