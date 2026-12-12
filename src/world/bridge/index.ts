@@ -612,10 +612,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           }
                         }
                         float weather = blockTone * (0.68 + macroPatch * 0.52) * (0.82 + grimeStreak * 0.28) * (0.88 + fineDust * 0.24) * upperSoot * lowerDamp * (1.0 - brinkSpall * 0.42) * (1.0 - edgeWear * 0.38 - pitWear * 0.22);
-                        // Dusty cool-buff to warm-parchment limestone shift (reduces pumpkin-orange saturation to S06 weathered sandstone)
-                        vec3 stoneTint = mix(vec3(0.76, 0.88, 1.06), vec3(0.96, 0.98, 1.00), blockRand * 0.65 + macroPatch * 0.35);
-                        float dustDesat = clamp(0.62 + 0.20 * fineDust + 0.24 * brinkDust + 0.16 * ledgeDust, 0.0, 0.92);
-                        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(0.98, 1.00, 1.04), dustDesat);
+                        // Dusty cool-buff to pale-limestone shift (matches S06 weathered desert ashlar away from fire pockets)
+                        vec3 stoneTint = mix(vec3(0.70, 0.85, 1.10), vec3(0.91, 0.96, 1.04), blockRand * 0.65 + macroPatch * 0.35);
+                        float dustDesat = clamp(0.68 + 0.18 * fineDust + 0.22 * brinkDust + 0.16 * ledgeDust, 0.0, 0.95);
+                        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(0.96, 1.00, 1.07), dustDesat);
                         diffuseColor.rgb *= stoneTint * weather;
                         // Sharpen baked side-wall ashlar mortar seams & stone arris relief + corner junction AO
                         diffuseColor.rgb *= (1.0 - texMortarDeep * 0.46) * (1.0 + texArrisLift * 0.20) * (1.0 - sideCornerAO);
@@ -729,13 +729,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         // Smooth radially graded brazier firelight bloom climbing the far wall & flanking side walls (softens blocky patches into graded firelight)
                         vec3 smoothStone = mix(diffuseColor.rgb, vec3(0.52, 0.42, 0.30), 0.52);
                         {
-                          vec3 dFar = vec3(abs(vBridgeWorldPos.x) - 2.15, (vBridgeWorldPos.y + 1.95) * 0.72, (vBridgeWorldPos.z + 64.10) * 0.62);
+                          vec3 dFar = vec3(abs(vBridgeWorldPos.x) - 2.15, (vBridgeWorldPos.y + 1.95) * 0.76, (vBridgeWorldPos.z + 64.10) * 0.68);
                           float farDist2 = dot(dFar, dFar);
-                          float farCore = exp(-farDist2 * 0.34);
-                          float farHalo = exp(-farDist2 * 0.085);
-                          float farUpPlume = smoothstep(-3.55, -2.25, vBridgeWorldPos.y) * (1.0 - smoothstep(0.65, 3.35, vBridgeWorldPos.y));
-                          float farGrad = (farCore * 0.62 + farHalo * 0.58) * farUpPlume * (1.0 - farBrazierSoot * 0.38);
-                          vec3 farFireCol = mix(vec3(0.36, 0.145, 0.032), vec3(0.58, 0.275, 0.068), farCore);
+                          float farCore = exp(-farDist2 * 0.38);
+                          float farHalo = exp(-farDist2 * 0.16);
+                          float farUpPlume = smoothstep(-3.55, -2.25, vBridgeWorldPos.y) * (1.0 - smoothstep(0.55, 3.15, vBridgeWorldPos.y));
+                          float farGrad = (farCore * 0.68 + farHalo * 0.38) * farUpPlume * (1.0 - farBrazierSoot * 0.38);
+                          vec3 farFireCol = mix(vec3(0.36, 0.155, 0.036), vec3(0.60, 0.29, 0.072), farCore);
                           totalEmissiveRadiance += smoothStone * farFireCol * farGrad;
                         }
                         // Warm golden-amber brazier bounce across the far threshold stone slab between the twin fire bowls & painted columns (S06)
@@ -750,19 +750,19 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         }
                         // Smooth radially graded near-ledge oil-basin firelight bloom climbing the near side walls & entry archway flanks
                         if (vBridgeWorldPos.z > -60.5 && vBridgeWorldPos.y > -3.65 && vBridgeWorldPos.y < 3.15) {
-                          vec3 dNear = vec3((vBridgeWorldPos.x + 2.30) * 0.58, (vBridgeWorldPos.y + 2.15) * 0.72, (vBridgeWorldPos.z + 55.25) * 0.56);
+                          vec3 dNear = vec3((vBridgeWorldPos.x + 2.30) * 0.64, (vBridgeWorldPos.y + 2.15) * 0.76, (vBridgeWorldPos.z + 55.25) * 0.62);
                           float nearDist2 = dot(dNear, dNear);
-                          float nearCore = exp(-nearDist2 * 0.28);
-                          float nearHalo = exp(-nearDist2 * 0.072);
-                          float nearUpPlume = smoothstep(-3.65, -2.25, vBridgeWorldPos.y) * (1.0 - smoothstep(0.45, 3.05, vBridgeWorldPos.y));
-                          float nearGrad = (nearCore * 0.58 + nearHalo * 0.56) * nearUpPlume * (1.0 - gutterSoot * 0.28);
+                          float nearCore = exp(-nearDist2 * 0.34);
+                          float nearHalo = exp(-nearDist2 * 0.15);
+                          float nearUpPlume = smoothstep(-3.65, -2.25, vBridgeWorldPos.y) * (1.0 - smoothstep(0.35, 2.85, vBridgeWorldPos.y));
+                          float nearGrad = (nearCore * 0.60 + nearHalo * 0.34) * nearUpPlume * (1.0 - gutterSoot * 0.28);
                           vec3 nearFireCol = mix(vec3(0.40, 0.175, 0.042), vec3(0.64, 0.31, 0.082), nearCore);
                           totalEmissiveRadiance += smoothStone * nearFireCol * nearGrad;
                         }
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v25_chasm_depth';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v26_limestone_contrast';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
