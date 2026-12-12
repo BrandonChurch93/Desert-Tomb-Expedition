@@ -2107,8 +2107,8 @@ function createRampCornerCobwebs(): {
     depthWrite: false,
     side: THREE.DoubleSide,
     uniforms: {
-      uColor: { value: new THREE.Color(0xdecba8) },
-      uOpacity: { value: 0.24 },
+      uColor: { value: new THREE.Color(0xc8ae84) },
+      uOpacity: { value: 0.17 },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -2131,26 +2131,33 @@ function createRampCornerCobwebs(): {
 
         // Soft triangular corner envelope fading smoothly to zero well before all quad edges
         float diag = cx + cy;
-        float env = (1.0 - smoothstep(0.45, 0.92, diag))
+        float env = (1.0 - smoothstep(0.42, 0.88, diag))
           * smoothstep(0.01, 0.09, cx)
           * smoothstep(0.01, 0.09, cy)
           * smoothstep(0.03, 0.14, r);
 
-        // 5 irregular radial silk anchor threads radiating from the wall-ceiling corner
-        float spokePhase = ang * (5.2 / 1.5707963) + 0.16 * sin(ang * 4.0 + 0.9);
+        // Organic torn-silk breakage mask so strands fray asymmetrically rather than forming regular Halloween rings
+        float tatter = smoothstep(
+          0.16,
+          0.76,
+          0.52 + 0.28 * sin(ang * 5.3 + r * 9.0 + 1.1) + 0.24 * cos(ang * 3.1 - r * 14.0 + 2.4)
+        );
+
+        // Hair-fine irregular radial anchor threads radiating from the wall-ceiling corner
+        float spokePhase = ang * (4.3 / 1.5707963) + 0.28 * sin(ang * 3.4 + 0.9);
         float spokeDist = abs(fract(spokePhase) - 0.5);
-        float spoke = 1.0 - smoothstep(0.0, 0.022 / max(r, 0.12) + 0.025, spokeDist);
+        float spoke = (1.0 - smoothstep(0.0, 0.015 / max(r, 0.14) + 0.016, spokeDist)) * (0.45 + 0.55 * tatter);
 
-        // Sagging catenary cross-strands draped between the wall and ceiling
-        float sag = 0.075 * sin(ang * 2.0) + 0.022 * sin(ang * 10.0);
+        // Wispy, broken sagging catenary cross-strands draped unevenly between wall and ceiling
+        float sag = 0.095 * sin(ang * 2.0) + 0.032 * sin(ang * 7.0 + 0.6);
         float catR = r + sag;
-        float ringPhase = catR * 5.6;
+        float ringPhase = catR * 4.3 + 0.22 * sin(ang * 3.2);
         float ringDist = abs(fract(ringPhase) - 0.5);
-        float ring = (1.0 - smoothstep(0.0, 0.055, ringDist)) * smoothstep(0.14, 0.24, r);
+        float ring = (1.0 - smoothstep(0.0, 0.036, ringDist)) * smoothstep(0.14, 0.26, r) * tatter;
 
-        // Subtle gossamer dust film near the corner vertex
-        float veil = 0.14 * (1.0 - smoothstep(0.08, 0.58, r));
-        float alpha = clamp((veil + spoke * 0.52 + ring * 0.68) * env * uOpacity, 0.0, 1.0);
+        // Soft dusty gossamer veil tucked into the ceiling-wall shadow pocket
+        float veil = 0.18 * (1.0 - smoothstep(0.06, 0.62, r)) * (0.65 + 0.35 * tatter);
+        float alpha = clamp((veil + spoke * 0.44 + ring * 0.54) * env * uOpacity, 0.0, 1.0);
         if (alpha < 0.004) discard;
         gl_FragColor = vec4(uColor, alpha);
       }
