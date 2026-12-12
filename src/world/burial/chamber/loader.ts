@@ -233,14 +233,15 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
           : '';
         const goldWallSheen = isGold
           ? `
-            if ( abs( vBurialWorldPos.x ) > 2.6 || vBurialWorldPos.z < -111.9 ) {
+            if ( abs( vBurialWorldPos.x ) > 2.6 || vBurialWorldPos.z < -111.9 || vBurialWorldPos.z > -106.0 ) {
               float _gH = clamp( ( vBurialWorldPos.y + 2.55 ) / 2.15, 0.0, 1.0 );
               float _gLit = step( 0.001, lightMapIntensity );
               // Keep far rear room corners darkly shadowed like S10; glow falls on center panel & side sun disks
               float _gCorner = clamp( ( abs( vBurialWorldPos.x ) - 1.55 ) * 0.714, 0.0, 1.0 )
                 * ( 1.0 - clamp( ( vBurialWorldPos.z + 112.2 ) * 0.588, 0.0, 1.0 ) );
               // Luminous hammered antique brass-gold reflection modulated by specularColor (which already carries rear-wall soot)
-              reflectedLight.indirectSpecular += vec3( 0.088, 0.078, 0.042 ) * material.specularColor
+              float _gSouth = 1.0 + 0.85 * clamp( ( vBurialWorldPos.z + 106.0 ) * 2.0, 0.0, 1.0 );
+              reflectedLight.indirectSpecular += vec3( 0.088, 0.078, 0.042 ) * _gSouth * material.specularColor
                 * ( 0.24 + 0.76 * _gH ) * ( 1.0 - _gCorner * 0.92 ) * _gLit;
             }`
           : '';
@@ -299,7 +300,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
             `#include <map_fragment>
             float _gLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
             diffuseColor.rgb = mix( diffuseColor.rgb, vec3( _gLuma ) * vec3( 1.24, 1.15, 0.72 ), 0.56 );
-            if ( abs( vBurialWorldPos.x ) > 2.6 || vBurialWorldPos.z < -111.9 ) {
+            if ( abs( vBurialWorldPos.x ) > 2.6 || vBurialWorldPos.z < -111.9 || vBurialWorldPos.z > -106.0 ) {
               vec2 _gp = abs( vBurialWorldPos.x ) > 2.6 ? vBurialWorldPos.zy : vBurialWorldPos.xy;
               float _gN1 = _bVNoise( _gp * 0.72 );
               float _gPat = _gN1 * 0.56 + _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _gp * 1.95 + vec2( _gN1 * 1.4, -_gN1 * 1.1 ) ) * 0.44;
