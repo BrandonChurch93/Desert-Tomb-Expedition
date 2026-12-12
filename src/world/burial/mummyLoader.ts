@@ -159,7 +159,7 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
   });
 
   if (isMummy) {
-    mat.customProgramCacheKey = () => 'burial.mummy.linenWeave.v4';
+    mat.customProgramCacheKey = () => 'burial.mummy.linenWeave.v5';
     mat.onBeforeCompile = (shader) => {
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vMummyLocalPos;')
@@ -170,30 +170,35 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
           '#include <map_fragment>',
           `#include <map_fragment>
           {
-            // Shift warm orange-peach baked linen into warm dusty aged parchment-ochre funerary bandages (S11 / T96)
+            // Shift warm orange-peach baked linen into weathered dusty khaki-parchment funerary bandages (S11 / T104)
             float luma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-            vec3 muted = mix(diffuseColor.rgb, vec3(luma), 0.76);
-            // Deepen fold crease shadows so crumpled pillow & bandage folds read crisply under firelight
-            float crease = smoothstep(0.08, 0.54, luma);
-            vec3 khaki = muted * vec3(0.84, 0.77, 0.62) * mix(0.26, 1.18, crease);
-            // World-scale hand-loomed plain-weave linen threads (~3.2 mm pitch) + overlapping diagonal bandage seams (~8.5 cm)
+            vec3 muted = mix(diffuseColor.rgb, vec3(luma), 0.80);
+            // Deepen fold crease shadows & lift raised crests so crumpled pillow & bandage folds read crisply under firelight
+            float crease = smoothstep(0.08, 0.52, luma);
+            vec3 tint = mix(vec3(0.72, 0.63, 0.49), vec3(0.88, 0.84, 0.73), crease);
+            vec3 khaki = muted * tint * mix(0.22, 1.24, crease);
+            // Crisp hand-loomed plain-weave linen threads (~7.5 mm readable at close-up) + flax slubs + ancient resin/age mottling
             vec2 lPos = vMummyLocalPos.xz;
-            vec2 wGrid = lPos * 310.0;
+            vec2 wGrid = lPos * 145.0;
             vec2 wCell = floor(wGrid);
             vec2 wTf = abs(fract(wGrid) * 2.0 - 1.0);
-            float warpWeft = mix(wTf.x, wTf.y, mod(wCell.x + wCell.y, 2.0)) * 0.64 + min(wTf.x, wTf.y) * 0.36;
-            float slubX = abs(fract(lPos.x * 78.0 + lPos.y * 5.0) * 2.0 - 1.0);
-            float slubZ = abs(fract(lPos.y * 86.0 - lPos.x * 6.0) * 2.0 - 1.0);
+            float warpWeft = mix(wTf.x, wTf.y, mod(wCell.x + wCell.y, 2.0)) * 0.68 + min(wTf.x, wTf.y) * 0.32;
+            float slubX = abs(fract(lPos.x * 48.0 + lPos.y * 4.5) * 2.0 - 1.0);
+            float slubZ = abs(fract(lPos.y * 54.0 - lPos.x * 5.2) * 2.0 - 1.0);
             float slub = 0.5 * (slubX + slubZ);
-            // Overlapping funerary linen bandage strip edges with subtle cast shadow on the recessed side
+            // Subtle organic ancient resin / damp-age mottling across the cloth
+            float mottle = 0.5 + 0.5 * sin(lPos.x * 13.7 + sin(lPos.y * 11.3) * 1.4) * cos(lPos.y * 15.1 - lPos.x * 8.4);
+            float ageStain = mix(0.84, 1.06, smoothstep(0.18, 0.82, mottle));
+            // Overlapping funerary linen bandage strip edges with deeper cast shadow on the recessed side & bleached fold rim
             float stripCoord = (lPos.y * 0.92 + lPos.x * 0.39) * 11.8 + 0.18 * sin(lPos.x * 18.0 + lPos.y * 9.0);
             float stripPhase = fract(stripCoord);
-            float stripSeamShadow = mix(0.76, 1.04, smoothstep(0.0, 0.14, stripPhase))
-                                  * mix(1.0, 0.84, smoothstep(0.90, 1.0, stripPhase));
-            float stripTone = 0.94 + 0.12 * fract(sin(floor(stripCoord) * 19.37) * 437.5);
-            khaki *= (0.76 + 0.36 * warpWeft) * (0.90 + 0.18 * slub) * stripSeamShadow * stripTone;
-            // Soft dusty-parchment lift on raised fold crests
-            khaki += vec3(0.014, 0.012, 0.008) * smoothstep(0.55, 0.92, crease) * warpWeft;
+            float stripSeamShadow = mix(0.66, 1.06, smoothstep(0.0, 0.15, stripPhase))
+                                  * mix(1.0, 0.76, smoothstep(0.88, 1.0, stripPhase));
+            float stripEdgeLift = smoothstep(0.10, 0.22, stripPhase) * smoothstep(0.36, 0.20, stripPhase);
+            float stripTone = 0.92 + 0.16 * fract(sin(floor(stripCoord) * 19.37) * 437.5);
+            khaki *= (0.72 + 0.44 * warpWeft) * (0.88 + 0.22 * slub) * stripSeamShadow * stripTone * ageStain;
+            // Dusty-parchment dry-brush lift on raised fold crests and bandage rims
+            khaki += vec3(0.022, 0.020, 0.015) * (smoothstep(0.50, 0.90, crease) * warpWeft + 0.35 * stripEdgeLift * crease);
             // Subtle recessed cradle AO hugging the headdress and temples of the gold mask
             if (vMummyLocalPos.z < -0.78 && vMummyLocalPos.z > -1.24 && abs(vMummyLocalPos.x) < 0.24) {
               vec2 hOff = vec2(vMummyLocalPos.x * 1.18, (vMummyLocalPos.z + 0.98) * 0.92);
