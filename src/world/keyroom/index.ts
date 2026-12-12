@@ -544,6 +544,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
                 if (nodeName === 'bk_keyroom_shell' && obj.geometry instanceof THREE.BufferGeometry) {
                   const pos = obj.geometry.getAttribute('position');
+                  const norm = obj.geometry.getAttribute('normal');
                   const origCol = obj.geometry.getAttribute('color');
                   if (pos && origCol) {
                     const col = origCol.clone();
@@ -555,6 +556,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const vx = pos.getX(i);
                       const vy = pos.getY(i);
                       const vz = pos.getZ(i);
+                      const ny = norm ? norm.getY(i) : 0;
 
                       // Vertical room corner grime, ceiling shadow, and floor-to-wall / pedestal-base contact shadow
                       const dxWall = Math.min(Math.abs(vx - xMin), Math.abs(vx - xMax));
@@ -575,6 +577,27 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       let shade = (1.0 - cornerProx * 0.34 - ceilProx * 0.24)
                         * (1.0 - floorWallContact * 0.62)
                         * (1.0 - pedFloorContact * 0.54);
+
+                      // Faint worn pale-dust walking path across the flagstones from entry (0,-66) to pedestal (-0.6,-68) and exit (0,-70)
+                      let rTint = 1.0;
+                      let gTint = 1.0;
+                      let bTint = 1.0;
+                      if (ny > 0.8 && Math.abs(vy - floorY) < 0.08) {
+                        const tPath = Math.max(0, Math.min(1, (-66.0 - vz) / 4.0));
+                        // Path enters at x=0, sweeps past the right/front of the pedestal (x~-0.15), and lines up with exit x=0
+                        const pathCenterX = -0.18 * Math.sin(tPath * Math.PI);
+                        const dPath = Math.abs(vx - pathCenterX);
+                        const pathBand = Math.exp(-(dPath * dPath) / (0.64 * 0.64));
+                        // Slightly broader worn apron right in front of the key pedestal where explorers step up
+                        const dFrontPed = Math.hypot(vx - -0.42, vz - -67.15);
+                        const pedApron = Math.exp(-(dFrontPed * dFrontPed) / (0.78 * 0.78));
+                        const wear = Math.min(1, pathBand * 0.92 + pedApron * 0.55) * (1 - pedFloorContact * 0.72) * (1 - floorWallContact * 0.65);
+                        // Subtle contrast: gently lift the worn pale-dust walking track and slightly deepen untrodden outer flagstones
+                        shade *= (0.88 + wear * 0.52);
+                        rTint = 0.98 + wear * 0.06;
+                        gTint = 0.97 + wear * 0.11;
+                        bTint = 0.95 + wear * 0.20;
+                      }
 
                       // Charcoal soot plumes rising directly above each wall torch sconce + tight wall-contact AO behind brackets
                       for (let t = 0; t < KEYROOM_TORCHES.length; t++) {
@@ -603,8 +626,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         shade *= 1.0 - 0.46 * hf * hf;
                       }
 
-                      shade = Math.max(0.18, Math.min(1.0, shade));
-                      col.setXYZ(i, origCol.getX(i) * shade, origCol.getY(i) * shade, origCol.getZ(i) * shade);
+                      shade = Math.max(0.18, Math.min(1.42, shade));
+                      col.setXYZ(
+                        i,
+                        origCol.getX(i) * shade * rTint,
+                        origCol.getY(i) * shade * gTint,
+                        origCol.getZ(i) * shade * bTint,
+                      );
                     }
                     col.needsUpdate = true;
                     obj.geometry.setAttribute('color', col);

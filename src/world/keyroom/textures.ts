@@ -562,12 +562,12 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       let height = 0.72 + blockRelief + (broad - 0.5) * 0.08 + (strata - 0.5) * 0.07 + (sandGrain - 0.5) * 0.07 + (microGrit - 0.5) * 0.05 - pitDip * 0.24;
 
       if (isMortar) {
-        // Shallow dust-packed pale limestone mortar (eliminates heavy dark grid outlines)
-        const mortarSand = strata * 24 + broad * 16;
-        r = 122 + mortarSand;
-        g = 115 + mortarSand * 0.92;
-        b = 103 + mortarSand * 0.84;
-        height = 0.48 + sandGrain * 0.08;
+        // Dust-packed pale desert sand settled in the flagstone and ashlar joints (S07)
+        const mortarSand = strata * 28 + broad * 20 + sandGrain * 12;
+        r = 148 + mortarSand;
+        g = 141 + mortarSand * 0.94;
+        b = 128 + mortarSand * 0.88;
+        height = 0.56 + sandGrain * 0.10;
       } else if (bevelMask < 1) {
         // Gently weathered stone edge meeting the dusty mortar
         const bevelShade = 0.90 + 0.10 * Math.pow(bevelMask, 0.72);
