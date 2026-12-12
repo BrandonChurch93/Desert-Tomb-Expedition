@@ -205,16 +205,65 @@ export async function loadBurialMask(
     mesh.geometry.computeBoundingBox();
     mesh.geometry.computeBoundingSphere();
   }
-  // Sculpted burnished-gold neck gorget sealing the under-chin hollow cleanly from jawline into collar (S11)
+  // Sculpted burnished-gold neck gorget sealing the under-chin hollow cleanly from jawline into collar (S11 / T77)
   const gorgetGeo = new THREE.CylinderGeometry(0.046, 0.059, 0.106, 24);
   gorgetGeo.rotateX(Math.PI / 2);
   gorgetGeo.scale(1.14, 0.90, 1.0);
   const gorgetMat = new THREE.MeshStandardMaterial({
     name: 'burial_mask_neck_gorget',
-    color: new THREE.Color(0x7a5418),
-    roughness: 0.32,
-    metalness: 0.88,
+    color: new THREE.Color(0x886426),
+    roughness: 0.48,
+    metalness: 0.84,
   });
+  gorgetMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vGorgetPos;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vGorgetPos = position;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vGorgetPos;`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        // Hand-hammered antique gold grain, subtle chased throat ribs, and chin/collar crevice AO (T77)
+        float _gChinAo = mix( 0.28, 1.0, smoothstep( -0.052, -0.008, vGorgetPos.z ) );
+        float _gCollarAo = mix( 1.0, 0.42, smoothstep( 0.020, 0.052, vGorgetPos.z ) );
+        float _gSideAo = mix( 0.56, 1.0, smoothstep( -0.032, 0.028, vGorgetPos.y ) );
+        float _gRib = 0.5 + 0.5 * sin( vGorgetPos.z * 320.0 );
+        float _gHammer = 0.5 + 0.5 * (
+          sin( vGorgetPos.x * 240.0 + sin( vGorgetPos.z * 185.0 ) * 1.9 ) *
+          cos( vGorgetPos.z * 265.0 - sin( vGorgetPos.y * 210.0 ) * 1.7 )
+        );
+        float _gPatina = smoothstep( 0.18, 0.85, _gHammer );
+        float _gAo = _gChinAo * _gCollarAo * _gSideAo;
+        vec3 _gTarnish = diffuseColor.rgb * vec3( 0.54, 0.48, 0.36 );
+        vec3 _gBurnish = diffuseColor.rgb * vec3( 1.04, 0.96, 0.78 );
+        diffuseColor.rgb = mix( _gTarnish, _gBurnish, 0.36 + 0.44 * _gPatina + 0.20 * _gRib ) * _gAo;`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        float _gRHammer = 0.5 + 0.5 * (
+          sin( vGorgetPos.x * 240.0 + sin( vGorgetPos.z * 185.0 ) * 1.9 ) *
+          cos( vGorgetPos.z * 265.0 - sin( vGorgetPos.y * 210.0 ) * 1.7 )
+        );
+        float _gRRib = 0.5 + 0.5 * sin( vGorgetPos.z * 320.0 );
+        float _gCrevice = 1.0 - smoothstep( -0.052, -0.010, vGorgetPos.z ) * (1.0 - smoothstep( 0.022, 0.052, vGorgetPos.z ));
+        roughnessFactor = clamp( roughnessFactor + 0.16 * (1.0 - _gRHammer) - 0.08 * _gRRib + 0.20 * _gCrevice, 0.34, 0.82 );`,
+      );
+  };
+  gorgetMat.customProgramCacheKey = () => 'burial.mask.gorgetPatina.v1';
   const gorgetMesh = new THREE.Mesh(gorgetGeo, gorgetMat);
   gorgetMesh.name = 'burial_mask_gold_neck';
   gorgetMesh.position.set(0, 0.028, 0.098);
