@@ -303,14 +303,16 @@ float pillarsWallSootPlume(vec3 wp) {
           // Subtle plinth-step ledge dust & floor-contact crease (y = -3.39 plinth top, y = -3.50 floor)
           float csPlinthDust = smoothstep(-3.43, -3.385, csY) * (1.0 - smoothstep(-3.385, -3.35, csY)) * csTopMask * 0.22;
           float csFloorToe = (1.0 - smoothstep(-3.50, -3.44, csY)) * csSideWall * 0.24;
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.48, 0.38, 0.27), csPlinthDust);
+          // Dusty pale desert limestone lift on aisle-facing trough walls so curbs read as weathered stone rather than orange-ochre (S04)
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.50, 0.41), csSideWall * 0.26);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.42, 0.32), csPlinthDust);
           diffuseColor.rgb *= (1.0 - csUnderShadow) * (1.0 - csFloorToe);
         }
       }
     `,
       );
   };
-  carvedSandstone.customProgramCacheKey = () => 'pillars-carved-sandstone-coping-v2';
+  carvedSandstone.customProgramCacheKey = () => 'pillars-carved-sandstone-coping-v3';
 
   // Dedicated pale carved limestone for the monumental far door surround and leaves,
   // with beam-driven radial sunlight bounce radiating softly from the struck sun seal (0 in dark/escape state)
