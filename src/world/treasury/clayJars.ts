@@ -577,49 +577,74 @@ export function createClayJarTextures(
  * Create paired MeshStandardMaterials for the clay jars, tied flax-linen covers,
  * and soft feathered floor contact shadow discs.
  */
-export function createClayJarMaterials(textures: {
-  readonly clay: PbrTextureSet;
-  readonly linen: PbrTextureSet;
-  readonly contactShadowMap?: THREE.Texture;
-}): {
-  readonly clayMaterial: THREE.MeshStandardMaterial;
-  readonly clothMaterial: THREE.MeshStandardMaterial;
-  readonly contactShadowMaterial: THREE.MeshStandardMaterial;
+export function createClayJarMaterials(
+  textures: {
+    readonly clay: PbrTextureSet;
+    readonly linen: PbrTextureSet;
+    readonly contactShadowMap?: THREE.Texture;
+  },
+  tier: TreasuryTier = 'film',
+): {
+  readonly clayMaterial: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial;
+  readonly clothMaterial: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial;
+  readonly contactShadowMaterial: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial;
   readonly dispose: () => void;
 } {
-  const clayMaterial = new THREE.MeshStandardMaterial({
-    name: 'treasury_clay_amphora',
-    color: 0xdad4ca,
-    map: textures.clay.map,
-    roughnessMap: textures.clay.roughnessMap,
-    bumpMap: textures.clay.bumpMap,
-    bumpScale: 0.118,
-    vertexColors: true,
-    roughness: 0.88,
-    metalness: 0.0,
-  });
+  const isRough = tier === 'rough';
+  const clayMaterial = isRough
+    ? new THREE.MeshLambertMaterial({
+        name: 'treasury_clay_amphora',
+        color: 0xdad4ca,
+        map: textures.clay.map,
+        vertexColors: true,
+      })
+    : new THREE.MeshStandardMaterial({
+        name: 'treasury_clay_amphora',
+        color: 0xdad4ca,
+        map: textures.clay.map,
+        roughnessMap: textures.clay.roughnessMap,
+        bumpMap: textures.clay.bumpMap,
+        bumpScale: 0.118,
+        vertexColors: true,
+        roughness: 0.88,
+        metalness: 0.0,
+      });
 
-  const clothMaterial = new THREE.MeshStandardMaterial({
-    name: 'treasury_linen_cloth',
-    color: 0xe4dccb,
-    map: textures.linen.map,
-    roughnessMap: textures.linen.roughnessMap,
-    bumpMap: textures.linen.bumpMap,
-    bumpScale: 0.036,
-    vertexColors: true,
-    roughness: 0.96,
-    metalness: 0.0,
-    side: THREE.DoubleSide,
-  });
+  const clothMaterial = isRough
+    ? new THREE.MeshLambertMaterial({
+        name: 'treasury_linen_cloth',
+        color: 0xe4dccb,
+        map: textures.linen.map,
+        vertexColors: true,
+        side: THREE.DoubleSide,
+      })
+    : new THREE.MeshStandardMaterial({
+        name: 'treasury_linen_cloth',
+        color: 0xe4dccb,
+        map: textures.linen.map,
+        roughnessMap: textures.linen.roughnessMap,
+        bumpMap: textures.linen.bumpMap,
+        bumpScale: 0.036,
+        vertexColors: true,
+        roughness: 0.96,
+        metalness: 0.0,
+        side: THREE.DoubleSide,
+      });
 
   // Grounded dark contact shadow collars hugging each amphora foot onto the limestone flagstones
-  const contactShadowMaterial = new THREE.MeshStandardMaterial({
-    name: 'treasury_amphora_dust_drift',
-    color: 0x2e261e,
-    vertexColors: true,
-    roughness: 0.98,
-    metalness: 0.0,
-  });
+  const contactShadowMaterial = isRough
+    ? new THREE.MeshLambertMaterial({
+        name: 'treasury_amphora_dust_drift',
+        color: 0x2e261e,
+        vertexColors: true,
+      })
+    : new THREE.MeshStandardMaterial({
+        name: 'treasury_amphora_dust_drift',
+        color: 0x2e261e,
+        vertexColors: true,
+        roughness: 0.98,
+        metalness: 0.0,
+      });
 
   return {
     clayMaterial,

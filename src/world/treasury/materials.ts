@@ -24,9 +24,9 @@ export interface TreasuryMaterials {
   readonly hammeredGold: THREE.MeshStandardMaterial;
   readonly dustyGold: THREE.MeshStandardMaterial;
   readonly lapisInlay: THREE.MeshStandardMaterial;
-  readonly clayAmphora: THREE.MeshStandardMaterial;
-  readonly linenCloth: THREE.MeshStandardMaterial;
-  readonly jarDustDrift: THREE.MeshStandardMaterial;
+  readonly clayAmphora: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial;
+  readonly linenCloth: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial;
+  readonly jarDustDrift: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial;
   readonly tornChestCloth: THREE.MeshStandardMaterial;
   readonly wallDustVeil: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial;
   readonly cobweb: THREE.MeshBasicMaterial;
@@ -148,20 +148,16 @@ export function createTreasuryMaterials(
     metalness: 0.14,
   });
 
-  const jarMats = createClayJarMaterials({
-    clay: atlas.clayAmphora,
-    linen: atlas.jarLinen,
-  });
+  const jarMats = createClayJarMaterials(
+    {
+      clay: atlas.clayAmphora,
+      linen: atlas.jarLinen,
+    },
+    tier,
+  );
   const clayAmphora = jarMats.clayMaterial;
   const linenCloth = jarMats.clothMaterial;
   const jarDustDrift = jarMats.contactShadowMaterial;
-  if (isRough) {
-    // Matte rough-tier clay & linen keep all cracks/weave in albedo while skipping screen-space bump derivatives
-    clayAmphora.bumpMap = null;
-    clayAmphora.roughnessMap = null;
-    linenCloth.bumpMap = null;
-    linenCloth.roughnessMap = null;
-  }
 
   const tornChestCloth = new THREE.MeshStandardMaterial({
     name: 'treasury_torn_chest_cloth',
