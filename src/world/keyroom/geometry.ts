@@ -880,6 +880,16 @@ export function buildKeyroomGeometry(
         betweenCollars *
         (0.28 + 0.72 * ridgeField) *
         (0.16 + 0.25 * rightTorchBounce + 0.18 * farTorchBounce);
+      // Mason's diagonal chisel-scar grooves & pale limestone dust pockets on the slab soffit between spike collars (Re-Judge 166 Gap #2)
+      const chiselPatch = Math.max(0, Math.sin(mx * 5.2 - mz * 4.7) * Math.cos(mz * 6.1 + mx * 3.8));
+      const chiselWave = Math.sin(mx * 26.0 + mz * 17.5 + Math.sin(mz * 9.4 - mx * 7.2) * 1.35);
+      const chiselScar = underFactor * betweenCollars * (0.35 + 0.65 * chiselPatch) * chiselWave * 0.11;
+      const dustField =
+        0.5 +
+        0.5 *
+          Math.sin(mx * 7.4 - mz * 6.8 + Math.sin(mz * 11.2 + mx * 4.5) * 0.9) *
+          Math.cos(mz * 8.6 + mx * 5.4);
+      const soffitDust = underFactor * betweenCollars * Math.pow(dustField, 2.2) * 0.22;
       // Carved limestone fissures & hairline cracks across underside and rough-hewn front face
       const warpA = Math.sin(mx * 13.1 - mz * 9.7 + my * 7.3) * 0.65;
       const crackA = Math.abs(Math.sin(mx * 5.8 + mz * 4.3 + warpA));
@@ -910,11 +920,11 @@ export function buildKeyroomGeometry(
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.16;
       const shade = Math.max(
         0.12,
-        Math.min(1.48, (1.0 - underDark - socketDark - crackDark - jointDark - seamDark - upperDark - leftSideDark) + rightTorchRim + underWarmBounce + dustStreak + strata + grit),
+        Math.min(1.48, (1.0 - underDark - socketDark - crackDark - jointDark - seamDark - upperDark - leftSideDark) + rightTorchRim + underWarmBounce + chiselScar + soffitDust + dustStreak + strata + grit),
       );
-      mCol[i * 3] = shade * (1.0 + rightTorchRim * 0.34 + underWarmBounce * 0.42 + dustStreak * 0.10);
-      mCol[i * 3 + 1] = shade * (0.96 + rightTorchRim * 0.14 + underWarmBounce * 0.18 + dustStreak * 0.12);
-      mCol[i * 3 + 2] = shade * (0.90 - rightTorchRim * 0.16 - underWarmBounce * 0.14 + dustStreak * 0.16);
+      mCol[i * 3] = shade * (1.0 + rightTorchRim * 0.34 + underWarmBounce * 0.42 + soffitDust * 0.14 + dustStreak * 0.10);
+      mCol[i * 3 + 1] = shade * (0.96 + rightTorchRim * 0.14 + underWarmBounce * 0.18 + soffitDust * 0.16 + dustStreak * 0.12);
+      mCol[i * 3 + 2] = shade * (0.90 - rightTorchRim * 0.16 - underWarmBounce * 0.14 + soffitDust * 0.22 + dustStreak * 0.16);
     }
     slabMonolithGeo.setAttribute('color', new THREE.BufferAttribute(mCol, 3));
   }
