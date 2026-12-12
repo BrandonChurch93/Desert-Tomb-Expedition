@@ -593,15 +593,19 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 reflectedLight.indirectDiffuse += vec3( 0.088, 0.042, 0.011 ) * _aSide * _aLen * _aLit;
               }
             } else if ( vBurialWorldPos.z > -105.62 && abs( vBurialWorldPos.x ) < 1.85 && vBurialWorldPos.y > -0.96 ) {
-              // South doorway lintel & inner soffit: recede soffit into dark gallery and catch warm firelight along chamber-facing lower lintel lip (zero when unlit)
+              // South doorway lintel & inner soffit: recede soffit, carve cavetto-cornice & torus-roll grooves, and catch warm firelight along chamber-facing moldings (zero when unlit, T80)
               float _lDepth = clamp( ( vBurialWorldPos.z + 105.24 ) * 2.4, 0.0, 1.0 );
               float _lSoffit = clamp( ( -0.82 - vBurialWorldPos.y ) * 6.5, 0.0, 1.0 ) * clamp( ( 1.24 - abs( vBurialWorldPos.x ) ) * 4.0, 0.0, 1.0 );
               float _lCornice = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 0.44 ) * 5.0 );
-              _bAo = clamp( 1.0 - ( 0.58 * _lDepth + 0.28 * _lSoffit + 0.22 * _lCornice ), 0.26, 1.0 );
-              float _lLit = step( 0.001, lightMapIntensity );
               float _lFront = clamp( ( -105.18 - vBurialWorldPos.z ) * 2.8, 0.0, 1.0 );
+              float _lCavetto = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 0.56 ) * 16.0 ) * _lFront;
+              float _lArchGroove = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 0.78 ) * 18.0 ) * _lFront;
+              float _lJoint = max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 1.41 ) * 22.0 ) * _lFront;
+              _bAo = clamp( 1.0 - ( 0.58 * _lDepth + 0.28 * _lSoffit + 0.22 * _lCornice + 0.34 * _lCavetto + 0.26 * _lArchGroove + 0.28 * _lJoint ), 0.22, 1.0 );
+              float _lLit = step( 0.001, lightMapIntensity );
               float _lLip = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 0.88 ) * 4.2 );
-              reflectedLight.indirectDiffuse += vec3( 0.145, 0.070, 0.018 ) * _lFront * _lLip * _lLit;
+              float _lTorus = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 0.65 ) * 16.0 );
+              reflectedLight.indirectDiffuse += vec3( 0.145, 0.070, 0.018 ) * _lFront * ( _lLip + 0.62 * _lTorus ) * _lLit;
             } else if ( vBurialWorldPos.z > -105.62 && abs( vBurialWorldPos.x ) > 0.90 && abs( vBurialWorldPos.x ) < 1.85 ) {
               // Vertical doorway jamb base-to-floor contact shadow & wall-reveal seam AO
               float _jFloor = clamp( ( -2.92 - vBurialWorldPos.y ) * 1.72, 0.0, 1.0 );
