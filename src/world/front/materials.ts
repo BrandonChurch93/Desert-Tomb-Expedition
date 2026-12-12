@@ -485,11 +485,11 @@ float frontRockFastSin(float x) {
   float macroRough = vRockMacro.y;
   float bedY = vRockMacro.z;
   float nBeds = frontRockNoise(vec2(rp.x * 0.31 + sideOff.x, bedY * 3.8 + sideOff.y));
-  // Subtle ~9 deg geological dip + domain-warped ledge noise & 37 deg rotated micro-grain eliminate axis-aligned grid artifacts at player height
+  // Subtle ~9 deg geological dip + horizontally elongated strata ledges & low-Z-frequency sandstone grain
+  // (eliminates grazing-angle vertical hatching/aliasing on near slot-canyon walls while preserving crisp horizontal strata)
   vec2 rotLedge = vec2(rp.x * 0.988 - bedY * 0.156 + vRockMacro.w, rp.x * 0.156 * sideSign + bedY * 0.988);
-  float nLedge = frontRockNoise(vec2(rotLedge.x * 1.05 - nBeds * 0.72, (rotLedge.y + (nBeds - 0.5) * 0.45) * 5.2) + sideOff * 0.7 + 4.2);
-  vec2 rotGrit = vec2(rp.x * 0.80 + bedY * 0.60, -rp.x * 0.60 + bedY * 0.80);
-  float nGrit = frontRockNoise(rotGrit * 16.5 + vec2(nBeds * 2.3, -nLedge * 1.9) + 5.1);
+  float nLedge = frontRockNoise(vec2(rotLedge.x * 0.56 - nBeds * 0.62, (rotLedge.y + (nBeds - 0.5) * 0.42) * 5.6) + sideOff * 0.7 + 4.2);
+  float nGrit = frontRockNoise(vec2(rp.x * 3.4 + nBeds * 2.1, bedY * 18.5 - nLedge * 1.8) + sideOff * 0.35 + 5.1);
 
   float bedWave = frontRockFastSin(bedY * 2.15 + nBeds * 1.85) * 0.56 + frontRockFastSin(bedY * 5.35 - nBeds * 1.35 + wz * 0.24) * 0.44;
   float bedSeam = smoothstep(-0.32, -0.78, bedWave);
@@ -502,8 +502,9 @@ float frontRockFastSin(float x) {
                  + bedCrest * 0.36;
 
   float roughScale = mix(0.70, 1.22, macroRough);
-  float rockH = shelfA * 0.44 + shelfB * 0.34 + nGrit * 0.22 - undercut * 0.28;
-  float bumpSlope = clamp((dFdy(rockH) * 22.0 - dFdx(rockH) * sideSign * 12.0) * roughScale, -0.88, 0.96);
+  float rockH = shelfA * 0.46 + shelfB * 0.34 + nGrit * 0.20 - undercut * 0.30;
+  // Pure vertical strata derivative (dFdy only — removes grazing-angle dFdx vertical hatch lines on near canyon walls)
+  float bumpSlope = clamp(dFdy(rockH) * 24.0 * roughScale, -0.84, 0.94);
 
   vec3 umberBed = mix(vec3(0.36, 0.27, 0.25), vec3(0.46, 0.33, 0.26), macroCol);
   vec3 sandstoneBed = mix(vec3(0.72, 0.55, 0.43), vec3(0.84, 0.65, 0.48), macroCol);
