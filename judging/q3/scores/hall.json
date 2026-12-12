@@ -1,0 +1,27 @@
+{
+  "unit": "hall",
+  "branch": "quality3/hall",
+  "commit": "7cfd887987ddbd73e38c388345f31889cd4b3910",
+  "judged_at_mt": "2026-12-11 09:23 PM MST",
+  "score": 7.4,
+  "verdict": "PROVISIONAL (near-door gate FAIL; last PASS 7.0)",
+  "last_pass_score": 7.0,
+  "gate_ceiling_pct": 2.0,
+  "step": "win-back step 5 (gallery_shell_liner prep for step 6)",
+  "frametime_5leg_vs_242c116b": {
+    "near_door": {
+      "legs_ms": { "A1": 1586.5, "B1": 1674.9, "A2": 1573.5, "B2": 1718.0, "A3": 1573.1 },
+      "base_median_ms": 1573.5,
+      "base_spread_ms": 13.4,
+      "base_spread_pct": 0.85,
+      "new_median_ms": 1696.45,
+      "delta_pct": 7.81,
+      "drawCalls": 144,
+      "triangles": 356315,
+      "pass": false
+    }
+  },
+  "visual_loss_check": "ZERO visual loss across gallery.test, gallery.look, near-door, gallery-back; pin-hole seam dots behind hall stone closed to dark",
+  "full_suite": "106/107 files, 706/707 tests PASS (ex-known 1-px gallery.look still-fresh flake)",
+  "sheet": "judging/q3/sheets/hall-7cfd8879-sheet.jpg"
+}
