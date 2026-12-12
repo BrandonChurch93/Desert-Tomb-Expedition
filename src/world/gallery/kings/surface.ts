@@ -211,17 +211,19 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
  * rather than matte yellow plastic in gallery.look.
  * Quality3 trial 59: remove greenish-yellow cast on forearms/scroll by warming metalTint to antique hammered gold
  * and gently lifting shadow readability on the brow and cheekbones while keeping the aged indigo beard.
+ * Quality3 trial 90: lift King 2's shadowed ram-horn/brow relief and jewelled red/emerald scale enamel clarity
+ * in Bay 2 torchlight while keeping the aged deep indigo beard dark and forearms below the knee ceiling.
  */
 const KING_TUNE_RIGHT_2: KingSurfaceTune = {
-  exposure: 0.52,
-  enamelSaturation: 1.20,
-  enamelGain: 0.68,
-  enamelRoughnessCap: 0.44,
-  contrast: 1.54,
+  exposure: 0.56,
+  enamelSaturation: 1.38,
+  enamelGain: 0.82,
+  enamelRoughnessCap: 0.40,
+  contrast: 1.48,
   blueLift: 1,
   blueTint: [0.28, 0.55, 0.8],
-  saturation: 1.22,
-  metalTint: [1.06, 0.96, 0.84],
+  saturation: 1.24,
+  metalTint: [1.08, 0.95, 0.82],
 };
 
 /** Far-bay clones (bays 5..8) inherit the calibrated surface tune of their source king slot. */
