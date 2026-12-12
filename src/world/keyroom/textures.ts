@@ -439,19 +439,19 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       const dy = v - 0.88;
       const dist = Math.hypot(dx, dy);
       const angle = Math.atan2(dy, dx);
-      const radialFalloff = Math.exp(-dist * 0.95) * (0.28 + 0.72 * smoothstep01(u / 0.85));
-      const rayUpper = Math.exp(-Math.pow((angle + 2.66) / 0.085, 2));
-      const rayMid = Math.exp(-Math.pow((angle + 2.40) / 0.095, 2));
-      const rayLower = Math.exp(-Math.pow((angle + 2.13) / 0.105, 2));
-      const softHalo = Math.exp(-Math.pow((angle + 2.40) / 0.36, 2));
-      const softRays = (rayUpper * 0.52 + rayMid * 0.62 + rayLower * 0.46 + softHalo * 0.18) * radialFalloff;
+      const radialFalloff = Math.exp(-dist * 0.72) * (0.34 + 0.66 * smoothstep01(u / 0.85));
+      const rayUpper = Math.exp(-Math.pow((angle + 2.66) / 0.068, 2));
+      const rayMid = Math.exp(-Math.pow((angle + 2.40) / 0.074, 2));
+      const rayLower = Math.exp(-Math.pow((angle + 2.13) / 0.082, 2));
+      const softHalo = Math.exp(-Math.pow((angle + 2.40) / 0.34, 2));
+      const softRays = (rayUpper * 0.78 + rayMid * 0.92 + rayLower * 0.72 + softHalo * 0.14) * radialFalloff;
 
       const cloudCoarse = fbmTiled(seed, hHaze, u * 0.95, v * 0.95, 4);
       const cloudFine = fbmTiled(seed + 19, hHaze, u * 2.3 + 0.17, v * 2.3 + 0.31, 3);
       const dustCloud = 0.60 * cloudCoarse + 0.40 * cloudFine;
 
-      const rayContrib = 0.76 * softRays * (0.58 + 0.52 * dustCloud);
-      const mistContrib = 0.44 * floorMistV * floorMistU * (0.38 + 0.72 * dustCloud);
+      const rayContrib = 0.96 * softRays * (0.64 + 0.46 * dustCloud);
+      const mistContrib = 0.48 * floorMistV * floorMistU * (0.40 + 0.70 * dustCloud);
       const mist = Math.max(0, envX * envY * (rayContrib + mistContrib));
 
       // Warm golden-amber tint in the diagonal shafts, slightly cooler dusty sand in the low floor mist
