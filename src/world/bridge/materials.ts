@@ -1067,41 +1067,54 @@ float bDeckNoise(vec2 p) {
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-        // Rich heat-darkened cast antique bronze patina with 16-fold gadrooned belly flutes, deep recessed rim collar & tripod foot contact AO (S06)
+        // Rich heat-darkened hammered antique bronze patina with subtle relief ribs, deep recessed rim collar & tripod foot contact AO (S06)
         float bBowlAng = atan(vBowlWorldPos.z + 64.1, vBowlWorldPos.x - sign(vBowlWorldPos.x) * 2.1);
         float bFlute = 0.5 + 0.5 * cos(bBowlAng * 16.0);
         float bBellyMask = smoothstep(-3.26, -3.14, vBowlWorldPos.y) * (1.0 - smoothstep(-2.98, -2.92, vBowlWorldPos.y));
-        float bLipGroove = 1.0 - smoothstep(0.0, 0.024, abs(vBowlWorldPos.y + 2.965));
-        float bowlHammer = 0.86 + 0.14 * sin(vBowlWorldPos.x * 38.0 + vBowlWorldPos.z * 34.0) * cos(vBowlWorldPos.y * 44.0);
-        float footAO = smoothstep(-3.50, -3.40, vBowlWorldPos.y);
-        float bellyShade = mix(0.36, 1.02, smoothstep(-3.26, -2.92, vBowlWorldPos.y));
-        float fluteShade = mix(1.0, 0.42 + 0.68 * bFlute, bBellyMask);
-        diffuseColor.rgb *= bowlHammer * bellyShade * fluteShade * (1.0 - 0.58 * bLipGroove) * mix(0.38, 1.0, footAO);
+        float bLipGroove = 1.0 - smoothstep(0.0, 0.022, abs(vBowlWorldPos.y + 2.964));
+        float bowlHammer = 0.88 + 0.12 * sin(vBowlWorldPos.x * 42.0 + vBowlWorldPos.z * 38.0) * cos(vBowlWorldPos.y * 48.0);
+        float footAO = smoothstep(-3.50, -3.38, vBowlWorldPos.y);
+        float underBellyAO = smoothstep(-3.26, -3.02, vBowlWorldPos.y);
+        float bStandMask = 1.0 - smoothstep(-3.24, -3.16, vBowlWorldPos.y);
+        float bBowlShadowAO = clamp((1.0 - footAO) * 0.72 + bLipGroove * 0.68 + bStandMask * 0.34, 0.0, 0.82);
+        float bellyShade = mix(0.32, 1.04, underBellyAO);
+        float fluteShade = mix(1.0, 0.82 + 0.24 * bFlute, bBellyMask);
+        diffuseColor.rgb *= bowlHammer * bellyShade * fluteShade * (1.0 - 0.55 * bLipGroove) * mix(0.34, 1.0, footAO);
+        `,
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+        if (bBowlShadowAO > 0.001) {
+          float bMul = 1.0 - bBowlShadowAO * 0.55;
+          reflectedLight.directDiffuse *= bMul;
+          reflectedLight.directSpecular *= mix(1.0, bMul, 0.75);
+        }
         `,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-        // Focused fiery amber rim highlight around the rolled bronze lip (y ~ -2.96..-2.86),
-        // crisp burnished inner-lip flame catchlight, restrained gadrooned rib glints, and dark-bronze tripod leg edge glints (S06)
+        // Luminous fiery-amber rolled bronze lip (y ~ -2.96..-2.87), molten inner-rim catchlight,
+        // smooth hammered antique-bronze basin curvature, and restrained dark-bronze tripod leg glints (S06)
         vec3 bowlN = normalize(vBowlWorldNormal);
         vec3 bowlV = normalize(cameraPosition - vBowlWorldPos);
         float bowlFres = pow(1.0 - max(dot(bowlN, bowlV), 0.0), 2.0);
-        float upFace = smoothstep(-0.20, 0.72, bowlN.y);
-        float camSide = smoothstep(-0.30, 0.75, bowlN.z);
-        float rimBand = smoothstep(-2.955, -2.885, vBowlWorldPos.y);
-        float innerLip = smoothstep(-2.910, -2.872, vBowlWorldPos.y) * smoothstep(0.22, 0.84, bowlN.y);
-        float standBand = (1.0 - smoothstep(-3.28, -3.18, vBowlWorldPos.y)) * smoothstep(-3.50, -3.42, vBowlWorldPos.y);
-        float patinaGrain = 0.82 + 0.18 * sin(vBowlWorldPos.x * 29.0 - vBowlWorldPos.z * 23.0 + vBowlWorldPos.y * 31.0);
-        vec3 rimGlow = vec3(0.66, 0.285, 0.045) * rimBand * (0.42 + 0.58 * upFace) * (0.58 + 0.42 * bowlFres) * patinaGrain;
-        vec3 lipCatch = vec3(0.58, 0.265, 0.042) * innerLip * patinaGrain;
-        vec3 bellyGlow = vec3(0.165, 0.068, 0.012) * bBellyMask * (0.18 + 0.82 * bFlute * bFlute) * (0.34 + 0.66 * camSide) * patinaGrain * (1.0 - 0.68 * bLipGroove);
-        vec3 standGlow = vec3(0.15, 0.068, 0.014) * standBand * (0.24 + 0.76 * bowlFres) * (0.42 + 0.58 * camSide);
+        float upFace = smoothstep(-0.22, 0.75, bowlN.y);
+        float camSide = smoothstep(-0.25, 0.80, bowlN.z);
+        float rimBand = smoothstep(-2.958, -2.890, vBowlWorldPos.y);
+        float innerLip = smoothstep(-2.912, -2.872, vBowlWorldPos.y) * smoothstep(0.18, 0.82, bowlN.y);
+        float standBand = (1.0 - smoothstep(-3.26, -3.17, vBowlWorldPos.y)) * smoothstep(-3.49, -3.40, vBowlWorldPos.y);
+        float patinaGrain = 0.86 + 0.14 * sin(vBowlWorldPos.x * 29.0 - vBowlWorldPos.z * 23.0 + vBowlWorldPos.y * 31.0);
+        vec3 rimGlow = vec3(0.84, 0.36, 0.055) * rimBand * (0.58 + 0.42 * upFace) * (0.72 + 0.28 * camSide) * patinaGrain;
+        vec3 lipCatch = vec3(0.76, 0.38, 0.068) * innerLip * patinaGrain;
+        vec3 bellyGlow = vec3(0.18, 0.072, 0.014) * bBellyMask * (0.68 + 0.32 * bFlute) * (0.28 + 0.72 * camSide) * underBellyAO * patinaGrain * (1.0 - 0.72 * bLipGroove);
+        vec3 standGlow = vec3(0.11, 0.048, 0.010) * standBand * (0.28 + 0.72 * bowlFres) * (0.45 + 0.55 * camSide);
         totalEmissiveRadiance += rimGlow + lipCatch + bellyGlow + standGlow;
         `,
       );
   };
-  fireBowlBronze.customProgramCacheKey = (): string => 'bridge_fire_bowl_bronze_v5';
+  fireBowlBronze.customProgramCacheKey = (): string => 'bridge_fire_bowl_bronze_v6';
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'bridge_forged_iron',
