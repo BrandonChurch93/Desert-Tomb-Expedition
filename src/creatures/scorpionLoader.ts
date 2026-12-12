@@ -488,11 +488,11 @@ export function makeScorpionChitin(
         float legProximalCrest = smoothstep(0.055, 0.135, vLegObjPos.y) * smoothstep(0.14, 0.24, vLegObjPos.x) * (1.0 - smoothstep(0.48, 0.62, vLegObjPos.x));
         float legUnderShadow = (1.0 - smoothstep(-0.45, 0.05, nView.y)) * (1.0 - legSocket * 0.50);
         float legFootDust = smoothstep(1.04, 1.22, vLegObjPos.x) * (1.0 - smoothstep(1.25, 1.30, vLegObjPos.x));
-        diffPart *= mix(0.76, 1.0, max(dorsalDust, legSandDust * 0.90)) * mix(vec3(1.0), vec3(0.36, 0.22, 0.12), legDistalShin * legCloseMask) * mix(1.0, 0.42, legUnderShadow * legCloseMask) * mix(1.0, mix(0.24, 0.14, legCloseMask), legSocket);
+        diffPart *= mix(0.76, 1.0, max(dorsalDust, legSandDust * 0.90)) * mix(vec3(1.0), vec3(0.28, 0.16, 0.08), legDistalShin * legCloseMask) * mix(1.0, 0.42, legUnderShadow * legCloseMask) * mix(1.0, mix(0.24, 0.14, legCloseMask), legSocket);
         vec3 legMembraneTint = vec3(0.44, 0.26, 0.13) * legMembrane * (0.35 + 0.65 * rimDrive) * closeDamp * 0.32 * legCloseMask;
         float legFloorFacing = (1.0 - smoothstep(-0.58, 0.18, nView.y)) * (1.0 - legSocket * 0.55);
-        vec3 legFloorBounce = vec3(0.90, 0.68, 0.40) * legFloorFacing * (1.0 - legDistalShin * 0.55) * (0.38 + 0.62 * rim) * (0.45 + 0.55 * rimDrive) * closeDamp * 0.24 * legCloseMask;
-        vec3 dustTint = vec3(0.86, 0.73, 0.52) * (dorsalDust * 0.14 + legSandDust * 0.22 * (1.0 - legDistalShin * 0.45 * legCloseMask) + legFootDust * 0.08 * legCloseMask) * rimDrive * closeDamp * (1.0 - legSocket * 0.65) + legMembraneTint + legFloorBounce;` : tail ? `
+        vec3 legFloorBounce = vec3(0.92, 0.60, 0.26) * legFloorFacing * (1.0 - legDistalShin * 0.55) * (0.38 + 0.62 * rim) * (0.45 + 0.55 * rimDrive) * closeDamp * 0.13 * legCloseMask;
+        vec3 dustTint = vec3(0.86, 0.73, 0.52) * (dorsalDust * 0.14 + legSandDust * 0.22 * (1.0 - legDistalShin * 0.45 * legCloseMask) + legFootDust * 0.05 * legCloseMask) * rimDrive * closeDamp * (1.0 - legSocket * 0.65) + legMembraneTint + legFloorBounce;` : tail ? `
         float tailCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
         float tailDust = dorsalDust * (1.0 - tailSocket * 0.88);
         diffPart *= mix(0.74, 1.0, tailDust) * mix(1.0, 0.06, tailSocket) * mix(1.0, 0.56, (1.0 - tailLip) * tailCloseMask) * mix(1.0, 0.32, tailSulcus * tailCloseMask) * (1.0 + 0.28 * tailLip);
@@ -591,7 +591,7 @@ export function makeScorpionChitin(
     : telson
       ? 'scorpion-telson-venom-v9'
       : leg
-        ? 'scorpion-leg-joint-v11'
+        ? 'scorpion-leg-joint-v12'
         : tail
           ? 'scorpion-tail-ring-v6'
           : chelicera
