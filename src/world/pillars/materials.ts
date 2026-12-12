@@ -314,34 +314,35 @@ float pillarsWallSootPlume(vec3 wp) {
     metalness: 0.72,
   });
 
-  // Sun seal gold: rich hammered gold with beam-driven solar flare modulation (starts 0 in dark state)
+  // Sun seal gold: rich burnished antique hammered gold with crisp 3D relief and beam-driven solar glint (starts 0 in dark state)
   const sunSealGold = new THREE.MeshStandardMaterial({
     name: 'pillars_sun_seal_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.035,
-    color: 0xf7cc5c,
-    roughness: 0.22,
+    bumpScale: 0.045,
+    color: 0xd99b38,
+    roughness: 0.24,
     metalness: 0.88,
-    emissive: new THREE.Color(0xffde85),
+    emissive: new THREE.Color(0xffb848),
     emissiveMap: atlas.hammeredGold.map,
     emissiveIntensity: 0.0,
   });
 
   // The reflected shaft is a visible volume, not another scene light. Approximate
   // its incident light on the struck relief only: the central boss blazes warm gold
-  // while the sculpted ray crests gleam brighter than their flanks.
+  // while the sculpted ray crests gleam brighter than their shadowed bronze flanks.
   sunSealGold.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
       vec3 toMirror = normalize(mat3(viewMatrix) * vec3(2.0, -0.49, 7.93));
       vec3 halfway = normalize(toMirror + normalize(vViewPosition));
       float incidence = max(dot(normal, toMirror), 0.0);
-      float glint = pow(max(dot(normal, halfway), 0.0), 12.0);
-      totalEmissiveRadiance *= 0.42 + 0.95 * incidence + 2.35 * glint;
+      float glint = pow(max(dot(normal, halfway), 0.0), 22.0);
+      totalEmissiveRadiance *= 0.14 + 0.52 * incidence + 1.85 * glint;
     `);
   };
+  sunSealGold.customProgramCacheKey = () => 'pillars-sun-seal-gold-v2';
 
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_patinated_bronze',
