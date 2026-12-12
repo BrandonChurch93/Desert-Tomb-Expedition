@@ -852,14 +852,17 @@ float bDeckNoise(vec2 p) {
         float bNearChain = 0.0;
         if (bBracketMask > 0.5) {
           float bFlangeAO = mix(0.76, 0.22, bWallProx);
-          // Concentric forged-iron pulley sheave groove & raised axle boss around (2.20, -0.50, -55.60)
-          float bPulleyR = length(vec2(vIronWorldPos.y + 0.50, vIronWorldPos.z + 55.60));
-          float bIsWheel = (1.0 - smoothstep(2.28, 2.36, vIronWorldPos.x)) * (1.0 - smoothstep(0.18, 0.24, bPulleyR));
-          float bSheaveGroove = smoothstep(0.075, 0.115, bPulleyR) * (1.0 - smoothstep(0.135, 0.165, bPulleyR)) * bIsWheel;
-          float bAxleBoss = (1.0 - smoothstep(0.045, 0.075, bPulleyR)) * bIsWheel;
-          float bWheelRim = smoothstep(0.145, 0.175, bPulleyR) * bIsWheel;
-          float bPulleyRelief = (1.0 - 0.48 * bSheaveGroove) * (1.0 + 0.28 * bAxleBoss + 0.24 * bWheelRim);
-          diffuseColor.rgb *= bFlangeAO * bPulleyRelief * vec3(1.06, 0.82, 0.56);
+          // Concentric forged-iron pulley sheave dish, 4-spoke web, rim bevel & raised axle boss in true X-Y wheel plane around (2.20, -0.50)
+          vec2 bPulleyXY = vec2(vIronWorldPos.x - 2.20, vIronWorldPos.y + 0.50);
+          float bPulleyR = length(bPulleyXY);
+          float bIsWheel = (1.0 - smoothstep(0.118, 0.135, bPulleyR)) * (1.0 - smoothstep(0.052, 0.072, abs(vIronWorldPos.z + 55.60)));
+          float bSpokeMask = smoothstep(0.45, 0.85, abs(cos(atan(bPulleyXY.y, bPulleyXY.x) * 2.0)));
+          float bInnerDish = smoothstep(0.038, 0.052, bPulleyR) * (1.0 - smoothstep(0.088, 0.102, bPulleyR)) * bIsWheel;
+          float bDishPocket = bInnerDish * (1.0 - 0.52 * bSpokeMask);
+          float bAxleBoss = (1.0 - smoothstep(0.030, 0.042, bPulleyR)) * bIsWheel;
+          float bWheelRim = smoothstep(0.094, 0.110, bPulleyR) * bIsWheel;
+          float bPulleyRelief = (1.0 - 0.68 * bDishPocket) * (1.0 + 0.26 * bAxleBoss + 0.22 * bWheelRim);
+          diffuseColor.rgb *= bFlangeAO * bPulleyRelief * vec3(0.92, 0.72, 0.50);
         } else if (vIronWorldPos.z < -56.5) {
           // Faint warm iron-oxide patina variation across pendulum chain links, richest on the nearest hero-shot chains
           bNearChain = smoothstep(-62.5, -57.2, vIronWorldPos.z);
@@ -937,23 +940,29 @@ float bDeckNoise(vec2 p) {
             totalEmissiveRadiance += vec3(1.55, 0.94, 0.30) * bFgChain * bLinkFacet * (bFgSpec * 0.72 + bFgRim * 0.46);
           }
         } else if (vIronWorldPos.y < 1.5) {
-          // Warm firelight edge-bevel & forged-iron rim catchlight on the pulley wheel, axle boss, diagonal brace & hanging pull chain
+          // Warm firelight edge-bevel & forged-iron rim catchlight on the pulley wheel rim/spokes/axle, diagonal brace & hanging pull chain
           float outerVis = 1.0 - bWallProx * 0.88;
           vec3 nW = normalize(vIronWorldNormal);
           vec3 viewDir = normalize(cameraPosition - vIronWorldPos);
           vec3 fireDir = normalize(vec3(-0.62, -0.45, -0.64));
           vec3 halfV = normalize(fireDir + viewDir);
           float wrap = max(dot(nW, fireDir) * 0.55 + 0.45, 0.15);
-          float spec = pow(max(dot(nW, halfV), 0.0), 16.0);
-          float rim = pow(1.0 - max(dot(nW, viewDir), 0.0), 2.0);
-          float bPulleyR2 = length(vec2(vIronWorldPos.y + 0.50, vIronWorldPos.z + 55.60));
-          float bGrooveCut = 1.0 - 0.62 * smoothstep(0.075, 0.115, bPulleyR2) * (1.0 - smoothstep(0.135, 0.165, bPulleyR2)) * (1.0 - smoothstep(2.28, 2.36, vIronWorldPos.x));
-          totalEmissiveRadiance += (vec3(0.14, 0.078, 0.032) * wrap + vec3(0.34, 0.18, 0.062) * (spec * 0.85 + rim * 0.58)) * outerVis * bGrooveCut;
+          float spec = pow(max(dot(nW, halfV), 0.0), 18.0);
+          float rim = pow(1.0 - max(dot(nW, viewDir), 0.0), 2.1);
+          vec2 bP2 = vec2(vIronWorldPos.x - 2.20, vIronWorldPos.y + 0.50);
+          float bP2R = length(bP2);
+          float bIsW2 = (1.0 - smoothstep(0.118, 0.135, bP2R)) * (1.0 - smoothstep(0.052, 0.072, abs(vIronWorldPos.z + 55.60)));
+          float bSpoke2 = smoothstep(0.45, 0.85, abs(cos(atan(bP2.y, bP2.x) * 2.0)));
+          float bDish2 = smoothstep(0.038, 0.052, bP2R) * (1.0 - smoothstep(0.088, 0.102, bP2R)) * bIsW2;
+          float bRim2 = smoothstep(0.092, 0.110, bP2R) * bIsW2;
+          float bAxle2 = (1.0 - smoothstep(0.030, 0.042, bP2R)) * bIsW2;
+          float bGrooveCut = (1.0 - 0.82 * bDish2 * (1.0 - 0.48 * bSpoke2)) * (1.0 + 0.45 * bRim2 + 0.35 * bAxle2);
+          totalEmissiveRadiance += (vec3(0.075, 0.042, 0.018) * wrap + vec3(0.28, 0.15, 0.052) * (spec * 0.85 + rim * 0.62)) * outerVis * bGrooveCut;
         }
         `,
       );
   };
-  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v6';
+  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v7';
 
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'bridge_ember_bed',
