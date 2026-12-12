@@ -1,40 +1,53 @@
 {
   "unit": "hall",
   "branch": "quality3/hall",
-  "commit": "b8487652db2b5e5ebcf4a2766380c4f427789945",
-  "rejudge_number": 168,
-  "judged_at_mt": "2026-12-12 09:02 AM MST",
-  "score": 9.6,
+  "commit": "f5c1fac07f8743eb6b6e61f966e5a0d67fcfe2d0",
+  "rejudge_number": 176,
+  "judged_at_mt": "2026-12-12 12:03 PM MST",
+  "score": 9.7,
   "verdict": "PASS",
-  "previous_score": 9.4,
-  "previous_commit": "636f6a88d936f3c01005b144073baffd9038d424",
+  "previous_score": 9.6,
+  "previous_commit": "b8487652db2b5e5ebcf4a2766380c4f427789945",
   "frametime_5leg_vs_242c116b": {
     "near-door": {
-      "legs_ms": { "A1": 1577.1, "B1": 973.1, "A2": 1555.2, "B2": 975.1, "A3": 1563.0 },
-      "base_median_ms": 1563.0,
-      "base_mean_ms": 1565.10,
-      "base_spread_ms": 21.9,
-      "base_spread_pct": 1.40,
-      "new_mean_ms": 974.1,
-      "delta_pct": -37.68,
-      "delta_mean_pct": -37.76,
+      "legs_ms": { "A1": 1591.8, "B1": 991.2, "A2": 1563.9, "B2": 984.7, "A3": 1579.1 },
+      "base_median_ms": 1579.1,
+      "base_mean_ms": 1578.27,
+      "base_spread_ms": 27.9,
+      "base_spread_pct": 1.77,
+      "new_mean_ms": 987.95,
+      "delta_pct": -37.44,
+      "delta_mean_pct": -37.40,
       "drawCalls": 144,
       "triangles": 356313,
       "baseDrawCalls": 142,
       "baseTriangles": 356271
+    },
+    "gallery.look": {
+      "legs_ms": { "A1": 2338.8, "B1": 2285.6, "A2": 2348.4, "B2": 2310.5, "A3": 2342.4 },
+      "base_median_ms": 2342.4,
+      "base_mean_ms": 2343.20,
+      "base_spread_ms": 9.6,
+      "base_spread_pct": 0.41,
+      "new_mean_ms": 2298.05,
+      "delta_pct": -1.89,
+      "delta_mean_pct": -1.93,
+      "drawCalls": 252,
+      "triangles": 1129768,
+      "baseDrawCalls": 251,
+      "baseTriangles": 1138724
     }
   },
-  "full_suite": "108/108 files, 728/728 tests PASS",
+  "full_suite": "108/108 files, 728/728 tests PASS (npx vitest run --maxWorkers=1)",
   "lowest_resources": {
-    "root_free_mb": 1381,
-    "shm_free_mb": 825,
-    "mem_available_mb": 4015
+    "root_free_mb": 1379,
+    "shm_free_mb": 776,
+    "mem_available_mb": 3725
   },
-  "fires_out_sand_edge_finding": "Trial 19 (14 mm lip fade) cleanly removes the fires-out cut line in both near-door and gallery-fwd (now a soft-edged wind-drifted lip with no seam, under camp sun/sky — noting the light sheets hold torch light only), while retaining a crisp scalloped sand lip in all four fires-lit views.",
-  "sheet": "judging/q3/sheets/hall-b8487652-sheet.jpg",
+  "sheet": "judging/q3/sheets/hall-f5c1fac0-sheet.jpg",
   "top_three_gaps": [
-    "In 03-near-door-rough, the Key Room doorway opening is still framed by flat painted blue-plaster jambs and lintel flush with the mural; adding recessed carved limestone architrave trim / stone jamb bevels and aged plaster crack relief across the blue south wall will make the portal feel as solid as the colonnade.",
-    "In 01-gallery-test-rough, 02-gallery-look-rough, and 04-gallery-back-rough, trial 17's warm baked torchlight bounce on the aisle soffit beams reads well, while the illuminated beam undersides still read fairly smooth; subtle carved coffer/timber grain relief and darker beam-to-wall corner contact shade will give the upper hall more architectural richness.",
-    "In 01-gallery-test-rough and 02-gallery-look-rough, the foreground limestone statue plinths read cleanly against the banked sand; a touch more fine chipped-edge weathering and warm torch-graze relief along the upper plinth bevels will bring their close-up stone tactility up to the level of the colonnade shafts."
+    "In 03-near-door-rough, the Key Room doorway opening on the blue south wall is still framed by flat painted blue-plaster jambs and lintel flush with the mural; adding recessed carved limestone architrave trim / beveled stone jambs and aged plaster crack relief across the blue south wall will make the portal feel as solid as the colonnade.",
+    "In 01-gallery-test-rough, 02-gallery-look-rough, and 04-gallery-back-rough, Trials 20-21 cleanly added smooth beam-to-wall and pillar-head contact shading on the aisle beam undersides, while the beam soffit faces themselves still read without carved coffer or recessed stone/timber panel relief.",
+    "In 03-near-door-rough, the terracotta-brown lower dado band flanking the Key Room doorway reads slightly uniform along its upper molding strip (noting the dark strip at the foot of the south wall predates Trial 18); subtle weathered plaster mortar-stain variation along the dado molding and gentle warm torchlight falloff along the inner doorway reveal will unify the south end-wall with the side walls."
   ]
 }
