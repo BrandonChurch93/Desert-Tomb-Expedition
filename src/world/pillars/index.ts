@@ -451,9 +451,9 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         const dzSeal = (z + 50.6) / 2.25;
         const sealPool = Math.exp(-(dxSeal * dxSeal + dzSeal * dzSeal));
         const floorShade = contactShade + sunSpill;
-        colors[i * 3] = floorShade * 0.80 + sealPool * 0.96;
-        colors[i * 3 + 1] = floorShade * 0.85 + sealPool * 0.78;
-        colors[i * 3 + 2] = floorShade * 0.96 + sealPool * 0.40;
+        colors[i * 3] = floorShade * 0.74 + sealPool * 0.92;
+        colors[i * 3 + 1] = floorShade * 0.86 + sealPool * 0.78;
+        colors[i * 3 + 2] = floorShade * 1.08 + sealPool * 0.44;
         touched = true;
       } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y > -0.45 && y <= 2.35) {
         // Middle hammered-gold column shafts: gently shift warm amber-copper tint toward luminous antique brassy-gold
