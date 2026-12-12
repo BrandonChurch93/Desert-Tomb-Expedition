@@ -967,8 +967,8 @@ float hazeFastSin(float x) {
   mesaCol *= (1.0 - cliffUndercut * 0.52 - fluteCrevice * 0.24 - talusShadow * 0.18);
   mesaCol = mix(mesaCol, vec3(0.98, 0.73, 0.40), fluteRib * (0.10 + mesaSunFace * 0.22));
   mesaCol = mix(mesaCol, vec3(0.78, 0.49, 0.26), talusApron * 0.28 + talusRidge * (0.14 + mesaSunFace * 0.14));
-  mesaCol = mix(mesaCol, vec3(1.00, 0.86, 0.54), capRim * (0.58 + mesaSunFace * 0.40));
-  col = mix(col, vec3(1.00, 0.88, 0.58), mesaBackGlow * 0.26);
+  mesaCol = mix(mesaCol, vec3(1.00, 0.87, 0.56), capRim * (0.62 + mesaSunFace * 0.38));
+  col = mix(col, vec3(1.00, 0.88, 0.58), mesaBackGlow * 0.28);
   col = mix(col, mesaCol, mesaMask * 0.95);
   // Layered sunlit desert dune ridges with crisp asymmetric crests, sunlit windward slopes, and shaded terracotta slip faces
   float duneFarY = -0.34 + 0.068 * hazeFastSin(hx * 1.85 - 0.4) + 0.024 * hazeFastSin(hx * 4.3 + 1.1);
@@ -1011,6 +1011,10 @@ float hazeFastSin(float x) {
   duneNearCol *= (0.86 + 0.34 * duneNearRipCrest * (0.45 + 0.55 * duneNearShoulder) - 0.28 * duneNearRipTrough * (0.40 + 0.60 * duneNearShoulder));
   duneNearCol = mix(duneNearCol, vec3(1.00, 0.89, 0.52), clamp(duneNearCrest * (0.68 + 0.28 * duneNearRipCrest) + duneNearRipCrest * duneNearShoulder * 0.24, 0.0, 0.92));
   col = mix(col, duneNearCol, duneNearMask * 0.96);
+  // Wind-sheared golden sand streamer blowing gently off the sunlit near dune crest
+  float crestStreamerBand = smoothstep(0.052, 0.002, max(hy - duneNearY, 0.0)) * (1.0 - duneNearMask) * smoothstep(-0.55, 0.35, hx);
+  float crestStreamerWisp = smoothstep(0.30, 0.92, hazeFastSin(hx * 9.5 - hy * 22.0 + 0.5) * 0.5 + 0.5);
+  col = mix(col, vec3(1.00, 0.89, 0.60), crestStreamerBand * crestStreamerWisp * 0.36);
   // Sunlit drifting desert dust veil skimming low across the canyon exit floor
   float dustWaveA = hazeFastSin(hx * 2.4 + hy * 1.6 + hz * 0.8) * 0.5 + 0.5;
   float dustWaveB = hazeFastSin(hx * 5.2 - hy * 3.0 + 1.4) * 0.5 + 0.5;
