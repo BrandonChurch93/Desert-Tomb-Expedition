@@ -36,8 +36,8 @@
       "kind": "map.albedo",
       "size": 4464011,
       "colourSpace": "sRGB",
-      "bytes": 4464011,
-      "sha256": "aac920fc6491ddbb8fe866b07e1c5e949a09b9d31d87026818921a30c67b50c0"
+      "bytes": 4483068,
+      "sha256": "f5b940cf6ec9008a94d267bf3e3aa195c6a2955d11f3975e250e31e7dde5539f"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_normal.png",
@@ -57,8 +57,8 @@
       "kind": "map.orm",
       "size": 5009940,
       "colourSpace": "linear: R occlusion, G roughness, B metal",
-      "bytes": 5009940,
-      "sha256": "87fa8be37ab17055626bb3be20b4fddb996727e024dbc7d8cd44deab51e486cb"
+      "bytes": 5017698,
+      "sha256": "c4d01ed59acf3f17db750ee87fe85c1c2103adff4900c46f9fb8491e0e927bac"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_fires_right2.png",
