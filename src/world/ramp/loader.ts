@@ -821,6 +821,20 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vBrazierLPos;\nvarying vec3 vBrazierLN;')
       .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+      {
+        // Subtle soot-darkened firing mottling & oxidation patina on the lower outer brazier bowl curve
+        // near the tripod collar ring (Re-Judge 162 Gap #3).
+        float bAngM = atan( vBrazierLPos.z, vBrazierLPos.x );
+        float bLowBowl = smoothstep( 0.20, 0.27, vBrazierLPos.y ) * ( 1.0 - smoothstep( 0.30, 0.43, vBrazierLPos.y ) );
+        float bMottle1 = sin( bAngM * 5.0 + vBrazierLPos.y * 28.0 ) * cos( bAngM * 11.0 - vBrazierLPos.y * 42.0 + 1.1 );
+        float bMottle2 = sin( bAngM * 17.0 + vBrazierLPos.y * 64.0 + 0.6 );
+        float bSootMask = bLowBowl * smoothstep( -0.15, 0.65, bMottle1 * 0.72 + bMottle2 * 0.28 );
+        diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.46, 0.40, 0.35 ), bSootMask * 0.78 );
+      }`,
+      )
+      .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
       vec3 bN = normalize( vNormal );
@@ -836,21 +850,24 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
       // Warm sunlit-floor & fire-bounce grazing metallic glint on the forged-iron tripod legs, X-struts & scroll feet
       vec3 bStandKey = normalize( vec3( -0.78, 0.32, 0.54 ) );
       float bStandSpec = pow( max( 0.0, dot( bLN, bStandKey ) ), 9.0 ) * ( 1.0 - bBowlMask );
-      float bHam = 0.90 + 0.14 * sin( vBrazierLPos.y * 58.0 + atan( vBrazierLPos.z, vBrazierLPos.x ) * 11.0 );
-      float bSheen = ( 0.54 + 0.58 * brazierFres + ( 0.62 * bSpec + 0.34 * bLipBand ) * bBowlMask ) * bHam;
+      float bAng = atan( vBrazierLPos.z, vBrazierLPos.x );
+      float bHam = 0.90 + 0.14 * sin( vBrazierLPos.y * 58.0 + bAng * 11.0 );
+      float bLowSootBand = smoothstep( 0.20, 0.27, vBrazierLPos.y ) * ( 1.0 - smoothstep( 0.30, 0.43, vBrazierLPos.y ) );
+      float bSootPat = bLowSootBand * smoothstep( -0.15, 0.65, sin( bAng * 5.0 + vBrazierLPos.y * 28.0 ) * cos( bAng * 11.0 - vBrazierLPos.y * 42.0 + 1.1 ) * 0.72 + sin( bAng * 17.0 + vBrazierLPos.y * 64.0 + 0.6 ) * 0.28 );
+      float bSheen = ( 0.54 + 0.58 * brazierFres + ( 0.62 * bSpec + 0.34 * bLipBand ) * bBowlMask ) * bHam * ( 1.0 - 0.52 * bSootPat );
       // Subtle warm ember-firelight bounce reflected ONLY on the inward-facing inner bowl wall & inner rolled rim
       float bRad = length( vBrazierLPos.xz );
       vec2 bOutXZ = vBrazierLPos.xz / max( bRad, 0.001 );
       float bInward = clamp( -dot( bLN.xz, bOutXZ ), 0.0, 1.0 );
       float bInnerFace = smoothstep( 0.08, 0.70, bInward );
       float bInnerBand = smoothstep( 0.40, 0.47, vBrazierLPos.y ) * ( 1.0 - smoothstep( 0.275, 0.312, bRad ) );
-      float bEmberBounce = bInnerBand * bInnerFace * ( 0.88 + 0.12 * sin( atan( vBrazierLPos.z, vBrazierLPos.x ) * 7.0 ) );
+      float bEmberBounce = bInnerBand * bInnerFace * ( 0.88 + 0.12 * sin( bAng * 7.0 ) );
       totalEmissiveRadiance = totalEmissiveRadiance * vColor.rgb * bSheen
         + vec3( 0.86, 0.44, 0.11 ) * ( bEmberBounce * bHam )
         + vec3( 0.20, 0.13, 0.06 ) * ( bStandSpec * ( 0.65 + 0.75 * brazierFres ) );`,
       );
   };
-  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v7';
+  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v8';
   disposables.push(brazierMat);
 
   const tintGeo = (g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry => {
