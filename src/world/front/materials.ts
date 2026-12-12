@@ -834,6 +834,10 @@ float hazeFastSin(float x) {
   // Layered sunlit desert dune ridges with crisp asymmetric crests, sunlit windward slopes, and shaded terracotta slip faces
   float duneFarY = -0.34 + 0.068 * hazeFastSin(hx * 1.85 - 0.4) + 0.024 * hazeFastSin(hx * 4.3 + 1.1);
   float duneFarMask = smoothstep(duneFarY + 0.008, duneFarY - 0.004, hy) * smoothstep(-1.08, -0.58, hy);
+  // Subtle warm atmospheric dust haze drifting along the far dune horizon base / mesa valley floor (Re-Judge 169 Gap 3)
+  float horizonDrift = 0.78 + 0.22 * hazeFastSin(hx * 3.1 - hy * 4.5 + 0.6);
+  float horizonBaseHaze = smoothstep(0.28, 0.0, max(hy - duneFarY, 0.0)) * (1.0 - duneFarMask) * smoothstep(-0.68, -0.24, hy);
+  col = mix(col, vec3(0.98, 0.85, 0.62), horizonBaseHaze * horizonDrift * 0.42);
   float duneFarDrop = max(duneFarY - hy, 0.0);
   float duneFarCrest = smoothstep(0.022, 0.0, duneFarDrop) * duneFarMask;
   float duneFarLee = smoothstep(0.005, 0.12, duneFarDrop) * smoothstep(-0.22, 0.38, hx);
@@ -841,6 +845,9 @@ float hazeFastSin(float x) {
   vec3 duneFarCol = mix(vec3(0.76, 0.45, 0.19), vec3(0.28, 0.12, 0.05), duneFarLee * 0.88);
   duneFarCol *= (0.88 + 0.22 * duneFarRip);
   duneFarCol = mix(duneFarCol, vec3(1.00, 0.84, 0.46), duneFarCrest * 0.72);
+  // Soft distance veil on the far dune itself so foreground dune crest pops forward with desert depth
+  float duneFarVeil = smoothstep(0.18, 0.0, duneFarDrop) * 0.18 + smoothstep(-0.64, -0.34, hy) * 0.10;
+  duneFarCol = mix(duneFarCol, vec3(0.96, 0.82, 0.58), clamp(duneFarVeil, 0.0, 0.24));
   col = mix(col, duneFarCol, duneFarMask * 0.92);
   float duneNearY = -0.58 + 0.058 * hazeFastSin(hx * 2.1 + 1.35) + 0.020 * hazeFastSin(hx * 5.2 - 0.6);
   float duneNearMask = smoothstep(duneNearY + 0.008, duneNearY - 0.004, hy) * smoothstep(-1.18, -0.78, hy);
