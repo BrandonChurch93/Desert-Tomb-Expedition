@@ -1035,13 +1035,15 @@ export function buildKeyroomGeometry(
       const collarAO = Math.pow(Math.max(0, 1 - t / 0.11), 1.6) * 0.44;
       const collarLip = Math.exp(-Math.pow((t - 0.085) / 0.025, 2)) * 0.16;
       const tipBlend = Math.pow(Math.max(0, (t - 0.54) / 0.46), 1.25);
+      // Focused warm burnished-bronze specular glint right at the lethal needle tip (t > 0.76)
+      const tipGlint = Math.pow(Math.max(0, (t - 0.76) / 0.24), 1.75);
       // Deterministic longitudinal patina streaking: chalky turquoise-verdigris vs rubbed antique bronze flutes
       const patinaStreak = 0.5 + 0.5 * Math.sin(ang * 3.0 + t * 5.2) * Math.cos(ang * 2.0 - t * 3.1);
       const verdigrisBand = (1 - tipBlend) * Math.max(0, Math.min(1, (t - 0.10) / 0.25)) * patinaStreak;
       const shade = 1.0 - collarAO + collarLip;
-      const r = shade * (0.70 - verdigrisBand * 0.10 + tipBlend * 0.38 + collarLip * 0.45);
-      const g = shade * (0.94 + verdigrisBand * 0.14 + tipBlend * 0.04 + collarLip * 0.25);
-      const b = shade * (1.06 + verdigrisBand * 0.18 - tipBlend * 0.26 - collarLip * 0.15);
+      const r = shade * (0.70 - verdigrisBand * 0.10 + tipBlend * 0.42 + tipGlint * 1.18 + collarLip * 0.45);
+      const g = shade * (0.94 + verdigrisBand * 0.14 + tipBlend * 0.08 + tipGlint * 0.88 + collarLip * 0.25);
+      const b = shade * (1.06 + verdigrisBand * 0.18 - tipBlend * 0.24 + tipGlint * 0.34 - collarLip * 0.15);
       sCol[i * 3] = r;
       sCol[i * 3 + 1] = g;
       sCol[i * 3 + 2] = b;

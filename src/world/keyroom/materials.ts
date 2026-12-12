@@ -131,9 +131,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     map: atlas.verdigrisBronze.map,
     roughnessMap: atlas.verdigrisBronze.roughnessMap,
     color: 0x86b8b6,
-    roughness: 0.46,
-    metalness: 0.26,
-    envMapIntensity: 1.56,
+    roughness: 0.40,
+    metalness: 0.30,
+    envMapIntensity: 1.66,
     vertexColors: true,
   });
 
