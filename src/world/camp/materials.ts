@@ -566,8 +566,8 @@ varying vec3 vTentInner;`,
 
   const ropeGuyLine = new THREE.MeshStandardMaterial({
     name: 'camp_rope_guy_line',
-    color: 0xc2a376,
-    roughness: 0.94,
+    color: 0xc8a978,
+    roughness: 0.85,
     metalness: 0.0,
     vertexColors: true,
   });

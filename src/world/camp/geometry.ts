@@ -393,27 +393,38 @@ export function buildDesertSandGeometry(
         const px = tx + lx * cosY + gz * sinY;
         const pz = tz - lx * sinY + gz * cosY;
         const py = CAMP_BOUNDS.floorLevel + evalSandHeightOffset(px, pz) - 0.005;
-        // Seamless bell-curve sand heap (zero slope at outer skirt so it merges invisibly into the sand floor)
-        const moundRadius = 0.165;
-        const mound = new THREE.PlaneGeometry(moundRadius * 2, moundRadius * 2, 6, 6);
+        // Wind-scoured sand dimple cradling each peg base, rimmed by a low leeward drift lip
+        // (feathers seamlessly to -0.006 m below the ground plane at the outer edge; 0 extra draw calls)
+        const moundRadius = 0.195;
+        const mound = new THREE.PlaneGeometry(moundRadius * 2, moundRadius * 2, 8, 8);
         mound.rotateX(-Math.PI / 2);
         const mp = mound.attributes.position as THREE.BufferAttribute;
         const mUv = mound.attributes.uv as THREE.BufferAttribute;
+        const mCols = new Float32Array(mp.count * 3);
         for (let i = 0; i < mp.count; i++) {
           const mx = mp.getX(i);
           const mz = mp.getZ(i);
           const ang = Math.atan2(mz, mx);
-          const drift = 1.0 + 0.18 * Math.sin(ang * 2.0 + px * 2.7);
+          const drift = 1.0 + 0.20 * Math.sin(ang * 2.0 + px * 2.7);
           const r = Math.min(1.0, Math.hypot(mx, mz) / (moundRadius * drift));
-          // Smooth (1 - r^2)^2 bell curve that feathers cleanly to -0.006 m below the ground plane at the edge
+          // Outer bell envelope + wind-scoured concave dimple pocket around peg shaft (r < 0.36)
           const bell = (1 - r * r) * (1 - r * r);
-          const my = bell * 0.036 - (1 - bell) * 0.006;
+          const dimple = Math.exp(-Math.pow(r / 0.28, 2));
+          const leeLip = Math.exp(-Math.pow((r - 0.46) / 0.22, 2)) * (0.82 + 0.28 * Math.cos(ang - 0.55));
+          const my = leeLip * 0.030 - dimple * 0.022 - (1 - bell) * 0.006;
           mp.setXYZ(i, mx, my, mz);
+          // Warm shadowed ochre-umber AO inside the scoured dimple pocket, sunlit lip highlight, seamless outer fade
+          const ao = 1.0 - dimple * 0.42;
+          const lipLift = leeLip * 0.05;
+          mCols[i * 3] = Math.min(1.06, ao * 1.0 + lipLift);
+          mCols[i * 3 + 1] = Math.min(1.04, ao * (0.94 + (1 - dimple) * 0.06) + lipLift * 0.85);
+          mCols[i * 3 + 2] = Math.min(1.0, ao * (0.84 + (1 - dimple) * 0.16) + lipLift * 0.55);
           // Match world sand UV scale so ripple grain matches surrounding desert sand
           const wx = px + mx * cosY + mz * sinY;
           const wz = pz - mx * sinY + mz * cosY;
           mUv.setXY(i, (wx - (cx - sx * 0.5)) / sx, (wz - (cz - sz * 0.5)) / sz);
         }
+        mound.setAttribute('color', new THREE.BufferAttribute(mCols, 3));
         mound.computeVertexNormals();
         sandParts.push({
           geometry: mound,
@@ -1464,8 +1475,8 @@ export function buildExpeditionTentGeometry(
           dir.clone().normalize(),
         );
         const ropeLocal = new THREE.Matrix4().compose(mid, quat, new THREE.Vector3(1, 1, 1));
-        // Twisted 3-ply hemp rope geometry with helical strand ridge relief & fibre-twist shading
-        const ropeGeo = new THREE.CylinderGeometry(0.0052, 0.0052, len, 6, 8);
+        // Twisted 3-ply hemp rope geometry with pronounced helical strand ridge relief & sunlit fiber-twist highlights
+        const ropeGeo = new THREE.CylinderGeometry(0.0062, 0.0062, len, 6, 8);
         const rp = ropeGeo.attributes.position as THREE.BufferAttribute;
         const rCols = new Float32Array(rp.count * 3);
         for (let i = 0; i < rp.count; i++) {
@@ -1473,16 +1484,17 @@ export function buildExpeditionTentGeometry(
           const ry = rp.getY(i);
           const rz = rp.getZ(i);
           const ang = Math.atan2(rz, rx);
-          const twist = Math.sin(ang * 3.0 + (ry + s * len) * 62.0);
-          const radScale = 1.0 + twist * 0.16;
+          const twist = Math.sin(ang * 3.0 + (ry + s * len) * 68.0);
+          const radScale = 1.0 + twist * 0.24;
           rp.setXYZ(i, rx * radScale, ry, rz * radScale);
-          // Alternating sunlit raw hemp strand crests and darker recessed ply grooves + lower dust near stake
+          // High-contrast sunlit raw hemp strand crests vs darker recessed ply grooves + sand-dusted lower tail
           const lowerT = t0 + ((ry + len * 0.5) / len) * (t1 - t0);
-          const dustDim = 1.0 - smoothstep(0.65, 1.0, lowerT) * 0.18;
-          const fibre = (0.86 + twist * 0.24) * dustDim;
-          rCols[i * 3] = Math.min(1.14, fibre * 1.04);
-          rCols[i * 3 + 1] = Math.min(1.10, fibre * 0.96);
-          rCols[i * 3 + 2] = Math.min(1.04, fibre * 0.84);
+          const dustDim = 1.0 - smoothstep(0.68, 1.0, lowerT) * 0.22;
+          const crest = Math.max(0, twist);
+          const fibre = (0.76 + twist * 0.34 + crest * crest * 0.16) * dustDim;
+          rCols[i * 3] = Math.min(1.28, fibre * 1.08);
+          rCols[i * 3 + 1] = Math.min(1.20, fibre * 0.98);
+          rCols[i * 3 + 2] = Math.min(1.06, fibre * 0.80);
         }
         ropeGeo.setAttribute('color', new THREE.BufferAttribute(rCols, 3));
         ropeGeo.computeVertexNormals();
@@ -1492,28 +1504,41 @@ export function buildExpeditionTentGeometry(
         });
       }
 
-      // Knotted hemp hitch wrap coiled tightly around the peg's upper notch
-      const knotGeo = new THREE.TorusGeometry(0.017, 0.0052, 5, 10);
+      // Knotted hemp hitch wrap coiled tightly around the peg's upper notch with twisted-fiber highlights
+      const knotGeo = new THREE.TorusGeometry(0.0185, 0.0062, 5, 10);
       {
         const kp = knotGeo.attributes.position as THREE.BufferAttribute;
         const kCols = new Float32Array(kp.count * 3);
         for (let i = 0; i < kp.count; i++) {
-          const twist = 0.78 + 0.20 * Math.sin(Math.atan2(kp.getY(i), kp.getX(i)) * 6.0);
-          kCols[i * 3] = twist * 1.02;
-          kCols[i * 3 + 1] = twist * 0.92;
-          kCols[i * 3 + 2] = twist * 0.78;
+          const twist = 0.72 + 0.36 * Math.sin(Math.atan2(kp.getY(i), kp.getX(i)) * 6.0);
+          kCols[i * 3] = Math.min(1.24, twist * 1.08);
+          kCols[i * 3 + 1] = Math.min(1.14, twist * 0.96);
+          kCols[i * 3 + 2] = Math.min(0.98, twist * 0.78);
         }
         knotGeo.setAttribute('color', new THREE.BufferAttribute(kCols, 3));
       }
       ropeParts.push({
         geometry: knotGeo,
-        matrix: toWorld(makeTransform(p3.x - xSign * 0.012, -halfH + 0.088, p3.z, Math.PI / 2, 0, -xSign * 0.34)),
+        matrix: toWorld(makeTransform(p3.x - xSign * 0.012, -halfH + 0.090, p3.z, Math.PI / 2, 0, -xSign * 0.34)),
       });
 
-      // Angled wooden tent peg driven into the sand
+      // Angled wooden tent peg driven into the sand with mallet-flared top head & recessed rope notch
+      const pegGeo = new THREE.CylinderGeometry(0.0165, 0.0085, 0.21, 6, 3);
+      {
+        const pp = pegGeo.attributes.position as THREE.BufferAttribute;
+        for (let i = 0; i < pp.count; i++) {
+          const py = pp.getY(i);
+          if (py > 0.065) {
+            pp.setXYZ(i, pp.getX(i) * 1.16, py, pp.getZ(i) * 1.16);
+          } else if (py > 0.015 && py < 0.055) {
+            pp.setXYZ(i, pp.getX(i) * 0.84, py, pp.getZ(i) * 0.84);
+          }
+        }
+        pegGeo.computeVertexNormals();
+      }
       woodParts.push({
-        geometry: new THREE.CylinderGeometry(0.015, 0.009, 0.2, 6),
-        matrix: toWorld(makeTransform(p3.x, -halfH + 0.06, p3.z, 0, 0, -xSign * 0.34)),
+        geometry: pegGeo,
+        matrix: toWorld(makeTransform(p3.x, -halfH + 0.062, p3.z, 0, 0, -xSign * 0.34)),
       });
     }
   }
