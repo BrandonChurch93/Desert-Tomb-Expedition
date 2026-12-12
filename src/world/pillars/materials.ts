@@ -206,7 +206,7 @@ float pillarsWallSootPlume(vec3 wp) {
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
     bumpScale: 0.08,
-    color: 0xd8c19c,
+    color: 0xb59b76,
     roughness: 0.78,
     metalness: 0.04,
     emissive: new THREE.Color(0xffdea0),
@@ -242,7 +242,7 @@ float pillarsWallSootPlume(vec3 wp) {
       float underArch = (1.0 - smoothstep(0.0, 0.28, 1.42 - fdY)) * step(fdY, 1.42) * (1.0 - smoothstep(-52.70, -52.64, fdZ));
       float underLintelSoffit = smoothstep(0.35, 0.85, -fdN.y) * (1.0 - smoothstep(0.0, 0.18, abs(fdY - 1.40)));
       float sillAo = 1.0 - (1.0 - smoothstep(-3.52, -2.96, fdY)) * 0.38;
-      float portalAo = jambRevealAo * (1.0 - pilasterSeam * 0.42) * (1.0 - underCornice * 0.56) * (1.0 - underArch * 0.40) * (1.0 - underLintelSoffit * 0.45) * sillAo;
+      float portalAo = jambRevealAo * (1.0 - pilasterSeam * 0.44) * (1.0 - underCornice * 0.64) * (1.0 - underArch * 0.44) * (1.0 - underLintelSoffit * 0.48) * sillAo;
       // 3. Firelit warm bevel relief catching the stepped reveal pilasters, architrave lip, torus roll, and cavetto bevel
       float fireWarmthY = 1.0 - smoothstep(-3.4, 2.2, fdY);
       float sideBevel = smoothstep(0.30, 0.85, abs(fdN.x));
@@ -252,8 +252,8 @@ float pillarsWallSootPlume(vec3 wp) {
       float torusBand = (1.0 - smoothstep(0.0, 0.11, abs(fdY - 2.45))) * smoothstep(-52.68, -52.62, fdZ);
       float bevelCatch = clamp(sideBevel * (0.55 + 0.45 * fireWarmthY) + underBevel * 0.88 + pilasterFrontEdge * (0.55 + 0.45 * fireWarmthY) + archEdge * 0.65 + torusBand * 0.72, 0.0, 1.0);
       vec3 fireTint = mix(vec3(1.0), vec3(1.36, 1.04, 0.66), bevelCatch * 0.85);
-      // Slight warm-dark tonal separation on outer pylon piers so the inner reveal pilasters & lintel frame read sharply
-      float outerPierTone = 1.0 - smoothstep(1.60, 1.72, fdAx) * step(fdY, 1.40) * 0.12;
+      // Warm-dark tonal separation on outer pylon piers so the inner reveal pilasters & sun seal read with monumental contrast
+      float outerPierTone = 1.0 - smoothstep(1.58, 1.72, fdAx) * step(fdY, 1.40) * 0.22;
       diffuseColor.rgb *= portalAo * outerPierTone * fireTint;
     `,
       )
@@ -262,11 +262,11 @@ float pillarsWallSootPlume(vec3 wp) {
         `
       #include <emissivemap_fragment>
       // Soft radial sunlight bounce from the blazing sun seal impact point (0, -1.65, -52.85)
-      // plus luminous warm pale-limestone hall-end fill across the double door leaves and cavetto pylon (matching S04)
+      // with tighter pylon falloff so the outer sandstone piers stay weathered and monumental (matching S04)
       vec3 sealDelta = vFarDoorWorldPos - vec3(0.0, -1.65, -52.85);
       float sealDist = length(sealDelta * vec3(0.82, 0.68, 1.0));
-      float sealHalo = exp(-sealDist * 0.72) * 1.45;
-      float pylonFill = exp(-sealDist * 0.22) * 0.42;
+      float sealHalo = exp(-sealDist * 0.72) * 1.55;
+      float pylonFill = exp(-sealDist * 0.34) * 0.24;
       // Modulate bounce by jamb recess AO & warm firelit bevel catch so the portal frame reads with sculpted depth
       float baseGround = smoothstep(-3.55, -2.95, vFarDoorWorldPos.y);
       totalEmissiveRadiance *= (sealHalo + pylonFill) * (0.62 + 0.38 * baseGround) * portalAo * (1.0 + bevelCatch * 0.62);
