@@ -843,25 +843,29 @@ float bDeckNoise(vec2 p) {
           float centerStrap = 1.0 - smoothstep(0.048, 0.086, ax);
           float strapEdge = (1.0 - smoothstep(0.0, 0.014, abs(abs(ax - 0.56) - 0.085))) + (1.0 - smoothstep(0.0, 0.014, abs(ax - 0.068)));
           float collarMask = clamp(lugBand + centerStrap * 0.78, 0.0, 1.0);
-          // Stepped seam groove where upper spine cap (y ~ 0.378) overhangs lower spine bar
-          float flangeGroove = (1.0 - smoothstep(0.0, 0.016, abs(lp.y - 0.379))) * smoothstep(0.35, 0.85, abs(ln.z));
-          // Forged bronze rivet studs along the spine web at |x| = 0.19, 0.37, 0.67 (y ~ 0.360)
+          // Stepped seam groove where upper spine cap (y ~ 0.378) overhangs lower spine bar, plus lower-lip forge crease
+          float flangeGroove = (1.0 - smoothstep(0.0, 0.017, abs(lp.y - 0.379))) * smoothstep(0.35, 0.85, abs(ln.z));
+          float lowerLipGroove = (1.0 - smoothstep(0.0, 0.015, abs(lp.y - 0.332))) * smoothstep(0.35, 0.85, abs(ln.z));
+          // Forged bronze rivet studs along the spine web at |x| = 0.19, 0.37, 0.67 (y ~ 0.356) with darkened forged seat halos
           float rivDx = min(min(abs(ax - 0.19), abs(ax - 0.37)), abs(ax - 0.67));
           float rivDist = length(vec2(rivDx, lp.y - 0.356));
           float rivMask = (1.0 - smoothstep(0.016, 0.025, rivDist)) * smoothstep(0.45, 0.90, abs(ln.z));
-          float rivRing = (1.0 - smoothstep(0.0, 0.011, abs(rivDist - 0.025))) * smoothstep(0.45, 0.90, abs(ln.z));
-          bSpineRivetHi = rivMask * smoothstep(-0.018, 0.016, lp.y - 0.356);
-          // Hand-hammered dimple mottling locked to local blade coordinates
+          float rivRing = (1.0 - smoothstep(0.0, 0.013, abs(rivDist - 0.026))) * smoothstep(0.45, 0.90, abs(ln.z));
+          float rivHalo = smoothstep(0.022, 0.032, rivDist) * (1.0 - smoothstep(0.032, 0.056, rivDist)) * smoothstep(0.45, 0.90, abs(ln.z));
+          bSpineRivetHi = rivMask * smoothstep(-0.016, 0.015, lp.y - 0.356);
+          // Hand-hammered dimple mottling & forge-scale patina locked to local blade coordinates
           float dimple = 0.5 + 0.5 * sin(lp.x * 42.0 + lp.y * 28.0) * cos(lp.x * 21.0 - lp.z * 34.0);
           float patina = 0.5 + 0.5 * sin(lp.x * 9.5 - lp.y * 14.0 + lp.z * 11.0);
-          // Deep crease darkening on downward faces and crisp burnished edge on top flange arris
-          float underCrease = (1.0 - smoothstep(-0.70, -0.15, ln.y)) * 0.42;
+          // Deep crease darkening on downward faces, recessed web channel, and crisp burnished wear on top & cap bevel arrises
+          float underCrease = (1.0 - smoothstep(-0.70, -0.15, ln.y)) * 0.48;
+          float webChannel = smoothstep(0.334, 0.348, lp.y) * (1.0 - smoothstep(0.366, 0.378, lp.y)) * smoothstep(0.45, 0.90, abs(ln.z));
           float topBurnish = smoothstep(0.45, 0.85, ln.y) * (0.45 + 0.55 * dimple);
-          bSpineArris = (1.0 - smoothstep(0.0, 0.018, abs(lp.y - 0.431))) * smoothstep(0.20, 0.90, abs(ln.z) + ln.y * 0.6) * (0.65 + 0.35 * dimple);
-          vec3 sootTone = vec3(0.38, 0.34, 0.28);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * sootTone, collarMask * 0.68);
-          diffuseColor.rgb *= (0.74 + 0.34 * dimple) * (0.86 + 0.20 * patina) * (1.0 - underCrease) * (1.0 - flangeGroove * 0.52) * (1.0 - clamp(strapEdge, 0.0, 1.0) * 0.45) * (1.0 - rivRing * 0.58);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.45 + vec3(0.09, 0.062, 0.026), clamp(topBurnish * 0.45 * (1.0 - collarMask * 0.65) + bSpineRivetHi * 0.72 + bSpineArris * 0.55, 0.0, 1.0));
+          float capArris = (1.0 - smoothstep(0.0, 0.014, abs(lp.y - 0.391))) * smoothstep(0.35, 0.90, abs(ln.z)) * (0.55 + 0.45 * dimple);
+          bSpineArris = clamp((1.0 - smoothstep(0.0, 0.018, abs(lp.y - 0.431))) * smoothstep(0.20, 0.90, abs(ln.z) + ln.y * 0.6) * (0.65 + 0.35 * dimple) + capArris * 0.62, 0.0, 1.0);
+          vec3 sootTone = vec3(0.32, 0.27, 0.21);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * sootTone, clamp(collarMask * 0.74 + webChannel * 0.26 + rivHalo * 0.46, 0.0, 0.88));
+          diffuseColor.rgb *= (0.70 + 0.36 * dimple) * (0.84 + 0.22 * patina) * (1.0 - underCrease) * (1.0 - flangeGroove * 0.64) * (1.0 - lowerLipGroove * 0.52) * (1.0 - clamp(strapEdge, 0.0, 1.0) * 0.52) * (1.0 - rivRing * 0.76);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.52 + vec3(0.11, 0.074, 0.030), clamp(topBurnish * 0.48 * (1.0 - collarMask * 0.65) + bSpineRivetHi * 0.80 + bSpineArris * 0.62, 0.0, 1.0));
         } else {
           // Sculpted hammered antique-gold sun-hub half-disc boss under the spine bar (matching S06 dome depth, rim crease & firelit gleam)
           float vTex = 1.0 - vMapUv.y;
@@ -941,7 +945,7 @@ float bDeckNoise(vec2 p) {
         `,
       );
   };
-  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v5';
+  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v6';
 
   const fireBowlBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_fire_bowl_bronze',
