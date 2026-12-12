@@ -572,9 +572,9 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
           if (dLane < 0.38) {
             // Taper the canyon trailhead softly toward wz = 48.8
             const trailFade = l === 4 ? Math.max(0, Math.min(1, (wz - 48.7) / 2.7)) : 1.0;
-            // Deeper compacted core down the middle of the footpath, feathered at the edges
+            // Deeper compacted core down the middle of the footpath, feathered at the edges (subtle sandy tone, never dark stains)
             const core = softShadowFactor(dLane + halfW * 0.42, 0.24) * 0.35 + 0.65;
-            const laneVal = softShadowFactor(dLane, 0.26) * str * core * grain * trailFade;
+            const laneVal = softShadowFactor(dLane, 0.26) * (str * 0.34) * core * grain * trailFade;
             shadow = Math.max(shadow, laneVal);
           }
         }
@@ -633,9 +633,9 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
           const heelD = Math.hypot((lx + 0.105) / 0.108, lz / 0.082) - 1.0;
           const bootD = Math.min(foreD, heelD);
           if (bootD < 0.65) {
-            // Directional raking-light depression: deeper shadow on sun-facing inner wall of the footprint
+            // Directional raking-light depression: subtle warm sandy recess rather than dark blotches
             const sunBias = 0.78 + 0.42 * Math.max(-0.55, Math.min(0.85, (dx * -shDirX + dz * -shDirZ) * 4.8));
-            const pit = softShadowFactor(bootD * 0.105, 0.062) * str * sunBias;
+            const pit = softShadowFactor(bootD * 0.105, 0.062) * (str * 0.30) * sunBias;
             shadow = Math.max(shadow, pit);
           }
         }
@@ -664,7 +664,7 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
           const lz = (-dx * sa + dz * ca) / rz;
           const d = Math.hypot(lx, lz) - 1.0;
           if (d < 0.55) {
-            shadow = Math.max(shadow, softShadowFactor(d * 0.22, 0.16) * str * grain);
+            shadow = Math.max(shadow, softShadowFactor(d * 0.22, 0.16) * (str * 0.34) * grain);
           }
         }
       }
