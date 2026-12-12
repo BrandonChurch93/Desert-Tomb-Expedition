@@ -3134,10 +3134,17 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   exp( -dR1 * dR1 ) * min( 1.2, uRampA.z * 0.52 ) +
                   exp( -dL2 * dL2 ) * min( 1.2, uRampB.x * 0.58 );
                 lightMapIrradiance += vec3( 0.24, 0.105, 0.030 ) * ( edgeMask * bounce * lightMapIntensity );
+                // Soft warm desert sky-bounce gradient along the lower edges & soffits of ceiling beams above the exit opening (Re-Judge 177 Gap #3)
+                float exitProx = 1.0 - smoothstep( 0.0, 13.5, -vRampStoneWPos.z );
+                float exitCenter = 0.42 + 0.58 * ( 1.0 - smoothstep( 0.85, 2.25, abs( vRampStoneWPos.x ) ) );
+                float exitLowEdge = beamHigh * ( 1.0 - smoothstep( 4.02, 4.46, vRampStoneAbove ) );
+                float exitFace = clamp( underFace * 0.85 + clamp( -stN.z, 0.0, 1.0 ) * 0.95, 0.0, 1.0 );
+                float exitSkyBounce = exitProx * exitProx * exitCenter * exitLowEdge * exitFace * min( 1.25, uRampA.x );
+                lightMapIrradiance += vec3( 1.18, 0.84, 0.46 ) * ( exitSkyBounce * lightMapIntensity );
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.stone.v4';
+        mat.customProgramCacheKey = () => 'ramp.baked.stone.v5';
       }
       if (name === 'ramp_ceiling') {
         // Compress bright mid-corridor baked coffer glare so the overhead ceiling recedes smoothly into warm umber shadow (S03),
