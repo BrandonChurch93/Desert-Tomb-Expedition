@@ -278,29 +278,37 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       smoothstep01((0.044 - z) / 0.005) *
       smoothstep01((r - 0.0126) / 0.0016);
 
-    // 3) Q3 Trial 48 + 56 + 60: cool weathered gunmetal-pewter forged iron base neutralizing the warm rust-brown map so the shaft reads as dark forged steel (DS P1)
-    let cr = 0.22;
-    let cg = 0.46;
-    let cb = 1.16;
+    // 3) Q3 Trial 48 + 56 + 60 + 86: cool weathered gunmetal-pewter forged iron base with hand-forged hammer-dimple
+    // & dark charcoal forge-scale mottle across the shaft & gooseneck (DS P1, zero runtime cost)
+    const forgeDimple =
+      0.5 +
+      0.28 * Math.sin(y * 190.0 + x * 240.0 - z * 170.0) +
+      0.22 * Math.cos(y * 340.0 - z * 260.0 + x * 150.0);
+    const scalePit = smoothstep01((0.46 - forgeDimple) / 0.28);
+    const forgeTone = 1.0 - 0.54 * scalePit;
+    let cr = 0.22 * forgeTone;
+    let cg = 0.46 * forgeTone;
+    let cb = 1.16 * forgeTone;
 
-    // 4) Q3 Trial 75: Signature DS P1 dark forged charcoal-iron body with localized cool scraped bare-steel gouges along the upper gooseneck shoulder, outer bend arch, and sharp octagonal bevel ridges (preserving cool steel ratio so the hook reads as forged iron, never warm bronze)
+    // 4) Q3 Trial 75 + 86: Signature DS P1 dark forged charcoal-iron body with localized cool scraped bare-steel gouges
+    // along the upper gooseneck shoulder, outer bend arch, and sharp octagonal bevel ridges (preserving cool steel ratio)
     const shoulderY = smoothstep01((y - 0.142) / 0.016) * smoothstep01((0.262 - y) / 0.012);
     const outerCurve = smoothstep01((0.068 - z) / 0.038) * smoothstep01((z + 0.024) / 0.020);
     const scrapeNoise =
       0.5 +
       0.30 * Math.sin(y * 165.0 + z * 135.0 + x * 195.0) +
       0.20 * Math.cos(y * 305.0 - z * 185.0 + 1.4);
-    const scrapePatch = shoulderY * outerCurve * smoothstep01((scrapeNoise - 0.42) / 0.20);
+    const scrapePatch = shoulderY * outerCurve * smoothstep01((scrapeNoise - 0.40) / 0.20);
     // Crisp worn steel highlight along sharp octagonal shaft bevels above the riveted belt loop and outer hook ridge
     const octBevel =
       smoothstep01((y - 0.124) / 0.010) *
-      smoothstep01((0.252 - y) / 0.018) *
-      smoothstep01((Math.abs(nx) * 0.55 + Math.abs(nz) * 0.45 - 0.56) / 0.22) *
-      0.36;
-    const steelWear = Math.min(1, scrapePatch * 1.35 + octBevel);
-    cr += steelWear * 0.56;
-    cg += steelWear * 1.12;
-    cb += steelWear * 2.55;
+      smoothstep01((0.258 - y) / 0.016) *
+      smoothstep01((Math.abs(nx) * 0.55 + Math.abs(nz) * 0.45 - 0.52) / 0.22) *
+      (0.32 + 0.28 * forgeDimple);
+    const steelWear = Math.min(1, scrapePatch * 1.42 + octBevel);
+    cr += steelWear * 0.60;
+    cg += steelWear * 1.18;
+    cb += steelWear * 2.62;
 
     // 5) Nail-puller claw tips (z > 0.038, y < 0.175): crisp cool brushed steel instead of warm tan/cream (DS P1)
     const clawMask = smoothstep01((z - 0.038) / 0.012) * smoothstep01((0.175 - y) / 0.018);
