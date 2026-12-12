@@ -362,21 +362,31 @@ void main() {`,
         float leatherMask = shaftMask * (1.0 - woodMask) * (1.0 - tMetal) * smoothstep(-0.112, -0.098, vTorchSelfLocalPos.y);
         float otherShaftMask = shaftMask * (1.0 - woodMask) * (1.0 - leatherMask);
         outgoingLight += baseAlb * otherShaftMask * camShade * 0.62 * vec3(1.0, 0.68, 0.36);
-        // Q3 Trial 44 + Trial 58: deepen pale grey-taupe leather wrap into DS T1's rich oiled saddle-chestnut leather with crisp cross-stitching & satin sheen
+        // Q3 Trial 44 + 58 + 80: DS T1 rich oiled saddle-chestnut leather grip wrap with tactile pebble/crease grain, helical wrap ridges, crisp top binding lip, and warm torchlight catching the baked cross-stitching
         if (leatherMask > 0.001) {
           float gripAngle = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
-          float leatherRib = 0.86 + 0.14 * sin(vTorchSelfLocalPos.y * 145.0 + gripAngle * 2.0);
-          float stitchSeam = smoothstep(0.92, 0.99, cos(gripAngle - 0.35)) * (0.5 + 0.5 * sin(vTorchSelfLocalPos.y * 420.0));
+          float wrapWave = 0.5 + 0.5 * sin(vTorchSelfLocalPos.y * 165.0 + gripAngle * 2.0);
+          float wrapCrease = smoothstep(0.0, 0.28, wrapWave);
+          float leatherPebble = 0.84 + 0.16 * (
+            0.55 * sin(gripAngle * 34.0 + vTorchSelfLocalPos.y * 280.0) +
+            0.45 * cos(gripAngle * 52.0 - vTorchSelfLocalPos.y * 360.0)
+          );
+          float leatherRib = mix(0.68, 1.12, wrapCrease) * leatherPebble;
+          float topLipGroove = 1.0 - 0.52 * smoothstep(0.035, 0.041, vTorchSelfLocalPos.y);
+          float topLipBevel = smoothstep(0.029, 0.034, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.035, 0.040, vTorchSelfLocalPos.y));
+          // Accentuate the baked pale-ecru cross-stitching already in baseAlb so stitches catch warm firelight without artificial stripes
+          float albLumL = dot(baseAlb, vec3(0.299, 0.587, 0.114));
+          float stitchPop = smoothstep(0.055, 0.135, albLumL);
           float ndhL = max(0.0, dot(nView, tHFlame));
           float ndhL2 = ndhL * ndhL;
           float ndhL4 = ndhL2 * ndhL2;
           float leatherSpec = ndhL4 * ndhL4 * ndhL2;
           float topFade = 0.72 + 0.28 * smoothstep(-0.100, 0.035, vTorchSelfLocalPos.y);
-          outgoingLight *= mix(vec3(1.0), vec3(0.54, 0.24, 0.09), leatherMask);
+          outgoingLight *= mix(vec3(1.0), vec3(0.46, 0.20, 0.075) * topLipGroove, leatherMask);
           outgoingLight += leatherMask * topFade * (
-            (baseAlb * 1.10 + vec3(0.0055, 0.0014, 0.0002)) * leatherRib * camShade * vec3(1.48, 0.50, 0.12) +
-            stitchSeam * camShade * 0.022 * vec3(1.36, 0.94, 0.50) +
-            leatherSpec * 0.15 * vec3(1.48, 0.80, 0.28)
+            (baseAlb * 1.16 + vec3(0.0045, 0.0011, 0.0002)) * leatherRib * topLipGroove * camShade * vec3(1.48, 0.50, 0.12) +
+            stitchPop * camShade * 0.045 * vec3(1.42, 1.02, 0.56) +
+            (leatherSpec * (0.14 + 0.06 * leatherPebble) + topLipBevel * camShade * 0.038) * vec3(1.48, 0.80, 0.28)
           );
         }
         // Q3 Trial 45 + 63 + 72: fine-grained charred oak wood shaft (DS T1) — tight oak fibers (no wide zebra stripes), deep soot-charred espresso collar transition, and warm hand-rubbed walnut satin above the leather wrap
