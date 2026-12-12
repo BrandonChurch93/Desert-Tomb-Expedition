@@ -280,7 +280,11 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float dzP = max(0.0, max(0.55 - wz, wz - 1.95));
       pContact = exp(-(dxP * dxP + dzP * dzP) / 0.032) * 0.16;
     }
-    stoneMod *= (1.0 + ripple * mix(0.18, 0.12, fgSun)) * (1.0 - pContact);
+    // Crisp raking-sun aeolian sand ripples & warm golden-ochre trough warmth (prevents pale sunlit clipping, matching SR2 02)
+    float rAmp = mix(0.29, 0.24, fgSun);
+    float rTrough = clamp(-ripple * 0.85, 0.0, 1.0);
+    gl_FragColor.rgb *= mix(vec3(1.0), vec3(0.94, 0.76, 0.56), rTrough * mix(0.32, 0.58, fgSun));
+    stoneMod *= (1.0 + ripple * rAmp) * mix(1.0, 0.89, fgSun) * (1.0 - pContact);
   }\n`
       : '';
 
