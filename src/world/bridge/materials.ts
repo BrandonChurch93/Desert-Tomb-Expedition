@@ -580,22 +580,24 @@ float bDeckNoise(vec2 p) {
     float bOuterJambArris = (1.0 - smoothstep(0.0, 0.032, abs(bAbsX - 1.015))) * bJambY * smoothstep(0.25, 0.80, bPortalN.z);
     float bLintelArris = (1.0 - smoothstep(0.0, 0.036, abs(vBridgeGoldWorldPos.y + 1.15))) * (1.0 - smoothstep(0.64, 0.84, bAbsX)) * bDoorMask;
     bPortalArrisGlint = clamp(
-      bSunCrownHighlight * 1.10 + bSunBezelCrest * 0.95 + bRayCrest * smoothstep(0.0, 0.65, bPortalN.z) * 0.85 +
-      bCorniceLip * 0.64 + bTorusCrest * 0.52 + bInnerJambArris * 0.62 + bOuterJambArris * 0.44 + bLintelArris * 0.52,
+      bSunCrownHighlight * 1.24 + bSunBezelCrest * 1.12 + bRayCrest * smoothstep(-0.05, 0.60, bPortalN.z) * 1.05 +
+      bCorniceLip * 0.82 + bTorusCrest * 0.68 + bInnerJambArris * 0.80 + bOuterJambArris * 0.58 + bLintelArris * 0.68,
       0.0,
       1.0
     ) * bGoldIsPortal;
     bPortalAO = clamp(
-      bSunInnerGroove * 0.95 + bSunRayRoot * 0.90 + bDomePerimeter * 0.46 + bDomeLowerCrescent * 0.82 + bRayValley * 0.78 + bRayShadowSide * 0.72 + bSunSeatAO * 0.74 +
-      bUnderCornice * 0.96 + bUnderTorus * 0.82 + bJambGroove * 0.74 + bDoorFoot * 0.54 + bLeafSeam * 0.28 + bLeafPatina * 0.18,
+      bSunInnerGroove * 0.98 + bSunRayRoot * 0.94 + bDomePerimeter * 0.58 + bDomeLowerCrescent * 0.88 + bRayValley * 0.86 + bRayShadowSide * 0.78 + bSunSeatAO * 0.78 +
+      bUnderCornice * 0.98 + bUnderTorus * 0.88 + bJambGroove * 0.84 + bDoorFoot * 0.60 + bLeafSeam * 0.34 + bLeafPatina * 0.22,
       0.0,
-      0.95
+      0.96
     ) * bGoldIsPortal;
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.76, 0.58, 0.32), bLeafPatina * 0.54);
-    diffuseColor.rgb *= (0.90 + 0.18 * bLeafRand) * (1.0 - bLeafSeam * 0.26) * mix(1.0, bBrushedSheen, bDoorMask) * mix(1.0, bDomeHammer, bDomeMask);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.18, 0.095, 0.024), bPortalAO * 0.88);
-    diffuseColor.rgb *= (1.0 - bPortalAO * 0.62);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.32, 1.16, 0.82) + vec3(0.088, 0.054, 0.012), clamp(bSunCrownHighlight * 0.92 + bSunBezelCrest * 0.72 + bRayCrest * 0.44 + bInnerJambArris * 0.42 + bLintelArris * 0.36, 0.0, 1.0));
+    // Shift portal surround & sun disc from pale ochre-tan to rich burnished antique Egyptian gold leaf (matching S06)
+    diffuseColor.rgb *= vec3(1.06, 0.93, 0.70);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.70, 0.50, 0.24), bLeafPatina * 0.58);
+    diffuseColor.rgb *= (0.88 + 0.22 * bLeafRand) * (1.0 - bLeafSeam * 0.32) * mix(1.0, bBrushedSheen, bDoorMask) * mix(1.0, bDomeHammer, bDomeMask);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.14, 0.072, 0.016), bPortalAO * 0.90);
+    diffuseColor.rgb *= (1.0 - bPortalAO * 0.66);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.38, 1.18, 0.78) + vec3(0.11, 0.068, 0.014), clamp(bSunCrownHighlight * 0.96 + bSunBezelCrest * 0.84 + bRayCrest * 0.60 + bInnerJambArris * 0.54 + bOuterJambArris * 0.36 + bLintelArris * 0.46 + bCorniceLip * 0.44, 0.0, 1.0));
     // Recessed inner passage jamb returns & soffit (z in [-65.90, -64.99]):
     // crisp burnished-gold threshold lip stepping sharply into deep shadowed tomb-interior stone with masonry courses
     if (vBridgeGoldWorldPos.z < -64.99 && vBridgeGoldWorldPos.z > -65.91 && bAbsX < 0.70) {
@@ -650,7 +652,7 @@ float bDeckNoise(vec2 p) {
   }`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v20';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v21';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
