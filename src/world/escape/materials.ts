@@ -48,9 +48,9 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
   const sandCurtain = new THREE.MeshLambertMaterial({
     name: 'escape_sand_curtain',
     map: atlas.sandCurtain,
-    color: 0xf4dca8,
-    emissive: new THREE.Color(0x6e5128),
-    emissiveIntensity: 0.42,
+    color: 0xfff3d4,
+    emissive: new THREE.Color(0xdcb978),
+    emissiveIntensity: 0.72,
     transparent: true,
     opacity: 0.72,
     side: THREE.DoubleSide,

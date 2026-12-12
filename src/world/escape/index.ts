@@ -440,12 +440,12 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       // Compensate the warm golden sandCurtain texture with a cool silver-blue multiplier at night
       // so the pouring doorway sand stream reads as moonlit limestone dust instead of yellow (SR4 13a)
       materials.sandCurtain.color
-        .setHex(0xf4dca8)
+        .setHex(0xfff3d4)
         .lerp(new THREE.Color(0x768ca8), nightBlend);
       materials.sandCurtain.emissive
-        .setHex(0x6e5128)
+        .setHex(0xdcb978)
         .lerp(new THREE.Color(0x182230), nightBlend);
-      materials.sandCurtain.emissiveIntensity = 0.42 + (0.14 - 0.42) * nightBlend;
+      materials.sandCurtain.emissiveIntensity = 0.72 + (0.14 - 0.72) * nightBlend;
       materials.sandCurtain.opacity *= 1 - 0.46 * nightBlend;
     } else {
       moonLight.color.setHex(ESCAPE_LIGHTING.nightMoon.color);
@@ -477,9 +477,9 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       geom.debrisSparksMesh.visible = active;
       materials.debrisSpark.opacity = 0.92;
       materials.dustHazeSheet.color.setHex(0xf4dfb4);
-      materials.sandCurtain.color.setHex(0xf4dca8);
-      materials.sandCurtain.emissive.setHex(0x6e5128);
-      materials.sandCurtain.emissiveIntensity = 0.42;
+      materials.sandCurtain.color.setHex(0xfff3d4);
+      materials.sandCurtain.emissive.setHex(0xdcb978);
+      materials.sandCurtain.emissiveIntensity = 0.72;
     }
   };
 
