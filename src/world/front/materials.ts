@@ -163,14 +163,23 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float plinthDustBand = clamp((plinthBaseY + 0.10 - wy) * 3.5, 0.0, 1.0)
                            * clamp((wz - 0.55) * 2.8, 0.0, 1.0) * (0.50 + 0.50 * nStone);
       float upCatch = clamp((cn.y - 0.16) * 1.9, 0.0, 1.0);
+      float creaseCatch = clamp(cn.y * 0.60 + cn.z * 0.55 + 0.25, 0.0, 1.0);
       float lapDust = max(0.0, 1.0 - abs(wy - 0.46) * 3.4) * clamp((0.56 - colDistX) * 2.5, 0.0, 1.0) * clamp((wz - 0.86) * 3.5, 0.0, 1.0);
+      float elbowCrookDust = max(0.0, 1.0 - abs(wy - 0.72) * 4.4) * clamp((colDistX - 0.22) * 7.5, 0.0, 1.0)
+                           * clamp((0.56 - colDistX) * 5.0, 0.0, 1.0) * clamp((wz - 0.82) * 4.2, 0.0, 1.0);
+      float lapCreaseDust = max(0.0, 1.0 - abs(wy - 0.54) * 5.6) * clamp((0.46 - colDistX) * 3.2, 0.0, 1.0) * clamp((wz - 0.88) * 4.2, 0.0, 1.0);
+      float torsoVeil = max(0.0, 1.0 - abs(wy - 0.92) * 2.4) * clamp((0.36 - colDistX) * 3.6, 0.0, 1.0)
+                      * clamp((wz - 0.92) * 4.5, 0.0, 1.0) * clamp(nStone * 1.35 - 0.30, 0.0, 1.0) * (wx < 0.0 ? 0.34 : 0.10);
       float shoulderDust = max(0.0, 1.0 - abs(wy - 1.28) * 4.2) * clamp((colDistX - 0.10) * 6.0, 0.0, 1.0) * clamp((0.60 - colDistX) * 4.0, 0.0, 1.0);
       float crownDust = max(0.0, 1.0 - abs(wy - 1.98) * 4.2) * clamp((0.48 - colDistX) * 2.8, 0.0, 1.0);
       float throneShelfDust = max(0.0, 1.0 - abs(wy - 0.08) * 2.6) * clamp((colDistX - 0.20) * 4.5, 0.0, 1.0) * clamp((0.64 - colDistX) * 6.0, 0.0, 1.0);
       float lapCreviceAO = max(0.0, 1.0 - abs(wy - 0.48) * 12.0) * clamp((0.44 - colDistX) * 3.0, 0.0, 1.0) * 0.28;
       float shoulderCreviceAO = max(0.0, 1.0 - abs(wy - 1.24) * 16.0) * clamp((colDistX - 0.16) * 5.0, 0.0, 1.0) * clamp((0.54 - colDistX) * 7.0, 0.0, 1.0) * 0.22;
       float crownBaseAO = max(0.0, 1.0 - abs(wy - 1.88) * 18.0) * clamp((0.32 - colDistX) * 4.0, 0.0, 1.0) * 0.24;
-      float colDust = clamp(((lapDust * 0.68 + shoulderDust * 0.64 + crownDust * 0.58 + throneShelfDust * 0.54) * upCatch + plinthDustBand * 0.44) * (0.62 + 0.38 * nStone), 0.0, 0.68) * colMask;
+      float leftShadeBoost = wx < 0.0 ? 1.0 : 0.45;
+      float colDust = clamp(((lapDust * 0.68 + shoulderDust * 0.64 + crownDust * 0.58 + throneShelfDust * 0.54) * upCatch
+                    + (elbowCrookDust * 0.50 + lapCreaseDust * 0.46 + torsoVeil) * creaseCatch * leftShadeBoost
+                    + plinthDustBand * 0.44) * (0.62 + 0.38 * nStone), 0.0, 0.72) * colMask;
       float colRelief = (1.0 - underAO) * (1.0 - sideAO) * max(0.26, 1.0 - pitDark - lapCreviceAO - shoulderCreviceAO - crownBaseAO)
                       * (0.98 + (nStone - 0.5) * 0.20 + grainA * 0.09 + planeLit);
       colRelief = mix(colRelief, max(colRelief, 1.14), max(plinthDustBand * 0.60, colDust * 0.72));
