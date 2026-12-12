@@ -286,32 +286,42 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     const tremor = smoothNoise(seed, TREMOR_STREAM, 0, t * 8.5) * 0.025 * (0.25 + 0.75 * progress);
     geom.brokenLintelsMesh.position.set(tremor, Math.abs(tremor) * 0.5, 0);
 
-    // 6. Falling painted ceiling chunks & sandstone rubble blocks
-    updateInstancedFalling(geom.ceilingChunksMesh, geom.ceilingChunkSeeds, t);
-    updateInstancedFalling(geom.rubbleBlocksMesh, geom.rubbleBlockSeeds, t);
+    const nightBlend = computeEscapeNightBlend(active, progress);
+    // Once fully outside the sealed tomb (nightBlend >= 0.99, s13a / s13b), cull deep-interior-only
+    // escape collapse meshes occluded behind the sealed doorway breach at z = 0.82 (keep
+    // sandCurtainsMesh, sandConesMesh, doorwayHeapMesh, and doorway_masonry visible).
+    const showDeepInterior = nightBlend < 0.99;
+
+    // 6. Falling painted ceiling chunks & sandstone rubble blocks (skip matrix uploads when hidden outside)
+    if (showDeepInterior) {
+      updateInstancedFalling(geom.ceilingChunksMesh, geom.ceilingChunkSeeds, t);
+      updateInstancedFalling(geom.rubbleBlocksMesh, geom.rubbleBlockSeeds, t);
+    }
 
     // 7. Rolling dust/haze sheets & swirling debris/sparks
     const dustPulse = 0.9 + 0.1 * Math.sin(t * 0.9 + seed * 0.17);
     materials.dustHazeSheet.opacity = (0.48 + 0.44 * progress) * dustPulse;
     geom.dustSheetsMesh.position.x = Math.sin(t * 0.35) * 0.22;
 
-    const sparkSeeds = geom.debrisSparkSeeds;
-    for (let i = 0; i < sparkSeeds.length; i++) {
-      const sp = sparkSeeds[i];
-      const ang = sp.phase + t * sp.speed;
-      tmpPos.set(
-        sp.baseX + Math.sin(ang) * sp.radius,
-        sp.baseY + Math.cos(ang * 0.77) * sp.radius * 0.65,
-        sp.baseZ + Math.sin(ang * 0.63 + 1.2) * sp.radius,
-      );
-      tmpEuler.set(ang * 0.8, ang * 1.1, ang * 0.5);
-      tmpQuat.setFromEuler(tmpEuler);
-      const sScale = sp.scale * (0.4 + 0.6 * progress);
-      tmpScale.set(sScale, sScale, sScale);
-      dummyMat.compose(tmpPos, tmpQuat, tmpScale);
-      geom.debrisSparksMesh.setMatrixAt(i, dummyMat);
+    if (showDeepInterior) {
+      const sparkSeeds = geom.debrisSparkSeeds;
+      for (let i = 0; i < sparkSeeds.length; i++) {
+        const sp = sparkSeeds[i];
+        const ang = sp.phase + t * sp.speed;
+        tmpPos.set(
+          sp.baseX + Math.sin(ang) * sp.radius,
+          sp.baseY + Math.cos(ang * 0.77) * sp.radius * 0.65,
+          sp.baseZ + Math.sin(ang * 0.63 + 1.2) * sp.radius,
+        );
+        tmpEuler.set(ang * 0.8, ang * 1.1, ang * 0.5);
+        tmpQuat.setFromEuler(tmpEuler);
+        const sScale = sp.scale * (0.4 + 0.6 * progress);
+        tmpScale.set(sScale, sScale, sScale);
+        dummyMat.compose(tmpPos, tmpQuat, tmpScale);
+        geom.debrisSparksMesh.setMatrixAt(i, dummyMat);
+      }
+      finishInstanceUpdate(geom.debrisSparksMesh);
     }
-    finishInstanceUpdate(geom.debrisSparksMesh);
 
     // 8. Blinding warm canyon-mouth daylight rescue shaft intensifies toward exit rescue
     const shimmer = 0.92 + 0.08 * smoothNoise(seed, SHIMMER_STREAM, 0, t * 2.4);
@@ -321,19 +331,22 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     rescueSpotLight.intensity = ESCAPE_LIGHTING.rescueDaylight.maxIntensity * rescueStrength;
 
     // 9. Exterior night transition (SR4 13a / 13b): smooth twilight crossfade across progress 0.58..0.90
-    const nightBlend = computeEscapeNightBlend(active, progress);
-    // Once fully outside the sealed tomb (nightBlend >= 0.99, s13a / s13b), cull deep-interior-only
-    // escape collapse meshes occluded behind the sealed doorway breach (keep sandCurtainsMesh visible
-    // through the doorway gap; 0 visual change, big s13a win-back).
-    const showDeepInterior = nightBlend < 0.99;
     geom.sandFloodInteriorMesh.visible = showDeepInterior;
     geom.sandFloodRampMesh.visible = showDeepInterior;
     geom.dustSheetsMesh.visible = showDeepInterior;
     geom.ceilingChunksMesh.visible = showDeepInterior;
+    geom.rubbleBlocksMesh.visible = showDeepInterior;
+    geom.brokenLintelsMesh.visible = showDeepInterior && !pastCanyonMouth && !deepInteriorEscape;
     geom.fallingKingMesh.visible = showDeepInterior;
     geom.fallenKingMesh.visible = showDeepInterior;
-    const brokenDrums = group.getObjectByName('escape_hero_broken_pillar_drums');
-    if (brokenDrums) brokenDrums.visible = showDeepInterior;
+    for (const occludedOutside of [
+      'escape_hero_broken_pillar_drums',
+      'escape_hero_doorway_frame',
+      'escape_hero_fractured_lintels',
+    ]) {
+      const h = group.getObjectByName(occludedOutside);
+      if (h) h.visible = showDeepInterior && !deepInteriorEscape;
+    }
 
     nightAtmosphere.apply(group, nightBlend, t);
     galleryCollapseFx.apply(group, active, progress);
