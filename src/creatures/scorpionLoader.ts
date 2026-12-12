@@ -507,9 +507,14 @@ export function makeScorpionChitin(
         float needleOuterArc = smoothstep(-0.22, 0.42, nView.y + nView.x * 0.45);
         float needleCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
         warmRim += vec3(1.00, 0.88, 0.50) * needleGrazing * needleOuterArc * telsonNeedle * (2.85 + 1.65 * telsonTip) * (0.62 + 0.38 * rimDrive) * nearCamDamp * needleCloseMask;` : claw ? `
-        // Soft broad keel highlight + one-sided torch-lit organic pit lips on near claw (no tiled pattern)
+        // Soft broad keel highlight + one-sided torch-lit organic pit lips on near claw + crisp grazing torchlight rim along raised pincer jaw serrations
         float pitTorchLip = clamp(dot(_clawBumpGrad, vec3(0.45, 0.78, 0.35)), 0.0, 1.0) * clawPit;
-        warmRim += (vec3(1.00, 0.80, 0.48) * clawBroadKeel * (0.045 + 0.065 * clawCurve) + vec3(1.00, 0.76, 0.42) * pitTorchLip * (0.065 + 0.055 * clawCurve)) * clawNear * (1.0 - clawSocket);` : leg ? `
+        float axJaw = abs(vClawObjPos.x);
+        float jawSlender = 1.0 - smoothstep(0.095, 0.145, abs(vClawObjPos.y) + abs(vClawObjPos.z));
+        float jawBlade = clamp(smoothstep(0.68, 0.88, axJaw) + smoothstep(0.24, 0.42, axJaw) * jawSlender, 0.0, 1.0);
+        float jawRim = sharpRim * (0.45 + 0.55 * rim);
+        warmRim += ((vec3(1.00, 0.80, 0.48) * clawBroadKeel * (0.045 + 0.065 * clawCurve) + vec3(1.00, 0.76, 0.42) * pitTorchLip * (0.065 + 0.055 * clawCurve)) * clawNear
+          + vec3(1.00, 0.84, 0.46) * jawBlade * jawRim * (0.62 + 0.38 * rimDrive) * nearCamDamp * (0.35 + 0.95 * clawFar) * 1.45) * (1.0 - clawSocket);` : leg ? `
         // Thin grazing torchlight rim separating overlapping leg segments & joints cleanly from the body
         warmRim += vec3(1.00, 0.80, 0.44) * sharpRim * (1.0 - legSocket * 0.72) * (0.42 + 0.58 * legKnuckleLip) * (0.45 + 0.55 * rimDrive) * nearCamDamp * legCloseMask;` : chelicera ? `
         // Pinpoint warm torchlight catchlights on glassy black scorpion ocelli + forward bevel catchlight on mouthpart fangs
@@ -530,7 +535,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v26'
+    ? 'scorpion-claw-wear-v27'
     : telson
       ? 'scorpion-telson-venom-v6'
       : leg
