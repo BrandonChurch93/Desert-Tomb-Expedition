@@ -401,6 +401,7 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
     if (!(child instanceof THREE.Mesh)) return;
     const geom = child.geometry as THREE.BufferGeometry | undefined;
     const pos = geom?.getAttribute('position');
+    const norm = geom?.getAttribute('normal');
     if (!geom || !pos) return;
     const colors = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) {
@@ -443,6 +444,18 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         colors[i * 3] = Math.min(1, floorShade * 0.80);
         colors[i * 3 + 1] = Math.min(1, floorShade * 0.85);
         colors[i * 3 + 2] = Math.min(1, floorShade * 0.96);
+        touched = true;
+      } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y > 2.35 && y < 4.55) {
+        // Upper painted-band lotus collar transitions on mid-hall & far columns:
+        // subtle warm upward flame-bounce glint catching the necking collar & flared capital underside
+        const collarBell = Math.sin(Math.max(0, Math.min(1, (y - 2.35) / 2.20)) * Math.PI);
+        const depthBoost = 0.35 + 0.65 * Math.max(0, Math.min(1, (-z - 34.0) / 5.5));
+        const aisleFacing = Math.max(0, Math.min(1, (4.35 - Math.abs(x)) / 1.55));
+        const downBounce = norm ? Math.max(0, -norm.getY(i) * 0.65 + 0.35) : 0.65;
+        const glint = collarBell * depthBoost * (0.42 + 0.58 * aisleFacing) * (0.55 + 0.45 * downBounce);
+        colors[i * 3] = 1.0 + glint * 0.34;
+        colors[i * 3 + 1] = 1.0 + glint * 0.22;
+        colors[i * 3 + 2] = 1.0 + glint * 0.06;
         touched = true;
       } else {
         colors[i * 3] = 1;
