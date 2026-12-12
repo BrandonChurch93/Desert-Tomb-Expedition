@@ -2197,29 +2197,29 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
       const sunDot = Math.max(0, fnx * sunDir.x + fny * sunDir.y + fnz * sunDir.z);
       const rimDot = Math.max(0, fny * 0.62 - fnz * 0.58 + fnx * 0.25);
       // Deeper contact-shadow AO right where the boulder meets the drifted sand skirt
-      const baseT = Math.max(0, Math.min(1, (-vy / Math.max(0.08, sy) - 0.04) / 0.38));
-      const baseAO = 1.0 - baseT * 0.56;
+      const baseT = Math.max(0, Math.min(1, (-vy / Math.max(0.08, sy) - 0.02) / 0.40));
+      const baseAO = 1.0 - baseT * 0.72;
       // Stepped sedimentary strata ridges & fracture grooves matching the canyon walls
       const bedStep = Math.tanh(Math.sin(vy * 22.0 + pA + vx * 1.4) * 2.2);
       const fractureNotch = Math.sin(vx * 7.8 - vz * 6.4 + pB) * 0.06;
-      const strataBand = 0.85 + 0.16 * bedStep + fractureNotch;
+      const strataBand = 0.84 + 0.17 * bedStep + fractureNotch;
       // Crisp cleaved shoulder catchlight where upper horizontal cap meets steep fracture faces
-      const ridgeCatch = fny > 0.38 && fny < 0.84 ? (1.0 - Math.abs(fny - 0.61) / 0.23) * 0.14 : 0;
+      const ridgeCatch = fny > 0.36 && fny < 0.84 ? (1.0 - Math.abs(fny - 0.60) / 0.24) * 0.18 : 0;
 
       if (isSilhouetted) {
-        // Sharply faceted desert boulder: deep warm umber shadow + crisp sunlit cleaved crown & strata rim
-        const lit = Math.pow(sunDot, 1.45) * 0.72 + Math.pow(rimDot, 1.55) * 0.30 + ridgeCatch;
-        const shade = (0.34 + lit) * baseAO * strataBand;
-        const rimWarm = Math.min(1, lit * 0.90);
-        fCols[i * 3] = shade * (1.08 + rimWarm * 0.24);
-        fCols[i * 3 + 1] = shade * (0.84 + rimWarm * 0.16);
-        fCols[i * 3 + 2] = shade * (0.66 + rimWarm * 0.06);
+        // Deep canyon-shadow silhouetted sandstone boulder: rich dark umber flanks + crisp narrow bounced-light crown bevel
+        const lit = Math.pow(sunDot, 2.35) * 0.48 + Math.pow(rimDot, 2.10) * 0.24 + ridgeCatch;
+        const shade = (0.19 + lit) * baseAO * strataBand;
+        const rimWarm = Math.min(1, lit * 1.05);
+        fCols[i * 3] = shade * (0.94 + rimWarm * 0.30);
+        fCols[i * 3 + 1] = shade * (0.74 + rimWarm * 0.20);
+        fCols[i * 3 + 2] = shade * (0.62 + rimWarm * 0.10);
       } else {
         // Sunlit warm golden-ochre cleaved desert sandstone boulder at the shadow boundary
-        const lit = Math.pow(sunDot, 1.3) * 0.96 + Math.pow(rimDot, 1.45) * 0.26 + ridgeCatch * 1.25;
-        const rRock = (0.90 + lit * 0.94) * baseAO * strataBand;
-        const gRock = (0.71 + lit * 0.72) * baseAO * strataBand;
-        const bRock = (0.52 + lit * 0.45) * baseAO * strataBand;
+        const lit = Math.pow(sunDot, 1.35) * 0.94 + Math.pow(rimDot, 1.50) * 0.26 + ridgeCatch * 1.20;
+        const rRock = (0.86 + lit * 0.94) * baseAO * strataBand;
+        const gRock = (0.68 + lit * 0.72) * baseAO * strataBand;
+        const bRock = (0.50 + lit * 0.45) * baseAO * strataBand;
         fCols[i * 3] = rRock;
         fCols[i * 3 + 1] = gRock;
         fCols[i * 3 + 2] = bRock;
@@ -2252,11 +2252,11 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
       sPos.setXYZ(i, vx, vy, vz);
       sUv.setXY(i, (vx + vz) * 1.4, (vy + vz) * 1.4);
       // Inner rim (topT=1) sits in the boulder's contact-shadow crease; outer rim (topT=0) feathers seamlessly into canyon sand
-      const ao = topT ? 0.44 : 0.66;
+      const ao = topT ? 0.34 : 0.56;
       if (isSilhouetted) {
-        sCols[i * 3] = 0.38 * ao;
-        sCols[i * 3 + 1] = 0.28 * ao;
-        sCols[i * 3 + 2] = 0.20 * ao;
+        sCols[i * 3] = 0.28 * ao;
+        sCols[i * 3 + 1] = 0.21 * ao;
+        sCols[i * 3 + 2] = 0.16 * ao;
       } else {
         sCols[i * 3] = 0.96 * ao;
         sCols[i * 3 + 1] = 0.78 * ao;
