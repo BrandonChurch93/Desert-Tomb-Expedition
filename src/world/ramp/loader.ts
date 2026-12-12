@@ -2390,14 +2390,35 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
     const ejG = 0.68;
     const ejB = 0.46;
     for (const side of [-1, 1] as const) {
-      // Outer stepped pilaster jamb (|x| = 1.90..2.25, y = -0.06..+3.72, z = -0.50)
-      addLitBox(side * 2.075, 1.83, -0.50, 0.35, 3.78, 0.56, ejR * 0.86, ejG * 0.83, ejB * 0.78, 0.92);
-      // Inner recessed sunlit reveal jamb step (|x| = 1.76..1.92, y = -0.04..+3.60, z = -0.34) catching exterior desert light
-      addLitBox(side * 1.84, 1.78, -0.34, 0.16, 3.64, 0.38, ejR * 1.08, ejG * 1.04, ejB * 0.96, 1.06);
+      // Solid warm mortar core behind coursed outer pilaster (|x| = 1.90..2.25, y = -0.06..+3.72, z = -0.50)
+      addLitBox(side * 2.075, 1.83, -0.50, 0.34, 3.74, 0.52, ejR * 0.54, ejG * 0.40, ejB * 0.25, 0.76);
+      // 4 stacked carved warm sandstone ashlar courses on the outer pilaster jamb
+      const courses: Array<readonly [number, number, number]> = [
+        [0.64, 0.82, 0.88],
+        [1.49, 0.82, 0.82],
+        [2.34, 0.82, 0.90],
+        [3.13, 0.70, 0.85],
+      ];
+      for (const [cy, ch, tone] of courses) {
+        addLitBox(
+          side * 2.075,
+          cy,
+          -0.50,
+          0.355,
+          ch,
+          0.565,
+          ejR * tone,
+          ejG * (tone * 0.76),
+          ejB * (tone * 0.50),
+          0.92,
+        );
+      }
+      // Inner recessed sunlit sandstone reveal jamb step (|x| = 1.76..1.92, y = -0.04..+3.60, z = -0.34) catching warm desert bounce
+      addLitBox(side * 1.84, 1.78, -0.34, 0.16, 3.64, 0.38, ejR * 1.02, ejG * 0.84, ejB * 0.62, 1.04);
       // Carved jamb base plinth grounding each pilaster into the drifted sand & threshold
-      addLitBox(side * 1.98, 0.14, -0.54, 0.54, 0.38, 0.66, ejR * 0.90, ejG * 0.86, ejB * 0.80, 0.96);
-      // Stepped corbel capital supporting the entrance lintel ends
-      addLitBox(side * 1.97, 3.58, -0.56, 0.56, 0.28, 0.64, ejR * 0.96, ejG * 0.92, ejB * 0.86, 1.00);
+      addLitBox(side * 1.98, 0.14, -0.54, 0.54, 0.38, 0.66, ejR * 0.88, ejG * 0.70, ejB * 0.48, 0.96);
+      // Stepped warm sandstone corbel capital supporting the entrance lintel ends
+      addLitBox(side * 1.97, 3.58, -0.56, 0.56, 0.28, 0.64, ejR * 0.92, ejG * 0.70, ejB * 0.46, 0.98);
     }
     // Lower recessed 3-block carved warm sandstone lintel beam framing the top of the sunlit desert opening
     // (solid continuous mortar core behind + 3 flush dressed blocks with warm desert-bounce hue, zero sky leaks)
