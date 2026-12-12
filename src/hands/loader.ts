@@ -882,11 +882,11 @@ function applyWristCuffOcclusion(
             const thumbWebCrease = Math.min(1, 3.8 * (wT1 + wT2) * (wHand + wIdx));
             const thumbSepAO = Math.min(0.74, thumbInnerWall * 0.66 + thumbWebCrease * 0.78);
 
-            // Combine contact + finger separation + thumb separation
-            const totalAO = Math.min(0.88, Math.max(contactAO, fingerCreaseAO, thumbSepAO));
-            r *= 1.0 - totalAO * 0.82;
-            g *= 1.0 - totalAO * 0.90;
-            b *= 1.0 - totalAO * 0.95;
+            // Combine contact + finger separation + thumb separation (warm subsurface flesh-shadow creases, no dead-black crush)
+            const totalAO = Math.min(0.80, Math.max(contactAO, fingerCreaseAO, thumbSepAO));
+            r *= 1.0 - totalAO * 0.68;
+            g *= 1.0 - totalAO * 0.80;
+            b *= 1.0 - totalAO * 0.88;
           }
 
           // Q3 Trial 38 (Re-Judge 122 Gap 3) + Trial 39 (knuckle-line highlight & inter-knuckle valley contrast):
@@ -923,10 +923,17 @@ function applyWristCuffOcclusion(
 
           const paleLift = Math.min(1.0, knuckleDust * 0.96 + tendonLight * 1.0 + knuckleCrown * 0.82);
           if (paleLift > 0.001) {
-            // Lift G and B more than R to replace uniform warm-reddish cast with pale, dry sun-dusted desert skin highlights
-            r *= 1.0 + 0.24 * paleLift;
-            g *= 1.0 + 0.68 * paleLift;
-            b *= 1.0 + 1.08 * paleLift;
+            // Q3 Trial 85: warm sun-dusted desert skin highlights along dorsal tendons & knuckles without cool purplish-blue cast
+            r *= 1.0 + 0.48 * paleLift;
+            g *= 1.0 + 0.48 * paleLift;
+            b *= 1.0 + 0.30 * paleLift;
+          }
+          // Warm the shadowed ulnar-dorsal hand face slightly so the right hand matches the left hand's warm desert skin tone
+          const dorsalWarm = wHand * smooth01((ny + 0.12) / 0.82) * dryFade * (1.0 - interKnuckleValley * 0.80);
+          if (dorsalWarm > 0.005) {
+            r *= 1.0 + 0.22 * dorsalWarm;
+            g *= 1.0 + 0.15 * dorsalWarm;
+            b *= 1.0 + 0.03 * dorsalWarm;
           }
         }
       }
