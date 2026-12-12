@@ -641,17 +641,22 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _lTorus = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 0.65 ) * 16.0 );
               reflectedLight.indirectDiffuse += vec3( 0.115, 0.056, 0.015 ) * _lFront * ( _lArris + 0.65 * _lTorus ) * _lLit;
             } else if ( vBurialWorldPos.z > -105.62 && abs( vBurialWorldPos.x ) > 0.90 && abs( vBurialWorldPos.x ) < 1.85 ) {
-              // Vertical doorway jamb base-to-floor contact shadow, inner reveal recession into dark gallery, and wall-reveal seam AO (T85)
+              // Vertical doorway jambs: chiseled ashlar horizontal course seams, per-course stone tone, outer-edge framing shadow, base-to-floor contact AO, and inner reveal recession (S10, T85/T95)
               float _jFloor = clamp( ( -2.92 - vBurialWorldPos.y ) * 1.72, 0.0, 1.0 );
               float _jSeam = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 105.34 ) * 5.5 );
               float _jRecess = clamp( ( vBurialWorldPos.z + 105.36 ) * 3.0, 0.0, 1.0 ) * clamp( ( 1.32 - abs( vBurialWorldPos.x ) ) * 5.0, 0.0, 1.0 );
-              _bAo = clamp( 1.0 - ( 0.62 * _jFloor * _jFloor + 0.24 * _jSeam + 0.56 * _jRecess ), 0.22, 1.0 );
-              // Subtle warm firelight bounce onto the chamber-facing south doorway arris & reveal (zero when unlit)
+              float _jCourseCell = ( vBurialWorldPos.y + 3.45 ) / 0.56;
+              float _jCourseF = fract( _jCourseCell );
+              float _jCourseJoint = clamp( 1.0 - min( _jCourseF, 1.0 - _jCourseF ) * 26.0, 0.0, 1.0 );
+              float _jCourseTone = 0.08 * sin( floor( _jCourseCell ) * 3.71 + sign( vBurialWorldPos.x ) * 1.3 );
+              float _jOuter = clamp( ( abs( vBurialWorldPos.x ) - 1.32 ) * 2.1, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.z + 105.50 ) * 2.8, 0.0, 1.0 );
+              _bAo = clamp( 1.0 - ( 0.62 * _jFloor * _jFloor + 0.24 * _jSeam + 0.56 * _jRecess + 0.34 * _jCourseJoint + 0.38 * _jOuter + _jCourseTone ), 0.16, 1.0 );
+              // Subtle warm firelight bounce strictly along the chamber-facing south doorway inner arris & reveal (zero when unlit)
               float _jLit = step( 0.001, lightMapIntensity );
               float _jDepth = clamp( ( -105.22 - vBurialWorldPos.z ) * 2.6, 0.0, 1.0 );
-              float _jInner = 0.45 + 0.55 * clamp( ( 1.48 - abs( vBurialWorldPos.x ) ) * 2.2, 0.0, 1.0 );
+              float _jInner = 0.35 + 0.65 * clamp( ( 1.46 - abs( vBurialWorldPos.x ) ) * 2.4, 0.0, 1.0 );
               float _jHeight = clamp( ( vBurialWorldPos.y + 3.45 ) * 1.35, 0.0, 1.0 ) * clamp( ( -0.45 - vBurialWorldPos.y ) * 0.55, 0.0, 1.0 );
-              reflectedLight.indirectDiffuse += vec3( 0.068, 0.034, 0.011 ) * _jDepth * _jInner * _jHeight * ( 1.0 - 0.65 * _jRecess ) * _jLit;
+              reflectedLight.indirectDiffuse += vec3( 0.068, 0.034, 0.011 ) * _jDepth * _jInner * _jHeight * ( 1.0 - 0.65 * _jRecess ) * ( 1.0 - 0.50 * _jCourseJoint ) * _jLit;
             }
             if ( vBurialWorldPos.y > -3.48 && vBurialWorldPos.y < -3.08 && vBurialWorldPos.z > -107.58 && vBurialWorldPos.z < -105.42 && abs( abs( vBurialWorldPos.x ) - 0.812 ) < 0.26 ) {
               // Monumental fitted ashlar stone curb-block mortar joints, inner flame-rim soot char, base-to-floor footing AO, and fire-gated warm amber lip-bounce on the two foreground oil-trough curbs (zero when unlit, T83)
