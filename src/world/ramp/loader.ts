@@ -2997,18 +2997,20 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float seamGrain = 0.92 + 0.16 * fract( sin( dot( floor( vRampFloorXZ * 65.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
                 float seamSand = seamBand * clamp( 0.46 + 0.54 * cornerPocket, 0.0, 1.0 ) * seamDrift * ( 1.0 - innerSeam * 0.55 ) * 0.58;
                 diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.46, 0.34, 0.195 ) * seamGrain, seamSand );
-                // Subtle windblown golden desert sand settling into outer flagstone mortar crevices near the side drifts (S03).
+                // Subtle windblown golden desert sand settling into flagstone mortar crevices across the ramp (S03).
                 float fLum = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
-                float crevice = 1.0 - smoothstep( 0.035, 0.145, fLum );
+                float crevice = 1.0 - smoothstep( 0.035, 0.165, fLum );
                 float sideDrift = smoothstep( 0.62, 1.52, abs( vRampFloorXZ.x ) );
                 float windRipple = 0.72 + 0.28 * sin( vRampFloorXZ.y * 1.9 + vRampFloorXZ.x * 4.3 );
-                float sandFill = crevice * sideDrift * windRipple * ( 1.0 - groove ) * 0.58;
-                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.30, 0.20, 0.105 ), sandFill );
+                float allMortarLift = crevice * ( 1.0 - groove ) * ( 0.44 + 0.18 * windRipple );
+                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.23, 0.165, 0.095 ), allMortarLift );
+                float sandFill = crevice * sideDrift * windRipple * ( 1.0 - groove ) * 0.60;
+                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.31, 0.21, 0.11 ), sandFill );
                 // Inside the direct skylight sunbeam pool around the trigger stone, windblown dust & bright solar bounce
                 // soften harsh dark mortar seams so the sunlit flagstones read as luminous cream-ivory sandstone (S03).
-                float sunPoolCore = clamp( vRampDayMod.y * 1.18, 0.0, 1.0 );
-                float sunMortarLift = crevice * sunPoolCore * ( 1.0 - groove ) * 0.62;
-                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.36, 0.27, 0.165 ), sunMortarLift );
+                float sunPoolCore = clamp( vRampDayMod.y * 1.22, 0.0, 1.0 );
+                float sunMortarLift = crevice * sunPoolCore * ( 1.0 - groove ) * 0.76;
+                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.32, 0.205 ), sunMortarLift );
               }`,
             )
             .replace(
@@ -3030,7 +3032,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.floor.v5';
+        mat.customProgramCacheKey = () => 'ramp.baked.floor.v6';
       }
       if (name === 'ramp_sand') {
         // Subtle wind-blown desert sand ripples, warm sunlit ripple crests, and wall-cove shadow
