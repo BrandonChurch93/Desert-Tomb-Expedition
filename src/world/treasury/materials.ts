@@ -193,9 +193,9 @@ export function createTreasuryMaterials(
   // Delicate wispy gossamer cobwebs (lean MeshBasicMaterial with vertex torch falloff, never cartoon radial stickers or uniform grids)
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'treasury_cobweb',
-    color: 0x9c907e,
+    color: 0x8e806c,
     transparent: true,
-    opacity: 0.46,
+    opacity: 0.36,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -222,19 +222,19 @@ export function createTreasuryMaterials(
         if (gR2 > 0.88) discard;
         // Domain-warped organic gossamer filaments + soft dusty gauze (power-free squaring for lean software WebGL)
         vec2 wP = gP + vec2(sin(gP.y * 4.7 + gP.x * 2.3), cos(gP.x * 5.3 - gP.y * 3.1)) * 0.24;
-        float patchMask = clamp(0.35 + 0.65 * sin(wP.x * 3.6 - wP.y * 2.8 + sin(wP.y * 5.1)), 0.0, 1.0);
-        float f1 = 1.0 - abs(sin(wP.y * 10.5 + wP.x * 4.2 + sin(wP.x * 6.8) * 1.15));
-        float f2 = 1.0 - abs(sin(wP.x * 13.5 - wP.y * 8.8 + cos(wP.y * 6.1) * 1.25));
-        f1 *= f1; f1 *= f1; f1 *= f1;
-        f2 *= f2; f2 *= f2; f2 *= f2;
-        float silk = (f1 * 0.44 + f2 * 0.36) * patchMask;
-        float gauze = 0.20 * patchMask * (0.52 + 0.48 * sin(wP.x * 5.8 + wP.y * 6.4));
-        float edgeFade = (1.0 - clamp((gR2 - 0.08) * 1.25, 0.0, 1.0)) * clamp(gR2 * 18.0, 0.0, 1.0);
+        float patchMask = clamp(0.32 + 0.68 * sin(wP.x * 3.6 - wP.y * 2.8 + sin(wP.y * 5.1)), 0.0, 1.0);
+        float f1 = 1.0 - abs(sin(wP.y * 11.5 + wP.x * 4.4 + sin(wP.x * 6.8) * 1.15));
+        float f2 = 1.0 - abs(sin(wP.x * 14.5 - wP.y * 9.2 + cos(wP.y * 6.1) * 1.25));
+        f1 *= f1; f1 *= f1; f1 *= f1; f1 *= f1;
+        f2 *= f2; f2 *= f2; f2 *= f2; f2 *= f2;
+        float silk = (f1 * 0.56 + f2 * 0.44) * patchMask;
+        float gauze = 0.11 * patchMask * (0.52 + 0.48 * sin(wP.x * 5.8 + wP.y * 6.4));
+        float edgeFade = (1.0 - clamp((gR2 - 0.06) * 1.30, 0.0, 1.0)) * clamp(gR2 * 18.0, 0.0, 1.0);
         diffuseColor.rgb *= vGossTint;
         diffuseColor.a *= clamp((silk + gauze) * edgeFade, 0.0, 1.0);`,
       );
   };
-  cobweb.customProgramCacheKey = () => 'treasury-gossamer-web-v6';
+  cobweb.customProgramCacheKey = () => 'treasury-gossamer-web-v7';
 
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
