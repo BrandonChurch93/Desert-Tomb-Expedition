@@ -1321,6 +1321,55 @@ varying vec3 vMrWorldNorm;`,
         s13bCliffParts.push(chip);
       }
     }
+
+    // Threshold talus rubble & fractured sandstone cobbles spilling out from the
+    // right canyon-mouth cliff foot across the night exit threshold (SR4 13b;
+    // merged into s13bCliffsMerged: 0 extra draw calls).
+    const rightTalusSpecs: Array<[number, number, number, number, number, number, number]> = [
+      // [sx, sy, sz, lx, ly, lz, ry] in s13bPivot local space (-X = right cliff, +Z = out toward camp)
+      [1.15, 0.56, 0.92, -3.18, -0.98, 11.35, 0.48],
+      [0.78, 0.36, 0.66, -2.55, -1.06, 12.65, -0.62],
+      [0.92, 0.44, 0.74, -3.45, -1.02, 14.10, 1.15],
+      [0.54, 0.24, 0.46, -1.62, -1.10, 11.85, -0.35],
+    ];
+    for (let ti = 0; ti < rightTalusSpecs.length; ti++) {
+      const [sx, sy, sz, lx, ly, lz, ry] = rightTalusSpecs[ti];
+      const tb = buildAngularBoulderGeometry(sx, sy, sz, (seed ^ (0x9201 + ti * 37)) >>> 0, 2, true);
+      tb.rotateY(ry);
+      tb.translate(lx, ly, lz);
+      tb.rotateY(s13bYaw);
+      tb.translate(1.147, 0.0, 23.638);
+      s13bCliffParts.push(tb);
+    }
+
+    const rubbleRand = mulberry32((seed ^ 0x4e71a) >>> 0);
+    for (let ri = 0; ri < 20; ri++) {
+      // Fan fractured sandstone cobbles across the threshold from right foot toward center-left
+      const t = ri / 19;
+      const lx = -3.05 + t * 4.45 + (rubbleRand() - 0.5) * 1.15;
+      const lz = 9.4 + rubbleRand() * 9.8;
+      const csx = 0.14 + rubbleRand() * 0.28;
+      const csy = 0.06 + rubbleRand() * 0.11;
+      const csz = 0.12 + rubbleRand() * 0.24;
+      const cobble = new THREE.IcosahedronGeometry(0.5, 0);
+      const cp = cobble.attributes.position as THREE.BufferAttribute;
+      for (let vi = 0; vi < cp.count; vi++) {
+        let vx = cp.getX(vi) * csx;
+        let vy = cp.getY(vi) * csy;
+        let vz = cp.getZ(vi) * csz;
+        if (vy < 0) vy *= 0.35;
+        const jitter = 0.80 + rubbleRand() * 0.40;
+        vx *= jitter;
+        vz *= jitter;
+        cp.setXYZ(vi, vx, vy, vz);
+      }
+      cobble.computeVertexNormals();
+      cobble.rotateY(rubbleRand() * Math.PI * 2);
+      cobble.translate(lx, -1.135 + csy * 0.22, lz);
+      cobble.rotateY(s13bYaw);
+      cobble.translate(1.147, 0.0, 23.638);
+      s13bCliffParts.push(cobble);
+    }
   }
   const s13bCliffsMerged = mergeIndexedGeometries(s13bCliffParts);
   for (const g of s13bCliffParts) g.dispose();
@@ -1624,16 +1673,58 @@ varying vec3 vMrWorldNorm;`,
   }
   s13aSandGeo.computeVertexNormals();
 
-  const sandFloorGeo = mergeIndexedGeometries([s13bApronGeo, s13aSandGeo]);
+  // Wind-rippled moonlit sand spill emerging from the s13b canyon-mouth threshold
+  // toward the camp (merged into sandFloorGeo: 0 extra draw calls, 0 extra textures).
+  const s13bSpillGeo = new THREE.PlaneGeometry(9.6, 15.0, 16, 18);
+  s13bSpillGeo.rotateX(-Math.PI / 2);
+  s13bSpillGeo.translate(0.0, 0.0, 14.8);
+  const spPos = s13bSpillGeo.attributes.position as THREE.BufferAttribute;
+  const spUv = s13bSpillGeo.attributes.uv as THREE.BufferAttribute;
+  const s13bSpillColors = new Float32Array(spPos.count * 3);
+  for (let i = 0; i < spPos.count; i++) {
+    const lx = spPos.getX(i);
+    const lz = spPos.getZ(i);
+    // Smooth radial taper so the sand spill tucks cleanly below y = -1.20 at outer edges
+    const nx = lx / 4.8;
+    const nz = (lz - 14.8) / 7.5;
+    const edgeMask = Math.max(0, 1 - Math.pow(nx * nx * 0.85 + nz * nz * 0.95, 1.35));
+    const swell =
+      Math.sin(lx * 0.68 + lz * 0.32) * 0.022 +
+      Math.cos(lx * 0.44 - lz * 0.51 + 0.6) * 0.016;
+    const ripplePhase = lz * 6.4 + Math.sin(lx * 0.92 + lz * 0.28) * 1.25;
+    const ripple = Math.sin(ripplePhase) * 0.011;
+    // Slight sand banking near right & left canyon-mouth cliff feet
+    const footBank = Math.pow(Math.max(0, (Math.abs(lx) - 2.3) / 2.5), 1.6) * 0.09 * smoothstep01(8.0, 13.5, lz) * (1 - smoothstep01(14.5, 20.5, lz));
+    const wy = -1.235 * (1 - edgeMask) + (-1.138 + swell + ripple + footBank) * edgeMask;
+    spPos.setY(i, wy);
+    spUv.setXY(i, lx * 0.055, lz * 0.075);
+
+    // Cool moonlit ripple crest/trough shading with deeper shadow near cliff feet
+    const crestT = Math.cos(ripplePhase) * 0.5 + 0.5;
+    const cliffShade = 1.0 - 0.36 * smoothstep01(2.2, 4.4, Math.abs(lx));
+    const distShade = 0.88 + 0.14 * (1 - smoothstep01(9.5, 20.5, lz));
+    const shade = cliffShade * distShade;
+    s13bSpillColors[i * 3] = (0.58 + 0.34 * crestT) * shade;
+    s13bSpillColors[i * 3 + 1] = (0.65 + 0.34 * crestT) * shade;
+    s13bSpillColors[i * 3 + 2] = (0.78 + 0.36 * crestT) * shade;
+  }
+  s13bSpillGeo.rotateY(s13bYaw);
+  s13bSpillGeo.translate(1.147, 0.0, 23.638);
+  s13bSpillGeo.computeVertexNormals();
+
+  const sandFloorGeo = mergeIndexedGeometries([s13bApronGeo, s13aSandGeo, s13bSpillGeo]);
   const s13bVertCount = s13bApronGeo.attributes.position.count;
+  const s13aVertCount = s13aSandGeo.attributes.position.count;
   const sandFloorColors = new Float32Array(sandFloorGeo.attributes.position.count * 3);
   for (let i = 0; i < s13bVertCount * 3; i++) {
     sandFloorColors[i] = 1.0;
   }
   sandFloorColors.set(s13aColors, s13bVertCount * 3);
+  sandFloorColors.set(s13bSpillColors, (s13bVertCount + s13aVertCount) * 3);
   sandFloorGeo.setAttribute('color', new THREE.BufferAttribute(sandFloorColors, 3));
   s13bApronGeo.dispose();
   s13aSandGeo.dispose();
+  s13bSpillGeo.dispose();
   geometries.push(sandFloorGeo);
 
   const sandFloorMesh = new THREE.Mesh(sandFloorGeo, sandFloorMat);
