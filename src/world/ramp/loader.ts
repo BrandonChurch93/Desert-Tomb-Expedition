@@ -506,18 +506,38 @@ function createRampEntranceDaylightPortal(): {
       let g = 178 * (1 - skyCurve) + 146 * skyCurve + 20 * sunGlow;
       let b = 122 * (1 - skyCurve) + 196 * skyCurve + 12 * sunGlow;
 
-      // 2. Distant sunlit sandstone mesa ridge across the horizon (depth cue)
+      // 2a. Far atmospheric desert ridge in warm aerial perspective behind the midground mesas
+      const farRidgeHeight =
+        0.44 +
+        0.045 * Math.sin(u * Math.PI * 1.9 + 1.9) +
+        0.022 * Math.cos(u * Math.PI * 5.2 + 0.4);
+      if (v < farRidgeHeight) {
+        const farEdge = Math.min(1, (farRidgeHeight - v) / 0.014);
+        const fr = 202;
+        const fg = 166;
+        const fb = 122;
+        r = r * (1 - farEdge * 0.68) + fr * (farEdge * 0.68);
+        g = g * (1 - farEdge * 0.68) + fg * (farEdge * 0.68);
+        b = b * (1 - farEdge * 0.68) + fb * (farEdge * 0.68);
+      }
+
+      // 2b. Distant sunlit sandstone mesa ridge across the horizon with crisp crest, strata & sunward slope shading
       const mesaHeight =
         0.38 +
         0.075 * Math.sin(u * Math.PI * 2.4 + 0.5) +
         0.045 * Math.sin(u * Math.PI * 6.2 + 1.8) +
         0.02 * Math.cos(u * Math.PI * 13.0);
       if (v < mesaHeight) {
-        const edge = Math.min(1, (mesaHeight - v) / 0.025);
-        const strata = 0.92 + 0.08 * Math.sin(v * 95.0 + u * 6.0);
-        const mr = 178 * strata;
-        const mg = 128 * strata;
-        const mb = 80 * strata;
+        const edge = Math.min(1, (mesaHeight - v) / 0.011);
+        const slope =
+          0.075 * Math.PI * 2.4 * Math.cos(u * Math.PI * 2.4 + 0.5) +
+          0.045 * Math.PI * 6.2 * Math.cos(u * Math.PI * 6.2 + 1.8);
+        const sunFace = Math.max(0.84, Math.min(1.16, 1.0 - slope * 0.14)); // sun from upper right
+        const strata = 0.89 + 0.11 * Math.sin(v * 115.0 + u * 5.5) + 0.04 * Math.cos(v * 230.0);
+        const crestRim = Math.exp(-Math.max(0, mesaHeight - v) / 0.016) * 0.12;
+        const mr = Math.min(242, (176 * strata * sunFace) + 28 * crestRim);
+        const mg = Math.min(212, (128 * strata * sunFace) + 22 * crestRim);
+        const mb = Math.min(168, (80 * strata * sunFace) + 14 * crestRim);
         r = r * (1 - edge) + mr * edge;
         g = g * (1 - edge) + mg * edge;
         b = b * (1 - edge) + mb * edge;
@@ -2474,9 +2494,9 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
     // Lower recessed 3-block carved warm sandstone lintel beam framing the top of the sunlit desert opening
     // (solid continuous mortar core behind + 3 flush dressed blocks with warm desert-bounce hue, zero sky leaks)
     addLitBox(0.0, 3.685, -0.35, 3.88, 0.19, 0.40, ejR * 0.52, ejG * 0.38, ejB * 0.24, 0.72);
-    addLitBox(-1.285, 3.68, -0.40, 1.275, 0.20, 0.44, ejR * 0.80, ejG * 0.58, ejB * 0.36, 0.84);
-    addLitBox(0.0, 3.68, -0.40, 1.265, 0.20, 0.44, ejR * 0.74, ejG * 0.53, ejB * 0.32, 0.78);
-    addLitBox(1.285, 3.68, -0.40, 1.275, 0.20, 0.44, ejR * 0.80, ejG * 0.58, ejB * 0.36, 0.84);
+    addLitBox(-1.285, 3.68, -0.40, 1.275, 0.20, 0.44, ejR * 0.92, ejG * 0.70, ejB * 0.45, 0.96);
+    addLitBox(0.0, 3.68, -0.40, 1.265, 0.20, 0.44, ejR * 0.88, ejG * 0.66, ejB * 0.42, 0.92);
+    addLitBox(1.285, 3.68, -0.40, 1.275, 0.20, 0.44, ejR * 0.92, ejG * 0.70, ejB * 0.45, 0.96);
     // Upper projecting 3-block cornice architrave with warm sandstone bevel & crisp mortar joints
     addLitBox(0.0, 3.89, -0.57, 4.48, 0.23, 0.50, ejR * 0.54, ejG * 0.40, ejB * 0.26, 0.74);
     addLitBox(-1.50, 3.89, -0.61, 1.485, 0.24, 0.54, ejR * 0.84, ejG * 0.62, ejB * 0.40, 0.88);
