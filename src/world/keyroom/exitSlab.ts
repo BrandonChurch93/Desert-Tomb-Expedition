@@ -103,15 +103,19 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       const ringSlope = (atRing(i + 1, j) - atRing(i - 1, j)) * 0.78 + (atRing(i, j + 1) - atRing(i, j - 1)) * 0.62;
       const streak = Math.max(0, keyroomNoise3(x * 11 + 0.7, y * 0.9 + 4.2, 1.9, 20023)) * (0.4 + 0.6 * Math.max(0, keyroomNoise3(x * 3.1, y * 2.3, 7.7, 20029) + 0.5));
       const blotch = 0.5 + 0.5 * keyroomNoise3(x * 2.6 - 4.4, y * 2.6 + 1.2, 3.3, 20047);
+      const strata = 0.5 + 0.5 * keyroomNoise3(x * 3.6 + 1.1, y * 18.5 - 0.6, 4.2, 20131);
       const grit = 0.5 + 0.5 * keyroomNoise3(x * 24.0 + 1.3, y * 24.0 - 2.1, 5.1, 20063);
-      const pits = keyroomNoise3(x * 42.0 - 0.8, y * 42.0 + 3.4, 8.7, 20089);
-      const pitDark = pits < -0.45 ? (-0.45 - pits) * 0.42 : 0;
+      const fineGrit = 0.5 + 0.5 * keyroomNoise3(x * 68.0 - 2.4, y * 68.0 + 1.7, 9.3, 20149);
+      const pits = keyroomNoise3(x * 46.0 - 0.8, y * 46.0 + 3.4, 8.7, 20089);
+      const pitDark = pits < -0.32 ? (-0.32 - pits) * 0.56 : 0;
+      const crackNoise = Math.abs(keyroomNoise3(x * 7.5 + 2.1, y * 5.2 - 3.3, 2.8, 20173) + 0.35 * keyroomNoise3(x * 22.0, y * 18.0, 6.1, 20183));
+      const hairlineCrack = crackNoise < 0.042 ? (1 - crackNoise / 0.042) * 0.34 : 0;
       const foot = Math.min(1, Math.max(0, (-0.35 - y) / 0.65));
       const rimD = Math.min(0.5 - Math.abs(x), 1 - Math.abs(y));
       const edge = Math.exp(-rimD / 0.11);
       const joint = Math.exp(-(rimD * rimD) / (0.018 * 0.018)); // deep recessed shadow at the doorway jambs
       let v = (1 - f.grooveShade * c) * (1 + f.lipLift * Math.max(-1, Math.min(1, slope * 2.6)));
-      v *= (1 - f.streakShade * Math.min(1, streak * 1.7)) * (0.74 + 0.26 * blotch) * (0.88 + 0.18 * grit) * (1 - pitDark) * (1 - f.footShade * foot * foot) * (1 - 0.54 * edge) * (1 - f.jointShade * joint);
+      v *= (1 - f.streakShade * Math.min(1, streak * 1.7)) * (0.72 + 0.28 * blotch) * (0.86 + 0.24 * strata) * (0.82 + 0.24 * grit) * (0.86 + 0.26 * fineGrit) * (1 - pitDark) * (1 - hairlineCrack) * (1 - f.footShade * foot * foot) * (1 - 0.54 * edge) * (1 - f.jointShade * joint);
 
       // Faint warm amber torchlight rim-catch along the carved concentric seal rings (lit from upper-right torch shaft)
       const dxR = x;
