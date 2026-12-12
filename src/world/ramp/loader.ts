@@ -1266,8 +1266,8 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
       const uShifted = u + wave;
 
       // Extra-wide whisper-soft wind-blown dust apron at inner flagstone edge -> powdery drift -> soft blend into GLB bank
-      const rise = Math.max(0, Math.min(1, (uShifted - 0.05) / 0.58));
-      const riseSmooth = Math.pow(rise * rise * (3 - 2 * rise), 1.55);
+      const rise = Math.max(0, Math.min(1, (uShifted - 0.04) / 0.64));
+      const riseSmooth = Math.pow(rise * rise * (3 - 2 * rise), 1.70);
       const fall = Math.max(0, Math.min(1, (0.99 - u) / 0.24));
       const fallSmooth = fall * fall * (3 - 2 * fall);
 
@@ -1350,7 +1350,7 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
   group.name = 'ramp_sand_feather_strips';
   group.userData = { unit: 'ramp', areaId: '3', baked: true };
 
-  const segZ = 24;
+  const segZ = 56;
   const segX = 3;
   const zStart = -0.25;
   const zEnd = -27.75;
@@ -1381,14 +1381,20 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
       const brazierApron = side > 0 ? -0.14 * Math.exp(-((z + 3.7) ** 2) / 2.2) : 0.0;
       const xInnerZ = Math.max(0.76, Math.min(1.22, 0.96 + lobe + brazierApron));
 
-      // Match baked corridor lighting along z: sunlit golden-amber near entrance/sunbeam, warm brazier pool, dusky far end
+      // Match baked corridor lighting along z: sunlit golden-amber near entrance/sunbeam, warm brazier & wall-torch pools, dusky far end
       const sunBoost = Math.exp(-((z + 7.4) ** 2) / 18.0);
       const entryBoost = Math.exp(-((z + 2.2) ** 2) / 10.0) * 0.24;
       const brazierGlow = side > 0 ? Math.exp(-((z + 3.6) ** 2) / 3.4) * 0.30 : Math.exp(-((z + 3.6) ** 2) / 5.5) * 0.08;
-      const depthDim = Math.max(0.28, 0.78 - tz * 0.44);
-      const rLit = Math.min(1.02, (0.68 + 0.32 * sunBoost + entryBoost + brazierGlow * 1.15) * depthDim);
-      const gLit = Math.min(0.90, (0.56 + 0.26 * sunBoost + entryBoost * 0.85 + brazierGlow * 0.72) * depthDim);
-      const bLit = Math.min(0.72, (0.40 + 0.20 * sunBoost + entryBoost * 0.65 + brazierGlow * 0.28) * depthDim);
+      // Warm wall-torch pools along the lower half of the corridor (matches baked floor/wall torchlight in reverse view)
+      const torchL =
+        Math.exp(-((z + 14.2) ** 2) / 9.5) * (side < 0 ? 0.36 : 0.14) +
+        Math.exp(-((z + 23.0) ** 2) / 9.5) * (side < 0 ? 0.44 : 0.18);
+      const torchR = Math.exp(-((z + 18.8) ** 2) / 9.5) * (side > 0 ? 0.40 : 0.16);
+      const torchGlow = torchL + torchR;
+      const depthDim = Math.max(0.32, 0.78 - tz * 0.40);
+      const rLit = Math.min(1.04, (0.68 + 0.32 * sunBoost + entryBoost + brazierGlow * 1.15) * depthDim + torchGlow * 0.92);
+      const gLit = Math.min(0.90, (0.56 + 0.26 * sunBoost + entryBoost * 0.85 + brazierGlow * 0.72) * depthDim + torchGlow * 0.62);
+      const bLit = Math.min(0.72, (0.40 + 0.20 * sunBoost + entryBoost * 0.65 + brazierGlow * 0.28) * depthDim + torchGlow * 0.28);
 
       for (let ix = 0; ix <= segX; ix++) {
         const tx = ix / segX; // 0 = inner paving dust edge, 1 = outer sand drift
