@@ -688,6 +688,317 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     );
   }
 
+  // Five warm dust-lit ceiling breach voids right where the Area 7 sand curtains
+  // tear through the starry vault (coords from ESCAPE_SAND_CURTAINS; 0 added dc/tex)
+  const breachGlowSpecs: Array<[number, number, number, number, number]> = [
+    [-2.35, 2.58, -99.2, 0.95, 0.72],
+    [-1.55, 2.74, -95.0, 1.05, 0.78],
+    [0.20, 2.76, -90.0, 1.12, 0.82],
+    [1.18, 2.74, -86.0, 1.00, 0.74],
+    [2.25, 2.58, -80.4, 0.92, 0.70],
+  ];
+  for (const [bx, by, bz, bw, bh] of breachGlowSpecs) {
+    // Soft horizontal breach-mouth dust halo just beneath the broken ceiling rim
+    pushQuad(
+      bx, by, bz,
+      bw, 0, 0,
+      0, 0, bw * 0.95,
+      [1.0, 0.82, 0.50],
+      [1.0, 0.82, 0.50],
+    );
+    // Vertical warm dust-lit shaft bloom catching the torchlight just under the breach
+    pushQuad(
+      bx, by - bh * 0.45, bz,
+      bw * 0.85, 0, 0.08,
+      0, bh, 0,
+      [0.72, 0.52, 0.28],
+      [1.0, 0.86, 0.56],
+    );
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  return geo;
+}
+
+/**
+ * Generates a firelit Egyptian starry-ceiling remnant & broken-vault texture
+ * (deep indigo-slate vault catching warm amber torchlight, gold ceiling stars,
+ * jagged sandstone fracture cracks, and warm dust-lit breach rims) so the upper
+ * gallery above the collapsing colonnade has readable architectural depth
+ * instead of a flat black void.
+ */
+function createCeilingVaultRemnantTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const size = 256;
+  const half = size / 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  // Left half (x in [0, 128)): deep firelit indigo-slate starry ceiling vault
+  // Right half (x in [128, 256)): carved warm firelit Egyptian sandstone beam relief (no stars)
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const mottle =
+        Math.sin(x * 0.055 + y * 0.032) * 7.0 +
+        Math.cos(x * 0.028 - y * 0.064) * 6.0;
+      const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+      const grit = ((hash - Math.floor(hash)) - 0.5) * 14.0;
+      const idx = (y * size + x) * 4;
+      if (x < half) {
+        const nx = x / half;
+        const edgeU = Math.abs(nx - 0.5) * 2.0; // 0 center, 1 near beams
+        const torchWash = Math.pow(edgeU, 1.65);
+        // Moody firelit indigo vault (#203056) warming gently toward amber firelight near beams
+        const r = 34 + torchWash * 64 + mottle + grit;
+        const g = 46 + torchWash * 36 + mottle * 0.88 + grit * 0.85;
+        const b = 84 - torchWash * 24 + mottle * 0.8 + grit * 0.75;
+        data[idx] = Math.min(255, Math.max(0, Math.round(r)));
+        data[idx + 1] = Math.min(255, Math.max(0, Math.round(g)));
+        data[idx + 2] = Math.min(255, Math.max(0, Math.round(b)));
+        data[idx + 3] = 224;
+      } else {
+        const bx = (x - half) / half;
+        // Subtle architectural cornice molding groove along beam edges
+        const molding =
+          Math.abs(bx - 0.14) < 0.04 || Math.abs(bx - 0.86) < 0.04 ? -22 : 0;
+        const seam = y % 64 < 2 ? -18 : 0;
+        const r = 104 + mottle * 1.1 + grit + molding + seam;
+        const g = 74 + mottle * 0.9 + grit * 0.85 + molding * 0.85 + seam * 0.8;
+        const b = 46 + mottle * 0.7 + grit * 0.7 + molding * 0.7 + seam * 0.7;
+        data[idx] = Math.min(255, Math.max(0, Math.round(r)));
+        data[idx + 1] = Math.min(255, Math.max(0, Math.round(g)));
+        data[idx + 2] = Math.min(255, Math.max(0, Math.round(b)));
+        data[idx + 3] = 216;
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  // Clip starry-vault motifs strictly to the left half [0, half)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, half, size);
+  ctx.clip();
+
+  const drawStar = (cx: number, cy: number, outerR: number, alpha: number): void => {
+    const innerR = outerR * 0.42;
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, outerR * 1.8);
+    glow.addColorStop(0, `rgba(255, 212, 126, ${(alpha * 0.36).toFixed(2)})`);
+    glow.addColorStop(1, 'rgba(255, 190, 90, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR * 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = `rgba(238, 194, 102, ${alpha.toFixed(2)})`;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  };
+
+  for (let row = 0; row < 8; row++) {
+    const cy = 16 + row * 32;
+    const xOff = (row % 2) * 14;
+    for (let col = 0; col < 5; col++) {
+      const cx = 12 + col * 26 + xOff;
+      if (cx > half - 6) continue;
+      const d1 = Math.hypot(cx - 42, cy - 86);
+      const d2 = Math.hypot(cx - 88, cy - 182);
+      if (d1 < 22 || d2 < 20) continue;
+      const alpha = 0.48 + ((row * 7 + col * 11) % 5) * 0.06;
+      drawStar(cx, cy, 4.6, Math.min(0.76, alpha));
+    }
+  }
+
+  // Fractured ceiling breach openings with broken ochre-sandstone rims & warm dust-lit void cores
+  const drawBreach = (cx: number, cy: number, rx: number, ry: number): void => {
+    ctx.fillStyle = 'rgba(176, 128, 72, 0.72)';
+    ctx.beginPath();
+    const pts = 11;
+    for (let i = 0; i < pts; i++) {
+      const a = (i / pts) * Math.PI * 2;
+      const jag = 0.84 + ((i * 37 + Math.round(cx)) % 7) * 0.055;
+      const px = cx + Math.cos(a) * rx * jag;
+      const py = cy + Math.sin(a) * ry * jag;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    const vg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(rx, ry) * 0.88);
+    vg.addColorStop(0, 'rgba(255, 224, 160, 0.82)');
+    vg.addColorStop(0.55, 'rgba(196, 138, 68, 0.52)');
+    vg.addColorStop(1, 'rgba(48, 34, 20, 0)');
+    ctx.fillStyle = vg;
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(rx, ry) * 0.88, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  drawBreach(42, 86, 18, 22);
+  drawBreach(88, 182, 16, 20);
+
+  // Branching ceiling stress cracks radiating from the breaches
+  ctx.strokeStyle = 'rgba(22, 16, 12, 0.62)';
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  const cracks: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = [
+    [[42, 86], [24, 58], [8, 42]],
+    [[42, 86], [64, 108], [86, 122]],
+    [[88, 182], [108, 156], [122, 140]],
+    [[88, 182], [68, 214], [54, 240]],
+  ];
+  for (const seg of cracks) {
+    ctx.beginPath();
+    seg.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Subtle stress cracks & warm dust highlights on the carved sandstone beam half [half, size)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(half, 0, half, size);
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(34, 22, 12, 0.50)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(half + 18, 42);
+  ctx.lineTo(half + 56, 78);
+  ctx.lineTo(half + 104, 96);
+  ctx.moveTo(half + 84, 148);
+  ctx.lineTo(half + 48, 186);
+  ctx.lineTo(half + 22, 228);
+  ctx.stroke();
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Builds a single merged BufferGeometry covering the dark upper gallery ceiling
+ * vault and overhead left/right beam coffers during active collapse so the
+ * upper-left and upper-center ceiling read with firelit starry-vault depth,
+ * broken stone edges, and dust-lit breach glow instead of a flat black void.
+ */
+function buildCeilingCollapseDepthGeometry(): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  let vo = 0;
+
+  const pushQuad = (
+    p0: [number, number, number],
+    p1: [number, number, number],
+    p2: [number, number, number],
+    p3: [number, number, number],
+    uMin: number,
+    uMax: number,
+    vMax: number,
+    cNear: [number, number, number],
+    cFar: [number, number, number],
+  ): void => {
+    positions.push(
+      p0[0], p0[1], p0[2],
+      p1[0], p1[1], p1[2],
+      p2[0], p2[1], p2[2],
+      p3[0], p3[1], p3[2],
+    );
+    colors.push(
+      cNear[0], cNear[1], cNear[2],
+      cNear[0], cNear[1], cNear[2],
+      cFar[0], cFar[1], cFar[2],
+      cFar[0], cFar[1], cFar[2],
+    );
+    uvs.push(uMin, 0, uMax, 0, uMax, vMax, uMin, vMax);
+    indices.push(vo, vo + 1, vo + 2, vo, vo + 2, vo + 3);
+    vo += 4;
+  };
+
+  // 1. Central firelit starry ceiling vault (left half of atlas: u in [0.01, 0.49])
+  pushQuad(
+    [-1.98, 2.94, -104.2],
+    [1.98, 2.94, -104.2],
+    [1.98, 2.94, -76.0],
+    [-1.98, 2.94, -76.0],
+    0.01,
+    0.49,
+    4.0,
+    [0.88, 0.82, 0.78],
+    [0.46, 0.42, 0.40],
+  );
+
+  // 2. Left & right overhead carved sandstone beam undersides (right half of atlas: u in [0.52, 0.98])
+  pushQuad(
+    [-4.15, 1.98, -104.2],
+    [-1.98, 1.98, -104.2],
+    [-1.98, 1.98, -78.0],
+    [-4.15, 1.98, -78.0],
+    0.52,
+    0.98,
+    3.5,
+    [0.92, 0.72, 0.46],
+    [0.42, 0.32, 0.22],
+  );
+  pushQuad(
+    [1.98, 1.98, -104.2],
+    [4.15, 1.98, -104.2],
+    [4.15, 1.98, -78.0],
+    [1.98, 1.98, -78.0],
+    0.52,
+    0.98,
+    3.5,
+    [0.90, 0.70, 0.44],
+    [0.42, 0.32, 0.22],
+  );
+
+  // 3. Inner vertical sandstone beam coffer faces (x = +-1.97, y = 2.00..2.94; right half of atlas)
+  pushQuad(
+    [-1.97, 2.00, -104.2],
+    [-1.97, 2.94, -104.2],
+    [-1.97, 2.94, -78.0],
+    [-1.97, 2.00, -78.0],
+    0.52,
+    0.98,
+    3.5,
+    [0.78, 0.60, 0.38],
+    [0.36, 0.28, 0.18],
+  );
+  pushQuad(
+    [1.97, 2.00, -104.2],
+    [1.97, 2.94, -104.2],
+    [1.97, 2.94, -78.0],
+    [1.97, 2.00, -78.0],
+    0.52,
+    0.98,
+    3.5,
+    [0.78, 0.60, 0.38],
+    [0.36, 0.28, 0.18],
+  );
+
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -812,6 +1123,32 @@ export class EscapeGalleryCollapseController {
       standin: false,
     };
     group.add(dustFalloffMesh);
+
+    const ceilingVaultTex = createCeilingVaultRemnantTexture();
+    if (ceilingVaultTex) this.disposables.push(ceilingVaultTex);
+    const ceilingVaultMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      ...(ceilingVaultTex ? { map: ceilingVaultTex } : { color: 0x3b4d78 }),
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    this.disposables.push(ceilingVaultMat);
+    const ceilingVaultGeo = buildCeilingCollapseDepthGeometry();
+    this.disposables.push(ceilingVaultGeo);
+    const ceilingVaultMesh = new THREE.Mesh(ceilingVaultGeo, ceilingVaultMat);
+    ceilingVaultMesh.name = 'escape_ceiling_collapse_depth';
+    ceilingVaultMesh.renderOrder = 1;
+    ceilingVaultMesh.userData = {
+      unit: 'escape',
+      areaId: '9',
+      partId: 'escape.falling-ceiling-pieces',
+      isStandIn: false,
+      standin: false,
+    };
+    group.add(ceilingVaultMesh);
 
     this.fxGroup = group;
     return group;
