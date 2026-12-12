@@ -645,6 +645,18 @@ export function buildDesertSandGeometry(
       }
     }
   }
+  // Wind-banked sand aprons hugging the camp-facing toes of the canyon-mouth cliff talus boulders (camp-back-rough)
+  const talusSandDrifts: readonly (readonly [number, number, number, number, number, number, number])[] = [
+    // [px, pz, rx, rz, peakHeight, yawRad, sunShade]
+    [-1.15, 34.45, 2.35, 1.35, 0.24, 0.52, 0.90],
+    [-4.95, 36.85, 1.95, 1.15, 0.20, 0.44, 0.92],
+    [-8.15, 39.25, 2.45, 1.35, 0.24, 0.36, 0.93],
+    [7.85, 27.95, 1.65, 1.05, 0.18, -0.45, 0.89],
+    [10.25, 26.05, 2.25, 1.25, 0.22, -0.38, 0.91],
+  ];
+  for (const [px, pz, rx, rz, peak, yaw, shade] of talusSandDrifts) {
+    addSandBank(px, pz, rx, rz, peak, yaw, shade, 7);
+  }
   const sand = mergeGeometryParts(sandParts);
 
   // Projected sunset ground shadow + contact AO mesh conforming to the sand surface across CAMP_SHADOW_BOUNDS
@@ -833,6 +845,8 @@ export function buildDesertSandGeometry(
     [12.8, 35.8, 1.70, 14], // mid-far right dune flank cobbles
     [8.2, 36.6, 1.65, 18],  // mid-far left approaching canyon mouth
     [6.6, 33.0, 1.45, 16],  // canyon-mouth washout scree & sandstone cobbles
+    [-1.2, 34.8, 1.65, 16], // fallen sandstone scree hugging left canyon-mouth talus boulder
+    [-4.8, 37.0, 1.55, 14], // weathered spall & cobbles around mid-left cliff-base boulder
   ];
   const corridorScale = tier === 'film' ? 1.35 : tier === 'preview' ? 1.15 : 1.0;
   for (const [patchX, patchZ, patchR, baseCount] of corridorPatches) {
