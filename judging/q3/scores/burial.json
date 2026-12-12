@@ -1,39 +1,50 @@
 {
   "unit": "burial",
+  "unit_name": "Burial Chamber",
   "branch": "quality3/burial",
-  "commit": "51d7a3f1c16cc49b2be70af16abe3c4d3b4bd2ae",
-  "rejudge_number": 170,
-  "judged_at_mt": "2026-12-12 09:32 AM MST",
+  "commit": "d813c61875aa362d5f20aeff49fd273d6326132d",
+  "rejudge": 183,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "d11fab7fa41dd3003a0c0b160c9c7c67cc201309",
-  "frametime_5leg_vs_242c116b": {
-    "burial.walker": {
-      "legs_ms": { "A1": 1106.2, "B1": 1032.0, "A2": 1063.0, "B2": 1049.7, "A3": 1096.0 },
-      "base_median_ms": 1096.0,
-      "base_mean_ms": 1088.40,
-      "base_spread_ms": 43.2,
-      "base_spread_pct": 3.94,
-      "new_mean_ms": 1040.85,
-      "delta_pct": -5.03,
-      "delta_mean_pct": -4.37,
-      "drawCalls": 63,
-      "triangles": 167974,
-      "baseDrawCalls": 62,
-      "baseTriangles": 206022
+  "previous_commit": "51d7a3f1c16cc49b2be70af16abe3c4d3b4bd2ae",
+  "sheet": "judging/q3/sheets/burial-d813c618-sheet.jpg",
+  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "frametime": {
+    "method": "5-leg 30-draw A/B/A/B/A",
+    "views": {
+      "burial.walker": {
+        "legs_ms": { "A1": 1098.0, "B1": 1087.9, "A2": 1107.8, "B2": 1081.0, "A3": 1116.3 },
+        "base_median_ms": 1107.8,
+        "base_mean_ms": 1107.37,
+        "base_spread_ms": 18.3,
+        "base_spread_pct": 1.65,
+        "trial_mean_ms": 1084.45,
+        "delta_vs_base_median_pct": -2.11,
+        "delta_vs_base_mean_pct": -2.07,
+        "draw_calls": 63,
+        "triangles": 167974,
+        "base_draw_calls": 62,
+        "base_triangles": 206022,
+        "verdict": "PASS"
+      }
     }
   },
-  "full_suite": "103/104 files, 686/687 tests PASS (only failure: excluded known 1-px tools/still-fresh.test.mjs flake on gallery.look)",
-  "lowest_resources": {
-    "root_free_mb": 1381,
-    "shm_free_mb": 813,
-    "mem_available_mb": 3994
+  "tests": {
+    "command": "npx vitest run --maxWorkers=1",
+    "files_passed": 103,
+    "files_total": 104,
+    "tests_passed": 686,
+    "tests_total": 687,
+    "still_fresh_flake_px": 1,
+    "still_fresh_standalone": "PASS (1/1)",
+    "verdict": "PASS (Option i)"
   },
-  "sheet": "judging/q3/sheets/burial-51d7a3f1-sheet.jpg",
+  "notes": "Batch T120–T123 (plus T118–T119) delivers weathered sepia-parchment dried lotus garlands with crisp cup AO and browned curled rims, antique sandy-parchment shroud linen, granite lid mineral veining and perimeter dust, soot-charred twin oil-trough stone curbs, hammered antique bronze brazier patina, and deepened south doorway jamb reveals. Clean rough/film agreement; zero regressions.",
   "top_three_gaps": [
-    "In 01-burial-walker-rough, the grazing firelight sheen on the foreground flagstone aisle and soot charring along the twin fire-trough curbs look great; adding a faint warm ember reflection along the lower vertical faces of the two dais risers immediately behind the troughs would tie the aisle firelight into the steps even more cohesively.",
-    "In 02-burial-ref-rough, the left bronze torch pole now catches a clean warm specular edge, while the dark recessed floor tiles directly beneath the sarcophagus front plinth still read slightly uniform; subtle joint-line grout dust and corner AO right at the plinth-to-floor seam would sharpen the dais grounding.",
-    "In 03-burial-mummy-rough and 04-burial-mask-film, the funerary mask, beaded collar, and woven linen shroud look museum-grade, while the inner dark granite rim of the open sarcophagus trough above the mask could carry a whisper of fine carved chisel grain in the grazing highlight."
-  ]
+    "In 01-burial-walker-rough, the soot-charred twin oil-trough curbs look grounded, while the two low sandstone dais risers immediately behind the troughs still read slightly cool-uniform across their vertical faces; a faint warm upward ember bounce along the lower third of those risers would tie the aisle firelight into the platform steps even more seamlessly.",
+    "In 02-burial-ref-rough, the dark recessed floor slabs directly beneath the sarcophagus front plinth read slightly flat and uniform; subtle pale grout-line sand dust and a touch of dark contact AO along the plinth-to-floor seam would sharpen the sarcophagus weight on the dais.",
+    "In 04-burial-mask-film, the weathered sepia-parchment dried lotus garlands and funerary shroud look museum-grade, while the dark granite underside bevel of the lifted sarcophagus lid cutting across the upper right still shows a slightly uniform matte grey band; a whisper of fine carved granite grain and warm gold-mask bounce along that lower bevel edge would enrich the close-up framing."
+  ],
+  "timestamp_mt": "2026-12-12 14:19:17 MST"
 }
