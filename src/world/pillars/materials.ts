@@ -171,7 +171,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
 uniform float uSunPoolIntensity;
 varying vec3 vWallWorldPos;
 float pillarsWallSootPlume(vec3 wp) {
-  if (abs(wp.x) < 4.55) return 0.0;
+  if (abs(wp.x) < 4.55 || wp.y > 4.55) return 0.0;
   float sideMask = smoothstep(4.55, 4.78, abs(wp.x));
   float zBand = smoothstep(-52.2, -50.8, wp.z) * (1.0 - smoothstep(-28.4, -27.6, wp.z));
   float rightDoorGap = (wp.x > 0.0)
@@ -212,18 +212,19 @@ float pillarsWallSootPlume(vec3 wp) {
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
   // Warm amber firelight bounce grazing lower side-wall ashlar blocks between rising soot plumes (matching S04)
-  if (abs(vWallWorldPos.x) > 4.55 && uSunPoolIntensity > 0.001) {
+  if (abs(vWallWorldPos.x) > 4.55 && vWallWorldPos.y < 0.25 && uSunPoolIntensity > 0.001) {
     float sideW = smoothstep(4.55, 4.78, abs(vWallWorldPos.x));
     float zW = smoothstep(-51.8, -50.2, vWallWorldPos.z) * (1.0 - smoothstep(-28.6, -27.8, vWallWorldPos.z));
     float rGap = (vWallWorldPos.x > 0.0)
       ? (1.0 - smoothstep(-40.5, -40.0, vWallWorldPos.z) * (1.0 - smoothstep(-39.5, -39.0, vWallWorldPos.z)))
       : 1.0;
     float fireH = smoothstep(-3.05, -2.55, vWallWorldPos.y) * (1.0 - smoothstep(-2.05, 0.25, vWallWorldPos.y));
-    float uncharred = pow(max(0.0, 1.0 - wallSoot * 0.86), 1.35);
+    float uSoot = max(0.0, 1.0 - wallSoot * 0.86);
+    float uncharred = uSoot * (0.65 + 0.35 * uSoot);
     totalEmissiveRadiance += max(diffuseColor.rgb, vec3(0.04, 0.032, 0.024)) * vec3(2.15, 0.96, 0.24) * fireH * uncharred * sideW * zW * rGap * uSunPoolIntensity;
   }
-  float farWallMask = 1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z);
-  if (farWallMask > 0.001 && uSunPoolIntensity > 0.001) {
+  if (vWallWorldPos.z < -52.1 && uSunPoolIntensity > 0.001) {
+    float farWallMask = 1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z);
     // Soft dusty sunlit atmospheric bounce across the far end wall matching S04
     // (warmer & brighter on the right side near the descending sunbeam, gentle cornice shadow just above y=2.7)
     float farX = 1.0 - smoothstep(1.6, 5.2, abs(vWallWorldPos.x)) * 0.42;
@@ -236,8 +237,8 @@ float pillarsWallSootPlume(vec3 wp) {
     totalEmissiveRadiance += (dustyStone * vec3(1.85, 1.46, 1.02) + vec3(0.020, 0.015, 0.009))
       * farWallMask * farX * beamSide * farY * farLift * uSunPoolIntensity;
   }
-  float nearWallMask = smoothstep(-28.65, -28.15, vWallWorldPos.z);
-  if (nearWallMask > 0.001 && uSunPoolIntensity > 0.001) {
+  if (vWallWorldPos.z > -28.65 && uSunPoolIntensity > 0.001) {
+    float nearWallMask = smoothstep(-28.65, -28.15, vWallWorldPos.z);
     // Soft dusty atmospheric bounce across the near entry wall (z ~ -28.0) visible on walk.return
     float nearX = 1.0 - smoothstep(1.6, 5.2, abs(vWallWorldPos.x)) * 0.42;
     float nearBeamSide = 1.0 + smoothstep(-0.8, 3.2, vWallWorldPos.x) * 0.36;
@@ -248,7 +249,7 @@ float pillarsWallSootPlume(vec3 wp) {
   }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v11';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v12';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
@@ -546,7 +547,7 @@ float pillarsWallSootPlume(vec3 wp) {
         float bzNdv = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0);
         float bzRim = 1.0 - bzNdv;
         float bzRim2 = bzRim * bzRim;
-        float bzHairline = pow(bzRim, 3.0);
+        float bzHairline = bzRim2 * bzRim;
         float bzBurnish = clamp(1.25 - roughnessFactor * 1.45, 0.0, 1.0);
         float bzBezelEm = smoothstep(-2.58, -2.28, vBronzeWorldPos.y);
         // Keep the dusty stepped pedestal base matte and grounded while letting the stem & mirror bezel catch warm bronze rim glint
@@ -556,7 +557,7 @@ float pillarsWallSootPlume(vec3 wp) {
         totalEmissiveRadiance *= bzFootRimFade * (1.0 + 0.55 * bzBezelEm) * bzRimTint * (bzRim2 * (0.24 + 1.05 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.45);
       `);
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v9';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v10';
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
