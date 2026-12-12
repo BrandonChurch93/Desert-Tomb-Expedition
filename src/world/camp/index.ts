@@ -128,7 +128,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.pebbleStone,
     'camp_desert_pebbles',
     'camp.dunes-and-sand-ground',
-    true,
+    false,
     true,
   );
   const cliffsMesh = tagCampMesh(
@@ -168,7 +168,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.ropeGuyLine,
     'camp_tent_guy_lines',
     'camp.canvas-ridge-tent',
-    true,
+    false,
     false,
   );
   const tentIronMesh = tagCampMesh(
@@ -200,7 +200,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.ropeGuyLine,
     'camp_crate_rope_handles',
     'camp.closed-camp-crates',
-    true,
+    false,
     true,
   );
   const metalCansMesh = tagCampMesh(
@@ -224,7 +224,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.bronzeDisc,
     'camp_bronze_sun_disc',
     'camp.the-rayed-sun-shape-on-smaller-things',
-    true,
+    false,
     true,
   );
   const goldBossMesh = tagCampMesh(
@@ -232,7 +232,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.goldBoss,
     'camp_sun_disc_gold_boss',
     'camp.the-rayed-sun-shape-on-smaller-things',
-    true,
+    false,
     true,
   );
   const tableWoodMesh = tagCampMesh(
@@ -248,7 +248,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.parchmentMap,
     'camp_parchment_maps',
     'camp.map-laid-flat-on-the-table',
-    true,
+    false,
     true,
   );
   const journalLeatherMesh = tagCampMesh(
@@ -256,7 +256,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.journalLeather,
     'camp_field_journal_cover',
     'camp.folding-trestle-map-table',
-    true,
+    false,
     true,
   );
   const journalPagesMesh = tagCampMesh(
@@ -272,7 +272,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.mapStone,
     'camp_map_stones',
     'camp.stones-holding-the-map-down',
-    true,
+    false,
     true,
   );
   const brassLampMesh = tagCampMesh(
