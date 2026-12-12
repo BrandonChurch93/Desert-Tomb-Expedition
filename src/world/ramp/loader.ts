@@ -786,10 +786,10 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   const brazierMat = new THREE.MeshStandardMaterial({
     name: 'ramp_hero_brazier_mat',
     vertexColors: true,
-    roughness: 0.28,
-    metalness: 0.68,
-    emissive: new THREE.Color(0xffdfa8),
-    emissiveIntensity: 0.56,
+    roughness: 0.26,
+    metalness: 0.72,
+    emissive: new THREE.Color(0xffd28c),
+    emissiveIntensity: 0.54,
   });
   brazierMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
@@ -811,17 +811,20 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
         `#include <emissivemap_fragment>
       vec3 bN = normalize( vNormal );
       vec3 bV = normalize( vViewPosition );
-      float brazierFres = pow( 1.0 - clamp( abs( dot( bN, bV ) ), 0.0, 1.0 ), 2.2 );
-      // Burnished metallic firelight specular sheen on the upper bronze lip and sunlit -x/+z bowl shoulder
-      vec3 bKeyDir = normalize( vec3( -0.45, 0.78, 0.43 ) );
-      float bSpec = pow( max( 0.0, dot( normalize( vBrazierLN ), bKeyDir ) ), 10.0 );
-      float bLipBand = smoothstep( 0.44, 0.515, vBrazierLPos.y );
+      vec3 bLN = normalize( vBrazierLN );
+      float brazierFres = pow( 1.0 - clamp( abs( dot( bN, bV ) ), 0.0, 1.0 ), 2.4 );
+      // Burnished metallic firelight & sunbeam specular sheen on the upper bronze lip and -x/+z bowl shoulder
+      vec3 bKeyDir = normalize( vec3( -0.52, 0.72, 0.46 ) );
+      float bSpec = pow( max( 0.0, dot( bLN, bKeyDir ) ), 12.0 );
+      float bUpRim = smoothstep( 0.35, 0.92, bLN.y );
+      float bLipBand = smoothstep( 0.46, 0.52, vBrazierLPos.y ) * bUpRim;
       float bBowlMask = smoothstep( 0.20, 0.30, vBrazierLPos.y );
-      float bSheen = 0.72 + 0.62 * brazierFres + ( 0.42 * bSpec + 0.38 * bLipBand ) * bBowlMask;
+      float bHam = 0.90 + 0.14 * sin( vBrazierLPos.y * 58.0 + atan( vBrazierLPos.z, vBrazierLPos.x ) * 11.0 );
+      float bSheen = ( 0.54 + 0.58 * brazierFres + ( 0.62 * bSpec + 0.34 * bLipBand ) * bBowlMask ) * bHam;
       totalEmissiveRadiance *= vColor.rgb * bSheen;`,
       );
   };
-  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v2';
+  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v3';
   disposables.push(brazierMat);
 
   const tintGeo = (g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry => {
@@ -888,10 +891,10 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
     const pos = bowlGeo.attributes.position;
     const n = pos.count;
     const rgb = new Float32Array(n * 3);
-    const cLip = new THREE.Color(0xc8883e);
-    const cBelly = new THREE.Color(0x6e4420);
-    const cBase = new THREE.Color(0x2d1a0c);
-    const cInner = new THREE.Color(0x5a2a10);
+    const cLip = new THREE.Color(0x9e6328);
+    const cBelly = new THREE.Color(0x5a3619);
+    const cBase = new THREE.Color(0x201107);
+    const cInner = new THREE.Color(0x4a200b);
     const cTmp = new THREE.Color();
     for (let i = 0; i < n; i++) {
       const px = pos.getX(i);
@@ -900,17 +903,17 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
       const pr = Math.hypot(px, pz);
       const ang = Math.atan2(pz, px);
       // Subtle hammered-bronze sheen + warm corridor key catch on the -x/+z shoulder
-      const hammer = 0.95 + 0.05 * Math.sin(ang * 8.0 + py * 30.0);
-      const keySide = 0.72 + 0.52 * Math.max(0, (-px * 0.78 + pz * 0.63) / Math.max(0.05, pr));
+      const hammer = 0.94 + 0.06 * Math.sin(ang * 8.0 + py * 30.0);
+      const keySide = 0.62 + 0.64 * Math.max(0, (-px * 0.78 + pz * 0.63) / Math.max(0.05, pr));
       const lipT = Math.max(0, Math.min(1, (py - 0.455) / 0.048));
       const baseT = Math.max(0, Math.min(1, (0.37 - py) / 0.14));
       const innerT = py > 0.36 && pr < 0.255 ? 0.8 : 0;
       cTmp.copy(cBelly).lerp(cBase, baseT).lerp(cLip, lipT * (1 - innerT * 0.5));
       if (innerT > 0) cTmp.lerp(cInner, innerT * (1 - lipT * 0.6));
       cTmp.multiplyScalar(hammer * keySide);
-      rgb[i * 3] = Math.min(1.35, cTmp.r);
-      rgb[i * 3 + 1] = Math.min(1.22, cTmp.g);
-      rgb[i * 3 + 2] = Math.min(1.0, cTmp.b);
+      rgb[i * 3] = Math.min(1.30, cTmp.r);
+      rgb[i * 3 + 1] = Math.min(1.12, cTmp.g);
+      rgb[i * 3 + 2] = Math.min(0.88, cTmp.b);
     }
     bowlGeo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
   }
@@ -918,13 +921,13 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   rimGeo.rotateX(Math.PI / 2);
   rimGeo.translate(0, 0.506, 0);
   {
-    // Crisp blazing fire-lit gold-bronze highlight along the very top lip, warm antique bronze underside
+    // Burnished dark antique-bronze rolled rim with directional golden fire-kissed inner lip & sunlit -x/+z curve
     const pos = rimGeo.attributes.position;
     const n = pos.count;
     const rgb = new Float32Array(n * 3);
-    const cTopFire = new THREE.Color(0xffe094);
-    const cOuterRim = new THREE.Color(0xa6662a);
-    const cUnderRim = new THREE.Color(0x2e190b);
+    const cTopFire = new THREE.Color(0xf2b558);
+    const cOuterRim = new THREE.Color(0x7c4a1f);
+    const cUnderRim = new THREE.Color(0x211107);
     const cTmp = new THREE.Color();
     for (let i = 0; i < n; i++) {
       const px = pos.getX(i);
@@ -933,11 +936,13 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
       const pr = Math.hypot(px, pz);
       const topT = Math.max(0, Math.min(1, (py - 0.494) / 0.032));
       const topPow = topT * topT;
-      const innerGlow = Math.max(0, Math.min(1, (0.314 - pr) / 0.042));
-      cTmp.copy(cUnderRim).lerp(cOuterRim, topT).lerp(cTopFire, topPow * (0.60 + 0.40 * innerGlow));
-      rgb[i * 3] = Math.min(1.5, cTmp.r);
-      rgb[i * 3 + 1] = Math.min(1.35, cTmp.g);
-      rgb[i * 3 + 2] = Math.min(1.1, cTmp.b);
+      const innerGlow = Math.max(0, Math.min(1, (0.312 - pr) / 0.042));
+      const rimKey = 0.68 + 0.46 * Math.max(0, (-px * 0.78 + pz * 0.63) / Math.max(0.05, pr));
+      cTmp.copy(cUnderRim).lerp(cOuterRim, topT).lerp(cTopFire, topPow * (0.28 + 0.72 * innerGlow));
+      cTmp.multiplyScalar(rimKey);
+      rgb[i * 3] = Math.min(1.40, cTmp.r);
+      rgb[i * 3 + 1] = Math.min(1.18, cTmp.g);
+      rgb[i * 3 + 2] = Math.min(0.84, cTmp.b);
     }
     rimGeo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
   }
