@@ -597,6 +597,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         diffuseColor.rgb *= stoneTint * weather;
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.38, 0.34, 0.31), clamp(brazierSoot * 0.72 + gutterSoot * 0.42, 0.0, 0.78));
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.22, 0.19, 0.17), clamp(farBrazierSoot * 0.88, 0.0, 0.88));
+                        // Tight wall-contact AO shadow behind the near-wall pulley bracket base flange (x ~ 2.72, y ~ -0.58, z ~ -55.6)
+                        if (vBridgeWorldPos.x > 2.45 && vBridgeWorldPos.z > -56.15 && vBridgeWorldPos.z < -55.05 && vBridgeWorldPos.y > -1.15 && vBridgeWorldPos.y < 0.05) {
+                          float bDy = (vBridgeWorldPos.y + 0.58) / 0.36;
+                          float bDz = (vBridgeWorldPos.z + 55.60) / 0.24;
+                          float bWallAO = exp(-(bDy * bDy + bDz * bDz) * 1.15) * smoothstep(2.45, 2.70, vBridgeWorldPos.x);
+                          diffuseColor.rgb *= 1.0 - 0.58 * bWallAO;
+                        }
                         // Recessed ashlar pit masonry courses & horizontal sedimentary strata below the deck, fading into chasm mist
                         float pitStrataBand = 0.0;
                         float pitBevelCatch = 0.0;
@@ -668,7 +675,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v13_sidewall_bounce';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v14_bracket_ao';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);

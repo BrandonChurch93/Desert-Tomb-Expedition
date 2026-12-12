@@ -365,11 +365,42 @@ float bDeckNoise(vec2 p) {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vIronWorldPos;\nvarying vec3 vIronWorldNormal;')
       .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        // Darken near wall pulley bracket base flange with tight wall-contact AO so it grounds into shadowed ashlar
+        float bBracketMask = step(-56.5, vIronWorldPos.z) * (1.0 - step(1.5, vIronWorldPos.y));
+        float bWallProx = smoothstep(2.30, 2.72, vIronWorldPos.x) * bBracketMask;
+        if (bBracketMask > 0.5) {
+          float bFlangeAO = mix(0.44, 0.12, bWallProx);
+          diffuseColor.rgb *= bFlangeAO * vec3(0.96, 0.68, 0.42);
+        }
+        `,
+      )
+      .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-        // Soften flat mounting-plate glare on the near wall pulley bracket (z >= -56.5)
-        if (vIronWorldPos.z >= -56.5 && vIronWorldPos.y < 1.5) {
-          roughnessFactor = max(roughnessFactor, 0.64);
+        // Matte oil-blackened wrought iron on the near wall pulley bracket & base flange (eliminates pale grey-taupe glare)
+        if (bBracketMask > 0.5) {
+          roughnessFactor = max(roughnessFactor, mix(0.72, 0.94, bWallProx));
+        }
+        `,
+      )
+      .replace(
+        '#include <metalnessmap_fragment>',
+        `#include <metalnessmap_fragment>
+        if (bBracketMask > 0.5) {
+          metalnessFactor *= mix(0.65, 0.16, bWallProx);
+        }
+        `,
+      )
+      .replace(
+        '#include <aomap_fragment>',
+        `#include <aomap_fragment>
+        if (bBracketMask > 0.5) {
+          float bContactAO = mix(0.44, 0.08, bWallProx);
+          reflectedLight.indirectDiffuse *= bContactAO;
+          reflectedLight.indirectSpecular *= bContactAO;
+          reflectedLight.directDiffuse *= mix(0.72, 0.24, bWallProx);
         }
         `,
       )
@@ -390,18 +421,19 @@ float bDeckNoise(vec2 p) {
           float rim = pow(1.0 - max(dot(normalize(vIronWorldNormal), viewDir), 0.0), 2.5) * max(dot(normalize(vIronWorldNormal), fireDir), 0.0) * atten;
           totalEmissiveRadiance += vec3(1.35, 0.68, 0.18) * (glint * 1.15 + rim * 0.42);
         } else if (vIronWorldPos.y < 1.5) {
-          // Subtle warm chamber firelight wrap & grazing rim on the near wall pulley bracket & pull chain
+          // Subtle warm chamber firelight wrap on outer pulley rim & pull chain, suppressed at wall-contact base flange
+          float outerVis = 1.0 - bWallProx * 0.94;
           vec3 nW = normalize(vIronWorldNormal);
           vec3 viewDir = normalize(cameraPosition - vIronWorldPos);
           vec3 fireDir = normalize(vec3(-0.35, -0.30, -0.88));
           float wrap = max(dot(nW, fireDir) * 0.55 + 0.45, 0.18);
           float rim = pow(1.0 - max(dot(nW, viewDir), 0.0), 2.2);
-          totalEmissiveRadiance += vec3(0.032, 0.017, 0.007) * wrap + vec3(0.055, 0.028, 0.010) * rim;
+          totalEmissiveRadiance += (vec3(0.024, 0.013, 0.005) * wrap + vec3(0.044, 0.022, 0.008) * rim) * outerVis;
         }
         `,
       );
   };
-  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v2';
+  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v3';
 
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'bridge_ember_bed',
