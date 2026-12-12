@@ -753,9 +753,11 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
   }
 
   let vaultMatRef: THREE.MeshBasicMaterial | null = null;
+  const diskFireLit = { value: 0 };
   const setFiresLit = (lit: boolean, flicker = 1): void => {
     const v = burialLightIntensity(manifest.light.scale, lit, flicker);
     for (const m of materials.values()) m.lightMapIntensity = v;
+    diskFireLit.value = lit ? Math.max(0, flicker) : 0;
     const starMat = materials.get('burial_star');
     if (starMat) {
       if (!starMat.emissiveMap && starMat.map) {
@@ -787,6 +789,51 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
       roughness: 0.42,
       metalness: 0.88,
     });
+    diskMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uDiskFireLit = diskFireLit;
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+varying vec3 vDiskWorldPos;
+varying vec3 vDiskWorldNormal;`,
+        )
+        .replace(
+          '#include <worldpos_vertex>',
+          `#include <worldpos_vertex>
+vDiskWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+vDiskWorldNormal = normalize( mat3( modelMatrix ) * objectNormal );`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+uniform float uDiskFireLit;
+varying vec3 vDiskWorldPos;
+varying vec3 vDiskWorldNormal;`,
+        )
+        .replace(
+          '#include <lights_fragment_end>',
+          `#include <lights_fragment_end>
+          if ( uDiskFireLit > 0.001 ) {
+            // Upward brazier & perimeter firelight catch across the hammered-gold convex boss, bezel rings, and 28 radiating rays (S10, zero when unlit, T94)
+            vec2 _sdRel = vec2( vDiskWorldPos.z + 110.65, vDiskWorldPos.y + 1.68 );
+            float _sdR = length( _sdRel );
+            float _sdDown = clamp( -vDiskWorldNormal.y * 0.85 + 0.35, 0.0, 1.0 );
+            float _sdSouth = clamp( vDiskWorldNormal.z * 0.55 + 0.55, 0.0, 1.0 );
+            vec3 _sdView = normalize( cameraPosition - vDiskWorldPos );
+            float _sdFres = pow( 1.0 - clamp( abs( dot( normalize( vDiskWorldNormal ), _sdView ) ), 0.0, 1.0 ), 2.2 );
+            float _sdDome = clamp( ( 0.255 - _sdR ) * 8.0, 0.0, 1.0 );
+            float _sdBezel = exp( -pow( ( _sdR - 0.245 ) / 0.036, 2.0 ) );
+            float _sdRays = smoothstep( 0.25, 0.33, _sdR ) * smoothstep( 0.72, 0.29, _sdR );
+            float _sdLowBias = 0.52 + 0.48 * clamp( ( -1.45 - vDiskWorldPos.y ) * 1.15, 0.0, 1.0 );
+            float _sdCatch = ( _sdDome * ( 0.42 + 0.58 * _sdDown ) + _sdBezel * 0.95 + _sdRays * ( 0.48 + 0.52 * _sdDown ) ) * _sdSouth * _sdLowBias;
+            reflectedLight.indirectSpecular += vec3( 0.28, 0.175, 0.048 ) * _sdCatch * ( 0.45 + 0.75 * _sdFres ) * uDiskFireLit;
+            reflectedLight.indirectDiffuse += vec3( 0.042, 0.024, 0.006 ) * _sdCatch * uDiskFireLit;
+          }`,
+        );
+    };
+    diskMat.customProgramCacheKey = () => 'burial.chamber.sideSunDisk.v1';
     disposables.push(diskMat);
 
     const domeTemplate = new THREE.SphereGeometry(0.24, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5);
