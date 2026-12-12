@@ -2220,16 +2220,16 @@ export function buildCratesAndCansGeometry(
     // 3 thick rough-sawn horizontal slats along front, back, left & right walls with crisp shadow gaps & plank stagger
     const slatH = (h - 0.030) / 3;
     const slatOuterTone: Array<[number, number, number]> = [
-      [0.86, 0.80, 0.72], // bottom plank: warm sand-dusted & grounded
-      [0.97, 0.94, 0.88], // middle plank: sun-bleached desert pine
-      [1.06, 1.03, 0.97], // top plank: bright weathered pine catching sunset light
+      [1.06, 1.00, 0.90], // bottom plank: warm Sahara sand-dusted & grounded
+      [1.14, 1.11, 1.04], // middle plank: sun-bleached desert cedar/pine
+      [1.24, 1.21, 1.14], // top plank: bright weathered sun-bleached cedar catching sunset light
     ];
     for (let s = 0; s < 3; s++) {
       const sy = -h * 0.5 + 0.028 + slatH * (s + 0.5);
       const stagger = s === 1 ? -0.004 : s === 2 ? 0.004 : 0.001;
       const vOff = 0.015 + s * 0.105; // distinct plank row in weatheredWood (repeatY=2 -> 0.10 = 1 full plank)
       const uOff = s * 0.29;
-      const innerShade = s === 0 ? 0.24 : s === 1 ? 0.38 : 0.58;
+      const innerShade = s === 0 ? 0.28 : s === 1 ? 0.46 : 0.72;
       const [or, og, ob] = slatOuterTone[s];
       for (const zSign of [-1, 1]) {
         const frontGeo = shadeOpenCrateGeo(
@@ -2243,12 +2243,12 @@ export function buildCratesAndCansGeometry(
           (_x, y, z) => {
             if (s === 2 && y > 0) {
               // Sunlit top-rim bevel catches crisp warm sky/sunlight along the open crate mouth
-              return [1.14, 1.10, 1.03];
+              return [1.36, 1.32, 1.24];
             }
             if (z * zSign < 0) {
-              return [innerShade, innerShade * 0.90, innerShade * 0.80];
+              return [innerShade, innerShade * 0.91, innerShade * 0.82];
             }
-            const botFade = s === 0 && y < 0 ? 0.84 : 1.0;
+            const botFade = s === 0 && y < 0 ? 0.92 : 1.0;
             return [or * botFade, og * botFade, ob * botFade];
           },
         );
@@ -2270,12 +2270,12 @@ export function buildCratesAndCansGeometry(
           ),
           (x, y) => {
             if (s === 2 && y > 0) {
-              return [1.14, 1.10, 1.03];
+              return [1.36, 1.32, 1.24];
             }
             if (x * xSign < 0) {
-              return [innerShade, innerShade * 0.90, innerShade * 0.80];
+              return [innerShade, innerShade * 0.91, innerShade * 0.82];
             }
-            const botFade = s === 0 && y < 0 ? 0.84 : 1.0;
+            const botFade = s === 0 && y < 0 ? 0.92 : 1.0;
             return [or * botFade, og * botFade, ob * botFade];
           },
         );
@@ -2294,7 +2294,7 @@ export function buildCratesAndCansGeometry(
         woodParts.push({
           geometry: shadeOpenCrateGeo(
             mapSlatUv(new THREE.BoxGeometry(0.048, h + 0.004, 0.018), 0.18, 0.16, 0.12, 0.08),
-            (_x, y) => (y > 0 ? [1.06, 1.02, 0.96] : [0.76, 0.70, 0.62]),
+            (_x, y) => (y > 0 ? [1.26, 1.22, 1.14] : [0.96, 0.91, 0.83]),
           ),
           matrix: toWorld(
             makeTransform(xSign * (w * 0.5 - 0.022), 0.002, zSign * (d * 0.5 + 0.008)),
@@ -2327,11 +2327,17 @@ export function buildCratesAndCansGeometry(
       }
       // End-wall top & bottom rustic frame cleats + dark recessed hand-hold slot pocket (S01 left end of crate)
       woodParts.push({
-        geometry: mapSlatUv(new THREE.BoxGeometry(0.018, 0.040, d * 0.62), 0.32, 0.08, 0.25, 0.11),
+        geometry: shadeOpenCrateGeo(
+          mapSlatUv(new THREE.BoxGeometry(0.018, 0.040, d * 0.62), 0.32, 0.08, 0.25, 0.11),
+          (_x, y) => (y > 0 ? [1.26, 1.22, 1.14] : [1.14, 1.09, 1.00]),
+        ),
         matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.008), h * 0.27, 0)),
       });
       woodParts.push({
-        geometry: mapSlatUv(new THREE.BoxGeometry(0.018, 0.036, d * 0.62), 0.32, 0.08, 0.45, 0.21),
+        geometry: shadeOpenCrateGeo(
+          mapSlatUv(new THREE.BoxGeometry(0.018, 0.036, d * 0.62), 0.32, 0.08, 0.45, 0.21),
+          (_x, y) => (y > 0 ? [1.06, 1.01, 0.92] : [0.94, 0.89, 0.80]),
+        ),
         matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.008), -h * 0.28, 0)),
       });
       woodParts.push({
@@ -2391,10 +2397,10 @@ export function buildCratesAndCansGeometry(
             smoothstep(1.18, 0.18, dTorch) * 0.52,
             smoothstep(1.18, 0.18, dPry) * 0.50,
           );
-        const shade = Math.max(0.11, 0.56 * wallAo * heightAo * toolAo);
-        cols[i * 3] = shade;
-        cols[i * 3 + 1] = shade * 0.80;
-        cols[i * 3 + 2] = shade * 0.58;
+        const shade = Math.max(0.14, 0.68 * wallAo * heightAo * toolAo);
+        cols[i * 3] = shade * 1.06;
+        cols[i * 3 + 1] = shade * 0.86;
+        cols[i * 3 + 2] = shade * 0.60;
       }
       bedGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     }
