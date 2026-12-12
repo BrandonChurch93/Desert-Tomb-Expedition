@@ -678,9 +678,9 @@ varying vec3 vStrawRim;`,
 
   const metalCan = new THREE.MeshStandardMaterial({
     name: 'camp_metal_can',
-    color: 0xbab6ae,
-    roughness: 0.30,
-    metalness: 0.62,
+    color: 0xd4d0c8,
+    roughness: 0.36,
+    metalness: 0.36,
     vertexColors: true,
   });
 

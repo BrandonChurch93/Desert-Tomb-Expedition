@@ -2525,7 +2525,7 @@ export function buildCratesAndCansGeometry(
         rScale: 0.96,
         hScale: 1.04,
         spoutAngle: -0.38,
-        tint: [0.72, 0.74, 0.76],
+        tint: [0.94, 0.96, 0.98],
         dents: [
           { angle: 0.35, y: 0.035, depth: 0.013, rAng: 0.55, rY: 0.048 },
           { angle: 1.45, y: -0.045, depth: 0.011, rAng: 0.48, rY: 0.042 },
@@ -2541,7 +2541,7 @@ export function buildCratesAndCansGeometry(
         rScale: 1.04,
         hScale: 0.94,
         spoutAngle: -0.48,
-        tint: [0.78, 0.75, 0.70],
+        tint: [0.98, 0.95, 0.89],
         dents: [
           { angle: 0.82, y: -0.025, depth: 0.014, rAng: 0.58, rY: 0.050 },
           { angle: 1.95, y: 0.042, depth: 0.011, rAng: 0.46, rY: 0.040 },
@@ -2592,35 +2592,35 @@ export function buildCratesAndCansGeometry(
         const footContact = 1.0 - smoothstep(0.0, 0.135, tH);
         const scuffWave = Math.sin(px * 44 + py * 31 + pz * 37) * 0.55 + Math.cos(px * 23 - py * 47 + pz * 19) * 0.45;
         const paintChip = smoothstep(0.10, 0.58, scuffWave);
-        const darkGrime = smoothstep(-0.22, -0.72, scuffWave) * 0.30;
+        const darkGrime = smoothstep(-0.22, -0.72, scuffWave) * 0.16;
         const upperWarmth = smoothstep(0.28, 0.90, tH);
-        // Dark rolled shoulder weld crease & deeper shadow grooves tucked under the two swaged belly strengthening ribs
-        const shoulderSeam = Math.exp(-Math.pow((tH - 0.67) / 0.042, 2)) * 0.48;
+        // Subtle rolled shoulder weld crease & soft shadow grooves tucked under the two swaged belly strengthening ribs
+        const shoulderSeam = Math.exp(-Math.pow((tH - 0.67) / 0.042, 2)) * 0.28;
         const bellyRibSeam =
-          (Math.exp(-Math.pow((tH - 0.27) / 0.028, 2)) + Math.exp(-Math.pow((tH - 0.49) / 0.028, 2))) * 0.30;
+          (Math.exp(-Math.pow((tH - 0.27) / 0.028, 2)) + Math.exp(-Math.pow((tH - 0.49) / 0.028, 2))) * 0.18;
         // Proud rolled ribs & upper neck rims catch bright sunlit brushed-tin sheen; bottom chime holds grounded shadow
-        const accentShade = isAccent ? (tH < 0.14 ? 0.60 : 1.32) : 1.0;
-        // Base weathered galvanized tin -> deeper oxidized patina -> brushed silver-zinc sheen
-        let r = tint[0] * (1 - darkGrime) + 0.32 * darkGrime;
-        let g = tint[1] * (1 - darkGrime) + 0.30 * darkGrime;
-        let b = tint[2] * (1 - darkGrime) + 0.28 * darkGrime;
+        const accentShade = isAccent ? (tH < 0.14 ? 0.72 : 1.24) : 1.0;
+        // Base weathered galvanized tin -> light oxidized patina -> brushed silver-zinc sheen
+        let r = tint[0] * (1 - darkGrime) + 0.54 * darkGrime;
+        let g = tint[1] * (1 - darkGrime) + 0.52 * darkGrime;
+        let b = tint[2] * (1 - darkGrime) + 0.50 * darkGrime;
         // Scuffed highlights & upper shoulder expose bright sunlit brushed aluminum/zinc sheen
-        r = r * (1 - paintChip * 0.42) + (1.28 + upperWarmth * 0.14) * (paintChip * 0.42);
-        g = g * (1 - paintChip * 0.42) + (1.24 + upperWarmth * 0.12) * (paintChip * 0.42);
-        b = b * (1 - paintChip * 0.42) + (1.18 + upperWarmth * 0.08) * (paintChip * 0.42);
+        r = r * (1 - paintChip * 0.36) + (1.26 + upperWarmth * 0.12) * (paintChip * 0.36);
+        g = g * (1 - paintChip * 0.36) + (1.24 + upperWarmth * 0.10) * (paintChip * 0.36);
+        b = b * (1 - paintChip * 0.36) + (1.20 + upperWarmth * 0.08) * (paintChip * 0.36);
         // Dent hollows hold subtle warm oxidized grime
         if (dentStrength > 0) {
-          const dm = dentStrength * 0.52;
-          r = r * (1 - dm) + 0.32 * dm;
-          g = g * (1 - dm) + 0.28 * dm;
-          b = b * (1 - dm) + 0.24 * dm;
+          const dm = dentStrength * 0.36;
+          r = r * (1 - dm) + 0.46 * dm;
+          g = g * (1 - dm) + 0.43 * dm;
+          b = b * (1 - dm) + 0.40 * dm;
         }
-        // Grounded warm Sahara ochre dust & deeper sand-contact chime AO along the lower rim
-        const sandCoat = dust * 0.68;
-        const baseShade = (1 - footContact * 0.52) * (1 - shoulderSeam) * (1 - bellyRibSeam) * accentShade;
-        r = Math.min(1.36, (r * (1 - sandCoat) + 0.92 * sandCoat) * baseShade);
-        g = Math.min(1.32, (g * (1 - sandCoat) + 0.70 * sandCoat) * baseShade);
-        b = Math.min(1.26, (b * (1 - sandCoat) + 0.44 * sandCoat) * baseShade);
+        // Grounded warm Sahara ochre dust & soft sand-contact chime AO along the lower rim
+        const sandCoat = dust * 0.54;
+        const baseShade = (1 - footContact * 0.34) * (1 - shoulderSeam) * (1 - bellyRibSeam) * accentShade;
+        r = Math.min(1.36, (r * (1 - sandCoat) + 0.98 * sandCoat) * baseShade);
+        g = Math.min(1.32, (g * (1 - sandCoat) + 0.78 * sandCoat) * baseShade);
+        b = Math.min(1.26, (b * (1 - sandCoat) + 0.54 * sandCoat) * baseShade);
         cols[i * 3] = r;
         cols[i * 3 + 1] = g;
         cols[i * 3 + 2] = b;
