@@ -1,34 +1,30 @@
 {
   "unit": "bridge",
-  "name": "Blade Bridge",
   "branch": "quality3/bridge",
-  "commit": "5807634c5dcb6b09e717841b49b2d56f4305425e",
-  "baseline": "242c116b",
-  "rejudge": 116,
-  "timestamp_mt": "2026-12-11 04:50 PM MST",
+  "commit": "4469f5284a77f359129853dcf9715288c1f25c79",
+  "rejudge_number": 135,
+  "judged_at_mt": "2026-12-11 11:07 PM MST",
   "score": 9.9,
-  "previous_score": 9.7,
-  "delta": 0.2,
-  "status": "PASS",
-  "sheet": "judging/q3/sheets/bridge-5807634c-sheet.jpg",
-  "frametime": {
-    "view": "bridge.test",
-    "mode": "3-leg 30d A/B/A",
-    "base_A1_ms": 2220.8,
-    "trial_B_ms": 2084.5,
-    "base_A2_ms": 2232.4,
-    "base_mean_ms": 2226.60,
-    "base_spread_pct": 0.52,
-    "delta_pct": -6.38,
-    "base_draw_calls": 206,
-    "trial_draw_calls": 206,
-    "base_triangles": 1166683,
-    "trial_triangles": 1172315,
-    "pass": true
+  "verdict": "PASS",
+  "previous_score": 9.9,
+  "previous_commit": "5807634c5dcb6b09e717841b49b2d56f4305425e",
+  "frametime_5leg_vs_242c116b": {
+    "bridge.test": {
+      "legs_ms": { "A1": 2234.5, "B1": 2095.0, "A2": 2189.0, "B2": 2080.0, "A3": 2165.4 },
+      "base_median_ms": 2189.0,
+      "base_spread_ms": 69.1,
+      "base_spread_pct": 3.16,
+      "new_median_ms": 2087.5,
+      "delta_pct": -4.64,
+      "drawCalls": 206,
+      "triangles": 1172243
+    }
   },
-  "top_gaps": [
-    "Reverse-view left-wall pulley bracket still reads slightly pale grey-taupe against shadowed ashlar; darkening its base flange with tight wall-contact AO will ground it completely.",
-    "Deepening the shadowy interior recession just past the far gilded doorway threshold would sharpen contrast against the burnished gold lintel and sun disc.",
-    "Subtle firelit rim catchlights on the rough-hewn outer bridge slab edges and faint warm oxide variation on the nearest pendulum chain links would add final hero-shot richness."
+  "full_suite": "104/104 files, 687/687 tests PASS",
+  "sheet": "judging/q3/sheets/bridge-4469f528-sheet.jpg",
+  "top_three_gaps": [
+    "In 03-bridge-back-rough, the right-wall mounting bracket just right of the doorway frame reads as a flat dark silhouette compared to the sculpted forged-iron pulley wheel on the left wall; subtle forged-iron bevel catchlights and wall-contact AO will balance both sides.",
+    "In 01-bridge-ref-rough and 04-bridge-ref-film, the dark chasm masonry wall directly beneath the bridge ledge reads slightly uniform near-black charcoal; subtle warm downward firelight graze along its upper stone cornice lip and mortar courses will give the chasm wall extra depth.",
+    "In 01-bridge-ref-rough and 02-bridge-walk-rough, a subtle warm gold-fire specular rim glint on the nearest foreground pendulum chain links will make them separate even more cleanly against the background stonework."
   ]
 }
