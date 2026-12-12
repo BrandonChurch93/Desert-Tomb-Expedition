@@ -257,6 +257,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
     // Single-pass dual-profile silhouette: soft feathered outer halo + bright inner sunlit core
     bool isMirrorBeam = (uEndFlare > 0.001);
     float nearTight = isMirrorBeam ? smoothstep(3.5, 20.0, vCamDistSq) : 1.0;
+    float sunFwd = isMirrorBeam ? 1.0 : smoothstep(-1.5, 1.5, cameraPosition.z - vWorld.z);
     float rim = 0.0;
     float tightCore = 0.0;
     float spanDip = 1.0;
@@ -269,9 +270,11 @@ const SHAFT_FRAGMENT = /* glsl */ `
       float endBias = abs(vUv.y * 2.0 - 1.0);
       spanDip = mix(0.52, 1.0, endBias * endBias);
     } else {
-      float outerRim = pow(ndv, uRimPower);
-      float coreRim = outerRim * outerRim * 0.62;
-      rim = (outerRim + coreRim) * smoothstep(0.0, 0.54, ndv);
+      // Softer, wider-feathered side edges in reverse view so the descending sunbeam dissolves into dusty air
+      float effRimPower = mix(uRimPower * 1.48, uRimPower, sunFwd);
+      float outerRim = pow(ndv, effRimPower);
+      float coreRim = outerRim * outerRim * mix(0.38, 0.62, sunFwd);
+      rim = (outerRim + coreRim) * smoothstep(0.0, mix(0.76, 0.54, sunFwd), ndv);
     }
     // Tight warm bloom flare at the beam endpoints where horizontal rays strike each mirror face
     float flare = 0.0;
@@ -290,7 +293,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float sunNearFade = mix(0.28, 1.0, smoothstep(5.0, 26.0, vCamDistSq));
     float backAtten = isMirrorBeam
       ? mix(revProximity * revProximity * 0.68, mix(0.42, 1.0, nearTight), revSide)
-      : mix(0.34, 1.0, smoothstep(-1.5, 1.5, cameraPosition.z - vWorld.z)) * sunNearFade;
+      : mix(0.26, 1.0, sunFwd) * sunNearFade;
     // Slow dust drifting through the light plus subtle god-ray striations along the shaft
     float dustNoise = vnoise2(vec2((vWorld.x + vWorld.z) * 1.15 + uTime * 0.025, vWorld.y * 0.85 - uTime * 0.045));
     float dust = isMirrorBeam ? (0.66 + 0.60 * dustNoise) : (0.76 + 0.46 * dustNoise);
@@ -314,7 +317,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
     // Warm golden-amber outer dusty halo, warm sunlit ivory core, warm amber mirror-bounce flare
     vec3 col = isMirrorBeam
       ? mix(uColor * vec3(1.08, 0.76, 0.38), uColor * vec3(1.05, 0.96, 0.80), smoothstep(0.08, 0.72, tightCore))
-      : mix(uColor * vec3(1.04, 0.88, 0.68), uColor, smoothstep(0.15, 0.85, rim));
+      : mix(uColor * vec3(1.06, 0.84, 0.54), mix(uColor * vec3(1.05, 0.86, 0.56), uColor, sunFwd), smoothstep(0.15, 0.85, rim));
     if (sparkle > 0.001) {
       col = mix(col, vec3(1.0, 0.96, 0.84), clamp(sparkle * 1.4, 0.0, 0.75));
     }
