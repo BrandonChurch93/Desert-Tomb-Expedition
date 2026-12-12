@@ -277,7 +277,8 @@ float pillarsWallSootPlume(vec3 wp) {
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'pillars_ceiling_stone',
     map: atlas.ceilingStone.map,
-    roughness: 0.9,
+    color: new THREE.Color(0x6e6050),
+    roughness: 0.94,
     metalness: 0.02,
     emissive: new THREE.Color(0xffe0a4),
     emissiveIntensity: 0.0,
@@ -295,10 +296,10 @@ float pillarsWallSootPlume(vec3 wp) {
         '#include <emissivemap_fragment>',
         `
       #include <emissivemap_fragment>
-      // Warm bounced desert sunlight hugging the ragged roof skylight rim (0, 5.5, -40.0) with soft ceiling falloff
+      // Focused warm bounced desert sunlight hugging the ragged roof skylight rim (0, 5.5, -40.0) against S04's dark ceiling
       vec3 holeDelta = (vCeilWorldPos - vec3(0.0, 5.5, -40.0)) * vec3(0.85, 1.35, 0.72);
       float holeDistSq = dot(holeDelta, holeDelta);
-      float rimBounce = 1.65 / (1.0 + holeDistSq * 0.75) + 0.42 / (1.0 + holeDistSq * 0.09);
+      float rimBounce = 0.72 / (1.0 + holeDistSq * 1.45) + 0.14 / (1.0 + holeDistSq * 0.22);
       totalEmissiveRadiance *= diffuseColor.rgb * rimBounce;
     `,
       );
