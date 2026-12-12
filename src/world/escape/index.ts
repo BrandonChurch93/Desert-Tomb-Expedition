@@ -312,6 +312,19 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
     // 9. Exterior night transition (SR4 13a / 13b): smooth twilight crossfade across progress 0.58..0.90
     const nightBlend = computeEscapeNightBlend(active, progress);
+    // Once fully outside the sealed tomb (nightBlend >= 0.99, s13a / s13b), cull deep-interior-only
+    // escape collapse meshes occluded behind the sealed doorway breach (keep sandCurtainsMesh visible
+    // through the doorway gap; 0 visual change, big s13a win-back).
+    const showDeepInterior = nightBlend < 0.99;
+    geom.sandFloodInteriorMesh.visible = showDeepInterior;
+    geom.sandFloodRampMesh.visible = showDeepInterior;
+    geom.dustSheetsMesh.visible = showDeepInterior;
+    geom.ceilingChunksMesh.visible = showDeepInterior;
+    geom.fallingKingMesh.visible = showDeepInterior;
+    geom.fallenKingMesh.visible = showDeepInterior;
+    const brokenDrums = group.getObjectByName('escape_hero_broken_pillar_drums');
+    if (brokenDrums) brokenDrums.visible = showDeepInterior;
+
     nightAtmosphere.apply(group, nightBlend);
     galleryCollapseFx.apply(group, active, progress);
     if (nightBlend > 0.001) {

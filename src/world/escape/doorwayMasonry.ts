@@ -136,7 +136,7 @@ export function finishDoorwayMasonry(m: THREE.MeshStandardMaterial): void {
   m.normalScale.set(0.42, 0.42);
   m.roughness = 0.96;
   m.metalness = 0.0;
-  m.customProgramCacheKey = () => 'escape-doorway-masonry-v2';
+  m.customProgramCacheKey = () => 'escape-doorway-masonry-v3';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -181,16 +181,14 @@ float masonryNoise(vec2 p) {
   float bakedLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
   float flatStone = mix(0.32, bakedLuma, 0.18);
 
-  // World-space isotropic weathered sandstone mottling, pitting, and dark fracture veins
+  // World-space isotropic weathered sandstone mottling, grit, and dark fracture veins (3-noise fast path)
   vec2 rockUV1 = vMasonryPos.xz * 1.85 + vec2(vMasonryPos.y * 1.15, -vMasonryPos.y * 0.85);
   vec2 rockUV2 = vMasonryPos.xy * 7.5 + vec2(vMasonryPos.z * 6.1, -vMasonryPos.z * 3.7);
-  vec2 rockUV3 = vMasonryPos.xz * 15.0 + vec2(vMasonryPos.y * 11.0, vMasonryPos.z * 9.0);
   float mottle = masonryNoise(rockUV1);
   float grit = masonryNoise(rockUV2);
-  float finePits = masonryNoise(rockUV3);
   float veinField = abs(masonryNoise(rockUV1 * 3.2 + vec2(mottle * 2.1, grit * 0.9)) - 0.5) * 2.0;
   float crackDark = mix(0.45, 1.0, smoothstep(0.05, 0.24, veinField));
-  float stoneVar = clamp(mottle * 0.48 + grit * 0.34 + finePits * 0.18, 0.0, 1.0);
+  float stoneVar = clamp(mottle * 0.54 + grit * 0.46, 0.0, 1.0);
 
   // Linear-space weathered desert sandstone palette: neutral-warm dark stone that reads
   // naturally cool-lit under s13a moonlight (matches guardians, tomb facade, and canyon boulders)

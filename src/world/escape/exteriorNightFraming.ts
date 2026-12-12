@@ -41,8 +41,11 @@ function buildSculptedCliffGeometry(
   depth: number,
   inwardSignX: number, // +1 if cliff is on -X side (inward face is +X), -1 if on +X side
   seed: number,
+  segX = 2,
+  segY = 14,
+  segZ = 8,
 ): THREE.BufferGeometry {
-  const geo = new THREE.BoxGeometry(width, height, depth, 2, 14, 8);
+  const geo = new THREE.BoxGeometry(width, height, depth, segX, segY, segZ);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   const uv = geo.attributes.uv as THREE.BufferAttribute;
   const norm = geo.attributes.normal as THREE.BufferAttribute;
@@ -108,9 +111,10 @@ function buildAngularBoulderGeometry(
   sy: number,
   sz: number,
   seed: number,
+  detail = 2,
 ): THREE.BufferGeometry {
   // Subdivided icosahedron base gives organic weathered-sandstone curvature without sharp poly facets
-  const base = new THREE.IcosahedronGeometry(0.60, 2);
+  const base = new THREE.IcosahedronGeometry(0.60, detail);
   const pos = base.attributes.position as THREE.BufferAttribute;
   const rand = mulberry32(seed);
 
@@ -902,7 +906,7 @@ varying vec3 vMrWorldNorm;`,
   ];
   const s13aCliffParts: THREE.BufferGeometry[] = [];
   for (const [w, h, d, signX, s, px, py, pz, ry] of s13aCliffSpecs) {
-    const g = buildSculptedCliffGeometry(w, h, d, signX, s);
+    const g = buildSculptedCliffGeometry(w, h, d, signX, s, 1, 10, 6);
     g.rotateY(ry);
     g.translate(px, py, pz);
     s13aCliffParts.push(g);

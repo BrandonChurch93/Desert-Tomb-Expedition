@@ -215,7 +215,7 @@ export function createNightSkyDome(): THREE.Mesh {
  */
 export function createNightStarfieldPoints(seed = 1): THREE.Points {
   const rand = mulberry32((seed ^ 42913013) >>> 0);
-  const starCount = 8500;
+  const starCount = 4500;
   const positions = new Float32Array(starCount * 3);
   const colors = new Float32Array(starCount * 3);
   const sizes = new Float32Array(starCount);
@@ -336,7 +336,7 @@ function ensureHorizonStrataBreakup(mat: THREE.MeshStandardMaterial): { value: n
   mat.userData.escapeHorizonNightBlend = nightBlendUniform;
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v5`;
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v6`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uEscapeHorizonNightBlend = nightBlendUniform;
@@ -383,41 +383,43 @@ float ehNoise(vec2 p) {
 float ehReliefVal = 0.0;
 if (uEscapeHorizonNightBlend > 0.001) {
   vec3 wp = vEhWorldPos;
-  vec3 wn = normalize(vEhWorldNorm);
-  float wallMask = 1.0 - smoothstep(0.45, 0.80, wn.y);
+  if (wp.z < 20.0) {
+    // Fast silhouette path for far southern ridge behind tomb in s13a (0 noise calls)
+    float talusAO = mix(0.65, 1.04, smoothstep(-1.5, 16.0, wp.y));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.048, 0.049, 0.062) * talusAO, uEscapeHorizonNightBlend);
+  } else {
+    vec3 wn = normalize(vEhWorldNorm);
+    float wallMask = 1.0 - smoothstep(0.45, 0.80, wn.y);
 
-  // Irregular warped sedimentary strata + finer steep-flank rain-cut erosion gullies
-  float hCoord = wp.x * 0.044 + wp.z * 0.032;
-  float warp = ehNoise(vec2(hCoord * 1.45, wp.y * 0.048));
-  float strataY = wp.y * 0.24 + (warp - 0.5) * 4.4;
-  float bedA = ehNoise(vec2(hCoord * 0.65 + warp * 0.8, strataY * 1.35));
-  float bedB = ehNoise(vec2(hCoord * 2.4 - warp * 0.6, strataY * 3.6));
-  float strata = smoothstep(0.16, 0.86, bedA * 0.56 + bedB * 0.44);
+    // 3-noise fast path: irregular warped sedimentary strata + steep-flank rain-cut erosion gullies
+    float hCoord = wp.x * 0.044 + wp.z * 0.032;
+    float warp = ehNoise(vec2(hCoord * 1.45, wp.y * 0.048));
+    float strataY = wp.y * 0.24 + (warp - 0.5) * 4.4;
+    float strata = smoothstep(0.16, 0.86, ehNoise(vec2(hCoord * 1.15 + warp * 0.7, strataY * 1.85)));
 
-  float ang = atan(wp.z - 52.0, wp.x - 18.0);
-  float gullyA = ehNoise(vec2(ang * 118.0 + warp * 3.1, wp.y * 0.045));
-  float gullyB = ehNoise(vec2(ang * 255.0 - warp * 2.2, wp.y * 0.14));
-  float erosion = mix(0.5, gullyA * 0.55 + gullyB * 0.45, wallMask);
-  float gullyCrevice = smoothstep(0.20, 0.82, erosion);
-  ehReliefVal = (strata * 0.60 + erosion * 0.40) * wallMask;
+    float ang = atan(wp.z - 52.0, wp.x - 18.0);
+    float erosion = mix(0.5, ehNoise(vec2(ang * 145.0 + warp * 2.8, wp.y * 0.055)), wallMask);
+    float gullyCrevice = smoothstep(0.20, 0.82, erosion);
+    ehReliefVal = (strata * 0.60 + erosion * 0.40) * wallMask;
 
-  // Muted nocturnal desert-sandstone slate matching the foreground canyon rock
-  float talusAO = mix(0.62, 1.06, smoothstep(-1.5, 16.0, wp.y));
-  float capSlope = smoothstep(0.50, 0.86, wn.y);
-  vec3 darkBed = vec3(0.036, 0.038, 0.048);
-  vec3 lightBed = vec3(0.086, 0.084, 0.095);
-  float bedTone = mix(0.32, clamp(strata * 0.72 + gullyCrevice * 0.28, 0.0, 1.0), wallMask);
-  vec3 erodedCol = mix(darkBed, lightBed, bedTone);
-  erodedCol *= talusAO * (0.84 + 0.28 * gullyCrevice);
-  erodedCol += vec3(0.008, 0.010, 0.014) * capSlope * (0.5 + 0.5 * strata);
+    // Muted nocturnal desert-sandstone slate matching the foreground canyon rock
+    float talusAO = mix(0.62, 1.06, smoothstep(-1.5, 16.0, wp.y));
+    float capSlope = smoothstep(0.50, 0.86, wn.y);
+    vec3 darkBed = vec3(0.036, 0.038, 0.048);
+    vec3 lightBed = vec3(0.086, 0.084, 0.095);
+    float bedTone = mix(0.32, clamp(strata * 0.72 + gullyCrevice * 0.28, 0.0, 1.0), wallMask);
+    vec3 erodedCol = mix(darkBed, lightBed, bedTone);
+    erodedCol *= talusAO * (0.84 + 0.28 * gullyCrevice);
+    erodedCol += vec3(0.008, 0.010, 0.014) * capSlope * (0.5 + 0.5 * strata);
 
-  diffuseColor.rgb = mix(diffuseColor.rgb, erodedCol, uEscapeHorizonNightBlend);
+    diffuseColor.rgb = mix(diffuseColor.rgb, erodedCol, uEscapeHorizonNightBlend);
+  }
 }`,
       )
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
-if (uEscapeHorizonNightBlend > 0.001) {
+if (uEscapeHorizonNightBlend > 0.001 && vEhWorldPos.z >= 20.0) {
   vec3 wn = normalize(vEhWorldNorm);
   // Dampen rhythmic horizontal ring oscillation in the GLB mesh geometric normal on flanks
   float wallMask = 1.0 - smoothstep(0.50, 0.84, wn.y);
