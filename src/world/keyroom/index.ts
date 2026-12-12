@@ -759,8 +759,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const lintelEdgeShadow = entryLintelBand && ny > 0.5 ? 0.58 : 0;
                       // Sculptural cornice lip shadow, bearing-seat seam, and subtle weathered tone variation on the entry & Key Room-side exit lintels/jambs
                       const isExitFrame = vz < -69.5 && vz >= -70.10;
+                      // Suppress the bright grazing 1px outer-side rim line where the entry doorframe jambs meet the rear wall (reverse view)
+                      const outerJambSideShadow = isEntryFrame && Math.abs(nx) > 0.5 && Math.abs(vx - entryX) > 0.70
+                        ? 0.48
+                        : 0;
                       const wallSeatShadow = isEntryFrame
-                        ? Math.max(0, 1 - Math.abs(vz - -66.0) / 0.05) * 0.30
+                        ? Math.max(0, 1 - Math.abs(vz - -66.0) / 0.06) * 0.40
                         : isExitFrame
                           ? Math.max(0, 1 - Math.abs(vz - -70.0) / 0.055) * 0.28
                           : 0;
@@ -770,24 +774,26 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                           ? Math.min(1, (vy + 1.24) / 0.16) * 0.22
                           : 0;
                       const lintelBearingSeam = isEntryFrame && Math.abs(vy - -1.30) < 0.08 && Math.abs(vx - entryX) > 0.54
-                        ? (1 - Math.abs(vy - -1.30) / 0.08) * 0.28
+                        ? (1 - Math.abs(vy - -1.30) / 0.08) * 0.34
                         : isExitFrame && Math.abs(vy - -1.50) < 0.075 && Math.abs(vx - exitX) > 0.44
                           ? (1 - Math.abs(vy - -1.50) / 0.075) * 0.34
                           : 0;
-                      // Subtle horizontal ashlar course joints on Key Room-side exit jambs (vy < -1.52) so the frame reads as stacked carved monolith blocks
-                      const exitJambCourse = isExitFrame && vy < -1.52 && Math.abs(vx - exitX) > 0.46
+                      // Subtle horizontal ashlar course joints on Key Room-side entry & exit jambs so both frames read as stacked carved monolith blocks
+                      const jambCourse = isExitFrame && vy < -1.52 && Math.abs(vx - exitX) > 0.46
                         ? Math.exp(-Math.pow(((((vy + 3.40) % 0.46) + 0.46) % 0.46) - 0.02, 2) / 0.00055) * 0.24
-                        : 0;
+                        : isEntryFrame && vy < -1.32 && Math.abs(vx - entryX) > 0.56
+                          ? Math.exp(-Math.pow(((((vy + 3.40) % 0.52) + 0.52) % 0.52) - 0.025, 2) / 0.00065) * 0.24
+                          : 0;
                       const stoneWeather = isEntryFrame
                         ? 0.96 + 0.12 * Math.sin(vx * 3.7 + vy * 2.3) * Math.cos(vx * 1.9 - vy * 4.1)
                         : isExitFrame
                           ? 0.94 + 0.11 * Math.sin(vx * 4.3 + vy * 2.9) * Math.cos(vx * 2.1 - vy * 3.7)
                           : 1.0;
-                      // Warm grazing torchlight lift on Key Room-facing entry lintel & jamb faces (+x side closer to torch_right_wall) so the carved monolith reads as desert limestone matching the ashlar wall
+                      // Warm grazing torchlight lift on Key Room-facing entry lintel & jamb front faces (+x side closer to torch_right_wall) without lighting the outer wall-seam lip
                       const entryTorchProx = isEntryFrame
                         ? Math.max(0, Math.min(1, (vx + 1.1) / 2.2))
                         : 0;
-                      const entryGrazingLift = isEntryFrame && (nz < -0.45 || nx > 0.45)
+                      const entryGrazingLift = isEntryFrame && nz < -0.45
                         ? 1.38 + entryTorchProx * 0.28
                         : 1.0;
                       const shade = vz < -70.15
@@ -802,10 +808,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                                   * (1.0 - ceilProx * 0.26)
                                   * (1.0 - revealShadow)
                                   * (1.0 - lintelEdgeShadow)
+                                  * (1.0 - outerJambSideShadow)
                                   * (1.0 - wallSeatShadow)
                                   * (1.0 - lintelCorniceShadow)
                                   * (1.0 - lintelBearingSeam)
-                                  * (1.0 - exitJambCourse)
+                                  * (1.0 - jambCourse)
                                   * stoneWeather
                                   * entryGrazingLift,
                               ),
