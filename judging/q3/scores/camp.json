@@ -1,39 +1,39 @@
 {
   "unit": "Dig Camp",
   "branch": "quality3/camp",
-  "commit": "3bad92cd586cd8df5f8d53f80ce27285bb95a64e",
-  "rejudge": 120,
+  "commit": "6ca009c423d3c58e458cd84495310e83d14e6ffb",
+  "rejudge": 140,
   "score": 9.9,
   "verdict": "PASS",
-  "previous_score": 9.7,
-  "previous_commit": "4cc72658",
+  "previous_score": 9.9,
+  "previous_commit": "3bad92cd586cd8df5f8d53f80ce27285bb95a64e",
   "frame_time": {
     "baseline": "242c116b",
     "protocol": "5-leg A/B/A/B/A 30 draws/leg",
     "view": "camp.test",
-    "base_legs_ms": [636.0, 632.7, 628.1],
-    "base_mean_ms": 632.27,
-    "base_spread_pct": 1.25,
-    "trial_legs_ms": [621.3, 615.0],
-    "trial_mean_ms": 618.15,
-    "delta_pct": -2.23,
+    "base_legs_ms": [637.2, 632.5, 625.7],
+    "base_median_ms": 632.5,
+    "base_spread_pct": 1.82,
+    "trial_legs_ms": [611.0, 610.7],
+    "trial_mean_ms": 610.85,
+    "delta_pct": -3.42,
     "base_draw_calls": 76,
     "base_tris": 109299,
     "trial_draw_calls": 73,
-    "trial_tris": 102922
+    "trial_tris": 105126
   },
   "full_suite": {
-    "files_passed": 103,
+    "files_passed": 104,
     "files_total": 104,
-    "tests_passed": 688,
+    "tests_passed": 689,
     "tests_total": 689,
-    "notes": "Only failure is known 1-px tools/still-fresh.test.mjs flake on gallery.look (not counted per Lead ruling).",
+    "notes": "All 104/104 test files (689/689 tests) passed, including tools/still-fresh.test.mjs. Vitest emitted 1 worker RPC timeout warning (onTaskUpdate) at default parallelism; reduced worker count (--maxWorkers=2) will be used for subsequent units.",
     "status": "PASS"
   },
-  "sheet": "judging/q3/sheets/camp-3bad92cd-sheet.jpg",
+  "sheet": "judging/q3/sheets/camp-6ca009c4-sheet.jpg",
   "top_gaps": [
-    "Open foreground sand basin in camp-back-rough reads slightly smooth/uniform in the mid-left corridor between the foreground ripples and the canyon mouth; a few subtle wind-blown gravel patches or faint boot/wheel tracks leading toward the canyon entrance would tie the camp to the gorge.",
-    "Tent canvas front slope (camp-ref-rough / camp-fwd-rough) has a slightly clean ivory tone near the upper ridge; subtle sun-bleached weave variation and light windblown dust accumulation along the lower hem and guy-rope grommets would add lived-in expedition patina.",
-    "Foreground open tool crate (camp-ref-rough / camp-ref-film) could use a touch of warm metallic rim glint on the coiled rope/compass/lantern fittings inside the shadow pocket so the props read even more crisply at wide framing."
+    "Distant open-desert backdrop behind camp (03-camp-back-rough) has a clean flat horizon line across the right-center desert plain; a few low, hazed sandstone buttes or distant mesa silhouettes beyond the rim would anchor the camp in a wider canyon-country landscape.",
+    "Sunlit map parchment on the expedition table (01-camp-ref-rough / 02-camp-fwd-rough) still reads slightly bright near the sunlit center fold; a touch of aged parchment warmth and finer inked survey-grid/contour detail would heighten tactile close-up realism.",
+    "Foreground tent guy-rope stakes and sand-buried hemp cordage (01-camp-ref-rough / 02-camp-fwd-rough) could show slightly richer twisted-fiber highlights and tiny wind-scoured sand dimples around each peg base."
   ]
 }
