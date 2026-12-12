@@ -714,6 +714,16 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           vec3 farFireCol = mix(vec3(0.36, 0.145, 0.032), vec3(0.58, 0.275, 0.068), farCore);
                           totalEmissiveRadiance += smoothStone * farFireCol * farGrad;
                         }
+                        // Warm golden-amber brazier bounce across the far threshold stone slab between the twin fire bowls & painted columns (S06)
+                        if (vBridgeWorldPos.z < -63.32 && vBridgeWorldPos.z > -65.15 && abs(vBridgeWorldPos.y + 3.52) < 0.22) {
+                          float threshY = 1.0 - smoothstep(0.05, 0.22, abs(vBridgeWorldPos.y + 3.52));
+                          float threshZ = smoothstep(-65.15, -64.78, vBridgeWorldPos.z) * (1.0 - smoothstep(-63.52, -63.32, vBridgeWorldPos.z));
+                          float threshFlank = 0.58 + 0.42 * smoothstep(0.35, 1.95, abs(vBridgeWorldPos.x));
+                          float threshDoorFade = 1.0 - (1.0 - smoothstep(-65.12, -64.86, vBridgeWorldPos.z)) * (1.0 - smoothstep(0.55, 0.85, abs(vBridgeWorldPos.x)));
+                          float threshGrain = 0.80 + 0.20 * macroPatch;
+                          vec3 threshGlow = mix(vec3(0.34, 0.185, 0.046), vec3(0.46, 0.255, 0.066), smoothstep(0.55, 2.05, abs(vBridgeWorldPos.x)));
+                          totalEmissiveRadiance += (diffuseColor.rgb * 0.72 + vec3(0.11, 0.075, 0.035)) * threshGlow * threshY * threshZ * threshFlank * threshDoorFade * threshGrain * (1.0 - farBrazierSoot * 0.42);
+                        }
                         // Smooth radially graded near-ledge oil-basin firelight bloom climbing the near side walls & entry archway flanks
                         if (vBridgeWorldPos.z > -60.5 && vBridgeWorldPos.y > -3.65 && vBridgeWorldPos.y < 3.15) {
                           vec3 dNear = vec3((vBridgeWorldPos.x + 2.30) * 0.58, (vBridgeWorldPos.y + 2.15) * 0.72, (vBridgeWorldPos.z + 55.25) * 0.56);
@@ -728,7 +738,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v21_chasm_depth';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v22_far_threshold';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);

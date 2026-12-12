@@ -226,8 +226,15 @@ export function createBridgeMaterials(
           float chipVar = 0.78 + 0.22 * sin(vBrinkWorldPos.x * 14.3 + vBrinkWorldPos.z * 9.7);
           totalEmissiveRadiance += vec3(0.095, 0.056, 0.022) * leftGutterSpan * chamferEdge * clamp(chamferBevel, 0.0, 1.0) * chipVar;
         }
-        // Warm brazier bounce & worn limestone edge catchlight along the vertical front face & chamfered left corner of the far coping / pedestal blocks
+        // Warm brazier bounce & worn limestone edge catchlight along the vertical front face, top paving & chamfered left corner of the far coping / threshold blocks
         if (vBrinkWorldPos.z < -63.0) {
+          float topFace = smoothstep(0.40, 0.90, vBrinkWorldNormal.y);
+          if (topFace > 0.001) {
+            float farBrazierProx = 0.62 + 0.38 * smoothstep(0.35, 2.05, abs(vBrinkWorldPos.x));
+            float farSlabGrain = 0.82 + 0.18 * sin(vBrinkWorldPos.x * 11.3 + vBrinkWorldPos.z * 9.7);
+            vec3 farTopGlow = mix(vec3(0.30, 0.165, 0.042), vec3(0.44, 0.240, 0.062), smoothstep(0.45, 2.05, abs(vBrinkWorldPos.x)));
+            totalEmissiveRadiance += (diffuseColor.rgb * 0.72 + vec3(0.10, 0.070, 0.032)) * farTopGlow * topFace * farBrazierProx * farSlabGrain;
+          }
           float frontFace = smoothstep(0.28, 0.78, vBrinkWorldNormal.z);
           if (frontFace > 0.001) {
             float upperArris = smoothstep(-3.61, -3.485, vBrinkWorldPos.y);
@@ -258,7 +265,7 @@ export function createBridgeMaterials(
         `,
       );
   };
-  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v6';
+  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v7';
   // World-space chipped broken-stone shoulder edges, dusty limestone grit & spalled chasm lip (zero extra draw calls)
   bridgeDeck.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
