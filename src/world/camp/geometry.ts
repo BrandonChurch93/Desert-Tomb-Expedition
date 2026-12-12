@@ -2208,36 +2208,37 @@ export function buildCratesAndCansGeometry(
           }
         }
         const py = pyLocal + localY;
-        // Dust accumulation along bottom chime & lower body, dark grime in dent hollows, scuffed paint patches
+        // Dust accumulation along bottom chime & lower body, dark grime in dent hollows, scuffed zinc sheen
         const tH = Math.max(0, Math.min(1, (py + 0.175) / 0.36));
-        const dust = Math.pow(Math.max(0, 1 - tH * 1.65), 1.35);
-        const footContact = 1.0 - smoothstep(0.0, 0.11, tH);
+        const dust = Math.pow(Math.max(0, 1 - tH * 1.55), 1.35);
+        const footContact = 1.0 - smoothstep(0.0, 0.12, tH);
         const scuffWave = Math.sin(px * 44 + py * 31 + pz * 37) * 0.55 + Math.cos(px * 23 - py * 47 + pz * 19) * 0.45;
-        const paintChip = smoothstep(0.24, 0.70, scuffWave);
-        const darkGrime = smoothstep(-0.18, -0.68, scuffWave) * 0.36;
-        const upperWarmth = smoothstep(0.35, 0.92, tH);
-        const accentShade = isAccent ? 0.68 : 1.0;
-        // Base weathered galvanized tin -> dark oxidized scuff/dent hollow -> subtle dusty foot -> bright brushed steel edge
-        let r = tint[0] * (1 - darkGrime) + 0.34 * darkGrime;
-        let g = tint[1] * (1 - darkGrime) + 0.33 * darkGrime;
-        let b = tint[2] * (1 - darkGrime) + 0.32 * darkGrime;
-        // Scuffed highlights & upper ribs expose bright brushed zinc/tin sheen
-        r = r * (1 - paintChip * 0.42) + (1.14 + upperWarmth * 0.06) * (paintChip * 0.42);
-        g = g * (1 - paintChip * 0.42) + (1.16 + upperWarmth * 0.06) * (paintChip * 0.42);
-        b = b * (1 - paintChip * 0.42) + (1.20 + upperWarmth * 0.04) * (paintChip * 0.42);
-        // Dent hollows hold darker oxidized grime
+        const paintChip = smoothstep(0.18, 0.66, scuffWave);
+        const darkGrime = smoothstep(-0.22, -0.72, scuffWave) * 0.30;
+        const upperWarmth = smoothstep(0.30, 0.94, tH);
+        // Proud rolled ribs & rims catch bright brushed-zinc sunlight; only bottom foot chime stays grounded dark
+        const accentShade = isAccent ? (tH < 0.14 ? 0.72 : 1.14) : 1.0;
+        // Base weathered galvanized tin -> subtle oxidized patina -> warm dusty foot -> bright brushed zinc sheen
+        let r = tint[0] * (1 - darkGrime) + 0.40 * darkGrime;
+        let g = tint[1] * (1 - darkGrime) + 0.38 * darkGrime;
+        let b = tint[2] * (1 - darkGrime) + 0.35 * darkGrime;
+        // Scuffed highlights & upper shoulder expose bright warm-sunlit brushed zinc/tin sheen
+        r = r * (1 - paintChip * 0.48) + (1.22 + upperWarmth * 0.10) * (paintChip * 0.48);
+        g = g * (1 - paintChip * 0.48) + (1.21 + upperWarmth * 0.08) * (paintChip * 0.48);
+        b = b * (1 - paintChip * 0.48) + (1.19 + upperWarmth * 0.04) * (paintChip * 0.48);
+        // Dent hollows hold subtle oxidized grime
         if (dentStrength > 0) {
-          const dm = dentStrength * 0.54;
-          r = r * (1 - dm) + 0.32 * dm;
-          g = g * (1 - dm) + 0.28 * dm;
-          b = b * (1 - dm) + 0.24 * dm;
+          const dm = dentStrength * 0.46;
+          r = r * (1 - dm) + 0.36 * dm;
+          g = g * (1 - dm) + 0.32 * dm;
+          b = b * (1 - dm) + 0.27 * dm;
         }
         // Subtle windblown desert sand dust along bottom chime + grounded contact darkening
-        const sandCoat = dust * 0.42;
-        const baseShade = (1 - footContact * 0.32) * accentShade;
-        r = Math.min(1.18, (r * (1 - sandCoat) + 0.88 * sandCoat) * baseShade);
-        g = Math.min(1.18, (g * (1 - sandCoat) + 0.72 * sandCoat) * baseShade);
-        b = Math.min(1.18, (b * (1 - sandCoat) + 0.48 * sandCoat) * baseShade);
+        const sandCoat = dust * 0.46;
+        const baseShade = (1 - footContact * 0.34) * accentShade;
+        r = Math.min(1.26, (r * (1 - sandCoat) + 0.94 * sandCoat) * baseShade);
+        g = Math.min(1.24, (g * (1 - sandCoat) + 0.76 * sandCoat) * baseShade);
+        b = Math.min(1.22, (b * (1 - sandCoat) + 0.50 * sandCoat) * baseShade);
         cols[i * 3] = r;
         cols[i * 3 + 1] = g;
         cols[i * 3 + 2] = b;
@@ -2255,7 +2256,7 @@ export function buildCratesAndCansGeometry(
       );
       const rs = cfgCan.rScale;
       const hs = cfgCan.hScale;
-      // Main cylindrical body (subdivided vertically to hold real concave tin dents & scuffed paint)
+      // Main cylindrical body (subdivided vertically to hold real concave tin dents & scuffed zinc patina)
       canParts.push({
         geometry: paintCanPart(
           new THREE.CylinderGeometry(0.104 * rs, 0.108 * rs, 0.245 * hs, Math.max(segs, 16), 6),
@@ -2269,39 +2270,39 @@ export function buildCratesAndCansGeometry(
       // Raised bottom foot chime + 3 horizontal stiffening ribs around the body (S01 silhouette)
       for (const ribY of [-0.168, -0.095, -0.005, 0.066]) {
         canParts.push({
-          geometry: paintCanPart(new THREE.TorusGeometry(0.106 * rs, 0.0065, 5, segs), ribY * hs, cfgCan.tint, true),
+          geometry: paintCanPart(new THREE.TorusGeometry(0.106 * rs, 0.0068, 5, segs), ribY * hs, cfgCan.tint, true),
           matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, ribY * hs, 0, Math.PI / 2, 0, 0)),
         });
       }
-      // Tapered conical shoulder collar + top rim bead
+      // Tapered conical shoulder collar + rolled top rim bead
       canParts.push({
         geometry: paintCanPart(new THREE.CylinderGeometry(0.068 * rs, 0.104 * rs, 0.058 * hs, segs), 0.098 * hs, cfgCan.tint),
         matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.098 * hs, 0)),
       });
       canParts.push({
-        geometry: paintCanPart(new THREE.TorusGeometry(0.068 * rs, 0.0055, 5, segs), 0.126 * hs, cfgCan.tint, true),
+        geometry: paintCanPart(new THREE.TorusGeometry(0.068 * rs, 0.0060, 5, segs), 0.126 * hs, cfgCan.tint, true),
         matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.126 * hs, 0, Math.PI / 2, 0, 0)),
       });
-      // Offset threaded filler cap + angled pouring spout
+      // Offset threaded filler cap (with knurled lip ring) + angled pouring spout
       canParts.push({
-        geometry: paintCanPart(new THREE.CylinderGeometry(0.022, 0.024, 0.032, 8), 0.142 * hs, cfgCan.tint, true),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(-0.028 * rs, 0.142 * hs, 0.015)),
+        geometry: paintCanPart(new THREE.CylinderGeometry(0.021, 0.024, 0.030, 8), 0.140 * hs, cfgCan.tint, false),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(-0.026 * rs, 0.140 * hs, 0.015)),
       });
       canParts.push({
-        geometry: paintCanPart(new THREE.CylinderGeometry(0.013, 0.019, 0.072, 8), 0.136 * hs, cfgCan.tint, true),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0.048 * rs, 0.136 * hs, -0.01, 0, 0, cfgCan.spoutAngle)),
+        geometry: paintCanPart(new THREE.CylinderGeometry(0.012, 0.019, 0.076, 8), 0.138 * hs, cfgCan.tint, true),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0.048 * rs, 0.138 * hs, -0.01, 0, 0, cfgCan.spoutAngle)),
       });
-      // Heavy bent metal arch carry handle spanning the top
+      // Smooth curved bent-steel bail carry handle spanning the shoulder collar
+      canParts.push({
+        geometry: paintCanPart(new THREE.TorusGeometry(0.049 * rs, 0.0072, 6, 12, Math.PI), 0.128 * hs, cfgCan.tint, true),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.128 * hs, 0)),
+      });
       for (const hSign of [-1, 1]) {
         canParts.push({
-          geometry: paintCanPart(new THREE.CylinderGeometry(0.007, 0.007, 0.058, 6), 0.152 * hs, cfgCan.tint, true),
-          matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(hSign * 0.046 * rs, 0.152 * hs, 0)),
+          geometry: paintCanPart(new THREE.CylinderGeometry(0.009, 0.011, 0.018, 6), 0.124 * hs, cfgCan.tint, false),
+          matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(hSign * 0.049 * rs, 0.124 * hs, 0)),
         });
       }
-      canParts.push({
-        geometry: paintCanPart(new THREE.CylinderGeometry(0.0085, 0.0085, 0.098 * rs, 6), 0.18 * hs, cfgCan.tint, true),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.18 * hs, 0, 0, 0, Math.PI / 2)),
-      });
     }
   }
 
