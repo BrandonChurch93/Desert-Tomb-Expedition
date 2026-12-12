@@ -150,6 +150,9 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 18: far-bay King 5 (left_6, unlit bay 6) sits in shadow without bay-4's 4 lit torches;
   // lift its indirect dark-gold reflection (still zero emissive, zero new lights) so crown, face, collar, and wrap read as dark burnished gold in shadow.
   left_6: { exposure: 1.15, enamelSaturation: 1.35, enamelGain: 0.88, enamelRoughnessCap: 0.38, contrast: 0.86, blueLift: 0.7, saturation: 1.15, metalTint: [0.84, 1.08, 1.3] },
+  // quality3 trial 62: far-bay King 6 (left_5, unlit bay 5) inherited bay-2's heavy torch attenuation (exposure 0.36, contrast 1.65)
+  // and crushed to a pitch-black silhouette; calibrate its unlit-bay indirect reflection to read as dark burnished antique gold in shadow.
+  left_5: { exposure: 1.05, enamelSaturation: 1.35, enamelGain: 0.92, enamelRoughnessCap: 0.42, contrast: 0.9, blueLift: 1, blueTint: [1.25, 1.45, 1.9], saturation: 1.2, metalTint: [1.06, 0.96, 0.84] },
 };
 
 /**
