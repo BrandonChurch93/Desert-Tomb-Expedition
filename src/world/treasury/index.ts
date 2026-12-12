@@ -437,26 +437,26 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               isNonMetal = step(metalnessFactor, 0.22) * step(0.55, roughnessFactor);
               if (isNonMetal > 0.5) {
                 outgoingLight = mix(outgoingLight, vec3(luma, luma * 0.95, luma * 0.89), (1.0 - onOuterWall) * 0.38) * (1.0 - step(vTMasks.w, 0.005) * 0.52 * max(max(1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(9.51, -39.74)) - vec2(0.25, 0.95), 0.0), max(abs(vTExtra.zw - vec2(9.51, -39.74)) - vec2(0.25, 0.95), 0.0)) * 38.0, 0.0, 1.0), 1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(10.65, -41.35)) - vec2(0.25, 0.43), 0.0), max(abs(vTExtra.zw - vec2(10.65, -41.35)) - vec2(0.25, 0.43), 0.0)) * 38.0, 0.0, 1.0)), max(1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(8.83, -41.92)) - vec2(0.28, 0.13), 0.0), max(abs(vTExtra.zw - vec2(8.83, -41.92)) - vec2(0.28, 0.13), 0.0)) * 22.0, 0.0, 1.0), 1.0 - clamp(dot(max(abs(vTExtra.zw - vec2(9.72, -41.80)) - vec2(0.22, 0.15), 0.0), max(abs(vTExtra.zw - vec2(9.72, -41.80)) - vec2(0.22, 0.15), 0.0)) * 22.0, 0.0, 1.0))));
-                // Rough dusty desert sand & limestone silt mound on lower-left (guarded: 0 cost away from mound)
+                // Crisp wind-scalloped desert sand ridges & vessel-base shadow pockets on lower-left mound (guarded: 0 cost away from mound)
                 if (vTExtra.y > 0.001) {
                   vec2 sp = vTExtra.zw;
+                  float nMacro = tVNoise(sp * 3.4);
+                  float _wPhase = sp.x * 4.4 - sp.y * 2.3 + nMacro * 1.35 + tVNoise(sp * 9.5) * 0.42;
+                  float _wf = fract(_wPhase);
+                  // Asymmetric wind-scalloped sand ridge: lit windward slope -> sharp crest -> crisp lee shadow trough
+                  float _crest = mix(0.46 + 0.68 * (_wf / 0.72), 1.14 - 0.68 * ((_wf - 0.72) / 0.28), step(0.72, _wf));
+                  float _vAO = 1.0 - 0.54 * max(max(max(1.0 - clamp(dot((sp - vec2(6.60, -40.95)) * 2.7, (sp - vec2(6.60, -40.95)) * 2.7), 0.0, 1.0), 1.0 - clamp(dot((sp - vec2(7.18, -41.70)) * 3.5, (sp - vec2(7.18, -41.70)) * 3.5), 0.0, 1.0)), max(1.0 - clamp(dot((sp - vec2(7.22, -41.05)) * 2.4, (sp - vec2(7.22, -41.05)) * 2.4), 0.0, 1.0), 1.0 - clamp(dot((sp - vec2(7.88, -41.72)) * 2.8, (sp - vec2(7.88, -41.72)) * 2.8), 0.0, 1.0))), 1.0 - clamp(dot((sp - vec2(7.82, -41.22)) * 3.0, (sp - vec2(7.82, -41.22)) * 3.0), 0.0, 1.0));
                   ${tier === 'rough'
-                    ? `float nMacro = tVNoise(sp * 3.8);
-                  float nFine = tVNoise(sp * 32.0 + vec2(nMacro * 1.8, -nMacro * 1.3));
-                  float ridgeShade = clamp(0.70 + (nMacro - 0.5) * 0.46 + (nFine - 0.5) * 0.50 + (fract(nMacro * 13.7 + nFine * 29.3) - 0.5) * 0.14, 0.34, 1.14);
-                  vec3 dustySand = outgoingLight * vec3(0.82, 0.75, 0.68) * ridgeShade;`
-                    : `float nMacro = tVNoise(sp * 3.2);
-                  float nMid = tVNoise(sp * 11.5 + vec2(nMacro * 2.1, -nMacro * 1.4));
-                  float nMidB = tVNoise((sp + vec2(0.022, 0.014)) * 11.5 + vec2(nMacro * 2.1, -nMacro * 1.4));
-                  float r0 = sin(sp.x * 16.0 + sp.y * 9.0 + nMacro * 6.2 + nMid * 2.4);
-                  float r1 = sin((sp.x + 0.018) * 16.0 + (sp.y + 0.010) * 9.0 + nMacro * 6.2 + nMidB * 2.4);
-                  float ridgeShade = clamp(0.76 + (nMidB - nMid) * 1.45 + (r1 - r0) * 0.18 + (nMacro - 0.5) * 0.28, 0.40, 1.12);
-                  float nFine = tVNoise(sp * 68.0);
+                    ? `float nFine = tVNoise(sp * 42.0 + vec2(nMacro * 1.4, -nMacro * 1.1));
+                  float ridgeShade = clamp(_crest * (0.82 + 0.34 * nFine) * (0.90 + 0.20 * tHash21(floor(sp * 170.0))), 0.32, 1.18) * _vAO;
+                  vec3 dustySand = outgoingLight * vec3(0.80, 0.76, 0.70) * ridgeShade;`
+                    : `float nFine = tVNoise(sp * 64.0);
                   float nGrit = tHash21(floor(sp * 240.0));
                   float pebble = clamp((tVNoise(sp * 38.0 + vec2(2.7, 5.1)) - 0.74) * 4.0, 0.0, 1.0);
-                  float gritMod = mix(0.80, 1.14, nFine * 0.58 + nGrit * 0.42) * mix(1.0, 0.66, pebble);
-                  vec3 dustySand = outgoingLight * vec3(0.82, 0.75, 0.68) * ridgeShade * gritMod;`}
-                  outgoingLight = mix(outgoingLight, dustySand, clamp((vTExtra.y - 0.05) * 1.65 + (nMacro - 0.5) * 0.72 + (nFine - 0.5) * 0.52, 0.0, 1.0) * 0.96);
+                  float gritMod = mix(0.82, 1.14, nFine * 0.55 + nGrit * 0.45) * mix(1.0, 0.64, pebble);
+                  float ridgeShade = clamp(_crest * (0.88 + 0.24 * nMacro), 0.34, 1.18) * gritMod * _vAO;
+                  vec3 dustySand = outgoingLight * vec3(0.80, 0.76, 0.70) * ridgeShade;`}
+                  outgoingLight = mix(outgoingLight, dustySand, clamp((vTExtra.y - 0.04) * 1.70 + (nMacro - 0.5) * 0.55, 0.0, 1.0) * 0.96);
                 }
               } else if (metalnessFactor > 0.14 && luma > 0.012) {
                 // Fast analytic tarnished bronze on vessels + branchless forged-iron rim glint on foreground closed chests
