@@ -653,17 +653,21 @@ export function createCanvasCuffHemTextures(seed: number, size = 256): PbrTextur
         (1 + 0.12 * edgeWear);
       const k = (0.59 + 0.28 * clothGrain + 0.11 * dust - 0.09 * grime) * shade;
       const slubLift = (slubYarn * 15.0 + crossSlub * 10.0) * creaseSlubBoost * shade;
-      const dustLift = Math.max(0, dust - 0.42) * 24.0 + slubLift;
-      const rBase = 166 * k + dustLift * 0.95;
-      const gBase = 162 * k + dustLift * 0.95;
-      const bBase = 146 * k + dustLift * 0.90;
+      const dustLift = Math.max(0, dust - 0.40) * 26.0 + slubLift;
+      // Trial 112: harmonize rolled cuff hem with Trial 109's warm desert khaki-linen sleeve,
+      // adding warm Saharan sand-dust wear along the rolled lip and warmer umber tone in hem/stitch valleys
+      const lipSandDust = edgeWear * (0.45 + 0.55 * dust) * 18.0;
+      const valleyWarm = Math.min(1, hemSeamGroove * 0.65 + innerLipDark * 0.55 + stitchGroove * 0.50);
+      const rBase = 172 * k + dustLift * 1.06 + lipSandDust * 1.05;
+      const gBase = 158 * k * (1 - 0.06 * valleyWarm) + dustLift * 0.94 + lipSandDust * 0.92;
+      const bBase = 136 * k * (1 - 0.14 * valleyWarm) + dustLift * 0.78 + lipSandDust * 0.72;
 
       // Crisp pale-ecru linen double top-stitch catching bright daylight along the khaki cuff hem
-      const stMix = Math.min(1, stitchThread * 0.80);
+      const stMix = Math.min(1, stitchThread * 0.84);
       const o = (y * size + x) * 4;
-      albedo[o] = clampByte(rBase * (1 - stMix) + 216 * stMix);
-      albedo[o + 1] = clampByte(gBase * (1 - stMix) + 200 * stMix);
-      albedo[o + 2] = clampByte(bBase * (1 - stMix) + 168 * stMix);
+      albedo[o] = clampByte(rBase * (1 - stMix) + 222 * stMix);
+      albedo[o + 1] = clampByte(gBase * (1 - stMix) + 203 * stMix);
+      albedo[o + 2] = clampByte(bBase * (1 - stMix) + 166 * stMix);
       albedo[o + 3] = 255;
 
       const rVal = clampByte((0.91 + (1 - clothGrain) * 0.06 + grime * 0.03 - stMix * 0.08) * 255);
