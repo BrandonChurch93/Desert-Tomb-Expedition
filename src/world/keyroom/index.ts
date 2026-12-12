@@ -721,7 +721,14 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         ? (1 - Math.abs(vy - -1.30) / 0.08) * 0.28
                         : 0;
                       const stoneWeather = isEntryFrame
-                        ? 0.90 + 0.12 * Math.sin(vx * 3.7 + vy * 2.3) * Math.cos(vx * 1.9 - vy * 4.1)
+                        ? 0.96 + 0.12 * Math.sin(vx * 3.7 + vy * 2.3) * Math.cos(vx * 1.9 - vy * 4.1)
+                        : 1.0;
+                      // Warm grazing torchlight lift on Key Room-facing entry lintel & jamb faces (+x side closer to torch_right_wall) so the carved monolith reads as desert limestone matching the ashlar wall
+                      const entryTorchProx = isEntryFrame
+                        ? Math.max(0, Math.min(1, (vx + 1.1) / 2.2))
+                        : 0;
+                      const entryGrazingLift = isEntryFrame && (nz < -0.45 || nx > 0.45)
+                        ? 1.14 + entryTorchProx * 0.24
                         : 1.0;
                       const shade = vz < -70.15
                         ? 1.0
@@ -730,7 +737,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                           : Math.max(
                               0.20,
                               Math.min(
-                                1.0,
+                                isEntryFrame ? 1.38 : 1.0,
                                 (1.0 - floorProx * 0.58)
                                   * (1.0 - ceilProx * 0.26)
                                   * (1.0 - revealShadow)
@@ -738,16 +745,17 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                                   * (1.0 - wallSeatShadow)
                                   * (1.0 - lintelCorniceShadow)
                                   * (1.0 - lintelBearingSeam)
-                                  * stoneWeather,
+                                  * stoneWeather
+                                  * entryGrazingLift,
                               ),
                             );
                       const r0 = origCol ? origCol.getX(i) : 1;
                       const g0 = origCol ? origCol.getY(i) : 1;
                       const b0 = origCol ? origCol.getZ(i) : 1;
-                      // Slightly cooler dusty limestone balance on the entry doorway frame so it matches the surrounding ashlar wall
-                      const rEntry = isEntryFrame ? 0.96 : 1.0;
-                      const gEntry = isEntryFrame ? 0.99 : 1.0;
-                      const bEntry = isEntryFrame ? 1.05 : 1.0;
+                      // Warm sandy limestone balance on the entry doorway frame so it harmonizes with the surrounding ashlar wall
+                      const rEntry = isEntryFrame ? 1.04 : 1.0;
+                      const gEntry = isEntryFrame ? 1.02 : 1.0;
+                      const bEntry = isEntryFrame ? 0.96 : 1.0;
                       colArr[i * 3] = r0 * shade * (isLintelUnderside ? 1.15 : rEntry);
                       colArr[i * 3 + 1] = g0 * shade * (isLintelUnderside ? 0.85 : gEntry);
                       colArr[i * 3 + 2] = b0 * shade * (isLintelUnderside ? 0.45 : bEntry);
