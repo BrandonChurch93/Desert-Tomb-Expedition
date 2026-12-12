@@ -337,10 +337,23 @@ float bDeckNoise(vec2 p) {
     float bBrazierZ = 0.42 + 0.58 * (1.0 - smoothstep(-63.8, -56.2, vBridgeDeckWorldPos.z));
     float bFacet = 0.45 + 0.55 * smoothstep(0.28, 0.78, bDeckEdgeChip);
     totalEmissiveRadiance += vec3(0.26, 0.135, 0.042) * bEdgeBand * (0.34 + 0.66 * bRim) * bFireFace * bBrazierZ * bFacet;
+  }
+  // Warm golden-amber brazier bounce across the far bridge slabs approaching the twin braziers & gilded doorway (S06)
+  if (vBridgeDeckWorldPos.z < -57.8 && vBridgeDeckWorldPos.z > -63.85 && vBridgeDeckWorldPos.y > -3.62) {
+    float bFarWash = 1.0 - smoothstep(-63.65, -57.85, vBridgeDeckWorldPos.z);
+    float bTopFace = smoothstep(0.45, 0.92, normalize(vBridgeDeckWorldNormal).y);
+    float bFarGrain = 0.78 + 0.22 * sin(vBridgeDeckWorldPos.x * 9.3 + vBridgeDeckWorldPos.z * 7.1);
+    float bFarFlank = 0.72 + 0.28 * smoothstep(0.10, 0.68, bDeckAbsX);
+    // Warm brazier-facing edge catchlight on each 1.5 m transverse slab joint lip
+    float bSlabLocal = fract((vBridgeDeckWorldPos.z + 63.50) / 1.50);
+    float bJointLip = (1.0 - smoothstep(0.02, 0.14, bSlabLocal)) * smoothstep(0.0, 0.02, bSlabLocal);
+    float bWashCurve = pow(bFarWash, 1.35);
+    vec3 bSlabBase = diffuseColor.rgb * 0.75 + vec3(0.14, 0.10, 0.05);
+    totalEmissiveRadiance += bSlabBase * vec3(0.42, 0.235, 0.072) * (bWashCurve * (0.85 + 0.55 * bJointLip) + bJointLip * 0.22) * bTopFace * bFarGrain * bFarFlank;
   }`,
       );
   };
-  bridgeDeck.customProgramCacheKey = () => 'bridge_deck_chipped_v5';
+  bridgeDeck.customProgramCacheKey = () => 'bridge_deck_chipped_v6';
 
   const farWallStone = new THREE.MeshStandardMaterial({
     name: 'bridge_far_wall_stone',
