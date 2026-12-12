@@ -3199,10 +3199,16 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float exitFace = clamp( underFace * 0.85 + clamp( -stN.z, 0.0, 1.0 ) * 0.95, 0.0, 1.0 );
                 float exitSkyBounce = exitProx * exitProx * exitCenter * exitLowEdge * exitFace * min( 1.25, uRampA.x );
                 lightMapIrradiance += vec3( 1.18, 0.84, 0.46 ) * ( exitSkyBounce * lightMapIntensity );
+                // Warm ochre floor-sunlight bounce along the lower arris & soffit of forward-facing mid-corridor ceiling beams
+                float sunBeamZ = exp( -pow( ( vRampStoneWPos.z + 10.4 ) * 0.22, 2.0 ) );
+                float sunBeamX = 0.55 + 0.45 * smoothstep( -1.4, 1.8, vRampStoneWPos.x );
+                float sunBeamFace = clamp( underFace * 0.80 + clamp( stN.z, 0.0, 1.0 ) * 0.90, 0.0, 1.0 );
+                float sunBeamBounce = sunBeamZ * sunBeamX * exitLowEdge * sunBeamFace * min( 1.20, uRampA.x );
+                lightMapIrradiance += vec3( 0.62, 0.38, 0.16 ) * ( sunBeamBounce * lightMapIntensity );
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.stone.v5';
+        mat.customProgramCacheKey = () => 'ramp.baked.stone.v6';
       }
       if (name === 'ramp_ceiling') {
         // Compress bright mid-corridor baked coffer glare so the overhead ceiling recedes smoothly into warm umber shadow (S03),
