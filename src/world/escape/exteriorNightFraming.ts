@@ -1025,7 +1025,7 @@ varying float vRkBaseDust;`,
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v8';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v9';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -1105,8 +1105,11 @@ varying float vMrCliffMask;`,
 
   float sideFace = 1.0 - smoothstep(0.35, 0.82, wn.y);
   vec3 sandstoneWarmth = vec3(0.06, 0.035, 0.018) * sideFace * lowRockMask;
+  // Subtle warm umber-sandstone bounce on the inward-facing canyon-mouth cliff strata
+  // from the expedition camp lantern so the framing walls read as warm desert sandstone (SR4 13b)
+  vec3 cliffSandstoneWarmth = vec3(0.085, 0.048, 0.024) * sideFace * cliffMask * (0.45 + 0.55 * warmNdotL) * smoothstep(-1.1, 0.2, wp.y);
 
-  vMrEmisScale = coolBounce + skyFactor * 0.65 + chippedCatch + warmBounce + sandstoneWarmth + rightWallFill;
+  vMrEmisScale = coolBounce + skyFactor * 0.65 + chippedCatch + warmBounce + sandstoneWarmth + cliffSandstoneWarmth + rightWallFill;
   vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim + rightWallCoolRim + lowBoulderMoonCatch + vec3(0.018, 0.022, 0.032) * shelfSand;
 }`,
       );
