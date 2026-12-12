@@ -792,13 +792,13 @@ export function buildPillarsGeometry(
       // Ring 0: flush outer square-covering skirt tucked into ceiling slab (invisible seam)
       const outerX = Math.max(Math.abs(ca) > 0.001 ? Math.min(1.06, 0.76 / Math.max(Math.abs(ca), Math.abs(sa))) : 0.76, rx + 0.10);
       const outerZ = outerX;
-      pos.push(ca * outerX, PILLARS_BOUNDS.ceilingLevel + 0.004, holeZ + sa * outerZ);
+      pos.push(ca * outerX, PILLARS_BOUNDS.ceilingLevel + 0.008, holeZ + sa * outerZ);
       uv.push(u, 0.0);
-      // Ring 1: chipped ceiling underside fracture edge (flush with ceiling so no protruding collar shadow)
-      pos.push(ca * (rx + 0.07), PILLARS_BOUNDS.ceilingLevel - stepY * 0.45, holeZ + sa * (rz + 0.06));
+      // Ring 1: flush weathered fracture edge around the collapsed stone opening (no protruding geometric collar)
+      pos.push(ca * (rx + 0.09), PILLARS_BOUNDS.ceilingLevel + 0.002 - stepY * 0.18, holeZ + sa * (rz + 0.08));
       uv.push(u, 0.35);
       // Ring 2: jagged inner broken limestone lip
-      pos.push(ca * rx, PILLARS_BOUNDS.ceilingLevel + 0.025, holeZ + sa * rz);
+      pos.push(ca * rx, PILLARS_BOUNDS.ceilingLevel + 0.032, holeZ + sa * rz);
       uv.push(u, 0.68);
       // Ring 3: upper fractured roof-slab wall rising toward desert sky
       pos.push(ca * (rx + 0.04), PILLARS_BOUNDS.ceilingLevel + 0.22, holeZ + sa * (rz + 0.03));
@@ -919,14 +919,18 @@ export function buildPillarsGeometry(
           g = 7.4 + 7.4 * core;
           b = 5.8 + 6.6 * core;
         } else {
-          const grain = 0.85 + 0.30 * hash2(Math.floor((wx + 5.0) * 8.0), Math.floor((wz + 55.0) * 8.0));
-          const upperLit = smoothstep(5.50, 5.68, wy);
-          const innerRim = 1.0 - smoothstep(0.46, 0.78, dist);
-          const outerFade = smoothstep(0.62, 0.86, dist) * (1 - upperLit);
-          const rimLift = innerRim * 0.62;
-          r = ((0.24 + rimLift + 2.05 * upperLit) * (1 - outerFade) + 0.16 * outerFade) * grain;
-          g = ((0.19 + rimLift * 0.86 + 1.76 * upperLit) * (1 - outerFade) + 0.13 * outerFade) * grain;
-          b = ((0.13 + rimLift * 0.62 + 1.32 * upperLit) * (1 - outerFade) + 0.095 * outerFade) * grain;
+          const grain = 0.84 + 0.32 * hash2(Math.floor((wx + 5.0) * 8.0), Math.floor((wz + 55.0) * 8.0));
+          const upperLit = smoothstep(5.53, 5.70, wy);
+          const fractureRim = (1.0 - smoothstep(0.48, 0.72, dist)) * (1.0 - upperLit);
+          const outerBlend = smoothstep(0.58, 0.84, dist) * (1.0 - upperLit);
+          // Warm dark sandstone outer skirt matching coffered ceiling, shadowed jagged fracture lip,
+          // and sunlit golden-white inner shaft bevel
+          const baseR = 0.20 * outerBlend + 0.095 * (1.0 - outerBlend) + 0.14 * fractureRim;
+          const baseG = 0.14 * outerBlend + 0.068 * (1.0 - outerBlend) + 0.10 * fractureRim;
+          const baseB = 0.085 * outerBlend + 0.044 * (1.0 - outerBlend) + 0.06 * fractureRim;
+          r = (baseR + 2.35 * upperLit) * grain;
+          g = (baseG + 2.02 * upperLit) * grain;
+          b = (baseB + 1.50 * upperLit) * grain;
         }
       } else if (wx > 4.65 && wz > -40.8 && wz < -38.7 && wy < -0.9) {
         // Treasury side doorway carved surround (x ~ 4.92, z ~ -39.75): warm weathered temple sandstone
