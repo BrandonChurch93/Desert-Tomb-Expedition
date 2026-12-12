@@ -284,19 +284,19 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
         } else if (wy >= 3.75) {
           // Overhanging Egyptian cavetto cornice & weathered crown brow (y = 3.75..4.35)
           float corniceMask = smoothstep(3.75, 3.82, wy) * smoothstep(4.35, 4.22, wy) * smoothstep(2.52, 2.34, abs(wx));
-          float soffitAO = smoothstep(0.14, -0.64, cnCrown.y) * 0.48;
+          float soffitAO = smoothstep(0.14, -0.64, cnCrown.y) * 0.52;
           float fluteZone = smoothstep(3.84, 3.92, wy) * smoothstep(4.22, 4.14, wy) * smoothstep(0.88, 1.15, wz);
           float fCell = fract(wx * 4.14 + grainA * 0.08) - 0.5;
-          float fluteDark = smoothstep(0.18, 0.44, abs(fCell)) * 0.27 * fluteZone;
-          float fluteLit = smoothstep(-0.04, 0.28, -fCell) * 0.25 * fluteZone;
+          float fluteDark = smoothstep(0.16, 0.43, abs(fCell)) * 0.34 * fluteZone;
+          float fluteLit = smoothstep(-0.06, 0.28, -fCell) * 0.30 * fluteZone;
           float lowerBead = smoothstep(0.075, 0.01, abs(wy - 3.81)) * smoothstep(0.95, 1.22, wz);
-          float beadLash = smoothstep(0.32, 0.48, abs(fract(wx * 4.8 + wy * 2.5) - 0.5)) * 0.28 * lowerBead;
-          float corniceJoint = smoothstep(0.465, 0.498, abs(fract(wx * 0.56 + 0.18 + grainA * 0.03) - 0.5)) * 0.28 * corniceMask;
-          float corniceRim = smoothstep(4.15, 4.28, wy) * smoothstep(0.92, 1.24, wz) * 0.16;
-          float rakingCornice = clamp(cnCrown.y * 0.58 - cnCrown.x * 0.38, -0.42, 0.44) * 0.38;
+          float beadLash = smoothstep(0.30, 0.47, abs(fract(wx * 4.8 + wy * 2.5) - 0.5)) * 0.34 * lowerBead;
+          float corniceJoint = smoothstep(0.465, 0.498, abs(fract(wx * 0.56 + 0.18 + grainA * 0.03) - 0.5)) * 0.32 * corniceMask;
+          float corniceRim = smoothstep(4.14, 4.27, wy) * smoothstep(0.92, 1.24, wz) * 0.22;
+          float rakingCornice = clamp(cnCrown.y * 0.58 - cnCrown.x * 0.40, -0.44, 0.46) * 0.40;
           float corniceShade = (1.02 - soffitAO - fluteDark - beadLash - corniceJoint - edgeWear * 1.15)
                              * (1.0 + fluteLit + corniceRim + rakingCornice + grainA * 0.11);
-          stoneMod *= mix(1.0, clamp(corniceShade, 0.25, 1.32), corniceMask);
+          stoneMod *= mix(1.0, clamp(corniceShade, 0.24, 1.35), corniceMask);
         }
       } else {
         // Raw, uncarved natural sandstone cliff bedrock above the carved cavetto cornice (y >= 4.35):
