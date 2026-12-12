@@ -961,12 +961,13 @@ export function buildCanyonCliffsGeometry(
       const crag = 0.78 + Math.abs(Math.sin(vx * 2.1 + vz * 1.6 + phase)) * 0.42;
       const flatTop = vy > t.rx * 0.45 ? 0.88 : 1.0;
       rp.setXYZ(i, vx * crag, vy * yScale * flatTop, vz * crag * t.rzScale);
-      // Warm sunlit upper facets, cooler sand-buried base AO
+      // Weathered terracotta-umber sandstone facets grounded into cliff-foot shadow with subtle strata variation
       const hFrac = Math.max(0, Math.min(1, (vy / Math.max(0.2, t.rx) + 0.55) / 1.15));
-      const lit = 0.66 + hFrac * 0.44;
-      tCols[i * 3] = 0.97 * lit;
-      tCols[i * 3 + 1] = 0.84 * lit;
-      tCols[i * 3 + 2] = 0.71 * lit;
+      const strataVar = 0.88 + 0.22 * Math.sin(vy * 5.8 + vx * 1.9 + phase);
+      const lit = (0.38 + hFrac * 0.38) * strataVar;
+      tCols[i * 3] = 0.84 * lit;
+      tCols[i * 3 + 1] = 0.66 * lit;
+      tCols[i * 3 + 2] = 0.54 * lit;
     }
     slab.setAttribute('color', new THREE.BufferAttribute(tCols, 3));
     slab.computeVertexNormals();
@@ -1009,10 +1010,10 @@ export function buildCanyonCliffsGeometry(
       const vy = cp.getY(i);
       const vz = cp.getZ(i);
       cp.setXYZ(i, vx * stretch, vy * (sh / sr) * (vy > 0 ? 0.9 : 0.5), vz / Math.sqrt(stretch));
-      const lit = vy > 0 ? 1.04 : 0.68;
-      cCols[i * 3] = 0.96 * lit;
-      cCols[i * 3 + 1] = 0.83 * lit;
-      cCols[i * 3 + 2] = 0.70 * lit;
+      const lit = vy > 0 ? 0.74 : 0.42;
+      cCols[i * 3] = 0.84 * lit;
+      cCols[i * 3 + 1] = 0.67 * lit;
+      cCols[i * 3 + 2] = 0.55 * lit;
     }
     chip.setAttribute('color', new THREE.BufferAttribute(cCols, 3));
     chip.computeVertexNormals();
