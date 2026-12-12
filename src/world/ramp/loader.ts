@@ -3115,10 +3115,18 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   vec3 dressed = diffuseColor.rgb * stoneTint * shade;
                   diffuseColor.rgb = mix( diffuseColor.rgb, dressed, pMask * 0.90 );
                 }
+                // Warm sun-baked golden-ochre richness on the upper mural stucco (above the red/white dado,
+                // excluding chipped bare-stone patches, white tunics, blue/red robes) to harmonize with S03.
+                float upperZone = smoothstep( 1.02, 1.18, vRampWallZY.y ) * ( 1.0 - pMask );
+                float ochreBg = smoothstep( 0.06, 0.16, wGam.r - wGam.b )
+                  * smoothstep( 0.36, 0.50, wLum )
+                  * ( 1.0 - smoothstep( 0.78, 0.90, wLum ) )
+                  * ( 1.0 - smoothstep( 0.52, 0.66, wSat ) );
+                diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.08, 0.96, 0.74 ), upperZone * ochreBg );
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.wall.v1';
+        mat.customProgramCacheKey = () => 'ramp.baked.wall.v2';
       }
       materials.set(name, mat);
     }),
