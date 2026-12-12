@@ -3032,9 +3032,14 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float beamFar = smoothstep( 10.5, 13.5, -vRampStoneWPos.z );
                 vec3 stN = normalize( vRampStoneWN );
                 float underFace = clamp( -stN.y, 0.0, 1.0 );
-                float lowerLip = clamp( stN.z, 0.0, 1.0 ) * ( 1.0 - smoothstep( 4.25, 4.60, vRampStoneAbove ) );
+                float lipVert = 1.0 - smoothstep( 4.25, 4.60, vRampStoneAbove );
+                float frontLip = clamp( stN.z, 0.0, 1.0 ) * lipVert;
+                // Also tame the -z back faces of interior ceiling beams visible in reverse view (ramp-back-rough)
+                // so they sit cohesively in the shadowed overhead vault instead of reading as bright tan bars.
+                float backLip = clamp( -stN.z, 0.0, 1.0 ) * lipVert * smoothstep( 4.5, 9.5, -vRampStoneWPos.z );
+                float lowerLip = clamp( frontLip + backLip * 0.88, 0.0, 1.0 );
                 // Compress HDR lightmap spikes and tame bright horizontal glare bars on receding ceiling beams
-                // (including their +z front faces near the mid-corridor wall torches) so the overhead stone vault deepens smoothly like S03.
+                // (including both +z front faces and -z back faces) so the overhead stone vault deepens smoothly like S03.
                 float underMask = beamHigh * clamp( underFace * 1.0 + lowerLip * ( 0.44 + 0.46 * beamMidFar ), 0.0, 1.0 );
                 lightMapIrradiance = lightMapIrradiance / ( vec3( 1.0 ) + lightMapIrradiance * ( 1.85 * underMask ) );
                 float centerShade = mix( 1.0, 0.24, underMask * ( 0.45 + 0.55 * beamMidFar ) );
@@ -3052,7 +3057,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.stone.v3';
+        mat.customProgramCacheKey = () => 'ramp.baked.stone.v4';
       }
       if (name === 'ramp_ceiling') {
         // Compress bright mid-corridor baked coffer glare so the overhead ceiling recedes smoothly into warm umber shadow (S03).
