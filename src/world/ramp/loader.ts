@@ -3145,13 +3145,16 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float bFres = pow( 1.0 - clamp( abs( dot( bN, bV ) ), 0.0, 1.0 ), 2.2 );
                 float bHam = 0.80 + 0.20 * sin( vRampBronzeWPos.y * 68.0 + vRampBronzeWPos.z * 51.0 );
                 float bLive = clamp( ( uRampA.y + uRampA.z + uRampB.x ) * 0.42, 0.0, 1.15 );
-                // Crisp molten-gold metallic firelight glint hugging the upper flared bronze rim & grazing bevels
-                float bLip = smoothstep( 0.60, 0.94, bUp ) * 1.12 + bFres * smoothstep( 0.34, 0.82, bUp ) * 0.92;
-                totalEmissiveRadiance *= vec3( 1.16, 0.74, 0.28 ) * ( bLip * bHam * bLive );
+                // Crisp molten-gold metallic firelight glint hugging the upper flared bronze rim, plus warm hammered
+                // antique-bronze grazing sheen along the tapered cup belly so close-up sconces read with 3D form.
+                float bLip = smoothstep( 0.58, 0.94, bUp ) * 1.15
+                           + bFres * smoothstep( 0.16, 0.78, bUp ) * 0.96
+                           + ( 0.16 + 0.24 * pow( clamp( dot( bN, bV ), 0.0, 1.0 ), 3.0 ) ) * smoothstep( 0.14, 0.58, bUp );
+                totalEmissiveRadiance *= vec3( 1.14, 0.72, 0.27 ) * ( bLip * bHam * bLive );
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.bronze.v4';
+        mat.customProgramCacheKey = () => 'ramp.baked.bronze.v5';
       }
       if (name === 'ramp_iron') {
         // Cycles baked near-zero lightmap texels under the torch cups; keep the vertical forged-iron shaft
