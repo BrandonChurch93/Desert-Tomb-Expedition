@@ -2431,15 +2431,44 @@ export function buildMapTableAndPropsGeometry(
     });
   }
 
-  // 2 Smooth grey stones holding the map down (camp.stones-holding-the-map-down)
-  stoneParts.push({
-    geometry: new THREE.DodecahedronGeometry(0.058, 1),
-    matrix: toTableWorld(makeTransform(-0.38, th * 0.5 + 0.028, -0.16, 0, 0.4, 0, 1.1, 0.55, 0.9)),
-  });
-  stoneParts.push({
-    geometry: new THREE.DodecahedronGeometry(0.052, 1),
-    matrix: toTableWorld(makeTransform(-0.14, th * 0.5 + 0.026, -0.2, 0, 1.2, 0, 1.0, 0.58, 1.15)),
-  });
+  // 2 Weathered desert river stones holding the map down (camp.stones-holding-the-map-down)
+  const mapStoneSpecs = [
+    { r: 0.058, x: -0.38, y: th * 0.5 + 0.023, z: -0.16, yaw: 0.4, sx: 1.12, sy: 0.58, sz: 0.92, seed: 1.3 },
+    { r: 0.052, x: -0.14, y: th * 0.5 + 0.021, z: -0.20, yaw: 1.2, sx: 1.02, sy: 0.60, sz: 1.16, seed: 3.7 },
+  ];
+  for (const st of mapStoneSpecs) {
+    const stoneGeo = new THREE.SphereGeometry(st.r, 10, 7);
+    const sp = stoneGeo.attributes.position as THREE.BufferAttribute;
+    const sCols = new Float32Array(sp.count * 3);
+    for (let i = 0; i < sp.count; i++) {
+      const vx = sp.getX(i);
+      const vy = sp.getY(i);
+      const vz = sp.getZ(i);
+      const len = Math.max(1e-5, Math.hypot(vx, vy, vz));
+      const nx = vx / len;
+      const ny = vy / len;
+      const nz = vz / len;
+      // Subtle weathered river-cobble facets (3D xyz so seam stays watertight) + flattened resting base
+      const facet =
+        1.0 +
+        Math.sin(nx * 3.1 + st.seed) * Math.cos(nz * 2.9 - st.seed * 0.6) * 0.08 +
+        Math.sin(ny * 4.2 + nx * 2.4 + st.seed) * 0.04;
+      const flatY = ny < -0.15 ? vy * (0.66 + 0.34 * smoothstep(-0.7, -0.15, ny)) : vy;
+      sp.setXYZ(i, vx * facet, flatY * facet, vz * facet);
+      // Grounded base contact darkening + subtle sunlit mineral variation on the upper crown
+      const baseAO = 0.46 + 0.58 * smoothstep(-0.75, 0.55, ny);
+      const grain = 0.94 + 0.12 * Math.sin(nx * 5.2 - nz * 4.1 + st.seed);
+      sCols[i * 3] = baseAO * grain * 1.02;
+      sCols[i * 3 + 1] = baseAO * grain * 0.98;
+      sCols[i * 3 + 2] = baseAO * grain * 0.93;
+    }
+    stoneGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
+    stoneGeo.computeVertexNormals();
+    stoneParts.push({
+      geometry: stoneGeo,
+      matrix: toTableWorld(makeTransform(st.x, st.y, st.z, 0, st.yaw, 0, st.sx, st.sy, st.sz)),
+    });
+  }
 
   // Open leather-bound field journal resting near front-left of tabletop
   const journalMat = toTableWorld(makeTransform(-0.46, th * 0.5 + 0.014, 0.21, 0, 0.28, 0));
