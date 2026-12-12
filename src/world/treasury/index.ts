@@ -485,7 +485,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               } else if (metalnessFactor > 0.14 && luma > 0.012) {
                 // Fast analytic tarnished bronze on vessels + branchless forged-iron rim glint on foreground closed chests
                 float vesselMask = clamp((metalnessFactor - 0.14) * 6.25, 0.0, 1.0);
-                float _isChestStrap = step(0.01, vTMasks.w) * step(vTMasks.w, 0.58) * step(vTExtra.z, 10.50);
+                float _isChestStrap = step(8.80, vTExtra.z) * step(0.01, vTMasks.w) * step(vTMasks.w, 0.58) * step(vTExtra.z, 10.50);
                 float _glint = clamp((luma - 0.025) * 12.0 * (0.55 + 0.85 * clamp((vTMasks.w - 0.28) * 4.2, 0.0, 1.0)), 0.0, 1.0);
                 vec3 _iron = mix(vec3(luma * 0.62, luma * 0.46, luma * 0.28), vec3(luma * 1.38, luma * 0.96, luma * 0.48) + vec3(0.042, 0.025, 0.008) * _glint, _glint) * (0.72 + 0.28 * clamp(vTMasks.w * 11.0, 0.0, 1.0));
                 ${tier === 'rough'
@@ -494,6 +494,13 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   + 0.18 * sin((vTExtra.z - vTExtra.w) * 41.0);
                 vec3 antiqueBronze = vec3(luma * 1.02, luma * 0.56, luma * 0.19) * mix(0.44, 0.96, tarnish);`}
                 outgoingLight = mix(outgoingLight, mix(antiqueBronze, _iron, _isChestStrap), vesselMask * 0.86);
+              }
+              // Deep burnished antique gold on left-foreground bowls & ewers (removes pinkish/pale patches & deepens chiaroscuro)
+              if (onOuterWall < 0.5 && vTExtra.z < 8.35 && vTExtra.w < -40.55 && (metalnessFactor > 0.08 || roughnessFactor < 0.55) && luma > 0.012) {
+                float _gS = clamp(luma * 3.8, 0.0, 1.0);
+                float _gHi = clamp((luma - 0.16) * 5.5, 0.0, 1.0);
+                vec3 _burnGold = vec3(luma * 1.12, luma * 0.58, luma * 0.14) * (0.48 + 0.68 * _gS * _gS) + vec3(0.22, 0.135, 0.032) * _gHi * _gHi;
+                outgoingLight = mix(outgoingLight, _burnGold, 0.88);
               }
             }
             if (vTExtra.x > 0.001 && metalnessFactor <= 0.25) {
