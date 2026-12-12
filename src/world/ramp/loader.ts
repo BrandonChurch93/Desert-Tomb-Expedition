@@ -2634,6 +2634,11 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
           shader.fragmentShader = shader.fragmentShader
             .replace('#include <common>', '#include <common>\nvarying vec2 vRampWallZY;')
             .replace(
+              '+ rampDayIrr ) * lightMapIntensity;',
+              `+ rampDayIrr ) * lightMapIntensity;
+              lightMapIrradiance = ( lightMapIrradiance / ( vec3( 1.0 ) + lightMapIrradiance * 0.24 ) ) * 1.12;`,
+            )
+            .replace(
               '#include <map_fragment>',
               `#include <map_fragment>
               {
