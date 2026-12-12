@@ -128,11 +128,11 @@ export interface RampFlameSpec {
  * middle body burn lower than the gallery's, 1.75 and 2.4 for 2.65 and 3.85: at `ramp.s03` the brazier stands a
  * few metres from the lens and the gallery's numbers left it white through and through.) */
 export const RAMP_FLAME_LAYERS = [
-  { radius: 0.132, height: 0.88, wobble: 0.115, base: 0xffa628, mid: 0xf45608, tip: 0xb81600, opacity: 0.64, offset: [0, -0.01, 0], gain: 0.96 },
-  { radius: 0.096, height: 1.08, wobble: 0.132, base: 0xffe478, mid: 0xff8818, tip: 0xd82800, opacity: 0.82, offset: [0.004, 0.015, 0.008], gain: 1.24 },
-  { radius: 0.082, height: 0.92, wobble: 0.145, base: 0xffbc38, mid: 0xf65a08, tip: 0xc21800, opacity: 0.72, offset: [-0.086, 0.012, -0.018], gain: 1.08 },
-  { radius: 0.078, height: 0.82, wobble: 0.138, base: 0xffb430, mid: 0xf05206, tip: 0xbc1600, opacity: 0.70, offset: [0.088, 0.008, 0.016], gain: 1.04 },
-  { radius: 0.088, height: 0.62, wobble: 0.058, base: 0xfff5c0, mid: 0xffd058, tip: 0xf26410, opacity: 0.92, offset: [0.002, 0.005, -0.004], gain: 1.62 },
+  { radius: 0.128, height: 0.86, wobble: 0.115, base: 0xff8c18, mid: 0xe84404, tip: 0x9c1000, opacity: 0.58, offset: [0, -0.01, 0], gain: 0.82 },
+  { radius: 0.092, height: 1.06, wobble: 0.132, base: 0xffd252, mid: 0xf87010, tip: 0xc82000, opacity: 0.74, offset: [0.004, 0.015, 0.008], gain: 1.02 },
+  { radius: 0.078, height: 0.90, wobble: 0.145, base: 0xffa624, mid: 0xee4c06, tip: 0xb21400, opacity: 0.66, offset: [-0.078, 0.012, -0.016], gain: 0.88 },
+  { radius: 0.074, height: 0.80, wobble: 0.138, base: 0xff9e20, mid: 0xea4804, tip: 0xac1200, opacity: 0.64, offset: [0.080, 0.008, 0.014], gain: 0.86 },
+  { radius: 0.072, height: 0.52, wobble: 0.058, base: 0xfff0a8, mid: 0xffbc3c, tip: 0xe85408, opacity: 0.84, offset: [0.002, 0.004, -0.004], gain: 1.28 },
 ] as const;
 
 /** The gallery's flicker law reads a torch index; the ramp's fires take indices of their own, clear of its sixteen. */
