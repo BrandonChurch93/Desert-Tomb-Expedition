@@ -85,7 +85,7 @@ interface JarIndividualProfile {
 // Per-jar craft variation so no two jars share identical proportions, lean, or firing tone.
 const OVOID_PROFILES: readonly JarIndividualProfile[] = [
   {
-    // amphora_fg: sturdy ovoid, warm dusty sandstone-ochre with subtle terracotta kiln blush
+    // amphora_fg: sturdy ovoid, pale dusty buff-sandstone clay contrasting against the richer terracotta right jar (SR2 05)
     heightScale: 0.96,
     radiusScale: 0.98,
     bellyBias: 0.0,
@@ -93,12 +93,12 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     tiltX: 0.022,
     tiltZ: -0.015,
     phase: 0.4,
-    tintRgb: [0.80, 0.82, 0.83],
-    blushRgb: [0.66, 0.64, 0.60],
-    clothTintRgb: [0.95, 0.94, 0.92],
+    tintRgb: [0.88, 0.96, 1.04],
+    blushRgb: [0.76, 0.78, 0.78],
+    clothTintRgb: [0.98, 0.99, 1.00],
   },
   {
-    // amphora_mid: slightly taller & slimmer waist, muted weathered dusty terracotta
+    // amphora_mid: slightly taller & slimmer waist, richer warm terracotta kiln tone (SR2 05 front-right jar)
     heightScale: 1.04,
     radiusScale: 0.95,
     bellyBias: 0.03,
@@ -106,9 +106,9 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     tiltX: -0.018,
     tiltZ: 0.020,
     phase: 2.35,
-    tintRgb: [0.75, 0.69, 0.66],
-    blushRgb: [0.60, 0.51, 0.47],
-    clothTintRgb: [0.91, 0.90, 0.89],
+    tintRgb: [0.82, 0.70, 0.60],
+    blushRgb: [0.68, 0.50, 0.40],
+    clothTintRgb: [0.93, 0.93, 0.92],
   },
   {
     // amphora_rear: squatter broader belly, cooler dusty ash-grey limestone clay
