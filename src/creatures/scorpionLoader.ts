@@ -186,7 +186,7 @@ export function makeScorpionChitin(
               ? 'varying vec3 vTailObjPos;\nvarying float vScorpCamDist;\n'
               : chelicera
                 ? 'varying vec3 vChelObjPos;\nvarying float vScorpCamDist;\n'
-                : 'varying float vScorpCamDist;\n';
+                : 'varying vec3 vBodyObjPos;\nvarying float vScorpCamDist;\n';
       const extraAssign = claw
         ? '\nvClawObjPos = position;'
         : telson
@@ -197,7 +197,7 @@ export function makeScorpionChitin(
               ? '\nvTailObjPos = position;'
               : chelicera
                 ? '\nvChelObjPos = position;'
-                : '';
+                : '\nvBodyObjPos = position;';
       shader.vertexShader = extraVaryings + shader.vertexShader
         .replace('#include <begin_vertex>', '#include <begin_vertex>' + extraAssign)
         .replace('#include <project_vertex>', '#include <project_vertex>\nvScorpCamDist = length(mvPosition.xyz);');
@@ -212,7 +212,7 @@ export function makeScorpionChitin(
             ? 'varying vec3 vTailObjPos;\nvarying float vScorpCamDist;\n'
             : chelicera
               ? 'varying vec3 vChelObjPos;\nvarying float vScorpCamDist;\n'
-              : 'varying float vScorpCamDist;\n') + shader.fragmentShader;
+              : 'varying vec3 vBodyObjPos;\nvarying float vScorpCamDist;\n') + shader.fragmentShader;
     const chunk = '#include <roughnessmap_fragment>';
     const remap = claw
       ? 'mix(0.17, 0.66, smoothstep(0.20, 0.82, roughnessFactor))'
@@ -456,14 +456,23 @@ export function makeScorpionChitin(
         float tailDust = dorsalDust * (1.0 - tailSocket * 0.88);
         diffPart *= mix(0.74, 1.0, tailDust) * mix(1.0, 0.06, tailSocket) * (1.0 + 0.18 * tailLip);
         vec3 dustTint = vec3(0.86, 0.74, 0.54) * (tailDust * 0.14 + tailSocket * 0.015) * rimDrive * closeDamp;` : !claw && !telson && !chelicera ? `
+        float bodyCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
         float seamOcc = 0.0;
         #ifdef USE_AOMAP
           seamOcc = clamp((0.92 - ambientOcclusion) / 0.42, 0.0, 1.0);
         #endif
+        // Exact 0.24 m mesosoma tergite plate spacing (seams at z = 0.48, 0.24, 0.00, -0.24, -0.48, -0.72, -0.96, -1.20)
+        float tergiteSpan = smoothstep(0.56, 0.42, vBodyObjPos.z) * smoothstep(-1.26, -1.10, vBodyObjPos.z) * smoothstep(-0.02, 0.16, vBodyObjPos.y);
+        float wearCell = fract(vBodyObjPos.x * 7.5 + vBodyObjPos.z * 3.1) - 0.5;
+        float wearVar = clamp(0.65 + 0.70 * (1.0 - wearCell * wearCell * 4.0), 0.35, 1.0);
+        float seamDist = abs(fract(vBodyObjPos.z / 0.24 + 0.5) - 0.5);
+        float deepSeam = clamp(max(smoothstep(0.45, 0.88, seamOcc), smoothstep(0.11, 0.02, seamDist) * tergiteSpan), 0.0, 1.0);
+        float plateLip = smoothstep(0.08, 0.17, seamDist) * smoothstep(0.32, 0.19, seamDist) * tergiteSpan * wearVar;
         float seamCrevice = seamOcc * smoothstep(0.28, 0.66, roughnessFactor) * clamp(nView.y * 0.50 + 0.65, 0.32, 1.0);
+        float seamDustShoulder = smoothstep(0.20, 0.06, seamDist) * (1.0 - smoothstep(0.055, 0.015, seamDist) * 0.70) * tergiteSpan * clamp(nView.y * 0.55 + 0.62, 0.30, 1.0) * (0.55 + 0.45 * wearVar);
         float ridgeGloss = (1.0 - smoothstep(0.14, 0.36, roughnessFactor)) * (1.0 - seamOcc * 0.75);
-        diffPart *= mix(0.74, 1.0, max(dorsalDust, seamCrevice * 0.85));
-        vec3 dustTint = vec3(0.86, 0.74, 0.54) * (dorsalDust * 0.16 + seamCrevice * 0.20) * rimDrive * closeDamp;` : `
+        diffPart *= mix(0.74, 1.0, max(dorsalDust, seamCrevice * 0.85)) * mix(1.0, 0.18, deepSeam * bodyCloseMask) * (1.0 + 0.18 * plateLip * bodyCloseMask);
+        vec3 dustTint = vec3(0.88, 0.76, 0.56) * (dorsalDust * 0.16 + seamCrevice * 0.20 + seamDustShoulder * 0.34 * bodyCloseMask) * rimDrive * closeDamp;` : `
         diffPart *= mix(${claw ? '0.84' : '0.76'}, 1.0, dorsalDust);
         vec3 dustTint = vec3(0.84, 0.72, 0.54) * dorsalDust * rimDrive * closeDamp * ${claw ? '0.06' : '0.02'};`}
 
@@ -471,7 +480,7 @@ export function makeScorpionChitin(
         float nearCamDamp = ${claw ? 'mix(0.20, 1.0, smoothstep(0.55, 1.65, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
         float glossMask = 1.0 - smoothstep(${claw ? '0.16, 0.52' : telson || chelicera ? '0.05, 0.34' : '0.16, 0.54'}, roughnessFactor);
         vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(1.12, 0.88, 0.56) * 2.05' : chelicera ? 'vec3(1.10, 0.90, 0.62) * 1.95' : claw ? 'mix(vec3(1.02, 0.86, 0.64), vec3(1.12, 0.84, 0.52), clawFar) * mix(0.95, mix(1.58, 1.92, clawFar), smoothstep(1.10, 2.25, camDist))' : 'vec3(1.02, 0.86, 0.64) * 1.65'}
-          + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.72 * legRidge - 0.35 * legJointCrevice) * mix(1.0, 0.18, legSocket)' : tail ? ' * (1.0 + 0.78 * tailKeel + 0.55 * tailLip) * mix(1.0, 0.05, tailSocket)' : !claw && !telson && !chelicera ? ' * (1.0 + 0.32 * ridgeGloss)' : ''};${clawGrainMod}
+          + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.72 * legRidge - 0.35 * legJointCrevice) * mix(1.0, 0.18, legSocket)' : tail ? ' * (1.0 + 0.78 * tailKeel + 0.55 * tailLip) * mix(1.0, 0.05, tailSocket)' : !claw && !telson && !chelicera ? ' * (1.0 + 0.32 * ridgeGloss + 0.65 * plateLip * bodyCloseMask) * mix(1.0, 0.14, deepSeam * bodyCloseMask)' : ''};${clawGrainMod}
         float specMax = max(max(specPart.r, specPart.g), specPart.b);
         float _specThresh = ${specKneeThreshold};
         float _specHeadroom = ${specKneeHeadroom};
@@ -492,7 +501,9 @@ export function makeScorpionChitin(
         float pitTorchLip = clamp(dot(_clawBumpGrad, vec3(0.45, 0.78, 0.35)), 0.0, 1.0) * clawPit;
         warmRim += (vec3(1.00, 0.80, 0.48) * clawBroadKeel * (0.045 + 0.065 * clawCurve) + vec3(1.00, 0.76, 0.42) * pitTorchLip * (0.065 + 0.055 * clawCurve)) * clawNear * (1.0 - clawSocket);` : leg ? `
         // Thin grazing torchlight rim separating overlapping leg segments & joints cleanly from the body
-        warmRim += vec3(1.00, 0.80, 0.44) * sharpRim * (1.0 - legSocket * 0.72) * (0.42 + 0.58 * legKnuckleLip) * (0.45 + 0.55 * rimDrive) * nearCamDamp * legCloseMask;` : ''}
+        warmRim += vec3(1.00, 0.80, 0.44) * sharpRim * (1.0 - legSocket * 0.72) * (0.42 + 0.58 * legKnuckleLip) * (0.45 + 0.55 * rimDrive) * nearCamDamp * legCloseMask;` : !tail && !chelicera ? `
+        // Worn bronze-amber beveled plate edges along dorsal tergite lips
+        warmRim += vec3(0.98, 0.76, 0.44) * plateLip * (0.45 + 0.55 * rim) * rimDrive * closeDamp * nearCamDamp * 0.68 * bodyCloseMask;` : ''}
 
         outgoingLight = diffPart * mix(${claw ? '0.52' : '0.88'}, 1.0, smoothstep(0.55, 1.55, camDist)) + specPart + dustTint + warmRim;
       }
@@ -511,7 +522,7 @@ export function makeScorpionChitin(
           ? 'scorpion-tail-ring-v2'
           : chelicera
             ? 'scorpion-chelicera-v1'
-            : 'scorpion-chitin-satin-v12';
+            : 'scorpion-chitin-satin-v13';
   return material;
 }
 
