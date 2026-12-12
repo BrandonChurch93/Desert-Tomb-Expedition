@@ -194,6 +194,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     built.flameCoreMesh.visible = isTroughsLit;
     built.flameOuterMesh.visible = isTroughsLit;
     materials.patinatedBronze.emissiveIntensity = isTroughsLit ? 0.40 : 0.0;
+    materials.darkOilBed.emissiveIntensity = isTroughsLit ? 0.72 : 0.0;
 
     for (let i = 0; i < troughLights.length; i++) {
       const light = troughLights[i];

@@ -485,9 +485,11 @@ float pillarsWallSootPlume(vec3 wp) {
 
   const darkOilBed = new THREE.MeshStandardMaterial({
     name: 'pillars_dark_oil_bed',
-    color: 0x16110c,
-    roughness: 0.18,
-    metalness: 0.12,
+    color: 0x3a2414,
+    emissive: 0xd96818,
+    emissiveIntensity: 0.72,
+    roughness: 0.22,
+    metalness: 0.14,
   });
 
   // Single RGBA feathered wind-blown sand drift texture (256x256: warm rippled sand RGB + dense multi-scale desert grit/pebbles + wind-feathered alpha)
