@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { isPartStandIn } from '../../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { createShellLiner } from './shellLiner';
 import {
   applyGalleryGrounding,
   applyGalleryCeilingBounce,
@@ -746,6 +747,13 @@ export async function loadGalleryArchitecture(
       group.add(rubbleMesh);
     }
   }
+
+  // A plain dark liner just outside the hall's stone (shellLiner.ts): a pin-hole where two sheets of stone meet
+  // shows dark, not another room's stone or the bare background.
+  // It is left out of the room capture, so the mirror the gold and stone read is what it was before the liner stood.
+  const shellLiner = createShellLiner({ leftOutWhile: () => envCapture.isCapturing() });
+  group.add(shellLiner.mesh);
+  disposables.push(shellLiner);
 
   envCapture.registerFlush((renderer) => sumLayers(renderer));
   // The first mesh that is drawn sums the sheets before the hall reads them, and updates the room capture.

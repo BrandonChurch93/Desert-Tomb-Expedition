@@ -1,0 +1,154 @@
+// The Gallery hall's liner: a plain dark box standing just outside the hall's own stone.
+//
+// The hall's stone is built of separate sheets (floor, side walls, beams, ceiling, the two end walls). Where two
+// sheets meet, a single pixel can fall between them, and through such a pin-hole the picture showed whatever lay
+// behind: another room's stone, or the bare background as a pale dot. The liner stands 10 cm behind every sheet
+// (and inside the thickness of the south end wall), faces inward, and is dark, so a pin-hole shows dark and nothing
+// else. It is never seen otherwise: from inside it is behind the hall's stone, and from outside its faces are
+// turned away. Its south plate leaves the Key Room doorway open, a little larger than the opening itself, with the
+// hole's edge inside the wall's body; the hall's north end (the burial doorway) is left open.
+//
+// Its faces cross one another (each runs on past the next) rather than meet edge to edge, so the liner itself has
+// no seam a pixel could fall through.
+import * as THREE from 'three';
+import { GALLERY_BOUNDS } from '../spec';
+
+/** How far behind the hall's own sheets the liner stands. */
+export const SHELL_LINER_GAP_M = 0.1;
+/** The liner's south plate: inside the south end wall (face at z -70.32, painted wall at -70.25, back at -70.02). */
+export const SHELL_LINER_SOUTH_PLATE_Z = -70.12;
+/** The lintel and sill strips of the plate stand 1 cm in front of its two sides, so that no two faces share a plane. */
+export const SHELL_LINER_STRIP_Z = -70.11;
+/** The doorway's hole in the plate: the opening (1.0 m wide, 2.005 m tall from the floor) and 5 mm to 1 cm more. */
+export const SHELL_LINER_DOORWAY = {
+  minX: -0.505,
+  maxX: 0.505,
+  minY: GALLERY_BOUNDS.floorLevel - 0.01,
+  maxY: GALLERY_BOUNDS.floorLevel + 2.015,
+} as const;
+/** How far each face runs on past the faces it crosses. */
+const OVERRUN_M = 0.1;
+/**
+ * The strips run on this far to either side of the hole. They stand 1 cm in front of the plate's sides, and a line
+ * of sight from the hall's far corner meets the plate at a slope of up to 15 to 1: half a metre covers 50 to 1.
+ */
+const STRIP_OVERRUN_M = 0.5;
+/** The side faces, floor and lid begin this far inside the hall's north end, behind its stone. */
+const NORTH_INSET_M = 0.05;
+/** The side faces, floor and lid run on this far past the plate, still inside the south end wall. */
+const SOUTH_OVERRUN_M = 0.07;
+
+export type LinerQuad = readonly [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3];
+
+/** A point well inside the hall: every face of the liner looks toward it. */
+export function shellLinerInside(): THREE.Vector3 {
+  const { min, max } = GALLERY_BOUNDS;
+  return new THREE.Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
+}
+
+/** The liner's faces as four corners each, in world metres, wound so that each face looks into the hall. */
+export function shellLinerQuads(): LinerQuad[] {
+  const { min, max } = GALLERY_BOUNDS;
+  const west = min[0] - SHELL_LINER_GAP_M;
+  const east = max[0] + SHELL_LINER_GAP_M;
+  const floor = GALLERY_BOUNDS.floorLevel - SHELL_LINER_GAP_M;
+  const lid = max[1] + SHELL_LINER_GAP_M;
+  const north = min[2] + NORTH_INSET_M;
+  const south = SHELL_LINER_SOUTH_PLATE_Z + SOUTH_OVERRUN_M;
+  const low = floor - OVERRUN_M;
+  const high = lid + OVERRUN_M;
+  const door = SHELL_LINER_DOORWAY;
+  const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  const acrossX = (x: number): LinerQuad => [v(x, low, north), v(x, low, south), v(x, high, south), v(x, high, north)];
+  const acrossY = (y: number): LinerQuad => [
+    v(west - OVERRUN_M, y, north),
+    v(east + OVERRUN_M, y, north),
+    v(east + OVERRUN_M, y, south),
+    v(west - OVERRUN_M, y, south),
+  ];
+  const acrossZ = (z: number, x0: number, x1: number, y0: number, y1: number): LinerQuad => [v(x0, y0, z), v(x1, y0, z), v(x1, y1, z), v(x0, y1, z)];
+  const quads: LinerQuad[] = [
+    acrossX(west),
+    acrossX(east),
+    acrossY(floor),
+    acrossY(lid),
+    // the south plate: its two sides, then the strips over and under the doorway
+    acrossZ(SHELL_LINER_SOUTH_PLATE_Z, west - OVERRUN_M, door.minX, low, high),
+    acrossZ(SHELL_LINER_SOUTH_PLATE_Z, door.maxX, east + OVERRUN_M, low, high),
+    acrossZ(SHELL_LINER_STRIP_Z, door.minX - STRIP_OVERRUN_M, door.maxX + STRIP_OVERRUN_M, door.maxY, high),
+    acrossZ(SHELL_LINER_STRIP_Z, door.minX - STRIP_OVERRUN_M, door.maxX + STRIP_OVERRUN_M, low, door.minY),
+  ];
+  // wound so that the front of each face (counter-clockwise) is the side the hall's inside is on
+  const inside = shellLinerInside();
+  const edgeA = new THREE.Vector3();
+  const edgeB = new THREE.Vector3();
+  const toInside = new THREE.Vector3();
+  return quads.map(([a, b, c, d]) => {
+    const normal = edgeA.subVectors(b, a).cross(edgeB.subVectors(c, a));
+    return normal.dot(toInside.subVectors(inside, a)) > 0 ? ([a, b, c, d] as const) : ([a, d, c, b] as const);
+  });
+}
+
+/** The liner's triangles (two for each face), not indexed. */
+export function buildShellLinerGeometry(): THREE.BufferGeometry {
+  const quads = shellLinerQuads();
+  const positions = new Float32Array(quads.length * 18);
+  let at = 0;
+  for (const [a, b, c, d] of quads) {
+    for (const p of [a, b, c, a, c, d]) {
+      positions[at++] = p.x;
+      positions[at++] = p.y;
+      positions[at++] = p.z;
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+export interface ShellLiner {
+  readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  dispose(): void;
+}
+
+export interface ShellLinerOptions {
+  /**
+   * True while a picture is being taken in which the liner is to be left out (the room capture that the gold and
+   * the stone mirror). It is asked each time the liner is about to be drawn; while it is true nothing is drawn.
+   */
+  readonly leftOutWhile?: () => boolean;
+}
+
+/** The liner as one mesh in world metres (the hall's group stands at the world's origin). */
+export function createShellLiner(options: ShellLinerOptions = {}): ShellLiner {
+  const geometry = buildShellLinerGeometry();
+  // plain black, the same in every light, at every distance and in every tier
+  const material = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.FrontSide, fog: false, toneMapped: false });
+  material.name = 'gallery_shell_liner_dark';
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'gallery_shell_liner';
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  mesh.matrixAutoUpdate = false;
+  mesh.userData = { standin: false, builtBy: 'code', areaId: '7', unit: 'gallery', role: 'shell liner', state: 'in work' };
+  const leftOut = options.leftOutWhile;
+  if (leftOut) {
+    // settled at each draw, just before the triangles are sent: none of them while it is left out, all of them
+    // otherwise; and put back whole straight after, so that between draws the liner is always whole
+    mesh.onBeforeRender = () => {
+      geometry.setDrawRange(0, leftOut() ? 0 : Infinity);
+    };
+    mesh.onAfterRender = () => {
+      geometry.setDrawRange(0, Infinity);
+    };
+  }
+  return {
+    mesh,
+    dispose: () => {
+      geometry.dispose();
+      material.dispose();
+    },
+  };
+}
