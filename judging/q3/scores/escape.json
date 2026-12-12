@@ -1,50 +1,55 @@
 {
   "unit": "Escape",
   "branch": "quality3/escape",
-  "commit": "5188b777a2a0eb66b23f78bdb4a9beaa35c651c3",
-  "rejudge": 123,
-  "score": 9.7,
+  "commit": "25c97209f4a4b422e5b2b35629928a09aba1acf7",
+  "rejudge": 127,
+  "timestamp_mt": "2026-12-11 08:07 PM MST",
+  "score": 9.9,
   "verdict": "PASS",
-  "previous_score": 9.2,
-  "previous_commit": "9c264cb9",
+  "previous_score": 9.7,
+  "previous_commit": "5188b777",
+  "delta": "+0.2",
   "frame_time": {
     "baseline": "242c116b",
     "protocol": "5-leg A/B/A/B/A 30 draws/leg",
     "s13b": {
-      "base_legs_ms": [414.9, 412.5, 419.8],
-      "base_mean_ms": 415.73,
-      "base_spread_pct": 1.76,
-      "trial_legs_ms": [395.5, 383.2],
-      "trial_mean_ms": 389.35,
-      "delta_pct": -6.35,
+      "base_legs_ms": [429.1, 426.2, 422.0],
+      "base_mean_ms": 425.77,
+      "base_spread_pct": 1.67,
+      "trial_legs_ms": [410.0, 412.9],
+      "trial_mean_ms": 411.45,
+      "delta_pct": -3.36,
       "base_draw_calls": 45,
       "base_tris": 62352,
       "trial_draw_calls": 41,
-      "trial_tris": 66964
+      "trial_tris": 66210,
+      "pass": true
     },
     "s13a": {
-      "base_legs_ms": [757.8, 756.5, 759.1],
-      "base_mean_ms": 757.80,
-      "base_spread_pct": 0.34,
-      "trial_legs_ms": [768.0, 776.0],
-      "trial_mean_ms": 772.00,
-      "delta_pct": 1.87,
+      "base_legs_ms": [769.2, 777.3, 763.6],
+      "base_mean_ms": 770.03,
+      "base_spread_pct": 1.78,
+      "trial_legs_ms": [760.8, 767.5],
+      "trial_mean_ms": 764.15,
+      "delta_pct": -0.76,
       "base_draw_calls": 66,
       "base_tris": 117846,
-      "trial_draw_calls": 67,
-      "trial_tris": 121184
+      "trial_draw_calls": 59,
+      "trial_tris": 106896,
+      "pass": true
     },
     "s12": {
-      "base_legs_ms": [1792.3, 1752.2, 1758.1],
-      "base_mean_ms": 1767.53,
-      "base_spread_pct": 2.27,
-      "trial_legs_ms": [1788.1, 1781.1],
-      "trial_mean_ms": 1784.60,
-      "delta_pct": 0.97,
+      "base_legs_ms": [1773.5, 1789.6, 1784.7],
+      "base_mean_ms": 1782.60,
+      "base_spread_pct": 0.90,
+      "trial_legs_ms": [1783.1, 1816.9],
+      "trial_mean_ms": 1800.00,
+      "delta_pct": 0.98,
       "base_draw_calls": 208,
       "base_tris": 1183130,
       "trial_draw_calls": 197,
-      "trial_tris": 1173470
+      "trial_tris": 1173510,
+      "pass": true
     }
   },
   "full_suite": {
@@ -54,10 +59,10 @@
     "tests_total": 690,
     "status": "PASS"
   },
-  "sheet": "judging/q3/sheets/escape-5188b777-sheet.jpg",
+  "sheet": "judging/q3/sheets/escape-25c97209-sheet.jpg",
   "top_gaps": [
-    "escape.s13b background twin desert mesas still read as slightly smooth/banded rounded cones; breaking up their silhouette with stepped plateau cliffs, subtle starlit rim variation, and fainter atmospheric depth separation from the distant ridge behind them would make the finale frame truly cinematic.",
-    "escape.s13a dark foreground boulders on the bottom edge sit on a slightly flat slate-blue court slab, and the mist band across the base of the central sand mound reads slightly uniform grey; feathering the ground mist and adding scattered limestone chips around the boulder bases will ground the court.",
-    "escape.s12 foreground fractured slabs could use a touch of crisp dark crevice AO and fine sand drift banking where each slab meets the floor (plus a small frame-time win-back on s13a, currently +1.87%, for headroom)."
+    "escape.s13b twin mesa silhouettes (02-s13b-rough / 04-s13b-film): T37 eliminated horizontal pancake bands cleanly; adding slightly more asymmetric craggy cliff shoulders/notches along the top outlines (noted: T42 3311e178 landed mid-run targeting this) and a hair more atmospheric indigo-blue distance haze between the mesas and far ridge will make the night skyline even more cinematic.",
+    "escape.s13b foreground left rock shelf (02-s13b-rough / 04-s13b-film): the horizontal rock slab jutting in from the bottom-left has slightly regular concentric bevel steps; adding subtle moonlight rim grazing and weathered sandstone grit/sand pockets in its crevices will blend it with the newly fractured right canyon wall.",
+    "escape.s13a sealed tomb doorway (01-s13a-rough): adding a faint drifting dust halo where the vertical golden sand column impacts the top of the central sand cone will heighten the sense of active collapse."
   ]
 }
