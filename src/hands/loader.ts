@@ -409,6 +409,91 @@ function shapeLeftThumbSilhouette(geometry: THREE.BufferGeometry): void {
   geometry.computeVertexNormals();
 }
 
+function shapeLeftHandFingers(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  const nrm = geometry.getAttribute('normal');
+  const skinIdx = geometry.getAttribute('skinIndex');
+  const skinWt = geometry.getAttribute('skinWeight');
+  if (!pos || !nrm || !skinIdx || !skinWt) return;
+
+  const smooth01 = (v: number): number => {
+    const c = Math.max(0, Math.min(1, v));
+    return c * c * (3 - 2 * c);
+  };
+
+  // hand_left.glb joint indices (X-mirror of right hand: index at +X, pinky at -X):
+  // 1=hand_l, 5..7=index, 8..10=middle, 11..13=ring, 14..16=pinky
+  for (let i = 0; i < pos.count; i++) {
+    let wHand = 0;
+    let wIdx = 0, wMid = 0, wRng = 0, wPnk = 0;
+    let wF1 = 0, wF2 = 0, wF3 = 0;
+    for (let k = 0; k < 4; k++) {
+      const ji = Math.round(
+        k === 0 ? skinIdx.getX(i) : k === 1 ? skinIdx.getY(i) : k === 2 ? skinIdx.getZ(i) : skinIdx.getW(i),
+      );
+      const w =
+        k === 0 ? skinWt.getX(i) : k === 1 ? skinWt.getY(i) : k === 2 ? skinWt.getZ(i) : skinWt.getW(i);
+      if (ji === 1) wHand += w;
+      else if (ji >= 5 && ji <= 7) {
+        wIdx += w;
+        if (ji === 5) wF1 += w;
+        else if (ji === 6) wF2 += w;
+        else wF3 += w;
+      } else if (ji >= 8 && ji <= 10) {
+        wMid += w;
+        if (ji === 8) wF1 += w;
+        else if (ji === 9) wF2 += w;
+        else wF3 += w;
+      } else if (ji >= 11 && ji <= 13) {
+        wRng += w;
+        if (ji === 11) wF1 += w;
+        else if (ji === 12) wF2 += w;
+        else wF3 += w;
+      } else if (ji >= 14 && ji <= 16) {
+        wPnk += w;
+        if (ji === 14) wF1 += w;
+        else if (ji === 15) wF2 += w;
+        else wF3 += w;
+      }
+    }
+
+    const wFour = wIdx + wMid + wRng + wPnk;
+    if (wFour < 0.02) continue;
+
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const nx = nrm.getX(i);
+    const ny = nrm.getY(i);
+    const nz = nrm.getZ(i);
+
+    // 1) Carve geometric side-wall separation between adjacent fingers (-X of index, both sides of middle/ring, +X of pinky)
+    const facingNeighbor = Math.min(
+      1,
+      wIdx * smooth01((-nx - 0.14) / 0.52) +
+        (wMid + wRng) * smooth01((Math.abs(nx) - 0.14) / 0.52) +
+        wPnk * smooth01((nx - 0.14) / 0.52),
+    );
+    const interWeb = Math.min(1, 4.0 * (wIdx * wMid + wMid * wRng + wRng * wPnk));
+    const sideGroove = -0.00145 * facingNeighbor - 0.00155 * interWeb;
+
+    // 2) Sculpt distinct dorsal knuckle domes along MCP (hand<->f01) and PIP (f01<->f02) knuckle lines
+    const dorsalCrown = smooth01((ny - 0.10) / 0.55) * (1.0 - smooth01((Math.abs(nx) - 0.42) / 0.42));
+    const mcpJoint = Math.min(1, 4.0 * wHand * wF1);
+    const pipJoint = Math.min(1, 4.0 * wF1 * wF2);
+    const dipJoint = Math.min(1, 4.0 * wF2 * wF3);
+    const knuckleRidge = (0.0015 * mcpJoint + 0.0018 * pipJoint + 0.0009 * dipJoint) * dorsalCrown;
+
+    const disp = sideGroove + knuckleRidge;
+    if (Math.abs(disp) > 1e-6) {
+      pos.setXYZ(i, x + nx * disp, y + ny * disp, z + nz * disp);
+    }
+  }
+
+  pos.needsUpdate = true;
+  geometry.computeVertexNormals();
+}
+
 function shapeRightHandFingers(geometry: THREE.BufferGeometry): void {
   const pos = geometry.getAttribute('position');
   const nrm = geometry.getAttribute('normal');
@@ -579,6 +664,8 @@ function applyWristCuffOcclusion(
         const skinWt = geometry.getAttribute('skinWeight');
         if (skinIdx && skinWt) {
           let wHand = 0, wT1 = 0, wT2 = 0, wT3 = 0;
+          let wIdx = 0, wMid = 0, wRng = 0, wPnk = 0;
+          let wF1 = 0, wF2 = 0, wF3 = 0;
           for (let k = 0; k < 4; k++) {
             const ji = Math.round(
               k === 0 ? skinIdx.getX(i) : k === 1 ? skinIdx.getY(i) : k === 2 ? skinIdx.getZ(i) : skinIdx.getW(i),
@@ -589,15 +676,41 @@ function applyWristCuffOcclusion(
             else if (ji === 2) wT1 += w;
             else if (ji === 3) wT2 += w;
             else if (ji === 4) wT3 += w;
+            else if (ji >= 5 && ji <= 7) {
+              wIdx += w;
+              if (ji === 5) wF1 += w;
+              else if (ji === 6) wF2 += w;
+              else wF3 += w;
+            } else if (ji >= 8 && ji <= 10) {
+              wMid += w;
+              if (ji === 8) wF1 += w;
+              else if (ji === 9) wF2 += w;
+              else wF3 += w;
+            } else if (ji >= 11 && ji <= 13) {
+              wRng += w;
+              if (ji === 11) wF1 += w;
+              else if (ji === 12) wF2 += w;
+              else wF3 += w;
+            } else if (ji >= 14 && ji <= 16) {
+              wPnk += w;
+              if (ji === 14) wF1 += w;
+              else if (ji === 15) wF2 += w;
+              else wF3 += w;
+            }
           }
           const wThumb = wT1 + wT2 + wT3;
+          const wFour = wIdx + wMid + wRng + wPnk;
           const x = pos.getX(i);
           const y = pos.getY(i);
+          const nx = nrm.getX(i);
+          const ny = nrm.getY(i);
+          const smooth01 = (v: number): number => {
+            const c = Math.max(0, Math.min(1, v));
+            return c * c * (3 - 2 * c);
+          };
           if (wThumb > 0.03 || (wHand > 0.15 && x > 0.004 && z > -0.055 && z < 0.015)) {
             // Q3 Trial 30: soft palmar-weighted flesh creases at thenar base & inner palm fold
             // (avoid painting a harsh dark band across the outer dorsal thumb-base silhouette)
-            const nx = nrm.getX(i);
-            const ny = nrm.getY(i);
             const pt = Math.max(0, Math.min(1, (-ny * 0.85 - nx * 0.20 + 0.15) / 0.90));
             const palmarFace = pt * pt * (3 - 2 * pt);
             const thenarCrease = Math.min(1, 4 * wHand * wT1) * (0.18 + 0.82 * palmarFace);
@@ -622,6 +735,44 @@ function applyWristCuffOcclusion(
             r *= 1.0 + 0.42 * edgeScatter;
             g *= 1.0 + 0.08 * edgeScatter;
             b *= 1.0 - 0.34 * edgeScatter;
+          }
+          // Q3 Trial 40: torch-hand finger separation (dark creases between fingers, distinct MCP/PIP knuckles) without changing grip pose
+          if (wFour > 0.04) {
+            const facingNeighbor = Math.min(
+              1,
+              wIdx * smooth01((-nx - 0.14) / 0.48) +
+                (wMid + wRng) * smooth01((Math.abs(nx) - 0.14) / 0.48) +
+                wPnk * smooth01((nx - 0.14) / 0.48),
+            );
+            const interWeb = Math.min(1, 4.0 * (wIdx * wMid + wMid * wRng + wRng * wPnk));
+            const palmar = smooth01((-ny * 0.75 + 0.25) / 0.90);
+            const jointFold = Math.min(1, 4.0 * wF1 * wF2 + 4.0 * wF2 * wF3) * (0.28 + 0.72 * palmar);
+            const fingerCreaseAO = Math.min(0.86, Math.max(facingNeighbor * 0.82 + interWeb * 0.88, jointFold * 0.42));
+            r *= 1.0 - fingerCreaseAO * 0.82;
+            g *= 1.0 - fingerCreaseAO * 0.90;
+            b *= 1.0 - fingerCreaseAO * 0.95;
+
+            // Crisp dorsal knuckle-line crowns across index-pinky MCP & PIP joints
+            const dorsalCenter = smooth01((ny - 0.12) / 0.52) * (1.0 - smooth01((Math.abs(nx) - 0.38) / 0.36));
+            const mcpKnuckle = Math.min(1, 3.8 * wHand * wF1) * dorsalCenter;
+            const pipKnuckle = Math.min(1, 4.0 * wF1 * wF2) * dorsalCenter;
+            const knuckleCrown = Math.min(1, mcpKnuckle * 0.85 + pipKnuckle * 0.95) * (1.0 - cuffShadow * 0.90);
+            if (knuckleCrown > 0.005) {
+              r *= 1.0 + 0.26 * knuckleCrown;
+              g *= 1.0 + 0.30 * knuckleCrown;
+              b *= 1.0 + 0.28 * knuckleCrown;
+            }
+          }
+          // Inter-knuckle dorsal valleys on the left hand (X-mirror: +0.020, -0.008, -0.030)
+          const knuckleBandL = smooth01((z + 0.105) / 0.025) * smooth01((-0.055 - z) / 0.025);
+          const vL1 = Math.exp(-Math.pow((x - 0.020) / 0.0065, 2));
+          const vL2 = Math.exp(-Math.pow((x + 0.008) / 0.0065, 2));
+          const vL3 = Math.exp(-Math.pow((x + 0.030) / 0.0065, 2));
+          const interKnuckleValleyL = Math.min(1, (vL1 + vL2 + vL3) * knuckleBandL * (wHand + wF1));
+          if (interKnuckleValleyL > 0.01) {
+            r *= 1.0 - 0.36 * interKnuckleValleyL;
+            g *= 1.0 - 0.42 * interKnuckleValleyL;
+            b *= 1.0 - 0.46 * interKnuckleValleyL;
           }
         }
       } else if (side === 'right' && nrm) {
@@ -825,9 +976,13 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
         applyWristCuffOcclusion(obj.geometry, 'cuff_sleeve');
       } else {
         obj.material = pbr.material;
-        if (side === 'left') shapeLeftThumbSilhouette(obj.geometry);
-        else shapeRightHandFingers(obj.geometry);
-        smoothSkinNormals(obj.geometry, side === 'left' ? 4 : 1, side === 'left' ? 0.55 : 0.22);
+        if (side === 'left') {
+          shapeLeftThumbSilhouette(obj.geometry);
+          shapeLeftHandFingers(obj.geometry);
+        } else {
+          shapeRightHandFingers(obj.geometry);
+        }
+        smoothSkinNormals(obj.geometry, side === 'left' ? 2 : 1, side === 'left' ? 0.30 : 0.22);
         applyWristCuffOcclusion(obj.geometry, 'skin', side);
       }
       obj.castShadow = true;
