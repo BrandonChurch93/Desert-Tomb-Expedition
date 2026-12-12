@@ -1346,15 +1346,24 @@ export function buildKeyroomGeometry(
       const outerSillBand = vy < -2.60 && ny > 0.5
         ? Math.max(0, Math.min(1, (vx + 2.74) / 0.34))
         : 0;
-      const roomFaceLift = Math.max(0, nx) * Math.max(0, Math.min(1, (vx + 2.58) / 0.18)) * 0.10;
-      const topDustLift = Math.max(0, ny) * 0.10 + outerSillBand * 0.30 + roomFaceLift;
+      const roomFaceLift = Math.max(0, nx) * Math.max(0, Math.min(1, (vx + 2.58) / 0.18)) * 0.13;
+      const topDustLift = Math.max(0, ny) * 0.12 + outerSillBand * 0.34 + roomFaceLift;
+      // Dark oily grease seep & twin vertical drip trails bleeding over the front lip of the gear-recess sill beneath the gears (S07)
+      let oilStain = 0;
+      if (vy < -2.64 && vx > -2.72) {
+        const dripA = Math.exp(-Math.pow((vz - -69.08) / 0.14, 2));
+        const dripB = Math.exp(-Math.pow((vz - -68.82) / 0.10, 2));
+        const lipZone = Math.exp(-Math.pow((vy - -2.71) / 0.10, 2));
+        const frontFace = Math.max(0, nx) * 0.85 + Math.max(0, ny) * 0.65;
+        oilStain = Math.min(0.68, (dripA * 0.66 + dripB * 0.44) * lipZone * frontFace);
+      }
       // Subtle per-block sandstone tone variation across courses
-      const blockTone = 0.88 + 0.14 * Math.sin(Math.floor((vy + 2.7) * 2.2) * 2.7 + Math.floor((vz + 69.7) * 2.1) * 3.1 + nx * 1.4);
+      const blockTone = 0.88 + 0.15 * Math.sin(Math.floor((vy + 2.7) * 2.2) * 2.7 + Math.floor((vz + 69.7) * 2.1) * 3.1 + nx * 1.4);
 
-      const shade = Math.max(0.18, Math.min(1.22, blockTone + topDustLift - jointDip - inwardDark - underDark));
-      colors[i * 3] = shade * 1.04;
-      colors[i * 3 + 1] = shade * 0.97;
-      colors[i * 3 + 2] = shade * 0.88;
+      const shade = Math.max(0.14, Math.min(1.24, (blockTone + topDustLift - jointDip - inwardDark - underDark) * (1 - oilStain)));
+      colors[i * 3] = shade * (1.04 - 0.10 * oilStain);
+      colors[i * 3 + 1] = shade * (0.97 - 0.08 * oilStain);
+      colors[i * 3 + 2] = shade * (0.88 - 0.04 * oilStain);
     }
     uv.needsUpdate = true;
     recessStoneGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
