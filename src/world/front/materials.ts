@@ -750,10 +750,17 @@ float hazeFastSin(float x) {
   vec3 lowMist = vec3(0.80, 0.42, 0.16);
   vec3 midHaze = vec3(0.96, 0.60, 0.26);
   vec3 horizonGlow = vec3(1.00, 0.80, 0.48);
-  vec3 zenithSky = vec3(0.20, 0.42, 0.70);
+  vec3 zenithSky = vec3(0.15, 0.37, 0.69);
   vec3 col = mix(lowMist, midHaze, smoothstep(0.03, 0.24, hNorm));
   col = mix(col, horizonGlow, smoothstep(0.20, 0.50, hNorm));
-  col = mix(col, zenithSky, smoothstep(0.45, 0.94, hNorm) * 0.92);
+  col = mix(col, zenithSky, smoothstep(0.45, 0.94, hNorm) * 0.94);
+  // Delicate wind-swept high-altitude desert cirrus wisps across the upper azure sky
+  float cirrusBand = smoothstep(0.72, 1.38, hy) * (1.0 - smoothstep(2.45, 3.30, hy));
+  float cWarp = hazeFastSin(hx * 2.6 - hy * 1.9 + 0.8) * 0.65 + hazeFastSin(hx * 5.1 + hy * 2.4) * 0.25;
+  float cirrusA = smoothstep(0.56, 0.96, hazeFastSin(hy * 9.5 + hx * 2.1 + cWarp) * 0.5 + 0.5);
+  float cirrusB = smoothstep(0.42, 0.92, hazeFastSin(hy * 16.5 - hx * 3.4 + cWarp * 1.6) * 0.5 + 0.5);
+  float cirrusMask = cirrusBand * cirrusA * (0.45 + 0.55 * cirrusB);
+  col = mix(col, vec3(1.00, 0.94, 0.84), cirrusMask * 0.20);
   // Distant asymmetric tabular desert escarpment & lone butte with crisp sandstone caprock ledges and raking sun vs terracotta shadow
   float farRidgeY = 0.26 + 0.24 * (1.0 - smoothstep(-0.34, 0.14, hx))
                   + 0.16 * smoothstep(0.34, 0.62, hx)
