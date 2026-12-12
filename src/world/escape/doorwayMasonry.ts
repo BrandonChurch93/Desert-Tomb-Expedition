@@ -136,7 +136,7 @@ export function finishDoorwayMasonry(m: THREE.MeshStandardMaterial): void {
   m.normalScale.set(0.42, 0.42);
   m.roughness = 0.96;
   m.metalness = 0.0;
-  m.customProgramCacheKey = () => 'escape-doorway-masonry-v3';
+  m.customProgramCacheKey = () => 'escape-doorway-masonry-v4';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -179,35 +179,37 @@ float masonryNoise(vec2 p) {
 {
   // Compress baked pale horizontal stripe contrast while preserving subtle stone grain (linear space)
   float bakedLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-  float flatStone = mix(0.32, bakedLuma, 0.18);
+  float flatStone = mix(0.32, bakedLuma, 0.16);
 
-  // World-space isotropic weathered sandstone mottling, grit, and dark fracture veins (3-noise fast path)
-  vec2 rockUV1 = vMasonryPos.xz * 1.85 + vec2(vMasonryPos.y * 1.15, -vMasonryPos.y * 0.85);
-  vec2 rockUV2 = vMasonryPos.xy * 7.5 + vec2(vMasonryPos.z * 6.1, -vMasonryPos.z * 3.7);
+  // World-space weathered desert sandstone mottling, fine mineral grit, and hairline fissures (3-noise fast path)
+  vec2 rockUV1 = vMasonryPos.xz * 2.1 + vec2(vMasonryPos.y * 1.45, -vMasonryPos.y * 0.95);
+  vec2 rockUV2 = vMasonryPos.xy * 11.5 + vec2(vMasonryPos.z * 9.3, -vMasonryPos.z * 6.7);
   float mottle = masonryNoise(rockUV1);
   float grit = masonryNoise(rockUV2);
-  float veinField = abs(masonryNoise(rockUV1 * 3.2 + vec2(mottle * 2.1, grit * 0.9)) - 0.5) * 2.0;
-  float crackDark = mix(0.45, 1.0, smoothstep(0.05, 0.24, veinField));
-  float stoneVar = clamp(mottle * 0.54 + grit * 0.46, 0.0, 1.0);
+  float fineVein = abs(masonryNoise(rockUV1 * 5.6 + vec2(mottle * 1.6, grit * 1.1)) - 0.5) * 2.0;
+  // Crisp hairline fissures broken by grit (replaces wide marbled bands)
+  float crackDark = mix(0.70, 1.0, smoothstep(0.012, 0.068, fineVein + (grit - 0.5) * 0.04));
+  float stoneVar = clamp(mottle * 0.58 + grit * 0.42, 0.0, 1.0);
 
-  // Linear-space weathered desert sandstone palette: neutral-warm dark stone that reads
-  // naturally cool-lit under s13a moonlight (matches guardians, tomb facade, and canyon boulders)
-  vec3 deepStone = vec3(0.028, 0.026, 0.024);
-  vec3 midStone = vec3(0.115, 0.104, 0.088);
-  vec3 dustyTop = vec3(0.155, 0.140, 0.118);
-  float topMask = smoothstep(0.25, 0.88, vMasonryLocalNormal.y);
-  vec3 stoneTint = mix(mix(deepStone, midStone, stoneVar), dustyTop, topMask * 0.38);
+  // Linear-space weathered desert sandstone palette: dark moonlit limestone matching
+  // SR4 13a guardians, collapsed facade blocks, and foreground canyon rocks
+  vec3 deepStone = vec3(0.024, 0.023, 0.022);
+  vec3 midStone = vec3(0.102, 0.093, 0.080);
+  vec3 dustyTop = vec3(0.142, 0.128, 0.108);
+  float isCourt = step(4.0, vMasonryPos.z);
+  float topMask = smoothstep(0.30, 0.90, vMasonryLocalNormal.y);
+  float dustAmt = topMask * mix(0.34, 0.18, isCourt) * (0.72 + 0.28 * grit);
+  vec3 stoneTint = mix(mix(deepStone, midStone, stoneVar), dustyTop, dustAmt);
 
   // Ground lower block edges into moonlit court floor and doorway sand mound
-  float isCourt = step(4.0, vMasonryPos.z);
-  float courtGround = mix(0.34, 1.0, smoothstep(-1.20, -0.45, vMasonryPos.y));
-  float heapGround = mix(0.46, 1.0, smoothstep(-0.72, 0.22, vMasonryPos.y));
+  float courtGround = mix(0.24, 1.0, smoothstep(-1.20, -0.32, vMasonryPos.y));
+  float heapGround = mix(0.42, 1.0, smoothstep(-0.72, 0.24, vMasonryPos.y));
   float groundAO = mix(heapGround, courtGround, isCourt);
 
-  // Keep foreground court blocks slightly darker so they sit naturally beside dark canyon boulders
-  float courtDepthFade = mix(1.0, 0.72, isCourt);
+  // Keep foreground court blocks grounded in value beside the dark foreground canyon boulders
+  float courtDepthFade = mix(1.0, 0.52, isCourt);
 
-  diffuseColor.rgb = stoneTint * (0.78 + 0.65 * flatStone) * crackDark * groundAO * courtDepthFade;
+  diffuseColor.rgb = stoneTint * (0.76 + 0.62 * flatStone) * crackDark * groundAO * courtDepthFade;
 }`,
       )
       .replace(
