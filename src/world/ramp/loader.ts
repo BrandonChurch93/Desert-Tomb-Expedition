@@ -2334,6 +2334,32 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
     }
   }
 
+  // Far doorway monumental sandstone jambs, stepped lintel architrave, corbel capitals, and worn threshold sill
+  // at z = -27.5..-27.96 (merged into ramp_ceiling_corbels_merged, 0 added draw calls).
+  {
+    const djR = 0.56;
+    const djG = 0.42;
+    const djB = 0.28;
+    for (const side of [-1, 1] as const) {
+      // Outer stepped pilaster jamb (|x| = 1.88..2.25, y = -3.50..+0.28)
+      addLitBox(side * 2.065, -1.61, -27.66, 0.37, 3.78, 0.56, djR * 0.92, djG * 0.90, djB * 0.88, 0.92);
+      // Inner recessed reveal jamb step (|x| = 1.76..1.90, y = -3.48..+0.18, deeper in doorway throat)
+      addLitBox(side * 1.83, -1.65, -27.80, 0.14, 3.66, 0.44, djR * 0.62, djG * 0.58, djB * 0.54, 0.72);
+      // Carved jamb base plinth grounding each pilaster into the sand & threshold
+      addLitBox(side * 1.985, -3.33, -27.60, 0.53, 0.38, 0.64, djR * 0.96, djG * 0.92, djB * 0.86, 0.96);
+      // Stepped corbel capital supporting the lintel ends
+      addLitBox(side * 1.975, 0.155, -27.58, 0.55, 0.27, 0.62, djR * 1.06, djG * 1.02, djB * 0.96, 1.04);
+    }
+    // Lower recessed soffit lintel beam spanning the opening
+    addLitBox(0.0, 0.25, -27.76, 3.88, 0.18, 0.52, djR * 0.74, djG * 0.70, djB * 0.65, 0.82);
+    // Upper projecting cornice architrave with warm sandstone front bevel
+    addLitBox(0.0, 0.46, -27.50, 4.50, 0.24, 0.56, djR * 1.12, djG * 1.06, djB * 0.98, 1.10);
+    // Worn 3-block carved stone threshold sill at the doorway floor (y = -3.505..-3.455)
+    addLitBox(-1.26, -3.480, -27.72, 1.24, 0.052, 0.68, djR * 1.05, djG * 0.98, djB * 0.88, 1.04);
+    addLitBox(0.0, -3.482, -27.72, 1.22, 0.048, 0.68, djR * 1.10, djG * 1.02, djB * 0.92, 1.08);
+    addLitBox(1.26, -3.480, -27.72, 1.24, 0.052, 0.68, djR * 1.05, djG * 0.98, djB * 0.88, 1.04);
+  }
+
   // Fallen plaster & weathered limestone chips nestled along the sand-to-dado contact trough
   // on both walls (merged into ramp_ceiling_corbels_merged, 0 added draw calls).
   {
