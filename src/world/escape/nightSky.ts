@@ -479,8 +479,11 @@ if (uEscapeHorizonNightBlend > 0.001) {
     float strataY = wp.y * 0.24 + (warp - 0.5) * 4.4;
     float strata = smoothstep(0.16, 0.86, ehNoise(vec2(hCoord * 1.15 + warp * 0.7, strataY * 1.85)));
 
-    float ang = atan(wp.z - 52.0, wp.x - 18.0);
-    float erosion = mix(0.5, ehNoise(vec2(ang * 145.0 + warp * 2.8, wp.y * 0.055)), wallMask);
+    float erosion = 0.5;
+    if (wallMask > 0.02) {
+      float ang = atan(wp.z - 52.0, wp.x - 18.0);
+      erosion = mix(0.5, ehNoise(vec2(ang * 145.0 + warp * 2.8, wp.y * 0.055)), wallMask);
+    }
     float gullyCrevice = smoothstep(0.20, 0.82, erosion);
     ehReliefVal = (strata * 0.60 + erosion * 0.40) * wallMask;
 
@@ -503,6 +506,12 @@ if (uEscapeHorizonNightBlend > 0.001) {
     erodedCol += vec3(0.024, 0.030, 0.044) * starlitRim;
     erodedCol += vec3(0.008, 0.010, 0.014) * capSlope * (0.5 + 0.5 * strata);
 
+    // Subtle nocturnal desert aerial-perspective veil along distant mesa talus bases so
+    // the twin buttes and outer mesas recede naturally into the moonlit basin behind camp
+    vec2 bhD = wp.xz - vec2(12.0, 40.0);
+    float basinHaze = (1.0 - smoothstep(-1.0, 15.0, wp.y)) * smoothstep(676.0, 5184.0, dot(bhD, bhD));
+    erodedCol = mix(erodedCol, vec3(0.062, 0.074, 0.108), basinHaze * 0.56);
+
     diffuseColor.rgb = mix(diffuseColor.rgb, erodedCol, uEscapeHorizonNightBlend);
   }
 }`,
@@ -514,20 +523,22 @@ if (uEscapeHorizonNightBlend > 0.001 && vEhWorldPos.z >= 20.0) {
   vec3 wn = normalize(vEhWorldNorm);
   // Dampen rhythmic horizontal ring oscillation in the GLB mesh geometric normal on flanks
   float wallMask = 1.0 - smoothstep(0.50, 0.84, wn.y);
-  float smoothY = mix(0.14, 0.24, smoothstep(0.0, 26.0, vEhWorldPos.y));
-  vec3 flatWallN = normalize(vec3(wn.x, mix(wn.y, smoothY, wallMask * 0.92), wn.z));
-  vec3 baseViewN = normalize((viewMatrix * vec4(flatWallN, 0.0)).xyz);
+  if (wallMask > 0.02) {
+    float smoothY = mix(0.14, 0.24, smoothstep(0.0, 26.0, vEhWorldPos.y));
+    vec3 flatWallN = normalize(vec3(wn.x, mix(wn.y, smoothY, wallMask * 0.92), wn.z));
+    vec3 baseViewN = normalize((viewMatrix * vec4(flatWallN, 0.0)).xyz);
 
-  // Zero-extra-noise screen-space bump from ehReliefVal derivatives
-  vec3 dPosX = dFdx(vViewPosition);
-  vec3 dPosY = dFdy(vViewPosition);
-  vec3 r1 = cross(dPosY, baseViewN);
-  vec3 r2 = cross(baseViewN, dPosX);
-  float det = dot(dPosX, r1);
-  vec3 surfGrad = sign(det) * (dFdx(ehReliefVal) * r1 + dFdy(ehReliefVal) * r2);
-  float gradScale = 0.34 * wallMask / max(abs(det), 1e-4);
-  vec3 erodedViewN = normalize(baseViewN - surfGrad * clamp(gradScale, 0.0, 2.4));
-  normal = normalize(mix(normal, erodedViewN, uEscapeHorizonNightBlend));
+    // Zero-extra-noise screen-space bump from ehReliefVal derivatives
+    vec3 dPosX = dFdx(vViewPosition);
+    vec3 dPosY = dFdy(vViewPosition);
+    vec3 r1 = cross(dPosY, baseViewN);
+    vec3 r2 = cross(baseViewN, dPosX);
+    float det = dot(dPosX, r1);
+    vec3 surfGrad = sign(det) * (dFdx(ehReliefVal) * r1 + dFdy(ehReliefVal) * r2);
+    float gradScale = 0.34 * wallMask / max(abs(det), 1e-4);
+    vec3 erodedViewN = normalize(baseViewN - surfGrad * clamp(gradScale, 0.0, 2.4));
+    normal = normalize(mix(normal, erodedViewN, uEscapeHorizonNightBlend));
+  }
 }`,
       );
   };
