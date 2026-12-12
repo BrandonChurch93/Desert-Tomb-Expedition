@@ -1,32 +1,39 @@
 {
   "unit": "keyroom",
   "branch": "quality3/keyroom",
-  "commit": "303ab747cc6e5f94763eb44b81d1ccc6d39d7d54",
-  "rejudge_number": 141,
-  "judged_at_mt": "2026-12-12 12:42 AM MST",
+  "commit": "22a56957429a0d0bbe9721ba55b118fcd2624c7a",
+  "rejudge_number": 153,
+  "judged_at_mt": "2026-12-12 04:41 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "6c0a6ec71c05dd2b0dec0ee7e9cf1cb1f0485647",
+  "previous_commit": "303ab747cc6e5f94763eb44b81d1ccc6d39d7d54",
   "frametime_5leg_vs_242c116b": {
     "keyroom.test": {
-      "legs_ms": { "A1": 1974.8, "B1": 1939.7, "A2": 2006.1, "B2": 1972.2, "A3": 1992.0 },
-      "base_median_ms": 1992.0,
-      "base_spread_ms": 31.3,
-      "base_spread_pct": 1.57,
-      "new_mean_ms": 1955.95,
-      "delta_pct": -1.81,
+      "legs_ms": { "A1": 2029.1, "B1": 1964.1, "A2": 2010.9, "B2": 1940.0, "A3": 1996.5 },
+      "base_median_ms": 2010.9,
+      "base_mean_ms": 2012.17,
+      "base_spread_ms": 32.6,
+      "base_spread_pct": 1.62,
+      "new_mean_ms": 1952.05,
+      "delta_pct": -2.93,
+      "delta_mean_pct": -2.99,
       "drawCalls": 177,
-      "triangles": 1120164,
+      "triangles": 1120200,
       "baseDrawCalls": 170,
       "baseTriangles": 1119186
     }
   },
-  "full_suite": "103/104 files, 686/687 tests PASS (only failure: known 2-px tools/still-fresh.test.mjs flake on gallery.look, not counted per Lead ruling)",
-  "sheet": "judging/q3/sheets/keyroom-303ab747-sheet.jpg",
+  "full_suite": "104/104 files, 687/687 tests PASS",
+  "lowest_resources": {
+    "root_free_mb": 1383,
+    "shm_free_mb": 840,
+    "mem_available_mb": 4023
+  },
+  "sheet": "judging/q3/sheets/keyroom-22a56957-sheet.jpg",
   "top_three_gaps": [
-    "In 01-keyroom-ref-rough and 04-keyroom-ref-film, the dark ceiling gap above the descending spiked trap slab (upper-left and upper-right corners) reads as a nearly flat black void; subtle stone shaft recess masonry or faint warm upward bounce would ground the trap-block housing.",
-    "In 01-keyroom-ref-rough and 02-keyroom-fwd-rough, the exit door's concentric circular seal and recessed vertical panels read slightly uniform matte brown; subtle worn bronze-ochre edge highlights along the raised concentric rings and recessed jambs would heighten material contrast.",
-    "In 03-keyroom-back-rough, the ashlar block directly behind the left-edge wall torch flame clips to a bright yellow-white hot spot; a gentler highlight roll-off on the wall stone behind the flame would preserve the chiseled limestone grain."
+    "In 02-keyroom-fwd-rough and 01-keyroom-ref-rough, the oxidized bronze spikes hanging from the ceiling slab have a rich verdigris patina, while a touch more warm specular glint on the very tips of the foremost spikes will sharpen their lethal silhouettes against the sunlit ashlar behind them.",
+    "In 01-keyroom-ref-rough and 04-keyroom-ref-film, the hanging counterweight cylinder inside the left gear recess reads fairly dark in shadow; a hairline warm firelight graze along its bronze rim will help the gear-and-chain mechanism read at a glance.",
+    "In 03-keyroom-back-rough, the stone threshold beneath the reverse doorway looking out toward the Blade Bridge is slightly pale and uniform; subtle fine-sand drift and worn heel-track darkening across the sill will bridge the two rooms seamlessly."
   ]
 }
