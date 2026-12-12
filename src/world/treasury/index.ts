@@ -341,9 +341,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _heroBack = _onE * (1.0 - clamp(dot(_hb, _hb), 0.0, 1.0));
           _depthFall = max(_depthFall + _heroBack * 0.48, _outer * (0.17 + 0.08 * _onS + 0.34 * _heroBack));
           float _westArchCeil = (1.0 - clamp((_twp.x - 5.65) * 0.72, 0.0, 1.0)) * clamp((_twp.y + 1.18) * 3.0, 0.0, 1.0);
-          float _sootPlume = (clamp((_twp.y + 1.58) * 1.45, 0.0, 1.0) * _onW + step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 5.55) * 0.72, 0.0, 1.0))) * (1.0 - clamp(abs(_twp.z + 38.75) * 0.78, 0.0, 1.0));
+          float _sootPlume = (clamp((_twp.y + 1.66) * 1.35, 0.0, 1.0) * _onW + step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 5.75) * 0.62, 0.0, 1.0))) * (1.0 - clamp(abs(_twp.z + 38.60) * 0.85, 0.0, 1.0));
           float _corniceJoint = (1.0 - clamp((_twp.x - 5.75) * 1.35, 0.0, 1.0)) * clamp((_twp.y + 1.48) * 2.0, 0.0, 1.0);
-          float _ceilDark = (1.0 - 0.24 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0)) * (1.0 - 0.14 * _brCorner) * (1.0 - 0.28 * _westArchCeil) * (1.0 - 0.30 * _sootPlume) * (1.0 - 0.42 * _corniceJoint);
+          float _ceilDark = (1.0 - 0.24 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0)) * (1.0 - 0.14 * _brCorner) * (1.0 - 0.28 * _westArchCeil) * (1.0 - 0.56 * _sootPlume) * (1.0 - 0.42 * _corniceJoint);
           float _ceilBounce = step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 6.80) * 0.16, 0.0, 0.65));
           vec3 _hd = (_twp - vec3(10.75, -2.50, -39.96)) * vec3(0.92, 0.80, 0.90);
           float _hero = (1.0 - clamp((dot(_hd, _hd) - 0.14) * 0.40, 0.0, 1.0)) * (1.0 - _onE);
@@ -627,7 +627,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v58-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v59-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
