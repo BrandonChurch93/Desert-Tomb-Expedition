@@ -474,6 +474,11 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               }
             }
             if (onOuterWall < 0.999) {
+              // Weathered taupe-brown aging on left-foreground chariot wheel wood (SR2 05; guarded to wheel footprint)
+              if (vTExtra.w < -41.55 && vTExtra.z > 8.15 && vTExtra.z < 9.35 && vTMasks.w > -0.1 && vTMasks.w < 0.005) {
+                float _isRustWood = clamp((outgoingLight.r - outgoingLight.b * 1.45) * 18.0, 0.0, 1.0);
+                outgoingLight = mix(outgoingLight, vec3(luma * 1.06, luma * 0.97, luma * 0.80), _isRustWood * 0.64);
+              }
               // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
               isNonMetal = step(metalnessFactor, 0.22) * step(0.55, roughnessFactor);
               if (isNonMetal > 0.5) {
@@ -612,7 +617,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v42-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v43-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
