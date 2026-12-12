@@ -33,16 +33,34 @@ export function applyFrontCanyonShadow(
   const tag = `_front_canyon_${mode}_v2`;
   mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}${tag}`;
   mat.onBeforeCompile = (shader) => {
+    const vertSandDriftHelper = isUnified
+      ? `
+float frontVertHash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float frontVertNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(frontVertHash(i), frontVertHash(i + vec2(1.0, 0.0)), u.x),
+    mix(frontVertHash(i + vec2(0.0, 1.0)), frontVertHash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}`
+      : '';
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vFrontWorldPos;${isUnified ? '\nvarying vec3 vFrontWorldNormal;\nattribute float aFrontSand;\nvarying float vFrontSand;' : ''}`,
+varying vec3 vFrontWorldPos;${isUnified ? `\nvarying vec3 vFrontWorldNormal;\nattribute float aFrontSand;\nvarying float vFrontSand;\nvarying float vFrontSandDrift;${vertSandDriftHelper}` : ''}`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFrontWorldNormal = normalize(mat3(modelMatrix) * normal);\nvFrontSand = aFrontSand;' : ''}`,
+vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFrontWorldNormal = normalize(mat3(modelMatrix) * normal);\nvFrontSand = aFrontSand;\nvFrontSandDrift = frontVertNoise(vec2(vFrontWorldPos.x * 0.85 + 3.1, vFrontWorldPos.z * 0.62 - 1.7));' : ''}`,
       );
 
     const surfaceDetailGlsl = isUnified
@@ -68,8 +86,8 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     stoneMod *= mix(clamp(slabShade, 0.56, 1.18), 1.06, sandDust * 0.56);
   } else if (vFrontSand > 0.5) {
     // Authentic wind-blown desert sand ripples: bifurcating crests, asymmetric lee/windward profile, and wind-scoured smooth patches
-    // Optimized to 2 trig calls/pixel (down from 7) while preserving exact organic aeolian wave character
-    float nDrift = frontStoneNoise(vec2(wx * 0.85 + 3.1, wz * 0.62 - 1.7));
+    // Low-frequency macro drift hoisted to vertex shader (vFrontSandDrift) to eliminate 4 per-pixel hashes on every floor pixel
+    float nDrift = vFrontSandDrift;
     float warpA = (nDrift - 0.5) * 4.2 + frontFastSin(wx * 1.35 + wz * 0.65) * 1.25;
     float p1 = wz * 13.8 + wx * 2.35 + warpA;
     // Asymmetric aeolian ripple (sharper crest, broader trough via quadratic wave shaping)
@@ -281,19 +299,19 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       pContact = exp(-(dxP * dxP + dzP * dzP) / 0.032) * 0.16;
     }
     // Crisp raking-sun aeolian sand ripples & warm golden-ochre trough warmth (prevents pale sunlit clipping, matching SR2 02)
-    float rAmp = mix(0.29, 0.24, fgSun);
-    float rTrough = clamp(-ripple * 0.85, 0.0, 1.0);
-    gl_FragColor.rgb *= mix(vec3(1.0), vec3(0.94, 0.76, 0.56), rTrough * mix(0.32, 0.58, fgSun));
-    stoneMod *= (1.0 + ripple * rAmp) * mix(1.0, 0.89, fgSun) * (1.0 - pContact);
+    float rAmp = 0.29 - 0.05 * fgSun;
+    float tWarm = clamp(-ripple * 0.85, 0.0, 1.0) * (0.32 + 0.26 * fgSun);
+    gl_FragColor.rgb *= vec3(1.0 - 0.06 * tWarm, 1.0 - 0.24 * tWarm, 1.0 - 0.44 * tWarm);
+    stoneMod *= (1.0 + ripple * rAmp) * (1.0 - 0.11 * fgSun) * (1.0 - pContact);
   }\n`
       : '';
 
     const fragNoiseHelpers = isUnified
       ? `
 float frontStoneHash(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
+  vec2 q = fract(p * vec2(0.1031, 0.11369));
+  float d = q.x * (q.y + 19.19) + q.y * (q.x + 33.33);
+  return fract((q.x + q.y) * d);
 }
 float frontStoneNoise(vec2 p) {
   vec2 i = floor(p);
@@ -320,7 +338,7 @@ float frontFastSin(float x) {
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vFrontWorldPos;${isUnified ? '\nvarying vec3 vFrontWorldNormal;\nvarying float vFrontSand;' : ''}${fragNoiseHelpers}`,
+varying vec3 vFrontWorldPos;${isUnified ? '\nvarying vec3 vFrontWorldNormal;\nvarying float vFrontSand;\nvarying float vFrontSandDrift;' : ''}${fragNoiseHelpers}`,
       )
       .replace(
         '#include <tonemapping_fragment>',
@@ -432,9 +450,9 @@ varying vec3 vRockWorldPos;
 varying vec3 vRockWorldNormal;
 varying vec4 vRockMacro;
 float frontRockHash(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
+  vec2 q = fract(p * vec2(0.1031, 0.11369));
+  float d = q.x * (q.y + 19.19) + q.y * (q.x + 33.33);
+  return fract((q.x + q.y) * d);
 }
 float frontRockNoise(vec2 p) {
   vec2 i = floor(p);
