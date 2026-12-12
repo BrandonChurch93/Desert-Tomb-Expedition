@@ -146,10 +146,18 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       const catchlight = Math.max(ringBronze * 1.18, generalReliefLip * rimWear, jambLip * 0.62) * (1 - 0.26 * c);
 
       const base = Math.min(1, Math.max(0, v * 0.285));
+      // Recessed oxidized crevice patina inside the outer solar ring groove (Re-Judge 166 Gap #1)
+      const outerRingCrevice = Math.exp(-Math.pow((rDist - 0.2) / 0.015, 2)) * (0.68 + 0.32 * grit) * (1 - 0.45 * analyticalRim);
+      // Subtle vertical abrasion & burnished wear along the door's bottom threshold edge where it slides into the floor slot
+      const threshMask = Math.max(0, Math.min(1, (-0.56 - y) / 0.38)) * Math.max(0, Math.min(1, (0.43 - Math.abs(x)) / 0.08));
+      const vertScrape = Math.pow(0.5 + 0.5 * keyroomNoise3(x * 36.0 + 2.3, y * 3.8 - 1.1, 6.4, 20107), 1.9);
+      const threshWear = threshMask * vertScrape * 0.14;
+      const threshScuff = threshMask * (1 - vertScrape) * 0.18;
       // Warm worn bronze-ochre tint on raised edges and ring crests over deeply shadowed matte sandstone recesses
-      const rCh = Math.min(1, base + catchlight * 0.92 + ringBronze * 0.22);
-      const gCh = Math.min(1, base + catchlight * 0.66 + ringBronze * 0.15);
-      const bCh = Math.min(1, base + catchlight * 0.24 + ringBronze * 0.04);
+      const basePatina = base * (1 - 0.28 * outerRingCrevice) * (1 - threshScuff);
+      const rCh = Math.min(1, basePatina * (1 - 0.12 * outerRingCrevice) + catchlight * 0.92 + ringBronze * 0.22 + threshWear * 0.95);
+      const gCh = Math.min(1, basePatina * (1 + 0.14 * outerRingCrevice) + catchlight * 0.66 + ringBronze * 0.15 + threshWear * 0.72 + outerRingCrevice * 0.022);
+      const bCh = Math.min(1, basePatina * (1 + 0.10 * outerRingCrevice) + catchlight * 0.24 + ringBronze * 0.04 + threshWear * 0.34 + outerRingCrevice * 0.016);
       const o = (j * w + i) * 4;
       data[o] = Math.round(255 * rCh);
       data[o + 1] = Math.round(255 * gCh);
