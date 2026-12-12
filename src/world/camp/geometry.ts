@@ -337,8 +337,8 @@ export function buildDesertSandGeometry(
     // Slight elevation envelope above base sand (feathered cleanly below at outer rim so edges are invisible)
     const yLift =
       -0.004 +
-      mask * 0.011 +
-      mask * driftFade * (rutRim * 0.009 - rutTrough * 0.010 - bootScuff * 0.005);
+      mask * 0.012 +
+      mask * driftFade * (rutRim * 0.017 - rutTrough * 0.016 - bootScuff * 0.008);
     trPos.setXYZ(i, wx, baseSandY + yLift, wz);
 
     // Exact inverse of PlaneGeometry(-PI/2 X) + rotY UV mapping so wind ripples align 100% seamlessly
@@ -346,9 +346,9 @@ export function buildDesertSandGeometry(
     const dlz = (wx - cx) * sinY + (wz - cz) * cosY;
     trUv.setXY(i, dlx / sx + 0.5, 0.5 - dlz / sz);
 
-    // Subtle shadowed ochre-umber trough shading inside the wheel ruts & boot scuffs + slight sunlit rim lift
-    const troughShade = (rutTrough * 0.16 + bootScuff * 0.10) * mask * driftFade;
-    const rimLift = rutRim * 0.03 * mask * driftFade;
+    // Sun-raked ochre-umber trough shading inside the wheel ruts & boot scuffs + crisp sunlit rim lift
+    const troughShade = (rutTrough * 0.26 + bootScuff * 0.16) * mask * driftFade;
+    const rimLift = rutRim * 0.065 * mask * driftFade;
     const [fr, fg, fb] = evalCliffFootShade(wx, wz);
     const rCol = Math.min(1, 1.0 - troughShade * 0.88 + rimLift) * fr;
     const gCol = Math.min(1, 1.0 - troughShade * 1.04 + rimLift * 0.85) * fg;
@@ -728,13 +728,16 @@ export function buildDesertSandGeometry(
     });
   }
 
-  // Subtle wind-blown desert gravel & flat sandstone-chip patches along the mid-left sand basin corridor
+  // Weathered desert gravel, sandstone flakes & cobble scree along both flanks of the canyon-mouth approach
   // between the foreground ripples and the canyon mouth (camp-back-rough; merged into camp_desert_pebbles, 0 extra draw calls)
   const corridorPatches: ReadonlyArray<readonly [number, number, number, number]> = [
-    [14.5, 43.4, 1.55, 16], // near-mid left wind-scoured patch beside trail
-    [10.9, 40.4, 1.75, 20], // mid-left sand basin gravel scatter
-    [8.2, 36.6, 1.55, 18],  // mid-far left approaching canyon mouth
-    [6.6, 33.0, 1.35, 14],  // canyon-mouth washout scree chips
+    [16.8, 45.2, 1.45, 14], // near-foreground left-of-trail talus edge
+    [14.5, 43.4, 1.65, 18], // near-mid left wind-scoured patch beside trail
+    [15.8, 41.0, 1.60, 14], // near-mid right dune-toe scree
+    [10.9, 40.4, 1.85, 20], // mid-left sand basin gravel scatter
+    [12.8, 35.8, 1.70, 14], // mid-far right dune flank cobbles
+    [8.2, 36.6, 1.65, 18],  // mid-far left approaching canyon mouth
+    [6.6, 33.0, 1.45, 16],  // canyon-mouth washout scree & sandstone cobbles
   ];
   const corridorScale = tier === 'film' ? 1.35 : tier === 'preview' ? 1.15 : 1.0;
   for (const [patchX, patchZ, patchR, baseCount] of corridorPatches) {
@@ -745,8 +748,9 @@ export function buildDesertSandGeometry(
       const gx = patchX + Math.cos(ang) * dist * 1.25;
       const gz = patchZ + Math.sin(ang) * dist * 0.85;
 
-      const rx = pebbleStream.range(0.024, 0.068);
-      const ry = pebbleStream.range(0.010, 0.024);
+      const isCobble = pebbleStream.range(0, 1) > 0.74;
+      const rx = isCobble ? pebbleStream.range(0.075, 0.145) : pebbleStream.range(0.026, 0.068);
+      const ry = isCobble ? pebbleStream.range(0.028, 0.056) : pebbleStream.range(0.011, 0.025);
       const rz = rx * pebbleStream.range(0.62, 1.28);
       const yaw = pebbleStream.range(0, Math.PI * 2);
       const pitch = pebbleStream.range(-0.16, 0.16);
