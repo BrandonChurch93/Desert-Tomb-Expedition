@@ -262,25 +262,28 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
           // Hieroglyph & star-frieze band above the door (y = 3.12..3.78):
           // Crisp, tight under-cornice shadow tucked above the stars so the 11 carved stars read sun-raked and crisp (SR2 02)
           float bandMask = smoothstep(3.12, 3.20, wy) * smoothstep(3.79, 3.71, wy) * smoothstep(2.24, 2.08, abs(wx));
-          float underCorniceShadow = smoothstep(3.64, 3.77, wy) * 0.48;
-          float regGroove = smoothstep(0.022, 0.0, abs(wy - 3.65)) * 0.36
-                          + smoothstep(0.022, 0.0, abs(wy - 3.25)) * 0.36;
+          float underCorniceShadow = smoothstep(3.64, 3.77, wy) * 0.52;
+          float regGroove = smoothstep(0.022, 0.0, abs(wy - 3.65)) * 0.46
+                          + smoothstep(0.022, 0.0, abs(wy - 3.25)) * 0.44;
           // Cheap fract-based cartouche dividers, incised glyph rows, cord-lashing & ashlar seams
-          float panelDiv = smoothstep(0.44, 0.495, abs(fract(wx * 2.78) - 0.5)) * 0.14
+          float panelDiv = smoothstep(0.435, 0.495, abs(fract(wx * 2.78) - 0.5)) * 0.19
                          * smoothstep(3.26, 3.31, wy) * smoothstep(3.64, 3.59, wy);
-          float glyphRow = (smoothstep(0.028, 0.0, abs(wy - 3.34)) * 0.14 + smoothstep(0.024, 0.0, abs(wy - 3.59)) * 0.12)
+          float glyphRow = (smoothstep(0.028, 0.0, abs(wy - 3.34)) * 0.17 + smoothstep(0.024, 0.0, abs(wy - 3.59)) * 0.15)
                          * smoothstep(0.18, 0.42, abs(fract(wx * 4.8 + grainA * 0.25) - 0.5));
           float torusBand = clamp(smoothstep(0.062, 0.01, abs(wy - 3.21)) + smoothstep(0.080, 0.01, abs(wy - 3.73)), 0.0, 1.0);
-          float cordLash = smoothstep(0.32, 0.48, abs(fract(wx * 5.4 + wy * 2.8) - 0.5)) * 0.24 * torusBand;
-          float blockSeam = smoothstep(0.46, 0.498, abs(fract(wx * 0.69) - 0.5)) * 0.22 * bandMask;
+          float cordLash = smoothstep(0.30, 0.48, abs(fract(wx * 5.4 + wy * 2.8) - 0.5)) * 0.30 * torusBand;
+          float blockSeam = smoothstep(0.455, 0.498, abs(fract(wx * 0.69) - 0.5)) * 0.30 * bandMask;
+          float blockTone = frontFastSin(floor(wx * 0.69) * 4.3 + 0.8) * 0.085 * bandMask;
+          float chiselDress = frontFastSin(wy * 28.0 + wx * 3.1 + grainA * 1.4) * 0.055 * bandMask;
           // Stronger upper-left raking bevel highlight vs lower-right cast shadow on the carved 3D star facets
           float starZone = smoothstep(3.27, 3.35, wy) * smoothstep(3.63, 3.55, wy) * smoothstep(0.49, 0.57, wz);
-          float rakingLit = clamp(cnCrown.y * 0.78 - cnCrown.x * 0.68 + cnCrown.z * 0.16, -0.74, 0.72) * (0.48 + starZone * 0.56);
-          float starUndercut = smoothstep(0.10, -0.58, cnCrown.y - cnCrown.x * 0.45) * starZone * 0.30;
-          float beadLipCatch = smoothstep(0.036, 0.0, abs(wy - 3.235)) * smoothstep(0.25, 0.75, cnCrown.y + 0.35) * 0.14;
-          float friezeShade = (1.07 - underCorniceShadow - regGroove - panelDiv - glyphRow - cordLash - blockSeam - starUndercut - edgeWear * 0.85)
-                            * (1.0 + rakingLit + beadLipCatch + grainA * 0.09);
-          stoneMod *= mix(1.0, clamp(friezeShade, 0.22, 1.42), clamp(bandMask + torusBand * 0.8, 0.0, 1.0));
+          float rakingLit = clamp(cnCrown.y * 0.82 - cnCrown.x * 0.72 + cnCrown.z * 0.16, -0.78, 0.78) * (0.50 + starZone * 0.64);
+          float starUndercut = smoothstep(0.12, -0.56, cnCrown.y - cnCrown.x * 0.48) * starZone * 0.36;
+          float beadLipCatch = (smoothstep(0.036, 0.0, abs(wy - 3.235)) * 0.19 + smoothstep(0.030, 0.0, abs(wy - 3.675)) * 0.16)
+                             * smoothstep(0.20, 0.75, cnCrown.y + 0.35);
+          float friezeShade = (1.07 - underCorniceShadow - regGroove - panelDiv - glyphRow - cordLash - blockSeam - starUndercut - edgeWear * 0.90)
+                            * (1.0 + rakingLit + beadLipCatch + blockTone + chiselDress + grainA * 0.10);
+          stoneMod *= mix(1.0, clamp(friezeShade, 0.20, 1.45), clamp(bandMask + torusBand * 0.8, 0.0, 1.0));
         } else if (wy >= 3.75) {
           // Overhanging Egyptian cavetto cornice & weathered crown brow (y = 3.75..4.35)
           float corniceMask = smoothstep(3.75, 3.82, wy) * smoothstep(4.35, 4.22, wy) * smoothstep(2.52, 2.34, abs(wx));
