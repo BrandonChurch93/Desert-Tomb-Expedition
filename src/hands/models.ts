@@ -611,15 +611,15 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
         float w2 = vnoise(pw * 2.25 + vec3(2.4, -1.7, 3.1));
         float w3 = vnoise(pw * 4.4 + vec3(-1.3, 2.8, -0.9));
         float fbm = w1 * 0.44 + w2 * 0.36 + w3 * 0.20;
-        // Soft feathery wisps with delicate translucent filaments (Q3 Trial 36: DS T1 backlit curling smoke)
-        float wisp = pow(smoothstep(0.32, 0.78, fbm), 1.65);
-        float fade = smoothstep(0.04, 0.22, vH) * pow(1.0 - smoothstep(0.32, 0.96, vH), 1.45);
-        float a = edge * wisp * fade * 0.28;
+        // Q3 Trial 50: delicate translucent warm-soot tendrils (replaces chalky cool-grey cloud above flame in DS T1)
+        float wisp = pow(smoothstep(0.35, 0.80, fbm), 1.72);
+        float fade = smoothstep(0.05, 0.24, vH) * pow(1.0 - smoothstep(0.28, 0.94, vH), 1.55);
+        float a = edge * wisp * fade * 0.22;
         if (a < 0.002) discard;
-        // Faint warm flame under-scatter near the flame tips fading to soft backlit warm-ash wisps above (DS T1)
-        float warmUnder = (1.0 - smoothstep(0.04, 0.48, vH)) * (0.55 + 0.45 * w2);
-        vec3 sootCol = mix(vec3(0.20, 0.19, 0.185), vec3(0.13, 0.135, 0.145), smoothstep(0.12, 0.85, vH));
-        vec3 col = mix(sootCol, vec3(0.42, 0.24, 0.11), warmUnder * 0.56);
+        // Linear-space warm amber flame uplight near the flame tips dissolving into dark warm-charcoal soot above
+        float warmUnder = (1.0 - smoothstep(0.04, 0.52, vH)) * (0.55 + 0.45 * w2);
+        vec3 sootCol = mix(vec3(0.065, 0.052, 0.042), vec3(0.028, 0.025, 0.024), smoothstep(0.12, 0.85, vH));
+        vec3 col = mix(sootCol, vec3(0.55, 0.22, 0.05), warmUnder * 0.68);
         gl_FragColor = vec4(col, a);
       }
     `,
