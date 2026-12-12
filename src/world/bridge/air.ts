@@ -69,28 +69,29 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       vec3 coolMist = vec3(0.46, 0.38, 0.28);
       col = mix(warmJamb, coolMist, clamp(farChamberMist * 1.15 * (1.0 - jambReturn * 0.55), 0.0, 0.68));
     } else {
-      // Overhead luminous desert-ivory crepuscular sunbeam shafts descending onto the sun-disc portal (matching S06)
-      float fanX = (vUv.x - 0.5) / (0.58 + 0.68 * (1.0 - vUv.y));
-      float fx = fanX * 1.56;
+      // Overhead luminous desert-ivory cathedral sunbeam cone with soft diverging crepuscular rays onto the sun-disc portal (S06)
+      float fanX = (vUv.x - 0.5) / (0.50 + 0.78 * (1.0 - vUv.y));
+      float fx = fanX * 1.38;
       float coneX = exp(-fx * fx);
-      float shaftCoord = fanX * 3.15 + (vUv.y - 0.5) * 0.16;
-      vec4 rv = (shaftCoord + vec4(0.96, 0.40, -0.06, -0.48)) * vec4(5.8, 5.4, 5.0, 5.6);
-      float r5 = (shaftCoord - 0.94) * 6.0;
-      float rays = 0.16
-        + dot(vec4(0.46, 0.68, 0.84, 0.62), exp(-rv * rv))
-        + 0.42 * exp(-r5 * r5);
+      float shaftCoord = fanX * 2.95 + (vUv.y - 0.5) * 0.14;
+      vec4 rv = (shaftCoord + vec4(0.92, 0.36, -0.10, -0.56)) * vec4(3.5, 3.2, 3.0, 3.4);
+      float r5 = (shaftCoord - 0.98) * 3.8;
+      // Soft continuous atmospheric core + delicate, non-stripy crepuscular ray ribbons
+      float rays = 0.38
+        + dot(vec4(0.28, 0.42, 0.48, 0.36), exp(-rv * rv))
+        + 0.24 * exp(-r5 * r5);
       // Fine sparkling sunlit dust motes suspended inside the upper sunbeam cone (zero extra geometry)
-      vec2 speckCell = floor(vec2(vWorldPos.x * 13.5, vWorldPos.y * 13.5 - uTimeS * 0.18 + vWorldPos.z * 3.7));
-      vec2 speckFrac = fract(vec2(vWorldPos.x * 13.5, vWorldPos.y * 13.5 - uTimeS * 0.18 + vWorldPos.z * 3.7)) - 0.5;
+      vec2 speckCell = floor(vec2(vWorldPos.x * 15.5, vWorldPos.y * 15.5 - uTimeS * 0.18 + vWorldPos.z * 3.7));
+      vec2 speckFrac = fract(vec2(vWorldPos.x * 15.5, vWorldPos.y * 15.5 - uTimeS * 0.18 + vWorldPos.z * 3.7)) - 0.5;
       float speckHash = fract(sin(dot(speckCell, vec2(127.1, 311.7)) + uSeed * 7.3) * 43758.5453);
-      float speckMask = smoothstep(0.92, 0.995, speckHash) * exp(-dot(speckFrac, speckFrac) * 42.0);
-      float topAperture = smoothstep(0.28, 0.92, vUv.y);
-      float vertGrad = 0.18 + 0.82 * smoothstep(0.10, 0.88, vUv.y);
+      float speckMask = smoothstep(0.90, 0.995, speckHash) * exp(-dot(speckFrac, speckFrac) * 46.0);
+      float topAperture = smoothstep(0.24, 0.90, vUv.y);
+      float vertGrad = 0.16 + 0.84 * smoothstep(0.08, 0.84, vUv.y);
       // Carve contrast around the shadowed doorway aperture (|x| < 0.62, y < -1.25) so the interior recession stays deep
       float doorHole = (1.0 - smoothstep(0.45, 0.72, abs(vWorldPos.x))) * (1.0 - smoothstep(-1.42, -1.10, vWorldPos.y));
-      finalShape = (coneX * rays * vertGrad * 1.62 + coneX * speckMask * topAperture * 2.4) * (1.0 - 0.66 * doorHole);
+      finalShape = (coneX * rays * vertGrad * 1.48 + coneX * speckMask * topAperture * 2.8) * (1.0 - 0.68 * doorHole);
       // Luminous warm desert-ivory daylight at the ceiling shaft warming to pale sunlit gold over the sun disc (S06)
-      col = mix(vec3(1.0, 0.72, 0.34), vec3(1.0, 0.92, 0.70), smoothstep(0.20, 0.92, vUv.y));
+      col = mix(vec3(1.0, 0.78, 0.42), vec3(1.0, 0.94, 0.76), smoothstep(0.18, 0.90, vUv.y));
     }
 
     float alpha = finalShape * maskBase * wisp * uIntensity * uOpacity;
