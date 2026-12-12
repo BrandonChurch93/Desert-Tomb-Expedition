@@ -195,9 +195,13 @@ export function createBurialMaterials(atlas: BurialTextureAtlas): BurialMaterial
 
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'burial_patinated_bronze',
-    color: 0xa67f4f,
-    roughness: 0.36,
-    metalness: 0.68,
+    map: atlas.goldWall.map,
+    bumpMap: atlas.goldWall.bumpMap,
+    bumpScale: 0.018,
+    roughnessMap: atlas.goldWall.roughnessMap,
+    color: 0xddb678,
+    roughness: 0.42,
+    metalness: 0.66,
   });
 
   const forgedIron = new THREE.MeshStandardMaterial({
