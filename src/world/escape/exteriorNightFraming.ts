@@ -1807,25 +1807,28 @@ varying float vMrCliffMask;`,
     const ripple = Math.sin(ripplePhase) * 0.012;
     // Slight sand banking near right & left canyon-mouth cliff feet
     const footBank = Math.pow(Math.max(0, (Math.abs(lx) - 2.3) / 2.5), 1.6) * 0.09 * smoothstep01(8.0, 13.5, lz) * (1 - smoothstep01(14.5, 20.5, lz));
-    const wy = -1.235 * (1 - edgeMask) + (-1.138 + swell + ripple + footBank) * edgeMask;
+    const wy = -1.235 * (1 - edgeMask) + (-1.132 + swell + ripple + footBank) * edgeMask;
     spPos.setY(i, wy);
-    // Gently diagonal, wind-curved world-scaled UVs so ripples sweep naturally across the canyon exit
+    // Match s13bApronGeo's world-space ripple frequency (1/38 U, 1/22 V) with gentle
+    // wind curvature so ripples stay crisp and continuous across the canyon exit
     spUv.setXY(
       i,
-      lx * 0.058 + Math.sin(lz * 0.28) * 0.036,
-      lz * 0.076 + lx * 0.024 + Math.sin(lx * 0.55 + lz * 0.20) * 0.042,
+      lx * 0.028 + Math.sin(lz * 0.24) * 0.018,
+      lz * 0.046 + lx * 0.010 + Math.sin(lx * 0.45 + lz * 0.18) * 0.020,
     );
 
-    // Moonlit ripple crest/trough shading that warms and lifts smoothly toward the camp sand
-    // so there is no dark blue-grey boundary step at the canyon threshold
+    // Subtle moonlit ripple crest/trough modulation that blends smoothly to neutral
+    // [1, 1, 1] at the perimeter (edgeMask -> 0) so no bright bluish island seam appears
     const crestT = Math.cos(ripplePhase) * 0.5 + 0.5;
-    const cliffShade = 1.0 - 0.30 * smoothstep01(2.3, 4.5, Math.abs(lx));
+    const cliffShade = 1.0 - 0.24 * smoothstep01(2.3, 4.5, Math.abs(lx));
     const campBlend = smoothstep01(12.5, 21.5, lz);
-    const outerLift = 1.0 + 0.22 * campBlend + 0.14 * (1 - edgeMask);
-    const shade = cliffShade * outerLift;
-    s13bSpillColors[i * 3] = Math.min(1.22, (0.76 + 0.32 * crestT + 0.10 * campBlend) * shade);
-    s13bSpillColors[i * 3 + 1] = Math.min(1.22, (0.80 + 0.31 * crestT + 0.07 * campBlend) * shade);
-    s13bSpillColors[i * 3 + 2] = Math.min(1.24, (0.86 + 0.30 * crestT) * shade);
+    const shade = cliffShade * (0.96 + 0.10 * campBlend);
+    const sr = Math.min(1.12, (0.86 + 0.20 * crestT + 0.06 * campBlend) * shade);
+    const sg = Math.min(1.12, (0.87 + 0.20 * crestT + 0.04 * campBlend) * shade);
+    const sb = Math.min(1.14, (0.90 + 0.20 * crestT) * shade);
+    s13bSpillColors[i * 3] = 1.0 + (sr - 1.0) * edgeMask;
+    s13bSpillColors[i * 3 + 1] = 1.0 + (sg - 1.0) * edgeMask;
+    s13bSpillColors[i * 3 + 2] = 1.0 + (sb - 1.0) * edgeMask;
   }
   s13bSpillGeo.rotateY(s13bYaw);
   s13bSpillGeo.translate(1.147, 0.0, 23.638);
