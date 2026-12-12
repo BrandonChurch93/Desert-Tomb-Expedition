@@ -209,18 +209,14 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
         const nz = norm ? norm.getZ(i) : 0.3;
         const role = boneRole[i];
         if (role === 3) {
-          // Heavy dark cast-iron counterweight drum with a hairline warm bronze firelight graze along its collar rims & room-facing bevel
-          const cwY = Math.max(0, Math.min(1, (pos.getY(i) - cwMinY) / cwSpanY));
-          const topCollar = Math.max(0, 1 - Math.abs(cwY - 0.86) / 0.13);
-          const lowCollar = Math.max(0, 1 - Math.abs(cwY - 0.19) / 0.11);
-          const capRim = Math.max(0, (cwY - 0.90) / 0.10);
-          const collarMask = Math.min(1, Math.max(topCollar, lowCollar, capRim));
-          const cwFacing = Math.max(0, Math.min(1, Math.max(0, nx) * 0.65 + Math.max(0, ny) * 0.55 + Math.abs(nz) * 0.35));
-          const bodyRim = 0.10 + 0.90 * cwFacing * cwFacing;
-          const fireGraze = collarMask * Math.pow(cwFacing, 1.45);
-          colors[i * 3] = 0.05 + bodyRim * 0.15 + fireGraze * 1.65;
-          colors[i * 3 + 1] = 0.055 + bodyRim * 0.15 + fireGraze * 1.08;
-          colors[i * 3 + 2] = 0.065 + bodyRim * 0.17 + fireGraze * 0.44;
+          // Heavy dark cast-iron counterweight drum with a hairline warm bronze firelight graze strictly along its collar/cap bevel rims (not flooding the cylinder body)
+          const bevelLip = Math.max(0, Math.min(1, (Math.abs(ny) - 0.22) / 0.52));
+          const roomEdge = Math.max(0, Math.min(1, Math.max(0, nx) * 0.70 + Math.max(0, ny) * 0.55 + Math.abs(nz) * 0.28));
+          const bodyRim = 0.08 + 0.32 * roomEdge * roomEdge;
+          const fireGraze = bevelLip * Math.pow(roomEdge, 1.85);
+          colors[i * 3] = 0.05 + bodyRim * 0.14 + fireGraze * 0.82;
+          colors[i * 3 + 1] = 0.055 + bodyRim * 0.14 + fireGraze * 0.58;
+          colors[i * 3 + 2] = 0.062 + bodyRim * 0.15 + fireGraze * 0.26;
         } else if (role === 0) {
           // Subtle warm grazing rim-catch along the forged-iron chain links
           const linkFacing = Math.max(0, Math.min(1, Math.max(0, nx) * 0.65 + Math.max(0, ny) * 0.55 + Math.abs(nz) * 0.45));
