@@ -388,37 +388,35 @@ export function createClayJarTextures(
       smoothstep(0.06, 0.18, v) *
       (1 - smoothstep(0.80, 0.93, v));
 
-    // Pale calcareous desert dust & mineral salt settling organically on upper shoulders and lower feet (no hard horizontal band)
-    const vDust = v + (mottle - 0.5) * 0.24 + (kilnPatch - 0.5) * 0.14;
-    const shoulderDust = smoothstep(0.52, 0.92, vDust);
+    // Pale calcareous desert dust & mineral salt settling smoothly on upper shoulders and lower feet
+    const vDust = v + (mottle - 0.5) * 0.14 + (kilnPatch - 0.5) * 0.08;
+    const shoulderDust = smoothstep(0.44, 0.88, vDust);
     const footDust = 1 - smoothstep(0.02, 0.36, vDust);
     const dustMask = clamp01(
-      (fineGrit - 0.38) * 1.45 +
-        Math.max(0, -wheelWave) * 0.36 +
-        shoulderDust * 0.62 +
-        footDust * 0.56,
+      (fineGrit - 0.5) * 0.22 +
+        Math.max(0, -wheelWave) * 0.24 +
+        shoulderDust * 0.78 +
+        footDust * 0.48,
     );
     const footGrime = 1 - smoothstep(0.0, isR7 ? 0.08 : 0.10, v + (mottle - 0.5) * 0.05);
-    const temperSpeck = temper > 0.84 ? 18 : temper < 0.14 ? -18 : 0;
+    const temperSpeck = temper > 0.86 ? 6 : temper < 0.14 ? -6 : 0;
 
-    // Kiln-fired clay micro-pitting & weathered spall pockets (SR2 05 terracotta surface grit)
+    // Subtle kiln-fired clay micro-pores & fine weathered surface variation (natural earthenware, no blotches)
     const pitRawA = tiledNoise2D(seed, hClay ^ 0x4f3b, u, v, 56);
     const pitRawB = tiledNoise2D(seed, hClay ^ 0x8d27, u * 1.3 + 0.19, v * 1.3 + 0.43, 88);
     const microPit =
       isR7
-        ? clamp01(smoothstep(0.84, 0.96, pitRawA) * 0.85 + smoothstep(0.86, 0.97, pitRawB) * 0.65)
+        ? clamp01(smoothstep(0.86, 0.97, pitRawA) * 0.65 + smoothstep(0.88, 0.98, pitRawB) * 0.45)
         : 0;
-    const spallField = isR7 ? fbmTiled(seed, hClay ^ 0x5e13, u, v, 12) : 0;
-    const spallPocket = isR7 ? smoothstep(0.68, 0.80, spallField) * (1 - dustMask * 0.4) : 0;
-    // Surviving burnished terracotta slip / weathered mineral glaze patches
+    const spallField = isR7 ? fbmTiled(seed, hClay ^ 0x5e13, u, v, 8) : 0;
+    const spallPocket = isR7 ? smoothstep(0.66, 0.84, spallField) * (1 - dustMask * 0.5) : 0;
+    // Soft kiln-blush terracotta variation
     const glazePatch = isR7
-      ? smoothstep(0.38, 0.70, kilnPatch * 0.56 + mottle * 0.44) *
-        smoothstep(0.14, 0.42, v) *
-        (1 - smoothstep(0.84, 0.95, v)) *
-        (1 - dustMask * 0.68) *
-        (1 - crack) *
-        (1 - spallPocket * 0.85) *
-        (1 - microPit * 0.9)
+      ? smoothstep(0.35, 0.75, kilnPatch * 0.56 + mottle * 0.44) *
+        smoothstep(0.14, 0.44, v) *
+        (1 - smoothstep(0.80, 0.94, v)) *
+        (1 - dustMask * 0.65) *
+        (1 - crack * 0.6)
       : 0;
 
     let r: number;
@@ -426,28 +424,28 @@ export function createClayJarTextures(
     let b: number;
 
     if (treatment === 'hand_turned_ovoid' || treatment === 'hand_turned_ovoid_r7') {
-      // Authentic chalky dusty desert buff & weathered matte terracotta (matching S05, never pumpkin orange)
-      const clayTone = 0.5 + (mottle - 0.5) * 0.55 + (kilnPatch - 0.5) * 0.45;
-      r = 134 + clayTone * 26 + wheelBand * 24 + (fineGrit - 0.5) * 20 + temperSpeck;
-      g = 126 + clayTone * 24 + wheelBand * 22 + (fineGrit - 0.5) * 18 + temperSpeck * 0.92;
-      b = 118 + clayTone * 22 + wheelBand * 20 + (fineGrit - 0.5) * 16 + temperSpeck * 0.84;
+      // Smooth weathered matte terracotta & chalky desert buff (even kiln tone, tactile wheel rings, natural dust gradient)
+      const clayTone = 0.5 + (mottle - 0.5) * 0.28 + (kilnPatch - 0.5) * 0.24;
+      r = 142 + clayTone * 20 + wheelBand * 28 + (fineGrit - 0.5) * 11 + temperSpeck;
+      g = 130 + clayTone * 18 + wheelBand * 25 + (fineGrit - 0.5) * 10 + temperSpeck * 0.92;
+      b = 116 + clayTone * 16 + wheelBand * 22 + (fineGrit - 0.5) * 9 + temperSpeck * 0.84;
 
       if (isR7) {
-        // Warm burnt-ochre/terracotta mineral glaze variation + darker exposed spall clay
-        r = lerp(r, r * 1.14 + 14, glazePatch * 0.72);
-        g = lerp(g, g * 1.03 + 3, glazePatch * 0.72);
-        b = lerp(b, b * 0.88 - 5, glazePatch * 0.72);
-        const spallDark = 1 - spallPocket * 0.28;
+        // Gentle warm kiln-blush terracotta variation + very soft surface wear
+        r = lerp(r, r * 1.09 + 8, glazePatch * 0.36);
+        g = lerp(g, g * 1.02 + 2, glazePatch * 0.36);
+        b = lerp(b, b * 0.94 - 2, glazePatch * 0.36);
+        const spallDark = 1 - spallPocket * 0.07;
         r *= spallDark;
-        g *= spallDark * 0.96;
-        b *= spallDark * 0.92;
+        g *= spallDark * 0.98;
+        b *= spallDark * 0.96;
       }
 
-      // Pale chalky limestone dust settling softly on shoulders, lower feet, and throwing grooves
-      const dustBlend = dustMask * (isR7 ? 0.56 : 0.50);
-      r = lerp(r, 186, dustBlend);
-      g = lerp(g, 180, dustBlend);
-      b = lerp(b, 168, dustBlend);
+      // Smooth calcareous limestone dust settling on upper shoulders, lower feet, and wheel grooves
+      const dustBlend = dustMask * (isR7 ? 0.58 : 0.50);
+      r = lerp(r, 196, dustBlend);
+      g = lerp(g, 188, dustBlend);
+      b = lerp(b, 172, dustBlend);
     } else {
       // Calcareous pale lime-slip wash weathered away in patches over raw weathered terracotta
       const slipMask = smoothstep(
@@ -466,10 +464,10 @@ export function createClayJarTextures(
       b = lerp(rawB, slipB, slipMask);
     }
 
-    // Subtle tight foot contact shadow, micro-pits & crisp recessed hairline cracks (no dark horizontal lower band)
-    const grimeFactor = 1 - footGrime * (isR7 ? 0.24 : 0.28);
-    const crackFactor = 1 - crack * 0.80;
-    const pitFactor = 1 - microPit * 0.42;
+    // Subtle tight foot contact shadow, fine clay pores & restrained hairline crazing
+    const grimeFactor = 1 - footGrime * (isR7 ? 0.22 : 0.26);
+    const crackFactor = 1 - crack * 0.36;
+    const pitFactor = 1 - microPit * 0.12;
     r = r * grimeFactor * crackFactor * pitFactor;
     g = g * grimeFactor * crackFactor * pitFactor;
     b = b * grimeFactor * crackFactor * pitFactor;
@@ -835,7 +833,7 @@ function buildSingleClayJar(
       // Settled limestone silt brightening shoulders & lower feet smoothly into the clay belly
       const vDust =
         treatment === 'hand_turned_ovoid_r7'
-          ? clamp01(smoothstep(0.56, 0.90, vWarp) * 0.26 + (1 - smoothstep(0.04, 0.34, vWarp)) * 0.22)
+          ? clamp01(smoothstep(0.46, 0.88, vWarp) * 0.30 + (1 - smoothstep(0.04, 0.32, vWarp)) * 0.18)
           : 0;
       const baseR = lerp(profile.tintRgb[0], profile.blushRgb[0], blushAmt);
       const baseG = lerp(profile.tintRgb[1], profile.blushRgb[1], blushAmt);
