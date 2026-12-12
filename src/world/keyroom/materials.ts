@@ -10,9 +10,9 @@ import type { KeyroomTextureAtlas } from './textures';
 export interface KeyroomMaterials {
   readonly sandstoneFloor: THREE.MeshStandardMaterial;
   readonly sandstoneWall: THREE.MeshStandardMaterial;
-  readonly sandstoneSlab: THREE.MeshStandardMaterial;
-  readonly sandstonePedestal: THREE.MeshStandardMaterial;
-  readonly recessStone: THREE.MeshStandardMaterial;
+  readonly sandstoneSlab: THREE.MeshLambertMaterial;
+  readonly sandstonePedestal: THREE.MeshLambertMaterial;
+  readonly recessStone: THREE.MeshLambertMaterial;
   readonly fixedCeiling: THREE.MeshStandardMaterial;
   readonly ceilingCavity: THREE.MeshLambertMaterial;
   readonly dropDoor: THREE.MeshStandardMaterial;
@@ -21,7 +21,7 @@ export interface KeyroomMaterials {
   readonly keyBronze: THREE.MeshStandardMaterial;
   readonly forgedIron: THREE.MeshStandardMaterial;
   readonly blackGrease: THREE.MeshStandardMaterial;
-  readonly torchWood: THREE.MeshStandardMaterial;
+  readonly torchWood: THREE.MeshLambertMaterial;
   readonly rubbleAndSand: THREE.MeshLambertMaterial;
   readonly sandMound: THREE.MeshLambertMaterial;
   readonly cobweb: THREE.MeshLambertMaterial;
@@ -57,36 +57,30 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     metalness: 0.02,
   });
 
-  const sandstoneSlab = new THREE.MeshStandardMaterial({
+  const sandstoneSlab = new THREE.MeshLambertMaterial({
     name: 'keyroom_sandstone_slab',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(1.75, 1.75),
-    color: 0xc6c1b8,
-    roughness: 0.97,
-    metalness: 0.0,
+    normalScale: new THREE.Vector2(1.85, 1.85),
+    color: 0xd0cabf,
     vertexColors: true,
   });
 
-  const sandstonePedestal = new THREE.MeshStandardMaterial({
+  const sandstonePedestal = new THREE.MeshLambertMaterial({
     name: 'keyroom_sandstone_pedestal',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(1.55, 1.55),
-    color: 0xc8b498,
-    roughness: 0.96,
-    metalness: 0.0,
+    normalScale: new THREE.Vector2(1.65, 1.65),
+    color: 0xd2bea2,
     vertexColors: true,
   });
 
-  const recessStone = new THREE.MeshStandardMaterial({
+  const recessStone = new THREE.MeshLambertMaterial({
     name: 'keyroom_recess_stone',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(1.35, 1.35),
-    color: 0xb5b0a6,
-    roughness: 0.97,
-    metalness: 0.0,
+    normalScale: new THREE.Vector2(1.45, 1.45),
+    color: 0xc0bab0,
     vertexColors: true,
   });
 
@@ -182,14 +176,11 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     envMapIntensity: 2.8,
   });
 
-  const torchWood = new THREE.MeshStandardMaterial({
+  const torchWood = new THREE.MeshLambertMaterial({
     name: 'keyroom_torch_wood',
     map: atlas.torchWood.map,
-    roughnessMap: atlas.torchWood.roughnessMap,
     bumpMap: atlas.torchWood.bumpMap,
     bumpScale: 0.035,
-    roughness: 0.88,
-    metalness: 0.02,
   });
 
   const rubbleAndSand = new THREE.MeshLambertMaterial({
