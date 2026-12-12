@@ -428,6 +428,22 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         colors[i * 3 + 1] = base * 0.94;
         colors[i * 3 + 2] = base * 0.80;
         touched = true;
+      } else if (y < -3.47) {
+        // Hall sandstone floor pavers (y in [-3.485, -3.476], cleanly below column plinths):
+        // cool the overly orange-amber cast toward S04's weathered dusty sandy limestone and bake
+        // tight contact shading along the oil-trough plinth edges (|x| ~ 2.15..2.95)
+        const ax = Math.abs(x);
+        const troughEdge = Math.max(0, Math.min(1, (ax - 1.72) / 0.56));
+        const contactShade = 1.0 - 0.24 * troughEdge * troughEdge;
+        // Subtle sunlit warm lift near the foreground right oculus spill pool (x ~ 1.1, z ~ -32)
+        const dxPool = (x - 1.15) / 1.15;
+        const dzPool = (z + 32.0) / 1.45;
+        const sunSpill = 0.14 * Math.exp(-(dxPool * dxPool + dzPool * dzPool));
+        const floorShade = contactShade + sunSpill;
+        colors[i * 3] = Math.min(1, floorShade * 0.80);
+        colors[i * 3 + 1] = Math.min(1, floorShade * 0.85);
+        colors[i * 3 + 2] = Math.min(1, floorShade * 0.96);
+        touched = true;
       } else {
         colors[i * 3] = 1;
         colors[i * 3 + 1] = 1;
