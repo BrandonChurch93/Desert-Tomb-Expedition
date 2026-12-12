@@ -1477,21 +1477,21 @@ varying float vMrCliffMask;`,
   if (mistTex) textures.push(mistTex);
 
   const mistMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
+    color: 0xdce2ea,
     ...(mistTex ? { map: mistTex } : { color: 0xc2c8d0 }),
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.26,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
   materials.push(mistMat);
 
-  // Three soft, non-stacking dusty collapse mist billows wrapping colossi bases,
-  // mound toe, and the mid-court sand transition (SR4 13a; merged into 1 draw call).
+  // Three soft, non-stacking dusty collapse mist billows wrapping both colossi bases
+  // and the mid-court sand transition cleanly clear of foreground rubble (SR4 13a; 1 draw call).
   const s13aMistPositions: Array<[number, number, number, number, number, number]> = [
-    [-1.55, -0.16, 4.4, 1.18, 0.85, 0.08],
-    [1.35, -0.36, 6.8, 1.22, 0.74, -0.06],
-    [-0.10, -0.62, 9.5, 1.46, 0.58, 0.03],
+    [-1.65, -0.16, 4.3, 1.16, 0.84, 0.08],
+    [1.65, -0.18, 4.7, 1.14, 0.82, -0.08],
+    [-0.15, -0.68, 8.6, 1.38, 0.48, 0.03],
   ];
   const s13aMistParts: THREE.BufferGeometry[] = [];
   for (const [x, y, z, sx, sy, rotY] of s13aMistPositions) {
