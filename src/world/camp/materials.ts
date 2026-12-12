@@ -562,6 +562,7 @@ varying vec3 vTentInner;`,
     color: 0x8f7556,
     roughness: 0.86,
     metalness: 0.02,
+    vertexColors: true,
   });
 
   const ropeGuyLine = new THREE.MeshStandardMaterial({

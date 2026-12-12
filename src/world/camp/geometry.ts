@@ -1744,17 +1744,33 @@ export function buildExpeditionTentGeometry(
 
   // Expedition shovel leaning against the sunlit front-right tent wall between front and mid guy-lines (camp.shovel, ~0.95 m long)
   const shovelLocal = makeTransform(halfW + 0.10, -halfH + 0.44, halfD - 0.82, 0.06, Math.PI * 0.46, 0.26);
+  // Warm sun-bleached desert ash-wood shaft with hand-oiled mid-grip wear
+  const paintShovelAsh = (geo: THREE.BufferGeometry, isShaft: boolean): THREE.BufferGeometry => {
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const cols = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const py = pos.getY(i);
+      const gripWear = isShaft ? Math.exp(-Math.pow((py - 0.04) / 0.14, 2)) * 0.14 : 0.06;
+      const sunLift = isShaft ? smoothstep(-0.33, 0.30, py) * 0.14 : 0.12;
+      const v = 1.56 + sunLift - gripWear;
+      cols[i * 3] = v * 1.14;
+      cols[i * 3 + 1] = v * 1.05;
+      cols[i * 3 + 2] = v * 0.88;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    return geo;
+  };
   woodParts.push({
-    geometry: new THREE.CylinderGeometry(0.016, 0.020, 0.66, 6),
+    geometry: paintShovelAsh(new THREE.CylinderGeometry(0.016, 0.020, 0.66, 6), true),
     matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.08, 0))),
   });
   // Smooth curved D-grip handle at top of shovel shaft (wooden crossbar + curved yoke + neck ferrule)
   woodParts.push({
-    geometry: new THREE.CylinderGeometry(0.012, 0.012, 0.108, 6),
+    geometry: paintShovelAsh(new THREE.CylinderGeometry(0.012, 0.012, 0.108, 6), false),
     matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.495, 0, 0, 0, Math.PI / 2))),
   });
   woodParts.push({
-    geometry: new THREE.TorusGeometry(0.052, 0.011, 5, 10, Math.PI),
+    geometry: paintShovelAsh(new THREE.TorusGeometry(0.052, 0.011, 5, 10, Math.PI), false),
     matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.488, 0, 0, 0, Math.PI))),
   });
   ironParts.push({
@@ -1798,36 +1814,36 @@ export function buildExpeditionTentGeometry(
     const spineZ = spineMask * 0.015;
     bp.setXYZ(i, sx, sy, bp.getZ(i) + scoopZ + spineZ);
 
-    // Sunlit weathered forged-iron expedition spade with caked desert-ochre digging dust, dark socket patina & scoured bevel
-    const lowerBand = smoothstep(0.11, -0.08, by);
+    // Sunlit brushed expedition steel spade matching approved reference: bright scoured steel body, dark socket weld, light desert dust near tip
+    const lowerBand = smoothstep(0.06, -0.11, by);
     const streakWave = Math.sin(bx * 54.0 + by * 11.0) * 0.6 + Math.cos(bx * 27.0 - by * 16.0) * 0.4;
-    const clayMask = Math.min(1, lowerBand * (0.42 + smoothstep(-0.35, 0.55, streakWave) * 0.46));
-    const mudMask = Math.min(1, smoothstep(0.08, -0.03, by) * smoothstep(0.18, -0.58, streakWave) * 0.45);
-    const edgeWear = smoothstep(-0.115, -0.152, by);
-    // Socket collar AO & oxidized rust-umber patina near top center + crisp forged spine catchlight
+    const clayMask = Math.min(0.65, lowerBand * (0.28 + smoothstep(-0.35, 0.55, streakWave) * 0.32));
+    const mudMask = Math.min(0.28, smoothstep(0.08, -0.02, by) * smoothstep(0.25, -0.55, streakWave) * 0.28);
+    const edgeWear = smoothstep(-0.095, -0.150, by);
+    // Socket collar AO & oxidized forged iron near top center + bright forged spine & bevel catchlight
     const collarMask = Math.exp(-absX * absX * 5.2) * smoothstep(0.04, 0.15, by);
-    const collarAo = 1.0 - collarMask * 0.34;
-    const spineLift = 1.0 + spineMask * 0.24;
-    const baseR = 1.32;
-    const baseG = 1.24;
-    const baseB = 1.12;
-    const clayR = 2.04;
-    const clayG = 1.56;
-    const clayB = 0.96;
-    const mudR = 0.82;
-    const mudG = 0.66;
-    const mudB = 0.48;
-    const wearR = 1.98;
-    const wearG = 1.88;
-    const wearB = 1.72;
+    const collarAo = 1.0 - collarMask * 0.42;
+    const spineLift = 1.0 + spineMask * 0.22;
+    const baseR = 2.38;
+    const baseG = 2.40;
+    const baseB = 2.44;
+    const clayR = 2.42;
+    const clayG = 2.10;
+    const clayB = 1.62;
+    const mudR = 1.28;
+    const mudG = 1.14;
+    const mudB = 0.96;
+    const wearR = 2.95;
+    const wearG = 2.98;
+    const wearB = 3.04;
     let cr = baseR * (1 - mudMask) + mudR * mudMask;
     let cg = baseG * (1 - mudMask) + mudG * mudMask;
     let cb = baseB * (1 - mudMask) + mudB * mudMask;
     cr = cr * (1 - clayMask) + clayR * clayMask;
     cg = cg * (1 - clayMask) + clayG * clayMask;
     cb = cb * (1 - clayMask) + clayB * clayMask;
-    cr = (cr * (1 - edgeWear) + wearR * edgeWear) * collarAo * spineLift + collarMask * 0.12;
-    cg = (cg * (1 - edgeWear) + wearG * edgeWear) * collarAo * spineLift + collarMask * 0.04;
+    cr = (cr * (1 - edgeWear) + wearR * edgeWear) * collarAo * spineLift;
+    cg = (cg * (1 - edgeWear) + wearG * edgeWear) * collarAo * spineLift;
     cb = (cb * (1 - edgeWear) + wearB * edgeWear) * collarAo * spineLift;
     bColors[i * 3] = cr;
     bColors[i * 3 + 1] = cg;
