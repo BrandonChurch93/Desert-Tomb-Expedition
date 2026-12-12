@@ -2952,14 +2952,16 @@ export function buildMapTableAndPropsGeometry(
         const cz = op.getZ(i) / (sc.r * 1.04);
         const cx = op.getX(i) / (sc.r * 1.04);
         const endNorm = Math.abs(op.getY(i)) / (sc.len * 0.5);
-        const endWear = smoothstep(0.62, 1.0, endNorm) * 0.18;
-        const underAO = (1.0 - smoothstep(0.18, 1.0, cz) * 0.50) * (1.0 - endWear) * 0.96;
-        const crownWarm = smoothstep(0.35, -0.85, cz) * (isRight ? 0.10 : 0.22);
-        const lampSide = isRight ? Math.max(0, -cx) * smoothstep(0.35, -0.35, cz) * 0.30 : 0;
+        const endWear = smoothstep(0.60, 1.0, endNorm) * 0.24;
+        // Cinched leather-strap contact shadow groove around the middle of the left expedition scroll
+        const strapShadow = !isRight ? Math.exp(-Math.pow((op.getY(i) + 0.015) / 0.032, 2)) * 0.36 : 0;
+        const underAO = (1.0 - smoothstep(0.14, 1.0, cz) * 0.58) * (1.0 - endWear) * (1.0 - strapShadow) * 0.96;
+        const crownWarm = smoothstep(0.35, -0.85, cz) * (isRight ? 0.14 : 0.26);
+        const lampSide = isRight ? Math.max(0, -cx) * smoothstep(0.35, -0.35, cz) * 0.34 : 0;
         const warmLift = crownWarm + lampSide;
-        oCols[i * 3] = Math.min(1.26, underAO * (1.04 + warmLift * 1.05));
-        oCols[i * 3 + 1] = Math.min(1.14, underAO * (0.99 + warmLift * 0.58));
-        oCols[i * 3 + 2] = Math.min(0.96, underAO * (0.89 - warmLift * 0.22));
+        oCols[i * 3] = Math.min(1.30, underAO * (1.05 + warmLift * 1.06));
+        oCols[i * 3 + 1] = Math.min(1.18, underAO * (0.99 + warmLift * 0.58));
+        oCols[i * 3 + 2] = Math.min(0.98, underAO * (0.88 - warmLift * 0.22));
       }
       outerGeo.setAttribute('color', new THREE.BufferAttribute(oCols, 3));
     }
@@ -3014,10 +3016,10 @@ export function buildMapTableAndPropsGeometry(
       const endY = endSign * (sc.len * 0.5 - 0.002);
       const endRotX = endSign > 0 ? -Math.PI / 2 : Math.PI / 2;
       const ringSpecs: readonly (readonly [number, number, number, number])[] = [
-        // [innerR, outerR, yInset, shade]
-        [sc.r * 0.80, sc.r * 1.02, 0.0, 1.06],
-        [sc.r * 0.56, sc.r * 0.75, -0.004 * endSign, 0.82],
-        [sc.r * 0.36, sc.r * 0.52, -0.009 * endSign, 0.54],
+        // [innerR, outerR, yInset, shade] — high-contrast concentric paper spiral ends
+        [sc.r * 0.80, sc.r * 1.02, 0.0, 1.14],
+        [sc.r * 0.56, sc.r * 0.75, -0.004 * endSign, 0.72],
+        [sc.r * 0.36, sc.r * 0.52, -0.009 * endSign, 0.38],
       ];
       for (const [rIn, rOut, yOff, sh] of ringSpecs) {
         const ringGeo = new THREE.RingGeometry(rIn, rOut, Math.max(10, segs));
@@ -3040,12 +3042,16 @@ export function buildMapTableAndPropsGeometry(
         });
       }
     }
-    // Weathered dark-leather tie strap cinching the left expedition scroll (merged into journalLeather, 0 extra draw calls)
+    // Weathered dark-leather tie strap + tiny brass buckle clasp cinching the left expedition scroll (0 extra draw calls)
     if (!isRight) {
       const strapGeo = new THREE.CylinderGeometry(sc.r * 1.075, sc.r * 1.075, 0.026, Math.max(10, segs));
       leatherParts.push({
         geometry: strapGeo,
         matrix: new THREE.Matrix4().multiplyMatrices(scrollMat, makeTransform(0, -0.015, 0)),
+      });
+      brassParts.push({
+        geometry: new THREE.BoxGeometry(0.020, 0.030, 0.008),
+        matrix: new THREE.Matrix4().multiplyMatrices(scrollMat, makeTransform(0.010, -0.015, -sc.r * 1.09)),
       });
     }
   }
