@@ -275,10 +275,10 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
   tongues.forEach((t, i) => (seeds[i] = t.seed));
   geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 1));
 
-  // CHOSEN: two layers, after the gallery's torch fire: a rich amber-orange body and a tight incandescent heart
+  // CHOSEN: two layers, after the gallery's torch fire: a rich amber-gold body and a bright incandescent white-gold heart (S10)
   const layers = [
-    { name: 'burial_chamber_flame_body', scale: 0.96, heightScale: 1.0, base: 0xffa62e, mid: 0xee540a, tip: 0xb01e04, opacity: 0.72, intensity: 1.78, wobble: 0.34 },
-    { name: 'burial_chamber_flame_heart', scale: 0.42, heightScale: 0.56, base: 0xfff5cc, mid: 0xffb22e, tip: 0xe64408, opacity: 0.78, intensity: 1.68, wobble: 0.2 },
+    { name: 'burial_chamber_flame_body', scale: 0.96, heightScale: 1.0, base: 0xffc852, mid: 0xf4600e, tip: 0xb82204, opacity: 0.72, intensity: 2.15, wobble: 0.34 },
+    { name: 'burial_chamber_flame_heart', scale: 0.42, heightScale: 0.56, base: 0xfffef0, mid: 0xffd65c, tip: 0xee520a, opacity: 0.78, intensity: 2.45, wobble: 0.2 },
   ];
   const materials: THREE.ShaderMaterial[] = [];
   const m4 = new THREE.Matrix4();
