@@ -168,10 +168,10 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
           {
             // Shift warm orange-peach baked linen into dusty aged parchment-khaki funerary bandages (S11)
             float luma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-            vec3 muted = mix(diffuseColor.rgb, vec3(luma), 0.68);
+            vec3 muted = mix(diffuseColor.rgb, vec3(luma), 0.74);
             // Deepen fold crease shadows so crumpled pillow & bandage folds read crisply under firelight
             float crease = smoothstep(0.08, 0.54, luma);
-            vec3 khaki = muted * vec3(0.66, 0.65, 0.59) * mix(0.46, 1.06, crease);
+            vec3 khaki = muted * vec3(0.75, 0.71, 0.59) * mix(0.30, 1.15, crease);
             #ifdef USE_MAP
               // Lean zero-trig over-under plain-weave warp & weft linen threads + irregular hand-loomed slubs (S11)
               vec2 wUv = vMapUv * vec2(480.0, 440.0);
@@ -180,7 +180,7 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
               float thread = mix(tf.x, tf.y, mod(cell.x + cell.y, 2.0)) * 0.62 + min(tf.x, tf.y) * 0.38;
               float slub = 0.5 * (abs(fract(vMapUv.x * 155.0 + vMapUv.y * 7.0) * 2.0 - 1.0)
                                 + abs(fract(vMapUv.y * 185.0 - vMapUv.x * 9.0) * 2.0 - 1.0));
-              khaki *= (0.83 + 0.30 * thread) * (0.91 + 0.14 * slub);
+              khaki *= (0.76 + 0.38 * thread) * (0.89 + 0.18 * slub);
             #endif
             diffuseColor.rgb = max(khaki, vec3(0.0));
           }`,
