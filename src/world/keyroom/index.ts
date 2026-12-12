@@ -103,16 +103,17 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     const isRightKeyTorch = spec.id === 'torch_right_wall';
     const light = new THREE.PointLight(
       isRightKeyTorch ? 0xffa648 : 0xffc272,
-      KEYROOM_TORCH_LIGHT.baseIntensity * (isRightKeyTorch ? 1.55 : 0.92),
-      KEYROOM_TORCH_LIGHT.distance * (isRightKeyTorch ? 1.20 : 0.78),
-      2.0,
+      KEYROOM_TORCH_LIGHT.baseIntensity * (isRightKeyTorch ? 0.94 : 0.92),
+      KEYROOM_TORCH_LIGHT.distance * (isRightKeyTorch ? 1.15 : 0.78),
+      isRightKeyTorch ? 1.45 : 2.0,
     );
     light.name = `${spec.id}_light`;
-    // Offset light 0.24 m out from the wall normal so it warms the room without blowing out a yellow wall smear behind the flame
+    // Offset right-wall key light 0.46 m off the wall normal with gentler 1.45 decay so the limestone block behind the flame keeps its chiseled grain without clipping while preserving warm room-center illumination
+    const wallOffset = isRightKeyTorch ? 0.46 : 0.24;
     light.position.set(
-      spec.flamePos[0] + spec.wallNormal[0] * 0.24,
+      spec.flamePos[0] + spec.wallNormal[0] * wallOffset,
       spec.flamePos[1] + 0.06,
-      spec.flamePos[2] + spec.wallNormal[2] * 0.24,
+      spec.flamePos[2] + spec.wallNormal[2] * wallOffset,
     );
     light.userData = {
       isStandIn: true,
@@ -362,7 +363,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const n1 = smoothNoise(seed, FLICKER_STREAM, i * 2, t * KEYROOM_TORCH_LIGHT.primaryFlickerHz);
       const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * KEYROOM_TORCH_LIGHT.secondaryFlickerHz);
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * KEYROOM_TORCH_LIGHT.flickerAmplitude;
-      const torchBoost = spec.id === 'torch_right_wall' ? 1.55 : 0.92;
+      const torchBoost = spec.id === 'torch_right_wall' ? 0.94 : 0.92;
       light.intensity = KEYROOM_TORCH_LIGHT.baseIntensity * torchBoost * Math.max(0.65, flicker);
 
       const swayX = n2 * 0.012;
