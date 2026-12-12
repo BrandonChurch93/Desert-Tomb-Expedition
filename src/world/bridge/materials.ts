@@ -218,7 +218,15 @@ export function createBridgeMaterials(
         if (bBrinkCatch > 0.01) {
           totalEmissiveRadiance += vec3(0.085, 0.068, 0.046) * bBrinkCatch;
         }
-        // Warm brazier bounce & worn limestone edge catchlight along the vertical front face of the far coping / pedestal blocks
+        // Faint warm firelight bounce along the chamfered near foreground left stone ledge corner beneath the oil gutter (ties near ledge into bridge deck)
+        if (vBrinkWorldPos.z > -56.25 && vBrinkWorldPos.x < -0.55) {
+          float leftGutterSpan = smoothstep(-2.65, -1.95, vBrinkWorldPos.x) * (1.0 - smoothstep(-1.15, -0.55, vBrinkWorldPos.x));
+          float chamferEdge = (1.0 - smoothstep(0.0, 0.24, abs(vBrinkWorldPos.z + 55.98))) * smoothstep(-3.60, -3.48, vBrinkWorldPos.y);
+          float chamferBevel = smoothstep(0.25, 0.92, vBrinkWorldNormal.y) + smoothstep(0.25, 0.85, -vBrinkWorldNormal.z) * 0.65;
+          float chipVar = 0.78 + 0.22 * sin(vBrinkWorldPos.x * 14.3 + vBrinkWorldPos.z * 9.7);
+          totalEmissiveRadiance += vec3(0.095, 0.056, 0.022) * leftGutterSpan * chamferEdge * clamp(chamferBevel, 0.0, 1.0) * chipVar;
+        }
+        // Warm brazier bounce & worn limestone edge catchlight along the vertical front face & chamfered left corner of the far coping / pedestal blocks
         if (vBrinkWorldPos.z < -63.0) {
           float frontFace = smoothstep(0.28, 0.78, vBrinkWorldNormal.z);
           if (frontFace > 0.001) {
@@ -227,6 +235,13 @@ export function createBridgeMaterials(
             float chipMod = 0.78 + 0.22 * sin(vBrinkWorldPos.x * 13.7 + vBrinkWorldPos.y * 21.3);
             vec3 lipBounce = mix(vec3(0.055, 0.032, 0.014), vec3(0.145, 0.092, 0.044), upperArris);
             totalEmissiveRadiance += (diffuseColor.rgb * 0.75 + vec3(0.12, 0.09, 0.05)) * lipBounce * frontFace * underBrazier * chipMod;
+          }
+          if (vBrinkWorldPos.x < -0.55 && vBrinkWorldPos.z > -63.85) {
+            float farLeftCorner = smoothstep(-2.65, -2.05, vBrinkWorldPos.x) * (1.0 - smoothstep(-1.10, -0.55, vBrinkWorldPos.x));
+            float farChamfer = (1.0 - smoothstep(0.0, 0.26, abs(vBrinkWorldPos.z + 63.48))) * smoothstep(-3.60, -3.48, vBrinkWorldPos.y);
+            float farBevel = smoothstep(0.25, 0.92, vBrinkWorldNormal.y) + smoothstep(0.25, 0.85, vBrinkWorldNormal.z) * 0.75;
+            float farChip = 0.80 + 0.20 * sin(vBrinkWorldPos.x * 13.1 - vBrinkWorldPos.z * 11.4);
+            totalEmissiveRadiance += vec3(0.110, 0.066, 0.026) * farLeftCorner * farChamfer * clamp(farBevel, 0.0, 1.0) * farChip;
           }
         }
         // Warm oil-basin firelight graze & worn sandy-limestone arris catchlight on the near chasm-facing coping lip (return crossing)
@@ -243,7 +258,7 @@ export function createBridgeMaterials(
         `,
       );
   };
-  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v5';
+  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v6';
   // World-space chipped broken-stone shoulder edges, dusty limestone grit & spalled chasm lip (zero extra draw calls)
   bridgeDeck.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
