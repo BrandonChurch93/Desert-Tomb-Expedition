@@ -1828,9 +1828,9 @@ varying float vMrCliffMask;`,
 
   // Wind-rippled moonlit sand spill emerging from the s13b canyon-mouth threshold
   // toward the camp (merged into sandFloorGeo: 0 extra draw calls, 0 extra textures).
-  const s13bSpillGeo = new THREE.PlaneGeometry(9.6, 15.0, 16, 18);
+  const s13bSpillGeo = new THREE.PlaneGeometry(11.4, 16.2, 16, 18);
   s13bSpillGeo.rotateX(-Math.PI / 2);
-  s13bSpillGeo.translate(0.0, 0.0, 14.8);
+  s13bSpillGeo.translate(0.0, 0.0, 14.4);
   const spPos = s13bSpillGeo.attributes.position as THREE.BufferAttribute;
   const spUv = s13bSpillGeo.attributes.uv as THREE.BufferAttribute;
   const s13bSpillColors = new Float32Array(spPos.count * 3);
@@ -1838,10 +1838,10 @@ varying float vMrCliffMask;`,
     const lx = spPos.getX(i);
     const lz = spPos.getZ(i);
     // Organic wavy radial taper so the wind-rippled sand spill blends seamlessly into
-    // the camp floor without a dark oval puddle seam (SR4 13b Last View)
+    // the camp floor and seats cleanly under the right canyon-mouth talus boulders (Trial 122)
     const contourWarp = Math.sin(lx * 0.85 + 0.4) * 0.10 + Math.cos(lz * 0.52 - 0.3) * 0.08;
-    const nx = lx / (4.9 + contourWarp);
-    const nz = (lz - 14.8) / (7.6 + contourWarp * 1.4);
+    const nx = lx / (5.8 + contourWarp);
+    const nz = (lz - 14.4) / (8.2 + contourWarp * 1.4);
     const edgeMask = Math.max(0, 1 - Math.pow(nx * nx * 0.82 + nz * nz * 0.90, 1.45));
     const swell =
       Math.sin(lx * 0.62 + lz * 0.30) * 0.022 +
