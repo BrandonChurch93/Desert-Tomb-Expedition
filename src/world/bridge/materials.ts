@@ -865,6 +865,7 @@ float bDeckNoise(vec2 p) {
         float bSpineRivetHi = 0.0;
         float bHubGleam = 0.0;
         float bEdgeGleam = 0.0;
+        float bBladeCreviceAO = 0.0;
         if (vMapUv.x < 0.16 && vMapUv.y > 0.84) {
           vec3 lp = vBladeLocalPos;
           vec3 ln = normalize(vBladeLocalNrm);
@@ -881,9 +882,9 @@ float bDeckNoise(vec2 p) {
           float rivDx = min(min(abs(ax - 0.19), abs(ax - 0.37)), abs(ax - 0.67));
           float rivDist = length(vec2(rivDx, lp.y - 0.356));
           float rivMask = (1.0 - smoothstep(0.016, 0.025, rivDist)) * smoothstep(0.45, 0.90, abs(ln.z));
-          float rivRing = (1.0 - smoothstep(0.0, 0.013, abs(rivDist - 0.026))) * smoothstep(0.45, 0.90, abs(ln.z));
+          float rivRing = (1.0 - smoothstep(0.0, 0.014, abs(rivDist - 0.026))) * smoothstep(0.45, 0.90, abs(ln.z));
           float rivHalo = smoothstep(0.022, 0.032, rivDist) * (1.0 - smoothstep(0.032, 0.056, rivDist)) * smoothstep(0.45, 0.90, abs(ln.z));
-          bSpineRivetHi = rivMask * smoothstep(-0.016, 0.015, lp.y - 0.356);
+          bSpineRivetHi = rivMask * smoothstep(-0.014, 0.014, lp.y - 0.356);
           // Hand-hammered dimple mottling & forge-scale patina locked to local blade coordinates
           float dimple = 0.5 + 0.5 * sin(lp.x * 42.0 + lp.y * 28.0) * cos(lp.x * 21.0 - lp.z * 34.0);
           float patina = 0.5 + 0.5 * sin(lp.x * 9.5 - lp.y * 14.0 + lp.z * 11.0);
@@ -893,10 +894,11 @@ float bDeckNoise(vec2 p) {
           float topBurnish = smoothstep(0.45, 0.85, ln.y) * (0.45 + 0.55 * dimple);
           float capArris = (1.0 - smoothstep(0.0, 0.014, abs(lp.y - 0.391))) * smoothstep(0.35, 0.90, abs(ln.z)) * (0.55 + 0.45 * dimple);
           bSpineArris = clamp((1.0 - smoothstep(0.0, 0.018, abs(lp.y - 0.431))) * smoothstep(0.20, 0.90, abs(ln.z) + ln.y * 0.6) * (0.65 + 0.35 * dimple) + capArris * 0.62, 0.0, 1.0);
-          vec3 sootTone = vec3(0.32, 0.27, 0.21);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * sootTone, clamp(collarMask * 0.74 + webChannel * 0.26 + rivHalo * 0.46, 0.0, 0.88));
-          diffuseColor.rgb *= (0.70 + 0.36 * dimple) * (0.84 + 0.22 * patina) * (1.0 - underCrease) * (1.0 - flangeGroove * 0.64) * (1.0 - lowerLipGroove * 0.52) * (1.0 - clamp(strapEdge, 0.0, 1.0) * 0.52) * (1.0 - rivRing * 0.76);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.52 + vec3(0.11, 0.074, 0.030), clamp(topBurnish * 0.48 * (1.0 - collarMask * 0.65) + bSpineRivetHi * 0.80 + bSpineArris * 0.62, 0.0, 1.0));
+          bBladeCreviceAO = clamp(flangeGroove * 0.68 + lowerLipGroove * 0.56 + rivRing * 0.84 + clamp(strapEdge, 0.0, 1.0) * 0.52, 0.0, 0.90);
+          vec3 sootTone = vec3(0.30, 0.25, 0.19);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * sootTone, clamp(collarMask * 0.76 + webChannel * 0.30 + rivHalo * 0.54, 0.0, 0.90));
+          diffuseColor.rgb *= (0.70 + 0.36 * dimple) * (0.84 + 0.22 * patina) * (1.0 - underCrease) * (1.0 - flangeGroove * 0.68) * (1.0 - lowerLipGroove * 0.56) * (1.0 - clamp(strapEdge, 0.0, 1.0) * 0.56) * (1.0 - rivRing * 0.86);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.56 + vec3(0.12, 0.082, 0.034), clamp(topBurnish * 0.48 * (1.0 - collarMask * 0.65) + bSpineRivetHi * 0.88 + bSpineArris * 0.64, 0.0, 1.0));
         } else {
           // Sculpted hammered antique-gold sun-hub half-disc boss under the spine bar (matching S06 dome depth, rim crease & firelit gleam)
           float vTex = 1.0 - vMapUv.y;
@@ -911,23 +913,25 @@ float bDeckNoise(vec2 p) {
             float domeFalloff = mix(1.06, 0.62, rNorm * rNorm);
             float crownDist = length(hubUv - vec2(-0.02, 0.095));
             bHubGleam = (1.0 - smoothstep(0.02, 0.145, crownDist)) * (1.0 - spineShadow * 0.75) * (1.0 - rimGroove * 0.85);
+            bBladeCreviceAO = clamp(spineShadow * 0.62 + rimGroove * 0.68, 0.0, 0.84);
             float hubDark = clamp(spineShadow * 0.58 + rimGroove * 0.62, 0.0, 0.78);
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.30, 0.14), hubDark);
             diffuseColor.rgb *= domeFalloff * hubHammer;
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.26, 1.18, 0.88) + vec3(0.065, 0.048, 0.012), clamp(bHubGleam * 0.68 + innerBead * 0.28, 0.0, 1.0));
           } else if (vTex > 0.14) {
-            // Sleek honed dark-steel outer cutting bevel & forge-quench transition groove (matching S06 linear-space values)
+            // Sleek honed dark-steel outer cutting bevel & deep forge-quenched fuller groove (matching S06 linear-space values)
             float rimRad = length(vec2((vMapUv.x - 0.5) * 2.0, max(0.0, (vTex - 0.05) / 0.93)));
-            if (rimRad > 0.865) {
-              float quenchGroove = 1.0 - smoothstep(0.0, 0.024, abs(rimRad - 0.892));
-              float bevelBand = smoothstep(0.904, 0.944, rimRad);
-              float grindGrain = 0.88 + 0.12 * sin(rimRad * 310.0 + vBladeLocalPos.x * 22.0);
-              float edgeLip = smoothstep(0.970, 0.998, rimRad);
-              bEdgeGleam = clamp(bevelBand * 0.18 + edgeLip * 0.82, 0.0, 1.0) * grindGrain;
-              diffuseColor.rgb *= (1.0 - quenchGroove * 0.56);
-              vec3 steelCol = vec3(0.155, 0.140, 0.122) * grindGrain;
-              diffuseColor.rgb = mix(diffuseColor.rgb, steelCol, bevelBand * 0.56);
-              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.37, 0.30), edgeLip * 0.55);
+            if (rimRad > 0.860) {
+              float quenchGroove = 1.0 - smoothstep(0.0, 0.026, abs(rimRad - 0.892));
+              float bevelBand = smoothstep(0.902, 0.942, rimRad);
+              float grindGrain = 0.86 + 0.14 * sin(rimRad * 340.0 + vBladeLocalPos.x * 24.0);
+              float edgeLip = smoothstep(0.966, 0.996, rimRad);
+              bEdgeGleam = clamp(bevelBand * 0.24 + edgeLip * 0.92, 0.0, 1.0) * grindGrain;
+              bBladeCreviceAO = clamp(quenchGroove * 0.84, 0.0, 0.84);
+              diffuseColor.rgb *= (1.0 - quenchGroove * 0.72);
+              vec3 steelCol = vec3(0.165, 0.158, 0.150) * grindGrain;
+              diffuseColor.rgb = mix(diffuseColor.rgb, steelCol, bevelBand * 0.78);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.48, 0.44, 0.39), edgeLip * 0.68);
             }
           }
         }
@@ -937,13 +941,23 @@ float bDeckNoise(vec2 p) {
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
         if (bSpineArris > 0.01 || bSpineRivetHi > 0.01) {
-          totalEmissiveRadiance += vec3(0.11, 0.068, 0.022) * clamp(bSpineArris * 0.75 + bSpineRivetHi * 0.85, 0.0, 1.0);
+          totalEmissiveRadiance += vec3(0.12, 0.076, 0.024) * clamp(bSpineArris * 0.75 + bSpineRivetHi * 0.92, 0.0, 1.0);
         }
         if (bHubGleam > 0.01) {
           totalEmissiveRadiance += vec3(0.16, 0.115, 0.032) * bHubGleam;
         }
         if (bEdgeGleam > 0.01) {
-          totalEmissiveRadiance += vec3(0.034, 0.028, 0.020) * bEdgeGleam;
+          totalEmissiveRadiance += vec3(0.068, 0.060, 0.048) * bEdgeGleam;
+        }
+        `,
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+        if (bBladeCreviceAO > 0.01) {
+          float bAOKeep = 1.0 - bBladeCreviceAO * 0.72;
+          reflectedLight.directDiffuse *= bAOKeep;
+          reflectedLight.directSpecular *= bAOKeep;
         }
         `,
       )
@@ -957,11 +971,11 @@ float bDeckNoise(vec2 p) {
           float dimpleR = 0.5 + 0.5 * sin(vBladeLocalPos.x * 42.0 + vBladeLocalPos.y * 28.0) * cos(vBladeLocalPos.x * 21.0 - vBladeLocalPos.z * 34.0);
           float spineRough = mix(0.66, 0.84, 1.0 - dimpleR * 0.55);
           roughnessFactor = max(roughnessFactor, mix(spineRough, 0.90, lugBandR * 0.65));
-          roughnessFactor = clamp(roughnessFactor - bSpineArris * 0.22 - bSpineRivetHi * 0.24, 0.26, 0.94);
+          roughnessFactor = clamp(roughnessFactor - bSpineArris * 0.22 - bSpineRivetHi * 0.28, 0.22, 0.94);
         } else if (bHubGleam > 0.01) {
           roughnessFactor = clamp(roughnessFactor - bHubGleam * 0.16, 0.14, 0.88);
         } else if (bEdgeGleam > 0.01) {
-          roughnessFactor = clamp(roughnessFactor - bEdgeGleam * 0.18, 0.16, 0.86);
+          roughnessFactor = clamp(roughnessFactor - bEdgeGleam * 0.24, 0.14, 0.86);
         }
         `,
       )
@@ -976,7 +990,7 @@ float bDeckNoise(vec2 p) {
         `,
       );
   };
-  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v6';
+  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v7';
 
   const fireBowlBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_fire_bowl_bronze',
