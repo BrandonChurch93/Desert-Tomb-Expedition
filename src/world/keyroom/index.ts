@@ -627,21 +627,22 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         rTint = 1.03 + wear * 0.09 + pedDustDrift * 0.10;
                         gTint = 0.95 + wear * 0.05 + pedDustDrift * 0.06;
                         bTint = 0.82 + wear * 0.02 - pedDustDrift * 0.04;
-                        // Warm torchlit sandstone grounding & heel-track patina across the reverse entry doorway threshold (z near -66)
+                        // Warm torchlit sandstone grounding, deeper +x wall-floor corner occlusion & heel-track patina across the reverse entry doorway threshold (z near -66)
                         if (vz > -67.80) {
                           const zEntry = Math.max(0, Math.min(1, (vz - -67.80) / 1.45));
                           const dxEntry = vx - KEYROOM_DOORS.entry.x;
                           const heelCenter = Math.exp(-(dxEntry * dxEntry) / (0.48 * 0.48));
                           const scuffL = Math.exp(-Math.pow((dxEntry + 0.17) / 0.14, 2));
                           const scuffR = Math.exp(-Math.pow((dxEntry - 0.17) / 0.14, 2));
-                          const rightCornerPad = Math.max(0, Math.min(1, (vx - 0.35) / 0.95));
-                          const apronTone = (0.50 + 0.20 * rightCornerPad) * zEntry; // calm the pale cool entry apron & right-wall corner so the floor harmonizes with the warm torchlit chamber
+                          const rightCornerPad = Math.max(0, Math.min(1, (vx - 0.25) / 1.05));
+                          const rightWallSkirt = Math.max(0, Math.min(1, (vx - 0.88) / 0.52)) * zEntry;
+                          const apronTone = (0.52 + 0.22 * rightCornerPad) * zEntry; // calm the pale cool entry apron & right-wall corner so the floor harmonizes with the warm torchlit chamber
                           const heelWear = zEntry * Math.min(1, heelCenter * 0.78 + (scuffL + scuffR) * 0.42);
                           const grit = 0.06 * Math.sin(vx * 9.5 + vz * 11.2) * zEntry;
-                          shade *= 1.0 - apronTone - 0.28 * heelWear + grit;
-                          rTint *= 1.0 + 0.24 * apronTone - 0.04 * heelWear;
-                          gTint *= 1.0 - 0.04 * apronTone - 0.10 * heelWear;
-                          bTint *= 1.0 - 0.64 * apronTone - 0.24 * heelWear;
+                          shade *= Math.max(0.14, 1.0 - apronTone - 0.28 * heelWear - 0.26 * rightWallSkirt + grit);
+                          rTint *= 1.0 + 0.30 * apronTone + 0.08 * rightCornerPad * zEntry - 0.04 * heelWear;
+                          gTint *= 1.0 - 0.02 * apronTone - 0.10 * heelWear;
+                          bTint *= 1.0 - 0.74 * apronTone - 0.24 * heelWear;
                         }
                       }
 
