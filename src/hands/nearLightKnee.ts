@@ -357,7 +357,7 @@ void main() {`,
             leatherSpec * 0.15 * vec3(1.48, 0.80, 0.28)
           );
         }
-        // Q3 Trial 45: warm weathered walnut-chestnut wood shaft with organic fiber grooves, recessed leather-edge AO, and wavy soot charring under the brass collar (DS T1)
+        // Q3 Trial 45 + Trial 63 (Judge Gap #1): oiled walnut-ash wood shaft with deep soot charring under the brass collar, crisp raised fiber grain, and a warm hand-rubbed finger-oil satin sheen just above the left thumb & leather wrap (DS T1)
         if (woodMask > 0.001) {
           float shaftAngle = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
           float grainWarp = sin(vTorchSelfLocalPos.y * 36.0 + shaftAngle * 3.0) * 1.15
@@ -367,16 +367,21 @@ void main() {`,
           float crackBase = 0.5 + 0.5 * sin(shaftAngle * 19.0 + vTorchSelfLocalPos.y * 11.0 + grainWarp * 1.3);
           float crack2 = crackBase * crackBase;
           float crack = crack2 * crack2 * crackBase;
-          float woodGrain = mix(0.68, 1.24, f1 * 0.52 + f2 * 0.48) * (1.0 - crack * 0.48);
-          float charEdge = 0.094 + 0.007 * sin(shaftAngle * 5.0 + 1.2) + 0.004 * sin(shaftAngle * 11.0);
-          float charNearCollar = mix(1.0, 0.24, smoothstep(charEdge - 0.014, 0.122, vTorchSelfLocalPos.y));
-          float leatherEdgeAO = mix(0.62, 1.0, smoothstep(0.039, 0.049, vTorchSelfLocalPos.y));
-          float ndhW = max(0.0, dot(nView, tHFlame));
-          float ndhW4 = ndhW * ndhW; ndhW4 *= ndhW4;
-          float woodSpec = ndhW4 * ndhW4 * ndhW4 * ndhW4;
+          float woodGrain = mix(0.58, 1.32, f1 * 0.52 + f2 * 0.48) * (1.0 - crack * 0.54);
+          float charEdge = 0.092 + 0.007 * sin(shaftAngle * 5.0 + 1.2) + 0.004 * sin(shaftAngle * 11.0);
+          float charNearCollar = mix(1.0, 0.14, smoothstep(charEdge - 0.016, 0.122, vTorchSelfLocalPos.y));
+          float leatherEdgeAO = mix(0.56, 1.0, smoothstep(0.039, 0.050, vTorchSelfLocalPos.y));
+          float handOilZone = (1.0 - smoothstep(0.056, 0.092, vTorchSelfLocalPos.y)) * smoothstep(0.039, 0.048, vTorchSelfLocalPos.y);
+          float handOilDark = mix(1.0, 0.78, handOilZone);
+          vec3 hWoodCyl = normalize(tVDir + vec3(-0.18, 0.26, 0.95));
+          float ndhW = max(0.0, dot(nView, hWoodCyl));
+          float ndhW2 = ndhW * ndhW;
+          float ndhW4 = ndhW2 * ndhW2;
+          float woodSatin = ndhW4 * ndhW4 * (0.35 + 0.65 * handOilZone);
+          outgoingLight *= mix(1.0, charNearCollar * handOilDark, woodMask * 0.55);
           outgoingLight += woodMask * charNearCollar * leatherEdgeAO * woodGrain * (
-            (baseAlb * 2.45 + vec3(0.0055, 0.0022, 0.0006)) * camShade * vec3(1.30, 0.68, 0.26) +
-            woodSpec * 0.12 * vec3(1.32, 0.78, 0.34)
+            (baseAlb * 2.55 + vec3(0.0052, 0.0020, 0.0005)) * handOilDark * camShade * vec3(1.28, 0.66, 0.25) +
+            woodSatin * 0.14 * vec3(1.38, 0.88, 0.44)
           );
         }
       }
