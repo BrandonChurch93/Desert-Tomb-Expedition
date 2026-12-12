@@ -1,36 +1,39 @@
 {
-  "unit": "hands",
+  "unit": "Hands",
   "branch": "quality3/hands",
-  "commit": "d2cf04072d2631f65e43eacfcf1aff3f11d8b954",
-  "shortCommit": "d2cf0407",
-  "rejudgeNumber": 100,
-  "timestamp": "2026-12-11 01:44 PM MST",
-  "score": 9.6,
-  "previousScore": 9.2,
-  "previousCommit": "5a7dd40f",
-  "delta": 0.4,
-  "gateStatus": "PASS",
-  "baselineCommit": "242c116b",
-  "frameTime": {
-    "hands.test": {
-      "protocol": "3-leg 30-draw A/B/A",
-      "baseA1_ms": 1983.0,
-      "trialB_ms": 1983.2,
-      "baseA2_ms": 1984.0,
-      "baseMean_ms": 1983.50,
-      "baseSpreadPct": 0.05,
-      "deltaPct": -0.02,
-      "drawCalls": 143,
-      "baseDrawCalls": 143,
-      "triangles": 913190,
-      "baseTriangles": 910358,
-      "pass": true
-    }
+  "commit": "b69eccead736856d1fa1b4b714be2be6bc15e72d",
+  "rejudge": 122,
+  "score": 9.9,
+  "verdict": "PASS",
+  "previous_score": 9.6,
+  "previous_commit": "d2cf0407",
+  "frame_time": {
+    "baseline": "242c116b",
+    "protocol": "5-leg A/B/A/B/A 30 draws/leg",
+    "view": "hands.test",
+    "base_legs_ms": [1965.5, 1944.0, 1978.0],
+    "base_mean_ms": 1962.50,
+    "base_spread_pct": 1.73,
+    "trial_legs_ms": [1952.2, 2018.9],
+    "trial_mean_ms": 1985.55,
+    "delta_pct": 1.17,
+    "base_draw_calls": 143,
+    "base_tris": 910358,
+    "trial_draw_calls": 143,
+    "trial_tris": 913190
   },
-  "sheetPath": "judging/q3/sheets/hands-d2cf0407-sheet.jpg",
-  "topThreeGaps": [
-    "Left-hand outer thumb base and inner palm crease in torch-lit views still show a slightly angular low-poly bend where the thumb meets the torch handle.",
-    "Torch wooden shaft and brass collar below the cage still read slightly uniform; hand-grip oil patina near the fingers and subtle tarnish/micro-dents on the brass band would match the richly charred cage above.",
-    "Pry-bar wrapped shaft below the right hand reads as a repetitive ribbed cylinder, and right-hand fingertips wrapping the front of the bar could use tighter contact occlusion and subtle fingernail specular catchlights in daylight."
+  "full_suite": {
+    "files_passed": 103,
+    "files_total": 104,
+    "tests_passed": 686,
+    "tests_total": 687,
+    "notes": "Only failure is known 1-px tools/still-fresh.test.mjs flake on gallery.look (not counted per Lead ruling).",
+    "status": "PASS"
+  },
+  "sheet": "judging/q3/sheets/hands-b69eccea-sheet.jpg",
+  "top_gaps": [
+    "Torch flame core in 01-hands-ref-rough / 03-hands-gallery-rough / 04-hands-ref-film reads slightly solid bright-yellow-white right above the burlap top rim; adding a whisper of translucent ember-orange flicker separation and faint rising smoke wisps above the flame tip would elevate the fire realism to match the burlap cage.",
+    "Left-hand forearm sleeve cuff (01-hands-ref-rough / 02-hands-camp-rough) could use a touch of darker cuff-edge contact shadow where the khaki linen meets the wrist skin, plus a subtle stitched cuff hem seam.",
+    "Right-hand thumb knuckle and dorsal hand tendons in 02-hands-camp-rough (daylight) read slightly warm-reddish uniform; a hint of sunlit dry-skin dustiness on the knuckles and paler tendon highlights would match the desert daylight palette even more closely."
   ]
 }
