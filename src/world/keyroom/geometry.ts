@@ -981,13 +981,13 @@ export function buildKeyroomGeometry(
     for (let i = 0; i < sPos.count; i++) {
       const sy = sPos.getY(i); // 0 (collar top) down to -1.0 (tip)
       const t = Math.max(0, Math.min(1, -sy));
-      const collarAO = Math.pow(Math.max(0, 1 - t / 0.14), 1.6) * 0.52;
-      const tipBlend = Math.pow(Math.max(0, (t - 0.58) / 0.42), 1.35);
-      // Aged oxidized bronze along upper/mid shaft, transitioning to neutral warm burnished bronze at the sharp point
+      const collarAO = Math.pow(Math.max(0, 1 - t / 0.13), 1.6) * 0.45;
+      const tipBlend = Math.pow(Math.max(0, (t - 0.56) / 0.44), 1.3);
+      // Cool dusty turquoise-verdigris oxidized patina on upper/mid shaft, warming to antique burnished bronze at tips
       const shade = 1.0 - collarAO;
-      const r = shade * (0.86 + tipBlend * 0.20);
-      const g = shade * (0.91 + tipBlend * 0.02);
-      const b = shade * (0.93 - tipBlend * 0.14);
+      const r = shade * (0.74 + tipBlend * 0.34);
+      const g = shade * (0.94 + tipBlend * 0.02);
+      const b = shade * (1.06 - tipBlend * 0.24);
       sCol[i * 3] = r;
       sCol[i * 3 + 1] = g;
       sCol[i * 3 + 2] = b;
