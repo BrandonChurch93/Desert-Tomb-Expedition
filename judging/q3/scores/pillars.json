@@ -1,39 +1,50 @@
 {
   "unit": "pillars",
+  "unit_name": "Hall of Pillars",
   "branch": "quality3/pillars",
-  "commit": "a0c36247c095299df93c337656573dc174224698",
-  "rejudge_number": 171,
-  "judged_at_mt": "2026-12-12 09:47 AM MST",
+  "commit": "eeff4d128ddaaecfaa8c7bc0bfce38f5de6d6581",
+  "rejudge": 185,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "110cdd640d295b5d99c98cf31c8bcac350101c80",
-  "frametime_5leg_vs_242c116b": {
-    "pillars.s04": {
-      "legs_ms": { "A1": 1777.7, "B1": 1786.4, "A2": 1770.3, "B2": 1780.9, "A3": 1779.1 },
-      "base_median_ms": 1777.7,
-      "base_mean_ms": 1775.70,
-      "base_spread_ms": 8.8,
-      "base_spread_pct": 0.50,
-      "new_mean_ms": 1783.65,
-      "delta_pct": 0.33,
-      "delta_mean_pct": 0.45,
-      "drawCalls": 94,
-      "triangles": 113868,
-      "baseDrawCalls": 96,
-      "baseTriangles": 120858
+  "previous_commit": "a0c36247c095299df93c337656573dc174224698",
+  "sheet": "judging/q3/sheets/pillars-eeff4d12-sheet.jpg",
+  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "frametime": {
+    "method": "5-leg 30-draw A/B/A/B/A",
+    "views": {
+      "pillars.s04": {
+        "legs_ms": { "A1": 1784.1, "B1": 1808.7, "A2": 1792.9, "B2": 1792.9, "A3": 1789.0 },
+        "base_median_ms": 1789.0,
+        "base_mean_ms": 1788.67,
+        "base_spread_ms": 8.8,
+        "base_spread_pct": 0.49,
+        "trial_mean_ms": 1800.80,
+        "delta_vs_base_median_pct": 0.66,
+        "delta_vs_base_mean_pct": 0.68,
+        "draw_calls": 94,
+        "triangles": 114224,
+        "base_draw_calls": 96,
+        "base_triangles": 120858,
+        "verdict": "PASS"
+      }
     }
   },
-  "full_suite": "103/104 files, 686/687 tests PASS (only failure: excluded known 1-px tools/still-fresh.test.mjs flake on gallery.look)",
-  "lowest_resources": {
-    "root_free_mb": 1380,
-    "shm_free_mb": 810,
-    "mem_available_mb": 4003
+  "tests": {
+    "command": "npx vitest run --maxWorkers=1",
+    "files_passed": 103,
+    "files_total": 104,
+    "tests_passed": 686,
+    "tests_total": 687,
+    "still_fresh_flake_px": 1,
+    "still_fresh_standalone": "PASS (1/1 on re-run after 1-px flake)",
+    "verdict": "PASS (Option i)"
   },
-  "sheet": "judging/q3/sheets/pillars-a0c36247-sheet.jpg",
+  "notes": "Batch T135–T138 (plus T133–T134) lifts the upper far-wall band and near entry wall into dusty sunlit masonry haze, shifts the middle gilded column shafts toward antique brassy-gold, softens dark foreground floor cracks with warm desert sand fill, and dresses the oil-trough curb walls and far door leaves in authentic dusty pale limestone. Clean rough/film agreement; zero regressions.",
   "top_three_gaps": [
-    "In 01-refcam-rough and 05-refcam-film, the warm copper-bronze mirror bezels, polychrome columns, and oculus sunbeam look feature-grade, while the far stone lintel directly above the glowing solar-seal doorway still reads slightly quiet in shadow; a subtle carved winged-sun or cavetto-cornice shadow line along that upper lintel would frame the focal door even more strongly.",
-    "In 02-player-fwd-rough, the golden inner bevel along the fire-trough curbs seats cleanly, while the central limestone floor aisle immediately in front of the double doors could show a faint circular warm reflection halo beneath the sunbeam's final bounce.",
-    "In 04-player-back-rough, the chased bronze back-plate rim catchlight on the foreground left mirror reads crisply, while the dark stone entrance threshold behind the four mirrors could carry a hint of warm upward trough-flame graze along its inner door-jamb bevels."
-  ]
+    "In 01-pillars-ref-rough and 04-pillars-ref-film, the lifted dusty haze on the upper far wall above the door lintel and the antique brassy-gold middle column shafts look great, while the central horizontal sunbeam bounce between the four mirrors still reads as a fairly uniform crisp white line; a whisper of soft warm golden scatter and subtle dust-mote shimmer right around the beam-to-mirror impact spots would feel even more atmospheric.",
+    "In 02-pillars-fwd-rough, the dusty pale limestone far door leaves and oil-trough curb walls read with crisp ancient weight, while the central limestone floor aisle immediately in front of the double doors could carry a faint circular warm reflection halo beneath the glowing solar-seal doorway to anchor the focal light.",
+    "In 03-pillars-back-rough, the sunbeam-grazed dusty haze on the near entry wall and ceiling-beam AO look clean, while the dark recessed interior threshold directly beyond the open entry doorway still reads near-black; a subtle hint of warm floor bounce right inside the lower jambs would ease that doorway transition."
+  ],
+  "timestamp_mt": "2026-12-12 15:00:12 MST"
 }
