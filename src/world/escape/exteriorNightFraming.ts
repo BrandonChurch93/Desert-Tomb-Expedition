@@ -1432,7 +1432,9 @@ varying float vMrCliffMask;`,
     ];
     for (let ti = 0; ti < rightTalusSpecs.length; ti++) {
       const [sx, sy, sz, lx, ly, lz, ry] = rightTalusSpecs[ti];
-      const tb = buildAngularBoulderGeometry(sx, sy, sz, (seed ^ (0x9201 + ti * 37)) >>> 0, 1, true);
+      // Detail 2 gives the close-up walking-view canyon-mouth talus boulders crisp
+      // weathered sandstone cleavage shelves instead of smooth low-poly domes (Trial 118).
+      const tb = buildAngularBoulderGeometry(sx, sy, sz, (seed ^ (0x9201 + ti * 37)) >>> 0, 2, true);
       tb.rotateY(ry);
       tb.translate(lx, ly, lz);
       tb.rotateY(s13bYaw);
