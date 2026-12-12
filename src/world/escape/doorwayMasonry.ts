@@ -187,8 +187,11 @@ float masonryNoise(vec2 p) {
   float mottle = masonryNoise(rockUV1);
   float grit = masonryNoise(rockUV2);
   float fineVein = abs(masonryNoise(rockUV1 * 5.6 + vec2(mottle * 1.6, grit * 1.1)) - 0.5) * 2.0;
-  // Crisp hairline fissures broken by grit (replaces wide marbled bands)
-  float crackDark = mix(0.56, 1.0, smoothstep(0.012, 0.072, fineVein + (grit - 0.5) * 0.04));
+  // Crisp hairline fissures broken by grit (replaces wide marbled bands);
+  // slightly stronger fracture contrast on the broad flat fallen court slabs
+  float isCourt = step(4.0, vMasonryPos.z);
+  float crackFloor = mix(0.56, 0.44, isCourt);
+  float crackDark = mix(crackFloor, 1.0, smoothstep(0.012, 0.078, fineVein + (grit - 0.5) * 0.04));
   float stoneVar = clamp(mottle * 0.58 + grit * 0.42, 0.0, 1.0);
 
   // Warm-neutral desert sandstone albedo so cool blue moonlight yields natural silver-taupe
@@ -196,9 +199,10 @@ float masonryNoise(vec2 p) {
   vec3 deepStone = vec3(0.026, 0.023, 0.020);
   vec3 midStone = vec3(0.132, 0.118, 0.100);
   vec3 dustyTop = vec3(0.285, 0.262, 0.232);
-  float isCourt = step(4.0, vMasonryPos.z);
   float topMask = smoothstep(0.22, 0.85, vMasonryLocalNormal.y);
-  float dustAmt = topMask * mix(0.68, 0.26, isCourt) * (0.72 + 0.28 * grit);
+  // Wind-blown silver-taupe sand drift patches across the flat upper face of fallen court slabs
+  float courtDrift = smoothstep(0.40, 0.78, mottle * 0.72 + grit * 0.28);
+  float dustAmt = topMask * mix(0.68 * (0.72 + 0.28 * grit), 0.16 + 0.46 * courtDrift, isCourt);
   vec3 stoneTint = mix(mix(deepStone, midStone, stoneVar), dustyTop, dustAmt);
 
   // Ground lower block edges into moonlit court floor and doorway sand mound
