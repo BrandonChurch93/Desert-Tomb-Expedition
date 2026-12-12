@@ -70,8 +70,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_sandstone_pedestal',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(1.65, 1.65),
-    color: 0xd6cfc2,
+    normalScale: new THREE.Vector2(1.15, 1.15),
+    color: 0xdad3c6,
     vertexColors: true,
   });
 

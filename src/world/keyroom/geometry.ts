@@ -651,9 +651,9 @@ export function buildKeyroomGeometry(
       );
       // Pale weathered desert buff-limestone matching S07 (neutral dusty tan sides, chalky buff top framing the dark bronze key)
       const sideWarmth = 1 - topFace;
-      pCol[i * 3] = shade * (0.96 + sideWarmth * 0.03 + rightFaceBoost * 0.08 + rimDust * 0.05);
-      pCol[i * 3 + 1] = shade * (0.94 - sideWarmth * 0.01 + rightFaceBoost * 0.06 + rimDust * 0.06);
-      pCol[i * 3 + 2] = shade * (0.86 - sideWarmth * 0.06 - rightFaceBoost * 0.02 + topFace * 0.08 + rimDust * 0.08);
+      pCol[i * 3] = shade * (0.94 + sideWarmth * 0.04 + rightFaceBoost * 0.08 + rimDust * 0.05);
+      pCol[i * 3 + 1] = shade * (0.95 - sideWarmth * 0.01 + topFace * 0.05 + rightFaceBoost * 0.06 + rimDust * 0.06);
+      pCol[i * 3 + 2] = shade * (0.87 - sideWarmth * 0.06 - rightFaceBoost * 0.02 + topFace * 0.16 + rimDust * 0.09);
     }
     pedStoneGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
   }
