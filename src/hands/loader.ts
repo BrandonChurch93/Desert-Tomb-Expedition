@@ -313,13 +313,14 @@ function shapeLeftThumbSilhouette(geometry: THREE.BufferGeometry): void {
     const x = pos.getX(i);
     const y = pos.getY(i);
     const z = pos.getZ(i);
-    // Include adjacent hand_l vertices on the medial/thenar base (x > 0.004, z in [-0.062, +0.016])
-    const inThenarRegion = wHand > 0.12 && x > 0.004 && z > -0.062 && z < 0.016;
-    if (wThumb < 0.02 && !inThenarRegion) continue;
-
     const nx = nrm.getX(i);
     const ny = nrm.getY(i);
     const nz = nrm.getZ(i);
+
+    // Include adjacent hand_l vertices on the medial/thenar base (x > 0.004) and palmar cup/hypothenar heel
+    const inThenarRegion = wHand > 0.12 && x > 0.004 && z > -0.062 && z < 0.016;
+    const inPalmCup = wHand > 0.15 && x > -0.038 && x < 0.026 && z > -0.074 && z < 0.010 && ny < -0.08;
+    if (wThumb < 0.02 && !inThenarRegion && !inPalmCup) continue;
 
     // 1) Smooth fleshy thenar muscle pad fullness at thumb base (palm-side + medial base across hand_l & thumb_01_l)
     const xMask = smoothstep01((x - 0.004) / 0.034);
@@ -327,6 +328,13 @@ function shapeLeftThumbSilhouette(geometry: THREE.BufferGeometry): void {
     const baseZone = Math.min(1, wT1 * 1.05 + wHand * xMask * zMask);
     const palmAndSide = smoothstep01((0.48 - ny) / 0.96);
     const thenarPad = 0.0056 * baseZone * (0.45 + 0.55 * palmAndSide);
+
+    // Q3 Trial 82: fleshy central/hypothenar palm-cup fullness pressing snugly against the torch leather grip
+    // so no 1-pixel background daylight slit leaks through the hollow of the left palm
+    const palmX = smoothstep01((x + 0.038) / 0.022) * smoothstep01((0.026 - x) / 0.022);
+    const palmZ = smoothstep01((z + 0.074) / 0.026) * smoothstep01((0.010 - z) / 0.022);
+    const palmFace = smoothstep01((-ny - 0.08) / 0.52);
+    const palmCupSeal = 0.0048 * wHand * palmX * palmZ * palmFace;
 
     // 2) Gentle, soft-flesh articulation at thumb MCP (T1<->T2) and IP (T2<->T3) without angular elbows or hard V-pinches
     const thenarSeam = Math.min(1, 4 * wHand * wT1);
@@ -341,7 +349,7 @@ function shapeLeftThumbSilhouette(geometry: THREE.BufferGeometry): void {
     // 3) Fleshy distal thumb pad pressing onto the torch shaft (underside/tip of thumb_03_l)
     const distalPad = 0.0034 * Math.max(0, wT3 - 0.40) * Math.max(0, -ny * 0.75 + 0.25);
 
-    const disp = thenarPad + knuckleBump + creasePinch + midShaftTaper + distalPad;
+    const disp = thenarPad + palmCupSeal + knuckleBump + creasePinch + midShaftTaper + distalPad;
     if (Math.abs(disp) > 1e-6) {
       pos.setXYZ(i, x + nx * disp, y + ny * disp, z + nz * disp);
     }
